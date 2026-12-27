@@ -430,7 +430,7 @@ static func mouth_share(catalogue: MapCatalogue, id: String) -> float:
 
 static func ways_outdoors(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
-	if catalogue == null or not catalogue.room_table.has(id):
+	if catalogue == null or not catalogue.room_table.has(id) or BakedRooms.sky_would_show_behind(catalogue, id):
 		return found
 	for direction: String in _WAYS:
 		if not BakedRooms.leads_outdoors(catalogue, id, direction):
@@ -686,6 +686,8 @@ var _applied_instance: bool = false
 var _applied_looking_out: bool = false
 var _applied_over_country: bool = false
 var _applied_over_void: bool = false
+var _applied_way_out: bool = false
+var _applied_level_out: bool = false
 var _applied_burst: float = 0.0
 var _lamps_bearer := Vector3(INF, INF, INF)
 var _lamps_under: float = -1.0
@@ -787,7 +789,8 @@ func _state() -> PackedFloat64Array:
 	return out
 
 func _moved() -> bool:
-	if sky != _applied_sky or in_instance != _applied_instance or looking_out != _applied_looking_out or over_country != _applied_over_country or over_void != _applied_over_void:
+	if sky != _applied_sky or in_instance != _applied_instance or looking_out != _applied_looking_out or over_country != _applied_over_country or over_void != _applied_over_void \
+			or way_out != _applied_way_out or level_out != _applied_level_out:
 		return true
 	var now: PackedFloat64Array = _state()
 	if now.size() != _applied_state.size():
@@ -807,6 +810,8 @@ func _remember_applied() -> void:
 	_applied_looking_out = looking_out
 	_applied_over_country = over_country
 	_applied_over_void = over_void
+	_applied_way_out = way_out
+	_applied_level_out = level_out
 	probe_state()
 	_applied_inputs = _state_probe.duplicate()
 	_applied_hours = hours.duplicate()
@@ -1247,12 +1252,7 @@ func flat_light() -> Dictionary:
 	}
 
 func weather_presence() -> float:
-	if weather == null or not weather.known:
-		return 0.0
-	if sky == BakedRooms.UNDERGROUND and not looking_out:
-		if open_sides().is_empty():
-			return 0.0
-	elif not weather.exposed:
+	if weather == null or not weather.known or (open_sides().is_empty() and not weather.exposed):
 		return 0.0
 	return closeness() * float(current.get("exposure", 0.0))
 

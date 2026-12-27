@@ -19875,7 +19875,7 @@
   },
   {
    "id": "way.leads_outdoors",
-   "sees": "whether a way out of a room under rock leads outdoors into something the view does not draw: a room behind it stands in another frame and is drawn open, is no deathtrap, and the way is not down and not an unfound hidden one; at such a way the sky is the sky outside unmixed, and a door on it shows that only while MUME says it is open",
+   "sees": "whether a way out of a room under rock leads outdoors into something the view does not draw: a room behind it stands in another frame and is drawn open, is no deathtrap, and the way is not down and not an unfound hidden one; a room whose one sky would also show behind another way into something not drawn keeps its own sky; at such a way the sky is the sky outside unmixed, and a door on it shows that only while MUME says it is open",
    "stage": "game runtime",
    "owner": "src/shared/map/baked_rooms.gd:leads_outdoors",
    "record": "",

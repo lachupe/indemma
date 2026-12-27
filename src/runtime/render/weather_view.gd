@@ -73,6 +73,7 @@ var rain_shown: float = 0.0
 var snow_shown: float = 0.0
 var _heavy: bool = true
 var _open_sides := PackedInt32Array()
+var _beyond_basis := Basis.IDENTITY
 var driven: bool = false
 var _bolt_left: float = 0.0
 var _bolt_strength: float = 0.0
@@ -100,18 +101,33 @@ func follow(point: Vector3) -> void:
 const BEYOND_NEAR: float = 3.0
 const BEYOND_DEPTH: float = 30.0
 const BEYOND_POINTS: int = 300
+const BEYOND_SPREAD: float = 6.0
+const RAIN_SLANT: Vector3 = Vector3(0.10, -1.0, 0.05)
 
 func fall_beyond(place: Transform3D, sides: PackedInt32Array) -> void:
 	if not sides.is_empty():
 		position = place.origin
-	if sides == _open_sides:
+	if sides == _open_sides and (sides.is_empty() or place.basis == _beyond_basis):
 		return
 	_open_sides = sides.duplicate()
+	_beyond_basis = place.basis
+	drive_snow(driven)
+	fall_straight_at_an_opening()
 	var points: PackedVector3Array = beyond_points(place.basis, sides)
 	for falling: CPUParticles3D in [rain, snow]:
 		falling.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX if sides.is_empty() else CPUParticles3D.EMISSION_SHAPE_POINTS
 		falling.emission_points = points
 		falling.restart()
+
+func fall_straight_at_an_opening() -> void:
+	var opening: bool = not _open_sides.is_empty()
+	rain.direction = Vector3.DOWN if opening else RAIN_SLANT
+	if not opening:
+		return
+	snow.position = Vector3.UP * SNOW_HEIGHT
+	snow.direction = Vector3.DOWN
+	snow.gravity = Vector3(0.0, snow.gravity.y, 0.0)
+	snow.spread = BEYOND_SPREAD
 
 static func beyond_points(basis: Basis, sides: PackedInt32Array) -> PackedVector3Array:
 	var points := PackedVector3Array()
@@ -135,7 +151,7 @@ func build_rain() -> void:
 	rain.local_coords = false
 	rain.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	rain.emission_box_extents = Vector3(REACH, 0.5, REACH)
-	rain.direction = Vector3(0.10, -1.0, 0.05)
+	rain.direction = RAIN_SLANT
 	rain.spread = 2.0
 	rain.initial_velocity_min = 26.0
 	rain.initial_velocity_max = 32.0
@@ -180,6 +196,7 @@ func drive_snow(on: bool) -> void:
 		snow.initial_velocity_min = 4.5
 		snow.initial_velocity_max = 7.0
 		snow.gravity = Vector3(WIND.x, -1.4, WIND.z)
+		fall_straight_at_an_opening()
 		return
 	snow.amount = SNOW_AMOUNT
 	snow.lifetime = 7.5
@@ -192,6 +209,7 @@ func drive_snow(on: bool) -> void:
 	snow.initial_velocity_max = 2.6
 	# A little drift, so the flakes do not fall like rain in slow motion.
 	snow.gravity = Vector3(0.25, -0.35, 0.1)
+	fall_straight_at_an_opening()
 
 func build_bolt() -> void:
 	bolt.name = "Bolt"

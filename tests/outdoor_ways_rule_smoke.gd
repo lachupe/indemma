@@ -35,6 +35,9 @@ func run() -> void:
 	catalogue.index_room(room("18", "INDOORS", [-79, 0, 0], {"west": "17"}))
 	catalogue.index_room(room("11", "TUNNEL", [-50, 0, 0], {"east": "12"}))
 	catalogue.index_room(room("12", "FIELD", [-49, 0, 0], {"west": "11"}))
+	catalogue.index_room(room("22", "TUNNEL", [-110, 0, 0], {"east": "23", "west": "24"}))
+	catalogue.index_room(room("23", "FIELD", [-109, 0, 0], {"west": "22"}))
+	catalogue.index_room(room("24", "TUNNEL", [-111, 0, 0], {"east": "22"}))
 	catalogue.index_room(room("19", "TUNNEL", [-90, 0, 0], {}))
 	catalogue.index_room(room("20", "FIELD", [-89, 0, 0], {}))
 	catalogue.room_table.set_exit("19", "east", {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "slab", "outgoing": ["20"]})
@@ -43,7 +46,7 @@ func run() -> void:
 	var overlay := MapOverlay.new()
 	bake_made_up(catalogue, overlay)
 	var spaces: Dictionary = {}
-	for at: Array in [["13", "14 down"], ["19", "20 west"], ["21", "1 north"], ["15", "16 up"], ["17", "18 west"], ["2", "1 west"], ["5", "6 west"], ["7", "8 west"], ["3", "4 west"]]:
+	for at: Array in [["13", "14 down"], ["19", "20 west"], ["21", "1 north"], ["22", "23 west"], ["15", "16 up"], ["17", "18 west"], ["2", "1 west"], ["5", "6 west"], ["7", "8 west"], ["3", "4 west"]]:
 		spaces["space:%s" % at[0]] = {"rooms": [at[0]], "front": at[1], "origin": "hand", "display": "instance"}
 	LayoutSpaces.apply_spaces(catalogue.layout, SpaceFixture.section(spaces))
 	check(catalogue.layout.frame_of("2") != catalogue.layout.frame_of("1") and catalogue.layout.frame_of("11") == catalogue.layout.frame_of("12"),
@@ -79,6 +82,10 @@ func run() -> void:
 	catalogue.discovery = everything
 	check(BakedRooms.leads_outdoors(catalogue, "19", "east"), "and once known it leads outdoors")
 
+	lighting.enter(catalogue, overlay, "22", true)
+	check(BakedRooms.leads_outdoors(catalogue, "22", "east") and not lighting.way_out and lighting.open_sides().is_empty(),
+		"a room whose sky would also show behind a way deeper into the rock keeps its own sky")
+
 	var doors: Dictionary[String, bool] = {"open": false}
 	lighting.door_open = func(_id: String, _direction: String) -> bool: return doors["open"]
 	lighting.enter(catalogue, overlay, "3", true)
@@ -108,8 +115,34 @@ func run() -> void:
 		if point.x <= Grid.SIZE * 0.5:
 			inside += 1
 	check(inside == 0, "and no drop of it falls inside the room: %d" % inside)
+	var view := WeatherView.new()
+	root.add_child(view)
+	await process_frame
+	for side: int in range(4):
+		for blizzard: bool in [false, true]:
+			view.drive_snow(blizzard)
+			view.fall_beyond(Transform3D.IDENTITY, PackedInt32Array([side]))
+			view.drive_snow(blizzard)
+			for falling: CPUParticles3D in [view.rain, view.snow]:
+				check(strays_into_room(falling) == 0, "no flight of %s reaches into the room, side %d, blizzard %s" % [falling.name, side, blizzard])
+	view.free()
 	weather.free()
 	end_test(1 if failed else 0)
+
+func strays_into_room(falling: CPUParticles3D) -> int:
+	var life: float = falling.lifetime
+	var sideways := Vector2(falling.direction.x, falling.direction.z) / falling.direction.length()
+	var drift: Vector2 = sideways * falling.initial_velocity_max * life + Vector2(falling.gravity.x, falling.gravity.z) * 0.5 * life * life
+	var reach: float = sin(deg_to_rad(falling.spread)) * falling.initial_velocity_max * life
+	var strays: int = 0
+	for point: Vector3 in falling.emission_points:
+		var start := Vector2(point.x + falling.position.x, point.z + falling.position.z)
+		for part: int in range(11):
+			var at: Vector2 = start + drift * (part / 10.0)
+			if maxf(absf(at.x), absf(at.y)) < Grid.SIZE * 0.5 + reach - 1.0:
+				strays += 1
+				break
+	return strays
 
 func settle_light(lighting: MapLighting) -> void:
 	for step: int in range(20):

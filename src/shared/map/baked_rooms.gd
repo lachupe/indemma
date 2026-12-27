@@ -107,6 +107,17 @@ static func leads_outdoors(catalogue: MapCatalogue, id: String, direction: Strin
 			return true
 	return false
 
+static func sky_would_show_behind(catalogue: MapCatalogue, id: String) -> bool:
+	var here: StringName = catalogue.layout.frame_of(id)
+	for direction: String in ["west", "north", "east", "south", "up", "down"]:
+		if WayRecords.side_concealed(catalogue, id, direction) or leads_outdoors(catalogue, id, direction):
+			continue
+		for far: String in catalogue.known_targets(id, direction):
+			if far != id and catalogue.room_table.has(far) \
+					and (catalogue.layout.frame_of(far) != here or not catalogue.drawn(far) or deathtrap(catalogue, far)):
+				return true
+	return false
+
 static func roof_state(catalogue: MapCatalogue, id: String) -> String:
 	var held: BakedRooms = of(catalogue)
 	if held == null or not held.baked(catalogue) or not held.rows.knows(TABLE, "roof_state"):

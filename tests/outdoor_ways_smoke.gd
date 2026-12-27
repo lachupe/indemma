@@ -66,10 +66,6 @@ func run() -> void:
 
 	end_test(1 if failed else 0)
 
-func settle_light(lighting: MapLighting) -> void:
-	for step: int in range(20):
-		lighting.advance(0.5)
-
 func shows_sky(lighting: MapLighting) -> bool:
 	var open_now: Dictionary = lighting.outdoor()
 	for key: String in ["background", "zenith", "horizon"]:
