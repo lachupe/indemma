@@ -120,3 +120,7 @@ Its work is on claude/mapedit-orphans-1227-abd506 at ba7ff617707a34f188d30e35756
 ## What is built, 2026-12-27
 
 The secret stair up to 5400 has a leaf (Hatch_up/DoorLeaf): a flat stone 1.5 x 0.7 x 1.9 at the FOOT of the stair, which reads as rubble, not a door; nothing hangs at the top, though the door's name from 5424 is 'stairtop'. Cause: a stair climbed on the ground (ground_way anchor) takes the fixed 'ground' hatch row at the way's start (way_shape.hatch); 73 doored vertical edges share the rule's code. Open question for the user: a slab at the stair's top, or the stone at the foot.
+
+## Rule and fix 2026-12-27
+
+The user's words ('eastern stair is a secret and needs a doorleaf') name no height; the door's own name from 5424 is 'stairtop'. 30 doored ways up are climbed on the ground; all hung their lid at the foot. Fix on claude/mapedit-defects-1227 (34234bcdfa): the lid stands at the route's highest point. 16 top out inside their room; 14 top out beyond its wall, 5424 among them, where the lid lies on the floor of the room above, as a well stair's does (FIX.1087). Where no opening is cut toward the stair (MAPEDIT.740, 742, FEAT.272) that lid is not visible from the room below. arrow_way_smoke, way_openings_smoke, way_kind_rules_smoke, architecture_smoke pass; pictures and review to follow.
