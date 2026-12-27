@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "No player-race titled characters (Name the Elf/Dwarf/Orc/etc.) pass tools/room_mobs.gd filtering or remain in data/mobs/room_mobs.json while genuine titled mobs (e.g. X the shaman) stay"}
+topic_plan: "self"
+fast_check: "room_mobs player filter test"
+deep_check: "landing gate"
 ---
 
 # FIX.1899 — The room mob list holds player characters from saved room contents (about 80 names, 130 rooms)
