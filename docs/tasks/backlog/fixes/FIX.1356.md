@@ -77,3 +77,7 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Picture check 2026-12-27
+
+Pictures of a4164a3b9c on the released bake (rented run 1227-011143). 12855 south still shows two fences (acceptance: one). Which test of boundary.palisade_gate fails there has not been run. Next: run it, then a rule on the cause.
