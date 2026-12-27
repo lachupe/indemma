@@ -19,7 +19,7 @@ static func doors_of(catalogue: MapCatalogue, room: String) -> PackedStringArray
 		var row := TypedRead.dict(WayRecords.sides(catalogue), key)
 		var faces := TypedRead.dict(row, "faces")
 		var inner := faces.size() > 1 and faces.values().all(func(end: Dictionary) -> bool: return homes.has(room) and homes.get(TypedRead.text(end, "room")) == homes[room])
-		if Grid.SIDES.has(TypedRead.text(TypedRead.dict(faces, face), "dir")) and not inner and WayObject.seats(row).has(face):
+		if Grid.SIDES.has(TypedRead.text(TypedRead.dict(faces, face), "dir")) and not inner and WayObject.seats(WayObject.placed(catalogue, row)).has(face):
 			ways.append(key + " " + face)
 	return ways
 

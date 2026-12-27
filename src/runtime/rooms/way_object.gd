@@ -112,8 +112,44 @@ static func seats_face(row_in: Dictionary, f: String) -> bool:
 	if space.is_empty():
 		return false
 	if frames_of(row_in).size() > 1:
-		return TypedRead.text(TypedRead.dict(faces, f), "frame") == space
+		return TypedRead.text(TypedRead.dict(faces, f), "frame") == space or hangs_apart(row_in, f)
 	return WayRecords.shuts(row_in) and not space.begins_with(KIT_DOORS) and f != model_face(row_in)
+
+const APART: String = "apart"
+
+static func placed(catalogue: MapCatalogue, row_in: Dictionary) -> Dictionary:
+	var faces := TypedRead.dict(row_in, "faces")
+	var apart: Array = faces.keys().filter(func(f: String) -> bool: return WayRecords.conceals(TypedRead.dict(faces, f)) and in_built_wall(faces, f) and far_room_apart(catalogue, faces, f))
+	if apart.is_empty():
+		return row_in
+	var local := row_in.duplicate(true)
+	for f: String in apart:
+		local["faces"][f][APART] = true
+	return local
+
+static func in_built_wall(faces: Dictionary, f: String) -> bool:
+	var wall := TypedRead.text(TypedRead.dict(faces, f), "wall")
+	return wall == "kit" or wall.begins_with("course:")
+
+static func far_room_apart(catalogue: MapCatalogue, faces: Dictionary, f: String) -> bool:
+	var face := TypedRead.dict(faces, f)
+	var side := Grid.SIDES.find(TypedRead.text(face, "dir"))
+	var room := TypedRead.text(face, "room")
+	if side < 0 or faces.size() < 2 or not catalogue.room_table.has(room):
+		return false
+	var beside: Array = catalogue.layout.beside(room, side)
+	return faces.keys().all(func(other: String) -> bool: return other == f or not beside.has(TypedRead.text(TypedRead.dict(faces, other), "room")))
+
+static func stands_apart(row_in: Dictionary, f: String) -> bool:
+	return TypedRead.flag(TypedRead.dict(TypedRead.dict(row_in, "faces"), f), APART)
+
+static func hangs_apart(row_in: Dictionary, f: String) -> bool:
+	var space := model_space(row_in)
+	var side := TypedRead.dict(TypedRead.dict(row_in, "faces"), f)
+	if space.is_empty() or space.begins_with(KIT_DOORS) or frames_of(row_in).size() < 2 or TypedRead.text(side, "frame") == space:
+		return false
+	return stands_apart(row_in, f) and WayRecords.shuts(row_in) and not TypedRead.text(TypedRead.dict(row_in, "leaf"), "kind") in ["", "none"] \
+			and not side.has("model")
 
 static func frames_of(row_in: Dictionary) -> Array[String]:
 	var out: Array[String] = []
@@ -228,7 +264,7 @@ static func hang_all(view: Node3D, room_id: String, catalogue: MapCatalogue, ove
 	var holder: Node3D = null
 	var walls: Dictionary = over_walls(catalogue, overlay)
 	for pair: Array in WayRecords.sides_of(catalogue, room_id):
-		var way: WayObject = make(WayRecords.sides(catalogue).get(str(pair[0]), {}), str(pair[1]), MapLayout.room_scale(catalogue.layout, room_id) if catalogue.layout != null else 1.0)
+		var way: WayObject = make(placed(catalogue, TypedRead.dict(WayRecords.sides(catalogue), str(pair[0]))), str(pair[1]), MapLayout.room_scale(catalogue.layout, room_id) if catalogue.layout != null else 1.0)
 		if way == null:
 			continue
 		way.over_wall = str(walls.get(str(pair[0]), ""))
@@ -252,7 +288,7 @@ static func hang_listed(view: MapRoomView, room_id: String, catalogue: MapCatalo
 	holder.name = HOLDER
 	view.add_child(holder)
 	for listed: String in ways:
-		var way := make(TypedRead.dict(WayRecords.sides(catalogue), listed.get_slice(" ", 0)), listed.get_slice(" ", 1), MapLayout.room_scale(catalogue.layout, room_id))
+		var way := make(placed(catalogue, TypedRead.dict(WayRecords.sides(catalogue), listed.get_slice(" ", 0))), listed.get_slice(" ", 1), MapLayout.room_scale(catalogue.layout, room_id))
 		if way == null:
 			continue
 		holder.add_child(way)
@@ -420,7 +456,7 @@ static func seats(row_in: Dictionary) -> Array[String]:
 		var seated: Array[String] = []
 		for f: String in faces:
 			var frame := TypedRead.text(TypedRead.dict(faces, f), "frame")
-			if seats_face(row_in, f) and not leafless(row_in, f) and not frame in seated:
+			if seats_face(row_in, f) and not leafless(row_in, f) and (not frame in seated or stands_apart(row_in, f)):
 				seated.append(frame)
 				out.append(f)
 		return out
@@ -429,7 +465,7 @@ static func seats(row_in: Dictionary) -> Array[String]:
 		return out
 	var drawn_in: String = str((faces[hinge] as Dictionary).get("frame", ""))
 	for f: String in faces:
-		if not leafless(row_in, f) and (f == hinge or str((faces[f] as Dictionary).get("frame", "")) != drawn_in):
+		if not leafless(row_in, f) and (f == hinge or str((faces[f] as Dictionary).get("frame", "")) != drawn_in or stands_apart(row_in, f)):
 			out.append(f)
 	return out
 
@@ -1169,7 +1205,7 @@ func cover_node() -> Node3D:
 	var view: MapRoomView = room_view()
 	match str(cover.get("of", "")):
 		"leaf":
-			if view == null:
+			if view == null or hangs_apart(row, face):
 				return node
 			var side: int = Grid.SIDES.find(direction())
 			var leaf: Dictionary = unfinished(seated_leaf(row, face))
@@ -1246,7 +1282,7 @@ static func prepare(catalogue: MapCatalogue) -> Array[Callable]:
 	for row_in: Variant in WayRecords.sides(catalogue).values():
 		if not row_in is Dictionary:
 			continue
-		var row_dict: Dictionary = row_in as Dictionary
+		var row_dict: Dictionary = placed(catalogue, row_in as Dictionary)
 		var faces_of: Dictionary = row_dict.get("faces", {}) if row_dict.get("faces") is Dictionary else {}
 		for f: String in faces_of:
 			if draws_face(row_dict, f) and refusal(row_dict, f).is_empty():
