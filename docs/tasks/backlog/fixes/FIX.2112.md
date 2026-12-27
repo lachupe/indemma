@@ -10,11 +10,12 @@ verification: {"scenario": "The form keeps and sends an optional contact; a file
 topic_plan: "self"
 fast_check: "finds_share_smoke, tests/test_finds_pull.py"
 deep_check: "quick_gate landing on the tip"
-implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
 stage: "in-progress"
 branch: "fix/ticket-reporter-id-1227"
 worktree: "mume3d-reporter-id-1227"
 assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-reporter-id-1227", "branch": "fix/ticket-reporter-id-1227", "started": "2026-12-27T18:54:46Z"}
+implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
+review: {"reviewer": "independent Sonnet review, second pass", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "3d7eb1ac6c", "verdict": "land", "check": ["test_finds_pull.py"], "remaining": "game smokes, picture of the form, landing gate", "source": "<storage>/mapedits-1227/ten/review-215-2112b.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
 ---
 
 # FIX.2112 — A pulled ticket does not say who reported it, and a player cannot leave a contact for questions
@@ -58,3 +59,15 @@ Blockers / unverified: <explicit, or none>
 ## Request 2026-12-27
 
 The user: "Fix the skill pulling tickets, always pull the ID or char name of the one reporting. For feedback and to be able to ask questions"; "Not the who command, really. We would better ask whom to contact for feedback in the agreement form"; "Like discord handle or email or something"; "Or mume char name"; "We have a form, its asked once". Acceptance: the form has one optional contact line; the contact goes with each request; review shows character name, install tag and contact; a filed ticket (public) holds only the tag as reporter, the contact stays in <keep>/finds/remote/contacts.json. Check: finds_share_smoke, tests/test_finds_pull.py.
+
+## Independent review 2026-12-27 · 3d7eb1ac6c · independent Sonnet review, second pass
+
+- reviewer: independent Sonnet review, second pass
+- model: claude-sonnet-5-5
+- day: 2026-12-27
+- sha: 3d7eb1ac6c
+- verdict: land
+- check: test_finds_pull.py
+- remaining: game smokes, picture of the form, landing gate
+- source: <storage>/mapedits-1227/ten/review-215-2112b.md
+- recorded_by: 7c9c9544-631c-59f0-8b4a-404938212f80
