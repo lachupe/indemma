@@ -14,6 +14,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.planes import building_fronts as bf  # noqa: E402
+from bake.planes import front_rules
 from bake.planes import planes_faces as pf  # noqa: E402
 
 FLOOR = 10.0
@@ -53,7 +54,7 @@ class Pad(unittest.TestCase):
     def test_a_fronts_pad_holds_its_floor_over_rising_land_and_falling(self):
         for land in (FLOOR + 12.0, FLOOR - 6.0):
             (w, t, recs), ex_c, ny_c = opening(context([entrance("legendhome", "hut")]), land)
-            width, depth = bf.SIZES["hut"]
+            width, depth = front_rules.SIZES["hut"]
             # past the east line (x 11) by the model's depth, and along it by half its width: held whole, at the floor
             at = (np.abs(ex_c - (11.0 + depth / 16.0)) < 1e-9) & (np.abs(ny_c - (10.5 + (width / 2.0) / 16.0)) < 1.0 / 16)
             self.assertTrue(at.any())
@@ -70,7 +71,7 @@ class Pad(unittest.TestCase):
 
     def test_a_cave_keeps_its_mouth_not_a_pad(self):
         (w, _, _), ex_c, ny_c = opening(context([entrance("portal", "cave")]), FLOOR + 12.0)
-        self.assertFalse(np.any(w[ex_c >= 11.0 + (bf.SIZES["hut"][1] + bf.BACK_PAD) / 16.0] > 0))
+        self.assertFalse(np.any(w[ex_c >= 11.0 + (front_rules.SIZES["hut"][1] + bf.BACK_PAD) / 16.0] > 0))
 
 
 if __name__ == "__main__":

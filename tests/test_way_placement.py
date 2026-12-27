@@ -457,7 +457,7 @@ class Placed(unittest.TestCase):
                              "deathtrap": staticmethod(lambda rid: False), "name": staticmethod(lambda rid: rid)})()
         world = type("W", (), {"catalogue": cat, "sky": type("S", (), {"indoor": staticmethod(lambda rid: True)})(),
                                "resolve": staticmethod(lambda rid: {})})()
-        ways = placed_ways.Ways(world, FlatLand(), laid, {"1", "2", "3"}, None)
+        ways = placed_ways.Ways(world, FlatLand(), laid, dict.fromkeys(("1", "2", "3"), 2.6), None)
         ways.depths = lambda rid: list(OPEN)
         ways.way_of = lambda rid, direction: {"kind": "stairs", "origin": "", "evidence": "", "material": "stone", "door": False,
                                               "said": "", "side": "", "side_room": ""}
@@ -479,7 +479,7 @@ class Placed(unittest.TestCase):
         cat = type("C", (), {"rooms": {"1": {"exits": {}}}, "exits": staticmethod(lambda rid: {})})()
         w = type("W", (), {"catalogue": cat})()
         with self.assertRaises(placed_ways.WrongRecords):
-            placed_ways.Ways(w, None, None, (), None, ends={"999": {"up": {"at": [0.0, 0.0]}}})
+            placed_ways.Ways(w, None, None, {}, None, ends={"999": {"up": {"at": [0.0, 0.0]}}})
 
 
 class DeathtrapWays(unittest.TestCase):
@@ -525,7 +525,7 @@ class DeathtrapWays(unittest.TestCase):
 
         laid = laid_out(rooms, held=held)
         ground = GroundStub()
-        ways_obj = placed_ways.Ways(World(), FlatLand(), laid, (), ground)
+        ways_obj = placed_ways.Ways(World(), FlatLand(), laid, {}, ground)
         ways_obj.depths = lambda rid: list(OPEN)
         ways_obj.way_of = lambda rid, direction: {
             "kind": "slope", "origin": "words", "evidence": "", "material": "stone", "door": False, "said": "slope", "side": "", "side_room": ""
