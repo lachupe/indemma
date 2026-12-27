@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "test_release_publish.py passes: chunks, signature and manifest reach the GitHub delta release, a broken upload leaves the old pair"}
+topic_plan: "self"
+fast_check: "test_release_publish.py, test_release_delta.py"
+deep_check: "launcher_install_smoke, launcher_run_smoke"
 ---
 
 # FEAT.835 — Releases and future deltas live fully on GitHub, not on Cloudflare R2
