@@ -1460,7 +1460,9 @@ func ring_cover(node: Node3D, cover: Dictionary) -> void:
 	piece.mesh = cut
 	piece.material_override = ring_material(source, TypedRead.int_of(cover, "shade"))
 	piece.set_meta("opaque_material", piece.material_override)
-	piece.transform = Transform3D(Basis(Vector3.UP, PI if TypedRead.flag(cover, "turned") else 0.0).scaled(Vector3(scale_to * TypedRead.num(cover, "stretch", 1.0), scale_to, scale_to)), Vector3(0.0, foot, 0.0))
+	var facing: Basis = Basis(Vector3.UP, PI if TypedRead.flag(cover, "turned") else 0.0).scaled(Vector3(scale_to * TypedRead.num(cover, "stretch", 1.0), scale_to, scale_to))
+	var lean := Basis(Vector3(1.0, TypedRead.num(cover, "rise", 0.0) / TypedRead.num(cover, "width"), 0.0), Vector3.UP, Vector3.BACK)
+	piece.transform = Transform3D(lean * facing, Vector3(0.0, foot, 0.0))
 	node.add_child(piece)
 	var span: Vector2 = ring_span(cover)
 	var high: float = TypedRead.num(cover, "height")
