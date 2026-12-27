@@ -7,6 +7,7 @@ joins.sill()). One face, one lip and one sill for both kinds of opening; here th
 PAST: units into the open room the hollow and the hill's foot are cut away. FACE_SINK: the face's foot below the ground."""
 from __future__ import annotations
 
+from itertools import pairwise
 from typing import NamedTuple
 
 import numpy as np
@@ -152,7 +153,7 @@ def refined(part, line, cuts, marks):
             first, third = row[i], row[(i + 2) % 3]
             along_row = chain if first == a else chain[::-1]
             del rows[k]
-            for p, q in zip(along_row[:-1], along_row[1:], strict=True):
+            for p, q in pairwise(along_row):
                 new, fresh = fresh, fresh + 1
                 rows[new] = [p, q, third]
                 for x, y in ((p, q), (q, third), (third, p)):
@@ -252,7 +253,7 @@ def face(mouth, cuts, marks, roof_cuts, runs, ground_at, arch_at, hill_cut, hill
     outs = [(-line.step[0], line.step[1]), (line.ux, -line.uy), (-line.ux, line.uy), (-line.step[0], line.step[1])]
     columns = np.unique(np.concatenate([marks[(marks > 0.0) & (marks < line.length)], [0.0, line.length]]))
     ends, feet = [], []
-    for s0, s1 in zip(columns[:-1], columns[1:], strict=True):
+    for s0, s1 in pairwise(columns):
         at = np.array([s0, s1])
         inner, middle = at + ((s0 + s1) / 2.0 - at) * 1e-6, (s0 + s1) / 2.0
         x, y = line.at(at, 0.0)
