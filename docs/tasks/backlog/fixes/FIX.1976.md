@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Live session bugs"
 verification: {"test": "input_layer_smoke passes: no play key acts on the login screen, the same keys act once a character is in"}
 topic_plan: "self"
 fast_check: "input_layer_smoke"
 deep_check: "the user presses I on the login screen"
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
+stage: "in-progress"
+branch: "fix/login-keys-1227"
+worktree: "login-keys-1227"
+assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live session bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "login-keys-1227", "branch": "fix/login-keys-1227", "started": "2026-12-27T02:43:34Z"}
 ---
 
 # FIX.1976 — Play keys act on the login screen: I opens the inventory while no text field has the caret
