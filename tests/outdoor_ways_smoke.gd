@@ -25,8 +25,14 @@ func run() -> void:
 	catalogue.index_room(room("8", "FIELD", [-29, 0, 0], {"west": "7"}, "", ["DEATHTRAP"]))
 	catalogue.index_room(room("9", "CAVERN", [-40, 0, 0], {"east": "10"}))
 	catalogue.index_room(room("10", "FIELD", [-39, 0, 0], {"west": "9"}))
+	catalogue.index_room(room("11", "TUNNEL", [-50, 0, 0], {"east": "12"}))
+	catalogue.index_room(room("12", "FIELD", [-49, 0, 0], {"west": "11"}))
 	var overlay := MapOverlay.new()
+	for at: Array in [["2", "1 west"], ["9", "10 west"], ["7", "8 west"], ["3", "4 west"]]:
+		overlay.set_space_entry("inst:%s" % at[0], {"rooms": [at[0]], "front": at[1], "origin": "hand", "display": "instance"})
 	bake_made_up(catalogue, overlay)
+	check(catalogue.layout.frame_of("2") != catalogue.layout.frame_of("1") and catalogue.layout.frame_of("11") == catalogue.layout.frame_of("12"),
+		"room 2 stands in a space of its own, room 11 beside its field")
 	var lighting := MapLighting.new()
 	root.add_child(lighting)
 	await process_frame
@@ -49,6 +55,10 @@ func run() -> void:
 
 	lighting.enter(catalogue, overlay, "7", true)
 	check((lighting.current["background"] as Color).is_equal_approx(deep_sky), "a deathtrap shows no sky")
+
+	lighting.enter(catalogue, overlay, "11", true)
+	var mouth_sky: Dictionary = MapLighting.through_mouth(lighting.outdoor(), lighting.mouth)
+	check((lighting.current["horizon"] as Color).is_equal_approx(mouth_sky["horizon"]), "beside a field drawn right there the sky is left as a mouth has it")
 
 	end_test(1 if failed else 0)
 

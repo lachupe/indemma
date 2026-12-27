@@ -100,8 +100,10 @@ static func look_sky(catalogue: MapCatalogue, id: String) -> String:
 static func leads_outdoors(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	if WayRecords.side_concealed(catalogue, id, direction):
 		return false
+	var here: StringName = catalogue.layout.frame_of(id)
 	for far: String in catalogue.known_targets(id, direction):
-		if far != id and catalogue.room_table.has(far) and not deathtrap(catalogue, far) and look_sky(catalogue, far) in [OPEN, ROOFED]:
+		if catalogue.room_table.has(far) and catalogue.layout.frame_of(far) != here and not deathtrap(catalogue, far) \
+				and look_sky(catalogue, far) in [OPEN, ROOFED]:
 			return true
 	return false
 

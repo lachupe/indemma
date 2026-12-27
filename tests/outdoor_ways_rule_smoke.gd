@@ -25,8 +25,14 @@ func run() -> void:
 	catalogue.index_room(room("6", "FIELD", [-19, 0, 0], {"west": "5"}, "west"))
 	catalogue.index_room(room("7", "TUNNEL", [-30, 0, 0], {"east": "8"}))
 	catalogue.index_room(room("8", "FIELD", [-29, 0, 0], {"west": "7"}, "", ["DEATHTRAP"]))
+	catalogue.index_room(room("11", "TUNNEL", [-50, 0, 0], {"east": "12"}))
+	catalogue.index_room(room("12", "FIELD", [-49, 0, 0], {"west": "11"}))
 	var overlay := MapOverlay.new()
+	for at: Array in [["2", "1 west"], ["5", "6 west"], ["7", "8 west"], ["3", "4 west"]]:
+		overlay.set_space_entry("inst:%s" % at[0], {"rooms": [at[0]], "front": at[1], "origin": "hand", "display": "instance"})
 	bake_made_up(catalogue, overlay)
+	check(catalogue.layout.frame_of("2") != catalogue.layout.frame_of("1") and catalogue.layout.frame_of("11") == catalogue.layout.frame_of("12"),
+		"room 2 stands in a space of its own, room 11 beside its field")
 	var lighting := MapLighting.new()
 	root.add_child(lighting)
 	await process_frame
@@ -34,6 +40,7 @@ func run() -> void:
 	check(BakedRooms.leads_outdoors(catalogue, "2", "east"), "a way into a room under the sky leads outdoors")
 	check(not BakedRooms.leads_outdoors(catalogue, "3", "east"), "a way into a room under rock does not")
 	check(not BakedRooms.leads_outdoors(catalogue, "7", "east"), "a way into a deathtrap does not")
+	check(not BakedRooms.leads_outdoors(catalogue, "11", "east"), "a way into a room drawn beside this one asks for no sky")
 
 	var doors: Dictionary[String, bool] = {"open": false}
 	lighting.door_open = func(_id: String, _direction: String) -> bool: return doors["open"]
