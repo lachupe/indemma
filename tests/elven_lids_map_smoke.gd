@@ -99,8 +99,11 @@ func entrance_stairs(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
 	window.sync_hillside_stairs()
 	for upper: String in ["8050", "8058"]:
 		var lower := "8037" if upper == "8050" else "8050"
-		var descent := window.views[upper].stair_frames["down"].get_node("Way") as Node3D
-		var ascent := window.views[lower].stair_frames["up"].get_node("Way") as Node3D
+		var descent := window.views[upper].stair_frames["down"].get_node_or_null("Way") as Node3D
+		var ascent := window.views[lower].stair_frames["up"].get_node_or_null("Way") as Node3D
+		check(descent != null and ascent != null, "Both flights to %s have a way" % upper)
+		if descent == null or ascent == null:
+			continue
 		check(descent.has_node("Well") and not descent.visible and ascent.visible, "The flight to %s stands clear of its descent liner" % upper)
 		var below := window.views[lower]
 		window.views.erase(lower)
@@ -110,7 +113,8 @@ func entrance_stairs(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
 		window.sync_hillside_stairs()
 	window.horizon.level = laid.catalogue.layout.storey_of("8050")
 	window.sync_hillside_stairs()
-	check((window.views["8050"].stair_frames["down"].get_node("Way") as Node3D).visible, "From the landing the descent is visible")
+	var landing := window.views["8050"].stair_frames["down"].get_node_or_null("Way") as Node3D
+	check(landing != null and landing.visible, "From the landing the descent is visible")
 	window.free()
 
 func courtyard_galleries(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
