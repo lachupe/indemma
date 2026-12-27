@@ -10,11 +10,12 @@ verification: {"scenario": "A smoke opens every window by its real route and che
 topic_plan: "self"
 fast_check: "window_escape_smoke, window_move_resize_smoke"
 deep_check: "landing gate"
-implementers: ["Window audit", "a8358f32-4336-57b9-99e6-a54794557bfe"]
 stage: "in-progress"
 branch: "fix/window-audit-1227"
 worktree: "mume3d-window-audit"
 assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Window audit", "machine": "archalpha", "worktree": "mume3d-window-audit", "branch": "fix/window-audit-1227", "started": "2026-12-27T14:07:25Z"}
+implementers: ["Window audit", "a8358f32-4336-57b9-99e6-a54794557bfe"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "84e8f34430fa", "verdict": "hold", "check": ["window_escape_smoke", "window_move_resize_smoke", "comms_window_move_smoke"], "remaining": "1) Neither comms_window_move_smoke nor window_escape_smoke tests Escape on CommsDrawer (LEFT_OUT and window-audit.md claim both do); also mob panel resize-grip test wording in window-audit.md. 2) WindowFrame.bounds_of() only checks room_panel_rect().end.x, so a kept MobPanel can cover Avatar/Log/bottom bars (ADR 0491 rule 1); decide or clamp. 3) Completeness scan misses lazily-created unregistered windows and native AcceptDialog/FileDialog.", "source": "<storage>/reviews-1227/review-window-audit-2088.md", "holders": ["Reviews (Antigravity)"], "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2088 — Every window and dialog: Escape closes it, the mouse moves it, its place is kept between starts
@@ -45,3 +46,16 @@ Implemented: nothing
 Validation: none
 Next action: worker on fix/window-audit-1227, from the joint branch integration/client-fixes-1227
 Blockers / unverified: none
+
+## Independent review 2026-12-27 · 84e8f34430fa · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-27
+- sha: 84e8f34430fa
+- verdict: hold
+- check: window_escape_smoke, window_move_resize_smoke, comms_window_move_smoke
+- remaining: 1) Neither comms_window_move_smoke nor window_escape_smoke tests Escape on CommsDrawer (LEFT_OUT and window-audit.md claim both do); also mob panel resize-grip test wording in window-audit.md. 2) WindowFrame.bounds_of() only checks room_panel_rect().end.x, so a kept MobPanel can cover Avatar/Log/bottom bars (ADR 0491 rule 1); decide or clamp. 3) Completeness scan misses lazily-created unregistered windows and native AcceptDialog/FileDialog.
+- source: <storage>/reviews-1227/review-window-audit-2088.md
+- holders: Reviews (Antigravity)
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
