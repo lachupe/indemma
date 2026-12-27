@@ -171,10 +171,11 @@ func run() -> void:
 	reaction_checks()
 	await older_starter_checks(engine, prompt)
 	await seen_everywhere_checks(engine, prompt)
+	await mob_speaker_checks(engine)
 	app.queue_free()
 	await settle(2)
 	if not failed:
-		print("PASS: a tell received sets $tell and $tellers, the player's own names too, from MUME's markup or Comm.Channel.Text (not a keeper's quote, not the player's own); R (#prompt -pick=tellers -value=$tell) opens the tell field with the last teller and a pick of the others, and tells them, as `te` does; T has an empty name box; G and N open 'gtell:' and 'narrate:'; #prompt -value fills the field (an unset variable reads empty), -pick takes any variable's list; T offers tell partners first, then whoever the room, the group or a channel showed; Tab picks as Space does; Y, X and Ctrl+W set the target, the door and the wimpy")
+		print("PASS: a tell received sets $tell and $tellers, the player's own names too, from MUME's markup or Comm.Channel.Text (not a keeper's quote, not the player's own); R (#prompt -pick=tellers -value=$tell) opens the tell field with the last teller and a pick of the others, and tells them, as `te` does; T has an empty name box; G and N open 'gtell:' and 'narrate:'; #prompt -value fills the field (an unset variable reads empty), -pick takes any variable's list; T offers tell partners first, then whoever the room, the group or a channel showed; Tab picks as Space does; a mob the client knows is offered only as a tell partner or when a player of that name is here; Y, X and Ctrl+W set the target, the door and the wimpy")
 	end_test(1 if failed else 0)
 
 func hear_tell(named: String) -> void:
@@ -189,7 +190,9 @@ func older_starter_checks(engine: CommandEngine, prompt: PromptField) -> void:
 		if bad:
 			refused.append(text))
 	app.session_controller.forget_features()
-	link.feed([ProtocolFrames.session_state()])
+	link.feed([ProtocolFrames.session_state(), [Protocol.CHAR_VITALS, {"hp": 90, "maxhp": 100, "position": "standing"}]])
+	await settle(3)
+	check(engine.listening.call(), "in the game, the player's rules run")
 	typed("#var tell=nobody")
 	typed("#action >tell ^$1 tells you=#var tell=$1")
 	await hear_tell("Ellara")
@@ -200,6 +203,18 @@ func older_starter_checks(engine: CommandEngine, prompt: PromptField) -> void:
 	await settle(1)
 	check(refused.is_empty() and engine.value_of("tell", {}) == "Kili",
 		"the game's write before the player's rule gives the sender too: '%s' %s" % [engine.value_of("tell", {}), refused])
+	for named: String in [COLOURED_KILI, "Dúrin"]:
+		var plain: String = AnsiText.plain(named)
+		var line: String = "%s tells you 'here'" % named
+		typed("#var tell=nobody")
+		link.feed([ProtocolFrames.terminal_output(line + "\n")])
+		await settle(1)
+		var ruled: String = str(engine.value_of("tell", {}))
+		typed("#var tell=nobody")
+		link.package_received.emit("MMapper.Xml.Element", tell(line, named))
+		await settle(1)
+		check(refused.is_empty() and ruled == plain and engine.value_of("tell", {}) == plain,
+			"the player's rule and the game give one $tell for '%s': '%s' '%s'" % [plain, ruled, engine.value_of("tell", {})])
 	typed("#unaction >tell")
 	refused.clear()
 	typed("#var tell=Gimli")
@@ -287,6 +302,39 @@ func seen_everywhere_checks(engine: CommandEngine, prompt: PromptField) -> void:
 	await press("Tab")
 	check(prompt.visible and prompt.pick.has_focus() and prompt.pick.text == "", "Tab with nothing to pick stays in the name box")
 	prompt.cancel()
+
+func says(named: String, channel: String = "says") -> void:
+	link.channel_text.emit({"channel": channel, "talker": named, "text": "%s %s 'hail'" % [named, channel]})
+
+func mob_speaker_checks(engine: CommandEngine) -> void:
+	app.session_controller.forget_features()
+	link.feed([ProtocolFrames.session_state(), [Protocol.CHAR_NAME, {"name": "Idwar"}]])
+	link.feed([[Protocol.ROOM_CHARS_SET, [{"id": 51, "name": "Zorblax", "type": "npc"}]]])
+	says("Zorblax")
+	says("Baker")
+	says("Dúnadan", "narrates")
+	link.package_received.emit("MMapper.Xml.Element", {"category": "communication", "tag": "say", "text": "Barliman says 'hail'",
+		"children": [{"category": "entity", "tag": "character", "text": "Barliman"}]})
+	says("Alda")
+	await settle(1)
+	check(offered(engine) == PackedStringArray(["Alda"]),
+		"a mob of the database or an npc in the room that speaks is not offered, a player is: %s" % [offered(engine)])
+
+	typed("tell Barliman hello")
+	says("Barliman")
+	await settle(1)
+	check(offered(engine) == PackedStringArray(["Barliman", "Alda"]), "a mob's name you told stays offered: %s" % [offered(engine)])
+
+	app.commands.forget_tellers()
+	link.feed([[Protocol.ROOM_CHARS_SET, [{"id": 52, "name": "Baker", "type": "neutral"}]],
+		["Group.Set", [{"id": 2, "name": "Dúnadan", "type": "ally"}]]])
+	await settle(1)
+	app.commands.forget_tellers()
+	says("Baker")
+	says("Dúnadan", "narrates")
+	await settle(1)
+	check(offered(engine) == PackedStringArray(["Dúnadan", "Baker"]),
+		"a player in the room or the group wins over a mob of the same name: %s" % [offered(engine)])
 
 func prompt_checks(engine: CommandEngine, prompt: PromptField) -> void:
 	typed("#unvar target")
