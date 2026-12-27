@@ -68,7 +68,7 @@ func six_fit_the_least_window(hud: Hud, group: GroupState) -> void:
 	group.receive("Group.Set", members(6))
 	var column: GroupFrames = hud.group
 	var screen := Rect2(0.0, 0.0, 1280.0, 720.0)
-	var taken: Array[Rect2] = [hud.frame.get_global_rect(), hud.map_corner.get_global_rect()]
+	var taken: Array[Rect2] = [hud.frame.get_global_rect(), hud.map_corner]
 	var clear: bool = column.shown.size() == 6 and column.left_out == 0
 	for id: int in column.shown:
 		var card: Rect2 = column.item_of(id).get_global_rect()
