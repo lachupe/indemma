@@ -12,10 +12,10 @@ fast_check: "plant_colour_smoke"
 deep_check: "landing gate; pictures where a room is named"
 landed: "79837b17f4db 2026-12-26"
 landed_work: "c3415e17a2b6"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "b32136880b8d", "verdict": "land", "check": ["plant_colour_smoke"], "remaining": "none", "source": "storage/topics/bugfixing-1224b/review-independent-1742.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "79837b17f4db 2026-12-26"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: none; a review of what landed (40 commit(s) with changes after the judged b32136880b8d) \u00b7 planned: scenario \u00b7 plant_colour_smoke runs to its end and judges the colours"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "b32136880b", "verdict": "land", "check": ["plant_colour_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "79837b17f4db 2026-12-26", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (40 commit(s) with changes after the judged b32136880b) \u00b7 planned: scenario \u00b7 plant_colour_smoke runs to its end and judges the colours"
 ---
 
 # FIX.1742 — Red on main: plant_colour_smoke ends in a script error (no 'parts' on a Dictionary), so plant colours are unchecked
@@ -68,4 +68,15 @@ Seen by Bugfixing while checking FIX.586; main @ 2c724ad95f fails alone (storage
 - check: plant_colour_smoke
 - remaining: none
 - source: storage/topics/bugfixing-1224b/review-independent-1742.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-27 · b32136880b · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: b32136880b
+- verdict: land
+- check: plant_colour_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-66.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
