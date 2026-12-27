@@ -107,6 +107,10 @@ func transcript_checks(panel: ConsolePanel) -> void:
 	panel.write("d*\n")
 	panel.flush_render()
 	check(panel.transcript.text.count("[img=") >= 2, "a mark split across chunks is drawn: " + panel.transcript.text)
+	panel.write("two *bow*\n")
+	panel.flush_render()
+	check("*bow*" in panel.transcript.get_parsed_text() and not "two *bow*" in panel.transcript.get_parsed_text(),
+		"a later line, appended, carries its icon: " + panel.transcript.get_parsed_text())
 	var drawer := CommsDrawer.new()
 	var comms := CommsFeed.new(ReactionRules.shipped())
 	root.add_child(comms)
