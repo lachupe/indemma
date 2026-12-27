@@ -44,14 +44,13 @@ static func made_up_spaces() -> Dictionary:
 
 func run() -> void:
 	fast_rooms_off() # its time budgets were set without fast rooms (test_support.fast_rooms_off())
-	InstanceSurround.threaded = false
+	check(not InstanceSurround.threaded, "no surround mesh is made on a worker under the headless display, whose renderer has no lock")
 	check_builder()
 	check_nearest_land()
 	check_large()
 	check_schema()
 	check_way_roads()
 	check_ground_between_rooms()
-	InstanceSurround.threaded = true
 	await check_explorer()
 	for path: String in scratch:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -349,6 +348,39 @@ func check_explorer() -> void:
 	check_eq(BakedFixture.bake(xml_path, overlay_path, baked_folder), "", "the made-up map is baked for the game to load")
 	await BakedFixture.within(baked_folder, explore.bind(xml_path, overlay_path))
 
+func know_only(room: String) -> void:
+	DiscoveryPolicy.of(app.catalogue).configure(app.catalogue, {}, true)
+	DiscoveryPolicy.of(app.catalogue).visit(room)
+
+func check_worker_path(window: MapWindow, surround: InstanceSurround) -> void:
+	InstanceSurround.threaded = true
+	know_only("60")
+	surround.key = ""
+	surround.follow(app.catalogue, app.overlay, window, "60")
+	check(surround.building and surround.body == null, "A surround not made before is made on a worker")
+	surround.abandon()
+	surround.finish()
+	check(not surround.building and surround.body == null, "One given up while its worker ran is not taken up")
+	know_only("60")
+	var ahead: int = surround.prepared_made
+	check(surround.prepare(app.catalogue, app.overlay, window, surround.frame, surround.level), "The same surround is asked for ahead")
+	while surround.prepare_some(Time.get_ticks_usec() + 1000000):
+		pass
+	check(surround.prepared_made == ahead, "and is not there before its worker is done")
+	surround.finish()
+	check(surround.prepared_made == ahead + 1 and surround.body == null, "then kept, and not drawn")
+	surround.key = ""
+	surround.follow(app.catalogue, app.overlay, window, "60")
+	check(not surround.building and surround.body != null and bool(surround.stats.get("kept", false)), "The step in takes the kept one at once: %s" % [surround.stats])
+	know_only("61")
+	surround.key = ""
+	surround.follow(app.catalogue, app.overlay, window, "61")
+	check(surround.building and surround.body == null, "Another one is made on a worker")
+	surround.finish()
+	check(not surround.building and surround.body != null and not bool(surround.stats.get("kept", true)) and surround.counts.get(SkyRule.OPEN, 0) == 1,
+		"and taken up when it is done: %s" % [surround.stats])
+	InstanceSurround.threaded = false
+
 func check_held_floor(window: MapWindow, surround: InstanceSurround) -> void:
 	var court_view: MapRoomView = window.view_of("61")
 	check(court_view != null and window.floor_drawn("61"), "The court's floor draws")
@@ -471,6 +503,7 @@ func explore(xml_path: String, overlay_path: String) -> void:
 	surround.follow(app.catalogue, app.overlay, window, "60")
 	check(not surround.building and bool(surround.stats.get("kept", false)), "Made again from what was kept: %s" % [surround.stats])
 	check_held_floor(window, surround)
+	check_worker_path(window, surround)
 	DiscoveryPolicy.of(app.catalogue).configure(app.catalogue, {}, true)
 	DiscoveryPolicy.of(app.catalogue).visit("60")
 	DiscoveryPolicy.of(app.catalogue).visit("2")

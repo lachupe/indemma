@@ -262,6 +262,7 @@ class Rules:
         self.owner_dirs["height_source"] = strings(block(source, "HEIGHT_IMPL"))
         self.owners = dict(re.findall(r'"(\w+)": "([^"]*)"', block(source, "OWNERS")))
         self.test_kinds = strings(block(source, "TEST_KINDS"))
+        self.found_kinds = strings(block(source, "FOUND_KINDS"))
         self.layers = strings(block(source, "LAYERS"))
         self.roots = strings(block(source, "ROOTS"))
         self.families = [(root, tuple(strings(ends))) for root, ends in
@@ -283,7 +284,7 @@ class Rules:
         found_gd = res.startswith("res://tools/found_gd/")
         every = res.startswith("res://src/") or (res.startswith("res://tools/") and not found_gd and script)
         if not every and kind != "space_family" and not (script and (
-                kind == "private_reach" or (kind == "map_bake_read" and (res.startswith("res://bake/") or found_gd))
+                kind == "private_reach" or (kind in self.found_kinds and (res.startswith("res://bake/") or found_gd))
                 or (kind in self.test_kinds and res.startswith("res://tests/")))):
             return False
         if self.owners.get(kind) == res or res.startswith(tuple(self.owner_dirs.get(kind, []))):

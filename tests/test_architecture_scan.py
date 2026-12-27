@@ -73,6 +73,16 @@ class ArchitectureReads(unittest.TestCase):
         cls.patterns = {kind: re.compile(rules.kinds[kind], re.M) for kind in
                         ("file_write", "json_read", "protocol", "hud_colour_literal", "private_reach", "thread_new")}
 
+    def test_a_swapped_discovery_policy_is_looked_for_in_every_code_folder(self):
+        rules = Rules((ROOT / "tests/architecture_smoke.gd").read_text())
+        for rel in ("tools/found_gd/rooms/secrets_hidden.gd", "tools/lib/baked_fixture.gd", "tests/face_opening_smoke.gd",
+                    "src/shared/map/map_catalogue.gd", "bake/a_step.gd"):
+            self.assertTrue(rules.applies("discovery_swap", rel), rel)
+        self.assertFalse(rules.applies("discovery_swap", "src/runtime/profile/discovery_policy.gd"))
+        pattern = {"discovery_swap": re.compile(rules.kinds["discovery_swap"], re.M)}
+        sample = "map.discovery = null\nmap.set(\"discovery\", null)\nif map.discovery == null:\n    pass\n"
+        self.assertEqual(pattern_hits(Source(sample), pattern), {"discovery_swap": [1, 2]})
+
     def test_logical_calls_leave_comments_and_quoted_code_alone(self):
         sample = """var file = FileAccess.open(
     path, # Thread.new()

@@ -46,6 +46,7 @@ const COUNTED_DIRS: Dictionary[String, Array] = {
 	"json_read": ["res://src/"],
 }
 const TEST_KINDS: Array[String] = ["fake_link"]
+const FOUND_KINDS: Array[String] = ["map_bake_read"]
 const HEIGHT_IMPL: Array = [
 	"res://src/core/height.gd",
 ]
