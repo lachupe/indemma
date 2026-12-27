@@ -392,7 +392,7 @@ func _take_footprints(view: Node3D, props: Array[Node3D], taken: Array[Vector3])
 	if view is MapRoomView:
 		taken.append_array(PropSlots.occupied(view as MapRoomView))
 	for prop: Node3D in props:
-		taken.append_array(PropSlots.placed_footprints(prop))
+		taken.append_array(FigureFloor.placed_footprints(prop))
 
 func loot_slot(view: Node3D, taken: Array[Vector3], order: int, props: Array[Node3D]) -> Dictionary:
 	var anchors: Dictionary = view.get("anchors") if "anchors" in view else {}
@@ -442,7 +442,7 @@ func _open_spot(view: Node3D, viewer: Vector3, ahead: Vector3, far: Vector3, tak
 		props: Array[Node3D]) -> Vector3:
 	var standing: Array[Vector3] = []
 	for prop: Node3D in props:
-		standing.append_array(PropSlots.placed_footprints(prop))
+		standing.append_array(FigureFloor.placed_footprints(prop))
 	var aside := Vector3(-ahead.z, 0.0, ahead.x) * LOOT_SPACING
 	var edge: float = Grid.SIZE / 2.0 - WALL_INSET
 	for blockers: Array[Vector3] in [taken, standing]:

@@ -108,9 +108,19 @@ static func taken(view: MapRoomView, frame: Node3D = null) -> Array[Vector3]:
 		var spec: Dictionary = PropNames.kind_row(str(placed.get_meta("kind", "")))
 		if spec.is_empty() or str(spec.get("place", "")) == "span":
 			continue
-		for spot: Vector3 in PropSlots.placed_footprints(placed):
+		for spot: Vector3 in placed_footprints(placed):
 			result.append(circle(through, spot))
 	return result
+
+static func placed_footprints(holder: Node3D) -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	if holder.has_meta(TreeStand.FOOT):
+		result.assign(holder.get_meta(TreeStand.FOOT))
+		return result
+	var spec: Dictionary = PropNames.kind_row(str(holder.get_meta("kind", ""))).duplicate()
+	if holder.has_meta("footprint"):
+		spec["footprint"] = holder.get_meta("footprint")
+	return PropSlots.footprints(spec, {"position": holder.position, "yaw": holder.rotation.y})
 
 static func side_obstacles(view: MapRoomView, frame: Node3D = null) -> Array[Vector3]:
 	var result: Array[Vector3] = []
