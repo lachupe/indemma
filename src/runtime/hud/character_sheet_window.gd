@@ -209,7 +209,6 @@ func build_lead() -> Control:
 	renown_label.custom_minimum_size.x = 120.0
 	renown_label.mouse_filter = Control.MOUSE_FILTER_STOP
 	renown_row.add_child(renown_label)
-	identity.add_child(renown_row)
 	block.add_child(identity)
 	bodies["who"] = identity
 	var top_right := HBoxContainer.new()
@@ -239,6 +238,7 @@ func build_lead() -> Control:
 	level_card.add_child(level_box)
 	top_right.add_child(level_card)
 	block.add_child(top_right)
+	stack.add_child(renown_row)
 	stack.add_child(HudStyle.rule())
 	build_abilities_section(stack)
 	return card

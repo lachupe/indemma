@@ -394,6 +394,7 @@ var dragging: bool = false
 var lifted_by := Vector2.ZERO
 var drop_mark := Panel.new()
 var group_button := GroupButton.new()
+var button_row: float = 0.0
 
 func _init() -> void:
 	name = "GroupFrames"
@@ -548,8 +549,9 @@ static func status_of(entry: Dictionary) -> String:
 		return REFUSED_TEXT if count < 2 else "%s %s" % [REFUSED_TEXT, COUNT_TEXT % count]
 	return COUNT_TEXT % count if count > 0 else ""
 
-func place(at: Vector2, width: float, bottom: float) -> void:
+func place(at: Vector2, width: float, bottom: float, row_top: float) -> void:
 	home = at
+	button_row = row_top
 	column_width = width
 	room_below = maxf(bottom - at.y, 0.0)
 	refresh()
@@ -1276,6 +1278,7 @@ func lift_card(by: Vector2, over: int) -> void:
 	lifted_by = by
 
 func stand() -> void:
+	group_button.position.y = 0.0
 	if dragging and card_under_pointer() == 0:
 		position = inside(held_corner + pointer_at - held_at)
 	elif dragging:
@@ -1284,6 +1287,11 @@ func stand() -> void:
 		position = inside(WindowFrame.rect_of(self).position)
 	else:
 		position = home
+		if size.y <= 0.0:
+			group_button.position.y = button_row - home.y
+
+func button_in_top_row() -> bool:
+	return group_button.position.y < 0.0
 
 func inside(corner: Vector2) -> Vector2:
 	var block: Rect2 = Rect2(Vector2.ZERO, size).merge(group_button.get_rect())

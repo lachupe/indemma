@@ -996,7 +996,10 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 		var lowered: float = below_line(group_top) - group_top
 		group_top += lowered
 		band_bottom = minf(maxf(map_corner.end.y, frame.get_rect().end.y) + lowered, band_bottom)
-	group.place(Vector2(group_left, group_top), group_width, band_bottom)
+	var top_row: Rect2 = top_strip.get_rect()
+	var row_free: bool = group.view.across() and WindowPlace.top_band() <= 0.0 and top_row.size.y >= SystemButtons.SIDE \
+		and minf(top_row.position.x, transcript_chip.position.x if transcript_chip.visible else INF) >= group_left
+	group.place(Vector2(group_left, group_top), group_width, band_bottom, top_row.position.y if row_free else group_top)
 	group.visible = frame.visible and group_shown
 
 	var side_top: float = under_map() + margin
@@ -1191,7 +1194,7 @@ func group_rect() -> Rect2:
 	return union
 
 func group_band() -> Rect2:
-	return group_rect() if group.at_home() else Rect2()
+	return group_rect() if group.at_home() and not group.button_in_top_row() else Rect2()
 
 func window_area(_wanted: Vector2 = Vector2.ZERO, over_roster: bool = false) -> Rect2:
 	return sheet_region(Vector2(screen.x - strip_reserve(), window_floor()), window_left(), window_top(over_roster))

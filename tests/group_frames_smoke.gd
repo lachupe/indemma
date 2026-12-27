@@ -122,8 +122,8 @@ func run() -> void:
 	var opener_at: Rect2 = opener.get_global_rect()
 	check(opener.is_visible_in_tree() and opener.icon != null and opener.size.is_equal_approx(Vector2.ONE * SystemButtons.SIDE)
 		and opener_at.position.x >= maxf(frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP - 0.5
-		and opener_at.end.x <= column.global_position.x and absf(opener_at.position.y - column.global_position.y) < 0.5,
-		"with no group the Group button stands by the player's frame, clear of it: %s, frame %s" % [opener_at, frame.get_rect()])
+		and opener_at.end.x <= column.global_position.x and hud.window_top() >= opener_at.end.y and hud.window_top() <= column.global_position.y,
+		"with no group the Group button stands by the player's frame, clear of it, and takes no height from the windows: %s, frame %s, windows from %s" % [opener_at, frame.get_rect(), hud.window_top()])
 
 	group.receive("Group.Set", members(2, {1: {"hp": null, "maxhp": null, "hp-string": "wounded", "race": "dwarf"}}))
 	check(column.shown == [10, 11] and all_of(tiers_of(column), GroupView.CORE), "two members, two core cards: %s" % str(tiers_of(column)))
