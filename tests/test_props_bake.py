@@ -14,6 +14,7 @@ from bake.props import decide as pb  # noqa: E402
 from bake.props import registry as pr  # noqa: E402
 from bake.props import flag_sets as pfs  # noqa: E402
 import props_reread as rr7  # noqa: E402
+from bake.props.reread_match import asked_of  # noqa: E402
 
 REG = pr.load()
 SETS = pr.flag_sets()
@@ -41,6 +42,9 @@ def bake(props=(), features=(), exits=None, words=(), doors=(), open_=('east',),
     mm = {1: dict({'name': 'Room', 'desc': desc, 'contents': '', 'terrain': terrain}, **(room or {}))}
     reading = {'props': list(props), 'features': list(features), 'exits': exits or {}}
     dump = {1: {'words': list(words), 'tally': {}, 'variant': variant, 'today': [], 'doors': list(doors), 'open': list(open_)}}
+    if rr7_items:
+        asked = asked_of(reading)
+        rr7_items = {i: dict({'asked': asked[i]} if i in asked else {}, **said) for i, said in rr7_items.items()}
     rooms, report, baked = pb.plan(mm, {1: 'mume:1'}, {'mume:1': reading} if read else {}, dump, reg or REG, rules or RULES, hand,
                                    sets=SETS if sets is None else sets,
                                    rr7={'mume:1': rr7_items} if rr7_items else None, contents=contents)
@@ -606,7 +610,7 @@ class Houses(unittest.TestCase):
         reading = {'props': [prop('house', 'lies a small farmhouse', what=what, where='to the north')], 'features': [],
                    'exits': {}}
         dump = {1: {'words': [], 'tally': {}, 'variant': -1, 'today': [], 'doors': [], 'open': []}}
-        said = {'p0': {'kind': 'house', 'n': 1, 'place': place, 'verdict': 'right'}}
+        said = {'p0': {'kind': 'house', 'n': 1, 'place': place, 'verdict': 'right', 'asked': asked_of(reading)['p0']}}
         rooms, report, _ = pb.plan(mm, {1: key}, {key: reading}, dump, REG, RULES, regions={1: region}, sets=SETS,
                                    rr7={key: said}, people=people)
         return names(rooms[key]), report
