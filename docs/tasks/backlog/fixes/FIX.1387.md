@@ -10,11 +10,12 @@ verification: {"scenario": "A sentence about a level side says nothing about the
 topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
-implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Big Stabilization", "Mapedit orphans", "Mapedits", "aa82079d-2d62-4806-aa7d-f30a19e14972"]
 stage: "in-progress"
 branch: "claude/mapedit-orphans-1227-abd506"
 worktree: "mapedit-orphans-1227-abd506"
 assignment: {"session": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "name": "Mapedit orphans", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-orphans-1227-abd506", "branch": "claude/mapedit-orphans-1227-abd506", "started": "2026-12-26T23:30:02Z"}
+implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Big Stabilization", "Mapedit orphans", "Mapedits", "aa82079d-2d62-4806-aa7d-f30a19e14972"]
+review: {"reviewer": "Fresh Opus review of orphan batch", "model": "opus", "day": "2026-12-27", "sha": "9b8c5f559c", "verdict": "land", "check": ["test_way_kinds.py"], "remaining": "Spec applied, a new measurement and the 5926 picture.", "source": "Opus re-review at 9b8c5f559c, 2026-12-27", "topic": {}, "recorded_by": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e"}
 ---
 
 # FIX.1387 — A sentence about a level side decides what a way up or down looks like
@@ -79,3 +80,15 @@ Corrections. The count: 47 deciding sentences name a level side with an exit and
 ## Decided by Fable, 2026-12-22
 
 The rule waits: first FIX.1384 lands, then FIX.1441 (one door name per way), then cracks and crevices read as holes, then this ticket is measured anew with the gentler rule. No hand line for 5926; one picture of it on the 13:00 bake goes to the user, but the ticket does not close on it (ADVICE3.md).
+
+## Independent review 2026-12-27 · 9b8c5f559c · Fresh Opus review of orphan batch
+
+- reviewer: Fresh Opus review of orphan batch
+- model: opus
+- day: 2026-12-27
+- sha: 9b8c5f559c
+- verdict: land
+- check: test_way_kinds.py
+- remaining: Spec applied, a new measurement and the 5926 picture.
+- source: Opus re-review at 9b8c5f559c, 2026-12-27
+- recorded_by: 5ca783d7-c4f8-40ba-9cc1-e11b40cb304e
