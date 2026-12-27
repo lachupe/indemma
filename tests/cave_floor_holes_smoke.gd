@@ -21,7 +21,7 @@ func run() -> void:
 	check(policy.way_unknown(map, "s1", "down"), "the way down from s1 is hidden and not found")
 	var view := MapRoomView.new()
 	root.add_child(view)
-	view.begin_build(map, MapOverlay.new(), "s1")
+	view.begin_build(map, overlay(), "s1")
 	check(view.anchors.has("exit:down") and WayShape.has_down_opening(view.anchors["exit:down"]),
 		"the room holds its hidden way down from the start of its build: %s" % [view.anchors.keys()])
 	var views: Dictionary = {"s1": view}
@@ -41,7 +41,7 @@ func run() -> void:
 	check(holes_of(draw) == 0, "the draw that lives on cuts none either (%d)" % holes_of(draw))
 	var other := MapRoomView.new()
 	root.add_child(other)
-	other.build_map_room(map, MapOverlay.new(), "s0")
+	other.build_map_room(map, overlay(), "s0")
 	views["s0"] = other
 	cut(draw, views, map)
 	check(holes_of(draw) == 0, "nor when a neighbour joins and the holes are gathered again (%d)" % holes_of(draw))
@@ -55,6 +55,11 @@ func run() -> void:
 	view.queue_free()
 	other.queue_free()
 	end_test(1 if failed else 0)
+
+func overlay() -> MapOverlay:
+	var made := MapOverlay.new()
+	made.looks = func(_id: String) -> Variant: return {}
+	return made
 
 func cut(draw: CaveShellDraw, views: Dictionary, _map: MapCatalogue) -> void:
 	draw.cut_holes(views, Vector3.ZERO)
@@ -96,7 +101,9 @@ func cave_map() -> MapCatalogue:
 	var records := WayRecords.new()
 	records.side_rows = {"row": {"faces": {"a": {"room": "s1", "dir": "down", "secret": true}}}}
 	map.set_meta(WayRecords.HELD, records)
-	BakedFixture.room_rows(map, {})
+	BakedFixture.room_rows(map, {"s1": {"cave": true, "exits": {"down": {"visible": true, "target": "s0"}}},
+		"s0": {"cave": true, "exits": {"up": {"visible": true, "target": "s1"}}}})
+	map.layout.take_grounds({"s1": {"f": 0.0}, "s0": {"f": -4.0}})
 	BakedFixture.edge_rows(map, {"exit_doors": {"s1:down": {"secret": true, "seamless": false, "delayed": false, "label": ""}}})
 	records.found = true
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
