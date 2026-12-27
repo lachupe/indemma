@@ -68,6 +68,18 @@ func against_wall(start: Vector3, way: Vector3, keep: float, reach: float = WALL
 		run += WALL_STEP
 	return best
 
+func nearest_wall(start: Vector3, keep: float) -> Vector3:
+	var at: Vector3 = start
+	for step: int in range(roundi(WALL_REACH / WALL_STEP)):
+		var way: Vector3 = into(at.x, at.z)
+		var next: Vector3 = at - way * WALL_STEP
+		if way == Vector3.ZERO:
+			return Vector3.INF
+		if depth_at(next.x, next.z) < keep:
+			return at
+		at = next
+	return Vector3.INF
+
 func clearest(back: Vector3, toward: Vector3) -> float:
 	var far: float = LOOK_LEAST
 	var deepest: float = -INF
