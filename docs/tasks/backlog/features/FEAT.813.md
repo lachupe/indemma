@@ -15,7 +15,7 @@ branch: "claude/mapedit-rock-1227-6ebb1b"
 worktree: "dreamy-mclean-8271e7"
 assignment: {"session": "6403b04e-c62a-49a2-ae8c-4093629084d1", "name": "Map edits: rock overhang 111518, Animal Pen 8343", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "dreamy-mclean-8271e7", "branch": "claude/mapedit-rock-1227-6ebb1b", "started": "2026-12-27T19:43:10Z"}
 implementers: ["6403b04e-c62a-49a2-ae8c-4093629084d1", "Map edits: rock overhang 111518, Animal Pen 8343"]
-review: {"reviewer": "indemma-reviewer-ac171a76", "model": "opus", "day": "2026-12-28", "sha": "98fd3333d699", "verdict": "land", "check": ["test_hand_parity.py", "exact_hand_smoke"], "source": "review-941-pen-land.md", "topic": {}, "recorded_by": "6403b04e-c62a-49a2-ae8c-4093629084d1"}
+review: {"reviewer": "indemma-reviewer-ac171a76", "model": "opus", "day": "2026-12-28", "sha": "30a16fe59c72", "verdict": "land", "check": ["test_hand_parity.py", "exact_hand_smoke"], "source": "review-941-pen-land.md", "topic": {}, "recorded_by": "6403b04e-c62a-49a2-ae8c-4093629084d1"}
 ---
 
 # FEAT.813 — An overhanging rock slab form, for a ledge that juts over a drop
@@ -68,6 +68,17 @@ From MAPEDIT.1342 (111518): the words ask for a rugged slab of rock hanging over
 - model: opus
 - day: 2026-12-28
 - sha: 98fd3333d699
+- verdict: land
+- check: test_hand_parity.py, exact_hand_smoke
+- source: review-941-pen-land.md
+- recorded_by: 6403b04e-c62a-49a2-ae8c-4093629084d1
+
+## Independent review 2026-12-28 · 30a16fe59c72 · indemma-reviewer-ac171a76
+
+- reviewer: indemma-reviewer-ac171a76
+- model: opus
+- day: 2026-12-28
+- sha: 30a16fe59c72
 - verdict: land
 - check: test_hand_parity.py, exact_hand_smoke
 - source: review-941-pen-land.md
