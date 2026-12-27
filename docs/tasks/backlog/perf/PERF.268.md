@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Freezes 1227"
 verification: {"measurement": "Median session.inspector time per frame, with a client attached and without"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "inspector_smoke, client_port_smoke"
 deep_check: "Frame recorder on the laptop with and without an attached client"
+implementers: ["Freezes 1227", "c74bcfb7-954e-49a8-96a9-47c1a91ce4ab"]
+stage: "in-progress"
+branch: "perf/freezes-1227"
+worktree: "freezes-1227-01db12"
+assignment: {"session": "c74bcfb7-954e-49a8-96a9-47c1a91ce4ab", "name": "Freezes 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "freezes-1227-01db12", "branch": "perf/freezes-1227", "started": "2026-12-27T14:12:57Z"}
 ---
 
 # PERF.268 — While another client is attached the inspector takes 3 ms of every frame
