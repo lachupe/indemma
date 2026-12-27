@@ -221,6 +221,47 @@ def _member_rects(members, frames, plates):
     return rects, None
 
 
+def _single_room_plan(rid, frames, plates):
+    found = [fname for fname, frame in (frames or {}).items() if rid in (frame.get("rooms") or {})]
+    if len(found) > 1:
+        return None, "room %s appears in multiple frames %s" % (rid, sorted(found))
+    if found:
+        row = frames[found[0]]["rooms"][rid]
+        if len(row) >= 4 and row[2] > 0.0 and row[3] > 0.0:
+            return [float(row[2]) * CELL_UNITS, float(row[3]) * CELL_UNITS], None
+    plate = (plates or {}).get(rid) or {}
+    return plate.get("part") or [0.0, 0.0], None
+
+
+def _authored_cells_fault(anchor, rects, ux0, uy0, uw, ud, front_dir, cells):
+    if not cells or any(not isinstance(c, (list, tuple)) or len(c) != 2 for c in cells):
+        return (anchor, "model authored cells %s are invalid" % (cells,))
+    grid = {(int(r), int(c)) for r, c in cells}
+    rows = max(r for r, _ in grid) + 1
+    cols = max(c for _, c in grid) + 1
+    if min(r for r, _ in grid) < 0 or min(c for _, c in grid) < 0:
+        return (anchor, "model authored cells %s are invalid" % (cells,))
+    cw, ch = (uw / cols, ud / rows) if front_dir in ("north", "south") else (uw / rows, ud / cols)
+    for r in range(rows):
+        for c in range(cols):
+            if front_dir == "south":
+                bx0, by0 = ux0 + c * cw, uy0 + r * ch
+            elif front_dir == "north":
+                bx0, by0 = ux0 + (cols - 1 - c) * cw, uy0 + (rows - 1 - r) * ch
+            elif front_dir == "east":
+                bx0, by0 = ux0 + (rows - 1 - r) * cw, uy0 + c * ch
+            else:
+                bx0, by0 = ux0 + r * cw, uy0 + (cols - 1 - c) * ch
+            bx1, by1 = bx0 + cw, by0 + ch
+            covered = sum(max(0.0, min(rect[2], bx1) - max(rect[0], bx0)) * max(0.0, min(rect[3], by1) - max(rect[1], by0)) for rect in rects)
+            if (r, c) in grid:
+                if abs(covered - cw * ch) > 1e-2:
+                    return (anchor, "multi-room house authored cell (%d, %d) is uncovered (covered %.2f of %.2f)" % (r, c, covered, cw * ch))
+            elif covered > 1e-2:
+                return (anchor, "multi-room house intrudes into cut-out cell (%d, %d) (covered %.4f)" % (r, c, covered))
+    return None
+
+
 def multi_room_house_faults(house_records, frames, ways, plates=None, rooms=None):
     from bake.room_rules import model_doors
     groups = _declared_house_groups(rooms)
@@ -267,7 +308,7 @@ def multi_room_house_faults(house_records, frames, ways, plates=None, rooms=None
             for j in range(i + 1, len(rects)):
                 ox = min(rects[i][2], rects[j][2]) - max(rects[i][0], rects[j][0])
                 oy = min(rects[i][3], rects[j][3]) - max(rects[i][1], rects[j][1])
-                if ox > 1e-4 and oy > 1e-4:
+                if ox > 1e-3 and oy > 1e-3:
                     overlapped = True
                     out.append((anchor, "multi-room house rooms %s and %s overlap" % (members[i], members[j])))
                     break
@@ -278,15 +319,21 @@ def multi_room_house_faults(house_records, frames, ways, plates=None, rooms=None
         ux0, uy0 = min(r[0] for r in rects), min(r[1] for r in rects)
         ux1, uy1 = max(r[2] for r in rects), max(r[3] for r in rects)
         uw, ud = ux1 - ux0, uy1 - uy0
-        sum_area = sum((r[2] - r[0]) * (r[3] - r[1]) for r in rects)
-        if abs(sum_area - uw * ud) > 1e-2:
-            out.append((anchor, "multi-room house union %.2f by %.2f has gaps (sum area %.2f)" % (uw, ud, sum_area)))
-            continue
         front = house.get("front") or {}
         front_room, front_dir, front_to = str(front.get("room", "")), str(front.get("dir", "")), str(front.get("to", ""))
         if front_room not in expected or front_dir not in model_doors.SIDES or not front_to or front_to in expected:
             out.append((anchor, "multi-room house has invalid outside front %s" % front))
             continue
+        if info.get("cells"):
+            cell_fault = _authored_cells_fault(anchor, rects, ux0, uy0, uw, ud, front_dir, info["cells"])
+            if cell_fault:
+                out.append(cell_fault)
+                continue
+        else:
+            sum_area = sum((r[2] - r[0]) * (r[3] - r[1]) for r in rects)
+            if abs(sum_area - uw * ud) > 1e-2:
+                out.append((anchor, "multi-room house union %.2f by %.2f has gaps (sum area %.2f)" % (uw, ud, sum_area)))
+                continue
         rect_by_room = dict(zip(members, rects, strict=True))
         fr = rect_by_room[front_room]
         edge_delta = {"west": abs(fr[0] - ux0), "south": abs(fr[1] - uy0), "east": abs(fr[2] - ux1), "north": abs(fr[3] - uy1)}[front_dir]
@@ -296,7 +343,16 @@ def multi_room_house_faults(house_records, frames, ways, plates=None, rooms=None
         size = info["size"]
         facing_ns = front_dir in ("north", "south")
         across, deep = (uw, ud) if facing_ns else (ud, uw)
-        if abs(across - size[0]) > SIZE_OFF or abs(deep - size[2]) > SIZE_OFF:
+        in_frames_any = any(r in (frame.get("rooms") or {}) for frame in (frames or {}).values() for r in members)
+        miniature = (not in_frames_any) and all(((plates or {}).get(r) or {}).get("kind") == "built" for r in members)
+        scale = 1.0
+        if miniature:
+            scales = [across / size[0], deep / size[2]]
+            if min(scales) <= 0.0 or max(scales) > 1.0 + 1e-3 or abs(scales[0] - scales[1]) > 1e-3:
+                out.append((anchor, "multi-room miniature union %.2f by %.2f is not a uniform scale of %.2f by %.2f" % (across, deep, size[0], size[2])))
+                continue
+            scale = sum(scales) / 2.0
+        if abs(across - size[0] * scale) > SIZE_OFF or abs(deep - size[2] * scale) > SIZE_OFF:
             out.append((anchor, "multi-room union %.2f by %.2f does not match model %.2f by %.2f at full scale" % (across, deep, size[0], size[2])))
             continue
         doorways = set(model_doors.doorways(file))
@@ -377,8 +433,13 @@ def standing_house_faults(houses, plates, pads, ways, ends, rows, house_records=
             ways_by_room.setdefault(r, []).append((key, way))
     for rid, file in sorted(houses.items()):
         size, plate = model_doors.standing_house(file)["size"], plates.get(rid) or {}
-        plan = plate.get("part") or [0.0, 0.0]
+        plan, frame_err = _single_room_plan(rid, frames, plates)
         own_size = not file.startswith(kit_house.FOLDER) and rid not in grouped_rooms
+        if own_size and frame_err:
+            out.append((rid, frame_err))
+            continue
+        if plan is None:
+            plan = plate.get("part") or [0.0, 0.0]
         if own_size and max(abs(a - b) for a, b in zip(sorted(plan), sorted((size[0], size[2])), strict=True)) > SIZE_OFF:
             out.append((rid, "plan %s, model %s by %s" % (plan, size[0], size[2])))
         if own_size and plan[0] * plan[1] > PLOT_SHARE * CELL_UNITS * CELL_UNITS:

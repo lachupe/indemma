@@ -9,6 +9,8 @@ from bake.room_rules.room_facts import overlay as room_overlay
 from bake.verification import place_checks
 
 GREAT_HOUSE = "res://data/house_kit/hobbit/great-house.json"
+GREAT_BURROW = "res://data/house_kit/hobbit/great-burrow.json"
+STONE_COTTAGE = "res://data/house_kit/hobbit/stone-cottage.json"
 STONE_HALL = "res://data/house_kit/hobbit/stone-hall.json"
 PLAIN_MULTI = "res://data/house_kit/plain/farmhouse-limewash-kept-0.0.front-1.0.json"
 
@@ -309,6 +311,97 @@ class MultiRoomStandingHouseVerificationTest(unittest.TestCase):
             house_records=house_records, frames={}, rooms=rooms,
         )
         self.assertEqual(faults, [])
+
+    def _burrow_fixture(self, plates=None, ways=None):
+        default_plates = {
+            "3138": {"f": 2.4004, "middle": [185.89062, -82.60938], "part": [3.5, 3.5], "kind": "built"},
+            "3139": {"f": 2.4004, "middle": [185.89062, -82.82812], "part": [3.5, 3.5], "kind": "built"},
+            "3140": {"f": 2.4004, "middle": [186.10938, -82.82812], "part": [3.5, 3.5], "kind": "built"},
+        }
+        plates = default_plates if plates is None else plates
+        rooms = {
+            rid: {"id": rid, "house_model": GREAT_BURROW, "look": {"house_group": "brandy-hall"}}
+            for rid in ("3138", "3139", "3140")
+        }
+        houses = {rid: GREAT_BURROW for rid in rooms}
+        house_records = [{"rooms": ["3138", "3139", "3140"], "model": GREAT_BURROW,
+                          "front": {"room": "3139", "dir": "south", "to": "3081", "door": True}}]
+        if ways is None:
+            ways = {
+                "3081:north|3139:south": {
+                    "drawer": "model:world",
+                    "opening": {"width": 2.08, "height": 2.0},
+                    "faces": {
+                        "a": {"room": "3081", "far": "3139", "dir": "north", "model": {"file": GREAT_BURROW, "face": "front"}},
+                        "b": {"room": "3139", "far": "3081", "dir": "south", "wall": "kit"},
+                    },
+                },
+                "3138:south|3139:north": {
+                    "drawer": "way_object",
+                    "faces": {
+                        "a": {"room": "3138", "far": "3139", "dir": "south", "wall": "kit"},
+                        "b": {"room": "3139", "far": "3138", "dir": "north", "wall": "kit"},
+                    },
+                },
+                "3139:east|3140:west": {
+                    "drawer": "way_object",
+                    "faces": {
+                        "a": {"room": "3139", "far": "3140", "dir": "east", "wall": "kit"},
+                        "b": {"room": "3140", "far": "3139", "dir": "west", "wall": "kit"},
+                    },
+                },
+            }
+        return houses, plates, [], ways, {}, [], house_records, {}, rooms
+
+    def test_scaled_l_shaped_great_burrow_miniature_passes(self):
+        self.assertEqual(place_checks.standing_house_faults(*self._burrow_fixture()), [])
+
+    def test_great_burrow_cutout_intrusion_and_uncovered_cell_fail(self):
+        intruded = {
+            "3138": {"f": 2.4004, "middle": [185.89062, -82.60938], "part": [3.5, 3.5], "kind": "built"},
+            "3139": {"f": 2.4004, "middle": [185.89062, -82.82812], "part": [3.5, 3.5], "kind": "built"},
+            "3140": {"f": 2.4004, "middle": [186.10938, -82.60938], "part": [3.5, 3.5], "kind": "built"},
+        }
+        faults_cutout = place_checks.standing_house_faults(*self._burrow_fixture(plates=intruded))
+        self.assertTrue(any("cut-out cell" in why or "uncovered" in why for _, why in faults_cutout), faults_cutout)
+
+        uncovered = {
+            "3138": {"f": 2.4004, "middle": [185.89062, -82.60938], "part": [3.5, 3.5], "kind": "built"},
+            "3139": {"f": 2.4004, "middle": [185.89062, -82.82812], "part": [3.5, 3.5], "kind": "built"},
+            "3140": {"f": 2.4004, "middle": [186.16406, -82.82812], "part": [1.75, 3.5], "kind": "built"},
+        }
+        faults_gap = place_checks.standing_house_faults(*self._burrow_fixture(plates=uncovered))
+        self.assertTrue(any("uncovered" in why for _, why in faults_gap), faults_gap)
+
+    def test_non_miniature_scaled_union_and_mixed_miniature_scales_fail(self):
+        not_mini = {
+            "3138": {"f": 2.4004, "middle": [185.89062, -82.60938], "part": [3.5, 3.5], "kind": "built"},
+            "3139": {"f": 2.4004, "middle": [185.89062, -82.82812], "part": [3.5, 3.5], "kind": "built"},
+            "3140": {"f": 2.4004, "middle": [186.10938, -82.82812], "part": [3.5, 3.5]},
+        }
+        faults_full = place_checks.standing_house_faults(*self._burrow_fixture(plates=not_mini))
+        self.assertTrue(any("at full scale" in why for _, why in faults_full), faults_full)
+
+        mixed_scale = {
+            "3138": {"f": 2.4004, "middle": [185.89062, -82.55469], "part": [3.5, 4.375], "kind": "built"},
+            "3139": {"f": 2.4004, "middle": [185.89062, -82.82812], "part": [3.5, 4.375], "kind": "built"},
+            "3140": {"f": 2.4004, "middle": [186.10938, -82.82812], "part": [3.5, 4.375], "kind": "built"},
+        }
+        faults_mix = place_checks.standing_house_faults(*self._burrow_fixture(plates=mixed_scale))
+        self.assertTrue(any("uniform scale" in why for _, why in faults_mix), faults_mix)
+
+    def test_single_room_local_frame_stone_cottage_passes(self):
+        rooms = {"17710": {"id": "17710", "house_model": STONE_COTTAGE, "look": {}}}
+        frames = {"space:south-end-of-stock": {"rooms": {"17710": [192.5, -87.5, 0.5625, 0.75, 0, 0.0, 1.0]}}}
+        faults = place_checks.standing_house_faults({"17710": STONE_COTTAGE}, {}, [], {}, {}, [], house_records=[], frames=frames, rooms=rooms)
+        self.assertEqual(faults, [])
+
+    def test_single_room_local_frame_oversized_fails_size_and_plot_share(self):
+        rooms = {"17710": {"id": "17710", "house_model": STONE_COTTAGE, "look": {}}}
+        frames = {"space:south-end-of-stock": {"rooms": {"17710": [192.5, -87.5, 1.0, 1.0, 0, 0.0, 1.0]}}}
+        faults = place_checks.standing_house_faults({"17710": STONE_COTTAGE}, {}, [], {}, {}, [], house_records=[], frames=frames, rooms=rooms)
+        self.assertTrue(any("plan [16.0, 16.0]" in why for _, why in faults), faults)
+        self.assertTrue(any("covers" in why for _, why in faults), faults)
 
     def test_standalone_single_hobbit_house_keeps_plot_share_check(self):
         rooms = {"50": {"id": "50", "house_model": STONE_HALL, "look": {}}}

@@ -151,17 +151,15 @@ class SmallPlacesBatch2(unittest.TestCase):
         lh = json.loads((ROOT / "data/overlays/layout_hand.json").read_text(encoding="utf-8"))["rooms"]
         hc = json.loads((ROOT / "data/overlays/house_census.json").read_text(encoding="utf-8"))["rooms"]
         for key in ("mm:96165", "mm:96166"):
-            row = hc[key]
-            self.assertNotIn("house_model_by_hand", row, key)
-            self.assertEqual(overlay_check.patch_error(row), "", key)
-            self.assertTrue(overlay_check.valid_house_model(row["house_model"]), key)
+            self.assertNotIn(key, hc, key)
             self.assertNotIn(key, lh, key)
         for key in ("mm:96167", "mume:8033898", "mume:1340670", "mume:14806673"):
             row = lh[key]
             self.assertNotIn("house_model_by_hand", row, key)
             self.assertEqual(overlay_check.patch_error(row), "", key)
-        self.assertEqual(hc["mm:96165"]["house_model"], "res://data/house_kit/hobbit/great-house.json")
-        self.assertEqual(hc["mm:96166"]["house_model"], "res://data/house_kit/hobbit/great-house.json")
+        outer = json.loads((ROOT / "data/house_kit/outer/hobbit.json").read_text(encoding="utf-8"))["spaces"]
+        self.assertEqual(outer["space:colourful-study-home"]["key"], "stone-hall")
+        self.assertEqual(outer["space:colourful-study-home"]["door_side"], "east")
         self.assertNotIn("house_group", lh["mm:96167"])
         self.assertNotIn("house_model", lh["mm:96167"])
         self.assertNotIn("mm:96167", hc)

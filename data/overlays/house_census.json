@@ -96,10 +96,6 @@
 			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
 		},
-		"mm:2176": {
-			"house_model": "res://data/house_kit/hobbit/stone-cottage.json",
-			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): 2176 A Small Farmhouse has a plank floor; hobbit house, not a burrow."
-		},
 		"mm:2473": {
 			"house_in_place": {"icon": "house", "with": "mm:2473"},
 			"house_model": "res://assets/props/meshy-houses/Old_Mill.glb",
@@ -124,18 +120,6 @@
 			"house_in_place": {"icon": "house", "with": "mume:10074273"},
 			"house_model": "res://assets/props/meshy-houses/Tudor_Cottage.glb",
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
-		},
-		"mm:96165": {
-			"house_group": "colourful-study-home",
-			"house_in_place": {"icon": "house", "with": "mm:96165"},
-			"house_model": "res://data/house_kit/hobbit/great-house.json",
-			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): 96165 Colourful Study grouped with 96166 under hobbit great-house (32x16, front east)."
-		},
-		"mm:96166": {
-			"house_group": "colourful-study-home",
-			"house_in_place": {"icon": "house", "with": "mm:96165"},
-			"house_model": "res://data/house_kit/hobbit/great-house.json",
-			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): 96166 Cozy Kitchen (\"short and round to fit the hobbit physique\") grouped with 96165 under hobbit great-house (32x16, front east)."
 		},
 		"mume:10073935": {
 			"house_in_place": {"icon": "hut", "with": "mume:10073935"}

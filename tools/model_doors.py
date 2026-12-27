@@ -149,7 +149,7 @@ def table(root=HERE):
         for path in sorted(glob.glob(os.path.join(root, folder.removeprefix("res://"), "*.json"))):
             with open(path) as handle:
                 plan = json.load(handle)
-            models[folder + os.path.basename(path)] = {key: plan[key] for key in ("size", "faces", "doorways")}
+            models[folder + os.path.basename(path)] = {key: plan[key] for key in ("size", "faces", "doorways", "cells") if key in plan}
     return models
 
 

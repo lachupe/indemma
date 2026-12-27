@@ -1391,6 +1391,10 @@
 			"elevation": 0.0,
 			"local": {"at": [353.0, -190.0, -9.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: A Small Dislocated Cave (MMapper 60217): west of it", "origin": "hand", "space": "space:dunland"}
 		},
+		"mume:10545844": {
+			"local": {"at": [191.21875, -87.0, 0.0], "evidence": "FEAT.633 (Small places Batch 1): 17711 Shirriffs' Office in Stock uses hobbit stone-cottage (12 x 9 m, door east toward 17709); fitted to 9 x 12 m keeping its east edge flush on 191.5 beside 17709. Undo: drop local and size.", "origin": "hand", "space": "space:south-end-of-stock", "was": [191.0, -87.0, 0.0]},
+			"size": {"cells": [0.5625, 0.75], "evidence": "FEAT.633 (Small places Batch 1): 17711 Shirriffs' Office in Stock stone-cottage footprint 9 x 12 m (0.5625 x 0.75 cells). Undo: drop local and size.", "in": "local", "origin": "hand"}
+		},
 		"mume:10547922": {
 			"elevation": 2.3,
 			"local": {"at": [90.0, -196.0, 0.0], "evidence": "from ways reading C031 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C031 (mume:6903274 west mume:14374469), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Raise A Sloping Tunnel (14374469) from Pandora (296,-68.5,-102) to -98, a storey over 6903274 once that is raised to -100 (item 86), and the gentle climb west of it (183186) a little more; if the tunnels west are held at -102, lower End of the Sloping Tunnel to -106 and 6903274 to -104 instead, with The Lurgs' Door north of the End coming down. [from (90, -196) at -9.2 to (90, -196) at +2.3, units over the main floor; Pandora's line: pandora:mume2015:22190]", "origin": "reading", "space": "space:moria", "was": [90.0, -196.0, -2.0]},
@@ -12296,6 +12300,10 @@
 		"mume:8875886": {
 			"position": {"at": [391.0, -52.0, 0.0], "evidence": "MAPEDIT.78 (the user, 2026-10-20: \"7573 - really, just use a village size for the instance, or actually just draw it as is - all fits on the map here.\"): Inside the Gate (7574), behind the wooden gate north of 7573, in its own cell: the village drawn in place, its six rooms in their own cells, no portal block. One cell west of its MMapper cell, as 7573 and the trail beside it (the Bruinen shift, the user, 2026-10-08: \"the whole area up to hillman village all the west and north. All this rooms move west by 1 room\"), so the village keeps its place north of 7573. (the user, 2026-10-20) (tools/place_by_hand.py, mapedit78-hillmen-village)", "origin": "hand", "was": [392.0, -52.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.78 (the user, 2026-10-20; the size its position's evidence gives (tools/place_by_hand.py, mapedit78-hillmen-village)", "origin": "hand"}
+		},
+		"mume:887852": {
+			"local": {"at": [192.78125, -87.0, 0.0], "evidence": "FEAT.633 (Small places Batch 1): 17710 The Shop in Stock uses hobbit stone-cottage (12 x 9 m, door west toward 17709); fitted to 9 x 12 m keeping its west edge flush on 192.5 beside 17709. Undo: drop local and size.", "origin": "hand", "space": "space:south-end-of-stock", "was": [193.0, -87.0, 0.0]},
+			"size": {"cells": [0.5625, 0.75], "evidence": "FEAT.633 (Small places Batch 1): 17710 The Shop in Stock stone-cottage footprint 9 x 12 m (0.5625 x 0.75 cells). Undo: drop local and size.", "in": "local", "origin": "hand"}
 		},
 		"mume:8899080": {
 			"position": {"at": [375.0, -147.0, 0.0], "evidence": "MAPEDIT.139 (the user, 2026-10-26, at 15238: \"this room and the room N of it should be placed next to the rooms below it. There is space 1 east of each room\"): Mountain Trail one east of the Foothills of Caradhras 15242 (374,-147), its way down, and directly north of 15238 (its south exit); was 3 cells north of 15242. The piece now lies on Caradhras' west flank (x 374-376), the massif (land_hand LH.3) east of it. Undo: drop this line (the user, 2026-10-26) (tools/place_by_hand.py, mapedit138-141-caradhras)", "origin": "hand", "was": [374.0, -144.0, 0.0]}
