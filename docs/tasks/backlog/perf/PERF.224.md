@@ -48,3 +48,7 @@ At 9183736409 and b39b2e307a, data/render/warm_kinds.json has 361 rows. All 12 w
 ## Note 2026-12-26
 
 7e1073d8ec (main merged): catalogue regenerated (361 to 362 kinds), an unowned material no longer leaves by age, the refused write is tested. Landing gate passed on this content, warm_kinds_smoke included. Open: a review of this last commit, producer enumeration, 11 material-only observations, the faded panel's arch uniforms, measurement.
+
+## Note 2026-12-27
+
+Claude coverage slice reviewed at f0662dc94a (fix/terrain-loop-1227) and sent to coordinator with FIX.1996. Generator on f735e44a6e, no walk, recorded 475 rows. 9 added and 1 removed versus earlier slice, 11 material-only rows retained, zero unmatched concrete walk layouts. All spatial shader files have a layout. warm_kinds_smoke passed 237 checks. See storage/perf/shader-resume-1227/coverage-resolution.md. Appearance change to faded arches excluded, preserved separately at 795304d2ac. Offline probe shader-material-route-1227 queued. Remains open for actual uses, renderer keys, GL, start and memory.
