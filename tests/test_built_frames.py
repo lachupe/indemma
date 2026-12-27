@@ -33,8 +33,9 @@ def laid(built, text="", ground=False, whole=False):
     rows = {"low": row(0, 0.0, "roofed"), "top": row(0 if ground else 1, 4.0, "open")}
     edges = [closed("top", side, outdoors_a=True) for side in ("north", "east", "south", "west")]
     table = {"frames": {"space:house": {"rooms": rows}}, "edges": edges, "world": {}, "schema": edge_pieces.SCHEMA}
-    world = {"rooms": {}, "built_rooms": {rid: built[rid] for rid in built}, "town_edge": {}}
-    side_open.mark_built(world["rooms"], world["built_rooms"])
+    marks = {rid: built[rid] if isinstance(built[rid], dict) else dict({"built": True}, stands_on=built[rid]) for rid in built}
+    world = {"rooms": {}, "room_marks": marks, "town_edge": {}}
+    side_open.mark_rooms(world["rooms"], world["room_marks"])
     frame = pw.make_world({"low": room(0.0, "A Dark Cellar"), "top": room(4.0, "A Flat Top", text)})
     result = {"interface": [], "pieces": {}, "ways": {}}
     with tempfile.TemporaryDirectory() as empty, \
@@ -68,8 +69,9 @@ class BuiltRoomOfAFrame(unittest.TestCase):
 
 
     def test_a_room_recorded_as_standing_on_something_built_needs_no_room_below(self):
-        for key, record in laid({"top": "tree"}, ground=True, whole=True).items():
-            self.assertEqual((record.get("blocker"), record["faces"]["a"].get("crest")), (sk.KIT, "wood_rail"), key)
+        for mark in ("tree", {"stands_on": "tree"}):
+            for key, record in laid({"top": mark}, ground=True, whole=True).items():
+                self.assertEqual((record.get("blocker"), record["faces"]["a"].get("crest")), (sk.KIT, "wood_rail"), key)
 
 
 class TimberEdge(unittest.TestCase):
@@ -83,6 +85,11 @@ class TimberEdge(unittest.TestCase):
         self.assertEqual(self.edge("tree").get("crest"), rail)
         self.assertEqual(self.edge("ship").get("crest"), rail)
         self.assertIsNone(self.edge("building").get("crest"))
+
+    def test_words_that_say_there_is_no_rail_give_no_rail(self):
+        for text in ("A small platform without any railing sits in the branches.", "This white platform is not encircled by any rail."):
+            edge = self.edge("tree", text)
+            self.assertEqual((edge.get("crest"), edge.get("low")), (None, bl.KERB_LOW), text)
 
     def test_an_edge_the_words_name_wins_over_the_timber(self):
         self.assertIsNone(self.edge("ship", "A low stone wall runs round the deck.").get("crest"))
@@ -103,7 +110,8 @@ class RoofRoom(unittest.TestCase):
     def test_a_room_recorded_as_standing_on_something_built_is_a_roof_with_nothing_under_it(self):
         self.assertTrue(bl.roof_room(self.world(deck=0, stands_on="tree"), "top"))
         self.assertFalse(bl.roof_room(self.world(deck=0, stands_on=""), "top"))
-        self.assertFalse(bl.roof_room(self.world(built=False, stands_on="tree"), "top"))
+        self.assertTrue(bl.roof_room(self.world(deck=0, built=False, stands_on="tree"), "top"))
+        self.assertFalse(bl.roof_room(self.world(built=False, stands_on=""), "top"))
 
     def test_a_roof_is_not_open_land(self):
         edge, record = {"a": "top", "kind": "closed"}, {"blocker": "drystone_wall"}

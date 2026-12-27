@@ -388,6 +388,10 @@ class RoomKeys(unittest.TestCase):
                                   "gate_rooms": {"MUME: 7": []}, "way": "9:up|2:down"}}}
         self.assertEqual(self.faults(layer), ["9", "mume:3c938016a8c6", "MUME: 7"])
 
+    def test_a_misspelled_prefix_is_told_wherever_it_stands(self):
+        layer = {"facts": [{"a": "mmue:7", "b": "mume:7"}], "portals": {"mmm:7 west": {}}, "space": "small:12", "ways": "exit:up"}
+        self.assertEqual(self.faults(layer), ["mmue:7", "mmm:7 west"])
+
     def test_every_room_key_of_the_shipped_data_names_a_room(self):
         mm = room_reading.load(paths.seed_dir())
         self.assertEqual(oc.shipped_key_faults(set(mm), keys.resolver(mm)), [])
