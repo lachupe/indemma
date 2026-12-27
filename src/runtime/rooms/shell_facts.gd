@@ -211,6 +211,8 @@ func open_to_unclaimed(catalogue: MapCatalogue, overlay: MapOverlay, side: int, 
 		return
 	if (overlay.resolve(catalogue, id).get("side_kinds", {}) as Dictionary).has(Grid.SIDES[side]):
 		return
+	if SidePieces.closed_arrival(catalogue, id, side):
+		return
 	boundary[KIND] = "none"
 	boundary[MOUTH] = false
 

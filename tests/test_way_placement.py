@@ -257,6 +257,9 @@ class LeanCtx:
     def in_passage(self, rid, direction, placed):
         return ""
 
+    def on_doorway(self, rid, direction, placed):
+        return ""
+
 
 def leaned(way, direction="up", faces=(False, False, False, False), front=-1, aloft=False, ctx=None):
     result = {direction: dict(way)}
@@ -384,6 +387,7 @@ class Shell(unittest.TestCase):
         ctx.laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (2, 0, 1)}})
         ctx.shell = {"1", "2"}
         ctx.in_passage = lambda *asked: ""
+        ctx.on_doorway = lambda *asked: ""
         ctx.frame = lambda rid: rs.UNIT
         placed = shell_ways.shell_placed(ctx, "1", "up", "2", "stairs", False, SHUT)
         self.assertTrue(placed["shell_rule"])
@@ -399,6 +403,7 @@ class Shell(unittest.TestCase):
                 ctx.laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 0, 1), "centre": (offset, 0.0)}})
                 ctx.shell = {"1", "2"}
                 ctx.in_passage = lambda *asked: ""
+                ctx.on_doorway = lambda *asked: ""
                 ctx.frame = lambda rid: rs.UNIT
                 ctx.w = None
                 with mock.patch.object(shell_ways, "doorways_of", return_value=list(SHUT)):
@@ -452,7 +457,7 @@ class Placed(unittest.TestCase):
                              "deathtrap": staticmethod(lambda rid: False), "name": staticmethod(lambda rid: rid)})()
         world = type("W", (), {"catalogue": cat, "sky": type("S", (), {"indoor": staticmethod(lambda rid: True)})(),
                                "resolve": staticmethod(lambda rid: {})})()
-        ways = placed_ways.Ways(world, FlatLand(), laid, {"1", "2", "3"}, None)
+        ways = placed_ways.Ways(world, FlatLand(), laid, dict.fromkeys(("1", "2", "3"), 2.6), None)
         ways.depths = lambda rid: list(OPEN)
         ways.way_of = lambda rid, direction: {"kind": "stairs", "origin": "", "evidence": "", "material": "stone", "door": False,
                                               "said": "", "side": "", "side_room": ""}
@@ -474,7 +479,7 @@ class Placed(unittest.TestCase):
         cat = type("C", (), {"rooms": {"1": {"exits": {}}}, "exits": staticmethod(lambda rid: {})})()
         w = type("W", (), {"catalogue": cat})()
         with self.assertRaises(placed_ways.WrongRecords):
-            placed_ways.Ways(w, None, None, (), None, ends={"999": {"up": {"at": [0.0, 0.0]}}})
+            placed_ways.Ways(w, None, None, {}, None, ends={"999": {"up": {"at": [0.0, 0.0]}}})
 
 
 class DeathtrapWays(unittest.TestCase):
@@ -520,7 +525,7 @@ class DeathtrapWays(unittest.TestCase):
 
         laid = laid_out(rooms, held=held)
         ground = GroundStub()
-        ways_obj = placed_ways.Ways(World(), FlatLand(), laid, (), ground)
+        ways_obj = placed_ways.Ways(World(), FlatLand(), laid, {}, ground)
         ways_obj.depths = lambda rid: list(OPEN)
         ways_obj.way_of = lambda rid, direction: {
             "kind": "slope", "origin": "words", "evidence": "", "material": "stone", "door": False, "said": "slope", "side": "", "side_room": ""

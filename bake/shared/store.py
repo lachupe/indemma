@@ -31,6 +31,7 @@ import os
 import sqlite3
 import urllib.parse
 
+from bake.shared import write_claims
 from bake.shared.paths import STORE_ENV, bake_store as store_path  # noqa: F401
 
 SCHEMA = """
@@ -81,19 +82,32 @@ def _string_keys(value):
     todo = [value]
     while todo:
         v = todo.pop()
-        if isinstance(v, dict):
+        t = type(v)
+        if t is dict or isinstance(v, dict):
             for k, item in v.items():
-                if not isinstance(k, str):
+                if type(k) is not str and not isinstance(k, str):
                     raise TypeError("a piece's key %r is a %s: JSON gives it back a string" % (k, type(k).__name__))
-                todo.append(item)
-        elif isinstance(v, (list, tuple, set, frozenset)):
-            todo.extend(v)
+                it = type(item)
+                if it is dict or it is list or it is tuple or it is set or it is frozenset or isinstance(item, (dict, list, tuple, set, frozenset)):
+                    todo.append(item)
+        elif t is list or t is tuple or t is set or t is frozenset or isinstance(v, (list, tuple, set, frozenset)):
+            for item in v:
+                it = type(item)
+                if it is dict or it is list or it is tuple or it is set or it is frozenset or isinstance(item, (dict, list, tuple, set, frozenset)):
+                    todo.append(item)
+
+
+class Encoded:
+    __slots__ = ("data",)
+
+    def __init__(self, data: bytes):
+        self.data = data
 
 
 def canon(value):
     """A piece's canonical bytes: JSON, keys sorted, no spaces (the same value is the same bytes); a set as its sorted members."""
     _string_keys(value)
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False, default=_plain).encode("utf-8")
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=_plain).encode("utf-8")
 
 
 MARKS = ('"__set__"', '"__tuple__"')
@@ -156,6 +170,8 @@ class KindRecord:
         if kind in target:
             return
         target.add(kind)
+        if how == "w":
+            write_claims.wrote_kind(kind)
         if os.getpid() != self.owner and self.spool is not None:
             handle = os.open(self.spool, os.O_WRONLY | os.O_APPEND)
             try:
@@ -236,6 +252,7 @@ class Tx:
         self.written = {}
         self.twice = 0
         self.owners = {}
+        self._known_hashes = {}
 
     def _owner(self, kind):
         if kind not in self.owners:
@@ -256,7 +273,27 @@ class Tx:
             self.twice += 1
         self.written[(kind, key)] = (new, by)
 
+    def warm_hashes(self, pairs):
+        by_kind = {}
+        for kind, key in pairs:
+            if (kind, key) not in self._known_hashes:
+                by_kind.setdefault(kind, []).append(key)
+        for kind, keys in by_kind.items():
+            for i in range(0, len(keys), 500):
+                chunk = keys[i:i + 500]
+                for key in chunk:
+                    self._known_hashes[(kind, key)] = None
+                marks = ",".join("?" * len(chunk))
+                for key, hashed in self.db.execute(
+                    "SELECT key, hash FROM piece WHERE kind=? AND key IN (%s) AND hash IS NOT NULL" % marks,
+                    (kind, *chunk),
+                ):
+                    self._known_hashes[(kind, key)] = hashed
+
     def _hash(self, kind, key):
+        pair = (kind, key)
+        if pair in self._known_hashes:
+            return self._known_hashes[pair]
         row = self.db.execute("SELECT hash FROM piece WHERE kind=? AND key=?", (kind, key)).fetchone()
         return row[0] if row is not None else None
 
@@ -278,6 +315,8 @@ class Tx:
             self._field_change(kind, key, load(data))
         self.db.execute("INSERT OR REPLACE INTO piece VALUES (?,?,?,?,?,?)", (kind, key, new, data, self.seq, by))
         self.db.execute("INSERT INTO journal VALUES (?,?,?,?,?,?)", (self.seq, kind, key, by, old, new))
+        if (kind, key) in self._known_hashes:
+            self._known_hashes[(kind, key)] = new
         self.puts["changed"] += 1
         return True
 
@@ -292,6 +331,8 @@ class Tx:
             self._field_change(kind, key, {})
         self.db.execute("UPDATE piece SET hash=NULL, value=NULL, seq=?, by=? WHERE kind=? AND key=?", (self.seq, by, kind, key))
         self.db.execute("INSERT INTO journal VALUES (?,?,?,?,?,?)", (self.seq, kind, key, by, old, None))
+        if (kind, key) in self._known_hashes:
+            self._known_hashes[(kind, key)] = None
         self.puts["removed"] += 1
         return True
 
@@ -354,12 +395,16 @@ class Tx:
             return ids[text]
 
         rows = self.db.execute("SELECT key, value FROM piece WHERE kind=? AND seq>?", (kind, since))
+        pairs = []
         for key, data in rows:
             reader = number(key)
             if since >= 0:
                 self.db.execute("DELETE FROM membership WHERE reader=?", (reader,))
             if data is not None:
-                self.db.executemany("INSERT OR IGNORE INTO membership VALUES (?,?)", ((reader, number(token)) for token in select(load(data))))
+                for token in select(load(data)):
+                    pairs.append((reader, number(token)))
+        if pairs:
+            self.db.executemany("INSERT OR IGNORE INTO membership VALUES (?,?)", pairs)
         self.db.executemany("INSERT OR REPLACE INTO meta VALUES (?,?)", ((name, last), ("direct:" + kind, version)))
 
     def dependencies(self, kind, keys):
@@ -414,10 +459,22 @@ class Tx:
         _note("r", kind)
         return {k: bytes(v) for k, v in self.db.execute("SELECT key, value FROM piece WHERE kind=? AND hash IS NOT NULL", (kind,))}
 
+    def made_for(self, step, calls):
+        out = set()
+        items = list(calls)
+        for i in range(0, len(items), 500):
+            chunk = items[i:i + 500]
+            marks = ",".join("?" * len(chunk))
+            out.update(self.db.execute("SELECT kind, key FROM made WHERE step=? AND call IN (%s)" % marks, (step, *chunk)))
+        return out
+
+    def _prefix_range(self, prefix):
+        return prefix, prefix[:-1] + chr(ord(prefix[-1]) + 1)
+
     def layer_keys(self, rel):
         _note("r", "entry")
-        return [r[0] for r in self.db.execute("SELECT key FROM piece WHERE kind='entry' AND key>=? AND key<? AND hash IS NOT NULL",
-                                             (rel + "#", rel + "$"))]
+        lo, hi = self._prefix_range(rel + "#")
+        return [r[0] for r in self.db.execute("SELECT key FROM piece WHERE kind='entry' AND key>=? AND key<? AND hash IS NOT NULL", (lo, hi))]
 
     def keys(self, kind):
         _note("r", kind)
@@ -426,6 +483,18 @@ class Tx:
     def all(self, kind):
         _note("r", kind)
         return {k: load(v) for k, v in self.db.execute("SELECT key, value FROM piece WHERE kind=? AND hash IS NOT NULL ORDER BY key", (kind,))}
+
+    def all_prefixed(self, kind, prefixes):
+        _note("r", kind)
+        out = {}
+        for prefix in prefixes:
+            lo, hi = self._prefix_range(prefix)
+            for k, v in self.db.execute(
+                "SELECT key, value FROM piece WHERE kind=? AND key>=? AND key<? AND hash IS NOT NULL ORDER BY key",
+                (kind, lo, hi),
+            ):
+                out[k] = load(v)
+        return out
 
     def field(self, kind, name):
         """{key: the field `name` of its value, None for none} of every live piece of a kind, without the rest of the values."""

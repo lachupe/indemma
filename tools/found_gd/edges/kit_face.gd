@@ -94,10 +94,27 @@ static func room_kit(catalogue: MapCatalogue, overlay: MapOverlay, id: String, p
 		var layout: MapLayout = catalogue.layout
 		if layout != null and layout.room_table.has(id):
 			stated = str((layout.space(layout.space_of(id)).get("entry", {}) as Dictionary).get("walls", ""))
-		var indoor: Array[String] = WallKitRule.built_of(CaveRule.kit_culture(catalogue, overlay, id), roofed, stated)
+		var under: bool = SkyRule.on(catalogue, overlay).look_sky(id) == SkyRule.UNDERGROUND
+		var how: Variant = (materials as Dictionary).get("how", {}) if materials is Dictionary else {}
+		var said_walls: bool = how is Dictionary and str((how as Dictionary).get("walls", "")) in MaterialRule.OWN_WORDS \
+				and not str((materials as Dictionary).get("walls", "")).is_empty()
+		var stone: bool = said_walls or (not under and stone_place(catalogue, overlay, id))
+		var indoor: Array[String] = WallKitRule.built_of(CaveRule.kit_culture(catalogue, overlay, id), roofed, stated, under, stone)
 		kit = indoor[0]
 		look = indoor[1]
 	return {"kit": kit, "look": look, "roofed": roofed, "walls": stated, "culture": CaveRule.kit_culture(catalogue, overlay, id), "fallback": fallback}
+
+static func stone_place(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
+	var layout: MapLayout = catalogue.layout
+	if layout == null or not layout.room_table.has(id):
+		return false
+	var members: Array = layout.space(layout.space_of(id)).get("members", [])
+	var stone: int = 0
+	for member: Variant in members:
+		var materials: Variant = overlay.resolve(catalogue, str(member)).get("materials")
+		if materials is Dictionary and str((materials as Dictionary).get("roof", "")) == "stone":
+			stone += 1
+	return 2 * stone > members.size()
 
 static func annotate(catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary) -> void:
 	if not str(record.get("kind", "")) in WALLED_KINDS:
@@ -143,15 +160,9 @@ static func annotate(catalogue: MapCatalogue, overlay: MapOverlay, record: Dicti
 		record["doorway"] = doorway(record.merged({"narrows": narrowing}, true))
 	elif void_way(record):
 		record["doorway"] = doorway(record.merged({"kind": EdgeWay.OPENING, "narrows": narrowing}, true))
-	record["climb_doorway"] = climb_doorway(record)
 
 static func void_way(record: Dictionary) -> bool:
 	return str(record.get("kind", "")) == EdgeWay.VOID and str(record.get("b", "")).is_empty() and bool(record.get("exit_a", false))
-
-static func climb_doorway(record: Dictionary) -> Dictionary:
-	if record.get("kit_a", {}).is_empty() and record.get("kit_b", {}).is_empty():
-		return {}
-	return doorway(record.merged({"kind": EdgeWay.OPENING, "narrows": true, "door": {}, "doorway_prop": {}}, true))
 
 static func mouth_piece(family: String) -> String:
 	return "gate_rock" if ResourceLoader.exists(WallKits.CAVE_ROOT % [str(WallKits.packs().get(family, WallKits.packs()[WallKits.DEFAULT_FAMILY])), WallKits.way_files()["gate_rock"]]) else "gate"

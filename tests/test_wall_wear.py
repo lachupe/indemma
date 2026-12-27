@@ -9,7 +9,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake.room_rules import wall_kits  # noqa: E402
-from bake.room_rules.room_facts import look, wear  # noqa: E402
+from bake.room_rules.room_facts import look, reads, wear  # noqa: E402
 from bake.room_rules.room_facts.layout import WORLD  # noqa: E402
 
 
@@ -77,7 +77,7 @@ class World:
         self.sky = Sky(skies or {r: "roofed" for r in patches})
         self.people = People()
         self.layout = Layout(houses, spaces or {})
-        self._wears = {}
+        self.facts = reads.Poured()
 
     def resolve(self, rid):
         return self.patches[rid]
@@ -131,6 +131,38 @@ class OneBuildingOneWear(unittest.TestCase):
                   terrains={"1": "INDOORS", "2": "TUNNEL"}, skies={"1": "roofed", "2": "roofed"})
         self.assertEqual(wear.family_of(w, "2", w.resolve("2")), "natural")
         self.assertEqual(worn(w)["2"], ("", "", "2"))
+
+
+def orcs(patches, skies=None, spaces=None):
+    w = World(patches, skies=skies, spaces=spaces)
+    w.people = People("orcish")
+    return worn(w)
+
+
+class OrcsBuildNoMensWalls(unittest.TestCase):
+    def test_an_orc_room_that_names_no_stuff_is_timber_above_the_ground_and_cut_rock_under_it(self):
+        got = orcs({"1": {}, "2": {}, "3": {}}, skies={"1": "open", "2": "roofed", "3": "underground"})
+        self.assertEqual((got["1"][:2], got["2"][:2]), (("", "timber"), ("", "timber")))
+        self.assertEqual(got["3"][:2], (look.under_roof("orcish_hewn"), ""))
+
+    def test_walls_the_words_call_stone_stay_stone(self):
+        said = {"materials": {"walls": "marble", "how": {"walls": "stated"}}}
+        got = orcs({"1": said, "2": said}, skies={"1": "roofed", "2": "underground"})
+        self.assertEqual({got["1"][0], got["2"][0]}, {look.under_roof(look.INDOOR_KIT)})
+
+    def test_a_place_mostly_roofed_in_stone_keeps_stone_walls_above_the_ground(self):
+        rooms = {"1": {"materials": {"roof": "stone"}}, "2": {"materials": {"roof": "stone"}}, "3": {"materials": {"roof": "timber"}}}
+        got = orcs(rooms, spaces={"space:keep": ("1", "2", "3")})
+        self.assertEqual({kit for kit, _, _ in got.values()}, {look.under_roof(look.INDOOR_KIT)})
+
+
+class SaidStoneStays(unittest.TestCase):
+    def test_dressed_stone_in_a_rooms_own_words_is_not_outvoted_by_timber_neighbours(self):
+        stone = {"materials": {"walls": "dressed_stone", "how": {"walls": "stated"}}}
+        got = orcs({"1": timber(), "2": timber(), "3": stone, "4": {}}, spaces={"space:camp": ("1", "2", "3", "4")},
+                   skies=dict.fromkeys("1234", "roofed"))
+        self.assertEqual(got["3"], (look.under_roof(look.INDOOR_KIT), "", "3"))
+        self.assertEqual(got["4"][1:], ("timber", "1"))
 
 
 class OneSpaceOneWear(unittest.TestCase):
@@ -374,6 +406,30 @@ class EachRoomKeepsItsRoof(unittest.TestCase):
                   skies={"1": "open", "2": "open", "3": "roofed"}, terrains={"1": "CITY", "2": "CITY", "3": "INDOORS"})
         got = worn(w)
         self.assertEqual((got["1"][0], got["3"][0]), ("elven", "elven_house"))
+
+
+class UndergroundWaterIsAHollow(unittest.TestCase):
+    def world(self, words, sky="underground", hand=None, terrain="WATER"):
+        w = World({"1": {}}, terrains={"1": terrain}, skies={"1": sky}, words={"1": words}, hand=hand)
+        w.catalogue.name = lambda rid: "A Dark Pool"
+        return w
+
+    def test_water_under_the_ground_that_no_words_call_built_is_natural_rock(self):
+        for terrain in look.WATER_AND_UNDER:
+            w = self.world("Black water fills the darkness.", terrain=terrain)
+            self.assertTrue(look.hollow_room(w, "1"), terrain)
+            self.assertEqual(wear.family_of(w, "1", w.resolve("1")), "natural", terrain)
+
+    def test_water_its_words_call_built_is_not_a_hollow(self):
+        for words in ("An old cistern of the city.", "The water laps at a flight of stairs.", "The hull of a sunken ship lies here.", "Bones lie against the marble walls."):
+            self.assertFalse(look.hollow_room(self.world(words), "1"), words)
+        self.assertTrue(look.hollow_room(self.world("The river runs under a rough marble cliff."), "1"))
+
+    def test_water_a_hand_calls_worked_is_not_a_hollow(self):
+        self.assertFalse(look.hollow_room(self.world("Black water.", hand={"1": {"masonry": "worked"}}), "1"))
+
+    def test_water_under_the_sky_is_not_a_hollow(self):
+        self.assertFalse(look.hollow_room(self.world("Black water.", sky="open"), "1"))
 
 
 if __name__ == "__main__":

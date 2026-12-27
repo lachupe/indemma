@@ -1,0 +1,21 @@
+{
+ "name": "beneath-an-overhang",
+ "who": "the user, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:107801",
+   "frame": "space:beneath-an-overhang",
+   "at": [
+    546.5,
+    -75.5,
+    0
+   ],
+   "size": [
+    2.0,
+    2.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"A wide, high cavity has formed beneath the hills here\". today x 545.5 y -75.5 2x1 storey 0. Undo: drop this line"
+  }
+ ],
+ "watch": []
+}

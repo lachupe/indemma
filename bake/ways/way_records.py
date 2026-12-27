@@ -319,14 +319,20 @@ def stand_box(record, direction, dims, scale):
 
 def set_arrow(anchor, frame, point):
     """The way's arrow (its mouth) set on plan point `point` (east, north), its spot kept: the record's `arrow_off` from the spot, in the
-    spot's units (RoomFrame.from_plan()), what the game reads as its mouth (WayRecords.decode(), RoomWays.mouth())."""
+    way's shape units (RoomFrame.to_shape()), what arrow_spot() and the game read as its mouth (WayRecords.decode(), RoomWays.mouth())."""
     local, at = frame.from_plan(point), anchor["at"]
-    anchor["arrow_off"] = (round(local[0] - float(at[0]), 2), round(local[1] - float(at[1]), 2))
+    off = frame.to_shape((local[0] - float(at[0]), local[1] - float(at[1])))
+    anchor["arrow_off"] = (round(off[0], 2), round(off[1], 2))
 
 
 def arrow_of(anchor):
     """{"arrow_off": ...} of a way whose arrow the shell set (set_arrow()), for set_shell(); {} for one that keeps the rules' own."""
     return {"arrow_off": anchor["arrow_off"]} if anchor.get("arrow_off") is not None else {}
+
+
+def print_off(anchor, frame):
+    """The way's footprint (x0, y0, x1, y1) about its spot, in plan units (its own shape, `frame`.shape()); all 0 where the end has none."""
+    return tuple(frame.shape(float(v)) for v in anchor.get("footprint_off") or (0.0, 0.0, 0.0, 0.0))
 
 
 def arrow_spot(anchor, frame):
@@ -865,6 +871,18 @@ def shell_passages(doc, rooms, hidden):
 
 
 SEATED_BY = "seated_by"
+NO_SUPPORT = {"kind": "none"}
+FREE = "free"
+
+
+def lay_support(end, support):
+    """`support`, as the cave shell left it, on the record `end` that has one; with nothing to lean on (NO_SUPPORT) the climb stands free (ADR 0408),
+    a way down over one by its column."""
+    if not support or not end.get("support"):
+        return
+    end["support"] = support
+    if support.get("kind") == NO_SUPPORT["kind"] and not support.get("column"):
+        end["branch"] = FREE
 FLOOR_RISE = "floor_rise"
 
 
@@ -884,8 +902,7 @@ def set_shell(doc, seated):
             if d == "up" and at != [float(v) for v in end["at"][:2]]:
                 moved[k] = at
             end["at"] = at + list(end["at"][2:])
-            if a.get("support") and end.get("support"):
-                end["support"] = a["support"]
+            lay_support(end, a.get("support"))
         if a.get("arrow_off") is not None:
             arrow = [round(float(a["arrow_off"][0]), 2), round(float(a["arrow_off"][1]), 2)]
             end["arrow_off"] = arrow
@@ -900,6 +917,6 @@ def set_shell(doc, seated):
         if d == "down" and follows_up(end) and end.get("far") in moved:
             end["at"] = list(moved[end["far"]]) + list(end["at"][2:])
             column = (doc["ends"].get(end["far"]) or {}).get("up") or {}
-            if column.get("support") and end.get("support"):
-                end["support"] = dict(column["support"], column=True)
+            if column.get("support"):
+                lay_support(end, dict(column["support"], column=True))
             end[SEATED_BY] = "shell"

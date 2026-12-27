@@ -5,10 +5,11 @@ import os
 import tempfile
 import unittest
 from dataclasses import replace
+from pathlib import Path
 
 from bake.ways import way_records
 from tools import house_drawers
-from tools.house_lab import homes
+from tools.house_lab import home_site, homes, outer_homes
 from tools.house_lab import outer_crowns as outer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -200,7 +201,7 @@ class OuterCrownsTest(unittest.TestCase):
         for space in outer.HOMES:
             held = spaces[space]
             look = held["look"]
-            made = homes.laid(homes.Look(**{key: tuple(value) if isinstance(value, list) else value for key, value in look.items() if key != "seed"}), look["seed"], held["door_side"])
+            made = homes.laid(homes.Look.from_saved(look), look["seed"], held["door_side"])
             self.assertEqual(json.loads(json.dumps(made["placements"])), held["placements"])
 
     def test_the_stored_homes_fit_the_way_they_stand_at(self):
@@ -216,6 +217,53 @@ class OuterCrownsTest(unittest.TestCase):
                 self.assertEqual(held["way_opening"], [face["window"]["width"], face["window"]["height"]], space)
             leaf, = [p for p in held["placements"] if p["part"] == "door_leaf"]
             self.assertTrue(all(part <= whole for part, whole in zip(leaf["size"][:2], held["way_opening"], strict=True)), space)
+
+    def test_the_outer_homes_fit_their_ways_door_sides_and_sites(self):
+        path = os.path.join(ROOT, "data", "house_kit", "outer", "homes.json")
+        with open(path, encoding="utf-8") as handle:
+            spaces = json.load(handle)["spaces"]
+        self.assertTrue(spaces)
+        all_rows = house_drawers.outer_rows(os.path.join(ROOT, "data", "house_kit"))
+        for space, held in spaces.items():
+            self.assertIn(space, all_rows)
+            look = held["look"]
+            made = homes.laid(homes.Look.from_saved(look), look["seed"], held["door_side"])
+            if held["leaf_kind"] == "none":
+                self.assertNotIn("way", held)
+                self.assertFalse(any(p["part"] == "door_leaf" for p in held["placements"]))
+                expected = [p for p in json.loads(json.dumps(made["placements"])) if p["part"] != "door_leaf"]
+            else:
+                self.assertIn("way", held)
+                self.assertEqual(len([p for p in held["placements"] if p["part"] == "door_leaf"]), 1)
+                expected = json.loads(json.dumps(made["placements"]))
+            self.assertEqual(expected, held["placements"])
+        ways_path = way_records.path_in(outer.EDGES_PATH.parent)
+        if not os.path.exists(ways_path):
+            return
+        world = house_drawers.Baked(ROOT)
+        rows = way_records.read_sides(ways_path)
+        ground = home_site.read(Path(ROOT) / "data" / "world", world.spaces)
+        for space, held in spaces.items():
+            record = world.spaces[space]
+            members = [str(room) for room in record.get("claimed") or record["members"]]
+            key, face, row = outer_homes._single_entry(space, members, rows)
+            self.assertEqual(held["door_side"], face["dir"], space)
+            if held["leaf_kind"] == "none":
+                self.assertEqual(row["leaf"]["kind"], "none", space)
+            else:
+                self.assertEqual(held["way"], key, space)
+                self.assertIn("closed", row["states"], space)
+                for end in row["faces"].values():
+                    self.assertEqual(held["way_opening"], [end["window"]["width"], end["window"]["height"]], space)
+                leaf, = [p for p in held["placements"] if p["part"] == "door_leaf"]
+                self.assertTrue(all(part <= whole for part, whole in zip(leaf["size"][:2], held["way_opening"], strict=True)), space)
+            outside = next(h for h in row["faces"].values() if h["room"] == face["far"])
+            fit = record["front_fit"]
+            door = tuple(at * home_site.CELL_UNITS + toward + along for at, toward, along in zip(fit["at"], fit["toward"], outside["window"]["at"], strict=True))
+            site = home_site.Site(space, door, face["dir"], record["land"])
+            look = homes.Look.from_saved(held["look"])
+            near = replace(ground, homes={k: r for k, r in ground.homes.items() if k != space})
+            self.assertEqual(home_site.problem(site, look, near), "", space)
 
 
 if __name__ == "__main__":

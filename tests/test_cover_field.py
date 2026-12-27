@@ -95,6 +95,20 @@ class WhatAPointHolds(unittest.TestCase):
         self.assertTrue(np.all(w[..., :-1] + 1 >= w[..., 1:]))
 
 
+class ACellWithNoGround(unittest.TestCase):
+    def test_a_cell_with_no_ground_keeps_the_accents_written_in_it(self):
+        base = np.zeros((8, 8, 4), np.uint8)
+        accent = np.zeros((8, 8, 4), np.uint8)
+        accent[3, 4, 0] = cc.accent_byte(cc.A["fallen_trees"], cc.S["few"], True)
+        window = cf.Window(base, accent, base.copy(), 0, 0)
+        tiles = cf.tiles_of(window)
+        self.assertIn((4 // cf.TILE_CELLS, 3 // cf.TILE_CELLS), tiles)
+        points = cf.split(cf.at_points(window, [4 * cf.CELL], [3 * cf.CELL], NEAR))
+        held = points["accents"][0] == cc.A["fallen_trees"]
+        self.assertTrue(held.any())
+        self.assertGreater(float(points["accent_shares"][0][held].max()), 0.0)
+
+
 class TheGrass(unittest.TestCase):
     def setUp(self):
         self.window = made_up(11, 24, 24)
@@ -268,6 +282,25 @@ class InBlocks(unittest.TestCase):
             for size in (cf.BLOCK, other):
                 with self.subTest(fade=fade, block=size), mock.patch.object(cf, "BLOCK", size):
                     self.assertEqual(cf.at_points(window, pe, ps, fade).tobytes(), whole.tobytes())
+
+
+class ManyPointsAtOnce(unittest.TestCase):
+    def test_crop_and_wild_points_of_one_block_are_what_each_is_alone(self):
+        window = cf.tile_window(made_up(17, 24, 24, -4, -4, crops=0.5), 0, 0)
+        pe, ps = (at.ravel()[::97] for at in cf.tile_points(0, 0))
+        home = np.floor(np.stack([pe, ps], -1) / cf.CELL + 0.5).astype(np.int64)
+        crop = cf.is_crop(window.read(window.base, home[:, 0], home[:, 1]))
+        self.assertTrue(crop.any() and not crop.all())
+        alone = np.concatenate([cf.block_at(window, pe[n:n + 1], ps[n:n + 1], NEAR) for n in range(len(pe))])
+        self.assertTrue(np.array_equal(cf.block_at(window, pe, ps, NEAR), alone))
+
+    def test_cracked_earth_elsewhere_in_the_window_changes_no_point(self):
+        plain = uniform(NATURAL[0], 16, 16)
+        cracked = uniform(NATURAL[0], 16, 16)
+        cracked.base[15, 15, 3] |= cc.VARIANT_CRACKED << cc.VARIANT_SHIFT
+        along = (np.arange(64) + 0.5) / 64 * 4 * cf.CELL + 4 * cf.CELL
+        pe, ps = (at.ravel() for at in np.meshgrid(along, along))
+        self.assertTrue(np.array_equal(cf.block_at(plain, pe, ps, NEAR), cf.block_at(cracked, pe, ps, NEAR)))
 
 
 class TheFile(unittest.TestCase):

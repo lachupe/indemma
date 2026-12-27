@@ -33,8 +33,8 @@ func make_room(holder: Node3D, at: Vector3, scale: float) -> Chamber:
 		room.wall_groups.append(group)
 		group.set_meta("plane_center", room.normals[side] * Grid.SIZE / 2)
 		var along: Vector3 = room.normals[side].cross(Vector3.UP).abs()
-		room.box(group, room.normals[side] * Grid.SIZE / 2 + Vector3.UP * Chamber.FADE_HEIGHT * scale * 0.5,
-			along * Grid.SIZE + (Vector3.ONE - along) * 0.3 + Vector3.UP * (Chamber.FADE_HEIGHT * scale - 0.3), stone)
+		room.box(group, room.normals[side] * Grid.SIZE / 2 + Vector3.UP * SightCone.Wall.HEIGHT * scale * 0.5,
+			along * Grid.SIZE + (Vector3.ONE - along) * 0.3 + Vector3.UP * (SightCone.Wall.HEIGHT * scale - 0.3), stone)
 	return room
 
 func look(camera: Camera3D, figure: Vector3, turn: float, scale: float) -> void:

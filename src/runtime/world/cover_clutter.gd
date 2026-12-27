@@ -332,20 +332,39 @@ func roofs_of(window: MapWindow, chunk: Vector2i, size: int) -> Array[Rect2]:
 			out.append(Rect2((rooms[id] as Vector2) + floor_rect.position, floor_rect.size))
 	return out
 
+func swings_of(catalogue: MapCatalogue) -> bool:
+	var has_ways: bool = catalogue != null and (catalogue.has_meta(&"way_records")
+		or WorldPack.exists(MapBake.in_map(catalogue, WayRecords.NAME)))
+	return has_ways and WayRecords.ours(catalogue)
+
+func area_near(window: MapWindow, id: String, swings: bool) -> ActiveArea:
+	var view: MapRoomView = window.views.get(id) as MapRoomView
+	return RoomArea.of(view) if view != null else missing_area(window.catalogue, id, swings)
+
 func clear_of(window: MapWindow, chunk: Vector2i, size: int) -> Array:
 	var out: Array = []
 	var catalogue: MapCatalogue = window.catalogue
-	var has_ways: bool = catalogue != null and (catalogue.has_meta(&"way_records")
-		or WorldPack.exists(MapBake.in_map(catalogue, WayRecords.NAME)))
-	var swings: bool = has_ways and WayRecords.ours(catalogue)
+	var swings: bool = swings_of(catalogue)
 	var rooms: Dictionary = rooms_near(window, chunk, size)
 	for id: String in rooms:
-		var view: MapRoomView = window.views.get(id) as MapRoomView
-		var area: ActiveArea = RoomArea.of(view) if view != null else missing_area(catalogue, id, swings)
+		var area: ActiveArea = area_near(window, id, swings)
 		out.append(PiecePlacer.clear_of(area, rooms[id]))
 		var floor_rect: Rect2 = floor_under(catalogue, id)
 		if floor_rect.has_area():
 			out.append(PiecePlacer.clear_of(roof_area(floor_rect), rooms[id]))
+	return out
+
+func way_lines_of(window: MapWindow, chunk: Vector2i, size: int) -> Array[CoverSettle.WayLine]:
+	var out: Array[CoverSettle.WayLine] = []
+	var catalogue: MapCatalogue = window.catalogue
+	var swings: bool = swings_of(catalogue)
+	var rooms: Dictionary = rooms_near(window, chunk, size)
+	for id: String in rooms:
+		var area: ActiveArea = area_near(window, id, swings)
+		var middle: Vector2 = rooms[id]
+		for way: PackedVector3Array in area.ways:
+			out.append(CoverSettle.WayLine.new(middle + Vector2(way[0].x, way[0].z), middle + Vector2(way[1].x, way[1].z),
+				ActiveArea.WAY_HALF * area.play_scale))
 	return out
 
 func floor_under(catalogue: MapCatalogue, id: String) -> Rect2:
@@ -493,6 +512,8 @@ func settle_of(window: MapWindow, chunk: Vector2i) -> CoverSettle:
 		Vector3(corner.position.x - _origin.x * Grid.SIZE, -_origin.z * Grid.LEVEL_HEIGHT, corner.position.y + _origin.y * Grid.SIZE),
 		DistanceDial.on(dial_of(window)), look_table(), known)
 	settle.roofs = roofs_of(window, chunk, size)
+	if layer != "grass":
+		settle.way_lines = way_lines_of(window, chunk, size)
 	return settle
 
 func _renew_chunk(chunk: Vector2i, id: int) -> void:
@@ -665,7 +686,8 @@ static func toned(name: String, mesh: Mesh) -> Mesh:
 		var own := mesh.surface_get_material(surface) as StandardMaterial3D
 		if own != null:
 			var colours: Array = Palette.own_look(own) if own_look else Palette.for_room({})
-			copy.surface_set_material(surface, Palette.shade(own, colours[0], float(colours[1])))
+			var material: ShaderMaterial = Palette.shade(own, colours[0], float(colours[1]))
+			copy.surface_set_material(surface, Palette.foliage(material) if mesh.has_meta(Palette.CANOPY_CUTOUT) else material)
 	return copy
 
 func material() -> ShaderMaterial:

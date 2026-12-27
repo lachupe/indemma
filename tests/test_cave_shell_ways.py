@@ -243,6 +243,15 @@ class Cut(unittest.TestCase):
             self.assertTrue(any(not closed for _points, closed in chains), "at %s the opening reaches the void" % x)
             self.assertEqual(len(mesh.loose_edges(f, step.storey_parts(StoreyField(p, 0), p, 0))[0]), 0, "at %s" % x)
 
+    def test_a_way_ups_rim_runs_round_whole_beside_a_wall(self):
+        for kind in ("ladder", "climb"):
+            for at in ((0.0, 5.0), (0.0, 6.0), (0.0, 6.8), (0.0, 7.4), (5.0, 5.0), (5.6, 5.6), (6.8, 0.0)):
+                p = cave("up", kind, at=at)
+                whole, box = mesh.build(StoreyField(p, 0)), ways.up_boxes(p, 0)[0][1]
+                cut = ways.cut_shafts(whole, [box], ways.CEILING_PARTS)
+                loops = ways.rim_loops(whole, cut, ways.RIMMED["up"], [box])[0]
+                self.assertEqual([closed for _loop, closed in loops], [True], (kind, at))
+
     def test_a_point_two_parts_share_moves_as_one(self):
         """The cut draws an opening's edge onto its outline: a point the floor shares with another part moves in both, so the cut never
         opens a seam between them (the troll caves' way up: the ceiling's copy drawn, the dark sheet's left)."""
@@ -514,6 +523,42 @@ class LeanKeepsTheSeat(unittest.TestCase):
         self.assertTrue(up["support"]["seated"])
         self.assertGreater(up["at"][0], 1.0)
 
+    def test_a_climb_whose_rock_is_out_of_reach_stands_free_at_both_ends(self):
+        """nb2-1226, 18 ways: a narrow tunnel over a wide hall keeps the column off the hall's wall; the record named that wall all the same."""
+        from bake.verification import way_rules
+        from bake.ways import shell_pieces
+        lower = R.Room("2", "Hall", "CAVERN", 9.5, 9.5, 1.0, 1.0, -1, 0.0, "", "natural", True)
+        upper = R.Room("1", "Tunnel", "TUNNEL", 9.5, 9.5, 1.0, 1.0, 0, 0.0, "", "natural", True)
+        for wall, free in ((7.0, True), (3.0, False)):
+            with self.subTest(wall=wall):
+                p = R.Place("test", {"1": upper, "2": lower})
+                p.vertical += [("1", "down", "2", "climb"), ("2", "up", "1", "climb")]
+                face = {"kind": "face", "at": [6.0, 0.0], "normal": [-1.0, 0.0]}
+                doc = {"schema": 1, "ends": {"1": {"down": record("down", "climb", at=(1.0, 0.0), shell_linked=True, far="2", support=dict(face, column=True))},
+                                             "2": {"up": record("up", "climb", at=(1.0, 0.0), far="1", branch="shell", support=face)}}}
+                R.spot_ways(p, doc, set())
+                cx = lower.centre[0]
+                ways.seat({-1: WallEast(cx + wall), 0: lambda x, y, cx=cx: np.abs(np.asarray(x, float) - cx) - 4.5}, p)
+                shell_pieces.lay_seats(doc, ways.seated(p))
+                up, down = doc["ends"]["2"]["up"], doc["ends"]["1"]["down"]
+                if free:
+                    self.assertEqual((up["support"], up["branch"]), ({"kind": "none"}, "free"))
+                    self.assertEqual(down["support"], {"kind": "none", "column": True})
+                else:
+                    self.assertEqual((up["support"]["kind"], up["support"]["seated"], up["branch"]), ("face", True, "shell"))
+                self.assertEqual(up["at"][:2], down["at"][:2])
+                self.assertEqual(way_rules.lean_faults(doc["ends"]), [])
+
+    def test_a_long_way_is_seated_with_its_whole_footprint_in_its_room(self):
+        """nb2-1226, 115782: stairs lying along x were held in by their narrow side alone and ran past their room's line."""
+        p = cave("up", "stairs", at=(3.0, 0.0))
+        anchor = p.way_spots[("1", "up")]
+        anchor["footprint_off"] = [-2.5, -0.9, 2.5, 0.9]
+        cx = p.rooms["1"].centre[0]
+        ways.seat({0: lambda x, y: (cx + 5.0) - np.asarray(x, float)}, p)
+        x0, _y0, x1, _y1 = ways.piece_box("up", anchor, p.rooms["1"])
+        self.assertLessEqual(max(x1 - cx, cx - x0), 8.0 + 1e-6)
+
     def test_a_column_never_leans_its_way_down_into_a_neck(self):
         p, fields = self.column(3.0)
         down = p.way_spots[("1", "down")]
@@ -573,13 +618,17 @@ class WaysSeatedOnOpenFloor(unittest.TestCase):
         p = R.Place("test", {"1": upper, "2": lower})
         p.vertical += [("1", "down", "2", "ladder"), ("2", "up", "1", "ladder")]
         up = record("up", "ladder", at=(0.0, 4.45))
+        up["arrow_off"] = [0.0, -0.65]
         up["support"] = {"kind": "face", "side": "north", "at": [0.0, 5.1], "normal": [0.0, -1.0]}
         down = record("down", "ladder", at=(4.0, -1.78), shell_linked=True)
         down["far"], down["support"] = "2", dict(up["support"], at=[4.0, -1.46], column=True)
+        down["arrow_off"] = [0.0, -0.65]
         doc = {"schema": 1, "ends": {"1": {"down": down}, "2": {"up": up}}}
         R.spot_ways(p, doc, set())
-        ways.seat({-1: StoreyField(p, -1), 0: StoreyField(p, 0)}, p)
+        rock = lower.centre[1] + 5.0
+        ways.seat({storey: lambda x, y: np.asarray(y, float) - rock for storey in (-1, 0)}, p)
         shell_pieces.lay_seats(doc, ways.seated(p))
+        self.assertTrue(doc["ends"]["2"]["up"]["support"]["seated"])
         for of in (lambda end: end["at"], lambda end: end["support"]["at"]):
             above, below = upper.way_frame.in_plan(of(doc["ends"]["1"]["down"])), lower.way_frame.in_plan(of(doc["ends"]["2"]["up"]))
             self.assertLess(math.dist(above, below), 0.03)
@@ -695,7 +744,8 @@ class ClimbStandsUnderTheRoomAbove(unittest.TestCase):
                                rect_of=lambda rid: (middles[rid][0] - dims[rid][0] / 2.0, -dims[rid][1] / 2.0, *dims[rid]))
         ctx = SimpleNamespace(laid=laid, far=lambda rid, direction: "high", frame=lambda rid: way_lean.rs.UNIT, depths=lambda rid: [0.5] * 4,
                               modelled=lambda rid, direction: False, hand_stairwell=lambda rid, direction: False,
-                              w=SimpleNamespace(catalogue=SimpleNamespace(rooms={})), in_passage=lambda rid, direction, placed: "")
+                              w=SimpleNamespace(catalogue=SimpleNamespace(rooms={})), in_passage=lambda rid, direction, placed: "",
+                              on_doorway=lambda rid, direction, anchor: "")
         result = {"up": {"way": "climb", "at": [5.9, 4.0], "size": [2.2, 1.3], "facing": 270.0, "placed_by": "shell", "shell_rule": True},
                   "down": {"way": "slope", "at": [2.4, 3.9], "size": [2.4, 3.4], "facing": 270.0, "placed_by": "shell", "shell_rule": True}}
         with mock.patch.object(way_lean, "face_sides", return_value=[True, False, False, False]), \
@@ -715,6 +765,43 @@ class ClimbStandsUnderTheRoomAbove(unittest.TestCase):
     def test_under_a_room_as_wide_the_climb_still_leans_on_its_face(self):
         up, _hole = self.climb(1.0, 0.0)
         self.assertEqual((up["at"], up["support"]["kind"], up["support"]["side"]), ([-4.45, 0.0], "face", "west"))
+
+
+class RimsDrawnTogether(unittest.TestCase):
+    """Two points of an opening's edge drawn onto one spot (ways.cut_shafts()): the cut part closes the seam between them, the lining leaves it."""
+
+    @staticmethod
+    def plate(count, radius, joined):
+        """(whole, cut, box): a flat ring of triangles round a disc, the disc cut out, and the rim points on both sides of each of `joined` on one spot."""
+        turn = np.arange(count) * 2.0 * np.pi / count
+        rings = [np.stack([np.cos(turn) * r, np.zeros(count), np.sin(turn) * r], axis=1) for r in (radius, radius * 2.0)]
+        v = np.concatenate([*rings, np.zeros((1, 3))])
+        i, j = np.arange(count), (np.arange(count) + 1) % count
+        ring = np.concatenate([np.stack([i, i + count, j], axis=1), np.stack([j, i + count, j + count], axis=1)])
+        disc = np.stack([np.full(count, 2 * count), i, j], axis=1)
+        drawn = v.copy()
+        for k in joined:
+            drawn[(k + 1) % count] = drawn[(k - 1) % count]
+        up = np.zeros_like(v)
+        return {"floor": (v, up, np.concatenate([ring, disc]))}, {"floor": (drawn, up, ring)}, (-radius, -radius, radius, radius)
+
+    def test_the_lined_opening_is_closed_and_has_no_fold(self):
+        for count in (8, 13, 24):
+            for radius in (0.6, 1.3, 4.0):
+                for joined in ((), (3,), (0,), (count - 1,), (1,), (2, 6)):
+                    with self.subTest(count=count, radius=radius, joined=joined):
+                        whole, cut, box = self.plate(count, radius, joined)
+                        ((points, closed),) = ways.rim_loops(whole, cut, ("floor",), [box])[0]
+                        self.assertTrue(closed)
+                        self.assertEqual(len(points), count - 2 * len(joined))
+                        parts = [cut["floor"][::2], *ways.lining(points, box, "down").values()]
+                        starts = np.cumsum([0, *(len(v) for v, _tri in parts)])
+                        spots = np.unique(np.rint(np.concatenate([v for v, _tri in parts]) * 64).astype(int), axis=0, return_inverse=True)[1].reshape(-1)
+                        tri = spots[np.concatenate([tri + at for (_v, tri), at in zip(parts, starts, strict=False)])]
+                        edges = np.sort(np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]), axis=1)
+                        used = np.unique(edges[edges[:, 0] != edges[:, 1]], axis=0, return_counts=True)[1]
+                        self.assertEqual(int((used == 1).sum()), count)
+                        self.assertEqual(int((used > 2).sum()), 0)
 
 
 if __name__ == "__main__":
@@ -896,7 +983,7 @@ class FloorStep(unittest.TestCase):
         both = lambda value: {"1": value, "2": value}
         return R.load_from({"frame": "space:test", "rows": {"1": row(0.0, 0.0, "CAVERN"), "2": row(1.0, -self.STEP, terrain)}, "mine": [edge],
                             "pilot": {}, "doors": {}, "names": both({"name": "Cavern", "desc": ""}), "art": {}, "forms": both("natural"),
-                            "chambers": both(True), "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [],
+                            "chambers": both(True), "tight": {}, "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [],
                             "records": {"schema": 1, "ends": ends, "sides": {"rows": {}}}, "index": {}})
 
     def line(self, p):

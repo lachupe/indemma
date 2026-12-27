@@ -22,9 +22,11 @@ from __future__ import annotations
 from collections import Counter
 
 from bake.room_rules import wall_kits
-from bake.room_rules.room_facts import look, reads, words
+from bake.room_rules.room_facts import look, sky, words
 from bake.room_rules.room_facts.layout import WORLD
 
+WALL_VOTE = "wall_vote"
+STONE_PLACE = "stone_place"
 PLACE_STONES = ("dressed_stone", "marble")
 
 
@@ -40,10 +42,24 @@ def own(w, rid, patch, family):
     fallback = family == "worked" and not kit and not wall
     if fallback:
         stated = w.layout.space_walls(rid)
-        kit, wall = look.built_of(culture, roofed, stated)
-        default = bool(kit)
+        under = w.sky.look_sky(rid) == sky.UNDERGROUND
+        stone = culture == "orcish" and (bool(own_walls(patch)) or (not under and stone_place(w, rid)))
+        kit, wall = look.built_of(culture, roofed, stated, under, stone)
+        default = bool(kit) or (culture == "orcish" and not stone)
     return {"kit": kit, "look": wall, "roofed": roofed, "walls": stated, "culture": culture, "default": default, "fallback": fallback, "from": rid,
             "hand": bool(look.hand_kit(w.overlay.data["rooms"].get(rid)))}
+
+
+def stone_place(w, rid):
+    return w.facts.of(STONE_PLACE, rid, lambda: stone_roofed(w, w.layout.space_of(rid)))
+
+
+def stone_roofed(w, space):
+    if space == WORLD:
+        return False
+    rooms = w.layout.space_rooms(space)
+    materials = [w.resolve(rid).get("materials") for rid in rooms]
+    return 2 * sum(isinstance(m, dict) and str(m.get("roof", "")) == "stone" for m in materials) > len(rooms)
 
 
 def open_kit(kit):
@@ -68,6 +84,8 @@ def group_of(w, rid):
 
 
 def members(w, group):
+    if group is None:
+        return []
     kind, key = group
     if kind == "house":
         return w.layout.house(key)
@@ -103,11 +121,22 @@ def vote(w, members, family, hewn):
     return min((first[key] for key, n in said.items() if n == best), key=by_id)
 
 
+def first_member(w, group):
+    kind, key = group
+    if kind == "house":
+        return key
+    return next(rid for rid in w.layout.space_rooms(key) if not w.layout.house(rid))
+
+
+def voted(w, first, family, hewn):
+    return w.facts.of("%s.%s.%d" % (WALL_VOTE, family, hewn), first, lambda: vote(w, members(w, group_of(w, first)), family, hewn))
+
+
 def chosen(w, rid, family, hewn):
     group = group_of(w, rid)
     if group is None:
         return None
-    return reads.memo(w._wears, (group, family, hewn), lambda: vote(w, members(w, group), family, hewn))
+    return voted(w, first_member(w, group), family, hewn)
 
 
 def own_walls(patch):
@@ -190,6 +219,8 @@ def in_group(w, rid, patch, family):
     if source is None or source == rid or mine["hand"]:
         return mine
     theirs = own(w, source, w.resolve(source), family)
+    if own_walls(patch) == "dressed_stone" and theirs["look"] and not mine["look"]:
+        return mine
     kit = open_kit(theirs["kit"])
     return dict(mine, kit=look.under_roof(kit) if mine["roofed"] else kit, look=theirs["look"], walls=theirs["walls"],
                 default=False, fallback=theirs["fallback"], **{"from": source})

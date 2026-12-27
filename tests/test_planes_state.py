@@ -7,7 +7,6 @@ Remove a name from the lists below when it is gone; never add one.
     python3 -m unittest tests/test_planes_state.py
 """
 import ast
-import json
 import os
 import signal
 import tempfile
@@ -134,7 +133,7 @@ class WindowsAhead(unittest.TestCase):
             ahead.close(True)
 
     def test_first_error_stops_a_blocked_sibling(self):
-        def build(inputs, cells, whole):
+        def build(inputs, cells, whole, pieces):
             if cells[0] == 0:
                 signal.pause()
             raise ValueError("other window")
@@ -212,11 +211,11 @@ class FineHeights(unittest.TestCase):
                   "east": {"c": self.outside[4], "f": 0}, "south": {"c": self.outside[5], "f": 0},
                   "inside": {"c": self.inside, "f": 14.25}}
         folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        (folder / "surface.json").write_text(json.dumps({"plates": plates}))
         spec = {"width": 0, "height": 0, "file": "empty", "owned_cells": 0}
         world = Mock()
         world.world.return_value = {"box": self.box, "surface": {"document": "surface.json", "mask": spec, "cuts": spec, "rock": spec}}
         world.heights.return_value = {"overlaps": []}
+        world.surface.return_value = {"plates": plates}
         world.fine.return_value = self.fine
         pieces = Mock(stage=checks.LAND)
         pieces.run.side_effect = lambda name, fn, *_: fn() if name == "surface_floors" else None

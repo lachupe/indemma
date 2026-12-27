@@ -275,6 +275,12 @@ class WhereTheWindowStands(MadeUpSides):
             self.assertFalse(way_sides.reaches_over(rect, rect, k), side)
             self.assertFalse(way_sides.reaches_over(past, rect, k), side)
 
+    def test_a_hand_front_said_in_world_units_is_written_in_the_units_of_its_rooms_own_side(self):
+        for size, along, at in ((0.5, 1.5, 3.0), (2.0, 5.0, 2.5), (0.5, 4.0, 5.25)):
+            self.piece("2")["size"] = [size, size]
+            made = self.row(portal={"face": "b", "hand_front": {"along": along}})["faces"]["b"]["window"]["at"]
+            self.assertEqual(made, [-8.0, at], (size, along))
+
 
 class TheFaces(MadeUpSides):
     def test_one_face_per_room_that_has_the_side(self):
@@ -333,6 +339,28 @@ class TheWayBehindAWaterfall(MadeUpSides):
             made = self.falls(**fall)
             self.assertNotIn("falls", made["faces"]["a"], fall)
             self.assertNotIn("falls", made["by"], fall)
+
+
+class ADoorInTheRock(MadeUpSides):
+    def faced(self, pair, **more):
+        return self.row(way_kind="hidden", door=door(found_leaf="rock", **more), class_pair=pair, discovery=TheCoverOfASecretFace.SECRET)["leaf"]
+
+    def test_a_door_in_the_rock_is_laid_toward_the_one_face_outside(self):
+        self.assertEqual(self.faced("land>under/level")["rock_face"], "a")
+        self.assertEqual(self.faced("under>water/water")["rock_face"], "b")
+
+    def test_two_faces_outside_or_two_under_rock_keep_the_hanging_rooms_side(self):
+        for pair in ("land>city/level", "under>indoors/level", ""):
+            self.assertNotIn("rock_face", self.faced(pair), pair)
+
+    def test_faces_drawn_in_two_frames_each_hang_their_own_leaf(self):
+        layout = self.step.layout
+        with mock.patch.object(layout, "frame_of", lambda rid: "space:x" if str(rid) == "2" else way_sides.WORLD):
+            self.assertNotIn("rock_face", self.faced("land>under/level"))
+
+    def test_a_timber_door_is_not_turned(self):
+        leaf = self.row(way_kind="door", door=door(), class_pair="land>under/level")["leaf"]
+        self.assertNotIn("rock_face", leaf)
 
 
 class TheLeaf(MadeUpSides):

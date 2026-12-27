@@ -3,7 +3,10 @@ extends "res://tests/test_support.gd"
 
 const CaptureDir = preload("res://tests/capture_dir.gd")
 const PropsLayerFixture = preload("res://tests/props_layer_fixture.gd")
+const PropsFlames: GDScript = preload("res://tests/props_flames.gd")
 const PropsOnChecks = preload("res://tests/props_on_checks.gd")
+const PropsRubble: GDScript = preload("res://tests/props_rubble.gd")
+const TreeFoliage = preload("res://src/runtime/rooms/tree_foliage.gd")
 
 var failed: bool = false
 var app: Node3D
@@ -134,8 +137,9 @@ func run() -> void:
 			else:
 				check(piece.has("procedural"), "Kind %s has a piece that is neither pack nor procedural" % kind)
 		for look: String in kinds[kind].get("appearances", {}):
-			for model: Variant in (kinds[kind]["appearances"][look] as Dictionary).get("any", []):
-				check(NatureKit.has(str(model)) and NatureMeshes.mesh(str(model)) != null,
+			for entry: Variant in (kinds[kind]["appearances"][look] as Dictionary).get("any", []):
+				var model: String = PropLooks.model_name(entry)
+				check(NatureKit.has(model) and NatureMeshes.mesh(model) != null,
 					"Kind %s's %s appearance may be %s, a piece with a mesh" % [kind, look, model])
 	check_hang_data(kinds)
 	check_tree_trial(kinds)
@@ -293,6 +297,7 @@ func run() -> void:
 	check_overlay_keys(map)
 
 	check_package_one()
+	check_off_wall_of_a_scaled_room()
 	check_bridge_looks()
 	check_arrangements()
 	check_stone_tables()
@@ -849,7 +854,8 @@ func check_placement() -> void:
 	overlay.set_room_entry("93", {"materials": {"culture": "orcish"}, "add": ["lamp", "shackles"]})
 	PlacePeople.use_record({"rooms": {"93": ["orc", "room reading"]}})
 	PropsLayerFixture.lay(overlay, map)
-	overlay.set_room_entry("88", {"baked_props": [{"prop": "hanging_roots", "origin": "reading", "builder": "props", "evidence": "roots dangling from the roof"}]})
+	overlay.set_room_entry("88", {"baked_props": [{"prop": "hanging_roots", "origin": "reading", "builder": "props", "evidence": "roots dangling from the roof"},
+		{"prop": "gem_stalactite", "origin": "reading", "builder": "props", "evidence": "stalactites hang down from the roof"}]})
 	PropsOnChecks.seed_kitchen(self, map, overlay)
 	bake_made_up(map, overlay)
 	var expected: Array[String] = overlay.room_props(map, "4")
@@ -1115,14 +1121,17 @@ func check_package_one_placement() -> void:
 		check(height > 1.6 and height < 2.0, "The clothesline's posts stand above head height of a hobbit: %.2f" % height)
 	check_relief_placement()
 	check_cocoon_placement()
-	var roots: Node3D = prop_in("88", "hanging_roots")
-	check(roots != null, "ceiling roots draw in the tunnel")
-	if roots != null:
+	for kind: String in ["hanging_roots", "gem_stalactite"]:
+		var hung: Node3D = prop_in("88", kind)
+		check(hung != null, "%s draws in the tunnel" % kind)
+		if hung == null:
+			continue
 		var room: MapRoomView = app.window.views["88"]
-		var over: float = RoomCeilingScript.height_over(room, app.catalogue, app.overlay, roots.position)
-		var extent: AABB = MapProps.extent_of(roots)
-		check(is_equal_approx(roots.position.y + extent.end.y * roots.scale.y, over), "the roots meet the ceiling at their slot")
-		check(roots.position.y + extent.position.y * roots.scale.y > 0.0, "the roots end above the floor")
+		var over: float = RoomCeilingScript.height_over(room, app.catalogue, app.overlay, hung.position)
+		var extent: AABB = MapProps.extent_of(hung)
+		check(is_equal_approx(hung.position.y + extent.end.y * hung.scale.y, over), "%s meets the ceiling at its slot" % kind)
+		check(hung.position.y + extent.position.y * hung.scale.y > 0.0, "%s ends above the floor" % kind)
+		check(MapProps.on_ceiling(hung), "%s is anchored on the ceiling" % kind)
 	check_hung_placement()
 	check_drawbridge_placement()
 	check(app.window.views.has("53"), "The open fixture room is built")
@@ -1280,8 +1289,9 @@ func check_cocoon_placement() -> void:
 	for child: Node in holder.find_children("*", "MeshInstance3D", true, false):
 		var drawn := child as MeshInstance3D
 		lowest = minf(lowest, (NatureMeshes.relative_transform(drawn, holder) * drawn.get_aabb()).position.y)
-	check(lowest > 1.0 and lowest < 2.0, "The lowest cocoon hangs clear of the floor: %.2f" % lowest)
-	check(extent.end.y > 2.8 and extent.end.y < 3.3, "The web the cocoons hang from is overhead: %.2f" % extent.end.y)
+	var drawn_top: float = RoomCeilingScript.height_over(app.window.views.get("87"), app.catalogue, app.overlay, point)
+	check(lowest > PropSlots.HEAD_HEIGHT - 0.5 and lowest < drawn_top - 0.5, "The lowest cocoon hangs clear of the floor: %.2f" % lowest)
+	check(absf(extent.end.y - drawn_top) < 0.2, "The web the cocoons hang from is the drawn ceiling %.2f: %.2f" % [drawn_top, extent.end.y])
 	check(extent.size.x <= float(spec["footprint"]) * 2.0 + 0.1 and extent.size.z <= float(spec["footprint"]) * 2.0 + 0.1,
 		"The cocoons fit their footprint: %s" % str(extent.size))
 
@@ -1294,8 +1304,9 @@ func check_hang_data(kinds: Dictionary) -> void:
 			inside.merge(kinds[kind]["indoor"], true)
 			specs.append(inside)
 			for piece: Dictionary in (kinds[kind]["indoor"] as Dictionary).get("pieces", []):
-				for model: Variant in piece.get("any", [piece.get("piece", "")]):
-					check(NatureKit.has(str(model)) and NatureMeshes.mesh(str(model)) != null, "Kind %s names %s indoors, a piece with a mesh" % [kind, model])
+				for entry: Variant in piece.get("any", [piece.get("piece", "")]):
+					var model: String = PropLooks.model_name(entry)
+					check(NatureKit.has(model) and NatureMeshes.mesh(model) != null, "Kind %s names %s indoors, a piece with a mesh" % [kind, model])
 		for spec: Dictionary in specs:
 			var entries: Array = []
 			for piece: Dictionary in spec.get("pieces", []):
@@ -1305,7 +1316,7 @@ func check_hang_data(kinds: Dictionary) -> void:
 					swapped.merge(spec["appearances"][look], true)
 					entries.append(swapped)
 			for piece: Dictionary in entries:
-				var models: Array = piece.get("any", [piece.get("piece", "")])
+				var models: Array = (piece.get("any", [piece.get("piece", "")]) as Array).map(func(entry: Variant) -> String: return PropLooks.model_name(entry))
 				var hanging: Array = models.filter(func(model: Variant) -> bool: return PropSlots.model_hangs(str(model)))
 				if not piece.has("hang"):
 					check(hanging.is_empty(), "Kind %s stands %s on the floor, models that hang: its piece needs a `hang` height" % [kind, str(hanging)])
@@ -1349,8 +1360,10 @@ func check_tree_trial(kinds: Dictionary) -> void:
 		for model: Variant in trial.get("prop", []):
 			models[str(model)] = true
 		for model: String in models:
-			check(NatureKit.is_kit_tree(model) and NatureMeshes.mesh(model) != null and NatureMeshes.mesh(model).get_surface_count() == 1,
-				"The trial's %s is a tree of the kit, one textured surface" % model)
+			var tree: Mesh = NatureMeshes.mesh(model)
+			var surfaces: int = TreeFoliage.SURFACES if tree != null and tree.has_meta(Palette.CANOPY_CUTOUT) else 1
+			check(NatureKit.is_kit_tree(model) and tree != null and tree.get_surface_count() == surfaces,
+				"The trial's %s is a tree of the kit: one textured surface, or wood and leaf cards" % model)
 		check(models.size() >= 8, "The trial tries the kit's trees: %d" % models.size())
 		var mixed: Array = NatureKit.trial_trees(room, 0, own)
 		check(mixed != own and NatureKit.is_kit_tree(str(mixed[0])), "A broadleaf room of the wood mixes the kit's trees: " + str(mixed))
@@ -1552,6 +1565,25 @@ func trees_in(view: MapRoomView, kit: bool) -> int:
 			count += (child as MultiMeshInstance3D).multimesh.instance_count
 	return count
 
+func check_off_wall_of_a_scaled_room() -> void:
+	for stretch: Vector2 in [Vector2.ONE, Vector2(2.0, 2.0), Vector2(1.0, 2.0), Vector2(0.625, 0.625)]:
+		var field := CaveRoomField.new()
+		field.columns = 17
+		field.rows = 17
+		field.west = -8.0
+		field.north = -8.0
+		field.depths.resize(17 * 17)
+		for row: int in range(17):
+			for column: int in range(17):
+				field.depths.encode_s8(row * 17 + column, roundi((row - 2.0) * CaveRoomField.DEPTH_STEPS))
+		var room := Node3D.new()
+		CaveRoomField.attach(room, field, stretch)
+		var slot: Dictionary = CaveRoomField.on_wall(room, Vector3.ZERO, Vector3(0.0, 0.0, -1.0), {})
+		var seat: Vector3 = slot["position"]
+		var back: Vector3 = seat - Basis(Vector3.UP, float(slot["yaw"])).z * float(slot["off_wall"])
+		check(absf(field.depth_at(back.x, back.z)) < 0.02, "A piece hung in a room drawn at %s is pushed back just to the rock: %.2f deep" % [str(stretch), field.depth_at(back.x, back.z)])
+		room.free()
+
 func check_hung(view: MapRoomView, holder: Node3D, label: String, top: float = -1.0, overhead: bool = false) -> int:
 	var found: int = 0
 	var half: float = Grid.SIZE / 2
@@ -1576,7 +1608,8 @@ func check_hung(view: MapRoomView, holder: Node3D, label: String, top: float = -
 		var normal: Vector3 = view.normals[side]
 		var tangent := Vector3(-normal.z, 0.0, normal.x)
 		var field: CaveRoomField = CaveRoomField.of(view)
-		var out: float = (field.depth_at(middle.x, middle.z) - absf(Vector3(box.size.x, 0.0, box.size.z).dot(field.into(middle.x, middle.z))) * 0.5) if field != null else Vector3(middle.x, 0.0, middle.z).dot(normal)
+		var was: Vector3 = middle - (drawn.get_meta(HungOnRock.SHIFT, Vector3.ZERO) as Vector3)
+		var out: float = (field.depth_at(was.x, was.z) - absf(Vector3(box.size.x * field.stretch.x, 0.0, box.size.z * field.stretch.y).dot(field.into(was.x, was.z))) * 0.5) if field != null else Vector3(middle.x, 0.0, middle.z).dot(normal)
 		var at_wall: bool = (out > -0.3 and out < 0.35) if field != null else (out >= half - PropSlots.ROUGH_INSET - 0.7 and out <= half)
 		check(at_wall, "%s hangs at its wall (a shell room: its back off the rock): %.2f, half %.1f" % [label, out, half])
 		if view.open_sides[side]:
@@ -1956,15 +1989,16 @@ func check_hung_placement() -> void:
 		if bool(brazier.get_meta("hung", false)):
 			check(check_hung(cellar, brazier, "The cellar's fire basket", 2.8, true) == 1, "one basket")
 	var look: Dictionary = PropNames.kind_row("torch")["appearances"]["brazier"]
-	for model: Variant in look["any"]:
+	for entry: Variant in look["any"]:
+		var model: String = PropLooks.model_name(entry)
 		var piece: Dictionary = look.duplicate()
-		piece["piece"] = str(model)
+		piece["piece"] = model
 		var node: MeshInstance3D = MapProps.kit_piece(piece, null)
 		check(node != null, "The brazier's model %s is there" % model)
 		if node == null:
 			continue
 		var box: AABB = node.transform * node.mesh.get_aabb()
-		if PropSlots.model_hangs(str(model)):
+		if PropSlots.model_hangs(model):
 			check(absf(box.end.y - PropSlots.hang_top(2.8)) < 0.01 and absf(box.size.y - 0.85) < 0.01 and box.position.y >= PropSlots.HEAD_HEIGHT,
 				"The fire basket %s hangs 0.85 long from 2.8: %s" % [model, str(box)])
 			check(node.find_children("Fire", "FireView", true, false).size() == 1, "and burns")
@@ -2118,6 +2152,8 @@ func check_real_map(map_path: String) -> void:
 	check_world_prop_items(catalogue, overlay)
 	check_hung_on_map(catalogue, overlay)
 	PropsOnChecks.on_map(self, catalogue, overlay)
+	PropsFlames.on_map(self, catalogue, overlay)
+	PropsRubble.on_map(self, catalogue, overlay)
 	check_mounted_on_map(catalogue, overlay)
 	check_kit_trees_on_map(catalogue, overlay)
 

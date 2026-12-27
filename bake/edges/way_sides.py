@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.shared import gate_tower, walk_opening
+from bake.shared import edge_way, gate_tower, walk_opening
 from bake.room_rules import wall_kits
 from bake.inputs import folk
 from bake.edges import door_look, doorway_openings, doors, kit_face, portal_look, portals, way_opening
@@ -88,12 +88,19 @@ def covered_on(e, f):
     return bool(part(e, "discovery").get("covered_" + f, secret_on(e, f)))
 
 
-def hand_along(e, f):
+def side_length(layout, rid, direction):
+    if not layout.of(rid):
+        return 1.0
+    start, end = geometry.side_span(geometry.piece_rect(layout, rid), SIDES.index(direction))
+    return float(end - start)
+
+
+def hand_along(e, f, length=1.0):
     portal = part(e, "portal")
     front = part(portal, "hand_front")
     if str(portal.get("face", "")) != f or "along" not in front or portal.get("gated", False):
         return None
-    return min(max(float(front["along"]), -HAND_ALONG_MOST), HAND_ALONG_MOST)
+    return min(max(float(front["along"]) / length, -HAND_ALONG_MOST), HAND_ALONG_MOST)
 
 
 def reaches_over(rect, other, side):
@@ -147,7 +154,7 @@ def centre_windows(step, edge, faces, placed):
 def face_of(step, e, f, rid, door, size, scale):
     direction = str(e["dir_" + f])
     east, south = (float(n) * float(geometry.GRID_SIZE) * 0.5 for n in geometry.NORMALS[SIDES.index(direction)])
-    along = hand_along(e, f)
+    along = hand_along(e, f, side_length(step.layout, rid, direction))
     if along is not None:
         east, south = (east, -along) if direction in ("east", "west") else (along, south)
     frame = step.layout.frame_of(rid) if step.layout.of(rid) else WORLD
@@ -372,6 +379,15 @@ def leaf_details(step, leaf, door, e, by, fallback=None):
     return leaf
 
 
+def rock_face(e, leaf, faces):
+    if leaf.get("found_leaf") != "rock" and leaf.get("kind") not in door_look.INLAID_LOOKS:
+        return ""
+    if len(faces) != 2 or faces["a"]["frame"] != faces["b"]["frame"]:
+        return ""
+    outside = [f for f in FACES if edge_way.class_of(e, f) in edge_way.OPEN_CLASSES + edge_way.WATER_CLASSES]
+    return outside[0] if len(outside) == 1 else ""
+
+
 def frame_of(e, portal, own_gate, by, disagree):
     if own_gate:
         by["frame"] = "the arch of the town's own ring gate, laid with the ring (doors.town_gate())"
@@ -482,6 +498,10 @@ def row(step, e):
     leaf = leaf_of(door, portal, size, scale, by, disagree)
     leaf, fallback = (leaf, None) if own_gate else fitted(step, leaf, opening, door, e, by)
     leaf = leaf_details(step, leaf, door, e, by, fallback)
+    seen_from = rock_face(e, leaf, faces)
+    if seen_from:
+        leaf["rock_face"] = seen_from
+        by["rock_face"] = "the one face under the sky or on water (edge.class_pair): a door in the rock is laid toward it, whichever room hangs it"
     if kind == "door" and leaf["kind"] == way_opening.ARCHED_LEAF and str(opening.get("shape", "")) == doorway_openings.ARCH \
             and (leaf.get("plain") or fallback is not None):
         square = square_leaf(step, leaf, opening, e)

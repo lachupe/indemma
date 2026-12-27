@@ -30,7 +30,7 @@ FIRST = -1
 COMMAND_S = 240
 EXACT_S = 5
 LINE_LIMIT = 1 << 26
-READING = ("state", "look", "engine", "log", "read", "reads", "placed", "lands", "is", "isnt", "has", "above", "buttons", "windows", "find", "shot", "wait", "follow", "unfollow", "about", "errors", "frames", "dialogs", "story", "moment", "save", "rooms", "wire", "trace", "told", "exact")
+READING = ("state", "look", "engine", "log", "read", "reads", "lacks", "placed", "lands", "is", "isnt", "has", "above", "buttons", "windows", "find", "shot", "wait", "follow", "unfollow", "about", "errors", "frames", "dialogs", "story", "moment", "save", "rooms", "wire", "trace", "told", "exact")
 NOBODY = "nobody attends: the player types `tools/play_server.py attend --character=NAME` in their own terminal first"
 
 

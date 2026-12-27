@@ -1,0 +1,48 @@
+{
+ "name": "savage-garden-scale",
+ "who": "the user, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:116455",
+   "frame": "space:ruins-of-a-keep",
+   "at": [
+    389.5,
+    -93.5,
+    0
+   ],
+   "size": [
+    2,
+    2
+   ],
+   "evidence": "FEAT.776 savage-garden layout (A Great Hall, 116455): its words: \"This was once the great hall of the keep.\". today x 391.5 y -94.5 1x1 storey 0; after x 389.5 y -94.5 2x2 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:116454",
+   "frame": "space:ruins-of-a-keep",
+   "at": [
+    388.5,
+    -95.0,
+    0
+   ],
+   "size": [
+    2,
+    1
+   ],
+   "evidence": "FEAT.776 savage-garden layout (Ruins of a Keep, 116454): its words: \"Once a beautiful hall, decorated with large paintings and shining swords, it is now a mere ruin of its former glory.\". today x 391.5 y -95.5 1x1 storey 0; after x 388.5 y -95.5 2x1 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:77058",
+   "frame": "space:ruins-of-a-keep",
+   "at": [
+    387.0,
+    -95.0,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "FEAT.776 savage-garden layout (A Ruined Chapel, 77058): its words: \"This small chamber was once the chapel of the keep.\". today x 390.5 y -95.5 1x1 storey 0; after x 387.5 y -95.5 1x1 (low corner, cells, north larger y). Undo: drop this line"
+  }
+ ]
+}

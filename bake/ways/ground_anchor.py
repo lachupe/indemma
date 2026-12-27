@@ -38,7 +38,8 @@ def walked(way):
 
 
 def ground_route(laid, rid, way):
-    points = local_points(laid, rid, walked(way))
+    dims = laid.dims_of(rid)
+    points = [(p[0] / dims[0], p[1], p[2] / dims[1]) for p in local_points(laid, rid, walked(way))]
     if str(way["lo"]) == rid:
         points.reverse()
     return Packed(points)
@@ -47,9 +48,9 @@ def ground_route(laid, rid, way):
 def anchor_for(laid, rid, way):
     mine = str(way["lo"]) == rid
     here, there = (way["a"], way["b"]) if mine else (way["b"], way["a"])
-    middle = middle_of(laid, rid)
-    east = here[0] - middle[0] * CELL
-    north = -here[2] - middle[1] * CELL
+    middle, dims = middle_of(laid, rid), laid.dims_of(rid)
+    east = (here[0] - middle[0] * CELL) / dims[0]
+    north = (-here[2] - middle[1] * CELL) / dims[1]
     bearing = fposmod(math.atan2(there[0] - here[0], -(there[2] - here[2])) * DEGREES, 360.0)
     if "deck_ladder" in way:
         out = way["deck_ladder"]["out"]

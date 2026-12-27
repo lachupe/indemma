@@ -39,14 +39,17 @@ class Problem:
     sea_level: float
 
 
-def solve(problem):
-    """The window's payload (window_payload()) from `problem` alone: no file, no store, no hand data from memory. What the whole map says beside it
-    solve_prepare.completed() puts in."""
-    story = None if problem.story is None else Growing(problem.story)
-    height, neighbours, report, solved = room_heights(
+def initial(problem):
+    problem = dataclasses.replace(problem, shifts=None)
+    return room_heights(
         problem.rooms, problem.heights, lambda x, y: problem.prior[(x, y)], problem.stood, layer=problem.layer, readings=problem.readings,
-        land=problem.land, seen=problem.seen, way_in=problem.way_in, statement_edges=story["statement_edges"] if story else (),
+        land=problem.land, seen=problem.seen, way_in=problem.way_in, statement_edges=problem.story["statement_edges"] if problem.story else (),
         occupied=problem.occupied, faces_across=problem.faces_across)
+
+
+def solve(problem, first=None):
+    story = None if problem.story is None else Growing(problem.story)
+    height, neighbours, report, solved = initial(problem) if first is None else first
     rh_height = dict(height)
     hill_lifted = solved.pop("hill_lifted")
     solved["sea_cliffs"] = (problem.sea_cliffs, problem.sea_level)
@@ -63,6 +66,6 @@ def window_payload(height, rh_height, neighbours, report, solve, story, story_so
     """What a window's solve hands the merge: its state after the story's solve, before the gems' nodes are taken out, and `rh_height`,
     the heights room_heights() left (its report's table and steps are counted on them)."""
     return {"height": dict(height), "rh_height": dict(rh_height), "neighbours": {i: list(v) for i, v in neighbours.items()}, "report": report,
-            "solve": {k: v for k, v in solve.items() if k not in ("house_rooms", "house_spaces", "sea_cliffs")},
+            "solve": {k: v for k, v in solve.items() if k not in ("house_rooms", "house_spaces", "sea_cliffs", "areas")},
             "story": {k: story[k] for k in STORY_PER_ROOM + ("guarantees",) if k in story} if story is not None else None,
             "story_solved": story_solved}
