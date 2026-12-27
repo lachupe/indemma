@@ -39,6 +39,36 @@ def keys_of(step):
     return [edge["key"] for edge in records.Records(step).sides()]
 
 
+class AFlightBesideItsOtherEnd(unittest.TestCase):
+    def made(self, terrain="INDOORS", flags=("EXIT",), kind="stairs", beside=True, origin="words"):
+        step = step_of({"1": {"up": way(["2"], flags)}, "2": {"down": way(["1"], flags)}}, [("1", "east", "2")] if beside else [], terrain)
+        for rid, direction in (("1", "up"), ("2", "down")):
+            step.layout.rooms[rid]["ways"][direction].update(kind=kind, origin=origin)
+        held = records.Records(step)
+        found = {edge["key"]: edge for edge in held.sides()}
+        return step, edges.emitted(held, found["1:east|2:west"]) if beside else found
+
+    def test_the_shared_wall_is_pierced_where_a_walked_flight_leads_to_the_room_beside(self):
+        for kind in ("stairs", "winding", "slope"):
+            _step, made = self.made(kind=kind)
+            self.assertEqual(made["kind"], kinds.OPENING, kind)
+            for closure in (made["closure_a"], made["closure_b"]):
+                self.assertTrue(closure["opening"] and not closure["door"], kind)
+                self.assertNotEqual(closure["kind"], "none", "the wall stands around the opening")
+            self.assertTrue(made["doorway"], kind)
+
+    def test_a_flight_only_the_terrain_defaults_to_pierces_no_wall(self):
+        _step, made = self.made(origin="terrain")
+        self.assertEqual(made["kind"], kinds.CLOSED)
+        self.assertFalse(made["closure_a"]["opening"])
+
+    def test_the_wall_stays_whole_for_a_climbed_way_a_door_and_open_country(self):
+        for given in ({"kind": "ladder"}, {"kind": "hole"}, {"flags": ("EXIT", "DOOR")}, {"terrain": "FIELD"}):
+            _step, made = self.made(**given)
+            self.assertEqual(made["kind"], kinds.CLOSED, given)
+            self.assertFalse(made["closure_a"]["opening"], given)
+
+
 class Pairing(unittest.TestCase):
     def test_a_way_and_its_way_back_are_one_record_under_the_lower_room(self):
         step = step_of({"2": {"west": way(["1"])}, "1": {"east": way(["2"])}}, [("1", "east", "2")])
