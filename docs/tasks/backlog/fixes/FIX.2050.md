@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "Every fake save joined before warm-up test teardown."}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "shader_warmup_smoke with clean process exit"
+deep_check: "Shared runner with log checked beyond the last result"
 ---
 
 # FIX.2050 — Finish simulated pipeline saves before the shader warm-up smoke exits
