@@ -35,8 +35,9 @@ const ID_PREFIX: String = "indemma-"
 ## The sources whose reads wait for the gate rather than being dropped (FIX.714): each is owed once and not asked again.
 const HELD_SOURCES: PackedStringArray = [AutoCommands.SOURCE_SKILLS, AutoCommands.SOURCE_LEVEL,
 	AutoCommands.SOURCE_CHARACTER_SHEET, AutoCommands.SOURCE_TELEPORT]
-## MMapper's refusal of a quiet command while MUME is not idle.
 const NOT_IDLE: String = "not idle"
+const FIGHT: String = "fight"
+const PASSING_REFUSALS: PackedStringArray = [NOT_IDLE, FIGHT]
 const SETTLE_SECONDS: float = 0.5
 ## How many reads may wait for the gate.
 const HELD_LIMIT: int = 4
@@ -256,19 +257,23 @@ func receive(package: String, payload: Variant) -> void:
 	else:
 		finish(reply)
 
+static func refused_for(reply: Dictionary) -> String:
+	return str(reply.get("reason", "")) if str(reply.get("status", "")) == "refused" else ""
+
 func finish(reply: Dictionary) -> void:
 	var on_reply: Callable = out.get("on_reply", Callable())
 	var request: Dictionary = out.get("request", {})
 	out = {}
 	_settled_at = now() + SETTLE_SECONDS
 	var sheet_poll: bool = request.get("source") == AutoCommands.SOURCE_CHARACTER_SHEET and request.get("window") != null
-	if not sheet_poll and str(reply.get("status", "")) == "refused" and str(reply.get("reason", "")) == NOT_IDLE and bool(request.get("auto", false)) \
+	var passing: bool = refused_for(reply) in PASSING_REFUSALS
+	if not sheet_poll and passing and bool(request.get("auto", false)) \
 			and str(request.get("source", "")) in HELD_SOURCES and held.size() < HELD_LIMIT:
 		held.append(request)
 		if gate != null:
 			gate.stir()
 		return
-	if not sheet_poll and str(reply.get("status", "")) == "refused" and str(reply.get("reason", "")) == NOT_IDLE and bool(request.get("again", false)):
+	if not sheet_poll and passing and bool(request.get("again", false)):
 		request["again"] = false
 		queue.push_front(request)
 		return

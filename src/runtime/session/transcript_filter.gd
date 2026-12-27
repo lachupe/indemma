@@ -12,6 +12,7 @@ const LEVEL_WORDS: String = "level and experience"
 const REASON_WORDS: Dictionary[String, String] = {
 	"busy": "MMapper busy with another request",
 	"not idle": "MUME busy",
+	"fight": "a fight is going on",
 	"pager open": "MUME's pager is open",
 	"not allowed": "MMapper does not send that quietly",
 	"invalid arguments": "MMapper could not read the request",
