@@ -32,4 +32,4 @@ static func text() -> String:
 
 func open() -> void:
 	if is_inside_tree():
-		WindowPlace.popup(self, Vector2i(560, 0))
+		WindowPlace.popup(self, Vector2i(560, 0), "MapRequestsDialog")

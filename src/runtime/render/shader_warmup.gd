@@ -186,8 +186,7 @@ var _stamp_owed: bool = false
 var _stamped: bool = false
 var cache_evidence: Dictionary = {}
 var stamp_stale: bool = false
-var shader_text: Callable = ShaderCatalogue.text_hash
-var shader_hashes: Callable = ShaderCatalogue.kind_hashes
+var shader_scan: Callable = ShaderCatalogue.scan
 var _hashes: Dictionary = {}
 var _drawn_ids: Dictionary[String, bool] = {}
 var _stamp_barred: bool = false
@@ -336,6 +335,7 @@ var step_lines: PackedStringArray = []
 ## Pass.PLAIN: the piece shown in the frame just drawn.
 var _plain_piece: Node3D = null
 var _unfade: Array[Node3D] = []
+var _retire_after_draw: Array[Node3D] = []
 var _released_frames: int = -1
 var _released_ms: int = 0
 var _counted: Dictionary[String, int] = {}
@@ -1046,13 +1046,13 @@ func begin(force: bool = false) -> void:
 func _read_text() -> void:
 	var into: Array[String] = []
 	var hashes: Dictionary = {}
-	var read: Callable = shader_text
-	var read_each: Callable = shader_hashes
+	var read: Callable = shader_scan
 	_text = into
 	_hashes = hashes
 	_text_task = Workers.start(func() -> void:
-		into.append(str(read.call()))
-		hashes.merge(TypedRead.dict_of(read_each.call())), null, true, "the shaders' text")
+		var catalogue: ShaderCatalogue = read.call()
+		into.append(catalogue.digest)
+		hashes.merge(catalogue.kinds), null, true, "the shaders' text")
 
 func _text_known() -> bool:
 	if _text_task < 0:
@@ -1285,6 +1285,7 @@ func _free_view() -> void:
 	_batch.clear()
 	_showing.clear()
 	_unfade.clear()
+	_retire_after_draw.clear()
 	_plain_piece = null
 	if _view != null:
 		_view.free()
@@ -1488,6 +1489,11 @@ func _see_drawn() -> void:
 	_drawn_seen = count
 
 func _count_drawn() -> bool:
+	for piece: Node3D in _retire_after_draw:
+		piece.visible = false
+	_retire_after_draw.clear()
+	if tail and _trusting() and pass_mode == Pass.BACKGROUND:
+		_retire_after_draw.append_array(_unfade)
 	for piece: Node3D in _unfade:
 		var kind: Dictionary = piece.get_meta(&"warm_kind")
 		_note_shown(kind)
@@ -1845,6 +1851,7 @@ func _end_set() -> void:
 func _close() -> void:
 	_building = true
 	_unfade.clear()
+	_retire_after_draw.clear()
 	_batch.clear()
 	_showing.clear()
 	if _view != null:

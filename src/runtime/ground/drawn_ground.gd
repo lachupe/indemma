@@ -18,9 +18,6 @@ static func in_room(room: Node, local: Vector3) -> float:
 static func drawn_in_room(room: Node, local: Vector3) -> float:
 	if room == null:
 		return 0.0
-	var catalogue: MapCatalogue = catalogue_of(room)
-	if room.get("surfaced") == true and catalogue != null:
-		return catalogue.layout.ground.surfaced_floor(str(room.get("id")), local)
 	if room.get("surfaced") == true and room.has_meta(KEPT_LAND):
 		var kept: Dictionary = room.get_meta(KEPT_LAND)
 		var held: Object = kept.get("ground")
@@ -28,6 +25,10 @@ static func drawn_in_room(room: Node, local: Vector3) -> float:
 		var at_placed: Transform3D = kept.get("placed", Transform3D.IDENTITY)
 		var point: Vector3 = at_placed * Vector3(local.x, 0.0, local.z)
 		return land.at(point.x, point.z) - at_placed.origin.y
+	if room.get("surfaced") == true:
+		var catalogue: MapCatalogue = catalogue_of(room)
+		if catalogue != null:
+			return catalogue.layout.ground.surfaced_floor(str(room.get("id")), local)
 	return relief_floor(RoomGroundFacts.of(room), floor_mesh_of(room), local)
 
 static func floor_mesh_of(room: Node) -> ArrayMesh:
@@ -50,16 +51,17 @@ static func swum_level(room: Node, local: Vector3 = Vector3.ZERO) -> float:
 	var ground: GroundHeight = null
 	var placed := Transform3D.IDENTITY
 	var id: String = str(room.get("id"))
-	var catalogue: MapCatalogue = catalogue_of(room)
-	if catalogue != null:
-		var layout: MapLayout = catalogue.layout
-		ground = layout.ground
-		placed = RectIndex.room_transform(layout, id)
-	elif room.has_meta(KEPT_LAND):
+	if room.has_meta(KEPT_LAND):
 		var kept: Dictionary = room.get_meta(KEPT_LAND)
 		var held: Object = kept.get("ground")
 		ground = held as GroundHeight
 		placed = kept.get("placed", Transform3D.IDENTITY)
+	else:
+		var catalogue: MapCatalogue = catalogue_of(room)
+		if catalogue != null:
+			var layout: MapLayout = catalogue.layout
+			ground = layout.ground
+			placed = RectIndex.room_transform(layout, id)
 	var map: MapLayout = ground.layout() if ground != null else null
 	if map == null or not map.room_table.has(id) or not map.terrain_of(id) in SWUM_TERRAINS:
 		return NAN
@@ -146,5 +148,11 @@ static func deck_lift(view: Node3D, point: Vector3) -> float:
 	return TypedRead.num(record, "rise") * deck_profile(t)
 
 static func catalogue_of(room: Node) -> MapCatalogue:
+	if room == null:
+		return null
+	var reader: Callable = RoomGroundFacts.of(room).catalogue_read
+	if reader.is_valid():
+		var got: Object = reader.call()
+		return got as MapCatalogue
 	var held: Object = room.get("_catalogue")
 	return held as MapCatalogue

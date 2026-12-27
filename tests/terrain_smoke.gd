@@ -696,7 +696,8 @@ func check_dark_wood() -> void:
 		for surface: int in range(mesh.get_surface_count()):
 			var material := (batch.material_override if batch.material_override != null else mesh.surface_get_material(surface)) as ShaderMaterial
 			crowned = crowned and material != null and Palette.is_canopy(material.shader)
-		if batch.name == "Terrain_tree_crown":
+		if str(batch.name).begins_with(WoodCrowns.NAME):
+			crowned = crowned and mesh.has_meta(&"tree_leaves")
 			continue
 		for pose: Transform3D in BatchPoses.of(batch):
 			trees += 1

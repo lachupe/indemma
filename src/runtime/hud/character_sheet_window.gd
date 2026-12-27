@@ -7,9 +7,9 @@ const NONE: String = "—"
 const DOT_KEYS: Dictionary = {
 	"fight": ["ob", "db", "pb", "armour", "wimpy", "affects", "condition"],
 	"abilities": ["abilities"],
-	"progress": ["xp", "neededXp", "tp", "neededTp"],
+	"progress": ["xp", "neededXp", "tp", "neededTp", "playedHours"],
 	"purse": ["gold", "silver", "copper"],
-	"person": ["sex", "race", "age", "height", "weight", "perception", "alignment", "welcome", "war"],
+	"person": ["sex", "race", "age", "height", "weight", "perception", "alignment", "welcome", "war", "citizen", "warFame"],
 	"skills": ["language", "languages", "swim", "climb"],
 	"effects": ["effects"],
 	"wounds": ["wounds"],
@@ -905,10 +905,14 @@ func show_sheet(sheet: CharSheet, vitals: CharVitals, profile: Dictionary, modes
 	show_progress("tp", tp_now, tp_to, tp_share, level)
 	var gone: Dictionary = sheet.progress() if sheet != null else {}
 	progress.append("Played %s · Session %s" % [text(gone.get("played")), text(gone.get("session"))])
+	var hours: String = number(said.call("playedHours"))
+	if hours != NONE:
+		progress.append("Hours played " + hours)
 	renown_label.text = renown_words
 	renown_label.tooltip_text = renown_words if renown_words != NONE else ""
 	HudStyle.tint(renown_label, &"text_dim" if renown_words == NONE else &"accent")
-	put("progress", "Played", text(gone.get("played")))
+	put("progress", "Played", text(gone.get("played")) if hours == NONE else hours + " h")
+	(values["progress"]["Played"] as Label).tooltip_text = text(gone.get("played")) if hours != NONE else ""
 	put("progress", "Session", text(gone.get("session")))
 	set_part("progress", progress, dot_of(sheet, "progress"))
 
@@ -923,12 +927,14 @@ func show_sheet(sheet: CharSheet, vitals: CharVitals, profile: Dictionary, modes
 	var welcome: PackedStringArray = sheet.welcome() if sheet != null else PackedStringArray()
 	var alert_from: String = str(sensed.get("alertness_from", ""))
 	var alignment: String = text(sheet.alignment() if sheet != null else "")
+	var citizen: String = text(said.call("citizen"))
+	var fame: String = text(said.call("warFame"))
 	var welcome_words: String = ", ".join(welcome) if not welcome.is_empty() else NONE
 	alignment_label.text = alignment
 	HudStyle.tint(alignment_label, &"text_dim" if alignment == NONE else &"text")
-	citizenship_label.text = welcome_words
-	HudStyle.tint(citizenship_label, &"text_dim" if welcome_words == NONE else &"text")
-	set_part("person", [
+	citizenship_label.text = welcome_words if citizen == NONE else welcome_words + " · Citizenship " + citizen
+	HudStyle.tint(citizenship_label, &"text_dim" if welcome_words == NONE and citizen == NONE else &"text")
+	var person: PackedStringArray = [
 		"Sex %s · Race %s" % [text(about_person.get("sex")), text(about_person.get("race"))],
 		"Age %s" % text(CharSheet.age_words(about_person.get("age"))),
 		"Height %s · Weight %s" % [text(about_person.get("height")), text(about_person.get("weight"))],
@@ -938,11 +944,17 @@ func show_sheet(sheet: CharSheet, vitals: CharVitals, profile: Dictionary, modes
 		"Alignment %s" % alignment,
 		"Welcome in %s" % welcome_words,
 		"War %s" % text(war),
-	], dot_of(sheet, "person"))
+	]
+	if citizen != NONE:
+		person.append("Citizenship " + citizen)
+	if fame != NONE:
+		person.append("War fame " + fame)
+	set_part("person", person, dot_of(sheet, "person"))
 	put("person", "Vision", signed(senses.get("vision")))
 	put("person", "Hearing", signed(senses.get("hearing")))
 	put("person", "Smell", signed(senses.get("smell")))
-	put("person", "War", text(war))
+	put("person", "War", text(war) if fame == NONE else "Fame " + fame)
+	(values["person"]["War"] as Label).tooltip_text = text(war) if fame != NONE else ""
 	if alert_words == NONE and sensed.get("alertness") != null:
 		put("fight", "Alertness", text(sensed.get("alertness")))
 

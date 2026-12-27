@@ -60,6 +60,8 @@ func subscribe(link: Object) -> void:
 		&"protocol_error": _error,
 		&"channel_text": _channel_text,
 		&"rooms_known": _rooms_known,
+		&"delivery_began": _delivery_began,
+		&"delivery_ended": _delivery_ended,
 	}
 	for name: StringName in relays:
 		if link.has_signal(name):
@@ -176,6 +178,10 @@ func on_channel_text(handler: Callable) -> void:
 func on_rooms_known(handler: Callable) -> void:
 	_listen(&"rooms_known", handler)
 
+func on_delivery(began: Callable, ended: Callable) -> void:
+	_listen(&"delivery_began", began)
+	_listen(&"delivery_ended", ended)
+
 func _listen(event: StringName, handler: Callable) -> void:
 	if not _events.has(event):
 		_events[event] = []
@@ -221,3 +227,9 @@ func _channel_text(payload: Dictionary) -> void:
 
 func _rooms_known(package: String, payload: Variant) -> void:
 	_relay(&"rooms_known", [package, payload])
+
+func _delivery_began() -> void:
+	_relay(&"delivery_began", [])
+
+func _delivery_ended() -> void:
+	_relay(&"delivery_ended", [])

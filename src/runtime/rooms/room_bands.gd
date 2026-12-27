@@ -7,10 +7,13 @@ const MAX_BANK_LEAN: float = deg_to_rad(30.0)
 const MAX_HEDGE_LEAN: float = deg_to_rad(15.0)
 
 static func side_facts(view: MapRoomView, side: int, catalogue: MapCatalogue = null) -> Dictionary:
+	var piece: Dictionary = view._piece
+	if catalogue == null and piece.is_empty() and side >= 0 and side < view.built_facts.side_facts.size():
+		return view.built_facts.side_facts[side]
 	catalogue = catalogue if catalogue != null else view.room_build.catalogue if view.room_build != null else null
 	if catalogue == null:
 		return {}
-	var beside: Array = view._piece["rooms"] if not view._piece.is_empty() else catalogue.layout.beside(view.id, side)
+	var beside: Array = piece["rooms"] if not piece.is_empty() else catalogue.layout.beside(view.id, side)
 	return BakedEdges.side_facts_on(catalogue, view.id, side, beside)
 
 static func side_style(view: MapRoomView, side: int, kind: String) -> Dictionary:
