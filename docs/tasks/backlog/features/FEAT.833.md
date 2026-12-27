@@ -10,11 +10,12 @@ verification: {"visual": "Natural grass and clear flowers, distinct rock shapes 
 topic_plan: "self"
 fast_check: "Geometry, bounds and distance checks"
 deep_check: "Matched before and after in real rooms and measured triangle budgets"
-implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
 stage: "in-progress"
 branch: "feat/scenery-1227"
 worktree: "mume3d-visual1227"
 assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "machine": "archalpha", "worktree": "mume3d-visual1227", "branch": "feat/scenery-1227", "started": "2026-12-27T14:30:15Z"}
+implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
+review: {"reviewer": "sceneryfinal", "model": "gpt-6-luna", "day": "2026-12-27", "sha": "1cdb480cf293", "verdict": "land", "check": ["cover_plan_smoke", "barrier_preload_smoke"], "source": "<storage>/trees794/next/review2.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
 ---
 
 # FEAT.833 — Refine common rocks, grass, wildflowers and the remaining shrub distance levels
@@ -42,3 +43,14 @@ The 2026-12-27 model review found 110011 edge rocks and a change of projected ar
 ## Handoff / resume
 
 Before and after the runtime changes, use identical camera and preset.
+
+## Independent review 2026-12-27 · 1cdb480cf293 · sceneryfinal
+
+- reviewer: sceneryfinal
+- model: gpt-6-luna
+- day: 2026-12-27
+- sha: 1cdb480cf293
+- verdict: land
+- check: cover_plan_smoke, barrier_preload_smoke
+- source: <storage>/trees794/next/review2.md
+- recorded_by: 01a2af97-804c-7922-99be-aa7a1a71ddcc
