@@ -9979,6 +9979,23 @@
    "state": "open"
   },
   {
+   "id": "side.way",
+   "sees": "which way the face on a closed side of a room goes, up or down (a cliff rising beyond the side, or a drop): the sides reading's sense for that side where its rows there or in the next room agree on one, else the words of the quote and its sentence; a hand line outranks a reading",
+   "stage": "5 bake Python (the planes stage)",
+   "owner": "bake/side_plan/side_facts.py:facts_for_map",
+   "record": "data/world/heights.json side_facts",
+   "readers": [
+    "bake/planes/planes_faces_stage.py",
+    "bake/planes/room_planes.py",
+    "bake/side_plan/closed_sides.py",
+    "tools/land_features.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "ticket": "FIX.1940",
+   "state": "open"
+  },
+  {
    "id": "reading.facts",
    "sees": "how the land rises between rooms where a room's reading says so (a hill to the north, a cliff below, a place named far off): the height facts the bake's first solve holds, so the drawn floors follow what MUME's text says",
    "stage": "3 bake Python (the release's reading facts step, before the people step and the bake's first solve; its one writer the piece store's export, bake/facts/transform_facts.py, ADR 0256: whole map, per-piece compare)",
