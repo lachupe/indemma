@@ -1081,7 +1081,7 @@ func is_open() -> bool:
 	for f: String in faces():
 		var face_row: Dictionary = row["faces"][f]
 		var key: String = str(_doors.call(&"key_of", _catalogue, str(face_row.get("room", ""))))
-		if bool(_doors.call(&"is_open", key, str(face_row.get("dir", "")))):
+		if bool(_doors.call(&"is_open", key, WayRecords.exit_of(face_row))):
 			return true
 	return false
 

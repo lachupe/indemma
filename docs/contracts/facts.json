@@ -3396,7 +3396,7 @@
   },
   {
    "id": "way.side",
-   "sees": "a way through a side: its window, leaf and state, and a face behind its room's waterfall opening (`falls`: the falling water and its opening are the way in, nothing of the way drawn there, mouth_water.opening_behind(), FIX.1095); the writer refuses a row with no face of its own room, a face with no room, side or window, a key that is not its faces, no kind or no drawer (way_sides.refuse(), the room named)",
+   "sees": "a way through a side: its window, leaf and state, and a face behind its room's waterfall opening (`falls`: the falling water and its opening are the way in, nothing of the way drawn there, mouth_water.opening_behind(), FIX.1095); the writer refuses a row with no face of its own room, a face with no room, side or window, a key that is not its faces, no kind or no drawer (way_sides.refuse(), the room named); a face with `stands` is a side leaf that is the room's exit up or down: the game reads its door state, secrecy and discovery by that exit (WayRecords.exit_of()) and hangs no hatch for it",
    "stage": "4 edges",
    "owner": "bake/edges/way_sides.py:row",
    "record": "data/world/edges.json.gz#sides (decided once in bake/edges/way_sides.py:row; written by bake/edges/transform_edges.py export from the piece store, ADR 0257; put as side_way pieces by step 6e, bake/edge_land/transform_edge_land.py, with the row of the alternative the land answers pick, and exported into data/world/ways.json.gz#sides for the game)",

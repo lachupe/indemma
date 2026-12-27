@@ -461,6 +461,7 @@ static func hidden_down(view: MapRoomView, catalogue: MapCatalogue, entry: Dicti
 static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entry: Dictionary, direction: String, found_lid: Dictionary = {}) -> void:
 	var anchor: Dictionary = view.anchors.get("exit:" + direction, {})
 	if not "DOOR" in entry.get("flags", []) or WayShape.arrow_only(anchor): return
+	if WayRecords.stood(catalogue, view.id, direction): return
 	if direction == "up" and catalogue != null and catalogue.layout.is_bridge(KnownWays.far_end(catalogue, view.id, "up", DiscoveryPolicy.of(catalogue))): return
 	var hidden: bool = found_lid.is_empty() and hidden_hatch(view, catalogue, direction)
 	if hidden and direction != "down": return
