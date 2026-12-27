@@ -40,7 +40,7 @@ def _sheet_box(final, model, w0, w1, u0, u1):
         if not (lab > 0).any():
             continue
         wet = lab > 0
-        tile = V.window_sheet(lab, model, None) if model.big[lab[wet]].any() else np.where(wet, model.level[lab], np.nan).astype(np.float32)
+        tile = V.tile_sheet(lab, model, None)
         py0, py1 = max(y0, w0), min(y1, w1)
         px0, px1 = max(x0, u0), min(x1, u1)
         sy0, sy1 = oy + py0 - y0, oy + py1 - y0
