@@ -2868,6 +2868,9 @@ entry have rules of their own:
   wounds. A line binding or cleaning the player's wound updates the one wound it can tell apart (the only
   one it fits, otherwise the most severe, unbound wounds first for a bind); that wound then has `source`
   "line" and `refreshed`. A line never adds a wound `stat` did not list.
+  "You don't have any wounds to bind." (event `effect` "none unbound") drops every wound that is not bound, and the
+  bleeding. It does not say the player has no wound: a bound one stays until a `stat` or `info` no longer lists it (in a
+  log of 2019-09-27 a `stat` right after the line still lists two, "(bound up)").
 
 These wound lines also come as `MMapper.Combat.Event` with kind `affect`, detail `wound`, no phase, and
 `effect` set to the new state.
