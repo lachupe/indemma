@@ -198,6 +198,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 
 ## Models, houses and kits
 
+- [0573 — Stream texture detail and release unused Mobile shadows](0573-stream-model-texture-detail-within-a-graphics-memory-budget-and-releas.md) · accepted · memory, streaming, perf, models
 - [0540 — The inventory of generated models is derived from the things database](0540-the-inventory-of-generated-models-is-derived-from-the-things-database.md) · accepted · models, assets
 - [0395 — Prop kinds with a spacing choose their slot before a room's other loose props](0395-prop-kinds-with-a-spacing-choose-their-slot-before-a-room-s-other-loos.md) · accepted · props, lamps, bake
 - [0332 — A hand-chosen bridge model is never swapped out by a fix or a verifier](0332-a-hand-chosen-bridge-model-is-never-swapped-out-by-a-fix-or-a-verifier.md) · accepted · models, bridges, verify, hand
@@ -393,12 +394,12 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **main-thread**: 0546
 - **map**: 0265, 0396
 - **map-edits**: 0010, 0187, 0281, 0500, 0502, 0508, 0529
-- **memory**: 0464, 0469
+- **memory**: 0464, 0469, 0573
 - **menus**: 0165
 - **meshy**: 0484, 0485
 - **miniatures**: 0180, 0187, 0440, 0500, 0502, 0505
 - **mmapper**: 0120, 0255, 0265, 0470, 0473, 0520
-- **models**: 0062, 0085, 0090, 0092, 0093, 0128, 0129, 0133, 0134, 0146, 0151, 0161, 0208, 0215, 0216, 0231, 0254, 0259, 0330, 0332, 0425, 0432, 0440, 0457, 0484, 0485, 0487, 0496, 0540, 0560
+- **models**: 0062, 0085, 0090, 0092, 0093, 0128, 0129, 0133, 0134, 0146, 0151, 0161, 0208, 0215, 0216, 0231, 0254, 0259, 0330, 0332, 0425, 0432, 0440, 0457, 0484, 0485, 0487, 0496, 0540, 0560, 0573
 - **mountains**: 0499
 - **movement**: 0567
 - **naming**: 0192
@@ -409,7 +410,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **overlays**: 0010, 0255, 0471, 0487, 0529
 - **palette**: 0489
 - **pandora**: 0005, 0471
-- **perf**: 0258, 0270, 0271, 0312, 0350, 0360, 0361, 0372, 0415, 0428, 0458, 0459, 0460, 0463, 0464, 0465, 0467, 0469, 0476, 0478, 0503, 0525, 0527, 0532, 0553, 0555, 0561
+- **perf**: 0258, 0270, 0271, 0312, 0350, 0360, 0361, 0372, 0415, 0428, 0458, 0459, 0460, 0463, 0464, 0465, 0467, 0469, 0476, 0478, 0503, 0525, 0527, 0532, 0553, 0555, 0561, 0573
 - **performance**: 0031, 0484
 - **placement**: 0133, 0151, 0163, 0210, 0425, 0498, 0542
 - **privacy**: 0250, 0296, 0438
@@ -452,7 +453,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **stabilize**: 0417
 - **start-up**: 0209, 0271, 0465, 0469, 0477, 0478, 0486, 0536, 0539, 0561
 - **store**: 0254, 0265, 0289, 0291, 0312, 0350, 0457, 0458, 0459, 0461, 0464, 0466, 0467, 0472, 0485
-- **streaming**: 0428, 0463, 0469, 0476, 0532
+- **streaming**: 0428, 0463, 0469, 0476, 0532, 0573
 - **studies**: 0204
 - **surface**: 0467
 - **terrain**: 0439

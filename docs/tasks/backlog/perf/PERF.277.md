@@ -15,36 +15,26 @@ deep_check: "Measure Mobile startup, travel, live changes and frame time with vi
 # PERF.277 — Release dedicated shadow meshes on Mobile when shadows are off
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User, 2026-12-27
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Let's go ahead with dynamic texture streaming and dropping shadow meshes on Mobile when shadows are off. Please align with the other session. Aim for below 3 GB while keeping visible characters at Medium and avoiding loading stalls.
+
+But does this instantly cover the issue, that our minimum and max and mid settings do not defirentiate between the textures loaded? This needs to be covered
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+Mobile with shadows off must release dedicated shadow geometry on incoming and cached scenes and copies. Toggling back on must keep drawing using ordinary geometry without model file reads. Forward+ depth geometry is unchanged. Geometry sharing deferred.
+
+Fact model.shadow_mesh in ShadowMeshes.configure. Check tests/kit_load_smoke.gd with cached and copied references, live toggle and the other renderers.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Compare Mobile graphics counters on the same route at startup and after travel, with visible character quality, memory pressure and frame timing. Report the gap to 3072 MiB. Verify on a 4 GB device before claiming minimum hardware support.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+ADR 0573. PERF.274 measured the reference run. Texture inventory remains with PERF.271. No change to baked data. Only the implementation branch changes runtime behaviour.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Branch perf/vram-mobile-1227. Evidence in storage/topics/gpu-buffers-1227. Test results pending.

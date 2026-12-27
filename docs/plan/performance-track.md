@@ -914,6 +914,8 @@ Wait for the tour and the user's manual test before deciding between static room
 
 ## Topic acceptance
 
+- PERF.277 and PERF.278 aim below 3 GiB on Mobile with visible Medium characters. Preserve preloaded model availability, bound texture work during movement and measure each preset. Keep Forward+ depth geometry.
+
 - Runtime fixes preserve displayed controls, rebinding, room contents and change order. Test stale caches after input changes. Distinguish inclusive timers, exclusive CPU work and rendering.
 
 - Spatial changes must preserve ordered geometry for full and edited layouts, keep unknown
