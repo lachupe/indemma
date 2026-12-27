@@ -4648,6 +4648,14 @@ Only apply a vital together with its maximum when neither has been updated by GM
 the request went out. Ordinary `info` remains the source of the full sheet and works on version 1.
 Automatic reads still wait for safe input, including the end of combat.
 
+A verified, complete, unpaged marked reply may include two positive integers.
+`checkpoint` is the marker's own departure number. `wireThrough` is the latest tracked
+departure at validation. Their difference counts later sends, including core commands.
+MUME may already have processed some of them. Neither number establishes command
+success, the number still queued, or whether an interrupted action took effect.
+Compare only within the same connection. Never retry an action on this evidence.
+Run `python3 tools/queue_checkpoints.py all-log-file` on a capture to see these observations.
+
 
 ```text
 MMapper.Input.Quiet {"id":"k1","text":"prac"}
@@ -5019,6 +5027,7 @@ It subscribes with `MMapper.Command 1`; `MMapper.Session.State` says `commandSta
 | `answer` | the lines taken as its answer, without colour, at most 32 of at most 1024 characters. Words heard before stay: a price after `rent`, unknown words before the real answer |
 | `answerCut` | true, only when the answer had more lines than that |
 | `ageMs` | how long ago it was asked for, when this was sent |
+| `wireSequence` | Optional departure number assigned when a tracked line leaves the core, starting at one for a new command list. Absent for lines that never left. |
 | `sentMs`, `answeredMs` | time from asking to leaving, and to the answer; absent until then |
 | `operation` | only for a line of a trade request: `{"id", "action", "step", "steps", "done", "refused", "unclear"}`. `id` is the request's, the line's own id is `<request id>#<step>`; `steps` is 0 when practising up to the limit. The three counts are lines of this request by state now |
 
