@@ -44,3 +44,7 @@ Reviewed at f5376ce0bb (main merged): the laptop diagnostic run is released for 
 ## Note 2026-12-27
 
 Two repeat starts point to the same early phase. Intel Mobile @ 50ca7aceb0 in storage/topics/performance-check-1226/prove-225/run-1227-022625/A/godot.log frame 417 took 20321.5 ms before the 514-kind replay. Intel Forward+ @ 7f443584cd, 01:28 frame 250 took 11780.9 ms. Both recorded 4 SURFACE requests and arrivals terrain_floor#7, frame_soil#31, horizon_relief#63, all known. No causal inference from shared arrivals. In A all 18 logged SURFACE requests preceded replay despite no in-play writes. Match frame IDs in the one diagnostic before attributing time.
+
+## Note 2026-12-27
+
+VALID Mobile stamp match at f5376ce0bb. storage/topics/perf-228-1226/runs/2026-12-27-031340-first-view-mobile-f5376ce0bb/first-view.txt. 11 joined frames, all post_draw matched. FIRST_VIEW frame 381 wall 16711 ms, work 7089 including fill 2050, draw and after 9621 including blocked 9612. Overlapping futex 10267 ms, 4 surface and 1 specialization in draw. No cause from adjacency. Board correction 91b7cb43eab4. Cover signal handlers and clean unused code before landing.
