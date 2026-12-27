@@ -203,16 +203,7 @@ func drawn_dark(catalogue: MapCatalogue, overlay: MapOverlay, doorways: Dictiona
 			var side: int = doorway[0]
 			var opening: Vector3 = doorway[1]
 			if view == null or not dark_behind(window, view, side, opening):
-				var step: Dictionary = view.side_steps[side]
-				empty.append("%s %s opening %s face %s rise %s wall holds %s" % [id, Grid.SIDES[side], opening, step.get("face", false), step.get("rise", 0.0),
-					RoomFaces.wall_holds_drop(RoomBuild.side(view, side), float(step.get("rise", 0.0)))])
-				var near: Array[String] = []
-				for node: Node in window.find_children("*", "MeshInstance3D", true, false):
-					if node.has_meta(RoomFaces.BLIND) and view != null:
-						var dark := node as MeshInstance3D
-						near.append("%s into %s shown %s" % [view.to_local(dark.global_position), dark.get_meta(RoomFaces.BLIND), dark.is_visible_in_tree()])
-				print("DARK ", id, " ", Grid.SIDES[side], " level step ", MapRoomView.level_step(catalogue, id, side), " pieces ", view.long_sides[side].size(),
-					" drawer ", SidePieces.drawer_of(catalogue, id, side), " drawn baked ", RoomBuild.new(catalogue, null).read_sides(id)[side].get("heights", []), " face rise ", view.side_steps[side], " normal ", view.normals[side], " darks ", near)
+				empty.append("%s %s" % [id, Grid.SIDES[side]])
 		window.free()
 	check(empty.is_empty() and not doorways.is_empty(), "the built room draws the dark behind each such doorway: %s" % ", ".join(empty))
 
@@ -233,7 +224,9 @@ func dark_behind(window: MapWindow, view: MapRoomView, side: int, opening: Vecto
 
 func room_behind(catalogue: MapCatalogue, room: String, side: int, high: float) -> bool:
 	for other: String in catalogue.layout.beside(room, side):
-		if catalogue.drawn(other) and absf(catalogue.layout.ground.floor_gap(other, room)) < high:
+		var step: Dictionary = catalogue.layout.ground.across(room, side)
+		var ramped: bool = bool(step.get("joined", false)) and str(step.get("room", "")) == other
+		if catalogue.drawn(other) and (ramped or absf(catalogue.layout.ground.floor_gap(other, room)) < high):
 			return true
 	return false
 
