@@ -9,7 +9,9 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 from bake.planes import planes_join as pj
-from bake.water import bank_backs, water_bake as wbk, water_verdict as V
+from bake.water import bank_backs
+from bake.water import water_bake as wbk
+from bake.water import water_verdict as V
 
 
 def room(core, floor, land=True, storey=None):
@@ -20,13 +22,12 @@ def room(core, floor, land=True, storey=None):
 
 
 SPACE = {"family": "patch", "display": "miniature", "footprint": [[0, 0, 0]], "rooms": ["1", "2"]}
+ROOMS = {"1": room([20, 22, 20, 22], 32.0), "2": room([22, 24, 20, 22], 32.0)}
 
 
 class PatchSpaces(unittest.TestCase):
-    ROOMS = {"1": room([20, 22, 20, 22], 32.0), "2": room([22, 24, 20, 22], 32.0)}
-
     def test_selects_single_cell_level_land_patch(self):
-        self.assertEqual([p[0] for p in pj.patch_spaces({"a": SPACE}, self.ROOMS)], ["a"])
+        self.assertEqual([p[0] for p in pj.patch_spaces({"a": SPACE}, ROOMS)], ["a"])
 
     def test_skips_other_spaces_and_uneven_floors(self):
         others = {
@@ -37,11 +38,11 @@ class PatchSpaces(unittest.TestCase):
             "f": dict(SPACE, rooms=["1", "4"]),
         }
         rooms = dict(
-            self.ROOMS,
+            ROOMS,
             **{"3": room([30, 32, 20, 22], 32.0, land=False), "4": room([24, 26, 20, 22], 32.0, storey=1)},
         )
         self.assertEqual(pj.patch_spaces(others, rooms), [])
-        self.assertEqual(pj.patch_spaces({"a": SPACE}, dict(self.ROOMS, **{"2": room([22, 24, 20, 22], 34.0)})), [])
+        self.assertEqual(pj.patch_spaces({"a": SPACE}, dict(ROOMS, **{"2": room([22, 24, 20, 22], 34.0)})), [])
 
 
 class EasePatchLand(unittest.TestCase):

@@ -126,7 +126,9 @@ def _box_distance(core, x, y):
 
 def _free_distance(shape, cores, blocked, reach, x0, y0):
     import heapq
+
     import numpy as np
+
     rows, cols = shape
     dist = np.full(shape, np.inf)
     heap = []
@@ -163,7 +165,9 @@ def _free_distance(shape, cores, blocked, reach, x0, y0):
 
 def ease_patch_land(fine, rooms, found, blocked=None):
     import numpy as np
+
     from bake.shared import land_mask
+
     if not found:
         return {}, None
     stand = [(r["core"], r["floor"]) for r in rooms.values() if r.get("core") and not r.get("storey")]
