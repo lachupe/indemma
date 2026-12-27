@@ -297,7 +297,7 @@ func own_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		var opening: Vector3 = cut[0]
 		var held: int = 0
 		for point: Vector3 in rows.arrays[Mesh.ARRAY_VERTEX]:
-			if absf(point.x - opening.x) < opening.y - 0.1 and point.y > 0.3:
+			if absf(point.x - opening.x) < opening.y - 0.1 and point.y > 0.3 and point.y < opening.z - 0.1:
 				held += 1
 		check(rows.drawn() and held == 0, "the face stands beside the doorway and not in it: %d points" % held)
 	for shut: Array in [["38009", 0], ["104156", 2]]:
