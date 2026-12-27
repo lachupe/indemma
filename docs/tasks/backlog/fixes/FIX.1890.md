@@ -90,3 +90,7 @@ The lead takes the shallow stream banks as a part. 264 west and 266 south read a
 ## Classes B and C in pictures, 2026-12-26 (world before this fix)
 
 Eye level in the water room toward the side, and one view from above: 7722 south, 8554 north, 14707 east, 71268 east. My reading on all four: no water stands in the air, no water edge shows, and the land at the side rises from the water as a bank. A hole behind that crest cannot be judged from these two views. Sheet: the bugfix-1226 storage folder, 1890-pics/sheet-BC.png.
+
+## Counted and seen after nb3 (main e741f3eda2, 2026-12-27)
+
+64 low sides of 1134 closed water sides; 77 dry rooms under the water beside them (that is FIX.1939, on hold). 16335 W, 16454 N, 264 W and 266 S are out of the list and show a bank in pictures. 262 S (2.41), 7722 S (2.50), 7704 W (1.94), 8197 S (13.88) and 8196 S (12.31) are still in it; 262 S and 7722 S show a bank from the water, the low land lies behind it. 8210, 7529, 7650, 263 and 8553 show no fault from above. 8512 from above shows a pure black strip in the rock on its west: closer views ordered, cause unknown. Pictures: storage/bugfix-1226/after-nb3-pics.
