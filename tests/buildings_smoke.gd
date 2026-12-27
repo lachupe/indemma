@@ -544,6 +544,8 @@ func survey_clearance(map_path: String) -> void:
 			view.transform = RectIndex.room_transform(layout, id, MapLayout.WORLD, anchor)
 			if members.has(id):
 				MapProps.build(view, world, visuals)
+				ZoneDressing.lay(view)
+			LocalSpaceRoot.unstretch_by(view, layout.dims_of(id), MapLayout.room_scale(layout, id))
 			views[id] = view
 		var roof := MapRoof.new()
 		roof.map_catalogue = world
