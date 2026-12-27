@@ -139,3 +139,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1577.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Cause and fix
+
+Which icon: the ringed wounds icon in the trouble column at the right edge, on the reporter's own character (not bleeding). The report came from another player's client; our session log is not theirs and shows no wound, and that client's log is not here. So the line or stat that began the wound cannot be quoted. Their transcript in the report shows band answered by 'You don't have any wounds to bind.' just before it. Two causes in the code: (1) no rule in indemma-libs read that line, so MMapper kept the wounds; (2) the HUD kept its own copy of the last stat's wounds, which nothing ended, and preferred it to MMapper's list. Fix: the copy is removed, and the line now drops every unbound wound and the bleeding. Not settled: whether that wound was unbound (fixed) or bound. A log of 2019-09-27 has a stat right after this line still listing two wounds '(bound up)', so a bound wound stays until the next stat; no line for its healing is known. Needs indemma-libs branch fix/no-wounds-to-bind-1227 @ 7f1b952b1d68 in the build. Tests: effects_strip_smoke wound_icon_goes_with_the_wound; TestCombatLines woundTendedTest; TestFrontend charWoundsTest.
