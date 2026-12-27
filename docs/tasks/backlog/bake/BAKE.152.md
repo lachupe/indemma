@@ -50,3 +50,7 @@ Blockers / unverified: none
 ## Note 2026-12-27
 
 Taken next, on Performance's advice of 2026-12-27: the surest gain on a full run, 11 to 14 of 38 s of 3r by the old estimate.
+
+## Note 2026-12-27
+
+perf/bake-152-1227 @ b2e15e5342: workers of 3r encode room_encoded rows directly via store.Encoded, update_rows() removed, produced/old freed before export. Whole-map 30057-room parity 1w/4w full+inc byte-for-byte identical, code_ran 59 recorded / 11 dynamic identical, 4w full 3r median 50.90s -> 38.67s (-12.23s, -24.0%), parent peak RSS 2616.7MB -> 2321.7MB (-295.0MB). Rented landing gate PASSED in 43s (34/34).
