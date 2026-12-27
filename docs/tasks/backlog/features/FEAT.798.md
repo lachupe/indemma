@@ -68,3 +68,7 @@ Built; joint branch feat/hardening-five-1228 @ 4af3c9db5a (FEAT.798, FEAT.812 wi
 ## Note 2026-12-28
 
 feat/hardening-five-1228 is withdrawn: its fresh review says FIX FIRST for FEAT.798 (an Alt number moves to another friend in a fight). Proposed that the owner, Hardening tickets, takes the useful parts of feat/quick-actions-798-1227 @ cb5f7c86eb.
+
+## Split and number fault 2026-12-28
+
+Agreed with Live session bugs: this ticket and FEAT.797 are with Hardening tickets on feat/798-quick-context-1227; feat/quick-actions-798-1227 is not to be landed. Being fixed: a rescue button's Alt number passed from one member to another; now one button per member, which keeps its number, always with that member's word.
