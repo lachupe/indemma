@@ -1,5 +1,5 @@
 class_name Palette
-extends RefCounted
+extends RoomPalette
 
 # One place that decides what colour the world is.
 #
@@ -42,16 +42,6 @@ const WALL_SHADES: Array[Color] = [
 	Color(0.9, 0.9, 0.91), Color(0.955, 0.95, 0.93), Color.WHITE,
 	Color(1.04, 1.035, 1.01), Color(1.02, 1.035, 1.07),
 ]
-
-## How much of a pack's own colour survives by default. Middle-earth is not a bright place,
-## and the packs are pitched at a much sunnier kind of game.
-const SATURATION: float = 0.2
-
-## The palette ordinary country is drawn in: the Shire, Bree-land, Eriador, Dunland, the plains
-## of Rohan and the rest share it, and differ from one another in what grows there rather than
-## in what colour the world is. Only a place genuinely unlike its surroundings -- Moria,
-## Mirkwood, Lorien -- has a palette of its own (data/overlays/regions.json).
-const COUNTRY := Color("b0ac98")
 
 ## What colour natural things are, by the names the Nature Kit gives its flat materials.
 ##
@@ -319,18 +309,6 @@ static func toned(tone: Color, saturation: float, alpha: float = 1.0, share: flo
 	var kept: float = kept_at(saturation) * share
 	var muted: Color = Color(brightness, brightness, brightness).lerp(tone, kept)
 	return relative(Color(muted.r, muted.g, muted.b, alpha))
-
-## The tint and saturation a room's overlay asks for.
-##
-## A room no region reaches -- a good many have no area in the map -- is drawn as ordinary
-## country: COUNTRY at the default saturation. It used to get white, which drew its rock and
-## hedges half as bright again as the same rock one room over.
-static func for_room(patch: Dictionary) -> Array:
-	var tint := COUNTRY
-	if patch.has("palette"):
-		tint = Color(str(patch["palette"]))
-	var saturation: float = clampf(TypedRead.num(patch, "saturation", SATURATION), 0.0, 1.0)
-	return [tint, saturation]
 
 ## The see-through twin of a palette material, for a wall between the camera and the room, at
 ## `opacity`: a wall's FADE_OPACITY, or less for the deck of a bridge over the character

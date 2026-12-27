@@ -73,7 +73,8 @@ var _catalogue: WeakRef = null
 var _overlay: MapOverlay = null
 var _work_overlay: MapOverlay = null
 var _to_look: Array[int] = []
-var _looks: Dictionary[String, Array] = {}
+var _looks: Dictionary[String, Dictionary] = {}
+var look_times: Dictionary[String, int] = {}
 var looks_made: int = 0
 var shells: TileStore = null
 var shells_made: int = 0
@@ -341,7 +342,7 @@ func step(until: int, block: bool = false) -> void:
 	if props_ahead != null and props_ahead.planning() and not block and KitLoad.models_awaited():
 		kit_waits += 1
 		return
-	if props_ahead != null and not props_ahead.prepare_some(until):
+	if props_ahead != null and not props_ahead.prepare_some(until, self):
 		_spend(&"props", at)
 		return
 	at = _spend(&"props", at)
@@ -753,6 +754,34 @@ func dressing(row: int, key: Array, catalogue: MapCatalogue) -> ReadyDressing:
 	_lock.unlock()
 	return held
 
+func _look_time(part: String, start: int) -> int:
+	var now: int = Time.get_ticks_usec()
+	look_times[part] = look_times.get(part, 0) + now - start
+	return now
+
+func appearance_of(row: int, catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Array:
+	var at: int = Time.get_ticks_usec()
+	var region: String = overlay.region_of(catalogue, id) if overlay != null else ""
+	if RoomTiles.matching_looks(catalogue, overlay, store):
+		var geometry: Dictionary = _tiles[_tile_of(row)][TileStore.GEOMETRY]
+		var held: Array = DressingStore.appearance_at(geometry, store.room_index(row))
+		if not held.is_empty() and held[DressingStore.Look.REGION] == region \
+				and held[DressingStore.Look.RAISED] == DressingSite.raised_tree(catalogue.layout, id) \
+				and held[DressingStore.Look.STAND] == str(DressingSite.growth_of(catalogue.layout, id).get("stand", "")):
+			look_times["baked"] = look_times.get("baked", 0) + 1
+			_look_time("lookup_usec", at)
+			return held
+	at = _look_time("lookup_usec", at)
+	var patch: Dictionary = overlay.resolve(catalogue, id) if overlay != null else {}
+	at = _look_time("patch_usec", at)
+	var site: DressingSite = DressingSite.laid_of(catalogue, id, patch, str(_fill_key[0]) == "light")
+	site.region = region
+	at = _look_time("site_usec", at)
+	var result: Array = DressingStore.appearance(site)
+	_look_time("palette_usec", at)
+	look_times["live"] = look_times.get("live", 0) + 1
+	return result
+
 func _look(row: int, catalogue: MapCatalogue) -> void:
 	_lock.lock()
 	var ready: ReadyDressing = _dressings.get(row)
@@ -760,30 +789,47 @@ func _look(row: int, catalogue: MapCatalogue) -> void:
 	if ready == null:
 		return
 	var id: String = str(store.room_rows.decode_u32(TileStore.ROOM_ROW * row))
-	var patch: Dictionary = _overlay.resolve(catalogue, id) if _overlay != null else {}
-	var site: DressingSite = DressingSite.laid_of(catalogue, id, patch, str(_fill_key[0]) == "light")
-	var tone: RoomTone = RoomTone.of_room(catalogue, _overlay, id, patch)
-	var tint := Color(str(patch.get("ground_color", Vocab.ground_colour(site.terrain))))
-	var above: bool = site.deep or site.canopy_tier != Canopy.NONE
+	var appearance: Array = appearance_of(row, catalogue, _overlay, id)
+	var at: int = Time.get_ticks_usec()
+	var above: bool = appearance[DressingStore.Look.ABOVE]
 	var wood: String = "" if NatureKit.is_default_wood(NatureKit.trial_wood(id)) else id
-	var key: String = "%s|%.3f|%s|%s|%s|%s|" % [str(tone.tint), tone.saturation, tone.region, wood, str(tint), _fill_key[0]]
-	var made: Dictionary = {DressingStore.OWN: _looks_of(ready.own, tone, above, tint, key + str(above))}
+	var prefix: String = appearance[DressingStore.Look.PREFIX]
+	var suffix: String = appearance[DressingStore.Look.SUFFIX]
+	var key: String = prefix + wood + suffix + str(_fill_key[0]) + "|"
+	_look_time("key_usec", at)
+	var made: Dictionary[String, Array] = {DressingStore.OWN: _looks_of(ready.own, id, appearance, above, key + str(above))}
 	if ready.features != null:
-		made[DressingStore.FEATURES] = _looks_of(ready.features, tone, false, tint, key + "false")
+		made[DressingStore.FEATURES] = _looks_of(ready.features, id, appearance, false, key + "false")
+	at = Time.get_ticks_usec()
 	for looks: Array in made.values():
 		for look: Array in looks:
 			if ModelMeshes.is_stand_in(look[DressingLook.SHOWN]):
+				_look_time("check_usec", at)
 				return
 	ready.looks = made
 	looks_made += 1
+	_look_time("check_usec", at)
 
-func _looks_of(laid: DressingPlan, tone: RoomTone, above: bool, tint: Color, key: String) -> Array:
-	var out: Array = []
+func _looks_of(laid: DressingPlan, id: String, appearance: Array, above: bool, key: String) -> Array[Array]:
+	var out: Array[Array] = []
+	var by_kind: Dictionary[String, Array]
+	if _looks.has(key):
+		by_kind = _looks[key]
+	else:
+		by_kind = {}
+		_looks[key] = by_kind
+	var tone: RoomTone = null
 	for rows: DressingRows in laid.rows:
-		var whole: String = key + "|" + rows.kind
-		if not _looks.has(whole):
-			_looks[whole] = DressingLook.of(tone, rows.kind, above, tint)
-		out.append(_looks[whole])
+		if not by_kind.has(rows.kind):
+			var at: int = Time.get_ticks_usec()
+			if tone == null:
+				tone = RoomTone.of_appearance(id, appearance)
+				at = _look_time("tone_usec", at)
+			var ground: Color = appearance[DressingStore.Look.GROUND]
+			by_kind[rows.kind] = DressingLook.of(tone, rows.kind, above, ground)
+			_look_time("resources_usec", at)
+			look_times["unique"] = look_times.get("unique", 0) + 1
+		out.append(by_kind[rows.kind])
 	return out
 
 func note_dressing(ready: bool) -> void:

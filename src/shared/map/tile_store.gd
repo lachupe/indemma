@@ -59,6 +59,7 @@ var opened: FileAccess = null
 var faults: int = 0
 var variant: bool = false
 var strings: PackedStringArray = []
+var prop_preload: Dictionary = {}
 var tile_rows := PackedByteArray()
 var room_rows := PackedByteArray()
 var ask_rows := PackedByteArray()
@@ -148,8 +149,30 @@ func read_rooms(handle: FileAccess, named: String) -> bool:
 	variant = true
 	path = named
 	start = handle.get_position()
+	if code.has("prop_preload_v1"):
+		prop_preload = _read_preload(handle)
 	opened = handle
 	return true
+
+func _read_preload(handle: FileAccess) -> Dictionary:
+	var offset: int = start
+	if not tile_rows.is_empty():
+		var last: int = tile_rows.size() - TILE_ROW
+		offset += tile_rows.decode_u64(last + 12) + tile_rows.decode_u32(last + 20)
+	var length: int = handle.get_length() - offset
+	if offset < start or length <= 0 or length > 16 * 1024 * 1024:
+		return {}
+	handle.seek(offset)
+	var raw: PackedByteArray = handle.get_buffer(length)
+	handle.seek(start)
+	if raw.size() != length:
+		return {}
+	var hash := HashingContext.new()
+	hash.start(HashingContext.HASH_SHA256)
+	hash.update(raw)
+	if hash.finish().hex_encode() != code["prop_preload_v1"]:
+		return {}
+	return TypedRead.dict_of(bytes_to_var(raw))
 
 func room_count() -> int:
 	return room_rows.size() / ROOM_ROW

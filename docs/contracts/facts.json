@@ -1043,6 +1043,51 @@
    "state": "open"
   },
   {
+   "id": "props.preload",
+   "sees": "ordered kinds and appearances requested before play from each room, preserving duplicate requests and resolving bridge, kit and model choices live",
+   "stage": "8t and game runtime",
+   "owner": "bake/room_tiles/room_emit.gd:prop_payload",
+   "record": "data/world/room_tiles.bin",
+   "readers": [
+    "src/shared/rooms/room_tile_keys.gd:prop_demand",
+    "bake/room_tiles/packed.py:tile_bytes",
+    "bake/room_tiles/export.py:preload_of",
+    "src/shared/map/tile_store.gd:read_rooms",
+    "src/runtime/rooms/props_ahead.gd:collect_some"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/room_tiles_smoke.gd",
+    "tests/test_room_tiles.py"
+   ],
+   "drawn_check": "tests/room_tiles_smoke.gd compares packed and live values, edits and fallbacks",
+   "ticket": "PERF.238",
+   "state": "open"
+  },
+  {
+   "id": "room.dressing_appearance",
+   "sees": "region, palette, saturation, ground colour and canopy inputs to each dressing look, with kit and trial wood chosen live",
+   "stage": "8t and game runtime",
+   "owner": "bake/room_tiles/room_emit.gd:dressing_family",
+   "record": "data/world/room_tiles.bin",
+   "readers": [
+    "src/shared/rooms/dressing_store.gd:appearance",
+    "bake/room_tiles/packed.py:tile_bytes",
+    "src/runtime/rooms/room_fill.gd:appearance_of",
+    "src/runtime/rooms/room_tone.gd:of_appearance"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/room_tiles_smoke.gd",
+    "tests/test_room_tiles.py"
+   ],
+   "drawn_check": "tests/room_tiles_smoke.gd compares packed and live values, edits and fallbacks",
+   "ticket": "PERF.280",
+   "state": "open"
+  },
+  {
    "id": "props.prefab",
    "sees": "each made-in-code prop (RoomObjectView kinds: signs, fingerposts, warnings, racks, bridges...) drawn as one merged mesh per material, vertex format and detail band, keyed by kind, appearance and the inputs its build read (variety in a fixed set of eight, turn, openings, whether a model was handed in); a handed model's mesh is a part of its own, shared as it is; a prefab with no live part is laid without building, live parts (fires, lights, labels, scripted or marked nodes) stay nodes; every made-in-code prop and every prop model mesh the world's items name, each bridge in its room's own look (PropLooks.bridge_look) and its deck model, with the flat heights their clearance is read from (FloorClear.tops), made in the Loading step when the performance switch prepare_props is on, else built as before",
    "stage": "game runtime",

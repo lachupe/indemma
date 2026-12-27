@@ -40,11 +40,16 @@ func run() -> void:
 		return (looks.get(id, {}) as Dictionary).duplicate(true)
 	columns_hold_changed_rooms()
 	finds_change_the_facts()
+	looks["4"]["props"] = ["house:shire@north", "bridge:stone", "torch"]
+	looks["4"]["remove"] = ["list:torch#0"]
+	looks["4"]["add"] = ["bridge_cross:rope"]
+	looks["4"]["hand"] = ["cauldron:fire@west", "cauldron:fire@east"]
 	round_trip(chosen, "room_tiles")
 	own_data_moves_its_room_only(chosen.keys())
 	local_dressing_keeps_its_stamp_between_storeys("7")
 	land_bump_between_samples_moves_kept_tree("7", "8")
 	land_reach_and_edge_cases("7", "8")
+	appearance_edit("7")
 	print("room_tiles_smoke: %s" % [chosen])
 	print("room_tiles_smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -418,13 +423,31 @@ func round_trip(chosen: Dictionary, name: String) -> void:
 	var dial: FileAccess = FileAccess.open(folder.path_join("shard_0.dial"), FileAccess.WRITE)
 	dial.store_string(RoomTileKeys.dial_digest(catalogue))
 	dial.close()
+	var order_file: FileAccess = FileAccess.open(folder.path_join("shard_0.order"), FileAccess.WRITE)
+	order_file.store_buffer(catalogue.room_table.order_bytes())
+	order_file.close()
 	var output: Array = []
-	var code: int = OS.execute("python3", [ProjectSettings.globalize_path("res://tests/room_tiles_sample.py"), folder], output, true)
+	var looks: Dictionary = {}
+	for id: String in catalogue.room_table.ids():
+		looks[id] = {"look": overlay.resolve(catalogue, id)}
+	var rows_path: String = BakedFixture.rows_file(BakedRooms.NAME, {"rooms": looks})
+	var code: int = OS.execute("python3", [ProjectSettings.globalize_path("res://tests/room_tiles_sample.py"), folder, rows_path], output, true)
 	check_eq(code, 0, "the room tiles steps put, pack and export the producer's rooms: %s" % str(output))
 	var store: TileStore = TileStore.read(folder.path_join("room_tiles.bin"))
 	catalogue.set_meta(RoomTiles.META, store)
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	fill_keeps_every_tile(store, chosen, policy)
+	check_prop_demand(RoomFill.of(catalogue), rows_path)
+	var damaged: PackedByteArray = FileAccess.get_file_as_bytes(store.path)
+	if not damaged.is_empty():
+		damaged[damaged.size() - 1] ^= 1
+		var copy_path: String = folder.path_join("corrupt.bin")
+		var copy: FileAccess = FileAccess.open(copy_path, FileAccess.WRITE)
+		copy.store_buffer(damaged)
+		copy.close()
+		var fallback: TileStore = TileStore.read(copy_path)
+		check(fallback.prop_preload.is_empty() and fallback.room_count() == store.room_count(),
+			"damaged preload bytes leave the room index usable")
 	for id: String in chosen:
 		check(RoomTiles.sink_of(catalogue, id, overlay, policy) != null, "%s (%s) is read from the room tiles store" % [id, chosen[id]])
 		var row: int = store.room_row(id)
@@ -437,6 +460,109 @@ func round_trip(chosen: Dictionary, name: String) -> void:
 		if name == "room_tiles" and id == "2":
 			check_slots(sink.prop_plan, id)
 	catalogue.set_meta(RoomTiles.META, TileStore.new())
+
+class DemandProbe:
+	extends PropsAhead
+
+	func houses() -> Array:
+		return _houses.keys()
+
+	func bridges() -> Array:
+		return _arched.keys()
+
+	func wants(name: String) -> bool:
+		return _wanted.has(name)
+
+	func prefabs() -> Array:
+		return _to_make
+
+	func models() -> PackedStringArray:
+		return _to_model
+
+func check_prop_demand(fill: RoomFill, rows_path: String) -> void:
+	var ahead := DemandProbe.new()
+	ahead.plan(catalogue, overlay)
+	check(not ahead.collect_some(0, fill), "demand collection yields between rooms")
+	check(ahead.collect_some(-1, fill), "the remaining demand is collected")
+	check_eq(ahead.live_rooms, 0, "an unchanged room reads only packed demand")
+	var row: int = fill.store.room_row("4")
+	var geometry: Dictionary = TypedRead.dict(fill.tile_of_room(row), TileStore.GEOMETRY)
+	var slots: Array = TypedRead.arr(TypedRead.dict(geometry, &"records"), fill.store.room_index(row))
+	check_eq(slots[RoomTileKeys.DEMAND_SLOT], PackedStringArray(["house:shire", "bridge_cross:rope", "cauldron:fire", "cauldron:fire"]),
+		"removed and replaced props stay out, sides drop out of demand and repeated requirements keep their order")
+	var poses: PackedByteArray = slots[RoomTileKeys.PROPS_SLOT]
+	check(poses.is_empty(), "a room without static poses can still demand props")
+	check(ahead.houses().has("town|cauldron") and ahead.houses().has("smial|hobbit_dome_hole"), "town and smial models remain live")
+	check(ahead.wants("bridge_cross|rope"), "the bridge is resolved at its room")
+	var direct := DemandProbe.new()
+	direct.plan(catalogue, overlay)
+	direct.collect_some(-1)
+	compare_demand(ahead, direct)
+	var changed := MapOverlay.new()
+	changed.look_rule = func(_overlay: MapOverlay, map: MapCatalogue, id: String) -> Dictionary:
+		if id == "4":
+			return {"props": ["torch"]}
+		if id == "6":
+			return {"props": ["cauldron"]}
+		return overlay.resolve(map, id)
+	var edited := DemandProbe.new()
+	edited.plan(catalogue, changed)
+	edited.collect_some(-1, fill)
+	check_eq(edited.live_rooms, 2, "only changed rooms, including the first prop in an empty room, resolve live")
+	check(not edited.wants("bridge_cross|rope") and not edited.houses().has("smial|hobbit_dome_hole"), "removed bridge and house leave the plan")
+	var current := DemandProbe.new()
+	current.plan(catalogue, changed)
+	current.collect_some(-1)
+	compare_demand(edited, current)
+	var original: BakedRooms = BakedRooms.of(catalogue)
+	var paired := BakedRooms.new()
+	paired.read(rows_path)
+	BakedRooms.hold(catalogue, paired)
+	var standard := MapOverlay.new()
+	standard.looks = BakedRooms.looks(catalogue)
+	check(RoomTiles.matching_looks(catalogue, standard, fill.store), "the file read by Godot matches the exported room digest")
+	var fast := DemandProbe.new()
+	fast.plan(catalogue, standard)
+	fast.collect_some(-1, fill)
+	check(fast.used_manifest, "the paired table uses the aggregate prop manifest")
+	check_eq(fast.live_rooms, 0, "the paired table supplies demand for every room")
+	compare_demand(fast, direct)
+	var manifest: Dictionary = fill.store.prop_preload
+	fill.store.prop_preload = {"order": "changed", "events": []}
+	var reordered := DemandProbe.new()
+	reordered.plan(catalogue, standard)
+	reordered.collect_some(-1, fill)
+	check(not reordered.used_manifest, "a different catalogue order uses per-room demand")
+	compare_demand(reordered, direct)
+	fill.store.prop_preload = manifest
+	var rooms: Dictionary = {}
+	for id: String in catalogue.room_table.ids():
+		rooms[id] = {"look": changed.resolve(catalogue, id)}
+	var replacement := BakedRooms.new()
+	replacement.read(BakedFixture.rows_file(BakedRooms.NAME, {"rooms": rooms}))
+	BakedRooms.hold(catalogue, replacement)
+	var folder: String = catalogue.bake_folder
+	var old_path: String = fill.store.path
+	catalogue.bake_folder = "user://room_tile_pair"
+	fill.store.path = MapBake.in_map(catalogue, BakeFolder.ROOM_TILES)
+	replacement.rows.path = WorldPack.twin_of(MapBake.in_map(catalogue, BakedRooms.NAME))
+	var swapped := MapOverlay.new()
+	swapped.looks = BakedRooms.looks(catalogue)
+	var stale := DemandProbe.new()
+	stale.plan(catalogue, swapped)
+	stale.collect_some(-1, fill)
+	compare_demand(stale, current)
+	check(stale.live_rooms >= 2, "a different table invalidates stale demand including empty slots")
+	fill.store.path = old_path
+	catalogue.bake_folder = folder
+	BakedRooms.hold(catalogue, original)
+
+func compare_demand(actual: DemandProbe, direct: DemandProbe) -> void:
+	check_eq(actual.prefabs(), direct.prefabs(), "prefab order and named models match the overlay")
+	check_eq(actual.models(), direct.models(), "model order matches the overlay")
+	check_eq(actual.bridges(), direct.bridges(), "bridge profiles match the overlay")
+	check_eq(actual.houses(), direct.houses(), "house order matches the overlay")
+	check_eq(actual.instances, direct.instances, "repeated requirements count every instance")
 
 func stand_otherwise(made: Dictionary, family: Dictionary, stood: Dictionary) -> void:
 	var emitted: Dictionary = bytes_to_var(family["emit"])
@@ -678,6 +804,73 @@ func columns_hold_changed_rooms() -> void:
 	columns.forget_all()
 	check(not columns.has("4"), "new knowledge leaves no room's facts")
 
+func appearance_edit(id: String) -> void:
+	var before: Dictionary = stamps_of([id])
+	var rule: Callable = overlay.look_rule
+	overlay.look_rule = func(own: MapOverlay, map: MapCatalogue, room: String) -> Dictionary:
+		var patch: Dictionary = rule.call(own, map, room)
+		patch["palette"] = "308499"
+		patch["ground_color"] = "239697"
+		patch["saturation"] = 0.28000000000001
+		patch["canopy"] = 1.0
+		return patch
+	var warm: Dictionary = RoomEmit.entry(catalogue, overlay, id, RecordingKnowledge.new(), before, {})
+	var cold: Dictionary = RoomEmit.entry(catalogue, overlay, id, RecordingKnowledge.new(), {}, {})
+	overlay.look_rule = rule
+	for kit: String in DressingStore.TREE_KITS:
+		var family: String = RoomEmit.TREES + kit
+		var emitted: PackedByteArray = warm["families"][family].get("emit", PackedByteArray())
+		check(emitted == cold["families"][family]["emit"], "%s: a look edit emits the cold dressing" % kit)
+		if emitted.is_empty():
+			continue
+		var record: Dictionary = bytes_to_var(emitted)
+		var appearance: Array = bytes_to_var(record["appearance"])
+		check_eq(appearance[DressingStore.Look.GROUND], Color("239697"), "%s: the edited ground colour reaches the dressing" % kit)
+		check_eq(appearance[DressingStore.Look.TINT], Color("308499"), "%s: the edited palette reaches the dressing" % kit)
+		check_eq(appearance[DressingStore.Look.SATURATION], 0.28000000000001, "%s: saturation keeps its full precision" % kit)
+		check_eq(appearance[DressingStore.Look.ABOVE], true, "%s: a deep forest is seen from above" % kit)
+
+func check_appearance(fill: RoomFill, row: int, id: String) -> void:
+	var tile: Dictionary = fill.tile_of_room(row)
+	var geometry: Dictionary = tile[TileStore.GEOMETRY]
+	var index: int = fill.store.room_index(row)
+	var stored: Array = DressingStore.appearance_at(geometry, index)
+	var live: Array = fill.appearance_of(row, catalogue, overlay, id)
+	check_eq(var_to_bytes(stored), var_to_bytes(live), "%s: the packed appearance equals the live one" % id)
+	var baked := MapOverlay.new()
+	baked.data = overlay.data.duplicate(true)
+	baked.looks = BakedRooms.looks(catalogue)
+	var original: BakedRooms = BakedRooms.of(catalogue)
+	var previous: String = original.rows.digest
+	original.rows.digest = fill.store.code["rooms.var"]
+	var count: int = fill.look_times.get("baked", 0)
+	check(is_same(fill.appearance_of(row, catalogue, baked, id), stored), "%s: the baked reader uses the shared descriptor" % id)
+	check_eq(fill.look_times.get("baked", 0), count + 1, "%s: the baked reader skipped live resolution" % id)
+	var raised: bool = stored[DressingStore.Look.RAISED]
+	stored[DressingStore.Look.RAISED] = not raised
+	fill.appearance_of(row, catalogue, baked, id)
+	stored[DressingStore.Look.RAISED] = raised
+	var stand: String = stored[DressingStore.Look.STAND]
+	stored[DressingStore.Look.STAND] = "changed"
+	fill.appearance_of(row, catalogue, baked, id)
+	stored[DressingStore.Look.STAND] = stand
+	check_eq(fill.look_times.get("baked", 0), count + 1, "%s: changed elevation or stand forces live resolution" % id)
+	baked.data["rooms"][id] = {"region": "changed"}
+	var changed: Array = fill.appearance_of(row, catalogue, baked, id)
+	check_eq(changed[DressingStore.Look.REGION], "changed", "%s: a live region takes precedence" % id)
+	baked.data = overlay.data
+	original.rows.digest = previous
+	var replacement: BakedRooms = BakedFixture.room_rows(catalogue, {id: {"look": {"saturation": 0.437}}})
+	replacement.rows.digest = "cd".repeat(32)
+	baked.looks = BakedRooms.looks(catalogue)
+	var stale: Array = fill.appearance_of(row, catalogue, baked, id)
+	check_eq(stale[DressingStore.Look.SATURATION], 0.437, "%s: changed appearance in the same region wins" % id)
+	BakedRooms.hold(catalogue, original)
+	baked.looks = func(_room: String) -> Dictionary: return {"saturation": 0.3719}
+	var custom: Array = fill.appearance_of(row, catalogue, baked, id)
+	check_eq(custom[DressingStore.Look.SATURATION], 0.3719, "%s: a custom look takes precedence" % id)
+	check(DressingStore.appearance_at({}, index).is_empty(), "%s: an old tile asks for live resolution" % id)
+
 func fill_makes_every_dressing(fill: RoomFill, chosen: Dictionary, policy: DiscoveryPolicy) -> void:
 	var key: Array = RoomFill.dressing_key(catalogue)
 	var dressed: int = 0
@@ -687,6 +880,7 @@ func fill_makes_every_dressing(fill: RoomFill, chosen: Dictionary, policy: Disco
 		if row < 0:
 			continue
 		dressed += 1
+		check_appearance(fill, row, id)
 		check(fill.dressing_ready(row, key), "%s: the fill made the room's dressing while it read the tiles" % id)
 		var ready: ReadyDressing = fill.dressing(row, key, catalogue)
 		check(ready != null and ready == fill.dressing(row, key, catalogue), "%s: the dressing is made once and kept" % id)
