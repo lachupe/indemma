@@ -125,3 +125,7 @@ Pictures of a4164a3b9c on the released bake (rented run 1227-011143). North of 1
 ## Handed to the coordinator 2026-12-27
 
 Its work is on claude/mapedit-orphans-1227-abd506 at ba7ff617707a34f188d30e357562076b5b1240c7, sent with PLEASE LAND (message 898010e3ea45). No Fixes trailer; after landing, what the review record names as remaining is still open.
+
+## Correction 2026-12-27
+
+The north door to 107779 is built: a rock leaf with two shoulder stones (node Way_107778_north at ba7ff61770). The review's remaining line and the earlier 'no door leaf' note were wrong, read from a small picture. No code changed; it waits for the user's look.
