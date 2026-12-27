@@ -634,7 +634,7 @@ func toolbox_shown() -> bool:
 	return toolbox.visible
 
 func strip_reserve() -> float:
-	return SideColumn.width() + EDGE_PAD if toolbox.visible else 0.0
+	return SideColumn.width() + EDGE_PAD if base.visible and toolbox.visible else 0.0
 
 func right_edge(size: Vector2) -> float:
 	return size.x - EDGE_PAD - strip_reserve()
