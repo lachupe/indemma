@@ -12,36 +12,19 @@ verification: {}
 # PERF.263 — Avoid asking the driver for the inactive outdoor land shader when scripts load
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User, 2026-12-27 · “Keep going. Let Performance handle the freeze. I am still curious why we need to compile shaders every time. Can we cache more of it? And look for other expensive shaders we can simplify. Build, test, land.”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The laptop's verbose Mobile restart logged one shader cache miss while loading land_lit.tres even though it selected land_map. LandShaders preloads both generated export materials. In Godot 4.7.2 ShaderMaterial::set_shader requests a rendering RID. A bare Shader defers the request. Keep the saved materials for export only. LandShaders owns the variant selection.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Loading scripts requests neither land RID. Selecting one variant still lets the other be warmed and switched to later.
+- Retain the release baker's materials and both census entries with identical needs (0477, 0478, 0561).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+warm_pick_smoke, warm_kinds_smoke, test_shader_materials.py and a cold Mobile renderer check with an isolated cache.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+The earlier PERF.190 selection test covers the warm list only. Check material creation before that list runs.
