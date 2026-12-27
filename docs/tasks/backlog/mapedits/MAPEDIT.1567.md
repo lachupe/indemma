@@ -177,3 +177,7 @@ Exterior wall decision from user: “Oh, make it relative” — scale the insta
 ## Note 2026-12-27
 
 Outside wall heights 05f40de9f9 on fix/rivendell-falls-1227. Six cells, north +7 to +10 m and south +3.3 to +7 m over the 14 m courtyard, 26⅔/456 of the instance relief. 44 Python checks passed, steepest adjacent walking link 2.3 m. Awaiting bake.
+
+## Note 2026-12-27
+
+Interior feat/rivendell-stone-1227 @ 41986e43cd landing gate passed in 293s, 19/19 checks including ceilings, lid bearings, terrain and waterfall. Requires bake. Exterior separately at 05f40de9f9. Held from landing.
