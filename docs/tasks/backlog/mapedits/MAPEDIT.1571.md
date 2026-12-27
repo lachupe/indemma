@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "2f0c6816da3f50d31f73d7c448dd3855"
 requested_at: "2026-12-27T00:24:49Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "Show the entrance and main house, clear sky and both guild doors. Capture rooms: 7994 8035 8007 8006 8047 8048"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Compare all courtyard and upper floor rectangles and preserve all directed exits"
+deep_check: "Inspect approach, overhead cover and stair return on the combined build"
 ---
 
 # MAPEDIT.1571 — Are we sure that mage and cleric guild are ABOVE the courtyard?
