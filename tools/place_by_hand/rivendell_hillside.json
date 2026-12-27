@@ -1842,7 +1842,129 @@
 						]
 					},
 					{
-						"x": 402.0,
+						"x": 401.5,
+						"points": [
+							[
+								-37.5,
+								40.0
+							],
+							[
+								-35.0,
+								32.0
+							],
+							[
+								-33.0,
+								19.0
+							],
+							[
+								-32.0,
+								7.0
+							],
+							[
+								-31.0,
+								11.0
+							],
+							[
+								-30.0,
+								14.0
+							],
+							[
+								-29.5,
+								-0.2
+							],
+							[
+								-28.5,
+								-0.2
+							],
+							[
+								-28.0,
+								15.0
+							],
+							[
+								-26.0,
+								26.0
+							],
+							[
+								-22.0,
+								31.0
+							],
+							[
+								-19.0,
+								37.0
+							],
+							[
+								-15.0,
+								39.0
+							],
+							[
+								-12.0,
+								43.0
+							]
+						]
+					},
+					{
+						"x": 402.25,
+						"points": [
+							[
+								-37.5,
+								40.0
+							],
+							[
+								-35.0,
+								32.0
+							],
+							[
+								-33.0,
+								19.0
+							],
+							[
+								-32.0,
+								7.0
+							],
+							[
+								-31.0,
+								11.0
+							],
+							[
+								-30.0,
+								14.0
+							],
+							[
+								-29.5,
+								-0.2
+							],
+							[
+								-28.5,
+								-0.2
+							],
+							[
+								-28.0,
+								15.0
+							],
+							[
+								-26.0,
+								26.0
+							],
+							[
+								-22.0,
+								31.0
+							],
+							[
+								-19.0,
+								37.0
+							],
+							[
+								-15.0,
+								39.0
+							],
+							[
+								-12.0,
+								43.0
+							]
+						]
+					},
+					{
+						"x": 402.5,
 						"points": [
 							[
 								-37.5,
@@ -2246,7 +2368,7 @@
 					"map:123229",
 					"map:123230"
 				],
-				"evidence": "The ground behind the Last Homely Home rises as one hillside from the backs of its rooms to the vineyard lane, 14 to 15.6 over the courtyard, with the northern part on a shelf of it: \"a carefully built serpentine route\", \"bends to follow the slope high in the Bruinen valley\", \"some view over the roofs of the Last Homely Home\". The lane has no step: the west climb goes from 0 to 14 at 14 percent at most, the east one from 0 to 15.6 at 15. Every height is a point of these lines. Below the house the ground falls to the river: the upper ledge at -0.5 to -0.7 along the foot of the terrace, a wall of rock, the lower ledge at -3.4 half a metre over the water, the river at -3.85, the pier and the river track running down to it. MAPEDIT.1567, 27 December 2026. A Sloping Path (7994) crosses oak and beech on the south wall. Back it with a saddle between the rock cut (7995) and the upper pine trail (7993). Leave the Meeting of the Paths and the Bruinen open to the house view from the rim (7996, 17786). Beyond the vineyard lane vary the high wooded slope that 101334 sees above the vines. Heights outside the paths are a visual interpretation. Undo the valley rim additions by restoring the earlier area and profiles of this spec. MAPEDIT.1567, 2026-12-27. The two steep southern trails descend north together at 2.7 m per 16 m cell. The wooded traverse stays level east to west. Both paths flatten at the bank before the bridge. Undo by removing ramps 7993 through 7998 and 17786 together with the five southern offsets. MAPEDIT.1567, 27 December. The south descent sits between two spurs with the low saddle on its axis. A western shoulder drops to the Bruinen outlet. Two higher ridges break the skyline behind the northern vineyard shelf. The user asked for a valley in front and behind. Heights are an interpretation outside the paths. Restore the profiles and west boundary from e741f3eda2 to undo. Downstream of 20660 the banks close into a gorge. At 8030 the east wall rises behind the last twenty-foot plunge, with a higher shelf above the gorge path at 8027. Leave the calm reach, bridge and wet channel free."
+				"evidence": "The ground behind the Last Homely Home rises as one hillside from the backs of its rooms to the vineyard lane, 14 to 15.6 over the courtyard, with the northern part on a shelf of it: \"a carefully built serpentine route\", \"bends to follow the slope high in the Bruinen valley\", \"some view over the roofs of the Last Homely Home\". The lane has no step: the west climb goes from 0 to 14 at 14 percent at most, the east one from 0 to 15.6 at 15. Every height is a point of these lines. Below the house the ground falls to the river: the upper ledge at -0.5 to -0.7 along the foot of the terrace, a wall of rock, the lower ledge at -3.4 half a metre over the water, the river at -3.85, the pier and the river track running down to it. MAPEDIT.1567, 27 December 2026. A Sloping Path (7994) crosses oak and beech on the south wall. Back it with a saddle between the rock cut (7995) and the upper pine trail (7993). Leave the Meeting of the Paths and the Bruinen open to the house view from the rim (7996, 17786). Beyond the vineyard lane vary the high wooded slope that 101334 sees above the vines. Heights outside the paths are a visual interpretation. Undo the valley rim additions by restoring the earlier area and profiles of this spec. MAPEDIT.1567, 2026-12-27. The two steep southern trails descend north together at 2.7 m per 16 m cell. The wooded traverse stays level east to west. Both paths flatten at the bank before the bridge. Undo by removing ramps 7993 through 7998 and 17786 together with the five southern offsets. MAPEDIT.1567, 27 December. The south descent sits between two spurs with the low saddle on its axis. A western shoulder drops to the Bruinen outlet. Two higher ridges break the skyline behind the northern vineyard shelf. The user asked for a valley in front and behind. Heights are an interpretation outside the paths. Restore the profiles and west boundary from e741f3eda2 to undo. Downstream of 20660 the banks close into a gorge. At 8030 the east wall rises behind the last twenty-foot plunge, with a higher shelf above the gorge path at 8027. Leave the calm reach, bridge and wet channel free. The upper gorge path at 8027 overlooks the plunge pool to the east. Lower the bed beyond the dry path and keep the rock crest behind the curtain."
 			},
 			"evidence": "The ground behind the house is one hillside (`hillside`) the vineyard lane climbs without a step. Undo: drop `hillside`"
 		},
