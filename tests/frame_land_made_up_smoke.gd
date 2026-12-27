@@ -204,15 +204,15 @@ func check_way_mouth() -> void:
 	check_eq(mouths, [Rect2(8, -8, 16, 16)] as Array[Rect2], "A way's mouth is the cell past its side")
 	var floors := FrameLand.floors_of([{"rect": room, "floor": 0.0, "mouths": mouths, "storey": 0}] as Array[Dictionary])
 	var low := SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
-	var drawn := FrameLand.drawn_heights(land, &"f", Vector3i.ZERO, 0, floors)
+	var drawn := FrameLand.drawn_heights(land, &"f", Vector3i.ZERO, 1, floors)
 	check(is_equal_approx(drawn[2], low) and is_equal_approx(drawn[7], low), "No higher floor's ground stands across an open way")
 	var shut := FrameLand.floors_of([{"rect": room, "floor": 0.0}] as Array[Dictionary])
-	check(FrameLand.drawn_heights(land, &"f", Vector3i.ZERO, 0, shut)[2] > 3.0, "Without a way the side keeps its ground")
+	check(FrameLand.drawn_heights(land, &"f", Vector3i.ZERO, 1, shut)[2] > 3.0, "Without a way the side keeps its ground")
 	var level := FrameLandFile.new()
 	check(level.from_raw(land_of(2, 1, 2, 0.0,
 			func(column: int, _row: int) -> float: return 0.0 if column < 2 else 3.4,
 			func(column: int, _row: int) -> int: return FrameLand.OPEN, false)), "A hill beside a room")
-	check(FrameLand.drawn_heights(level, &"f", Vector3i.ZERO, 0, floors)[2] > 3.0, "Natural ground past a way stays")
+	check(FrameLand.drawn_heights(level, &"f", Vector3i.ZERO, 1, floors)[2] > 3.0, "Natural ground past a way stays")
 
 func check_dry_shore() -> void:
 	var land := FrameLandFile.new()
