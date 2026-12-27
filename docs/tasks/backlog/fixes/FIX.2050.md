@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"
 verification: {"test": "Every fake save joined before warm-up test teardown."}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_warmup_smoke with clean process exit"
 deep_check: "Shared runner with log checked beyond the last result"
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
+stage: "in-progress"
+branch: "perf/sky-reuse-1227"
+worktree: "mume3d-sky-reuse-1227"
+assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-sky-reuse-1227", "branch": "perf/sky-reuse-1227", "started": "2026-12-27T10:57:41Z"}
 ---
 
 # FIX.2050 — Finish simulated pipeline saves before the shader warm-up smoke exits
