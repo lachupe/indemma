@@ -40,6 +40,10 @@ func run() -> void:
 		return (looks.get(id, {}) as Dictionary).duplicate(true)
 	columns_hold_changed_rooms()
 	finds_change_the_facts()
+	looks["4"]["props"] = ["house:shire@north", "bridge:stone", "torch"]
+	looks["4"]["remove"] = ["list:torch#0"]
+	looks["4"]["add"] = ["bridge_cross:rope"]
+	looks["4"]["hand"] = ["cauldron:fire@west", "cauldron:fire@east"]
 	round_trip(chosen, "room_tiles")
 	own_data_moves_its_room_only(chosen.keys())
 	local_dressing_keeps_its_stamp_between_storeys("7")
@@ -426,6 +430,7 @@ func round_trip(chosen: Dictionary, name: String) -> void:
 	catalogue.set_meta(RoomTiles.META, store)
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	fill_keeps_every_tile(store, chosen, policy)
+	check_prop_demand(RoomFill.of(catalogue))
 	for id: String in chosen:
 		check(RoomTiles.sink_of(catalogue, id, overlay, policy) != null, "%s (%s) is read from the room tiles store" % [id, chosen[id]])
 		var row: int = store.room_row(id)
@@ -438,6 +443,49 @@ func round_trip(chosen: Dictionary, name: String) -> void:
 		if name == "room_tiles" and id == "2":
 			check_slots(sink.prop_plan, id)
 	catalogue.set_meta(RoomTiles.META, TileStore.new())
+
+func check_prop_demand(fill: RoomFill) -> void:
+	var ahead := PropsAhead.new()
+	ahead.plan(catalogue, overlay)
+	check(not ahead.collect_some(0, fill), "demand collection yields between rooms")
+	check(ahead.collect_some(-1, fill), "the remaining demand is collected")
+	check_eq(ahead.live_rooms, 0, "an unchanged room reads only packed demand")
+	var row: int = fill.store.room_row("4")
+	var geometry: Dictionary = TypedRead.dict(fill.tile_of_room(row), TileStore.GEOMETRY)
+	var slots: Array = TypedRead.arr(TypedRead.dict(geometry, &"records"), fill.store.room_index(row))
+	check_eq(slots[RoomTileKeys.DEMAND_SLOT], PackedStringArray(["house:shire", "bridge_cross:rope", "cauldron:fire", "cauldron:fire"]),
+		"removed and replaced props stay out, sides drop out of demand and repeated requirements keep their order")
+	var poses: PackedByteArray = slots[RoomTileKeys.PROPS_SLOT]
+	check(poses.is_empty(), "a room without static poses can still demand props")
+	check(ahead._houses.has("town|cauldron") and ahead._houses.has("smial|hobbit_dome_hole"), "town and smial models remain live")
+	check(ahead._wanted.has("bridge_cross|rope"), "the bridge is resolved at its room")
+	var direct := PropsAhead.new()
+	direct.plan(catalogue, overlay)
+	direct.collect_some(-1)
+	compare_demand(ahead, direct)
+	var changed := MapOverlay.new()
+	changed.look_rule = func(_overlay: MapOverlay, map: MapCatalogue, id: String) -> Dictionary:
+		if id == "4":
+			return {"props": ["torch"]}
+		if id == "6":
+			return {"props": ["cauldron"]}
+		return overlay.resolve(map, id)
+	var edited := PropsAhead.new()
+	edited.plan(catalogue, changed)
+	edited.collect_some(-1, fill)
+	check_eq(edited.live_rooms, 2, "only changed rooms, including the first prop in an empty room, resolve live")
+	check(not edited._wanted.has("bridge_cross|rope") and not edited._houses.has("smial|hobbit_dome_hole"), "removed bridge and house leave the plan")
+	var current := PropsAhead.new()
+	current.plan(catalogue, changed)
+	current.collect_some(-1)
+	compare_demand(edited, current)
+
+func compare_demand(actual: PropsAhead, direct: PropsAhead) -> void:
+	check_eq(actual._to_make, direct._to_make, "prefab order and named models match the overlay")
+	check_eq(actual._to_model, direct._to_model, "model order matches the overlay")
+	check_eq(actual._arched.keys(), direct._arched.keys(), "bridge profiles match the overlay")
+	check_eq(actual._houses.keys(), direct._houses.keys(), "house order matches the overlay")
+	check_eq(actual.instances, direct.instances, "repeated requirements count every instance")
 
 func stand_otherwise(made: Dictionary, family: Dictionary, stood: Dictionary) -> void:
 	var emitted: Dictionary = bytes_to_var(family["emit"])

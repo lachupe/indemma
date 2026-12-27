@@ -4,6 +4,7 @@ extends "res://tests/test_support.gd"
 
 func run() -> void:
 	check_kinds()
+	check_repeated_demand()
 	check_warnings()
 	check_signs_shared()
 	check_named_models()
@@ -12,6 +13,27 @@ func run() -> void:
 	check_models_arriving()
 	PropPrefabs.choose(false)
 	end_test(0)
+
+func check_repeated_demand() -> void:
+	var catalogue := MapCatalogue.new()
+	catalogue.index_room({"room_id": "1", "server_id": "", "name": "Room", "attributes": {}, "map_position_enu": [0, 0, 0],
+		"fields": {"terrain": ["FIELD"]}, "exits": {}})
+	var names: Array[String] = ["cauldron:fire@west", "house:shire", "cauldron:fire@east", "cauldron:orcish", "cauldron", "house:shire"]
+	var overlay := MapOverlay.new()
+	overlay.look_rule = func(_overlay: MapOverlay, _map: MapCatalogue, _id: String) -> Dictionary: return {"props": names}
+	var ahead := PropsAhead.new()
+	ahead.plan(catalogue, overlay)
+	ahead.collect_some(-1)
+	var direct := PropsAhead.new()
+	for name: String in names:
+		var kind: String = PropNames.kind_of(name)
+		var appearances: Array[String] = [PropNames.appearance_of(name)]
+		direct.want(kind, PropNames.kind_row(kind), appearances)
+	direct.gather()
+	check_eq(ahead._to_make, direct._to_make, "expanding each appearance once keeps first-seen prefab and substitution order")
+	check_eq(ahead._to_model, direct._to_model, "expanding each appearance once keeps the active kit's model order")
+	check_eq(ahead._houses.keys(), direct._houses.keys(), "expanding each appearance once keeps house order")
+	check_eq(ahead.instances, direct.instances, "each repeated appearance still counts its own procedural pieces")
 
 func check_kinds() -> void:
 	var kinds: Dictionary = PropNames.kind_rows()

@@ -73,8 +73,12 @@ def tile_bytes(rooms, read):
                 indexes[index] = which
                 slots[1 + k] = bytes(trees["record"])
                 groups += placement_groups(trees["rows"], index, names)
+        demand = game_file.Strings()
         if "props" in families:
-            slots[kinds.FAMILIES.index("props")] = read(kinds.PROPS, room)
+            props = game_file.decode(read(kinds.PROPS, room))
+            slots[kinds.FAMILIES.index("props")] = props["poses"]
+            demand = props["demand"]
+        slots.append(demand)
         records[index] = game_file.encode(slots, native=True)
     if appearances:
         records[pack.NO_ROOM] = game_file.encode([indexes, [game_file.decode(item) for item in appearances]], native=True)

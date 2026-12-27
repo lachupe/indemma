@@ -167,8 +167,10 @@ class RoomTilesStore(unittest.TestCase):
             self.assertIsNone(produce.select(tx, produce.STEP, "initial:edit")[0])
 
     def test_props_without_ground_repack_only_the_changed_tile_and_remove_the_last_pose(self):
-        def place(x):
-            return {"props": {"stamp": str(x), "emit": game_file.encode({"lamp": {"x": x}}, native=True)}}
+        def place(x, demand=("lamp",)):
+            poses = game_file.encode({"lamp": {"x": x}}, native=True)
+            blob = game_file.encode({"poses": poses, "demand": game_file.Strings(demand)}, native=True)
+            return {"props": {"stamp": str((x, demand)), "emit": blob}}
 
         self.rooms[1]["families"] = place(2)
         _, _, original = self.bake(self.rooms)
@@ -182,7 +184,20 @@ class RoomTilesStore(unittest.TestCase):
         records, batches = pack.read_tile(result.tile(row[1]), variant=True)[pack.GEOMETRY]
         self.assertFalse(batches)
         slots = game_file.decode(records[row[2]])
-        self.assertEqual(game_file.decode(slots[kinds.FAMILIES.index("props")]), {"lamp": {"x": 4}})
+        pose_slot = kinds.FAMILIES.index("props")
+        self.assertEqual(game_file.decode(slots[pose_slot]), {"lamp": {"x": 4}})
+        self.assertEqual(slots[pose_slot + 1], game_file.Strings(("lamp",)))
+        changed = ("bridge:rope", "house:shire", "bridge:rope")
+        self.rooms[1]["families"] = place(4, changed)
+        redone, written, result = self.bake(self.rooms)
+        self.assertEqual(redone, 1)
+        self.assertTrue(written)
+        row = result.room(11)
+        records, _ = pack.read_tile(result.tile(row[1]), variant=True)[pack.GEOMETRY]
+        edited = game_file.decode(records[row[2]])
+        self.assertEqual(edited[pose_slot], slots[pose_slot])
+        self.assertIsInstance(edited[pose_slot + 1], game_file.Strings)
+        self.assertEqual(edited[pose_slot + 1], changed)
         self.assertEqual(self.bake(self.rooms)[0], 0)
         del self.rooms[1]
         redone, written, result = self.bake(self.rooms)
