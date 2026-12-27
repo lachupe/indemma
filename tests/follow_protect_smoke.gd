@@ -186,7 +186,7 @@ func words_have_room(id: int) -> void:
 	var clear: bool = Rect2(item.position, item.size).encloses(words)
 	for other: Rect2 in taken:
 		clear = clear and not other.intersects(words)
-	check(clear and words.size.x > 0.0, "on a %s card the words have their own room, off the name, the health word and the bars: %s, name row %s, card %s"
+	check(clear and words.size.x > 0.0, "on a %s card the words have their own room, off the name and the bars: %s, name row %s, card %s"
 		% [frames.tier_of(id), words, taken[0], Rect2(item.position, item.size)])
 
 # -- Nothing from MMapper ------------------------------------------------------------------------

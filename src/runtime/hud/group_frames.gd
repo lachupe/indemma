@@ -68,6 +68,7 @@ class CoreCard extends Control:
 	var colour := GroupState.NO_COLOUR
 	var peril: int = 0
 	var who: String = ""
+	var written := PackedStringArray()
 	var scale_by: float = 1.0
 	var portrait := UnitFrame.Portrait.new()
 	var hp := VitalBar.new()
@@ -122,6 +123,7 @@ class CoreCard extends Control:
 		GroupFrames.show_pools([hp, mana, moves], member, first)
 		hp.grade(GroupState.pool_word(member, "hp"), CharVitals.number(member.get("hp"), 1.0))
 		who = GroupFrames.name_of(member)
+		KeyHints.set_hint(self, GroupFrames.health_hint(who, member))
 		var race: String = str(member.get("race", ""))
 		if race != portrait.race or portrait.texture == null:
 			portrait.set_race(race)
@@ -130,7 +132,7 @@ class CoreCard extends Control:
 
 	func _draw() -> void:
 		draw_style_box(HudStyle.panel(Color(HudStyle.ink(self, &"surface_corner"), HudFade.GROUP_ALPHA), UnitFrame.PAD), Rect2(Vector2.ZERO, size))
-		GroupFrames.draw_name_line(self, name_row(), who, hp, state)
+		written = GroupFrames.draw_name_line(self, name_row(), who, state)
 		GroupFrames.draw_peril(self, peril)
 
 class SmallLine extends Control:
@@ -139,6 +141,7 @@ class SmallLine extends Control:
 	var colour := GroupState.NO_COLOUR
 	var peril: int = 0
 	var who: String = ""
+	var written := PackedStringArray()
 	var hp := VitalBar.new()
 	var mana := VitalBar.new()
 	var moves := VitalBar.new()
@@ -180,11 +183,12 @@ class SmallLine extends Control:
 		GroupFrames.show_pools([hp, mana, moves], member, first)
 		hp.grade(GroupState.pool_word(member, "hp"), CharVitals.number(member.get("hp"), 1.0))
 		who = GroupFrames.name_of(member)
+		KeyHints.set_hint(self, GroupFrames.health_hint(who, member))
 		queue_redraw()
 
 	func _draw() -> void:
 		draw_style_box(HudStyle.panel(Color(HudStyle.ink(self, &"surface_corner"), HudFade.GROUP_ALPHA), UnitFrame.PAD), Rect2(Vector2.ZERO, size))
-		GroupFrames.draw_name_line(self, name_row(), who, hp, state)
+		written = GroupFrames.draw_name_line(self, name_row(), who, state)
 		GroupFrames.draw_peril(self, peril)
 
 class Chip extends Control:
@@ -552,22 +556,22 @@ static func show_pools(bars: Array, member: Dictionary, first: bool) -> void:
 		if first:
 			bar.settle()
 
-static func draw_name_line(on: Control, row: Rect2, who: String, hp: VitalBar, state_word: String = "") -> void:
+static func health_hint(who: String, member: Dictionary) -> String:
+	var said: String = GroupState.pool_word(member, "hp").to_lower()
+	return "" if said.is_empty() else "%s · %s" % [who, said]
+
+static func draw_name_line(on: Control, row: Rect2, who: String, state_word: String = "") -> PackedStringArray:
 	var font: Font = on.get_theme_default_font()
 	var baseline: float = row.position.y + (row.size.y + font.get_ascent(HudStyle.SMALL_SIZE) - font.get_descent(HudStyle.SMALL_SIZE)) * 0.5
-	var said: String = hp.word.to_lower() if hp.known else ""
-	var word_width: float = font.get_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.TINY_SIZE).x if not said.is_empty() else 0.0
-	var room: float = row.size.x - (word_width + 6.0 if word_width > 0.0 else 0.0)
 	var lead: float = UnitFrame.state_lead(on, state_word)
-	var shown_name: String = UnitFrame.fitted(font, who, maxf(room - lead, 0.0))
-	on.draw_string(font, Vector2(row.position.x, baseline), shown_name, HORIZONTAL_ALIGNMENT_LEFT, room,
+	var shown_name: String = UnitFrame.fitted(font, who, maxf(row.size.x - lead, 0.0))
+	on.draw_string(font, Vector2(row.position.x, baseline), shown_name, HORIZONTAL_ALIGNMENT_LEFT, row.size.x,
 		HudStyle.SMALL_SIZE, HudStyle.ink(on, &"text"))
-	if lead > 0.0:
-		var name_width: float = font.get_string_size(shown_name, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.SMALL_SIZE).x
-		UnitFrame.draw_state(on, Vector2(row.position.x + name_width + UnitFrame.STATE_GAP, baseline), state_word)
-	if not said.is_empty():
-		var colour: Color = HudStyle.ink(on, &"danger") if hp.danger or hp.dying else HudStyle.ink(on, &"text_dim")
-		on.draw_string(font, Vector2(row.position.x, baseline), said, HORIZONTAL_ALIGNMENT_RIGHT, row.size.x, HudStyle.TINY_SIZE, colour)
+	if lead <= 0.0:
+		return PackedStringArray([shown_name])
+	var name_width: float = font.get_string_size(shown_name, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.SMALL_SIZE).x
+	UnitFrame.draw_state(on, Vector2(row.position.x + name_width + UnitFrame.STATE_GAP, baseline), state_word)
+	return PackedStringArray([shown_name, state_word])
 
 static func draw_peril(on: Control, rank: int) -> void:
 	if rank <= 0:
