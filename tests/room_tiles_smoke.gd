@@ -65,10 +65,14 @@ func local_dressing_keeps_its_stamp_between_storeys(id: String) -> void:
 func land_bump_between_samples_moves_kept_tree(edited: String, sibling: String) -> void:
 	var layout: MapLayout = catalogue.layout
 	var old_land: GroundLand = layout.ground.land
-	var rec_e: Dictionary = layout.ground_record(edited)
-	var rec_s: Dictionary = layout.ground_record(sibling)
-	var old_se: Variant = rec_e.get("S", false)
-	var old_ss: Variant = rec_s.get("S", false)
+	var old_rows: WorldRows = layout.ground_rows
+	var old_grounds: Dictionary = layout.grounds
+	var copy_grounds: Dictionary = {}
+	for rid: String in ROOMS:
+		var rec: Dictionary = layout.ground_record(rid).duplicate(true)
+		if rid == edited or rid == sibling:
+			rec["S"] = true
+		copy_grounds[rid] = rec
 	var surf := WorldSurfaceScript.new()
 	surf.west = -2
 	surf.east = 18
@@ -84,9 +88,9 @@ func land_bump_between_samples_moves_kept_tree(edited: String, sibling: String) 
 	var per: int = WorldSurfaceScript.FINE_PER_CELL
 	surf.fine = Image.create(surf.width * per, surf.height * per, false, Image.FORMAT_RF)
 	surf.cuts = Image.create(surf.width * per, surf.height * per, false, Image.FORMAT_R8)
+	layout.ground_rows = null
+	layout.grounds = copy_grounds
 	layout.ground.hold(GroundLand.of_surface(surf))
-	rec_e["S"] = true
-	rec_s["S"] = true
 	var knowledge := RecordingKnowledge.new()
 	var first_e: Dictionary = RoomEmit.entry(catalogue, overlay, edited, knowledge, {}, {})
 	var first_s: Dictionary = RoomEmit.entry(catalogue, overlay, sibling, knowledge, {}, {})
@@ -117,8 +121,8 @@ func land_bump_between_samples_moves_kept_tree(edited: String, sibling: String) 
 			check_eq(fam["emit"], cold_e["families"]["trees." + kit]["emit"], "remade %s trees.%s matches cold run" % [edited, kit])
 		check(not (moved_s["families"]["trees." + kit] as Dictionary).has("emit"), "a bump in %s keeps %s trees.%s" % [edited, sibling, kit])
 	check(cold_e["families"]["trees.full"]["emit"] != flat_emit, "the land bump between 5x5 samples actually moves %s trees" % edited)
-	rec_e["S"] = old_se
-	rec_s["S"] = old_ss
+	layout.ground_rows = old_rows
+	layout.grounds = old_grounds
 	layout.ground.hold(old_land)
 
 func stamps_of(ids: Array) -> Dictionary:
