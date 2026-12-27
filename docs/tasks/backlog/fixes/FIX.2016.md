@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- It is proven whether the blobs are models still loading or stand-ins that never go.
+- 21229, 5862 and 98802 north show whole trees and no smooth green shape; no stand-in is left on the map once a view has settled, counted over the pieces.
 
 ## Validation
 
