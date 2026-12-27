@@ -10,12 +10,13 @@ verification: {"scenario": "Tharbad from above and from the north shows no step 
 topic_plan: "self"
 fast_check: "test_frame_land.py"
 deep_check: "pictures of Tharbad, Bree and the sunk rooms"
-stage: "in-progress"
-branch: "fix/1918-land-round-cities-1226"
-worktree: "mume3d-bf-935"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/1918-land-round-cities-1226", "started": "2026-12-26T17:22:23Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "5274f166b24c", "verdict": "land", "check": ["test_frame_land.py"], "remaining": "after the bake look at grey-havens west, valinor, a-watery-cave, dunland's deep points", "source": "storage/topics/bugfixing-1224b/review-independent-29.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1227p@81368e9a0b322b86dfcb18dac594feb23973d601"
+worktree: "mume3d-bf-935"
+stage_note: "joint branch, needs bake"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/bugfixing-joint-1227p@81368e9a0b322b86dfcb18dac594feb23973d601", "started": "2026-12-27T01:37:04Z"}
 ---
 
 # FIX.1918 — The land round a city falls to the river's level on every side, so a dark zigzag bank runs through the field north of Tharbad
