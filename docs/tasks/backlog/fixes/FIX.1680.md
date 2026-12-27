@@ -12,9 +12,10 @@ fast_check: "room_shade_smoke"
 deep_check: "landing gate and the picture"
 landed: "452b469acecb 2026-12-25"
 landed_work: "4df96ab8612d"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "9cc4fe5d35", "verdict": "land", "check": ["room_shade_smoke"], "remaining": "counts after the bake; pictures of 101639, 101442; wording for 101639", "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "452b469acecb 2026-12-25", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: counts after the bake; pictures of 101639, 101442; wording for 101639; a review of what landed (2 commit(s) with changes after the judged 9cc4fe5d35)"
 ---
 
 # FIX.1680 — Roofed rooms without a sun flag can still show the dark strip on their floor: the game cannot read whether their roof is whole
@@ -86,3 +87,15 @@ Left over from FIX.1667, filed by Bugfixing 2026-12-25. 1,823 rooms are roofed; 
 ## Capture
 
 Capture rooms: 101639, 101442
+
+## Independent review 2026-12-27 · 9cc4fe5d35 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 9cc4fe5d35
+- verdict: land
+- check: room_shade_smoke
+- remaining: counts after the bake; pictures of 101639, 101442; wording for 101639
+- source: storage/topics/bugfixing-1224b/review-independent-66.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
