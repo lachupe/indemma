@@ -276,7 +276,9 @@ func read_plots() -> void:
 		plot.frame = frame
 		plot.floor = pose.origin.y
 		plot.rect = Rect2(Vector2(pose.origin.x, pose.origin.z) - size * 0.5, size)
-		plot.kind = HOME if not ways.is_empty() else HOUSE if owned.has(id) else OPEN
+		var plan := TypedRead.dict(crowns, TypedRead.text(owned, id))
+		var turf := not ways.is_empty() and not TypedRead.flag(plan, "hillside_crown")
+		plot.kind = HOME if turf else HOUSE if owned.has(id) else OPEN
 		if plot.kind == HOME:
 			var way := BuildingIndex.front_of({"ways": ways}, [RectIndex.authored_cell(layout, id)])
 			var step := Grid.OFFSETS[TypedRead.int_val(way[1])]

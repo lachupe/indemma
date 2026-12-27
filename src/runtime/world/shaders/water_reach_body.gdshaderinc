@@ -72,7 +72,7 @@ float land_under(vec2 xz, float level) {
 }
 
 vec3 scene_behind(vec2 screen_uv, mat4 inv_projection) {
-	float depth = texture(scene_depth, screen_uv).r;
+	float depth = textureLod(scene_depth, screen_uv, 0.0).r;
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	vec3 ndc = vec3(screen_uv, depth) * 2.0 - 1.0;
 #else
@@ -105,6 +105,7 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(lifted, 0.0)).xyz);
 	vec3 up_view = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 	float down = clamp(dot(normalize(-VERTEX), up_view), 0.15, 1.0);
+	float bed_pixel = max(length(fwidth(p)), 0.0005);
 	float under = land_under(p, world_point.y);
 	if (under <= 0.0) {
 		discard;
@@ -115,7 +116,6 @@ void fragment() {
 	float alpha = clamp(1.0 - exp(-mix(clarity, marsh_clarity, marsh) * through), 0.0, mix(opacity, marsh_opacity, marsh));
 	vec3 shallow_here = mix(srgb_in(shallow_color), srgb_in(marsh_shallow_color), marsh);
 	vec3 water = mix(shallow_here, mix(srgb_in(deep_color), srgb_in(marsh_deep_color), marsh), smoothstep(0.05, 0.7, depth));
-	float bed_pixel = max(length(fwidth(p)), 0.0005);
 	if (gravel > 0.0) {
 		vec2 stones_at = p + vec2(world_origin.x, -world_origin.y) * 16.0 + slope * 0.3;
 		vec3 bed_tone = mix(vec3(0.30, 0.25, 0.18), vec3(0.56, 0.49, 0.36), noise_d(stones_at * 0.83).x);

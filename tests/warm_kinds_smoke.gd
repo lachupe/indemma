@@ -306,7 +306,7 @@ func aged_material_needs_its_owner() -> void:
 
 
 func unmapped_write_refused() -> void:
-	var path: String = "user://warm_kinds_smoke_write.json"
+	var path: String = test_path("warm_kinds_smoke_write.json")
 	var census := Census.new()
 	check(census.write(path, "kept") == OK, "a census with nothing unmapped is written")
 	var aged: Dictionary = {"m": ShaderCatalogue.spatial()[0], "f": Mesh.ARRAY_FORMAT_VERTEX, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false, "w": 1}

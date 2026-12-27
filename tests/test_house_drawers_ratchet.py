@@ -3,6 +3,7 @@ import json
 import os
 import sys
 import unittest
+from unittest.mock import patch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
@@ -44,6 +45,13 @@ class HouseDrawersRatchet(unittest.TestCase):
         self.assertEqual(self.world.homes, json.loads(json.dumps(made["homes"])), "the legends' homes are older than the map or its looks, run python3 -m tools.house_lab.elven_roofs")
         self.assertEqual(self.world.houses, json.loads(json.dumps(made["houses"])), "the elven houses are older than the ways or the joined rows, run python3 -m tools.house_lab.elven_roofs")
 
+    def test_shack_plans_cover_their_own_drawn_rooms(self):
+        from tools.house_lab import havens_shacks
+        drawn = {room: row["drawer"] for row in house_drawers.roofs(self.world) for room in row["rooms"]}
+        for shack in (*havens_shacks.CROWN_SHACKS, *havens_shacks.ROOF_SHACKS):
+            with self.subTest(shack=shack.name):
+                self.assertEqual(drawn.get(shack.room), "kit_crown")
+
     def test_every_drawn_room_has_one_roof(self):
         covered = [room for row in house_drawers.roofs(self.world) for room in row["rooms"]]
         self.assertEqual(len(covered), len(set(covered)))
@@ -51,6 +59,18 @@ class HouseDrawersRatchet(unittest.TestCase):
 
 
 class HouseDrawersRules(unittest.TestCase):
+    def test_town_front_uses_the_drawn_socket_and_installed_piece(self):
+        front = {"gem": "instance_front", "space": "town", "drawn": True, "piece": "hill"}
+        pieces = {"hill": {"path": "res://assets/house_parts/small_towns/hill.glb"}}
+        with patch("os.path.isfile", return_value=True):
+            self.assertEqual(house_drawers.town_fronts([front], pieces, ROOT), {"town": "icon_model"})
+            self.assertEqual(house_drawers.town_fronts([dict(front, drawn=False)], pieces, ROOT), {})
+            self.assertEqual(house_drawers.town_fronts([dict(front, gem="object_model")], pieces, ROOT), {})
+            self.assertEqual(house_drawers.town_fronts([front], {}, ROOT), {})
+        with patch("os.path.isfile", return_value=False):
+            self.assertEqual(house_drawers.town_fronts([front], pieces, ROOT), {})
+        self.assertEqual(house_drawers.town_fronts([dict(front, settlement=True, piece=None)], {}, ROOT), {"town": "kit_portal"})
+
     def test_a_partly_planned_building_splits_by_room(self):
         plain = {"smial": False, "house": {}}
         world = type("World", (), {"rooms": {"1": {"text": "a kitchen . "}, "2": {"text": "a hall . "}}, "words": house_drawers.Baked.words})()
@@ -58,6 +78,40 @@ class HouseDrawersRules(unittest.TestCase):
         self.assertEqual(list(house_drawers.split(world, ["1"], plain, "orcish", set(), set())), [("roof_stays", ["1"])])
         self.assertEqual(list(house_drawers.split(world, ["1"], plain, "orcish", set(), {"1"})), [("roof_older", ["1"])])
         self.assertEqual(list(house_drawers.split(world, ["1"], dict(plain, house={"model": "m"}), "mannish", set(), set())), [("roof_model", ["1"])])
+
+    def test_tent_needs_its_own_approach_and_fabric_walls(self):
+        rooms = {"a": {"text": "a hall . benches", "wall_look": "leather"},
+                 "b": {"text": "a store . hides", "wall_look": "canvas"},
+                 "road": {"text": "a fork . to the east, a leather tent stands in the grass."}}
+        world = type("World", (), {"rooms": rooms, "words": house_drawers.Baked.words})()
+        members = ["a", "b"]
+        roof = {"smial": False, "ways": [[(1, 0, 0), 0, "road", False, "a"]]}
+
+        def drawer():
+            return list(house_drawers.split(world, members, roof, "mannish", set(), set()))
+
+        self.assertEqual(drawer(), [("roof_stays", members)])
+        self.assertIn("tent", house_drawers.roof_reason(world, members, roof, "mannish"))
+        self.assertEqual(list(house_drawers.split(world, members, roof, "mannish", {"a"}, set())),
+                         [("kit_crown", ["a"]), ("roof_older", ["b"])])
+        self.assertEqual(list(house_drawers.split(world, members, roof, "mannish", set(), set(members))),
+                         [("roof_older", members)])
+        rooms["b"]["wall_look"] = "timber"
+        self.assertEqual(drawer(), [("roof_older", members)])
+        rooms["b"]["wall_look"] = "leather"
+        for other in ("a tent lies to the west.", "tents surround the road to the east.",
+                      "a tent stands nearby. the road runs east.", "a tent lies between east and west."):
+            with self.subTest(other=other):
+                rooms["road"]["text"] = "a fork . " + other
+                self.assertEqual(drawer(), [("roof_older", members)])
+
+    def test_only_a_registered_drawn_plan_is_a_fitted_house(self):
+        plan = "res://data/house_kit/plain/cottage.json"
+        world = type("World", (), {"fitted": {plan}})()
+        for model, over, drawer in ((plan, True, "kit_fitted"), (plan, False, "roof_model"),
+                                    (plan.replace("cottage", "missing"), True, "roof_model"), ("res://assets/cabin.glb", True, "roof_model")):
+            roof = {"house": {"model": model}, "model_over": over}
+            self.assertEqual(list(house_drawers.split(world, ["1", "2"], roof, "mannish", set(), set())), [(drawer, ["1", "2"])])
 
     def test_a_planned_lid_counts_only_where_it_is_drawn(self):
         house = {"rooms": ["1", "2"], "capped": [False, False]}
@@ -79,6 +133,18 @@ class HouseDrawersRules(unittest.TestCase):
         self.assertFalse(taken({}))
         self.assertFalse(taken({"2": {"frame": "town"}}, dict(house, rooms=["2", "3"], capped=[False, True])))
         self.assertFalse(taken({"2": {"frame": "town"}}, dict(house, capped=[True, True])))
+
+    def test_a_fitted_miniature_stands_only_in_its_drawn_frame(self):
+        plan = "res://data/house_kit/plain/cottage.json"
+        roof = {"house": {"model": plan}, "model_over": True}
+        cluster = {"rooms": ["1", "2"], "cells": [1, 2], "roof": roof}
+        world = type("World", (), {"clusters": {"1": cluster}, "lids": {}, "fitted": {plan}, "drawn_in": {"1": "", "2": ""}})()
+        record = {"claimed": ["1", "2"], "drawn": {"frame": ""}}
+        self.assertTrue(house_drawers.roofed_by_kit(world, record))
+        self.assertFalse(house_drawers.roofed_by_kit(world, dict(record, claimed=["1"])))
+        self.assertFalse(house_drawers.roofed_by_kit(world, dict(record, drawn={"frame": "town"})))
+        world.fitted.clear()
+        self.assertFalse(house_drawers.roofed_by_kit(world, record))
 
     def test_a_covered_cluster_draws_only_by_its_model(self):
         plain = {"cells": [1, 2], "capped": [True, True], "roof": {"house": {}}}

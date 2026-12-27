@@ -308,7 +308,7 @@ fi
 
 lock="$common/landing-lock"
 log="$common/landing.log"
-mine=0
+mine=0 prepared=""
 note() { echo "land.sh: $*"; }
 no_slot() {
   local refused; refused="$(tools/godot_slot.sh "--refusal=$land_began" 2>/dev/null)"
@@ -439,7 +439,13 @@ if [[ -n "$branch_base" ]]; then
   mm_check_records "$branch_base"
 fi
 release() {
-  if (( mine )); then rm -rf "$lock"; mine=0; note "lock released"; fi
+  if (( mine )); then
+    mv -T "$lock" "$prepared" || { note "cannot release $lock" >&2; exit 2; }
+    mine=0
+    note "lock released"
+  fi
+  [[ -z "$prepared" ]] || rm -rf -- "$prepared"
+  prepared=""
 }
 drop_landed_branches() {
   local added sha ref leases=() refs=() said=()
@@ -511,23 +517,27 @@ note "first in the landing queue"
 # bake/release.sh): a package waits behind the queue's holder, so holding the holder back deadlocked the two (2026-11-16).
 export LANDING_QUEUE_HELD=1
 
-# A process's start time (/proc/<pid>/stat field 22), which tells a live pid from a reused one.
-started_at() { awk '{print $22}' "/proc/$1/stat" 2>/dev/null; }
-
 take_lock() {
-  local deadline=$(( $(date +%s) + wait_min * 60 )) owner pid host start age
-  until mkdir "$lock" 2>/dev/null; do
+  local deadline=$(( $(date +%s) + wait_min * 60 )) owner pid host start age local_host born
+  born="$(proc_start "$$")"
+  local_host="$(< /proc/sys/kernel/hostname)"
+  [[ -n "$born" && -n "$local_host" ]] || { note "missing lock identity" >&2; return 1; }
+  prepared="$(mktemp -d "$lock.preparing.XXXXXXXX")" || return 1
+  printf '%s %s %s (land.sh pid %s start %s host %s)\n' "$session" "$(date '+%Y-%m-%d %H:%M')" "$branch" "$$" "$born" "$local_host" > "$prepared/owner" || return 1
+  while true; do
+    mv -nT "$prepared" "$lock" || return 1
+    [[ -d "$prepared" ]] || { mine=1; return 0; }
     owner="$(cat "$lock/owner" 2>/dev/null)"
     pid="$(sed -n 's/.*(land.sh pid \([0-9]*\) start \([0-9]*\) host \([^)]*\)).*/\1/p' <<<"$owner")"
     start="$(sed -n 's/.*(land.sh pid \([0-9]*\) start \([0-9]*\) host \([^)]*\)).*/\2/p' <<<"$owner")"
     host="$(sed -n 's/.*(land.sh pid \([0-9]*\) start \([0-9]*\) host \([^)]*\)).*/\3/p' <<<"$owner")"
-    if [[ -n "$pid" && "$host" == "$(cat /proc/sys/kernel/hostname)" && "$(started_at "$pid")" != "$start" ]]; then
-      local aside="$lock.stale-$(date +%Y%m%d-%H%M%S)"
-      mv "$lock" "$aside" 2>/dev/null && {
+    if [[ -n "$pid" && -n "$start" && "$host" == "$local_host" && "$(proc_start "$pid")" != "$start" ]]; then
+      local aside="$lock.stale-$(date +%Y%m%d-%H%M%S)-${prepared##*.}"
+      mv -T "$lock" "$aside" 2>/dev/null && {
         note "a dead land.sh's lock moved aside to $aside: ${owner:-no owner}" >&2
         echo "$(date '+%Y-%m-%d %H:%M:%S') stale lock moved aside by \"$session\": $owner" >> "$log"
+        continue
       }
-      continue
     fi
     age=$(( ($(date +%s) - $(stat -c %Y "$lock" 2>/dev/null || date +%s)) / 60 ))
     (( age < 15 )) || note "the lock is ${age} min old: ${owner:-no owner file}. Ask its owner; not removed." >&2
@@ -536,8 +546,6 @@ take_lock() {
     fi
     sleep 15
   done
-  mine=1
-  echo "$session $(date '+%Y-%m-%d %H:%M') $branch (land.sh pid $$ start $(started_at $$) host $(cat /proc/sys/kernel/hostname))" > "$lock/owner"
 }
 
 # A merge conflicting in tests/architecture_allowlist.json and architecture_smoke.gd is merged by tools/merge_allowlist.py
@@ -615,13 +623,20 @@ retest_gate() {
     quick_gate "$1"; return
   fi
   (( code == 0 )) || return 5
-  mapfile -t names < <(printf '%s\n' scripts_compile_smoke "$said" ${tests//,/ } | awk 'NF && !seen[$0]++')
+  IFS=, read -ra names <<< "$tests"
+  mapfile -t names < <(printf '%s\n' scripts_compile_smoke "$said" "${names[@]}" | awk 'NF && !seen[$0]++')
   result="${#names[@]} test(s) again, the others passed in the whole gate"
   note "tests only, no bake: ${names[*]}"
   GATE_MAIN_REF="$1" tools/quick_gate.sh "--base=$1" "${names[@]}" 8>&- 9>&- || return "$?"
   said="$(python3 tools/gate_retest.py "--postpone=$postpone")"; code=$?
   while IFS= read -r name; do note "$name"; done <<< "$said"
   return "$code"
+}
+
+run_named_tests() {
+  local -a names=()
+  IFS=, read -ra names <<< "$1"
+  tests/run_all.sh "${names[@]}" 8>&- 9>&-
 }
 
 run_tests() {
@@ -633,9 +648,9 @@ run_tests() {
       tests/run_all.sh --tier=fast 8>&- 9>&- || return
     else
       pick "$1" || return 1
-      tests/run_all.sh ${picked//,/ } 8>&- 9>&- || return
+      run_named_tests "$picked" || return
     fi
-    [[ -z "$tests" ]] || tests/run_all.sh ${tests//,/ } 8>&- 9>&-
+    [[ -z "$tests" ]] || run_named_tests "$tests"
   fi
 }
 result="picked tests"; (( allfast )) && result="fast tier"; (( notests )) && result="no tests"; (( full )) && result="full suite"
@@ -754,7 +769,7 @@ for round in 1 2 3; do
       tests/run_all.sh --tier=fast 8>&- 9>&-
       stop_on "$?" "the fast tier on the moved main" "fast tier failed after merging the moved main; nothing pushed"
     else
-      pick "$base" && tests/run_all.sh ${picked//,/ } 8>&- 9>&-
+      pick "$base" && run_named_tests "$picked"
       stop_on "$?" "the picked tests on the moved main" "picked tests failed after merging the moved main; nothing pushed"
     fi
   fi

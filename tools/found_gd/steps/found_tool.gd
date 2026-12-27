@@ -475,16 +475,18 @@ func masonries() -> Dictionary:
 		var sky: String = reader.sky_name(id)
 		var up_a_tree: bool = RoomFacts.up_a_tree(catalogue, overlay, id)
 		if family.is_empty():
-			family = str(resolved.get("masonry", CaveRule.default_family(terrain, sky, up_a_tree)))
-		if resolved.get("materials") == null and (MasonryRule.wet(terrain) or CaveRule.hollow(terrain, sky, up_a_tree)
+			family = str(resolved.get("masonry", CaveRule.default_family(terrain, sky, up_a_tree, CaveRule.said_a_building(resolved))))
+		if resolved.get("materials") == null and (MasonryRule.wet(terrain) or CaveRule.hollow(terrain, sky, up_a_tree, CaveRule.said_a_building(resolved))
 				and CaveRule.cellar_house(catalogue, overlay, id).is_empty()):
 			family = "natural" if family == "worked" else family
 		var room_walls: Dictionary = KitFace.room_kit(catalogue, overlay, id, resolved, family)
 		var kit: String = str(room_walls["kit"])
 		var look: String = str(room_walls["look"])
 		var answer: Dictionary = {"masonry": str(resolved.get("masonry", "")), "hewn": bool(resolved.get("hewn", false))}
-		var drawn: Dictionary = MasonryRule.drawer(answer, terrain, catalogue.room_table.name_of(id),
-			catalogue.field(id, "description", ""), sky == SkyRule.UNDERGROUND, up_a_tree, kit, family, look)
+		var name: String = catalogue.room_table.name_of(id)
+		var description: String = catalogue.field(id, "description", "")
+		var drawn: Dictionary = MasonryRule.drawer(answer, terrain, name, description, sky == SkyRule.UNDERGROUND, up_a_tree, kit, family,
+			look, MasonryRule.said_built(resolved, terrain, name, description))
 		if debug_ids.has(id):
 			print("masonry %s %s terrain=%s resolved.masonry=%s hewn=%s wall_kit=%s family=%s kit=%s look=%s sky=%s -> %s" % [id, catalogue.room_table.name_of(id),
 				terrain, resolved.get("masonry", "-"), resolved.get("hewn", false), resolved.get("wall_kit", "-"), family, kit, look, sky, drawn])

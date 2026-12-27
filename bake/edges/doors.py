@@ -625,7 +625,7 @@ class Doors:
                 "words": self.door_words(rid, direction, far), "far_door": self.plain_door(far, OPPOSITE[direction], rid), "seen_gate": seen_gate(step.resolve(rid), side),
                 "city_gate": edge is not None and into_city(edge) and rid != edge.get(town_face(edge)) and not inside_fence, "own_gate": own_gate,
                 "inside_fence": inside_fence, "gem_palisade": inside_fence and gem_palisade(step, rid),
-                "hand_open": hand_open(step, rid, side),
+                "hand_open": hand_open(step, rid, side), "in_trunk": p.in_trunk_space(step, rid),
                 "walked": walked_way(step, rid, side),
                 "stated_open": bool(held.get("secret", False)) and str((step.resolve(rid).get("boundaries") or {}).get(direction, "")) == "none"}
 

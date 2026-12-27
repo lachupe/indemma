@@ -950,6 +950,7 @@ func setup_ui() -> void:
 	hud.attach(console, [])
 	hud.bind_console(func() -> bool: return link.is_open())
 	hud.add_overlay(loading_panel)
+	closing_panel.region = hud.dialog_region
 	hud.add_overlay(closing_panel)
 	loading_panel.bind(startup)
 	hud.windows_resized.connect(remember_settings)

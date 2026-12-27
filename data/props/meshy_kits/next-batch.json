@@ -160,6 +160,7 @@
 		"16": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
 			"name": "Hut_Hearth_Fire_Pit",
 			"piece": "hut_hearth_fire_pit",
+			"painted_light": false,
 			"what": "a hearth for a hill-folk round hut: stone ring with ash, burnt logs and a tripod with an iron pot, no fire",
 			"source_file": {"path": "next-hut-hearth-fire-pit/model.glb", "name": "model.glb", "md5": "27b9af7390ddd3ee53bfc032961b8d84", "time": "2026-11-07T07:52:53Z", "bytes": 2797664},
 			"tris": 4000,

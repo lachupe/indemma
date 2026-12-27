@@ -71,9 +71,31 @@ function bearer(request) {
   return header.startsWith("Bearer ") ? header.slice(7).trim() : "";
 }
 
+async function readBytes(request, maximum) {
+  if (!request.body) return new Uint8Array();
+  const reader = request.body.getReader();
+  try {
+    let used = 0;
+    const bytes = new Uint8Array(maximum);
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) return bytes.subarray(0, used);
+      if (value.byteLength > maximum - used) {
+        await reader.cancel();
+        return null;
+      }
+      bytes.set(value, used);
+      used += value.byteLength;
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 async function readBody(request) {
-  const text = await request.text();
-  if (encoder.encode(text).length > MAX_BODY) return { error: "body too large" };
+  const bytes = await readBytes(request, MAX_BODY);
+  if (!bytes) return { error: "body too large" };
+  const text = new TextDecoder().decode(bytes);
   try {
     const value = JSON.parse(text);
     return value && typeof value === "object" && !Array.isArray(value) ? { value } : { error: "body must be an object" };
@@ -83,7 +105,10 @@ async function readBody(request) {
 }
 
 const now = () => new Date().toISOString();
-const limit = (env, name, fallback) => Number.parseInt(env[name] ?? "", 10) || fallback;
+function limit(env, name, fallback) {
+  const raw = String(env[name] ?? "").trim();
+  return /^[0-9]+$/.test(raw) && Number.isSafeInteger(Number(raw)) ? Number(raw) : fallback;
+}
 
 // A record is checked alone; a bad one is rejected with its reason and the rest of the batch still counts.
 export function checkRecord(record) {
@@ -128,7 +153,7 @@ async function register(request, env) {
   const before = new Date(Date.now() - 2 * 86400e3).toISOString().slice(0, 10);
   await env.DB.prepare("DELETE FROM registrations WHERE day < ?").bind(before).run();
   const seen = await env.DB.prepare("SELECT count FROM registrations WHERE ip_hash = ? AND day = ?").bind(ipHash, day).first();
-  if (seen && seen.count >= limit(env, "MAX_REGISTER_PER_DAY", 20)) return fail(429, "too many new installs today");
+  if ((seen?.count ?? 0) >= limit(env, "MAX_REGISTER_PER_DAY", 20)) return fail(429, "too many new installs today");
   const today = await env.DB.prepare("SELECT COUNT(*) AS count FROM installs WHERE created_at >= ?").bind(day).first();
   if (today.count >= limit(env, "MAX_INSTALLS_PER_DAY", 200)) return fail(429, "too many new installs today");
   const installId = hex(crypto.getRandomValues(new Uint8Array(16)));
@@ -196,11 +221,17 @@ async function upload(request, env) {
   return json({ accepted, duplicate, rejected }, rejected.some((r) => r.retry) ? 429 : 200);
 }
 
-// The day's picture uploads, all installs together, counted in the registrations table under this key (no new table).
-const PICTURE_DAY_KEY = "pictures";
-const pictureKey = (id) => `pictures/${id}.webp`;
+async function sweepPictures(env) {
+  if (!env.PICTURES) return;
+  await env.DB.prepare("UPDATE picture_cleanup SET due = 0 WHERE due > 0 AND due <= unixepoch()").run();
+  const { results } = await env.DB.prepare("SELECT key FROM picture_cleanup WHERE due = 0 LIMIT 100").all();
+  if (!results.length) return;
+  const keys = results.map((item) => item.key);
+  await env.PICTURES.delete(keys);
+  const marks = keys.map(() => "?").join(",");
+  await env.DB.prepare(`DELETE FROM picture_cleanup WHERE key IN (${marks})`).bind(...keys).run();
+}
 
-// A WebP file: RIFF....WEBP.
 function isWebp(bytes) {
   const tag = (at) => String.fromCharCode(...bytes.subarray(at, at + 4));
   return bytes.length >= 12 && tag(0) === "RIFF" && tag(8) === "WEBP";
@@ -213,42 +244,64 @@ async function putPicture(request, env, id) {
   if (!HEX32.test(id)) return fail(400, "id must be 32 lowercase hex characters");
   const declared = Number.parseInt(request.headers.get("content-length") ?? "", 10);
   if (declared > MAX_PICTURE) return fail(413, "picture too large");
-  const bytes = new Uint8Array(await request.arrayBuffer());
-  if (bytes.length > MAX_PICTURE) return fail(413, "picture too large");
+  const bytes = await readBytes(request, MAX_PICTURE);
+  if (!bytes) return fail(413, "picture too large");
   if (!isWebp(bytes)) return fail(415, "a picture must be WebP");
-  const row = await env.DB.prepare("SELECT install_id, kind, picture FROM records WHERE id = ?").bind(id).first();
+  const row = await env.DB.prepare("SELECT seq, install_id, kind, picture FROM records WHERE id = ?").bind(id).first();
   if (!row || row.install_id !== auth.installId || row.kind !== "request") return fail(404, "no request of this install has that id");
   if (row.picture) return json({ ok: true, bytes: row.picture, duplicate: true });
-  // Caps on pictures only (the record itself is never refused for them). 507: the client drops the picture, no retry.
-  const day = now().slice(0, 10);
-  const stored = await env.DB.prepare("SELECT COALESCE(SUM(picture), 0) AS bytes FROM records").first();
-  if (stored.bytes + bytes.length > limit(env, "MAX_PICTURE_BYTES", 8589934592)) return fail(507, "picture storage is full");
-  const today = await env.DB.prepare("SELECT count FROM registrations WHERE ip_hash = ? AND day = ?").bind(PICTURE_DAY_KEY, day).first();
-  if ((today?.count ?? 0) >= limit(env, "MAX_PICTURES_PER_DAY", 1000)) return fail(507, "too many pictures today");
-  await env.PICTURES.put(pictureKey(id), bytes, { httpMetadata: { contentType: "image/webp" } });
-  await env.DB.batch([
-    env.DB.prepare("UPDATE records SET picture = ? WHERE id = ?").bind(bytes.length, id),
-    env.DB.prepare("INSERT INTO registrations (ip_hash, day, count) VALUES (?, ?, 1) " +
-      "ON CONFLICT (ip_hash, day) DO UPDATE SET count = count + 1").bind(PICTURE_DAY_KEY, day),
-  ]);
+  await sweepPictures(env);
+  const key = `pictures/${id}/${crypto.randomUUID()}.webp`;
+  const maxBytes = limit(env, "MAX_PICTURE_BYTES", 8589934592);
+  const maxCount = limit(env, "MAX_PICTURES_PER_DAY", 1000);
+  const capacity = "COALESCE((SELECT SUM(picture) FROM records), 0) + ? <= ? AND " +
+    "COALESCE((SELECT count FROM registrations WHERE ip_hash = 'pictures' AND day = date('now')), 0) < ?";
+  const staged = await env.DB.prepare("INSERT INTO picture_cleanup (key, due) SELECT ?, unixepoch() + 86400 WHERE " + capacity)
+    .bind(key, bytes.length, maxBytes, maxCount).run();
+  if (!staged.meta.changes) return fail(507, "picture limit reached");
+  let attached;
+  try {
+    await env.PICTURES.put(key, bytes, { httpMetadata: { contentType: "image/webp" } });
+    attached = await env.DB.prepare("UPDATE records SET picture = ?, picture_key = ? WHERE seq = ? AND picture = 0 " +
+      "AND EXISTS (SELECT 1 FROM picture_cleanup WHERE key = ? AND due > unixepoch()) AND " + capacity)
+      .bind(bytes.length, key, row.seq, key, bytes.length, maxBytes, maxCount).run();
+  } finally {
+    if (!attached?.meta.changes) {
+      await env.DB.prepare("UPDATE picture_cleanup SET due = 0 WHERE key = ?").bind(key).run();
+      await sweepPictures(env);
+    }
+  }
+  if (!attached.meta.changes) {
+    const current = await env.DB.prepare("SELECT picture FROM records WHERE seq = ?").bind(row.seq).first();
+    if (!current) return fail(404, "request removed");
+    if (current.picture) return json({ bytes: current.picture, duplicate: true });
+    return fail(507, "picture limit reached");
+  }
   return json({ ok: true, bytes: bytes.length });
 }
 
 async function getPicture(env, id) {
   if (!HEX32.test(id) || !env.PICTURES) return fail(404, "no picture");
-  const object = await env.PICTURES.get(pictureKey(id));
+  const row = await env.DB.prepare("SELECT picture_key FROM records WHERE id = ?").bind(id).first();
+  if (!row?.picture_key) return fail(404, "no picture");
+  const object = await env.PICTURES.get(row.picture_key);
   if (!object) return fail(404, "no picture");
   return new Response(object.body, { headers: { "content-type": "image/webp" } });
 }
 
-function isAdmin(request, env) {
-  const token = bearer(request);
-  return Boolean(env.ADMIN_TOKEN) && sameText(token, env.ADMIN_TOKEN);
+async function isAdmin(request, env) {
+  if (!env.ADMIN_TOKEN) return false;
+  const [presented, expected] = await Promise.all([bearer(request), env.ADMIN_TOKEN].map(
+    (token) => crypto.subtle.digest("SHA-256", encoder.encode(token))));
+  if (crypto.subtle.timingSafeEqual) return crypto.subtle.timingSafeEqual(presented, expected);
+  return sameText(hex(presented), hex(expected));
 }
 
 async function exportRecords(url, env) {
   const after = Number.parseInt(url.searchParams.get("after") ?? "0", 10) || 0;
-  const count = Math.min(Number.parseInt(url.searchParams.get("limit") ?? "", 10) || EXPORT_LIMIT, EXPORT_LIMIT);
+  const requested = url.searchParams.get("limit") ?? String(EXPORT_LIMIT);
+  if (!/^[0-9]+$/.test(requested) || Number(requested) < 1) return fail(400, "limit must be a positive integer");
+  const count = Math.min(Number(requested), EXPORT_LIMIT);
   const { results } = await env.DB.prepare("SELECT seq, id, install_id, kind, created_at, received_at, character, " +
     "client_version, map_sha256, world_key, picture, payload FROM records WHERE seq > ? ORDER BY seq LIMIT ?").bind(after, count).all();
   const records = results.map((row) => ({ ...row, payload: JSON.parse(row.payload) }));
@@ -263,19 +316,9 @@ async function done(request, env) {
     return fail(400, `ids must be 1-${DONE_LIMIT} record ids`);
   const unique = [...new Set(ids)];
   const marks = unique.map(() => "?").join(", ");
-  const { results } = await env.DB.prepare(`SELECT id, kind FROM records WHERE id IN (${marks})`).bind(...unique).all();
+  const { results } = await env.DB.prepare(`DELETE FROM records WHERE id IN (${marks}) RETURNING id`).bind(...unique).all();
   const found = results.map((row) => row.id);
-  // The updates processed stay known by id, so the same knowledge from another install is a duplicate (FEAT.417).
-  const updates = results.filter((row) => row.kind === "update").map((row) => row.id);
-  if (updates.length) {
-    const at = now();
-    await env.DB.batch(updates.map((id) => env.DB.prepare("INSERT OR IGNORE INTO taken_updates (id, taken_at) VALUES (?, ?)").bind(id, at)));
-  }
-  if (found.length) {
-    await env.DB.prepare(`DELETE FROM records WHERE id IN (${marks})`).bind(...unique).run();
-    // A record's picture goes with it (filed or rejected: nothing is kept on the Worker).
-    if (env.PICTURES) await env.PICTURES.delete(found.map(pictureKey));
-  }
+  await sweepPictures(env);
   return json({ deleted: found, missing: unique.filter((id) => !found.includes(id)) });
 }
 
@@ -314,9 +357,9 @@ async function answer(request, env) {
   if (picture && request.method === "PUT") return putPicture(request, env, picture[1]);
   const adminPicture = url.pathname.match(/^\/v1\/admin\/pictures\/([^/]+)$/);
   if (adminPicture && request.method === "GET")
-    return isAdmin(request, env) ? getPicture(env, adminPicture[1]) : fail(401, "admin token required");
+    return await isAdmin(request, env) ? getPicture(env, adminPicture[1]) : fail(401, "admin token required");
   const admin = { "GET /v1/export": () => exportRecords(url, env), "POST /v1/admin/block": () => block(request, env),
     "POST /v1/admin/done": () => done(request, env) }[route];
-  if (admin) return isAdmin(request, env) ? admin() : fail(401, "admin token required");
+  if (admin) return await isAdmin(request, env) ? admin() : fail(401, "admin token required");
   return fail(404, "not found");
 }
