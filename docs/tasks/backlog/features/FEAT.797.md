@@ -6,11 +6,16 @@ priority: "P1"
 track: "Hardening"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Live-session-bugs"
 verification: {"scenario": "Every row of the agreed click table does what it says, calm and in a fight; a right click always examines"}
 topic_plan: "self"
 fast_check: "tests/thing_card_smoke.gd"
 deep_check: "tests/examine_popup_smoke.gd"
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live-session-bugs"]
+stage: "in-progress"
+branch: "feat/left-click-797-1227"
+worktree: "left-click-797"
+assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live-session-bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "left-click-797", "branch": "feat/left-click-797-1227", "started": "2026-12-27T22:40:21Z"}
 ---
 
 # FEAT.797 — Define clean left-click action vs right-click examine semantics in the world
