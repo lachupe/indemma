@@ -166,3 +166,7 @@ The user, asked what should happen with the hollow trunk one can enter: "Build t
 - remaining: found refresh, bake, pictures 121459 121460 109118 17173 106928
 - source: <storage>/topics/mapedits-1226/review-891.md
 - recorded_by: 0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe
+
+## Hand-over 2026-12-27
+
+Tip handed over for the second bake: fix/shell-roofs-and-built-rooms-nb2-1226 @ 7dcb7b2654 (the stage line still names the older aaecaebba4).
