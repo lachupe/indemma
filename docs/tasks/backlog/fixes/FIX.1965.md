@@ -12,11 +12,12 @@ verification: {"scenario": "The reported north door is drawn right in the room"}
 topic_plan: "self"
 fast_check: "rented smoke"
 deep_check: "quick_gate --landing"
-implementers: ["740882d6-588e-4702-9566-9050322204ac", "doors session"]
 stage: "in-progress"
 branch: "claude/fix-doors-1539-1542-1549-eb6911"
 worktree: "modest-hermann-129dbc"
 assignment: {"session": "740882d6-588e-4702-9566-9050322204ac", "name": "doors session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "modest-hermann-129dbc", "branch": "claude/fix-doors-1539-1542-1549-eb6911", "started": "2026-12-26T22:56:13Z"}
+implementers: ["740882d6-588e-4702-9566-9050322204ac", "doors session"]
+review: {"reviewer": "indemma-reviewer subagent", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "5359d801aba3", "verdict": "land", "check": ["door_both_sides_smoke"], "remaining": "Picture check of the north door at 123242; the rented run of door_both_sides_smoke at this SHA was not finished when judged (reviewed by reading and by a count over the baked edges)", "source": "reviewer subagent's hand-back message to the coordinator, FIX.1965 re-review at 5359d801ab", "topic": {}, "recorded_by": "740882d6-588e-4702-9566-9050322204ac"}
 ---
 
 # FIX.1965 — the door north is no highlighted
@@ -136,3 +137,15 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1549.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Independent review 2026-12-27 · 5359d801aba3 · indemma-reviewer subagent
+
+- reviewer: indemma-reviewer subagent
+- model: claude-opus-5-6
+- day: 2026-12-27
+- sha: 5359d801aba3
+- verdict: land
+- check: door_both_sides_smoke
+- remaining: Picture check of the north door at 123242; the rented run of door_both_sides_smoke at this SHA was not finished when judged (reviewed by reading and by a count over the baked edges)
+- source: reviewer subagent's hand-back message to the coordinator, FIX.1965 re-review at 5359d801ab
+- recorded_by: 740882d6-588e-4702-9566-9050322204ac
