@@ -79,3 +79,7 @@ hr holds the secret ramp in all six rooms (8 on the map). Reading it in the bake
 ## Note 2026-12-27
 
 Pictures of 96000|96001 and 34061|34062: a found secret door already stands on the floor its ramp reaches, so no client lift was built. 34061 shows an open doorway while the secret is UNFOUND. Details in storage/bugfix-1226/2040-findings.md
+
+## Result 2026-12-27: secret doors are no fault
+
+Pictures of 96000|96001 and 34061|34062, unfound and found: a found secret door stands on the floor its ramp or stairs reach; nothing is to be lifted, no code changed. 34061 west unfound shows an open doorway and the upper door: given to FIX.2083. Not pictured: 37597|37598, 34374|38534, 34276|38018, 37316|37756. What is left of this ticket: 7989|7990, where the words name steps (1.93), and 8020|99001 (0.31) and 8044|18155 (0.45), not seen in a picture.
