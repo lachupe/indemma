@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing Ten 1227"
 verification: {"test": "Every detail level of a piece reads the same stand-in shape as the piece's own row"}
 topic_plan: "self"
 fast_check: "test_model_stand_ins.py"
 deep_check: "quick_gate.sh --landing"
+implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+stage: "in-progress"
+branch: "fix/2122-lod-stand-ins-1227"
+worktree: "fix-2122-1227"
+stage_note: "Sonnet worker, led by session Bugfixing Ten 1227"
+assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-2122-1227", "branch": "fix/2122-lod-stand-ins-1227", "started": "2026-12-27T22:58:29Z"}
 ---
 
 # FIX.2122 — Detail-level model files lose their piece's loading stand-in (the Beorn byre's far levels read block)
