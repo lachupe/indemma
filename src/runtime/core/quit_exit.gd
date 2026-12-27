@@ -12,16 +12,6 @@ extends RefCounted
 #   - headless (the tests and probes end as they always did), unless INDEMMA_FAST_EXIT=1 (tools/quit_probe.gd);
 #   - in the first START_GRACE_MS of a run: run.sh takes a death within 10 s of the start for a renderer that failed;
 #     and a short run frees in a moment anyway.
-# What the engine would still have done and does not: its pipeline cache's last chunk (it saves in chunks while the game
-# runs; the driver keeps its own) and the free's own checks. The process's exit status is that of a kill (137).
-#
-# The pipeline cache (FIX.190 follow-up, 2026-10-16): the engine writes the whole file (623 MB on the user's machine) in
-# place, on a worker, each time the cache has grown by a chunk; Godot 4.7 opens it for writing without a .tmp beside it,
-# and a file cut short fails the engine's check of its header (the data's size and hash) at the next start, which then
-# throws the whole cache away. So now() first waits for a cache file that is being written (wait_for_pipeline_caches():
-# one written within the last CACHE_RECENT_S that is short of its header's size), for at most CACHE_WAIT_MOST_MS; a file that has
-# stopped growing for CACHE_STILL_MS is not being written and is left. In the common case no cache file was written in
-# the last minute and nothing is waited for (one listing of user://vulkan).
 #
 # The save that names less than it holds (2026-10-29, FEAT.154; indemma-knowledge proposals/review-2026-10-28/
 # performance/shader-cache-2026-10-29.md). A save in play asks the driver for the cache's size, and a worker copies
@@ -79,7 +69,7 @@ class CacheHeader:
 		if state != CacheState.LONG:
 			return false
 		var size: int = named - CACHE_HEADER_BYTES
-		var available: int = TypedRead.int_of(OS.get_memory_info(), "available", -1)
+		var available: int = int(TypedRead.num(OS.get_memory_info(), "available", -1.0))
 		if size > 1 << 30 or (size > 1 << 20 and available < size * 3):
 			return false
 		var payload: PackedByteArray = file.get_buffer(size)
