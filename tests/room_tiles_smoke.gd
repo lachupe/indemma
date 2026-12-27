@@ -127,6 +127,16 @@ func land_bump_between_samples_moves_kept_tree(edited: String, sibling: String) 
 			check_eq(fam["emit"], cold_e["families"]["trees." + kit]["emit"], "remade %s trees.%s matches cold run" % [edited, kit])
 		check(not (moved_s["families"]["trees." + kit] as Dictionary).has("emit"), "a bump in %s keeps %s trees.%s" % [edited, sibling, kit])
 	check(cold_e["families"]["trees.full"]["emit"] != flat_emit, "the land bump between 5x5 samples actually moves %s trees" % edited)
+	var after_bump: Dictionary = {}
+	for kit: String in DressingStore.TREE_KITS:
+		after_bump[edited + "|trees." + kit] = cold_e["families"]["trees." + kit]["stamp"]
+		after_bump[sibling + "|trees." + kit] = first_s["families"]["trees." + kit]["stamp"]
+	surf.cuts.set_pixel(ox + 2, oy + 2, Color(float(LandCodecs.CUT_EAST) / 255.0, 0.0, 0.0, 1.0))
+	var cut_e: Dictionary = RoomEmit.entry(catalogue, overlay, edited, knowledge, after_bump, {})
+	var cut_s: Dictionary = RoomEmit.entry(catalogue, overlay, sibling, knowledge, after_bump, {})
+	for kit: String in DressingStore.TREE_KITS:
+		check((cut_e["families"]["trees." + kit] as Dictionary).has("emit"), "a cut bit change remakes %s trees.%s" % [edited, kit])
+		check(not (cut_s["families"]["trees." + kit] as Dictionary).has("emit"), "a cut bit change in %s keeps %s trees.%s" % [edited, sibling, kit])
 	layout.ground_rows = old_rows
 	layout.grounds = old_grounds
 	layout.ground.hold(old_land)

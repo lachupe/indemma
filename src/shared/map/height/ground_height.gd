@@ -320,6 +320,54 @@ func quads_under(world: PackedVector3Array, east_by: float, south_by: float, int
 	var to: Vector2i = (Vector2i(most.floor()) + Vector2i.ONE).clamp(Vector2i.ZERO, last)
 	return Rect2i(from, to - from + Vector2i.ONE)
 
+func land_digest(placed: Transform3D, half_extent: float) -> PackedByteArray:
+	if land.source == Source.NONE:
+		return PackedByteArray()
+	var world := PackedVector3Array([
+		placed * Vector3(-half_extent, 0.0, -half_extent),
+		placed * Vector3(half_extent, 0.0, -half_extent),
+		placed * Vector3(-half_extent, 0.0, half_extent),
+		placed * Vector3(half_extent, 0.0, half_extent),
+	])
+	var context := HashingContext.new()
+	context.start(HashingContext.HASH_SHA256)
+	if land.source == Source.FINE:
+		var corners := PackedVector2Array()
+		corners.resize(4)
+		var window: Rect2i = quads_under(world, 0.0, 0.0, corners)
+		context.update(var_to_bytes([Source.FINE, window.position, window.size, land.west, land.north, land.wide, land.deep, land.per]))
+		if window.has_area():
+			var piece: Image = land.image.get_region(window)
+			piece.convert(Image.FORMAT_RF)
+			context.update(piece.get_data())
+			if land.cuts != null and land.cuts.get_size() == land.image.get_size():
+				var cut_piece: Image = land.cuts.get_region(window)
+				cut_piece.convert(Image.FORMAT_R8)
+				context.update(cut_piece.get_data())
+		return context.finish()
+	var min_x: float = INF
+	var max_x: float = -INF
+	var min_y: float = INF
+	var max_y: float = -INF
+	for at: Vector3 in world:
+		var cx: float = at.x / Grid.SIZE
+		var cy: float = -at.z / Grid.SIZE
+		min_x = minf(min_x, cx)
+		max_x = maxf(max_x, cx)
+		min_y = minf(min_y, cy)
+		max_y = maxf(max_y, cy)
+	var i0: int = floori(min_x)
+	var i1: int = floori(max_x) + 1
+	var j0: int = floori(min_y)
+	var j1: int = floori(max_y) + 1
+	var vals := PackedFloat32Array()
+	for j: int in range(j0, j1 + 1):
+		for i: int in range(i0, i1 + 1):
+			vals.append(float(land.sampler.call(i, j)))
+	context.update(var_to_bytes([Source.SAMPLER, i0, j0, i1, j1]))
+	context.update(vals.to_byte_array())
+	return context.finish()
+
 func cut_bits(i: int, j: int) -> int:
 	if land.cuts == null or i < 0 or j < 0 or i >= land.cuts.get_width() or j >= land.cuts.get_height():
 		return 0

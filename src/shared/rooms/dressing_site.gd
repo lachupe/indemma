@@ -5,7 +5,7 @@ const OWN_COLOURS: String = ":own-colours"
 const FEATURE_COLOURS: String = ":features-v1"
 const CLOSERS: String = ":closers-v1"
 const STAMP_LENGTH: int = 24
-const LAND_SAMPLES: int = 5
+const LAND_REACH: float = Grid.SIZE * 0.5 + TerrainPlacing.MAX_FOOTPRINT * 2.0
 const SIDE_NORMALS: Array[Vector3] = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK]
 const THICKET_FLOOR_STEP: float = 0.75
 const WOOD_FLOOR_STEP: float = 1.1
@@ -123,7 +123,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 	site.one_tree = BakedRooms.flag(catalogue, room, "one_tree")
 	site.dial = DistanceDial.numbers(catalogue)
 	site.on_dial = dialled(catalogue, room, site.dial, site.miniature, site.terrain)
-	var samples := PackedFloat32Array()
+	var land_bytes := PackedByteArray()
 	site.land = layout.ground.surfaced(room) and layout.ground.has_land()
 	var sample_faces: bool = not site.miniature and layout.ground.has_land() and (site.land or layout.frame_of(room) == MapLayout.WORLD)
 	var placed: Transform3D = RectIndex.room_transform(layout, room) if site.land or sample_faces else Transform3D.IDENTITY
@@ -131,6 +131,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 		var frozen: GroundHeight = layout.ground.frozen()
 		site.ground = LandPoints.land_through(frozen, Vector3i.ZERO, placed)
 		site.heights = LandPoints.land_heights(frozen, Vector3i.ZERO, placed)
+		land_bytes = frozen.land_digest(placed, LAND_REACH)
 	else:
 		var relief_now: PackedFloat32Array = site.relief
 		var edge_now: PackedFloat32Array = site.edge
@@ -140,10 +141,6 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 	if sample_faces:
 		var face_ground: Callable = site.ground if site.land else LandPoints.land_through(layout.ground.frozen(), Vector3i.ZERO, placed)
 		site.face_rises = FeatureDressing.face_rises(face_ground)
-		if not site.land:
-			samples.append_array(sampled(face_ground))
-	if site.land:
-		samples.append_array(sampled(site.ground))
 	site.features = FeatureDressing.entries_for(catalogue, overlay, room, site.terrain, site.relief.is_empty())
 	site.input = {"id": room, "name": site.name, "terrain": site.terrain, "patch": site.patch, "region": site.region,
 		"stand": site.stand, "under": site.under, "bare_growth": site.bare, "biome": site.biome_density, "mood": site.mood, "species": site.species, "tier": site.canopy_tier, "raised": site.tree_raised,
@@ -152,7 +149,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 		"middle": site.keep_outs.middle, "massif": site.massif, "slopes": site.slope_sides, "marsh": site.marsh,
 		"bare": site.bare_rock, "top": site.rock_top, "gnarled": site.gnarled, "one": site.one_tree, "miniature": site.miniature,
 		"features": site.features, "faces": site.face_rises, "dial": site.dial, "on_dial": site.on_dial, "relief": site.relief,
-		"edge": site.edge, "scale": site.relief_scale, "land": site.land, "samples": samples,
+		"edge": site.edge, "scale": site.relief_scale, "land": site.land, "land_digest": land_bytes,
 		"falloff": side_facts(site.side_edge), "light": kit_light}
 	if site.land or sample_faces:
 		site.input["placed"] = placed
@@ -212,14 +209,6 @@ func has_stand() -> bool:
 static func dialled(catalogue: MapCatalogue, room: String, numbers: Dictionary, small: bool, floor_terrain: String) -> bool:
 	return DistanceDial.on(numbers) and not small and catalogue.layout != null and catalogue.layout.frame_of(room) == MapLayout.WORLD \
 		and floor_terrain != "INDOORS"
-
-static func sampled(at: Callable) -> PackedFloat32Array:
-	var out := PackedFloat32Array()
-	for x: int in range(LAND_SAMPLES):
-		for z: int in range(LAND_SAMPLES):
-			var step: float = Grid.SIZE / float(LAND_SAMPLES - 1)
-			out.append(snappedf(float(at.call(Vector3(-Grid.SIZE * 0.5 + x * step, 0.0, -Grid.SIZE * 0.5 + z * step))), 0.001))
-	return out
 
 static func side_facts(room_edge: SideFalloff.Room) -> Array:
 	if room_edge == null:
