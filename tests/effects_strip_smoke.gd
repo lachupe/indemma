@@ -149,7 +149,7 @@ func every_icon_of_the_row_says_what_it_is() -> void:
 	row.refresh()
 	var wordless: PackedStringArray = []
 	var faceless: PackedStringArray = []
-	var parchment: Texture2D = load("res://assets/items/icons/Parchment.png")
+	var parchment: Texture2D = load(ItemClassifier.ICON_FOLDER + "Parchment.png")
 	for cell_of: Button in row.cells.values():
 		if cell_of.tooltip_text.split("\n", false).size() < 2:
 			wordless.append(cell_of.tooltip_text)

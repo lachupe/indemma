@@ -35,7 +35,6 @@ const ALIASES: Dictionary[String, String] = {
 	"rescue": "skill.rescue",
 }
 
-const ITEM_FOLDER: String = "res://assets/items/icons/"
 const ITEM_PICTURES: Dictionary[String, String] = {
 	"orkish draught": "Potion5_Filled", "potion": "Potion2_Filled", "miruvor": "Chalice", "growth": "Potion4_Filled",
 	"invisibility": "Ring2", "panic": "Skull2",
@@ -85,7 +84,7 @@ func effect_picture(effect: String, prefer: String = "effect") -> Texture2D:
 	var found: Texture2D = texture(effect, prefer)
 	if found != null or not ITEM_PICTURES.has(effect):
 		return found
-	return texture_at(ITEM_FOLDER + ITEM_PICTURES[effect] + ".png")
+	return texture_at(ItemClassifier.ICON_FOLDER + ITEM_PICTURES[effect] + ".png")
 
 func texture_at(path: String) -> Texture2D:
 	if not _textures.has(path):
