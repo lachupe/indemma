@@ -383,10 +383,7 @@ func run() -> void:
 		print("PASS: typed commands, bindings, the keypad slot, Escape's three Commands, prompts and profiles")
 	end_test(1 if failed else 0)
 
-## The room info panel and the Log (compact Log view and the Main transcript) let the mouse through where they show
-## nothing to take it -- below the last line, around the words, the description that cannot be selected -- and
-## keep it over their rows, their scroll bar and their buttons; a wheel over a Log that can scroll scrolls it, at its
-## end too (FIX.23).
+## No play key acts before a character is in: the login screen has no use for them (FIX.1976).
 func login_keeps_play_keys_away() -> void:
 	typed("#bind F11=look")
 	app.hud.gate.set_in_game(false)
@@ -411,6 +408,10 @@ func login_keeps_play_keys_away() -> void:
 	typed("#unbind F11")
 	link.sent.clear()
 
+## The room info panel and the Log (compact Log view and the Main transcript) let the mouse through where they show
+## nothing to take it -- below the last line, around the words, the description that cannot be selected -- and
+## keep it over their rows, their scroll bar and their buttons; a wheel over a Log that can scroll scrolls it, at its
+## end too (FIX.23).
 func panels_pass_the_mouse() -> void:
 	var hud: Hud = app.hud
 	var console: ConsolePanel = app.console
