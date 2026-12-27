@@ -149,9 +149,9 @@ static func outer_side(catalogue: MapCatalogue, id: String, side: int) -> bool:
 		return false
 	var finishes: Dictionary = BuildingIndex.resolved(catalogue, "finishes")
 	for key: String in pieces.keys_along(BakedEdges.of(catalogue), catalogue.layout, id, side):
-		if Array(SidePieces.rooms_of(key)).any(func(other: String) -> bool: return other != id and finishes.has(other)):
-			return false
-	return true
+		if not Array(SidePieces.rooms_of(key)).any(func(other: String) -> bool: return other != id and finishes.has(other)):
+			return true
+	return false
 
 static func house_parts(finish: Dictionary, side: int, outer: bool, cells: Vector2) -> Array[Dictionary]:
 	var half: float = Grid.SIZE / 2.0
