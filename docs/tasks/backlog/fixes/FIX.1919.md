@@ -57,3 +57,7 @@ Cured on fix/prop-numbers-1227 @ 7b7655312a9345427ba62573a0df951791b75d84: a cou
 ## Note 2026-12-27
 
 After review HOLD at 7b7655312a: a placed set is all that stands, arranged kinds stand at most 12, the way rule covers arranged kinds only and has a wiring test. 171 pairs gain 402 pieces; 30 placed sets stay short of their number as on main (37818 columns 6 of 20), a follow-up if the set should grow.
+
+## Note 2026-12-27
+
+Judged tip de7f2b8c51f0579ac63eb19151e873b3582f1e99 (supersedes 7b7655312a): 171 pairs gain 402 pieces, 1438 to 1836; gate --landing passed. The 37818 after picture in storage is from the held version.
