@@ -114,3 +114,7 @@ Replay the captured view and the return approach on the candidate build. Record 
 ## Handoff / resume
 
 Filed from the 27 December reports. No runtime verification yet.
+
+## Cause 2026-12-27
+
+North at 1384 is a known open exit to 100528. The hand row for space:within-a-rocky-passage says look none (MAPEDIT.128: no entrance model over the deck), and layout_placement.py:635 turns that into nothing drawn outside at all. Cure: tell 'no model' from 'nothing outside' and give the side its dark opening in the abutment (FIX.904). Needs a bake. 13 other known-open portals share the row value and are read one by one.
