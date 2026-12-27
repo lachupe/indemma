@@ -1063,7 +1063,7 @@ static func storey_openings(catalogue: MapCatalogue, room: String) -> Array[AABB
 		return openings
 	var dims := catalogue.layout.dims_of(room) if catalogue.layout != null else Vector2.ONE
 	for side: String in Grid.SIDES:
-		var face := HouseDoor.known_face(catalogue, room, side)
+		var face := HouseDoor.drawn_face(catalogue, room, side)
 		var window := TypedRead.dict(face, "window")
 		var size := Vector2(TypedRead.num(window, "width"), TypedRead.num(window, "height"))
 		if size.x > 0.0 and size.y > 0.0:

@@ -150,19 +150,28 @@ def open_side_mask(shape, box, plates, sides):
 
 
 def near_water(wet, reach=None):
-    """Bool: the points within `reach` units (default BANK_REACH) of water, a square window of the reach's points about each wet point."""
-    near = np.asarray(wet, bool).copy()
-    for _ in range(int(np.floor((V.BANK_REACH if reach is None else reach) / V.POINT_UNITS + 1e-6))):
-        grown = near.copy()
-        grown[1:] |= near[:-1]
-        grown[:-1] |= near[1:]
-        grown[:, 1:] |= near[:, :-1]
-        grown[:, :-1] |= near[:, 1:]
-        near = grown
-    return near
+    """Bool: the points within `reach` units (default BANK_REACH) of water, a square window of the reach's points about each wet point.
+    Worked per run of rows and columns within the reach of water (column_runs())."""
+    wet = np.asarray(wet, bool)
+    radius = int(math.floor((V.BANK_REACH if reach is None else reach) / V.POINT_UNITS + 1e-6))
+    if radius <= 0 or not wet.any():
+        return wet.copy()
+    out = np.zeros(wet.shape, bool)
+    for r0, r1 in column_runs(wet.any(axis=1), radius):
+        for c0, c1 in column_runs(wet[r0:r1].any(axis=0), radius):
+            near = wet[r0:r1, c0:c1].copy()
+            for _ in range(radius):
+                grown = near.copy()
+                grown[1:] |= near[:-1]
+                grown[:-1] |= near[1:]
+                grown[:, 1:] |= near[:, :-1]
+                grown[:, :-1] |= near[:, 1:]
+                near = grown
+            out[r0:r1, c0:c1] = near
+    return out
 
 
-def core_hold(shape, cores, wet):
+def core_hold(shape, cores, wet, near=None):
     """Bool: the points of the rooms' flat `cores` ([i0, i1, j0, j1]) the bank pass leaves: a core off the water's reach is held whole; within it
     only the core's inner points (the core without its outer ring of points: where the room's floor is read) stay, so the core's rim beside water
     yields to the bank rule as a plate's stand does (q2 of 2026-11-03: 707's cabin core stood 1.6 under its pond, 112 R1 points)."""
@@ -171,7 +180,7 @@ def core_hold(shape, cores, wet):
     for i0, i1, j0, j1 in cores:
         whole[max(j0, 0):j1, max(i0, 0):i1] = True
         inner[max(j0 + 1, 0):max(j1 - 1, 0), max(i0 + 1, 0):max(i1 - 1, 0)] = True
-    return (whole & ~near_water(wet)) | inner
+    return (whole & ~(near_water(wet) if near is None else near)) | inner
 
 
 def stand_hold(shape, box, plates, cores, wet, per_cell):
@@ -181,8 +190,9 @@ def stand_hold(shape, box, plates, cores, wet, per_cell):
     middles (they read their floors, R9) stay held wherever they are; the flat `cores` likewise, but for their outer ring of points within the
     reach (core_hold())."""
     from bake.land import pits
+    near = near_water(wet)
     middles = {k: {"c": p["c"], "rim": [2.0]} for k, p in plates.items()}
-    return (pits.held_mask(shape, box, plates, (), None, per_cell) & ~near_water(wet)) | pits.held_mask(shape, box, middles, (), None, per_cell) | core_hold(shape, cores, wet)
+    return (pits.held_mask(shape, box, plates, (), None, per_cell) & ~near) | pits.held_mask(shape, box, middles, (), None, per_cell) | core_hold(shape, cores, wet, near)
 
 
 def settle(land, final, sheet, held, passes=3, gentle=(), away=None, pieces=None):
