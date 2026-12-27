@@ -103,7 +103,8 @@ static func _falls_through(layout: MapLayout, frame: StringName, column: Vector2
 	for level: int in range(storey, top + 1):
 		var rooms: Array = layout.rooms_at(frame, Vector3i(column.x, column.y, level))
 		if not rooms.is_empty():
-			return rooms.all(func(id: Variant) -> bool: return layout.deathtrap(str(id)))
+			return rooms.all(func(id: Variant) -> bool: return layout.deathtrap(str(id)) \
+				and BakedRooms.look_sky(layout.catalogue(), str(id)) == BakedRooms.UNDERGROUND)
 	return false
 
 static func highest_storey(layout: MapLayout, frame: StringName) -> int:

@@ -40,7 +40,7 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, exits: Dictionary, 
 ## The rooms of one made-up cave, by a prefix, as cells of its own frame: a top storey of two rooms and a fall, a
 ## middle one of two rooms and a fall, a bottom one of four rooms, the third with nothing over it (rock), the fourth
 ## under the two falls (the floor of the shaft).
-const CELLS: Dictionary = {"T1": [0, 0, 0], "T2": [1, 0, 0], "TD": [0, 1, 0], "TE": [1, 1, 0], "M1": [0, 0, -1], "M2": [1, 0, -1], "MD": [0, 1, -1],
+const CELLS: Dictionary = {"T1": [0, 0, 0], "T2": [1, 0, 0], "TD": [0, 1, 0], "TE": [1, 1, 0], "TF": [4, 4, 0], "M1": [0, 0, -1], "M2": [1, 0, -1], "MD": [0, 1, -1],
 	"B1": [0, 0, -2], "B2": [1, 0, -2], "B3": [2, 0, -2],
 	"B4": [0, 1, -2]}
 
@@ -57,14 +57,16 @@ func made_up_map() -> MapCatalogue:
 		var base := Vector3i(10, 0 if space == "shaft" else 20, 0)
 		var road: String = "1" if space == "shaft" else "2"
 		var ways: Dictionary = {
-			"T1": {"west": road, "east": p + "T2", "north": p + "TD"}, "T2": {"west": p + "T1", "down": p + "M2"}, "TD": {}, "TE": {},
+			"T1": {"west": road, "east": p + "T2", "north": p + "TD"}, "T2": {"west": p + "T1", "down": p + "M2"}, "TD": {}, "TE": {}, "TF": {},
 			"M1": {"east": p + "M2", "down": p + "B1", "north": p + "MD"}, "M2": {"west": p + "M1", "up": p + "T2"}, "MD": {},
 			"B1": {"up": p + "M1", "east": p + "B2", "north": p + "B4"}, "B2": {"west": p + "B1", "east": p + "B3"}, "B3": {"west": p + "B2"},
 			"B4": {"south": p + "B1"}}
 		var rooms: Array[String] = []
 		for name: String in CELLS:
 			var at: Array = CELLS[name]
-			var fields: Dictionary = {"loadflag": ["DEATHTRAP"]} if name in ["TD", "MD", "TE"] else {}
+			var fields: Dictionary = {"loadflag": ["DEATHTRAP"]} if name in ["TD", "MD", "TE", "TF"] else {}
+			if name == "TF":
+				fields["terrain"] = ["MOUNTAINS"]
 			add_room(map, p + name, base + Vector3i(at[0], at[1], at[2]), ways[name], "%s %s" % [space, name], fields)
 			positions[p + name] = {"local": {"space": space, "at": at, "origin": "hand"}}
 			rooms.append(p + name)
@@ -125,19 +127,6 @@ func run() -> void:
 	check(StoreyRead.below_shown(layout, &"shaft") and not StoreyRead.below_shown(layout, &"cave") and not StoreyRead.below_shown(layout, MapLayout.WORLD),
 		"The shaft shows what lies below; the cave and the world do not")
 	check(StoreyRead.lowest_storey(layout, &"shaft") == bottom, "The shaft's lowest storey is its bottom's (%d)" % bottom)
-	var fall: Vector3i = layout.cell_of("s-TD")
-	var well: Vector3i = layout.cell_of("s-TE")
-	var on_top: Array[Vector2i] = StoreyRead.shaft_cells(layout, &"shaft", top)
-	check(on_top.size() == 2 and on_top.has(Vector2i(fall.x, fall.y)) and on_top.has(Vector2i(well.x, well.y)),
-		"The falls' cells stand open on their own storey")
-	check(StoreyRead.shaft_cells(layout, &"shaft", top - 1).has(Vector2i(well.x, well.y)),
-		"and on the storey under a fall where no room stands")
-	check(not StoreyRead.shaft_cells(layout, &"shaft", bottom).has(Vector2i(fall.x, fall.y)),
-		"but not on the storey of the room one falls onto")
-	check(StoreyRead.shaft_cells(layout, &"cave", top).is_empty(), "A cave that does not show what lies below keeps its rock over a fall")
-	var cut: Array[Dictionary] = ChimneyLevels.holes_for(map, &"shaft", top, Vector3i.ZERO)
-	check(cut.size() == 2 and cut.all(func(hole: Dictionary) -> bool: return bool(hole.get("void", false))),
-		"The rock round the shaft is cut open over each fall: %d" % cut.size())
 
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
@@ -148,6 +137,22 @@ func run() -> void:
 	app.catalogue = map
 	app.overlay = overlay
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	var fall: Vector3i = layout.cell_of("s-TD")
+	var well: Vector3i = layout.cell_of("s-TE")
+	var on_top: Array[Vector2i] = StoreyRead.shaft_cells(layout, &"shaft", top)
+	check(on_top.size() == 2 and on_top.has(Vector2i(fall.x, fall.y)) and on_top.has(Vector2i(well.x, well.y)),
+		"The falls' cells stand open on their own storey")
+	check(StoreyRead.shaft_cells(layout, &"shaft", top - 1).has(Vector2i(well.x, well.y)),
+		"and on the storey under a fall where no room stands")
+	check(not StoreyRead.shaft_cells(layout, &"shaft", bottom).has(Vector2i(fall.x, fall.y)),
+		"but not on the storey of the room one falls onto")
+	var cliff: Vector3i = layout.cell_of("s-TF")
+	check(BakedRooms.look_sky(map, "s-TF") == BakedRooms.OPEN and not on_top.has(Vector2i(cliff.x, cliff.y)),
+		"A fall under the open sky is no shaft: the land there stays whole")
+	check(StoreyRead.shaft_cells(layout, &"cave", top).is_empty(), "A cave that does not show what lies below keeps its rock over a fall")
+	var cut: Array[Dictionary] = ChimneyLevels.holes_for(map, &"shaft", top, Vector3i.ZERO)
+	check(cut.size() == 2 and cut.all(func(hole: Dictionary) -> bool: return bool(hole.get("void", false))),
+		"The rock round the shaft is cut open over each fall: %d" % cut.size())
 	map.set_meta(BakedEdges.HELD, BakedEdges.new())
 	map.set_meta(&"way_records", WayRecords.new())
 	app.window.configure(map, overlay, "s-T1")
