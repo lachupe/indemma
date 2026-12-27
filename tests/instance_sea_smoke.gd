@@ -35,7 +35,6 @@ var app: Node3D
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
-	InstanceSurround.threaded = false
 	check_builder()
 	check_nearest_sea()
 	check_words()
@@ -46,7 +45,6 @@ func run() -> void:
 			map_path = argument.trim_prefix("--map=")
 	if not map_path.is_empty():
 		await check_map(map_path)
-	InstanceSurround.threaded = true
 	print("Instance sea smoke: %s" % ("FAIL" if failed else "ok"))
 	end_test(1 if failed else 0)
 

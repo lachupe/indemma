@@ -6,6 +6,18 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-27 — The distant mallorn tree shader now works on Compatibility.
+
+## 2026-12-27 — Nearby terrain draws with fewer texture reads, especially on rock and along roads.
+
+## 2026-12-27 — People no longer stand inside the rocks at the sides of a room.
+
+## 2026-12-27 — Cave torches beside passages hang on the rock wall instead of inside it, and none float in open passages.
+
+## 2026-12-27 — Walls and other pieces seen from farther away no longer show dark slashes and smeared patches of their texture.
+
+## 2026-12-27 — Walking updates the room list once per move.
+
 ## 2026-12-27 — People in outdoor rooms now really stand on the measured ground, off ledges and steep rock.
 
 ## 2026-12-27 — Crowd placement reuses doorway positions and the room transform while checking floor spots.
@@ -285,15 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-27 — Doorways from stone halls down into lower caverns are open again instead of filled with rock.
 
 ## 2026-12-27 — Fallen trees the words put on a stream's banks now lie there, on dry ground.
-
-## 2026-12-27 — Doorways from stone halls down into lower caverns are open again instead of filled with rock.
-
-## 2026-12-27 — Natural rock bridges are the land's own rock.
-
-## 2026-12-27 — The natural rock arch over the Bruinen and the natural bridge to nowhere are bare rock, no longer paved stone bridges.
-
-## 2026-12-27 — Doorways from stone halls down into lower caverns are open again instead of filled with rock.
-
-## 2026-12-27 — Natural rock bridges are the land's own rock, and their ends go into the banks instead of standing torn above them.
-
-## 2026-12-27 — Doorways from stone halls down into lower caverns are open again instead of filled with rock.

@@ -217,8 +217,10 @@ func show_inside(node: Node3D) -> void:
 	if layer != null:
 		layer.visible = _inside
 
-func cut_holes(views: Dictionary, here: Vector3) -> void:
-	var seen: Array = [views.size(), _shown, _materials.size()]
+func cut_holes(views: Dictionary, here: Vector3, map: MapCatalogue, views_serial: int) -> void:
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
+	var asked: Array = [map.get_instance_id(), policy.enabled, policy.map_revision] if policy != null else []
+	var seen: Array = [views_serial, views.size(), _shown, _materials.size(), asked]
 	if seen == _holes_for:
 		return
 	_holes_for = seen.duplicate(true)
@@ -227,7 +229,7 @@ func cut_holes(views: Dictionary, here: Vector3) -> void:
 		var view: MapRoomView = views[key] as MapRoomView
 		if view == null or not view.is_inside_tree() or file == null or not file.owns(view.id) or not view.anchors.has("exit:down"):
 			continue
-		if view.room_build != null and DiscoveryPolicy.of(view.room_build.catalogue).way_unknown(view.room_build.catalogue, view.id, "down"):
+		if policy == null or not map.room_table.has(view.id) or policy.way_unknown(map, view.id, "down"):
 			continue
 		var anchor: Dictionary = view.anchors["exit:down"]
 		if not WayShape.has_down_opening(anchor):
