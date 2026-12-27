@@ -10,12 +10,13 @@ verification: {"measurement": "Check exact ordered target parity and total prepa
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Compare exact_for for duplicated names, keyword conflicts, labels, departures, reordered or retyped people and missing names."
 deep_check: "Compare room list work at increasing population sizes with identical target strings."
-stage: "in-progress"
-branch: "perf/251-people-1227"
-worktree: "mume3d-perf251-1227"
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf251-1227", "branch": "perf/251-people-1227", "started": "2026-12-27T00:41:19Z"}
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 review: {"reviewer": "review251", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "c7fdde914b33", "verdict": "land", "check": ["exact_target_smoke", "room_card_smoke"], "measured": "Mean us per list over 16 runs on Arch, single vs batch by occupancy. 1 person 19.5 vs 20.2, 8 people 562.5 vs 103.7, 24 people 2999.4 vs 192.2. Same targets and entries.", "remaining": "Online laptop effect unmeasured.", "source": "<storage>/topics/runtime-review-1227/review251.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "handed-over"
+branch: "perf/251-people-1227@c7fdde914b"
+worktree: "mume3d-perf251-1227"
+stage_note: "RoomChars and InfoBar. Land after FIX.1942 crowd placement and before PERF.253 roster refresh batching. Landing checks green. Laptop frame-time effect unmeasured."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf251-1227", "branch": "perf/251-people-1227@c7fdde914b", "started": "2026-12-27T01:20:51Z"}
 ---
 
 # PERF.251 — Build exact person targets once per room list, in room order
