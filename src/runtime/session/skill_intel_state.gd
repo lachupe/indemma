@@ -148,6 +148,8 @@ func feed_terminal(text: String, go_ahead: bool = false) -> void:
 		var raw: String = lines[index]
 		var trimmed: String = raw.strip_edges()
 		if trimmed.is_empty():
+			if _mode in [QUESTS, ACHIEVEMENTS] and index < lines.size() - 1:
+				_buf.append(raw)
 			continue
 		if not custom_pattern.is_empty() and trimmed.to_lower().contains(custom_pattern.to_lower()):
 			var custom_entry: Dictionary = custom_feed.push({

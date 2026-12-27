@@ -124,9 +124,10 @@ func people_listed() -> void:
 	check(window.active_tab == "quests" and window.text_views["quests"].text.contains("Find the ring") and window.text_views["quests"].text.contains("\n"),
 		"quests has its own tab and stands as MUME wrote it")
 	intel.note_command("achievements")
-	intel.feed_terminal("Achievements:\n  Walker\n", false)
+	intel.feed_terminal("Achievements:\n", false)
+	intel.feed_terminal("\n  Walker\n", false)
 	intel.feed_terminal("o HP:Fine>", true)
-	check(window.active_tab == "achievements" and window.text_views["achievements"].text.contains("Walker"), "achievements has its own tab")
+	check(window.active_tab == "achievements" and window.text_views["achievements"].text == "Achievements:\n\n  Walker", "achievements has its own tab")
 	var grouped: PackedStringArray = []
 	for group: String in SkillIntelWindow.TAB_GROUPS:
 		grouped.append_array(group.split(" "))

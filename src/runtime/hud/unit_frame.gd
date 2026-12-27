@@ -88,7 +88,6 @@ class Portrait extends "res://src/runtime/hud/avatar_portrait.gd":
 	func ground_style() -> StyleBox:
 		return HudStyle.soft_panel(HudStyle.ink(self, &"portrait"), 6, 0.0, 0.0)
 
-## Runs a Command as a Binding does: Callable(command: String) (CommandRunner.run); unset, the posture control is hidden.
 var run: Callable:
 	set(value):
 		run = value

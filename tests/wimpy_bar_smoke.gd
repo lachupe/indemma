@@ -1,19 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# FEAT.512 (the user's request of 2026-12-03: "clicking on HP bar should set wimpy to this level. there also needs to be a button
-# and bind to set wimpy to 999"), in the explorer with no map and a link that records what would go out:
-#   - the click's level: the share of the hit-point bar under the pointer times the full hit points, rounded;
-#   - a click (press and release at one point, no drag) anywhere on the hero's hit-point bar sends `change wimpy N` with
-#     that level once; the line keeps MUME's value until MUME's answer moves it there;
-#   - a press let go off the bar, or ended by a right click or Escape, sends nothing;
-#   - the typed Command `#change wimpy 999` sends `change wimpy 999`, and the bar marks a wimpy above the full hit
-#     points at its right end;
-#   - a key bound to the same Command (`#bind`) sends what the typed Command sends.
-#
-#   ./run.sh --headless --script tests/wimpy_bar_smoke.gd
-
-## Loaded before Hud is named (see tests/status_line_smoke.gd).
 const FIRST := preload("res://src/runtime/hud/target_bar.gd")
 
 const FLEE_AT_ONCE: String = "#change wimpy 999"
@@ -144,7 +131,6 @@ func run() -> void:
 			Input.parse_input_event(right_up)
 			await settle(1)
 
-	# The typed Command: sent as `change wimpy 999`; the line then stands at the bar's right end.
 	mark = link.sent.size()
 	app.commands.engine.run_typed(FLEE_AT_ONCE)
 	await settle(2)

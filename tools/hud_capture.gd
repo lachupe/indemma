@@ -77,7 +77,7 @@ func run() -> void:
 	var console: bool = HeadlessWorld.flag("console")
 	# Attached and driving for the pictures that send; otherwise a link that is not up, as an unconnected MumeLink is.
 	link = OfflineLink.new()
-	var attached: bool = fight or account or console or HeadlessWorld.flag("hud-refresh") or HeadlessWorld.flag("effects")
+	var attached: bool = fight or account or console or HeadlessWorld.flag("toolbox") or HeadlessWorld.flag("hud-refresh") or HeadlessWorld.flag("effects")
 	link.attached = attached
 	link.driving = attached
 	app.link.free()
@@ -103,6 +103,10 @@ func run() -> void:
 	var vitals: CharVitals = app.vitals
 	var frame: UnitFrame = app.hud.frame
 	frame.set_profile(HeadlessWorld.argument("race", "man"), "Tester")
+	if HeadlessWorld.flag("toolbox"):
+		var complete: bool = await take_toolbox(app as MapExplorer)
+		quit(0 if complete else 1)
+		return
 	if HeadlessWorld.flag("hud-refresh"):
 		link.feed([ProtocolFrames.char_status_vars({"name": "Tester", "level": 10})])
 		link.feed([ProtocolFrames.char_vitals({"hp": 94, "maxhp": 120, "mana": 30, "maxmana": 60, "mp": 44, "maxmp": 44})])
@@ -610,3 +614,48 @@ func listed(names: Array) -> Array:
 	for name: Variant in names:
 		rows.append({"name": str(name), "source": "stat"})
 	return ProtocolFrames.char_affects(rows)
+
+func take_toolbox(world: MapExplorer) -> bool:
+	link.feed([[Protocol.MMAPPER_SESSION_STATE, {"role": "driving", "upstream": "connected", "game": "playing", "echo": true}]])
+	link.feed([ProtocolFrames.char_name("Tester"), ProtocolFrames.char_status_vars({"name": "Tester", "level": 10}),
+		ProtocolFrames.char_vitals({"hp": 94, "maxhp": 120, "mana": 30, "maxmana": 60, "mp": 44, "maxmp": 44, "position": "standing"})])
+	await wait_for_loading()
+	var solo: Array = [{"id": 1, "name": "Tester", "type": "you", "mapid": 100}]
+	var group: Array = solo + [
+		{"id": 2, "name": "Alder", "type": "ally", "mapid": 100, "hp": 80, "maxhp": 100, "mana": 50, "maxmana": 80, "mp": 90, "maxmp": 100},
+		{"id": 3, "name": "Birch", "type": "ally", "mapid": 100, "hp": 60, "maxhp": 100, "mana": 40, "maxmana": 80, "mp": 75, "maxmp": 100}]
+	var replies: Dictionary[String, String] = {
+		"who": "Players\n-------\n      Alder the Wanderer\n      Birch the Smith\n      Tester\n\n3 allies and visible Ainur on.",
+		"quests": "Quests:\n\n  Return the key.\n  Find the lost traveller."
+	}
+	for size: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		root.size = size
+		var prefix: String = "toolbox-%dx%d-" % [size.x, size.y]
+		link.feed([ProtocolFrames.group_set(solo)])
+		if not await save_toolbox(prefix + "solo", size):
+			return false
+		link.feed([ProtocolFrames.group_set(group)])
+		if not await save_toolbox(prefix + "group", size):
+			return false
+		for command: String in replies:
+			var button: Button = world.hud.toolbox.button_of(StringName("toolbox." + command))
+			link.sent.clear()
+			button.pressed.emit()
+			if link.sent != [command]:
+				push_error("Toolbox button %s sent %s" % [command, link.sent])
+				return false
+			link.terminal_output.emit(replies[command] + "\no HP:Fine>", "mud", true)
+			if not await save_toolbox(prefix + command, size):
+				return false
+			button.pressed.emit()
+	return true
+
+func save_toolbox(label: String, expected: Vector2i) -> bool:
+	for i: int in range(10):
+		await process_frame
+	await RenderingServer.frame_post_draw
+	var image: Image = root.get_texture().get_image()
+	if image.get_size() != expected or image.save_png(out.path_join(label + ".png")) != OK:
+		push_error("Failed to save %s at %s" % [label, expected])
+		return false
+	return true
