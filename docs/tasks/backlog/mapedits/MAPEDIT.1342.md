@@ -14,7 +14,7 @@ branch: "claude/mapedit-rock-1227-6ebb1b"
 worktree: "dreamy-mclean-8271e7"
 assignment: {"session": "6403b04e-c62a-49a2-ae8c-4093629084d1", "name": "Map edits: rock overhang 111518, Animal Pen 8343", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "dreamy-mclean-8271e7", "branch": "claude/mapedit-rock-1227-6ebb1b", "started": "2026-12-27T19:24:30Z"}
 implementers: ["6403b04e-c62a-49a2-ae8c-4093629084d1", "98eadd96-ad25-5797-8023-ee0843e66119", "Map edits: rock overhang 111518, Animal Pen 8343", "Mapedits", "Tickets Verification", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
-review: {"reviewer": "indemma-reviewer-ac171a76", "model": "opus", "day": "2026-12-28", "sha": "98fd3333d699", "verdict": "land", "check": ["test_hand_face_lines.py", "exact_hand_smoke"], "remaining": "Pictures after the next bake", "source": "review-941-pen-land.md", "topic": {}, "recorded_by": "6403b04e-c62a-49a2-ae8c-4093629084d1"}
+review: {"reviewer": "indemma-reviewer-ac171a76", "model": "opus", "day": "2026-12-28", "sha": "30a16fe59c72", "verdict": "land", "check": ["test_hand_face_lines.py", "exact_hand_smoke"], "remaining": "Pictures after the next bake", "source": "review-941-pen-land.md", "topic": {}, "recorded_by": "6403b04e-c62a-49a2-ae8c-4093629084d1"}
 ---
 
 # MAPEDIT.1342 — a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me?
@@ -212,3 +212,15 @@ Pictures:
 ## After the bake
 
 Built at 98fd3333d6. Only the bake shows the slab, the cliff and the cleared valley. Look at: `#view slabS:111518:eyes:180`, `#view slab0:111518:orbit:0:0.6:35`, `#view slab180:111518:orbit:180:0.6:35`, `#view valleyN:111657:eyes:0`, `#view valley0:111657:orbit:0:0.6:35`, `#view valley659:111659:orbit:0:0.6:35`. Check: a rugged slab juts over a clear drop, seen from its south edge and from the valley below, with burned trunks and no trees in the valley.
+
+## Independent review 2026-12-28 · 30a16fe59c72 · indemma-reviewer-ac171a76
+
+- reviewer: indemma-reviewer-ac171a76
+- model: opus
+- day: 2026-12-28
+- sha: 30a16fe59c72
+- verdict: land
+- check: test_hand_face_lines.py, exact_hand_smoke
+- remaining: Pictures after the next bake
+- source: review-941-pen-land.md
+- recorded_by: 6403b04e-c62a-49a2-ae8c-4093629084d1
