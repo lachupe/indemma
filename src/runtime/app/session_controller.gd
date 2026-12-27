@@ -216,6 +216,8 @@ func setup_link() -> void:
 	if readers.skill_intel != null:
 		ports.ui.add_node(readers.skill_intel)
 		important_log.held_for_info = readers.skill_intel.holds
+		readers.skill_intel.people_read.connect(func(list: PlayerList, _source: String) -> void:
+			commands.note_people(list.names()))
 	if readers.track != null:
 		ports.ui.add_node(readers.track)
 		readers.track.listen(ports.session.link_now())
