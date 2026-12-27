@@ -19,8 +19,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import native_store as ns  # noqa: E402
-from delta import TAG  # noqa: E402
 import service_addresses  # noqa: E402
+from delta import TAG  # noqa: E402
 
 GODOT = "4.7.2"
 TEMPLATE = "macos_template.app/Contents/MacOS/godot_macos_release.universal"

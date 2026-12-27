@@ -48,9 +48,9 @@ def fetch_url(url):
     except urllib.error.HTTPError as error:
         if error.code == 404:
             return None
-        raise Refused(f"publish.py: reading {url} failed: HTTP {error.code}")
+        raise Refused(f"publish.py: reading {url} failed: HTTP {error.code}") from None
     except urllib.error.URLError as error:
-        raise Refused(f"publish.py: reading {url} failed: {error.reason}")
+        raise Refused(f"publish.py: reading {url} failed: {error.reason}") from None
 
 
 class Release:
@@ -216,7 +216,7 @@ def lock(path):
         fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
         handle.close()
-        raise Refused(f"publish.py: another publish holds {path}")
+        raise Refused(f"publish.py: another publish holds {path}") from None
     return handle
 
 
