@@ -12,10 +12,10 @@ fast_check: "Focused regression tests comparing results and work counts."
 deep_check: "Compare the same online route and exclusive frame timings on the laptop."
 review: {"reviewer": "review255", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "cea2fae40a2e", "verdict": "land", "check": ["room_card_smoke"], "measured": "Paired run on Arch, roster rebuilds per mapped move 4 to 1, same-room reconfirmation 1 to 1, during peek 3 to 1. Immediate rows and visibility match.", "remaining": "Online laptop effect unmeasured.", "source": "<storage>/topics/runtime-review-1227/review255.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
-stage: "handed-over"
+stage: "baking"
 branch: "perf/255-roster-1227@cea2fae40a"
 worktree: "mume3d-perf255-1227"
-stage_note: "Standalone pre-nb2 per f66680a0ca8c. If PERF.253 lands too keep its deferred mob_db.changed listener, retain PERF.255 UI context dispatch elsewhere. Room card fixture shows same 5 synthetic map errors on both sides. Landing checks green. Laptop frame-time effect unmeasured."
+stage_note: "package nr0935"
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf255-1227", "branch": "perf/255-roster-1227@cea2fae40a", "started": "2026-12-27T06:05:37Z"}
 ---
 

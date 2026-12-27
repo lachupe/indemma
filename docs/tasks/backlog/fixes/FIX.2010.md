@@ -12,10 +12,10 @@ fast_check: "python3 -m unittest tests.test_store_paths"
 deep_check: "python3 -m unittest tests.test_store_paths tests.test_quick_gate_cache"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "590b073247cb", "verdict": "land", "check": ["test_gate_retest.py"], "remaining": "none that blocks; the scan after a real bake landing not seen yet", "source": "storage/topics/bugfixing-1224b/review-independent-60.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/bugfixing-nobake-1227e@60b245105de838541e4051ca06c0c6c45f4d0860"
 worktree: "mume3d-bf-1782"
-stage_note: "Landing gate PASSED on this SHA (7 of 7 smokes, 26 of 26 Python, bake fresh); reviewed."
+stage_note: "package nr0935"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/bugfixing-nobake-1227e@60b245105de838541e4051ca06c0c6c45f4d0860", "started": "2026-12-27T07:55:39Z"}
 ---
 

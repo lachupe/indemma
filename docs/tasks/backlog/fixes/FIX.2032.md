@@ -12,10 +12,10 @@ fast_check: "Shader compilation and differential renderer preprocessing"
 deep_check: "Draw actual shaders on Compatibility via shader_compile_smoke@gl_compatibility"
 review: {"reviewer": "Independent Claude Opus 9fdc65b2", "model": "Claude Opus 5.6 high", "day": "2026-12-27", "sha": "007c987758", "verdict": "land", "check": ["shader_compile_smoke"], "measured": "Compatibility draw on 007c987758 went from two errors to 76 shaders drawn and 177 checks passed. Gate 2/2.", "source": "storage/perf/near-terrain-1227/tree-review.md", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
 implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
-stage: "handed-over"
+stage: "baking"
 branch: "perf/near-terrain-1227@007c987758"
 worktree: "mume3d-near-terrain-1227"
-stage_note: "Compatibility rerun 76 drawn and 177 checks passed. Gate 2/2. Tree atlas reference 5 visibility differences of 2594328 samples."
+stage_note: "package nr0935"
 assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-near-terrain-1227", "branch": "perf/near-terrain-1227@007c987758", "started": "2026-12-27T08:22:40Z"}
 ---
 

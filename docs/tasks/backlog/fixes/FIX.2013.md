@@ -12,10 +12,10 @@ topic_plan: "self"
 fast_check: "edge_faces_discovery_smoke"
 deep_check: "landing gate with town_sides_smoke"
 implementers: ["Performance", "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/2013-value-empty-1227@433024820b7e93818acedee59bed21c55aa9788a"
 worktree: "mume3d"
-stage_note: "Gate 9/9 on this SHA (cached from a4b0941020, the reviewed commit with the same tree), 19 Python modules, handover_check ok. Last commit is empty: written reasons for the bake twins. Runtime code only, no bake."
+stage_note: "package nr0935"
 assignment: {"session": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "name": "Performance", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/2013-value-empty-1227@433024820b7e93818acedee59bed21c55aa9788a", "started": "2026-12-27T08:00:12Z"}
 ---
 
