@@ -24,7 +24,17 @@ static func settle(panel: Control, replace: Callable) -> void:
 	panel.size = extent
 
 static func inside(panel: Control, corner: Vector2, extent: Vector2) -> Vector2:
-	var bounds: Rect2 = bounds_of(panel)
+	return inside_bounds(bounds_of(panel), corner, extent)
+
+static func inside_block(panel: Control, corner: Vector2, extent: Vector2) -> Vector2:
+	var board: Hud = WindowPlace.hud_of(panel)
+	if board == null or board.screen == Vector2.ZERO:
+		return inside(panel, corner, extent)
+	var at: Vector2 = inside_bounds(Rect2(Vector2.ZERO, board.screen), corner, extent)
+	at.x = maxf(at.x, ceilf(board.block_left(at.y, at.y + extent.y)))
+	return at
+
+static func inside_bounds(bounds: Rect2, corner: Vector2, extent: Vector2) -> Vector2:
 	return corner.clamp(bounds.position, (bounds.end - extent).max(bounds.position)).round()
 
 static func adopt(panel: Control, replace: Callable) -> void:

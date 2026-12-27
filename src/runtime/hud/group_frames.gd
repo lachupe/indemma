@@ -1227,7 +1227,7 @@ func drop_card(point: Vector2) -> void:
 		return
 	pointer_at = point
 	var onto: int = card_under_pointer()
-	var corner: Vector2 = WindowFrame.inside(self, held_corner + pointer_at - held_at, size)
+	var corner: Vector2 = WindowFrame.inside_block(self, held_corner + pointer_at - held_at, size)
 	let_go()
 	if onto != 0:
 		view.reorder(str(state.member_of(id).get("name", "")), str(state.member_of(onto).get("name", "")))
@@ -1281,11 +1281,11 @@ func lift_card(by: Vector2, over: int) -> void:
 
 func stand() -> void:
 	if dragging and card_under_pointer() == 0:
-		position = WindowFrame.inside(self, held_corner + pointer_at - held_at, size)
+		position = WindowFrame.inside_block(self, held_corner + pointer_at - held_at, size)
 	elif dragging:
 		position = held_corner
 	elif WindowFrame.kept(self):
-		position = WindowFrame.inside(self, WindowFrame.rect_of(self).position, size)
+		position = WindowFrame.inside_block(self, WindowFrame.rect_of(self).position, size)
 	else:
 		position = home
 
