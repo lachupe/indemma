@@ -130,13 +130,22 @@ static func views_across(view: MapRoomView, side: int) -> Array[MapRoomView]:
 			found.append(other)
 	return found
 
+static func edge_key(view: MapRoomView, side: int) -> String:
+	var window: Node = view.get_parent()
+	var catalogue: MapCatalogue = window.get("catalogue") as MapCatalogue if window != null else null
+	var ways: BakedEdges = BakedEdges.of(catalogue) if catalogue != null else null
+	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
+	return pieces.key_of(ways, view.id, side) if pieces != null else ""
+
 static func door_parts(view: MapRoomView, direction: String) -> Array[MeshInstance3D]:
 	var faces: Array = [[view, direction]]
 	var side: int = Grid.SIDES.find(direction)
-	if side >= 0:
-		var back: String = Grid.SIDES[(side + 2) % 4]
+	var edge: String = edge_key(view, side) if side >= 0 else ""
+	if not edge.is_empty():
+		var back: int = (side + 2) % 4
 		for other: MapRoomView in views_across(view, side):
-			faces.append([other, back])
+			if edge_key(other, back) == edge:
+				faces.append([other, Grid.SIDES[back]])
 	var parts: Array[MeshInstance3D] = []
 	for face: Array in faces:
 		var at: MapRoomView = face[0]

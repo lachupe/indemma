@@ -2,7 +2,7 @@
 extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
-const PLACES: Array[String] = ["123242", "123232", "123241"]
+const PLACES: Array[String] = ["123242", "123232", "123241", "10341"]
 
 var app: MapExplorer
 
@@ -45,6 +45,10 @@ func run() -> void:
 			var own: Array[MeshInstance3D] = WayLid.door_parts(view, direction)
 			for other: MapRoomView in WayLid.views_across(view, side):
 				var across: Array[MeshInstance3D] = WayLid.door_parts(other, back)
+				if WayLid.edge_key(other, (side + 2) % 4) != WayLid.edge_key(view, side):
+					for part: MeshInstance3D in own:
+						check(not other.is_ancestor_of(part), "room %s %s takes no door part of room %s, whose %s side is another edge" % [id, direction, other.id, back])
+					continue
 				if across.is_empty():
 					continue
 				drawn += 1
@@ -52,4 +56,9 @@ func run() -> void:
 				for part: MeshInstance3D in across:
 					check(own.has(part), "room %s %s shows the same door part %s as room %s %s" % [id, direction, part.name, other.id, back])
 	check(drawn > 0, "one of the places has a door that is drawn")
+	app.navigator.confirm_room("123242", true)
+	if not await await_window(app.window):
+		end_test(1)
+		return
+	check(not WayLid.door_parts(app.window.view_of("123242"), "north").is_empty(), "the north gate of room 123242 is found")
 	end_test()
