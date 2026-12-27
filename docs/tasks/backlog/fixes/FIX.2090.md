@@ -5,16 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Status icons"
+owner: "Status icons: the scroll, and a wound that stays"
 verification: {"test": "effects_strip_smoke passes with its checks unchanged"}
 topic_plan: "self"
 fast_check: "effects_strip_smoke"
 deep_check: "landing gate"
-implementers: ["796d62fe-de2e-46c6-b48e-f342f1865d82", "Status icons"]
-stage: "in-progress"
-branch: "fix/hud-reds-1227"
+implementers: ["796d62fe-de2e-46c6-b48e-f342f1865d82", "Status icons", "Status icons: the scroll, and a wound that stays"]
+stage: "handed-over"
+branch: "fix/hud-reds-1227@6b38fdad32"
 worktree: "dreamy-mclean-8271e7"
-assignment: {"session": "796d62fe-de2e-46c6-b48e-f342f1865d82", "name": "Status icons", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "dreamy-mclean-8271e7", "branch": "fix/hud-reds-1227", "started": "2026-12-27T15:23:01Z"}
+stage_note: "hud_palette, effects_strip, tooltips, architecture, bottom_bars and group_frames smokes pass on the rented machine"
+assignment: {"session": "796d62fe-de2e-46c6-b48e-f342f1865d82", "name": "Status icons: the scroll, and a wound that stays", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "dreamy-mclean-8271e7", "branch": "fix/hud-reds-1227@6b38fdad32", "started": "2026-12-27T15:23:13Z"}
 ---
 
 # FIX.2090 — effects_strip_smoke: the fullest fight row check at 1280 is red on main
