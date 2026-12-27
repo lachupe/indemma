@@ -284,8 +284,6 @@ def records(reads, layout, w, laid, grounds=None):
 
 
 def way_records(layout, w, grounds):
-    map_layout.holes(layout, map_layout.WORLD)
-    ground_choice.land_room_ids(layout)
     space_nesting.nested_in(layout, map_layout.WORLD)
     grounds = grounds.asking(w, None)
     return piece_runner.compute("layout_grounds", [str(rid) for rid in layout.rooms], grounds.way_record)
