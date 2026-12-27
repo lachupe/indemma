@@ -108,3 +108,7 @@ Blockers / unverified: <explicit, or none>
 - remaining: timber heaps seen on the baked main
 - source: storage/topics/bugfixing-1224b/review-independent-66.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Pictures on main 27 Dec
+
+119035 north and south: the broken furniture is timber, no black rock heaps. (main 049c22b380, storage/topics/bugfixing-1224b/seen-close-3.png; seen by the session Bugfixing.)
