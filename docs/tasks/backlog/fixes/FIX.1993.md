@@ -105,7 +105,7 @@ Ingrove figures and scenery appear to scale differently at distance.
 
 ## Acceptance
 
-Compare the same figure against trees and a building at several camera distances from 9546. Check perspective and level transitions before changing scale.
+- Compare the same figure against trees and a building at several camera distances from 9546. Check perspective and level transitions before changing scale.
 
 ## Validation
 
