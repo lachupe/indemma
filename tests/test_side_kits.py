@@ -390,6 +390,26 @@ class LoneWallBesideHigherLand(unittest.TestCase):
                     self.assertTrue(10.0 - drop - 0.02 <= min(at)[0] <= 10.02, (u, at))
                     self.assertGreaterEqual(max(top for _, top in at), 14.0, (u, at))
 
+    def test_where_a_segment_stands_in_front_of_the_next_the_step_between_them_is_closed(self):
+        rooms = {"h": room(0, 0, "INDOORS")}
+        face = stone("building", "dwarven", built=False)
+        edges = [closed("h", s, kit_a=face, side_kit="dwarven", outside_kit="dwarven") for s in ("north", "east", "south", "west")]
+        _, result = laid(rooms, edges, ground_of(lambda X, Y: np.where((Y > CELL * 0.5) & (X > CELL * 0.2), 7.0, 10.0)))
+        walls = [p for p in result["pieces"]["h:north|"] if p.role == "kit_wall"]
+        along = [p for p in walls if abs(math.sin(p.yaw)) < 0.2]
+        cross = [p for p in walls if abs(math.cos(p.yaw)) < 0.2]
+        steps = 0
+        for a, b in itertools.product(along, along):
+            if abs(a.v) < 0.5 < abs(b.v) and abs(abs(a.u - b.u) - (a.ar + b.ar)) < 0.5:
+                steps += 1
+                joint = (a.u + b.u) / 2.0
+                low, high = max(a.z, b.z), min(a.z + a.h, b.z + b.h)
+                closing = [p for p in cross if abs(p.u - joint) < 0.5 and p.z <= low + 0.01 and p.z + p.h >= high - 0.01]
+                self.assertTrue(closing, (joint, low, high))
+                self.assertLessEqual(min(p.v - p.ar for p in closing), min(a.v, b.v))
+                self.assertGreaterEqual(max(p.v + p.ar for p in closing), max(a.v, b.v))
+        self.assertTrue(steps)
+
     def test_beside_a_higher_room_with_no_wall_of_its_own_it_stands_on_both_floors(self):
         rooms = {"h": room(0, 0, "INDOORS"), "n": room(0, 1)}
         face = stone("building", "dwarven", built=True)
