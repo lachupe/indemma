@@ -79,6 +79,32 @@ class HouseDrawersRules(unittest.TestCase):
         self.assertEqual(list(house_drawers.split(world, ["1"], plain, "orcish", set(), {"1"})), [("roof_older", ["1"])])
         self.assertEqual(list(house_drawers.split(world, ["1"], dict(plain, house={"model": "m"}), "mannish", set(), set())), [("roof_model", ["1"])])
 
+    def test_tent_needs_its_own_approach_and_fabric_walls(self):
+        rooms = {"a": {"text": "a hall . benches", "wall_look": "leather"},
+                 "b": {"text": "a store . hides", "wall_look": "canvas"},
+                 "road": {"text": "a fork . to the east, a leather tent stands in the grass."}}
+        world = type("World", (), {"rooms": rooms, "words": house_drawers.Baked.words})()
+        members = ["a", "b"]
+        roof = {"smial": False, "ways": [[(1, 0, 0), 0, "road", False, "a"]]}
+
+        def drawer():
+            return list(house_drawers.split(world, members, roof, "mannish", set(), set()))
+
+        self.assertEqual(drawer(), [("roof_stays", members)])
+        self.assertIn("tent", house_drawers.roof_reason(world, members, roof, "mannish"))
+        self.assertEqual(list(house_drawers.split(world, members, roof, "mannish", {"a"}, set())),
+                         [("kit_crown", ["a"]), ("roof_older", ["b"])])
+        self.assertEqual(list(house_drawers.split(world, members, roof, "mannish", set(), set(members))),
+                         [("roof_older", members)])
+        rooms["b"]["wall_look"] = "timber"
+        self.assertEqual(drawer(), [("roof_older", members)])
+        rooms["b"]["wall_look"] = "leather"
+        for other in ("a tent lies to the west.", "tents surround the road to the east.",
+                      "a tent stands nearby. the road runs east.", "a tent lies between east and west."):
+            with self.subTest(other=other):
+                rooms["road"]["text"] = "a fork . " + other
+                self.assertEqual(drawer(), [("roof_older", members)])
+
     def test_only_a_registered_drawn_plan_is_a_fitted_house(self):
         plan = "res://data/house_kit/plain/cottage.json"
         world = type("World", (), {"fitted": {plan}})()

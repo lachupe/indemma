@@ -9,13 +9,16 @@ import gzip
 import json
 import math
 import os
+import re
 import sys
 
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]
 
 import house_census  # noqa: E402
 
+from bake.layout_py.map_buildings import SIDES  # noqa: E402
 from bake.room_rules import model_doors  # noqa: E402
+from bake.room_rules.room_facts.look import CANVAS, LEATHER  # noqa: E402
 from bake.room_rules.side_records.kit_house import RUIN_NAMES  # noqa: E402
 from bake.shared import game_file  # noqa: E402
 from bake.shared import paths as store_paths
@@ -209,13 +212,29 @@ def roofs(world):
         frame = world.frame_of.get(key, "")
         for drawer, rooms in split(world, members, roof, people, kit | set(members) if lidded(cluster, world.lids) else kit, planned):
             sites = {cell for room, cell in zip(cluster["rooms"], cluster["cells"], strict=False) if room in rooms}
-            found.append(row(drawer, rooms[0], rooms, world, people, frame, len(sites), stay_reason(world, "", rooms, people) if drawer == "roof_stays" else ""))
+            reason = roof_reason(world, rooms, roof, people) if drawer == "roof_stays" else ""
+            found.append(row(drawer, rooms[0], rooms, world, people, frame, len(sites), reason))
     return found
 
 
 def fitted_plan(world, roof):
     model = (roof.get("house") or {}).get("model")
     return bool(model and roof.get("model_over") and model in world.fitted)
+
+
+def roof_reason(world, rooms, roof, people):
+    reason = stay_reason(world, "", rooms, people)
+    if reason or not all(world.rooms.get(room, {}).get("wall_look") in (CANVAS, LEATHER) for room in rooms):
+        return reason
+    for _, side, outside, _, inside in roof.get("ways", ()):
+        if inside not in rooms or outside not in world.rooms:
+            continue
+        toward = SIDES[(side + 2) % 4]
+        for sentence in re.split(r"[.!?]", world.words(outside)[1]):
+            words = set(re.findall(r"\b\w+\b", sentence.lower()))
+            if "tent" in words and words & house_census.COMPASS == {toward}:
+                return "tent at the entrance with hide or canvas walls"
+    return ""
 
 
 def split(world, members, roof, people, kit, planned):
@@ -229,7 +248,7 @@ def split(world, members, roof, people, kit, planned):
         yield ("kit_fitted" if fitted_plan(world, roof) else "roof_model"), rest
     elif roof["smial"]:
         yield "hobbit_hill", rest
-    elif not planned.issuperset(rest) and stay_reason(world, "", rest, people):
+    elif not planned.issuperset(rest) and roof_reason(world, rest, roof, people):
         yield "roof_stays", rest
     else:
         yield "roof_older", rest
