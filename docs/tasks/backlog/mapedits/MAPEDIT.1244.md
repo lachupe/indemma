@@ -132,3 +132,7 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1244/2026-12-27-17235-side-south.png
 - <keep>/finds/after-pictures/MAPEDIT.1244/2026-12-27-3144-side-west.png
 - <keep>/finds/after-pictures/MAPEDIT.1244/2026-12-27-17235-oblique.png
+
+## Picture check 2026-12-27, main e741f3eda2 (nb3 bake)
+
+s17235, o17235: no plank door stands in front of the southern house; the door is in its wall. Looks met; waits for the user's look. Pictures: <storage>/rented/results/main-1227-192236-1599902/.
