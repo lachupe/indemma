@@ -2401,13 +2401,17 @@
 			]
 		},
 		"stone_bowl_lamp": {
-			"_comment": "A glowing white stone bowl carved into the wall: Felak Baruk \"white stones, carved bowl-like into the wall, emitting a faint glow\". (the Blue Mountains halls, set 2 (FEAT.285, data/props/meshy_kits/bm-halls-1130.json)). By hand lines; the words' rule later.",
+			"_comment": "A glowing white stone bowl carved into the wall: Felak Baruk \"white stones, carved bowl-like into the wall, emitting a faint glow\". (the Blue Mountains halls, set 2 (FEAT.285, data/props/meshy_kits/bm-halls-1130.json)). By hand lines; the words' rule later. The bowl's glow is painted on: one that is out, broken or ruined is the halls' dark wall lantern.",
 			"place": "wall",
 			"footprint": 0.5,
 			"max": 3,
 			"pieces": [
 				{
 					"piece": "bmh_stone_bowl_lamp",
+					"any": [
+						"bmh_stone_bowl_lamp",
+						{"piece": "bmh_wall_lantern", "state": ["ruined", "broken", "out", "empty"]}
+					],
 					"height": 0.6,
 					"dy": 1.2
 				}
@@ -3114,10 +3118,14 @@
 					]
 				},
 				"smelting": {
-					"_comment": "By hand (the Blue Mountains crafts quarter (FEAT.285, data/props/meshy_kits/bm-crafts-1130.json): model bmc_smelting_pot)",
+					"_comment": "By hand (the Blue Mountains crafts quarter (FEAT.285, data/props/meshy_kits/bm-crafts-1130.json): model bmc_smelting_pot). Its molten metal is painted on: a cold, broken or ruined one is the black iron cauldron over dead ash (orc_cauldron).",
 					"pieces": [
 						{
 							"piece": "bmc_smelting_pot",
+							"any": [
+								"bmc_smelting_pot",
+								{"piece": "orc_cauldron", "state": ["ruined", "broken", "out", "empty"]}
+							],
 							"height": 1.6
 						}
 					]

@@ -216,6 +216,7 @@
 		"39": {
 			"name": "Rustic_Campfire",
 			"piece": "campfire",
+			"painted_light": false,
 			"what": "campfire: logs on a ring of stones"
 		},
 		"40": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
@@ -392,6 +393,7 @@
 		"74": {
 			"name": "Rustic_Lamp_Post",
 			"piece": "lamp_post",
+			"painted_light": false,
 			"what": "post with a chain and a hanging lantern"
 		}
 	},

@@ -651,6 +651,62 @@ class KitWalls(unittest.TestCase):
             for p in pieces[e["key"]]:
                 self.assertAlmostEqual(p.z, 4.6, delta=0.1, msg=e["key"])
 
+    def test_a_higher_room_that_stands_over_no_room_still_counts_for_the_walls_ground(self):
+        """FIX.1754: such a room is a step of the land, so a side below it keeps reading its floor and lays the course under it."""
+        rooms = {"low": {"rect": [200.0, 80.0, 201.0, 81.0], "floor": 0.0, "deck": 0},
+                 "step": {"rect": [201.0, 80.0, 202.0, 81.0], "floor": 4.6, "deck": 0}}
+        ground, _ = sf.side_grounds(rooms)
+        x, y = sp.plan_to_world([201.5, 80.5])
+        self.assertAlmostEqual(float(ground.of("low:east|").at(x, y)), 4.6, delta=0.01)
+
+    def test_a_room_a_deck_below_reads_its_own_floor_beside_the_higher_rooms_wall(self):
+        """FIX.1754: the higher room's floor spreads past its own rectangle to hold its walls up; read as the lower room's floor it hid the drop, and
+        no course was laid on the lower room's floor (Moria 96979 east)."""
+        table, facts = house_frame(floors={"h0r2": 4.6})
+        rooms = table["frames"][HOUSE]["rooms"]
+        rooms["under"] = rooms["h0r2"][:5] + [0.0] + rooms["h0r2"][6:]
+        facts["under"] = fact("INDOORS")
+        for row in rooms.values():
+            row.append("underground")
+        framed = laid(table, facts)
+        self.assertEqual(sf.failures(framed), [])
+        pieces = kit_pieces(framed)["h0r1:east|h0r2:west"]
+        self.assertTrue([p for p in pieces if p.role == "kit_lining" and p.z <= 0.5 and p.z + p.h >= 3.5],
+                        sorted({(p.role, round(p.z, 2), round(p.z + p.h, 2)) for p in pieces}))
+
+    def test_a_ways_arch_stands_on_the_floor_it_opens_from_over_the_course_below(self):
+        """FIX.1754: the lowered floors are the walls' own. The arch of a way over a drop stays on the higher floor: read on them it stood alone at
+        the foot of the lower course, its opening over its head unfilled."""
+        table, facts = house_frame(floors={"h0r2": 4.6})
+        rooms = table["frames"][HOUSE]["rooms"]
+        rooms["under"] = rooms["h0r2"][:5] + [0.0] + rooms["h0r2"][6:]
+        facts["under"] = fact("INDOORS")
+        for row in rooms.values():
+            row.append("underground")
+        way = next(e for e in table["edges"] if e["key"] == "h0r1:east|h0r2:west")
+        way.update(kind="opening", doorway={"piece": "gate", "file": "dungeonkit/gate"})
+        framed = laid(table, facts)
+        pieces = kit_pieces(framed)[way["key"]]
+        arch = [p for p in pieces if p.role in ("kit_door", "kit_mouth")]
+        self.assertEqual(len(arch), 1, sorted({p.role for p in pieces}))
+        self.assertAlmostEqual(arch[0].z, 4.6, delta=0.1)
+        self.assertTrue([p for p in pieces if p.role == "kit_wall" and p.z <= 0.5])
+
+    def test_a_higher_room_over_a_hall_reads_no_drop_to_the_hall_beside_a_room_on_its_own_floor(self):
+        """FIX.1754: a side between two rooms on one floor, each over a hall and on different decks, has no drop: the hall below the lower deck's room
+        is not that room's floor (Angmar 102815 east got a course and its door on the hall's floor)."""
+        table, facts = house_frame(floors={"h0r1": 4.6, "h0r2": 4.6})
+        rooms = table["frames"][HOUSE]["rooms"]
+        for rid, under, floor in (("hall", "h0r1", 0.0), ("pit", "h0r2", -4.6), ("cellar", "h0r2", 0.0)):
+            rooms[rid] = rooms[under][:5] + [floor] + rooms[under][6:]
+            facts[rid] = fact("INDOORS")
+        for row in rooms.values():
+            row.append("underground")
+        framed = laid(table, facts)
+        pieces = kit_pieces(framed)["h0r1:east|h0r2:west"]
+        self.assertFalse([p for p in pieces if p.z < 4.5], sorted({(p.role, round(p.z, 2), round(p.z + p.h, 2)) for p in pieces}))
+        self.assertEqual([f for f in sf.failures(framed) if f[2] != "T12"], [])
+
     def test_a_door_in_a_kit_wall_is_its_arch_and_the_leafs_entrance(self):
         table, facts = house_frame()
         key = "h0r0:east|h0r1:west"
@@ -716,7 +772,6 @@ class KitWalls(unittest.TestCase):
                 self.assertTrue(x0 - 1.0 <= p.x <= x1 + 1.0 and y0 - 1.0 <= p.y <= y1 + 1.0, (key, p.role, p.x, p.y))
 
     def test_an_underground_room_beside_a_higher_floor_keeps_a_wall_on_its_own_floor(self):
-        """FIX.1754: under the rock the land beside a room is no face to show it (Moria 96979 east, 116587 west: earth where a wall was due)."""
         for sky, own_course in (("underground", True), ("open", False)):
             table, facts = house_frame(floors={"h0r2": 4.6})
             rooms = table["frames"][HOUSE]["rooms"]
@@ -728,10 +783,10 @@ class KitWalls(unittest.TestCase):
             west["key"] = "rest:west/h0r0#0"
             framed = laid(table, facts)
             self.assertEqual(sf.failures(framed), [])
-            for key in ("h0r1:east|h0r2:west", west["key"]):
+            for key, due in (("h0r1:east|h0r2:west", own_course), (west["key"], True)):
                 feet = sorted({(round(p.z, 2), round(p.z + p.h, 2)) for p in kit_pieces(framed)[key] if p.role == sk.KIT})
                 self.assertTrue(any(foot >= 4.0 for foot, _ in feet), (sky, key, feet))
-                self.assertEqual(any(foot <= 0.5 and top >= 3.5 for foot, top in feet), own_course, (sky, key, feet))
+                self.assertEqual(any(foot <= 0.5 and top >= 3.5 for foot, top in feet), due, (sky, key, feet))
 
     def test_an_underground_room_below_a_higher_rooms_wall_has_a_wall_on_its_own_floor(self):
         table, facts = house_frame(floors={"h0r2": 4.6})
@@ -751,7 +806,6 @@ class KitWalls(unittest.TestCase):
         self.assertTrue(any(foot <= 0.5 and top >= 3.5 for foot, top in feet), feet)
 
     def below_a_higher_room(self, up=4.6, door=None):
-        """Room h0r0 underground with a higher underground room "up" west of it: a wall between them, or a door of `up`'s own (`door`: its facts)."""
         table, facts = house_frame(floors={"h0r2": up})
         rooms = table["frames"][HOUSE]["rooms"]
         rooms["up"] = [199 - 0.5, 80 - 0.5, 1.0, 1.0, 0, up, 1.0, "kkkk"]

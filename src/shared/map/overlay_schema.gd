@@ -138,6 +138,7 @@ const FIELDS: Dictionary = {
 	"ceiling_unseen": "flag",
 	"dome": "flag",
 	"roof_state": "roof_state",
+	"daylight": "flag",
 	"envelope": "envelope",
 	"path_course": "path_course", "trodden": "trodden",
 }

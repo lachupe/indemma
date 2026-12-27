@@ -46,7 +46,8 @@
 			"centre": true,
 			"kit": "alchemists-works",
 			"item": 17,
-			"what": "tall brass candelabra with many candles"
+			"what": "tall brass candelabra with many candles",
+			"painted_light": true
 		},
 		"alchemy_potion_tray": {
 			"path": "res://assets/props/meshy-alchemists-works/Alchemy_Potion_Tray.glb",
@@ -306,7 +307,8 @@
 			"centre": true,
 			"kit": "arcane-workshop",
 			"item": 46,
-			"what": "five-branch bare iron candelabra on a round foot"
+			"what": "five-branch bare iron candelabra on a round foot",
+			"painted_light": false
 		},
 		"arcane_cauldron_trivet": {
 			"path": "res://assets/props/meshy-arcane-workshop/Arcane_Cauldron_Trivet.glb",
@@ -620,7 +622,8 @@
 				"width": 0.3,
 				"height": 0.4,
 				"at": 0.2
-			}
+			},
+			"painted_light": true
 		},
 		"arcane_lantern_hanging_b": {
 			"path": "res://assets/props/meshy-arcane-workshop/Arcane_Lantern_Hanging_B.glb",
@@ -637,7 +640,8 @@
 				"width": 0.3,
 				"height": 0.4,
 				"at": 0.2
-			}
+			},
+			"painted_light": true
 		},
 		"arcane_lantern_hanging_c": {
 			"path": "res://assets/props/meshy-arcane-workshop/Arcane_Lantern_Hanging_C.glb",
@@ -654,7 +658,8 @@
 				"width": 0.3,
 				"height": 0.4,
 				"at": 0.2
-			}
+			},
+			"painted_light": true
 		},
 		"arcane_lantern_hanging_d": {
 			"path": "res://assets/props/meshy-arcane-workshop/Arcane_Lantern_Hanging_D.glb",
@@ -671,7 +676,8 @@
 				"width": 0.3,
 				"height": 0.4,
 				"at": 0.2
-			}
+			},
+			"painted_light": true
 		},
 		"arcane_lantern_hanging_e": {
 			"path": "res://assets/props/meshy-arcane-workshop/Arcane_Lantern_Hanging_E.glb",
@@ -688,7 +694,8 @@
 				"width": 0.3,
 				"height": 0.4,
 				"at": 0.2
-			}
+			},
+			"painted_light": true
 		},
 		"arcane_lantern_hanging_f": {
 			"path": "res://assets/props/meshy-arcane-workshop/Arcane_Lantern_Hanging_F.glb",
@@ -705,7 +712,8 @@
 				"width": 0.3,
 				"height": 0.4,
 				"at": 0.2
-			}
+			},
+			"painted_light": true
 		},
 		"arcane_lantern_hanging_g": {
 			"path": "res://assets/props/meshy-arcane-workshop/Arcane_Lantern_Hanging_G.glb",
@@ -722,7 +730,8 @@
 				"width": 0.3,
 				"height": 0.4,
 				"at": 0.2
-			}
+			},
+			"painted_light": true
 		},
 		"arcane_lantern_jar_hanging": {
 			"path": "res://assets/props/meshy-arcane-workshop/Arcane_Lantern_Jar_Hanging.glb",
@@ -739,7 +748,8 @@
 				"width": 0.3,
 				"height": 0.4,
 				"at": 0.2
-			}
+			},
+			"painted_light": false
 		},
 		"arcane_pole_pommel": {
 			"path": "res://assets/props/meshy-arcane-workshop/Arcane_Pole_Pommel.glb",
@@ -859,7 +869,8 @@
 			"centre": true,
 			"kit": "medieval-rustic-decor",
 			"item": 3,
-			"what": "dark iron three-branch candelabra with white candles"
+			"what": "dark iron three-branch candelabra with white candles",
+			"painted_light": false
 		},
 		"decor_candle_holder_handled": {
 			"path": "res://assets/props/meshy-medieval-rustic-decor/Decor_Candle_Holder_Handled.glb",
@@ -879,7 +890,8 @@
 			"centre": true,
 			"kit": "medieval-rustic-decor",
 			"item": 4,
-			"what": "tall brass candlestick, one candle"
+			"what": "tall brass candlestick, one candle",
+			"painted_light": false
 		},
 		"decor_candlesticks_pair": {
 			"path": "res://assets/props/meshy-medieval-rustic-decor/Decor_Candlesticks_Pair.glb",
@@ -1019,7 +1031,8 @@
 			"centre": true,
 			"kit": "medieval-rustic-decor",
 			"item": 1,
-			"what": "corner of a mossy white-stone ruin with a nook full of melted candles, an overgrown shrine"
+			"what": "corner of a mossy white-stone ruin with a nook full of melted candles, an overgrown shrine",
+			"painted_light": false
 		},
 		"decor_skull": {
 			"path": "res://assets/props/meshy-medieval-rustic-decor/Decor_Skull.glb",
@@ -1089,7 +1102,8 @@
 			"centre": true,
 			"kit": "demon-dungeon-wall",
 			"item": 35,
-			"what": "three-armed iron candelabrum on curved feet with flames"
+			"what": "three-armed iron candelabrum on curved feet with flames",
+			"painted_light": true
 		},
 		"dungeon_candlestick_tall_a": {
 			"path": "res://assets/props/meshy-demon-dungeon-wall/Dungeon_Candlestick_Tall_A.glb",
@@ -1099,7 +1113,8 @@
 			"centre": true,
 			"kit": "demon-dungeon-wall",
 			"item": 34,
-			"what": "tall iron candlestick on three curved feet, white candle flame"
+			"what": "tall iron candlestick on three curved feet, white candle flame",
+			"painted_light": true
 		},
 		"dungeon_candlestick_tall_b": {
 			"path": "res://assets/props/meshy-demon-dungeon-wall/Dungeon_Candlestick_Tall_B.glb",
@@ -1109,7 +1124,8 @@
 			"centre": true,
 			"kit": "demon-dungeon-wall",
 			"item": 38,
-			"what": "tall iron candlestick on three curved feet, white candle flame (twin of 34)"
+			"what": "tall iron candlestick on three curved feet, white candle flame (twin of 34)",
+			"painted_light": true
 		},
 		"dungeon_chain_hook_bracket": {
 			"path": "res://assets/props/meshy-demon-dungeon-wall/Dungeon_Chain_Hook_Bracket.glb",
@@ -1238,7 +1254,8 @@
 				"width": 0.4,
 				"height": 0.5,
 				"at": 0.12
-			}
+			},
+			"painted_light": true
 		},
 		"dungeon_hanging_lantern_chain_b": {
 			"path": "res://assets/props/meshy-demon-dungeon-wall/Dungeon_Hanging_Lantern_Chain_B.glb",
@@ -1255,7 +1272,8 @@
 				"width": 0.4,
 				"height": 0.5,
 				"at": 0.12
-			}
+			},
+			"painted_light": true
 		},
 		"dungeon_hook_chain_a": {
 			"path": "res://assets/props/meshy-demon-dungeon-wall/Dungeon_Hook_Chain_A.glb",
@@ -1266,7 +1284,8 @@
 			"kit": "demon-dungeon-wall",
 			"item": 6,
 			"what": "long hanging chain with a hook at the top and a claw or forked grip at the bottom",
-			"hangs": true
+			"hangs": true,
+			"painted_light": false
 		},
 		"dungeon_hook_chain_b": {
 			"path": "res://assets/props/meshy-demon-dungeon-wall/Dungeon_Hook_Chain_B.glb",
@@ -2158,7 +2177,8 @@
 				"height": 1.3,
 				"at": 0.98,
 				"z": 0.84
-			}
+			},
+			"painted_light": false
 		},
 		"mapedit_hanged_corpse": {
 			"path": "res://assets/props/meshy-mapedits/Hanged_Corpse.glb",
@@ -2505,7 +2525,8 @@
 				"width": 0.5,
 				"height": 0.8,
 				"at": 0.8
-			}
+			},
+			"painted_light": false
 		},
 		"night_crag_foot": {
 			"path": "res://assets/props/meshy-night/Crag_Foot_Flat_Top.glb",
@@ -2561,7 +2582,8 @@
 				"width": 0.75,
 				"height": 1.3,
 				"at": 0.98
-			}
+			},
+			"painted_light": false
 		},
 		"night_troll_bed": {
 			"path": "res://assets/props/meshy-night/Troll_Bed_Slab.glb",
@@ -2607,7 +2629,8 @@
 				"width": 0.35,
 				"height": 0.5,
 				"at": 0.2
-			}
+			},
+			"painted_light": false
 		},
 		"night_troll_seat": {
 			"path": "res://assets/props/meshy-night/Troll_Stone_Seat.glb",
@@ -2637,7 +2660,8 @@
 			"centre": true,
 			"kit": "orcish-generated",
 			"item": 12,
-			"what": "an orc altar: a rough slab on blocks bound with timber and iron, a jagged iron bowl and two skulls on it, a red eye daubed on its front (F22)"
+			"what": "an orc altar: a rough slab on blocks bound with timber and iron, a jagged iron bowl and two skulls on it, a red eye daubed on its front (F22)",
+			"painted_light": false
 		},
 		"orc_banner": {
 			"path": "res://assets/props/meshy-orcish/Banner_Red_Eye.glb",
@@ -2687,7 +2711,8 @@
 			"centre": true,
 			"kit": "orcish-generated",
 			"item": 10,
-			"what": "a big black iron cauldron on three stones over dead ash, a ladle in it, the Red Eye daubed on it (F14)"
+			"what": "a big black iron cauldron on three stones over dead ash, a ladle in it, the Red Eye daubed on it (F14)",
+			"painted_light": false
 		},
 		"orc_firepit": {
 			"path": "res://assets/props/meshy-orcish/Firepit_Skulls.glb",
@@ -2703,7 +2728,8 @@
 				"width": 0.42,
 				"height": 0.7,
 				"at": 0.35
-			}
+			},
+			"painted_light": false
 		},
 		"orc_fur_heap": {
 			"path": "res://assets/props/meshy-orcish/Fur_Heap.glb",
@@ -2942,7 +2968,8 @@
 			"centre": true,
 			"kit": "outpost-forge-watchtower",
 			"item": 6,
-			"what": "stone ring campfire with burning logs and flame"
+			"what": "stone ring campfire with burning logs and flame",
+			"painted_light": true
 		},
 		"outpost_cauldron_tripod_fire": {
 			"path": "res://assets/props/meshy-outpost-forge-watchtower/Outpost_Cauldron_Tripod_Fire.glb",
@@ -2962,7 +2989,8 @@
 			"centre": true,
 			"kit": "outpost-forge-watchtower",
 			"item": 4,
-			"what": "ring of stones around a bed of glowing embers (flat, 6 cm)"
+			"what": "ring of stones around a bed of glowing embers (flat, 6 cm)",
+			"painted_light": true
 		},
 		"outpost_fire_pit_embers_b": {
 			"path": "res://assets/props/meshy-outpost-forge-watchtower/Outpost_Fire_Pit_Embers_B.glb",
@@ -2972,7 +3000,8 @@
 			"centre": true,
 			"kit": "outpost-forge-watchtower",
 			"item": 8,
-			"what": "small stone ring fire with embers, base of the tripod 7"
+			"what": "small stone ring fire with embers, base of the tripod 7",
+			"painted_light": true
 		},
 		"outpost_gate_wooden_small": {
 			"path": "res://assets/props/meshy-outpost-forge-watchtower/Outpost_Gate_Wooden_Small.glb",
@@ -3043,7 +3072,8 @@
 			"centre": true,
 			"kit": "outpost-forge-watchtower",
 			"item": 11,
-			"what": "fire ring with a post frame, a spit and a drying hide or meat on the rack"
+			"what": "fire ring with a post frame, a spit and a drying hide or meat on the rack",
+			"painted_light": true
 		},
 		"outpost_spit_roast_fire": {
 			"path": "res://assets/props/meshy-outpost-forge-watchtower/Outpost_Spit_Roast_Fire.glb",
@@ -3053,7 +3083,8 @@
 			"centre": true,
 			"kit": "outpost-forge-watchtower",
 			"item": 10,
-			"what": "fire ring with two posts holding a spit with a roasting carcass"
+			"what": "fire ring with two posts holding a spit with a roasting carcass",
+			"painted_light": true
 		},
 		"outpost_sword_rack": {
 			"path": "res://assets/props/meshy-outpost-forge-watchtower/Outpost_Sword_Rack.glb",
@@ -3296,7 +3327,8 @@
 			"centre": true,
 			"kit": "rustic-timber-stone",
 			"item": 39,
-			"what": "campfire: logs on a ring of stones"
+			"what": "campfire: logs on a ring of stones",
+			"painted_light": false
 		},
 		"rustic_cart": {
 			"path": "res://assets/props/meshy-rustic/Rustic_Cart.glb",
@@ -3546,7 +3578,8 @@
 			"centre": true,
 			"kit": "rustic-timber-stone",
 			"item": 74,
-			"what": "post with a chain and a hanging lantern"
+			"what": "post with a chain and a hanging lantern",
+			"painted_light": false
 		},
 		"rustic_log_a_frame": {
 			"path": "res://assets/props/meshy-rustic/Rustic_Log_A_Frame.glb",
@@ -3927,7 +3960,8 @@
 			"kit": "singles-2026-10-11",
 			"item": 7,
 			"what": "rustic wheel chandelier of dark wood and iron, candles round its rim, hung by chains from its top ring (Meshy: \"Candlelit Rustic Chan...\"), Meshy's remesh",
-			"hangs": true
+			"hangs": true,
+			"painted_light": false
 		},
 		"single_chest_dark_iron_bound": {
 			"path": "res://assets/props/meshy-singles/Single_Chest_Dark_Iron_Bound.glb",
@@ -4013,7 +4047,8 @@
 			"centre": true,
 			"kit": "singles-2026-10-07b",
 			"item": 2,
-			"what": "dark stone fireplace: an arched firebox, a low arched niche at each side, knotwork on the chimney breast; the firebox faces +Z"
+			"what": "dark stone fireplace: an arched firebox, a low arched niche at each side, knotwork on the chimney breast; the firebox faces +Z",
+			"painted_light": false
 		},
 		"single_ladder_leaning": {
 			"path": "res://assets/props/meshy-singles-d/Single_Ladder_Leaning.glb",
@@ -4033,7 +4068,8 @@
 			"centre": true,
 			"kit": "singles-2026-10-07b",
 			"item": 3,
-			"what": "timber post on a stone foot with a carved collar, an arm and a hanging lantern with yellow panes"
+			"what": "timber post on a stone foot with a carved collar, an arm and a hanging lantern with yellow panes",
+			"painted_light": true
 		},
 		"single_mushroom_porcini": {
 			"path": "res://assets/props/meshy-singles/Single_Mushroom_Porcini.glb",
@@ -4658,7 +4694,8 @@
 			"centre": true,
 			"kit": "forgotten-temple",
 			"item": 10,
-			"what": "small stone-footed holder with two lit candles"
+			"what": "small stone-footed holder with two lit candles",
+			"painted_light": true
 		},
 		"temple_candelabra_roots": {
 			"path": "res://assets/props/meshy-forgotten-temple/Temple_Candelabra_Roots.glb",
@@ -4678,7 +4715,8 @@
 			"centre": true,
 			"kit": "forgotten-temple",
 			"item": 16,
-			"what": "stone three-branch candelabrum with three lit candles"
+			"what": "stone three-branch candelabrum with three lit candles",
+			"painted_light": true
 		},
 		"temple_candle_single": {
 			"path": "res://assets/props/meshy-forgotten-temple/Temple_Candle_Single.glb",
@@ -4952,7 +4990,8 @@
 			"centre": true,
 			"kit": "forgotten-temple",
 			"item": 42,
-			"what": "carved stone altar or sarcophagus with a thick patterned slab on a block base"
+			"what": "carved stone altar or sarcophagus with a thick patterned slab on a block base",
+			"painted_light": false
 		},
 		"temple_stone_box_sack": {
 			"path": "res://assets/props/meshy-forgotten-temple/Temple_Stone_Box_Sack.glb",
@@ -5072,7 +5111,8 @@
 			"centre": true,
 			"kit": "forgotten-temple",
 			"item": 30,
-			"what": "stone wall block with an arched niche holding melted candles and offerings"
+			"what": "stone wall block with an arched niche holding melted candles and offerings",
+			"painted_light": false
 		},
 		"temple_wall_niche_skull": {
 			"path": "res://assets/props/meshy-forgotten-temple/Temple_Wall_Niche_Skull.glb",
@@ -6560,7 +6600,8 @@
 			"centre": true,
 			"kit": "next-batch",
 			"item": 16,
-			"what": "a hearth for a hill-folk round hut: stone ring with ash, burnt logs and a tripod with an iron pot, no fire"
+			"what": "a hearth for a hill-folk round hut: stone ring with ash, burnt logs and a tripod with an iron pot, no fire",
+			"painted_light": false
 		},
 		"next_hut_sleeping_bed_furs": {
 			"path": "res://assets/props/meshy-next/Hut_Sleeping_Bed_Furs.glb",
@@ -7076,7 +7117,8 @@
 			"height": 3.794,
 			"centre": false,
 			"kit": "house-parts-dwarven",
-			"what": "a great pale rock that juts out of a wall like a sword, long and thick at the root, notches picked out of it, cracked wall stone round its root; the wall's face at z -1.2, its broken point to z 2.65, its foot under the floor"
+			"what": "a great pale rock that juts out of a wall like a sword, long and thick at the root, notches picked out of it, cracked wall stone round its root; the wall's face at z -1.2, its broken point to z 2.65, its foot under the floor",
+			"painted_light": false
 		},
 		"ks2_dwarven_causeway_corner": {
 			"path": "res://assets/props/meshy-ks2/Dwarven_Causeway_Corner.glb",
@@ -11283,7 +11325,8 @@
 			"centre": true,
 			"kit": "bm-crafts",
 			"item": 6,
-			"what": "a round stone bloomery furnace with two bellows, coal and ore (53 Ironworks)"
+			"what": "a round stone bloomery furnace with two bellows, coal and ore (53 Ironworks)",
+			"painted_light": false
 		},
 		"bmc_hide_frame": {
 			"path": "res://assets/props/meshy-bm-crafts/Dwarven_Hide_Frame.glb",
@@ -11333,7 +11376,8 @@
 			"centre": true,
 			"kit": "bm-crafts",
 			"item": 7,
-			"what": "a great iron smelting pot over a coal hearth of granite (0 Vig's Shop)"
+			"what": "a great iron smelting pot over a coal hearth of granite (0 Vig's Shop)",
+			"painted_light": true
 		},
 		"bmc_spinning_wheel": {
 			"path": "res://assets/props/meshy-bm-crafts/Dwarven_Spinning_Wheel.glb",
@@ -11473,7 +11517,8 @@
 			"centre": true,
 			"kit": "bm-halls",
 			"item": 32,
-			"what": "a carved stone altar with candles and a hammer-and-anvil sign (Felak Mahal: \"An ornate altar stands here, dominating the centre of the hall\")"
+			"what": "a carved stone altar with candles and a hammer-and-anvil sign (Felak Mahal: \"An ornate altar stands here, dominating the centre of the hall\")",
+			"painted_light": false
 		},
 		"bmh_ebony_high_seat": {
 			"path": "res://assets/props/meshy-bm-halls/Dwarven_Ebony_High_Seat.glb",
@@ -11513,7 +11558,8 @@
 			"centre": true,
 			"kit": "bm-halls",
 			"item": 22,
-			"what": "a wall-mounted ring chandelier set with gems and candles (A Hall Fit for Feasts: \"chandeliers of glimmering metals embedded with shining gemstones have been mounted on the walls\")"
+			"what": "a wall-mounted ring chandelier set with gems and candles (A Hall Fit for Feasts: \"chandeliers of glimmering metals embedded with shining gemstones have been mounted on the walls\")",
+			"painted_light": false
 		},
 		"bmh_gem_stalactite": {
 			"path": "res://assets/props/meshy-bm-halls/Dwarven_Gem_Stalactite.glb",
@@ -11603,7 +11649,8 @@
 			"centre": true,
 			"kit": "bm-halls",
 			"item": 27,
-			"what": "a lantern on a carved stone pedestal (the halls' lamps)"
+			"what": "a lantern on a carved stone pedestal (the halls' lamps)",
+			"painted_light": false
 		},
 		"bmh_quench_trough": {
 			"path": "res://assets/props/meshy-bm-halls/Dwarven_Quench_Trough.glb",
@@ -11643,7 +11690,8 @@
 			"centre": true,
 			"kit": "bm-halls",
 			"item": 30,
-			"what": "a white stone bowl carved into a wall block, glowing (Felak Baruk: \"white stones, carved bowl-like into the wall, emitting a faint glow\")"
+			"what": "a white stone bowl carved into a wall block, glowing (Felak Baruk: \"white stones, carved bowl-like into the wall, emitting a faint glow\")",
+			"painted_light": true
 		},
 		"bmh_stone_bread_shelf": {
 			"path": "res://assets/props/meshy-bm-halls/Dwarven_Stone_Bread_Shelf.glb",
@@ -11683,7 +11731,8 @@
 			"centre": true,
 			"kit": "bm-halls",
 			"item": 3,
-			"what": "an iron wall lantern on a bracket (4 Weavers: \"brightly lit by several wall-lanterns\")"
+			"what": "an iron wall lantern on a bracket (4 Weavers: \"brightly lit by several wall-lanterns\")",
+			"painted_light": false
 		},
 		"bmh_workbench": {
 			"path": "res://assets/props/meshy-bm-halls/Dwarven_Workbench.glb",
@@ -11713,7 +11762,8 @@
 			"centre": true,
 			"kit": "bm-halls",
 			"item": 33,
-			"what": "a great dwarven fireplace of grey granite with iron firedogs and logs, no fire (the game burns it) (\"A large stone fireplace with a roaring fire warms the room\")"
+			"what": "a great dwarven fireplace of grey granite with iron firedogs and logs, no fire (the game burns it) (\"A large stone fireplace with a roaring fire warms the room\")",
+			"painted_light": false
 		},
 		"bmh_dwarven_great_clock": {
 			"path": "res://assets/props/meshy-bm-halls/Dwarven_Great_Clock.glb",
@@ -11752,7 +11802,8 @@
 				"at": 0.98,
 				"x": 0.59,
 				"z": 0.79
-			}
+			},
+			"painted_light": false
 		},
 		"bmh_gem_display_shelf": {
 			"path": "res://assets/props/meshy-bm-halls/Dwarven_Gem_Shelf.glb",
@@ -12064,7 +12115,8 @@
 			"centre": true,
 			"kit": "troll-warrens",
 			"item": 7,
-			"what": "a huge black iron cauldron on stones over logs, goo spilled round it (6860 \"A large cauldron bubbles ... The floor is covered in a thick layer of some goo\")"
+			"what": "a huge black iron cauldron on stones over logs, goo spilled round it (6860 \"A large cauldron bubbles ... The floor is covered in a thick layer of some goo\")",
+			"painted_light": false
 		},
 		"trw_troll_hoard": {
 			"path": "res://assets/props/meshy-troll-warrens/Troll_Hoard.glb",
@@ -14766,8 +14818,8 @@
 		"lorien_silver_inlay": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/silver-inlay.glb", "width": 12.6699, "depth": 12.67, "height": 0.023, "centre": false, "kit": "lorien-rooms-1226", "item": 20, "what": "silver strands and leaves let into the boards, 12.7 m, 1.3 cm high (On a Great Talan 22023)"},
 		"lorien_rope_planks": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/rope-planks.glb", "width": 2.7795, "depth": 3.0, "height": 0.06, "centre": false, "kit": "lorien-rooms-1226", "item": 21, "what": "planks of a short rope bridge at the edge of a platform, 3 m along Z (A Flet 22031)"},
 		"lorien_rope_rail": {"stand_in": "fence", "path": "res://assets/house_parts/lorien_rooms/rope-rail.glb", "width": 0.156, "depth": 2.996, "height": 1.3, "centre": false, "kit": "lorien-rooms-1226", "item": 22, "what": "one rail of a short rope bridge: two posts and two ropes, 3 m along Z (A Flet 22031)"},
-		"beorn_hearth": {"stand_in": "block", "path": "res://assets/house_parts/beorn_farm/beorn-hearth.glb", "lod": ["res://assets/house_parts/beorn_farm/beorn-hearth_LOD1.glb", "res://assets/house_parts/beorn_farm/beorn-hearth_LOD2.glb"], "width": 3.0, "depth": 2.0, "height": 0.5364, "centre": false, "kit": "beorn-farm-1226", "item": 7, "what": "A three by two metre low stone hearth with ash and crossed burning logs, smoke rises to the louvre", "fire": {"kind": "hearth", "point": [0.0, 0.53, 0.0], "size": [1.4, 0.95]}},
-		"beorn_pillar": {"stand_in": "post", "path": "res://assets/house_parts/beorn_farm/beorn-pillar.glb", "lod": ["res://assets/house_parts/beorn_farm/beorn-pillar_LOD1.glb", "res://assets/house_parts/beorn_farm/beorn-pillar_LOD2.glb"], "width": 0.7609, "depth": 0.9855, "height": 4.6, "centre": false, "kit": "beorn-farm-1226", "item": 8, "what": "A thick wooden hall pillar, with bracket and torch toward its inner face", "fire": {"kind": "torch", "point": [0.0, 2.22, 0.6], "size": [0.2, 0.42]}},
+		"beorn_hearth": {"stand_in": "block", "path": "res://assets/house_parts/beorn_farm/beorn-hearth.glb", "lod": ["res://assets/house_parts/beorn_farm/beorn-hearth_LOD1.glb", "res://assets/house_parts/beorn_farm/beorn-hearth_LOD2.glb"], "width": 3.0, "depth": 2.0, "height": 0.5364, "centre": false, "kit": "beorn-farm-1226", "item": 7, "what": "A three by two metre low stone hearth with ash and crossed burning logs, smoke rises to the louvre", "fire": {"kind": "hearth", "point": [0.0, 0.53, 0.0], "size": [1.4, 0.95]}, "painted_light": false},
+		"beorn_pillar": {"stand_in": "post", "path": "res://assets/house_parts/beorn_farm/beorn-pillar.glb", "lod": ["res://assets/house_parts/beorn_farm/beorn-pillar_LOD1.glb", "res://assets/house_parts/beorn_farm/beorn-pillar_LOD2.glb"], "width": 0.7609, "depth": 0.9855, "height": 4.6, "centre": false, "kit": "beorn-farm-1226", "item": 8, "what": "A thick wooden hall pillar, with bracket and torch toward its inner face", "fire": {"kind": "torch", "point": [0.0, 2.22, 0.6], "size": [0.2, 0.42]}, "painted_light": false},
 		"beorn_sleeping_platform": {"stand_in": "block", "path": "res://assets/house_parts/beorn_farm/beorn-sleeping-platform.glb", "lod": ["res://assets/house_parts/beorn_farm/beorn-sleeping-platform_LOD1.glb", "res://assets/house_parts/beorn_farm/beorn-sleeping-platform_LOD2.glb"], "width": 2.7317, "depth": 9.3, "height": 0.66, "centre": false, "kit": "beorn-farm-1226", "item": 9, "what": "Raised wooden sleeping platform with four straw and wool beds and a round log edge"},
 		"beorn_skep": {"stand_in": "block", "path": "res://assets/house_parts/beorn_farm/beorn-skep.glb", "lod": ["res://assets/house_parts/beorn_farm/beorn-skep_LOD1.glb", "res://assets/house_parts/beorn_farm/beorn-skep_LOD2.glb"], "width": 1.3, "depth": 1.3, "height": 1.64, "centre": false, "kit": "beorn-farm-1226", "item": 6, "what": "a tall bell-shaped beehive of coiled golden straw on a low dark wooden base, small entrance near the foot"},
 		"vale_beorn_shed": {"stand_in": "house", "path": "res://assets/house_parts/beorn_farm/beorn-shed.glb", "lod": ["res://assets/house_parts/beorn_farm/beorn-shed_LOD1.glb", "res://assets/house_parts/beorn_farm/beorn-shed_LOD2.glb"], "width": 5.1286, "depth": 4.8, "height": 4.7851, "centre": false, "kit": "beorn-farm-1226", "item": 4, "what": "a small shed of Beorn's farm: thick round logs, a split-board roof, one plain door"},

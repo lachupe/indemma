@@ -438,7 +438,7 @@ func run() -> void:
 				roof[0] = RoomCeiling.VAULT
 			if sky == SkyRule.ROOFED and not bool(roof[1]):
 				silent[kind] = int(silent.get(kind, 0)) + 1
-				if SkyRule.on(world, visuals).look_sky(id) == SkyRule.ROOFED and not StoreyRead.open_above(world.layout, id):
+				if SkyRule.on(world, visuals).look_sky(id) == SkyRule.ROOFED and not StoreyRead.open_above(world.layout, id) and not RoomCeiling.roofless(world, id):
 					var masonry: String = str(patch.get("masonry", ""))
 					var wanted: Array = [RoomCeiling.TIMBER]
 					if masonry == "natural":
