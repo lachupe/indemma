@@ -5,13 +5,19 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing Ten 1227"
 verification: {"test": "play-through or inventory window smoke confirms Offer/Sell clear after leaving shop"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "inventory_window_smoke"
 deep_check: "rented.sh gate"
 requests: ["FEAT.731"]
+implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+stage: "in-progress"
+branch: "fix/1951-inventory-stale-buttons-1227"
+worktree: "fix-1951-1227"
+stage_note: "Sonnet worker, led by session Bugfixing Ten 1227"
+assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1951-1227", "branch": "fix/1951-inventory-stale-buttons-1227", "started": "2026-12-27T22:54:02Z"}
 ---
 
 # FIX.1951 — InventoryWindow leaves stale Offer/Sell action buttons after selling and leaving a shop
