@@ -115,3 +115,7 @@ Correction to the note above: frame 5627 (24.8 s) in start A is not in play. It 
 - remaining: quit after new shaders 27.5 and 43.8 s against 10.6 s
 - source: <storage>/topics/performance-check-1226/review-225c.md
 - recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
+
+## Note 2026-12-27
+
+Repeated on the laptop @ 574ffc95aa, merged with FIX.1959's close handler (<storage>/topics/performance-check-1226/prove-225/run-1227-051942): no FAIL. 0 writes in play, 1 whole write at the quit (596.3 MB), quit 13.0 s with new pipelines (27.5 and 43.8 s before the merge), the next start read the file and was proven warm. Frames over 250 ms on the walk: 29 in the cold start, 8 in the next.
