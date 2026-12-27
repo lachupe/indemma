@@ -194,6 +194,13 @@ static func _write_layout_state(catalogue: MapCatalogue, path: String) -> String
 	var state: Dictionary = BakedLayout.state_of(catalogue, refused)
 	if not refused.is_empty():
 		return BakedLayout.refused_state(refused)
+	var neighbours: Dictionary[String, Array] = {}
+	for id: String in catalogue.room_table.ids():
+		var lists: Array[Array] = []
+		for side: int in range(4):
+			lists.append(catalogue.layout.beside(id, side))
+		neighbours[id] = lists
+	state["layout"]["neighbours"] = neighbours
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
 		return "Could not write %s (%s)" % [path, error_string(FileAccess.get_open_error())]

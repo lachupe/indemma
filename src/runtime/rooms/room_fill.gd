@@ -124,6 +124,7 @@ var kit_waits: int = 0
 var facts_from_ms: int = -1
 var facts_ms: int = -1
 var facts_batches: int = 0
+var rooms_waiting: bool = false
 var spent_usec: Dictionary[StringName, int] = {}
 var props_ahead: PropsAhead = null
 
@@ -217,19 +218,24 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings
 	if prepare:
 		start_shells(TileStore.of(catalogue))
 	if prepare_pieces:
-		_to_piece.append_array(WallPieces.prepare())
+		queue_pieces(WallPieces.prepare())
 		var caves: TileStore = TileStore.of(catalogue)
 		for kind: Variant in caves.formation_kinds if caves != null else []:
 			_to_piece.append(formation.bind(str(kind)))
-		_to_piece.append_array(WayObject.prepare(catalogue))
+		queue_pieces(WayObject.prepare(catalogue))
 		_to_piece.reverse()
 	if prepare_faces and not prepare_walls:
 		watch_knowledge(catalogue)
 	if prepare_walls:
 		settle_knowledge(catalogue)
-		for id: String in catalogue.room_table.ids():
-			_to_close.append(id)
-		_to_close.reverse()
+		_queue_facts(catalogue)
+
+func queue_pieces(pieces: Array[Callable]) -> void:
+	_to_piece.append_array(pieces)
+
+func _queue_facts(catalogue: MapCatalogue) -> void:
+	_to_close.assign(catalogue.room_table.ids())
+	_to_close.reverse()
 
 func start_shells(store_of_shells: TileStore) -> void:
 	shells = store_of_shells
@@ -301,10 +307,13 @@ func step(until: int, block: bool = false) -> void:
 	at = _spend(&"shells", at)
 	_shell_batches.clear()
 	_shell_rows.clear()
+	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue if _catalogue != null else null
+	if not block and not rooms_waiting:
+		close_some(catalogue, until, false)
+		at = _spend(&"facts", at)
 	if (not _to_look.is_empty() or not _to_piece.is_empty()) and not block and KitLoad.models_awaited():
 		kit_waits += 1
 		return
-	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue if _catalogue != null else null
 	if prepare_faces and not faces_begun and catalogue != null:
 		_start_faces(catalogue)
 		at = _spend(&"faces", at)
@@ -334,8 +343,6 @@ func step(until: int, block: bool = false) -> void:
 		_spend(&"facts", at)
 		return
 	at = _spend(&"facts", at)
-	if facts_ms < 0 and facts_from_ms >= 0:
-		facts_ms = Time.get_ticks_msec() - facts_from_ms
 	if face_batch != null:
 		if not block and not FanOut.finished(face_batch.group):
 			return
@@ -444,17 +451,21 @@ func held_buildings() -> BuildingIndex:
 
 func close_some(catalogue: MapCatalogue, until: int, block: bool) -> bool:
 	_reap(block)
+	if catalogue != null and prepare_walls:
+		settle_knowledge(catalogue)
 	while catalogue != null and not (_to_close.is_empty() and _facts == null and _closing == null):
 		settle_knowledge(catalogue)
 		if _closing == null:
 			if _facts == null:
-				_facts = _start_facts(catalogue, block)
+				_facts = _next_facts(catalogue, block)
+				if _facts == null and not _to_close.is_empty():
+					return false
 				continue
 			if not block and not FanOut.finished(_facts.group):
 				return false
 			FanOut.wait(_facts.group)
 			_closing = _facts
-			_facts = _start_facts(catalogue, block)
+			_facts = _next_facts(catalogue, block)
 		while _closing.kept < _closing.ids.size():
 			var id: String = _closing.ids[_closing.kept]
 			if not _walls.has(id):
@@ -464,7 +475,12 @@ func close_some(catalogue: MapCatalogue, until: int, block: bool) -> bool:
 			if until >= 0 and Time.get_ticks_usec() >= until:
 				return false
 		_closing = null
+	if facts_ms < 0 and facts_from_ms >= 0:
+		facts_ms = Time.get_ticks_msec() - facts_from_ms
 	return dropped_groups.is_empty()
+
+func _next_facts(catalogue: MapCatalogue, block: bool) -> Batch:
+	return null if rooms_waiting and not block else _start_facts(catalogue, block)
 
 func _start_facts(catalogue: MapCatalogue, block: bool) -> Batch:
 	var most: int = CLOSE_LEAST if not FanOut.may_fan_out() else CLOSE_MOST if block else CLOSE_FRAMED
@@ -482,7 +498,7 @@ func _start_facts(catalogue: MapCatalogue, block: bool) -> Batch:
 		facts_from_ms = Time.get_ticks_msec()
 	var batch := Batch.new(ids, func(id: String) -> RoomWalls: return ShellFacts.of(catalogue, overlay, id, buildings))
 	batch.make(0)
-	batch.group = FanOut.start(func(k: int) -> void: batch.make(k + 1), ids.size() - 1, "RoomFill.facts")
+	batch.group = FanOut.start(func(k: int) -> void: batch.make(k + 1), ids.size() - 1, "RoomFill.facts", false)
 	return batch
 
 func _facts_left() -> int:
@@ -545,6 +561,8 @@ func settle_knowledge(catalogue: MapCatalogue) -> void:
 		_closed_version = catalogue.layout.version
 		_closed_at = policy.map_revision
 		watch_knowledge(catalogue)
+		if prepare_walls and stage == MAKING:
+			_queue_facts(catalogue)
 		return
 	if _closed_at == policy.map_revision:
 		return

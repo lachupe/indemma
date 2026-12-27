@@ -167,8 +167,9 @@ func _release() -> void:
 	_record("edge rows and doors")
 	_loaded.catalogue.remove_meta(BakedRooms.HELD)
 	_record("baked room facts")
-	_loaded.layout.ground_rows = null
-	_loaded.layout.grounds = {}
+	_loaded.layout.neighbours = null
+	_record("room neighbours")
+	_loaded.layout.read_grounds_from(null)
 	_record("ground rows")
 	_loaded.layout.room_rows = null
 	_record("room rows")
