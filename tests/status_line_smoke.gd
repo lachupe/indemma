@@ -212,11 +212,12 @@ func run() -> void:
 		and absf(purse_at.end.x - right_edge) < 0.01 and settings_at.end.x <= purse_at.position.x + 0.01
 		and badges.alertness.get_index() < badges.mood.get_index() and badges.mood.get_index() < stats.effort.get_index()
 		and settings_at.end.y <= system_at.position.y - StatusCorner.GROUP_GAP
-		and absf(right.end.x - right_edge) < 0.01 and absf(right.end.y - (settings_at.position.y - Hud.STATUS_GUTTER * 2.0 - StatusCorner.PROGRESS_HEIGHT)) < 0.01
+		and absf(right.end.x - right_edge) < 0.01 and absf(right.end.y - (settings_at.position.y - Hud.STATUS_GUTTER * 2.0 - StatusCorner.PROGRESS_ROW)) < 0.01
 		and hud.status_corner.progress_row.visible and progress_at.position.y >= right.end.y and progress_at.end.y <= settings_at.position.y
-		and xp_at.end.x < tp_at.position.x and is_equal_approx(tp_at.position.x - xp_at.end.x, StatusCorner.PROGRESS_GAP)
+		and is_equal_approx(xp_at.position.x, tp_at.position.x) and is_equal_approx(xp_at.size.x, tp_at.size.x)
+		and is_equal_approx(tp_at.position.y - xp_at.end.y, StatusCorner.PROGRESS_GAP) and tp_at.end.y <= settings_at.position.y
 		and is_equal_approx(xp_at.size.y, StatusCorner.PROGRESS_HEIGHT) and is_equal_approx(tp_at.size.y, StatusCorner.PROGRESS_HEIGHT),
-		"right-aligned bottom up: system strip, modes + small purse money, thin XP + TP bars side by side, figures: %s, %s, %s, %s on %s"
+		"right-aligned bottom up: system strip, modes + small purse money, thin XP line over the TP line, figures: %s, %s, %s, %s on %s"
 		% [system_at, settings_at, purse_at, right, screen])
 	var console_at: Rect2 = console.get_global_rect()
 	check(console_at.encloses(left) and left.end.x <= console.input.get_global_rect().position.x + 0.5,
