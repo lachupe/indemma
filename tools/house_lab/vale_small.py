@@ -30,19 +30,21 @@ ROOT = Path(__file__).resolve().parents[2]
 CELL = grid.CELL_UNITS
 RISE = 3.2
 LIFT = 0.04
-BED_HALF = 5.35
+BED_HALF = 7.5
 INNER_HALF = 4.25
-YARD, LANE, PLOT = 0.30, 0.24, 0.12
+YARD, LANE, PLOT = 0.60, 0.24, 0.12
 TAPER = 0.22
-SLOPE_FADE_IN = 4.2
-SLOPE_FADE_OUT = 5.3
+SLOPE_FADE_IN = BED_HALF - 1.15
+SLOPE_FADE_OUT = BED_HALF - 0.05
+SPREAD = (1.35, 1.6)
+OPENING = 0.45
 VALE_CELL = (499, -75)
 PLOTS = ROOT / "data/house_kit/plots"
 LANDMARK_PIECES = {"vale_bear_cage", "vale_fountain_basin", "made_statue_bear", "vale_training_ring",
                    "vale_archery_butts", "vale_washing_line", "vale_flower_bed"}
 STREET_PIECES = {"vale_lane_a", "vale_lane_b", "vale_lane_bear", "vale_square"}
 STREET_LIFT = (0.012, 0.012, 0.03)
-STONE_STEP, STONE_LIFT = 0.136, 0.009
+STONE_STEP, STONE_LIFT = 0.23, 0.009
 BEAR_DRAWN = (((-.30, -.02), (.34, .02), (.40, -.16), (.30, -.27), (-.02, -.31), (-.26, -.29)),
               ((-.30, -.02), (-.26, -.29), (-.40, -.40), (-.50, -.33), (-.46, -.20)),
               ((-.33, -.36), (-.30, -.45), (-.25, -.40), (-.26, -.29)),
@@ -63,11 +65,12 @@ WATCH_PLATFORM = np.array([0.52, 0.43, 0.32], dtype=np.float64)
 LOD0_LIMIT = 19500
 LOD1_LIMIT = 4900
 LOD2_LIMIT = 300
-GROUND_STEPS = (30, 16, 4)
-WALL_HALF = 4.522
+GROUND_STEPS = (28, 15, 4)
+WALL_HALF = BED_HALF - 0.32
 HEDGE_BEND = .24
 HEDGE_CREST = 4.75
 HEDGE_BUSHES, HEDGE_SIDES, HEDGE_BLOSSOMS = 72, 5, 24
+HEDGE_BUSH_LONG = (0.54, 0.86)
 HEDGE_CORE_ROWS = ((small_greenery.THORN * .6, 0.0, 1.2), (small_greenery.THORN * .8, 3.6, .7), (small_greenery.VINE * .8, 3.6, -.6), (small_greenery.VINE * .6, 0.0, -1.1))
 HEDGE_BUSH = ((0.0, .92, .66), (.45, 1.0, .94), (.84, .76, 1.10))
 PARK_ELMS = ((-4.4, -3.6, 0.27), (4.6, -4.2, 0.24), (1.6, 4.4, 0.29))
@@ -361,12 +364,60 @@ def load_vale_data(world_dir: Path) -> dict:
         "cz": cz,
         "base_floor": base_floor,
     }
+    spread_out(data)
     data["yards"] = yards(data)
     return with_terrain(data, 0)
 
 
 def town_to_bed(data: dict, tx: float, tz: float) -> tuple[float, float]:
     return (tx - data["cx"]) * data["scale"], (tz - data["cz"]) * data["scale"]
+
+
+def spread_out(data: dict) -> None:
+    centre, factor = (data["cx"], data["cz"]), SPREAD
+
+    def shift(point: tuple[float, float]) -> tuple[float, float]:
+        return tuple((point[i] - centre[i]) * (factor[i] - 1.0) for i in (0, 1))
+
+    def moved(rect: tuple, by: tuple[float, float]) -> tuple:
+        return tuple(v + by[i % 2] for i, v in enumerate(rect))
+
+    def middle(rect: tuple) -> tuple[float, float]:
+        return (rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2
+
+    for house in data["houses"]:
+        by = shift(middle(house["rect"]))
+        house["rect"] = moved(house["rect"], by)
+        house["anchor"] = moved(house["anchor"], by)
+    for item in data["landmarks"]:
+        by = shift(middle(item["rect"]))
+        item["rect"] = moved(item["rect"], by)
+        item["centre"] = moved(item["centre"], by)
+    data["watchtower"]["centre"] = moved(data["watchtower"]["centre"], shift(data["watchtower"]["centre"]))
+    data["park"] = moved(data["park"], shift(data["park"]))
+    for street in data["streets"]:
+        x0, z0, x1, z1 = street["rect"]
+        x, z = middle(street["rect"])
+        by = shift((x, z))
+        square = street["piece"] == "vale_square"
+        half_x = (x1 - x0) / 2 * (factor[0] if square or not street["turned"] else 1.0)
+        half_z = (z1 - z0) / 2 * (factor[1] if square or street["turned"] else 1.0)
+        x, z = x + by[0], z + by[1]
+        street["rect"] = (x - half_x, z - half_z, x + half_x, z + half_z)
+    reach = (WALL_HALF - 0.1) / data["scale"]
+    for street in data["streets"]:
+        if street["piece"] == "vale_square":
+            continue
+        x0, z0, x1, z1 = street["rect"]
+        flat = x1 - x0 > z1 - z0
+        peers = [s["rect"] for s in data["streets"] if s["piece"] != "vale_square" and (s["rect"][2] - s["rect"][0] > s["rect"][3] - s["rect"][1]) == flat]
+        if flat and x0 <= min(r[0] for r in peers):
+            x0 = data["cx"] - WALL_HALF / data["scale"]
+        if not flat and z0 <= min(r[1] for r in peers):
+            z0 = data["cz"] - reach
+        if not flat and z1 >= max(r[3] for r in peers):
+            z1 = data["cz"] + reach
+        street["rect"] = (x0, z0, x1, z1)
 
 
 def yards(data: dict) -> list[tuple[tuple[float, float, float, float], float]]:
@@ -388,8 +439,8 @@ def town_keep(data: dict, bx: float, bz: float) -> float:
 
 
 def source_ground_height(data: dict, bx: float, bz: float) -> float:
-    tx = data["cx"] + bx / data["scale"]
-    tz = data["cz"] + bz / data["scale"]
+    tx = data["cx"] + bx / (data["scale"] * SPREAD[0])
+    tz = data["cz"] + bz / (data["scale"] * SPREAD[1])
     fl_h, _ = sample_frame_land(data["fl"], tx, tz)
     raw = max(0.0, (fl_h - data["base_floor"]) * data["scale"] * RISE + LIFT)
     edge = max(abs(bx), abs(bz))
@@ -442,7 +493,7 @@ def ground_range(data: dict, rect: tuple[float, float, float, float]) -> tuple[f
 def ground_colour(data: dict, bx: float, bz: float) -> np.ndarray:
     grass = small_ground.painted(data["patch"], bx, bz)
     noise = 0.95 + 0.08 * hash2(math.floor(bx * 2.0), math.floor(bz * 2.0))
-    share = 0.8 * smoothstep(0.0, 2 * TAPER, town_keep(data, bx, bz))
+    share = 0.0 if data["terrain_lod"] == 2 else 0.8 * smoothstep(0.0, 2 * TAPER, town_keep(data, bx, bz))
     return np.clip(grass * (1.0 - share) + LANE_DIRT * noise * share, 0.0, 1.0)
 
 
@@ -537,7 +588,7 @@ def add_streets(builder: MeshBuilder, data: dict, lod: int) -> None:
                 x = x0 + (x1 - x0) * (i + .5 + .26 * (hash2(*seed) - .5) + (.24 if j % 2 else -.24)) / columns
                 z = z0 + (z1 - z0) * (j + .5 + .26 * (hash2(seed[1], seed[0]) - .5)) / rows
                 size = STONE_STEP * (.47 + .05 * hash2(seed[0] + 3.1, seed[1]))
-                if not (x0 + size < x < x1 - size and z0 + size * .8 < z < z1 - size * .8) or math.hypot(x - fx, z - fz) < fw / 2 + size or any(inside(ring, x, z, size) for ring in bear):
+                if max(abs(x), abs(z)) > INNER_HALF or not (x0 + size < x < x1 - size and z0 + size * .8 < z < z1 - size * .8) or math.hypot(x - fx, z - fz) < fw / 2 + size or any(inside(ring, x, z, size) for ring in bear):
                     continue
                 turn, tone = hash2(seed[0], seed[1] + 7.7) * math.tau, STREET_STONES[int(hash2(seed[0] + 1.9, seed[1] + 4.3) * len(STREET_STONES))]
                 ways = [(math.cos(turn + math.tau * k / 5), math.sin(turn + math.tau * k / 5)) for k in reversed(range(5))]
@@ -564,11 +615,20 @@ def hedge_spot(along: float) -> tuple[np.ndarray, np.ndarray]:
     return (out + ahead) * straight / 2 + way * HEDGE_BEND, way
 
 
+def gate_marks() -> tuple[float, float]:
+    straight, arc = 2 * (WALL_HALF - HEDGE_BEND), HEDGE_BEND * math.pi / 2
+    west = 2 + (straight / 2) / (straight + arc)
+    half = OPENING / (straight + arc)
+    return (west - half) / 4, (west + half) / 4
+
+
 def add_hedge_core(builder: MeshBuilder, data: dict) -> None:
     across, upright = data["scale"], upright_scale(data)
     points, tones = [], []
     bend, side = hedge_shares()
-    marks = [k * side + part for k in range(4) for part in (bend / 2, bend, (bend + side) / 2, side)]
+    gate = gate_marks()
+    marks = sorted([*(k * side + part for k in range(4) for part in (bend / 2, bend, (bend + side) / 2, side)), *gate])
+    marks = [along for along in marks if not gate[0] < along < gate[1]]
     for along in marks:
         spot, out = hedge_spot(along)
         for tone, tall, reach in HEDGE_CORE_ROWS:
@@ -578,9 +638,14 @@ def add_hedge_core(builder: MeshBuilder, data: dict) -> None:
     deep = len(HEDGE_CORE_ROWS)
     faces = []
     for i in range(len(marks)):
+        if marks[i] == gate[0]:
+            continue
         for k in range(deep - 1):
             a, b, c, d = i * deep + k, i * deep + k + 1, (i + 1) % len(marks) * deep + k + 1, (i + 1) % len(marks) * deep + k
             faces += [(a, b, c), (a, c, d)]
+    for end, way in ((marks.index(gate[0]), -1), (marks.index(gate[1]), 1)):
+        ring = [end * deep + k for k in range(deep)]
+        faces += [(ring[0], ring[k + 1], ring[k])[::way] for k in range(1, deep - 1)]
     small_greenery.smooth_mesh(builder, np.array(points), faces, np.array(tones))
 
 
@@ -629,8 +694,13 @@ def add_bushy_hedge(builder: MeshBuilder, data: dict) -> None:
     corner = sum(hedge_shares()) / 2
     for i in range(HEDGE_BUSHES):
         turned = i % (HEDGE_BUSHES // 4) == 0
-        sway, long = (0.0, .19) if turned else (rng.uniform(-.3, .3), rng.uniform(.34, .54))
-        add_hedge_bush(builder, data, corner + (i + sway) / HEDGE_BUSHES, long, rng)
+        sway, long = (0.0, .19) if turned else (rng.uniform(-.3, .3), rng.uniform(*HEDGE_BUSH_LONG))
+        along = corner + (i + sway) / HEDGE_BUSHES
+        spot = hedge_spot(along)[0]
+        if spot[0] < 0:
+            long = min(long, (abs(float(spot[1])) - OPENING) / 1.2)
+        if long >= .19:
+            add_hedge_bush(builder, data, along, long, rng)
     for i in range(HEDGE_BLOSSOMS):
         spot, out = hedge_spot((i + rng.uniform(.1, .9)) / HEDGE_BLOSSOMS)
         ahead = np.array([-out[1], out[0]])
@@ -638,14 +708,16 @@ def add_bushy_hedge(builder: MeshBuilder, data: dict) -> None:
         heart = np.array([x, ground_height(data, x, z) + rng.uniform(1.6, 2.8) * upright_scale(data), z])
         run = np.array([ahead[0], 0.0, ahead[1]]) * .017
         fall = np.array([0.0, -.017, 0.0])
-        builder.add_fan([heart - run - fall, heart + fall - run, heart + run + fall, heart + run - fall], small_greenery.BLOSSOMS[rng.randrange(4)])
+        tone = small_greenery.BLOSSOMS[rng.randrange(4)]
+        if not (spot[0] < 0 and abs(spot[1]) < OPENING + .1):
+            builder.add_fan([heart - run - fall, heart + fall - run, heart + run + fall, heart + run - fall], tone)
 
 
 def add_living_wall(builder: MeshBuilder, data: dict, lod: int) -> None:
     if lod == 0:
         add_bushy_hedge(builder, data)
         return
-    small_greenery.living_wall(builder, WALL_HALF, data["scale"], upright_scale(data), lambda x, z: ground_height(data, x, z), lod)
+    small_greenery.living_wall(builder, WALL_HALF, data["scale"], upright_scale(data), lambda x, z: ground_height(data, x, z), lod, OPENING if lod == 1 else 0.0)
 
 
 def add_park_elms(builder: MeshBuilder, data: dict, lod: int) -> None:

@@ -32,6 +32,28 @@ def overlaps(a, b):
     return min(a[2], b[2]) > max(a[0], b[0]) and min(a[3], b[3]) > max(a[1], b[1])
 
 
+class ValeMiniatureWall(unittest.TestCase):
+    def test_the_wall_stands_on_the_edges_of_the_frame_the_gem_takes(self):
+        piece = json.loads((small.ROOT / "data/props/imported_pieces.json").read_text())["pieces"]["vale_ingrove_small"]
+        half = min(piece["gem"]["size"]) / 2
+        flat = {"scale": .09, "terrain_coords": np.array([-small.BED_HALF, small.BED_HALF]), "terrain_heights": np.zeros((2, 2))}
+        for lod in (0, 1, 2):
+            wall = small.MeshBuilder()
+            small.add_living_wall(wall, flat, lod)
+            verts = np.asarray(wall.verts)
+            for axis in (0, 2):
+                for sign in (-1, 1):
+                    reach = float((verts[:, axis] * sign).max())
+                    self.assertLessEqual(reach, half)
+                    self.assertGreater(reach, half - .4)
+        for suffix in ("", "_LOD1", "_LOD2"):
+            document = installed(suffix)[0]
+            position = document["accessors"][document["meshes"][0]["primitives"][0]["attributes"]["POSITION"]]
+            for axis in (0, 2):
+                self.assertLessEqual(position["max"][axis] - position["min"][axis], min(piece["gem"]["size"]) + .001)
+        self.assertEqual((piece["width"], piece["depth"]), tuple(piece["gem"]["size"]))
+
+
 def rendered_mesh(shown):
     return (shown[1].astype(float) * (-1.0, 1.0, -1.0))[shown[4]]
 
@@ -137,8 +159,10 @@ class ValeMiniatureLandmarks(unittest.TestCase):
         open_rooms = [r for r in rows.values() if r[4] == 0 and r[8] == "open"]
         for g in geometries.values():
             for r in open_rooms:
-                x0, z0 = small.town_to_bed(data, r[0] * small.CELL, -(r[1] + r[3]) * small.CELL)
-                x1, z1 = small.town_to_bed(data, (r[0] + r[2]) * small.CELL, -r[1] * small.CELL)
+                middle = ((r[0] + r[2] / 2) * small.CELL, -(r[1] + r[3] / 2) * small.CELL)
+                by = [(middle[i] - (data["cx"], data["cz"])[i]) * (small.SPREAD[i] - 1) for i in (0, 1)]
+                x0, z0 = small.town_to_bed(data, r[0] * small.CELL + by[0], -(r[1] + r[3]) * small.CELL + by[1])
+                x1, z1 = small.town_to_bed(data, (r[0] + r[2]) * small.CELL + by[0], -r[1] * small.CELL + by[1])
                 proud = .8 * data["scale"]
                 self.assertFalse(overlaps(g[:4], (x0 + proud, z0 + proud, x1 - proud, z1 - proud)))
         cage = next(p for p in data["landmarks"] if p["piece"] == "vale_bear_cage")
@@ -235,7 +259,7 @@ class ValeMiniatureLandmarks(unittest.TestCase):
                     holes = shown & (back > front + .004)
                     self.assertLess(holes.sum() / shown.sum(), .001, (lod, turn, tilt))
 
-    def test_living_wall_closes_all_round_and_shows_no_gate(self):
+    def test_living_wall_opens_only_where_the_west_lane_meets_it(self):
         if not (WORLD / "frame_land.bin").is_file():
             self.skipTest("no baked frame land")
         data = baked()
@@ -245,7 +269,7 @@ class ValeMiniatureLandmarks(unittest.TestCase):
             small.add_living_wall(builder, lod_data, lod)
             triangles = geometry(builder).astype(float)
             triangles[:, :, (0, 2)] *= -1
-            crest = []
+            crest, gate = [], []
             for turn in np.linspace(0, 2 * np.pi, 361):
                 way = np.array([np.cos(turn), np.sin(turn)])
                 across = np.array([-way[1], way[0]])
@@ -257,8 +281,11 @@ class ValeMiniatureLandmarks(unittest.TestCase):
                     for a, b in ((0, 1), (1, 2), (2, 0)):
                         if off[a] * off[b] <= 0 and off[a] != off[b]:
                             heights.append(corners[a, 1] + (corners[b, 1] - corners[a, 1]) * off[a] / (off[a] - off[b]))
-                crest.append(max(heights, default=0.0))
+                mouth = np.cos(turn) < 0 and abs(np.tan(turn)) * small.WALL_HALF < small.OPENING + .9
+                (gate if mouth else crest).append(max(heights, default=0.0))
             self.assertGreater(min(crest), .75 * np.mean(crest), lod)
+            if lod < 2:
+                self.assertEqual(min(gate), 0.0, lod)
 
     def test_houses_are_drawn_from_their_real_designs(self):
         if not (WORLD / "frame_land.bin").is_file():
