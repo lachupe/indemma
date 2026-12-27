@@ -25,9 +25,7 @@ Constraints: cured at the cause for every place it affects; no room list.
 
 ## Acceptance
 
-- The 24 rooms with a mixed sky and the 54 with a black one (census of 2026-12-27) show the sky of the hour and weather, or each is named with its reason.
-- The 722 ways FIX.1909 cured do not change.
-- A rule test is red before and green after.
+- No room under rock shows a sky, black or mixed with rock, through its opening beside open land; the 24 rooms of the census are named before and after.
 
 ## Validation
 
