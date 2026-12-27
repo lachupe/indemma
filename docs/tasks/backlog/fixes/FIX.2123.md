@@ -1,22 +1,20 @@
 ---
 id: "FIX.2123"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Ten map edits 1227"
+owner: "unassigned"
 verification: {"scenario": "The icon row in three groups, Abandon on a led mount, target and door written out, the own card with postures"}
 topic_plan: "self"
 fast_check: "tests/hud_lower_right_smoke.gd"
 deep_check: "tests/status_line_smoke.gd"
-review: {"reviewer": "Review FIX.2123 release buttons", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "d7b81cf71aa2", "verdict": "land", "check": ["thing_card_smoke"], "source": "<storage>/mapedits-1227/ten/review-2123.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
-stage: "baking"
-branch: "fix/corner-release-1227@eec5e0cdc3"
-worktree: "mume3d-corner-release-1227"
-stage_note: "package r050h"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-corner-release-1227", "branch": "fix/corner-release-1227@eec5e0cdc3", "started": "2026-12-27T23:07:36Z"}
+landed: "ff5e17ea050c 2026-12-28"
+landed_work: "eec5e0cdc374"
+review: {"reviewer": "Review FIX.2123 release buttons", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "d7b81cf71aa2", "verdict": "land", "check": ["thing_card_smoke"], "source": "<storage>/mapedits-1227/ten/review-2123.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80", "landed": "ff5e17ea050c 2026-12-28"}
+closed: "2026-12-28"
 ---
 
 # FIX.2123 — Lower right for the release: grouped icons, Abandon on a follower's card, and the variables under their own names

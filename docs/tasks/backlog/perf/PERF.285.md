@@ -1,23 +1,21 @@
 ---
 id: "PERF.285"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Improvement"
+owner: "unassigned"
 track: "Improvement"
 verification: {"scenario": "Incremental approaches equal a full rebuild after reveals, repeats, removals and profile switches"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "discovery_smoke, discovery_city_edges_smoke, far_ground_secrets_smoke"
 deep_check: "incremental against full rebuild on the real map, with duration and faces visited"
 implementers: ["Improvement", "f4f9633d-52e8-5090-b45b-3bb6686d665e"]
-review: {"reviewer": "review-285, a fresh read-only Opus agent", "day": "2026-12-27", "sha": "99be3c5ad0d6", "verdict": "land", "check": ["house_approaches_smoke"], "measured": "one reveal, median 18.7 ms before, 0.008 ms after", "source": "<storage>/topics/room-data-1227/review-285.md (agent started by the building session Improvement, clean context, wrote no code)", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e"}
-stage: "baking"
-branch: "perf/285-secret-approaches"
-worktree: "mume3d-perf285"
-stage_note: "package r050g"
-assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "Improvement", "machine": "archalpha", "worktree": "mume3d-perf285", "branch": "perf/285-secret-approaches", "started": "2026-12-27T19:34:39Z"}
+landed: "25d5ff617897 2026-12-28"
+landed_work: "99be3c5ad0d6"
+review: {"reviewer": "review-285, a fresh read-only Opus agent", "day": "2026-12-27", "sha": "99be3c5ad0d6", "verdict": "land", "check": ["house_approaches_smoke"], "measured": "one reveal, median 18.7 ms before, 0.008 ms after", "source": "<storage>/topics/room-data-1227/review-285.md (agent started by the building session Improvement, clean context, wrote no code)", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "landed": "25d5ff617897 2026-12-28"}
+closed: "2026-12-28"
 ---
 
 # PERF.285 — Update only affected building approaches when secret exits are discovered
