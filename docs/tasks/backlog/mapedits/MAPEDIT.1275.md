@@ -12,6 +12,7 @@ covered_by: "FIX.798"
 landed: "369596246582 2026-12-21"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "ee8f748283", "verdict": "hold", "check": ["test_cover_stage.py"], "remaining": "tree count not raised", "source": "<storage>/verify-queue/review-mapedit-1225.md", "holders": ["verify-reviewer-1225"], "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+blocked_on: "user"
 ---
 
 # MAPEDIT.1275 — too few trees for the forest
@@ -184,3 +185,7 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 
 Pictures:
 - <storage>/verify-queue/refix-1227/MAPEDIT.1275/14630-close.png
+
+## Question for the user
+
+- 14630 still reads sparse with 14-16 trees, and your deep-wood figure is 11-17: may it go above 17 trees, or get saplings?
