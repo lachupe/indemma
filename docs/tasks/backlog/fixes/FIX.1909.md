@@ -148,3 +148,7 @@ On fix/1909-outdoor-view-main-1227 @ cc0658d2c4 (merged with origin/main afe17b0
 - remaining: 13 rooms keep today's sky (9204 17395 34357 111353 113256 118907 123219 123225 2976 18381 34061 111942 60850); FIX.1997 (mixed-sky and black-sky rooms); FIX.2003 (wedge at 774).
 - source: <storage>/bugfix-1226/1909-review.md
 - recorded_by: f84ba557-bd72-40c9-9e92-6ef8eaad1623
+
+## Frame time (2026-12-27)
+
+tools/frame_cost_probe.gd, warm-up off, rented machine, row base, FIX.1909 @ 230bb07302 against main 7f21d64c93: room 545 (a way out) frame 20.50 against 20.14 ms, GPU 0.79 against 0.78, CPU 0.69 against 0.70, 295 draws both; room 6820 (no change expected) frame 18.62 against 21.28 ms, GPU 0.87 against 0.87, 297 draws both. No measurable cost. The later commits only leave dark rock out.
