@@ -627,10 +627,14 @@ func run() -> void:
 	var band: Rect2 = hud.bars.get_global_rect()
 	print("at 1280: the fight row %s (skills %.0f, line %.0f, spells %.0f) in the band %s; the strip %s" % [row, hud.skill_buttons.size.x,
 		hud.target.size.x, hud.spell_buttons.size.x, band, effects.get_global_rect()])
-	check(hud.fight_row.visible and hud.skill_buttons.buttons.size() == 4 and hud.spell_buttons.buttons.size() == hud.spell_buttons.places and hud.target.buffer.visible
-		and row.position.x >= band.position.x - 0.5 and row.end.x <= band.end.x + 0.5 and row.size.x >= hud.fight_row.get_combined_minimum_size().x - 0.5
-		and hud.target.get_global_rect().end.x <= row.end.x + 0.5 and hud.target.get_global_rect().end.y <= hud.cell_row.get_global_rect().position.y + 0.5,
-		"at 1280 logical the fullest fight row (the line with its buffer over the cells, four skills, a full row of six spells cells) is whole and inside the band: %s in %s" % [row, band])
+	check(hud.fight_row.visible and hud.target.buffer.visible, "at 1280 logical the fullest fight row shows, its line with the buffer")
+	check(hud.skill_buttons.buttons.size() == hud.skill_buttons.places and hud.spell_buttons.buttons.size() == hud.spell_buttons.places,
+		"at 1280 logical both rows of the fight row are full: skills %d of %d, spells %d of %d" % [hud.skill_buttons.buttons.size(),
+		hud.skill_buttons.places, hud.spell_buttons.buttons.size(), hud.spell_buttons.places])
+	check(row.position.x >= band.position.x - 0.5 and row.end.x <= band.end.x + 0.5 and row.size.x >= hud.fight_row.get_combined_minimum_size().x - 0.5,
+		"at 1280 logical the fullest fight row is whole and inside the band: %s in %s, least %s" % [row, band, hud.fight_row.get_combined_minimum_size()])
+	check(hud.target.get_global_rect().end.x <= row.end.x + 0.5 and hud.target.get_global_rect().end.y <= hud.cell_row.get_global_rect().position.y + 0.5,
+		"at 1280 logical the line stands over the cells and inside the row: %s over %s" % [hud.target.get_global_rect(), hud.cell_row.get_global_rect()])
 	var centre: float = clampf(640.0, band.position.x + row.size.x * 0.5, band.end.x - row.size.x * 0.5)
 	check(absf(row.get_center().x - centre) < 0.5 and not row.intersects(effects.get_global_rect())
 		and not row.intersects(hud.stats.get_global_rect()) and not row.intersects(hud.modes.get_global_rect())

@@ -202,6 +202,9 @@ const NAME_HUES: Dictionary = {
 	"armour": &"text_dim",
 }
 
+const NAME_COLOURS: Array[StringName] = [&"font_color", &"font_disabled_color", &"font_hover_color", &"font_pressed_color",
+	&"font_hover_pressed_color", &"font_focus_color"]
+
 static func figure_label(figure: String) -> String:
 	return str(FIGURE_LABELS.get(figure, figure.to_upper()))
 ## A number that rose or fell is drawn in these tokens for TINT_SECONDS, fading back to the text colour.
@@ -231,9 +234,7 @@ func use_compact() -> void:
 		cell.add_theme_font_size_override("font_size", HudStyle.BODY_SIZE)
 		cell.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		cell.text = figure_label(figure)
-		var hue: Color = name_hue(self, figure)
-		for which: String in ["font_color", "font_disabled_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
-			cell.add_theme_color_override(which, hue)
+		HudStyle.follow(cell, NAME_COLOURS, func(control: Control) -> Color: return name_hue(control, figure))
 		_tints[figure] = {"value": NAN, "tint": HudStyle.ink(self, &"text"), "at": -1.0}
 	# The "·" between two pairs stands PAIR_GAP clear on each side, more than a name stands from its number, so that
 	# "OB 23 · DB 25" reads as pairs (FIX.455, decided by Fable 2026-11-12, user asleep).
