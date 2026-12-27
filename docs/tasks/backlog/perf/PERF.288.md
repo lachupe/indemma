@@ -50,3 +50,7 @@ Intel instruction ceiling, shader_compile_smoke across renderers, paired GPU cal
 - remaining: Paired compile timings; the Compatibility pictures
 - source: <storage>/topics/performance-split-1227/review-small-four.md
 - recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
+
+## Note 2026-12-27
+
+Checks at a820698e92, 2026-12-27. Pictures on Forward+: 12 views (Bree 21 m, 150 m and eyes, Misty Mountains, meadow 13860, far 97570; dry and rain), all within the noise of two runs of main da3e28cd31. Instruction gate, run on arch because the rented machine has Mesa 25.2.8 and skips it: land Mobile 5806, land_lit Mobile 5606, land Compatibility 5626, limit 6000, Mesa 26.2.7, passed. Not compared: Compatibility pictures; the capture gets stuck at rooms_ready with the hook SideDraw on main as well as on the branch. Open: paired compile timings.
