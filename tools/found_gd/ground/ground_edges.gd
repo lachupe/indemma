@@ -24,7 +24,7 @@ static func land_spans(catalogue: MapCatalogue, id: String, terrain_type: int, s
 	if not layout.has_land() or not standing or layout.frame_of(id) != MapLayout.WORLD \
 			or not (terrain_type in GroundKinds.BLENDED_TYPES or city) \
 			or absf(layout.ground.raise_of(id)) > ElevationRead.SAME \
-			or layout.deathtrap(id):
+			or layout.undrawn(id):
 		return spans
 	var sides_open: Array[bool] = [true, true, true, true]
 	if city:
@@ -269,7 +269,7 @@ static func blend_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String)
 	var kind: int = ground_type(catalogue, id)
 	var street: bool = kind == GroundKinds.PAVING and catalogue.field(id, "terrain", "") == "CITY" \
 		and not MapPresentation.is_indoor(catalogue, overlay, id)
-	if not (kind in GroundKinds.BLENDED_TYPES or street) or catalogue.layout.deathtrap(id) \
+	if not (kind in GroundKinds.BLENDED_TYPES or street) or catalogue.layout.undrawn(id) \
 			or SkyRule.on(catalogue, overlay).look_sky(id) != SkyRule.OPEN:
 		return -1
 	return street_kind(catalogue, overlay, id) if street else kind

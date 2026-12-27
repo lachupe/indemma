@@ -143,7 +143,7 @@ func policy_checks() -> void:
 	DiscoveryPolicy.of(map).found_doors_only = true
 	horizon.built = true
 	horizon.build_level(map, overlay, "1", Vector3i.ZERO)
-	check(horizon.indices.size() == 7 and hidden_slot(horizon, "4") and not hidden_slot(horizon, "1"),
+	check(horizon.indices.size() == 8 and hidden_slot(horizon, "4") and not hidden_slot(horizon, "1"),
 		"the batch kept from before is fogged where nothing was entered")
 	check(horizon.minimum.is_equal_approx(Vector3(-8, 0, -8)) and horizon.maximum.is_equal_approx(Vector3(8, 0, 8))
 		and horizon.full_maximum.x > 100.0, "the whole-map view frames what was entered, the camera the whole level")

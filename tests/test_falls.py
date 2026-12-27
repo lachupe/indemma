@@ -21,6 +21,7 @@ from bake.side_plan import side_facts  # noqa: E402
 from bake.water import falls
 from bake.land import story  # noqa: E402
 from bake.shared import exit_rule  # noqa: E402
+from bake.room_rules.room_facts import death_kind  # noqa: E402
 
 FALL = "En route to the ground far below, your mind leaves your body."
 
@@ -43,6 +44,31 @@ def canyon():
 
 
 class Falls(unittest.TestCase):
+    def test_words_that_say_you_fall_are_a_fall_whatever_waits_below(self):
+        self.assertTrue(death_kind.is_fall("Roaring Waterfall", "Swept out by the waterfall, you plunge downwards."))
+        self.assertTrue(death_kind.is_fall("Fiery Pit", "You fall into the pit and burn to death in the lava."))
+        self.assertFalse(death_kind.is_fall("Deadly Mud", "The mud has a deadly drag downwards."))
+
+    def test_a_deathtrap_is_undrawn_when_it_is_a_fall_or_has_no_words(self):
+        self.assertTrue(death_kind.undrawn(True, "Canyon", FALL))
+        self.assertTrue(death_kind.undrawn(True, "", ""))
+        self.assertFalse(death_kind.undrawn(True, "Deadly Mud", "The mud has a deadly drag downwards."))
+        self.assertFalse(death_kind.undrawn(True, "A Lair", ""))
+        self.assertFalse(death_kind.undrawn(False, "", ""))
+
+    def test_the_rows_the_game_answers_alike(self):
+        with open(os.path.join(os.path.dirname(__file__), "data", "undrawn_rooms.json"), encoding="utf-8") as handle:
+            rows = json.load(handle)["rows"]
+        for name, description, fall, undrawn in rows:
+            self.assertEqual((death_kind.is_fall(name, description), death_kind.undrawn(True, name, description)), (fall, undrawn), name)
+
+    def test_a_drawn_deathtrap_is_no_drop_and_its_side_is_open(self):
+        mm = {1: {"exs": {"n": [9]}, "xf": {"n": set()}, "load": [], "name": "A Path", "desc": ""},
+              9: {"exs": {}, "xf": {}, "load": ["DEATHTRAP"], "name": "Deadly Mud", "desc": "The mud drags you downwards."}}
+        self.assertEqual(side_facts.death_facts(mm[1], mm), {})
+        self.assertEqual(side_facts.death_sides(mm[1], mm), set())
+        self.assertEqual(side_facts.walked_sides(mm[1], mm), {"n"})
+
     def test_walk_kind(self):
         trap = lambda t: t == "9"
         self.assertEqual(exit_rule.walk_kind([], ["9"], trap), "death")
