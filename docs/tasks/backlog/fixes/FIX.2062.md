@@ -6,43 +6,36 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["e67e261bf51e3a8b5195d7fb1a4bf939"]
+verification: {"test": "Close dialog closes the who and where window"}
+topic_plan: "self"
+fast_check: "info_window_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2062 — The who and where window does not close on Escape
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request (the user, in game, 2026-12-27): "who and where window wont close on escape"
+Outcome: Escape closes the Who / Where / Track window as it closes every other window.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With the window open, Close dialog (Escape) closes it, and it is the top-most dialog when opened last.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`tests/info_window_smoke.gd`.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Picture: `<keep>/finds/request-pictures/e67e261bf51e3a8b5195d7fb1a4bf939.webp`. Cause: `SkillIntelWindow` never joins `DialogStack`. Fixed on FEAT.801's branch `feat/who-where-tell-1227`.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: fix
+Blockers / unverified: none
