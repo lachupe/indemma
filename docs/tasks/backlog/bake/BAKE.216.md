@@ -91,3 +91,7 @@ At d909554f31, 459 focused tests passed after asset setup. Step 7s now records f
 - remaining: Package full-world cold and fit-only retry comparisons, data dependencies, actual computed groups, timings and peak memory.
 - source: <storage>/topics/performance-laptop-1226/build345/review216.md
 - recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
+
+## Note 2026-12-27
+
+Step 7s with everything redone: 139.9 s against 183.7 s the night before. A resumed pass took all 13603 first sides and 66 laid sides from the store: 98.0 s. Source: <storage>/packages/nb2-1226 (tonight's bake, landed afe17b05de) against <storage>/packages/nb2256 (the bake of 2026-12-26), same machine. Not a controlled comparison: other changes landed in between and the inputs differ. Still open: no fit-only code edit happened in this package, so the reuse this ticket is about has not been seen live.
