@@ -20,12 +20,9 @@ assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live se
 # PERF.249 — A step does no work twice: room contents, minimap labels and marks, HUD corners
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-27: "Why does minimap redraw take 8ms? it should be literally, move the image, place the pointer, isn't it? / Room content processing, mobs processing -> has to be improved, cached, sped up." and on the HUD corners: "align with codex performance session. This is too much".
+Outcome: a step reads no items file again, looks only at names, marks and entrances near the player, and shades a HUD corner only when it changed. Not in scope: the crowd (PERF.205), the target bar and HUD list (PERF.250, PERF.251), live capture and door state (the Codex performance session).
+Constraints: the picture stays the same; per-ground cached geometry was agreed with the Codex performance session (board, df30c40add2f).
 
 ## Acceptance
 
@@ -36,9 +33,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+fixture_verbs_smoke, inventory_smoke, minimap_lines_smoke, minimap_smoke, hud_corners_smoke. Offline on the rented desktop, before and after: names 0.71 to 0.1 ms, marks 0.46 to 0.015, entrances 2.24 to 0.02, marks redraw 1.77 to 0.09; corner shading about 4 times faster at the same alpha. The laptop walk (last acceptance line) is open until the user walks.
 
 ## Decisions and evidence
 

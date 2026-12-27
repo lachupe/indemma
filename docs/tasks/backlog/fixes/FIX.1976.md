@@ -12,23 +12,18 @@ verification: {}
 # FIX.1976 — Play keys act on the login screen: I opens the inventory while no text field has the caret
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-27, laptop: "Mmmm, login screen, typing char name, somehow opened inventory. Yep, while not in text input field, i can press I and open inventory dialog".
+Outcome: before a character is in, keys and mouse buttons bound for play do nothing. Sound, Developer and Project commands still answer; Text commands answer where the login runs in the terminal. Not in scope: the keys inside dialogs and text fields.
+Constraints: every key stays a binding to a command; the offline playground (no login) keeps all its keys.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- On the login screen with no text field active, I does not open the inventory, and no play key or mouse binding sends a command.
+- Once a character is in, the same keys act as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+input_layer_smoke (login_keeps_play_keys_away). key_presses_smoke fails the same eight held-Y checks on main 7f21d64c93, so they are not from this change. Live: the user presses I on the login screen.
 
 ## Decisions and evidence
 
