@@ -13,10 +13,10 @@ deep_check: "landing gate"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "320e2edaaf47", "verdict": "land", "check": ["test_building_fronts.py"], "remaining": "the bake: rules_build_smoke green on 118836 east, no other front moved", "source": "storage/topics/bugfixing-1224b/review-independent-68.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "handed-over"
-branch: "fix/bugfixing-joint-1227t@fe8bb962aa8208be6c7985dc8a728d9ad05c8e27"
+branch: "fix/bugfixing-joint-1227t@d67747a9cbe6af6470b9b60647c147a63f7257da"
 worktree: "mume3d-bf-2035"
-stage_note: "Reviewed (68: land); in the third batch, needs its bake (step 5)."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2035", "branch": "fix/bugfixing-joint-1227t@fe8bb962aa8208be6c7985dc8a728d9ad05c8e27", "started": "2026-12-27T10:09:03Z"}
+stage_note: "Third bake batch, handed to Bake maintenance."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2035", "branch": "fix/bugfixing-joint-1227t@d67747a9cbe6af6470b9b60647c147a63f7257da", "started": "2026-12-27T19:05:07Z"}
 ---
 
 # FIX.2020 — rules_build_smoke is red: two portal models float with no foot (Circle under the Black Trees 8.5, Tree Village 4.2) and one stands on water (Guardroom by the Covered Bridge)
