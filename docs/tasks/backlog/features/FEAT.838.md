@@ -55,3 +55,7 @@ Client and shared core under review.
 - check: auto_gate_smoke, character_sheet_smoke, indemma-libs:TestCommandRunner
 - source: storage/readings/indemma-info/high838.md
 - recorded_by: 01a2b54e-b36a-7660-93ef-dec2dde4b5f0
+
+### Joint client verification, 27 December
+
+Pushed fix/client-reads-joint-1227 with the reviewed files on release main da3e28cd31. Implementation 560ee1ff4a, ticket trailers only at 6a6e05e598. Diff of all 22 changed files against reviewed b79678f320 is empty. Requires indemma-libs feat/combat-reads @ ffb844cb82ce73e71324a413346bca436e14b894 for quiet version 3 and marker evidence, including e47d874. See storage/readings/indemma-info/ctest838.log (5/5), joint-560ee1ff4a.log (15/15 Godot and 22 Python), joint-python.log (45/45, union of available modules from prior gate and current landing list plus automatic gate contract). No live session. A one-shot XP or stat request refused in a race with input may wait until the next trigger. Command success cannot be inferred. No extra commands sent for checkpoints.
