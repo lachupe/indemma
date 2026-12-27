@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2b484-7cd8-7d62-942e-dcd483625d8a"
 verification: {"visual": "The western tower and its covered balcony are distinct from nearby houses", "scenario": "Climb and descend the tower without blocking the entrance"}
 topic_plan: "docs/plan/bree-art.md"
 fast_check: "Check both rooms have one matching crown and clear openings"
 deep_check: "Inspect from garden, road and balcony and check neighbour and cutaways"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a"]
+stage: "in-progress"
+branch: "feat/bree-sorcerer-1227"
+worktree: "mume3d-bree-sorcerer-1227"
+stage_note: "Western mage tower only."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-bree-sorcerer-1227", "branch": "feat/bree-sorcerer-1227", "started": "2026-12-27T14:55:53Z"}
 ---
 
 # FEAT.834 — Bree western hill — give the Sorcerer’s Stone Tower and its covered balcony a landmark silhouette
