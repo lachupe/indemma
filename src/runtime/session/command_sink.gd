@@ -103,14 +103,16 @@ func send_typed_login(text: String) -> bool:
 	return _send_login(text, true)
 
 func _send_login(text: String, secret: bool) -> bool:
-	if text != one_line(text) or not guard() or not link().send_command(text):
+	if text != one_line(text) or not guard():
+		return false
+	if on_private.is_valid():
+		on_private.call(text, secret)
+	if not link().send_command(text):
 		return false
 	if not secret and echo.is_valid():
 		echo.call("> " + text)
 	if on_unechoed.is_valid():
 		on_unechoed.call("" if secret else text)
-	if on_private.is_valid():
-		on_private.call(text, secret)
 	DelayMeter.note_sent()
 	if player_sent.is_valid():
 		player_sent.call("")
