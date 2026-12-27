@@ -10,11 +10,12 @@ verification: {"scenario": "the whole-map count is 0 or named"}
 topic_plan: "self"
 fast_check: "the named tests"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "81c2c18ad1a1 2026-12-27"
 landed_work: "8d8984495c88"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "81c2c18ad1", "verdict": "land", "check": ["house_marks_smoke"], "remaining": "picture of 121458 north", "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "81c2c18ad1a1 2026-12-27", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 the whole-map count is 0 or named"
+stage_note: "Missing to close: the rest of the work: picture of 121458 north; a review of what landed (27 commit(s) with changes after the judged 81c2c18ad1) \u00b7 planned: scenario \u00b7 the whole-map count is 0 or named"
 ---
 
 # FIX.1815 — Exit markers and labels stand inside a house that fills part of its cell
@@ -69,4 +70,16 @@ Exit markers and labels stand 6.5 from the room's middle (src/runtime/rooms/map_
 - check: house_marks_smoke, way_object_rows_smoke
 - remaining: look at 121458 north once
 - source: storage/topics/bugfixing-1224b/review-independent-1814.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-27 · 81c2c18ad1 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 81c2c18ad1
+- verdict: land
+- check: house_marks_smoke
+- remaining: picture of 121458 north
+- source: storage/topics/bugfixing-1224b/review-independent-66.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
