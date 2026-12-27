@@ -11,9 +11,8 @@ verification: {"test": "the LineTagger C++ test: rows of a wrapped message join 
 topic_plan: "self"
 fast_check: "the LineTagger C++ test"
 deep_check: "the library's whole test suite"
-review: {"reviewer": "reviewer", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "indemma-libs:0bab1c36c9b4", "verdict": "land", "check": ["indemma-libs:TestLogRules", "indemma-libs:TestSpeech"], "remaining": "client pin and log_blank_lines_smoke after the libs are taken in", "source": "<storage>/log-blank-lines-1227/review-2079.md", "topic": {}, "recorded_by": "1cb99d09-4418-5005-b37b-87790bdf2f35"}
 implementers: ["1cb99d09-4418-5005-b37b-87790bdf2f35"]
-stage: "handed-over"
+stage: "in-progress"
 branch: "fix/wrapped-speech-1227"
 worktree: "indemma-libs-wrapped"
 assignment: {"session": "1cb99d09-4418-5005-b37b-87790bdf2f35", "name": "1cb99d09-4418-5005-b37b-87790bdf2f35", "machine": "archalpha", "worktree": "indemma-libs-wrapped", "branch": "fix/wrapped-speech-1227", "started": "2026-12-27T12:52:26Z"}
