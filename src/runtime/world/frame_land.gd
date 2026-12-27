@@ -911,7 +911,7 @@ static func body_look(e: Dictionary, id: int, map_origin: Vector2) -> Dictionary
 			continue
 		var flow: Array = info["current"]
 		var corners := Vector4(flow[0], flow[1], flow[0], flow[1])
-		return look.merged({"flow_north": corners, "flow_south": corners})
+		return look.merged({"flow_north": corners, "flow_south": corners, "foam_gain": 1.0})
 	return look
 
 static func water_kind(e: Dictionary, id: int) -> String:
@@ -1051,7 +1051,20 @@ static func warm_drawn() -> Array[Dictionary]:
 	sheet.material_override = MaterialLibrary.shaded(WaterShaders.SURFACE_PLAIN)
 	return [{"piece": sheet, "needs": {"feature": FeatureGroups.WATER_PLAIN}}]
 
-static func mesh_of(arrays: Array, masonry: Dictionary = {}) -> ArrayMesh:
+static func current_at(point: Vector2, river: Dictionary[Rect2, Vector2]) -> Vector2:
+	var closest := INF
+	var result := Vector2(1.0, 0.0)
+	for rect: Rect2 in river:
+		var offset := (point - rect.get_center()).abs() - rect.size * 0.5
+		var distance := maxf(offset.x, 0.0) + maxf(offset.y, 0.0)
+		if distance < closest:
+			result = river[rect]
+			closest = distance
+		if distance == 0.0:
+			break
+	return result
+
+static func mesh_of(arrays: Array, masonry: Dictionary[int, Vector2] = {}, river: Dictionary[Rect2, Vector2] = {}) -> ArrayMesh:
 	if (arrays[0] as PackedVector3Array).is_empty():
 		return null
 	var mesh := ArrayMesh.new()
@@ -1064,6 +1077,14 @@ static func mesh_of(arrays: Array, masonry: Dictionary = {}) -> ArrayMesh:
 	uvs.resize((arrays[0] as PackedVector3Array).size())
 	for index: int in masonry:
 		uvs[index] = masonry[index]
+	if not river.is_empty():
+		var points: PackedVector3Array = arrays[0]
+		var samples: Dictionary[Vector2, Vector2] = {}
+		for k: int in points.size():
+			var point := Vector2(points[k].x, points[k].z)
+			if not samples.has(point):
+				samples[point] = current_at(point, river)
+			uvs[k] = samples[point] - Vector2.RIGHT
 	surface[Mesh.ARRAY_TEX_UV] = uvs
 	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, surface)
 	return mesh
@@ -1080,12 +1101,15 @@ static func build(file: FrameLandFile, frame: StringName, origin: Vector3i, grou
 	return build_from(meshes_of(made), file, frame, ground_material)
 
 ## make()'s arrays as meshes: {"ground": mesh or null, "water": {body id: mesh or null}}. Main thread (the meshes go to the GPU).
-static func meshes_of(made: Dictionary) -> Dictionary:
+static func meshes_of(made: Dictionary, reaches: Dictionary[int, Dictionary] = {}) -> Dictionary:
 	if made.is_empty():
 		return {}
 	var meshes: Dictionary = {}
-	for id: Variant in made["water"]:
-		meshes[id] = mesh_of(made["water"][id])
+	for id: int in made["water"]:
+		var river: Dictionary[Rect2, Vector2] = {}
+		if reaches.has(id):
+			river.assign(reaches[id])
+		meshes[id] = mesh_of(made["water"][id], {}, river)
 	return {"ground": mesh_of(made["ground"], made["masonry"]), "water": meshes, "map_origin": made["map_origin"]}
 
 ## build_from()'s node under `parent`, where there is a land.
