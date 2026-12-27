@@ -6,9 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"visual": "In Dunland 116170 grass between rose rows, with 14337 still growing grain in the eastern half."}
 worker_size: "medium"
 requests: ["FEAT.736"]
+verification: {"visual": "Garden grassy inside, soft boundary, intact grain next door"}
+topic_plan: "self"
+fast_check: "shared crop extent regression"
+deep_check: "actual game showing both plots"
 ---
 
 # FIX.2051 — Keep crop rows and sheaves on their own side of a shared land cell in the Rose Garden
