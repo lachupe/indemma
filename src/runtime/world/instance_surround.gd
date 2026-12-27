@@ -346,8 +346,11 @@ func build(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, spac
 	if building:
 		stats = {"rooms_ms": job["gathered"], "rooms": kinds.size(), "skies": counts.duplicate(), "building": true}
 
+static func land_level(window: MapWindow, space: StringName, storey: int) -> int:
+	return maxi(storey, window.hillside_top) if window.active_frame == space else storey
+
 static func key_of(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int) -> String:
-	return "%s|%d|%d|%s|%d|%d|%s|%s|%s" % [space, storey, catalogue.layout.version, window.origin,
+	return "%s|%d|%d|%d|%s|%d|%d|%s|%s|%s" % [space, storey, land_level(window, space, storey), catalogue.layout.version, window.origin,
 		DiscoveryPolicy.of(catalogue).map_revision if DiscoveryPolicy.of(catalogue).enabled else -1, catalogue.get_instance_id(),
 		body_place(catalogue.layout, space, window.current), ",".join(left_to_land(window, space).keys()), ways_in_sight(catalogue, window, space, storey)]
 
@@ -409,6 +412,7 @@ static func gather_begin(catalogue: MapCatalogue, overlay: MapOverlay, window: M
 	var state: Dictionary = gather_state(catalogue, overlay, space, storey, window.origin, name, body_place(catalogue.layout, space, window.current),
 		left_to_land(window, space))
 	state["window"] = window
+	state["land_level"] = land_level(window, space, storey)
 	return state
 
 static func gather_state(catalogue: MapCatalogue, overlay: MapOverlay, space: StringName, storey: int, origin: Vector3i, name: String,
@@ -590,7 +594,8 @@ static func footprint_cut(cell: Vector3i, plates: Array[Rect2]) -> Array[Rect2]:
 static func land_of(state: Dictionary, grounds: Array, floors: Array) -> Dictionary:
 	if not bool(state["land"]):
 		return {}
-	return SurroundMesh.land_values(state["catalogue"], state["space"], state["origin"], grounds, int(state["storey"]), floors, state["wells"])
+	var shown := TypedRead.int_of(state, "land_level", TypedRead.int_of(state, "storey"))
+	return SurroundMesh.land_values(state["catalogue"], state["space"], state["origin"], grounds, shown, floors, state["wells"])
 
 static func job_floors(state: Dictionary, holes: Array[Dictionary]) -> Array:
 	if not bool(state["land"]):

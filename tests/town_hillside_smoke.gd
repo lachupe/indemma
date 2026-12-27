@@ -35,6 +35,7 @@ func run() -> void:
 	check_land_between_two_floors()
 	var map := made_up_map()
 	check_cross_storey_floors(made_up_map())
+	check_raised_bank(made_up_map())
 	check_shelf(made_up_map())
 	check_shown_storey(map)
 	check_walked_floor(map)
@@ -188,6 +189,37 @@ func check_cross_storey_floors(map: MapCatalogue) -> void:
 	check_eq(InstanceSurround.job_floors(state, holes).size(), 2, "A named slope joins the surface too")
 	entry.erase("hillside")
 	check_eq(InstanceSurround.job_floors(state, holes).size(), 1, "Other towns keep one storey")
+
+func check_raised_bank(map: MapCatalogue) -> void:
+	var land := FrameLandFile.new()
+	land.loaded = true
+	land.header = {"frames": {"town": {"count": 1, "offset": 0, "wide": 1, "deep": 1, "north": 0, "west": 0}}, "per": 1}
+	land.body.resize(6)
+	land.body.encode_s16(0, roundi(Grid.LEVEL_HEIGHT * 100.0))
+	land.body[5] = 1
+	map.set_meta(FrameLandFile.HELD, land)
+	var window := MapWindow.new()
+	window.catalogue = map
+	window.active_frame = &"town"
+	window.current = HIGH
+	window.regime = ViewRegime.EYES
+	var entry := TypedRead.dict(map.layout.space(&"town"), "entry")
+	entry["hillside"] = {"storey": 0}
+	var cut_key := InstanceSurround.key_of(map, window, &"town", 0)
+	window.hillside_top = window.hillside_above(HIGH)
+	var full_key := InstanceSurround.key_of(map, window, &"town", 0)
+	check(full_key != cut_key, "The view up the hillside must not reuse a cut terrain mesh")
+	var state := InstanceSurround.gather_begin(map, null, window, &"town", 0, full_key)
+	check_eq(state["storey"], 0, "Room holes still come from the surface storey")
+	var values := InstanceSurround.land_of(state, [], [])
+	var shown := TypedRead.int_of(values, "storey")
+	var raised := FrameLand.drawn_heights(land, &"town", Vector3i.ZERO, shown)
+	check(is_equal_approx(raised[0], Grid.LEVEL_HEIGHT), "The raised bank stays under the drawn path")
+	check_eq(InstanceSurround.land_level(window, &"another", 0), 0, "Preparing another frame uses its own storey")
+	window.hillside_top = Vector3i.MIN.z
+	var cut := FrameLand.drawn_heights(land, &"town", Vector3i.ZERO, InstanceSurround.land_level(window, &"town", 0))
+	check(is_equal_approx(cut[0], FrameLandFile.CUT_RISE), "Cutaway still cuts the raised bank")
+	window.free()
 
 func check_shelf(map: MapCatalogue) -> void:
 	var lower := {"floor_terrain": "ROAD", "sky": BakedRooms.OPEN, "bridge": false}
