@@ -10,12 +10,13 @@ verification: {"measurement": "Compare selected layers, road blends and renderin
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_compile_smoke"
 deep_check: "Cave tie and road equivalence, landing gate"
-stage: "in-progress"
-branch: "perf/soil-rock-1227"
-worktree: "mume3d-soil-rock-1227"
-assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-soil-rock-1227", "branch": "perf/soil-rock-1227", "started": "2026-12-27T16:39:48Z"}
-implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
 review: {"reviewer": "Codex GPT-6 /root/review273", "model": "Codex GPT-6 high", "day": "2026-12-27", "sha": "66a4f41df422", "verdict": "land", "check": ["instance_surround_smoke"], "measured": "34/34 exact comparisons including ties, wet and oblique. RTX 5070 Ti selector 0.0716 to 0.0188 ns/pixel. Sixteen road strips mixed slope -28.6%, oblique +2.0% vs +37.6% rejected. All 3 renderer tests and 6/6 gate, 6 Python modules and 24 targeted assertions green.", "source": "storage/perf/soil-rock-1227/correction.md, final-times.txt, final-gate.log, python-final.log and results.md", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
+stage: "handed-over"
+branch: "perf/soil-rock-1227@66a4f41df422fa981c7ad341903adb4bb5a3e4a8"
+worktree: "mume3d-soil-rock-1227"
+stage_note: "34/34 exact comparisons, landing gate 6/6 incl all renderers + 6 Python modules. Runtime only. Integration checkout must verify asset packs."
+assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-soil-rock-1227", "branch": "perf/soil-rock-1227@66a4f41df422fa981c7ad341903adb4bb5a3e4a8", "started": "2026-12-27T17:20:33Z"}
 ---
 
 # PERF.273 — Simplify road strips in frame soil and choose cave rock layers in one pass
