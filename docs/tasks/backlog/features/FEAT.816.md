@@ -41,3 +41,7 @@ The one-second redraw only ages the dots. WebCockpit uses a tagged formatted inf
 ## Handoff / resume
 
 Open for implementation. Source review only.
+
+## Refinement
+
+User 2026-12-27 “Use info trick witk markers for us!” “And how they refresh - apply for us as well!” “Add pieces missing to the char sheet!” “They record the state of the GMCP vitals when a hidden request is sent.\n\ncopy” “scheduling refreshes on actions is good too.” Preserve intermediate protocol, protect each newer vital, add compact citizenship, war fame and numeric played hours. Keep ban pending explicit decision.
