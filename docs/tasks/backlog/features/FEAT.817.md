@@ -5,17 +5,18 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "FEAT.817 inventory"
+owner: "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"
 verification: {"scenario": "Only needed reads go out and stale replies cannot validate an item action"}
 topic_plan: "self"
 fast_check: "Count actual writes with inventory, equipment, ground, containers and automatic carried recovery"
 deep_check: "Replay idle, gift, theft, drag burst, busy gate, late reply, trade and reopen with dropped answers"
-stage: "in-progress"
-branch: "feat/817-inventory"
-worktree: "mume3d-817"
-assignment: {"session": "01a2b689-195a-7190-9177-35abab5b144c", "name": "FEAT.817 inventory", "machine": "archalpha", "worktree": "mume3d-817", "branch": "feat/817-inventory", "started": "2026-12-27T08:06:33Z"}
-implementers: ["01a2b689-195a-7190-9177-35abab5b144c", "FEAT.817 inventory"]
 review: {"reviewer": "second817", "model": "Codex high", "day": "2026-12-27", "sha": "787d32c46b03", "verdict": "land", "check": ["inventory_smoke", "char_items_smoke"], "source": "<storage>/feat817-second/review.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
+implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "01a2b689-195a-7190-9177-35abab5b144c", "FEAT.817 inventory"]
+stage: "handed-over"
+branch: "feat/816-character@cdbb56c7fe618b9f77c3484cc3d1ce2c93fa8248"
+worktree: "mume3d-816"
+stage_note: "Local combined client changes for sheet and inventory. quick_gate --landing PASSED 14/14 in 444 s (indemma-gate-3860604). Pair with local indemma-libs feat/819-820-protocol @ 5bc51487dc1a. No live character or packaged tests, no bake. Unpublished, pending integration."
+assignment: {"session": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "name": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "machine": "archalpha", "worktree": "mume3d-816", "branch": "feat/816-character@cdbb56c7fe618b9f77c3484cc3d1ce2c93fa8248", "started": "2026-12-27T08:52:10Z"}
 ---
 
 # FEAT.817 — Coordinate inventory and related dialog reads across idle periods and competing requests

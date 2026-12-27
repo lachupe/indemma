@@ -5,17 +5,18 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "FEAT.816 character"
+owner: "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"
 verification: {"scenario": "One eligible read updates stale visible values and fresh answers suppress duplicates"}
 topic_plan: "self"
 fast_check: "Use a fake clock and command trace for open, reopen, gear, posture, affects and manual replies"
 deep_check: "Replay combat, paging, reconnect and shared inventory and trade traffic through the quiet queue"
-stage: "in-progress"
-branch: "feat/816-character"
-worktree: "mume3d-816"
-assignment: {"session": "01a2b68f-5985-7bd2-b65d-68b7d1a08be9", "name": "FEAT.816 character", "machine": "archalpha", "worktree": "mume3d-816", "branch": "feat/816-character", "started": "2026-12-27T08:13:47Z"}
-implementers: ["01a2b68f-5985-7bd2-b65d-68b7d1a08be9", "FEAT.816 character"]
 review: {"reviewer": "second816", "model": "Codex high", "day": "2026-12-27", "sha": "cdbb56c7fe61", "verdict": "land", "check": ["character_sheet_smoke", "char_sheet_info_smoke", "test_auto_gate_contract.py"], "source": "<storage>/review816/second.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
+implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "01a2b68f-5985-7bd2-b65d-68b7d1a08be9", "FEAT.816 character"]
+stage: "handed-over"
+branch: "feat/816-character@cdbb56c7fe618b9f77c3484cc3d1ce2c93fa8248"
+worktree: "mume3d-816"
+stage_note: "Local combined client changes for sheet and inventory. quick_gate --landing PASSED 14/14 in 444 s (indemma-gate-3860604). Pair with local indemma-libs feat/819-820-protocol @ 5bc51487dc1a. No live character or packaged tests, no bake. Unpublished, pending integration."
+assignment: {"session": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "name": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "machine": "archalpha", "worktree": "mume3d-816", "branch": "feat/816-character@cdbb56c7fe618b9f77c3484cc3d1ce2c93fa8248", "started": "2026-12-27T08:52:09Z"}
 ---
 
 # FEAT.816 — Refresh stale character figures after changes without repeating fresh reads
