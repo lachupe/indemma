@@ -124,6 +124,7 @@ var kit_waits: int = 0
 var facts_from_ms: int = -1
 var facts_ms: int = -1
 var facts_batches: int = 0
+var rooms_waiting: bool = false
 var spent_usec: Dictionary[StringName, int] = {}
 var props_ahead: PropsAhead = null
 
@@ -282,10 +283,6 @@ func step(until: int, block: bool = false) -> void:
 		return
 	slices += 1
 	var at: int = Time.get_ticks_usec()
-	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue if _catalogue != null else null
-	if not block:
-		close_some(catalogue, until, false)
-		at = _spend(&"facts", at)
 	while not _to_make.is_empty():
 		var row: int = _to_make.pop_back()
 		ground_sink(row)
@@ -307,6 +304,10 @@ func step(until: int, block: bool = false) -> void:
 	at = _spend(&"shells", at)
 	_shell_batches.clear()
 	_shell_rows.clear()
+	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue if _catalogue != null else null
+	if not block and not rooms_waiting:
+		close_some(catalogue, until, false)
+		at = _spend(&"facts", at)
 	if (not _to_look.is_empty() or not _to_piece.is_empty()) and not block and KitLoad.models_awaited():
 		kit_waits += 1
 		return
@@ -453,13 +454,15 @@ func close_some(catalogue: MapCatalogue, until: int, block: bool) -> bool:
 		settle_knowledge(catalogue)
 		if _closing == null:
 			if _facts == null:
-				_facts = _start_facts(catalogue, block)
+				_facts = _next_facts(catalogue, block)
+				if _facts == null and not _to_close.is_empty():
+					return false
 				continue
 			if not block and not FanOut.finished(_facts.group):
 				return false
 			FanOut.wait(_facts.group)
 			_closing = _facts
-			_facts = _start_facts(catalogue, block)
+			_facts = _next_facts(catalogue, block)
 		while _closing.kept < _closing.ids.size():
 			var id: String = _closing.ids[_closing.kept]
 			if not _walls.has(id):
@@ -472,6 +475,9 @@ func close_some(catalogue: MapCatalogue, until: int, block: bool) -> bool:
 	if facts_ms < 0 and facts_from_ms >= 0:
 		facts_ms = Time.get_ticks_msec() - facts_from_ms
 	return dropped_groups.is_empty()
+
+func _next_facts(catalogue: MapCatalogue, block: bool) -> Batch:
+	return null if rooms_waiting and not block else _start_facts(catalogue, block)
 
 func _start_facts(catalogue: MapCatalogue, block: bool) -> Batch:
 	var most: int = CLOSE_LEAST if not FanOut.may_fan_out() else CLOSE_MOST if block else CLOSE_FRAMED
@@ -489,7 +495,7 @@ func _start_facts(catalogue: MapCatalogue, block: bool) -> Batch:
 		facts_from_ms = Time.get_ticks_msec()
 	var batch := Batch.new(ids, func(id: String) -> RoomWalls: return ShellFacts.of(catalogue, overlay, id, buildings))
 	batch.make(0)
-	batch.group = FanOut.start(func(k: int) -> void: batch.make(k + 1), ids.size() - 1, "RoomFill.facts")
+	batch.group = FanOut.start(func(k: int) -> void: batch.make(k + 1), ids.size() - 1, "RoomFill.facts", false)
 	return batch
 
 func _facts_left() -> int:

@@ -499,6 +499,7 @@ func follow_fill(until: int) -> void:
 		return
 	FrameBudget.begin(FILL_ROOMS)
 	tiles.start(catalogue, overlay, current, buildings)
+	tiles.rooms_waiting = not drawn_whole()
 	tiles.step(until)
 	FrameBudget.end(FILL_ROOMS)
 
