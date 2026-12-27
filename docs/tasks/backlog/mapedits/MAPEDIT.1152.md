@@ -162,3 +162,7 @@ Rule refix 2026-12-24, branch mapedit/1152-rule-refix-1224 @ 557ccbd3b8, pushed,
 - source: <storage>/verify-queue/refix-1227/review-opus-1227.md
 - holders: verify-reviewer-1225, refix-reviewer-1227
 - recorded_by: e01a0d35-53a7-47bd-8a75-b9555a131ccf
+
+## Note 2026-12-27
+
+2026-12-27: re-fix held by the review, not handed over. Work kept on branch claude/mapedit-1152-patch-cap-1227 (a1ea3fc30b). East and north mounds drop in an offline run (39.4 and 37.9 to 32.9); south-west loose land is still high. The fix belongs in the pass that joins the land (bake rule 5.10), not in a later one.
