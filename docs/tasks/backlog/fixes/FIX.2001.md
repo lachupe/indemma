@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-27 (while running FIX.1909's affected tests)
+
+tests/look_sky_smoke.gd fails on plain origin/main 7f21d64c93 and the same on the FIX.1909 branch: 'FAIL: It has a rock ceiling: \'vault\'' (23 checks, 1 failed). Read, not run further: the made-up room 2 is set look_sky underground and its words are 'A low hollow under a hill.'. Since 5639bb7864 (2026-12-25, ceilings follow their place) RoomCeiling.ceiling_kind takes a placed look over the sky's own kind; a room under rock with no people and words that do not match cave_words (data/house_kit/ceilings.json: cave, cavern, grotto, stalactite, ... not 'hollow') gets men_look = plain_masonry, kind vault; dc22839cb2 the same day states 'caves and lakes have rock'. So the game follows its new rule and the test looks stale (likely cause read from the code; neither commit was run). Cure to decide: give the test's room a cave word, or, if a room a reading put under rock (look_sky) should always have rock whatever its words, the game is wrong. No fix made.
