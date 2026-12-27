@@ -337,7 +337,8 @@ def bodies_of(rows):
     return out
 
 
-CURRENT = re.compile(r"\b(?:water|river|current|stream)\s+flows?\s+(?:(?:to|towards?)\s+(?:the\s+)?)?(north|south|east|west)(?:wards?)?\b", re.I)
+CURRENT = re.compile(r"\b(?:(?:water|river|current|stream)\s+flows?|current\s+(?:begins?\s+to\s+)?(?:tugs?|pulls?|carries|sweeps?)\s+you)"
+                     r"\s+(?:(?:to|towards?)\s+(?:the\s+)?)?(north|south|east|west)(?:wards?)?\b", re.I)
 FLOW_AXIS = {"north": [0, -1], "south": [0, 1], "east": [1, 0], "west": [-1, 0]}
 
 

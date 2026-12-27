@@ -8,7 +8,19 @@ static func work_of(known: Dictionary) -> Callable:
 
 static func land_values(catalogue: MapCatalogue, space: StringName, origin: Vector3i, grounds: Array, storey: int, floors: Array = [],
 		wells: Array[Rect2] = []) -> Dictionary:
-	return {"file": FrameLandFile.of(catalogue), "frame": str(space), "origin": origin, "grounds": grounds, "storey": storey,
+	var file := FrameLandFile.of(catalogue)
+	var reaches: Dictionary[int, Dictionary] = {}
+	var paces := TypedRead.dict_of(TypedRead.meta(catalogue.layout, &"water_pace"))
+	for body: Dictionary in TypedRead.arr(file.entry(space), "bodies"):
+		if body.get("kind") != "river" or not body.has("current"):
+			continue
+		var river: Dictionary[Rect2, Vector2] = {}
+		for id: String in TypedRead.strings(body, "rooms"):
+			var rect := window_rect(catalogue.layout.rect_in(id, space), origin)
+			var rapid: bool = BakedRooms.water_terrain(catalogue, id) == "RAPIDS"
+			river[rect] = Vector2(TypedRead.num(paces, id, 1.0), 1.0 if rapid else 0.0)
+		reaches[TypedRead.int_of(body, "id")] = river
+	return {"file": file, "reaches": reaches, "frame": str(space), "origin": origin, "grounds": grounds, "storey": storey,
 		"floors": floors, "wells": wells, "key": "%s %s %d %d %d" % [space, origin, storey, floors.hash(), wells.hash()]}
 
 static func make_all(holes: Array[Dictionary], look: Dictionary, seed: int, land: Dictionary) -> Dictionary:
@@ -24,8 +36,10 @@ static func make_all(holes: Array[Dictionary], look: Dictionary, seed: int, land
 		voids.append_array(land.get("wells", [] as Array[Rect2]))
 		land_arrays = FrameLand.make(land["file"], StringName(land["frame"]), land["origin"], land["grounds"], int(land["storey"]),
 			land.get("floors", []), voids)
+	var reaches: Dictionary[int, Dictionary] = {}
+	reaches.assign(TypedRead.dict(land, "reaches"))
 	made["meshes"] = {"rock": mesh_of(made["rock_arrays"]), "ground": mesh_of(made["ground_arrays"]),
-		"sea": mesh_of(made.get("sea_arrays", [])), "land": FrameLand.meshes_of(land_arrays)}
+		"sea": mesh_of(made.get("sea_arrays", [])), "land": FrameLand.meshes_of(land_arrays, reaches)}
 	return made
 
 static func mesh_of(arrays: Array) -> ArrayMesh:

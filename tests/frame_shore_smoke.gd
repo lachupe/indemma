@@ -35,6 +35,11 @@ func run() -> void:
 	check_eq(params["map_origin"], Vector2(64, 64), "Ripple phase is fixed in frame coordinates")
 	check_eq(params["flow_north"], Vector4(-1, 0, -1, 0), "The stated current applies along the river")
 	check_eq(params["flow_south"], params["flow_north"], "The same current runs along both edges")
+	check(TypedRead.num(params, "foam_gain") > 0.0, "A stated river current enables surface foam")
+	var reaches: Dictionary[Rect2, Vector2] = {Rect2(-16, 0, 16, 16): Vector2(1.8, 1.0), Rect2(0, 0, 32, 16): Vector2(0.7, 0.0)}
+	check_eq(FrameLand.current_at(Vector2(-8, 8), reaches), Vector2(1.8, 1.0), "Rapid vertices carry speed and whitewater")
+	check_eq(FrameLand.current_at(Vector2(24, 8), reaches), Vector2(0.7, 0.0), "A long quiet reach keeps its own speed")
+	check_eq(FrameLand.current_at(Vector2(-24, 8), reaches), Vector2(1.8, 1.0), "Current continues past the channel end")
 	moving["bodies"][0]["kind"] = "lake"
 	check(not FrameLand.body_look(moving, 1, Vector2.ZERO).has("flow_north"), "Still bodies never inherit river flow")
 	var bed: PackedVector3Array = made["ground"][0]

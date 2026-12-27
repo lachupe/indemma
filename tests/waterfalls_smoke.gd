@@ -128,6 +128,13 @@ func synthetic() -> void:
 		and (walled[0]["node"] as Node3D).has_node("Pool") and (walled[0]["node"] as Node3D).has_node("Face"),
 		"Room 14 has a fall down its closed west wall, with rock behind and a pool at its foot")
 	check(not (walled[0]["node"] as Node3D).has_node("Opening"), "a fall whose hole is not stated shows none")
+	var cliff := {"side": "west", "partner": "wall", "behind": "opening", "drop": 6.1, "width": 8.0}
+	check(OverlaySchema.valid_value("waterfall", cliff) and not OverlaySchema.valid_value("waterfall", cliff.merged({"hole": 1.5})), "A cliff specifies one drop")
+	var curtain := (falls as Waterfalls).place(window, FigureWalk.over_rooms(window), "15", cliff)
+	check(TypedRead.text(curtain, "behind") == "opening" and is_equal_approx(TypedRead.num(curtain, "drop"), 6.1), "A way explicitly behind a wall fall keeps the stated drop")
+	if not curtain.has("why"):
+		var backing := Waterfalls.face_mesh(curtain).get_aabb()
+		check(backing.size.x > 6.1 and backing.size.y > 6.1, "The cliff returns into the bank behind its full drop")
 	var bored: Array[Dictionary] = falls.falls_of("16")
 	check(bored.size() == 1 and bool(bored[0]["hole"]), "Room 16 states a hole and has rock past its west side: the stream comes out of the rock")
 	if bored.size() == 1:
