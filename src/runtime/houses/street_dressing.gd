@@ -304,20 +304,25 @@ static func paving_of(view: MapRoomView) -> String:
 static func side_ground(view: MapRoomView, side: int) -> Material:
 	var catalogue := view.catalogue_of()
 	if is_street(catalogue, view.id) and not (pavement_runs(view.id, catalogue)[side] as Array).is_empty():
-		return edge_material(paving_of(view), false)
+		var finish := edge_finish(paving_of(view), false)
+		return HouseScans.shared_for(finish[0], finish[1])
 	return RoomAttach.floor_look(view)
 
 static func edge_material(surface: String, curb: bool, shader: Shader = HouseScans.RELIEF_SHADER) -> Material:
+	var finish := edge_finish(surface, curb)
+	return HouseScans.material_for(finish[0], finish[1], shader)
+
+static func edge_finish(surface: String, curb: bool) -> Array[String]:
 	match surface:
 		"gravel":
-			return HouseScans.material_for("stone", "d7d0bc", shader) if curb else HouseScans.material_for("earth", "c4bcaa", shader)
+			return ["stone", "d7d0bc"] if curb else ["earth", "c4bcaa"]
 		"earth":
-			return HouseScans.material_for("earth", "80674b" if curb else "917859", shader)
+			return ["earth", "80674b" if curb else "917859"]
 		"sand":
-			return HouseScans.material_for("earth", "b3a17d" if curb else "c7b690", shader)
+			return ["earth", "b3a17d" if curb else "c7b690"]
 		"planks":
-			return HouseScans.material_for("timber", "705339", shader) if curb else HouseScans.material_for("boards", "886a49", shader)
-	return HouseScans.material_for("cut_stone", "625f59" if curb else "6e6b64", shader)
+			return ["timber", "705339"] if curb else ["boards", "886a49"]
+	return ["cut_stone", "625f59" if curb else "6e6b64"]
 
 const FENCES := "res://data/house_kit/street_fences.json"
 

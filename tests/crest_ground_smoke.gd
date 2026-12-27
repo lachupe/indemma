@@ -36,7 +36,7 @@ func run() -> void:
 				var runs: Array = StreetDressing.pavement_runs(id, map)[side]
 				if StreetDressing.is_street(map, id) and not runs.is_empty():
 					paved += 1
-					check_eq(crest.material_override, StreetDressing.edge_material(StreetDressing.paving_of(view), false),
+					check_eq(finish_of(crest.material_override), finish_of(StreetDressing.edge_material(StreetDressing.paving_of(view), false)),
 						"%s side %d: the crest wears the side's pavement" % [id, side])
 				else:
 					bare += 1
@@ -83,6 +83,12 @@ func natural_face_stays_rock(map: MapCatalogue, window: MapWindow) -> void:
 		if seen > 0:
 			return
 	check(false, "no natural room with a face on a drop side among %d" % tried)
+
+static func finish_of(material: Material) -> Array:
+	var shaded := material as ShaderMaterial
+	if shaded == null:
+		return []
+	return [shaded.shader, shaded.get_shader_parameter("layer"), shaded.get_shader_parameter("tint")]
 
 static func faces(view: MapRoomView, side: int) -> Array[Node]:
 	var found: Array[Node] = []
