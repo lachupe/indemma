@@ -50,3 +50,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-27
+
+fix/hand-records-1227 f05d01afb5: the record (stands_on, from the reading's quoted stance) reaches the roof rule. Before/after list over the whole map and what to look at after the bake: storage/bugfix-1226/2048-findings.md. Counted from the rule and data, no bake yet.
