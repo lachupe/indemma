@@ -74,3 +74,7 @@ AGY remaining audit checked against 1806083aea. See storage/agy-stage-e/ops.md f
 - check: test_quick_gate_cache.py
 - source: <storage>/topics/perf-229-1227/review-landing.md
 - recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
+
+## Note 2026-12-28
+
+The review of 2026-12-27 is of cd7d4c47d6, the branch's last commit, which is on main since ce83e81621 and contains 28fbc1e651, the commit named as landed (the two differ in three strict=True). The reviewed text is what landed; only the comparison of the numbers says a review is missing.
