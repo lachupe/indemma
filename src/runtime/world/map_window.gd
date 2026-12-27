@@ -38,9 +38,14 @@ var masses: Dictionary[Vector3i, Node3D] = {}
 var cache := FrameCache.new()
 var drawn_storey: int = 0
 var lowest_storey: int = 0
+var hillside_top: int = Vector3i.MIN.z
+
+func house_top() -> int:
+	return maxi(horizon.level, hillside_top)
+
 func storeys_drawn() -> Array[int]:
 	var out: Array[int] = []
-	out.assign(range(mini(lowest_storey, horizon.level), horizon.level + 1))
+	out.assign(range(mini(lowest_storey, horizon.level), house_top() + 1))
 	return out
 var surround_level: int = 0
 var body_pin: String = ""
@@ -312,6 +317,7 @@ func refresh(id: String) -> void:
 	if id != current:
 		reach_preload.note_step(current, id, now_msec)
 	current = id
+	hillside_top = hillside_above(id)
 	if warmer.enabled:
 		KitLoad.history().visit(catalogue.field(current, "area", ""))
 	var around: String = id
@@ -1457,15 +1463,32 @@ func window_rooms(around: String, reach: float) -> Array[String]:
 				result.append(candidate)
 	return result
 
+func hillside_above(id: String) -> int:
+	if regime != ViewRegime.EYES:
+		return Vector3i.MIN.z
+	var layout := catalogue.layout
+	var frame := layout.frame_of(id)
+	if frame == MapLayout.WORLD:
+		return Vector3i.MIN.z
+	var hill := TypedRead.dict(TypedRead.dict(layout.space(frame), "entry"), "hillside")
+	if hill.has("storey") and layout.storey_of(id) >= TypedRead.int_of(hill, "storey"):
+		return StoreyRead.highest_storey(layout, frame)
+	return Vector3i.MIN.z
+
 func levels_drawn(around: String) -> Array[int]:
 	var layout: MapLayout = catalogue.layout
 	var storey: int = layout.storey_of(around)
 	var levels: Array[int] = []
-	levels.assign(range(shown_storey(around), floor_storey(around) - 1, -1))
+	var shown := shown_storey(around)
+	levels.assign(range(shown, floor_storey(around) - 1, -1))
 	if regime == ViewRegime.EYES and StoreyRead.below_shown(layout, layout.frame_of(around)):
 		var above: Array[int] = []
 		above.assign(range(storey + 1, StoreyRead.highest_storey(layout, layout.frame_of(around)) + 1))
 		levels = levels.slice(0, 1) + above + levels.slice(1)
+	elif regime == ViewRegime.EYES:
+		var top := hillside_top if around == current else hillside_above(around)
+		for level: int in range(shown + 1, top + 1):
+			levels.append(level)
 	return levels
 
 func over_head(id: String) -> bool:

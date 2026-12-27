@@ -56,6 +56,43 @@ func own_lids() -> Dictionary[String, String]:
 			found[room] = "slate" if kind.is_empty() else kind
 	return found
 
+func courtyard_roofline(map_data: MapCatalogue, index: BuildingIndex) -> void:
+	var window := MapWindow.new()
+	window.catalogue = map_data
+	window.buildings = index
+	var layout := map_data.layout
+	for body: String in ["7998", "8035", "8036", "8007"]:
+		window.current = body
+		window.active_frame = layout.frame_of(body)
+		window.horizon.level = window.shown_storey(body)
+		window.lowest_storey = window.floor_storey(body)
+		window.regime = ViewRegime.EYES
+		window.hillside_top = window.hillside_above(body)
+		var levels := window.levels_drawn(body)
+		for upper: String in ["8047", "8058"]:
+			var floor_level := layout.storey_of(upper)
+			check(levels.has(floor_level) and window.storeys_drawn().has(floor_level), "Rooms and walls of %s stand together from %s" % [upper, body])
+			var key := index.key_of(upper)
+			var cluster := window.roofing.lid_cluster(key)
+			check(TypedRead.arr(cluster, "rooms").has(upper) and not BuildingIndex.under_rooms(cluster), "The upper roof at %s stays visible from %s" % [upper, body])
+		check(levels.min() == window.lowest_storey, "The hillside adds no lower floors from " + body)
+		window.regime = ViewRegime.MAP
+		window.hillside_top = window.hillside_above(body)
+		check(window.house_top() == window.horizon.level and window.levels_drawn(body).max() == window.horizon.level, "The map still cuts at the player's floor from " + body)
+	window.free()
+
+func check_seat(roof: MapRoof, building: Dictionary) -> void:
+	var room := roof.anchor_id
+	var layout := roof.map_catalogue.layout
+	var place := LidPlacement.of_house(roof.map_catalogue, building, layout.frame_of(room), Vector3i.ZERO)
+	var eave := roof.base * place.basis.get_scale().y
+	var walls := RoomBuild.new(roof.map_catalogue, roof.map_overlay).bake_sides(room)
+	var highest := 0.0
+	for side: int in walls.size():
+		var wall := RoomBuild.raised_top(walls[side], RectIndex.side_normal(side), layout.ground.relief(room))
+		highest = maxf(highest, wall)
+	check(roof.fits_wall_top and highest > 0.0 and absf(highest - eave) < 0.01, "Placed eaves at %s meet the walls, %.3f vs %.3f" % [room, eave, highest])
+
 func run() -> void:
 	var probe := MapRoof.new()
 	var glass := HouseScans.material_for("clear_glass") as BaseMaterial3D
@@ -72,6 +109,7 @@ func run() -> void:
 		return
 	var index := BuildingIndex.new()
 	index.configure(laid.catalogue)
+	courtyard_roofline(laid.catalogue, index)
 	var holder := MapHolder.new()
 	holder.catalogue = laid.catalogue
 	holder.overlay = laid.overlay
@@ -105,6 +143,8 @@ func run() -> void:
 		roof.map_overlay = holder.overlay
 		holder.add_child(roof)
 		roof.build(building, {"tint": Palette.COUNTRY, "saturation": Palette.SATURATION, "roof": Color.GRAY, "gable": Color.GRAY})
+		if roof.anchor_id in ["8047", "8058", "105252"]:
+			check_seat(roof, building)
 		if roof.covering != "elven" and roof.covering != "turf":
 			wrong.append("%s (anchor %s %s, area %s): %s" % [key, building["anchor"],
 				laid.catalogue.room_table.name_of(str(building["anchor"])), laid.catalogue.field(str(building["anchor"]), "area", ""), roof.covering])
