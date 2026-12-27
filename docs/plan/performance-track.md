@@ -156,6 +156,45 @@ and 220 observations respectively. No code shipped. No laptop or whole-step gain
 Prefer precomputed static wall facts and direct neighbours to repeating that work in native code.
 Avoid moving live UI, scene ownership, packet routing or hearing policy into a second engine.
 
+### Production candidate for crowds and tiles, 2026-12-27
+
+The user asked to prepare crowd clearance for production and implement tile preparation as
+a second module. This supersedes the earlier opt-in-only plan. PERF.264 uses native clearance by
+default when native bands provide it. `INDEMMA_NATIVE_CROWD=0` keeps tile acceleration while
+disabling clearance. PERF.239 uses the same library to order room tiles and pack ground and tree
+groups. The script fallback computes priorities once. PERF.236 maps side frame names once and
+keeps squared distances until the aim changes, retaining the original sort on every wave.
+
+The laptop session keeps PERF.228 scheduling. All original FanOut.start calls are unchanged.
+Coordinator requested one combined branch after the second bake. The extension adds no
+indemma-libs dependency or pack format. The existing band_body jobs in release.yml and
+tools/release/native.sh cover Linux, Windows and macOS. Local tests used Linux x86-64 only.
+
+**Development measurements.** Arch headless, 4284761f1e on edc78d93db, before the second
+bake. These figures measure the specified work. They do not predict Play time or laptop frames.
+
+| Work | Original | Revised |
+|---|---:|---:|
+| Room priority sort and grouping across 12 starting tiles, median | 31.154 ms | 0.221 ms native, 10.462 ms script |
+| Ground geometry batch visits, including index construction | 137,044 | 21,322 |
+| Side frame and queue setup | 4.704 ms | 1.534 ms |
+| Side wave selection, all waves | 233.061 ms | 106.496 ms |
+| 24 people with props, fresh placement | 10.419 ms | 8.311 ms |
+| 24 people on a ledge, fresh placement | 13.123 ms | 10.528 ms |
+| 12 fighters with props, fresh placement | 6.154 ms | 4.993 ms |
+
+Exact order and rows matched across 3,098 tiles and 29,864 rows, including a missing login tile
+and disabled, full and light tree settings. All 11,306 ground rooms matched the full batch scan.
+Peak process size in the parity probe was 623 MiB including the comparison data. Packed group
+storage was 70,012 or 158,588 bytes. Side measurements are one paired run on 6,508 tiles with
+52,064 bytes of temporary keys, 87 ms to the first wave and 4,517 ms for all waves. The linked
+crowd comparison had 264 observations with no mismatch. Ordinary repeat layout times barely changed.
+The fully blocked case is a stress test. Its retries remain under Online game performance.
+
+Arch evidence, probes and input hashes are under `storage/topics/crowd-native-1227/prod/`.
+The initial real-map fallback run rejected a layout and room order mismatch at room 10 before
+the new bake. Recheck with the matching package, along with the landing gate and loading time.
+
 ### Linked native room library trial, 2026-12-27
 
 The user requested an implementation, link and test of the crowd proof of concept and parallel
