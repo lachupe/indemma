@@ -12,7 +12,7 @@ verification: {}
 # FIX.2099 — Falls: the floor below a fall is found by a shared name word, not by height (7136 Roaring Waterfall takes 7058, which lies above it)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
+Request: found by review 82 of FIX.2046 (storage/topics/bugfixing-1224b/review-independent-82.md). Harmless today: 7135, 7136 and 7058 are set by hand (HS.74, HS.898, HS.61). Code: bake/water/falls.py.
 Outcome: <goal, change and exclusions>
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- falls.fall_groups() takes as the floor below only a room that lies below the fall's lip; 7136 no longer names 7058.
+- Every fall group of the map is listed before and after; a changed one is right by its rooms' words and heights.
 
 ## Validation
 
