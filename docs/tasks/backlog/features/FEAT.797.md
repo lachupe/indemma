@@ -59,3 +59,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-27
+
+Stage 1 done: today's clicks and a proposed table in <storage>/readings/hardening-five-1227/FEAT.797.md. Waits for the user on two questions: may a left click hit in a fight, and doors (left menu, right examine). Build after FIX.2123 has landed.
