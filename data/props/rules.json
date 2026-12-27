@@ -7807,7 +7807,7 @@
 			],
 			"indoor": true,
 			"description": "\\bchandeliers?\\b",
-			"not": "\\b(?:crystal|glass|silver|gold(?:en)?|mithril|gild\\w*|exotic|once hung|fallen|shattered|broken|smashed|burned|like a chandelier|no chandeliers?)\\b"
+			"not": "\\b(?:crystal|glass|silver|gold(?:en)?|mithril|gild\\w*|exotic|once hung|fallen|shattered|broken|smashed|burned|like a chandelier)\\b"
 		},
 		{
 			"id": "torch-desc",

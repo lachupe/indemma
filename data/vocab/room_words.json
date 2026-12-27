@@ -255,5 +255,21 @@
 	"kit_house.ROOF_NEGATED": "\\b(?:not|never|no|nothing|none|nobody|nor|neither|without)\\b|n't",
 	"kit_house.ROOF_ELSEWHERE": "\\b(?:you (?:can )?see [^.!?]*\\b(?:hut|houses?|buildings?|farms?|barns?|cottages?|shacks?|structures?|towers?|inns?|taverns?|mills?|sheds?|dwellings?|halls?|ruins?)\\b|(?:north|south|east|west) of here|to the (?:north|south|east|west))\\b",
 	"kit_house.ROOF_UNDER": "\\b(?:to|onto|on|over|under|above|below|from|into|toward|towards|against|around|round|beside|near|behind|past|through)\\s+(?:the|a|an|its|their|this|that|his|her|my|your)\\s*$",
-	"kit_house.ROOF_OUTSIDE": "\\b(?:outside|in front of|beyond|opposite|overlooking|view of)\\b"
+	"kit_house.ROOF_OUTSIDE": "\\b(?:outside|in front of|beyond|opposite|overlooking|view of)\\b",
+	"denial.NEGATOR": "(?<!not )(?<!n't )(?:\\b|(?=n't))(?:(?<!where )(?<!wherever )no(?![-\\w])(?!\\s+(?:longer|more than|other|doubt|fewer|less|small|one|little|wonder)\\b)|without|neither(?: the)?|nor|(?P<of>(?<!mostly )(?<!almost )(?<!partly )(?<!largely )(?<!gaps )(?<!patches )(?<!places )(?<!spots )(?:devoid|bereft|empty|free|bare|stripped) of|lack(?:s|ed|ing)?(?: of)?)|(?:not|n't)(?: (?:seem|appear) to (?:be|have)| see| find| contain| hold| have| bear)?(?: even)? (?:a|an|any)(?! (?:few|little|lot)\\b)(?: single)?|gone (?:is|are)(?: the)?)\\b",
+	"denial.OF_A_SIGN": "\\b(?:signs?|traces?|evidence|remains|parts?) of(?: an?| any)?\\b",
+	"denial.LIST": ",\\s*(?:or|nor)\\b|,|\\bor\\b|\\bnor\\b",
+	"denial.LIST_AND": ",\\s*(?:or|nor|and)\\b|,|\\bor\\b|\\bnor\\b|\\band\\b",
+	"denial.LIST_GOES_ON": "\\b(?:or|nor)\\b",
+	"denial.STOP_WORD": "\\b(?:the|this|that|these|those|its|his|her|their|of|in|on|at|to|from|by|with|for|into|onto|over|under|near|along|around|through|upon|among|beneath|above|below|behind|beside|between|like|as|than|but|except|save|and|yet|so|if|though|while|which|who|where|here|there|is|are|was|were|be|been|being|have|has|had|having|can|could|will|would|may|might|shall|should|must|do|does|did|it|they|we|you|one|few|several|many|some|all|only|just|more|less|other)\\b",
+	"denial.GONE_AFTER": "(?:\\s+(?:is|are|was|were|has|have|had))?(?:\\s+(?:long|all|now|since))*\\s+(?:gone|absent|no longer (?:here|there))\\b(?!\\s+(?:to|wild)\\b)",
+	"denial.BUT_SOME": "[^.;:!?]{0,40}?\\bexcept\\b",
+	"denial.ONLY_WHILE": "\\b(?:when|once|if|until|after|whenever)\\b[^,.;:!?]*$",
+	"denial.NOT_THE_THING": "(?:on|in|at|of|from|over|under|across|along|through|with|beneath|near|by|the)\\b",
+	"denial.NONE_OF": "\\bnone of (?:the )?$",
+	"denial.NOT_HERE": "[^.;:!?]*?\\b(?:grow|grows|grown)\\b",
+	"ice.THERE": "\\b(?:(?<!\\blike\\s)(?<!\\bas\\s)(?<!\\bfrom\\s)(?<!\\bancient\\s)(?:glaciers?(?![-\\s]capped)|ice(?![-\\s](?:cold|blue|melts?|water|cycle|floes?)\\b)(?![-\\s](?:covered|capped)\\s+(?:peaks?|mountains?|summits?)\\b)|(?:icy|frozen)(?=\\s+(?:[a-z]+\\s+)?(?:walls?|rocks?|cliffs?|faces?(?!\\s+of\\b)|slopes?|ledges?|boulders?|crags?|ridge|waterfall|falls|curtains?|stalactites|stalagmites)\\b)))\\b",
+	"ice.HERE": "\\b(?:ground|floors?|rocks?|rockfaces?|stones?|walls?|slopes?|ledges?|ridge|cleft|gorge|cavern|cave|chamber|room|tunnel|alcove|cliffs?|faces?|boulders?|ceiling|edges|sides|path|trail|pit|crawlspace|landscape|world|everything|surrounding|peak|bridge|portion|here|footprints|go further|snow and ice)\\b|\\b(?:on|off|inside|in|across) (?:the surface of )?(?:a|the|this) glacier\\b",
+	"ice.AWAY": "\\b(?:peaks(?! of\\b)|mountain tops|overlooks?|looms?|peaked|floats?|floating|afar|far to|far distant|below you|further down|in the distance|view to|looks? (?:[a-z]+ )?like|sounds? like|like an? (?:[a-z-]+ ){0,2}glacier|resembl\\w*|as though|expecting|ravages|toll|eroded|shattering|shattered by|pried|sculpted|melting of|once housed|formed these|carved by|built up by|originating|sheltered|hidden from|lead you|take you to|ignoring|not to mention|let alone|past glacier|gone glacier|withdrawn|retreat\\w*)\\b|\\bglaciers?\\b.*\\bago\\b|\\bago\\b.*\\b(?:glaciers?|ice slide)\\b",
+	"denial.OF_A_SORT": "[a-z](?<!\\ba)(?<!\\ban)(?<!\\bany)(?<!\\bsingle)(?<!\\bsuch)(?![a-z'-])"
 }
