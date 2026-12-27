@@ -42,3 +42,7 @@ PropsAhead scans the whole map. The local 29,985 prop entries have 659 names, bu
 ## Handoff / resume
 
 Filed 2026-12-26 CET for later work. No implementation or verification yet. Start by measuring the current owner on the same input as the comparison.
+
+## Integrated trial on Arch, 27 December
+
+perf/prep-1227 at f360099b33 integrates ordered demand in slot 4 with PERF.280 dressing. The game checks the rooms.var digest before skipping per-room overlay checks. Missing slots use live resolution. The compact ID walk remains. 101 Python tests passed. Godot parity and before/after timing still pending.
