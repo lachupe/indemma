@@ -1020,11 +1020,8 @@ func _end_without_the_free() -> void:
 	while startup_watch.warmup.keeps_compiled():
 		await get_tree().process_frame
 	QuitClock.mark("the shader warm-up's pipelines are kept")
-	await closing_panel.drawn(ClosingPanel.SAVING)
-	var left: int = QuitExit.leave_all(get_tree())
-	QuitClock.mark("%d parts of the game wrote what they held" % left)
 	await closing_panel.drawn(ClosingPanel.ENDING)
-	QuitExit.now(get_tree().root, watchdog.finish if watchdog != null else Callable())
+	QuitExit.leave(get_tree(), watchdog.finish if watchdog != null else Callable())
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and not _quitting:

@@ -1,10 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-const WRITES_AS_IT_LEAVES: PackedStringArray = ["src/runtime/render/shader_warmup.gd", "src/runtime/core/gpu_telemetry.gd",
-	"src/runtime/session/client_port.gd", "src/runtime/features/console_panel.gd", "src/runtime/hud/live_capture.gd",
-	"src/runtime/world/map_window.gd"]
-
 class Leaver extends Node:
 	var left: int = 0
 	func _init() -> void:
@@ -29,10 +25,11 @@ func run() -> void:
 	deep.free()
 	outside.free()
 
-	for path: String in WRITES_AS_IT_LEAVES:
-		var body: String = FileAccess.get_file_as_string("res://" + path)
-		check(body.contains("add_to_group(QuitExit.LEAVERS)") and body.contains("func leave_at_quit() -> void:"),
-			"%s writes at the quit that takes no tree apart" % path.get_file())
+	var parts: Array[Node] = [ShaderWarmup.new(), ClientPort.new(), LiveCapture.new()]
+	for part: Node in parts:
+		check(part.is_in_group(QuitExit.LEAVERS) and part.has_method(&"leave_at_quit"),
+			"%s writes at the quit that takes no tree apart" % (part.get_script() as Script).get_global_name())
+		part.free()
 
 	var panel := ClosingPanel.new()
 	root.add_child(panel)

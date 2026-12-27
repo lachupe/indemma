@@ -79,6 +79,13 @@ static func leave_all(tree: SceneTree) -> int:
 		node.call(&"leave_at_quit")
 	return leavers.size()
 
+## The planned quit's end, in one go: no frame may be drawn once the parts have left, since the shader warm-up then no
+## longer hides the world it has not compiled, and drawing that takes many seconds.
+static func leave(tree: SceneTree, at_end: Callable = Callable()) -> void:
+	var left: int = leave_all(tree)
+	QuitClock.mark("%d parts of the game wrote what they held" % left)
+	now(tree.root, at_end)
+
 ## Saves what is left and ends the process. The writer is closed by now (the root's last child, it left first); one
 ## still open writes what waits first.
 static func now(root: Node, at_end: Callable = Callable()) -> void:
