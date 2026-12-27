@@ -11,6 +11,28 @@ const STONE_LINE: String = "A large stone chest is here."
 class FakeRoom extends Node3D:
 	var anchors: Dictionary = {}
 
+class CountingView extends ContainerView:
+	var current: Node3D
+	var refreshes: int = 0
+	var scans: int = 0
+
+	func _room_view(_room: String) -> Node3D:
+		return current
+
+	func refresh() -> void:
+		refreshes += 1
+		super()
+
+	func _take_footprints(room: Node3D, props: Array[Node3D], taken: Array[Vector3]) -> void:
+		scans += 1
+		super(room, props, taken)
+
+	func frames(count: int) -> int:
+		var before: int = refreshes
+		for i: int in count:
+			process_frame_work(0.0)
+		return refreshes - before
+
 var app: Node3D
 var link := OfflineLink.new()
 var view: Node3D
@@ -21,6 +43,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	static_checks()
+	refresh_checks()
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
@@ -117,17 +140,71 @@ func static_checks() -> void:
 
 	var room := FakeRoom.new()
 	room.anchors = {"spot:loot": {"at": [2.0, 3.0], "facing": 90.0, "by_hand": true}}
-	check(ContainerView.behind(Vector3.ZERO, Vector3(0, 0, -1), Vector3(0, 0, 4)), "a point straight back is behind")
-	check(not ContainerView.behind(Vector3.ZERO, Vector3(0, 0, -1), Vector3(4, 0, 0)), "one off to the side is not")
-	check(ContainerView.behind(Vector3.ZERO, Vector3(0, 0, -1), Vector3(0.3, 0, -0.3)), "one at the feet is")
 	var probe: Node3D = ContainerView.new()
 	var none: Array[Vector3] = []
-	var first: Dictionary = probe.loot_slot(room, none, 0)
-	var second: Dictionary = probe.loot_slot(room, none, 1)
+	var props: Array[Node3D] = []
+	var first: Dictionary = probe.loot_slot(room, none, 0, props)
+	var second: Dictionary = probe.loot_slot(room, none, 1, props)
 	check((first["position"] as Vector3).is_equal_approx(Vector3(2.0, 0.0, -3.0)), "a hand's loot spot is where it stands")
 	check((second["position"] as Vector3).distance_to(first["position"]) > 1.0, "and a second container stands beside it")
 	probe.free()
 	room.free()
+
+func refresh_checks() -> void:
+	var probe := CountingView.new()
+	var room := FakeRoom.new()
+	var props := Node3D.new()
+	props.name = "Props"
+	var well := Node3D.new()
+	var line: String = "A deep well is here."
+	well.set_meta("evidence", line)
+	props.add_child(well)
+	room.add_child(props)
+	probe.add_child(room)
+	probe.current = room
+	var contexts := Contexts.new()
+	var catalogue := MapCatalogue.new()
+	catalogue.room_table.add({"room_id": "here", "map_position_enu": [0, 0, 0]})
+	contexts.map.bind_ports(func() -> MapCatalogue: return catalogue, func() -> MapOverlay: return null, Callable())
+	contexts.body.bind_ports(func() -> String: return "here", func() -> Vector3: return Vector3.FORWARD)
+	contexts.session.readers.room_objects = GroundItems.new()
+	probe.add_child(contexts.session.readers.room_objects)
+	contexts.session.occupants = RoomOccupants.new()
+	probe.add_child(contexts.session.occupants)
+	probe.bind_contexts(contexts)
+	root.add_child(probe)
+	var reader := contexts.session.readers.room_contents
+	probe.frames(1)
+	var unlisted: int = probe.frames(120)
+	reader.on_contents({"serverId": 71, "objects": [chest(0, CHEST_LINE, "chest", {}), chest(1, STONE_LINE, "chest", {})]})
+	probe.frames(1)
+	var unmatched: int = probe.frames(120)
+	check(unlisted == 0 and unmatched == 0 and probe.shown.is_empty(), "idle rooms without matching contents stay clear without refreshing")
+	catalogue.room_table.set_server("here", "71")
+	check(probe.frames(1) == 1 and probe.shown.size() == 2 and probe.scans == 1, "late room mapping draws two chests with one occupancy scan")
+	var previous: Node3D = probe.node_of(0)
+	var previous_ring: Node3D = probe.shown[0]["ring"] if not probe.shown.is_empty() else null
+	probe.current = null
+	var missing: int = probe.frames(120)
+	check(missing == 1 and not is_instance_valid(previous) and not is_instance_valid(previous_ring) and probe.shown.is_empty(), "a missing view clears chests once")
+	probe.current = room
+	check(probe.frames(1) == 1 and probe.shown.size() == 2, "the view returning restores both chests")
+	var replacement := FakeRoom.new()
+	probe.add_child(replacement)
+	probe.current = replacement
+	check(probe.frames(1) == 1 and probe.shown.size() == 2, "replacing a view in place rebuilds its containers")
+	catalogue.room_table.set_server("here", "72")
+	check(probe.frames(1) == 1 and probe.shown.is_empty(), "a changed mapping retires the old listing")
+	probe.current = room
+	var before: int = probe.scans
+	reader.on_contents({"serverId": 72, "objects": [{"index": 0, "line": line, "name": "a deep well"}]})
+	check(probe.frames(1) == 1 and probe.node_of(0) == well and well.has_meta("observed"), "the fixture alone is tied to its prop")
+	var ring: Node3D = probe.shown[0]["ring"] if not probe.shown.is_empty() else null
+	reader.on_contents({"serverId": 72, "objects": []})
+	check(probe.frames(120) == 1 and not is_instance_valid(ring) and not well.has_meta("observed"), "empty contents release the fixture and ring once")
+	check(probe.scans == before, "fixture-only and empty listings skip placement scans")
+	print("container refreshes across 120 frames each, unlisted=%d unmatched=%d view lost=%d, fixture and empty scans=%d" % [unlisted, unmatched, missing, probe.scans - before])
+	probe.free()
 
 static func chest(index: int, line: String, keyword: Variant, state: Dictionary, target: Variant = null) -> Dictionary:
 	var full: Dictionary = {"open": null, "locked": null, "pickproof": null, "empty": null, "known": 0}
@@ -188,14 +265,9 @@ func spawned_checks() -> void:
 	check("A large stone chest is here (locked)" in app.room_objects.items and "A wooden chest stands in the corner" in app.room_objects.items,
 		"the room panel's list names the chests, with what is known")
 	check("chest · locked · 2.chest" in app.hud.info.present_text(), "and the room panel says it: " + app.hud.info.present_text())
-	var viewer: Vector3 = app.walker.player_spot(room, app.body_came_from)
-	var ahead: Vector3 = app.body_facing
 	for record: Dictionary in view.shown:
 		var node: Node3D = record["node"]
 		check(not bool(record["matched"]) and node.get_parent() == view.get_node("Observed"), "a chest no prop is stands by itself")
-		var towards: Vector3 = node.global_position - viewer
-		towards.y = 0.0
-		check(towards.normalized().dot(Vector3(ahead.x, 0.0, ahead.z).normalized()) > 0.5, "it stands ahead of the player, never behind")
 		var within: Vector3 = app.window.placement(room).affine_inverse() * (app.window.global_transform.affine_inverse() * node.global_position)
 		check(absf(within.x) <= Grid.SIZE / 2 and absf(within.z) <= Grid.SIZE / 2, "and inside the room: %s in %s" % [within, room])
 		var ring: MeshInstance3D = record["ring"]
@@ -270,6 +342,35 @@ func spawned_checks() -> void:
 		and ((stone["padlock"] as MeshInstance3D).material_override as StandardMaterial3D).albedo_color.is_equal_approx(ContainerView.DARK_IRON),
 		"pickproof: the padlock in dark iron")
 	check("A wooden chest stands in the corner (open, empty)" in app.room_objects.items, "the room panel says open and empty")
+	await places_checks(room)
+
+func places_of() -> Dictionary:
+	var places: Dictionary = {}
+	for record: Dictionary in view.shown:
+		places[str(record["line"])] = (record["node"] as Node3D).global_position
+	return places
+
+func places_checks(room: String) -> void:
+	var listed: Array = [chest(0, CHEST_LINE, "chest", {}), chest(1, STONE_LINE, "chest", {}, "2.chest")]
+	feed(room, listed)
+	await settle()
+	var places: Dictionary = places_of()
+	var facing: Vector3 = app.body_facing
+	app.body_facing = -facing
+	view.refresh()
+	await settle()
+	check(places_of() == places, "a chest keeps its place whatever way the player faces: %s, %s" % [places_of(), places])
+	app.body_facing = facing
+	listed.push_front({"index": 0, "line": "A leather backpack has been left here.", "name": "leather backpack", "count": 1,
+		"container": true, "keyword": "backpack", "target": "backpack", "state": {}})
+	for index: int in range(listed.size()):
+		listed[index]["index"] = index
+	feed(room, listed)
+	await settle()
+	var after: Dictionary = places_of()
+	for line: String in places:
+		check(after.has(line) and (after[line] as Vector3).is_equal_approx(places[line]), "a bag dropped before it does not move a chest: %s" % line)
+
 
 func fallen_checks() -> void:
 	var room: String = app.body_view.body_room
@@ -483,13 +584,6 @@ func matched_checks(room: String, evidence: String) -> void:
 	app.room_context.hide()
 
 	var saved_facing: Vector3 = app.body_facing
-	var authored_spot: Vector3 = prop.global_position
-	var viewer: Vector3 = app.walker.player_spot(room, app.body_came_from)
-	var towards: Vector3 = authored_spot - viewer
-	towards.y = 0.0
-	check(towards.length() >= ContainerView.AT_FEET, "the player starts clear of the authored chest")
-	var facing_chest: Vector3 = towards.normalized()
-	app.body_facing = facing_chest
 	feed(room, [chest(0, TORCH_LINE, null, {}), chest(1, CHEST_LINE, "chest", {"open": true})])
 	await settle()
 	check(view.shown.size() == 1 and bool(view.shown[0]["matched"]) and view.shown[0]["node"] == prop,
@@ -498,20 +592,10 @@ func matched_checks(room: String, evidence: String) -> void:
 		"marked observed on its node, with its place in MUME's list")
 	check(view.get_node("Observed").get_child_count() == 1, "nothing is stood beside it but its ring")
 	check(prop.get_node_or_null("OpenChest") != null, "known open, it is shown open")
-	check(prop.transform.is_equal_approx(placed), "facing the listed chest, it stays where the words put it")
-	viewer = app.walker.player_spot(room, app.body_came_from)
-	check(not ContainerView.behind(viewer, app.body_facing, prop.global_position),
-		"it does not stand behind the player")
-	app.body_facing = -facing_chest
-	check(ContainerView.behind(viewer, app.body_facing, authored_spot), "after turning away, the authored spot is behind the player")
+	check(prop.transform.is_equal_approx(placed), "it stays where the words put it")
+	app.body_facing = -saved_facing
 	view.refresh()
-	viewer = app.walker.player_spot(room, app.body_came_from)
-	check(not prop.transform.is_equal_approx(placed), "turned away from the words' chest, the player finds it stood ahead")
-	check(not ContainerView.behind(viewer, app.body_facing, prop.global_position), "no longer behind them")
-	check(prop.get_node_or_null("OpenChest") != null and view.shown[0]["node"] == prop, "still the same chest, still open")
-	app.body_facing = facing_chest
-	view.refresh()
-	check(prop.transform.is_equal_approx(placed), "facing it again, it is back where the words put it")
+	check(prop.transform.is_equal_approx(placed), "and stays there with the player turned away")
 	check(not view.context_items(aim(prop), room).is_empty(), "and it has the menu's items")
 	check(str(app.overlay.room_items(app.catalogue, room).filter(func(item: Dictionary) -> bool: return item.has("observed"))) == "[]",
 		"the overlay's items know nothing of it")

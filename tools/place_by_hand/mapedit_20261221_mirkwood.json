@@ -386,11 +386,15 @@
    "room": "map:111728",
    "frame": "space:roughly-hewn-tunnel",
    "at": [
-    584,
-    -60,
+    584.0,
+    -60.0,
     -1
    ],
-   "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Roughly-hewn Tunnel 111728 moves with it so that every way of the tunnel still meets. Undo: drop this line"
+   "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Roughly-hewn Tunnel 111728 moves with it so that every way of the tunnel still meets. Undo: drop this line FEAT.776 room scale: its words: \"A crude, marble-lined tunnel\". today x 583.5 y -60.5 1x1 storey -1. Undo of the size: back to 1x1 there",
+   "size": [
+    0.625,
+    1.0
+   ]
   },
   {
    "room": "map:111729",
@@ -406,31 +410,43 @@
    "room": "map:112338",
    "frame": "space:roughly-hewn-tunnel",
    "at": [
-    583,
-    -59,
+    583.1875,
+    -59.0,
     -1
    ],
-   "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Cramped Storage Cave 112338 moves with it so that every way of the tunnel still meets. Undo: drop this line"
+   "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Cramped Storage Cave 112338 moves with it so that every way of the tunnel still meets. Undo: drop this line FEAT.776 room scale: its words: \"Large, open barrels\". today x 582.5 y -59.5 1x1 storey -1. Undo of the size: back to 1x1 there",
+   "size": [
+    0.625,
+    0.625
+   ]
   },
   {
    "room": "map:111732",
    "frame": "space:roughly-hewn-tunnel",
    "at": [
-    585,
-    -59,
+    585.25,
+    -59.0,
     -1
    ],
-   "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Scorched Chamber 111732 moves with it so that every way of the tunnel still meets. Undo: drop this line"
+   "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Scorched Chamber 111732 moves with it so that every way of the tunnel still meets. Undo: drop this line FEAT.776 room scale: its words: \"the surfaces of a large, circular chamber\". today x 584.5 y -59.5 1x1 storey -1. Undo of the size: back to 1x1 there",
+   "size": [
+    1.5,
+    1.5
+   ]
   },
   {
    "room": "map:112333",
    "frame": "space:roughly-hewn-tunnel",
    "at": [
-    584,
-    -58,
+    584.0,
+    -58.0,
     -1
    ],
-   "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Rough-hewn Tunnel 112333 moves with it so that every way of the tunnel still meets. Undo: drop this line"
+   "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Rough-hewn Tunnel 112333 moves with it so that every way of the tunnel still meets. Undo: drop this line FEAT.776 room scale: its words: \"The walls of the tunnel are coarse and rough\". today x 583.5 y -58.5 1x1 storey -1. Undo of the size: back to 1x1 there",
+   "size": [
+    0.625,
+    1.0
+   ]
   },
   {
    "room": "map:112332",

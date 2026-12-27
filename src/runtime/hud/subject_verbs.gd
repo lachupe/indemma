@@ -122,6 +122,15 @@ static func mount(target: String, driving: bool = true) -> Array[Dictionary]:
 	return [verb(&"lead", "Lead", SEND, "lead " + target, named, hint, &"lead"),
 		verb(&"ride", "Ride", SEND, "ride " + target, named, hint, &"ride")]
 
+static func track_target(target: String) -> String:
+	var word: String = target.strip_edges()
+	if word.is_empty():
+		return ""
+	var dot: int = word.find(".")
+	if dot > 0 and word.left(dot).is_valid_int():
+		return word.substr(dot + 1)
+	return word
+
 static func figure(mob: Dictionary, target: String, offers: Array[Dictionary], marked: String, ruled: String,
 		driving: bool = true, first: Array[Dictionary] = []) -> Array[Dictionary]:
 	var verbs: Array[Dictionary] = first.duplicate()
@@ -131,9 +140,12 @@ static func figure(mob: Dictionary, target: String, offers: Array[Dictionary], m
 		var words: PackedStringArray = RoomChars.bare_name(mob).split(" ", false)
 		var tell: String = "tell %s " % words[0] if not words.is_empty() else ""
 		verbs.append(verb(&"tell", "Tell", LINE, tell, driving and not tell.is_empty(), LINE_HINT % tell.strip_edges()))
+		if RoomChars.goes_by_own_name(mob):
+			verbs.append(verb(&"whois", "Whois", SEND, "whois " + words[0], driving))
 	else:
 		verbs.append(verb(&"ask", "Ask", LINE, "ask %s " % target, named, LINE_HINT % ("ask " + target) if not target.is_empty() else NO_WORD))
 	verbs.append(verb(&"say", "Say", LINE, "say ", driving, LINE_HINT % "say"))
+	verbs.append(verb(&"nod", "Nod", SEND, "nod " + target, named, "" if not target.is_empty() else NO_WORD, &"nod"))
 	for offer: Dictionary in offers:
 		var kind: String = str(offer["kind"])
 		var bond := verb(StringName(kind), str(offer["label"]), SEND, str(offer["command"]), driving and not bool(offer["waiting"]), "",
@@ -141,6 +153,8 @@ static func figure(mob: Dictionary, target: String, offers: Array[Dictionary], m
 		bond["offer"] = offer
 		verbs.append(bond)
 	verbs.append(verb(&"group", "Group", SEND, GroupState.room_add_command(target), named, "" if not target.is_empty() else NO_WORD, &"group"))
+	var track_word: String = track_target(target)
+	verbs.append(verb(&"track", "Track", SEND, "track " + track_word, named and not track_word.is_empty(), "" if not track_word.is_empty() else NO_WORD, &"track"))
 	var marks: Array = [[&"mark.friend", "Mark as friend", FriendRules.FRIEND, marked != FriendRules.FRIEND],
 		[&"mark.anger", "Do not anger", FriendRules.ANGER, marked != FriendRules.ANGER],
 		[&"mark.clear", "Clear mark" if not marked.is_empty() or ruled.is_empty() else "Not a friend", CLEAR,

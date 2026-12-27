@@ -10,6 +10,8 @@ const PATH: String = "res://data/items/room_objects.json"
 const KINDS_PATH: String = "res://data/items/fixtures.json"
 const ITEMS_PATH: String = "res://data/items/items.json"
 const ARTICLES: PackedStringArray = ["a ", "an ", "the ", "some "]
+const CARRIED_CONTAINERS: PackedStringArray = ["backpack", "rucksack", "knapsack", "pack", "sack", "bag", "pouch", "satchel",
+	"haversack", "purse", "wallet", "basket", "quiver"]
 
 var _lines: Dictionary = {}
 var _read: bool = false
@@ -17,20 +19,22 @@ var _kinds: Array = []
 ## The names of the items players have carried (data/items/items.json): a thing MMapper names so is an item, whatever its line reads like.
 var _known: Dictionary = {}
 
+## The parsed files are JsonFile.fixed()'s, shared by every reader and never written into: items.json is 830 KB, and parsing it again
+## for each reader made held a step for 35 to 54 ms wherever something lay on the ground.
 func _load() -> void:
 	if _read:
 		return
 	_read = true
-	var data: Variant = JsonFile.read_if_exists(PATH)
+	var data: Variant = JsonFile.fixed(PATH)
 	if data is Dictionary and (data as Dictionary).get("lines") is Dictionary:
 		_lines = (data as Dictionary)["lines"]
 	# Signs come and go: they are fixed (no loot, readable) wherever the live room contents show one, but are no part of the bake's static list.
 	if data is Dictionary and (data as Dictionary).get("live_lines") is Dictionary:
 		_lines = _lines.merged((data as Dictionary)["live_lines"])
-	var items: Variant = JsonFile.read_if_exists(ITEMS_PATH)
+	var items: Variant = JsonFile.fixed(ITEMS_PATH)
 	if items is Dictionary and (items as Dictionary).get("items") is Dictionary:
 		_known = (items as Dictionary)["items"]
-	var kinds: Variant = JsonFile.read_if_exists(KINDS_PATH)
+	var kinds: Variant = JsonFile.fixed(KINDS_PATH)
 	if kinds is Dictionary and (kinds as Dictionary).get("kinds") is Array:
 		_kinds = (kinds as Dictionary)["kinds"]
 
@@ -63,6 +67,12 @@ func is_fixed(object: Dictionary) -> bool:
 	if given is String and _known.has(plain_name(given)):
 		return false
 	return is_fixed_name(GroundItems.shown_name(object))
+
+func taken_by_get_all(object: Dictionary) -> bool:
+	if object.get("container") != true:
+		return not is_fixed(object)
+	_load()
+	return str(object.get("keyword", "")) in CARRIED_CONTAINERS and not _lines.has(str(object.get("line", "")).strip_edges())
 
 ## Whether `object` stays AND does nothing: no verb beyond Examine (a tree, snow, a statue). One with verbs -- a notice board to read, a fountain to
 ## drink from, a sarcophagus to open -- stays on the room card, where its card offers them; a container is not fixed at all (is_fixed()).

@@ -172,11 +172,8 @@ static func party_place(occ: RoomOccupants, role: RoomOccupants.Party, taken: Ar
 			best = spot
 	return best
 
-## Whether one of the party can stand at `at`: on the floor inside its walls, clear of what stands on it, of the
-## ways in and of the keepers' spots, off everyone placed, not on the player; and with `in_view` where the view
-## sees it without its hiding anything (party_seen()) -- a hand's group spot is not asked that.
 static func party_fits(occ: RoomOccupants, at: Vector3, taken: Array[Vector3], room: float, in_view: bool) -> bool:
-	if not RoomOccupants.room_free(at, taken, room) or not RoomOccupantsFloor.clear_floor(occ, at):
+	if not RoomOccupants.room_free(at, taken, room) or not RoomOccupantsFloor.clear_floor(occ, at) or not RoomOccupantsFloor.in_stage(occ, at):
 		return false
 	if RoomOccupants.flat_distance(at, occ.viewer) < RoomOccupants.PARTY_NEAREST * occ.unit():
 		return false

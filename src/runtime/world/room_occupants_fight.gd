@@ -1330,7 +1330,7 @@ static func deck_of(occ: RoomOccupants) -> Deck:
 		half = maxf(inner.size.x, inner.size.y) * 0.5
 	else:
 		var area: ActiveArea = RoomOccupantsFloor.area_of(occ)
-		if area == null or area.zone.is_empty():
+		if area == null or (area.zone.is_empty() and PeopleFloor.measured(occ.ground_view) == null):
 			return null
 		half = measure_deck(occ, deck, s)
 		if half <= 0.0:
@@ -1409,6 +1409,8 @@ static func unit_of(occ: RoomOccupants, id: int) -> int:
 	if view == occ.own_mount_view():
 		return RoomChars.PLAYER
 	if view.saddle.mount != null:
+		if view.saddle.mount == occ.own_mount_view():
+			return RoomChars.PLAYER
 		var mount: int = occ.id_of(view.saddle.mount)
 		return mount if mount >= 0 else id
 	return id

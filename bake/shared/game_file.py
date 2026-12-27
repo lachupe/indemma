@@ -187,11 +187,14 @@ def encode(value, native: bool = False) -> bytes:
 
 
 def json_parsed(value):
-    if isinstance(value, dict):
+    t = type(value)
+    if t is str or t is float or t is bool or value is None:
+        return value
+    if t is dict or isinstance(value, dict):
         return {key: json_parsed(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
+    if t is list or t is tuple or isinstance(value, (list, tuple)):
         return [json_parsed(item) for item in value]
-    if isinstance(value, int) and not isinstance(value, bool):
+    if t is int or isinstance(value, int):
         return float(value)
     return value
 
@@ -224,24 +227,38 @@ def encoded_row(row, base, nested, defaults, packed):
 
 
 def rows_payload(head: dict, defaults: dict, tables: dict) -> bytes:
+    from bake.shared import piece_runner, pool_size
     held = {}
     for name, table in tables.items():
         base = defaults[table["defaults"]] if table.get("defaults") else {}
         nested = dict(table.get("nested") or {})
-        starts = array.array("q", [0])
-        parts = []
-        at = 0
         packed = table.get("packed") or ""
         if packed not in ("", DEFLATE):
             raise ValueError("rows table %s: no packing %s" % (name, packed))
-        for row in table["rows"]:
-            data = row if table.get("encoded") else encoded_row(row, base, nested, defaults, packed)
+        rows = table["rows"]
+        if table.get("encoded"):
+            encoded = rows
+        else:
+            workers = pool_size.workers_for("game_rows", len(rows))
+            chunks = piece_runner.chunks_of(rows, workers) if rows else []
+            encoded = [
+                data
+                for part in piece_runner.imap(
+                    lambda chunk, b=base, n=nested, p=packed: [encoded_row(row, b, n, defaults, p) for row in chunk],
+                    chunks, workers, step="game_rows", chunk=1,
+                )
+                for data in part
+            ]
+        starts = array.array("q", [0])
+        parts = []
+        at = 0
+        for data in encoded:
             parts.append(data)
             at += len(data)
             starts.append(at)
         for key, number in table["keys"].items():
-            if not 0 <= number < len(table["rows"]):
-                raise ValueError("rows table %s: key %s names row %d of %d" % (name, key, number, len(table["rows"])))
+            if not 0 <= number < len(rows):
+                raise ValueError("rows table %s: key %s names row %d of %d" % (name, key, number, len(rows)))
         held[name] = {"index": dict(table["keys"]), "starts": starts, "bytes": b"".join(parts),
                       "defaults": table.get("defaults") or "", "nested": nested, "packed": packed}
     return encode({"format": ROWS_FORMAT, "version": ROWS_VERSION, "head": head, "defaults": defaults, "tables": held}, native=True)

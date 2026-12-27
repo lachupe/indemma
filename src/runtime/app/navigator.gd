@@ -130,10 +130,13 @@ func request_room(id: String, relocate: bool = false, walked: String = "") -> bo
 	if BakedRooms.deathtrap(ports.map.catalogue(), id):
 		ports.ui.flash("DEATHTRAP — entry blocked: " + ports.map.catalogue().room_table.name_of(id))
 		return false
+	ports.ui.hold_present()
 	if id != ports.body_view.body_room and not ports.body_view.body_how.is_empty():
 		ports.body_view.confirm_body(false)
 		session_controller.update_body_look()
-	return confirm_room(id, relocate, -1, walked)
+	var done: bool = confirm_room(id, relocate, -1, walked)
+	ports.ui.release_present()
+	return done
 
 func room_of_reference(word: String) -> String:
 	var map: MapCatalogue = ports.map.catalogue()
@@ -187,9 +190,10 @@ func follow_exit(direction: String, target: String) -> void:
 ## identity is authoritative, including portals. The view goes with the body, except while a
 ## ghost is out, when only the body moves and the ghost keeps looking where it is.
 func confirm_room(id: String, relocate: bool = false, received_ms: int = -1, walked: String = "") -> bool:
-	# The step's work outside the window's own (FrameBudget's scopes): the walk, the crowd placed, the panel.
 	FrameBudget.begin(&"step")
+	ports.ui.hold_present()
 	var done: bool = take_room(id, relocate, received_ms, walked)
+	ports.ui.release_present()
 	FrameBudget.end()
 	return done
 
@@ -208,6 +212,8 @@ func take_room(id: String, relocate: bool = false, received_ms: int = -1, walked
 	var crossed: bool = way == "enter" or way == "leave"
 	var from: String = ports.body_view.body_room
 	ports.body_view.stand(id)
+	if ports.session.readers != null and ports.session.readers.track != null:
+		ports.session.readers.track.note_room(id)
 	moves.arrived(ports.map.catalogue(), from, id, Time.get_ticks_msec())
 	if relocate:
 		stop_route(RELOCATED)
@@ -353,6 +359,7 @@ func room_dressed(id: String) -> void:
 ## spot where the room has one; the group on its own. Also tells the crowd where the room's ways
 ## in and out are, so that arrivals come through the right one.
 func place_people(id: String) -> void:
+	ports.session.occupants.await_floor()
 	ports.session.occupants.forget_corpses(id)
 	FrameBudget.begin(&"step.people.doors")
 	ports.session.occupants.doors = walker.doors_of(id)

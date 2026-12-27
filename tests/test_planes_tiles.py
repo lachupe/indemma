@@ -30,7 +30,7 @@ from bake.planes import planes_faces as pf
 from bake.shared import code_ran, map_seed, paths, pool_size
 from bake.shared.land_samples import load_fine
 from bake.shared.world_io import WorldFolder
-from bake.surface import surface_bake, surface_io
+from bake.surface import constraint_pieces, surface_bake, surface_io
 from bake.planes import massifs, planes_faces_stage, planes_keep, planes_region, side_kinds
 
 
@@ -90,7 +90,7 @@ class Watched(dict):
 
 
 class TileReport(unittest.TestCase):
-    def run_stage(self, root, tick, jobs, keep=None, fixed=None, rooms=None, size=1):
+    def run_stage(self, root, tick, jobs, keep=None, fixed=None, rooms=None, size=1, prime=None):
         root.mkdir()
         map_path = root / "map"
         rooms = rooms or [{"id": "1", "x": 1, "y": 1, "terrain": "FIELD", "f": 12.0, "name": "Field"},
@@ -109,6 +109,16 @@ class TileReport(unittest.TestCase):
         scratch = root / "scratch"
         scratch.mkdir()
         with mock.patch.object(paths, "scratch", return_value=str(scratch)):
+            if prime:
+                from bake.shared.store import Store
+                from bake.shared.surface_pieces import Pieces
+                store = Store(prime)
+                try:
+                    owner = Pieces(store)
+                    surface_bake.build_constraints(inputs, 1, logs.append, pieces=owner)
+                    owner.done()
+                finally:
+                    store.close()
             result = surface_bake.build(inputs, "quick", 1, logs.append)
         result["water"]["document"]["checks"] = {}
         surface = surface_io.write_surface(root, result, box, 2)
@@ -305,7 +315,7 @@ class TileReport(unittest.TestCase):
         self.assertEqual(shape_checks.blade_points(after["wide"], box, cells={(1, 1), (2, 1), (1, 2), (2, 2)}), [])
         self.assertLess(float(after["wide"][free_beyond].max() - np.median(after["wide"][own_core])), blade_census.BLADE_DROP)
 
-    def outcomes(self, root, jobs):
+    def outcomes(self, root, jobs, prime=None):
         kept = root / "outcomes"
         kept.mkdir(parents=True)
 
@@ -315,7 +325,7 @@ class TileReport(unittest.TestCase):
             take(kept_, k, seen, result, block)
         take = planes_keep.NoKeep.take
         with mock.patch.object(planes_keep.NoKeep, "take", handed):
-            self.run_stage(root / "world", 1.0, jobs)
+            self.run_stage(root / "world", 1.0, jobs, prime=prime)
         return {path.name: path.read_bytes() for path in sorted(kept.iterdir())}
 
     def test_equal_solves_are_equal_bytes_for_any_number_of_workers(self):
@@ -325,13 +335,42 @@ class TileReport(unittest.TestCase):
         self.assertEqual(two, one)
         self.assertEqual(nine, one)
 
+    def test_fresh_windows_solved_directly_and_ahead_match_the_full_surface(self):
+        def full(inputs, cells, whole, pieces):
+            local = pf.sub_inputs(inputs, cells, pf.MARGIN + pf.SUB_EXTRA)
+            return surface_bake.build_constraints(local, 1, lambda m: None, whole=whole)
+
+        launch = planes_faces_stage.WindowsAhead
+
+        def ready(*args, **kwargs):
+            self.assertIsNotNone(kwargs["pieces"])
+            ahead = launch(*args, **kwargs)
+            ahead.launcher.join()
+            self.assertEqual(ahead.launcher.exitcode, 0)
+            for k in range(len(ahead.tiles)):
+                self.assertTrue((Path(ahead.folder) / ("window-%03d.pkl" % k)).is_file())
+            return ahead
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            store = str(root / "constraints.sqlite")
+            with mock.patch.object(planes_faces_stage, "build_window", full):
+                expected = self.outcomes(root / "full", 1)
+            self.assertEqual(sorted(expected), ["0.block", "0.result", "1.block", "1.result"])
+            with mock.patch.dict(os.environ, {constraint_pieces.ENV: store}):
+                self.assertEqual(self.outcomes(root / "direct", 1, prime=store), expected)
+                with mock.patch.object(planes_faces_stage, "WindowsAhead", ready):
+                    self.assertEqual(self.outcomes(root / "ahead", 2), expected)
+
     def test_a_second_stage_with_nothing_changed_solves_and_lays_nothing(self):
         with tempfile.TemporaryDirectory() as root:
             for jobs in (1, 2):
                 store = Path(root) / ("%d.sqlite" % jobs)
-                with mock.patch.dict("os.environ", {paths.STORE_ENV: str(store)}):
+                with (mock.patch.dict("os.environ", {paths.STORE_ENV: str(store)}),
+                      mock.patch.object(constraint_pieces, "window_pieces", return_value=None) as preload):
                     (first, first_log), (second, second_log) = (self.run_stage(Path(root) / ("%s-%d" % (name, jobs)), 1.0, jobs, {"store": "planes.land"})
                                                                for name in ("first", "second"))
+                preload.assert_called_once_with()
                 self.assertIn("planes and faces: 2 tiles laid here, 2 of them solved, 0 kept blocks pasted, 0 failed", first_log)
                 self.assertIn("planes and faces: 0 tiles laid here, 0 of them solved, 2 kept blocks pasted, 0 failed", second_log)
                 self.assertEqual(json.loads(second)["tiles"], json.loads(first)["tiles"])
@@ -418,7 +457,7 @@ class TileCode(unittest.TestCase):
     def windows(self):
         folder = self.root / "windows"
         folder.mkdir()
-        with (mock.patch.object(planes_faces_stage, "build_window", side_effect=lambda inputs, cells, whole: self.tile.solve(1)),
+        with (mock.patch.object(planes_faces_stage, "build_window", side_effect=lambda inputs, cells, whole, pieces: self.tile.solve(1)),
               mock.patch.object(surface_bake, "window_state", lambda window: window[1]),
               mock.patch.object(pool_size, "worker_peak_mb", return_value=321),
               code_ran.step("windows", str(self.root)) as run):
@@ -440,7 +479,7 @@ class TileCode(unittest.TestCase):
     def test_no_window_is_made_for_a_tile_that_started_or_once_the_tiles_are_done(self):
         for mark, expected in ((planes_faces_stage.STARTED_FILE % 0, ["window-001.pkl"]), (planes_faces_stage.ENDED_FILE, [])):
             with (tempfile.TemporaryDirectory(dir=self.root) as folder,
-                  mock.patch.object(planes_faces_stage, "build_window", side_effect=lambda inputs, cells, whole: self.tile.solve(1)),
+                  mock.patch.object(planes_faces_stage, "build_window", side_effect=lambda inputs, cells, whole, pieces: self.tile.solve(1)),
                   mock.patch.object(surface_bake, "window_state", lambda window: window[1]),
                   code_ran.step("windows", str(self.root))):
                 planes_faces_stage._mark(folder, mark)

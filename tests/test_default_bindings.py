@@ -115,14 +115,16 @@ class TheShippedKeys(unittest.TestCase):
     def test_everyday_keys(self) -> None:
         by_key = {(context, event, written): command for _, context, event, written, command in entries()}
         expected = {
-            "L": "look", "C": "score", "O": "#comms", "Y": "#prompt -value=$target target: #var target=$0",
-            "Z": "#peek exits", "X": "#prompt -value=$door door: #var door=$0", "Shift+X": "#var door=exit",
+            "F": "look", "C": "score", "O": "#comms", "Y": "#prompt -value=$target target: #var target=$0",
+            "Z": "#peek exits", "U": "pursue", "Alt+U": "track",
+            "X": "#prompt -value=$door door: #var door=$0", "Shift+X": "#var door=exit",
             "F1": "#slot 1", "Shift+F": "escape", "H": "#change mood swap", "J": "#change cast swap",
             "Ctrl+H": "#cycle mood", "Ctrl+J": "#cycle cast", "Physical QuoteLeft": "#peek stat",
         }
         wrong = {key: by_key.get(("play", "", key)) for key, command in expected.items()
                  if by_key.get(("play", "", key)) != command}
         assert not wrong, wrong
+        assert ("play", "", "L") not in by_key
         removed = {chord(key) for key in ("Ctrl+T", "Ctrl+D", "Ctrl+M")}
         assert not [written for _, _, _, written, _ in entries() if chord(written) in removed]
 

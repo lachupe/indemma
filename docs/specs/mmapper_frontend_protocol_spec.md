@@ -11,6 +11,7 @@ are written below as built, but the MMapper side exists in no ref (`db/frontend-
 - `MMapper.Log` (section 37: Log.Line, Rules, SetRule, DeleteRule, Explain);
 - `MMapper.Char.Abilities`;
 - `MMapper.Char.Consider` (FEAT.58);
+- `MMapper.Char.Track` (FEAT.486);
 - `MMapper.Room.HandRaised` (FEAT.42);
 - `itemCommands` 7 (`empty`, `recite`, `whet`; section 11 and the inventory outcomes).  
 **Date:** 2026-09-20  
@@ -862,7 +863,7 @@ MMapper.Session.State {
 - `packages` (ARCH.8 part 2) is the list of the packages, and package fields, this MMapper sends that a client can stop
   parsing MUME's text for, named without the `MMapper.` prefix; a field is `Package.field`. One name is added per
   package or field, when MMapper starts sending it, from one constant list (`g_sentPackages`,
-  `FrontendMessagesSession.cpp`); nothing is ever removed. Today: `Account.Reply.prompt` (the `Account> ` prompt, section 35), `Char.Affects` (the timed states), `Char.Consider` (the verdict on `consider`), `Char.Needs`, `Comm.Group` (the group's channel), `Char.Refused` (every refusal of a command, section
+  `FrontendMessagesSession.cpp`); nothing is ever removed. Today: `Account.Reply.prompt` (the `Account> ` prompt, section 35), `Char.Affects` (the timed states), `Char.Consider` (the verdict on `consider`), `Char.Needs`, `Char.Track` (hunting tracks and trail), `Comm.Group` (the group's channel), `Char.Refused` (every refusal of a command, section
   on `Char.Refused`), `Room.Social` (the socials of others) and `Xml.Element.verb` (the `verb` of `move_in` and `move_out`). This client
   keeps no text reading for any of them and no fallback for an older MMapper (ARCH.8 is closed); the list is what a client may check. ARCH.8 part 2 ended with the account prompt: the login state (`game`, `login`) was MMapper's before it.
 
@@ -1152,8 +1153,10 @@ Sent only by the core, where the position sync runs:
 - `sync`, the **position sync (FEAT.414, ADR 0176)**. Once the game has given the core its map
   (`MumeCoreGodot.load_sync_map(path)`, the file's format at the top of indemma-libs `mumecore/src/frontend/FrontendSync.h`),
   the package carries `"sync":{"how":"tracked","room":"812","candidates":["812"],"count":1,"steps":3}`: `how` is
-  `confirmed` (MUME named the room), `tracked` (one room fits since), `guess` (several fit; `room` matched the most
-  evidence) or `searching` (none, or more than 50; `room` empty); `room` and `candidates` (at most 5, best first) are
+  `confirmed` (MUME named the room), `tracked` (one room fits since), `guess` (several fit and `room` matched the most
+  evidence, or a single room is in doubt, so `count` can be 1: it was followed although something MUME showed contradicts
+  it, or MUME gave a `serverId` the map lacks and the room was found away from where the step led) or `searching` (none,
+  or more than 50; `room` empty); `room` and `candidates` (at most 5, best first) are
   the keys of the game's map file (Indemma's map ids); `count` how many fit; `steps` the room displays since MUME last
   named the room.
 
@@ -2968,9 +2971,9 @@ an MMapper before them never sends):
 
 ```json
 MMapper.Char.Followers {"followers":[],"following":"Grayelf",
- "leader":{"name":"Grayelf","you":false},"players":["Budach"],
+ "leader":{"name":"Grayelf","you":false},"players":["Budrin"],
  "protect":{"protecting":["Kazadoe"]}}
-MMapper.Char.Followers {"followers":[],"leader":{"you":true},"players":["Budach"]}
+MMapper.Char.Followers {"followers":[],"leader":{"you":true},"players":["Budrin"]}
 MMapper.Char.Followers {"followers":[],"players":[],"protect":{"protecting":[]}}
 ```
 
@@ -3075,6 +3078,44 @@ keeping that reading only for an MMapper that does not list it.
 | `level` | string | the level sentence's comparison as a code (`slightly-higher`, `significantly-higher`, `slightly-lower`, `same`); left out when MUME sent none |
 | `target` | string | what the player typed after `consider` (`orc`, `2.orc`), when the command went through MMapper; left out when not seen |
 
+### MMapper.Char.Track: hunting tracks and trail
+
+MUME's `track` and `pursue` output: room track listings, empty-room replies, active trail readings, automatic or manual
+follows, and trail endings. `MMapper.Char.Track` belongs to module `MMapper.Char` and is an event package: it is never
+replayed.
+
+```json
+MMapper.Char.Track {"kind":"room","tracks":[{"who":"a big orc","enemy":false,"count":2,"quality":"plain","bloody":true,"dir":"east","from":false,"age":"less than 1 hour"}]}
+MMapper.Char.Track {"kind":"none"}
+MMapper.Char.Track {"kind":"trail","who":"*Elrond*","enemy":true,"quality":"clear","bloody":false,"dir":"north","from":false,"age":"less than 2 hours"}
+MMapper.Char.Track {"kind":"follow","dir":"north","pursued":true}
+MMapper.Char.Track {"kind":"end","why":"found","who":"*Elrond*","enemy":true}
+```
+
+Listed in `Session.State` `packages` as `Char.Track` once the backend ships it. Directions are full lowercase English
+words: `north`, `east`, `south`, `west`, `up`, `down`.
+
+| `kind` | Fields | Meaning |
+|---|---|---|
+| `room` | `tracks`: array of track entries | Result of bare `track` in the current room |
+| `none` | none | Bare `track` found no tracks in the current room |
+| `trail` | `who`, `enemy`, `quality`, `bloody`, `dir`, `from`, `age` | Active trail reading from `track <target>` or follow-up |
+| `follow` | `dir`, `pursued` | Character followed tracks toward `dir` (`pursued` is true for `pursue`/forced follow) |
+| `end` | `why`, optional `who`, optional `enemy` | Trail ended; `why` is `found`, `lost`, `cannot`, `stopped`, or `no-trail` |
+
+Track entry fields (in `tracks[]` for `room` and top-level for `trail`):
+
+| Field | Type | Meaning |
+|---|---|---|
+| `who` | string | Creature or player name as MUME printed it (including `*...*` for enemies) |
+| `enemy` | boolean | Whether `who` was marked as an enemy (`*...*`) |
+| `count` | integer | Number of prints on `room` entries (`0` means MUME omitted the count with double-space plural `tracks`) |
+| `quality` | string | `apparent`, `clear`, `plain`, `vague`, `faint`, or empty string `""` |
+| `bloody` | boolean | True when the line included `, bloody` |
+| `dir` | string | Lowercase direction: `north`, `east`, `south`, `west`, `up`, or `down` |
+| `from` | boolean | True for incoming tracks (`coming from ...`), false for outgoing (`leading ...`) |
+| `age` | string | MUME's age clause (for example `less than 1 hour`) |
+
 ### MMapper.Char.Refused: a command MUME refused
 
 MUME refuses in prose, one sentence per reason, and the sentence seldom names the command. `MMapper.Char.Refused`
@@ -3161,6 +3202,14 @@ next room display says what is really there. "X suddenly falls twisting to the g
 falling, suddenly disappears." is a fall room, not magic, and is no event. No closing line of a
 portal is known. Only the wearer is told of an icy ring wearing thin; middle stages, if MUME has
 any, are not in the logs.
+
+A campfire is no `MMapper.Room.Event`, but changes the room's objects the same way, `entered` false:
+"You finish gathering the wood into a pile and set it on fire." / "X finishes gathering the wood into
+a pile and sets it on fire." lists "A small campfire burns here, its low flames giving off only a
+little light." (`name` and `keyword` `campfire`), or relights the small campfire already listed; "You
+cover a campfire." / "X covers a campfire." turns a burning one into "... its embers barely giving off
+any light."; "A campfire slowly decays into dust." and "The small campfire flickers and diminishes into
+ashes." take it off the list. Nothing is added in a room the last display could not show.
 
 ### Watched rooms (watch room)
 
@@ -4840,7 +4889,8 @@ cast, condition, affect, rescue, assist, refused), `combat.<outcome>` (hit, parr
 `login`, `account`, `container`, `door`, `refused`, `items`, `item`, `stat`, `score`, `info`,
 `followers`, `shop`, `guild`, `inn`, `trophies`, `comm`, `comm.<kind>` (tell, gtell, narrate, yell,
 shout, say, song, pray, emote, social), `move`, `magic`, `achievement`, `weather`, and `text` when
-nothing else claimed the line. A message of communication over several lines is one record.
+nothing else claimed the line. A message of communication over several lines is one record, and both
+`text` and `plain` join them as one line: MUME's line breaks follow the player's line width.
 An `items` line of the player's own listing (and of every container) is about `you`; one of
 someone else's (`<Name> is using:`, a peek) has the owner among its names, so it is `other` or `group`.
 

@@ -569,7 +569,7 @@ def room_rows_file():
 
 def space_doors():
     return _object("SpaceDoors", ("side_doors", {}), ("side_cells", {}), ("way_doors", {}), ("door_only", {}), ("portals", {}),
-                   ("portals_from", {}), ("front_ways", {}))
+                   ("portals_from", {}), ("front_ways", {}), ("way_fronts", {}))
 
 
 def new(catalogue):

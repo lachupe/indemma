@@ -34,7 +34,6 @@ var examine_popup: ExaminePopup
 var camera_pointer := CameraPointer.new()
 var engine := CommandEngine.new()
 var prompt := PromptField.new()
-var last_teller: String = ""
 var tell_candidates := LastTeller.Candidates.new()
 ## The Hold of the key binding now running (FEAT.478: a `hold:` binding's command is told its release through it,
 ## HeldKeys.Hold.on_end()); null for anything else (a typed line, a click, a menu entry).
@@ -142,8 +141,10 @@ func _init(explorer_ports: Contexts) -> void:
 				engine.said.emit("#edit: %s." % ", ".join(EDITS), true)
 				return
 			ports.ui.console.edit_command(args.strip_edges()), "Text", "Edit line")
-	add("complete", "#complete: complete the word being typed in the command line", func(_a: String, _c: Dictionary) -> void:
-		if ports.ui.console.is_typing():
+	add("complete", "#complete: complete the word being typed in the command line; in a prompt's name box, take the highlighted name", func(_a: String, _c: Dictionary) -> void:
+		if prompt.visible and prompt.pick.has_focus():
+			prompt.confirm_pick()
+		elif ports.ui.console.is_typing():
 			ports.ui.console.complete(), "Text", "Complete")
 	add("cycle", "#cycle LIST: a #list's options on a key (Ctrl+L=#cycle view): a tap toggles the last two; with the"
 		+ " modifier held each tap steps, its release commits; typed, it toggles", cycle, "Things", "Cycle")
@@ -184,7 +185,7 @@ func _init(explorer_ports: Contexts) -> void:
 			engine.said.emit("#dev: " + why, true), "Developer", "Developer")
 	add("prompt", "#prompt [-value=WORD] [-pick=VAR] LABEL: COMMAND: a field labelled LABEL; Enter runs COMMAND with what was"
 		+ " typed as $0, $1 ... -value: what the field holds as it opens ($target, $tell); -pick: a box first, its options"
-		+ " the variable's list (tellers: who told you something, newest first), its word leading $0", ask, "Text", "Prompt")
+		+ " the variable's list (tellers: who to tell, those you traded tells with first), its word leading $0", ask, "Text", "Prompt")
 	add("send", "#send TEXT: to MUME as it is, no alias or variable", func(args: String, _c: Dictionary) -> void: session_controller.sink.send(args), "Text", "Send")
 	add("card", "#card [WORD]: the card of the clicked thing, or of the figure WORD names", card, "Things", "Card")
 	add("take", "#take [WORD]: get the clicked loot picture's thing from the ground (`get 2.sword`), or WORD's; with no sure word, `get` on the command line", func(args: String, context: Dictionary) -> void:
@@ -659,8 +660,8 @@ func join_known() -> void:
 	var account: Contexts.AccountScreenScript = ports.ui.account_screen()
 	if account != null:
 		DialogStack.join(account, func() -> void:
-			if account.create_row.visible:
-				account.hide_create()
+			if account.creating:
+				account.create_wizard.request_cancel()
 			else:
 				account.dismiss())
 	var screen := ports.ui.profile_screen()
@@ -814,12 +815,6 @@ static func args_of(text: String) -> Dictionary:
 		args[str(n)] = words[n - 1] if n <= words.size() else ""
 	return args
 
-## The game's variables: $follower, whom the order bar addresses ("followers" for all of them); $me, the player's own
-## name. `$target` and `$door` are the player's own (#target, a click on a door, #var). The read-only data
-## (FEAT.369, CommandEngine.read_only()): `$tell` and `$tellers`, who told the player something last and all of them,
-## newest first (FEAT.670); `$gmcp.<Package>.<field>` (GmcpValues) and `$map.door.<dir>`, the word
-## of the door of the body's room that way (SessionController.door_word()), null where unknown; bare `$map.door`, the
-## word alone of the room's first secret door, else `exit` (FEAT.400, SessionController.secret_door_word()).
 func game_var(name: String) -> Variant:
 	if CommandEngine.read_only(name):
 		return read_only_value(name)
@@ -828,13 +823,13 @@ func game_var(name: String) -> Variant:
 			return ports.ui.hud.orders.address() if ports.ui.hud != null and ports.ui.hud.orders != null else "followers"
 		"me":
 			return ports.ui.hud.orders.own_word() if ports.ui.hud != null and ports.ui.hud.orders != null else ""
+		CommandEngine.TELLER:
+			return ""
+		CommandEngine.TELLERS:
+			return ", ".join(tell_candidates.ranked(own_player_name()))
 	return null
 
 func read_only_value(name: String) -> Variant:
-	if name == CommandEngine.TELLER:
-		return last_teller
-	if name == CommandEngine.TELLERS:
-		return ", ".join(tell_candidates.ranked(own_player_name()))
 	if session_controller == null:
 		return null
 	if GmcpValues.is_ours(name):
@@ -905,17 +900,44 @@ func own_player_name() -> String:
 	return character_name
 
 func note_candidate(named: String, tier: int) -> void:
+	if tier == LastTeller.Tier.SEEN and known_as_mob(named):
+		return
 	tell_candidates.note(named, tier, own_player_name())
 
+func known_as_mob(named: String) -> bool:
+	var key: String = MobDatabase.key_of(LastTeller.teller(named))
+	if key.is_empty():
+		return false
+	var group: GroupState = ports.session.group
+	if group != null:
+		for member: Dictionary in group.members.values():
+			if MobDatabase.key_of(LastTeller.same_side_group_player(member)) == key:
+				return false
+	var mob: bool = ports.session.mob_db != null and not ports.session.mob_db.primary(key).is_empty()
+	var chars: RoomChars = ports.session.room_chars
+	if chars != null:
+		for occupant: Dictionary in chars.occupants.values():
+			if MobDatabase.key_of(str(occupant.get("name", ""))) == key:
+				if RoomChars.is_player(occupant):
+					return false
+				mob = true
+	return mob
+
+func note_people(names: PackedStringArray) -> void:
+	for at: int in range(names.size() - 1, -1, -1):
+		note_candidate(LastTeller.speaker(names[at]), LastTeller.Tier.SEEN)
+
 func forget_tellers() -> void:
-	last_teller = ""
+	engine.vars.erase(CommandEngine.TELLER)
+	engine.vars.erase(CommandEngine.TELLERS)
 	tell_candidates.clear()
 
 func told_by(named: String) -> void:
 	var clean: String = LastTeller.teller(named)
 	if clean.is_empty():
 		return
-	last_teller = clean
+	engine.vars[CommandEngine.TELLER] = clean
+	engine.vars.erase(CommandEngine.TELLERS)
 	note_candidate(clean, LastTeller.Tier.TELL)
 
 func close_dialog() -> bool:
@@ -965,7 +987,7 @@ func bindings() -> InputBindings:
 func mouse(button: InputEventMouseButton) -> bool:
 	if not button.pressed or ports.ui.pickers_open() or ports.ui.profile_open():
 		return false
-	if over_gui(ports.ui.viewport()):
+	if WorldPointer.covered(ports.ui.viewport()) or input_controller.before_play():
 		return false
 	if button.button_index == MOUSE_BUTTON_LEFT and input_controller.flee_held():
 		return false
@@ -1317,10 +1339,8 @@ func door_at(point: Vector2, camera: Camera3D) -> Dictionary:
 	if view == null:
 		return {}
 	for one: Dictionary in ports.ui.hud.doors.doors():
-		var parts: Array[MeshInstance3D] = WayLid.shown_leaves(view, str(one["dir"]))
-		parts.append_array(WayObject.meshes_at(view, str(one["dir"])))
-		for part: MeshInstance3D in parts:
-			if part.is_visible_in_tree() and box_on_screen(part, camera).has_point(point):
+		for part: MeshInstance3D in WayLid.door_parts(view, str(one["dir"])):
+			if box_on_screen(part, camera).has_point(point):
 				return one
 	return {}
 
@@ -1343,17 +1363,6 @@ const OWN_REACH: float = 16.0
 func own_figure_at(point: Vector2, camera: Camera3D) -> bool:
 	var own: Node3D = ports.body.actor
 	return own != null and FigurePick.score(own, point, camera, OWN_REACH) < 1.0
-
-## Whether a control that takes the mouse is under the pointer: a click there is the window's (plain UI).
-static func over_gui(viewport: Viewport) -> bool:
-	var control: Control = viewport.gui_get_hovered_control()
-	while control != null:
-		if control.mouse_filter == Control.MOUSE_FILTER_STOP:
-			return true
-		if control.top_level:
-			return false
-		control = control.get_parent() as Control
-	return false
 
 # -- Profiles ------------------------------------------------------------------------------------------------------
 

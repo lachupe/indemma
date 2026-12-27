@@ -104,7 +104,7 @@ def bridge_scene(deck_height, ground_height, under_description="You can climb up
     w.up_a_tree = lambda rid: False
     w.sky = type("Sky", (), {"indoor": staticmethod(lambda rid: False)})()
     w.layout = None
-    ways = placed_ways.Ways(w, land, laid, (), ground_placed.Ground())
+    ways = placed_ways.Ways(w, land, laid, {}, ground_placed.Ground())
     ways.depths = lambda rid: [0.3, 0.3, 0.3, 0.3]
     return ways
 

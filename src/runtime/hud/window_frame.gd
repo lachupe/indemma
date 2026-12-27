@@ -17,9 +17,12 @@ static func settle(panel: Control, replace: Callable) -> void:
 	var bounds: Rect2 = bounds_of(panel)
 	var least: Vector2 = panel.get_combined_minimum_size().max(LEAST).min(bounds.size)
 	var extent: Vector2 = rect.size.max(least).min(bounds.size)
-	var corner: Vector2 = rect.position.clamp(bounds.position, (bounds.end - extent).max(bounds.position))
-	panel.global_position = corner.round()
+	panel.global_position = inside(panel, rect.position, extent)
 	panel.size = extent
+
+static func inside(panel: Control, corner: Vector2, extent: Vector2) -> Vector2:
+	var bounds: Rect2 = bounds_of(panel)
+	return corner.clamp(bounds.position, (bounds.end - extent).max(bounds.position)).round()
 
 static func adopt(panel: Control, replace: Callable) -> void:
 	panel.set_meta(REPLACE, replace)
@@ -86,14 +89,16 @@ static func moving(panel: Control, event: InputEvent) -> void:
 		var corner: Vector2 = Vector2(start[1]) + motion.global_position - Vector2(start[0])
 		keep(panel, Rect2(corner, panel.size))
 		settle(panel, panel.get_meta(REPLACE, Callable()))
+		keep(panel, Rect2(panel.global_position, panel.size))
 		panel.accept_event()
 
 static func resize(panel: Control, point: Vector2, axes: Vector2) -> void:
 	var extent: Vector2 = panel.size
+	var edge: Vector2 = point.min(bounds_of(panel).end)
 	if axes.x != 0:
-		extent.x = point.x - panel.global_position.x
+		extent.x = edge.x - panel.global_position.x
 	if axes.y != 0:
-		extent.y = point.y - panel.global_position.y
+		extent.y = edge.y - panel.global_position.y
 	keep(panel, Rect2(panel.global_position, extent.max(LEAST)))
 	replace_now(panel)
 
@@ -137,7 +142,8 @@ static func remember(panel: Control) -> void:
 static func bounds_of(panel: Control) -> Rect2:
 	var board: Hud = WindowPlace.hud_of(panel)
 	if board != null and board.screen != Vector2.ZERO:
-		return Rect2(Vector2.ZERO, board.screen)
+		var left: float = board.room_panel_rect().end.x
+		return Rect2(left, 0.0, board.screen.x - left, board.screen.y)
 	return panel.get_viewport_rect() if panel.is_inside_tree() else Rect2(Vector2.ZERO, Vector2(1600, 900))
 
 static func to_settings(all: Dictionary) -> Dictionary:

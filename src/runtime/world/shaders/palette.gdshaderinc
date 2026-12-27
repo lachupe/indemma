@@ -117,12 +117,6 @@ vec4 surface_weight(int part, int a, int b, float share) {
 }
 #endif
 
-#ifdef TUFT_SINK
-#include "res://src/runtime/world/shaders/tuft_sink.gdshaderinc"
-#endif
-#ifdef HELD
-#include "res://src/runtime/world/shaders/rock_held.gdshaderinc"
-#endif
 void vertex() {
 #ifdef TUFT_SINK
 	VERTEX *= tuft_keep(MODEL_MATRIX[3].xyz, INV_VIEW_MATRIX[3].xyz);

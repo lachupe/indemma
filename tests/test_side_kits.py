@@ -590,6 +590,9 @@ class Drops(unittest.TestCase):
             def __init__(self, z):
                 self.z = z
 
+            def of(self, key):
+                return self
+
             def at(self, X, Y):
                 return np.full(np.shape(X), self.z)
         for floor, kept in ((4.9, 2), (5.2, 4), (5.6, 4), (6.65, 4)):
@@ -609,6 +612,9 @@ class Drops(unittest.TestCase):
         from types import SimpleNamespace
 
         class Flat:
+            def of(self, key):
+                return self
+
             def at(self, X, Y):
                 return np.full(np.shape(X), 5.0)
 

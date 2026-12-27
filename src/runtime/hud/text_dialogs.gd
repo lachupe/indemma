@@ -2,6 +2,7 @@ class_name TextDialogs
 extends Node
 
 const DIALOGS: StringName = &"one_dialog"
+const TELL_PROMPT: String = "#prompt -pick=tellers -value=%s tell: tell $0"
 
 var ctx: Contexts = null
 var global_reader: GlobalReaderWindow = null
@@ -27,12 +28,19 @@ func _ready() -> void:
 	var text_reader: TextReaderState = readers.text_reader
 	var comms_feed: CommsFeed = readers.comms_feed
 	var intel_state: SkillIntelState = readers.skill_intel
+	var track_state: TrackState = readers.track
 
 	track_pill.pursue_requested.connect(func() -> void: _send("pursue"))
 	track_pill.tracks_requested.connect(func() -> void: open_intel("track"))
 	track_pill.dismissed.connect(func() -> void:
-		if intel_state != null:
-			intel_state.stop_hunting())
+		if track_state != null and track_state.tracking:
+			if _send("track") and intel_state != null:
+				intel_state.stop_hunting()
+		else:
+			if track_state != null:
+				track_state.dismiss_notice()
+			if intel_state != null:
+				intel_state.stop_hunting())
 
 	var hud: Hud = ctx.ui.hud
 	if hud == null:
@@ -98,8 +106,18 @@ func _ready() -> void:
 			if (skill_intel != null and skill_intel.wanted) or not _in_fight():
 				open_intel(tab))
 		intel_state.hunting_changed.connect(func(active: bool, info: Dictionary) -> void:
+			if track_state != null and track_state.received_any:
+				return
 			_hunting_active = active
 			_hunting_info = info
+			_sync_track_pill(readers.pk_switch, hud))
+	if track_state != null:
+		track_state.trail_changed.connect(func(_active: bool, info: Dictionary) -> void:
+			var shown: Dictionary = info.duplicate()
+			var pursue_key: String = hud.bindings.hint("pursue") if hud.bindings != null else ""
+			shown["pursue_key"] = pursue_key if not pursue_key.is_empty() else "U"
+			_hunting_active = track_state.pill_visible()
+			_hunting_info = shown
 			_sync_track_pill(readers.pk_switch, hud))
 	if readers.pk_switch != null:
 		readers.pk_switch.register(&"pursue_helper", _on_pk_changed)
@@ -108,11 +126,11 @@ func _ready() -> void:
 	windows.add("news", "News & global boards", open_news_section.bind(""), func() -> void: global_reader.close(), is_news_open)
 	windows.add("reader", "Room board & reader", open_reader, func() -> void: room_reader.close(), is_reader_open)
 	windows.add("comms", "Communications", open_comms, close_comms, is_comms_open)
-	windows.add("intel", "Track, locate & scout", open_intel.bind(""), func() -> void: skill_intel.close(), is_intel_open)
+	windows.add("intel", "Who, where, track & scout", open_intel.bind(""), func() -> void: skill_intel.close(), is_intel_open)
 	hud.menu.registry.add_check(&"game.news", "HUD", "News & global boards", windows.toggle.bind("news"), windows.is_open.bind("news"), 22, "#window news")
 	hud.menu.registry.add_check(&"game.reader", "HUD", "Room board & reader", windows.toggle.bind("reader"), windows.is_open.bind("reader"), 23, "#window reader")
 	hud.menu.registry.add_check(&"game.comms", "HUD", "Communications", windows.toggle.bind("comms"), windows.is_open.bind("comms"), 24, "#window comms")
-	hud.menu.registry.add_check(&"game.intel", "HUD", "Track, locate & scout", windows.toggle.bind("intel"), windows.is_open.bind("intel"), 25, "#window intel")
+	hud.menu.registry.add_check(&"game.intel", "HUD", "Who, where, track & scout", windows.toggle.bind("intel"), windows.is_open.bind("intel"), 25, "#window intel")
 
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	if "--news-reader" in args:
@@ -164,9 +182,8 @@ func ensure_comms_drawer() -> CommsDrawer:
 	if ctx != null and ctx.ui.hud != null:
 		var hud: Hud = ctx.ui.hud
 		hud.comms_drawer = comms_drawer
-		hud.mount(comms_drawer, Hud.Mount.OVERLAY, comms_drawer.close)
+		hud.mount(comms_drawer, Hud.Mount.POPUP, comms_drawer.close)
 		comms_drawer.set_meta(DialogStack.KEEPS_LOOK, true)
-		comms_drawer.visibility_changed.connect(hud.queue_layout)
 	return comms_drawer
 
 func ensure_skill_intel() -> SkillIntelWindow:
@@ -177,7 +194,10 @@ func ensure_skill_intel() -> SkillIntelWindow:
 	var text_reader: TextReaderState = readers.text_reader if readers != null else null
 	var intel_state: SkillIntelState = readers.skill_intel if readers != null else null
 	skill_intel.bind(intel_state)
+	if readers != null and readers.track != null:
+		skill_intel.bind_track(readers.track)
 	skill_intel.command_requested.connect(_send)
+	skill_intel.tell_requested.connect(_tell)
 	skill_intel.open_disc_requested.connect(func(title: String, disc: String) -> void:
 		if text_reader != null:
 			text_reader.add_map_disc(title, disc)
@@ -189,7 +209,10 @@ func ensure_skill_intel() -> SkillIntelWindow:
 	if ctx != null and ctx.ui.hud != null:
 		var hud: Hud = ctx.ui.hud
 		hud.skill_intel = skill_intel
-		hud.mount(skill_intel, Hud.Mount.BACKGROUND)
+		for source: String in skill_intel.people_pages:
+			skill_intel.people_pages[source].own_name = _own_name
+		hud.mount(skill_intel, Hud.Mount.BACKGROUND, skill_intel.close)
+		skill_intel.set_meta(DialogStack.KEEPS_LOOK, true)
 		skill_intel.visibility_changed.connect(hud.queue_layout)
 	return skill_intel
 
@@ -217,12 +240,9 @@ func open_reader() -> void:
 
 func open_comms() -> void:
 	ensure_comms_drawer().open()
-	if ctx != null and ctx.ui.hud != null:
-		ctx.ui.hud.queue_layout()
 
 func close_comms() -> void:
 	comms_drawer.close()
-	ctx.ui.hud.queue_layout()
 
 func open_intel(tab: String = "") -> void:
 	ensure_skill_intel().open(tab)
@@ -259,6 +279,13 @@ func _boards_hidden_in_transcript() -> bool:
 		return false
 	return not ctx.session.readers.transcript.show_boards
 
+func _own_name() -> String:
+	return ctx.session.room_chars.own_name if ctx.session.room_chars != null else ""
+
+func _tell(named: String) -> void:
+	if ctx != null:
+		ctx.commands.run(TELL_PROMPT % named)
+
 func _send(cmd: String) -> bool:
 	var sent: bool = _try_send(cmd)
 	if not sent and cmd.is_empty():
@@ -294,7 +321,7 @@ func _try_send(cmd: String) -> bool:
 			return false
 	elif cmd in ["", "b", "q"]:
 		return false
-	elif (reader != null and reader.awaiting_reply()) or (intel != null and intel.awaiting_reply()):
+	elif (reader != null and reader.awaiting_reply()) or (not (cmd == "track" and ctx.session.readers.track != null and ctx.session.readers.track.tracking) and intel != null and intel.awaiting_reply()):
 		ctx.ui.flash("Wait for the current reply before sending another command.")
 		return false
 	return ctx.commands.send_to_mume(cmd)

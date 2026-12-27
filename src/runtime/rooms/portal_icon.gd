@@ -192,6 +192,11 @@ func build(record: Dictionary, look: Dictionary) -> void:
 	refresh_extent()
 	attach_inhabited_porch(kind, record)
 
+static func front_door(icon: Node3D, box: AABB) -> Array[Vector3]:
+	if icon.has_meta(HouseKitCrown.DOOR_FOOT_META) and icon.has_meta(HouseKitCrown.DOOR_SIDE_META):
+		return [icon.get_meta(HouseKitCrown.DOOR_FOOT_META), RectIndex.side_normal(Grid.SIDES.find(str(icon.get_meta(HouseKitCrown.DOOR_SIDE_META))))]
+	return [Vector3(float(icon.get_meta(DOOR_LEAF_MIDDLE, box.get_center().x)), box.position.y, box.position.z), Vector3.FORWARD]
+
 func attach_inhabited_porch(icon_kind: String, record: Dictionary) -> void:
 	if extent.size == Vector3.ZERO or not icon_kind in ["house", "hut", "tower"]:
 		return
@@ -205,12 +210,8 @@ func attach_inhabited_porch(icon_kind: String, record: Dictionary) -> void:
 		if title.contains(bad) or lower_model.contains(bad):
 			return
 	var y: float = clampf(extent.size.y * 0.35, 1.8, 2.8)
-	var porch_at := Vector3(extent.get_center().x, extent.position.y + y, extent.position.z - 0.35)
-	if has_meta(HouseKitCrown.DOOR_FOOT_META):
-		var door_foot: Vector3 = get_meta(HouseKitCrown.DOOR_FOOT_META)
-		var out := RectIndex.side_normal(Grid.SIDES.find(str(get_meta(HouseKitCrown.DOOR_SIDE_META))))
-		porch_at = door_foot + Vector3.UP * y + out * 0.35
-	glows.append(PropLights.attach_porch(self, porch_at))
+	var door: Array[Vector3] = front_door(self, extent)
+	glows.append(PropLights.attach_porch(self, door[0] + Vector3.UP * y + door[1] * 0.35))
 	if not model_path.is_empty():
 		var panes: MultiMeshInstance3D = ModelWindows.attach(self, model_path, model_seat, record)
 		if panes != null:
@@ -271,7 +272,7 @@ func place_model(path: String, across: float, deep: float, tallest: float, aside
 	var seat := Transform3D(Basis.from_scale(Vector3.ONE * fit), at)
 	for each: Array in found:
 		var piece: MeshInstance3D = add_piece(each[0], seat * (each[1] as Transform3D), model_material(each[2]), label)
-		piece.set_meta("faded_material", MaterialLibrary.see_through(each[2], FADE_OPACITY, true, HouseDoor.of_house(self))); piece.set_meta(HouseDoor.LEAF, each[3])
+		piece.set_meta("faded_material", MaterialLibrary.faded_model(each[2], FADE_OPACITY)); piece.set_meta(HouseDoor.LEAF, each[3])
 	if claim:
 		set_meta("model", path)
 		model_path = path
@@ -359,11 +360,11 @@ static func warm_drawn() -> Array[Dictionary]:
 		model_meshes(root, Transform3D.IDENTITY, found)
 		root.free()
 		for each: Array in found:
-			for nearest: bool in [false, true]:
-				var view := MeshInstance3D.new()
-				view.mesh = each[0]
-				view.material_override = MaterialLibrary.see_through(each[2], FADE_OPACITY, true, nearest)
-				drawn.append({"piece": view})
+			var view := MeshInstance3D.new()
+			view.mesh = each[0]
+			view.material_override = MaterialLibrary.faded_model(each[2], FADE_OPACITY)
+			drawn.append({"piece": view})
+	drawn.append({"material": MaterialLibrary.front_depth(BaseMaterial3D.CULL_BACK, SeeThroughOrder.MODEL_DEPTH), "on": Palette.fade_sources()})
 	return drawn
 
 static func model_meshes(node: Node, frame: Transform3D, found: Array[Array]) -> void:
@@ -439,7 +440,7 @@ func add_smial_parts(placed: Dictionary) -> bool:
 		return false
 	for each: Array in parts:
 		var piece: MeshInstance3D = add_piece(each[0], (placed["transform"] as Transform3D) * (each[1] as Transform3D), each[2], "Model")
-		piece.set_meta("faded_material", MaterialLibrary.see_through(each[2], FADE_OPACITY, true))
+		piece.set_meta("faded_material", MaterialLibrary.faded_model(each[2], FADE_OPACITY))
 		if each.size() > 3 and not str(each[3]).is_empty():
 			piece.set_meta(HouseDoor.LEAF, str(each[3]))
 	set_meta("smial_model", str(placed["name"]))
@@ -473,7 +474,7 @@ func build_smial(across: float, deep: float, look: Dictionary) -> void:
 	for part: Array in Smial.build([spec], door_at, Vector3.FORWARD, look, look_seed()):
 		var piece: MeshInstance3D = add_piece(part[0], Transform3D.IDENTITY, part[1], str(part[2]))
 		if str(part[2]) == "Turf":
-			piece.set_meta("faded_material", Palette.faded(Palette.shade(null, look.get("turf", Smial.TURF), 1.0, 0.0, Palette.DETAIL_NONE)))
+			piece.set_meta("faded_material", MaterialLibrary.faded_model(Palette.shade(null, look.get("turf", Smial.TURF), 1.0, 0.0, Palette.DETAIL_NONE), Palette.FADE_OPACITY))
 
 static func front_aside(record: Dictionary, across: float) -> float:
 	var placement: Transform3D = record.get("placement", Transform3D.IDENTITY)
@@ -998,7 +999,7 @@ func build_barrow(across: float, deep: float, look: Dictionary, record: Dictiona
 	var material := RoomAttach.ground_material(null, {"ground_color": ground["tint"], "terrain_type": int(ground["type"]),
 		"map_origin": ground["origin"]})
 	var mound: MeshInstance3D = add_piece(mound_mesh(shape), Transform3D.IDENTITY, material, "Mound")
-	mound.set_meta("faded_material", Palette.faded(Palette.shade(null, ground["tint"], 1.0, 0.0, Palette.DETAIL_NONE)))
+	mound.set_meta("faded_material", MaterialLibrary.faded_model(Palette.shade(null, ground["tint"], 1.0, 0.0, Palette.DETAIL_NONE), Palette.FADE_OPACITY))
 	var tint: Color = look.get("tint", Palette.COUNTRY)
 	var saturation: float = float(look.get("saturation", Palette.SATURATION))
 	var stone: ShaderMaterial = Palette.shade(null, tint * BARROW_STONE, saturation, 0.0, Palette.DETAIL_ROCK)
@@ -1323,7 +1324,7 @@ func set_faded(value: bool) -> void:
 		if value and piece.has_meta("faded_material"):
 			piece.material_override = piece.get_meta("faded_material") as Material
 			continue
-		piece.material_override = (Palette.faded(material as ShaderMaterial, FADE_OPACITY) if material is ShaderMaterial else MaterialLibrary.see_through(material, FADE_OPACITY)) if value else material
+		piece.material_override = MaterialLibrary.faded_model(material, FADE_OPACITY) if value else material
 
 func show_glows() -> void:
 	for glow: GeometryInstance3D in glows:

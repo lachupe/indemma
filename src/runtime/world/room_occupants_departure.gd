@@ -16,6 +16,8 @@ static func remove_occupant(occ: RoomOccupants, id: int, mob: Dictionary) -> voi
 	if view == occ.own_mount_view():
 		# The player's mount going without the player: the player is left standing where it was.
 		occ.seat_player(null)
+	elif view.saddle.mount != null and view.saddle.mount == occ.own_mount_view():
+		view.saddle.set_mounted(null)
 	var partner: int = occ.partner_of(id)
 	if occ._held.has(id):
 		leave_together(occ, id, view, direction, occ._held[id], mob)

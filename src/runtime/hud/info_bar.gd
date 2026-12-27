@@ -4,9 +4,11 @@ extends PanelContainer
 
 signal description_toggled(shown: bool)
 signal autoresize_toggled(on: bool)
+signal room_props_toggled(on: bool)
 signal row_clicked(kind: StringName, key: Variant)
 signal row_pressed(kind: StringName, key: Variant, press: InputEventMouseButton)
 signal place_verb_pressed(role: String)
+signal track_requested
 signal details_requested
 signal mode_toggled(modern: bool)
 signal exit_clicked(direction: String, door_name: String, is_door: bool, is_open: bool, button_index: int)
@@ -51,6 +53,7 @@ var settings_popup := PopupPanel.new()
 var modern_box := CheckBox.new()
 var show_id_box := CheckBox.new()
 var show_notices_box := CheckBox.new()
+var room_props_box := CheckBox.new()
 var show_room_id: bool = true
 var show_notices: bool = true
 const DETAILS_ICON: float = 16.0
@@ -76,6 +79,8 @@ const PLACE_MARK_PATHS: Dictionary = {
 const PLACE_MARK_TIPS: Dictionary = {"Instance": "In an instance", "Miniature": "In a miniature", "Legend home": "In a legend's home"}
 var controls := HBoxContainer.new()
 var place_verbs := HBoxContainer.new()
+var track_button := Button.new()
+var _can_track: bool = false
 var _place_roles: Array[String] = []
 var description := RichTextLabel.new()
 var people_list := RoomList.new()
@@ -278,6 +283,12 @@ func _init() -> void:
 	place_verbs.add_theme_constant_override("separation", 2)
 	place_verbs.visible = false
 	controls.add_child(place_verbs)
+	HudStyle.bare_button(track_button, "Look for tracks", HudStyle.TINY_SIZE)
+	track_button.name = "LookForTracks"
+	track_button.focus_mode = Control.FOCUS_NONE
+	track_button.visible = false
+	track_button.pressed.connect(func() -> void: track_requested.emit())
+	controls.add_child(track_button)
 	room_id_label.visible = false
 	copy_id.visible = false
 	column.add_child(controls)
@@ -324,6 +335,13 @@ func _build_details() -> void:
 	show_notices_box.button_pressed = show_notices
 	show_notices_box.toggled.connect(set_notices_shown)
 	HudStyle.keep_keys_away(show_notices_box)
+	room_props_box.text = "Room props info"
+	room_props_box.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	room_props_box.button_pressed = notes_lines.wanted
+	room_props_box.toggled.connect(func(on: bool) -> void:
+		set_room_props_shown(on)
+		room_props_toggled.emit(on))
+	HudStyle.keep_keys_away(room_props_box)
 	modern_box.text = "Modern room view"
 	modern_box.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	modern_box.button_pressed = modern_mode
@@ -433,7 +451,7 @@ func _build_settings_popover() -> void:
 	var head := HudStyle.text("ROOM INFO", HudStyle.TINY_SIZE, &"title")
 	pop_col.add_child(head)
 	pop_col.add_child(HudStyle.rule())
-	for box: CheckBox in [toggle, autoresize_box, show_id_box, show_notices_box, modern_box]:
+	for box: CheckBox in [toggle, autoresize_box, show_id_box, show_notices_box, room_props_box, modern_box]:
 		pop_col.add_child(box)
 	add_child(settings_popup)
 
@@ -524,6 +542,11 @@ func _on_exit_meta_clicked(meta: Variant) -> void:
 	var dir: String = parts[1].to_lower()
 	var entry: Dictionary = _exit_meta_entries.get(dir, {"direction": dir, "door": parts[0] == "door", "open": false, "door_name": ""})
 	exit_clicked.emit(dir, str(entry.get("door_name", "")), bool(entry.get("door", false)), bool(entry.get("open", false)), MOUSE_BUTTON_LEFT)
+
+func set_room_props_shown(on: bool) -> void:
+	room_props_box.set_pressed_no_signal(on)
+	notes_lines.set_wanted(on)
+	update_minimum_size()
 
 func set_autoresize(on: bool) -> void:
 	autoresize = on
@@ -655,7 +678,6 @@ func set_developer(on: bool) -> void:
 	developer = on
 	place_column.visible = on
 	exit_flags.visible = on and not exit_flags.text.is_empty()
-	notes_lines.refresh(on)
 	details.set_developer(on)
 	write_details()
 
@@ -874,9 +896,17 @@ func note_hit(actor: String) -> bool:
 			return people_list.pulse(row.get("key"))
 	return first != null and people_list.pulse(first)
 
+func set_can_track(on: bool) -> void:
+	_can_track = on
+	_sync_track_button()
+
+func _sync_track_button() -> void:
+	track_button.visible = _can_track and people_list.rows.is_empty() and people_list.message != NOT_OBSERVED
+
 func _show_lists() -> void:
 	things_list.visible = not things_list.rows.is_empty()
 	people_list.visible = not people_list.rows.is_empty() or not people_list.message.is_empty()
+	_sync_track_button()
 	for list: RoomList in [people_list, things_list]:
 		list.size_flags_stretch_ratio = maxf(list.natural_height(), list.line_height())
 	update_minimum_size()
@@ -895,12 +925,12 @@ func rows_shown() -> Dictionary:
 	return {"people": [people_list.rows_in_sight() if people_list.visible else 0, people_list.rows.size()],
 		"things": [things_list.rows_in_sight() if things_list.visible else 0, things_list.rows.size()]}
 
-static func person_entry(chars: RoomChars, id: int, friends: FriendRules = null, group: GroupState = null, opponent: int = -2,
+static func person_entry(chars: RoomChars, id: int, target: String, friends: FriendRules = null, group: GroupState = null, opponent: int = -2,
 		role: String = "") -> Dictionary:
 	var mob: Dictionary = chars.occupants[id]
 	var entry: Dictionary = mob.duplicate()
 	entry["id"] = id
-	entry["target"] = chars.exact_for(id)
+	entry["target"] = target
 	entry["role"] = role
 	if friends != null:
 		entry["verdict"] = friends.verdict_of(chars, group, id, opponent)
@@ -1025,7 +1055,7 @@ static func thing_name(object: Dictionary) -> String:
 	var line: Variant = object.get("line")
 	return AnsiText.strip(str(line)).strip_edges().trim_suffix(".") if line is String else ""
 
-func show_exits(entries: Array[Dictionary], notes: Dictionary = {}, free_travel: bool = false) -> void:
+func show_exits(entries: Array[Dictionary], notes: Dictionary = {}) -> void:
 	_last_exits = entries.duplicate(true)
 	_exit_meta_entries.clear()
 	for entry: Dictionary in entries:
@@ -1036,7 +1066,7 @@ func show_exits(entries: Array[Dictionary], notes: Dictionary = {}, free_travel:
 	doors.visible = not doors.text.is_empty()
 	exit_flags.text = flag_line(entries)
 	exit_flags.visible = developer and not exit_flags.text.is_empty()
-	notes_lines.show(notes, free_travel, developer)
+	notes_lines.show(notes)
 	if is_modern_active():
 		_rebuild_modern_exits()
 	_apply_room_view_mode()

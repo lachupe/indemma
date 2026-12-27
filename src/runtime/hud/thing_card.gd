@@ -68,7 +68,7 @@ const BODY_LEAST: float = 30.0
 ## Between two verbs, and between two rows of them.
 const VERB_GAP: int = 4
 ## The most a row of verbs is wide: room for the three marks side by side.
-const VERB_WIDTH: float = 264.0
+const VERB_WIDTH: float = 296.0
 ## The colour of a verb that is off, and of the marks' row, which is dimmer than the verbs'.
 const OFF_COLOUR := Color(0.62, 0.68, 0.72, 0.4)
 const MARK_TOKEN: StringName = &"text_dim"
@@ -743,6 +743,9 @@ func lines() -> Array[Dictionary]:
 		# figure is and how it stands, not between them.
 		if not sentence.is_empty():
 			said.append({"text": sentence, "size": HudStyle.SMALL_SIZE, "colour": &"text_dim"})
+		var standing: String = standing_words(key)
+		if not standing.is_empty():
+			said.append({"text": standing, "size": HudStyle.SMALL_SIZE, "colour": MARK_TOKEN})
 		said.append_array(keeper_lines(key))
 		return said
 	var object: Dictionary = object_at(key)
@@ -768,6 +771,18 @@ func lines() -> Array[Dictionary]:
 			HoverCard.add(said, HoverCard.clipped("Holds: " + ", ".join(holds)) if not holds.is_empty() else "Seen empty",
 				HudStyle.SMALL_SIZE, &"text")
 	return said
+
+func standing_words(id: int) -> String:
+	var room: RoomChars = chars()
+	if room == null or friends == null or not room.occupants.has(id):
+		return ""
+	var found: Dictionary = friends.verdict_of(room, ctx.session.group, id)
+	var verdict: String = str(found.get("verdict", ""))
+	var marked: String = friends.mark_of(str(room.occupants[id].get("name", "")))
+	if verdict.is_empty():
+		return "Your mark: not a friend" if marked == FriendRules.FOE else ""
+	var why: String = "your mark" if found["reason"] == "marked" else str(found["reason"])
+	return "%s (%s): an attack by button or key takes a second press" % [FriendRules.WORDS[verdict], why]
 
 ## Writes the card's lines and verbs for the subject, when what they are made from has changed.
 func fill() -> void:

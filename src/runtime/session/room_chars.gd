@@ -71,13 +71,14 @@ const KEYWORD_PREFIXES: bool = false
 static func goes_by_own_name(mob: Dictionary) -> bool:
 	return is_player(mob) and unstarred(mob) == bare_name(mob) and not bare_name(mob).contains(" ")
 
-## The keyword a creature answers to in a command: the last word of its name, which is the noun
-## MUME files it under -- "a renegade uruk" is an uruk. Players go by their own name.
 static func keyword(mob: Dictionary) -> String:
-	var bare: String = bare_name(mob).to_lower()
-	if is_player(mob) and not bare.contains(" "):
-		return bare
-	var words: PackedStringArray = name_words(mob)
+	return _keyword_from(mob, name_words(mob))
+
+static func _keyword_from(mob: Dictionary, words: PackedStringArray) -> String:
+	if is_player(mob):
+		var bare: String = bare_name(mob).to_lower()
+		if not bare.contains(" "):
+			return bare
 	return words[-1] if not words.is_empty() else ""
 
 ## The words of a name, lowercased and without punctuation, which is what MUME matches a keyword
@@ -106,9 +107,6 @@ func nth_answering(word: String, index: int) -> int:
 				return id
 	return -1
 
-## What to type to address this character: "2.orc" for the second orc in the room's order,
-## "orc" when it is the only one, a player's own name for a player. The one counter of `N.keyword`
-## in the client: the crowd's layout, the mob database and the collector all count the same way.
 func target_for(id: int) -> String:
 	if not occupants.has(id):
 		return ""
@@ -123,9 +121,10 @@ func target_for(id: int) -> String:
 		total += 1
 		if other == id:
 			nth = total
-	if nth == 0:
-		return word
-	return word if total == 1 else "%d.%s" % [nth, word]
+	return _counted(word, nth, total)
+
+static func _counted(word: String, nth: int, total: int) -> String:
+	return word if nth == 0 or total == 1 else "%d.%s" % [nth, word]
 
 # -- The exact target (TODO 8.13 step 2b) -----------------------------------------------------------------------
 #
@@ -210,6 +209,60 @@ func labelled(label: String) -> int:
 func exact_for(id: int) -> String:
 	var label: String = label_for(id)
 	return label if not label.is_empty() else target_for(id)
+
+class TargetWord:
+	var only: int = -1
+	var last_answer: int = -1
+	var total: int = 0
+
+static func _claim(index: Dictionary[String, TargetWord], word: String, id: int) -> TargetWord:
+	var claim: TargetWord = index.get(word)
+	if claim == null:
+		claim = TargetWord.new()
+		claim.only = id
+		index[word] = claim
+	elif claim.only != id:
+		claim.only = -1
+	return claim
+
+func exact_targets() -> Dictionary[int, String]:
+	var targets: Dictionary[int, String] = {}
+	if order.size() < 2 or KEYWORD_PREFIXES:
+		for id: int in order:
+			if occupants.has(id):
+				targets[id] = exact_for(id)
+		return targets
+	var index: Dictionary[String, TargetWord] = {}
+	var ranks: Dictionary[int, int] = {}
+	var labels: Dictionary[int, PackedStringArray] = {}
+	for id: int in order:
+		if not occupants.has(id):
+			continue
+		var mob: Dictionary = occupants[id]
+		var words := name_words(mob)
+		var primary := _keyword_from(mob, words)
+		targets[id] = primary
+		for word: String in words:
+			var claim := _claim(index, word, id)
+			if claim.last_answer == id:
+				continue
+			claim.last_answer = id
+			claim.total += 1
+			if word == primary:
+				ranks[id] = claim.total
+		if mob.has("labels"):
+			labels[id] = labels_of(mob)
+			for label: String in labels[id]:
+				_claim(index, label, id)
+	for id: int in ranks:
+		var word: String = targets[id]
+		targets[id] = _counted(word, ranks[id], index[word].total)
+	for id: int in labels:
+		for label: String in labels[id]:
+			if index[label].only == id:
+				targets[id] = label
+				break
+	return targets
 
 ## Whether the count along `word` can be trusted now: nobody answering to it came or went in the last
 ## SETTLE_SECONDS, or the whole room was restated since.
@@ -546,7 +599,8 @@ static func mount_word(mob: Dictionary) -> Dictionary:
 			named = named.substr(0, clause)
 		named = named.strip_edges().rstrip(".!").strip_edges()
 		if not named.is_empty():
-			return {"link": named, "rides": bool(pair[1]), "field": false}
+			var names: PackedStringArray = [named] if bool(pair[1]) else named.split(" and ", false)
+			return {"link": names[0], "links": Array(names), "rides": bool(pair[1]), "field": false}
 	return {}
 
 ## The other half of a character's mount link (mount_word()), or null when it has none.
@@ -613,35 +667,45 @@ func read_pairs(own: String) -> Dictionary[int, int]:
 		return pairs
 	var called: Dictionary[String, Array] = ids_called()
 	var passed: Dictionary[String, int] = {}
-	for id: int in words:
-		var link: Variant = words[id]["link"]
-		var wanted: String = plain_name(link) if link is String else ""
-		if wanted == "you" or (not own.is_empty() and wanted == own):
-			if not pairs.has(PLAYER) and not ridden.has(id):
-				pairs[PLAYER] = id
-				ridden[id] = true
+	var named_riders: Dictionary[int, bool] = {}
+	var by_id: Array = words.keys().filter(func(id: int) -> bool: return words[id]["link"] is int)
+	var by_words: Array = words.keys().filter(func(id: int) -> bool: return not words[id]["link"] is int)
+	for id: int in by_id + by_words:
+		var mount_line: bool = not bool(words[id]["field"]) and not bool(words[id]["rides"])
+		if pairs.has(id) or (ridden.has(id) and not mount_line):
 			continue
-		if pairs.has(id) or ridden.has(id):
-			continue
-		var other: int = int(link) if link is int else -1
-		if not wanted.is_empty():
-			var ids: Array[int] = called.get(wanted, [] as Array[int])
-			var at: int = passed.get(wanted, 0)
-			while at < ids.size() and (pairs.has(ids[at]) or ridden.has(ids[at])):
-				at += 1
-			passed[wanted] = at
-			while at < ids.size() and (ids[at] == id or pairs.has(ids[at]) or ridden.has(ids[at])):
-				at += 1
-			other = ids[at] if at < ids.size() else -1
-		if other == id or not occupants.has(other) or pairs.has(other) or ridden.has(other):
-			continue
-		var rides: bool = bool(words[id]["rides"])
-		if bool(words[id]["field"]):
-			rides = not rides_other_way(occupants[id], occupants[other])
-		var rider: int = id if rides else other
-		var mount: int = other if rides else id
-		pairs[rider] = mount
-		ridden[mount] = true
+		for link: Variant in words[id].get("links", [words[id]["link"]]):
+			var wanted: String = plain_name(link) if link is String else ""
+			if wanted == "you" or (not own.is_empty() and wanted == own):
+				if not pairs.has(PLAYER):
+					pairs[PLAYER] = id
+					ridden[id] = true
+				continue
+			if mount_line and seated_already(pairs, called.get(wanted, [] as Array[int]), id, named_riders):
+				continue
+			var other: int = int(link) if link is int else -1
+			if not wanted.is_empty():
+				var ids: Array[int] = called.get(wanted, [] as Array[int])
+				var at: int = passed.get(wanted, 0)
+				while at < ids.size() and (pairs.has(ids[at]) or ridden.has(ids[at])):
+					at += 1
+				passed[wanted] = at
+				while at < ids.size() and (ids[at] == id or pairs.has(ids[at]) or ridden.has(ids[at])):
+					at += 1
+				other = ids[at] if at < ids.size() else -1
+			if other == id or not occupants.has(other):
+				continue
+			var rides: bool = bool(words[id]["rides"])
+			if bool(words[id]["field"]):
+				rides = not rides_other_way(occupants[id], occupants[other])
+			var rider: int = id if rides else other
+			var mount: int = other if rides else id
+			if pairs.has(rider) or ridden.has(rider) or pairs.has(mount):
+				continue
+			if ridden.has(mount) and not (mount_line or link is int):
+				continue
+			pairs[rider] = mount
+			ridden[mount] = true
 	return pairs
 
 ## Whether, of `carrier` (which holds the link) and `other` (which it names), it is `other` that
@@ -655,6 +719,35 @@ static func rides_other_way(carrier: Dictionary, other: Dictionary) -> bool:
 	var carrier_says: bool = carrier.get("riding") != null and not carrier.get("riding") is bool
 	var other_says: bool = other.get("riding") != null and not other.get("riding") is bool
 	return other_says and not carrier_says and mount_link(other) != null
+
+static func seated_already(pairs: Dictionary[int, int], called: Array, mount: int, named: Dictionary[int, bool]) -> bool:
+	for rider: int in called:
+		if pairs.get(rider, -1) == mount and not named.has(rider):
+			named[rider] = true
+			return true
+	return false
+
+func seat_of(rider: int) -> int:
+	var pairs: Dictionary[int, int] = mount_pairs()
+	if not pairs.has(rider):
+		return 0
+	var ahead: int = 0
+	var passed_itself: bool = false
+	for other: int in pairs:
+		if other == rider:
+			passed_itself = true
+		elif pairs[other] == pairs[rider]:
+			var theirs: int = seat_rank(other)
+			var own_rank: int = seat_rank(rider)
+			if theirs < own_rank or (theirs == own_rank and not passed_itself):
+				ahead += 1
+	return ahead
+
+func seat_rank(rider: int) -> int:
+	var mob: Dictionary = occupants.get(rider, {})
+	if mob.get("driving") != null and not mob.get("driving") is bool:
+		return 0
+	return 2 if mob.get("riding") != null and not mob.get("riding") is bool else 1
 
 ## The mount this character rides, by id, or -1.
 func mount_of(id: int) -> int:

@@ -30,6 +30,7 @@ const COMM_CHANNEL_TEXT: String = "Comm.Channel.Text"
 
 const EVENT_DARKNESS: String = "Event.Darkness"
 const EVENT_MOON: String = "Event.Moon"
+const EVENT_MOVED: String = "Event.Moved"
 const EVENT_SUN: String = "Event.Sun"
 
 const GROUP_ADD: String = "Group.Add"
@@ -82,6 +83,7 @@ const MMAPPER_CHAR_REFUSED: String = "MMapper.Char.Refused"
 const MMAPPER_CHAR_SCORE: String = "MMapper.Char.Score"
 const MMAPPER_CHAR_SKILLS: String = "MMapper.Char.Skills"
 const MMAPPER_CHAR_STAT: String = "MMapper.Char.Stat"
+const MMAPPER_CHAR_TRACK: String = "MMapper.Char.Track"
 const MMAPPER_CHAR_TROPHIES: String = "MMapper.Char.Trophies"
 ## {wimpy}: MUME's answer to `change wimpy N` ("Wimpy set to: N"). MMapper does not send it yet (2026-10-01).
 const MMAPPER_CHAR_WIMPY: String = "MMapper.Char.Wimpy"
