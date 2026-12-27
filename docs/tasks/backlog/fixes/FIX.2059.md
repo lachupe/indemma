@@ -12,11 +12,12 @@ verification: {"scenario": "a house-titled player is drawn with a body of that r
 topic_plan: "self"
 fast_check: "smoke of the player body choice: house and race titles, stability by name"
 deep_check: "review of the diff and a look at a house-titled player in play"
-implementers: ["Player bodies by race", "a8358f32-4336-57b9-99e6-a54794557bfe"]
 stage: "in-progress"
 branch: "fix/player-bodies-1227"
 worktree: "mume3d-player-bodies"
 assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Player bodies by race", "machine": "archalpha", "worktree": "mume3d-player-bodies", "branch": "fix/player-bodies-1227", "started": "2026-12-27T12:18:37Z"}
+implementers: ["Player bodies by race", "a8358f32-4336-57b9-99e6-a54794557bfe"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "550abd0500", "verdict": "land", "check": ["player_bodies_smoke"], "source": "<storage>/reviews-1227/review-player-bodies.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2059 — A player is drawn as another race (Kwadir the Broadbeam, a dwarf, stands as an old man); each seen player keeps one model
@@ -49,3 +50,14 @@ Implemented: nothing
 Validation: none
 Next action: fix
 Blockers / unverified: none
+
+## Independent review 2026-12-27 · 550abd0500 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-27
+- sha: 550abd0500
+- verdict: land
+- check: player_bodies_smoke
+- source: <storage>/reviews-1227/review-player-bodies.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
