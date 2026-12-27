@@ -83,3 +83,7 @@ The user: "And yes, use github fully for release and future deltas", answering w
 - check: test_release_publish.py
 - source: 2026-12-27: merge with main checked, land
 - recorded_by: acf3796b-e228-469c-b4e6-78fcaff99d1f
+
+## Release bar, 2026-12-27
+
+User: 0.5.0 is held until all unfixed Hardening bugs are fixed ('All bugs: hold for the 37 unfixed bugs; 16 feature requests can wait'). Non-bake landings continue.
