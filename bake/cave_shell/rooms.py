@@ -11,6 +11,7 @@ import math
 import os
 import re
 from dataclasses import dataclass, field, replace
+from itertools import pairwise
 
 from bake.shared import vocab
 from bake.shared.cave_way_size import way_radius
@@ -852,10 +853,10 @@ def lines_by_room(place):
     out = collections.defaultdict(list)
     for a, b, _way, path in place.links:
         for k in (a, b):
-            out[k] += zip(path[:-1], path[1:], strict=True)
+            out[k] += pairwise(path)
     for k, step in [(k, step) for k, step, _way, _far in place.stubs] + [(k, step) for k, step, _side, _far in place.secrets]:
         path = way_leg(place.rooms[k], step)
-        out[k] += zip(path[:-1], path[1:], strict=True)
+        out[k] += pairwise(path)
     return out
 
 
