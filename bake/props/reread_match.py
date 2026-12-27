@@ -3,6 +3,7 @@ import re
 from bake.props.amounts import norm
 
 SHARED_RUN = 2
+RELABELLED_RUN = 3
 
 
 def quote_of(words):
@@ -27,33 +28,42 @@ def family(iid):
     return iid if iid.startswith('x:') else iid[0]
 
 
-def same_words(a, b):
-    a, b = quote_of(a).split(), quote_of(b).split()
-    runs = {tuple(b[i:i + SHARED_RUN]) for i in range(len(b) - SHARED_RUN + 1)}
-    if any(tuple(a[i:i + SHARED_RUN]) in runs for i in range(len(a) - SHARED_RUN + 1)):
-        return True
-    short, long = sorted((a, b), key=len)
-    return bool(short) and ' %s ' % ' '.join(short) in ' %s ' % ' '.join(long)
+def contains(a, b):
+    short, long = sorted((quote_of(a), quote_of(b)), key=len)
+    return bool(short) and ' %s ' % short in ' %s ' % long
+
+
+def same_words(a, b, run=SHARED_RUN):
+    ours, theirs = quote_of(a).split(), quote_of(b).split()
+    runs = {tuple(theirs[i:i + run]) for i in range(len(theirs) - run + 1)}
+    return contains(a, b) or any(tuple(ours[i:i + run]) in runs for i in range(len(ours) - run + 1))
+
+
+def one_label(kind, quote, here_kind, here_quote):
+    return kind == here_kind and quote_of(quote) == quote_of(here_quote)
+
+
+def reworded(kind, quote, here_kind, here_quote):
+    return kind == here_kind and same_words(quote, here_quote)
+
+
+def relabelled(kind, quote, here_kind, here_quote):
+    return same_words(quote, here_quote, RELABELLED_RUN)
+
+
+PASSES = ((one_label, True), (one_label, False), (reworded, True), (reworded, False), (relabelled, True), (relabelled, False))
 
 
 def answers_for(reading, answers):
     now = asked_of(reading)
     left = {iid: said for iid, said in answers.items() if said.get('asked')}
     out = {}
-
-    def fits(iid, other, exact):
-        kind, quote = left[other]['asked']
-        here_kind, here_quote = now[iid]
-        if family(other) != family(iid) or kind != here_kind:
-            return False
-        return quote_of(quote) == quote_of(here_quote) if exact else same_words(quote, here_quote)
-
-    for exact in (True, False):
-        for own_place in (True, False):
-            for iid in now:
-                if iid in out:
-                    continue
-                found = [other for other in left if (other == iid or not own_place) and fits(iid, other, exact)]
-                if found and (exact or own_place or len(found) == 1):
-                    out[iid] = left.pop(found[0])
+    for fits, own_place in PASSES:
+        for iid, here in now.items():
+            if iid in out:
+                continue
+            found = [other for other in left if (other == iid or not own_place) and family(other) == family(iid)
+                     and fits(*left[other]['asked'], *here)]
+            if found and (fits is one_label or own_place or len(found) == 1):
+                out[iid] = left.pop(found[0])
     return out

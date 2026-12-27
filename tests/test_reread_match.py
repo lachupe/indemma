@@ -43,6 +43,10 @@ class MatchedByWords(unittest.TestCase):
         entry, _, _ = bake(props=[DESKS], desc=DESC, rr7_items={'p0': answer('table', ['table', 'solid oak desks stand'], 2)})
         self.assertEqual(counts(entry), {'table': 2})
 
+    def test_the_same_words_under_another_label_keep_their_answer(self):
+        entry, report, _ = bake(props=[DESKS], desc=DESC, rr7_items={'p0': answer('table', ['counter', 'two solid oak desks'], 2)})
+        self.assertEqual(counts(entry), {'table': 2})
+
     def test_an_answer_that_does_not_say_what_it_was_asked_about_decides_nothing(self):
         entry, report, _ = bake(props=[DESKS], desc=DESC, rr7_items={'p0': answer('table', None, 2)})
         self.assertEqual(report['reread: items it decided, by category'], {})
