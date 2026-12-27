@@ -5,17 +5,18 @@ status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance neighbours"
 verification: {"measurement": "Compare Adaptive terrain main-thread work and time to ready with identical cuts and geometry. No mesh topology built on the main thread for ordinary runtime tiles."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Compare tile arrays, seams and empty detection. Exercise cancellation, shifted windows and replaced grounds in ring0 smoke tests."
 deep_check: "Check Adaptive arrival and walking, unchanged terrain geometry, main-thread time, readiness and GPU upload separately."
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "6dcf8b93-6b54-4f01-84b5-ab0b2cac9c99", "Near terrain (Performance)", "Performance neighbours"]
 landed: "7eb30d0d6256 2026-12-27"
-landed_work: "7eb30d0d6256"
-review: {"reviewer": "reviewruntime", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "7eb30d0d6256", "verdict": "land", "check": ["ring0_tiles_smoke"], "measured": "Arch synthetic cliff 225 tiles with 43 refined. 814 checks. Main-thread work 271.12 to 2.43 ms, total worker readiness 128.21 ms with explicit drains. Pending step 0.17 ms main and 5.54 ms to ready. Landing gate passed.", "remaining": "Adaptive in-game GPU upload and first visible forest frame unmeasured. Extra shader comparison fails identically on main under FIX.1439.", "source": "<storage>/topics/performance-laptop-1226/spatial/build/reviewruntime.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "landed": "7eb30d0d6256 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Adaptive in-game GPU upload and first visible forest frame unmeasured. Extra shader comparison fails identically on main under FIX.1439. \u00b7 planned: measurement \u00b7 Compare Adaptive terrain main-thread work and time to ready with identical cuts and geometry. No mesh topology built on the main thread for ordinary runtime tiles."
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "6dcf8b93-6b54-4f01-84b5-ab0b2cac9c99", "Near terrain (Performance)", "Performance neighbours"]
+stage: "in-progress"
+branch: "perf/terrain-study-1227"
+worktree: "mume3d-studyterrain-1227"
+stage_note: "Measure first visible frame including reads and upload for C++ and prebaked paths."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-studyterrain-1227", "branch": "perf/terrain-study-1227", "started": "2026-12-27T16:13:33Z"}
 ---
 
 # PERF.142 — Ring-0 land tiles from the bake; zone map built in the Loading step
