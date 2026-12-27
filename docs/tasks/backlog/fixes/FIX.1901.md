@@ -10,11 +10,12 @@ verification: {"measurement": "list over the whole map before and after"}
 topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate"
-implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 stage: "in-progress"
 branch: "fix/hand-records-1227"
 worktree: "mume3d"
 assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/hand-records-1227", "started": "2026-12-27T17:24:01Z"}
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop", "Sonnet 5.6 session"]
+review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-27", "sha": "fee30017ebe9", "verdict": "land", "check": ["test_overlay_check.py"], "remaining": "bare room numbers under other field names are not compared", "source": "subagent review of fix/hand-records-1227, 2026-12-27: HOLD at 9e6d58161d, LAND at f05d01afb5 and fee30017eb", "topic": {}, "recorded_by": "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0"}
 ---
 
 # FIX.1901 — A hand row under a misspelled room key is dropped in silence: no test or check says the room does not exist
@@ -64,3 +65,15 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-27
 
 fix/hand-records-1227 f05d01afb5: one key check (overlay_check.shipped_key_faults). Two dead generated rows corrected, world unchanged. Not compared: data/world/ but *_hand.json, data/overlays/drafts/, data/props/meshy_kits/, .jsonl files, and bare numbers under fields other than rooms/room/summits/gate_rooms (hand_gatehouse.json, found.json bake/*).
+
+## Independent review 2026-12-27 · fee30017ebe9 · fresh Opus subagent
+
+- reviewer: fresh Opus subagent
+- model: opus
+- day: 2026-12-27
+- sha: fee30017ebe9
+- verdict: land
+- check: test_overlay_check.py
+- remaining: bare room numbers under other field names are not compared
+- source: subagent review of fix/hand-records-1227, 2026-12-27: HOLD at 9e6d58161d, LAND at f05d01afb5 and fee30017eb
+- recorded_by: a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0
