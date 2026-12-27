@@ -96,11 +96,15 @@
    "room": "map:119144",
    "frame": "space:the-troll-caves",
    "at": [
-    378.0,
-    -133.0,
+    378.5,
+    -133.5,
     -3
    ],
-   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1293/1295 (the user, 2026-11-28): Shattered Forge 119144 follows Watery Descent from (377,-134) to (378,-133), so it stays its south neighbour; its stair up to Ornate Hall 119143 is drawn as before. Undo: drop this line (spec hand-20261129-troll-caves)"
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1293/1295 (the user, 2026-11-28): Shattered Forge 119144 follows Watery Descent from (377,-134) to (378,-133), so it stays its south neighbour; its stair up to Ornate Hall 119143 is drawn as before. Undo: drop this line (spec hand-20261129-troll-caves) FEAT.776 room scale (the user, 2026-12-26): its words: \"The ruined remnants of a forge line the eastern wall of this large, square chamber.\". Undo of the size: back to 1x1 at (378.0, -133.0) there",
+   "size": [
+    2,
+    2
+   ]
   },
   {
    "room": "map:119146",

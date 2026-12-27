@@ -55,10 +55,18 @@ class TownGate(unittest.TestCase):
                 self.assertEqual((row["leaf"]["kind"], row["frame"]["kind"], row["drawer"]), ("timber_gate", "none", "model:" + TOWN))
                 self.assertEqual(row["states"], ["open", "closed"])
 
-    def test_a_town_shown_as_its_model_without_a_gate_of_its_own_course_stays_without_a_leaf(self):
-        plain = self.decided(course=False)
-        self.assertEqual(plain[2]["leaf"]["kind"], "none")
-        self.assertFalse([face for face in plain[3].values() if "leafless" in face])
+    def test_the_model_has_its_gate_on_its_own_face_alone_so_the_inner_face_hangs_a_leaf(self):
+        for inside, outside, out, back in (("1", "2", "east", "west"), ("2", "1", "west", "east")):
+            with self.subTest(inside=inside):
+                edge, looks, row, faces = self.decided(course=False, named="", inside=inside, outside=outside)
+                self.assertNotEqual(looks[f"{inside}:{out}"]["leaf"], "none")
+                self.assertEqual(looks[f"{outside}:{back}"]["leaf"], "none")
+                self.assertEqual(edge[edge["door"]["face"]], inside)
+                self.assertTrue(faces[outside]["leafless"])
+                self.assertNotIn("leafless", faces[inside])
+                self.assertNotEqual(row["leaf"]["kind"], "none")
+
+    def test_a_course_that_states_no_gate_on_this_side_changes_nothing(self):
         for said in ({"assembly": ""}, {"line": 14.5}, {"storey": 1}):
             with self.subTest(**said):
                 self.assertEqual(json.dumps(self.decided(**said)[2], sort_keys=True), json.dumps(self.decided(course=False, **said)[2], sort_keys=True))
@@ -74,8 +82,6 @@ class TownGate(unittest.TestCase):
                 self.assertNotIn("leafless", faces[inside])
                 self.assertTrue(faces[inside]["secret"] and faces[inside]["covered"])
                 self.assertNotEqual(row["leaf"]["kind"], "none")
-        stone = self.decided(course=False, named="", side="stone")
-        self.assertEqual((stone[2]["leaf"]["kind"], [face for face in stone[3].values() if "leafless" in face]), ("none", []))
 
     def test_the_inner_fence_of_a_space_whose_gem_states_a_palisade_hangs_the_palisade_gate(self):
         for gem, leaf in (({"space": TOWN, "kit": "dunlending-village"}, "palisade_gate"),

@@ -89,17 +89,28 @@ def owed(land, box, plates, doc, levels, cores, exits=None, wet=None, keep=None,
     """The backs `land` still owes: ({(j, i): height}, [(room, side, points of the side whose bank ends abruptly)], {(room, side): the
     steepest step a point} of the backs that had to be steeper than the bank's fall to leave a middle or an exit's line its height).
     `cores` are the dry rooms' (i0, i1, j0, j1), `exits` {room: the sides with an exit}. `cuts` (cuts.bin): no back moves a cut face."""
+    return _owed(land, box, doc, wet, _around(land.shape, box, plates, doc, levels, cores, exits, keep, cuts))
+
+
+def _around(shape, box, plates, doc, levels, cores, exits, keep, cuts):
+    """What no back changes: (the dry rooms' stand boxes as a mask, _middles(), the points no back moves, the listed _crests())."""
+    stand = np.zeros(shape, bool)
+    for i0, i1, j0, j1 in cores:
+        stand[max(j0 - STAND_RIM, 0):max(j1 + STAND_RIM + 1, 0), max(i0 - STAND_RIM, 0):max(i1 + STAND_RIM + 1, 0)] = True
+    if cuts is not None:
+        keep = cut_points(cuts) if keep is None else keep | cut_points(cuts)
+    return stand, _middles(box, plates, doc, exits), keep, list(_crests(shape, box, plates, doc, levels))
+
+
+def _owed(land, box, doc, wet, around):
+    """owed() of `land` with _around()'s parts."""
     from bake.water import water_bake as W
     from bake.water import water_verdict as V
     rows, columns = land.shape
-    stand = np.zeros(land.shape, bool)
-    for i0, i1, j0, j1 in cores:
-        stand[max(j0 - STAND_RIM, 0):max(j1 + STAND_RIM + 1, 0), max(i0 - STAND_RIM, 0):max(i1 + STAND_RIM + 1, 0)] = True
-    middles, fall = _middles(box, plates, doc, exits), fall_step()
-    if cuts is not None:
-        keep = cut_points(cuts) if keep is None else keep | cut_points(cuts)
+    stand, middles, keep, crests = around
+    fall = fall_step()
     need, bare, stopped = {}, [], {}
-    for rid, side, level, J, I, share in _crests(land.shape, box, plates, doc, levels):
+    for rid, side, level, J, I, share in crests:
         whole = level + V.CLOSED_BANK - V.step_of(level + V.CLOSED_BANK)
         high = level + V.CLOSED_BANK * (1.0 + W.CLOSED_CREST) + W.water_verdict.step_of(level + V.CLOSED_BANK)
         dj, di = AWAY[side]
@@ -156,13 +167,14 @@ def raise_backs(land, box, plates, doc, levels, cores, exits=None, wet=None, kee
     """owed() laid on `land` (in place) until nothing is owed (the walks of two sides cross): {"points", "largest", "sides": the sides that
     lacked one, "steeper": [room, side, step] of the backs a middle or an exit's line made steeper than the bank's fall (a step over
     CLOSED_BANK: left at the line, the line's height wins)}."""
-    need, bare, stopped = owed(land, box, plates, doc, levels, cores, exits, wet, keep, cuts)
+    around = _around(land.shape, box, plates, doc, levels, cores, exits, keep, cuts)
+    need, bare, stopped = _owed(land, box, doc, wet, around)
     sides, before = len(bare), {}
     while need:
         for (j, i), height in need.items():
             before.setdefault((j, i), float(land[j, i]))
             land[j, i] = height
-        need, _, more = owed(land, box, plates, doc, levels, cores, exits, wet, keep, cuts)
+        need, _, more = _owed(land, box, doc, wet, around)
         for side, step in more.items():
             stopped[side] = max(stopped.get(side, 0.0), step)
     largest = max((float(land[j, i]) - under for (j, i), under in before.items()), default=0.0)

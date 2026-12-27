@@ -1,0 +1,55 @@
+{
+ "name": "blackened-outpost",
+ "who": "the user, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:111715",
+   "frame": "space:blackened-outpost",
+   "evidence": "FEAT.776 Blackened Outpost floors (study-outposts section 5): Eroding Mountainside (111715): its words: \"a cleft that runs north and east up the steep slope\". today floor 0; after floor 2.0. Undo: drop this line",
+   "fields": {
+    "elevation": 2.0
+   }
+  },
+  {
+   "room": "map:111716",
+   "frame": "space:blackened-outpost",
+   "evidence": "FEAT.776 Blackened Outpost floors (study-outposts section 5): Eroding Mountainside (111716): its words: \"it meanders up a steep incline\". today floor 0; after floor 4.0. Undo: drop this line",
+   "fields": {
+    "elevation": 4.0
+   }
+  },
+  {
+   "room": "map:111717",
+   "frame": "space:blackened-outpost",
+   "evidence": "FEAT.776 Blackened Outpost floors (study-outposts section 5): Eroding Mountainside (111717): its words: \"A narrow gap between two peaks\", on the path up between 111716 and the ledge. today floor 0; after floor 6.0. Undo: drop this line",
+   "fields": {
+    "elevation": 6.0
+   }
+  },
+  {
+   "room": "map:111718",
+   "frame": "space:blackened-outpost",
+   "evidence": "FEAT.776 Blackened Outpost floors (study-outposts section 5): Ledge above a Plateau (111718): its words: \"A broad ledge curves around a mountain, leading to an overlook\". today floor 0; after floor 8.0. Undo: drop this line",
+   "fields": {
+    "elevation": 8.0
+   }
+  },
+  {
+   "room": "map:111719",
+   "frame": "space:blackened-outpost",
+   "evidence": "FEAT.776 Blackened Outpost floors (study-outposts section 5): Rugged Overlook (111719): its words: \"excellent view of a broad valley\", \"mounds of debris far below\". today floor 0; after floor 8.0. Undo: drop this line",
+   "fields": {
+    "elevation": 8.0
+   }
+  },
+  {
+   "room": "map:112379",
+   "frame": "space:blackened-outpost",
+   "evidence": "FEAT.776 Blackened Outpost floors (study-outposts section 5): Slippery Slope (112379): its words: \"The top of the slope is no more than fifteen feet away\". today floor 0; after floor 2.3. Undo: drop this line",
+   "fields": {
+    "elevation": 2.3
+   }
+  }
+ ],
+ "watch": []
+}

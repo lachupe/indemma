@@ -362,6 +362,14 @@ class ClosedSideBanks(unittest.TestCase):
         for i in way:
             self.assertGreaterEqual(float(fine[crest, i]), self.full(), "a gap would give the hidden way away")
 
+    def test_every_room_with_a_way_over_the_side_counts_in_the_order_of_the_ids(self):
+        from bake.water import bank_ways
+        way = [("north", ["1"], ["EXIT"])]
+        rooms = {"10": {"rect": (2, 0, 1, 1), "exits": way}, "9": {"rect": (0, 0, 1, 1), "exits": way + way},
+                 "4": {"rect": (1, 0, 1, 1), "exits": [("north", ["7"], ["EXIT"])]}}
+        zones = [{"room": "1", "side": "south", "rect": (0, 1, 3, 1)}]
+        self.assertEqual(bank_ways.open_ways(zones, rooms), [["1", "south", 0.5, 1.0], ["1", "south", 2.5, 1.0]])
+
     def test_a_climb_or_a_fall_keeps_its_cliff(self):
         for flag in ("CLIMB", "FALL"):
             fine, banks, crest, way, _ = self.way_in(flags=(flag,))

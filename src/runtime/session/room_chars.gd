@@ -71,13 +71,14 @@ const KEYWORD_PREFIXES: bool = false
 static func goes_by_own_name(mob: Dictionary) -> bool:
 	return is_player(mob) and unstarred(mob) == bare_name(mob) and not bare_name(mob).contains(" ")
 
-## The keyword a creature answers to in a command: the last word of its name, which is the noun
-## MUME files it under -- "a renegade uruk" is an uruk. Players go by their own name.
 static func keyword(mob: Dictionary) -> String:
-	var bare: String = bare_name(mob).to_lower()
-	if is_player(mob) and not bare.contains(" "):
-		return bare
-	var words: PackedStringArray = name_words(mob)
+	return _keyword_from(mob, name_words(mob))
+
+static func _keyword_from(mob: Dictionary, words: PackedStringArray) -> String:
+	if is_player(mob):
+		var bare: String = bare_name(mob).to_lower()
+		if not bare.contains(" "):
+			return bare
 	return words[-1] if not words.is_empty() else ""
 
 ## The words of a name, lowercased and without punctuation, which is what MUME matches a keyword
@@ -106,9 +107,6 @@ func nth_answering(word: String, index: int) -> int:
 				return id
 	return -1
 
-## What to type to address this character: "2.orc" for the second orc in the room's order,
-## "orc" when it is the only one, a player's own name for a player. The one counter of `N.keyword`
-## in the client: the crowd's layout, the mob database and the collector all count the same way.
 func target_for(id: int) -> String:
 	if not occupants.has(id):
 		return ""
@@ -123,9 +121,10 @@ func target_for(id: int) -> String:
 		total += 1
 		if other == id:
 			nth = total
-	if nth == 0:
-		return word
-	return word if total == 1 else "%d.%s" % [nth, word]
+	return _counted(word, nth, total)
+
+static func _counted(word: String, nth: int, total: int) -> String:
+	return word if nth == 0 or total == 1 else "%d.%s" % [nth, word]
 
 # -- The exact target (TODO 8.13 step 2b) -----------------------------------------------------------------------
 #
@@ -210,6 +209,60 @@ func labelled(label: String) -> int:
 func exact_for(id: int) -> String:
 	var label: String = label_for(id)
 	return label if not label.is_empty() else target_for(id)
+
+class TargetWord:
+	var only: int = -1
+	var last_answer: int = -1
+	var total: int = 0
+
+static func _claim(index: Dictionary[String, TargetWord], word: String, id: int) -> TargetWord:
+	var claim: TargetWord = index.get(word)
+	if claim == null:
+		claim = TargetWord.new()
+		claim.only = id
+		index[word] = claim
+	elif claim.only != id:
+		claim.only = -1
+	return claim
+
+func exact_targets() -> Dictionary[int, String]:
+	var targets: Dictionary[int, String] = {}
+	if order.size() < 2 or KEYWORD_PREFIXES:
+		for id: int in order:
+			if occupants.has(id):
+				targets[id] = exact_for(id)
+		return targets
+	var index: Dictionary[String, TargetWord] = {}
+	var ranks: Dictionary[int, int] = {}
+	var labels: Dictionary[int, PackedStringArray] = {}
+	for id: int in order:
+		if not occupants.has(id):
+			continue
+		var mob: Dictionary = occupants[id]
+		var words := name_words(mob)
+		var primary := _keyword_from(mob, words)
+		targets[id] = primary
+		for word: String in words:
+			var claim := _claim(index, word, id)
+			if claim.last_answer == id:
+				continue
+			claim.last_answer = id
+			claim.total += 1
+			if word == primary:
+				ranks[id] = claim.total
+		if mob.has("labels"):
+			labels[id] = labels_of(mob)
+			for label: String in labels[id]:
+				_claim(index, label, id)
+	for id: int in ranks:
+		var word: String = targets[id]
+		targets[id] = _counted(word, ranks[id], index[word].total)
+	for id: int in labels:
+		for label: String in labels[id]:
+			if index[label].only == id:
+				targets[id] = label
+				break
+	return targets
 
 ## Whether the count along `word` can be trusted now: nobody answering to it came or went in the last
 ## SETTLE_SECONDS, or the whole room was restated since.

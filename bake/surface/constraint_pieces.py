@@ -202,25 +202,25 @@ def announce(keep):
         os.environ.pop(ENV, None)
 
 
-class Readback:
-    """The constraint objects as a step that does not own them reads them (land_features, room_planes, paint_stage: constraints()):
-    kept() is the owner's pieces while the owner's recorded code and tables are the ones here (code_ran.Kept.fresh()), else nothing; an
-    object whose stamp is its piece's is read back, any other is built and NOT put (put() and live_key() do nothing: only the owner
-    writes its kinds, and only its own run says which keys are live)."""
+WINDOW_KINDS = (PLATE, CUTS, CORRIDOR)
+ALL_KINDS = WINDOW_KINDS + (FILL, LIP)
 
-    def __init__(self, path):
+
+class Readback:
+    def __init__(self, path, kinds=ALL_KINDS):
         from bake.shared.code_ran import Kept
         from bake.shared.store import Store
-        self.store = Store(path, create=False)
-        self._read = self.store.reader()
-        row = self.store.db.execute("SELECT code FROM step WHERE name=?", (OWNER,)).fetchone()
-        self.fresh = Kept.of(self._read, OWNER, row[0] if row else None, join=False).fresh()
-        self.read = {}
+        store = Store(path, create=False)
+        try:
+            store.db.execute("BEGIN")
+            reader = store.reader()
+            self.fresh = Kept.of(reader, OWNER, reader.step(OWNER)["code"], join=False).fresh()
+            self.read = {kind: reader.all_bytes(kind) if self.fresh else {} for kind in kinds}
+        finally:
+            store.close()
         self.built = {}
 
     def kept(self, kind):
-        if kind not in self.read:
-            self.read[kind] = self._read.all_bytes(kind) if self.fresh else {}
         return self.read[kind]
 
     def live_key(self, kind, key):
@@ -229,14 +229,17 @@ class Readback:
     def put(self, kind, key, data):
         pass
 
-    def close(self):
-        self.store.close()
 
-
-def readback():
-    """A Readback of the store announce() named, or None (no pieces in this bake: every object is built)."""
+def readback(kinds=ALL_KINDS):
     path = os.environ.get(ENV)
-    return Readback(path) if path and os.path.exists(path) else None
+    if not path or not os.path.isfile(path):
+        return None
+    reader = Readback(path, kinds)
+    return reader if reader.fresh else None
+
+
+def window_pieces():
+    return readback(WINDOW_KINDS)
 
 
 def take(pieces, kind, stamps):
@@ -261,10 +264,5 @@ def put(pieces, kind, key, stamp, obj):
 def constraints(inputs, workers, say, caller, pieces=None):
     from bake.surface import surface_bake
     if pieces is None and caller != OWNER:
-        reader = readback()
-        if reader is not None:
-            try:
-                return constraints(inputs, workers, say, caller, reader)
-            finally:
-                reader.close()
+        pieces = readback()
     return surface_bake.build_constraints(inputs, workers, say, caller=caller, pieces=pieces)

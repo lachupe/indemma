@@ -294,19 +294,53 @@ static func arms_of(row: Dictionary) -> CityBatches.Batch:
 	return arms
 
 
+static func worn_models() -> Array[CityBatches.Batch]:
+	var cities: Dictionary[String, bool] = {}
+	for row: Dictionary in TypedRead.dict(MallornFrames.table(), "frames").values():
+		cities[TypedRead.text(row, MallornFrames.CITY)] = true
+	var seen: Dictionary[String, bool] = {}
+	var found: Array[CityBatches.Batch] = []
+	for path: String in cities:
+		if path.is_empty():
+			continue
+		for made: RefCounted in CityBatches.make(path):
+			var one := made as CityBatches.Batch
+			if one == null or one.wear == "picture" or seen.has(one.file + "|" + one.wear):
+				continue
+			seen[one.file + "|" + one.wear] = true
+			found.append(one)
+	return found
+
+
 static func warm_drawn() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var points := PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.BACK])
 	var up := PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP])
 	var tones := PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE])
 	var order := PackedInt32Array([0, 1, 2])
-	for shader: Shader in [TURF, BLADES, CANOPY, RIVER]:
+	for shader: Shader in [TURF, CANOPY, RIVER]:
 		var made := ArrayMesh.new()
 		GpuReadback.add_held(made, Mesh.PRIMITIVE_TRIANGLES, CityBatches.surface(points, up, PackedColorArray() if shader == RIVER else tones, order))
 		var node := MeshInstance3D.new()
 		node.mesh = made
 		node.material_override = turf(Vector3(0.0, 1.0, 1000.0)) if shader == TURF else MaterialLibrary.shaded_with(shader, {})
 		out.append({"piece": node})
+	var stream: Array = CityBatches.surface(points, up, tones, order)
+	stream[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2.ZERO, Vector2.RIGHT, Vector2.DOWN])
+	var water := MeshInstance3D.new()
+	var sheet := ArrayMesh.new()
+	GpuReadback.add_held(sheet, Mesh.PRIMITIVE_TRIANGLES, stream)
+	water.mesh = sheet
+	water.material_override = MaterialLibrary.shaded(WaterShaders.SURFACE_PLAIN)
+	out.append({"piece": water, "needs": {"feature": FeatureGroups.WATER_PLAIN}})
+	for one: CityBatches.Batch in worn_models():
+		var mesh := TreeDeck.mesh_of(one.file)
+		if mesh == null:
+			continue
+		var model := MeshInstance3D.new()
+		model.mesh = mesh
+		model.material_override = worn(mesh, one.wear, one.curve)
+		out.append({"piece": model, "bare": true})
 	var card := QuadMesh.new()
 	var many := MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_3D
