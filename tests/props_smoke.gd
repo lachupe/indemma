@@ -1055,6 +1055,12 @@ func check_placement() -> void:
 	await process_frame
 	app = null
 
+func rock_behind(field: CaveRoomField, holder: Node3D) -> bool:
+	var box: AABB = holder.get_meta("extent")
+	var out: Vector3 = holder.basis.z.normalized()
+	var back: Vector3 = holder.transform * Vector3(box.get_center().x, box.get_center().y, box.position.z)
+	return field.rock.call(field.to_rock * (back + out * field.clearest(back, out)), field.to_rock * (back - out * ROCK_REACH)) != null
+
 func side_near(point: Vector3) -> int:
 	if absf(point.x) >= absf(point.z):
 		return 0 if point.x < 0.0 else 2
@@ -1719,7 +1725,8 @@ func check_shell_wall_slots(view: MapRoomView, id: String) -> void:
 				"A wall slot of shell room %s (side %d, %.0f along) stands in its hollow: %.2f in" % [id, side, offset, field.depth_at(at.x, at.z)])
 
 const MOUNTED_STRIDE: int = 8
-const MOUNTED_ALWAYS: Array[String] = ["86", "6021", "12847"]
+const ROCK_REACH: float = 0.3
+const MOUNTED_ALWAYS: Array[String] = ["86", "6021", "12847", "9317"]
 
 func check_mounted_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var kinds: Dictionary = PropNames.kind_rows()
@@ -1768,7 +1775,9 @@ func check_mounted_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 				if (record["position"] as Vector3).dot(view.normals[side]) < Grid.SIZE * 0.5 - 2.5:
 					continue
 				mounted += 1
-				if not RoomSides.walled(view, side, view.open_sides[side], view.doors.has(Grid.SIDES[side])):
+				var rock: CaveRoomField = CaveRoomField.of(view)
+				var walled: bool = RoomSides.walled(view, side, view.open_sides[side], view.doors.has(Grid.SIDES[side]))
+				if not walled and not (rock != null and rock_behind(rock, holder)):
 					faults.append("%s (%s): %s on its %s side, a side built as '%s', its foot %.2f off the floor" % [id, catalogue.room_table.name_of(id),
 						child.get_meta("kind", ""), Grid.SIDES[side], view.boundary_styles[side], (holder.get_meta("extent") as AABB).position.y])
 			if id == "86":
