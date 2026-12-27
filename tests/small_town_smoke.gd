@@ -26,6 +26,7 @@ func run() -> void:
 	var index := BuildingIndex.new()
 	index.configure(map, HouseKitCrown.wall_plans(map), SideKitDraw.site_facts)
 	sorcerer_lid(map, laid.overlay, index)
+	sorcerer_rail(map)
 	clay_crown_from_street(map, laid.overlay, index)
 	shaded_stone_windows(map)
 	every_plot_stands(map)
@@ -72,6 +73,55 @@ func sorcerer_lid(map: MapCatalogue, overlay: MapOverlay, index: BuildingIndex) 
 			peak = height
 		check(is_equal_approx(peak, height), "Going upstairs and back keeps the spire at one elevation")
 		roof.free()
+
+func sorcerer_rail(map: MapCatalogue) -> void:
+	var edge := "117695:west|"
+	var pieces := SidePieces.of(BakedEdges.of(map))
+	var chunks := SideChunks.new()
+	if pieces == null or not chunks.read(MapBake.in_map(map, SideChunks.FILE)):
+		check(false, "The balcony has baked sides")
+		return
+	var draw := SideDraw.new()
+	draw.take_pieces(pieces)
+	var kits := SideKitDraw.new()
+	kits.here = "117695"
+	var rails := 0
+	var floor_y := SpaceRead.floor_in_frame(map.layout, kits.here, map.layout.frame_of(kits.here))
+	for tile: Vector4i in pieces.tiles_of_room(kits.here):
+		var key := tile
+		key.x = chunks.frames.find(pieces.frames[tile.x])
+		var decoded := SideChunks.decode(chunks.blob(key))
+		if decoded.is_empty() or not decoded["edges"].has(edge):
+			continue
+		var indices := PackedInt32Array()
+		for name: String in decoded["edges"]:
+			indices.append(pieces.edge_index.get(name, -1))
+		decoded["game_edges"] = indices
+		decoded["drawn"] = PackedStringArray()
+		decoded["count"] = 0
+		var prepared := draw.kit_prepared(SideDraw.pose_chunk(decoded, pieces, {}, {}))
+		var groups := TypedRead.dict(prepared["groups"], edge)
+		if groups.is_empty():
+			continue
+		prepared["groups"] = {edge: groups}
+		prepared["tile"] = tile
+		var root_node := Node3D.new()
+		kits.build(pieces, root_node, prepared, map)
+		for holder: Node3D in root_node.get_children():
+			check(not holder.has_node("HousePanels"), "The west rail has no full-height wall")
+			for layer: Node in holder.find_children("Side_*balustrade*", "MultiMeshInstance3D", true, false):
+				var multi := (layer as MultiMeshInstance3D).multimesh
+				rails += multi.instance_count
+				check(holder.visible, "The wooden rail appears on entry")
+				for group: Array in groups.values():
+					if not str(group[0]).contains("balustrade"):
+						continue
+					for pose: Transform3D in SideKitDraw.poses_of(group[4]):
+						var high := (pose * multi.mesh.get_aabb()).end.y + tile.y * Grid.LEVEL_HEIGHT - floor_y
+						check(high > 0.5 and high < 1.65, "The rail stands below eye level on the occupied balcony")
+		root_node.free()
+	draw.free()
+	check(rails > 0, "The west edge draws the baked balustrade on entry")
 
 func clay_crown_from_street(map: MapCatalogue, overlay: MapOverlay, index: BuildingIndex) -> void:
 	var crowns := BuildingIndex.resolved(map, "crowns")
