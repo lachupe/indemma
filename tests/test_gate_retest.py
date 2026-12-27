@@ -81,6 +81,12 @@ class LeftToPass(test_gate_results.GateRepository, unittest.TestCase):
                                "checks_failed": True, **fields})
                 self.assertEqual(gate_retest.left(self.baked), (None, set()))
 
+    def test_a_check_every_gate_makes_again_does_not_void_the_record(self):
+        for check in ("untracked-uid", "home-path"):
+            with self.subTest(check=check):
+                self.record(self.baked, 10, name=self.baked, reds=["a_smoke"], bad_checks=[check], checks_failed=True)
+                self.assertEqual(gate_retest.left(self.baked)[1], {"a_smoke"})
+
     def test_a_gate_of_another_branch_counts_for_nothing(self):
         git = test_gate_results.git
         git(self.repo, "checkout", "-q", "--orphan", "other")

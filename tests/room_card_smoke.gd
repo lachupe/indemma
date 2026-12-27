@@ -802,6 +802,56 @@ func in_the_game() -> void:
 	check(info.people_list.tooltip_text.is_empty() and info.things_list.tooltip_text.is_empty()
 		and people.mouse_filter == Control.MOUSE_FILTER_STOP, "the rows carry words only: no tooltip of their own, nor the card's")
 	await undrawn_checks(info)
+	position_checks(app as MapExplorer, info)
+
+func position_checks(world: MapExplorer, info: InfoBar) -> void:
+	contents([])
+	var ui: Contexts.UiContext = world.contexts.ui
+	var session: SessionController = world.session_controller
+	session.on_remote_position(position_at(world.catalogue, "1"))
+	var rebuilt: Array[String] = []
+	var rebuild: Callable = ui.host_refresh_present
+	ui.host_refresh_present = func() -> void:
+		rebuilt.append(world.body_view.current)
+		rebuild.call()
+	session.on_remote_position(position_at(world.catalogue, "2"))
+	print("Room card rebuilds per mapped move: %d" % rebuilt.size())
+	check(rebuilt == ["2"] and world.body_view.body_room == "2", "one list for the destination before movement returns: %s" % [rebuilt])
+	check_current_rows(world, info)
+	rebuilt.clear()
+	session.on_remote_position(position_at(world.catalogue, "2"))
+	print("Room card rebuilds on reconfirmation: %d" % rebuilt.size())
+	check(rebuilt == ["2"], "a same-room confirmation refreshes immediately: %s" % [rebuilt])
+	check_current_rows(world, info)
+	rebuilt.clear()
+	session.on_remote_position({"sync": {"how": MapMatch.SEARCHING}})
+	check(rebuilt == ["2"], "a search updates the list before returning: %s" % [rebuilt])
+	check_current_rows(world, info)
+	rebuilt.clear()
+	session.on_remote_position(position_at(world.catalogue, "1"))
+	check(rebuilt == ["1"], "a recovered position updates the list once: %s" % [rebuilt])
+	check_current_rows(world, info)
+	link.feed([[Protocol.ROOM_CHARS_SET, [{"id": 61, "name": "a big orc", "type": "npc", "position": "resting"}]]])
+	check(present(info) == "big orc · resting · orc", "a later people change remains immediate: %s" % present(info))
+	world.navigator.ghost_step("east")
+	check(world.body_view.peeking and present(info) == InfoBar.NOT_OBSERVED, "the ghost has no room list away from the body")
+	rebuilt.clear()
+	session.on_remote_position(position_at(world.catalogue, "2"))
+	print("Room card rebuilds during peek: %d" % rebuilt.size())
+	check(rebuilt == ["2"], "one list when the body reaches the ghost")
+	ui.host_refresh_present = rebuild
+	check(world.body_view.peeking and world.body_view.body_room == "2", "the body moves while peeking")
+	check_current_rows(world, info)
+	world.navigator.end_peek()
+	check_current_rows(world, info)
+
+func check_current_rows(world: MapExplorer, info: InfoBar) -> void:
+	var rows: String = present(info)
+	var people: bool = info.people_list.visible
+	var things: bool = info.things_list.visible
+	world.refresh_present()
+	check(rows == present(info) and people == info.people_list.visible and things == info.things_list.visible,
+		"immediate room text and visibility match a fresh rebuild in " + world.body_view.current)
 
 func undrawn_checks(info: InfoBar) -> void:
 	var people: Array[Dictionary] = []

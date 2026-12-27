@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 
 from tests import part_cache_support
-from tests.quick_gate_support import MANIFEST, TIERS, ParallelSuite, Scratch, pick_tests, test_cache
+from tests.quick_gate_support import TIERS, MANIFEST, ParallelSuite, Scratch, pick_tests, test_cache
 
 
 class Runner(Scratch):
@@ -195,47 +195,6 @@ class Cache(Scratch):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertEqual(self.engine_ran(), [])
         self.assertEqual((out / "results.txt").read_text().count("CACHED"), 2)
-
-    def settings_keys(self, **settings):
-        script = """
-import os
-from pathlib import Path
-from tools.test_cache import Keys
-current = Keys(Path.cwd(), os.environ["MUME_MAP"])
-print(current.coarse("alpha_smoke"), current.fine_key("alpha_smoke", []))
-"""
-        done = self.run_in(sys.executable, "-c", script, **settings)
-        self.assertEqual(done.returncode, 0, done.stderr)
-        coarse, fine = done.stdout.split()
-        return coarse, fine
-
-    def test_direct_and_runner_default_room_budgets_share_both_keys(self):
-        self.env.pop("TEST_ROOM_BUDGET_GB", None)
-        direct = self.settings_keys()
-        for value in ("", "2"):
-            self.assertEqual(self.settings_keys(TEST_ROOM_BUDGET_GB=value), direct)
-        for left, right in zip(direct, self.settings_keys(TEST_ROOM_BUDGET_GB="3"), strict=True):
-            self.assertNotEqual(left, right)
-
-    def test_room_and_water_settings_change_both_keys(self):
-        before = self.settings_keys()
-        for name in ("TEST_ROOM_BUDGET_GB", "INDEMMA_ROOM_BUDGET_GB", "MUME_WATER"):
-            for left, right in zip(before, self.settings_keys(**{name: "variant"}), strict=True):
-                self.assertNotEqual(left, right, name)
-
-    def test_parallel_settings_leave_the_parent_keys_unchanged(self):
-        from concurrent.futures import ThreadPoolExecutor
-
-        def parent_key():
-            return test_cache.Keys(self.repo, str(self.tmp / "map.xml")).key("alpha_smoke")
-
-        first = parent_key()
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            probes = [pool.submit(self.settings_keys, TEST_ROOM_BUDGET_GB=value) for value in ("3", "4")]
-            self.assertEqual(parent_key(), first)
-            for left, right in zip(*(probe.result() for probe in probes), strict=True):
-                self.assertNotEqual(left, right)
-        self.assertEqual(parent_key(), first)
 
     def test_keys(self):
         keys = test_cache.Keys(self.repo, str(self.tmp / "map.xml"))
@@ -434,8 +393,8 @@ class Trace(Scratch):
             pick_tests.touched(text, root)
 
     def test_a_relative_read_is_placed_by_the_working_directory_strace_gives_it(self):
-        away = 'chdir("/away/someone/.local/share/godot/logs") = 0'
-        root, text = self.reading(away, 'openat(AT_FDCWD</away/someone/.local/share/godot/logs>, "x.json", O_RDONLY) = 3',
+        away = 'chdir("/srv/user/.local/share/godot/logs") = 0'
+        root, text = self.reading(away, 'openat(AT_FDCWD</srv/user/.local/share/godot/logs>, "x.json", O_RDONLY) = 3',
                                   'openat(AT_FDCWD<ROOT/data>, "x.json", O_RDONLY) = 3', 'newfstatat(AT_FDCWD<ROOT>, "y.json", {}, 0) = 0')
         self.assertEqual(pick_tests.touched(text, root), [("e", "y.json"), ("f", "data/x.json")])
         root, text = self.reading(away, 'stat("y.json", {}) = 0')

@@ -178,12 +178,16 @@ vec3 spots(int slot, int layer, vec2 at, vec3 tone, Eye field_eye, vec4 told) {
 	vec3 c = tone;
 	float pull = mix(told.x, told.y, smoothstep(0.1, 0.25, field_eye.pixel));
 	float bloom = told.z;
+	vec4 shares = vec4(0.0);
 	for (int k = 0; k < 12 + KEEP_LOOP; k++) {
 		int kind = place_spots[slot * 3 + (k >> 2)][k & 3];
 		if (kind <= 0) {
 			break;
 		}
-		float share = quarter(layer, at, k >> 2)[k & 3];
+		if ((k & 3) == 0) {
+			shares = quarter(layer, at, k >> 2);
+		}
+		float share = shares[k & 3];
 		if (share < 0.004) {
 			continue;
 		}
@@ -226,6 +230,7 @@ struct Bed {
 	vec4 nA;
 	vec4 nB;
 	vec4 nC;
+	vec2 grit;
 };
 
 vec4 way_look(int row, Eye e, Bed b, out vec2 slope, out float pool) {
@@ -239,8 +244,8 @@ vec4 way_look(int row, Eye e, Bed b, out vec2 slope, out float pool) {
 	float ue = u + ((b.nB.r - 0.5) * 0.7 + (b.nA.g - 0.5) * 0.5) * r0.z;
 	float soft = max(r0.y, e.pixel / half_width);
 	Ground pic = material(int(r0.x), e.xz, e.dx, e.dy);
-float torn = pic.height > 0.51 ? paved * r5.y / half_width * (1.0 - smoothstep(0.05, 0.15, e.pixel)) : 0.0;
-float road_in = (1.0 - smoothstep(1.0 - soft, 1.0 + soft, ue + torn)) * min(1.0, 2.0 * half_width / e.pixel);
+	float torn = pic.height > 0.51 ? paved * r5.y / half_width * (1.0 - smoothstep(0.05, 0.15, e.pixel)) : 0.0;
+	float road_in = (1.0 - smoothstep(1.0 - soft, 1.0 + soft, ue + torn)) * min(1.0, 2.0 * half_width / e.pixel);
 
 	slope = pic.slope * road_in;
 	float ref = max(b.light, 0.02);
@@ -264,8 +269,7 @@ float road_in = (1.0 - smoothstep(1.0 - soft, 1.0 + soft, ue + torn)) * min(1.0,
 		float mid = smoothstep(gauge * 0.3, gauge - rut_w * 0.5, u) * (1.0 - smoothstep(gauge - rut_w * 0.5, gauge - rut_w * 0.2, u)) * clamp(sun * 1.5, -1.0, 1.0) * mix(0.1, 0.16, hard);
 		look *= 1.0 + mid + (1.0 - smoothstep(0.0, gauge * 0.55, u)) * mix(0.04, 0.07, hard);
 	}
-	vec4 nD = grain(e, 1.7, vec2(0.37, 0.61));
-	float gap = smoothstep(-0.06, 0.06, mix(nD.r * 0.65 + b.nC.b * 0.35, pic.height, r5.y > 0.0 ? 1.0 - smoothstep(0.05, 0.15, e.pixel) : 0.0) - 1.0 + r2.z) * step(0.001, r2.z);
+	float gap = smoothstep(-0.06, 0.06, mix(b.grit.x * 0.65 + b.nC.b * 0.35, pic.height, r5.y > 0.0 ? 1.0 - smoothstep(0.05, 0.15, e.pixel) : 0.0) - 1.0 + r2.z) * step(0.001, r2.z);
 	look = mix(look, mix(earth * vec3(0.95, 0.92, 0.88) * mix(0.9, 1.1, b.nC.a), b.ground, smoothstep(0.4, 0.7, b.nC.g)), gap);
 	vec4 r3 = way_row[row + 3];
 	float crown_w = max(max(r3.x, r3.y * 0.7), 0.001);
@@ -280,7 +284,7 @@ float road_in = (1.0 - smoothstep(1.0 - soft, 1.0 + soft, ue + torn)) * min(1.0,
 	float verge = (1.0 - smoothstep(0.0, mix(0.35, 0.15, paved), out_u)) * mix(0.3, 0.35, paved);
 	verge = max(verge, (1.0 - smoothstep(r3.z * 0.6, r3.z + 0.001, out_u + (b.nC.r - 0.5) * 0.2)) * smoothstep(0.25, 0.5, b.nC.g * 0.5 + b.nB.g * 0.5) * step(0.001, r3.z));
 	vec3 outside = mix(b.ground, trodden, verge);
-	outside = mix(outside, laid, (1.0 - smoothstep(0.0, r2.w + 0.001, out_u)) * smoothstep(0.55, 0.7, b.nC.g * 0.6 + nD.b * 0.4) * step(0.001, r2.w) * step(0.0, r2.w));
+	outside = mix(outside, laid, (1.0 - smoothstep(0.0, r2.w + 0.001, out_u)) * smoothstep(0.55, 0.7, b.nC.g * 0.6 + b.grit.y * 0.4) * step(0.001, r2.w) * step(0.0, r2.w));
 	vec3 colour = mix(outside, look, road_in);
 	float edges = smoothstep(0.7, 1.0, ue) * (1.0 - smoothstep(1.3, 1.9, ue));
 	colour = mix(colour, leaf_base.rgb * mix(0.85, 1.05, b.nC.r), edges * smoothstep(0.35, 0.65, b.nB.b * 0.6 + b.nC.a * 0.4) * b.litter * 0.8);
@@ -329,9 +333,8 @@ int road_at(ivec2 cell) {
 	return r.x > 0 ? r.x * 4 + r.y : 0;
 }
 
-float ways(inout vec3 c, inout vec3 bump, int layer, vec2 at, vec2 field, Eye e, vec4 m0, vec4 facts, float slope, float face, vec4 way, float turn, out float marsh, out float water) {
+float ways(inout vec3 c, inout vec3 bump, int layer, vec2 at, Eye e, vec4 crowns, vec4 m0, vec4 m1, vec4 facts, float road_noise, float slope, float face, vec4 way, float turn, out float marsh, out float water) {
 	water = 0.0;
-	vec4 m1 = quarter(layer + P_WAYS, at, 3);
 	marsh = m1.a;
 	vec2 toward = way.rg * 255.0 - 128.0;
 	if (way.a <= 0.5) {
@@ -344,8 +347,12 @@ float ways(inout vec3 c, inout vec3 bump, int layer, vec2 at, vec2 field, Eye e,
 	float half_width = max(way.b * 255.0 / 32.0, 0.05);
 	float d = min(length(offset), p.g * 4.0 * max(half_width, 0.5));
 	float run = half_width / (marked ? mix(1.25, 2.0, smoothstep(0.55, 0.7, p.b)) : 1.0);
+	float hw = half_width * p.r * 2.0;
+	if (marked && d / max(hw, 0.3) >= 3.1) {
+		return 0.0;
+	}
 	float show = marked ? 0.95 : max(0.88 * p.b, 0.6 * wood);
-	show *= mix(0.72, 1.0, smoothstep(0.3, 0.7, grain(e, 29.0, vec2(0.57, 0.12)).b)) * smoothstep(0.2, 0.7, run) * (1.0 - smoothstep(4.0, 8.0, e.pixel)) * mix(1.0, 0.8, facts.a) * m1.g * (1.0 - 0.6 * facts.b) * (1.0 - face);
+	show *= mix(0.72, 1.0, smoothstep(0.3, 0.7, road_noise)) * smoothstep(0.2, 0.7, run) * (1.0 - smoothstep(4.0, 8.0, e.pixel)) * mix(1.0, 0.8, facts.a) * m1.g * (1.0 - 0.6 * facts.b) * (1.0 - face);
 	vec4 nB = grain(e, 3.3, vec2(0.0));
 	vec4 nC = grain(e, 0.85, vec2(0.0));
 	if (!marked) {
@@ -356,11 +363,7 @@ float ways(inout vec3 c, inout vec3 bump, int layer, vec2 at, vec2 field, Eye e,
 		c *= (1.0 - dark * (1.0 - clamp(core * show * 1.6, 0.0, 1.0))) / (1.0 - dark);
 		return 0.0;
 	}
-	float hw = half_width * p.r * 2.0;
-	if (d / max(hw, 0.3) >= 3.1) {
-		return 0.0;
-	}
-	vec2 r = field / 16.0 + vec2(0.5 - world_box.x, world_box.y + 0.5);
+	vec2 r = e.xz / 16.0 + vec2(0.5 - world_box.x, world_box.y + 0.5);
 	ivec2 home = ivec2(floor(r));
 	vec2 fr = r - vec2(home) - 0.5;
 	int here = road_at(home);
@@ -384,7 +387,7 @@ float ways(inout vec3 c, inout vec3 bump, int layer, vec2 at, vec2 field, Eye e,
 		beside = size > 0.0 ? 1.0 - stands : stands;
 	}
 	float soaked = smoothstep(0.3, 0.6, p.a);
-	Bed b = Bed(c, m0.r, m0.g, m1.b, m1.a, max(m1.a, soaked), d, hw, length(offset) > 0.01 ? -offset / length(offset) : vec2(1.0, 0.0), turn, grain(e, 11.0, vec2(0.0)), nB, nC);
+	Bed b = Bed(c, m0.r, m0.g, m1.b, m1.a, max(m1.a, soaked), d, hw, length(offset) > 0.01 ? -offset / length(offset) : vec2(1.0, 0.0), turn, crowns, nB, nC, grain(e, 1.7, vec2(0.37, 0.61)).rb);
 	vec4 laid = vec4(0.0);
 	vec2 way_lean = vec2(0.0);
 	for (int k = 0; k < 2 + KEEP_LOOP; k++) {
@@ -440,14 +443,16 @@ float land_near(inout FarLand near, vec2 field, float pixel, vec3 normal, vec3 c
 	vec3 far_tone = place(layer + P_FAR, edge_at).rgb;
 	vec3 tone = mix(near_tone, far_tone, smoothstep(0.1, 0.25, e.pixel));
 	vec4 facts = place(layer + P_FACTS, edge_at);
-	near.country = quarter(layer + P_WAYS, at, 3).r;
+	vec4 m1 = quarter(layer + P_WAYS, at, 3);
+	near.country = m1.r;
 	vec3 drawn = cross(world_dy, world_dx);
 	drawn *= (dot(drawn, normal) < 0.0 ? -1.0 : 1.0) / max(length(drawn), 1e-7);
 	vec2 rises = mix(ROCK_LOW, ROCK_HIGH, near.country);
 	float turned = smoothstep(0.1, 0.25, 1.0 - dot(normal, drawn)) * (1.0 - smoothstep(0.8, 1.6, e.pixel));
 	vec3 facing = normalize(mix(normal, drawn, turned));
 	float slope = length(facing.xz) / max(facing.y, 0.001);
-	float rock = max(smoothstep(rises.x, rises.y, slope + (grain(e, 29.0, vec2(0.57, 0.12)).g - 0.5) * 0.3), facts.a);
+	vec4 hills = grain(e, 29.0, vec2(0.57, 0.12));
+	float rock = max(smoothstep(rises.x, rises.y, slope + (hills.g - 0.5) * 0.3), facts.a);
 	float face = max(turned, smoothstep(0.35, 0.6, 1.0 - min(normal.y, drawn.y))) * rock;
 	float bare = rock * (1.0 - facts.b);
 	float shown = max(1.0 - smoothstep(60.0, 85.0, length(camera - world_at)), 1.0 - smoothstep(0.35, 0.7, min(length(e.dx), length(e.dy)))) * (1.0 - facts.r);
@@ -459,8 +464,10 @@ float land_near(inout FarLand near, vec2 field, float pixel, vec3 normal, vec3 c
 			ratio = rock_ratio(drawn, world_dx, world_dy, rock_lean);
 			rock_lean *= bare;
 		}
-		vec3 ground_ratio;
-		lean = grounds(slot, edge_at, layer + P_SHARES, e, ground_ratio).slope * (1.0 - bare);
+		vec3 ground_ratio = vec3(1.0);
+		if (bare != 1.0) {
+			lean = grounds(slot, edge_at, layer + P_SHARES, e, ground_ratio).slope * (1.0 - bare);
+		}
 		ratio = mix(vec3(1.0), mix(ground_ratio, ratio, bare), shown);
 	}
 	if (face > 0.001) {
@@ -472,15 +479,16 @@ float land_near(inout FarLand near, vec2 field, float pixel, vec3 normal, vec3 c
 	near.river = facts.g;
 	vec4 told = quarter(layer + P_SPOTS, at, 3);
 	vec4 m0 = quarter(layer + P_WAYS, at, 2);
+	vec4 crowns = grain(e, 11.0, vec2(0.0));
 	if (face < 0.99) {
 		float hollow = smoothstep(0.38, 0.78, grain(e, 29.0, vec2(0.0)).g * 0.65 + textureLod(noise_map, e.xz / 260.0, 0.0).b * 0.35);
-		float shade = (1.0 + m0.a * (smoothstep(0.25, 0.7, grain(e, 11.0, vec2(0.0)).g) - crowns_mean)) * (1.0 - m0.b * (hollow - hollow_mean));
+		float shade = (1.0 + m0.a * (smoothstep(0.25, 0.7, crowns.g) - crowns_mean)) * (1.0 - m0.b * (hollow - hollow_mean));
 		vec3 more = spots(slot, layer + P_SPOTS, at, tone, e, told) * shade;
 		ratio *= mix(more, vec3(1.0), face);
 	}
 	vec3 c = tone * ratio * (1.0 - facts.r * (0.07 - 0.12 * textureLod(noise_map, e.xz / 23.0 + vec2(0.0, land_clock * 0.01), 0.0).r));
 	c = mix(c, SEA_CAP, told.a * water_detail);
-	near.road = ways(c, near.bump, layer, at, field, e, m0, facts, slope, face, way, turn, near.marsh, water);
+	near.road = ways(c, near.bump, layer, at, e, crowns, m0, m1, facts, hills.b, slope, face, way, turn, near.marsh, water);
 	near.colour = c;
 	return use;
 }

@@ -8,6 +8,7 @@ const SUNK: float = 0.02
 const PLATE_OFF: float = 0.02
 const STEPS: int = 3
 const ACROSS: Array[float] = [0.1, 0.3, 0.5, 0.7, 0.9]
+const BESIDE: int = 20
 const UP: Array[float] = [0.1, 0.3, 0.5, 0.7, 0.9, 1.0]
 
 static func wanted(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
@@ -32,9 +33,18 @@ static func hang(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> 
 	if hung.is_empty():
 		return
 	job.wait_done()
-	var out: Vector3 = holder.basis.z.normalized()
-	var ways: Array[Vector3] = [out, -room.normals[PropSlots.nearest_side(room, holder.position)]]
+	var children: Array[Node] = holder.get_children()
+	var stood: Array[Vector3] = _stood(children)
+	if not _fits(job, holder, hung, room, catalogue) and not _beside(job, holder, hung, room, catalogue, children, stood):
+		_put(children, stood)
+		_fits(job, holder, hung, room, catalogue)
+	_mounts(job, holder, holder.basis.z.normalized())
+	holder.set_meta("extent", MapProps.extent_of(holder))
+
+static func _fits(job: CaveWebSeats, holder: Node3D, hung: Array[Node], room: MapRoomView, catalogue: MapCatalogue) -> bool:
+	var ways: Array[Vector3] = [holder.basis.z.normalized(), -room.normals[PropSlots.nearest_side(room, holder.position)]]
 	var reached: bool = PropSlots.reaches_way(catalogue, room, holder)
+	var fits: bool = true
 	for part: Array[Node] in _parts(holder, hung):
 		for way: Vector3 in ways:
 			var by := Vector3.ZERO
@@ -51,8 +61,54 @@ static func hang(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> 
 					node.set_meta(SHIFT, by)
 				break
 			_move(holder, part, -by)
-	_mounts(job, holder, out)
-	holder.set_meta("extent", MapProps.extent_of(holder))
+		fits = fits and _held(job, holder, part, ways[0])
+	return fits
+
+static func _held(job: CaveWebSeats, holder: Node3D, part: Array[Node], way: Vector3) -> bool:
+	var met: Vector2 = _met(job, holder, part, way)
+	return met.x >= -FLOATING and met.y <= 0.0
+
+static func _beside(job: CaveWebSeats, holder: Node3D, hung: Array[Node], room: MapRoomView, catalogue: MapCatalogue,
+		children: Array[Node], stood: Array[Vector3]) -> bool:
+	var field: CaveRoomField = CaveRoomField.of(room)
+	var held: HungSeat = HungSeat.of(holder)
+	if field == null or held == null:
+		return false
+	var from: Transform3D = holder.transform
+	var ground: Callable = Placement.under_ground(room, holder.get_parent() as Node3D)
+	var level: float = ground.call(from.origin)
+	var keep: float = field.depth_at(from.origin.x, from.origin.z)
+	var ends: Array[Vector3] = [from.origin, from.origin]
+	for step: int in range(BESIDE * 2):
+		var turn: int = step % 2
+		if ends[turn] == Vector3.INF:
+			continue
+		var seat: Vector3 = field.along_wall(ends[turn], 1.0 - 2.0 * turn, PropSlots.SEAT_STEP, keep)
+		ends[turn] = seat
+		if seat == Vector3.INF or not held.free_at(room, seat):
+			continue
+		var out: Vector3 = field.into(seat.x, seat.z)
+		holder.position = Vector3(seat.x, from.origin.y + float(ground.call(seat)) - level, seat.z)
+		holder.rotation.y = atan2(out.x, out.z)
+		_put(children, stood)
+		if not PropSlots.reaches_way(catalogue, room, holder) and _fits(job, holder, hung, room, catalogue) \
+				and not PropSlots.reaches_way(catalogue, room, holder):
+			held.moved(holder)
+			return true
+	holder.transform = from
+	return false
+
+static func _stood(children: Array[Node]) -> Array[Vector3]:
+	var at: Array[Vector3] = []
+	for child: Node in children:
+		at.append((child as Node3D).position if child is Node3D else Vector3.ZERO)
+	return at
+
+static func _put(children: Array[Node], stood: Array[Vector3]) -> void:
+	for index: int in range(children.size()):
+		if children[index] is Node3D:
+			(children[index] as Node3D).position = stood[index]
+		children[index].remove_meta(SHIFT)
 
 static func _parts(holder: Node3D, hung: Array[Node]) -> Array[Array]:
 	var parts: Array[Array] = []
@@ -67,8 +123,14 @@ static func _parts(holder: Node3D, hung: Array[Node]) -> Array[Array]:
 	return parts
 
 static func _shift(job: CaveWebSeats, holder: Node3D, part: Array[Node], way: Vector3) -> float:
+	var met: Vector2 = _met(job, holder, part, way)
+	if met.x == -INF or not (met.y > COVERED and met.x > 0.0 or met.x < -FLOATING):
+		return 0.0
+	return met.x - SUNK
+
+static func _met(job: CaveWebSeats, holder: Node3D, part: Array[Node], way: Vector3) -> Vector2:
 	var most: float = -INF
-	var covered: bool = false
+	var head_in: float = -INF
 	for child: Node in part:
 		var meshes: Array[Node] = child.find_children("*", "MeshInstance3D", true, false)
 		meshes.append(child)
@@ -83,10 +145,8 @@ static func _shift(job: CaveWebSeats, holder: Node3D, part: Array[Node], way: Ve
 			var flames: Array[Node] = mesh.find_children("*", "FireView", true, false)
 			var head: Vector3 = box.get_center() if flames.is_empty() \
 				else NatureMeshes.relative_transform(flames[0] as Node3D, holder).origin
-			covered = covered or job.proud(holder.transform * head, way) > COVERED
-	if most == -INF or not (covered and most > 0.0 or most < -FLOATING):
-		return 0.0
-	return most - SUNK
+			head_in = maxf(head_in, job.proud(holder.transform * head, way))
+	return Vector2(most, head_in)
 
 static func _move(holder: Node3D, part: Array[Node], by: Vector3) -> void:
 	var local: Vector3 = holder.basis.inverse() * by
