@@ -343,6 +343,7 @@ func labels() -> void:
 	check(not director.targets.label_waiting() and bar.held_words == "Label b went to Orc", "a label that landed on another figure is said: '%s'" % bar.held_words)
 	Keys.dispatch(hud, "#target label")
 	check(sent[-1] == "label 2.orc c", "`#target label` labels too: %s" % [sent])
+	clock_now += 5.0
 	director.targets.select(ORC_2)
 	say("Room.Chars.Update", {"id": ORC_2, "labels": []})
 	bar.refresh()
@@ -351,9 +352,8 @@ func labels() -> void:
 	say("Room.Chars.Update", {"id": ORC_2, "labels": ["ff"]})
 	bar.refresh()
 	check(act(bar.press_label_ff).is_empty() and director.targets.command(VERB) == VERB + " ff", "once it carries ff nothing more is sent, and `ff` is its word: '%s'" % director.targets.command(VERB))
-	director.targets.label_words = PackedStringArray(["orc", "snaga", "ff", "banana"])
-	director.targets._last_word = ""
-	check(director.targets.fresh_word() == "banana", "a word in the room, or answered to there, is never chosen")
+	director.targets.label_words = PackedStringArray(["orc", "snaga", "ff", "quince"])
+	check(director.targets.fresh_word() == "quince", "a word in the room, or answered to there, is never chosen")
 	# A label another figure answers to is not used.
 	say("Room.Chars.Set", [{"id": 50, "name": "an orc", "type": "npc", "labels": ["warg"]}, {"id": 51, "name": "an orc", "type": "npc"}, {"id": 52, "name": "a warg", "type": "npc"}])
 	check(chars.label_for(50).is_empty() and chars.exact_for(50) == "1.orc", "a label that is another's keyword is not trusted: %s" % chars.exact_for(50))

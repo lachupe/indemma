@@ -217,6 +217,19 @@ func press_dialog(text: String) -> bool:
 			return true
 	return false
 
+func dialog_button(text: String) -> Button:
+	for button: Node in app.examine_popup.actions.get_children() + app.examine_popup.foot.get_children():
+		if button is Button and (button as Button).text == text:
+			return button as Button
+	return null
+
+func dialog_lines() -> String:
+	var said: PackedStringArray = []
+	for child: Node in app.examine_popup.keeper_box.get_children():
+		if child is Label:
+			said.append((child as Label).text)
+	return " / ".join(said)
+
 ## The room menu's entries under the heading `named`, as tests/thing_card_smoke.gd reads them: down to the next
 ## heading or the second line with no words (the first is the one over the marks).
 func menu_words(named: String) -> PackedStringArray:
@@ -720,47 +733,38 @@ func the_inn() -> void:
 	check(card.up() and read(card.verbs).slice(0, 2) == PackedStringArray(["Rent", "Examine"]) and not TradeWindows.InnDialogScript.RENT_WARNING in card.text(),
 		"closing the card puts the button back to Rent, the warning gone: %s" % [read(card.verbs)])
 	check(not card.rent_now(51) and asked(before).is_empty(), "and nothing rents without it")
-	# The dialog's Rent: the card comes up, the price is asked, then "Rent now" there too.
+	# The dialog's Rent: the price is asked and read in the dialog, then "Rent now" there.
 	card.close()
 	menu_on(51)
 	press_dialog("Rent")
 	await settle(2)
-	check(card.up() and card.key == 51 and asked(before) == PackedStringArray(["inn.offer"]), "the dialog's Rent asks the price on his card: %s" % [asked(before)])
+	check(app.examine_popup.up() and not card.up() and asked(before) == PackedStringArray(["inn.offer"]), "the dialog's Rent asks the price and stays up: %s" % [asked(before)])
 	link.feed([[Protocol.MMAPPER_INN_OFFER, OFFER]])
 	finish()
 	await settle(2)
-	check(card.button_of(&"rent") != null and card.button_of(&"rent").text == "Rent now", "and the button then reads \"Rent now\"")
-	card.button_of(&"rent").pressed.emit()
+	check(dialog_button("Rent now") != null and PRICE_LINE in dialog_lines(), "the dialog shows the price and the button reads \"Rent now\": %s" % dialog_lines())
+	press_dialog("Rent now")
 	check(asked(before) == PackedStringArray(["inn.offer"]), "which is deaf to a press so soon there too")
 	clock_now += ThingCard.ARM_GUARD + 0.01
 	var real_press: Callable = app.contexts.commands._press
 	app.contexts.commands._press = func(_action: StringName, _about: Dictionary) -> bool: return false
-	card.button_of(&"rent").pressed.emit()
-	check(asked(before) == PackedStringArray(["inn.offer"]) and card.button_of(&"rent").text == "Rent now", "where the action model says no, nothing is rented")
+	press_dialog("Rent now")
+	check(asked(before) == PackedStringArray(["inn.offer"]) and dialog_button("Rent now") != null, "where the action model says no, nothing is rented")
 	app.contexts.commands._press = real_press
 	presses.clear()
-	card.button_of(&"rent").pressed.emit()
+	press_dialog("Rent now")
 	check(asked(before) == PackedStringArray(["inn.offer", "inn.rent"]) and presses == [&"rent"],
 		"a press after that rents: `inn.rent`, once, once the action model was asked: %s" % [asked(before)])
 	check(windows.inn.mine.has(trade.current), "asked as the inn's dialog asks it once confirmed (its own ask())")
-	check(ThingCard.RENTING in card.text() and read(card.verbs).slice(0, 1) == PackedStringArray(["(Rent)"]),
-		"the card says that it rents, and Rent waits: %s | %s" % [card.text().replace("\n", " / "), read(card.verbs)])
-	card.press(0)
+	check(ThingCard.RENTING in dialog_lines() and dialog_button("Rent") != null and dialog_button("Rent").disabled,
+		"the dialog says that it rents, and Rent waits: %s | %s" % [dialog_lines(), dialog_words()])
+	press_dialog("Rent")
 	check(asked(before) == PackedStringArray(["inn.offer", "inn.rent"]), "a press on it meanwhile does nothing")
 	finish("refused", {"reason": "The innkeeper says 'You cannot rent while your horse is here.'"})
 	await settle(2)
-	check("You cannot rent while your horse is here." in card.text() and read(card.verbs).slice(0, 1) == PackedStringArray(["Rent"])
+	check("You cannot rent while your horse is here." in dialog_lines() and dialog_button("Rent") != null and not dialog_button("Rent").disabled
 		and asked(before) == PackedStringArray(["inn.offer", "inn.rent"]),
-		"refused, the card says why in MMapper's words and Rent is back; nothing is asked again: %s" % card.text().replace("\n", " / "))
-	# With the card unable to come up (Space held: the click escapes), the dialog's Rent opens the inn's dialog.
-	card.close()
-	menu_on(51)
-	app.input_controller._aiming = true
-	press_dialog("Rent")
-	app.input_controller._aiming = false
-	await settle(2)
-	check(not card.up() and windows.inn.visible and windows.inn.keeper == "Innkeeper" and asked(before) == PackedStringArray(["inn.offer", "inn.rent"]),
-		"where the card cannot come up, the dialog's Rent opens the inn's dialog, which asks before it rents too")
+		"refused, the dialog says why in MMapper's words and Rent is back; nothing is asked again: %s" % dialog_lines())
 	windows.close_all()
 
 	# -- Leaving the room: the offer goes, and the next visit asks again, once --
@@ -801,18 +805,18 @@ func the_inn() -> void:
 	finish("refused", {"reason": "unsupported"})
 	await settle(2)
 	check(asked(before).size() == 3 and "MMapper does not do this yet." in card.text(), "an MMapper that does not ask the price yet is said so: %s" % card.text().replace("\n", " / "))
-	# The menu's Rent asks too, and brings the card up to read the answer on.
+	# The dialog's Rent asks too, and the answer is read there.
 	card.close()
 	trade.unsupported.clear()
 	menu_on(51)
 	press_dialog("Rent")
 	await settle(2)
-	check(asked(before).size() == 4 and asked(before)[-1] == "inn.offer" and card.up() and card.key == 51 and ThingCard.ASKING in card.text(),
-		"the menu's Rent asks, the choice being the press, and the card comes up for the answer")
+	check(asked(before).size() == 4 and asked(before)[-1] == "inn.offer" and app.examine_popup.up() and ThingCard.ASKING in dialog_lines(),
+		"the dialog's Rent asks, the choice being the press, and waits for the answer: %s" % dialog_lines())
 	link.feed([[Protocol.MMAPPER_INN_OFFER, OFFER]])
 	finish()
 	await settle(2)
-	check(PRICE_LINE in card.text(), "which it shows")
+	check(PRICE_LINE in dialog_lines(), "which it shows")
 
 ## The offer belongs to its room, and with two keepers to the one it names.
 func two_keepers() -> void:

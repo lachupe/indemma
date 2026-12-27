@@ -82,24 +82,24 @@ func set_ring_shown(on: bool) -> void:
 
 func set_targeted(on: bool) -> void:
 	if on and target_ring == null:
-		target_ring = MeshInstance3D.new()
 		var disc := ShapeLibrary.make_torus(0.46, 0.62, 24)
-		target_ring.mesh = disc
-		target_ring.material_override = MaterialLibrary.standard(TARGET_COLOUR, 1.0, MaterialLibrary.UNSHADED)
-		target_ring.position.y = 0.05
-		view.add_child(target_ring)
+		target_ring = pick_ring(disc, TARGET_COLOUR, 0.05)
 	if target_ring != null:
 		target_ring.visible = on
 
 func set_chosen(on: bool) -> void:
 	if on and chosen_ring == null:
-		chosen_ring = MeshInstance3D.new()
-		chosen_ring.mesh = dashed_ring()
-		chosen_ring.material_override = MaterialLibrary.standard(CHOSEN_COLOUR, 1.0, MaterialLibrary.UNSHADED)
-		chosen_ring.position.y = 0.055
-		view.add_child(chosen_ring)
+		chosen_ring = pick_ring(dashed_ring(), CHOSEN_COLOUR, 0.055)
 	if chosen_ring != null:
 		chosen_ring.visible = on
+
+func pick_ring(mesh: Mesh, colour: Color, lift: float) -> MeshInstance3D:
+	var ring := MeshInstance3D.new()
+	ring.mesh = mesh
+	ring.material_override = MaterialLibrary.standard(colour, 1.0, MaterialLibrary.UNSHADED)
+	ring.position.y = lift
+	view.add_child(ring)
+	return ring
 
 static func dashed_ring() -> ArrayMesh:
 	var tool := SurfaceTool.new()

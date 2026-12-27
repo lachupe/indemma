@@ -564,9 +564,8 @@ func in_the_game() -> void:
 
 	await the_clicks(figure_point(ORC2), "in the scene")
 	await the_clicks(row_point(people, ORC2), "on a row")
-	app.combat.targets.label_words = PackedStringArray(["orc", "gandalf", "banana"])
-	app.combat.targets._last_word = ""
-	check(app.combat.targets.fresh_word() == "banana" and app.combat.targets.fresh_word() == "", "a word someone in the room answers to is never chosen, nor the last one again")
+	app.combat.targets.label_words = PackedStringArray(["orc", "gandalf", "quince"])
+	check(app.combat.targets.fresh_word() == "quince" and app.combat.targets.fresh_word() == "", "a word someone in the room answers to is never chosen, nor the last one again")
 	app.combat.targets.label_words = PackedStringArray(JSON.parse_string(FileAccess.get_file_as_string(TargetState.LABEL_WORDS_PATH)))
 
 	link.sent.clear()

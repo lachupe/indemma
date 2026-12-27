@@ -301,6 +301,7 @@ func run() -> void:
 	await settle(2)
 	check(app.combat.targets.shown_id() == 41, "a click picks the figure under the crosshair, not under the pointer: %d" % app.combat.targets.shown_id())
 	app.combat.targets.show(-1)
+	app.examine_popup.close()
 	await key(KEY_ESCAPE)
 	check(not app.camera_controller.look.looking, "Escape frees the pointer")
 	var centre: Vector2 = root.get_visible_rect().size * 0.5
@@ -309,6 +310,7 @@ func run() -> void:
 		check(app.combat.targets.shown_id() == int(spot[1]) and not app.camera_controller.look.looking and app.first_person,
 			"with the pointer free a left click %s picks what is under the pointer and leaves the pointer free: %d" % [
 				spot[2], app.combat.targets.shown_id()])
+	app.examine_popup.close()
 	var hold := InputEventMouseButton.new()
 	hold.button_index = MOUSE_BUTTON_RIGHT
 	hold.button_mask = MOUSE_BUTTON_MASK_RIGHT

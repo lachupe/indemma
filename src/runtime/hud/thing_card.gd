@@ -405,10 +405,6 @@ func inn_facts(id: int) -> Dictionary:
 	return {"priced": not offer_of(id).is_empty(), "armed": _armed and showing(id),
 		"asking": awaiting("inn.offer"), "renting": awaiting("inn.rent")}
 
-## A direct click on an innkeeper, in the scene or on his row of the room card, asks the inn's price where none
-## is known for this room this visit: once a visit, whatever comes of it, the click being the press (MUME's rule
-## on robots: nothing is sent without one). Not Tab, a hover, the menu's opening, entering the room, nor the card
-## going up again: after the first, only Price asks.
 func price_on_click(id: int) -> void:
 	var state: TradeState = trade_state()
 	if state == null or not SubjectVerbs.INNKEEPER in roles_of(id):
@@ -417,20 +413,12 @@ func price_on_click(id: int) -> void:
 	if _asked or not _pending.is_empty() or not state.offer_here().is_empty():
 		return
 	_asked = true
-	# A click on the innkeeper, not on Price: the card asks by itself, said in the Log (FIX.213).
-	ask_price(id, false, false, AutoCommands.SOURCE_INN)
+	ask_price(id, false, AutoCommands.SOURCE_INN)
 
-## Asks the inn's price of the innkeeper `id` (`inn.offer`), as the inn's dialog's Offer asks it
-## (TradeWindow.ask(), TradeState.request()), once the action model allows it. With `shown` the card goes up for
-## him first where it may (the menu's Price: the answer is read on the card). While nothing may be asked
-## (keeper_refusal(): observing, a fight) nothing is, and the card says why for as long as it holds; where
-## another request is on its way, the dim line says so.
-func ask_price(id: int, shown: bool = false, arming: bool = false, auto_source: String = "") -> bool:
+func ask_price(id: int, arming: bool = false, auto_source: String = "") -> bool:
 	var state: TradeState = trade_state()
 	if state == null or awaiting("inn.offer"):
 		return false
-	if shown and not showing(id):
-		open(FIGURE, id)
 	sync_visit()
 	_asked_of = id
 	_note = ""
@@ -445,16 +433,9 @@ func ask_price(id: int, shown: bool = false, arming: bool = false, auto_source: 
 	shown_again()
 	return not sent.is_empty()
 
-## Rent pressed (FIX.241): asks the inn's price on his card (ask_price()); once it comes the button reads "Rent now"
-## (arm()). From the menu the card goes up for him first; where it cannot (the pointer taken), the inn's dialog opens
-## instead, which asks before it rents too.
 func rent_pressed(id: int) -> bool:
-	if not showing(id) and not open(FIGURE, id):
-		return keepers != null and keepers.open_keeper(SubjectVerbs.INNKEEPER, {"id": id, "name": keepers.keeper_name(chars().occupants[id])})
-	return ask_price(id, false, true)
+	return ask_price(id, true)
 
-## The price a press on Rent asked has come: the same button reads "Rent now", the inn's warning one muted line under
-## the price; the card grows upward (resize()), so that the button stays where it was pressed.
 func arm(id: int) -> bool:
 	if not showing(id) or offer_of(id).is_empty():
 		return false
@@ -463,10 +444,6 @@ func arm(id: int) -> bool:
 	shown_again()
 	return true
 
-## "Rent now" pressed: rents (`inn.rent`), asked as the inn's dialog asks it once its own "Rent now" was pressed
-## (InnDialog.confirmed() calls the same TradeWindow.ask()), once the action model allows it. Only on the card
-## that is up for him with Rent pressed, and not within ARM_GUARD of that press: the second click of a double
-## click on Rent does nothing.
 func rent_now(id: int) -> bool:
 	var state: TradeState = trade_state()
 	if state == null or not _armed or not showing(id) or offer_of(id).is_empty():
@@ -546,7 +523,6 @@ func keeper_lines(id: int) -> Array[Dictionary]:
 		var held_back: String = str(TradeState.offer_words(offer_of(id))["confiscated"])
 		if not held_back.is_empty():
 			HoverCard.add(said, "Confiscated: %s" % held_back, HudStyle.SMALL_SIZE, &"warning")
-		# While the button reads "Rent now": what renting does, one muted line under the price (FIX.241).
 		if _armed and showing(id):
 			HoverCard.add(said, TradeWindows.InnDialogScript.RENT_WARNING, HudStyle.SMALL_SIZE, &"text_dim")
 	var why: String = keeper_refusal()
