@@ -301,6 +301,7 @@ const APART: float = 2.0
 const DENSEST: int = 10
 const WALL_END: float = 5.2
 const RING_OFF_WALL: float = 1.0
+const RING_SPARE: int = 4
 const ROWS_END: float = 5.6
 const ROW_LINES: Array = [[4.0], [2.2, 4.4]]
 const PHASES: Array[float] = [0.5, 0.0, 0.25, 0.75]
@@ -318,6 +319,8 @@ static func fuller(plan: Dictionary, normals: Array[Vector3], walled: Array[bool
 	var across := Vector3(along.z, 0.0, along.x)
 	if kind == "walls" and bool(plan.get("round", false)):
 		_add_rings(found, count, [half - OFF_WALL, half - RING_OFF_WALL], normals, open, grow)
+		for more: int in range(count + 1, count + RING_SPARE + 1):
+			_add_rings(found, more, [half - RING_OFF_WALL], normals, open, grow, true, more)
 	elif kind == "walls":
 		for per: int in range(2, DENSEST + 1):
 			var points: Array[Vector3] = []
@@ -367,8 +370,9 @@ static func _spread(per: int, end: float, lane: float) -> Array[float]:
 		result.append(at)
 	return result
 
-static func _add_rings(found: Array[Array], count: int, radii: Array, normals: Array[Vector3], open: Array[bool], grow: Vector3) -> void:
-	for around: int in range(count, 1, -1):
+static func _add_rings(found: Array[Array], count: int, radii: Array, normals: Array[Vector3], open: Array[bool], grow: Vector3,
+		gaps: bool = false, least: int = 2) -> void:
+	for around: int in range(count, least - 1, -1):
 		for radius: float in radii:
 			for phase: float in PHASES:
 				var points: Array[Vector3] = []
@@ -376,7 +380,7 @@ static func _add_rings(found: Array[Array], count: int, radii: Array, normals: A
 				for index: int in range(around):
 					var angle: float = TAU * (index + phase) / around
 					points.append(Vector3(cos(angle) * grow.x, 0.0, sin(angle) * grow.z) * reach)
-				_add(found, points, normals, open, grow, false)
+				_add(found, points, normals, open, grow, gaps)
 
 static func _add(found: Array[Array], points: Array[Vector3], normals: Array[Vector3], open: Array[bool], grow: Vector3, lanes_thin: bool) -> void:
 	var slots: Array[Dictionary] = []
