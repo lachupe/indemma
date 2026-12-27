@@ -10,11 +10,12 @@ verification: {"scenario": "A holed or half gone roof shows the sky inside"}
 topic_plan: "self"
 fast_check: "roofless_ceiling_smoke"
 deep_check: "views before and after"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1956-part-roofs-1227b"
 worktree: "mume3d-bf-1997"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1997", "branch": "fix/1956-part-roofs-1227b", "started": "2026-12-27T14:40:38Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "aff6caefe67c", "verdict": "land", "check": ["roofless_ceiling_smoke"], "remaining": "the stone vault (116457) breaks like masonry and the user accepts its picture; its daylight under a whole vault", "source": "storage/topics/bugfixing-1224b/review-independent-81.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1956 — Seen from inside, a roof with holes or half gone still has a whole ceiling (23 rooms)
@@ -78,3 +79,15 @@ Rest of FIX.1947 (1947-findings.md has the ids: 14 holed, 9 half). The cuts of t
 ## Decisions and evidence
 
 The user, 2026-12-27, on seen-1956-sheet.png: "The plans look right. The stone covered plans do not". Read as planks: the broken timber roofs (119035, 108324, 825, 121511, 3858) are accepted; the stone vault (116457) is not, it breaks in straight rows like boards. The timber part lands; until the stone breaks like masonry a vault keeps its whole ceiling, and new pictures of it go to the user.
+
+## Independent review 2026-12-27 · aff6caefe67c · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: aff6caefe67c
+- verdict: land
+- check: roofless_ceiling_smoke
+- remaining: the stone vault (116457) breaks like masonry and the user accepts its picture; its daylight under a whole vault
+- source: storage/topics/bugfixing-1224b/review-independent-81.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
