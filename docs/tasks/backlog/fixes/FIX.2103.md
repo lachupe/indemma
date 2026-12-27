@@ -12,36 +12,26 @@ verification: {}
 # FIX.2103 — Keys window: say that the old key is silent after a built-in command moves, and say built-in everywhere
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: follow-up of FEAT.829 (the user, 2026-12-27: "Just add a binding on top, put a marker, that it is core or builtin"), found by its review.
+Outcome: moving a built-in command to another key tells the player that the old key now does nothing and how to bring it back; the window and `#unbind` use one word, "built-in".
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: src/runtime/hud/keys_dialog.gd
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- After a move the note names the old key as silent and "Reset" as the way back.
+- The Reset button (keys_dialog.gd:294) and the engine's message (command_engine.gd:1174) say "built-in", not "shipped"; Reset does not claim "built-in again" where an included file holds the key.
+- Raw-line saving over a built-in key gives the same note as the fields do.
+- The smoke covers the Core and the Character profile apart, and a character line over a built-in key still asks.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- check: keys_capture_smoke
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- <storage>/log-blank-lines-1227/review-829.md
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: free; start after FEAT.829 has landed.
