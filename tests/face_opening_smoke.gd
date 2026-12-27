@@ -125,12 +125,9 @@ func backed_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	check(bare.is_empty(), "no underground doorway opens onto nothing (%d of %d): %s" % [bare.size(), ways, ", ".join(bare)])
 	check(narrow.is_empty(), "the dark behind a doorway fills its opening (%d of %d): %s" % [narrow.size(), ways, ", ".join(narrow)])
 	print("underground ways elsewhere on a side with no raised face: %d: %s" % [level.size(), ", ".join(level)])
-	var kept: RefCounted = catalogue.discovery
 	var policy := DiscoveryPolicy.new(catalogue)
 	policy.enabled = true
-	catalogue.discovery = policy
-	var unfound: Dictionary = concealed_dark(catalogue)
-	catalogue.discovery = kept
+	var unfound: Dictionary = concealed_dark(SecretsHidden.known_by(catalogue, policy))
 	check(int(unfound["sides"]) > 0, "no unfound hidden way on a level side was looked at")
 	check_eq(unfound["dark"], [] as Array[String], "unfound hidden ways that cut a hole or stand a dark")
 	print("unfound hidden sides looked at: %d" % int(unfound["sides"]))

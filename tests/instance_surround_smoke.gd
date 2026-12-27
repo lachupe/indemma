@@ -44,14 +44,13 @@ static func made_up_spaces() -> Dictionary:
 
 func run() -> void:
 	fast_rooms_off() # its time budgets were set without fast rooms (test_support.fast_rooms_off())
-	InstanceSurround.threaded = false
+	check(not InstanceSurround.threaded, "no surround mesh is made on a worker under the headless display, whose renderer has no lock")
 	check_builder()
 	check_nearest_land()
 	check_large()
 	check_schema()
 	check_way_roads()
 	check_ground_between_rooms()
-	InstanceSurround.threaded = true
 	await check_explorer()
 	for path: String in scratch:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

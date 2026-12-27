@@ -258,20 +258,20 @@ static func layout(catalogue: MapCatalogue, overlay: MapOverlay = null) -> Strin
 	bake_input(catalogue)
 	if overlay == null:
 		overlay = MapOverlay.new()
-	return str(SecretsHidden.known(catalogue, _layout.bind(catalogue, overlay)))
+	return _layout(catalogue, overlay)
 
 
 static func _layout(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 	var bake_overlay: MapOverlay = baking(overlay)
 	if catalogue.layout == null:
 		return "the made-up map has no layout to bake"
-	var doc: Dictionary = _edge_doc(catalogue, bake_overlay)
+	var doc: Dictionary = _known_doc(catalogue, bake_overlay)
 	var land_dir: String = _fine_land(catalogue)
 	var missing: String = _fine_missing(catalogue, land_dir, doc)
 	if not missing.is_empty():
 		return missing
 	rooms(catalogue, bake_overlay)
-	doc = _edge_doc(catalogue, bake_overlay)
+	doc = _known_doc(catalogue, bake_overlay)
 	var given: String = JSON.stringify(doc, "", true, true)
 	var hashing := HashingContext.new()
 	hashing.start(HashingContext.HASH_SHA256)
@@ -430,7 +430,7 @@ static func loaded(result: Dictionary) -> Dictionary:
 
 static func rooms(catalogue: MapCatalogue, overlay: MapOverlay = null) -> BakedRooms:
 	bake_input(catalogue)
-	var table: String = str(SecretsHidden.known(catalogue, _table.bind(catalogue, overlay)))
+	var table: String = str(SecretsHidden.known(catalogue, _table.bind(overlay)))
 	return BakedRooms.install(catalogue, rows_of(BakedRooms.NAME, JSON.parse_string(FileAccess.get_file_as_string(table)) as Dictionary))
 
 
@@ -655,7 +655,7 @@ static func _map_of(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 
 static func ways(catalogue: MapCatalogue, overlay: MapOverlay = null) -> String:
 	bake_input(catalogue)
-	return str(SecretsHidden.known(catalogue, _ways.bind(catalogue, overlay)))
+	return _ways(catalogue, overlay)
 
 
 static func _ways(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
@@ -663,7 +663,7 @@ static func _ways(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 	if not refused.is_empty():
 		return refused
 	var bake_overlay: MapOverlay = baking(overlay if overlay != null else MapOverlay.new())
-	var doc: Dictionary = _edge_doc(catalogue, bake_overlay)
+	var doc: Dictionary = _known_doc(catalogue, bake_overlay)
 	var land_dir: String = _fine_land(catalogue)
 	var missing: String = _fine_missing(catalogue, land_dir, doc)
 	if not missing.is_empty():
@@ -744,6 +744,10 @@ static func _edges_refused(catalogue: MapCatalogue) -> String:
 	if not named.is_empty():
 		return "the edge step reads MMapper's integer room ids, not %s" % str(named.slice(0, 5))
 	return ""
+
+
+static func _known_doc(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
+	return SecretsHidden.known(catalogue, _edge_doc.bind(overlay))
 
 
 static func _edge_doc(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:

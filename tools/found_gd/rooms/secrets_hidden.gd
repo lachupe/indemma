@@ -2,18 +2,10 @@ class_name SecretsHidden
 extends RefCounted
 
 static func asking(catalogue: MapCatalogue, ask: Callable) -> Variant:
-	var kept: RefCounted = catalogue.discovery
-	catalogue.discovery = SecretsHidden.new()
-	var said: Variant = ask.call()
-	catalogue.discovery = kept
-	return said
+	return ask.call(known_by(catalogue, SecretsHidden.new()))
 
 static func known(catalogue: MapCatalogue, ask: Callable) -> Variant:
-	var hidden: RefCounted = catalogue.discovery
-	catalogue.discovery = null
-	var said: Variant = ask.call()
-	catalogue.discovery = hidden
-	return said
+	return ask.call(known_by(catalogue, null))
 
 func mapped(_id: String) -> bool:
 	return true
@@ -43,3 +35,15 @@ func known_outgoing(map: MapCatalogue, id: String, direction: String) -> Array[S
 	if way_unknown(map, id, direction):
 		return []
 	return map.room_table.outgoing(id, direction)
+
+static func known_by(catalogue: MapCatalogue, knowledge: RefCounted) -> MapCatalogue:
+	var other := MapCatalogue.new()
+	for property: Dictionary in catalogue.get_property_list():
+		var usage: int = property["usage"]
+		var field: StringName = property["name"]
+		if usage & PROPERTY_USAGE_SCRIPT_VARIABLE and field != &"discovery":
+			other.set(field, catalogue.get(field))
+	for held: StringName in catalogue.get_meta_list():
+		other.set_meta(held, catalogue.get_meta(held))
+	other.discovery = knowledge
+	return other

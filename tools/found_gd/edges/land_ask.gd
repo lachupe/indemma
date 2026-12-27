@@ -69,7 +69,7 @@ static func door_look(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 	var decided: EdgeDoors = EdgeDoors.of(catalogue)
 	if decided != null:
 		return decided.look_at(id, side)
-	var look: String = str(SecretsHidden.known(catalogue, edge_look.bind(catalogue, overlay, id, side, laid)))
+	var look: String = str(SecretsHidden.known(catalogue, edge_look.bind(overlay, id, side, laid)))
 	if _keeping:
 		_kept_lock.lock()
 		var face: String = id + ":" + MapPresentation.SIDES[side]

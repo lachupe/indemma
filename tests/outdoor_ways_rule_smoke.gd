@@ -86,19 +86,17 @@ func run() -> void:
 	check(shows_sky(lighting) and not lighting.outside_seen and lighting.open_sides().is_empty(),
 		"an opening upwards shows the sky and lights no plain")
 
-	var everything: RefCounted = catalogue.discovery
 	var policy := DiscoveryPolicy.new(catalogue)
 	policy.enabled = true
-	catalogue.discovery = policy
-	lighting.enter(catalogue, overlay, "21", true)
+	var unfound: MapCatalogue = SecretsHidden.known_by(catalogue, policy)
+	lighting.enter(unfound, overlay, "21", true)
 	var walled: Dictionary = lighting.current.duplicate()
-	lighting.enter(catalogue, overlay, "19", true)
-	check(WayRecords.side_concealed(catalogue, "19", "east") and not OutdoorWays.leads_outdoors(catalogue, "19", "east"),
+	lighting.enter(unfound, overlay, "19", true)
+	check(WayRecords.side_concealed(unfound, "19", "east") and not OutdoorWays.leads_outdoors(unfound, "19", "east"),
 		"an unfound hidden way does not lead outdoors")
 	check(not lighting.way_out and not lighting.outside_seen and lighting.open_sides().is_empty(), "no sky, plain or rain stands behind it")
 	for key: String in ["background", "zenith", "horizon", "fog_color", "ambient", "fog", "exposure"]:
 		check(lighting.current[key] == walled[key], "an unfound hidden way looks as a room with no way there: " + key)
-	catalogue.discovery = everything
 	check(OutdoorWays.leads_outdoors(catalogue, "19", "east"), "and once known it leads outdoors")
 
 	lighting.enter(catalogue, overlay, "22", true)

@@ -55,6 +55,7 @@ const OWNERS: Dictionary[String, String] = {
 	"audio_player": "res://src/runtime/audio/sound_engine.gd",
 	"audio_server": "res://src/runtime/audio/sound_engine.gd",
 	"discovery_reach": "res://src/runtime/profile/discovery_policy.gd",
+	"discovery_swap": "res://src/runtime/profile/discovery_policy.gd",
 	"round_mesh_new": "res://src/runtime/render/shape_library.gd",
 }
 const COUNTED_DIRS: Dictionary[String, Array] = {
@@ -179,6 +180,7 @@ const KINDS: Dictionary[String, String] = {
 	"fake_link": "^\\s*(?:class\\s+\\w+\\s+)?extends\\s+MumeLink\\b",
 	"reader_receive": "\\.receive\\(",
 	"tests_from_tools": "res://tests/",
+	"discovery_swap": "\\b(?:\\w*catalogue|map)\\.discovery\\s*=(?!=)",
 	"tools_from_src": "res://(?:tools|bake)/",
 	"surround_shell": "\\bTileStore\\b|\"shell\"\\s*:",
 	"props_ahead": "\\b(?:derive_ahead|_derive_ahead|derived_ahead|ahead_usec|_derived_lock|_derived_generation|_ahead_(?:lock|done|asked|queue|task|catalogue))\\b",
