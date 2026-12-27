@@ -11,12 +11,13 @@ topic_plan: "self"
 fast_check: "room obstacle smoke"
 deep_check: "full map stand-place census"
 landed: "3f4483c477d6 2026-12-26"
-stage: "in-progress"
-branch: "fix/1747-side-obstacles-1227"
-worktree: "mume3d-bf-1770"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/1747-side-obstacles-1227", "started": "2026-12-27T05:17:41Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1747"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "b7efeb82e577", "verdict": "land", "check": ["bridge_deck_crowd_smoke"], "remaining": "stairs_smoke, room_ladder_smoke, map_smoke, one_building_map_smoke to be compared with main; rooms left with no free place not counted", "source": "storage/topics/bugfixing-1224b/review-independent-56.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1747"]
+stage: "handed-over"
+branch: "fix/bugfixing-nobake-1227e@60b245105de838541e4051ca06c0c6c45f4d0860"
+worktree: "mume3d-bf-1770"
+stage_note: "Landing gate PASSED on this SHA (7 of 7 smokes, 26 of 26 Python, bake fresh); reviewed."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/bugfixing-nobake-1227e@60b245105de838541e4051ca06c0c6c45f4d0860", "started": "2026-12-27T07:55:33Z"}
 ---
 
 # FIX.1747 — People in a room may stand in the rocks at its sides: the list of obstacles holds no side pieces
