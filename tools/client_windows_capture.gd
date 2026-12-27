@@ -205,9 +205,7 @@ func pinned_comms() -> void:
 	need(drawer != null and drawer.visible, "Communications is open")
 	if drawer == null:
 		return
-	var away := InputEventMouseMotion.new()
-	away.position = Vector2(root.size) * Vector2(0.5, 0.3)
-	Input.parse_input_event(away)
+	point_at(app.hud.screen * Vector2(0.5, 0.3))
 	await take("comms-unpinned")
 	drawer.set_pinned(true)
 	var size: Vector2 = drawer.size
@@ -215,13 +213,19 @@ func pinned_comms() -> void:
 	app.hud.windows.place(drawer)
 	await take("comms-pinned")
 	need(is_equal_approx(drawer.self_modulate.a, HudFade.PINNED_ALPHA), "away from the pointer it is half transparent")
-	var over := InputEventMouseMotion.new()
-	over.position = root.get_final_transform() * drawer.get_global_rect().get_center()
-	Input.parse_input_event(over)
+	point_at(drawer.get_global_rect().get_center())
 	await take("comms-pinned-under-pointer")
 	need(is_equal_approx(drawer.self_modulate.a, 1.0), "under the pointer it is solid")
 	drawer.set_pinned(false)
 	drawer.close()
+
+func point_at(place: Vector2) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = root.get_final_transform() * place
+	motion.global_position = motion.position
+	Input.parse_input_event(motion)
+	if not dry:
+		root.warp_mouse(place)
 
 func take(name: String, frames: int = 30) -> void:
 	for _frame: int in range(frames):
