@@ -56,3 +56,7 @@ Claude coverage slice reviewed at f0662dc94a (fix/terrain-loop-1227) and sent to
 ## Note 2026-12-27
 
 At fede6dc596 both offline probes reached 11 targets. storage/perf/shader-resume-1227/review.md records Bree, Fornost, Moria plus three stale names replaced with room pairs in Havens, Rivendell and Weathertop. 1/4/5/6/8 attached on known layouts only. 7/9/10 retained, 2/3/11 unseen. 870 pieces disappeared before inspection. No observed use of a guessed layout. No removal or GPU claim. Check producers of the three unseen IDs and renderer keys.
+
+## Note 2026-12-27
+
+Coverage slice landed in c7a5ea6b09 via f0662dc94a. Final catalogue 479 rows including other branches. Gate warm_kinds_smoke passed 237 checks, existing dummy renderer null material during census piece.free at line 262. Still open for real renderer keys and fallback proof.
