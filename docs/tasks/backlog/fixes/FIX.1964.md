@@ -138,3 +138,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1542.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Not reproduced (2026-12-27)
+
+Not fixed. Renders on the rented machine of main 7f21d64c93 at the request camera, at noon and at hour 3, Forward+ and Mobile: the north door is one closed leaf with planks and iron bands, clean. The Compatibility run fell back to llvmpipe and was thrown away. Probe of everything within 1.5 m: one leaf (door-leaf, z 200.40..200.65), HouseFrame and HousePanels; no second leaf. The request picture does show the fault: irregular dark shapes over the orange leaf and no planks or bands, like a second surface or something behind showing through (guess: the visitor the tutorial puts behind the door). Not checked: the player's own renderer and release, and a live tutorial session with the visitor in the next room. Next: ask the user for the renderer in Settings and whether it still happens, or replay that tutorial step.
