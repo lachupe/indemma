@@ -70,3 +70,7 @@ Diagnostic landed in c7a5ea6b09 via 8d18ed3e0d. Package passed 21/21 including f
 ## Note 2026-12-27
 
 Cause of the blocked draw (<storage>/topics/perf-228-1226/cause.md): FanOut.start posts urgent groups on every worker thread; the draw queues its cull group and ubershader pipelines behind them. Mechanism proven headless (1951 ms wait of a 2001 ms group, 0 ms when not urgent). In 8 warm starts the first freeze falls in the frame that starts RoomFill.read (+1.62 GB); a second one 200 to 240 frames later (4.0 to 12.3 s, 7 of 8 starts) has no pipeline request, likely RoomFill.faces. Missing: one changed laptop run (trial.sh). Proposed: background groups never urgent, plus the low priority thread ratio.
+
+## Note 2026-12-27
+
+Laptop trial 2026-12-27 16:54, warm Mobile @ f5376ce0bb, VALID: background groups not urgent plus low_priority_thread_ratio 0.7 took the draw's wait from 9612 to 6 ms and the worst first-view frame from 16711 to 6417 ms (one run each). <storage>/topics/perf-228-1226/cause.md. Fix to be built on the second bake's version; open: total tile arrival time, the second freeze.
