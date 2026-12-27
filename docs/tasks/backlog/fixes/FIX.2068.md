@@ -6,8 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["453e13d2b7d0ad25bc412ec3b2bdc314"]
+verification: {"scenario": "A campfire made, seen on entry and burnt out is drawn and removed with the room lines"}
+topic_plan: "self"
+fast_check: "campfire smoke"
+deep_check: "quick gate landing"
 ---
 
 # FIX.2068 — A campfire a player makes is not seen in the room
