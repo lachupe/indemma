@@ -55,3 +55,7 @@ perf/prep-1227 at f360099b33 uses tile record 65535 for interned appearances. Va
 ## Paired file validation, Arch
 
 perf/prep-1227 at 4f51d3284b passed architecture, scripts, room tiles (765 assertions), plant colour and prop prefab tests. Same-path replacement, stand and raised-tree regressions covered. The separate installed-world prop run used the old tile pack and reported a worker group at exit. A matched full-world run is still needed for timing and memory.
+
+## Shared dressing sequences, 27 December
+
+Local perf/dress-share-1227 at 627e713d8e. Compare against 17005ee0a6, which already carries baked appearance descriptors. The worker keys ordered own and feature kinds, kit and exact baked appearance. The main thread shares only complete sequences during one fill and releases the lookup at the end. Live descriptors, trial wood and placeholder resources bypass sharing. Measure sequence_hits, sequences, sequence_bytes, retained memory and time to first room across both kits and multiple starts. New regression checks await the end of the Arch hold.
