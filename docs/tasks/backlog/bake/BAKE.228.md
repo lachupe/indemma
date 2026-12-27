@@ -6,42 +6,46 @@ priority: "P2"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "Goblin-town tiles CPU side by side with equal results"}
+topic_plan: "self"
+fast_check: "tests/test_cave_shell_blocks.py"
+deep_check: "Every task of Moria and Goblin-town replayed old against new"
 ---
 
 # BAKE.228 — Step 7k reads every line and room of a storey for points that only a third of them can be nearest to
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: "raw performance of the baking" and "send more tasks to antigravity" (the user, 2026-12-26).
+`bake/cave_shell/field.py`: `nearest()` reads every row of its table (segments, rectangles, circles) for a block of
+points and keeps the least; `in_blocks()` cuts a grid into runs of 512 points along its rows, so one block spans the
+whole storey. On Goblin-town's largest storey only a third of the rows can be the nearest of a compact block.
+Outcome, two parts, same bytes:
+1. `nearest()` drops the rows that cannot be the least: with the block's middle c and half diagonal R, a row whose
+   distance at c is more than the least distance at c plus 2 R (and a margin of 1e-6) is never the nearest, since all
+   three readers change by at most the way moved. Few rows or few points: read all, as now.
+2. `in_blocks()` reads a two-dimensional grid larger than a block in squares of about 22 x 22 points, and puts the
+   numbers back in the grid's order. A point's numbers are the same in every block already (test_cave_shell_blocks.py).
+Excluded: `melted()` rows (its rounding keeps every row part of the number), sums over the rooms, BAKE.212, BAKE.213.
+Depends on: BAKE.227 (same file).
+Fact and owner: none new.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every task of Goblin-town and Moria gives the same result as before.
+- Goblin-town's tiles take at least 12 % less CPU, old and new run side by side.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_cave_shell_blocks.py with a direct comparison (points on, inside and far off the shapes, ties, one point,
+empty tables, distances past FAR), tests/test_cave_shell.py, tests/test_cave_shell_ways.py.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Prototype storage/bake-review-1221/bake-226/cull.py: 129.3 s -> 113.2 s with part 1, 105.8 s with both, equal hash.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27
+Implemented: nothing in the repository
+Next action: build on perf/bake-227-1227 once it is reviewed
+Blockers / unverified: none
