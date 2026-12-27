@@ -49,3 +49,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+19 sides pictured (storage/topics/bugfixing-1224b/seen-2070-sheet.png): 14 show another room's door or opening, 4 are whole, 96475 north is open to a lower hall. Rule approved 27 Dec: a roofed or underground room whose side is held by a way that does not lead to it lays its own inner face over that span; rock in caves.
