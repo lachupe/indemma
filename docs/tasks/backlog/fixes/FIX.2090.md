@@ -48,3 +48,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-27
+
+effects_strip_smoke is red on main 049c22b380 and on the joined client fixes in one check, 'at 1280 logical the fullest fight row ... is whole and inside the band'. The printed row (460, 512 wide) lies inside the band (460, 516 wide), so the width is not what fails: it is another condition of the same check (four skill cells, spell cells equal to the places, the buffer shown, the row's least width, or the line's place over the cells). Which one is not known: the check prints none of them. Skills and spells are both 254 wide. Found beside FIX.2075, whose change does not cause it.
