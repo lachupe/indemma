@@ -10863,6 +10863,32 @@
    "state": "settled"
   },
   {
+   "id": "frame.open_shaft",
+   "sees": "where a cave that shows what lies below (`below: shown`) is an open shaft: the cells of an undrawn fall, on its own storey and down to the first room under any of its cells, which closes the whole fall from its storey down; no rock of the shell, the surround or the frame's land stands over them. A fall the shell draws as a room is no shaft. The game also leaves a fall under the open sky to the land; the bake opens its rectangle, where the shell draws nothing (FIX.639)",
+   "stage": "3 bake Python",
+   "owner": "bake/cave_shell/rooms.py:open_over",
+   "record": "",
+   "readers": [
+    "src/runtime/map/chimney_levels.gd",
+    "src/runtime/world/instance_surround.gd"
+   ],
+   "mirrors": [
+    {
+     "file": "src/shared/map/storey_read.gd:open_columns",
+     "of": "bake/cave_shell/rooms.py:open_over",
+     "parity": "tests/test_shaft_cells.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/storeys_below_smoke.gd",
+    "tests/test_shaft_cells.py"
+   ],
+   "drawn_check": "tests/chasm_smoke.gd (the surround made for the first turn's storey has no point over the shaft's falls)",
+   "ticket": "FIX.639",
+   "state": "settled"
+  },
+  {
    "id": "window.storeys",
    "sees": "which storeys of an instance the window draws with the body in a room, and which storey it is kept under: its own, down to its town's under a wall walk (FIX.71), and up to the banks' storey from a room of open water a storey under them (the river under Tharbad's bridges: the town over both banks drawn, the distant map and the lids the banks' level, the frame's land not cut under the banks; FIX.908 R6)",
    "stage": "game runtime",
