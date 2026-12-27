@@ -63,6 +63,12 @@ static func aspect(variant: int) -> float:
 static func material() -> ShaderMaterial:
 	return RockSkin.shared(BASE)
 
+static func warm_drawn() -> Array[Dictionary]:
+	var rock := MeshInstance3D.new()
+	rock.mesh = mesh(0)
+	rock.material_override = material()
+	return [{"piece": rock}]
+
 ## The rocks of a side, from one end to the other: [{"along", "in" (from the cell line, into the room), "tall", "width", "yaw",
 ## "variant", "role" ("main", "side", "back", "foot", "slope")}]. `seed` the edge's; `opening` keeps the middle `gap` clear (EXIT_HALF; HIDDEN_HALF at a hidden door);
 ## `lip` lower rocks on a drop's top; `slope` a boulder slope; `light` the light detail.

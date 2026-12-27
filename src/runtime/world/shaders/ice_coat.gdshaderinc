@@ -30,10 +30,6 @@ float ice_noise(vec2 p) {
 	return mix(mix(cell_hash(i), cell_hash(i + ivec2(1, 0)), f.x), mix(cell_hash(i + ivec2(0, 1)), cell_hash(i + ivec2(1, 1)), f.x), f.y);
 }
 
-#ifdef HELD
-#include "res://src/runtime/world/shaders/rock_held.gdshaderinc"
-#endif
-
 void vertex() {
 	// A hair off the surface, so that the coat never fights the rock under it for the same depth.
 	VERTEX += NORMAL * 0.012;

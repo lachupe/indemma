@@ -147,10 +147,10 @@ static func floor_lattice(occ: RoomOccupants) -> Array[Vector3]:
 static func seen_spots(occ: RoomOccupants, lattice: Array[Vector3]) -> PackedVector3Array:
 	var found: Array[Vector3] = []
 	var spill: Array[Vector3] = []
-	var view: MapRoomView = built_view(occ)
+	var floor_pass := FloorPass.new(occ)
 	for point: Vector3 in lattice:
-		if seen(occ, point) and clear_floor(occ, point) and in_stage(occ, point):
-			if view == null or FigureFloor.in_middle(view, view.to_local(point)):
+		if seen(occ, point) and clear_floor(occ, point, floor_pass) and in_stage(occ, point):
+			if floor_pass.view == null or FigureFloor.in_middle(floor_pass.view, floor_pass.to_view * point):
 				found.append(point)
 			else:
 				spill.append(point)
@@ -171,6 +171,7 @@ static func spare_spots(occ: RoomOccupants, lattice: Array[Vector3]) -> PackedVe
 	var whole_floor: bool = occ.crowd_level >= RoomOccupantsCrowd.TIGHT_LEVEL
 	var found: Array[Vector3] = []
 	var out_of_sight: Dictionary[Vector3, bool] = {}
+	var floor_pass := FloorPass.new(occ)
 	for point: Vector3 in lattice:
 		var towards := Vector3(point.x - occ.viewer.x, 0.0, point.z - occ.viewer.z)
 		var distance: float = towards.length()
@@ -180,7 +181,7 @@ static func spare_spots(occ: RoomOccupants, lattice: Array[Vector3]) -> PackedVe
 		if not occ.eyes:
 			hidden = hidden or (distance < RoomOccupants.CAMERA_SHADOW_REACH * s and towards.angle_to(-occ.look) < RoomOccupants.CAMERA_SHADOW) \
 				or (large_floor(occ) and not in_map_frame(occ, towards))
-		if (hidden and not whole_floor) or not clear_floor(occ, point) or not in_stage(occ, point):
+		if (hidden and not whole_floor) or not clear_floor(occ, point, floor_pass) or not in_stage(occ, point):
 			continue
 		if hidden:
 			out_of_sight[point] = true
@@ -259,7 +260,24 @@ static func in_map_frame(occ: RoomOccupants, towards: Vector3) -> bool:
 	return absf(towards.dot(Vector3(-occ.look.z, 0.0, occ.look.x))) <= RoomOccupants.MAP_FRAME_SIDE * s and along <= RoomOccupants.MAP_FRAME_FAR * s \
 		and along >= -RoomOccupants.MAP_FRAME_NEAR * s
 
-static func clear_floor(occ: RoomOccupants, point: Vector3) -> bool:
+class FloorPass:
+	var doors: Array[Vector3]
+	var view: MapRoomView
+	var to_view: Transform3D
+
+	func _init(occ: RoomOccupants) -> void:
+		doors = RoomOccupantsFloor.door_points(occ)
+		view = RoomOccupantsFloor.built_view(occ)
+		to_view = view.global_transform.affine_inverse() if view != null else Transform3D.IDENTITY
+
+static func door_points(occ: RoomOccupants) -> Array[Vector3]:
+	var doors: Array[Vector3] = []
+	for direction: Variant in occ.doors:
+		if occ.doors[direction] is Vector3:
+			doors.append(occ.doors[direction])
+	return doors
+
+static func clear_floor(occ: RoomOccupants, point: Vector3, floor_pass: FloorPass = null) -> bool:
 	if occ.room_rect.has_area() and RoomOccupants.flat_distance(occ.inside(point), point) > 0.01:
 		return false
 	var s: float = occ.unit()
@@ -267,12 +285,10 @@ static func clear_floor(occ: RoomOccupants, point: Vector3) -> bool:
 		var spot: Variant = occ.role_spots[role]
 		if spot is Vector3 and RoomOccupants.flat_distance(point, spot) < RoomOccupants.ROLE_CLEARANCE * s:
 			return false
-	var doors: Array[Vector3] = []
-	for direction: Variant in occ.doors:
-		if occ.doors[direction] is Vector3:
-			doors.append(occ.doors[direction])
+	if floor_pass != null:
+		return FigureFloor.allows(floor_pass.view, point, body_radius(occ), occ.obstacles, floor_pass.doors, floor_pass.to_view, true, s)
 	var view: MapRoomView = built_view(occ)
-	return FigureFloor.allows(view, point, body_radius(occ), occ.obstacles, doors,
+	return FigureFloor.allows(view, point, body_radius(occ), occ.obstacles, door_points(occ),
 		view.global_transform.affine_inverse() if view != null else Transform3D.IDENTITY, true, s)
 
 static func in_stage(occ: RoomOccupants, point: Vector3) -> bool:
