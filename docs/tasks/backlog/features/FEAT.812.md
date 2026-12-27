@@ -6,11 +6,16 @@ priority: "P1"
 track: "Hardening"
 area: "ui"
 renamed_from: []
-owner: "unassigned"
+owner: "Live-session-bugs"
 verification: {"scenario": "The corner is wider and leaves the action block clear at 1280x720 and 1920x1080; every icon reads at its size; a player's card offers Whois"}
 topic_plan: "self"
 fast_check: "tests/hud_lower_right_smoke.gd"
 deep_check: "tests/character_sheet_smoke.gd"
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live-session-bugs"]
+stage: "in-progress"
+branch: "feat/corner-812-1227"
+worktree: "corner-812"
+assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live-session-bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "corner-812", "branch": "feat/corner-812-1227", "started": "2026-12-27T22:41:08Z"}
 ---
 
 # FEAT.812 — Lower-right HUD: grouped SystemButtons, Group button, wider StatusCorner, separate XP/TP rows, icon audit, and Abandon/Whois room actions
