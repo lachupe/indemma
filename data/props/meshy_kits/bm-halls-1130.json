@@ -328,6 +328,7 @@
 		},
 		"16": {
 			"name": "Dwarven_Anvil",
+			"painted_light": false,
 			"piece": "anvil_on_block",
 			"target": [
 				{
