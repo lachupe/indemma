@@ -11,6 +11,7 @@ topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing", "Bugfixing laptop", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-27", "sha": "e1d2e95a96", "verdict": "land", "check": ["outdoor_ways_rule_smoke"], "remaining": "15 census rooms keep their own sky (4020 4599 11090 13377 13671 15604 37370 37498 60183 66718 100838 103988 111354 112397 119477); rooms one behind a cave mouth keep the mixed sky", "source": "Claude subagent review; sky pictures 81 1499 545 6919 seen by the builder", "topic": {}, "recorded_by": "f84ba557-bd72-40c9-9e92-6ef8eaad1623"}
 ---
 
 # FIX.1997 — Underground rooms beside open land show a sky mixed with rock, or a black one
@@ -52,3 +53,15 @@ Found while fixing FIX.1909 (group B: the room beside the opening stands in the 
 ## Open: rooms one behind a cave mouth (2026-12-27)
 
 fix/sky-1227 does not change them: a room without a way out itself keeps the mouth mix (through_mouth): 24% one room behind a mouth (91 rooms by the Bugfixing session's count, <storage> topic bugfixing-1224b/1997-findings.md), 70% in 2976, 18381 and 37498. Seen: 1501 west shows only rock, no sky; 7918 south a dark blue patch at the far end; 8137 east a dim blue-grey through the doorway. Do NOT turn them black. The lead makes their ticket.
+
+## Independent review 2026-12-27 · e1d2e95a96 · fresh Opus subagent
+
+- reviewer: fresh Opus subagent
+- model: opus
+- day: 2026-12-27
+- sha: e1d2e95a96
+- verdict: land
+- check: outdoor_ways_rule_smoke
+- remaining: 15 census rooms keep their own sky (4020 4599 11090 13377 13671 15604 37370 37498 60183 66718 100838 103988 111354 112397 119477); rooms one behind a cave mouth keep the mixed sky
+- source: Claude subagent review; sky pictures 81 1499 545 6919 seen by the builder
+- recorded_by: f84ba557-bd72-40c9-9e92-6ef8eaad1623
