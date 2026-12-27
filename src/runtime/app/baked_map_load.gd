@@ -83,7 +83,12 @@ static func open_map(map_path: String, opts: Options = null) -> Loaded:
 		return _failed(loaded, progress, "layout", why)
 	if surface.loaded and MapBake.fits(surface, catalogue):
 		SettledLand.settle(loaded.layout, surface)
-	_end(loaded, progress, "layout", "layout_ms", at, {"done": loaded.layout.frames.spaces.size()})
+	Prof.begin("load.people_floors")
+	var floors_at: int = Time.get_ticks_usec()
+	PeopleFloor.read_ahead(catalogue)
+	loaded.timings["people_floors_ms"] = _ms_since(floors_at)
+	Prof.end("load.people_floors")
+	_end(loaded, progress, "layout", "layout_ms", at, {"done": loaded.layout.frames.spaces.size(), "people_floors_ms": loaded.timings["people_floors_ms"]})
 	if opts.ground_prep.is_valid():
 		at = _begin(progress, "ground")
 		loaded.ground = opts.ground_prep.call(catalogue, loaded.layout, loaded.overlay)

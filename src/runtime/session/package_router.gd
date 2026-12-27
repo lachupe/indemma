@@ -11,8 +11,8 @@ extends RefCounted
 # the link's emission, and in registration order. A package handler holds one place in the order, the place of its
 # first registration, whichever packages it adds later; for one package the handlers that read it are called in that
 # order, the handlers of every package (on_every()) among them in theirs. The link's signals themselves keep their
-# order: MumeLink.dispatch() emits package_received first, so a package's handlers run before, say, the session
-# state's, and after the link has noted nothing of the package, as before.
+# order: MumeLink.dispatch() notes the role of a session state, then emits package_received, so a package's handlers run before the
+# session state's and read the current role.
 #
 # A handler stays registered until off() takes it out or its object is freed, as a signal connection does: a freed
 # handler is skipped and dropped. What a handler registers while a package is being delivered is called from the

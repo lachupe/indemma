@@ -463,6 +463,14 @@ func test_path(name: String) -> String:
 
 var _test_paths: PackedStringArray = []
 
+static func block_writes(path: String, shut: bool) -> void:
+	var staged: Callable = AtomicFile.staging_path.bind(path)
+	for staging: String in [staged.call(), IoQueue.run(staged).wait_to_finish()]:
+		if shut:
+			DirAccess.make_dir_recursive_absolute(staging.path_join("in the way"))
+		else:
+			_remove_path(staging)
+
 static func _remove_path(path: String) -> void:
 	if DirAccess.dir_exists_absolute(path):
 		for name: String in DirAccess.get_directories_at(path):

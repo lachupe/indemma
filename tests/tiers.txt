@@ -964,3 +964,5 @@ wood_crowns_smoke fast
 https_dialer_smoke fast
 built_room_readers_smoke fast
 wall_piece_rock_smoke fast
+comms_look_smoke fast
+comms_pin_smoke fast

@@ -27,7 +27,8 @@
   "own_walls": "a closed side with kit facts whose stretch a way elsewhere on the line took, or with neither a piece nor a stated reason, is a room without its own wall (FIX.1443): a defect",
   "art_walls": "a window left in a wall its room's words fill with art stands behind the picture or leaves no place for it: a defect",
   "masonry": "a cave room drawn in another form than its owner's is a defect",
-  "way_in_words": "a way into a place with no word of what it draws is a defect"
+  "way_in_words": "a way into a place with no word of what it draws is a defect",
+  "land_place": "a place picture of the near land that is missing, is not the store's piece, holds other ways or secret walks than the paint, or does not meet its neighbour is a defect"
  },
  "counting": {
   "side_no_row": {"base": 0, "basis": "limit", "side": "most", "warn": 0, "fail": null, "why": "faces of the edges the bake decided (closed, void, opening, drawn) with no header row in side_pieces.bin, by their own key or their edge's: nothing draws them and nothing says why; report only"},

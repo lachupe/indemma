@@ -5761,6 +5761,24 @@
    "state": "settled"
   },
   {
+   "id": "plant.bush_sprays",
+   "sees": "how generated bushes and thickets keep their original twigs and leaf groups through zoom",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/bush_sprays.gd:levels",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/field_foliage.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/cover_plan_smoke.gd"
+   ],
+   "drawn_check": "tests/cover_plan_smoke.gd (shape, leaf coverage, texture coordinates and triangle budgets through zoom)",
+   "ticket": "FEAT.818",
+   "state": "settled"
+  },
+  {
    "id": "plant.level_files",
    "sees": "what a plant's authored distance levels draw: every level's file bears the full model's material names and no picture of its own, a far card's picture stands beside the full model's on one sheet, the two sides of a card stand apart, and the last level shows the whole plant, since the game adds no level behind the authored ones (it draws all levels of a mesh with the full model's materials, NatureMeshes.with_lod_blocks())",
    "stage": "tools",
@@ -15538,7 +15556,8 @@
    "readers": [
     "src/runtime/hud/action_buttons.gd",
     "src/runtime/hud/target_bar.gd",
-    "src/runtime/features/console_panel.gd"
+    "src/runtime/features/console_panel.gd",
+    "src/runtime/hud/comms_drawer.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -17901,6 +17920,27 @@
    "state": "settled"
   },
   {
+   "id": "hud.comms_look",
+   "sees": "how the pinned Communications window looks (transparent, border, title, ornaments) and when its lines show their time, pinned or not",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/comms_look.gd:run",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/comms_drawer.gd",
+    "src/runtime/hud/hud.gd",
+    "src/runtime/hud/text_dialogs.gd",
+    "src/runtime/app/command_runner.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/comms_look_smoke.gd"
+   ],
+   "drawn_check": "tests/comms_look_smoke.gd presses every switch in the game and checks the window, the lines and the kept settings",
+   "ticket": "FEAT.828",
+   "state": "settled"
+  },
+  {
    "id": "hud.comms_channels_shown",
    "sees": "which channels the Communications window shows (its on/off chips), kept per character",
    "stage": "game runtime",
@@ -19614,11 +19654,12 @@
   },
   {
    "id": "landing.place",
-   "sees": "where an unlanded branch is on the status board: planned, handed over, in a package, named in a request to read, inside another branch or not handed over",
+   "sees": "where an unlanded branch is on the status board: planned, handed over, in a package, named in a request to read, inside another branch, already on main by content or not handed over; and which hand-overs ride in one package row (a planned package, a hand-over or a joining branch that holds them by ancestry or by content)",
    "stage": "status board",
    "owner": "tools/status_landings.py:where",
    "record": "",
    "readers": [
+    "tools/status_packages.py",
     "tools/status_board.py",
     "tools/status_page.py",
     "tools/status_overview.py"
@@ -19626,7 +19667,8 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_status_landings.py"
+    "tests/test_status_landings.py",
+    "tests/test_status_packages.py"
    ],
    "drawn_check": "tests/test_status_landings.py Plan.test_a_planned_branch_waits_in_one_place_only (the text board and the page show the package, its owner and the moved tip, and Waiting does not repeat it)",
    "ticket": "FIX.1430",

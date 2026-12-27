@@ -21,7 +21,7 @@ func run() -> void:
 		quit(1)
 		return
 	stamp("start")
-	if not await load_world(HeadlessWorld.argument("start", "local:117089")):
+	if not await load_world(HeadlessWorld.argument("start", local_reference("117089"))):
 		return
 	tell()
 	stamp("end")

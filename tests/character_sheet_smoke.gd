@@ -198,6 +198,19 @@ func marked_reads(quiet: QuietRead) -> void:
 				link.feed([[Protocol.MMAPPER_INPUT_REPLY, response]])
 		check(quiet_asked(first).size() == 2 and not quiet.waiting_for("info"), "two incomplete or refused updates pause retries, refused=%s" % refused)
 	feature.close()
+	feature.open()
+	first = link.packages.size()
+	link.receive('Char.Vitals {"position":"sitting"}')
+	for attempt: int in range(4):
+		at[0] += 3.0
+		quiet.tick()
+		feature.poll(0)
+		check(quiet_asked(first).size() == attempt + 1, "a refusal because of a fight does not stop the open sheet, ask %d" % (attempt + 1))
+		if not quiet.out.is_empty():
+			link.feed([[Protocol.MMAPPER_INPUT_REPLY, {"id": quiet.out["id"], "text": "info", "status": "refused", "complete": false,
+				"lines": [], "reason": "fight"}]])
+	link.receive(INFO_FRAME)
+	feature.close()
 	model.clear()
 	link.receive('MMapper.Char.Score {"reply":"info","swim":"enabled"}')
 	check(model.last_info == -INF, "a standalone swim toggle is not a full sheet")
@@ -253,11 +266,14 @@ func marked_reads(quiet: QuietRead) -> void:
 	quiet.quiet = 2
 	link.receive('Char.Vitals {"hp":121,"maxhp":175,"mana":33,"maxmana":50,"mp":45,"maxmp":99}')
 	feature.poll(0)
-	check(quiet_asked(first).is_empty(), "closed sheet skips idle, combat, legacy and fresh vitals")
+	check(quiet_asked(first).is_empty(), "closed sheet skips idle, legacy combat and fresh vitals")
 	at[0] += 10.1
+	quiet.quiet = 3
+	blocked["fight"] = true
 	feature.poll(0)
 	feature.poll(0)
-	check(quiet_asked(first) == ["info"] and quiet.out.has("sheet"), "one marked refresh for stale avatar with sheet closed")
+	check(quiet_asked(first) == ["info"] and quiet.out.has("sheet"), "one marked refresh for stale avatar in combat with sheet closed")
+	blocked["fight"] = false
 	if quiet.out.has("sheet"):
 		link.receive('MMapper.Char.Score {"reply":"score","hp":77,"maxhp":175}')
 		reply["id"] = quiet.out["id"]

@@ -1,6 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const LandInputsFixture = preload("res://tests/land_inputs_fixture.gd")
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 const SpaceFixture = preload("res://tests/space_fixture.gd")
 
@@ -26,10 +27,10 @@ func flat_relief() -> PackedFloat32Array:
 func make_side_pieces(map: MapCatalogue) -> void:
 	var kits := {
 		"meshes": {
-			"kit:cavekit/template-wall": {
-				"path": "res://assets/cavekit/template-wall.glb",
+			"kit:house_parts/bree/stone-wall": {
+				"path": "res://assets/house_parts/bree/stone-wall.glb",
 				"width": 4.0,
-				"height": 4.05,
+				"height": 4.15,
 				"depth": 0.5,
 				"mirror": false,
 			},
@@ -39,7 +40,7 @@ func make_side_pieces(map: MapCatalogue) -> void:
 	var header := {
 		"schema": SidePieces.SCHEMA,
 		"inside_only": {},
-		"meshes": ["rock", "kit:cavekit/template-wall"],
+		"meshes": ["rock", "kit:house_parts/bree/stone-wall"],
 		"side_index": {
 			"flags": [5],
 			"shell": [0],
@@ -80,7 +81,6 @@ func make_side_pieces(map: MapCatalogue) -> void:
 
 func make_land_inputs(map: MapCatalogue) -> void:
 	var folder: String = test_path("built_room_readers_land")
-	DirAccess.make_dir_recursive_absolute(folder)
 	var rock := PackedByteArray()
 	rock.resize(2 * 2 * 4)
 	for i: int in range(4):
@@ -88,10 +88,7 @@ func make_land_inputs(map: MapCatalogue) -> void:
 		rock[i * 4 + 1] = 100
 		rock[i * 4 + 2] = 80
 		rock[i * 4 + 3] = 255
-	var file := FileAccess.open_compressed(folder.path_join(LandInputsFile.FILE), FileAccess.WRITE, FileAccess.COMPRESSION_DEFLATE)
-	file.store_var({"format": LandInputsFile.FORMAT, "version": LandInputsFile.VERSION, "box": Rect2(0, 1, 2, 2), "palette": {},
-		"plate_cuts": [], "held_rooms": {}, "country": PackedByteArray([0, 0, 0, 0]), "owned": PackedByteArray([0, 0, 0, 0]), "rock": rock})
-	file.close()
+	LandInputsFixture.write(folder, LandInputsFixture.made(Rect2(0, 1, 2, 2), rock))
 	var inputs := LandInputsFile.new()
 	check(inputs.read_in(folder).is_empty(), "synthetic land inputs read")
 	map.land_inputs = inputs

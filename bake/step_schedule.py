@@ -7,7 +7,8 @@ that is the plain order.
 
 A step that fails ends the run: no other starts, those that run get SIGTERM and are waited for. A stop (SIGTERM) goes to each running step,
 a second one too. With more than 1 at once the steps are told so by a ledger (bake/steps_beside.py). RESULTS in the work folder
-holds afterwards the tag and title of the step the run ended at and a line for each step's wall time.
+holds afterwards the tag and title of the step the run ended at and a line for each step's wall time. release.sh runs it as
+`python3 -m bake.step_schedule`.
 
 Exit: 0 every step ran, 1 a step failed, 75 its Godot got no slot, 143 stopped."""
 from __future__ import annotations

@@ -3,13 +3,17 @@ extends "res://tests/test_support.gd"
 
 class RecordingTransport extends LinkTransport:
 	var open_flag: bool = true
+	var accepting: bool = true
 	var sent: Array[Dictionary] = []
 
 	func is_open() -> bool:
 		return open_flag
 
-	func send(package: String, payload: Variant = null) -> void:
+	func send(package: String, payload: Variant = null) -> bool:
+		if not accepting:
+			return false
 		sent.append({"package": package, "payload": payload})
+		return true
 
 var failed: bool = false
 
@@ -61,6 +65,36 @@ func check_roles_and_sending() -> void:
 	check(link.is_driving() and not link.is_shared(), "driving link drives and is not shared")
 	check(sink.send("score") and transport.sent.size() == 2, "driving sink sends command")
 
+	var recorded: Array[String] = []
+	transport.accepting = false
+	sink.remote_echo = func() -> bool: return true
+	sink.echo = func(text: String) -> void: recorded.append(text)
+	sink.taps.append(func(text: String) -> void: recorded.append(text))
+	sink.player_sent = func(text: String) -> void: recorded.append(text)
+	var privacy: Array[String] = []
+	sink.on_private = func(_text: String, _secret: bool) -> void: privacy.append("masked")
+	check(not sink.send("look") and not sink.send_login("example", true), "an open link can still reject a write")
+	check(not sink.send_package(Protocol.MMAPPER_INPUT_QUIET, {"id": "test", "text": "stat"}), "quiet write refusal reaches the caller")
+	check(recorded.is_empty() and transport.sent.size() == 2, "rejected writes cause no echoes or capture events")
+	var trade := TradeState.new()
+	trade.sink = sink
+	check(trade.go(trade.next_op("shop.buy", {}, "", "")).is_empty() and not trade.busy() and trade.sent.is_empty(), "rejected purchase leaves no busy operation")
+	transport.accepting = true
+	var purchase := trade.go(trade.next_op("shop.buy", {}, "", ""))
+	transport.accepting = false
+	trade.cancel(purchase)
+	check(trade.busy() and trade.operations[purchase].status == "sent" and trade.sent.size() == 1, "failed cancellation leaves purchase pending")
+	trade.free()
+	var filters := TranscriptFilter.new()
+	filters.send_package = sink.send_package
+	filters.send_filter()
+	check(not filters.asked and filters.sent == 0, "rejected filter remains available on next session update")
+	filters.free()
+	transport.accepting = true
+	check(sink.send("score") and recorded == ["> score", "score", "score"], "only the next accepted command is recorded")
+	privacy.clear()
+	link.package_sent.connect(func(_package: String, _payload: Variant) -> void: privacy.append("sent"))
+	check(sink.send_login("example", true) and privacy == ["masked", "sent"], "mask login before synchronous observers see it")
 	var status := LinkStatus.new()
 	status.show_state("connected", "connected", "shared")
 	var reading: Array = status.reading()

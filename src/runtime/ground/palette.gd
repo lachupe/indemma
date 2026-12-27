@@ -29,6 +29,8 @@ const SHELL_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_sh
 const ROCK_SHADER: Shader = preload("res://src/runtime/world/shaders/rock_mass.gdshader")
 const CAVE_TOP_SHADER: Shader = preload("res://src/runtime/world/shaders/cave_shell_top.gdshader")
 const CANOPY_CUTOUT: StringName = &"canopy_cutout"
+const BUSH_CARDS: StringName = &"bush_cards"
+const BUSH_CARDS_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_bush_cards.gdshader")
 const LEAF_CARDS_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_leaf_cards.gdshader")
 const CANOPY_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_canopy.gdshader")
 const BOTH_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_both.gdshader")
@@ -152,9 +154,10 @@ static func _shaded(source: StandardMaterial3D, tint: Color, saturation: float, 
 	if detail < 0:
 		detail = detail_of(source)
 	var base: Color = source.albedo_color if source != null else Color.WHITE
+	var bush: bool = texture != null and source.has_meta(BUSH_CARDS)
 	if texture == null and source != null and TONES.has(source.resource_name):
 		base = toned(Color(str(TONES[source.resource_name])), saturation, base.a, PlantColours.flat_kept(source.resource_name))
-	elif texture == null and source != null:
+	elif bush or (texture == null and source != null):
 		var brightness: float = base.r * 0.2126 + base.g * 0.7152 + base.b * 0.0722
 		base = Color(brightness, brightness, brightness, base.a).lerp(base, saturation)
 	var combined := Color(tint.r * base.r, tint.g * base.g, tint.b * base.b, tint.a * base.a)
@@ -167,12 +170,20 @@ static func _shaded(source: StandardMaterial3D, tint: Color, saturation: float, 
 		normal.resource_path if normal != null else "", source.normal_scale if normal != null else 0.0,
 		rough, metal, str(source.alpha_scissor_threshold) if cut else ""]
 	var cards := cut and source.has_meta(CANOPY_CUTOUT)
-	if cards:
+	var dry: bool = bush and TypedRead.flag_of(source.get_meta(BUSH_CARDS))
+	if bush:
+		key += "|bush|%s|%s|%d" % [str(tint), dry, texture.get_instance_id()]
+	elif cards:
 		key += "|leaf_cards"
 	if _materials.has(key):
 		return _materials[key]
 	var material := ShaderMaterial.new()
-	material.shader = LEAF_CARDS_SHADER if cards else CUTOUT_SHADER if cut else SHADER
+	if bush:
+		material.shader = BUSH_CARDS_SHADER
+		material.set_shader_parameter("dry_leaves", dry)
+		material.set_shader_parameter("leaf_tint", tint)
+	else:
+		material.shader = LEAF_CARDS_SHADER if cards else CUTOUT_SHADER if cut else SHADER
 	if cards:
 		material.set_shader_parameter("from_above", false)
 		material.set_shader_parameter("in_the_way", 0.0)
@@ -389,7 +400,7 @@ static func cut(material: ShaderMaterial, cut_y: float) -> ShaderMaterial:
 	var key: String = "cut|%d|%.3f" % [material.get_instance_id(), cut_y]
 	if _faded.has(key):
 		return _faded[key]
-	var whole: bool = material.shader in [HOUSE_WALL, SCAN_SHADER, LEAF_CARDS_SHADER]
+	var whole: bool = material.shader in [HOUSE_WALL, SCAN_SHADER] or _cards(material.shader)
 	var copy: ShaderMaterial = (material.duplicate() as ShaderMaterial) if whole else twin(material, CUT_SHADER)
 	if material.shader == SCAN_SHADER:
 		copy.shader = SCAN_CUT_SHADER
@@ -407,13 +418,13 @@ static func canopy(material: ShaderMaterial, from_above: bool = true) -> ShaderM
 	return leaf_twin(material, from_above, 0.0)
 
 static func foliage(material: ShaderMaterial, closes: bool = false) -> ShaderMaterial:
-	return leaf_twin(material, false, FADE_OPACITY if closes else 0.0) if material.shader in [SHADER, LEAF_CARDS_SHADER] else material
+	return leaf_twin(material, false, FADE_OPACITY if closes else 0.0) if material.shader == SHADER or _cards(material.shader) else material
 
 static func leaf_twin(material: ShaderMaterial, from_above: bool, in_the_way: float) -> ShaderMaterial:
 	var key: String = "%d|%s|%.3f" % [material.get_instance_id(), from_above, in_the_way]
 	if _canopies.has(key):
 		return _canopies[key]
-	var copy: ShaderMaterial = material.duplicate() as ShaderMaterial if material.shader == LEAF_CARDS_SHADER else twin(material, CANOPY_SHADER)
+	var copy: ShaderMaterial = material.duplicate() as ShaderMaterial if _cards(material.shader) else twin(material, CANOPY_SHADER)
 	copy.set_shader_parameter("from_above", from_above)
 	copy.set_shader_parameter("in_the_way", in_the_way)
 	_canopies[key] = copy
@@ -483,14 +494,17 @@ static func opened(material: ShaderMaterial, plate_top: float) -> ShaderMaterial
 	_faded[key] = copy
 	return copy
 
+static func _cards(shader: Shader) -> bool:
+	return shader == LEAF_CARDS_SHADER or shader == BUSH_CARDS_SHADER
+
 static func is_canopy(shader: Shader) -> bool:
-	return shader in [CANOPY_SHADER, LEAF_CARDS_SHADER]
+	return shader == CANOPY_SHADER or _cards(shader)
 
 static func is_palette(shader: Shader) -> bool:
-	return shader in [SHADER, SCAN_SHADER, SCAN_CUT_SHADER, CUT_SHADER, FADE_SHADER, SHELL_SHADER, CANOPY_SHADER, LEAF_CARDS_SHADER, BOTH_SHADER, CUTOUT_SHADER, HELD_SHADER]
+	return is_canopy(shader) or shader in [SHADER, SCAN_SHADER, SCAN_CUT_SHADER, CUT_SHADER, FADE_SHADER, SHELL_SHADER, BOTH_SHADER, CUTOUT_SHADER, HELD_SHADER]
 
 static func fade_sources() -> Array[String]:
-	var shaders: Array[Shader] = [SHADER, SCAN_SHADER, ROCK_SHADER, SCAN_CUT_SHADER, CUT_SHADER, CANOPY_SHADER, LEAF_CARDS_SHADER, BOTH_SHADER,
+	var shaders: Array[Shader] = [SHADER, SCAN_SHADER, ROCK_SHADER, SCAN_CUT_SHADER, CUT_SHADER, CANOPY_SHADER, LEAF_CARDS_SHADER, BUSH_CARDS_SHADER, BOTH_SHADER,
 		CUTOUT_SHADER]
 	var paths: Array[String] = []
 	for shader: Shader in shaders:

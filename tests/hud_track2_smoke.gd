@@ -96,15 +96,15 @@ func safe_layout() -> void:
 			and roster.position.x >= room.end.x, "%s: group frames stand to the right of the Avatar and Room Info" % resolution)
 		check(not hud.cell_row.vertical, "%s: the twelve action slots fit on one row" % resolution)
 		var protected: Array[Rect2] = [hud.frame.get_global_rect(), room, app.console.get_global_rect()]
-		for control: Control in [hud.bars, hud.system, hud.stats, hud.variables, hud.strip]:
+		for control: Control in [hud.bars, hud.system, hud.toolbox, hud.stats, hud.variables, hud.strip]:
 			if control.is_visible_in_tree():
 				protected.append(control.get_global_rect())
 		var dialog_area: Rect2 = hud.full_dialog_region()
 		var protected_right: float = maxf(hud.frame.get_global_rect().end.x, app.console.get_global_rect().end.x)
 		check(is_equal_approx(dialog_area.position.x, ceilf(protected_right + Hud.MARGIN))
-			and is_equal_approx(dialog_area.end.x, float(resolution.x) - Hud.MARGIN)
+			and is_equal_approx(dialog_area.end.x, hud.toolbox.get_global_rect().position.x - Hud.MARGIN)
 			and dialog_area.end.y <= float(resolution.y) - maxf(Hud.MARGIN, WindowPlace.bottom_band()) + 0.5,
-			"%s: the dialog gets the width between the protected column and right inset down to the loading band: %s" % [resolution, dialog_area])
+			"%s: the dialog gets the width between the protected column and the toolbox down to the loading band: %s" % [resolution, dialog_area])
 		check(dialog_area.encloses(log.get_global_rect()) and dialog_area.encloses(settings.get_global_rect()),
 			"%s: Log %s and Settings %s fit the shared area %s" % [resolution, log.get_global_rect(), settings.get_global_rect(), dialog_area])
 		for area: Rect2 in [dialog_area, hud.settings_region(), log.get_global_rect(), settings.get_global_rect()]:

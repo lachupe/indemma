@@ -88,24 +88,12 @@ class Portrait extends "res://src/runtime/hud/avatar_portrait.gd":
 	func ground_style() -> StyleBox:
 		return HudStyle.soft_panel(HudStyle.ink(self, &"portrait"), 6, 0.0, 0.0)
 
-## The hero frame's "flee at once" button (FEAT.512, the user's request of 2026-12-03: "there also needs to be a button and bind to set
-## wimpy to 999"): a small wimpy glyph after the hit-point track, running FLEE_AT_ONCE through the client's commands
-## (`run`, CommandRunner.setup() binds it), the same Command a key is bound to in the Keys window (shipped unbound).
-## `#change wimpy` goes on to ModeBadges.ask_wimpy(), as the line's drag does. MUME's help gives no upper bound for the
-## wimpy; 999 is the user's own number, above any character's hit points, so that the first blow makes the character flee.
-const FLEE_AT_ONCE: String = "#change wimpy 999"
-const FLEE_ICON: String = "wimpy-hp"
-const FLEE_SIDE: float = 16.0
-const FLEE_GAP: float = 3.0
-## Runs a Command as a Binding does: Callable(command: String) (CommandRunner.run); unset, the button is hidden.
 var run: Callable:
 	set(value):
 		run = value
-		flee_now.visible = hero and run.is_valid()
 		place_posture()
 var posture := Button.new()
 var posture_menu := PopupMenu.new()
-var flee_now := Button.new()
 var portrait := Portrait.new()
 var hp := VitalBar.new()
 var mana := VitalBar.new()
@@ -151,16 +139,6 @@ func _init() -> void:
 		add_child(child)
 	hp.drag_text = func(share: float) -> String: return "wimpy %d" % wimpy_for(share)
 	hp.marker_dropped.connect(drop_wimpy)
-	flee_now.name = "FleeAtOnce"
-	HudStyle.bare_button(flee_now, "")
-	flee_now.icon = AliasButtons.icon_texture(FLEE_ICON)
-	flee_now.expand_icon = true
-	flee_now.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	flee_now.tooltip_text = "Wimpy 999: flee at the first blow (%s)" % FLEE_AT_ONCE
-	flee_now.focus_mode = Control.FOCUS_NONE
-	flee_now.visible = false
-	flee_now.pressed.connect(flee_at_once)
-	add_child(flee_now)
 	posture.name = "Posture"
 	HudStyle.bare_button(posture, "")
 	posture.focus_mode = Control.FOCUS_NONE
@@ -213,13 +191,6 @@ func place_posture() -> void:
 	posture.position = _effects_rect.position
 	posture.size = Vector2(state_room() - STATE_GAP, CharacterEffects.ICON_SIZE)
 
-## The "flee at once" button: FLEE_AT_ONCE through the client's commands; false where nothing runs them.
-func flee_at_once() -> bool:
-	if not run.is_valid():
-		return false
-	run.call(FLEE_AT_ONCE)
-	return true
-
 ## The left block's width for a window `height` pixels high.
 static func portrait_for(height: float) -> float:
 	return roundf(clampf(height * PORTRAIT_SHARE, PORTRAIT_MIN, PORTRAIT_MAX))
@@ -234,7 +205,6 @@ func layout_for(side: float, bars: float = -1.0) -> void:
 	if hero:
 		layout_hero(side, bars)
 		return
-	flee_now.visible = false
 	portrait_side = side
 	var bar_width: float = roundf(side * BAR_SHARE) if bars < 0.0 else roundf(bars)
 	var column: float = PAD + side + GAP
@@ -284,16 +254,12 @@ func layout_hero(side: float, bars: float = -1.0) -> void:
 	xp.visible = with_xp
 	_effects_rect = Rect2(column - HERO_MARK, y, bar_width + HERO_MARK, maxf(HERO_EFFECTS, PAD + tall - y))
 	var foot: float = maxf(_effects_rect.end.y, place_effects())
-	# The "flee at once" button after the hit-point track, centred on it.
-	flee_now.position = Vector2(hp.position.x + bar_width + FLEE_GAP, hp.position.y + (HERO_HP - FLEE_SIDE) * 0.5)
-	flee_now.size = Vector2(FLEE_SIDE, FLEE_SIDE)
-	flee_now.visible = run.is_valid()
 	hp.centred = true
 	for bar: VitalBar in [hp, mana, moves]:
 		bar.segments = SEGMENTS
 	mana.show_text = false
 	moves.show_text = false
-	size = Vector2(column + bar_width + FLEE_GAP + FLEE_SIDE + PAD, maxf(PAD + tall, foot) + PAD)
+	size = Vector2(column + bar_width + PAD, maxf(PAD + tall, foot) + PAD)
 	portrait.queue_redraw()
 	queue_redraw()
 
