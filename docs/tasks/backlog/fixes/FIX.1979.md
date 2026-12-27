@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "The census refuses a side whose rock face is not drawn, as the open strips of FIX.1907, and its new count is reported"}
+topic_plan: "self"
+fast_check: "test_side_closers_census.py"
+deep_check: "quick_gate.sh --landing"
 ---
 
 # FIX.1979 — The census of closed sides counts a rock face from floor heights without checking that one is drawn
