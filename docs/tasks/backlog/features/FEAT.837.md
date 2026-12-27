@@ -6,10 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Recognizable rock shapes and softer varied meadow grass with stable ground contact"}
 topic_plan: "self"
-fast_check: "Cover plan geometry and foliage budget checks"
-deep_check: "Matched close game views of rocks and meadow"
+fast_check: "cover_plan_smoke and foliage_level_smoke"
+deep_check: "Matched game close-ups before and after"
 ---
 
 # FEAT.837 — Distinguish rock silhouettes close up and soften meadow grass
