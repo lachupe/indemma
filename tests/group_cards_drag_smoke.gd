@@ -170,10 +170,17 @@ func run() -> void:
 	hud.queue_free()
 	await settle()
 	hud = await board(group, kept_profile)
+	cards = hud.group
+	var unmoved: Dictionary = file.duplicate(true)
+	unmoved["windows"] = {}
+	hud.restore_settings(unmoved)
+	hud.layout(SCREEN)
+	await settle()
+	home = cards.global_position
+	windows_top = hud.window_top()
 	hud.restore_settings(file)
 	hud.layout(SCREEN)
 	await settle()
-	cards = hud.group
 	check(stands(cards, place) and cards.shown == order,
 		"the next start has the place and the order: %s %s" % [cards.global_position, cards.shown])
 
@@ -196,7 +203,7 @@ func run() -> void:
 	await settle()
 	check(stands(cards, home) and cards.shown == [10, 11, 12, 13, 14, 15],
 		"which puts the block and the order back: %s %s" % [cards.global_position, cards.shown])
-	check(is_equal_approx(hud.window_top(), windows_top), "and windows keep clear of the cards again")
+	check(is_equal_approx(hud.window_top(), windows_top), "and windows keep clear of the cards again: %s, was %s" % [hud.window_top(), windows_top])
 	cards.open_menu(11, Vector2(20, 20))
 	check(reset_entry(cards) < 0, "with nothing moved the menu has no such entry")
 	cards.menu.hide()
