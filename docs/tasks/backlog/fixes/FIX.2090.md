@@ -10,12 +10,13 @@ verification: {"test": "effects_strip_smoke passes with its checks unchanged"}
 topic_plan: "self"
 fast_check: "effects_strip_smoke"
 deep_check: "landing gate"
-implementers: ["796d62fe-de2e-46c6-b48e-f342f1865d82", "Status icons", "Status icons: the scroll, and a wound that stays"]
 stage: "handed-over"
 branch: "fix/hud-reds-1227@6b38fdad32"
 worktree: "dreamy-mclean-8271e7"
 stage_note: "hud_palette, effects_strip, tooltips, architecture, bottom_bars and group_frames smokes pass on the rented machine"
 assignment: {"session": "796d62fe-de2e-46c6-b48e-f342f1865d82", "name": "Status icons: the scroll, and a wound that stays", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "dreamy-mclean-8271e7", "branch": "fix/hud-reds-1227@6b38fdad32", "started": "2026-12-27T15:23:13Z"}
+implementers: ["796d62fe-de2e-46c6-b48e-f342f1865d82", "Status icons", "Status icons: the scroll, and a wound that stays"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "f0ac4252beff", "verdict": "land", "check": ["effects_strip_smoke"], "source": "<storage>/reviews-1227/review-hud-reds.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2090 — effects_strip_smoke: the fullest fight row check at 1280 is red on main
@@ -55,3 +56,13 @@ Blockers / unverified: <explicit, or none>
 
 effects_strip_smoke is red on main 049c22b380 and on the joined client fixes in one check, 'at 1280 logical the fullest fight row ... is whole and inside the band'. The printed row (460, 512 wide) lies inside the band (460, 516 wide), so the width is not what fails: it is another condition of the same check (four skill cells, spell cells equal to the places, the buffer shown, the row's least width, or the line's place over the cells). Which one is not known: the check prints none of them. Skills and spells are both 254 wide. Found beside FIX.2075, whose change does not cause it.
 
+## Independent review 2026-12-27 · f0ac4252beff · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-27
+- sha: f0ac4252beff
+- verdict: land
+- check: effects_strip_smoke
+- source: <storage>/reviews-1227/review-hud-reds.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
