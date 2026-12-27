@@ -8,6 +8,7 @@ const STEP_MOST_MS: int = 1500
 const RUN_MOST_MS: int = 30000
 const SLICE_USEC: int = 6000
 const READ_MS: int = 500
+const PIECES_WAITING: int = 400
 
 var overlay: MapOverlay
 var store: TileStore
@@ -24,6 +25,8 @@ func run() -> void:
 	switch_env(PerformanceSwitches.PREPARE_PROPS, "0")
 	store = store_of(corridor())
 	a_held_up_batch_does_not_hold_the_step()
+	the_facts_are_made_while_pieces_are_still_to_make()
+	a_new_setting_in_mid_fill_makes_the_facts_again()
 	a_find_while_a_batch_is_out_leaves_nothing_stale()
 	a_find_after_a_batch_is_made_leaves_nothing_stale()
 	a_first_visit_with_discovery_off_keeps_the_batch()
@@ -136,6 +139,44 @@ func a_held_up_batch_does_not_hold_the_step() -> void:
 	check_eq(fill.facts_batches, 1, "the one batch is counted for the startup log")
 	check(fill.facts_ms >= 0 and fill.facts_ms <= fill.took_ms, "the startup log gets the time from the first batch to the last")
 	prepared_as_on_demand(fill, map, "made frame by frame")
+
+func with_pieces_waiting(map: MapCatalogue) -> RoomFill:
+	var fill: RoomFill = started(map)
+	for _k: int in PIECES_WAITING:
+		fill._to_piece.append(func() -> void: pass)
+	var deadline: int = Time.get_ticks_msec() + RUN_MOST_MS
+	while fill.stage == RoomFill.READING and Time.get_ticks_msec() < deadline:
+		fill.step(Time.get_ticks_usec())
+		OS.delay_msec(1)
+	return fill
+
+func until_made(fill: RoomFill, made: int) -> void:
+	var deadline: int = Time.get_ticks_msec() + RUN_MOST_MS
+	while (fill.closures_made < made or fill.facts_ms < 0) and fill.stage != RoomFill.READY and Time.get_ticks_msec() < deadline:
+		fill.step(Time.get_ticks_usec())
+		OS.delay_msec(1)
+
+func the_facts_are_made_while_pieces_are_still_to_make() -> void:
+	var map: MapCatalogue = corridor()
+	var fill: RoomFill = with_pieces_waiting(map)
+	check(fill.pieces_made < PIECES_WAITING, "pieces are still to make")
+	check_eq(fill.facts_batches, 1, "a batch of facts is out beside the pieces")
+	until_made(fill, ROOMS)
+	check_eq(fill.closures_made, ROOMS, "every room's facts are made")
+	check(fill.pieces_made < PIECES_WAITING, "the facts are made before the pieces end")
+	check(fill.facts_ms >= 0, "the facts' time ends with the facts, not with the other stages")
+	run_out(fill)
+	check_eq(fill.closures_made, ROOMS, "every room's facts are made once")
+	prepared_as_on_demand(fill, map, "made beside the pieces")
+
+func a_new_setting_in_mid_fill_makes_the_facts_again() -> void:
+	var map: MapCatalogue = corridor()
+	var fill: RoomFill = with_pieces_waiting(map)
+	until_made(fill, ROOMS)
+	DiscoveryPolicy.of(map).configure(map, {}, false)
+	run_out(fill)
+	check_eq(fill.closures_made, ROOMS * 2, "a new setting makes every room's facts again before the fill ends")
+	prepared_as_on_demand(fill, map, "after a new setting in mid fill")
 
 func a_find_while_a_batch_is_out_leaves_nothing_stale() -> void:
 	var map: MapCatalogue = corridor()

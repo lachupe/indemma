@@ -227,9 +227,11 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings
 		watch_knowledge(catalogue)
 	if prepare_walls:
 		settle_knowledge(catalogue)
-		for id: String in catalogue.room_table.ids():
-			_to_close.append(id)
-		_to_close.reverse()
+		_queue_facts(catalogue)
+
+func _queue_facts(catalogue: MapCatalogue) -> void:
+	_to_close.assign(catalogue.room_table.ids())
+	_to_close.reverse()
 
 func start_shells(store_of_shells: TileStore) -> void:
 	shells = store_of_shells
@@ -280,6 +282,10 @@ func step(until: int, block: bool = false) -> void:
 		return
 	slices += 1
 	var at: int = Time.get_ticks_usec()
+	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue if _catalogue != null else null
+	if not block:
+		close_some(catalogue, until, false)
+		at = _spend(&"facts", at)
 	while not _to_make.is_empty():
 		var row: int = _to_make.pop_back()
 		ground_sink(row)
@@ -304,7 +310,6 @@ func step(until: int, block: bool = false) -> void:
 	if (not _to_look.is_empty() or not _to_piece.is_empty()) and not block and KitLoad.models_awaited():
 		kit_waits += 1
 		return
-	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue if _catalogue != null else null
 	if prepare_faces and not faces_begun and catalogue != null:
 		_start_faces(catalogue)
 		at = _spend(&"faces", at)
@@ -334,8 +339,6 @@ func step(until: int, block: bool = false) -> void:
 		_spend(&"facts", at)
 		return
 	at = _spend(&"facts", at)
-	if facts_ms < 0 and facts_from_ms >= 0:
-		facts_ms = Time.get_ticks_msec() - facts_from_ms
 	if face_batch != null:
 		if not block and not FanOut.finished(face_batch.group):
 			return
@@ -444,6 +447,8 @@ func held_buildings() -> BuildingIndex:
 
 func close_some(catalogue: MapCatalogue, until: int, block: bool) -> bool:
 	_reap(block)
+	if catalogue != null and prepare_walls:
+		settle_knowledge(catalogue)
 	while catalogue != null and not (_to_close.is_empty() and _facts == null and _closing == null):
 		settle_knowledge(catalogue)
 		if _closing == null:
@@ -464,6 +469,8 @@ func close_some(catalogue: MapCatalogue, until: int, block: bool) -> bool:
 			if until >= 0 and Time.get_ticks_usec() >= until:
 				return false
 		_closing = null
+	if facts_ms < 0 and facts_from_ms >= 0:
+		facts_ms = Time.get_ticks_msec() - facts_from_ms
 	return dropped_groups.is_empty()
 
 func _start_facts(catalogue: MapCatalogue, block: bool) -> Batch:
@@ -545,6 +552,8 @@ func settle_knowledge(catalogue: MapCatalogue) -> void:
 		_closed_version = catalogue.layout.version
 		_closed_at = policy.map_revision
 		watch_knowledge(catalogue)
+		if prepare_walls and stage == MAKING:
+			_queue_facts(catalogue)
 		return
 	if _closed_at == policy.map_revision:
 		return
