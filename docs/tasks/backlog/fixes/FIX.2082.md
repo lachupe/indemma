@@ -6,15 +6,18 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["MAPEDIT.1565"]
+verification: {"measurement": "the listed water rooms are laid as water or are named with a reason"}
+topic_plan: "self"
+fast_check: "rule test of the floor terrain"
+deep_check: "landing gate and a picture after the bake"
 ---
 
 # FIX.2082 — Water rooms with natural rock walls are drawn with a dry cave floor, so underground lakes and rivers have no water
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: the user on 100528 (MAPEDIT.1565): 'This is not a city-walls tunnel, this is a natural passage for the river'.
+Outcome: a water room with natural rock walls is laid as water, on every map where the floor rule is used; rooms stated dry stay dry.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -22,8 +25,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Rooms of water terrain with natural rock walls (100528, 15310, 121052, 117975 and the listed ones that hold after layer precedence) get their water terrain and a water sheet.
+- The count of changed rooms is stated over the whole map, with every listed room that stays dry named with its reason.
+- A rule test is red before and green after.
+- Rooms stated dry stay dry, and cave rooms that are not water keep their rock floor.
 
 ## Validation
 
