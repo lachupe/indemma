@@ -6,9 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+requests: ["200f2cfabd452897a4d94eda4211ecd9", "640ce74567a73f2df7a863bfb1918d5f"]
 verification: {"scenario": "Check both sides at 9547 and 9569 against the intended timber kit. Verify solid coverage without hiding doors or windows."}
 topic_plan: "self"
-requests: ["200f2cfabd452897a4d94eda4211ecd9", "640ce74567a73f2df7a863bfb1918d5f"]
+fast_check: "headless rule tests for the changed rule"
+deep_check: "quick_gate landing on the tip; pictures of the room after the bake"
 ---
 
 # FIX.1994 — Ingrove house panels show old surfaces and gaps
