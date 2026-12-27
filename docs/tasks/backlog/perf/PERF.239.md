@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance neighbours"
 verification: {"measurement": "Reduce preparation CPU. Report scan, sort, batch visits, first useful wave, loading time, peak memory and added bytes separately."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "room_tiles_smoke with sparse slots, multiple families, ties and empty batches."
 deep_check: "full-map queue and geometry batch parity across starts, kits and edited tiles. Check both room and side bounds after transforming frame and storey coordinates."
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "in-progress"
+branch: "perf/239-native-1227"
+worktree: "mume3d-native239-1227"
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-native239-1227", "branch": "perf/239-native-1227", "started": "2026-12-27T11:13:14Z"}
 ---
 
 # PERF.239 — Reduce room tile regrouping, repeated sort decoding and ground batch scans
