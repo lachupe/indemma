@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "52ab8ce022500eaee8ca29870426d295"
 requested_at: "2026-12-27T00:12:17Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 follows: "MAPEDIT.1367"
+verification: {"visual": "High Moors paths and conditional seek entry at 7491"}
+topic_plan: "self"
+fast_check: "Compare room text, exits and hand placements for High Moors paths and conditional seek entry at 7491"
+deep_check: "Inspect both directions of High Moors paths and conditional seek entry at 7491 against the combined layout"
 ---
 
 # MAPEDIT.1566 — This is not correct, not quite. North leads to another High moors room, W N as well. In any of this 
