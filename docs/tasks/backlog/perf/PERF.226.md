@@ -73,3 +73,7 @@ Updated: 2026-12-26
 Branch fix/shader-release-1226-c @ 50ca7aceb0 (with PERF.225 and FIX.1830). Smokes as PERF.225's record says.
 Third review: land, on one branch. ADR 0561 lands with it.
 Next action: the laptop proof (storage topic performance-check-1226, prove-225/run.sh 226). Not handed over until then.
+
+## Note 2026-12-27
+
+Laptop proof @ 50ca7aceb0 (<storage>/topics/performance-check-1226/prove-225/run-1227-022625): after an update 7 kinds were held, all from spirit.gdshader, 507 were trusted, and the view came after 58.2 s against 262.6 s with a full hold.
