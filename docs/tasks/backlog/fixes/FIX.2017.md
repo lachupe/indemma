@@ -10,11 +10,12 @@ verification: {"scenario": "the acceptance lines hold in a test and in pictures 
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2017-ground-at-door-1227"
 worktree: "mume3d-bf-2017"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2017", "branch": "fix/2017-ground-at-door-1227", "started": "2026-12-27T08:36:02Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "15417fca5f83", "verdict": "land", "check": ["test_layout_py_placement.py"], "remaining": "after the bake: hand_edits_hold_smoke; pictures of 98918 n, 98914, 117421", "source": "storage/topics/bugfixing-1224b/review-independent-77.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2017 — A house front's door is half buried in the slope before it (98918 north)
@@ -64,3 +65,15 @@ Not the ground: the ruined house of the same place covers 98918 past its middle,
 ## Trial of 27 Dec
 
 Doors hung at the footprint's face were rejected on pictures (seen-2017-sheet.png): larger than the houses and free-standing. Kept: the house stands clear of the room before it (98918). The seven doors go to FIX.2036's seat rule.
+
+## Independent review 2026-12-27 · 15417fca5f83 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 15417fca5f83
+- verdict: land
+- check: test_layout_py_placement.py
+- remaining: after the bake: hand_edits_hold_smoke; pictures of 98918 n, 98914, 117421
+- source: storage/topics/bugfixing-1224b/review-independent-77.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
