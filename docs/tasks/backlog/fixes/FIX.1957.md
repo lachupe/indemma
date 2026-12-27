@@ -57,3 +57,7 @@ Blockers / unverified: <explicit, or none>
 ## Origin, 2026-12-26
 
 Found while counting for FIX.1936 (1936-findings.md): of 1688 concealing faces 147 draw nothing new in their own room once found; 41 of them are drawn by the neighbour, 103 have no showing face opposite (not measured), these 3 by nobody. Owner: the model drawer.
+
+## Finding 2026-12-27
+
+The three named ways (11312 east, 11319 north, 2237 south) are drawn by the house's own door leaf: no fault. Of 67 flagged found ways, 62 are shown. Left: 11594 south, 14103 south, 17932 east and 648 south, where the leaf is drawn only in the room across, which does not stand beside this one, so the player sees nothing change; 4771 north to be settled. Source: storage/topics/bugfixing-1224b (1957 notes of the worker).
