@@ -137,7 +137,8 @@ static func remember(panel: Control) -> void:
 static func bounds_of(panel: Control) -> Rect2:
 	var board: Hud = WindowPlace.hud_of(panel)
 	if board != null and board.screen != Vector2.ZERO:
-		return Rect2(Vector2.ZERO, board.screen)
+		var left: float = board.room_panel_rect().end.x
+		return Rect2(left, 0.0, board.screen.x - left, board.screen.y)
 	return panel.get_viewport_rect() if panel.is_inside_tree() else Rect2(Vector2.ZERO, Vector2(1600, 900))
 
 static func to_settings(all: Dictionary) -> Dictionary:
