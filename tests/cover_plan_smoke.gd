@@ -2300,6 +2300,7 @@ func check_bushes() -> void:
 		{"piece": "grass", "family": "grass", "light": true},
 		{"piece": "grass_large", "family": "grass_large", "light": true},
 		{"piece": "m1121_thicket_dense", "family": "thicket", "light": true},
+		{"piece": "urgent_forest_edge_thicket_dark", "family": "thicket", "light": true},
 		{"piece": "m1121_thicket_open", "family": "thicket", "light": true},
 		{"piece": "bush", "family": "bush", "light": true},
 		{"piece": "bush_small", "family": "bush"},
@@ -2365,6 +2366,10 @@ func check_bushes() -> void:
 		var limits: Array = budgets[family] as Array
 		var made: Mesh = NatureMeshes.from_scene(scene, entry)
 		foliage_check(made, piece, entry, source_box, bool(entry.get("reduced", false)), limits)
+		if piece == "urgent_forest_edge_thicket_dark":
+			check(FieldFoliage.is_field_source(path.get_file()), "the rounded dark thicket uses shared field foliage levels")
+			check(FieldFoliage.leaf_colour(entry).get_luminance() < FieldFoliage.LEAF_COLOUR.get_luminance(),
+				"the rounded thicket keeps its dark leaf tone")
 		if piece == "m1121_thicket_dense":
 			dense_meshes.append(made)
 			dense_box = source_box

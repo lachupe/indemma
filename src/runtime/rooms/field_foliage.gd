@@ -8,6 +8,9 @@ const TUSSOCK_FILE: String = "Tussock.glb"
 const LARGE_TUFT_FILE: String = "Rustic_Grass_Tuft_Large.glb"
 const THICKET_FILE: String = BushSprays.THICKET_FILE
 const THICKET_OPEN_FILE: String = BushSprays.THICKET_OPEN_FILE
+const DARK_THICKET_FILE: String = BushSprays.DARK_THICKET_FILE
+const THICKET_FILES: Array[String] = [THICKET_FILE, THICKET_OPEN_FILE, DARK_THICKET_FILE]
+const DENSE_THICKET_FILES: Array[String] = [THICKET_FILE, DARK_THICKET_FILE]
 const BUSH_FILES: Array[String] = ["Rustic_Bush_A.glb", "Rustic_Bush_B.glb", "Rustic_Bush_C.glb",
 	"Rustic_Bush_D.glb", "Rustic_Bush_E.glb", "Rustic_Bush_F.glb", "Rustic_Bush_Wide.glb", BushSprays.DOUBLE_FILE]
 
@@ -59,8 +62,7 @@ class Geometry:
 		return result
 
 static func levels(basename: String, source: Mesh, entry: Dictionary) -> Dictionary:
-	if basename != TUSSOCK_FILE and basename != LARGE_TUFT_FILE and basename != THICKET_FILE \
-		and basename != THICKET_OPEN_FILE and not basename in BUSH_FILES:
+	if not is_field_source(basename):
 		return {}
 	if source == null:
 		return {}
@@ -87,7 +89,7 @@ static func levels(basename: String, source: Mesh, entry: Dictionary) -> Diction
 			near = _fit(_grass(frame, seed, 7, 88, 3, 4, 2, 1.55, 0.030, dry, leaf, share), frame)
 		mid = _fit(_grass(frame, seed, 7, 26, 2, 2, 2, 3.24, 0.030, dry, leaf, share), frame)
 		far = _fit(_grass(frame, seed, 7, 18, 1, 2, 1, 6.85, 0.030, dry, leaf, share), frame)
-	elif basename == THICKET_FILE:
+	elif basename in DENSE_THICKET_FILES:
 		var core: Array = _crown_core(frame, seed)
 		if cards or not reduced:
 			near = _fit(_with_core(_dense_wrap(core, frame, seed, DENSE_NEAR, true, dry, leaf, share, 601), core), frame)
@@ -120,6 +122,9 @@ static func levels(basename: String, source: Mesh, entry: Dictionary) -> Diction
 static func bush_share() -> float:
 	return PlantColours.share_at(BUSH_MODEL)
 
+static func is_field_source(basename: String) -> bool:
+	return basename == TUSSOCK_FILE or basename == LARGE_TUFT_FILE or basename in THICKET_FILES or basename in BUSH_FILES
+
 static func _dry(entry: Dictionary) -> bool:
 	return entry.has("albedo")
 
@@ -128,6 +133,8 @@ static func leaf_colour(entry: Dictionary) -> Color:
 		var own: Color = Color(str(entry.get("albedo", "ffffff")))
 		var gain: float = float(entry.get("gain", 1.0))
 		return Color(own.r * gain, own.g * gain, own.b * gain, 1.0)
+	if str(entry.get("path", "")).get_file() == DARK_THICKET_FILE:
+		return Color("435238")
 	return TUSSOCK_COLOUR if str(entry.get("path", "")).get_file() == TUSSOCK_FILE else LEAF_COLOUR
 
 static func material_of(entry: Dictionary) -> StandardMaterial3D:
@@ -141,7 +148,7 @@ static func material_of(entry: Dictionary) -> StandardMaterial3D:
 	var made := MaterialLibrary.standard(colour, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.MATTE).duplicate() as StandardMaterial3D
 	made.resource_name = model
 	var file: String = path.get_file()
-	if file in BUSH_FILES or file == THICKET_FILE or file == THICKET_OPEN_FILE:
+	if file in BUSH_FILES or file in THICKET_FILES:
 		var atlas: Texture2D = MaterialLibrary.texture(LEAF_ATLAS)
 		if atlas != null:
 			made = Palette.bush_material(made, atlas, _dry(entry))

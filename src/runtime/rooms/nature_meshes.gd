@@ -197,10 +197,7 @@ const PIXELS_FROM_MIDDLE: Array[float] = [130.0, 50.0]
 const FLAT_SHARE: float = 0.5
 
 static func _is_field_source(source: String) -> bool:
-	if source == FieldFoliage.TUSSOCK_FILE or source == FieldFoliage.LARGE_TUFT_FILE \
-		or source == FieldFoliage.THICKET_FILE or source == FieldFoliage.THICKET_OPEN_FILE:
-		return true
-	return source in FieldFoliage.BUSH_FILES
+	return FieldFoliage.is_field_source(source)
 
 static func starts_reduced(entry: Dictionary) -> bool:
 	return bool(entry.get("reduced", false)) or bool(entry.get("light", false))
