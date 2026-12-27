@@ -453,10 +453,10 @@ static func rooms_around(catalogue: MapCatalogue, id: String) -> Array[AABB]:
 
 static func ways_outdoors(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
-	if catalogue == null or not catalogue.room_table.has(id) or BakedRooms.sky_would_show_behind(catalogue, id):
+	if catalogue == null or not catalogue.room_table.has(id) or OutdoorWays.sky_would_show_behind(catalogue, id):
 		return found
 	for direction: String in _WAYS:
-		if not BakedRooms.leads_outdoors(catalogue, id, direction):
+		if not OutdoorWays.leads_outdoors(catalogue, id, direction):
 			continue
 		var back: String = BakedRooms.opposite(direction)
 		var door: bool = ExitRule.map_door(TypedRead.dict(catalogue.exits_of(id), direction))

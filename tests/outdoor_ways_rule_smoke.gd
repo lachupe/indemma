@@ -65,14 +65,14 @@ func run() -> void:
 	root.add_child(lighting)
 	await process_frame
 	check(BakedRooms.deathtrap(catalogue, "8"), "room 8 is a deathtrap")
-	check(BakedRooms.leads_outdoors(catalogue, "2", "east"), "a way into a room under the sky leads outdoors")
-	check(not BakedRooms.leads_outdoors(catalogue, "3", "east"), "a way into a room under rock does not")
-	check(not BakedRooms.leads_outdoors(catalogue, "7", "east"), "a way into a deathtrap does not")
-	check(not BakedRooms.leads_outdoors(catalogue, "11", "east"), "a way into a room drawn beside this one asks for no sky")
+	check(OutdoorWays.leads_outdoors(catalogue, "2", "east"), "a way into a room under the sky leads outdoors")
+	check(not OutdoorWays.leads_outdoors(catalogue, "3", "east"), "a way into a room under rock does not")
+	check(not OutdoorWays.leads_outdoors(catalogue, "7", "east"), "a way into a deathtrap does not")
+	check(not OutdoorWays.leads_outdoors(catalogue, "11", "east"), "a way into a room drawn beside this one asks for no sky")
 
-	check(BakedRooms.look_sky(catalogue, "18") == BakedRooms.ROOFED and not BakedRooms.leads_outdoors(catalogue, "17", "east"),
+	check(BakedRooms.look_sky(catalogue, "18") == BakedRooms.ROOFED and not OutdoorWays.leads_outdoors(catalogue, "17", "east"),
 		"a way into a roofed room does not lead outdoors")
-	check(not BakedRooms.leads_outdoors(catalogue, "15", "down"), "a way down shows no sky below the floor")
+	check(not OutdoorWays.leads_outdoors(catalogue, "15", "down"), "a way down shows no sky below the floor")
 	lighting.enter(catalogue, overlay, "13", true)
 	check(shows_sky(lighting) and not lighting.outside_seen and lighting.open_sides().is_empty(),
 		"an opening upwards shows the sky and lights no plain")
@@ -84,16 +84,16 @@ func run() -> void:
 	lighting.enter(catalogue, overlay, "21", true)
 	var walled: Dictionary = lighting.current.duplicate()
 	lighting.enter(catalogue, overlay, "19", true)
-	check(WayRecords.side_concealed(catalogue, "19", "east") and not BakedRooms.leads_outdoors(catalogue, "19", "east"),
+	check(WayRecords.side_concealed(catalogue, "19", "east") and not OutdoorWays.leads_outdoors(catalogue, "19", "east"),
 		"an unfound hidden way does not lead outdoors")
 	check(not lighting.way_out and not lighting.outside_seen and lighting.open_sides().is_empty(), "no sky, plain or rain stands behind it")
 	for key: String in ["background", "zenith", "horizon", "fog_color", "ambient", "fog", "exposure"]:
 		check(lighting.current[key] == walled[key], "an unfound hidden way looks as a room with no way there: " + key)
 	catalogue.discovery = everything
-	check(BakedRooms.leads_outdoors(catalogue, "19", "east"), "and once known it leads outdoors")
+	check(OutdoorWays.leads_outdoors(catalogue, "19", "east"), "and once known it leads outdoors")
 
 	lighting.enter(catalogue, overlay, "22", true)
-	check(BakedRooms.leads_outdoors(catalogue, "22", "east") and not lighting.way_out and lighting.open_sides().is_empty(),
+	check(OutdoorWays.leads_outdoors(catalogue, "22", "east") and not lighting.way_out and lighting.open_sides().is_empty(),
 		"a room whose sky would also show behind a way deeper into the rock keeps its own sky")
 
 	lighting.enter(catalogue, overlay, "28", true)

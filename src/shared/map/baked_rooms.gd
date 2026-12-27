@@ -97,32 +97,6 @@ static func sky(catalogue: MapCatalogue, id: String) -> String:
 static func look_sky(catalogue: MapCatalogue, id: String) -> String:
 	return word(catalogue, id, "look_sky")
 
-static func leads_outdoors(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	if direction == "down" or WayRecords.side_concealed(catalogue, id, direction):
-		return false
-	var here: StringName = catalogue.layout.frame_of(id)
-	for far: String in catalogue.known_targets(id, direction):
-		if catalogue.room_table.has(far) and catalogue.layout.frame_of(far) != here and not deathtrap(catalogue, far) \
-				and look_sky(catalogue, far) == OPEN:
-			return true
-	return false
-
-static func sky_would_show_behind(catalogue: MapCatalogue, id: String) -> bool:
-	for direction: String in ["west", "north", "east", "south", "up", "down"]:
-		if WayRecords.side_concealed(catalogue, id, direction) or leads_outdoors(catalogue, id, direction):
-			continue
-		for far: String in catalogue.known_targets(id, direction):
-			if far != id and catalogue.room_table.has(far) and not stands_beside(catalogue, id, direction, far):
-				return true
-	return false
-
-static func stands_beside(catalogue: MapCatalogue, id: String, direction: String, far: String) -> bool:
-	var layout: MapLayout = catalogue.layout
-	if layout.frame_of(far) != layout.frame_of(id) or not catalogue.drawn(far) or deathtrap(catalogue, far):
-		return false
-	var side: int = Grid.SIDES.find(direction)
-	return side < 0 or (layout.beside(id, side).has(far) and absf(layout.ground.floor_gap(far, id)) < Grid.LEVEL_HEIGHT)
-
 static func roof_state(catalogue: MapCatalogue, id: String) -> String:
 	var held: BakedRooms = of(catalogue)
 	if held == null or not held.baked(catalogue) or not held.rows.knows(TABLE, "roof_state"):
