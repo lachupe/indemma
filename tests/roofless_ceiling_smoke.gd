@@ -63,7 +63,7 @@ func check_parts_left_out(window: MapWindow) -> void:
 			check(breaks >= 20, "Room %s, domed %s: the break shows the thickness of the stone along a ragged line: %d" % [id, domed, breaks])
 			var hung: int = hung_points(faces, form)
 			check(hung == 0, "Room %s, domed %s: nothing hangs under the open sky: %d" % [id, domed, hung])
-	var heap: MeshInstance3D = window.views["14"].ceiling.get_node_or_null(RoomCeiling.FALLEN_STONES)
+	var heap: MeshInstance3D = window.views["14"].ceiling.get_node_or_null("FallenStones")
 	check(heap != null, "Fallen stones lie under a stone ceiling half gone")
 	if heap != null:
 		var near: int = 0
@@ -71,7 +71,7 @@ func check_parts_left_out(window: MapWindow) -> void:
 			near += int(absf(point.x) < 4.0 or absf(point.z) < 4.0)
 		check(near == 0, "The fallen stones lie in the corners, away from where people stand: %d" % near)
 	for id: String in ["11", "12", "13"]:
-		check(window.views[id].ceiling.get_node_or_null(RoomCeiling.FALLEN_STONES) == null, "Room %s, timber, has no fallen stones" % id)
+		check(window.views[id].ceiling.get_node_or_null("FallenStones") == null, "Room %s, timber, has no fallen stones" % id)
 
 func ragged_faces(faces: PackedVector3Array) -> int:
 	var count: int = 0
@@ -88,7 +88,7 @@ func hung_points(faces: PackedVector3Array, plan: Dictionary) -> int:
 	for i: int in range(56):
 		for j: int in range(56):
 			var at := Vector2(-5.5 + 0.2 * i + 0.013, -5.5 + 0.2 * j + 0.017)
-			var roof: float = RoomCeiling.vault_at(plan, at)
+			var roof: float = RoomCeiling.dome_height(plan, at.x, at.y) if bool(plan["domed"]) else RoomCeiling.course_height(plan, at.y)
 			var covered: bool = false
 			var under: bool = false
 			for t: int in range(0, faces.size(), 3):
