@@ -309,14 +309,14 @@ func lists_alone() -> void:
 	check(verb_of(member, &"protect")["command"] == "protect gandalf" and verb_of(member, &"protect")["action"] == &"protect",
 		"Protect sends `protect gandalf`, asked of the model as a protect")
 	var marked: Array[Dictionary] = SubjectVerbs.figure({"name": "a big orc", "type": "npc"}, "orc", none, FriendRules.FRIEND, "")
-	check(read(marked).slice(5) == PackedStringArray(["(Mark as friend)", "Do not anger", "Clear mark"]),
+	check(read(marked).slice(-MARKS.size()) == PackedStringArray(["(Mark as friend)", "Do not anger", "Clear mark"]),
 		"the mark in force is off, and Clear mark takes it away: %s" % [read(marked)])
 	var watched: Array[Dictionary] = SubjectVerbs.figure({"name": "Gandalf", "type": "ally"}, "gandalf", state.bond_offers("Gandalf", true), "", "")
 	watched = SubjectVerbs.figure({"name": "Gandalf", "type": "ally"}, "gandalf", state.bond_offers("Gandalf", true), "", "", false)
 	check(read(watched) == PackedStringArray(["(Examine)", "(Tell)", "(Say)", "(Nod)", "(Follow Gandalf)", "(Stop following)", "(Protect Gandalf)", "(Group)", "(Track)"]) + MARKS,
 		"while this client observes, everything that sends or types is off; the marks stay: %s" % [read(watched)])
 	var parts: Array = SubjectVerbs.parted(member)
-	check(read(parts[0]) == read(member).slice(0, 8) and read(parts[1]) == read(member).slice(8), "the marks are the list's second part")
+	check(read(parts[0]) == read(member).slice(0, -MARKS.size()) and read(parts[1]) == read(member).slice(-MARKS.size()), "the marks are the list's second part")
 	# Things.
 	var classifier: RefCounted = SessionReaders.new().classifier()
 	var sword: Array[Dictionary] = SubjectVerbs.thing("sword")
