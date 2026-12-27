@@ -155,3 +155,7 @@ Pictures:
 ## Note 2026-12-27
 
 2026-12-27, not re-fixed: the cause is wider, FIX.1999.
+
+## Note 2026-12-27
+
+Blocked on user decision on FIX.1999 (ADR 0503 walking-disc cap 0.3 / 35% vs impenetrable undergrowth).
