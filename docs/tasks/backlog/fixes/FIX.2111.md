@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "both smokes green on main"}
+topic_plan: "self"
+fast_check: "tests/room_moves_smoke.gd"
+deep_check: "landing gate"
 ---
 
 # FIX.2111 — room_moves_smoke red and found_equivalence_smoke over its time on main after the second bake
