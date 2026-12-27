@@ -125,3 +125,7 @@ feat/orc-land-776-1226 @ 746e279b72, NEEDS BAKE. Gate red on props_smoke only (2
 ## Note 2026-12-27
 
 The user, 2026-12-27, on the palisade of the orc camps: "keep it, may be make a copy and tweak the texture a bit". The log palisade stays; the orc camps get a copy of Palisade_Run_Village with a tweaked texture. No new model, no credits.
+
+## Note 2026-12-27
+
+2026-12-27: the orc camps' palisade copy is on feat/orc-palisade-776-1227 @ 0955878322 (also carries fix/orc-two-rows-776-1226), for the package after nb2-1226. Rule: side_families.json `palisade`, by the people most of the place's rooms belong to. Side stage on the kept nb2 inputs: 48 keys, 205 runs change model, nothing else differs (Orkish Outpost with its barracks, the camp in the rolling hills 117803 to 117946). 129 ring and family tests OK. Open: landing gate, and the store push of props/meshy-orcish/Palisade_Run_Orc (2 files, on arch in mume3d-orc-depths), which the gate on the rented machine needs first.
