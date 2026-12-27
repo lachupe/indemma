@@ -51,3 +51,7 @@ Blockers / unverified: <explicit, or none>
 ## Request link 2026-12-27
 
 Found in game preview. data/overlays/layout_hand.json splits the cell between Rose Garden 116170 (west) and Fields of Hay, Barley and Oats 14337 (east). data/world/cover.json gives 116170 grass 1.0 but no cell. 14337 owns all [682,420] at crop_grain. Respect actual bounds for texture and cover props, including sheaves. Preserve room layout and nearby crops. Evidence in <storage>/trees794/live/garden.md and shots/rose_close.png.
+
+## Note 2026-12-27
+
+User: “Yes, please fix the Rose Garden too. Can we see it with proper grass between the rows? And check what the laptop says about the new bushes. Keep working! Though, this sharing of growth was also the concept - cells share, to make it less square”. Preserve shared growth and soft transitions. Keep deliberate rows and sheaves on the grain side.
