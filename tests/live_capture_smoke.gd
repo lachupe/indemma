@@ -118,6 +118,11 @@ func run() -> void:
 	var saved: Array[Dictionary] = []
 	var ctx := Contexts.new()
 	ctx.session.link = link
+	var quiet := QuietRead.new()
+	ctx.session.quiet = quiet
+	quiet.quiet = 2
+	quiet.playing = true
+	quiet.send_package = func(_package: String, _payload: Variant) -> void: pass
 	ctx.session.collector = collector
 	ctx.session.vitals = vitals
 	ctx.session._profile = func() -> Dictionary: return profile
@@ -249,6 +254,11 @@ func run() -> void:
 	# A prompt: what stands unfinished at a go-ahead; the command after it is recorded as usual.
 	link.terminal_output.emit("\n!#~ HP:Fine>", "mud", true)
 	collector.capture.command_sent("look")
+	quiet.ask("info", Callable(), AutoCommands.SOURCE_CHARACTER_SHEET, "", false, null, func() -> void: pass)
+	var read_id: String = quiet.out.get("id", "")
+	quiet.ask("stat")
+	link.package_received.emit("MMapper.Input.Reply", {"id": read_id, "text": "info", "status": "done", "complete": true, "sheet": {"mp": 107, "maxmp": 135}})
+	link.package_received.emit("Group.Update", {"id": 2, "mp": 107})
 	link.terminal_output.emit("echoed by another client\n", "user", false)
 	# The pass phrase, by every way it could come. 1: the session controller tells only that one went.
 	link.terminal_output.emit("By what name do you wish to be known? ", "mud", true)
@@ -257,6 +267,7 @@ func run() -> void:
 	# 2: a command told to the capture all the same while MUME's echo is off.
 	link.session_state_changed.emit({"echo": false})
 	collector.capture.command_sent("Hunter2-echo-off")
+	quiet.vital_request.emit("Hunter2-quiet", "score", false, false)
 	link.package_received.emit("MMapper.Char.Command", {"text": "Hunter2-in-a-package"})
 	link.session_state_changed.emit({"echo": true})
 	# 3: echo said to be on, but MUME's last words were a pass phrase prompt, with or without a go-ahead.
@@ -270,6 +281,9 @@ func run() -> void:
 	collector.capture.command_sent("tell gandalf friend")
 	all = all_lines(capture)
 	var text: String = "\n".join(all)
+	check(read_id.begins_with("sheet-") and text.count("# vital-request ") == 1 and text.count(read_id) == 2
+		and text.contains('"marked":true') and text.contains('"auto":true') and text.contains("UTC offset minutes")
+		and text.contains('gmcp Group.Update {"id":2,"mp":107}'), "paired logs identify dispatch and reply without logging a queued read")
 	check(not text.contains("Hunter2"), "no pass phrase is in the file, by any of the ways: %s" % [marks(all).filter(func(m: String) -> bool: return m.contains("Hunter2"))])
 	check(marks(all).count("> [not recorded]") == 4 and marks(all).has("> Seeker"),
 		"`> [not recorded]` stands for each, and the account's name is written: %d" % marks(all).count("> [not recorded]"))
@@ -406,7 +420,7 @@ func run() -> void:
 	check(FileAccess.get_file_as_string(quit_log).count("the last command before the quit") == 1 and QuitClock.steps() == PackedStringArray(["the live capture written"]),
 		"and the free after it writes nothing again: %s" % [QuitClock.steps()])
 	QuitClock.reset()
-	for node: Node in [capture, shipped, collector, vitals, link]:
+	for node: Node in [capture, shipped, collector, vitals, quiet, link]:
 		node.queue_free()
 	await process_frame
 	wipe(ROOT)

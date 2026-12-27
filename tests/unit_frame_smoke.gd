@@ -31,6 +31,51 @@ func worded_dying_check() -> void:
 	frame.free()
 	said.free()
 
+func pool_update_check() -> void:
+	var own := CharVitals.new()
+	var frame := UnitFrame.new()
+	var time := SessionClock.frozen_at(100.0)
+	own.clock = time.seconds
+	own.receive("Char.Name", {"name": "First"})
+	own.receive("Room.Info", {"id": 5})
+	own.receive("Char.Vitals", {"hp": 70, "maxhp": 70, "mp": 125, "maxmp": 125})
+	check(not own.needs_refresh(time.seconds()), "a missing mana pool does not force polling")
+	time.advance(9.0)
+	own.receive("Char.Vitals", {"mp": 125})
+	check(not own.needs_refresh(time.seconds()), "fresh pools suppress polling")
+	time.advance(1.0)
+	check(own.needs_refresh(time.seconds()), "a fresh moves count cannot refresh old HP")
+	own.receive("Char.Vitals", {"hp-string": "wounded", "mp-string": "tired", "mana-string": "cold", "position": "fighting"})
+	frame.show_vitals(own)
+	check(frame.hp.estimated and frame.hp.word == "Wounded" and frame.hp.figures.is_empty() and frame.hp.target < 0.5, "a combat word supersedes full HP")
+	check(frame.moves.estimated and frame.moves.target < 0.5 and frame.moves.figures.is_empty(), "tired replaces a full count")
+	check(frame.mana.estimated and "Char.Vitals at " in frame.hp.tooltip_text, "the current source and time are visible")
+	var sent: Dictionary[String, int] = own.pool_updates.duplicate()
+	own.receive("MMapper.Char.Score", {"reply": "score", "hp": 63, "maxhp": 70})
+	own.receive("Room.Info", {"id": 6})
+	own.apply_marked_vitals({"hp": 20, "maxhp": 70, "mp": 125, "maxmp": 125, "mana": 50, "maxmana": 50}, sent)
+	frame.show_vitals(own)
+	check(frame.hp.figures == "63/70" and frame.hp.word == "Fine" and "score at " in frame.hp.tooltip_text, "manual score protects HP from an older marked reply")
+	check(frame.moves.estimated and frame.moves.word == "Tired", "a pending count cannot overwrite a walk")
+	check(frame.mana.figures == "50/50" and frame.mana.word == "Full" and "marked info at " in frame.mana.tooltip_text, "an untouched pool recovers independently")
+	own.receive("Char.Vitals", {"mp": 80})
+	frame.show_vitals(own)
+	check(frame.moves.figures == "80/125" and frame.moves.word == "Rested", "a new number supersedes the previous word")
+	sent = own.pool_updates.duplicate()
+	own.receive("Room.Info", {"id": 7})
+	own.apply_marked_vitals({"mp": 81, "maxmp": 125}, sent)
+	check(own.estimated("mp") and own.needs_refresh(time.seconds()), "a late count cannot clear stale moves")
+	own.apply_marked_vitals({"mp": 80, "maxmp": 125}, own.pool_updates.duplicate())
+	check(own.figures("mp") == "80/125" and not own.needs_refresh(time.seconds()), "an unchanged fresh count restores precision")
+	own.receive("Char.Name", {"name": "Second"})
+	frame.show_vitals(own)
+	check(not frame.hp.known and not frame.moves.known and not frame.mana.known and own.pool_updates.is_empty(), "new character starts with no counts or revisions")
+	own.receive("Char.Vitals", {"hp": 12, "maxhp": 34})
+	own.clear()
+	check(own.figures("hp").is_empty() and "Char.Vitals" not in own.describe("hp"), "disconnect forgets reports and their source")
+	frame.free()
+	own.free()
+
 func old_count_check() -> void:
 	var own := CharVitals.new()
 	var frame := UnitFrame.new()
@@ -41,7 +86,7 @@ func old_count_check() -> void:
 	check(frame.moves.figures == "128/129" and not frame.moves.estimated, "a look leaves the count: %s" % frame.moves.figures)
 	own.receive("Room.Info", {"id": 2.0})
 	frame.show_vitals(own)
-	check(frame.moves.figures.is_empty() and frame.moves.estimated and frame.moves.word == "Steadfast"
+	check(frame.moves.figures.is_empty() and frame.moves.estimated and frame.moves.word == "Steadfast" and near(frame.moves.target, 0.85)
 		and RegEx.create_from_string("128 / 129 at the last count \\(\\d\\d:\\d\\d\\)").search(own.describe("mp")) != null, "after a walk the old count is not shown as current: %s %s" % [frame.moves.figures, own.describe("mp")])
 	own.receive("MMapper.Char.Score", {"mp": 101.0, "maxmp": 129.0})
 	frame.show_vitals(own)
@@ -50,7 +95,7 @@ func old_count_check() -> void:
 	own.receive("Char.Vitals", {"mp": 129.0, "mp-string": "unwearied"})
 	own.receive("Room.Info", {"id": 4.0})
 	frame.show_vitals(own)
-	check(frame.moves.figures == "129/129", "unwearied is full, so a walk that says nothing leaves it: %s" % frame.moves.figures)
+	check(frame.moves.figures.is_empty() and frame.moves.estimated and frame.moves.word == "Unwearied", "a walk ages even a full moves bar")
 	var time: Array[float] = [1000.0]
 	own.clock = func() -> float: return time[0]
 	own.receive("Char.Vitals", {"mp": 101.0, "mp-string": "tired"})
@@ -70,7 +115,7 @@ func old_count_check() -> void:
 	time[0] += CharVitals.MOVES_KEEP_SECONDS * 10.0
 	own.expire_stale_moves()
 	frame.show_vitals(own)
-	check(frame.moves.figures == "129/129", "a full count does not age: %s" % frame.moves.figures)
+	check(frame.moves.figures.is_empty() and frame.moves.estimated and frame.moves.word == "Unwearied", "a full score supersedes tired, then ages")
 	frame.free()
 	own.free()
 	var group := GroupState.new()
@@ -99,7 +144,7 @@ func old_count_check() -> void:
 	time[0] += CharVitals.MOVES_KEEP_SECONDS
 	group.expire_stale_moves()
 	GroupFrames.show_pools(bars, group.members[2], false)
-	check(bar.figures == "134/134", "a member's full count does not age: %s" % bar.figures)
+	check(bar.figures.is_empty() and bar.estimated and bar.word == "Unwearied", "a member's full count also ages")
 	for each: VitalBar in bars:
 		each.free()
 	group.free()
@@ -238,7 +283,6 @@ func run() -> void:
 	check(VitalBar.DYING_FILL.get_luminance() > VitalBar.DYING_TROUGH.get_luminance() + 0.05
 		and HudStyle.ink(null, &"text").get_luminance() > 0.6, "its fill still tells from its trough, and its text is light")
 	vitals.receive("Char.Vitals", {"hp": -3})
-	vitals.vitals.erase("hp-string")
 	frame.show_vitals(vitals)
 	check(frame.hp.dying and frame.hp.known and frame.hp.figures == "-3/44" and frame.hp.word == "Dying",
 		"below 0 hit points too, a figure rather than nothing reported: %s %s" % [frame.hp.word, frame.hp.figures])
@@ -248,6 +292,7 @@ func run() -> void:
 		"reborn in Mandos at awful: back to red")
 	worded_dying_check()
 	old_count_check()
+	pool_update_check()
 	health_scale_check()
 	vitals.receive("Char.Vitals", {"hp": 5, "hp-string": "bad"})
 	frame.show_vitals(vitals)

@@ -848,7 +848,7 @@ MMapper.Session.State {
 ```
 
 - `quiet` is the version of the quiet command MMapper runs for `MMapper.Input.Quiet`
-  (section 36); it is 1 today. It is absent from an MMapper without it, which also answers the
+  (section 36). Version 2 adds the marked character read. It is absent from an MMapper without it, which also answers the
   request with the `unsupported` error (section 23): a frontend that finds no `quiet` sends its
   command through `MMapper.Input.Command`, as before.
 - `hidden` is the version of `MMapper.Terminal.Filter` and `MMapper.Terminal.Hidden` (section
@@ -4635,6 +4635,19 @@ for all of them. It gives a frontend nothing it could not already send through
 `MMapper.Input.Command`, and less: it only takes MMapper's word for which output is the reply.
 
 ### 36.1 Request and reply
+
+With `quiet >= 2` a frontend can ask for a compact refresh with
+`MMapper.Input.Quiet {"id":"unique-request-id","text":"info","sheet":true}`.
+The core generates the formatted command and pairs the reply with its own delimiters.
+Only a complete successful matching reply can supply the optional `sheet` object on
+`MMapper.Input.Reply`. The request ID and logical text `info` remain unchanged.
+The optional text keys are `citizen` and `warFame`. Numeric keys are `playedHours`,
+`ob`, `db`, `pb`, `armour`, `wimpy`, `hp`, `maxhp`, `mana`, `maxmana`, `mp` and `maxmp`.
+Unavailable fields are absent. Keep citizenship separate from the list of welcoming towns.
+Only apply a vital together with its maximum when neither has been updated by GMCP since
+the request went out. Ordinary `info` remains the source of the full sheet and works on version 1.
+Automatic reads still wait for safe input, including the end of combat.
+
 
 ```text
 MMapper.Input.Quiet {"id":"k1","text":"prac"}
