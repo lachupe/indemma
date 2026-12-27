@@ -78,3 +78,7 @@ By reading, not run: the water setting is a second input that queues no redraw. 
 > Close it then, remove from the board.
 
 Source: coordinator session, about FIX.1481 waiting 44h. Recorded by 170d0d0e-2678-44f3-bfb9-90375a0f4328.
+
+## Closed 2026-12-27
+
+Superseded by PERF.216: main no longer paints land tiles at runtime (0148e9e49d removed src/runtime/world/land_bake.gd), so branch fix/1481-1225 patches deleted code and is not landed.
