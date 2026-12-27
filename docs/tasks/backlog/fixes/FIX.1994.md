@@ -16,7 +16,7 @@ branch: "claude/mapedit-homestead-1227-52a89e"
 worktree: "mapedit-homestead-1227-52a89e"
 assignment: {"session": "d0b81525-ae09-41a5-8f2f-9af3ea661568", "name": "Homestead mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-homestead-1227-52a89e", "branch": "claude/mapedit-homestead-1227-52a89e", "started": "2026-12-27T08:23:27Z"}
 implementers: ["Homestead mapedits", "d0b81525-ae09-41a5-8f2f-9af3ea661568"]
-review: {"reviewer": "indemma-reviewer subagent", "model": "claude-sonnet-5-6", "day": "2026-12-27", "sha": "79b03fa24b", "verdict": "land", "check": ["test_beorning_walls.py", "test_folk_people.py"], "remaining": "Needs the bake; then faces at 9547 and 9569", "source": "subagent review report, Homestead mapedits session 2026-12-27", "topic": {}, "recorded_by": "d0b81525-ae09-41a5-8f2f-9af3ea661568"}
+review: {"reviewer": "indemma-reviewer subagent", "model": "claude-sonnet-5-6", "day": "2026-12-27", "sha": "34ae7a2051", "verdict": "land", "check": ["test_beorning_walls.py", "test_folk_people.py"], "remaining": "The bake, then the walls inside 9547 and 9569", "source": "subagent split review at 22877bd8df; 34ae7a2051 adds only the tool-written stand-in rows", "topic": {}, "recorded_by": "d0b81525-ae09-41a5-8f2f-9af3ea661568"}
 ---
 
 # FIX.1994 — Ingrove house panels show old surfaces and gaps
@@ -227,3 +227,15 @@ Cause: the builder-people step took 'mannish' from a room reading over the site'
 ## House kit 2026-12-27
 
 House kit (Rivendell) lead: no collision, keep the general ADR 0568 rule. After merging nb3, check the roof and shell of 17287, a fitted cottage there (tools/place_by_hand/housekit-trail-1226.json).
+
+## Independent review 2026-12-27 · 34ae7a2051 · indemma-reviewer subagent
+
+- reviewer: indemma-reviewer subagent
+- model: claude-sonnet-5-6
+- day: 2026-12-27
+- sha: 34ae7a2051
+- verdict: land
+- check: test_beorning_walls.py, test_folk_people.py
+- remaining: The bake, then the walls inside 9547 and 9569
+- source: subagent split review at 22877bd8df; 34ae7a2051 adds only the tool-written stand-in rows
+- recorded_by: d0b81525-ae09-41a5-8f2f-9af3ea661568
