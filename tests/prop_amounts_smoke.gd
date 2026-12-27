@@ -126,6 +126,21 @@ func check_stated_numbers_of_arranged_kinds() -> void:
 	check(set_out[0] == 2, "Two benches the words set along the walls stand as that set, not doubled: %d" % set_out[0])
 	check(single[0] == 1, "A bench with no number stands one: %d" % single[0])
 
+func check_a_further_piece_keeps_out_of_the_way() -> void:
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.id = "1"
+	var half: float = Grid.SIZE / 2
+	RoomArea.keep(view, ActiveArea.inside(Rect2(-half, -half, Grid.SIZE, Grid.SIZE), [Vector3(-half, 0.0, 0.0)] as Array[Vector3]))
+	var spec: Dictionary = {"place": "quadrant", "footprint": 0.5}
+	var on_way: Dictionary = {"position": Vector3(-4.0, 0.0, 0.0), "yaw": 0.0, "side": -1}
+	var off_way: Dictionary = {"position": Vector3(-4.0, 0.0, 5.0), "yaw": 0.0, "side": -1}
+	var further: Dictionary = spec.merged({PropAmounts.KEEPS_WAYS: true})
+	check(PropSlots.usable(view, on_way, spec, [] as Array[Vector3]) and not PropSlots.usable(view, on_way, further, [] as Array[Vector3]),
+		"A further piece of a counted item stands in no way, also indoors")
+	check(PropSlots.usable(view, off_way, further, [] as Array[Vector3]), "and stands beside the way")
+	view.free()
+
 func run() -> void:
 	check(RoomProps.load_rules(), "The prop rules load: " + RoomProps.error)
 	var counted := func(n: int) -> Dictionary: return PiecePlacer.amount(PiecePlacer.COUNTED, n)
@@ -210,5 +225,6 @@ func run() -> void:
 	check(troughs[0] == 3 and boulders[0] == 7 and troughs[1].is_empty(),
 		"Three troughs and seven boulders the words count stand exactly so, none unplaced: %d, %d" % [troughs[0], boulders[0]])
 	check_stated_numbers_of_arranged_kinds()
+	check_a_further_piece_keeps_out_of_the_way()
 	check_cave_pocket_and_fates()
 	end_test(1 if failed else 0)

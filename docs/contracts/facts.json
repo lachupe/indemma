@@ -7214,7 +7214,7 @@
   },
   {
    "id": "prop.pieces",
-   "sees": "how many pieces one item of a room's props stands as: a stated number (n of 2 or more) is exactly that many for every kind, also one the words could set along the walls; where the arranger places a set (prop.arrangement) the copies up to the set's size are part of that set and the rest take places of their own, where it declines each takes a place of its own",
+   "sees": "how many pieces one item of a room's props stands as: a stated number (n of 2 or more) is exactly that many for every kind, also one the words could set along the walls; where the arranger places a set (prop.arrangement) the copies up to the set's size are part of that set and the rest take places of their own, where it declines each takes a place of its own; a further piece of a counted item stands in no way, also indoors",
    "stage": "runtime props",
    "owner": "src/runtime/rooms/prop_amounts.gd:expand",
    "record": "",

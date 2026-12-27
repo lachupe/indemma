@@ -2,6 +2,7 @@ class_name PropAmounts
 extends RefCounted
 
 const DIAL_END: String = "dial_end"
+const KEEPS_WAYS: String = "keeps_ways"
 const HASH_STEPS: float = 16777215.0
 const HASH_INDEX_BITS: int = 24
 const HASH_INDEX_MASK: int = (1 << HASH_INDEX_BITS) - 1
