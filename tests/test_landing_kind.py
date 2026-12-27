@@ -142,11 +142,11 @@ class LandShParity(unittest.TestCase):
 
 class Board(unittest.TestCase):
     def board(self, kinds: dict[str, str]) -> dict:
-        sha = "a" * 40
+        shas = {name: "abcdef"[n] * 40 for n, name in enumerate(kinds)}
         events = [{"at": "2026-12-09T10:00:00Z", "machine": "one", "kind": "message", "id": f"r{n}", "request": True,
-                   "to": "coordinator", "text": f"PLEASE LAND {name} @ {sha}"} for n, name in enumerate(kinds)]
+                   "to": "coordinator", "text": f"PLEASE LAND {name} @ {shas[name]}"} for n, name in enumerate(kinds)]
         return {"main": "abc", "notes": [], "records": [], "goals": "", "bake_track": "", "events": events,
-                "branches": [{"name": name, "sha": sha, "committed": 0} for name in kinds],
+                "branches": [{"name": name, "sha": shas[name], "committed": 0} for name in kinds],
                 "machines": [{"machine": "one", "at": "2026-12-09T11:59:00Z", "sessions": [], "jobs": []}],
                 "landing_kinds": {name: landing_kind.decide(rows(path), "", bake_inputs) for name, path in kinds.items()}}
 
@@ -162,7 +162,7 @@ class Board(unittest.TestCase):
                                  "feat/d": f"full bake (maybe) · bake window {window}"})
         text = status_board.render(data, NOW)
         self.assertIn(f"waiting for a bake (the next bake window: {window}): 2", text)
-        self.assertIn("handed over fix/c @ aaaaaaaaaa [needs bake", text)
+        self.assertIn("handed over fix/c @ cccccccccc [needs bake", text)
         page = status_page.landing_queue(data, NOW)
         self.assertIn(f"window {window}", page)
         self.assertLess(page.index("fix/b"), page.index('id="bake-queue"'))
