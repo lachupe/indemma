@@ -15,7 +15,7 @@ LAND_FILES = (
     "massifs.var", "sea_mask.bin", "sea_mask.var", "side_banks.var", "surface.json", "surface.var", "surface_mask.bin",
     "water.bin", "water.json", "water.var", "water_sheet.bin", "world.json", "world.var",
 )
-BASE_INPUTS = ("room", "exit", "cell", "entry", "people", "props_room", "layout_room", "layout_space", "layout_stair", "land_answer", "shell_room")
+BASE_INPUTS = ("room", "exit", "cell", "entry", "people", "props_room", "layout_room", "layout_space", "layout_stair", "land_answer", "shell_room", "shell_frame")
 
 
 class Refused(ValueError):

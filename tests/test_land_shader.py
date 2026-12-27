@@ -17,7 +17,9 @@ import shader_inputs as si  # noqa: E402
 FOLDER = "src/runtime/world/shaders/"
 ENTRIES = (FOLDER + "land.gdshader", FOLDER + "land_lit.gdshader")
 NEAR = (FOLDER + "land_near.gdshaderinc", FOLDER + "land_light.gdshaderinc", FOLDER + "land_shell.gdshaderinc")
-EXEMPT_LOOPS = ("k = first; k < first + held", "k = -1; k < 4")
+OWN_COUNT = ("in_land_cut", "room_covers")
+ELEVATIONS = (-9.2, -4.6, 0.0, 4.6, 9.2)
+FOR = re.compile(r"for \(int (\w+) = ([^;]*); \1 (<=|>=|<|>) ([^;]*); \1(\+\+|--)\)")
 
 
 def text_of(path):
@@ -45,14 +47,49 @@ class Inputs(unittest.TestCase):
             self.assertEqual(got, {"rd": (14, 14), "mobile": (14, 14), "compatibility": (13, 13)}, shader)
 
 
+def near_loops(shader, family):
+    defines = {}
+    code = si.preprocess(os.path.join(ROOT, shader), defines, family)
+    held = {name: int(value) for name, value in re.findall(r"const int (\w+) = (\d+);", code)}
+    uniforms = set(re.findall(r"uniform\s+(?:(?:highp|mediump|lowp)\s+)?\w+\s+(\w+)", code))
+    functions = si.functions_of(code)
+    near = set().union(*(si.defined_in(os.path.join(ROOT, path)) for path in NEAR))
+    loops = []
+    for function in sorted(near & set(functions)):
+        if function in OWN_COUNT:
+            continue
+        body = re.sub(r"[A-Za-z_]\w*", lambda m: defines.get(m[0]) or m[0], functions[function])
+        found = FOR.findall(body)
+        if len(found) != len(re.findall(r"\b(?:for|while)\b", body)):
+            raise ValueError("a loop of %s has a form this test cannot count" % function)
+        loops += [(function, loop) for loop in found]
+    return loops, uniforms, held
+
+
+def turns(loop, values):
+    _name, start, compare, end, step = loop
+    first, last = (eval(text, {"__builtins__": {}, "int": int, "min": min, "max": max}, values) for text in (start, end))
+    span = last - first if step == "++" else first - last
+    return max(0, span + (1 if compare in ("<=", ">=") else 0))
+
+
 class Reads(unittest.TestCase):
-    def test_no_texture_call_stands_in_the_near_land_and_every_loop_keeps_its_bound(self):
-        near = text_of(NEAR[0])
-        self.assertEqual(re.findall(r"(?<![A-Za-z_])texture\(", near), [])
-        for path in NEAR:
-            for loop in re.findall(r"for \(([^)]*)\)", text_of(path)):
-                if not any(known in loop for known in EXEMPT_LOOPS):
-                    self.assertIn("KEEP_LOOP", loop, "%s: for (%s)" % (path, loop))
+    def test_no_texture_call_stands_in_the_near_land(self):
+        self.assertEqual(re.findall(r"(?<![A-Za-z_])texture\(", text_of(NEAR[0])), [])
+
+
+class Loops(unittest.TestCase):
+    def test_every_near_loop_turns_as_often_at_any_elevation_and_reads_a_uniform_the_compiler_cannot_unroll(self):
+        for shader in ENTRIES:
+            for family in si.FAMILIES:
+                loops, uniforms, held = near_loops(shader, family)
+                self.assertTrue(loops)
+                for function, loop in loops:
+                    with self.subTest(shader=shader, family=family, function=function, loop=loop):
+                        self.assertTrue(uniforms & set(re.findall(r"[A-Za-z_]\w*", loop[1] + " " + loop[3])))
+                        counts = {turns(loop, dict(held, cover_level=level, cover_strength=known)) for level in ELEVATIONS for known in (0.0, 1.0)}
+                        self.assertEqual(len(counts), 1, counts)
+                        self.assertGreater(min(counts), 1)
 
 
 class Forbid(unittest.TestCase):

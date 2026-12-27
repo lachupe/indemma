@@ -42,6 +42,7 @@ const MINIMAP_IDS: int = 1000
 const WALK_TO_ROOM: int = 1
 const ROOM_DETAILS: int = 2
 const COPY_ROOM_ID: int = 3
+const LOOK_FOR_TRACKS: int = 4
 var _minimap_actions: Array = []
 var _submenu_actions: Array = []
 var _view_submenu: PopupMenu = null
@@ -244,6 +245,8 @@ func start_room_menu(id: String) -> void:
 	popup.add_separator(catalogue.room_table.name_of(id).left(70))
 	popup.add_item("DEATHTRAP — entry blocked" if BakedRooms.deathtrap(catalogue, id) else "Go to this room", 0)
 	popup.set_item_disabled(1, BakedRooms.deathtrap(catalogue, id))
+	if id == ports.body_view.body_room and ports.session.gate != null and ports.session.gate.driving():
+		popup.add_item("Look for tracks", LOOK_FOR_TRACKS)
 
 ## Shows the room menu at a point of the window.
 func pop_room_menu(point: Vector2) -> void:
@@ -270,6 +273,10 @@ func on_context_item(id: int) -> void:
 			DisplayServer.clipboard_set(target)
 			if ports != null and ports.ui != null and ports.ui.console != null:
 				ports.ui.console.write_reply("Copied room #" + target)
+	elif id == LOOK_FOR_TRACKS:
+		popup.hide()
+		if commands != null:
+			commands.run_bound("track")
 	elif id >= MINIMAP_IDS:
 		popup.hide()
 		if id - MINIMAP_IDS < _minimap_actions.size():
