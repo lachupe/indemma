@@ -138,6 +138,7 @@ func run() -> void:
 	the_states()
 	a_refusal_learnt()
 	the_skills()
+	on_the_quick_bar()
 	await from_the_stats()
 	out_of_the_game()
 	hud.queue_free()
@@ -304,6 +305,73 @@ func the_skills() -> void:
 	say(Protocol.MMAPPER_CHAR_SKILLS, {"rows": [{"name": "bash", "knowledge": "Fair"}], "paged": true, "complete": false})
 	check(shown().has("Bash") and shown().has("Pick ?"), "a table the pager cut: what it lacks is not known, not absent: %s" % [shown()])
 
+func on_the_quick_bar() -> void:
+	var quick: QuickButtons = hud.quick
+	quick.run = func(command: String, _values: Dictionary) -> void:
+		record(command)
+		model.line_sent(command)
+	say(Protocol.MMAPPER_CHAR_SKILLS, {"rows": [{"name": "bash", "knowledge": "Fair"}], "complete": true})
+	enter("90", {"south": {"flags": ["EXIT"], "door_flags": []}}, {"s": {}})
+	check(quick.labels().is_empty(), "no door, no door button on the bar: %s" % [quick.labels()])
+	sent.clear()
+	enter("110", GATE, {"e": {"name": "gate", "flags": ["closed"]}})
+	check(quick.labels() == ["Open gate · e", "Call", "Lock gate · e"], "a shut gate with no guard by: %s" % [quick.labels()])
+	chars.apply_set([{"id": 40, "name": "a tall guard", "type": "npc"}])
+	look()
+	check(quick.labels() == ["Open gate · e", "Say open", "Lock gate · e"], "a guard by: Say open in place of Call: %s" % [quick.labels()])
+	check(sent.is_empty(), "the offers send nothing: %s" % [sent])
+	quick.advance(QuickButtons.TAKEOVER_REST + 0.1)
+	for label: String in ["Open gate · e", "Say open"]:
+		quick.press_number(quick.entry_of(label).number)
+	check(sent == ["open gate east", "say open"], "the numbers Alt+1 to Alt+6 press send them: %s" % [sent])
+	chars.apply_set([])
+	say(Protocol.ROOM_UPDATE_EXITS, {"e": {"name": "gate", "flags": []}})
+	check(quick.labels() == ["Close gate · e"], "an open gate: Close alone: %s" % [quick.labels()])
+	say(Protocol.ROOM_UPDATE_EXITS, {"e": {"name": "gate", "flags": ["closed"]}})
+	model.refused_event({"action": "open", "dir": "e", "reason": "door-locked", "text": LOCKED_LINE})
+	look()
+	check(quick.labels() == ["Unlock gate · e", "Call"], "MUME said it is locked, no pick known: %s" % [quick.labels()])
+	say(Protocol.MMAPPER_CHAR_SKILLS, {"rows": [{"name": "pick", "knowledge": "Fair"}, {"name": "escape", "knowledge": "Fair"}], "complete": true})
+	model.refused_event({"action": "open", "dir": "e", "reason": "door-locked", "text": LOCKED_LINE})
+	look()
+	check(quick.labels() == ["Unlock gate · e", "Call", "Pick gate · e"], "with the skill, Pick too: %s" % [quick.labels()])
+	quick.press("Unlock gate · e")
+	look()
+	check("Open gate · e" in quick.labels() and "Unlock gate · e" not in quick.labels(), "Unlock sent: Open is offered again: %s" % [quick.labels()])
+	quick.put("Call", "tell Sam come", QuickButtons.PRIORITY_USUAL)
+	enter("111", BARE, {"s": {"flags": ["closed"]}})
+	check(quick.labels() == ["Call", "Open exit · s", "Lock exit · s"] and quick.entry_of("Call").command == "tell Sam come",
+		"an unnamed door is `exit`, and the player's own button of a name stays his: %s" % [quick.labels()])
+	for index: int in range(QuickButtons.MOST - 1):
+		quick.put("Own%d" % index, "look", QuickButtons.PRIORITY_USUAL)
+	look()
+	check(quick.labels().size() == QuickButtons.MOST and "Open exit · s" not in quick.labels(), "a bar full of the player's buttons keeps them: %s" % [quick.labels()])
+	for index: int in range(QuickButtons.MOST - 1):
+		quick.take("Own%d" % index)
+	quick.take("Call")
+	look()
+	check(quick.labels() == ["Open exit · s", "Call", "Lock exit · s"], "and the door's return when there is room: %s" % [quick.labels()])
+	var vars: Array[String] = ["gate e"]
+	enter("90", {"south": {"flags": ["EXIT"], "door_flags": []}}, {"s": {}})
+	row.read_explicit = func() -> String: return vars[0]
+	look()
+	check(quick.labels().is_empty(), "a door only named by $door is not here, and is not offered: %s" % [quick.labels()])
+	row.read_explicit = Callable()
+	chars.apply_set([{"id": 41, "name": "an orc", "type": "npc", "fighting": "you"}])
+	say(Protocol.CHAR_VITALS, {"opponent": "an orc", "opponent-hits": "fine", "position": "fighting"})
+	check(quick.labels() == ["Escape"], "attacked, with the skill: Escape: %s" % [quick.labels()])
+	var switch := PkSwitch.new()
+	hud.bind_pk(switch)
+	switch.set_manual(true)
+	check(quick.labels().is_empty(), "PK on: nothing the client worked out is offered: %s" % [quick.labels()])
+	switch.set_manual(false)
+	check(quick.labels() == ["Escape"], "PK off: it is back: %s" % [quick.labels()])
+	chars.apply_set([])
+	say(Protocol.CHAR_VITALS, {"opponent": null, "position": "standing"})
+	check(quick.labels().is_empty(), "the fight over, Escape is gone: %s" % [quick.labels()])
+	enter("100", GATE, {"e": {"name": "gate", "flags": ["closed"]}})
+	sent.clear()
+
 func from_the_stats() -> void:
 	for width: int in [1366, 1600]:
 		root.size = Vector2i(width, 900 if width == 1600 else 768)
@@ -324,6 +392,7 @@ func out_of_the_game() -> void:
 	sent.clear()
 	playing = false
 	look()
+	check(hud.quick.labels().is_empty(), "out of the game no door button is left on the bar")
 	check(not row.visible and not row.press("open") and not row.press_place(0) and sent.is_empty(), "out of the game: no row, and nothing sent")
 	playing = true
 	look()

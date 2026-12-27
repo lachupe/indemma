@@ -67,6 +67,13 @@ func hurt() -> Array[String]:
 			out.append(label)
 	return out
 
+func hit() -> Array[String]:
+	var out: Array[String] = []
+	for label: String in quick.labels():
+		if label.ends_with("· hit"):
+			out.append(label)
+	return out
+
 func run_rescue(args: String) -> Array[String]:
 	sent.clear()
 	bar.pending.clear()
@@ -165,6 +172,7 @@ func manual_toggle_and_helpers() -> void:
 	check(hud.pk_pill.tooltip_text == PkPill.TOOLTIP_MANUAL, "manual PK pill shows manual tooltip: %s" % hud.pk_pill.tooltip_text)
 	check(not dialogs.track_pill.visible, "PK on: TrackPill pursue helper is suppressed")
 	check(not bar.save.visible and bar.saving.is_empty(), "PK on: Save button hidden and candidate cleared")
+	check(bar.fought.is_empty() and hit().is_empty(), "PK on: a member merely hit is not offered: %s" % [quick.labels()])
 	check(hurt().is_empty() and asked().is_empty(), "PK on: hurt and asked quick buttons cleared: %s" % [quick.labels()])
 	check(run_rescue("worst") == ["rescue"], "PK on: #rescue worst falls back to bare rescue: %s" % [sent])
 	heard("Sam says 'resc'")
@@ -217,6 +225,17 @@ func player_fight_auto_switch() -> void:
 	say("Char.Vitals", {"opponent": "", "opponent-hits": "", "buffer": ""})
 	check(not pk.auto and not pk.active(), "clearing Char.Vitals opponent turns PK auto off")
 
+	say("Group.Update", {"id": M_SAM, "hp-string": "fine"})
+	check(hit() == ["Rescue Sam · hit"], "a member hit by a creature is offered with PK off: %s" % [quick.labels()])
+	pk.run_command("on")
+	check(hit().is_empty() and bar.fought.is_empty(), "#pk on takes the hit offer away: %s" % [quick.labels()])
+	pk.run_command("off")
+	check(hit() == ["Rescue Sam · hit"], "#pk off brings it back: %s" % [quick.labels()])
+	say("Room.Chars.Update", {"id": ORC, "fighting": null})
+	say("Room.Chars.Update", {"id": GRISH, "fighting": SAM})
+	check(not pk.active() and hit().is_empty(), "a member hit by an enemy player is a player fight: no offer: %s" % [quick.labels()])
+	say("Room.Chars.Update", {"id": GRISH, "fighting": null})
+
 	pk.set_manual(true)
 	pk.forget()
 	check(not pk.active() and not hud.pk_pill.visible, "forget clears PK switch state")
@@ -250,7 +269,7 @@ func session_built_and_dropped() -> Dictionary[String, WeakRef]:
 	screen.add_child(texts)
 	await settle(2)
 	var registered: Array[StringName] = readers.pk_switch.registered_features()
-	check(registered.size() == 3, "the session's HUD registers its three PK features: %s" % [registered])
+	check(registered.size() == 4, "the session's HUD registers its four PK features: %s" % [registered])
 	for feature: StringName in readers.pk_switch.features:
 		check(PkSwitch.holds_nothing(readers.pk_switch.features[feature]), "%s registers a plain method" % feature)
 	var held: Dictionary[String, WeakRef] = {

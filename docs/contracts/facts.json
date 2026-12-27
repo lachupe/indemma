@@ -15485,6 +15485,7 @@
     "src/runtime/app/session_controller.gd",
     "src/runtime/app/camera_controller.gd",
     "src/runtime/hud/rescue_offers.gd",
+    "src/runtime/hud/context_offers.gd",
     "src/runtime/hud/slots_page.gd"
    ],
    "mirrors": [],
@@ -17208,8 +17209,28 @@
    "state": "settled"
   },
   {
+   "id": "hud.context_offers",
+   "sees": "the door and Escape buttons on the quick action bar: for the door row's current door what fits its state (DoorRow.offered(): shut Open, Lock and Call or Say open; locked Unlock, Call or Say open, and Pick where known; open Close), and Escape while attacked with the skill known; below the player's own buttons in priority (Escape above), never in place of a button of the same name, gone with the door, the fight or the game; none while session.pk_switch is active; nothing is sent without the press",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/context_offers.gd:wanted",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/smart_panel.gd",
+    "src/runtime/hud/hud.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/door_row_smoke.gd",
+    "tests/pk_switch_smoke.gd"
+   ],
+   "drawn_check": "tests/door_row_smoke.gd on_the_quick_bar() (the labels as the quick action bar stands them, and what their numbers send)",
+   "ticket": "FEAT.798",
+   "state": "settled"
+  },
+  {
    "id": "hud.rescue_offers",
-   "sees": "the two rescue buttons on the quick action bar: 'Rescue X · asked' for the room's ally whom a heard rescue call names (a group member's or a same-side player's in the room 'resc', 'rescue me', or a member's 'resc Tipp'), standing the banner's seconds, and 'Rescue X · hurt' for Save's pick (TargetBar.saving while Save shows); a click runs #rescue WORD or #rescue worst, which share the rescue's one wait for MUME's answer; nothing is sent without the click; suppressed and cleared while session.pk_switch is active, and #rescue worst falls back to bare rescue",
+   "sees": "the three rescue buttons on the quick action bar: 'Rescue X · asked' for the room's ally whom a heard rescue call names (a group member's or a same-side player's in the room 'resc', 'rescue me', or a member's 'resc Tipp'), standing the banner's seconds, and 'Rescue X · hurt' for Save's pick (TargetBar.saving while Save shows), and 'Rescue X · hit' for a group member someone is fighting who is neither of those (TargetBar.fought, from GroupState.fought(); never a creature of the group, never one a player attacks); a click runs #rescue WORD or #rescue worst, which share the rescue's one wait for MUME's answer; nothing is sent without the click; suppressed and cleared while session.pk_switch is active, and #rescue worst falls back to bare rescue",
    "stage": "game runtime",
    "owner": "src/runtime/hud/rescue_offers.gd:asked",
    "record": "data/ui/group_calls.json calls[].names",
@@ -17237,6 +17258,7 @@
    "readers": [
     "src/runtime/hud/target_bar.gd",
     "src/runtime/hud/rescue_offers.gd",
+    "src/runtime/hud/context_offers.gd",
     "src/runtime/hud/text_dialogs.gd",
     "src/runtime/hud/pk_pill.gd",
     "src/runtime/app/command_runner.gd"

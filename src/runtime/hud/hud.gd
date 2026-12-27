@@ -879,6 +879,7 @@ func bind_pk(switch: PkSwitch) -> void:
 		pk_pill.bind(switch)
 	target.bind_pk(switch)
 	group_calls().offers.bind_pk(switch, self)
+	smart.bar_offers.bind_pk(switch, self)
 
 func add_popup(panel: Control, blocking: bool = false) -> void:
 	ensure_popup_layer()

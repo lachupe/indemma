@@ -220,10 +220,10 @@
       "id": "the_action_panel",
       "chapter": "playing",
       "headline": "The quick action bar",
-      "footer": "The game offers quick actions based on the context: call and say open next to doors, rescue a friend in a fight, flee or escape in combat. Alt+1 to Alt+6 run them; Ctrl/Alt + keypad opens or closes doors.",
+      "footer": "The game offers quick actions based on the context: call and say open next to doors, rescue a friend in a fight, flee or escape in combat. Alt+1 to Alt+6 press the numbered buttons, Space flees; Ctrl/Alt + keypad opens or closes doors.",
       "body": [
-        "Contextual buttons appear above your slots for what you can do right now, with keys Alt+1 to Alt+6",
-        "Next to doors: Open, Close, Call, Say open, Lock, Pick; in a fight: Rescue a friend, Flee, Escape",
+        "Contextual buttons appear above your slots for what you can do right now, each with its key, Alt+1 to Alt+6",
+        "Next to doors: Open, Close, Call, Say open, Lock, and Pick if you know it; in a fight: Rescue a friend, Escape if you know it, and Flee on the fight line",
         "#quick NAME=COMMAND adds a button of your own (#button puts one on the action bar)"
       ],
       "picture": "res://assets/guide/doors.webp"

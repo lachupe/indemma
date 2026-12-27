@@ -40,6 +40,7 @@ var save := Button.new()
 var assist := Button.new()
 var saving: Dictionary = {}
 var _saving_since: float = 0.0
+var fought: Dictionary = {}
 var _hud: Hud
 var buffer := Button.new()
 var pending: Dictionary = {}
@@ -341,6 +342,17 @@ func save_candidate() -> Dictionary:
 	saving = first
 	return saving
 
+func fought_candidate() -> Dictionary:
+	var kept: Dictionary = {}
+	if not pk_active() and group != null and targets != null and targets.chars != null:
+		for one: Dictionary in group.fought(targets.chars, buffer_name()):
+			if bool(one["follower"]) or int(one["id"]) == int(saving.get("id", 0)) or GroupState.fought_by_player(targets.chars, int(one["occupant"])):
+				continue
+			if kept.is_empty() or (int(one["id"]) == int(fought.get("id", 0)) and int(one["rank"]) == int(kept["rank"])):
+				kept = one
+	fought = kept
+	return fought
+
 func press_save() -> void:
 	var playing: bool = gate != null and gate.playing()
 	if not playing:
@@ -577,6 +589,10 @@ func refresh() -> void:
 	var save_key: String = key_of(&"save")
 	var look_key: String = key_of(LOOK)
 	var dying: Dictionary = save_candidate() if playing else {}
+	if playing:
+		fought_candidate()
+	else:
+		fought = {}
 	var save_text: String = "%s %s" % [SAVE_TEXT, dying["title"]] if not dying.is_empty() else ""
 	var flee_answer: Dictionary = answer_of(&"flee") if playing else {}
 	var flee_alpha: float = 1.0 if bool(flee_answer.get("held", false)) else minf(1.0, maxf(ActionNotice.alpha_of(flee_answer), ActionNotice.USELESS_ALPHA))

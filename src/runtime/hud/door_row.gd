@@ -3,17 +3,17 @@ extends PanelContainer
 
 
 const ACTIONS: Array[Dictionary] = [
-	{"key": "open", "text": "Open", "send": "open $door $dir", "action": "door.open"},
-	{"key": "close", "text": "Close", "send": "close $door $dir", "action": "door.close"},
-	{"key": "unlock", "text": "Unlock", "send": "unlock $door $dir", "action": "door.unlock"},
-	{"key": "lock", "text": "Lock", "send": "lock $door $dir", "action": "door.lock"},
+	{"key": "open", "text": "Open", "send": "open $door $dir", "action": "door.open", "offered": "closed unknown"},
+	{"key": "close", "text": "Close", "send": "close $door $dir", "action": "door.close", "offered": "open"},
+	{"key": "unlock", "text": "Unlock", "send": "unlock $door $dir", "action": "door.unlock", "offered": "locked"},
+	{"key": "lock", "text": "Lock", "send": "lock $door $dir", "action": "door.lock", "offered": "closed"},
 	{"key": "bash", "text": "Bash", "send": "bash $door $dir", "action": "door.bash", "requires": [{"skill": "bash"}]},
 	{"key": "break", "text": "Break", "send": "cast 'break door' $door $dir", "action": "door.break", "requires": [{"spell": "break door"}]},
-	{"key": "pick", "text": "Pick", "send": "pick $door $dir", "action": "door.pick", "requires": [{"skill": ["pick", "pick lock"]}]},
+	{"key": "pick", "text": "Pick", "send": "pick $door $dir", "action": "door.pick", "offered": "locked", "requires": [{"skill": ["pick", "pick lock"]}]},
 	{"key": "block", "text": "Block", "send": "cast 'block door' $door $dir", "action": "door.block", "requires": [{"spell": "block door"}]},
 	{"key": "knock", "text": "Knock", "send": "knock $door $dir", "action": "door.knock"},
-	{"key": "call", "text": "Call", "send": "call", "action": "door.call", "side": "outside"},
-	{"key": "say_open", "text": "Say open", "send": "say open", "action": "door.say_open", "side": "inside"},
+	{"key": "call", "text": "Call", "send": "call", "action": "door.call", "offered": "closed unknown locked", "side": "outside"},
+	{"key": "say_open", "text": "Say open", "send": "say open", "action": "door.say_open", "offered": "closed unknown locked", "side": "inside"},
 ]
 const KEY_ACTIONS: Dictionary[String, StringName] = {"open": &"door.open.current", "close": &"door.close.current",
 	"unlock": &"door.unlock", "lock": &"door.lock", "bash": &"door.bash", "break": &"door.break", "pick": &"door.pick",
@@ -234,6 +234,25 @@ func state_of(one: Dictionary) -> String:
 		return state
 	return str(REFUSED_STATES.get(str(found.get("refused", "")), LEARNT_STATES.get(str(found.get("rule", "")), state)))
 
+func offered() -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	var one: Dictionary = door() if playing() and model != null else {}
+	if one.is_empty() or one not in doors():
+		return found
+	var state: String = state_of(one)
+	for action: Dictionary in ACTIONS:
+		var key: String = action["key"]
+		if state not in str(action.get("offered", "")).split(" ") or needed(action) != ActionFacts.YES or not stands_at(action, one):
+			continue
+		var answer: Dictionary = model.state_of(StringName(str(action["action"])), null, about(str(action["action"]), str(one["dir"])))
+		if str(answer["status"]) != ActionModel.AVAILABLE:
+			continue
+		var label: String = str(action["text"])
+		if not action.has("side"):
+			label = "%s %s · %s" % [label, word_of(one), _direction_letters.get(str(one["dir"]), str(one["dir"]))]
+		found.append({"key": key, "label": label, "command": command_of(key)})
+	return found
+
 func learnt_states() -> Dictionary:
 	var found: Dictionary = {}
 	for one: Dictionary in doors():
@@ -263,8 +282,8 @@ func press(key: String) -> bool:
 	if went != null and not bool(went):
 		return false
 	sends += 1
-	if key in ["unlock", "pick", "break", "bash"] and model != null:
-		model.forget_refusal("door.open")
+	if model != null:
+		model.note_door_dealt_with(line)
 	_shown = ""
 	return true
 

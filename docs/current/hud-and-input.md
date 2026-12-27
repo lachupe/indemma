@@ -89,6 +89,14 @@ that order undrawn (`QuickButtons.fit()`, asked by `Hud.fit_fight_row()`); nothi
 go when the link drops or the character leaves the game (`SessionController.forget_features()`); the node counts their
 time itself, so nothing fires afterwards (`tests/quick_buttons_smoke.gd`).
 
+The bar also holds what the moment offers (FEAT.798), each with its number and gone when its reason is. `RescueOffers`: "Rescue NAME · asked"
+(priority 9), "· hurt" (8) and "· hit" (7), the last for a group member someone fights who is neither hurt nor asking; the
+one offered stays while he is fought, a creature of the group is left out, and so is one a player attacks. `ContextOffers`:
+Escape (6) while attacked with the skill known, and for the door row's current door Open, Close or Unlock (4), Call with no
+guard by or Say open with one (3), Pick where locked and known (2), Lock (1). They stand under the player's own buttons
+(5), take no other button's place of the same name, and with the PK switch on none is there. Flee stays on the fight line
+with its own keys (`tests/rescue_call_smoke.gd`, `tests/door_row_smoke.gd`, `tests/pk_switch_smoke.gd`).
+
 The same bar holds the saved place buttons (FEAT.370). `#quick -room [ID]|-mob WORD|-item WORD [-pri N] LABEL=COMMAND` is a
 rule of core.txt (`-char`: the character's file) that stands only while the body is in that room, a mob that answers to WORD
 is there (`RoomChars.answering()`, players left out), or a thing on the ground answers to it. `QuickLine` is the one parser

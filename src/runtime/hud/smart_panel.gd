@@ -20,6 +20,7 @@ var send: Callable
 var gate: SessionGate
 var model: ActionModel
 var wanted: bool = true
+var bar_offers := ContextOffers.new()
 
 var offers: Array[Dictionary] = []
 var shown_large: Dictionary = {}
@@ -189,6 +190,7 @@ func process_frame_work(_delta: float) -> void:
 	refresh()
 
 func refresh() -> void:
+	bar_offers.tick(hud)
 	if not live():
 		if not pending.is_empty() or not offers.is_empty():
 			pending = {}

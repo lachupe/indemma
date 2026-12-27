@@ -105,6 +105,8 @@ const PAUSE_WORDS: String = " · pause, then press again"
 ## MMapper.Char.Refused's `action` for a door's refusal is the door command; the rules know it as the door row's.
 const EVENT_ACTIONS: Dictionary[String, String] = {"open": "door.open", "close": "door.close", "lock": "door.lock",
 	"unlock": "door.unlock", "pick": "door.pick"}
+const DOOR_FREEING_VERBS: PackedStringArray = ["unlock", "pick", "bash"]
+const BREAK_DOOR_SPELL: String = "'break door'"
 ## MMapper.Char.Refused's reason codes that are no block: the state asked for is the state (useless), MUME keeps
 ## the command (nothing to learn), and the ride refused.
 const REASON_ALREADY: String = "already"
@@ -641,6 +643,7 @@ func noride_ways(facts: ActionFacts = null) -> PackedStringArray:
 ## reason line: "No riding there: dismount first". The step is sent all the same; this sends nothing and stops
 ## nothing. Returns the warning, "" for none.
 func line_sent(line: String) -> String:
+	note_door_dealt_with(line)
 	var direction: String = ActionFacts.direction_word(line)
 	if direction.is_empty():
 		return ""
@@ -658,6 +661,11 @@ func line_sent(line: String) -> String:
 	last_notice = found
 	noticed.emit(StringName("move." + direction), found)
 	return WALK_WARNING
+
+func note_door_dealt_with(line: String) -> void:
+	var said: String = line.strip_edges().to_lower()
+	if said.get_slice(" ", 0) in DOOR_FREEING_VERBS or BREAK_DOOR_SPELL in said:
+		forget_refusal("door.open")
 
 func external_command(line: String) -> void:
 	_last_press = {}

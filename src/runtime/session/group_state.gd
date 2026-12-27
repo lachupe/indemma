@@ -647,34 +647,38 @@ func blow_side(chars: RoomChars, attacker: int, defender: int, with_player: bool
 		return SIDE_DEALS
 	return ""
 
-## Whether someone in the room is fighting the figure `occupant`: Room.Chars' `fighting` naming it, by id or by
-## name, or `buffer` (whom the player's opponent is on, Char.Vitals) being its name.
 static func being_fought(chars: RoomChars, occupant: int, buffer: String = "") -> bool:
 	if chars == null or not chars.occupants.has(occupant):
 		return false
 	var named: String = RoomChars.bare_name(chars.occupants[occupant]).to_lower()
 	if not named.is_empty() and RoomChars.bare_name({"name": buffer}).to_lower() == named:
 		return true
+	return not attackers(chars, occupant).is_empty()
+
+static func attackers(chars: RoomChars, occupant: int) -> Array[int]:
+	var found: Array[int] = []
+	if chars == null or not chars.occupants.has(occupant):
+		return found
+	var named: String = RoomChars.bare_name(chars.occupants[occupant]).to_lower()
 	for id: int in chars.order:
 		if id == occupant or not chars.occupants.has(id):
 			continue
 		var target: Variant = chars.occupants[id].get("fighting")
 		if (target is float or target is int) and int(target) == occupant:
-			return true
-		if target is String and not named.is_empty() and RoomChars.bare_name({"name": target}).to_lower() == named:
+			found.append(id)
+		elif target is String and not named.is_empty() and RoomChars.bare_name({"name": target}).to_lower() == named:
+			found.append(id)
+	return found
+
+static func fought_by_player(chars: RoomChars, occupant: int) -> bool:
+	for id: int in attackers(chars, occupant):
+		if RoomChars.is_player(chars.occupants[id]):
 			return true
 	return false
 
-## Whom one key could save (the fight line's "Rescue Sam", `rescue <word>`), the first the one it would: of the
-## group's members and the followers, the player aside, those whose figure in the room can only be theirs
-## (figures()' `certain`: its hit points are a member's own, and the word typed must mean nobody else), who are in
-## danger (danger_rank()) and whom someone is fighting (being_fought()) -- a rescue of one nobody fights is only
-## refused. Worst off first; among equals a player before a follower, then the one the player's own opponent is on
-## (`buffer`), then the group's order. Each {"id", "occupant", "rank", "title": the name for the button, "word":
-## what to type}.
-func endangered(chars: RoomChars, buffer: String = "") -> Array[Dictionary]:
+func fought(chars: RoomChars, buffer: String = "") -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
-	if chars == null or not anyone_in_danger():
+	if chars == null or not anyone_fights(chars, buffer):
 		return found
 	var all: Dictionary[int, Dictionary] = figures(chars)
 	var held: String = RoomChars.bare_name({"name": buffer}).to_lower()
@@ -687,15 +691,32 @@ func endangered(chars: RoomChars, buffer: String = "") -> Array[Dictionary]:
 		var member: Dictionary = member_of(id)
 		var rank: int = danger_rank(member)
 		var occupant: int = int(figure["occupant"])
-		if rank <= 0 or not being_fought(chars, occupant, buffer):
+		if not being_fought(chars, occupant, buffer):
 			continue
 		var word: String = chars.target_for(occupant)
 		if word.is_empty():
 			continue
 		var on_it: bool = not held.is_empty() and RoomChars.bare_name(chars.occupants[occupant]).to_lower() == held
 		found.append({"id": id, "occupant": occupant, "rank": rank, "title": RoomChars.title(member), "word": word,
-			"key": [-rank, 1 if bool(figure["follower"]) else 0, 0 if on_it else 1, place]})
+			"follower": bool(figure["follower"]), "key": [-rank, 1 if bool(figure["follower"]) else 0, 0 if on_it else 1, place]})
 	found.sort_custom(func(one: Dictionary, other: Dictionary) -> bool: return one["key"] < other["key"])
+	return found
+
+static func anyone_fights(chars: RoomChars, buffer: String = "") -> bool:
+	if not buffer.is_empty():
+		return true
+	for id: int in chars.occupants:
+		if RoomChars.in_combat(chars.occupants[id]):
+			return true
+	return false
+
+func endangered(chars: RoomChars, buffer: String = "") -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	if chars == null or not anyone_in_danger():
+		return found
+	for one: Dictionary in fought(chars, buffer):
+		if int(one["rank"]) > 0:
+			found.append(one)
 	return found
 
 ## Whether any member but the player is in danger at all: asked every frame, before the room's figures are matched.
