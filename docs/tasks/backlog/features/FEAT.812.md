@@ -7,7 +7,10 @@ track: "Hardening"
 area: "ui"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The corner is wider and leaves the action block clear at 1280x720 and 1920x1080; every icon reads at its size; a player's card offers Whois"}
+topic_plan: "self"
+fast_check: "tests/hud_lower_right_smoke.gd"
+deep_check: "tests/character_sheet_smoke.gd"
 ---
 
 # FEAT.812 — Lower-right HUD: grouped SystemButtons, Group button, wider StatusCorner, separate XP/TP rows, icon audit, and Abandon/Whois room actions
