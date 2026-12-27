@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Side buttons"
 verification: {"scenario": "No button stands after the own hit-point bar; the wimpy line still drags and the key still works"}
 topic_plan: "self"
 fast_check: "unit_frame_smoke"
 deep_check: "landing gate"
+implementers: ["Side buttons", "a8358f32-4336-57b9-99e6-a54794557bfe"]
+stage: "in-progress"
+branch: "feat/side-buttons-1227"
+worktree: "mume3d-side-buttons"
+assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Side buttons", "machine": "archalpha", "worktree": "mume3d-side-buttons", "branch": "feat/side-buttons-1227", "started": "2026-12-27T14:41:07Z"}
 ---
 
 # FIX.2097 — Remove the wimpy 999 heart button beside the own hit-point bar
