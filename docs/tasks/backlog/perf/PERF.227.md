@@ -68,3 +68,7 @@ Godot 4.7.2 pipeline_hash_map_rd.h:109â€“152 increments on submission and :179â€
 ## Note 2026-12-26
 
 PLEASE LAND perf/shader-227-1226 @ 6bbf58d8b8, landing gate passed on current main.
+
+## Note 2026-12-27
+
+2026-12-27 independent Sonnet review (storage/perf/shader-resume-1227/review227.md) verified the pairwise refactor and both archived runs. Lead withheld closure. Replacing the complete SHADER phase=tail row in the 01:28 log with SHADER phase=tail ms=x still prints evidence complete and exits 0 at 7f21d64c93. This violates the malformed-input criterion. Keep valid counts, reject damaged clocks at required phase boundaries and guard a repeated boundary without needing repeated engine headers.
