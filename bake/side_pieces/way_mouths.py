@@ -1,7 +1,8 @@
 """The mouth of a way that passes under a room a storey or a floor up (FIX.2030): the way's room meets that room's wall across the line, and the
 far room lies below it in its cell. Exits decide passage, so the higher room's wall starts at its own floor across the mouth and keeps its foot
 beside it. The way of a hidden exit cuts nothing: the wall stays plain. A wall whose foot clears a walker's HEADROOM over the way is no wall in
-its mouth, nor is a course that ends within a SILL over the way's floor."""
+its mouth, nor is a course that ends within a SILL over the way's floor.
+The bake's header lists the sides so opened (`under_ways`), and no longer under `over_ways`, the walls left whole across a way (side_kits.lay())."""
 import copy
 from collections import defaultdict
 
@@ -18,7 +19,7 @@ SILL = 0.3
 
 def cut(pieces, world, base, frame_rooms, edges_of):
     """Cuts the mouths out of `pieces` {key: [Piece]} of this storey's walls; every room of the frame may be the way's own or its far one.
-    Returns [(key, over, near, far)] of the mouths cut."""
+    Returns {key: the keys of the ways under it} of the sides it cut."""
     from bake.side_pieces import side_pieces as sp
     from bake.side_pieces import side_frames as sf
     faces = defaultdict(list)
@@ -26,7 +27,7 @@ def cut(pieces, world, base, frame_rooms, edges_of):
         for side in pw.SIDES:
             face = pw.stretch_of({over: room}, {"key": "", "a": over, "dir_a": side})
             faces[side, round(foot_course._place(face, side))].append((over, face))
-    done = []
+    done = defaultdict(set)
     for near, side, e, far in _exits(frame_rooms, edges_of):
         rooms = sf.storey_rooms(base, frame_rooms, [near, far])
         line = pw.stretch_of(rooms, e) if near in rooms and far in rooms else None
@@ -50,8 +51,14 @@ def cut(pieces, world, base, frame_rooms, edges_of):
                 parts = [q for p in pieces[key] for q in _opened(g, p, start, end, floor, way_floor)]
                 if parts != pieces[key]:
                     pieces[key] = parts
-                    done.append((key, over, near, far))
-    return done
+                    done[key].add(e["key"])
+    return {key: sorted(ways) for key, ways in done.items()}
+
+
+def still_across(listed, cut_sides):
+    """`listed` {side: way keys its whole wall stands across} (`over_ways`) without the ways `cut_sides` (cut()'s result) opened it for."""
+    left = {side: [w for w in ways if w not in cut_sides.get(side, ())] for side, ways in listed.items()}
+    return {side: ways for side, ways in left.items() if ways}
 
 
 def _exits(frame_rooms, edges_of):

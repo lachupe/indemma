@@ -692,9 +692,10 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     result["failures"] = {t: [f for f in fs if f[0] in kept and f[0] not in drops | walled] for t, fs in result["failures"].items()}
     for key, (ps, span, _look) in planks.items():
         result["pieces"][key], result["line_spans"][key] = ps, span
-    way_mouths.cut(result["pieces"], world, base, frame_rooms, edges_of)
+    under = way_mouths.cut(result["pieces"], world, base, frame_rooms, edges_of)
     result["foot"] = foot_course.lay(result["pieces"], world, [*chosen, *own])
     result = sp.verify(result, world, [e for e in chosen if result["pieces"].get(e["key"]) or e.get("kind") not in WAY_KINDS + ("open",)], doc, ground, footing, beside)
+    result["under_ways"], result["over_ways"] = under, way_mouths.still_across(result.get("over_ways") or {}, under)
     result["entrances"] = {k: v for k, v in (result.get("entrances") or {}).items() if k in kit | ways and result["pieces"].get(k)}
     for key, (_ps, _span, look) in planks.items():
         result["entrances"][key] = [0.0, round(2.0 * PLANK_GAP, 3), "door", "", look]
@@ -1445,6 +1446,7 @@ def encode(result, framed=(), memo=None):
                                        if v.get("house") and k in drawn},
                        "ring_towns": dict(sorted((k, v) for _, _, r in parts for k, v in ((r.get("ring") or {}).get("towns") or {}).items())),
                        "over_ways": dict(sorted(((k, v) for _, _, r in parts for k, v in (r.get("over_ways") or {}).items()))),
+                       "under_ways": dict(sorted(((k, v) for _, _, r in parts for k, v in (r.get("under_ways") or {}).items()))),
                        "twin_ways": dict(sorted(((k, v) for _, _, r in parts for k, v in (r.get("twin_ways") or {}).items()))),
                        "open_sides": {k: w for k, w in sorted((result.get("open_gaps") or {}).items()) if w >= gap_rule.GAP_MOST},
                        "bodies": result.get("bodies") or {}, "entrances": entrances,
