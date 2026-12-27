@@ -10,12 +10,12 @@ verification: {"test": "status_line_smoke, stat_peek_smoke: two lines one over t
 topic_plan: "self"
 fast_check: "tests/status_line_smoke.gd"
 deep_check: "tests/bottom_bars_smoke.gd"
-stage: "in-progress"
+review: {"reviewer": "independent Sonnet review", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "e077a3ee49", "verdict": "land", "check": ["status_line_smoke", "bottom_bars_smoke", "stat_peek_smoke"], "source": "<storage>/mapedits-1227/ten/review-3.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
+implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
+stage: "handed-over"
 branch: "fix/xp-tp-lines-1227"
 worktree: "mume3d-xp-tp-lines-1227"
 assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-xp-tp-lines-1227", "branch": "fix/xp-tp-lines-1227", "started": "2026-12-27T20:49:29Z"}
-implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
-review: {"reviewer": "independent Sonnet review", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "e077a3ee49", "verdict": "land", "check": ["status_line_smoke", "bottom_bars_smoke", "stat_peek_smoke"], "source": "<storage>/mapedits-1227/ten/review-3.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
 ---
 
 # FIX.2118 — XP and TP stand as two lines one over the other in the status corner, without numbers
