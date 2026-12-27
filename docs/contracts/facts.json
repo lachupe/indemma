@@ -1383,7 +1383,7 @@
   },
   {
    "id": "bridge.deck_arms",
-   "sees": "which sides across a straight deck's span get an arm of the deck out to the room's side, with the rail open at its mouth: a known way there onto dry ground that is not undrawn (room.undrawn) (a hidden door's once it is found), off any road but one bent by the bake's arch or one whose model has no look for arms in DeckArms.MODEL_LOOKS; an arm off a model arched by its own road is half of that model again where its mouth is at the crown (BridgeHalf), else the bent arm of its look, and falls from the road's height there to the room's level at its side (DrawnGround.arm_lift(), which draws it and carries the walk); the rectangles of a deck (its span, an L's two, its arms) are DeckSpans.deck_rects() alone",
+   "sees": "which sides across a straight deck's span get an arm of the deck out to the room's side, with the rail open at its mouth: a known way there onto dry ground that is no deathtrap (a hidden door's once it is found), off any road but one bent by the bake's arch or one whose model has no look for arms in DeckArms.MODEL_LOOKS; an arm off a model arched by its own road is half of that model again where its mouth is at the crown (BridgeHalf), else the bent arm of its look, and falls from the road's height there to the room's level at its side (DrawnGround.arm_lift(), which draws it and carries the walk); the rectangles of a deck (its span, an L's two, its arms) are DeckSpans.deck_rects() alone",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/deck_arms.gd:ways_of",
    "record": "RoomWalls.deck_ways, kept in WallColumns; the deck slot's `openings` rows Vector3(from, to, z): the sign of z is the deck's edge; |z| of 1 (DeckSpans.RAIL_ONLY_REACH) opens the rail only, for a way down beside the deck; |z| over 1 is an arm and its reach from the deck's middle (DeckSpans.is_arm())",
@@ -10943,6 +10943,22 @@
    "state": "open"
   },
   {
+   "id": "model.face_stand",
+   "sees": "where the leaf of a way's outer face into a model place hangs: on the model's own front where that front stands within half a cell of the room's edge, else in the course or kit wall on the edge the bake named (FIX.2036, FIX.2055: the outer face of a model-drawn way got no leaf at all)",
+   "stage": "5 planes stage (the side stage)",
+   "owner": "tools/model_doors.py:stands",
+   "record": "data/model_doors.json `stands` per face in the model's own space (the front at the door window, measured by tools/model_doors.py; never measured in the running game); data/world/ways.json.gz#sides face `seat` {kind, material, size} from bake/ways/way_records.py:seat_outer_faces, the leaf to hang if the model's front is not at the edge ({} none) (no client reads it yet)",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_model_seat.py"
+   ],
+   "drawn_check": "tests/test_model_seat.py",
+   "ticket": "FIX.2055",
+   "state": "open"
+  },
+  {
    "id": "house.model_stands",
    "sees": "whether a building model (DoorLook.building_model(): a hand's house_model, a building in place, a hut) stands over a room at all: only where the run time stands a lid over it, or over a ruin (MapBuildings.ruined()) one of whose rooms has a chosen model (MapBuildings.chosen(): a hand's house_model, a building in place or a hut, the one reading of those lines; DoorLook.building_model() resolves its file), which stands as the building in place of a lid (the user, 2026-12-05: \"ruin models - i guess let ruins stand chosen models\", FIX.934 slice 4) (FIX.934 slice 1c; the bake gave the ways of a ruined cottage, 2227, and an open camp, 15690, to models the game never stood; the user: \"I esp. did not like the conclusion, that we do the same things at multiple plaes and only fix one when something breaks\")",
    "stage": "shared rule (the edge step and the window read it alike)",
@@ -14673,37 +14689,6 @@
    ],
    "drawn_check": "tests/room_facts_drawn_smoke.gd (a room view drawn from a baked table that disagrees with the words follows the table; Discovery hides a secret not found; a room the bake never saw is plain)",
    "ticket": "",
-   "state": "settled"
-  },
-  {
-   "id": "room.undrawn",
-   "sees": "which deathtraps are never drawn: one with no words to draw it by (no name and no description), and one whose words say you fall, whatever waits below; every other deathtrap is drawn as any room, and nothing walks or leads into any of them",
-   "stage": "3 bake Python",
-   "owner": "bake/room_rules/room_facts/death_kind.py:undrawn",
-   "record": "data/world/rooms.json.gz (and its twin rooms.var) row `undrawn`; the game takes the fall from the layout's `fall_cell`",
-   "readers": [
-    "bake/room_rules/room_facts/catalogue.py",
-    "bake/layout_py/map_layout.py",
-    "bake/side_plan/side_facts.py",
-    "bake/side_pieces/side_compose.py",
-    "bake/coarse_plan/plan_world.py",
-    "src/shared/map/map_catalogue.gd"
-   ],
-   "mirrors": [
-    {
-     "file": "src/shared/map/map_layout.gd",
-     "of": "bake/room_rules/room_facts/death_kind.py:undrawn",
-     "parity": "tests/test_falls.py"
-    }
-   ],
-   "forbid": [],
-   "guards": [
-    "tests/test_falls.py",
-    "tests/fall_rule_smoke.gd",
-    "tests/death_post_smoke.gd"
-   ],
-   "drawn_check": "tests/death_post_smoke.gd (a made-up map: a deathtrap with words that are no fall is drawn and keeps its DEATH post; a fall and a wordless one are not drawn)",
-   "ticket": "FIX.2046",
    "state": "settled"
   },
   {
@@ -20579,7 +20564,7 @@
   },
   {
    "id": "way.leads_outdoors",
-   "sees": "whether a way out of a room under rock leads outdoors into something the view does not draw: a room behind it stands in another frame and is drawn open, is not an undrawn deathtrap (room.undrawn) and is not under water, and the way is not down and not an unfound hidden one; a room whose one sky would also show behind another way into something not drawn keeps its own sky; so does a room over a drop the view shows; at such a way the sky above the horizon is the sky outside unmixed and below it follows the light outside, and a door on it shows that only while MUME says it is open",
+   "sees": "whether a way out of a room under rock leads outdoors into something the view does not draw: a room behind it stands in another frame and is drawn open, is no deathtrap and is not under water, and the way is not down and not an unfound hidden one; a room whose one sky would also show behind another way into something not drawn keeps its own sky; so does a room over a drop the view shows; at such a way the sky above the horizon is the sky outside unmixed and below it follows the light outside, and a door on it shows that only while MUME says it is open",
    "stage": "game runtime",
    "owner": "src/runtime/render/outdoor_ways.gd:leads_outdoors",
    "record": "",
