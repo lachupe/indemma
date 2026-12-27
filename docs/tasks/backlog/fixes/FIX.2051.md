@@ -63,3 +63,7 @@ User: “Yes, please fix the Rose Garden too. Can we see it with proper grass be
 ## Note 2026-12-27
 
 Capture rooms: 116170, 14337
+
+## Expected bake impact
+
+Compared to the shrub branch, 5, 7 and 7s reread cover_stage and should emit equal data. 7c (~55 s full) keeps cover.bin and cover.json equal, adds sparse plots in world.json and world.var and changes affected ground_field tiles. 8f (~368–1055 s full) redraws affected land_place and far levels. Cache inputs outside these plots stay the same. The stacked shrubs also wake 3, 3l, 3r, 8, 8t, people and world. Check elapsed times and differences on the carrying bake.
