@@ -89,3 +89,7 @@ ceiling_rise 6 and one shared ceiling_hall h22 for 22 and 25: walls about 6.3 m,
 - remaining: picture: seamless roof, six stalactites touching it, one altar, rock floor; the exact stalactite lines were taken back as the review advised
 - source: <storage>/topics/mapedits-1226/review-1538-1557-second.md
 - recorded_by: 0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe
+
+## Stalactites 2026-12-27
+
+The exact ceiling lines were taken back: main's FIX.1787 (from_roof) already seats gem_stalactite on the roof. The earlier claim that they float is out of date. Changelog line to use: 'The giant cavern of Felak Mahal in the Blue Mountains is a high natural cavern of rough rock, and one altar stands in it.'
