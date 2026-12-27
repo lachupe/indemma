@@ -19,17 +19,48 @@ func drawn_over(window: MapWindow, id: String) -> bool:
 	var view: MapRoomView = window.views[id]
 	return view.ceiling != null and view.ceiling.is_visible_in_tree()
 
+func open_share(view: MapRoomView, within: Rect2) -> float:
+	var faces: PackedVector3Array = view.ceiling.mesh.get_faces()
+	var open: int = 0
+	var steps: int = 30
+	for i: int in range(steps):
+		for j: int in range(steps):
+			var at: Vector2 = within.position + within.size * Vector2(i + 0.47, j + 0.53) / float(steps)
+			var covered: bool = false
+			for t: int in range(0, faces.size(), 3):
+				if Geometry2D.point_is_inside_triangle(at, Vector2(faces[t].x, faces[t].z), Vector2(faces[t + 1].x, faces[t + 1].z), Vector2(faces[t + 2].x, faces[t + 2].z)):
+					covered = true
+					break
+			open += int(not covered)
+	return float(open) / float(steps * steps)
+
+func check_parts_left_out(window: MapWindow) -> void:
+	var middle := Rect2(-7.0, -7.0, 14.0, 14.0)
+	var halves: Array[Rect2] = [Rect2(-7.0, -7.0, 5.0, 14.0), Rect2(2.0, -7.0, 5.0, 14.0), Rect2(-7.0, -7.0, 14.0, 5.0), Rect2(-7.0, 2.0, 14.0, 5.0)]
+	var whole: float = open_share(window.views["11"], middle)
+	check(whole == 0.0, "A whole roof leaves nothing open overhead: %.3f" % whole)
+	var holed: float = open_share(window.views["12"], middle)
+	check(holed > 0.02 and holed < 0.3, "A holed roof is open in a few places and still a roof: %.3f" % holed)
+	for id: String in ["13", "14"]:
+		var shares: Array[float] = []
+		for half: Rect2 in halves:
+			shares.append(open_share(window.views[id], half))
+		check(shares.max() > 0.7 and shares.min() < 0.05, "Room %s, roof half gone, is open over one half and roofed over the other: %s" % [id, shares])
+	check(window.views["14"].ceiling.get_meta("ceiling_kind") == RoomCeiling.VAULT, "Room 14 is the vaulted case")
+
 func run() -> void:
 	var map := MapCatalogue.new()
 	map.index_room(joined("10", [0, 0, 0], {"east": "11"}))
 	map.index_room(joined("11", [1, 0, 0], {"west": "10", "east": "12"}))
 	map.index_room(joined("12", [2, 0, 0], {"west": "11", "east": "13"}))
-	map.index_room(joined("13", [3, 0, 0], {"west": "12"}))
+	map.index_room(joined("13", [3, 0, 0], {"west": "12", "east": "14"}))
+	map.index_room(joined("14", [4, 0, 0], {"west": "13"}))
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	var overlay := MapOverlay.new()
 	overlay.set_room_entry("10", {"roof_state": "gone"})
 	overlay.set_room_entry("12", {"roof_state": "holed"})
 	overlay.set_room_entry("13", {"roof_state": "half"})
+	overlay.set_room_entry("14", {"roof_state": "half", "masonry": "worked"})
 	bake_made_up(map, overlay)
 	var window := MapWindow.new()
 	root.add_child(window)
@@ -38,7 +69,7 @@ func run() -> void:
 	await await_frames_until(func() -> bool: return window.drawn_whole())
 	window.build_all_pending()
 	window.update_boundaries()
-	for id: String in ["10", "11", "12", "13"]:
+	for id: String in ["10", "11", "12", "13", "14"]:
 		check(window.views.has(id), "The window built room %s" % id)
 	if failed:
 		end_test(1)
@@ -51,16 +82,17 @@ func run() -> void:
 		window.roofing.build_waiting_ceilings(-1)
 		check(window.views["10"].ceiled and BakedRooms.roof_state(window.catalogue, "10") == "gone", "Room 10 is a roofed room whose roof is baked gone")
 		check(not drawn_over(window, "10"), "No ceiling is drawn in the room whose roof is gone, seen from %s" % stood)
-		for id: String in ["11", "12", "13"]:
+		for id: String in ["11", "12", "13", "14"]:
 			check(drawn_over(window, id), "Room %s keeps its ceiling, seen from %s" % [id, stood])
 		check(window.views["10"].get_node_or_null(MapRoomView.SHADE) != null, "The sun flag's shade stays over the roofless room")
 		window.roofing.set_ceilings(false)
 		window.roofing.set_ceilings(true)
+	check_parts_left_out(window)
 	check(RoomCeiling.base_kind(window.catalogue, window.overlay, "10") == "", "A roof that is gone is no ceiling of any kind")
 	window.queue_free()
 	await process_frame
 	if failed:
 		end_test(1)
 		return
-	print("PASS: a room whose roof is gone has no ceiling, and its neighbours keep theirs")
+	print("PASS: a roof that is gone is no ceiling, and a holed or half roof leaves its parts out")
 	end_test(0)
