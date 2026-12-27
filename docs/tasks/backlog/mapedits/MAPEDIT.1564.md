@@ -142,3 +142,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Related evidence · 27 December 2026
 
 FIX.1988 tracks the floating span separately from this replacement.
+
+## Havens 2026-12-27
+
+Cause: bridge 257 was a raft of 16 logs with no rails or supports. Change (branch claude/mapedit-havens-1227-118c91): object_bridges.gd build_log_bridge: round cross logs on two stringers, plank-free, trestle piles, posts and rails; an arm has its trestle at the outer end only. Built in code, no model or credits. It changes the only other log deck, 7619, too. Evidence: bridge_placeholders_smoke (feet at both ends, walk clear, turn), picture from the stored camera at 1122. Left: look again after the bake.
