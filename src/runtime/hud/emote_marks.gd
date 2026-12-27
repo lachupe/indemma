@@ -18,9 +18,9 @@ const SMILEYS: Dictionary[String, String] = {
 	"o_O": "boggle",
 	"<3": "love",
 }
+const BEFORE: PackedStringArray = [" ", "\t", "\n", "'", "\""]
+const AFTER: PackedStringArray = [" ", "\t", "\n", "'", "\"", ".", ",", "!", "?"]
 const ART: String = "res://assets/ui/socials/_default/%s.png"
-
-static var _marks: RegEx
 
 static func is_emote(name: String) -> bool:
 	return not SocialMatcher.shared().social(name).is_empty()
@@ -47,31 +47,32 @@ static func pictured(bbcode: String, pixels: int) -> String:
 	return out
 
 static func _pictured_text(text: String, pixels: int) -> String:
-	if text.is_empty():
-		return text
-	if _marks == null:
-		var escaped := PackedStringArray()
-		for mark: String in SMILEYS:
-			escaped.append(_literal(mark))
-		_marks = RegEx.create_from_string(
-			"\\*[a-z]+\\*|(?<![^\\s'\"])(?:%s)(?![^\\s'\".,!?])" % "|".join(escaped))
 	var out: String = ""
 	var from: int = 0
-	for found: RegExMatch in _marks.search_all(text):
-		var mark: String = found.get_string()
+	var at: int = 0
+	while at < text.length():
+		var mark: String = _mark_at(text, at)
+		if mark.is_empty():
+			at += 1
+			continue
 		var name: String = SMILEYS.get(mark, mark.trim_prefix("*").trim_suffix("*"))
 		var path: String = art_of(name) if is_emote(name) else ""
-		if path.is_empty():
-			continue
-		out += text.substr(from, found.get_start() - from)
-		out += "[img=%dx%d]%s[/img][font_size=1][color=#00000000]%s[/color][/font_size]" % [pixels, pixels, path, mark]
-		from = found.get_end()
+		if not path.is_empty():
+			out += text.substr(from, at - from)
+			out += "[img=%dx%d]%s[/img][font_size=1][color=transparent]%s[/color][/font_size]" % [pixels, pixels, path, mark]
+			from = at + mark.length()
+		at += mark.length()
 	return out + text.substr(from)
 
-static func _literal(mark: String) -> String:
-	var out: String = ""
-	for character: String in mark:
-		if "\\^$.|?*+()[]{}".contains(character):
-			out += "\\"
-		out += character
-	return out
+static func _mark_at(text: String, at: int) -> String:
+	if text[at] == "*":
+		var end: int = text.find("*", at + 1)
+		return text.substr(at, end - at + 1) if end > at and is_emote(text.substr(at + 1, end - at - 1)) else ""
+	if at > 0 and not text[at - 1] in BEFORE:
+		return ""
+	for mark: String in SMILEYS:
+		if text.substr(at, mark.length()) == mark:
+			var end: int = at + mark.length()
+			if end == text.length() or text[end] in AFTER:
+				return mark
+	return ""
