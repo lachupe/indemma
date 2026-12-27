@@ -10,11 +10,12 @@ verification: {"scenario": "the acceptance lines hold in a test and at the named
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2020-model-foot-1227"
 worktree: "mume3d-bf-2035"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2035", "branch": "fix/2020-model-foot-1227", "started": "2026-12-27T08:36:13Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "320e2edaaf47", "verdict": "land", "check": ["test_building_fronts.py"], "remaining": "the bake: rules_build_smoke green on 118836 east, no other front moved", "source": "storage/topics/bugfixing-1224b/review-independent-68.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2020 — rules_build_smoke is red: two portal models float with no foot (Circle under the Black Trees 8.5, Tree Village 4.2) and one stands on water (Guardroom by the Covered Bridge)
@@ -60,3 +61,15 @@ Run storage/rented/results/fix-1747-probe-1227-1227-062800-458184 (a branch on 2
 ## Finding
 
 The same reds were seen on a774a1a1a7 (second bake batch, before the FIX.2002 change).
+
+## Independent review 2026-12-27 · 320e2edaaf47 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 320e2edaaf47
+- verdict: land
+- check: test_building_fronts.py
+- remaining: the bake: rules_build_smoke green on 118836 east, no other front moved
+- source: storage/topics/bugfixing-1224b/review-independent-68.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
