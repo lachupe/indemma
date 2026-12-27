@@ -6,10 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"scenario": "the five sides' land stands at or over the water in the next bake, or the words say why not"}
+verification: {"measurement": "the five sides stand at or over their water or are named"}
 topic_plan: "self"
-fast_check: "a rule test on a made-up map for the digging function once named"
-deep_check: "tools/low_banks.py on the next kept bake"
+fast_check: "rule test of the cure"
+deep_check: "landing gate and a picture"
 ---
 
 # FIX.1939 — Land beside water is dug under its level after the surface stage (8197 S, 8196 S, 8554 N, 14635 W, 14721 W)
