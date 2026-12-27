@@ -49,3 +49,7 @@ Reach: 295 baked items of the 14:13 bake of 2026-12-26 have n over 1 on these ki
 ## Validation
 
 Set by tools/task_index.py route.
+
+## Note 2026-12-27
+
+Cured on fix/prop-numbers-1227 @ 7b7655312a9345427ba62573a0df951791b75d84: a counted item gets its copies for every kind, copies past a placed set take own places and stand in no way. 285 of 294 pairs stand their number (89 before), 7 lack floor, 2 hold fewer items. Seen and not cured here: reread answers matched by list position (11601 and 6 more rooms, bake/props/decide.py:745), merge_count adds two mentions of one thing, 37518 counts 24 pulled-down statues. Findings storage/bugfix-1226/1919-findings.md.
