@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "af654083-97a6-5dbc-ba28-41be259894a9"
 verification: {"measurement": "equal bytes against a full run; seconds and memory before and after"}
 topic_plan: "self"
 fast_check: "the new stale tree test and the room tiles' Python tests"
 deep_check: "replay of the room tiles on a kept world, full and after one height change"
+implementers: ["af654083-97a6-5dbc-ba28-41be259894a9"]
+stage: "handed-over"
+branch: "perf/bake-184-1227@8ca388a140"
+worktree: "mume3d"
+stage_note: "Ready for the coordinator; needs a bake (only 8t wakes, every old tree row is redone once). A row stores how far its placing really read the land and the next run hashes the land in that window. Three reviews, the last LAND (storage/bake-review-1221/review-184c.md); landing gate PASSED on this SHA; cold output equal to the old code (29,864 rooms, 70,901 families). Not repeated on this SHA: the replay on the real map after one height change."
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "af654083-97a6-5dbc-ba28-41be259894a9", "machine": "archalpha", "worktree": "mume3d", "branch": "perf/bake-184-1227@8ca388a140", "started": "2026-12-27T05:23:28Z"}
 ---
 
 # BAKE.184 — Room tiles: a tree's kept stamp samples the land at 5x5 points, its plants ask at their own: a small height change could keep a stale tree
