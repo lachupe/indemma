@@ -6,42 +6,39 @@ priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "Step 7k's wall and CPU time before and after with an equal cave_shell.bin"}
+topic_plan: "self"
+fast_check: "tests/test_cave_shell_blocks.py"
+deep_check: "Every task of Moria and Goblin-town replayed old against new"
 ---
 
 # BAKE.227 — Step 7k builds every partial sum over a storey's rooms and sorts its edges as raw bytes
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: "raw performance of the baking" (the user, 2026-12-26). Step 7k (cave shells), after BAKE.226: Goblin-town's
+largest storey (215 rooms) spent 67 of 177 CPU s in `field.running()`, which built every partial sum over the rooms to
+read the last, and up to 17 s sorting edges and grid points as raw bytes (`np.unique(axis=0)`).
+Outcome: the same sums in the same order without the partial sums; one helper, `bake/cave_shell/distinct.py`, for the
+distinct rows of whole numbers. Same bytes. Excluded: the nearest outline search (BAKE.212), the walls (BAKE.213).
+Fact and owner: none new.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every task of Goblin-town and Moria gives the same result as before.
+- Step 7k takes clearly less time in the next bake that builds the cave shells.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_cave_shell_blocks.py (sums and distinct rows against the plain answer), tests/test_cave_shell.py,
+tests/test_cave_shell_ways.py, tests/test_cave_shell_closed.py.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Goblin-town's tiles, both versions side by side on a loaded machine: 177 -> 131 s of CPU. All its tasks equal.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27
+Implemented: perf/bake-227-1227, on top of perf/bake-226-1227
+Next action: review and gate, then hand over both in one branch
+Blockers / unverified: the stage time
