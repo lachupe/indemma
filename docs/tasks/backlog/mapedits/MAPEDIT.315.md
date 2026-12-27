@@ -5,14 +5,10 @@ status: "blocked"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Ten map edits 1227"
+owner: "unassigned"
 request_id: "18e596f5ddd1961e72464303264f2212"
 requested_at: "2026-11-01T00:06:31Z"
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
-stage: "in-progress"
-branch: "mapedit/315-1227"
-worktree: "mume3d-mapedit-315-1227"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-mapedit-315-1227", "branch": "mapedit/315-1227", "started": "2026-12-27T22:25:17Z"}
 ---
 
 # MAPEDIT.315 — this room seems to have LOTS of history and tapestries
