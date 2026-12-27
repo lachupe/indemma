@@ -164,12 +164,14 @@
 		},
 		"23": {
 			"name": "Arcane_Barrel_Banded_A",
+			"painted_light": false,
 			"piece": "barrel_banded_a",
 			"what": "iron-banded wooden barrel",
 			"culture": "general"
 		},
 		"24": {
 			"name": "Arcane_Barrel_Banded_B",
+			"painted_light": false,
 			"piece": "barrel_banded_b",
 			"what": "iron-banded wooden barrel",
 			"culture": "general"
@@ -182,6 +184,7 @@
 		},
 		"27": {
 			"name": "Arcane_Barrel_Banded_C",
+			"painted_light": false,
 			"piece": "barrel_banded_c",
 			"what": "iron-banded wooden barrel",
 			"culture": "general"
@@ -200,6 +203,7 @@
 		},
 		"31": {
 			"name": "Arcane_Barrel_Banded_D",
+			"painted_light": false,
 			"piece": "barrel_banded_d",
 			"what": "iron-banded wooden barrel",
 			"culture": "general"
@@ -273,6 +277,7 @@
 		"46": {
 			"name": "Arcane_Candelabra",
 			"piece": "candelabra",
+			"painted_light": false,
 			"what": "five-branch bare iron candelabra on a round foot",
 			"culture": "general"
 		},
@@ -346,6 +351,7 @@
 		},
 		"62": {
 			"name": "Arcane_Barrel_Small_A",
+			"painted_light": false,
 			"piece": "barrel_small_a",
 			"what": "small iron-banded cask",
 			"culture": "general"
@@ -364,6 +370,7 @@
 		},
 		"65": {
 			"name": "Arcane_Barrel_Small_B",
+			"painted_light": false,
 			"piece": "barrel_small_b",
 			"what": "small iron-banded cask",
 			"culture": "general"
@@ -471,6 +478,7 @@
 		"85": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
 			"name": "Arcane_Lantern_Hanging_A",
 			"piece": "lantern_hanging_a",
+			"painted_light": true,
 			"what": "hanging iron lantern with a ring and a warm glow",
 			"culture": "general",
 			"hangs": true,
@@ -484,6 +492,7 @@
 		"86": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
 			"name": "Arcane_Lantern_Hanging_B",
 			"piece": "lantern_hanging_b",
+			"painted_light": true,
 			"what": "hanging iron lantern with a ring and a warm glow",
 			"culture": "general",
 			"hangs": true,
@@ -497,6 +506,7 @@
 		"87": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
 			"name": "Arcane_Lantern_Hanging_C",
 			"piece": "lantern_hanging_c",
+			"painted_light": true,
 			"what": "hanging iron lantern with a ring and a warm glow",
 			"culture": "general",
 			"hangs": true,
@@ -516,6 +526,7 @@
 		"89": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
 			"name": "Arcane_Lantern_Hanging_D",
 			"piece": "lantern_hanging_d",
+			"painted_light": true,
 			"what": "hanging iron lantern with a ring and a warm glow",
 			"culture": "general",
 			"hangs": true,
@@ -554,6 +565,7 @@
 		"93": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
 			"name": "Arcane_Lantern_Hanging_E",
 			"piece": "lantern_hanging_e",
+			"painted_light": true,
 			"what": "hanging iron lantern with a ring and a warm glow",
 			"culture": "general",
 			"hangs": true,
@@ -587,6 +599,7 @@
 		"96": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
 			"name": "Arcane_Lantern_Jar_Hanging",
 			"piece": "lantern_jar_hanging",
+			"painted_light": false,
 			"what": "hanging dark barrel-shaped lantern or jar on a ring",
 			"culture": "general",
 			"hangs": true,
@@ -607,6 +620,7 @@
 		"98": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
 			"name": "Arcane_Lantern_Hanging_F",
 			"piece": "lantern_hanging_f",
+			"painted_light": true,
 			"what": "hanging iron lantern with a ring and a warm glow",
 			"culture": "general",
 			"hangs": true,
@@ -620,6 +634,7 @@
 		"99": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
 			"name": "Arcane_Lantern_Hanging_G",
 			"piece": "lantern_hanging_g",
+			"painted_light": true,
 			"what": "hanging iron lantern with a ring and a warm glow",
 			"culture": "general",
 			"hangs": true,

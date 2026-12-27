@@ -358,10 +358,11 @@ func follow_inside(room: String, standing: String = "") -> void:
 	_room_now = room if standing.is_empty() else standing
 	if is_inside_tree():
 		InsideOnly.follow(get_tree(), room, _room_now)
-	if room == _kits.here:
+	if room == _kits.here and _room_now == _kits.standing:
 		return
 	_kits.here = room
-	SideKitDraw.follow_inside(built, room)
+	_kits.standing = _room_now
+	SideKitDraw.follow_inside(built, room, _room_now)
 
 func shows(edge: int) -> bool:
 	return pieces.stands(edge, catalogue) and pieces.drawn_with(edge, catalogue, _body)
@@ -831,7 +832,7 @@ func style_frame_holder(holder: Node3D) -> void:
 		holder.visible = InsideOnly.shows(holder, _room_now)
 	else:
 		InsideOnly.untag(holder)
-		holder.visible = true
+		holder.visible = InsideOnly.shows(holder, _room_now)
 
 func shared_facts() -> Dictionary:
 	if not _facts.is_read_only():

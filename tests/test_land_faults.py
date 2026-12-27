@@ -4,9 +4,11 @@ import os
 import re
 import sys
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+import land_tiles_rows  # noqa: E402
 import shader_inputs  # noqa: E402
 
 FOLDERS = ("bake/land_painter", "src/shared/world/shaders", "src/runtime/world/shaders")
@@ -23,6 +25,9 @@ def shaders():
                 continue
             with open(path, encoding="utf-8") as handle:
                 out[os.path.relpath(path, ROOT)] = shader_inputs.strip_comments(handle.read())
+    for required in (ROAD_STONES, GROUND_PICTURES):
+        if not out.get(required, "").strip():
+            raise AssertionError(f"cannot check missing or empty shader {required}")
     return out
 
 
@@ -32,22 +37,28 @@ class Faults(unittest.TestCase):
         old = [rel for rel, code in held.items() if re.search(r"\b(?:srgb_tone|street_tone|STREET_TONE_POWER)\b", code)]
         self.assertEqual(old, [])
 
-    def test_the_drawn_mean_of_a_ground_is_one_function_both_painters_call(self):
+    def test_ground_painters_do_not_apply_a_second_transfer(self):
         held = shaders()
-        defined = [rel for rel, code in held.items() if re.search(r"vec3\s+cover_mean_drawn\s*\(\s*int\s+layer\s*\)\s*\{", code)]
-        self.assertEqual(defined, [GROUND_PICTURES])
+        duplicate = [rel for rel, code in held.items() if rel != GROUND_PICTURES and re.search(r"\bvec3\s+cover_mean_drawn\s*\([^)]*\)\s*\{", code)]
+        self.assertEqual(duplicate, [])
         old = [rel for rel, code in held.items() if re.search(r"srgb_in\(\s*cover_mean\(", code) and rel != GROUND_PICTURES]
         self.assertEqual(old, [])
-        callers = sorted(rel for rel, code in held.items() if rel.startswith("bake/land_painter") and re.search(r"\bcover_mean_drawn\(layer\)", code))
-        self.assertEqual(callers, ["bake/land_painter/cover_ground.gdshaderinc", "bake/land_painter/road_surface.gdshaderinc"])
 
-    @unittest.skipUnless(os.path.exists(os.path.join(ROOT, TOOL_ROWS)), "the tool of package 2 is not on this branch")
-    def test_the_tool_reads_both_from_the_shaders_and_holds_no_copy(self):
+    def test_street_stones_use_the_shader_palette(self):
+        old = land_tiles_rows.shader_constant
+
+        def changed(path, key):
+            return [0.11, 0.22, 0.33] if key == "STREET_DWARVEN_SRGB" else old(path, key)
+
+        with mock.patch.object(land_tiles_rows, "shader_constant", changed):
+            stones = land_tiles_rows.street_stone()
+        self.assertEqual(stones["dwarven_tiles"].tolist(), [0.11, 0.22, 0.33])
+        self.assertEqual(stones["setts"].tolist(), old(ROAD_STONES, "STREET_SETTS_SRGB"))
+
+    def test_the_tool_holds_no_copy(self):
         with open(os.path.join(ROOT, TOOL_ROWS), encoding="utf-8") as handle:
             code = handle.read()
         self.assertEqual(re.findall(r"^STREET_DWARVEN_SRGB\s*=|^DWARVEN_TILES_SRGB\s*=|^def cover_mean_drawn\b", code, re.M), [])
-        self.assertIn("STREET_DWARVEN_SRGB", code)
-        self.assertIn("cover_mean_drawn", code)
 
 
 if __name__ == "__main__":

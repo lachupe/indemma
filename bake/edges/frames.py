@@ -4,7 +4,7 @@ import numpy as np
 
 from bake.shared import vocab
 from bake.edges import kit_face
-from bake.room_rules import wall_packs
+from bake.room_rules import trunks, wall_packs
 from bake.room_rules.room_facts import look, presentation as p, water, words
 from bake.room_rules.room_facts.catalogue import SIDES
 from bake.room_rules.side_records import boundary, door_models, geometry
@@ -155,6 +155,11 @@ def pooled(step, rid):
     return step.layout.grounds_differ(rid) and water.pool_shape(step, rid) != NO_POOL
 
 
+def trunks_of(step, rooms):
+    found = {rid: p.trunk_of(step, rid) for rid in rooms}
+    return {rid: {"lying": trunk.lying, "axis": [snapped(part) for part in trunk.line(rid) or ()]} for rid, trunk in found.items() if trunk is not None}
+
+
 def frame(step, frame):
     layout = step.layout
     rooms = [rid for rid in layout.frame_rooms(frame) if rid in step.catalogue.rooms]
@@ -166,6 +171,11 @@ def frame(step, frame):
         held["vessel"] = True
     for rid in rooms:
         held["rooms"][rid] = row_of(step, rid)
+    hollows = trunks_of(step, rooms)
+    if hollows:
+        held["trunks"] = hollows
+    if p.trunk_space(step, frame):
+        held["hollow"] = trunks.HOLLOW
     held["models"] = models_of(step, held["rooms"])
     rings = rings_of(step, frame, held["rooms"])
     if rings:

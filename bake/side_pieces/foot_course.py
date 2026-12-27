@@ -24,7 +24,7 @@ _WALL_ROLES = side_stretches.WAY_ROLES | (side_stretches.KIT_ROLES - {"kit_post"
 _FILL_ROLES = _WALL_ROLES | {"kit_post"}
 
 
-def _underground(world):
+def underground(world):
     """The rooms under the rock: a frame's world states them by its rows' sky (side_frames.storey_world()), the land's by each room's."""
     named = world.get("underground")
     return {rid for rid, room in world["rooms"].items() if (room.get("sky") == "underground" if named is None else rid in named) and not room.get("deathtrap")}
@@ -57,7 +57,7 @@ def gaps(pieces, world, edges):
     own, where every piece on the line starts over the room's floor, the lowest at `foot` under `covering key`, a wall of a higher underground
     room. A corner post that itself starts over the floor closes nothing under it and is passed over, as standing() reads it."""
     out = []
-    rooms, under = world["rooms"], _underground(world)
+    rooms, under = world["rooms"], underground(world)
     hidden = {e["key"] for e in edges if (e.get("discovery") or {}).get("secret") or (e.get("door") or {}).get("secret")}
     laid = [(key, p) for key in sorted(pieces) for p in pieces[key] or ()]
     for (rid, side), (facts, facts_key, ways) in sorted(_sides(rooms, under, edges).items()):
@@ -106,7 +106,7 @@ def standing(pieces, world, edges):
     nor a wall's height. `known` have their reason in `why`: UNDER_WAY, another room's way, which stands on the higher floor over ground that is
     the walk (T3), or SUNK, a wall that starts under the lower floor and so ends short (not this module's course: its foot is not over the floor).
     A side on a hidden way's line is not read; a post fills its corner but is no wall, and scattered rock is neither."""
-    rooms, under = world["rooms"], _underground(world)
+    rooms, under = world["rooms"], underground(world)
     lines = [(e, pq) for e in edges if e.get("dir_a") and (pq := pw.stretch_of(rooms, e))]
     faces = defaultdict(list)
     for rid in sorted(under):

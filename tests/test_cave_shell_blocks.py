@@ -17,7 +17,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake.cave_shell import field, mesh, secrets, step, ways  # noqa: E402
+from bake.cave_shell import distinct, field, mesh, secrets, step, ways  # noqa: E402
 from bake.cave_shell import rooms as R  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.shared import call_cache  # noqa: E402
@@ -131,6 +131,77 @@ class Blocks(unittest.TestCase):
         self.assertEqual(square.tobytes(), np.minimum(field.rounded_rect(x, y, 168.0, 160.0, 11.0, 3.0, 3.0 * 0.3), second - 3.0).tobytes())
         self.assertTrue((none == field.FAR).all())
 
+    def test_a_built_room_limits_only_the_points_its_floor_covers(self):
+        def above(k, x, y, storey, floor, owner="built"):
+            return R.Room(str(k), "Hall", "INDOORS", x, y, 1.0, 1.0, storey, floor, "", owner, False)
+
+        cell = R.CELL
+        rooms = [above(21, 10, 10, 1, 0.3), above(22, 10.5, 10, 2, 0.0), above(23, 11, 11, 1, -0.4), above(24, 12, 12, 1, 0.0, "natural"), above(25, 13, 12, 1, 0.0),
+                 above(26, 12, 10, 0, 0.0)]
+        self.p.rooms.update({r.id: r for r in rooms})
+        self.p.voids.append(self.p.rooms["25"])
+        f = StoreyField(self.p, 0)
+        f.passed = []
+        edge = 10.0 * cell - 0.5
+        spans = [np.meshgrid(np.linspace(a * cell, b * cell, 40), np.linspace(c * cell, d * cell, 40)) for a, b, c, d in
+                 ((9.5, 13.5, 9.5, 13.5), (9.7, 10.2, 10.4, 10.6), (12.1, 12.9, 12.1, 12.9), (30, 31, 30, 31))]
+        spans += [(np.array([edge, np.nextafter(edge, 1e9)]), np.full(2, 10.5 * cell)), (np.float64(10.7 * cell), np.float64(10.5 * cell)), (np.empty(0), np.empty(0))]
+        for px, py in spans:
+            expected = np.full(np.shape(px), np.inf)
+            for o in rooms[:3]:
+                (cx, cy), (hx, hy) = o.centre, o.half
+                covered = (np.abs(px - cx) < hx + 0.5) & (np.abs(py - cy) < hy + 0.5)
+                expected = np.where(covered, np.minimum(expected, mesh.under(o, 0)), expected)
+            self.assertEqual(np.asarray(mesh.roof_limit(f, px, py)).tobytes(), np.asarray(expected).tobytes())
+        f.lofts = [((9.6 * cell, 9.6 * cell, 10.4 * cell, 10.4 * cell), 90.0), ((11.0 * cell, 11.0 * cell, 11.5 * cell, 11.5 * cell), 3.0)]
+        px, py = spans[0]
+        raised = np.full(px.shape, 1.0)
+        for (x0, y0, x1, y1), least in f.lofts:
+            past = np.maximum(field.outline_rect(px, py, x0, y0, x1, y1), 0.0)
+            raised = np.maximum(raised, np.minimum(least + mesh.LINTEL_LAP, mesh.roof_limit(f, px, py)) - past * mesh.LOFT_SLOPE)
+        self.assertEqual(mesh.lofted(f, px, py, np.full(px.shape, 1.0)).tobytes(), raised.tobytes())
+        self.assertLess(mesh.lofted(f, *(np.array([10.2 * cell]),) * 2, np.zeros(1))[0], 90.0)
+
+    def test_a_built_room_keeps_the_cave_out_as_its_own_rectangle_does(self):
+        f = StoreyField(self.p, 0)
+        alone = next(row for row in f.beside_built if not row[2])
+        far = R.Room("31", "Hall", "INDOORS", 9.2, 12.1, 1.0, 0.5, 0, 0.0, "", "built", False)
+        rows = [*f.beside_built, (far, [], []), (alone[0], [self.p.rooms["1"]], [self.p.rooms["2"]]), (far, [], [self.p.rooms["3"]])]
+        X, Y = points()
+        for kept in (rows, rows[-2:], []):
+            f._kept.clear()
+            f.beside_built, f.passed = kept, [row for row in kept if row[2]]
+            expected = np.full(X.shape, field.FAR)
+            for row in kept:
+                expected = np.minimum(expected, field.shut_by(X, Y, *row))
+            self.assertEqual(field.in_blocks(f.shut, X, Y).tobytes(), expected.tobytes())
+
+    def test_a_sum_adds_its_rows_one_after_the_other(self):
+        draw = np.random.default_rng(1)
+        for count, width, order in itertools.product((0, 1, 2, 9, 130, 215), (0, 1, 2, 7, 8, 129, 512), "CF"):
+            rows = np.array(draw.normal(size=(count, width)) * 10.0 ** draw.integers(-12, 12, size=(count, width)), order=order)
+            expected = np.zeros(width)
+            for row in rows:
+                expected = expected + row
+            self.assertEqual(field.running(rows).tobytes(), expected.tobytes(), (count, width, order))
+
+    def test_distinct_rows_are_numpys_own(self):
+        draw = np.random.default_rng(2)
+        wide = 2 ** 40
+        for count, width, low, high in ((1, 2, 0, 5), (400, 2, 0, 12), (400, 3, -6, 5), (400, 3, -wide, wide), (50, 1, -3, 3), (0, 2, 0, 1), (0, 3, 0, 1)):
+            rows = draw.integers(low, high, size=(count, width))
+            rows = np.concatenate([rows, rows[::3]])
+            expected = np.unique(rows, axis=0, return_index=True, return_inverse=True, return_counts=True)
+            for got, want in zip(distinct.distinct(rows), expected, strict=True):
+                self.assertEqual((got.dtype, got.tobytes()), (want.dtype, want.tobytes()), (count, width, low, high))
+        least, most = np.iinfo(np.int64).min, np.iinfo(np.int64).max
+        tables = [np.array([[-2 ** 31, 0], [2 ** 31 - 1, 0], [-1, 1], [-2 ** 31, 0]], np.int32), np.array([[least, 1], [most, 0], [0, 1], [least, 1]]),
+                  np.array([[0, 0], [2 ** 33, 2 ** 31], [2 ** 32, 0], [0, 1], [2 ** 33 - 1, 2 ** 31]]), np.array([[0, 0], [2 ** 32, 2 ** 32], [2 ** 32 - 1, 1]])]
+        for rows in tables:
+            expected = np.unique(rows, axis=0, return_index=True, return_inverse=True, return_counts=True)
+            for got, want in zip(distinct.distinct(rows), expected, strict=True):
+                self.assertEqual((got.dtype, got.tobytes()), (want.dtype, want.tobytes()), rows.tolist())
+
     def test_a_sum_over_the_rooms_runs_in_their_order(self):
         X, Y = points()
 
@@ -163,6 +234,92 @@ class Blocks(unittest.TestCase):
         mesh.build(f)
         self.assertTrue(f._kept)
         self.assertEqual(pickle.dumps(self.p, protocol=4), before)
+
+    def test_nearest_culling_matches_reading_every_shape(self):
+        def plain_nearest(read, table, x, y):
+            out = np.full(x.shape, field.FAR)
+            if len(table[0]):
+                out = np.minimum(out, np.minimum.reduce(read(table, x, y), axis=0))
+            return out
+
+        draw = np.random.default_rng(7)
+        segs = field.segments([(a, b, a + da, b + db) for a, b, da, db in draw.uniform(-200.0, 200.0, (24, 4))]
+                              + [(0.0, 0.0, 10.0, 0.0), (0.0, 0.0, 10.0, 0.0)])
+        boxes = field.rects([(cx, cy, hx, hy, min(hx, hy) * c) for cx, cy, hx, hy, c in
+                             zip(draw.uniform(-200.0, 200.0, 24), draw.uniform(-200.0, 200.0, 24),
+                                 draw.uniform(1.0, 12.0, 24), draw.uniform(1.0, 12.0, 24), draw.uniform(0.05, 0.9, 24), strict=True)]
+                            + [(5.0, 5.0, 4.0, 4.0, 1.0), (5.0, 5.0, 4.0, 4.0, 1.0)])
+        rings = field.columns([(cx, cy, r) for cx, cy, r in
+                               zip(draw.uniform(-200.0, 200.0, 24), draw.uniform(-200.0, 200.0, 24), draw.uniform(0.0, 10.0, 24), strict=True)]
+                              + [(5.0, 5.0, 3.0), (5.0, 5.0, 3.0)], 3)
+        empty = (field.segments([]), field.rects([]), field.columns([], 3))
+        cases = [
+            (np.array([0.0, 5.0, 10.0, 2.0, 8.0, 5.0, 5.0, 1.0, 9.0, 3.0]), np.array([0.0, 0.0, 0.0, 5.0, 5.0, 2.0, 8.0, 1.0, 9.0, 4.0])),
+            (draw.uniform(-10.0, 20.0, 64), draw.uniform(-10.0, 20.0, 64)),
+            (draw.uniform(-250.0, 250.0, 128), draw.uniform(-250.0, 250.0, 128)),
+            (np.array([5.0]), np.array([5.0])),
+            (np.empty(0), np.empty(0)),
+            (np.full(16, 2.0 * field.FAR) + np.arange(16), np.full(16, -2.0 * field.FAR)),
+        ]
+        for read, table, none in ((field.segment_rows, segs, empty[0]), (field.rect_rows, boxes, empty[1]), (field.ring_rows, rings, empty[2])):
+            for x, y in cases:
+                self.assertEqual(field.nearest(read, table, x, y).tobytes(), plain_nearest(read, table, x, y).tobytes(), (read.__name__, x.size))
+                self.assertEqual(field.nearest(read, none, x, y).tobytes(), plain_nearest(read, none, x, y).tobytes(), (read.__name__, "empty", x.size))
+
+    def test_nearest_culling_bound_is_tight_and_keeps_nonfinite_tables(self):
+        def plain_nearest(read, table, x, y):
+            out = np.full(x.shape, field.FAR)
+            if len(table[0]):
+                out = np.minimum(out, np.minimum.reduce(read(table, x, y), axis=0))
+            return out
+
+        radius = 10.0
+        ux, uy = 0.6, 0.8
+        ts = np.linspace(-radius, radius, 101)
+        x, y = ts * ux, ts * uy
+        a = (-1.0 * ux, -1.0 * uy)
+        b = ((1.0 + 1.95 * radius) * ux, (1.0 + 1.95 * radius) * uy)
+        far = [(5000.0 + 10.0 * i, 5000.0) for i in range(60)]
+        tight = [
+            (field.segment_rows, field.segments([(*a, *a), (*b, *b)] + [(*p, *p) for p in far])),
+            (field.rect_rows, field.rects([(*a, 0.1, 0.1, 0.01), (*b, 0.1, 0.1, 0.01)] + [(*p, 0.1, 0.1, 0.01) for p in far])),
+            (field.ring_rows, field.columns([(*a, 0.0), (*b, 0.0)] + [(*p, 0.0) for p in far], 3)),
+        ]
+        for read, table in tight:
+            seen = []
+
+            def counted(sub, px, py, fn=read, log=seen):
+                log.append((len(sub[0]), px.size))
+                return fn(sub, px, py)
+
+            got = field.nearest(counted, table, x, y)
+            want = plain_nearest(read, table, x, y)
+            self.assertEqual(got.tobytes(), want.tobytes(), read.__name__)
+            self.assertTrue(any(rows < len(table[0]) and pts == x.size for rows, pts in seen), (read.__name__, seen))
+
+        bad_rings = [
+            field.columns([(np.nan, 0.0, 0.0)] + [(*p, 0.0) for p in far], 3),
+            field.columns([(0.0, 0.0, np.nan)] + [(*p, 0.0) for p in far], 3),
+            field.columns([(0.0, 0.0, np.inf)] + [(*p, 0.0) for p in far], 3),
+            field.columns([(0.0, 0.0, -np.inf)] + [(*p, 0.0) for p in far], 3),
+        ]
+        for table in bad_rings:
+            self.assertEqual(field.nearest(field.ring_rows, table, x, y).tobytes(), plain_nearest(field.ring_rows, table, x, y).tobytes())
+
+    def test_in_blocks_tiles_2d_grids_in_squares_and_restores_grid_order(self):
+        X, Y = np.meshgrid(np.arange(37, dtype=float), np.arange(29, dtype=float))
+        W = X * 100.0 + Y
+        spans = []
+
+        def probe(x, y, w):
+            spans.append((float(x.max() - x.min()), float(y.max() - y.min()), x.size))
+            return np.stack([x + 2.0 * y, w])
+
+        got = field.in_blocks(probe, X, Y, W)
+        self.assertEqual(got[0].tobytes(), (X + 2.0 * Y).tobytes())
+        self.assertEqual(got[1].tobytes(), W.tobytes())
+        self.assertGreater(len(spans), 1)
+        self.assertTrue(all(dx <= 21.0 and dy <= 21.0 and n <= field.BLOCK for dx, dy, n in spans), spans)
 
 
 class Recorded(unittest.TestCase):

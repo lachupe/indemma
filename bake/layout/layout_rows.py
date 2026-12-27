@@ -12,6 +12,7 @@ VALUE = "value"
 SECTIONS = ("catalogue", "layout", "meta")
 GROUNDS_FIELD = "layout/grounds"
 WORLD_CELLS_FIELD = "layout/_world_cells"
+NEIGHBOURS_FIELD = "layout/neighbours"
 STORY_FIELD = "layout/story"
 PACKED = ""
 UNFINITE = {"nan": float("nan"), "inf": float("inf"), "-inf": float("-inf")}
@@ -110,6 +111,38 @@ def world_cells(tagged):
     return {"cells": cells, "starts": starts, "rooms": game_file.Strings(rooms)}
 
 
+def neighbour_columns(state):
+    section = state["room_rows"]
+    rows = section["rooms"]
+    sides = state["layout"].get("neighbours")
+    count = int(state["rooms"])
+    if native(section.get("rank_count"), {}) != count or len(rows) != count or len(state["room_ids"]) != count:
+        raise NotNative("the room ranks and the layout disagree on the number of rooms")
+    if not isinstance(sides, dict) or rows.keys() != sides.keys() or set(state["room_ids"]) != rows.keys():
+        raise NotNative("the layout needs ordered neighbours and a room row for every room")
+    ids = [""] * count
+    numbers = {}
+    for rid, record in rows.items():
+        rank = native(record.get("k"), {})
+        if type(rank) is not int or rank < 0 or rank >= count or ids[rank]:
+            raise NotNative("room %s has missing, duplicated or invalid rank %r" % (rid, rank))
+        ids[rank] = rid
+        numbers[rid] = rank
+    starts = array.array("i", [0])
+    neighbours = array.array("i")
+    for rid in ids:
+        lists = sides[rid]
+        if not isinstance(lists, list) or len(lists) != 4 or not all(isinstance(side, list) for side in lists):
+            raise NotNative("room %s needs four ordered neighbour lists" % rid)
+        for side in lists:
+            for other in side:
+                if not isinstance(other, str) or other not in numbers:
+                    raise NotNative("room %s has an unknown neighbour %s" % (rid, other))
+                neighbours.append(numbers[other])
+            starts.append(len(neighbours))
+    return {"room_ids": game_file.Strings(ids), "neighbour_starts": starts, "neighbours": neighbours}
+
+
 def document(state):
     objects = {}
     fields = {}
@@ -118,6 +151,8 @@ def document(state):
     for section in SECTIONS:
         for name, value in state[section].items():
             field = "%s/%s" % (section, name)
+            if field == NEIGHBOURS_FIELD:
+                continue
             if field == STORY_FIELD:
                 raise NotNative("the layout holds the story, heights.json a second time: the game reads heights.json itself (HeightStory.read)")
             if field == GROUNDS_FIELD:
@@ -126,7 +161,7 @@ def document(state):
                 cells = world_cells(value)
             else:
                 fields[field] = {VALUE: native(value, objects)}
-    head = {"rooms": int(state["rooms"]), "room_ids": game_file.Strings(str(room) for room in state["room_ids"]), "world_cells": cells}
+    head = {"rooms": int(state["rooms"]), "world_cells": cells, **neighbour_columns(state)}
     return head, {}, {
         FIELDS: _table(fields),
         GROUNDS: dict(_table(grounds), packed=PACKED),

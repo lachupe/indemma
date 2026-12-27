@@ -251,7 +251,7 @@ static func _lay_out(result: LayoutResult, opts: Options) -> void:
 	result.moves = {"state": moves["state"], "why": moves["why"]}
 	var section: Dictionary = overlay.spaces() if opts.hand_spaces else {}
 	var positions: Dictionary = OverlayPositions.room_positions(overlay) if opts.hand_spaces else {}
-	LayoutSpaces.apply_spaces(layout, section, rules, positions)
+	LayoutSpaces.apply_spaces(layout, section, rules, positions, overlay)
 	ReliefScale.apply(layout, overlay)
 	result.base_moved = layout.places.base_moved.duplicate()
 	result.timings["rules_ms"] = roundi(rules.elapsed_ms)

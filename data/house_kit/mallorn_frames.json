@@ -287,6 +287,7 @@
    ]
   },
   "22015": {
+   "chimes": "west",
    "frame": "space:on-a-great-talan",
    "rail": "low",
    "said": "encircled by a low railing",
@@ -305,6 +306,7 @@
    ]
   },
   "22017": {
+   "drapes": true,
    "frame": "space:on-a-great-talan",
    "rail": "",
    "said": "not encircled by any rail",
@@ -405,6 +407,7 @@
    ]
   },
   "22032": {
+   "dividers": true,
    "frame": "space:lorien",
    "rail": "",
    "said": "",
@@ -432,6 +435,7 @@
    ]
   },
   "22035": {
+   "dividers": true,
    "frame": "space:lorien",
    "rail": "low",
    "said": "low wooden railing",

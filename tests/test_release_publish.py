@@ -101,6 +101,36 @@ class PublishTest(ReleaseStandIn, fake.FakeReleases, unittest.TestCase):
         self.assertEqual(self.objects(), names | {c["file"] for c in delta.chunks_of(made3["packs"])})
         self.assertEqual(self.publish(out3), ([], []))
 
+    def test_interrupted_switch_and_cleanup_leave_what_the_next_run_deletes(self):
+        old, before = self.delta_of("r2", {"world": ("world-2", b"W" * 3000)}, 200)
+        new, after = self.delta_of("r3", {"world": ("world-3", b"V" * 3000)}, 300)
+        self.publish(old)
+        obsolete = {chunk["file"] for chunk in delta.chunks_of(before["packs"])}
+        current = {chunk["file"] for chunk in delta.chunks_of(after["packs"])}
+        switch = self.release.switch
+
+        def interrupted(folder, names):
+            switch(folder, names)
+            raise publish.Refused("interrupted")
+
+        self.release.switch = interrupted
+        with self.assertRaisesRegex(publish.Refused, "interrupted"):
+            self.publish(new)
+        self.assertTrue(obsolete <= self.objects())
+        self.release.switch = switch
+        delete = self.release.delete
+
+        def unavailable(asset):
+            raise publish.Refused("unavailable")
+
+        self.release.delete = unavailable
+        with self.assertRaisesRegex(publish.Refused, "unavailable"):
+            self.publish(new)
+        self.assertTrue(obsolete <= self.objects())
+        self.release.delete = delete
+        self.publish(new)
+        self.assertEqual(self.objects(), names_of(["linux.x86_64"]) | current)
+
     def test_a_broken_upload_resumes_and_what_it_left_unnamed_goes(self):
         out, made = self.delta_of("r2", {"world": ("world-2", b"W" * 3000)}, 200)
         put = self.release.put

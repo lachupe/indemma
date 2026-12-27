@@ -200,7 +200,8 @@ land points past the room's side, across the opening and under the arch, wears t
 wall and on both its sides is levelled, at the floor of the rooms beside it, never water; where it ends in the sea a stated rock of the coast
 (`frame_sides_hand.json` `rocks`) is its foot. A course part stated `open` with a
 `rise` is a cliff of that height: `course_cliffs()` raises the land outward from the foot of the rooms beside the whole stretch along a
-wandering line, its ends run on past the course as falling rock that reaches the ground before the first room beyond, and the palisade
+wandering line, its ends run on past the course as rock falling at the slope of the cliff's back (`FACE_BACK`), which the client draws
+as one slope; what that slope cannot bring to the ground before the first room beyond stands as one sheer face where the stretch ends, and the palisade
 ends at it. A cave the shell draws under it keeps the hill whole while the ground is shown; while the cave's storey is shown the whole hill over it
 is the shell's rock (`shell_plane()`, `FrameLandFile.kinds_on()`), so no land is drawn through the cave. An `open` part without `rise` leaves the land as it lies. In the space a palisade names as `beyond` the ground is
 level under the wall and on both its sides at the floor of the rooms beside it (`beyond_ground()`). A town with no `ring_course` keeps its ring exactly as before.

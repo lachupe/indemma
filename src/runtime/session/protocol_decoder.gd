@@ -93,6 +93,9 @@ const SHAPES: Dictionary = {
 	Protocol.GROUP_REMOVE: NUMBER,
 	Protocol.GROUP_SET: [LIST, {}, GROUP_MEMBER, LinkLimits.PEOPLE_MOST],
 	Protocol.GROUP_UPDATE: GROUP_MEMBER,
+	Protocol.ROOM_KNOWN_LIST: [LIST | OBJECT, {}, 0, LinkLimits.MAX_MESSAGE_BYTES],
+	Protocol.ROOM_KNOWN_ADD: OBJECT | NUMBER,
+	Protocol.ROOM_KNOWN_UPDATED: OBJECT | NUMBER,
 	Protocol.ROOM_INFO: OBJECT,
 	Protocol.ROOM_UPDATE_EXITS: OBJECT,
 	Protocol.ROOM_CHARS_ADD: ROOM_CHAR,
@@ -103,6 +106,17 @@ const SHAPES: Dictionary = {
 	Protocol.MMAPPER_ACCOUNT_CHARS: {"account": TEXT, "more": FLAG, "chars": [LIST, {}, {"playing": FLAG}, 0]},
 	Protocol.MMAPPER_ACCOUNT_MENU: {"sorts": LIST},
 	Protocol.MMAPPER_ACCOUNT_REPLY: {"kind": TEXT, "text": TEXT},
+	Protocol.MMAPPER_CHAR_ABILITIES: OBJECT,
+	Protocol.MMAPPER_CHAR_BURDEN: {"pounds": NUMBER, "word": TEXT, "text": TEXT},
+	Protocol.MMAPPER_CHAR_COMMAND: OBJECT,
+	Protocol.MMAPPER_CHAR_IMPROVED: {"skill": TEXT, "text": TEXT},
+	Protocol.MMAPPER_INN_OFFER: OBJECT,
+	Protocol.MMAPPER_LOG_LINE: {"plain": TEXT, "text": TEXT, "tags": LIST},
+	Protocol.MMAPPER_LOG_EXPLAINED: OBJECT,
+	Protocol.MMAPPER_SHOP_DEAL: OBJECT,
+	Protocol.MMAPPER_TERMINAL_FILTER: OBJECT,
+	Protocol.MMAPPER_TERMINAL_HIDDEN: OBJECT,
+	Protocol.MMAPPER_TRADE_OPERATION: OBJECT,
 	Protocol.MMAPPER_CHAR_AFFECTS: {"affects": [LIST, {}, OBJECT, 0]},
 	Protocol.MMAPPER_CHAR_CONSIDER: {"grade": NUMBER, "target": TEXT, "text": TEXT, "verdict": TEXT},
 	Protocol.MMAPPER_CHAR_CONTAINER: {"closed": FLAG, "complete": BOOL, "items": ITEMS},
@@ -225,17 +239,20 @@ static func _is_wire_word(constant: String) -> bool:
 ## a frame that is not UTF-8, or holds a NUL (no JSON text does), is dropped and counted (DROP_BAD_UTF8) instead. The
 ## check is native work: the bytes as one character each (Latin-1, silent), the valid multi-byte sequences taken
 ## out by one expression, and what is left must be ASCII; an ASCII frame, nearly every one, needs only the first step.
-func frame_text(packet: PackedByteArray) -> bool:
-	text = ""
+static func valid_utf8(packet: PackedByteArray) -> bool:
 	var bytes: String = packet.get_string_from_ascii()
 	if bytes.length() != packet.size():
-		drop(DROP_BAD_UTF8, "a NUL byte at %d of %d" % [bytes.length(), packet.size()])
 		return false
-	if bytes.to_utf8_buffer().size() != packet.size():
-		var rest: String = WordLists.compiled(UTF8_SEQUENCE).sub(bytes, "", true)
-		if rest.to_utf8_buffer().size() != rest.length():
-			drop(DROP_BAD_UTF8, "%d bytes" % packet.size())
-			return false
+	if bytes.to_utf8_buffer().size() == packet.size():
+		return true
+	var rest: String = WordLists.compiled(UTF8_SEQUENCE).sub(bytes, "", true)
+	return rest.to_utf8_buffer().size() == rest.length()
+
+func frame_text(packet: PackedByteArray) -> bool:
+	text = ""
+	if not valid_utf8(packet):
+		drop(DROP_BAD_UTF8, "%d bytes" % packet.size())
+		return false
 	text = packet.get_string_from_utf8()
 	return true
 
@@ -245,11 +262,15 @@ func decode(package: String, body: String) -> bool:
 	if package.length() > LinkLimits.MAX_NAME_LENGTH or not knows(package):
 		drop(DROP_UNKNOWN, package.left(LinkLimits.MAX_NAME_LENGTH))
 		return false
-	if body.length() > LinkLimits.MAX_MESSAGE_BYTES:
-		drop(DROP_TOO_BIG, "%s, %d characters" % [package, body.length()])
+	var byte_count: int = body.to_utf8_buffer().size()
+	if byte_count > LinkLimits.MAX_MESSAGE_BYTES:
+		drop(DROP_TOO_BIG, "%s, %d bytes" % [package, byte_count])
 		return false
 	body = body.strip_edges()
 	if body.is_empty():
+		if SHAPES.has(package):
+			drop(DROP_BAD_SHAPE, "%s, missing body" % package)
+			return false
 		return true
 	# JSON.parse rather than JSON.parse_string: a malformed body is counted here, not printed through the engine's
 	# error channel on every package.
@@ -306,7 +327,7 @@ static func depth(value: Variant, above: int) -> int:
 ## "" where `value` has `package`'s shape (SHAPES), else what is wrong. A named field that is null is taken out, unless
 ## its type has CLEARED (MUME's way to clear it): that null reaches the reader.
 static func shape_problem(package: String, value: Variant) -> String:
-	if not SHAPES.has(package) or value == null:
+	if not SHAPES.has(package):
 		return ""
 	return problem(SHAPES[package], value, "the body")
 

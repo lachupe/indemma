@@ -13,6 +13,9 @@ func run() -> void:
 	root.add_child(window)
 	window.configure(map, loaded.overlay, START)
 	window.settle_now()
+	walls_hold_drops()
+	walled_drop_has_one_face(map, window)
+	face_starts_where_the_wall_ends(map, window)
 	var by_building: Array[String] = []
 	var others: Array[String] = []
 	var at: int = 0
@@ -55,3 +58,54 @@ func run() -> void:
 	window.queue_free()
 	await process_frame
 	end_test(0)
+
+func walled_drop_has_one_face(map: MapCatalogue, window: MapWindow) -> void:
+	var view: MapRoomView = window.ladder.build_now("34372", map.layout.frame_of("34372"))
+	var faces: Array = RoomGroundFrame.ground_pieces(view, 2).filter(func(node: Node) -> bool: return str(node.name).begins_with("Face"))
+	check(view.side_steps.size() > 2 and bool(view.side_steps[2].get("face", false)), "the room's east side steps down to the sunk room")
+	check(faces.is_empty(), "the bake's wall holds that drop alone, no second face stands before it: %s" % [faces])
+	window.retire(view)
+
+func face_starts_where_the_wall_ends(map: MapCatalogue, window: MapWindow) -> void:
+	var view: MapRoomView = window.ladder.build_now("38534", map.layout.frame_of("38534"))
+	var south: int = Grid.SIDES.find("south")
+	var rise: float = float(view.side_steps[south]["rise"])
+	var reach: float = 0.0
+	for course: Vector2 in TypedRead.arr(RoomBuild.side(view, south), "heights"):
+		reach = maxf(reach, course.y)
+	check(reach > 1.0 and reach < rise, "the wall of the room's south side stops short of its drop: %.2f of %.2f" % [reach, rise])
+	var lowest: float = INF
+	var seen: int = 0
+	for piece: Node in RoomGroundFrame.ground_pieces(view, south):
+		if not str(piece.name).begins_with("Face"):
+			continue
+		for found: Node in [piece] + piece.find_children("*", "MeshInstance3D", true, false):
+			var drawn := found as MeshInstance3D
+			if drawn == null or drawn.mesh == null:
+				continue
+			var into: Transform3D = view.global_transform.affine_inverse() * drawn.global_transform
+			for vertex: Vector3 in drawn.mesh.get_faces():
+				var at: Vector3 = into * vertex
+				if absf(at.x) > 2.5:
+					lowest = minf(lowest, at.y)
+					seen += 1
+	check(seen > 0, "a face stands above that wall")
+	check(lowest > reach - 0.4, "the face begins where the wall ends, not at the lower floor: %.2f, wall %.2f" % [lowest, reach])
+	window.retire(view)
+
+func walls_hold_drops() -> void:
+	var whole: Array = [{"from": -8.0, "to": 8.0, "kind": "wall", "face": 7.6}]
+	var stacked: Dictionary = {"walled": true, "outside_model": false, "stretches": whole,
+		"heights": [Vector2(-4.6, 0.0), Vector2(0.0, 4.0)] as Array[Vector2]}
+	check(RoomFaces.wall_holds_drop(stacked, -4.6), "a wall with a lower course holds the drop below its room: no second face stands there")
+	check(RoomFaces.wall_holds_drop(stacked, 4.0), "a wall as high as the land holds the drop above its room")
+	check(not RoomFaces.wall_holds_drop(stacked, -9.2), "a lower course that ends above the lower floor leaves the face")
+	check(not RoomFaces.wall_holds_drop(stacked, 5.0), "a wall lower than the land leaves the face")
+	var gapped: Dictionary = stacked.duplicate()
+	gapped["heights"] = [Vector2(-9.2, -5.2), Vector2(-4.05, 4.0)] as Array[Vector2]
+	check(not RoomFaces.wall_holds_drop(gapped, -9.2), "a gap between two courses leaves the face")
+	var doored: Dictionary = stacked.duplicate()
+	doored["stretches"] = [{"from": -8.0, "to": -2.0, "kind": "wall", "face": 7.6}, {"from": -2.0, "to": 2.0, "kind": "gate", "face": 7.6},
+		{"from": 2.0, "to": 8.0, "kind": "wall", "face": 7.6}]
+	check(not RoomFaces.wall_holds_drop(doored, -4.6), "a way through the wall leaves the face")
+	check(not RoomFaces.wall_holds_drop({}, -4.6), "a side the bake did not wall keeps its face")

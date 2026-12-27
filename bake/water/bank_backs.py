@@ -1,13 +1,13 @@
 """FIX.1773: the back of a closed side's bank. A dry room's stand box keeps its land from the bank pass (water_bake.closed_side_banks()),
 and began one point behind the bank's crest: the crest stood there as a row of straight-edged shards. Behind each bank the land now comes down
 by no more than the bank's own fall, into the box as far as it has to; the room's middle and the lines of its exits keep their
-height, and where that leaves too little room the back is steeper. Only raises."""
+height, and where that leaves too little room the back is steeper, or the drop is shared over the crest and the back (FIX.1788)."""
 from __future__ import annotations
 
 import numpy as np
 
 from bake.shared import exit_rule, land_samples
-from bake.shared.common import f16_up
+from bake.shared.common import f16_down, f16_up
 from bake.shared.land_codecs import CUT_EAST, CUT_SOUTH
 from bake.water import bank_ways, water_ends
 
@@ -85,11 +85,12 @@ def land_cuts(world):
     return land_samples.load_cuts(world)
 
 
-def owed(land, box, plates, doc, levels, cores, exits=None, wet=None, keep=None, cuts=None):
+def owed(land, box, plates, doc, levels, cores, exits=None, wet=None, keep=None, cuts=None, tight=None):
     """The backs `land` still owes: ({(j, i): height}, [(room, side, points of the side whose bank ends abruptly)], {(room, side): the
     steepest step a point} of the backs that had to be steeper than the bank's fall to leave a middle or an exit's line its height).
-    `cores` are the dry rooms' (i0, i1, j0, j1), `exits` {room: the sides with an exit}. `cuts` (cuts.bin): no back moves a cut face."""
-    return _owed(land, box, doc, wet, _around(land.shape, box, plates, doc, levels, cores, exits, keep, cuts))
+    `cores` are the dry rooms' (i0, i1, j0, j1), `exits` {room: the sides with an exit}. `cuts` (cuts.bin): no back moves a cut face.
+    `tight` (a list) takes (the line's points, the middle's height, the lowest its top may lie) of each line steeper than CLOSED_BANK a point."""
+    return _owed(land, box, doc, wet, _around(land.shape, box, plates, doc, levels, cores, exits, keep, cuts), tight)
 
 
 def _around(shape, box, plates, doc, levels, cores, exits, keep, cuts):
@@ -102,7 +103,7 @@ def _around(shape, box, plates, doc, levels, cores, exits, keep, cuts):
     return stand, _middles(box, plates, doc, exits), keep, list(_crests(shape, box, plates, doc, levels))
 
 
-def _owed(land, box, doc, wet, around):
+def _owed(land, box, doc, wet, around, tight=None):
     """owed() of `land` with _around()'s parts."""
     from bake.water import water_bake as W
     from bake.water import water_verdict as V
@@ -120,7 +121,7 @@ def _owed(land, box, doc, wet, around):
             if not low <= top <= high:
                 continue
             raised = False
-            d = 1
+            d, crest = 1, [(j0, i0)]
             while d < 2 * W.FINE:
                 j, i = j0 + dj * d, i0 + di * d
                 if not (0 <= j < rows and 0 <= i < columns):
@@ -130,6 +131,7 @@ def _owed(land, box, doc, wet, around):
                     if not low <= under <= high:
                         break
                     top, d = under, d + 1
+                    crest.append((j, i))
                     continue
                 path, middle = [], None
                 for e in range(d, 2 * W.FINE):
@@ -150,6 +152,8 @@ def _owed(land, box, doc, wet, around):
                     step = max(fall, (top - middle) / (len(path) + 1))
                     if step > fall + TOUCH:
                         stopped[(rid, side)] = max(stopped.get((rid, side), 0.0), step)
+                    if tight is not None and step > V.CLOSED_BANK:
+                        tight.append((crest + path, middle, low))
                     step = min(step, V.CLOSED_BANK)
                 for k, (j, i) in enumerate(path, 1):
                     floor, under = top - step * k, float(land[j, i])
@@ -163,10 +167,33 @@ def _owed(land, box, doc, wet, around):
     return need, bare, stopped
 
 
+def _ease(land, crests, tight, wet, keep):
+    """Lowers `land` (in place) along owed()'s `tight` lines so that none falls more than CLOSED_BANK a point; a bank's own crest stays.
+    Returns the points lowered."""
+    from bake.water import water_verdict as V
+    floors = {}
+    for _, _, level, J, I, share in crests:
+        whole = level + V.CLOSED_BANK - V.step_of(level + V.CLOSED_BANK)
+        for j, i, part in zip(J.tolist(), I.tolist(), share.tolist(), strict=True):
+            if part >= 1.0 and float(land[j, i]) >= whole - TOUCH:
+                floors[(j, i)] = max(floors.get((j, i), whole), whole)
+    eased = set()
+    for line, middle, low in tight:
+        top = max(low, min(float(land[line[0]]), middle + V.CLOSED_BANK * len(line)))
+        step, below = (top - middle) / len(line), middle
+        for k, point in reversed(list(enumerate(line))):
+            height = max(min(float(f16_up(top - step * k)), float(f16_down(below + V.CLOSED_BANK))), floors.get(point, -np.inf))
+            if not ((wet is not None and wet[point]) or (keep is not None and keep[point])) and float(land[point]) > height:
+                land[point] = f16_up(height)
+                eased.add(point)
+            below = float(land[point])
+    return eased
+
+
 def raise_backs(land, box, plates, doc, levels, cores, exits=None, wet=None, keep=None, cuts=None):
     """owed() laid on `land` (in place) until nothing is owed (the walks of two sides cross): {"points", "largest", "sides": the sides that
-    lacked one, "steeper": [room, side, step] of the backs a middle or an exit's line made steeper than the bank's fall (a step over
-    CLOSED_BANK: left at the line, the line's height wins)}."""
+    lacked one, "steeper": [room, side, step] of the backs a middle or an exit's line made steeper than the bank's fall, "eased":
+    how many points of the lines over CLOSED_BANK a point _ease() lowered}."""
     around = _around(land.shape, box, plates, doc, levels, cores, exits, keep, cuts)
     need, bare, stopped = _owed(land, box, doc, wet, around)
     sides, before = len(bare), {}
@@ -174,11 +201,13 @@ def raise_backs(land, box, plates, doc, levels, cores, exits=None, wet=None, kee
         for (j, i), height in need.items():
             before.setdefault((j, i), float(land[j, i]))
             land[j, i] = height
-        need, _, more = _owed(land, box, doc, wet, around)
-        for side, step in more.items():
-            stopped[side] = max(stopped.get(side, 0.0), step)
+        need = _owed(land, box, doc, wet, around)[0]
     largest = max((float(land[j, i]) - under for (j, i), under in before.items()), default=0.0)
-    return {"points": len(before), "largest": round(largest, 3), "sides": sides,
+    tight = []
+    _owed(land, box, doc, wet, around, tight)
+    eased = _ease(land, around[3], tight, wet, around[2])
+    stopped = _owed(land, box, doc, wet, around)[2]
+    return {"points": len(before), "largest": round(largest, 3), "sides": sides, "eased": len(eased),
             "steeper": [[r, w, round(v, 2)] for (r, w), v in sorted(stopped.items(), key=lambda kv: (int(kv[0][0]), kv[0][1]))]}
 
 

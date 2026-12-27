@@ -454,15 +454,14 @@ func check_picks() -> void:
 	var rooms: Dictionary = catalogue["rooms"]
 	for key: String in rooms:
 		var model: String = PropLooks.bridge_model(key)
-		check(model.is_empty() or DeckArms.MODEL_LOOKS.has(model) or model in [BridgeModel.HIGH, BridgeModel.BOARDWALK] or model in BridgeModel.CORNER_PIECES or model in BridgeModel.JUNCTION_PIECES,
+		check(model.is_empty() or DeckArms.MODEL_LOOKS.has(model) or model in BridgeModel.BUILT or model in BridgeModel.CORNER_PIECES or model in BridgeModel.JUNCTION_PIECES,
 			"%s's model %s has a look for its arms" % [rooms[key]["name"], model])
 	var by_kind: Dictionary = {}
 	for key: String in rooms:
-		# A room the catalogue draws by a model of its own (`model`, BridgeModel) takes the model's look, whatever its kind's stand-in:
-		# the Great Causeway's straight rooms, the Ruined Bridge among them, are the dwarven span (FEAT.120).
-		if not str(rooms[key].get("model", "")).is_empty():
-			check(PropLooks.catalogue_look(key, "stone") == BridgeModel.LOOK + str(rooms[key]["model"]),
-				"%s is drawn by its model %s" % [rooms[key]["name"], rooms[key]["model"]])
+		var row := TypedRead.dict(rooms, key)
+		var model := TypedRead.text(row, "model", TypedRead.text(row, "built_model"))
+		if not model.is_empty():
+			check(PropLooks.catalogue_look(key, "stone") == BridgeModel.LOOK + model, "%s is drawn by its model %s" % [rooms[key]["name"], model])
 			continue
 		by_kind[str(rooms[key]["kind"]) + ":" + str(rooms[key]["condition"])] = key
 	var expect: Dictionary = {"fallen_trunk": "trunk", "web": "web", "stone_multi_arch": "stone_piers", "viaduct": "viaduct",
