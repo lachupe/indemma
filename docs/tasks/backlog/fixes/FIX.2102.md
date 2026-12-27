@@ -12,36 +12,26 @@ verification: {}
 # FIX.2102 — A wrapped tell or say stands as two rows in Communications; it should be one line as in the Log
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user on FIX.1968, 2026-12-26: "output of gandalfs says is broken in several lines in log", and 2026-12-27 as the session "Live session bugs" relays it: "Then it should stay one line, without extra line anywhere".
+Now: the Log joins a wrapped message (FIX.1968, indemma-libs b80974a). Communications (the drawer and the console's comms tab) takes the raw text of the XML element, with MUME's line ends in it.
+Outcome: one line there too: the rows joined by one blank, colours kept. The full Transcript keeps the terminal's own rows.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: src/runtime/session/comms_feed.gd (every place that reads the text of a message, from the XML element and from the channel package)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A tell or say of two rows, of three rows and with a blank row inside is one line in the drawer and the comms tab, words joined by one blank, colours and speaker link kept.
+- The rows are joined in one function that all readers in comms_feed.gd use.
+- The same message heard from two sources still counts as one.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- check: log_blank_lines_smoke
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Seen by the smoke of FIX.2079 (test/wrapped-log-line-1227): "...at the bridge\nbefore the sun is down'".
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: Sonnet worker, branch fix/comms-one-line-1227 from origin/integration/client-fixes-1227, which holds the newest comms_feed.gd.
