@@ -82,8 +82,11 @@ func run() -> void:
 
 	console.render()
 	var label: RichTextLabel = console.transcript
-	var expected: PackedStringArray = lines_of(console)
-	check(label.get_parsed_text().split("\n") == expected, "the drawn Transcript follows a replaced earlier line")
+	var fresh := RichTextLabel.new()
+	fresh.bbcode_enabled = true
+	root.add_child(fresh)
+	fresh.text = EmoteMarks.pictured("\n".join(console.all_lines()), console.line_height())
+	check(label.get_parsed_text() == fresh.get_parsed_text(), "the drawn Transcript follows a replaced earlier line: %s" % [label.get_parsed_text()])
 	if failed:
 		print("tell echo smoke FAILED")
 		end_test(1)
