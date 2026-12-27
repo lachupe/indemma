@@ -214,7 +214,9 @@ func crowding_rule() -> void:
 	var arrow: SteadyLabel = MapRoomView.way_arrow("down") as SteadyLabel
 	root.add_child(arrow)
 	arrow.global_position = Vector3(12.0, 1.0, 0.0)
-	var door_name: SteadyLabel = RoomExits.door_name_label("trapdoor", Vector3.ZERO, Color.WHITE, root, arrow)
+	var hatch := Node3D.new()
+	root.add_child(hatch)
+	var door_name: SteadyLabel = RoomExits.door_name_label("trapdoor", Vector3.ZERO, Color.WHITE, hatch, arrow)
 	door_name.global_position = arrow.global_position
 	for frame_index: int in range(30):
 		arrow.steady()
@@ -226,7 +228,7 @@ func crowding_rule() -> void:
 		and named_box.end.y <= arrow_box.position.y + 0.5,
 		"a way's arrow and its door's name both stay, the name above, the arrow over the lid: %s, %s" % [arrow_box, named_box])
 	arrow.queue_free()
-	door_name.queue_free()
+	hatch.queue_free()
 	other_plate.queue_free()
 	name_plate.queue_free()
 	exit_word.queue_free()
