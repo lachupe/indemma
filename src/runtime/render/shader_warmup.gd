@@ -290,6 +290,7 @@ var _pause_until_ms: int = 0
 var _since_ms: int = 0
 var _asked_since: int = 0
 var _settle: bool = false
+var _worker_ran_usec: int = -1
 var _wait: CompileWait = null
 var threads: WorkerClock = null
 var draws: Callable = CompileStall.window_draws
@@ -1595,8 +1596,9 @@ func _advance(frame_ms: float) -> void:
 				_paced("marks", 1)
 				_wait.begin(_since_ms, _asked_since, _wait_since_ms, _settle, _after_mark == Stage.ATTACH, _proof())
 			elif _wait.through(now, _drawing):
-				report_shader("wait_timeout" if _wait.timed_out else "wait_end", "next=%s marker_ms=%d quiet_ms=%d shown=%d drawn_since=%d kinds=%s" % [
-					STAGE_NAMES[_after_mark], _wait.marker_ms, _wait.quiet_ms, shown, _shown_ids.size(), _waited_ids()])
+				report_shader("wait_timeout" if _wait.timed_out else "wait_end", "next=%s marker_ms=%d quiet_ms=%d shown=%d drawn_since=%d proof=%s rounds=%d worker_cpu_ms=%d kinds=%s" % [
+					STAGE_NAMES[_after_mark], _wait.marker_ms, _wait.quiet_ms, shown, _shown_ids.size(),
+					str(CompileWait.Proof.find_key(_wait.proof)).to_lower(), _wait.rounds_done, _worker_cpu_ms(), _waited_ids()])
 				if _wait.timed_out:
 					_give_up(STAGE_NAMES[_after_mark])
 					if _after_mark == Stage.OPEN:
@@ -1759,7 +1761,12 @@ func _mark(next: Stage, wait: int, settle: bool = false) -> void:
 	_marker_wait = wait
 	_settle = settle
 	_wait_since_ms = clock_ms.call()
+	_worker_ran_usec = -1 if _overlaps() else _wait.clock().ran_usec()
 	stage = Stage.MARK
+
+func _worker_cpu_ms() -> int:
+	var ran: int = _wait.clock().ran_usec()
+	return -1 if ran < 0 or _worker_ran_usec < 0 else (ran - _worker_ran_usec) / 1000
 
 func _proof() -> CompileWait.Proof:
 	return CompileWait.Proof.ONE_ROUND if _trusting() else CompileWait.Proof.STILL

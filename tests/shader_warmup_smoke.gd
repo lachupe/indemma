@@ -1402,6 +1402,7 @@ func pass_spreads() -> void:
 	var expected := TypedRead.int_of({"forward_plus": 14, "mobile": 14, "gl_compatibility": 13}, RenderPath.method())
 	check(log_text.contains("kind=%s tex_declared=%d tex_used=%d" % [land_path, expected, expected]),
 		"The land's texture count follows the renderer")
+	check(log_text.contains(" proof=still rounds=1 worker_cpu_ms="), "A wait's line says its proof, its rounds and the workers' time")
 	check(first_bind >= 0 and first_show > first_bind and log_text.contains("SHADER phase=pass_end ")
 		and missing_skipped and not missing_shown,
 		"The log distinguishes shader variants requested, skipped and shown in order")
