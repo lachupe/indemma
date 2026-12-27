@@ -16,6 +16,7 @@ static func land(x: int, y: int) -> float:
 func run() -> void:
 	check_made_up()
 	check_shell_level()
+	check_lifted_step()
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):
@@ -81,6 +82,21 @@ func check_shell_level() -> void:
 	check(MapElevation.controls(map, "1").is_empty() and MapElevation.controls(map, "2").is_empty(), "Two shell rooms: the shell alone shapes their floors")
 	WayRules.shell_given = was_given
 	WayRules.shell_rooms = was_rooms
+
+func check_lifted_step() -> void:
+	var map := MapCatalogue.new()
+	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 1), "CITY", {"east": "2"}, {}, "A Street")
+	LayoutOrder.add_room(map, "2", Vector3i(1, 0, 1), "INDOORS", {"west": "1"}, {}, "A House")
+	var layout: MapLayout = map.layout
+	BakedFixture.land(layout, level_land)
+	LayoutSpaces.apply_spaces(layout, {}, null, {})
+	LayoutLand.apply_elevation(layout, {"heights": {"1": 2.7}})
+	layout.lifted.lifts["2"] = 0.3
+	var east: Dictionary = MapElevation.across(map, "1", Grid.SIDES.find("east"))
+	var west: Dictionary = MapElevation.across(map, "2", Grid.SIDES.find("west"))
+	var gap: float = layout.ground.floor_gap("2", "1")
+	check(is_equal_approx(float(east.get("rise", NAN)), gap) and is_equal_approx(float(west.get("rise", NAN)), -gap),
+		"Beside a lifted room the step is the difference of the floors, %.2f: %s, %s" % [gap, east.get("rise"), west.get("rise")])
 
 func check_map(map_path: String) -> void:
 	var world: Node = load("res://scenes/world.tscn").instantiate()
