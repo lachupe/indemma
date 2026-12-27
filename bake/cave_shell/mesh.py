@@ -12,6 +12,7 @@ import numpy as np
 
 from bake.side_pieces.walk_step import WALK_STEP
 from bake.cave_shell import aprons, brows, field as fields, joins, outline, rooms, untangle
+from bake.cave_shell import mouths as open_mouths
 from bake.cave_shell.distinct import distinct
 from bake.shared.noise import value_noise
 from bake.cave_shell import trunk_hollow
@@ -818,9 +819,9 @@ def open_at(f, px, py):
     return f.near_lines(px, py, lines) < OPEN_NEAR if lines else np.zeros(np.shape(px), bool)
 
 
-def in_open(f, px, py):
+def in_open(f, px, py, mouths=None):
     out = np.zeros(np.shape(px), bool)
-    for _r, _d, o in getattr(f, "mouths", []):
+    for _r, _d, o in getattr(f, "mouths", []) if mouths is None else mouths:
         (cx, cy), (hx, hy) = o.centre, o.half
         out |= (np.abs(px - cx) < hx) & (np.abs(py - cy) < hy)
     return out
@@ -1122,29 +1123,6 @@ def hill_top(f, px, py, seed):
 FACE_STEP = 0.25
 
 
-def crossing_heights(v, tri, axis, line, along):
-    """The highest crossing of the mesh (`v`, `tri`) with the upright plane where plan axis `axis` (0 x, 1 y) is `line`, at each of `along` on it; -inf where none is."""
-    out = np.full(len(along), -np.inf)
-    if not len(tri):
-        return out
-    plan = np.stack([v[:, 0], -v[:, 2]], axis=1)
-    off = plan[tri][:, :, axis] - line
-    cut = (off.min(axis=1) <= 0.0) & (off.max(axis=1) >= 0.0) & (off.max(axis=1) > off.min(axis=1))
-    for corners, o in zip(tri[cut], off[cut], strict=True):
-        ends = []
-        for i, j in ((0, 1), (1, 2), (2, 0)):
-            if (o[i] <= 0.0) != (o[j] <= 0.0):
-                t = o[i] / (o[i] - o[j])
-                p, q = corners[i], corners[j]
-                ends.append((plan[p, 1 - axis] + (plan[q, 1 - axis] - plan[p, 1 - axis]) * t, v[p, 1] + (v[q, 1] - v[p, 1]) * t))
-        if len(ends) != 2:
-            continue
-        (a, low), (b, high) = sorted(ends)
-        on = (along >= a) & (along <= b)
-        out[on] = np.maximum(out[on], low + (high - low) * (along[on] - a) / max(b - a, 1e-9))
-    return out
-
-
 def mouth_face(f, over, step, hollows, read, seed):
     """(points, triangles) of the rock face where a cave opens onto the open room `over` across `step`: along that room's side from the hollow's own
     outline (`hollows`), or the rock's cap beside it, up to the hill's top (`read`), looking out."""
@@ -1154,7 +1132,7 @@ def mouth_face(f, over, step, hollows, read, seed):
     at = np.full(len(along), line)
     x, y = (at, along) if axis == 0 else (along, at)
     CF = f(x, y)
-    crossed = np.max([crossing_heights(v, tri, axis, line, along) for v, tri in hollows], axis=0)
+    crossed = np.max([open_mouths.crossing_heights(v, tri, axis, line, along) for v, tri in hollows], axis=0)
     low = rock_top(f, x, y, CF, seed)[0] - CAP_OVER
     foot = np.where(np.isfinite(crossed), crossed, low)
     top = np.maximum(read(x, y), foot)
@@ -1196,7 +1174,7 @@ def hill(f, CX, CY, CF, hollows, loops, heads, seed):
         vs.append(skirt)
         ts.append(turned_up(skirt, without_open(quads(0, 1, n), 0, n, open_at(f, px, py) | in_open(f, px, py))) + at)
         at += 2 * n
-    for _room, step, over in getattr(f, "mouths", []):
+    for _room, step, over in open_mouths.flat(f):
         face, cells = mouth_face(f, over, step, hollows, read, seed)
         vs.append(face)
         ts.append(cells + at)
@@ -1266,6 +1244,17 @@ def framed_side(f, side, built):
             word = rooms.step_to(f.place.rooms[k], side)
             return fields.window_of(framed, k, word, built) is not None
     return False
+
+
+def opened_mouths(f, parts, seed):
+    """`parts` with the storey's natural mouths made (mouths.opened())."""
+    def ground_at(x, y):
+        return floor_field(f, x, y, f(x, y), seed)
+
+    def hill_at(x, y, more):
+        return under_rooms_above(f, x, y, hill_top(f, x, y, seed) + more)
+
+    return open_mouths.opened(f, parts, seed, ground_at, hill_at, lambda r: r.floor - (WATER_DEPTH if r.wet else 0.0))
 
 
 def jambs(f, seed=SEED, wall=None):
@@ -1849,7 +1838,7 @@ def walls(f, loops, own, seed, mouths):
                 stood[int(ids[c])] = Stood(np.array([level[c] for level in column]), meets[c], line, c)
             low_v[-1] = np.concatenate(low)
             high_v.append(np.concatenate(high))
-            tri = without_open(quads(high_n, rows, n), high_n, n, gap | in_open(f, px, py))
+            tri = without_open(quads(high_n, rows, n), high_n, n, gap | in_open(f, px, py, open_mouths.flat(f)))
             low_i[-1], tri = parted_at_mouths(low_i[-1], tri, low_n - (LOW_ROWS + 1) * n, high_n, n, rows, mouth_edges(mouths, ids, meets))
             lit, end = at_cap(tri, high_n, cap)
             high_i.append(lit)
@@ -2030,7 +2019,7 @@ def build(f, seed=SEED):
         x, y = brows.across(mouths.cuts, mid[:, 0], mid[:, 1], np.full(len(mid), brow.cut))
         in_dark[brow.behind] = mouths.cuts[brow.cut].crown is None and unseen_share(f, x, y) > 0.5
     if len(roof[1]):
-        outdoors = in_open(f, roof[0][:, 0], -roof[0][:, 2])[roof[1]].all(axis=1)
+        outdoors = in_open(f, roof[0][:, 0], -roof[0][:, 2], open_mouths.flat(f))[roof[1]].all(axis=1)
         roof, in_dark = (roof[0], roof[1][~outdoors]), in_dark[~outdoors]
     ceiling, sheet = (roof[0], roof[1][~in_dark]), (roof[0], roof[1][in_dark])
     top, M, _floor, _ce = rock_top(f, CX, CY, CF, seed, floor, CE)
@@ -2043,7 +2032,7 @@ def build(f, seed=SEED):
     outside = open_rooms(f)
     if outside:
         parts["hill"] = seen_from(outside, hill(f, CX, CY, CF, (roof, wall, high, end, end_high), loops, heads, seed))
-    return shaded(parts)
+    return shaded(opened_mouths(f, parts, seed))
 
 
 FINE_NEAR, FINE_EDGE, FINE_PASSES = 1.2, 0.4, 3
@@ -2279,6 +2268,7 @@ def declared(f, px, py):
     out = np.zeros(np.shape(px), bool)
     lines = list(getattr(f, "openings", []))
     lines += [side for _step, side, _built, _ways in fields.closing_rows(f.place, f.storey)]
+    lines += open_mouths.lines(f)
     if lines:
         out |= f.near_lines(px, py, lines) < DECLARED_NEAR
     from bake.cave_shell import ways

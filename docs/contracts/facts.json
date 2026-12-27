@@ -12304,6 +12304,24 @@
    "state": "settled"
   },
   {
+   "id": "shell.natural_mouth",
+   "sees": "where a cave opens onto land of its own place or of the world as broken rock with a rounded ragged opening, from the land and from inside: a way out of a shell room whose side ends in the open (shell.side_end), from a room that is neither a tree nor a trunk (wood or earth underfoot) and does not stand under the open sky itself, carried by no edge drawn on the world grid; over land of the place the hill's front, the lip and the ground through it are made there (bake/cave_shell/mouths.py), no hidden way is one",
+   "stage": "3 bake Python",
+   "owner": "bake/cave_shell/rooms.py:natural_mouth",
+   "record": "the cave shell's meshes",
+   "readers": [
+    "bake/cave_shell/mouths.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_hill.py"
+   ],
+   "drawn_check": "tests/test_cave_hill.py (the built parts: the face is not in the side's plane, no sight line from outside finds the back of the rock, the way stays free; a way the rule leaves keeps its mesh)",
+   "ticket": "FIX.1924",
+   "state": "settled"
+  },
+  {
    "id": "shell.side_end",
    "sees": "how the cave shell's rock ends where a shell room meets a room the shell does not draw and where a way leaves the shell: at a room under a roof or rock on its line, with the shell's own broken face over the whole side, open only at the way, whose edge is a ragged lip of rock narrowing to its crown (bake/cave_shell/joins.py; behind a framed window the plain cut, the frame's own wall stands before it), the cave's ground reaching the side; toward a room under the open sky as the rock's own wandering edge, the way a round mouth through it; out of the frame onto its way out's outside cell (frame.way_out) as toward a room under the open sky, a round mouth; a hidden way onto open ground uses that same round mouth in its discovery patch; a way with nothing across its side (including an outside cell a room of the frame holds) as a flat end; never by a kit wall expected from the neighbour; a way through a framed window (a door, a gate, an arch: way_records.framed_windows()) has the shell's rock closed along its side but over the window (field.necks()), so the frame fills the opening",
    "stage": "3 bake Python",
@@ -20754,7 +20772,7 @@
   },
   {
    "id": "cave.outer_hill",
-   "sees": "the hill over a cave that has open rooms beside it, and the rock face round its mouth (mouth_face())",
+   "sees": "the hill over a cave that has open rooms beside it, and the rock face round its mouth (mouths.opened() at a natural mouth, shell.natural_mouth; mesh.mouth_face() at the other ways out)",
    "stage": "cave shell",
    "owner": "bake/cave_shell/mesh.py:hill",
    "record": "the cave shell's meshes",
