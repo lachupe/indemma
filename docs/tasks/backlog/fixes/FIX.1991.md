@@ -6,9 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"scenario": "Check 101329 and 105212 from both sides, including the upper floor. Distinguish freestanding geometry from wrongly drawn instance interiors. Compare FIX.1741 and the pending archway work."}
-topic_plan: "self"
 requests: ["a2a70c86f29a523a549182169230838e", "dbccc4e37a0f5221e78cf4b6963bb864", "abf1f3af4d007b0055014609be7a7ddc"]
+verification: {"scenario": "An open path beneath the automatic house keeps its full width and the door works both ways.", "visual": "The path in 101329 and the arch in 105212 show no floating exterior."}
+topic_plan: "self"
+fast_check: "tests.test_layout_py_placement.LegendHouseTest"
+deep_check: "Inspect the two approaches and enter the west study in both directions after baking."
 ---
 
 # FIX.1991 — Rivendell shows floating upper boxes and a neighbouring instance on the pine approach
