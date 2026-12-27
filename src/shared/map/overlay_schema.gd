@@ -216,6 +216,7 @@ const RING_COURSE_KEYS: Array[String] = ["parts", "towers", "open"]
 const RING_COURSE_FIELDS: Array[String] = ["kind", "points", "reason", "rise", "assembly", "beyond"]
 const HILLSIDE_FIELDS: Array[String] = ["storey", "area", "lines", "rooms", "ramps", "over", "groves", "evidence"]
 const HILLSIDE_HIGHEST: float = 10.0 * Grid.LEVEL_HEIGHT
+const RIDGE_HIGHEST: float = 40.0 * Grid.LEVEL_HEIGHT
 const TOWN_HEDGE_SIZES: Dictionary[String, Vector2] = {
 	"height": Vector2(1.0, 9.0),
 	"width": Vector2(0.5, 9.0),
@@ -1310,16 +1311,16 @@ static func valid_hill_rooms(hill: Dictionary) -> bool:
 
 static func valid_hill_line(value: Variant) -> bool:
 	return value is Dictionary and (value as Dictionary).size() == 2 and finite_number((value as Dictionary).get("x")) \
-			and valid_hill_profile((value as Dictionary).get("points"))
+			and valid_hill_profile((value as Dictionary).get("points"), RIDGE_HIGHEST)
 
-static func valid_hill_profile(value: Variant) -> bool:
+static func valid_hill_profile(value: Variant, highest: float = HILLSIDE_HIGHEST) -> bool:
 	if not value is Array or (value as Array).size() < 2:
 		return false
 	var before: float = -INF
 	for point: Variant in value:
 		if not point is Array or (point as Array).size() != 2 or not finite_number(point[0]) or not finite_number(point[1]):
 			return false
-		if float(point[0]) <= before or absf(float(point[1])) > HILLSIDE_HIGHEST:
+		if float(point[0]) <= before or absf(float(point[1])) > highest:
 			return false
 		before = float(point[0])
 	return true

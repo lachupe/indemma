@@ -31,6 +31,7 @@ LAYER = os.path.join(ROOT, "data", "overlays", "layout_hand.json")
 EDGES = os.path.join(ROOT, "data", "world", "edges.json.gz")
 TOWN = "space:t"
 GRADE_MOST = 0.175
+CLIMB_MOST = 0.5
 CELL = 16.0
 MEETS = 0.05
 UNTOUCHED = ("space:bree", "space:moria")
@@ -92,6 +93,13 @@ class Statement(unittest.TestCase):
             occupied.append((j, i))
             self.assertTrue(species == "pine" and height > 0 and 0 <= yaw <= 6.284)
         self.assertFalse(made(rows()).trees)
+
+    def test_high_ridges_do_not_raise_the_limit_for_room_ramps(self):
+        points = [[0.0, 0.0], [1.0, 170.0]]
+        self.assertEqual(hillside_spec.fault(statement(lines=[{"x": 0.0, "points": points}])), "")
+        self.assertTrue(hillside_spec.fault(statement(ramps={"path": points})))
+        points[1][1] = hillside_spec.RIDGE_HIGHEST + 0.1
+        self.assertTrue(hillside_spec.fault(statement(lines=[{"x": 0.0, "points": points}])))
 
     def test_the_first_fault_is_named(self):
         self.assertEqual(hillside_spec.fault(statement()), "")
@@ -281,6 +289,25 @@ class Shipped(unittest.TestCase):
         with open(LAYER, encoding="utf-8") as handle:
             cls.layer = json.load(handle)
         cls.hills = hillside_spec.read()
+        from tools.hand_exits_meet import map_rooms
+        rooms = map_rooms()
+        cls.climbs = set()
+        for hill in cls.hills.values():
+            ramps = hill.get("ramps", {})
+            for room in rooms.values():
+                if room.key not in ramps:
+                    continue
+                for target in dict(room.exits).get("down", ()):
+                    other = rooms.get(target)
+                    if other is None or other.key not in ramps or room.id not in dict(other.exits).get("up", ()):
+                        continue
+                    upper, lower = (cls.layer["rooms"][key]["local"] for key in (room.key, other.key))
+                    x, y, z = upper["at"]
+                    if upper["space"] == lower["space"] and lower["at"] == [x, y + 1, z - 1]:
+                        cls.climbs.update((room.key, other.key))
+
+    def limit(self, hill, key):
+        return CLIMB_MOST if key in hill.ramps and key in self.climbs else GRADE_MOST
 
     def rects(self, hill, frame):
         found = {}
@@ -297,7 +324,7 @@ class Shipped(unittest.TestCase):
         for space, stated in self.hills.items():
             self.assertEqual(hillside_spec.fault(stated), "", space)
 
-    def test_no_floor_is_steeper_than_a_walk(self):
+    def test_floor_grades_respect_walk_and_climb_limits(self):
         for space, stated in self.hills.items():
             hill = hillside_spec.Hillside(stated)
             for key, (x0, y0, x1, y1) in self.rects(hill, space).items():
@@ -306,14 +333,15 @@ class Shipped(unittest.TestCase):
                 along_x = np.linspace(x0, x1, 200)
                 for name, heights, length in (("north", hill.floor(key, middle[0], along_y), y1 - y0), ("east", hill.floor(key, along_x, middle[1]), x1 - x0)):
                     grade = float(np.abs(np.diff(np.broadcast_to(heights, 200))).max()) / (length * CELL / 199.0)
-                    self.assertLessEqual(grade, GRADE_MOST, "%s %s rises %.3f to the %s" % (space, key, grade, name))
+                    self.assertLessEqual(grade, self.limit(hill, key) + 1e-10, "%s %s rises %.3f to the %s" % (space, key, grade, name))
 
-    def test_no_floor_of_its_own_is_steeper_than_a_walk(self):
+    def test_ramp_segments_respect_walk_and_climb_limits(self):
         for space, stated in self.hills.items():
+            hill = hillside_spec.Hillside(stated)
             for key, points in stated.get("ramps", {}).items():
                 for low, high in itertools.pairwise(points):
                     grade = abs(high[1] - low[1]) / ((high[0] - low[0]) * CELL)
-                    self.assertLessEqual(grade, GRADE_MOST, "%s %s rises %.3f" % (space, key, grade))
+                    self.assertLessEqual(grade, self.limit(hill, key) + 1e-10, "%s %s rises %.3f" % (space, key, grade))
 
     def test_rooms_of_the_slope_that_touch_meet_in_height(self):
         for space, stated in self.hills.items():

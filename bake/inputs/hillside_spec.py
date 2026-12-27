@@ -17,6 +17,7 @@ from bake.shared import grid, hand_layer_files, keys, mapxml
 FIELDS = ("storey", "area", "lines", "rooms", "ramps", "over", "groves", "evidence")
 FALL = grid.LEVEL_HEIGHT / 0.5
 HIGHEST = 10.0 * grid.LEVEL_HEIGHT
+RIDGE_HIGHEST = 40.0 * grid.LEVEL_HEIGHT
 FLOORS_MEET = 0.6
 
 
@@ -24,15 +25,15 @@ def number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
-def profile_fault(points):
+def profile_fault(points, highest=HIGHEST):
     if not isinstance(points, list) or len(points) < 2:
         return "fewer than two points"
     if not all(isinstance(point, list) and len(point) == 2 and all(number(value) for value in point) for point in points):
         return "a point that is not [y, height]"
     if any(a[0] >= b[0] for a, b in itertools.pairwise(points)):
         return "points that do not run from south to north"
-    if any(abs(point[1]) > HIGHEST for point in points):
-        return "a height past %.1f" % HIGHEST
+    if any(abs(point[1]) > highest for point in points):
+        return "a height past %.1f" % highest
     return ""
 
 
@@ -56,7 +57,7 @@ def fault(value):
     for line in lines:
         if not isinstance(line, dict) or set(line) != {"x", "points"} or not number(line["x"]):
             return "a line without its x and points"
-        wrong = profile_fault(line["points"])
+        wrong = profile_fault(line["points"], RIDGE_HIGHEST)
         if wrong:
             return "the line at %s has %s" % (line["x"], wrong)
     if any(a["x"] >= b["x"] for a, b in itertools.pairwise(lines)):
