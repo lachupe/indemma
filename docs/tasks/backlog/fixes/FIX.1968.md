@@ -99,7 +99,7 @@ stage_note: "Missing to close: the rest of the work: land indemma-libs fix/log-w
 
 ## What the picture shows
 
-**View:** The camera looks north (heading 0, north up on the map) from a high vantage, tilted down about 46 degrees with a 40-degree field of view. It is aimed at the Cosy Room (#123232), which is the viewed and current room. The player, Bimbadur, is not clearly visible as a separate figure.
+**View:** The camera looks north (heading 0, north up on the map) from a high vantage, tilted down about 46 degrees with a 40-degree field of view. It is aimed at the Cosy Room (#123232), which is the viewed and current room. The player, Bimbarin, is not clearly visible as a separate figure.
 
 **What is drawn:**
 - **Ground:** Grey-tan cobblestone or flagstone covers the whole floor, with a slightly darker band near the bottom edge.

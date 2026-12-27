@@ -95,19 +95,19 @@ superseded_by: "FIX.2068"
 
 ## What the picture shows
 
-**View:** The camera stands south of the room and looks north (heading 0), tilted down about 46° at a height of about 59 units. Its field of view is 40°. The viewed and current room is 515, Foothills (mmapper cell 32, -46, 0). Kwadir and the mule are in this room, so the view covers it.
+**View:** The camera stands south of the room and looks north (heading 0), tilted down about 46° at a height of about 59 units. Its field of view is 40°. The viewed and current room is 515, Foothills (mmapper cell 32, -46, 0). Kwarin and the mule are in this room, so the view covers it.
 
 **What is drawn:**
 - **Ground:** green grassy hills across the whole picture, with darker grass in the foreground.
 - **Left (west, far):** a tall, dark, rough cliff face running up the left edge.
 - **Centre (north, far):** large pale grey and brown boulders and rock spires, the biggest one in the middle distance.
 - **Right (east):** a grey cobbled stone wall or rubble bank on the right edge, with a dark green tree mass above it.
-- **Figures:** a brown mule with a cyan selection ring at centre-left, mid-distance. Kwadir, with a cyan ring, stands in the foreground near the bottom centre. A saddled mountain mule with the label "Mountain mule" stands to the right.
-- **Props:** small dark rocks near Kwadir and in the lower left and lower centre.
-- **Labels:** "Kwadir" above his head and "Mountain mule" beside the right-hand mule.
+- **Figures:** a brown mule with a cyan selection ring at centre-left, mid-distance. Kwarin, with a cyan ring, stands in the foreground near the bottom centre. A saddled mountain mule with the label "Mountain mule" stands to the right.
+- **Props:** small dark rocks near Kwarin and in the lower left and lower centre.
+- **Labels:** "Kwarin" above his head and "Mountain mule" beside the right-hand mule.
 
 **What looks wrong against the request:**
-- The request says a campfire created by a player is not seen in the room. The log reports "Kwadir finishes gathering the wood into a pile and sets it on fire. A warm fire lights the place," but no fire, flames, woodpile or smoke is drawn near Kwadir. The only object near him is a small dark rock cluster to his right, which may be the wood pile but is not clearly a fire.
+- The request says a campfire created by a player is not seen in the room. The log reports "Kwarin finishes gathering the wood into a pile and sets it on fire. A warm fire lights the place," but no fire, flames, woodpile or smoke is drawn near Kwarin. The only object near him is a small dark rock cluster to his right, which may be the wood pile but is not clearly a fire.
 - **Also seen:** the status line lists "Missing: mined marble cliff north · smoke light northeast". The northern marble cliff and the northeast smoke are not drawn, which fits the room's missing-feature list.
 
 **Likely target:** room 515, Foothills (high confidence). The request text is "campfile" in the JSON and "mpfile" in the box, most likely a typo for "campfire", and I read it that way.

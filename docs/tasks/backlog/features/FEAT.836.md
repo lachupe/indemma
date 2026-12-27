@@ -21,7 +21,7 @@ dropped_requests: ["FIX.2066"]
 
 User, 27 December 2026: “Wait, if Khadir also uses Indemma and his client requests info every 10 seconds, do I get his updated moves via Group.Update as well? Can you check this?” “Ok, add a ticket for this. Lets make sure we log everything we need on both sides and check it next time we play together with Khadir.”
 
-Before next joint play, verify both builds have marked quiet v2. Relates to FIX.2066, FIX.2091, FIX.2092, FIX.2095 and FEAT.819. The recorded group member was Kwadír. Resolve identity from Group.Set and Group.Add each session, never assume a fixed ID.
+Before next joint play, verify both builds have marked quiet v2. Relates to FIX.2066, FIX.2091, FIX.2092, FIX.2095 and FEAT.819. The recorded group member was Kwarín. Resolve identity from Group.Set and Group.Add each session, never assume a fixed ID.
 
 ## Acceptance
 

@@ -15,17 +15,17 @@ implementers: ["Group and comms colours", "a8358f32-4336-57b9-99e6-a54794557bfe"
 landed: "5294939f9903 2026-12-27"
 ---
 
-# FIX.2080 — Communications says a speaker's name twice: Kwadir: Kwadir tells you
+# FIX.2080 — Communications says a speaker's name twice: Kwarin: Kwarin tells you
 ## Goal and scope
 
-Request (the user, 2026-12-27): "Also remove Kwadir: Kwadir tells XXX"
+Request (the user, 2026-12-27): "Also remove Kwarin: Kwarin tells XXX"
 Outcome: a line in Communications names its speaker once; the name stays the link that filters by speaker.
 
 ## Acceptance
 
-- A tell, group tell, say, yell or narrate shows `Kwadir tells you ...`, without `Kwadir:` before it.
+- A tell, group tell, say, yell or narrate shows `Kwarin tells you ...`, without `Kwarin:` before it.
 - The name in the line is still the speaker link; a line that does not name its speaker keeps the name before it.
-- Bold or coloured names and accents (Kwadír) count as the same name.
+- Bold or coloured names and accents (Kwarín) count as the same name.
 
 ## Validation
 
@@ -33,7 +33,7 @@ A smoke on the drawer's text for the live order of messages.
 
 ## Decisions and evidence
 
-src/runtime/hud/comms_drawer.gd rebuild(): the check `body_bb.begins_with(name + " ")` fails when the body starts with markup (`[b]Kwadír[/b] tells`), so the name is written before it again.
+src/runtime/hud/comms_drawer.gd rebuild(): the check `body_bb.begins_with(name + " ")` fails when the body starts with markup (`[b]Kwarín[/b] tells`), so the name is written before it again.
 
 ## Handoff / resume
 

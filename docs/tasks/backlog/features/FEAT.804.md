@@ -108,7 +108,7 @@ stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --
 **What is drawn:**
 - **Ground:** Olive-brown earth forms a winding goat trail running north-south down the middle of the view, with the trail narrowing toward the far (north) end. Grass in dull and bright greens covers both sides.
 - **Props:** Large grey boulders sit along both sides of the trail, the biggest on the right (east) and in the upper left. Two small dark rounded stones lie right of centre, mid-distance. Dark shrubs and trees edge the left (west) and upper right.
-- **Figures:** The player's character, Bimbadur, is near centre-bottom, with a dark horse-like shape behind or beside it. Its shape is hard to read in the render.
+- **Figures:** The player's character, Bimbarin, is near centre-bottom, with a dark horse-like shape behind or beside it. Its shape is hard to read in the render.
 - **UI:** The top-left panel shows the room name "Tower Hills" and its description, with exits north and south. The top-right minimap shows the trail. The chat log reports that Gandalf rode south and that "You stop riding a horse of the Rohirrim."
 
 **What looks wrong against the request:**

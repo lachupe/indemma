@@ -110,7 +110,7 @@ stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --
 - **North (far):** a dark wooden door in the middle of the far wall, the N exit labelled "N (door)" in the description. Beyond it, a cobbled area and more stone walls.
 - **South (near):** open toward the viewer, with the bottom edge of the room cut off by the screen.
 - **East/west:** outside the walls on the right, grass and a low stone wall. The right-hand wall shows stone and brick.
-- **Figures:** Gandalf stands near the bottom centre with a gold ring under him and a name label above. A second figure with a cyan ring stands mid-room, probably the player, Bimbadur (a guess).
+- **Figures:** Gandalf stands near the bottom centre with a gold ring under him and a name label above. A second figure with a cyan ring stands mid-room, probably the player, Bimbarin (a guess).
 - **Labels/UI:** the 3D view has no beacon drawn. The bottom action bar has Kill, Open, Close, Unlock and Lock buttons, and a "Tgt: Gandalf" box with "Door: n · door" at lower right.
 
 **What looks wrong against the request:**

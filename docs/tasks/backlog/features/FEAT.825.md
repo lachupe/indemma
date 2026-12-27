@@ -27,7 +27,7 @@ Outcome: a figure that butchers is seen working on the corpse, from `starts butc
 
 ## Acceptance
 
-- `Kwadir starts butchering the corpse of a brown fox.` shows Kwadir bent over that corpse until `finishes butchering` or an interruption; the player's own butchering likewise.
+- `Kwarin starts butchering the corpse of a brown fox.` shows Kwarin bent over that corpse until `finishes butchering` or an interruption; the player's own butchering likewise.
 
 ## Validation
 

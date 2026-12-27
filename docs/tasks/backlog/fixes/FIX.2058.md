@@ -23,7 +23,7 @@ stage_note: "Missing to close: the rest of the work: Wrapped speech is FIX.2079;
 ## Goal and scope
 
 Request: the user, 2026-12-27, with a picture of the Log: "Tells in log lead to a newline. FIx this and check output in log in general, for this extra newlines"
-Seen: an empty line under each "Kwadir tells you '...'" in the Log; none under "You are hungry." or "You tell Kwadir 'hi'".
+Seen: an empty line under each "Kwarin tells you '...'" in the Log; none under "You are hungry." or "You tell Kwarin 'hi'".
 Outcome: no empty line under a tell, and an audit of every other source of extra empty lines in the Log, each cured at its cause.
 Not wanted: a blanket filter that deletes empty lines MUME writes on purpose (inside a help page, a news post, a board or a letter).
 

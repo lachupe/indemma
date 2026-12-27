@@ -103,7 +103,7 @@ stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --
 
 ## What the picture shows
 
-**1. View:** The camera looks straight north (heading 0) and tilts about 46° downward from a high position, giving a wide overhead view over the ground. The viewed and current room is Goat Paddock (map id 123242). The player, Bimbadur, stands near the bottom centre of the picture, with Gandalf labelled just north-east of him.
+**1. View:** The camera looks straight north (heading 0) and tilts about 46° downward from a high position, giving a wide overhead view over the ground. The viewed and current room is Goat Paddock (map id 123242). The player, Bimbarin, stands near the bottom centre of the picture, with Gandalf labelled just north-east of him.
 
 **2. What is drawn:**
 - **Ground:** Mostly pale green grass with patches of brown mud and a worn dirt track running north from the lower middle toward the top centre.

@@ -114,7 +114,7 @@ stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --
 - **Overlay:** The text panel and minimap are UI, not scene.
 
 **What looks wrong against the request ("backriding is not shown"):**
-- The rider seat behind Gandalf on the horse is empty. Bimbadur, who is riding behind Gandalf per the chat ("Ride behind me, master Bimbadur"), is not drawn on the mount. The player's own character does not appear as a second rider. It should show a second figure seated behind Gandalf on the same horse.
+- The rider seat behind Gandalf on the horse is empty. Bimbarin, who is riding behind Gandalf per the chat ("Ride behind me, master Bimbarin"), is not drawn on the mount. The player's own character does not appear as a second rider. It should show a second figure seated behind Gandalf on the same horse.
 - Also seen: the figures south are dark and hard to tell apart, and the horse label has no rider label, so the rider seat is not visible at all.
 
 **Likely target:** Brush-covered Valley (map id 123247). I am highly confident, since it is the only captured room and the viewed room. The fault concerns the mounted-figure rendering, not the room geometry, which is a guess.
@@ -157,5 +157,5 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Asked again 2026-12-27
 
 The user, in game (request 059c22ac01447ee19654ad64e7a25260, room 87): "i am backriding, but it is not shown". The lines
-there read "Kwadir and you leave west riding a mountain mule." The fix waits to land on
+there read "Kwarin and you leave west riding a mountain mule." The fix waits to land on
 `claude/feat-riding-posture-1551-1553-94ad54`. Picture: `<keep>/finds/request-pictures/059c22ac01447ee19654ad64e7a25260.webp`.

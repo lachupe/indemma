@@ -102,7 +102,7 @@ stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --
 
 ## What the picture shows
 
-**View:** The camera stands inside the Cosy Room (map id 123232, the current and viewed room) at height about 17 units, looking north (heading 0) and tilted down about 46 degrees. The player, Bimbadur, is not visible as a 3D figure. A figure labelled "Gandalf" stands in the foreground, south of the view.
+**View:** The camera stands inside the Cosy Room (map id 123232, the current and viewed room) at height about 17 units, looking north (heading 0) and tilted down about 46 degrees. The player, Bimbarin, is not visible as a 3D figure. A figure labelled "Gandalf" stands in the foreground, south of the view.
 
 **What is drawn:**
 - **Ground:** grey-brown cobblestones cover the whole floor. The room description says "large pine planks", so the floor does not match the text.

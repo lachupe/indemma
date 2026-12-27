@@ -99,7 +99,7 @@ stage_note: "Missing to close: a review of what landed (it judged 6acf2a7343, th
 
 ## What the picture shows
 
-**View:** The camera sits high above the Tower Hills at about (1357, 21, 245) and looks north (heading 0) and down about 46°, with a 40° field of view. The viewed and current room is Brush-covered Valley (map id 123246). The player, Bimbadur, stands near the screen centre, where a cyan ring marks his position.
+**View:** The camera sits high above the Tower Hills at about (1357, 21, 245) and looks north (heading 0) and down about 46°, with a 40° field of view. The viewed and current room is Brush-covered Valley (map id 123246). The player, Bimbarin, stands near the screen centre, where a cyan ring marks his position.
 
 **What is drawn:**
 - **Ground:** Olive-brown grass with a pale dirt trail running diagonally through the middle distance.

@@ -28,7 +28,7 @@ Outcome: Communications shows its lines in the colours they had, and the player'
 ## Acceptance
 
 - A line in Communications keeps the colours it came with, also after the window is closed and opened and after a restart where the lines are kept.
-- `You tell the group '...'` in the Log has the same colour as `Kwadir tells the group '...'`.
+- `You tell the group '...'` in the Log has the same colour as `Kwarin tells the group '...'`.
 
 ## Validation
 
@@ -36,7 +36,7 @@ A smoke for each of the two results.
 
 ## Decisions and evidence
 
-No picture was sent with it. Pictures of the requests beside it show `You tell the group` in plain white and `Kwadir tells the group` in green, while `You tell Kwadir` is green.
+No picture was sent with it. Pictures of the requests beside it show `You tell the group` in plain white and `Kwarin tells the group` in green, while `You tell Kwarin` is green.
 
 ## Handoff / resume
 

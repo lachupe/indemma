@@ -102,24 +102,24 @@ stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --
 
 ## What the picture shows
 
-**1. View:** The camera is at about (45, 21, 180) and looks north (heading 0), tilted about 46° down, with a 40° field of view. The player Kwadir stands in Entranceway (map 74), which is the viewed room. The view is from above and behind, looking across the room toward its northern side.
+**1. View:** The camera is at about (45, 21, 180) and looks north (heading 0), tilted about 46° down, with a 40° field of view. The player Kwarin stands in Entranceway (map 74), which is the viewed room. The view is from above and behind, looking across the room toward its northern side.
 
 **2. What is drawn:**
 - **Ground:** Large square flagstones in warm grey-brown, with a lit, dim cave-hall look. The floor runs across the whole lower and middle of the picture.
 - **North (far, top):** A stone wall with a dark arched doorway and a carved stone pillar on the left (around x 855, y 380). Above it is a raised brown-roofed block, which may be a building or wall section.
 - **Centre:** A dark circular stone ring, possibly a well or fountain, near the bottom middle. The text panel says the grey stone fountain is missing, so this may be a stand-in or a different prop.
-- **Figures:** Bimbadur (blue label) with a cyan selection ring; Mountain mule with a cyan ring; two Dwarven cityguards with orange rings. Labels are drawn above each figure.
+- **Figures:** Bimbarin (blue label) with a cyan selection ring; Mountain mule with a cyan ring; two Dwarven cityguards with orange rings. Labels are drawn above each figure.
 - **Lights:** Torches or braziers along the bottom edge and a small lamp near the lower right.
 - **Right side:** Tall stone columns or pillars.
-- **Overlay:** The HUD shows Kwadir at full health (67/67) and Bimbadur as "healthy", so no wound bar or wound icon is visible on the figures.
+- **Overlay:** The HUD shows Kwarin at full health (67/67) and Bimbarin as "healthy", so no wound bar or wound icon is visible on the figures.
 
 **3. What looks wrong against the request ("wound is gone already but icon remains"):**
-- I cannot see a wound icon over Bimbadur or any other figure in the 3D view, so the leftover icon is not clearly visible. The only candidate is the orange ring under the stone block at the top (around x 935, y 420), which may be a marker, but I cannot confirm it is a wound icon.
+- I cannot see a wound icon over Bimbarin or any other figure in the 3D view, so the leftover icon is not clearly visible. The only candidate is the orange ring under the stone block at the top (around x 935, y 420), which may be a marker, but I cannot confirm it is a wound icon.
 - The fountain is labelled as missing in the room text, but a stone ring appears in the middle of the floor.
 
 Also seen: the orange rings may be selection or target markers, not wound icons.
 
-**4. Likely target:** The request most likely points at a status or wound icon on Bimbadur or the nearby group, in Entranceway (map 74). Confidence is low (about 40%), because the picture shows no clear wound icon. The fountain mismatch is a weaker second candidate, at about 20%.
+**4. Likely target:** The request most likely points at a status or wound icon on Bimbarin or the nearby group, in Entranceway (map 74). Confidence is low (about 40%), because the picture shows no clear wound icon. The fountain mismatch is a weaker second candidate, at about 20%.
 
 _Read at intake on 2026-12-27 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
 

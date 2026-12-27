@@ -25,7 +25,7 @@ Outcome: FEAT.482's first slice (2026-12-19) gates the group menu's leader entri
 which knows the leader from MMapper's follow bonds (`MMapper.Char.Followers` `leader`: whom the player follows, or
 the player when followed) and GMCP's own flag, never from the list's order. A follow chain (the player follows X who
 follows the real leader) or a transfer without a follow change still gives the wrong leader. MUME says it in its
-group sentences (counted in keep/mume-logs 2026-12-19): "You are now a member of Zalasta's group.", "Ugúlukk (ugu)'s
+group sentences (counted in keep/mume-logs 2026-12-19): "You are now a member of Zalasta's group.", "Urgúlok (ugu)'s
 group" with the label, "X transfers group leadership to you.", "You transfer group leadership to Tollin.", "You are
 no longer a member of the group!", "X disbands his group.", "You leave the group.". MMapper reads these into the same
 package (a field such as `group_leader` beside `leader`), and `leader_id()` takes it first.

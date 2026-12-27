@@ -129,7 +129,7 @@ stack:103418, stack:111189, stack:119840; patch:mume:14392795 (the Bruinen patch
 | 113477 | Taramikir's Condo | 113477 119853 | 111188 north | - |
 | 113476 | Djoko's Chamber | 113476 | 111188 east | - |
 | 114374 | Mangkubumi's Garden | 114374 114375 | 111189 west | - |
-| 113411 | Budach's Treehouse | 113411 | 111189 up | - |
+| 113411 | Budrin's Treehouse | 113411 | 111189 up | - |
 | 116577 | Missy's Hideout | 116577 | 113489 west | - |
 | 116490 | Small Study | 116490 | 113479 north | - |
 | 119745 | Raudo's Alcove | 119745 | 113483 south | - |

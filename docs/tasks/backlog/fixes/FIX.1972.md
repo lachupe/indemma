@@ -102,7 +102,7 @@ stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --
 
 ## What the picture shows
 
-**1. View:** The camera looks north (heading 0, north up on the map) from the south-east side of the room, tilted down about 46°, with a 40° field of view. The viewed room is Felak Uzbad Khuzdul (map id 24), the Dwarven king's throne hall. The player, Bimbadur, stands in the lower-middle of the view, marked by a teal ring.
+**1. View:** The camera looks north (heading 0, north up on the map) from the south-east side of the room, tilted down about 46°, with a 40° field of view. The viewed room is Felak Uzbad Khuzdul (map id 24), the Dwarven king's throne hall. The player, Bimbarin, stands in the lower-middle of the view, marked by a teal ring.
 
 **2. What is drawn:**
 - **Ground:** Large pale grey-brown floor tiles with thin light seam lines, running across the whole picture.
