@@ -150,7 +150,8 @@ FAR = 1e9
 
 def in_blocks(read, px, py, *more):
     """`read`(x, y) at plan points of any shape, BLOCK of them at a time: `read` takes and gives rows of points, one or several, and each
-    point's numbers are its own. `more` numbers a point, shaped as the points, go to `read` after x and y."""
+    point's numbers are its own. Two-dimensional grids larger than BLOCK are read in compact squares of about sqrt(BLOCK) points and put back
+    in the grid's order. `more` numbers a point, shaped as the points, go to `read` after x and y."""
     px, py = np.asarray(px, float), np.asarray(py, float)
     each = [np.ravel(row) for row in (px, py, *more)]
     order = None
@@ -217,23 +218,26 @@ def ring_rows(table, x, y):
     return np.hypot(x - cx, y - cy) - radius
 
 
-CULL_MIN = 8
+CULL_MIN = 5000
 
 
 def nearest(read, table, x, y):
-    """The least of `read`'s rows over the shapes of `table`, TABLE numbers at a time; FAR where it has none."""
+    """The least of `read`'s rows over the shapes of `table`, TABLE numbers at a time; FAR where it has none. When rows times points is at
+    least CULL_MIN, drops rows whose distance at the block's middle exceeds the least there plus twice the block's half diagonal and a margin,
+    provided both the half diagonal and the least distance are finite."""
     n = len(table[0])
-    if n > CULL_MIN and x.size > CULL_MIN:
+    if n > 1 and x.size > 1 and n * x.size >= CULL_MIN:
         x0, x1 = float(x.min()), float(x.max())
         y0, y1 = float(y.min()), float(y.max())
         half = 0.5 * float(np.hypot(x1 - x0, y1 - y0))
         if np.isfinite(half):
             d = read(table, np.array([0.5 * (x0 + x1)]), np.array([0.5 * (y0 + y1)]))[:, 0]
             least = float(d.min())
-            margin = 1e-6 + 1e-12 * (abs(least) + half)
-            keep = d <= least + 2.0 * half + margin
-            if int(keep.sum()) < n:
-                table = tuple(column[keep] for column in table)
+            if np.isfinite(least):
+                margin = 1e-6 + 1e-12 * (abs(least) + half)
+                keep = d <= least + 2.0 * half + margin
+                if int(keep.sum()) < n:
+                    table = tuple(column[keep] for column in table)
     out = np.full(x.shape, FAR)
     rows = max(1, TABLE // max(x.size, 1))
     for lo in range(0, len(table[0]), rows):

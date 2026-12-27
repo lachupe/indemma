@@ -266,6 +266,46 @@ class Blocks(unittest.TestCase):
                 self.assertEqual(field.nearest(read, table, x, y).tobytes(), plain_nearest(read, table, x, y).tobytes(), (read.__name__, x.size))
                 self.assertEqual(field.nearest(read, none, x, y).tobytes(), plain_nearest(read, none, x, y).tobytes(), (read.__name__, "empty", x.size))
 
+    def test_nearest_culling_bound_is_tight_and_keeps_nonfinite_tables(self):
+        def plain_nearest(read, table, x, y):
+            out = np.full(x.shape, field.FAR)
+            if len(table[0]):
+                out = np.minimum(out, np.minimum.reduce(read(table, x, y), axis=0))
+            return out
+
+        radius = 10.0
+        ux, uy = 0.6, 0.8
+        ts = np.linspace(-radius, radius, 101)
+        x, y = ts * ux, ts * uy
+        a = (-1.0 * ux, -1.0 * uy)
+        b = ((1.0 + 1.95 * radius) * ux, (1.0 + 1.95 * radius) * uy)
+        far = [(5000.0 + 10.0 * i, 5000.0) for i in range(60)]
+        tight = [
+            (field.segment_rows, field.segments([(*a, *a), (*b, *b)] + [(*p, *p) for p in far])),
+            (field.rect_rows, field.rects([(*a, 0.1, 0.1, 0.01), (*b, 0.1, 0.1, 0.01)] + [(*p, 0.1, 0.1, 0.01) for p in far])),
+            (field.ring_rows, field.columns([(*a, 0.0), (*b, 0.0)] + [(*p, 0.0) for p in far], 3)),
+        ]
+        for read, table in tight:
+            seen = []
+
+            def counted(sub, px, py, fn=read, log=seen):
+                log.append((len(sub[0]), px.size))
+                return fn(sub, px, py)
+
+            got = field.nearest(counted, table, x, y)
+            want = plain_nearest(read, table, x, y)
+            self.assertEqual(got.tobytes(), want.tobytes(), read.__name__)
+            self.assertTrue(any(rows < len(table[0]) and pts == x.size for rows, pts in seen), (read.__name__, seen))
+
+        bad_rings = [
+            field.columns([(np.nan, 0.0, 0.0)] + [(*p, 0.0) for p in far], 3),
+            field.columns([(0.0, 0.0, np.nan)] + [(*p, 0.0) for p in far], 3),
+            field.columns([(0.0, 0.0, np.inf)] + [(*p, 0.0) for p in far], 3),
+            field.columns([(0.0, 0.0, -np.inf)] + [(*p, 0.0) for p in far], 3),
+        ]
+        for table in bad_rings:
+            self.assertEqual(field.nearest(field.ring_rows, table, x, y).tobytes(), plain_nearest(field.ring_rows, table, x, y).tobytes())
+
     def test_in_blocks_tiles_2d_grids_in_squares_and_restores_grid_order(self):
         X, Y = np.meshgrid(np.arange(37, dtype=float), np.arange(29, dtype=float))
         W = X * 100.0 + Y
