@@ -43,8 +43,12 @@ static func refine(source: String, mesh: Mesh, width_depth_ratio: float = 0.0) -
 			edge = minf(edge, clampf(minf(unit.z, 1.0 - unit.z), 0.0, 0.1) / 0.1)
 			var edge_weight: float = edge * edge * (3.0 - 2.0 * edge)
 			if name == "Boulder_Rounded":
-				var shoulder: float = clampf(1.0 - absf(unit.y * 2.0 - 0.92), 0.0, 1.0)
-				point += Vector3(unit.x - 0.5, 0.0, unit.z - 0.5) * shoulder * min_detail * 0.035 * edge_weight
+				var shoulder: float = clampf(1.0 - absf(unit.y * 2.0 - 0.78), 0.0, 1.0)
+				var shoulder_scale: float = shoulder * edge_weight * 0.16
+				unit.x = clampf(0.5 + (unit.x - 0.5) * (1.0 + shoulder_scale), 0.0, 1.0)
+				unit.z = clampf(0.5 + (unit.z - 0.5) * (1.0 + shoulder_scale), 0.0, 1.0)
+				unit.y = _boulder_height(unit.y)
+				point = bounds.position + unit * extent
 			if name == "Rock_Angular":
 				grain = grain * 0.5 + _fracture(unit) * 0.5
 			point += Vector3(grain, _grain(point + Vector3(3.1, 0.0, 7.3), name),
@@ -56,14 +60,14 @@ static func refine(source: String, mesh: Mesh, width_depth_ratio: float = 0.0) -
 				point.y = bounds.position.y + pow(unit.y, 1.55) * extent.y
 			if name == "Rock_Flat_Slab":
 				var layer: float = _ledge(unit.y * 4.0 + unit.x * 0.18 - unit.z * 0.14)
-				point.y += layer * min_detail * 0.045 * edge_weight
+				point.y += layer * minf(extent.y * 0.035, min_detail * 0.045) * edge_weight
 			vertices[index] = point
-			if index < normals.size():
-				normals[index] = (normal + Vector3(grain * 0.045, 0.0, -grain * 0.04)).normalized()
 			var base: Color = source_colors[index] if index < source_colors.size() else Color.WHITE
 			var foot: float = clampf(unit.y / 0.24, 0.0, 1.0)
 			var foot_blend: float = foot * foot * (3.0 - 2.0 * foot)
 			var strata: float = sin(point.y * 18.0 + point.x * 2.7 + point.z * 1.9 + grain) * 0.035
+			if name == "Rock_Flat_Slab":
+				strata += _ledge(unit.y * 4.0 + unit.x * 0.18 - unit.z * 0.14) * 0.11
 			var shade: float = lerpf(0.84, 0.985, foot_blend) + grain * 0.035 + strata
 			var colour: Color = Color(base.r * shade, base.g * shade, base.b * shade, base.a)
 			var damp_patch: float = clampf((grain - 0.52) * 2.8, 0.0, 1.0) * (1.0 - foot_blend) * 0.16
@@ -71,8 +75,11 @@ static func refine(source: String, mesh: Mesh, width_depth_ratio: float = 0.0) -
 			colour = colour.lerp(Color(0.39, 0.42, 0.30, base.a), damp_patch)
 			colour = colour.lerp(Color(0.68, 0.66, 0.57, base.a), lichen_patch)
 			colors[index] = colour
+		normals = _rebuild_normals(arrays, vertices, normals)
 		arrays[Mesh.ARRAY_VERTEX] = vertices
-		arrays[Mesh.ARRAY_NORMAL] = normals if not normals.is_empty() else null
+		arrays[Mesh.ARRAY_NORMAL] = normals
+		if arrays[Mesh.ARRAY_TANGENT] is PackedFloat32Array:
+			arrays[Mesh.ARRAY_TANGENT] = _orthogonalize_tangents(arrays[Mesh.ARRAY_TANGENT], normals)
 		arrays[Mesh.ARRAY_COLOR] = colors
 		_GpuReadback.add_surface(output, mesh.surface_get_primitive_type(surface), arrays)
 		output.surface_set_name(surface, mesh.surface_get_name(surface))
@@ -87,7 +94,7 @@ static func refine(source: String, mesh: Mesh, width_depth_ratio: float = 0.0) -
 static func _strength(name: String) -> float:
 	match name:
 		"Boulder_Rounded":
-			return 0.011
+			return 0.018
 		"Rock_Angular":
 			return 0.014
 		"Rock_Flat_Slab":
@@ -120,3 +127,45 @@ static func _fracture(unit: Vector3) -> float:
 static func _ledge(value: float) -> float:
 	var phase: float = fposmod(value, 1.0)
 	return (1.0 - absf(phase * 2.0 - 1.0) - 0.5) * 2.0
+
+static func _boulder_height(value: float) -> float:
+	return value * (0.58 + value * 0.42)
+
+static func _rebuild_normals(arrays: Array, vertices: PackedVector3Array, source: PackedVector3Array) -> PackedVector3Array:
+	var accumulated := PackedVector3Array()
+	accumulated.resize(vertices.size())
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
+	var triangle_count: int = indices.size() if not indices.is_empty() else vertices.size()
+	for offset: int in range(0, triangle_count - 2, 3):
+		var a_index: int = indices[offset] if not indices.is_empty() else offset
+		var b_index: int = indices[offset + 1] if not indices.is_empty() else offset + 1
+		var c_index: int = indices[offset + 2] if not indices.is_empty() else offset + 2
+		var face: Vector3 = (vertices[b_index] - vertices[a_index]).cross(vertices[c_index] - vertices[a_index])
+		if face.length_squared() <= 0.00000001:
+			continue
+		for vertex_index: int in [a_index, b_index, c_index]:
+			var aligned_face: Vector3 = face
+			if vertex_index < source.size() and source[vertex_index].length_squared() > 0.000001 \
+				and aligned_face.dot(source[vertex_index]) < 0.0:
+				aligned_face = -aligned_face
+			accumulated[vertex_index] += aligned_face
+	var output := PackedVector3Array()
+	output.resize(vertices.size())
+	for vertex_index: int in range(vertices.size()):
+		var normal: Vector3 = accumulated[vertex_index]
+		if normal.length_squared() <= 0.000001 and vertex_index < source.size():
+			normal = source[vertex_index]
+		output[vertex_index] = normal.normalized() if normal.length_squared() > 0.000001 else Vector3.UP
+	return output
+
+static func _orthogonalize_tangents(tangents: PackedFloat32Array, normals: PackedVector3Array) -> PackedFloat32Array:
+	var output: PackedFloat32Array = tangents.duplicate()
+	var count: int = mini(normals.size(), output.size() / 4)
+	for index: int in range(count):
+		var offset: int = index * 4
+		var tangent := Vector3(output[offset], output[offset + 1], output[offset + 2])
+		tangent = (tangent - normals[index] * tangent.dot(normals[index])).normalized()
+		output[offset] = tangent.x
+		output[offset + 1] = tangent.y
+		output[offset + 2] = tangent.z
+	return output
