@@ -6,8 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["044574c4e01c73f95d9e72c790b62563"]
+verification: {"scenario": "A sent tell stands once in the Transcript"}
+topic_plan: "self"
+fast_check: "tell echo smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2076 — A tell you send stands twice: the typed line and `You tell ...`
