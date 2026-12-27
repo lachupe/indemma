@@ -56,3 +56,7 @@ Blockers / unverified: <explicit, or none>
 ## Finding
 
 Review 59 of FIX.2022: discovery_policy.gd:323 answers known for a null map or a room not in the table; room_exits.gd:452 answers not hidden for a null catalogue. No leak found in the callers read, not all were read. ADR 0504: when it is not known the answer is hidden. Read all callers, turn the default, one test. Take the untested cases of cave_floor_holes_smoke along: an ordinary way still cut, a storey change, a rebuild after the find, a room missing from the catalogue, a changed views_serial.
+
+## Judged 2026-12-27
+
+Accepted by Bugfixing, in independent review (63).
