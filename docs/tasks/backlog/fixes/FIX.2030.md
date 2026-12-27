@@ -15,7 +15,7 @@ branch: "fix/2030-shared-openings-1227"
 worktree: "mume3d-bf-1770"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/2030-shared-openings-1227", "started": "2026-12-27T08:13:29Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "588c51decdb1", "verdict": "land", "check": ["face_opening_smoke"], "remaining": "the bake half (wall over a way under a raised room, 37854 north) is on hold; pictures of 101438 and 37854 n after its bake", "source": "storage/topics/bugfixing-1224b/review-independent-75.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "7efbc6354002", "verdict": "land", "check": ["face_opening_smoke"], "remaining": "after the bake: under_ways in the header equals the 6 sides of 2030-findings.md, no foot course in those mouths, pictures of 101438 and 37854 n", "source": "storage/topics/bugfixing-1224b/review-independent-76.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2030 — Two rooms draw their shared wall with different openings, the upper one more open (37854/37852, 117675/119463, 117712/119366, 117713/119462)
@@ -78,3 +78,15 @@ Review 61: openings_of() (map_room_view.gd:665) does not skip secret and shut wa
 ## Decisions and evidence
 
 Client half merged into fix/bugfixing-joint-1227t @ faf565d717f0b0b324fc90108e8ad96549fee279; the bake half is reworked on fix/2030-under-ways-bake-b.
+
+## Independent review 2026-12-27 · 7efbc6354002 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 7efbc6354002
+- verdict: land
+- check: face_opening_smoke
+- remaining: after the bake: under_ways in the header equals the 6 sides of 2030-findings.md, no foot course in those mouths, pictures of 101438 and 37854 n
+- source: storage/topics/bugfixing-1224b/review-independent-76.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
