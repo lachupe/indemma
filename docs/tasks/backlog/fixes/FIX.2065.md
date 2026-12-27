@@ -3,11 +3,15 @@ id: "FIX.2065"
 kind: "fix"
 status: "open"
 priority: "P1"
+track: "Hardening"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["34a75533102055ef769c2b9ebaa7c296"]
+verification: {"scenario": "As the acceptance says, by smoke"}
+topic_plan: "self"
+fast_check: "group card smokes"
+deep_check: "landing gate"
 ---
 
 # FIX.2065 — The words leads and following are written over the name on a group member's card
