@@ -659,8 +659,8 @@ func join_known() -> void:
 	var account: Contexts.AccountScreenScript = ports.ui.account_screen()
 	if account != null:
 		DialogStack.join(account, func() -> void:
-			if account.create_row.visible:
-				account.hide_create()
+			if account.creating:
+				account.create_wizard.request_cancel()
 			else:
 				account.dismiss())
 	var screen := ports.ui.profile_screen()
