@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "7ea1801e6ced241ebe4ba50f3ebf51a9"
 requested_at: "2026-12-27T00:30:28Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "self"
+fast_check: "headless rule tests for the changed rule"
+deep_check: "quick_gate landing on the tip; pictures of the room after the bake"
 ---
 
 # MAPEDIT.1574 — This textures are real plain, esp on low level of graphics
