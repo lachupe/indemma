@@ -601,7 +601,7 @@ func survey_clearance(map_path: String) -> void:
 	check(sampled > 0, "The sample exercised a building")
 
 func triangle_inside(piece: MeshInstance3D, lid: AABB) -> bool:
-	var within: AABB = AABB(lid.position + Vector3(0.01, 0.0, 0.01), lid.size - Vector3(0.02, 0.0, 0.02))
+	var within: AABB = AABB(lid.position + Vector3(0.01, 0.001, 0.01), lid.size - Vector3(0.02, 0.001, 0.02))
 	var planes: Array[Plane] = [Plane(Vector3.LEFT, -within.position.x), Plane(Vector3.RIGHT, within.end.x),
 		Plane(Vector3.DOWN, -within.position.y), Plane(Vector3.UP, within.end.y),
 		Plane(Vector3.FORWARD, -within.position.z), Plane(Vector3.BACK, within.end.z)]
