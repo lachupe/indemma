@@ -18,7 +18,7 @@ branch: "claude/mapedit-homestead-1227-52a89e"
 worktree: "mapedit-homestead-1227-52a89e"
 assignment: {"session": "d0b81525-ae09-41a5-8f2f-9af3ea661568", "name": "Homestead mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-homestead-1227-52a89e", "branch": "claude/mapedit-homestead-1227-52a89e", "started": "2026-12-27T08:23:27Z"}
 implementers: ["Homestead mapedits", "d0b81525-ae09-41a5-8f2f-9af3ea661568"]
-review: {"reviewer": "indemma-reviewer subagent", "model": "claude-sonnet-5-6", "day": "2026-12-27", "sha": "79b03fa24b", "verdict": "land", "check": ["test_log_houses.py"], "remaining": "View the wall from outside 9548 in game", "source": "subagent review report, Homestead mapedits session 2026-12-27", "topic": {}, "recorded_by": "d0b81525-ae09-41a5-8f2f-9af3ea661568"}
+review: {"reviewer": "indemma-reviewer subagent", "model": "claude-sonnet-5-6", "day": "2026-12-27", "sha": "34ae7a2051", "verdict": "land", "check": ["test_log_houses.py"], "remaining": "View the wall from outside 9548 in game after the bake", "source": "subagent split review at 22877bd8df; 34ae7a2051 adds only the tool-written stand-in rows", "topic": {}, "recorded_by": "d0b81525-ae09-41a5-8f2f-9af3ea661568"}
 ---
 
 # MAPEDIT.1573 — There are too few logs, can see through them from the outside
@@ -151,4 +151,16 @@ Cause: every log house drew logs thinner than its courses at the far (0.41 m) an
 - check: test_log_houses.py
 - remaining: View the wall from outside 9548 in game
 - source: subagent review report, Homestead mapedits session 2026-12-27
+- recorded_by: d0b81525-ae09-41a5-8f2f-9af3ea661568
+
+## Independent review 2026-12-27 · 34ae7a2051 · indemma-reviewer subagent
+
+- reviewer: indemma-reviewer subagent
+- model: claude-sonnet-5-6
+- day: 2026-12-27
+- sha: 34ae7a2051
+- verdict: land
+- check: test_log_houses.py
+- remaining: View the wall from outside 9548 in game after the bake
+- source: subagent split review at 22877bd8df; 34ae7a2051 adds only the tool-written stand-in rows
 - recorded_by: d0b81525-ae09-41a5-8f2f-9af3ea661568
