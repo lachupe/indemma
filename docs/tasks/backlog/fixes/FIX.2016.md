@@ -61,3 +61,7 @@ Pictures of main c7a5ea6b09, rented machine, eyes north, taken after the capture
 ## Cause
 
 Proven by node probe (storage/topics/bugfixing-1224b/2016-findings.md): neither slow loading nor a stuck stand-in. The blobs are the hung wood crowns: wood_crowns.gd crown_piece() still draws the placeholder ball TerrainDressing.crown_mesh(); FIX.398 replaced that ball by leaf masses (tree_leaves.gd) and WoodCrowns was not moved over. Up to 1323 rooms with a crown tier and 1456 deep-wood rooms. Cure approved by Bugfixing: the hung crown takes the leaf mass too; pictures and cost decide.
+
+## Judged 2026-12-27
+
+Accepted by Bugfixing, in independent review (63).
