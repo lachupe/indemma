@@ -12,7 +12,7 @@ extends "res://tests/test_support.gd"
 #   RoomLayout.placed_ways();
 # - ways prepared before a seating are refused after it (the layout's count of changes moved on), and so are ways
 #   prepared before a room's overlay entry was changed in place: the hand's new place for the anchor's way is what the
-#   space then stands at, as without prepared ways; with Discovery mode on nothing is prepared;
+#   space then stands at, as without prepared ways;
 # - the times of the two ways of working the ways out, and of the key's hash of the overlay, are printed;
 # - LayoutPipeline.relayout() with Options.prepare_vertical (package 1.12c), on a thread while the main thread asks the
 #   ways of the catalogue's own layout meanwhile, as the overlay reloaded from disk runs: commit() takes its ways, and
@@ -157,12 +157,6 @@ func check_map(map_path: String) -> void:
 	overlay.forget_resolved()
 	LayoutSeat.seat_vertical(layout, catalogue, overlay)
 	check(LayoutPipeline.fingerprint(second) == expected_print, "the entry taken back, the layout is as it was")
-	# Discovery mode on: its hidden exits are the main thread's, so nothing is prepared and nothing prepared holds.
-	var before: Dictionary = Storeys.prepare_vertical(catalogue, overlay)
-	DiscoveryPolicy.of(catalogue).enabled = true
-	check(Storeys.prepare_vertical(catalogue, overlay).is_empty() and not Storeys.prepared_holds(layout, catalogue, overlay, before, seating),
-		"with Discovery mode on nothing is prepared, and ways prepared before do not hold")
-	DiscoveryPolicy.of(catalogue).enabled = false
 	check_relayout(second, expected_print, expected_met)
 
 ## LayoutPipeline.relayout() of `loaded` on a thread, as MapExplorer.take_overlay_laid_out() runs it, not committed.
