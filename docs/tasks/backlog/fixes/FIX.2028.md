@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "Gate room 3902 is found built on every repeated run, by a condition or by curing the cause"}
+topic_plan: "self"
+fast_check: "town_sides_smoke"
+deep_check: "quick_gate.sh --landing"
 ---
 
 # FIX.2028 — town_sides_smoke now and then finds the gate room 3902 not built
