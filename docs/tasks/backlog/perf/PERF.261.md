@@ -10,12 +10,13 @@ verification: {"measurement": "Reduce terrain work on like inputs, keep Mobile b
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "Mesa Intel land variants and test_land_shader.py"
 deep_check: "Compare original and candidate colours and slopes, mixed terrain and road edges, and compile all renderers."
-implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
 stage: "handed-over"
 branch: "perf/near-terrain-1227"
 worktree: "mume3d-near-terrain-1227"
 stage_note: "Isolated GPU and colour comparison passed. Independent review and joint gate next."
 assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-near-terrain-1227", "branch": "perf/near-terrain-1227", "started": "2026-12-27T07:50:08Z"}
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
+review: {"reviewer": "Independent Claude Opus 5b0332cf", "model": "Claude Opus 5.6 high", "day": "2026-12-27", "sha": "71c06ae5b6", "verdict": "land", "check": ["test_land_shader.py", "shader_compile_smoke"], "measured": "Near terrain RTX 3060 Ti isolated GPU mean Mobile 14.52 to 12.77 us across 37 tiles and 6 scales. No 8-bit colour changes. Intel 5757 to 5724 instructions. Draws passed all three renderer families including Compatibility after FIX.2032. Gate 2/2.", "source": "storage/perf/near-terrain-1227/review.md", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
 ---
 
 # PERF.261 — Simplify near terrain material and road work while preserving the approved land
@@ -45,3 +46,15 @@ Measure alternatives on the same compiler.
 ## Note 2026-12-27
 
 At 71c06ae5b6 isolated GPU spread 37 tiles, 6 scales and three source variants: -11.7% to -12.1%, five road tiles -13.2% to -13.5%, no 8-bit colour differences. Intel 5757 to 5724 instructions. Full timings and caveats storage/perf/near-terrain-1227/results.md. No claim for compile, laptop or whole frames.
+
+## Independent review 2026-12-27 · 71c06ae5b6 · Independent Claude Opus 5b0332cf
+
+- reviewer: Independent Claude Opus 5b0332cf
+- model: Claude Opus 5.6 high
+- day: 2026-12-27
+- sha: 71c06ae5b6
+- verdict: land
+- check: test_land_shader.py, shader_compile_smoke
+- measured: Near terrain RTX 3060 Ti isolated GPU mean Mobile 14.52 to 12.77 us across 37 tiles and 6 scales. No 8-bit colour changes. Intel 5757 to 5724 instructions. Draws passed all three renderer families including Compatibility after FIX.2032. Gate 2/2.
+- source: storage/perf/near-terrain-1227/review.md
+- recorded_by: 01a2b4c5-aa10-7630-bc22-aa529cc8c9ac
