@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1541"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,6 +10,8 @@ request_id: "4aced99f39c19e6e968175ad292ae665"
 requested_at: "2026-12-26T11:38:53Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 track: "House kit track"
+user_word: {"quote": "MAPEDIT.1541 (empty Bree miniature), It was started, actually close it", "day": "2026-12-27", "source": "chat with the coordinator, Orga Small", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-27"
 ---
 
 # MAPEDIT.1541 — The Bree miniature is empty
@@ -132,3 +134,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## The user's correction, 2026-12-26
 
 The user: "Bree was not empty, bree only loaded very slowly. So the base of the miniature was there, but not the city". Cause from the code: on main gem.bree is a settlement, SmallTown plans and builds the houses live on a worker (small_town.gd stand/arrive) and the hedge stands before they arrive. integration/seven-towns-1226 replaces it by one ready-made model with three levels (bree_small), which needs no live plan. To check once it is in the game: how long Bree takes to appear from 117097. Not measured yet.
+
+## Closed by the user, 2026-12-27
+
+> MAPEDIT.1541 (empty Bree miniature), It was started, actually close it
+
+Source: chat with the coordinator, Orga Small. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.
