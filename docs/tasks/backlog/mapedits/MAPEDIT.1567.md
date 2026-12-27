@@ -157,3 +157,7 @@ User steering 27 December — Keep working on it, and likely skip a release. I w
 ## Note 2026-12-27
 
 Pushed ab74965ed7, under test, no release. Trial 4eac3ef5ad saved 13/13 on Arch after the earlier LOD crash. New terrain, old overlay, both falls missing. Follow-up swaps both hand waterfall rows in a trial copy, unchanged other overlay values. buildings_smoke flagged 1.32 m at 123231. Existing main low walls independently confirmed for 123230 and 123231. A synthetic CITY pair reproduces sky roofed but indoor false, and both become indoor with the interior readings.
+
+## Note 2026-12-27
+
+Follow-up 7961b4d8fd on fix/rivendell-falls-1227 incorporates ab74965ed7 plus the interior readings and real discovery test. Two reviews clear. 67 Python tests on the readings and 4/4 uncached Godot reruns on 7961b4d8fd passed including architecture, room sky, layout order and town hillside. Wider buildings_smoke remains red on earlier world data (including 33 checks elsewhere). No release request. Capture blocked on r050e. Paired rocky ledges 8026 / 8028 in progress.
