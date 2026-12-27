@@ -7,7 +7,8 @@
     python3 -m bake.needs --defer [--map M]            record every difference as deferred: the next bake makes them (tools/land.sh --defer-bake)
 
 The folder's manifest.json (bake/bake_inputs.py write()) records the inputs' sums, the knobs and, for the release's, the record of the
-code it ran and the data it read of every step that makes a part of it, no verify step's (ADR 0355); each step is checked as its done.json is (bake/step_folders.py ran_moved()),
+code it ran and the data it read of every step that makes a part of it, no verify step's (ADR 0355); each step is checked as its done.json is (bake/step_folders.py moved_parts()),
+but only code under bake/ and the engine ask for a bake (asks_for_bake()),
 the interpreter unit left out (the machine that asks need not be the one that baked), and a step without a record is new. Every
 difference names the steps it wakes. Every step runs in every release and replays what did not move from the piece store, so the answer is a
 list of (step, why), never a stage to start from.
@@ -56,14 +57,33 @@ def readers(name):
     return steps
 
 
+def asks_for_bake(name):
+    """Whether a moved code file alone asks for a bake: the bake's own (bake/) and the engine. A file elsewhere (the game's src/,
+    native/, project.godot, run.sh) does not (the user, 2026-12-27, BAKE.234). The steps' own records still hold it, so the next
+    bake makes again what it changed."""
+    return name.startswith("bake/") or name == "godot engine"
+
+
+def why_asked(tag, held):
+    """"" when nothing that asks for a bake moved in step `tag` since `held`, else why (bake/step_folders.py moved_parts())."""
+    from bake import step_folders
+    for what, names in step_folders.moved_parts(tag, held, machine=False):
+        if what == "its code changed":
+            names = [name for name in names if asks_for_bake(name)]
+        if names:
+            more = " and %d more" % (len(names) - 4) if len(names) > 4 else ""
+            return "%s: %s%s" % (what, ", ".join(names[:4]), more)
+    return ""
+
+
 def code_differences(old):
-    """[(step, why)] of the release steps whose record in bake record `old` no longer holds (bake/step_folders.py ran_moved()); a step it holds
-    no record of is new."""
+    """[(step, why)] of the release steps whose record in bake record `old` no longer holds in what asks for a bake (why_asked()); a
+    step it holds no record of is new."""
     from bake import step_folders
     found = []
     for tag in step_folders.recorded_steps():
         held = (old.get("code") or {}).get(tag)
-        why = step_folders.ran_moved(tag, held, machine=False) if isinstance(held, dict) else "new"
+        why = why_asked(tag, held) if isinstance(held, dict) else "new"
         if why:
             found.append((tag, why))
     return found

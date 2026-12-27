@@ -535,8 +535,10 @@ name has a row in exactly one of the two tables, and a change of a check's own f
 **The Godot reach (BAKE.10 C3, G1).** The Godot steps' code is the full static reach of their entry scripts
 (`manifest.godot_reach()`: class names, `extends`, `preload`/`load` literals at every level, autoloads, `project.godot`), its own gate kind
 `godot` beside `bake`; `tests/test_godot_reach.py` fails when a script in it loads by a computed path it cannot follow (`ALLOWED` names
-the asset loaders). A change there needs a bake (the user, 2026-12-06: "Any change to THIS code shall bake"): the bake then costs the
-changed step plus what the store replays.
+the asset loaders). Since 2026-12-27 (the user, BAKE.234) only a change under `bake/`, in `data/`, in a file the bake read, or of the engine
+**asks** for a bake (`bake/needs.py` `asks_for_bake()`): a change of the game's code, `native/`, `project.godot` or `run.sh` lands
+without one. The steps' records still hold those files, so the next bake makes again what they changed. This replaces the rule of
+2026-12-06 ("Any change to THIS code shall bake") for code outside `bake/`.
 
 Where a change counts: each input is tagged with the stage that first opens it (`manifest.INPUTS`, audited 2026-10-30 by an `open`
 hook reading the stage off the stack). The story passes bake read..fine_field before the bake and hand it their floor shifts from

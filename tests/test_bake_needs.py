@@ -113,6 +113,16 @@ class NeedsBake(unittest.TestCase):
             held = {"code": {code_ran.INTERPRETER: "another python"}, "static": {}, "reads": []}
             self.assertEqual(needs.code_differences({"code": {"a": held}}), [])
 
+    def test_code_outside_the_bake_folder_asks_for_no_bake(self):
+        outside = {name: "stale" for name in ("project.godot", "run.sh", "src/shared/core/fan_out.gd", "native/band_body.gdextension")}
+        with mock.patch.object(recipe, "RELEASE_STEPS", {"a": recipe.Code(entry="x")}):
+            held = {"code": dict(outside), "static": {}, "data": {}, "reads": []}
+            self.assertEqual(needs.why_asked("a", held), "")
+            held["code"]["bake/far/far_levels.py"] = "stale"
+            self.assertEqual(needs.why_asked("a", held), "its code changed: bake/far/far_levels.py")
+            held = {"code": dict(outside), "static": {}, "data": {"data/world_table.json": "stale"}, "reads": []}
+            self.assertEqual(needs.why_asked("a", held), "its data changed: data/world_table.json")
+
     def test_a_deferred_bake_holds_its_differences_and_no_others(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "bake_pending.json")
