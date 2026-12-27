@@ -10,12 +10,13 @@ verification: {"scenario": "every closed side of a built room shows its own wall
 topic_plan: "self"
 fast_check: "the new test of the cure"
 deep_check: "pictures after the bake"
-stage: "in-progress"
-branch: "fix/1907-walls-and-doors-1226"
-worktree: "mume3d-bf-1770"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/1907-walls-and-doors-1226", "started": "2026-12-26T22:41:11Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "75feaebab40a", "verdict": "land", "check": ["test_side_kits.py"], "remaining": "after the bake: 60230 W, 60233 E, 60832 N, 37206 S, 60217 S, 102844 N from inside", "source": "storage/topics/bugfixing-1224b/review-independent-41.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1227p@81368e9a0b322b86dfcb18dac594feb23973d601"
+worktree: "mume3d-bf-1770"
+stage_note: "joint branch, needs bake"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/bugfixing-joint-1227p@81368e9a0b322b86dfcb18dac594feb23973d601", "started": "2026-12-27T01:36:54Z"}
 ---
 
 # FIX.1908 — Built stone rooms closed by a raw brown earth or rock face from floor to ceiling (60230 west, 60233 east, 60832 north, 37206 south)
