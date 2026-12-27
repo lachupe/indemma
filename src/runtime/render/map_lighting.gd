@@ -98,6 +98,7 @@ var over_country: bool = false
 var outside_seen: bool = true
 var door_open: Callable = Callable()
 var way_out: bool = false
+var level_out: bool = false
 var _ways_out: Array[Dictionary] = []
 var room: String = ""
 var _outside_share: float = 1.0
@@ -151,8 +152,8 @@ var _outside_open: float = 1.0
 
 func _init() -> void:
 	HeldNodes.own(self)
-	_skies_probe.resize(10)
-	_state_probe.resize(17)
+	_skies_probe.resize(11)
+	_state_probe.resize(18)
 
 func _enter_tree() -> void:
 	RenderingServer.frame_pre_draw.connect(_fit_glow)
@@ -397,8 +398,9 @@ func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool 
 	if wanted == BakedRooms.UNDERGROUND:
 		_ways_out.append_array(ways_outdoors(catalogue, id))
 	way_out = way_out_open()
+	level_out = not open_sides_of(_ways_out).is_empty()
 	_outside_seen_shut = sees_outside(wanted, mouth, looking_out, catalogue, id)
-	outside_seen = way_out or _outside_seen_shut
+	outside_seen = level_out or _outside_seen_shut
 	over_void = in_instance and (StoreyRead.below_shown(catalogue.layout, catalogue.layout.frame_of(id))
 		or not ChimneyLevels.on_storey(catalogue, catalogue.layout.frame_of(id), catalogue.layout.storey_of(id)).is_empty())
 	void_floor = catalogue.layout.ground.stand_height(id) if over_void else 0.0
@@ -444,10 +446,11 @@ func way_out_open() -> bool:
 	return _ways_out.any(way_shows)
 
 func open_sides() -> PackedInt32Array:
+	return open_sides_of(_ways_out) if sky == BakedRooms.UNDERGROUND else PackedInt32Array()
+
+func open_sides_of(ways: Array[Dictionary]) -> PackedInt32Array:
 	var sides := PackedInt32Array()
-	if sky != BakedRooms.UNDERGROUND:
-		return sides
-	for way: Dictionary in _ways_out:
+	for way: Dictionary in ways:
 		var side: int = Grid.SIDES.find(str(way["direction"]))
 		if side >= 0 and way_shows(way):
 			sides.append(side)
@@ -460,7 +463,8 @@ func follow_ways_out() -> void:
 	if _ways_out.is_empty():
 		return
 	way_out = way_out_open()
-	outside_seen = way_out or _outside_seen_shut
+	level_out = not open_sides_of(_ways_out).is_empty()
+	outside_seen = level_out or _outside_seen_shut
 
 static func sees_outside(wanted: String, share: float, looks_out: bool, catalogue: MapCatalogue, id: String) -> bool:
 	if wanted == BakedRooms.OPEN or share > 0.0 or looks_out:
@@ -534,17 +538,12 @@ func target(name: String, open_now: Dictionary) -> Dictionary:
 			return open
 		BakedRooms.UNDERGROUND:
 			var lit: Dictionary = through_mouth(open_now, MOUTH_SHARE if looking_out else mouth)
-			if looking_out or way_out:
-				lit = lit.duplicate()
+			if looking_out:
 				for key: String in ["background", "zenith", "horizon"]:
 					lit[key] = open_now[key]
 				lit["fog_color"] = open_now["horizon"]
 				lit["exposure"] = open_now["exposure"]
-				if looking_out:
-					lit["fog"] = INSTANCE_HAZE
-				else:
-					lit["tint"] = open_now["tint"]
-					lit["mist"] = open_now["mist"]
+				lit["fog"] = INSTANCE_HAZE
 			elif in_instance and mouth > 0.0:
 				var seen: float = clampf(mouth * 2.0, 0.0, 1.0)
 				lit["fog_color"] = CaveLight.BACKDROP.lerp(open_now["horizon"] as Color, seen)
@@ -553,6 +552,15 @@ func target(name: String, open_now: Dictionary) -> Dictionary:
 				lit = lit.duplicate()
 				for key: String in ["background", "zenith", "horizon", "fog_color"]:
 					lit[key] = CaveLight.VOID
+			if way_out and not looking_out:
+				lit = lit.duplicate()
+				for key: String in ["background", "zenith", "horizon"]:
+					lit[key] = open_now[key]
+				lit["exposure"] = open_now["exposure"]
+				if level_out:
+					lit["fog_color"] = open_now["horizon"]
+					lit["tint"] = open_now["tint"]
+					lit["mist"] = open_now["mist"]
 			return lit
 		BakedRooms.ROOFED:
 			var roof: Dictionary = (SKIES[BakedRooms.ROOFED] as Dictionary).duplicate()
@@ -719,6 +727,7 @@ func _skies() -> Array:
 	_skies_probe[7] = mouth
 	_skies_probe[8] = 1.0 if over_void else 0.0
 	_skies_probe[9] = 1.0 if way_out else 0.0
+	_skies_probe[10] = 1.0 if level_out else 0.0
 	if _skies_made.is_empty() or sky != _skies_sky or _skies_probe != _skies_seen or hours != _skies_hours or mix != _skies_mix:
 		_skies_sky = sky
 		_skies_seen = _skies_probe.duplicate()
@@ -755,6 +764,7 @@ func probe_state() -> void:
 	_state_probe[14] = 1.0 if looking_out else 0.0
 	_state_probe[15] = 1.0 if over_void else 0.0
 	_state_probe[16] = 1.0 if way_out else 0.0
+	_state_probe[17] = 1.0 if level_out else 0.0
 
 func unlike_applied() -> bool:
 	probe_state()
@@ -1394,7 +1404,7 @@ func _lay_fog() -> void:
 	if in_instance:
 		environment.fog_mode = Environment.FOG_MODE_DEPTH
 		var sky_shown: bool = looking_out or way_out
-		var deep: bool = over_void and sky == BakedRooms.UNDERGROUND and not sky_shown
+		var deep: bool = over_void and sky == BakedRooms.UNDERGROUND and not looking_out and not level_out
 		if atmosphere_enhanced and sky == BakedRooms.OPEN and not deep:
 			environment.fog_light_color = shown["horizon"]
 			environment.fog_aerial_perspective = ENHANCED_HAZE_AERIAL

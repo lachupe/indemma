@@ -27,12 +27,23 @@ func run() -> void:
 	catalogue.index_room(room("6", "FIELD", [-19, 0, 0], {"west": "5"}, "west"))
 	catalogue.index_room(room("7", "TUNNEL", [-30, 0, 0], {"east": "8"}))
 	catalogue.index_room(room("8", "FIELD", [-29, 0, 0], {"west": "7"}, "", ["DEATHTRAP"]))
+	catalogue.index_room(room("13", "TUNNEL", [-60, 0, 0], {"up": "14"}))
+	catalogue.index_room(room("14", "FIELD", [-60, 0, 1], {"down": "13"}))
+	catalogue.index_room(room("15", "TUNNEL", [-70, 0, 1], {"down": "16"}))
+	catalogue.index_room(room("16", "FIELD", [-70, 0, 0], {"up": "15"}))
+	catalogue.index_room(room("17", "TUNNEL", [-80, 0, 0], {"east": "18"}))
+	catalogue.index_room(room("18", "INDOORS", [-79, 0, 0], {"west": "17"}))
 	catalogue.index_room(room("11", "TUNNEL", [-50, 0, 0], {"east": "12"}))
 	catalogue.index_room(room("12", "FIELD", [-49, 0, 0], {"west": "11"}))
+	catalogue.index_room(room("19", "TUNNEL", [-90, 0, 0], {}))
+	catalogue.index_room(room("20", "FIELD", [-89, 0, 0], {}))
+	catalogue.room_table.set_exit("19", "east", {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "slab", "outgoing": ["20"]})
+	catalogue.room_table.set_exit("20", "west", {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "slab", "outgoing": ["19"]})
+	catalogue.index_room(room("21", "TUNNEL", [-100, 0, 0], {}))
 	var overlay := MapOverlay.new()
 	bake_made_up(catalogue, overlay)
 	var spaces: Dictionary = {}
-	for at: Array in [["2", "1 west"], ["5", "6 west"], ["7", "8 west"], ["3", "4 west"]]:
+	for at: Array in [["13", "14 down"], ["19", "20 west"], ["21", "1 north"], ["15", "16 up"], ["17", "18 west"], ["2", "1 west"], ["5", "6 west"], ["7", "8 west"], ["3", "4 west"]]:
 		spaces["space:%s" % at[0]] = {"rooms": [at[0]], "front": at[1], "origin": "hand", "display": "instance"}
 	LayoutSpaces.apply_spaces(catalogue.layout, SpaceFixture.section(spaces))
 	check(catalogue.layout.frame_of("2") != catalogue.layout.frame_of("1") and catalogue.layout.frame_of("11") == catalogue.layout.frame_of("12"),
@@ -45,6 +56,28 @@ func run() -> void:
 	check(not BakedRooms.leads_outdoors(catalogue, "3", "east"), "a way into a room under rock does not")
 	check(not BakedRooms.leads_outdoors(catalogue, "7", "east"), "a way into a deathtrap does not")
 	check(not BakedRooms.leads_outdoors(catalogue, "11", "east"), "a way into a room drawn beside this one asks for no sky")
+
+	check(BakedRooms.look_sky(catalogue, "18") == BakedRooms.ROOFED and not BakedRooms.leads_outdoors(catalogue, "17", "east"),
+		"a way into a roofed room does not lead outdoors")
+	check(not BakedRooms.leads_outdoors(catalogue, "15", "down"), "a way down shows no sky below the floor")
+	lighting.enter(catalogue, overlay, "13", true)
+	check(shows_sky(lighting) and not lighting.outside_seen and lighting.open_sides().is_empty(),
+		"an opening upwards shows the sky and lights no plain")
+
+	var everything: RefCounted = catalogue.discovery
+	var policy := DiscoveryPolicy.new(catalogue)
+	policy.enabled = true
+	catalogue.discovery = policy
+	lighting.enter(catalogue, overlay, "21", true)
+	var walled: Dictionary = lighting.current.duplicate()
+	lighting.enter(catalogue, overlay, "19", true)
+	check(WayRecords.side_concealed(catalogue, "19", "east") and not BakedRooms.leads_outdoors(catalogue, "19", "east"),
+		"an unfound hidden way does not lead outdoors")
+	check(not lighting.way_out and not lighting.outside_seen and lighting.open_sides().is_empty(), "no sky, plain or rain stands behind it")
+	for key: String in ["background", "zenith", "horizon", "fog_color", "ambient", "fog", "exposure"]:
+		check(lighting.current[key] == walled[key], "an unfound hidden way looks as a room with no way there: " + key)
+	catalogue.discovery = everything
+	check(BakedRooms.leads_outdoors(catalogue, "19", "east"), "and once known it leads outdoors")
 
 	var doors: Dictionary[String, bool] = {"open": false}
 	lighting.door_open = func(_id: String, _direction: String) -> bool: return doors["open"]

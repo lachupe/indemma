@@ -98,12 +98,12 @@ static func look_sky(catalogue: MapCatalogue, id: String) -> String:
 	return word(catalogue, id, "look_sky")
 
 static func leads_outdoors(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	if WayRecords.side_concealed(catalogue, id, direction):
+	if direction == "down" or WayRecords.side_concealed(catalogue, id, direction):
 		return false
 	var here: StringName = catalogue.layout.frame_of(id)
 	for far: String in catalogue.known_targets(id, direction):
 		if catalogue.room_table.has(far) and catalogue.layout.frame_of(far) != here and not deathtrap(catalogue, far) \
-				and look_sky(catalogue, far) in [OPEN, ROOFED]:
+				and look_sky(catalogue, far) == OPEN:
 			return true
 	return false
 

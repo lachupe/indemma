@@ -43,7 +43,6 @@ func run() -> void:
 	check(BakedRooms.sky(catalogue, "2") == BakedRooms.UNDERGROUND and BakedRooms.look_sky(catalogue, "1") == BakedRooms.OPEN,
 		"a tunnel leads to a field")
 	lighting.enter(catalogue, overlay, "3", true)
-	var deep_ambient: float = lighting.environment.ambient_light_energy
 	var deep_sky: Color = lighting.current["background"]
 	check(not lighting.outside_seen, "under rock the outside is not seen")
 
@@ -51,14 +50,15 @@ func run() -> void:
 	check(shows_sky(lighting), "at a way out the sky is the sky outside, unmixed: %s of %s" % [lighting.current["horizon"], lighting.outdoor()["horizon"]])
 	check(lighting.outside_seen, "and the outside is seen")
 	check(is_zero_approx(lighting.environment.fog_sky_affect), "and no fog is painted over the sky")
-	check(is_equal_approx(lighting.environment.ambient_light_energy, deep_ambient), "and the rock is lit as it was")
+	check(is_equal_approx(float(lighting.current["ambient"]), float(MapLighting.through_mouth(lighting.outdoor(), lighting.mouth)["ambient"])),
+		"and the rock is lit as it was")
 
 	lighting.enter(catalogue, overlay, "9", true)
 	check(lighting.mouth > 0.0, "a cave beside a field has a mouth")
 	check(shows_sky(lighting), "at a cave's mouth the sky is not mixed with the rock: %s of %s" % [lighting.current["horizon"], lighting.outdoor()["horizon"]])
 
 	lighting.enter(catalogue, overlay, "7", true)
-	check((lighting.current["background"] as Color).is_equal_approx(deep_sky), "a deathtrap shows no sky")
+	check(not shows_sky(lighting), "a deathtrap leaves the sky as a mouth has it")
 
 	lighting.enter(catalogue, overlay, "11", true)
 	var mouth_sky: Dictionary = MapLighting.through_mouth(lighting.outdoor(), lighting.mouth)
