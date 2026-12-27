@@ -161,6 +161,16 @@ func run() -> void:
 	var from_west := Vector3(place("60220").x, west_band, place("60220").z)
 	check(blocked(meshes, from_west, from_west + Vector3(-14.0, 0.0, 0.0)), "and the west side under the second turn at %.1f" % west_band)
 
+	# Down the shaft from the first turn: no rock lies over the floor.
+	var shut: int = 0
+	for floor_room: String in ["60220", "60221"]:
+		for ix: int in range(3):
+			for iz: int in range(3):
+				var down: Vector3 = place(floor_room) + Vector3(-4.0 + ix * 4.0, 2.0, -4.0 + iz * 4.0)
+				if blocked(meshes, Vector3(down.x, place("60816").y, down.z), down):
+					shut += 1
+	check(shut <= 2, "From the first turn's height the shaft is open down to the floor: %d of 18 lines shut" % shut)
+
 	# From the floor, through the eyes.
 	await go("60221")
 	app.camera_controller.set_first_person(true)

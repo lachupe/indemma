@@ -4,7 +4,8 @@ extends RefCounted
 # Durin's Chimney's levels round its one open shaft (MAPEDIT.22; docs/current/map-layout.md, "Named places"): which storeys of
 # Moria's frame are the Chimney's, where on each the shaft's middle and its tower stand, and which cells of the storey
 # are its open pocket. Data and questions of the layout only: ChimneyShaft (src/runtime/world/chimney_shaft.gd) draws it, the
-# instance's surround cuts the pocket out of its rock (InstanceSurround.gather_end()), and the light is the void's over
+# instance's surround cuts the pocket out of its rock (InstanceSurround.gather_end(); holes_for() cuts an open shaft's cells with
+# it, StoreyRead.shaft_cells()), and the light is the void's over
 # it (MapLighting.enter()). Each storey has its own middle (the rooms stand where Pandora's map stands them, and no one
 # column of the frame is free on every level; the window draws one storey at a time), a function of the storey alone.
 

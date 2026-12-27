@@ -107,6 +107,23 @@ func names(prefix: String, rooms: Array) -> Array[String]:
 	found.sort()
 	return found
 
+func cell_at(row: Array) -> Vector3i:
+	return Vector3i(int(row[0]), int(row[1]), int(row[2]))
+
+func check_shaft_rows() -> void:
+	var rows: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/parity/shaft_cells.json"))
+	check(not (rows["cases"] as Array).is_empty(), "The shaft rows are read")
+	for case: Dictionary in rows["cases"]:
+		var falls: Array = (case["falls"] as Array).map(func(cells: Array) -> Array: return cells.map(cell_at))
+		var floors: Dictionary[Vector3i, bool] = {}
+		for row: Array in case["floors"]:
+			floors[cell_at(row)] = true
+		for storey: String in case["open"]:
+			var got: Array[Vector2i] = StoreyRead.open_columns(falls, floors, int(storey))
+			var wanted: Array = (case["open"][storey] as Array).map(func(c: Array) -> Vector2i: return Vector2i(int(c[0]), int(c[1])))
+			check(got.size() == wanted.size() and wanted.all(func(c: Vector2i) -> bool: return got.has(c)),
+				"%s, storey %s: %s" % [case["name"], storey, got])
+
 func run() -> void:
 	check(OverlaySchema.space_error({"below": "shown"}).is_empty() and OverlaySchema.space_error({"below": "hidden"}).is_empty(),
 		"A space's entry may say below: shown, or hidden")
@@ -137,6 +154,7 @@ func run() -> void:
 	app.catalogue = map
 	app.overlay = overlay
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	check_shaft_rows()
 	var fall: Vector3i = layout.cell_of("s-TD")
 	var well: Vector3i = layout.cell_of("s-TE")
 	var on_top: Array[Vector2i] = StoreyRead.shaft_cells(layout, &"shaft", top)

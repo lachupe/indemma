@@ -89,23 +89,32 @@ static func open_above(layout: MapLayout, id: String) -> bool:
 	return true
 
 static func shaft_cells(layout: MapLayout, frame: StringName, storey: int) -> Array[Vector2i]:
-	var open: Array[Vector2i] = []
 	if not below_shown(layout, frame):
-		return open
-	var top: int = highest_storey(layout, frame)
-	for cell: Vector3i in layout.index_of(frame):
-		var column := Vector2i(cell.x, cell.y)
-		if cell.z >= storey and not column in open and _falls_through(layout, frame, column, storey, top):
-			open.append(column)
-	return open
+		return []
+	var catalogue: MapCatalogue = layout.catalogue()
+	var falls: Dictionary[String, Array] = {}
+	var floors: Dictionary[Vector3i, bool] = {}
+	var index: Dictionary = layout.index_of(frame)
+	for cell: Vector3i in index:
+		for other: Variant in index[cell]:
+			var id: String = str(other)
+			if not layout.deathtrap(id) or TileStore.of(catalogue).owns(id):
+				floors[cell] = true
+			elif BakedRooms.look_sky(catalogue, id) == BakedRooms.UNDERGROUND:
+				falls[id] = layout.cells_under(id)
+	return open_columns(falls.values(), floors, storey)
 
-static func _falls_through(layout: MapLayout, frame: StringName, column: Vector2i, storey: int, top: int) -> bool:
-	for level: int in range(storey, top + 1):
-		var rooms: Array = layout.rooms_at(frame, Vector3i(column.x, column.y, level))
-		if not rooms.is_empty():
-			return rooms.all(func(id: Variant) -> bool: return layout.deathtrap(str(id)) \
-				and BakedRooms.look_sky(layout.catalogue(), str(id)) == BakedRooms.UNDERGROUND)
-	return false
+static func open_columns(falls: Array, floors: Dictionary[Vector3i, bool], storey: int) -> Array[Vector2i]:
+	var open: Dictionary[Vector2i, bool] = {}
+	for cells: Array in falls:
+		var caught: bool = cells.any(func(cell: Vector3i) -> bool:
+			return range(storey, cell.z).any(func(level: int) -> bool: return floors.has(Vector3i(cell.x, cell.y, level))))
+		for cell: Vector3i in cells:
+			if cell.z >= storey and not caught:
+				open[Vector2i(cell.x, cell.y)] = true
+	var columns: Array[Vector2i] = []
+	columns.assign(open.keys())
+	return columns
 
 static func highest_storey(layout: MapLayout, frame: StringName) -> int:
 	var highest: int = 0
