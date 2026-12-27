@@ -24,7 +24,6 @@ SEATED = ("kit", "slab", "inlay", "rockdoor")
 PICTURED = ("inlay", "rockdoor")
 GROWN = ("thicket", "branches", "growth")
 CARVED = ("slab", "furniture", "cloth")
-BANK_LEAVES = ("boulder", "heap")
 COVERINGS = (("moss", door_look.SURFACE_GROWTH), ("vines", r"\b(?:vines?|ivy|ivied|creepers?|overgrown)"))
 GATE_PIECES = "gate"
 LAND_PIECES = (portal_look.PIECE_CUT, portal_look.PIECE_INSET)
@@ -384,7 +383,7 @@ def leaf_details(step, leaf, door, e, by, fallback=None):
     if kind in CARVED and str(door.get("model", "")):
         leaf["carved"] = {"file": str(door["model"]), "named": named}
         by["leaf_carved"] = "data/door_models.json by the door's name (EdgeWays' door record `model`)"
-    if kind in BANK_LEAVES:
+    if kind in door_look.BANK_LEAVES:
         covering = covering_of(step, door, e)
         if covering:
             leaf["covering"] = covering

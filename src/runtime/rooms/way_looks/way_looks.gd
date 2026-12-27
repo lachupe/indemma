@@ -248,9 +248,10 @@ static func hang_vines(view: MapRoomView, leaf: MeshInstance3D, side: int, bound
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (view.edge_key(side) + ":vines").hash()
-	var triangles: PackedVector3Array = surface_triangles(leaf.mesh)
+	var shape: TriangleMesh = GpuReadback.triangles(leaf.mesh)
 	var unstretch := Basis.from_scale(Vector3(1.0 / stretch.x, 1.0 / stretch.y, 1.0 / stretch.z))
 	var centre: Vector3 = bounds.get_center()
+	var plain: int = view.SHADES.find(Color.WHITE)
 	for face: float in [-1.0, 1.0]:
 		var count: int = rng.randi_range(2, 3)
 		for n: int in range(count):
@@ -258,16 +259,17 @@ static func hang_vines(view: MapRoomView, leaf: MeshInstance3D, side: int, bound
 			if mesh == null:
 				continue
 			var x: float = centre.x + lerpf(-0.32, 0.32, (n + rng.randf_range(0.2, 0.8)) / count) * bounds.size.x
-			var crest: Dictionary = ray_hit(triangles, Vector3(x, bounds.end.y + 1.0, centre.z), Vector3.DOWN)
+			var crest: Dictionary = shape.intersect_ray(Vector3(x, bounds.end.y + 1.0, centre.z), Vector3.DOWN)
 			if crest.is_empty():
 				continue
-			var level: float = (crest["point"] as Vector3).y - bounds.size.y * IVY_BROW
-			var wall: Dictionary = ray_hit(triangles, Vector3(x, level, centre.z + face * (bounds.size.z + 1.0)), Vector3(0.0, 0.0, -face))
+			var level: float = (crest["position"] as Vector3).y - bounds.size.y * IVY_BROW
+			var wall: Dictionary = shape.intersect_ray(Vector3(x, level, centre.z + face * (bounds.size.z + 1.0)), Vector3(0.0, 0.0, -face))
 			if wall.is_empty():
 				continue
 			var own: AABB = mesh.get_aabb()
 			var scale: float = bounds.size.y * stretch.y * rng.randf_range(0.5, 0.75) / maxf(own.size.y, 0.01)
-			var normal: Vector3 = (wall["normal"] as Vector3) * unstretch
+			var facing: Vector3 = wall["normal"]
+			var normal: Vector3 = (facing if facing.z * face > 0.0 else -facing) * unstretch
 			var yaw: float = atan2(normal.x, normal.z) + rng.randf_range(-0.2, 0.2)
 			var turn := Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3.ONE * scale)
 			var top := Vector3(own.get_center().x, own.end.y, own.get_center().z)
@@ -275,39 +277,12 @@ static func hang_vines(view: MapRoomView, leaf: MeshInstance3D, side: int, bound
 			var clump := MeshInstance3D.new()
 			clump.name = "DoorVines"
 			clump.mesh = mesh
-			clump.transform = Transform3D(unstretch * turn, (wall["point"] as Vector3) + unstretch * out - unstretch * (turn * top))
+			var material: ShaderMaterial = view.shaded_material(mesh, plain)
+			clump.material_override = material
+			clump.set_meta("opaque_material", material)
+			clump.set_meta(WayLid.OUTSIDE_BOUNDS, true)
+			clump.transform = Transform3D(unstretch * turn, (wall["position"] as Vector3) + unstretch * out - unstretch * (turn * top))
 			leaf.add_child(clump, true)
-
-static func surface_triangles(mesh: Mesh) -> PackedVector3Array:
-	var found := PackedVector3Array()
-	for surface: int in range(mesh.get_surface_count()):
-		var arrays: Array = GpuReadback.arrays(mesh, surface)
-		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array:
-			for index: int in arrays[Mesh.ARRAY_INDEX] as PackedInt32Array:
-				found.append(points[index])
-		else:
-			found.append_array(points)
-	return found
-
-static func ray_hit(triangles: PackedVector3Array, origin: Vector3, direction: Vector3) -> Dictionary:
-	var best: float = INF
-	var normal := Vector3.UP
-	for i: int in range(0, triangles.size() - 2, 3):
-		var a: Vector3 = triangles[i]
-		var b: Vector3 = triangles[i + 1]
-		var c: Vector3 = triangles[i + 2]
-		var hit: Variant = Geometry3D.ray_intersects_triangle(origin, direction, a, b, c)
-		if hit is Vector3:
-			var reach: float = origin.distance_to(hit as Vector3)
-			if reach < best:
-				best = reach
-				normal = (b - a).cross(c - a).normalized()
-	if best == INF:
-		return {}
-	if normal.dot(direction) > 0.0:
-		normal = -normal
-	return {"point": origin + direction * best, "normal": normal}
 
 ## How many smaller stones lie against a heap's boulder, and how big they are across.
 const HEAP_STONES: int = 6
