@@ -60,7 +60,7 @@ var relief_scale: float = 1.0
 var land: bool = false
 var land_frozen: GroundHeight = null
 var land_placed: Transform3D = Transform3D.IDENTITY
-var read_reach: float = -1.0
+var read_box: Array[float] = [-1.0]
 var ground: Callable = Callable()
 var heights: Callable = Callable()
 var light: bool = false
@@ -132,12 +132,15 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 		var frozen: GroundHeight = layout.ground.frozen()
 		var read_ground: Callable = LandPoints.land_through(frozen, Vector3i.ZERO, placed)
 		var read_heights: Callable = LandPoints.land_heights(frozen, Vector3i.ZERO, placed)
+		var box: Array[float] = site.read_box
 		site.ground = func(local: Vector3) -> float:
-			site.note_land_read(local)
+			box[0] = maxf(box[0], maxf(absf(local.x), absf(local.z)))
 			return float(read_ground.call(local))
 		site.heights = func(points: PackedVector3Array) -> PackedFloat64Array:
+			var most: float = box[0]
 			for point: Vector3 in points:
-				site.note_land_read(point)
+				most = maxf(most, maxf(absf(point.x), absf(point.z)))
+			box[0] = most
 			return read_heights.call(points)
 		site.land_frozen = frozen
 		site.land_placed = placed
@@ -218,9 +221,6 @@ func has_stand() -> bool:
 static func dialled(catalogue: MapCatalogue, room: String, numbers: Dictionary, small: bool, floor_terrain: String) -> bool:
 	return DistanceDial.on(numbers) and not small and catalogue.layout != null and catalogue.layout.frame_of(room) == MapLayout.WORLD \
 		and floor_terrain != "INDOORS"
-
-func note_land_read(local: Vector3) -> void:
-	read_reach = maxf(read_reach, maxf(absf(local.x), absf(local.z)))
 
 static func cell_bounds(placed: Transform3D, half_extent: float) -> PackedFloat32Array:
 	var world := PackedVector3Array([
@@ -331,7 +331,7 @@ func stamp_at(reach: float) -> String:
 	return reach_text + ":" + digest if land and land_frozen != null else digest
 
 func stamp() -> String:
-	return stamp_at(read_reach)
+	return stamp_at(read_box[0])
 
 func relight(kit_light: bool) -> void:
 	light = kit_light
@@ -341,7 +341,7 @@ func kit_word() -> String:
 	return "light" if light else "full"
 
 func place() -> Dictionary:
-	read_reach = -1.0
+	read_box[0] = -1.0
 	side = SideDressing.Wood.new()
 	side.edge = side_edge
 	side.light = light

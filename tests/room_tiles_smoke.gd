@@ -275,7 +275,7 @@ func land_reach_and_edge_cases(edited: String, sibling: String) -> void:
 	check_recorded_reach_case("boulder_group", boulder_site, own_s, surf.fine, surf.west, surf.north, per, false)
 	var frozen: GroundHeight = layout.ground.frozen()
 	var placed: Transform3D = RectIndex.room_transform(layout, edited)
-	var reach: float = maxf(deep_site.read_reach, 14.0)
+	var reach: float = maxf(deep_site.read_box[0], 14.0)
 	var win: Rect2i = DressingSite.land_window(frozen, placed, reach)
 	var mid_y: int = win.position.y + win.size.y / 2
 	var rotated: Transform3D = Transform3D(Basis(Vector3.UP, PI * 0.25), placed.origin)
