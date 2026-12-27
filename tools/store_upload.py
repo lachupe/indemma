@@ -175,11 +175,18 @@ def upload_world(sc, root=None):
         print(f'already on origin: world {want_world[:12]}')
         return 0
     if not sc.has_commit(repo, want_world):
-        raise sc.Stop(f'staged world commit {want_world[:12]} is missing from {repo}; run bake/release.sh or tools/store.sh push --only=world again')
+        raise sc.Stop(
+            f'staged world commit {want_world[:12]} is missing from {repo}; '
+            'run tools/store.sh push --only=world --take-mine, commit data/store.json, then run land.sh again'
+        )
+    sc.git(root, 'fetch', '-q', 'origin', 'main', check=False)
     staged = _load_staged(sc, repo, want_world)
-    replaced = staged.get('replaced') if staged.get('world') == want_world else None
-    if not replaced or not sc.has_commit(repo, replaced):
-        replaced = sc.main_world(repo, root) or sc.kept_world(repo, root) or sc.world_head(repo)
+    saved = staged.get('replaced') if staged.get('world') == want_world else None
+    replaced = sc.main_world(repo, root)
+    if not replaced and saved and sc.has_commit(repo, saved):
+        replaced = saved
+    if not replaced:
+        replaced = sc.kept_world(repo, root) or sc.world_head(repo)
     refs = [f'+{want_world}:refs/heads/{sc.WORLD_BRANCH}']
     if replaced and replaced != want_world:
         refs.append(f'+{replaced}:refs/heads/{sc.WORLD_PREV_BRANCH}')

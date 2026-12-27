@@ -481,7 +481,7 @@ wait_store_upload() {
     elapsed=$(( EPOCHSECONDS - store_upload_started ))
     if (( elapsed >= limit )); then
       stop_store_upload
-      note "store upload TIMED OUT after ${elapsed}s (limit ${limit}s, log $store_upload_log); stopping" >&2
+      note "store upload TIMED OUT after ${elapsed}s (limit ${limit}s, log $store_upload_log); run land.sh again" >&2
       return 1
     fi
     sleep 0.2
