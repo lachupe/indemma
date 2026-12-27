@@ -12,36 +12,30 @@ verification: {}
 # PERF.272 — Stop redrawing completed warm-up geometry during trusted shader replay
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: User 2026-12-27 “Keep going. Do we really need to replay all 1524 pipelines every time? Can we simplify that too? And look for the next most expensive shaders. Build, test, land.”
+Outcome: Limit repeat offscreen work during a trusted tail. Preserve selection, stamp proof, and pacing.
+Depends on: PERF.262, PERF.263 and FIX.2050 in the previous handover.
+Constraints: ADR 0478, 0536, 0539, 0561. Keep both the first draw and restored opacity draw.
+Fact and owner: start.held_kinds, ShaderWarmup.pick in src/runtime/render/shader_warmup.gd.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Show every selected kind. Retire trusted background samples after two confirmed draws.
+- Cold and plain passes retain existing fade and save behavior.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+shader_warmup_smoke checks per-piece lifetime with a controlled draw clock. Landing gate for affected checks.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The laptop repeat recorded 514 shown cases and 1524 renderer requests including cache hits. Keep case coverage.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27 CET
+Commit: base 73460477fd
+Implemented: pending
+Validation: pending
+Next action: measure trusted draws
+Blockers / unverified: laptop timing

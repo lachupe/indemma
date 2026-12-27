@@ -3,6 +3,8 @@ status: current
 checked: 2026-12-27
 ---
 # Shaders: looks, cost, compiling and old hardware
+PERF.272 (2026-12-27, user follow-up) comes before further shader arithmetic work. Keep the 514 selected cases in the laptop example, limit repeated offscreen draws, and check the next expensive shaders. Performance owns the freeze.
+
 
 The one track for every shader in the game: what it draws, what it costs, how it compiles, and whether old machines can
 run it. Widened 2026-12-21 from the warm-up track, whose rules and history stay below. The user, 2026-12-21: "Create new
