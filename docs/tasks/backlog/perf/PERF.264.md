@@ -15,36 +15,24 @@ deep_check: "Compare fresh and cached combat and crowd layouts with and without 
 # PERF.264 — Batch crowd and combat clearance in the native room library
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-27, “Implement the C++ crowd placement and investigate the rest.”
+“Implement a POC, link, test”.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Use the existing room extension for one order-preserving pass over packed points, props and doors.
+Keep the game responsible for live state, room policy and retry decisions. Preserve PERF.260 and ADR 0557.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Compare exact ordered points including duplicates, near-clearance boundaries and changed room state.
+- With native code disabled, absent or older, keep the same valid positions and visible placements.
+- Compare fresh and repeated layout, including conversion costs, against the same GDScript inputs.
+- Keep the trial opt-in. The online performance session owns changes to size search and retries.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Run crowd_smoke and compare the linked filter and script path on furnished and measured floors and fights.
+Measure online laptop frames separately before making any claim about walking.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+The Arch prototype is recorded in docs/plan/performance-track.md. Native sorting had small returns and stays out.
