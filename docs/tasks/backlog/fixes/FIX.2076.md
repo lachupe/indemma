@@ -12,11 +12,12 @@ verification: {"scenario": "A sent tell stands once in the Transcript"}
 topic_plan: "self"
 fast_check: "tell echo smoke"
 deep_check: "landing gate"
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Sent tells once", "Transcript", "a8358f32-4336-57b9-99e6-a54794557bfe"]
 stage: "in-progress"
 branch: "fix/transcript-1227"
 worktree: "mume3d"
 assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Transcript", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/transcript-1227", "started": "2026-12-27T12:45:53Z"}
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Sent tells once", "Transcript", "a8358f32-4336-57b9-99e6-a54794557bfe"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "c148b1890e", "verdict": "land", "check": ["tell_echo_smoke"], "source": "<storage>/reviews-1227/review-transcript.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2076 — A tell you send stands twice: the typed line and `You tell ...`
@@ -47,3 +48,14 @@ Implemented: nothing
 Validation: none
 Next action: fix
 Blockers / unverified: none
+
+## Independent review 2026-12-27 · c148b1890e · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-27
+- sha: c148b1890e
+- verdict: land
+- check: tell_echo_smoke
+- source: <storage>/reviews-1227/review-transcript.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
