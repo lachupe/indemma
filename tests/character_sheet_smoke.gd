@@ -198,6 +198,19 @@ func marked_reads(quiet: QuietRead) -> void:
 				link.feed([[Protocol.MMAPPER_INPUT_REPLY, response]])
 		check(quiet_asked(first).size() == 2 and not quiet.waiting_for("info"), "two incomplete or refused updates pause retries, refused=%s" % refused)
 	feature.close()
+	feature.open()
+	first = link.packages.size()
+	link.receive('Char.Vitals {"position":"sitting"}')
+	for attempt: int in range(4):
+		at[0] += 3.0
+		quiet.tick()
+		feature.poll(0)
+		check(quiet_asked(first).size() == attempt + 1, "a refusal because of a fight does not stop the open sheet, ask %d" % (attempt + 1))
+		if not quiet.out.is_empty():
+			link.feed([[Protocol.MMAPPER_INPUT_REPLY, {"id": quiet.out["id"], "text": "info", "status": "refused", "complete": false,
+				"lines": [], "reason": "fight"}]])
+	link.receive(INFO_FRAME)
+	feature.close()
 	model.clear()
 	link.receive('MMapper.Char.Score {"reply":"info","swim":"enabled"}')
 	check(model.last_info == -INF, "a standalone swim toggle is not a full sheet")

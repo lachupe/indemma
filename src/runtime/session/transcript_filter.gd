@@ -132,7 +132,7 @@ func say_stat_kept() -> void:
 func on_read_ended(reply: Dictionary) -> void:
 	var status: String = str(reply.get("status", ""))
 	var reason: String = str(reply.get("reason", ""))
-	if status == "done" or (status == "stopped" and not reason in STOPPED_SAID) or not write.is_valid():
+	if status == "done" or QuietRead.unsent_for(reply) == QuietRead.FIGHT or (status == "stopped" and not reason in STOPPED_SAID) or not write.is_valid():
 		return
 	var command: String = str(reply.get("text", ""))
 	var what: String = LEVEL_WORDS if not level_command.is_empty() and command == level_command else command

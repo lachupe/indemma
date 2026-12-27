@@ -285,6 +285,8 @@ func every_status() -> void:
 		["stopped", "session released", ""],
 		["stopped", "left the game", ""],
 		["stopped", "echo changed", ""],
+		["refused", "fight", ""],
+		["stopped", "fight", ""],
 		["failed", "something new", "prac: not read (something new)"],
 	]
 	for case: Array in cases:
