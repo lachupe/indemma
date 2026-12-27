@@ -139,6 +139,7 @@ def _read(folder, key):
             return None
     except (OSError, ValueError, TypeError, EOFError, pickle.UnpicklingError, AttributeError, ImportError, IndexError, OverflowError):
         return None
+    reads.hand_on(made)
     return made, entry["shifts"]
 
 
@@ -153,9 +154,8 @@ def lookup(folder, base, root=ROOTS):
         parts = dict(base, **code_parts(files, root))
         newest = newest or parts
         if kept == parts and surface_resume.key_of_parts(parts) == key and (cached := _read(folder, key)):
-            made, shifts = cached
+            _made, shifts = cached
             code_ran.saw([os.path.realpath(path) for path in files])
-            reads.hand_on(made)
             return key, shifts
     return None, newest if newest is not None else dict(base)
 
