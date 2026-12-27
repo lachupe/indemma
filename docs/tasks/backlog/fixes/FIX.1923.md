@@ -61,3 +61,7 @@ fix/1923-rock-look-1226 @ f32cdb83cf: the streaks came from the depth effect fol
 ## Frame time
 
 Room 8610, first person, RTX 5070 Ti, shared machine, two runs per version. GPU ms sits on three levels (about 0.8, 1.7, 3.4) for every version, probably the card's clock; the clock column in gpu.csv is empty, so not proven. On the same level: main 0.78-0.81 against f32cdb83cf 0.82-0.85, and main 3.49-3.56 against 3.39-3.46. No clear cost in this one view; weak cards and other views not measured.
+
+## In main 2026-12-27
+
+f32cdb83cf is in origin/main (through the orc-land branch). Checked by Bugfixing laptop from git only, no picture looked at. Needs a look before it is closed.
