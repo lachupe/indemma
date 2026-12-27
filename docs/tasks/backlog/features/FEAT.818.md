@@ -10,12 +10,13 @@ verification: {"scenario": "Fine leaves and stable levels across all Rustic bush
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "foliage_level_smoke"
 deep_check: "cover_plan_smoke, shader_compile_smoke and a Shire view"
-stage: "in-progress"
+review: {"reviewer": "darkfinal", "model": "gpt-6-luna", "day": "2026-12-27", "sha": "67354a3296bf", "verdict": "land", "check": ["cover_plan_smoke", "foliage_level_smoke"], "source": "<storage>/trees794/all/dark-final.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
+implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
+stage: "handed-over"
 branch: "feat/bushes-1227"
 worktree: "mume3d-bushes794"
+stage_note: "feat/bushes-1227 @ 67354a3296. Eleven upgrades incl dark ground thicket. 8/8 Godot, 19 Python modules passed, both reviews and handover green. Shire zoom in storage/trees794/all. No bake or placement changes. Extra Beorn reds on base too."
 assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "machine": "archalpha", "worktree": "mume3d-bushes794", "branch": "feat/bushes-1227", "started": "2026-12-27T07:52:55Z"}
-implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
-review: {"reviewer": "darkfinal", "model": "gpt-6-luna", "day": "2026-12-27", "sha": "67354a3296bf", "verdict": "land", "check": ["cover_plan_smoke", "foliage_level_smoke"], "source": "<storage>/trees794/all/dark-final.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
 ---
 
 # FEAT.818 — Fine leaves and shared distance levels for all eight Rustic bushes and both side thickets
