@@ -59,14 +59,34 @@ def stone_of(rooms):
     return "hewn" if 2 * sum(r.owner in HEWN_FINISHES for r in rooms) >= len(rooms) else ""
 
 
+ICE_REACH = 3.0
+
+
 def weights(f, px, py):
-    """[(room, (n,) weight)] of a field's rooms at plan points: near 1 within a room's middle, falling off past it over a few units."""
+    """[(room, (n,) weight)] of a field's rooms at plan points: near 1 within a room's middle, falling off past it over a few units. Over an
+    ice room's own ground no other stone weighs; it takes over past that room's side, across ICE_REACH."""
+    clear = np.ones(px.shape)
+    for r in f.members:
+        if r.stone == "ice":
+            (cx, cy), (hx, hy) = r.centre, r.half
+            past = np.hypot(np.maximum(np.abs(px - cx) - hx, 0), np.maximum(np.abs(py - cy) - hy, 0))
+            clear = np.minimum(clear, np.clip(past / ICE_REACH, 0, 1))
     out = []
     for r in f.members:
         (cx, cy), (hx, hy) = r.centre, r.half
         away = np.hypot(np.maximum(np.abs(px - cx) - hx * 0.6, 0), np.maximum(np.abs(py - cy) - hy * 0.6, 0))
-        out.append((r, 1.0 / (away * away + 1.0) ** 2))
+        w = 1.0 / (away * away + 1.0) ** 2
+        out.append((r, w if r.stone == "ice" else w * clear))
     return out
+
+
+def ice_share(f, px, py):
+    """(n,) how much of a plan point is ice (weights())."""
+    ice, total = np.zeros(px.shape), np.zeros(px.shape)
+    for r, w in weights(f, px, py):
+        total += w
+        ice += w * (r.stone == "ice")
+    return ice / total
 
 
 def at(f, px, py):
