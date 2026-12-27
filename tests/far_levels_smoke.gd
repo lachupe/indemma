@@ -2,6 +2,7 @@
 extends "res://tests/test_support.gd"
 
 const CoverClutterScript = preload("res://src/runtime/world/cover_clutter.gd")
+const REFUSED_SHARE: float = 0.01
 
 
 var failed: bool = false
@@ -10,6 +11,7 @@ var props: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.PROPS_
 func run() -> void:
 	check_levels_rule()
 	check_seam_rule()
+	check_long_parts()
 	check_bias()
 	check_full_points()
 	check_level_size()
@@ -17,6 +19,7 @@ func run() -> void:
 	check_surround()
 	var checked: int = 0
 	var missing: Array[String] = []
+	var refused: Array[String] = []
 	for kit: String in DirAccess.get_directories_at("res://assets/wallkits"):
 		for file: String in DirAccess.get_files_at("res://assets/wallkits/" + kit):
 			if not file.ends_with(".glb"):
@@ -25,8 +28,8 @@ func run() -> void:
 			var mesh: Mesh = CaveKit.loaded("far_levels_smoke/" + path, path)
 			if mesh == null:
 				continue
-			checked += check_mesh(path, mesh, missing)
-			checked += check_mesh(path + " mirrored", SideKitDraw.new().mesh_of("kit:far_levels_smoke/%s:m" % path, {"path": path, "mirror": true}), missing)
+			checked += check_mesh(path, mesh, missing, refused)
+			checked += check_mesh(path + " mirrored", SideKitDraw.new().mesh_of("kit:far_levels_smoke/%s:m" % path, {"path": path, "mirror": true}), missing, refused)
 	var pieces: Dictionary = {}
 	var kinds: Dictionary = PropNames.kind_rows()
 	for kind: String in kinds:
@@ -36,7 +39,7 @@ func run() -> void:
 	for piece: String in pieces:
 		var mesh: Mesh = NatureMeshes.mesh(piece)
 		if mesh != null:
-			checked += check_mesh(piece, mesh, missing)
+			checked += check_mesh(piece, mesh, missing, refused)
 	check_authored_levels()
 	check_light_kit()
 	check_level_pixels()
@@ -46,6 +49,8 @@ func run() -> void:
 		skip("no kit or prop model installed")
 		return
 	check(missing.is_empty(), "every heavy kit module and prop model has far levels (%d of %d without: %s)" % [missing.size(), checked, ", ".join(missing.slice(0, 12))])
+	print("far_levels_smoke: no level wins on %d of %d heavy meshes: %s" % [refused.size(), checked, ", ".join(refused)])
+	check(refused.size() <= checked * REFUSED_SHARE, "no level wins on only a small share of the heavy meshes (%d of %d, at most %d)" % [refused.size(), checked, int(checked * REFUSED_SHARE)])
 	end_test(1 if failed else 0)
 
 func check_authored_levels() -> void:
@@ -226,9 +231,9 @@ func check_light_tree(piece: String, own: Dictionary, levels: Array[String]) -> 
 		check(absf(box.size.z - depth) < box.size.z * 0.1, "%s: its drawn depth matches its length (%.2f, %.2f)" % [piece, depth, box.size.z])
 	check(coarse > 0 and coarse < near[0], "%s: and ends at its far level (%d triangles)" % [piece, coarse])
 
-## Checks `mesh`'s surfaces; 1 where it is heavy (a surface of TRIANGLES_LEAST or more), its name added to `missing` where such a surface
-## has no levels.
-func check_mesh(label: String, mesh: Mesh, missing: Array[String]) -> int:
+## Checks `mesh`'s surfaces; 1 where it is heavy (a surface of TRIANGLES_LEAST or more), its name added where such a surface has no
+## levels: to `refused` where the level maker found none that wins, else to `missing`.
+func check_mesh(label: String, mesh: Mesh, missing: Array[String], refused: Array[String]) -> int:
 	if mesh == null or not mesh is ArrayMesh:
 		return 0
 	var heavy: bool = false
@@ -242,7 +247,7 @@ func check_mesh(label: String, mesh: Mesh, missing: Array[String]) -> int:
 			continue
 		heavy = true
 		if not FarLevels.has_own(mesh, surface):
-			missing.append(label)
+			(missing if mesh.get_meta(FarLevels.MADE, true) else refused).append(label)
 			return 1
 	return 1 if heavy else 0
 
@@ -327,6 +332,57 @@ func check_seam_rule() -> void:
 					across += 1
 			check(across == 0, "a far level's triangle keeps to its own patch of the texture: %d of %d cross (key %.3f, by facing %s)"
 				% [across, level.size() / 3, key, by_facing])
+
+func check_long_parts() -> void:
+	var points := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var index := PackedInt32Array()
+	add_sheet(points, uvs, index, Vector3(0.0, 0.0, 0.0), Vector2(4.0, 4.0), Vector2i(20, 20), 0.0)
+	add_sheet(points, uvs, index, Vector3(0.0, 1.01, 2.01), Vector2(4.0, 0.001), Vector2i(40, 1), 0.5)
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = index
+	var source := ArrayMesh.new()
+	source.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	check_parts_kept("a sheet with a thin plank beside it", FarLevels.with_levels(source))
+	for path: String in ["res://assets/wallkits/mannish/door-leaf.glb", "res://assets/house_parts/door-leaf-left.glb"]:
+		if ResourceLoader.exists(path):
+			check_parts_kept(path, CaveKit.loaded("far_levels_smoke/parts/" + path, path))
+
+func add_sheet(points: PackedVector3Array, uvs: PackedVector2Array, index: PackedInt32Array, at: Vector3, size: Vector2, quads: Vector2i, patch: float) -> void:
+	var from: int = points.size()
+	for row: int in range(quads.y + 1):
+		for column: int in range(quads.x + 1):
+			var share := Vector2(column / float(quads.x), row / float(quads.y))
+			points.append(at + Vector3(share.x * size.x, 0.0, share.y * size.y))
+			uvs.append(Vector2(patch + share.x * 0.4, share.y))
+	for row: int in range(quads.y):
+		for column: int in range(quads.x):
+			var a: int = from + row * (quads.x + 1) + column
+			index.append_array([a, a + 1, a + quads.x + 1, a + 1, a + quads.x + 2, a + quads.x + 1])
+
+func check_parts_kept(label: String, mesh: Mesh) -> void:
+	var levelled: int = 0
+	for surface: int in range(mesh.get_surface_count()):
+		if not FarLevels.has_own(mesh, surface):
+			continue
+		var arrays: Array = GpuReadback.arrays(mesh, surface)
+		var islands: PackedInt32Array = FarLevels.islands_of(arrays)
+		var lengths: Dictionary[int, float] = FarLevels.lengths_of(arrays[Mesh.ARRAY_VERTEX], islands)
+		var levels: Dictionary = (mesh.get_meta(GpuReadback.WHOLE) as Array)[surface]
+		for key: float in levels:
+			levelled += 1
+			var kept: Dictionary[int, bool] = {}
+			for at: int in levels[key] as PackedInt32Array:
+				kept[islands[at]] = true
+			var gone: int = 0
+			for island: int in lengths:
+				if lengths[island] > key * 1.01 and not kept.has(island):
+					gone += 1
+			check(gone == 0, "%s: a level keeps every part longer than its cell (%d gone at key %.3f)" % [label, gone, key])
+	check(levelled > 0, "%s: has far levels to look at" % label)
 
 func box_scene(size: Vector3) -> PackedScene:
 	var box := BoxMesh.new()
