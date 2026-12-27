@@ -136,3 +136,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1574.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Homestead work 2026-12-27
+
+Cause: the rush floor picture was thin sparse stalks on one flat straw colour (half-metre contrast 1.75%). Change (5d1ca57bc5, b2cabe26bd): mixed-tone straw with shadows, matted thickly in places over darker trodden earth; contrast 10%, mean a little darker. Floors pack republished (store 5aa82c02). Every rush floor changes, not only 9560 (about 90 rooms in the readings). Evidence: tests.test_floor_tiles 18 OK on arch, with ReadsFromAfar (at least 6%). Left: not seen in game, also on low graphics.
