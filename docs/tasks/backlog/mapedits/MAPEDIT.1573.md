@@ -12,11 +12,12 @@ verification: {"visual": "Check every requested change in the reported room and 
 topic_plan: "self"
 fast_check: "headless rule tests for the changed rule"
 deep_check: "quick_gate landing on the tip; pictures of the room after the bake"
-implementers: ["Homestead mapedits", "d0b81525-ae09-41a5-8f2f-9af3ea661568"]
 stage: "in-progress"
 branch: "claude/mapedit-homestead-1227-52a89e"
 worktree: "mapedit-homestead-1227-52a89e"
 assignment: {"session": "d0b81525-ae09-41a5-8f2f-9af3ea661568", "name": "Homestead mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-homestead-1227-52a89e", "branch": "claude/mapedit-homestead-1227-52a89e", "started": "2026-12-27T08:23:27Z"}
+implementers: ["Homestead mapedits", "d0b81525-ae09-41a5-8f2f-9af3ea661568"]
+review: {"reviewer": "indemma-reviewer subagent", "model": "claude-sonnet-5-6", "day": "2026-12-27", "sha": "79b03fa24b", "verdict": "land", "check": ["test_log_houses.py"], "remaining": "View the wall from outside 9548 in game", "source": "subagent review report, Homestead mapedits session 2026-12-27", "topic": {}, "recorded_by": "d0b81525-ae09-41a5-8f2f-9af3ea661568"}
 ---
 
 # MAPEDIT.1573 — There are too few logs, can see through them from the outside
@@ -138,3 +139,15 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Homestead work 2026-12-27
 
 Cause: every log house drew logs thinner than its courses at the far (0.41 m) and middle (0.456 m) detail levels, courses 0.50 m apart and nothing behind them, so light showed through. Change (cd49b16c87): all three log parts and the course jitter in tools/house_lab fill the course at every level; assets/house_parts/vale_village/log-a, log-b, log-c regenerated. Affects every log house, not only Ingrove. Evidence: tests.test_log_houses.LogCourses failed before (0.5466 against 0.5516) and passes. Left: not seen in game; view from outside 9548.
+
+## Independent review 2026-12-27 · 79b03fa24b · indemma-reviewer subagent
+
+- reviewer: indemma-reviewer subagent
+- model: claude-sonnet-5-6
+- day: 2026-12-27
+- sha: 79b03fa24b
+- verdict: land
+- check: test_log_houses.py
+- remaining: View the wall from outside 9548 in game
+- source: subagent review report, Homestead mapedits session 2026-12-27
+- recorded_by: d0b81525-ae09-41a5-8f2f-9af3ea661568
