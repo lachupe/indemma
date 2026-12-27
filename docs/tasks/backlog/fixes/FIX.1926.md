@@ -74,3 +74,7 @@ src/runtime/world/shaders/cave_shell_top.gdshader: where a point's layer is ice 
 ## Final ice colour (2026-12-27): ICE_BODY differs from tone.ICE_ROCK on purpose
 
 fix/ice-1227 ec95ec1356: cave_shell_top.gdshader ICE_BODY = vec3(0.44, 0.62, 0.82). It is NOT the bake's tone.ICE_ROCK (9fb1b8 = 0.624, 0.694, 0.722) on purpose: the lantern is warm, and at ICE_ROCK's own value the ice read as beige marble. The shader's value is compensated for that light so it renders a muted blue-grey. Do not align the two. A lantern sheen was tried and dropped: it drew orange streaks. This replaces the values in the earlier Cure note.
+
+## The test (2026-12-27)
+
+tests/test_cave_ice_colour.py no longer compares the shader with tone.py (the earlier Cure note says it does): it runs the shader's colour lines and asserts ice over a brown frame is a muted cool colour and other rock keeps the frame's.
