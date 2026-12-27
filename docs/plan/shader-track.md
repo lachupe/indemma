@@ -3,7 +3,7 @@ status: current
 checked: 2026-12-27
 ---
 # Shaders: looks, cost, compiling and old hardware
-PERF.272 (2026-12-27, user follow-up) comes before further shader arithmetic work. Keep the 514 selected cases in the laptop example, limit repeated offscreen draws, and check the next expensive shaders. Performance owns the freeze.
+PERF.272 (2026-12-27) keeps every selected case and hides trusted offscreen samples after the restored draw. Rented gate 7/7 uncached plus 23 Python modules. The coordinator acknowledged 94ef1b29649d for perf/replay-draw-1227 @ 03856c0dde including sky-reuse. Await nb3, integration store verification and landing. Performance owns the freeze and laptop pair 73460477fd to 03856c0dde when authorized (split agreed in 50532e473a84). Review frame_soil next. Source ranking and limits in storage/perf/replay-draw-1227/results.md.
 
 
 The one track for every shader in the game: what it draws, what it costs, how it compiles, and whether old machines can
