@@ -311,6 +311,20 @@ func lists_alone() -> void:
 		"Do not anger", "Not a friend"]), "a member of the group has Protect, Group and Track too: %s" % [read(member)])
 	check(verb_of(member, &"protect")["command"] == "protect gandalf" and verb_of(member, &"protect")["action"] == &"protect",
 		"Protect sends `protect gandalf`, asked of the model as a protect")
+	check(verb_of(member, &"abandon").is_empty(), "a player who does not follow has no Abandon")
+	var bonds := FollowersState.new()
+	bonds.take_bonds({"players": ["Gandalf"]})
+	var trailing: Array[Dictionary] = SubjectVerbs.figure({"name": "Gandalf", "type": "ally"}, "gandalf", bonds.bond_offers("Gandalf", true), "", "")
+	var drop: Dictionary = verb_of(trailing, &"abandon")
+	check(drop.get("text", "") == "Abandon Gandalf" and drop.get("command", "") == "drop gandalf" and drop.get("action", &"") == &"abandon"
+		and drop.has("offer") and verb_of(SubjectVerbs.figure({"name": "Boromir", "type": "ally"}, "boromir", bonds.bond_offers("Boromir", true), "", ""), &"abandon").is_empty(),
+		"a player who follows has Abandon, `drop gandalf`, never asked as an item drop; Boromir does not: %s" % [drop])
+	check(bonds.waiting(FollowersState.ABANDON, "Gandalf") == false, "no wait before it is asked")
+	bonds.asked(FollowersState.ABANDON, "Gandalf")
+	check(bonds.waiting(FollowersState.ABANDON, "Gandalf"), "asked, it waits")
+	bonds.take_bonds({"players": []})
+	check(not bonds.waiting(FollowersState.ABANDON, "Gandalf") and bonds.bond_offers("Gandalf", true).size() == 2,
+		"its wait ends when the name leaves the players: %s" % [bonds.bond_offers("Gandalf", true).size()])
 	var marked: Array[Dictionary] = SubjectVerbs.figure({"name": "a big orc", "type": "npc"}, "orc", none, FriendRules.FRIEND, "")
 	check(read(marked).slice(-MARKS.size()) == PackedStringArray(["(Mark as friend)", "Do not anger", "Clear mark"]),
 		"the mark in force is off, and Clear mark takes it away: %s" % [read(marked)])
