@@ -8,7 +8,7 @@ var failed: bool = false
 func room(id: String, terrain: String, position: Array, ways: Dictionary, door: String = "", flags: Array = []) -> Dictionary:
 	var entry: Dictionary = {"room_id": id, "server_id": "", "name": "Room " + id, "attributes": {},
 		"map_position_enu": position,
-		"fields": {"terrain": [terrain], "description": ["A plain place."], "sundeath": ["SUNDEATH" if terrain == "FIELD" else "NO_SUNDEATH"],
+		"fields": {"terrain": [terrain], "description": ["A plain place."], "sundeath": ["SUNDEATH" if terrain in ["FIELD", "UNDERWATER"] else "NO_SUNDEATH"],
 			"loadflag": flags},
 		"exits": {}}
 	for direction: String in ways:
@@ -45,6 +45,8 @@ func run() -> void:
 	catalogue.index_room(room("32", "FIELD", [-129, 0, 0], {"west": "31"}))
 	catalogue.index_room(room("33", "TUNNEL", [-140, 0, 0], {"east": "34"}))
 	catalogue.index_room(room("34", "FIELD", [-139, 0, 0], {"west": "33"}))
+	catalogue.index_room(room("35", "TUNNEL", [-150, 0, 0], {"east": "36"}))
+	catalogue.index_room(room("36", "UNDERWATER", [-149, 0, 0], {"west": "35"}))
 	catalogue.index_room(room("19", "TUNNEL", [-90, 0, 0], {}))
 	catalogue.index_room(room("20", "FIELD", [-89, 0, 0], {}))
 	catalogue.room_table.set_exit("19", "east", {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "slab", "outgoing": ["20"]})
@@ -53,7 +55,7 @@ func run() -> void:
 	var overlay := MapOverlay.new()
 	bake_made_up(catalogue, overlay)
 	var spaces: Dictionary = {}
-	for at: Array in [["13", "14 down"], ["19", "20 west"], ["21", "1 north"], ["22", "23 west"], ["15", "16 up"], ["17", "18 west"], ["5", "6 west"], ["7", "8 west"], ["3", "4 west"]]:
+	for at: Array in [["13", "14 down"], ["19", "20 west"], ["21", "1 north"], ["22", "23 west"], ["15", "16 up"], ["17", "18 west"], ["5", "6 west"], ["7", "8 west"], ["3", "4 west"], ["35", "36 west"]]:
 		spaces["space:%s" % at[0]] = {"rooms": [at[0]], "front": at[1], "origin": "hand", "display": "instance"}
 	spaces["space:2"] = {"rooms": ["2", "27"], "front": "1 west", "origin": "hand", "display": "instance"}
 	spaces["space:28"] = {"rooms": ["28", "29"], "front": "30 west", "origin": "hand", "display": "instance"}
@@ -68,6 +70,8 @@ func run() -> void:
 	check(OutdoorWays.leads_outdoors(catalogue, "2", "east"), "a way into a room under the sky leads outdoors")
 	check(not OutdoorWays.leads_outdoors(catalogue, "3", "east"), "a way into a room under rock does not")
 	check(not OutdoorWays.leads_outdoors(catalogue, "7", "east"), "a way into a deathtrap does not")
+	check(BakedRooms.look_sky(catalogue, "36") == BakedRooms.OPEN and not OutdoorWays.leads_outdoors(catalogue, "35", "east"),
+		"nor a way into a room under water")
 	check(not OutdoorWays.leads_outdoors(catalogue, "11", "east"), "a way into a room drawn beside this one asks for no sky")
 
 	check(BakedRooms.look_sky(catalogue, "18") == BakedRooms.ROOFED and not OutdoorWays.leads_outdoors(catalogue, "17", "east"),
@@ -186,7 +190,7 @@ func settle_light(lighting: MapLighting) -> void:
 
 func shows_sky(lighting: MapLighting) -> bool:
 	var open_now: Dictionary = lighting.outdoor()
-	for key: String in ["background", "zenith", "horizon"]:
+	for key: String in ["zenith", "horizon"]:
 		if not (lighting.current[key] as Color).is_equal_approx(open_now[key]):
 			return false
 	return true

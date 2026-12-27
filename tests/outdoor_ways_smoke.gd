@@ -48,6 +48,11 @@ func run() -> void:
 	lighting.enter(catalogue, overlay, "2", true)
 	check(shows_sky(lighting), "at a way out the sky is the sky outside, unmixed: %s of %s" % [lighting.current["horizon"], lighting.outdoor()["horizon"]])
 	check(lighting.outside_seen, "and the outside is seen")
+	var below: Color = lighting.current["background"]
+	var backdrop: Color = lighting.outdoor()["background"]
+	var horizon: Color = lighting.outdoor()["horizon"]
+	check(below.get_luminance() > backdrop.get_luminance() and below.get_luminance() < horizon.get_luminance(),
+		"and below the horizon the sky follows the light outside: %s between %s and %s" % [below, backdrop, horizon])
 	check(is_zero_approx(lighting.environment.fog_sky_affect), "and no fog is painted over the sky")
 	check(is_equal_approx(float(lighting.current["ambient"]), float(MapLighting.through_mouth(lighting.outdoor(), lighting.mouth)["ambient"])),
 		"and the rock is lit as it was")
@@ -67,7 +72,7 @@ func run() -> void:
 
 func shows_sky(lighting: MapLighting) -> bool:
 	var open_now: Dictionary = lighting.outdoor()
-	for key: String in ["background", "zenith", "horizon"]:
+	for key: String in ["zenith", "horizon"]:
 		if not (lighting.current[key] as Color).is_equal_approx(open_now[key]):
 			return false
 	return true

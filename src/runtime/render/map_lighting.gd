@@ -99,6 +99,7 @@ var outside_seen: bool = true
 var door_open: Callable = Callable()
 var way_out: bool = false
 const AROUND_CELLS: float = 3.0
+const BEYOND_GROUND: float = 0.7
 var covered: Array[AABB] = []
 var level_out: bool = false
 var _ways_out: Array[Dictionary] = []
@@ -581,6 +582,7 @@ func target(name: String, open_now: Dictionary) -> Dictionary:
 					lit[key] = open_now[key]
 				lit["exposure"] = open_now["exposure"]
 				if level_out:
+					lit["background"] = (open_now["background"] as Color).lerp(open_now["horizon"], BEYOND_GROUND)
 					lit["fog_color"] = open_now["horizon"]
 					lit["tint"] = open_now["tint"]
 					lit["mist"] = open_now["mist"]

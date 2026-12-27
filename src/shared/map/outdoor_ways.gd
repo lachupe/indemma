@@ -7,7 +7,7 @@ static func leads_outdoors(catalogue: MapCatalogue, id: String, direction: Strin
 	var here: StringName = catalogue.layout.frame_of(id)
 	for far: String in catalogue.known_targets(id, direction):
 		if catalogue.room_table.has(far) and catalogue.layout.frame_of(far) != here and not BakedRooms.deathtrap(catalogue, far) \
-				and BakedRooms.look_sky(catalogue, far) == BakedRooms.OPEN:
+				and BakedRooms.look_sky(catalogue, far) == BakedRooms.OPEN and catalogue.field(far, "terrain", "") != "UNDERWATER":
 			return true
 	return false
 
