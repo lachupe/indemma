@@ -124,6 +124,19 @@ func check_shaft_rows() -> void:
 			check(got.size() == wanted.size() and wanted.all(func(c: Vector2i) -> bool: return got.has(c)),
 				"%s, storey %s: %s" % [case["name"], storey, got])
 
+func rock_over(frame: StringName, storey: int, over: Rect2) -> int:
+	var state: Dictionary = InstanceSurround.gather_begin(app.catalogue, app.overlay, app.window, frame, storey, "shaft check")
+	InstanceSurround.gather_some(state, -1)
+	var known: Dictionary = InstanceSurround.gather_end(state)
+	var made: Dictionary = SurroundMesh.make(known["holes"], known["look"], int(known["seed"]))
+	var inside: Rect2 = SurroundMesh.window_rect(over, state["origin"]).grow(-1.0)
+	var points: int = 0
+	for arrays: Array in [made["rock_arrays"], made["ground_arrays"]]:
+		if not arrays.is_empty():
+			for vertex: Vector3 in arrays[Mesh.ARRAY_VERTEX]:
+				points += 1 if inside.has_point(Vector2(vertex.x, vertex.z)) else 0
+	return points
+
 func run() -> void:
 	check(OverlaySchema.space_error({"below": "shown"}).is_empty() and OverlaySchema.space_error({"below": "hidden"}).is_empty(),
 		"A space's entry may say below: shown, or hidden")
@@ -186,6 +199,10 @@ func run() -> void:
 		and window.key_storey("c-M1") == layout.storey_of("c-M1"), "A storey of the cave is kept and drawn alone")
 	check(window.surround_storey("s-T1") == top and window.surround_storey("s-M1") == top - 1 and window.surround_storey("c-M1") == layout.storey_of("c-M1"),
 		"The surround is the body's storey's in both")
+
+	check(rock_over(&"shaft", top, layout.rect_of("s-TD")) == 0 and rock_over(&"shaft", top - 1, layout.rect_of("s-TE")) == 0,
+		"No rock is made over the shaft's falls, nor under one on the storey below")
+	check(rock_over(&"cave", layout.storey_of("c-T1"), layout.rect_of("c-TD")) > 0, "while a cave that shows nothing below keeps rock over its fall")
 
 	var all: Array[String] = names("s-", ["T1", "T2", "M1", "M2", "B1", "B2", "B3", "B4"])
 	check(window.active_frame == &"shaft" and drawn() == all, "On the shaft's top the window draws the three storeys, and no fall: %s" % [drawn()])

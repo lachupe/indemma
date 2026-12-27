@@ -82,6 +82,19 @@ func blocked(meshes: Array[PackedVector3Array], from: Vector3, to: Vector3) -> b
 				return true
 	return false
 
+func rock_over(frame: StringName, storey: int, over: Rect2) -> int:
+	var state: Dictionary = InstanceSurround.gather_begin(app.catalogue, app.overlay, app.window, frame, storey, "shaft check")
+	InstanceSurround.gather_some(state, -1)
+	var known: Dictionary = InstanceSurround.gather_end(state)
+	var made: Dictionary = SurroundMesh.make(known["holes"], known["look"], int(known["seed"]))
+	var inside: Rect2 = SurroundMesh.window_rect(over, state["origin"]).grow(-1.0)
+	var points: int = 0
+	for arrays: Array in [made["rock_arrays"], made["ground_arrays"]]:
+		if not arrays.is_empty():
+			for vertex: Vector3 in arrays[Mesh.ARRAY_VERTEX]:
+				points += 1 if inside.has_point(Vector2(vertex.x, vertex.z)) else 0
+	return points
+
 func run() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
@@ -161,15 +174,10 @@ func run() -> void:
 	var from_west := Vector3(place("60220").x, west_band, place("60220").z)
 	check(blocked(meshes, from_west, from_west + Vector3(-14.0, 0.0, 0.0)), "and the west side under the second turn at %.1f" % west_band)
 
-	# Down the shaft from the first turn: no rock lies over the floor.
-	var shut: int = 0
-	for floor_room: String in ["60220", "60221"]:
-		for ix: int in range(3):
-			for iz: int in range(3):
-				var down: Vector3 = place(floor_room) + Vector3(-4.0 + ix * 4.0, 2.0, -4.0 + iz * 4.0)
-				if blocked(meshes, Vector3(down.x, place("60816").y, down.z), down):
-					shut += 1
-	check(shut <= 2, "From the first turn's height the shaft is open down to the floor: %d of 18 lines shut" % shut)
+	var lid: int = 0
+	for id: String in ["60835", "60836", "60840"]:
+		lid += rock_over(frame, layout.storey_of("60816"), layout.rect_of(id))
+	check(lid == 0, "The rock round the first turn's storey leaves the shaft's falls open: %d points over them" % lid)
 
 	# From the floor, through the eyes.
 	await go("60221")

@@ -10592,7 +10592,7 @@
     "tests/storeys_below_smoke.gd",
     "tests/test_shaft_cells.py"
    ],
-   "drawn_check": "tests/chasm_smoke.gd (with the body on the first turn no drawn rock lies over the shaft's floor)",
+   "drawn_check": "tests/chasm_smoke.gd (the surround made for the first turn's storey has no point over the shaft's falls)",
    "ticket": "FIX.639",
    "state": "settled"
   },
