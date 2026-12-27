@@ -9,6 +9,7 @@ const CORNER_GROUND_ALPHA: float = 0.85
 const READER_ALPHA: float = 0.86
 const GROUP_ALPHA: float = 0.75
 const FIGHT_PILL_ALPHA: float = 0.62
+const PINNED_ALPHA: float = 0.62
 const CENTRE_MOST: float = 0.08
 const STEPS: int = 8
 

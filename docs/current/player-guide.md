@@ -61,6 +61,11 @@ timestamps, or the Log’s own and automatic commands on or off. Choose **More s
 and scrollback. Gags, levels and marks are at the bottom of that window. A right click on a Log line offers to
 Gag it, Highlight it or rank it in MMapper.
 
+**Communications** (O) lists what is said: tells, group, room, tales and the rest, one button each. **Pin** keeps it on
+screen while you play. Its gear opens the settings: whether the pinned window is transparent and has its border, title and
+ornaments, and when the lines show their time: always, while Ctrl is held, or never. With the title off, point at the
+window to get it back.
+
 ## Moving
 
 | Input | Action |
@@ -289,6 +294,9 @@ unless you are a member.
 
 - While you are a member, the game also sends what it **learns as you play** about items, exits and mobs. These records
   do not carry your character's name.
+- When you join you may say **how to reach you** with questions or feedback: a Discord name, an email address or a MUME
+  character name. It is optional. It goes with your reports, only the project sees it, and it is never published. Change or
+  clear it in the same window: the change goes with your next report. Opting out clears it there too.
 - Each report carries your character's name and the client's version. A bug report also carries the game's recent
   errors and details of your system, such as the graphics card and memory.
 - The game asks whether to **add a picture**. The picture shows your whole screen as you saw it, **including open

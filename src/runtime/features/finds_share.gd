@@ -53,6 +53,7 @@ var report_dialog: ConfirmationDialog
 var enabled: bool = false
 var install_id: String = ""
 var token: String = ""
+var contact: String = ""
 ## Whether the player has seen the program's banner (Join or Not now): it is shown once.
 var asked: bool = false
 ## Whether to offer the program to a player not in it and not yet asked: only in the game itself, never in a headless
@@ -98,6 +99,7 @@ var _told_reason: String = ""
 func _init() -> void:
 	HeldNodes.own(self)
 	dialog.choose = set_joined
+	dialog.contact_given = set_contact
 	dialog.answered = settle_offer
 	picture_dialog.answered = answer_picture
 
@@ -196,7 +198,11 @@ func offer_when_quiet() -> bool:
 
 ## The program's dialog: Join while out, Opt out while in.
 func open_program() -> void:
-	dialog.open(enabled)
+	dialog.open(enabled, contact)
+
+func set_contact(text: String) -> void:
+	contact = text
+	save_config()
 
 ## Join (true) or Leave (false): the switch, kept; joining sends the requests that waited for it.
 func set_joined(join: bool) -> void:
@@ -238,6 +244,7 @@ func load_config() -> void:
 	asked = bool(config.get_value("share", "asked", false))
 	install_id = str(config.get_value("share", "install_id", ""))
 	token = str(config.get_value("share", "token", ""))
+	contact = str(config.get_value("share", "contact", "")).left(DataProgramDialog.CONTACT_LIMIT)
 	var mode: String = str(config.get_value("share", "picture", PICTURE_ASK))
 	picture_mode = mode if mode in [PICTURE_ASK, PICTURE_ALWAYS, PICTURE_NEVER] else PICTURE_ASK
 
@@ -247,6 +254,7 @@ func save_config() -> void:
 	config.set_value("share", "asked", asked)
 	config.set_value("share", "install_id", install_id)
 	config.set_value("share", "token", token)
+	config.set_value("share", "contact", contact)
 	config.set_value("share", "picture", picture_mode)
 	IoQueue.replace(root.path_join("install.cfg"), config.encode_to_text())
 
@@ -447,6 +455,8 @@ func file_request(request: Dictionary, picture: Dictionary = {}) -> Dictionary:
 	var id: String = str(request["request_id"])
 	var folder: String = root.path_join("outbox")
 	request = request.duplicate(true)
+	if not contact.is_empty():
+		request["contact"] = contact
 	if not picture.is_empty():
 		var bytes: PackedByteArray = picture["bytes"]
 		put(folder.path_join(id + PICTURE_SUFFIX), Marshalls.raw_to_base64(bytes))

@@ -38,7 +38,7 @@ YARD = 0.34
 YARD_FADE = 0.4
 LEAST_LIFT = 0.012
 WEST_ROAD = ((-8.6, -0.35, 1.45), (-7.4, -0.55, 1.4), (-6.2, -0.35, 1.05), (-5.0, 0.0, 0.62), (-3.7, 0.12, 0.5), (-2.9, 0.37, 0.3), (-1.0, 0.37, 0.26))
-EAST_ROAD = ((9.0, -0.1, 1.45), (8.0, -0.3, 1.3), (6.9, -0.1, 0.8), (5.0, 0.0, 0.6), (4.1, 0.25, 0.5), (3.65, 1.3, 0.42), (3.3, 2.07, 0.3), (2.0, 2.07, 0.24))
+EAST_ROAD = ((9.0, -0.05, 1.3), (8.35, 0.0, 0.75), (8.05, 0.0, 0.58), (6.9, 0.0, 0.58), (5.75, 0.0, 0.58), (5.0, 0.0, 0.58), (4.1, 0.25, 0.5), (3.65, 1.3, 0.42), (3.3, 2.07, 0.3), (2.0, 2.07, 0.24))
 BRIDGE = (5.75, 8.05)
 BRIDGE_HALF, BRIDGE_RISE, PARAPET = 0.98, 0.42, 0.17
 DIKE = (6.9, 0.62, 3.7)
@@ -149,7 +149,8 @@ def world_fingerprint(world_dir: Path) -> str:
               "height_fine": {key: fine.get(key) for key in ("file", "width", "height", "points_per_cell", "codec")}}
     digest = hashlib.sha256(json.dumps(fields, sort_keys=True).encode())
     digest.update(small_ground.painted_patch(world_dir, load_bree_gem()["cells"][0]).tobytes())
-    for name in ("edges.json.gz", "frame_land.bin", fine["file"]):
+    cuts = world.get("surface", {}).get("cuts")
+    for name in ["edges.json.gz", "frame_land.bin", fine["file"]] + ([cuts["file"]] if cuts else []):
         digest.update(name.encode())
         with (world_dir / name).open("rb") as handle:
             digest.update(hashlib.file_digest(handle, "sha256").digest())
@@ -472,12 +473,15 @@ def hill_height(data: dict, bx: float, bz: float) -> float:
     return max(0.0, sample_world_height(data["wh"], cell_x, cell_y) - data["bed_level"])
 
 
-def local_ground(data: dict, bx: float, bz: float) -> float:
+def town_ground(data: dict, bx: float, bz: float) -> float:
     tx, tz = bed_to_town(data, bx, bz)
     fl_h, _ = sample_frame_land(data["fl"], tx, tz)
-    raw = max(0.0, (fl_h - data["base_floor"]) * data["scale"] * RISE + LIFT)
+    return max(0.0, (fl_h - data["base_floor"]) * data["scale"] * RISE + LIFT)
+
+
+def local_ground(data: dict, bx: float, bz: float) -> float:
     fade = 1.0 - smoothstep(SLOPE_FADE_IN, SLOPE_FADE_OUT, max(abs(bx), bz))
-    return raw * fade
+    return town_ground(data, bx, bz) * fade
 
 
 def town_keep(bx: float, bz: float) -> float:
@@ -495,13 +499,12 @@ def town_height(data: dict, bx: float, bz: float) -> float:
         return hill_height(data, bx, bz)
     if bz >= -3.0:
         return local_ground(data, bx, bz)
-    start = local_ground(data, bx, -3.0)
+    start = town_ground(data, bx, -3.0)
     target = hill_height(data, bx, -NORTH_JOIN)
     rise = (-3.0 - bz) / (NORTH_JOIN - 3.0)
     grade = start * (1.0 - rise) + target * rise
     outer = smoothstep(SLOPE_FADE_IN, SLOPE_FADE_OUT, abs(bx))
-    seam = smoothstep(BED_HALF, NORTH_JOIN, -bz) * target
-    return grade * (1.0 - outer) + seam * outer
+    return grade * (1.0 - outer) + hill_height(data, bx, bz) * outer
 
 
 def yards(data: dict) -> list[tuple[float, float, float, float]]:

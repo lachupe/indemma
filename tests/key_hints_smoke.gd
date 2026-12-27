@@ -555,6 +555,14 @@ func hints_are_clear(hud: Hud, about: String) -> void:
 		var key: String = hud.bindings.hint(entry.key) if entry != null and not entry.key.is_empty() else ""
 		if button.is_visible_in_tree() and not KeyHints.worded(key, called) in texts:
 			unnamed.append(called)
+	for group: Array in SideColumn.GROUPS:
+		for pair: Array in group:
+			var column_button: Button = hud.toolbox.get_node(str(pair[0]))
+			var column_entry: MenuRegistry.Entry = hud.menu.registry.find(pair[1])
+			var column_key: String = hud.bindings.hint(column_entry.key) if column_entry != null and not column_entry.key.is_empty() else ""
+			var column_name: String = hud.toolbox.words_of(column_button)
+			if column_button.is_visible_in_tree() and not KeyHints.worded(column_key, column_name) in texts:
+				unnamed.append(column_name)
 	no_key_twice(hud, about)
 	check(unnamed.is_empty(), "%s: every icon at the lower right shows its name and its key: missing %s in %s" % [about, unnamed, texts])
 

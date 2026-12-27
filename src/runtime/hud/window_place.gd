@@ -65,6 +65,10 @@ func take(panel: Control, blocking: bool) -> void:
 		DialogStack.front(panel)
 		place(panel)
 
+static func ask_again(panel: Control) -> void:
+	if panel.has_meta(&"layout_once"):
+		(panel.get_meta(&"layout_once") as LayoutOnce).request()
+
 static func fit(panel: Control, size_class: StringName, may_fold: bool = false) -> void:
 	assert(CLASSES.has(size_class), "WindowPlace.fit(%s): no size class %s" % [panel.name, size_class])
 	panel.set_meta(SIZE_CLASS, size_class)

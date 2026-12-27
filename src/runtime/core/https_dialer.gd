@@ -33,7 +33,7 @@ class Attempt:
 
 	func start(to: String, port: int) -> void:
 		address = to
-		_refused = _peer.connect_to_host(to, port) != OK
+		_refused = not to.is_valid_ip_address() or _peer.connect_to_host(to, port) != OK
 
 	func status() -> StreamPeerTCP.Status:
 		if _refused:

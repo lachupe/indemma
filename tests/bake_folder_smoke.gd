@@ -29,6 +29,7 @@ func run() -> void:
 	var root: String = ProjectSettings.globalize_path(test_path("bake_folder_smoke"))
 	var trial: String = root.path_join("trial")
 	write_bake(trial)
+	check_people_floors(trial)
 	check_step_output(root)
 	var before: String = OS.get_environment(BakeFolder.WORLD_FINE_ENV)
 	var story_before: String = OS.get_environment(BakeFolder.HEIGHTS_ENV)
@@ -88,6 +89,24 @@ func run() -> void:
 	OS.set_environment(BakeFolder.HEIGHTS_ENV, story_before)
 	print("Bake folder smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+func check_people_floors(folder: String) -> void:
+	var map := MapCatalogue.new()
+	map.bake_folder = folder
+	var path: String = folder.path_join(BakeFolder.PEOPLE_FLOORS)
+	store_json(path, {"rooms": {"1": {"zone": [[1, 2]]}}})
+	PeopleFloor.read_ahead(map)
+	store_json(path, {"rooms": {"2": {"zone": [[3, 4]]}}})
+	check(PeopleFloor.of(map, "1") == {"zone": [[1.0, 2.0]]} and PeopleFloor.of(map, "2").is_empty(), "the loaded map keeps its people floors across a pack replacement")
+	var fresh := MapCatalogue.new()
+	fresh.bake_folder = folder
+	check(PeopleFloor.of(fresh, "2") == {"zone": [[3.0, 4.0]]}, "a map opened without preparation reads the current floor")
+	PeopleFloor.read_ahead(fresh)
+	check(PeopleFloor.of(fresh, "1").is_empty() and PeopleFloor.of(fresh, "2") == {"zone": [[3.0, 4.0]]}, "a new load uses the new pack")
+	fresh.bake_folder = folder.path_join("empty")
+	check(PeopleFloor.of(fresh, "2").is_empty(), "a different folder cannot borrow the prepared floors")
+	PeopleFloor.read_ahead(fresh)
+	check(PeopleFloor.of(fresh, "2").is_empty(), "a pack without people floors supplies no measured zone")
 
 func check_step_output(folder: String) -> void:
 	var target: String = folder.path_join("drawn.bin")

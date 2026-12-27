@@ -4,10 +4,13 @@ extends RefCounted
 const SETTLE_LEAST_MS: int = 100
 const SETTLE_MOST_MS: int = 5000
 
+enum Proof { ONE_ROUND, TWO_ROUNDS, STILL }
+
 var timed_out := false
 var marker_ms: int = -1
 var quiet_ms: int = -1
 var rounds_done: int = 0
+var proof: Proof = Proof.STILL
 var stall: CompileStall = CompileStall.new()
 var asked: Callable = CompileWait.pipelines_asked
 
@@ -22,7 +25,7 @@ var _marker_done_ms: int = -1
 var _settle_until_ms: int = -1
 var _settle: bool = false
 var _settle_unasked: bool = false
-var _quick: bool = false
+var _low_too: bool = false
 var _rounds: int = 0
 var _round_least_ms: int = 0
 
@@ -42,17 +45,17 @@ func begun() -> bool:
 	return _begun
 
 
-func begin(since_ms: int, asked_since: int, waited_since_ms: int, settle: bool, settle_unasked: bool, quick: bool) -> void:
+func begin(since_ms: int, asked_since: int, waited_since_ms: int, settle: bool, settle_unasked: bool, asked_proof: Proof) -> void:
 	_let_go_markers()
 	_since_ms = since_ms
 	_asked_since = asked_since
 	_waited_since_ms = waited_since_ms
 	_settle = settle
 	_settle_unasked = settle_unasked
-	_quick = quick
-	_rounds = 0
+	proof = Proof.STILL if asked_proof == Proof.TWO_ROUNDS and not _clock.readable() else asked_proof
+	_rounds = 2 if proof == Proof.TWO_ROUNDS else 0
+	_low_too = true
 	_reset()
-	_marker_low = Workers.start(CompileWait._noop, null, false, "CompileWait marker (low priority)")
 
 
 func begin_rounds(rounds: int, waited_since_ms: int, least_ms: int) -> void:
@@ -62,10 +65,10 @@ func begin_rounds(rounds: int, waited_since_ms: int, least_ms: int) -> void:
 	_waited_since_ms = waited_since_ms
 	_settle = false
 	_settle_unasked = false
-	_quick = true
+	proof = Proof.ONE_ROUND
 	_rounds = rounds
 	_round_least_ms = least_ms
-	rounds_done = 0
+	_low_too = false
 	_reset()
 
 
@@ -78,10 +81,17 @@ func _reset() -> void:
 	_marker_done_ms = -1
 	marker_ms = -1
 	quiet_ms = -1
-	_marker = Workers.start(CompileWait._noop, null, true, "CompileWait marker")
+	rounds_done = 0
+	_post_markers()
 	timed_out = false
 	stall.restart()
 	_begun = true
+
+
+func _post_markers() -> void:
+	_marker = Workers.start(CompileWait._noop, null, true, "CompileWait marker")
+	if _low_too:
+		_marker_low = Workers.start(CompileWait._noop, null, false, "CompileWait marker (low priority)")
 
 
 func through(now: int = Time.get_ticks_msec(), drawing: bool = true) -> bool:
@@ -93,7 +103,7 @@ func through(now: int = Time.get_ticks_msec(), drawing: bool = true) -> bool:
 			return _gave_up(now, drawing)
 		_let_go_markers()
 		_marker_done_ms = now
-		marker_ms = now - _waited_since_ms
+		marker_ms = maxi(marker_ms, 0) + now - _waited_since_ms
 		_settle_until_ms = now + (settle_ms(now) if _settle and not _clock.readable() else 0)
 		if _rounds > 0 and not _clock.readable():
 			_settle_until_ms = now + _round_least_ms
@@ -103,10 +113,11 @@ func through(now: int = Time.get_ticks_msec(), drawing: bool = true) -> bool:
 		return false
 	if not _compiled():
 		return _gave_up(now, drawing)
-	quiet_ms = now - _marker_done_ms
+	quiet_ms = maxi(quiet_ms, 0) + now - _marker_done_ms
 	rounds_done += 1
 	if rounds_done < _rounds:
-		_marker = Workers.start(CompileWait._noop, null, true, "CompileWait marker")
+		_waited_since_ms = now
+		_post_markers()
 		return false
 	_begun = false
 	return true
@@ -145,7 +156,7 @@ func marker_ran() -> bool:
 
 
 func _compiled() -> bool:
-	return _clock.through() if _quick else _clock.compiled()
+	return _clock.compiled() if proof == Proof.STILL else _clock.through()
 
 
 func _let_go_markers() -> void:

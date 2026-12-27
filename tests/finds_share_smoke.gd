@@ -28,7 +28,9 @@ func run() -> void:
 	var waiting: Dictionary = share.queue_request(request(first))
 	check(share.outbox().is_empty() and share.held.size() == 1 and str(waiting["message"]).contains("join"),
 		"out of the program a request is held, nothing is queued, and the player is asked to join")
+	share.dialog.contact.text = "typed, then Not now"
 	share.dialog.canceled.emit()
+	check(share.contact.is_empty(), "Not now keeps no contact")
 	check(share.held.is_empty() and share.outbox().is_empty() and share.asked and not share.should_offer(),
 		"Not now: nothing is sent, the held request is dropped, the banner is not offered again")
 	var later := FindsShare.new()
@@ -38,17 +40,29 @@ func run() -> void:
 	later.free()
 	share.queue_request(request(first))
 	share.dialog.open(share.enabled)
-	check(share.dialog.ok_button_text == "Join" and share.dialog.dialog_text.contains(DataProgramDialog.ASK), "out: the dialog asks to join")
-	check(share.dialog.dialog_text.begins_with(DataProgramDialog.OUT) and share.dialog.dialog_text.find("What is sent") < share.dialog.dialog_text.find("When\n")
-		and share.dialog.dialog_text.find("When\n") < share.dialog.dialog_text.find("What stays private"),
+	check(share.dialog.ok_button_text == "Join" and share.dialog.words.text.contains(DataProgramDialog.ASK), "out: the dialog asks to join")
+	check(share.dialog.words.text.begins_with(DataProgramDialog.OUT) and share.dialog.words.text.find("What is sent") < share.dialog.words.text.find("When\n")
+		and share.dialog.words.text.find("When\n") < share.dialog.words.text.find("What stays private"),
 		"out: the state first, then What is sent, When, What stays private (FEAT.438)")
+	share.dialog.contact.text = " frodo@shire.example "
 	share.dialog.confirmed.emit()
 	check(share.enabled and share.held.is_empty() and share.outbox().size() == 1, "Join turns sharing on and sends the held request")
-	share.dialog.open(share.enabled)
-	check(share.dialog.ok_button_text == "Opt out" and share.dialog.dialog_text.begins_with(DataProgramDialog.IN)
-		and share.dialog.dialog_text.ends_with(DataProgramDialog.OPT_OUT_LINE), "in: the state first, and the dialog offers Opt out and says what it does")
+	var reachable: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(share.outbox()[0]))
+	check_eq(str(reachable["payload"]["contact"]), "frodo@shire.example", "the contact given with Join goes with the request that waited for it")
+	share.open_program()
+	check_eq(share.dialog.contact.text, "frodo@shire.example", "the form shows the contact it keeps")
+	share.dialog.contact.text = "Frodo"
+	share.dialog.canceled.emit()
+	var kept := FindsShare.new()
+	kept.root = root
+	kept.load_config()
+	check(share.enabled and kept.contact == "Frodo", "staying in keeps the changed contact over a restart")
+	kept.free()
+	share.open_program()
+	check(share.dialog.ok_button_text == "Opt out" and share.dialog.words.text.begins_with(DataProgramDialog.IN)
+		and share.dialog.words.text.ends_with(DataProgramDialog.OPT_OUT_LINE), "in: the state first, and the dialog offers Opt out and says what it does")
 	share.dialog.confirmed.emit()
-	check(not share.enabled, "Leave turns sharing off")
+	check(not share.enabled and share.contact.is_empty(), "Leave turns sharing off and forgets the contact")
 	share.set_joined(true)
 	DirAccess.remove_absolute(share.outbox()[0])
 	var queued: Dictionary = share.queue_request(request(first))

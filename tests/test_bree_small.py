@@ -54,7 +54,7 @@ class BreeSmallTests(unittest.TestCase):
 
     def test_terrain_at_the_top_of_the_town_joins_the_hill(self):
         data = {}
-        with patch.object(small, "local_ground", return_value=0.25), patch.object(small, "hill_height", side_effect=lambda _, x, z: max(0.0, (-z - 3.0) * 0.4)):
+        with patch.object(small, "town_ground", return_value=0.25), patch.object(small, "hill_height", side_effect=lambda _, x, z: max(0.0, (-z - 3.0) * 0.4)):
             y = [small.ground_height(data, 0.0, z) for z in np.linspace(-3.0, -small.NORTH_JOIN, 30)]
             self.assertTrue(all(b >= a for a, b in pairwise(y)))
             self.assertAlmostEqual(y[-1], small.hill_height(data, 0.0, -small.NORTH_JOIN))
@@ -63,6 +63,30 @@ class BreeSmallTests(unittest.TestCase):
         at = small.hill_place(1.0, -2.3)
         near = small.hill_place(1.0, -2.301)
         self.assertLess(abs(near[1] - at[1]), 0.01)
+
+    def test_ground_meets_the_drawn_land_on_every_open_edge_and_holds_every_house(self):
+        world = ROOT / "data/world"
+        if not (world / "world.json").exists():
+            self.skipTest("no baked world beside the checkout")
+        data = small.load_bree_data(world, 1.5)
+        cell_x, cell_y = data["gem"]["cells"][0]
+
+        def drawn(bx, bz):
+            return max(0.0, small.small_ground.land_samples.sample_drawn(data["wh"]["h"], data["wh"]["cuts"], data["wh"]["box"], cell_x + bx / small.CELL, cell_y - bz / small.CELL) - data["bed_level"])
+
+        north, south = -small.NORTH_JOIN, small.BED_HALF
+        wall_north = min(z for line in small.GREEN_WALL for _x, z in line)
+        span = np.linspace(-small.BED_HALF, small.BED_HALF, 41)
+        depth = np.linspace(north, south, 41)
+        edges = [(x, north) for x in span] + [(small.BED_HALF, z) for z in depth] + [(-small.BED_HALF, z) for z in depth]
+        for x, z in edges:
+            self.assertAlmostEqual(drawn(x, z), small.ground_height(data, x, z), delta=0.03, msg=f"ground edge at {x:.2f},{z:.2f}")
+        for anchor, crown in data["crowns"].items():
+            house = small.crown_summary(data, anchor, crown)
+            self.assertGreaterEqual(house["x0"], -small.BED_HALF, anchor)
+            self.assertLessEqual(house["x1"], small.BED_HALF, anchor)
+            self.assertGreaterEqual(house["z0"], wall_north, anchor)
+            self.assertLessEqual(house["z1"], south, anchor)
 
     def test_world_check_is_explicit_and_rejects_a_mismatched_fingerprint(self):
         with patch.object(small, "world_fingerprint") as world, patch.object(small, "load_bree_data") as load:
@@ -126,6 +150,11 @@ class BreeSmallTests(unittest.TestCase):
             self.assertLess(np.abs(spots[-1][:2]).max(), 3.2)
             self.assertLess(abs(spots[np.abs(spots[:, 0] - gate).argmin()][1]), 0.2)
         for lod in range(3):
+            road = small.MeshBuilder()
+            small.add_roads(road, data, lod)
+            spots = np.asarray(road.verts) * (-1.0, 1.0, -1.0)
+            on_bridge = spots[(spots[:, 0] > small.BRIDGE[0]) & (spots[:, 0] < small.BRIDGE[1])]
+            self.assertLess(np.abs(on_bridge[:, 2]).max(initial=0.0), small.BRIDGE_HALF - 0.13, lod)
             made = small.MeshBuilder()
             small.add_outskirts(made, data, lod)
             tris = np.asarray(made.verts)[np.asarray(made.indices).reshape(-1, 3)] * (-1.0, 1.0, -1.0)
@@ -142,7 +171,9 @@ class BreeSmallTests(unittest.TestCase):
                 for a, b in ((0, 1), (1, 2), (2, 0)):
                     hit = across[:, a] * across[:, b] < 0
                     share = across[hit, a] / (across[hit, a] - across[hit, b])
-                    met += (along[hit, a] + share * (along[hit, b] - along[hit, a])).tolist()
+                    high = leaves[hit, a, 1] + share * (leaves[hit, b, 1] - leaves[hit, a, 1])
+                    far = along[hit, a] + share * (along[hit, b] - along[hit, a])
+                    met += [out for out, y in zip(far, high, strict=True) if y > 0.5 + small.hill_height(data, *(way * out))]
                 self.assertGreater(max(met, default=0.0), 4.0, (lod, turn))
 
 

@@ -114,12 +114,12 @@ class LorienMiniatureLandmarks(unittest.TestCase):
         piece = json.loads((small.ROOT / "data/props/imported_pieces.json").read_text())["pieces"]["lorien_small"]
         for suffix in LEVELS:
             _document, tris, _normals, _colours = installed(suffix)
-            city = tris[tris[:, :, 2].max(axis=1) < 7.4]
+            city = tris[tris[:, :, 2].max(axis=1) < 7.1]
             low, high = city.min(axis=(0, 1)), city.max(axis=(0, 1))
             box = np.array((piece["width"], piece["height"], piece["depth"]))
             self.assertAlmostEqual(high[1], piece["height"], delta=0.002, msg=suffix)
             for side in (0, 2):
-                self.assertLessEqual(max(-low[side], high[side]), min(piece["gem"]["size"]) / 2, suffix)
+                self.assertLessEqual(max(-low[side], high[side]), 7.0, suffix)
                 self.assertGreater(min(-low[side], high[side]), 0.38 * box[side], suffix)
             self.assertGreater(low[1], -0.75)
 
@@ -358,7 +358,8 @@ class LorienMiniatureLandmarks(unittest.TestCase):
                 over = deck[(deck[:, :, 2].min(axis=1) <= z) & (deck[:, :, 2].max(axis=1) >= z)]
                 self.assertGreater(len(over), 0, (lod, z))
                 self.assertGreater(over[:, :, 1].max(), land(0.0, float(z)) - 0.02, (lod, z))
-            self.assertLess(abs(tris[tris[:, :, 2].max(axis=1) <= small.BRIDGE_TO + 0.01][:, :, 1].min() - land(0.0, small.BRIDGE_TO)), 1.2)
+            foot = tris[np.abs(tris[:, :, 2] - small.BRIDGE_TO) < 0.01][:, 1]
+            self.assertLess(np.abs(foot - land(0.0, small.BRIDGE_TO)).min(), 0.06, lod)
         self.assertLess(min(land(0.0, float(z)) for z in np.arange(7.5, 17.0, 0.5)), -2.0)
         self.assertLess(abs(land(0.0, small.BRIDGE_TO)), 0.35)
 

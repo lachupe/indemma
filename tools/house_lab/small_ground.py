@@ -10,11 +10,13 @@ from pathlib import Path
 import numpy as np
 
 from bake.far import land_place_file as land_file
-from bake.shared import grid
+from bake.shared import grid, land_samples
+from bake.shared.world_io import as_folder
 
 CELL = grid.CELL_UNITS
 MATERIAL = "TownGround"
 REACH = 22
+LAND_MOVED = 0.05
 WAVES = ((1.7, 0.6, 0.0, 0.45), (-0.9, 2.1, 1.3, 0.33), (3.4, -2.7, 4.1, 0.22))
 
 
@@ -43,25 +45,30 @@ def load_world_height_fine(world_dir: Path) -> dict:
         "north": float(box["north"]),
         "ppc": float(hf["points_per_cell"]),
         "h": arr,
+        "box": {"west": float(box["west"]), "north": float(box["north"])},
+        "cuts": land_samples.load_cuts(as_folder(world_dir)),
     }
 
 
 def sample_world_height(wh: dict, cell_x: float, cell_y: float) -> float:
-    h, w = wh["h"].shape
-    u = (cell_x - (wh["west"] - 0.5)) * wh["ppc"] - 0.5
-    v = ((wh["north"] + 0.5) - cell_y) * wh["ppc"] - 0.5
-    i0 = max(0, min(w - 2, int(math.floor(u))))
-    j0 = max(0, min(h - 2, int(math.floor(v))))
-    fx = max(0.0, min(1.0, u - i0))
-    fy = max(0.0, min(1.0, v - j0))
-    a = wh["h"][j0, i0] * (1.0 - fx) + wh["h"][j0, i0 + 1] * fx
-    b = wh["h"][j0 + 1, i0] * (1.0 - fx) + wh["h"][j0 + 1, i0 + 1] * fx
-    return float(a * (1.0 - fy) + b * fy)
+    return land_samples.sample_drawn(wh["h"], wh["cuts"], wh["box"], cell_x, cell_y)
 
 
 def land_around(world_dir: Path, gem: str):
     row, heights = socket_row(world_dir, gem), load_world_height_fine(world_dir)
     return lambda x, z: sample_world_height(heights, row["centre"][0] + x / CELL, row["centre"][1] - z / CELL) - row["level"]
+
+
+def land_marks(land, line) -> list[list[float]]:
+    return [[float(x), float(z), round(land(float(x), float(z)), 3)] for x, z in line]
+
+
+def land_moved(world_dir: Path, gem: str, marks: list) -> str:
+    if not (world_dir / "surface.json").is_file():
+        return ""
+    land = land_around(world_dir, gem)
+    off = max((abs(land(x, z) - y) for x, z, y in marks), default=math.inf)
+    return f"the land under its road moved by {off:.2f}" if off > LAND_MOVED else ""
 
 
 def painted_patch(world_dir: Path, centre: tuple[float, float]) -> np.ndarray:

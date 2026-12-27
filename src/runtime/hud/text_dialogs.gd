@@ -3,6 +3,13 @@ extends Node
 
 const DIALOGS: StringName = &"one_dialog"
 const TELL_PROMPT: String = "#prompt -pick=tellers -value=%s tell: tell $0"
+const WHOIS_COMMAND: String = "whois $0"
+const WHOIS_PROMPT: String = "#prompt -pick=tellers whois: " + WHOIS_COMMAND
+const TOOLBOX_PATH: String = "HUD/Toolbox"
+const ASKS: Array[Array] = [["Who", &"toolbox.who", "who", "who"], ["Where", &"toolbox.where", "where", "where"],
+	["Quests", &"toolbox.quests", "quests", "quests"], ["Achievements", &"toolbox.achievements", "achievements", "achievements"],
+	["Track", &"toolbox.track", "track", "track"]]
+const OPENS: Array[Array] = [["Locate", &"toolbox.locate", "locate"], ["Scout", &"toolbox.scout", "scout"]]
 
 var ctx: Contexts = null
 var global_reader: GlobalReaderWindow = null
@@ -47,6 +54,8 @@ func _ready() -> void:
 		return
 
 	hud.track_pill = track_pill
+	hud.comms_pin_changed.connect(_on_comms_pin_changed)
+	hud.gate.in_game_changed.connect(_stand_pinned_comms.unbind(1))
 	hud.unread_banner = unread_banner
 	hud.mount(track_pill, Hud.Mount.OVERLAY)
 	hud.mount(unread_banner, Hud.Mount.OVERLAY, unread_banner.dismiss)
@@ -64,7 +73,7 @@ func _ready() -> void:
 			elif answer.zone != Reactions.NONE:
 				hud.reaction_places.show(answer.zone, summary, answer.colour))
 		text_reader.global_unread_changed.connect(func(_counts: Dictionary) -> void:
-			hud.system.set_badge("News", text_reader.total_global_unread()))
+			hud.toolbox.set_badge("News", text_reader.total_global_unread()))
 		text_reader.document_opened.connect(func(scope: String, doc: Dictionary) -> void:
 			if text_reader.dismissed or not _can_auto_open(room_reader if scope == TextReaderState.SCOPE_ROOM else global_reader):
 				return
@@ -92,13 +101,13 @@ func _ready() -> void:
 		text_reader.help_subjects_updated.connect(func(subjects: PackedStringArray) -> void:
 			if not text_reader.dismissed and not subjects.is_empty() and _can_auto_open(global_reader):
 				open_news_section("help"))
-		hud.system.set_badge("News", text_reader.total_global_unread())
+		hud.toolbox.set_badge("News", text_reader.total_global_unread())
 	unread_banner.open_requested.connect(func(sec: String) -> void: open_news_section(sec))
 
 	if comms_feed != null:
 		comms_feed.unread_changed.connect(func(total: int, _by_channel: Dictionary) -> void:
-			hud.system.set_badge("Comms", total))
-		hud.system.set_badge("Comms", comms_feed.total_unread())
+			hud.toolbox.set_badge("Comms", total))
+		hud.toolbox.set_badge("Comms", comms_feed.total_unread())
 
 	if intel_state != null:
 		intel_state.shown = func() -> bool: return skill_intel != null and skill_intel.visible
@@ -132,6 +141,9 @@ func _ready() -> void:
 	hud.menu.registry.add_check(&"game.comms", "HUD", "Communications", windows.toggle.bind("comms"), windows.is_open.bind("comms"), 24, "#window comms")
 	hud.menu.registry.add_check(&"game.intel", "HUD", "Who, where, track & scout", windows.toggle.bind("intel"), windows.is_open.bind("intel"), 25, "#window intel")
 
+	_register_toolbox(hud.menu.registry, windows)
+	_stand_pinned_comms.call_deferred()
+
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	if "--news-reader" in args:
 		call_deferred("open_news_section", "news")
@@ -141,6 +153,49 @@ func _ready() -> void:
 		call_deferred("open_comms")
 	if "--skill-intel" in args:
 		call_deferred("open_intel", "track")
+
+func _register_toolbox(registry: MenuRegistry, windows: WindowRegistry) -> void:
+	registry.add_submenu("HUD", "Toolbox", 26)
+	var playing: Callable = func() -> bool: return ctx.session.gate.playing()
+	var reason: String = "Not connected to MUME"
+	var order: int = 1
+	for ask: Array in ASKS:
+		var command: String = str(ask[3])
+		registry.add_check(ask[1], TOOLBOX_PATH, str(ask[0]), press_intel.bind(str(ask[2]), command), is_intel_on.bind(str(ask[2])), order,
+			command).when(playing, reason)
+		order += 1
+	registry.add_check(&"toolbox.whois", TOOLBOX_PATH, "Whois…", press_whois, is_intel_on.bind("whois"), order, WHOIS_PROMPT).when(playing, reason)
+	order += 1
+	for opens: Array in OPENS:
+		registry.add_check(opens[1], TOOLBOX_PATH, str(opens[0]), press_intel.bind(str(opens[2]), ""), is_intel_on.bind(str(opens[2])), order,
+			"#window intel")
+		order += 1
+	registry.add_check(&"toolbox.group", TOOLBOX_PATH, "Group", windows.toggle.bind("group"), windows.is_open.bind("group"), order, "#window group")
+
+func is_intel_on(tab: String) -> bool:
+	return is_intel_open() and skill_intel.active_tab == tab
+
+func press_intel(tab: String, command: String) -> void:
+	if is_intel_on(tab):
+		skill_intel.close()
+		return
+	open_intel(tab)
+	if not command.is_empty():
+		_send(command)
+
+func press_whois() -> void:
+	if is_intel_on("whois"):
+		var prompt := DialogStack.top(get_tree()) as PromptField
+		if prompt != null and prompt.command == WHOIS_COMMAND:
+			prompt.cancel()
+		skill_intel.close()
+		return
+	open_intel("whois")
+	_ask_whois()
+
+func _ask_whois() -> void:
+	if ctx != null:
+		ctx.commands.run(WHOIS_PROMPT)
 
 func ensure_global_reader() -> GlobalReaderWindow:
 	if global_reader != null:
@@ -182,7 +237,13 @@ func ensure_comms_drawer() -> CommsDrawer:
 	if ctx != null and ctx.ui.hud != null:
 		var hud: Hud = ctx.ui.hud
 		hud.comms_drawer = comms_drawer
-		hud.mount(comms_drawer, Hud.Mount.POPUP, comms_drawer.close)
+		hud.add_popup(comms_drawer)
+		DialogStack.join(comms_drawer, comms_drawer.close, comms_drawer.is_dialog)
+		comms_drawer.wear(hud.comms_look)
+		comms_drawer.set_pinned(hud.comms_pinned)
+		comms_drawer.pin_changed.connect(func(on: bool) -> void:
+			hud.set_comms_pinned(on)
+			ctx.ui.remember_settings())
 		comms_drawer.set_meta(DialogStack.KEEPS_LOOK, true)
 	return comms_drawer
 
@@ -198,6 +259,7 @@ func ensure_skill_intel() -> SkillIntelWindow:
 		skill_intel.bind_track(readers.track)
 	skill_intel.command_requested.connect(_send)
 	skill_intel.tell_requested.connect(_tell)
+	skill_intel.whois_requested.connect(_ask_whois)
 	skill_intel.open_disc_requested.connect(func(title: String, disc: String) -> void:
 		if text_reader != null:
 			text_reader.add_map_disc(title, disc)
@@ -214,6 +276,7 @@ func ensure_skill_intel() -> SkillIntelWindow:
 		hud.mount(skill_intel, Hud.Mount.BACKGROUND, skill_intel.close)
 		skill_intel.set_meta(DialogStack.KEEPS_LOOK, true)
 		skill_intel.visibility_changed.connect(hud.queue_layout)
+		skill_intel.minimum_size_changed.connect(hud.queue_layout)
 	return skill_intel
 
 func is_news_open() -> bool:
@@ -244,6 +307,21 @@ func open_comms() -> void:
 func close_comms() -> void:
 	comms_drawer.close()
 
+func _on_comms_pin_changed(on: bool) -> void:
+	if comms_drawer != null:
+		comms_drawer.set_pinned(on)
+	if on:
+		_stand_pinned_comms()
+
+func _stand_pinned_comms() -> void:
+	if not ctx.ui.hud.comms_pinned:
+		return
+	var in_game: bool = ctx.ui.hud.gate.in_game
+	if in_game and not is_comms_open():
+		open_comms()
+	elif not in_game and is_comms_open():
+		close_comms()
+
 func open_intel(tab: String = "") -> void:
 	ensure_skill_intel().open(tab)
 	if ctx != null and ctx.ui.hud != null:
@@ -254,7 +332,7 @@ func forget() -> void:
 		global_reader.forget()
 	if room_reader != null:
 		room_reader.forget()
-	if comms_drawer != null:
+	if comms_drawer != null and not (comms_drawer.pinned and ctx.ui.hud.gate.in_game):
 		comms_drawer.close()
 	if skill_intel != null:
 		skill_intel.close()

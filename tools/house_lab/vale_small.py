@@ -1075,7 +1075,7 @@ def triangle_split(parts: list[tuple[str, MeshBuilder]]) -> dict[str, int]:
     return split
 
 
-def check_existing(out_dir: Path) -> int:
+def check_existing(out_dir: Path, world_dir: Path = ROOT / "data/world") -> int:
     expected = input_fingerprint()
     for suffix in ("", "_LOD1", "_LOD2"):
         target = out_dir / f"vale_ingrove{suffix}.glb"
@@ -1089,6 +1089,10 @@ def check_existing(out_dir: Path) -> int:
         if found != expected:
             print(f"FAIL: {target} fingerprint {found[:12]} != current {expected[:12]}", file=sys.stderr)
             return 1
+    moved = small_ground.land_moved(world_dir, "gem.vale-ingrove", doc["asset"]["extras"].get("road_land", []))
+    if moved:
+        print(f"FAIL: {target}: {moved}", file=sys.stderr)
+        return 1
     print(f"OK: {out_dir / 'vale_ingrove.glb'} (+ LOD1/LOD2) matches current town inputs ({expected[:12]})")
     return 0
 
@@ -1105,7 +1109,7 @@ def main() -> int:
         out_dir = ROOT / out_dir
 
     if args.check:
-        return check_existing(out_dir)
+        return check_existing(out_dir, ROOT / args.world)
 
     world_dir = Path(args.world)
     if not world_dir.is_absolute():
@@ -1113,7 +1117,8 @@ def main() -> int:
 
     data = load_vale_data(world_dir)
     fp = input_fingerprint()
-    extras = {"vale_small_fingerprint": fp, "houses": len(data["houses"]),
+    extras = {"vale_small_fingerprint": fp, "road_land": small_ground.land_marks(data["land"], [spot[:2] for spot in small_ways.curved(ROAD_IN, 0.5)]),
+              "houses": len(data["houses"]),
               "house_rooms": [h["rooms"] for h in data["houses"]],
               "two_storey_houses": [h["id"] for h in data["houses"] if h["storeys"] > 1],
               "watchtower": data["watchtower"]["room"], "open_fence": data["open_fence"],

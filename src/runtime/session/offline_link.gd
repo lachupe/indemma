@@ -62,9 +62,10 @@ func send_command(text: String) -> bool:
 	frames.append([Protocol.MMAPPER_INPUT_COMMAND, {"text": text}])
 	return attached or accepts_while_detached
 
-func send_package(package: String, payload: Variant = null) -> void:
+func send_package(package: String, payload: Variant = null) -> bool:
 	packages.append([package, payload])
 	frames.append([package, payload])
+	return attached or accepts_while_detached
 
 func process_frame_work(_delta: float) -> void:
 	pass

@@ -427,7 +427,7 @@ def add_approach(builder: MeshBuilder, data: dict, lod: int) -> None:
     for i, spot in enumerate(spots):
         way = spots[min(i + 1, len(spots) - 1)] - spots[max(i - 1, 0)]
         side = np.array([-way[1], way[0]]) / np.linalg.norm(way) * BRIDGE_HALF
-        rows.append([np.array([p[0], data["land"](*p) + 0.05, p[1]]) for p in (spot + side * lane for lane in lanes)])
+        rows.append([np.array([p[0], data["land"](*p) + (0.05 if lod < 2 else 0.3), p[1]]) for p in (spot + side * lane for lane in lanes)])
     for i, (a, b) in enumerate(pairwise(rows)):
         for k in range(len(lanes) - 1):
             face = [a[k], b[k], b[k + 1], a[k + 1]]
@@ -763,7 +763,7 @@ def build_lod(data: dict, lod: int) -> MeshBuilder:
     return whole
 
 
-def check_existing(out_dir: Path) -> int:
+def check_existing(out_dir: Path, world_dir: Path = ROOT / "data/world") -> int:
     expected = input_fingerprint()
     for suffix in ("", "_LOD1", "_LOD2"):
         target = out_dir / f"lorien{suffix}.glb"
@@ -777,6 +777,10 @@ def check_existing(out_dir: Path) -> int:
         if found != expected:
             print(f"FAIL: {target} fingerprint {found[:12]} != current {expected[:12]}", file=sys.stderr)
             return 1
+    moved = small_ground.land_moved(world_dir, "gem.lorien", doc["asset"]["extras"].get("road_land", []))
+    if moved:
+        print(f"FAIL: {target}: {moved}", file=sys.stderr)
+        return 1
     print(f"OK: {out_dir / 'lorien.glb'} (+ LOD1/LOD2) matches current town inputs ({expected[:12]})")
     return 0
 
@@ -793,7 +797,7 @@ def main() -> int:
         out_dir = ROOT / out_dir
 
     if args.check:
-        return check_existing(out_dir)
+        return check_existing(out_dir, ROOT / args.world)
 
     world_dir = Path(args.world)
     if not world_dir.is_absolute():
@@ -802,7 +806,8 @@ def main() -> int:
     data = load_lorien_data(world_dir)
     fp = input_fingerprint()
     trees = trees_of(data, land_of(data, 0))
-    extras = {"lorien_small_fingerprint": fp, "trees": len(trees),
+    extras = {"lorien_small_fingerprint": fp, "road_land": small_ground.land_marks(data["land"], [(0.0, BRIDGE_TO), *small_ways.curved(ROAD_IN, 0.5)]),
+              "trees": len(trees),
               "flets": sorted(f["room"] for tree in trees for f in tree.flets),
               "gate_platforms": sorted(p["room"] for p in data["gate"]["platforms"]),
               "gate_tower": data["gate"]["tower"]}

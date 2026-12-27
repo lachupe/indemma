@@ -28,12 +28,16 @@ const QUEUE_LIMIT: int = 4
 ## How long a reply is waited for before the request is given up here. MMapper answers every request, after at most
 ## eight seconds of waiting for MUME to be idle and four for each page; this is for an answer that never comes.
 const ANSWER_SECONDS: float = 60.0
+const LEVEL_REQUEST: String = "info MMXP %l %x %X %t %T"
+const BURST_SECONDS: float = 5.0
+const BURST_LIMIT: int = 3
 const ID_PREFIX: String = "indemma-"
 ## The sources whose reads wait for the gate rather than being dropped (FIX.714): each is owed once and not asked again.
 const HELD_SOURCES: PackedStringArray = [AutoCommands.SOURCE_SKILLS, AutoCommands.SOURCE_LEVEL,
 	AutoCommands.SOURCE_CHARACTER_SHEET, AutoCommands.SOURCE_TELEPORT]
-## MMapper's refusal of a quiet command while MUME is not idle.
 const NOT_IDLE: String = "not idle"
+const FIGHT: String = "fight"
+const PASSING_REFUSALS: PackedStringArray = [NOT_IDLE, FIGHT]
 const SETTLE_SECONDS: float = 0.5
 ## How many reads may wait for the gate.
 const HELD_LIMIT: int = 4
@@ -49,6 +53,7 @@ var note: Callable
 ## Seconds, from a clock that only goes forward; the tests give their own.
 var clock: Callable
 ## The session's gate (FIX.714): what an automatic read waits for; null lets every read go as before (a bare test).
+var _recent_reads: Array[float] = []
 var gate: SessionGate
 ## MMapper.Session.State's `quiet`: the version of the quiet command, 0 where MMapper has none.
 var quiet: int = 0
@@ -63,7 +68,6 @@ var held: Array[Dictionary] = []
 ## How many requests went as a quiet command.
 var sent_quiet: int = 0
 var _settled_at: float = -INF
-var _serial: int = 0
 
 func _init() -> void:
 	name = "QuietRead"
@@ -96,20 +100,21 @@ func ask(text: String, on_reply: Callable = Callable(), source: String = "", sai
 	var taken: bool = not bool(request["auto"]) and take_over(request)
 	if waiting_for(text, not mark_sheet.is_valid() and not bool(request["auto"])):
 		return Way.NONE
-	if bool(request["auto"]) and not gate_open():
+	if bool(request["auto"]) and not gate_open(text):
 		if source in HELD_SOURCES and held.size() < HELD_LIMIT:
 			held.append(request)
 			return Way.HELD
 		return Way.NONE
-	if not bool(request["auto"]) and gate != null:
-		gate.player_sent(text)
 	if out.is_empty() and queue.is_empty() and settled():
-		dispatch(request)
+		if not dispatch(request, false):
+			return Way.NONE
 	elif taken or queue.size() < QUEUE_LIMIT:
 		request["again"] = true
 		queue.append(request)
 	else:
 		return Way.NONE
+	if not bool(request["auto"]) and gate != null:
+		gate.player_sent(text)
 	return Way.QUIET
 
 func cancel_pending(window: Node) -> void:
@@ -165,8 +170,26 @@ func take_over(request: Dictionary) -> bool:
 					end_unsent(owed, "stopped", "asked by the player", false)
 	return taken
 
-func gate_open() -> bool:
-	return gate == null or gate.read_wait().is_empty()
+func instant_read(text: String) -> bool:
+	return quiet >= 3 and text in ["info", "stat", LEVEL_REQUEST]
+
+func gate_open(text: String = "") -> bool:
+	if gate == null:
+		return true
+	var instant: bool = instant_read(text)
+	if not gate.read_wait(instant).is_empty():
+		return false
+	if not instant or _recent_reads.size() < BURST_LIMIT:
+		return true
+	return now() - _recent_reads[0] >= BURST_SECONDS
+
+func can_poll_info() -> bool:
+	if not queue.is_empty() or not gate_open("info"):
+		return false
+	for request: Dictionary in held:
+		if gate_open(request["text"]):
+			return false
+	return true
 
 func reading() -> bool:
 	return not out.is_empty()
@@ -183,34 +206,61 @@ func waiting_for(text: String, plain_only: bool = false) -> bool:
 			return true
 	return false
 
-## The read goes now, and a named source's one line in the Log with it.
-func dispatch(request: Dictionary) -> void:
-	_serial += 1
+func dispatch(request: Dictionary, already_accepted: bool) -> bool:
 	var text: String = request["text"]
-	out = {"id": ID_PREFIX + str(_serial), "text": text, "on_reply": request["on_reply"], "at": now(), "request": request}
-	sent_quiet += 1
-	var payload: Dictionary = {"id": out["id"], "text": text}
 	var mark_sheet: Callable = request.get("mark_sheet", Callable())
-	if mark_sheet.is_valid():
-		out["id"] = "sheet-" + Crypto.new().generate_random_bytes(12).hex_encode()
-		payload["id"] = out["id"]
+	var marked: bool = mark_sheet.is_valid()
+	var id: String = ("sheet-" if marked else ID_PREFIX) + Crypto.new().generate_random_bytes(12).hex_encode()
+	var payload: Dictionary = {"id": id, "text": text}
+	var limited: bool = bool(request["auto"]) and instant_read(text)
+	if quiet >= 3 and bool(request["auto"]):
+		payload["auto"] = true
+	out = {"id": id, "text": text, "on_reply": request["on_reply"], "at": now(), "request": request, "sending": true}
+	if marked:
 		payload["sheet"] = true
 		out["sheet"] = true
 		mark_sheet.call()
+		if out.get("id") != id:
+			return false
+	var result: Variant = send_package.call(Protocol.MMAPPER_INPUT_QUIET, payload)
+	if out.get("id") != id:
+		return false
+	if result is bool and not bool(result) and not out.has("early_reply"):
+		out = {}
+		if already_accepted:
+			_settled_at = now() + SETTLE_SECONDS
+			end_unsent(request, "refused", "not sent", true)
+		return false
+	if limited:
+		_recent_reads.append(now())
+		if _recent_reads.size() > BURST_LIMIT:
+			_recent_reads.pop_front()
+	sent_quiet += 1
 	if text in ["info", "stat", "score"]:
-		vital_request.emit(payload["id"], text, mark_sheet.is_valid(), bool(request["auto"]))
-	send_package.call(Protocol.MMAPPER_INPUT_QUIET, payload)
+		vital_request.emit(id, text, marked, bool(request["auto"]))
 	var source: String = request.get("source", "")
 	if not source.is_empty() and note.is_valid():
 		note.call(str(request["said"]), source)
+	if out.get("id") != id:
+		return false
+	out.erase("sending")
+	return true
 
 func receive(package: String, payload: Variant) -> void:
 	if package != Protocol.MMAPPER_INPUT_REPLY or not payload is Dictionary:
 		return
 	var reply: Dictionary = payload
-	# A late reply, or another client's (MMapper sends a reply to every client): not the answer to what is out.
-	if not out.is_empty() and str(reply.get("id", "")) == str(out["id"]):
+	if out.is_empty() or str(reply.get("id", "")) != str(out["id"]) or out.has("early_reply"):
+		return
+	if out.has("sending"):
+		out["early_reply"] = reply
+	else:
 		finish(reply)
+
+static func unsent_for(reply: Dictionary) -> String:
+	var reason: String = str(reply.get("reason", ""))
+	var status: String = str(reply.get("status", ""))
+	return reason if status == "refused" or (status == "stopped" and reason == FIGHT) else ""
 
 func finish(reply: Dictionary) -> void:
 	var on_reply: Callable = out.get("on_reply", Callable())
@@ -218,13 +268,14 @@ func finish(reply: Dictionary) -> void:
 	out = {}
 	_settled_at = now() + SETTLE_SECONDS
 	var sheet_poll: bool = request.get("source") == AutoCommands.SOURCE_CHARACTER_SHEET and request.get("window") != null
-	if not sheet_poll and str(reply.get("status", "")) == "refused" and str(reply.get("reason", "")) == NOT_IDLE and bool(request.get("auto", false)) \
+	var passing: bool = unsent_for(reply) in PASSING_REFUSALS
+	if not sheet_poll and passing and bool(request.get("auto", false)) \
 			and str(request.get("source", "")) in HELD_SOURCES and held.size() < HELD_LIMIT:
 		held.append(request)
 		if gate != null:
 			gate.stir()
 		return
-	if not sheet_poll and str(reply.get("status", "")) == "refused" and str(reply.get("reason", "")) == NOT_IDLE and bool(request.get("again", false)):
+	if not sheet_poll and passing and bool(request.get("again", false)):
 		request["again"] = false
 		queue.push_front(request)
 		return
@@ -235,13 +286,13 @@ func finish(reply: Dictionary) -> void:
 func send_next() -> void:
 	while out.is_empty() and settled() and not queue.is_empty():
 		var next: Dictionary = queue.pop_front()
-		if bool(next.get("auto", false)) and not gate_open():
+		if bool(next.get("auto", false)) and not gate_open(next["text"]):
 			if str(next.get("source", "")) in HELD_SOURCES and held.size() < HELD_LIMIT:
 				held.append(next)
 			else:
 				end_unsent(next, "refused", "held back", true)
 		elif playing and quiet >= 1 and allowed() and send_package.is_valid():
-			dispatch(next)
+			dispatch(next, true)
 		else:
 			end_unsent(next, "refused", "not sent", true)
 
@@ -300,13 +351,20 @@ func process_frame_work(_delta: float) -> void:
 
 ## One frame's look: the gate's clock sampled, a held read sent once the gate opens, a lost reply given up.
 func tick() -> void:
+	if out.has("sending"):
+		return
+	if out.has("early_reply"):
+		finish(out["early_reply"])
 	# The gate's clock counts from when a fight, an unanswered command or a delayed action ended: looked at every frame.
 	if gate != null and gate.in_game:
 		gate.sample()
 	send_next()
 	if out.is_empty() and queue.is_empty() and settled() and not held.is_empty() and playing and quiet >= 1 and allowed() \
-			and send_package.is_valid() and gate_open():
-		dispatch(held.pop_front())
+			and send_package.is_valid():
+		for index: int in held.size():
+			if gate_open(held[index]["text"]):
+				dispatch(held.pop_at(index), true)
+				break
 	if not out.is_empty() and now() - float(out["at"]) >= ANSWER_SECONDS:
 		var lost: Dictionary = out
 		out = {}
