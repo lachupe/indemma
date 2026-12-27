@@ -387,7 +387,7 @@ func ring0_cut_frame() -> void:
 			var left: int = budget.take(Ring0TilesScript.BUILD, MapWindow.PRIORITY_FILL) if budget != null else FrameBudget.SLICE_CAP_USEC
 			if left > 0:
 				var started: int = Time.get_ticks_usec()
-				ring0_tiles.build_step(started + left)
+				ring0_tiles.build_step(started + left, takeup.ground_jobs)
 				FrameBudget.charge(Ring0TilesScript.BUILD, Time.get_ticks_usec() - started)
 	var standing: GroundHeight = near_ground()
 	if standing != null:
