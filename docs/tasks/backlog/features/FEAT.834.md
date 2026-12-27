@@ -40,3 +40,7 @@ Check generated membership and roof ownership with test_house_drawers_ratchet an
 
 Both rooms were on SKIP_ANCHORS since d801ec83fd. The balcony belongs to the same tower.
 Capture rooms: 117668, 117091, 117695
+
+## Note 2026-12-27
+
+Tower, shared two-floor lid, west rail preservation at 483991135e. Two independent reviews cleared. Regeneration, targeted tests and captures pending end of nb3 freeze. Instructions in storage/topics/feat-633/rivendell-finish-1227/sorcerer.md. Design elevations in private knowledge fd66bbf.
