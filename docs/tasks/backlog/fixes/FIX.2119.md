@@ -12,17 +12,15 @@ verification: {}
 # FIX.2119 — Rooms that mention surrounding fields, plains or grass are read as walled-in places
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the workers and the review of FIX.2057 (27 Dec 2026), not reported by a player.
+Outcome: a room whose words only mention its surroundings (fields, plains, grass) is no longer taken for a walled-in place, so it gets no hedge, fence or wall its words do not name.
+Depends on: FIX.2057 (same readers)
+Constraints: look words are never dropped from the data; a room that is described as enclosed keeps its course.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 117402, 116829 and 15740 get no seeded hedgerow or drystone wall from the word "surrounding"; a test holds the rule.
+- Every room that changes (150 to 420 by two counts) is listed with its words; none that is described as enclosed loses its course.
 
 ## Validation
 
