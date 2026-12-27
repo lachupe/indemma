@@ -19,7 +19,7 @@ worktree: "dreamy-mclean-8271e7"
 stage_note: "Holds integration/client-fixes-1227 @ 9362b6564f. 12 of 14 touched smokes pass; hud_palette_smoke (FIX.2089) and one check of effects_strip_smoke (FIX.2090) fail the same way on main 049c22b380. Needs indemma-libs fix/no-wounds-to-bind-1227 @ 7f1b952b1d"
 assignment: {"session": "796d62fe-de2e-46c6-b48e-f342f1865d82", "name": "Status icons: the scroll, and a wound that stays", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "dreamy-mclean-8271e7", "branch": "fix/status-icons-1227@33ab6f5002", "started": "2026-12-27T14:29:13Z"}
 implementers: ["796d62fe-de2e-46c6-b48e-f342f1865d82", "Status icons", "Status icons: the scroll, and a wound that stays"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "33ab6f500296", "verdict": "land", "check": ["effects_strip_smoke", "effect_bubbles_smoke"], "remaining": "visual acceptance / picture check; core/MMapper rebuild and pin bump with indemma-libs:7f1b952b1d; bound wounds remain until next stat", "source": "<storage>/reviews-1227/review-status-icons.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "indemma-libs:7f1b952b1d68", "verdict": "land", "check": ["indemma-libs:TestCombatLines", "indemma-libs:TestFrontend"], "remaining": "core/MMapper rebuild and pin bump; visual acceptance / picture check; bound wounds remain until next stat", "source": "<storage>/reviews-1227/review-status-icons.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # MAPEDIT.1577 — wound is gone already but icon remains
@@ -156,5 +156,17 @@ Which icon: the ringed wounds icon in the trouble column at the right edge, on t
 - verdict: land
 - check: effects_strip_smoke, effect_bubbles_smoke
 - remaining: visual acceptance / picture check; core/MMapper rebuild and pin bump with indemma-libs:7f1b952b1d; bound wounds remain until next stat
+- source: <storage>/reviews-1227/review-status-icons.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Independent review 2026-12-27 · indemma-libs:7f1b952b1d68 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-27
+- sha: indemma-libs:7f1b952b1d68
+- verdict: land
+- check: indemma-libs:TestCombatLines, indemma-libs:TestFrontend
+- remaining: core/MMapper rebuild and pin bump; visual acceptance / picture check; bound wounds remain until next stat
 - source: <storage>/reviews-1227/review-status-icons.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
