@@ -692,7 +692,7 @@ static func openings_of(catalogue: MapCatalogue, id: String, side: int, owner: S
 		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != facing or not window.has("at") or not window.has("width"):
 			continue
 		var far: String = str(face.get("far", ""))
-		if not TypedRead.flag(face, "exit") or TypedRead.flag(face, "secret") or WayRecords.shuts(row) \
+		if not TypedRead.flag(face, "exit") \
 				or not (leads_elsewhere(layout, owner, facing, far) or passes_under(layout, id, far)) or HouseDoor.kept_from(catalogue, row, owner):
 			continue
 		var centre: float = opening_centre(layout, pieces, ways, id, owner, side, window)
