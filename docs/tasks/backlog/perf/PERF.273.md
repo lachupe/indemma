@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "Compare selected layers, road blends and rendering outputs against the original"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "shader_compile_smoke"
+deep_check: "Cave tie and road equivalence, landing gate"
 ---
 
 # PERF.273 — Simplify road strips in frame soil and choose cave rock layers in one pass
