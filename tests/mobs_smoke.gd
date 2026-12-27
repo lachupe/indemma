@@ -10,6 +10,13 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/mobs_smoke.gd
 
+class CountedDatabase extends MobDatabase:
+	var reads: int = 0
+
+	func read(file: String) -> Dictionary:
+		reads += 1
+		return super.read(file)
+
 var failed: bool = false
 
 func _initialize() -> void:
@@ -60,8 +67,8 @@ func repeated_sightings() -> void:
 	check(changes == ["willow", "willow", "willow"] and db.described("crooked willow"), "a room and alias change both notify and still resolve the imported line")
 	check(original["rooms"] == ["mume:123"] and saved["sources"]["seen"][0]["names"] == ["a willow"], "earlier save data stays isolated")
 	check(db.seen_of("willow")["rooms"] == ["mume:123", "mume:124"], "both sightings stay in order")
-	db.mobs["willow"]["examined"] = {"description": ""}
-	check(db.described("willow"), "local examination counts even with an empty description")
+	db.record_examined("dark wraith", "look wraith", "wraith", "")
+	check(db.described("dark wraith"), "local examination counts even with an empty description")
 	var current: Dictionary = db.seen_of("willow")
 	var copy := current.duplicate(true)
 	var started: int = Time.get_ticks_usec()
@@ -81,9 +88,34 @@ func repeated_sightings() -> void:
 	print("200 sighting comparisons: JSON %d us, direct %d us" % [encoded_us, compared_us])
 	db.free()
 
+func shipped_models(path: String) -> void:
+	var db := CountedDatabase.new()
+	db.persist = false
+	db.local_path = path + ".own"
+	db.made_for = MadeFor.new()
+	root.add_child(db)
+	var base: Dictionary = imported_file()
+	base["mobs"]["dark wraith"]["model"] = {"archetype": "troll"}
+	write(path, base)
+	check(db.load_file(path), "read the shipped model")
+	var before: int = db.reads
+	db.unassign("dark wraith")
+	db.room = "mume:123"
+	db.record_seen(7, {"name": "a dark wraith", "type": "npc"})
+	db.record_seen(8, {"name": "a willow", "type": "npc"})
+	check(db.reads == before and not db.own_entry("willow").has("model"), "changed sightings need no disk reads or spurious model clears")
+	check(db.save_file() == OK and db.load_file(path), "reload a cleared shipped model")
+	var cleared: Dictionary = db.own_entry("dark wraith")
+	check(cleared.has("model") and cleared["model"] == null, "a local removal still overrides the shipped model")
+	write(path, imported_file())
+	check(db.load_file(path) and not db.own_entry("dark wraith").has("model"), "reload replaces the shipped model index")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(db.own_file()))
+	db.free()
+
 func run() -> void:
 	repeated_sightings()
 	var path: String = "user://mobs_smoke_%d.json" % OS.get_process_id()
+	shipped_models(path)
 	write(path, imported_file())
 	var link := OfflineLink.new()
 	root.add_child(link)

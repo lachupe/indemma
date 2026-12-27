@@ -110,6 +110,7 @@ var dirty: bool = false
 ## What this client owns, by creature: {"seen": {...}, "examined": {...}, "model": {...}}, each
 ## present only once there is something in it.
 var mobs: Dictionary[String, Dictionary] = {}
+var _shipped_models: Dictionary[String, bool] = {}
 ## What the importer owns, by creature, as the file last had it: {"names", "room", "sources"},
 ## the sources without this client's own.
 var imported: Dictionary = {}
@@ -170,6 +171,7 @@ func load_file(file: String = DEFAULT_PATH) -> bool:
 	finish_writing()
 	path = file
 	mobs.clear()
+	_shipped_models.clear()
 	imported = {}
 	own_entries.clear()
 	_unsent.clear()
@@ -235,15 +237,9 @@ func own_entry(key: String) -> Dictionary:
 		entry["sources"] = sources
 	if parts.has("model"):
 		entry["model"] = parts["model"]
-	elif base_had_model(key):
+	elif _shipped_models.has(key):
 		entry["model"] = null
 	return entry
-
-## Whether the shipped file gives `key` a model (read again: a cleared model is rare, the file is not kept).
-func base_had_model(key: String) -> bool:
-	var data: Dictionary = read(path)
-	var stored: Variant = (data.get("mobs", {}) as Dictionary).get(key)
-	return stored is Dictionary and (stored as Dictionary).get("model") is Dictionary
 
 ## The file as it is on disk now, or an empty dictionary when it is missing or not a database.
 func read(file: String) -> Dictionary:
@@ -270,6 +266,8 @@ func take_in(data: Dictionary) -> void:
 		var name: String = str(key)
 		var sources: Dictionary = (entry as Dictionary).get("sources", {}) if (entry as Dictionary).get("sources") is Dictionary else {}
 		var own: Dictionary = own_parts(entry)
+		if own.has("model"):
+			_shipped_models[name] = true
 		if not own.is_empty():
 			mobs[name] = own
 		var theirs: Dictionary = {}
