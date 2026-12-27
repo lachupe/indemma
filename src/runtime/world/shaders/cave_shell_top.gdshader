@@ -34,6 +34,8 @@ const float ROCK_BUMP = 0.8;
 const float STONE_RELIEF[16] = {1.0, 0.34, 0.98, 0.62, 1.0, 0.27, 0.14, 0.05, 0.85, 0.12, 1.0, 1.0, 1.0, 1.0, 0.65, 1.0};
 const float STONE_GRAIN[16] = {1.0, 0.37, 0.94, 1.0, 1.0, 0.95, 0.86, 0.63, 1.0, 1.0, 1.0, 0.69, 0.85, 0.8, 1.0, 1.0};
 const float STONE_OWN[16] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.55, 0.5, 0.9, 0.85, 0.9, 0.85, 0.85, 0.85, 0.85, 0.85, 0.85};
+const int ICE_LAYER = 1;
+const vec3 ICE_BODY = vec3(0.44, 0.62, 0.82);
 const float STONE_SMOOTH[16] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.85};
 const float SMOOTH_ROUGH = 0.3;
 const float SMOOTH_SPECULAR = 0.45;
@@ -139,6 +141,7 @@ void fragment() {
 		vec3 mean = textureLod(stone_maps, vec3(0.5, 0.5, two.x), 12.0).rgb;
 		vec3 tilt = stone_tilt(rock_world, rock_x, rock_y, w, two.x);
 		float own = step(0.001, stone_own(two.x));
+		float icy = float(int(two.x) == ICE_LAYER);
 		if (share < 0.995) {
 			vec4 other = stone_read(rock_world, rock_x, rock_y, w, two.y);
 			float k = smoothstep(-STONE_MEET, STONE_MEET, (other.a + (1.0 - share)) - (read.a + share));
@@ -146,7 +149,9 @@ void fragment() {
 			mean = mix(mean, textureLod(stone_maps, vec3(0.5, 0.5, two.y), 12.0).rgb, k);
 			tilt = mix(tilt, stone_tilt(rock_world, rock_x, rock_y, w, two.y), k);
 			own = mix(own, step(0.001, stone_own(two.y)), k);
+			icy = mix(icy, float(int(two.y) == ICE_LAYER), k);
 		}
+		albedo = mix(albedo, ICE_BODY, icy);
 		float light = dot(read.rgb, vec3(0.2126, 0.7152, 0.0722)) / max(dot(mean, vec3(0.2126, 0.7152, 0.0722)), 0.05);
 		float grain = mix(stone_grain(two.y), stone_grain(two.x), share);
 		albedo *= mix(1.0, light, ROCK_GRAIN * grain) * ROCK_TONE;

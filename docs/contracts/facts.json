@@ -7259,6 +7259,24 @@
    "state": "settled"
   },
   {
+   "id": "prop.pieces",
+   "sees": "how many pieces one item of a room's props stands as: a stated number (n of 2 or more) is that many for every kind, an arranged kind no more than PropArrangement.MOST; where the arranger places a set (prop.arrangement) the set is all that stands, where it declines each piece takes a place of its own, after every other piece and the house furniture, and a further piece of an arranged kind stands in no way, also indoors",
+   "stage": "runtime props",
+   "owner": "src/runtime/rooms/prop_amounts.gd:expand",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/map_props.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/prop_amounts_smoke.gd"
+   ],
+   "drawn_check": "tests/prop_amounts_smoke.gd check_stated_numbers_of_arranged_kinds() (benches counted from the drawn nodes in made-up rooms)",
+   "ticket": "FIX.1919",
+   "state": "settled"
+  },
+  {
    "id": "prop.arrangement",
    "sees": "how several columns, torches or shelves the words name stand (along the walls, in rows, in the corners, in a ring, in the middle): by the place words of their own clause, never of another thing in the sentence",
    "stage": "runtime props",
@@ -20492,7 +20510,7 @@
   },
   {
    "id": "way.leads_outdoors",
-   "sees": "whether a way out of a room under rock leads outdoors into something the view does not draw: a room behind it stands in another frame and is drawn open, is no deathtrap and is not under water, and the way is not down and not an unfound hidden one; a room whose one sky would also show behind another way into something not drawn keeps its own sky; so does a room over a drop the view shows; at such a way the sky above the horizon is the sky outside unmixed and below it follows the light outside, and a door on it shows that only while MUME says it is open",
+   "sees": "whether a way out of a room under rock leads outdoors: a room behind it is drawn open, is no deathtrap and is not under water, and stands in another frame or beside this one, and the way is not down and not an unfound hidden one; a room whose one sky would also show behind another way into something not beside it keeps its own sky; so does a room over a drop the view shows; at such a way the sky above the horizon is the sky outside unmixed and below it follows the light outside, and a door on it shows that only while MUME says it is open",
    "stage": "game runtime",
    "owner": "src/runtime/render/outdoor_ways.gd:leads_outdoors",
    "record": "",
