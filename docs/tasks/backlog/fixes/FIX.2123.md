@@ -26,6 +26,7 @@ Request: the user, 2026-12-27, for the release:
 - "Also, write the Tgt fully, write the actual variable name"
 - "Add abandon. Do we have rest / sit, sleep, wake, stand? This may be all two buttons, may be actually in OWN card, when clicking on yourself. May be also in the panels,"
 - "Please, add all listed commands quickly. The buttons should be two, alternating. sleep and rest when you stand, sleep and stand when you rest, wake and stand when you sleep (stand is actually wake and stand, two commands)"
+- "To abandon a player zou have to drop him", "drop name, to make someone unfollow"
 Outcome: thin separators group the lower right icons (parts 1 and 5 of FEAT.812 that FEAT.832 left); Abandon on the led mount's card; the pills read the variables' own names; a click on yourself opens your own card with the postures. FEAT.812's wider corner and icon audit are left out.
 Depends on: FEAT.832, FIX.2118, FEAT.803 (the posture menu at the avatar)
 Constraints: ADR 0491 (windows keep room and controls in view); nothing is sent without a click
@@ -35,7 +36,7 @@ Fact and owner: the postures and their commands: src/runtime/hud/unit_frame.gd; 
 ## Acceptance
 
 - The lower right row stands in three groups with a thin upright line between: Info, Inventory, Skills, Trophies; Trading, Inn, Guild; Account, Profile.
-- The card of the mount the player leads offers Abandon, which sends `abandon`; no other card does (MUME's help: the command makes a led mount stop following, and takes no name).
+- The card of the mount the player leads offers Abandon, which sends `abandon` (MUME's help: it makes a led mount stop following, and takes no name). The card of a player who follows you offers Abandon, which sends `drop NAME`. No other card has it.
 - The two pills read `target: ...` and `door: ...`, the names a player types as $target and $door.
 - A left click on the player's own figure opens an own card with two alternating buttons: standing: Sleep, Rest; resting or sitting: Sleep, Stand; sleeping: Wake, Stand (`wake`, then `stand`).
 - The avatar's posture menu offers Sit too.
@@ -46,7 +47,7 @@ hud_lower_right_smoke, status_line_smoke, hud_on_change_smoke, thing_card_smoke,
 
 ## Decisions and evidence
 
-mume.org/help/abandon and mume.org/help/sit, read 2026-12-27.
+mume.org/help/abandon, /drop and /sit, read 2026-12-27.
 
 ## Handoff / resume
 
