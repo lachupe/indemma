@@ -136,3 +136,7 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Pictures:
 - <storage>/verify-queue/refix-1227/MAPEDIT.1122/21921-close.png
 - <storage>/verify-queue/refix-1227/MAPEDIT.1122/21446-side-east.png
+
+## Note 2026-12-27
+
+Re-fix 2026-12-27 (448a7147b0): two elven lamps and two wall paintings inside 21921; shows after a bake, not pictured. The narrow grey boats wait on item:narrow-grey-boat.
