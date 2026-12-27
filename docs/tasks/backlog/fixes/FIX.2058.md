@@ -10,12 +10,12 @@ verification: {"test": "log_blank_lines_smoke: highlighted tell, narrate and pla
 topic_plan: "self"
 fast_check: "tests/log_blank_lines_smoke.gd"
 deep_check: "landing gate"
-stage: "in-progress"
+review: {"reviewer": "indemma-reviewer", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "8fe1ff50ea27", "verdict": "land", "check": ["log_blank_lines_smoke"], "remaining": "Wrapped speech is FIX.2079; the audit counts were matched outside the client, not replayed through it", "source": "<storage>/log-blank-lines-1227/review-2058.md", "topic": {}, "recorded_by": "1cb99d09-4418-5005-b37b-87790bdf2f35"}
+implementers: ["1cb99d09-4418-5005-b37b-87790bdf2f35"]
+stage: "handed-over"
 branch: "fix/log-blank-lines-1227"
 worktree: "mume3d-log-blank"
 assignment: {"session": "1cb99d09-4418-5005-b37b-87790bdf2f35", "name": "1cb99d09-4418-5005-b37b-87790bdf2f35", "machine": "archalpha", "worktree": "mume3d-log-blank", "branch": "fix/log-blank-lines-1227", "started": "2026-12-27T12:51:47Z"}
-implementers: ["1cb99d09-4418-5005-b37b-87790bdf2f35"]
-review: {"reviewer": "indemma-reviewer", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "8fe1ff50ea27", "verdict": "land", "check": ["log_blank_lines_smoke"], "remaining": "Wrapped speech is FIX.2079; the audit counts were matched outside the client, not replayed through it", "source": "<storage>/log-blank-lines-1227/review-2058.md", "topic": {}, "recorded_by": "1cb99d09-4418-5005-b37b-87790bdf2f35"}
 ---
 
 # FIX.2058 — A tell leaves an empty line under it in the Log; audit the Log for extra empty lines
