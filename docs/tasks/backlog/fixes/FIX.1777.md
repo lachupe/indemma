@@ -10,11 +10,12 @@ verification: {"scenario": "way_models_walk_smoke judges the front and the walk 
 topic_plan: "self"
 fast_check: "way_models_walk_smoke"
 deep_check: "test_way_window_gates.py"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "8d8984495c88 2026-12-27"
 landed_work: "8d8984495c88"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "5258680976", "verdict": "land", "check": ["way_models_walk_smoke"], "remaining": "one walk seen in the game", "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "8d8984495c88 2026-12-27", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 way_models_walk_smoke judges the front and the walk ends at the leaf"
+stage_note: "Missing to close: the rest of the work: one walk seen in the game; a review of what landed (113 commit(s) with changes after the judged 5258680976) \u00b7 planned: scenario \u00b7 way_models_walk_smoke judges the front and the walk ends at the leaf"
 ---
 
 # FIX.1777 — House front 8344 west: the figure enters at the edge of the door, because the walk takes the middle of the model's box and not of its door leaf
@@ -67,4 +68,16 @@ Blockers / unverified: <explicit, or none>
 - check: way_models_walk_smoke
 - remaining: landing; after nb1226 check 105226, 8020 and 8344; see one walk in the game
 - source: storage/topics/bugfixing-1224b/review-independent-1776.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-27 · 5258680976 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 5258680976
+- verdict: land
+- check: way_models_walk_smoke
+- remaining: one walk seen in the game
+- source: storage/topics/bugfixing-1224b/review-independent-66.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
