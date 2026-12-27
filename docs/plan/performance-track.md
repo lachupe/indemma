@@ -7,6 +7,36 @@ checked: 2026-12-26
 Active plan for Goal 4 (Performance track), building on [loading-track.md](loading-track.md),
 [room-build-track.md](room-build-track.md), and [shader-track.md](shader-track.md).
 
+## Five comparisons, 27 Dec
+
+The user approved all five, including the C++ worker versus fully baked Adaptive
+geometry. Run on Arch after the release freeze lifts. Preserve Medium characters
+with Low model textures. The laptop session owns background scheduling (PERF.228)
+and will check the late stall on its next available start. No extra laptop load.
+
+**Where the 145.281 s went.** In 18 complete intervals on Dec 26 the game spent
+at least 85.83 s before drawing. Subtracting all 55.451 s of timed work still leaves
+at least 30.38 s of other work or waits before drawing. Separately, 24 slow draws
+while the window lacked focus took 19.3 ±0.3 s. Up to 96 s remain unclassified.
+The wall facts span overlaps these figures. Worker CPU and possible savings cannot
+be inferred from that span.
+
+Four Dec 27 warm tours also had a late 17.25–18.83 s draw stall hundreds of frames
+after the first. The separate scheduling trial improved the worst early draw wait
+from 9.612 s to 0.006 s, but stopped before the late stall. Compare through settlement.
+
+| Trial | What decides it |
+| --- | --- |
+| [PERF.270 room preparation](../tasks/backlog/perf/PERF.270.md) | Reconcile step time plus gaps after the first join. Separate unfinished batches from finished results awaiting collection. Match the late stall to face dispatch. Draw overlap is a subset. |
+| [PERF.239 bounded reads](../tasks/backlog/perf/PERF.239.md) | Compare one group against 128 tiles per group on the same build. Check first floor, peak staged rows, peak memory, settlement and parity. |
+| [PERF.169 feature packing](../tasks/backlog/perf/PERF.169.md) | Compare retained and peak memory, lookup cost and all feature rows. Preserve editable overlay and restore behaviour. |
+| [PERF.271 texture ownership](../tasks/backlog/perf/PERF.271.md) | Count each texture handle once. Report unknown allocations separately. Do not add renderer bytes to process memory. |
+| [PERF.142 Adaptive geometry](../tasks/backlog/perf/PERF.142.md) | Compare first and fully refined rendered frames, verify pixels and ordered geometry at four alignments, and count archive plus index bytes. |
+
+Arch evidence and run recipes in `storage/topics/crowd-native-1227/prod/` include
+gaps.md, waves.md, pack169.md, tex271.md and visible.md. All five are experiments
+pending measurements. No change of defaults or release bake is implied.
+
 ## Memory, disk and room preparation, 27 Dec
 
 The user asked what consumes memory and what takes 216 seconds. The laptop session
