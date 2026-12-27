@@ -137,3 +137,7 @@ Pictures of 900, 901 and 238 with the branch mapedit/215-banks-1227 @ 975054c489
 ## Note 2026-12-27
 
 The user, 2026-12-27, asked whether to round the banks in the bake as its own job, map-wide, with trial bakes: "better yes".
+
+## Note 2026-12-27
+
+The square bends come from the channel's centre line, which turned at a right angle at each room. Branch mapedit/215-banks-1227 @ a4938dd7bc curves it (589 of 746 bends map-wide, by the plates and exits, not by a bake). Not cured: the pits and steep faceted walls. A trial bake is asked of the coordinator.
