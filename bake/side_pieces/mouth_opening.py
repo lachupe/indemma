@@ -132,7 +132,7 @@ def shift(sp, g, p, u, ground):
     """Moves piece `p` to `u` along side `g` and stands it there again; False, and `p` as it was, where it does not stand."""
     was = p.u, p.x, p.y, p.z, p.r, p.h
     p.x, p.y, p.u = p.x + g.dx * (u - p.u), p.y + g.dy * (u - p.u), u
-    if sp.stand(ground, [p], side=g)[0]:
+    if sp.stand(ground, [p], side=g)[0] and sp.sw.out_of_water([p], ground)[0]:
         return True
     p.u, p.x, p.y, p.z, p.r, p.h = was
     return False

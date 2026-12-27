@@ -353,6 +353,7 @@ func room_dressed(id: String) -> void:
 ## spot where the room has one; the group on its own. Also tells the crowd where the room's ways
 ## in and out are, so that arrivals come through the right one.
 func place_people(id: String) -> void:
+	ports.session.occupants.await_floor()
 	ports.session.occupants.forget_corpses(id)
 	FrameBudget.begin(&"step.people.doors")
 	ports.session.occupants.doors = walker.doors_of(id)

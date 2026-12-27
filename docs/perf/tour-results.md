@@ -1,8 +1,22 @@
 # The load test tour's results (PERF.1)
 
 One row per leg and run, and its `total`; every PERF ticket adds its before and after runs (`tools/perf_tour.sh`), and
-`tools/perf_tour.py compare BEFORE AFTER` reads them. Columns: see tools/perf_tour.gd. Frame times in ms; `stamp` is
-the hottest CPU zone at the start and end in degrees, and AC power.
+`tools/perf_tour.py compare BEFORE AFTER` reads them. A leg is arrive (relocated there until the window is quiet; a
+run's first leg is its spawn), walk (a step every `step_s` by the clock, whatever the frames), settle (until quiet
+again) and stay (still). Frame times in ms; `stamp` is the hottest CPU zone at the start and end in degrees, and AC power.
+
+Columns:
+- `walking_fps`: walking frames over walking time. `walk_fps` (older rows) also counted the settling frames over the
+  same time: the two are never compared.
+- `stay_fps`, `stay_median`: the still picture. `median`, `p90`, `worst`: walk, settle and stay together.
+- `step_median`, `step_worst`: from a step until the window is quiet for 3 frames, or the next step; `late_steps`: the
+  next step came first.
+- `over50`, `over250`: frames over that many ms; `owners`: the frames over 50 ms summed by their top owner.
+- `held_*`: how long each frame held the main thread in the walk and the stay. `send_*`, `show_*`: input and output delay.
+- `gpu_ms`, `draws`, `prims`: 0 in a headless run. `kit_ms`, `pipelines`, `rss_mb`, `swap_mb`, `majflt`,
+  `main_cpu_s`, `worker_cpu_s`, `io_wait_s`: the run's costs. A throttled run (see `stamp`) is thrown away.
+- `requested`, `start`, `end`: the room asked for, the room the leg began in and the room its walk ended in.
+  `stay_filling`: stay frames that were still building.
 
 | date | commit | label | machine | mode | preset | caches | leg | walk_fps | stay_fps | stay_median | median | p90 | worst | over50 | over250 | step_median | step_worst | late_steps | arrive_s | settle_s | gpu_ms | draws | prims | kit_ms | pipelines | rss_mb | swap_mb | majflt | main_cpu_s | worker_cpu_s | io_wait_s | stamp | owners | held_median | held_p99 | held_worst | held_over15 | held_over33 | held_over100 | method | scale_median | scale_changes | stay_changes | display |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|

@@ -317,6 +317,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			if not fixed:
 				lift_over_way(room, spec, slot, side if side >= 0 else Grid.SIDES.find(PropNames.side_of(name)))
 		var holder: Node3D = place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
+		if kind in PropLooks.BRIDGE_KINDS:
+			LandRock.clothe(holder, LandRock.skin_of(LandRock.at(catalogue, room)))
 		if slot.has("fresco"):
 			PropWallArt.lay_fresco(holder, float(slot["fresco"]))
 		if place_kind == "wall" and not fixed and floor_piece_in_air(room, holder, slot, float(spec.get("footprint", 0.5))):
@@ -1260,7 +1262,7 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 	if drawn > 0.0:
 		scale = NatureKit.scale_for(name, drawn)
 	elif piece.has("height"):
-		scale = NatureKit.scale_for(name, float(piece["height"]))
+		scale = NatureKit.scale_for(name, float((piece.get("height_of", {}) as Dictionary).get(name, piece["height"])))
 	elif piece.has("width"):
 		var reach: float = NatureMeshes.drawn_radius_of(name)
 		scale = (float(piece["width"]) * 0.5) / reach if reach > 0.0 else 1.0

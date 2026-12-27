@@ -297,7 +297,6 @@ def covered(ps, length):
 
 
 class LoneWallBesideHigherLand(unittest.TestCase):
-    """FIX.1920: a room's wall with nobody across stands on its room's floor, however high the land outside it is."""
 
     def setUp(self):
         sk.use({"edges": [], "kit_table": KIT_TABLE})

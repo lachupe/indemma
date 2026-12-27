@@ -102,20 +102,20 @@ class GateNotTowers(unittest.TestCase):
         never takes the city's gate model; its place stands as a hut set back past the side (COURSE_GAP), never inside the room, and its side
         keeps its course either side (beyond() None), which the miniature behind does not hold; the fort's gate piece is still a gate front."""
         from bake.side_pieces import side_miniature as sm
-        from bake.planes import building_fronts as bf
+        from bake.planes import building_fronts as bf, front_rules
 
         def edge(piece):
             return {"key": "1:east|2:west", "a": "1", "b": "2", "dir_a": "east", "dir_b": "west", "way_kind": "portal",
                     "door": {"leaf": "field_gate"}, "portal": {"face": "a", "look": "model", "by": "front", "piece": piece}}
-        self.assertNotIn(bf.COURSE, bf.PIECES)
-        fronts = bf.fronts_of([edge(bf.COURSE)])
+        self.assertNotIn(front_rules.COURSE, front_rules.PIECES)
+        fronts = front_rules.fronts_of([edge(front_rules.COURSE)])
         self.assertEqual([(f["piece"], f.get("course")) for f in fronts], [("hut", True)])
         self.assertNotEqual(bf.look_of(fronts[0]["piece"], "", ""), bf.GATE_LOOK.get("", ""))
         self.assertGreater(bf.COURSE_GAP, 0.0)
-        self.assertIsNone(bf.beyond(edge(bf.COURSE), "1"))
-        self.assertTrue(sm.course_gate(edge(bf.COURSE)))
+        self.assertIsNone(front_rules.beyond(edge(front_rules.COURSE), "1"))
+        self.assertTrue(sm.course_gate(edge(front_rules.COURSE)))
         self.assertFalse(sm.course_gate(edge("gate")))
-        self.assertEqual([f["piece"] for f in bf.fronts_of([edge("gate")])], ["gate"])
+        self.assertEqual([f["piece"] for f in front_rules.fronts_of([edge("gate")])], ["gate"])
 
     def test_course_gate_row_hangs_its_gate(self):
         """FIX.569 (round 2): a course gate's entrance row is the side's own (its type, the gate hung in it), never "model": the place's hut

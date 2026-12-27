@@ -1,0 +1,48 @@
+{
+ "name": "mines",
+ "who": "the user, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:20795",
+   "frame": "space:mines",
+   "at": [
+    352.25,
+    -223.25,
+    0
+   ],
+   "size": [
+    1.5,
+    1.5
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"The cave expands until it reaches a small underground lake\". today x 351.5 y -223.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:20793",
+   "frame": "space:mines",
+   "at": [
+    350.0,
+    -224.0,
+    0
+   ],
+   "size": [
+    0.5,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"the sides of the roughened tunnel slowly start to narrow at the middle\". today x 349.5 y -224.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:20790",
+   "frame": "space:mines",
+   "at": [
+    350.0,
+    -227.0,
+    0
+   ],
+   "size": [
+    2.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"The tunnel here has been enlarged greatly\". today x 349.5 y -227.5 1x1 storey 0. Undo: drop this line"
+  }
+ ]
+}

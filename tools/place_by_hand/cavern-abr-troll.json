@@ -36,12 +36,12 @@
    "at": [
     376.5,
     -122.5,
-    -1.0
+    -1
    ],
-   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": Luminous Cave grown to 2 x 2 cells: its words make it a great cavern",
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": Luminous Cave grown to 2 x 2 cells: its words make it a great cavern FEAT.776 room scale (the user, 2026-12-26): its words: \"This high vaulted cavern spans hundreds of yards in every direction.\". Undo of the size: back to 2.0x2.0 at (376.5, -122.5) there",
    "size": [
-    2.0,
-    2.0
+    4,
+    4
    ]
   },
   {
@@ -248,11 +248,15 @@
    "room": "map:118886",
    "frame": "space:the-troll-caves",
    "at": [
-    384.0,
-    -120.0,
-    -1.0
+    384.5,
+    -121.0,
+    -1
    ],
-   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): its words: \"The stone walls expand giving birth to a wide, spacious cavern.\". Undo of the size: back to 1x1 at (384.0, -120.0) there",
+   "size": [
+    2,
+    3
+   ]
   },
   {
    "room": "map:118887",
@@ -319,10 +323,14 @@
    "frame": "space:the-troll-caves",
    "at": [
     385.0,
-    -125.0,
-    -1.0
+    -124.5,
+    -1
    ],
-   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): its name, Enormous Troll Home. Undo of the size: back to 1x1 at (385.0, -125.0) there",
+   "size": [
+    1,
+    2
+   ]
   },
   {
    "room": "map:118895",
@@ -369,10 +377,14 @@
    "frame": "space:the-troll-caves",
    "at": [
     382.0,
-    -125.0,
-    -3.0
+    -125.5,
+    -3
    ],
-   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): its words: \"This large cavern is dominated by a sizeable waterfall loudly dashing down the north wall.\". Undo of the size: back to 1x1 at (382.0, -125.0) there",
+   "size": [
+    1,
+    2
+   ]
   },
   {
    "room": "map:118900",
@@ -398,21 +410,21 @@
    "room": "map:118910",
    "frame": "space:the-troll-caves",
    "at": [
-    375.0,
+    376.0,
     -126.0,
-    -3.0
+    -3
    ],
-   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): moved so its ways still meet. Undo: back to 1x1 at (375.0, -126.0) there"
   },
   {
    "room": "map:118912",
    "frame": "space:the-troll-caves",
    "at": [
-    375.0,
+    376.0,
     -127.0,
-    -3.0
+    -3
    ],
-   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): moved so its ways still meet. Undo: back to 1x1 at (375.0, -127.0) there"
   },
   {
    "room": "map:118919",
@@ -528,41 +540,53 @@
    "room": "map:118930",
    "frame": "space:the-troll-caves",
    "at": [
-    364.0,
+    363.5,
     -131.0,
-    -1.0
+    -1
    ],
-   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): its words: \"A series of wide caverns runs east and west.\". Undo of the size: back to 1x1 at (364.0, -131.0) there",
+   "size": [
+    2,
+    1
+   ]
   },
   {
    "room": "map:118931",
    "frame": "space:the-troll-caves",
    "at": [
-    363.0,
+    361.5,
     -131.0,
-    -1.0
+    -1
    ],
-   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): its words: \"This rather long cavern has a wide gap in the ceiling exposing it to the open sky.\". Undo of the size: back to 1x1 at (363.0, -131.0) there",
+   "size": [
+    2,
+    1
+   ]
   },
   {
    "room": "map:118932",
    "frame": "space:the-troll-caves",
    "at": [
-    362.0,
+    360.0,
     -131.0,
-    -1.0
+    -1
    ],
-   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): moved so its ways still meet. Undo: back to 1x1 at (362.0, -131.0) there"
   },
   {
    "room": "map:118934",
    "frame": "space:the-troll-caves",
    "at": [
-    363.0,
-    -132.0,
-    -1.0
+    361.75,
+    -131.75,
+    -1
    ],
-   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): its name, Small Armoury. Undo of the size: back to 1x1 at (363.0, -132.0) there",
+   "size": [
+    0.5,
+    0.5
+   ]
   },
   {
    "room": "map:118935",
@@ -588,11 +612,15 @@
    "room": "map:118937",
    "frame": "space:the-troll-caves",
    "at": [
-    364.0,
+    364.25,
     -132.0,
-    -1.0
+    -1
    ],
-   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): its words: \"The small cave, little more than a recess in the rock, stinks of decaying plant life.\". Undo of the size: back to 1x1 at (364.0, -132.0) there",
+   "size": [
+    0.5,
+    0.5
+   ]
   },
   {
    "room": "map:118938",
@@ -679,10 +707,14 @@
    "frame": "space:the-troll-caves",
    "at": [
     364.0,
-    -136.0,
-    -2.0
+    -135.5,
+    -2
    ],
-   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): its words: \"This broad chamber along an east-west tunnel is apparently used by goblins for training in combat.\". Undo of the size: back to 1x1 at (364.0, -136.0) there",
+   "size": [
+    1,
+    2
+   ]
   },
   {
    "room": "map:118947",
@@ -708,11 +740,15 @@
    "room": "map:118949",
    "frame": "space:the-troll-caves",
    "at": [
-    362.0,
+    362.25,
     -136.0,
-    -2.0
+    -2
    ],
-   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): its words: \"A tunnel entering from the east slopes suddenly upward to pass through a narrow crack no more than a few feet wide.\". Undo of the size: back to 1x1 at (362.0, -136.0) there",
+   "size": [
+    0.5,
+    0.5
+   ]
   },
   {
    "room": "map:118950",
@@ -958,11 +994,15 @@
    "room": "map:119133",
    "frame": "space:the-troll-caves",
    "at": [
-    369.0,
-    -135.0,
-    0.0
+    369.5,
+    -134.5,
+    0
    ],
-   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): its words: \"The strong presence of bats is unmistakable as great mounds of guano and its accompanying odour fill this expansive cavern.\". Undo of the size: back to 1x1 at (369.0, -135.0) there",
+   "size": [
+    2,
+    2
+   ]
   },
   {
    "room": "map:119134",
@@ -1058,11 +1098,15 @@
    "room": "map:119143",
    "frame": "space:the-troll-caves",
    "at": [
-    381.0,
-    -134.0,
-    -2.0
+    380.0,
+    -133.5,
+    -2
    ],
-   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): its words: \"Many stone tables fill a large, square feasting hall delved into the rock.\". Undo of the size: back to 1x1 at (381.0, -134.0) there",
+   "size": [
+    2,
+    2
+   ]
   },
   {
    "room": "map:119146",
@@ -1238,11 +1282,15 @@
    "room": "map:119191",
    "frame": "space:the-troll-caves",
    "at": [
-    383.0,
+    383.5,
     -130.0,
-    0.0
+    0
    ],
-   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): its words: \"A huge natural cavern extends to the north while to the west there is a big hole leading to what seems to be an artificial tunnel which was exposed after a cave-in.\". Undo of the size: back to 1x1 at (383.0, -130.0) there",
+   "size": [
+    2,
+    1
+   ]
   },
   {
    "room": "map:119192",
@@ -1418,21 +1466,29 @@
    "room": "map:119212",
    "frame": "space:the-troll-caves",
    "at": [
-    385.0,
-    -127.0,
-    -1.0
+    385.125,
+    -126.875,
+    -1
    ],
-   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): its words: \"A small circular cavern is here, ringed with three large pillars.\". Undo of the size: back to 1x1 at (385.0, -127.0) there",
+   "size": [
+    0.75,
+    0.75
+   ]
   },
   {
    "room": "map:119213",
    "frame": "space:the-troll-caves",
    "at": [
-    386.0,
-    -127.0,
-    -1.0
+    386.5,
+    -127.5,
+    -1
    ],
-   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): its words: \"Huge, troll-shaped pillars the size of small towers support the cave ceiling upon their sloping shoulders.\". Undo of the size: back to 1x1 at (386.0, -127.0) there",
+   "size": [
+    2,
+    2
+   ]
   },
   {
    "room": "map:119214",
@@ -1468,11 +1524,15 @@
    "room": "map:119252",
    "frame": "space:the-troll-caves",
    "at": [
-    369.0,
+    368.5,
     -129.0,
-    -2.0
+    -2
    ],
-   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): its words: \"This large cavern branches off to the north, south, and east.\". Undo of the size: back to 1x1 at (369.0, -129.0) there",
+   "size": [
+    2,
+    1
+   ]
   },
   {
    "room": "map:119254",
@@ -1558,11 +1618,15 @@
    "room": "map:119272",
    "frame": "space:the-troll-caves",
    "at": [
-    370.0,
-    -132.0,
-    -2.0
+    370.25,
+    -131.75,
+    -2
    ],
-   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): its words: \"In this well-lit and spacious cavern, a huge wooden desk dominates with authority.\". Undo of the size: back to 1x1 at (370.0, -132.0) there",
+   "size": [
+    1.5,
+    1.5
+   ]
   },
   {
    "room": "map:119273",
@@ -1578,51 +1642,63 @@
    "room": "map:119274",
    "frame": "space:the-troll-caves",
    "at": [
-    371.0,
-    -132.0,
-    -1.0
+    371.25,
+    -131.75,
+    -1
    ],
-   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): its words: \"This chamber, connected through empty doorways to the west and south, is large but sparsely furnished.\". Undo of the size: back to 1x1 at (371.0, -132.0) there",
+   "size": [
+    1.5,
+    1.5
+   ]
   },
   {
    "room": "map:119275",
    "frame": "space:the-troll-caves",
    "at": [
-    370.0,
-    -133.0,
-    -1.0
+    369.5,
+    -133.5,
+    -1
    ],
-   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): its words: \"Large flaming torches brightly illuminate this large cavern.\". Undo of the size: back to 1x1 at (370.0, -133.0) there",
+   "size": [
+    2,
+    2
+   ]
   },
   {
    "room": "map:119276",
    "frame": "space:the-troll-caves",
    "at": [
     370.0,
-    -134.0,
-    -1.0
+    -135.0,
+    -1
    ],
-   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): moved so its ways still meet. Undo: back to 1x1 at (370.0, -134.0) there"
   },
   {
    "room": "map:119277",
    "frame": "space:the-troll-caves",
    "at": [
     371.0,
-    -134.0,
-    -1.0
+    -135.0,
+    -1
    ],
-   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): moved so its ways still meet. Undo: back to 1x1 at (371.0, -134.0) there"
   },
   {
    "room": "map:119278",
    "frame": "space:the-troll-caves",
    "at": [
-    371.0,
-    -133.0,
-    -1.0
+    371.5,
+    -133.5,
+    -1
    ],
-   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): its words: \"Great braziers mounted on four basalt columns light up every part of this throne hall, bathing it in a deep, orange glow.\". Undo of the size: back to 1x1 at (371.0, -133.0) there",
+   "size": [
+    2,
+    2
+   ]
   },
   {
    "room": "map:119279",
@@ -1668,21 +1744,29 @@
    "room": "map:119283",
    "frame": "space:the-troll-caves",
    "at": [
-    366.0,
-    -127.0,
-    -2.0
+    366.5,
+    -126.5,
+    -2
    ],
-   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): its words: \"It looks as if many hundreds of goblins could sleep in here at the same time.\". Undo of the size: back to 1x1 at (366.0, -127.0) there",
+   "size": [
+    2,
+    2
+   ]
   },
   {
    "room": "map:119284",
    "frame": "space:the-troll-caves",
    "at": [
     366.0,
-    -129.0,
-    -2.0
+    -129.5,
+    -2
    ],
-   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): its words: \"A single long, wide table occupies the central area of this part of an expansive cavern.\". Undo of the size: back to 1x1 at (366.0, -129.0) there",
+   "size": [
+    1,
+    2
+   ]
   },
   {
    "room": "map:119285",
@@ -1748,11 +1832,15 @@
    "room": "map:119334",
    "frame": "space:the-troll-caves",
    "at": [
-    383.0,
+    383.5,
     -129.0,
-    0.0
+    0
    ],
-   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): its words: \"A huge natural cavern extends to the south.\". Undo of the size: back to 1x1 at (383.0, -129.0) there",
+   "size": [
+    2,
+    1
+   ]
   },
   {
    "room": "map:119358",
