@@ -10,11 +10,11 @@ verification: {"scenario": "no side with a kit window piece gets RoomWindows' wi
 topic_plan: "self"
 fast_check: "room_windows_smoke"
 deep_check: "picture of 1627 from the west"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "478685c19759 2026-12-27"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "9de5eea06f22", "verdict": "land", "check": ["room_windows_smoke"], "remaining": "picture after the landing", "source": "storage/topics/bugfixing-1224b/review-independent-47.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "478685c19759 2026-12-27"}
 stage: "live"
 stage_note: "Missing to close: the rest of the work: picture after the landing \u00b7 planned: scenario \u00b7 no side with a kit window piece gets RoomWindows' windows, counted over the map"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 ---
 
 # FIX.1975 — Outside, shuttered square windows are drawn over a kit wall's own arched windows (1627 west)
