@@ -115,7 +115,9 @@ _Read at intake on 2026-12-27 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Room 69 has a real opening for its exit down, seen from above, with nothing filling it.
+- The green ground inside the stone rim is gone, and its cause is named (a rule that fills openings, or this room alone).
+- The whole room is checked: exits west and down, the statue, the floor.
 
 ## Processing and acceptance
 
