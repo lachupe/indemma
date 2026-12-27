@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "774 north shows no black wedge"}
+topic_plan: "self"
+fast_check: "a red test at the cause"
+deep_check: "landing gate"
 ---
 
 # FIX.2003 — Room 774 north: a black wedge stands between the sky and the valley seen through the doorway
