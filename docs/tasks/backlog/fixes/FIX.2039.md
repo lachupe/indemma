@@ -6,14 +6,17 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "whole-map list before and after, gains and losses named"}
+topic_plan: "self"
+fast_check: "rule test of the cure"
+deep_check: "landing gate"
 ---
 
 # FIX.2039 — The feature catalogue guesses up or down from its own word lists: at least 39 walls go against the sides reading
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: found while fixing FIX.1940, 2026-12-27; filed by Bugfixing laptop.
+Outcome: the stored sides reading decides whether a wall or cliff goes up or down; words decide only where it says nothing, by the same function as FIX.1940.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,8 +24,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The feature catalogue and FIX.1940's side facts ask one function; the catalogue's own word lists for up and down are gone or used only where the reading is silent.
+- Every side that changes is listed over the whole map and judged from the room's words; 118277 east and 16413 south first.
+- A rule test is red before and green after.
+- Rooms the cause does not touch stay as they are.
 
 ## Validation
 
