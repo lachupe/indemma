@@ -83,3 +83,7 @@ Cause corrected (f11535441e): the upper rooms counted as the same storey as the 
 ## Seen after nb2 (2026-12-27)
 
 Pictures of main afe17b05de in <storage>/bugfix-1226/landed-nb2, looked at by Bugfixing laptop. 116613 N is seen now and is NOT right: above the doorway a hole about as wide as the door and up to the picture's edge shows the dark masonry ceiling of the built room beyond (n116613.png). The rock over the door is missing there. Still open in this ticket.
+
+## Not cured by the bake
+
+Its 18 roof sides still carry rock, thicket or tuft in the release: the rule never sees a framed room. FIX.1917 cures the cause.
