@@ -36,6 +36,15 @@ func set_last(line: String, time: float, kind: String = "") -> bool:
 		_kinds[last] = kind
 	return true
 
+func set_at(number: int, line: String, time: float, kind: String) -> void:
+	var at: int = _head + number - dropped
+	_lines[at] = line
+	_times[at] = time
+	_kinds[at] = kind
+
+func kind_at(index: int) -> String:
+	return _kinds[_head + index]
+
 func size() -> int:
 	return _lines.size() - _head
 

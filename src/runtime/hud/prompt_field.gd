@@ -274,10 +274,16 @@ func _remember_focus() -> void:
 	if owner != null and owner != self and not is_ancestor_of(owner):
 		_return_focus = owner
 
-func _give_back_focus() -> void:
+func _holds_focus() -> bool:
+	if not is_inside_tree():
+		return false
+	var owner: Control = get_viewport().gui_get_focus_owner()
+	return owner == self or (owner != null and is_ancestor_of(owner))
+
+func _give_back_focus(held: bool) -> void:
 	var target: Control = _return_focus
 	_return_focus = null
-	if target != null and is_instance_valid(target) and target.is_visible_in_tree() and target.focus_mode != Control.FOCUS_NONE:
+	if held and target != null and is_instance_valid(target) and target.is_visible_in_tree() and target.focus_mode != Control.FOCUS_NONE:
 		target.grab_focus()
 
 func come_forward() -> void:
@@ -296,9 +302,10 @@ func submit(text: String) -> void:
 			return
 		text = pick.text.strip_edges() + " " + text
 	_hide_pick_list()
+	var held: bool = _holds_focus()
 	visible = false
 	field.release_focus()
-	_give_back_focus()
+	_give_back_focus(held)
 	if handler.is_valid():
 		var taker: Callable = handler
 		handler = Callable()
@@ -310,13 +317,14 @@ func cancel() -> void:
 	_hide_pick_list()
 	filtered_picks = PackedStringArray()
 	selected_index = -1
+	var held: bool = _holds_focus()
 	visible = false
 	handler = Callable()
 	field.text = ""
 	field.release_focus()
 	pick.release_focus()
 	leave_search()
-	_give_back_focus()
+	_give_back_focus(held)
 
 func leave_search() -> void:
 	if not searching:
