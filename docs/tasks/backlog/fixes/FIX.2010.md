@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- tests/test_store_paths.py passes: tests/test_quick_gate_cache.py spells no home folder, and its strace samples still test the same reading.
+- The landing gate chooses test_store_paths for a branch that changes any committed file the test reads.
 
 ## Validation
 
