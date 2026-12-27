@@ -6,14 +6,17 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "whole-map prop list before and after, gains and losses named"}
+topic_plan: "self"
+fast_check: "rule test of the matching or counting"
+deep_check: "landing gate"
 ---
 
 # FIX.2052 — Seven rooms draw furniture with the numbers of other items: reread answers are matched by list position
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: found while fixing FIX.1919, 2026-12-27; filed by Bugfixing laptop.
+Outcome: an answer from a rereading is applied only to the item it was asked about, for every rereading source.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,8 +24,11 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- An answer is matched by what it was about (the item's quote), or refused when the reading has changed; never by list position alone.
+- 11601: the desks, the shelf, the crates and the table each have their own number.
+- Every room whose props change is counted over the whole map, gains and losses named separately.
+- A rule test is red before and green after.
+- Rooms whose readings are unchanged and correct keep their props.
 
 ## Validation
 
