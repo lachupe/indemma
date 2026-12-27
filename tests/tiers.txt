@@ -931,3 +931,4 @@ shared_input_smoke fast
 hidden_way_other_room_smoke map timeout=900
 char_create_wizard_smoke fast
 roofless_ceiling_smoke fast own
+unfound_bare_ground_smoke fast

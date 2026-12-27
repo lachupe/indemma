@@ -62,7 +62,22 @@ class TheCoverIsTheFacesOwnWall(unittest.TestCase):
 
     def test_a_face_with_no_wall_of_its_own_is_covered_by_the_leaf(self):
         for wall in ("land", "none", "model:space:inn", "course:canopy"):
-            self.assertEqual(side_pieces.cover_of(face(), "a", wall, "", {}, set()), {"of": "leaf"}, wall)
+            self.assertEqual(side_pieces.cover_of(face(), "a", wall, "", {}, set()), {"of": "leaf", "word": ""}, wall)
+
+    def test_a_made_leaf_on_bare_land_is_screened_by_rocks(self):
+        for kind in ("kit", "pair", "slab", "plank", "timber_gate", "iron_gate", "portcullis", "palisade_gate", "field_gate", "furniture"):
+            with self.subTest(kind=kind):
+                self.assertEqual(side_pieces.cover_of(face(), "a", "land", "natural", {}, set(), leaf={"kind": kind}), {"of": "leaf", "word": "rocks"})
+                self.assertEqual(side_pieces.cover_of(face(), "a", "none", "", {}, set(), leaf={"kind": kind}), {"of": "leaf", "word": ""})
+
+    def test_a_leaf_that_covers_itself_on_bare_land_gets_no_rocks_of_its_own(self):
+        for kind in ("boulder", "heap", "thicket", "branches", "curtain", "cloth", "inlay", "rockdoor"):
+            with self.subTest(kind=kind):
+                self.assertEqual(side_pieces.cover_of(face(), "a", "land", "natural", {}, set(), leaf={"kind": kind}), {"of": "leaf", "word": ""})
+
+    def test_the_leafs_own_word_stands_on_every_wall(self):
+        for wall in ("land", "none"):
+            self.assertEqual(side_pieces.cover_of(face(), "a", wall, "", {}, set(), leaf={"kind": "kit", "cover": "curtain"}), {"of": "leaf", "word": "curtain"}, wall)
 
     def test_a_face_not_covered_has_no_cover(self):
         self.assertIsNone(side_pieces.cover_of(face(covered=False), "a", "kit", "worked", KIT_REC, set()))
