@@ -175,8 +175,8 @@ const DOOR_BOULDERS: Array[String] = ["boulder", "boulder_round_a", "boulder_rou
 const BOULDER_SINK: float = 0.14
 const MOSS_TONE := Color(0.66, 0.8, 0.5)
 const IVY_CLUMPS: Array[String] = ["temple_ivy_hanging_a", "temple_ivy_hanging_b"]
-const IVY_BROW: float = 0.05
-const IVY_TRIES: int = 5
+const IVY_LEVELS: Array[float] = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3]
+const IVY_PLACES: int = 13
 const IVY_FACING: float = 0.6
 const IVY_PROUD: float = 0.04
 
@@ -253,21 +253,15 @@ static func hang_vines(view: MapRoomView, leaf: MeshInstance3D, side: int, bound
 	rng.seed = (view.edge_key(side) + ":vines").hash()
 	var shape: TriangleMesh = GpuReadback.triangles(leaf.mesh)
 	var unstretch := Basis.from_scale(Vector3(1.0 / stretch.x, 1.0 / stretch.y, 1.0 / stretch.z))
-	var centre: Vector3 = bounds.get_center()
 	var plain: int = view.SHADES.find(Color.WHITE)
 	for face: float in [-1.0, 1.0]:
-		var count: int = rng.randi_range(2, 3)
+		var walls: Array[Dictionary] = brow_hits(shape, bounds, face)
+		var count: int = mini(rng.randi_range(2, 3), walls.size())
 		for n: int in range(count):
 			var mesh: Mesh = NatureMeshes.mesh(clumps[rng.randi() % clumps.size()])
 			if mesh == null:
 				continue
-			var wall: Dictionary = {}
-			for attempt: int in range(IVY_TRIES):
-				wall = brow_hit(shape, bounds, face, centre.x + lerpf(-0.32, 0.32, (n + rng.randf_range(0.2, 0.8)) / count) * bounds.size.x)
-				if not wall.is_empty():
-					break
-			if wall.is_empty():
-				continue
+			var wall: Dictionary = walls[int((n + rng.randf_range(0.2, 0.8)) / count * walls.size())]
 			var own: AABB = mesh.get_aabb()
 			var scale: float = bounds.size.y * stretch.y * rng.randf_range(0.5, 0.75) / maxf(own.size.y, 0.01)
 			var facing: Vector3 = wall["normal"]
@@ -286,16 +280,23 @@ static func hang_vines(view: MapRoomView, leaf: MeshInstance3D, side: int, bound
 			clump.transform = Transform3D(unstretch * turn, (wall["position"] as Vector3) + proud - unstretch * (turn * top))
 			leaf.add_child(clump, true)
 
-static func brow_hit(shape: TriangleMesh, bounds: AABB, face: float, x: float) -> Dictionary:
+static func brow_hits(shape: TriangleMesh, bounds: AABB, face: float) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	if shape == null:
+		return found
 	var centre: Vector3 = bounds.get_center()
-	var crest: Dictionary = shape.intersect_ray(Vector3(x, bounds.end.y + 1.0, centre.z), Vector3.DOWN)
-	if crest.is_empty():
-		return {}
-	var level: float = (crest["position"] as Vector3).y - bounds.size.y * IVY_BROW
-	var wall: Dictionary = shape.intersect_ray(Vector3(x, level, centre.z + face * (bounds.size.z + 1.0)), Vector3(0.0, 0.0, -face))
-	if wall.is_empty() or absf((wall["normal"] as Vector3).z) < IVY_FACING:
-		return {}
-	return wall
+	for place: int in range(IVY_PLACES):
+		var x: float = centre.x + lerpf(-0.32, 0.32, place / float(IVY_PLACES - 1)) * bounds.size.x
+		var crest: Dictionary = shape.intersect_ray(Vector3(x, bounds.end.y + 1.0, centre.z), Vector3.DOWN)
+		if crest.is_empty():
+			continue
+		for down: float in IVY_LEVELS:
+			var level: float = (crest["position"] as Vector3).y - bounds.size.y * down
+			var wall: Dictionary = shape.intersect_ray(Vector3(x, level, centre.z + face * (bounds.size.z + 1.0)), Vector3(0.0, 0.0, -face))
+			if not wall.is_empty() and absf((wall["normal"] as Vector3).z) >= IVY_FACING:
+				found.append(wall)
+				break
+	return found
 
 ## How many smaller stones lie against a heap's boulder, and how big they are across.
 const HEAP_STONES: int = 6
