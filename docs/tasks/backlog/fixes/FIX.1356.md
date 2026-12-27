@@ -11,6 +11,7 @@ topic_plan: "self"
 fast_check: "unit rule test"
 deep_check: "bake and picture"
 implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedit workers session"]
+track: "House kit track"
 ---
 
 # FIX.1356 — Palisade ways out: every one stands as the culture's palisade gate with a wooden leaf
