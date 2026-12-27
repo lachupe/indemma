@@ -1871,6 +1871,41 @@
    "state": "open"
   },
   {
+   "id": "kit.panel_fit",
+   "sees": "that the panels of a kit wall stand stone to stone: a panel is made as wide as its slot by where its stone reaches at every height under its broken top, not by the model's bounding box, and set so that the stone fills the slot from edge to edge; one rule for every kit, the wall and its lining each by its own model; a side holds the number of panels that stretches the stone least (stone_share), and every second panel stands SEAM_STEP off its neighbour, so no two that lap lie in one plane",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/side_kits.py:laid_width",
+   "record": "data/world/side_pieces.bin",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_side_kits.py"
+   ],
+   "drawn_check": "tests/test_side_kits.py",
+   "ticket": "FIX.1916",
+   "state": "settled"
+  },
+  {
+   "id": "kit.doorway_foot",
+   "sees": "how high the doorway of a kit wall stands: where the walk crosses the side's line, the higher of the two rooms' floors with their relief at the middle of the side (fact floor.joined_side, read from step 6w's ground record); the wall is laid whole under it and over it up to the wall beside it, a doorway on the open land too. A side with only one of the way's rooms in the frame's storey keeps the foot of the wall beside it where that is higher; two rooms whose reliefs do not meet at the line (more than side_stand.FLOOR_AGREE apart) give no height and the doorway keeps the foot of the wall; a way with no doorway piece stays open",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/walk_line.py:crossing",
+   "record": "data/world/side_pieces.bin",
+   "readers": [
+    "bake/side_pieces/side_kits.py:way_through",
+    "bake/side_pieces/side_small.py:room_units_side"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_side_frames.py"
+   ],
+   "drawn_check": "tests/test_side_frames.py",
+   "ticket": "FIX.2034",
+   "state": "settled"
+  },
+  {
    "id": "room.stacked",
    "sees": "whether two rooms stand one over the other: drawn on one rectangle and not at one floor (side_stand.FLOOR_AGREE: each room's walls at its own floor, two storeys keep their own walls), a storey apart (on one rectangle, the higher floor at the top of the lower room's walls at its drawn scale or over it, a top within FLOOR_AGREE being at the floor: a deck of its own, its walls in their own pass), and whether a way runs on another storey than a wall (WAY_APART: no gap for it there, nothing of the wall counted in it); two sides on one line are one side (twins) only for rooms not apart (plan_world.apart())",
    "stage": "3 bake Python",
@@ -2004,7 +2039,7 @@
   },
   {
    "id": "wall.wears",
-   "sees": "what a room's walls are built of: its kit, its look, whether a roof is over it, or a stated dungeon (FIX.793), decided once for its building or space (the rooms of one building or space wear one kit, look and tint); last, the kit a place names for a roofed people's kit (`places` of data/props/wall_kits.json, the nearest space with a row) or, in a town's own space (never a space inside it), for the closed stone side of an open room with something built behind it (a roofed room across it, the town's own wall) and for the walls of the roofed buildings themselves (the wall one owns in a paired edge, its lone wall), the kit its `streets` row names (`kits` people's kit to {house, wall}, the house kit where a room of the row's `houses` stands behind or beside the wall, the plain wall kit elsewhere, rooms of `keeps` left as they are; wear.of(street=), kit_face.street_of(), kit_face.streets_kit()), which a hand's kit, hewn rock, a room whose own words name another material and a house more than half of whose rooms say in their own words that they are built of wood (stands_in_wood()) do not take (asked too, by placed() and stands_in_wood(), as `kit` and `look`, for a legend's home's house seen from the street (bake/layout_py/layout_facts.py legend_house()); the found tool's twin (tools/found_gd/edges/kit_face.gd) knows neither the place, the street row nor the inside partner (its room_kit() reads the room's own words and a hand's kit only); the pack a face falls to where its kit has no piece (KitFace.face_pack(), the face's `pack`); and what stands in a way through them, piece and file (KitFace.doorway(), its file way_piece()'s: the edge's `doorway`, which the side stage and the room's own builders read as it is, r8a)",
+   "sees": "what a room's walls are built of: its kit, its look, whether a roof is over it, or a stated dungeon (FIX.793), decided once for its building or space (the rooms of one building or space wear one kit, look and tint); last, the kit a place names for a roofed people's kit (`places` of data/props/wall_kits.json, the nearest space with a row) or, in a town's own space (never a space inside it), for the closed stone side of an open room with something built behind it (a roofed room across it, the town's own wall) and for the walls of the roofed buildings themselves (the wall one owns in a paired edge, its lone wall), the kit its `streets` row names (`kits` people's kit to {house, wall}, the house kit where a room of the row's `houses` stands behind or beside the wall, the plain wall kit elsewhere, rooms of `keeps` left as they are; wear.of(street=), kit_face.street_of(), kit_face.streets_kit()), which a hand's kit, hewn rock, a room whose own words name another material and a house more than half of whose rooms say in their own words that they are built of wood (stands_in_wood()) do not take (asked too, by placed() and stands_in_wood(), as `kit` and `look`, for a legend's home's house seen from the street (bake/layout_py/layout_facts.py legend_house()); the found tool's twin (tools/found_gd/edges/kit_face.gd) knows neither the place, the street row nor the inside partner (its room_kit() reads the room's own words and a hand's kit only); the pack a face falls to where its kit has no piece (KitFace.face_pack(), the face's `pack`); and what stands in a way through them, piece and file (KitFace.doorway(), its file way_piece()'s: the edge's `doorway`, which the side stage and the room's own builders read as it is, r8a); an inside whose own words say nothing of its walls takes them from its read row of what the words outside say of that house (the room field `house_words` of data/overlays/readings.json, look.outside_walls(), and its roof state, kit_house.roof_state(); tests/test_house_words.py)",
    "stage": "4 bake Godot steps",
    "owner": "bake/room_rules/room_facts/wear.py:of",
    "record": "data/world/edges.json.gz",
@@ -3544,7 +3579,7 @@
   },
   {
    "id": "face.cover",
-   "sees": "what closes an unfound secret way's window with Discovery on (ADR 0297): the face's own wall continued across the doorway, as the side stage's stretch owner lays it: a course's own pieces laid across the window by the course's own laying to the height of the course beside it (a dry-stone wall's field wall model modules, or its short pieces (field_wall_short) on a run too short for one, rubble only where not even one short piece fits, each with its tint, a hedge's thicket, and in a course of growth or rock one more piece as wide, as high and as deep in the ground as the tallest one beside the window, of the two sides the lower one's, a tree not counted and a rock grown tall on a slope only as high as its width gives: lower_beside(), tall_piece(), FIX.1517; across the gap between the course's standing pieces either side of a hidden way's frame, as wide as that gap past the window where posts stood, its ends filled to the edge: covered_span(), FIX.1519; carried as the cover's `stones` and drawn by SideDraw's own pose and material, FIX.1199 2026-12-19: the stretched block per column of 2026-12-17 read as \"a row of pale cream upright panels\"), a town ring course's own wall model at the wall's one scale, cut to the opening and as deep as the wall or the gate's model, standing from both faces while either is unfound (ring_covers(), FEAT.633), with the room's own kit bay behind it where that room's own kit wall has a gap at the way and the ring's wall does not fill that face's half (the cover's `bay`: own_bays(), WayObject.own_bay()), the owner's kit wall cut to the doorway piece's opening (the window: never the whole piece, never widened or heightened, over no jamb or lintel; pressed flatter in depth where the kit is deeper than its space) and laid in the face's own half of the laid doorway piece (fact doorway.reach), front toward its room, stopping before another face's shown leaf; a course's pieces in the face's own half of the course's drawn depth, so two covered faces make the course's whole depth, the cave shell's rock (the shell holds the hidden way closed itself: nothing drawn over it), else the leaf drawn as a secret's; nothing where that look is not there, never a stretched kit piece or a plain block (MAPEDIT.1385, 1391, 1410, 1429: \"wtf is this quare block again?\")",
+   "sees": "what closes an unfound secret way's window with Discovery on (ADR 0297): the face's own wall continued across the doorway, as the side stage's stretch owner lays it: a course's own pieces laid across the window by the course's own laying to the height of the course beside it (a dry-stone wall's field wall model modules, or its short pieces (field_wall_short) on a run too short for one, rubble only where not even one short piece fits, each with its tint, a hedge's thicket, and in a course of growth or rock one more piece as wide, as high and as deep in the ground as the tallest one beside the window, of the two sides the lower one's, a tree not counted and a rock grown tall on a slope only as high as its width gives: lower_beside(), tall_piece(), FIX.1517; across the gap between the course's standing pieces either side of a hidden way's frame, as wide as that gap past the window where posts stood, its ends filled to the edge: covered_span(), FIX.1519; carried as the cover's `stones` and drawn by SideDraw's own pose and material, FIX.1199 2026-12-19: the stretched block per column of 2026-12-17 read as \"a row of pale cream upright panels\"), a town ring course's own wall model at the wall's one scale, cut to the opening and as deep as the wall or the gate's model, standing from both faces while either is unfound (ring_covers(), FEAT.633), with the room's own kit bay behind it where that room's own kit wall has a gap at the way and the ring's wall does not fill that face's half (the cover's `bay`: own_bays(), WayObject.own_bay()), the owner's kit wall cut to the doorway piece's opening (the window: never the whole piece, never widened or heightened, over no jamb or lintel; pressed flatter in depth where the kit is deeper than its space) and laid in the face's own half of the laid doorway piece (fact doorway.reach), front toward its room, stopping before another face's shown leaf; a course's pieces in the face's own half of the course's drawn depth, so two covered faces make the course's whole depth, the cave shell's rock (the shell holds the hidden way closed itself: nothing drawn over it), else the leaf drawn as a secret's, the `leaf` cover carrying the `word` that screens it: the leaf's own rocks or curtain, else rocks for a made leaf (a door or board someone built) on bare land, decided by the face's own leaf (FIX.1983); nothing where that look is not there, never a stretched kit piece or a plain block (MAPEDIT.1385, 1391, 1410, 1429: \"wtf is this quare block again?\"); a town ring's palisade gap with no gate is closed on the face in the ring's frame by one run of the neighbours' module, stretched along the wall (FIX.1983); on a face with a course of its own the same run stands behind that course (the course cover's `behind`: gap_covers()), and a covered gate side of the ring stands no gate model (city_ring.gate_model_of()), its gap closed like any other",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/side_pieces.py:cover_of",
    "record": "data/world/ways.json.gz#sides (faces.*.cover, written with faces.*.wall by bake/ways/way_records.py:set_walls, which refuses a cover that is not the face's wall or a covered face without one; the edge step writes only faces.*.covered)",
@@ -3597,7 +3632,7 @@
     "tests/test_face_cover.py",
     "tests/way_object_smoke.gd"
    ],
-   "drawn_check": "bake/ways/way_records.py set_walls() refuses, at the bake, a cover that is not the face's own wall (a kit cover on a course, a course of another kind) and a covered face with no cover (tests/test_face_cover.py SetWallsWritesTheCover; TheCoverStandsAsHighAsTheCourseBeside: a cover of growth or rock as high as the lower of the two beside it); tests/way_object_smoke.gd check_covers() (a course, kit or shell cover draws that wall's pieces or nothing, never a plain block; a kit cover lies within the doorway's opening and fills it, in its own face's half of the doorway piece's depth and in neither room; check_kit_fronts(): the elven, dwarven, mannish, orcish, orcish_hewn and cave kits' covers lie within that half, stop before the other face's curtain and show the wall's front to the face's own room over at least 95 % of the opening, failing where the pack is missing; check_both_secret(): both faces' covers meet back to back on the side line, never overlapping; check_covers(): a course cover draws its stones as the side tiles do (one instance a stone, its tint), spans the window to the course's height, and a course cover with no stones draws nothing; check_course_halves(): a dry-stone and a hedge cover lie in their own face's half of the course's drawn depth, one face covered and both, the two halves meeting on the side line; found, the leaf)",
+   "drawn_check": "bake/ways/way_records.py set_walls() refuses, at the bake, a cover that is not the face's own wall (a kit cover on a course, a course of another kind) and a covered face with no cover (tests/test_face_cover.py SetWallsWritesTheCover; TheCoverStandsAsHighAsTheCourseBeside: a cover of growth or rock as high as the lower of the two beside it); tests/way_object_smoke.gd check_covers() (a course, kit or shell cover draws that wall's pieces or nothing, never a plain block; a kit cover lies within the doorway's opening and fills it, in its own face's half of the doorway piece's depth and in neither room; check_kit_fronts(): the elven, dwarven, mannish, orcish, orcish_hewn and cave kits' covers lie within that half, stop before the other face's curtain and show the wall's front to the face's own room over at least 95 % of the opening, failing where the pack is missing; check_both_secret(): both faces' covers meet back to back on the side line, never overlapping; check_covers(): a course cover draws its stones as the side tiles do (one instance a stone, its tint), spans the window to the course's height, and a course cover with no stones draws nothing; check_course_halves(): a dry-stone and a hedge cover lie in their own face's half of the course's drawn depth, one face covered and both, the two halves meeting on the side line; found, the leaf; check_run_behind_a_course(): the ring's run behind a course cover, gone when found)",
    "ticket": "FIX.1199",
    "state": "settled"
   },
@@ -11265,7 +11300,7 @@
   },
   {
    "id": "house.roof_state",
-   "sees": "how much of its own roof a roofed room still has: whole, holed, half or gone, by its own description (data/vocab/room_words.json kit_house.ROOF_HOLED, ROOF_HALF, ROOF_GONE), never a smoke hole or a hatch, a roof that could collapse, a negation, or the roof of another building seen from the room; a hand row `roof_state` stands before the words (the hand word unknown writes no roof for the game and changes no drawn house), and a house takes the worst state of its rooms. Holed and half are cut into the generated roof (the mark after the size in a plot house's design, the rows of the Fornost crowns); half without such a plan keeps its lid, and gone stands under none",
+   "sees": "how much of its own roof a roofed room still has: whole, holed, half or gone, by its own description (data/vocab/room_words.json kit_house.ROOF_HOLED, ROOF_HALF, ROOF_GONE), never a smoke hole or a hatch, a roof that could collapse, a negation, or the roof of another building seen from the room; a hand row `roof_state` stands before the words (the hand word unknown writes no roof for the game and changes no drawn house), and a house takes the worst state of its rooms. A timber ceiling the game builds over a room leaves a few ragged gaps when holed and everything past a broken edge when half; a stone ceiling stays whole. Holed and half are cut into the generated roof (the mark after the size in a plot house's design, the rows of the Fornost crowns); half without such a plan keeps its lid, and gone stands under none; a room whose own words say its roof is whole or nothing takes the state from its read row of what the words outside say of that house (`house_words` of data/overlays/readings.json)",
    "stage": "bake (the buildings' roof facts and the plot houses' designs) and the house generator",
    "owner": "bake/room_rules/side_records/kit_house.py:roof_state",
    "record": "data/world/edges.json.gz#houses (the design's roof mark), data/world/layout.var buildings.keys, data/house_kit/fornost_crowns.json, and per room data/world/rooms.json.gz rooms.*.roof_state (twin rooms.var; written by kit_house.roof_fact for a room whose sky and look_sky are roofed, empty otherwise and in a world baked before FIX.1680, where the game reads it as unknown)",
@@ -11274,6 +11309,7 @@
     "bake/room_rules/side_records/kit_house.py:named_ruin",
     "bake/room_rules/side_records/kit_house.py:roof_fact",
     "src/runtime/rooms/map_room_view.gd:takes_shade",
+    "src/runtime/rooms/room_ceiling.gd:left_out",
     "src/runtime/rooms/room_ceiling.gd:roofless",
     "bake/room_rules/side_records/plot_house.py:part",
     "bake/edges/plots.py:roof_mark",
@@ -20517,6 +20553,27 @@
    "state": "open"
    },
    {
+   "id": "way.wall_opening",
+   "sees": "which ways open a raised wall (the face between two floors), the same for the room on either side of it: a way through that wall by a window, with an exit (a way with a door opens it whether shut or open, the leaf stands in the opening), not hidden and unfound, not leading to a room across that side unless it has a door or that room lies under the one that asks, and not kept from its own room (which alone says a way is hidden), taken from the room that draws the wall and from each room beside it that stands no higher; in the baked walls a higher room's wall starts at its own floor across the mouth of a way that passes under it (bake/side_pieces/way_mouths.py:cut, guarded by tests/test_way_mouths.py), a hidden way cutting nothing",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/map_room_view.gd:openings_of",
+   "record": "data/world/ways.json.gz#sides rows[].faces.a|b (window, exit, secret, far)",
+   "readers": [
+    "src/runtime/rooms/map_room_view.gd:step_openings",
+    "src/runtime/rooms/map_room_view.gd:level_step",
+    "src/runtime/world/land_doorways.gd:gaps_of"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/face_opening_smoke.gd",
+    "tests/test_way_mouths.py"
+   ],
+   "drawn_check": "tests/face_opening_smoke.gd (in the real rooms: no land stands in a doorway the faces open, the land at a hidden way is as it was, and the built room draws the dark behind each doorway)",
+   "state": "settled",
+   "ticket": "FIX.2030"
+  },
+  {
    "id": "way.leads_outdoors",
    "sees": "whether a way out of a room under rock leads outdoors into something the view does not draw: a room behind it stands in another frame and is drawn open, is not an undrawn deathtrap (room.undrawn) and is not under water, and the way is not down and not an unfound hidden one; a room whose one sky would also show behind another way into something not drawn keeps its own sky; so does a room over a drop the view shows; at such a way the sky above the horizon is the sky outside unmixed and below it follows the light outside, and a door on it shows that only while MUME says it is open",
    "stage": "game runtime",

@@ -90,6 +90,32 @@ class StoreyRuleTest(unittest.TestCase):
         self.assertEqual(decided["dropped"], [])
 
 
+class StandingPlaceBehindAHouseTest(unittest.TestCase):
+    AT = Vector2(0.0, 4.5)
+    SIZE = Vector2(10.4, 8.83)
+
+    def cleared(self, x, y, frame="", claimed=()):
+        rooms = {rid: {"map_position_enu": [0, 0, 0], "exits": {}, "fields": {}} for rid in ("1", "2")}
+        layout = map_layout.new(GodotObject("MapCatalogue", {"rooms": rooms, "cells": {}, "server_ids": {}}))
+        layout.rects.centres["2"] = Vector2(x, y)
+        layout.frames.frame_of["2"] = frame
+        layout.rects.realised["2"] = frame
+        return layout_placement.clear_behind(layout, "1", set(claimed), Vector2(0.0, 1.0), Vector2(0.0, 0.0), self.AT, self.SIZE)
+
+    def test_the_back_wall_ends_short_of_the_next_rooms_middle_and_the_front_stays(self):
+        at, size = self.cleared(0.0, 0.5)
+        self.assertAlmostEqual(at.y + size.y * 0.5, 8.0 - layout_placement.STANDING_CLEAR, places=4)
+        self.assertAlmostEqual(at.y - size.y * 0.5, self.AT.y - self.SIZE.y * 0.5, places=4)
+        self.assertAlmostEqual(at.x, self.AT.x, places=4)
+        self.assertAlmostEqual(size.x, self.SIZE.x, places=4)
+
+    def test_a_house_with_no_other_room_under_it_keeps_its_size(self):
+        for name, said in (("past the back wall", (0.0, 1.0)), ("beside it", (0.5, 0.5)), ("in another frame", (0.0, 0.5, "space:s")),
+                           ("its own room", (0.0, 0.5, "", ("2",)))):
+            with self.subTest(name):
+                self.assertEqual(self.cleared(*said), (self.AT, self.SIZE))
+
+
 class SpaceDoorsTest(unittest.TestCase):
     def test_a_hand_front_is_read_along_the_side_and_snapped(self):
         self.assertEqual(space_doors.hand_front("north", Vector2(3.333, 8.0), Vector2(4.0, 2.0)), {"along": 3.33, "width": 4.0, "depth": 2.0})

@@ -40,8 +40,17 @@ func run() -> void:
 		real_ways(result.catalogue)
 		own_ways(result.catalogue, result.overlay)
 		undrawn_way(result.catalogue.layout)
+		var policy: DiscoveryPolicy = DiscoveryPolicy.of(result.catalogue)
+		policy.configure(result.catalogue, {}, true)
+		for id: String in result.catalogue.layout.room_table.ids():
+			policy.visit(id)
 		land_ways(result.catalogue, result.overlay)
+		policy.configure(result.catalogue, {}, false)
 		learnt_ways(result.catalogue)
+		unfound_stay_shut(result.catalogue)
+		shared_walls(result.catalogue)
+		leaves_in_walls(result.catalogue)
+		ways_under(result.catalogue)
 		backed_ways(result.catalogue, result.overlay)
 	end_test(0)
 
@@ -113,7 +122,9 @@ func backed_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 				var normal: Vector3 = FaceInput.NORMALS[side]
 				var rise: float = RoomFaces.blind_rise(step)
 				if not (step.get("blind", [] as Array[Vector3]) as Array).has(opening):
-					bare.append("%s %s" % [id, Grid.SIDES[side]])
+					if not leads_next_door(catalogue, id, side, opening):
+						bare.append("%s %s" % [id, Grid.SIDES[side]])
+					(doorways[id] as Array).pop_back()
 					continue
 				var box: AABB = RoomFaces.blind_box(normal, normal * Grid.SIZE / 2, opening, rise)
 				var along: int = 0 if absf(normal.z) > 0.5 else 2
@@ -151,6 +162,21 @@ func backed_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			var opening: Vector3 = gaps[i][1]
 			check(float(cut[i]["high"]) >= opening.z + RoomFaces.FACE_TOE - 0.001 and float(cut[i]["to"]) - float(cut[i]["from"]) > opening.y * 2.0,
 				"the land is cut to all the face leaves open: %s against %s" % [cut[i], opening])
+
+func leads_next_door(catalogue: MapCatalogue, id: String, side: int, opening: Vector3) -> bool:
+	var layout: MapLayout = catalogue.layout
+	var rows: Dictionary = WayRecords.sides(catalogue)
+	for pair: Variant in WayRecords.sides_of(catalogue, id):
+		var row: Dictionary = TypedRead.dict(rows, str((pair as Array)[0]))
+		var face: Dictionary = TypedRead.dict(TypedRead.dict(row, "faces"), str((pair as Array)[1]))
+		var far: String = str(face.get("far", ""))
+		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not TypedRead.flag(face, "exit") or far.is_empty() or not layout.room_table.has(far):
+			continue
+		if is_equal_approx(float(TypedRead.dict(face, "window").get("width", 0.0)) * 0.5, opening.y) and catalogue.drawn(far) \
+				and (MapRoomView.abuts(layout, id, side, far) and absf(layout.ground.floor_gap(far, id)) <= MapRoomView.OPENING_SLACK \
+					or MapRoomView.passes_under(layout, id, side, far) and MapRoomView.stands_above(layout, id, far)):
+			return true
+	return false
 
 func concealed_dark(catalogue: MapCatalogue) -> Dictionary:
 	var sides: int = 0
@@ -214,7 +240,9 @@ func dark_behind(window: MapWindow, view: MapRoomView, side: int, opening: Vecto
 
 func room_behind(catalogue: MapCatalogue, room: String, side: int, high: float) -> bool:
 	for other: String in catalogue.layout.beside(room, side):
-		if catalogue.drawn(other) and absf(catalogue.layout.ground.floor_gap(other, room)) < high:
+		var step: Dictionary = catalogue.layout.ground.across(room, side)
+		var ramped: bool = bool(step.get("joined", false)) and str(step.get("room", "")) == other
+		if catalogue.drawn(other) and (ramped or absf(catalogue.layout.ground.floor_gap(other, room)) < high):
 			return true
 	return false
 
@@ -259,9 +287,9 @@ func own_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			if absf(point.x - opening.x) < opening.y - 0.1 and point.y > 0.3:
 				held += 1
 		check(rows.drawn() and held == 0, "the face stands beside the doorway and not in it: %d points" % held)
-	for shut: Array in [["38009", 0], ["104156", 2]]:
-		var whole: Dictionary = step_at(catalogue, overlay, str(shut[0]), int(shut[1]))
-		check(float(whole.get("rise", 0.0)) > 0.5 and not whole.has("openings"), "a secret way and a way with a door keep their whole face, room %s: %s" % [shut[0], whole])
+	for door: Array in [["38009", 0], ["104156", 2]]:
+		var doored: Dictionary = step_at(catalogue, overlay, str(door[0]), int(door[1]))
+		check(float(doored.get("rise", 0.0)) > 0.5 and doored.has("openings"), "a way with a door that nothing hides opens its face, room %s: %s" % [door[0], doored])
 
 func learnt_ways(catalogue: MapCatalogue) -> void:
 	var found: Array = way_under_face(catalogue)
@@ -275,6 +303,8 @@ func learnt_ways(catalogue: MapCatalogue) -> void:
 	var rows: Dictionary = records.side_rows
 	records.side_rows = rows.duplicate(true)
 	for face: Variant in TypedRead.dict(WayRecords.side_row(catalogue, across, facing), "faces").values():
+		if TypedRead.text(face as Dictionary, "room") == across:
+			continue
 		(face as Dictionary)["secret"] = true
 		(face as Dictionary)["covered"] = true
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
@@ -304,9 +334,195 @@ func way_under_face(catalogue: MapCatalogue) -> Array:
 			var facing: String = Grid.SIDES[(side + 2) % 4]
 			for across: Variant in MapRoomView.step_neighbours(catalogue, id, side, steps[side]):
 				if MapRoomView.openings_of(catalogue, id, side, str(across)).any(func(opening: Vector3) -> bool: return opening.z > 0.0) \
-						and not WayRecords.side_row(catalogue, str(across), facing).is_empty():
+						and TypedRead.dict(WayRecords.side_row(catalogue, str(across), facing), "faces").size() > 1:
 					return [id, str(across), facing]
 	return []
+
+func faces_built(catalogue: MapCatalogue) -> Array[Array]:
+	var layout: MapLayout = catalogue.layout
+	var built: Array[Array] = []
+	for id: String in layout.room_table.ids():
+		if not catalogue.drawn(id) or layout.ground.surfaced(id):
+			continue
+		var steps: Array[Dictionary] = MapRoomView.steps_across(catalogue, id, layout.realised(id))
+		for side: int in range(steps.size()):
+			if bool(steps[side].get("face", false)):
+				built.append([id, side, steps[side]])
+	return built
+
+func cutting(catalogue: MapCatalogue, id: String, side: int, step: Dictionary) -> Array[Vector3]:
+	var half: float = catalogue.layout.rect_of(id).size[0 if side % 2 == 1 else 1] * Grid.SIZE / 2.0
+	var bottom: float = minf(0.0, float(step["rise"]))
+	return MapRoomView.step_openings(catalogue, id, side, step).filter(func(opening: Vector3) -> bool:
+		return absf(opening.x) - opening.y < half - 0.05 and opening.z > bottom + 0.05)
+
+func without_unshown(catalogue: MapCatalogue, rows: Dictionary, seen: bool) -> Dictionary:
+	var stripped: Dictionary = rows.duplicate(true)
+	for key: String in stripped:
+		for face: Dictionary in TypedRead.dict(stripped[key], "faces").values():
+			var unshown: bool = HouseDoor.kept_from(catalogue, rows[key], TypedRead.text(face, "room")) if seen else DiscoveryPolicy.row_conceals(rows[key])
+			if unshown:
+				face.erase("window")
+	return stripped
+
+func unfound_stay_shut(catalogue: MapCatalogue) -> void:
+	var records: WayRecords = WayRecords.of(catalogue)
+	var rows: Dictionary = records.side_rows
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	var built: Array[Array] = faces_built(catalogue)
+	for seen: bool in [false, true]:
+		policy.configure(catalogue, {}, true)
+		if seen:
+			for id: String in catalogue.layout.room_table.ids():
+				policy.visit(id)
+		var stripped: Dictionary = without_unshown(catalogue, rows, seen)
+		var leaking: Array[String] = []
+		for face: Array in built:
+			var drawn: Array[Vector3] = cutting(catalogue, face[0], face[1], face[2])
+			if drawn.is_empty():
+				continue
+			records.side_rows = stripped
+			var shown: Array[Vector3] = cutting(catalogue, face[0], face[1], face[2])
+			records.side_rows = rows
+			if drawn != shown:
+				leaking.append("%s %s" % [face[0], Grid.SIDES[face[1]]])
+		var state: String = "every room visited" if seen else "nothing visited"
+		print("faces opened by an unfound way, %s: %d of %d: %s" % [state, leaking.size(), built.size(), ", ".join(leaking)])
+		check(leaking.is_empty(), "no unfound way opens a face, %s (%d of %d): %s" % [state, leaking.size(), built.size(), ", ".join(leaking)])
+	policy.configure(catalogue, {}, false)
+
+func leaves_in_walls(catalogue: MapCatalogue) -> void:
+	var layout: MapLayout = catalogue.layout
+	var rows: Dictionary = WayRecords.sides(catalogue)
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways)
+	var standing: int = 0
+	var secret: int = 0
+	var walled: Array[String] = []
+	for wall: Array in faces_built(catalogue):
+		var id: String = wall[0]
+		var side: int = wall[1]
+		var step: Dictionary = wall[2]
+		var cut: Array[Vector3] = cutting(catalogue, id, side, step)
+		var half: float = layout.rect_of(id).size[0 if side % 2 == 1 else 1] * Grid.SIZE / 2.0
+		var owners: Array = MapRoomView.step_neighbours(catalogue, id, side, step).filter(func(other: Variant) -> bool:
+			return not str(other).is_empty() and MapRoomView.abuts(layout, id, side, str(other)))
+		owners.append(id)
+		for owner: String in owners:
+			var facing: int = side if owner == id else (side + 2) % 4
+			var floor_at: float = 0.0 if owner == id else layout.ground.floor_gap(owner, id)
+			for pair: Variant in WayRecords.sides_of(catalogue, owner):
+				var row: Dictionary = TypedRead.dict(rows, str((pair as Array)[0]))
+				var face: Dictionary = TypedRead.dict(TypedRead.dict(row, "faces"), str((pair as Array)[1]))
+				var window: Dictionary = TypedRead.dict(face, "window")
+				var leaf: String = TypedRead.text(TypedRead.dict(row, "leaf"), "kind")
+				if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != facing or not window.has("at") or not window.has("width") \
+						or not TypedRead.flag(face, "exit") or not WayRecords.shuts(row) or leaf in ["", "none"]:
+					continue
+				var centre: float = MapRoomView.opening_centre(layout, pieces, ways, id, owner, side, window)
+				var low: float = maxf(floor_at, minf(0.0, float(step["rise"])))
+				var high: float = minf(floor_at + float(window.get("height", 0.0)), maxf(0.0, float(step["rise"])))
+				if absf(centre) >= half or high - low <= 0.05:
+					continue
+				standing += 1
+				secret += int(DiscoveryPolicy.row_conceals(row))
+				if not cut.any(func(opening: Vector3) -> bool: return absf(opening.x - centre) < 0.05 and opening.z >= high - 0.05):
+					walled.append("%s %s (rise %.2f): %s %s (floor %.2f) to %s, %s by %s%s" % [id, Grid.SIDES[side], float(step["rise"]), owner, str(face.get("dir", "")), floor_at,
+						str(face.get("far", "")), leaf, TypedRead.text(row, "drawer"), ", hidden" if DiscoveryPolicy.row_conceals(row) else ""])
+	print("door leaves standing in a face: %d, of them on a hidden way: %d, behind a face without an opening: %d: %s" % [standing, secret, walled.size(), "; ".join(walled)])
+	check(standing > 0, "no door leaf in a face was looked at")
+	check(walled.is_empty(), "every found door leaf that stands in a face has its opening (%d of %d): %s" % [walled.size(), standing, "; ".join(walled)])
+
+func ways_under(catalogue: MapCatalogue) -> void:
+	var layout: MapLayout = catalogue.layout
+	var rows: Dictionary = WayRecords.sides(catalogue)
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways)
+	var looked: int = 0
+	var walled: Array[String] = []
+	for wall: Array in faces_built(catalogue):
+		var id: String = wall[0]
+		var side: int = wall[1]
+		var step: Dictionary = wall[2]
+		if float(step["rise"]) <= MapRoomView.OPENING_SLACK:
+			continue
+		var cut: Array[Vector3] = cutting(catalogue, id, side, step)
+		var half: float = layout.rect_of(id).size[0 if side % 2 == 1 else 1] * Grid.SIZE / 2.0
+		for pair: Variant in WayRecords.sides_of(catalogue, id):
+			var row: Dictionary = TypedRead.dict(rows, str((pair as Array)[0]))
+			var face: Dictionary = TypedRead.dict(TypedRead.dict(row, "faces"), str((pair as Array)[1]))
+			var window: Dictionary = TypedRead.dict(face, "window")
+			var far: String = str(face.get("far", ""))
+			if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not window.has("at") or not window.has("width") \
+					or not TypedRead.flag(face, "exit") or HouseDoor.kept_from(catalogue, row, id) or not layout.room_table.has(far) or layout.frame_of(far) != layout.frame_of(id):
+				continue
+			var under: bool = layout.edge_cells(id, side).any(func(cell: Vector3i) -> bool:
+				return layout.rooms_at(layout.frame_of(id), cell).any(func(over: String) -> bool:
+					return over != far and MapRoomView.stands_above(layout, over, id) and MapRoomView.stands_above(layout, over, far) \
+						and RectIndex.rects_overlap(layout.rect_of(over), layout.rect_of(far))))
+			var centre: float = MapRoomView.opening_centre(layout, pieces, ways, id, id, side, window)
+			if not under or absf(centre) >= half:
+				continue
+			looked += 1
+			if not cut.any(func(opening: Vector3) -> bool: return absf(opening.x - centre) < 0.05):
+				walled.append("%s %s to %s" % [id, Grid.SIDES[side], far])
+	print("ways that pass under a raised room across the side: %d, walled off: %d: %s" % [looked, walled.size(), ", ".join(walled)])
+	check(looked > 0, "no way under a raised room was looked at")
+	check(walled.is_empty(), "a way that passes under a raised room has its opening in the step up to that room (%d of %d): %s" % [walled.size(), looked, ", ".join(walled)])
+
+func lintel_at(openings: Array[Vector3], along: float, low: float, high: float) -> float:
+	var lintel: float = low
+	for opening: Vector3 in openings:
+		if absf(along - opening.x) < opening.y:
+			lintel = maxf(lintel, minf(opening.z, high))
+	return lintel
+
+func shared_walls(catalogue: MapCatalogue) -> void:
+	var layout: MapLayout = catalogue.layout
+	var faces: Dictionary = {}
+	for face: Array in faces_built(catalogue):
+		faces["%s %d" % [face[0], face[1]]] = face
+	var walls: int = 0
+	var differing: Array[String] = []
+	var holed: Array[String] = []
+	for face: Array in faces.values():
+		var id: String = face[0]
+		var side: int = face[1]
+		if side > 1:
+			continue
+		var axis: int = 0 if side % 2 == 1 else 1
+		var turn: float = 1.0 if axis == 0 else -1.0
+		for across: Variant in MapRoomView.step_neighbours(catalogue, id, side, face[2]):
+			var other: String = "%s %d" % [across, (side + 2) % 4]
+			if not faces.has(other) or not MapRoomView.abuts(layout, id, side, str(across)):
+				continue
+			walls += 1
+			var mine: Rect2 = layout.rect_of(id)
+			var theirs: Rect2 = layout.rect_of(str(across))
+			var gap: float = layout.ground.floor_gap(str(across), id)
+			var first: Array[Vector3] = []
+			for opening: Vector3 in cutting(catalogue, id, side, face[2]):
+				first.append(Vector3(opening.x + turn * mine.get_center()[axis] * Grid.SIZE, opening.y, opening.z))
+			var second: Array[Vector3] = []
+			for opening: Vector3 in cutting(catalogue, str(across), (side + 2) % 4, faces[other][2]):
+				second.append(Vector3(opening.x + turn * theirs.get_center()[axis] * Grid.SIZE, opening.y, opening.z + gap))
+			if not first.is_empty() or not second.is_empty():
+				holed.append("%s/%s side %d gap %.1f" % [id, across, side, gap])
+			var from: float = maxf(mine.position[axis], theirs.position[axis]) * Grid.SIZE
+			var to: float = minf(mine.end[axis], theirs.end[axis]) * Grid.SIZE
+			var along: float = from + 0.05
+			while along < to:
+				var at: float = turn * along
+				var one: float = lintel_at(first, at, minf(0.0, gap), maxf(0.0, gap))
+				var two: float = lintel_at(second, at, minf(0.0, gap), maxf(0.0, gap))
+				if absf(one - two) > 0.05:
+					differing.append("%s/%s side %d gap %.1f at %.1f: %.1f against %.1f" % [id, across, side, gap, at, one, two])
+					break
+				along += 0.1
+	print("shared walls built by both rooms with an opening: %d: %s" % [holed.size(), "; ".join(holed)])
+	print("shared walls built by both rooms: %d, drawn differently: %d: %s" % [walls, differing.size(), "; ".join(differing)])
+	check(walls > 0, "no wall that both rooms build was looked at")
+	check(differing.is_empty(), "both rooms draw their shared wall with the same openings (%d of %d): %s" % [differing.size(), walls, "; ".join(differing)])
 
 func step_at(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> Dictionary:
 	return MapRoomView.steps_of(catalogue, overlay, id, catalogue.layout.realised(id), false)[0][side]
@@ -406,9 +622,10 @@ func hidden_openings(catalogue: MapCatalogue, id: String, side: int) -> Array[Ve
 	var rows: Dictionary = WayRecords.sides(catalogue)
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	for pair: Array in WayRecords.sides_of(catalogue, id):
-		var face: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict(rows, str(pair[0])), "faces"), str(pair[1]))
+		var row: Dictionary = TypedRead.dict(rows, str(pair[0]))
+		var face: Dictionary = TypedRead.dict(TypedRead.dict(row, "faces"), str(pair[1]))
 		var window: Dictionary = TypedRead.dict(face, "window")
-		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not window.has("at") or not window.has("width") or not TypedRead.flag(face, "secret"):
+		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not window.has("at") or not window.has("width") or not HouseDoor.kept_from(catalogue, row, id):
 			continue
 		var centre: float = MapRoomView.opening_centre(layout, SidePieces.of(ways), ways, id, id, side, window)
 		found.append(Vector3(centre, float(window["width"]) * 0.5, float(window.get("height", 0.0))))

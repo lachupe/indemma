@@ -68,6 +68,7 @@ ROOM_FIELD_ANSWERS = {
     "wall_kit": ("held", "tests/test_wall_wear.py"),
     "doorway_kits": ("held", "tests/test_doorway_kits_baked.py"),
     "roof_state": ("held", "tests/test_hand_roofs.py"),
+    "house_words": ("held", "tests/test_house_words.py"),
     "climb": ("receipt", FRAME_RECEIPTS),
     dry_ground.FIELD: ("receipt", "bake/land/story.py"),
     **{field: ("receipt", WAY_RECEIPTS) for field in ("way_models", "ways", "path_course", "trodden", "road_style", "streets",
