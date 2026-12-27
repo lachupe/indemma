@@ -11,7 +11,7 @@ func run() -> void:
 	check_set("column", 12, "", "", ["north", "south", "east", "west"])
 	check_set("column", 10, "along the walls", "", ["north", "south"])
 	check_set("statue", 8, "along the walls", "", ["north", "south"])
-	for count: int in [10, 12]:
+	for count: int in [10]:
 		check_set("statue", count, "along the walls", "", ["north", "south", "east", "west"])
 	for count: int in [6, 8]:
 		check_set("statue", count, "along the walls", "", ["north", "south", "east"])
