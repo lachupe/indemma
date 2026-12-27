@@ -81,7 +81,7 @@ static func plan_rect(mesh: MeshInstance3D) -> Rect2:
 	return Rect2(box.position.x / Grid.SIZE, -box.end.z / Grid.SIZE, box.size.x / Grid.SIZE, box.size.z / Grid.SIZE)
 
 func plate_drawn(id: String, standing: bool) -> bool:
-	return not (standing and hidden.has(id))
+	return not BakedRooms.flag(layout.catalogue(), id, "aloft") and not (standing and hidden.has(id))
 
 func held_in(frame: StringName) -> Dictionary[String, bool]:
 	if inputs == null:
@@ -108,8 +108,8 @@ func detail_cuts(plates: Dictionary[String, Rect2], standing: bool, floors: bool
 	var cuts: Array[Rect2] = []
 	var held: Dictionary[String, bool] = held_in(MapLayout.WORLD)
 	var floor_drawn: Callable = func(id: String) -> bool: return world_plate_drawn(id, standing, floors)
-	for id: String in held:
-		if plates.has(id) and not GroundTextures.left_to_land(layout.ground.land_draws(id), held, id, floor_drawn):
+	for id: String in plates:
+		if not GroundTextures.left_to_land(layout.ground.land_draws(id), held, id, floor_drawn):
 			cuts.append(plates[id])
 	return cuts
 
@@ -122,7 +122,8 @@ static func points_of(cell: Vector3i) -> Array[Vector2]:
 
 func cut_at(owned: Image, detail: Array[Rect2], point: Vector2) -> bool:
 	var cell := Vector2i(roundi(point.x) - inputs.west, inputs.north - roundi(point.y))
-	if cell.x >= 0 and cell.y >= 0 and cell.x < inputs.width and cell.y < inputs.height and owned.get_pixelv(cell).r8 == 0:
+	var ours: bool = layout.ground.owns(Vector2i(roundi(point.x), roundi(point.y)))
+	if ours and cell.x >= 0 and cell.y >= 0 and cell.x < inputs.width and cell.y < inputs.height and owned.get_pixelv(cell).r8 == 0:
 		return true
 	return inside_any(inputs.plate_cuts, point) or inside_any(detail, point)
 
@@ -152,7 +153,7 @@ func world_holes(standing: bool, floors: bool, state: String) -> int:
 	var shown: int = 0
 	for id: String in plates:
 		for cell: Vector3i in RectIndex.rect_cells(plates[id], 0):
-			if seen.has(cell) or not layout.ground.owns(Vector2i(cell.x, cell.y)):
+			if seen.has(cell):
 				continue
 			seen[cell] = true
 			var holes: int = 0
@@ -167,7 +168,7 @@ func world_holes(standing: bool, floors: bool, state: String) -> int:
 					shown += 1
 					print("drawn_ground_smoke: HOLE world (%s) room %s cell %d,%d: %d of %d points (under %s)" % [state, id, cell.x, cell.y,
 						holes, SAMPLES * SAMPLES, hidden.get(id, "held until its floor draws" if held_in(MapLayout.WORLD).has(id) else "no shell")])
-	print("drawn_ground_smoke: world (%s): %d cells of the land under plates, %d points cut with nothing drawn, %d of them only under a shell's flat plate"
+	print("drawn_ground_smoke: world (%s): %d cells under plates, %d points cut with nothing drawn, %d of them only under a shell's flat plate"
 		% [state, seen.size(), points, shell_only])
 	return points
 
