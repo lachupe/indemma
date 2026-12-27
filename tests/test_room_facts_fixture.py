@@ -20,6 +20,17 @@ from bake.shared import game_rows  # noqa: E402
 from bake.tools import room_facts_fixture  # noqa: E402
 
 
+def hall(x, side, far):
+    return {"name": "Hall", "map_position_enu": [x, 0, 0], "fields": {"terrain": "BUILDING"}, "exits": {side: {"outgoing": [far], "flags": ["EXIT"]}}}
+
+
+class FixtureEdges(unittest.TestCase):
+    def test_a_made_up_map_with_a_layout_state_gets_its_edge_table(self):
+        given = {"rooms": {"1": hall(0, "east", "2"), "2": hall(1, "west", "1")}, "layout_state": {"layout": {"paths_drawn": True}}}
+        edges = {edge["key"]: edge for edge in room_facts_fixture.edge_table(given)["edges"]}
+        self.assertEqual(edges["1:east|2:west"]["way_kind"], "open")
+
+
 class FixtureSurfaceCuts(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

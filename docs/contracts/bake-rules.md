@@ -422,6 +422,7 @@ takes the whole map.
 | `8s` | seats every way on the finished land and fixes its heights | room |
 | `8w` | writes the ways as one file for the game, and the hand receipts | file |
 | `8` | finds the last place of every space and lays the layout out for the game | space |
+| `8p` | finds the floor of each outdoor land room that people can stand on, out to its edges, from the final heights, over the room as the layout draws it (no earlier step can hold it: `8` decides where a room is drawn and how large) | room |
 | `8o` | lists who draws the ground at every point | cell |
 | `8i` | makes the small pictures that the land shader reads | tile |
 | `8x` | writes the layout as one file for the game | file |

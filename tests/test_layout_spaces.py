@@ -41,7 +41,7 @@ def layout_of(rooms):
         "lifted": O("RoomLifts", {"lifts": {}, "subs": {}}),
         "land": O("LandState", {name: {} for name in ("under", "decks", "bridges", "elevation", "elevation_records", "border_ways", "ledge_rooms", "hand_stands")}),
         "rects": O("RoomRects", {name: {} for name in ("sizes", "centres", "scales", "realised", "authored")}),
-        "doors": O("SpaceDoors", {name: {} for name in ("side_doors", "side_cells", "way_doors", "door_only", "portals", "portals_from", "front_ways")}),
+        "doors": O("SpaceDoors", {name: {} for name in ("side_doors", "side_cells", "way_doors", "door_only", "portals", "portals_from", "front_ways", "way_fronts")}),
     }
     tables["frames"].props.update({"incoming_rooms": -1, "order": [], "levels": [], "levels_rooms": -1})
     props = {"rooms": rooms, "cells": cells, "server_ids": {}, "_world_cells": cells, "derived": {}, "rules_census": {}, "rules_dropped": [],

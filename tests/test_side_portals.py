@@ -265,14 +265,14 @@ class PortalFaceOfOneFace(unittest.TestCase):
                 "exit_a": True, "exit_b": True, "portal": {"look": "model", "piece": "house", "by": "front", "face": face, "entrance_model": "cottage"}}
 
     def test_the_inside_face_is_no_front_and_the_outside_face_is(self):
-        from bake.planes import building_fronts as bf
+        from bake.planes import front_rules
         for face, outside, inside in (("a", "a", "b"), ("b", "b", "a")):
             e = self.way(face)
             out_face, in_face = portals.one_face(e, outside), portals.one_face(e, inside)
             self.assertEqual(out_face["portal"]["face"], "a")
             self.assertEqual(in_face["portal"]["face"], portals.ACROSS)
-            self.assertIsNone(bf.beyond(in_face, in_face["a"]), face)          # the frame room's face: its course and gate, not the model's front
-            self.assertIsNotNone(bf.beyond(out_face, out_face["a"]), face)     # the land room's face: the model is its front
+            self.assertIsNone(front_rules.beyond(in_face, in_face["a"]), face)
+            self.assertIsNotNone(front_rules.beyond(out_face, out_face["a"]), face)
             self.assertEqual(e["portal"]["face"], face)                        # the table's edge is left as it was
 
     def test_an_inside_face_lays_its_run_either_side_of_the_gate(self):

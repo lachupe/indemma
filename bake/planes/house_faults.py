@@ -167,14 +167,14 @@ def front_spaces(edges):
     """{"room:side name": house} of the portal ways into buildings (edges.json.gz rows): the space, or the space and the way's own model where it
     has one (building_fronts.house_of(): a hand's model is a building of its own, never a second drawer of the place's house; ADR 0216), a
     plain door the house of its space's modelled main front (FIX.870)."""
-    from bake.planes import building_fronts
+    from bake.planes import building_fronts, front_rules
     ways = []
     for e in edges:
         p = e.get("portal") or {}
         face = p.get("face")
         if e.get("way_kind") == "portal" and face in ("a", "b") and p.get("space"):
             ways.append(("%s:%s" % (e.get(face, ""), str(e.get("dir_" + face, "")).lower()),
-                         {"space": p["space"], "by": p.get("by"), "model_file": building_fronts.hand_model_of(p)}))
+                         {"space": p["space"], "by": p.get("by"), "model_file": front_rules.hand_model_of(p)}))
     mains = building_fronts.main_models(m for _name, m in ways)
     out = {}
     for name, m in ways:

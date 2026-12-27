@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-21
+checked: 2026-12-26
 ---
 # Props and figures
 
@@ -16,6 +16,7 @@ The ground they stand on is in [ground-and-ways.md](ground-and-ways.md).
 | `data/props/rules.json` | The rules (`rules`), the kinds (`kinds`: pieces, `place`, `footprint`, `max`), `limits`, `loadflags_off` |
 | `src/shared/map/map_overlay.gd` | `room_props()`, `room_items()`, `collect_items()`, `stale_edits()`: the layers merged into items |
 | `src/runtime/rooms/room_seeding.gd` | `RoomSeeding.seeded_items()`: the region's accents, drawn from the terrain's generator |
+| `src/runtime/rooms/people_floor.gd` | `PeopleFloor`: the floor the room's people stand on, from the bake's record |
 | `src/runtime/rooms/map_props.gd` | `MapProps.build()`: slots, footprints and building each prop in the room |
 | `src/runtime/bodies/object_view.gd` | `RoomObjectView`: the procedural shapes no pack supplies (well, hearth, bed, bridge decks, mine cart ...) |
 | `src/runtime/ground/placement.gd` | `Placement.place(node, spot, footing)`: the one placement for everything on the land |
@@ -204,13 +205,25 @@ its area, and newcomers settle off the areas left empty (the last `AREAS_KEPT` o
 lattice `SPOT_PITCH` apart inside the floor's margin, within `EYES_LIMIT` in first person or the map's frame ahead in the
 orbit view, off the camera's side of the player). A spot must be clear (`clear_floor()`) of the keepers' spots
 (`ROLE_CLEARANCE`) and pass the room's one floor rule, `FigureFloor.allows()` (fact `figure.spot`, FIX.806), for a person
-`PROP_CLEARANCE` wide: on the active area or its ways, on a bridge without a measured zone anywhere on its deck
+`PROP_CLEARANCE` wide: on a play zone, else on a bridge's deck, else on the people's floor
 (`FigureFloor.on_floor()`), off what stands on the floor (`FigureFloor.taken()`), off the heap and the herbs while something
 lies there (`GroundItemsView.lying()`; a keeper keeps off their places always, `taken()`), off the doors
 (`FigureFloor.DOOR_CLEARANCE`) and the wells of the ways and a space's footprint (`RoomExits.in_stairwell()`). The mobs
 where they in theory belong (`RoomMobs`) stand by the same rule, and a keeper at his counter stands where
 `RoomSpots.counter_spot()` puts him for both; the live keeper's spot keeps off the doorways too (FIX.364). On a play zone a figure keeps half
 its own width (`HALF_WIDTH` at its drawn size) in from the edge.
+
+The people's floor (`PeopleFloor`, fact `people.floor`) is for people only: props, trees, cover and furniture keep
+`RoomArea.of()` and `dressing_of()`. In an outdoor land room it is the floor the bake measured
+(`people_floors.json`, [bake step 8p](bake-steps.md)), in the room's own units with the margin already in it. The view takes its record while it is built (`MapRoomView.people_floor`),
+as a built view no longer holds the map. A record whose outline does not
+hold the room's stand point (the road or the hand's spot), or that is smaller
+than `LEAST_AREA` as drawn, is not used. Two rooms are left out that way (2026-12-27): 6964, whose
+floor is 2.5, and 16294, whose road point lies 0.18 outside its floor; people there stand as before. Without a record it is the active area and its
+ways. `FigureFloor.in_middle()` stays today's area, on that floor, and
+`RoomArea.hold_in()` keeps the player in today's area and then on the floor. Bystanders fill today's area and its ways
+first; the rest of a measured floor is taken at full size and spacing only when they do not all fit there, before anyone
+stands closer or smaller. A fight may use the whole measured floor from the start.
 
 The heap comes to be known after the people: MUME's position of a room comes first, its `MMapper.Room.Contents` later.
 The first listing since the room was entered lays the heap under the crowd as if it had lain there all along, so whoever
@@ -325,7 +338,8 @@ through `Placement` with `STAND` (`EntityView`). Figures in water swim at the wa
 5. What `Placement.place()` stood on the land is where its footing says, against `GroundHeight.at()` through the
    node's real transforms (`tests/placement_contract_smoke.gd`).
 6. Props keep out of the middle, the approaches, the ways' wells and each other (`PropSlots.find_slot()`,
-   `tests/props_smoke.gd`).
+   `tests/props_smoke.gd`). Indoors the floor is the room's whole play area, so only a kind row's `off_stand` keeps its
+   pieces off the figure's spot there (`tests/props_rubble.gd`).
 7. Mobs are never props; a contents line on a mob's gear earns nothing (`RoomProps`).
 
 ## How to verify
@@ -338,6 +352,7 @@ through `Placement` with `STAND` (`EntityView`). Figures in water swim at the wa
 | `tests/arrangement_size_smoke.gd` | Column spacing around synthetic walls, rows and rings | fast |
 | `tests/containers_smoke.gd` | Live containers | map |
 | `tests/crowd_smoke.gd`, `tests/group_figures_smoke.gd`, `tests/figure_pool_smoke.gd` | The crowd's places and groups | fast |
+| `tests/crowd_smoke.gd` (`measured_floors()`), `tests/test_people_floor.py` | The people's floor, in the game and as baked | fast, Python |
 | `tests/crowd_smoke.gd` (`battle_lines()`), `tests/fight_wells_smoke.gd`, `tests/combat_smoke.gd` | Sides, lines, the hold and a rescue | fast, map |
 | `tests/occupant_spots_smoke.gd`, `tests/occupant_bodies_smoke.gd` | One figure to a keeper's spot, bodies | fast |
 | `tests/figures_ground_smoke.gd` | Figures on the drawn ground | map |

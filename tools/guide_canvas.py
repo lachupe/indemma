@@ -421,7 +421,7 @@ def put_sheet(c, sheet, xy, angle):
 
 
 def export_sheet(sheet, out_dir, name, angle=0.8):
-    c = Cv(SW + 40, SH + 44, (*DENSE, 255))
+    c = Cv(sheet.w + 40, sheet.h + 44, (*DENSE, 255))
     put_sheet(c, sheet, (20, 14), angle)
     out = c.done().convert("RGB")
     os.makedirs(out_dir, exist_ok=True)

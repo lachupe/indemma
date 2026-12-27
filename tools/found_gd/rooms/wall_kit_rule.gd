@@ -9,6 +9,8 @@ const HEWN_WALLS: Array[String] = ["hewn_rock"]
 const UNCUT_WALLS: Array[String] = ["living_rock"]
 const INDOOR_LOOKS: Dictionary = {"hobbit": "timber", "silvan": "timber", "trollish": "rough"}
 const INDOOR_KIT: String = "mannish"
+const ORC_LOOK: String = "timber"
+const ORC_ROCK_KIT: String = "orcish_hewn"
 const STATE_KITS: Dictionary = {"defiled": {"dwarven": "dwarven_defiled"},
 	"ruined": {"dwarven": "dwarven_ruined", "elven": "elven_ruined", "numenorean": "numenorean_ruined", "mannish": "mannish_ruined"},
 	"abandoned": {"dwarven": "dwarven_ruined"}, "neglected": {"dwarven": "dwarven_ruined"}}
@@ -37,9 +39,13 @@ static func roofed(terrain: String, patch: Dictionary) -> bool:
 		return str(patch["sky"]) != "open"
 	return SkyRule.terrain_sky(terrain) != SkyRule.OPEN or bool(patch.get("building", false))
 
-static func built_of(culture: String, roofed: bool, stated: String = "") -> Array[String]:
+static func built_of(culture: String, roofed: bool, stated: String = "", under: bool = false, stone: bool = false) -> Array[String]:
 	if stated == "dungeon":
 		return ["", ""]
+	if culture == "orcish" and not stone:
+		if under:
+			return [WallKits.under_roof(ORC_ROCK_KIT) if roofed else ORC_ROCK_KIT, ""]
+		return ["", ORC_LOOK]
 	if INDOOR_LOOKS.has(culture):
 		return ["", str(INDOOR_LOOKS[culture])]
 	return [WallKits.under_roof(INDOOR_KIT) if roofed else INDOOR_KIT, ""]

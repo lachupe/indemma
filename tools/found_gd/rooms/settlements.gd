@@ -14,7 +14,6 @@ static func palisaded_space(catalogue: MapCatalogue, _overlay: MapOverlay, laid:
 	if members.is_empty() or members.size() > PALISADE_RING_MAX_ROOMS:
 		return false
 	var open_rooms: int = 0
-	var orcish: int = 0
 	var named: int = 0
 	var palisade := WordLists.rx("map_presentation.PALISADE_WORDS")
 	for member: Variant in members:
@@ -23,11 +22,9 @@ static func palisaded_space(catalogue: MapCatalogue, _overlay: MapOverlay, laid:
 			continue
 		if not catalogue.field(room, "terrain", "") in ["INDOORS", "TUNNEL", "CAVERN"]:
 			open_rooms += 1
-		if PlacePeople.read_culture(catalogue, room) == "orcish":
-			orcish += 1
 		if palisade.search(MapPresentation.room_text(catalogue, room)) != null:
 			named += 1
-	if open_rooms < 2 or orcish * 2 > members.size():
+	if open_rooms < 2:
 		return false
 	if named >= 2:
 		return true
@@ -39,12 +36,26 @@ static func palisaded_space(catalogue: MapCatalogue, _overlay: MapOverlay, laid:
 			return true
 	return false
 
+static func stands_on_ground(catalogue: MapCatalogue, id: String) -> bool:
+	if catalogue.field(id, "terrain", "") in ["TUNNEL", "CAVERN"]:
+		return false
+	var vertical: bool = false
+	for side: String in Grid.SIDES:
+		if not catalogue.room_table.leads(id, side).is_empty():
+			return true
+	for way: String in ["up", "down"]:
+		vertical = vertical or not catalogue.room_table.leads(id, way).is_empty()
+	return not vertical
+
 static func ring_inside(catalogue: MapCatalogue, overlay: MapOverlay, laid: MapLayout, space: StringName, storey: int) -> Dictionary:
 	if laid == null or SettleRead.palisade_footprint(laid, space) or not SettleRead.ring_on_footprint(laid, space) or not palisaded_space(catalogue, overlay, laid, space):
 		return {}
+	var held: Array = Array(SpaceRead.members_at(laid, space, storey))
+	if not held.any(func(id: String) -> bool: return stands_on_ground(catalogue, id)):
+		return {}
 	var bounds := Rect2()
 	var anchor: String = ""
-	for id: String in SpaceRead.members_at(laid, space, storey):
+	for id: String in held:
 		anchor = id if anchor.is_empty() else anchor
 		var rect: Rect2 = laid.rect_of(id)
 		bounds = rect if bounds.size == Vector2.ZERO else bounds.merge(rect)
@@ -102,10 +113,10 @@ static func ring_space(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 			return &""
 	return space if palisaded_space(catalogue, overlay, laid, space) else &""
 
-static func palisade_gate(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, layout: MapLayout = null) -> int:
-	var across: String = MapPresentation.outdoor_edge(catalogue, overlay, id, side, layout)
+static func palisade_gate(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, layout: MapLayout = null, all_known: bool = false) -> int:
+	var across: String = MapPresentation.outdoor_edge(catalogue, overlay, id, side, layout, all_known)
 	if across.is_empty() or not catalogue.room_table.has(across):
-		var targets: Array = catalogue.known_outgoing(id, MapPresentation.SIDES[side])
+		var targets: Array = RoomWays.outgoing(catalogue, id, MapPresentation.SIDES[side], all_known)
 		across = str(targets[0]) if not targets.is_empty() else ""
 	if across.is_empty() or not catalogue.room_table.has(across):
 		return 0

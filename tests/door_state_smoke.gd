@@ -41,6 +41,13 @@ var app: Node3D
 
 ## What DoorState reads of the explorer through Contexts, and no more: the link it listens to, the window whose new rooms it dresses,
 ## the catalogue and the room the panel shows, and the call that writes the panel.
+class CountedDoors extends DoorState:
+	var lookups: int = 0
+
+	func leaves_of(direction: String) -> Array[Array]:
+		lookups += 1
+		return super.leaves_of(direction)
+
 class StubApp extends Node:
 	var link := OfflineLink.new()
 	var window := MapWindow.new()
@@ -174,7 +181,7 @@ func check_state() -> void:
 		next += 1
 	bake_made_up(stub.catalogue)
 	stub.current = "1"
-	var doors: DoorState = DoorState.new()
+	var doors := CountedDoors.new()
 	var contexts := Contexts.new()
 	contexts.session.link = stub.link
 	contexts.map.bind_ports(func() -> MapCatalogue: return stub.catalogue, func() -> MapOverlay: return stub.overlay,
@@ -201,6 +208,8 @@ func check_state() -> void:
 		"u": {"id": 106, "name": "trapdoor", "flags": ["door"]},
 		"d": false,
 		"x": {"id": 999}}}))
+	check(doors.lookups == 3, "arrival resolves each of three open directions once")
+	print("Open directions 3, leaf lookups on arrival %d" % doors.lookups)
 	check(doors.room == "100", "A Room.Info names the body's room, MUME's id read as a whole number: \"%s\"" % doors.room)
 	check(doors.open == {"north": true, "east": false, "south": false, "west": true, "up": true},
 		"An open way, a shut door, a locked one, a secret found open and a named one open: %s" % [doors.open])

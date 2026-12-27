@@ -603,8 +603,3 @@ def canyon_census(state, height, land, ids, channel):
                   "in_the_channel": sum(1 for i in inside if i in channel), "by_water": len(least), "walls_short": len(short),
                   "short": short[:200], "exit_steps": len(steps), "steps": steps[:200]})
     return state
-
-
-def land_files(out_dir):
-    """The land objects the bake compiled into `out_dir` (the sides' hill land reads them), part of a key."""
-    return [os.path.join(out_dir, GROUPS), os.path.join(out_dir, ROOMS)]

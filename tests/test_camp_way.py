@@ -14,7 +14,8 @@ def hand_portals():
     with open(os.path.join(ROOT, "data", "overlays", "layout_hand.json"), encoding="utf-8") as handle:
         spaces = json.load(handle)["spaces"]
     for space in spaces.values():
-        yield from (space.get("portals") or {}).items()
+        for key, portal in (space.get("portals") or {}).items():
+            yield key, {"model": space["model"], **portal} if "model" in space else portal
 
 
 class CampWayTest(unittest.TestCase):

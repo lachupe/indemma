@@ -1,0 +1,199 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+const SpaceFixture = preload("res://tests/space_fixture.gd")
+
+var failed: bool = false
+
+func room(id: String, terrain: String, position: Array, ways: Dictionary, door: String = "", flags: Array = []) -> Dictionary:
+	var entry: Dictionary = {"room_id": id, "server_id": "", "name": "Room " + id, "attributes": {},
+		"map_position_enu": position,
+		"fields": {"terrain": [terrain], "description": ["A plain place."], "sundeath": ["SUNDEATH" if terrain in ["FIELD", "UNDERWATER"] else "NO_SUNDEATH"],
+			"loadflag": flags},
+		"exits": {}}
+	for direction: String in ways:
+		var shut: bool = direction == door
+		entry["exits"][direction] = {"flags": ["EXIT", "DOOR"] if shut else ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [ways[direction]]}
+	return entry
+
+func run() -> void:
+	var catalogue := MapCatalogue.new()
+	catalogue.index_room(room("1", "FIELD", [0, 0, 0], {"west": "2"}))
+	catalogue.index_room(room("2", "TUNNEL", [-1, 0, 0], {"east": "1"}))
+	catalogue.index_room(room("3", "TUNNEL", [-10, 0, 0], {"east": "4"}))
+	catalogue.index_room(room("4", "TUNNEL", [-9, 0, 0], {"west": "3"}))
+	catalogue.index_room(room("5", "TUNNEL", [-20, 0, 0], {"east": "6"}, "east"))
+	catalogue.index_room(room("6", "FIELD", [-19, 0, 0], {"west": "5"}, "west"))
+	catalogue.index_room(room("7", "TUNNEL", [-30, 0, 0], {"east": "8"}))
+	catalogue.index_room(room("8", "FIELD", [-29, 0, 0], {"west": "7"}, "", ["DEATHTRAP"]))
+	catalogue.index_room(room("13", "TUNNEL", [-60, 0, 0], {"up": "14"}))
+	catalogue.index_room(room("14", "FIELD", [-60, 0, 1], {"down": "13"}))
+	catalogue.index_room(room("15", "TUNNEL", [-70, 0, 1], {"down": "16"}))
+	catalogue.index_room(room("16", "FIELD", [-70, 0, 0], {"up": "15"}))
+	catalogue.index_room(room("17", "TUNNEL", [-80, 0, 0], {"east": "18"}))
+	catalogue.index_room(room("18", "INDOORS", [-79, 0, 0], {"west": "17"}))
+	catalogue.index_room(room("11", "TUNNEL", [-50, 0, 0], {"east": "12"}))
+	catalogue.index_room(room("12", "FIELD", [-49, 0, 0], {"west": "11"}))
+	catalogue.index_room(room("22", "TUNNEL", [-110, 0, 0], {"east": "23", "west": "24"}))
+	catalogue.index_room(room("23", "FIELD", [-109, 0, 0], {"west": "22"}))
+	catalogue.index_room(room("24", "TUNNEL", [-111, 0, 0], {"east": "22"}))
+	catalogue.index_room(room("27", "TUNNEL", [0, 1, 0], {}))
+	catalogue.index_room(room("28", "TUNNEL", [-120, 0, 0], {"east": "30", "west": "29"}))
+	catalogue.index_room(room("29", "TUNNEL", [-124, 0, 0], {"east": "28"}))
+	catalogue.index_room(room("30", "FIELD", [-119, 0, 0], {"west": "28"}))
+	catalogue.index_room(room("31", "CAVERN", [-130, 0, 0], {"east": "32"}))
+	catalogue.index_room(room("32", "FIELD", [-129, 0, 0], {"west": "31"}))
+	catalogue.index_room(room("33", "TUNNEL", [-140, 0, 0], {"east": "34"}))
+	catalogue.index_room(room("34", "FIELD", [-139, 0, 0], {"west": "33"}))
+	catalogue.index_room(room("35", "TUNNEL", [-150, 0, 0], {"east": "36"}))
+	catalogue.index_room(room("36", "UNDERWATER", [-149, 0, 0], {"west": "35"}))
+	catalogue.index_room(room("19", "TUNNEL", [-90, 0, 0], {}))
+	catalogue.index_room(room("20", "FIELD", [-89, 0, 0], {}))
+	catalogue.room_table.set_exit("19", "east", {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "slab", "outgoing": ["20"]})
+	catalogue.room_table.set_exit("20", "west", {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "slab", "outgoing": ["19"]})
+	catalogue.index_room(room("21", "TUNNEL", [-100, 0, 0], {}))
+	var overlay := MapOverlay.new()
+	bake_made_up(catalogue, overlay)
+	var spaces: Dictionary = {}
+	for at: Array in [["13", "14 down"], ["19", "20 west"], ["21", "1 north"], ["22", "23 west"], ["15", "16 up"], ["17", "18 west"], ["5", "6 west"], ["7", "8 west"], ["3", "4 west"], ["35", "36 west"]]:
+		spaces["space:%s" % at[0]] = {"rooms": [at[0]], "front": at[1], "origin": "hand", "display": "instance"}
+	spaces["space:2"] = {"rooms": ["2", "27"], "front": "1 west", "origin": "hand", "display": "instance"}
+	spaces["space:28"] = {"rooms": ["28", "29"], "front": "30 west", "origin": "hand", "display": "instance"}
+	spaces["space:33"] = {"rooms": ["33"], "front": "34 west", "origin": "hand", "display": "instance", "below": "shown"}
+	LayoutSpaces.apply_spaces(catalogue.layout, SpaceFixture.section(spaces))
+	check(catalogue.layout.frame_of("2") != catalogue.layout.frame_of("1") and catalogue.layout.frame_of("11") == catalogue.layout.frame_of("12"),
+		"room 2 stands in a space of its own, room 11 beside its field")
+	var lighting := MapLighting.new()
+	root.add_child(lighting)
+	await process_frame
+	check(BakedRooms.deathtrap(catalogue, "8"), "room 8 is a deathtrap")
+	check(OutdoorWays.leads_outdoors(catalogue, "2", "east"), "a way into a room under the sky leads outdoors")
+	check(not OutdoorWays.leads_outdoors(catalogue, "3", "east"), "a way into a room under rock does not")
+	check(not OutdoorWays.leads_outdoors(catalogue, "7", "east"), "a way into a deathtrap does not")
+	check(BakedRooms.look_sky(catalogue, "36") == BakedRooms.OPEN and not OutdoorWays.leads_outdoors(catalogue, "35", "east"),
+		"nor a way into a room under water")
+	check(not MapRoomView.dark_behind(catalogue, "2", Grid.SIDES.find("east"), "", Grid.LEVEL_HEIGHT),
+		"a doorway that shows the outside has no dark behind it")
+	for blind: String in ["35", "17", "3", "22", "33"]:
+		check(MapRoomView.dark_behind(catalogue, blind, Grid.SIDES.find("east"), "", Grid.LEVEL_HEIGHT),
+			"room %s stays dark: water, roof, rock, a drop or a room that keeps its own sky" % blind)
+	check(not OutdoorWays.leads_outdoors(catalogue, "11", "east"), "a way into a room drawn beside this one asks for no sky")
+
+	check(BakedRooms.look_sky(catalogue, "18") == BakedRooms.ROOFED and not OutdoorWays.leads_outdoors(catalogue, "17", "east"),
+		"a way into a roofed room does not lead outdoors")
+	check(not OutdoorWays.leads_outdoors(catalogue, "15", "down"), "a way down shows no sky below the floor")
+	lighting.enter(catalogue, overlay, "13", true)
+	check(shows_sky(lighting) and not lighting.outside_seen and lighting.open_sides().is_empty(),
+		"an opening upwards shows the sky and lights no plain")
+
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	policy.configure(catalogue, {}, true)
+	lighting.enter(catalogue, overlay, "21", true)
+	var walled: Dictionary = lighting.current.duplicate()
+	lighting.enter(catalogue, overlay, "19", true)
+	check(WayRecords.side_concealed(catalogue, "19", "east") and not OutdoorWays.leads_outdoors(catalogue, "19", "east"),
+		"an unfound hidden way does not lead outdoors")
+	check(not lighting.way_out and not lighting.outside_seen and lighting.open_sides().is_empty(), "no sky, plain or rain stands behind it")
+	for key: String in ["background", "zenith", "horizon", "fog_color", "ambient", "fog", "exposure"]:
+		check(lighting.current[key] == walled[key], "an unfound hidden way looks as a room with no way there: " + key)
+	policy.configure(catalogue, {}, false)
+	check(OutdoorWays.leads_outdoors(catalogue, "19", "east"), "and once known it leads outdoors")
+
+	lighting.enter(catalogue, overlay, "22", true)
+	check(OutdoorWays.leads_outdoors(catalogue, "22", "east") and not lighting.way_out and lighting.open_sides().is_empty(),
+		"a room whose sky would also show behind a way deeper into the rock keeps its own sky")
+
+	lighting.enter(catalogue, overlay, "28", true)
+	check(catalogue.layout.frame_of("28") == catalogue.layout.frame_of("29") and not lighting.way_out,
+		"a way to a room drawn apart in the same space keeps the room's own sky")
+
+	lighting.enter(catalogue, overlay, "33", true)
+	check(lighting.over_void and not lighting.way_out, "over a drop the view shows, the room keeps its own sky")
+
+	var doors: Dictionary[String, bool] = {"open": false}
+	lighting.door_open = func(_id: String, _direction: String) -> bool: return doors["open"]
+	lighting.enter(catalogue, overlay, "3", true)
+	var deep_sky: Color = lighting.current["background"]
+	lighting.enter(catalogue, overlay, "5", true)
+	check((lighting.current["background"] as Color).is_equal_approx(deep_sky), "a shut door shows no sky")
+	doors["open"] = true
+	settle_light(lighting)
+	check(shows_sky(lighting), "an open door shows the sky outside")
+	doors["open"] = false
+	settle_light(lighting)
+	check((lighting.current["background"] as Color).is_equal_approx(deep_sky), "and shut again, none")
+
+	var weather := WeatherState.new()
+	weather.known = true
+	weather.sky = "rain"
+	weather.exposed = false
+	lighting.bind(null, weather)
+	lighting.enter(catalogue, overlay, "3", true)
+	check(is_zero_approx(lighting.weather_presence()), "no rain is seen under rock")
+	lighting.enter(catalogue, overlay, "2", true)
+	check(lighting.weather_presence() > 0.0, "at a way out the rain outside is seen")
+	var east: int = Grid.SIDES.find("east")
+	check(lighting.open_sides() == PackedInt32Array([east]), "it falls on the side of the way out")
+	var inside: int = 0
+	for point: Vector3 in WeatherView.beyond_points(Basis.IDENTITY, lighting.open_sides()):
+		if point.x <= Grid.SIZE * 0.5:
+			inside += 1
+	check(inside == 0, "and no drop of it falls inside the room: %d" % inside)
+	check(not lighting.covered.is_empty(), "the rooms around a way out are known")
+	var over_rooms: int = 0
+	for point: Vector3 in WeatherView.beyond_points(Basis.IDENTITY, lighting.open_sides(), lighting.covered):
+		for box: AABB in lighting.covered:
+			if WeatherView.over(box, point):
+				over_rooms += 1
+	check(over_rooms == 0, "and no drop falls over another room: %d" % over_rooms)
+	var unfiltered: int = 0
+	for point: Vector3 in WeatherView.beyond_points(Basis.IDENTITY, lighting.open_sides()):
+		for box: AABB in lighting.covered:
+			if WeatherView.over(box, point):
+				unfiltered += 1
+	check(unfiltered > 0, "where the other rooms stand, drops would fall on them")
+	weather.exposed = true
+	lighting.enter(catalogue, overlay, "13", true)
+	check(is_zero_approx(lighting.weather_presence()), "under an opening upwards no rain falls around the character")
+	lighting.enter(catalogue, overlay, "31", true)
+	check(lighting.mouth > 0.0 and not lighting.way_out and lighting.weather_presence() > 0.0,
+		"at a mouth beside the land the weather MUME reports there is still seen")
+	var view := WeatherView.new()
+	root.add_child(view)
+	await process_frame
+	for side: int in range(4):
+		for blizzard: bool in [false, true]:
+			view.drive_snow(blizzard)
+			view.fall_beyond(Transform3D.IDENTITY, PackedInt32Array([side]))
+			view.drive_snow(blizzard)
+			for falling: CPUParticles3D in [view.rain, view.snow]:
+				check(strays_into_room(falling) == 0, "no flight of %s reaches into the room, side %d, blizzard %s" % [falling.name, side, blizzard])
+	view.free()
+	weather.free()
+	end_test(1 if failed else 0)
+
+func strays_into_room(falling: CPUParticles3D) -> int:
+	var life: float = falling.lifetime
+	var sideways := Vector2(falling.direction.x, falling.direction.z) / falling.direction.length()
+	var drift: Vector2 = sideways * falling.initial_velocity_max * life + Vector2(falling.gravity.x, falling.gravity.z) * 0.5 * life * life
+	var reach: float = sin(deg_to_rad(falling.spread)) * falling.initial_velocity_max * life
+	var strays: int = 0
+	for point: Vector3 in falling.emission_points:
+		var start := Vector2(point.x + falling.position.x, point.z + falling.position.z)
+		for part: int in range(11):
+			var at: Vector2 = start + drift * (part / 10.0)
+			if maxf(absf(at.x), absf(at.y)) < Grid.SIZE * 0.5 + reach - 1.0:
+				strays += 1
+				break
+	return strays
+
+func settle_light(lighting: MapLighting) -> void:
+	for step: int in range(20):
+		lighting.advance(0.5)
+
+func shows_sky(lighting: MapLighting) -> bool:
+	var open_now: Dictionary = lighting.outdoor()
+	for key: String in ["zenith", "horizon"]:
+		if not (lighting.current[key] as Color).is_equal_approx(open_now[key]):
+			return false
+	return true

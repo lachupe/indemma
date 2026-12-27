@@ -557,15 +557,15 @@ def dist_points(mask, most):
 
 def opening_sides(C):
     """{(room, side letter): entrance} of the ways whose land door_openings() holds at their room's floor: a portal's door that may stand
-    in a face (DOOR_ICONS) and every building's front (building_fronts.PIECES) of a portal or a legend's home (FRONT_DISPLAYS), laid or
+    in a face (DOOR_ICONS) and every building's front (front_rules.PIECES) of a portal or a legend's home (FRONT_DISPLAYS), laid or
     moved or unlaid alike (the seat comes after the land: bake/planes/building_fronts.py reads the land this opening leaves)."""
-    from bake.planes import building_fronts as bf
+    from bake.planes import front_rules
     out = {}
     for e in getattr(C, "entrances", None) or []:
         letter = {"north": "n", "east": "e", "south": "s", "west": "w"}.get(e.get("side"))
         if letter is None or e.get("display") not in FRONT_DISPLAYS or (str(e["room"]), letter) in (getattr(C, "gem_sides", None) or ()):
             continue
-        if (e.get("display") == "portal" and e.get("icon") in DOOR_ICONS) or e.get("icon") in bf.PIECES:
+        if (e.get("display") == "portal" and e.get("icon") in DOOR_ICONS) or e.get("icon") in front_rules.PIECES:
             out.setdefault((str(e["room"]), letter), e)
     return out
 
@@ -588,14 +588,14 @@ def door_openings(C, rooms, planes, pv, reg_set, ex_c, ny_c, owner, land_before,
     t = np.full(ex_c.shape, np.inf)
     recs = []
     from bake.edges.door_sites import approach, level_of, out_reach
-    from bake.planes import building_fronts as bf
+    from bake.planes import building_fronts as bf, front_rules
     for (rid, letter), e in sorted(opening_sides(C).items()):
         if rid not in rooms or rid not in planes or any(len(c) > 2 and int(c[2]) != 0 for c in e.get("cells") or []):
             continue
-        front = e.get("icon") in bf.PIECES
+        front = e.get("icon") in front_rules.PIECES
         if front and rid in decked:
             continue
-        half = max(DOOR_OPEN_HALF, bf.SIZES[e["icon"]][0] / 2.0 + bf.SIDE_PAD) if front else DOOR_OPEN_HALF
+        half = max(DOOR_OPEN_HALF, front_rules.SIZES[e["icon"]][0] / 2.0 + bf.SIDE_PAD) if front else DOOR_OPEN_HALF
         r = rooms[rid]
         dx, dy = surface_cuts.door_point(C, r, letter)
         ex, ny = surface_cuts.SIDE_VEC[letter]
@@ -609,7 +609,7 @@ def door_openings(C, rooms, planes, pv, reg_set, ex_c, ny_c, owner, land_before,
         deep = min(max(DOOR_OPEN_OUT, ((mid - side_at) * (ex or ny) * 16.0) if mid is not None else 0.0), 16.0) if cells \
             else out_reach(cells, DOOR_OPEN_FADE)[0]
         if front:
-            deep = min(max(deep, bf.SIZES[e["icon"]][1] + bf.BACK_PAD), 16.0)
+            deep = min(max(deep, front_rules.SIZES[e["icon"]][1] + bf.BACK_PAD), 16.0)
         spread = covered(cells, ex_c, ny_c) if e.get("ground_room") else np.zeros(ex_c.shape)
         reach = (spread > 0) | (np.abs(along) <= half + DOOR_OPEN_FADE) & (out >= -DOOR_OPEN_IN - DOOR_OPEN_FADE) & (out <= deep + DOOR_OPEN_FADE)
         if not reach.any():

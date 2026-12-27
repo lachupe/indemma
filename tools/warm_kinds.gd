@@ -38,17 +38,24 @@ func run() -> void:
 		print("warm_kinds: a shader file of another mode no owner says how it is warmed (%s {\"shader\": ..., \"warmed\": ...}): %s" % [Census.ASK, path])
 	for line: String in census.unread:
 		print("warm_kinds: unread: ", line)
+	var observed: PackedStringArray = census.material_only()
+	for material: String in observed:
+		print("warm_kinds: material seen by the walk on no layout, its use not traced: ", material)
+	print("warm_kinds: %d material-only walk observations, no layout proven by them" % observed.size())
 	var alone: PackedStringArray = census.walk_only()
-	for material: String in alone:
-		print("warm_kinds: held by the walk alone, no owner declares it: ", material)
-	print("warm_kinds: %d materials held by the walk alone" % alone.size())
+	for id: String in alone:
+		print("warm_kinds: unmapped, seen by a walk alone, no owner declares it: ", id)
+	print("warm_kinds: %d unmapped walk kinds" % alone.size())
 	if checking:
 		var stale: bool = FileAccess.get_file_as_string(ShaderWarmup.SHIPPED) != text
 		print("warm_kinds: ", "stale, run tools/warm_kinds.sh" if stale else "current", " (%s)" % census.counts())
 		quit(1 if stale or not alone.is_empty() or not census.unread.is_empty() or not unheld.is_empty() or not unwarmed.is_empty() else 0)
 		return
-	var out := FileAccess.open(ShaderWarmup.SHIPPED, FileAccess.WRITE)
-	out.store_string(text)
-	out.close()
+	var written: Error = census.write(ShaderWarmup.SHIPPED, text)
+	if written != OK:
+		printerr("warm_kinds: not written (%s), unmapped kinds that age would drop from the walk history: %s" % [error_string(written),
+			", ".join(census.aged_unowned)])
+		quit(1)
+		return
 	print("warm_kinds: %d kinds written (%s)" % [census.found.size(), census.counts()])
 	quit(0)

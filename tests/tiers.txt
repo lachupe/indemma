@@ -52,9 +52,11 @@ storeys_below_smoke fast
 floors_smoke fast
 ground_model_fixture_smoke fast
 frame_budget_smoke fast
+cover_trunk_way_smoke fast
 editor_move_layout_smoke fast
 io_queue_smoke fast
 saved_store_smoke fast
+closing_panel_smoke fast
 frame_cache_smoke fast
 frame_state_smoke fast
 window_seen_smoke fast
@@ -724,6 +726,7 @@ wall_fade_cone_smoke fast
 main_thread_writes_smoke fast
 quick_buttons_smoke fast
 quick_places_smoke fast
+tutorial_offers_smoke fast
 input_output_delay_smoke fast
 ui_sounds_smoke fast
 place_bed_smoke fast
@@ -788,6 +791,7 @@ roster_view_smoke fast
 road_offsets_parity_smoke fast
 wave4_dialogs_smoke fast
 wave4_text_core_smoke fast
+track_state_smoke fast
 props_unlit_drawn_smoke fast
 rock_door_size_smoke fast
 prop_footprint_smoke fast
@@ -916,9 +920,18 @@ pk_switch_smoke fast
 core_fault_recovery_smoke fast own
 embedded_connecting_smoke fast own
 websocket_reconnect_smoke fast
-tree_foliage_smoke fast
+house_door_point_smoke map
+house_marks_smoke map
 cave_faces_wait_smoke fast
 rock_held_cut_smoke capture
 hung_ways_smoke map
-house_door_point_smoke map
+way_room_size_smoke fast
+hung_rock_smoke map
+tree_foliage_smoke fast
 shared_input_smoke fast
+first_view_trace_smoke fast
+char_create_wizard_smoke fast
+roofless_ceiling_smoke fast own
+outdoor_ways_rule_smoke fast
+outdoor_ways_smoke fast
+cave_floor_holes_smoke fast

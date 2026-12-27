@@ -17,6 +17,7 @@ var found: Dictionary[String, Dictionary] = {}
 var dropped: PackedStringArray = []
 var needs_dropped: PackedStringArray = []
 var expired: PackedStringArray = []
+var aged_unowned: PackedStringArray = []
 var walks: int = 0
 var owners: PackedStringArray = []
 var _overs: Array[Dictionary] = []
@@ -104,10 +105,31 @@ func held_set(under: Node, walked: Array[Dictionary], walk: int) -> String:
 func take_walked(walked: Array[Dictionary], walk: int) -> void:
 	walks = walk
 	for kind: Dictionary in walked:
-		if unseen_too_long(kind, walk):
-			expired.append(ShaderWarmup.kind_id(kind))
-		else:
+		var id: String = ShaderWarmup.kind_id(kind)
+		if not unseen_too_long(kind, walk):
 			take(kind, WALK)
+		elif not found.has(id):
+			expired.append(id)
+			if unmakeable(kind).is_empty() and not (material_only_kind(kind) and declares(str(kind["m"]))):
+				aged_unowned.append(id)
+
+
+func declares(material: String) -> bool:
+	for id: String in found:
+		if found[id]["s"] != WALK and str(found[id]["m"]) == material:
+			return true
+	return false
+
+
+func write(path: String, text: String) -> Error:
+	if not aged_unowned.is_empty():
+		return ERR_UNAUTHORIZED
+	var out := FileAccess.open(path, FileAccess.WRITE)
+	if out == null:
+		return FileAccess.get_open_error()
+	out.store_string(text)
+	out.close()
+	return OK
 
 
 func timing_summary() -> String:
@@ -440,17 +462,31 @@ func counts() -> String:
 	return ", ".join(words)
 
 
+static func material_only_kind(kind: Dictionary) -> bool:
+	return int(kind["f"]) == ShaderWarmup.ANY_FORMAT and not str(kind["m"]).begins_with(ShaderWarmup.NODE)
+
+
 func walk_only() -> PackedStringArray:
-	var sources: Dictionary[String, bool] = {}
+	var declared: Dictionary[String, bool] = {}
 	for id: String in found:
-		var material: String = str(found[id]["m"])
-		sources[material] = sources.get(material, false) or found[id]["s"] != WALK
-	var alone: PackedStringArray = []
-	for material: String in sources:
-		if not sources[material]:
-			alone.append(material)
+		if found[id]["s"] != WALK:
+			declared[str(found[id]["m"])] = true
+	var alone: PackedStringArray = aged_unowned.duplicate()
+	for id: String in found:
+		var kind: Dictionary = found[id]
+		if kind["s"] == WALK and not (material_only_kind(kind) and declared.has(str(kind["m"]))):
+			alone.append(id)
 	alone.sort()
 	return alone
+
+
+func material_only() -> PackedStringArray:
+	var observed: PackedStringArray = []
+	for id: String in found:
+		if found[id]["s"] == WALK and material_only_kind(found[id]):
+			observed.append(str(found[id]["m"]))
+	observed.sort()
+	return observed
 
 
 func shader_files_unheld(under: String = ShaderCatalogue.UNDER) -> PackedStringArray:
