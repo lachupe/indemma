@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- buildings_smoke is green: no part of a room reaches into the roof of the building it stands in; counted over the map before and after.
+- The test is not loosened.
 
 ## Validation
 

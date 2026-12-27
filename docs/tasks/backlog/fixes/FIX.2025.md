@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- map_smoke is green: every place entered by a way up or down has its stair head or shaft; counted over the map.
+- No unfound hidden way shows.
 
 ## Validation
 
