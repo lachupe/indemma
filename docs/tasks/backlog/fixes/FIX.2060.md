@@ -6,8 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["863c7b25194d179738760dade5428d5b"]
+verification: {"scenario": "The group card shows no gtell word"}
+topic_plan: "self"
+fast_check: "group and comms smokes"
+deep_check: "landing gate"
 ---
 
 # FIX.2060 — Remove the gtell words from under a group member's card
