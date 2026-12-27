@@ -13,6 +13,12 @@ Loading models and rooms is a separate track ([loading](loading-track.md), ADR 0
 
 Where things stand and what comes next: [handover of 2026-12-22](shader-handover-1222.md).
 
+## Restart reuse and sky on 2026-12-27
+
+User · “Keep going. Let Performance handle the freeze. I am still curious why we need to compile shaders every time. Can we cache more of it? And look for other expensive shaders we can simplify. Build, test, land.”
+
+Keep the accepted replay and invalidation rules. Measure repeated reads during proof of cache reuse (PERF.262) and simplify daytime stars and atmospheric scattering (PERF.187). Performance owns the freeze.
+
 ## Near terrain on 2026-12-27
 
 [PERF.261](../tasks/backlog/perf/PERF.261.md) simplified near terrain in 71c06ae5b6. The isolated desktop pass took 11.7–12.1% less time with unchanged 8-bit colour and wetness in 49,545,216 comparisons. Intel Mobile fell to 5,724 instructions. Compile time barely moved. The renderer tests exposed a distant tree compile error on Compatibility, fixed in 007c987758. All three renderers passed. Both changes landed in 049c22b380 with 17/17 checks. Measurements and limits are in storage/perf/near-terrain-1227/results.md. Performance owns the separate laptop freeze comparison.
