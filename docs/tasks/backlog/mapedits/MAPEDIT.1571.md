@@ -130,3 +130,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Related evidence · 27 December 2026
 
 8007 explicitly describes upper floors above the plaza, leaving the central fountain open. Check the precise footprints of both guilds against the routes. Their exact positions are inferred.
+
+## 27 December · courtyard clearance
+
+User: “What i didn't like were cleric and mage guild being actually directly above the courtyard. This seems to be a mistake, they should either be more north all together (stair leading north up to upper floor too, for exmaple?) or they should be instanced or something else. It seems to me the courtyard has to be completelly free”. Check every court and 8006. 8007 explicitly describes covered edges. Asked which reading holds. First visit proof required from the descent, crossing and courtyard entrance on main.
