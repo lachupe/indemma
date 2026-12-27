@@ -121,6 +121,8 @@ assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Room 69
 
 _Read at intake on 2026-12-27 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
 
+Session log, 2026-12-27 (Live session bugs): In the log: sent at 13:06:35 in room 69, entered from room 1 by up at 13:06:17 (line 1296). Log: `<storage>/perf/live-1227-position/all-2026-12-27-125105.log` (both machines).
+
 ## Acceptance
 
 - Room 69 has a real opening for its exit down, seen from above, with nothing filling it.

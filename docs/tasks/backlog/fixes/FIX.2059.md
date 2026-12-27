@@ -38,6 +38,8 @@ A smoke of the choice of a player's body: house and race titles, stability by na
 
 Picture: `<keep>/finds/request-pictures/4ffce54857a8ecd467d6eda164406590.webp`. The room line was "Kwadir the Broadbeam, wielding a woodsman's axe, is standing here."; an old man in a coat was drawn. The user's own character is a dwarf and a group mate said the user was drawn as a man on their side.
 
+Session log, 2026-12-27 (Live session bugs): In the log: sent at 13:05:31 in Felak Uzbad Khuzdul; Kwadír the Broadbeam is named with his race words on every room display. Log: `<storage>/perf/live-1227-position/all-2026-12-27-125105.log` (both machines).
+
 ## Handoff / resume
 
 Updated: 2026-12-27 CET

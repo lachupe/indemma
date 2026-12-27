@@ -28,6 +28,8 @@ A smoke on the lines start, finish and interruption.
 
 Picture: `<keep>/finds/request-pictures/2cd72c1a9c84a39a32df521836ecfcd8.webp`. In the picture the butcher was riding a mule.
 
+Session log, 2026-12-27 (Live session bugs): In the log: starts butchering 13:13:21 (line 5140) and 13:14:15 (line 5974), finishes 13:13:26 (line 5164) and 13:14:20 (line 5993). Log: `<storage>/perf/live-1227-position/all-2026-12-27-125105.log` (both machines).
+
 ## Handoff / resume
 
 Updated: 2026-12-27 CET

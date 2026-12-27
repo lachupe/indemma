@@ -112,6 +112,8 @@ verification: {"visual": "Check every requested change in the reported room and 
 
 _Read at intake on 2026-12-27 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
 
+Session log, 2026-12-27 (Live session bugs): Cause (from code and log, not yet tried): MUME lists the fire (13:19:04, line 7137, room 515; also 13:09:54, line 3542, room 86: "A small campfire burns here, its low flames giving off only a little light."). data/items/room_objects.json calls that line a fixture, so FixedObjects keeps it out of the things lying on the ground, on the ground that the map builds it as a prop. Neither room has a campfire on the map, so nobody draws it. Fix in the client, not the map: a fixture MUME lists that the built room does not have is drawn while it is listed. The lines "embers barely giving off any light" and "ready to be lit" are features in the same list. Log: `<storage>/perf/live-1227-position/all-2026-12-27-125105.log` (both machines).
+
 ## Acceptance
 
 - <Refine the request into observable outcomes before work.>

@@ -29,6 +29,8 @@ A smoke that feeds the packages and checks both bars.
 
 Picture: `<keep>/finds/request-pictures/75d0677a9447930c73b9113955fe8018.webp`. After walking, `stat` in the Transcript said 39/39 hits, 79/79 mana and 101/129 moves; the user told the group that the moves did not update.
 
+Session log, 2026-12-27 (Live session bugs): Cause for the own bar: MUME did not send it. Char.Vitals carried mp 128 at 13:05:48 (line 1025) and next 101 at 13:14:33 (line 6024), brought by the typed stat; in between came none. It sends mp when its word changes (unwearied, steadfast) or on stat. The same holds for the member: Group.Update sends mp 132 to 135 only around the word change. So the bar shows an old number as if it were current; the choice is to estimate, to ask quietly, or to show the word. Log: `<storage>/perf/live-1227-position/all-2026-12-27-125105.log` (both machines).
+
 ## Handoff / resume
 
 Updated: 2026-12-27 CET

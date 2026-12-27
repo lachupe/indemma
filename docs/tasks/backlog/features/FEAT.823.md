@@ -29,6 +29,8 @@ tests/info_window_smoke.gd and the thing card smokes.
 
 Picture: `<keep>/finds/request-pictures/1780b231a8dc6b1b7a708b9ff494f67b.webp`. Part 5 of FEAT.812, done here on `feat/who-where-tell-1227`; Abandon stays with FEAT.812. Nod and Follow for creatures are on `claude/feat-people-menu-1545-1547-1555-1556-caf994`.
 
+Session log, 2026-12-27 (Live session bugs): In the log: sent at 13:08:21 from Home of the Grey, where the position was lost (FIX.2063); the room on its picture is therefore the room before. Log: `<storage>/perf/live-1227-position/all-2026-12-27-125105.log` (both machines).
+
 ## Handoff / resume
 
 Updated: 2026-12-27 CET

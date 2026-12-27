@@ -29,6 +29,8 @@ The smart panel smoke, with the player riding and standing.
 
 Picture: `<keep>/finds/request-pictures/2574cae3ea92755fb0fbfafd61635dee.webp`. The row `assist` of data/ui/smart_panel.json exists but asks for `position: standing`; the user was riding or following a rider when nothing was offered.
 
+Session log, 2026-12-27 (Live session bugs): In the log: the fights the user joined by typing it, 13:13:03 (line 4902, a brown fox) and 13:13:38 (line 5240, a crippled deer). Log: `<storage>/perf/live-1227-position/all-2026-12-27-125105.log` (both machines).
+
 ## Handoff / resume
 
 Updated: 2026-12-27 CET
