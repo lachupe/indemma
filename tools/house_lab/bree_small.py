@@ -18,7 +18,8 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from bake.inputs import hand_layers, ring_course
-from bake.shared import grid
+from bake.shared import grid, land_samples
+from bake.shared.world_io import as_folder
 from tools.house_lab.bree_dome import dome_grid
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -34,7 +35,10 @@ RIM_OUTER = 5.2
 SLOPE_FADE_IN = 3.8
 SLOPE_FADE_OUT = 5.3
 LAND_GAIN = 1.05
-NORTH_JOIN = 10.0
+NORTH_JOIN = 12.5
+HILL_GRASS_GAIN = np.array([1.26, 1.35, 1.46], dtype=np.float64)
+HILL_GRASS_FROM = 3.0
+HILL_GRASS_FULL = 6.0
 DRY_EARTH = np.array([0.45, 0.40, 0.31], dtype=np.float64)
 WORN_EARTH = np.array([0.52, 0.46, 0.36], dtype=np.float64)
 GRAVEL_TONE = np.array([0.51, 0.48, 0.43], dtype=np.float64)
@@ -132,7 +136,9 @@ def world_fingerprint(world_dir: Path) -> str:
               "ground": {key: ground[key] for key in ("file", "width", "height", "texels_per_room")},
               "height_fine": {key: fine.get(key) for key in ("file", "width", "height", "points_per_cell", "codec")}}
     digest = hashlib.sha256(json.dumps(fields, sort_keys=True).encode())
-    for name in ("edges.json.gz", "frame_land.bin", ground["file"], fine["file"]):
+    cuts = world.get("surface", {}).get("cuts")
+    names = ["edges.json.gz", "frame_land.bin", ground["file"], fine["file"]] + ([cuts["file"]] if cuts else [])
+    for name in names:
         digest.update(name.encode())
         with (world_dir / name).open("rb") as handle:
             digest.update(hashlib.file_digest(handle, "sha256").digest())
@@ -198,20 +204,13 @@ def load_world_height_fine(world_dir: Path) -> dict:
         "north": float(box["north"]),
         "ppc": float(hf["points_per_cell"]),
         "h": arr,
+        "box": {"west": float(box["west"]), "north": float(box["north"])},
+        "cuts": land_samples.load_cuts(as_folder(world_dir)),
     }
 
 
 def sample_world_height(wh: dict, cell_x: float, cell_y: float) -> float:
-    h, w = wh["h"].shape
-    u = (cell_x - (wh["west"] - 0.5)) * wh["ppc"] - 0.5
-    v = ((wh["north"] + 0.5) - cell_y) * wh["ppc"] - 0.5
-    i0 = max(0, min(w - 2, int(math.floor(u))))
-    j0 = max(0, min(h - 2, int(math.floor(v))))
-    fx = max(0.0, min(1.0, u - i0))
-    fy = max(0.0, min(1.0, v - j0))
-    a = wh["h"][j0, i0] * (1.0 - fx) + wh["h"][j0, i0 + 1] * fx
-    b = wh["h"][j0 + 1, i0] * (1.0 - fx) + wh["h"][j0 + 1, i0 + 1] * fx
-    return float(a * (1.0 - fy) + b * fy)
+    return land_samples.sample_drawn(wh["h"], wh["cuts"], wh["box"], cell_x, cell_y)
 
 
 def sample_world_ground(wg: dict, cell_x: float, cell_y: float) -> np.ndarray:
@@ -568,12 +567,15 @@ def hill_height(data: dict, bx: float, bz: float) -> float:
     return max(0.0, sample_world_height(data["wh"], cell_x, cell_y) - data["bed_level"])
 
 
-def local_ground(data: dict, bx: float, bz: float) -> float:
+def town_ground(data: dict, bx: float, bz: float) -> float:
     tx, tz = bed_to_town(data, bx, bz)
     fl_h, _ = sample_frame_land(data["fl"], tx, tz)
-    raw = max(0.0, (fl_h - data["base_floor"]) * data["scale"] * RISE + LIFT)
+    return max(0.0, (fl_h - data["base_floor"]) * data["scale"] * RISE + LIFT)
+
+
+def local_ground(data: dict, bx: float, bz: float) -> float:
     fade = 1.0 - smoothstep(SLOPE_FADE_IN, SLOPE_FADE_OUT, max(abs(bx), bz))
-    return raw * fade
+    return town_ground(data, bx, bz) * fade
 
 
 def ground_height(data: dict, bx: float, bz: float) -> float:
@@ -581,13 +583,12 @@ def ground_height(data: dict, bx: float, bz: float) -> float:
         return hill_height(data, bx, bz)
     if bz >= -3.0:
         return local_ground(data, bx, bz)
-    start = local_ground(data, bx, -3.0)
+    start = town_ground(data, bx, -3.0)
     target = hill_height(data, bx, -NORTH_JOIN)
     rise = (-3.0 - bz) / (NORTH_JOIN - 3.0)
     grade = start * (1.0 - rise) + target * rise
     outer = smoothstep(SLOPE_FADE_IN, SLOPE_FADE_OUT, abs(bx))
-    seam = smoothstep(BED_HALF, NORTH_JOIN, -bz) * target
-    return grade * (1.0 - outer) + seam * outer
+    return grade * (1.0 - outer) + hill_height(data, bx, bz) * outer
 
 
 def ground_colour(data: dict, bx: float, bz: float) -> np.ndarray:
@@ -617,6 +618,8 @@ def ground_colour(data: dict, bx: float, bz: float) -> np.ndarray:
         road_t = 1.0 - smoothstep(0.55, 1.05, abs(bz))
         col = col * (1.0 - 0.65 * road_t) + (GRAVEL_TONE * LAND_GAIN) * (0.65 * road_t)
 
+    hill = smoothstep(HILL_GRASS_FROM, HILL_GRASS_FULL, -bz)
+    col = col * (1.0 - hill) + surround * HILL_GRASS_GAIN * hill
     return np.clip(col, 0.0, 1.0)
 
 
@@ -829,8 +832,6 @@ def crown_summary(data: dict, anchor: str, crown: dict) -> dict:
         "wall": wall_col,
         "roof": roof_col,
     }
-    if spire := crown.get("spire"):
-        summary["spire"] = {name: by + height * scale * STEEP - 0.02 for name, height in spire.items()}
     if dome := crown.get("dome"):
         dx0, dz0, dx1, dz1 = dome["bounds"]
         summary["dome"] = {"bounds": [bx + dx0 * scale, bz + dz0 * scale, bx + dx1 * scale, bz + dz1 * scale],
@@ -852,33 +853,10 @@ def add_dome_house(builder: MeshBuilder, summary: dict, steps: int) -> None:
 
 
 
-def add_spire(builder: MeshBuilder, summary: dict, far: bool) -> None:
-    x0, x1, z0, z1 = (summary[k] for k in ("x0", "x1", "z0", "z1"))
-    shape = summary["spire"]
-    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
-    builder.add_box(x0, summary["y0"], z0, x1, shape["spring"], z1, summary["wall"], summary["roof"])
-
-    def rim(at: str, span: float) -> list:
-        return [np.array([cx + dx * (x1 - x0) * span, shape[at], cz + dz * (z1 - z0) * span])
-                for dx, dz in [(-1, -1), (-1, 1), (1, 1), (1, -1)]]
-
-    edge = rim("spring", 0.5)
-    if not far:
-        for at, span, tone in [("shoulder", 0.19, "roof"), ("lantern", 0.19, "wall")]:
-            upper = rim(at, span)
-            for i in range(4):
-                builder.add_fan([edge[i - 1], edge[i], upper[i], upper[i - 1]], summary[tone])
-            edge = upper
-    for i in range(4):
-        builder.add_fan([edge[i - 1], edge[i], np.array([cx, shape["tip"], cz])], summary["roof"])
-
-
 def add_houses_lod1(builder: MeshBuilder, data: dict) -> None:
     for anchor, crown in data["crowns"].items():
         s = crown_summary(data, anchor, crown)
-        if "spire" in s:
-            add_spire(builder, s, False)
-        elif "dome" in s:
+        if "dome" in s:
             add_dome_house(builder, s, 4)
         else:
             builder.add_gable_house(s["x0"], s["y0"], s["z0"], s["x1"], s["yeave"], s["yridge"], s["z1"], s["wall"], s["roof"])
@@ -888,9 +866,6 @@ def add_houses_lod2(builder: MeshBuilder, data: dict) -> None:
     bins: dict[tuple[int, int], list[dict]] = {}
     for anchor, crown in data["crowns"].items():
         s = crown_summary(data, anchor, crown)
-        if "spire" in s:
-            add_spire(builder, s, True)
-            continue
         if "dome" in s:
             add_dome_house(builder, s, 2)
             continue

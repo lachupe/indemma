@@ -18,7 +18,7 @@ from bake.edges import plots, plots_beside
 from bake.edges.plots_beside import SIDES, standing, surroundings
 from bake.inputs import hand_gatehouse, open_air
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
-from tools.house_lab import bree, bree_dome, broken_roof, framing, gate_tower, laid_town, sorcerer_tower
+from tools.house_lab import bree, bree_dome, broken_roof, framing, gate_tower, laid_town
 from tools.house_lab import parts as P
 from tools.house_lab import plan
 from tools.house_lab.past_walls import Higher, higher_rooms
@@ -94,7 +94,6 @@ def _dainty_full() -> plan.Fixture:
 
 
 NAMED_ANCHORS = {
-    sorcerer_tower.BASE: (sorcerer_tower.fixture, (8.0, 8.0)),
     "117079": (bree._prancing_pony, (40.0, 24.0)),
     "117613": (bree._towering_stable, (8.0, 8.0)),
     "117691": (bree._harrys_manor, (7.0, 5.0)),
@@ -175,7 +174,7 @@ HIGHBLUFF_UNDER_ROCK = frozenset(("119725", "119726", "119727", "119728", "11972
 
 SKIP_ANCHORS = HIGHBLUFF_UNDER_ROCK | frozenset((
     "117645", "117646", "117647",
-    sorcerer_tower.BALCONY, "119731", "117687",
+    "117694", "117695", "119731", "117687",
     "120172", "117701",
 ))
 
@@ -950,8 +949,6 @@ def build_crowns() -> dict:
 
     for crown in crowns.values():
         dressed(crown, plot_cells(bree_rows, crown["rooms"]))
-        if crown["rooms"][0] == sorcerer_tower.BASE:
-            sorcerer_tower.finish(crown, bree_rows)
         linings = {room: LININGS[room] for room in crown["rooms"] if room in LININGS}
         if linings:
             crown["linings"] = linings

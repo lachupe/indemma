@@ -4704,6 +4704,8 @@ Reply:
 | `refused` | `busy` | a trade operation or another quiet command is running or waiting: one thing at a time |
 | `refused` | `pager open` | MUME's pager is showing a reply of the player's: the command would answer it |
 | `refused` | `not idle` | MUME was not idle (36.2); refused at once, nothing was sent |
+| `refused` | `fight` | `quiet` 3: an automatic read without `hold` that cannot go at once while anyone in the room fights; nothing was sent |
+| `stopped` | `fight` | `quiet` 3: a fight began while an automatic read without `hold` waited in the queue; nothing was sent |
 | `failed` | `timeout` | no reply within five seconds of the command reaching MUME, or of the last pager answer; or the line never reached MUME (MMapper kept or rewrote it on the way) |
 | `failed` | `no reply` | the window closed with no line of a reply (another line went to MUME, and the next prompt came bare) |
 | `failed` | `overlapping command` | another line reached MUME between MMapper's sending the command and its reaching MUME; nothing was hidden, MUME's answer is in the terminal |

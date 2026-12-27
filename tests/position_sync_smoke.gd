@@ -1,28 +1,11 @@
 # tier: fast own
 extends "res://tests/test_support.gd"
 
-# The position sync (FEAT.414, ADR 0176) on Indemma's side, over a generated map and generated positions with MUME's ids
-# stripped:
-#   - SyncMap writes the map as MMapper's FrontendSync reads it: every exit's targets as indexes of the rooms they name,
-#     hidden from the door's HIDDEN, door from DOOR, random from RANDOM and for every exit of a maze's room, MUME's id
-#     where the map has one, the terrain word, no UNDEFINED;
-#   - MapMatch.place(): MUME's id decides over any `sync`; confirmed and tracked place, guess places at `room`, searching
-#     names no room, a key the map lacks places nothing;
-#   - BodyView: only "confirmed" is body_confirmed (the lasting records' gate); tracked is placed (solid), guess is not;
-#   - with the built-in core (libmumecore_godot.so): the link gives it the map (CoreTransport.use_map() → load_sync_map()),
-#     and a walk fed as MUME's bytes without ids comes back as MMapper.Map.Position `sync`: a lit room two rooms share is
-#     a guess between them, a step east that only one of them allows tracks it, a step into the dark follows the exit,
-#     a room no candidate fits is searching. Skipped where the library is not built (tools/build_native.sh --only=mumecore_godot).
-#
-#   ./run.sh --headless --script tests/position_sync_smoke.gd
-#
-# own: MumeCoreGodot is one per process and loads Qt Core into the process.
-
 const Bytes = preload("res://tests/mume_session_bytes.gd")
 
 var failed: bool = false
-## The positions the link delivered, their payloads.
 var positions: Array[Dictionary] = []
+
 
 func run() -> void:
 	var map: MapCatalogue = generated_map()
@@ -39,8 +22,7 @@ func run() -> void:
 	print("position_sync_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
 	end_test(1 if failed else 0)
 
-## A square, a road of two rooms alike, a gate; a cellar under the square through a hidden door; a maze room off the
-## gate whose ways lead to two rooms. Ids only on the square and the gate: the rest are rooms MUME numbers not.
+
 func generated_map() -> MapCatalogue:
 	var map := MapCatalogue.new()
 	var rooms: Array = [
@@ -60,52 +42,118 @@ func generated_map() -> MapCatalogue:
 	exit(map, "1", "down", ["5"], ["EXIT", "DOOR"], ["HIDDEN"])
 	exit(map, "5", "up", ["1"], ["EXIT", "DOOR"], ["HIDDEN"])
 	exit(map, "6", "north", ["6", "4"], ["EXIT", "RANDOM"])
-	# An exit MMapper marks NO_EXIT (no EXIT flag) is no way.
 	exit(map, "5", "east", ["2"], [])
 	return map
+
 
 func exit(map: MapCatalogue, from: String, direction: String, to: Array, flags: Array = ["EXIT"], door_flags: Array = []) -> void:
 	map.room_table.set_exit(from, direction, {"flags": flags, "door_flags": door_flags, "door_name": "", "outgoing": to})
 
+
 func written_map(map: MapCatalogue) -> void:
-	var rooms: Array[Dictionary] = SyncMap.rooms_of(map, func(id: String) -> bool: return id == "6")
+	var path: String = test_path("position_sync_map.sync")
+	check(SyncMap.write(map, path, func(id: String) -> bool: return id == "6").is_empty(), "the file is written")
+	var rooms: Array[Dictionary] = read_back(FileAccess.get_file_as_bytes(path))
 	check(rooms.size() == map.room_table.size(), "one record per room")
-	var keys: Array[String] = []
 	for record: Dictionary in rooms:
-		keys.append(str(record["key"]))
-	for record: Dictionary in rooms:
-		var id: String = str(record["key"])
+		var id: String = record["key"]
 		var room: Dictionary = map.room_table.record(id)
 		check(record["name"] == room["name"] and record["desc"] == map.room_table.field(id, "description"),
 			"room %s: its name and description" % id)
 		var server: String = str(room["server_id"])
-		var numbered: bool = not server.is_empty()
-		check(record.has("id") == numbered and (server.is_empty() or int(record["id"]) == int(server)),
-			"room %s: MUME's id exactly where the map has one" % id)
+		check(record["id"] == (0 if server.is_empty() else int(server)), "room %s: MUME's id, 0 where the map has none" % id)
 		var terrain: String = map.room_table.field(id, "terrain")
-		check(record.get("terrain", "UNDEFINED") == terrain, "room %s: the terrain word, UNDEFINED left out" % id)
-		for direction: String in room["exits"]:
-			var entry: Dictionary = room["exits"][direction]
-			var letter: String = SyncMap.LETTERS[direction]
-			var exits: Dictionary = record["exits"]
-			if not (entry["flags"] as Array).has("EXIT"):
-				check(not exits.has(letter), "room %s %s: a NO_EXIT way is not written" % [id, direction])
+		check(record["terrain"] == ("" if terrain == "UNDEFINED" else terrain), "room %s: the terrain word, UNDEFINED left out" % id)
+		for direction: String in SyncMap.DIRECTIONS:
+			var entry: Dictionary = (room["exits"] as Dictionary).get(direction, {})
+			var flags: Array = entry.get("flags", [])
+			var written: Dictionary = record["exits"][direction]
+			if not flags.has("EXIT"):
+				check(written["flags"] == 0 and (written["to"] as Array).is_empty(), "room %s %s: no way is written" % [id, direction])
 				continue
-			var written: Dictionary = exits.get(letter, {})
 			var targets: Array[String] = []
-			for index: int in written.get("to", []):
-				targets.append(keys[index])
-			check(targets == Array(entry["outgoing"], TYPE_STRING, "", null), "room %s %s: every target, by index: %s" % [id, direction, targets])
-			check(written.get("hidden") == (entry["door_flags"] as Array).has("HIDDEN")
-				and written.get("door") == (entry["flags"] as Array).has("DOOR"), "room %s %s: hidden and door flags" % [id, direction])
-			check(written.get("random") == ((entry["flags"] as Array).has("RANDOM") or id == "6"),
+			for index: int in written["to"]:
+				targets.append(str(rooms[index]["key"]))
+			check(targets == Array(entry["outgoing"], TYPE_STRING, "", null), "room %s %s: every target, in order: %s" % [id, direction, targets])
+			var is_set: int = written["flags"]
+			check(is_set & SyncMap.EXISTS != 0 and (is_set & SyncMap.HIDDEN != 0) == (entry["door_flags"] as Array).has("HIDDEN")
+				and (is_set & SyncMap.DOOR != 0) == flags.has("DOOR"), "room %s %s: hidden and door flags" % [id, direction])
+			check((is_set & SyncMap.RANDOM != 0) == (flags.has("RANDOM") or id == "6"),
 				"room %s %s: random for RANDOM and for a maze's room" % [id, direction])
-	var path: String = test_path("position_sync_map.json")
-	check(SyncMap.write(map, path).is_empty(), "the file is written")
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	check(parsed is Dictionary and ((parsed as Dictionary).get("rooms", []) as Array).size() == map.room_table.size(),
-		"and reads back as {rooms: [...]}")
+	kept_only_whole(map, path)
+	stamped()
+
+
+func kept_only_whole(map: MapCatalogue, path: String) -> void:
+	var whole: PackedByteArray = FileAccess.get_file_as_bytes(path)
+	check(SyncMap.ensure(map, path).is_empty() and FileAccess.get_file_as_bytes(path) == whole, "a whole file is kept as it is")
+	var newer: PackedByteArray = whole.duplicate()
+	newer.encode_u32(SyncMap.MAGIC.length(), SyncMap.VERSION + 1)
+	for damaged: PackedByteArray in [whole.slice(0, whole.size() - 1), whole.slice(0, 10), PackedByteArray(), newer] as Array[PackedByteArray]:
+		check(_put(path, damaged) and not SyncMap.is_whole(path), "a cut file or one of another version is not whole")
+		check(SyncMap.ensure(map, path).is_empty() and FileAccess.get_file_as_bytes(path) == SyncMap.bytes_of(map), "and is written again")
+	check(SyncMap.store(path, whole.slice(0, whole.size() - 1)) != OK and FileAccess.get_file_as_bytes(path) == SyncMap.bytes_of(map)
+		and not FileAccess.file_exists(AtomicFile.staging_path(path)), "a file that is not whole never replaces the old one and leaves nothing behind")
 	DirAccess.remove_absolute(path)
+	var unstamped: String = test_path("position_sync_%s.sync" % SyncMap.UNSTAMPED)
+	check(_put(unstamped, whole) and SyncMap.ensure(map, unstamped).is_empty()
+		and FileAccess.get_file_as_bytes(unstamped) == SyncMap.bytes_of(map), "a map with no stamp is written every time")
+	DirAccess.remove_absolute(unstamped)
+
+
+func stamped() -> void:
+	var manifest: String = test_path("position_sync_manifest.json")
+	check(SyncMap.stamp_of("a", manifest) == SyncMap.UNSTAMPED, "a bake without a manifest gives no stamp")
+	AtomicFile.write_text(manifest, "one bake")
+	var stamp: String = SyncMap.stamp_of("a", manifest)
+	check(stamp == SyncMap.stamp_of("a", manifest) and stamp != SyncMap.UNSTAMPED, "one map and bake: one stamp")
+	check(stamp != SyncMap.stamp_of("b", manifest), "another map: another stamp")
+	check(SyncMap.stamp_of("", manifest) == SyncMap.UNSTAMPED, "a map made room by room has none")
+	AtomicFile.write_text(manifest, "another bake")
+	check(stamp != SyncMap.stamp_of("a", manifest), "the same map with other baked maze flags: another stamp")
+	DirAccess.remove_absolute(manifest)
+
+
+func read_back(bytes: PackedByteArray) -> Array[Dictionary]:
+	var file := StreamPeerBuffer.new()
+	file.data_array = bytes
+	check(file.get_string(8) == "MUMESYNC" and file.get_u32() == 1, "the file says what it is")
+	var room_count: int = file.get_u32()
+	var text_count: int = file.get_u32()
+	var target_count: int = file.get_u32()
+	var text_bytes: int = file.get_u32()
+	var text_starts: Array[int] = numbers(file, text_count + 1)
+	var room_texts: Array[int] = numbers(file, room_count * 4)
+	var ids: Array[int] = []
+	for i: int in room_count:
+		ids.append(file.get_64())
+	var flags: Array[int] = []
+	for i: int in room_count * 6:
+		flags.append(file.get_u8())
+	var exit_starts: Array[int] = numbers(file, room_count * 6 + 1)
+	var targets: Array[int] = numbers(file, target_count)
+	var text_at: int = file.get_position()
+	check(text_at + text_bytes == bytes.size(), "the texts end the file")
+	var out: Array[Dictionary] = []
+	for i: int in room_count:
+		var texts: Array[String] = []
+		for column: int in 4:
+			var number: int = room_texts[i * 4 + column]
+			texts.append(bytes.slice(text_at + text_starts[number], text_at + text_starts[number + 1]).get_string_from_utf8())
+		var exits: Dictionary = {}
+		for d: int in 6:
+			var at: int = i * 6 + d
+			exits[SyncMap.DIRECTIONS[d]] = {"flags": flags[at], "to": targets.slice(exit_starts[at], exit_starts[at + 1])}
+		out.append({"key": texts[0], "name": texts[1], "desc": texts[2], "terrain": texts[3], "id": ids[i], "exits": exits})
+	return out
+
+
+func numbers(file: StreamPeerBuffer, count: int) -> Array[int]:
+	var out: Array[int] = []
+	for i: int in count:
+		out.append(file.get_u32())
+	return out
+
 
 func placing(map: MapCatalogue) -> void:
 	var match := MapMatch.new()
@@ -119,6 +167,7 @@ func placing(map: MapCatalogue) -> void:
 	check(searching["how"] == MapMatch.SEARCHING and searching["room"] == "", "searching names no room")
 	check(match.place(map, {"sync": {"how": "tracked", "room": "999", "count": 1.0}})["room"] == "", "a key the map lacks places nothing")
 	check(match.place(map, {"name": "Somewhere"})["how"] == "", "no id and no sync: nothing")
+
 
 func unknown_rooms_listed(map: MapCatalogue) -> void:
 	var matcher := MapMatch.new()
@@ -160,6 +209,7 @@ func unknown_rooms_listed(map: MapCatalogue) -> void:
 	listed.free()
 	again.free()
 
+
 func body_rules() -> void:
 	var body := BodyView.new()
 	body.stand("2")
@@ -171,6 +221,7 @@ func body_rules() -> void:
 	check(body.body_confirmed and body.body_placed(), "confirmed: both")
 	body.confirm_body(false)
 	check(body.body_how.is_empty() and not body.body_placed(), "the explorer's own step: nothing known")
+
 
 func walk(map: MapCatalogue) -> void:
 	var link := MumeLink.new()
@@ -222,8 +273,7 @@ func walk(map: MapCatalogue) -> void:
 	link.queue_free()
 	await process_frame
 
-## One room display as MUME's bytes, without its id: Event.Moved (`dir`), Room.Info, a prompt. "" name: the dark (no
-## name, no exits); without the description: a dim room (name and exits only). Answers the Map.Position it brought.
+
 func shown(dir: String, name: String, desc: String, environment: String, exits: Array, with_desc: bool = true) -> Dictionary:
 	positions.clear()
 	var out := PackedByteArray()
@@ -244,5 +294,16 @@ func shown(dir: String, name: String, desc: String, environment: String, exits: 
 	return positions.back() if not positions.is_empty() else {}
 
 var _transport: CoreTransport = null
+
+
 func link_transport() -> CoreTransport:
 	return _transport
+
+
+func _put(path: String, bytes: PackedByteArray) -> bool:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return false
+	var stored: bool = file.store_buffer(bytes)
+	file.close()
+	return stored

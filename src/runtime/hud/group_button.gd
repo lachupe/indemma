@@ -13,8 +13,11 @@ func _init() -> void:
 	HudStyle.on_theme(self, repaint)
 	HudStyle.framed_button(self, WORDS, HudStyle.SMALL_SIZE)
 	SystemButtons.pictured(self, WORDS)
-	position = Vector2(-ROOM, 0.0)
+	stand_at(0.0)
 	pressed.connect(press)
+
+func stand_at(down: float) -> void:
+	position = Vector2(-ROOM, down)
 
 func bind(source: MenuRegistry, keys: Callable = Callable()) -> void:
 	registry = source

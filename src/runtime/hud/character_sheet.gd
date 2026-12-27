@@ -211,7 +211,7 @@ func on_background(reply: Dictionary) -> void:
 	_failed = prior
 	var fields: Variant = reply.get("sheet")
 	var answered: bool = reply.get("status") == "done" and reply.get("complete") == true and fields is Dictionary and (fields.has_all(["hp", "maxhp"]) or fields.has_all(["mp", "maxmp"]))
-	_background_after = sheet.now() + (REPEAT_S if answered else 60.0)
+	_background_after = sheet.now() + (REPEAT_S if answered or QuietRead.unsent_for(reply) == QuietRead.FIGHT else 60.0)
 
 func snapshot() -> void:
 	_sent_revision = _revision.duplicate()
@@ -221,7 +221,7 @@ func snapshot() -> void:
 	_wimpy_serial = sheet.wimpy_serial
 
 func on_marked(reply: Dictionary) -> void:
-	if _epoch != vitals.character_epoch or reply.get("status") == "stopped":
+	if _epoch != vitals.character_epoch or reply.get("status") == "stopped" or QuietRead.unsent_for(reply) == QuietRead.FIGHT:
 		return
 	if reply.get("status") != "done" or reply.get("complete") != true or not reply.get("sheet") is Dictionary:
 		_failed += 1
@@ -267,7 +267,7 @@ func on_stated(part: String, keys: Array, full: bool) -> void:
 			ctx.session.quiet.cancel_pending(self)
 
 func on_full_reply(reply: Dictionary) -> void:
-	if reply.get("status") == "stopped":
+	if reply.get("status") == "stopped" or QuietRead.unsent_for(reply) == QuietRead.FIGHT:
 		return
 	if reply.get("status") != "done" or reply.get("complete") != true or sheet.last_info < _last_attempt or not _needs.is_empty():
 		_failed += 1

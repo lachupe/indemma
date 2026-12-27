@@ -621,6 +621,12 @@ func bare_explorer() -> void:
 	finish()
 
 	# -- Yours: sell with a confirmation, value --
+	var older: Dictionary = {"owner": "you", "peek": false, "items": [{"name": "a silver ring", "count": 1, "condition": null, "flags": []}]}
+	check(items.carried_asked(), "the first list, asked for before the unclear deals, has not come yet")
+	feed("MMapper.Char.Inventory", older)
+	check(items.carried_doubted and items.carried_unclear, "a list older than those deals shows, but nothing in it can be named for a sale")
+	items.process_frame_work(CharItemsScript.ASK_RETRY_S)
+	check(items.carried_asked(), "and the list is asked for again")
 	feed("MMapper.Char.Inventory", {"owner": "you", "peek": false, "items": [
 		{"name": "a great helm", "count": 1, "condition": "flawless", "flags": []},
 		{"name": "a lembas wafer", "count": 2, "condition": null, "flags": []},

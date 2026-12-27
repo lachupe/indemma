@@ -1,7 +1,7 @@
+// The bush cards include these two themselves, ahead of their albedo, which needs them.
+#ifndef PALETTE_BUSH_CARDS
 #include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://src/runtime/world/shaders/palette.gdshaderinc"
-#ifdef PALETTE_BUSH_CARDS
-#include "res://src/runtime/world/shaders/palette_bush_albedo.gdshaderinc"
 #endif
 
 uniform vec3 backlight : source_color = vec3(0.30, 0.32, 0.20);

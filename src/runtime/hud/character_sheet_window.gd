@@ -24,6 +24,7 @@ const SET_REQUESTS: Dictionary = {
 	"reference": "info MMAB reference %B",
 }
 const COLUMN_LEAST: float = 240.0
+const WEIGHT_WIDTH: float = 96.0
 const PORTRAIT_SIDE: float = 52.0
 const SET_BUTTON_W: float = 84.0
 const POOLS: Dictionary = {"hp": ["Hit points", &"hp"], "mana": ["Mana", &"mana"], "mp": ["Moves", &"moves"]}
@@ -209,7 +210,6 @@ func build_lead() -> Control:
 	renown_label.custom_minimum_size.x = 120.0
 	renown_label.mouse_filter = Control.MOUSE_FILTER_STOP
 	renown_row.add_child(renown_label)
-	identity.add_child(renown_row)
 	block.add_child(identity)
 	bodies["who"] = identity
 	var top_right := HBoxContainer.new()
@@ -239,6 +239,7 @@ func build_lead() -> Control:
 	level_card.add_child(level_box)
 	top_right.add_child(level_card)
 	block.add_child(top_right)
+	stack.add_child(renown_row)
 	stack.add_child(HudStyle.rule())
 	build_abilities_section(stack)
 	return card
@@ -428,13 +429,18 @@ func build_burden_card() -> Control:
 	card.add_child(side)
 	add_section(side, "burden", "Carried Weight")
 	HudStyle.embolden(burden_pounds)
+	var weight_line := HBoxContainer.new()
+	weight_line.name = "WeightLine"
+	weight_line.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
+	side.add_child(weight_line)
 	burden_pounds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	burden_pounds.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	side.add_child(burden_pounds)
+	burden_pounds.custom_minimum_size.x = WEIGHT_WIDTH
+	weight_line.add_child(burden_pounds)
 	burden_comfort.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	burden_comfort.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	burden_comfort.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	burden_comfort.visible = false
-	side.add_child(burden_comfort)
+	weight_line.add_child(burden_comfort)
 	values["burden"] = {"Burden": burden_pounds}
 	bodies["burden"] = burden_pounds
 	return card
