@@ -15,7 +15,7 @@ Where things stand and what comes next: [handover of 2026-12-22](shader-handover
 
 ## Near terrain on 2026-12-27
 
-[PERF.261](../tasks/backlog/perf/PERF.261.md) comes before further catalogue work at the user's request. The shader lead implements near terrain simplification directly. Performance was asked to isolate the first draw wait in parallel.
+[PERF.261](../tasks/backlog/perf/PERF.261.md) simplified near terrain in 71c06ae5b6. The isolated desktop pass took 11.7–12.1% less time with unchanged 8-bit colour and wetness in 49,545,216 comparisons. Intel Mobile fell to 5,724 instructions. Compile time barely moved. The renderer tests exposed a distant tree compile error on Compatibility, fixed in 007c987758. All three renderers passed. Both changes landed in 049c22b380 with 17/17 checks. Measurements and limits are in storage/perf/near-terrain-1227/results.md. Performance owns the separate laptop freeze comparison.
 
 ## Topic acceptance
 - Preserve the approved land appearance across renderers, including roads, wet areas and rock faces.
