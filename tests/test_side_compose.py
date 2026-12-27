@@ -605,6 +605,10 @@ class RoofRooms(unittest.TestCase):
         rooms = {"yard": room(0, 0, text="You are standing in a muddy farmyard. A ruined wall can be seen in the distance.")}
         self.assertEqual(sc.place_courses(rooms)["yard"][1], "place")
 
+    def test_a_place_is_not_made_by_words_about_elsewhere(self):
+        self.assertFalse(sc.is_place({"text": "To the far south small fences surrounding cultivated fields can be spotted."}))
+        self.assertTrue(sc.is_place({"text": "A heap of bones lies in the far southwest corner and a fence surrounds you."}))
+
 
 class BuiltPlaces(unittest.TestCase):
     """A built place (a yard, court, garden its words put you in, or one they say something encloses) is closed by ONE built course on every side."""

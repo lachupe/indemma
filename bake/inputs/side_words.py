@@ -21,5 +21,6 @@ def side_sentences(text, side, whole=None, without=None):
 
 
 def without_clauses(text, without):
-    """`text` without the clauses `without` matches."""
-    return " ".join(c for sent in re.split(r"(?<=[.!?])\s+", (text or "").lower()) for c in words.clauses_of(sent) if not without.search(c))
+    """`text`, lower case, without the clauses `without` matches; what stays of a sentence still ends as one."""
+    kept = (" ".join(c for c in words.clauses_of(sent) if not without.search(c)) for sent in re.split(r"(?<=[.!?])\s+", (text or "").lower()))
+    return " ".join(sent.rstrip(".!?") + "." for sent in kept if sent)

@@ -287,7 +287,7 @@ def built_enclosing(text):
 
 
 def is_place(room):
-    text = (room.get("text") or "").lower()
+    text = side_words.without_clauses(room.get("text"), words.ELSEWHERE)
     return bool(BUILT_PLACE.search(text) or built_enclosing(text))
 
 
