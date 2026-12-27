@@ -97,7 +97,7 @@ static func who_person(line: String) -> Person:
 
 static func person_of(word: String, about: String) -> Person:
 	var named: String = LastTeller.teller(word)
-	if named.is_empty() or not word.begins_with(named):
+	if named.is_empty() or not word.begins_with(named) or named[0].to_upper() == named[0].to_lower():
 		return null
 	var made := Person.new()
 	made.name = named
