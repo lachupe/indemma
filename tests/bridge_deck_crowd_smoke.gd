@@ -15,7 +15,7 @@ const Probe = preload("res://tools/figures_ground_probe.gd")
 const Stage = preload("res://tools/battle_line_capture.gd")
 const SHORT_BEHIND: float = 1.0
 const FIGHTS: Array[String] = ["3184", "11312", "118738"]
-const FLOORS: Array[String] = ["6964", "116752", "14678", "5925", "16294"]
+const FLOORS: Array[String] = ["8548", "111754", "116752", "14678", "5925", "17903"]
 
 ## Bridge rooms of different builds: the Brandywine Bridge (stone, west-east), Bridge over the Water at Hobbiton (planks,
 ## north-south, arched), a Rope Bridge of the tree village (rope, between trees), the Covered Bridge over a Confluence

@@ -3,6 +3,7 @@ extends RefCounted
 
 const META: StringName = &"people_floor"
 const EDGE_SLACK: float = 0.001
+const LEAST_AREA: float = 6.0
 
 static func measured(view: MapRoomView) -> ActiveArea:
 	var today: ActiveArea = RoomArea.of(view)
@@ -13,10 +14,16 @@ static func measured(view: MapRoomView) -> ActiveArea:
 	var found: ActiveArea = null
 	if today.zone.is_empty() and not record.is_empty():
 		var area := ActiveArea.zoned(PlayZone.outline_of(record), today.stand, 1.0, [])
-		if area.in_zone(today.stand):
+		if area.in_zone(today.stand) and drawn_area(view, area.zone) >= LEAST_AREA:
 			found = area
 	view.set_meta(META, [view.id, today, found])
 	return found
+
+static func drawn_area(view: MapRoomView, zone: PackedVector2Array) -> float:
+	var twice: float = 0.0
+	for index: int in zone.size():
+		twice += zone[index - 1].cross(zone[index])
+	return absf(twice) * 0.5 * view.scale.x * view.scale.z
 
 static func of(catalogue: MapCatalogue, id: String) -> Dictionary:
 	var parsed: Variant = WorldPack.cached(MapBake.in_map(catalogue, BakeFolder.PEOPLE_FLOORS))
