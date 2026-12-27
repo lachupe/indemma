@@ -12,36 +12,25 @@ verification: {}
 # FEAT.836 — Paired session evidence for Khadir’s info, score and stat against Group.Update movement
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User, 27 December 2026: “Wait, if Khadir also uses Indemma and his client requests info every 10 seconds, do I get his updated moves via Group.Update as well? Can you check this?” “Ok, add a ticket for this. Lets make sure we log everything we need on both sides and check it next time we play together with Khadir.”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Before next joint play, verify both builds have marked quiet v2. Relates to FIX.2066, FIX.2091, FIX.2092, FIX.2095 and FEAT.819. The recorded group member was Kwadír. Resolve identity from Group.Set and Group.Add each session, never assume a fixed ID.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Both clients record timestamped outgoing requests and incoming results. Check LiveCapture all-log on both sides before play. QuietRead dispatch still needs a minimal outgoing event with id, kind, marked flag and automatic/manual origin. Distinguish client dispatch from core refusal or completion. Preserve existing password suppression. No new gameplay commands, private chat export or automatic transfer of logs.
+- Retain timestamp with UTC offset, clock skew check, client and core version, Char.Vitals, MMapper.Input.Reply id, complete/status, returned mp/maxmp and condition, MMapper.Char.Score and Stat, Group.Set/Add/Update/Remove with identity, mp/maxmp, mp-string, room change, posture and unrelated condition changes. Include both roles and rotated files. Use the same observed group events to align clocks. Compare the incoming Group.Update before merging against the card state.
+- During the next joint play with consent, outside combat, vary moves within Steadfast. Stand still together and observe several normal marked info polls with changed exact counts. Also compare ordinary info, score and stat separately with quiet no-command intervals. Record actual dispatches, including skipped polls or concurrent requests. Repeat in reverse. Keep unrelated movement, condition transitions, recovery, refusals, disconnection and ambiguous windows separate.
+- Compare matching exact counts and latency on the observer connection around each successful request, including updates arriving before the sender’s reply. Report matches, misses and controls by command. An unchanged number, a missing log, or a coincident word transition cannot prove or disprove propagation. Document the result before proposing client sync.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Test paired synthetic records with skew, id changes, late and failed replies, word transitions and controls. Final verification requires two real logs. Keep raw recordings local and share only minimal extracted fields with consent.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The 12:51:05 recording from 27 December included 108 Group.Update packets with moves for id 2. Of these 106 included mp-string and two coincided with other status changes. One side cannot establish causation. LiveCapture already stores inbound GMCP and typed commands. QuietRead.dispatch calls send_package directly, bypassing the typed command tap. The ten-second interval is conditional.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Open. Add and verify outgoing instrumentation, then collect paired evidence during the next session. No private logs in Git.
