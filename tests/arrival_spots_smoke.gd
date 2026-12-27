@@ -133,6 +133,7 @@ func stand_off_stairs() -> void:
 		if subject[3]:
 			var well: Rect2 = WayShape.stairwell_rect(subject[2], view.anchors["exit:" + subject[2]])
 			check(not well.has_point(flat), "teleported into %s (%s %s), the body stands off the way: %s in %s" % [id, subject[1], subject[2], flat, well])
+			check(RoomArea.of(view).holds(at), "teleported into %s, the body stands on its play zone: %s" % [id, flat])
 		else:
 			check(flat.distance_to(Vector2(stands[id]["stand"][0], stands[id]["stand"][1])) < 0.01, "a stand off the way stays where it is: %s" % flat)
 		var again: Vector3 = app.walker.player_spot(id, "")

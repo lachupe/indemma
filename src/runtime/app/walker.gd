@@ -699,9 +699,16 @@ func off_ways(id: String, point: Vector3) -> Vector3:
 	var local: Vector3 = window.placement(id).affine_inverse() * point
 	if not RoomSpots.in_way_well(local, places):
 		return point
-	var moved: Vector3 = window.in_room(id, RoomArea.walked_in(ports.map.catalogue().layout, places, id, local))
+	var moved: Vector3 = window.in_room(id, RoomArea.walked_in(ports.map.catalogue().layout, places, id, local, on_play_zone(id)))
 	moved.y = point.y
 	return moved
+
+func on_play_zone(id: String) -> Callable:
+	var outline: PackedVector2Array = PlayZone.outline_of(PlayZone.of(ports.map.catalogue(), id))
+	if outline.is_empty():
+		return Callable()
+	var area: ActiveArea = ActiveArea.zoned(outline, Vector3.ZERO, 1.0, [])
+	return func(at: Vector2) -> bool: return area.holds(Vector3(at.x, 0.0, -at.y), RoomOccupantsFloor.FEET_RADIUS * FigureFloor.HALF_SHARE)
 
 func cleared_spot(id: String, came_from: String, point: Vector3) -> Vector3:
 	var view: MapRoomView = ports.map.window().view_of(id) if ports.map.window() != null else null
