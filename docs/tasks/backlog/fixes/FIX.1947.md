@@ -1,22 +1,20 @@
 ---
 id: "FIX.1947"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "no whole ceiling under a roof that is gone, counted over all rooms, and 9714 and 9169 by picture"}
 topic_plan: "self"
 fast_check: "the new test of the cure"
 deep_check: "pictures of 9714 and 9169"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "4a96729d65a8", "verdict": "land", "check": ["roofless_ceiling_smoke"], "remaining": "A green landing gate.", "source": "storage/topics/bugfixing-1224b/review-independent-36.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "baking"
-branch: "fix/bugfixing-joint-1227p@81368e9a0b322b86dfcb18dac594feb23973d601"
-worktree: "mume3d-bf-1782"
-stage_note: "package nr0425"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/bugfixing-joint-1227p@81368e9a0b322b86dfcb18dac594feb23973d601", "started": "2026-12-27T01:37:31Z"}
+landed: "28ab10abb2ee 2026-12-27"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "4a96729d65a8", "verdict": "land", "check": ["roofless_ceiling_smoke"], "remaining": "A green landing gate.", "source": "storage/topics/bugfixing-1224b/review-independent-36.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "28ab10abb2ee 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: A green landing gate.; a review of what landed (it judged 4a96729d65a8, the work is 28ab10abb2ee) \u00b7 planned: scenario \u00b7 no whole ceiling under a roof that is gone, counted over all rooms, and 9714 and 9169 by picture"
 ---
 
 # FIX.1947 — Inside a ruin whose roof is gone a whole plank ceiling is drawn (9714, 9169)

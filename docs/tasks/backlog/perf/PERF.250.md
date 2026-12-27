@@ -1,22 +1,21 @@
 ---
 id: "PERF.250"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Performance neighbours"
+owner: "unassigned"
 verification: {"measurement": "On the same bindings compare repeated key lookups and full-list reconstruction count. Keep display and controls identical."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Compare all aim key contexts, release, arguments, unbind and rebinding. Check displayed text and avoid per-refresh entries."
 deep_check: "Compare repeated target bar hint lookups on default bindings and verify the actual target bar on refresh."
-review: {"reviewer": "review250", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "676965594813", "verdict": "land", "check": ["fight_keys_smoke"], "measured": "60 flee key lookups on Arch, list 13917 us and indexed 24 us. All 256 checks passed.", "remaining": "Online laptop effect unmeasured.", "source": "<storage>/topics/runtime-review-1227/review250.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
-stage: "baking"
-branch: "perf/250-target-1227@6769655948"
-worktree: "mume3d-perf250-1227"
-stage_note: "package nr0425"
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf250-1227", "branch": "perf/250-target-1227@6769655948", "started": "2026-12-27T01:18:12Z"}
+landed: "676965594813 2026-12-27"
+landed_work: "676965594813"
+review: {"reviewer": "review250", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "676965594813", "verdict": "land", "check": ["fight_keys_smoke"], "measured": "60 flee key lookups on Arch, list 13917 us and indexed 24 us. All 256 checks passed.", "remaining": "Online laptop effect unmeasured.", "source": "<storage>/topics/runtime-review-1227/review250.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "landed": "676965594813 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Online laptop effect unmeasured. \u00b7 planned: measurement \u00b7 On the same bindings compare repeated key lookups and full-list reconstruction count. Keep display and controls identical."
 ---
 
 # PERF.250 — Resolve the target bar aim and flee key once without rebuilding the bindings list

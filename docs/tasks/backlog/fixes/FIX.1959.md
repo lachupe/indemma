@@ -1,22 +1,21 @@
 ---
 id: "FIX.1959"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Live session bugs"
+owner: "unassigned"
 verification: {"test": "closing_panel_smoke passes: each closing step moves the bar and names itself; every part that writes at the end is asked"}
 topic_plan: "self"
 fast_check: "closing_panel_smoke"
 deep_check: "tools/quit_probe.gd --fast-exit=1 with the map"
-review: {"reviewer": "Independent reviewer (closing line)", "model": "opus", "day": "2026-12-27", "sha": "3b4ac19701", "verdict": "land", "check": ["closing_panel_smoke"], "remaining": "The laptop: the user's next close, its quit: lines within about 5 s and the closing line seen", "source": "subagent report to Live session bugs, 2026-12-27 04:00; first verdict HOLD at a3e35ae923, met by 3b4ac19701", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
-stage: "baking"
-branch: "fix/closing-line-1226@3b4ac19701"
-worktree: "closing-line-1226"
-stage_note: "package nr0425"
-assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live session bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "closing-line-1226", "branch": "fix/closing-line-1226@3b4ac19701", "started": "2026-12-27T03:03:37Z"}
+landed: "6d4df1a08c35 2026-12-27"
+landed_work: "6d4df1a08c35"
+review: {"reviewer": "Independent reviewer (closing line)", "model": "opus", "day": "2026-12-27", "sha": "3b4ac19701", "verdict": "land", "check": ["closing_panel_smoke"], "remaining": "The laptop: the user's next close, its quit: lines within about 5 s and the closing line seen", "source": "subagent report to Live session bugs, 2026-12-27 04:00; first verdict HOLD at a3e35ae923, met by 3b4ac19701", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "landed": "6d4df1a08c35 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: The laptop: the user's next close, its quit: lines within about 5 s and the closing line seen"
 ---
 
 # FIX.1959 — Closing the game takes 25 s with no sign of progress: show a closing line, and end without taking the drawn world apart

@@ -1,22 +1,21 @@
 ---
 id: "PERF.252"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Performance neighbours"
+owner: "unassigned"
 verification: {"measurement": "Check repeated sightings and description queries against original data and signal behavior. Compare work before and after without disk or rendering."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Compare changed signals, labels, aliases, descriptions, record snapshots and update notices on repeat sightings."
 deep_check: "Measure repeated NPC observations and description checks on both held and changed data. Preserve saves and capture behavior."
-review: {"reviewer": "review252", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "45d2a29efedd", "verdict": "land", "check": ["mobs_smoke", "examine_marks_smoke", "mob_notes_smoke", "keeper_card_smoke"], "measured": "200 unchanged sighting comparisons on Arch, JSON 10260 us and direct 30 us. Changed sightings and model removal caused zero further database reads. Save and reload passed.", "remaining": "Online laptop effect unmeasured.", "source": "<storage>/topics/runtime-review-1227/review252.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
-stage: "baking"
-branch: "perf/252-sightings-1227@45d2a29efe"
-worktree: "mume3d-perf252-1227"
-stage_note: "package nr0425"
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf252-1227", "branch": "perf/252-sightings-1227@45d2a29efe", "started": "2026-12-27T01:31:50Z"}
+landed: "db3f371a2c60 2026-12-27"
+landed_work: "45d2a29efedd"
+review: {"reviewer": "review252", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "45d2a29efedd", "verdict": "land", "check": ["mobs_smoke", "examine_marks_smoke", "mob_notes_smoke", "keeper_card_smoke"], "measured": "200 unchanged sighting comparisons on Arch, JSON 10260 us and direct 30 us. Changed sightings and model removal caused zero further database reads. Save and reload passed.", "remaining": "Online laptop effect unmeasured.", "source": "<storage>/topics/runtime-review-1227/review252.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "landed": "db3f371a2c60 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Online laptop effect unmeasured. \u00b7 planned: measurement \u00b7 Check repeated sightings and description queries against original data and signal behavior. Compare work before and after without disk or rendering."
 ---
 
 # PERF.252 — Avoid serializing sightings and rebuilding creature entries during room changes

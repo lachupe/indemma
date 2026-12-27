@@ -1,23 +1,21 @@
 ---
 id: "FEAT.802"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Small fixes"
+owner: "unassigned"
 verification: {"scenario": "wizard completes MUME create flow with output/input fallback and refreshes list"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "account_screen_smoke"
 deep_check: "rented.sh gate"
-review: {"reviewer": "indemma-reviewer-medium (2dd007e7-6a2c-4dea-b3f4-b9fc69ac8fc3)", "model": "inherit", "day": "2026-12-27", "sha": "c3c7d57f742e", "verdict": "land", "check": ["char_create_wizard_smoke", "account_screen_smoke", "account_profiles_smoke", "profiles_smoke"], "source": "storage/small-fixes-1225/review-802-final.md (identical tree to 3b3efa7e78; commit-message-only Duplicate-touched trailer added)", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["Small fixes"]
-stage: "baking"
-branch: "feat/802-char-create-wizard-1226@c3c7d57f742e"
-worktree: "mume3d-char-create-802"
-stage_note: "package nr0425"
-assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-char-create-802", "branch": "feat/802-char-create-wizard-1226@c3c7d57f742e", "started": "2026-12-27T00:18:11Z"}
+landed: "c3c7d57f742e 2026-12-27"
+landed_work: "c3c7d57f742e"
+review: {"reviewer": "indemma-reviewer-medium (2dd007e7-6a2c-4dea-b3f4-b9fc69ac8fc3)", "model": "inherit", "day": "2026-12-27", "sha": "c3c7d57f742e", "verdict": "land", "check": ["char_create_wizard_smoke", "account_screen_smoke", "account_profiles_smoke", "profiles_smoke"], "source": "storage/small-fixes-1225/review-802-final.md (identical tree to 3b3efa7e78; commit-message-only Duplicate-touched trailer added)", "topic": {}, "recorded_by": "unregistered", "landed": "c3c7d57f742e 2026-12-27"}
+closed: "2026-12-27"
 ---
 
 # FEAT.802 — MUME character-creation wizard driven by interactive create dialog

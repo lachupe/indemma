@@ -1,23 +1,21 @@
 ---
 id: "FIX.1954"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Small fixes"
+owner: "unassigned"
 verification: {"test": "tests/test_guide_keys.py and guide_smoke pass; all 3 slides use wizard mascot"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/test_guide_keys.py"
 deep_check: "rented.sh gate --landing"
-review: {"reviewer": "indemma-reviewer (ed06b883-46cd-4b73-aff9-82e93afa3aa8)", "model": "inherit", "day": "2026-12-26", "sha": "8760c718068c", "verdict": "land", "check": ["guide_smoke"], "source": "storage/small-fixes-1225/review-guide-mascot.md", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["Small fixes"]
-stage: "baking"
-branch: "fix/guide-old-mascot-1226@8760c71806"
-worktree: "mume3d-guide-mascot"
-stage_note: "package nr0425"
-assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-guide-mascot", "branch": "fix/guide-old-mascot-1226@8760c71806", "started": "2026-12-26T21:45:54Z"}
+landed: "8760c718068c 2026-12-27"
+landed_work: "8760c718068c"
+review: {"reviewer": "indemma-reviewer (ed06b883-46cd-4b73-aff9-82e93afa3aa8)", "model": "inherit", "day": "2026-12-26", "sha": "8760c718068c", "verdict": "land", "check": ["guide_smoke"], "source": "storage/small-fixes-1225/review-guide-mascot.md", "topic": {}, "recorded_by": "unregistered", "landed": "8760c718068c 2026-12-27"}
+closed: "2026-12-27"
 ---
 
 # FIX.1954 — Guide: replace old hobbit mascot on leave_it_behind, how_the_world_is_drawn, and help_the_map_grow

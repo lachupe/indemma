@@ -1,22 +1,20 @@
 ---
 id: "FIX.1958"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "no lava point above its room's lava level, counted over all lava rooms, and 116587 and 96690 by picture"}
 topic_plan: "self"
 fast_check: "the new test of the cure"
 deep_check: "pictures of 116587, 96690, 116597"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "be169b71ccfb", "verdict": "land", "check": ["lava_smoke"], "remaining": "Rerun lava_smoke without 1937.", "source": "storage/topics/bugfixing-1224b/review-independent-38.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "baking"
-branch: "fix/bugfixing-joint-1227p@81368e9a0b322b86dfcb18dac594feb23973d601"
-worktree: "mume3d-bf-935"
-stage_note: "package nr0425"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/bugfixing-joint-1227p@81368e9a0b322b86dfcb18dac594feb23973d601", "started": "2026-12-27T01:37:41Z"}
+landed: "28ab10abb2ee 2026-12-27"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "be169b71ccfb", "verdict": "land", "check": ["lava_smoke"], "remaining": "Rerun lava_smoke without 1937.", "source": "storage/topics/bugfixing-1224b/review-independent-38.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "28ab10abb2ee 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Rerun lava_smoke without 1937.; a review of what landed (it judged be169b71ccfb, the work is 28ab10abb2ee) \u00b7 planned: scenario \u00b7 no lava point above its room's lava level, counted over all lava rooms, and 116587 and 96690 by picture"
 ---
 
 # FIX.1958 — Moria: the lava climbs the stairs of a lava room and shows between the steps (116587, 96690, 116597)

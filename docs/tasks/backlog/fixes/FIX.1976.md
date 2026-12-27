@@ -1,22 +1,21 @@
 ---
 id: "FIX.1976"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Live session bugs"
+owner: "unassigned"
 verification: {"test": "input_layer_smoke passes: no play key acts on the login screen, the same keys act once a character is in"}
 topic_plan: "self"
 fast_check: "input_layer_smoke"
 deep_check: "the user presses I on the login screen"
-review: {"reviewer": "Independent reviewer (step work and login keys)", "model": "opus", "day": "2026-12-27", "sha": "9a546e694b", "verdict": "land", "check": ["input_layer_smoke"], "remaining": "The user presses I on the login screen", "source": "subagent reports to Live session bugs, 2026-12-27: HOLD at 644f3f2228 and at b06f033647; the reviewer said the hold is met by blocking an empty command before play, with a release: check and a green gate, which 9a546e694b has", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
-stage: "baking"
-branch: "fix/login-keys-1227@9a546e694b"
-worktree: "login-keys-1227"
-stage_note: "package nr0425"
-assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live session bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "login-keys-1227", "branch": "fix/login-keys-1227@9a546e694b", "started": "2026-12-27T03:03:44Z"}
+landed: "86eef316057f 2026-12-27"
+landed_work: "86eef316057f"
+review: {"reviewer": "Independent reviewer (step work and login keys)", "model": "opus", "day": "2026-12-27", "sha": "9a546e694b", "verdict": "land", "check": ["input_layer_smoke"], "remaining": "The user presses I on the login screen", "source": "subagent reports to Live session bugs, 2026-12-27: HOLD at 644f3f2228 and at b06f033647; the reviewer said the hold is met by blocking an empty command before play, with a release: check and a green gate, which 9a546e694b has", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "landed": "86eef316057f 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: The user presses I on the login screen"
 ---
 
 # FIX.1976 — Play keys act on the login screen: I opens the inventory while no text field has the caret
