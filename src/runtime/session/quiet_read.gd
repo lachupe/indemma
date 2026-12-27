@@ -212,7 +212,7 @@ func dispatch(request: Dictionary, already_accepted: bool) -> bool:
 	var id: String = ("sheet-" if marked else ID_PREFIX) + Crypto.new().generate_random_bytes(12).hex_encode()
 	var payload: Dictionary = {"id": id, "text": text}
 	var limited: bool = bool(request["auto"]) and instant_read(text)
-	if limited:
+	if quiet >= 3 and bool(request["auto"]):
 		payload["auto"] = true
 	out = {"id": id, "text": text, "on_reply": request["on_reply"], "at": now(), "request": request, "sending": true}
 	if marked:

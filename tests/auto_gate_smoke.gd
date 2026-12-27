@@ -195,6 +195,7 @@ func the_reads() -> void:
 	t += 6.0
 	reads.tick()
 	check(packages.size() == 5 and (packages[4][1] as Dictionary).get("text") == "info MMXP", "and goes after the quiet")
+	link.feed([[Protocol.MMAPPER_INPUT_REPLY, {"id": reads.out["id"], "text": "info MMXP", "status": "done", "lines": []}]])
 	t += 6.0
 	reads.quiet = 3
 	fight = true
