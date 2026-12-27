@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "1cb99d09-4418-5005-b37b-87790bdf2f35"
 verification: {"test": "the LineTagger C++ test: rows of a wrapped message join without an empty line"}
 topic_plan: "self"
 fast_check: "the LineTagger C++ test"
 deep_check: "the library's whole test suite"
+implementers: ["1cb99d09-4418-5005-b37b-87790bdf2f35"]
+stage: "in-progress"
+branch: "fix/wrapped-speech-1227"
+worktree: "indemma-libs-wrapped"
+assignment: {"session": "1cb99d09-4418-5005-b37b-87790bdf2f35", "name": "1cb99d09-4418-5005-b37b-87790bdf2f35", "machine": "archalpha", "worktree": "indemma-libs-wrapped", "branch": "fix/wrapped-speech-1227", "started": "2026-12-27T12:52:26Z"}
 ---
 
 # FIX.2079 — A tell or other speech MUME wraps shows an empty line between its rows
