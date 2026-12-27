@@ -465,6 +465,8 @@ stop_store_upload() {
 }
 start_store_upload() {
   (( ! dry )) || return 0
+  mapfile -t _old_ulogs < <(ls -1t "$common"/store-upload-*.log 2>/dev/null | tail -n +11)
+  (( ${#_old_ulogs[@]} == 0 )) || rm -f -- "${_old_ulogs[@]}"
   store_upload_log="$common/store-upload-${branch//\//-}-$$.log"
   setsid bash -c 'tools/store.sh upload-world' > "$store_upload_log" 2>&1 < /dev/null 8>&- 9>&- &
   store_upload_pid=$!
@@ -474,7 +476,16 @@ start_store_upload() {
 }
 wait_store_upload() {
   [[ -n "$store_upload_pid" ]] || return 0
-  local rc=0 elapsed=0
+  local rc=0 elapsed=0 limit="${STORE_UPLOAD_TIMEOUT:-1800}"
+  while kill -0 "$store_upload_pid" 2>/dev/null; do
+    elapsed=$(( EPOCHSECONDS - store_upload_started ))
+    if (( elapsed >= limit )); then
+      stop_store_upload
+      note "store upload TIMED OUT after ${elapsed}s (limit ${limit}s, log $store_upload_log); stopping" >&2
+      return 1
+    fi
+    sleep 0.2
+  done
   wait "$store_upload_pid" || rc=$?
   elapsed=$(( EPOCHSECONDS - store_upload_started ))
   store_upload_pid=""
@@ -485,10 +496,22 @@ wait_store_upload() {
   note "store upload finished in ${elapsed}s"
   return 0
 }
+world_commit_changed() {
+  python3 - "$1" <<'PY' 2>/dev/null
+import json, subprocess, sys
+def w(rev):
+    r = subprocess.run(["git", "show", f"{rev}:data/store.json"], capture_output=True, text=True)
+    if r.returncode != 0:
+        return ""
+    return ((json.loads(r.stdout).get("packs") or {}).get("world") or {}).get("commit") or ""
+base_w, head_w = w(sys.argv[1]), w("HEAD")
+sys.exit(0 if head_w and head_w != base_w else 1)
+PY
+}
 verify_store_record() {
   [[ -f tools/store_check.py && -f data/store.json ]] || return 0
   local extra=()
-  if (( store_upload_ran )) || git diff --name-only "$base"...HEAD -- data/store.json 2>/dev/null | grep -qx 'data/store.json'; then
+  if (( store_upload_ran )) || world_commit_changed "$base"; then
     extra=(--strict-world)
   fi
   python3 tools/store_check.py verify-record "${extra[@]}" 8>&- 9>&-
@@ -774,7 +797,7 @@ for round in 1 2 3; do
   fi
 
   if [[ -z "$store_upload_pid" ]] && (( ! dry )) && [[ -f tools/store_check.py && -f data/store.json ]] \
-      && git diff --name-only "$base"...HEAD -- data/store.json 2>/dev/null | grep -qx 'data/store.json' \
+      && world_commit_changed "$base" \
       && ! python3 tools/store_check.py verify-record --strict-world --quiet 8>&- 9>&-; then
     start_store_upload
   fi

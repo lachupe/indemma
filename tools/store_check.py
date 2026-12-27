@@ -1557,17 +1557,15 @@ def push(root=ROOT, take_mine=False, keep_store=False, big=False, message=None, 
         if stage_only:
             commit, replaced = store_upload.stage_world(sys.modules[__name__], repo, root, world, msg)
             sent['world'] = world.entry(commit)
-            head = git(repo, 'rev-parse', '-q', '--verify', 'HEAD', check=False).stdout.strip()
-            store_upload.save_staged(sys.modules[__name__], repo, commit, replaced, head)
-            print(f'world    {world.store} staged locally at {commit[:12]} (ref {store_upload.STAGED_REF})')
+            store_upload.save_staged(sys.modules[__name__], repo, commit, replaced)
+            print(f'world    {world.store} staged locally at {commit[:12]} (ref {store_upload.staged_ref(commit)})')
         else:
             commit = send_world(repo, root, world, msg)
             sent['world'] = world.entry(commit)
             print(f'world    {world.store} -> branch {WORLD_BRANCH} at {commit[:12]} (force-pushed: the one bake the branch holds)')
-    if not stage_only:
-        if git(repo, 'rev-parse', '-q', '--verify', 'HEAD', check=False).returncode == 0:
-            send(repo)
-        verify_sent(repo, sent)
+    if git(repo, 'rev-parse', '-q', '--verify', 'HEAD', check=False).returncode == 0:
+        send(repo)
+    verify_sent(repo, {k: v for k, v in sent.items() if k != 'world'} if stage_only else sent)
     write_record(root, repo, sent)
     return 0
 

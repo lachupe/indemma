@@ -70,7 +70,7 @@ class StoreStageAndUpload(unittest.TestCase):
         rec = store_check.load_record(self.a.root)
         staged_world = rec['packs']['world']['commit']
         self.assertEqual(rec['commit'], staged_main)
-        self.assertEqual(store_check.git(self.a.repo, 'rev-parse', store_upload.STAGED_REF).stdout.strip(), staged_world)
+        self.assertEqual(store_check.git(self.a.repo, 'rev-parse', store_upload.staged_ref(staged_world)).stdout.strip(), staged_world)
         self.assertEqual(store_upload.verify_record(store_check, root=self.a.root, repo=self.a.repo, strict_world=True, quiet=True), 1)
 
         store_check.git(self.a.repo, 'prune', '--expire=now')
@@ -82,24 +82,25 @@ class StoreStageAndUpload(unittest.TestCase):
         self.assertEqual(store_check.origin_head(self.a.repo, store_check.WORLD_BRANCH), staged_world)
         self.assertEqual(store_check.origin_head(self.a.repo, store_check.WORLD_PREV_BRANCH), v1_commit)
         self.assertEqual(store_check.origin_head(self.a.repo, store_check.BRANCH), staged_main)
-        self.assertNotEqual(store_check.git(self.a.repo, 'rev-parse', '-q', '--verify', store_upload.STAGED_REF, check=False).returncode, 0)
+        self.assertNotEqual(store_check.git(self.a.repo, 'rev-parse', '-q', '--verify', store_upload.staged_ref(staged_world), check=False).returncode, 0)
 
         code2, stop2, out2 = self.a.call(lambda r: store_upload.upload_world(store_check, root=r))
         self.assertEqual(code2, 0, stop2)
         self.assertIn('already on origin', out2)
 
-    def test_fallback_rebuild_when_staged_commit_pruned(self):
-        self._write_world(self.a, 'rebuild')
+    def test_missing_staged_commit_stops_and_expired_refs_are_dropped(self):
+        self._write_world(self.a, 'missing')
         code, stop, _ = self.a.call(store_check.push, only=['world'], stage_only=True)
         self.assertEqual(code, 0, stop)
         old_commit = store_check.load_record(self.a.root)['packs']['world']['commit']
-        store_check.git(self.a.repo, 'update-ref', '-d', store_upload.STAGED_REF)
+        self.assertEqual(store_upload.expire_staged_refs(store_check, self.a.repo, max_age=0, now=time.time() + 10), 1)
+        self.assertNotEqual(store_check.git(self.a.repo, 'rev-parse', '-q', '--verify', store_upload.staged_ref(old_commit), check=False).returncode, 0)
         store_check.git(self.a.repo, 'prune', '--expire=now')
         self.assertFalse(store_check.has_commit(self.a.repo, old_commit))
 
         code, stop, _ = self.a.call(lambda r: store_upload.upload_world(store_check, root=r))
-        self.assertEqual(code, 0, stop)
-        self.assertEqual(store_upload.verify_record(store_check, root=self.a.root, repo=self.a.repo, strict_world=True), 0)
+        self.assertEqual(code, 'stop')
+        self.assertIn('missing', stop)
 
     def test_concurrent_upload_waits_for_lock_then_finds_commits_on_origin(self):
         self._write_world(self.a, 'locktest')
@@ -188,8 +189,9 @@ class LandParallelUpload(unittest.TestCase):
                          'if [[ "${GATE_PHASE:-}" != before ]]; then\n'
                          '  [[ -n "${GATE_MARKER:-}" ]] && echo "gate_start" >> "$GATE_MARKER"\n'
                          '  sleep "${GATE_SLEEP:-0}"\n'
+                         '  exit "${GATE_EXIT:-0}"\n'
                          'fi\n'
-                         'exit "${GATE_EXIT:-0}"\n')
+                         'exit 0\n')
         self._write_stub('bake/needs.py',
                          'import os, sys\n'
                          'if os.path.exists("data/world/.baked"):\n'
@@ -343,11 +345,136 @@ class LandParallelUpload(unittest.TestCase):
         self._git(self.branch_wt, 'add', 'data/store.json')
         self._git(self.branch_wt, 'commit', '-q', '-m', 'bogus world commit')
         (Path(self.branch_wt) / 'data' / 'world' / '.baked').write_text('', encoding='utf-8')
+        for name in ('height_fine.bin', 'manifest.json'):
+            src = Path(self.main_wt) / 'data' / 'world' / name
+            (Path(self.branch_wt) / 'data' / 'world' / name).write_bytes(src.read_bytes())
         _write_hook(self.bare_store, 'exit 1')
         try:
             r = subprocess.run(['bash', 'tools/land.sh', '--session=Test', '--no-tests'],
                                cwd=self.branch_wt, env=self._env(), capture_output=True, text=True, timeout=60)
             self.assertNotEqual(r.returncode, 0)
+            self.assertIn('FAILED', r.stdout + r.stderr)
+            self.assertIn('000000000000', r.stdout + r.stderr)
+            self.assertEqual(self._main_head(), before_main)
+        finally:
+            _clear_hook(self.bare_store)
+
+    def _run_chain_A(self, resume_args):
+        before_main = self._main_head()
+        branch_b = os.path.join(self.tmp, 'wt_b')
+        self._git(self.main_wt, 'worktree', 'add', '-q', '-b', 'feat/other', branch_b, 'main')
+        (Path(branch_b) / 'other.txt').write_text('b\n', encoding='utf-8')
+        self._git(branch_b, 'add', 'other.txt')
+        self._git(branch_b, 'commit', '-q', '-m', 'other change\n\nChangelog: none')
+
+        _write_hook(self.bare_store, 'exit 1')
+        try:
+            r_a1 = subprocess.run(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'],
+                                  cwd=self.branch_wt, env=self._env(), capture_output=True, text=True, timeout=60)
+            self.assertNotEqual(r_a1.returncode, 0)
+        finally:
+            _clear_hook(self.bare_store)
+
+        old_ts = time.time() - 7200
+        for root_d, _dirs, files in os.walk(os.path.join(self.store_wt, '.git', 'objects')):
+            for fn in files:
+                os.utime(os.path.join(root_d, fn), (old_ts, old_ts))
+
+        (Path(branch_b) / 'bake' / 'release.sh').write_text(
+            '#!/usr/bin/env bash\nset -e\n'
+            'mkdir -p data/world\n'
+            'echo "world-vB" > data/world/height_fine.bin\n'
+            'python3 -c \'import hashlib, json; h=hashlib.sha256(open("data/world/height_fine.bin","rb").read()).hexdigest(); '
+            'open("data/world/world.json","w").write(json.dumps({"height_fine":{"sha256":h}})); '
+            'open("data/world/manifest.json","w").write(json.dumps({"tag":"vB"}))\'\n'
+            'touch data/world/.baked\n'
+            'tools/store.sh push ${RELEASE_PUSH_ARGS:-}\n', encoding='utf-8')
+        (Path(branch_b) / 'bake' / 'release.sh').chmod(0o755)
+        self._git(branch_b, 'add', 'bake/release.sh')
+        self._git(branch_b, 'commit', '-q', '-m', 'world B\n\nChangelog: none')
+
+        r_b = subprocess.run(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'],
+                             cwd=branch_b, env=self._env(GATE_EXIT='1', GATE_SLEEP='0.5'), capture_output=True, text=True, timeout=60)
+        self.assertNotEqual(r_b.returncode, 0)
+        time.sleep(1.1)
+
+        r_a2 = subprocess.run(['bash', 'tools/land.sh', '--session=Test', *resume_args],
+                              cwd=self.branch_wt, env=self._env(), capture_output=True, text=True, timeout=60)
+        main_head = self._main_head()
+        self.assertEqual(r_a2.returncode, 0, r_a2.stdout + r_a2.stderr)
+        self.assertNotEqual(main_head, before_main)
+        committed = json.loads(subprocess.run(
+            ['git', '-C', self.bare_code, 'show', f'{main_head}:data/store.json'],
+            capture_output=True, text=True, check=True).stdout)
+        want_world = committed['packs']['world']['commit']
+        self.assertEqual(store_check.origin_head(self.store_wt, store_check.WORLD_BRANCH), want_world,
+                         'main names a world commit that origin does not hold')
+        status = subprocess.run(['git', '-C', self.branch_wt, 'status', '--porcelain'],
+                                capture_output=True, text=True, check=True).stdout
+        self.assertEqual(status.strip(), '')
+
+    def test_fault_A_chain_with_gate(self):
+        self._run_chain_A(['--gate', '--bake'])
+
+    def test_fault_A_chain_with_no_tests(self):
+        self._run_chain_A(['--no-tests'])
+
+    def test_fault_B_diverged_store_main_lands(self):
+        other_store = os.path.join(self.tmp, 'other_store')
+        self._git(self.tmp, 'clone', '-q', self.bare_store, other_store)
+        self._git(other_store, 'checkout', '-q', '-B', 'main', 'origin/main')
+        self._git(other_store, 'config', 'user.email', 'lachupe@gmail.com')
+        self._git(other_store, 'config', 'user.name', 'Other')
+        (Path(other_store) / 'other_machine.txt').write_text('from other\n', encoding='utf-8')
+        self._git(other_store, 'add', 'other_machine.txt')
+        self._git(other_store, 'commit', '-q', '-m', 'other machine commit')
+        self._git(other_store, 'push', '-q', 'origin', 'main')
+
+        (Path(self.store_wt) / 'local_store.txt').write_text('from local\n', encoding='utf-8')
+        self._git(self.store_wt, 'add', 'local_store.txt')
+        self._git(self.store_wt, 'commit', '-q', '-m', 'local store commit')
+
+        before_main = self._main_head()
+        r = subprocess.run(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'],
+                           cwd=self.branch_wt, env=self._env(), capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        main_head = self._main_head()
+        self.assertNotEqual(main_head, before_main)
+        committed = json.loads(subprocess.run(
+            ['git', '-C', self.bare_code, 'show', f'{main_head}:data/store.json'],
+            capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(store_check.origin_head(self.store_wt, store_check.BRANCH), committed['commit'])
+        self.assertEqual(store_check.origin_head(self.store_wt, store_check.WORLD_BRANCH), committed['packs']['world']['commit'])
+
+    def test_missing_staged_commit_stops_with_clear_line(self):
+        before_main = self._main_head()
+        _write_hook(self.bare_store, 'exit 1')
+        try:
+            r1 = subprocess.run(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'],
+                                cwd=self.branch_wt, env=self._env(), capture_output=True, text=True, timeout=60)
+            self.assertNotEqual(r1.returncode, 0)
+        finally:
+            _clear_hook(self.bare_store)
+        refs = subprocess.run(['git', '-C', self.store_wt, 'for-each-ref', '--format=%(refname)', 'refs/indemma/'],
+                              capture_output=True, text=True, check=True).stdout.splitlines()
+        for ref in refs:
+            self._git(self.store_wt, 'update-ref', '-d', ref)
+        self._git(self.store_wt, 'prune', '--expire=now')
+        r2 = subprocess.run(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'],
+                            cwd=self.branch_wt, env=self._env(), capture_output=True, text=True, timeout=60)
+        self.assertNotEqual(r2.returncode, 0)
+        self.assertEqual(self._main_head(), before_main)
+        self.assertIn('missing', r2.stdout + r2.stderr)
+
+    def test_upload_timeout_stops_landing(self):
+        before_main = self._main_head()
+        _write_hook(self.bare_store, 'sleep 10')
+        try:
+            r = subprocess.run(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'],
+                               cwd=self.branch_wt, env=self._env(STORE_UPLOAD_TIMEOUT='1', GATE_SLEEP='0'),
+                               capture_output=True, text=True, timeout=30)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn('TIMED OUT', r.stdout + r.stderr)
             self.assertEqual(self._main_head(), before_main)
         finally:
             _clear_hook(self.bare_store)
