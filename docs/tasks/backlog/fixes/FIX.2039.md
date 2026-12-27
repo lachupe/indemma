@@ -15,7 +15,7 @@ branch: "fix/side-heights-1227"
 worktree: "mume3d"
 assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/side-heights-1227", "started": "2026-12-27T16:04:22Z"}
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop", "claude-sonnet-5-6 session"]
-review: {"reviewer": "claude-opus subagent", "model": "claude-opus", "day": "2026-12-27", "sha": "1e0231423ee1", "verdict": "land", "check": ["test_feature_way.py"], "remaining": "101673 north and 5521 west still read wrong by the word rule (no sides sense); drop_said() looks only at compass words before the phrase; terrain_facts.py and landform_facts.py keep their own word lists", "source": "fresh subagent review a8b61107a2459c979, HOLD at 9c2b25732d then LAND at 1e0231423e, 2026-12-27", "topic": {}, "recorded_by": "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0"}
+review: {"reviewer": "claude-opus subagent", "model": "claude-opus", "day": "2026-12-27", "sha": "0c31dec11ad2", "verdict": "land", "check": ["test_feature_way.py", "test_land_features.py"], "remaining": "101673 north, 5521 west, 14150 west and 117822 north; terrain_facts.py and landform_facts.py keep their own word lists", "source": "fresh subagent review a28d96fe1749b8276, 2026-12-27", "topic": {}, "recorded_by": "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0"}
 ---
 
 # FIX.2039 — The feature catalogue guesses up or down from its own word lists: at least 39 walls go against the sides reading
@@ -80,3 +80,15 @@ fix/side-heights-1227 @ 1e0231423e: tests and landing gate passed on the rented 
 ## Note 2026-12-27
 
 fix/side-heights-1227 @ 0c31dec11a: review LAND. Open: 101673 north, 5521 west, 14150 west (far valley, nothing drawn), 117822 north drawn down as on 1227h. Not landed.
+
+## Independent review 2026-12-27 · 0c31dec11ad2 · claude-opus subagent
+
+- reviewer: claude-opus subagent
+- model: claude-opus
+- day: 2026-12-27
+- sha: 0c31dec11ad2
+- verdict: land
+- check: test_feature_way.py, test_land_features.py
+- remaining: 101673 north, 5521 west, 14150 west and 117822 north; terrain_facts.py and landform_facts.py keep their own word lists
+- source: fresh subagent review a28d96fe1749b8276, 2026-12-27
+- recorded_by: a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0
