@@ -5,12 +5,16 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit refix 1227"
 request_id: "929c3dc503faa04cfcc28707ad1d40f5"
 requested_at: "2026-10-31T12:23:32Z"
 landed: "0b5f16233bb8 2026-12-19"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "mapedit refix 1227"]
 review: {"reviewer": "refix-reviewer-1227b", "model": "opus", "day": "2026-12-27", "sha": "448a7147b0", "verdict": "hold", "remaining": "picture 108350 after a bake; corpses wait on prop:skeleton-animal-lying", "source": "<storage>/verify-queue/refix-1227/review-opus-1227b.md", "landed": "0b5f16233bb8 2026-12-19", "holders": ["refix-reviewer-1227b"], "topic": {}, "recorded_by": "e01a0d35-53a7-47bd-8a75-b9555a131ccf"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "mapedit refix 1227"]
+stage: "in-progress"
+branch: "claude/mapedit-refix-check-1227-326b7a"
+worktree: "mapedit-refix-check-1227-326b7a"
+assignment: {"session": "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "name": "mapedit refix 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-refix-check-1227-326b7a", "branch": "claude/mapedit-refix-check-1227-326b7a", "started": "2026-12-27T02:55:54Z"}
 ---
 
 # MAPEDIT.198 — The room description literally says- LITTERED with decaying corpses of animals and bones etc. We hav
