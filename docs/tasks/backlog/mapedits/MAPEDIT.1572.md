@@ -115,7 +115,8 @@ _Read at intake on 2026-12-27 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Ingrove stands one cell south of where it does at room 9545 ("1s of me"), checked against the map's exits and cells.
+- The record holds a before/after table per moved cell, and the whole village is inspected after the move.
 
 ## Processing and acceptance
 

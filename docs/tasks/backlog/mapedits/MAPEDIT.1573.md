@@ -112,7 +112,8 @@ _Read at intake on 2026-12-27 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Seen from outside at 9548, the settlement's log wall has no see-through gaps.
+- The same wall rule holds for every wall built this way; doors and openings stay open.
 
 ## Processing and acceptance
 

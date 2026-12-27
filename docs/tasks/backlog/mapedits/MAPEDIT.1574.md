@@ -114,7 +114,8 @@ _Read at intake on 2026-12-27 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The floor of 9560 Fine Stables reads as a stable floor with visible detail, at low graphics too.
+- The same floor rule holds for other rooms that draw this surface.
 
 ## Processing and acceptance
 

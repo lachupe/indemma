@@ -189,7 +189,8 @@ Ingrove house panels show old surfaces and gaps.
 
 ## Acceptance
 
-Check both sides at 9547 and 9569 against the intended timber kit. Verify solid coverage without hiding doors or windows.
+- At 9547 and 9569, both sides of the house panels show the intended timber kit.
+- Coverage is solid, with no holes, and no door or window is hidden.
 
 ## Validation
 
