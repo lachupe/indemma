@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell arrivals"
 requests: ["ffba2092f042eb607751c985b801a8b6"]
 verification: {"scenario": "Walk both directions along the long axis to the same clear stop. Cross 114373 on the direct line between 8039 and 114372."}
 topic_plan: "self"
 fast_check: "tests/walk_ground_smoke.gd"
 deep_check: "tests/house_door_point_smoke.gd and a two-way crossing of 114373, 101335 and 34361"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell arrivals"]
+stage: "in-progress"
+branch: "feat/rivendell-finish-walk-1227"
+worktree: "mume3d-rivendell-finish-walk-1227"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell arrivals", "machine": "archalpha", "worktree": "mume3d-rivendell-finish-walk-1227", "branch": "feat/rivendell-finish-walk-1227", "started": "2026-12-27T01:05:53Z"}
 ---
 
 # FIX.1990 — Shared arrivals in long rooms and a direct crossing in Rivendell courtyard 114373
