@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing laptop"
 verification: {"measurement": "holes in the rock over a door counted over the whole map are 0 or named, 116613 north among the cured"}
 topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate and a picture after the change"
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+stage: "in-progress"
+branch: "fix/wall-gaps-1227"
+worktree: "mume3d"
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/wall-gaps-1227", "started": "2026-12-27T08:13:56Z"}
 ---
 
 # FIX.2034 — 116613 north: a hole in the cave rock above the door shows the ceiling of the built room beyond
