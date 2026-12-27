@@ -2,6 +2,7 @@
 Discovery (the bake knows every exit)."""
 from __future__ import annotations
 
+from bake.room_rules.room_facts import death_kind
 from bake.shared import exit_rule, keys as keys_mod, map_seed
 from bake.room_rules.room_facts.reads import Tracked, TrackedCells, room_token, touch, unread
 
@@ -128,8 +129,11 @@ class Catalogue:
     def deathtrap(self, rid):
         return "DEATHTRAP" in self.rooms.get(rid, {}).get("fields", {}).get("loadflag", [])
 
+    def undrawn(self, rid):
+        return self.deathtrap(rid) and death_kind.undrawn(True, self.name(rid), self.field(rid, "description"))
+
     def drawn(self, rid):
-        return rid in self.rooms and not self.deathtrap(rid)
+        return rid in self.rooms and not self.undrawn(rid)
 
     def room_of_key(self, key, own=False):
         if self._lazy:

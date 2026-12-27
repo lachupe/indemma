@@ -46,7 +46,7 @@ def build(catalogue, lrooms, rfacts, storey_sections, land_sections, map_path):
     deathtraps, fall_cells, sea_rooms, waded = [], [], [], []
     for rid in surface_ids:
         rf = rfacts[rid]
-        if rf.get("deathtrap"):
+        if rf.get("undrawn"):
             deathtraps.append(rid)
             if lrooms[rid].get("fall_cell"):
                 fall_cells.append(rid)
