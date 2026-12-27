@@ -357,7 +357,7 @@ func rescuable() -> Array[Dictionary]:
 	if facts != null and int(facts.requires([{"skill": "rescue"}])["answer"]) == ActionFacts.NO:
 		return found
 	for one: Dictionary in fought_now():
-		if group.members.has(int(one["id"])):
+		if group.members.has(int(one["id"])) and not bool(one["against_player"]):
 			found.append(one)
 	return found
 

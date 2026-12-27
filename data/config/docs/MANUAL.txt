@@ -354,7 +354,7 @@ as an action is: some packages come that fast in a fight.
   another room by its id (`#quick -room ID LABEL=COMMAND`, an id as `#goto` takes it; a file always holds the id).
   `#quick -mob WORD LABEL=COMMAND` shows while a mob with that word in its name is in the room, `#quick -item WORD
   LABEL=COMMAND` while a thing with that word lies on the ground. `-pri N` works as for the others; `-char` saves for
-  this character alone. At most six quick buttons show at once, saved or not, the higher priority first.
+  this character alone. At most six quick buttons show at once, saved or not; they stand in the order of their numbers, and the priority says which stay.
 - `#unquick -room LABEL` (or `-mob WORD`, `-item WORD`) removes a saved one. Some rooms have a button as shipped
   (`config/system/places.txt`): removing one switches it off with a line that has no command, `#quick -room ID LABEL=`.
   Your own line with the same room and label wins over the shipped one. `#quick` alone lists them all.

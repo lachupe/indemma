@@ -647,8 +647,6 @@ func blow_side(chars: RoomChars, attacker: int, defender: int, with_player: bool
 		return SIDE_DEALS
 	return ""
 
-## Whether someone in the room is fighting the figure `occupant`: Room.Chars' `fighting` naming it, by id or by
-## name, or `buffer` (whom the player's opponent is on, Char.Vitals) being its name.
 static func being_fought(chars: RoomChars, occupant: int, buffer: String = "") -> bool:
 	if chars == null or not chars.occupants.has(occupant):
 		return false
@@ -656,14 +654,20 @@ static func being_fought(chars: RoomChars, occupant: int, buffer: String = "") -
 	if not named.is_empty() and RoomChars.bare_name({"name": buffer}).to_lower() == named:
 		return true
 	for id: int in chars.order:
-		if id == occupant or not chars.occupants.has(id):
-			continue
-		var target: Variant = chars.occupants[id].get("fighting")
-		if (target is float or target is int) and int(target) == occupant:
-			return true
-		if target is String and not named.is_empty() and RoomChars.bare_name({"name": target}).to_lower() == named:
+		if id != occupant and chars.occupants.has(id) and fights(chars, id, occupant):
 			return true
 	return false
+
+static func fights(chars: RoomChars, striker: int, struck: int) -> bool:
+	var target: Variant = chars.occupants[striker].get("fighting")
+	if target is float or target is int:
+		return int(target) == struck
+	var named: String = RoomChars.bare_name(chars.occupants[struck]).to_lower()
+	return target is String and not named.is_empty() and RoomChars.bare_name({"name": target}).to_lower() == named
+
+func against_player(chars: RoomChars, occupant: int, own: Dictionary[int, int]) -> bool:
+	return chars.order.any(func(id: int) -> bool: return id != occupant and chars.occupants.has(id) and not own.has(id) \
+			and RoomChars.is_player(chars.occupants[id]) and (fights(chars, id, occupant) or fights(chars, occupant, id)))
 
 func endangered(chars: RoomChars, buffer: String = "") -> Array[Dictionary]:
 	var none: Array[Dictionary] = []
@@ -676,6 +680,7 @@ func fought(chars: RoomChars, buffer: String = "") -> Array[Dictionary]:
 	if chars == null:
 		return found
 	var all: Dictionary[int, Dictionary] = figures(chars)
+	var own: Dictionary[int, int] = own_figures(chars)
 	var held: String = RoomChars.bare_name({"name": buffer}).to_lower()
 	var place: int = 0
 	for id: int in all:
@@ -694,7 +699,7 @@ func fought(chars: RoomChars, buffer: String = "") -> Array[Dictionary]:
 			continue
 		var on_it: bool = not held.is_empty() and RoomChars.bare_name(chars.occupants[occupant]).to_lower() == held
 		found.append({"id": id, "occupant": occupant, "rank": rank, "title": RoomChars.title(member), "word": word,
-			"attacked": attacked, "key": [0 if attacked else 1, -rank, 1 if bool(figure["follower"]) else 0, 0 if on_it else 1, place]})
+			"attacked": attacked, "against_player": against_player(chars, occupant, own), "key": [0 if attacked else 1, -rank, 1 if bool(figure["follower"]) else 0, 0 if on_it else 1, place]})
 	found.sort_custom(func(one: Dictionary, other: Dictionary) -> bool: return one["key"] < other["key"])
 	return found
 

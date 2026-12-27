@@ -77,27 +77,33 @@ It uses the width remaining between the protected left column and the right inse
 The band over the cells (`Hud.selected_row`) holds the fight line and the session buttons (`QuickButtons`, `quick_buttons.gd`; FEAT.370 slice 1). `#quick [-for SECONDS] [-pri N] LABEL=COMMAND` puts
 one, typed or from an action (`#action ^&1 raises $2 hand=#quick -for 30 Group $1=group $1`); a click runs COMMAND as a
 `#button` does; `#unquick LABEL` takes it away and `-for` lets it leave by itself. The same label again replaces the button
-and starts its time anew. At most six stand (`QuickButtons.MOST`), the higher priority first (`-pri` 0 to 9, 5 where
-none), the newer first among equals; one more pushes out the lowest priority, the oldest among equals, and a newcomer lower
-than all six is not shown. Each button has a number, 1 to 6, that it keeps while it stands and gets
+and starts its time anew. At most six stand (`QuickButtons.MOST`); they are drawn in the order of their numbers, so a
+button keeps its place among the others. Priority (`-pri` 0 to 9, 5 where none) only says which stay: one more pushes out
+the lowest priority, the oldest among equals, and a newcomer lower than all six is not shown. Each button has a number, 1 to 6, that it keeps while it stands and gets
 back when the same label returns; `#quick N` presses it (Alt+1 to Alt+6 as shipped) and the button shows the key bound
 now. A new button of a command that stood before takes that one's number, so "Pull lever" keeps its key from one
 lever's room into the next. Any other takes a number that has been free for a second (`TAKEOVER_REST`) where there is one. Else it takes one
-just freed, which rests until that second is over, so a key pressed for the old button sends nothing (a click has no
-rest). A button with the same command as the old one does not rest. A button may have an owner apart from its label
-(`put()`'s key): the same owner put again changes label, command and priority and keeps its number, and it takes a
-number another owner left only where no other is free. The fight line keeps its place. A band too narrow leaves the last in
-that order undrawn (`QuickButtons.fit()`, asked by `Hud.fit_fight_row()`); nothing wraps. The session buttons are kept in no file and
+just freed, which rests until that second is over, so a key pressed for the old button sends nothing. A button with the
+same command as the old one does not rest its key. The mouse rests by place: the row is centred, so a button coming or
+going moves the others, and a click on one that has just appeared or moved sends nothing for that second
+(`QuickButtons.click_rests()`). A button that takes no click or no key is dimmed. Fixed slots are not used: six of them,
+each as wide as the longest label, do not fit the band at 1280x720. A button may have an owner apart from its label
+(`put()`'s key): the same owner put again changes label, command and priority and keeps its number. No button takes a
+number another owner (a button with another label and command) left while another number is free. The fight line keeps its place. A band too narrow leaves the lowest
+priorities undrawn (`QuickButtons.fit()`, asked by `Hud.fit_fight_row()`); nothing wraps. The session buttons are kept in no file and
 go when the link drops or the character leaves the game (`SessionController.forget_features()`); the node counts their
 time itself, so nothing fires afterwards (`tests/quick_buttons_smoke.gd`).
 
 The bar also offers what the moment calls for (FEAT.798); nothing is sent without the press. Each group member has at
-most one rescue button, his own: "Rescue Sam · asked" (priority 9) while his heard call stands, "Rescue Sam · hurt" (8)
-while he is Save's pick, else plain "Rescue Sam" (7) while he is in the room and fighting (his own `fighting`, or
-somebody's naming him) and the rescue skill is not known to be missing. His number stays through those changes, and
+most one rescue button, his own: "Rescue Sam · asked" (priority 9) while his heard call stands and he is here,
+"Rescue Sam · hurt" (8) while he is Save's pick, else plain "Rescue Sam" (`PRIORITY_RESCUE`) while he is in the room and
+fighting (his own `fighting`, or somebody's naming him), no player outside the group is on the other side of that fight
+(`GroupState.against_player`; the PK switch does not see a fight you are not in) and the rescue skill is not known to be
+missing. His number stays through those changes, and
 every one sends `#rescue` with his own word, following it ("2.sam"); `#rescue worst` is for keys and the fight line's
 Save. A same-side player outside the group who asks gets a button too. All who ask and Save's pick are offered, and
-plain ones up to three rescue buttons in all, those already standing first. With the escape skill known, "Escape" (6)
+plain ones up to three rescue buttons in all, those already standing first. A plain one stands below every `#quick`
+button, so it pushes none of them out; asked and hurt may. With the escape skill known, "Escape" (`PRIORITY_ESCAPE`)
 stands while the fight pins the character, below the rescues and only in a free place. The PK switch takes rescues and
 Escape away (`RescueOffers`, `tests/rescue_call_smoke.gd`). While `DoorRow`'s current door is shut, a closed one gets
 "Open gate · e" and a locked one "Unlock gate · e", with "Pick gate · e" beside it where the pick skill is known, and at

@@ -115,7 +115,9 @@ func wanted_now(hud: Hud) -> Dictionary:
 		if at >= float(one["until"]):
 			asks.erase(key)
 			continue
-		follow(hud, chars, one)
+		if not follow(hud, chars, one):
+			asks.erase(key)
+			continue
 		found[key] = wish(ASKED, one, QuickButtons.PRIORITY_MOST)
 	var saved: Dictionary = hud.target.saving if hud.target.save.visible else {}
 	if not saved.is_empty() and not found.has(MEMBER_KEY % int(saved["id"])):
@@ -129,20 +131,23 @@ func wanted_now(hud: Hud) -> Dictionary:
 	for one: Dictionary in holding + arriving:
 		if found.size() >= MOST_SHOWN:
 			break
-		found[MEMBER_KEY % int(one["id"])] = wish(FOUGHT, one, QuickButtons.PRIORITY_MOST - 2)
+		found[MEMBER_KEY % int(one["id"])] = wish(FOUGHT, one, QuickButtons.PRIORITY_RESCUE)
 	return found
 
-static func follow(hud: Hud, chars: RoomChars, one: Dictionary) -> void:
+static func follow(hud: Hud, chars: RoomChars, one: Dictionary) -> bool:
 	if chars == null:
-		return
+		return false
 	if not chars.occupants.has(int(one["occupant"])) and int(one["member"]) != 0:
 		var own: Dictionary[int, int] = hud.target.group.own_figures(chars)
 		for occupant: int in own:
 			if own[occupant] == int(one["member"]):
 				one["occupant"] = occupant
+	if not chars.occupants.has(int(one["occupant"])):
+		return false
 	var word: String = chars.target_for(int(one["occupant"]))
 	if not word.is_empty():
 		one["word"] = word
+	return true
 
 static func wish(wording: String, one: Dictionary, priority: int) -> Dictionary:
 	return {"label": wording % str(one["title"]), "line": "%s %s" % [RESCUE, one["word"]], "priority": priority}
@@ -152,7 +157,7 @@ static func offer(quick: QuickButtons, key: String, wanted: Dictionary) -> void:
 	var old: QuickButtons.Entry = quick.entry_of(key)
 	if old != null and old.label == wanted["label"] and old.command == wanted["line"] and old.priority == priority:
 		return
-	if old == null and quick.entries.size() >= QuickButtons.MOST and quick.standing()[-1].priority >= priority:
+	if old == null and quick.entries.size() >= QuickButtons.MOST and quick.ranked()[-1].priority >= priority:
 		return
 	quick.put(wanted["label"], wanted["line"], priority, INF, {}, key)
 
@@ -163,7 +168,7 @@ func offer_escape(hud: Hud, offering: bool) -> void:
 			hud.quick.take(ESCAPE_KEY)
 		return
 	if old == null and hud.quick.entries.size() < QuickButtons.MOST and hud.quick.entry_of(ESCAPE) == null:
-		hud.quick.put(ESCAPE, ESCAPE_COMMAND, QuickButtons.PRIORITY_USUAL + 1, INF, {}, ESCAPE_KEY)
+		hud.quick.put(ESCAPE, ESCAPE_COMMAND, QuickButtons.PRIORITY_ESCAPE, INF, {}, ESCAPE_KEY)
 
 static func can_escape(facts: ActionFacts) -> bool:
 	return facts != null and facts.fighting == ActionFacts.YES and facts.pinned == ActionFacts.YES \

@@ -20,9 +20,7 @@ func typed(line: String) -> Array[String]:
 
 func clicked(label: String) -> Array[String]:
 	link.sent.clear()
-	var at: int = quick.labels().find(label)
-	if at >= 0:
-		quick.buttons[at].pressed.emit()
+	await click_quick(quick, label)
 	return link.sent.duplicate()
 
 func pressed(chord: String) -> Array[String]:
@@ -79,26 +77,26 @@ func run() -> void:
 	check(engine.hear("Gandalf raises his hand") == 1, "the example action hears MUME's line")
 	await settle()
 	check(quick.labels() == ["Group Gandalf"], "the action puts a button named from the line: %s" % [quick.labels()])
-	check(clicked("Group Gandalf") == ["group Gandalf"], "its click sends the command, as typing it does: %s" % [clicked("Group Gandalf")])
+	check(await clicked("Group Gandalf") == ["group Gandalf"], "its click sends the command, as typing it does: %s" % [link.sent])
 	check(quick.visible and quick.get_parent() == hud.selected_row, "it stands in the band of the fight line and the door row")
 	hud.layout()
 	await settle()
 	check(hud.cell_row.visible and quick.get_global_rect().end.y <= hud.cell_row.get_global_rect().position.y + 0.5,
 		"the button is drawn over the cells: %s over %s" % [quick.get_global_rect(), hud.cell_row.get_global_rect()])
 
-	quick.advance(29.0)
+	quick.advance(28.0)
 	check(quick.labels() == ["Group Gandalf"], "-for 30 still stands after 29 seconds: %s" % [quick.labels()])
 	quick.advance(2.0)
 	await settle()
 	check(quick.labels().is_empty() and not quick.visible, "-for 30 is gone after 31 seconds")
-	check(clicked("Group Gandalf").is_empty(), "nothing is left to click")
+	check((await clicked("Group Gandalf")).is_empty(), "nothing is left to click")
 
 	typed("#quick -for 10 Sip=drink water")
 	quick.advance(8.0)
 	typed("#quick -for 10 Sip=drink wine")
 	check(quick.labels() == ["Sip"], "the same label again is one button: %s" % [quick.labels()])
 	quick.advance(8.0)
-	check(clicked("Sip") == ["drink wine"], "the second #quick replaced the command and started its time anew: %s" % [clicked("Sip")])
+	check(await clicked("Sip") == ["drink wine"], "the second #quick replaced the command and started its time anew: %s" % [link.sent])
 	quick.advance(3.0)
 	check(quick.labels().is_empty(), "and it leaves when the new time is over")
 
@@ -118,8 +116,8 @@ func run() -> void:
 	quick.advance(QuickButtons.TAKEOVER_REST + 0.1)
 	typed("#quick Aa=look a")
 	typed("#quick Bb=look b")
-	check(quick.labels() == ["Bb", "Aa"], "the newer stands first: %s" % [quick.labels()])
-	check(typed("#quick 1") == ["look a"] and typed("#quick 2") == ["look b"], "#quick N presses button number N, which it keeps when a newer stands before it")
+	check(quick.labels() == ["Aa", "Bb"], "they stand in the order of their numbers, not the newer first: %s" % [quick.labels()])
+	check(typed("#quick 1") == ["look a"] and typed("#quick 2") == ["look b"], "#quick N presses button number N")
 	check(text_of("Aa") == "Alt+1 · Aa" and text_of("Bb") == "Alt+2 · Bb", "each button shows its key: %s / %s" % [text_of("Aa"), text_of("Bb")])
 	check(await pressed("Alt+1") == ["look a"] and await pressed("Alt+2") == ["look b"], "Alt with its number presses it")
 	rebind({"play|F9": "#quick 2", "play|Alt+2": ""})
@@ -162,26 +160,28 @@ func run() -> void:
 		typed("#unquick %s" % label)
 	quick.advance(QuickButtons.TAKEOVER_REST + 0.1)
 	typed("#quick Aa=look a")
-	check(typed("#quick 3").is_empty() and typed("#quick 7").is_empty() and typed("#quick 0").is_empty(), "a slot with no button, or past the sixth, sends nothing")
+	check(typed("#quick 1").is_empty() and typed("#quick 7").is_empty() and typed("#quick 0").is_empty(),
+		"an owner's freed number is taken by no other while another is free, and a number past the sixth sends nothing")
 	typed("#unquick Aa")
 	typed("#unquick Bb")
+	quick.clear()
 	typed("#quick -pri 3 -for 60 Low=look low")
 	typed("#quick First=look first")
 	typed("#quick -for 60 -pri 8 High=look high")
 	typed("#quick Second=look second")
-	check(quick.labels() == ["High", "Second", "First", "Low"], "the higher priority first, the newer first among equals; the options in either order: %s" % [quick.labels()])
+	check(quick.labels() == ["Low", "First", "High", "Second"], "drawn in the order of their numbers whatever their priority; the options in either order: %s" % [quick.labels()])
 	check_eq(quick.entry_of("First").priority, QuickButtons.PRIORITY_USUAL, "no -pri is the usual priority")
 	typed("#quick Third=look third")
 	typed("#quick Fourth=look fourth")
 	check_eq(quick.labels().size(), QuickButtons.MOST, "as many stand as the limit says")
 	typed("#quick Fifth=look fifth")
-	check(quick.labels() == ["High", "Fifth", "Fourth", "Third", "Second", "First"], "one more pushes out the lowest priority: %s" % [quick.labels()])
+	check(quick.labels() == ["Fifth", "First", "High", "Second", "Third", "Fourth"], "one more pushes out the lowest priority and takes its place: %s" % [quick.labels()])
 	typed("#quick Sixth=look sixth")
-	check(quick.labels() == ["High", "Sixth", "Fifth", "Fourth", "Third", "Second"], "among equals the oldest leaves: %s" % [quick.labels()])
+	check(quick.labels() == ["Fifth", "Sixth", "High", "Second", "Third", "Fourth"], "among equals the oldest leaves: %s" % [quick.labels()])
 	typed("#quick -pri 1 Least=look least")
-	check(quick.labels() == ["High", "Sixth", "Fifth", "Fourth", "Third", "Second"], "a newcomer lower than all that stand is not shown, and nothing leaves: %s" % [quick.labels()])
+	check(quick.labels() == ["Fifth", "Sixth", "High", "Second", "Third", "Fourth"], "a newcomer lower than all that stand is not shown, and nothing leaves: %s" % [quick.labels()])
 	typed("#quick -pri 9 Top=look top")
-	check(quick.labels() == ["Top", "High", "Sixth", "Fifth", "Fourth", "Third"], "a higher newcomer stands first: %s" % [quick.labels()])
+	check(quick.labels() == ["Fifth", "Sixth", "High", "Top", "Third", "Fourth"], "a higher newcomer takes the place of the one it pushes out: %s" % [quick.labels()])
 	check(hud.target.get_parent() == hud.selected_row and hud.doors.get_parent() != hud.selected_row, "the target row stays in the band; the door actions are a popup outside it")
 
 	hud.fit_fight_row(4000.0)
@@ -189,8 +189,10 @@ func run() -> void:
 	var whole: float = quick.get_combined_minimum_size().x
 	hud.fit_fight_row(whole * 0.5)
 	var drawn: Array[String] = quick.drawn_labels()
-	check(not drawn.is_empty() and drawn.size() < QuickButtons.MOST and drawn == quick.labels().slice(0, drawn.size()),
-		"a narrow band draws the first of them and leaves out the lowest: %s" % [drawn])
+	var kept: Array = quick.ranked().slice(0, drawn.size()).map(func(entry: QuickButtons.Entry) -> String: return entry.label)
+	check(not drawn.is_empty() and drawn.size() < QuickButtons.MOST
+			and drawn == quick.labels().filter(func(label: String) -> bool: return label in kept),
+		"a narrow band leaves out the lowest priority, not the last drawn, and keeps the order: %s of %s" % [drawn, quick.labels()])
 	check(quick.get_combined_minimum_size().x <= whole * 0.5 or drawn.size() == 1, "what is drawn fits the band on one line")
 	hud.layout()
 	await settle()

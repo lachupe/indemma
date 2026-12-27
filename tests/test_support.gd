@@ -305,6 +305,16 @@ func settle(frames: int = 3) -> void:
 	for i: int in range(frames):
 		await process_frame
 
+func click_quick(quick: QuickButtons, label: String) -> void:
+	await settle(4)
+	quick.watch_places()
+	var entry: QuickButtons.Entry = quick.entry_of(label)
+	if entry != null and quick.click_rests(entry):
+		quick.advance(QuickButtons.TAKEOVER_REST + 0.01)
+	var at: int = quick.labels().find(label)
+	if at >= 0 and at < quick.buttons.size():
+		quick.buttons[at].pressed.emit()
+
 func settle_reads_at_once(reads: QuietRead) -> void:
 	var at: Array[float] = [0.0]
 	reads.clock = func() -> float:
