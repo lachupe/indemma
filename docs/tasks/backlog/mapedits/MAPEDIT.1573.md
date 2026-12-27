@@ -164,3 +164,7 @@ Cause: every log house drew logs thinner than its courses at the far (0.41 m) an
 - remaining: View the wall from outside 9548 in game after the bake
 - source: subagent split review at 22877bd8df; 34ae7a2051 adds only the tool-written stand-in rows
 - recorded_by: d0b81525-ae09-41a5-8f2f-9af3ea661568
+
+## Hand-over 2026-12-27
+
+claude/mapedit-homestead-logs-floors-1227 @ 34ae7a205118ec87f5c598cae18a35523a65f646 (split from the Ingrove work). Landing gate on the rented machine PASSED (3 of 3 Godot parts, 39 python modules); needs a bake.
