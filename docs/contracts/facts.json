@@ -10841,7 +10841,7 @@
    "record": "data/model_doors.json (each model's leaf_ nodes per face and the doorway they stand in, measured on its mesh by tools/model_doors.py); bake/room_rules/model_doors.py:Faces answers per way face (the model file, the face of it the way meets, its own leaf), side_pieces.face_walls() hands it to bake/ways/way_records.py:set_walls, which writes the face's `model` {file, face} and, where the model's own leaf is the way's door, the row's drawer \"model:<space>\" (MODEL_LEAF_BY) into data/world/ways.json.gz#sides; the house model's file and turn are the house record's (fact house.front, edges.json.gz#houses)",
    "readers": [
     "bake/room_rules/model_doors.py",
-        "src/runtime/rooms/portal_icon.gd",
+    "src/runtime/rooms/portal_icon.gd",
     "bake/side_pieces/side_pieces.py",
     "bake/ways/way_records.py",
     "tools/door_fit.py",
@@ -20227,27 +20227,27 @@
    "drawn_check": "tests/ground_entry_smoke.gd",
    "ticket": "FIX.1727",
    "state": "settled"
-   },
-   {
-    "id": "props.web_seat",
-    "sees": "where a cobweb or cocoon hangs in a cave shell room: only where both upper ends of the drawn sheet reach the shell's own drawn wall or top triangles, seen from the room's walked floor; a room with no such face draws none",
-    "stage": "game runtime",
-    "owner": "src/runtime/rooms/cave_web_seats.gd:CaveWebSeats",
-    "record": "",
-    "readers": [
-      "src/runtime/rooms/map_props.gd",
-      "src/runtime/rooms/room_build.gd",
-      "src/runtime/world/room_ladder.gd",
-      "tools/lib/capture_looks.gd"
-    ],
-    "mirrors": [],
-    "forbid": [],
-    "guards": [
-      "tests/cobweb_holds_smoke.gd"
-    ],
-    "drawn_check": "tests/cobweb_holds_smoke.gd check_cave_shell() (made-up cave shell stores: the drawn webs' upper ends lie on the shell's drawn face, none behind it, none where no wall is in reach)",
-    "ticket": "FIX.1708",
-    "state": "settled"
+  },
+  {
+   "id": "props.web_seat",
+   "sees": "where a cobweb or cocoon hangs in a cave shell room: only where both upper ends of the drawn sheet reach the shell's own drawn wall or top triangles, seen from the room's walked floor; a room with no such face draws none",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/cave_web_seats.gd:CaveWebSeats",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/map_props.gd",
+    "src/runtime/rooms/room_build.gd",
+    "src/runtime/world/room_ladder.gd",
+    "tools/lib/capture_looks.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/cobweb_holds_smoke.gd"
+   ],
+   "drawn_check": "tests/cobweb_holds_smoke.gd check_cave_shell() (made-up cave shell stores: the drawn webs' upper ends lie on the shell's drawn face, none behind it, none where no wall is in reach)",
+   "ticket": "FIX.1708",
+   "state": "settled"
   },
   {
    "id": "props.held_cut",
@@ -20268,6 +20268,27 @@
    ],
    "drawn_check": "tests/rock_held_cut_smoke.gd ceiling_stays() and arrived() (drawn pixels of held props in and beyond the cut)",
    "ticket": "FIX.1708",
+   "state": "settled"
+  },
+  {
+   "id": "track.trail",
+   "sees": "active hunting trail, room track listings, followed rooms history, and end reason shown on the minimap, large map, 3D floor footprints, track pill, and track window",
+   "stage": "client",
+   "owner": "src/runtime/session/track_state.gd",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/minimap.gd:draw_track_marks",
+    "src/runtime/world/track_marks.gd:refresh",
+    "src/runtime/hud/text_dialogs.gd:_sync_track_pill",
+    "src/runtime/hud/skill_intel_window.gd:_rebuild_tracks"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/track_state_smoke.gd"
+   ],
+   "drawn_check": "tests/track_state_smoke.gd (decodes all 5 MMapper.Char.Track kinds through ProtocolDecoder into TrackState, checks Minimap.track_marks_for active/followed/room/vertical marks, checks 3D TrackMarks solid/hollow/bloody/vertical spawns, checks TrackPill text and manual-only sends with PK suppression)",
+   "ticket": "FEAT.486",
    "state": "settled"
   },
   {
