@@ -70,3 +70,7 @@ off_water in src/runtime/world/model_footing.gd moves side-stood cave mouths off
 - remaining: 8466 north stays 6 units inside its side (dry, in line), the same before and after; 3157 north still has 10 wet points, older than this change; runtime code only, no bake for this change itself
 - source: storage/topics/bugfixing-1224b/review-independent-54.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Correction after review 54
+
+8466 north was never moved aside: it stands dry, straight before its way, 6 units inside its side, the same before and after this change. Only 3157 north changes (0.7 aside to 0). 3157 is an underwater room and keeps 10 wet points; that is older than this change. The change is runtime code and needs no bake of its own; it goes with the third batch because its branch stands on the second. The two reds of rules_build_smoke are the same names and numbers on a branch without this change.
