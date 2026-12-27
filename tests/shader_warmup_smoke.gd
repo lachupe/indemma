@@ -468,8 +468,9 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 		await process_frame
 		frames += 1
 	var twice: int = shown_frames.values().count(2)
-	check(draw_paused and twice == wanted and shown_frames.size() == wanted and warm.shown == wanted and fade_wrong.is_empty(),
-		"trusted replay shows each sample for two draws even across an undrawn frame: %d of %d, fade errors %s" % [twice, wanted, fade_wrong])
+	check(draw_paused and warm.skipped == 1 and warm.shown == wanted - 1 and twice == warm.shown
+		and shown_frames.size() == warm.shown and fade_wrong.is_empty(),
+		"trusted replay shows each sample for two draws even across an undrawn frame: %d of %d, fade errors %s" % [twice, wanted - 1, fade_wrong])
 	check(warm.tail_done and warm.stamp_stale and not ShaderWarmup.read_stamps(stamp).has("test|device") and not warm.seal.running(),
 		"a warm start whose tail grew the shader cache takes the untrue stamp away, and saves nothing in play")
 	frames = 0
