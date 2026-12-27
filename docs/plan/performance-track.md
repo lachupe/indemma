@@ -16,6 +16,20 @@ Performance neighbours owns these two. Use an offline walk and separate per-step
 Coordinate with laptop Performance, Live session bugs (PERF.249, inventory, minimap and HUD)
 and Online game performance (FIX.1942, crowd layout). Keep online costs separate from offline evidence.
 
+The offline counter on 7f21d64c93 verified 20 moves from Trader’s Way in the Blue Mountains
+and 20 from South Mason Road in Bree. There were 44 and 46 searches respectively. On 34 of
+the 40 moves only two calls ran. None ran during settling or the 120 stationary frames at
+each destination. Defer the perimeter rewrite. The halls route revisited rooms and the
+probe used OfflineLink, so it cannot reproduce live room content messages. A worker group
+allocator error followed the success marker at exit. See PERF.234 for the exact route log.
+
+Adaptive terrain on perf/142-runtime-1227 at 7eb30d0d62 skips empty cut regions and prepares
+the remaining meshes in batches on the ground worker. The 225-tile synthetic cliff fixture
+passed 814 checks. On the final tip, main-thread preparation fell from 271.12 to 2.43 ms.
+All tiles were ready after 128.21 ms with explicit waits. This leaves real-world upload
+and first-visible-frame cost unmeasured. The extra shader parity test had identical failures
+on main and the earlier terrain branch. Track that separately in FIX.1439, ground snapping.
+
 ## Performance handover for the next session
 
 On 2026-12-26 the user asked to proceed with BAKE.209 in agreement with Bake and investigate the
