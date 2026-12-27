@@ -183,10 +183,14 @@ class Carried(unittest.TestCase):
         from bake.shared import outer_crowns
         cabin, stables = "res://assets/props/meshy-houses/Small_Cabin.glb", "res://assets/props/meshy-mapedits-b/Stables_Wooden_Hamlet.glb"
         edges = [{"key": "k", "portal": {}, "door": {"read": "gate"}}, {"key": "h", "portal": {"hole": {"size": 1}}}]
-        faces = model_doors.Faces({"models": {"1": cabin, "2": stables}, "edges": edges})
-        self.assertEqual([faces.has_own_door("k", room, "space:x") for room in ("1", "2", "3")], [True, False, False])
-        self.assertTrue(faces.has_own_door("h", "3", "space:x"), "a hole with no model draws its own door")
-        self.assertTrue(faces.has_own_door("k", "2", sorted(outer_crowns.crowned())[0]), "a crown draws its own door")
+        gem = way_records.gem_doors({"space": "space:x", "laid": True, "drawn": True, "leaves": [{"room": "7", "direction": "west"}]})
+        faces = model_doors.Faces({"models": {"1": cabin, "2": stables}, "edges": edges}, gem)
+        out = {"room": "8", "dir": "west"}
+        self.assertEqual([faces.has_own_door("k", room, "space:x", out) for room in ("1", "2", "3")], [True, False, False])
+        self.assertTrue(faces.has_own_door("k", "2", "space:x", {"room": "7", "dir": "west"}), "the gem in its socket hangs a leaf there")
+        self.assertFalse(faces.has_own_door("k", "2", "space:x", {"room": "7", "dir": "east"}))
+        self.assertTrue(faces.has_own_door("h", "3", "space:x", out), "a hole with no model draws its own door")
+        self.assertTrue(faces.has_own_door("k", "2", sorted(outer_crowns.crowned())[0], out), "a crown draws its own door")
         self.assertEqual((faces.asks_gate("k"), faces.asks_gate("h")), (True, False))
 
     def test_the_square_candidate_is_the_row_only_where_the_shell_takes_the_edge(self):

@@ -2404,7 +2404,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         space = drawer[len("model:"):] if drawer.startswith("model:") else next((w[len("model:"):] for w in walls.values() if w.startswith("model:")), "")
         if model_faces is not None and space and len(faces) == 2:
             rooms = {f: str(face.get("room", "")) for f, face in faces.items()}
-            answers[key]["own_door"] = {f: model_faces.has_own_door(key, next(r for g, r in rooms.items() if g != f), space) for f in faces}
+            answers[key]["own_door"] = {f: model_faces.has_own_door(key, next(r for g, r in rooms.items() if g != f), space, faces[f]) for f in faces}
             answers[key]["asks_gate"] = model_faces.asks_gate(key)
         keys = [key] + ["%s:%s|" % (face.get("room", ""), face.get("dir", "")) for face in faces.values()]
         if not (((edges_by_key.get(key) or {}).get("doorway") or {}).get("opening")) or (gates and any(k in gate_cuts for k in keys)):
@@ -2506,8 +2506,9 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     result["way_through"] = through
     framed_in = {rid: fid for fid, f in (table.get("frames") or {}).items() for rid in f["rooms"]}
     told = {rid: {"frame": framed_in.get(rid, ""), "watery": r["watery"], "sky": r["sky"]} for rid, r in (facts or {}).items()}
+    gem_doors = [door for socket in way_records.sockets_of(world_io.surface_of(folder)) for door in way_records.gem_doors(socket)]
     result["face_walls"], result["unseated"], unlaid = face_walls(result, framed, world["way_sides"], {e["key"]: e for e in table["edges"]}, through,
-                                                                    model_doors.Faces(table), world.get("mini_rooms"), set((shell or {}).get("rooms") or ()),
+                                                                    model_doors.Faces(table, gem_doors), world.get("mini_rooms"), set((shell or {}).get("rooms") or ()),
                                                                     plot_doorways(table.get("plots") or (), world["way_sides"]), world["building_laid"],
                                                                     shell_take(set((shell or {}).get("rooms") or ()), told))
     result["seat_unlaid"] = unlaid

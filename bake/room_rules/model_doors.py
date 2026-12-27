@@ -72,7 +72,8 @@ def model_face(front_side, side):
 
 class Faces:
 
-    def __init__(self, edge_table):
+    def __init__(self, edge_table, gem_doors=()):
+        self.gem_doors = frozenset(gem_doors)
         self.models = {str(k): v for k, v in (edge_table.get("models") or {}).items() if v}
         self.by_key = {e["key"]: e for e in edge_table.get("edges") or []}
         self.house = {str(r): h for h in edge_table.get("houses") or [] for r in h["rooms"]}
@@ -101,8 +102,9 @@ class Faces:
             return {"file": portal["model"], "face": "front", "leaf": own_leaf(portal["model"], "front")}
         return None
 
-    def has_own_door(self, key, room, space):
-        if space in outer_crowns.crowned():
+    def has_own_door(self, key, room, space, outside):
+        at, side = str(outside.get("room", "")), str(outside.get("dir", ""))
+        if space in outer_crowns.crowned() or (at, side) in self.gem_doors or (at, "") in self.gem_doors:
             return True
         e = self.by_key.get(key) or {}
         portal = e.get("portal") or {}
