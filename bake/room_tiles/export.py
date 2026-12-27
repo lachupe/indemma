@@ -6,8 +6,8 @@ import os
 import sys
 
 from bake.room_tiles import kinds
-from bake.shared.store import Store, store_path
 from bake.shared import game_file
+from bake.shared.store import Store, store_path
 from bake.tiles import pack
 
 STEP = "room_tiles_export"
