@@ -676,6 +676,12 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   demand. An absent slot or null means resolve live. Portals and room-dependent bridge choices remain live.
   Current kit availability, variations, model tops and house meshes stay in the client. The loading counters
   separate demand, prefabs, models and houses.
+- **Prop preload manifest**. 8t records the full catalogue order, including undrawn rooms. 8tp saves each
+  room's ordinary names in its tile index row as it packs the tile. 8te combines these in first-use order,
+  retaining counts and individual room entries for bridges, portals and unknown rows. The optional binary
+  trailer after the final tile has a SHA-256 stamp named `prop_preload_v1`. Tile offsets exclude the trailer.
+  The client requires matching catalogue order and room data, the standard overlay and coverage of current
+  portals. Missing or incompatible manifests use the per-room path.
 - **8t dressing appearance** uses the room palette, region, ground colour and canopy state before the kit split.
   Both kits must agree. 8tp interns equal descriptors in tile order. The reserved geometry record 65535 stores
   room-to-descriptor indexes and the descriptor array. A negative index means no dressing.

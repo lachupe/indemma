@@ -126,7 +126,14 @@ static func prop_payload(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 	if items.is_empty() and not portal:
 		return PackedByteArray()
 	var plan: Dictionary = _poses_of(catalogue, overlay, id, items, ground)
-	return var_to_bytes({"poses": var_to_bytes(plan) if not plan.is_empty() else PackedByteArray(), "demand": null if portal else RoomTileKeys.prop_demand(items)})
+	var demand: PackedStringArray = RoomTileKeys.prop_demand(items)
+	var by_room: bool = portal
+	for name: String in demand:
+		if PropNames.kind_of(name) in PropNames.BRIDGE_KINDS:
+			by_room = true
+			break
+	return var_to_bytes({"poses": var_to_bytes(plan) if not plan.is_empty() else PackedByteArray(),
+		"demand": null if portal else demand, "by_room": by_room})
 
 static func prop_plan(catalogue: MapCatalogue, overlay: MapOverlay, id: String, ground: RoomFloor = null) -> Dictionary:
 	return _poses_of(catalogue, overlay, id, overlay.room_items(catalogue, id, false), ground) if overlay != null else {}

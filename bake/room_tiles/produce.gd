@@ -63,6 +63,9 @@ func run() -> void:
 	var crowded: int = 0
 	entries = [{}, {}]
 	if claimed("feet"):
+		if not write_output(out.path_join("shard_0.order"), catalogue.room_table.order_bytes()):
+			done(1)
+			return
 		var feet: Array = FootNumbers.rows(catalogue, world.overlay)
 		if not write_output(out.path_join(FEET), var_to_bytes(feet)):
 			done(1)

@@ -24,6 +24,7 @@ def main(folder, rows=None):
             tx.put(kinds.FILE, "code", stamp, produce.STEP)
             tx.put(kinds.FILE, "dial", dial, produce.STEP)
             if rows:
+                tx.put(kinds.FILE, "order", produce.read_order(folder), produce.STEP)
                 with open(rows, "rb") as source:
                     tx.put(kinds.FILE, "rooms", hashlib.sha256(source.read()).hexdigest(), produce.STEP)
         packed.run(store)

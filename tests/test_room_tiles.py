@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import itertools
 import json
 import os
@@ -167,6 +168,33 @@ class RoomTilesStore(unittest.TestCase):
             self.assertEqual(produce.select(tx, produce.STEP, "initial:edit")[0], {"11", "12"})
             tx.put(produce.FACT, "mume:11", dict(fact, terrain="FOREST"), "rooms", fields=True)
             self.assertIsNone(produce.select(tx, produce.STEP, "initial:edit")[0])
+
+    def test_manifest_keeps_first_use_counts_and_room_dependent_work_in_catalogue_order(self):
+        order = {"ids": ["20", "2", "3", "7", "8", "9"], "digest": "paired"}
+        places = {"20": {"preload": ["lamp", "sign", "lamp"]}, "2": {"preload": None},
+                  "3": {"preload": ["sign", "tree"]}, "7": {"preload": []}, "8": {}}
+        made = game_file.decode(export.preload_of(order, places))
+        self.assertEqual(made, {"order": "paired", "events": [["lamp", 2], ["sign", 2], ["2"], ["tree", 1], ["8"], ["9"]]})
+
+    def test_manifest_tracks_tile_edits_and_missing_rows(self):
+        order = {"ids": ["11", "10", "12", "13"], "digest": "paired"}
+        with self.store.tx() as tx:
+            tx.put(kinds.FILE, "order", order, produce.STEP)
+
+        def events(made):
+            end = max(row[4] + row[5] for row in made.tiles)
+            raw = made.body[end:]
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), made.stamps["prop_preload_v1"])
+            return game_file.decode(raw)["events"]
+
+        for name in ("lamp", "sign", "lamp"):
+            payload = {"poses": b"", "demand": game_file.Strings([name, name]), "by_room": False}
+            self.rooms[1]["families"] = {"props": {"stamp": name, "emit": game_file.encode(payload, native=True)}}
+            _, _, made = self.bake(self.rooms)
+            self.assertEqual(events(made), [[name, 2]])
+        del self.rooms[1]
+        _, _, made = self.bake(self.rooms)
+        self.assertEqual(events(made), [["11"]])
 
     def test_props_without_ground_repack_only_the_changed_tile_and_remove_the_last_pose(self):
         def place(x, demand=("lamp",)):
@@ -340,6 +368,7 @@ class RoomTilesStore(unittest.TestCase):
             rows = [sample[key] for key in (request["rooms"] if request["rooms"] is not None else sorted(sample))]
             (folder / "shard_0_000000.emit").write_bytes(game_file.encode(rows, native=True))
             (folder / produce.FEET).write_bytes(game_file.encode([], native=True))
+            (folder / produce.ORDER).write_bytes(game_file.encode(game_file.Strings(["11", "12"]), native=True))
             (folder / "shard_0.dial").write_text("cd" * 32)
             (folder / produce.FEET).write_bytes(game_file.encode([], native=True))
             (Path(kwargs["env"][keyed_table.PARTS_ENV]) / (keyed_table.PARTS_FILE + "1.txt")).write_text("")
@@ -543,6 +572,7 @@ class RoomTilesTables(unittest.TestCase):
         (folder / "shard_0_000000.emit").write_bytes(game_file.encode(rows, native=True))
         if self.stop_after is not None:
             return Ended(1)
+        (folder / produce.ORDER).write_bytes(game_file.encode(game_file.Strings(["11", "12"]), native=True))
         (folder / "shard_0.dial").write_text("cd" * 32)
         (folder / produce.FEET).write_bytes(game_file.encode([], native=True))
         (Path(kwargs["env"][keyed_table.PARTS_ENV]) / (keyed_table.PARTS_FILE + "1.txt")).write_text("\n".join(sorted(read)))

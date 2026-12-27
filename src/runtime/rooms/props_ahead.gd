@@ -1,6 +1,8 @@
 class_name PropsAhead
 extends RefCounted
 
+var used_manifest: bool = false
+var _events: Array[Array] = []
 var _next_room: int = 0
 var _room_count: int = 0
 var _instances_by_name: Dictionary[String, int] = {}
@@ -39,17 +41,21 @@ func collect_some(until: int, fill: RoomFill = null) -> bool:
 		_next_room = _room_count
 		return true
 	var baked: bool = fill != null and RoomTiles.matching_looks(catalogue, _overlay, fill.store)
+	if baked and _next_room == 0 and _room_count > 0:
+		_use_manifest(catalogue, fill.store.prop_preload)
+		if _room_count == 0:
+			gather()
 	while _next_room < _room_count:
-		var id: String = catalogue.room_table.id_at(_next_room)
-		var demand: Variant = _demand_of(catalogue, id, fill, baked)
-		if demand is PackedStringArray:
-			baked_rooms += 1
+		if used_manifest:
+			var event: Array = _events[_next_room]
+			var key: String = event[0]
+			if event.size() == 1:
+				_collect_room(catalogue, key, fill, baked)
+			else:
+				_want_name(catalogue, "", key)
+				instances += (int(event[1]) - 1) * int(_instances_by_name.get(key, 0))
 		else:
-			live_rooms += 1
-			demand = RoomTileKeys.prop_demand(_overlay.room_items(catalogue, id, false))
-		var names: PackedStringArray = demand
-		for name: String in names:
-			_want_name(catalogue, id, name)
+			_collect_room(catalogue, catalogue.room_table.id_at(_next_room), fill, baked)
 		_next_room += 1
 		if _next_room == _room_count:
 			gather()
@@ -59,6 +65,45 @@ func collect_some(until: int, fill: RoomFill = null) -> bool:
 			return false
 	demand_usec += Time.get_ticks_usec() - began
 	return true
+
+func _use_manifest(catalogue: MapCatalogue, manifest: Dictionary) -> void:
+	if catalogue.layout == null or not manifest.get("events") is Array:
+		return
+	if manifest.get("order") != FloorNumbers.digest_of_bytes(catalogue.room_table.order_bytes()):
+		return
+	var events: Array = manifest["events"]
+	var contextual: Dictionary[String, bool] = {}
+	for item: Variant in events:
+		if not item is Array:
+			return
+		var event: Array = item
+		if event.size() not in [1, 2] or not event[0] is String:
+			return
+		var key: String = event[0]
+		if event.size() == 1:
+			if contextual.has(key) or not catalogue.room_table.has(key):
+				return
+			contextual[key] = true
+		elif not event[1] is int or int(event[1]) < 1 or PropNames.kind_of(key) in PropNames.BRIDGE_KINDS:
+			return
+	for id: String in catalogue.layout.doors.portals_from:
+		if not contextual.has(id) and catalogue.room_table.has(id):
+			return
+	used_manifest = true
+	_events.assign(events)
+	baked_rooms = _room_count - contextual.size()
+	_room_count = events.size()
+
+func _collect_room(catalogue: MapCatalogue, id: String, fill: RoomFill, baked: bool) -> void:
+	var demand: Variant = _demand_of(catalogue, id, fill, baked)
+	if demand is PackedStringArray:
+		baked_rooms += 1
+	else:
+		live_rooms += 1
+		demand = RoomTileKeys.prop_demand(_overlay.room_items(catalogue, id, false))
+	var names: PackedStringArray = demand
+	for name: String in names:
+		_want_name(catalogue, id, name)
 
 func _demand_of(catalogue: MapCatalogue, id: String, fill: RoomFill, baked: bool) -> Variant:
 	if fill == null or fill.store == null or (catalogue.layout != null and not catalogue.layout.portals_from(id).is_empty()):
@@ -243,5 +288,6 @@ func said() -> String:
 func counts() -> Dictionary:
 	var found: Dictionary = PropPrefabs.held().counts()
 	found.merge({"wanted": _wanted.size(), "instances": instances, "models": _models.size(), "models_made": models_made,
+		"manifest_used": int(used_manifest), "manifest_events": _events.size(),
 		"baked_rooms": baked_rooms, "live_rooms": live_rooms, "demand_usec": demand_usec, "prefab_usec": prefab_usec, "model_usec": model_usec, "house_usec": house_usec})
 	return found

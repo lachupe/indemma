@@ -24,6 +24,7 @@ FACT = "room_fact"
 ROW = "room_encoded"
 FLOOR = "room_floor"
 FEET = "shard_0.feet"
+ORDER = "shard_0.order"
 FEET_LIST = "feet"
 INPUTS = (FACT, ROW, FLOOR, "room", "exit")
 
@@ -152,6 +153,15 @@ def numbers_row(room, held, code, data):
     row["others"] = [shown(other) for other in held["others"]]
     row.update({"code": code, "data": data, "frame": room["frame"], "storey": int(room["storey"]), "cell": [int(c) for c in room["cell"]]})
     return row
+
+
+def read_order(folder):
+    with open(os.path.join(folder, ORDER), "rb") as handle:
+        raw = handle.read()
+    ids = game_file.decode(raw)
+    if not isinstance(ids, game_file.Strings) or len(set(ids)) != len(ids):
+        raise ValueError("room tiles need the ordered, unique catalogue ids")
+    return {"digest": hashlib.sha256(raw).hexdigest(), "ids": list(ids)}
 
 
 def take_feet(store, folder, code, data, transaction=None):
@@ -404,6 +414,7 @@ def run(world, map_path, shards, store, say=print):
             numbers_seen.update(feet_seen)
             gone = sweep(store, seen, scope, tx, numbers_seen)
             tx.put(kinds.FILE, "code", stamp, STEP)
+            tx.put(kinds.FILE, "order", read_order(folder), STEP)
             tx.put(kinds.FILE, "rooms", files.get("rooms.var", ""), STEP)
             tx.put(kinds.FILE, "dial", dial.pop(), STEP)
             tx.remove(kinds.FILE, "parts", STEP)

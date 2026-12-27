@@ -1051,6 +1051,8 @@
    "readers": [
     "src/shared/rooms/room_tile_keys.gd:prop_demand",
     "bake/room_tiles/packed.py:tile_bytes",
+    "bake/room_tiles/export.py:preload_of",
+    "src/shared/map/tile_store.gd:read_rooms",
     "src/runtime/rooms/props_ahead.gd:collect_some"
    ],
    "mirrors": [],

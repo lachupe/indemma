@@ -423,6 +423,9 @@ func round_trip(chosen: Dictionary, name: String) -> void:
 	var dial: FileAccess = FileAccess.open(folder.path_join("shard_0.dial"), FileAccess.WRITE)
 	dial.store_string(RoomTileKeys.dial_digest(catalogue))
 	dial.close()
+	var order_file: FileAccess = FileAccess.open(folder.path_join("shard_0.order"), FileAccess.WRITE)
+	order_file.store_buffer(catalogue.room_table.order_bytes())
+	order_file.close()
 	var output: Array = []
 	var looks: Dictionary = {}
 	for id: String in catalogue.room_table.ids():
@@ -435,6 +438,16 @@ func round_trip(chosen: Dictionary, name: String) -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	fill_keeps_every_tile(store, chosen, policy)
 	check_prop_demand(RoomFill.of(catalogue), rows_path)
+	var damaged: PackedByteArray = FileAccess.get_file_as_bytes(store.path)
+	if not damaged.is_empty():
+		damaged[damaged.size() - 1] ^= 1
+		var copy_path: String = folder.path_join("corrupt.bin")
+		var copy: FileAccess = FileAccess.open(copy_path, FileAccess.WRITE)
+		copy.store_buffer(damaged)
+		copy.close()
+		var fallback: TileStore = TileStore.read(copy_path)
+		check(fallback.prop_preload.is_empty() and fallback.room_count() == store.room_count(),
+			"damaged preload bytes leave the room index usable")
 	for id: String in chosen:
 		check(RoomTiles.sink_of(catalogue, id, overlay, policy) != null, "%s (%s) is read from the room tiles store" % [id, chosen[id]])
 		var row: int = store.room_row(id)
@@ -511,8 +524,17 @@ func check_prop_demand(fill: RoomFill, rows_path: String) -> void:
 	var fast := DemandProbe.new()
 	fast.plan(catalogue, standard)
 	fast.collect_some(-1, fill)
+	check(fast.used_manifest, "the paired table uses the aggregate prop manifest")
 	check_eq(fast.live_rooms, 0, "the paired table supplies demand for every room")
 	compare_demand(fast, direct)
+	var manifest: Dictionary = fill.store.prop_preload
+	fill.store.prop_preload = {"order": "changed", "events": []}
+	var reordered := DemandProbe.new()
+	reordered.plan(catalogue, standard)
+	reordered.collect_some(-1, fill)
+	check(not reordered.used_manifest, "a different catalogue order uses per-room demand")
+	compare_demand(reordered, direct)
+	fill.store.prop_preload = manifest
 	var rooms: Dictionary = {}
 	for id: String in catalogue.room_table.ids():
 		rooms[id] = {"look": changed.resolve(catalogue, id)}
