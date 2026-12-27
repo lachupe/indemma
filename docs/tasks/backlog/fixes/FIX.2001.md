@@ -10,11 +10,12 @@ verification: {"scenario": "tests/look_sky_smoke.gd, tests/ceilings_smoke.gd, an
 topic_plan: "self"
 fast_check: "look_sky_smoke, ceilings_smoke, ceiling_halls_smoke"
 deep_check: "landing gate"
-implementers: ["AGY mapedits+fixes", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
 stage: "in-progress"
 branch: "fix/2001-look-sky-ceiling-1227"
 worktree: "mume3d-fix-2001"
 assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-fix-2001", "branch": "fix/2001-look-sky-ceiling-1227", "started": "2026-12-27T08:29:54Z"}
+implementers: ["AGY mapedits+fixes", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
+review: {"reviewer": "368fe944-f6bf-4df8-9f85-cb7527a59ae1", "model": "inherit", "day": "2026-12-27", "sha": "44863566b9", "verdict": "land", "check": ["look_sky_smoke", "ceilings_smoke", "ceiling_halls_smoke"], "remaining": "Godot execution of look_sky_smoke, ceilings_smoke, ceiling_halls_smoke and landing gate pending", "source": "FIX.2001 independent review subagent 368fe944-f6bf-4df8-9f85-cb7527a59ae1 (2026-12-27)", "topic": {}, "recorded_by": "a9a91e17-df8f-46ad-abdc-539d15cf2989"}
 ---
 
 # FIX.2001 — look_sky_smoke is red on main: a room drawn under rock gets a vault ceiling
@@ -57,3 +58,15 @@ Blockers / unverified: <explicit, or none>
 ## Found 2026-12-27 (while running FIX.1909's affected tests)
 
 tests/look_sky_smoke.gd fails on plain origin/main 7f21d64c93 and the same on the FIX.1909 branch: 'FAIL: It has a rock ceiling: \'vault\'' (23 checks, 1 failed). Read, not run further: the made-up room 2 is set look_sky underground and its words are 'A low hollow under a hill.'. Since 5639bb7864 (2026-12-25, ceilings follow their place) RoomCeiling.ceiling_kind takes a placed look over the sky's own kind; a room under rock with no people and words that do not match cave_words (data/house_kit/ceilings.json: cave, cavern, grotto, stalactite, ... not 'hollow') gets men_look = plain_masonry, kind vault; dc22839cb2 the same day states 'caves and lakes have rock'. So the game follows its new rule and the test looks stale (likely cause read from the code; neither commit was run). Cure to decide: give the test's room a cave word, or, if a room a reading put under rock (look_sky) should always have rock whatever its words, the game is wrong. No fix made.
+
+## Independent review 2026-12-27 · 44863566b9 · 368fe944-f6bf-4df8-9f85-cb7527a59ae1
+
+- reviewer: 368fe944-f6bf-4df8-9f85-cb7527a59ae1
+- model: inherit
+- day: 2026-12-27
+- sha: 44863566b9
+- verdict: land
+- check: look_sky_smoke, ceilings_smoke, ceiling_halls_smoke
+- remaining: Godot execution of look_sky_smoke, ceilings_smoke, ceiling_halls_smoke and landing gate pending
+- source: FIX.2001 independent review subagent 368fe944-f6bf-4df8-9f85-cb7527a59ae1 (2026-12-27)
+- recorded_by: a9a91e17-df8f-46ad-abdc-539d15cf2989
