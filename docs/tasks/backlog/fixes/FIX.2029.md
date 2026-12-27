@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the acceptance lines hold in a test and at the named rooms"}
+topic_plan: "self"
+fast_check: "a test red before the cure"
+deep_check: "landing gate"
 ---
 
 # FIX.2029 — Two questions about hidden ways answer 'known' when the map or the room is missing (DiscoveryPolicy.way_unknown, RoomExits.hidden_hatch)
