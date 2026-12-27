@@ -6,8 +6,11 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["5015c014c1521aeaed9b78d79735e494"]
+verification: {"test": "group_cards_drag_smoke"}
+topic_plan: "self"
+fast_check: "group_cards_drag_smoke"
+deep_check: "group_view, group_frames, group_window, window_move_resize, hud_track2, badges and follower_frames smokes: the callers of the cards, the order and the kept places"
 ---
 
 # FEAT.827 — Group member cards are moved and arranged with the mouse
