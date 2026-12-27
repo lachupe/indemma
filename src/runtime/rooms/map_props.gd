@@ -1262,7 +1262,7 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 	if drawn > 0.0:
 		scale = NatureKit.scale_for(name, drawn)
 	elif piece.has("height"):
-		scale = NatureKit.scale_for(name, float(piece["height"]))
+		scale = NatureKit.scale_for(name, float((piece.get("height_of", {}) as Dictionary).get(name, piece["height"])))
 	elif piece.has("width"):
 		var reach: float = NatureMeshes.drawn_radius_of(name)
 		scale = (float(piece["width"]) * 0.5) / reach if reach > 0.0 else 1.0

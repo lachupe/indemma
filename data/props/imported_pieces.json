@@ -160,6 +160,7 @@
 			"centre": true,
 			"kit": "arcane-workshop",
 			"item": 23,
+			"painted_light": false,
 			"what": "iron-banded wooden barrel"
 		},
 		"arcane_barrel_banded_b": {
@@ -170,6 +171,7 @@
 			"centre": true,
 			"kit": "arcane-workshop",
 			"item": 24,
+			"painted_light": false,
 			"what": "iron-banded wooden barrel"
 		},
 		"arcane_barrel_banded_c": {
@@ -180,6 +182,7 @@
 			"centre": true,
 			"kit": "arcane-workshop",
 			"item": 27,
+			"painted_light": false,
 			"what": "iron-banded wooden barrel"
 		},
 		"arcane_barrel_banded_d": {
@@ -190,6 +193,7 @@
 			"centre": true,
 			"kit": "arcane-workshop",
 			"item": 31,
+			"painted_light": false,
 			"what": "iron-banded wooden barrel"
 		},
 		"arcane_barrel_small_a": {
@@ -200,6 +204,7 @@
 			"centre": true,
 			"kit": "arcane-workshop",
 			"item": 62,
+			"painted_light": false,
 			"what": "small iron-banded cask"
 		},
 		"arcane_barrel_small_b": {
@@ -210,6 +215,7 @@
 			"centre": true,
 			"kit": "arcane-workshop",
 			"item": 65,
+			"painted_light": false,
 			"what": "small iron-banded cask"
 		},
 		"arcane_block_pile_38": {
@@ -2909,6 +2915,7 @@
 			"centre": true,
 			"kit": "orcish-generated",
 			"item": 25,
+			"painted_light": false,
 			"what": "an orcish anvil on a hooped tree stump, tongs and a hammer by it"
 		},
 		"orc_forge_bellows": {
@@ -2919,6 +2926,7 @@
 			"centre": true,
 			"kit": "orcish-generated",
 			"item": 24,
+			"painted_light": true,
 			"what": "an orcish forge: a hearth of rough boulders with a bed of ash and live embers right of the middle, a leather bellows on an iron-bound box at the back left, a stone hood, logs at its foot; unlit, the game burns it",
 			"fire": {
 				"kind": "campfire",
@@ -3190,6 +3198,7 @@
 			"centre": true,
 			"kit": "rustic-timber-stone",
 			"item": 21,
+			"painted_light": false,
 			"what": "wooden barrel with iron bands"
 		},
 		"rustic_boulders_cluster": {
@@ -8341,6 +8350,7 @@
 			"centre": true,
 			"kit": "models-3-1119",
 			"item": 6,
+			"painted_light": false,
 			"what": "a dwarven forge: stone hearth, bellows, chimney pipe; about 2.45 x 1.9 x 2.05 m"
 		},
 		"m3_dwarven_sarcophagus": {
@@ -11430,6 +11440,7 @@
 			"centre": true,
 			"kit": "bm-halls",
 			"item": 16,
+			"painted_light": false,
 			"what": "a heavy anvil with a hammer on a carved stone block (the smithies: \"the ringing of hammer and anvil\")"
 		},
 		"bmh_armour_stand": {

@@ -18,6 +18,7 @@ func run() -> void:
 		if state != "empty":
 			check_eq(flames_of(spec, state), 0, "A %s torch burns no flame" % state)
 	check_holder()
+	check_orc_smithy()
 	var lit_kinds: int = 0
 	for kind: String in PropNames.kind_names():
 		var names: Array = models_of(PropNames.kind_row(kind))
@@ -37,6 +38,19 @@ func check_holder() -> void:
 	names.sort()
 	check_eq(names, ["Mount", "MountArm"], "An empty holder draws its plate and arm and nothing else")
 	holder.get_parent().free()
+
+func check_orc_smithy() -> void:
+	for row: Array in [["whole", "orc_forge_bellows", 1.7], ["worn", "orc_forge_bellows", 1.7],
+			["broken", "orc_anvil_stump", 0.95], ["ruined", "orc_anvil_stump", 0.95], ["out", "orc_anvil_stump", 0.95]]:
+		var holder: Node3D = stand(PropNames.kind_row("smithy"), str(row[0]), "orcish")
+		var drawn: Array[Node] = holder.find_children("*", "MeshInstance3D", true, false)
+		var mesh: Mesh = NatureMeshes.mesh(str(row[1]))
+		var models: Array[Node] = drawn.filter(func(node: Node) -> bool: return (node as MeshInstance3D).mesh == mesh)
+		check_eq(models.size(), 1, "A %s orc smithy draws %s" % [row[0], row[1]])
+		if models.size() == 1:
+			var tall: float = (models[0] as Node3D).scale.y * NatureKit.height_of(str(row[1]))
+			check(is_equal_approx(tall, float(row[2])), "A %s orc smithy stands %.2f tall, not %.2f" % [row[0], row[2], tall])
+		holder.get_parent().free()
 
 func models_of(node: Variant) -> Array:
 	var names: Array = []
@@ -85,11 +99,11 @@ func check_models(kind: String, node: Variant, lit_kind: bool) -> void:
 		if key != "any" and key != "carries":
 			check_models(kind, spec[key], lit_kind)
 
-func stand(spec: Dictionary, state: String) -> Node3D:
+func stand(spec: Dictionary, state: String, appearance: String = "") -> Node3D:
 	var group := Node3D.new()
 	root.add_child(group)
 	var slot: Dictionary = PropLooks.tagged_slot({"position": Vector3.ZERO, "yaw": 0.0}, {"state": state}, null)
-	var holder: Node3D = MapProps.place(group, spec, "", slot, null)
+	var holder: Node3D = MapProps.place(group, spec, appearance, slot, null)
 	if not state.is_empty():
 		check(holder.find_children("*", "FireView", true, false).is_empty(), "An unlit prop has no flame")
 		check(holder.find_children("*", "Light3D", true, false).is_empty(), "An unlit prop has no light")
