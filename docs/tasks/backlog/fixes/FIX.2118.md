@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "status_line_smoke, stat_peek_smoke: two lines one over the other; the numbers in the Stat reply"}
+topic_plan: "self"
+fast_check: "tests/status_line_smoke.gd"
+deep_check: "tests/bottom_bars_smoke.gd"
 ---
 
 # FIX.2118 — XP and TP stand as two lines one over the other in the status corner, without numbers
