@@ -1,13 +1,3 @@
-"""A wall panel is shut seen from either side at any slant up to 50 degrees when the engine culls the faces that look away: a ray
-that meets the panel with back faces counted must meet it with them culled, else the stone shows a slit at a slant that it
-does not show square on (FIX.1681, FIX.1922: the blocks and sheets of the mannish panels wound inside out).
-
-Left out on purpose: hewn/wall-half is a 67-triangle sloping slab two metres deep that is meant to be seen from both sides,
-and elven_house_ruined/wall-ruined is a ruin whose holes are open square on as well as at a slant; neither is a panel that
-a culled view shows a slit in.
-
-    python3 -m unittest tests.test_wall_kit_culling
-"""
 # guards: assets/wallkits/mannish/wall.glb assets/wallkits/mannish/wall-half.glb assets/wallkits/mannish/wall-buttress.glb assets/wallkits/mannish/wall-course.glb assets/wallkits/mannish/wall-half-course.glb assets/texture_variants/meshy/low/wallkits/mannish/wall.glb assets/texture_variants/meshy/low/wallkits/mannish/wall-half.glb assets/texture_variants/meshy/low/wallkits/mannish/wall-buttress.glb tools/meshy_kit/turn_blocks.py
 import math
 import os

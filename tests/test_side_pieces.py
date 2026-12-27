@@ -143,8 +143,6 @@ class MouthTrim(unittest.TestCase):
 
 
 class MouthOpening(unittest.TestCase):
-    """FIX.1770: the back of a cave mouth's line. Only what stands in the mouth's opening goes, the barrier beside it stays; an unfound
-    (secret) mouth's side is left as it is (ADR 0504)."""
 
     HALF = 2.0
 

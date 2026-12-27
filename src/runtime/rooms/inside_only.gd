@@ -14,8 +14,6 @@ static func shows(node: Node, room: String, standing: String = "") -> bool:
 	return not node.has_meta(META) or room in (node.get_meta(META) as PackedStringArray)
 
 static func blind(node: Node3D, rooms: PackedStringArray, inside: bool) -> void:
-	"""`node` is one of two readings of a way that a figure in `rooms` has no sight of:
-	the one for that figure when `inside`, else the one for everyone else."""
 	if rooms.is_empty():
 		if node.has_meta(BLIND):
 			node.remove_meta(BLIND)

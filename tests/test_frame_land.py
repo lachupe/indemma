@@ -152,8 +152,6 @@ class UnderRoom(unittest.TestCase):
 
 
 class WalkedRoof(unittest.TestCase):
-    """Rule: a room walked on a house's roof, or falling off it (data/house_kit/roof_walks.json), stands on the house, never on earth: the land
-    under it is the ground round the house (FIX.1774, Tharbad: earth stood 13.8 high under the tower roof's falls)."""
 
     def test_no_earth_stands_under_a_walked_roof(self):
         rows = {"1": row(0, 0, 0), "2": row(3, 0, 3)}

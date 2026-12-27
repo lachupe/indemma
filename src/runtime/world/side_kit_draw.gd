@@ -1314,7 +1314,6 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 const WALLED_READING: String = "_walled"
 
 static func readings(catalogue: MapCatalogue, edges: Array) -> Array:
-	"""[edge, rooms blind to its way, whether this is their reading] for every holder to build."""
 	var out: Array = []
 	for edge: String in edges:
 		var rooms := blind_rooms(catalogue, edge)

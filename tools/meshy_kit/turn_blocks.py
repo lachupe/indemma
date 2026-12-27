@@ -1,18 +1,4 @@
 #!/usr/bin/env python3
-"""Turns the faces of a wall panel that are wound inside out.
-
-A wall panel is built of separate blocks (plinth, courses, stones) and of the open sheets of its front and back. A face wound
-the wrong way has its side to the inside of the stone: with back faces culled the panel shows a slit where the camera looks
-along it at a slant, though it is shut seen square on. A closed block is inside out when its signed volume is negative; a face
-of an open sheet is when it can be seen from outside on its back only (a ray along its own normal, from far away on either
-side, is not stopped before it on the back side and is on the front side). Such a triangle swaps two indices and its points
-change the sign of their normals; the points, the texture places and the triangle count stay as they are. A point that a
-turned and a kept face share takes the turned face's normal. A file is written whole beside the old one and renamed over it,
-so a file other folders link to (hard links) keeps its old content there.
-
-  tools/meshy_kit/turn_blocks.py FILE.glb [FILE.glb ...]          list the inside-out blocks and triangles of each
-  tools/meshy_kit/turn_blocks.py --write FILE.glb [FILE.glb ...]  turn them in the file itself
-"""
 import json
 import os
 import struct
@@ -35,7 +21,6 @@ def view(data, doc, base, index, count, dtype):
 
 
 def blocks(pos, tri):
-    """A block label per triangle: triangles that share a point (by position) are one block."""
     ids = np.unique(pos.round(5), axis=0, return_inverse=True)[1].reshape(-1)
     parent = list(range(ids.max() + 1))
 
@@ -51,7 +36,6 @@ def blocks(pos, tri):
 
 
 def closed(pos, tri):
-    """True when every edge of the triangles has its twin: they are a closed solid."""
     ids = np.unique(pos[tri].reshape(-1, 3).round(5), axis=0, return_inverse=True)[1].reshape(-1, 3)
     edges = np.concatenate([ids[:, [0, 1]], ids[:, [1, 2]], ids[:, [2, 0]]])
     twin = set(map(tuple, edges[:, ::-1]))
@@ -59,7 +43,6 @@ def closed(pos, tri):
 
 
 def seen_from(a, b, c, points, directions):
-    """Per point: True when a ray from 10 units away, travelling along its direction, reaches it with no triangle in front."""
     e1, e2 = b - a, c - a
     clear = np.ones(len(points), bool)
     for lo in range(0, len(points), 100):
@@ -79,7 +62,6 @@ def seen_from(a, b, c, points, directions):
 
 
 def sheet_turns(a, b, c, normal, rows):
-    """Per row of the open triangles: True when it is seen from outside on its back only (not on its front)."""
     centre = (a + b + c) / 3
     spots = np.concatenate([centre[rows]] + [(centre[rows] + v[rows]) / 2 for v in (a, b, c)])
     along = np.tile(normal[rows], (4, 1))

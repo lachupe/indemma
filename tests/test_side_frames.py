@@ -716,8 +716,6 @@ class KitWalls(unittest.TestCase):
                 self.assertTrue(x0 - 1.0 <= p.x <= x1 + 1.0 and y0 - 1.0 <= p.y <= y1 + 1.0, (key, p.role, p.x, p.y))
 
     def test_an_underground_room_beside_a_higher_floor_keeps_a_wall_on_its_own_floor(self):
-        """FIX.1754: under the rock the land beside a room is no face to show it (Moria 96979 east, 116587 west: earth where a wall was due).
-        FIX.1920: a house's front beside higher land under open sky stands on the house's own floor too."""
         for sky, own_course in (("underground", True), ("open", False)):
             table, facts = house_frame(floors={"h0r2": 4.6})
             rooms = table["frames"][HOUSE]["rooms"]
@@ -752,7 +750,6 @@ class KitWalls(unittest.TestCase):
         self.assertTrue(any(foot <= 0.5 and top >= 3.5 for foot, top in feet), feet)
 
     def below_a_higher_room(self, up=4.6, door=None):
-        """Room h0r0 underground with a higher underground room "up" west of it: a wall between them, or a door of `up`'s own (`door`: its facts)."""
         table, facts = house_frame(floors={"h0r2": up})
         rooms = table["frames"][HOUSE]["rooms"]
         rooms["up"] = [199 - 0.5, 80 - 0.5, 1.0, 1.0, 0, up, 1.0, "kkkk"]
