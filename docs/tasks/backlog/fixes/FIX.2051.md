@@ -12,11 +12,12 @@ verification: {"visual": "Garden grassy inside, soft boundary, intact grain next
 topic_plan: "self"
 fast_check: "shared crop extent regression"
 deep_check: "actual game showing both plots"
-implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
 stage: "in-progress"
 branch: "fix/garden-2051"
 worktree: "mume3d-garden2051"
 assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "machine": "archalpha", "worktree": "mume3d-garden2051", "branch": "fix/garden-2051", "started": "2026-12-27T11:42:25Z"}
+implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
+review: {"reviewer": "gardenfinal", "model": "gpt-6-luna", "day": "2026-12-27", "sha": "2e53539cf55b", "verdict": "land", "check": ["cover_plan_smoke", "test_cover_field.py"], "source": "<storage>/trees794/garden/review2.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
 ---
 
 # FIX.2051 — Keep crop rows and sheaves on their own side of a shared land cell in the Rose Garden
@@ -67,3 +68,14 @@ Capture rooms: 116170, 14337
 ## Expected bake impact
 
 Compared to the shrub branch, 5, 7 and 7s reread cover_stage and should emit equal data. 7c (~55 s full) keeps cover.bin and cover.json equal, adds sparse plots in world.json and world.var and changes affected ground_field tiles. 8f (~368–1055 s full) redraws affected land_place and far levels. Cache inputs outside these plots stay the same. The stacked shrubs also wake 3, 3l, 3r, 8, 8t, people and world. Check elapsed times and differences on the carrying bake.
+
+## Independent review 2026-12-27 · 2e53539cf55b · gardenfinal
+
+- reviewer: gardenfinal
+- model: gpt-6-luna
+- day: 2026-12-27
+- sha: 2e53539cf55b
+- verdict: land
+- check: cover_plan_smoke, test_cover_field.py
+- source: <storage>/trees794/garden/review2.md
+- recorded_by: 01a2af97-804c-7922-99be-aa7a1a71ddcc
