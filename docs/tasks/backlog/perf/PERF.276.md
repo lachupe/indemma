@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"
 verification: {"measurement": "No extra requests for coalesced cases on Forward+ or Mobile"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_warmup_smoke"
 deep_check: "Retained-first renderer challenge across the original 121 candidates and actual omissions"
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
+stage: "in-progress"
+branch: "perf/replay-keys-1227"
+worktree: "mume3d-replay-keys-1227"
+assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-replay-keys-1227", "branch": "perf/replay-keys-1227", "started": "2026-12-27T17:49:52Z"}
 ---
 
 # PERF.276 — Verify and coalesce redundant overlay pipeline replay by renderer
