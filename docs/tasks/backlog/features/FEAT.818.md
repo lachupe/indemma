@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Fine leaves and stable levels across all Rustic bushes and both thickets"}
+topic_plan: "docs/plan/visuals-track.md"
+fast_check: "foliage_level_smoke"
+deep_check: "cover_plan_smoke, shader_compile_smoke and a Shire view"
 ---
 
 # FEAT.818 — Fine leaves and shared distance levels for all eight Rustic bushes and both side thickets
