@@ -34,6 +34,8 @@ signal protocol_error(code: String, message: String)
 ## link's PackageRouter (PackageRouter.of(link)): the session's readers -- CharVitals, RoomChars, GroupState,
 ## WorldClock, WeatherState, XmlStream, CombatFeed and the rest -- register there for the packages they read.
 signal package_received(package: String, payload: Variant)
+signal delivery_began()
+signal delivery_ended()
 signal package_judged(package: String, body: String, why_dropped: String)
 signal package_read(package: String)
 signal package_sent(package: String, payload: Variant)
@@ -205,7 +207,9 @@ func _process(_delta: float) -> void:
 
 func process_frame_work(_delta: float) -> void:
 	if transport != null:
+		delivery_began.emit()
 		transport.poll()
+		delivery_ended.emit()
 
 ## The transport's packages can flow: the link is connected and subscribes.
 func transport_opened() -> void:
