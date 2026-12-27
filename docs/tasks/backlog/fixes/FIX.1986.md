@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The named sides read right in a picture and the same case is counted over the map"}
+topic_plan: "self"
+fast_check: "a unit test on the rule"
+deep_check: "views before and after"
 ---
 
 # FIX.1986 — Rivendell 111188 north: a corner pilaster of the room above hangs down in front of the door
