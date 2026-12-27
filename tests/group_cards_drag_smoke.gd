@@ -130,6 +130,13 @@ func run() -> void:
 	var profile: Dictionary = {}
 	var hud: Hud = await board(group, profile)
 	var cards: GroupFrames = hud.group
+	WindowFrame.keep(cards, Rect2(SCREEN, cards.size))
+	hud.layout(SCREEN)
+	await settle()
+	check(cards.shown.is_empty() and Rect2(Vector2.ZERO, SCREEN).encloses(cards.group_button.get_global_rect()),
+		"with no members, a saved place near the bottom keeps the whole Group button on screen")
+	cards.put_back()
+	await settle()
 	var chars := RoomChars.new()
 	root.add_child(chars)
 	var targets := TargetState.new()

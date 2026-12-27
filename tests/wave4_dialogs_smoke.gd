@@ -585,6 +585,8 @@ func check_window_link() -> void:
 	docs = state.docs_for("global", "help")
 	check(link.sent.count("help sun") == 1 and docs.size() == 2 and docs[0]["body"] == "New session.",
 		"reconnect sends once, with no text carried over")
+	reader.close()
+	await check_toolbox_placement(app, dialogs, link)
 	app.queue_free()
 	await settle(3)
 
@@ -677,3 +679,25 @@ func check_toolbox(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) ->
 		var sent: int = link.sent.size()
 		opener.pressed.emit()
 		check(not app.hud.menu.windows.is_open(key) and link.sent.size() == sent, "%s closes without sending" % key)
+
+func check_toolbox_placement(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) -> void:
+	link.feed([ProtocolFrames.session_state(), ProtocolFrames.char_vitals({"hp": 70, "maxhp": 100, "position": "standing"})])
+	var replies: Dictionary[String, String] = {"who": "Players\n-------\n      Birch the Smith", "quests": "Quests:\n\n  Find the bridge."}
+	for screen: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		root.size = screen
+		await settle(4)
+		for command: String in replies:
+			var tool: Button = app.hud.toolbox.button_of(StringName("toolbox." + command))
+			tool.pressed.emit()
+			var line: String = replies[command].get_slice("\n", 2).strip_edges()
+			var held: int = app.readers.important_log.held
+			link.feed([[Protocol.MMAPPER_LOG_LINE, {"plain": line, "text": line, "priority": 2, "route": "log", "tags": ["text"]}],
+				ProtocolFrames.terminal_output(replies[command] + "\no HP:Fine>", "mud", true)])
+			await settle(5)
+			var panel: Rect2 = dialogs.skill_intel.get_global_rect()
+			var bars: Rect2 = app.hud.bars.get_global_rect()
+			check(dialogs.is_intel_on(command) and app.hud.bars.visible and panel.position.y >= 0.0 and panel.end.y <= bars.position.y,
+				"%s at %s stays above the actions after the tabs wrap: %s above %s" % [command, screen, panel, bars])
+			check(app.console.channel == "log" and app.readers.important_log.held == held + 1 and not "\n".join(app.console.lines_of("log")).contains(line)
+				and "\n".join(app.console.lines_of("main")).contains(line), "%s keeps its reply in the transcript only at %s" % [command, screen])
+			tool.pressed.emit()

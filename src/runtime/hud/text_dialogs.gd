@@ -267,6 +267,7 @@ func ensure_skill_intel() -> SkillIntelWindow:
 		hud.mount(skill_intel, Hud.Mount.BACKGROUND, skill_intel.close)
 		skill_intel.set_meta(DialogStack.KEEPS_LOOK, true)
 		skill_intel.visibility_changed.connect(hud.queue_layout)
+		skill_intel.minimum_size_changed.connect(hud.queue_layout)
 	return skill_intel
 
 func is_news_open() -> bool:

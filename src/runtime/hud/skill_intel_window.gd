@@ -80,6 +80,8 @@ var covered: bool = false
 
 func _init() -> void:
 	name = "SkillIntelWindow"
+	grow_vertical = Control.GROW_DIRECTION_BEGIN
+	set_meta(WindowFrame.ABOVE_BARS, true)
 	visible = false
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
 	WindowPlace.fit(self, &"list", true)
@@ -458,8 +460,8 @@ func place_at_default(default_rect: Rect2) -> void:
 	var room: Vector2 = WindowFrame.rect_of(self).size if WindowFrame.kept(self) else default_rect.size
 	WindowPlace.apply_class(self, room)
 	WindowPlace.fit_content(self, room.y)
-	position = default_rect.position
-	size = default_rect.size
+	size = default_rect.size.max(get_combined_minimum_size())
+	position = Vector2(default_rect.position.x, default_rect.end.y - size.y)
 	WindowFrame.settle(self, func() -> void:
 		var board: Hud = WindowPlace.hud_of(self)
 		if board != null:

@@ -1292,8 +1292,8 @@ func stand() -> void:
 		position = home
 
 func inside(corner: Vector2) -> Vector2:
-	var lead := Vector2(GroupButton.ROOM, 0.0)
-	return WindowFrame.inside_block(self, corner - lead, size + lead) + lead
+	var block: Rect2 = Rect2(Vector2.ZERO, size).merge(group_button.get_rect())
+	return WindowFrame.inside_block(self, corner + block.position, block.size) - block.position
 
 func at_home() -> bool:
 	return position.is_equal_approx(home)

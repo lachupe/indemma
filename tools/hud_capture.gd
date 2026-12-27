@@ -616,7 +616,7 @@ func listed(names: Array) -> Array:
 	return ProtocolFrames.char_affects(rows)
 
 func take_toolbox(world: MapExplorer) -> bool:
-	link.feed([[Protocol.MMAPPER_SESSION_STATE, {"role": "driving", "upstream": "connected", "game": "playing", "echo": true}]])
+	link.feed([ProtocolFrames.session_state()])
 	link.feed([ProtocolFrames.char_name("Tester"), ProtocolFrames.char_status_vars({"name": "Tester", "level": 10}),
 		ProtocolFrames.char_vitals({"hp": 94, "maxhp": 120, "mana": 30, "maxmana": 60, "mp": 44, "maxmp": 44, "position": "standing"})])
 	await wait_for_loading()
@@ -644,9 +644,23 @@ func take_toolbox(world: MapExplorer) -> bool:
 			if link.sent != [command]:
 				push_error("Toolbox button %s sent %s" % [command, link.sent])
 				return false
-			link.terminal_output.emit(replies[command] + "\no HP:Fine>", "mud", true)
+			var line: String = replies[command].get_slice("\n", 2).strip_edges()
+			var journal: ImportantLog = world.readers.important_log
+			var held: int = journal.held
+			link.feed([[Protocol.MMAPPER_LOG_LINE, {"plain": line, "text": line, "priority": 2, "route": "log", "tags": ["text"]}],
+				ProtocolFrames.terminal_output(replies[command] + "\no HP:Fine>", "mud", true)])
 			if not await save_toolbox(prefix + command, size):
 				return false
+			var panel: SkillIntelWindow = world.hud.skill_intel
+			var rect: Rect2 = panel.get_global_rect()
+			var bars: Rect2 = world.hud.bars.get_global_rect()
+			if not panel.is_visible_in_tree() or panel.active_tab != command or not world.hud.bars.visible or rect.end.y > bars.position.y or rect.position.y < 0:
+				push_error("%s at %s: Field Intel %s must stand above the action bars %s" % [command, size, rect, bars])
+				return false
+			if world.console.channel != "log" or journal.held != held + 1 or "\n".join(world.console.lines_of("log")).contains(line) or not "\n".join(world.console.lines_of("main")).contains(line):
+				push_error("%s at %s: expected reply in the transcript only, with the Log visible" % [command, size])
+				return false
+			print("%s at %s: Field Intel %s above action bars %s, Log clean, reply in transcript" % [command, size, rect, bars])
 			button.pressed.emit()
 	return true
 
