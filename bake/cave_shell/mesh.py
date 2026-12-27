@@ -12,6 +12,7 @@ import numpy as np
 
 from bake.side_pieces.walk_step import WALK_STEP
 from bake.cave_shell import aprons, brows, field as fields, joins, outline, rooms, untangle
+from bake.cave_shell import mouths as open_mouths
 from bake.shared.noise import value_noise
 
 BAND_ROWS = 7
@@ -1103,29 +1104,6 @@ def hill_top(f, px, py, seed):
 FACE_STEP = 0.25
 
 
-def crossing_heights(v, tri, axis, line, along):
-    """The highest crossing of the mesh (`v`, `tri`) with the upright plane where plan axis `axis` (0 x, 1 y) is `line`, at each of `along` on it; -inf where none is."""
-    out = np.full(len(along), -np.inf)
-    if not len(tri):
-        return out
-    plan = np.stack([v[:, 0], -v[:, 2]], axis=1)
-    off = plan[tri][:, :, axis] - line
-    cut = (off.min(axis=1) <= 0.0) & (off.max(axis=1) >= 0.0) & (off.max(axis=1) > off.min(axis=1))
-    for corners, o in zip(tri[cut], off[cut], strict=True):
-        ends = []
-        for i, j in ((0, 1), (1, 2), (2, 0)):
-            if (o[i] <= 0.0) != (o[j] <= 0.0):
-                t = o[i] / (o[i] - o[j])
-                p, q = corners[i], corners[j]
-                ends.append((plan[p, 1 - axis] + (plan[q, 1 - axis] - plan[p, 1 - axis]) * t, v[p, 1] + (v[q, 1] - v[p, 1]) * t))
-        if len(ends) != 2:
-            continue
-        (a, low), (b, high) = sorted(ends)
-        on = (along >= a) & (along <= b)
-        out[on] = np.maximum(out[on], low + (high - low) * (along[on] - a) / max(b - a, 1e-9))
-    return out
-
-
 def mouth_face(f, over, step, hollows, read, seed):
     """(points, triangles) of the rock face where a cave opens onto the open room `over` across `step`: along that room's side from the hollow's own
     outline (`hollows`), or the rock's cap beside it, up to the hill's top (`read`), looking out."""
@@ -1135,7 +1113,7 @@ def mouth_face(f, over, step, hollows, read, seed):
     at = np.full(len(along), line)
     x, y = (at, along) if axis == 0 else (along, at)
     CF = f(x, y)
-    crossed = np.max([crossing_heights(v, tri, axis, line, along) for v, tri in hollows], axis=0)
+    crossed = np.max([open_mouths.crossing_heights(v, tri, axis, line, along) for v, tri in hollows], axis=0)
     low = rock_top(f, x, y, CF, seed)[0] - CAP_OVER
     foot = np.where(np.isfinite(crossed), crossed, low)
     top = np.maximum(read(x, y), foot)
@@ -1177,7 +1155,7 @@ def hill(f, CX, CY, CF, hollows, loops, heads, seed):
         vs.append(skirt)
         ts.append(turned_up(skirt, without_open(quads(0, 1, n), 0, n, open_at(f, px, py) | in_open(f, px, py))) + at)
         at += 2 * n
-    for _room, step, over in getattr(f, "mouths", []):
+    for _room, step, over in open_mouths.flat(f):
         face, cells = mouth_face(f, over, step, hollows, read, seed)
         vs.append(face)
         ts.append(cells + at)
@@ -1189,12 +1167,12 @@ def hill(f, CX, CY, CF, hollows, loops, heads, seed):
     return off_built(f, (np.concatenate(vs), np.concatenate(ts)))
 
 
-def jamb_runs(f, side, step, wall=None, ways=()):
+def jamb_runs(f, side, step, wall=None, ways=(), lap=JAMB_LAP):
     """([(a, b)] the stretches (distances along `side` from its start) where the shell stands its jamb, [(a, b)] the way's hollows it leaves
     open): the whole side but the hollows its ways cross (`ways`, fields.crossings(); none, the whole side: rock behind a ruined kit). The
     hollow is where the field is open on the side; a hollow no way crosses is rock too (cut only by the way's opening). A run's end that meets
     the way's hollow goes on as far as the wall's cut end reaches along the side (`wall`: plan points of the wall band, [(x, y)]; the outline's
-    corner there is smoothed and resampled, and its bumps stand out, so the wall's end is not where the field's rock ends), and JAMB_LAP past
+    corner there is smoothed and resampled, and its bumps stand out, so the wall's end is not where the field's rock ends), and `lap` past
     that, so that no sight line from the room passes between the two to the wall's back. A side whose ways cross no hollow keeps its
     hollows open as the field has them."""
     x0, y0, x1, y1 = side
@@ -1225,9 +1203,9 @@ def jamb_runs(f, side, step, wall=None, ways=()):
         elif not solid and start is not None:
             a, b = float(t[start]), float(t[i - 1])
             if start > 0:
-                a -= reach(a, -1.0) + JAMB_LAP
+                a -= reach(a, -1.0) + lap
             if i < len(rock):
-                b += reach(b, 1.0) + JAMB_LAP
+                b += reach(b, 1.0) + lap
             runs.append((max(0.0, a), min(length, b)))
             start = None
     gaps, at = [], 0.0
@@ -1247,6 +1225,20 @@ def framed_side(f, side, built):
             word = rooms.step_to(f.place.rooms[k], side)
             return fields.window_of(framed, k, word, built) is not None
     return False
+
+
+def lapped_roof(f, x, y, seed):
+    """The cave's roof at plan points, lapped down (LINTEL_LAP) under what closes over it."""
+    F = f(x, y)
+    return roof_field(f, x, y, F, heights(f, x, y)[1], seed) - LINTEL_LAP
+
+
+def opened_mouths(f, parts, seed):
+    """`parts` with the storey's natural mouths made (mouths.opened())."""
+    from bake.cave_shell.ways import shaft_boxes
+    return open_mouths.opened(f, parts, seed, lambda side, step, wall, ways: jamb_runs(f, side, step, wall, ways, 0.0),
+                              lambda x, y: floor_field(f, x, y, f(x, y), seed), lambda x, y: lapped_roof(f, x, y, seed),
+                              lambda x, y: hill_top(f, x, y, seed), [box for _k, box in shaft_boxes(f.place, f.storey)])
 
 
 def jambs(f, seed=SEED, wall=None):
@@ -1274,8 +1266,7 @@ def jambs(f, seed=SEED, wall=None):
         return np.linspace(a, b, max(2, int(np.ceil((b - a) / JAMB_ALONG)) + 1))
 
     def roof_at(x, y):
-        F = f(x, y)
-        return roof_field(f, x, y, F, heights(f, x, y)[1], seed) - LINTEL_LAP
+        return lapped_roof(f, x, y, seed)
 
     def ground_at(x, y):
         return floor_field(f, x, y, f(x, y), seed)
@@ -1957,7 +1948,7 @@ def build(f, seed=SEED):
     outside = open_rooms(f)
     if outside:
         parts["hill"] = seen_from(outside, hill(f, CX, CY, CF, (roof, wall, high, end, end_high), loops, heads, seed))
-    return shaded(parts)
+    return shaded(opened_mouths(f, parts, seed))
 
 
 FINE_NEAR, FINE_EDGE, FINE_PASSES = 1.2, 0.4, 3
@@ -2193,6 +2184,7 @@ def declared(f, px, py):
     out = np.zeros(np.shape(px), bool)
     lines = list(getattr(f, "openings", []))
     lines += [side for _step, side, _built, _ways in fields.closing_rows(f.place, f.storey)]
+    lines += open_mouths.lines(f)
     if lines:
         out |= f.near_lines(px, py, lines) < DECLARED_NEAR
     from bake.cave_shell import ways

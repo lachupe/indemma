@@ -10,7 +10,7 @@ from unittest import mock
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.cave_shell import mesh  # noqa: E402
+from bake.cave_shell import joins, mesh  # noqa: E402
 from bake.cave_shell import rooms as R  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from tests.test_cave_shell import place, room, segment_hits  # noqa: E402
@@ -34,6 +34,64 @@ def beside_the_open(x, y, side=(0, -1), owner="natural", sky="open", way=True):
 def hits(part, start, end):
     v, tri = part[0], np.asarray(part[-1]).reshape(-1, 3)
     return len(tri) > 0 and bool(np.any(segment_hits(start, end, v, tri)))
+
+
+def mouth(x, y, side=(0, -1), owner="natural", to="open", window=None, **more):
+    f = beside_the_open(x, y, side, owner, to)
+    place_, cave = f.place, f.place.rooms["1"]
+    for name, value in more.items():
+        if name == "drawn":
+            place_.drawn.add(("1", side))
+        elif name == "hidden":
+            place_.stubs.clear()
+            place_.secrets.append(("1", side, "north", "2"))
+        elif name == "way_to":
+            place_.stubs[0] = ("1", side, "open", value)
+        else:
+            setattr(cave, name, value)
+    if window is not None:
+        place_.windows = [("1", "north", window, "2")]
+    return StoreyField(place_, 0)
+
+
+def frame_of(f, side):
+    """(the way's point on the side, out into the open room, along the side), as the mesh's points (x, height, -y)."""
+    at = R.side_point(f.place.rooms["1"], side)
+    return np.array([at[0], 0.0, -at[1]]), np.array([side[0], 0.0, -side[1]], float), np.array([side[1], 0.0, side[0]], float)
+
+
+def met(parts, start, end):
+    """(how far along start -> end, the front's side of it) of every triangle the segment passes through."""
+    found = []
+    for name, (v, _n, tri) in parts.items():
+        for p, q, r in v[tri[segment_hits(start, end, v, tri)]]:
+            front = -np.cross(q - p, r - p)
+            run = float(np.dot(end - start, front))
+            found.append((float(np.dot(p - start, front) / run), run < 0.0, name))
+    return sorted(found)
+
+
+def clear_width(parts, f, side, height):
+    middle, out, along = frame_of(f, side)
+    walls = {name: part for name, part in parts.items() if name != "floor"}
+    total = 0.0
+    for hand in (-1.0, 1.0):
+        reach = 0.0
+        while reach < 8.0 and not met(walls, middle + along * hand * reach + out * 1.8 + [0.0, height, 0.0],
+                                      middle + along * hand * reach - out * 0.9 + [0.0, height, 0.0]):
+            reach += 0.1
+        total += reach
+    return total
+
+
+def same(one, other):
+    return sorted(one) == sorted(other) and all(one[name][i].shape == other[name][i].shape and np.array_equal(one[name][i], other[name][i])
+                                                for name in one for i in (0, 2))
+
+
+def plain(f):
+    with mock.patch.object(R, "natural_mouth", return_value=False):
+        return mesh.build(f)
 
 
 def roof_seen(parts, eye, names):
@@ -91,6 +149,66 @@ class Hill(unittest.TestCase):
             for name in MAP_PARTS:
                 np.testing.assert_array_equal(parts[name][0], bare[name][0], name)
                 np.testing.assert_array_equal(parts[name][-1], bare[name][-1], name)
+
+
+KIT = {"at": [0.0, 8.0], "depth": 0.5, "height": 3.65, "near": 0.127, "width": 2.0}
+LEFT = (("drawn", {"drawn": True}), ("tree", {"form": "tree"}), ("under the open sky", {"sky": "open"}), ("hidden", {"hidden": True}))
+
+
+class NaturalMouth(unittest.TestCase):
+    def cases(self, **more):
+        for x, y in SPOTS:
+            for side in SIDES:
+                for owner in ("natural", "rough"):
+                    f = mouth(x, y, side, owner, **more)
+                    yield (x, y, side, owner), f, mesh.build(f), side
+
+    def test_the_rule_takes_land_under_the_open_sky_and_nothing_else(self):
+        f = mouth(10, 10)
+        self.assertTrue(R.natural_mouth(f.place, "1", "2", (0, -1)))
+        for said, more in (("drawn", {"drawn": True}), ("tree", {"form": "tree"}), ("under the open sky", {"sky": "open"}),
+                           ("covered neighbour", {"to": "roofed"}), ("way past no land", {"way_to": "9"})):
+            f = mouth(10, 10, **more)
+            self.assertFalse(R.natural_mouth(f.place, "1", more.get("way_to", "2"), (0, -1)), said)
+
+    def test_a_way_the_rule_leaves_keeps_its_mesh(self):
+        for said, more in LEFT:
+            f = mouth(10, 10, **more)
+            self.assertTrue(same(mesh.build(f), plain(mouth(10, 10, **more))), said)
+        self.assertFalse(same(mesh.build(mouth(10, 10)), plain(mouth(10, 10))))
+
+    def test_the_face_is_broken_rock_not_a_panel_on_the_side(self):
+        for said, f, parts, side in self.cases():
+            middle, out, _along = frame_of(f, side)
+            v, _n, tri = parts["hill"]
+            proud = (v[tri] - middle) @ out
+            self.assertEqual(int((np.abs(proud) < 1e-4).all(axis=1).sum()), 0, said)
+            near = proud[np.abs(proud).max(axis=1) < 1.5]
+            self.assertGreater(float(near.max() - near.min()), 0.2, said)
+            self.assertLess(float(proud.max()), joins.RELIEF + joins.PROUD + 1e-6, said)
+
+    def test_no_sight_line_from_outside_finds_the_back_of_the_rock(self):
+        for said, f, parts, side in self.cases():
+            middle, out, along = frame_of(f, side)
+            eye = middle + out * 7.0 + [0.0, EYE, 0.0]
+            for off in np.arange(-4.0, 4.1, 0.5):
+                for height in np.arange(0.3, 6.0, 0.4):
+                    found = met(parts, eye, eye + (middle + along * off - out * 1.5 + [0.0, height, 0.0] - eye) * 1.3)
+                    self.assertTrue(not found or found[0][1], (said, round(float(off), 1), round(float(height), 1), found[:1]))
+
+    def test_the_way_stays_free_to_walk_and_narrows_to_its_crown(self):
+        for x, y in SPOTS:
+            for window in (None, KIT):
+                f = mouth(x, y, window=window)
+                parts, today = mesh.build(f), plain(mouth(x, y, window=window))
+                for height in (0.4, 1.2, 1.8, joins.LIP_CLEAR_TOP - 0.1):
+                    least = min(clear_width(today, f, (0, -1), height), KIT["width"]) - 0.25
+                    self.assertGreaterEqual(clear_width(parts, f, (0, -1), height), least, (x, y, window is not None, height))
+            f = mouth(x, y)
+            parts = mesh.build(f)
+            crown = next((h for h in np.arange(2.0, 9.0, 0.2) if clear_width(parts, f, (0, -1), h) < 0.05), None)
+            self.assertIsNotNone(crown, (x, y))
+            self.assertLess(clear_width(parts, f, (0, -1), crown - 0.2), clear_width(parts, f, (0, -1), 1.2) - 0.4, (x, y))
 
 
 if __name__ == "__main__":

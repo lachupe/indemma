@@ -48,14 +48,14 @@ def solid_depth(f, line, along):
     return np.maximum(depth - RELIEF_CLEAR, 0.0)
 
 
-def relief(line, along, height, seed, depth):
+def relief(line, along, height, seed, depth, stands=0.0):
     x, y = line.at(along, 0.0)
     across = x + y
     rough = 0.65 * value_noise(across / 2.9 + seed, height / 2.3) + 0.35 * value_noise(across / 1.1 + 5.3, height / 0.9 + seed)
     out = RELIEF * np.clip(rough * 1.5 - 0.25, 0.0, 1.0)
     keep = np.clip(np.minimum(along, line.length - along) / RELIEF_FADE, 0.0, 1.0)
     lump = 0.6 * value_noise(across / 1.7 - seed, height / 1.3 + 9.0) + 0.4 * value_noise(across / 0.7 + 2.0, height / 0.6 - seed)
-    return (np.minimum(out, depth) - PROUD * np.clip(lump * 1.8 - 0.4, 0.0, 1.0)) * keep
+    return (np.minimum(out, depth) - PROUD * np.clip(lump * 1.8 - 0.4, 0.0, 1.0) - stands) * keep
 
 
 def rounded(half, top, foot):
@@ -81,7 +81,7 @@ def framed_out(points, half, top, r):
     return out
 
 
-def lip(f, line, gap, ways, foot, level, roof_at, seed, off, over):
+def lip(f, line, gap, ways, foot, level, roof_at, seed, off, over, back_at=None):
     a, b = gap
     middle, half = (a + b) / 2.0, (b - a) / 2.0
     along = np.linspace(a, b, max(3, int(np.ceil((b - a) / 0.25)) + 1))
@@ -130,7 +130,7 @@ def lip(f, line, gap, ways, foot, level, roof_at, seed, off, over):
         marched = np.where(live, marched + LIP_MARCH_STEP, marched)
     beyond[:, 0] = np.clip(middle + outer[:, 0] + np.sign(outer[:, 0]) * marched, -LIP_PAST, line.length + LIP_PAST) - middle
     x, y = line.at(middle + beyond[:, 0], LIP_BACK)
-    over = roof_at(x, y) + 0.3
+    over = (roof_at if back_at is None else back_at)(x, y) + 0.3
     beyond[:, 1] = np.where(on_top | (points[:, 1] > top - r), over, beyond[:, 1])
     rings = [placed(first, off + set_in), placed(drawn_in(0.45, 1.7), off + deep(-PROUD, 0.12, 2.0)), placed(points + inward, off + deep(0.3, 0.65, 7.0)),
              placed(drawn_in(0.75, 8.3), off + deep(0.75, 1.0, 11.0)), placed(beyond, LIP_BACK)]
@@ -138,10 +138,7 @@ def lip(f, line, gap, ways, foot, level, roof_at, seed, off, over):
     k = np.arange(n - 1)
     tri = np.concatenate([np.stack([p, p + 1, p + n, p + 1, p + n + 1, p + n], axis=1).reshape(-1, 3) for p in (k + n * ring for ring in range(len(rings) - 1))])
     v = np.concatenate(rings)
-    cx, cy = line.at(middle, off + 0.4)
-    centre = np.array([cx, (foot + top) / 2.0, -cy])
-    front = -np.cross(v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]])
-    if float((front * (centre - v[tri].mean(axis=1))).sum()) < 0.0:
+    if line.ux * line.step[1] - line.uy * line.step[0] < 0.0:
         tri = tri[:, ::-1]
     return v, tri
 
