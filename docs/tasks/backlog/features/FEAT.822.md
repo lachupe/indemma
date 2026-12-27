@@ -43,6 +43,7 @@ Fact and owner: `comm.tellers` (src/runtime/session/last_teller.gd Candidates, s
 
 ## Decisions and evidence
 
+- `who` and `where` names come from FEAT.801's reader (branch feat/who-where-tell-1227), which calls `CommandRunner.note_people(names)`; this ticket stays open until that is in.
 - Session memory only: the user, 2026-12-25 ("skip last one for now, just current session"), not reversed on 12-27.
 
 ## Handoff / resume

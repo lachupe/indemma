@@ -13,13 +13,13 @@ verification: {}
 ## Goal and scope
 
 Request: the user, 2026-12-27: "move the tells notification area a bit higher"
-Outcome: the floating messages (tells, group tells, `#tells`) end 8 % of the window's height higher than now, clear of the action bar. Width, side and order stay.
+Outcome: the floating messages (tells, group tells, `#tells`) end 7.5 % of the window's height higher than now, clear of the action bar. Width, side and order stay.
 
 Fact and owner: src/runtime/hud/hud.gd, where it places `messages` (now ending at `strip_top - margin`)
 
 ## Acceptance
 
-- The lowest floating line ends 8 % of the window's height above its old place, at every window size.
+- The lowest floating line ends 7.5 % of the window's height above its old place, at every window size.
 - Five one-line messages do not run into the prompt field above them at 1920x1163 and 1280x720.
 
 ## Validation
@@ -28,7 +28,7 @@ Fact and owner: src/runtime/hud/hud.gd, where it places `messages` (now ending a
 
 ## Decisions and evidence
 
-- "A bit" read as 8 % of the height (about 90 pixels in the user's window): the session's choice, easy to change.
+- "A bit" read as 7.5 % of the height (about 87 pixels in the user's window; at 8 % five lines reached 2 pixels into the prompt field): the session's choice, easy to change.
 
 ## Handoff / resume
 
