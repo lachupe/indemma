@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake"
 verification: {"measurement": "after a changed swing in the map or by hand neither 6w nor 8s runs"}
 topic_plan: "self"
 fast_check: "tests/test_land_ways.py"
 deep_check: "rehearsal bake with a changed swing"
+implementers: ["29a42101-26b3-5da6-908d-7615aaec9d97", "Bake"]
+stage: "in-progress"
+branch: "perf/160-door-layout-1227"
+worktree: "mume3d-bake160"
+assignment: {"session": "29a42101-26b3-5da6-908d-7615aaec9d97", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake160", "branch": "perf/160-door-layout-1227", "started": "2026-12-27T22:38:43Z"}
 ---
 
 # BAKE.160 — A door changed in the map or by hand lays the whole map out twice, though only its swing or name changed
