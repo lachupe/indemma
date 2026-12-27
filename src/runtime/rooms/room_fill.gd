@@ -218,17 +218,20 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings
 	if prepare:
 		start_shells(TileStore.of(catalogue))
 	if prepare_pieces:
-		_to_piece.append_array(WallPieces.prepare())
+		queue_pieces(WallPieces.prepare())
 		var caves: TileStore = TileStore.of(catalogue)
 		for kind: Variant in caves.formation_kinds if caves != null else []:
 			_to_piece.append(formation.bind(str(kind)))
-		_to_piece.append_array(WayObject.prepare(catalogue))
+		queue_pieces(WayObject.prepare(catalogue))
 		_to_piece.reverse()
 	if prepare_faces and not prepare_walls:
 		watch_knowledge(catalogue)
 	if prepare_walls:
 		settle_knowledge(catalogue)
 		_queue_facts(catalogue)
+
+func queue_pieces(pieces: Array[Callable]) -> void:
+	_to_piece.append_array(pieces)
 
 func _queue_facts(catalogue: MapCatalogue) -> void:
 	_to_close.assign(catalogue.room_table.ids())

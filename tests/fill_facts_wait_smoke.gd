@@ -141,10 +141,15 @@ func a_held_up_batch_does_not_hold_the_step() -> void:
 	check(fill.facts_ms >= 0 and fill.facts_ms <= fill.took_ms, "the startup log gets the time from the first batch to the last")
 	prepared_as_on_demand(fill, map, "made frame by frame")
 
+func waiting_pieces() -> Array[Callable]:
+	var pieces: Array[Callable] = []
+	pieces.resize(PIECES_WAITING)
+	pieces.fill(func() -> void: pass)
+	return pieces
+
 func with_pieces_waiting(map: MapCatalogue) -> RoomFill:
 	var fill: RoomFill = started(map)
-	for _k: int in PIECES_WAITING:
-		fill._to_piece.append(func() -> void: pass)
+	fill.queue_pieces(waiting_pieces())
 	var deadline: int = Time.get_ticks_msec() + RUN_MOST_MS
 	while fill.stage == RoomFill.READING and Time.get_ticks_msec() < deadline:
 		fill.step(Time.get_ticks_usec())
@@ -174,8 +179,7 @@ func no_batch_starts_while_rooms_are_waiting() -> void:
 	var map: MapCatalogue = corridor()
 	var fill: RoomFill = started(map)
 	fill.rooms_waiting = true
-	for _k: int in PIECES_WAITING:
-		fill._to_piece.append(func() -> void: pass)
+	fill.queue_pieces(waiting_pieces())
 	var deadline: int = Time.get_ticks_msec() + RUN_MOST_MS
 	while (fill.stage == RoomFill.READING or fill.pieces_made < PIECES_WAITING) and Time.get_ticks_msec() < deadline:
 		fill.step(Time.get_ticks_usec())
