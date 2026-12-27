@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.405"
 kind: "mapedit"
-status: "blocked"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Ten map edits 1227"
+owner: "unassigned"
 request_id: "2ff19b5f1b4bb7ec6b297712c26298c5"
 requested_at: "2026-11-07T01:12:21Z"
 covered_by: "FIX.379"
