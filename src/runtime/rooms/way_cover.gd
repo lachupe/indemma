@@ -83,13 +83,8 @@ func _shut(cover: String, opening: Dictionary) -> void:
 func _grow_over() -> void:
 	var key: String = _icon.model_path.trim_prefix("res://assets/").get_basename()
 	var record: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(SKINS)), "models"), key)
-	var own: Array[MeshInstance3D] = _icon.pieces.filter(func(piece: MeshInstance3D) -> bool: return piece.has_meta(HouseDoor.LEAF))
-	if record.is_empty() or own.is_empty():
-		return
-	var trunk: MeshInstance3D = own[0]
-	var skin: MeshInstance3D = _icon.add_piece(_skin_mesh(record), _icon.model_seat * Transform3D(Basis(Vector3.UP, PI)),
-		trunk.get_meta("opaque_material") as Material, "Cover")
-	skin.set_meta("faded_material", trunk.get_meta("faded_material"))
+	if not record.is_empty():
+		_icon.add_skin(_skin_mesh(record), _icon.model_seat * Transform3D(Basis(Vector3.UP, PI)), "Cover")
 
 static func _skin_mesh(record: Dictionary) -> ArrayMesh:
 	var points: Array = TypedRead.arr(record, "points")
