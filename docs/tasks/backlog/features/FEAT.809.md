@@ -6,9 +6,11 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {"scenario": "Remove the house door markers now. Keep movement rules intact. Record the larger rideable opening as a follow-up design, separate from the immediate removal. Reconcile FEAT.11."}
-topic_plan: "self"
 requests: ["8eb27987ec76f50be3adc5beb8f140d9"]
+verification: {"scenario": "No no-ride sign stands at a way into a house; signs elsewhere and the exit words stay", "visual": "Room 9548 seen from the reported camera has no no-ride sign before its house"}
+topic_plan: "self"
+fast_check: "sign_kit_smoke: no no-ride sign at a way into a house, one at a cave, the exit words keep noride"
+deep_check: "house_marks_smoke: no way with a drawn house on the whole map has the no-ride sign"
 ---
 
 # FEAT.809 — Remove no-ride signs from house doors
