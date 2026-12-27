@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request and cause
+
+Found by the coordinator's review of fix/client-reads-joint-1227 on 2026-12-27. Quiet v3 of the shared core refuses automatic reads with 'fight'; the client only retried 'not idle'. A login stat or prac could be lost for the session, and two refusals paused the open sheet. Done when such a read waits for its quiet moment and goes once, and the open sheet keeps asking. Checks: auto_gate_smoke, character_sheet_smoke.
