@@ -16,36 +16,36 @@ deep_check: "Replay the look south of 13:10:09 with the tick between the command
 # FIX.2086 — The collector files MUME's minute lines as what an exit looks like: You are hungry. You are thirsty.
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-27, about this play session: "Search for other bugs, problems, unnoticed things". Found by the study of the whole session; the user did not report it.
+Outcome: what the client keeps as the look of an exit, a creature or a thing is only what MUME said about it. The false entry already kept for the exit is removed.
+Constraints: Answers stay out of the Log as now. A look MUME answers with nothing is still filed as "nothing to see", so it is not asked again (FIX.27).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: new: none; the answer is taken by `ExamineCapture` (`src/runtime/session/examine_capture.gd`) and kept by `ExitDatabase`
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A minute tick ("You are hungry.", "You are thirsty.") with its own prompt between a look and its answer files nothing, and the look's own answer is filed.
+- The same holds for any line the shared library already knows is not an answer, not for these two sentences alone.
+- exits.json no longer describes the way south of room mume:4242926 with these words, on any player's copy that has it.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+collector_smoke with the all-log lines 3697 to 3720 replayed.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Laptop, 2026-12-27, 12:40 to 13:36 local time, code `049c22b380`. Files in `<storage>/perf/live-1227-position/`: the client log `indemma-2026-12-27-124049-145754.log`, the all-log `all-2026-12-27-125105.log`, the frame recorder `full/frames-recorded.jsonl`. Study: `<storage>/topics/session-study-1227/FINDINGS.md`.
+
+- 13:10:09 the client asked `look south` by itself; the minute tick arrived with its own prompt first (all-log lines 3697 to 3708). play.log line 513: "reply to look south: exit, 32 characters".
+- `full/exits.json` now holds for mume:4242926 south the description "You are hungry. You are thirsty.". It is the only such entry among the 18 exits, and mobs.json and items.json have none.
+- The shared library took the same two lines for the answer too: `MMapper.Char.Command` for this look closed as `unknown` 5.6 s later with both as its text (line 3720).
+- Read from the code: `ExamineCapture.output_received()` (`src/runtime/session/examine_capture.gd`) takes everything up to the next prompt as the answer, and `broke_in()` leaves out only arrivals and departures. MUME sends the tick every minute with a prompt of its own, so any look sent in that moment is open to it.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27
+Commit: none
+Implemented: nothing
+Validation: none; found by reading logs and code, no test was run
+Next action: measure or replay the case, then fix
+Blockers / unverified: what is marked as read from the code or as a guess above

@@ -16,36 +16,34 @@ deep_check: "Ask story 3600 of a game with half an hour of record and read the l
 # PERF.267 — An attached session's story request freezes the game for 5 to 6 seconds and then answers that it is too large
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-27, about this play session: "Search for other bugs, problems, unnoticed things". Found by the study of the whole session; the user did not report it.
+Outcome: asking a running game for its story never stops the game, and a story too long to send is answered with the part that fits or refused at once.
+Constraints: What is hidden in the record (names, pass phrases) stays hidden (FIX.1494). Reading 60 seconds of story works as now.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: new: none; the record is `InspectorRecord`, read by `Inspector`
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With half an hour of record, `story 3600` and `story 420` hold no frame over 33 ms.
+- A request that is too large is refused before the work is done, or answered in parts; the answer says how many seconds fit.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+inspector_smoke, and the longest frame while both requests are answered on a full record.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Laptop, 2026-12-27, 12:40 to 13:36 local time, code `049c22b380`. Files in `<storage>/perf/live-1227-position/`: the client log `indemma-2026-12-27-124049-145754.log`, the all-log `all-2026-12-27-125105.log`, the frame recorder `full/frames-recorded.jsonl`. Study: `<storage>/topics/session-study-1227/FINDINGS.md`.
+
+- 13:20:25 one frame of 5,897 ms, 5,856 of it `session.hands` (client log line 1692); 13:23:36 one of 5,314 ms, 5,254 of it `session.hands` (line 1702); 13:10:21 one of 1,007 ms, 949 of it `session.hands` (line 1639). The player was in the game each time.
+- They match our own support requests: `story 3600` and `story 420` were both answered "the answer is too large to send: ask for less" (`story-full.json`, `story-late.json`), so the player paid eleven seconds of freeze for nothing.
+- Read from the code: the word `story` in `src/runtime/app/inspector.gd` spells out every entry asked for in one frame, the answer is masked and serialized, and only then does `ClientPort.tell()` compare its size with the limit (`src/runtime/app/game_hands.gd`, `answer()`).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27
+Commit: none
+Implemented: nothing
+Validation: none; found by reading logs and code, no test was run
+Next action: measure or replay the case, then fix
+Blockers / unverified: what is marked as read from the code or as a guess above

@@ -16,36 +16,37 @@ deep_check: "Leave the game on another workspace for five minutes and count the 
 # FIX.2085 — A hidden game window is taken for a seen one after a few seconds, so the game crawls at one frame a second again and again
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-27, about this play session: "Search for other bugs, problems, unnoticed things". Found by the study of the whole session; the user did not report it.
+Outcome: a game whose window is hidden stops drawing once and stays stopped until it is seen; it does not go back to one frame a second in between.
+Constraints: Drawing comes back at once with the keyboard, the pointer or a key (FIX.898). A window beside another one, without the keyboard but in sight, keeps drawing.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: window.unseen_draw, `src/runtime/render/unseen_window.gd:UnseenWindow`
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With the game on another workspace for five minutes, the log has one "not seen" line, and after it only short probes, further and further apart up to one a minute.
+- Text from MUME that arrives meanwhile is read at the full rate, never once a second.
+- Back at the game, it draws at once.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+unseen_window_smoke with a probe whose first three frames go through and whose next are held; then five minutes on another workspace.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Laptop, 2026-12-27, 12:40 to 13:36 local time, code `049c22b380`. Files in `<storage>/perf/live-1227-position/`: the client log `indemma-2026-12-27-124049-145754.log`, the all-log `all-2026-12-27-125105.log`, the frame recorder `full/frames-recorded.jsonl`. Study: `<storage>/topics/session-study-1227/FINDINGS.md`.
+
+- 55 stops in the run, 40 of them in play (after 12:51:46). 31 of those 40 were ended by "a probe drew 3 frames without waiting", 9 by the keyboard coming back. First in play at client log line 1477; an example of the cycle is 13:16:01 to 13:16:37 (from line 1674).
+- Each time the next lines show the window still held: drawing resumes, 3 to 4 frames of 1.00 s follow, and it stops again, about every 13 seconds. In play the game was off for 311 s and crawled at one frame a second for a further 161 s.
+- The window really was hidden as far as the data can tell: no typed command falls inside any stop, the keyboard was elsewhere, and the presents were held for exactly one second.
+- What it cost: 13:09:18 to 13:09:22, led through some ten rooms while the game handled MUME's text once a second; "output to screen p95 2877 ms" in the delay warnings.
+- Read from the code: `UnseenWindow` (`src/runtime/render/unseen_window.gd`) takes three unheld frames as proof that the window is seen, and then resets the wait to one second, so its own rule of one held present a minute never comes about. That the frames pass because the display has given its buffers back after a pause of a few seconds is a guess.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27
+Commit: none
+Implemented: nothing
+Validation: none; found by reading logs and code, no test was run
+Next action: measure or replay the case, then fix
+Blockers / unverified: what is marked as read from the code or as a guess above

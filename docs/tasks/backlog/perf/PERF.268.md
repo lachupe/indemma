@@ -16,36 +16,34 @@ deep_check: "Frame recorder on the laptop with and without an attached client"
 # PERF.268 — While another client is attached the inspector takes 3 ms of every frame
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-27, about this play session: "Search for other bugs, problems, unnoticed things". Found by the study of the whole session; the user did not report it.
+Outcome: a client or session attached to a running game costs the player no frame time worth noticing while it asks nothing.
+Constraints: An attached session still gets the slow frames it asked to follow. The record of a developer's own game stays on.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: new: none; `Inspector.session_attached` is set by `GameHands.visit_changed()`
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- On the laptop the median of `session.inspector` per frame is under 0.5 ms with a client attached that asks nothing.
+- With the flow switched on, each slow frame still arrives, at a bounded rate.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+inspector_smoke, client_port_smoke, and the recorder's median of `session.inspector` with and without an attached client.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Laptop, 2026-12-27, 12:40 to 13:36 local time, code `049c22b380`. Files in `<storage>/perf/live-1227-position/`: the client log `indemma-2026-12-27-124049-145754.log`, the all-log `all-2026-12-27-125105.log`, the frame recorder `full/frames-recorded.jsonl`. Study: `<storage>/topics/session-study-1227/FINDINGS.md`.
+
+- Median of `session.inspector` per frame: 0.34 to 0.41 ms in every minute from 12:55 to 13:09, 3.25 ms in 13:10, and 2.8 to 3.4 ms from then until the end at 13:36.
+- The step falls together with the first support request: `session.hands` runs only while a client is attached, and it runs in every frame from 13:10:08 (frame 55951) until the game closed. So the client stayed attached for 26 minutes; which program held the connection was not found.
+- Read from the code: with `session_attached` set, `tell_slow_frame()` (`src/runtime/app/inspector.gd`) copies, masks and serializes the whole budget of every frame over 25 ms, where without a client it does so at most once a second (`SLOW_NOTED_EVERY_MSEC`). On this laptop most frames are over 25 ms. That this is the whole 3 ms is not measured.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27
+Commit: none
+Implemented: nothing
+Validation: none; found by reading logs and code, no test was run
+Next action: measure or replay the case, then fix
+Blockers / unverified: what is marked as read from the code or as a guess above
