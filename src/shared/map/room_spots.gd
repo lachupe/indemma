@@ -35,6 +35,13 @@ static func ways_kept(places: Dictionary, vertical_exits: Array[String]) -> Arra
 		kept.append_array(route_kept(anchor))
 	return kept
 
+static func in_way_well(local: Vector3, places: Dictionary) -> bool:
+	for direction: String in ["up", "down"]:
+		var anchor: Dictionary = places.get("exit:" + direction, {})
+		if WayShape.drawn_room_end(anchor) and WayShape.stairwell_rect(direction, anchor).has_point(Vector2(local.x, local.z)):
+			return true
+	return false
+
 static func clear_of_ways(stand: Vector2, plate: Dictionary, kept: Array[Rect2]) -> Vector2:
 	if kept.is_empty() or spot_clear(stand, kept):
 		return stand
