@@ -5,14 +5,10 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedit orphans"
+owner: "unassigned"
 request_id: "c89ab0c8abe6907f32c5789de5ca752d"
 requested_at: "2026-11-14T16:17:20Z"
 implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits", "aa82079d-2d62-4806-aa7d-f30a19e14972"]
-stage: "in-progress"
-branch: "claude/mapedit-defects-1227"
-worktree: "mapedit-orphans-1227-abd506"
-assignment: {"session": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "name": "Mapedit orphans", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-orphans-1227-abd506", "branch": "claude/mapedit-defects-1227", "started": "2026-12-27T02:03:27Z"}
 ---
 
 # MAPEDIT.741 — same stairs thing to the west down here. eastern stair is a secret and needs a doorleaf
