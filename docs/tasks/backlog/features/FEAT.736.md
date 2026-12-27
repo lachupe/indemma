@@ -68,3 +68,7 @@ Scenery evidence. A Rose Garden 116170 (mume:12533864) independently describes p
 ## Note 2026-12-27
 
 User approval 2026-12-27 for all three previews at 42ec5bb443: “Yes, let’s use all three. Can we see them in the actual game? And do the Rose Garden and the blackberry bush in Dreary Forest too. Keep working!” Retain mob exclusions.
+
+## Note 2026-12-27
+
+User asked “And add all the missing ones your've found?” Extend placement to all verified local scenery gaps. Keep possible mobs and contents-only records excluded.
