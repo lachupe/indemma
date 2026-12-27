@@ -12,11 +12,12 @@ verification: {"scenario": "As the acceptance says, by smoke"}
 topic_plan: "self"
 fast_check: "group card smokes"
 deep_check: "landing gate"
-implementers: ["Group card, moves, assist", "a8358f32-4336-57b9-99e6-a54794557bfe"]
 stage: "in-progress"
 branch: "fix/group-card-1227"
 worktree: "mume3d-group-card"
 assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Group card, moves, assist", "machine": "archalpha", "worktree": "mume3d-group-card", "branch": "fix/group-card-1227", "started": "2026-12-27T13:18:30Z"}
+implementers: ["Group card, moves, assist", "a8358f32-4336-57b9-99e6-a54794557bfe"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "7c6642a6b54f", "verdict": "hold", "check": ["unit_frame_smoke", "architecture_smoke"], "remaining": "7 new private_reach hits in tests/unit_frame_smoke.gd (own._process x4, group._process x3) fail architecture_smoke (allowance 0); call a public helper instead", "source": "<storage>/reviews-1227/review-group-card.md", "holders": ["Reviews (Antigravity)"], "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2066 — Moves do not update: your own bar and the group member's card
@@ -48,3 +49,16 @@ Implemented: nothing
 Validation: none
 Next action: fix
 Blockers / unverified: none
+
+## Independent review 2026-12-27 · 7c6642a6b54f · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-27
+- sha: 7c6642a6b54f
+- verdict: hold
+- check: unit_frame_smoke, architecture_smoke
+- remaining: 7 new private_reach hits in tests/unit_frame_smoke.gd (own._process x4, group._process x3) fail architecture_smoke (allowance 0); call a public helper instead
+- source: <storage>/reviews-1227/review-group-card.md
+- holders: Reviews (Antigravity)
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
