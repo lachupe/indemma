@@ -5,17 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "House kit"
+owner: "01a2b484-7cd8-7d62-942e-dcd483625d8a"
 verification: {"visual": "Both Rivendell ledge stairs 104122 to 104152 and 104156 to 111185 have solid stone sides"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Godot smoke on the two ways (name not decided)"
 deep_check: "Bake step and look at the four rooms"
-implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
 stage: "in-progress"
-branch: "main"
-worktree: "mume3d-homes-1444"
-stage_note: "Assigned to House kit on the user's word (2026-12-24); not started"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "main", "started": "2026-12-24T21:54:52Z"}
+branch: "fix/rivendell-stairs-1227"
+worktree: "mume3d-rivendell-stairs-1227"
+stage_note: "Inspect both ledge stairs and implement the missing sides."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-rivendell-stairs-1227", "branch": "fix/rivendell-stairs-1227", "started": "2026-12-27T10:34:28Z"}
 ---
 
 # FEAT.772 — Rivendell: the two ledge stairs with solid stone sides
