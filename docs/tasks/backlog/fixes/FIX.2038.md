@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "the acceptance lines hold in far_levels_smoke"}
 topic_plan: "self"
 fast_check: "check_long_parts red before the cure"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1964-far-parts-1227c"
+worktree: "mume3d-bf-1784"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1964-far-parts-1227c", "started": "2026-12-27T08:51:04Z"}
 ---
 
 # FIX.2038 — Far models lose their long thin parts: door braces, edge strips, door width
