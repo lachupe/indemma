@@ -666,60 +666,43 @@ static func abuts(layout: MapLayout, id: String, side: int, across: String) -> b
 
 const OPENING_SLACK: float = 0.1
 
-static func openings_of(catalogue: MapCatalogue, id: String, side: int, across: String, blind: Array[Vector3] = []) -> Array[Vector3]:
+static func openings_of(catalogue: MapCatalogue, id: String, side: int, owner: String, blind: Array[Vector3] = []) -> Array[Vector3]:
 	var found: Array[Vector3] = []
 	var layout: MapLayout = catalogue.layout
-	if across.is_empty() or not abuts(layout, id, side, across) or absf(layout.ground.floor_gap(across, id)) >= Grid.LEVEL_HEIGHT * 6.0:
-		return found
-	if layout.ground.floor_gap(across, id) > OPENING_SLACK or WayRecords.side_concealed(catalogue, across, Grid.SIDES[(side + 2) % 4]):
-		return found
+	var facing: int = side
+	var drop: float = 0.0
+	if owner != id:
+		if owner.is_empty() or not abuts(layout, id, side, owner) or absf(layout.ground.floor_gap(owner, id)) >= Grid.LEVEL_HEIGHT * 6.0:
+			return found
+		drop = layout.ground.floor_gap(owner, id)
+		if drop > OPENING_SLACK:
+			return found
+		facing = (side + 2) % 4
 	var rows: Dictionary = WayRecords.sides(catalogue)
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways)
-	for pair: Variant in WayRecords.sides_of(catalogue, across):
+	for pair: Variant in WayRecords.sides_of(catalogue, owner):
 		var row: Dictionary = TypedRead.dict(rows, str((pair as Array)[0]))
-		var faces: Dictionary = TypedRead.dict(row, "faces")
-		var face: Dictionary = TypedRead.dict(faces, str((pair as Array)[1]))
+		var face: Dictionary = TypedRead.dict(TypedRead.dict(row, "faces"), str((pair as Array)[1]))
 		var window: Dictionary = TypedRead.dict(face, "window")
-		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != (side + 2) % 4 or not window.has("at") or not window.has("width"):
+		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != facing or not window.has("at") or not window.has("width"):
 			continue
-		var ends_here: bool = false
-		for end: Variant in faces.values():
-			ends_here = ends_here or str(TypedRead.dict_of(end).get("room", "")) == id
-		if ends_here:
+		var far: String = str(face.get("far", ""))
+		if not TypedRead.flag(face, "exit") or TypedRead.flag(face, "secret") or WayRecords.shuts(row) \
+				or not leads_elsewhere(layout, owner, facing, far) or HouseDoor.kept_from(catalogue, row, owner):
 			continue
-		var centre: float = opening_centre(layout, pieces, ways, id, across, side, window)
-		var opening := Vector3(centre, float(window["width"]) * 0.5, layout.ground.floor_gap(across, id) + float(window.get("height", 0.0)))
+		var centre: float = opening_centre(layout, pieces, ways, id, owner, side, window)
+		var high: float = float(window.get("height", 0.0))
+		var opening := Vector3(centre, float(window["width"]) * 0.5, drop + high)
 		found.append(opening)
-		if layout.ground.floor_gap(across, id) < -ElevationRead.SAME and dark_behind(catalogue, across, (side + 2) % 4, str(face.get("far", "")), float(window.get("height", 0.0))):
+		if (owner == id or drop < -ElevationRead.SAME) and dark_behind(catalogue, owner, facing, far, high):
 			blind.append(opening)
 	return found
 
 static func own_openings(catalogue: MapCatalogue, id: String, side: int, step: Dictionary, blind: Array[Vector3] = []) -> Array[Vector3]:
-	var found: Array[Vector3] = []
-	if float(step["rise"]) < -ElevationRead.SAME or WayRecords.side_concealed(catalogue, id, Grid.SIDES[side]):
-		return found
-	var layout: MapLayout = catalogue.layout
-	var rows: Dictionary = WayRecords.sides(catalogue)
-	var ways: BakedEdges = BakedEdges.of(catalogue)
-	var pieces: SidePieces = SidePieces.of(ways)
-	for pair: Variant in WayRecords.sides_of(catalogue, id):
-		var row: Dictionary = TypedRead.dict(rows, str((pair as Array)[0]))
-		var face: Dictionary = TypedRead.dict(TypedRead.dict(row, "faces"), str((pair as Array)[1]))
-		var window: Dictionary = TypedRead.dict(face, "window")
-		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not window.has("at") or not window.has("width"):
-			continue
-		if not TypedRead.flag(face, "exit") or TypedRead.flag(face, "secret") or WayRecords.shuts(row):
-			continue
-		var far: String = str(face.get("far", ""))
-		if (not far.is_empty() and far == str(step.get("room", ""))) or not leads_elsewhere(layout, id, side, far):
-			continue
-		var centre: float = opening_centre(layout, pieces, ways, id, id, side, window)
-		var opening := Vector3(centre, float(window["width"]) * 0.5, float(window.get("height", 0.0)))
-		found.append(opening)
-		if dark_behind(catalogue, id, side, far, opening.z):
-			blind.append(opening)
-	return found
+	if float(step["rise"]) < -OPENING_SLACK:
+		return [] as Array[Vector3]
+	return openings_of(catalogue, id, side, id, blind)
 
 static func level_step(catalogue: MapCatalogue, id: String, side: int) -> Dictionary:
 	var step: Dictionary = {"rise": 0.0}

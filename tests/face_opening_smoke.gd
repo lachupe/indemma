@@ -279,6 +279,8 @@ func learnt_ways(catalogue: MapCatalogue) -> void:
 	var rows: Dictionary = records.side_rows
 	records.side_rows = rows.duplicate(true)
 	for face: Variant in TypedRead.dict(WayRecords.side_row(catalogue, across, facing), "faces").values():
+		if TypedRead.text(face as Dictionary, "room") == across:
+			continue
 		(face as Dictionary)["secret"] = true
 		(face as Dictionary)["covered"] = true
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
@@ -308,7 +310,7 @@ func way_under_face(catalogue: MapCatalogue) -> Array:
 			var facing: String = Grid.SIDES[(side + 2) % 4]
 			for across: Variant in MapRoomView.step_neighbours(catalogue, id, side, steps[side]):
 				if MapRoomView.openings_of(catalogue, id, side, str(across)).any(func(opening: Vector3) -> bool: return opening.z > 0.0) \
-						and not WayRecords.side_row(catalogue, str(across), facing).is_empty():
+						and TypedRead.dict(WayRecords.side_row(catalogue, str(across), facing), "faces").size() > 1:
 					return [id, str(across), facing]
 	return []
 
@@ -343,6 +345,16 @@ func unfound_stay_shut(catalogue: MapCatalogue) -> void:
 	var rows: Dictionary = records.side_rows
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var built: Array[Array] = faces_built(catalogue)
+	policy.configure(catalogue, {}, false)
+	var secret: Dictionary = without_unshown(catalogue, rows)
+	var opened: int = 0
+	for face: Array in built:
+		var drawn: Array[Vector3] = cutting(catalogue, face[0], face[1], face[2])
+		records.side_rows = secret
+		opened += int(drawn != cutting(catalogue, face[0], face[1], face[2]))
+		records.side_rows = rows
+	print("faces opened by a secret way with discovery off: %d of %d" % [opened, built.size()])
+	check(opened == 0, "no secret way opens a face with discovery off (%d of %d)" % [opened, built.size()])
 	for seen: bool in [false, true]:
 		policy.configure(catalogue, {}, true)
 		if seen:
@@ -378,6 +390,7 @@ func shared_walls(catalogue: MapCatalogue) -> void:
 		faces["%s %d" % [face[0], face[1]]] = face
 	var walls: int = 0
 	var differing: Array[String] = []
+	var holed: Array[String] = []
 	for face: Array in faces.values():
 		var id: String = face[0]
 		var side: int = face[1]
@@ -399,6 +412,8 @@ func shared_walls(catalogue: MapCatalogue) -> void:
 			var second: Array[Vector3] = []
 			for opening: Vector3 in cutting(catalogue, str(across), (side + 2) % 4, faces[other][2]):
 				second.append(Vector3(opening.x + turn * theirs.get_center()[axis] * Grid.SIZE, opening.y, opening.z + gap))
+			if not first.is_empty() or not second.is_empty():
+				holed.append("%s/%s side %d gap %.1f" % [id, across, side, gap])
 			var from: float = maxf(mine.position[axis], theirs.position[axis]) * Grid.SIZE
 			var to: float = minf(mine.end[axis], theirs.end[axis]) * Grid.SIZE
 			var along: float = from + 0.05
@@ -410,6 +425,7 @@ func shared_walls(catalogue: MapCatalogue) -> void:
 					differing.append("%s/%s side %d gap %.1f at %.1f: %.1f against %.1f" % [id, across, side, gap, at, one, two])
 					break
 				along += 0.1
+	print("shared walls built by both rooms with an opening: %d: %s" % [holed.size(), "; ".join(holed)])
 	print("shared walls built by both rooms: %d, drawn differently: %d: %s" % [walls, differing.size(), "; ".join(differing)])
 	check(walls > 0, "no wall that both rooms build was looked at")
 	check(differing.is_empty(), "both rooms draw their shared wall with the same openings (%d of %d): %s" % [differing.size(), walls, "; ".join(differing)])
