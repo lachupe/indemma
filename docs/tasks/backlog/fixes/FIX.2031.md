@@ -61,3 +61,7 @@ The same 38 lines on main (storage/rented/results/main-1226-142426-2457745) and 
 ## First reading
 
 Part of the 38 lines is the test's: it surveys the raw map, not the baked one the game draws. On the baked map 190 lines come, mostly props in houses with a small baked size; not known yet whether the player sees them.
+
+## Decisions and evidence
+
+The survey in buildings_smoke measured things in small rooms at full size; it now scales them as the window does (review 79, merged into fix/bugfixing-joint-1227t). 33 lines are left, listed in storage/topics/bugfixing-1224b/2031-findings.md; pictures and causes are next, the ticket stays open.
