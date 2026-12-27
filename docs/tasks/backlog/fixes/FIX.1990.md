@@ -6,9 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"scenario": "Check both directions at 114373. Move the walking point south toward the direct line while keeping it on walkable ground. Also check Rivendell and Moria north\u2013south stretches by entering from opposite ends. Prefer compact rooms with connector roads. Retained long rooms should converge on the same safe standing area along their long axis. Preserve separate door crossings and avoid forcing everyone to the geometric centre."}
-topic_plan: "self"
 requests: ["ffba2092f042eb607751c985b801a8b6"]
+verification: {"scenario": "Walk both directions along the long axis to the same clear stop. Cross 114373 on the direct line between 8039 and 114372."}
+topic_plan: "self"
+fast_check: "tests/walk_ground_smoke.gd"
+deep_check: "tests/house_door_point_smoke.gd and a two-way crossing of 114373, 101335 and 34361"
 ---
 
 # FIX.1990 — Shared arrivals in long rooms and a direct crossing in Rivendell courtyard 114373
