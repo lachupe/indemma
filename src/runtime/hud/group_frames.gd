@@ -68,7 +68,6 @@ class CoreCard extends Control:
 	var colour := GroupState.NO_COLOUR
 	var peril: int = 0
 	var who: String = ""
-	var written := PackedStringArray()
 	var scale_by: float = 1.0
 	var portrait := UnitFrame.Portrait.new()
 	var hp := VitalBar.new()
@@ -132,7 +131,7 @@ class CoreCard extends Control:
 
 	func _draw() -> void:
 		draw_style_box(HudStyle.panel(Color(HudStyle.ink(self, &"surface_corner"), HudFade.GROUP_ALPHA), UnitFrame.PAD), Rect2(Vector2.ZERO, size))
-		written = GroupFrames.draw_name_line(self, name_row(), who, state)
+		GroupFrames.draw_name_line(self, name_row(), who, state)
 		GroupFrames.draw_peril(self, peril)
 
 class SmallLine extends Control:
@@ -141,7 +140,6 @@ class SmallLine extends Control:
 	var colour := GroupState.NO_COLOUR
 	var peril: int = 0
 	var who: String = ""
-	var written := PackedStringArray()
 	var hp := VitalBar.new()
 	var mana := VitalBar.new()
 	var moves := VitalBar.new()
@@ -188,7 +186,7 @@ class SmallLine extends Control:
 
 	func _draw() -> void:
 		draw_style_box(HudStyle.panel(Color(HudStyle.ink(self, &"surface_corner"), HudFade.GROUP_ALPHA), UnitFrame.PAD), Rect2(Vector2.ZERO, size))
-		written = GroupFrames.draw_name_line(self, name_row(), who, state)
+		GroupFrames.draw_name_line(self, name_row(), who, state)
 		GroupFrames.draw_peril(self, peril)
 
 class Chip extends Control:
@@ -560,7 +558,7 @@ static func health_hint(who: String, member: Dictionary) -> String:
 	var said: String = GroupState.pool_word(member, "hp").to_lower()
 	return "" if said.is_empty() else "%s · %s" % [who, said]
 
-static func draw_name_line(on: Control, row: Rect2, who: String, state_word: String = "") -> PackedStringArray:
+static func draw_name_line(on: Control, row: Rect2, who: String, state_word: String = "") -> void:
 	var font: Font = on.get_theme_default_font()
 	var baseline: float = row.position.y + (row.size.y + font.get_ascent(HudStyle.SMALL_SIZE) - font.get_descent(HudStyle.SMALL_SIZE)) * 0.5
 	var lead: float = UnitFrame.state_lead(on, state_word)
@@ -568,10 +566,9 @@ static func draw_name_line(on: Control, row: Rect2, who: String, state_word: Str
 	on.draw_string(font, Vector2(row.position.x, baseline), shown_name, HORIZONTAL_ALIGNMENT_LEFT, row.size.x,
 		HudStyle.SMALL_SIZE, HudStyle.ink(on, &"text"))
 	if lead <= 0.0:
-		return PackedStringArray([shown_name])
+		return
 	var name_width: float = font.get_string_size(shown_name, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.SMALL_SIZE).x
 	UnitFrame.draw_state(on, Vector2(row.position.x + name_width + UnitFrame.STATE_GAP, baseline), state_word)
-	return PackedStringArray([shown_name, state_word])
 
 static func draw_peril(on: Control, rank: int) -> void:
 	if rank <= 0:
@@ -1017,9 +1014,6 @@ func on_waiting_input(event: InputEvent, chip: Chip) -> void:
 	elif click.button_index == MOUSE_BUTTON_RIGHT:
 		open_menu(chip.member_id, click.global_position)
 	accept_event()
-
-func name_row_of(id: int) -> Rect2:
-	return row_of(id, "name_row")
 
 func words_row_of(id: int) -> Rect2:
 	return row_of(id, "words_row")
