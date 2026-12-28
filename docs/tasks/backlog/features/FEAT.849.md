@@ -10,11 +10,12 @@ verification: {"visual": "Worked dwarven rooms outside the Blue Mountains halls 
 topic_plan: "self"
 fast_check: "dwarven_hall_smoke"
 deep_check: "wall_kits_smoke, ceilings_smoke and western and distant room views"
-implementers: ["01a2bbc1-04f9-7e62-a1d6-fc883b73d72b", "Dwarven sites", "dwarf-sites-1228"]
 stage: "in-progress"
 branch: "feat/dwarf-sites-1228"
 worktree: "mume3d-dwarf-sites-1228"
 assignment: {"session": "dwarf-sites-1228", "name": "Dwarven sites", "machine": "archalpha", "worktree": "mume3d-dwarf-sites-1228", "branch": "feat/dwarf-sites-1228", "started": "2026-12-28T08:28:31Z"}
+implementers: ["01a2bbc1-04f9-7e62-a1d6-fc883b73d72b", "Dwarven sites", "dwarf-sites-1228"]
+review: {"reviewer": "codex-sites-review-1228", "model": "Codex high", "day": "2026-12-28", "sha": "b86dc4b5cc60", "verdict": "land", "check": ["dwarven_hall_smoke", "wall_kits_smoke", "side_draw_smoke", "ceilings_smoke"], "source": "storage/ered1228/sites/review.md. Independent static review clear for tests. 160 worked records, 33 frames, no Moria. Visual checks pending.", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276"}
 ---
 
 # FEAT.849 — Fit the dwarven kit to smaller dwarven sites beyond the Blue Mountains halls, excluding Moria
@@ -54,3 +55,14 @@ Started 28 December 2026. Branch feat/dwarf-sites-1228 from FEAT.844 at 50b1bb4d
 ## Implementation
 
 28 December 2026. Branch feat/dwarf-sites-1228 from c0a5c2fc75, commit b86dc4b5cc. Selected 160 worked interiors in 33 additional spaces using the baked layout, room kit records, side meshes and room text. Ten coherent frames and 23 with explicit portable room keys. Shared panels require both faces. Moria, the gate, its uncertain approach, natural rooms and the Blue Mountains mines remain outside. See <storage>/ered1228/sites/coverage.md and evidence.md. Independent review, gate and whole-room views pending with Dwarven Kit lead.
+
+## Independent review 2026-12-28 · b86dc4b5cc60 · codex-sites-review-1228
+
+- reviewer: codex-sites-review-1228
+- model: Codex high
+- day: 2026-12-28
+- sha: b86dc4b5cc60
+- verdict: land
+- check: dwarven_hall_smoke, wall_kits_smoke, side_draw_smoke, ceilings_smoke
+- source: storage/ered1228/sites/review.md. Independent static review clear for tests. 160 worked records, 33 frames, no Moria. Visual checks pending.
+- recorded_by: 01a2ba4d-b192-75e2-bff2-b749acf4a276
