@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "f4f9633d-52e8-5090-b45b-3bb6686d665e"
 verification: {"test": "finds_share_smoke, guide_smoke, look_exchange_smoke: pending"}
 topic_plan: "self"
 fast_check: "finds_share_smoke"
 deep_check: "guide_smoke, client_effects_smoke and pictures of the page"
+implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
+stage: "in-progress"
+branch: "feat/share-choices-1228"
+worktree: "mume3d-share-choices"
+assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "machine": "archalpha", "worktree": "mume3d-share-choices", "branch": "feat/share-choices-1228", "started": "2026-12-28T20:22:19Z"}
 ---
 
 # FEAT.880 — Consent split into three choices (what I discover, tickets, avatar) on a shorter, clearer page
