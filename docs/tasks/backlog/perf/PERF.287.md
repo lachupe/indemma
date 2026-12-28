@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Improvement"
 track: "Improvement"
 verification: {"measurement": "Compare baseline and candidate on the same recorded inputs, preserving room and discovery results"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "world_rows_smoke and room_tiles_smoke"
 deep_check: "startup, repeated visits and concurrent same-row and distinct-row reads, before against after"
+implementers: ["Improvement", "f4f9633d-52e8-5090-b45b-3bb6686d665e"]
+stage: "in-progress"
+branch: "perf/287-row-cache"
+worktree: "mume3d-perf287"
+stage_note: "world_rows.gd and baked_rooms.gd are Godot bake inputs: a fix here is bake work and does not hold 0.5.0. Measure first, after the nb4 freeze."
+assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "Improvement", "machine": "archalpha", "worktree": "mume3d-perf287", "branch": "perf/287-row-cache", "started": "2026-12-28T01:06:57Z"}
 ---
 
 # PERF.287 — Measure and reduce repeated room row decoding and cache churn
