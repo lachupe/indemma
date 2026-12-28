@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Havens gables and trim fit their roofs and leave doors clear"}
+topic_plan: "self"
+fast_check: "tests/test_elven_dress.py"
+deep_check: "Regenerate roofs and check miniature inputs and street views"
 ---
 
 # FEAT.843 — Grey Havens houses wear a coastal version of Rivendell's elven ornament
