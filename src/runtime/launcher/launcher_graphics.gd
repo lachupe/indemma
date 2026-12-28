@@ -1,6 +1,7 @@
 class_name LauncherGraphics
 extends RefCounted
 
+const AUTO_SKIP: String = GraphicsSettings.AUTO_SKIP
 const PREVIEW_ENV: String = StartPick.PREVIEW_ENV
 const PRESET_CHOICES: Array[String] = ["auto", "minimum", "laptop", "balanced", "full", "custom"]
 const PRESET_WORDS: Dictionary[String, String] = {"auto": "Auto", "minimum": "Minimum", "laptop": "Laptop",
@@ -33,6 +34,7 @@ var adapter: String = ""
 var pick: Dictionary = {}
 var first_auto: String = ""
 var selection: Dictionary = {}
+var edited: Dictionary[String, bool] = {}
 var performance: Dictionary[String, bool] = {}
 var why: String = ""
 var first_start: bool = false
@@ -53,7 +55,10 @@ static func load_state(settings: String, seen: Dictionary = StartPick.this_machi
 	state.machine = seen
 	state.unclean = StartLadder.unfinished(record)
 	state.first_start = not StartLadder.clean_on(state.adapter, record)
-	state.performance = read_performance(cfg)
+	var limits := ConfigFile.new()
+	if FileAccess.file_exists(cfg):
+		limits.load(cfg)
+	state.performance = GraphicsSettings.recommend_performance(TypedRead.int_of(seen, "available_mb", -1), read_performance(cfg), limits)
 	if not state.unclean and not state.first_start:
 		state.selection = read_current(cfg)
 		return state
@@ -77,10 +82,6 @@ static func load_state(settings: String, seen: Dictionary = StartPick.this_machi
 		state.pick = found
 		if str(GraphicsSettings.stored(StartPick.KEY, "", cfg)).is_empty():
 			state.first_auto = str(found["row"])
-			var limits := ConfigFile.new()
-			if FileAccess.file_exists(cfg):
-				limits.load(cfg)
-			state.performance = GraphicsSettings.recommend_performance(TypedRead.int_of(seen, "available_mb", -1), state.performance, limits)
 	state.why = LATER if state.pick.is_empty() else "%s %s" % [PICKED % StartPick.words(state.pick), LATER]
 	state.open = state.seen_adapter() != state.adapter
 	return state
@@ -233,16 +234,27 @@ func choose_performance(key: String, on: bool) -> void:
 	for entry: Dictionary in GraphicsSettings.performance_switches():
 		if str(entry["key"]) == key:
 			performance[key] = on
+			edited[key] = on
 			return
 
 
-static func write_performance(values: Dictionary[String, bool], path: String = RendererChoice.CFG) -> PackedStringArray:
+func skipped() -> String:
+	var keys := PackedStringArray()
+	for key: String in performance:
+		if not performance[key]:
+			keys.append(key)
+	return ",".join(keys)
+
+
+static func write_performance(values: Dictionary[String, bool], path: String = RendererChoice.CFG, adaptive: bool = false) -> PackedStringArray:
 	var problems := PackedStringArray()
 	for entry: Dictionary in GraphicsSettings.performance_switches():
 		var key: String = str(entry["key"])
+		if not values.has(key):
+			continue
 		var fallback: bool = GraphicsSettings.performance_default(key)
 		var on: bool = values.get(key, fallback)
-		if on == fallback:
+		if on == fallback and not adaptive:
 			GraphicsSettings.performance_forget(key, path)
 		elif not GraphicsSettings.performance_write(key, on, path):
 			problems.append(str(entry["name"]))
@@ -251,7 +263,7 @@ static func write_performance(values: Dictionary[String, bool], path: String = R
 
 func apply() -> PackedStringArray:
 	var problems: PackedStringArray = write(selection, cfg_path)
-	problems.append_array(write_performance(performance, cfg_path))
+	problems.append_array(write_performance(edited, cfg_path, TypedRead.int_of(machine, "available_mb", -1) >= 0))
 	StartLadder.launch(machine, cfg_path, record_path)
 	if note_started() != OK:
 		problems.append("launcher graphics preferences")

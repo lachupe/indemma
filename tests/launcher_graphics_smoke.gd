@@ -26,6 +26,7 @@ func run() -> void:
 	check_cache_independent()
 	check_auto_takes_the_rows_away()
 	check_performance_switches()
+	check_temporary_pressure()
 	check_display_driver()
 	OS.unset_environment(StartLadder.LAUNCH_ENV)
 	print("launcher_graphics_smoke: %d checks, %s" % [checks_run, "done"])
@@ -301,3 +302,19 @@ func check_display_driver() -> void:
 	saved.set_value("graphics", "display_driver", "unsupported")
 	saved.save(settings)
 	check_eq(state("desktop", "Linux").display_driver, "auto", "unknown display falls back to Auto")
+
+func check_temporary_pressure() -> void:
+	reset()
+	var seen: Dictionary = StartPick.machine(OTHER, "", 16384, "Linux")
+	seen["available_mb"] = 2048
+	var light := LauncherGraphics.load_state(settings, seen, cfg, record, RULES)
+	check(not light.performance["prepare_world"] and light.skipped().contains("prepare_world"), "limited startup RAM postpones world preparation")
+	check(light.apply().is_empty(), "apply a launch under pressure")
+	ran_clean()
+	seen["available_mb"] = 10240
+	var recovered := LauncherGraphics.load_state(settings, seen, cfg, record, RULES)
+	check(recovered.performance["prepare_world"], "low memory did not permanently disable preparation")
+	recovered.choose_performance("prepare_world", false)
+	check(recovered.apply().is_empty(), "apply a manual override")
+	ran_clean()
+	check(not LauncherGraphics.load_state(settings, seen, cfg, record, RULES).performance["prepare_world"], "manual Off survives recovery")

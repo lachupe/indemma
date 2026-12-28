@@ -165,6 +165,8 @@ static func forget_start_rows(path: String = CFG) -> void:
 static func performance_switches() -> Array[Dictionary]:
 	return PerformanceSwitches.SWITCHES
 
+const AUTO_SKIP: String = PerformanceSwitches.AUTO_SKIP
+
 static func recommend_performance(available_mb: int, current: Dictionary[String, bool], file: ConfigFile) -> Dictionary[String, bool]:
 	return PerformanceSwitches.recommend(available_mb, current, file)
 
@@ -804,6 +806,14 @@ static func _reset_lighting(path: String) -> bool:
 	if path == CFG:
 		for key: String in keys:
 			ProjectSettings.set_setting("%s/%s" % [SECTION, key], null)
+	return true
+
+static func initial_preset(name: String, path: String) -> bool:
+	if not store_preset(name, path):
+		return false
+	if path == CFG:
+		for key: String in [TEXTURES_KEY, CHARACTER_TEXTURES_KEY, FULL_TEXTURES_KEY]:
+			ProjectSettings.set_setting("%s/%s" % [SECTION, key], stored(key, null, path))
 	return true
 
 static func store_preset(name: String, path: String = CFG) -> bool:

@@ -173,7 +173,7 @@ static func refine_preview(seen: Dictionary, preview: String, path: String, rule
 		return
 	if RendererChoice.configured_in(path) != old["renderer"] or GraphicsSettings.preset_of(GraphicsSettings.preset_rows(path)) != old["preset"]:
 		return
-	if GraphicsSettings.store_preset(str(found["preset"]), path) and RendererChoice.write(str(found["renderer"]), path):
+	if GraphicsSettings.initial_preset(str(found["preset"]), path) and RendererChoice.write(str(found["renderer"]), path):
 		GraphicsSettings.store(KEY, found["row"], path)
 
 
@@ -189,7 +189,7 @@ static func settle(choice: String, seen: Dictionary, path: String = RendererChoi
 	var method: String = str(found["renderer"])
 	if method.is_empty() or player_made(method, path) or StartLadder.clean_on(str(seen.get("adapter", "")), record):
 		return choice
-	if not GraphicsSettings.store_preset(str(found["preset"]), path) or not RendererChoice.write(method, path) \
+	if not GraphicsSettings.initial_preset(str(found["preset"]), path) or not RendererChoice.write(method, path) \
 			or not GraphicsSettings.store(KEY, str(found["row"]), path):
 		return choice
 	return method

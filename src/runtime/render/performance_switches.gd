@@ -1,6 +1,7 @@
 class_name PerformanceSwitches
 extends RefCounted
 
+const AUTO_SKIP: String = "INDEMMA_AUTO_SKIP_PREPARATION"
 const CFG: String = RendererChoice.CFG
 const SECTION: String = "performance"
 const PREPARE_WORLD: String = "prepare_world"
@@ -63,7 +64,8 @@ static func live(key: String) -> bool:
 		return true
 	if word in ["0", "off"]:
 		return false
-	var value: Variant = ProjectSettings.get_setting("%s/%s" % [SECTION, key], default_of(key))
+	var automatic: bool = default_of(key) and key not in OS.get_environment(AUTO_SKIP).split(",", false)
+	var value: Variant = ProjectSettings.get_setting("%s/%s" % [SECTION, key], automatic)
 	return value if value is bool else default_of(key)
 
 static func write(key: String, on: bool, path: String = CFG) -> bool:

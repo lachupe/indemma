@@ -47,13 +47,11 @@ func update(used: int, texture_bytes: int, buffer_bytes: int, device: PackedInt6
 			var fixed: int = maxi(0, used - characters - scenery)
 			var pool: int = maxi(0, available + characters + scenery - low_water) >> 2
 			limit = mini(physical >> 2, fixed + pool)
-			if capacity > 0:
-				limit = mini(limit, card_limit(capacity))
 		else:
-			limit = mini(limit, FALLBACK)
+			limit = FALLBACK
 	if driver_budget >= 0 and driver_used >= 0:
 		var free: int = driver_budget - driver_used
-		limit = mini(limit, maxi(0, used + free - maxi(GUARD, free >> 3)))
+		limit = mini(limit, maxi(0, used + free - maxi(mini(GUARD, driver_budget >> 3), free >> 3)))
 	target = mini(limit, target + RECOVERY) if sampled else limit
 	sampled = true
 

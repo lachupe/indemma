@@ -251,6 +251,9 @@ func check_memory() -> void:
 	check(plan.target == initial and plan.base_textures == 600 * MIB, "own detail does not inflate the shared allowance on each sample")
 	plan.physical = 16 * GIB
 	plan.low_water = MemoryBudget.low_water(plan.physical)
+	var local := PackedInt64Array([512 * MIB, 480 * MIB, 200 * MIB])
+	plan.update(3 * GIB, 600 * MIB + GIB, 1300 * MIB, local, 7 * GIB)
+	check(plan.target > 3 * GIB and plan.target < 3 * GIB + 280 * MIB, "a small integrated heap limits growth without charging the whole scene to it")
 	plan.update(3 * GIB, 600 * MIB + GIB, 1300 * MIB, empty, GIB)
 	check(plan.target < 3 * GIB, "a 16 GiB integrated system under host pressure sheds detail")
 	plan.update(3 * GIB, 600 * MIB + GIB, 1300 * MIB, empty, 0)

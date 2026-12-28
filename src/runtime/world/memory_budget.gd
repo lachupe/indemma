@@ -92,10 +92,10 @@ static func apply(cache: FrameCache, facts: Dictionary) -> Dictionary:
 	var before: int = cache.rooms_most
 	var evicted: int = cache.evicted
 	var rooms: int = int(facts.get("rooms", 0))
-	cache.set_budget(entries_for(rooms), rooms)
 	var low: bool = bool(facts.get("low", false))
 	if low:
 		cache.evict_unpinned()
+	cache.set_budget(entries_for(rooms), rooms)
 	return {"rooms": before, "shrunk": rooms < before, "evicted": cache.evicted - evicted, "low": low}
 
 static func entries_for(rooms: int) -> int:
