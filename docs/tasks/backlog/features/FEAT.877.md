@@ -71,3 +71,7 @@ Slice 2 on feat/corner-tools-1228 @ 3b37738b6f: own group's tabs only, one name 
 ## Note 2026-12-29
 
 Pictures of the new look (probe/uxui-corner-after-1228 @ 27b3096e45, before the review's fixes) looked at beside the old look and sent to the user on 2026-12-29: titles, one row of tabs, the Asking line, dots on cut rows, the unread notice clear of the group frame. Left: the Whois name box still covers part of its window's title. Asked the user with a drawn picture: lookup window beside the column (recommended) or where ADR 0433 puts it.
+
+## Note 2026-12-29
+
+Correction: the pictures could not be sent to the user from this session; they lie in storage/topics/ux-ui/corner-1229 and the user was given the path.
