@@ -10,13 +10,13 @@ verification: {"scenario": "Painted relief and silver distinct from stone in sha
 topic_plan: "self"
 fast_check: "tests/test_rivendell_entrance_vineyard.py"
 deep_check: "Compare 8036 and 8037 with NB5 at noon"
-stage: "in-progress"
-branch: "fix/rv-painted-1228"
-worktree: "mume3d-rv-painted-1228"
-stage_note: "Refine archway paint, carved relief and silver plaque using MUME room 8037."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-painted-1228", "branch": "fix/rv-painted-1228", "started": "2026-12-28T15:28:01Z"}
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 review: {"reviewer": "review_bays and review_bays_fresh", "model": "Codex", "day": "2026-12-28", "sha": "f369515edfb1", "verdict": "land", "check": ["test_rivendell_entrance_vineyard.py"], "remaining": "Check noon contrast from 8036 east and reverse at 8037", "source": "storage/topics/rivendell-final-1228/paint-review.md and paint-fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "handed-over"
+branch: "integration/rv-stairs-1228"
+worktree: "mume3d-rv-stairs-1228"
+stage_note: "Gate passed 0a0de7898f. Painted arch and gallery supports seen in storage/topics/rivendell-final-1228/painted. Check staggered western trails and northern path in next package, including 115621 north, 105227 north, 105225 south and the two source doors."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-stairs-1228", "branch": "integration/rv-stairs-1228", "started": "2026-12-28T16:57:42Z"}
 ---
 
 # FIX.2187 — Rivendell 8037 painted arch and silver plaque look flat and dark under the gallery

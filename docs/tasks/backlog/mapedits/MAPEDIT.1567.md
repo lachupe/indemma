@@ -14,13 +14,13 @@ topic_plan: "self"
 fast_check: "tests/test_hillside.py"
 deep_check: "Matched views 7994, 7998, 8035, 7996 and 101329 after integration"
 landed: "31ad12c30dfe 2026-12-28"
-stage: "in-progress"
-branch: "fix/rv-groves-1228"
-worktree: "mume3d-rv-groves-1228"
-stage_note: "NB5 screenshot 7995 left slope shows apparent unsupported foliage. Diagnose and correct if confirmed."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-groves-1228", "branch": "fix/rv-groves-1228", "started": "2026-12-28T15:10:28Z"}
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "01a2b505-888d-7732-80aa-161049d73ae5", "House kit Rivendell", "Rivendell full size woods"]
 review: {"reviewer": "review_bays and review_bays_fresh", "model": "Codex", "day": "2026-12-28", "sha": "9e1e3bbae2", "verdict": "land", "check": ["test_hillside.py"], "remaining": "Inspect thicket contact and west exit at 8001 after next bake.", "source": "storage/topics/rivendell-final-1228/bays-review.md and bays-fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "01a2b505-888d-7732-80aa-161049d73ae5", "House kit Rivendell", "Rivendell full size woods"]
+stage: "handed-over"
+branch: "integration/rv-stairs-1228"
+worktree: "mume3d-rv-stairs-1228"
+stage_note: "Gate passed 0a0de7898f. Painted arch and gallery supports seen in storage/topics/rivendell-final-1228/painted. Check staggered western trails and northern path in next package, including 115621 north, 105227 north, 105225 south and the two source doors."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-stairs-1228", "branch": "integration/rv-stairs-1228", "started": "2026-12-28T16:57:41Z"}
 ---
 
 # MAPEDIT.1567 — This rooms may be placed not above each other, but with a shift 1s each time, so that they build a s

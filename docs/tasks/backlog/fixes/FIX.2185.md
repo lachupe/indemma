@@ -10,13 +10,13 @@ verification: {"scenario": "Supported gallery faces, visible painted entrance ar
 topic_plan: "self"
 fast_check: "focused geometry regression"
 deep_check: "verify both approaches, stair and gallery from above"
-stage: "in-progress"
-branch: "fix/rv-gallery-1228"
-worktree: "mume3d-rv-gallery-1228"
-stage_note: "Investigate NB5 walk/06-house.png slab and stair exposure from 8036. Preserve painted entry 8037, sightline and stairs. Fix confirmed issues."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-gallery-1228", "branch": "fix/rv-gallery-1228", "started": "2026-12-28T15:11:50Z"}
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 review: {"reviewer": "review_bays and review_bays_fresh", "model": "Codex", "day": "2026-12-28", "sha": "6cdf1e836c", "verdict": "land", "check": ["elven_lids_map_smoke"], "remaining": "Check two stair bays against the gallery approach after landing.", "source": "storage/topics/rivendell-final-1228/bays-review.md and bays-fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "handed-over"
+branch: "integration/rv-stairs-1228"
+worktree: "mume3d-rv-stairs-1228"
+stage_note: "Gate passed 0a0de7898f. Painted arch and gallery supports seen in storage/topics/rivendell-final-1228/painted. Check staggered western trails and northern path in next package, including 115621 north, 105227 north, 105225 south and the two source doors."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-stairs-1228", "branch": "integration/rv-stairs-1228", "started": "2026-12-28T16:57:41Z"}
 ---
 
 # FIX.2185 — Rivendell entrance 8037 shows exposed stacked slab edges on the eastern view from 8036
