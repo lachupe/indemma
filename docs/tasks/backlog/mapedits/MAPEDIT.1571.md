@@ -15,10 +15,10 @@ deep_check: "Inspect approach, overhead cover and stair return on the combined b
 track: "House kit"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "Mapedit tickets from Cloudflare", "d6fe6351-f916-4e1f-be8e-329aebfdbd7a"]
 stage: "handed-over"
-branch: "integration/rivendell-valley-1228@78b483e4bb"
+branch: "integration/rivendell-valley-1228@3b52d68518"
 worktree: "mume3d-rivendell-relief-1227"
-stage_note: "Final gate on nb4 main 6bd69ee953 passed 24/24, 49 Python modules, 419 s. Sent to Bake for 13:00, fresh world and matched views still pending."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-rivendell-relief-1227", "branch": "integration/rivendell-valley-1228@78b483e4bb", "started": "2026-12-28T07:48:25Z"}
+stage_note: "Current main 57462a6cf2 reconciled incl Havens. 24/24 and 49 Python modules gate passed in 503s, sent to Bake 69a0ac665efd. Fresh world and matched views still pending."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-rivendell-relief-1227", "branch": "integration/rivendell-valley-1228@3b52d68518", "started": "2026-12-28T10:11:26Z"}
 ---
 
 # MAPEDIT.1571 — Are we sure that mage and cleric guild are ABOVE the courtyard?
