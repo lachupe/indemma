@@ -57,3 +57,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 28 Dec: built and tested (red then green, worker's rented runs), pictures accepted by Bugfixing (874-sheet-1.png, 875-876-sheet-1.png). It is what the user ordered, so it lands without a further look (the user, 28 Dec: "No time for screenshots and complete proof"). With the reviewer (124).
+
+## Decisions and evidence
+
+Left visible on purpose: answers that come as plain text without marks (account list, look in, ordinary look and get); hiding them by timing could swallow the player's own answer or a world line.
