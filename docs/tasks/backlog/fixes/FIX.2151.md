@@ -10,11 +10,12 @@ verification: {"scenario": "101673 n, 5521 w, 14150 w and 117822 n read as their
 topic_plan: "self"
 fast_check: "the new regression test"
 deep_check: "landing gate"
-implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 stage: "in-progress"
 branch: "fix/2150-up-down-sides-1228"
 worktree: "bugfix-lead-1227"
 assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/2150-up-down-sides-1228", "started": "2026-12-28T10:04:01Z"}
+implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+review: {"reviewer": "independent Opus reviewer (fresh, read only); its three data corrections checked by the lead", "model": "opus", "day": "2026-12-28", "sha": "7c6f715720a0", "verdict": "land", "check": ["test_rises_way.py", "test_landform_facts.py"], "remaining": "after the bake: 16357 falls north and south; 110496 e, 112845 s, 114089 e fall; 101673 n and w rise; 117822 n no drop", "source": "storage/bugfixing-ten-1227/review-2150.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
 ---
 
 # FIX.2151 — Four walls are still read up or down wrongly by the word rule: 101673 north, 5521 west, 14150 west, 117822 north
@@ -46,3 +47,15 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-28 · 7c6f715720a0 · independent Opus reviewer (fresh, read only); its three data corrections checked by the lead
+
+- reviewer: independent Opus reviewer (fresh, read only); its three data corrections checked by the lead
+- model: opus
+- day: 2026-12-28
+- sha: 7c6f715720a0
+- verdict: land
+- check: test_rises_way.py, test_landform_facts.py
+- remaining: after the bake: 16357 falls north and south; 110496 e, 112845 s, 114089 e fall; 101673 n and w rise; 117822 n no drop
+- source: storage/bugfixing-ten-1227/review-2150.md
+- recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
