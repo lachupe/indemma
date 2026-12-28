@@ -58,3 +58,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 19 sides pictured (storage/topics/bugfixing-1224b/seen-2070-sheet.png): 14 show another room's door or opening, 4 are whole, 96475 north is open to a lower hall. Rule approved 27 Dec: a roofed or underground room whose side is held by a way that does not lead to it lays its own inner face over that span; rock in caves.
+
+## Decisions and evidence
+
+28 Dec: dry run (4f938902f3 on daf6dd7438): 24 sides gain a lining, none lost, T0 T1 T3 T7 to T12 at 0. Rulings: a side whose twin on the same spot has a real way stays unlined (7992, 17500, 1697); a way wholly a storey above gets none; 96475 north is another class (hall side a face step over its neighbour), to be counted and ticketed. Next: squash onto fix/bugfixing-laptop-1227m, one-step 7s trial pictures before and after on the rented machine, then the gate. For the next bake (7s, 8c, 8ce, 8t).
