@@ -277,6 +277,8 @@ class Found(unittest.TestCase):
     def over(self, parts, batch, x, z):
         from bake.tools import cave_shell_census as C
         v, t = parts[batch]
+        a, b, c = (v[t[:, i]][:, [0, 2]] for i in range(3))
+        t = t[np.abs((b - a)[:, 0] * (c - a)[:, 1] - (b - a)[:, 1] * (c - a)[:, 0]) > 1e-9]     # one that packing drew onto an upright line covers nothing
         inside, _h = C.covered(np.array([x]), np.array([z]), v, t)
         return bool(inside.any())
 
