@@ -5,12 +5,14 @@ status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Caves check"
 landed: "a3a89605d117 2026-12-27"
 implementers: ["Caves check", "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"]
-review: {"reviewer": "indemma-reviewer a67db36d686f3145b", "model": "opus", "day": "2026-12-28", "sha": "5f1c6f177183", "verdict": "land", "check": ["chasm_smoke", "storeys_below_smoke"], "remaining": "the shaft's straight edges (the user, 2026-12-28); pictures from 60819 and 60837", "source": "<storage>/topics/chasm-light/bottom-review.md", "landed": "a3a89605d117 2026-12-27", "topic": {}, "recorded_by": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"}
-stage: "live"
-stage_note: "Missing to close: the answer to its open question; the rest of the work: the shaft's straight edges (the user, 2026-12-28); pictures from 60819 and 60837; a review of what landed (it judged 5f1c6f177183, the work is a3a89605d117)"
+stage: "in-progress"
+branch: "fix/639-chasm-edges-1228"
+worktree: "mume3d-chasm-edges"
+stage_note: "straight shaft edges; fix/639-chasm-bottom-1228 @ 391ef7532f is with the coordinator"
+assignment: {"session": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a", "name": "Caves check", "machine": "archalpha", "worktree": "mume3d-chasm-edges", "branch": "fix/639-chasm-edges-1228", "started": "2026-12-28T11:12:30Z"}
 ---
 
 # FIX.639 — Chasm of Unqalome: see the spiral down the shaft (cave shell)
