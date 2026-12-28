@@ -143,6 +143,18 @@ class Rule(unittest.TestCase):
         self.assertNotIn("crest", e4)
         self.assertTrue(e4["roofed"])
 
+    def test_spikes_rise_over_the_walk_as_high_as_the_words_say(self):
+        said = "The platform is supported with wooden spikes\nthat continue another ten feet into the air, forming the parapets."
+        for text, high, top in ((said, 3.0, 3.0), ("Wooden spikes form the parapets.", 0.0, bl.PIECES["earth_stakes"][1] - sk.PARAPET_SINK)):
+            world, edges = fort()
+            world["rooms"]["w"].update(text=text, wall_look="earth")
+            self.assertEqual(bl.stake_height(text)[0], high, text)
+            south = [p for p in laid(world, edges[1:])["pieces"].get("w:south|") if p.role == sk.KIT]
+            self.assertTrue(south, text)
+            for p in south:
+                self.assertAlmostEqual(p.z + p.h - 10.0, top, 2, (text, p.mesh))
+                self.assertLessEqual(p.h / sk.bounds(p.mesh[4:])[1], sk.STRETCH_MOST, (text, p.mesh))
+
     def test_earth_fort_front_with_stone_cause_is_not_demoted_to_field_wall(self):
         world, _ = fort(name="Fort Road", storey=0, sky="open")
         world["rooms"]["y"] = {"name": "Courtyard", "text": "", "terrain": "INDOORS", "floor": 0.0}

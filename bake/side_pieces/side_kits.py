@@ -490,7 +490,7 @@ def record(world, e):
             faces[k]["roofed"] = True
         if f.get("inner") or not e.get("b") and (e.get("owned_by") or {}).get("room") not in (None, e.get("a")):
             faces[k]["inner"] = True
-        for name in ("across", "battlement", "art"):
+        for name in ("across", "battlement", "art", "spike_height"):
             if f.get(name):
                 faces[k][name] = f[name]
         if f.get("crest") in CRESTS:
@@ -1108,11 +1108,16 @@ def parapet(P, g, faces, look, yaw, low, ground, gaps=()):
     """FIX.441: a wall top's parapet (`low` over the floor, KitFace.PARAPET_LOW): ONE plain course of the face's wall stone
     ("kit:<file>:box", role kit_plain, as side_frames.plank_pieces() lays), standing on the higher floor, never a room-high module; the spans
     other rooms' ways cross (`gaps` [(centre, half width)]) left clear. A battlement room's outer side (face a's `battlement` run, FEAT.322,
-    bake/side_pieces/battlements.py) is its merlon run instead, a face's `crest` (CRESTS: an earth wall top's
+    bake/side_pieces/battlements.py) is its merlon run instead (no taller than bl.MOST; where the room's words give its
+    spikes' height, the ring's palisade run, the taller stakes, `spike_height` over the floor), a face's `crest` (CRESTS: an earth wall top's
     turf, FIX.212, a balustrade, an elven town's low wall) its own: run()."""
     if faces["a"].get("battlement") == bl.RUN:
         file, high, _ = bl.piece_of(faces["a"].get("kit"), False)
-        return run(P, g, file, min(high, bl.MOST), look, yaw, ground, gaps, "battlement", faces)
+        said, high = faces["a"].get("spike_height"), min(high, bl.MOST)
+        if said:
+            from bake.side_pieces import city_ring
+            file, high = "../" + city_ring.MODULE[city_ring.PALISADE][0], said + PARAPET_SINK
+        return run(P, g, file, high, look, yaw, ground, gaps, "battlement", faces)
     crest = next((f["crest"] for f in faces.values() if f.get("crest")), "")
     if crest:
         file, high, _ = CRESTS[crest]

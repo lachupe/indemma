@@ -17,6 +17,9 @@ ELEVATED_WALK = grid.LEVEL_HEIGHT - 0.5
 OPEN = "open"
 YARD = re.compile(r"\b(?:court ?yards?|yards?|bailey|ward|square|(?:inside|within) the walls?)\b", re.I)
 SPIKE_WORDS = re.compile(r"\b(?:spikes?|stakes?|palisades?)\b", re.I)
+STAKES_UP = re.compile(r"\b(?:spikes?|stakes?|palisades?)\b[^.]{0,80}?\b(five|six|seven|eight|nine|ten)\s+feet\s+into\s+the\s+air\b", re.I)
+FEET = {"five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
+FOOT = 0.3048
 WATCH_RAIL_WORDS = re.compile(r"\b(?:rails?|railings?|leather\s+strips?)\b", re.I)
 WATCH_RAIL = "woodsman_rail"
 WATCH_LOW = 0.98
@@ -135,6 +138,12 @@ def piece_of(kit, ruined):
     return PIECES["elven" if kit.startswith("elven") else "kept"]
 
 
+def stake_height(text):
+    """(metres over the walk, the words saying so) where `text` says how high its spikes stand, else (0.0, "")."""
+    said = STAKES_UP.search(" ".join((text or "").split()))
+    return (round(FEET[said.group(1).lower()] * FOOT, 1), said.group(0)) if said else (0.0, "")
+
+
 def with_facts(world, e):
     out, placed = None, world.get("placed") or {}
     for k in ("a", "b"):
@@ -156,12 +165,15 @@ def with_facts(world, e):
             earth_kit = "earth_stakes" if SPIKE_WORDS.search(room_rec.get("text") or "") else "earth"
             facts["kit"] = facts["face_kit"] = earth_kit
             facts["look"] = "earth"
+            high, said = stake_height(room_rec.get("text")) if earth_kit == "earth_stakes" else (0.0, "")
+            if high:
+                facts["spike_height"], facts["spike_words"] = high, said
         elif not e.get("kit_" + k) and RUINED_NAME.search(room_rec.get("name") or ""):
             facts["kit"] = facts["face_kit"] = PLAIN_FACTS["kit"] + "_ruined"
         if not earth_walk and not e.get("kit_" + k):
             facts["kit"] = facts["face_kit"] = placed.get(e[k], {}).get(facts["kit"], facts["kit"])
         facts["battlement"] = how
-        facts["low"] = KERB_LOW if how == KERB else piece_of(facts.get("face_kit") or facts.get("kit"), False)[1]
+        facts["low"] = KERB_LOW if how == KERB else facts.get("spike_height") or piece_of(facts.get("face_kit") or facts.get("kit"), False)[1]
         out = dict(out or e)
         out["kit_" + k] = facts
     return out or e
