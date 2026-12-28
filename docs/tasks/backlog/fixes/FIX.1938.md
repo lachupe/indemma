@@ -54,3 +54,7 @@ ADR 0504: a hidden way shows nothing until it is found. Of 155 hidden ways up or
 ## Started 2026-12-28
 
 The user said yes to starting it (12-28), after 123225 up stayed closed in FIX.1909. Built on fix/1909-cave-ends-1228; needs a later bake. Built rooms and the room window are FIX.2147, FIX.2148 and FIX.2159 (Bugfixing), not here.
+
+## Acceptance
+
+- Before it is found, a hidden way up or down in a cave shell room leaves the passage's rock, floor and ceiling as they would be without the way, in every such room of the map (count: 0 opened). - Once it is found (or with Discovery off) the rock is open round it: the hollow reaches its spot, and its hole in the floor or ceiling is cut, 123225 up showing the sky. - Found ways beside it and hidden level ways keep working; no seam round the patch.
