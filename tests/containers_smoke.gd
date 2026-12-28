@@ -510,8 +510,8 @@ func far_kill_checks() -> void:
 	var room: String = app.body_view.body_room
 	var play: float = app.rig.camera.size
 	for listed_later: bool in [false, true]:
-		app.rig.camera.size = 300.0
 		var named: String = "lynx" if listed_later else "wolf"
+		await dial_at(300.0, app.rig.focus)
 		var figure: EntityView = await kill(8 if listed_later else 7, named)
 		if figure == null:
 			break
@@ -519,8 +519,7 @@ func far_kill_checks() -> void:
 		await settle()
 		var far: float = figure.sizing.held
 		check(far > 1.0, "zoomed far out, the %s's corpse is drawn larger: %.2f" % [named, far])
-		app.rig.camera.size = play
-		await settle()
+		await dial_at(play, figure.global_position)
 		if listed_later:
 			feed(room, [chest(0, "The corpse of a lynx is lying here.", "corpse", {})])
 			await settle()
@@ -528,12 +527,19 @@ func far_kill_checks() -> void:
 		var near: float = ReadableSize.factor(app.rig.camera, figure.global_position)
 		check(near < far and is_equal_approx(figure.sizing.held, near),
 			"zoomed in, the %s's corpse has the size of the living creature: %.2f, not %.2f" % [named, figure.sizing.held, near])
-		app.rig.camera.size = 300.0
-		await settle()
-		check(is_equal_approx(figure.sizing.held, far), "and zoomed out it is held again: %.2f" % figure.sizing.held)
+		await dial_at(300.0, figure.global_position)
+		var again: float = ReadableSize.factor(app.rig.camera, figure.global_position)
+		check(again > 1.0 and is_equal_approx(figure.sizing.held, again), "and zoomed out it is held again: %.2f of %.2f" % [figure.sizing.held, again])
 	app.rig.camera.size = play
 	feed(room, [])
 	app.occupants.corpses.forget()
+	await settle()
+
+func dial_at(size: float, focus: Vector3) -> void:
+	app.rig.camera.size = size
+	await settle()
+	var dial: Dictionary = DistanceDial.numbers()
+	LabelKinds.dial_frame(DialFollow.held_rule(dial, focus, DistanceDial.zoom_of(dial, size, false)))
 	await settle()
 
 func shown_as(line: String) -> Dictionary:
