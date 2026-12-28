@@ -139,7 +139,7 @@ func stage_dialog(package: String, fields: Dictionary) -> bool:
 			continue
 		if package == Protocol.MMAPPER_ROOM_CONTAINER and fields.get("action") != "look":
 			continue
-		if package == Protocol.MMAPPER_CHAR_CONTAINER and fields.get("target") != pending.target:
+		if pending.action == "container" and fields.get("target") != pending.target:
 			pending.valid = false
 		if package == Protocol.MMAPPER_SHOP_LIST:
 			if pending.action == "shop.pieces":
