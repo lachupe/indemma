@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "No roof or trunk changes shape in one visible step while zooming"}
+topic_plan: "docs/plan/visuals-track.md"
+fast_check: "tree_foliage_smoke"
+deep_check: "Matched zoom sweep at 1882 and 1950"
 ---
 
 # FIX.2191 — Thatched roofs and tree trunks jump to a much simpler shape while zooming at play distance
