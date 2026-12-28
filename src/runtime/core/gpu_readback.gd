@@ -673,6 +673,8 @@ static func shadow_for(source: ArrayMesh, drawn: PackedInt32Array) -> ArrayMesh:
 	var shadow: ArrayMesh = source.shadow_mesh
 	if shadow == null:
 		return null
+	if OS.has_environment("PROBE_2145_OLD"):
+		return shadow
 	var cast: PackedInt32Array = level_counts(shadow)
 	for surface: int in range(drawn.size()):
 		if drawn[surface] > (cast[surface] if surface < cast.size() else 0):
