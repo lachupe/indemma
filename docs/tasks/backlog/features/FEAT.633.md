@@ -923,3 +923,7 @@ PLEASE LAND feat/small-places-walls-homes-1228 @ a7b452a106 for the 13:00 bake; 
 ## Handover, 28 Dec
 
 House Kit (laptop) hands over: storage/topics/feat-633/HANDOVER-HOUSE-KIT-1228.md lists every open branch with SHA, gate, review and the steps left.
+
+## Note 2026-12-28
+
+28 Dec: feat/watchtowers3-1228 @ d6a4f6f5c4 handed to Bake for the next bake; gate passed, reviewed. Look at 112849, 18525, 7642 afterwards.
