@@ -392,6 +392,12 @@ func in_shop() -> bool:
 			return true
 	return false
 
+func keeper_here() -> String:
+	if not in_shop():
+		return ""
+	var trade: String = trade_of(room_flags())
+	return "general" if trade.is_empty() else trade
+
 ## Offer (FEAT.32): MMapper's shop.value, `value <item>`, the keeper's price without selling. MMapper reads the reply and
 ## matches it to this request (FIX.351): one Shop.Deal of kind value with the item, the keeper's words as said and the
 ## money it read (FIX.363). `on_line` hears the keeper's words, or why nothing was asked. False where nothing went.

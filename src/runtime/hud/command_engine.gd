@@ -1165,11 +1165,25 @@ func _unbind(args: String) -> void:
 	changed.emit("bindings", layer)
 
 func reset_binding(key: String) -> void:
+	var dropped: bool = false
 	for layer: InputProfile in [core, character]:
 		if layer.bindings.has(key):
 			drop(layer, "bind|" + key)
-			said.emit("%s back to %s (%s)." % [InputBindings.shown_key(key), "shipped", layer.name], false)
+			dropped = true
 			changed.emit("bindings", layer)
+	if dropped:
+		said.emit(reset_words(key), false)
+
+func reset_words(key: String, naming: Callable = func(layer: String) -> String: return layer) -> String:
+	var bound: Array = effective_bindings().get(key, ["", ""])
+	var now: String = str(bound[0])
+	var from: String = str(bound[1])
+	var input: String = InputBindings.shown_key(key)
+	if from == "system" and not now.is_empty():
+		return "%s is built-in again: %s." % [input, now]
+	if from.is_empty() or from == "system":
+		return "%s has no built-in command: it does nothing." % input
+	return "%s %s, as %s says." % [input, "does: " + now if not now.is_empty() else "does nothing", naming.call(from)]
 
 ## A Client command run with its arguments as given, not split at `;` and not substituted: a Prompted field's text
 ## for a definition (`#prompt button: #button $0`, the alias row's "Add a button…").

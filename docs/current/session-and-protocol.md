@@ -169,6 +169,10 @@ shown, a Log line of the reply that MMapper claimed for nothing else (tag `text`
 other claimed line still reaches it. The Transcript keeps the whole reply. With the window closed the reply stays in the
 Log. The replies to who and where are read into people by `PlayerList` alone and listed one a row (`PeoplePage`): Tell opens
 the tell prompt on that name, Whois asks for it and its answer stands under the list (FEAT.801).
+A whois answered by `MMapper.Char.Whois` is shown as a card, there and on the Whois tab: name and title, level and race,
+last seen, age, build, fellowship, resets, then every other line as written (`WhoisCard.read()`, drawn by
+`PeoplePage.whois_text()`). Without that package (an older library, a reply it did not understand) the plain lines stand
+there. MMapper sends no Log line for the reply of a whois it reads, so it stays out of the Log with the window closed too.
 The window is a background window: in the Log's canvas layer, under every pop-up (tells, the group tell, tickets),
 closed by Escape like the other windows (the user, 2026-12-27; before that it was none of Escape's) and never taking the
 keyboard; it stands between the Log and the stat corner, 3/4 of the Log's
