@@ -1454,6 +1454,26 @@
    "state": "settled"
   },
   {
+   "id": "bridge.stated_floor",
+   "sees": "the floor of a bridge's or deck's room that the hand states (heights_hand.json kind `at`): the deck stands there in place of the floor the settle's rules gave it, before the decks' ends are brought to the step (bridge.deck_end), so that the banks and the rooms under it follow it",
+   "stage": "3 bake Python",
+   "owner": "bake/land/settle.py:stand_stated_decks",
+   "record": "heights.json `fixed` (kind bridge) and `hand_floors`: the statement's row, held, with the floor it replaced",
+   "readers": [
+    "bake/land/fine_stage.py",
+    "bake/land/hand.py",
+    "bake/verification/checks.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_statement_intent.py"
+   ],
+   "drawn_check": "bake/verification/checks.py statement_faults(): every held `at` statement read back against the floors the bake wrote; tests/test_statement_intent.py StatedDecks (made-up rooms)",
+   "ticket": "MAPEDIT.1582",
+   "state": "settled"
+  },
+  {
    "id": "bridge.deck_end",
    "sees": "where a bridge's or deck's end meets the room it leads to: within a walkable step (bake.json heights.step_max) of that room's floor, the bank brought to the step, for every bridge (no per-bridge statement)",
    "stage": "3 bake Python",

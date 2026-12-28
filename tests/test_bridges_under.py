@@ -134,6 +134,45 @@ class BedUnderDeck(unittest.TestCase):
         self.assertTrue((fine == before).all())
 
 
+class DryPoolUnderDeck(unittest.TestCase):
+    BOX = {"west": 0, "north": 0}
+    PLATES = {"7": {"kind": "bridge", "f": 5.0, "c": [5.0, -5.0], "part": [16.0, 16.0], "along": "x"},
+              "9": {"kind": "land", "f": -0.2, "c": [5.0, -5.0], "part": [16.0, 16.0]}}
+    LEVELS = np.array([np.nan, 0.0], np.float32)
+
+    def made(self, floors):
+        fine = np.full((90, 90), 0.5, np.float16)
+        final = np.zeros(fine.shape, np.int32)
+        j0, j1, i0, i1 = BU._cell_points(self.PLATES["7"], self.BOX, 8, fine.shape)
+        fine[j0:j1, i0:i1] = -0.2
+        river = np.zeros(fine.shape, bool)
+        river[j0 - 8:j0] = river[j1:j1 + 8] = True
+        final[river], fine[river] = 1, -1.0
+        out = BU.wet_under_decks(fine, final, self.BOX, self.PLATES, self.LEVELS, floors=floors)
+        return out, final, river, (slice(j0, j1), slice(i0, i1))
+
+    def test_the_river_beside_stands_under_the_arches(self):
+        out, final, _, cell = self.made({"9": -0.2})
+        inside = final[cell] > 0
+        self.assertEqual(out, {"7": int(inside.sum())})
+        self.assertTrue(inside.any(axis=1).all(), "water from the one side of the deck to the other")
+
+    def test_the_new_shore_rules_no_cell_edge(self):
+        _, final, river, (rows, cols) = self.made({"9": -0.2})
+        window = (slice(rows.start - 4, rows.stop + 4), slice(cols.start - 8, cols.stop + 8))
+        faults = WV.outline_faults((final > 0)[window], exempt=river[window])
+        self.assertEqual(faults, {"runs": [], "corners": []})
+
+    def test_a_deck_with_no_room_under_it_stays_dry(self):
+        out, final, _, cell = self.made({})
+        self.assertEqual(out, {})
+        self.assertFalse((final[cell] > 0).any())
+
+    def test_a_room_under_it_above_the_water_stays_dry(self):
+        out = self.made({"9": 0.5})[0]
+        self.assertEqual(out, {})
+
+
 class StoneBridge(unittest.TestCase):
     """The user at 115363 Stone Bridge (Southern Mirkwood), 2026-10-25: "The bridge does not touch the canyon border. And the rooms 115360
     and 115361 are in general cut way too hard. The inner core of the room is also involved into canyon. And the bridge should be higher."

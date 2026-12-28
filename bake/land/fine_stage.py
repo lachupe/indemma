@@ -83,13 +83,19 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
     clock.lap("specs")
     extra = {"fixed": {}}
     settled = {}
+    stated_decks = {}
     if settle:
         settling = settling_of(settle, rooms, coarse, box, texels, width, (solved or {}).get("house_rooms") or ())
         made["way_down_reach"] = settling.way_down_reach      # FIX.731: the planes stage grows a way down's core to it (planes_region)
         made["way_hole_margin"] = settling.way_hole_margin
         start = {spec["id"]: spec["f"] for spec in specs if spec["id"] in settling.cell}
         clock.lap("settling_of")
-        result = settle_surface(settling, start)
+        stated = {}
+        if (solved or {}).get("hand", True):
+            at_rows, _ = read_at_statements((solved or {}).get("statements") or hand_layer_files.path_of("heights"), rooms)
+            stated = {row["rooms"][0]: row["height"] for row in at_rows}
+        result = settle_surface(settling, start, stated)
+        stated_decks = result["stated"]
         clock.lap("settle_surface")
         surf = result["surface"]
         fixed = [i for i in settling.ids if i in settling.bridge_set or i in settling.decks]
@@ -150,7 +156,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
     if flows:
         settled["flow_floors_lowered"] = flows_let_down(specs, flows)
     clock.lap("flows_let_down")
-    hand_rows = hand_floors(specs, rooms, (solved or {}).get("statements") or hand_layer_files.path_of("heights"), (solved or {}).get("land_extras") or {"lakes": []}) if (solved or {}).get("hand", True) else []
+    hand_rows = hand_floors(specs, rooms, (solved or {}).get("statements") or hand_layer_files.path_of("heights"), (solved or {}).get("land_extras") or {"lakes": []}, stated_decks) if (solved or {}).get("hand", True) else []
     hand_rows = hand_rows + kept_rows
     clock.lap("hand_floors")
     # Every room of water no higher than its reach's level (water_bake.water_levels(), the rule the water stage reads too: a lake one flat body at
