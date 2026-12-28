@@ -1117,7 +1117,9 @@ class MountainField:
             d.close()
             say("  mountains: %d blocks changed, %d the same, %d removed in the store" % (counts["changed"], counts["same"], counts["removed"]))
         if summits:
+            cutting = time.time()
             relief = under_summits(box, relief, _resample(S["h"], f), None if water is None else _resample(water, f), rooms, summits)
+            say("  mountains: the relief round %d summits cut in %.1f s" % (len(summits), time.time() - cutting))
         report["relief_most"] = round(float(relief.max()), 2)
         report["relief_least"] = round(float(relief.min()), 2)
         run["seconds"] = round(time.time() - started, 1)
