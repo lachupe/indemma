@@ -73,3 +73,7 @@ Client step 1, clearance, read offline from the shipped bake of 28 December (scr
 ## Look trials, 28 December 2026
 
 Branch feat/moria-western-fork-1228 @ 1f94ba656b, nothing in the map yet. Pictures of the fork (ramp and steps versions of the right road), the Endless Stair at 38003 and Durin's Bridge at 34275 in <storage>/moria-fork-1228/shots/r4/. great_way_smoke: 121 checks pass; quick_gate not run since acfbf21e66. Waits for: the user's look, and ramp or steps for the right road (the room words say ramp). Known small faults: dashed dark seams at the lowest treads, a split through the guard door's keystone. Before the map: two reviews, a piece that spans several storeys, the walk over the bend, and a base refreshed after House kit Rivendell's merge.
+
+## Western fork r4 cross-review, 29 December
+
+Design review at 1f94ba656b, not a closing review. Read <storage>/moria-atlas-1228/fork/review-r4.md and <storage>/ered1228/moria-review/geometry.txt. Dwarven kit found all four rib crowns seated. Fix guard key and coincident lamp brackets. Steps miss Switchbacks by +1.4. Keep ramp as reference, provide level stop at +4.6 in either variant. Resolve exposed ramp sides, guard offset and actual west stop sightline. Verify full route and stops independently of generated floor. R4 only stages geometry, no map wiring. Refresh after Rivendell before handover. No new Godot or gate run in review.
