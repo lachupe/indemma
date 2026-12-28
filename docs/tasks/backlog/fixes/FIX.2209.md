@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Hardening"
 ---
 
 # FIX.2209 — Shepherdess' cabin 580 keeps its old model although its kit cabin exists
