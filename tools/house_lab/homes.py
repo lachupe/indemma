@@ -83,6 +83,7 @@ class Look:
     window_groups: tuple[WindowGroup, ...] = ()
     doorways: tuple[tuple[str, float], ...] = ()
     elven: bool = False
+    blind: bool = False
 
     @classmethod
     def from_saved(cls, saved: dict) -> Look:
@@ -270,6 +271,7 @@ class Build:
     look: Look
     seed: str
     rows: list[dict] = field(default_factory=list)
+    opened: bool = False
 
     def __post_init__(self) -> None:
         self.half = halves(self.look)
@@ -366,6 +368,9 @@ class Build:
     def window(self, side: str, along: float) -> None:
         look = self.look
         out = SKIN[look.wall]
+        if "shut_windows" in look.wear and not self.stands_open(side):
+            self.shut_window(side, along)
+            return
         if "boarded_windows" in look.wear:
             w, h = 0.88, 0.98
             self.lay(f"bdark/{side}/{along:.1f}", "home_dark", self.on(side, along, WINDOW_AT, out + 0.005), SIDES[side], (w, h, 0.06), "home_paint", "1a1410", shape="box")
@@ -390,6 +395,22 @@ class Build:
             return
         self.lay(f"window/{side}/{along:.1f}", "home_window", self.on(side, along, WINDOW_AT, out), SIDES[side], material="home_paint", colour=look.shutter)
         self.lay(f"pane/{side}/{along:.1f}", "window_pane", self.on(side, along, WINDOW_AT, out + 0.005), SIDES[side], (0.88, 0.98, 0.08), "glass", shape="box")
+
+    def stands_open(self, side: str) -> bool:
+        tag = f"open_window:{sides_of(self.look)[side]}"
+        if tag not in self.look.wear or self.opened:
+            return False
+        self.opened = True
+        return True
+
+    def shut_window(self, side: str, along: float) -> None:
+        look = self.look
+        out, w, h = SKIN[look.wall], 0.88, 0.98
+        for tag, ax, ay, sx, sy in (("top", 0.0, h / 2 + 0.05, w + 0.2, 0.1), ("bot", 0.0, -h / 2 - 0.05, w + 0.2, 0.1),
+                                    ("l", -w / 2 - 0.05, 0.0, 0.1, h), ("r", w / 2 + 0.05, 0.0, 0.1, h)):
+            self.lay(f"wframe/{side}/{along:.1f}/{tag}", "home_wframe", self.on(side, along + ax, WINDOW_AT + ay, out + 0.03), SIDES[side], (sx, sy, 0.12), "home_timber", look.trim, shape="box")
+        for hand in (-1, 1):
+            self.lay(f"closed/{side}/{along:.1f}/{hand}", "home_shutter_fallen", self.on(side, along + hand * w / 4, WINDOW_AT, out + 0.05), SIDES[side], (w / 2 - 0.02, h, 0.07), "home_paint", look.shutter, shape="box")
 
     def round_window(self, side: str, along: float) -> None:
         look = self.look
@@ -489,12 +510,16 @@ class Build:
 
     def walls(self) -> None:
         look, spec = self.look, table()["types"][self.look.kind]
-        self.door()
+        if not look.blind:
+            self.door()
         half_door = table()["doors"][look.door][0] / 2 + (0.92 if look.porch else 0.35)
         further = dict(look.doorways)
         for side, word in sides_of(look).items():
             edge = self.wide[side] / 2 - 0.25
             if side == self.front:
+                if look.blind:
+                    self.wall(side, -self.wide[side] / 2, self.wide[side] / 2)
+                    self.footing(side, -self.wide[side] / 2, self.wide[side] / 2)
                 if look.window_sides is not None and "front" not in look.window_sides:
                     continue
                 spare = sorted(((-edge, look.shift - half_door), (look.shift + half_door, edge)), key=lambda gap: gap[0] - gap[1])
@@ -575,11 +600,13 @@ class Build:
             has_hatch = bool(table()["types"][look.kind].get("hatch")) and side == self.front
             has_windows = any(table()["types"][look.kind]["windows"].values())
             round_sides = _round_window_spec(look.wear)
-            if look.window_sides is None and look.shutters and end == "gable" and word in look.open_sides and look.chimney != word and word not in round_sides and not has_hatch and has_windows:
+            if look.window_sides is None and look.shutters and end == "gable" and word in look.open_sides and look.chimney != word and word not in round_sides and not has_hatch and has_windows and "shut_windows" not in look.wear:
                 out = SKIN[look.wall]
                 up = round(look.high + min(self.rise * 0.36, 0.85), 3)
                 self.lay(f"gable_window/{side}", "home_window", self.on(side, 0.0, up, out), SIDES[side], material="home_paint", colour=look.shutter)
                 self.lay(f"gable_pane/{side}", "window_pane", self.on(side, 0.0, up, out + 0.005), SIDES[side], (0.88, 0.98, 0.08), "glass", shape="box")
+        if look.blind:
+            return
         if table()["types"][look.kind].get("hatch") and look.elven:
             self.lay("arch", "gable_arch", self.on(self.front, 0.0, look.high + 0.85, SKIN[look.wall] + 0.04),
                      SIDES[self.front], (2.6, 1.4, 0.12), "carved_wood", look.trim)
@@ -684,6 +711,8 @@ class Build:
         if "roof_holes" in self.look.wear or self.look.wall == "patch" or "sag" in self.look.wear:
             if self.look.doorways:
                 raise ValueError(f"{self.seed}: the broken house has no further doorway")
+            if self.look.blind:
+                raise ValueError(f"{self.seed}: the broken house is never blind")
             return self._ramshackle()
         self.walls()
         self.corners()
@@ -840,9 +869,7 @@ def laid(look: Look, seed: str, side: str) -> dict:
                 row[name] = round(row[name], 2)
     foot = turned(build.on(build.front, look.shift, 0.0), yaw)
     look_data = look.__dict__ | {"seed": seed}
-    if not look.elven:
-        del look_data["elven"]
-    for name in ("window_groups", "doorways"):
+    for name in ("elven", "blind", "window_groups", "doorways"):
         if not look_data[name]:
             del look_data[name]
     return {"key": f"home-{look.kind}", "family": FAMILY, "placements": rows, "door_foot": [round(v, 4) for v in foot], "door_side": side, "look": look_data}
