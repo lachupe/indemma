@@ -11,6 +11,7 @@ topic_plan: "self"
 fast_check: "the new regression test"
 deep_check: "landing gate"
 implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+track: "Bugfixing"
 ---
 
 # FIX.2120 — A line right after a whole stat leaves an ended effect standing; info can still drop wounds
