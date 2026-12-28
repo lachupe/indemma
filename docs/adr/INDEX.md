@@ -239,6 +239,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 
 ## Look, view and interface
 
+- [0577 — Show non-normal alertness below variables](0577-show-non-normal-alertness-below-variables.md) · accepted · interface, hud
 - [0546 — The game opens no folder or file: it shows the path and copies it](0546-the-game-opens-no-folder-or-file-it-shows-the-path-and-copies-it.md) · accepted · interface, process, main-thread
 - [0544 — The prop editor is retired; map edits are requests applied by place_by_hand](0544-the-prop-editor-is-retired-map-edits-are-requests-applied-by-place-by.md) · accepted · editor, props, overlay, tests
 - [0381 — Left drag pans the main view and artwork sits under the minimap](0381-left-drag-pans-the-main-view-and-room-controls-move-under-the-minimap.md) · accepted · ui, camera, hud
@@ -377,11 +378,11 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **heights**: 0005, 0017, 0018, 0103, 0168, 0180, 0203, 0377, 0443, 0451, 0466, 0471, 0543
 - **hills**: 0443, 0499
 - **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505, 0530, 0531, 0542, 0548, 0568, 0570
-- **hud**: 0116, 0125, 0184, 0191, 0227, 0246, 0276, 0347, 0381, 0393, 0433, 0469, 0470, 0483, 0488, 0489, 0491, 0520, 0554, 0556, 0564, 0565, 0569, 0571, 0574
+- **hud**: 0116, 0125, 0184, 0191, 0227, 0246, 0276, 0347, 0381, 0393, 0433, 0469, 0470, 0483, 0488, 0489, 0491, 0520, 0554, 0556, 0564, 0565, 0569, 0571, 0574, 0577
 - **icons**: 0158, 0167, 0171
 - **input**: 0165, 0213, 0272, 0347, 0463, 0480, 0481, 0483, 0520, 0534, 0554, 0556, 0564, 0574
 - **instances**: 0085, 0087, 0093, 0154, 0158, 0167, 0171, 0439, 0494, 0496, 0501, 0502, 0541
-- **interface**: 0546
+- **interface**: 0546, 0577
 - **keys**: 0255
 - **kits**: 0095, 0150, 0174, 0208, 0384, 0386, 0456, 0490, 0505, 0530, 0531, 0548
 - **ladders**: 0506
