@@ -10,11 +10,12 @@ verification: {"scenario": "The side is measured to the room its exit leads to, 
 topic_plan: "self"
 fast_check: "the new regression test"
 deep_check: "landing gate"
-implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 stage: "in-progress"
 branch: "fix/2005-across-sides-1228"
 worktree: "bugfix-lead-1227"
 assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/2005-across-sides-1228", "started": "2026-12-28T10:04:51Z"}
+implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+review: {"reviewer": "independent Opus reviewer (fresh, read only)", "model": "opus", "day": "2026-12-28", "sha": "23941667865b", "verdict": "land", "check": ["test_layout_ground.py", "face_opening_smoke"], "remaining": "after the bake: recount gives 0 wrong sides; the seven stretches keep their walls; Discovery look at 34359/34354 and 38219/37922", "source": "storage/bugfixing-ten-1227/review-2005.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
 ---
 
 # FIX.2005 — Two rooms across one side: a raised room's side is measured to the first in cell order, not the one its exit leads to
@@ -50,3 +51,15 @@ Blockers / unverified: <explicit, or none>
 ## Finding
 
 bake/layout_py/map_elevation.py:48 across() asks bake/land/land_read.py:95 facing_in(), which falls back to there[0]: where two rooms lie across one side of a long room, the first in cell order decides rise, face and joined, not the one the exit leads to. Found by the second review of MAPEDIT.1538 (Moria corridor 37922 east, 37920 west: there the order happens to be right). No wrong place is known yet: first count the rooms where the exit's room is not the one taken. Also to add: face_opening_smoke checks only the entered room's own face, not the faces of a room crossing over the way (37921, 37922), which was the real fault of MAPEDIT.1538. Report: storage/topics/mapedits-1226/review-1538-1557-second.md
+
+## Independent review 2026-12-28 · 23941667865b · independent Opus reviewer (fresh, read only)
+
+- reviewer: independent Opus reviewer (fresh, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 23941667865b
+- verdict: land
+- check: test_layout_ground.py, face_opening_smoke
+- remaining: after the bake: recount gives 0 wrong sides; the seven stretches keep their walls; Discovery look at 34359/34354 and 38219/37922
+- source: storage/bugfixing-ten-1227/review-2005.md
+- recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
