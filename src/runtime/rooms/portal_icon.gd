@@ -63,6 +63,11 @@ var pieces: Array[MeshInstance3D] = []
 var glows: Array[GeometryInstance3D] = []
 var faded: bool = false
 var unlit: bool = false
+var withheld: bool = false
+var porch: Node3D = null
+var _way_catalogue: MapCatalogue = null
+var _way_from: String = ""
+var _way_direction: String = ""
 var shell_panes: MultiMeshInstance3D = null
 var extent := AABB()
 var earthen: bool = false
@@ -213,12 +218,36 @@ func attach_inhabited_porch(icon_kind: String, record: Dictionary) -> void:
 			return
 	var y: float = clampf(extent.size.y * 0.35, 1.8, 2.8)
 	var door: Array[Vector3] = front_door(self, extent)
-	glows.append(PropLights.attach_porch(self, door[0] + Vector3.UP * y + door[1] * 0.35))
+	porch = Node3D.new()
+	porch.name = "Porch"
+	add_child(porch)
+	glows.append(PropLights.attach_porch(porch, door[0] + Vector3.UP * y + door[1] * 0.35))
 	if not model_path.is_empty():
 		var panes: MultiMeshInstance3D = ModelWindows.attach(self, model_path, model_seat, record)
 		if panes != null:
 			glows.append(panes)
 	show_glows()
+
+func follow_way(catalogue: MapCatalogue, from: String, direction: String) -> void:
+	if porch == null:
+		return
+	_way_catalogue = catalogue
+	_way_from = from
+	_way_direction = direction
+	var policy := DiscoveryPolicy.of(catalogue)
+	policy.secrets_changed.connect(_on_secrets)
+	policy.changing.connect(_on_knowledge_changing)
+	ask_way()
+
+func ask_way() -> void:
+	withheld = WayRecords.side_concealed(_way_catalogue, _way_from, _way_direction)
+	show_glows()
+
+func _on_secrets(_id: String, _direction: String) -> void:
+	ask_way()
+
+func _on_knowledge_changing() -> void:
+	ask_way.call_deferred()
 
 func build_model(path: String, across: float, deep: float, tallest: float = INF) -> bool:
 	return place_model(path, across, deep, tallest, 0.0, false, "Model")
@@ -1365,7 +1394,9 @@ func set_faded(value: bool) -> void:
 
 func show_glows() -> void:
 	for glow: GeometryInstance3D in glows:
-		glow.visible = not faded and not unlit
+		glow.visible = not faded and not unlit and not withheld
+	if porch != null:
+		porch.visible = not unlit and not withheld
 
 func blocks(from: Vector3, to: Vector3) -> bool:
 	return not pieces.is_empty() and SightCone.Model.blocks(pieces, extent, global_transform, from, to)

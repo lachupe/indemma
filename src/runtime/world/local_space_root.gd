@@ -203,6 +203,7 @@ func add_icon(shown: Dictionary) -> void:
 	add_child(icon)
 	icon.build(BuildingFront.with_entrance(catalogue, shown, EntranceModels.way_of(catalogue, record, entry)), look())
 	WayCover.hang(icon, catalogue, TypedRead.text(entry, "room"), TypedRead.text(entry, "dir"))
+	follow_front(icon)
 
 func free_door_as_hut(origin: Vector3i) -> void:
 	if icon == null or icon.kind != "door" or str(record.get("kind", "")) == "barrow" or str(record.get("model", "")) != "" \
@@ -885,7 +886,12 @@ func stand_shell(made: PortalIcon) -> void:
 	made.set_meta("shell", true)
 	made.refresh_extent()
 	made.attach_inhabited_porch(str(record.get("icon", record.get("family", "house"))), record)
+	follow_front(made)
 	shell = made
+
+func follow_front(made: PortalIcon) -> void:
+	var way: Dictionary = EntranceModels.way_of(catalogue, record, entry)
+	made.follow_way(catalogue, TypedRead.text(way, "room"), TypedRead.text(way, "dir"))
 
 func under_shell_ground() -> Node3D:
 	var made := ground.get_node_or_null(UNDER_SHELL) as Node3D
