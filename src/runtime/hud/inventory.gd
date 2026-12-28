@@ -601,6 +601,10 @@ func in_shop() -> bool:
 	var trade: Node = trade_windows()
 	return trade != null and bool(trade.call("in_shop"))
 
+func keeper_here() -> String:
+	var trade: Node = trade_windows()
+	return "" if trade == null else str(trade.call("keeper_here"))
+
 ## Offer, Mend or Resize of a carried thing: MMapper's shop.value, .mend, .resize (TradeWindows.ask_for_item(), FEAT.188);
 ## carried_target() is its selector, "" for what is in a container or worn.
 func ask_keeper(verb: String, source: Dictionary) -> bool:
@@ -1507,7 +1511,7 @@ func process_frame_work(_delta: float) -> void:
 	elif confirmed_mode and not _recovery_commands.is_empty():
 		request_recovery()
 	if window.visible:
-		window.show_shop(in_shop())
+		window.show_shop(keeper_here())
 		var busy: bool = operations.active or not _recovery_commands.is_empty()
 		window.bulk_button.disabled = busy or bool(model.contents_of(window.shown_tab).get("closed", false))
 		window.look_button.disabled = busy

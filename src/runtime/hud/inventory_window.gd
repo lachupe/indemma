@@ -140,6 +140,7 @@ var amount_field := LineEdit.new()
 ## The move the amount is asked for: {source, target}; empty while nothing is asked.
 var _amount_move: Dictionary = {}
 var sell_cell: Control
+var _keeper: String = ""
 ## The lantern chooser (FEAT.31): `1.lantern (worn on belt)`, ... in MUME's order, at the pointer.
 var fill_menu := PopupMenu.new()
 var _fill_flask: Dictionary = {}
@@ -1024,10 +1025,11 @@ func clear_selection() -> void:
 	actions_button.disabled = true
 	refresh_action_bar()
 
-func show_shop(here: bool) -> void:
-	if here == sell_cell.visible:
+func show_shop(keeper: String) -> void:
+	sell_cell.visible = not keeper.is_empty()
+	if keeper == _keeper:
 		return
-	sell_cell.visible = here
+	_keeper = keeper
 	refresh_action_bar()
 
 func give_dropped(data: Dictionary, target: Dictionary, amount: int = 0) -> void:

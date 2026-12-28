@@ -101,6 +101,7 @@ func run() -> void:
 	check_oil()
 	check_shop()
 	check_shop_left()
+	check_next_shop()
 	check_more_actions()
 	check_counted_anew()
 	await check_put_on_unasked()
@@ -137,6 +138,7 @@ func build() -> void:
 	catalogue.room_table.add(room_record("smithy", {"fields": {"mobflag": ["SHOP", "WEAPON_SHOP"]}}))
 	catalogue.room_table.add(room_record("street", {"fields": {"mobflag": []}}))
 	catalogue.room_table.add(room_record("market", {"fields": {"mobflag": ["SHOP"]}}))
+	catalogue.room_table.add(room_record("armoury", {"fields": {"mobflag": ["SHOP", "ARMOUR_SHOP"]}}))
 	catalogue.room_table.add(room_record("inn", {"fields": {"mobflag": ["RENT"]}}))
 	var features: Array[Node] = [items]
 	var contexts := Contexts.new()
@@ -651,6 +653,22 @@ func check_shop_left() -> void:
 	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.sell", "status": "done"})
 	inventory.operations.cancel()
 	walk_to("street")
+
+func check_next_shop() -> void:
+	var window: Variant = inventory.window
+	var sword: Dictionary = thing("a long sword")
+	sword["condition"] = "dented"
+	carry([sword, thing("a metal shield")])
+	for round: Array in [[0, {"smithy": ["Mend"], "market": [], "armoury": []}], [1, {"smithy": [], "armoury": ["Resize"], "market": []}]]:
+		walk_to("street")
+		window.select_item(window.cell_for("inventory", round[0]))
+		for shop: String in round[1]:
+			walk_to(shop)
+			check_trading_buttons(true, shop)
+			var verbs: Array = bar_labels().filter(func(label: String) -> bool: return label in ["Mend", "Resize"])
+			check(verbs == round[1][shop], "row %d in the %s: %s, wanted %s" % [round[0], shop, bar_labels(), round[1][shop]])
+	walk_to("street")
+	check_trading_buttons(false, "after the shops")
 
 # -- The rest of 9.2's actions ---------------------------------------------------------------------
 
