@@ -57,3 +57,7 @@ From Bugfixing (arch), work on the same fault as FIX.2154, count and cause only,
 ## Decisions and evidence
 
 Cause: no hidden way up or down had a patch, chambers included: 295 of them on the map, about 200 to land under the open sky (the ticket's 155 counted passages only). Cure on the branch: the tiles open for no hidden way; each has a patch shown once found, side passages (13415, 109560) too; a room's ways whose patches overlap have a joint one. 111384 up: the dark ceiling sheet is not cut by a patch, but its opening ends in the same dark, so nothing is seen of it; left.
+
+## Decisions and evidence
+
+First review: FIX FIRST, all five findings answered. A hidden end's record now says shell_cut, so the game draws no second well, floor cut or stand-in hatch in the patch's opening. Brows are chosen alike in tiles and patch. An open way stays open while the joint patch loads. A patch cuts only its own storey. Kept on purpose, against the acceptance's word 'floor': the ground lies level where the way will stand, found or not (FIX.725, as at hidden doors), since the game reads its floor heights from the tiles; no rock, floor or ceiling opens there.
