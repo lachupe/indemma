@@ -2441,6 +2441,25 @@
 			"suppress": ["column"],
 			"materials": {"culture": "dwarven", "evidence": "by hand, FEAT.844: The hall has flawless walls and is richly ornamented. Its changed purpose is no evidence of damage. Retain the floor and other materials from the hall reading.", "floor_look": "grand", "how": {"culture": "implied", "roof": "stated"}, "roof": "stone"}
 		},
+		"mume:10999318": {
+			"hand": [
+				{"prop": "sarcophagus:dwarven", "pieces": ["m3_dwarven_sarcophagus"], "anchor": "floor", "at": [-3.35, 5.4], "facing": 90.0, "height": 1.25, "tint": "none", "evidence": "by hand, FIX.2188 (Hall of the Dead study, 2026-12-28). The room says \"Sarcophagi line the floor.\" The headstones face the aisle."},
+				{"prop": "sarcophagus:dwarven", "pieces": ["m3_dwarven_sarcophagus"], "anchor": "floor", "at": [3.35, 5.4], "facing": 270.0, "height": 1.25, "tint": "none", "evidence": "by hand, FIX.2188 (Hall of the Dead study, 2026-12-28). The room says \"Sarcophagi line the floor.\" The headstones face the aisle."},
+				{"prop": "sarcophagus:dwarven", "pieces": ["m3_dwarven_sarcophagus"], "anchor": "floor", "at": [-3.35, 1.8], "facing": 90.0, "height": 1.25, "tint": "none", "evidence": "by hand, FIX.2188 (Hall of the Dead study, 2026-12-28). The room says \"Sarcophagi line the floor.\" The headstones face the aisle."},
+				{"prop": "sarcophagus:dwarven", "pieces": ["m3_dwarven_sarcophagus"], "anchor": "floor", "at": [3.35, 1.8], "facing": 270.0, "height": 1.25, "tint": "none", "evidence": "by hand, FIX.2188 (Hall of the Dead study, 2026-12-28). The room says \"Sarcophagi line the floor.\" The headstones face the aisle."},
+				{"prop": "sarcophagus:dwarven", "pieces": ["m3_dwarven_sarcophagus"], "anchor": "floor", "at": [-3.35, -1.8], "facing": 90.0, "height": 1.25, "tint": "none", "evidence": "by hand, FIX.2188 (Hall of the Dead study, 2026-12-28). The room says \"Sarcophagi line the floor.\" The headstones face the aisle."},
+				{"prop": "sarcophagus:dwarven", "pieces": ["m3_dwarven_sarcophagus"], "anchor": "floor", "at": [3.35, -1.8], "facing": 270.0, "height": 1.25, "tint": "none", "evidence": "by hand, FIX.2188 (Hall of the Dead study, 2026-12-28). The room says \"Sarcophagi line the floor.\" The headstones face the aisle."},
+				{"prop": "sarcophagus:dwarven", "pieces": ["m3_dwarven_sarcophagus"], "anchor": "floor", "at": [-3.35, -5.4], "facing": 90.0, "height": 1.25, "tint": "none", "evidence": "by hand, FIX.2188 (Hall of the Dead study, 2026-12-28). The room says \"Sarcophagi line the floor.\" The headstones face the aisle."},
+				{"prop": "sarcophagus:dwarven", "pieces": ["m3_dwarven_sarcophagus"], "anchor": "floor", "at": [3.35, -5.4], "facing": 270.0, "height": 1.25, "tint": "none", "evidence": "by hand, FIX.2188 (Hall of the Dead study, 2026-12-28). The room says \"Sarcophagi line the floor.\" The headstones face the aisle."},
+				{"prop": "lamp:dwarven", "pieces": ["bmh_pedestal_lamp"], "anchor": "floor", "at": [-1.95, 5.4], "facing": 90.0, "height": 0.95, "tint": "none", "evidence": "by hand, FIX.2188 (Hall of the Dead study, 2026-12-28). Low stone lanterns mark the two ends of the path between the coffins."},
+				{"prop": "lamp:dwarven", "pieces": ["bmh_pedestal_lamp"], "anchor": "floor", "at": [1.95, 5.4], "facing": 270.0, "height": 0.95, "tint": "none", "evidence": "by hand, FIX.2188 (Hall of the Dead study, 2026-12-28). Low stone lanterns mark the two ends of the path between the coffins."},
+				{"prop": "lamp:dwarven", "pieces": ["bmh_pedestal_lamp"], "anchor": "floor", "at": [-1.95, -5.4], "facing": 90.0, "height": 0.95, "tint": "none", "evidence": "by hand, FIX.2188 (Hall of the Dead study, 2026-12-28). Low stone lanterns mark the two ends of the path between the coffins."},
+				{"prop": "lamp:dwarven", "pieces": ["bmh_pedestal_lamp"], "anchor": "floor", "at": [1.95, -5.4], "facing": 270.0, "height": 0.95, "tint": "none", "evidence": "by hand, FIX.2188 (Hall of the Dead study, 2026-12-28). Low stone lanterns mark the two ends of the path between the coffins."}
+			],
+			"suppress": ["sarcophagus"],
+			"accents": [],
+			"note": "FIX.2188 (the user, 2026-12-28). The Hall of the Dead is tended. Eight sealed granite coffins leave a path down the middle for the mourners and clear walks between the rows. The wall torches and bulletin board follow the reading."
+		},
 		"mume:10701253": {
 			"materials": {"evidence": "by hand (MAPEDIT.1557; the user, 2026-12-26, at Felak Mahal 25: \"Where s the giant natural cavern? :-/\"): the words: \"This giant natural cavern spreads out before you\": rock walls and a rock floor, not the halls' laid stone and paving (ADR 0490, 6)", "culture": "dwarven", "family": "natural", "floor": "rock", "walls": "living_rock", "roof": "stone"},
 			"masonry": "natural",
