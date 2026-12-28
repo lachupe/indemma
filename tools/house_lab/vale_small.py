@@ -21,7 +21,7 @@ if not __package__:
 
 from bake.shared import grid, map_seed
 from bake.side_pieces import frame_land
-from tools.house_lab import log_houses, log_parts, small_greenery
+from tools.house_lab import log_houses, log_parts, small_greenery, small_ground, small_ways
 from tools.house_lab.bree_small import mean_tone
 from tools.house_lab.small_log_house import SmallLogHouse
 from tools.house_lab.small_log_house import mean_tone as mean_of_faces
@@ -30,20 +30,23 @@ ROOT = Path(__file__).resolve().parents[2]
 CELL = grid.CELL_UNITS
 RISE = 3.2
 LIFT = 0.04
-BED_HALF = 5.35
+BED_HALF = 7.5
 INNER_HALF = 4.25
-RIM_INNER = 3.4
-RIM_OUTER = 5.25
-SLOPE_FADE_IN = 4.2
-SLOPE_FADE_OUT = 5.3
-LAND_GAIN = 1.05
+YARD, LANE, PLOT = 0.60, 0.24, 0.12
+TAPER = 0.22
+SLOPE_FADE_IN = BED_HALF - 1.15
+SLOPE_FADE_OUT = BED_HALF - 0.05
+SPREAD = (1.35, 1.6)
+OPENING = 0.45
 VALE_CELL = (499, -75)
+ROAD_IN = ((-16.9, 1.1, 1.2), (-15.2, 0.5, 1.25), (-12.0, -0.25, 1.15), (-9.4, 0.12, 0.85), (-7.2, 0.0, 0.4), (-6.2, 0.0, 0.3))
+GATE_POST, GATE_HIGH = 0.085, 1.02
 PLOTS = ROOT / "data/house_kit/plots"
 LANDMARK_PIECES = {"vale_bear_cage", "vale_fountain_basin", "made_statue_bear", "vale_training_ring",
                    "vale_archery_butts", "vale_washing_line", "vale_flower_bed"}
 STREET_PIECES = {"vale_lane_a", "vale_lane_b", "vale_lane_bear", "vale_square"}
 STREET_LIFT = (0.012, 0.012, 0.03)
-STONE_STEP, STONE_LIFT = 0.136, 0.009
+STONE_STEP, STONE_LIFT = 0.23, 0.009
 BEAR_DRAWN = (((-.30, -.02), (.34, .02), (.40, -.16), (.30, -.27), (-.02, -.31), (-.26, -.29)),
               ((-.30, -.02), (-.26, -.29), (-.40, -.40), (-.50, -.33), (-.46, -.20)),
               ((-.33, -.36), (-.30, -.45), (-.25, -.40), (-.26, -.29)),
@@ -59,17 +62,17 @@ BEAR_STONE = np.array([.33, .34, .36])
 WATER = np.array([.22, .42, .46])
 ELM = np.array([.35, .29, .22])
 FOLIAGE = np.array([.39, .48, .25])
-DRY_EARTH = np.array([0.46, 0.41, 0.32], dtype=np.float64)
 LANE_DIRT = np.array([0.54, 0.47, 0.37], dtype=np.float64)
 WATCH_PLATFORM = np.array([0.52, 0.43, 0.32], dtype=np.float64)
 LOD0_LIMIT = 19500
 LOD1_LIMIT = 4900
 LOD2_LIMIT = 300
-GROUND_STEPS = (24, 14, 4)
-WALL_HALF = 4.522
+GROUND_STEPS = (23, 11, 4)
+WALL_HALF = BED_HALF - 0.32
 HEDGE_BEND = .24
 HEDGE_CREST = 4.75
-HEDGE_BUSHES, HEDGE_SIDES, HEDGE_BLOSSOMS = 72, 5, 24
+HEDGE_BUSHES, HEDGE_SIDES, HEDGE_BLOSSOMS = 60, 5, 24
+HEDGE_BUSH_LONG = (0.65, 1.03)
 HEDGE_CORE_ROWS = ((small_greenery.THORN * .6, 0.0, 1.2), (small_greenery.THORN * .8, 3.6, .7), (small_greenery.VINE * .8, 3.6, -.6), (small_greenery.VINE * .6, 0.0, -1.1))
 HEDGE_BUSH = ((0.0, .92, .66), (.45, 1.0, .94), (.84, .76, 1.10))
 PARK_ELMS = ((-4.4, -3.6, 0.27), (4.6, -4.2, 0.24), (1.6, 4.4, 0.29))
@@ -93,7 +96,7 @@ def hash2(x: float, z: float) -> float:
 def input_fingerprint() -> str:
     h = hashlib.sha256()
     h.update(b"vale-small-v4\n")
-    for rel in ("data/vocab/ground_colours.json", "tools/house_lab/small_log_house.py", "tools/house_lab/small_greenery.py", "tools/house_lab/log_houses.py"):
+    for rel in ("tools/house_lab/small_ground.py", "tools/house_lab/small_ways.py", "tools/house_lab/small_log_house.py", "tools/house_lab/small_greenery.py", "tools/house_lab/log_houses.py"):
         h.update(rel.encode("utf-8"))
         h.update((ROOT / rel).read_bytes().replace(b"\r\n", b"\n"))
     h.update(Path(__file__).read_bytes().replace(b"\r\n", b"\n"))
@@ -174,35 +177,6 @@ def load_frame_land(world_dir: Path) -> dict:
     }
 
 
-def load_world_ground(world_dir: Path) -> dict:
-    wj = json.loads((world_dir / "world.json").read_text(encoding="utf-8"))
-    box = wj["box"]
-    g = wj["ground"]
-    raw = zlib.decompress((world_dir / g["file"]).read_bytes())
-    arr = np.frombuffer(raw, dtype=np.uint8).reshape(int(g["height"]), int(g["width"]), 3).astype(np.float64) / 255.0
-    return {
-        "west": float(box["west"]),
-        "north": float(box["north"]),
-        "tpr": float(g["texels_per_room"]),
-        "rgb": arr,
-    }
-
-
-def sample_world_ground(wg: dict, cell_x: float, cell_y: float) -> np.ndarray:
-    h, w, _ = wg["rgb"].shape
-    u = (cell_x - wg["west"]) * wg["tpr"]
-    v = (wg["north"] - cell_y) * wg["tpr"]
-    i0 = max(0, min(w - 2, int(math.floor(u))))
-    j0 = max(0, min(h - 2, int(math.floor(v))))
-    fx = max(0.0, min(1.0, u - i0))
-    fy = max(0.0, min(1.0, v - j0))
-    c00 = wg["rgb"][j0, i0]
-    c10 = wg["rgb"][j0, i0 + 1]
-    c01 = wg["rgb"][j0 + 1, i0]
-    c11 = wg["rgb"][j0 + 1, i0 + 1]
-    return (c00 * (1.0 - fx) + c10 * fx) * (1.0 - fy) + (c01 * (1.0 - fx) + c11 * fx) * fy
-
-
 def sample_frame_land(fl: dict, wx: float, wz: float) -> tuple[float, int]:
     cell_x = wx / CELL
     cell_y = -wz / CELL
@@ -228,6 +202,10 @@ class MeshBuilder:
         self.norms: list[tuple[float, float, float]] = []
         self.cols: list[tuple[float, float, float, float]] = []
         self.indices: list[int] = []
+        self.ground = (0, 0)
+
+    def close_ground(self) -> None:
+        self.ground = (len(self.verts), len(self.indices))
 
     def add_tri(self, p0: np.ndarray, p1: np.ndarray, p2: np.ndarray, c0: np.ndarray, c1: np.ndarray | None = None, c2: np.ndarray | None = None, n0: np.ndarray | None = None, n1: np.ndarray | None = None, n2: np.ndarray | None = None) -> None:
         e1 = p1 - p0
@@ -276,64 +254,7 @@ class MeshBuilder:
         self.add_fan([p101, p100, p110, p111], wall_col)
 
 def glb_bytes(name: str, builder: MeshBuilder, extras: dict) -> tuple[bytes, dict]:
-    pos = np.asarray(builder.verts, dtype="<f4")
-    nrm = np.asarray(builder.norms, dtype="<f4")
-    col = np.asarray(builder.cols, dtype="<f4")
-    idx = np.asarray(builder.indices, dtype="<u4")
-    pmin = pos.min(axis=0).tolist()
-    pmax = pos.max(axis=0).tolist()
-    chunks = [pos.tobytes(), nrm.tobytes(), col.tobytes(), idx.tobytes()]
-    views, offsets = [], []
-    cur = 0
-    for chunk in chunks:
-        pad = (4 - (cur % 4)) % 4
-        cur += pad
-        offsets.append(cur)
-        views.append({"buffer": 0, "byteOffset": cur, "byteLength": len(chunk)})
-        cur += len(chunk)
-    bin_buf = bytearray(cur)
-    for off, chunk in zip(offsets, chunks, strict=True):
-        bin_buf[off:off + len(chunk)] = chunk
-    while len(bin_buf) % 4:
-        bin_buf.append(0)
-    gltf = {
-        "asset": {"version": "2.0", "generator": "indemma-vale-small", "extras": extras},
-        "scene": 0,
-        "scenes": [{"nodes": [0]}],
-        "nodes": [{"mesh": 0, "name": name}],
-        "materials": [{
-            "name": "ValeSmall",
-            "pbrMetallicRoughness": {
-                "baseColorFactor": [1.0, 1.0, 1.0, 1.0],
-                "metallicFactor": 0.0,
-                "roughnessFactor": 0.94,
-            },
-        }],
-        "meshes": [{
-            "name": name,
-            "primitives": [{
-                "attributes": {"POSITION": 0, "NORMAL": 1, "COLOR_0": 2},
-                "indices": 3,
-                "material": 0,
-            }],
-        }],
-        "accessors": [
-            {"bufferView": 0, "componentType": 5126, "count": len(pos), "type": "VEC3", "min": pmin, "max": pmax},
-            {"bufferView": 1, "componentType": 5126, "count": len(nrm), "type": "VEC3"},
-            {"bufferView": 2, "componentType": 5126, "count": len(col), "type": "VEC4"},
-            {"bufferView": 3, "componentType": 5125, "count": len(idx), "type": "SCALAR"},
-        ],
-        "bufferViews": views,
-        "buffers": [{"byteLength": len(bin_buf)}],
-    }
-    json_bytes = json.dumps(gltf, separators=(",", ":")).encode("utf-8")
-    while len(json_bytes) % 4:
-        json_bytes += b" "
-    total = 12 + 8 + len(json_bytes) + 8 + len(bin_buf)
-    header = struct.pack("<4sII", b"glTF", 2, total)
-    jchunk = struct.pack("<II", len(json_bytes), 0x4E4F534A) + json_bytes
-    bchunk = struct.pack("<II", len(bin_buf), 0x004E4942) + bytes(bin_buf)
-    return header + jchunk + bchunk, {"tris": len(idx) // 3, "min": pmin, "max": pmax}
+    return small_ground.glb_bytes(name, "ValeSmall", "indemma-vale-small", builder, builder.ground, extras)
 
 
 def write_glb(path: Path, builder: MeshBuilder, extras: dict) -> dict:
@@ -357,9 +278,7 @@ def ground_below_watchtower(fl: dict, rows: dict, tower_id: str, ground_id: str)
 def load_vale_data(world_dir: Path) -> dict:
     edges = json.loads(gzip.decompress((world_dir / "edges.json.gz").read_bytes()))
     rows = edges["frames"]["space:homestead-road"]["rooms"]
-    ground_colours = json.loads((ROOT / "data/vocab/ground_colours.json").read_text(encoding="utf-8"))["colours"]
     fl = load_frame_land(world_dir)
-    wg = load_world_ground(world_dir)
 
     s0 = {rid: r for rid, r in rows.items() if r[4] == 0}
     bx0 = min(float(r[0]) * CELL for r in s0.values())
@@ -440,14 +359,16 @@ def load_vale_data(world_dir: Path) -> dict:
         "streets": streets,
         "park": ((park[0] + park[2] / 2) * CELL, -(park[1] + park[3] / 2) * CELL),
         "open_fence": open_fence,
-        "ground_colours": ground_colours,
         "fl": fl,
-        "wg": wg,
+        "patch": small_ground.painted_patch(world_dir, VALE_CELL),
+        "land": small_ground.land_around(world_dir, "gem.vale-ingrove"),
         "scale": scale,
         "cx": cx,
         "cz": cz,
         "base_floor": base_floor,
     }
+    spread_out(data)
+    data["yards"] = yards(data)
     return with_terrain(data, 0)
 
 
@@ -455,14 +376,79 @@ def town_to_bed(data: dict, tx: float, tz: float) -> tuple[float, float]:
     return (tx - data["cx"]) * data["scale"], (tz - data["cz"]) * data["scale"]
 
 
+def spread_out(data: dict) -> None:
+    centre, factor = (data["cx"], data["cz"]), SPREAD
+
+    def shift(point: tuple[float, float]) -> tuple[float, float]:
+        return tuple((point[i] - centre[i]) * (factor[i] - 1.0) for i in (0, 1))
+
+    def moved(rect: tuple, by: tuple[float, float]) -> tuple:
+        return tuple(v + by[i % 2] for i, v in enumerate(rect))
+
+    def middle(rect: tuple) -> tuple[float, float]:
+        return (rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2
+
+    for house in data["houses"]:
+        by = shift(middle(house["rect"]))
+        house["rect"] = moved(house["rect"], by)
+        house["anchor"] = moved(house["anchor"], by)
+    for item in data["landmarks"]:
+        by = shift(middle(item["rect"]))
+        item["rect"] = moved(item["rect"], by)
+        item["centre"] = moved(item["centre"], by)
+    data["watchtower"]["centre"] = moved(data["watchtower"]["centre"], shift(data["watchtower"]["centre"]))
+    data["park"] = moved(data["park"], shift(data["park"]))
+    for street in data["streets"]:
+        x0, z0, x1, z1 = street["rect"]
+        x, z = middle(street["rect"])
+        by = shift((x, z))
+        square = street["piece"] == "vale_square"
+        half_x = (x1 - x0) / 2 * (factor[0] if square or not street["turned"] else 1.0)
+        half_z = (z1 - z0) / 2 * (factor[1] if square or street["turned"] else 1.0)
+        x, z = x + by[0], z + by[1]
+        street["rect"] = (x - half_x, z - half_z, x + half_x, z + half_z)
+    reach = (WALL_HALF - 0.1) / data["scale"]
+    for street in data["streets"]:
+        if street["piece"] == "vale_square":
+            continue
+        x0, z0, x1, z1 = street["rect"]
+        flat = x1 - x0 > z1 - z0
+        peers = [s["rect"] for s in data["streets"] if s["piece"] != "vale_square" and (s["rect"][2] - s["rect"][0] > s["rect"][3] - s["rect"][1]) == flat]
+        if flat and x0 <= min(r[0] for r in peers):
+            x0 = data["cx"] - WALL_HALF / data["scale"]
+        if not flat and z0 <= min(r[1] for r in peers):
+            z0 = data["cz"] - reach
+        if not flat and z1 >= max(r[3] for r in peers):
+            z1 = data["cz"] + reach
+        street["rect"] = (x0, z0, x1, z1)
+
+
+def yards(data: dict) -> list[tuple[tuple[float, float, float, float], float]]:
+    found = []
+    for rows, margin in ((data["houses"], YARD), (data["streets"], LANE)):
+        for row in rows:
+            x0, z0, x1, z1 = row["rect"]
+            found.append(((*town_to_bed(data, x0, z0), *town_to_bed(data, x1, z1)), margin))
+    for row in data["landmarks"]:
+        (x, z), (wide, deep, _) = row["centre"], row["size"]
+        half = max(wide, deep) / 2
+        found.append(((*town_to_bed(data, x - half, z - half), *town_to_bed(data, x + half, z + half)), PLOT))
+    return found
+
+
+def town_keep(data: dict, bx: float, bz: float) -> float:
+    worn = max(margin - small_ground.rect_reach(rect, bx, bz) for rect, margin in data["yards"])
+    return min(worn + 0.09 * small_ground.wander(1.9 * bx, 1.9 * bz), WALL_HALF - max(abs(bx), abs(bz)))
+
+
 def source_ground_height(data: dict, bx: float, bz: float) -> float:
-    tx = data["cx"] + bx / data["scale"]
-    tz = data["cz"] + bz / data["scale"]
+    tx = data["cx"] + bx / (data["scale"] * SPREAD[0])
+    tz = data["cz"] + bz / (data["scale"] * SPREAD[1])
     fl_h, _ = sample_frame_land(data["fl"], tx, tz)
     raw = max(0.0, (fl_h - data["base_floor"]) * data["scale"] * RISE + LIFT)
     edge = max(abs(bx), abs(bz))
     fade = 1.0 - smoothstep(SLOPE_FADE_IN, SLOPE_FADE_OUT, edge)
-    return max(0.0, raw * fade)
+    return max(0.0, raw * fade) * smoothstep(0.0, TAPER, town_keep(data, bx, bz))
 
 
 def with_terrain(data: dict, lod: int) -> dict:
@@ -508,48 +494,37 @@ def ground_range(data: dict, rect: tuple[float, float, float, float]) -> tuple[f
 
 
 def ground_colour(data: dict, bx: float, bz: float) -> np.ndarray:
-    cell_x = float(VALE_CELL[0]) + bx / CELL
-    cell_y = float(VALE_CELL[1]) - bz / CELL
-    surround = sample_world_ground(data["wg"], cell_x, cell_y) * LAND_GAIN
-    tx = data["cx"] + bx / data["scale"]
-    tz = data["cz"] + bz / data["scale"]
-    _, layer = sample_frame_land(data["fl"], tx, tz)
-    noise = hash2(math.floor(bx * 2.0), math.floor(bz * 2.0))
-    field_col = srgb_hex(data["ground_colours"]["FIELD"])
-    grass = (field_col * 0.72 + DRY_EARTH * 0.28) * (0.94 + 0.10 * noise) * LAND_GAIN
-    inside = (LANE_DIRT * 0.75 + grass * 0.25) if layer in (3, 7) else grass
-    edge = max(abs(bx), abs(bz))
-    rim_t = smoothstep(RIM_INNER, RIM_OUTER, edge)
-    return np.clip(inside * (1.0 - rim_t) + surround * rim_t, 0.0, 1.0)
+    grass = small_ground.painted(data["patch"], bx, bz)
+    noise = 0.95 + 0.08 * hash2(math.floor(bx * 2.0), math.floor(bz * 2.0))
+    share = 0.0 if data["terrain_lod"] == 2 else 0.8 * smoothstep(0.0, 2 * TAPER, town_keep(data, bx, bz))
+    return np.clip(grass * (1.0 - share) + LANE_DIRT * noise * share, 0.0, 1.0)
 
 
-def add_ground_grid(builder: MeshBuilder, data: dict) -> None:
+def add_ground(builder: MeshBuilder, data: dict) -> None:
     coords = data["terrain_coords"]
-    hs = data["terrain_heights"]
-    n = len(coords)
-    steps = n - 1
-    cols = np.zeros((n, n, 3), dtype=np.float64)
-    for j in range(n):
-        for i in range(n):
-            cols[j, i] = ground_colour(data, float(coords[i]), float(coords[j]))
-    norms = np.zeros((n, n, 3), dtype=np.float64)
-    step_w = (2.0 * BED_HALF) / steps
-    for j in range(n):
-        for i in range(n):
-            il, ir = max(0, i - 1), min(n - 1, i + 1)
-            ju, jd = max(0, j - 1), min(n - 1, j + 1)
-            dx = (hs[j, il] - hs[j, ir]) / max((ir - il) * step_w, 1e-6)
-            dz = (hs[ju, i] - hs[jd, i]) / max((jd - ju) * step_w, 1e-6)
-            nv = np.array([dx, 1.0, dz], dtype=np.float64)
-            norms[j, i] = nv / np.linalg.norm(nv)
-    for j in range(steps):
-        for i in range(steps):
-            p00 = np.array([coords[i], hs[j, i], coords[j]])
-            p10 = np.array([coords[i + 1], hs[j, i + 1], coords[j]])
-            p01 = np.array([coords[i], hs[j + 1, i], coords[j + 1]])
-            p11 = np.array([coords[i + 1], hs[j + 1, i + 1], coords[j + 1]])
-            builder.add_tri(p01, p11, p10, cols[j + 1, i], cols[j + 1, i + 1], cols[j, i + 1], norms[j + 1, i], norms[j + 1, i + 1], norms[j, i + 1])
-            builder.add_tri(p01, p10, p00, cols[j + 1, i], cols[j, i + 1], cols[j, i], norms[j + 1, i], norms[j, i + 1], norms[j, i])
+    small_ground.lay(builder, coords, coords, lambda x, z: ground_height(data, x, z), lambda x, z: town_keep(data, x, z), lambda x, z: 0.0,
+                     lambda x, z: ground_colour(data, x, z))
+    small_ways.cart_road(builder, ROAD_IN, lambda x, z: max(data["land"](x, z), ground_height(data, x, z) if abs(x) < BED_HALF else -1.0),
+                         lambda x, z: small_ground.painted(data["patch"], x, z), (0.9, 3.4, 10.0)[data["terrain_lod"]], data["terrain_lod"] == 2)
+    builder.close_ground()
+
+
+def add_brush_gate(builder: MeshBuilder, data: dict, lod: int) -> None:
+    x, half = -WALL_HALF, OPENING
+    floor = ground_height(data, x, 0.0) - 0.03
+    post, brush, frame = ELM * 0.9, small_greenery.VINE, ELM * 1.12
+    for turn in (-1, 1):
+        z = turn * (half + GATE_POST / 2)
+        builder.add_box(x - GATE_POST, floor, z - GATE_POST, x + GATE_POST, floor + GATE_HIGH, z + GATE_POST, post, post)
+        hinge, tip = np.array([x - GATE_POST, turn * half]), np.array([x - GATE_POST - 0.36, turn * (half + 0.18)])
+        small_ways.open_leaf(builder, hinge, tip, floor + 0.05, floor + 0.80, 0.055, brush, frame, 3 if lod == 0 else 0)
+        if lod == 0:
+            small_ways.open_leaf(builder, tip - (tip - hinge) * 0.12, tip, floor + 0.04, floor + 0.84, 0.08, frame, frame, 0)
+    builder.add_box(x - GATE_POST, floor + GATE_HIGH - 0.02, -half - 0.24, x + GATE_POST, floor + GATE_HIGH + 0.10, half + 0.24, post, frame)
+    rng = random.Random("ingrove-gate")
+    for k in range(4 if lod == 0 else 1):
+        z = -half + (k + 0.5) * 2 * half / (4 if lod == 0 else 1)
+        small_greenery.blob(builder, (x, floor + GATE_HIGH + 0.15, z), (0.17, 0.12, 0.2 if lod == 0 else 0.6), brush, rng, 6 if lod == 0 else 4, 3, 0.15)
 
 
 def flat_cross(a: np.ndarray, b: np.ndarray) -> float:
@@ -636,7 +611,7 @@ def add_streets(builder: MeshBuilder, data: dict, lod: int) -> None:
                 x = x0 + (x1 - x0) * (i + .5 + .26 * (hash2(*seed) - .5) + (.24 if j % 2 else -.24)) / columns
                 z = z0 + (z1 - z0) * (j + .5 + .26 * (hash2(seed[1], seed[0]) - .5)) / rows
                 size = STONE_STEP * (.47 + .05 * hash2(seed[0] + 3.1, seed[1]))
-                if not (x0 + size < x < x1 - size and z0 + size * .8 < z < z1 - size * .8) or math.hypot(x - fx, z - fz) < fw / 2 + size or any(inside(ring, x, z, size) for ring in bear):
+                if max(abs(x), abs(z)) > INNER_HALF or not (x0 + size < x < x1 - size and z0 + size * .8 < z < z1 - size * .8) or math.hypot(x - fx, z - fz) < fw / 2 + size or any(inside(ring, x, z, size) for ring in bear):
                     continue
                 turn, tone = hash2(seed[0], seed[1] + 7.7) * math.tau, STREET_STONES[int(hash2(seed[0] + 1.9, seed[1] + 4.3) * len(STREET_STONES))]
                 ways = [(math.cos(turn + math.tau * k / 5), math.sin(turn + math.tau * k / 5)) for k in reversed(range(5))]
@@ -663,11 +638,20 @@ def hedge_spot(along: float) -> tuple[np.ndarray, np.ndarray]:
     return (out + ahead) * straight / 2 + way * HEDGE_BEND, way
 
 
+def gate_marks() -> tuple[float, float]:
+    straight, arc = 2 * (WALL_HALF - HEDGE_BEND), HEDGE_BEND * math.pi / 2
+    west = 2 + (straight / 2) / (straight + arc)
+    half = OPENING / (straight + arc)
+    return (west - half) / 4, (west + half) / 4
+
+
 def add_hedge_core(builder: MeshBuilder, data: dict) -> None:
     across, upright = data["scale"], upright_scale(data)
     points, tones = [], []
     bend, side = hedge_shares()
-    marks = [k * side + part for k in range(4) for part in (bend / 2, bend, (bend + side) / 2, side)]
+    gate = gate_marks()
+    marks = sorted([*(k * side + part for k in range(4) for part in (bend / 2, bend, (bend + side) / 2, side)), *gate])
+    marks = [along for along in marks if not gate[0] < along < gate[1]]
     for along in marks:
         spot, out = hedge_spot(along)
         for tone, tall, reach in HEDGE_CORE_ROWS:
@@ -677,9 +661,14 @@ def add_hedge_core(builder: MeshBuilder, data: dict) -> None:
     deep = len(HEDGE_CORE_ROWS)
     faces = []
     for i in range(len(marks)):
+        if marks[i] == gate[0]:
+            continue
         for k in range(deep - 1):
             a, b, c, d = i * deep + k, i * deep + k + 1, (i + 1) % len(marks) * deep + k + 1, (i + 1) % len(marks) * deep + k
             faces += [(a, b, c), (a, c, d)]
+    for end, way in ((marks.index(gate[0]), -1), (marks.index(gate[1]), 1)):
+        ring = [end * deep + k for k in range(deep)]
+        faces += [(ring[0], ring[k + 1], ring[k])[::way] for k in range(1, deep - 1)]
     small_greenery.smooth_mesh(builder, np.array(points), faces, np.array(tones))
 
 
@@ -728,8 +717,13 @@ def add_bushy_hedge(builder: MeshBuilder, data: dict) -> None:
     corner = sum(hedge_shares()) / 2
     for i in range(HEDGE_BUSHES):
         turned = i % (HEDGE_BUSHES // 4) == 0
-        sway, long = (0.0, .19) if turned else (rng.uniform(-.3, .3), rng.uniform(.34, .54))
-        add_hedge_bush(builder, data, corner + (i + sway) / HEDGE_BUSHES, long, rng)
+        sway, long = (0.0, .19) if turned else (rng.uniform(-.3, .3), rng.uniform(*HEDGE_BUSH_LONG))
+        along = corner + (i + sway) / HEDGE_BUSHES
+        spot = hedge_spot(along)[0]
+        if spot[0] < 0:
+            long = min(long, (abs(float(spot[1])) - OPENING) / 1.2)
+        if long >= .19:
+            add_hedge_bush(builder, data, along, long, rng)
     for i in range(HEDGE_BLOSSOMS):
         spot, out = hedge_spot((i + rng.uniform(.1, .9)) / HEDGE_BLOSSOMS)
         ahead = np.array([-out[1], out[0]])
@@ -737,14 +731,16 @@ def add_bushy_hedge(builder: MeshBuilder, data: dict) -> None:
         heart = np.array([x, ground_height(data, x, z) + rng.uniform(1.6, 2.8) * upright_scale(data), z])
         run = np.array([ahead[0], 0.0, ahead[1]]) * .017
         fall = np.array([0.0, -.017, 0.0])
-        builder.add_fan([heart - run - fall, heart + fall - run, heart + run + fall, heart + run - fall], small_greenery.BLOSSOMS[rng.randrange(4)])
+        tone = small_greenery.BLOSSOMS[rng.randrange(4)]
+        if not (spot[0] < 0 and abs(spot[1]) < OPENING + .1):
+            builder.add_fan([heart - run - fall, heart + fall - run, heart + run + fall, heart + run - fall], tone)
 
 
 def add_living_wall(builder: MeshBuilder, data: dict, lod: int) -> None:
     if lod == 0:
         add_bushy_hedge(builder, data)
         return
-    small_greenery.living_wall(builder, WALL_HALF, data["scale"], upright_scale(data), lambda x, z: ground_height(data, x, z), lod)
+    small_greenery.living_wall(builder, WALL_HALF, data["scale"], upright_scale(data), lambda x, z: ground_height(data, x, z), lod, OPENING if lod == 1 else 0.0)
 
 
 def add_park_elms(builder: MeshBuilder, data: dict, lod: int) -> None:
@@ -762,8 +758,8 @@ def house_form(data: dict, house: dict) -> tuple[SmallLogHouse, tuple[float, flo
     origin = town_to_bed(data, *house["anchor"])
     plain = SmallLogHouse(house["plan"], house["roof"], house["tones"], 0.0, house["id"])
     x0, z0, x1, z1 = (origin[i % 2] + v * data["scale"] for i, v in enumerate(plain.core))
-    low, high = ground_range(data, (x0, z0, x1, z1))
-    base = max(0.0, low - .02)
+    _low, high = ground_range(data, (x0, z0, x1, z1))
+    base = 0.0
     form = SmallLogHouse(house["plan"], house["roof"], house["tones"], (base - high) / upright_scale(data), house["id"])
     return form, origin, base, high
 
@@ -1027,9 +1023,11 @@ def build_parts(data: dict, lod: int) -> list[tuple[str, MeshBuilder]]:
         parts.append((name, MeshBuilder()))
         return parts[-1][1]
 
-    add_ground_grid(part("ground"), data)
+    add_ground(part("ground"), data)
     add_streets(part("street"), data, lod)
     add_living_wall(part("wall"), data, lod)
+    if lod < 2:
+        add_brush_gate(part("gate"), data, lod)
     for house in data["houses"]:
         add_house(part("house:" + house["id"]), data, house, lod)
     add_watchtower(part("tree:watch"), data, lod)
@@ -1055,6 +1053,7 @@ def build_parts(data: dict, lod: int) -> list[tuple[str, MeshBuilder]]:
 
 def joined(parts: list[tuple[str, MeshBuilder]]) -> MeshBuilder:
     whole = MeshBuilder()
+    whole.ground = parts[0][1].ground
     for _name, part in parts:
         start = len(whole.verts)
         whole.verts += part.verts
@@ -1076,7 +1075,7 @@ def triangle_split(parts: list[tuple[str, MeshBuilder]]) -> dict[str, int]:
     return split
 
 
-def check_existing(out_dir: Path) -> int:
+def check_existing(out_dir: Path, world_dir: Path = ROOT / "data/world") -> int:
     expected = input_fingerprint()
     for suffix in ("", "_LOD1", "_LOD2"):
         target = out_dir / f"vale_ingrove{suffix}.glb"
@@ -1090,6 +1089,10 @@ def check_existing(out_dir: Path) -> int:
         if found != expected:
             print(f"FAIL: {target} fingerprint {found[:12]} != current {expected[:12]}", file=sys.stderr)
             return 1
+    moved = small_ground.land_moved(world_dir, "gem.vale-ingrove", doc["asset"]["extras"].get("road_land", []))
+    if moved:
+        print(f"FAIL: {target}: {moved}", file=sys.stderr)
+        return 1
     print(f"OK: {out_dir / 'vale_ingrove.glb'} (+ LOD1/LOD2) matches current town inputs ({expected[:12]})")
     return 0
 
@@ -1106,7 +1109,7 @@ def main() -> int:
         out_dir = ROOT / out_dir
 
     if args.check:
-        return check_existing(out_dir)
+        return check_existing(out_dir, ROOT / args.world)
 
     world_dir = Path(args.world)
     if not world_dir.is_absolute():
@@ -1114,7 +1117,8 @@ def main() -> int:
 
     data = load_vale_data(world_dir)
     fp = input_fingerprint()
-    extras = {"vale_small_fingerprint": fp, "houses": len(data["houses"]),
+    extras = {"vale_small_fingerprint": fp, "road_land": small_ground.land_marks(data["land"], [spot[:2] for spot in small_ways.curved(ROAD_IN, 0.5)]),
+              "houses": len(data["houses"]),
               "house_rooms": [h["rooms"] for h in data["houses"]],
               "two_storey_houses": [h["id"] for h in data["houses"] if h["storeys"] > 1],
               "watchtower": data["watchtower"]["room"], "open_fence": data["open_fence"],
