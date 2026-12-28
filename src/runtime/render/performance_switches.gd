@@ -10,11 +10,12 @@ const PREPARE_PIECES: String = "prepare_pieces"
 const PREPARE_COVER: String = "prepare_cover"
 const PREPARE_FACES: String = "prepare_faces"
 const PREPARE_PROPS: String = "prepare_props"
+const WORLD_MB: int = 1100
 const SWITCHES: Array[Dictionary] = [
-	{"key": PREPARE_WORLD, "ram_mb": 1100, "depends_on": "room data",
+	{"key": PREPARE_WORLD, "ram_mb": WORLD_MB, "depends_on": "room data",
 		"name": "Prepare the whole world at start", "default": true, "env": "INDEMMA_PREPARE_WORLD",
 		"words": "Makes every room's floors, dressing and cave shells once while the loading screen stands, and keeps them"
-			+ " in memory (about 1.1 GB); the loading screen waits for it. Takes effect at the next start."},
+			+ " in memory (about 1.1 GB). With limited RAM, Auto prepares nearby rooms first. Takes effect at the next start."},
 	{"key": PREPARE_WALL_FACTS, "ram_mb": 80, "depends_on": "wall count",
 		"name": "Prepare the walls' facts at start", "default": true, "env": "INDEMMA_PREPARE_WALL_FACTS",
 		"words": "Works out what every room's walls are made of while the loading screen stands, and keeps it (an estimated 80 MB,"
@@ -94,11 +95,26 @@ static func forget(key: String, path: String = CFG) -> void:
 		else:
 			file.save(path)
 
-static func recommend(available_mb: int, current: Dictionary[String, bool], file: ConfigFile) -> Dictionary[String, bool]:
+## The launcher estimates before loading. RoomFill checks the active device and remaining RAM again.
+## An integrated GPU shares the optional preparation allowance with the CPU.
+static func allowance_mb(available_mb: int, shared: bool) -> int:
+	return maxi(0, available_mb) >> (4 if shared else 3)
+
+static func world_share(available_mb: int, shared: bool, whole: bool, manual: bool) -> float:
+	if manual or available_mb < 0:
+		return 1.0 if whole else 0.0
+	var share: float = clampf(float(allowance_mb(available_mb, shared)) / WORLD_MB, 0.01, 1.0)
+	# If the launcher already declined the full preparation, leave the spare for other enabled work.
+	return share if whole else minf(0.5, share)
+
+static func world_manual() -> bool:
+	return asked(PREPARE_WORLD) in ["0", "1", "on", "off"] or ProjectSettings.has_setting(SECTION + "/" + PREPARE_WORLD)
+
+static func recommend(available_mb: int, current: Dictionary[String, bool], file: ConfigFile, shared: bool = false) -> Dictionary[String, bool]:
 	var plan: Dictionary[String, bool] = current.duplicate()
 	if available_mb < 0:
 		return plan
-	var left: int = available_mb >> 3
+	var left: int = allowance_mb(available_mb, shared)
 	for entry: Dictionary in SWITCHES:
 		var key: String = entry["key"]
 		var cost: int = entry["ram_mb"]

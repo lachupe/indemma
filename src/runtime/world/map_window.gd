@@ -502,7 +502,10 @@ func follow_fill(until: int) -> void:
 	if tiles.ready():
 		return
 	FrameBudget.begin(FILL_ROOMS)
-	tiles.start(catalogue, overlay, current, buildings)
+	if tiles.stage == RoomFill.IDLE:
+		var available: int = TypedRead.int_of(MemoryBudget.available_bytes(), "bytes", -1)
+		var shared: bool = MemoryBudget.shares_memory(RenderingServer.get_video_adapter_type())
+		tiles.start(catalogue, overlay, current, buildings, available >> 20, shared)
 	tiles.rooms_waiting = not drawn_whole()
 	tiles.step(until)
 	FrameBudget.end(FILL_ROOMS)

@@ -167,8 +167,8 @@ static func performance_switches() -> Array[Dictionary]:
 
 const AUTO_SKIP: String = PerformanceSwitches.AUTO_SKIP
 
-static func recommend_performance(available_mb: int, current: Dictionary[String, bool], file: ConfigFile) -> Dictionary[String, bool]:
-	return PerformanceSwitches.recommend(available_mb, current, file)
+static func recommend_performance(available_mb: int, current: Dictionary[String, bool], file: ConfigFile, shared: bool = false) -> Dictionary[String, bool]:
+	return PerformanceSwitches.recommend(available_mb, current, file, shared)
 
 static func performance_default(key: String) -> bool:
 	return PerformanceSwitches.default_of(key)

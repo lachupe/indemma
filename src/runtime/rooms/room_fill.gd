@@ -66,6 +66,8 @@ var _offsets := PackedInt32Array()
 var _grouped := PackedInt32Array()
 var _next_row: int = 0
 var _ground_end: int = 0
+var prepared_tiles: int = 0
+var _packed: Array[PackedByteArray] = []
 var _sinks: Array = []
 var _rooms: Dictionary[int, RoomSink] = {}
 var _order := PackedInt32Array()
@@ -179,7 +181,7 @@ func progress() -> Vector2i:
 		return Vector2i(done, done + _grouped.size() - _next_row + _to_shell.size() + _to_close.size() + _facts_left() + _to_piece.size())
 	return Vector2i(done, done)
 
-func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings: BuildingIndex = null) -> void:
+func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings: BuildingIndex = null, available_mb: int = -1, shared: bool = false) -> void:
 	if stage != IDLE:
 		return
 	_buildings = weakref(buildings) if buildings != null else null
@@ -193,6 +195,8 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings
 	prepare = PerformanceSwitches.live(PerformanceSwitches.PREPARE_WORLD)
 	prepare_walls = PerformanceSwitches.live(PerformanceSwitches.PREPARE_WALL_FACTS)
 	prepare_pieces = PerformanceSwitches.live(PerformanceSwitches.PREPARE_PIECES)
+	var share: float = PerformanceSwitches.world_share(available_mb, shared, prepare, PerformanceSwitches.world_manual())
+	prepare = share >= 1.0
 	prepare_faces = prepare and PerformanceSwitches.live(PerformanceSwitches.PREPARE_FACES)
 	_dressing_key = dressing_key(catalogue)
 	_fill_key = _dressing_key
@@ -203,12 +207,15 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings
 	var from: int = _tile_of(home) if home >= 0 else -1
 	var body: Object = BandBodies.native_if_wanted() if Threads.main() else null
 	_order = tile_order(from, body)
-	if prepare:
+	if share > 0.0:
 		var trees: int = int(RoomTileKeys.TREES.get(str(_dressing_key[0]), 0)) if _key_stored else 0
 		var groups: Array[PackedInt32Array] = tile_groups(_order, trees, body)
 		_offsets = groups[0]
 		_grouped = groups[1]
+		prepared_tiles = nearest_groups(_offsets, _grouped, count, share)
 		_ground_end = _offsets[count]
+		if prepared_tiles < count:
+			_packed.resize(count)
 	stage = READING
 	_task = FanOut.start(_read_at, count, "RoomFill.read")
 	if PropPrefabs.on():
@@ -228,6 +235,26 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings
 	if prepare_walls:
 		settle_knowledge(catalogue)
 		_queue_facts(catalogue)
+
+## Both halves are ordered by distance. Keep their original index space for the workers.
+## Budget by floor and dressing rows, so empty tiles never displace a populated neighbour.
+static func nearest_groups(offsets: PackedInt32Array, rows: PackedInt32Array, count: int, share: float) -> int:
+	if share >= 1.0:
+		return count
+	var limit: int = ceili(rows.size() * share)
+	var kept: int = 0
+	var split: int = offsets[count]
+	while kept < count and offsets[kept] + offsets[count + kept] - split < limit:
+		kept += 1
+	var floors: int = offsets[kept]
+	var dressing: PackedInt32Array = rows.slice(split, offsets[count + kept])
+	rows.resize(floors)
+	rows.append_array(dressing)
+	for index: int in range(count, -1, -1):
+		offsets[count + index] = floors + offsets[count + mini(index, kept)] - split
+	for index: int in range(kept, count):
+		offsets[index] = floors
+	return kept
 
 func queue_pieces(pieces: Array[Callable]) -> void:
 	_to_piece.append_array(pieces)
@@ -727,13 +754,25 @@ func _section_row(at: int) -> Array:
 func _tile_of(row: int) -> int:
 	return store.room_rows.decode_u32(TileStore.ROOM_ROW * row + 4)
 
-func _whole_tile(at: int) -> Dictionary:
+func _whole_tile(at: int, retain: bool = false) -> Dictionary:
 	var unpack := Callable()
 	if Threads.main():
 		var body: Object = BandBodies.native_if_wanted()
 		if body != null and body.has_method(&"tile_arrays"):
 			unpack = Callable(body, &"tile_arrays")
-	var raw: PackedByteArray = store.section(_section_row(at))
+	var section: Array = _section_row(at)
+	var packed := PackedByteArray()
+	if not _packed.is_empty():
+		_lock.lock()
+		packed = _packed[at]
+		_lock.unlock()
+	if packed.is_empty():
+		packed = store.packed_section(section)
+		if retain:
+			_lock.lock()
+			_packed[at] = packed
+			_lock.unlock()
+	var raw: PackedByteArray = store.unpack_section(section, packed)
 	var whole: Dictionary = TileStore.decode_tile(raw, store, TAGS, unpack)
 	whole[PLACED] = placed_bytes(raw)
 	return whole
@@ -749,13 +788,15 @@ static func placed_bytes(raw: PackedByteArray) -> PackedByteArray:
 
 static func dressing_key(catalogue: MapCatalogue) -> Array:
 	var dial: Dictionary = DistanceDial.numbers(catalogue)
-	return [str(GraphicsSettings.room_build()["trees"]), DistanceDial.tier_of(dial), dial, NatureKit.trial_on()]
+	var build: Dictionary = GraphicsSettings.room_build()
+	return [str(build["trees"]), DistanceDial.tier_of(dial), dial, NatureKit.trial_on(), bool(build["features"])]
 
 func dressing_stored(catalogue: MapCatalogue) -> bool:
 	return store != null and str(store.code.get(RoomTileKeys.DIAL, "")) == RoomTileKeys.dial_digest(catalogue)
 
 func same_key(key: Array) -> bool:
-	return _dressing_key.size() == 4 and key[0] == _dressing_key[0] and key[1] == _dressing_key[1] and is_same(key[2], _dressing_key[2]) \
+	return _dressing_key.size() == 5 and key.size() == 5 and key[4] == _dressing_key[4] \
+		and key[0] == _dressing_key[0] and key[1] == _dressing_key[1] and is_same(key[2], _dressing_key[2]) \
 		and key[3] == _dressing_key[3]
 
 func dressing_ready(row: int, key: Array) -> bool:
@@ -929,7 +970,7 @@ func _make_dressings(whole: Dictionary, placed: PackedByteArray, rows: PackedInt
 		var index: int = store.room_index(row)
 		var id: String = str(store.room_rows.decode_u32(TileStore.ROOM_ROW * row))
 		var dialled: bool = DressingSite.dialled(catalogue, id, dial, catalogue.layout.realised(id), BakedRooms.word(catalogue, id, "floor_terrain"))
-		var ready: ReadyDressing = ReadyDressing.of(TileStore.room_record(geometry, index, slot), by_room.get(index, []), kinds, kit, dial, dialled)
+		var ready: ReadyDressing = ReadyDressing.of(TileStore.room_record(geometry, index, slot), by_room.get(index, []), kinds, kit, dial, dialled, bool(key[4]))
 		if ready != null:
 			made[row] = ready
 			instances += ready.prepare_rows(kit, DressingStore.appearance_at(geometry, index) if for_fill else [])
@@ -968,9 +1009,10 @@ func _waiting_sink(row: int) -> RoomSink:
 
 func _read_at(index: int) -> void:
 	var at: int = _order[index]
-	var whole: Dictionary = _whole_tile(at)
+	var deferred: bool = index >= prepared_tiles
+	var whole: Dictionary = _whole_tile(at, deferred and not _packed.is_empty())
 	_keep_light(at, whole)
-	if not prepare:
+	if deferred:
 		return
 	var trees: int = _order.size() + index
 	_make_dressings(whole, whole[PLACED], _grouped, _offsets[trees], _offsets[trees + 1], _fill_key, _catalogue.get_ref() as MapCatalogue, true)
