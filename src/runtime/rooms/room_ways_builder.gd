@@ -886,14 +886,26 @@ class Mesher:
 			var run: float = 1.6
 			beam(Vector3(x, 0.92, back - 0.12), Vector3(x, 0.92 - run * grade, back - 0.12 + inward * run), 0.06, 0.06, post)
 
-	func stair_edge(cut: Rect2, stuff: String) -> void:
+	func stair_edge(cut: Rect2, stuff: String, broken: bool = false) -> void:
 		var kerb: float = 0.14
 		var tall: float = 0.16
 		var mid: Vector2 = cut.get_center()
 		var kerb_stuff: String = "wood_dark" if stuff == "wood" else stuff
-		for x: float in [cut.position.x + kerb / 2.0, cut.end.x - kerb / 2.0]:
-			box(Vector3(x, tall / 2.0, mid.y), Vector3(kerb, tall, cut.size.y), kerb_stuff)
-		box(Vector3(mid.x, tall / 2.0, cut.end.y - kerb / 2.0), Vector3(cut.size.x - 2.0 * kerb, tall, kerb), kerb_stuff)
+		var whole: Array = [[0.0, 1.0, 1.0]]
+		var runs: Array = KitStair.broken_kerb() if broken else [whole, whole, whole]
+		var sides: Array[float] = [cut.position.x + kerb / 2.0, cut.end.x - kerb / 2.0]
+		for side: int in 2:
+			for piece: Array in runs[side]:
+				var from: float = piece[0]
+				var to: float = piece[1]
+				var high: float = tall * float(piece[2])
+				box(Vector3(sides[side], high / 2.0, cut.position.y + cut.size.y * (from + to) / 2.0), Vector3(kerb, high, cut.size.y * (to - from)), kerb_stuff)
+		var across: float = cut.size.x - 2.0 * kerb
+		for piece: Array in runs[2]:
+			var from: float = piece[0]
+			var to: float = piece[1]
+			var high: float = tall * float(piece[2])
+			box(Vector3(cut.position.x + kerb + across * (from + to) / 2.0, high / 2.0, cut.end.y - kerb / 2.0), Vector3(across * (to - from), high, kerb), kerb_stuff)
 		edges += 1
 		if stuff != "wood":
 			return
