@@ -350,13 +350,14 @@ class Found(unittest.TestCase):
         self.assertEqual(set(secrets.drawn(rows, lambda _key: True)), {"2:west+1:up"})
 
     def test_a_joint_patch_of_two_rooms_keeps_a_way_not_found_shut(self):
-        p = self.passage("up", (5.5, 5.0), chamber=True)
+        p = self.passage("up", (5.5, 5.0), keep=True, chamber=True)
         p.links = []
         p.secrets = [("1", R.STEP["east"], "east", "2"), ("2", R.STEP["west"], "west", "1")]
         r = p.rooms["1"]
         p.ribs = [("1", "2", R.shared_side(r, p.rooms["2"])), ("2", "1", R.shared_side(p.rooms["2"], r))]
         main = StoreyField(p, 0)
         side = R.side_point(r, (1, 0))
+        self.assertIn((("2", "west"), ("1", "up")), secrets.wanted(p, 0, main))
         n = side[1] + np.linspace(-2.0, 2.0, 25)
         at = lambda f, past: f(np.full(25, side[0] + past), n)
         held = secrets.field_with(p, (("2", "west"), ("1", "up")), main)[0]
