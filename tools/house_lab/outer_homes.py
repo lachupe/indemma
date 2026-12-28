@@ -24,7 +24,7 @@ OPEN_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:house-113702", "farmhouse", {}),
     ("space:an-old-mountain-hut", "hut", {}),
     ("space:abandoned-mountain-cabin", "cabin", {}),
-    ("space:house-108347", "cabin", {}),
+    ("space:house-108347", "cabin", {"elven": True, "shutter": "745569"}),
     ("space:humble-home", "cottage", {}),
     ("space:abandoned-farmhouse", "farmhouse", {}),
     ("space:house-18769", "farmhouse", {}),
@@ -54,7 +54,11 @@ OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:sleeping-quarters", "hut", {}),
     ("space:house-12035", "hut", {}),
     ("space:house-11331", "cabin", {}),
-    ("space:shepherdess-home", "cabin", {}),
+    ("space:shepherdess-home", "cabin", {"elven": True, "shutter": "476f4e"}),
+    ("space:house-1396", "hut", {"wall": "board", "privy": True}),
+    ("space:house-1483", "farmhouse", {"elven": True, "shutter": "466c62"}),
+    ("space:entranceway-inside-a-farmhouse", "farmhouse", {"elven": True, "shutter": "536d76"}),
+    ("space:a-large-foyer-3", "barn", {"elven": True, "wall": "log", "depth": 5.6, "trim": "a49378"}),
     ("space:house-7360", "hut", {}),
     ("space:seedy-hideout", "cottage", {}),
     ("space:house-15920", "hut", {}),
@@ -165,7 +169,7 @@ def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = fro
                                           {room: kit_house.falling_named(texts[room][0], texts[room][2]) for room in indoor})
             text = " ".join(part for _, _, part in texts.values()) + " " + world.rooms[face["far"]]["text"]
             near = replace(ground, homes={k: r for k, r in ground.homes.items() if k != space})
-            look = home_site.chosen(site, kind, text, near)
+            look = home_site.chosen(site, kind, text, near, depth=overrides.get("depth"))
             look = rough_room_windows(look, face["room"], {room: world.rooms[room] for room in members}, face["dir"])
             other_dirs = sorted({
                 f["dir"] for rk, r in rows.items() if rk != key
@@ -176,10 +180,14 @@ def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = fro
             if extra_doors:
                 look = replace(look, extra_doors=extra_doors, chimney="ridge" if look.chimney in extra_doors else look.chimney)
             if overrides:
+                if overrides.get("elven"):
+                    look = replace(look, elven=True, trim=overrides.get("trim", "dccaa5"), shutter=overrides.get("shutter", look.shutter))
                 if overrides.get("wall") == "log":
                     look = replace(look, wall="log", paint="")
                 elif overrides.get("wall") == "board":
                     look = replace(look, wall="board", paint=homes.pick(homes.table()["paints"]["board"], space, "paint"))
+                if overrides.get("privy"):
+                    look = replace(look, window_sides=(), shutters=False, chimney="", extra="", porch=False)
                 if "open_sides" in overrides:
                     look = replace(look, open_sides=overrides["open_sides"])
                 if overrides.get("sag"):
