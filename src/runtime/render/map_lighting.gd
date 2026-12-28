@@ -99,7 +99,7 @@ var over_country: bool = false
 var outside_seen: bool = true
 enum Daylight { NONE, WINDOW, FULL }
 var window_seen: Callable
-var window_lit: bool = false
+var day_lit: bool = false
 var door_open: Callable = Callable()
 var way_out: bool = false
 const AROUND_CELLS: float = 3.0
@@ -409,7 +409,7 @@ func _stand(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool
 	looking_out = in_instance and overlay != null and overlay.resolve(catalogue, id).get("looks_out", null) is Dictionary
 	over_country = in_instance and not MallornFrames.row_of(catalogue.layout.frame_of(id)).is_empty()
 	var daylight: Daylight = own_daylight(wanted, catalogue, overlay, id, window_seen)
-	window_lit = daylight == Daylight.WINDOW
+	day_lit = daylight != Daylight.NONE
 	room = id
 	over_void = in_instance and ChimneyLevels.drop_shown(catalogue, id)
 	void_floor = catalogue.layout.ground.stand_height(id) if over_void else 0.0
@@ -629,7 +629,7 @@ func target(name: String, open_now: Dictionary) -> Dictionary:
 			roof["ambient"] = float(roof["ambient"]) * lerpf(0.8, 1.0, outside)
 			roof["sun_color"] = open_now["sun_color"]
 			roof["tint"] = open_now["tint"]
-			if window_lit and in_instance:
+			if day_lit and in_instance:
 				var through: float = WINDOW_SHARE * float(hours["daylight"])
 				roof["ambient"] = lerpf(float(roof["ambient"]), maxf(float(open_now["ambient"]), float(roof["ambient"])), through)
 				roof["ambient_color"] = (roof["ambient_color"] as Color).lerp(open_now["ambient_color"] as Color, through)
@@ -799,7 +799,7 @@ func _skies() -> Array:
 	_skies_probe[8] = 1.0 if over_void else 0.0
 	_skies_probe[9] = 1.0 if way_out else 0.0
 	_skies_probe[10] = 1.0 if level_out else 0.0
-	_skies_probe[11] = 1.0 if window_lit else 0.0
+	_skies_probe[11] = 1.0 if day_lit else 0.0
 	if _skies_made.is_empty() or sky != _skies_sky or _skies_probe != _skies_seen or hours != _skies_hours or mix != _skies_mix:
 		_skies_sky = sky
 		_skies_seen = _skies_probe.duplicate()
