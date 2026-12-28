@@ -9,6 +9,8 @@ owner: "unassigned"
 track: "Improvement"
 verification: {"measurement": "Compare baseline and candidate on the same recorded inputs, preserving room and discovery results"}
 topic_plan: "docs/plan/performance-track.md"
+fast_check: "world_rows_smoke and room_tiles_smoke"
+deep_check: "startup, repeated visits and concurrent same-row and distinct-row reads, before against after"
 ---
 
 # PERF.287 — Measure and reduce repeated room row decoding and cache churn
