@@ -183,6 +183,34 @@ class HarlondLandmarksTest(unittest.TestCase):
                 np.testing.assert_allclose(si[2], high - low, atol=0.001, err_msg=name)
                 self.assertEqual(si[3], hashlib.sha256(raw).hexdigest()[:16], name)
 
+    def test_landmark_seats_keep_their_full_footprint_within_the_cell(self):
+        catalogue = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
+        readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
+        rules = json.loads((ROOT / "data/props/rules.json").read_text(encoding="utf-8"))["kinds"]
+        for key, room in readings.items():
+            for item in room.get("hand", []):
+                if not isinstance(item, dict) or not item.get("pieces"):
+                    continue
+                piece = catalogue.get(item["pieces"][0], {})
+                if piece.get("kit") != "havens-landmarks-1226":
+                    continue
+                with self.subTest(room=key, piece=item["pieces"][0]):
+                    self.assertEqual(overlay_check.exact_hand_error(item), "")
+                    (rule,) = rules[item["prop"]]["pieces"]
+                    self.assertEqual((rule.get("dx", 0), rule.get("dz", 0)), (0, 0))
+                    yaw = math.radians(item["facing"]) + rule.get("yaw", 0)
+                    scale = item["height"] / piece["height"]
+                    c, s = abs(math.cos(yaw)), abs(math.sin(yaw))
+                    width = scale * (piece["width"] * c + piece["depth"] * s)
+                    depth = scale * (piece["depth"] * c + piece["width"] * s)
+                    if item["anchor"] == "wall":
+                        along = (item["along"] - 0.5) * CELL_UNITS
+                        self.assertLessEqual(abs(along) + width / 2, CELL_UNITS / 2)
+                    else:
+                        x, y = item["at"]
+                        self.assertLessEqual(abs(x) + width / 2, CELL_UNITS / 2)
+                        self.assertLessEqual(abs(y) + depth / 2, CELL_UNITS / 2)
+
     def test_h1_observatory_1704_and_wall_1710(self):
         keys = _room_keys({"1704", "1710"})
         readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]

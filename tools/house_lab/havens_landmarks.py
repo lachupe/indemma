@@ -381,6 +381,270 @@ def hunters_guild_ceiling() -> MeshBuilder:
     return mesh
 
 
+def _table(mesh: MeshBuilder, half: float, depth: float, high: float, timber: str = ELVEN_OAK) -> None:
+    _box(mesh, -half, high - 0.1, -depth, half, high, depth, timber)
+    _box(mesh, -half + 0.08, high - 0.21, -depth + 0.1, half - 0.08, high - 0.1, depth - 0.1, WOOD_DARK)
+    for x in (-half + 0.16, half - 0.16):
+        for z in (-depth + 0.15, depth - 0.15):
+            _cylinder(mesh, (x, 0, z), (x, high - 0.12, z), 0.044, 0.075, WOOD, 6)
+            _cylinder(mesh, (x, 0.055, z), (x, 0.1, z), 0.053, 0.062, BRASS_DARK, 6)
+
+
+def auction_balance() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _table(mesh, 1.24, 0.53, 0.96)
+    _box(mesh, -1.05, 0.96, -0.25, -0.42, 1.03, 0.28, WINE)
+    for x in (-0.88, -0.59):
+        _box(mesh, x - 0.135, 1.03, -0.23, x + 0.135, 1.06, 0.26, SAIL_CREAM)
+        for z in (-0.1, 0, 0.1):
+            _box(mesh, x - 0.082, 1.06, z, x + 0.082, 1.066, z + 0.015, SLATE_DARK)
+    _cylinder(mesh, (0.36, 0.96, 0), (0.36, 1.06, 0), 0.2, 0.12, BRASS_DARK)
+    _cylinder(mesh, (0.36, 1.04, 0), (0.36, 1.91, 0), 0.043, 0.022, GOLD)
+    _octa_cluster(mesh, (0.36, 1.92, 0), 0.065, 0.12, 0.065, GLASS_GREEN)
+    _cylinder(mesh, (-0.17, 1.79, 0), (0.89, 1.79, 0), 0.024, 0.024, BRASS)
+    for x in (-0.15, 0.87):
+        _cylinder(mesh, (x, 1.22, 0), (x, 1.29, 0), 0.09, 0.22, GOLD, 12)
+        for dx, dz in ((0, -0.2), (-0.17, 0.1), (0.17, 0.1)):
+            _cylinder(mesh, (x, 1.79, 0), (x + dx, 1.28, dz), 0.009, 0.009, BRASS_DARK, 5)
+    for x in (-0.48, 0.12):
+        _box(mesh, x - 0.27, 0, -0.24, x + 0.27, 0.52, 0.24, ELVEN_OAK_DARK)
+        for dx in (-0.16, 0.16):
+            _box(mesh, x + dx - 0.03, 0.01, -0.25, x + dx + 0.03, 0.53, 0.25, WOOD_DARK)
+    return mesh
+
+
+def fishmongers_catch() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _table(mesh, 1.6, 0.64, 0.8, WOOD)
+    _box(mesh, -1.55, 0.8, -0.59, 1.55, 0.87, 0.59, SEAWEED)
+    for x in (-1.54, -0.28, 0.84, 1.54):
+        _box(mesh, x - 0.03, 0.79, -0.61, x + 0.03, 0.99, 0.61, ELVEN_OAK)
+    for z in (-0.615, 0.615):
+        _box(mesh, -1.58, 0.8, z - 0.023, 1.58, 0.96, z + 0.023, ELVEN_OAK_DARK)
+    for z, colour in zip((-0.37, 0, 0.37), (FISH_BLUE, SILVER, SKYLIGHT), strict=True):
+        _cylinder(mesh, (-1.25, 1, z), (-0.79, 1, z), 0.063, 0.145, colour, 8)
+        _cylinder(mesh, (-0.79, 1, z), (-0.45, 1, z), 0.145, 0.04, colour, 8)
+        _cylinder(mesh, (-1.23, 1, z), (-1.42, 1, z), 0.045, 0.12, SLATE, 6)
+        _octa_cluster(mesh, (-0.62, 1.09, z), 0.035, 0.028, 0.035, SLATE_DARK)
+    for z in (-0.27, 0.27):
+        _octa_cluster(mesh, (0.28, 0.97, z), 0.22, 0.12, 0.2, "c55938")
+        for sign in (-1, 1):
+            for dz in (-0.13, 0, 0.13):
+                _cylinder(mesh, (0.28 + sign * 0.09, 0.98, z), (0.28 + sign * 0.36, 0.89, z + dz), 0.037, 0.02, "d68748", 6)
+            _octa_cluster(mesh, (0.28 + sign * 0.23, 0.975, z + 0.13), 0.12, 0.068, 0.082, "cd603d")
+        for x in (1.05, 1.32):
+            _octa_cluster(mesh, (x, 0.94, z), 0.126, 0.08, 0.18, MARBLE_TRIM)
+            _octa_cluster(mesh, (x, 1.013, z), 0.063, 0.04, 0.096, SAIL_CREAM)
+    return mesh
+
+
+def silks_and_pegs() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _table(mesh, 1.56, 0.52, 0.88)
+    for x in (-1.4, 1.4):
+        _box(mesh, x - 0.046, 0.88, -0.49, x + 0.046, 2.46, -0.4, WOOD)
+    _box(mesh, -1.53, 2.24, -0.465, 1.53, 2.42, -0.35, ELVEN_OAK)
+    colours = (WINE, SEAWEED, GLASS_AMBER, FISH_BLUE)
+    for i, x in enumerate((-1.02, -0.34, 0.34, 1.02)):
+        _cylinder(mesh, (x, 2.33, -0.36), (x, 2.38, -0.12), 0.026, 0.045, GOLD, 6)
+        _cylinder(mesh, (x, 1.38, -0.2), (x, 2.36, -0.2), 0.225, 0.08, colours[i], 8)
+        _cylinder(mesh, (x, 1.43, -0.2), (x, 1.47, -0.2), 0.228, 0.223, GOLD, 8)
+        for j in range(2 + i % 2):
+            y = 0.88 + j * 0.111
+            _box(mesh, x - 0.29, y, 0.02, x + 0.29, y + 0.111, 0.46, colours[(i + j + 1) % 4])
+            _box(mesh, x + 0.13, y + 0.006, 0.45, x + 0.17, y + 0.105, 0.469, SAIL_CREAM)
+    return mesh
+
+
+def clothiers_rail() -> MeshBuilder:
+    mesh = MeshBuilder()
+    for x in (-1.45, 1.45):
+        _box(mesh, x - 0.09, 0, -0.44, x + 0.09, 0.11, 0.44, WOOD_DARK)
+        _cylinder(mesh, (x, 0.1, 0), (x, 2.15, 0), 0.06, 0.042, ELVEN_OAK)
+        _octa_cluster(mesh, (x, 2.15, 0), 0.084, 0.14, 0.084, GOLD)
+    _cylinder(mesh, (-1.5, 2.04, 0), (1.5, 2.04, 0), 0.037, 0.037, BRASS)
+    for i, colour in enumerate((FISH_BLUE, SEAWEED, WINE, SLATE, DRAPE)):
+        x = (i - 2) * 0.52
+        hem = 0.28 + (i % 3) * 0.14
+        _cylinder(mesh, (x, 1.81, 0), (x, 2.05, 0), 0.022, 0.013, GOLD, 6)
+        _cylinder(mesh, (x, hem, 0), (x, 1.81, 0), 0.199, 0.106, colour, 8)
+        for side in (-1, 1):
+            _cylinder(mesh, (x, 1.78, 0), (x + side * 0.18, 1.68, 0), 0.088, 0.068, colour, 6)
+            _cylinder(mesh, (x + side * 0.18, 1.68, 0), (x + side * 0.2, 1.17, 0), 0.068, 0.057, colour, 6)
+        _cylinder(mesh, (x, 1.22, 0), (x, 1.28, 0), 0.158, 0.152, GOLD_DARK, 8)
+    return mesh
+
+
+def clothiers_counter() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _box(mesh, -1.13, 0, -0.38, 1.13, 0.92, 0.38, WOOD)
+    _box(mesh, -1.22, 0.92, -0.45, 1.22, 1.0, 0.45, ELVEN_OAK)
+    for x in (-0.7, 0, 0.7):
+        _box(mesh, x - 0.29, 0.12, 0.375, x + 0.29, 0.8, 0.41, ELVEN_OAK_DARK)
+        _octa_cluster(mesh, (x, 0.48, 0.41), 0.09, 0.22, 0.035, MARBLE_TRIM)
+    _box(mesh, 0.28, 1, 0.03, 0.94, 1.05, 0.29, WOOD_DARK)
+    _box(mesh, 0.32, 1.05, 0.13, 0.9, 1.43, 0.19, ELVEN_OAK_DARK)
+    for s in (-1, 1):
+        _cylinder(mesh, (0.61 + s * 0.135, 1.14, 0.19), (0.61 - s * 0.14, 1.35, 0.19), 0.02, 0.009, SAIL_CREAM, 6)
+        _cylinder(mesh, (0.61 + s * 0.135, 1.14, 0.18), (0.61 + s * 0.135, 1.14, 0.213), 0.046, 0.046, GOLD, 8)
+    return mesh
+
+
+def arcane_inlay() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _box(mesh, -1.62, 0, -0.15, 1.62, 1.68, 0.06, MARBLE_TRIM)
+    _box(mesh, -1.54, 0.08, 0.05, 1.54, 1.6, 0.12, SNOW_WHITE)
+    for y in (0.18, 1.46):
+        _box(mesh, -1.46, y, 0.12, 1.46, y + 0.038, 0.15, GOLD)
+    for row in range(3):
+        y = 0.46 + row * 0.38
+        for index in range(-5, 6):
+            if index in (-2, 2):
+                continue
+            x = index * 0.264
+            height = 0.09 + 0.028 * ((index + row) % 3)
+            _octa_cluster(mesh, (x, y, 0.12), 0.083, height, 0.067, FISH_BLUE)
+            _octa_cluster(mesh, (x, y, 0.165), 0.052, height * 0.76, 0.071, SKYLIGHT)
+            _cylinder(mesh, (x, y, 0.135), (x + 0.116, y + (-1) ** (row + index) * 0.13, 0.125), 0.016, 0.009, BRASS_DARK, 5)
+    return mesh
+
+
+def armazacs_sorter() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _cylinder(mesh, (0, 0, 0), (0, 0.18, 0), 0.85, 0.7, SLATE, 12)
+    _cylinder(mesh, (0, 0.18, 0), (0, 0.38, 0), 0.69, 0.48, BRASS, 12)
+    _cylinder(mesh, (0, 0.38, 0), (0, 1.12, 0), 0.45, 0.24, SILVER, 12)
+    _cylinder(mesh, (0, 1.12, 0), (0, 1.25, 0), 0.52, 0.59, BRASS, 12)
+    _octa_cluster(mesh, (0, 1.82, 0), 0.32, 0.62, 0.32, "52cec8")
+    for i in range(6):
+        x, z = cos(i * pi / 3), sin(i * pi / 3)
+        _cylinder(mesh, (x * 0.39, 1.21, z * 0.39), (x * 0.75, 1.86, z * 0.75), 0.056, 0.036, SILVER, 6)
+        _cylinder(mesh, (x * 0.75, 1.86, z * 0.75), (x * 0.12, 2.45, z * 0.12), 0.036, 0.025, SILVER, 6)
+        _octa_cluster(mesh, (x * 0.75, 1.86, z * 0.75), 0.09, 0.12, 0.09, GOLD)
+        _cylinder(mesh, (x * 0.43, 0.42, z * 0.43), (x * 0.31, 0.99, z * 0.31), 0.053, 0.065, GLASS_BLUE, 6)
+    _cylinder(mesh, (0, 2.39, 0), (0, 2.5, 0), 0.18, 0.22, GOLD)
+    _octa_cluster(mesh, (0, 2.6, 0), 0.105, 0.18, 0.105, SKYLIGHT)
+    return mesh
+
+
+def redwood_rest() -> MeshBuilder:
+    mesh = MeshBuilder()
+    redwood = "934536"
+    _table(mesh, 0.64, 0.39, 0.72, redwood)
+    for sign in (-1, 1):
+        z = sign * 1.1
+        for x in (-0.52, 0.52):
+            _box(mesh, x - 0.065, 0, z - 0.15, x + 0.065, 0.4, z + 0.15, WOOD_DARK)
+            _cylinder(mesh, (x, 0.36, sign * 1.24), (x, 0.91, sign * 1.31), 0.039, 0.033, BRASS_DARK, 6)
+        _box(mesh, -0.69, 0.4, z - 0.21, 0.69, 0.48, z + 0.21, redwood)
+        _box(mesh, -0.66, 0.68, sign * 1.29 - 0.043, 0.66, 0.88, sign * 1.29 + 0.043, redwood)
+        _octa_cluster(mesh, (0, 0.78, sign * 1.29), 0.28, 0.082, 0.098, BRASS)
+    return mesh
+
+
+def pipe_gallery() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _box(mesh, -1.92, 0, -0.36, 1.92, 0.63, 0.36, WOOD)
+    _box(mesh, -1.95, 0.63, -0.365, 1.95, 0.72, 0.375, BRASS_DARK)
+    _box(mesh, -1.8, 0.71, -0.32, 1.8, 2.224, -0.19, SEAWEED)
+    for x in (-1.84, 0, 1.84):
+        _box(mesh, x - 0.074, 0.72, -0.34, x + 0.074, 2.21, 0.33, WOOD_DARK)
+    _box(mesh, -1.95, 2.21, -0.36, 1.95, 2.31, 0.36, SKYLIGHT)
+    _box(mesh, -1.99, 2.31, -0.38, 1.99, 2.36, 0.38, GOLD_DARK)
+    _box(mesh, -1.88, 1.36, -0.25, 1.88, 1.42, 0.29, ELVEN_OAK)
+    for i in range(6):
+        x = (i - 2.5) * 0.59
+        _cylinder(mesh, (x, 0.72, 0), (x, 1.06, 0), 0.154, 0.143, (GLASS_GREEN, WINE, GLASS_AMBER)[i % 3], 8)
+        _cylinder(mesh, (x, 1.06, 0), (x, 1.13, 0), 0.15, 0.13, CORK, 8)
+        _box(mesh, x - 0.08, 0.805, 0.12, x + 0.08, 0.94, 0.151, SAIL_CREAM)
+        bowl = x - 0.134
+        high = 1.64 + (i % 3) * 0.057
+        _cylinder(mesh, (bowl, 1.42, 0), (bowl, high, 0), 0.055, 0.104, (ELVEN_OAK, MARBLE, WOOD)[i % 3], 8)
+        _cylinder(mesh, (bowl, high, 0), (bowl, high + 0.032, 0), 0.11, 0.11, GOLD, 8)
+        _cylinder(mesh, (bowl + 0.055, 1.49, 0), (x + 0.17, 1.66, 0), 0.038, 0.023, BRASS, 6)
+        _cylinder(mesh, (x + 0.17, 1.66, 0), (x + 0.22, 1.83 + 0.196 * (i % 2), 0), 0.023, 0.015, SLATE_DARK, 6)
+    return mesh
+
+
+def velvet_settle() -> MeshBuilder:
+    mesh = MeshBuilder()
+    for x in (-1.09, 1.09):
+        for z in (-0.35, 0.35):
+            _cylinder(mesh, (x, 0, z), (x, 0.21, z), 0.044, 0.076, WOOD_DARK, 6)
+        _cylinder(mesh, (x, 0.63, -0.37), (x, 0.63, 0.45), 0.154, 0.145, WINE)
+        _octa_cluster(mesh, (x, 0.63, 0.447), 0.104, 0.104, 0.041, GOLD_DARK)
+    _box(mesh, -1.23, 0.2, -0.45, 1.23, 0.36, 0.45, WOOD_DARK)
+    _box(mesh, -1.19, 0.345, -0.46, 1.19, 0.98, -0.218, WINE)
+    for x in (-0.49, 0.49):
+        _box(mesh, x - 0.48, 0.36, -0.222, x + 0.48, 0.535, 0.47, "974050")
+        _cylinder(mesh, (x - 0.46, 0.72, -0.205), (x + 0.46, 0.72, -0.205), 0.171, 0.171, "974050")
+        _octa_cluster(mesh, (x, 0.72, -0.04), 0.04, 0.04, 0.025, GOLD)
+    return mesh
+
+
+def _crest(mesh: MeshBuilder, y: float, z: float, radius: float) -> None:
+    for i in range(8):
+        angle = pi * i / 4
+        reach = radius if i % 2 == 0 else radius * 0.68
+        _cylinder(mesh, (0, y, z), (reach * cos(angle), y + reach * sin(angle), z), 0.096, 0.012, GOLD, 6)
+    _octa_cluster(mesh, (0, y, z + 0.035), 0.119, 0.175, 0.093, SILVER)
+
+
+def tower_standard() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _cylinder(mesh, (-1.11, 2.45, 0), (1.11, 2.45, 0), 0.046, 0.046, BRASS)
+    for sign in (-1, 1):
+        _octa_cluster(mesh, (sign * 1.11, 2.45, 0), 0.137, 0.088, 0.088, GOLD)
+        _box(mesh, sign * 0.84 - 0.036, 0.46, 0.023, sign * 0.84 + 0.036, 2.37, 0.046, GOLD)
+    _box(mesh, -0.91, 0.42, -0.03, 0.91, 2.45, 0.03, "a12632")
+    for i in range(-4, 5):
+        bottom = abs(i) * 0.089
+        _box(mesh, i * 0.2 - 0.096, bottom, -0.026, i * 0.2 + 0.096, 0.42, 0.026, WINE)
+        _box(mesh, i * 0.2 - 0.088, bottom + 0.014, 0.02, i * 0.2 + 0.088, bottom + 0.045, 0.039, GOLD)
+    _crest(mesh, 1.49, 0.04, 0.703)
+    return mesh
+
+
+def vaulted_canopy() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _box(mesh, -1.06, 0.19, -1.25, 1.06, 0.46, 1.25, WOOD_DARK)
+    _box(mesh, -0.98, 0.46, -1.21, 0.98, 0.66, 1.21, SAIL_CREAM)
+    _box(mesh, -1.007, 0.66, -0.47, 1.007, 0.755, 1.226, DRAPE)
+    _box(mesh, -1.017, 0.755, 0.87, 1.017, 0.778, 0.963, GOLD)
+    for x in (-0.48, 0.48):
+        _box(mesh, x - 0.42, 0.66, -1.16, x + 0.42, 0.817, -0.68, SNOW_WHITE)
+    for x in (-1, 1):
+        for z in (-1.2, 1.2):
+            _cylinder(mesh, (x, 0, z), (x, 2.66, z), 0.084, 0.057, ELVEN_OAK, 8)
+            _octa_cluster(mesh, (x, 2.72, z), 0.089, 0.175, 0.089, GOLD)
+            _cylinder(mesh, (x, 0.38, z * 0.79), (x, 2.52, z * 0.79), 0.143, 0.224, DRAPE, 8)
+            _cylinder(mesh, (x, 1.18, z * 0.79), (x, 1.25, z * 0.79), 0.189, 0.19, GOLD_DARK, 8)
+    _box(mesh, -1.143, 2.47, -1.31, 1.143, 2.56, 1.31, SLATE)
+    _box(mesh, -1.164, 2.56, -1.337, 1.164, 2.605, 1.337, GOLD)
+    _box(mesh, -1.12, 2.28, 1.235, 1.12, 2.47, 1.296, DRAPE)
+    return mesh
+
+
+def remembrance_drapes() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _box(mesh, -1.49, 0.32, -0.22, 1.49, 3.47, -0.12, MARBLE_TRIM)
+    _box(mesh, -1.38, 0.44, -0.12, 1.38, 3.35, -0.087, FISH_BLUE)
+    _box(mesh, -0.042, 0.41, -0.09, 0.042, 3.38, -0.02, MARBLE)
+    _box(mesh, -1.4, 2.32, -0.102, 1.4, 2.395, -0.029, MARBLE)
+    _cylinder(mesh, (-1.87, 3.56, 0), (1.87, 3.56, 0), 0.038, 0.038, BRASS)
+    for side in (-1, 1):
+        _octa_cluster(mesh, (1.87 * side, 3.56, 0), 0.13, 0.084, 0.084, GOLD)
+        for i in range(5):
+            waist = (side * (1.21 + i * 0.092), 1.22, 0.087 + 0.024 * (i % 2))
+            colour = SEAWEED if i % 2 == 0 else "488576"
+            _cylinder(mesh, (side * (0.95 + i * 0.175), 0.035, 0.09), waist, 0.114, 0.075, colour, 8)
+            _cylinder(mesh, waist, (side * (0.49 + i * 0.28), 3.52, 0.061 + 0.035 * (i % 2)), 0.075, 0.159, colour, 9 + i % 2)
+        _cylinder(mesh, (side * 1.14, 1.22, 0.099), (side * 1.65, 1.22, 0.087), 0.102, 0.102, GOLD, 8)
+    _box(mesh, -1.72, 3.46, -0.061, 1.72, 3.56, 0.09, SEAWEED)
+    _box(mesh, -1.48, 0, -0.18, 1.48, 0.32, -0.127, MARBLE)
+    return mesh
+
+
 PARTS = {
     "observatory-planter-tree": observatory_planter_tree,
     "observatory-telescope": observatory_telescope,
@@ -395,6 +659,19 @@ PARTS = {
     "swordfish-trophies": swordfish_trophies,
     "hunters-guild-post": hunters_guild_post,
     "hunters-guild-ceiling": hunters_guild_ceiling,
+    "auction-balance": auction_balance,
+    "fishmongers-catch": fishmongers_catch,
+    "silks-and-pegs": silks_and_pegs,
+    "clothiers-rail": clothiers_rail,
+    "clothiers-counter": clothiers_counter,
+    "arcane-inlay": arcane_inlay,
+    "armazacs-sorter": armazacs_sorter,
+    "redwood-rest": redwood_rest,
+    "pipe-gallery": pipe_gallery,
+    "velvet-settle": velvet_settle,
+    "tower-standard": tower_standard,
+    "vaulted-canopy": vaulted_canopy,
+    "remembrance-drapes": remembrance_drapes,
 }
 
 
@@ -426,6 +703,7 @@ def _write_uv_glb(path: Path, builder: MeshBuilder, extras: dict) -> dict:
     if total % 4:
         blob += b"\x00" * (4 - total % 4)
 
+    metallic, roughness = (0.65, 0.23) if extras["part"] == "armazacs-sorter" else (0.0, 0.90)
     doc = {
         "asset": {"version": "2.0", "generator": "indemma-havens-landmarks", "extras": extras},
         "scene": 0,
@@ -434,7 +712,7 @@ def _write_uv_glb(path: Path, builder: MeshBuilder, extras: dict) -> dict:
         "meshes": [{"primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1, "COLOR_0": 2, "TEXCOORD_0": 3},
                                     "indices": 4, "material": 0}]}],
         "materials": [{"name": "Grey Havens landmarks",
-                       "pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 1], "metallicFactor": 0.0, "roughnessFactor": 0.90}}],
+                       "pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 1], "metallicFactor": metallic, "roughnessFactor": roughness}}],
         "buffers": [{"byteLength": len(blob)}],
         "bufferViews": [
             {"buffer": 0, "byteOffset": offsets[0], "byteLength": len(chunks[0]), "target": 34962},

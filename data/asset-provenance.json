@@ -37093,7 +37093,7 @@
 		},
 		{
 			"id": "havens-landmarks-1226",
-			"name": "Grey Havens (Harlond) landmark structures and interiors (H1-H3)",
+			"name": "Grey Havens landmark structures, workshops and interiors",
 			"author": "modelled by the project with tools/house_lab/havens_landmarks.py",
 			"url": "",
 			"license": "Indemma: the user's own work",
@@ -37105,7 +37105,7 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"Watertight single-material vertex-coloured GLBs with TEXCOORD_0 UVs built deterministically with tools/house_lab/havens_landmarks.py for Harlond landmarks."
+				"Watertight single-material vertex-coloured GLBs with TEXCOORD_0 UVs built deterministically with tools/house_lab/havens_landmarks.py for Harlond and Forlond landmarks and furniture."
 			]
 		},
 		{
