@@ -213,7 +213,7 @@ func place_rows(area: Rect2, system_right: float = INF) -> void:
 	progress_row.visible = modes.visible and figures.visible
 	xp_gain.visible = progress_row.visible and _gain > 0
 	if progress_row.visible:
-		var progress_width: float = maxf(figures_width, modes_width)
+		var progress_width: float = maxf(width, maxf(figures_width, modes_width))
 		set_row(progress_row, right, foot - PROGRESS_ROW, progress_width, PROGRESS_ROW)
 		xp_bar.position = Vector2.ZERO
 		xp_bar.size = Vector2(progress_width, PROGRESS_HEIGHT)

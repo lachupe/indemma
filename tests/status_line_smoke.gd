@@ -600,7 +600,8 @@ func run() -> void:
 			hud.variables.target_value.size.x, hud.variables.door_value.size.x])
 	hud.variables.refresh()
 
-	# -- Out of the game again --
+	check_alertness_switch(stats)
+
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "rented", "echo": true}]])
 	await settle(4)
 	check(stats.visible and not modes.visible and console.get_rect() == dock,
@@ -638,3 +639,30 @@ func asked() -> void:
 	check(sent == ["stat"] and alone.waiting(StatsBar.STAT) and cell.disabled, "and the same press again within a second is sent: %s" % [sent])
 	alone.queue_free()
 	await settle(2)
+
+func check_alertness_switch(stats: StatsBar) -> void:
+	var clock := SessionClock.frozen_at(100.0)
+	var sheet_clock: Callable = stats.sheet.clock
+	var modes_clock: Callable = stats.modes.clock
+	stats.sheet.clock = clock.seconds
+	stats.modes.clock = clock.seconds
+	var badge: Button = stats.badges.alertness
+	say("Char.Name", {"name": "Beren"})
+	say("MMapper.Char.Stat", {"alert": "paranoid"})
+	check(badge.visible and badge.text == "paranoid", "stat can supply alertness")
+	say("Char.Name", {"name": "Luthien"})
+	check(not badge.visible and not stats.badges.dot.visible, "stat alertness does not survive a character switch")
+	say("MMapper.Char.Score", {"reply": "info", "alertness": "careful"})
+	check(badge.visible and badge.text == "careful", "info alone can supply alertness")
+	clock.advance(1.0)
+	say("Char.Vitals", {"alertness": "paranoid"})
+	check(badge.visible and badge.text == "paranoid", "newer vitals replace info")
+	clock.advance(1.0)
+	say("MMapper.Char.Score", {"reply": "info", "alertness": "normal"})
+	check(not badge.visible and not stats.badges.dot.visible, "newer info clears stale paranoid vitals")
+	clock.advance(1.0)
+	say("Char.Vitals", {"alertness": "paranoid"})
+	say("Char.StatusVars", {"name": "Beren"})
+	check(not badge.visible and not stats.badges.dot.visible, "old vitals and info never return for another character")
+	stats.sheet.clock = sheet_clock
+	stats.modes.clock = modes_clock

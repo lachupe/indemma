@@ -257,6 +257,8 @@ func check_gain(hud: Hud, vitals: CharVitals) -> void:
 	var corner: StatusCorner = hud.status_corner
 	corner.follow_moments(source)
 	var gain: Label = corner.xp_gain
+	corner.sheet.receive(Protocol.MMAPPER_CHAR_STAT, {"gold": 123456, "silver": 17, "copper": 75})
+	hud.layout(Vector2(1024, 768))
 	var layout: Rect2 = corner.figures_rect()
 	vitals.receive(Protocol.CHAR_NAME, {"name": "Beren"})
 	vitals.receive(Protocol.CHAR_VITALS, {"xp": 4000, "tp": 20})
@@ -294,3 +296,6 @@ func check_gain(hud: Hud, vitals: CharVitals) -> void:
 	vitals.receive(Protocol.CHAR_NAME, {"name": "Luthien"})
 	vitals.receive(Protocol.CHAR_VITALS, {"xp": 9000})
 	check(not gain.visible, "changing character clears the previous award")
+	vitals.receive(Protocol.CHAR_VITALS, {"xp": 132456})
+	check(gain.text == "+123,456 xp" and gain.size.x >= gain.get_theme_font(&"font").get_string_size(gain.text, HORIZONTAL_ALIGNMENT_LEFT, -1, gain.get_theme_font_size(&"font_size")).x,
+		"a six-digit XP gain fits beside a wide purse on a 1024px display")

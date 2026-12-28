@@ -346,12 +346,12 @@ func mood_now() -> String:
 		said = str(sheet.value("mood")).to_lower()
 	return said
 
-## The alertness in MUME's word, lowercase: Char.Vitals', else the last stat's; "" while none has said.
 func alertness_now() -> String:
-	var said: String = vitals.alertness().to_lower() if vitals != null else ""
-	if said.is_empty() and sheet != null and sheet.value("alert") is String:
-		said = str(sheet.value("alert")).to_lower()
-	return said
+	if sheet != null:
+		var word: String = TypedRead.text(sheet.senses(modes), "alertness")
+		if not word.is_empty():
+			return word
+	return vitals.alertness().to_lower() if vitals != null else ""
 
 ## The mood a click goes to, `step` along MUME's order (1 the next, -1 the one before), or "" at either end and
 ## while the mood is unknown.

@@ -97,6 +97,8 @@ static func build(reactions: Reactions) -> SessionReaders:
 	readers.gmcp.holders[Protocol.CHAR_VITALS] = func() -> Dictionary: return vitals.vitals
 	readers.gmcp.holders[Protocol.CHAR_STATUS_VARS] = func() -> Dictionary: return vitals.status
 	readers.char_modes = CharModes.new()
+	vitals.character_switched.connect(readers.char_sheet.clear)
+	vitals.character_switched.connect(readers.char_modes.clear)
 	readers.skills = KnownSkills.new()
 	readers.group = GroupState.new()
 	readers.pk_switch = PkSwitch.new()

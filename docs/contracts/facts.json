@@ -15846,19 +15846,21 @@
   },
   {
    "id": "char.per_character_state",
-   "sees": "what of the session's character state belongs to one character and is dropped when MUME names another or the link goes: the status data (race, subrace, sex, level), the level reply and the level floor",
+   "sees": "what of the session's character state belongs to one character and is dropped when MUME names another or the link goes: the status data (race, subrace, sex, level), the level reply, the level floor, character sheet and mode words",
    "stage": "game runtime",
    "owner": "src/runtime/session/char_vitals.gd:drop_character",
    "record": "not kept: CharVitals' status, level_reply, level_starts and the floor fields",
    "readers": [
     "src/runtime/session/char_vitals.gd",
+    "src/runtime/session/session_readers.gd",
     "src/runtime/app/profiles_controller.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/connected_profile_smoke.gd",
-    "tests/xp_floor_smoke.gd"
+    "tests/xp_floor_smoke.gd",
+    "tests/status_line_smoke.gd"
    ],
    "drawn_check": "tests/connected_profile_smoke.gd (after a character with a sex, the next character named plays its own profile with its own portrait, not the one before's)",
    "ticket": "FIX.1015",
