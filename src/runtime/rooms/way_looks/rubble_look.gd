@@ -19,17 +19,18 @@ const FOOT_STONES: int = 5
 const SHOULDER_DEPTH: float = 0.7
 const STONE_SIZE := Vector2(0.75, 1.35)
 const PILE: String = "DoorPile"
-const PILE_STONE := Vector2(0.8, 1.2)
-const PILE_LEAST: float = 0.35
+## The stones of an opened heap: how many lie on the ground, the least one may shrink to, the grid they are sought on, how far past the room's middle to
+## either side, and how far off the wall one may lie and still be against it.
+const PILE_GROUND: int = 6
+const PILE_LEAST: float = 0.6
 const PILE_HIGH: float = 0.75
 const PILE_SUNK: float = 0.12
 const PILE_REST: float = 0.3
 const PILE_BACK: float = 0.45
-const PILE_STEP: float = 0.9
-const PILE_DEEPEST: float = 0.7
-const PILE_FOOT: int = 3
+const PILE_SPOT: float = 0.3
+const PILE_WIDE: float = 5.0
+const PILE_TOUCH: float = 0.4
 const LANE: float = 0.7
-const PILE_OUT: float = 0.6
 
 ## Hangs the rubble in the opening `clear` (half its width, its top, half its depth) of `view`'s side, in the frame `turn`. False where the model is not
 ## installed. `face` 1 or -1: a door hidden from the other room, on this face of the side only (+Z or -Z), so that the rock of the other stays whole;
@@ -94,59 +95,103 @@ static func lay(view: MapRoomView, holder: Node3D, turn: Transform3D, leaf: Mesh
 	holder.add_child(pile, true)
 	var field: CaveRoomField = CaveRoomField.of(view)
 	var whole: Transform3D = to_view(view, holder) * turn
-	var deepest: float = maxf(Vector2(whole.origin.x, whole.origin.z).length() * PILE_DEEPEST, PILE_BACK)
-	for hand: float in [-1.0, 1.0]:
-		var laid: int = 0
-		var below: Array[Vector4] = []
-		for step: int in range(floori((deepest - PILE_BACK) / PILE_STEP) + 1):
-			if laid == PILE_FOOT:
-				break
-			var back: float = PILE_BACK + step * PILE_STEP
-			var mesh: Mesh = NatureMeshes.mesh(stones[rng.randi() % stones.size()])
-			if mesh == null:
-				continue
-			var own: AABB = mesh.get_aabb()
-			var across: float = rng.randf_range(PILE_STONE.x, PILE_STONE.y)
-			var at: Vector3 = Vector3.INF
-			while across >= PILE_LEAST and at == Vector3.INF:
-				var radius: float = across * 0.5 * Vector2(own.size.x, own.size.z).length() / maxf(maxf(own.size.x, own.size.z), 0.01)
-				var x: float = maxf(half + PILE_OUT - radius, LANE + radius)
-				if field != null:
-					var wall: Vector3 = field.against_wall(whole * Vector3(0.0, 0.0, -back), (whole.basis * Vector3(hand, 0.0, 0.0)).normalized(),
-							radius, x)
-					x = absf((whole.affine_inverse() * wall).x) if wall != Vector3.INF else 0.0
-				if x >= LANE + radius:
-					at = Vector3(hand * x, 0.0, -back)
-				else:
-					across *= 0.8
-			if at == Vector3.INF:
-				continue
-			if field != null:
-				var there: Vector3 = whole * at
-				at.y = field.floor_at(there.x, there.z) - there.y
-			else:
-				at.y = RoomDoors.ground_at(view, holder, turn, at)
-			var scale: float = across / maxf(maxf(own.size.x, own.size.z), 0.01)
-			var high: float = minf(own.size.y * scale, across * PILE_HIGH)
-			at.y -= high * PILE_SUNK
-			pile_stone(view, pile, mesh, at, Vector3(scale, high / maxf(own.size.y, 0.01), scale), colour, rng)
-			below.append(Vector4(at.x, at.y + high, at.z, across))
-			laid += 1
-		for under: Vector4 in below.slice(0, 2):
-			var mesh: Mesh = NatureMeshes.mesh(stones[rng.randi() % stones.size()])
-			if mesh == null:
-				continue
-			var own: AABB = mesh.get_aabb()
-			var scale: float = under.w * rng.randf_range(0.55, 0.7) / maxf(maxf(own.size.x, own.size.z), 0.01)
-			var high: float = minf(own.size.y * scale, under.w * 0.5)
-			pile_stone(view, pile, mesh, Vector3(under.x, under.y - high * PILE_REST, under.z),
-					Vector3(scale, high / maxf(own.size.y, 0.01), scale), colour, rng)
+	var spots: Array[PackedVector3Array] = [pile_spots(view, field, whole, side, half, -1.0), pile_spots(view, field, whole, side, half, 1.0)]
+	var taken := PackedVector3Array()
+	var below: Array[Array] = [[], []]
+	for index: int in range(PILE_GROUND * 2):
+		if taken.size() == PILE_GROUND:
+			break
+		var mesh: Mesh = NatureMeshes.mesh(stones[rng.randi() % stones.size()])
+		if mesh == null:
+			continue
+		var own: AABB = mesh.get_aabb()
+		var widest: float = maxf(maxf(own.size.x, own.size.z), 0.01)
+		var across: float = rng.randf_range(STONE_SIZE.x, STONE_SIZE.y)
+		var spot: Vector3 = Vector3.INF
+		var radius: float = 0.0
+		while across >= PILE_LEAST and spot == Vector3.INF:
+			radius = across * 0.5 * Vector2(own.size.x, own.size.z).length() / widest
+			spot = free_spot(spots[index % 2], radius, taken)
+			if spot == Vector3.INF:
+				across *= 0.8
+		if spot == Vector3.INF:
+			continue
+		var at := Vector3(spot.x, 0.0, -spot.y)
+		if field != null:
+			var there: Vector3 = whole * at
+			at.y = field.floor_at(there.x, there.z) - there.y
+		else:
+			at.y = RoomDoors.ground_at(view, holder, turn, at)
+		var scale: float = across / widest
+		var high: float = minf(own.size.y * scale, across * PILE_HIGH)
+		at.y -= high * PILE_SUNK
+		pile_stone(view, pile, mesh, at, Vector3(scale, high / maxf(own.size.y, 0.01), scale), colour, rng)
+		taken.append(Vector3(spot.x, spot.y, radius))
+		below[index % 2].append(Vector4(at.x, at.y + high, at.z, across))
+	for heap: Array in below:
+		var mesh: Mesh = NatureMeshes.mesh(stones[rng.randi() % stones.size()])
+		if mesh == null or heap.is_empty():
+			continue
+		var under: Vector4 = heap[0]
+		var own: AABB = mesh.get_aabb()
+		var scale: float = under.w * rng.randf_range(0.65, 0.8) / maxf(maxf(own.size.x, own.size.z), 0.01)
+		var high: float = minf(own.size.y * scale, under.w * 0.5)
+		pile_stone(view, pile, mesh, Vector3(under.x, under.y - high * PILE_REST, under.z),
+				Vector3(scale, high / maxf(own.size.y, 0.01), scale), colour, rng)
 	var door: Door = Door.of(leaf)
 	door.open_angle = 1.0
 	door.slide = Vector3.DOWN * tall
 	door.fixed = true
 	door.laid = pile
 	WayLid.turn_leaf(view, 0.0, leaf)
+
+## Where a stone of an opened heap may lie at the `hand` side of the way, as (across, back into the room, distance from the wall) in the side's frame
+## `whole`: the free ground reached sideways from the way's middle, outside the ways to the room's other exits. No distance (-1) without a cave's field.
+static func pile_spots(view: MapRoomView, field: CaveRoomField, whole: Transform3D, side: int, half: float, hand: float) -> PackedVector3Array:
+	var spots := PackedVector3Array()
+	var reach: float = Vector2(whole.origin.x, whole.origin.z).length()
+	var ways: Array[Vector3] = []
+	for named: String in view.room_build.catalogue.exits_of(view.id):
+		var other: int = Grid.SIDES.find(named)
+		if other >= 0 and other != side:
+			ways.append(Vector3(Grid.OFFSETS[other].x, 0.0, -Grid.OFFSETS[other].y))
+	var widest: float = reach + PILE_WIDE if field != null else maxf(half, LANE) + STONE_SIZE.y * 2.0
+	var back: float = PILE_BACK
+	while back <= maxf(reach, PILE_BACK):
+		var across: float = 0.0
+		while across <= widest:
+			var at: Vector3 = whole * Vector3(hand * across, 0.0, -back)
+			var depth: float = field.depth_at(at.x, at.z) if field != null else -1.0
+			if field != null and depth < 0.0:
+				break
+			var flat := Vector3(at.x, 0.0, at.z)
+			var barred: bool = ways.any(func(way: Vector3) -> bool: return flat.dot(way) > 0.0 and flat.cross(way).length() < LANE + PILE_LEAST)
+			if across > LANE and depth <= STONE_SIZE.y + PILE_TOUCH and not barred:
+				spots.append(Vector3(hand * across, back, depth))
+			across += PILE_SPOT
+		back += PILE_SPOT
+	return spots
+
+## The spot nearest the way's mouth where a stone of `radius` lies against the wall, clear of the way and of the stones `taken` (across, back,
+## radius); INF where there is none.
+static func free_spot(spots: PackedVector3Array, radius: float, taken: PackedVector3Array) -> Vector3:
+	var best: Vector3 = Vector3.INF
+	var nearest: float = INF
+	for spot: Vector3 in spots:
+		var from_mouth: float = spot.x * spot.x + spot.y * spot.y
+		if from_mouth >= nearest or absf(spot.x) < LANE + radius:
+			continue
+		if spot.z >= 0.0 and (spot.z < radius * 0.85 or spot.z > radius + PILE_TOUCH):
+			continue
+		var clear: bool = true
+		for other: Vector3 in taken:
+			if Vector2(spot.x - other.x, spot.y - other.y).length() < (radius + other.z) * 0.8:
+				clear = false
+				break
+		if clear:
+			best = spot
+			nearest = from_mouth
+	return best
 
 static func pile_stone(view: MapRoomView, pile: Node3D, mesh: Mesh, at: Vector3, stretch: Vector3, colour: Variant,
 		rng: RandomNumberGenerator) -> void:
