@@ -204,7 +204,10 @@ func painted_until_seen_from_inside() -> void:
 		policy.visit("lane")
 		check(has_painted(map), "a door the street hides: the street does not show it")
 		policy.visit("home")
-		check(not has_painted(map), "whoever stood in the house knows its door")
+		check(has_painted(map), "a visit indoors leaves the street's painted door")
+		check(not names_of(walls_of(map)[0]).has("HouseTrade"), "and no door part beside it")
+		policy.learn("home", "north")
+		check(not has_painted(map), "found, the painted door goes")
 		check(names_of(walls_of(map)[0]).has("HouseTrade"), "and the found side has its part in the same step")
 
 func painted_until_seen_from_the_street() -> void:
