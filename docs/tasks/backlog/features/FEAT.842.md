@@ -92,3 +92,7 @@ Review 2 (Sonnet, high effort, on 884400a692): no design fault; hold until baked
 ## Submission, 2026-12-28
 
 Codex House kit asked this session to take the branch through the bake itself (board c5726ab0b377). Bake: not in nb4; stays out of the ~13:00 bake until the user accepts the inn's picture (010e106b68b2). Trial slot asked of Orga Small for one preview_bake with captures 1592 1594 1598 1602 581.
+
+## Trial, 2026-12-28 07:45
+
+nb4 landed; branch merged with main 6bd69ee953 @ 2f46d87372, gate to be run again on that tip. Trial asked of the laptop's House Kit session: probe/elven-village-trial-1228 @ e960e2072f, results to <storage>/topics/feat-842/trial/. On nb4's main test_model_stand_ins is red for three vale_ingrove models (main's own, not this branch).
