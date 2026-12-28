@@ -132,6 +132,7 @@ class UnderAWayThroughAGate(unittest.TestCase):
         self.assertAlmostEqual(parts[1][1], gate_top - over, places=2)
         self.assertAlmostEqual(parts[1][2], 4.15, places=2)
         self.assertEqual([parts[0][1], parts[2][1]], [-2.0, -2.0])
+        self.assertAlmostEqual(2.0 * (parts[1][0] - 2.0 * parts[0][0]), sk.bounds(self.GATE)[0], places=2)
 
     def test_a_way_hidden_from_either_face_leaves_the_wall_over_it_whole(self):
         for face in ("a", "b"):

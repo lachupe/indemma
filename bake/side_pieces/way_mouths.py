@@ -1,6 +1,7 @@
 """The mouth of a way that passes under a room a storey or a floor up (FIX.2030): the way's room meets that room's wall across the line, and the
 far room lies below it in its cell. Exits decide passage, so the higher room's wall starts at its own floor across the mouth and keeps its foot
-beside it. The way of a hidden exit cuts nothing: the wall stays plain. A wall whose foot clears a walker's HEADROOM over the way is no wall in
+beside it. Where the way's doorway piece (a gate) stands higher or wider than that, the mouth is the piece's full height and width. The way of
+an exit hidden from either face cuts nothing: the wall stays plain. A wall whose foot clears a walker's HEADROOM over the way is no wall in
 its mouth, nor is a course that ends within a SILL over the way's floor.
 The bake's header lists the sides so opened (`under_ways`), and no longer under `over_ways`, the walls left whole across a way (side_kits.lay())."""
 import copy
@@ -44,11 +45,14 @@ def cut(pieces, world, base, frame_rooms, edges_of):
             for key in sorted(k for k in pieces if own in k.split("|") and pieces[k]):
                 g = foot_course._frame(key, face, opposite)
                 low, high = foot_course._span(g, line)
-                middle, half = (low + high) / 2.0, sp.window_width(world.get("way_sides") or {}, e, near) / 2.0
+                wide, tall = _doorway(e)
+                middle, half = (low + high) / 2.0, max(sp.window_width(world.get("way_sides") or {}, e, near), wide) / 2.0
                 start, end = max(middle - half, 0.0), min(middle + half, g.L)
-                floor = float(frame_rooms[over][5])
-                way_floor = _height(frame_rooms[near]) - int(frame_rooms[over][4]) * LEVEL_HEIGHT
-                parts = [q for p in pieces[key] for q in _opened(g, p, start, end, floor, way_floor)]
+                base_of_over = int(frame_rooms[over][4]) * LEVEL_HEIGHT
+                way_floor = _height(frame_rooms[near]) - base_of_over
+                head = min(_height(frame_rooms[near]), _height(frame_rooms[far])) - base_of_over + tall if tall else way_floor
+                top = max(float(frame_rooms[over][5]), head)
+                parts = [q for p in pieces[key] for q in _opened(g, p, start, end, top, way_floor, max(way_floor + HEADROOM, head))]
                 if parts != pieces[key]:
                     pieces[key] = parts
                     done[key].add(e["key"])
@@ -61,14 +65,24 @@ def still_across(listed, cut_sides):
     return {side: ways for side, ways in left.items() if ways}
 
 
+def _doorway(e):
+    """(width, height) of the piece way `e`'s doorway stands in, (0, 0) where it names none."""
+    from bake.side_pieces import side_kits as sk
+    way = e.get("doorway") or {}
+    file = way.get("drawn") or way.get("file")
+    return sk.bounds(file)[:2] if file else (0.0, 0.0)
+
+
 def _exits(frame_rooms, edges_of):
-    """(room, side, edge, far) of every exit in sight from a room of the frame to another of its rooms."""
+    """(room, side, edge, far) of every exit in sight from a room of the frame to another of its rooms. An edge of one face (side_portals.one_face():
+    a way between two storeys of the frame is two of them) names its far room `across`."""
     for near in sorted(frame_rooms):
         for e in edges_of.get(near, ()):
             face = "a" if e.get("a") == near else "b"
-            far = e.get("b" if face == "a" else "a")
+            far = e.get("b" if face == "a" else "a") or e.get("across")
             side = e.get("dir_" + face)
-            hidden = (e.get("discovery") or {}).get("secret") or (e.get("door") or {}).get("secret")
+            found = e.get("discovery") or {}
+            hidden = any(found.get(n) for n in ("secret", "secret_a", "secret_b")) or (e.get("door") or {}).get("secret")
             if side in pw.SIDES and far in frame_rooms and not hidden and edge_way.is_way(e, face):
                 yield near, side, e, far
 
@@ -77,12 +91,12 @@ def _height(row):
     return int(row[4]) * LEVEL_HEIGHT + float(row[5])
 
 
-def _opened(g, p, start, end, floor, way_floor):
+def _opened(g, p, start, end, floor, way_floor, head):
     """`p` as it is, or, where it stands in the mouth (across [start, end] of the side, below `floor`, reaching over the way's floor and starting
-    under its HEADROOM), its parts: beside the mouth as it was, in it from `floor` up."""
+    under `head`), its parts: beside the mouth as it was, in it from `floor` up."""
     u = g.uv(p.x, p.y)[0]
     low, high = u - p.ar, u + p.ar
-    if p.z >= min(floor - FLUSH, way_floor + HEADROOM) or p.z + p.h <= way_floor + SILL or min(high, end) - max(low, start) <= FLUSH:
+    if p.z >= min(floor - FLUSH, head) or p.z + p.h <= way_floor + SILL or min(high, end) - max(low, start) <= FLUSH:
         return [p]
     parts = []
     for a, b, foot in ((low, start, p.z), (max(low, start), min(high, end), floor), (end, high, p.z)):
