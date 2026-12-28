@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "dwarven_hall_smoke"
 deep_check: "ceilings_smoke, ceiling_halls_smoke and post-bake hall and route views"
 implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "feat/ered-luin-1228"
 worktree: "mume3d-ered-1228"
 assignment: {"session": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "name": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "machine": "archalpha", "worktree": "mume3d-ered-1228", "branch": "feat/ered-luin-1228", "started": "2026-12-28T01:46:34Z"}
