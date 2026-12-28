@@ -592,6 +592,32 @@ func drawn_picture() -> Image:
 
 ## One view spec (name:room:camera:bearing:pitch:size[:toward@share]): the goto, the camera
 ## and the shot, so a view list moves over unchanged.
+var _rock: Node3D
+
+func stand_rock(name: String) -> void:
+	if _rock != null:
+		_rock.free()
+		_rock = null
+	if not app.window.views.has("8930"):
+		print("ROCK: 8930 is not drawn")
+		return
+	var state := GLTFState.new()
+	var document := GLTFDocument.new()
+	var got: Error = document.append_from_file("/workspace/inputs/carrock/carrock.glb", state)
+	if got != OK:
+		print("ROCK: ", got)
+		return
+	_rock = document.generate_scene(state) as Node3D
+	tree.root.add_child(_rock)
+	var full: bool = name.begins_with("full")
+	var wide: float = 29.85 if full else 15.3
+	var up: float = 31.7
+	var turned := Basis(Vector3.UP, PI * 0.5) * Basis.from_scale(Vector3(wide, up, wide))
+	var here: Vector3 = app.window.views["8930"].global_position
+	var middle := here + Vector3(-6.0 if full else 0.5, -1.5 + 0.4016 * up, 7.0)
+	_rock.global_transform = Transform3D(turned, middle)
+	print("ROCK: %s at %s, room %s" % [name, middle, here])
+
 func _view(args: PackedStringArray, reply: Dictionary) -> String:
 	if args.is_empty():
 		return "#view needs name:room:camera..."
@@ -604,6 +630,7 @@ func _view(args: PackedStringArray, reply: Dictionary) -> String:
 	var error: String = await _goto(goto)
 	if not error.is_empty():
 		return error
+	stand_rock(parts[0])
 	var camera: String = parts[2] if parts.size() > 2 else "eyes"
 	var cam: PackedStringArray = [camera]
 	match camera:
