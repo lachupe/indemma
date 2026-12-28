@@ -116,7 +116,7 @@ A gate is always an opening in a block or a wall, and a hidden way is never draw
 | `old-watchtower` | 4,188, 2,592, 880 |
 | `ranger-house` | 10,336, 6,616, 568 |
 | `lone-lands-walls`, `-keep`, `-yard` | 55,882, 28,964, 9,080 together |
-| `river-fort` | 13,292, 6,940, 2,504 |
+| `river-fort` | 14,012, 7,324, 2,708 |
 | `rohan-watchtower` | 12,684, 6,756, 1,408 |
 | `isen-eyot-forts` | 8,388, 2,596, 1,216 |
 | `white-tower` | 8,756, 5,726, 2,886 |
