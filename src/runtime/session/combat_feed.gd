@@ -25,6 +25,7 @@ signal backstab(event: Dictionary)
 signal condition(event: Dictionary)
 signal death(event: Dictionary)
 signal cast(event: Dictionary)
+signal stored(phase: String, spell: String)
 signal self_changed(event: Dictionary)
 
 # The signals above keep the meaning CombatDirector was written for: `refused` is only the
@@ -113,7 +114,7 @@ signal affect(who: String, effect: String, phase: String, event: Dictionary)
 
 ## The lasting effects MMapper names in an `affect` event's detail (spec, MMapper.Combat.Event).
 const AFFECTS: PackedStringArray = ["armour", "shield", "sanctuary", "bless", "strength",
-	"breath of briskness", "shroud", "sense life", "heal"]
+	"breath of briskness", "shroud", "sense life", "heal", "charm"]
 ## The harmful states a `condition` event can land, whose end comes as an `affect` down.
 const HARMS: PackedStringArray = ["blind", "poisoned", "bleeding", "entangled"]
 ## The reasons of a `refused` event that refuse an attack, not a move (spec, MMapper.Combat.Event).
@@ -218,6 +219,9 @@ func receive(_package: String, payload: Variant) -> void:
 			death.emit(event)
 			if is_you(actor):
 				you_died.emit(event)
+		Protocol.COMBAT_KIND_STORED:
+			if is_you(actor) and phase in ["up", "down", "broken"]:
+				stored.emit(phase, TypedRead.text(event, "detail"))
 		Protocol.COMBAT_KIND_CAST:
 			match phase:
 				"refused":

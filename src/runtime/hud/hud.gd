@@ -300,6 +300,7 @@ func _ready() -> void:
 		queue_layout())
 	status_corner.stat.minimum_size_changed.connect(queue_layout)
 	peeks.add(status_corner.stat.peek())
+	peeks.add(status_corner.stat.timer_peek())
 	status_corner.stat.bind(null, stats.press_stat, effects)
 	for cell: Button in stats.figure_cells.values():
 		cell.button_down.connect(func() -> void: peeks.watch_button("stat", cell))
@@ -828,6 +829,7 @@ func bind_bars(targets: TargetState, vitals: CharVitals, sheet: CharSheet, char_
 		group_state: GroupState, send: Callable, session_gate: SessionGate, quiet: QuietRead = null) -> void:
 	target.bind(targets, send, session_gate, group_state)
 	marker.bind(targets)
+	group.timer_sheet = sheet
 	group.bind_fight(targets)
 	if not group.assist_requested.is_connected(target.request_assist):
 		group.assist_requested.connect(target.request_assist)

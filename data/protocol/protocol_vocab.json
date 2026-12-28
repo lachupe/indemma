@@ -734,6 +734,10 @@
    {
     "name": "RIDE",
     "wire": "ride"
+   },
+   {
+    "name": "STORED",
+    "wire": "stored"
    }
   ],
   "CombatPhaseEnum": [

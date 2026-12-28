@@ -132,6 +132,8 @@ func run() -> void:
 	place(corner, Rect2(800.0, 300.0, 400.0, 500.0))
 	check(corner_rects(corner) == before, "the corner's rows stand where they stood, again")
 
+	timer_checks(hud, sheet, stat)
+	check(asked[0] == 4, "the timer peek never sends a stat request")
 	for hold: HeldKeys.Hold in held.take_all():
 		hold.finish(true)
 	# The rows shown again queue the HUD's layout (their visibility changed): let it run before the grip goes.
@@ -144,3 +146,48 @@ func run() -> void:
 		print("PASS: the stat peek asks once, shows MUME's stat with the effects' icons, keeps 3 s, goes on the release or"
 			+ " the timeout, and gives the corner its rows back where they stood")
 	end_test(1 if failed else 0)
+
+func timer_checks(hud: Hud, sheet: CharSheet, stat: StatPeek) -> void:
+	var feed := CombatFeed.new()
+	var group := GroupState.new()
+	var room := RoomChars.new()
+	var timers: SpellTimers = sheet.timers
+	timers.clock = SessionClock.frozen_at(100.0)
+	timers.watch(feed, group, room)
+	sheet.affects.clock = timers.clock.seconds
+	hud.effects.bind(sheet.affects, null, Callable(), null)
+	sheet.affects.take_package({"affects": [{"name": "shield", "source": "line", "since": 100.0}]})
+	group.apply_add({"id": 9, "name": "Khadir", "type": "pc", "sanctuary": true})
+	check(timers.sanctuary(9, 270) == "active", "a flag alone cannot date sanctuary")
+	feed.receive(Protocol.MMAPPER_COMBAT_EVENT, {"kind": "affect", "phase": "up", "detail": "sanctuary", "actor": "Khadir"})
+	feed.receive(Protocol.MMAPPER_COMBAT_EVENT, {"kind": "condition", "detail": "blind", "actor": "an orc"})
+	feed.receive(Protocol.MMAPPER_COMBAT_EVENT, {"kind": "affect", "detail": "charm", "phase": "up", "actor": "a wolf"})
+	feed.receive(Protocol.MMAPPER_COMBAT_EVENT, {"kind": "stored", "phase": "up", "actor": "you", "detail": "fireball"})
+	check(hud.peeks.watch("timers", null).is_empty() and stat.showing, "timers open locally")
+	timers.clock.advance(15.0)
+	stat.update_timers()
+	check("Shield  ~25:45" in stat.extra.text and "Khadir  ~4:15" in stat.extra.text and "orc  ~1:15" in stat.extra.text,
+		"personal and other estimates move together: " + stat.extra.text)
+	check("fireball  ~89:45" in stat.extra.text and "wolf  0:15 elapsed" in stat.extra.text, "store decays and charm counts up")
+	group.apply_update({"id": 9, "sanctuary": false})
+	check(timers.sanctuary(9, 270).is_empty(), "group evidence ends the timer")
+	timers.clock.advance(76)
+	stat.update_timers()
+	check("orc" not in stat.extra.text, "blind estimate expires")
+	sheet.receive(Protocol.MMAPPER_CHAR_STAT, {"complete": false, "affects": []})
+	check(timers.stored.size() == 1, "cut stat cannot discard a stored spell")
+	timers.on_store("up", "fireball")
+	timers.on_store("up", "shield")
+	feed.receive(Protocol.MMAPPER_COMBAT_EVENT, {"kind": "cast", "phase": "started", "effect": "stored", "actor": "you", "detail": "fireball"})
+	check(timers.stored.size() == 2 and timers.stored[0].at == 100.0, "recall consumes the newest matching copy")
+	timers.on_store("down", "")
+	check(timers.stored.size() == 1 and timers.stored[0].name == "shield", "decay takes the oldest")
+	sheet.receive(Protocol.MMAPPER_CHAR_STAT, {"affects": ["stored spell armour"]})
+	check(timers.stored.size() == 1 and timers.stored[0].at < 0, "late stat restores the spell without inventing a start")
+	hud.peeks.tick(StatPeek.TIMEOUT_SHOW + 1)
+	check(not stat.showing, "timer view closes at timeout")
+	sheet.clear()
+	check(timers.others(270).is_empty(), "character reset clears spell history")
+	feed.free()
+	group.free()
+	room.free()
