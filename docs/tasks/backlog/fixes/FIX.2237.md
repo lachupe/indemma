@@ -6,42 +6,30 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A question never goes out while another reply is due, and no window says it asks when nothing is asked"}
+topic_plan: "self"
+fast_check: "wave4_dialogs_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2237 — Lookup windows: three rare ways a question or its Asking line goes wrong
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: left over by the independent review of FEAT.877 on 2026-12-29 (findings A, C and E of its later rounds); no words of the user.
+Outcome: a question from the lower right tools is never sent while another reply is due, and "Asking MUME…" never stays once nothing is asked.
+Depends on: FEAT.877 landed.
+Constraints: ADR 0433 (one lookup window, a background window); the client adds no new reader of MUME's text.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Weather closed before its answer and News opened afterwards: the news window does not say that it asks. The same when no reply comes within the 5 seconds of `REPLY_WAIT`.
+- Who, a bare prompt, the window closed, Where: `where` is sent only after the Who reply (`SkillIntelState.dismissed` clears the mode today).
+- A key bound to the Whois menu entry's own line (`TextDialogs.WHOIS_PROMPT`) waits its turn as the button does.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+wave4_dialogs_smoke, one case for each line above; landing gate.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+All three were found by reading, none was reproduced. The second and third behave the same on main before FEAT.877.
