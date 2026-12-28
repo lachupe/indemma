@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "the button beside the smileys opens stand, rest and sleep; the avatar no longer does"}
 topic_plan: "self"
 fast_check: "unit frame and console smokes"
 deep_check: "landing gate and pictures"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "feat/875-posture-button-1228"
+worktree: "mume3d-bf-1782"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "feat/875-posture-button-1228", "started": "2026-12-28T16:57:31Z"}
 ---
 
 # FEAT.875 — Posture menu (stand, rest, sleep) moves from the avatar to a button beside the smileys on the command line
