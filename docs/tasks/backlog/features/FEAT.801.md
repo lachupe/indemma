@@ -11,12 +11,12 @@ verification: {"scenario": "Maps and Weather in the toolbox column open their vi
 topic_plan: "self"
 fast_check: "wave4_dialogs_smoke, menu_smoke"
 deep_check: "landing gate"
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs", "Live-session-bugs"]
 landed: "2a18ca6d1377 2026-12-28"
 landed_work: "2a18ca6d1377"
-review: {"reviewer": "hardening-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "47e3b9612a46", "verdict": "land", "check": ["info_window_smoke", "protocol_decoder_smoke", "net_fuzz_smoke", "indemma-libs:TestCommandFlow"], "remaining": "lands with the library pin; weather and maps buttons by Hardening tickets; the user's look at the card", "source": "<storage>/readings/hardening-five-1227/review-801.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "landed": "2a18ca6d1377 2026-12-28"}
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs", "Live-session-bugs"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "1b3a1ecfb6bd", "verdict": "land", "check": ["info_window_smoke"], "remaining": "the user's look at the whois card", "source": "storage/topics/bugfixing-1224b/review-independent-112.md", "landed": "2a18ca6d1377 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 stage: "live"
-stage_note: "Missing to close: the rest of the work: lands with the library pin; weather and maps buttons by Hardening tickets; the user's look at the card; a review of what landed (1 commit(s) with changes after the judged 47e3b9612a46) \u00b7 planned: scenario \u00b7 Maps and Weather in the toolbox column open their view with MUME's reply; whois shown in a structured card"
+stage_note: "Missing to close: the rest of the work: the user's look at the whois card \u00b7 planned: scenario \u00b7 Maps and Weather in the toolbox column open their view with MUME's reply; whois shown in a structured card"
 ---
 
 # FEAT.801 — World / Intel dialog (HUD button: Who/Whois, Where, global & darkness maps, Weather, Quests & Achievements, Field Intel)
@@ -84,3 +84,15 @@ The World button of this ticket is replaced by the button column of FEAT.832 (th
 - remaining: lands with the library pin; weather and maps buttons by Hardening tickets; the user's look at the card
 - source: <storage>/readings/hardening-five-1227/review-801.md
 - recorded_by: 1d3cc1f5-008d-4257-be83-b46dd4ebb562
+
+## Independent review 2026-12-28 · 1b3a1ecfb6bd · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 1b3a1ecfb6bd
+- verdict: land
+- check: info_window_smoke
+- remaining: the user's look at the whois card
+- source: storage/topics/bugfixing-1224b/review-independent-112.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
