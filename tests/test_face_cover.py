@@ -295,7 +295,8 @@ class TheGapInTheTownRing(unittest.TestCase):
         faces = {"b": {"room": "2", "dir": "south", "covered": True, "secret": True, "window": {"at": [0.0, -8.0]}}}
         answers = {"b": {"wall": "course:fence", "cover": dict(self.COURSE)}}
         info = {"row": {"cover_wall": dict(self.RUN)}, "off_middle": off_middle, "geo": self.geo()}
-        return side_pieces.gap_covers(faces, answers, {"2:south|": info}), answers["b"]["cover"]
+        side_pieces.gap_covers(faces, answers, {"2:south|": info})
+        return answers["b"]["cover"]
 
     def covers(self, secret=True, off_middle=0.0, run=None, ends=((0.0, 0.0), (16.0, 0.0))):
         g = self.geo(ends)
@@ -308,7 +309,6 @@ class TheGapInTheTownRing(unittest.TestCase):
                 "plan": {"2:south|": {"gate": True, "kind": "palisade", "gate_cover": {"cover": dict(run or self.RUN), "off_middle": off_middle}}}}
         result = {"pieces": {}, "geos": {"ring:town/2#0": g}, "sides": {}, "ring": ring}
         answers, _, _ = side_pieces.face_walls(result, [], {self.KEY: row}, {})
-        self.unfit = result.get("unfit_covers", [])
         return {f: answers[self.KEY]["faces"][f]["cover"] for f in "ab"}
 
     def test_the_face_in_the_rings_frame_is_closed_by_the_run(self):
@@ -320,25 +320,36 @@ class TheGapInTheTownRing(unittest.TestCase):
         self.assertEqual(self.covers(secret=False), {"a": None, "b": None})
 
     def test_a_face_with_a_course_of_its_own_keeps_it_in_front_and_the_run_behind(self):
-        unfit, cover = self.beside_a_course()
-        self.assertEqual(unfit, [])
+        cover = self.beside_a_course()
         self.assertEqual(cover, dict(self.COURSE, behind=dict(self.RUN, of="ring", turned=False, span=[2.0, 2.44])))
         self.assertTrue(way_records.cover_ok(cover, "course:fence"))
 
     def test_only_a_run_of_the_ring_stands_behind_a_course(self):
-        _, cover = self.beside_a_course()
+        cover = self.beside_a_course()
         for bad in (dict(cover, behind=dict(self.COURSE)), dict(cover, behind=dict(cover["behind"], scale=0.0)),
                     dict(cover["behind"], behind=dict(cover["behind"]))):
             self.assertFalse(way_records.cover_ok(bad, "course:fence"), bad)
 
-    def test_a_run_that_does_not_fit_stands_behind_no_course_and_is_listed(self):
-        unfit, cover = self.beside_a_course(off_middle=1.0)
-        self.assertEqual(cover, dict(self.COURSE))
-        self.assertEqual(unfit, ["2:south: the ring's gap is 1.00 off the way's window"])
+    def test_a_hidden_face_in_the_rings_gap_is_closed_whatever_it_would_have_worn(self):
+        words = way_records.MADE_LEAVES + way_records.OWN_STANDING + ("growth", "cloth", "curtain", "none", "")
+        worn = [None, {"of": "kit", "family": "stone", "kit": "city", "reach": [0.0, 0.0]}] + [{"of": "leaf", "word": word} for word in words]
+        walls = ("none", "kit", "course:city", "model:inn", "land")
+        cases = [(wall, own) for wall in walls for own in worn] + [("course:fence", dict(self.COURSE))]
+        faces = {"b": {"room": "2", "dir": "south", "covered": True, "secret": True, "window": {"at": [0.0, -8.0]}}}
+        open_to_sight = []
+        for wall, own in cases:
+            answers = {"b": {"wall": wall, "cover": own and dict(own)}}
+            side_pieces.gap_covers(faces, answers, {"2:south|": {"row": {"cover_wall": dict(self.RUN)}, "off_middle": 0.0, "geo": self.geo()}})
+            cover = answers["b"]["cover"] or {}
+            closing = cover.get("behind") if cover.get("of") == "course" else cover
+            if not (closing and closing.get("of") == "ring" and way_records.cover_ok(cover, wall)):
+                open_to_sight.append((wall, own))
+        self.assertEqual(open_to_sight, [])
 
-    def test_a_run_that_does_not_fit_the_window_keeps_the_old_cover_and_is_listed(self):
-        self.assertEqual(self.covers(off_middle=1.0)["b"], {"of": "leaf", "word": ""})
-        self.assertEqual(self.unfit, ["2:south: the ring's gap is 1.00 off the way's window"])
+    def test_a_run_that_does_not_fit_the_window_stops_the_bake(self):
+        for close in (lambda: self.beside_a_course(off_middle=1.0), lambda: self.covers(off_middle=1.0)):
+            with self.assertRaisesRegex(ValueError, "2:south: the ring's gap is 1.00 off the way's window"):
+                close()
 
     def test_a_leaning_runs_rise_is_turned_to_the_faces_own_hand(self):
         run = dict(self.RUN, rise=0.3)
