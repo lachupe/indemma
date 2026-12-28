@@ -107,6 +107,22 @@ def placed_wall_points(item, room, points, rise, height):
     return oriented @ np.array([across, [0., 1., 0.], normal]) * scale + pos
 
 
+def canonical_mesh(blob):
+    """Treat platform rounding around zero in positions and normals as zero, preserving all other bytes."""
+    doc, buffer = glb_share_picture.read(blob)
+    result = bytearray(blob)
+    for mesh in doc["meshes"]:
+        for primitive in mesh["primitives"]:
+            for attribute in ("POSITION", "NORMAL"):
+                accessor = doc["accessors"][primitive["attributes"][attribute]]
+                view = doc["bufferViews"][accessor["bufferView"]]
+                start = len(blob) - len(buffer) + view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
+                vectors = np.ndarray((accessor["count"], 3), dtype="<f4", buffer=result, offset=start,
+                                     strides=(view.get("byteStride", 12), 4))
+                vectors[np.abs(vectors) < 1e-12] = 0.
+    return result
+
+
 INTO_ROOM = {"north": [0., 0., 1.], "south": [0., 0., -1.], "east": [-1., 0., 0.], "west": [1., 0., 0.]}
 
 
@@ -147,7 +163,7 @@ class RivendellInteriors(unittest.TestCase):
             art.generate(Path(folder))
             for name in names:
                 row, path = installed(name)
-                self.assertEqual(path.read_bytes(), (Path(folder) / path.name).read_bytes())
+                self.assertEqual(canonical_mesh(path.read_bytes()), canonical_mesh((Path(folder) / path.name).read_bytes()), name)
                 mesh = part_mesh.read(path)
                 self.assertEqual(part_mesh.open_edges(mesh), 0)
                 self.assertEqual(part_mesh.turned_away(mesh), 0)
