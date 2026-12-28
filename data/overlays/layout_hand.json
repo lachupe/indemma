@@ -1843,6 +1843,7 @@
 		},
 		"mume:10942769": {
 			"local": {"at": [390.0, -28.0, -2.0], "evidence": "8037 Entrance to the Last Homely Home 2 cells west: the user, 2026-11-16: \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [392.0, -28.0, -2.0]},
+			"place": {"exit:up": {"at": [-3.0, 4.3], "facing": 180.0, "size": [2.4, 5.6]}},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.786 (the user, 2026-11-14, at the Entrance to the Last Homely Home 8037; the size its position's evidence gives (tools/place_by_hand.py, hand-20261115-rivendell)", "in": "local", "origin": "hand"}
 		},
 		"mume:10944733": {
@@ -2911,6 +2912,10 @@
 		},
 		"mume:12052673": {
 			"local": {"at": [390.0, -27.5, -1.0], "evidence": "8050 Stairway 2 cells west: the user, 2026-11-16: \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [392.0, -28.0, -1.0]},
+			"place": {
+				"exit:down": {"at": [-3.0, -1.85], "facing": 180.0, "size": [2.4, 5.6]},
+				"exit:up": {"at": [3.0, -1.85], "facing": 0.0, "size": [2.4, 5.6]}
+			},
 			"size": {"cells": [1.0, 2.0], "evidence": "8050 Stairway 2 cells west; the size its position's evidence gives (tools/place_by_hand.py, mapedit854-rivendell-shift)", "in": "local", "origin": "hand"},
 			"wall_kit": "rivendell_wall"
 		},
@@ -14246,9 +14251,10 @@
 			"note": "from ways reading S32 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:9288971": {
-			"note": "Observatory 8058: \"the ceiling is formed into a dome of a glassy material which is impossible to break, yet perfectly clear to gaze through\", the stars \"come into full view\"",
-			"roof_state": "unknown",
 			"local": {"at": [390.5, -27.5, 0.0], "evidence": "8058 Observatory: own place 391, -14 (a miniature entered by the way up from 8050), 1x1 -> 389.5, -28.5, 2x2 (cells x, y south-west corner, width x depth). A room of the town over the Stairway 8050, the Guest Rooms 8046 and the Grand Hallway 111247. \"takes up most of the top floor of the house\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (set 2, Observatory)) (tools/place_by_hand.py, rivendell-plan-2-observatory)", "origin": "hand", "space": "space:rivendell-2", "was": [392.0, -28.0, 0.0]},
+			"note": "Observatory 8058: \"the ceiling is formed into a dome of a glassy material which is impossible to break, yet perfectly clear to gaze through\", the stars \"come into full view\"",
+			"place": {"exit:down": {"at": [-2.5, -1.85], "facing": 0.0, "size": [2.4, 5.6]}},
+			"roof_state": "unknown",
 			"size": {"cells": [2.0, 2.0], "evidence": "8058 Observatory; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-2-observatory)", "in": "local", "origin": "hand"}
 		},
 		"mume:9289724": {
