@@ -102,6 +102,7 @@ func walls(tooltip: PropTooltip, camera: Camera3D, world: Node3D) -> void:
 		thing.global_position = case[1]
 		camera.look_at(case[1])
 		tooltip.panel.visible = false
+		tooltip.last_mouse = Vector2(-1.0, -1.0)
 		for i: int in range(3):
 			await process_frame
 			tooltip.update(camera, views, catalogue, null)
