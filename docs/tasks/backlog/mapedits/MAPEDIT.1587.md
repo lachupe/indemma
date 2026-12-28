@@ -10,11 +10,12 @@ verification: {"visual": "Inspect 104152 to 104122, 8002 to 7999, 8044 to 8003 a
 topic_plan: "self"
 fast_check: "kit_stair_smoke"
 deep_check: "Inspect approaches after bake"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 stage: "in-progress"
 branch: "mapedit/rv-outdoor-28"
 worktree: "mume3d-rv-outdoor-28"
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-outdoor-28", "branch": "mapedit/rv-outdoor-28", "started": "2026-12-28T22:01:56Z"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+review: {"reviewer": "ledgefirst, ledgefresh28b and benchfresh", "model": "Codex", "day": "2026-12-28", "sha": "838ee67b76b5", "verdict": "land", "check": ["kit_stair_smoke"], "remaining": "Inspect both approaches to three routes, stair finish, rail and west home door after bake. Stacked-only probe flags 104152 up, town rules pass.", "source": "storage/topics/rv-outdoor-28/first.md, fresh.md and bench.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # MAPEDIT.1587 — Rivendell — fit the Bruinen terrace stair and two pine climbs beside the paths
@@ -34,3 +35,15 @@ Capture rooms: 104152, 104122, 8002, 7999, 8044, 8003 after bake. Check geometry
 
 ## Edit and acceptance
 Work in space:rivendell-2 on the combined stair tip. Evidence in storage/topics/rv-outdoor-28. Preserve the earlier handover.
+
+## Independent review 2026-12-28 · 838ee67b76b5 · ledgefirst, ledgefresh28b and benchfresh
+
+- reviewer: ledgefirst, ledgefresh28b and benchfresh
+- model: Codex
+- day: 2026-12-28
+- sha: 838ee67b76b5
+- verdict: land
+- check: kit_stair_smoke
+- remaining: Inspect both approaches to three routes, stair finish, rail and west home door after bake. Stacked-only probe flags 104152 up, town rules pass.
+- source: storage/topics/rv-outdoor-28/first.md, fresh.md and bench.md
+- recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
