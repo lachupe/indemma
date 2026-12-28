@@ -76,3 +76,7 @@ Blockers / unverified: <explicit, or none>
 ## After the nb4 bake: 116613 good, 101335 south wrong (2026-12-28)
 
 Pictures storage/bugfix-1226/after-nb4-pics. 116613 north: the hole over the door is closed. 105227 west, 111188 east: door at the floor. 101335 south (Vineyards, portal to 104099): FAULT of this fix: the opening stands in the upper course, boards close it at the ground. with_crossing() lifts a one-faced doorway to walk_line.crossing(), which reads the room's flat record floor 9.645, while the road lies on land that slopes down there.
+
+## Second cause: 105227's floor (2026-12-28)
+
+The review (bugfix-1226/2034-hillside-review.md) found the garden path 105227 is a stated ramp but drawn level: RoomFloor.own_ground() dropped the ground record of a realised room. Cured on the branch; needs room tiles (8t) baked with step 7s. Left: the two indoor hillside rooms 104156, 111190 are drawn level while their doors take the slope, under 0.02 apart today.
