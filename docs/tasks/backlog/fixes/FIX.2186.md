@@ -76,3 +76,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 28 Dec: review 121 HOLD on 2078675274: after a visit inside, a covered unfound door gets its lamp back. Back to the worker: ask the street face's own rule, turn the smoke case round.
+
+## Decisions and evidence
+
+28 Dec: the fault of review 121 is cured on fix/2186-open-ways-1228 @ 716e0408e5 (asks HouseDoor.kept_from; smoke red before, 4 of 4 green after, worker's runs). With the reviewer (123). Lead: HouseDoor.drawn_face asks side_concealed too; being proved on fix/drawn-face-kept-1228.
