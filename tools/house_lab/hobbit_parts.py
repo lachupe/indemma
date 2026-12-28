@@ -328,7 +328,7 @@ def loaf(block, openings, turf, level=NEAR):
     waves = [(lot.uniform(0.6, 1.7), lot.uniform(0.6, 1.7), lot.uniform(0.0, 6.0)) for _ in range(4)]
     made = Solid("body", smooth=62.0 if turf else 50.0)
     arc = {NEAR: 5, MIDDLE: 3, FAR: 3}[level]
-    least = {NEAR: 2.8, MIDDLE: 3.4, FAR: 5.0}[level]
+    least = 2.8 if level == NEAR else 8.0
     doors = any(name.startswith("door") for name, _, _ in block.get("front", []))
     each = [max(1, math.ceil(2 * (half - block["corner"]) / gap)) for half, gap in zip((block["half"][1], block["half"][0]) * 2, (least, least, least, min(least, {NEAR: 0.9, FAR: 1.0}.get(level, 1.8)) if doors else least), strict=True)]
     slope = math.hypot(deep, rise)
@@ -364,14 +364,15 @@ def loaf(block, openings, turf, level=NEAR):
 
     under = [ring(OVERHANG + 0.22, 0.0, 0.5, shade=0.45), *([] if coarse else [ring(0.24, 0.0, THICK + 0.13, shade=0.5)]), ring(0.05, 0.0, THICK * 0.8, shade=0.62), ring(0.0, 0.0, THICK * 0.4, shade=0.8)]
     over = [ring(0.09, 0.0, -0.02, shade=0.98)]
-    courses = {NEAR: round(slope / (COURSE if not turf else 0.9)), MIDDLE: 3, FAR: 2}[level]
+    laid = not turf and level != FAR
+    courses = round(slope / COURSE) if laid else {NEAR: round(slope / 0.9), MIDDLE: 3, FAR: 2}[level]
     for k in range(1, courses):
         inset = deep * k / courses
-        if turf or level != NEAR:
-            over.append(ring(inset, 0.0, shade=1.0 if turf else 0.93))
-        else:
+        if laid:
             over.append(ring(inset - 0.035, 0.0, shade=0.7))
             over.append(ring(inset, 0.075, shade=1.0))
+        else:
+            over.append(ring(inset, 0.0, shade=1.0 if turf else 0.93))
     over.append(ring(deep, 0.0))
     made.loft([*under, *over])
     made.over, made.rim = over, over[0]
