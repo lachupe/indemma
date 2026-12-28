@@ -375,7 +375,7 @@ func outside_callers_after_a_visit_inside() -> void:
 func inside_callers_after_a_visit_outside() -> void:
 	var row := way_row("covered", "")
 	var map := town(row, 3)
-	BakedFixture.room_rows(map, {"home": {"sky": BakedRooms.UNDERGROUND}, "lane": {"sky": BakedRooms.ROOFED}, "yard": {"sky": BakedRooms.ROOFED}})
+	BakedFixture.room_rows(map, {"home": {"sky": BakedRooms.UNDERGROUND}, "lane": {"sky": BakedRooms.ROOFED, "look_sky": BakedRooms.ROOFED}, "yard": {"sky": BakedRooms.ROOFED}})
 	map.layout.frames.frame_of["lane"] = &"valley"
 	var facts := {"room": "home", "way": row, "runs": [1], "shut_runs": [2]}
 	var north := Grid.SIDES.find("north")
