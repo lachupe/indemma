@@ -1,7 +1,7 @@
 ---
 id: "FIX.1790"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,9 +13,8 @@ deep_check: "hung_ways_smoke"
 landed: "e125720fada7 2026-12-27"
 landed_work: "8d8984495c88"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "e125720fad", "verdict": "land", "check": ["hung_rock_smoke"], "remaining": "picture of 118520 south", "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "e125720fada7 2026-12-27", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: picture of 118520 south; a review of what landed (48 commit(s) with changes after the judged e125720fad)"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "57462a6cf268", "verdict": "land", "check": ["hung_rock_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-105.md", "landed": "e125720fada7 2026-12-27", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1790 — Hung torches sit on the room's flat wall plane, so the drawn cave rock can cover the flame: 118520 south
@@ -116,3 +115,14 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 - 2026-12-28, pictures of main deb2541994, looked at by the Bugfixing main session: holds. 118520: the torch's flame stands free before the rock (storage/rented/results/probe-look-nb4c-1228-1228-095540-670942/pics/1790_118520.png).
+
+## Independent review 2026-12-28 · 57462a6cf268 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 57462a6cf268
+- verdict: land
+- check: hung_rock_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-105.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
