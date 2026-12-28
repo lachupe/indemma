@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A death trap exit asks before a left click walks it"}
+topic_plan: "self"
+fast_check: "room_rows_smoke, room_card_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2166 — One click on an exit marked as a death trap walks straight in
