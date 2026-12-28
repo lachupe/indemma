@@ -39,7 +39,8 @@ has an exit.
 the way is not found ("leaf" in a building's doorway, "bark" on a tree, "rubble" in a broken wall), and `opening` {width, height, sill, x, z}
 where the front elevation measures a doorway let into the wall (measure_opening()): x its middle across the face, sill over the model's foot,
 z the depth the mouth's edge stands back to (the EDGE_BACK percentile of the front surface
-around the hollow), in the model's file units. A tree row is a natural thing: PortalIcon lights no lamp at it (WayCover).
+around the hollow, leaving out
+what is seen behind the model's middle), in the model's file units. A tree row is a natural thing: PortalIcon lights no lamp at it (WayCover).
 A "bark" model with such an opening also has a row in data/model_skins.json (tools/model_skins.py): the trunk closed over its hollow, which
 WayCover draws instead of boards. This tool writes and checks both tables.
 
@@ -187,7 +188,7 @@ def hollow(tris, deep=DOORWAY_DEEPS[0]):
     mask = np.zeros(z.shape, bool)
     mask[cells[:, 0], cells[:, 1]] = True
     (y0, _x0), (y1, _x1) = cells.min(0), cells.max(0)
-    edge = (window(mask.astype(float), 1, np.max, 0.0) > 0) & ~mask & (z > lo[2])
+    edge = (window(mask.astype(float), 1, np.max, 0.0) > 0) & ~mask & (z > lo[2] + size[2] / 2.0)
     edge[:y0] = False
     record["z"] = float(np.percentile(z[edge], EDGE_BACK))
     runs = mask[y0:y1 + 1].sum(1) * cell
