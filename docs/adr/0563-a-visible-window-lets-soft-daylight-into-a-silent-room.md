@@ -38,7 +38,8 @@ coordinator ruled two points the user was not asked:
 
 ## Amendment 2026-12-28: stated daylight is never dimmer than a window
 
-Decided by: the Bugfixing session (the coordinator); the user sees the pictures before it lands. Ticket: FIX.2126.
+Decided by: the user, 2026-12-28, asked with the pictures whether a visible window or a described light should brighten a room the game
+keeps too dim: "would be great". Proposed by the Bugfixing session. Ticket: FIX.2126.
 
 Changed: the first ruling above let a room with a window be lit more strongly inside than a room whose words call it
 sunlit. In an instanced frame a room with daylight from its words or from an open roof now takes at least the window
