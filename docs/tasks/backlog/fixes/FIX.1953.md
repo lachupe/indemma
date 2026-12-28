@@ -13,7 +13,7 @@ deep_check: "pictures"
 landed: "e98516c1f13c 2026-12-28"
 landed_work: "d67747a9cbe6"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "6bd69ee95379", "verdict": "land", "check": ["cliff_face_smoke"], "remaining": "the picture of Fornost's cliff by day", "source": "storage/topics/bugfixing-1224b/review-independent-102.md", "landed": "e98516c1f13c 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "6bd69ee95379", "verdict": "land", "check": ["frame_land_made_up_smoke"], "remaining": "the picture of Fornost's cliff by day", "source": "storage/topics/bugfixing-1224b/review-independent-102.md", "landed": "e98516c1f13c 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 stage: "live"
 stage_note: "Missing to close: the rest of the work: the picture of Fornost's cliff by day \u00b7 planned: scenario \u00b7 Fornost's cliff reads as rock by day with an even slope edge, by picture"
 ---
@@ -83,6 +83,18 @@ Nearly black is only shade: the face is rock with the right ground average; the 
 - sha: 6bd69ee95379
 - verdict: land
 - check: cliff_face_smoke
+- remaining: the picture of Fornost's cliff by day
+- source: storage/topics/bugfixing-1224b/review-independent-102.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-28 · 6bd69ee95379 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 6bd69ee95379
+- verdict: land
+- check: frame_land_made_up_smoke
 - remaining: the picture of Fornost's cliff by day
 - source: storage/topics/bugfixing-1224b/review-independent-102.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
