@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the listed sides draw by their near words"}
+topic_plan: "self"
+fast_check: "test_side_compose.py, red first"
+deep_check: "landing gate"
 ---
 
 # FIX.2144 — A hedge or wall named as far off is drawn on the room's own side, and 'eastward' is not read as a side
