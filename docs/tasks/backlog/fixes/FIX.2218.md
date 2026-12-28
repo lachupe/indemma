@@ -38,3 +38,7 @@ Replay the transition in storage/topics/elven-stairs-28/shot.txt in the next rel
 ## Handoff / resume
 
 Open. Distinct from the room stair meshes. Do not start a parallel capture.
+
+### Budget checkpoint, 28 December 2026
+
+Keep this out of the landing package at 259ba8389f. That tip passed and was handed to Bake independently. Local draft 47633329a3 on fix/rv-roof-readback-28 in mume3d-rv-roof-readback-28 retains the crown arrays for roofs that stay visible indoors. See storage/topics/elven-stairs-28/roofarrays.md. The precise sheet is unconfirmed. Only static diff checks done. Next review the retention predicate and regression test independently, then run elven_lids_map_smoke and verify the 8050 to 8058 transition and roof fade. Coordinate with the existing rv-observatory-walk28 job to avoid competing captures.
