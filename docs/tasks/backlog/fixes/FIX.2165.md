@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Room card"
 verification: {"scenario": "The room card's sentence follows the fight field"}
 topic_plan: "self"
 fast_check: "room_rows_smoke, room_card_smoke"
 deep_check: "landing gate"
+implementers: ["45f2d195-5477-5db1-b3c6-75aed81989e2", "Room card"]
+stage: "in-progress"
+branch: "feat/room-rows-1228"
+worktree: "mume3d-roomcard"
+assignment: {"session": "45f2d195-5477-5db1-b3c6-75aed81989e2", "name": "Room card", "machine": "archalpha", "worktree": "mume3d-roomcard", "branch": "feat/room-rows-1228", "started": "2026-12-28T10:49:56Z"}
 ---
 
 # FIX.2165 — The room card says fighting YOU after the fight ended, or misses one that began
