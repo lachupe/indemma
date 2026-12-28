@@ -319,7 +319,7 @@ static func roofless_building(catalogue: MapCatalogue, overlay: MapOverlay, id: 
 	if catalogue == null or not catalogue.room_table.has(id) or str(catalogue.field(id, "terrain", "")) != "INDOORS":
 		return false
 	var laid: MapLayout = MapPresentation.on(catalogue, layout)
-	if (laid != null and laid.deathtrap(id)) or MapPresentation.is_indoor(catalogue, overlay, id, layout) or RoomFacts.stands_aloft(catalogue, overlay, id, layout):
+	if (laid != null and laid.undrawn(id)) or MapPresentation.is_indoor(catalogue, overlay, id, layout) or RoomFacts.stands_aloft(catalogue, overlay, id, layout):
 		return false
 	var name: String = RoomWords.name_of(catalogue, id).to_lower()
 	return (MapPresentation.names_word(name, ROOFLESS_BUILDING_NAMES) or enclosure_name(name)) and not MapPresentation.names_word(name, OPEN_PLACE_NAMES) \

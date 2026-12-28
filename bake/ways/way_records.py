@@ -408,11 +408,12 @@ DEPTHS = {"worked": 0.6, "natural": 1.2}
 HINGES = ("a", "b")
 CUT_SHAPES = ("square", "open")
 HUNG_CUT_SHAPE = "arch"
-COVERS = {"shell": (), "leaf": (), "kit": ("family", "kit", "reach"), "course": ("kind", "mesh", "piece", "colour", "stones"),
+COVERS = {"shell": (), "leaf": ("word",), "kit": ("family", "kit", "reach"), "course": ("kind", "mesh", "piece", "colour", "stones"),
           "ring": ("path", "scale", "width", "height", "foot", "span", "turned", "shade")}
 MODEL_LEAF_BY = "bake/room_rules/model_doors.py: the model's own leaf on the face the way meets (data/model_doors.json, FIX.934); HouseDoor hangs it"
 YARD_COURSES = YARD_KINDS
 YARD_BOARDS = ("plank", "kit", "pair", "timber_gate", "slab", "field_gate")
+MADE_LEAVES = YARD_BOARDS + ("iron_gate", "portcullis", "palisade_gate", "furniture")
 STONE_YARDS = ("drystone_wall", "broken_wall", "ruined_wall")
 YARD_GATE_W = 1.2
 YARD_GATE_SHAPE = CUT_SHAPES[1]
@@ -441,9 +442,13 @@ def cover_ok(cover, wall):
     reach = cover.get("reach", [0.0, 0.0])
     if not (isinstance(reach, list) and len(reach) == 2 and all(isinstance(x, (int, float)) and x >= 0.0 for x in reach)):
         return False
-    if cover["of"] == "ring" and not (all(cover[field] > 0.0 for field in ("scale", "width", "height")) and cover["span"][0] < cover["span"][1]
+    if cover["of"] == "ring" and not (all(cover[field] > 0.0 for field in ("scale", "width", "height")) and cover.get("stretch", 1.0) > 0.0 and isinstance(cover.get("rise", 0.0), (int, float)) and cover["span"][0] < cover["span"][1]
                                       and bay_ok(cover.get("bay"))):
         return False
+    if "behind" in cover:
+        run = cover["behind"]
+        if not (cover["of"] == "course" and isinstance(run, dict) and run.get("of") == "ring" and cover_ok(run, wall)):
+            return False
     return {"kit": wall == "kit", "course": wall == "course:%s" % cover.get("kind")}.get(cover["of"], True)
 
 

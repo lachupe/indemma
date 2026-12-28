@@ -252,10 +252,12 @@ class Trenches(unittest.TestCase):
         spec = {1: ('Canyon Trail', 'cliff_top', rim, None), 2: ('Canyon Trail', 'cliff_top', [], None),
                 3: ('Canyon', 'ravine', [], None), 4: ('Trail', 'cliff_top', [], None), 5: ('Canyon', 'ravine', [], None)}
         rooms = world(spec, [(1, 'e', 2), (2, 'e', 4), (5, 'w', 3)], extra={3: {'deathtrap': True}, 1: {'oneway': [('n', 3)]}})
+        rooms[3] = rooms[3]._replace(desc='You fall into the canyon.')
         t = land_compile.compile_world(rooms)['trench']
         self.assertEqual((t[0]['members'], t[0]['floors'], t[0]['rims']), ([3, 5], [3], [1, 2]))
         self.assertGreater(t[0]['depth_m'], 0)
         rooms = world(spec, [(1, 'e', 2), (2, 'e', 4)], extra={3: {'deathtrap': True}, 1: {'oneway': [('n', 3)]}})
+        rooms[3] = rooms[3]._replace(desc='You fall into the canyon.')
         self.assertFalse(any(3 in b['members'] for b in land_compile.compile_world(rooms)['trench']))
 
     def test_bridge_is_not_a_ravine_and_a_cliff_top_name_is_not_a_member(self):

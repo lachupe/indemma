@@ -34,7 +34,7 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, exits: Dictionary, 
 		built[direction] = {"flags": ["EXIT"], "outgoing": [str(exits[direction])], "door_name": "", "door_flags": [], "fields": {}}
 	var all: Dictionary = {"terrain": ["CAVERN"]}
 	all.merge(fields, true)
-	map.index_room({"room_id": id, "server_id": "", "name": name, "attributes": {},
+	map.index_room({"room_id": id, "server_id": "", "name": "" if fields.has("loadflag") else name, "attributes": {},
 		"map_position_enu": [cell.x, cell.y, cell.z], "fields": all, "exits": built})
 
 ## The rooms of one made-up cave, by a prefix, as cells of its own frame: a top storey of two rooms and a fall, a

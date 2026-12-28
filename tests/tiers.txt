@@ -855,8 +855,7 @@ house_furniture_smoke fast
 house_roof_detail_smoke fast
 named_trees_smoke map
 house_parts_smoke fast own
-# parked 2026-12-27 (the user: "GO without it, we need bake to land asap", FIX.2104): the cave shell takes 117690 (A Small House, Bree), so it draws no house and the smoke answers "refused 117690"; run by name when Bree houses or the cave shell change
-small_town_smoke parked
+small_town_smoke map
 client_scripts_smoke fast
 room_table_parts_smoke fast
 room_table_smoke map
@@ -890,6 +889,7 @@ compressed_file_smoke fast
 map_info_glyphs_smoke fast
 fill_facts_wait_smoke fast
 built_floor_smoke fast
+house_approaches_smoke fast
 dry_bridge_floor_smoke fast
 figure_states_smoke fast
 drag_release_smoke fast
@@ -948,9 +948,10 @@ teleport_look_smoke fast
 great_house_group_smoke fast
 ingrove_walls_smoke fast
 hidden_way_other_room_smoke map timeout=900
-first_view_trace_smoke fast
 char_create_wizard_smoke fast
 roofless_ceiling_smoke fast own
+unfound_bare_ground_smoke fast
+first_view_trace_smoke fast
 outdoor_ways_rule_smoke fast
 outdoor_ways_smoke fast
 cave_floor_holes_smoke fast
@@ -966,3 +967,5 @@ built_room_readers_smoke fast
 wall_piece_rock_smoke fast
 comms_look_smoke fast
 comms_pin_smoke fast
+way_stands_smoke fast
+set_numbers_smoke fast

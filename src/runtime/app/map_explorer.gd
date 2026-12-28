@@ -125,6 +125,7 @@ var last_remote_position: Dictionary = {}
 var input_debug: bool = false
 var room_context := PopupMenu.new()
 var thing_card := ThingCard.new()
+var own_card := OwnCard.new()
 var ground_loot := GroundLoot.new()
 var examine_popup := ExaminePopup.new()
 var props_report := AcceptDialog.new()
@@ -981,6 +982,8 @@ func setup_ui() -> void:
 	hud.info.row_pressed.connect(input_controller.row_pressed)
 	hud.add_overlay(thing_card)
 	thing_card.bind(contexts, occupants, combat.targets, session_controller.friends, console.propose)
+	hud.add_overlay(own_card)
+	own_card.bind(contexts, thing_card, func(command: String) -> void: commands.run(command))
 	thing_card.pile = objects_view.pile
 	thing_card.held = input_controller.flee_held
 	add_child(ground_loot)

@@ -5,7 +5,7 @@ the open world"; 2026-11-10: "default instance; underground always").
 A cave room of the world (no frame in the edge table: a cavern or a tunnel, or a room MMapper calls INDOORS whose name says cave, its sky
 underground) drew its sides in the cave kit on the open land, and its open neighbours' sides faced it in that kit. Each such room, with the
 world cave rooms it is joined to by a way, becomes one cave instance: its front the first way out to a room of the open land (by room id, then
-north, east, south, west, up, down), as the Bear Den (MAPEDIT.106) and Cave 20680. A death trap stays in the world: a fall is drawn as a drop into
+north, east, south, west, up, down), as the Bear Den (MAPEDIT.106) and Cave 20680. A fall's death trap stays in the world: a fall is drawn as a drop into
 a cavern on the land (FEAT.91), and an instance would erase its chasm; a group holding one is left whole.
 
   tools/world_caves_spec.py --rooms=ID,ID... [--map=MAP] [--edges=data/world/edges.json.gz] [--out=tools/place_by_hand/world_caves.json]
@@ -22,6 +22,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.cave_shell import rooms as shell_rooms  # noqa: E402
+from bake.room_rules.room_facts import death_kind  # noqa: E402
 
 WAYS = ("north", "east", "south", "west", "up", "down")
 # Rooms the world holds under rock that are no cave by their words (judged 2026-11-25 with the Coordinator: "real caves become cave instances;
@@ -47,7 +48,7 @@ CAVE_TERRAIN = ("CAVERN", "TUNNEL")
 
 def read_map(path):
     from bake.shared import mapxml
-    return {r.id: {"name": r.name, "server": r.server, "terrain": r.terrain, "loadflags": r.loadflags,
+    return {r.id: {"name": r.name, "server": r.server, "terrain": r.terrain, "loadflags": r.loadflags, "desc": r.desc,
                    "exits": {e.dir: e.to[0] for e in r.exits if e.to and e.to[0].isdigit()}} for r in mapxml.rooms_of(path)}
 
 
@@ -60,7 +61,7 @@ def is_cave(room) -> bool:
 
 
 def is_trap(room) -> bool:
-    return "DEATHTRAP" in room["loadflags"]
+    return death_kind.undrawn("DEATHTRAP" in room["loadflags"], room["name"], room["desc"])
 
 
 def slug(text):

@@ -167,6 +167,14 @@ func run() -> void:
 		pictured = pictured and button.get_combined_minimum_size().x >= HudStyle.HIT and button.get_combined_minimum_size().y >= HudStyle.HIT
 	check(pictured and system.get_combined_minimum_size().x < 300.0,
 		"glyphs named by their tooltips (the reason where off), 24 px targets, a compact strip: %.0f wide" % system.get_combined_minimum_size().x)
+	var order: Array[String] = []
+	for child: Node in system.get_children():
+		if child is Button and child != system.more:
+			order.append(str(child.name))
+		elif child.name.begins_with("Divider"):
+			order.append("|")
+	check(order == ["Info", "Inventory", "Skills", "Trophies", "|", "Trading", "Inn", "Guild", "|", "Account", "Profile"],
+		"the strip stands in three groups with an upright divider between: %s" % [order])
 	shop_open[0] = true
 	inn_open[0] = true
 	system.refresh()

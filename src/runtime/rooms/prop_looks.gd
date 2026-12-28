@@ -85,7 +85,7 @@ static func accent_ground(patch: Dictionary, room: MapRoomView) -> Color:
 
 ## The kinds of bridge whose look the words of the rooms at their ends may give (banks_look()): not the drawbridge,
 ## which is its own build.
-const BRIDGE_KINDS: Array[String] = ["bridge", "bridge_cross"]
+const BRIDGE_KINDS: Array[String] = PropNames.BRIDGE_KINDS
 # What a room says a bridge beside it is made of: the looks ObjectBridges.build_bridge() draws, named just before
 # "bridge". Wood is the look of a bridge with none, so its words are read too, to end the search.
 # (the list: data/vocab/room_words.json, "prop_looks.BANKS_LOOK")

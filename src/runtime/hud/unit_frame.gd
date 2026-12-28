@@ -75,9 +75,6 @@ const STATE_TOKENS: Dictionary[String, StringName] = {
 	AvatarState.STANDING: &"text_dim", AvatarState.RIDING: &"text_dim", AvatarState.RESTING: &"text_dim", AvatarState.SLEEPING: &"text_dim"}
 const STATE_GAP: float = 6.0
 
-const POSTURES: Dictionary[String, String] = {"Stand": "stand", "Rest": "rest", "Sleep": "sleep"}
-const WAKE: Dictionary[String, String] = {"Wake": "wake"}
-const DISMOUNT: String = "dismount"
 const CHEVRON_ROOM: float = 8.0
 
 const PaperDoll = preload("res://src/runtime/hud/paperdoll.gd")
@@ -154,25 +151,22 @@ func _init() -> void:
 	add_child(posture_menu)
 	layout_for(PORTRAIT_MIN)
 
-func posture_choices() -> Dictionary[String, String]:
-	return WAKE if state == AvatarState.SLEEPING else POSTURES
-
 func press_posture() -> void:
 	if not run.is_valid():
 		return
 	if state == AvatarState.RIDING:
-		run.call(DISMOUNT)
+		run.call(AvatarState.DISMOUNT)
 		return
 	posture_menu.clear()
-	for label: String in posture_choices():
+	for label: String in AvatarState.frame_choices(state):
 		posture_menu.add_item(label)
-		posture_menu.set_item_metadata(posture_menu.item_count - 1, posture_choices()[label])
 	if is_inside_tree():
 		WindowPlace.menu_at(posture_menu, posture.get_global_rect().position + Vector2(0.0, posture.size.y))
 
 func choose_posture(id: int) -> void:
-	var command: Variant = posture_menu.get_item_metadata(posture_menu.get_item_index(id))
-	if run.is_valid() and command is String:
+	if not run.is_valid():
+		return
+	for command: String in AvatarState.posture_commands(posture_menu.get_item_text(posture_menu.get_item_index(id)), state):
 		run.call(command)
 
 func has_posture_control() -> bool:
@@ -187,7 +181,7 @@ func place_posture() -> void:
 	if not posture.visible:
 		posture_menu.hide()
 		return
-	posture.tooltip_text = "Click to dismount" if state == AvatarState.RIDING else "Stand, rest or sleep"
+	posture.tooltip_text = "Click to dismount" if state == AvatarState.RIDING else "Stand, rest, sit or sleep"
 	posture.position = _effects_rect.position
 	posture.size = Vector2(state_room() - STATE_GAP, CharacterEffects.ICON_SIZE)
 

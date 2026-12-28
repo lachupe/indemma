@@ -429,7 +429,7 @@ def stamp_sha(name, value):
     return bytes.fromhex(sha)
 
 
-def write_rooms_file(path, stamps, tiles, rooms):
+def write_rooms_file(path, stamps, tiles, rooms, preload=b""):
     """room_tiles.bin (RTL1): binary sorted tables, then the tiles' zstd blocks. `stamps` {name: hex sha256 or "read:" sum}; `tiles`
     [(frame, storey, tx, ty, packed bytes, raw size)]; `rooms` [(room id int, tile row, index in tile, families mask, overlay 8 bytes,
     [(ask kind, answer, direction, room id, to id)])]."""
@@ -464,7 +464,7 @@ def write_rooms_file(path, stamps, tiles, rooms):
     head = ROOMS_HEAD.pack(ROOMS_MAGIC, ROOMS_VERSION, len(strings), len(stamps), len(tiles), len(rooms), asked, len(text))
     with open(path + ".tmp", "wb") as handle:
         handle.write(head + struct.pack("<%dI" % len(offsets), *offsets) + bytes(text) + stamp_rows + bytes(tile_rows) + bytes(room_rows)
-                     + bytes(ask_rows) + bytes(body))
+                     + bytes(ask_rows) + bytes(body) + preload)
     os.replace(path + ".tmp", path)
 
 

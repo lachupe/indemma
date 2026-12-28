@@ -15,7 +15,7 @@ import numpy as np
 from bake.room_rules import wall_kits  # noqa: E402
 from bake.side_pieces import side_census as census
 from bake.coarse_plan import plan_world as pw
-from bake.shared import side_key
+from bake.shared import relief_height, side_key
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_frames as sf
@@ -361,13 +361,13 @@ HOUSE = "space:test-house"
 
 
 class WaterAndDrops(unittest.TestCase):
-    """FIX.418: a frame's flat ground knows, from the map's facts, its water rooms (WATER, RAPIDS: the water drawn at the floor) and its deathtraps
-    (never drawn: a hole), so no piece stands in the water or over the drop, as on the land (T9), and no footing reaches over the drop. An UNDERWATER
+    """FIX.418: a frame's flat ground knows, from the map's facts, its water rooms (WATER, RAPIDS: the water drawn at the floor) and its undrawn deathtraps
+    (a hole), so no piece stands in the water or over the drop, as on the land (T9), and no footing reaches over the drop. An UNDERWATER
     room keeps its bottom (room_floors): its walls stand on it, under the water as the room is (FIX.793 r8b: a sunken wreck's secret door)."""
 
     def frame(self):
         table, facts = frame_table(n=6, storeys=(0,))        # dry, two deathtraps side by side (the falls' strip), dry, water, dry
-        facts.update(s0r1=dict(fact("INDOORS"), deathtrap=True), s0r2=dict(fact("INDOORS"), deathtrap=True), s0r4=fact("WATER"))
+        facts.update(s0r1=dict(fact("INDOORS"), undrawn=True), s0r2=dict(fact("INDOORS"), undrawn=True), s0r4=fact("WATER"))
         table["edges"] += [closed("s0r%d" % i, "east", "s0r%d" % (i + 1), "west") for i in range(5)]
         for e in table["edges"]:
             e["outdoors_a"] = e["outdoors_b"] = True          # the deathtrap under the open sky (the edge bake's outdoors(), S4 B4)
@@ -432,7 +432,7 @@ class WaterAndDrops(unittest.TestCase):
                 framed = laid(table, facts)
             drops = {k for f in framed for k, v in f["result"]["held"].items() if v == sf.DROP}
             pieces = {k for f in framed for k, v in f["result"]["pieces"].items() if v}
-            here = {r: dict(deathtrap=bool(facts[r].get("deathtrap"))) for r in facts}
+            here = {r: dict(undrawn=bool(facts[r].get("undrawn"))) for r in facts}
             over = {e["key"] for e in table["edges"] if sf.over_drop(here, e)}
             self.assertEqual(drops, over)
             self.assertFalse(drops & pieces)
@@ -475,6 +475,81 @@ def house_frame(n=3, storeys=(0,), floors=None, scale=None, door=True, faceless=
 
 def kit_pieces(framed):
     return {k: ps for f in framed for k, ps in f["result"]["pieces"].items() if ps and all(p.role in sk.ROLES for p in ps)}
+
+
+def level_relief(west=0.0, north=0.0, east=0.0, south=0.0):
+    corners = [(west + north) / 2.0, (north + east) / 2.0, (east + south) / 2.0, (south + west) / 2.0]
+    return [0.0] * relief_height.LIFT_AT + [0.0, west, north, east, south, *corners, 0.0]
+
+
+class WayAcrossALine(unittest.TestCase):
+    KEY = "h0r0:east|h0r1:west"
+    LOW = 4.6
+
+    def pieces(self, floors, reliefs, door=True, scale=None):
+        table, facts = house_frame(n=2, floors=floors, door=door, scale=scale)
+        framed = sf.lay_frames(pw.make_world(facts), table, reliefs=reliefs)
+        return next(f["result"]["pieces"].get(self.KEY) or [] for f in framed)
+
+    def door_and_cover(self, ps):
+        way = [p for p in ps if p.role == "kit_door"]
+        return way[0], way[1:]
+
+    def open_beside(self, ps):
+        door, cover = self.door_and_cover(ps)
+        walls = [p for p in ps if p.role == sk.KIT]
+        beside = [[p for p in walls if p.u < CELL / 2], [p for p in walls if p.u > CELL / 2]]
+        stands = lambda course, z: any(p.z <= z <= p.z + p.h for p in course)
+        heights = np.arange(min(p.z for p in walls), max(p.z + p.h for p in walls), 0.05)
+        return [round(float(z), 2) for z in heights if all(stands(c, z) for c in beside) and not stands([door, *cover], z)]
+
+    def cases(self):
+        low = self.LOW
+        yield "level", {}, {"h0r0": level_relief(), "h0r1": level_relief()}, 0.0
+        yield "the lower room climbs", {"h0r1": -low}, {"h0r0": level_relief(), "h0r1": level_relief(west=low)}, 0.0
+        yield "the higher room falls", {"h0r1": -low}, {"h0r0": level_relief(east=-low), "h0r1": level_relief()}, -low
+        yield "they meet halfway", {"h0r1": -low}, {"h0r0": level_relief(east=-low / 2), "h0r1": level_relief(west=low / 2)}, -low / 2
+
+    def test_a_doorway_stands_where_the_walk_crosses_its_line_and_the_wall_is_whole_round_it(self):
+        for name, floors, reliefs, walk in self.cases():
+            for scale in (None, {"h0r0": 0.6, "h0r1": 0.6}):
+                with self.subTest(name, scale=scale):
+                    ps = self.pieces(floors, reliefs, scale=scale)
+                    self.assertAlmostEqual(self.door_and_cover(ps)[0].z, walk, delta=0.02)
+                    self.assertEqual(self.open_beside(ps), [])
+
+    def test_the_cover_never_stands_in_the_doorway(self):
+        for name, floors, reliefs, _walk in self.cases():
+            with self.subTest(name):
+                door, cover = self.door_and_cover(self.pieces(floors, reliefs))
+                for p in cover:
+                    self.assertTrue(p.z + p.h <= door.z + 1e-3 or p.z >= door.z + door.h - sk.TIER_SINK - 1e-3, (p.z, p.h))
+
+    def test_the_wall_is_whole_round_a_doorway_no_relief_is_known_for(self):
+        self.assertEqual(self.open_beside(self.pieces({"h0r1": -self.LOW}, None)), [])
+
+    def test_a_room_that_does_not_climb_to_its_outer_side_leaves_the_wall_as_it_stands(self):
+        rec = {"walk": {"height": 0.001, "joined": False}}
+        self.assertEqual(sk.with_crossing(rec, [0.0, 5.0, 0.0]), ([0.0, 5.0, 0.0], False))
+        self.assertEqual(sk.with_crossing(rec, [-4.6, -4.6, -4.6]), ([0.001, -4.6, -4.6], True))
+        self.assertEqual(sk.with_crossing({"walk": {"height": 0.001, "joined": True}}, [-4.6, -4.6, -4.6]), ([-4.6, -4.6, -4.6], False))
+
+    def test_two_reliefs_that_do_not_meet_give_no_height(self):
+        floors = {"h0r1": -self.LOW}
+        apart = self.pieces(floors, {"h0r0": level_relief(), "h0r1": level_relief()})
+        self.assertEqual(self.door_and_cover(apart)[0].z, self.door_and_cover(self.pieces(floors, None))[0].z)
+        self.assertEqual(self.open_beside(apart), [])
+
+    def test_an_open_way_stays_open(self):
+        ps = self.pieces({"h0r1": -self.LOW}, {"h0r0": level_relief(), "h0r1": level_relief(west=self.LOW)}, door=False)
+        self.assertTrue(ps)
+        self.assertEqual([p for p in ps if abs(p.u - CELL / 2) < sk.WAY_GAP / 4], [])
+
+    def test_a_changed_relief_changes_what_the_frame_is_laid_by(self):
+        shared = {"rooms": {HOUSE: {"h0r0": []}}, "models": {HOUSE: ()}, "edges_of": {}, "city": set()}
+        job = (HOUSE, 0, 0, ["h0r0"])
+        views = [sf.storey_view(dict(shared, reliefs={HOUSE: {"h0r0": level_relief(east=lift)}}), job) for lift in (0.0, 1.0)]
+        self.assertNotEqual(*views)
 
 
 class SideIndex(unittest.TestCase):
@@ -624,7 +699,7 @@ class KitWalls(unittest.TestCase):
         for pair in by_place.values():
             self.assertEqual(sorted(p.role for p in pair), sorted((sk.KIT, sk.LINING)))
             self.assertAlmostEqual(abs((pair[0].yaw - pair[1].yaw) % (2 * math.pi) - math.pi), 0.0, delta=1e-6)
-            self.assertAlmostEqual(pair[0].x, (201 + 0.5) * CELL, delta=0.01)      # on the frame's own side line, between cells 201 and 202
+            self.assertAlmostEqual(pair[0].x, (201 + 0.5) * CELL, delta=sk.SEAM_STEP + 1e-6)
         self.assertTrue(all(p.mesh.startswith("kit:wallkits/dwarven/") for p in walls))
         posts = [p for ps in kit_pieces(framed).values() for p in ps if p.role == "kit_post"]
         corners = {(round(p.x, 1), round(p.y, 1)) for p in posts}
@@ -688,8 +763,11 @@ class KitWalls(unittest.TestCase):
         framed = laid(table, facts)
         pieces = kit_pieces(framed)[way["key"]]
         arch = [p for p in pieces if p.role in ("kit_door", "kit_mouth")]
-        self.assertEqual(len(arch), 1, sorted({p.role for p in pieces}))
-        self.assertAlmostEqual(arch[0].z, 4.6, delta=0.1)
+        gates = [p for p in arch if p.mesh == "kit:dungeonkit/gate"]
+        self.assertEqual(len(gates), 1, sorted({(p.role, p.mesh) for p in pieces}))
+        gate = gates[0]
+        self.assertAlmostEqual(gate.z, 4.6, delta=0.1)
+        self.assertTrue(all(p is gate or p.z + p.h <= gate.z + 1e-3 or p.z >= gate.z + gate.h - sk.TIER_SINK - 1e-3 for p in arch), "the wall stands in the doorway")
         self.assertTrue([p for p in pieces if p.role == "kit_wall" and p.z <= 0.5])
 
     def test_a_higher_room_over_a_hall_reads_no_drop_to_the_hall_beside_a_room_on_its_own_floor(self):
@@ -852,11 +930,11 @@ class KitWalls(unittest.TestCase):
             reach = max(reach, top) if foot <= reach else reach
         self.assertGreaterEqual(reach, 9.0, feet)
 
-    def test_a_side_left_open_under_a_one_way_exit_above_is_printed_as_known_open(self):
+    def test_the_wall_is_closed_under_a_one_way_exit_above(self):
         table, facts = self.below_a_higher_room(door={})
         framed = laid(table, facts)
         self.assertEqual(self.t12(framed), [])
-        self.assertIn("h0r0 west", self.report(table, framed))
+        self.assertNotIn("h0r0 west", self.report(table, framed))
 
     def test_a_side_below_a_secret_door_is_left_whole_and_not_named(self):
         from bake.side_pieces import foot_course
