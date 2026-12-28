@@ -104,3 +104,7 @@ Capture rooms: 113746
 - remaining: pictures of 38004 and 105510
 - source: storage/topics/bugfixing-1224b/review-independent-66.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+- 2026-12-28, pictures of main deb2541994, looked at by the Bugfixing main session: holds. 113746 opened: the floor is one even dark tone, no black half, no grass (storage/rented/results/probe-look-nb4c-1228-1228-095540-670942/pics/1678_113746.png).
