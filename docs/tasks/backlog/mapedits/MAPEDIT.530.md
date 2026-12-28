@@ -12,6 +12,10 @@ branch: "feat/alkarambar-1228"
 worktree: "mume3d-alkarambar-1228"
 stage_note: "User 12-28: Give Amanrandil a proper marble temple of his own. Existing instance and door already present. Dedicated marble architecture replaces the stand-in."
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-alkarambar-1228", "branch": "feat/alkarambar-1228", "started": "2026-12-28T10:37:44Z"}
+verification: {"visual": "White marble elven temple aligned to the existing portal from 12343 north to 12344 with access to the sanctuary"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Check model assignment and portal dimensions"
+deep_check: "Inspect exterior and both interior rooms after baking"
 ---
 
 # MAPEDIT.530 — Eregion: Alkarambar 12344 and Sanctuary of the High Daedeltir 12345 become an instance behind a fine elven temple model, entered from 12343 south
