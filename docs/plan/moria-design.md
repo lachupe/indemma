@@ -30,7 +30,8 @@ No picture was taken and nothing was looked at in the live game for this page.
 - Room words win over the books. The books fill silence.
 - Nothing secret is hinted at: no light, crack, step or silhouette may show a hidden way or a room the player has not found.
 - The room a player falls to their death in is never drawn as a room. The drop is.
-- A dark flag means no sunlight. Lamps and fires that the words name are drawn all the same (the user, 4 October 2026, in `room_lamps.gd`).
+- A dark flag means no sunlight, except where the words name a window or shaft to the outside ([0585](../adr/0585-in-moria-a-window-or-shaft-to-the-outside-gives-daylight-even-in-a-roo.md)). Lamps and fires that the
+  words name are drawn all the same (the user, 4 October 2026, in `room_lamps.gd`).
 
 ## The layout: keep it, mend it
 
@@ -143,7 +144,7 @@ Almost nothing. That is the point of Moria, and it makes each source worth placi
 | Source | Where | Colour and reach | Proposal |
 |---|---|---|---|
 | **What you carry** | everywhere | lantern and torch warm, staff cool, gem in its own colour | The main light. Near walls and floor read clearly, then a quick fall into black. Keep the reach the user asked for on 24 December (FIX.1379) |
-| **Daylight** | the 16 lit rooms: Hall of Lore, Chamber of Mazarbul, Small Dome, Watchroom and the outer ledges and peak | cold, blue grey, from high shafts | Visible shafts of light on dust. They follow the hour and the weather. The strongest contrast in Moria |
+| **Daylight** | rooms with a window or shaft to the outside, at the eastern face, the western face and the top ([list](#daylight)) | cold blue grey from high shafts; warm in the east in the early morning | Visible shafts of light on dust. They follow the hour and the weather. The strongest contrast in Moria |
 | **Fires and torches of those who live there** | orcs, trolls and the Royal Deeps: about 25 rooms | orange, unsteady, smoky, short | A fire means danger ahead. Its glow may show at an open doorway before the fire does, never past a door or a hidden way |
 | **Lava** | Halls of Fire, the Red Eye, the Forge Caves: 26 rooms speak of it | deep red, from below, wide and slow | Light the undersides of bridges, platforms and roofs. Faces are lit from beneath |
 | **Strange lights** | the red arches (37512), a soft blue light in the lava hall (96685), a hard white one beside it (96943) | as each text says | One hand-made light each. Nowhere else |
@@ -158,6 +159,44 @@ furnace in the Soot-filled Smithy (96481) and the burning fissures of the Gigant
 player, and let it fade to nothing in the open places, so that a chasm is truly black. Orcs and trolls keep their sight in the dark.
 
 **Order of brightness.** Your own light first, then the way on, then danger, then the far black. Nothing behind a room is ever lighter than the rock in front of it.
+
+## Daylight
+
+The user, 28 December: "if there is a windows, there is light (at day time)" ([0585](../adr/0585-in-moria-a-window-or-shaft-to-the-outside-gives-daylight-even-in-a-roo.md)). This section is the list behind that rule. The strengths are proposals.
+
+**The books say the same.** Moria had great windows on the mountainside and shafts that brought light to the upper reaches. In the Twenty-first
+Hall a pale gleam comes from a shaft near the roof. A wide shaft in the Chamber of Mazarbul shows a small patch of sky, and its light falls on the
+tomb. The First Hall has high windows to the east and is bright by day. The passage behind Mazarbul has no shaft and is utterly dark.
+
+| Strength by day | Rooms | What the words say |
+|---|---|---|
+| **Full**, marked lit | the Watchroom (37499), the Chamber of Mazarbul (37201), Hall of Lore and its pool (37246 to 37254), Small Dome (34273), Freezing Cave (37370), Look-out Post (37403) | open view, a shaft to the sky, airshafts with quartz that turns the light inward, a broken roof |
+| **Full**, marked dark | Hall of the Eastern Gate (34061), First Hall (34062), Chamber of the Eastern Guard (34066), the Rising Hall (37464) | "flooded with daylight whenever the sun shines"; great shafts onto the mountainside; "bright sunlight"; the sky can be seen |
+| **Soft**, marked dark | Durin's Tower (38004), a Wide Path (37293) | one window onto snow; shafts of light now and then from on high |
+| **Faint**, marked dark, source unclear | Yavanna's Avenue (34429), On the Great Stairway (34356) | "some scant light from somewhere above"; a great ornamental window dimly seen to the west |
+
+The ledge (37371) and the peak (38005) lie outdoors and have the open sky already.
+
+*The two unclear rooms.* Yavanna's Avenue gets a weak grey patch on its carved faces. At the Great Stairway the window itself is pale by day and lights
+nothing below, because the hall beneath it is "impenetrable blackness" in its own words. That it opens to the outside is inferred from its place in the
+west, above the gate.
+
+**The sunny room.** The Watchroom is the only room inside the mountain where the map records that the sun kills trolls. It lies at the
+southern end of the Southern Road, up a stair from the bats' chamber. The other two such places are the ledge and the peak. The gate hall, the guard's
+chamber and the First Hall are bright too, but the map records them as safe for trolls. The Rising Hall has no record either way.
+
+**Light in the next room.** Through an open way the neighbour gets a weak gleam near the opening, one room far. This fits the rest of the First Hall
+(34063), the Antechamber (37463), the Icy Passage (37369), the foot of the stair below the Watchroom (37498) and the stair head beneath Durin's Tower
+(38942). A shut door stops it, an open one lets it through. It never comes through a hidden way the player has not found.
+
+**No daylight** from these windows and shafts: the guard rooms above the Gathering Halls (34457 to 34462) and 37202, whose windows look into the
+halls; shop windows on a dark street (34354); a window sealed or destroyed (37240); the dark oculus of the Old Dome (37292); air shafts that are too long or blocked
+(37197, 37262, 37500, 37536, 37792, 37812, 37847, 41088 to 41094).
+
+**By the hour.** The eastern rooms take direct sun in the morning only, then grey light until dusk. The western ones, the Freezing Cave and the great window,
+glow late in the day. At night all of them are as black as the rest.
+
+*Today* the game gives none of the rooms marked dark any daylight. Nothing here is built, and no picture was taken.
 
 ## Fog and air
 
@@ -185,7 +224,7 @@ seen, west of Roin's Scar. A pebble that falls and is not heard to land. Distant
 |---|---|---|
 | West Gate, Dark Road | fine dwarven work, abandoned | dead lamps, still air, wells and cracks |
 | Upper city, Hall of Lore | the finest, polished black and white | cold daylight from high shafts |
-| Gathering Halls, East Gate | giant pillars | black, with daylight only at the gate if the user agrees (below) |
+| Gathering Halls, East Gate | giant pillars | black, with daylight at the gate and in the First Hall |
 | Mines and old caves | rough rock, supports, rubble | dust, no source at all |
 | Troll and orc halls | dwarven walls, soot and filth | smoky fire |
 | Royal Deeps | rich, defiled | red braziers, incense smoke |
@@ -212,8 +251,7 @@ seen, west of Roin's Scar. A pebble that falls and is not heard to land. Distant
 
 Walls by the December reading (FIX.1407) run beside this and change more of what one sees than any single step here.
 
-## Questions for the user
+## Answered by the user
 
-1. **Daylight in rooms the game calls dark.** The Hall of the Eastern Gate (34061), the First Hall (34062), the Chamber of the Eastern Guard (34066), the Rising Hall
-   (37464) and the Wide Path (37293) have shafts of daylight in their words, but carry the dark flag. The rule so far: the flag wins. Recommended: make an
-   exception for these five, by day only.
+- **Daylight in rooms the game calls dark** (28 December): yes, by day, wherever there is a window or shaft to the outside. See [Daylight](#daylight).
+- **The trial at Durin's Bridge and the Endless Stair** (28 December): it waits for the [junction plan](moria-junctions.md).

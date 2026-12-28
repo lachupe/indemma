@@ -283,7 +283,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0276 — The sound strip is mute plus one panel with a tick and a slider per channel](0276-the-sound-strip-is-mute-plus-one-panel-with-a-tick-and-a-slider-per-ch.md) · accepted · ui, hud, audio
 - [0486 — Every MUME character has one profile under its MUME name; offline characters are a kind of their own](0486-every-mume-character-has-one-profile-under-its-mume-name-offline-chara.md) · accepted · ui, profile, start-up, client
 - [0538 — The sky lightens faintly for an hour and a half outside MUME's dawn and dusk](0538-the-sky-lightens-faintly-for-an-hour-and-a-half-outside-mume-s-dawn-an.md) · accepted · rendering, art
-- [0563 — A visible window lets soft daylight into a silent room](0563-a-visible-window-lets-soft-daylight-into-a-silent-room.md) · accepted · rendering, art
+- [0563 — A visible window lets soft daylight into a silent room](0563-a-visible-window-lets-soft-daylight-into-a-silent-room.md) · accepted, revised in part by 0585 · rendering, art
 - [0372 — Graphics shows the active lighting and shadow choices and explains their cost](0372-graphics-shows-the-active-lighting-and-shadow-choices-and-explains-the.md) · accepted · rendering, settings, perf
 - [0373 — A living hand-painted atlas changes artistic treatment with viewing distance](0373-a-living-hand-painted-atlas-changes-artistic-treatment-with-viewing-di.md) · accepted · art, camera, rendering
 - [0374 — Zones and places get proofread art briefs and repeated looksmaxing rounds](0374-zones-and-places-get-proofread-art-briefs-and-repeated-looksmaxing-rou.md) · accepted · art, rooms, process
@@ -311,6 +311,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0580 — Capture and sharing need consent, and avatars travel by a group tell the player clicks](0580-capture-and-sharing-need-consent-and-avatars-travel-by-a-group-tell-th.md) · accepted · data, hud, protocol, settings
 - [0581 — Chosen avatars are kept on the project's server as a list every joined client fetches](0581-chosen-avatars-are-kept-on-the-server-as-a-list.md) · accepted · data, hud, protocol, settings
 - [0584 — Sharing is three choices, each off until ticked](0584-sharing-is-three-choices-each-off-until-ticked.md) · accepted · data, hud, settings
+- [0585 — In Moria a window or shaft to the outside gives daylight even in a room marked dark](0585-in-moria-a-window-or-shaft-to-the-outside-gives-daylight-even-in-a-roo.md) · accepted · caves, rendering, art
 
 ## Proposals
 
@@ -331,7 +332,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **animation**: 0208
 - **animations**: 0528
 - **architecture**: 0002, 0010, 0017, 0019, 0041, 0060, 0173, 0175, 0183, 0212, 0213, 0255, 0265, 0266, 0272, 0300, 0458, 0459, 0460, 0461, 0462, 0463, 0464, 0468, 0470, 0472, 0473, 0474, 0481, 0526
-- **art**: 0003, 0012, 0074, 0075, 0076, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385, 0449, 0484, 0498, 0538, 0563
+- **art**: 0003, 0012, 0074, 0075, 0076, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385, 0449, 0484, 0498, 0538, 0563, 0585
 - **assets**: 0208, 0254, 0274, 0457, 0485, 0489, 0540
 - **audio**: 0213, 0272, 0274, 0276, 0380
 - **bake**: 0017, 0033, 0041, 0050, 0051, 0136, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518, 0522, 0523, 0524, 0525, 0526, 0529, 0531, 0543, 0550, 0551, 0553, 0555, 0568
@@ -341,7 +342,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **caches**: 0289, 0291
 - **camera**: 0069, 0092, 0113, 0114, 0311, 0373, 0376, 0377, 0381
 - **canyons**: 0168, 0451, 0499
-- **caves**: 0083, 0091, 0095, 0106, 0136, 0150, 0456, 0479, 0490, 0492, 0494, 0506, 0558, 0559, 0583
+- **caves**: 0083, 0091, 0095, 0106, 0136, 0150, 0456, 0479, 0490, 0492, 0494, 0506, 0558, 0559, 0583, 0585
 - **ceilings**: 0186, 0190
 - **channel**: 0201
 - **cities**: 0128, 0135, 0154, 0167, 0171, 0174, 0375, 0382, 0384, 0385, 0386, 0502, 0505, 0530, 0548
@@ -435,7 +436,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **references**: 0075, 0124
 - **release**: 0183, 0209, 0220, 0221, 0254, 0274, 0296, 0312, 0457, 0464, 0465, 0468, 0472, 0474, 0475, 0477, 0537, 0555, 0572
 - **render**: 0271, 0465, 0477, 0478, 0527, 0536, 0539, 0561, 0576
-- **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270, 0372, 0373, 0376, 0377, 0538, 0552, 0563
+- **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270, 0372, 0373, 0376, 0377, 0538, 0552, 0563, 0585
 - **repositories**: 0470, 0514
 - **requests**: 0438
 - **review**: 0437

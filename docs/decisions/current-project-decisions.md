@@ -119,6 +119,7 @@ Check the ticket and later decisions before reopening an old item.
   in part).
 - Settlement studies connect geography, buildings and travel, and show the result across views (0449).
 - Each Moria room is a dwarven hall or a cavern by its whole description and terrain (0456, revising 0150 and 0490 in part).
+- In Moria a window or shaft to the outside gives daylight by day, also in a room the game marks dark (0585, revising 0563 in part).
 - Hobbit-hole architecture belongs to the Shire (0482) or a room whose own name says it is a hobbit's home (0482); elsewhere
   the place's own house type.
 - A hand-chosen bridge model is never swapped by a fix, a verifier or a rule; a disagreeing picture is a question to the user (0332).

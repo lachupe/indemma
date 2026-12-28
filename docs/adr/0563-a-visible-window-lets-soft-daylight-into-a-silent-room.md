@@ -1,5 +1,5 @@
 # 0563 — A visible window lets soft daylight into a silent room
-Status: accepted
+Status: accepted, revised in part by 0585 (Moria rooms marked dark whose words name a window or shaft to the outside)
 Date: 2026-12-26   Decided by: the user via the coordinator
 Tags: rendering, art   Tickets: FIX.1949
 
