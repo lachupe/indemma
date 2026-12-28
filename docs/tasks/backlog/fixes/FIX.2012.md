@@ -10,12 +10,13 @@ verification: {"scenario": "the acceptance lines hold in the count and in pictur
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/2012-wet-corner-1227"
-worktree: "mume3d-bf-2012"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2012", "branch": "fix/2012-wet-corner-1227", "started": "2026-12-28T05:04:37Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "077195cf0aa3", "verdict": "land", "check": ["frame_land_made_up_smoke"], "remaining": "The landing, after fix/bugfixing-laptop-1227m.", "source": "storage/topics/bugfixing-1224b/review-independent-100.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-nobake-1228d@aa6f7ab4b59f7ad8b84d6cd4138fad8060a0af29"
+worktree: "mume3d-bf-2012"
+stage_note: "Landing gate PASSED in 240 s on the rented machine, 28 Dec, on main 6bd69ee953. No bake. Independent review: land."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2012", "branch": "fix/bugfixing-nobake-1228d@aa6f7ab4b59f7ad8b84d6cd4138fad8060a0af29", "started": "2026-12-28T07:13:43Z"}
 ---
 
 # FIX.2012 — 176 toothed corners of cliff edges remain where the land touches a room, water or a shell
