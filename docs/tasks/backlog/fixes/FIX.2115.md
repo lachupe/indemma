@@ -12,10 +12,10 @@ fast_check: "window_move_resize_smoke"
 deep_check: "none: the smoke drives three screen sizes"
 review: {"reviewer": "small-fixes-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "3adf3481da88", "verdict": "land", "check": ["window_move_resize_smoke"], "remaining": "two native dialogs (data program, request picture) can be dragged over the column while open", "source": "<storage>/readings/hardening-five-1227/review-2115-2146.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Bugfixing", "Live session bugs", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/window-corpse-1228@3adf3481da"
 worktree: "mume3d"
-stage_note: "PLEASE LAND sent; taken over from Live session bugs 12-28"
+stage_note: "package nb6b-1228"
 assignment: {"session": "Bugfixing", "name": "Bugfixing", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/window-corpse-1228@3adf3481da", "started": "2026-12-28T12:55:46Z"}
 ---
 

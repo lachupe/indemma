@@ -12,10 +12,10 @@ fast_check: "lighting_smoke"
 deep_check: "before and after pictures of four rooms"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "20fe481bb6ff", "verdict": "land", "check": ["lighting_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-98.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "mume3d-bf-1787"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/bugfixing-nobake-1228g@0065408d54e278d2965c982dbf2154134416d7ff"
 worktree: "mume3d-bf-1776"
-stage_note: "PLEASE LAND sent 28 Dec; gate PASSED 5 of 5 + 12 python modules; review 98 LAND; user: would be great"
+stage_note: "package nb6b-1228"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-nobake-1228g@0065408d54e278d2965c982dbf2154134416d7ff", "started": "2026-12-28T13:25:50Z"}
 ---
 

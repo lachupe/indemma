@@ -12,10 +12,10 @@ fast_check: "shader_warmup_smoke"
 deep_check: "Compare real Mobile and Forward+ replays and a first-use challenge against the same catalogue."
 review: {"reviewer": "Codex GPT-6 /root/review299", "model": "Codex GPT-6 high", "day": "2026-12-28", "sha": "f3fd6bb4b2fa", "verdict": "land", "check": ["shader_warmup_smoke"], "measured": "575-case challenge, exact 448 replay IDs. Mobile continuous 221/221 frames vs on demand 34/211. Forward+ 201/201 vs 52/202. Both matched per-arm first-use requests. Three edited held and 446 of 572 trusted update inputs selected. Gate 5/5 plus 12 Python modules.", "source": "storage/perf/replay-1228/review299.md, probe.log, probe-first.log, gate.log", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
 implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Shaders track"]
-stage: "handed-over"
+stage: "baking"
 branch: "perf/replay-1228@f3fd6bb4b2fa34ae043b516293d251ef6ce77670"
 worktree: "mume3d-replay-1228"
-stage_note: "Independent LAND conditions met. Matched 448 replay IDs on Mobile and Forward+. Gate 5/5 and 12 Python modules."
+stage_note: "package nb6b-1228"
 assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-replay-1228", "branch": "perf/replay-1228@f3fd6bb4b2fa34ae043b516293d251ef6ce77670", "started": "2026-12-28T10:00:44Z"}
 ---
 

@@ -11,6 +11,8 @@ topic_plan: "self"
 fast_check: "the named tests"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "baking"
+stage_note: "package nb6b-1228"
 ---
 
 # FIX.1893 — An unfound hidden way in a house or behind a leaf cover still shows a door

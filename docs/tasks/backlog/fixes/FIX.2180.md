@@ -12,10 +12,10 @@ fast_check: "hud_palette_smoke"
 deep_check: "picture of the eye menu"
 review: {"reviewer": "indemma-reviewer (sharing-1228)", "model": "opus", "day": "2026-12-28", "sha": "bbb61a8d0125", "verdict": "land", "check": ["hud_palette_smoke"], "source": "<storage>/topics/sharing-1228/review-fix-2180.md", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e"}
 implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/menu-unticked-1228"
 worktree: "mume3d-menu-tick"
-stage_note: "PLEASE LAND @ bbb61a8d01: gate and review green, 2026-12-28."
+stage_note: "package nb6b-1228"
 assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "machine": "archalpha", "worktree": "mume3d-menu-tick", "branch": "fix/menu-unticked-1228", "started": "2026-12-28T13:42:44Z"}
 ---
 

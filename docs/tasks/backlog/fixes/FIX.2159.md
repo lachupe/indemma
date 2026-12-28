@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "the smoke"
 deep_check: "the smoke over all hidden ways of the map"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/bugfixing-nobake-1228f@e4b5771269"
 worktree: "mume3d-bf-1776"
-stage_note: "PLEASE LAND sent 28 Dec 13:3x, no bake, release 0.5.1"
+stage_note: "package nb6b-1228"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-nobake-1228f@e4b5771269", "started": "2026-12-28T12:35:45Z"}
 ---
 

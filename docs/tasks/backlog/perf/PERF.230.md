@@ -12,10 +12,10 @@ fast_check: "shader_warmup_smoke and deterministic simulated frame, contention a
 deep_check: "Match initial caches, room and tile settings on repeated Mobile starts. Report exclusive stage times and time to usable ring zero."
 review: {"reviewer": "Codex GPT-6 /root/review230", "model": "Codex GPT-6 high", "day": "2026-12-28", "sha": "ebfeca045059", "verdict": "land", "check": ["no_early_open_smoke"], "measured": "Intel Mobile replay-1403 A vs B note recovery, 571 to 446 tail draws, 143.831 to 138.241 s. Tiles finish 310.668 to 287.958 s. Same 5 held, zero misses and DRAW. New stamp accepted on next launch. Gate 6/6 and 12 Python modules.", "source": "storage/perf/replay-pace-1228/review230.md", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
 implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Shaders track"]
-stage: "handed-over"
+stage: "baking"
 branch: "perf/replay-note-1228@ebfeca0450593329127148dfdc38398c7de931aa"
 worktree: "mume3d-replay-note-1228"
-stage_note: "Only redundant note grouping, timing and opt-in test close. 125 fewer draws. Performance evidence replay-1403. Depends on PERF.299. No bake."
+stage_note: "package nb6b-1228"
 assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-replay-note-1228", "branch": "perf/replay-note-1228@ebfeca0450593329127148dfdc38398c7de931aa", "started": "2026-12-28T13:44:46Z"}
 ---
 

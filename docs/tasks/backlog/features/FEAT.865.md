@@ -12,10 +12,10 @@ fast_check: "data_program, finds_share, collector, live_capture and top strip sm
 deep_check: "the pages and both menus looked at in pictures, before and after consent"
 review: {"reviewer": "indemma-reviewer (sharing-1228)", "model": "opus", "day": "2026-12-28", "sha": "26eec82746e0", "verdict": "land", "check": ["finds_share_smoke", "collector_smoke", "live_capture_smoke", "client_effects_smoke"], "source": "<storage>/topics/sharing-1228/review-865-866-867.md", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e"}
 implementers: ["Improvement", "f4f9633d-52e8-5090-b45b-3bb6686d665e"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/867-changed-rooms"
 worktree: "mume3d-consent"
-stage_note: "PLEASE LAND feat/867-changed-rooms @ 26eec82746: gate and review green, 2026-12-28."
+stage_note: "package nb6b-1228"
 assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "Improvement", "machine": "archalpha", "worktree": "mume3d-consent", "branch": "feat/867-changed-rooms", "started": "2026-12-28T13:38:18Z"}
 ---
 

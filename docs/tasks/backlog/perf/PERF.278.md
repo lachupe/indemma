@@ -12,9 +12,10 @@ fast_check: "texture_stream_smoke, graphics_settings_smoke, launcher_graphics_sm
 deep_check: "paired rendered run, main against the branch"
 review: {"reviewer": "review agent second look of the texture landing", "day": "2026-12-28", "sha": "f58c89ab815b", "verdict": "land", "check": ["texture_stream_smoke", "graphics_settings_smoke", "launcher_graphics_smoke"], "measured": "peak video memory on Minimum 4320 -> 2054 MiB; final version laptop 2133, balanced 2672, full 2820 MiB, limit 2944; long frames under memory shortage are FIX.2168", "source": "<storage>/topics/room-data-1227/review-278-land.md; reviewer agent started by session Improvement; runs in review-278-sha-note.txt", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e"}
 implementers: ["Codex performance session, Improvement", "Improvement", "f4f9633d-52e8-5090-b45b-3bb6686d665e"]
-stage: "handed-over"
+stage: "baking"
 branch: "perf/278-texture-land@f58c89ab81"
 worktree: "mume3d-perf287"
+stage_note: "package nb6b-1228"
 assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "machine": "archalpha", "worktree": "mume3d-perf287", "branch": "perf/278-texture-land@f58c89ab81", "started": "2026-12-28T11:05:21Z"}
 ---
 

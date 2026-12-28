@@ -12,10 +12,10 @@ fast_check: "a rule test over the seams with a baked wall"
 deep_check: "picture at 34382 south"
 review: {"reviewer": "independent Opus reviewer (fresh, read only); its four corrections checked by the lead", "model": "opus", "day": "2026-12-28", "sha": "ddcfd1466b58", "verdict": "land", "check": ["side_one_drawer_smoke", "cave_way_drawn_smoke"], "remaining": "the rock on these pieces is darker than the cave around it, its own ticket", "source": "storage/bugfixing-ten-1227/review-1911.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
 implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/bugfixing-ten-nobake-1228d"
 worktree: "bugfix-lead-1227"
-stage_note: "handed over @ 24765a6e9a, no bake"
+stage_note: "package nb6b-1228"
 assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/bugfixing-ten-nobake-1228d", "started": "2026-12-28T12:17:03Z"}
 ---
 

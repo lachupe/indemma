@@ -12,9 +12,10 @@ fast_check: "kit_load_smoke"
 deep_check: "Mobile graphics counters on the same route"
 review: {"reviewer": "review agent second look of the texture landing", "day": "2026-12-28", "sha": "f58c89ab815b", "verdict": "land", "check": ["kit_load_smoke", "gpu_readback_smoke"], "measured": "with PERF.278 on Minimum: buffers 1450 -> 1350 MiB peak in the scrub", "source": "<storage>/topics/room-data-1227/review-278-land.md; reviewer agent started by session Improvement", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e"}
 implementers: ["Codex performance session, Improvement", "Improvement", "f4f9633d-52e8-5090-b45b-3bb6686d665e"]
-stage: "handed-over"
+stage: "baking"
 branch: "perf/278-texture-land@f58c89ab81"
 worktree: "mume3d-perf278"
+stage_note: "package nb6b-1228"
 assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "Improvement", "machine": "archalpha", "worktree": "mume3d-perf278", "branch": "perf/278-texture-land@f58c89ab81", "started": "2026-12-28T11:05:21Z"}
 ---
 

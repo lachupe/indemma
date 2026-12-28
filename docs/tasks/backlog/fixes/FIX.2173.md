@@ -12,10 +12,10 @@ topic_plan: "self"
 fast_check: "window_escape_smoke"
 deep_check: "none: the smoke drives the real control"
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Bugfixing", "Live session bugs"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/red-smokes-1228@e210bf335b"
 worktree: "mume3d"
-stage_note: "PLEASE LAND sent; taken over from Live session bugs 12-28"
+stage_note: "package nb6b-1228"
 assignment: {"session": "Bugfixing", "name": "Bugfixing", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/red-smokes-1228@e210bf335b", "started": "2026-12-28T12:55:54Z"}
 ---
 
