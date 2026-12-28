@@ -44,3 +44,7 @@ A smoke over the count; pictures of 13415 from the eyes toward the way, found an
 
 Next action: count, then name the cause.
 Blockers / unverified: whether it is older than FIX.2148
+
+## Decisions and evidence
+
+28 Dec, the user: "Concentrate on bugfixes, which require no bake. Until the next bake is planned that is". This one needs a bake: it waits for the next planned one.
