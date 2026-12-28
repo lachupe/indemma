@@ -46,3 +46,7 @@ Compare the west view at eye height with <storage>/ered1228/headroom/checked/des
 - check: dwarven_hall_smoke, ceiling_halls_smoke
 - source: storage/ered1228/vault-review2.md and vault-review1.md. Added the requested ground rows in the test at 5d06344823.
 - recorded_by: 01a2ba4d-b192-75e2-bff2-b749acf4a276
+
+## View check
+
+Verified the plank is gone at 97325 looking west and 97326 facing east, with continuous vaulted stone overhead. See storage/ered1228/dum-khazdul-vault.zip and storage/ered1228/vault2. Views at 5d06344823 on nb5, tree identical to 8e5e366539 (ticket trailers only). Recheck the separate dark east ramp entrance after the grade bake.
