@@ -40,8 +40,8 @@ OPEN_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:house-438", "hut", {}),
     ("space:an-old-decaying-farmhouse", "cabin", {}),
     ("space:house-113070", "barn", {}),
-    ("space:house-112678", "cabin", {"depth": 6.8, "chimney": "left", "note": "its fireplace is east; as deep as that is our choice, so the west way leaves by its side"}),
-    ("space:house-108540", "barn", {}),
+    ("space:house-112678", "cabin", {"depth": 7.2, "chimney": "left", "note": "its fireplace is east; as deep as that is our choice, so the west way leaves by its side"}),
+    ("space:house-108540", "barn", {"window_sides": ("left", "back"), "note": "from outside it may look like a place where someone lives; shuttered windows are our way to show that"}),
     ("space:house-113683", "barn", {}),
 )
 
@@ -146,6 +146,29 @@ def operable_home_plan(look: homes.Look, seed: str, old: bool, members: list[str
     return laid | {"old": old, "rooms": members, "way": key, "way_opening": size, "leaf_kind": row["leaf"]["kind"]}
 
 
+def overridden(look: homes.Look, overrides: dict, space: str) -> homes.Look:
+    if not overrides:
+        return look
+    if overrides.get("wall") == "log":
+        look = replace(look, wall="log", paint="")
+    elif overrides.get("wall") == "board":
+        look = replace(look, wall="board", paint=homes.pick(homes.table()["paints"]["board"], space, "paint"))
+    if "open_sides" in overrides:
+        look = replace(look, open_sides=overrides["open_sides"])
+    if "chimney" in overrides:
+        side = overrides["chimney"]
+        ends = ("gable" if side == "left" else look.ends[0], "gable" if side == "right" else look.ends[1])
+        look = replace(look, chimney=side, ends=ends)
+    if "paint" in overrides:
+        look = replace(look, paint=homes.said(homes.table()["said_paint"], overrides["paint"]))
+    if "window_sides" in overrides:
+        look = replace(look, window_sides=overrides["window_sides"], dormer=False)
+    if overrides.get("sag"):
+        look = replace(look, wear=look.wear + ("sag",))
+    look = replace(look, wear=tuple(dict.fromkeys(look.wear + overrides.get("wear", ()))))
+    return look
+
+
 def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = frozenset()) -> dict:
     unknown = only - {space for space, _, _ in OPEN_HOMES + OPERABLE_HOMES}
     if unknown:
@@ -192,24 +215,7 @@ def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = fro
             if ways:
                 shut = [word for word, *_ in ways]
                 look = replace(look, doorways=home_site.doorways(site, look), chimney="ridge" if look.chimney in shut else look.chimney)
-            if overrides:
-                if overrides.get("wall") == "log":
-                    look = replace(look, wall="log", paint="")
-                elif overrides.get("wall") == "board":
-                    look = replace(look, wall="board", paint=homes.pick(homes.table()["paints"]["board"], space, "paint"))
-                if "open_sides" in overrides:
-                    look = replace(look, open_sides=overrides["open_sides"])
-                if "chimney" in overrides:
-                    side = overrides["chimney"]
-                    ends = ("gable" if side == "left" else look.ends[0], "gable" if side == "right" else look.ends[1])
-                    look = replace(look, chimney=side, ends=ends)
-                if "paint" in overrides:
-                    look = replace(look, paint=homes.said(homes.table()["said_paint"], overrides["paint"]))
-                if "window_sides" in overrides:
-                    look = replace(look, window_sides=overrides["window_sides"], dormer=False)
-                if overrides.get("sag"):
-                    look = replace(look, wear=look.wear + ("sag",))
-                look = replace(look, wear=tuple(dict.fromkeys(look.wear + overrides.get("wear", ()))))
+            look = overridden(look, overrides, space)
             old = state != "kept"
             if operable:
                 spaces[space] = operable_home_plan(look, space, old, members, key, face, row)

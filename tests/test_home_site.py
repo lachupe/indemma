@@ -4,7 +4,7 @@ from __future__ import annotations
 import unittest
 from dataclasses import replace
 
-from tools.house_lab import home_site, homes
+from tools.house_lab import home_site, homes, outer_homes
 
 LAND = -3.0
 FLAT = home_site.World(lambda x, y: LAND, lambda x, y: home_site.FAR)
@@ -72,6 +72,46 @@ class HomeSiteTest(unittest.TestCase):
         self.assertEqual(home_site.problem(site, other, tight), "")
         with self.assertRaisesRegex(ValueError, "road"):
             home_site.chosen(site, "cottage", "", self.world(site, route=lambda along, out: abs(out + 4.0) - 1.0))
+
+    def test_a_further_doorway_stands_on_its_way_and_no_higher_land(self):
+        for side in home_site.OUTWARD:
+            site = site_at(side)
+            end = -self.look.shift + self.look.length / 2
+            corner = -self.look.depth + homes.table()["doors"][self.look.door][0] / 2 + 0.37
+            for gap, word in ((home_site.PATH_WIDE - 0.1, ""), (home_site.PATH_WIDE + 0.1, "passes")):
+                deep = corner - gap
+                way = ("right", *site.spot(end + 8.0, deep), *site.spot(end, deep))
+                found = home_site.doorway_problem(replace(site, ways=(way,)), self.look, FLAT)
+                (self.assertIn if word else self.assertEqual)(word, found)
+            through = ("right", *site.spot(end + 8.0, -self.look.depth / 2), *site.spot(end, -self.look.depth / 2))
+            for rise, word in ((home_site.DOORSTEP - 0.05, ""), (home_site.DOORSTEP + 0.05, "over the right doorway")):
+                bank = self.world(site, ground=lambda along, out, by=rise, at=end: by if along > at - 0.1 else 0.0)
+                found = home_site.doorway_problem(replace(site, ways=(through,)), self.look, bank)
+                (self.assertIn if word else self.assertEqual)(word, found)
+
+    def test_the_road_a_further_way_turns_on_may_run_under_the_roof(self):
+        for side in home_site.OUTWARD:
+            site = site_at(side)
+            end = -self.look.shift + self.look.length / 2
+            turning = replace(site, ways=(("right", *site.spot(0.0, -12.0), *site.spot(end + 8.0, -self.look.depth / 2)),))
+            road = self.world(site, route=lambda along, out: abs(out + self.look.depth / 2) - 1.0 if along > 2.3 else home_site.FAR)
+            self.assertIn("road", home_site.problem(site, self.look, road))
+            self.assertNotIn("road", home_site.problem(turning, self.look, road))
+
+    def test_a_depth_of_our_choice_is_the_depth_the_site_is_tried_with(self):
+        site = site_at("south")
+        self.assertEqual(home_site.chosen(site, "cabin", "", FLAT, 7.2).depth, 7.2)
+        bank = self.world(site, ground=lambda along, out: 1.0 if out < -6.0 else 0.0)
+        self.assertLess(home_site.chosen(site, "cabin", "", bank).depth, 6.0)
+        with self.assertRaisesRegex(ValueError, "over the floor"):
+            home_site.chosen(site, "cabin", "", bank, 7.2)
+
+    def test_a_chimney_of_our_choice_stands_on_a_gable(self):
+        hipped = replace(self.look, ends=("half", "half"), chimney="ridge")
+        for side, ends in (("left", ("gable", "half")), ("right", ("half", "gable"))):
+            look = outer_homes.overridden(hipped, {"chimney": side}, "home")
+            self.assertEqual((look.chimney, look.ends), (side, ends))
+        self.assertEqual(outer_homes.overridden(hipped, {}, "home"), hipped)
 
     def test_windows_ask_the_shared_rule_for_open_air(self):
         for side in home_site.OUTWARD:
