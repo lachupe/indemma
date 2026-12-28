@@ -193,6 +193,7 @@ func check_reader_state() -> void:
 	reader.note_command("news")
 	reader.feed_terminal("News of Arda\n503 : Made-up one (Elrond)\n502 : Made-up two (Manwe)\n*** Return: continue, b: back, r: redisplay, q: quit (50%) ***\n", true)
 	check(reader.pager_active and int(reader.global_unread["news"]) == 5, "half an unread list does not lower the count")
+	check(reader.next_unread("news") == -1, "half an unread list does not say which post is next")
 	reader.note_command("q")
 	reader.note_command("news tail 20")
 	reader.feed_terminal("News of Arda\n503 : Made-up one (Elrond)\n450 : Made-up old one (Varda)\no HP:Fine>", true)
@@ -202,6 +203,15 @@ func check_reader_state() -> void:
 	reader.feed_terminal("All news messages marked read.\no HP:Fine>", true)
 	check(int(reader.global_unread["news"]) == 0 and not reader.posts_for("global", "news").any(func(row: Dictionary) -> bool: return bool(row["unread"])),
 		"catching up leaves no listed post unread")
+
+	reader.note_command("news")
+	reader.feed_terminal("News of Arda\n602 : Made-up north (Elrond)\n601 : Made-up south (Manwe)\no HP:Fine>", true)
+	reader.note_command("news next")
+	reader.feed_terminal("Made-up body.\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 1 and reader.next_unread("news") == -1, "after a typed next, MUME says which post is next")
+	reader.note_command("news 601")
+	reader.feed_terminal("Made-up body.\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 1 and reader.next_unread("news") == 602, "the post read that way is not counted twice")
 
 	reader.global_unread["news"] = 1
 	reader.note_command("news next")

@@ -472,8 +472,10 @@ func add_map_disc(title: String, disc_text: String) -> Dictionary:
 
 func next_unread(section: String) -> int:
 	var numbers: PackedInt32Array = _unread_numbers.get(section, PackedInt32Array()).duplicate()
+	if numbers.is_empty() or numbers.size() != int(global_unread.get(section, 0)):
+		return -1
 	numbers.sort()
-	return numbers[0] if not numbers.is_empty() else -1
+	return numbers[0]
 
 func _listed_unread(section: String, row: Dictionary) -> bool:
 	if bool(row.get("unread", false)):
@@ -509,6 +511,7 @@ func mark_post_seen(scope: String, section: String, post_num: int, was_next: boo
 	if scope == SCOPE_GLOBAL and section in GLOBAL_BOARDS:
 		var list_changed: bool = false
 		var unread_changed: bool = false
+		var already_counted: bool = _unread_numbers.get(section, PackedInt32Array()).size() > int(global_unread.get(section, 0))
 		var was_unread: bool = _forget_unread_number(section, post_num)
 		if post_num > 0:
 			var list: Variant = global_posts.get(section, [])
@@ -525,7 +528,7 @@ func mark_post_seen(scope: String, section: String, post_num: int, was_next: boo
 							arr[i] = row
 							list_changed = true
 						break
-		if (was_unread or was_next) and int(global_unread.get(section, 0)) > 0:
+		if ((was_unread and not already_counted) or was_next) and int(global_unread.get(section, 0)) > 0:
 			global_unread[section] = int(global_unread[section]) - 1
 			unread_changed = true
 		if unread_changed:
