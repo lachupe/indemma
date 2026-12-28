@@ -119,7 +119,7 @@ void cover_add_kind(inout CoverMix m, int kind, float w, float split, int varian
 	}
 	vec3 tint = cover_base_tint(kind);
 	if (variant == COVER_VARIANT_WILD && (la == COVER_LAYER_GRASS_WILD || la == COVER_LAYER_HEATH_MOSS)) {
-		tint *= la == COVER_LAYER_GRASS_WILD ? vec3(0.65, 1.19, 0.74) : vec3(0.72, 1.17, 0.77);
+		tint *= COVER_LUSH_TINT;
 	}
 	vec3 tint_a = tint;
 	if (variant == COVER_VARIANT_CRACKED && la == 15) {
