@@ -67,6 +67,8 @@ static func build(data: Dictionary, versions: Dictionary) -> Built:
 		_road(built, TypedRead.dict_of(entry), versions)
 	if data.has("helix"):
 		_helix(built)
+	if data.has("span"):
+		_span(built)
 	for entry: Variant in TypedRead.arr(data, "walls"):
 		_wall(built, TypedRead.dict_of(entry))
 	for entry: Variant in TypedRead.arr(data, "portals"):
@@ -80,16 +82,29 @@ static func build(data: Dictionary, versions: Dictionary) -> Built:
 		if way.style.stepped and way.style.trim == "grand":
 			_cut_steps(built, way)
 	var look := built.look()
+	var dressing := GreatWay.Style.from_data(TypedRead.dict(data, "dressed"))
 	if built.stone.count() > 0:
 		built.add_instance(built.stone.mesh(look.wall_material()))
 	if built.paving.count() > 0:
-		built.add_instance(built.paving.mesh(look.floor_material()))
+		built.add_instance(built.paving.mesh(dressing.floor_material()))
 	if built.dressed.count() > 0:
-		var dressing := look.colour
-		built.add_instance(built.dressed.mesh(Palette.shade(null, dressing, 0.0, 0.0, Palette.DETAIL_MASONRY)))
+		built.add_instance(built.dressed.mesh(dressing.wall_material()))
 	if built.prop_count > 0:
 		built.add_instance(GpuReadback.made(built.props), look.wall_material())
 	return built
+
+
+static func _span(built: Built) -> void:
+	var span := TypedRead.dict(built.data, "span")
+	var rift := TypedRead.dict(built.data, "rift")
+	var half := TypedRead.num(span, "half", 7.5)
+	var rough := TypedRead.num(rift, "rough", 1.4)
+	GreatWay.span(built.paving, built.dressed, half, TypedRead.num(span, "rise", 0.9), rough + 0.9,
+		Vector2(TypedRead.num(span, "width_crown", 1.05), TypedRead.num(span, "width_foot", 1.25)),
+		Vector2(TypedRead.num(span, "thick_crown", 0.42), TypedRead.num(span, "thick_foot", 2.2)), TypedRead.num(span, "wear", 0.04))
+	GreatWay.rift(built.stone, built.paving, half, TypedRead.num(rift, "reach", 30.0), TypedRead.num(rift, "halls", 12.0),
+		TypedRead.num(rift, "low", -36.0), TypedRead.num(rift, "high", 16.0), rough,
+		Vector2(TypedRead.num(rift, "west_floor", 9.0), TypedRead.num(rift, "east_floor", 4.0)))
 
 
 static func _road(built: Built, road: Dictionary, versions: Dictionary) -> void:

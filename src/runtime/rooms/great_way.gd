@@ -859,3 +859,116 @@ static func crack(sheet: Sheet, centre: Vector3, radius: float, angle: float, fo
 	for i: int in joints:
 		sheet.quad(spots[i] - tangent * widths[i], spots[i] + tangent * widths[i], spots[i + 1] + tangent * widths[i + 1],
 			spots[i + 1] - tangent * widths[i + 1], -out, 1.0, CRACK)
+
+
+static func span_top(x: float, half: float, rise: float) -> float:
+	var t := x / half
+	return rise * maxf(0.0, 1.0 - t * t)
+
+
+static func span(deck: Sheet, body: Sheet, half: float, rise: float, bite: float, width: Vector2, thick: Vector2, wear: float) -> void:
+	var stones := 26
+	var spots: Array[float] = [-half - bite]
+	for i: int in stones + 1:
+		spots.append(lerpf(-half, half, float(i) / stones))
+	spots.append(half + bite)
+	for i: int in spots.size() - 1:
+		var a := spots[i]
+		var b := spots[i + 1]
+		var first := _span_section(a, half, rise, width, thick)
+		var second := _span_section(b, half, rise, width, thick)
+		var on_deck := minf(absf(a), absf(b)) < half - 1e-3 and maxf(absf(a), absf(b)) < half + 1e-3
+		if on_deck:
+			for g: int in WEAR_STRIPS:
+				var u := lerpf(-0.5, 0.5, float(g) / WEAR_STRIPS)
+				var v := lerpf(-0.5, 0.5, float(g + 1) / WEAR_STRIPS)
+				deck.quad(_span_deck(a, u, half, rise, width, wear), _span_deck(a, v, half, rise, width, wear),
+					_span_deck(b, v, half, rise, width, wear), _span_deck(b, u, half, rise, width, wear), Vector3.UP, 1.05)
+		var stone := 1.0 if i % 2 == 0 else 0.8
+		var tones: Array[float] = [1.2, 0.55, stone, stone * 0.85]
+		for hand: float in [-1.0, 1.0]:
+			for k: int in 4:
+				var p := Vector3(a, first[k].y, hand * first[k].x)
+				var q := Vector3(a, first[k + 1].y, hand * first[k + 1].x)
+				var r := Vector3(b, second[k + 1].y, hand * second[k + 1].x)
+				var t := Vector3(b, second[k].y, hand * second[k].x)
+				var toward := Vector3.DOWN if k == 1 else Vector3(0.0, -0.4 if k == 3 else 0.0, hand)
+				body.quad(p, q, r, t, toward, tones[k])
+		body.quad(Vector3(a, first[4].y, -first[4].x), Vector3(a, first[4].y, first[4].x),
+			Vector3(b, second[4].y, second[4].x), Vector3(b, second[4].y, -second[4].x), Vector3.DOWN, stone * 0.7)
+
+
+static func _span_section(x: float, half: float, rise: float, width: Vector2, thick: Vector2) -> Array[Vector2]:
+	var t := minf(1.0, absf(x) / half)
+	var swell := t * t * t
+	var out := lerpf(width.x, width.y, swell) * 0.5
+	var top := span_top(x, half, rise) - (0.012 if absf(x) > half + 1e-3 else 0.0)
+	var deep := lerpf(thick.x, thick.y, swell)
+	return [Vector2(out, top), Vector2(out, top - 0.14), Vector2(out - 0.07, top - 0.14), Vector2(out - 0.07, top - deep * 0.72),
+		Vector2(out - 0.2, top - deep)]
+
+
+static func _span_deck(x: float, u: float, half: float, rise: float, width: Vector2, wear: float) -> Vector3:
+	var t := minf(1.0, absf(x) / half)
+	var across := u * lerpf(width.x, width.y, t * t * t)
+	var dip := wear * exp(-pow(across / 0.25, 2.0)) * (1.0 - pow(t, 6.0))
+	return Vector3(x, span_top(x, half, rise) - dip, across)
+
+
+static func _jag(a: float, b: float) -> float:
+	return fposmod(sin(a * 12.9898 + b * 78.233) * 43758.5453, 1.0)
+
+
+static func rift(rock: Sheet, paving: Sheet, half: float, reach: float, halls: float, low: float, high: float, rough: float,
+		floors: Vector2) -> void:
+	var ns: Array[float] = []
+	for i: int in 13:
+		ns.append(-lerpf(reach, halls, float(i) / 12))
+	for i: int in range(1, 11):
+		ns.append(-lerpf(halls, 0.65, float(i) / 10))
+	for i: int in 11:
+		ns.append(lerpf(0.65, halls, float(i) / 10))
+	for i: int in range(1, 13):
+		ns.append(lerpf(halls, reach, float(i) / 12))
+	var down: Array[float] = [0.0, -0.7, -1.7, -3.0, -4.6, -6.6, -9.0, -12.0, -16.0, -21.0, -28.0, low]
+	var up: Array[float] = [0.0, 1.5, 3.5, 6.0, 9.0, 12.0, high]
+	for hand: float in [-1.0, 1.0]:
+		var lips: Array[float] = []
+		for n: float in ns:
+			lips.append(half + (0.0 if absf(n) < 0.7 else (_jag(n, hand) - 0.45) * 1.5))
+		for i: int in ns.size() - 1:
+			var outer := minf(absf(ns[i]), absf(ns[i + 1])) >= halls - 1e-3
+			var levels: Array = [down, up] if outer else [down]
+			for rows: Array[float] in levels:
+				for j: int in rows.size() - 1:
+					var corners: Array[Vector3] = []
+					var tones: Array[float] = []
+					for seat: Vector2i in [Vector2i(i, j), Vector2i(i + 1, j), Vector2i(i + 1, j + 1), Vector2i(i, j + 1)]:
+						var n := ns[seat.x]
+						var z := rows[seat.y]
+						var push := 0.0 if seat.y == 0 else rough * _jag(n * 3.1 + hand, z * 1.7)
+						corners.append(Vector3(hand * (lips[seat.x] + push), z, -n))
+						var deep := 1.0 - smoothstep(4.0, 30.0, -z) if z < 0.0 else 1.0 - smoothstep(2.0, 13.0, z)
+						tones.append(deep * (1.0 - smoothstep(halls, reach, absf(n))) * (0.7 + 0.4 * _jag(n, z)))
+					var toward := Vector3(-hand, 0.0, 0.0)
+					rock.triangle(corners[0], corners[1], corners[2], toward, Vector3(tones[0], tones[1], tones[2]))
+					rock.triangle(corners[0], corners[2], corners[3], toward, Vector3(tones[0], tones[2], tones[3]))
+		var floor_back := floors.x if hand < 0.0 else floors.y
+		var runs := ceili(floor_back)
+		for i: int in ns.size() - 1:
+			if maxf(absf(ns[i]), absf(ns[i + 1])) > halls + 1e-3:
+				continue
+			for k: int in runs:
+				var corners: Array[Vector3] = []
+				var tones: Array[float] = []
+				for seat: Vector2i in [Vector2i(i, k), Vector2i(i + 1, k), Vector2i(i + 1, k + 1), Vector2i(i, k + 1)]:
+					var x := lerpf(lips[seat.x], half + floor_back, float(seat.y) / runs)
+					corners.append(Vector3(hand * x, 0.0, -ns[seat.x]))
+					tones.append((1.0 - smoothstep(floor_back * 0.3, floor_back, x - half)) * (1.0 - smoothstep(halls * 0.45, halls, absf(ns[seat.x]))))
+				paving.triangle(corners[0], corners[1], corners[2], Vector3.UP, Vector3(tones[0], tones[1], tones[2]))
+				paving.triangle(corners[0], corners[2], corners[3], Vector3.UP, Vector3(tones[0], tones[2], tones[3]))
+	var side := half + 6.0
+	rock.quad(Vector3(-side, low, -reach), Vector3(side, low, -reach), Vector3(side, low, reach), Vector3(-side, low, reach), Vector3.UP, 0.0)
+	for hand: float in [-1.0, 1.0]:
+		var z := hand * reach
+		rock.quad(Vector3(-side, low, z), Vector3(side, low, z), Vector3(side, high, z), Vector3(-side, high, z), Vector3(0.0, 0.0, -hand), 0.0)

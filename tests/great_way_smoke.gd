@@ -14,6 +14,7 @@ const BEYOND := 8.0
 const CROSS_SPACING := 0.77
 const CROSS_RAYS := 36
 const STAND_LIMIT := 0.1
+const LINE_GAP := 0.15
 
 var failed: bool = false
 
@@ -52,6 +53,7 @@ func run() -> void:
 	_check_place("fork slope", _Place.build(fork, {"right": "slope"}), {})
 	_check_place("fork steps", _Place.build(fork, {"right": "steps"}), {"right": "steps"})
 	_check_place("scary", _Place.build(_Place.read("scary"), {}), {})
+	_check_place("bridge", _Place.build(_Place.read("bridge"), {}), {})
 	print("great_way_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "ok"])
 	end_test(1 if failed else 0)
 
@@ -70,6 +72,10 @@ func _check_place(label: String, built: _Place.Built, versions: Dictionary) -> v
 			eyes.append(way.line[i] + Vector3.UP * EYE)
 	for entry: Variant in TypedRead.arr(built.data, "floors"):
 		_stand_on(eyes, TypedRead.arr_of(entry))
+	for entry: Variant in TypedRead.arr(built.data, "eyes"):
+		eyes.append(built.point(TypedRead.arr_of(entry)))
+	if built.data.has("span"):
+		_check_span(label, built, soup, eyes)
 	for name: String in built.ways:
 		var way := built.ways[name]
 		var tag := "%s %s" % [label, name]
@@ -81,6 +87,42 @@ func _check_place(label: String, built: _Place.Built, versions: Dictionary) -> v
 		_check_stone(label, stone, eyes)
 	print("great_way_smoke: %s: %d triangles" % [label, built.triangles()])
 	built.root.free()
+
+
+func _check_span(label: String, built: _Place.Built, soup: Soup, eyes: PackedVector3Array) -> void:
+	var span := TypedRead.dict(built.data, "span")
+	var rift := TypedRead.dict(built.data, "rift")
+	var half := TypedRead.num(span, "half", 7.5)
+	var rise := TypedRead.num(span, "rise", 0.9)
+	var from := -half - TypedRead.num(rift, "west_floor", 9.0) * 0.6
+	var to := half + TypedRead.num(rift, "east_floor", 4.0) * 0.8
+	var holes := PackedStringArray()
+	var jumps := PackedStringArray()
+	var rails := PackedStringArray()
+	var lanes: Array[float] = [-0.45, 0.013, 0.47]
+	for lane: float in lanes:
+		var last := NAN
+		for i: int in ceili((to - from) / LINE_GAP) + 1:
+			var x := minf(to, from + LINE_GAP * i) + 0.003
+			var expected := _GreatWay.span_top(x, half, rise)
+			var spot := Vector3(x, expected, lane)
+			var floor_y := -INF
+			for y: float in soup.vertical(spot + Vector3.UP * FLOOR_REACH, Vector3.DOWN):
+				if y >= expected - FLOOR_REACH:
+					floor_y = maxf(floor_y, y)
+			if floor_y == -INF:
+				holes.append("at %s" % spot)
+				last = NAN
+				continue
+			if not is_nan(last) and absf(floor_y - last) > STEP_LIMIT:
+				jumps.append("at %s: %.3f" % [spot, floor_y - last])
+			last = floor_y
+			if not soup.vertical(Vector3(x, floor_y + 0.02, lane), Vector3.UP).is_empty():
+				rails.append("at %s" % spot)
+			eyes.append(Vector3(x, floor_y + EYE, lane))
+	_none(holes, label + ": floor under the walked line")
+	_none(jumps, label + ": no step too high on the walked line")
+	_none(rails, label + ": nothing stands on or over the walked line")
 
 
 func _stand_on(eyes: PackedVector3Array, rect: Array) -> void:

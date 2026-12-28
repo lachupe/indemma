@@ -1,7 +1,7 @@
 extends "res://tools/capture_console.gd"
 
 const _Place = preload("res://tools/great_way_stage/place.gd")
-const PLACES: Array[String] = ["fork", "scary"]
+const PLACES: Array[String] = ["fork", "scary", "bridge"]
 const EYE_FOV := 75.0
 const WIDE_FOV := 95.0
 const GAME_ORBIT := "#cam orbit %f 0.8 20"
