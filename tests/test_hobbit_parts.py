@@ -94,6 +94,11 @@ class HobbitParts(unittest.TestCase):
                 self.assertEqual(len(near.over), len(middle.over), house)
                 self.assertTrue(np.allclose(*tones, atol=0.03), house)
 
+    def test_thatch_keeps_its_comb_at_every_level(self):
+        for house, spec in TABLE["houses"].items():
+            combed = [any(each["surface"] == "trim" for each in self.meshes[f"{house}-roof-{level}"]) for level in SHARES]
+            self.assertEqual(combed, [TABLE["looks"][spec["look"]]["roof"][0] != "turf"] * len(combed), house)
+
     def test_a_door_is_one_surface_with_its_knob_in_the_middle(self):
         for house in TABLE["houses"]:
             leaf = self.meshes[house + "-leaf"]
