@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 request_id: "9e067617116d30cf683e9b06dd224ae4"
 requested_at: "2026-12-28T17:06:47Z"
 reporter: "86c4c606"
@@ -14,6 +14,11 @@ verification: {"visual": "the user's view, before and after, shows the acceptanc
 topic_plan: "self"
 fast_check: "map-edit checks"
 deep_check: "landing gate and pictures"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "mapedit/1583-pond-hall-1228"
+worktree: "mume3d-bf-1583"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1583", "branch": "mapedit/1583-pond-hall-1228", "started": "2026-12-28T18:18:59Z"}
 ---
 
 # MAPEDIT.1585 — The archway is not dwarven and does not fit the doorway
