@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "hung_ways_smoke green on main"}
+topic_plan: "self"
+fast_check: "hung_ways_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2137 — Room 14861 draws no cobweb: hung_ways_smoke red on main
