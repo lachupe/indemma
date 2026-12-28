@@ -37,7 +37,9 @@ Today: outside a log cabin with thatch and a brown door; inside 581 has fine elv
 - 581 and 582 have the same wooden walls, plank floor and timber roof in the baked data and in one picture of each; both read elven.
 - The cabin's outer door is green with a tiny window, if the outer house kit can say so by data; otherwise this ticket names what is missing.
 - 580 describes its door openly: it is drawn as that door and stays closed until found (ADR 0504).
-- No other room, instance, way in, position or outer house model changes.
+- 582 stands in the cell beside 581, as their open ways west and east say. (Added 2026-12-28 by the session: it stood four cells west and one north;
+  the first wording asked that no position changes.)
+- No other room, instance, way in, other position or outer house model changes.
 - No ratchet or allowance rises.
 
 ## Validation
