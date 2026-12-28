@@ -6,23 +6,24 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "97313 south shows something behind its doorway"}
+topic_plan: "self"
+fast_check: "face_opening_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2190 — An underground doorway opens onto nothing (97313 south), and face_opening_smoke is red on main
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found on 2026-12-28 while testing FIX.1985; no words of the user.
+Fact: tests/face_opening_smoke.gd, check 'no underground doorway opens onto nothing', names 97313 south; the same with src and tests of origin/main 98a5503365.
+Outcome: the open doorway at 97313 south shows the room, a passage or dark behind it, never the void; the test is green on main.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Which landing turned the check red is named (nb5 or a later one), and why.
+- 97313 south shows something behind the doorway in a picture; the same case is counted over the map and cured by a rule.
+- face_opening_smoke is green without a changed expectation, or the reason for the change is written down.
 
 ## Validation
 
