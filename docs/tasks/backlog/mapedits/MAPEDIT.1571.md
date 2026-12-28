@@ -170,3 +170,7 @@ User accepted temple passage on northern plan 27 Dec: “Ok, agreed. move on, i 
 ## Audit against git 2026-12-27
 
 Checked against git: af5d8bb0da (integration/rivendell-finish-1227) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with 01a2b484-7cd8-7d62-942e-dcd483625d8a, who can pick it up again for what is left. Its last stage note was: Included in nb3. Pending combined package checks and visual inspection. Staggered descents joined, 31 town and hill tests passed. See storage/topics/feat-633/rivendell-finish-1227/verification.md.
+
+## Picture check 2026-12-28
+
+Pictures of e741f3eda2 (same baked world as main ed06893ce5 but for the manifest), mume3d-knowledge readings/seven-towns-2026-12-27/rivendell/main-e741f3eda2/: inside 8047 and 8048 looks right (panelled rooms, north doorway, Mage Guild ladder up). From 8007 no covered edge and no upper storey is drawn over the courts: the galleries are 81d10b53a2 on feat/rivendell-stone-1227, not on main and not in bake/nb4-final-1228. Open: galleries in a build; in the wood-preview two dark blocks at 8036 and an upper door over the fountain side seen from 8007 that seems to open into the air.
