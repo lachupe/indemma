@@ -12,9 +12,9 @@ fast_check: "roofless_ceiling_smoke"
 deep_check: "views before and after"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
-branch: "fix/bugfixing-nobake-1228e"
+branch: "fix/bugfixing-nobake-1228f"
 worktree: "mume3d-bf-1776"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-nobake-1228e", "started": "2026-12-28T11:12:27Z"}
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-nobake-1228f", "started": "2026-12-28T12:28:14Z"}
 ---
 
 # FIX.1956 — Seen from inside, a roof with holes or half gone still has a whole ceiling (23 rooms)
