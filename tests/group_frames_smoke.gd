@@ -94,8 +94,35 @@ func partial_pool_updates(group: GroupState, card: GroupFrames.CoreCard) -> void
 	group.receive(Protocol.GROUP_UPDATE, {"id": 10, "mp": 70, "mapid": 100})
 	check(not card.moves.estimated and card.moves.figures == "70/100" and KeyHints.hint_of(card) == "Frodo · fine", "the same count again clears the stale flag and hint")
 
+func first_card_asks_for_layout() -> void:
+	var hud := Hud.new()
+	root.add_child(hud)
+	var group := GroupState.new()
+	root.add_child(group)
+	await settle()
+	hud.layout(Vector2(1920, 1080))
+	var column: GroupFrames = hud.group
+	column.watch(group)
+	await settle()
+	var free_top: float = hud.window_top()
+	var moves: Array[int] = [0]
+	column.block_moved.connect(func() -> void: moves[0] += 1)
+	group.receive("Group.Set", [{"id": 30, "name": "a brown horse", "type": "npc", "hp": 100, "hp-string": "fine"}])
+	check(column.shown.is_empty() and column.follower_shown == [30] and moves[0] == 1,
+		"a first follower asks for a new layout once: %d" % moves[0])
+	await settle()
+	check(moves[0] == 1 and hud.window_top() > free_top and hud.window_top() >= hud.group_rect().end.y,
+		"and windows start below it: %s, free %s" % [hud.window_top(), free_top])
+	group.clear()
+	await settle()
+	check(moves[0] == 2 and is_equal_approx(hud.window_top(), free_top), "without it they have the place back: %d, %s" % [moves[0], hud.window_top()])
+	hud.queue_free()
+	group.queue_free()
+	await settle()
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
+	await first_card_asks_for_layout()
 	var hud := Hud.new()
 	root.add_child(hud)
 	var group := GroupState.new()
