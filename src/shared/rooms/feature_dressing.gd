@@ -213,6 +213,13 @@ static func size_of(entry: Dictionary, field: String, otherwise: float, least: f
 	var value: Variant = (size as Dictionary).get(field) if size is Dictionary else null
 	return clampf(float(value) if OverlaySchema.finite_number(value) else otherwise, least, most)
 
+static func lone_tree_height(entry: Dictionary, native: float) -> float:
+	var span: Vector2 = TreeHeights.span("lone_in_words")
+	var steps: float = TileStore.ROW_SCALE_STEPS
+	var first: float = ceilf(log(span.x / native) / log(2.0) * steps)
+	var last: float = floorf(log(span.y / native) / log(2.0) * steps)
+	return size_of(entry, "h", TreeHeights.usual("lone_in_words"), native * pow(2.0, first / steps), native * pow(2.0, last / steps))
+
 static func present(pieces: Array[String], otherwise: String) -> Array[String]:
 	var found: Array[String] = NatureKit.present(pieces)
 	return found if not found.is_empty() else ([otherwise] as Array[String])
@@ -320,8 +327,8 @@ static func draw_entry(groups: Dictionary[String, Array], site: DressingSite, rn
 			var trees: Array[String] = ["tree_broadleaf", "tree_broadleaf_d"]
 			if terrain in SLOPES:
 				trees = ["tree_conifer", "tree_conifer_b"]
-			var height: float = size_of(entry, "h", TreeHeights.usual("lone_in_words"), TreeHeights.least("lone_in_words"), TreeHeights.most("lone_in_words"))
 			var piece: String = NatureKit.trial_swap(NatureKit.trial_looks(), trees[rng.randi() % trees.size()], rng.randi())
+			var height: float = lone_tree_height(entry, NatureKit.height_of(piece, site.light))
 			var at: Vector3 = free_point(site, rng, side, NatureKit.radius_of(piece, site.light) * NatureKit.scale_for(piece, height, site.light) * TerrainPlacing.TRUNK_SHARE)
 			if at != Vector3.INF:
 				TerrainPlacing.plant(groups, site, piece, at, height, rng.randf_range(0.0, TAU))
