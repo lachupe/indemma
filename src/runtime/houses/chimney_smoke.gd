@@ -1,0 +1,136 @@
+class_name ChimneySmoke
+extends RefCounted
+
+enum Hearth { COLD, HOME, SMITHY }
+
+const SHADER: Shader = preload("res://src/runtime/houses/shaders/chimney_smoke.gdshader")
+const LABEL: StringName = &"ChimneySmoke"
+const PUFFS: int = 14
+const RISE: float = 9.0
+const DRIFT: float = 4.5
+const PUFF_MOST: float = 2.6
+const REACH: float = 150.0
+const REACH_MARGIN: float = 25.0
+const SAME_STACK: float = 1.2
+const FLUES: Array[String] = ["chimney", "chimney_cap", "chimney_pot"]
+const STANDING_FLUE: String = "home_chimney"
+const SMITH_SERVICES: Array[String] = ["weapon shop", "armour shop"]
+const SMITH_WORDS: Array[String] = ["forge", "smithy", "blacksmith", "weaponsmith", "armourer", "armourers", "metalworker"]
+const CLOTH_WORDS: Array[String] = ["tailor", "tailors", "clothes"]
+const LOOKS: Dictionary[Hearth, Vector2] = {Hearth.HOME: Vector2(0.24, 0.5), Hearth.SMITHY: Vector2(0.46, 0.2)}
+
+static var _plume: ArrayMesh = null
+
+
+static func hearth_of(catalogue: MapCatalogue, rooms: Array) -> Hearth:
+	if catalogue == null:
+		return Hearth.HOME
+	var known: Array = rooms.filter(func(room: String) -> bool: return catalogue.room_table.has(room))
+	if known.is_empty():
+		return Hearth.HOME
+	var lived: Array = known.filter(func(room: String) -> bool: return RoomWindows.inhabited(catalogue, room))
+	if lived.any(func(room: String) -> bool:
+			return smithy_told(BakedRooms.ids(catalogue, room, "services"), RoomWords.name_of(catalogue, room))):
+		return Hearth.SMITHY
+	return Hearth.COLD if lived.is_empty() else Hearth.HOME
+
+
+static func smithy_told(services: PackedStringArray, title: String) -> bool:
+	var said := WindowLight.words_of(title)
+	if CLOTH_WORDS.any(func(word: String) -> bool: return said.has(word)):
+		return false
+	return SMITH_SERVICES.any(func(service: String) -> bool: return services.has(service)) \
+		or SMITH_WORDS.any(func(word: String) -> bool: return said.has(word))
+
+
+static func mouths(plan: Dictionary) -> PackedVector3Array:
+	var tops := PackedVector3Array()
+	for item: Variant in TypedRead.arr(plan, "placements"):
+		var row := TypedRead.dict_of(item)
+		var part := TypedRead.text(row, "part")
+		var size := HouseKitParts.point(row, "size")
+		var top := HouseKitParts.point(row, "origin")
+		if part in FLUES:
+			top.y += size.y * 0.5
+		elif part == STANDING_FLUE:
+			top.y += size.y
+		else:
+			continue
+		var held := -1
+		for at: int in tops.size():
+			if Vector2(tops[at].x - top.x, tops[at].z - top.z).length() < SAME_STACK:
+				held = at
+		if held < 0:
+			tops.append(top)
+		elif top.y > tops[held].y:
+			tops[held] = top
+	return tops
+
+
+static func roof_top(plan: Dictionary) -> Vector3:
+	var best := Vector3.INF
+	for item: Variant in TypedRead.arr(plan, "placements"):
+		var row := TypedRead.dict_of(item)
+		if TypedRead.text(row, "layer") != "roof":
+			continue
+		var top := HouseKitParts.point(row, "origin")
+		top.y += HouseKitParts.point(row, "size").y * 0.5
+		if best == Vector3.INF or top.y > best.y:
+			best = top
+	return best
+
+
+static func of_plan(holder: Node3D, plan: Dictionary, shift: Transform3D, hearth: Hearth, seed_key: String) -> Array[MeshInstance3D]:
+	var made: Array[MeshInstance3D] = []
+	if hearth == Hearth.COLD:
+		return made
+	var tops := mouths(plan)
+	if tops.is_empty() and hearth == Hearth.SMITHY:
+		var ridge := roof_top(plan)
+		if ridge != Vector3.INF:
+			tops.append(ridge)
+	for at: Vector3 in tops:
+		made.append(rise(holder, shift * at, hearth, seed_key))
+	return made
+
+
+static func rise(holder: Node3D, at: Vector3, hearth: Hearth, seed_key: String) -> MeshInstance3D:
+	var smoke := MeshInstance3D.new()
+	smoke.name = LABEL
+	smoke.mesh = plume()
+	smoke.material_override = MaterialLibrary.shaded(SHADER)
+	smoke.position = at
+	var look := LOOKS[hearth]
+	var own := float(absi(("%s|%.1f|%.1f" % [seed_key, at.x, at.z]).hash()) % 997) / 997.0
+	smoke.set_instance_shader_parameter("smoke_look", Vector3(look.x, look.y, own))
+	DrawReach.none(smoke)
+	DrawReach.camera_end(smoke, REACH, REACH_MARGIN, true)
+	holder.add_child(smoke)
+	return smoke
+
+
+static func is_smoke(node: MeshInstance3D) -> bool:
+	return node.mesh != null and node.mesh == _plume
+
+
+static func plume() -> ArrayMesh:
+	if _plume != null:
+		return _plume
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_normal(Vector3.UP)
+	for puff: int in PUFFS:
+		tool.set_uv2(Vector2(float(puff) / PUFFS, fposmod(puff * HouseKitCrown.GOLDEN, 1.0)))
+		for corner: Vector2 in [Vector2.ZERO, Vector2.ONE, Vector2.RIGHT, Vector2.ZERO, Vector2.DOWN, Vector2.ONE]:
+			tool.set_uv(corner)
+			tool.add_vertex(Vector3.ZERO)
+	_plume = GpuReadback.made(tool)
+	var wide := DRIFT + PUFF_MOST
+	_plume.custom_aabb = AABB(Vector3(-wide, -PUFF_MOST, -wide), Vector3(wide * 2.0, RISE + PUFF_MOST * 2.0, wide * 2.0))
+	return _plume
+
+
+static func warm_drawn() -> Array[Dictionary]:
+	var holder := Node3D.new()
+	rise(holder, Vector3.ZERO, Hearth.HOME, "warm")
+	return [{"piece": holder}]

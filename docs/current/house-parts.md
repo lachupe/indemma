@@ -621,6 +621,14 @@ See the lab views with `tools/house_lab/ring_view.gd` and
 `NAME@3` in a view ask for a level. `tests/test_hobbit_parts.py` holds the meshes closed, their size at each level, their height under a room's
 8.35 m, and every doorway filled.
 
+## Smoke from the chimneys
+
+`ChimneySmoke` (FEAT.882) stands a plume on every chimney the client draws: the kit's `chimney` and `home_chimney` rows, the plain roofs' stacks and
+the smials' pots. A house whose rooms all read as uninhabited (`RoomWindows.inhabited()`) has none. A smithy, by its service (weapon shop, armour
+shop, but no tailor) or its name (forge, smithy), smokes thicker and darker, always has a chimney where its roof can carry one, and else smokes from
+the ridge. The plume is one shared mesh of soft puffs moved by its shader, one draw call and no script work per house. It goes with the roof when the
+roof is opened, and ends at 150 units from the camera. A house model with a chimney in its picture but no row for it does not smoke.
+
 ## Homes of Men in the open land
 
 `data/house_kit/homes.json` lists six types (hut, cabin, cottage, farmhouse, barn, byre) with the lengths, depths, walls, roof ends, chimneys and extras each may

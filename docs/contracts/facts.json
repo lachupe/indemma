@@ -21617,6 +21617,25 @@
    "drawn_check": "tests/crest_ground_smoke.gd",
    "ticket": "FIX.2018",
    "state": "settled"
+  },
+  {
+   "id": "house.smoke",
+   "sees": "which houses smoke from their chimneys, and which as a smithy",
+   "stage": "game runtime",
+   "owner": "src/runtime/houses/chimney_smoke.gd:hearth_of",
+   "record": "",
+   "readers": [
+    "src/runtime/houses/house_kit_crown.gd:draw_plans",
+    "src/runtime/rooms/map_roof.gd:smoke_smithy"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/chimney_smoke_smoke.gd"
+   ],
+   "drawn_check": "tests/chimney_smoke_smoke.gd",
+   "ticket": "FEAT.882",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

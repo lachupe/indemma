@@ -25,6 +25,7 @@
 		{"m":"node:Label3D|0|0|1|0|0|0|0|3","f":0,"p":3,"i":false,"s":"catalogue"},
 		{"m":"node:Label3D|1|0|1|0|0|0|0|3","f":0,"p":3,"i":false,"s":"catalogue"},
 		{"m":"node:Sprite3D|0|0|1|0|0|1|0|3|1","f":0,"p":3,"i":false,"s":"catalogue"},
+		{"m":"res://src/runtime/houses/shaders/chimney_smoke.gdshader","f":51,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/houses/shaders/house_relief.gdshader","f":15,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/houses/shaders/house_relief.gdshader","f":23,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/houses/shaders/house_relief.gdshader","f":536870943,"p":3,"i":false,"s":"catalogue"},
