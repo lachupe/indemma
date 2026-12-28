@@ -60,3 +60,7 @@ Working on feat/ered-luin-1228 from ed06893ce5 with room and route branches. Arc
 ## Resume after 28 December 2026
 
 Start with docs/plan/dwarven-kit-resume-1228.md on ledger (fc025740f81f). Check main and the actual package bake for fix/dwarf-ribs-1228 @45f4cf83b6 and feat/dwarf-memorial-1228 @6c5f6d8b35 before captures. First check the east opening at 97325 and grade west from 97313. Arch storage/ered1228/follow-up.views and dwarven-restart-1228.zip contain the camera list and comparison material. Keep Moria out.
+
+## Moria coordination 28 December
+
+User update superseding the hold on Moria — We already are starting up moria, claude session does. Alogn with it please and continue your work so far. Agreed with 8d4accec in da971fde608d. See docs/plan/dwarven-kit-resume-1228.md and storage/ered1228/fork-kit. Blue Mountains verification stays here.
