@@ -2028,6 +2028,9 @@ func _begin_tail() -> void:
 	_bind_ms = SLOW_MS
 	_show = 1
 	_step = 2
+	if _trusting() and not trace:
+		_showed = false
+		_pause_until_ms = 0
 	if resumed and not let_in_pressed:
 		_cache_files0 = int(cache_files.call())
 	replay_time = ReplayTime.new()

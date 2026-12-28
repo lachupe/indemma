@@ -63,6 +63,26 @@ class BatchFeedback extends ShaderWarmup:
 	var tick_ms := 0
 	var reveals := 0
 
+	func resume_after_held() -> bool:
+		clock_ms = func() -> int: return tick_ms
+		cache_files = func() -> int: return 1
+		shader_paths = Callable()
+		resumed = true
+		trace = false
+		_showed = true
+		_pause_until_ms = 90
+		_begin_tail()
+		_on_demand = true
+		stage = Stage.MARK
+		_after_mark = Stage.REVEAL
+		_marker_wait = 0
+		_settle = false
+		_drawn_now = false
+		_queue.append({})
+		_batch.append(self)
+		_advance(160.0)
+		return stage == Stage.ATTACH and not _showed and _pause_until_ms == 0 and _show == 1
+
 	func run_pair(draw_ms: int, later_ms: int, demand: bool) -> bool:
 		clock_ms = func() -> int: return tick_ms
 		stage = Stage.REVEAL
@@ -508,6 +528,9 @@ func stamp_across_scales(make: Callable) -> void:
 	probe.queue_free()
 
 func warm_stamp(list: String, folder: String, wanted: int) -> void:
+	var resumed_batch := BatchFeedback.new()
+	check(resumed_batch.resume_after_held(), "an undrawn first transition never consumes a previous pass's feedback")
+	resumed_batch.free()
 	for times: Vector2i in [Vector2i(160, 50), Vector2i(50, 160), Vector2i(120, 180)]:
 		var feedback := BatchFeedback.new()
 		check(feedback.run_pair(times.x, times.y, true), "use the confirmed draw across a replay batch boundary %s" % times)
