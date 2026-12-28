@@ -126,6 +126,13 @@ class NamedOuterHomes(unittest.TestCase):
         self.assertEqual(len(listed), len(set(listed)))
         self.assertEqual(set(read_json("data", "house_kit", "outer", "homes.json")["spaces"]), set(listed))
 
+    def test_the_door_leaf_of_every_home_that_shuts_is_no_larger_than_its_doorway(self) -> None:
+        spaces = read_json("data", "house_kit", "outer", "homes.json")["spaces"]
+        for space, _, _ in outer_homes.OPERABLE_HOMES:
+            with self.subTest(space):
+                leaf, = [piece for piece in spaces[space]["placements"] if piece["part"] == "door_leaf"]
+                self.assertTrue(all(part <= whole for part, whole in zip(leaf["size"][:2], spaces[space]["way_opening"], strict=True)))
+
 
 if __name__ == "__main__":
     unittest.main()
