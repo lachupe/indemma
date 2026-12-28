@@ -67,14 +67,6 @@
 			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of building, our choice, no wall words. Undo: drop this line (spec small-places-walls-1228)."
 		},
 		{
-			"room": "map:2176",
-			"frame": "",
-			"fields": {
-				"wall_kit": "bree_board"
-			},
-			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the words about its building. Undo: drop this line (spec small-places-walls-1228)."
-		},
-		{
 			"room": "map:116456",
 			"frame": "",
 			"fields": {
@@ -401,32 +393,6 @@
 			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): A Small House, \"A small window in the stone wall is long broken\": the wall its own words ask for. The leaf on its east side stays of timber, as before (`door_leaves`; the House kit lead asked for timber, 2026-12-28, the word is our choice). Undo: drop `wall_kit` and `door_leaves` (spec small-places-walls-1228)."
 		},
 		{
-			"room": "map:98921",
-			"frame": "space:a-small-house-2",
-			"fields": {
-				"materials": {
-					"culture": "mannish",
-					"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): walls timber (building) as Outside an Old Building, \"walls made of huge, already decaying logs\"; state, builders as the reading of its words (Y.21) has them. Undo: drop `materials` (spec small-places-walls-1228)",
-					"how": {
-						"culture": "implied",
-						"state": "implied",
-						"walls": "building"
-					},
-					"state": "neglected",
-					"walls": "timber"
-				}
-			},
-			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): A Small House: walls timber (building) as Outside an Old Building, \"walls made of huge, already decaying logs\": from the words about its building, our choice for this room. Undo: drop this line (spec small-places-walls-1228)."
-		},
-		{
-			"room": "map:17210",
-			"frame": "",
-			"fields": {
-				"wall_kit": "bree_board_blind"
-			},
-			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the room's own words. Undo: drop this line (spec small-places-walls-1228)."
-		},
-		{
 			"room": "map:17177",
 			"frame": "space:ruined-mill",
 			"fields": {
@@ -509,64 +475,12 @@
 			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Sleeping Quarters: walls timber (building) as Inside the Hut, \"The walls are made of closely fitted split logs\": from the words about its building, our choice for this room. Undo: drop this line (spec small-places-walls-1228)."
 		},
 		{
-			"room": "map:17283",
-			"frame": "",
-			"fields": {
-				"wall_kit": "bree_board_blind"
-			},
-			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Freuf's Bakery, \"the hovel has no doors, but two holes leading outside\": its words name no wall material, our choice by the kind of building. Undo: drop this line (spec small-places-walls-1228)."
-		},
-		{
-			"room": "map:17287",
-			"frame": "",
-			"fields": {
-				"wall_kit": "bree_board_blind"
-			},
-			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of building, our choice, no wall words. Undo: drop this line (spec small-places-walls-1228)."
-		},
-		{
-			"room": "map:17289",
-			"frame": "",
-			"fields": {
-				"wall_kit": "bree_board_blind"
-			},
-			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of building, our choice, no wall words. Undo: drop this line (spec small-places-walls-1228)."
-		},
-		{
-			"room": "map:17292",
-			"frame": "",
-			"fields": {
-				"materials": {
-					"culture": "mannish",
-					"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): walls timber (building) as In Front of a Ruined Tavern, \"The walls, made up of fat logs\"; roof, state, builders as the reading of its words (Y.21) has them. Undo: drop `materials` (spec small-places-walls-1228)",
-					"how": {
-						"culture": "implied",
-						"roof": "desc",
-						"state": "stated",
-						"walls": "building"
-					},
-					"roof": "timber",
-					"state": "ruined",
-					"walls": "timber"
-				}
-			},
-			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Inside the Anduin Lighthouse Tavern: walls timber (building) as In Front of a Ruined Tavern, \"The walls, made up of fat logs\": from the words about its building, our choice for this room. Undo: drop this line (spec small-places-walls-1228)."
-		},
-		{
 			"room": "map:101801",
 			"frame": "space:a-farmer-s-hut",
 			"fields": {
 				"wall_kit": "bree_board_blind"
 			},
 			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): A Farmer's Hut, \"cover up the dirt floor of this small cabin\": its words name no wall material, our choice by the kind of building. Undo: drop this line (spec small-places-walls-1228)."
-		},
-		{
-			"room": "map:17933",
-			"frame": "space:a-small-rotten-hut",
-			"fields": {
-				"wall_kit": "finish_gapped_board"
-			},
-			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): A Small Rotten Hut, \"This wooden hut must once have been clean and well cared for, but now has fallen\": the wall its own words ask for. Undo: drop this line (spec small-places-walls-1228)."
 		},
 		{
 			"room": "map:17934",
@@ -583,14 +497,6 @@
 				"wall_kit": "finish_gapped_board"
 			},
 			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the words of its building. Undo: drop this line (spec small-places-walls-1228)."
-		},
-		{
-			"room": "map:9547",
-			"frame": "space:humble-home",
-			"fields": {
-				"wall_kit": "bree_board"
-			},
-			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Humble Home, \"This simple abode exemplifies the typical Beorning home\": its words name no wall material, our choice by the kind of building. Undo: drop this line (spec small-places-walls-1228)."
 		},
 		{
 			"room": "map:9163",
@@ -747,14 +653,6 @@
 				"wall_kit": "bree_board"
 			},
 			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Cosy Cabin, \"Entering the cabin, a large, brick-lined hearth dominates the back wall\": its words name no wall material, our choice by the kind of building. Undo: drop this line (spec small-places-walls-1228)."
-		},
-		{
-			"room": "map:4644",
-			"frame": "",
-			"fields": {
-				"wall_kit": "finish_gapped_board"
-			},
-			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of building, our choice, no wall words. Undo: drop this line (spec small-places-walls-1228)."
 		},
 		{
 			"room": "map:5497",
@@ -1278,14 +1176,6 @@
 		},
 		{
 			"room": "map:11323",
-			"frame": "",
-			"fields": {
-				"wall_kit": "bree_board"
-			},
-			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of building, our choice, no wall words. Undo: drop this line (spec small-places-walls-1228)."
-		},
-		{
-			"room": "map:11331",
 			"frame": "",
 			"fields": {
 				"wall_kit": "bree_board"

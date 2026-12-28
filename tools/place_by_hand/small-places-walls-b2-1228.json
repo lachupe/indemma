@@ -359,14 +359,6 @@
 			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the words of its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
 		},
 		{
-			"room": "map:115112",
-			"frame": "",
-			"fields": {
-				"wall_kit": "bree_board_blind"
-			},
-			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the room's own words. Undo: drop this line (spec small-places-walls-b2-1228)."
-		},
-		{
 			"room": "map:102075",
 			"frame": "space:underground-chamber",
 			"fields": {
@@ -410,14 +402,6 @@
 			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the room's own words. Undo: drop this line (spec small-places-walls-b2-1228)."
 		},
 		{
-			"room": "map:22607",
-			"frame": "space:inside-the-shelter",
-			"fields": {
-				"wall_kit": "bree_board_blind"
-			},
-			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Inside the Shelter, \"All along the oaken planks, the grains of the wood mingle with the stains caused by the rain\" (An Old Refuge in the Hills): from the words about its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
-		},
-		{
 			"room": "map:118063",
 			"frame": "space:forgotten-cellar",
 			"fields": {
@@ -440,22 +424,6 @@
 				"wall_kit": "old_stone_blind"
 			},
 			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Musty Root Cellar, \"Moisture drips down the old, stone walls\": the wall its own words ask for. Undo: drop this line (spec small-places-walls-b2-1228)."
-		},
-		{
-			"room": "map:12079",
-			"frame": "",
-			"fields": {
-				"wall_kit": "finish_gapped_board"
-			},
-			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the words of its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
-		},
-		{
-			"room": "map:12080",
-			"frame": "",
-			"fields": {
-				"wall_kit": "finish_gapped_board"
-			},
-			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the words of its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
 		},
 		{
 			"room": "map:113747",
