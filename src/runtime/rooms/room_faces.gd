@@ -22,7 +22,8 @@ static func stand_blind(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 			var held: Node3D = RoomGroundFrame.ground_side(view, surface, side)
 			var through: bool = (step.get("passage", [] as Array[Vector3]) as Array).has(opening)
 			var dark: MeshInstance3D = blind_rock(view.normals[side], plane, opening, blind_rise(step), view.kit_tint, blind_back(step), blind_lift(step),
-				view.floor_tint() if through else Color.TRANSPARENT)
+				view.floor_tint() if through else Color.TRANSPARENT,
+				float(step.get("blind_top", 0.0)))
 			if blind_rise(step) > 0.0:
 				hang_on_room(view, held, dark)
 			else:
@@ -58,7 +59,7 @@ static func blind_box(normal: Vector3, plane: Vector3, opening: Vector3, rise: f
 	var size: Vector3 = tangent.abs() * (opening.y + BLIND_MARGIN) * 2.0 + normal.abs() * BLIND_THICK + Vector3.UP * (high - low)
 	return AABB(middle + Vector3.UP * (low + high) * 0.5 - size * 0.5, size)
 
-static func blind_rock(normal: Vector3, plane: Vector3, opening: Vector3, rise: float, tint: Color, back: float = BLIND_BACK, lift: float = 0.0, floor_in: Color = Color.TRANSPARENT) -> MeshInstance3D:
+static func blind_rock(normal: Vector3, plane: Vector3, opening: Vector3, rise: float, tint: Color, back: float = BLIND_BACK, lift: float = 0.0, floor_in: Color = Color.TRANSPARENT, wall_top: float = 0.0) -> MeshInstance3D:
 	var through: bool = floor_in.a > 0.0
 	var box: AABB = blind_box(normal, plane, opening, rise, back, PASSAGE_UNDER if through else FACE_TOE)
 	var node := MeshInstance3D.new()

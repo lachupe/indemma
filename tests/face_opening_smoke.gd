@@ -269,13 +269,27 @@ func ways_apart(catalogue: MapCatalogue) -> void:
 	var under: Array[String] = []
 	var through: Array[String] = []
 	var stood: int = 0
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways)
+	var past: Array[String] = []
+	var holed: Array[String] = []
 	for way: Array in found:
 		if WayRecords.side_concealed(catalogue, way[0], Grid.SIDES[way[1]]):
 			continue
 		var step: Dictionary = MapRoomView.level_step(catalogue, way[0], way[1])
 		var normal: Vector3 = FaceInput.NORMALS[way[1]]
 		for opening: Vector3 in step.get("blind", []):
-			var dark: MeshInstance3D = RoomFaces.blind_rock(normal, Vector3.ZERO, opening, 0.0, Color.WHITE, RoomFaces.blind_back(step), RoomFaces.blind_lift(step))
+			var dark: MeshInstance3D = RoomFaces.blind_rock(normal, Vector3.ZERO, opening, 0.0, Color.WHITE, RoomFaces.blind_back(step), RoomFaces.blind_lift(step),
+				Color.TRANSPARENT, float(step.get("blind_top", 0.0)))
+			var floor: float = SpaceRead.floor_in_frame(catalogue.layout, way[0], catalogue.layout.frame_of(way[0]))
+			var wall: float = pieces.wall_top(pieces.wall_layout(pieces.key_of(ways, way[0], way[1])), floor)
+			var spill: Vector2 = shown_past(normal, dark, opening, wall)
+			if spill.x > 0.01 or spill.y > 0.15:
+				past.append("%s %s above %.2f beside %.2f" % [way[0], Grid.SIDES[way[1]], spill.x, spill.y])
+			var cut: Variant = (dark.material_override as ShaderMaterial).get_shader_parameter("cut")
+			var tip: float = minf(opening.z, wall) if wall > 0.0 else opening.z
+			if cut != null and ((cut as Vector3).x < opening.y or (cut as Vector3).y + dark.position.y < tip - 0.01):
+				holed.append("%s %s" % [way[0], Grid.SIDES[way[1]]])
 			var lift: float = float((dark.material_override as ShaderMaterial).get_shader_parameter("lift"))
 			var seen: float = dark.position.dot(normal) - RoomFaces.BLIND_THICK * 0.5 - lift
 			var out: float = pulled_before(normal, dark.position, dark.mesh as PrimitiveMesh, lift)
@@ -291,6 +305,8 @@ func ways_apart(catalogue: MapCatalogue) -> void:
 	check(bare.is_empty(), "no open way into a space that is not drawn here shows what lies behind (%d of %d): %s" % [bare.size(), found.size(), ", ".join(bare.slice(0, 30))])
 	check(stood > 0 and under.is_empty(), "the dark covers ground standing on the room's side and stays behind a door leaf (%d of %d do not): %s" % [under.size(), stood, ", ".join(under.slice(0, 30))])
 	check(stood > 0 and through.is_empty(), "no face of the dark comes through the wall seen from beside or above the way (%d of %d do): %s" % [through.size(), stood, ", ".join(through.slice(0, 30))])
+	check(stood > 0 and past.is_empty(), "no panel shows above its wall's top or beside its opening (%d of %d do): %s" % [past.size(), stood, ", ".join(past.slice(0, 30))])
+	check(stood > 0 and holed.is_empty(), "the panel fills its opening up to the arch's tip (%d of %d do not): %s" % [holed.size(), stood, ", ".join(holed.slice(0, 30))])
 	policy.configure(catalogue, {}, true)
 	for way: Array in found:
 		if WayRecords.side_concealed(catalogue, way[0], Grid.SIDES[way[1]]):
@@ -313,6 +329,30 @@ func ways_apart(catalogue: MapCatalogue) -> void:
 	policy.configure(catalogue, {}, false)
 	check(told.is_empty(), "an unfound way keeps its wall (%d of %d): %s" % [told.size(), unfound.size(), ", ".join(told)])
 	check(opened > 0 and still.is_empty(), "once found it opens onto the dark (%d opened of %d, %d bare): %s" % [opened, unfound.size(), still.size(), ", ".join(still.slice(0, 30))])
+
+func shown_past(normal: Vector3, dark: MeshInstance3D, opening: Vector3, wall: float) -> Vector2:
+	var arrays: Array = (dark.mesh as PrimitiveMesh).get_mesh_arrays()
+	var box := AABB((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array)[0], Vector3.ZERO)
+	for point: Vector3 in arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+		box = box.expand(point)
+	var along := Vector3(-normal.z, 0.0, normal.x)
+	var cut: Variant = (dark.material_override as ShaderMaterial).get_shader_parameter("cut")
+	var wide: float = box.size.dot(along.abs())
+	var spill := Vector2.ZERO
+	for beside: int in range(-12, 13):
+		for high: float in [1.7, 6.0, 12.0]:
+			var eye: Vector3 = -normal * 4.0 + along * (dark.position.dot(along) + beside * 0.5) + Vector3.UP * high
+			for column: int in 21:
+				for row: int in 41:
+					var spot: Vector3 = dark.position + box.get_center() + along * wide * (column / 20.0 - 0.5) + Vector3.UP * box.size.y * (row / 40.0 - 0.5)
+					var hit: Vector3 = eye + (spot - eye) * (-eye.dot(normal) / (spot - eye).dot(normal))
+					var across: float = absf((hit - dark.position).dot(along))
+					if cut != null and (across > (cut as Vector3).x or hit.y - dark.position.y > (cut as Vector3).y):
+						continue
+					spill.y = maxf(spill.y, across - opening.y)
+					if wall > 0.0:
+						spill.x = maxf(spill.x, hit.y - wall)
+	return spill
 
 func pulled_before(normal: Vector3, at: Vector3, mesh: PrimitiveMesh, lift: float) -> float:
 	var arrays: Array = mesh.get_mesh_arrays()

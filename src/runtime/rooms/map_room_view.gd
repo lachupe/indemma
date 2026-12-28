@@ -855,7 +855,8 @@ static func level_step(catalogue: MapCatalogue, id: String, side: int) -> Dictio
 		return step
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways)
-	if pieces.wall_layout(pieces.key_of(ways, id, side)).is_empty():
+	var wall: Array = pieces.wall_layout(pieces.key_of(ways, id, side))
+	if wall.is_empty():
 		return step
 	var blind: Array[Vector3] = []
 	var passage: Array[Vector3] = []
@@ -865,6 +866,7 @@ static func level_step(catalogue: MapCatalogue, id: String, side: int) -> Dictio
 	step["blind"] = blind.filter(bare)
 	step["passage"] = passage.filter(bare)
 	step["blind_over"] = true
+	step["blind_top"] = pieces.wall_top(wall, SpaceRead.floor_in_frame(catalogue.layout, id, catalogue.layout.frame_of(id)))
 	return step
 
 static func shell_ends_open(catalogue: MapCatalogue, id: String, side: int, far: String) -> bool:
