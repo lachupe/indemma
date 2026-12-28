@@ -311,7 +311,7 @@ def smial(builder, row: tuple, level: int) -> None:
             front.disc(builder, door_at + radius * 0.84 * math.cos(turn), radius + 0.03 + radius * 0.84 * math.sin(turn), 0.018, 0.048, IRON, 4)
         front.disc(builder, door_at + radius * 0.45, radius * 0.85, 0.045, 0.05, IRON * 1.35, 6)
     if worn:
-        for k in range(4):
+        for _ in range(4):
             front.plate(builder, rng.uniform(-wide * 0.3, wide * 0.3), rng.uniform(0.15, high * 0.7), rng.uniform(0.1, 0.22), rng.uniform(0.04, 0.1), 0.05,
                         plaster * 0.72, rng.uniform(-0.6, 0.6))
 
@@ -446,7 +446,7 @@ def gardens(builder, level: int) -> None:
     if level:
         return
     flowers(builder, (PURPLE[0] + 0.1, PURPLE[1] + 0.95), (0.3, 0.16), 12, "trampled", 0.028)
-    for k in range(14):
+    for _ in range(14):
         x, z = PURPLE[0] + 0.1 + rng.uniform(-0.3, 0.3), PURPLE[1] + 0.2 + rng.uniform(-0.45, 0.45)
         patch_of(builder, (x, z), (0.035, 0.06), MUD * 0.6, 5, rng, 0.052)
 
@@ -533,7 +533,7 @@ def build(patch: np.ndarray, level: int) -> tuple[MeshBuilder, tuple[int, int]]:
             strip(builder, line, wide, ROAD, level)
         far_homes(builder)
     else:
-        for name, (line, wide) in LANES.items():
+        for line, wide in LANES.values():
             strip(builder, line, wide, ROAD * (1.0 if wide > 0.35 else 0.92), level)
         for row in HOMES:
             smial(builder, row, level)
