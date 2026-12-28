@@ -86,35 +86,8 @@ static func models(view: MapRoomView) -> Array[AABB]:
 		return boxes
 	for part: AABB in view.get_meta(MODELS, []):
 		var box: AABB = view.global_transform * part
-		box.position.y = -COLUMN
-		box.size.y = COLUMN * 2.0
-		boxes.append(box)
+		boxes.append(AABB(Vector3(box.position.x, -COLUMN, box.position.z), Vector3(box.size.x, COLUMN * 2.0, box.size.z)))
 	return boxes
-
-static func mark_models(view: MapRoomView, layout: MapLayout, id: String) -> void:
-	if layout.ground == null or layout.ground.land.surface == null:
-		return
-	var rows: Array = layout.ground.land.surface.floor_solids_of(id)
-	if rows.is_empty():
-		return
-	var frame: StringName = layout.frame_of(id)
-	var into: Transform3D = RectIndex.room_transform(layout, id, frame).affine_inverse()
-	var parts: Array[AABB] = []
-	for row: Dictionary in rows:
-		var owner: String = str((row["rooms"] as Dictionary).keys()[0])
-		if layout.frame_of(owner) != frame:
-			continue
-		var middle := Transform3D(Basis.IDENTITY, RectIndex.room_transform(layout, owner, frame).origin - RectIndex.size_offset(layout, owner))
-		var stands: Transform3D = into * middle * GemStand.floor_spot(row)
-		for part: Array in footprint(row):
-			parts.append(stands * AABB(Vector3(part[0], 0.0, part[1]), Vector3(float(part[2]) - float(part[0]), 1.0, float(part[3]) - float(part[1]))))
-	view.set_meta(MODELS, parts)
-
-static func footprint(row: Dictionary) -> Array:
-	var size: Array = row.get("size", [0.0, 0.0])
-	var half := Vector2(float(size[0]), float(size[1])) * 0.5
-	var gem: Dictionary = NatureKit.entry_of(str(row.get("piece", ""))).get("gem", {})
-	return gem.get("solid", [[-half.x, -half.y, half.x, half.y]])
 
 static func keep(boxes: Array[AABB], box: AABB) -> void:
 	if box.size.x < TOO_WIDE or box.size.z < TOO_WIDE:

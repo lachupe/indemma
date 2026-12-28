@@ -134,6 +134,31 @@ static func floor_spot(row: Dictionary) -> Transform3D:
 	var place := Vector3(float(at[0]), -float(row.get("sink", 0.0)) * scale, -float(at[1]))
 	return Transform3D(Basis(Vector3.UP, FRONT_YAW + deg_to_rad(float(row.get("turn", 0.0)))).scaled(Vector3.ONE * scale), place)
 
+static func mark_models(view: MapRoomView, layout: MapLayout, id: String) -> void:
+	if layout.ground == null or layout.ground.land.surface == null:
+		return
+	var rows: Array = layout.ground.land.surface.floor_solids_of(id)
+	if rows.is_empty():
+		return
+	var frame: StringName = layout.frame_of(id)
+	var into: Transform3D = RectIndex.room_transform(layout, id, frame).affine_inverse()
+	var parts: Array[AABB] = []
+	for row: Dictionary in rows:
+		var owner: String = str((row["rooms"] as Dictionary).keys()[0])
+		if layout.frame_of(owner) != frame:
+			continue
+		var middle := Transform3D(Basis.IDENTITY, RectIndex.room_transform(layout, owner, frame).origin - RectIndex.size_offset(layout, owner))
+		var stands: Transform3D = into * middle * floor_spot(row)
+		for part: Array in footprint(row):
+			parts.append(stands * AABB(Vector3(part[0], 0.0, part[1]), Vector3(float(part[2]) - float(part[0]), 1.0, float(part[3]) - float(part[1]))))
+	view.set_meta(StandClear.MODELS, parts)
+
+static func footprint(row: Dictionary) -> Array:
+	var size: Array = row.get("size", [0.0, 0.0])
+	var half := Vector2(float(size[0]), float(size[1])) * 0.5
+	var gem: Dictionary = NatureKit.entry_of(str(row.get("piece", ""))).get("gem", {})
+	return gem.get("solid", [[-half.x, -half.y, half.x, half.y]])
+
 ## A failed gem's old drawing (FEAT.287: the place as before the gem, its bed not laid, its room's own props, sides and icon): its model
 ## alone, as the room's hand line stood it before (the Crown of Weathertop's whole model), its floor at the room's floor; no parts, no
 ## ring (an instance front's old icon and ring are LocalSpaceRoot's, GemStand.fronts() false). null for none.
