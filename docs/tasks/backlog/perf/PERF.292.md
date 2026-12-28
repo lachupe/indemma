@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "texture_stream_smoke"
 deep_check: "Rendered Mobile route and live GPU sample"
 implementers: ["01a2b85e-2842-7393-99ff-124011f30669", "GPU budgets"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "perf/adaptive-vram-1228"
 worktree: "mume3d-vram-mobile-1227"
+stage_note: "229ea933e6 integrates reviewed streaming f58c89ab81. Rented gate passed 272 s and local handover passed. Prior hold lifted by Improvement d1989f6a8f89. Full repeat completed, cause unknown. Minimum repeated steps within baseline spread. Hardware verification outstanding."
 assignment: {"session": "01a2b85e-2842-7393-99ff-124011f30669", "name": "GPU budgets", "machine": "archalpha", "worktree": "mume3d-vram-mobile-1227", "branch": "perf/adaptive-vram-1228", "started": "2026-12-28T00:33:32Z"}
 ---
 
