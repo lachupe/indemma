@@ -148,3 +148,7 @@ Layer 3 done on claude/mapedit-741-stairs @ 6adc26c9b2 (not landed): the doored 
 ## Floor opening 2026-12-27
 
 The floor opening above the stair is MAPEDIT.1578. West (5424|5425): 2f210c9942, in the batch on claude/mapedit-orphans-1227-abd506, opens that wall once baked. 741 stays open until pictures after the bake show the door in 5424. Other doored stairs the rule changes: 109557/109560 only (census of the predicate over the map seed).
+
+## Pictures after the bake, 2026-12-28
+
+West: stair 5425 to 5424 goes through an open wall, good. East (secret, 5424 up): a tall boulder stands right before the door frame and hides the leaf, another sits over the lintel into the ceiling. Not met. stairW, stair5424, stair5424e. arch storage/rented/results/main-1228-083721-3955778 (main deb2541994)
