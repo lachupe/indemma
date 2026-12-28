@@ -493,12 +493,22 @@ static func clear_of_opening(room: MapRoomView, sides: Array[Dictionary], slot: 
 		return true
 	var normal: Vector3 = room.normals[side] if room != null and side < room.normals.size() else Vector3.ZERO
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
+	if across_pier(room, side, slot, radius, normal, tangent):
+		return false
 	var facts := RoomBuild.side(room, side)
 	if TypedRead.flag(facts, "walled") and not TypedRead.flag(facts, "outside_model") and not TypedRead.arr(facts, "stretches").is_empty():
 		var along := (slot["position"] as Vector3).dot(tangent)
 		return RoomBuild.wall_run(facts, along - radius, along + radius)
 	var wide: bool = room != null and side < room.wide_sides.size() and room.wide_sides[side]
 	return beside_opening(sides, slot, normal, radius, WIDE_OPENING_HALF if wide else OPENING_HALF)
+
+static func across_pier(room: MapRoomView, side: int, slot: Dictionary, radius: float, normal: Vector3, tangent: Vector3) -> bool:
+	var at: Vector3 = slot["position"]
+	var along := at.dot(tangent)
+	for part: Dictionary in PropWallArt.wall_parts(room, side):
+		if part["kind"] == "pier" and along + radius > float(part["from"]) and along - radius < float(part["to"]) and at.dot(normal) + radius > float(part["face"]):
+			return true
+	return false
 
 static func nearest_side(room: MapRoomView, at: Vector3) -> int:
 	var side: int = 0

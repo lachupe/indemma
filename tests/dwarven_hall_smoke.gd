@@ -55,6 +55,11 @@ func check_placement() -> void:
 	room.built_facts.wall_parts.assign([[], [], [], []])
 	room.reserve_piers(catalogue, overlay)
 	check(PropWallArt.wall_parts(room, 0).is_empty() and PropWallArt.wall_parts(room, 2).size() == 2, "Reserve solid piers when dressing the completed shell")
+	for pair: Array in [[Hall.STATIONS[0], false], [Hall.STATIONS[1], false], [0.0, true]]:
+		var along: float = pair[0]
+		var normal: Vector3 = room.normals[2]
+		var seat := {"side": 2, "position": normal * (Grid.SIZE * 0.5 - PropPlan.WALL_INSET) + Vector3(-normal.z, 0.0, normal.x) * along}
+		check(PropSlots.clear_of_opening(room, [], seat, 0.15) == pair[1], "Hang nothing across a pier, only between")
 	for offset: float in [0.0, 5.0]:
 		var holder := Node3D.new()
 		holder.position = Vector3(offset, 0.1, 0.0)
