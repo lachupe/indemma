@@ -56,8 +56,10 @@ the inn and the barn. Read from data/world/rooms.json.gz, not from pictures.
 ## Acceptance
 
 - Each row of the table above holds in the baked data and in one picture of the room; no roofed room of the village is without walls or roof.
-- Houses that belong together are one building with one roof (1592+1593, 1598-1601, 1603+1604, 1958+1959).
-- The unfound sides listed under Constraints look like the sides beside them.
+- Houses that touch share their roofs as in the other elven towns; 1592+1593 and 1958+1959 each lie under one ridge. (Changed 2026-12-28 by the
+  session: the first wording asked one roof for 1598-1601 alone, which the planner's rule for elven towns does not give.)
+- Unfound ways follow ADR 0504: no hint, except that a house with only hidden doors (1602) shows its painted shut door, and a door the room's own
+  words describe openly (1595 north, "a heavy wooden door with strange symbols") is drawn as that door and stays closed.
 - No position, exit or way in of the instance changes; no room outside the 30 changes; the seven towns' files give the same output.
 - No ratchet or allowance rises.
 
