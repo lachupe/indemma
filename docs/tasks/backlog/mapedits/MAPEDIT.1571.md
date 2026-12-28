@@ -186,3 +186,7 @@ Rented run main-1228-005401-1168224 (arch storage/rented/results): sky 8006, nor
 ## Owner 2026-12-28
 
 The user: 'Leave that ticket to house kit session on codex. Rivendell is its work'. All of it goes there (board 01a2b484-7cd8-7d62-942e-dcd483625d8a), the door over the fountain included; Mapedit tickets from Cloudflare does nothing more on it. Question not answered by the user: what the outer wall shows at 8047 south (plain wall was our suggestion, or a balcony, or the door as it is).
+
+## Note 2026-12-28
+
+User asked for explanation of outer face above fountain. Illustrated courtyard view 05-courtyard from wood-preview, explained private interior exit versus unsupported door from below. No new layout choice made yet.
