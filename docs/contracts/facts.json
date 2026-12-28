@@ -10060,11 +10060,33 @@
    "state": "settled"
   },
   {
+   "id": "place.illustrated_lore",
+   "sees": "the illustration and lore that belong to a place by stable room key, space or directed entrance",
+   "stage": "game runtime",
+   "owner": "src/runtime/map/place_book.gd:register",
+   "record": "data/places/places.json places[]",
+   "readers": [
+    "src/runtime/app/zone_controller.gd",
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/hud/zone_card.gd",
+    "src/runtime/render/model_preload.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_place_book.py",
+    "tests/place_card_smoke.gd"
+   ],
+   "drawn_check": "tests/place_card_smoke.gd opens the place card from the current room and checks entrance selection",
+   "ticket": "FEAT.633",
+   "state": "settled"
+  },
+  {
    "id": "model.preload_list",
-   "sees": "which models the game loads in the Loading step and keeps for the session: every model the world can use (ADR 0404 as amended): the placed models of the release first (data/render/placed_models.json, the read order, refreshed by hand with tools/asset_list.py placed), then every model with a stand-in row (data/render/model_stand_ins.json), the room pictures (data/places/room_art.json), the guide pictures (data/guide/pages.json), every sound file a shipped sound row names (data/audio/sound_catalogue.json, SoundCatalogue.every_file handed in by StartupWatch.played_files, as render may not name audio: beds, points, places, mobs, skills, and the zones' music for the dynamic zone row, ZoneBook.music_path; FIX.1236) and every shipped model file under assets/ (texture variants and tiers excluded, as ModelTextures picks them)",
+   "sees": "which models the game loads in the Loading step and keeps for the session: every model the world can use (ADR 0404 as amended): the placed models of the release first (data/render/placed_models.json, the read order, refreshed by hand with tools/asset_list.py placed), then every model with a stand-in row (data/render/model_stand_ins.json), the room and place pictures (data/places/room_art.json and data/places/places.json), the guide pictures (data/guide/pages.json), every sound file a shipped sound row names (data/audio/sound_catalogue.json, SoundCatalogue.every_file handed in by StartupWatch.played_files, as render may not name audio: beds, points, places, mobs, skills, and the zones' music for the dynamic zone row, ZoneBook.music_path; FIX.1236) and every shipped model file under assets/ (texture variants and tiers excluded, as ModelTextures picks them)",
    "stage": "game runtime",
    "owner": "src/runtime/render/model_preload.gd:listed",
-   "record": "data/render/placed_models.json models[], data/render/model_stand_ins.json models{}, data/places/room_art.json, data/guide/pages.json, data/audio/sound_catalogue.json, assets/",
+   "record": "data/render/placed_models.json models[], data/render/model_stand_ins.json models{}, data/places/room_art.json, data/places/places.json, data/guide/pages.json, data/audio/sound_catalogue.json, assets/",
    "readers": [
     "src/runtime/app/startup_watch.gd"
    ],
