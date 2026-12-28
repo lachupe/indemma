@@ -2373,13 +2373,6 @@
     "rise": 1.5
    }
   },
-  "mume:6736657": {
-   "climb": {
-    "evidence": "reading (tools/readings_climbs.py, FIX.125): Bottom of a Tree-covered Slope up to Tangled Forest; grade + context \"exit:up\"",
-    "origin": "reading",
-    "rise": 1.5
-   }
-  },
   "mume:6771759": {
    "climb": {
     "evidence": "reading (tools/readings_climbs.py, FIX.125): Bushy Plains up to Emerald Plains; grade + context \"exit:up\"",
