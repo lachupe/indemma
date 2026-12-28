@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The side is measured to the room its exit leads to, counted over the map"}
+topic_plan: "self"
+fast_check: "the new regression test"
+deep_check: "landing gate"
 ---
 
 # FIX.2005 — Two rooms across one side: a raised room's side is measured to the first in cell order, not the one its exit leads to
