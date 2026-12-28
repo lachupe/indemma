@@ -10,11 +10,12 @@ verification: {"live": "The same text in another character set, with accents or 
 topic_plan: "self"
 fast_check: "a smoke with an equal, an accented, a rewrapped, a dark and a changed room"
 deep_check: "storage/topics/sharing-1228/roomdiff.py over the recorded play, then one live walk"
-implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
 stage: "in-progress"
 branch: "feat/867-changed-rooms"
 worktree: "mume3d-changed-rooms"
 assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "machine": "archalpha", "worktree": "mume3d-changed-rooms", "branch": "feat/867-changed-rooms", "started": "2026-12-28T12:51:56Z"}
+implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
+review: {"reviewer": "indemma-reviewer (sharing-1228)", "model": "opus", "day": "2026-12-28", "sha": "26eec82746e0", "verdict": "land", "check": ["changed_rooms_smoke"], "source": "<storage>/topics/sharing-1228/review-865-866-867.md", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e"}
 ---
 
 # FEAT.867 — Rooms MUME describes differently from our map are recorded and sent for review, under consent
@@ -56,3 +57,14 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-28 · 26eec82746e0 · indemma-reviewer (sharing-1228)
+
+- reviewer: indemma-reviewer (sharing-1228)
+- model: opus
+- day: 2026-12-28
+- sha: 26eec82746e0
+- verdict: land
+- check: changed_rooms_smoke
+- source: <storage>/topics/sharing-1228/review-865-866-867.md
+- recorded_by: f4f9633d-52e8-5090-b45b-3bb6686d665e
