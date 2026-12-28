@@ -93,9 +93,11 @@ class Rule(unittest.TestCase):
         self.assertEqual(bl.placed_kits(frames), {})
 
     def test_the_room_facts_mark_earth_fort_walks_and_watch_towers(self):
-        import tempfile, os
+        import os
+        import tempfile
         from types import SimpleNamespace
         from unittest import mock
+
         fake_rooms = [
             SimpleNamespace(id="1", x=0, y=0, z=0, terrain="INDOORS", name="Northern Battlements", area="Rohan",
                             desc="A walkway supported with wooden spikes forming the parapets.", loadflags=()),
@@ -109,7 +111,8 @@ class Rule(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             ov = os.path.join(tmp, "ov")
             os.makedirs(ov)
-            open(os.path.join(ov, "regions.json"), "w").write('{"areas":{},"regions":{}}')
+            with open(os.path.join(ov, "regions.json"), "w") as out:
+                out.write('{"areas":{},"regions":{}}')
             facts = {
                 "1": {"wall_look": "earth", "watch_platform": False},
                 "2": {"wall_look": "earth", "watch_platform": False},
@@ -165,7 +168,10 @@ class Rule(unittest.TestCase):
 
     def test_watch_platform_accepts_open_timber_lookout_above_battlements(self):
         from types import SimpleNamespace
-        from bake.room_rules.room_facts import presentation, sky as sky_mod
+
+        from bake.room_rules.room_facts import presentation
+        from bake.room_rules.room_facts import sky as sky_mod
+
         class FakeCat:
             def name(self, rid):
                 return self.field(rid, "name")
