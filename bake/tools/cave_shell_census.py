@@ -41,7 +41,7 @@
               pit): an edge of the welded floor, walls, ceiling, dark sheet and lid used by one triangle within SEAM_ROUND of the opening
               the way record gives (ways.hole_box()), not on an opening the bake declares (mesh.declared(), the bake's own rule: a
               void's column, a built room, a side into one, where an opening's lining ends open on purpose): its lining does not stand
-              on the cut edge;
+              on the cut edge. The open far end of a way up to open land (ways.shows_sky()) is none;
   way_covered a way up or down whose opening is not cut, or is covered (MAPEDIT.1400: "caves cover exits almost completelly"): more than
               COVER_MOST of the points inside its opening (ways.opening_field()) under a floor (a way down) or a ceiling or dark sheet (a
               way up) of its room's storey, or under a wall leaning over it, within COVER_UP over the floor;
@@ -837,6 +837,12 @@ def way_boxes(place, storey):
     return out
 
 
+def round_opening(mid, box):
+    """Which of the points `mid` lie within SEAM_ROUND of the opening `box` (x0, y0, x1, y1)."""
+    x0, y0, x1, y1 = box
+    return (mid[:, 0] > x0 - SEAM_ROUND) & (mid[:, 0] < x1 + SEAM_ROUND) & (-mid[:, 2] > y0 - SEAM_ROUND) & (-mid[:, 2] < y1 + SEAM_ROUND)
+
+
 def way_seams(place, storey, view):
     """{room: [direction]} of way_seam."""
     v, t = welded(view, (FLOOR, WALLS, HIGH, DARK, END, END_HIGH))
@@ -847,11 +853,16 @@ def way_seams(place, storey, view):
     lone = uniq[count == 1]
     mid = (v[lone[:, 0]] + v[lone[:, 1]]) / 2.0
     mid = mid[~mesh.declared(StoreyField(place, storey), mid[:, 0], -mid[:, 2])]
+    boxes = [(r, direction, round_opening(mid, box)) for r, direction, box in way_boxes(place, storey)]
+    from bake.cave_shell import ways
+    sky = np.zeros(len(mid), bool)
+    for r, direction, near in boxes:
+        if near.any() and direction == "up" and ways.shows_sky(place, r.id):
+            sky |= near & (mid[:, 1] >= mid[near, 1].max() - 1.0 / WELD)
     out = {}
-    for r, direction, (x0, y0, x1, y1) in way_boxes(place, storey):
-        near = (mid[:, 0] > x0 - SEAM_ROUND) & (mid[:, 0] < x1 + SEAM_ROUND) & (-mid[:, 2] > y0 - SEAM_ROUND) & (-mid[:, 2] < y1 + SEAM_ROUND)
-        if near.any():
-            out.setdefault(r.id, []).append({"way": direction, "edges": int(near.sum())})
+    for r, direction, near in boxes:
+        if (near & ~sky).any():
+            out.setdefault(r.id, []).append({"way": direction, "edges": int((near & ~sky).sum())})
     return out
 
 

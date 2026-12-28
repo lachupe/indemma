@@ -2253,7 +2253,7 @@ def under_built_above(f, part):
     return v, tri[~into]
 
 
-HOLLOW = ("floor", "walls", "walls_high", "ceiling", "dark", "lid", "end", "end_high")
+HOLLOW = ("floor", "walls", "walls_high", "ceiling", "dark", "lid", "sky", "end", "end_high")
 DECLARED_NEAR = 1.6    # units round a declared opening (a way's side into a built room, a void's column, a built room) an edge may end
 
 

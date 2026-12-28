@@ -1361,6 +1361,53 @@ class Rules(unittest.TestCase):
         [(_key, _row, raw)] = secrets.patches(p, 0, main=main)
         self.assertTrue(set(packing.unpack_tile(raw)) & {packing.BATCHES.get(name) for name in ENDS}, "found, its patch ends in the dark")
 
+    def test_a_one_way_exit_out_of_the_frame_is_a_way_out(self):
+        """An exit with no way back has no `b`: its edge names the far room in `far` (the well's bottom 17874, the pine forest's cave 20680)."""
+        from bake.side_pieces import shell_rock
+        cave = room(1, 10, 10)
+        edge = dict(way_edge("1", "west", "99"), b=None, dir_b=None, exit_b=False, far="99")
+        self.assertEqual(shell_rock.frame_ways_out(frame_row(cave), [edge]), [("1", "west")])
+        self.assertEqual(shell_rock.frame_ways_out(frame_row(cave), [dict(edge, kind="closed")]), [])
+
+    def test_a_cave_opens_onto_land_of_its_frame_that_stands_elsewhere(self):
+        """A cave's way to open land of its own frame that is not across the side (112397 east, 100838 east) ends in a mouth onto the outside cell."""
+        from bake.side_pieces import shell_rock
+        for name, far_at, storey, sky, out in (("away", (13, 12), 0, "open", True), ("over the side", (11, 10), 1, "open", True),
+                                               ("across", (11, 10), 0, "open", False), ("away under rock", (13, 12), 0, "underground", False)):
+            with self.subTest(name):
+                cave, land = room(1, 10, 10), room(2, *far_at, owner="built", sky=sky)
+                land.storey = storey
+                p = place([cave, land])
+                p.stubs.append(("1", R.STEP["east"], "open", "2"))
+                rows = dict(frame_row(cave), **frame_row(land))
+                rows["2"][8] = sky
+                edges = [way_edge("1", "east", "2")]
+                self.assertEqual(shell_rock.frame_ways_out(rows, edges), [("1", "east")] if out else [])
+                R.stand_outside(p, rows, edges)
+                beside = name == "across"
+                self.assertEqual(R.end_of(p, "1", "2", R.STEP["east"]), R.OPEN_END if out or beside else R.OUT_END)
+                met = R.across(p, "1", "2", R.STEP["east"])
+                self.assertEqual(met.id, "1:east" if out else "2")
+                if not out:
+                    continue
+                parts = mesh.build(StoreyField(p, 0))
+                (cx, cy), reach = cave.centre, cave.half[0] + 2.0
+                for part in ("walls", "walls_high", "end", "end_high", "rim", "cap"):
+                    if part in parts:
+                        v, _n, tri = parts[part]
+                        self.assertFalse(segment_hits((cx, 1.2, -cy), (cx + reach, 1.2, -cy), v, tri).any(), part + " closes the way out")
+
+    def test_a_cave_opens_onto_no_water_its_frame_holds_over_it(self):
+        from bake.side_pieces import shell_rock
+        cave, wet = room(1, 10, 10), room(2, 13, 12, owner="built", sky="open")
+        wet.terrain = "UNDERWATER"
+        self.assertEqual(shell_rock.frame_ways_out(dict(frame_row(cave), **frame_row(wet)), [way_edge("1", "east", "2")]), [])
+
+    def test_an_open_room_of_a_frame_gains_no_way_out_to_its_own_land(self):
+        from bake.side_pieces import shell_rock
+        here, there = room(1, 10, 10, owner="built", sky="open"), room(2, 13, 12, owner="built", sky="open")
+        self.assertEqual(shell_rock.frame_ways_out(dict(frame_row(here), **frame_row(there)), [way_edge("1", "east", "2")]), [])
+
     def test_an_outside_cell_never_overlaps_a_frame_room(self):
         from bake.side_pieces import shell_rock
         rng = np.random.default_rng(7)

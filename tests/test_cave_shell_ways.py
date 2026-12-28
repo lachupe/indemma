@@ -87,6 +87,12 @@ def ceiling_over(parts, x, z):
     return best
 
 
+def batches_over(batches, x, z):
+    """The packed batches but the floors that cover plan point (x east, z south)."""
+    return [batch for batch, (v, _n, tri) in batches.items() if batch not in packing.FLOOR_BATCHES
+            and ceiling_over({"ceiling": (v, None, tri)}, x, z) is not None]
+
+
 def ground_over(parts, x, z):
     """The highest face of the ground, the rock's rim or its top over plan point (x east, z south), None where none covers it."""
     best = None
@@ -372,6 +378,59 @@ class Cut(unittest.TestCase):
             ln = mesh.normals(lv, lt)
             toward = np.stack([mx - lv[:, 0], np.zeros(len(lv)), -my - lv[:, 2]], axis=1)
             self.assertTrue(((ln * toward).sum(axis=1) > 0).all(), direction + ": the lining faces in")
+
+    def test_a_way_up_to_open_land_shows_the_sky(self):
+        """A way up out of the rock onto land under the open sky has nothing drawn over its opening: the lining ends open. The hollow is closed
+        but for that end (mesh.loose_edges()), and a way up into rock or a way down keeps its lid."""
+        for kind in ("ladder", "climb", "stairs"):
+            p = cave("up", kind)
+            p.way_spots[("1", "up")]["far"] = "2"
+            dark = packing.one_block(step.storey_parts(StoreyField(p, 0), p, 0))
+            p.open_land = frozenset({"2"})
+            f = StoreyField(p, 0)
+            parts = step.storey_parts(f, p, 0)
+            self.assertNotIn("lid", parts, kind)
+            self.assertEqual([len(e) for e in mesh.loose_edges(f, parts)], [0, 0], kind)
+            e, n = p.rooms["1"].way_frame.in_plan(p.way_spots[("1", "up")]["at"])
+            open_ = packing.one_block(parts)
+            self.assertEqual(batches_over(open_, e, -n), [], kind)
+            self.assertEqual(batches_over(dark, e, -n), [packing.BATCHES["lid"]], kind + ": into the rock the lid stays")
+            self.assertEqual(sum(len(t) for tiles in packing.tiles_of(parts).values() for _v, _n, t in tiles.values()),
+                             sum(len(t) for _v, _n, t in open_.values()), kind)
+        p = cave("down", "ladder")
+        p.way_spots[("1", "down")]["far"] = "2"
+        p.open_land = frozenset({"2"})
+        self.assertIn("lid", step.storey_parts(StoreyField(p, 0), p, 0))
+
+    def test_the_open_land_a_place_knows_is_its_vertical_ways_far_rooms_under_the_sky(self):
+        """By the sky the game asks (look_sky), not the terrain's: a far room in the rock or under water, one no fact knows and a level way's are none."""
+        looks = {"1": "underground", "2": "open", "3": "underground", "4": "open", "5": "open", "6": "open", "7": "underground", "8": "open"}
+        names = {k: {"terrain": t} for k, t in {"1": "CAVERN", "2": "FIELD", "3": "CAVERN", "4": "UNDERWATER", "5": "FIELD", "6": "HILLS", "7": "FIELD",
+                                                 "8": "INDOORS", "9": "FIELD"}.items()}
+        edges = [{"a": "1", "b": k, "passage": "vertical"} for k in ("2", "3", "4", "7", "8", "9", "77")]
+        edges += [{"a": "1", "b": "5", "passage": "level"}, {"a": "1", "b": None, "far": "6", "passage": "vertical"}]
+        self.assertEqual(R.open_land(edges, names, looks), ["2", "6", "8"])
+
+    def test_the_skies_come_from_the_baked_rooms_file_or_the_store(self):
+        import gzip
+        import json
+        import tempfile
+
+        from bake.shared.store import Store
+        with tempfile.TemporaryDirectory() as folder:
+            edges, pieces = os.path.join(folder, "edges.json.gz"), os.path.join(folder, "pieces.sqlite")
+            self.assertEqual(R.look_skies(edges), {})
+            self.assertEqual(R.look_skies(edges, (None,)), {})
+            with tempfile.TemporaryDirectory(dir=folder) as world:
+                with gzip.open(os.path.join(world, "rooms.json.gz"), "wt") as handle:
+                    json.dump({"rooms": {"7": {"look_sky": "roofed", "undrawn": False}, "8": {"look_sky": "open", "undrawn": True}}}, handle)
+                self.assertEqual(R.look_skies(os.path.join(world, "edges.json.gz")), {"7": "roofed"})
+            store = Store(pieces)
+            with store.tx() as tx:
+                tx.put("room_fact", "mume:7", {"id": 7, "look_sky": "open", "undrawn": False}, "test")
+                tx.put("room_fact", "mume:8", {"id": 8, "look_sky": "open", "undrawn": True}, "test")
+            store.close()
+            self.assertEqual(R.look_skies(edges, (pieces,)), {"7": "open"})
 
     def test_an_opening_that_runs_into_a_void_is_lined_to_its_edge(self):
         """A way down that stays at a room's side where a void's column opens (dunland 60838): its cut edge is no loop but a chain from the
@@ -1130,7 +1189,7 @@ class FloorStep(unittest.TestCase):
         both = lambda value: {"1": value, "2": value}
         return R.load_from({"frame": "space:test", "rows": {"1": row(0.0, 0.0, "CAVERN"), "2": row(1.0, -self.STEP, terrain)}, "mine": [edge],
                             "pilot": {}, "doors": {}, "names": both({"name": "Cavern", "desc": ""}), "art": {}, "forms": both("natural"),
-                            "chambers": both(True), "trunks": {}, "tight": {}, "spans": {}, "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [],
+                            "chambers": both(True), "trunks": {}, "tight": {}, "spans": {}, "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [], "open_land": [],
                             "records": {"schema": 1, "ends": ends, "sides": {"rows": {}}}, "index": {}})
 
     def line(self, p):

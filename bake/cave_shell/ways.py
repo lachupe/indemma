@@ -69,6 +69,12 @@ def up_boxes(place, storey):
     return out
 
 
+def shows_sky(place, k):
+    """Whether the way up of shell room `k` leads onto land under the open sky (Place.open_land): its opening shows the sky, so nothing is
+    drawn over it."""
+    return str((place.way_spots.get((k, "up")) or {}).get("far", "")) in place.open_land
+
+
 SEAT_CLEAR, SEAT_MOST, SEAT_STEP, SEAT_RAYS = 1.4, 4.0, 0.5, 16
 SEAT_FINE, SEAT_FREE_MOST = 0.2, 3.0
 
@@ -615,10 +621,11 @@ def facing(v, tri, centre, inward):
 RIMMED = {"down": ("floor", "walls"), "up": ("ceiling", "dark", "walls", "walls_high")}
 
 
-def lined(parts, cut, whole, rects, direction):
+def lined(parts, cut, whole, rects, direction, skies=()):
     """`parts` (`cut` from `whole` over the openings `rects`, cut_shafts(), and other ways' linings with it) with each opening's lining
     (lining()) on the edge its cut opened (rim_loops() in RIMMED[direction]): a way down's added to the walls, a way up's to walls_high, as
-    the wall above the rock's top; their far ends a part of their own ("lid", drawn as the dark sheet: packing.BATCHES)."""
+    the wall above the rock's top; their far ends a part of their own ("lid", drawn as the dark sheet: packing.BATCHES), or "sky" for the
+    openings `skies` (indices into `rects`) under the open sky: no file holds it (packing.UNDRAWN), only the closed hollow's check reads it."""
     from bake.cave_shell import mesh, packing
     out = dict(parts)
     for i, loops in sorted(rim_loops(whole, cut, RIMMED[direction], rects).items()):
@@ -626,6 +633,8 @@ def lined(parts, cut, whole, rects, direction):
             for name, (v, tri) in lining(loop, rects[i], direction, closed).items():
                 if name == "walls":
                     name = packing.LINING_PARTS[direction]
+                elif i in skies:
+                    name = "sky"
                 if name in out:
                     ov, _on, ot = out[name]
                     v, tri = np.concatenate([ov, v]), np.concatenate([ot, tri + len(ov)])
@@ -659,11 +668,13 @@ def without_flaps(parts):
 def opened(whole, place, storey):
     """`whole`, mesh parts of `storey` or of a piece of it, with a way down's shaft cut through ground and lid and a way up's opening through
     the ceiling (cut_shafts(), B10b, B10c, ADR 0185: the one place the vertical ways' footprint is cut, at the spot the way records give),
-    a vault's smoke hole with them, each opening lined (lined()). Everything the game draws as the shell goes through here, a hidden way's patch as the tiles."""
+    a vault's smoke hole with them, each opening lined (lined()), open at its top under the open sky (shows_sky()). Everything the game draws as the shell goes through here, a hidden way's patch as the tiles."""
     downs = [box for _k, box in shaft_boxes(place, storey)]
-    ups = [box for _k, box in up_boxes(place, storey)] + [d.hole_box() for d in place.domes if d.storey == storey and d.hole]
+    shown = up_boxes(place, storey)
+    skies = {i for i, (k, _box) in enumerate(shown) if shows_sky(place, k)}
+    ups = [box for _k, box in shown] + [d.hole_box() for d in place.domes if d.storey == storey and d.hole]
     parts = cut_shafts(cut_shafts(whole, downs), ups, CEILING_PARTS)
-    return without_flaps(lined(lined(parts, parts, whole, downs, "down"), parts, whole, ups, "up"))
+    return without_flaps(lined(lined(parts, parts, whole, downs, "down"), parts, whole, ups, "up", skies))
 
 
 def seated(place):
