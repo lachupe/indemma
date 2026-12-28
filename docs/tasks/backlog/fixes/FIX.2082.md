@@ -11,12 +11,12 @@ verification: {"measurement": "the listed water rooms are laid as water or are n
 topic_plan: "self"
 fast_check: "rule test of the floor terrain"
 deep_check: "landing gate and a picture after the bake"
-implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 landed: "70cbfd784cc6 2026-12-28"
 landed_work: "70cbfd784cc6"
-review: {"reviewer": "fresh Opus subagent", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "4c0443b1483d", "verdict": "land", "check": ["test_rock_floor.py"], "remaining": "the water on the listed rooms after the next bake, with a picture", "source": "bugfix-1226/2082-review.md", "topic": {}, "recorded_by": "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0", "landed": "70cbfd784cc6 2026-12-28"}
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+review: {"reviewer": "fresh Opus subagent", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "6bd69ee95379", "verdict": "land", "check": ["test_rock_floor.py"], "remaining": "picture of 100528", "source": "bugfix-1226/landed-five-review.md", "landed": "70cbfd784cc6 2026-12-28", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33"}
 stage: "shots"
-stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: the water on the listed rooms after the next bake, with a picture; a review of what landed (16 commit(s) with changes after the judged 4c0443b1483d); the picture check (the request stores a camera) \u00b7 planned: measurement \u00b7 the listed water rooms are laid as water or are named with a reason"
+stage_note: "Missing to close: the rest of the work: picture of 100528; the picture check (the request stores a camera) \u00b7 planned: measurement \u00b7 the listed water rooms are laid as water or are named with a reason"
 ---
 
 # FIX.2082 — Water rooms with natural rock walls are drawn with a dry cave floor, so underground lakes and rivers have no water
@@ -81,3 +81,15 @@ Cause: bake/room_rules/room_facts/floor.py floor_terrain returns CAVERN for ever
 ## Checked after bake nb4 (2026-12-28)
 
 Pictures a15310, n15310, a121052, a117975 in bugfix-1226/after-nb4-pics: water in all three rooms. 100528 was not pictured.
+
+## Independent review 2026-12-28 · 6bd69ee95379 · fresh Opus subagent
+
+- reviewer: fresh Opus subagent
+- model: claude-opus-5-6
+- day: 2026-12-28
+- sha: 6bd69ee95379
+- verdict: land
+- check: test_rock_floor.py
+- remaining: picture of 100528
+- source: bugfix-1226/landed-five-review.md
+- recorded_by: 9a7686a1-03f3-4834-8fb2-e72fd2753a33
