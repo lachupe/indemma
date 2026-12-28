@@ -609,12 +609,12 @@ func stand_rock(name: String) -> void:
 		return
 	_rock = document.generate_scene(state) as Node3D
 	tree.root.add_child(_rock)
-	var full: bool = name.begins_with("full")
-	var wide: float = 29.85 if full else 15.3
-	var up: float = 31.7
+	var wide: float = 19.9
+	var up: float = 21.13
+	var east: float = 5.0 if name.begins_with("bank") else 2.5
 	var turned := Basis(Vector3.UP, PI * 0.5) * Basis.from_scale(Vector3(wide, up, wide))
 	var here: Vector3 = app.window.views["8930"].global_position
-	var middle := here + Vector3(-6.0 if full else 0.5, -1.5 + 0.4016 * up, 7.0)
+	var middle := here + Vector3(east, -1.5 + 0.4016 * up, 7.0)
 	_rock.global_transform = Transform3D(turned, middle)
 	print("ROCK: %s at %s, room %s" % [name, middle, here])
 

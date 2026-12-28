@@ -1,9 +1,9 @@
 warmup:9600:orbit:0:1.1:120
-slim-road:9600:orbit:270:0.3:70
-slim-south:9605:orbit:330:0.35:80
-slim-above:9601:orbit:0:0.95:90
-slim-eyes:9600:side:west
-full-road:9600:orbit:270:0.3:70
-full-south:9605:orbit:330:0.35:80
-full-above:9601:orbit:0:0.95:90
-full-eyes:9600:side:west
+bank-road:9600:orbit:270:0.3:70
+bank-south:9605:orbit:330:0.35:80
+bank-above:9601:orbit:0:0.95:90
+bank-eyes:9600:side:west
+shore-road:9600:orbit:270:0.3:70
+shore-south:9605:orbit:330:0.35:80
+shore-above:9601:orbit:0:0.95:90
+shore-eyes:9600:side:west
