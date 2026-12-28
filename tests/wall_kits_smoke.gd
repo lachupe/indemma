@@ -631,8 +631,10 @@ func check_lookup() -> void:
 				var varied_box: AABB = varied.get_aabb()
 				match piece:
 					"wall_detail":
+						var plain_wall: bool = WallKits.kits().keys().any(func(other: String) -> bool: return str(WallKits.row(other)["files"]["wall"]) == str(file))
+						var reach: float = -deep if plain_wall else -0.99
 						check(absf(varied_box.size.x - 4.0) < 0.05 and absf(varied_box.size.y - 4.15) < 0.05 and absf(varied_box.end.z) < 0.02
-							and varied_box.position.z <= -0.99 and varied_box.position.z > (-2.2 if family == "natural" else -1.85),
+							and varied_box.position.z <= reach and varied_box.position.z > (-2.2 if family == "natural" else -1.85),
 							"%s is a wall's module, its relief no deeper than 1.8: %s" % [file, varied_box])
 					"gate":
 						# Its back face where the doorway's is (0.7 behind the boundary); or, where things stand out of both
