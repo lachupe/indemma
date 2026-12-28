@@ -1,0 +1,165 @@
+# tier: map
+extends "res://tests/test_support.gd"
+
+
+const MapSource = preload("res://tests/map_source.gd")
+const Ceiling = preload("res://src/runtime/rooms/room_ceiling.gd")
+
+const HOUSE: String = "11532"
+const BESIDE: String = "11533"
+const ALONE: String = "37575"
+
+var failed: bool = false
+var app: MapExplorer
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func settle_scene() -> void:
+	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await create_timer(1.5).timeout
+	for i: int in range(6):
+		await process_frame
+
+func go(id: String) -> void:
+	app.navigator.confirm_room(id, true)
+	await settle_scene()
+
+func unfound(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	return DiscoveryPolicy.of(catalogue).way_unknown(catalogue, id, direction) \
+		and (ways == null or not ways.described(id, direction))
+
+func count(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var described: int = 0
+	var hidden: Dictionary = {"up": 0, "down": 0}
+	var drawn: Dictionary = {"up": PackedStringArray(), "down": PackedStringArray()}
+	var kept: Dictionary = {"up": PackedStringArray(), "down": PackedStringArray()}
+	var shut_above: PackedStringArray = []
+	var unlearnt: PackedStringArray = []
+	var openly: PackedStringArray = []
+	for id: String in catalogue.room_table.ids():
+		for direction: String in ["up", "down"]:
+			if not BakedRooms.visible(catalogue, id, direction) or not KnownWays.secret_of(catalogue, id, direction):
+				continue
+			if ways != null and ways.described(id, direction):
+				described += 1
+				if not KnownExits.drawn(catalogue, id, direction):
+					openly.append(id)
+				continue
+			if not unfound(catalogue, id, direction):
+				continue
+			hidden[direction] += 1
+			if KnownExits.drawn(catalogue, id, direction):
+				drawn[direction].append(id)
+			var vertical: Array[String] = []
+			var anchors: Dictionary = DressingSite.anchors_of(catalogue, overlay, id, vertical)
+			if direction in vertical or anchors.has("exit:" + direction):
+				kept[direction].append(id)
+			var back: String = BakedRooms.opposite(direction)
+			for far: String in catalogue.room_table.leads(id, direction):
+				if catalogue.room_table.leads(far, back) != [id] or catalogue.room_table.leads(id, direction).size() != 1:
+					unlearnt.append("%s %s" % [id, direction])
+				elif unfound(catalogue, far, back):
+					shut_above.append("%s %s" % [id, direction])
+	print("Hidden ways not found: %d up, %d down; described openly: %d" % [hidden["up"], hidden["down"], described])
+	print("  hidden at both ends: %d; walking them from the far end does not find them: %d %s" % [shut_above.size(), unlearnt.size(), unlearnt.slice(0, 12)])
+	check(hidden["up"] > 0 and hidden["down"] > 0, "There are hidden ways both up and down to count")
+	for direction: String in ["up", "down"]:
+		check(drawn[direction].is_empty(), "No room draws a hidden way %s not found: %d of %d do, %s" % [direction, drawn[direction].size(), hidden[direction], drawn[direction].slice(0, 8)])
+		check(kept[direction].is_empty(), "No room keeps its dressing off a hidden way %s not found: %d of %d do, %s" % [direction, kept[direction].size(), hidden[direction], kept[direction].slice(0, 8)])
+	check(openly.is_empty(), "A way its room's words describe stays drawn: %d are not, %s" % [openly.size(), openly.slice(0, 8)])
+
+	var spaces: PackedStringArray = []
+	for space: StringName in catalogue.layout.doors.front_ways:
+		var front: Dictionary = catalogue.layout.front_way(space)
+		var way: String = LocalSpaceRoot.vertical_of(front)
+		if not way.is_empty() and unfound(catalogue, str(front.get("room", "")), way):
+			spaces.append("%s %s %s" % [space, front.get("room", ""), way])
+	print("  spaces whose way in is a hidden way up or down: %d %s" % [spaces.size(), spaces])
+
+func refuses(row: Dictionary, knowledge: WayKnowledge, catalogue: MapCatalogue) -> bool:
+	return row.get("asks", []).any(func(ask: Array) -> bool:
+		return not RecordingKnowledge.same(knowledge, catalogue, ask[0], ask[1], ask[2], ask[3], ask[4]))
+
+func rows(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	for pair: Array in [[HOUSE, "up"], ["774", "down"]]:
+		var id: String = pair[0]
+		var direction: String = pair[1]
+		var shown: Dictionary = RoomEmit.entry(catalogue, overlay, id, RecordingKnowledge.new(), {}, {})
+		var other: Dictionary = RoomEmit.entry(catalogue, overlay, id,
+			FlippedKnowledge.of([RecordingKnowledge.UNKNOWN, false, direction, id, ""]), {}, {})
+		check(not shown.is_empty() and not other.is_empty(), "%s: the room has a built row" % id)
+		check(not refuses(shown, WayKnowledge.new(), catalogue) and refuses(shown, policy, catalogue),
+			"%s %s: the row baked with every way shown serves only a player who sees that way" % [id, direction])
+		check(refuses(other, WayKnowledge.new(), catalogue) and not refuses(other, policy, catalogue),
+			"%s %s: a row baked with the way hidden serves only a player who has not found it" % [id, direction])
+
+func stands(id: String, direction: String, when: String, shown: bool) -> void:
+	var view: MapRoomView = app.window.views.get(id)
+	if view == null:
+		check(false, "%s, %s: the room is built" % [id, when])
+		return
+	var plan: Dictionary = Ceiling.plan_for(view, app.catalogue, app.overlay)
+	var found: Array = [view.anchors.has("exit:" + direction), view.vertical_exits.has(direction),
+		view.stair_frames.has(direction), app.walker.doors_of(id).has(direction),
+		app.walker.stairwell_box(id, direction).has_volume(), view.find_child(RoomExits.WAY_ARROW + direction, true, false) != null]
+	print("  %s %s, %s: anchor, listed, frame, walk, well, arrow %s; ceiling cut %s" % [id, direction, when, found, (plan["room_hole"] as Rect2).has_area()])
+	if shown:
+		check(found[0] and found[1] and found[2] and found[3], "%s, %s: the way %s is drawn and walked" % [id, when, direction])
+	else:
+		check(not true in found, "%s, %s: nothing of a way %s: %s" % [id, when, direction, found])
+		if direction == "up":
+			check(not (plan["room_hole"] as Rect2).has_area(), "%s, %s: the ceiling is whole" % [id, when])
+
+func walk(catalogue: MapCatalogue) -> void:
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	var far: String = catalogue.room_table.leads(HOUSE, "up")[0]
+	check(unfound(catalogue, HOUSE, "up") and not unfound(catalogue, far, "down"), "%s: the way up is hidden, and open from %s" % [HOUSE, far])
+	policy.visit(far)
+	policy.visit(HOUSE)
+	policy.visit(BESIDE)
+	await go(far)
+	stands(far, "down", "seen from the far end", true)
+	await go(BESIDE)
+	stands(HOUSE, "up", "seen from beside", false)
+	app.discovery.learn_discovery_secret(far, "down", "traversed", HOUSE)
+	await settle_scene()
+	check(not unfound(catalogue, HOUSE, "up"), "%s: coming down, the way is found" % HOUSE)
+	stands(HOUSE, "up", "found, seen from beside", true)
+
+
+	check(unfound(catalogue, ALONE, "up"), "%s: its way up is hidden and not found" % ALONE)
+	policy.visit(ALONE)
+	await go(ALONE)
+	stands(ALONE, "up", "standing, not found", false)
+	app.discovery.learn_discovery_secret(ALONE, "up", "searched")
+	await settle_scene()
+	stands(ALONE, "up", "found where the player stands", true)
+	var view: MapRoomView = app.window.views.get(ALONE)
+	print("  %s, found: ceiling cut %s" % [ALONE, (Ceiling.plan_for(view, catalogue, app.overlay)["room_hole"] as Rect2).has_area()])
+
+func run() -> void:
+	var map_path: String = real_map_path()
+	if map_path.is_empty():
+		return
+	app = load("res://scenes/world.tscn").instantiate()
+	app.auto_load = false
+	app.persist_settings = false
+	root.add_child(app)
+	current_scene = app
+	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
+	while app.loading:
+		await process_frame
+	var catalogue: MapCatalogue = app.catalogue
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	var fog: bool = policy.enabled
+	policy.enabled = true
+	count(catalogue, app.overlay)
+	rows(catalogue, app.overlay)
+	await walk(catalogue)
+	policy.enabled = fog
+	print("Ways up and down smoke: " + ("FAILED" if failed else "ok"))
+	end_test(1 if failed else 0)
