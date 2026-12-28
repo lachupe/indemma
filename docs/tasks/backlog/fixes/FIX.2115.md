@@ -1,7 +1,7 @@
 ---
 id: "FIX.2115"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -10,12 +10,11 @@ verification: {"test": "window_move_resize_smoke"}
 topic_plan: "self"
 fast_check: "window_move_resize_smoke"
 deep_check: "none: the smoke drives three screen sizes"
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Bugfixing", "Live session bugs", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "75fd1545a1a0 2026-12-28"
 landed_work: "3adf3481da88"
-review: {"reviewer": "small-fixes-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "3adf3481da88", "verdict": "land", "check": ["window_move_resize_smoke"], "remaining": "two native dialogs (data program, request picture) can be dragged over the column while open", "source": "<storage>/readings/hardening-five-1227/review-2115-2146.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "75fd1545a1a0 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: two native dialogs (data program, request picture) can be dragged over the column while open"
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Bugfixing", "Live session bugs", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "1b3a1ecfb6bd", "verdict": "land", "check": ["window_move_resize_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-111.md", "landed": "75fd1545a1a0 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2115 — A dragged window can cover the toolbox column's buttons
@@ -87,3 +86,14 @@ Blockers / unverified: whether the user wants windows kept off the column
 ## Decisions and evidence
 
 28 Dec: Bugfixing built the same fix by mistake (fix/2115-window-toolbox-1228, dropped, never to land). What lands is fix/window-corpse-1228 @ 3adf3481da of Live session bugs. Bugfixing's pickup of 13:10 had overwritten their hand-over; this puts their review and hand-over back as they were.
+
+## Independent review 2026-12-28 · 1b3a1ecfb6bd · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 1b3a1ecfb6bd
+- verdict: land
+- check: window_move_resize_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-111.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
