@@ -928,9 +928,15 @@ def flight_ends(w, rid, neighbours):
                 yield mine, direction, "DOOR" in entry.get("flags", ()), walked
 
 
-def flight_beside(w, rid, neighbours):
+def open_flight(w, rid, neighbours):
     ends = list(flight_ends(w, rid, neighbours))
-    return not any(doored for _, _, doored, _ in ends) and any(walked for _, _, _, walked in ends)
+    if any(doored for _, _, doored, _ in ends) or not any(walked for _, _, _, walked in ends):
+        return {}
+    return {mine: direction for mine, direction, _, _ in ends}
+
+
+def flight_beside(w, rid, neighbours):
+    return bool(open_flight(w, rid, neighbours))
 
 
 def doored_flight(w, rid, neighbours):
