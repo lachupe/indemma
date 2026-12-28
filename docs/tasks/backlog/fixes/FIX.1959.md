@@ -3,7 +3,6 @@ id: "FIX.1959"
 kind: "fix"
 status: "needs-verification"
 priority: "P1"
-track: "Hardening"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
@@ -17,6 +16,7 @@ landed_work: "6d4df1a08c35"
 review: {"reviewer": "Independent reviewer (closing line)", "model": "opus", "day": "2026-12-27", "sha": "3b4ac19701", "verdict": "land", "check": ["closing_panel_smoke"], "remaining": "The laptop: the user's next close, its quit: lines within about 5 s and the closing line seen", "source": "subagent report to Live session bugs, 2026-12-27 04:00; first verdict HOLD at a3e35ae923, met by 3b4ac19701", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "landed": "6d4df1a08c35 2026-12-27"}
 stage: "live"
 stage_note: "Missing to close: the rest of the work: The laptop: the user's next close, its quit: lines within about 5 s and the closing line seen"
+track: "Bugfixing"
 ---
 
 # FIX.1959 — Closing the game takes 25 s with no sign of progress: show a closing line, and end without taking the drawn world apart
