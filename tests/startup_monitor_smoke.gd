@@ -583,7 +583,29 @@ func check_panel() -> void:
 	while Time.get_ticks_msec() < tick_deadline:
 		await process_frame
 	check(panel.clock.text != ticked, "and its clock ticks again: %s then %s" % [ticked, panel.clock.text])
+	check_linger(panel, monitor)
 	panel.queue_free()
+
+func check_linger(panel: LoadingPanel, monitor: StartupMonitor) -> void:
+	monitor.fail("map", "Cannot open map")
+	monitor.poll()
+	panel.process_frame_work(LoadingPanel.LINGER_FAILED - 0.5)
+	check(panel.visible and panel.line.text == "Cannot open map", "the error outlasts the normal Ready line")
+	panel.toggle_details()
+	panel.process_frame_work(1.0)
+	check(panel.visible, "open details keep the error visible beyond its deadline")
+	panel.toggle_details()
+	panel.process_frame_work(LoadingPanel.LINGER_FAILED - 0.5)
+	check(panel.visible, "closing details restarts the full error delay")
+	panel.process_frame_work(0.5)
+	check(not panel.visible, "the error hides at the failure deadline")
+	monitor.start_run()
+	monitor.poll()
+	check(not monitor.has_error() and panel.visible, "a new run clears the error")
+	monitor.settle()
+	monitor.poll()
+	panel.process_frame_work(panel.linger)
+	check(not panel.visible, "Ready hides at the configured delay after a previous failure")
 
 func check_prune() -> void:
 	var path: String = "user://startup-prune-%d.jsonl" % OS.get_process_id()

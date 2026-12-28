@@ -6,6 +6,26 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-28 — Closed small cracks and steps in the ground along water edges.
+
+## 2026-12-28 — Seen from a cave's mouth, the hill beside the way out is lit by the sun instead of standing black.
+
+## 2026-12-28 — Grey Havens houses now carry wave crests, knotted finials and lantern galleries above the harbour streets.
+
+## 2026-12-28 — A corpse is now the dead body of the creature or player it was, lying where it fell, and stays so when you leave the room and come back.
+
+## 2026-12-28 — Maps and Weather can be asked again a few seconds after MUME gave no answer.
+
+## 2026-12-28 — The lines between the three icon groups at the lower right are brighter and stand clear of the buttons.
+
+## 2026-12-28 — A map, news or help command that brings no answer no longer opens later game text as its page.
+
+## 2026-12-28 — Maps and Weather have their own buttons in the side column.
+
+## 2026-12-28 — New Maps and Weather buttons on the right edge show MUME's maps, the Darkness map and the weather in the news window.
+
+## 2026-12-28 — The lower right uses more of a wide window, and Who, Whois, Achievements, Quests, Track, Scout and Info have clearer icons of their own
+
 ## 2026-12-28 — The animal pen near the slag pit has a proper flat yard, fenced between its granite rocks, with its trough and hay on level ground.
 
 ## 2026-12-28 — Stable and hall floors strewn with rushes now look like straw on trodden earth, also from a distance and on low graphics.
@@ -277,23 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-27 — Reports about recorded creatures ("Updated ...", "Mobs saved: ...") go to the client's log file only, no longer to the Transcript.
 
 ## 2026-12-27 — A sent tell stands once in the Transcript.
-
-## 2026-12-27 — The Communications window can be dragged by its head and resized, and keeps its place for the next start; a double-click puts it back. No window can be dragged over Room Info.
-
-## 2026-12-27 — No-ride signs no longer stand in front of houses; the exit list still says where you cannot ride.
-
-## 2026-12-27 — The tell prompt offers the players of the last who and where
-
-## 2026-12-27 — The game clock and moon stand under the minimap; hover for the time, click for the date, day and night hours of every month and the moon.
-
-## 2026-12-27 — The tell prompt offers the players of the last who and where
-
-## 2026-12-27 — Other players are drawn as their race: troll kinds are recognised, a whois answer corrects what a title suggested, and titles like "the Orc Hunter" no longer pick a race.
-
-## 2026-12-27 — Group cards can be dragged: drop one on another to change the order, or drag the whole block elsewhere; both are kept, with a reset in the card's menu.
-
-## 2026-12-27 — A sent tell stands once in the Transcript, also when two tells are sent quickly.
-
-## 2026-12-27 — A sent tell stands once in the Transcript, also when two tells are sent quickly.
-
-## 2026-12-27 — Closing a report prompt after clicking the world no longer steals the keyboard.

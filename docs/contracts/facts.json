@@ -7071,6 +7071,24 @@
    "state": "settled"
   },
   {
+   "id": "corpse.body",
+   "sees": "what a corpse looks like and how it lies: the figure that died, where it fell, the same body again on a return, and for one nobody saw die the living one's body by the name in MUME's line; the human piece only where the line names nobody",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/room_corpses.gd:figure",
+   "record": "",
+   "readers": [
+    "src/runtime/features/container_view.gd",
+    "src/runtime/world/skill_acts.gd",
+    "src/runtime/world/room_occupants_crowd.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [],
+   "drawn_check": "tests/containers_smoke.gd (the corpse's node, model, place and roll after a kill, after a return and for names nobody saw die)",
+   "ticket": "FEAT.513",
+   "state": "settled"
+  },
+  {
    "id": "lying_thing.height",
    "sees": "how high a thing lying on a room's floor stands (the heap, herb patch and observed containers MUME lists there): on the drawn floor under it (shaped floor, level floor, the land, a cave's shell), as the room's people stand",
    "stage": "game runtime",
@@ -8534,7 +8552,8 @@
     "src/runtime/hud/peeks.gd",
     "src/runtime/app/camera_controller.gd",
     "src/runtime/app/map_explorer.gd",
-    "src/runtime/app/session_controller.gd"
+    "src/runtime/app/session_controller.gd",
+    "src/runtime/app/room_steps.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -9413,11 +9432,12 @@
    "sees": "a figure's gait while it moves (sneak, walk, jog, run clip and its pace) and its pose again once the walk ends, a rider's mount walking for it",
    "stage": "6 game",
    "owner": "src/runtime/bodies/entity_view.gd:move_path",
-   "record": "EntityView.motion, _gait, gait_scale; ended only by EntityView.stop_moving()",
+   "record": "EntityView.motion, strolling, _gait, gait_scale; set by move_path() and stroll(), ended only by EntityView.stop_moving()",
    "readers": [
     "src/runtime/bodies/body_actions.gd",
     "src/runtime/app/walker.gd",
-    "src/runtime/world/room_occupants.gd"
+    "src/runtime/world/room_occupants.gd",
+    "src/runtime/app/room_steps.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -9892,7 +9912,7 @@
   },
   {
    "id": "start.batch_through",
-   "sees": "when the pipelines asked for are through: the warm-up's next batch may go, a figure stage may show its new figure, a wait of rounds is over (begin_rounds: a high marker, then every thread broken off, once a round); every worker thread broken off once since the marker where the caches are proven warm (or, for a figure, nothing new was asked), no long run for CLEAR_MS otherwise, a timed settle where the threads' clocks cannot be read; and when such a wait, or the held first view, gives up: never while a worker compiles, only by CompileStall.hung",
+   "sees": "when the pipelines asked for are through: the warm-up's next batch may go, a figure stage may show its new figure, a wait of rounds is over (begin_rounds: a high marker, then every thread broken off, once a round); every worker thread broken off once since the marker where the caches are proven warm (or, for a figure, nothing new was asked), two rounds with fresh markers between light cold batches on hidden background Intel Mobile with readable worker clocks (ADR 0576), no long run for CLEAR_MS otherwise, a timed settle where the threads' clocks cannot be read; and when such a wait, or the held first view, gives up: never while a worker compiles, only by CompileStall.hung",
    "stage": "game runtime",
    "owner": "src/runtime/render/compile_wait.gd:through",
    "record": "the warm-up summary's pace (batches, bound, marker, quiet, paused)",
@@ -17440,6 +17460,24 @@
    ],
    "drawn_check": "tests/hud_on_change_smoke.gd and tests/door_row_smoke.gd: the picked target and current door appear in Stats; the door button opens its actions; tests/hud_track2_smoke.gd: stat peek replaces the header",
    "ticket": "UX Track 2, ADR 0344",
+   "state": "settled"
+  },
+  {
+   "id": "hud.corner_width",
+   "sees": "how wide the lower right's rows may be: a share of the window, given up to the log and to a full-size centred row of action cells before it narrows either, never under the narrow share; it steps back to that share while the fight line and the quick buttons need the room, until both are gone",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/hud.gd:corner_room",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/status_corner.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/bottom_bars_smoke.gd"
+   ],
+   "drawn_check": "tests/bottom_bars_smoke.gd: in a 1280x720 and a 1920x1080 window the action row keeps its full-size cells on one row clear of the lower right, and the corner is wider than the narrow share; with the fight line and quick buttons filled it steps back once, no button is hidden that the narrow share would show, and it widens again when they are gone",
+   "ticket": "FEAT.812",
    "state": "settled"
   },
   {
