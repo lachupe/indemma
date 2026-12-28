@@ -12,36 +12,36 @@ verification: {}
 # FIX.2148 — A hidden way up shows its stair or ladder, and the hole in the ceiling, before it is found
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found on 28 Dec while curing FIX.2147 (the same fault for ways down).
+Outcome: a room whose way up is hidden and not found shows no stair, ladder or rope for it and a whole ceiling; both appear when it is found. By rule, for every built room, inside and outside.
+Depends on: FIX.2147 (its KnownWays.hidden_down() and the `shut` mark on the anchor)
+Constraints: ADR 0504 (hidden ways are never given away; a way whose own room's words describe it openly is shown); one owner decides whether a way is known.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: KnownWays, fact way.shut_floor from FIX.2147, widened to ways up.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No built room draws a stair, ladder, rope or arrow for a hidden way up that is not found; the count over the map is 0 (237 secret ways up, 214 of them from built rooms).
+- The ceiling of such a room is whole; it opens when the way is found while the player stands in the room.
+- Ways described openly by their room's words stay shown.
+- Nothing keeps clear of the hidden place in a way the player can see: live props, figures, trees, hedges, bed stairs.
+- Cave shells: cured here or named as FIX.2022's.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A smoke over all such rooms, red first; pictures of three rooms (a house, a cave, one outdoors) unfound and found; the landing gate.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Read from the code by FIX.2147's worker: RoomCeiling (about lines 182 to 185) cuts without asking; up to 83 built indoor ceilings, an upper bound from the map; the stair or ladder is built because the hidden flag is only ever set for down. 28 of the rooms are outdoors, with a stair and no ceiling. Notes: storage/topics/bugfixing-1224b/2147-findings.md.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
+Updated: 2026-12-28 (CET)
+Commit: none
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: nothing
+Validation: none
+Next action: red smoke
+Blockers / unverified: none
