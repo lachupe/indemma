@@ -53,3 +53,7 @@ Red on main afe17b05de and 27155dae67 (2026-12-27): 37083 (Shaman's Chamber) han
 ## Note 2026-12-27
 
 Taken by the Orcish caves house kit session. Fixes are already handed over for the second bake of 27 Dec: feat/orc-palisade-776-1227 @ dfd8146951 removes the doubled hand rows in 37083, 38150, 37470, 37976, 37977; fix/orc-rock-pictures-776-1227 @ 84fa0ac7f4 names the rock pictures of 38150 and 7881 (those two failures are gone in its run). The repeats need the bake: murals_smoke is to be run on the baked world before this closes.
+
+## Post-bake murals check
+
+Rented host, baked main deb2541994, 28 December. Logs in storage/rented/results/main-1228-091543-134399/tests. User asked “What about those 3 failing checks, have they been addressed?” Coordinator fbddba362437 requested separate tracking after nb4. Confirm against room evidence before changing behaviour. murals_smoke still reports red-eye-daub twice within 4.5 m, only 0.23 m apart in 38244, Great Hall of the Durghash. Same duplicate on 4f55149a15. Previously named orc rooms did not recur. Check the duplicate while preserving legitimate repeats. Other failures tracked in FIX.2156.
