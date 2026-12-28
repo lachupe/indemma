@@ -37,6 +37,28 @@ evidence for an observation. A missing camera means unverified. A superseded row
 replacement decision and surviving requirements. Keep unverified relationships in the plan even
 when a related patch lands.
 
+## Give the place an illustrated card
+
+Route House Kit prompts through the lead to the TripoAI session on the edit machine. Keep each
+original with its prompt in the knowledge study's `pictures/` directory. Record what the painting
+suggests and which details the words actually support in `pictures.md`. Check the image for spoilers.
+
+Use one entry in [places.json](../../data/places/places.json) per named place. Give it a unique
+`slug`, a display `name`, a credited WebP in the private zones pack under `assets/zones/places/` (`image` and `credit`), and a
+`text` array of short paragraphs. Start with a detail a traveller could recognise, then tell the
+place's story from the room words. Keep the generation record and distribution status in asset provenance.
+
+- For one room or a small group, list its stable room keys in `rooms`. Use the keys on the seed's
+  `room` lines. Bare map numbers can coincide with unrelated server IDs.
+- For an instance, add its layout `space`. List the rooms needed for direct live lookup too.
+- For each public entrance add an `approaches` entry with the outside key in `room`, the direction
+  in `dir`, and the inside key in `to`. Include that destination in `rooms`. Leave approaches out
+  where there is no distinct entrance. Never assign the same approach and direction twice.
+- Keep a separate interior painting in `room_art.json` for room details when useful.
+
+Check the catalogue with `test_place_book.py`. Exercise the entrance, room menu, current picture,
+profile switch and return to ordinary regional art in `place_card_smoke` and `wave5_ux_smoke`.
+
 ## Compare the design with the game
 
 1. Trace the actual path from authored data through the bake and runtime selection to the drawing.

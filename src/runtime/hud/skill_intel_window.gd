@@ -371,7 +371,8 @@ func bind(source: SkillIntelState) -> void:
 		_rebuild_scout())
 	state.people_read.connect(func(list: PlayerList, source: String) -> void:
 		people_pages[source].show_people(list))
-	state.whois_read.connect(_show_whois)
+	state.whois_read.connect(func(_lines: PackedStringArray) -> void: _show_whois())
+	state.whois_card_read.connect(func(_card: WhoisCard) -> void: _show_whois())
 	state.quests_read.connect(func(_lines: PackedStringArray) -> void:
 		_rebuild_text("quests"))
 	state.achievements_read.connect(func(_lines: PackedStringArray) -> void:
@@ -610,12 +611,16 @@ func _rebuild_people() -> void:
 		return
 	for source: String in people_pages:
 		people_pages[source].show_people(state.people.get(source))
-	_show_whois(state.whois_lines)
+	_show_whois()
 
-func _show_whois(lines: PackedStringArray) -> void:
+func _show_whois() -> void:
+	if state == null:
+		return
 	for source: String in people_pages:
-		people_pages[source].show_whois(lines)
+		people_pages[source].show_whois(state.whois_lines, state.whois_card)
 	_rebuild_text("whois")
+	if state.whois_card != null:
+		text_views["whois"].text = PeoplePage.whois_text(state.whois_lines, state.whois_card, text_views["whois"])
 
 func _lines_of(tab: String) -> PackedStringArray:
 	if state == null:
@@ -681,3 +686,4 @@ func repaint() -> void:
 	custom_view.add_theme_color_override("default_color", HudStyle.ink(custom_view, &"text"))
 	for key: String in text_views:
 		text_views[key].add_theme_color_override("default_color", HudStyle.ink(text_views[key], &"text"))
+	_show_whois()

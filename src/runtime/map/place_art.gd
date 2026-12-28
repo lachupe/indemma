@@ -25,20 +25,16 @@ func ensure_loaded() -> void:
 func clear_cache() -> void:
 	_textures.clear()
 
-func for_room(room_id: String, server_id: String = "", zone_book: ZoneBook = null, zone_key: String = "") -> Dictionary:
+func for_room(room_id: String, zone_book: ZoneBook = null, zone_key: String = "") -> Dictionary:
 	ensure_loaded()
-	for candidate: String in [room_id, server_id]:
-		if candidate.is_empty():
-			continue
-		if _rooms.has(candidate):
-			var idx: int = TypedRead.int_val(_rooms.get(candidate), -1)
-			if idx >= 0 and idx < _entries.size() and _entries[idx] is Dictionary:
-				var out: Dictionary = TypedRead.dict_of(_entries[idx]).duplicate()
-				out["source"] = "room"
-				var path: String = TypedRead.text(out, "image")
-				if not path.is_empty() and _textures.has(path):
-					out["texture"] = _textures[path]
-				return out
+	var idx: int = TypedRead.int_val(_rooms.get(room_id), -1)
+	if idx >= 0 and idx < _entries.size() and _entries[idx] is Dictionary:
+		var out := TypedRead.dict_of(_entries[idx]).duplicate()
+		out["source"] = "room"
+		var path: String = TypedRead.text(out, "image")
+		if not path.is_empty() and _textures.has(path):
+			out["texture"] = _textures[path]
+		return out
 	if zone_book != null and not zone_key.is_empty():
 		var tex: Texture2D = zone_book.painting(zone_key)
 		if tex != null:
@@ -48,7 +44,7 @@ func for_room(room_id: String, server_id: String = "", zone_book: ZoneBook = nul
 				"title": zone_book.title_of(zone_key),
 				"subtitle": "Region artwork",
 				"kind": "zone",
-				"credit": "Indemma Zones",
+				"credit": zone_book.credit,
 				"source": "zone",
 			}
 	return {}

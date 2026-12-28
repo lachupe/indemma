@@ -141,6 +141,7 @@ func run() -> void:
 	check(window.views.has("60842") and window.views.has("60220") and window.views.has("60221"), "From the first turn the turns below and the floor are drawn")
 	for i: int in range(4):
 		app.lighting.advance(30.0)
+	check(app.lighting.closed_behind == MapRoomView.closed_behind, "The light asks the rooms what closes a way")
 	check(app.lighting.over_void and app.lighting.environment.background_color.v < 0.08,
 		"The backdrop is the void's, near black: %s" % app.lighting.environment.background_color)
 	check(app.lighting.environment.fog_height_density > 0.0

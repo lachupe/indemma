@@ -139,8 +139,8 @@ var amount_words := HudStyle.label("", HudStyle.SMALL_SIZE, &"accent")
 var amount_field := LineEdit.new()
 ## The move the amount is asked for: {source, target}; empty while nothing is asked.
 var _amount_move: Dictionary = {}
-## The shop's Sell target, shown only in a shop (FEAT.32): a carried thing dropped on it is sold, a stack whole.
 var sell_cell: Control
+var _keeper: String = ""
 ## The lantern chooser (FEAT.31): `1.lantern (worn on belt)`, ... in MUME's order, at the pointer.
 var fill_menu := PopupMenu.new()
 var _fill_flask: Dictionary = {}
@@ -1018,8 +1018,19 @@ func transfer(data: Dictionary, target: Dictionary) -> void:
 			move_copies(data, actual, maxi(1, int(data.get("count", 1))))
 		else:
 			controller.call("perform", transfer_command(data, actual), data, actual)
+	clear_selection()
+
+func clear_selection() -> void:
 	selected_source.clear()
 	actions_button.disabled = true
+	refresh_action_bar()
+
+func show_shop(keeper: String) -> void:
+	sell_cell.visible = not keeper.is_empty()
+	if keeper == _keeper:
+		return
+	_keeper = keeper
+	refresh_action_bar()
 
 func give_dropped(data: Dictionary, target: Dictionary, amount: int = 0) -> void:
 	if not bool(controller.call("begin_give", str(target.get("tab", "")))):
@@ -1688,14 +1699,12 @@ func commit_destination() -> void:
 		controller.call("pour_liquid", _menu_source, target)
 	elif target.get("role") == "recipient" and amount > 0 and can_transfer(_menu_source, target) and controller.has_method("begin_give"):
 		give_dropped(_menu_source, target, amount)
-		selected_source.clear()
-		actions_button.disabled = true
+		clear_selection()
 	elif amount > 0 and amount < int(_menu_source.get("count", 1)) and can_transfer(_menu_source, target) \
 			and not controller.has_method("demo_drop") and moves_stack(_menu_source, command_target(target)):
 		# Part of a stack: that many copies, each its own command (move_copies()).
 		move_copies(_menu_source, command_target(target), amount)
-		selected_source.clear()
-		actions_button.disabled = true
+		clear_selection()
 	elif can_transfer(_menu_source, target):
 		transfer(_menu_source, target)
 	else:
