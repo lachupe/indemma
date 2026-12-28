@@ -61,7 +61,7 @@ void fragment() {
 #endif
 	if (in_storey_room(world)
 			|| leaves_out(open_amount(world), opening, opening_pixel)
-			|| leaves_out(max(sight_amount(world), cone_amount(foliage_line.xyz, sight_figure, foliage_line.w * cone_share, world, FOLIAGE_CORE, 0.0) * (1.0 - in_the_way)), lens, lens_pixel)) {
+			|| leaves_out(max(sight_amount(world), foliage_share_amount(world, cone_share) * (1.0 - in_the_way)), lens, lens_pixel)) {
 		discard;
 	}
 #ifdef PALETTE_BUSH_CARDS
