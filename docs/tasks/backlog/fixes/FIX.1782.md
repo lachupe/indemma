@@ -110,3 +110,7 @@ Blockers / unverified: <explicit, or none>
 - remaining: picture of 34334
 - source: storage/topics/bugfixing-1224b/review-independent-66.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+- 2026-12-28, pictures of main 6bd69ee953 (baked), looked at by the Bugfixing main session: holds. 34334 south, unfound: plain wall like its neighbours, nothing marks the way; found: the doorway (storage/rented/results/probe-look-nb4-1228-1228-083508-3888879/pics/34334s_u.png, 34334s_f.png).
