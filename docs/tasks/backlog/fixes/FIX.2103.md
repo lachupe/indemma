@@ -16,7 +16,7 @@ topic_plan: "self"
 fast_check: "keys_capture_smoke"
 deep_check: "quick_gate.sh --landing"
 implementers: ["Bugfixing Ten 1227", "Sonnet worker fix-2103", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-review: {"reviewer": "Opus reviewer ae327460290f42766 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "9cbc7dae93c4", "verdict": "land", "check": ["keys_capture_smoke"], "remaining": "the smoke has not run yet", "source": "storage/bugfixing-ten-1227/review.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
+review: {"reviewer": "Opus reviewer ae327460290f42766 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "6aa5af2f2b91", "verdict": "land", "check": ["keys_capture_smoke"], "source": "storage/bugfixing-ten-1227/review.md, Round 3", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
 ---
 
 # FIX.2103 — Keys window: say that the old key is silent after a built-in command moves, and say built-in everywhere
@@ -56,4 +56,15 @@ Next action: free; start after FEAT.829 has landed.
 - check: keys_capture_smoke
 - remaining: the smoke has not run yet
 - source: storage/bugfixing-ten-1227/review.md
+- recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
+
+## Independent review 2026-12-28 · 6aa5af2f2b91 · Opus reviewer ae327460290f42766 (independent, read only)
+
+- reviewer: Opus reviewer ae327460290f42766 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 6aa5af2f2b91
+- verdict: land
+- check: keys_capture_smoke
+- source: storage/bugfixing-ten-1227/review.md, Round 3
 - recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
