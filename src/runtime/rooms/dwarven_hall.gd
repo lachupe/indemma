@@ -12,6 +12,15 @@ class Column extends MeshInstance3D:
 	var finish: int
 
 
+static func warm_drawn() -> Array[Dictionary]:
+	var drawn: Array[Dictionary] = []
+	for finish: int in Finish.values():
+		var shaft := MeshInstance3D.new()
+		shaft.mesh = column(RoomCeiling.standard_edge(), finish)
+		drawn.append({"piece": shaft})
+	return drawn
+
+
 static func selected(catalogue: MapCatalogue, id: String, kit: Dictionary) -> bool:
 	if catalogue == null or catalogue.layout == null:
 		return false
