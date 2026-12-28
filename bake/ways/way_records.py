@@ -583,11 +583,13 @@ def hang_nothing_behind(rows, answers, seen):
             if face.get("seat") == SEAT_LINE or face.get("secret") or face.get("leafless") or leaf.get("hung") or leaf.get("kind", "none") in ("none", ""):
                 continue
             face.update(seat=SEAT_BEHIND, leafless=True)
+            row["faces"][f]["follows"] = {"room": face["room"], "dir": face["dir"]}
 
 
 def seat_faces(row, ans):
     faces, leaf, drawer = row.get("faces") or {}, row.get("leaf"), str(row.get("drawer", "way_object"))
     for face in faces.values():
+        face.pop("follows", None)
         if face.pop("seat", None) == SEAT_BEHIND:
             face.pop("leafless", None)
     if not drawer.startswith("model:") or drawer.startswith("model:gem:") or ans.get("hung") or not isinstance(leaf, dict) \
@@ -609,7 +611,7 @@ def set_walls(doc, answers):
     """FIX.907 (Fable, 2026-12-04; fact face.wall, owner bake/side_pieces/side_pieces.py:face_walls()): the ONE writer of what stands on a way's faces in the
     carried rows. `answers` {row key: {"faces": {"a"|"b": {"wall", "depth", "cover"}}, "hinge": "a" | "b" | None, "shell": bool}} as face_walls() gave them; for every
     row it names, each face's `wall`, `cover` (the unfound secret's look, of the face's own wall: fact face.cover), `window.depth`, in a kit wall `window.near` (how far into the room a leaf shut in it stands) and, for a row with a leaf, `leaf.hinge` are written over the edge step's guesses;
-    on an outer face of a model's door `seat` (fact face.seat, seat_faces()), and `seat` "behind" with `leafless` on the face of another way standing against a gate in the line (hang_nothing_behind()); a "model:" face's `model` {file, face} (FIX.934), and where the answer says the model's own leaf is the way's door (bake/room_rules/model_doors.py,
+    on an outer face of a model's door `seat` (fact face.seat, seat_faces()), and `seat` "behind" with `leafless` on the face of another way standing against a gate in the line, and on that gate's own face `follows` {room, dir} of the face behind it, so the gate opens with either way (hang_nothing_behind()); a "model:" face's `model` {file, face} (FIX.934), and where the answer says the model's own leaf is the way's door (bake/room_rules/model_doors.py,
     the table tools/model_doors.py measured) a leaf row WayObject drew gets that face's wall as its `drawer` (MODEL_LEAF_BY). Where the answer says the cave shell takes the edge (fact side.shell_take) the leaf's `square` candidate of the edge step (way_sides.square_leaf()) is
     the row's opening, leaf model and size; no row keeps the candidate. Nothing else of a row changes (tests/test_way_sides_carried.py). No leaf thickness is written: the leaf keeps its own. A ValueError on an
     answer outside the row shape (wall_ok(), a depth under 0, a hinge not a face of the row). The number of rows changed."""

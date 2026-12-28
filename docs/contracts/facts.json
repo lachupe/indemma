@@ -2729,7 +2729,7 @@
   },
   {
    "id": "way.wall_piece",
-   "sees": "what stands on a way's faces (wall, depth, flanks, seat, model leaf) as the side stage answered it",
+   "sees": "what stands on a way's faces (wall, depth, flanks, seat, the face behind a gate in the line that opens it too, model leaf) as the side stage answered it",
    "stage": "3 bake Python",
    "owner": "bake/ways/wall_pieces.py:put",
    "record": "piece way_wall, key the side row; laid by way_records.walled()",

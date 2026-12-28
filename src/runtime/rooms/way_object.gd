@@ -80,12 +80,21 @@ func unwatch() -> void:
 		_doors.call(&"unwatch", self, _watched)
 	_watched = PackedStringArray()
 
+func door_sides() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for f: String in faces():
+		out.append(TypedRead.dict(TypedRead.dict(row, "faces"), f))
+	var behind := TypedRead.dict(TypedRead.dict(TypedRead.dict(row, "faces"), face), "follows")
+	if not behind.is_empty():
+		out.append(behind)
+	return out
+
 func door_keys() -> PackedStringArray:
 	var keys := PackedStringArray()
 	if _doors == null or not _doors.has_method(&"key_of"):
 		return keys
-	for f: String in faces():
-		var key: String = str(_doors.call(&"key_of", _catalogue, str((row["faces"][f] as Dictionary).get("room", ""))))
+	for side: Dictionary in door_sides():
+		var key: String = str(_doors.call(&"key_of", _catalogue, TypedRead.text(side, "room")))
 		if not key.is_empty() and not key in keys:
 			keys.append(key)
 	return keys
@@ -1145,10 +1154,9 @@ func is_open() -> bool:
 		return true
 	if _doors == null or not _doors.has_method(&"is_open") or not _doors.has_method(&"key_of"):
 		return false
-	for f: String in faces():
-		var face_row: Dictionary = row["faces"][f]
-		var key: String = str(_doors.call(&"key_of", _catalogue, str(face_row.get("room", ""))))
-		if bool(_doors.call(&"is_open", key, str(face_row.get("dir", "")))):
+	for side: Dictionary in door_sides():
+		var key: String = str(_doors.call(&"key_of", _catalogue, TypedRead.text(side, "room")))
+		if bool(_doors.call(&"is_open", key, TypedRead.text(side, "dir"))):
 			return true
 	return false
 

@@ -402,7 +402,7 @@ def unstaged(row, cut=None, shells=(), free=None):
     for face in (out.get("faces") or {}).values():
         if face.get("seat") == way_records.SEAT_BEHIND:
             face.pop("leafless", None)
-        for field in ("wall", "cover", "flanks", "model", "seat"):
+        for field in ("wall", "cover", "flanks", "model", "seat", "follows"):
             face.pop(field, None)
         for field in ("depth", "near") + (("width", "height") if cut else ()):
             (face.get("window") or {}).pop(field, None)
