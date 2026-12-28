@@ -181,3 +181,7 @@ Bake: the cave shell's rock closes 100838 east, 112397 east and the ways up of 1
 - remaining: Part: 100838 e, 112397 e and the ways up of 111353 123219 111942 123225 60850 (baked rock), 17395 e, 37442 n, deathtrap ways, a picture per group
 - source: storage/bugfix-1226/1909-join-review.md
 - recorded_by: 9a7686a1-03f3-4834-8fb2-e72fd2753a33
+
+## Landed (2026-12-28)
+
+fix/1909-rest-1228 @ 3f25bb5136 is on main since 6a2070b584 (package nb4d). Superseded branches and probes are kept in bugfix-1226/1909-all-branches.bundle. Left: see the review's remaining list.
