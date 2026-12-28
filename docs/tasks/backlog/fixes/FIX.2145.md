@@ -56,3 +56,7 @@ Blockers / unverified: none
 ## Decisions and evidence
 
 28 Dec: main has it too. storage/rented/results/main-1228-005401-1168224 (picture run on main) died with the same trace at 8048, frame space:rivendell-2, after a second goto there, again right after 'rooms_ready' (108 pieces built). So the known places are 8033 and 8048; look first for what they share in the drawn Rivendell. The crash of fix-2003-black-wedge-1227-1227-225233-2809986 at 774 has another trace (shader warm-up, uninitialized RID) and is not this one. The other session's FIX.2129 cure does not cover it: that is a pool thread.
+
+## Decisions and evidence
+
+28 Dec: the played game dies too (goto 8031, goto 8033, camera to the south). Cause proven: FarLevels.with_levels() and GpuReadback.copy() give a drawn mesh new detail levels but keep the imported shadow mesh with fewer; Godot 4.7.2's shadow pass reads its level list out of bounds. Without those shadow meshes 8033 survived 3 of 3, 8048 and the played variant survived too. Cure under way: no shadow mesh with fewer levels is handed on. Run: storage/rented/results/probe-2145-crash-1228-1228-055514-1786681. Notes: storage/topics/bugfixing-1224b/2145-findings.md.
