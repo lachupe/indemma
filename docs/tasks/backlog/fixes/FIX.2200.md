@@ -10,11 +10,12 @@ verification: {"scenario": "Show connected bearing from the Observatory through 
 topic_plan: "self"
 fast_check: "Check springing, headroom and stairs"
 deep_check: "7995 and 8036 matching camera captures"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 stage: "in-progress"
 branch: "fix/rv-arcade-28"
 worktree: "mume3d-rv-arcade-28"
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-arcade-28", "branch": "fix/rv-arcade-28", "started": "2026-12-28T18:03:43Z"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+review: {"reviewer": "boughreview and boughfresh", "model": "Codex", "day": "2026-12-28", "sha": "a16d33e19be9", "verdict": "land", "check": ["elven_lids_map_smoke"], "remaining": "Inspect the baked descent, bridge, gallery plaque and rim on the combined map.", "source": "storage/topics/rivendell-final-1228/bough-review.md and bough-fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # FIX.2200 — Give Rivendell Observatory visible arched supports from the valley
@@ -40,3 +41,15 @@ The previous preview showed a thinly supported upper room and extensive bare hil
 ## Handoff / resume
 
 House kit Rivendell. Based on fix/rv-light-28.
+
+## Independent review 2026-12-28 · a16d33e19be9 · boughreview and boughfresh
+
+- reviewer: boughreview and boughfresh
+- model: Codex
+- day: 2026-12-28
+- sha: a16d33e19be9
+- verdict: land
+- check: elven_lids_map_smoke
+- remaining: Inspect the baked descent, bridge, gallery plaque and rim on the combined map.
+- source: storage/topics/rivendell-final-1228/bough-review.md and bough-fresh.md
+- recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
