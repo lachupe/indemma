@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Improving visuals track"
 verification: {"measurement": "Same-camera before and after counts and GPU times"}
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "distance_dial_smoke"
 deep_check: "Compare Shire scene primitives and pictures at fixed zooms"
+implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc", "Improving visuals track"]
+stage: "in-progress"
+branch: "probe/zoom-1228"
+worktree: "mume3d-zoom-1228"
+stage_note: "Probe only. User requested nonlinear zoom study, 2026-12-28."
+assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "Improving visuals track", "machine": "archalpha", "worktree": "mume3d-zoom-1228", "branch": "probe/zoom-1228", "started": "2026-12-28T01:47:38Z"}
 ---
 
 # PERF.297 — Shire zoom sweep and scale-aware detail for small plant batches
