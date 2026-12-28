@@ -6,10 +6,10 @@ priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {"scenario": "The compact panel and Statistics tab agree on duration, XP and TP, rates, next level and kill totals."}
-topic_plan: "FEAT.852"
 fast_check: "Replay the acceptance example"
 deep_check: "Check reconnects, missing events and character changes"
+verification: {"scenario": "The compact panel and Statistics tab agree on duration, XP and TP, rates, next level and kill totals."}
+topic_plan: "docs/plan/player-statistics.md"
 ---
 
 # FEAT.856 — Show live hunt statistics and a character sheet breakdown
