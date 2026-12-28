@@ -249,12 +249,10 @@ def river_post() -> WatertightMesh:
     mesh = WatertightMesh()
     stone = srgb_hex("e1dbca")
     trim = srgb_hex("f3ebd8")
-    # Octagonal foot, tapered shaft and a collar at handrail height.
     profile = [(0., .198), (.095, .198), (.15, .151), (.18, .16), (.205, .118),
                (.79, .098), (.915, .155), (.963, .187), (1.016, .187), (1.063, .117)]
     rings = [[np.array([x, y, z]) for x, z in regular_ring(0., 0., radius, 8)] for y, radius in profile]
     mesh.add_loft(rings, lambda level, side: (trim if level in (2, 7) else stone) * (.93 + .07 * (side % 2)))
-    # Paired stone ribs meet at the tip, leaving a pierced bud above the rail.
     for angle in (0., math.pi / 2, math.pi, 3 * math.pi / 2):
         rib = [np.array([r * math.cos(angle), y, r * math.sin(angle)]) for y, r in
                [(1.025, .065), (1.12, .13), (1.206, .146), (1.282, .117), (1.375, .044), (1.447, .009)]]

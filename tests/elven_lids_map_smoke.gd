@@ -229,6 +229,14 @@ func square_pavilion_seat() -> void:
 				edge = minf(edge, at.y)
 		check(absf(edge) < size.y * 0.01, "The central run of the %s eave rests on the wall" % Grid.SIDES[side])
 
+func legend_thresholds(map: MapCatalogue) -> void:
+	for pair: Array in [["8047", "south", "8007"], ["8047", "up", "17943"], ["8015", "down", "17892"]]:
+		var leaf := Node3D.new()
+		InsideOnly.face_exit(leaf, map, pair[0], pair[1])
+		check(leaf.has_meta(InsideOnly.FACING) and InsideOnly.shows(leaf, pair[0]), "The real exit is visible from %s %s" % [pair[0], pair[1]])
+		check(not InsideOnly.shows(leaf, pair[0], pair[2]), "The back of the door is hidden from %s" % pair[2])
+		leaf.free()
+
 func run() -> void:
 	var probe := MapRoof.new()
 	var glass := HouseScans.material_for("clear_glass") as BaseMaterial3D
@@ -243,6 +251,7 @@ func run() -> void:
 	if not laid.error.is_empty():
 		end_test(1)
 		return
+	legend_thresholds(laid.catalogue)
 	square_pavilion_seat()
 	var index := BuildingIndex.new()
 	index.configure(laid.catalogue)
