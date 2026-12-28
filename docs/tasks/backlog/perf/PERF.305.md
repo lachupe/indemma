@@ -32,3 +32,7 @@ The matching Mobile replay took 170.138 s, with 48.085 s of deliberate pause. A 
 ## Validation
 
 Run shader_warmup_smoke and no_early_open_smoke. Compare repeated cached Mobile launches with one stamp, catalogue, route and settings. Report stalls, memory, graphics versus terrain and total startup.
+
+## Note 2026-12-29
+
+2026-12-29 user on laptop window: “I’ll give Performance a time separately”. Performance has reviewed A acb377a72b, B 8c1f232cc0. Gate 6/6, 287 shader assertions, 12 Python modules. Hold landing for stamped comparison.
