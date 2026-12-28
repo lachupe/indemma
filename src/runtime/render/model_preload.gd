@@ -20,27 +20,26 @@ static func listed_placed() -> PackedStringArray:
 static func listed(shipped_files: PackedStringArray = PackedStringArray(), played: PackedStringArray = PackedStringArray()) -> PackedStringArray:
 	if shipped_files.is_empty():
 		shipped_files = model_files()
-	var order: Array[String] = []
-	var seen: Dictionary[String, bool] = {}
+	var order: Dictionary[String, bool] = {}
 	for path: String in listed_placed():
-		_add(path, order, seen)
+		order[path] = true
 	var record: Dictionary = TypedRead.dict_of(TypedRead.dict_of(JsonFile.read(KitLoad.RECORD)).get("models", {}))
 	var kit_files: Array = record.keys()
 	kit_files.sort()
 	for path: Variant in kit_files:
-		_add(str(path), order, seen)
+		order[str(path)] = true
 	var pictures: Array[String] = []
 	gather(JsonFile.read(ROOM_ART), pictures, PICTURES)
 	gather(JsonFile.read(GUIDE), pictures, PICTURES)
 	pictures.sort()
 	for path: String in pictures:
-		_add(path, order, seen)
+		order[path] = true
 	for path: String in played:
-		_add(path, order, seen)
+		order[path] = true
 	var variants: Dictionary[String, bool] = variant_files()
 	for path: String in shipped_files:
 		if not variants.has(path):
-			_add(path, order, seen)
+			order[path] = true
 	var found := PackedStringArray()
 	for path: String in order:
 		if ResourceLoader.exists(path):
@@ -56,13 +55,16 @@ static func model_files() -> PackedStringArray:
 
 static func shipped(folder: String) -> Array[String]:
 	var found: Array[String] = []
-	for name: String in ResourceLoader.list_directory(folder):
-		if name.ends_with("/"):
-			found.append_array(shipped(folder + name))
-		elif name.get_extension().to_lower() in EXTENSIONS:
-			found.append(folder + name)
+	_collect_files(folder, found)
 	found.sort()
 	return found
+
+static func _collect_files(folder: String, found: Array[String]) -> void:
+	for name: String in ResourceLoader.list_directory(folder):
+		if name.ends_with("/"):
+			_collect_files(folder + name, found)
+		elif name.get_extension().to_lower() in EXTENSIONS:
+			found.append(folder + name)
 
 static func variant_files() -> Dictionary[String, bool]:
 	var found: Dictionary[String, bool] = {}
@@ -79,22 +81,24 @@ static func variant_files() -> Dictionary[String, bool]:
 					found[str((row as Dictionary)[key])] = true
 	return found
 
-static func _add(path: String, order: Array[String], seen: Dictionary[String, bool]) -> void:
-	if not seen.has(path):
-		seen[path] = true
-		order.append(path)
-
 static func gather(value: Variant, into: Array[String], extensions: PackedStringArray = EXTENSIONS) -> void:
+	var seen: Dictionary[String, bool] = {}
+	for path: String in into:
+		seen[path] = true
+	_gather(value, into, extensions, seen)
+
+static func _gather(value: Variant, into: Array[String], extensions: PackedStringArray, seen: Dictionary[String, bool]) -> void:
 	if value is Dictionary:
 		for key: Variant in value:
-			gather(key, into, extensions)
-			gather((value as Dictionary)[key], into, extensions)
+			_gather(key, into, extensions, seen)
+			_gather((value as Dictionary)[key], into, extensions, seen)
 	elif value is Array:
 		for each: Variant in value:
-			gather(each, into, extensions)
+			_gather(each, into, extensions, seen)
 	elif value is String:
 		var text: String = value
-		if text.begins_with(ASSETS) and text.get_extension().to_lower() in extensions and not text in into:
+		if text.begins_with(ASSETS) and text.get_extension().to_lower() in extensions and not seen.has(text):
+			seen[text] = true
 			into.append(text)
 
 func begin(monitor: StartupMonitor, given: PackedStringArray = PackedStringArray(), played: PackedStringArray = PackedStringArray()) -> void:

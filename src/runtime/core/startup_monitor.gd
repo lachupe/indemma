@@ -461,6 +461,12 @@ func is_settled() -> bool:
 	_lock.unlock()
 	return answer
 
+func has_error() -> bool:
+	_lock.lock()
+	var answer: bool = not _error.is_empty()
+	_lock.unlock()
+	return answer
+
 func state_of(id: String) -> String:
 	_lock.lock()
 	var answer: String = str(_stages[id]["state"]) if _stages.has(id) else ""

@@ -460,6 +460,57 @@ func run() -> void:
 		prompt.cancel()
 		hud.messages.clear()
 		await settle(2)
+	for window: Vector2 in [Vector2(1280, 720), Vector2(1920, 1080)]:
+		hud.layout(window / UiScale.total(&"auto", window))
+		var narrow_share: float = maxf(hud.stats_width() - hud.strip_reserve(), 240.0)
+		var corner_width: float = hud.effects.size.x
+		var row: Rect2 = hud.fight_row.get_global_rect()
+		var cell: float = (hud.skill_buttons.buttons[0] as Button).get_combined_minimum_size().x
+		check(not hud.cell_row.vertical and is_equal_approx(cell, ActionButtons.CELL_SIZE)
+			and row.position.x >= console.get_global_rect().end.x and row.end.x <= hud.status_corner.left(),
+			"%s: the action row keeps its full-size cells on one row between the log and the lower right: cell %.0f, %s, the lower right from %.0f"
+			% [window, cell, row, hud.status_corner.left()])
+		check(corner_width > narrow_share + (40.0 if window.x == 1920.0 else 0.0),
+			"%s: the lower right takes the width the log and the cells leave free: %.0f over %.0f" % [window, corner_width, narrow_share])
+		print("%s: the lower right %.0f wide, by its share alone %.0f" % [window, corner_width, narrow_share])
+	root.size = Vector2i(1920, 1080)
+	UiScale.refresh(root)
+	hud.quick.clear()
+	link.feed([ProtocolFrames.char_vitals({"opponent": "", "opponent-hits": "", "position": "resting"})])
+	await settle(4)
+	var resting_width: float = hud.effects.size.x
+	var share_width: float = maxf(hud.stats_width() - hud.strip_reserve(), 240.0)
+	check(not target.visible and not hud.quick.visible and resting_width > share_width + 40.0,
+		"with no fight line and no quick button the lower right is wide: %.0f over %.0f" % [resting_width, share_width])
+	hud.quick.put("Go 1", "look", QuickButtons.PRIORITY_USUAL)
+	await settle(3)
+	check(is_equal_approx(hud.effects.size.x, resting_width), "a quick button that fits beside it leaves the lower right as wide: %.0f" % hud.effects.size.x)
+	link.feed([ProtocolFrames.room_chars_set([{"id": 8, "name": "a big orc", "type": "npc", "fighting": "you"}]),
+		ProtocolFrames.char_vitals({"opponent": "a big orc", "opponent-hits": "hurt", "position": "fighting"})])
+	await settle(4)
+	var widths: Array[float] = [hud.effects.size.x]
+	for number: int in range(2, QuickButtons.MOST + 1):
+		if is_equal_approx(widths[-1], share_width):
+			break
+		hud.quick.put("Go %d" % number, "look %d" % number, QuickButtons.PRIORITY_USUAL)
+		await settle(3)
+		widths.append(hud.effects.size.x)
+	check(target.visible and widths.all(func(width: float) -> bool: return is_equal_approx(width, resting_width) or is_equal_approx(width, share_width))
+		and is_equal_approx(widths[-1], share_width),
+		"the filled fight line and quick buttons take the lower right back to its share in one step: %s" % [widths])
+	check(hud.quick.drawn_labels().size() == hud.quick.entries.size() and hud.fight_row.get_global_rect().end.x <= hud.status_corner.left(),
+		"and every quick button the width by share has room for is drawn, clear of it: %s of %s, %s, the line wants %.0f"
+		% [hud.quick.drawn_labels(), hud.quick.labels(), hud.fight_row.get_global_rect(), hud.action_line_width()])
+	print("(1920, 1080) filled: lower right %s, the line wants %.0f, drawn %s" % [widths, hud.action_line_width(), hud.quick.drawn_labels()])
+	for label: String in hud.quick.labels().slice(1):
+		hud.quick.take(label)
+	await settle(3)
+	check(is_equal_approx(hud.effects.size.x, share_width), "an offer that leaves in the fight does not move the lower right: %.0f" % hud.effects.size.x)
+	hud.quick.clear()
+	link.feed([ProtocolFrames.char_vitals({"opponent": "", "opponent-hits": "", "position": "resting"})])
+	await settle(4)
+	check(not target.visible and is_equal_approx(hud.effects.size.x, resting_width), "with both gone it is wide again: %.0f" % hud.effects.size.x)
+	root.content_scale_factor = 1.0
 	root.size = Vector2i(2200, 800)
 	await settle(4)
 
