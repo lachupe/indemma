@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "98a47664a544c63b1b9127335441bb01"
 requested_at: "2026-12-28T16:57:17Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "the user's view, before and after, shows the acceptance"}
+topic_plan: "self"
+fast_check: "map-edit checks"
+deep_check: "landing gate and pictures"
 ---
 
 # MAPEDIT.1583 — Thats a silly view. is it really open?
