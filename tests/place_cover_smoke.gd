@@ -29,7 +29,7 @@ func run() -> void:
 	families()
 	patches_face_up()
 	coats_are_light()
-	frost_lies_in_flecks()
+	rime_follows_the_ground()
 	shipped()
 	await window_rooms()
 	print("Place cover smoke: " + ("FAILED" if failed else "ok"))
@@ -71,24 +71,35 @@ func coats_are_light() -> void:
 		var alpha: float = PlaceCover.FAMILIES[family]["alpha"]
 		check(alpha <= 0.4, "A coat of %s lies lightly, never an opaque sheet: alpha %.2f" % [family, alpha])
 
-func frost_lies_in_flecks() -> void:
-	var layer: MultiMeshInstance3D = PlaceCover.layer_of("frost")
-	var points: PackedVector3Array = layer.multimesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-	var indices: PackedInt32Array = layer.multimesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX]
-	var widest: float = 0.0
-	for k: int in range(0, indices.size(), 3):
-		for side: int in range(3):
-			widest = maxf(widest, points[indices[k + side]].distance_to(points[indices[k + (side + 1) % 3]]))
-	widest *= float(PlaceCover.FAMILIES["frost"]["size"][1])
-	var leaf: Array = PlaceCover.bit_mesh("leaf").surface_get_arrays(0)
-	var front: float = signf(turning(leaf[Mesh.ARRAY_VERTEX], leaf[Mesh.ARRAY_INDEX], 0))
+func rime_follows_the_ground() -> void:
+	var hills := func(x: float, z: float, _near: float) -> float:
+		return 0.4 * sin(x * 1.3) * cos(z * 0.9) + (3.0 if x > 2.0 else 0.0)
+	var patch := Transform3D(Basis.IDENTITY.scaled(Vector3(4.0, 1.0, 3.0)), Vector3.ZERO)
+	var rooms: Array[Array] = [PlaceCover.PlaceRime.arrays_of([["frost", patch, Color.WHITE]], 0.04, hills)]
+	var mesh: ArrayMesh = PlaceCover.PlaceRime.mesh_of(rooms)
+	var arrays: Array = mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var off: float = 0.0
+	var least: float = INF
+	var most: float = -INF
+	for point: Vector3 in points:
+		var y: float = hills.call(point.x, point.z, 0.0)
+		off = maxf(off, absf(point.y - y - 0.04))
+		if point.x < 2.0:
+			least = minf(least, point.y)
+			most = maxf(most, point.y)
+	check(points.size() > 80 and off < 0.001, "Rime is seated on the ground at every point: %d points, %.3f off" % [points.size(), off])
+	check(most - least > 0.4, "Rime follows the ground and is no flat plane: it rises %.2f" % (most - least))
+	var longest: float = 0.0
 	var away: int = 0
 	for k: int in range(0, indices.size(), 3):
-		if signf(turning(points, indices, k)) != front:
+		for side: int in range(3):
+			longest = maxf(longest, points[indices[k + side]].distance_to(points[indices[k + (side + 1) % 3]]))
+		if turning(points, indices, k) >= 0.0:
 			away += 1
-	check(away == 0, "A fleck faces the sky as a leaf does, or it is lit from under and drawn black: %d face down" % away)
-	check(widest <= 0.3, "Frost is small flecks, never a disc the ground's facets cut: a piece %.2f units across" % widest)
-	layer.free()
+	check(longest <= PlaceCover.PlaceRime.MAX_EDGE, "No edge of the rime bridges a drop: the longest %.2f" % longest)
+	check(away == 0, "The rime faces the sky: %d of %d face down" % [away, indices.size() / 3])
 
 func turning(points: PackedVector3Array, indices: PackedInt32Array, k: int) -> float:
 	return (points[indices[k + 1]] - points[indices[k]]).cross(points[indices[k + 2]] - points[indices[k]]).y
