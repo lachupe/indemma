@@ -903,3 +903,7 @@ feat/small-places-walls-1228 @ 210b1f979952021c0260ccc0a9d52684b2f68d3d, landing
 ## New outsides for small places, 28 Dec
 
 feat/small-places-outsides-1228 @ e3dd3d952f560ab3993f18c96135cb4353cb6485, landing asked on the board for a later shared bake: eight lone places from the house kit and the full door height for house fronts in a fenced yard (29 ways, 27 places). Waiting for that bake: 11289, 11935, 9174, 113693, 110814 (rows ready in BUILD-OUTSIDES-REPORT.md part 3; 11289 is told as a red barn, the kit paints it brown). Still open: 117459/117467, a house front that stays low because both faces stand in a yard course; two doorways per outer home; missing pieces: windmill, watermill, burnt timber ruin, shed open on one side, hobbit surface house with a round door. Lists: storage/topics/feat-633/small-rest-1227/outsides-1.json, outsides-2.json, OUTSIDES-DECISIONS.md.
+
+## Hobbit cottages parked, 28 Dec
+
+feat/small-places-hobbit-1228 @ 70424c926d passed the gate but is not handed over: bake check standing_house_faults refuses hobbit plans fitted to a room, and the seven would be copies of one model. Details: storage/topics/feat-633/small-rest-1227/REVIEW-OUTSIDES-2.md. The walls branch waits (hold 4cca98e1ac4c) until ten stored outer homes are rebuilt for its smaller doorways.
