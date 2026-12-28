@@ -68,3 +68,7 @@ HANDED TO BUGFIXING (arch) on the user's word. This note corrects the Handoff se
 - source: storage/topics/bugfixing-1224b/review-independent-109.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+28 Dec, agreed with House kit (owner of vale_ingrove): we rebuild the far model ourselves, but only after bake/nb5-1228 is on main, which changes vale_small.py and all three vale_ingrove files. Order: merge main; _log_runs() in small_log_house.py also skips /inside/; compute the stamps again; rebuild vale_ingrove.glb, LOD1, LOD2; its digests in data/render/model_stand_ins.json in the same commit (fix/1627-dainty-home-1228 changes only the three bree rows there); compare the shape with nb5's model, not the older one; gate with tests.test_gem_fronts.
