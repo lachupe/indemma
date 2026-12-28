@@ -73,3 +73,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 28 Dec, pictures judged by the bug fixing session (storage/topics/bugfixing-1224b/1985-sheet.png, fix/1985-passage-shadow-1228 @ 8ef0e97fd7): the stone wall is gone at 111187, 111188 and 84 east, shut doors unchanged; cause and rule accepted (the dark stood behind the land's face; 113 of 140 ways into another space had none). NOT yet the user's words 'A short passage that fades into shadow': the opening is nearly flat black. Back to the worker for a visible stretch of floor and walls before the dark.
+
+## Decisions and evidence
+
+28 Dec, second round accepted by the bug fixing session (1985-sheet-2.png, fix/1985-passage-shadow-1228 @ 5a71b7ab4e): behind the open door at 111187 north a short passage with floor, side walls and arch fades into shadow, from the front, the side and above; hidden ways 84 south and 3879 west unfound are plain wall; the cave exit 113256 east is as before. Weakest: from above the fade is slight. To review 115, then batch 1228h.
