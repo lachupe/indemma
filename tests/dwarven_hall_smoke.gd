@@ -3,6 +3,7 @@ extends "res://tests/test_support.gd"
 
 const Hall = preload("res://src/runtime/rooms/dwarven_hall.gd")
 const Ceiling = preload("res://src/runtime/rooms/room_ceiling.gd")
+const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 
 
 var failed: bool = false
