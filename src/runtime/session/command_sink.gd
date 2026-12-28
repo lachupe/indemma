@@ -8,6 +8,7 @@ const AMBER: String = "#c4a000"
 
 var link_source: Callable
 var echo: Callable
+var echo_auto: Callable
 var notice: Callable
 var remote_echo: Callable
 var taps: Array[Callable] = []
@@ -75,9 +76,10 @@ func _send(given: String, echo_line: bool) -> bool:
 	if not link().send_command(text):
 		return false
 	var echoing: bool = remote_echo.is_valid() and bool(remote_echo.call())
-	if echoing and echo_line and echo.is_valid():
+	var shower: Callable = echo_auto if _sending_auto and echo_auto.is_valid() else echo
+	if echoing and echo_line and shower.is_valid():
 		var source: String = sending_rule()
-		echo.call("> " + text + (" (%s)" % source if not source.is_empty() else ""))
+		shower.call("> " + text + (" (%s)" % source if not source.is_empty() else ""))
 	if echoing:
 		for tap: Callable in taps:
 			tap.call(text)

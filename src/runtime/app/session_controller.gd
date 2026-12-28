@@ -259,6 +259,7 @@ func setup_link() -> void:
 	auto_commands.write = console.write_auto
 	sink.auto_commands = auto_commands
 	quiet.note = sink.note_auto
+	quiet.answer = console.write_auto_answer
 	var auto_gate: SessionGate = ports.session.gate
 	auto_gate.clock = func() -> float: return readers.clock.seconds()
 	auto_gate.answered_source = func() -> bool:
@@ -490,7 +491,7 @@ func setup_gags() -> void:
 	fate_dialog.saved.connect(func(lines: PackedStringArray) -> void:
 		console.write_notice("Saved: %s" % ", ".join(lines))
 		log_settings.refresh_rules())
-	console.auto_filter_changed.connect(ports.ui.remember_settings)
+	console.auto_filter.chosen.connect(ports.ui.remember_settings)
 	console.settings_changed.connect(ports.ui.remember_settings)
 	console.link_clicked.connect(_on_console_link)
 	hud.mount(log_menu, Hud.Mount.ROOT)
@@ -1147,6 +1148,7 @@ func install_sink() -> void:
 	var ui: Contexts.UiContext = ports.ui
 	sink.link_source = session.link_now
 	sink.echo = func(text: String) -> void: screen.echo(text)
+	sink.echo_auto = func(text: String) -> void: screen.echo_auto(text)
 	sink.notice = func(text: String, color: String) -> void: screen.write_notice(text, color)
 	sink.remote_echo = session.remote_echo
 	sink.link_wait = link_wait_words

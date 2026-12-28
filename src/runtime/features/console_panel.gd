@@ -110,6 +110,8 @@ var _history_save_queued: bool = false
 func _init() -> void:
 	add_to_group(QuitExit.LEAVERS)
 	HeldNodes.own(self)
+	_main.set_hidden(AutoCommands.TAG)
+	auto_filter.changed.connect(_apply_auto_filter)
 	for tab: String in CHANNELS:
 		_views[tab] = TabView.new(transcript) if tab == channel else TabView.new()
 	for tab: String in CHANNELS:
@@ -670,17 +672,42 @@ func write_status(words: String, color: String = "", bold: bool = false) -> void
 	write_log_note(words, color, {"plain": words, "text": words, "local": true, "route": "log", "source": "status",
 		"tags": ["client"]}, bold)
 
+func dim_line(text: String, color: String = "") -> String:
+	return "[color=%s]%s[/color]" % [color if not color.is_empty() else HudStyle.markup_colour(&"text_dim"), AnsiText.escape(text)]
+
 func echo(text: String, color: String = "") -> void:
 	line_shown.emit(text)
 	_ended_at_ga = false
 	if not _pending.is_empty():
 		commit_line()
-	var line: String = "[color=%s]%s[/color]" % [color if not color.is_empty() else HudStyle.markup_colour(&"text_dim"), AnsiText.escape(text)]
+	var line: String = dim_line(text, color)
 	_main.add(line, now(), "echo")
 	_main.trim(scrollback_lines)
 	if channel == "main":
 		queue_render()
+	write_echo_log(line, text)
+
+func write_echo_log(line: String, text: String) -> void:
 	write_log(line, {"plain": text, "text": text, "local": true, "route": "log", "source": "echo", "tags": [ECHO_TAG]})
+
+func echo_auto(text: String) -> void:
+	line_shown.emit(text)
+	add_auto(text)
+	write_echo_log(dim_line(text), text)
+
+func add_auto(text: String, color: String = "") -> void:
+	if auto_filter.transcript_shown():
+		_ended_at_ga = false
+		if not _pending.is_empty():
+			commit_line()
+	_main.add(dim_line(text, color), now(), AutoCommands.TAG)
+	_main.trim(scrollback_lines)
+	if auto_filter.transcript_shown() and channel == "main":
+		queue_render()
+
+func write_auto_answer(command: String, reply: Dictionary, named: bool) -> void:
+	for line: String in AutoFilter.answer_lines(command, reply, named):
+		add_auto(line)
 
 func set_source(feed: Object, signal_name: StringName = &"line_added", tab: String = "main") -> void:
 	if feed == null or not feed.has_signal(signal_name):
@@ -724,23 +751,15 @@ func add_log_entry(tab: String, entry: Dictionary) -> void:
 		write_highlighted(tab, text, style)
 
 func write_auto(text: String, color: String, entry: Dictionary) -> void:
-	_ended_at_ga = false
-	if not _pending.is_empty():
-		commit_line()
-	_main.add("[color=%s]%s[/color]" % [color if not color.is_empty() else HudStyle.markup_colour(&"text_dim"), AnsiText.escape(text)], now(), "auto")
-	_main.trim(scrollback_lines)
-	if channel == "main":
-		queue_render()
+	add_auto(text, color)
 	write_log_note(text, color, entry)
 
 func write_log_note(text: String, color: String = "", entry: Dictionary = {}, bold: bool = false) -> void:
 	write_log(sorted_line(text, color if not color.is_empty() else HudStyle.markup_colour(&"text_dim"), bold), entry)
 
 
-signal auto_filter_changed
 var _log_all: Array[Dictionary] = []
-var auto_hidden: bool = true
-var auto_hidden_sources: Dictionary[String, bool] = {}
+var auto_filter := AutoFilter.new()
 var _last_log_plain: String = ""
 var _last_log_base: String = ""
 var _last_log_source: String = ""
@@ -753,41 +772,17 @@ func log_hides(entry: Dictionary) -> bool:
 		return true
 	if ECHO_TAG in entry.get("tags", []):
 		return not echo_in_log
-	if not AutoCommands.TAG in entry.get("tags", []):
-		return false
-	return auto_hidden or bool(auto_hidden_sources.get(str(entry.get("source", "")), false))
+	return auto_filter.hides_from_log(entry)
 
-func auto_shown(source: String = "") -> bool:
-	return not auto_hidden if source.is_empty() else not bool(auto_hidden_sources.get(source, false))
-
-func set_auto_shown(source: String, shown: bool) -> void:
-	if auto_shown(source) == shown:
+func _apply_auto_filter() -> void:
+	refilter_log()
+	var hidden: String = "" if auto_filter.transcript_shown() else AutoCommands.TAG
+	if _main.hidden_kind == hidden:
 		return
-	if source.is_empty():
-		auto_hidden = not shown
-	elif shown:
-		auto_hidden_sources.erase(source)
-	else:
-		auto_hidden_sources[source] = true
-	refilter_log()
-	auto_filter_changed.emit()
-
-func auto_filter_settings() -> Dictionary:
-	var hidden: Array[String] = []
-	for source: String in auto_hidden_sources:
-		hidden.append(source)
-	hidden.sort()
-	return {"in_log": not auto_hidden, "hidden": hidden}
-
-func restore_auto_filter(settings: Variant) -> void:
-	var kept: Dictionary = settings if settings is Dictionary else {}
-	auto_hidden = not bool(kept.get("in_log", false))
-	auto_hidden_sources.clear()
-	var hidden: Variant = kept.get("hidden", [])
-	if hidden is Array:
-		for source: Variant in hidden:
-			auto_hidden_sources[str(source)] = true
-	refilter_log()
+	_main.set_hidden(hidden)
+	_main.trim(scrollback_lines)
+	_views["main"].written = false
+	queue_render()
 
 func write_log(line: String, entry: Dictionary) -> void:
 	if line.is_empty() or not _store.has("log"):
@@ -1534,10 +1529,10 @@ const TEXT_SIZES: PackedInt32Array = [9, 10, 11, 12, 13, 14, 16]
 const SCROLLBACKS: PackedInt32Array = [500, 1000, 2000, 5000, 10000]
 
 func settings() -> Dictionary:
-	return {"log_auto": auto_filter_settings(), "log_view": view_settings()}
+	return {"log_auto": auto_filter.settings(), "log_view": view_settings()}
 
 func restore_settings(kept: Dictionary) -> void:
-	restore_auto_filter(kept.get("log_auto", {}))
+	auto_filter.restore(kept.get("log_auto", {}))
 	restore_view_settings(kept.get("log_view", {}))
 
 func view_settings() -> Dictionary:
