@@ -394,7 +394,7 @@ func the_map_names_it() -> void:
 	app.body_view.stand("7")
 	app.body_view.confirm_body(true)
 	check(RoomKey.server("107") in app.commands.room_names(QuickLine.HERE), "the room stood in answers to its key: %s" % [app.commands.room_names(QuickLine.HERE)])
-	a_button_under_a_local_key()
+	await a_button_under_a_local_key()
 	app.body_view.confirm_body(false)
 	check(app.commands.room_names(QuickLine.HERE).is_empty(), "and while the game has not said where you are, to none")
 	app.catalogue = null
