@@ -110,6 +110,7 @@ STAIN_WORDS = {"organic": r"\b(fung(?:us|i|al)|mou?ld(?:y|ering)?|mildew\w*|slim
                           r"refuse|offal|rott(?:ing|en)|decay\w*|putrid|fetid|foul|stench|reek\w*|mushrooms?|toadstools?)\b",
                "mineral": r"\b(salt(?:s|y|petre)?|nitre|ores?|veins?|calcite|flowstone|mineral\w*|glitter\w*|"
                           r"sparkl\w*|glint\w*|encrust\w*|crust(?:ed|s)?)\b"}
+ICE_CRUST = re.compile(r"\b(?:en)?crust(?:ed|s|ing)?\b(?=[^.;,]{0,60}?\b(?:ice|frost|rime|snow)\b)|\b(?:ice|icy|frozen|frost|snow)[ -](?:en)?crust(?:ed|s|ing)?\b")
 CRYSTAL = re.compile(r"\b(?:crystal(?:s|line)?|quartz\w*|amethysts?|geodes?)\b")
 CRYSTAL_NOT = re.compile(r"\b(?:crystal|quartz)\w*[ -](?:lamps?|chandeliers?|balls?|orbs?|globes?|spheres?|goblets?|glass\w*|vases?|bottles?|"
                          r"flasks?|vials?|decanters?|windows?|panes?|clear|figurines?|statues?|lanterns?|bowls?|cups?|prisms?|eyes?|tears?|ice)\b"
@@ -448,11 +449,11 @@ def trees_of_frame(words):
 
 def overlays_of_text(text, name=""):
     """{overlay: amount 0..1} a room's text gives its rock: a word counts in a sentence that names the rock (ROCK), as the tones; organic
-    and mineral in any sentence; crystal where its name or a sentence joins crystal to the hollow (crystal_of_text())."""
+    and mineral in any sentence, a crust of ice being neither (ICE_CRUST); crystal where its name or a sentence joins crystal to the hollow (crystal_of_text())."""
     every = re.split(r"[.!?]+", " ".join((text or "").lower().split()))
     sentences = [s for s in every if ROCK.search(s)]
     out = {name: 1.0 for name, words in OVERLAY_WORDS.items() if any(re.search(words, s) for s in sentences)}
-    out.update({name: 1.0 for name, words in STAIN_WORDS.items() if any(re.search(words, s) for s in every)})
+    out.update({name: 1.0 for name, words in STAIN_WORDS.items() if any(re.search(words, ICE_CRUST.sub(" ", s)) for s in every)})
     if crystal_of_text(name, text):
         out["crystal"] = 1.0
     return out

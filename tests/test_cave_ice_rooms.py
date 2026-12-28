@@ -78,6 +78,14 @@ class IceRoomsTest(unittest.TestCase):
         self.assertGreater(warmth(self.rock).max(), 1.3)
         self.assertLess(warmth(self.ice).max(), 1.1)
 
+    def test_a_crust_of_ice_is_no_mineral_stain(self):
+        for words in ("The walls are cold stone that is encrusted in many places by a thin layer of ice.",
+                      "The fish are packed in a crust of ice.", "An icy crust covers the walls."):
+            self.assertNotIn("mineral", tone.overlays_of_text(words), words)
+        for words in ("The walls are encrusted with salt.", "The walls are encrusted with ice, and a vein of ore runs through the stone.",
+                      "Frost and damp have left the rock with a hard crust."):
+            self.assertIn("mineral", tone.overlays_of_text(words), words)
+
     def test_rooms_of_rock_blend_as_before(self):
         other = room(ICE_AT, "", (1.0, 1.0, 1.0))
         got = tone.at(field(other, self.rock), np.zeros(1), np.array([SIDE]))
