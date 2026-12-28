@@ -43,6 +43,12 @@ class Doorway(unittest.TestCase):
         found = model_doors.hollow(np.concatenate([house(lambda y: 0.6), np.array(jambs, dtype=float)]))[0]
         self.assertEqual((found["width"], found["z"]), (1.2, 1.0))
 
+    def test_the_far_side_seen_over_a_broken_wall_is_no_edge_of_the_mouth(self):
+        broken = quad(-2.0, 2.0, 0.0, 6.0, -1.0) + quad(-2.0, -0.6, 0.0, 2.0, 1.0) + quad(0.6, 2.0, 0.0, 2.0, 1.0)
+        broken += quad(-0.6, 0.6, 0.0, 2.0, 0.6) + quad(-2.0, 2.0, 5.0, 6.0, 1.0)
+        found = model_doors.hollow(np.array(broken, dtype=float))[0]
+        self.assertEqual((found["width"], found["z"]), (1.2, 1.0))
+
     def test_every_doorway_of_the_table_has_its_shape(self):
         openings = {key: entry.get("doorway") or entry.get("bare", {}).get("opening") for key, entry in table().items()}
         shapes = {key: opening.get("shape") for key, opening in openings.items() if opening}
