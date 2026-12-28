@@ -169,3 +169,7 @@ Shown the rock at two thirds of the size on the east bank beside the two earlier
 ## Two steps, 2026-12-28
 
 Measured on the mesh: at the chosen size the footprint is 19.0 x 18.2 m along the map's axes (22 x 13 along the rock's own), its flat top 19.6 m2 lies over river room 8930's cell, 15 m west of 9601's middle. A gem gives an atop room only a height, no spot, so 9606 cannot be put there by the socket. Step 1: the rock alone as a floor socket on 9601, named rooms allowed under it, no land or water change. Step 2: 9606 standing on the top with the climb; needs a place for a room over another room's cell without land under it. Notes: <storage>/mapedits-1227/ten/work-1019-build.md.
+
+## Step 1 built, 2026-12-28
+
+The rock stands as a floor socket on 9601 over 8930, 8931 and a corner of 9605; people in those rooms are kept out of its footprint (eight boxes along the slab). Branch mapedit/1019-carrock-1228. The model is installed but not in the store: its props pack was last pushed by feat/havens-prop-review-1228 and fix/2191-level-error, both not landed; push after them, then gate, pictures, bake. Left for step 2: 9606 on the top with the climb, the mouth of 22617 at the rock's own cave, the walk 8930 to 8931 that still crosses the rock by 11.9 of 16.9 units.
