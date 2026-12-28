@@ -12,36 +12,22 @@ verification: {}
 # FIX.2238 — A shut heap of stones shows a flat brown board behind its stones (111069)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: seen on the pictures of FIX.2171 (2026-12-28), which cures the opened heap.
+Outcome: a shut heap reads as piled stones filling the opening, with no flat board behind them.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At 111069 no flat brown face shows behind the stones of the shut heap, from either side.
+- The heap still closes the opening: nothing of the space behind is seen.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+heap_door_smoke, a picture of 111069.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Read from the meshes, not yet compared by picture: the board is the rubble mesh itself, stretched over the opening (2.76 wide, 4.85 tall, 1.84 deep) with its turned twin. No second door leaf hangs there. storage/topics/bugfixing-1224b/2171-findings.md.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: build after FIX.2171 has landed (same files).
