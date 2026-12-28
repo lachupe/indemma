@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Hardening"
+verification: {"scenario": "the Shepherdess' cabin shows its kit cabin with the door at the way"}
+topic_plan: "self"
+fast_check: "entrance_models_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2209 — Shepherdess' cabin 580 keeps its old model although its kit cabin exists
