@@ -140,3 +140,7 @@ Built at 98fd3333d6: the pen takes a whole cell (461.75, -57.5), In a Valley 828
 - remaining: Pictures after the next bake
 - source: review-941-pen-land.md
 - recorded_by: 6403b04e-c62a-49a2-ae8c-4093629084d1
+
+## Pictures after the bake, 2026-12-28
+
+Good: level yard, rail fence between the rocks, trough, hay, free gate, hut at its door; small gaps beside the rocks remain. pen0, pen180, penE, penS, penW. arch storage/rented/results/main-1228-083721-3955778 (main deb2541994)
