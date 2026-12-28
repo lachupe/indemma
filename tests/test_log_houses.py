@@ -45,6 +45,12 @@ class LogHouses(unittest.TestCase):
         for design in DESIGNS:
             self.assertEqual(json.loads(json.dumps(plot_houses.built(design))), made(design), design)
 
+    def test_every_shipped_design_of_a_log_house_is_what_its_name_builds(self):
+        shipped = [p.stem for p in plot_houses.OUT.glob("*.json") if log_houses.house_of(plots.Plot.read(p.stem)) in log_houses.houses()]
+        self.assertTrue(set(DESIGNS) <= set(shipped))
+        stale = [name for name in sorted(shipped) if json.loads(json.dumps(plot_houses.built(name))) != made(name)]
+        self.assertEqual(stale, [])
+
     def test_a_house_that_is_not_in_the_table_is_refused_by_its_name(self):
         other = re.sub(r"beorning-[\d.]+", "beorning-0.0.0.0.0", DESIGNS[0])
         self.assertNotIn(other, DESIGNS)
