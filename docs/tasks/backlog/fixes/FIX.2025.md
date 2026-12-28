@@ -1,7 +1,7 @@
 ---
 id: "FIX.2025"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,12 +10,11 @@ verification: {"scenario": "the acceptance lines hold in the named smoke"}
 topic_plan: "self"
 fast_check: "the named smoke, red today"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "17d5734e884a 2026-12-28"
 landed_work: "d67747a9cbe6"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "17d5734e884a", "verdict": "land", "check": ["vertical_entrance_smoke"], "remaining": "after the bake: map_smoke; look at 7642-7880, 111823-111830, 112145-112146", "source": "storage/topics/bugfixing-1224b/review-independent-79.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "17d5734e884a 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: after the bake: map_smoke; look at 7642-7880, 111823-111830, 112145-112146; a review of what landed (4 commit(s) with changes after the judged 17d5734e884a) \u00b7 planned: scenario \u00b7 the acceptance lines hold in the named smoke"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "57462a6cf268", "verdict": "land", "check": ["vertical_entrance_smoke", "map_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-105.md", "landed": "17d5734e884a 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2025 — map_smoke is red on main: three places entered by a way up or down have no stair head or shaft (Durbuk-hai refuge, escape-passage-2, nether-route)
@@ -82,3 +81,14 @@ place_vertical (bake/layout_py/storeys.py and its GDScript twin) drops an entran
 ## Decisions and evidence
 
 - 2026-12-28, pictures of main deb2541994, looked at by the Bugfixing main session: holds. 7642, 7880, 111823, 111830, 112145, 112146 have their hatch, ladder or opening (storage/rented/results/probe-look-nb4c-1228-1228-095540-670942/pics/2025_*.png); map_smoke green.
+
+## Independent review 2026-12-28 · 57462a6cf268 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 57462a6cf268
+- verdict: land
+- check: vertical_entrance_smoke, map_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-105.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
