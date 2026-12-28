@@ -19,7 +19,7 @@ static func wells(vertical_exits: Array[String], anchors: Dictionary, kept: Arra
 	var out: Array[Rect2] = []
 	for direction: String in vertical_exits:
 		var anchor: Dictionary = anchors.get("exit:" + direction, {})
-		if anchor.is_empty():
+		if anchor.is_empty() or anchor.has("shut"):
 			continue
 		var well: Rect2 = WayShape.stairwell_rect(direction, anchor)
 		if anchor.has("border"):
@@ -209,7 +209,7 @@ static func of_ways(vertical_exits: Array[String], anchors: Dictionary) -> Array
 	var kept: Array[Rect2] = []
 	for direction: String in vertical_exits:
 		var anchor: Dictionary = anchors.get("exit:" + direction, {})
-		if anchor.is_empty():
+		if anchor.is_empty() or anchor.has("shut"):
 			continue
 		if anchor.has("ground_route"):
 			kept.append_array(RoomSpots.route_kept(anchor))

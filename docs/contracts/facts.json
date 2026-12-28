@@ -2840,6 +2840,21 @@
    "state": "settled"
   },
   {
+   "id": "way.shut_floor",
+   "sees": "whether a way down with a door is still hidden, so the room's floor is whole over it: no cut in the floor, live or baked (a baked floor is not taken for such a room), and no ground kept clear over it, so spots, figures, live props and the marker stand on it as floor (the exit anchor's `shut`); the floor opens and the lid and way show once it is found (ADR 0504, FIX.2147)",
+   "stage": "6 game",
+   "owner": "src/shared/map/known_ways.gd:hidden_down",
+   "record": "the room table's exit flags (DOOR) and the player's finds in the profile",
+   "readers": [
+    "src/shared/rooms/room_floor.gd",
+    "src/runtime/rooms/room_tiles.gd",
+    "src/runtime/rooms/map_room_view.gd"
+   ],
+   "drawn_check": "tests/door_ways_down_smoke.gd (every room with a hidden way down: no cut not found; 774 open once found)",
+   "ticket": "FIX.2147",
+   "state": "settled"
+  },
+  {
    "id": "way.lid",
    "sees": "where a way up or down's lid (hatch, trapdoor) lies: on the way's end, as the way's record stands it; a way down's over exactly its opening (way.opening; over the shell's hole where the shell cut it), shut; a hidden one shows nothing until found (ADR 0327); over a room's way head model (a hand's ruin) over the model's own mouth, on its rim and turned with it (its piece's `mouth`, WayModel.mouth(); FIX.1092), over a space's stairwell model laid on the land by its whole footprint (Placement.lay_on_land(): leaned to the land, no point of its rim over it); a way up's shown only with the cover over its room, taken off with the house's lid while the body is inside (WindowRoofs.follow_way_lids(); FIX.1087); its make is a small lid of planks with iron straps and a ring (PlankLid), stone only where the found leaf is of the rock or the way is seamless (FIX.1655)",
    "stage": "6 game",

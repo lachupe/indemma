@@ -259,7 +259,10 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	paths.assign(road_data.keys())
 	for direction: String in ["up", "down"]:
 		if KnownExits.drawn(catalogue, id, direction): vertical_exits.append(direction)
-	anchors = RoomAnchors.resolve(catalogue, overlay, id, vertical_exits)
+	var shut: Array[String] = []
+	if KnownWays.hidden_down(catalogue, id, DiscoveryPolicy.of(catalogue)):
+		shut.append("down")
+	anchors = RoomAnchors.resolve(catalogue, overlay, id, vertical_exits, shut)
 	for direction: String in vertical_exits.duplicate():
 		if not anchors.has("exit:" + direction):
 			vertical_exits.erase(direction)
@@ -403,7 +406,7 @@ func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		var stepped := roof_walk == null or (roof_walk.walked() and not beside.is_finite())
 		if stepped and spiral_share.is_empty() and not RoomExits.in_piece(catalogue, id, direction):
 			var entry: Dictionary = KnownExits.entry(catalogue, id, direction)
-			build_vertical_exit(direction, RoomExits.hidden_down(self, catalogue, entry, direction))
+			build_vertical_exit(direction, (anchors["exit:" + direction] as Dictionary).has("shut"))
 			RoomExits.build_vertical_door(self, catalogue, entry, direction)
 		else:
 			var arrow: Label3D = way_arrow(direction)

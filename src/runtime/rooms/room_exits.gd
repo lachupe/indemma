@@ -458,15 +458,7 @@ static func in_piece(catalogue: MapCatalogue, id: String, direction: String) -> 
 	return not str(portal.get("in_piece", "")).is_empty() and str(catalogue.layout.space_of(id)) != str(portal.get("space", ""))
 
 static func hidden_hatch(view: MapRoomView, catalogue: MapCatalogue, direction: String) -> bool:
-	if catalogue == null:
-		return true
-	if not DiscoveryPolicy.of(catalogue).way_unknown(catalogue, view.id, direction):
-		return false
-	var owner: BakedEdges = BakedEdges.of(catalogue)
-	return owner == null or not owner.described(view.id, direction)
-
-static func hidden_down(view: MapRoomView, catalogue: MapCatalogue, entry: Dictionary, direction: String) -> bool:
-	return direction == "down" and "DOOR" in entry.get("flags", []) and hidden_hatch(view, catalogue, direction)
+	return catalogue == null or KnownWays.hidden_hatch(catalogue, view.id, direction, DiscoveryPolicy.of(catalogue))
 
 static func leaf_replaces_hatch(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	return direction == "up" and WayRecords.stood(catalogue, id, direction)
@@ -647,7 +639,7 @@ static func keep_clear_of_spaces(view: MapRoomView, catalogue: MapCatalogue) -> 
 
 static func stair_hole(view: MapRoomView) -> Rect2:
 	var anchor: Dictionary = view.anchors.get("exit:down", {})
-	if not WayShape.has_down_opening(anchor):
+	if anchor.has("shut") or not WayShape.has_down_opening(anchor):
 		return Rect2()
 	if WayModel.is_way(view, "down"):
 		return Rect2()
