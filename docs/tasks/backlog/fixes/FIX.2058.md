@@ -3,7 +3,6 @@ id: "FIX.2058"
 kind: "fix"
 status: "needs-verification"
 priority: "P1"
-track: "Hardening"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
@@ -17,6 +16,7 @@ landed_work: "8fe1ff50ea27"
 review: {"reviewer": "indemma-reviewer", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "8fe1ff50ea27", "verdict": "land", "check": ["log_blank_lines_smoke"], "remaining": "Wrapped speech is FIX.2079; the audit counts were matched outside the client, not replayed through it", "source": "<storage>/log-blank-lines-1227/review-2058.md", "topic": {}, "recorded_by": "1cb99d09-4418-5005-b37b-87790bdf2f35", "landed": "fe1b68ac9ebc 2026-12-27"}
 stage: "live"
 stage_note: "Missing to close: the rest of the work: Wrapped speech is FIX.2079; the audit counts were matched outside the client, not replayed through it"
+track: "Bugfixing"
 ---
 
 # FIX.2058 — A tell leaves an empty line under it in the Log; audit the Log for extra empty lines
