@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the stat peek opened with active spells writes no warning and shows coloured timers"}
+topic_plan: "self"
+fast_check: "stat peek smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2202 — The stat peek's spell timers warn in the console and lose their colour: labels have no style for 'effect gained'
