@@ -44,6 +44,8 @@ const STRIP_GAP: float = 6.0
 const MESSAGE_LIFT: float = 0.075
 const SELECTED_GAP: float = 10.0
 const CORNER_SHARE: float = 0.22
+const CORNER_WIDE_SHARE: float = 0.28
+const CORNER_WIDEST: float = 520.0
 const CORNER_WINDOW_TALL: float = 440.0
 const SELECTED_LINE: float = 30.0
 const GAME_TIME_HEIGHT: float = 20.0
@@ -84,6 +86,7 @@ var modes := ModeLetters.new()
 var skills := HBoxContainer.new()
 var fight_row := VBoxContainer.new()
 var selected_row := BoxContainer.new()
+var corner_yields: bool = false
 var cell_row := BoxContainer.new()
 var skill_buttons := ActionButtons.new("skills")
 var target := TargetBar.new()
@@ -954,7 +957,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	place_resize_grips(room_grips, info.get_rect(), false, info.visible)
 	place_resize_grips(log_grips, console.get_rect() if console != null else Rect2(), true, grip.visible)
 
-	var corner_width: float = maxf(stats_width() - strip_reserve(), minf(240.0, stats_width()))
+	var corner_width: float = corner_room(log_right, covered)
 	status_corner.size = size
 	status_corner.place_rows(Rect2(right_edge(size) - corner_width, 0.0, corner_width, size.y - BOTTOM_INSET), size.x - EDGE_PAD)
 	var menu_bottom: float = menu_back.get_rect().end.y + GAP_BELOW_MENU
@@ -1060,6 +1063,28 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 
 func stats_width() -> float:
 	return clampf(screen.x * CORNER_SHARE, 240.0, 420.0)
+
+func corner_room(log_right: float, covered: bool) -> float:
+	var least: float = maxf(stats_width() - strip_reserve(), minf(240.0, stats_width()))
+	if covered:
+		return least
+	var before_cells: float = left_row.get_combined_minimum_size().x + 12.0 if left_row.visible else 0.0
+	var row_start: float = log_right + MARGIN + before_cells
+	var row_limit: float = right_edge(screen) - MARGIN
+	var cells_end: float = maxf(row_start + cells_width(), screen.x * 0.5 + cells_width() * 0.5)
+	var wanted: float = minf(screen.x * CORNER_WIDE_SHARE, CORNER_WIDEST) - strip_reserve()
+	var wide: float = maxf(least, minf(wanted, row_limit - cells_end))
+	var line: float = action_line_width()
+	corner_yields = line > 0.0 and (corner_yields or line > row_limit - wide - row_start)
+	return least if corner_yields else wide
+
+func action_line_width() -> float:
+	if not target.visible:
+		return quick.full_width() if quick.visible else 0.0
+	return target.full_width() + (float(selected_row.get_theme_constant("separation")) + quick.full_width() if quick.visible else 0.0)
+
+static func cells_width() -> float:
+	return ActionButtons.CELL_SIZE * CELLS_EACH * 2 + ActionButtons.CELL_GAP * (CELLS_EACH * 2 - 1)
 
 func corner_region(least: Vector2) -> Rect2:
 	var area: Rect2 = window_area()
@@ -1342,7 +1367,7 @@ func fit_fight_row(room: float, line_room: float = INF) -> float:
 	return maxf(width, fight_row.get_combined_minimum_size().x)
 
 func reader_width(size: Vector2, resting: float) -> float:
-	var one_row: float = ActionButtons.CELL_SIZE * CELLS_EACH * 2 + ActionButtons.CELL_GAP * (CELLS_EACH * 2 - 1)
+	var one_row: float = cells_width()
 	var cells: float = one_row if size.x * 0.5 - one_row * 0.5 - MARGIN * 2.0 > resting else one_row * 0.5
 	var block: float = maxf(cells, selected_row.get_combined_minimum_size().x if selected_row.visible else 0.0)
 	var room: float = size.x * 0.5 - block * 0.5 - MARGIN * 2.0
