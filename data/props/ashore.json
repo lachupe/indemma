@@ -1,0 +1,5 @@
+{
+	"kinds": ["log"],
+	"ashore": "(?i)\\b(?:banks?|shores?|shore ?line|ledges?|slopes?|ashore|beach(?:es)?|sand-?bars?|sandbanks?)\\b|\\b(?:water|river|stream|brook|lake|pool)(?:['’]s|s['’])? edge\\b|\\bedge of (?:the )?(?:[\\w-]+ )?(?:water|river|stream|brook|lake|pool)\\b",
+	"afloat": "(?i)\\b(?:float\\w*|afloat|drifting|sunken|submerged|waterlogged)\\b|\\bdisappear\\w*\\s+into\\b|\\b(?:in|into|on|under|across)\\s+(?:the\\s+)?(?:[\\w-]+\\s+)?(?:waters?|stream|river|current|surface|pools?)\\b(?!(?:['’]s)?[\\s-]*(?:bank|shore|edge|side|beach|slope|ledge))"
+}

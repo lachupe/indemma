@@ -3,6 +3,7 @@ extends "res://src/shared/rooms/prop_plan.gd"
 
 const HouseFurniture = preload("res://src/runtime/houses/house_furniture.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
+const WaterQuads = preload("res://src/runtime/ground/water_quads.gd")
 const GAP_STEP: float = 0.5
 const CROWN: float = 2.0
 const GROUND_COVER: float = 0.4
@@ -870,6 +871,8 @@ class FloatingGrid:
 	var level: float
 	var sampled := {}
 	var wet: Array[Dictionary] = []
+	var group := PackedInt32Array()
+	var parted: Dictionary = {}
 
 	func _init(view: MapRoomView, map: MapCatalogue) -> void:
 		room = view
@@ -887,6 +890,19 @@ class FloatingGrid:
 			origin = middle + Vector2(0.5, 0.5)
 			body_id = int(body["id"])
 			level = float(body["level"]) - placed.origin.y
+
+	func wet_at(point: Vector3) -> bool:
+		if world != null:
+			var surface := world.land.surface
+			if surface != null and group.is_empty():
+				group = WaterSheet.groups(surface.water_levels.size() - 1, surface.water_steps)
+				parted = WaterSheet.apart(surface.water_steps)
+			var at: Vector3 = placed * point
+			return WaterQuads.drawn_depth(world, at.x, at.z, group, parted) > 0.0
+		if lands != null:
+			var across: Vector3 = placed.basis * point
+			return lands.wet_at(frame, origin + Vector2(across.x, -across.z) / Grid.SIZE, body_id)
+		return PropLand.on_water(room, catalogue, {"position": point})
 
 static func floating_slot(grid: FloatingGrid, sides: Array[Dictionary], spec: Dictionary, taken: Array[Vector3],
 		rng: RandomNumberGenerator, toward: String, pinned: Array) -> Dictionary:
@@ -940,8 +956,7 @@ static func float_on_water(grid: FloatingGrid, spec: Dictionary, candidate: Dict
 		for circle: Vector3 in circles:
 			for rim: Vector2 in FLOAT_RIM:
 				var point := Vector3(circle.x + rim.x * circle.z, 0.0, circle.y + rim.y * circle.z)
-				var across := grid.placed.basis * point
-				if not grid.lands.wet_at(grid.frame, grid.origin + Vector2(across.x, -across.z) / Grid.SIZE, grid.body_id):
+				if not grid.wet_at(point):
 					return {}
 	else:
 		level = painted_water_level(grid.room, grid.catalogue, spec, candidate)
