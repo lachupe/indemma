@@ -13,11 +13,11 @@ verification: {"visual": "A wound the game no longer has leaves the trouble colu
 topic_plan: "self"
 fast_check: "tests/effects_strip_smoke.gd"
 deep_check: "landing gate"
-implementers: ["796d62fe-de2e-46c6-b48e-f342f1865d82", "Status icons", "Status icons: the scroll, and a wound that stays"]
 landed: "6b2fc8e0a017 2026-12-27"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "indemma-libs:7f1b952b1d68", "verdict": "land", "check": ["indemma-libs:TestCombatLines", "indemma-libs:TestFrontend"], "remaining": "core/MMapper rebuild and pin bump; visual acceptance / picture check; bound wounds remain until next stat", "source": "<storage>/reviews-1227/review-status-icons.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "6b2fc8e0a017 2026-12-27"}
+implementers: ["796d62fe-de2e-46c6-b48e-f342f1865d82", "Status icons", "Status icons: the scroll, and a wound that stays"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "1b3a1ecfb6bd", "verdict": "land", "check": ["effects_strip_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-112.md", "landed": "6b2fc8e0a017 2026-12-27", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 stage: "shots"
-stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: core/MMapper rebuild and pin bump; visual acceptance / picture check; bound wounds remain until next stat; a review of what landed (it judged indemma-libs:7f1b952b1d68, the work is 6b2fc8e0a017); the picture check (the request stores a camera)"
+stage_note: "Missing to close: the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1577 — wound is gone already but icon remains
@@ -168,3 +168,14 @@ Which icon: the ringed wounds icon in the trouble column at the right edge, on t
 - remaining: core/MMapper rebuild and pin bump; visual acceptance / picture check; bound wounds remain until next stat
 - source: <storage>/reviews-1227/review-status-icons.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Independent review 2026-12-28 · 1b3a1ecfb6bd · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 1b3a1ecfb6bd
+- verdict: land
+- check: effects_strip_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-112.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
