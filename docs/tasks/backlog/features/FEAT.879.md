@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Three road profiles read from the west and all returns", "scenario": "Walk all routes continuously and check the return arrow"}
+topic_plan: "docs/plan/moria-junctions.md"
+fast_check: "Compare bidirectional way records and swept clearance at Copper Road and Switchbacks"
+deep_check: "Traverse each gate both ways with crowd, camera and stops on a reviewed build"
 ---
 
 # FEAT.879 — Moria western fork — three monumental gates for the descending, level and rising roads at 34347
