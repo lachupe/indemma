@@ -51,3 +51,7 @@ Implemented: nothing
 Validation: none
 Next action: pick up
 Blockers / unverified: none
+
+## Decisions and evidence
+
+28 Dec: this ticket would reverse half of a ruling of the user (ADR 0396, 2026-12-16: 'a one-face door is no door and no secret'), so nothing is built. Table of the six with the rooms' words: storage/topics/bugfixing-1224b/2143-findings.md. By their words 113385 n, 119251 e, 105442 w and 17342 s are truly hidden, 17860 d likely, 4599 e doubtful (perhaps a map error). Proposal if the user agrees: concealed again until found, still without a door leaf; crossing from either end finds it.
