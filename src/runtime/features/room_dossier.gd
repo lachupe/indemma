@@ -534,10 +534,7 @@ static func height(sources: Sources, id: String) -> Dictionary:
 			add(found, label, float(steps[label]), "MapLayout")
 	if layout.is_bridge(id):
 		add(found, "Bridge", "deck over water at %.2f" % layout.deck_water(id), "MapLayout")
-	var behind: PackedStringArray = unfound_rooms(sources.catalogue, id)
 	for climb: Dictionary in LandRead.climbs_of(layout, id):
-		if str(climb["to"]) in behind:
-			continue
 		add(found, "Climb", "%s to %s, rise %.2f, side %s (%s)" % [str(climb["kind"]), str(climb["to"]), float(climb["rise"]),
 			BakedRooms.SIDES[clampi(int(climb["side"]), 0, 3)], str(climb["lay"])], "RoomFacts.climb_of",
 			("%s: %s" % [str(climb["by"]), str(climb["why"])]).strip_edges())
@@ -548,13 +545,18 @@ static func height(sources: Sources, id: String) -> Dictionary:
 	if entry.has("elevation"):
 		add(found, "Hand override", str(entry["elevation"]), "hand",
 			"the overlay's `elevation`; for a room of the world the bake takes it as a step and the editor shows it read-only: use a height statement")
-	story_rows(found, layout, id, sources.story, behind)
+	story_rows(found, layout, id, sources.story)
+	var behind: PackedStringArray = unfound_rooms(sources.catalogue, id)
+	if not behind.is_empty():
+		var naming: RegEx = RegEx.create_from_string("(?<![0-9.])(%s)(?![0-9]|\\.[0-9])" % "|".join(behind))
+		found["rows"] = (found["rows"] as Array).filter(func(row: Dictionary) -> bool:
+			return naming.search("%s | %s" % [row["value"], row.get("why", "")]) == null)
 	return found
 
 ## The bake's story for a room (HeightStory, SPEC sections 4 and 5), the developer's Height section: the floor it baked and where the
 ## floor comes from, the four sides, the storey with its reason and origin, every hand statement naming the room (held or not, and why)
 ## and every up or down at the room the bake could not keep.
-static func story_rows(found: Dictionary, layout: MapLayout, id: String, story: HeightStory, behind: PackedStringArray) -> void:
+static func story_rows(found: Dictionary, layout: MapLayout, id: String, story: HeightStory) -> void:
 	if story == null or not story.loaded:
 		add(found, "Source", "none: no heights.json has been baked", "HeightStory")
 		return
@@ -575,8 +577,6 @@ static func story_rows(found: Dictionary, layout: MapLayout, id: String, story: 
 		for room: Variant in statement.get("rooms", []):
 			if str(room) != id:
 				others.append(str(room))
-		if Array(others).any(func(other: String) -> bool: return other in behind):
-			continue
 		var by: String = "" if statement.get("by_at_least") == null else " by at least %s" % str(statement["by_at_least"])
 		var held: String = "held" if bool(statement.get("held", false)) else "NOT held: %s" % str(statement.get("why", ""))
 		add(found, "Statement", "%s %s with %s%s%s, %s" % [str(statement.get("id", "")), str(statement.get("kind", "")), ", ".join(others), by,
@@ -584,8 +584,6 @@ static func story_rows(found: Dictionary, layout: MapLayout, id: String, story: 
 			"%s (%s, %s%s)" % [str(statement.get("reason", "")), str(statement.get("author", "")), str(statement.get("made", "")),
 				", " + str(statement["request"]) if not str(statement.get("request", "")).is_empty() else ""])
 	for row: Dictionary in story.unmet_of(id):
-		if str(row.get("a", "")) in behind or str(row.get("b", "")) in behind:
-			continue
 		add(found, "Unmet", "%s %s to %s: needs %s, got %s (%s)" % [str(row.get("dir", "")), str(row.get("a", "")), str(row.get("b", "")),
 			str(row.get("need", "")), str(row.get("got", "")), str(row.get("why", ""))], "world bake", "heights.json unmet")
 
