@@ -14,23 +14,16 @@ review: {"reviewer": "small-fixes-review", "model": "claude-opus-5-6", "day": "2
 # FIX.2173 — window_escape_smoke is red on main: the PlaceCard dialog has no Escape route in the test
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found on 2026-12-28; `window_escape_smoke` was red on main 57462a6cf2. Not reported by the user.
+Outcome: the smoke opens the place card (FEAT.633) and closes it with Escape. The game itself already did so.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The smoke has a real route for PlaceCard, no exemption.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+window_escape_smoke
 
 ## Decisions and evidence
 
