@@ -225,6 +225,8 @@ func press_viewed(id: StringName, command: String) -> void:
 	_viewed_by = id
 	if not command.is_empty() and (_send(command) or _waiting_ask == command):
 		global_reader.pane.show_empty(PeoplePage.ASKING)
+	elif global_reader.pane.doc_title.text == PeoplePage.ASKING:
+		global_reader.select_section("viewed", {}, false)
 
 func is_intel_on(tab: String) -> bool:
 	return is_intel_open() and skill_intel.active_tab == tab
@@ -239,7 +241,10 @@ func press_intel(tab: String, command: String) -> void:
 		_ask(tab, command)
 
 func _ask(tab: String, command: String) -> void:
-	if not (command in WAITS and ctx.session.readers.skill_intel.asking(tab)):
+	var intel: SkillIntelState = ctx.session.readers.skill_intel
+	if command in WAITS and intel.asking(tab):
+		intel.dismissed = false
+	else:
 		_send(command)
 
 func press_whois() -> void:

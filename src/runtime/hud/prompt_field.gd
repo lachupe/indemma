@@ -57,7 +57,7 @@ func _init() -> void:
 	pick.name = "Pick"
 	pick.custom_minimum_size.x = 110.0
 	pick.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
-	pick.keep_editing_on_text_submit = false
+	pick.keep_editing_on_text_submit = true
 	pick.text_submitted.connect(func(_t: String) -> void: confirm_pick())
 	pick.text_changed.connect(_on_pick_text_changed)
 	pick.focus_entered.connect(_on_pick_focus_entered)

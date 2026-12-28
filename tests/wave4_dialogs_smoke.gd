@@ -641,8 +641,19 @@ func check_toolbox(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) ->
 	check(not dialogs.is_intel_open() and not prompt.visible and link.sent.is_empty(), "the second Whois press closes the prompt and window")
 	whois.pressed.emit()
 	check(not prompt.field.visible, "Whois asks for a name and nothing else")
-	prompt.confirm_pick()
-	check(prompt.visible and link.sent.is_empty(), "Enter in the empty box asks about nobody")
+	await settle(2)
+	var enter := InputEventKey.new()
+	enter.keycode = KEY_ENTER
+	enter.physical_keycode = KEY_ENTER
+	enter.pressed = true
+	Input.parse_input_event(enter)
+	Input.flush_buffered_events()
+	await settle(2)
+	check(prompt.visible and prompt.pick.is_editing() and link.sent.is_empty(),
+		"Enter in the empty box asks about nobody and the box still takes letters: open %s, editing %s, sent %s" % [prompt.visible, prompt.pick.is_editing(), link.sent])
+	enter.pressed = false
+	Input.parse_input_event(enter)
+	Input.flush_buffered_events()
 	prompt.choose("Alder")
 	check(not prompt.visible and link.sent == ["whois Alder"], "choosing the name asks at once")
 	link.terminal_output.emit("Alder the Wanderer is an Elf.\no HP:Fine>", "mud", true)
@@ -791,6 +802,23 @@ func check_waiting_edges(app: MapExplorer, dialogs: TextDialogs, link: OfflineLi
 	check(link.sent == ["who", "weather"], "closing the lookup window leaves Weather waiting: %s" % [link.sent])
 	link.terminal_output.emit("The sky is cloudy.\no HP:Fine>", "mud", true)
 	dialogs.global_reader.close()
+
+	begin.call()
+	toolbox.button_of(&"toolbox.weather").pressed.emit()
+	toolbox.button_of(&"toolbox.maps").pressed.emit()
+	check(dialogs.global_reader.pane.doc_title.text != PeoplePage.ASKING, "Maps after a waiting Weather says no longer that it asks")
+	link.terminal_output.emit(who_reply, "mud", true)
+	await settle(2)
+	check(link.sent == ["who"], "and Weather is not sent: %s" % [link.sent])
+	dialogs.global_reader.close()
+
+	begin.call()
+	who.pressed.emit()
+	who.pressed.emit()
+	link.terminal_output.emit("o HP:Fine>", "mud", true)
+	link.terminal_output.emit(who_reply, "mud", true)
+	check(link.sent == ["who"] and window.people_pages["who"].rows.get_child_count() == 1,
+		"Who closed and opened again still shows its answer: %s" % [link.sent])
 
 	begin.call()
 	toolbox.button_of(&"toolbox.where").pressed.emit()
