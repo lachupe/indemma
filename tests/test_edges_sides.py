@@ -254,6 +254,13 @@ class WhereTheWindowStands(MadeUpSides):
         apart = self.row(portal={"face": "b", "hand_front": {"along": 5.25}})["faces"]
         self.assertEqual((apart["a"]["window"]["at"], apart["b"]["window"]["at"]), ([8.0, 0.0], [-8.0, 5.25]))
 
+    def test_a_hand_front_off_the_shared_stretch_never_moves_the_window_out_of_a_built_walls_opening(self):
+        self.piece("1").update(centre=[0.0, 0.0], size=[1.0, 1.0])
+        self.piece("2").update(centre=[1.0, 0.5], size=[1.0, 1.0])
+        for along, built, at in ((0.0, "hall", 4.0), (4.5, "hall", 4.5), (0.0, "", 0.0)):
+            faces = self.row(portal={"face": "a", "hand_front": {"along": along}}, **({"side_kit": built} if built else {}))["faces"]
+            self.assertEqual((faces["a"]["window"]["at"], faces["b"]["window"]["at"]), ([8.0, at], [-8.0, -4.0]), (along, built))
+
     def test_a_gated_portals_hand_front_places_its_house_and_never_the_window(self):
         front = {"face": "b", "hand_front": {"along": -8.0}}
         self.assertEqual(self.row(portal=dict(front, gated=True))["faces"], self.row()["faces"])
