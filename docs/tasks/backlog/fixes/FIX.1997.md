@@ -10,12 +10,12 @@ verification: {"scenario": "the acceptance lines hold in a test and in pictures 
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/1909-rest-1228"
-worktree: "mume3d"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/1909-rest-1228", "started": "2026-12-27T23:12:29Z"}
-implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing", "Bugfixing laptop", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "indemma-reviewer-medium (fresh agent)", "model": "opus", "day": "2026-12-28", "sha": "e307059c8771", "verdict": "land", "check": ["outdoor_ways_rule_smoke", "face_opening_smoke"], "remaining": "A part, the ticket stays open: 37498 east (open shaft in sight) and 111354 (open land all round, no wall for a dark); rooms one behind a mouth are FIX.2047", "source": "<storage>/bugfix-1226/1909-rest-review.md", "topic": {}, "recorded_by": "10f7a42d-e84c-480f-badb-09d29d66b32d"}
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing", "Bugfixing laptop", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/1909-rest-1228@e307059c8771b1f2cde25213b03fba5ed3a5629b"
+worktree: "mume3d"
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/1909-rest-1228@e307059c8771b1f2cde25213b03fba5ed3a5629b", "started": "2026-12-28T04:14:29Z"}
 ---
 
 # FIX.1997 — Underground rooms beside open land show a sky mixed with rock, or a black one
