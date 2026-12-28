@@ -51,6 +51,8 @@ func run() -> void:
 	await never_over_the_brink(steps)
 	await others_keep_their_place(steps)
 	await a_deck_holds_its_walker(steps)
+	await a_push_at_the_side_offers_its_way(steps)
+	await out_of_what_one_stands_in(steps)
 	await the_mount_walks(steps)
 	await only_from_a_known_place(steps)
 	only_those_spoken_with()
@@ -165,6 +167,55 @@ func a_deck_holds_its_walker(steps: RoomSteps) -> void:
 	deck.free()
 	if made != null:
 		made.free()
+
+func a_push_at_the_side_offers_its_way(steps: RoomSteps) -> void:
+	await stand(LANE)
+	var view: MapRoomView = app.window.view_of(LANE)
+	var made: Node3D = null
+	var props := view.get_node_or_null("Props") as Node3D
+	if props == null:
+		props = Node3D.new()
+		props.name = "Props"
+		view.add_child(props)
+		made = props
+	var deck := Node3D.new()
+	deck.name = "bridge"
+	deck.set_meta(ObjectBridges.RECT_META, DECK)
+	props.add_child(deck)
+	await hold(KEY_W, 60)
+	check(steps.door.is_empty(), "pushed against a side with no way, none is offered: %s" % steps.door)
+	app.input_controller.cancel_holds()
+	await settle(2)
+	await hold(KEY_S, 60)
+	var off: float = RoomOccupants.flat_distance(app.actor.global_position, app.walker.doors_of(LANE)["south"])
+	check(off > RoomSteps.DOOR_REACH and steps.door == "south", "pushed against the south side, its way is offered from %.2f: %s" % [off, steps.door])
+	press(KEY_S, false, true)
+	await settle(3)
+	check(steps.door == "south", "the letter up first, it still is")
+	app.input_controller.cancel_holds()
+	await settle(2)
+	deck.free()
+	if made != null:
+		made.free()
+
+func out_of_what_one_stands_in(steps: RoomSteps) -> void:
+	await stand(LANE)
+	var view: MapRoomView = app.window.view_of(LANE)
+	var from: Vector3 = app.actor.global_position
+	var bush := MeshInstance3D.new()
+	var shape := BoxMesh.new()
+	shape.size = Vector3(4.0, 1.4, 4.0)
+	bush.mesh = shape
+	view.add_child(bush)
+	bush.global_position = from + Vector3.UP * 0.7
+	view.remove_meta(StandClear.META)
+	check(not StandClear.is_free(StandClear.solids(view), from), "one stands in a bush")
+	await hold(KEY_D, 40)
+	check(RoomOccupants.flat_distance(app.actor.global_position, from) > 0.5, "and walks out of it")
+	app.input_controller.cancel_holds()
+	await settle(2)
+	bush.free()
+	view.remove_meta(StandClear.META)
 
 func the_mount_walks(steps: RoomSteps) -> void:
 	await stand(LANE)

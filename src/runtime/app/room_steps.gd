@@ -6,6 +6,7 @@ const WAYS: Dictionary[String, Vector2] = {"#walk forward": Vector2(0.0, 1.0), "
 const PACE: float = 0.7
 const DOOR_REACH: float = 3.0
 const CLOSER: float = 0.5
+const TOWARDS: float = 0.75
 const BODY_ROOM: float = 0.9
 const LEDGE: float = 0.5
 const LEDGE_SLOPE: float = 1.5
@@ -30,6 +31,9 @@ var _walking: EntityView = null
 var _doors: Dictionary[String, Vector3] = {}
 var _first_off: Dictionary[String, float] = {}
 var _sign: Node3D = null
+var _around: Array[AABB] = []
+var _pushed_way: String = ""
+var _pushed_at: Vector3 = Vector3.ZERO
 
 func _init(explorer_ports: Contexts, key_presses: KeyPresses) -> void:
 	ports = explorer_ports
@@ -85,6 +89,8 @@ func start() -> void:
 	_room = ports.body_view.body_room
 	_strayed = _room
 	_walking = RoomOccupants.mover(ports.body.actor)
+	_around = StandClear.solids(ports.map.window().view_of(_room)).filter(func(box: AABB) -> bool: return not StandClear.is_free([box], feet()))
+	_pushed_way = ""
 	_doors = doors_to_leave_by(_room)
 	_first_off.clear()
 	for way: String in _doors:
@@ -140,6 +146,8 @@ func frame(delta: float) -> void:
 	var wanted: Vector3 = heading()
 	if wanted == Vector3.ZERO or not go(view, wanted, minf(delta, LONGEST_FRAME)):
 		stand_still()
+	if wanted != Vector3.ZERO:
+		push(view, wanted)
 	point_out(way_near())
 
 func back_in_line() -> void:
@@ -189,7 +197,28 @@ func steep_ahead(view: MapRoomView, from: Vector3, to: Vector3) -> bool:
 	return on_floor(view, ahead) and absf(ahead.y - from.y) > LEDGE * view.scale.y + reach * LEDGE_SLOPE
 
 func on_floor(view: MapRoomView, at: Vector3) -> bool:
-	return in_room(view, view.to_local(at)) and (view.bridge or StandClear.is_free(StandClear.solids(view), at))
+	return in_room(view, view.to_local(at)) and (view.bridge or clear_of_solids(view, at))
+
+func clear_of_solids(view: MapRoomView, at: Vector3) -> bool:
+	return StandClear.is_free(StandClear.solids(view).filter(func(box: AABB) -> bool: return not _around.has(box)), at)
+
+func push(view: MapRoomView, wanted: Vector3) -> void:
+	var ahead: Vector3 = feet() + wanted * BODY_ROOM * PlayScale.figure(ports.map.window(), _room)
+	if in_room(view, view.to_local(ahead)):
+		return
+	_pushed_at = feet()
+	_pushed_way = ""
+	var middle: Vector3 = view.to_global(RoomArea.of(view).stand)
+	var most: float = TOWARDS
+	for way: String in Grid.SIDES:
+		if not _doors.has(way):
+			continue
+		var out: Vector3 = _doors[way] - middle
+		out.y = 0.0
+		var towards: float = out.normalized().dot(wanted)
+		if towards > most:
+			most = towards
+			_pushed_way = way
 
 static func in_room(view: MapRoomView, local: Vector3) -> bool:
 	var area: ActiveArea = RoomArea.of(view)
@@ -237,6 +266,8 @@ static func leads_on(catalogue: MapCatalogue, id: String, way: String) -> bool:
 	return not catalogue.room_table.leads(id, way).any(func(target: String) -> bool: return BakedRooms.deathtrap(catalogue, target))
 
 func way_near() -> String:
+	if not _pushed_way.is_empty() and RoomOccupants.flat_distance(feet(), _pushed_at) < CLOSER * PlayScale.figure(ports.map.window(), _room):
+		return _pushed_way
 	var best: String = ""
 	var nearest: float = DOOR_REACH * PlayScale.figure(ports.map.window(), _room)
 	for way: String in _doors:
