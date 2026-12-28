@@ -2,6 +2,7 @@
 extends "res://tests/hidden_house_side_smoke.gd"
 
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
+const RoomBuild = preload("res://src/runtime/rooms/room_build.gd")
 const CEILING: float = 4.03
 var turned := Basis()
 
@@ -24,6 +25,39 @@ class RowSides extends PlotSides:
 				data[at + 1] = 1
 		tiles = {Vector2i(0, 0): Vector2i(0, rows.size())}
 
+class WalledRows extends RowSides:
+	func wall_layout(key: String) -> Array:
+		return [0, [[0, 0, 403]]] if key == DOOR_EDGE else []
+
+	func wall_spans(_wall: Array) -> Array:
+		return []
+
+class FoundEdges extends BakedEdges:
+	func loaded() -> bool:
+		return true
+
+func faced(map: MapCatalogue, overlay: MapOverlay) -> bool:
+	var view := MapRoomView.new()
+	view.id = "home"
+	view.bake_sides = RoomBuild.new(map, overlay).bake_sides("home")
+	var plan := RoomCeiling.plan_for(view, map, overlay)
+	view.free()
+	return (plan["run_skirts"][0] as Array).any(func(run: Vector3) -> bool: return run.x < 0.0 and run.y > 0.0 and run.z < 3.0)
+
+func found_in_play() -> void:
+	var map := town(way_row("covered", "covered"))
+	var edges := FoundEdges.new()
+	edges.bake_pieces = WalledRows.new([[-5.0, 6.0, CEILING], [0.0, 4.0, 2.4, true], [5.0, 6.0, CEILING]])
+	map.set_meta(BakedEdges.HELD, edges)
+	var overlay := MapOverlay.new()
+	overlay.looks = func(_id: String) -> Variant: return {}
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	check(BuildingIndex.resolved(map, "owners").has("home"), "the room's facts are the kept kind")
+	check(not faced(map, overlay), "before the find the whole wall needs no face over the way")
+	policy.learn("home", "north")
+	check(faced(map, overlay), "found in play, the door has its wall closed above it in the room built again")
+
 func closed_at(mesh: Mesh, x: float, height: float) -> bool:
 	var faces := mesh.get_faces()
 	for t: int in range(0, faces.size(), 3):
@@ -45,6 +79,7 @@ func north_wall(rows: Array, covered: bool = false) -> Mesh:
 	return RoomCeiling.mesh_for(plan)
 
 func run() -> void:
+	found_in_play()
 	var level := north_wall([[-4.0, 8.0, CEILING], [4.0, 8.0, CEILING]])
 	check(not closed_at(level, 4.0, 3.5) and not closed_at(level, -4.0, 3.5), "a wall that reaches its ceiling gets no face behind it")
 	var slit := north_wall([[-4.0, 8.0, CEILING], [4.0, 8.0, 3.0]])
