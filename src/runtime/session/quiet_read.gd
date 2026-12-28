@@ -73,7 +73,10 @@ var _settled_at: float = -INF
 func _init() -> void:
 	name = "QuietRead"
 
+var _dialog_link: MumeLink
+
 func listen(link: MumeLink) -> void:
+	_dialog_link = link
 	var router: PackageRouter = PackageRouter.of(link)
 	router.on(Protocol.MMAPPER_INPUT_REPLY, receive)
 	router.on_session_state(on_session_state)
@@ -123,7 +126,7 @@ func cancel_pending(window: Node) -> void:
 		return
 	var cancelled: Array[Dictionary] = []
 	var sent: Dictionary = out.get("request", {})
-	if sent.get("window") == window:
+	if sent.get("window") == window and not sent.get("container", false):
 		cancelled.append(sent.duplicate())
 		sent["window"] = null
 		sent["auto"] = false
@@ -284,6 +287,8 @@ func dispatch(request: Dictionary, already_accepted: bool) -> bool:
 			end_unsent(request, "refused", "not sent", true)
 		return false
 	note_slots(slots if slots > 0 else (1 if limited else 0))
+	if _dialog_link != null and slots > 0 and text == "prac":
+		_dialog_link.hold_dialog(id, text)
 	sent_quiet += 1
 	if text in ["info", "stat", "score"]:
 		vital_request.emit(id, text, marked, bool(request["auto"]))
@@ -323,6 +328,8 @@ func finish(reply: Dictionary) -> void:
 	if request.get("bracket", false) and reply.get("status") != "done":
 		reply = reply.duplicate()
 		reply["lines"] = []
+	if _dialog_link != null and request.get("text") == "prac":
+		_dialog_link.finish_dialog(out.id, reply.get("status") == "done")
 	out = {}
 	_settled_at = now() if processed else now() + SETTLE_SECONDS
 	var sheet_poll: bool = request.get("source") == AutoCommands.SOURCE_CHARACTER_SHEET and request.get("window") != null
@@ -356,6 +363,8 @@ func send_next() -> void:
 
 ## Ends a request here, with a reply of the client's own making.
 func end_unsent(request: Dictionary, status: String, reason: String, tell: bool) -> void:
+	if _dialog_link != null and request.has("id"):
+		_dialog_link.finish_dialog(request.id, false)
 	var reply: Dictionary = {"id": str(request.get("id", "")), "text": str(request["text"]), "status": status, "reason": reason,
 		"lines": [], "paged": false, "complete": false, "local": true}
 	var on_reply: Callable = request.get("on_reply", Callable())

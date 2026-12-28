@@ -1114,6 +1114,10 @@ func marked_look(tab_id: String, target: String, by_player: bool) -> bool:
 	var ticket: Dictionary = {"tab": tab_id, "target": target, "room": _room_key, "listed": false}
 	if not reader.ask_container(command, container_reply.bind(ticket), self, by_player):
 		return false
+	ticket["id"] = reader.out.id
+	ticket["link"] = ctx.session.link
+	if ticket.link != null:
+		ticket.link.hold_dialog(ticket.id, "container", target)
 	_marked_look = ticket
 	_inspect_action = true
 	_operation_echo = by_player
@@ -1123,10 +1127,14 @@ func marked_look(tab_id: String, target: String, by_player: bool) -> bool:
 	return true
 
 func container_reply(reply: Dictionary, ticket: Dictionary) -> void:
-	if not is_same(ticket, _marked_look) or not operations.active:
-		return
+	var owned: bool = is_same(ticket, _marked_look) and operations.active
 	var tab: String = ticket.tab
-	var current: bool = ticket.room == _room_key and model.container_target(tab) == ticket.target
+	var current: bool = owned and ticket.room == _room_key and model.container_target(tab) == ticket.target
+	if is_instance_valid(ticket.link):
+		ticket.link.finish_dialog(ticket.id, current and reply.get("text") == operations.command and reply.get("processed") == true
+			and reply.get("complete") == true and reply.get("status") == "done")
+	if not owned:
+		return
 	if current and model.tab_of(tab).get("source") == "room":
 		refresh_room_tabs()
 	if current and ticket.listed and reply.get("text") == operations.command and reply.get("processed") == true \

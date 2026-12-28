@@ -265,8 +265,11 @@ func go(op: Dictionary) -> String:
 	owed.erase(id)
 	last_refusal = ""
 	sent.append(payload)
-	if payload.has("bracket") and reads != null:
-		reads.note_slots(2)
+	if payload.has("bracket"):
+		if reads != null:
+			reads.note_slots(2)
+		if _link != null:
+			_link.hold_dialog(id, op.action, str(payload.get("number", 0)))
 	var at: float = now()
 	op["status"] = "sent"
 	op["sent_at"] = at
@@ -365,9 +368,13 @@ func on_operation(fields: Dictionary) -> void:
 		op.erase("unanswered")
 		op.erase("cancelling")
 	op.merge(fields, true)
-	if op.get("bounded_read") == true and op.get("processed") == true and op.get("status") == "done" and op.get("complete") != true:
-		op["status"] = "failed"
-		op["reason"] = "MUME processed the request but the reply was incomplete"
+	if current == id and op.get("bounded_read") == true and op.get("status") in FINISHED:
+		var valid: bool = op.status == "done" and op.visit == visit and (op.get("processed") != true or op.get("complete") == true)
+		if _link != null:
+			valid = _link.finish_dialog(id, valid)
+		if op.status == "done" and not valid:
+			op["status"] = "failed"
+			op["reason"] = "Unconfirmed dialog reply"
 	op["heard_at"] = now()
 	operations[id] = op
 	if str(op.get("status", "")) == "refused" and is_unsupported(op):
@@ -477,6 +484,8 @@ func finish(op: Dictionary, status: String, reason: String) -> void:
 	op["reason"] = reason
 	op["unanswered"] = true
 	op["given_up"] = true
+	if _link != null:
+		_link.finish_dialog(op.id, false)
 	if current == str(op.get("id", "")):
 		current = ""
 	note_buy(op)

@@ -109,6 +109,16 @@ func check_dialog_boundaries() -> void:
 		check(not id.is_empty() and last_request().get("bracket") == true, "bounded read: " + action)
 		finish("done", {"processed": true, "complete": false})
 		check(not trade.busy() and trade.operation(id).get("status") == "failed", "incomplete is not success: " + action)
+	for outcome: String in ["partial", "timeout", "confirmed"]:
+		clock.advance(6.0)
+		trade.request("shop.pieces", {"number": 921})
+		feed("MMapper.Shop.List", {"number": 921, "pieces": [{"number": 922}], "complete": outcome != "partial"})
+		check(not trade.pieces.has(921), "a piece cannot be bought before the closing marker")
+		if outcome == "timeout":
+			finish("failed")
+		else:
+			finish("done", {"processed": true, "complete": true})
+		check(trade.pieces.has(921) == (outcome == "confirmed"), "only a complete confirmed lot is selectable: " + outcome)
 	for action: String in ["shop.buy", "shop.sell", "shop.mend", "shop.resize", "guild.practise", "inn.rent", "inn.retire"]:
 		var id: String = trade.request(action, {"number": 1, "bracket": true})
 		check(not id.is_empty() and not last_request().has("bracket"), "no markers on " + action)

@@ -1001,6 +1001,19 @@ func check_bounded_containers() -> void:
 	quiet.receive(Protocol.MMAPPER_INPUT_REPLY, {"id": quiet.out.get("id"), "text": "examine inventory.2.pouch",
 		"processed": true, "complete": true, "status": "done"})
 	check(inventory.model.contents_complete("carried|pouch|2") and results.back() == "observed", "second pouch confirmed")
+	var saved: Dictionary = inventory.model.contents_of("carried|pouch|2").duplicate(true)
+	for outcome: String in ["cancelled", "wrong", "timeout"]:
+		clock.advance(6.0)
+		check(inventory.look_in("carried|pouch|2"), "repeat pouch check")
+		var target: String = "inventory.pouch" if outcome == "wrong" else "inventory.2.pouch"
+		feed("MMapper.Char.Container", {"keyword": "pouch", "where": "carried", "target": target,
+			"listingMode": "separate", "items": [thing("a dagger")]})
+		if outcome == "cancelled":
+			inventory.cancel_operation()
+		quiet.receive(Protocol.MMAPPER_INPUT_REPLY, {"id": quiet.out.get("id"), "text": "examine inventory.2.pouch",
+			"processed": true, "complete": true, "status": "failed" if outcome == "timeout" else "done"})
+		check(inventory.model.contents_of("carried|pouch|2").get("items") == saved.get("items")
+			and not inventory.model.contents_complete("carried|pouch|1"), "failed listing cannot replace either pouch: " + outcome)
 	quiet.quiet = 1
 	quiet.clock = original
 	quiet.set_process(true)
