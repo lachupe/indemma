@@ -94,3 +94,7 @@ Client half merged into fix/bugfixing-joint-1227t @ faf565d717f0b0b324fc90108e8a
 ## Decisions and evidence
 
 - 2026-12-28, pictures of main 6bd69ee953 (baked), looked at by the Bugfixing main session: does NOT hold at 37854 north: two orange rectangles in a smeared piece of wall (storage/rented/results/probe-look-nb4-1228-1228-075758-3343818/pics/2030_37854n.png). 101438 and 120176 are fine. Back in work.
+
+## Decisions and evidence
+
+28 Dec, client half fix/2030-soil-beside-door-1228 @ 904db4a199 judged on pictures (before: probe-look-nb4-1228 2030_37854n.png, after: probe-client2-1228 37854_n.png): the orange patches are gone, black vertical lines are left at their edges; back to the worker, not gated. Baked half: fix/2030-gate-cut-1228 @ 4cf52d1eb8 (the way is still walled over).
