@@ -168,7 +168,7 @@ func check_step_seam() -> void:
 const STOOD_BACK: float = 0.3
 
 func beside_doorway(plot: Dictionary) -> PackedVector3Array:
-	var way: Dictionary = {"axis": 1, "plane": 0.0, "from": 1.2, "to": 2.8, "low": 0.0, "high": 2.2, "span": Vector2(0.0, 4.0)}
+	var way: Dictionary = {"axis": 1, "plane": 0.0, "from": 1.2, "to": 2.8, "low": 0.0, "high": 2.2}
 	var lines := FrameLand.doorway_lines([plot.merged({"doorways": [way]})], Vector2.ZERO, 2.0)
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
@@ -187,7 +187,7 @@ func upright_at(verts: PackedVector3Array, plane: float, from: float, to: float)
 	return found
 
 func check_step_beside_doorway() -> void:
-	var walled := beside_doorway({"behind": true})
+	var walled := beside_doorway({"behind": true, "rect": Rect2(0.0, -4.0, 4.0, 4.0)})
 	check_eq(upright_at(walled, 0.0, 0.0, 4.0), 0, "No step stands on the side of an underground room beside its doorway")
 	check(upright_at(walled, -STOOD_BACK, 0.0, 1.2) > 0 and upright_at(walled, -STOOD_BACK, 2.8, 4.0) > 0,
 		"The step beside the doorway stands behind what closes the side")
