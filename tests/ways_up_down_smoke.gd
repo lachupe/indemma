@@ -143,10 +143,19 @@ func came_through(catalogue: MapCatalogue) -> void:
 		check(unfound(catalogue, id, direction), "%s %s: hidden before the way is walked" % [id, direction])
 		app.discovery.learn_discovery_secret(far, BakedRooms.opposite(direction), "traversed", id)
 		check(not unfound(catalogue, id, direction), "%s %s: found by coming through from %s" % [id, direction, far])
+		policy.visit(far)
+		policy.visit(id)
 		await go(id)
 		stands(id, direction, "come through", true)
 	knowledge.data["exits"] = {}
 	policy.configure(catalogue, knowledge.data, true)
+	var unsure: PackedStringArray = []
+	for from: String in catalogue.room_table.ids():
+		for direction: String in catalogue.room_table.exits(from):
+			for id: String in catalogue.room_table.leads(from, direction):
+				if DiscoveryController.ways_into(catalogue, from, id, direction) != [direction]:
+					unsure.append("%s %s" % [from, direction])
+	check(unsure.is_empty(), "the way walked is the way taken: %d others, first %s" % [unsure.size(), unsure.slice(0, 6)])
 
 func walk(catalogue: MapCatalogue) -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
