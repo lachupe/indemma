@@ -52,7 +52,7 @@ class Ruin:
         self.build = Build(name, body, high=3.5)
         self.site, self.noise, self.rng = self.build.site, self.build.noise, self.build.site.rng
         self.kept, self.end = (body.along * 0.28 if roofed else -99.0), roofed_end(body)
-        self.fallen = fallen
+        self.slopes = fallen
         self.kept = BEYOND if fallen else self.kept
         ways = [(side, hole) for side in SIDES for hole in body.holes[side] if hole.door]
         self.standing = [way for i, way in enumerate(ways) if way[1].leaf or i == len(ways) - 1]
@@ -72,7 +72,7 @@ class Ruin:
 
     def open_over(self, side: str, t: float) -> bool:
         _, hand, lengthwise = self.body.wall(side)
-        return lengthwise and under_fallen(self.fallen, t, hand)
+        return lengthwise and under_fallen(self.slopes, t, hand)
 
     def doors_on(self, side: str) -> list[Hole]:
         return [h for h in self.body.holes[side] if h.door]
@@ -263,7 +263,7 @@ class Ruin:
             self.table()
         self.fallen()
         if self.roofed:
-            broken_roof(build, self.kept, self.fallen)
+            broken_roof(build, self.kept, self.slopes)
         self.timbers()
         self.floor()
         self.grass()
