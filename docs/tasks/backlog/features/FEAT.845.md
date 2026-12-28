@@ -10,13 +10,13 @@ verification: {"scenario": "Distinct woodland hedges, closed barriers, cheaper f
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "foliage_level_smoke and shrub placement checks"
 deep_check: "Matched wooded barrier, scrub and berry views with primitive counts"
-stage: "in-progress"
+review: {"reviewer": "forestfinal", "model": "gpt-6-luna", "day": "2026-12-28", "sha": "48f978abc735", "verdict": "land", "check": ["scrub_levels_smoke", "far_levels_smoke", "barrier_preload_smoke", "cover_plan_smoke"], "source": "<storage>/trees794/zoom/forest2.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
+implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc", "Improving visuals track"]
+stage: "handed-over"
 branch: "feat/woodland-1228"
 worktree: "mume3d-woodland-1228"
-stage_note: "User: Do all 4, please. Also study LOD."
+stage_note: "48f978abc7 on 8cb3b87a6c. 15 Godot and 42 Python modules passed. Woodland 13305 to 1128/540/128. Scrub triangle measurements in scrub_levels_smoke. Bake for room placement, captures pending."
 assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "Improving visuals track", "machine": "archalpha", "worktree": "mume3d-woodland-1228", "branch": "feat/woodland-1228", "started": "2026-12-28T01:44:04Z"}
-implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc", "Improving visuals track"]
-review: {"reviewer": "forestfinal", "model": "gpt-6-luna", "day": "2026-12-28", "sha": "48f978abc735", "verdict": "land", "check": ["scrub_levels_smoke", "far_levels_smoke", "barrier_preload_smoke", "cover_plan_smoke"], "source": "<storage>/trees794/zoom/forest2.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
 ---
 
 # FEAT.845 — Woodland hedge silhouettes, barrier foliage, scrub distance levels and scenery-backed berry shrubs
