@@ -573,17 +573,6 @@ func unseen_checks() -> void:
 	var room: String = app.body_view.body_room
 	var names: Array[String] = ["a wild wolf", "an orc", "a magpie", "a cave troll", "Zorbeldane", "*an Orc*"]
 	link.receive('Room.Chars.Set [{"id":51,"name":"a stout hobbit","position":"standing","type":"npc"},{"id":52,"name":"a stout hobbit","position":"standing","type":"npc"}]')
-	var chests: Array = []
-	for at: int in 14:
-		chests.append(chest(at, "A wooden chest number %d stands here." % at, "chest", {}, "%d.chest" % (at + 1)))
-	feed(room, [])
-	await settle()
-	var chests_began: int = Time.get_ticks_usec()
-	feed(room, chests)
-	view.process_frame_work(0.0)
-	var plain_time: int = Time.get_ticks_usec() - chests_began
-	feed(room, [])
-	await settle()
 	var listed: Array = []
 	for name: String in names:
 		listed.append(chest(listed.size(), "The corpse of %s is lying here." % name, "corpse", {}, "%d.corpse" % (listed.size() + 1)))
@@ -591,10 +580,14 @@ func unseen_checks() -> void:
 		listed.append(chest(listed.size(), "The corpse of an orc is lying here.", "corpse", {}, "%d.corpse" % (listed.size() + 1)))
 	listed.append(chest(listed.size(), "A corpse is lying here.", "corpse", {}))
 	listed.append(chest(listed.size(), "The remains of an orc are lying here.", "remains", {}))
-	var began: int = Time.get_ticks_usec()
-	feed(room, listed)
-	view.process_frame_work(0.0)
-	var entering: int = Time.get_ticks_usec() - began
+	var nameless: Array = []
+	for at: int in listed.size():
+		nameless.append(chest(at, "A corpse is lying here.", "corpse", {}, "%d.corpse" % (at + 1)))
+	var named_times: Array[float] = []
+	var nameless_times: Array[float] = []
+	for turn: int in 4:
+		nameless_times.append(await listing_time(room, nameless))
+		named_times.append(await listing_time(room, listed))
 	check(view.shown.size() == listed.size(), "all are drawn: %d of %d" % [view.shown.size(), listed.size()])
 	var bodies: Array[EntityView] = []
 	for record: Dictionary in view.shown:
@@ -605,14 +598,11 @@ func unseen_checks() -> void:
 	await await_until(func() -> bool:
 		frames[0] += 1
 		return bodies.all(func(body: EntityView) -> bool: return body.has_body() and not body.can_process()), 30.0, "a dozen corpses to lie at rest")
-	began = Time.get_ticks_usec()
+	var began: int = Time.get_ticks_usec()
 	for turn: int in 200:
 		app.occupants.corpses.tick()
-	var idle: float = (Time.get_ticks_usec() - began) / 200000.0
-	began = Time.get_ticks_usec()
-	view.refresh()
-	print("a dozen corpses nobody saw die: %.2f ms in the listing's frame (as many chests %.2f), at rest after %d frames, then %.4f ms a frame; listed again %.2f ms" % [
-		entering / 1000.0, plain_time / 1000.0, frames[0], idle, (Time.get_ticks_usec() - began) / 1000.0])
+	print("LISTING of %d: first and warm ms %s with bodies, %s all human pieces; at rest after %d frames, then %.4f ms a frame" % [
+		listed.size(), named_times, nameless_times, frames[0], (Time.get_ticks_usec() - began) / 200000.0])
 	for at: int in names.size():
 		var living: Dictionary = {"name": names[at], "type": "player" if names[at] == "Zorbeldane" else "npc"}
 		if names[at].begins_with("*"):
@@ -636,6 +626,14 @@ func unseen_checks() -> void:
 	link.receive("Room.Chars.Set []")
 	feed(room, [])
 	await settle()
+
+func listing_time(room: String, objects: Array) -> float:
+	feed(room, [])
+	await create_timer(RoomOccupants.UNSEEN_FADE_SECONDS + 0.3).timeout
+	var began: int = Time.get_ticks_usec()
+	feed(room, objects)
+	view.process_frame_work(0.0)
+	return snappedf((Time.get_ticks_usec() - began) / 1000.0, 0.01)
 
 func rider_checks() -> void:
 	var room: String = app.body_view.body_room
