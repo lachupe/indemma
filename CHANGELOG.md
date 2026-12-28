@@ -6,6 +6,16 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-28 — Learning a secret in Discovery mode no longer makes the game stutter.
+
+## 2026-12-28 — A left click on your own figure opens a small card with two buttons for resting, standing, sleeping and waking, and the avatar's menu offers Sit.
+
+## 2026-12-28 — The card of a mount you lead has Abandon, and so has the card of a player who follows you.
+
+## 2026-12-28 — The two pills at the lower right read target and door, the names you type as $target and $door.
+
+## 2026-12-28 — The icons at the lower right stand in three groups with a thin line between them.
+
 ## 2026-12-27 — The character list keeps its details beside it on smaller screens.
 
 ## 2026-12-27 — In the character sheet the comment on your burden stands beside the weight.
@@ -287,13 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-27 — White ice spikes no longer close off a side just because the water there is icy or the wind is cold.
 
 ## 2026-12-27 — A way you have not found no longer shows part of itself from the other side.
-
-## 2026-12-27 — The small model of Caras Galadhon on the open map now shows its rounded turf wall and fosse, round silver mallorns with layered golden crowns, their flets, the winding stair, the white path and lamps.
-
-## 2026-12-27 — The small Rivendell shows the Last Homely House with curved shingle roofs, windows, balconies, colonnade, gardens and real trees, near and from the overlooks.
-
-## 2026-12-27 — The cliff behind Fornost no longer breaks into flights of dark steps at its ends.
-
-## 2026-12-27 — The small model of Ingrove on the open map now shows its log houses with crossed log ends, thick uneven thatch, their own doors and windows, a closed living thorn wall and proper elms.
-
-## 2026-12-27 — The small Grey Havens towns show their real halls, with curved slate roofs, windows and doors, a towered harbour wall and stepped quays.
