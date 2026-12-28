@@ -49,3 +49,7 @@ Python checks of the hand layer, wear and house parts before the bake; pictures 
 ## Decisions and evidence
 
 Findings: <storage>/topics/feat-848/.
+
+## Built and reviewed, 2026-12-28 (House kit worker)
+
+Branch feat/shepherdess-cabin-581-1228 @ 765048877f, pushed; not baked, no picture. 581 and 582 get log walls, plank floor, timber roof, both elven, by hand materials rows (spec feat848-shepherdess-cabin). Logs, not boards, because the cabin's outer model is a log house; the room texts say only cabin. Review 1 (Sonnet): hold until tested, <storage>/topics/feat-848/review-1.md. Answers: its worry that implied walls might not reach every face does not apply, that rule (kit_face.note_own) is for kits with a separate inside version and a log room has none; the real baked layout gives logs to both rooms and changes no other room (wall_groups.txt beside it). The builder ran place_by_hand's apply with its Godot guard stubbed; the real guard is queued on the rented machine and must pass before hand-over. Left out: the green door with a tiny window of 580's words. Outer homes have one fixed oak leaf: missing are a door-colour field in tools/house_lab/homes.py and a leaf part with a small window. For the pictures: the inner side of 581's hidden door turns from the elven leaf to a plain one, 581's big glass window was never drawn, and roof, ceiling and corners of the log rooms.
