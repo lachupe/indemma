@@ -443,7 +443,8 @@ static func outline_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 	if unseen and not (said is float or said is int):
 		said = LIFT_MOST_UNDER
 	if said is float or said is int:
-		var total: float = float(said) if unseen else maxf(float(said), float(hall.get("rise", 0.0)))
+		var minimum := float(hall.get("clearance", 0.0)) if unseen else float(hall.get("rise", 0.0))
+		var total := maxf(float(said), minimum)
 		if outline["cap"] == INF and catalogue.layout != null:
 			if not hall.is_empty():
 				if int(hall["over"]) > 1:
@@ -574,6 +575,18 @@ static func room_over(layout: MapLayout, id: String, up: int) -> bool:
 static func kit_roofed(catalogue: MapCatalogue, id: String) -> bool:
 	return not TileStore.of(catalogue).owns(id)
 
+static func monument_clearance(patch: Dictionary) -> float:
+	var tallest := 0.0
+	for item: Dictionary in patch.get("hand", []):
+		var prop := str(item.get("prop", ""))
+		if PropNames.kind_of(prop) != "statue":
+			continue
+		var variants: Dictionary = PropNames.kind_value("statue", "appearances", {})
+		var spec: Dictionary = variants.get(PropNames.appearance_of(prop), {})
+		var height := float(spec.get("height", 0.0)) * float(item.get("scale", 1.0))
+		tallest = maxf(tallest, height)
+	return tallest + Grid.LEVEL_HEIGHT if tallest > 0.0 else 0.0
+
 static func hall_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:
 	if catalogue == null or overlay == null or catalogue.layout == null:
 		return {}
@@ -598,6 +611,8 @@ static func hall_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 				halls[name] = one
 			if rise is float or rise is int:
 				one["rise"] = maxf(float(one["rise"]), float(rise))
+				if (entry as Dictionary).get("ceiling_unseen") == true:
+					one["clearance"] = maxf(float(one.get("clearance", 0.0)), monument_clearance(overlay.resolve(catalogue, str(key))))
 			one["box"] = (one["box"] as Rect2).merge(rect)
 			one["rooms"] = int(one["rooms"]) + 1
 			var nearest: int = 0

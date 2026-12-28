@@ -1,6 +1,7 @@
 class_name PlaceEnvelope
 extends WindowHook
 
+const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const MazeMistScript = preload("res://src/runtime/world/maze_mist.gd")
 
 ## The apron's lattice step: the rooms' rectangles lie on its lines, so a hole is cut exactly.
@@ -392,7 +393,9 @@ static func gather(catalogue: MapCatalogue, overlay: MapOverlay, entries: Dictio
 			under = under and BakedRooms.look_sky(catalogue, id) == BakedRooms.UNDERGROUND
 			var look := overlay.resolve(catalogue, id)
 			unseen = unseen and look.get("ceiling_unseen") == true
-			if OverlaySchema.finite_number(look.get("ceiling_rise")):
+			if unseen and OverlaySchema.finite_number(look.get("ceiling_rise")):
+				var hall := RoomCeiling.hall_of(catalogue, overlay, id)
+				canopy_top = maxf(canopy_top, float(hall.get("clearance", 0.0)))
 				canopy_top = maxf(canopy_top, float(look["ceiling_rise"]))
 			mist = mist or bool(envelope.get("mist", false))
 			# At most one light a place: the first room's glow (the rooms by id).

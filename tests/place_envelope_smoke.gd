@@ -230,6 +230,11 @@ func check_builder() -> void:
 	check(not ((made["track"] as Dictionary)["points"] as PackedVector3Array).is_empty(), "A trodden track across the floor")
 
 func check_tall_canopy(plan: Dictionary) -> void:
+	var spec := {"hand": [{"prop": "statue:dwarven_stalagmite"}]}
+	var clearance_needed := RoomCeiling.monument_clearance(spec)
+	spec["hand"][0]["scale"] = 2.0
+	check(clearance_needed > Grid.LEVEL_HEIGHT and is_equal_approx(RoomCeiling.monument_clearance(spec),
+		2.0 * clearance_needed - Grid.LEVEL_HEIGHT), "Leave headroom above the tallest scaled carving")
 	var tall := plan.duplicate(true)
 	var hall := Rect2(48.5, -12.5, 16.0, 24.0)
 	tall["canopy_top"] = 20.0
