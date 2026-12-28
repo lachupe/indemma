@@ -30,9 +30,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 ## Acceptance
 
 - Off as shipped: Shift with a walking letter takes the step to the next room it always took.
-- On, Shift with the walking letters moves the figure on the room's own floor and never off it, round people and furniture.
-- Letting Shift go close to a way out sends that one step; anywhere else the figure stays.
-- A deathtrap or a fall is never offered, and losing the keyboard sends nothing.
+- On, Shift with the walking letters moves the figure on the room's own floor and never off it, round people and furniture; a walk begun inside a bush or a thing gets out of it first.
+- Letting Shift go close to a way out, or pushed against the room's edge on that way's side, sends that one step; anywhere else the figure stays.
+- A deathtrap or a fall is never offered; losing the keyboard, a place the game has not confirmed and a move not yet answered send nothing.
 - The others keep their places; one turns to the player only when they speak with each other or fight.
 
 ## Validation
