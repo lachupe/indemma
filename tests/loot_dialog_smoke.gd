@@ -82,7 +82,7 @@ func coin_checks() -> void:
 	coins.listing(before.merged({"snapshotId": "after", "objects": [corpse]}, true))
 	check(coins.command == "get coins corpse", "fresh matching corpse")
 	coins.cancel()
-	check(not coins.command.is_empty(), "consumed kill cannot loot twice")
+	check(not coins.eligible() and coins.command.is_empty(), "consumed kill cannot loot twice")
 	coins.listing(before)
 	coins.combat(xp)
 	coins.removed(7, {"name": "rooster", "type": "pc"})
