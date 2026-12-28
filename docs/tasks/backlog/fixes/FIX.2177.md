@@ -53,3 +53,7 @@ Found with FIX.1627: side_kit_draw.gd bay_glass draws a window only where one ed
 ## Note 2026-12-28
 
 Computed on the world of nb5 (2026-12-28): 13 of the 18 flagged windows are drawn, 5 are not. Three lie across a join (117657 north and south, 117693 east) and are cured in the drawing: 1e7f19eff3 on feat/small-places-hobbit3-1228, engine test and picture open. Across Bree 11 more have no wall of their own behind them (7 on open or held sides, 4 on walls shared by two houses): the plan should drop or move their casing. List: storage/topics/house-kit-1228/SMALL-PLACES.md.
+
+## Note 2026-12-28
+
+28 Dec: in feat/small-places-hobbit3-1228 @ 3311ef957a, handed to Bake; window test fixed and green.
