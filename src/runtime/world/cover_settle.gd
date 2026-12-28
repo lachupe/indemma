@@ -446,6 +446,10 @@ func ground_at(p: Vector2, path_clear: float, path_margin: float, large: bool = 
 	for foot: Rect2 in cell[2]:
 		if foot.grow(FOOT_MARGIN).has_point(p):
 			return NAN
+	for held: Array in cell[1]:
+		var from_middle: Vector2 = p - (held[1] as Vector2)
+		if DressingKeepOuts.cleared(DressingKeepOuts.clearing_of(str(held[0])), from_middle, 0.0, false):
+			return NAN
 	var y: float = layout.ground.at(p.x, p.y)
 	var slope: float = maxf(absf(layout.ground.at(p.x + 0.5, p.y) - y), absf(layout.ground.at(p.x, p.y + 0.5) - y)) / 0.5
 	if slope > STEEP:

@@ -101,7 +101,7 @@ static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		if ring != null:
 			ring.name = "Ring"
 			tree.add_child(ring)
-	var stands: float = maxf(foot, HEAD_ROOM - float(row["crown"]) * size)
+	var stands: float = maxf(foot, float(row["head"]) - float(row["crown"]) * size)
 	var middle := Vector3(float(said[0]), 0.0, float(said[1]))
 	var turn := Basis(Vector3.UP, atan2(-at.z, at.x) - atan2(-middle.z, middle.x))
 	var box := mesh.get_aabb()
@@ -113,7 +113,8 @@ static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	for surface: int in range(mesh.get_surface_count()):
 		var source := mesh.surface_get_material(surface) as StandardMaterial3D
 		var tint: Color = PlantColours.lean(source, view.kit_tint, RegionTint.of(view.region))
-		model.set_surface_override_material(surface, TreeStand.crown_material(model_shade(mesh, surface, tint, view.kit_saturation), "above", mesh, surface))
+		var shaded := model_shade(mesh, surface, tint, view.kit_saturation, float(row["bright"]))
+		model.set_surface_override_material(surface, TreeStand.crown_material(shaded, "above" if bool(row["opens"]) else "", mesh, surface))
 	model.set_meta("decorative", true)
 	tree.add_child(model)
 	var core: float = radius * CORE
@@ -128,7 +129,8 @@ static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	trunk.transform = Transform3D(turn.scaled(Vector3(size * BARK_OUT, size, size * BARK_OUT)), Vector3.UP * stands) * Transform3D(Basis.IDENTITY, -base)
 	for surface: int in range(trunk.mesh.get_surface_count()):
 		var skin := trunk.mesh.surface_get_material(surface) as StandardMaterial3D
-		trunk.set_surface_override_material(surface, model_shade(trunk.mesh, surface, PlantColours.lean(skin, view.kit_tint, RegionTint.of(view.region)), view.kit_saturation))
+		var lit: Color = PlantColours.lean(skin, view.kit_tint, RegionTint.of(view.region))
+		trunk.set_surface_override_material(surface, model_shade(trunk.mesh, surface, lit, view.kit_saturation, float(row["bright"])))
 	trunk.set_meta("decorative", true)
 	tree.add_child(trunk)
 
@@ -300,8 +302,8 @@ static func model_placed(mesh: Mesh, ground: float, deck: float, platform: float
 	return Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), Vector3(0.0, ground - MODEL_SINK, 0.0)) \
 		* Transform3D(Basis.IDENTITY, -base)
 
-static func model_shade(mesh: Mesh, surface: int, tint: Color, saturation: float) -> ShaderMaterial:
-	return Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, Color(tint.r * MODEL_BRIGHTER, tint.g * MODEL_BRIGHTER, tint.b * MODEL_BRIGHTER), saturation)
+static func model_shade(mesh: Mesh, surface: int, tint: Color, saturation: float, bright: float = MODEL_BRIGHTER) -> ShaderMaterial:
+	return Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, Color(tint.r * bright, tint.g * bright, tint.b * bright), saturation)
 
 static func model_material(mesh: Mesh, surface: int, tint: Color, saturation: float) -> Material:
 	var own := model_shade(mesh, surface, tint, saturation)

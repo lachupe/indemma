@@ -40,7 +40,9 @@ static func piece(file: String, mesh: Mesh, at: Vector3) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
 	node.position = at
-	var worn := HouseScans.piece_material(mesh)
+	var worn: Material = HouseScans.piece_material(mesh)
+	if worn == null:
+		worn = HouseScans.glass_material(mesh)
 	node.material_override = worn
 	node.set_meta(&"decorative", true)
 	if worn != null:

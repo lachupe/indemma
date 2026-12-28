@@ -57,6 +57,7 @@
 		"mume:11075357": {"way_stands": {"north": {"stands": "the ruined tower", "quote": "the tower to the north. It is now partially ruined and covered in moss", "opening": false}}},
 		"mume:6058540": {"way_stands": {"west": {"stands": "the old stone wall", "quote": "the old stone wall rises high above the ground", "opening": false}}},
 		"mume:3176509": {"way_stands": {"east": {"stands": "the ancient tree", "quote": "a huge, menacing looking ancient tree", "opening": false}}},
+		"mume:16650841": {"curated": true, "suppress": ["column"], "note": "hand entry, 2026-12-29: the courtyard words \"like colonnades\" describe the two lines of mallorn trunks, not stone columns. Undo: drop this entry"},
 		"mume:16669669": {"way_stands": {"east": {"stands": "the tower", "quote": "leads through the bushes to the tower", "opening": false}}},
 		"mume:734416": {"way_stands": {"north": {"stands": "the stone house", "quote": "A small house of stone stands against the wall", "opening": false}}},
 		"mume:2783844": {"way_stands": {"east": {"stands": "the large tree", "quote": "stands an especially large tree, rotten pieces of bark", "opening": false}}},

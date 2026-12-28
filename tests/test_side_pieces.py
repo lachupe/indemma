@@ -20,6 +20,7 @@ from bake.side_pieces import piece_footing
 from bake.side_pieces import gap_rule
 from bake.side_pieces import way_clear
 from bake.side_pieces import crown_cells
+from bake.side_pieces import side_canopy as cn
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_frame as sf
 from bake.side_pieces import side_pieces as sp
@@ -592,6 +593,40 @@ class Canopy(unittest.TestCase):
                     mid = [p for p in ps if p.role == "cover" and abs(p.u - 8.0) < 1.5]
                     self.assertEqual(mid, [])                              # the way out is clear of leaves
                 self.assertEqual(result["failures"]["T1"], [])
+
+
+class MallornCanopy(unittest.TestCase):
+    def test_a_mallorn_flets_crown_is_gold_and_leaves_the_deck_five_metres_clear(self):
+        rooms = {"t": dict(room(0, 0), floor=14.0, area="Lorien"), "g": room(1, 0)}
+        edges = [closed("t", "north"), closed("t", "east", "g", "west")]
+        world = pw.make_world(rooms)
+        world["plates"], world["aloft"] = {}, {"t"}
+        composed = sc.compose(world, edges)
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        result = sp.verify(sp.run(world, edges, doc, flat_ground(10.0)), world, edges, doc, flat_ground(10.0))
+        for key in ("t:north|", "t:east|g:west"):
+            ps = result["pieces"][key]
+            self.assertEqual({p.mesh for p in ps}, {"crown", "limb"}, key)
+            self.assertGreaterEqual(min(p.z + p.lift for p in ps), 14.0 + 5.0, key)
+            for p in ps:
+                if p.mesh == "crown":
+                    h, s, v = colorsys.rgb_to_hsv(*(((p.tint >> sh) & 255) / 255.0 for sh in (16, 8, 0)))
+                    self.assertTrue(0.09 <= h <= 0.16 and s >= 0.5 and v >= 0.5, (key, h, s, v))
+
+
+class UnderDecks(unittest.TestCase):
+    def test_no_side_tree_reaches_through_a_deck(self):
+        deck, ground = 12.0, types.SimpleNamespace(at=lambda x, y: 0.0)
+        world = {"rooms": {"up": {"x": 0, "y": 0, "floor": deck}}, "aloft": {"up"}}
+
+        def tree(x, h):
+            return types.SimpleNamespace(mesh="tree", x=x, y=0.0, wr=0.5, h=h, lift=0.0)
+
+        inside, leaning, apart, short = tree(0.0, 16.0), tree(sp.CELL / 2.0 + 2.0, 16.0), tree(3.0 * sp.CELL, 16.0), tree(0.0, 6.0)
+        cn.under_decks(sp, world, {"k": [inside, leaning, apart, short]}, ground)
+        self.assertLess(inside.h, deck)
+        self.assertLess(leaning.h, deck)
+        self.assertEqual((apart.h, short.h), (16.0, 6.0))
 
 
 class CanopyTones(unittest.TestCase):

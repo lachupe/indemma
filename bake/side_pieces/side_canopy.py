@@ -24,12 +24,20 @@ LIMB = (0.19, 2.0)
 LIMB_INTO = 1.6
 MIN_LIFT = 0.05
 WAY_GAP = 2.2
+DECK_UNDER = 0.5
 LEAF = 0x4b5e33
 BARK = 0x4a3f33
 TONE_HUE = (-0.045, 0.035)
 TONE_SAT = (0.20, 0.40)
 TONE_VAL = (0.27, 0.44)
 LOWER_DARKER = 0.88
+MALLORN_LAYERS = (5.3, 7.1)
+MALLORN_LIMB = 5.3
+MALLORN_LEAF = 0xc2a347
+MALLORN_BARK = 0xb4b2a8
+MALLORN_HUE = (-0.012, 0.015)
+MALLORN_SAT = (0.55, 0.66)
+MALLORN_VAL = (0.62, 0.81)
 
 def aloft_rooms(path=None):
     """{room id} of the rooms drawn up a tree: found.json `bake.aloft` (RoomFacts.canopy_of() CANOPY_BAKE, exported by found bake-input),
@@ -37,14 +45,16 @@ def aloft_rooms(path=None):
     return aloft_tree.found_aloft(path)
 
 
-def leaf_tone(x, y, layer):
+def leaf_tone(x, y, layer, mallorn=False):
     """The 0xRRGGBB tone of the leaf clump of `layer` at (x, y): HSV spread round LEAF seeded by the clump's place (to 1/8 unit), so a rebake draws
-    the same and neighbours differ; the lower layer (0) a shade darker. Always inside TONE_SAT and TONE_VAL (the lower layer's value scaled)."""
+    the same and neighbours differ; the lower layer (0) a shade darker. Always inside TONE_SAT and TONE_VAL (the lower layer's value scaled).
+    A mallorn's clump takes the gold of its MALLORN_ ranges instead."""
     seed = (int(round(x * 8.0)) * 73856093) ^ (int(round(y * 8.0)) * 19349663) ^ (layer * 83492791)
     rng = random.Random(seed)
-    h0, _, _ = colorsys.rgb_to_hsv(*(((LEAF >> s) & 255) / 255.0 for s in (16, 8, 0)))
-    val = rng.uniform(*TONE_VAL) * (LOWER_DARKER if layer == 0 else 1.0)
-    r, g, b = colorsys.hsv_to_rgb((h0 + rng.uniform(*TONE_HUE)) % 1.0, rng.uniform(*TONE_SAT), val)
+    leaf, hue, sat, value = (MALLORN_LEAF, MALLORN_HUE, MALLORN_SAT, MALLORN_VAL) if mallorn else (LEAF, TONE_HUE, TONE_SAT, TONE_VAL)
+    h0, _, _ = colorsys.rgb_to_hsv(*(((leaf >> s) & 255) / 255.0 for s in (16, 8, 0)))
+    val = rng.uniform(*value) * (LOWER_DARKER if layer == 0 else 1.0)
+    r, g, b = colorsys.hsv_to_rgb((h0 + rng.uniform(*hue)) % 1.0, rng.uniform(*sat), val)
     return (int(round(r * 255)) << 16) | (int(round(g * 255)) << 8) | int(round(b * 255))
 
 
@@ -75,6 +85,12 @@ def drawn_by_city(world, faces):
     return tree_of(world, faces) == aloft_tree.FLET
 
 
+def mallorn(world, faces):
+    """Whether the flet of `faces` is up a mallorn (a room of aloft_tree.kept_areas()): its crown hangs high over the deck, clear of whoever stands on it."""
+    at = platform_of(world, faces)
+    return bool(at) and str(faces[at[0]][1].get("area") or "") in aloft_tree.kept_areas()
+
+
 def top_of(ground, x, y, r):
     """The highest ground under a piece of reach `r` at (x, y): a piece lifted to the platform stands that far over it (footing: gmax + lift), so the lift
     is taken from this, and a canopy beside a cliff or a slope still hangs at the platform's height."""
@@ -83,30 +99,50 @@ def top_of(ground, x, y, r):
     return max(float(ground.at(px, py)) for px, py in pts)
 
 
+def under_decks(sp, world, pieces, ground):
+    """Keeps a side's trees short of the platform of every room up a tree whose cell their crown reaches: the ground's growth ends under a deck."""
+    aloft = world.get("aloft")
+    aloft = aloft_rooms() if aloft is None else aloft
+    decks = []
+    for rid in sorted(aloft):
+        room = world["rooms"].get(rid)
+        if room and room.get("floor") is not None:
+            (x0, y0), (x1, y1) = (sp.plan_to_world(c) for c in (sp.pw.corners_of(room, "south")[0], sp.pw.corners_of(room, "north")[1]))
+            decks.append((x0, y0, x1, y1, float(room["floor"])))
+    trees = [p for ps in pieces.values() for p in ps if p.mesh == "tree"] if decks else []
+    for p in trees:
+        reach, foot = sp.sm.TREE_REACH * p.h, top_of(ground, p.x, p.y, p.wr)
+        for x0, y0, x1, y1, floor in decks:
+            if foot < floor and max(x0 - p.x, p.x - x1, 0.0) ** 2 + max(y0 - p.y, p.y - y1, 0.0) ** 2 < reach ** 2:
+                p.h = max(sp.MIN_H, min(p.h, floor - DECK_UNDER - foot - p.lift))
+
+
 def lay(sp, g, rng, rec, ground):
     if rec.get("tree"):
         return []
     floor, into = float(rec["platform"]), float(rec.get("into", -1.0))
     opening = "entrance" in rec and not rec.get("secret")
+    gold = bool(rec.get("mallorn"))
+    layers, limb, bark = (MALLORN_LAYERS, MALLORN_LIMB, MALLORN_BARK) if gold else (LAYERS, LIMB[1], BARK)
     out = []
     steps = max(1, int(round(g.L / CLUMP_EVERY)))
     for i in range(steps + 1):
         u = min(g.L, i * g.L / steps)
         if opening and abs(u - g.L / 2.0) < WAY_GAP:
             continue
-        for layer, height in enumerate(LAYERS):
+        for layer, height in enumerate(layers):
             r = rng.uniform(*CLUMP_SIZE) * (1.0 if layer == 0 else 1.3)
             v = into * (r + rng.uniform(*INSET))
             x, y = g.xy(u, v)
             lift = max(MIN_LIFT, floor + height + rng.uniform(-0.2, 0.35) - top_of(ground, x, y, r))
             out.append(sp.Piece(g, "crown", "cover", u + rng.uniform(-0.45, 0.45), v, r, r, 2.0 * r * rng.uniform(0.7, 0.95), rng.uniform(0, 6.283),
-                                leaf_tone(x, y, layer), 0.0, 0.0, CANOPY, lift))
+                                leaf_tone(x, y, layer, gold), 0.0, 0.0, CANOPY, lift))
     spans = [(0.0, g.L / 2.0 - WAY_GAP * 0.65), (g.L / 2.0 + WAY_GAP * 0.65, g.L)] if opening else [(0.0, g.L)]
     for a, b in spans:
         if b - a < 0.5:
             continue
         u = (a + b) / 2.0
         x, y = g.xy(u, into * LIMB_INTO)
-        lift = max(MIN_LIFT, floor + LIMB[1] - top_of(ground, x, y, b - a))
-        out.append(sp.Piece(g, "limb", "core", u, into * LIMB_INTO, LIMB[0], (b - a) / 2.0, LIMB[0] * 2.0, g.dir, sp.tint(BARK, rng), 0.0, 0.0, CANOPY, lift, wr=(b - a) / 2.0))
+        lift = max(MIN_LIFT, floor + limb - top_of(ground, x, y, b - a))
+        out.append(sp.Piece(g, "limb", "core", u, into * LIMB_INTO, LIMB[0], (b - a) / 2.0, LIMB[0] * 2.0, g.dir, sp.tint(bark, rng), 0.0, 0.0, CANOPY, lift, wr=(b - a) / 2.0))
     return out

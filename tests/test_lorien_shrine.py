@@ -9,14 +9,24 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT)]
 
+from bake.inputs.hand_readers import read_land_extras  # noqa: E402
+from bake.props import decide  # noqa: E402
+from bake.room_rules import aloft_tree  # noqa: E402
 from tools.house_lab import lorien_parts, lorien_shrine, part_mesh  # noqa: E402
 
 FOLDER = ROOT / "assets/house_parts/lorien"
 STAND_CLEAR = (ROOT / "src/runtime/rooms/stand_clear.gd").read_text(encoding="utf-8")
 BODY, LOW, HIGH, UNDER = (float(re.search(r"const %s: float = ([0-9.]+)" % name, STAND_CLEAR).group(1)) for name in ("BODY", "LOW", "HIGH", "UNDER"))
+
+
+def part_mesh_rows(name):
+    rows, order = lorien_shrine.PARTS[name][0](name).arrays()
+    return rows[:, :3], np.asarray(order).reshape(-1, 3)
 
 
 def box_of(name, degrees=0.0):
@@ -65,6 +75,54 @@ class LorienShrineTest(unittest.TestCase):
         for degrees in row["turned"]["shrine-rail"]:
             turn = math.radians(degrees)
             self.assertFalse(is_free(boxes, 6.1 * math.cos(turn), 6.1 * math.sin(turn)), "the rail at %s" % degrees)
+
+    def test_standing_parts_that_are_a_rooms_wall_leave_the_bake_no_piece_on_its_sides(self):
+        for row in aloft_tree.settings()["ground_stands"].values():
+            if "fence_run" in row["replaces"]:
+                self.assertIn(row["room"], aloft_tree.self_walled())
+        self.assertIn("21915", aloft_tree.self_walled())
+        self.assertLessEqual(aloft_tree.laid_rooms(), aloft_tree.self_walled())
+
+    def test_no_baked_prop_doubles_what_the_shrine_draws_or_the_trees_beside_it(self):
+        row = aloft_tree.settings()["ground_stands"]["mume:925688"]
+        self.assertLessEqual({"column", "fence_run", "archway"}, set(row["replaces"]))
+        readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
+        entries = {"data/overlays/readings.json#rooms#%s" % key: entry for key, entry in readings.items()}
+        self.assertIn("column", decide.hand_rooms(entries)["mume:16650841"]["suppress"])
+
+    def test_a_paved_circle_lies_on_a_floor_held_level(self):
+        level = read_land_extras()["level_floor"]
+        for row in aloft_tree.settings()["ground_stands"].values():
+            if "clearing" in row:
+                self.assertIn(row["room"], level)
+
+    def test_the_clearing_is_the_paved_ring_and_its_window_the_open_span(self):
+        clearing = aloft_tree.settings()["ground_stands"]["mume:925688"]["clearing"]
+        self.assertEqual((lorien_shrine.PAVED_FROM, lorien_shrine.CIRCLE), (clearing["soft"], clearing["ring"]))
+        self.assertEqual(lorien_shrine.WEST_WINDOW, clearing["window"]["turn"])
+        self.assertLess(clearing["window"]["half"], lorien_shrine.CIRCLE * math.sin(math.radians(180.0 / lorien_shrine.COLUMNS)))
+
+    def test_every_pane_is_glass_framed_and_hung_from_a_branch_of_the_shrine(self):
+        rows, _ = lorien_shrine.panes("shrine-panes").arrays()
+        branches, order = part_mesh_rows("shrine")
+        a, b, c = (branches[order[:, i]] for i in range(3))
+        near = np.concatenate([a + (b - a) * u + (c - a) * v for u in np.linspace(0, 1, 9) for v in np.linspace(0, 1, 9) if u + v <= 1.001])
+        for first in lorien_shrine.column_angles():
+            turn = lorien_shrine.span_middle(first)
+            if abs(turn - lorien_shrine.WEST_WINDOW) < 1.0:
+                continue
+            for side in (-1.0, 1.0):
+                middle = lorien_shrine.on_pane(turn, side * lorien_shrine.PANE_ALONG, 4.4)
+                mine = rows[np.linalg.norm(rows[:, [0, 2]] - middle[[0, 2]], axis=1) < 0.55]
+                self.assertTrue((mine[:, 9] < 0.99).any() and (mine[:, 9] > 0.99).any(), "glass and its holding at %s" % turn)
+                top = mine[mine[:, 1].argmax(), :3]
+                self.assertLess(np.linalg.norm(near - top, axis=1).min(), 0.1, "hung at %s" % turn)
+
+    def test_the_panes_are_drawn_as_glass_of_the_material_table(self):
+        table = json.loads((ROOT / "data/house_kit/materials.json").read_text(encoding="utf-8"))
+        blob = (FOLDER / "shrine-panes.glb").read_bytes()
+        doc = json.loads(blob[20:20 + int.from_bytes(blob[12:16], "little")])
+        self.assertIn(table["glass_pieces"][doc["materials"][0]["name"]], table["materials"])
 
     def test_the_shipped_parts_are_what_the_script_models(self):
         with tempfile.TemporaryDirectory() as out, mock.patch.object(sys, "argv", ["lorien_shrine", "--out", out]), mock.patch("builtins.print"):

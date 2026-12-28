@@ -21,8 +21,13 @@ REEDS, STONE, GLASS = "vale_thatch", "lorien_stone", "lorien_glass"
 COLUMNS, CIRCLE, SPRING, APEX = 12, 6.3, 2.74, 3.9
 PAVED_FROM, PAVED_AT, EAST_GAP = 2.2, 0.04, 15.0
 WEST_WINDOW = 180.0
-CLEAR, CLEAR_ALPHA, MATTE_ALPHA = (0.54, 0.75, 0.83), 0.16, 0.5
+TABLE = json.loads((Path(__file__).resolve().parents[2] / "data/house_kit/materials.json").read_text(encoding="utf-8"))["materials"]
+CLEAR, LEAD = (tuple(int(TABLE[kind]["colour"][i:i + 2], 16) / 255 for i in (0, 2, 4)) for kind in ("clear_glass", "lead"))
+CLEAR_ALPHA, MATTE_ALPHA, PAINTED_ALPHA = TABLE["clear_glass"]["alpha"], 0.55, 0.72
+MATTE = (0.86, 0.9, 0.9)
 STAINS = ((0.75, 0.16, 0.12), (0.12, 0.3, 0.72), (0.86, 0.62, 0.1), (0.14, 0.52, 0.2))
+TWIG = ((0.0, 4.3), (6.0, 4.85), (14.6, 5.0))
+PANE_ALONG = 0.6
 CURTAIN_Z, CURTAIN_WEST, CURTAIN_EAST, CURTAIN_LOW, CURTAIN_HIGH = -6.8, -3.9, -0.3, 0.55, 3.0
 RING_IN, RING_OUT, RING_BOARDS = 1.45, 1.9, 24
 
@@ -68,6 +73,11 @@ def arch(first, last):
     return left, right
 
 
+def twig(start, way):
+    """The branch from a column's head toward the middle of a span; the panes hang from it."""
+    return [around(start + way * turn, CIRCLE, y) for turn, y in TWIG]
+
+
 def white(rng):
     return pale(rng, 0.97, 0.015)
 
@@ -85,7 +95,7 @@ def shrine(name):
             made.curve(half, [0.065] * 4, white(rng), BASE, 4.0, 6)
             made.curve([p + np.array((0.0, 0.075, 0.0)) for p in half], [0.012] * 4, silver(rng), OUTER, 0.4, 4)
         for start, way in ((first, 1.0), (last, -1.0)):
-            made.curve([around(start, CIRCLE, 4.3), around(start + way * 6.0, CIRCLE, 4.85), around(start + way * 14.6, CIRCLE, 5.0)], [0.028, 0.02, 0.012], white(rng), BASE, 4.0, 5)
+            made.curve(twig(start, way), [0.028, 0.02, 0.012], white(rng), BASE, 4.0, 5)
     return made
 
 
@@ -116,10 +126,53 @@ def floor(name):
 def pane(made, turn, outline, tone, alpha):
     """A sheet of glass in the plane that touches the circle at `turn`: `outline` [(along, height)]."""
     out = around(turn, 1.0)
-    along = np.array((-out[2], 0.0, out[0]))
-    middle = around(turn, CIRCLE)
-    ids = [made.vertex(middle + along * u + np.array((0.0, y, 0.0)), out, tone, BASE, 0.0, soil=1.0 - alpha) for u, y in outline]
+    ids = [made.vertex(on_pane(turn, u, y), out, tone, BASE, 0.0, soil=1.0 - alpha) for u, y in outline]
     made.turned(ids, out)
+
+
+def on_pane(turn, u, y):
+    out = around(turn, 1.0)
+    return around(turn, CIRCLE) + np.array((-out[2], 0.0, out[0])) * u + np.array((0.0, y, 0.0))
+
+
+def leaded(made, turn, loop, half, tone):
+    for a, b in pairwise([*loop, loop[0]]):
+        made.stick(on_pane(turn, *a), on_pane(turn, *b), half, half, tone, BASE, 0.0, up=around(turn, 1.0))
+
+
+def painted(made, turn, outline, stain):
+    """A leaded picture: a flower of six petals on a field inside a border, each of its own colour."""
+    heart = np.mean(outline, axis=0)
+    inner = [tuple(heart + (np.array(p) - heart) * 0.76) for p in outline]
+    for i in range(len(outline)):
+        k = (i + 1) % len(outline)
+        pane(made, turn, [outline[i], outline[k], inner[k], inner[i]], STAINS[stain % len(STAINS)], PAINTED_ALPHA)
+    pane(made, turn, inner, STAINS[(stain + 1) % len(STAINS)], MATTE_ALPHA)
+    reach = 0.9 * min(np.linalg.norm(np.array(p) - heart) for p in inner)
+    petals = []
+    for i in range(6):
+        way = math.radians(90.0 + 60.0 * i)
+        tip = heart + reach * np.array((math.cos(way), math.sin(way)))
+        sides = [heart + 0.55 * reach * np.array((math.cos(way + bend), math.sin(way + bend))) for bend in (-0.48, 0.48)]
+        petals.append([tuple(p) for p in (heart, sides[0], tip, sides[1])])
+        pane(made, turn, petals[-1], STAINS[(stain + 2) % len(STAINS)], PAINTED_ALPHA)
+    for petal in petals:
+        leaded(made, turn, petal, 0.005, LEAD)
+    leaded(made, turn, inner, 0.008, LEAD)
+    for a, b in zip(outline, inner, strict=True):
+        made.stick(on_pane(turn, *a), on_pane(turn, *b), 0.006, 0.006, LEAD, BASE, 0.0, up=around(turn, 1.0))
+
+
+def hung_from(first, turn, u):
+    """The point of the span's branch over the place `u` along its pane."""
+    start, way = (first, 1.0) if u < 0 else (first + 360.0 / COLUMNS, -1.0)
+    points = twig(start, way)
+    out = around(turn, 1.0)
+    along = [float(np.dot(p, (-out[2], 0.0, out[0]))) for p in points]
+    for (a, x), (b, y) in pairwise(zip(points, along, strict=True)):
+        if min(x, y) <= u <= max(x, y):
+            return a + (b - a) * ((u - x) / (y - x))
+    return points[-1]
 
 
 def panes(name):
@@ -130,15 +183,18 @@ def panes(name):
         turn = span_middle(first)
         if abs(turn % 360.0 - WEST_WINDOW) < 1.0:
             continue
-        for j, along in enumerate((-0.6, 0.6)):
-            low, high, half = 4.02 + rng.uniform(-0.06, 0.08), 4.98 + rng.uniform(-0.08, 0.06), rng.uniform(0.46, 0.55)
-            outline = [(along - half, low + 0.14), (along, low), (along + half, low + 0.14), (along + half, high - 0.14), (along, high), (along - half, high - 0.14)]
+        for j, along in enumerate((-PANE_ALONG, PANE_ALONG)):
+            low, high, half = 4.0 + rng.uniform(-0.04, 0.08), 4.62 + rng.uniform(-0.06, 0.06), rng.uniform(0.34, 0.42)
+            outline = [(along - half, low + 0.12), (along, low), (along + half, low + 0.12), (along + half, high - 0.12), (along, high), (along - half, high - 0.12)]
             kind = (i * 2 + j) % 3
             if kind == 0:
-                tone, alpha, stain = STAINS[stain % len(STAINS)], MATTE_ALPHA, stain + 1
+                painted(made, turn, outline, stain)
+                stain += 1
             else:
-                tone, alpha = CLEAR, CLEAR_ALPHA if kind == 1 else MATTE_ALPHA
-            pane(made, turn, outline, tone, alpha)
+                pane(made, turn, outline, *((CLEAR, CLEAR_ALPHA) if kind == 1 else (MATTE, MATTE_ALPHA)))
+            leaded(made, turn, outline, 0.011, silver(rng))
+            for u in (along - half * 0.5, along + half * 0.5):
+                made.stick(on_pane(turn, u, high - 0.06), hung_from(first, turn, u), 0.005, 0.005, silver(rng), BASE, 0.0)
     return made
 
 
