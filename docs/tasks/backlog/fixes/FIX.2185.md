@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 verification: {"scenario": "Supported gallery faces, visible painted entrance arch and clear stair, checked in both directions"}
 topic_plan: "self"
 fast_check: "focused geometry regression"
 deep_check: "verify both approaches, stair and gallery from above"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "in-progress"
+branch: "fix/rv-gallery-1228"
+worktree: "mume3d-rv-gallery-1228"
+stage_note: "Investigate NB5 walk/06-house.png slab and stair exposure from 8036. Preserve painted entry 8037, sightline and stairs. Fix confirmed issues."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-gallery-1228", "branch": "fix/rv-gallery-1228", "started": "2026-12-28T15:11:50Z"}
 ---
 
 # FIX.2185 — Rivendell entrance 8037 shows exposed stacked slab edges on the eastern view from 8036
