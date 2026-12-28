@@ -2429,18 +2429,6 @@
 			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
-		"mume:14912194": {
-			"sky": "open",
-			"note": "FEAT.633 (2026-12-26): 18806 North Tower: \"unobstructed view of the land for many miles... thick leather strips are tied about the tower's posts\"; open timber watch platform like 18817."
-		},
-		"mume:4112836": {
-			"materials": {"walls": "timber", "floor": "planks", "roof": "timber", "state": "worn", "how": {"walls": "stated", "floor": "implied", "roof": "stated", "state": "stated"}, "evidence": "FEAT.633 (18814 Mess Hall / 18810): \"a small hut has been crafted out of an assortment of spare wood\"; \"irregular shaped gaps in every wall... shoddy patching of holes in the roof\""},
-			"note": "FEAT.633 (2026-12-26): 18814 Mess Hall is a hasty wooden hut, not canvas."
-		},
-		"mume:3295923": {
-			"boundaries": {"west": "stone"},
-			"note": "FEAT.633 (2026-12-26): 18812 South Fort Courtyard (\"four earthen walls surround a sienna dirt courtyard\"); closes the west side with the room's earth wall look instead of thicket."
-		},
 		"mume:115051": {
 			"masonry": "natural",
 			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"the far corner of the cavern\". Undo: drop `masonry` and this note."
@@ -5763,6 +5751,10 @@
 			"local": {"at": [215.75, -5.75, 0.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): the Overgrown Garden (102587) west of the Arcade of Shops (102579) in the north-west quarter of their cell. Undo: drop the fornost-houses spec's lines and rejections (the user, 2026-10-11) (tools/place_by_hand.py, fornost-houses)", "origin": "hand", "space": "space:fornost-erain", "was": [215.0, -2.0, 0.0]},
 			"size": {"cells": [0.5, 0.5], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing; the size its position's evidence gives (tools/place_by_hand.py, fornost-houses)", "in": "local", "origin": "hand"}
 		},
+		"mume:14912194": {
+			"sky": "open",
+			"note": "FEAT.633 (2026-12-26): 18806 North Tower: \"unobstructed view of the land for many miles... thick leather strips are tied about the tower's posts\"; open timber watch platform like 18817."
+		},
 		"mume:1491907": {
 			"local": {"at": [457.0, -63.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Back of the Cave (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "space": "space:dark-cave-2", "was": [457.0, -67.0, 0.0]}
 		},
@@ -8902,6 +8894,10 @@
 		"mume:3291702": {
 			"local": {"at": [365.0, -127.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [366.0, -127.0, -2.0]}
 		},
+		"mume:3295923": {
+			"boundaries": {"west": "stone"},
+			"note": "FEAT.633 (2026-12-26): 18812 South Fort Courtyard (\"four earthen walls surround a sienna dirt courtyard\"); closes the west side with the room's earth wall look instead of thicket."
+		},
 		"mume:3306239": {
 			"wall_kit": "finish_gapped_board"
 		},
@@ -9703,6 +9699,10 @@
 		},
 		"mume:4111717": {
 			"position": {"at": [588.0, -67.0, 0.0], "evidence": "MAPEDIT.1148, Emyn-nu-Fuin study: Protruding Ridges 111495 in the gap of the zone's heart, on the piece the user found (2 rooms, north, 7 rooms east on the gap's north edge): 27 rooms fill the gap's 27 free cells. Undo: drop this line (the user, 2026-11-22 (MAPEDIT.1148, Emyn-nu-Fuin study)) (tools/place_by_hand.py, hand-20261122-emyn-heart)", "origin": "hand", "was": [605.0, -71.0, 0.0]}
+		},
+		"mume:4112836": {
+			"materials": {"walls": "timber", "floor": "planks", "roof": "timber", "state": "worn", "how": {"walls": "stated", "floor": "implied", "roof": "stated", "state": "stated"}, "evidence": "FEAT.633 (18814 Mess Hall / 18810): \"a small hut has been crafted out of an assortment of spare wood\"; \"irregular shaped gaps in every wall... shoddy patching of holes in the roof\""},
+			"note": "FEAT.633 (2026-12-26): 18814 Mess Hall is a hasty wooden hut, not canvas."
 		},
 		"mume:4123878": {
 			"elevation": 9.2,
@@ -13129,6 +13129,10 @@
 			"local": {"at": [605.75, -63.25, 0.0], "evidence": "FEAT.776 room scale: its words: \"The walls of this enormous tunnel-like cavern\". today x 605.5 y -64.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, emyn-nu-fuin-2)", "origin": "hand", "space": "space:emyn-nu-fuin-2", "was": [606.0, -64.0, 0.0]},
 			"size": {"cells": [1.5, 1.5], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, emyn-nu-fuin-2)", "in": "local", "origin": "hand"}
 		},
+		"mume:7863595": {
+			"position": {"at": [420.0, -160.0, 1.0], "evidence": "An open flet one storey above 21570, the foot of its ladder. 21951: 'The talan, polished smooth, is of medium size, enough to house a few elves and their possessions.' / 'The only entrance into this home is the rope ladder leading up the trunk of the great tree.' 21570 Golden Wood: 'Upon closer inspection, a thin rope ladder can be seen, its colours merging with the grey bark of the tree.' Undo: drop this line (spec hand-20261228-elven-home-21951) (decided by House kit from the reading, 2026-12-28) (tools/place_by_hand.py, hand-20261228-elven-home-21951)", "origin": "hand", "was": [411.0, -156.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "An open flet one storey above 21570, the foot of its ladder. 21951; the size its position's evidence gives (tools/place_by_hand.py, hand-20261228-elven-home-21951)", "origin": "hand"}
+		},
 		"mume:7871354": {
 			"masonry": "hewn",
 			"note": "MAPEDIT.1207 (the user, 2026-11-25, at Smugglers' Burrow 110040: \"i think this and eastern rooms may also be a cave\") and MAPEDIT.1252 (the user, 2026-11-28: \"caves terrain broken and door north has no wall around it\"): masonry hewn, as its neighbours 110037, 110038, 110042 and 110054 read, so the cave shell draws it and not a mannish stone wall kit: the burrow is dug earth held by beams (\"beams of wood installed to prevent the earth above from collapsing\", \"a tiny earth cave\" west). Undo: drop this field and its note"
@@ -16224,6 +16228,11 @@
 			"front": "mume:517309 south",
 			"origin": "hand",
 			"portals": {"mume:517309 south": {"at": [185.0, -79.25], "size": [0.8, 0.45]}}
+		},
+		"space:an-elven-home": {
+			"evidence": "A talan is an open platform, not a room in a box of its own: 'The talan, polished smooth, is of medium size, enough to house a few elves and their possessions.' Its ladder stands at 21570: 'a thin rope ladder can be seen, its colours merging with the grey bark of the tree.' Undo: drop this entry (spec hand-20261228-elven-home-21951) (decided by House kit from the reading, 2026-12-28) (tools/place_by_hand.py, hand-20261228-elven-home-21951)",
+			"origin": "hand",
+			"state": "rejected"
 		},
 		"space:an-empty-passage": {
 			"evidence": "a level of Moria: rooms of the one Moria instance (patch:mume:1399634), by hand (TODO 1.18). \"bigger cities should be instances. Bigger cities, bigger zones, or heavy underground zones. All should be instances. If there are miniatures in them, they can be parts of that zone.\" (the user, 2026-09-29, TODO 1.18)",
