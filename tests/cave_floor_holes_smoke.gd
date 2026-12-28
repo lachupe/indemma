@@ -22,8 +22,7 @@ func run() -> void:
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.begin_build(map, overlay(), "s1")
-	check(view.anchors.has("exit:down") and WayShape.has_down_opening(view.anchors["exit:down"]),
-		"the room holds its hidden way down from the start of its build: %s" % [view.anchors.keys()])
+	check(not view.anchors.has("exit:down"), "the room holds nothing of a way down not found: %s" % [view.anchors.keys()])
 	var views: Dictionary = {"s1": view}
 	var building: int = holes_over(shells, views, map)
 	check(building == 0, "while the room is being built no hole is cut at a way not found (%d)" % building)
@@ -48,7 +47,14 @@ func run() -> void:
 	policy.learn("s1", "down")
 	check(not policy.way_unknown(map, "s1", "down"), "the way is found")
 	cut(draw, views, map)
-	check(holes_of(draw) == 1, "once found, the same rooms get the way's hole without being built again (%d)" % holes_of(draw))
+	check(holes_of(draw) == 0, "a room built before the find has no hole until it is built again (%d)" % holes_of(draw))
+	view.queue_free()
+	view = MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(map, overlay(), "s1")
+	views["s1"] = view
+	draw.cut_holes(views, Vector3.ZERO, map, 1)
+	check(holes_of(draw) == 1, "built again after the find, it gets the way's hole (%d)" % holes_of(draw))
 	var blank: int = holes_over(shells, views, null)
 	check(blank == 0, "with no map to ask, nothing is taken as known (%d)" % blank)
 	var fresh := MapRoomView.new()
