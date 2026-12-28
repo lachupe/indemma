@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Undo and first looks of the three further places
+
+Undo, whole: 106804 and 108026: drop local, elevation and climb. 1806 and 1807: drop climb and elevation and restore the FIX.596 local rows (place_by_hand apply avallone_mooring.json --force). The note beside climb alone is not enough. First looks after the bake: 1806 north and from the south; 1802 toward the ship 1814, with ship_moorings_smoke; 106803 east, 106804 west; 108023 north, 108026 south.
