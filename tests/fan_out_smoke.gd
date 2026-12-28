@@ -21,7 +21,7 @@ func check_the_draw_passes_background_groups() -> void:
 	var gate := Semaphore.new()
 	var began := Semaphore.new()
 	var items: int = Workers.pool_threads() * 2
-	var group: int = FanOut.start(func(_k: int) -> void:
+	var group: int = Workers.start_fan_out(func(_k: int) -> void:
 		began.post()
 		gate.wait(), items, "held background group")
 	began.wait()
@@ -51,14 +51,14 @@ func check_a_first_group_holds_its_later_items() -> void:
 	var began := Semaphore.new()
 	var later := Semaphore.new()
 	var beside := Semaphore.new()
-	var group: int = FanOut.start(func(k: int) -> void:
+	var group: int = Workers.start_fan_out(func(k: int) -> void:
 		if k > 0:
 			later.post()
 			return
 		began.post()
 		gate.wait(), 2, "fan out smoke first group")
 	began.wait()
-	var other: int = FanOut.start(func(_k: int) -> void: beside.post(), 1, "fan out smoke beside")
+	var other: int = Workers.start_fan_out(func(_k: int) -> void: beside.post(), 1, "fan out smoke beside")
 	if Workers.low_priority_threads() > 2:
 		check(arrives(beside), "a first item holds no group of another label")
 	OS.delay_msec(OTHERS_BEGIN_MS)
@@ -70,10 +70,10 @@ func check_a_first_group_holds_its_later_items() -> void:
 
 func check_a_warm_label_is_not_held() -> void:
 	var label: String = "fan out smoke warm label"
-	FanOut.wait(FanOut.start(func(_k: int) -> void: pass, 2, label))
+	FanOut.wait(Workers.start_fan_out(func(_k: int) -> void: pass, 2, label))
 	var gate := Semaphore.new()
 	var later := Semaphore.new()
-	var group: int = FanOut.start(func(k: int) -> void:
+	var group: int = Workers.start_fan_out(func(k: int) -> void:
 		if k > 0:
 			later.post()
 			return
