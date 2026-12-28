@@ -10,12 +10,13 @@ verification: {"scenario": "The red-eye-daub in 38244 does not repeat within 4.5
 topic_plan: "self"
 fast_check: "murals_smoke"
 deep_check: "Check against the shipped map with murals_smoke and compare the affected rooms against deb2541994."
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 stage: "in-progress"
 branch: "fix/check-2156-1228"
 worktree: "mume3d-check-2156-1228"
 stage_note: "User approved 28 December. Rented checks only."
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-check-2156-1228", "branch": "fix/check-2156-1228", "started": "2026-12-28T09:58:51Z"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+review: {"reviewer": "reviewart", "model": "gpt-6.3-astra", "day": "2026-12-28", "sha": "311f866ea155", "verdict": "land", "check": ["murals_smoke"], "source": "storage/topics/alpha-checks-1228/review2156.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 ---
 
 # FIX.2008 — murals_smoke red on main: an orc cave hangs the same frieze again within 4.5 m
@@ -63,3 +64,14 @@ Taken by the Orcish caves house kit session. Fixes are already handed over for t
 ## Post-bake murals check
 
 Rented host, baked main deb2541994, 28 December. Logs in storage/rented/results/main-1228-091543-134399/tests. User asked “What about those 3 failing checks, have they been addressed?” Coordinator fbddba362437 requested separate tracking after nb4. Confirm against room evidence before changing behaviour. murals_smoke still reports red-eye-daub twice within 4.5 m, only 0.23 m apart in 38244, Great Hall of the Durghash. Same duplicate on 4f55149a15. Previously named orc rooms did not recur. Check the duplicate while preserving legitimate repeats. Other failures tracked in FIX.2156.
+
+## Independent review 2026-12-28 · 311f866ea155 · reviewart
+
+- reviewer: reviewart
+- model: gpt-6.3-astra
+- day: 2026-12-28
+- sha: 311f866ea155
+- verdict: land
+- check: murals_smoke
+- source: storage/topics/alpha-checks-1228/review2156.md
+- recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
