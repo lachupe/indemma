@@ -298,6 +298,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0554 — Ctrl+L switches the Log and the transcript; full screen is a setting behind the Log's gear](0554-ctrl-l-switches-the-log-and-the-transcript-full-screen-is-a-setting.md) · accepted · hud, input, log, settings
 - [0488 — Plain controls' tooltips only name, game-information hovers explain, and provenance stays out of play](0488-plain-controls-tooltips-only-name-game-information-hovers-explain-and.md) · accepted · ui, hud
 - [0481 — Every input runs a command line in powwow's form, and one line engine decides what a MUME line does](0481-every-input-runs-a-command-line-in-powwow-s-form-and-one-line-engine-d.md) · accepted · input, ui, log, client, architecture, doors, discovery
+- [0582 — Actions ignore speech unless the rule is written for it](0582-actions-ignore-speech-unless-the-rule-is-written-for-it.md) · accepted · input, language, protocol
 - [0534 — Another client may connect to the running game, and MMapper's commands come back as a layer](0534-another-client-may-connect-to-the-running-game-and-mmapper-s-commands.md) · accepted · client, input, protocol, testing
 - [0491 — Windows keep the player's room and controls in view, fit their content, move and resize, and use one type step over the HUD at one UI scale](0491-windows-keep-the-player-s-room-and-controls-in-view-fit-their-content.md) · accepted, revised in part by 0571 · hud, ui, windows, layout, settings, room-info
 - [0520 — One queue to MUME, owned by the core; an answer is matched by its words, then the empty line, then the order](0520-one-queue-to-mume-owned-by-the-core-an-answer-is-matched-by-its-words.md) · accepted · protocol, mmapper, input, hud
@@ -383,7 +384,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505, 0530, 0531, 0542, 0548, 0568, 0570
 - **hud**: 0116, 0125, 0184, 0191, 0227, 0246, 0276, 0347, 0381, 0393, 0433, 0469, 0470, 0483, 0488, 0489, 0491, 0520, 0554, 0556, 0564, 0565, 0569, 0571, 0574, 0577, 0579, 0580, 0581
 - **icons**: 0158, 0167, 0171
-- **input**: 0165, 0213, 0272, 0347, 0463, 0480, 0481, 0483, 0520, 0534, 0554, 0556, 0564, 0574, 0579
+- **input**: 0165, 0213, 0272, 0347, 0463, 0480, 0481, 0483, 0520, 0534, 0554, 0556, 0564, 0574, 0579, 0582
 - **instances**: 0085, 0087, 0093, 0154, 0158, 0167, 0171, 0439, 0494, 0496, 0501, 0502, 0541
 - **interface**: 0546, 0577
 - **keys**: 0255
@@ -393,6 +394,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **land**: 0003, 0005, 0017, 0018, 0033, 0062, 0144, 0151, 0167, 0168, 0171, 0180, 0187, 0281, 0414, 0443, 0451, 0467, 0492, 0494, 0495, 0496, 0499, 0523, 0543, 0552, 0553, 0555
 - **land-cover**: 0076, 0498, 0503
 - **landing**: 0051, 0139, 0200, 0485, 0512, 0513, 0515, 0517, 0518, 0519, 0524, 0550
+- **language**: 0582
 - **launcher**: 0209, 0221, 0296, 0465, 0468, 0537, 0572
 - **layout**: 0002, 0018, 0095, 0108, 0180, 0187, 0203, 0266, 0281, 0300, 0471, 0479, 0491, 0500, 0501, 0502, 0506, 0543, 0559, 0567
 - **link**: 0463
@@ -425,7 +427,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **profile**: 0486
 - **project**: 0192
 - **props**: 0055, 0091, 0107, 0133, 0210, 0318, 0331, 0337, 0395, 0544, 0559
-- **protocol**: 0175, 0184, 0223, 0470, 0473, 0520, 0534, 0580, 0581
+- **protocol**: 0175, 0184, 0223, 0470, 0473, 0520, 0534, 0580, 0581, 0582
 - **ratchets**: 0518
 - **readings**: 0047, 0055, 0060, 0103, 0107, 0120, 0456, 0471, 0498, 0499
 - **references**: 0075, 0124
