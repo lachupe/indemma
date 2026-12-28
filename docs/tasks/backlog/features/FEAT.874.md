@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "two minutes of play show no automatic command and no answer to one in the Transcript; with the option off both show"}
 topic_plan: "self"
 fast_check: "console and log settings smokes"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "feat/874-hide-auto-1228"
+worktree: "mume3d-bf-1782"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "feat/874-hide-auto-1228", "started": "2026-12-28T16:57:28Z"}
 ---
 
 # FEAT.874 — Option, on by default: hide the client's automatic commands and their answers in the Transcript
