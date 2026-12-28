@@ -10,11 +10,12 @@ verification: {"visual": "Both harbours show distinct trades with routes open"}
 topic_plan: "self"
 fast_check: "Check placement ids, models and clearances at both harbours"
 deep_check: "Inspect visible furnishings against room texts and new street plate after shared bake"
-implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f"]
 stage: "in-progress"
 branch: "feat/havens-props-1228"
 worktree: "mume3d-havens-props-1228"
 assignment: {"session": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "name": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "machine": "archalpha", "worktree": "mume3d-havens-props-1228", "branch": "feat/havens-props-1228", "started": "2026-12-28T09:57:20Z"}
+implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f"]
+review: {"reviewer": "Codex propsreview and propssecond", "model": "Codex", "day": "2026-12-28", "sha": "597971b91d9a", "verdict": "land", "check": ["test_harlond_landmarks.py"], "remaining": "Check new furnishings and stairs in rooms after shared bake.", "source": "storage/readings/havensprops/review.md and second.md, independent static reviews", "topic": {}, "recorded_by": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f"}
 ---
 
 # FEAT.851 — Furnish special buildings and trades in Harlond and Forlond
@@ -38,3 +39,15 @@ Inspect the rooms after the shared bake. Verify asset references, bounds and imp
 ## Handoff / resume
 
 Codex owns the branch feat/havens-props-1228. Verify with two static reviews before Godot.
+
+## Independent review 2026-12-28 · 597971b91d9a · Codex propsreview and propssecond
+
+- reviewer: Codex propsreview and propssecond
+- model: Codex
+- day: 2026-12-28
+- sha: 597971b91d9a
+- verdict: land
+- check: test_harlond_landmarks.py
+- remaining: Check new furnishings and stairs in rooms after shared bake.
+- source: storage/readings/havensprops/review.md and second.md, independent static reviews
+- recorded_by: 01a2ba48-15a0-7892-b09f-ea0ded9eaa7f
