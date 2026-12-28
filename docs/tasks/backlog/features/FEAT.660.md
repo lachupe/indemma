@@ -129,3 +129,7 @@ Laptop 2026-12-28, 57462a6cf2 against 5f3914b2da and 7deadaa2fa, three views, tr
 ## Note 2026-12-28
 
 Room 1950: 57462a6cf2 actual old build first load and return. 57/145 field-wall instances, 88 missing across 14 nearby tiles, same side hashes. Found invalidation of already learned facts before SideFill freezes wave; fix/vis-side-wave-1228 runtime follow-up. Original graphics release unchanged.
+
+## Note 2026-12-28
+
+Graphics follow-up fix/vis-side-wave-1228 at 7e8fcde95c reviewed independently by firsttrees and finaltrees, both LAND. side_dial_smoke.late_model_facts simulates held model completion before snapshot. side_fill_smoke for queue.
