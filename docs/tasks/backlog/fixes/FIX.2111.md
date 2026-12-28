@@ -5,14 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "both smokes green on main"}
 topic_plan: "self"
 fast_check: "tests/room_moves_smoke.gd"
 deep_check: "landing gate"
 track: "Bugfixing"
-implementers: ["Bugfixing", "Bugfixing Ten 1227", "Sonnet worker fix-2111", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "17654f9257f6", "verdict": "land", "check": ["found_equivalence_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-118.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "Bugfixing Ten 1227", "Sonnet worker fix-2111", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+stage: "in-progress"
+branch: "fix/bugfixing-nobake-1228h"
+worktree: "mume3d-bf-1776"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-nobake-1228h", "started": "2026-12-28T19:54:51Z"}
 ---
 
 # FIX.2111 — room_moves_smoke red and found_equivalence_smoke over its time on main after the second bake
