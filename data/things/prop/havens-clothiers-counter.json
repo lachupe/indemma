@@ -8,6 +8,9 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/props/meshy-havens-furnishings/havens-clothiers-counter.glb"
+   },
    "judged_by": "render",
    "names": [
     "havens-clothiers-counter",
@@ -17,12 +20,12 @@
    "picture": "things/prop/havens-clothiers-counter",
    "shows": "Oak shop counter with scissors plaque",
    "source": "meshy/havens-clothiers-counter",
-   "verdict": "candidate",
+   "verdict": "accepted",
    "why": "Scissors remain legible. Folded fabric missing and plaque repeated on reverse."
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

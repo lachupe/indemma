@@ -22,6 +22,9 @@
    "why": "Gap beneath the crown and pipe stems partly merged with the backing in the angled view."
   },
   {
+   "installed": {
+    "asset": "assets/props/meshy-havens-furnishings/havens-pipe-cabinet-v2.glb"
+   },
    "judged_by": "render",
    "names": [
     "havens-pipe-cabinet-v2",
@@ -31,12 +34,12 @@
    "picture": "things/prop/havens-pipe-cabinet-v2",
    "shows": "Walnut cabinet with six smoking pipes and pale tobacco jars",
    "source": "meshy/havens-pipe-cabinet-v2",
-   "verdict": "candidate",
+   "verdict": "accepted",
    "why": "Straight cornice and separate stems. Bowls look oversized in the angled view."
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

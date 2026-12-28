@@ -1,0 +1,219 @@
+{
+ "kit": "havens-furnishings",
+ "culture": "general",
+ "dest": "assets/props/meshy-havens-furnishings",
+ "piece_prefix": "havens_",
+ "provenance": {
+  "id": "meshy-havens-furnishings",
+  "name": "Meshy AI furnishings for Harlond and Forlond",
+  "author": "Meshy AI on the paid plan, meshy-t2.5 geometry and meshy-n1 textures from TripoAI images. The Forlond clothes rail has additional hooks made in Blender.",
+  "url": "https://www.meshy.ai",
+  "license": "Meshy paid plan output. The subscriber checks the terms before publication.",
+  "attribution_required": false,
+  "imported_formats": [
+   "glb",
+   "png"
+  ],
+  "added": "2026-12-28",
+  "notes": [
+   "FEAT.851. Raw image-to-3D exports preserved at native scale and texture resolution. The 13 hooks use the existing oak material. Repair source in keep/meshy/havens-clothiers-rail/repair/hooks.py."
+  ]
+ },
+ "items": {
+  "1": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1663
+     ]
+    }
+   ],
+   "name": "havens-fish-counter",
+   "piece": "fishmongers_catch",
+   "what": "Fish counter with fresh fish, oysters and crabs",
+   "source_file": {"path": "havens-fish-counter/model.glb", "name": "model.glb", "md5": "563717a0c24f85b09142eb57b4d1f6d5", "time": "2026-12-28T10:38:45Z", "bytes": 6260332},
+   "tris": 2769
+  },
+  "2": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1776
+     ]
+    }
+   ],
+   "name": "havens-pipe-cabinet-v2",
+   "piece": "pipe_gallery",
+   "what": "Walnut cabinet with six smoking pipes and pale tobacco jars",
+   "source_file": {"path": "havens-pipe-cabinet-v2/model.glb", "name": "model.glb", "md5": "4193820b4dc6ce3425f9ba30da21348e", "time": "2026-12-28T18:07:19Z", "bytes": 6338548},
+   "tris": 4021
+  },
+  "3": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1654
+     ]
+    }
+   ],
+   "name": "havens-auction-balance",
+   "piece": "auction_balance",
+   "what": "Oak auction table with beam scales, ledger and cargo",
+   "source_file": {"path": "havens-auction-balance/model.glb", "name": "model.glb", "md5": "4724e09cb9a2570643c54c3fb9842dc7", "time": "2026-12-28T18:08:40Z", "bytes": 6582496},
+   "tris": 3696
+  },
+  "4": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1687
+     ]
+    }
+   ],
+   "name": "havens-silks-and-pegs",
+   "piece": "silks_and_pegs",
+   "what": "Silk samples above folded cloth on a carved table",
+   "source_file": {"path": "havens-silks-and-pegs/model.glb", "name": "model.glb", "md5": "fefc7395f4acc0d13ac52bf8742fe28f", "time": "2026-12-28T18:10:53Z", "bytes": 5880032},
+   "tris": 3882
+  },
+  "5": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1649
+     ]
+    }
+   ],
+   "name": "havens-tower-standard",
+   "piece": "tower_standard",
+   "what": "Red hanging banner with silver eight-point star",
+   "source_file": {"path": "havens-tower-standard/model.glb", "name": "model.glb", "md5": "d055141387fc6b4285bdd9f9263c43ed", "time": "2026-12-28T18:12:29Z", "bytes": 5612584},
+   "tris": 4220
+  },
+  "6": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      17870
+     ]
+    }
+   ],
+   "name": "havens-vaulted-canopy",
+   "piece": "vaulted_canopy",
+   "what": "Blue four-poster bed with gathered curtains",
+   "source_file": {"path": "havens-vaulted-canopy/model.glb", "name": "model.glb", "md5": "df5f6d0327aa48336f6eac6cb54f7e92", "time": "2026-12-28T18:13:20Z", "bytes": 6246704},
+   "tris": 3634
+  },
+  "7": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      101443
+     ]
+    }
+   ],
+   "name": "havens-remembrance-drapes",
+   "piece": "remembrance_drapes",
+   "what": "Green draped arched window with leaded panes",
+   "source_file": {"path": "havens-remembrance-drapes/model.glb", "name": "model.glb", "md5": "dcc5300e25e3fb654370cac5dff49d2e", "time": "2026-12-28T18:13:56Z", "bytes": 4964696},
+   "tris": 3658
+  },
+  "8": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1737
+     ]
+    }
+   ],
+   "name": "havens-clothiers-rail",
+   "piece": "clothiers_rail",
+   "what": "Oak rail with hooked wool coats",
+   "source_file": {"path": "havens-clothiers-rail/repair/suspended.glb", "name": "suspended.glb", "md5": "4f3085e464c38bf7ea05e27b0676c3ff", "time": "2026-12-28T19:20:27Z", "bytes": 5211696},
+   "tris": 4899
+  },
+  "9": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1737
+     ]
+    }
+   ],
+   "name": "havens-clothiers-counter",
+   "piece": "clothiers_counter",
+   "what": "Oak shop counter with scissors plaque",
+   "source_file": {"path": "havens-clothiers-counter/model.glb", "name": "model.glb", "md5": "80aa12aa7bf3c6d47acbb3fc1d9996a7", "time": "2026-12-28T18:15:16Z", "bytes": 3560668},
+   "tris": 4131
+  },
+  "10": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1761
+     ]
+    }
+   ],
+   "name": "havens-arcane-inlay",
+   "piece": "arcane_inlay",
+   "what": "White marble diamond relief",
+   "source_file": {"path": "havens-arcane-inlay/model.glb", "name": "model.glb", "md5": "06310eadf3b547cc9a30f98da524ab6c", "time": "2026-12-28T18:15:56Z", "bytes": 4856156},
+   "tris": 3673
+  },
+  "11": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1762
+     ]
+    }
+   ],
+   "name": "havens-armazacs-sorter",
+   "piece": "armazacs_sorter",
+   "what": "Crystal instrument on bronze pedestal",
+   "source_file": {"path": "havens-armazacs-sorter/model.glb", "name": "model.glb", "md5": "676e518de4fe40aad25d4b72bf94cc97", "time": "2026-12-28T18:16:32Z", "bytes": 5442348},
+   "tris": 3733
+  },
+  "12": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1764
+     ]
+    }
+   ],
+   "name": "havens-redwood-rest",
+   "piece": "redwood_rest",
+   "what": "Redwood table with two end benches",
+   "source_file": {"path": "havens-redwood-rest/model.glb", "name": "model.glb", "md5": "c1c6be31a325a26028831fe9d8b1fdae", "time": "2026-12-28T18:17:23Z", "bytes": 5580836},
+   "tris": 3531
+  },
+  "13": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1776
+     ]
+    }
+   ],
+   "name": "havens-velvet-settle",
+   "piece": "velvet_settle",
+   "what": "Wine velvet settle with carved wood trim",
+   "source_file": {"path": "havens-velvet-settle/model.glb", "name": "model.glb", "md5": "b48a55a94d18db1d8a8ee2b50075fd27", "time": "2026-12-28T18:18:29Z", "bytes": 4445356},
+   "tris": 4216
+  }
+ }
+}

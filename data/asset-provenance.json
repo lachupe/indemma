@@ -37476,6 +37476,90 @@
 					"sha256": "4d1e2e93aae971d2f5bdabdfcc36c4a624c744800adf45096b16ede862bbab12"
 				}
 			]
+		},
+		{
+			"id": "meshy-havens-furnishings",
+			"name": "Meshy AI furnishings for Harlond and Forlond",
+			"author": "Meshy AI on the paid plan, meshy-t2.5 geometry and meshy-n1 textures from TripoAI images. The Forlond clothes rail has additional hooks made in Blender.",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy paid plan output. The subscriber checks the terms before publication.",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb",
+				"png"
+			],
+			"added": "2026-12-28",
+			"notes": [
+				"FEAT.851. Raw image-to-3D exports preserved at native scale and texture resolution. The 13 hooks use the existing oak material. Repair source in keep/meshy/havens-clothiers-rail/repair/hooks.py."
+			],
+			"imported": "assets/props/meshy-havens-furnishings",
+			"files": [
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-arcane-inlay.glb",
+					"bytes": 4856156,
+					"sha256": "3a98b6fa67c83e9f43609e389bd615cc4a7bdc6b907bb65f52987a5e4111cdb6"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-armazacs-sorter.glb",
+					"bytes": 5442348,
+					"sha256": "f2699265536d0a78863173471c0f30912c6dc48813a08c9cccb6bae95c4d1b34"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-auction-balance.glb",
+					"bytes": 6582496,
+					"sha256": "ce6223f460b66da9c37180043086648516b00a13df8a679e533a8cc8e69c46cc"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-clothiers-counter.glb",
+					"bytes": 3560668,
+					"sha256": "854e7c9fab8a7dd881be69623f3583cb50bce8a83cc490b992fb89bd46aab58c"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-clothiers-rail.glb",
+					"bytes": 5211696,
+					"sha256": "d1449fa680fbbca41da3bd05a5b9262f557331d7f63ec356f59b03c77cfc1653"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-fish-counter.glb",
+					"bytes": 6260332,
+					"sha256": "d634e241b092ac4d2ffa9a69c0861f02613346c5abcb3e418417e2c57ac756c5"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-pipe-cabinet-v2.glb",
+					"bytes": 6338548,
+					"sha256": "660783000a6e775b9b78d9cc829b11977203eb493c26c3b7d5d1dc4872063389"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-redwood-rest.glb",
+					"bytes": 5580836,
+					"sha256": "3bd110cfbc3dc6222d7b9e4a50c4339efb87a2333d15dc6ef9c84a28ad260e90"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-remembrance-drapes.glb",
+					"bytes": 4964696,
+					"sha256": "9188c192655baad9f1af65ffec05a754ec1b22dc8ad0e69a4152bc8d2026c5a8"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-silks-and-pegs.glb",
+					"bytes": 5880032,
+					"sha256": "2379efb4c2421e795015ae603cac3a6c5a6e8bf17f95b0e090da7c6bb3ffc165"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-tower-standard.glb",
+					"bytes": 5612584,
+					"sha256": "e09583f9f16888a7d2c5bd18278dbab62fc87bf9e0efc0dc7a68f19d28284c2f"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-vaulted-canopy.glb",
+					"bytes": 6246704,
+					"sha256": "a6176ee29d75402d64dd4af7be0ae513722c90aee90e59688490284cacbed995"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-velvet-settle.glb",
+					"bytes": 4445356,
+					"sha256": "3d65cee458f90f9eacd90333a161442d8c9e0917576cc7d12f2382416bfaf5ea"
+				}
+			]
 		}
 	],
 	"_staged": {

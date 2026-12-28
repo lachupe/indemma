@@ -8,6 +8,9 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/props/meshy-havens-furnishings/havens-armazacs-sorter.glb"
+   },
    "judged_by": "render",
    "names": [
     "havens-armazacs-sorter",
@@ -17,12 +20,12 @@
    "picture": "things/prop/havens-armazacs-sorter",
    "shows": "Crystal instrument on bronze pedestal",
    "source": "meshy/havens-armazacs-sorter",
-   "verdict": "candidate",
+   "verdict": "accepted",
    "why": "Silver supports hug the crystal. Smooth body relies on painted ornament."
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

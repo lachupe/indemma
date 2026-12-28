@@ -8,6 +8,9 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/props/meshy-havens-furnishings/havens-auction-balance.glb"
+   },
    "judged_by": "render",
    "names": [
     "havens-auction-balance",
@@ -17,12 +20,12 @@
    "picture": "things/prop/havens-auction-balance",
    "shows": "Oak auction table with beam scales, ledger and cargo",
    "source": "meshy/havens-auction-balance",
-   "verdict": "candidate",
+   "verdict": "accepted",
    "why": "Open scale hangers read clearly. Check thin supports at street distance."
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

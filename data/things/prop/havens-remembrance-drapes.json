@@ -8,6 +8,9 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/props/meshy-havens-furnishings/havens-remembrance-drapes.glb"
+   },
    "judged_by": "render",
    "names": [
     "havens-remembrance-drapes",
@@ -17,12 +20,12 @@
    "picture": "things/prop/havens-remembrance-drapes",
    "shows": "Green draped arched window with leaded panes",
    "source": "meshy/havens-remembrance-drapes",
-   "verdict": "candidate",
+   "verdict": "accepted",
    "why": "Curtains frame opaque painted glass. Use against a solid wall."
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }
