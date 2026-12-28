@@ -10,12 +10,13 @@ verification: {"visual": "Inspect 104152 to 104122, 8002 to 7999, 8044 to 8003 a
 topic_plan: "self"
 fast_check: "kit_stair_smoke"
 deep_check: "Inspect approaches after bake"
-stage: "in-progress"
+review: {"reviewer": "ledgefirst, ledgefresh28b and benchfresh", "model": "Codex", "day": "2026-12-28", "sha": "838ee67b76b5", "verdict": "land", "check": ["kit_stair_smoke"], "remaining": "Inspect both approaches to three routes, stair finish, rail and west home door after bake. Stacked-only probe flags 104152 up, town rules pass.", "source": "storage/topics/rv-outdoor-28/first.md, fresh.md and bench.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "handed-over"
 branch: "mapedit/rv-outdoor-28"
 worktree: "mume3d-rv-outdoor-28"
+stage_note: "Bruinen terrace stair, supported landing and two verified pine climbs in 9e1e3bbae2. 170 tests and gate passed. No drift. place_by_hand_probe.gd way_meets only checks vertical stacking on up, flags 104152 up. Rivendell ordinary_gaps empty, actual stair planner fixture chooses steps, 4.6 m rise. Inspect after bake with storage/topics/rv-outdoor-28/installed.py and route.txt."
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-outdoor-28", "branch": "mapedit/rv-outdoor-28", "started": "2026-12-28T22:01:56Z"}
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
-review: {"reviewer": "ledgefirst, ledgefresh28b and benchfresh", "model": "Codex", "day": "2026-12-28", "sha": "838ee67b76b5", "verdict": "land", "check": ["kit_stair_smoke"], "remaining": "Inspect both approaches to three routes, stair finish, rail and west home door after bake. Stacked-only probe flags 104152 up, town rules pass.", "source": "storage/topics/rv-outdoor-28/first.md, fresh.md and bench.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # MAPEDIT.1587 — Rivendell — fit the Bruinen terrace stair and two pine climbs beside the paths
