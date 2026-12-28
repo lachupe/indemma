@@ -11,11 +11,12 @@ topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate and a picture after the change"
 landed: "2efeab588cca 2026-12-28"
-implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 stage: "in-progress"
 branch: "fix/doorway-hillside-1228"
 worktree: "mume3d-bugfix-1226"
 assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bugfix-1226", "branch": "fix/doorway-hillside-1228", "started": "2026-12-28T07:52:47Z"}
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+review: {"reviewer": "indemma-reviewer-ab11bbab", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "0a0751653abd", "verdict": "land", "check": ["test_side_frames.py"], "remaining": "after the bake: pictures of 101335 south and 105227", "source": "bugfix-1226/2034-hillside-review.md", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33"}
 ---
 
 # FIX.2034 — 116613 north: a hole in the cave rock above the door shows the ceiling of the built room beyond
@@ -80,3 +81,15 @@ Pictures storage/bugfix-1226/after-nb4-pics. 116613 north: the hole over the doo
 ## Second cause: 105227's floor (2026-12-28)
 
 The review (bugfix-1226/2034-hillside-review.md) found the garden path 105227 is a stated ramp but drawn level: RoomFloor.own_ground() dropped the ground record of a realised room. Cured on the branch; needs room tiles (8t) baked with step 7s. Left: the two indoor hillside rooms 104156, 111190 are drawn level while their doors take the slope, under 0.02 apart today.
+
+## Independent review 2026-12-28 · 0a0751653abd · indemma-reviewer-ab11bbab
+
+- reviewer: indemma-reviewer-ab11bbab
+- model: claude-opus-5-6
+- day: 2026-12-28
+- sha: 0a0751653abd
+- verdict: land
+- check: test_side_frames.py
+- remaining: after the bake: pictures of 101335 south and 105227
+- source: bugfix-1226/2034-hillside-review.md
+- recorded_by: 9a7686a1-03f3-4834-8fb2-e72fd2753a33
