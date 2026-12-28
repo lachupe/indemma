@@ -1,22 +1,21 @@
 ---
 id: "FIX.2133"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing Ten 1227"
+owner: "unassigned"
 verification: {"scenario": "The size sdraw group foresees equals the size the new layout draws"}
 topic_plan: "self"
 fast_check: "room_moves_smoke"
 deep_check: "quick gate landing"
-review: {"reviewer": "Opus reviewer a724ad09cffbd17aa (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "cc520f8ed963", "verdict": "land", "check": ["room_moves_smoke"], "source": "storage/bugfixing-ten-1227/review-three.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
 implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-stage: "baking"
-branch: "fix/bugfixing-ten-nobake-1228@782faabb88"
-worktree: "bugfix-lead-1227"
-stage_note: "package nb4a-1228"
-assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/bugfixing-ten-nobake-1228@782faabb88", "started": "2026-12-28T04:05:43Z"}
+landed: "cc520f8ed963 2026-12-28"
+landed_work: "e8dffe2b7985"
+review: {"reviewer": "Opus reviewer a724ad09cffbd17aa (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "cc520f8ed963", "verdict": "land", "check": ["room_moves_smoke"], "source": "storage/bugfixing-ten-1227/review-three.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413", "landed": "cc520f8ed963 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (21 commit(s) with changes after the judged cc520f8ed963) \u00b7 planned: scenario \u00b7 The size sdraw group foresees equals the size the new layout draws"
 ---
 
 # FIX.2133 — sdraw group says a nested miniature's footprint does not hold it when it does (tools/edit/ops_groups.gd)

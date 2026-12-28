@@ -1,22 +1,23 @@
 ---
 id: "FIX.2110"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing Ten 1227"
+owner: "unassigned"
 verification: {"test": "check_mask_cells never reads the terrain mask before it is filled; the cause is named"}
 topic_plan: "self"
 fast_check: "terrain_smoke"
 deep_check: "quick_gate.sh --landing"
-review: {"reviewer": "Opus reviewer ae327460290f42766 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "6aa5af2f2b91", "verdict": "land", "check": ["terrain_smoke"], "source": "storage/bugfixing-ten-1227/review.md, Round 3", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
 implementers: ["Bugfixing Ten 1227", "Sonnet worker fix-2110", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-stage: "baking"
-branch: "fix/bugfixing-ten-nobake-1228@782faabb88"
-worktree: "bugfix-lead-1227"
-stage_note: "package nb4a-1228"
-assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/bugfixing-ten-nobake-1228@782faabb88", "started": "2026-12-28T04:04:54Z"}
+landed: "f82c4f7597cf 2026-12-28"
+landed_work: "e8dffe2b7985"
+review: {"reviewer": "Opus reviewer ae327460290f42766 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "6aa5af2f2b91", "verdict": "land", "check": ["terrain_smoke"], "source": "storage/bugfixing-ten-1227/review.md, Round 3", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413", "landed": "f82c4f7597cf 2026-12-28"}
+proven: "c2ca5406a2fa 2026-12-28 terrain_smoke"
+proof_landing: "f82c4f7597cf 2026-12-28"
+stage: "live"
+stage_note: "Missing to close: a review of what landed (24 commit(s) with changes after the judged 6aa5af2f2b91)"
 ---
 
 # FIX.2110 — terrain_smoke check_mask_cells sometimes reads the terrain mask while it is still empty and fails

@@ -5,16 +5,15 @@ status: "blocked"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Ten map edits 1227"
+owner: "unassigned"
 request_id: "952e2fc84da1b5ddf5ce53826e3aff19"
 requested_at: "2026-11-20T00:58:17Z"
-review: {"reviewer": "Review 1132 game half", "model": "claude-sonnet-5-5", "day": "2026-12-28", "sha": "da22b6734232", "verdict": "land", "check": ["door_leaf_fit_smoke", "test_edges_sides.py"], "source": "<storage>/mapedits-1227/ten/review-1132-client.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
-stage: "baking"
-branch: "mapedit/1132-1227@b3bb09b5544b6fd49ee1b565e67ce599f90c22e0"
-worktree: "mume3d-mapedit-1132-1227"
-stage_note: "package nb4d-1228"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-mapedit-1132-1227", "branch": "mapedit/1132-1227@b3bb09b5544b6fd49ee1b565e67ce599f90c22e0", "started": "2026-12-28T07:53:30Z"}
+landed: "1f09259e0763 2026-12-28"
+landed_work: "b3bb09b5544b"
+review: {"reviewer": "Review 1132 game half", "model": "claude-sonnet-5-5", "day": "2026-12-28", "sha": "da22b6734232", "verdict": "land", "check": ["door_leaf_fit_smoke", "test_edges_sides.py"], "source": "<storage>/mapedits-1227/ten/review-1132-client.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80", "landed": "1f09259e0763 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: finished work (status blocked)"
 ---
 
 # MAPEDIT.1132 — this white boulder does NOT look like an exit

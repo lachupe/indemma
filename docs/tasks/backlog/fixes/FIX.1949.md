@@ -1,23 +1,22 @@
 ---
 id: "FIX.1949"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "fix"
 renamed_from: []
-owner: "mume3d-bf-1787"
+owner: "unassigned"
 verification: {"scenario": "a silent roofed room with a visible window has soft daylight by day, none by night, the same with and without its hidden ways found"}
 topic_plan: "self"
 fast_check: "lighting_smoke"
 deep_check: "pictures of 10360 and 12035 by day and night"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "7bd329665f", "verdict": "land", "check": ["lighting_smoke"], "remaining": "Landing; sunlit rooms being dimmer is a ticket of its own.", "source": "storage/topics/bugfixing-1224b/review-independent-90.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "mume3d-bf-1787"]
-stage: "baking"
-branch: "fix/bugfixing-nobake-1228a@c1478e733b"
-worktree: "mume3d-bf-1787"
-stage_note: "package nb4a-1228"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "mume3d-bf-1787", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/bugfixing-nobake-1228a@c1478e733b", "started": "2026-12-27T23:42:51Z"}
+landed: "c1478e733bc4 2026-12-28"
+landed_work: "c1478e733bc4"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "7bd329665f", "verdict": "land", "check": ["lighting_smoke"], "remaining": "Landing; sunlit rooms being dimmer is a ticket of its own.", "source": "storage/topics/bugfixing-1224b/review-independent-90.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "c1478e733bc4 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Landing; sunlit rooms being dimmer is a ticket of its own.; a review of what landed (it judged 7bd329665f, the work is c1478e733bc4) \u00b7 planned: scenario \u00b7 a silent roofed room with a visible window has soft daylight by day, none by night, the same with and without its hidden ways found"
 ---
 
 # FIX.1949 — A roofed room with a visible window and silent words gets no daylight through it

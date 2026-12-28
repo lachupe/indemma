@@ -1,22 +1,21 @@
 ---
 id: "FIX.2007"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing Ten 1227"
+owner: "unassigned"
 verification: {"scenario": "face_rows_smoke green"}
 topic_plan: "self"
 fast_check: "face_rows_smoke"
 deep_check: "landing gate"
-review: {"reviewer": "Opus reviewer (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "a98fc710ec5a", "verdict": "land", "check": ["face_rows_smoke"], "source": "storage/bugfixing-ten-1227/review-2007.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
 implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-stage: "baking"
-branch: "fix/bugfixing-ten-nobake-1228@782faabb88"
-worktree: "bugfix-lead-1227"
-stage_note: "package nb4a-1228"
-assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/bugfixing-ten-nobake-1228@782faabb88", "started": "2026-12-28T04:04:13Z"}
+landed: "a98fc710ec5a 2026-12-28"
+landed_work: "e8dffe2b7985"
+review: {"reviewer": "Opus reviewer (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "a98fc710ec5a", "verdict": "land", "check": ["face_rows_smoke"], "source": "storage/bugfixing-ten-1227/review-2007.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413", "landed": "a98fc710ec5a 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (7 commit(s) with changes after the judged a98fc710ec5a) \u00b7 planned: scenario \u00b7 face_rows_smoke green"
 ---
 
 # FIX.2007 — face_rows_smoke red on main: the prepared faces of room 15333 differ from the faces worked out live

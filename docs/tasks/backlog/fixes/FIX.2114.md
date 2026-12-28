@@ -1,22 +1,21 @@
 ---
 id: "FIX.2114"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing Ten 1227"
+owner: "unassigned"
 verification: {"scenario": "The menu entry hides and shows the toolbox column"}
 topic_plan: "self"
 fast_check: "menu_smoke"
 deep_check: "landing gate"
-review: {"reviewer": "Opus reviewer (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "1cacf5220829", "verdict": "land", "check": ["menu_smoke"], "source": "storage/bugfixing-ten-1227/review-2114.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
 implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-stage: "baking"
-branch: "fix/bugfixing-ten-nobake-1228@782faabb88"
-worktree: "bugfix-lead-1227"
-stage_note: "package nb4a-1228"
-assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/bugfixing-ten-nobake-1228@782faabb88", "started": "2026-12-28T04:05:03Z"}
+landed: "1cacf5220829 2026-12-28"
+landed_work: "e8dffe2b7985"
+review: {"reviewer": "Opus reviewer (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "1cacf5220829", "verdict": "land", "check": ["menu_smoke"], "source": "storage/bugfixing-ten-1227/review-2114.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413", "landed": "1cacf5220829 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (7 commit(s) with changes after the judged 1cacf5220829) \u00b7 planned: scenario \u00b7 The menu entry hides and shows the toolbox column"
 ---
 
 # FIX.2114 — The Toolbox column switch in Settings does nothing

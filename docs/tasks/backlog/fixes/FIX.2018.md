@@ -1,22 +1,21 @@
 ---
 id: "FIX.2018"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "the acceptance lines hold in a test and in pictures of the named rooms"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "aa77b4583273", "verdict": "land", "check": ["crest_ground_smoke"], "remaining": "Landing. Minor: tools/face_report.gd misses the crest rows; terrain_floor_cut has no f=15 warm line.", "source": "storage/topics/bugfixing-1224b/review-independent-91.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "baking"
-branch: "fix/bugfixing-nobake-1228b@71279686b1"
-worktree: "mume3d-bf-2017"
-stage_note: "package nb4a-1228"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2017", "branch": "fix/bugfixing-nobake-1228b@71279686b1", "started": "2026-12-28T00:24:13Z"}
+landed: "71279686b128 2026-12-28"
+landed_work: "71279686b128"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "aa77b4583273", "verdict": "land", "check": ["crest_ground_smoke"], "remaining": "Landing. Minor: tools/face_report.gd misses the crest rows; terrain_floor_cut has no f=15 warm line.", "source": "storage/topics/bugfixing-1224b/review-independent-91.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "71279686b128 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Landing. Minor: tools/face_report.gd misses the crest rows; terrain_floor_cut has no f=15 warm line.; a review of what landed (it judged aa77b4583273, the work is 71279686b128) \u00b7 planned: scenario \u00b7 the acceptance lines hold in a test and in pictures of the named rooms"
 ---
 
 # FIX.2018 — Flat grey facets without a ground texture between the street and a house front (117664 east)

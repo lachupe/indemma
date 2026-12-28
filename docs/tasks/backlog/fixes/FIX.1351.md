@@ -1,22 +1,20 @@
 ---
 id: "FIX.1351"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 verification: {"visual": "108901 north: closed a mossy, vine-covered boulder fills the gap; opened the gap is free from both rooms"}
 topic_plan: "self"
 fast_check: "rule test: no opened boulder overlaps its gap"
 deep_check: "landing gate and pictures"
 implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
-review: {"reviewer": "client-bundle-review-4", "model": "opus", "day": "2026-12-22", "sha": "d893412e0ced", "verdict": "land", "check": ["door_leaf_fit_smoke"], "remaining": "Mossy, vine-covered look and the kept floor (both need a bake), pictures of 108901, open stones past the room edge at 8605/8606 and 2147/2148", "source": "arch: storage/mapedit-batch/1221/wave3/client/REVIEW-4.md", "topic": {}, "recorded_by": "c6c9811a-82aa-45a9-bad3-5069b77dd55f"}
-stage: "baking"
-branch: "fix/client-bundle-mapedits-1222"
-worktree: "mume3d-fixmeclient"
-stage_note: "package nb4d-1228"
-assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits", "machine": "archalpha", "worktree": "mume3d-fixmeclient", "branch": "fix/client-bundle-mapedits-1222", "started": "2026-12-22T02:29:09Z"}
+landed: "1f09259e0763 2026-12-28"
+review: {"reviewer": "client-bundle-review-4", "model": "opus", "day": "2026-12-22", "sha": "d893412e0ced", "verdict": "land", "check": ["door_leaf_fit_smoke"], "remaining": "Mossy, vine-covered look and the kept floor (both need a bake), pictures of 108901, open stones past the room edge at 8605/8606 and 2147/2148", "source": "arch: storage/mapedit-batch/1221/wave3/client/REVIEW-4.md", "topic": {}, "recorded_by": "c6c9811a-82aa-45a9-bad3-5069b77dd55f", "landed": "1f09259e0763 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Mossy, vine-covered look and the kept floor (both need a bake), pictures of 108901, open stones past the room edge at 8605/8606 and 2147/2148; a review of what landed (4768 commit(s) with changes after the judged d893412e0ced)"
 ---
 
 # FIX.1351 — A round-boulder door rolls only a little, stays in its gap, and is a pale plain stone
