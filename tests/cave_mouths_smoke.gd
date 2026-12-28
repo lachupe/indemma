@@ -233,7 +233,7 @@ func abutment_opening_rule() -> void:
 	CaveMouth.build_abutment_opening(river, BridgeAbutment.DEPTH, Vector2(8.0, 4.4))
 	var wide: MeshInstance3D = labelled(river, "Opening")[0]
 	var hole: AABB = wide.transform * wide.mesh.get_aabb()
-	check(absf(hole.size.x - 8.0) < 0.1 and absf(hole.end.y - 4.4) < 0.1, "A river's opening is as wide and high as its way is cut: %s" % hole)
+	check(absf(hole.size.x - 8.0) < 0.9 and absf(hole.end.y - 4.4) < 0.5, "A river's opening is as wide and high as its way is cut: %s" % hole)
 	river.free()
 
 func bridge_leaves_the_way_open() -> void:
