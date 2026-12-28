@@ -975,3 +975,4 @@ way_stands_smoke fast
 set_numbers_smoke fast
 room_steps_smoke fast
 place_card_smoke fast
+wall_look_roof_smoke fast

@@ -43,6 +43,11 @@ const ELVEN_LOOKS: Dictionary = {
 }
 const PAVILION_LOOK: String = "dark_wood"
 
+const CLOTH_COVERING: String = "cloth"
+const CLOTH_LOOKS: Array[String] = [BakedRooms.CANVAS, BakedRooms.LEATHER]
+const CLOTH_RISE := Vector2(2.4, 3.0)
+const CLOTH_SHADE: float = 0.94
+
 const ELVEN_LOOKS_PATH: String = "res://data/house_kit/elven_looks.json"
 
 const COURSED_KIT: Dictionary = {
@@ -99,6 +104,7 @@ func holds(room: String) -> bool:
 	return room in rooms or room in capped_by or room in drawn_with
 var covering: String = "thatch"
 var elven_look: String = ""
+var cloth_look: String = ""
 var kit: String = ""
 var rise: float = RISE
 var anchor_id: String = ""
@@ -210,14 +216,18 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 	elif HouseKitCrown.build(self, anchor_id):
 		if fits_wall_top:
 			seat_on_plan(RoomBuild.new(catalogue, overlay))
-	elif lid_kit().is_empty() or not build_kit_roof(covered, present, eaves, anchor, ridge_x, look, lid_kit()):
-		if covering == "elven":
-			build_elven_roof(covered, present, eaves, anchor, ridge_x, look)
-		elif covering == "stone":
-			build_stone_roof(covered, present, eaves, anchor, look)
-		else:
-			build_plain_roof(covered, present, eaves, anchor, ridge_x, look)
-		add_domes(covered, anchor, look)
+	else:
+		cover_from_walls()
+		if covering == CLOTH_COVERING:
+			build_cloth_roof(covered, present, anchor, ridge_x, look)
+		elif lid_kit().is_empty() or not build_kit_roof(covered, present, eaves, anchor, ridge_x, look, lid_kit()):
+			if covering == "elven":
+				build_elven_roof(covered, present, eaves, anchor, ridge_x, look)
+			elif covering == "stone":
+				build_stone_roof(covered, present, eaves, anchor, look)
+			else:
+				build_plain_roof(covered, present, eaves, anchor, ridge_x, look)
+			add_domes(covered, anchor, look)
 	refresh_extent()
 	draft = null
 
@@ -978,6 +988,27 @@ func choose_covering(cluster: Dictionary, catalogue: MapCatalogue, overlay: MapO
 	var span: Vector2 = COVERINGS[covering]["rise"]
 	rise = snappedf(rng.randf_range(span.x, span.y), 0.05)
 
+func cover_from_walls() -> void:
+	if map_catalogue == null or covering == "stone" or rooms.is_empty():
+		return
+	var looks: Array[String] = []
+	for room: String in rooms:
+		looks.append(BakedRooms.word(map_catalogue, room, "wall_look") if map_catalogue.room_table.has(room) else "")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = ("roof:" + anchor_id).hash()
+	if looks.all(func(word: String) -> bool: return word in CLOTH_LOOKS):
+		covering = CLOTH_COVERING
+		cloth_look = looks[maxi(rooms.find(anchor_id), 0)]
+		rise = snappedf(rng.randf_range(CLOTH_RISE.x, CLOTH_RISE.y), 0.05)
+	elif covering == "elven" and str(roof_facts.get("elven_roof", "")).is_empty() \
+			and looks.all(func(word: String) -> bool: return word == BakedRooms.LOGS):
+		covering = "thatch"
+		var span: Vector2 = COVERINGS[covering]["rise"]
+		rise = snappedf(rng.randf_range(span.x, span.y), 0.05)
+	else:
+		return
+	elven_look = ""
+
 func covering_material(look: Dictionary, source: StandardMaterial3D) -> ShaderMaterial:
 	var kind: Dictionary = covering_kind()
 	var tint: Color = (look.get("tint", Palette.COUNTRY) as Color).lerp(Color.WHITE, 0.45) * (kind["tint"] as Color) * weathering()
@@ -1375,6 +1406,24 @@ func build_plain_roof(cells: Array, present: Dictionary[Vector3i, bool],
 		add_surface(gables, Palette.both(Palette.shade(null, look.get("gable", Color(0.58, 0.53, 0.45)) as Color, 1.0, 0.0,
 			Palette.DETAIL_NONE)), "Gables")
 	add_chimney(cells, anchor, ridge_x, eaves)
+
+func build_cloth_roof(cells: Array, present: Dictionary[Vector3i, bool], anchor: Vector3i, ridge_x: bool,
+		look: Dictionary) -> void:
+	var slopes := SurfaceTool.new()
+	var gables := SurfaceTool.new()
+	var hide: Color = WallPieces.LEATHER if cloth_look == BakedRooms.LEATHER else WallPieces.CANVAS
+	for surface: SurfaceTool in [slopes, gables]:
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		surface.set_color(WallPieces.toned(hide, CLOTH_SHADE))
+	var any_gable: bool = false
+	for cell: Vector3i in cells:
+		any_gable = add_cell(slopes, gables, offset(cell - anchor), cell, present, ridge_x,
+			[false, false, false, false]) or any_gable
+	var cloth: ShaderMaterial = Palette.both(WallPieces.material(cloth_look,
+		look.get("tint", Palette.COUNTRY) as Color, float(look.get("saturation", 1.0))))
+	add_surface(slopes, cloth, "Slopes")
+	if any_gable:
+		add_surface(gables, cloth, "Gables")
 
 const DOME_SHARE: float = 0.8
 const DOME_RISE: float = 0.55
