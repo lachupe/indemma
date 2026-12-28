@@ -55,3 +55,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 28 Dec, Bugfixing: House kit built the same cure (fix/secret-way-lamp-1228 @ 2c5fcbb0b5, handed to the coordinator, gate and two reviews by their word); theirs lands, fix/2186-secret-lamp-1228 @ 5947bdd2c2 is dropped. Left, by reading: secret ways described openly (covered: false; ADR 0504) go dark too in their version. Small follow-up fix/2186-open-ways-1228 on top of theirs.
+
+## Decisions and evidence
+
+28 Dec: follow-up fix/2186-open-ways-1228 @ 2078675274 judged on 2186-sheet.png: the openly described house keeps its lamp, the covered one is dark. Test red on 3 new cases before, 4 of 4 green after (worker's runs). Rulings: houses whose picked front is plain stay lit though another side hides a way (26 places); the model's own shut door on a covered house stays (the user accepted painted shut doors). With the reviewer (121). Lands only after House kit's fix/secret-way-lamp-1228 @ 2c5fcbb0b5.
