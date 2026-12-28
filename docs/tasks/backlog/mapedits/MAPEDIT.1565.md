@@ -183,7 +183,7 @@ whole river. Today: one 16 m room, ways 5.2 wide (cave_way_size.WAY_NARROW), cei
 Added acceptance:
 - The water runs as one bend from the south opening to the west opening, moving that way.
 - The passage and both openings are about as wide as the river under the bridge at 1384, with a clearly higher roof.
-- The water leaves through the west opening and falls to 104381.
+- The water leaves through the west opening (its fall down to 104381 is MAPEDIT.1580).
 
 ## Built 2026-12-28, f02b6da794 (seen only after a bake)
 
@@ -205,3 +205,5 @@ Left: the water falling from the west opening to 104381 is not built, and there 
 - check: test_cave_passages.py
 - source: <storage>/mapedits-1227/ten/review-1565-river-2.md
 - recorded_by: 7c9c9544-631c-59f0-8b4a-404938212f80
+
+The fall to 104381 is its own ticket now, MAPEDIT.1580. Tip 9fccad7c4f: gate passed, second review LAND.
