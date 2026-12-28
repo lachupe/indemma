@@ -1357,7 +1357,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 					if str(row[0]).contains(name_part):
 						layer.set_meta("fades_over", FADE_OVER[name_part])
 						BatchPoses.keep(layer, poses_of(rows))
-				holder.add_child(layer)
+				holder.add_child(layer, true)
 				made += Vector2i(count, 1)
 		if not bases.is_empty():
 			HouseKitCrown.add_course(holder, "Foundation", bases, HouseScans.material_for("stone"))
