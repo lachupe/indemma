@@ -117,3 +117,7 @@ User decision December 28: ‘Advanced lighting and environmental detail / All b
 ## Note 2026-12-28
 
 Release 0.5.1. Verified bake/nb5-1228 e141d91df1 contains woodland 82aa181aa2, gates 1d4a8129fe, stock 172f1e2b5c, timber test bbb3e1f65a. Coordinator 8fc92f013332 received runtime 7deadaa2fa after nb5. 13/13 checks executed at identical tree 270a455944. Mesa 26.2.7 Mobile 5806 to 5856 of 6000, 108 sends unchanged. Ten in-game pairs storage/trees794/seven/compare.html. Forward+ land_foam_smoke passed. Mobile foam off 3 vs tolerance 2 reproduced on 57462a6cf2 and 7deadaa2fa, added grain checks pass. Room 2240 exit_lines.gd:482 empty surface seen, outside change. Background walls differ in oak captures, cannot assign scene delta to tree. Verify 115477, 117678, 112256 east, 114113 south after bake. Three arms with Performance planned on laptop.
+
+## Note 2026-12-28
+
+User requests landing and post-bake gate, beam and palisade shots. Investigate different walls by oak 1950. Prefers walls where supported. Do not delay approved landing waiting on pictures.
