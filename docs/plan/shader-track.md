@@ -8,7 +8,7 @@ checked: 2026-12-28
 
 We had 1200 something pipelines, then we apparently reduced all of that a lot, but now its 1726?”
 
-PERF.231 compares the two tagged releases in isolated application folders. PERF.299 targets duplicate update draws and idle offscreen frames. Keep cold coverage and measure the first-use cost before removing any unique layout. This precedes general pacing work in PERF.230.
+PERF.231 retention report landed on main 57462a6cf2. See docs/perf/cache-retention-2026-12-28.md. Preserve caches. PERF.299 on-demand viewport and grouped update replay at f3fd6bb4b2 sent to coordinator in 8f8fc72e7e34. Independent review, 5/5 Godot and 12 Python modules. Measured 34/211 Mobile and 52/202 Forward+ actual warm viewport renders with the same 448 input IDs. Keep unique draws. Skipping them despite zero shader misses cost 1,583 Mobile and 2,194 Forward+ first-use requests. Separate 14 specialization requests after both uninstrumented Mobile replays from DRAW stalls. PERF.230 still covers full room and tile pacing. See storage/perf/replay-1228/results.md.
 
 2026-12-28 · User: “Keep going. Find out why we lose cache reuse on startup and how much we can save there. And investigate that 13.6% cave rock regression. Build, test, land. Are all the other improvement landed or ready to land?” Then “I am off to sleep, make decisions yourself. Push this topic”.
 
