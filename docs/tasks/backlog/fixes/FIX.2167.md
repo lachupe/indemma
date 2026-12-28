@@ -10,12 +10,13 @@ verification: {"scenario": "logs inside at the doorways seen from 9548 and 9569,
 topic_plan: "self"
 fast_check: "test_log_houses.py"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "claude/log-houses-inside-1228"
-worktree: "mume3d-bf-1770"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "claude/log-houses-inside-1228", "started": "2026-12-28T13:01:50Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "9405a63711b8", "verdict": "land", "check": ["log_house_inside_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-129.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/2167-log-houses-1228t@b9626b3e1d59ecbab5f9ea19504dea796a758bbe"
+worktree: "mume3d-bf-1770"
+stage_note: "gate passed, needs a bake"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/2167-log-houses-1228t@b9626b3e1d59ecbab5f9ea19504dea796a758bbe", "started": "2026-12-28T22:49:44Z"}
 ---
 
 # FIX.2167 — Beorning houses show plank insides through their doorways; make the insides logs
