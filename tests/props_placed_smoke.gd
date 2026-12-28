@@ -5,7 +5,7 @@ extends "res://tests/test_support.gd"
 const RoomSignatures = preload("res://tools/room_signatures.gd")
 const PropsPlacedDump = preload("res://tools/props_placed_dump.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
-const ROOMS: int = 40
+const ROOMS: int = 200
 
 var failed: bool = false
 
@@ -25,7 +25,7 @@ func run() -> void:
 	buildings.configure(catalogue)
 	var tried: int = 0
 	var rows_seen: int = 0
-	for id: String in RoomSignatures.sample(catalogue):
+	for id: String in RoomSignatures.sample(catalogue).slice(-400):
 		if tried >= ROOMS:
 			break
 		var items: Array[Dictionary] = overlay.room_items(catalogue, id, false)
@@ -36,7 +36,7 @@ func run() -> void:
 		root.add_child(view)
 		view.build_map_room(catalogue, overlay, id, buildings)
 		RoomMaterials.dress(view, catalogue, overlay)
-		MapProps.build(view, catalogue, overlay)
+		trace_props(view, catalogue, overlay)
 		var rows: Array[Dictionary] = PropsPlacedDump.rows_of(view, items)
 		var by_id: Dictionary = {}
 		for row: Dictionary in rows:
@@ -78,7 +78,7 @@ func check_floating(catalogue: MapCatalogue, overlay: MapOverlay, buildings: Bui
 		root.add_child(view)
 		view.build_map_room(catalogue, overlay, id, buildings)
 		RoomMaterials.dress(view, catalogue, overlay)
-		MapProps.build(view, catalogue, overlay)
+		trace_props(view, catalogue, overlay)
 		var props: Node = view.get_node_or_null("Props")
 		for holder: Node in (props.get_children() if props != null else []):
 			if str(holder.get_meta("kind", "")) in floating:
@@ -186,3 +186,15 @@ func check_floating_grid() -> void:
 	check(PropSlots.floating_slot(grid, sides, spec, taken, rng, "", []).is_empty(), "A different footprint cannot reuse the previous wet grid")
 	check_eq(rng.state, before, "An empty wet grid never shuffles")
 	view.free()
+
+func trace_props(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	MapProps.parity_states.clear()
+	var records: Array[Dictionary] = MapProps.build(view, catalogue, overlay)
+	var poses: Array = []
+	var props: Node = view.get_node_or_null("Props")
+	if props != null:
+		for holder: Node in props.get_children():
+			if holder is Node3D:
+				poses.append([holder.get_meta("kind", ""), (holder as Node3D).transform])
+	var data: Array = [records, poses, view.get_meta(PropFates.META, {}), view.get_meta(PropFates.MOVED, {}), MapProps.parity_states]
+	print("PARITY103 ", view.id, " ", records.size(), " ", poses.size(), " ", MapProps.parity_states.size(), " ", Marshalls.raw_to_base64(var_to_bytes(data)).sha256_text())
