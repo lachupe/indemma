@@ -7,22 +7,20 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2179 — The cover of a hidden way in a low wall stands prouder or lower than the wall beside it (9191 south, 13964 west)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the bug fixing session on 2026-12-28 in the pictures of FIX.1983; no words of the user.
+Outcome: an unfound way in a low wall or palisade looks like the wall beside it (ADR 0504).
+Measured: 9191 south stands 0.17 m prouder than its neighbours; 13964 west is 1.23 to 1.30 m high beside neighbours of 2.0 m. Cause by the code: course_stones() lays its pieces at z 0 and flanks_of() ignores z. Needs a bake (side pieces, 7s).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The cover at 9191 south and 13964 west has the height, depth and sink of the pieces beside it, in pictures unfound and found.
+- The rule is tested red first in tests/test_face_cover.py, and the course covers it changes are counted over the map.
 
 ## Validation
 
