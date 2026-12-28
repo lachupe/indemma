@@ -72,3 +72,7 @@ Asked whether the Dol Guldur orc camp looks right to build: > In general, yes. E
 ## House kit, 2026-12-24: parked at a clean point
 
 feat/dol-guldur-camp-1224 @ 3afbb47783. Camp stated for 29 rooms, Python checks only; no Godot run, no picture. Parked until the outdoor places' turn (user's order of places). Before landing the user decides: the five approach rooms now stand south of the gate, which changes the layout of MAPEDIT.994.
+
+## Dol Guldur details, slice 1 (28 Dec 2026)
+
+Branch feat/dol-guldur-details-1228: 178 hand prop rows in 47 rooms of the camp, tunnels and fortress, and one cave rule so basalt-column and water-worn rock hangs the stalactites its words name (29 rooms, 20 of them here). Independent review: land, keep the ticket open (this slice builds no palisade, gate or tower). All 329 rooms were read against their words; ranked findings, slices and the model request list: storage/topics/dol-guldur-1228/FINDINGS.md. Next: carved rock walls (need the found run), small chambers' width, cave stairs, camp buildings from feat/dol-guldur-camp-1224 (after FEAT.769). The approach rooms 115248-115252 already stand on main where the camp branch puts them (FEAT.776).
