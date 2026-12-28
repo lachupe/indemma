@@ -61,13 +61,13 @@ func run() -> void:
 	share.open_program()
 	check(share.dialog.ok_button_text == "Opt out" and share.dialog.words.text.begins_with(DataProgramDialog.IN)
 		and share.dialog.words.text.ends_with(DataProgramDialog.OPT_OUT_LINE), "in: the state first, and the dialog offers Opt out and says what it does")
-	var told: Array[bool] = []
-	share.consent_changed.connect(func(given: bool) -> void: told.append(given))
+	var consents: Array[bool] = []
+	share.consent_changed.connect(func(given: bool) -> void: consents.append(given))
 	share.dialog.confirmed.emit()
 	check(not share.enabled and share.contact.is_empty(), "Leave turns sharing off and forgets the contact")
 	check(share.outbox().is_empty(), "Leave deletes what waited to be sent: %s" % str(share.outbox()))
 	share.set_joined(true)
-	check(told == ([false, true] as Array[bool]), "Leave and Join each say so to the capture and the auto-examine: %s" % str(told))
+	check(consents == ([false, true] as Array[bool]), "Leave and Join each say so to the capture and the auto-examine: %s" % str(consents))
 	var agreed := FileAccess.get_file_as_string(root.path_join("install.cfg"))
 	var older := FindsShare.new()
 	older.root = root + "-older"
