@@ -13,7 +13,7 @@ branch: "mapedit/1132-1227"
 worktree: "mume3d-mapedit-1132-1227"
 assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-mapedit-1132-1227", "branch": "mapedit/1132-1227", "started": "2026-12-27T22:25:14Z"}
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
-review: {"reviewer": "Review 1132 and 315", "model": "claude-sonnet-5-5", "day": "2026-12-28", "sha": "a89dbf546441", "verdict": "land", "check": ["test_edges_sides.py"], "remaining": "the client half (mapedit/1132-1227) hangs the moss and vines; it waits for its picture", "source": "<storage>/mapedits-1227/ten/review-1132-315.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
+review: {"reviewer": "Review 1132 game half", "model": "claude-sonnet-5-5", "day": "2026-12-28", "sha": "da22b6734232", "verdict": "land", "check": ["door_leaf_fit_smoke", "test_edges_sides.py"], "source": "<storage>/mapedits-1227/ten/review-1132-client.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
 ---
 
 # MAPEDIT.1132 — this white boulder does NOT look like an exit
@@ -113,4 +113,15 @@ Looked into today; it waits on FIX.1351 (a round-boulder door). NOT fixed: 10890
 - check: test_edges_sides.py
 - remaining: the client half (mapedit/1132-1227) hangs the moss and vines; it waits for its picture
 - source: <storage>/mapedits-1227/ten/review-1132-315.md
+- recorded_by: 7c9c9544-631c-59f0-8b4a-404938212f80
+
+## Independent review 2026-12-28 · da22b6734232 · Review 1132 game half
+
+- reviewer: Review 1132 game half
+- model: claude-sonnet-5-5
+- day: 2026-12-28
+- sha: da22b6734232
+- verdict: land
+- check: door_leaf_fit_smoke, test_edges_sides.py
+- source: <storage>/mapedits-1227/ten/review-1132-client.md
 - recorded_by: 7c9c9544-631c-59f0-8b4a-404938212f80
