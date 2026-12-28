@@ -28,6 +28,7 @@ COTTAGE_USES = {"house", "cottage", "shop"}
 OTHER_KINDS = ("mume:10277334", "mume:10332264", "mume:14293873", "mume:11281330", "mume:5070791", "mume:11088531")
 TAKEN_FOR_HOLES = ("mume:14304629", "mume:8349165")
 BUILT_BY_THE_WORDS_OUTSIDE = {"mume:9010334": ("mume:6232148", "hobbits do not live in holes")}
+NEIGHBOURS = (("mume:3476445", "mume:10825691", "mume:1456144"), ("mume:1690896", "mume:9010334"))
 
 
 def is_worn(words: list[tuple[str, str]], read: list[str]) -> bool:
@@ -152,6 +153,14 @@ class KitHousesByTheirWords(unittest.TestCase):
                 self.assertEqual(self.hobbit_faults(key), [])
                 self.assertIn(said, " ".join(self.map[outside].first("description", "").lower().split()))
                 self.assertIn(str(self.map[outside].id), [to for way in self.map[key].exits for to in way.to])
+
+    def test_neighbours_in_a_village_of_the_shire_are_not_one_cottage_twice(self) -> None:
+        rooms = read_json("data", "overlays", "house_census.json")["rooms"]
+        for keys in NEIGHBOURS:
+            with self.subTest(rooms=keys):
+                models = [rooms[key]["house_model"] for key in keys]
+                self.assertTrue(all(model.startswith(model_doors.HOBBIT) for model in models))
+                self.assertEqual(len(set(models)), len(keys))
 
     def test_the_census_names_no_house_whose_rooms_the_hand_sized_to_its_plan(self) -> None:
         sized = {row["house_model"] for row in read_json("tools", "house_lab", "hobbit_rows.json")["rows"]["rooms"].values()}

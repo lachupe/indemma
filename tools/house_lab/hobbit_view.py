@@ -15,8 +15,8 @@ ROOT = Path(__file__).resolve().parents[2]
 SCENE = ROOT / "tools" / "house_lab" / "hobbit_ring_view.json"
 PARTS = "house_parts/hobbit/"
 EXTENT, SPACING, ROAD = 70.0, 0.5, 2.3
-PLACES = {"great-house": ((-10.0, -20.4), 0.0), "stone-hall": ((8.0, -9.4), 0.0), "stone-cottage": ((12.5, 9.2), math.pi - 0.12), "burrow": ((24.5, -6.4), -0.14)}
-DOORS = {"great-house": (4.0, 14.6), "stone-hall": (0.0, 3.9), "stone-cottage": (0.0, 3.6), "burrow": (0.0, 0.6)}
+PLACES = {"great-house": ((-10.0, -20.4), 0.0), "stone-hall": ((8.0, -9.4), 0.0), "stone-cottage": ((12.5, 9.2), math.pi - 0.12), "white-cottage": ((29.0, 9.2), math.pi), "wing-cottage": ((43.0, 9.2), math.pi + 0.1), "burrow": ((24.5, -6.4), -0.14)}
+DOORS = {"great-house": (4.0, 14.6), "stone-hall": (0.0, 3.9), "stone-cottage": (0.0, 3.6), "white-cottage": (0.0, 3.7), "wing-cottage": (0.0, 2.6), "burrow": (0.0, 0.6)}
 EVENING, NOON, MORNING = -48, 20, 130
 VIEWS = (
     "street:-24,1.4,4,2.4,-7,%d,0.2" % EVENING,
@@ -30,6 +30,9 @@ VIEWS = (
     "burrow-behind:39,-22,24,1.5,-12,%d,4" % NOON,
     "hedge-near:-3.2,6.9,-6.5,0.8,4.2,%d,0" % MORNING,
     "cottage-near:10.4,1.4,12.6,1.9,6.6,%d,0" % MORNING,
+    "white-near:26.4,-0.6,29.0,2.1,6.4,%d,0" % MORNING,
+    "wing-near:40.4,-0.6,43.0,2.1,6.4,%d,0" % MORNING,
+    "cottages:58,-3,27,2.0,9,%d,1" % MORNING,
     "far:-62,8,0,2.5,-9,%d,3" % EVENING,
     "levels-middle@2:-7,6.5,-9,3.2,-11,%d,0.6" % EVENING,
     "levels-far@3:-7,6.5,-9,3.2,-11,%d,0.6" % EVENING,
@@ -84,7 +87,7 @@ def garden():
     def thing(piece, x, z, high, turn=None):
         rows.append({"piece": piece, "at": [round(x, 2), 0.0, round(z, 2)], "height": high, "turn": round(lot.uniform(0, math.tau) if turn is None else turn, 3), "tint": "none"})
     flowers = ("towers_primrose_red", "towers_primrose_purple", "towers_wildflower_yellow_orange", "towers_wildflower_red", "forest_flowers_white_leafy")
-    beds = {"great-house": ((-6.4, -2.4, 14.95), (-0.3, 2.1, 13.4)), "stone-hall": ((-6.2, -1.7, 3.85), (1.7, 6.2, 3.85)), "stone-cottage": ((-4.4, -1.5, 3.95), (1.5, 4.4, 3.95)), "burrow": ((-4.4, -1.5, 0.95), (1.5, 4.4, 0.95))}
+    beds = {"great-house": ((-6.4, -2.4, 14.95), (-0.3, 2.1, 13.4)), "stone-hall": ((-6.2, -1.7, 3.85), (1.7, 6.2, 3.85)), "stone-cottage": ((-4.4, -1.5, 3.95), (1.5, 4.4, 3.95)), "white-cottage": ((-4.1, -1.5, 4.05), (1.5, 4.1, 4.05)), "wing-cottage": ((-3.5, -1.5, 2.95), (2.2, 5.1, 4.55)), "burrow": ((-4.4, -1.5, 0.95), (1.5, 4.4, 0.95))}
     for name, runs in beds.items():
         (px, pz), turn = PLACES[name]
         for low, high, front in runs:
