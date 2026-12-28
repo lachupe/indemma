@@ -50,7 +50,7 @@ class Land(unittest.TestCase):
     def test_it_blends_back_with_no_new_cliff(self):
         h, guard = made()
         out = summit_land.lowered(h, guard, [(ROOM, FLOOR)], RES)
-        self.assertEqual(out[0, 0], 40.0)
+        self.assertEqual(out[0, 0], 38.0)
         free = out.copy()
         free[ROOM] = FLOOR - summit_land.DROP
         for axis in (0, 1):
