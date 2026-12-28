@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f"
 verification: {"visual": "Clear narrow streets, fitted windows, grounded trees and connected tower approach"}
 topic_plan: "self"
 fast_check: "Check street fit and watchtower geometry"
 deep_check: "Compare street views with nb5"
+implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f"]
+stage: "in-progress"
+branch: "feat/havens-street-fit-1228"
+worktree: "mume3d-havens-fit-1228"
+assignment: {"session": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "name": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "machine": "archalpha", "worktree": "mume3d-havens-fit-1228", "branch": "feat/havens-street-fit-1228", "started": "2026-12-28T15:31:44Z"}
 ---
 
 # MAPEDIT.1581 — Grey Havens street fit, windows, Valinor stair and tree clearances
