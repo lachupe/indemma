@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "no built room shows a hidden way up before it is found"}
+topic_plan: "self"
+fast_check: "a smoke over all such rooms, red first"
+deep_check: "landing gate"
 ---
 
 # FIX.2148 — A hidden way up shows its stair or ladder, and the hole in the ceiling, before it is found
