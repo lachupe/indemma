@@ -12,36 +12,25 @@ verification: {}
 # FEAT.850 — Show spell timers on character effects and the stat peek, track targets and group sanctuary
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User, 28 December 2026, following the MUME Cockpit comparison
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> And spell timers!
+> Please, go on implementing esp. timers part is important. Where do we show it?
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Show remaining personal durations on avatar icons and in the stat peek. Distinguish community estimates from learned timings.
+- Show a local timer overview without a network request. Include stored spells, blindness on others, charms and sanctuary on group members when supported by evidence.
+- A flag or a late snapshot must never invent a start. A confirmed expiry, removal or renewal wins. Keep other characters separate and clear on logout.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+effects_strip_smoke, stat_peek_smoke, group_frames_smoke, protocol_smoke, net_fuzz_smoke and indemma-libs TestCommandFlow and TestCombatLines. Check the first live group cast, stored spell recall and expiry during normal play.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Use existing MMapper packages, the prior per-character samples and the cited community table (ADR 0184). An on-demand view avoids taking more permanent HUD space. No automated casting or additional polling.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Client feat/spell-timers-1228 plus indemma-libs feat/stored-spells-1228. Review notes in storage/readings/indemma-info.
