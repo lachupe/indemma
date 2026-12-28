@@ -62,3 +62,7 @@ From FIX.1956 (27 Dec), whose rule cuts the ceiling RoomCeiling builds. (1) No s
 ## Decisions and evidence
 
 Corrected on 28 Dec: the premise that four house models keep whole roofs was wrong. Pictures (storage/rented/results/fix-2011-1227-1228-011517-1517533/pics) show 707 and 104072 broken as their words say. 101639 shows the whole west room open, its words name only the northern part: the design has to leave out the north slope (new fact roof_open_side). 2227: the viewer stands inside pale lumps, most likely the model's own rubble; a model may keep its inside only where one can stand in it, else the room gets a built inside with the holed ceiling. 106417 takes the hand value west (its words keep the south, east and north walls).
+
+## Decisions and evidence
+
+28 Dec: pictures accepted (simulated data, not a bake): 101639 keeps the south slope and loses the north one, 101638 whole, 106417 open to the west as its words say. Branch fix/2011-1227 @ 0d1c77ea61 on the laptop's 1227m. Gate red only on small_town_smoke 117690, known until the bake. For the next bake (steps 3r, 3l, 3 and the side steps). Views after it: 2227, 105510, 105511 inside and outside, 101639, 101638, 106417. Review 96 asked.
