@@ -477,7 +477,7 @@ func drawn_signature(space: StringName) -> int:
 	if SpaceSchema.legend_house(record):
 		var entrance: String = SpaceSchema.front_into(record)
 		for side: String in Grid.SIDES:
-			parts.append("%s=%d" % [side, int(WayRecords.side_concealed(window.catalogue, entrance, side))])
+			parts.append("%s=%d" % [side, int(HouseDoor.kept_from_outside(window.catalogue, entrance, side))])
 		parts.append("roof=%d" % HouseKitRoofs.left_by(window.catalogue, entrance))
 		parts.append("shut=%d" % int(window.catalogue.house_shut(SpaceRead.members_of(layout, space))))
 	return hash("|".join(parts))
