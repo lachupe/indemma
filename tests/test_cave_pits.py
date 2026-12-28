@@ -76,6 +76,11 @@ def open_edges(part):
     return edges[count == 1]
 
 
+def turned_faces(part):
+    v, tri = part[0], part[-1]
+    return int((np.cross(v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]])[:, 1] >= 0.0).sum())
+
+
 def lowest_open_edge(part):
     return float(part[0][open_edges(part), 1].min())
 
@@ -186,6 +191,12 @@ class Pits(unittest.TestCase):
         parts = mesh.build(f)
         self.assertEqual(holes_under_the_rock(f, parts), [])
         self.assertGreater(lowest_open_edge(parts["bed"]), -DEPTH / 2.0)
+
+    def test_no_face_of_the_floor_is_turned_by_drawing_it_onto_the_lines(self):
+        for name, told in KINDS.items():
+            with self.subTest(name):
+                p = dug(told)
+                self.assertEqual(turned_faces(step.storey_parts(StoreyField(p, 0), p, 0)["floor"]), 0)
 
     def test_the_built_floor_is_cut_along_the_rim(self):
         p = dug()

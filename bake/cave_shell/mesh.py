@@ -2098,7 +2098,7 @@ def hollow(f, pts, tri, mouths, feet, heads, over, seed):
     rings = np.concatenate(mouths.rings) if mouths.rings else np.zeros(0, np.int64)
     flat = np.full(len(pts), -1)
     foot, head = (np.concatenate(edge) if edge else np.zeros((0, 3)) for edge in (feet, heads))
-    ground = spread(f, pts, tri, rings, foot, flat, len(pts), lambda *at: ground_over(f, *at, seed), lambda x, y: pits.edged(f, x, y))
+    ground = spread(f, pts, tri, rings, foot, flat, len(pts), lambda *at: ground_over(f, *at, seed), lambda *at: pits.edged(f, tri, *at))
     if not mouths.cuts:
         roof = spread(f, pts, tri, rings, head, flat, len(pts), lambda *at: roof_over(f, *at, None, seed))
         return (ground, tri[:, ::-1]), (roof, tri)
@@ -2115,14 +2115,14 @@ def ground_over(f, hx, hy, x, y, seed):
     return floor_field(f, hx, hy, f(hx, hy), seed)
 
 
-def spread(f, pts, tri, line, to, way, first, height, settle=lambda x, y: (x, y)):
+def spread(f, pts, tri, line, to, way, first, height, settle=lambda x, y, free: (x, y)):
     """The points of a floor's or a roof's plan mesh where they stand between the walls, its outline's (`line`) at `to`: drawn after the walls
-    (drag()), turned cells back (untangle.py; `first`: the points the storey's plan mesh had before a brow cut it), `settle`d there, at the
-    `height` of (the place the walls moved each to, where it stands)."""
+    (drag()), turned cells back (untangle.py; `first`: the points the storey's plan mesh had before a brow cut it), `settle`d there (its `free`
+    points are those off the outline), at the `height` of (the place the walls moved each to, where it stands)."""
     inner = np.ones(len(pts), bool)
     inner[line] = False
     px, py = drag(pts, inner, line, to, way)
-    x, y = settle(*untangle.untangled(pts, tri, inner, px, py, first))
+    x, y = settle(*untangle.untangled(pts, tri, inner, px, py, first), inner)
     left = in_neck(f, px, py) & ~in_neck(f, x, y)
     v = np.stack([x, height(np.where(left, x, px), np.where(left, y, py), x, y), -y], axis=1)
     v[line] = to

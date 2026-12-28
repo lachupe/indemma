@@ -7,7 +7,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.cave_shell import chasms, mesh, packing, pits, rooms, space, step, surface, zones  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
-from tests.test_cave_pits import bed_over_the_floor, holes_under_the_rock, lowest_open_edge, open_edges  # noqa: E402
+from tests.test_cave_pits import bed_over_the_floor, holes_under_the_rock, lowest_open_edge, open_edges, turned_faces  # noqa: E402
 from tests.test_cave_shell import heights_over, place, room  # noqa: E402
 
 DEPTH = 14.0
@@ -108,6 +108,10 @@ class Chasms(unittest.TestCase):
     def test_the_rock_cut_away_beside_a_chasm_shows_its_bed_and_never_a_hole(self):
         self.assertEqual(holes_under_the_rock(self.field, self.parts), [])
         self.assertGreater(lowest_open_edge(self.parts["bed"]), -DEPTH / 2.0)
+
+    def test_no_face_of_the_floor_is_turned_at_its_lip(self):
+        p = beside()
+        self.assertEqual(turned_faces(step.storey_parts(StoreyField(p, 0), p, 0)["floor"]), 0)
 
     def test_a_room_away_from_it_is_drawn_as_it_was(self):
         far = self.place.rooms["4"].centre

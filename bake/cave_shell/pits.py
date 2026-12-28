@@ -9,6 +9,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from bake.cave_shell.space import PLAN_MOST, WALK_CLEAR
+from bake.cave_shell.untangle import areas
 from bake.shared.grid import LEVEL_HEIGHT
 from bake.shared.noise import value_noise
 
@@ -186,18 +187,43 @@ def edges(f, x, y):
     return near
 
 
-def edged(f, x, y):
+def edged(f, tri, x, y, free):
     """The floor's points with those next to one of those lines drawn onto it: a steep side cut across by the mesh's own grid stood up
-    as a row of teeth."""
+    as a row of teeth. Of each edge of `tri` that crosses a line only the end nearer to it moves, so that a cell keeps a corner off the line,
+    and only the `free` points do: the rest are the walls'."""
     for pit in on(f):
         for line in pit.drawn:
             into = pit.into(x, y) - line
             east = (pit.into(x + SLOPE, y) - pit.into(x - SLOPE, y)) / (2.0 * SLOPE)
             north = (pit.into(x, y + SLOPE) - pit.into(x, y - SLOPE)) / (2.0 * SLOPE)
             size = np.maximum(east * east + north * north, SLACK)
-            near = np.abs(into) < EDGED * np.sqrt(size)
-            x, y = np.where(near, x - into * east / size, x), np.where(near, y - into * north / size, y)
+            away = np.abs(into) / np.sqrt(size)
+            moved = free & nearer_ends(tri, into) & (away < EDGED)
+            x, y = upright(tri, (x, y), (x - into * east / size, y - into * north / size), moved, away)
     return x, y
+
+
+def nearer_ends(tri, into):
+    """Whether each point is the end nearer the line of an edge of `tri` that crosses it (`into`: how far past the line each point lies)."""
+    ends = np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]])
+    ends = ends[into[ends[:, 0]] * into[ends[:, 1]] < 0.0]
+    out = np.zeros(len(into), bool)
+    out[ends[np.arange(len(ends)), np.abs(into[ends]).argmin(axis=1)]] = True
+    return out
+
+
+def upright(tri, start, goal, moved, away):
+    """(x, y): the points of `start`, the `moved` ones at `goal`, but for those that would turn a cell of `tri` over or flatten it: of each
+    such cell the moved corner that came from farthest off (`away`) goes back, until none is left. A cell already turned at `start` is not asked."""
+    (x, y), moved = start, moved.copy()
+    was = areas(x[tri], y[tri]) > 0.0
+    while True:
+        to_x, to_y = np.where(moved, goal[0], x), np.where(moved, goal[1], y)
+        cells = tri[was & (areas(to_x[tri], to_y[tri]) <= 0.0)]
+        if not len(cells):
+            return to_x, to_y
+        farthest = np.where(moved[cells], away[cells], -1.0).argmax(axis=1)
+        moved[cells[np.arange(len(cells)), farthest]] = False
 
 
 def sunk(f, x, y, ground, over):
