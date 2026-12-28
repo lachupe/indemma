@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A room whose ground is tall grass (115023) reads as taller and at least as dense as a meadow room, in before and after pictures.
+- Blade count and frame time of the view are measured before and after; the frame time does not rise beyond noise.
 
 ## Validation
 
