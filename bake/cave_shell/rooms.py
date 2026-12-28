@@ -179,7 +179,7 @@ class Room:
     unseen: bool = False     # the ceiling is lost in darkness
     bore: float = 0.0
     bowl: float = 0.0
-    passage: float = 0.0     # the width of a hand-told passage in units (space.passages_of()); 0: by its folk and tightness
+    passage: float = 0.0
     reach: dict = field(default_factory=dict)   # side letter -> units the hollow runs on past the room: seen, not walked
     hall: str = ""           # the vast place it is one with
     tone: str = ""           # what its text says of its rock (tone.TONES)
@@ -359,7 +359,7 @@ def supports_of(place):
         if str((row.get("frame") or {}).get("kind") or "none") in ("posts", "gate_tower", "gate_towers"):
             continue
         room, direction = str(face.get("room", "")), str(face.get("dir", ""))
-        if room not in place.rooms or direction not in STEP:
+        if room not in place.rooms or direction not in STEP or place.rooms[room].passage:
             continue
         other = place.rooms.get(str(face.get("far", "")))
         if other is not None and end_of(place, room, other.id, STEP[direction]) == ROOM_END:

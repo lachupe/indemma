@@ -23,12 +23,14 @@ static func way_on(catalogue: MapCatalogue, id: String) -> Vector2:
 	if not flows.has(id) or layout.frame_of(id) == MapLayout.WORLD:
 		return Vector2.ZERO
 	var own: Vector2 = flow(catalogue, id).normalized()
+	if own == Vector2.ZERO:
+		return Vector2.ZERO
 	var ways: Array[Vector2] = []
 	for side: int in range(4):
 		for other: String in layout.beside(id, side):
 			if flows.has(other):
 				return Vector2.ZERO
-		var step := Vector2(Grid.OFFSETS[side].x, Grid.OFFSETS[side].y)
+		var step := Vector2(Grid.OFFSETS[side].x, -Grid.OFFSETS[side].y)
 		if own.dot(step) < -ALONG:
 			continue
 		for other: String in catalogue.known_targets(id, Grid.SIDES[side]):
@@ -41,7 +43,7 @@ static func bend(entering: Vector2, way: Vector2) -> Array[Vector2]:
 	var pace: float = entering.length()
 	var own: Vector2 = entering / pace
 	var result: Array[Vector2] = []
-	for corner: Vector2 in [Vector2(-1.0, 1.0), Vector2(1.0, 1.0), Vector2(-1.0, -1.0), Vector2(1.0, -1.0)]:
+	for corner: Vector2 in [Vector2(-1.0, -1.0), Vector2(1.0, -1.0), Vector2(-1.0, 1.0), Vector2(1.0, 1.0)]:
 		var by_entry: bool = corner.dot(own) < 0.0
 		var by_exit: bool = corner.dot(way) > 0.0
 		var direction: Vector2 = (own + way).normalized() if by_entry == by_exit else (own if by_entry else way)

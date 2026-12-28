@@ -20790,7 +20790,10 @@
    "readers": [
     "bake/cave_shell/field.py",
     "bake/cave_shell/mesh.py",
-    "bake/cave_shell/shell_members.py"
+    "bake/cave_shell/shell_members.py",
+    "bake/side_pieces/side_pieces.py",
+    "bake/ways/ground_passage.py",
+    "bake/ways/land_ways.py"
    ],
    "mirrors": [],
    "forbid": [],

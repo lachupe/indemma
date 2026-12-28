@@ -228,6 +228,13 @@ func abutment_opening_rule() -> void:
 	check(icon.has_meta(CaveMouth.WATER) and icon.has_meta(CaveMouth.KNOB) and labelled(icon, BankMouth.LEDGE).is_empty() \
 		and labelled(icon, "Knob").is_empty(), "The abutment's opening is stood at the water (knob_on_land()) and draws no rock at the waterline")
 	icon.free()
+	var river := PortalIcon.new()
+	root.add_child(river)
+	CaveMouth.build_abutment_opening(river, BridgeAbutment.DEPTH, Vector2(8.0, 4.4))
+	var wide: MeshInstance3D = labelled(river, "Opening")[0]
+	var hole: AABB = wide.transform * wide.mesh.get_aabb()
+	check(absf(hole.size.x - 8.0) < 0.1 and absf(hole.end.y - 4.4) < 0.1, "A river's opening is as wide and high as its way is cut: %s" % hole)
+	river.free()
 
 func bridge_leaves_the_way_open() -> void:
 	var sill: float = -Grid.LEVEL_HEIGHT
@@ -695,7 +702,7 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 					bad.append("%s: %s decided, %s drawn (its mark %s)" % [key, look, drawn, marked])
 				if drawn == CaveMouth.ABUTMENT:
 					var front: float = float(icon.get_meta("mouth_front", NAN))
-					var face: float = BridgeFace.over(map, id, CaveMouth.ABUT_OPENING)
+					var face: float = BridgeFace.over(map, id, CaveMouth.abutment_size(map, id, str(way["dir"])))
 					print("Way out in a bridge's end: %s, face %.2f in, drawn %.2f" % [key, face, front])
 					if not absf(front - face) < 0.01:
 						bad.append("%s: the opening stands %.2f in from the bank, its bridge's face %.2f" % [key, front, face])
