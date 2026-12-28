@@ -10514,7 +10514,7 @@
   },
   {
    "id": "side.way",
-   "sees": "which way the face on a closed side of a room goes, up or down (a cliff rising beyond the side, or a drop): for a reading's blocked row, a hand cliff line and every cliff of the feature catalogue (its drops and clefts go down), the sense of the sides reading of the room's current text where its rows for that side there or in the next room agree on one, else the words of the quote and its sentence, where a phrase that names a drop outranks them unless the sentence says it of another side; a hand line outranks a reading and a hand line that states a way keeps it; the catalogue keeps the map's own height between a climb's two rooms over both; death steps, stated rises and terrain masses say their own",
+   "sees": "which way the face on a closed side of a room goes, up or down (a cliff rising beyond the side, or a drop): for a reading's blocked row, a reading's rises row on its side or on the whole room's sides, a hand cliff line and every cliff of the feature catalogue (its drops and clefts go down), the sense of the sides reading of the room's current text where its rows for that side there or in the next room agree on one, else the words of the quote and its sentence, where a phrase that names a drop outranks them unless the sentence says it of another side; a sentence that ends on every side but this one (all directions but north) is not read; a hand line outranks a reading and a hand line that states a way keeps it; the catalogue keeps the map's own height between a climb's two rooms over both; a rises row keeps its grade where the sides reading has no sense; death steps and terrain masses say their own",
    "stage": "5 bake Python (the planes stage)",
    "owner": "bake/side_plan/side_facts.py:facts_for_map",
    "record": "data/world/heights.json side_facts",
@@ -10529,7 +10529,8 @@
    "forbid": [],
    "guards": [
     "tests/test_side_way.py",
-    "tests/test_feature_way.py"
+    "tests/test_feature_way.py",
+    "tests/test_rises_way.py"
    ],
    "drawn_check": "bake/shape_checks.py side_facts_final() (on the drawn final land, whether the ground past each probed side fact stands over or under the floor as its way says, not whether the way is right; it reports, it does not fail)",
    "ticket": "FIX.1940",
@@ -21666,6 +21667,26 @@
    ],
    "drawn_check": "tests/crest_ground_smoke.gd",
    "ticket": "FIX.2018",
+   "state": "settled"
+  },
+  {
+   "id": "side.step",
+   "sees": "which room a side is measured to where two rooms lie across it, and so its step, its upright face and whether the floors join: the one the way through it leads to (this room's exit, else a one-way coming in), else the one that stands at the side",
+   "stage": "3 layout",
+   "owner": "bake/layout_py/map_elevation.py:across",
+   "record": "",
+   "readers": [
+    "bake/layout_py/ground_records.py",
+    "bake/layout_py/map_presentation.py",
+    "bake/layout_py/face_depth.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_layout_ground.py"
+   ],
+   "drawn_check": "tests/face_opening_smoke.gd (no upright face of a room beside stands in the doorway of a way that crosses it)",
+   "ticket": "FIX.2005",
    "state": "settled"
   }
  ],
