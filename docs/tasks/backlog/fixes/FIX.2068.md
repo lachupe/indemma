@@ -3,7 +3,6 @@ id: "FIX.2068"
 kind: "fix"
 status: "needs-verification"
 priority: "P1"
-track: "Hardening"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
@@ -17,6 +16,7 @@ landed: "indemma-libs:520ba7a 2026-12-28"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "indemma-libs:060414f8ed", "verdict": "land", "check": ["indemma-libs:TestRoomContents", "indemma-libs:TestMumeCore"], "remaining": "not yet built into a release binary/MMapper bump; not verified live ('flickers and diminishes into ashes' from a player story); no visual capture; LOW two-campfire removeOne() mismatch", "source": "<storage>/reviews-1227/review-campfire-libs.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "indemma-libs:520ba7a 2026-12-28"}
 stage: "shots"
 stage_note: "Missing to close: the rest of the work: not yet built into a release binary/MMapper bump; not verified live ('flickers and diminishes into ashes' from a player story); no visual capture; LOW two-campfire removeOne() mismatch; a review of what landed (it judged indemma-libs:060414f8ed, the work is indemma-libs:520ba7a); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 A campfire made, seen on entry and burnt out is drawn and removed with the room lines"
+track: "Bugfixing"
 ---
 
 # FIX.2068 — A campfire a player makes is not seen in the room
