@@ -36,3 +36,7 @@ Replay the scenario above with captured or synthetic events. Verify repeated upd
 ## Handoff / resume
 
 Deferred 2026-12-28. No implementation or live verification yet.
+
+## Approved standalone HUD change
+
+User “Place mood (and i gues salertness) and spell casting on top of the panel, right below variables then. space them properly” and “Yes, do this a stand alone improvement. The rest goes into tickets”. Only this ticket active. Keep other statistics work deferred.
