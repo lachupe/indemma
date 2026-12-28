@@ -59,14 +59,6 @@
 			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Closet, \"Three framed paintings adorn a dark-stained wood wall\": from the words of its building, our choice for this room. Undo: drop this line (spec small-places-walls-1228)."
 		},
 		{
-			"room": "map:1389",
-			"frame": "",
-			"fields": {
-				"wall_kit": "finish_gapped_board"
-			},
-			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the room's own words. Undo: drop this line (spec small-places-walls-1228)."
-		},
-		{
 			"room": "map:18120",
 			"frame": "",
 			"fields": {

@@ -420,9 +420,6 @@
 			"masonry": "worked",
 			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The murals continue depicting battles and other occasions from the distant past\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
-		"mm:1389": {
-			"wall_kit": "finish_gapped_board"
-		},
 		"mm:14222": {
 			"local": {"at": [324.0, -227.8125, 0.0], "evidence": "FEAT.776 room scale: its words: \"A small dugout lies nestled deep inside the mountain\". today x 323.5 y -228.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, gaping-mountain-chamber)", "origin": "hand", "space": "space:gaping-mountain-chamber", "was": [324.0, -228.0, 0.0]},
 			"size": {"cells": [0.625, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, gaping-mountain-chamber)", "in": "local", "origin": "hand"}
