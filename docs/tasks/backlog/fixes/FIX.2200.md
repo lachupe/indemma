@@ -12,36 +12,23 @@ verification: {}
 # FIX.2200 — Give Rivendell Observatory visible arched supports from the valley
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User, 28 December 2026, “Yes, please. Have the workers improve the supports under the dome. May be some arches between the columns? It still looks like it is flying from the valley.”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Follow ADR 0548 and ADR 0171. Preserve room layout and walking routes.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Show connected bearing from the Observatory through arched supports from the valley. Keep both stair openings, the painted entrance plaque and routes clear.
+- Inspect the entrance from the descent at 7995 in clear daylight.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Check springing, headroom and stairs. Check against storage/topics/rivendell-final-1228/entry-x on Arch.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The previous preview showed a thinly supported upper room and extensive bare hillside from the descent.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+House kit Rivendell. Based on fix/rv-light-28.
