@@ -16,7 +16,8 @@ The user on December 28 requested “Once the bake lands, go over the screenshot
 
 ## Acceptance
 
-In room 31 torches clear both the dwarf relief and the piers. Keep the seven shelves in 70 and the paths clear.
+- In room 31 torches clear both the dwarf relief and the piers.
+- Keep the seven shelves in 70 and the paths clear.
 
 ## Validation
 
