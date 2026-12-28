@@ -62,3 +62,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 28 Dec: dry run (4f938902f3 on daf6dd7438): 24 sides gain a lining, none lost, T0 T1 T3 T7 to T12 at 0. Rulings: a side whose twin on the same spot has a real way stays unlined (7992, 17500, 1697); a way wholly a storey above gets none; 96475 north is another class (hall side a face step over its neighbour), to be counted and ticketed. Next: squash onto fix/bugfixing-laptop-1227m, one-step 7s trial pictures before and after on the rented machine, then the gate. For the next bake (7s, 8c, 8ce, 8t).
+
+## Decisions and evidence
+
+28 Dec: waits for the next planned bake (7s). Branch fix/2070-inner-lining-1228 @ 1663e19d85, 87 linings on 24 sides, state and open points in storage/topics/bugfixing-1224b/2070-findings.md (bright window at 119462 north, corner posts proud on 10 sides, test_side_small red).
