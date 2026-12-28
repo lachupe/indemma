@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Hardening"
 ---
 
 # FIX.2221 — Outer kit homes lose their model when a bake changes their way: nothing keeps homes.json in step
