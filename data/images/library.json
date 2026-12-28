@@ -35874,7 +35874,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-fish-counter",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2bc3a-aaac-7790-92cc-59ee5b8a3765",
+     "credits": 15,
+     "at": "2026-12-28 11:38"
+    }
+   ],
    "task": "70f19e31-4d81-4e5b-9e76-1d1bd708dfb6",
    "credits": 10.0,
    "kept_at": [
@@ -35898,7 +35908,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-pipe-cabinet",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2bc3c-885f-72a7-91c4-7114dc8af070",
+     "credits": 15,
+     "at": "2026-12-28 11:40"
+    }
+   ],
    "task": "0306c9cc-1ece-482a-8d61-6d4d654a436a",
    "credits": 10.0,
    "kept_at": [
