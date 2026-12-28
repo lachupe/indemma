@@ -141,6 +141,13 @@ SPACE_VALUES = {
 
 
 class PatchChecks(unittest.TestCase):
+    def test_only_vertical_exits_accept_a_width_and_run_in_metres(self):
+        for direction in ("exit:up", "exit:down"):
+            self.assertTrue(oc.valid_places({direction: {"at": [-2.35, 4.3], "facing": 180, "size": [2.2, 5.6]}}))
+            for bad in ([2], [2, 3, 4], [0, 3], [3, -1], [1, 17], [True, 4], [2, "3"], "2x3", None):
+                self.assertFalse(oc.valid_places({direction: {"size": bad}}), bad)
+        self.assertFalse(oc.valid_places({"baked:x#0": {"size": [2, 3]}}))
+
     def test_a_front_stands_over_its_line_only_by_a_sized_front_and_a_real_distance(self):
         for said in ({"over_line": 4.0}, {"size": [0.5, 0.25], "over_line": 0.0}, {"size": [0.5, 0.25], "over_line": "4"}):
             self.assertFalse(oc.valid_portals({"front": said}), said)

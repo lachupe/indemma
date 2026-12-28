@@ -19,6 +19,11 @@ func room(id: String, terrain: String, name: String, description: String, positi
 	return entry
 
 func run() -> void:
+	for end: String in ["exit:up", "exit:down"]:
+		check(OverlaySchema.valid_value("places", {end: {"at": [-3.0, 4.3], "facing": 180.0, "size": [2.4, 5.6]}}), "A stair can specify its width and run")
+		for invalid: Variant in [[2], [2, 3, 4], [0, 3], [3, -1], [1, 17], [true, 4], [2, "3"], "2x3", null]:
+			check(not OverlaySchema.valid_value("places", {end: {"size": invalid}}), "Bad stair dimensions are refused")
+	check(not OverlaySchema.valid_value("places", {"baked:x#0": {"size": [2, 3]}}), "Only vertical exits accept flight dimensions")
 	WayRules.use_rules(true)
 	synthetic_checks()
 	well_checks()
