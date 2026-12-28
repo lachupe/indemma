@@ -30,6 +30,14 @@ func check_one_layer(icon: PortalIcon, what: String) -> void:
 	icon.set_faded(true)
 	for piece: MeshInstance3D in icon.pieces:
 		var seen: Material = piece.material_override
+		if piece.mesh.has_meta(Palette.CANOPY_CUTOUT):
+			var veil := seen as ShaderMaterial
+			var solid := piece.get_meta("opaque_material") as ShaderMaterial
+			check(veil != null and veil.shader == Palette.LEAF_CARDS_SHADER and veil.next_pass == null, "Faded foliage keeps its two-sided mask without a solid depth rectangle")
+			if veil != null and solid != null:
+				check(veil != solid and is_equal_approx(float(veil.get_shader_parameter("veil")), 1.0 - PortalIcon.FADE_OPACITY), "Only the veiled copy thins the foliage")
+				check(veil.get_shader_parameter("alpha_cut") == solid.get_shader_parameter("alpha_cut"), "The leaf mask stays intact")
+			continue
 		var depth := seen.next_pass as BaseMaterial3D
 		check(depth != null and depth.depth_draw_mode == BaseMaterial3D.DEPTH_DRAW_ALWAYS and is_zero_approx(depth.albedo_color.a)
 			and depth.render_priority < seen.render_priority, "seen through, the %s of %s lays its depth unseen before its colour, so one layer shows" % [piece.name, what])
@@ -42,6 +50,32 @@ func check_one_layer(icon: PortalIcon, what: String) -> void:
 	for piece: MeshInstance3D in icon.pieces:
 		check(piece.material_override == piece.get_meta("opaque_material"), "%s is solid again after" % what)
 
+
+func check_platform_oak() -> void:
+	var before: Variant = ProjectSettings.get_setting(GraphicsWords.KIT_SETTING)
+	var stair := {WayMouth.INTO_TREE: true, WayMouth.TREE_MODEL: "tree_platform_eriador", WayMouth.TREE_PLATFORM: 7.06}
+	for kit: String in ["full", "light"]:
+		ProjectSettings.set_setting(GraphicsWords.KIT_SETTING, kit)
+		var count := 2 if kit == "full" else 1
+		var shell := PortalIcon.new()
+		root.add_child(shell)
+		check(shell.place_model(TREE, 16.0, 16.0, INF, 0.0, false, "Shell"), "The oak stands above the road")
+		check(shell.pieces.size() == count, "The %s exterior uses the selected crown" % kit)
+		var rim := PortalIcon.new()
+		root.add_child(rim)
+		check(rim.build_tree_model_rim(stair, {}), "The landing has the platform oak")
+		check(rim.pieces.size() == count, "The %s rim uses the selected crown" % kit)
+		var room := RoomTrees.model_mesh("tree_platform_eriador", 7.06)
+		check(room != null and room.get_surface_count() == count, "The %s tree room has the right surfaces" % kit)
+		for icon: PortalIcon in [shell, rim]:
+			check_one_layer(icon, kit + " oak")
+			if count == 2 and icon.pieces.size() == 2:
+				var wood: Mesh = icon.pieces[0].mesh
+				var crown: Mesh = icon.pieces[1].mesh
+				check(crown.has_meta(Palette.CANOPY_CUTOUT) and not wood.has_meta(Palette.CANOPY_CUTOUT), "Only leaves use the cutout")
+				check(FarLevels.own_levels(wood, 0).size() == 2 and FarLevels.own_levels(crown, 0).size() == 2, "Both surfaces keep two coarser levels")
+			icon.free()
+	ProjectSettings.set_setting(GraphicsWords.KIT_SETTING, before)
 
 func check_trees_and_houses() -> void:
 	for path: String in [TREE, HOUSE]:
@@ -77,6 +111,7 @@ func run() -> void:
 	layout_checks()
 	icon_checks()
 	check_trees_and_houses()
+	check_platform_oak()
 	for path: String in scratch:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	end_test(1 if failed else 0)

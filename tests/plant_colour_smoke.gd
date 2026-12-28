@@ -38,6 +38,7 @@ func run() -> void:
 	check_lean()
 	check_side_lean()
 	check_leans_by_region()
+	check_side_conifers()
 	check_pieces_are_named_right()
 	check_scattered_mallorn()
 	print("Plant colour smoke: %s" % ["FAILED" if failed else "OK"])
@@ -403,6 +404,30 @@ func check_side_lean() -> void:
 	check(RegionTint.sameness(lorien_patch, "lorien") != "", "Lorien, with no tint but a palette, is a look of its own")
 	check(same(cobble_home, Color8(100, 120, 60)), "a side cobble keeps its original instance colour")
 	draw.free()
+
+func check_side_conifers() -> void:
+	var map := MapCatalogue.new()
+	map.room_table.add({"room_id": "7", "server_id": "321", "map_position_enu": [0, 0, 0]})
+	var table := SidePieces.new()
+	table.edge_index = {"7:north|": 0, "7:south|8:north": 1, "7:west|": 2, "321:north|": 3, "7:east|": 4}
+	var stands: Array[Dictionary] = [
+		{"server": "321", "side": "north", "model": "pine"},
+		{"server": "321", "side": "south", "model": "fir"},
+		{"server": "321", "side": "east", "model": "fir"},
+		{"server": "321", "side": "west", "model": "missing"},
+		{"server": "7", "side": "north", "model": "pine"},
+	]
+	var looks: Dictionary[String, Array] = {"0": ["oak", "elm"], "2": ["pine", "fir"]}
+	var selected := SideDraw.conifers_of(map.room_table, table, looks, stands)
+	check(selected.size() == 2 and selected.get(0) == "pine" and selected.get(4) == "fir", "only known single-room sides with available models get their conifers")
+	check(SideDraw.conifers_of(map.room_table, table, {}, stands).is_empty(), "disabled tree swaps leave sides unchanged")
+	for slot: int in SideDraw.TREES.size():
+		var kind := SideDraw.TREES[slot]
+		for pick: int in [-1, 0, 1]:
+			var normal := NatureKit.trial_swap(looks, kind, pick)
+			check(SideFill.tree_for(looks, selected, 1, slot, pick) == normal, "the shared side keeps its deterministic species")
+			var expected := "pine" if kind.begins_with("tree_pine") else normal
+			check(SideFill.tree_for(looks, selected, 0, slot, pick) == expected, "only conifer slots change on a named side")
 
 func check_leans_by_region() -> void:
 	var map := MapCatalogue.new()
