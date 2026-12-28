@@ -61,11 +61,10 @@ static func blind_box(normal: Vector3, plane: Vector3, opening: Vector3, rise: f
 static func blind_rock(normal: Vector3, plane: Vector3, opening: Vector3, rise: float, tint: Color, back: float = BLIND_BACK, lift: float = 0.0, floor_in: Color = Color.TRANSPARENT) -> MeshInstance3D:
 	var through: bool = floor_in.a > 0.0
 	var box: AABB = blind_box(normal, plane, opening, rise, back, PASSAGE_UNDER if through else FACE_TOE)
-	var mesh := BoxMesh.new()
-	mesh.size = box.size
 	var node := MeshInstance3D.new()
 	node.name = "Blind"
 	var into: Vector3 = blind_into(normal, rise)
+	var mesh: PrimitiveMesh = blind_mesh(into, box.size, lift)
 	node.set_meta(BLIND, into)
 	node.mesh = mesh
 	node.position = box.get_center()
@@ -79,6 +78,19 @@ static func blind_rock(normal: Vector3, plane: Vector3, opening: Vector3, rise: 
 	SightLand.mark(node)
 	DrawReach.none(node)
 	return node
+
+static func blind_mesh(into: Vector3, size: Vector3, lift: float) -> PrimitiveMesh:
+	if lift <= 0.0:
+		var solid := BoxMesh.new()
+		solid.size = size
+		return solid
+	var front := QuadMesh.new()
+	var along_x: bool = absf(into.x) > absf(into.z)
+	front.orientation = PlaneMesh.FACE_X if along_x else PlaneMesh.FACE_Z
+	front.size = Vector2(size.z if along_x else size.x, size.y)
+	front.center_offset = -into * BLIND_THICK * 0.5
+	front.flip_faces = into.x + into.z > 0.0
+	return front
 
 static func in_piece(step: Dictionary, span: Vector2) -> Dictionary:
 	if span.y <= 0.0 or not (step.has("openings") or step.has("footing")):
