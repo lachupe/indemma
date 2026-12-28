@@ -3,7 +3,6 @@ id: "FIX.1976"
 kind: "fix"
 status: "needs-verification"
 priority: "P1"
-track: "Hardening"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
@@ -17,6 +16,7 @@ landed_work: "86eef316057f"
 review: {"reviewer": "Independent reviewer (step work and login keys)", "model": "opus", "day": "2026-12-27", "sha": "9a546e694b", "verdict": "land", "check": ["input_layer_smoke"], "remaining": "The user presses I on the login screen", "source": "subagent reports to Live session bugs, 2026-12-27: HOLD at 644f3f2228 and at b06f033647; the reviewer said the hold is met by blocking an empty command before play, with a release: check and a green gate, which 9a546e694b has", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "landed": "86eef316057f 2026-12-27"}
 stage: "live"
 stage_note: "Missing to close: the rest of the work: The user presses I on the login screen"
+track: "Bugfixing"
 ---
 
 # FIX.1976 — Play keys act on the login screen: I opens the inventory while no text field has the caret
