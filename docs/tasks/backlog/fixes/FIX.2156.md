@@ -10,12 +10,13 @@ verification: {"scenario": "Verify the painting in 1773 and the correct rock sur
 topic_plan: "self"
 fast_check: "murals_smoke"
 deep_check: "Check against the shipped map with murals_smoke and compare the affected rooms against deb2541994."
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 stage: "in-progress"
 branch: "fix/check-2156-1228"
 worktree: "mume3d-check-2156-1228"
 stage_note: "User approved 28 December. Rented checks only."
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-check-2156-1228", "branch": "fix/check-2156-1228", "started": "2026-12-28T09:58:37Z"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+review: {"reviewer": "reviewart", "model": "gpt-6.3-astra", "day": "2026-12-28", "sha": "311f866ea155", "verdict": "land", "check": ["murals_smoke"], "source": "storage/topics/alpha-checks-1228/review2156.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 ---
 
 # FIX.2156 — Wall art missing in 1773 and rock paint reaching foreground objects in 12916 and 5608
@@ -55,3 +56,14 @@ Blockers / unverified: <explicit, or none>
 ## Reproduction and acceptance
 
 Rented host, baked main deb2541994, 28 December. Logs in storage/rented/results/main-1228-091543-134399/tests. User asked “What about those 3 failing checks, have they been addressed?” Coordinator fbddba362437 requested separate tracking after nb4. Confirm against room evidence before changing behaviour. murals_smoke fails four checks. Restore or account for the painting in 1773, other-tall-crude-carved-figures in 12916 and east-temple-blue-veins in 5608. Paint on rock must leave objects in front uncoloured. Same failures on 4f55149a15. Check room readings and actual surfaces, rerun murals_smoke. The separate duplicate in 38244 is under FIX.2008.
+
+## Independent review 2026-12-28 · 311f866ea155 · reviewart
+
+- reviewer: reviewart
+- model: gpt-6.3-astra
+- day: 2026-12-28
+- sha: 311f866ea155
+- verdict: land
+- check: murals_smoke
+- source: storage/topics/alpha-checks-1228/review2156.md
+- recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
