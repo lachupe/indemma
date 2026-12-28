@@ -121,3 +121,7 @@ Plan (worktree mume3d-chasm-edges, no code yet). Where the ruler lines come from
 ## The user's answer on the edge 2026-12-28
 
 Asked: "which way should the ragged edge go? 1. Rock juts out into the drop (recommended) ... 2. The drop bites into the trail ... the path gets narrower in places". The user: "1 add / 2 ok". Read as: both ways. This replaces "only INTO the void" in the plan above; walking lines, stand points and ways keep whole rock under them.
+
+## Straight edges: state 2026-12-28
+
+Bake half done on fix/639-chasm-edges-1228: bake/cave_shell/shaft_edge.py is the one edge (juts up to 2.4 into the drop, bites up to 1.4 into the ledge), read by the field, the cut, by_void() and declared(). The six cave shell test modules pass (183 tests). Dunland built in memory: loose_edges 0 on all seven storeys; stand points at least 3.2 from the edge, no walking line nearer than 3, the way down at 60833 touches it (0.01, still on rock). Pictures: <storage>/topics/chasm-light/edges/. Left: the game half. ShaftLiner and ShaftBottom still stand on the cell line; they need the same outline from the bake (proposed: the loops a storey in the cave_shell.bin header), never a second noise. Then the review points of 5f1c6f1771, the facts row, bake/tools/cave_shell_census.py (three reads of open_over()), one review, a world bake.
