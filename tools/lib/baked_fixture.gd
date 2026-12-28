@@ -136,8 +136,8 @@ static func world(map_path: String, layers: Array[String], edited_overlay: Strin
 	for layer: String in layers:
 		hashing.update(("\n%s %s" % [layer, _stamp(layer)]).to_utf8_buffer())
 	var folder: String = OS.get_user_data_dir().path_join(CACHE).path_join("world-" + hashing.finish().hex_encode())
-	var held: bool = _whole_world(folder)
-	var why: String = cached(folder, _whole_world, func(making: String) -> String: return bake(map_path, edited_overlay, making, layers))
+	var held: bool = whole_world(folder)
+	var why: String = cached(folder, whole_world, func(making: String) -> String: return bake(map_path, edited_overlay, making, layers))
 	if not why.is_empty():
 		return {"error": why}
 	if held:
@@ -184,7 +184,7 @@ static func _say_left_out(folder: String) -> void:
 		print(FileAccess.get_file_as_string(path).strip_edges())
 
 
-static func _whole_world(folder: String) -> bool:
+static func whole_world(folder: String) -> bool:
 	return FileAccess.file_exists(OverlayCompiled.path_in(folder)) and FileAccess.file_exists(BakedLayout.path_in(folder)) \
 		and WorldPack.exists(folder.path_join(BakedEdges.NAME)) and WayRecords.present(folder)
 

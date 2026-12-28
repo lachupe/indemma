@@ -62,7 +62,7 @@ static func made(text: String = rooms_text()) -> Dictionary:
 	var whole: Dictionary = {"map": folder.path_join("map"), "bake": folder.path_join("bake"),
 		"hand": folder.path_join("hand.json")}
 	var finished: Callable = func(at: String) -> bool:
-		return FileAccess.file_exists(at.path_join("hand.json")) and BakedFixture._whole_world(at.path_join("bake"))
+		return FileAccess.file_exists(at.path_join("hand.json")) and BakedFixture.whole_world(at.path_join("bake"))
 	if finished.call(folder):
 		return whole
 	var making: String = folder + "-%d" % OS.get_process_id()

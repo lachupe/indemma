@@ -40,15 +40,16 @@ func _check_failed_run() -> void:
 	DirAccess.make_dir_recursive_absolute(test_path("run-cache"))
 	var folder: String = test_path("run-cache").path_join("key")
 	var done: Callable = func(at: String) -> bool: return FileAccess.file_exists(at.path_join("table.json"))
+	var missing: String = test_path("no-such-map.json")
 	var failing: Callable = func(making: String) -> String:
 		_write_text(making.path_join("table.json"), "half")
-		return BakedFixture.python(BakedFixture.ROOMS_STEP, ["--in=" + ProjectSettings.globalize_path(test_path("no-such-map.json")),
+		return BakedFixture.python(BakedFixture.ROOMS_STEP, ["--in=" + ProjectSettings.globalize_path(missing),
 			"--out=" + ProjectSettings.globalize_path(making.path_join("out.json"))])
 	var good: Callable = func(making: String) -> String:
 		_write_text(making.path_join("table.json"), "whole")
 		return ""
 	var why: String = BakedFixture.cached(folder, done, failing)
-	check(why.contains("FileNotFoundError") and why.contains("no-such-map.json"), "a failed run tells Python's own error: %s" % why)
+	check(why.contains("FileNotFoundError") and why.contains(missing.get_file()), "a failed run tells Python's own error: %s" % why)
 	check(DirAccess.get_directories_at(test_path("run-cache")).is_empty(), "and nothing of it is kept")
 	check_eq(BakedFixture.cached(folder, done, good), "", "a later good run with the same key works")
 	check_eq(FileAccess.get_file_as_string(folder.path_join("table.json")), "whole", "and its output is what is kept")
