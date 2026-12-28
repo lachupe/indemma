@@ -90,3 +90,7 @@ Client half merged into fix/bugfixing-joint-1227t @ faf565d717f0b0b324fc90108e8a
 - remaining: after the bake: under_ways in the header equals the 6 sides of 2030-findings.md, no foot course in those mouths, pictures of 101438 and 37854 n
 - source: storage/topics/bugfixing-1224b/review-independent-76.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+- 2026-12-28, pictures of main 6bd69ee953 (baked), looked at by the Bugfixing main session: does NOT hold at 37854 north: two orange rectangles in a smeared piece of wall (storage/rented/results/probe-look-nb4-1228-1228-075758-3343818/pics/2030_37854n.png). 101438 and 120176 are fine. Back in work.
