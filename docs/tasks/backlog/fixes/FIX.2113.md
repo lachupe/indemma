@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The ivy stands on the white structure on the baked map"}
+topic_plan: "self"
+fast_check: "the new regression test"
+deep_check: "landing gate"
 ---
 
 # FIX.2113 — Rivendell pavilion ivy does not mount on the white structure after the nb3 bake (test_rivendell_interiors, red on main)
