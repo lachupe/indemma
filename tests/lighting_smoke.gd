@@ -780,12 +780,31 @@ func window_light_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay
 		check(float(soft["sun"]) <= float(sunlit["sun"]) and bool(sunlit["seen"]) and not bool(soft["seen"]),
 			"window light: no more sun than a sunlit room, and the sight of the outside stays the sunlit room's (instanced %s): %s against %s" % [
 				instanced, soft, sunlit])
+	stated_daylight_checks(lighting, catalogue, overlay, windowed)
 	lighting.hours["daylight"] = 0.0
 	var night: Dictionary = window_light(lighting, catalogue, overlay, "3")
 	var dusk: Dictionary = window_light(lighting, catalogue, overlay, "3", true, false)
 	check(is_equal_approx(float(night["ambient"]), float(dusk["ambient"])) and night["colour"] == dusk["colour"],
 		"window light: none by night: %s against %s" % [night["ambient"], dusk["ambient"]])
+	for room: String in ["61", "63"]:
+		var stated: Dictionary = window_light(lighting, catalogue, overlay, room)
+		check(is_equal_approx(float(stated["ambient"]), float(dusk["ambient"])) and stated["colour"] == dusk["colour"],
+			"stated daylight: nothing by night in room %s: %s against %s" % [room, stated["ambient"], dusk["ambient"]])
 	lighting.hours["daylight"] = day
+
+
+func stated_daylight_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay, windowed: Dictionary) -> void:
+	var shared_closed: Dictionary = window_light(lighting, catalogue, overlay, "3", false, false)
+	for stated_by: Array in [["61", "words that tell of daylight"], ["63", "no roof"]]:
+		for seen: bool in [false, true]:
+			var stated: Dictionary = window_light(lighting, catalogue, overlay, stated_by[0], true, seen)
+			check(float(stated["ambient"]) >= float(windowed["ambient"]) - 0.0001,
+				"stated daylight: a room with %s is no darker than a silent room with a window (window %s): %s against %s" % [
+					stated_by[1], seen, stated["ambient"], windowed["ambient"]])
+		var shared: Dictionary = window_light(lighting, catalogue, overlay, stated_by[0], false, false)
+		check(is_equal_approx(float(shared["ambient"]), float(shared_closed["ambient"])),
+			"stated daylight: the shared world keeps the roofed fill in a room with %s: %s against %s" % [
+				stated_by[1], shared["ambient"], shared_closed["ambient"]])
 
 
 func house_walk_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:

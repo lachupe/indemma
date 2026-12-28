@@ -511,7 +511,7 @@
   },
   {
    "id": "room.daylight",
-   "sees": "whether a roofed room has daylight of its own, whatever ways are known: its words' verdict on its light (daylight, or dim, dappled, dark), where they say nothing its open roof (gone, half, holed), else the soft daylight of a visible window (room.visible_window), never in a DARK room",
+   "sees": "whether a roofed room has daylight of its own, whatever ways are known: its words' verdict on its light (daylight, or dim, dappled, dark), where they say nothing its open roof (gone, half, holed), else the soft daylight of a visible window (room.visible_window), never in a DARK room; in an instanced frame every room with daylight, from words, roof or window, is by day at least as light as a window makes it",
    "stage": "game runtime",
    "owner": "src/runtime/render/map_lighting.gd:own_daylight",
    "record": "data/overlays/readings_light.json rooms.daylight, baked into data/world/rooms.json.gz look.daylight",
