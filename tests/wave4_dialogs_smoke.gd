@@ -546,7 +546,7 @@ func check_window_link() -> void:
 	link.feed([[Protocol.MMAPPER_VIEW_TEXT, {"title": "Local post", "text": "Second letter."}]])
 	check(link.sent.back() == "view 26" and not room.visible and state.room_docs.size() == 2,
 		"an external viewer response is stored without reopening a dismissed board")
-	check_toolbox(app, dialogs, link)
+	await check_toolbox(app, dialogs, link)
 	await check_questions_in_turn(app, dialogs, link)
 	dialogs.open_intel("track")
 	dialogs.skill_intel.track_room_button.pressed.emit()
