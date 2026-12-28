@@ -53,3 +53,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+28 Dec: built and tested (red then green, worker's rented runs), pictures accepted by Bugfixing (874-sheet-1.png, 875-876-sheet-1.png). It is what the user ordered, so it lands without a further look (the user, 28 Dec: "No time for screenshots and complete proof"). With the reviewer (124).
