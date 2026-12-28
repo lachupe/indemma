@@ -151,7 +151,7 @@ def wall(x, z, way, lean=None):
     return at
 
 
-def courses(mesh, frame, start, end, low, high, rise, long, tone, holes=(), closed=False, deep=0.04, proud=0.05, joint=0.02, keep=0.4, unit=1.0, surface="body", top=None, lost=0.0):
+def courses(mesh, frame, start, end, low, high, rise, long, tone, holes=(), closed=False, deep=0.04, proud=0.05, joint=0.02, unit=1.0, surface="body", top=None, lost=0.0):
     rng, count = mesh.rng, max(1, round((high - low) / rise))
     step, y = (high - low) / count, low
     for row in range(count):
@@ -166,17 +166,16 @@ def courses(mesh, frame, start, end, low, high, rise, long, tone, holes=(), clos
             for p, q in spans:
                 fallen = (top is not None and y + step * 0.6 > top((p + q) / 2)) or (lost > 0.0 and rng.random() < lost)
                 if (q - p) * unit > 0.14 and not fallen:
-                    level = MIDDLE if rng.random() < keep else FINE
-                    mesh.block(frame, (p + joint / unit, q - joint / unit), (y + joint, y + step - joint), (-deep, proud * rng.uniform(0.6, 1.2)), tone(rng), surface, level, 0.012 / unit if unit == 1.0 else 0.006)
+                    mesh.block(frame, (p + joint / unit, q - joint / unit), (y + joint, y + step - joint), (-deep, proud * rng.uniform(0.6, 1.2)), tone(rng), surface, MIDDLE, 0.012 / unit if unit == 1.0 else 0.006)
         y += step
 
 
 def white_or_grey(rng):
-    return grey(rng.uniform(0.9, 1.0)) if rng.random() < 0.62 else grey(rng.uniform(0.6, 0.76), 0.015)
+    return grey(rng.uniform(0.9, 1.0)) if rng.random() < 0.62 else grey(rng.uniform(0.4, 0.58), 0.015)
 
 
 def white_and_grey_far(rng):
-    return grey(rng.uniform(0.84, 0.94)) if rng.random() < 0.62 else grey(rng.uniform(0.66, 0.76), 0.015)
+    return grey(rng.uniform(0.84, 0.94)) if rng.random() < 0.62 else grey(rng.uniform(0.46, 0.6), 0.015)
 
 
 def hard_grey(rng):
@@ -198,7 +197,7 @@ def white_tower(shape):
     slits = [(math.radians(angle), y) for angle, y in shape["slits"]]
     holes += [(s + way - 0.09, s + way + 0.09, y - 0.12, y + 1.42) for s, y in slits for way in (0.0, math.tau)]
     base = drum(foot + 0.12, foot + 0.1, 0.8)
-    courses(mesh, base, 0.0, math.tau, 0.0, 0.8, 0.8, 1.5 / foot, lambda r: grey(r.uniform(0.62, 0.8), 0.015), holes, True, deep=0.16, proud=0.1, keep=0.8, unit=foot)
+    courses(mesh, base, 0.0, math.tau, 0.0, 0.8, 0.8, 1.5 / foot, lambda r: grey(r.uniform(0.62, 0.8), 0.015), holes, True, deep=0.16, proud=0.1, unit=foot)
     courses(mesh, skin, 0.0, math.tau, 0.8, deck - 0.6, 0.7, 1.25 / foot, white_or_grey, holes, True, proud=0.08, unit=foot)
     openings(mesh, skin, turn, spread, window["sill"], window["sill"] + window["tall"], foot, True)
     for s, y in slits:
@@ -212,7 +211,7 @@ def white_tower(shape):
     breast = high - 0.85
     mesh.turned([(crown - 0.76, deck + 0.2), (crown - 0.36, deck + 0.2), (crown - 0.36, breast), (crown - 0.76, breast)], hard_grey, "trim")
     rim = drum(crown - 0.36, crown - 0.36, high)
-    courses(mesh, rim, 0.0, math.tau, deck + 0.24, breast, 0.48, 0.95 / crown, hard_grey, (), True, proud=0.07, keep=0.35, unit=crown, surface="trim")
+    courses(mesh, rim, 0.0, math.tau, deck + 0.24, breast, 0.48, 0.95 / crown, hard_grey, (), True, proud=0.07, unit=crown, surface="trim")
     for i in range(14):
         s, wide = math.tau * (i + 0.5) / 14, 0.14
         mesh.block(rim, (s - wide, s + wide), (breast - 0.02, high - 0.12), (-0.38, 0.05), hard_grey(rng), "trim", CORE)
@@ -314,22 +313,22 @@ def isengard_guardtower(shape):
     x0, x1, _, _ = house
     mesh.layers(house, 0.0, eave, 1.2, dark_far)
     for frame, half in faces_of(house):
-        courses(mesh, frame, -half + 0.25, half - 0.25, 0.5, eave, 0.58, 1.05, dark_stone, proud=0.035, joint=0.012, keep=0.35)
-        courses(mesh, frame, -half - 0.03, half + 0.03, 0.0, 0.5, 0.5, 1.4, lambda r: grey(r.uniform(0.66, 0.82), 0.012), proud=0.08, joint=0.012, keep=0.8)
+        courses(mesh, frame, -half + 0.25, half - 0.25, 0.5, eave, 0.58, 1.05, dark_stone, proud=0.035, joint=0.012)
+        courses(mesh, frame, -half - 0.03, half + 0.03, 0.0, 0.5, 0.5, 1.4, lambda r: grey(r.uniform(0.66, 0.82), 0.012), proud=0.08, joint=0.012)
     corner_stones(mesh, house, 0.5, eave, 0.58, 0.62)
     ledge(mesh, house, eave, eave + 0.2, 0.06, 0.9)
     a0, a1, b0, b1 = tower
     slope(mesh, (a1, x1 + 0.06), (b0, b1), eave + 0.2, 0.95)
     mesh.layers(tower, eave, sill - 0.1, 1.2, dark_far)
     for frame, half in faces_of(tower):
-        courses(mesh, frame, -half + 0.2, half - 0.2, eave + 0.2, sill - 0.2, 0.56, 1.0, dark_stone, proud=0.035, joint=0.012, keep=0.35)
+        courses(mesh, frame, -half + 0.2, half - 0.2, eave + 0.2, sill - 0.2, 0.56, 1.0, dark_stone, proud=0.035, joint=0.012)
     corner_stones(mesh, tower, eave + 0.2, sill - 0.2, 0.56, 0.55)
     ledge(mesh, tower, sill - 0.2, sill, 0.09, 0.95)
     mesh.box((a0 + 0.1, sill, b0 + 0.1), (a1 - 0.1, sill + 0.05, b1 - 0.1), grey(0.8), "accent", CORE)
     lantern(mesh, tower, sill, head, light["wide"])
     mesh.box((a0, head, b0), (a1, head + 0.4, b1), grey(0.84), "body", CORE)
     for frame, half in faces_of(tower):
-        courses(mesh, frame, -half, half, head + 0.12, head + 0.4, 0.28, 0.9, dark_stone, proud=0.04, joint=0.012, keep=0.5)
+        courses(mesh, frame, -half, half, head + 0.12, head + 0.4, 0.28, 0.9, dark_stone, proud=0.04, joint=0.012)
     ledge(mesh, tower, head + 0.4, head + 0.6, 0.12, 0.95)
     points = [(x, head + 0.6, z) for x, z in ((a0, b0), (a1, b0), (a1, b1), (a0, b1))]
     x, z = (a0 + a1) / 2, (b0 + b1) / 2
@@ -362,7 +361,7 @@ def lantern(mesh, tower, sill, head, wide):
     half = wide / 2
     for frame, reach in faces_of(tower):
         for a, b in ((-reach, -half - 0.16), (half + 0.16, reach)):
-            courses(mesh, frame, a, b, sill, head - 0.14, 0.5, 0.6, dark_stone, proud=0.035, joint=0.012, keep=0.5)
+            courses(mesh, frame, a, b, sill, head - 0.14, 0.5, 0.6, dark_stone, proud=0.035, joint=0.012)
         for a, b in ((-half - 0.16, -half + 0.012), (half - 0.012, half + 0.16)):
             mesh.block(frame, (a, b), (sill, head), (-0.3, 0.08), grey(0.96), "trim", MIDDLE)
         mesh.block(frame, (-half - 0.2, half + 0.2), (head - 0.14, head + 0.1), (-0.3, 0.1), grey(0.96), "trim", MIDDLE)
@@ -399,7 +398,7 @@ def dark_tower(shape):
     front = door["wide"] / 2 + 0.75
     for i, (frame, _) in enumerate(faces_of(body, lambda y: batter * (1.0 - y / foot))):
         holes = [(-front, front, 0.0, foot)] if i == 0 else []
-        courses(mesh, frame, -half - batter * 0.4, half + batter * 0.4, 0.0, foot, 0.68, 1.35, lambda r: grey(r.uniform(0.6, 0.84), 0.012), holes, proud=0.09, keep=0.6, lost=0.03)
+        courses(mesh, frame, -half - batter * 0.4, half + batter * 0.4, 0.0, foot, 0.68, 1.35, lambda r: grey(r.uniform(0.6, 0.84), 0.012), holes, proud=0.09, lost=0.03)
     for i, (frame, _) in enumerate(faces_of(body)):
         def broken(s, i=i):
             along = {0: s + half, 2: half - s}.get(i, half * 2)
@@ -408,7 +407,7 @@ def dark_tower(shape):
         holes += [(-light["wide"] / 2 - 0.26, light["wide"] / 2 + 0.26, light["sill"] - 0.2, light["sill"] + light["tall"] + 0.3)]
         if i == 0:
             holes.append((-front, front, 0.0, door["tall"] + 0.85))
-        courses(mesh, frame, -half + 0.5, half - 0.5, foot, deck, 0.6, 1.15, slate_grey, holes, proud=0.07, joint=0.018, keep=0.4, top=broken, lost=0.05)
+        courses(mesh, frame, -half + 0.5, half - 0.5, foot, deck, 0.6, 1.15, slate_grey, holes, proud=0.07, joint=0.018, top=broken, lost=0.05)
         for at in slit["at"]:
             hollow(mesh, frame, at, slit["wide"] / 2, slit["sill"], slit["sill"] + slit["tall"], 0.12, FINE)
         hollow(mesh, frame, 0.0, light["wide"] / 2, light["sill"], light["sill"] + light["tall"], 0.24, MIDDLE)
@@ -465,7 +464,7 @@ def turret(mesh, x, z, top, half, inner):
     for (frame, reach), edge, within in zip(faces_of(box), crest, hidden, strict=True):
         if within and top - inner < 0.6:
             continue
-        courses(mesh, frame, -reach - 0.05, reach + 0.05, inner if within else 0.0, top, 0.62, 0.95, slate_grey, proud=0.075, joint=0.018, keep=0.5, lost=0.03,
+        courses(mesh, frame, -reach - 0.05, reach + 0.05, inner if within else 0.0, top, 0.62, 0.95, slate_grey, proud=0.075, joint=0.018, lost=0.03,
                 top=lambda s, edge=edge, reach=reach: edge((s + reach) / (2 * reach)))
     for sx in (-1, 1):
         for sz in (-1, 1):
