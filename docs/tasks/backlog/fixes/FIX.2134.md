@@ -10,6 +10,8 @@ verification: {"scenario": "Exercise TestItemLines and TestCommandRunner against
 topic_plan: "self"
 fast_check: "TestItemLines"
 deep_check: "TestCommandRunner"
+implementers: ["codex-inventory"]
+review: {"reviewer": "reviewhighbags", "model": "Codex high", "day": "2026-12-28", "sha": "indemma-libs:7286c77", "verdict": "land", "check": ["indemma-libs:TestItemLines"], "source": "storage/readings/indemma-info/bags2.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 ---
 
 # FIX.2134 — Recognise missed equipment changes without mistaking campfire or container actions for gear
@@ -34,3 +36,14 @@ Use existing MMapper packages and Indemma session readers. Evidence in storage/r
 ## Handoff / resume
 
 Review and gate the combined client and core branches before landing.
+
+## Independent review 2026-12-28 · indemma-libs:7286c77 · reviewhighbags
+
+- reviewer: reviewhighbags
+- model: Codex high
+- day: 2026-12-28
+- sha: indemma-libs:7286c77
+- verdict: land
+- check: indemma-libs:TestItemLines
+- source: storage/readings/indemma-info/bags2.md
+- recorded_by: 01a2b54e-b36a-7660-93ef-dec2dde4b5f0
