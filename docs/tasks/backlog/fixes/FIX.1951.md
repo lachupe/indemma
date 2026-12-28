@@ -18,7 +18,7 @@ worktree: "fix-1951-1227"
 stage_note: "Sonnet worker, led by session Bugfixing Ten 1227"
 assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1951-1227", "branch": "fix/1951-inventory-stale-buttons-1227", "started": "2026-12-27T22:54:02Z"}
 implementers: ["Bugfixing Ten 1227", "Sonnet worker fix-1951", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-review: {"reviewer": "Opus reviewer ae327460290f42766 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "18c79aca452f", "verdict": "land", "check": ["inventory_actions_smoke"], "remaining": "the smoke has not run yet", "source": "storage/bugfixing-ten-1227/review.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
+review: {"reviewer": "Opus reviewer ae327460290f42766 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "6aa5af2f2b91", "verdict": "land", "check": ["inventory_actions_smoke"], "source": "storage/bugfixing-ten-1227/review.md, Round 3", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
 ---
 
 # FIX.1951 — InventoryWindow leaves stale Offer/Sell action buttons after selling and leaving a shop
@@ -64,4 +64,15 @@ Blockers / unverified: none
 - check: inventory_actions_smoke
 - remaining: the smoke has not run yet
 - source: storage/bugfixing-ten-1227/review.md
+- recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
+
+## Independent review 2026-12-28 · 6aa5af2f2b91 · Opus reviewer ae327460290f42766 (independent, read only)
+
+- reviewer: Opus reviewer ae327460290f42766 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 6aa5af2f2b91
+- verdict: land
+- check: inventory_actions_smoke
+- source: storage/bugfixing-ten-1227/review.md, Round 3
 - recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
