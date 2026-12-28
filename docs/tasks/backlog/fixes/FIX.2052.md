@@ -10,11 +10,12 @@ verification: {"measurement": "whole-map prop list before and after, gains and l
 topic_plan: "self"
 fast_check: "rule test of the matching or counting"
 deep_check: "landing gate"
-implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 landed: "766fea804ec2 2026-12-28"
 landed_work: "70cbfd784cc6"
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+review: {"reviewer": "fresh Opus subagent", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "6bd69ee95379", "verdict": "land", "check": ["test_reread_match.py"], "remaining": "nothing", "source": "bugfix-1226/2052-2053-review.md", "landed": "766fea804ec2 2026-12-28", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: measurement \u00b7 whole-map prop list before and after, gains and losses named"
+stage_note: "Missing to close: the rest of the work: nothing \u00b7 planned: measurement \u00b7 whole-map prop list before and after, gains and losses named"
 ---
 
 # FIX.2052 — Seven rooms draw furniture with the numbers of other items: reread answers are matched by list position
@@ -59,3 +60,15 @@ Blockers / unverified: none beyond the above.
 ## Checked after bake nb4 (2026-12-28)
 
 Picture in bugfix-1226/after-nb4-pics: 11601 has desks, a shelf and crates of their own; 14417 has no stone blocks. Open: an independent review.
+
+## Independent review 2026-12-28 · 6bd69ee95379 · fresh Opus subagent
+
+- reviewer: fresh Opus subagent
+- model: claude-opus-5-6
+- day: 2026-12-28
+- sha: 6bd69ee95379
+- verdict: land
+- check: test_reread_match.py
+- remaining: nothing
+- source: bugfix-1226/2052-2053-review.md
+- recorded_by: 9a7686a1-03f3-4834-8fb2-e72fd2753a33
