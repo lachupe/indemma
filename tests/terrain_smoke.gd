@@ -1233,9 +1233,9 @@ func run() -> void:
 	for id: String in app.catalogue.room_table.ids():
 		var cell: Vector3i = app.layout.cell_of(id)
 		if cell.z == app.layout.cell_of(app.body_view.current).z and app.layout.frame_of(id) == MapLayout.WORLD \
-				and not app.layout.deathtrap(id) and app.layout.storey_in_space(id) == 0:
+				and not app.layout.undrawn(id) and app.layout.storey_in_space(id) == 0:
 			expected_level += 1
-			if absi(cell.x - app.catalogue.room_table.coordinate(app.body_view.current).x) > 250 or absi(cell.y - app.catalogue.room_table.coordinate(app.body_view.current).y) > 250:
+			if not app.layout.deathtrap(id) and (absi(cell.x - app.catalogue.room_table.coordinate(app.body_view.current).x) > 250 or absi(cell.y - app.catalogue.room_table.coordinate(app.body_view.current).y) > 250):
 				remote_on_level = id
 	check(app.window.horizon.indices.size() == expected_level, "Every mapped room on the current level is drawn")
 	check(not remote_on_level.is_empty() and app.window.horizon.indices.has(remote_on_level), "Terrain exists beyond the former 500x500 boundary")
@@ -1254,7 +1254,7 @@ func run() -> void:
 	for id: String in app.catalogue.room_table.ids():
 		var delta: Vector3i = app.catalogue.room_table.coordinate(id) - app.catalogue.room_table.coordinate(app.body_view.current)
 		if delta.z == 0 and absi(delta.x) <= app.window.radius and absi(delta.y) <= app.window.radius \
-				and app.layout.frame_of(id) == MapLayout.WORLD and not app.layout.realised(id) and not app.layout.deathtrap(id):
+				and app.layout.frame_of(id) == MapLayout.WORLD and not app.layout.realised(id) and not app.layout.undrawn(id):
 			wanted += 1
 			if not app.window.views.has(id):
 				unbuilt.append(id)
@@ -1365,7 +1365,7 @@ func run() -> void:
 	check(app.window.horizon.multimesh != old_batch, "Level changes replace the terrain batch")
 	var other_count: int = 0
 	for id: String in app.catalogue.room_table.ids():
-		if app.layout.cell_of(id).z == app.layout.cell_of(other_level).z and app.layout.frame_of(id) == MapLayout.WORLD and not app.layout.deathtrap(id) \
+		if app.layout.cell_of(id).z == app.layout.cell_of(other_level).z and app.layout.frame_of(id) == MapLayout.WORLD and not app.layout.undrawn(id) \
 				and app.layout.storey_in_space(id) == 0:
 			other_count += 1
 	check(app.window.horizon.indices.size() == other_count, "All terrain on the destination level is included")
