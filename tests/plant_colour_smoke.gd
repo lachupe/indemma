@@ -7,6 +7,7 @@ const ROCK: String = "res://assets/props/meshy-models-1121/Boulder"
 const OWN: Color = Color(0.6, 0.62, 0.26)
 const NEAR: float = 0.002
 const OAK: String = "trees_1119_broad_oak"
+const MALLORN: String = "trees_1119_mallorn"
 const OAK_OWN: Color = Color8(109, 116, 51)
 const OAK_IN_MIRKWOOD: Color = Color8(54, 71, 46)
 const OAK_TOLERANCE: float = 5.0 / 255.0
@@ -38,6 +39,7 @@ func run() -> void:
 	check_side_lean()
 	check_leans_by_region()
 	check_pieces_are_named_right()
+	check_scattered_mallorn()
 	print("Plant colour smoke: %s" % ["FAILED" if failed else "OK"])
 	end_test(1 if failed else 0)
 
@@ -154,6 +156,20 @@ func check_light() -> void:
 	check(same(tint, Color(light, light, light)), "a plant's light is laid into its tint in ordinary country")
 	check(is_equal_approx(PlantColours.light_of(pictured(ROCK)), 1.0), "a piece that is no plant is not dimmed")
 	check(Palette.foliage(near).get_shader_parameter("tint") == tint, "a far copy keeps the plant's light")
+
+func check_scattered_mallorn() -> void:
+	var tone := RoomTone.new()
+	tone.region = "lorien"
+	var source: Mesh = TerrainDressing.mesh_for(MALLORN)
+	for deep: bool in [false, true]:
+		var look: Array = DressingLook.of(tone, MALLORN, deep, Color.WHITE)
+		check(look[DressingLook.MATERIAL] == null, "no single material covers a mallorn's bark and leaves")
+		var shown: Mesh = look[DressingLook.SHOWN]
+		check_eq(shown.get_surface_count(), source.get_surface_count(), "a scattered mallorn keeps its surfaces")
+		for surface: int in range(source.get_surface_count()):
+			var own := source.surface_get_material(surface) as StandardMaterial3D
+			var worn := shown.surface_get_material(surface) as ShaderMaterial
+			check(worn != null and worn.get_shader_parameter("source_texture") == own.albedo_texture, "%s of a scattered mallorn wears its own picture" % own.resource_name)
 
 func oak_in(region: String, patch: Dictionary) -> Color:
 	var tone := RoomTone.new()
