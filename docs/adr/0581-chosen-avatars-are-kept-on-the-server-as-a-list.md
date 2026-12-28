@@ -26,6 +26,7 @@ indemma server. If possible do it already".
 A list by hashed name needs no account and tells nobody who is online or where, which MUME's rules forbid. Proof of who owns a
 name would need MUME's help; the user accepts jokes with other people's looks. Somebody who already knows a name and
 watches the list can see the moment its avatar is first given or changed; this is accepted, once for each choice.
+The price: after somebody else claimed a name, the right avatar comes back only when its player changes it or tells the group.
 
 ## Consequences
 Replaces 0580 point 3's "no server"; the tell stays for players outside the program. The page's words changed
