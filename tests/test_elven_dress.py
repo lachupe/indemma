@@ -175,7 +175,7 @@ class ElvenDress(unittest.TestCase):
                     self.assertTrue(all(a - 1e-3 <= v <= b + 1e-3 for a, v, b in zip(low, row["size"], high, strict=True)), (room, row["key"], row["size"]))
 
     def test_dressed_houses_keep_to_their_triangles(self):
-        plain = {"roof_plane", "gable", "hip_run", "valley_run", "look_eave", "eave_corner", "verge_board", "look_window", "eave_run", "gable_light"}
+        plain = {"roof_plane", "gable", "hip_run", "valley_run", "look_eave", "eave_corner", "verge_board", "look_window", "eave_run", "gable_light", "glass_frame", "glass_pane"}
         for room, plan in places(RIVENDELL) + places(HAVENS):
             near, middle, _ = cost(plan["placements"])
             self.assertLessEqual(near, NEAR_MOST, room)
