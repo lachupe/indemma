@@ -506,23 +506,16 @@ def floor_turn(gem, ways):
 
 
 def cells_under(at, box):
-    """The other cells a floor model at `at` with half sides `box` reaches into, as (cells east, cells north) of its room's cell."""
     spans = [range(int((at[a] - box[a] + CELL / 2.0 + 1e-6) // CELL), int((at[a] + box[a] + CELL / 2.0 - 1e-6) // CELL) + 1) for a in (0, 1)]
     return [(e, n) for e in spans[0] for n in spans[1] if (e, n) != (0, 0)]
 
 
 def floor_row(row, id_of, pieces, map_rooms):
-    """The surface.json `sockets.floor` row of a `socket: floor` row of gems_hand.json: a model standing on one room's floor, at `at` [east, north]
-    units from the room's middle, in any room of the map (a cave's, an instance's, at any depth: the game stands it in that room's frame, so no
-    height is the bake's). Its rules, each a fault naming the room: R7 exactly one room, `on`, on the map, the piece's gem block; R2 the model
-    inside its room's cell, or, for a row that names the rooms it stands `over`, inside its room's and theirs; R5 each compass way out of the room
-    meets a door of the model or keeps its line clear of it (a HIDDEN way needs neither: socket_fit.stays_wall()). A model wholly to one side of
-    the room's middle is met on its near face: a door facing back along the way counts there."""
     from bake.sockets import socket_fit
     out = {"id": str(row.get("id")), "gem": row.get("gem"), "piece": row.get("piece"), "socket": "floor", "rooms": {}, "laid": False, "drawn": False,
            "fails": [], "reason": ""}
     if row.get("is_way"):
-        out["is_way"] = row["is_way"]   # the model is itself this way of its room (up or down): the game draws only the way's arrow
+        out["is_way"] = row["is_way"]
     fails = out["fails"]
     places = row.get("rooms") or {}
     for key, place in places.items():

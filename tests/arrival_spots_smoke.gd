@@ -92,4 +92,51 @@ func run() -> void:
 	for height: float in [-8.0, 0.0, 30.0]:
 		check(not StandClear.is_free(StandClear.models(river), Vector3(-16.0, height, 0.0)), "The footprint is solid at height %s" % height)
 	river.free()
+	check_model_over_rooms()
 	end_test(1 if failed else 0)
+
+func check_model_over_rooms() -> void:
+	var made := MapCatalogue.new()
+	for room: Array in [["51", Vector3i(0, -1, 0)], ["52", Vector3i(0, 0, 0)], ["53", Vector3i(1, 0, 0)]]:
+		var cell: Vector3i = room[1]
+		made.index_room({"room_id": room[0], "server_id": "", "name": room[0], "attributes": {}, "map_position_enu": [cell.x, cell.y, cell.z],
+			"fields": {"terrain": ["FIELD"]}, "exits": {}})
+	made.layout = MapLayout.new(made)
+	made.layout.take_grounds({"51": {"s": 1.0}, "52": {"s": 1.0}, "53": {"s": 1.0}})
+	made.layout.rects.centres["52"] = Vector2(0.25, 0.0)
+	var surface: WorldSurfaceScript = WorldSurfaceScript.new()
+	surface.read_sockets({"list": [], "floor": [{"id": "gem.made", "drawn": true, "rooms": {"52": "on"}, "over": ["51"],
+		"piece": "", "size": [4.0, 8.0], "at": [3.0, -10.0], "turn": 270.0, "scale": 1.0, "sink": 0.0}]})
+	made.layout.ground.land.surface = surface
+	var window := MapWindow.new()
+	window.catalogue = made
+	var views: Dictionary[String, MapRoomView] = {}
+	for id: String in ["51", "52", "53"]:
+		var view: MapRoomView = window.make_view(id, made.layout.frame_of(id))
+		window.remove_child(view)
+		root.add_child(view)
+		views[id] = view
+	var footprint := AABB(Vector3(-1.0, 0.0, 8.0), Vector3(8.0, 0.0, 4.0))
+	for id: String in ["51", "52"]:
+		var boxes: Array[AABB] = StandClear.models(views[id])
+		check(boxes.size() == 1 and Vector2(boxes[0].position.x, boxes[0].position.z).is_equal_approx(Vector2(footprint.position.x, footprint.position.z))
+			and Vector2(boxes[0].size.x, boxes[0].size.z).is_equal_approx(Vector2(footprint.size.x, footprint.size.z)),
+			"room %s holds the model's footprint where the model stands: %s" % [id, boxes])
+	var inside := Vector3(5.0, 0.0, 10.0)
+	var outside := Vector3(5.0, 0.0, 6.0)
+	var moved: Vector3 = StandClear.clear(views["51"], inside)
+	check(not moved.is_equal_approx(inside) and StandClear.is_free(StandClear.models(views["51"]), moved),
+		"in a room the model stands over, a body inside it is moved out: %s" % moved)
+	check(StandClear.clear(views["51"], outside) == outside, "a body beside the model keeps its spot")
+	check(StandClear.models(views["53"]).is_empty() and StandClear.clear(views["53"], inside) == inside, "a room not named keeps its spot")
+	var occupants := RoomOccupants.new()
+	occupants.ground_view = views["51"]
+	var no_points: Array[Vector3] = []
+	var floor_pass := RoomOccupantsFloor.FloorPass.new(occupants, no_points)
+	floor_pass.view = null
+	check(not RoomOccupantsFloor.clear_floor(occupants, inside, floor_pass), "the crowd's floor inside the model is not clear")
+	check(RoomOccupantsFloor.clear_floor(occupants, outside, floor_pass), "the crowd's floor beside it is")
+	occupants.free()
+	for id: String in views:
+		views[id].free()
+	window.free()

@@ -45,7 +45,6 @@ static func clear(view: MapRoomView, point: Vector3, stands_at: Callable = Calla
 				return at
 	return point
 
-## Whether a body standing at `point` crosses none of `boxes`.
 static func is_free(boxes: Array[AABB], point: Vector3) -> bool:
 	for box: AABB in boxes:
 		if box.position.y > -COLUMN and (box.position.y > point.y + HIGH or box.end.y < point.y + LOW or box.position.y < point.y - UNDER):

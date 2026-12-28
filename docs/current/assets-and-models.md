@@ -70,6 +70,21 @@ Project skills for working with them (`skills/models/`, linked at `.claude/skill
 | Which model names resolve to nothing (report only) | `tools/asset_names.py`: hand layers, rules and room-kinds names against pieces and things; no ceilings yet | the tool |
 | Why a hand-chosen model or an entrance does not appear (2026-11-28 evidence) | `<storage>/blocks-1128/MAPEDIT229-fable.md`, `ENTRANCES-why.md` | the coordinator |
 
+## A model on a room's own floor
+
+A `socket: floor` row of `data/overlays/gems_hand.json` stands one model on one room's floor, at `at` [east, north]
+units from the room's middle, in any room of the map, a cave's or an instance's at any depth: the game stands it in that
+room's frame, so no height is the bake's. `bake/sockets/socket_bed.py` `floor_row()` writes it into `sockets.floor` of
+`surface.json`, or faults it with the room: R7 it names exactly one room, `on`, on the map, and its piece has a gem
+block or the row a size; R2 the model lies inside its room's cell; R5 each compass way out of the room meets a door of
+the model or keeps its line clear of it (a hidden way needs neither). A model wholly to one side of the room's middle
+is met on its near face: a door facing back along the way counts there. `is_way` says the model is itself the room's
+way up or down, so the game draws only the way's arrow.
+
+A row with `over`, a list of rooms, may reach out of its cell: R2 then asks that every cell it reaches is one of those
+rooms'. In its own room and in those, no figure stands inside the model's footprint, at any height: the piece's
+`gem.solid` boxes, else its size. Only its own room draws it, and walks still cross it.
+
 ## Where the files live
 
 - **In git**: `assets/cavekit` (Kenney's Modular Cave Kit, GLB only), `assets/dungeonkit` (worked stone, the same

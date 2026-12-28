@@ -274,7 +274,6 @@ func load_ownership(folder: String) -> void:
 		if parsed is Dictionary:
 			read_sockets((parsed as Dictionary).get("sockets"))
 
-## Takes surface.json's `sockets` ({"list": [row]}): the rows drawn (sockets), by room (socket_of()).
 func read_sockets(document: Variant) -> void:
 	sockets.clear()
 	_socket_rooms.clear()
