@@ -1,3 +1,4 @@
+import json
 import os
 import sys
 import unittest
@@ -13,28 +14,49 @@ def quad(x0, x1, y0, y1, z):
     return [[[x0, y0, z], [x1, y0, z], [x1, y1, z]], [[x0, y0, z], [x1, y1, z], [x0, y1, z]]]
 
 
-def side(z0, z1, y0, y1, x):
-    return [[[x, y0, z0], [x, y0, z1], [x, y1, z1]], [[x, y0, z0], [x, y1, z1], [x, y1, z0]]]
+def house(half_at, top=2.0):
+    tris = quad(-2.0, 2.0, 0.0, 4.0, -1.0) + quad(-0.6, 0.6, 0.0, top, 0.6) + quad(-2.0, 2.0, top, 4.0, 1.0)
+    for row in range(40):
+        low, high = top * row / 40.0, top * (row + 1) / 40.0
+        half = half_at((low + high) / 2.0)
+        tris += quad(-2.0, -half, low, high, 1.0) + quad(half, 2.0, low, high, 1.0)
+    return np.array(tris, dtype=float)
 
 
-FRONT = quad(-2.0, -0.5, 0.0, 4.0, 1.0) + quad(0.5, 2.0, 0.0, 4.0, 1.0) + quad(-0.5, 0.5, 0.0, 4.0, 0.7)
-BACK = quad(-2.0, 2.0, 0.0, 4.0, -1.0)
-RIGHT = side(-1.0, 1.0, 0.0, 4.0, 2.0)
-LEFT = side(-1.0, 1.0, 0.0, 4.0, -2.0)
-EAVE = side(-1.0, 1.0, 3.9, 4.0, 2.5)
+def table():
+    with open(os.path.join(ROOT, "data", "model_doors.json"), encoding="utf-8") as handle:
+        return json.load(handle)["models"]
 
 
-class Stands(unittest.TestCase):
-    def test_the_table_says_how_far_each_face_stands_at_door_height(self):
-        got = model_doors.stands(np.array(FRONT + BACK + RIGHT + LEFT, dtype=float))
-        for face, at in (("front", 0.7), ("back", -1.0), ("right", 2.0), ("left", -2.0)):
-            self.assertAlmostEqual(got[face], at, places=1, msg=face)
+SHOWN = ("town/meshy-mannish/Overgrown_Watchtower", "props/meshy-ks2/Tower_Small_Mannish",
+         "props/meshy-entrances/Cave_Door_Lantern_Gate", "props/meshy-mapedits-b/Stables_Wooden_Hamlet")
 
-    def test_an_open_side_does_not_stand_where_the_opposite_wall_is_seen_through_it(self):
-        got = model_doors.stands(np.array(FRONT + BACK + RIGHT + EAVE, dtype=float))
-        self.assertNotIn("left", got)
-        self.assertAlmostEqual(got["right"], 2.0, places=1)
-        self.assertAlmostEqual(got["front"], 0.7, places=1)
+
+class Doorway(unittest.TestCase):
+    def test_a_measured_doorway_says_its_shape(self):
+        square = house(lambda y: 0.6)
+        arch = house(lambda y: 0.6 if y < 1.4 else 0.6 * max(0.0, 1.0 - ((y - 1.4) / 0.6) ** 2) ** 0.5)
+        self.assertEqual([model_doors.hollow(tris)[0]["shape"] for tris in (square, arch)], ["square", "arch"])
+
+    def test_every_doorway_of_the_table_has_its_shape(self):
+        shapes = {key: entry["doorway"].get("shape") for key, entry in table().items() if "doorway" in entry}
+        self.assertEqual([key for key, shape in shapes.items() if shape not in ("arch", "square")], [])
+        self.assertEqual(shapes["town/meshy-mannish/Temple_Ancient_Stone"], "square")
+        self.assertEqual(shapes["props/meshy-ks2/Tower_Small_Elven"], "arch")
+
+    def test_a_painted_or_modelled_door_is_a_fact_of_the_model(self):
+        got = table()
+        for key in SHOWN:
+            self.assertEqual(got[key].get("shown"), ["front"], key)
+            self.assertNotIn("doorway", got[key], key)
+
+    def test_a_doorway_measured_by_hand_says_who_measured_it(self):
+        got = table()["town/meshy-mannish/Stone_Watchtower"].get("doorway", {})
+        self.assertEqual(got.get("shape"), "square")
+        self.assertTrue(got.get("by"))
+
+    def test_the_table_keeps_no_fact_nobody_reads(self):
+        self.assertEqual([key for key, entry in table().items() if "stands" in entry], [])
 
 
 if __name__ == "__main__":

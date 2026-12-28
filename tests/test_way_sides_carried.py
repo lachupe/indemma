@@ -175,6 +175,10 @@ class Carried(unittest.TestCase):
             self.assertEqual(got["faces"]["a"]["seat"], seat, kwargs)
             self.assertEqual(way_rules.drifted({"schema": 1, "rows": {"k": row}}, {"schema": 1, "rows": {"k": got}}), [], kwargs)
 
+    def test_a_way_with_no_model_at_it_takes_no_seat_but_the_gate_in_the_line(self):
+        self.assertNotIn("seat", self.seated(own=None)[1]["faces"]["a"])
+        self.assertEqual(self.seated(own=None, gate=True)[1]["faces"]["a"]["seat"], "line")
+
     def test_a_hidden_way_takes_no_seat(self):
         self.assertNotIn("seat", self.seated(secret=True)[1]["faces"]["a"])
 
@@ -186,9 +190,12 @@ class Carried(unittest.TestCase):
         gem = way_records.gem_doors({"space": "space:x", "laid": True, "drawn": True, "leaves": [{"room": "7", "direction": "west"}]})
         faces = model_doors.Faces({"models": {"1": cabin, "2": stables}, "edges": edges}, gem)
         out = {"room": "8", "dir": "west"}
-        self.assertEqual([faces.has_own_door("k", room, "space:x", out) for room in ("1", "2", "3")], [True, False, False])
+        self.assertEqual([faces.has_own_door("k", room, "space:x", out) for room in ("1", "2", "3")], [True, True, None],
+                         "a leaf of its own, a painted door, no model at this way")
+        open_faced = model_doors.Faces({"models": {"4": "res://assets/props/meshy-ks2/Tower_Small_Elven.glb"}, "edges": []})
+        self.assertIs(open_faced.has_own_door("k", "4", "space:x", out), False, "an open doorway")
         self.assertTrue(faces.has_own_door("k", "2", "space:x", {"room": "7", "dir": "west"}), "the gem in its socket hangs a leaf there")
-        self.assertFalse(faces.has_own_door("k", "2", "space:x", {"room": "7", "dir": "east"}))
+        self.assertIs(faces.has_own_door("k", "3", "space:x", {"room": "7", "dir": "east"}), None)
         self.assertTrue(faces.has_own_door("h", "3", "space:x", out), "a hole with no model draws its own door")
         self.assertTrue(faces.has_own_door("k", "2", sorted(outer_crowns.crowned())[0], out), "a crown draws its own door")
         self.assertEqual((faces.asks_gate("k"), faces.asks_gate("h")), (True, False))
@@ -198,10 +205,10 @@ class Carried(unittest.TestCase):
         faces = model_doors.Faces({"models": {}, "edges": []})
         out = {"room": "118836", "dir": "east"}
         self.assertTrue(faces.has_own_door("k", "119163", "space:the-guardroom-by-the-covered-bridge", out))
-        self.assertFalse(faces.has_own_door("k", "1", "space:broken-hilltop", out), "a kit house with no leaf")
+        self.assertIs(faces.has_own_door("k", "1", "space:broken-hilltop", out), None, "a kit house with no leaf is no model to hang on")
         planned, hut = {"room": "101788", "dir": "south"}, "space:a-farmer-s-hut"
         self.assertTrue(faces.has_own_door("101788:south|101801:north", "101801", hut, planned))
-        self.assertFalse(faces.has_own_door("k", "101801", hut, planned), "the plan hangs one way's leaf, not this one's")
+        self.assertIs(faces.has_own_door("k", "101801", hut, planned), None, "the plan hangs one way's leaf, not this one's")
 
     def test_the_square_candidate_is_the_row_only_where_the_shell_takes_the_edge(self):
         arch, square = {"width": 2.7, "height": 3.4, "shape": "arch", "depth": 0.6}, {"width": 1.9, "height": 3.4, "shape": "square", "depth": 0.6}

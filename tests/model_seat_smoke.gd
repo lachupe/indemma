@@ -3,14 +3,23 @@ extends "res://tests/test_support.gd"
 
 const HOLLOW: String = "props/meshy-houses/Small_Cabin"
 const TOWER: String = "props/meshy-ks2/Tower_Small_Elven"
-const SUNK: String = "town/meshy-mannish/Overgrown_Watchtower"
+const SUNK: String = "town/meshy-mannish/Stone_Watchtower"
+const FLAT: String = "town/meshy-mannish/Temple_Ancient_Stone"
+const ARCHED_LEAF: String = "res://assets/wallkits/mannish/door-leaf.glb"
+const SQUARE_LEAF: String = "res://assets/props/meshy-openings/Door_Leaf_Planks.glb"
+const ELVEN_LEAF: String = "res://assets/wallkits/elven/door-leaf.glb"
 const CELL: float = 16.0
 
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
+	var temple := _model(FLAT)
+	_check_shape(FLAT, ELVEN_LEAF, SQUARE_LEAF)
+	_free(temple)
 	var tower := _model(TOWER)
 	_check_front(tower)
+	_check_shape(TOWER, ELVEN_LEAF, ELVEN_LEAF)
+	_check_shape(TOWER, "", ARCHED_LEAF)
 	_check_line()
 	_check_nothing("open", "a building that already shows a door hangs nothing")
 	_check_nothing("", "no seat from the bake (an unfound way, an old pack): nothing drawn")
@@ -34,18 +43,21 @@ func _free(node: Node) -> void:
 	node.get_parent().remove_child(node)
 	node.free()
 
-func _row(seat: String) -> Dictionary:
+func _row(seat: String, worn: String = "") -> Dictionary:
 	var outer := {"room": "2", "dir": "south", "frame": "world", "wall": "course:drystone_wall",
 			"window": {"at": [0.0, -12.0], "width": 1.2, "height": 2.2, "depth": 0.2}}
 	if seat != "":
 		outer["seat"] = seat
-	return {"key": "1:north|2:south", "drawer": "model:space:x", "kind": "door", "states": ["closed"],
+	var row := {"key": "1:north|2:south", "drawer": "model:space:x", "kind": "door", "states": ["closed"],
 			"leaf": {"kind": "plank", "material": "timber", "size": [1.2, 2.2], "hinge": "a"},
 			"faces": {"a": {"room": "1", "dir": "north", "frame": "space:x", "wall": "model:space:x",
 					"window": {"at": [0.0, 0.0], "width": 1.2, "height": 2.2, "depth": 0.2}}, "b": outer}}
+	if worn != "":
+		row["leaf"].merge({"kind": "kit", "per_face": {"b": {"model": {"file": worn, "kit": "x", "pair": false, "size": [0.82, 3.6, 0.12]}}}}, true)
+	return row
 
-func _way(seat: String) -> WayObject:
-	var way: WayObject = WayObject.make(_row(seat), "b")
+func _way(seat: String, worn: String = "") -> WayObject:
+	var way: WayObject = WayObject.make(_row(seat, worn), "b")
 	if way != null:
 		root.add_child(way)
 		way.settle()
@@ -66,12 +78,21 @@ func _check_front(icon: PortalIcon) -> void:
 	check(WayObject.seats_face(way.row, "b"), "a leaf hangs")
 	check_eq(TypedRead.text(_face(way), "wall"), "model:space:x", "on the model, not in the course")
 	check(way.position.distance_to(at) < 0.05, "the leaf stands in the measured doorway, at %s not %s" % [way.position, at])
-	check_eq(WayObject.seated_leaf(way.row, "b")["kind"], "plank", "the way's own leaf")
 	var width: float = TypedRead.num(opening, "width") * frame.basis.x.length()
 	check(absf(TypedRead.num(TypedRead.dict(_face(way), "window"), "width") - width) < 0.01, "as wide as the measured opening, %.2f" % width)
 	way.settle()
 	check_eq(TypedRead.text(_face(way), "wall"), "model:space:x", "settling twice keeps the seat")
 	check(way.position.distance_to(at) < 0.05, "settling twice keeps the place")
+	_free(way)
+
+func _check_shape(key: String, worn: String, wanted: String) -> void:
+	var way := _way("front", worn)
+	if way == null:
+		check(false, "a face seated on %s gets its way object" % key)
+		return
+	var leaf := WayObject.seated_leaf(way.row, "b")
+	check_eq(TypedRead.text(leaf, "kind"), "kit", "a modelled leaf in the doorway of %s" % key)
+	check_eq(TypedRead.text(TypedRead.dict(leaf, "model"), "file"), wanted, "the leaf of the doorway's shape on %s, over %s" % [key, worn])
 	_free(way)
 
 func _check_line() -> void:
