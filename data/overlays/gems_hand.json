@@ -1383,7 +1383,7 @@
 			"piece": "hobbiton_small",
 			"space": "space:hobbiton-hill",
 			"rooms": {
-				"mume:6190488": "away"
+				"mume:10497036": "away"
 			},
 			"cells": [
 				[
@@ -1403,7 +1403,7 @@
 			"replaces": [
 				"sides"
 			],
-			"reason": "Hobbiton Hill from outside (space:hobbiton-hill, north of 2434): pre-built single-draw miniature of the hill's own lanes, road and holes. 2435: “the road leading to the hill is wide and its sides are covered by flowers and soft grass”; 2439: “The slope of the hill above it to the north is terraced”; 2440: “a few modest residential holes have been delved in the bank”; 2450: “The road winds up the hill and eastward around its green flank”. Hedges and elms round it, no wall. Undo: drop this row.",
+			"reason": "Hobbiton Hill from outside (space:hobbiton-hill, north of the bridge 2434, which carries no plate; laid from Overhill, 2458, its other way in): pre-built single-draw miniature of the hill's own lanes, road and holes. 2435: “the road leading to the hill is wide and its sides are covered by flowers and soft grass”; 2439: “The slope of the hill above it to the north is terraced”; 2440: “a few modest residential holes have been delved in the bank”; 2450: “The road winds up the hill and eastward around its green flank”. Hedges and elms round it, no wall. Undo: drop this row.",
 			"author": "House kit, 2026-12-28",
 			"made": "2026-12-28",
 			"request": "city-icons-1225"
