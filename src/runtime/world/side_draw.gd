@@ -20,6 +20,7 @@ const UNDERGROWTH: PackedStringArray = ["tuft", "thicket"]
 const UNDERGROWTH_VALUE: float = 0.46
 const UNDERGROWTH_SATURATION: float = 0.32
 const THIN: Dictionary[String, float] = {"lintel": 0.35, "limb": 0.38}
+const LIMB_MATERIAL: StandardMaterial3D = preload("res://data/render/material_kinds/textured_0.tres")
 const LIMB_LONG: Resource = preload("res://src/runtime/world/limb_long.tres")
 const LIMB_SHORT: Resource = preload("res://src/runtime/world/limb_short.tres")
 const LIMB_BARK_MEAN: Color = Color(0.3489, 0.2900, 0.2333)
@@ -1390,7 +1391,7 @@ static func limb(model: Resource) -> ArrayMesh:
 	var levels: Dictionary[float, PackedInt32Array] = {}
 	levels[keys[0]] = model.get_meta(&"middle")
 	levels[keys[1]] = model.get_meta(&"far")
-	var bark := StandardMaterial3D.new()
+	var bark := LIMB_MATERIAL.duplicate() as StandardMaterial3D
 	bark.albedo_texture = HouseScans.BOARDS["oak_bark"]
 	var made := ArrayMesh.new()
 	GpuReadback.add_surface(made, Mesh.PRIMITIVE_TRIANGLES, arrays, [], levels)

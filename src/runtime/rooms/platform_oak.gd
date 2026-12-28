@@ -92,17 +92,7 @@ static func _separate(wood: Array, height: float, forks: PackedVector3Array) -> 
 	return clusters
 
 static func _leaves(original: StandardMaterial3D, atlas: Texture2D) -> StandardMaterial3D:
-	var leaves := original.duplicate() as StandardMaterial3D
-	leaves.resource_name = "leaves"
-	leaves.albedo_texture = atlas
-	leaves.albedo_color = Color.WHITE
-	leaves.vertex_color_use_as_albedo = true
-	leaves.vertex_color_is_srgb = true
-	leaves.roughness = 0.94
-	leaves.metallic_specular = 0.15
-	leaves.cull_mode = BaseMaterial3D.CULL_DISABLED
-	leaves.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	leaves.alpha_scissor_threshold = 0.42
+	var leaves := MaterialLibrary.oak_cutout(original, atlas)
 	leaves.set_meta(Palette.CANOPY_CUTOUT, true)
 	leaves.set_meta(PlantColours.MODEL, PlantColours.key_of(PATH))
 	return leaves

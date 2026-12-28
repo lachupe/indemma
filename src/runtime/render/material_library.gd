@@ -141,6 +141,22 @@ static func _texture_key(texture: Texture2D) -> String:
 	return texture.resource_path
 
 
+# Private copy only. Room builders can call this without touching the shared cache.
+static func oak_cutout(original: StandardMaterial3D, atlas: Texture2D) -> StandardMaterial3D:
+	var leaves := original.duplicate() as StandardMaterial3D
+	leaves.resource_name = "leaves"
+	leaves.albedo_texture = atlas
+	leaves.albedo_color = Color.WHITE
+	leaves.vertex_color_use_as_albedo = true
+	leaves.vertex_color_is_srgb = true
+	leaves.roughness = 0.94
+	leaves.metallic_specular = 0.15
+	leaves.cull_mode = BaseMaterial3D.CULL_DISABLED
+	leaves.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	leaves.alpha_scissor_threshold = 0.42
+	return leaves
+
+
 static func bush_cutout(source: StandardMaterial3D, atlas: Texture2D) -> StandardMaterial3D:
 	assert(Threads.main(), "MaterialLibrary is main-thread only")
 	var bush := source.duplicate() as StandardMaterial3D

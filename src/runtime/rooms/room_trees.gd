@@ -246,7 +246,7 @@ static func model_mesh(piece: String, platform: float) -> Mesh:
 	return crown if crown != null else source
 
 static func platform_mesh(source: Mesh) -> ArrayMesh:
-	if GraphicsWords.light():
+	if GraphicsSettings.room_build()["trees"] == "light":
 		return null
 	var key := "platform_oak:%s:%s" % [source.get_instance_id(), GraphicsSettings.room_build()["level_pixels"]]
 	return ModelMeshes.of(key, PlatformOak.build.bind(source, OAK_LEAVES)) as ArrayMesh
