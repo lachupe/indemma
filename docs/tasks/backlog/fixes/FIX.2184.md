@@ -11,11 +11,12 @@ verification: {"scenario": "no daylight along the wall tops of 2482 east"}
 topic_plan: "self"
 fast_check: "room_skirt_runs_smoke"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2184-wall-top-daylight-1228"
 worktree: "mume3d-bf-1784"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/2184-wall-top-daylight-1228", "started": "2026-12-28T22:56:20Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "31cf36a4078b", "verdict": "land", "check": ["room_skirt_runs_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-137.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2184 — Slivers of daylight show along the top of the wall once the hidden way is found (2482 east)
@@ -51,3 +52,14 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-29 · 31cf36a4078b · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: 31cf36a4078b
+- verdict: land
+- check: room_skirt_runs_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-137.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
