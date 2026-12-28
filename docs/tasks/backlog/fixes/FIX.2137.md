@@ -10,11 +10,12 @@ verification: {"scenario": "hung_ways_smoke green on main"}
 topic_plan: "self"
 fast_check: "hung_ways_smoke"
 deep_check: "landing gate"
-implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 stage: "handed-over"
 branch: "fix/2137-web-past-stones-1228"
 worktree: "bugfix-lead-1227"
 assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/2137-web-past-stones-1228", "started": "2026-12-28T01:29:07Z"}
+implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+review: {"reviewer": "Opus reviewer a724ad09cffbd17aa (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "ccb48476a567", "verdict": "land", "check": ["hung_ways_smoke"], "source": "storage/bugfixing-ten-1227/review-2137.md; its flowstone point taken after it in 20a9306d9d and 030ad06836", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
 ---
 
 # FIX.2137 — Room 14861 draws no cobweb: hung_ways_smoke red on main
@@ -53,3 +54,14 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-28
 
 Whole-map hung_ways_smoke green at 20a9306d9d. Webs against main ed06893ce5: 14861 0 to 1, 101930 2 to 3, 115712 3 to 4, 116712 3 to 4, 120058 1 to 2, 120056 5 to 4 (not looked into; a web now counts at its true width beside a stone). No picture taken. Known limit: the web's height is taken from its own floor, not the stone's, so on a slope it can be a little off.
+
+## Independent review 2026-12-28 · ccb48476a567 · Opus reviewer a724ad09cffbd17aa (independent, read only)
+
+- reviewer: Opus reviewer a724ad09cffbd17aa (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: ccb48476a567
+- verdict: land
+- check: hung_ways_smoke
+- source: storage/bugfixing-ten-1227/review-2137.md; its flowstone point taken after it in 20a9306d9d and 030ad06836
+- recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
