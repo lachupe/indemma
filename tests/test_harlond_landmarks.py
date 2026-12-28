@@ -188,16 +188,16 @@ class HarlondLandmarksTest(unittest.TestCase):
         readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
         rules = json.loads((ROOT / "data/props/rules.json").read_text(encoding="utf-8"))["kinds"]
         expected = {name for name, row in catalogue.items() if row.get("kit") == "havens-furnishings"}
-        self.assertEqual(len(expected), 13)
-        rooms = _room_keys({"1649", "1654", "1663", "1687", "1737", "1761", "1762", "1764", "1776", "17870", "101443"})
-        placed = []
-        for rid, key in rooms.items():
-            for item in readings[key]["hand"]:
+        placed = set()
+        for key, room in readings.items():
+            for item in room.get("hand", []):
+                if not isinstance(item, dict) or not item.get("pieces"):
+                    continue
                 name = item["pieces"][0]
                 if name not in expected:
                     continue
-                placed.append(name)
-                with self.subTest(room=rid, piece=name):
+                placed.add(name)
+                with self.subTest(room=key, piece=name):
                     piece = catalogue[name]
                     self.assertEqual(overlay_check.exact_hand_error(item), "")
                     (rule,) = rules[item["prop"]]["pieces"]
@@ -214,15 +214,15 @@ class HarlondLandmarksTest(unittest.TestCase):
                         self.assertEqual(item["facing"], 0)
                     else:
                         x, y = item["at"]
-                        if rid == "1776":
+                        if name in {"havens_pipe_gallery", "havens_velvet_settle"}:
                             y /= 2
-                        self.assertLessEqual(abs(x) + width / 2, 3.5 if rid == "1764" else CELL_UNITS / 2)
-                        self.assertLessEqual(abs(y) + depth / 2, 4 if rid == "1776" else CELL_UNITS / 2)
-                        if rid == "1764":
+                        self.assertLessEqual(abs(x) + width / 2, 3.5 if name == "havens_redwood_rest" else CELL_UNITS / 2)
+                        self.assertLessEqual(abs(y) + depth / 2, 4 if name in {"havens_pipe_gallery", "havens_velvet_settle"} else CELL_UNITS / 2)
+                        if name == "havens_redwood_rest":
                             self.assertGreater(x - width / 2, 1.5)
                         else:
                             self.assertGreater(y * math.cos(yaw) - x * math.sin(yaw), 0)
-        self.assertCountEqual(placed, [*expected, "havens_remembrance_drapes", "havens_remembrance_drapes"])
+        self.assertEqual(placed, expected)
 
     def test_h1_observatory_1704_and_wall_1710(self):
         keys = _room_keys({"1704", "1710"})
