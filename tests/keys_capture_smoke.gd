@@ -16,6 +16,7 @@ func wipe(path: String) -> void:
 	DirAccess.remove_absolute(path)
 
 func click(control: Control) -> void:
+	await settle(2)
 	var at: Vector2 = root.get_final_transform() * control.get_global_rect().get_center()
 	var motion := InputEventMouseMotion.new()
 	motion.position = at
@@ -129,6 +130,7 @@ func run() -> void:
 	DirAccess.make_dir_recursive_absolute(ROOT)
 	root.add_child(app)
 	await settle(4)
+	app.profiles = ProfileStore.new(ROOT.path_join("profiles"), true)
 	app.main_menu.load_key_layers()
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true}]])
 	await settle(3)
@@ -217,7 +219,7 @@ func run() -> void:
 	check(play_command(keys, "T") == tee and dialog.note.text.contains("built-in again"),
 		"Reset brings the moved command's old key back: %s, '%s'" % [play_command(keys, "T"), dialog.note.text])
 
-	link.feed([["Char.Name", {"name": "Kili", "fullname": "Kili the Brave"}]])
+	app.profiles_controller.apply_profile(app.profiles.create({"name": "Kili", "side": "free", "race": "dwarf", "class": "warrior"}))
 	await settle(3)
 	dialog.open()
 	check(not dialog.layer_picker.is_item_disabled(1) and not app.commands.engine.character.character.is_empty(), "a character is played")
