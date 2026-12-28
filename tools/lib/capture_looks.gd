@@ -8,6 +8,9 @@ const CoverClutter = preload("res://src/runtime/world/cover_clutter.gd")
 const LAYERS: Array[String] = ["land", "distant", "horizon", "spaces", "rooms", "bake", "edges", "surround", "water", "figure", "particles", "boats", "cover"]
 
 var _candidate: Dictionary[int, float] = {}
+var _ranks: Dictionary[int, int] = {}
+var _swapped: Dictionary[int, WeakRef] = {}
+var _lens: Vector2
 var _view: Transform3D
 var _zoom: float
 var _eyes: bool
@@ -251,15 +254,32 @@ func accent(args: PackedStringArray) -> String:
 	app.window.reload_visuals()
 	return ""
 
+func restore_scale() -> int:
+	var restored := 0
+	for id: int in _swapped:
+		var batch := _swapped[id].get_ref() as MultiMeshInstance3D
+		if batch != null:
+			DrawReach.levels(batch, _candidate[id])
+			restored += 1
+	_swapped.clear()
+	return restored
+
 func scale_probe(tree: SceneTree, mode: int) -> Dictionary:
 	var zoom: float = float(app.window.get_meta(DialFollow.ZOOM_META, 0.0))
-	var view := tree.root.get_camera_3d().global_transform
+	var levels: bool = app.window.get_meta(DialFollow.LEVELS_META, false)
+	var camera := tree.root.get_camera_3d()
+	var view := camera.global_transform
+	var lens := Vector2(camera.size, camera.fov)
 	if mode == 41:
+		if not _swapped.is_empty():
+			restore_scale()
 		_candidate.clear()
+		_ranks.clear()
 		_view = view
+		_lens = lens
 		_zoom = zoom
 		_eyes = app.first_person
-	var fixed := view.is_equal_approx(_view) and is_equal_approx(zoom, _zoom) and _eyes == app.first_person
+	var fixed := view.is_equal_approx(_view) and lens.is_equal_approx(_lens) and is_equal_approx(zoom, _zoom) and _eyes == app.first_person
 	var mismatch := 0 if fixed and (mode == 41 or mode == _mode + 1) else 1
 	var scale_mismatch := 0
 	var small := 0
@@ -267,43 +287,69 @@ func scale_probe(tree: SceneTree, mode: int) -> Dictionary:
 	var known := 0
 	var ranks := 0
 	var changed := 0
+	var skipped := 0
+	var inactive := 0
+	var skipped_ranks := 0
+	var skipped_mismatch := 0
+	var loaded_small := 0
+	var rooms: Dictionary[Node, bool] = {}
+	for room: MapRoomView in app.window.views.values():
+		if is_instance_valid(room):
+			rooms[room] = true
+	var targets: Array[MultiMeshInstance3D] = []
 	for child: Node in tree.root.find_children("*", "MultiMeshInstance3D", true, false):
 		var batch := child as MultiMeshInstance3D
 		if not batch.has_meta(DialLevels.PLANT_SCALE):
 			continue
-		seen += 1
 		var count := batch.multimesh.visible_instance_count
-		ranks += batch.multimesh.instance_count if count < 0 else count
-		if not batch.has_meta(DrawReach.META_OWN_BIAS):
+		if count < 0:
+			count = batch.multimesh.instance_count
+		var own: float = batch.get_meta(DrawReach.META_OWN_BIAS, -1.0)
+		var tagged: float = batch.get_meta(DialLevels.PLANT_SCALE)
+		var wanted := tagged if levels and not app.first_person else 1.0
+		loaded_small += int(own >= 0.0 and own < 1.0)
+		var current := rooms.has(batch.get_parent())
+		if not current or not batch.is_visible_in_tree() or count == 0:
+			skipped += 1
+			inactive += int(not current)
+			skipped_ranks += count
+			skipped_mismatch += int(not is_equal_approx(own, wanted))
+			continue
+		seen += 1
+		ranks += count
+		if own < 0.0:
 			mismatch += 1
 			continue
 		var id := batch.get_instance_id()
-		var own: float = batch.get_meta(DrawReach.META_OWN_BIAS)
 		if mode == 41:
 			_candidate[id] = own
+			_ranks[id] = count
 		if not _candidate.has(id):
 			mismatch += 1
 			continue
 		known += 1
 		var original := _candidate[id]
-		var tagged: float = batch.get_meta(DialLevels.PLANT_SCALE)
-		if not is_equal_approx(original, 1.0 if _eyes else tagged):
-			scale_mismatch += 1
+		scale_mismatch += int(not is_equal_approx(original, wanted))
 		var reduced := original < 1.0
 		small += int(reduced)
-		var expected := 1.0 if app.first_person or (mode == 43 and reduced) else original
-		if not is_equal_approx(own, expected):
+		var expected := 1.0 if app.first_person or _swapped.has(id) else original
+		if count != _ranks[id] or not is_equal_approx(own, expected):
 			mismatch += 1
-		if reduced and mode == 42 and fixed and _mode == 41 and not app.first_person:
+		if reduced and mode == 42:
+			targets.append(batch)
+	mismatch += _candidate.size() - known
+	if mode == 42 and mismatch == 0 and not app.first_person:
+		for batch: MultiMeshInstance3D in targets:
+			_swapped[batch.get_instance_id()] = weakref(batch)
 			DrawReach.levels(batch, 1.0)
 			changed += 1
-		elif reduced and mode == 43:
-			DrawReach.levels(batch, original)
-			changed += 1
+	elif mode == 43:
+		changed = restore_scale()
 	_mode = mode
-	mismatch += _candidate.size() - known
-	return {"mode": mode, "zoom": zoom, "eyes": app.first_person, "fixed": fixed, "mismatch": mismatch, "scale_mismatch": scale_mismatch,
-		"batches": seen, "below_one": small, "active_ranks": ranks, "changed": changed}
+	return {"mode": mode, "zoom": zoom, "eyes": app.first_person, "levels": levels, "fixed": fixed, "mismatch": mismatch, "scale_mismatch": scale_mismatch,
+		"batches": seen, "below_one": small, "active_ranks": ranks, "changed": changed,
+		"loaded_batches": seen + skipped, "loaded_ranks": ranks + skipped_ranks, "loaded_below_one": loaded_small, "loaded_scale_mismatch": scale_mismatch + skipped_mismatch,
+		"skipped_batches": skipped, "inactive_batches": inactive, "hidden_or_empty": skipped - inactive, "skipped_scale_mismatch": skipped_mismatch}
 
 func stats(tree: SceneTree, frames: int, reply: Dictionary) -> void:
 	if frames >= 41 and frames <= 44:
