@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "The canvas and leather rooms wear cloth roofs, log rooms without a stated roof wear thatch, stated and planned roofs stay"}
+topic_plan: "self"
+fast_check: "wall_look_roof_smoke, elven_lids_map_smoke"
+deep_check: "Landing gate and pictures of 1585 1587 1590 581 582 and other peoples' tents"
 ---
 
 # FIX.2158 — Elven tents (1585-1588, 1590) and the shepherdess' log cabin (581, 582) get grey slate roofs: cloth and thatch instead
