@@ -11,11 +11,12 @@ verification: {"visual": "The columns, peak and ceiling remain visible."}
 topic_plan: "self"
 fast_check: "instance_surround_smoke"
 deep_check: "Inspect 97325 both ways, 61 north and 69 up in first person"
-implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276"]
 stage: "in-progress"
 branch: "fix/bm-headroom-1228"
 worktree: "mume3d-dwarf-sites-1228"
 assignment: {"session": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "name": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "machine": "archalpha", "worktree": "mume3d-dwarf-sites-1228", "branch": "fix/bm-headroom-1228", "started": "2026-12-28T17:15:39Z"}
+implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276"]
+review: {"reviewer": "codex-canopy-review", "model": "Codex high", "day": "2026-12-28", "sha": "5cdca07722fe", "verdict": "land", "check": ["place_envelope_smoke", "ceiling_halls_smoke"], "source": "storage/ered1228/canopy-review2.md and canopy-review1.md. Shared ceiling and tower clearances.", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276"}
 ---
 
 # FIX.2197 — Black geometry obscures Dum Khazdul, the mountain in Gabil Felak and the ceiling in Kizdin Crafts
@@ -43,3 +44,14 @@ Blue Mountains, 2026-12-28. Reporter 86c4c606.
 | Kizdin Crafts (69) | ceiling here as well | <keep>/finds/request-pictures/f906e676f24ae959f016b79aa4054b1e.webp |
 
 The westward 97325 picture also shows cut pillars. The eastward fixture on FIX.2181 still shows a wedge after the floor correction. Check the same obstruction in 61 facing the model bm_zirakzigil and 69 looking upward. Preserve shadowed headroom, the lower landing and the exit to the west.
+
+## Independent review 2026-12-28 · 5cdca07722fe · codex-canopy-review
+
+- reviewer: codex-canopy-review
+- model: Codex high
+- day: 2026-12-28
+- sha: 5cdca07722fe
+- verdict: land
+- check: place_envelope_smoke, ceiling_halls_smoke
+- source: storage/ered1228/canopy-review2.md and canopy-review1.md. Shared ceiling and tower clearances.
+- recorded_by: 01a2ba4d-b192-75e2-bff2-b749acf4a276
