@@ -19,10 +19,10 @@ GATE = "dungeonkit/gate"
 FLOOR = 10.0
 
 
-def gate_map(leads_in=False, terrain="INDOORS", roofed=True, below=0.0):
+def gate_map(leads_in=False, terrain="INDOORS", roofed=True, below=0.0, over_way=0.0):
     """Two rooms side by side, g with a one-way door through its east side into nothing h can use (h has no exit there; `leads_in` has the way lead to h)."""
     house = dict(tk.dressed("dwarven"), roofed=roofed)
-    rooms = {"g": tk.room(0, 0, "INDOORS"), "h": tk.room(1, 0, terrain), "n": tk.room(1, -1, "INDOORS", FLOOR - below)}
+    rooms = {"g": tk.room(0, 0, "INDOORS", FLOOR + over_way), "h": tk.room(1, 0, terrain), "n": tk.room(1, -1, "INDOORS", FLOOR - below)}
     way = tk.closed("g", "east", kit_a=dict(tk.dressed("dwarven"), roofed=True), side_kit="dwarven")
     way.update(kind="opening", way_kind="door", doorway={"piece": "gate", "file": GATE, "family": "worked", "opening": dict(tk.OPENING)},
                discovery={"secret": False}, door={"family": "", "flags": [], "secret": False, "size": 1.0, "leaf": "kit"},
@@ -133,6 +133,9 @@ class InnerLining(unittest.TestCase):
     def test_a_room_standing_a_face_step_over_the_room_beside_it_looks_down(self):
         result = laid(*gate_map(below=4.0))
         self.assertFalse(result["counts"]["inner_linings"])
+
+    def test_a_way_a_storey_over_the_room_is_not_in_its_wall(self):
+        self.assertFalse(laid(*gate_map(over_way=6.0))["counts"]["inner_linings"])
 
 
 if __name__ == "__main__":
