@@ -103,7 +103,7 @@ func unfilled(icon: PortalIcon, hung: WayObject) -> String:
 		first = false
 	if first:
 		return "no leaf"
-	var opening: Vector2 = icon.get_meta(&"frame_opening", Vector2(2.0, 1.8))
+	var opening: Vector2 = icon.get_meta(MouthFrame.DRAWN_OPENING, Vector2(2.0, 1.8))
 	var deep: float = box.get_center().z
 	if deep < -0.6 or deep > MOUTH_DEEP:
 		return "its middle stands %.2f behind the mouth's front" % deep
