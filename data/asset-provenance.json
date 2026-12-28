@@ -33896,6 +33896,22 @@
 			"notes": [
 				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_isengard_guardtower). Remake: python3 -m tools.house_lab.watchtowers"
 			]
+		},		{
+			"id": "house-parts-fort-dark-tower",
+			"name": "Dark Tower of the Ettenmoors (7870-7876)",
+			"author": "modelled by the project with tools/house_lab/watchtowers.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/dark-tower.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-28",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_dark_tower). Remake: python3 -m tools.house_lab.watchtowers"
+			]
 		},
 		{
 			"id": "house-parts-fort-crude-camp",
