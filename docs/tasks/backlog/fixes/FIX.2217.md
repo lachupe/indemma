@@ -12,36 +12,19 @@ verification: {}
 # FIX.2217 — Blue Mountains — broad engraved Marble Staircase and Fortune’s Delving landing
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
-
-## Acceptance
-
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
-
-## Validation
-
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Request:
+> Even dwarven stairs in blue mountain often look off.
 
 ## Decisions and evidence
+The Marble Staircase (18058) and Fortune’s Delving (44) describe a broad ceremonial stair with intricate abstract engraving along the riser edges. See data/map/rooms/018.txt and 000.txt. NB5 has a 1.8 m x 4.15 m stair at each end, just like Dum Khazdul to the Ironworks. Their plan centres are 26.06 m east and 16 m south apart after stair offsets. The marble model slope 0.516 misses the allowed fit for 4.6 m rise. Audit at storage/topics/elven-stairs-28/audit.md §6.
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+## Acceptance
+* Give the ceremonial stair its own width and incised edges, in dwarven materials. Keep the guards, sign and exits legible.
+* Resolve the offset with believable intermediate turns or a screened continuation. Keep the authored room positions unless a layout change is separately agreed.
+* Check the ordinary 51 to 52 utility stair still lines up.
+
+## Validation
+Inspect both ends in game. Check tread widths, door clearance and approach from both landings.
 
 ## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Open follow-up to FIX.2216. No dwarven geometry changed there.
