@@ -16,6 +16,7 @@ landed: "d9d9e6af9d13 2026-12-27"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "indemma-libs:92884297e138", "verdict": "land", "check": ["indemma-libs:TestItemLines"], "remaining": "core/MMapper rebuild and pin bump", "source": "<storage>/reviews-1227/review-window-and-exit.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "d9d9e6af9d13 2026-12-27"}
 stage: "live"
 stage_note: "Missing to close: the rest of the work: core/MMapper rebuild and pin bump; a review of what landed (it judged indemma-libs:92884297e138, the work is d9d9e6af9d13); a named check of this repository beside indemma-libs:TestItemLines \u00b7 planned: scenario \u00b7 A tick with its own prompt between a look and its answer files nothing false, and the look's own answer is kept"
+track: "Bugfixing"
 ---
 
 # FIX.2086 — The collector files MUME's minute lines as what an exit looks like: You are hungry. You are thirsty.
