@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Hall torches clear reliefs and piers, locksmith keeps seven shelves"}
+topic_plan: "self"
+fast_check: "dwarven_hall_smoke"
+deep_check: "side_draw_smoke"
 ---
 
 # FIX.2182 — Keep fittings clear of dwarven wall piers and reliefs without dropping shelves
