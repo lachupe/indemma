@@ -979,3 +979,4 @@ room_steps_smoke fast
 place_card_smoke fast
 platform_oak_smoke fast
 room_rows_smoke fast
+dossier_hidden_ways_smoke map
