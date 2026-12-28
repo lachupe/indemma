@@ -45,65 +45,65 @@ func run() -> void:
 				if way.direction() == direction:
 					piles.append_array(way.find_children("DoorPile*", "Node3D", true, false))
 			var stones: int = 0
-			for pile: Node in piles:
-				stones += pile.get_child_count()
+			var big: int = 0
+			for way: WayObject in WayObject.of_view(view):
+				if way.direction() != direction:
+					continue
+				for found: Node in way.find_children("DoorPileStone*", "MeshInstance3D", true, false):
+					var stone := found as MeshInstance3D
+					var box: AABB = stone.global_transform * stone.mesh.get_aabb()
+					stones += 1
+					if maxf(box.size.x, box.size.z) >= 0.6:
+						big += 1
 			var shown: bool = room == "111069" and direction == "north"
-			if stones == 0 or shown:
-				tell(view, map, shell, room, direction, "%s %s (%s) stones %d piles %d" % [room, direction, kind, stones, piles.size()], shown)
+			var named := "%s %s (%s) stones %d big %d" % [room, direction, kind, stones, big]
+			var old_bare: bool = ["104840 west", "109284 east", "115673 west", "115744 west", "113524 south", "17264 north", "1524 south",
+					"16355 south", "17275 north", "6832 north", "8439 south", "98607 north"].has("%s %s" % [room, direction])
+			if big < 5 or shown or old_bare:
+				tell(view, map, shell, room, direction, named)
 			view.free()
 	policy.configure(map, {}, false)
 	check(true, "probe ran")
 	end_test(0)
 
-func tell(view: MapRoomView, map: MapCatalogue, shell: TileStore, room: String, direction: String, named: String, shown: bool) -> void:
+func tell(view: MapRoomView, map: MapCatalogue, shell: TileStore, room: String, direction: String, named: String) -> void:
 	var field: CaveRoomField = CaveRoomField.of(view)
 	var side: int = Grid.SIDES.find(direction)
 	var clear: Vector3 = shell.door_clear(room, direction)
 	print("PROBE %s clear %s exits %s field %s" % [named, clear, map.exits_of(room).keys(), field != null])
+	if field == null:
+		return
 	for way: WayObject in WayObject.of_view(view):
 		if way.direction() != direction:
 			continue
-		var node := way.get_node_or_null(WayObject.LEAF_NODE) as Node3D
-		if node == null:
-			print("PROBE   no leaf node")
+		var found: Array[Node] = way.find_children("DoorPile", "Node3D", true, false)
+		if found.is_empty():
+			print("PROBE   no pile")
 			continue
-		if shown:
-			way.still_leaves()
-			for leaf: MeshInstance3D in WayObject.hung_leaves(way):
-				WayLid.turn_leaf(view, 0.0, leaf)
-			for found: Node in way.find_children("*", "MeshInstance3D", true, false):
-				var mesh := found as MeshInstance3D
-				if mesh.mesh != null and mesh.is_visible_in_tree():
-					print("PROBE   shut %s under %s box %s" % [mesh.name, mesh.get_parent().name, mesh.global_transform * mesh.mesh.get_aabb()])
-		if field == null:
-			continue
-		var turn := Transform3D.IDENTITY
-		var holder: Node3D = node
-		for pile: Node in way.find_children("DoorPile*", "Node3D", true, false):
-			holder = pile.get_parent() as Node3D
-			turn = (pile as Node3D).transform
-		if holder == node:
-			var side_dir: Vector3 = Vector3(Grid.OFFSETS[side].x, 0.0, -Grid.OFFSETS[side].y)
-			print("PROBE   no pile; side direction %s node %s" % [side_dir, node.global_transform])
-			continue
-		var whole: Transform3D = view.global_transform.affine_inverse() * holder.global_transform * turn
+		var pile := found[0] as Node3D
+		var whole: Transform3D = view.global_transform.affine_inverse() * pile.global_transform
 		var reach: float = Vector2(whole.origin.x, whole.origin.z).length()
-		var deepest: float = maxf(reach * WayRubbleLook.PILE_DEEPEST, WayRubbleLook.PILE_BACK)
-		print("PROBE   mouth %s out %s reach %.2f deepest %.2f half %.2f" % [whole.origin, whole.basis.z, reach, deepest, clear.x])
+		var deepest: float = maxf(reach * 0.7, 0.45)
+		print("PROBE   mouth %s out %s reach %.2f half %.2f spots %d %d" % [whole.origin, whole.basis.z, reach, clear.x,
+				WayRubbleLook.pile_spots(view, field, whole, side, clear.x, -1.0).size(),
+				WayRubbleLook.pile_spots(view, field, whole, side, clear.x, 1.0).size()])
+		for stone: Node in pile.get_children():
+			var local: Vector3 = (stone as Node3D).position
+			print("PROBE   stone across %.2f back %.2f up %.2f" % [local.x, -local.z, local.y])
 		for hand: float in [-1.0, 1.0]:
-			var back: float = WayRubbleLook.PILE_BACK
+			var back: float = 0.45
 			while back <= deepest:
 				var start: Vector3 = whole * Vector3(0.0, 0.0, -back)
-				var least: float = WayRubbleLook.PILE_LEAST * 0.6
-				var want: float = maxf(clear.x + WayRubbleLook.PILE_OUT - least, WayRubbleLook.LANE + least)
+				var least: float = 0.21
+				var want: float = maxf(clear.x + 0.6 - least, 0.7 + least)
 				var wall: Vector3 = field.against_wall(start, (whole.basis * Vector3(hand, 0.0, 0.0)).normalized(), least, want)
 				var got: float = absf((whole.affine_inverse() * wall).x) if wall != Vector3.INF else -1.0
-				var why: String = "takes" if got >= WayRubbleLook.LANE + least else ("wall INF" if got < 0.0 else "inside lane")
-				print("PROBE   hand %d back %.2f lane depth %.2f wall at %.2f need %.2f: %s" %
-						[int(hand), back, field.depth_at(start.x, start.z), got, WayRubbleLook.LANE + least, why])
-				back += WayRubbleLook.PILE_STEP
-		var along: float = 0.0
-		while along <= reach + 1.0:
+				var why: String = "takes" if got >= 0.7 + least else ("no point 0.21 off a wall (INF)" if got < 0.0 else "wall inside the lane")
+				print("PROBE   old rule hand %d back %.2f lane depth %.2f wall at %.2f need %.2f: %s" %
+						[int(hand), back, field.depth_at(start.x, start.z), got, 0.7 + least, why])
+				back += 0.9
+		var along: float = 0.45
+		while along <= reach:
 			var free: PackedFloat32Array = PackedFloat32Array()
 			for hand: float in [-1.0, 1.0]:
 				var x: float = 0.0
@@ -113,6 +113,5 @@ func tell(view: MapRoomView, map: MapCatalogue, shell: TileStore, room: String, 
 						break
 					x += 0.2
 				free.append(x)
-			var middle: Vector3 = whole * Vector3(0.0, 0.0, -along)
-			print("PROBE   along %.1f free left %.1f right %.1f floor %.2f" % [along, free[0], free[1], field.floor_at(middle.x, middle.z)])
+			print("PROBE   along %.2f free left %.1f right %.1f" % [along, free[0], free[1]])
 			along += 0.5
