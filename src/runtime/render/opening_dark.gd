@@ -20,6 +20,8 @@ const FAN: int = 3
 const SHAFT: int = 4
 const PASSAGE: int = 5
 
+## The dark of a volume set behind its opening (a box, a half sphere, a cylinder): its rim fits the mesh's own bounds across `facing`,
+## the axis of the mesh the opening looks along (the mesh's own, before the piece's transform turns or scales it).
 static func volume(mesh: Mesh, facing: Vector3, tint: Color = ROCK, lift: float = 0.0, cut: Dictionary = {}) -> ShaderMaterial:
 	var bounds: AABB = mesh.get_aabb()
 	return made({"tint": Color(tint, 1.0), "shape": VOLUME,
