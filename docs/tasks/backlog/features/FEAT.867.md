@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"live": "The same text in another character set, with accents or other line breaks, is no difference."}
+topic_plan: "self"
+fast_check: "a smoke with an equal, an accented, a rewrapped, a dark and a changed room"
+deep_check: "storage/topics/sharing-1228/roomdiff.py over the recorded play, then one live walk"
 ---
 
 # FEAT.867 — Rooms MUME describes differently from our map are recorded and sent for review, under consent
