@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Hardening"
+verification: {"scenario": "the paving runs on through the framed doorways"}
+topic_plan: "self"
+fast_check: "room_materials_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2210 — Five framed doorways, most in the Grey Havens, where the paving does not run on
