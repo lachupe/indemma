@@ -102,3 +102,7 @@ Decided (Bugfixing, 27 Dec): 12862 north keeps its gate, its own words name the 
 - source: storage/topics/bugfixing-1224b/review-independent-76.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+- 2026-12-28, pictures of main 6bd69ee953 (baked), looked at by the Bugfixing main session: does NOT hold at 13228 north and 18799 east: the palisade has an open gap before the way is found (storage/rented/results/probe-look-nb4-1228-1228-083508-3888879/pics/1983_13228n_u.png, 1983_18799e_u.png). Holds at 9191 south, 13964 west; 105467 north as the user decided. Back in work.
