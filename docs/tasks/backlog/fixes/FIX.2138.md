@@ -53,3 +53,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+28 Dec: flecks instead of discs on fix/2138-frost-flecks-1228 @ f1a5ece0e4, judged good by the bug fixing session (no blob, no cut edge, day and dusk; weak in tall grass, 7961, and only at close range). Sheets 2138-sheet.png, 2138-short.png. The user decides; then review, merge main, batch.
