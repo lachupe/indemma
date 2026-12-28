@@ -64,3 +64,7 @@ Cause: rooms without a planned roof get the older lid; src/runtime/rooms/map_roo
 ## Note 2026-12-28
 
 f7bb196960: two reviews found no blocker; 7 of 7 roof smokes passed on the rented machine (12:00), no elven tent or log cabin left in slate on the real map. Pictures and gate wait: the base bake/nb5-1228 does not compile (closed_bays.gd:41, 'unit' undeclared; told Bake, board ae2c84f40655). Reviews and cause: storage/topics/fix-2158/.
+
+## Note 2026-12-28
+
+Pictures of 1fbbaa8baf (storage/topics/fix-2158/shots/): cloth roofs on the tents of 1585 1586 1587 1590, 118491, 113431, 12859; no slate left. Not handed over yet: the lid is a blank flat sheet beside the folded walls, and neighbouring tents' different rises leave a step and a crack. Second round: folds, seams, sag, one rise.
