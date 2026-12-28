@@ -88,3 +88,7 @@ Review 1 (Sonnet, on 6bd3ea41c5): hold, <storage>/topics/feat-842/review-1.md. A
 ## Review 2 and answers, 2026-12-28
 
 Review 2 (Sonnet, high effort, on 884400a692): no design fault; hold until baked and tested, <storage>/topics/feat-842/review-2.md with the landing order. test_model_stand_ins is red until the five new wall models have rows in data/render/model_stand_ins.json: import and tool run on the rented machine now (arch is frozen for nb4-1228). test_house_drawers_ratchet is red until elven_roofs.json is planned anew after the bake. Rivendell's arcade columns and front arches are left out on purpose: these are simple wooden houses. Open for the pictures as well: 1602's painted shut door is the elven stone arch in a board wall. Not run so far: Godot, bake, gate, pictures.
+
+## Submission, 2026-12-28
+
+Codex House kit asked this session to take the branch through the bake itself (board c5726ab0b377). Bake: not in nb4; stays out of the ~13:00 bake until the user accepts the inn's picture (010e106b68b2). Trial slot asked of Orga Small for one preview_bake with captures 1592 1594 1598 1602 581.
