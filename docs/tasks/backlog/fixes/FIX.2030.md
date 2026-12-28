@@ -98,3 +98,7 @@ Client half merged into fix/bugfixing-joint-1227t @ faf565d717f0b0b324fc90108e8a
 ## Decisions and evidence
 
 28 Dec, client half fix/2030-soil-beside-door-1228 @ 904db4a199 judged on pictures (before: probe-look-nb4-1228 2030_37854n.png, after: probe-client2-1228 37854_n.png): the orange patches are gone, black vertical lines are left at their edges; back to the worker, not gated. Baked half: fix/2030-gate-cut-1228 @ 4cf52d1eb8 (the way is still walled over).
+
+## Decisions and evidence
+
+28 Dec, client half 73d33f7b0f accepted by Bugfixing on 2030-sheet-after.png (two black lines at 37854 n gone); in review 117. The gate cut (fix/2030-gate-cut-1228) waits for a bake. Seen before and after: a small dark notch at 37852 s, a lighter panel at 37854 n.
