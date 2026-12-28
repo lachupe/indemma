@@ -110,6 +110,26 @@ class ACellWithNoGround(unittest.TestCase):
 
 
 class TheGrass(unittest.TestCase):
+    def test_lush_natural_ground_keeps_its_tint_in_the_region_and_patch(self):
+        for kind in ("tall_grass", "heath", "moss"):
+            for patch in ("none", "whole"):
+                window = uniform(cc.B[kind], patch=patch)
+                window.base[..., 3] |= cc.VARIANT_WILD << cc.VARIANT_SHIFT
+                point = cf.split(cf.at_points(window, [64.0], [64.0], NEAR))
+                self.assertEqual(point["kinds"][0, 0], cc.B[kind])
+                self.assertEqual(point["variants"][0, 0], cc.VARIANT_WILD)
+                self.assertAlmostEqual(point["weights"][0, 0], 1.0)
+
+    def test_lush_grass_does_not_colour_gravel_mixed_into_its_region(self):
+        window = uniform(cc.B["tall_grass"], patch="none")
+        window.base[..., 3] |= cc.VARIANT_WILD << cc.VARIANT_SHIFT
+        window.region[..., 1] = cc.B["gravel"]
+        window.region[..., 2] = 160
+        point = cf.split(cf.at_points(window, [64.0], [64.0], NEAR))
+        self.assertEqual(list(point["kinds"][0, :2]), [cc.B["tall_grass"], cc.B["gravel"]])
+        self.assertEqual(list(point["variants"][0, :2]), [cc.VARIANT_WILD, cc.VARIANT_PLAIN])
+
+
     def setUp(self):
         self.window = made_up(11, 24, 24)
         pe, ps = np.meshgrid(np.arange(16.0, 360.0, 3.0), np.arange(16.0, 360.0, 3.0))

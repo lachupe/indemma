@@ -225,8 +225,10 @@ def edge_pull(window, r, r_u, pe, ps):
 
 def natural(window, pe, ps, r_u, fade):
     count = len(pe)
-    cracked = bool((variant_of(window.base) == cc.VARIANT_CRACKED).any())
-    mix = Mix(count, KEY_COUNT if cracked else 1 << VARIANT_AT)
+    variants = variant_of(window.base)
+    lush = (variants == cc.VARIANT_WILD) & ~CROP[kind_of(window.base[..., 0])]
+    has_lush = bool(lush.any())
+    mix = Mix(count, KEY_COUNT if has_lush or (variants == cc.VARIANT_CRACKED).any() else 1 << VARIANT_AT)
     we, ws = wander(pe, ps)
     r = np.stack([(pe + we) / CELL + 0.5, (ps + ws) / CELL + 0.5], -1)
     home = np.floor(r).astype(np.int64)
@@ -276,18 +278,24 @@ def natural(window, pe, ps, r_u, fade):
         named = ra > 0
         mix.grass_kind(np.where(grassy, own, ra), np.where(named & GRASS[ra], w * share, 0.0), alpha[k])
         mix.grass_kind(np.where(grassy, own, rb), np.where(named & GRASS[rb], w * (1.0 - share), 0.0), alpha[k])
+        variant = variant_of(base4[k])
+        wild = 0
+        if has_lush:
+            wild = np.where((variant == cc.VARIANT_WILD) & ~CROP[own], cc.VARIANT_WILD << VARIANT_AT, 0)
+            ra = ra + wild * (ra == own)
+            rb = rb + wild * (rb == own)
         add(seen, mix.at, ra, wa)
         add(seen, mix.at, rb, wb)
         mix.state(alpha[k], wa + wb)
         pw = pw4[k] * p_scale
         ka, kb = kind_of(base4[k][..., 0]), kind_of(base4[k][..., 1])
-        crack = np.where(variant_of(base4[k]) == cc.VARIANT_CRACKED, cc.VARIANT_CRACKED << VARIANT_AT, 0)
+        detail = np.where(variant == cc.VARIANT_CRACKED, cc.VARIANT_CRACKED << VARIANT_AT, wild)
         share = base4[k][..., 2] / 255.0
         wa, wb = np.where(GRASS[ka], 0.0, pw * share), np.where(GRASS[kb], 0.0, pw * (1.0 - share))
         mix.grass_kind(ka, np.where(GRASS[ka], pw * share, 0.0), alpha[k])
         mix.grass_kind(kb, np.where(GRASS[kb], pw * (1.0 - share), 0.0), alpha[k])
-        add(seen, mix.at, ka + crack, wa)
-        add(seen, mix.at, kb + crack, wb)
+        add(seen, mix.at, ka + detail, wa)
+        add(seen, mix.at, kb + detail, wb)
         mix.state(alpha[k], wa + wb)
     order, top = kept(seen, cc.RADIAL_KINDS)
     for n in range(cc.RADIAL_KINDS):
