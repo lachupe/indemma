@@ -38,6 +38,7 @@ from bake.room_rules import wall_kits  # noqa: E402
 from bake.side_pieces import city_ring  # noqa: E402
 
 OUT = os.path.join("data", "doorway_openings.json")
+SKINS = os.path.join("data", "leaf_skins.json")
 STEP = 0.05                      # CaveKit.OPENING_STEP
 ARCH_SHARE = 0.8                 # the run at ARCH_AT of the height narrower than this share of the width: an arch
 ARCH_AT = 0.9

@@ -21,6 +21,7 @@ func run() -> void:
 	_check_front(tower)
 	_check_shape(TOWER, ELVEN_LEAF, ELVEN_LEAF)
 	_check_shape(TOWER, "", ARCHED_LEAF)
+	_check_unframed()
 	_check_line()
 	_check_follows()
 	_check_nothing("open", "a building that already shows a door hangs nothing")
@@ -96,6 +97,32 @@ func _check_shape(key: String, worn: String, wanted: String) -> void:
 	check_eq(TypedRead.text(leaf, "kind"), "kit", "a modelled leaf in the doorway of %s" % key)
 	check_eq(TypedRead.text(TypedRead.dict(leaf, "model"), "file"), wanted, "the leaf of the doorway's shape on %s, over %s" % [key, worn])
 	_free(way)
+
+func _check_unframed() -> void:
+	var map := MapCatalogue.new()
+	for id: String in ["1", "2"]:
+		map.index_room({"room_id": id, "server_id": str(500 + int(id)), "name": "Room " + id,
+				"map_position_enu": [int(id), 0, 0], "fields": {"terrain": ["FIELD"]}, "exits": {}})
+	var doors := WayFixture.FakeDoors.new()
+	root.add_child(doors)
+	var way := _way("front")
+	way.follow(map, doors, DiscoveryPolicy.of(map))
+	var drawn := way.find_child("LeafPiece", true, false) as MeshInstance3D
+	check(drawn != null, "the arched leaf is drawn in the doorway")
+	if drawn != null:
+		var record := TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed("res://data/leaf_skins.json")), "models"),
+				ARCHED_LEAF.trim_prefix("res://assets/").get_basename())
+		@warning_ignore("integer_division")
+		var kept: int = TypedRead.arr(record, "faces").size() / 3
+		check_eq(_triangles(drawn.mesh), kept, "with no surround of its own: the building brings its frame")
+		check(drawn.mesh.surface_get_material(0) != null, "in the leaf model's own material")
+	_free(way)
+	_free(doors)
+
+func _triangles(mesh: Mesh) -> int:
+	var indices: PackedInt32Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX]
+	@warning_ignore("integer_division")
+	return indices.size() / 3
 
 func _check_line() -> void:
 	var way := _way("line")
