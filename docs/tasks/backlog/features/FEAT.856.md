@@ -48,3 +48,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Player statistics track
+
+Use recorded events. Include rate graphs, sortable mob and PvP tables, per-kill average and median, deaths, milestones and allies. Keep the panel optional. Separate gross rates from net gains. Deferred under FEAT.852. User “Write this down as track and tickets, this is not our main profile at the moment.”
