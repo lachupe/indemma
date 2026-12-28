@@ -12,36 +12,19 @@ verification: {}
 # FEAT.872 — Players who use Indemma see each other's chosen avatar without a tell
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The user, 2026-12-28: "What i so not like about the tells, you see the indemma style only when the char tells it to you. Others work automatically. Do intro tell right now, but we will need to extend it. Likely over profile data storing on indemma server. If possible do it already".
+Follows FEAT.866 (the tell, which stays) and FEAT.865 (consent).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Two players who both joined the data collection program see each other's chosen avatar and body without a tell.
+- Without consent nothing is fetched or given; Opt out takes the avatar off the server.
+- The server never learns whom a player met, holds no plain character name and no time of play.
+- The consent page says all of this, and who agreed to the older words is asked again.
+- A server that does not have the route yet changes nothing for the player.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+- `look_exchange_smoke`: what is asked and told and when, a tell against the server's word, Opt out, portrait and body in the game.
+- `tests/test_requests_worker.py`: the server's rules.
+- Follow-up live: two clients, after the user deployed the Worker (migration 0005).
