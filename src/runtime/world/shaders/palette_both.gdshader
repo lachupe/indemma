@@ -24,7 +24,7 @@ void fragment() {
 		discard;
 	}
 	vec3 eye = INV_VIEW_MATRIX[3].xyz;
-	vec3 lit_albedo = dusting(surface_detail(palette_albedo(UV).rgb, world, face, eye), world, face);
+	vec3 lit_albedo = surface_detail(palette_albedo(UV).rgb, world, face, eye);
 	float pbr_rough = 0.94;
 	float pbr_spec = 0.15;
 	float pbr_metal = 0.0;

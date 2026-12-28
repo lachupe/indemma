@@ -28,6 +28,8 @@ class OrderReader:
 	func take(resolved: String) -> Resource:
 		return ResourceLoader.load(resolved)
 
+var gem_drafts: Dictionary = {}
+
 func run() -> void:
 	history_limits()
 	predicted_rooms()
@@ -40,6 +42,7 @@ func run() -> void:
 	var was: KitLoad.Reader = KitLoad.reader
 	KitLoad.reader = reader
 	KitLoad.mode = KitLoad.Mode.PLAY
+	await draft_gems(reader)
 	priority(paths, reader)
 	reader.done = true
 	KitLoad.settle(false)
@@ -64,10 +67,25 @@ func run() -> void:
 	KitLoad.reader = was
 	end_test(0)
 
+func draft_gems(reader: OrderReader) -> void:
+	reader.done = true
+	var ready: bool = await await_frames_until(func() -> bool:
+		KitLoad.poll()
+		return HouseKitCrown.warm_gems(gem_drafts, Time.get_ticks_usec()))
+	check(ready, "the gem drafts, which the warmer steps beside its queues, are whole")
+	KitLoad.settle(false)
+	reader.done = false
+	reader.asked.clear()
+
+func map_with_gems() -> MapCatalogue:
+	var map := MapCatalogue.new()
+	map.gem_drafts = gem_drafts
+	return map
+
 func stops_when_reader_closed(paths: Array[String], reader: OrderReader) -> void:
 	var warmer := RoomWarmer.new()
 	warmer.enabled = true
-	warmer.follow(MapCatalogue.new(), MapOverlay.new())
+	warmer.follow(map_with_gems(), MapOverlay.new())
 	var target: String = paths[paths.size() - 1]
 	warmer.files = PackedStringArray([target])
 	KitLoad.close()
@@ -111,7 +129,7 @@ func rooms_before_the_kit(paths: Array[String], reader: OrderReader) -> void:
 func houses_before_rooms(paths: Array[String], reader: OrderReader) -> void:
 	var warmer := RoomWarmer.new()
 	warmer.enabled = true
-	var map := MapCatalogue.new()
+	var map: MapCatalogue = map_with_gems()
 	map.layout = MapLayout.new(map)
 	warmer.follow(map, MapOverlay.new())
 	var house_file: String = paths[KitWarmer.IN_FLIGHT_MOST + 1]
@@ -141,7 +159,7 @@ func houses_before_rooms(paths: Array[String], reader: OrderReader) -> void:
 func queued_across_scans(paths: Array[String], reader: OrderReader) -> void:
 	var warmer := RoomWarmer.new()
 	warmer.enabled = true
-	warmer.follow(MapCatalogue.new(), MapOverlay.new())
+	warmer.follow(map_with_gems(), MapOverlay.new())
 	var count: int = KitWarmer.IN_FLIGHT_MOST + 3
 	var files := PackedStringArray(paths.slice(0, count))
 	warmer.files = files
@@ -207,7 +225,7 @@ func priority(paths: Array[String], reader: OrderReader) -> void:
 	history.used(paths[4])
 	var warmer := RoomWarmer.new()
 	warmer.enabled = true
-	warmer.follow(MapCatalogue.new(), MapOverlay.new())
+	warmer.follow(map_with_gems(), MapOverlay.new())
 	warmer.files = PackedStringArray([paths[2], paths[3]])
 	warmer.want(paths[0])
 	warmer.want(paths[4])

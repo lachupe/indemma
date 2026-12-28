@@ -61,7 +61,7 @@ func put_back_fails() -> void:
 	var rules: String = test_path("char_copy_reset_stuck")
 	var core: String = ConfigTree.core_path(rules)
 	write(core, "#alias mine=say mine\n")
-	var too_long: String = (core + ".tmp").path_join("x".repeat(300))
+	var too_long: String = AtomicFile.staging_path(core).path_join("x".repeat(300))
 	var texts: Dictionary[String, String] = {core: "#alias new=say new\n", too_long: "x"}
 	var made: CharConfigCopy.Outcome = CharConfigCopy.replace_all(texts)
 	var words: String = made.refused("Nothing was imported")
@@ -69,7 +69,7 @@ func put_back_fails() -> void:
 		"the first file cannot be put back: %s" % ConfigTree.text_at(core))
 	check(not words.contains("Nothing was imported") and words.contains("core.txt could not be put back") and words.contains("core.txt.bak"),
 		"and that is said with the file and its .bak: %s" % words)
-	DirAccess.remove_absolute(core + ".tmp")
+	DirAccess.remove_absolute(AtomicFile.staging_path(core))
 	write(rules.path_join("blocked/in the way"), "x")
 	texts = {core: "#alias newer=say newer\n", rules.path_join("blocked"): "x"}
 	made = CharConfigCopy.replace_all(texts)

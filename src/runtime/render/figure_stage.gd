@@ -83,7 +83,8 @@ func _step() -> void:
 		return
 	if not _wait.begun():
 		var asked: bool = CompileWait.pipelines_asked() > _asked_since
-		_wait.begin(_since_ms, _asked_since, Time.get_ticks_msec(), asked, false, not asked)
+		var proof: CompileWait.Proof = CompileWait.Proof.STILL if asked else CompileWait.Proof.ONE_ROUND
+		_wait.begin(_since_ms, _asked_since, Time.get_ticks_msec(), asked, false, proof)
 		return
 	if _wait.through():
 		_reveal()

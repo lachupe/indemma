@@ -166,7 +166,8 @@ def denied(text, start, end):
     before = text[:start]
     if rx("denial.NOT_THE_THING").match(text, start) or rx("denial.BUT_SOME").match(text, end):
         return False
-    if rx("denial.GONE_AFTER").match(text, end) and not rx("denial.ONLY_WHILE").search(before):
+    gone = rx("denial.GONE_AFTER").match(text, end) or rx("denial.TAKEN_AFTER").match(text, end)
+    if gone and not rx("denial.ONLY_WHILE").search(before):
         return True
     if rx("denial.NONE_OF").search(before) and rx("denial.NOT_HERE").match(text, end):
         return True

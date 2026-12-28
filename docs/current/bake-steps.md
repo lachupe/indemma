@@ -215,7 +215,7 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 
 The game uses `room_tiles.bin` as baked, in development builds as in exported ones: the bake's keys own its staleness (8t reruns
 when its code stamp changes). Its stamp rows (RTL1, 32 bytes each; the found layer by its view sum) name what it was made from; the
-runtime does not re-sum them. After editing the room producer's code, rebake (8t) to see the change in baked rooms (2026-12-14,
+runtime checks only the rooms.var input digest for preloading and leaves code validation to the bake. After editing the room producer's code, rebake (8t) to see the change in baked rooms (2026-12-14,
 Bake reshaping's decision for the user to confirm).
 
 In numbers: 46 release steps; 3 start Godot: 8g and 8f by decision ([the rules of the bake](../contracts/bake-rules.md), 1.6), 8t
@@ -676,6 +676,24 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   make the rooms again, whether the run finished or stopped, and the step is keyed by the sums the run began with. A run killed by a
   signal or ended by any exit other than a failed shard, lost parts or differing dials notes nothing: an edit made during it and put back
   is not seen.
+- **8t room preparation** uses the same resolved prop list as the placement plan. In the exported record slot 3
+  still carries poses. Slot 4 carries ordered prop names with placement suffixes removed. An empty list means no
+  demand. An absent slot or null means resolve live. Portals and room-dependent bridge choices remain live.
+  Current kit availability, variations, model tops and house meshes stay in the client. The loading counters
+  separate demand, prefabs, models and houses.
+- **Prop preload manifest**. 8t records the full catalogue order, including undrawn rooms. 8tp saves each
+  room's ordinary names in its tile index row as it packs the tile. 8te combines these in first-use order,
+  retaining counts and individual room entries for bridges, portals and unknown rows. The optional binary
+  trailer after the final tile has a SHA-256 stamp named `prop_preload_v1`. Tile offsets exclude the trailer.
+  The client requires matching catalogue order and room data, the standard overlay and coverage of current
+  portals. Missing or incompatible manifests use the per-room path.
+- **8t dressing appearance** uses the room palette, region, ground colour and canopy state before the kit split.
+  Both kits must agree. 8tp interns equal descriptors in tile order. The reserved geometry record 65535 stores
+  room-to-descriptor indexes and the descriptor array. A negative index means no dressing.
+  The export stores the SHA-256 of rooms.var. The client hashes the compressed bytes on read. Only a
+  matching pair and standard baked looks can skip checking prop inputs for each room. Dressing falls back
+  to live inputs for missing or different stamps, custom looks, changed regions, raised trees or stand changes. The game still chooses trial wood, kit and
+  resources and keeps feature dressing below the canopy. Look timings split lookup and construction.
 - **8t floor numbers** (`room_tiles.floor_numbers`, one row per room): for each drawn room, land or water, whose floor needs a
   picture (road, border, shore or a water floor of terrain 4 to 6; a sea bottom needs none), the numbers `FloorNumbers` (`src/shared/rooms/floor_numbers.gd`) takes from
   the ground record before any dressing, with the kind the floor is drawn with (`numbers_as_drawn`: a floor the room's words name makes land CITY, `RoomFloors.drawn_kind()`, the rule `RoomMaterials.dress_floor()` uses too; a dry bed under a bridge takes neither the deck's stated floor nor its builders' floor, `RoomFloors.on_ground()`, asked by the numbers and by `RoomMaterials.floor_look()` alike; the names come to the step as the store pieces `room_floor` (key the room, value the name), put by step 5 from `room_floors.json`, whose writer `bake/rooms/room_floors.py` is the only one; a changed name wakes that room alone), their SHA-256 digest (the game computes

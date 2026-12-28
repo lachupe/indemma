@@ -60,6 +60,7 @@ from bake.side_pieces import support
 from bake.side_pieces import tree_heights
 from bake.side_pieces import side_census as census
 from bake.side_pieces.side_census import exempt_spans
+from bake.side_pieces import city_fillers
 from bake.side_pieces import side_bodies as sb
 from bake.side_pieces import side_city as sc_city, city_ring
 from bake.side_pieces import side_compose as sc
@@ -864,8 +865,15 @@ def wall_beside(ps, a, b):
             any(abs(p.u - p.ar - b) < 0.3 or p.u - p.ar < b < p.u + p.ar for p in stone))
 
 
+def wall_slot(kind, ps, a, b, attempt):
+    if b - a >= gap_rule.GAP_MOST:
+        return True
+    return kind == "drystone_wall" and attempt < 2 and b - a >= gap_rule.WALL_SLOT_MIN and any(wall_beside(ps, a, b))
+
+
 def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False, support=None, over=None, beside=()):
-    """T0 on one side: fillers into every gap of 0.9 or more, up to FILL_ROUNDS times, stood on `support` (else `ground`), eye high over the room's floor `over`
+    """T0 on one side: fillers into every gap of 0.9 or more (and every slot of gap_rule.WALL_SLOT_MIN or more beside wall pieces in an unscreened
+    drystone_wall during the wall-module rounds), up to FILL_ROUNDS times, stood on `support` (else `ground`), eye high over the room's floor `over`
     (side_rise.raised()). `beside`: other rooms' ways this side's course does not clear (side_small.in_way()): no filler goes into one while there is
     room across the band. Returns (pieces, widest gap left)."""
     clear = list(ways) + list(beside)
@@ -874,7 +882,7 @@ def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False, su
     for attempt in range(FILL_ROUNDS):
         free, bridge, left = census.gaps_of(sys.modules[__name__], g, ps, ground, ways, extra, kind, attempt >= 2, whole, band)
         small = 0.6 ** attempt
-        wide = [(a, b) for a, b in free if b - a >= gap_rule.GAP_MOST]
+        wide = [(a, b) for a, b in free if wall_slot(kind, ps, a, b, attempt)]
         if not wide and not bridge:
             return ps, left
         counts["filler_clusters"] += len(wide) + bool(bridge)
@@ -1085,7 +1093,8 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
         if spans is not None:
             entered[key] = rec
             sides[key] = rec = {k: v for k, v in rec.items() if k != "entrance"}; trimmed[key] = spans; counts["mouth_sides_trimmed"] += 1
-        if e and (mouth_laid or knobs) and not rec.get("same_as") and key not in trimmed and not built_wall(rec) and sm.under_mouth(e, mouth_laid, sm.mouth_ends(world, e), ground.west, ground.north, knobs):
+        under = (mouth_laid or knobs) and e and not e.get("rim_only")
+        if under and not rec.get("same_as") and key not in trimmed and not built_wall(rec) and sm.under_mouth(e, mouth_laid, sm.mouth_ends(world, e), ground.west, ground.north, knobs):
             hold = sm.mouth_hold(e, mouth_laid, knobs, sm.mouth_ends(world, e), ground, lambda: geo_of(world, e, rec, runs))
             if hold is None or hold_proofs.holds_cover(*hold):
                 held[key] = sm.KNOB if hold is None else "mouth"; counts["mouth_sides"] += 1
@@ -1204,6 +1213,7 @@ def candidates(c, key, given=()):
         fine = None
         near = [w for w in corridors_near(index, *box_of(g)) if not sm.way_unseen(world, by_key.get(key) or {"key": key}, w) and not (edge and sm.storey_apart(world, by_key[key], w))]
         label = rec.get("blocker")
+        housed = sm.row_spans(g, world.get("house_rows"), ground)
         if sb.body_of(rec):
             body = sb.body_of(rec)
             material = c.materials[str(by_key[key].get("coarse"))][0] if body == "town_wall" else ""
@@ -1237,7 +1247,7 @@ def candidates(c, key, given=()):
                 at = cn.platform_of(world, faces)
                 rec = dict(rec, platform=round(at[1], 3), tree=cn.tree_of(world, faces)) if at else rec
             ps, land_closed = (cn.lay(sys.modules[__name__], g, rng, rec, ground), True) if rec["blocker"] == cn.CANOPY else \
-                (sb.lay_hedge(sys.modules[__name__], g, rng, by_key[key], not world.get("diked")), land_closed) if rec.get("by") == "town_edge" and rec["blocker"] == "hedgerow" else \
+                (sb.lay_hedge(sys.modules[__name__], g, rng, by_key[key], rec.get("by") == "town_edge" and not world.get("diked")), land_closed) if sb.solid_hedge(sys.modules[__name__], world, by_key.get(key), rec["blocker"], rec.get("by")) else \
                 (lay_side(g, rng, rec, bool({by_key[key].get("a"), by_key[key].get("b")} & set(world.get("unframed") or ()))), land_closed)
             main_kind = rec["blocker"]
         else:
@@ -1261,7 +1271,7 @@ def candidates(c, key, given=()):
         ps, cleared = clear_ways(ps, near, ground, by)
         counts["cleared_for_ways"] += cleared
         counts["beside_walls"] += beside; counts["sides_beside_walls"] += 1 if beside else 0
-        extra = wall_spans(g, segs) + (sw.wet_spans(g, ground) if main_kind not in sw.HAND_WET_KINDS else []) + list(trimmed.get(key, ())) + list(taken.get(key, ())) + yielded
+        extra = wall_spans(g, segs) + (sw.wet_spans(g, ground) if main_kind not in sw.HAND_WET_KINDS else []) + list(trimmed.get(key, ())) + list(taken.get(key, ())) + yielded + housed
         out["wall_extra"] = extra
         if edge:
             ps, left = close_side(g, rng, main_kind, ps, ground, near, counts, extra, support=support)
@@ -1294,11 +1304,12 @@ def candidates(c, key, given=()):
             for t in tags:
                 counts["entrance_" + t] += 1
             counts["entrances"] += 1
+        ps = sm.off_rows(ps, world.get("house_rows"), ground, counts)
         for p in ps:
             by_kind[label or "enclosure:" + main_kind] += 1; by_role[p.role] += 1
         if not ps and sm.up_tree(world, by_key[key]):
             why[key], land_closed = "aloft_unlaid", False
-        elif not ps and not land_closed and ("blocker" in rec or sb.body_of(rec) not in sb.LAND + ("",)):
+        elif not ps and not land_closed and not housed and ("blocker" in rec or sb.body_of(rec) not in sb.LAND + ("",)):
             land_closed = sb.land_closes(sys.modules[__name__], g, ground)
             if land_closed and not beside and not retried and sb.body_of(rec) in ("", "forest", "marsh") and not sb.face_shown(g, ground):
                 retried = True
@@ -1471,8 +1482,9 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
     rows, given, whole = owners_before(c, stones, {k: first[k]["rec"] for k in first}, ringed, quiet, extras)
     ceded = {k: stretches.spans_of(v) for k, v in rows.items()}
     laid = memo.laid(c, {k: given[k] for k in sorted(first) if k in given and k not in whole and k not in ringed}, candidates) if memo is not None else None
+    opened = [k for k in sorted(first) if c.sides[k].get("rest")]
     for key in sorted(first):
-        if key in whole or key in ringed:
+        if key in whole or key in ringed or key in opened:
             continue
         commit(c, key, (laid[key] if laid is not None else candidates(c, key, given[key])) if key in given else first[key])
     for key in sorted(first):
@@ -1488,6 +1500,10 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
             why.setdefault(key, "gate tower")
     sb.lay_lips(sys.modules[__name__], lips, ground, c.index, counts, pieces, geos, c.by_kind, c.by_role); sb.lay_steps(sys.modules[__name__], steps, ground, counts, pieces, geos, c.by_kind, c.by_role, c.index); counts["crest_corners"] += sk.meet_runs(sides, geos, pieces); sk.lay_posts(sys.modules[__name__], sides, geos, ground, c.index, pieces, c.by_kind, c.by_role, counts, {k: sm.scale_of(world, by_key.get(k) or {"key": k}) for k in pieces}, given); cd.lay(sys.modules[__name__], world, edges, ground, c.index, counts, pieces, geos, c.by_kind, c.by_role)
     strewn.lay(sys.modules[__name__], world, edges, c.support, [*c.ways.values(), *bridges, *beside], pieces, geos, counts)
+    standing = rim.Standing(NONBLOCK_ROLES, pieces) if opened else None
+    for key in opened:
+        rim.lay_open(sys.modules[__name__], c, key, first[key], standing, given.get(key, ()))
+    city_fillers.lay(sys.modules[__name__], world, ground, c.index, counts, pieces, geos)
     counts["kit_drawn_to_support"] += sk.seat(pieces, c.support)
     plan_edges = stretches.edges_of(by_key, dict(pieces, **{k: () for k in ceded}))
     inside_pass = {k: stretches.minus(v, c.to_outside.get(k) or []) for k, v in ceded.items()}
@@ -2203,6 +2219,12 @@ def shell_take(shell_rooms, told):
     return take
 
 
+def room_mark(fact):
+    said = (fact.get("look") or {}).get("stands_on") or {}
+    mark = (("built", bool(fact.get("built"))), ("stands_on", said.get("on")), ("stands_on_quote", said.get("evidence")))
+    return {key: value for key, value in mark if value}
+
+
 def room_facts_in(store_path):
     """{room: its baked facts} of the piece store (room_fact, release step 3r)."""
     from bake.shared.store import Store
@@ -2473,8 +2495,8 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     from bake.sockets import gem_fronts
     gem_fronts.after_fit(table["edges"], world_io.surface_of(folder))
     world = pw.load_world(map_path, floors, overlays_dir, table.get("world"), *landform_field.hill_and_dry(out_dir))
-    world["built_rooms"] = frozenset(rid for rid, r in (facts or {}).items() if r.get("built"))
-    side_open.mark_built(world["rooms"], world["built_rooms"])
+    world["room_marks"] = {rid: mark for rid, r in (facts or {}).items() if (mark := room_mark(r))}
+    side_open.mark_rooms(world["rooms"], world["room_marks"])
     world["plates"], world["slabs"] = sc.load_plates(map_path, world), sk.slab_floors(world_io.surface_of(folder))
     world["vacated"] = {(int(c[0]), int(c[1])) for c in heights.get("vacated") or ()}
     world["way_sides"] = way_records.sides(table)
@@ -2483,6 +2505,9 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     edges = side_miniature.unbodied(world, portals.split(world, table, table["edges"], world.setdefault("off", set(doc["off"])), dropped := {}, through := {}))
     edges = [sc.void_way(e) for e in edges]
     ground = support.of_folder(folder)
+    for e, rec in rim.open_sides(sys.modules[__name__], world, edges, doc, ground):
+        edges.append(e)
+        doc["sides"][e["key"]] = rec
     world["landforms"] = {rid: r["landform"] for rid, r in heights["rooms"].items() if r.get("landform")}; world["canyon_walls"] = {rid: r["canyon_walls"] for rid, r in heights["rooms"].items() if r.get("canyon_walls")}
     world["mouth_laid"], world["building_laid"] = sm.mouth_laid_of(out_dir), sm.building_laid_of(out_dir)
     free_laid_rock(doc, table["edges"], world["building_laid"])

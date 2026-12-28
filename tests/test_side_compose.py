@@ -11,6 +11,7 @@ from collections import Counter
 from bake.coarse_plan import coarse_bodies as cb
 from bake.coarse_plan import plan_world as pw
 from bake.edges.kit_face import PARAPET_LOW
+from bake.side_pieces.battlements import KERB_LOW
 from bake.inputs import side_words
 from bake.water import fall_cliff as fc
 from bake.side_pieces import side_compose as sc
@@ -558,18 +559,19 @@ class Stacked(unittest.TestCase):
 
 class RoofRooms(unittest.TestCase):
 
-    def upper(self, built=True, text="", terrain="INDOORS", under=True):
+    def upper(self, built=True, text="", terrain="INDOORS", under=True, name=""):
         rooms = {"low": room(0, 0, "INDOORS", floor=10.0), "top": room(0, 0, terrain, floor=10.0 + pw.DECK_APART + 0.5, text=text)}
         if not under:
             rooms["low"]["x"] = 5
-        rooms["top"]["built"] = built
+        rooms["top"].update(built=built, name=name)
         edges = [closed("top", s) for s in ("north", "south", "west", "east")]
         _, result = run(rooms, edges)
         return [result["sides"][e["key"]] for e in edges]
 
     def test_a_built_room_over_another_gets_the_buildings_low_edge(self):
-        for rec in self.upper():
-            self.assertEqual((rec["blocker"], rec["low"], rec["secondary"]), ("kit_wall", PARAPET_LOW, []))
+        for name, low in (("A Room", KERB_LOW), ("A Tower", PARAPET_LOW)):
+            for rec in self.upper(name=name):
+                self.assertEqual((rec["blocker"], rec["low"], rec["secondary"]), ("kit_wall", low, []), name)
 
     def test_a_natural_room_over_another_keeps_its_banks(self):
         self.assertTrue(all("blocker" in rec for rec in self.upper(built=False, terrain="UNDERWATER")))

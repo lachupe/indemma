@@ -96,6 +96,7 @@ func check_rules(map: MapCatalogue) -> Dictionary:
 		check(not "Fire_" in model and not "Ice_" in model and not "_Red" in model, "%s is not drawn all red or blue: %s" % [name, model])
 	var resolve: Callable = func(name: String, _line: String, _room: String) -> Dictionary: return looks.resolve(MobDatabase.key_of(name))
 	check(Tool.with_article("hairy black spider") == "a hairy black spider" and Tool.with_article("an orc") == "an orc" and Tool.with_article("Sharku") == "Sharku", "A reading's name takes its article")
+	check_player_lines(looks, resolve)
 	var readings: Dictionary = {
 		"mume:1010": {"mobs": [["hairy black spider", "monster", 2, "hairy black spider wraps up"], ["oaken table", "monster", 1, "a table"]], "used_by": "beasts"},
 		"mume:1011": {"used_by": "trollish"},
@@ -147,6 +148,62 @@ func check_rules(map: MapCatalogue) -> Dictionary:
 		for entry: Variant in rooms[key]:
 			check(not (entry as Dictionary).has("_model") and not (entry as Dictionary).has("_borrowed"), "No working field is written")
 	return rooms
+
+func check_player_lines(looks: CreatureCatalogue, resolve: Callable) -> void:
+	var player_races := ProfileRaces.new()
+	var player_names: Array[String] = [
+		"Alcion the Elf", "Alexia the Half-Elf", "Ambaal the Dwarf", "Antar the Man", "Armscor the Woman",
+		"Aramarth the Sinda", "Ithildir the Noldo", "Dreux the Hobbit", "Kaniivel the Tarkhnarb Orc",
+		"Nightbird the Morruhk Orc", "Murkling the Orc", "Ashnazg the Cave Troll", "Cromdreath the Mountain Troll",
+		"Skynd the Hill Troll", "Smiles the Troll", "Gravy the Black Numenorean"
+	]
+	for name: String in player_names:
+		check(Tool.is_player_name(name, looks, player_races), "Player-form name is recognized: " + name)
+	var mob_names: Array[String] = [
+		"X the shaman", "Aghuk the smith", "Bruzhor the Olog-hai", "Gumak the Uruk-hai",
+		"an elf of the Galadhrim", "One of the citizens of Tharbad", "Quenaire, the Elven master of tales",
+		"a grey wolf", "The Elf"
+	]
+	for name: String in mob_names:
+		check(not Tool.is_player_name(name, looks, player_races), "Mob or phrase is not a player-form name: " + name)
+	var player_map := MapCatalogue.new()
+	add_room(player_map, "1", Vector3i(0, 0, 0), "CITY", {"name": "Market",
+		"contents": "\n".join([
+			"Alcion the Elf is standing here.",
+			"Dan the Half-Elf, wielding a sword, is standing here.",
+			"Armscor the Woman is standing here.",
+			"Gravy the Black Numenorean is standing here.",
+			"Kaniivel the Tarkhnarb Orc is standing here.",
+			"Aghuk the smith, wielding a hammer, is standing here by his forge.",
+			"Nob the Hobbit is standing here.",
+			"Ham the hobbit is standing here, serving drinks."
+		])})
+	add_room(player_map, "2", Vector3i(1, 0, 0), "CAVERN", {"name": "Cave"})
+	var mobs_fixture: Dictionary = {"nob the hobbit": {"names": ["Nob the Hobbit"], "race": "hobbit", "room": [], "sources": {}}}
+	var notable_names: Dictionary[String, bool] = Tool.exact_notable_names({
+		"ham": {"names": ["ham the hobbit"]},
+		"noc-mountain-troll": {"names": ["mountain troll"]}
+	})
+	var readings_fixture: Dictionary = {
+		"mume:1002": {"mobs": [
+			["Cromdreath the Mountain Troll", "monster", 1, "Cromdreath the Mountain Troll"],
+			["Murkling the Orc", "monster", 1, "Murkling the Orc"],
+			["Brolg the orkish shaman", "monster", 1, "Brolg the orkish shaman"]
+		]}
+	}
+	var built: Dictionary = Tool.build(player_map, mobs_fixture, looks, resolve, Callable(), readings_fixture, player_races, notable_names)
+	var built_rooms: Dictionary = TypedRead.dict(built, "rooms")
+	var room_one_names: Array[String] = []
+	for entry: Variant in TypedRead.arr(built_rooms, "mume:1001"):
+		room_one_names.append(str(TypedRead.dict_of(entry).get("name", "")))
+	room_one_names.sort()
+	check(room_one_names == ["Aghuk the smith", "Ham the hobbit", "Nob the Hobbit"],
+		"Line source drops player lines and keeps titled, database and exact notable mobs: " + str(room_one_names))
+	var room_two_names: Array[String] = []
+	for entry: Variant in TypedRead.arr(built_rooms, "mume:1002"):
+		room_two_names.append(str(TypedRead.dict_of(entry).get("name", "")))
+	check(room_two_names == ["Brolg the orkish shaman"],
+		"Reading source drops player names even when a subrace matches a notable: " + str(room_two_names))
 
 func check_view(view: MapRoomView, label: String) -> int:
 	var group := view.get_node_or_null(RoomMobs.GROUP_NAME) as Node3D
@@ -399,8 +456,14 @@ func check_map(map_path: String) -> void:
 		return
 	var catalogue: MapCatalogue = explorer.catalogue
 	var looks: CreatureCatalogue = mobs.looks
+	var player_races := ProfileRaces.new()
+	var mobs_data: Variant = JsonFile.read(Tool.MOBS_PATH)
+	var known_mobs: Dictionary[String, String] = Tool.known_mob_names(TypedRead.dict(TypedRead.dict_of(mobs_data), "mobs"))
+	var notables_data: Variant = JsonFile.read("res://data/mobs/notables.json")
+	var notable_names: Dictionary[String, bool] = Tool.exact_notable_names(TypedRead.dict(TypedRead.dict_of(notables_data), "notables"))
 	var unknown: int = 0
 	var broken: int = 0
+	var players: int = 0
 	var total: int = 0
 	for key: String in mobs.rooms:
 		var room: String = catalogue.room_table.by_server(key.trim_prefix("mume:")) if key.begins_with("mume:") else catalogue.room_of_key(key)
@@ -412,7 +475,10 @@ func check_map(map_path: String) -> void:
 			var n: int = int(record.get("n", 0))
 			count += n
 			var kind: String = str(record.get("kind", ""))
-			if str(record.get("name", "")).is_empty() or n < 1 or n > Tool.ENTRY_MOST or not str(record.get("role", "")) in RoomMobs.ROLE_ORDER \
+			var entry_name: String = str(record.get("name", ""))
+			if Tool.is_player_name(entry_name, looks, player_races) and not Tool.is_known_named(entry_name, known_mobs, notable_names):
+				players += 1
+			if entry_name.is_empty() or n < 1 or n > Tool.ENTRY_MOST or not str(record.get("role", "")) in RoomMobs.ROLE_ORDER \
 					or not str(record.get("source", "")) in ["contents", "line", "seen", "mark", "reading", "flag", "loadflag", "name", "people"] \
 					or (not kind.is_empty() and not looks.archetypes.has(kind)) \
 					or (str(record.get("evidence", "")).is_empty() and str(record.get("line", "")).is_empty()):
@@ -422,6 +488,7 @@ func check_map(map_path: String) -> void:
 		total += count
 	check(unknown == 0, "Every room the layer names is a room of the map: %d are not" % unknown)
 	check(broken == 0, "Every entry has a name, a count within the caps, a role, a source and its evidence: %d do not" % broken)
+	check(players == 0, "No entry is a player character absent from mobs.json and notables.json: %d are" % players)
 	print("room mobs: the layer has %d rooms, %d mobs" % [mobs.rooms.size(), total])
 	var places: Array[String] = []
 	for wanted: Array in [["Bree", "The Prancing Pony"], ["Bree", ""], ["Moria", ""], ["the Shire", ""], ["Fangorn", ""], ["Rivendell", ""]]:

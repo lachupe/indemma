@@ -72,8 +72,8 @@ func run() -> void:
 	hud.layout()
 	await settle(2)
 	row = world.buttons.get_global_rect()
-	check(is_equal_approx(row.end.x, hud.map_corner.end.x) and is_equal_approx(row.position.y, hud.map_corner.end.y + Hud.MARGIN),
-		"with no picture the row ends at the minimap's edge, the same gap below the minimap: %s, %s" % [row, hud.map_corner])
+	check(is_equal_approx(row.end.x, hud.map_corner.end.x) and is_equal_approx(row.position.y, hud.map_clock.get_global_rect().end.y + Hud.MARGIN),
+		"with no picture the row ends at the minimap's edge, a gap below the clock under it: %s, %s" % [row, hud.map_clock.get_global_rect()])
 
 	hud.minimap.restore_corner_settings({"minimap_width": 1.0, "minimap_height": 1.0})
 	hud.info.art_thumb.visible = true
@@ -161,6 +161,10 @@ func run() -> void:
 		var ground_before: String = world.ground_name
 		button.pressed.emit()
 		check(popup.visible, "a click on %s opens its list" % part[1])
+		var at: Rect2 = button.get_global_rect()
+		var list := Rect2(Vector2(popup.position), Vector2(popup.size))
+		check(list.position.x <= at.end.x and list.end.x >= at.position.x and absf(list.position.y - at.end.y) <= 2.0,
+			"the list of %s stands at its button: %s, button %s" % [part[1], list, at])
 		check(ticked(popup).size() == 1, "with the present entry ticked: %s" % [ticked(popup)])
 		check(world.sky == sky_before and world.ground_name == ground_before and absf(clock.hour - time_before) < 1.0,
 			"and changes nothing by itself")

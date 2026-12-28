@@ -78,6 +78,8 @@
   {"words": ["guard", "guards", "gateguard", "cityguard", "guardsman", "watchman", "sentry", "sentinel", "soldier", "militia", "militiaman", "gatekeeper", "doorwarden", "door warden", "warden", "captain", "sergeant", "lieutenant", "officer", "commander", "commandant", "marksman", "outrider", "cavalier", "bounder", "shirriff", "archer", "bodyguard", "knight"], "not": ["bandit", "brigand", "robber", "outcast", "spirit", "ghost", "wight", "wraith", "skeleton", "skeletal", "statue", "thief", "thug", "smuggler", "ruffian", "raider", "death", "dead"], "do_not_anger": true, "requires_side": true, "note": "Guards, soldiers, officers and the like: costly to anger, for a player of their side."}
  ],
  "mobs": {
+  "thurn": {"race": "dwarf", "side": "free", "how": "hand", "note": "Guide to Dwarvenhome, 'a male dwarf' by his own description, seen 2026-12-26 (FIX.1972)."},
+  "vig": {"race": "dwarf", "side": "free", "how": "hand", "note": "Room line: 'Vig the Dwarven smelter', seen 2026-12-26 (FIX.1972)."},
   "line:a big, brown, angry-looking bear is here": {"race": "bear", "how": "hand", "note": "Room line: 'A big, brown, angry-looking bear is here.' (was filed as 'big', a name cut at the comma)"},
   "line:a cute, fluffy owlet pecks at some food on the ground": {"race": "bird", "how": "hand", "note": "Room line: 'A cute, fluffy owlet pecks at some food on the ground.' (was filed as 'cute', a name cut at the comma)"},
   "dark": {"race": "plant", "how": "hand", "note": "Room line: 'Some dark, thick writhing vines whip all around you.'"},
