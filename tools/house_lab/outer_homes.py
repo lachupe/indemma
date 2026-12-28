@@ -54,7 +54,7 @@ OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:sleeping-quarters", "hut", {}),
     ("space:house-12035", "hut", {}),
     ("space:house-11331", "cabin", {}),
-    ("space:shepherdess-home", "cabin", {"elven": True, "shutter": "476f4e"}),
+    ("space:shepherdess-home", "cabin", {"elven": True, "shutter": "476f4e", "door_window": "476f4e"}),
     ("space:house-1396", "hut", {"wall": "board", "privy": True}),
     ("space:house-1483", "farmhouse", {"elven": True, "shutter": "466c62"}),
     ("space:entranceway-inside-a-farmhouse", "farmhouse", {"elven": True, "shutter": "536d76"}),
@@ -138,6 +138,15 @@ def operable_home_plan(look: homes.Look, seed: str, old: bool, members: list[str
     return laid | {"old": old, "rooms": members, "way": key, "way_opening": size, "leaf_kind": row["leaf"]["kind"]}
 
 
+def with_door_window(plan: dict, colour: str | None) -> dict:
+    if not colour:
+        return plan
+    leaves = [row for row in plan["placements"] if row["part"] == "door_leaf"]
+    for row in leaves:
+        row.update(key=row["key"].rsplit("/", 1)[0] + "/peephole", colour=colour)
+    return plan
+
+
 def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = frozenset()) -> dict:
     unknown = only - {space for space, _, _ in OPEN_HOMES + OPERABLE_HOMES}
     if unknown:
@@ -194,7 +203,7 @@ def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = fro
                     look = replace(look, wear=look.wear + ("sag",))
             old = state != "kept"
             if operable:
-                spaces[space] = operable_home_plan(look, space, old, members, key, face, row)
+                spaces[space] = with_door_window(operable_home_plan(look, space, old, members, key, face, row), overrides.get("door_window"))
             else:
                 if row["leaf"]["kind"] != "none":
                     raise ValueError(f"{space}: {key} expected open doorway")
