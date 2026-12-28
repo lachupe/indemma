@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Seen, 2026-12-28 (trial bake for FEAT.842/848)
+
+Pictures <storage>/topics/feat-842/trial/1592-wide.png, 1602-play.png, 581-play.png. The five cloth tents of the elven village have wall_look canvas, but a slate tile roof with elven gable boards stands on each; their reading says roof timber (implied) and kit_roofed true. The planned elven roofs skip them on purpose ('a tent is its own cover', house-parts.md), so the older roof drawer still covers them. Same data on main before FEAT.842. The kitchen 582 of the log cabin has the same slate roof over its log walls when seen from 581, while the cabin's outer model has thatch. Acceptance: each tent is covered by cloth, the cabin by thatch as outside; no other elven roof changes. To find first: which drawer picks slate for an elven room without a planned roof, and whether other tents and log rooms on the map are hit. Capture rooms: 1585 1587 1590 581 582.
