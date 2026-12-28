@@ -34,6 +34,7 @@ var icons_of: EffectsStrip = null
 var showing: bool = false
 var timer_labels: Dictionary[Label, String] = {}
 var extra: Label
+var scroll: ScrollContainer
 var elapsed: float = 0.0
 var timers_only: bool = false
 var stat_held: bool = false
@@ -128,8 +129,14 @@ func fill(stat: Dictionary) -> void:
 	effect_lines.clear()
 	timer_labels.clear()
 	if timers_only:
+		scroll = ScrollContainer.new()
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		scroll.follow_focus = false
+		scroll.focus_mode = Control.FOCUS_NONE
+		add_child(scroll)
 		extra = timer_label()
-		add_child(extra)
+		extra.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.add_child(extra)
 		update_timers()
 		return
 	var text: String = str(stat.get("text", ""))
@@ -191,10 +198,12 @@ func update_timers() -> void:
 	extra.visible = not rows.is_empty()
 	extra.clip_text = true
 	extra.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	if rows.size() > 10:
+	if timers_only:
+		scroll.custom_minimum_size.y = minf(10, rows.size()) * (extra.get_line_height() + 4.0)
+	elif rows.size() > 10:
 		var hidden: int = rows.size() - 9
 		rows.resize(9)
-		rows.append("+%d more" % hidden)
+		rows.append("+%d more · #peek timers" % hidden)
 	extra.text = "\n".join(rows)
 
 ## The effect a line of the reply names: `- NAME` where NAME is one of the reply's `affects` (MMapper's reading of it),

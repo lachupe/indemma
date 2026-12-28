@@ -56,11 +56,18 @@ func on_cast(event: Dictionary) -> void:
 	if TypedRead.text(event, "effect") != "stored" or TypedRead.text(event, "phase") != "started" or not CombatFeed.is_you(str(event.get("actor", ""))):
 		return
 	var spell: String = TypedRead.text(event, "detail").to_lower()
-	for i: int in range(stored.size() - 1, -1, -1):
-		if stored[i].name == spell and spell != "stored":
-			stored.remove_at(i)
-			return
-	stored.clear()
+	if spell.is_empty() or spell == "stored":
+		if not stored.is_empty():
+			stored.pop_back()
+			for entry: Dictionary in stored:
+				entry.name = ""
+				entry.at = -1.0
+		return
+	for candidate: String in [spell, ""]:
+		for i: int in range(stored.size() - 1, -1, -1):
+			if stored[i].name == candidate:
+				stored.remove_at(i)
+				return
 
 func reconcile(list: Array) -> void:
 	var remaining: Array[String] = []

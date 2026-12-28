@@ -184,6 +184,20 @@ func timer_checks(hud: Hud, sheet: CharSheet, stat: StatPeek) -> void:
 	check(timers.stored.size() == 1 and timers.stored[0].name == "shield", "decay takes the oldest")
 	sheet.receive(Protocol.MMAPPER_CHAR_STAT, {"affects": ["stored spell armour"]})
 	check(timers.stored.size() == 1 and timers.stored[0].at < 0, "late stat restores the spell without inventing a start")
+	timers.on_store("up", "shield")
+	timers.on_store("up", "")
+	var recall := {"kind": "cast", "phase": "started", "effect": "stored", "actor": "you", "detail": "magic missile"}
+	timers.on_cast(recall)
+	check(timers.stored.size() == 2 and timers.stored.back().name == "shield" and timers.stored.back().at > 0,
+		"a named recall without a match consumes one unidentified spell")
+	recall.detail = "stored"
+	timers.on_cast(recall)
+	check(timers.stored.size() == 1 and timers.stored[0].name == "" and timers.stored[0].at < 0,
+		"an unidentified recall leaves the surviving count without guessing")
+	for i: int in range(12):
+		timers.on_store("up", "spell%d" % i)
+	stat.update_timers()
+	check("spell11" in stat.extra.text and stat.extra.get_parent() is ScrollContainer, "long timer views retain the last spell")
 	hud.peeks.tick(StatPeek.TIMEOUT_SHOW + 1)
 	check(not stat.showing, "timer view closes at timeout")
 	sheet.clear()
