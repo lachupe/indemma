@@ -10,12 +10,13 @@ verification: {"scenario": "Pictures of 111518 from the south edge and from the 
 topic_plan: "self"
 fast_check: "tests/exact_hand_smoke.gd, tests/test_overlay_check.py"
 deep_check: "pictures of 111518 and 111657 after the next bake"
-stage: "in-progress"
+review: {"reviewer": "indemma-reviewer-ac171a76", "model": "opus", "day": "2026-12-28", "sha": "30a16fe59c72", "verdict": "land", "check": ["test_hand_parity.py", "exact_hand_smoke"], "source": "review-941-pen-land.md", "topic": {}, "recorded_by": "6403b04e-c62a-49a2-ae8c-4093629084d1"}
+implementers: ["6403b04e-c62a-49a2-ae8c-4093629084d1", "Map edits: rock overhang 111518, Animal Pen 8343"]
+stage: "handed-over"
 branch: "claude/mapedit-rock-1227-6ebb1b"
 worktree: "dreamy-mclean-8271e7"
+stage_note: "0af6d208f8: gate passed, reviewed LAND, handed to Bake (68431a908dfa); pictures after the bake"
 assignment: {"session": "6403b04e-c62a-49a2-ae8c-4093629084d1", "name": "Map edits: rock overhang 111518, Animal Pen 8343", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "dreamy-mclean-8271e7", "branch": "claude/mapedit-rock-1227-6ebb1b", "started": "2026-12-27T19:43:10Z"}
-implementers: ["6403b04e-c62a-49a2-ae8c-4093629084d1", "Map edits: rock overhang 111518, Animal Pen 8343"]
-review: {"reviewer": "indemma-reviewer-ac171a76", "model": "opus", "day": "2026-12-28", "sha": "30a16fe59c72", "verdict": "land", "check": ["test_hand_parity.py", "exact_hand_smoke"], "source": "review-941-pen-land.md", "topic": {}, "recorded_by": "6403b04e-c62a-49a2-ae8c-4093629084d1"}
 ---
 
 # FEAT.813 — An overhanging rock slab form, for a ledge that juts over a drop
