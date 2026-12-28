@@ -125,3 +125,7 @@ User requests landing and post-bake gate, beam and palisade shots. Investigate d
 ## Note 2026-12-28
 
 Laptop 2026-12-28, 57462a6cf2 against 5f3914b2da and 7deadaa2fa, three views, tree kit light: under 0.1 % more primitives, no time difference shown above up to 40 % noise. The new conifers are in none of the views. storage/topics/laptop-1228/RESULTS.md
+
+## Note 2026-12-28
+
+Room 1950: 57462a6cf2 actual old build first load and return. 57/145 field-wall instances, 88 missing across 14 nearby tiles, same side hashes. Found invalidation of already learned facts before SideFill freezes wave; fix/vis-side-wave-1228 runtime follow-up. Original graphics release unchanged.
