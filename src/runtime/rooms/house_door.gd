@@ -160,6 +160,7 @@ static func adopt_leaves(catalogue: MapCatalogue, icon: Node3D, room: String, di
 			child.queue_free()
 			continue
 		hang(child)
+		InsideOnly.face_exit(child, catalogue, room, direction)
 		child.set_meta(WAY, {"room": room, "direction": direction, "map": weakref(catalogue)})
 		child.add_to_group(group_of(room, direction))
 		for inside: String in inside_rooms:

@@ -1074,6 +1074,7 @@ func follow(catalogue: MapCatalogue, doors: Node, discovery: DiscoveryPolicy) ->
 	_catalogue = catalogue
 	_doors = doors
 	_discovery = discovery
+	InsideOnly.face_exit(self, catalogue, own_room(), direction())
 	support_node()
 	if _doors != null and _doors.has_method(&"watch"):
 		_watched = door_keys()

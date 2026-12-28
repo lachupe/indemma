@@ -1198,8 +1198,10 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		var fence_entry := TypedRead.dict(fences, edge) if fences.has(edge) else {}
 		var fence_height := TypedRead.num(fence_entry, "height") if fences.has(edge) else -1.0
 		var fence_open := TypedRead.flag(fence_entry, "open") if fences.has(edge) else false
+		InsideOnly.blind(holder, reading[1], walled, reading[3])
 		if fences.has(edge) and stand_fence(holder, pieces, edge, tile, catalogue, fence_height, fence_open):
 			if fence_height > 0.0:
+				holder.visible = inside_shows(holder, here, standing)
 				node.add_child(holder)
 				made += Vector2i(2, 2)
 			else:
@@ -1222,7 +1224,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		var timbers: Array = []
 		var course := TypedRead.dict(BuildingIndex.resolved(catalogue, "courses"), edge)
 		var spans := edge_spans(catalogue, pieces, edge, walled) if not seats.is_empty() else []
-		var hides_way := seats.is_empty() and pieces.entrances.has(edge) and not hidden_ways(catalogue, edge).is_empty()
+		var hides_way := seats.is_empty() and pieces.entrances.has(edge) and (walled or not hidden_ways(catalogue, edge).is_empty())
 		var paints := seats.is_empty() and not holder.has_meta(InsideOnly.META) and not PaintedArch.face_on(catalogue, edge).is_empty()
 		var joins := seats.is_empty() and JoinedWalls.joined_on(edge)
 		if not seats.is_empty() or hides_way or paints or joins:
@@ -1338,7 +1340,6 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			HouseKitCrown.add_course(holder, "Foundation", bases, HouseScans.material_for("stone"))
 		if not headers.is_empty():
 			HouseKitCrown.add_course(holder, "HouseFrame", headers, frame_material() if timbers.is_empty() else finish)
-		InsideOnly.blind(holder, reading[1], walled)
 		holder.visible = inside_shows(holder, here, standing)
 		node.add_child(holder)
 	return made
@@ -1349,9 +1350,12 @@ static func readings(catalogue: MapCatalogue, edges: Array) -> Array:
 	var out: Array = []
 	for edge: String in edges:
 		var rooms := blind_rooms(catalogue, edge)
-		out.append([edge, rooms, false])
-		if not rooms.is_empty():
-			out.append([edge, rooms, true])
+		var facing: InsideOnly = null
+		if edge.ends_with("|") and not SidePieces.pseudo(edge):
+			facing = InsideOnly.of_exit(catalogue, edge.get_slice(":", 0), edge.trim_suffix("|").get_slice(":", 1))
+		out.append([edge, rooms, false, facing])
+		if facing != null or not rooms.is_empty():
+			out.append([edge, rooms, true, facing])
 	return out
 
 static func blind_rooms(catalogue: MapCatalogue, edge: String) -> PackedStringArray:

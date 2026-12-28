@@ -15392,6 +15392,28 @@
    "state": "settled"
   },
   {
+   "id": "house.legend_door_side",
+   "sees": "A legend home doorway shows on the side of the room with the exit. From across its wall the gate becomes a closed bay. Each space retains its own exit. Hatches follow the same rule by storey.",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/inside_only.gd:behind",
+   "record": "The standing room and the exit room in MapLayout, the two spaces of each way from ways.json.gz sides or a vertical edge, and SpaceSchema.door_only.",
+   "readers": [
+    "src/runtime/rooms/way_object.gd",
+    "src/runtime/rooms/house_door.gd",
+    "src/runtime/rooms/room_exits.gd",
+    "src/runtime/world/local_space_root.gd",
+    "src/runtime/world/side_kit_draw.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/closed_bays_smoke.gd"
+   ],
+   "drawn_check": "tests/closed_bays_smoke.gd legend_home_faces builds a split wall and checks the gate, its closed backing, both animated leaves, discovery and the two storey directions.",
+   "ticket": "MAPEDIT.1571",
+   "state": "open"
+  },
+  {
    "id": "house.closed_bays",
    "sees": "what stands in a wall of kit pieces over a hidden way the player does not know, in a wall that is one piece (house.side_concealed): no doorway and no half panel, but on each side one whole bay with its lining, where the bay beside them stands. Where the bay beside is the first of the kit's `front` bays, the bake laid a front there (side_kits.record(), whose flag no record keeps: the bay itself tells it, whatever the sky of the rooms the side's key names), so that bay goes on; else it is the kit's plain wall, never a second copy of a detail bay, which would stand out as a pair. Which detail bay the side step would draw for a side without a way is not known here (bake/side_pieces/side_kits.py file_of() draws it by chance per side and bay), so none is drawn. A side too short for a whole bay beside its door takes its half panels' whole piece: the first of the kit's `front` bays where it looks at the open, else the plain wall. So the bays stand where the side step lays those of a side without a way",
    "stage": "6 game",
