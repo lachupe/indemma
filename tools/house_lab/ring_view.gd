@@ -14,6 +14,9 @@ const MIDDLE_FROM: float = 30.0
 const FAR_FROM: float = 75.0
 const NIGHT_HOUR: float = 23.0
 const NIGHT_MOON: float = 0.8
+const DECK_PLANKS: int = 24
+const DECK_JOISTS: int = 6
+const DECK_GAP: float = 0.05
 
 var stage := Node3D.new()
 var land: Dictionary = {}
@@ -331,15 +334,28 @@ func stand_trees(rows: Array) -> void:
 
 
 func lay_decks(rows: Array) -> void:
-	var boards: StandardMaterial3D = MaterialLibrary.standard(Color(0.2, 0.15, 0.11))
-	var slab := BoxMesh.new()
-	slab.size = Vector3(Grid.SIZE, 0.3, Grid.SIZE)
-	slab.material = boards
+	var boards: Array[StandardMaterial3D] = [MaterialLibrary.standard(Color(0.24, 0.17, 0.11)), MaterialLibrary.standard(Color(0.16, 0.11, 0.07))]
+	var plank := BoxMesh.new()
+	plank.size = Vector3(Grid.SIZE / DECK_PLANKS - DECK_GAP, 0.12, Grid.SIZE)
+	var joist := BoxMesh.new()
+	joist.size = Vector3(Grid.SIZE, 0.3, 0.3)
+	joist.material = boards[1]
 	for said: Variant in rows:
-		var node := MeshInstance3D.new()
-		node.mesh = slab
-		node.position = triple(TypedRead.dict_of(said), "at") - Vector3(0.0, 0.15, 0.0)
-		stage.add_child(node)
+		var middle := triple(TypedRead.dict_of(said), "at")
+		for i: int in DECK_PLANKS:
+			var across: float = (i + 0.5) * Grid.SIZE / DECK_PLANKS - Grid.SIZE / 2.0
+			stand_timber(plank, middle + Vector3(across, -0.06, 0.0), boards[i % boards.size()])
+		for i: int in DECK_JOISTS:
+			var along: float = (i + 0.5) * Grid.SIZE / DECK_JOISTS - Grid.SIZE / 2.0
+			stand_timber(joist, middle + Vector3(0.0, -0.27, along), joist.material)
+
+
+func stand_timber(mesh: Mesh, at: Vector3, look: Material) -> void:
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.material_override = look
+	node.position = at
+	stage.add_child(node)
 
 
 func stand_torches(rows: Array) -> void:

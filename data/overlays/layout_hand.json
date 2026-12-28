@@ -1565,6 +1565,7 @@
 		},
 		"mume:10551803": {
 			"culture": "orcish",
+			"materials": {"evidence": "reading (Y.21): worn (implied) \"indicating frequent use\"; FEAT.753: under the log platform of the tower above (\"Some crude stairs built from roughly cut logs provide easy access to the platform above\"), so boards of timber overhead, never a stone vault. Undo: drop this field", "how": {"roof": "implied", "state": "implied"}, "roof": "timber", "state": "worn"},
 			"note": "the orc camp's room, by its own words: \"Some crude stairs built from roughly cut logs\" (FEAT.776)",
 			"suppress": ["palisade", "timber_outlook"],
 			"wall_kit": "orc_watch"
@@ -1809,6 +1810,7 @@
 		},
 		"mume:10820456": {
 			"culture": "orcish",
+			"materials": {"evidence": "FEAT.753: the broad guard tower stands over this yard (MAPEDIT.73 E), so what is overhead is its timber platform, never a stone vault; the room's own words name no roof. Undo: drop this field", "how": {"roof": "implied"}, "roof": "timber"},
 			"note": "the orc camp's room, by its own words: \"the weak are shown no mercy here\" (FEAT.776)",
 			"suppress": ["fence_run"],
 			"wall_kit": "orc_logs"

@@ -130,6 +130,16 @@ class TheHandsKits(unittest.TestCase):
         self.assertTrue(named)
         self.assertEqual(named - set(wall_kits.kits()), set())
 
+    def test_no_room_of_an_orc_kit_is_roofed_in_stone(self):
+        with open(hand_layer_files.path_of("layout"), encoding="utf-8") as handle:
+            hand = json.load(handle)["rooms"]
+        with open(os.path.join(hand_layer_files.OVERLAYS, "readings_materials.json"), encoding="utf-8") as handle:
+            read = json.load(handle)["rooms"]
+        roofs = {rid: (row.get("materials") or read.get(rid, {}).get("materials") or {}).get("roof")
+                 for rid, row in hand.items() if row.get("wall_kit", "").startswith("orc_")}
+        self.assertTrue(roofs)
+        self.assertEqual(sorted(rid for rid, roof in roofs.items() if roof == "stone"), [])
+
     def test_a_room_a_hand_gives_a_wall_kit_is_a_walled_building_under_any_sky(self):
         rooms = {"1": {"wall_kit": "orc_logs"}, "2": {"note": "none"}}
         world = SimpleNamespace(overlay=SimpleNamespace(data={"rooms": rooms}))
