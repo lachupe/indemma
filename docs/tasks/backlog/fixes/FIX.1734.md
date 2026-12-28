@@ -1,7 +1,7 @@
 ---
 id: "FIX.1734"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,6 @@ fast_check: "the made-up case and the whole-map check"
 deep_check: "picture after the bake"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "57018b20d81e 2026-12-28"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.1734 — A doorway in a granite building is drawn as a cave mouth of rock (96294 Top of a Small Hill, north)
@@ -85,3 +83,7 @@ No arch: ADR 0427, the user: "Never put a single archway anywhere. Never". Only 
 ## Seen in the new world
 
 2026-12-26, world of nb1226, 96294 north, pictures storage/rented/results/tmp-bf-nobake-on-main-1226-1226-165913-934763/pics/w96294o.png w96294s.png. The cave mouth is gone, a house stands there. But it is a log hut with a thatched roof, while the words say 'a small stone building' of 'grey granite blocks'. Before a new model is asked for: look for a small stone house among the models there are, with a doorway to the south, and find out why the house rule does not read the stone.
+
+## Verification 2026-12-28: failed
+
+The landing 6bd69ee95379 names it in a `Fixes:` trailer, but its rooms (96294) printed the same before and after the package (tools/room_changes.py show FIX.1734): an unchanged room cannot pass, so it is open again.
