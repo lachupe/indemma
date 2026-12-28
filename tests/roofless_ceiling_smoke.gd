@@ -62,8 +62,8 @@ func check_parts_left_out(window: MapWindow) -> void:
 			var faces: PackedVector3Array = RoomCeiling.mesh_for(form).get_faces()
 			var breaks: int = break_places(faces)
 			check(breaks > RoomCeiling.COURSES, "Room %s, domed %s: the break shows the thickness of the stone at more places than rows of the vault have ends: %d" % [id, domed, breaks])
-			var hung: int = hung_points(faces, form)
-			check(hung == 0, "Room %s, domed %s: nothing hangs under the open sky: %d" % [id, domed, hung])
+			var hung: Array[Vector2] = hung_points(faces, form)
+			check(hung.is_empty(), "Room %s, domed %s: no stone is left hanging or standing alone under the open sky, anywhere in the room: %d, %s" % [id, domed, hung.size(), loose_columns(hung)])
 	for id: String in ["14", "15"]:
 		var plan: Dictionary = window.views[id].ceiling.get_meta("ceiling_plan")
 		var torn: int = torn_points(RoomCeiling.mesh_for(plan).get_faces(), plan)
@@ -112,28 +112,47 @@ func break_places(faces: PackedVector3Array) -> int:
 			places[roundi(centre.x * 10.0)] = true
 	return places.size()
 
-func hung_points(faces: PackedVector3Array, plan: Dictionary) -> int:
-	var count: int = 0
-	for i: int in range(56):
-		for j: int in range(56):
-			var at := Vector2(-5.5 + 0.2 * i + 0.013, -5.5 + 0.2 * j + 0.017)
-			var roof: float = RoomCeiling.dome_height(plan, at.x, at.y) if bool(plan["domed"]) else RoomCeiling.course_height(plan, at.y)
-			var covered: bool = false
-			var under: bool = false
-			for t: int in range(0, faces.size(), 3):
-				var a := Vector2(faces[t].x, faces[t].z)
-				var b := Vector2(faces[t + 1].x, faces[t + 1].z)
-				var c := Vector2(faces[t + 2].x, faces[t + 2].z)
-				var area: float = (b - a).cross(c - a)
-				if absf(area) < 0.000001 or not Geometry2D.point_is_inside_triangle(at, a, b, c):
+func hung_points(faces: PackedVector3Array, plan: Dictionary) -> Array[Vector2]:
+	var covered: Dictionary[Vector2i, bool] = {}
+	var under: Dictionary[Vector2i, bool] = {}
+	var start := Vector2(-Grid.SIZE / 2.0 + 0.113, -Grid.SIZE / 2.0 + 0.117)
+	var step: float = 0.2
+	var count: int = floori((Grid.SIZE - 0.2) / step) + 1
+	for t: int in range(0, faces.size(), 3):
+		var a := Vector2(faces[t].x, faces[t].z)
+		var b := Vector2(faces[t + 1].x, faces[t + 1].z)
+		var c := Vector2(faces[t + 2].x, faces[t + 2].z)
+		var area: float = (b - a).cross(c - a)
+		if absf(area) < 0.000001:
+			continue
+		var low: Vector2 = (a.min(b).min(c) - start) / step
+		var high: Vector2 = (a.max(b).max(c) - start) / step
+		for i: int in range(maxi(ceili(low.x), 0), mini(floori(high.x), count - 1) + 1):
+			for j: int in range(maxi(ceili(low.y), 0), mini(floori(high.y), count - 1) + 1):
+				var at: Vector2 = start + Vector2(i, j) * step
+				if not Geometry2D.point_is_inside_triangle(at, a, b, c):
 					continue
 				var v: float = (at - a).cross(c - a) / area
 				var w: float = (b - a).cross(at - a) / area
 				var y: float = faces[t].y * (1.0 - v - w) + faces[t + 1].y * v + faces[t + 2].y * w
-				covered = covered or absf(y - roof) < 0.12
-				under = under or y < roof - 0.15
-			count += int(under and not covered)
-	return count
+				var roof: float = RoomCeiling.dome_height(plan, at.x, at.y) if bool(plan["domed"]) else RoomCeiling.course_height(plan, at.y)
+				if absf(y - roof) < 0.12:
+					covered[Vector2i(i, j)] = true
+				if y < roof - 0.15:
+					under[Vector2i(i, j)] = true
+	var hung: Array[Vector2] = []
+	for point: Vector2i in under:
+		if not covered.has(point):
+			hung.append(start + Vector2(point) * step)
+	return hung
+
+func loose_columns(hung: Array[Vector2]) -> Dictionary:
+	var columns: Dictionary[int, Vector2] = {}
+	for point: Vector2 in hung:
+		var key: int = roundi(point.x)
+		var span: Vector2 = columns.get(key, Vector2(point.y, point.y))
+		columns[key] = Vector2(minf(span.x, point.y), maxf(span.y, point.y))
+	return columns
 
 func torn_points(faces: PackedVector3Array, plan: Dictionary) -> int:
 	var gone: Array[PackedVector2Array] = RoomCeiling.broken_gaps(plan)
