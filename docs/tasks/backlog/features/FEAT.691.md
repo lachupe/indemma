@@ -178,3 +178,7 @@ State at 14:00, session House kit miniatures (local_5791a506). Nothing below is 
 ## Miniatures handover 2026-12-28
 
 Forlond picture taken at 8b4a873b8a (arch storage/rented/results/feat-forlond-track-1228-1228-132633-3928783/pics): the track has the colour of the meadow and lines up with the real ruts. A faint pale break of about half a unit remains where the two meet. Sent to the user, no answer yet. Step 1 is done but for that answer; go on with step 2 after nb5 lands.
+
+## Note 2026-12-28
+
+Dry strip by Harlond's lighthouse and quay end: one dry half-cell of natural coast at x 60..60.5, y -76..-76.5, no room there. Proposed for the next bake, not trial-baked: add {"cell": [60, -76]} to coast.carve in data/world/bake.json; check first whether the gem footprint protects the cell. Boulder at 104383 is the watery cave's approved mouth (MAPEDIT.125): look after the bake.
