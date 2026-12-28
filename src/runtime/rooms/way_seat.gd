@@ -6,6 +6,10 @@ const LINE: String = "line"
 const FRONT: String = "front"
 const SEATED: String = "seated"
 const MODELS: StringName = &"way_models"
+const LEAF_OF: Dictionary = {
+	DoorwayOpenings.ARCH: "wallkits/mannish/door-leaf",
+	DoorwayOpenings.SQUARE: "props/meshy-openings/Door_Leaf_Planks",
+}
 
 static func hangs(face: Dictionary) -> bool:
 	return TypedRead.text(face, SEAT) == LINE or TypedRead.flag(face, SEATED)
@@ -45,9 +49,23 @@ static func on_front(icon: PortalIcon, row: Dictionary, f: String) -> Dictionary
 	var at := frame * sill_point(icon, opening)
 	var width: float = TypedRead.num(opening, "width") * frame.basis.x.length()
 	var height: float = TypedRead.num(opening, "height") * frame.basis.y.length()
-	return {"row": seated(row, f, width, height), "at": Transform3D(Basis(Vector3.UP.cross(inward), Vector3.UP, inward), at)}
+	return {"row": seated(row, f, width, height, TypedRead.text(opening, "shape")), "at": Transform3D(Basis(Vector3.UP.cross(inward), Vector3.UP, inward), at)}
 
-static func seated(row: Dictionary, f: String, width: float, height: float) -> Dictionary:
+static func leaf_model(row: Dictionary, f: String, shape: String) -> Dictionary:
+	var leaf := TypedRead.dict(row, "leaf")
+	var own := TypedRead.dict(TypedRead.dict(TypedRead.dict(leaf, "per_face"), f), "model")
+	if own.is_empty():
+		own = TypedRead.dict(leaf, "model")
+	var shapes := DoorwayOpenings.leaf_shapes()
+	var file := TypedRead.text(own, "file")
+	if TypedRead.text(TypedRead.dict(shapes, file.trim_prefix("res://assets/").get_basename()), "shape") == shape:
+		return own
+	var key: String = LEAF_OF[shape]
+	var measured := TypedRead.dict(shapes, key)
+	var size: Array = [TypedRead.num(measured, "width"), TypedRead.num(measured, "height"), TypedRead.num(measured, "depth")]
+	return {"file": "res://assets/%s.glb" % key, "kit": "", "pair": false, "size": size}
+
+static func seated(row: Dictionary, f: String, width: float, height: float, shape: String) -> Dictionary:
 	var local := row.duplicate(true)
 	var face: Dictionary = local["faces"][f]
 	face["wall"] = "model:" + WayObject.model_space(row)
@@ -56,7 +74,7 @@ static func seated(row: Dictionary, f: String, width: float, height: float) -> D
 	window.merge({"width": width, "height": height, "depth": WayObject.LEAF_DEPTH}, true)
 	var leaf: Dictionary = local["leaf"]
 	var per_face := TypedRead.dict(leaf, "per_face")
-	per_face[f] = {"size": [width, height]}
+	per_face[f] = {"kind": "kit", "model": leaf_model(row, f, shape), "size": [width, height]}
 	leaf["per_face"] = per_face
 	local["frame"] = {"kind": "none"}
 	face[SEATED] = true

@@ -39,7 +39,8 @@ class Doorway(unittest.TestCase):
         self.assertEqual([model_doors.hollow(tris)[0]["shape"] for tris in (square, arch)], ["square", "arch"])
 
     def test_every_doorway_of_the_table_has_its_shape(self):
-        shapes = {key: entry["doorway"].get("shape") for key, entry in table().items() if "doorway" in entry}
+        openings = {key: entry.get("doorway") or entry.get("bare", {}).get("opening") for key, entry in table().items()}
+        shapes = {key: opening.get("shape") for key, opening in openings.items() if opening}
         self.assertEqual([key for key, shape in shapes.items() if shape not in ("arch", "square")], [])
         self.assertEqual(shapes["town/meshy-mannish/Temple_Ancient_Stone"], "square")
         self.assertEqual(shapes["props/meshy-ks2/Tower_Small_Elven"], "arch")

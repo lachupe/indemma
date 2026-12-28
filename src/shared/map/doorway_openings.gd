@@ -53,6 +53,10 @@ static func look_gate(look: String) -> String:
 	var model: String = str(look_models().get(look, ""))
 	return "" if model.is_empty() else "res://assets/%s.glb" % model
 
+static func leaf_shapes() -> Dictionary:
+	var doc: Variant = JsonFile.fixed(TABLE)
+	return (doc as Dictionary).get("leaves", {}) if doc is Dictionary else {}
+
 static func table() -> Dictionary:
 	var doc: Variant = JsonFile.fixed(TABLE)
 	return (doc as Dictionary).get("openings", {}) if doc is Dictionary else {}

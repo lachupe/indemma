@@ -567,7 +567,10 @@ def seat_faces(row, ans):
     own = ans.get("own_door") or {}
     for f, face in faces.items():
         if f in own and face.get("frame") != drawer[len("model:"):] and not face.get("leafless") and not face.get("falls"):
-            face["seat"] = SEAT_LINE if line else SEAT_OPEN if own[f] else SEAT_FRONT
+            if line:
+                face["seat"] = SEAT_LINE
+            elif own[f] is not None:
+                face["seat"] = SEAT_OPEN if own[f] else SEAT_FRONT
 
 
 def set_walls(doc, answers):

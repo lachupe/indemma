@@ -113,8 +113,8 @@ class Faces:
         piece = model_pool.records().get(str(portal.get("entrance_piece") or "")) or {}
         file = self.models.get(str(room)) or portal.get("model") or piece.get("path")
         if file:
-            return own_leaf(file, "front")
-        return bool(portal.get("hole") or e.get("home"))
+            return own_leaf(file, "front") or shown_door(file, "front")
+        return True if portal.get("hole") or e.get("home") else None
 
     def asks_gate(self, key):
         return ((self.by_key.get(key) or {}).get("door") or {}).get("read") == "gate"
@@ -123,6 +123,10 @@ class Faces:
 def own_leaf(file, face):
     """Whether model `file` carries door leaves of its own on `face` (the table's)."""
     return bool(((table().get(key_of(file)) or {}).get("faces") or {}).get(face))
+
+
+def shown_door(file, face):
+    return face in ((table().get(key_of(file)) or {}).get("shown") or ())
 
 
 def opening(file, face):
