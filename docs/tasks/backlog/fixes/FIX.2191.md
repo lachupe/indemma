@@ -53,3 +53,7 @@ Notes, detector and view lists: <storage>/trees794/eight/ (FINDINGS.md, pops.py,
 ## Note 2026-12-28
 
 Branch fix/2191-level-error @ 7de1fcddd3: hobbit roofs and tree trunks done, reviewed twice (review.md in <storage>/trees794/eight). Crowns pushed to the store over the Havens props (store d999b34e, probe/2191-look-1228 holds the pin). Before and after pictures queued on the rented machine. Next: compare, final pin on the fix branch, gate, hand over.
+
+## Note 2026-12-29
+
+Result on the branch. Zoom out filmed at 1882 and 1950 (45 steps, size 36 to 110, Full): the roof jump at 48.8 to 50.1 (strength 168 and 122 on main) and the trunk jump at 40.9 to 41.9 (81) are gone; what the detector still lists is the same as on main and is parallax at the picture's edge, or a slight bark shading change on one apple. 1950 has no main film to compare. The way back was not filmed: Godot picks a level by size alone. Cost, main against branch on one card: Full +0.6 to +3.7 percent triangles, one Mirkwood view +6.3; GPU up to +0.8 of 12 ms (Shire), +2.2 of 35 ms (Mirkwood). Laptop tree and detail settings: at most +1.1 percent, no steady GPU rise, measured on the desktop, not on the ThinkPad. Ticket-2's remaining models are FIX.2225.
