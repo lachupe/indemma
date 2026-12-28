@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1565"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
