@@ -36,8 +36,8 @@ const WHEN: String = ("When\n" +
 	"in Settings › Profiles & Data: both icons stop, and what still waits to be sent is deleted. The logs on your computer stay until you delete them. What was sent stays with the " +
 	"project; ask us with a request to delete it. A public ticket may stay in the history of the project's pages.")
 const PRIVATE: String = ("What stays private\n" +
-	"Kept only on your computer, also without joining: what you looked at yourself, the races of players you met, rooms " +
-	"our map lacks, and the game's own log of errors.\n" +
+	"Without joining, all of this stays on your computer: what you looked at yourself and rooms our map lacks.\n" +
+	"Always only on your computer: the races of players you met and the game's own log.\n" +
 	"Never sent: your password, your log, the players you met, and what you say or hear, unless it shows in a picture you allowed.")
 ## The page's parts in reading order, each a heading and its words; the guide shows the same.
 const PARTS: Array[String] = [ICONS, SENT, WHERE, WHEN, PRIVATE]
