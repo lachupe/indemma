@@ -38,3 +38,7 @@ Outcome: the tools of `SideColumn` and the windows they open (lookup window, new
 ## Scope
 
 The user, 2026-12-28: "Second priority, help out with tools in the right lower corner. Help with dialogs there. Review UI and UX". First slice, found by reading the code: (1) a question pressed while another reply is awaited was refused and its window stood empty; it now waits its turn; (2) the page says that it asks; (3) the window is titled for its tab, not Field Intel, and the reader News, help & maps; (4) scout directions in words, no scroll buttons beside text that scrolls, -v named; (5) an unanswered tab asks when pressed. Open: the review with pictures.
+
+## Note 2026-12-28
+
+Slice 2 on feat/corner-tools-1228 @ 3b37738b6f: own group's tabs only, one name box for Whois, Comms holds the reader's place on wheel and scroll bar, unread notice below the group frames and gone when News opens, dots on cut rows, plainer words. Ten affected smokes passed (nine at 787824fee6, comms_look_smoke at 3b37738b6f). Open: new-look pictures (probe/uxui-corner-after-1228 queued), landing gate, independent review, and the user's answer on the lookup window's place (ADR 0433): beside the column like Comms, or between Log and stats.
