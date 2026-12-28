@@ -1,4 +1,6 @@
 [
 "rooms map:581 materials",
-"rooms map:582 materials"
+"rooms map:582 local",
+"rooms map:582 materials",
+"rooms map:582 size"
 ]
