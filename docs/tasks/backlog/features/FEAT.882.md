@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "f4f9633d-52e8-5090-b45b-3bb6686d665e"
 verification: {"test": "chimney_smoke_smoke: pending"}
 topic_plan: "self"
 fast_check: "chimney_smoke_smoke"
 deep_check: "warm_kinds_smoke, plain_roof_smoke and pictures by day and night"
+implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
+stage: "in-progress"
+branch: "feat/chimney-smoke-1228"
+worktree: "mume3d-chimney-smoke"
+assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "machine": "archalpha", "worktree": "mume3d-chimney-smoke", "branch": "feat/chimney-smoke-1228", "started": "2026-12-28T20:47:17Z"}
 ---
 
 # FEAT.882 — Smoke from the chimneys of houses, and over the weaponsmiths' and armourers' workshops
