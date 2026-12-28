@@ -93,6 +93,38 @@ class LogHouses(unittest.TestCase):
                     for height in (h for h in (0.8, 1.7, 2.6) if h < panel["size"][1]):
                         self.assertTrue(any(abs(log["origin"][1] - foot - height) < 0.5 for log in inner), (design, panel["key"], height))
 
+    def test_the_inside_of_a_log_wall_is_logs_from_corner_to_corner_but_for_its_casings(self):
+        bare = []
+        for design in DESIGNS:
+            doc = made(design)
+            for rows in (doc["miniature_ground"], [row for row in doc["placements"] if row["key"].startswith("s1/")]):
+                walls = {}
+                for side in log_houses.SIDES:
+                    walls[side] = [row for row in rows if row["part"] in log_houses.PANELS and log_houses.side_of(row) == side and "post/" not in row["key"] and row["size"][1] > 1.0]
+                inner = {side: min(log_houses.SIDES[side][1] * row["origin"][log_houses.SIDES[side][0]] - row["size"][2] / 2 for row in found) for side, found in walls.items() if found}
+                for side, found in walls.items():
+                    if not found:
+                        continue
+                    axis = 2 - log_houses.SIDES[side][0]
+                    low, high = ("west", "east") if axis == 0 else ("north", "south")
+                    casings = {}
+                    for row in rows:
+                        if row["part"] in ("window", "door") and log_houses.side_of(row) == side and row["key"].endswith(("/lintel", "/sill", "-left", "-right")):
+                            casings.setdefault(row["key"].rpartition("/")[0], []).append(row)
+                    boxes = [(min(r["origin"][axis] - r["size"][0] / 2 for r in parts), max(r["origin"][axis] + r["size"][0] / 2 for r in parts),
+                              min(r["origin"][1] - r["size"][1] / 2 for r in parts) if any(r["key"].endswith("/sill") for r in parts) else -100.0,
+                              max(r["origin"][1] + r["size"][1] / 2 for r in parts)) for parts in casings.values()]
+                    logs = [row for row in rows if row["part"] == log_houses.LOG and "/inside/" in row["key"] and row["key"].removeprefix("s1/").startswith(side + "/")]
+                    foot = min(row["origin"][1] - row["size"][1] / 2 for row in found)
+                    for y in (foot + 0.5, foot + 1.4, foot + 2.3, foot + 3.2):
+                        x = -inner[low] + 0.35
+                        while x < inner[high] - 0.35:
+                            if not any(a - 0.3 < x < b + 0.3 and y0 - 0.55 < y < y1 + 0.55 for a, b, y0, y1 in boxes) \
+                                    and not any(abs(log["origin"][1] - y) < 0.5 and abs(log["origin"][axis] - x) <= log["size"][0] / 2 for log in logs):
+                                bare.append((design.split("-")[4], side, round(x, 2), round(y, 2)))
+                            x += 0.25
+        self.assertEqual(bare[:8], [], len(bare))
+
     def test_no_log_runs_on_past_the_end_of_its_house(self):
         over = []
         for design in shipped_log_designs():

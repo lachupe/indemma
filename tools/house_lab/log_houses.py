@@ -32,6 +32,7 @@ BESIDE = -0.16
 PANELS = ("wall", "wall_half", "plain_end")
 INSET = 0.015
 SUNK, UPPER_SUNK = 0.6, 0.19
+SHORTEST = 0.2
 
 
 @functools.lru_cache(maxsize=1)
@@ -300,26 +301,45 @@ class Build:
                     made.append(self.row(f"{key}/bar/{a:.1f}/{low:.2f}", TIMBER, wall.spot((a + b) / 2, (low + high) / 2, 0.14), (b - a + 0.16, max(0.1, high - low), 0.34), SIDES[wall.side][2], "timber", shape="box"))
         return made
 
+    def linings(self, rows: list[dict], side: str) -> list[tuple[float, float, float, float, float]]:
+        axis, way, _yaw = SIDES[side]
+        along = 2 - axis
+        return [(row["origin"][along] - row["size"][0] / 2, row["origin"][along] + row["size"][0] / 2, round(way * row["origin"][axis] - row["size"][2] / 2, 3),
+                 row["origin"][1] - row["size"][1] / 2, row["origin"][1] + row["size"][1] / 2)
+                for row in rows if row["part"] in PANELS and side_of(row) == side and "post/" not in row["key"] and row["size"][1] > 0.0]
+
+    def faced(self, rows: list[dict], side: str, y: float) -> list[tuple[float, float, float]]:
+        """The inside of the wall at the height `y` from corner to corner, as stretches of one face each."""
+        own = self.linings(rows, side)
+        here = sorted(panel for panel in own if panel[3] <= y <= panel[4])
+        if not here:
+            return []
+        runs: list[list[float]] = []
+        for low, high, face, _foot, _head in here:
+            if runs and abs(runs[-1][2] - face) < 0.001:
+                runs[-1][1] = max(runs[-1][1], high)
+            else:
+                runs.append([low, high, face])
+        low, high = ("west", "east") if SIDES[side][0] == 2 else ("north", "south")
+        ends = [way * min((panel[2] for panel in self.linings(rows, other)), default=way * edge)
+                for other, way, edge in ((low, -1.0, min(panel[0] for panel in own)), (high, 1.0, max(panel[1] for panel in own)))]
+        marks = [ends[0], *((a[1] + b[0]) / 2 for a, b in itertools.pairwise(runs)), ends[1]]
+        return [(a, b, run[2]) for (a, b), run in zip(itertools.pairwise(marks), runs, strict=True)]
+
     def inside(self, rows: list[dict], wall: Wall, key: str, sunk: float) -> list[dict]:
-        reach, step, axis, way = self.log["radius"], self.log["step"], SIDES[wall.side][0], SIDES[wall.side][1]
-        along = 0 if axis == 2 else 2
-        panels = [row for row in rows if row["part"] in PANELS and side_of(row) == wall.side and "post/" not in row["key"]]
+        reach, step, axis = self.log["radius"], self.log["step"], SIDES[wall.side][0]
         y = wall.foot + reach * 0.86 - (step / 2 if axis == 0 else 0.0)
         made, course = [], 0
         while y < wall.top - reach / 2:
-            runs: dict[float, list[list[float]]] = {}
-            for row in sorted(panels, key=lambda row: row["origin"][along] - row["size"][0] / 2):
-                if abs(row["origin"][1] - y) > row["size"][1] / 2:
-                    continue
-                found = runs.setdefault(round(way * row["origin"][axis] - row["size"][2] / 2, 3), [])
-                low, high = row["origin"][along] - row["size"][0] / 2, row["origin"][along] + row["size"][0] / 2
-                if found and low <= found[-1][1] + 0.02:
-                    found[-1][1] = max(found[-1][1], high)
-                else:
-                    found.append([low, high])
-            for face, spans in sorted(runs.items()):
+            for start, stop, face in self.faced(rows, wall.side, y):
+                spans, at = [], start
+                for a, b in sorted((a, b) for a, b, y0, y1 in wall.holes if y0 < y < y1):
+                    spans.append((at, min(a, stop)))
+                    at = max(at, b)
+                spans.append((at, stop))
                 for low, high in spans:
-                    made += [self.lay(f"{key}/inside/{course}-{face:.2f}-{low:.2f}/{i}", wall, a, b, y, face + self.log["radius"] - INSET - sunk - wall.face, self.within) for i, (a, b) in enumerate(self.cut(low, high, self.within))]
+                    if high - low >= SHORTEST:
+                        made += [self.lay(f"{key}/inside/{course}-{face:.2f}-{low:.2f}/{i}", wall, a, b, y, face + reach - INSET - sunk - wall.face, self.within) for i, (a, b) in enumerate(self.cut(low, high, self.within))]
             y, course = y + step, course + 1
         return made
 
