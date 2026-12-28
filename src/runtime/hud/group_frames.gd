@@ -970,7 +970,9 @@ func refresh() -> void:
 		_pulsing = _pulsing or int(item.get("peril")) >= 2
 	if state != null:
 		_due = minf(_due, state.departures_due())
-	set_process(_due < INF or _pulsing)
+	var sanctuary_shown: bool = timer_sheet != null and items.values().any(func(card_item: Control) -> bool:
+		return not str(card_item.get("sanctuary")).is_empty())
+	set_process(_due < INF or _pulsing or sanctuary_shown)
 	if _hide_due < INF and hide_timer.is_inside_tree():
 		hide_timer.start(maxf(_hide_due - now(), 0.05))
 	else:
