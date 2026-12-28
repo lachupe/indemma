@@ -12,36 +12,22 @@ verification: {}
 # FEAT.841 — Bound an inventory read with two info markers and preserve hard timeout
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User request from the WebCockpit comparison, 2026-12-27
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> send info with first marker, send inventory command, send info with second marker. But still, cap it with a timeout as before
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+Use opt-in quiet version 4 boundaries for important inventory and equipment reads. Respect the shared burst budget. A processed command may still have an unreadable reply. Retain the five second core timeout.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+char_items_smoke, quiet_read_smoke and indemma-libs TestCommandRunner. Synthetic checks only. No live character session.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Use existing MMapper packages and Indemma session readers. Evidence in storage/readings/indemma-info/.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Review and gate the combined client and core branches before landing.
