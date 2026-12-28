@@ -2555,8 +2555,8 @@
    "id": "cave.shaft_bottom",
    "sees": "where a shaft with no room under it ends: on the floor the shafts joined to it fall onto, ice lit from beneath, its rock lighter towards it",
    "stage": "6 game",
-   "owner": "src/shared/map/storey_read.gd:joined_bottoms",
-   "record": "StoreyRead.shaft_ends(): cell to its top and its floor",
+   "owner": "src/runtime/world/shaft_bottom.gd:joined_bottoms",
+   "record": "ShaftBottom.shaft_ends(): cell to its top and its floor",
    "readers": [
     "src/runtime/world/shaft_bottom.gd"
    ],

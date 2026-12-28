@@ -1705,7 +1705,7 @@ static func build_broken(soffit: SurfaceTool, faces: SurfaceTool, plan: Dictiona
 		for shape: PackedVector2Array in rows[row] + [BrokenVault.piece(marks[row], marks[row + 1], Vector2(half, half), Vector2(half, half))]:
 			var to: Vector2 = BrokenVault.left_of(shape).max(from)
 			if to.x - from.x > 0.001 or to.y - from.y > 0.001:
-				patch(soffit, plan, BrokenVault.piece(marks[row], marks[row + 1], from, to), Vector2(marks[row], marks[row + 1]),
+				vault_stone(soffit, plan, BrokenVault.piece(marks[row], marks[row + 1], from, to), Vector2(marks[row], marks[row + 1]),
 					heights[row], 0.0, whole, uv, mural)
 			from = from.max(BrokenVault.right_of(shape))
 	for i: int in range(stones.size()):
@@ -1714,17 +1714,17 @@ static func build_broken(soffit: SurfaceTool, faces: SurfaceTool, plan: Dictiona
 		var sink: float = 0.04 * (lattice(seed, i, 4) * 0.5 + 0.5)
 		var row: int = marks.bsearch((stone[0].y + stone[3].y) / 2.0) - 1
 		var span := Vector2(marks[row], marks[row + 1])
-		patch(soffit, plan, stone, span, heights[row], 0.0, BED, uv, false)
+		vault_stone(soffit, plan, stone, span, heights[row], 0.0, BED, uv, false)
 		var in_x := Vector2(STONE_JOINT, STONE_JOINT)
 		var face: PackedVector2Array = BrokenVault.piece(stone[0].y + STONE_JOINT, stone[3].y - STONE_JOINT,
 			BrokenVault.left_of(stone) + in_x, BrokenVault.right_of(stone) - in_x)
-		patch(soffit, plan, face, span, heights[row], -0.01 - sink, Color(shade, shade, shade), uv, false)
+		vault_stone(soffit, plan, face, span, heights[row], -0.01 - sink, Color(shade, shade, shade), uv, false)
 	break_faces(faces, plan, uv, gone)
 
 const BED := Color(0.55, 0.55, 0.55)
 const STONE_JOINT: float = 0.025
 
-static func patch(surface: SurfaceTool, plan: Dictionary, shape: PackedVector2Array, span: Vector2, heights: Vector2,
+static func vault_stone(surface: SurfaceTool, plan: Dictionary, shape: PackedVector2Array, span: Vector2, heights: Vector2,
 		lift: float, colour: Color, uv: Vector2, mural: bool) -> void:
 	var domed: bool = bool(plan.get("domed", false))
 	for part: PackedVector2Array in less_shaft(shape, plan["hole"]):
