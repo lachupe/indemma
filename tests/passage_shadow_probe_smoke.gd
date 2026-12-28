@@ -44,8 +44,9 @@ func census(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var done: int = 0
 	var window: MapWindow = null
 	var at_room: String = ""
+	var picked: bool = false
 	for way: Array in ordered:
-		if Time.get_ticks_msec() - started > 480000:
+		if Time.get_ticks_msec() - started > 1500000:
 			break
 		var id: String = way[0]
 		var side: int = way[1]
@@ -64,7 +65,7 @@ func census(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		var view: MapRoomView = window.views.get(id)
 		var layout: MapLayout = catalogue.layout
 		var high: float = float((way[3] as Dictionary).get("height", 0.0))
-		var line: String = "WAY %s %s far=%s frame=%s>%s sky=%d>%d open_land=%s beside=%s shuts=%s drawer=%s" % [id, Grid.SIDES[side], far,
+		var line: String = "WAY %s %s far=%s frame=%s>%s sky=%s>%s open_land=%s beside=%s shuts=%s drawer=%s" % [id, Grid.SIDES[side], far,
 			layout.frame_of(id), layout.frame_of(far), BakedRooms.sky(catalogue, id), BakedRooms.sky(catalogue, far),
 			OutdoorWays.open_land(catalogue, far), MapRoomView.room_beside(catalogue, id, side, high), way[4], SidePieces.drawer_of(catalogue, id, side)]
 		if view == null:
@@ -74,14 +75,67 @@ func census(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		var level: Dictionary = MapRoomView.level_step(catalogue, id, side)
 		line += " face=%s rise=%.2f blind=%d openings=%d" % [bool(step.get("face", false)), float(step.get("rise", 0.0)),
 			(level.get("blind", step.get("blind", [])) as Array).size(), (level.get("openings", step.get("openings", [])) as Array).size()]
-		var seen: Dictionary = look(window, view, side, way[3], id == FIRST[0][0] or id == FIRST[1][0])
-		print(line + " seen=%s" % str(seen))
+		var old_dark: bool = BakedRooms.sky(catalogue, id) == BakedRooms.UNDERGROUND and not MapRoomView.looks_out(catalogue, id, side)
+		var seen: Array[Dictionary] = look(window, view, side, way[3], id == FIRST[0][0] or id == FIRST[1][0])
+		var before: Dictionary = seen[0] if old_dark else seen[1]
+		var clock: int = Time.get_ticks_usec()
+		MapRoomView.level_step(catalogue, id, side)
+		print(line + " usec=%d before=%s after=%s" % [Time.get_ticks_usec() - clock, str(before), str(seen[0])])
+		if not picked and not old_dark and id != FIRST[0][0] and id != FIRST[1][0] and SidePieces.drawer_of(catalogue, id, side) == "bake" \
+				and int(before.get("surround", 0)) >= 6 and int(seen[0].get("blind", 0)) >= 6 and layout.frame_of(id) != &"space:rivendell-2":
+			picked = true
+			print("PICK other %s %d" % [id, side])
 	if window != null:
 		window.free()
 	print("DONE %d of %d" % [done, ordered.size()])
+	hidden(catalogue)
+	gather(catalogue, overlay)
 	check(done > 0, "no way was looked at")
 
-func look(window: MapWindow, view: MapRoomView, side: int, row: Dictionary, loud: bool) -> Dictionary:
+func hidden(catalogue: MapCatalogue) -> void:
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	policy.configure(catalogue, {}, true)
+	for id: String in catalogue.layout.room_table.ids():
+		if not catalogue.drawn(id):
+			continue
+		for side: int in 4:
+			var far: String = ""
+			for target: Variant in catalogue.known_targets(id, Grid.SIDES[side]):
+				far = str(target)
+			if not WayRecords.side_concealed(catalogue, id, Grid.SIDES[side]) or SidePieces.drawer_of(catalogue, id, side) != "bake":
+				continue
+			policy.learn(id, Grid.SIDES[side])
+			var found: bool = not (MapRoomView.level_step(catalogue, id, side).get("blind", []) as Array).is_empty()
+			policy.configure(catalogue, {}, true)
+			if found:
+				print("PICK hidden %s %d" % [id, side])
+				policy.configure(catalogue, {}, false)
+				return
+	policy.configure(catalogue, {}, false)
+
+func gather(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	for way: Array in FIRST:
+		var window := MapWindow.new()
+		window.radius = 1
+		root.add_child(window)
+		window.configure(catalogue, overlay, way[0])
+		window.build_all_pending()
+		var frame: StringName = catalogue.layout.frame_of(way[0])
+		var longest: int = 0
+		var clock: int = Time.get_ticks_usec()
+		var state: Dictionary = InstanceSurround.gather_begin(catalogue, overlay, window, frame, window.surround_storey(way[0]), "probe")
+		longest = Time.get_ticks_usec() - clock
+		var whole: int = longest
+		clock = Time.get_ticks_usec()
+		InstanceSurround.gather_some(state, -1)
+		whole += Time.get_ticks_usec() - clock
+		clock = Time.get_ticks_usec()
+		InstanceSurround.gather_end(state)
+		whole += Time.get_ticks_usec() - clock
+		print("GATHER %s begin_usec=%d whole_usec=%d" % [way[0], longest, whole])
+		window.free()
+
+func look(window: MapWindow, view: MapRoomView, side: int, row: Dictionary, loud: bool) -> Array[Dictionary]:
 	var normal: Vector3 = view.normals[side]
 	var along: Vector3 = Vector3(-normal.z, 0.0, normal.x).abs()
 	var catalogue: MapCatalogue = view.catalogue_of()
@@ -91,6 +145,7 @@ func look(window: MapWindow, view: MapRoomView, side: int, row: Dictionary, loud
 	var high: float = float(row.get("height", 3.0))
 	var nodes: Array[Node] = window.find_children("*", "MeshInstance3D", true, false)
 	var tally: Dictionary = {}
+	var without: Dictionary = {}
 	for across: float in [-0.6, 0.0, 0.6]:
 		for up: float in [0.4, 1.4, 2.4]:
 			var mid: Vector3 = view.global_position + normal * (Grid.SIZE / 2) + along * (centre + across * half)
@@ -118,6 +173,9 @@ func look(window: MapWindow, view: MapRoomView, side: int, row: Dictionary, loud
 			hits.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 			var first: String = "nothing" if hits.is_empty() else str(hits[0][1])
 			tally[first] = int(tally.get(first, 0)) + 1
+			var solid: Array = hits.filter(func(hit: Array) -> bool: return str(hit[1]) != "blind")
+			var behind: String = "nothing" if solid.is_empty() else str(solid[0][1])
+			without[behind] = int(without.get(behind, 0)) + 1
 			if loud and across == 0.0:
 				print("RAY %s up=%.1f %s" % [view.id, up, str(hits.slice(0, 3))])
-	return tally
+	return [tally, without]

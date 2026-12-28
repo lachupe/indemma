@@ -52,6 +52,7 @@ func run() -> void:
 		leaves_in_walls(result.catalogue)
 		ways_under(result.catalogue)
 		other_frames(result.catalogue)
+		ways_apart(result.catalogue)
 		nobody_across(result.catalogue)
 		drawn_dark(result.catalogue, result.overlay, dark_beside_sky(result.catalogue))
 		backed_ways(result.catalogue, result.overlay)
@@ -225,6 +226,64 @@ func other_frames(catalogue: MapCatalogue) -> void:
 	check(across.is_empty(), "a room of another coordinate frame is never across a side, however their rects lie (%d of %d): %s" % [across.size(), touching, ", ".join(across.slice(0, 20))])
 	check(lit.is_empty(), "an underground doorway into another frame shows its dark (%d of %d): %s" % [lit.size(), doorways, ", ".join(lit)])
 	check(dark_outside.is_empty(), "a way out into the open in another frame shows land and sky, no dark: %s" % ", ".join(dark_outside.slice(0, 20)))
+
+func into_another_space(catalogue: MapCatalogue) -> Array[Array]:
+	var layout: MapLayout = catalogue.layout
+	var rows: Dictionary = WayRecords.sides(catalogue)
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways)
+	var found: Array[Array] = []
+	for id: String in layout.room_table.ids():
+		if not catalogue.drawn(id):
+			continue
+		for pair: Variant in WayRecords.sides_of(catalogue, id):
+			var row: Dictionary = TypedRead.dict(rows, str((pair as Array)[0]))
+			var face: Dictionary = TypedRead.dict(TypedRead.dict(row, "faces"), str((pair as Array)[1]))
+			var side: int = MapLayout.HORIZONTAL.find(str(face.get("dir", "")))
+			var far: String = str(face.get("far", ""))
+			var window: Dictionary = TypedRead.dict(face, "window")
+			if side < 0 or not TypedRead.flag(face, "exit") or not window.has("at") or not window.has("width") or not layout.room_table.has(far) \
+					or layout.frame_of(far) == layout.frame_of(id) or OutdoorWays.open_land(catalogue, far) \
+					or SidePieces.drawer_of(catalogue, id, side) != "bake" or pieces.wall_layout(pieces.key_of(ways, id, side)).is_empty() \
+					or MapRoomView.room_beside(catalogue, id, side, float(window.get("height", 0.0))):
+				continue
+			found.append([id, side])
+	return found
+
+func ways_apart(catalogue: MapCatalogue) -> void:
+	var found: Array[Array] = into_another_space(catalogue)
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	var bare: Array[String] = []
+	var unfound: Array[Array] = []
+	for way: Array in found:
+		if WayRecords.side_concealed(catalogue, way[0], Grid.SIDES[way[1]]):
+			continue
+		var step: Dictionary = MapRoomView.level_step(catalogue, way[0], way[1])
+		if not (step.get("openings", []) as Array).is_empty() and (step.get("blind", []) as Array).size() < (step.get("openings", []) as Array).size():
+			bare.append("%s %s" % [way[0], Grid.SIDES[way[1]]])
+	check(not found.is_empty(), "a way into another space is looked at")
+	check(bare.is_empty(), "no open way into a space that is not drawn here shows what lies behind (%d of %d): %s" % [bare.size(), found.size(), ", ".join(bare.slice(0, 30))])
+	policy.configure(catalogue, {}, true)
+	for way: Array in found:
+		if WayRecords.side_concealed(catalogue, way[0], Grid.SIDES[way[1]]):
+			unfound.append(way)
+	var told: Array[String] = []
+	var still: Array[String] = []
+	var opened: int = 0
+	for way: Array in unfound:
+		var shut: Dictionary = MapRoomView.level_step(catalogue, way[0], way[1])
+		if not (shut.get("openings", []) as Array).is_empty() or not (shut.get("blind", []) as Array).is_empty():
+			told.append("%s %s" % [way[0], Grid.SIDES[way[1]]])
+		policy.learn(way[0], Grid.SIDES[way[1]])
+		var known: Dictionary = MapRoomView.level_step(catalogue, way[0], way[1])
+		if (known.get("openings", []) as Array).is_empty():
+			continue
+		opened += 1
+		if (known.get("blind", []) as Array).is_empty():
+			still.append("%s %s" % [way[0], Grid.SIDES[way[1]]])
+	policy.configure(catalogue, {}, false)
+	check(told.is_empty(), "an unfound way keeps its wall (%d of %d): %s" % [told.size(), unfound.size(), ", ".join(told)])
+	check(opened > 0 and still.is_empty(), "once found it opens onto the dark (%d opened of %d, %d bare): %s" % [opened, unfound.size(), still.size(), ", ".join(still.slice(0, 30))])
 
 func nobody_across(catalogue: MapCatalogue) -> void:
 	var layout: MapLayout = catalogue.layout
