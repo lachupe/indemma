@@ -79,16 +79,34 @@ class LogHouses(unittest.TestCase):
                 at = row["origin"][2 - log_houses.SIDES[side][0]] - low[side]
                 self.assertFalse(any(a - 1.0 < at < b + 1.0 for a, b in plot.around[side]["held"]), (design, row["key"]))
 
+    def test_the_inside_logs_of_a_room_wall_lie_on_one_line_though_a_neighbour_holds_half_of_it(self):
+        stepped = []
+        for design in shipped_log_designs():
+            doc = made(design)
+            for room, sides in doc["frames"].items():
+                for side, frame in sides.items():
+                    axis, way, _yaw = log_houses.SIDES[side]
+                    rows = [doc["miniature_ground"][i] for i in frame["rows"]]
+                    depths = [way * row["origin"][axis] for row in rows if row["part"] == log_houses.LOG and "/inside/" in row["key"]]
+                    if depths and max(depths) - min(depths) > 0.01:
+                        stepped.append((design.split("-")[4], room, side, round(max(depths) - min(depths), 3)))
+        self.assertEqual(stepped[:8], [], len(stepped))
+
     def test_the_inside_of_every_log_wall_is_logs_too(self):
         for design in DESIGNS:
             doc = made(design)
             for rows, sunk in ((doc["miniature_ground"], log_houses.SUNK), ([row for row in doc["placements"] if row["key"].startswith("s1/")], log_houses.UPPER_SUNK)):
                 logs = [row for row in rows if row["part"] == log_houses.LOG]
-                for panel in (row for row in rows if row["part"] in log_houses.PANELS and log_houses.side_of(row) and "post/" not in row["key"]):
+                panels = [row for row in rows if row["part"] in log_houses.PANELS and log_houses.side_of(row) and "post/" not in row["key"]]
+                faces = {side: [way * row["origin"][axis] - row["size"][2] / 2 for row in panels if log_houses.side_of(row) == side] for side, (axis, way, _yaw) in log_houses.SIDES.items()}
+                for panel in panels:
                     axis, way, _yaw = log_houses.SIDES[log_houses.side_of(panel)]
+                    face = way * panel["origin"][axis] - panel["size"][2] / 2
+                    if rows is doc["miniature_ground"]:
+                        face = log_houses.outermost(face, faces[log_houses.side_of(panel)])
                     along, foot = panel["origin"][2 - axis], panel["origin"][1] - panel["size"][1] / 2
                     inner = [log for log in logs if log_houses.side_of({**log, "yaw": log["yaw"] % 180.0}) == log_houses.side_of({**panel, "yaw": panel["yaw"] % 180.0})
-                             and -0.3 - sunk < (way * log["origin"][axis] - log["size"][2] / 2) - (way * panel["origin"][axis] - panel["size"][2] / 2) < -sunk
+                             and -0.3 - sunk < (way * log["origin"][axis] - log["size"][2] / 2) - face < -sunk
                              and abs(log["origin"][2 - axis] - along) <= log["size"][0] / 2]
                     for height in (h for h in (0.8, 1.7, 2.6) if h < panel["size"][1]):
                         self.assertTrue(any(abs(log["origin"][1] - foot - height) < 0.5 for log in inner), (design, panel["key"], height))

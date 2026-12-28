@@ -151,7 +151,7 @@ static func log_rows(finish: Dictionary, room: String, side: int) -> Array:
 	if not finish.get("recess", false):
 		return []
 	var ground := TypedRead.arr(TypedRead.dict(finish, "plan"), "miniature_ground")
-	var rows: Array = TypedRead.arr(HouseKitCrown.frame_of(finish, room, Grid.SIDES[side]), "rows").map(func(at: Variant) -> Dictionary: return ground[int(float(at))])
+	var rows: Array = TypedRead.arr(HouseKitCrown.frame_of(finish, room, Grid.SIDES[side]), "rows").map(func(at: Variant) -> Dictionary: return ground[TypedRead.int_val(at)])
 	return rows.filter(func(row: Dictionary) -> bool: return str(row["key"]).contains("/inside/"))
 
 static func clear_of_way(rows: Array, middle: float, axis: int, width: float, height: float) -> Array:
@@ -188,7 +188,7 @@ static func casings(line: Vector3, seat: Vector3, spans: Array, window: Dictiona
 	for span: Dictionary in spans:
 		if span["kind"] != "gate":
 			continue
-		var width := TypedRead.num(window, "width", float(span["to"]) - float(span["from"]))
+		var width := TypedRead.num(window, "width", TypedRead.num(span, "to") - TypedRead.num(span, "from"))
 		var lintel := tangent.abs() * width + Vector3.UP * CASING + normal.abs() * CASING_DEEP
 		for hand: float in [-1.0, 1.0]:
 			var centre := Vector3(line.x, SideKitDraw.foundation_top(seat.x) + rise * 0.5, line.z) + tangent * hand * (width + CASING) * 0.5
@@ -222,7 +222,8 @@ static func log_wall(holder: Node3D, pieces: SidePieces, catalogue: MapCatalogue
 			continue
 		var finish := TypedRead.dict(finishes, room)
 		var centre := SideKitDraw.frame_centre(catalogue.layout, room, side, tile) - facing * HouseKitCrown.frame_out(finish, room, Grid.SIDES[side])
-		centre.y = (sockets[room] as Vector2).x - tile.y * Grid.LEVEL_HEIGHT
+		var socket: Vector2 = sockets[room]
+		centre.y = socket.x - tile.y * Grid.LEVEL_HEIGHT
 		var rows: Array = face[2]
 		for span: Dictionary in spans:
 			if span["kind"] != "gate":
@@ -230,7 +231,7 @@ static func log_wall(holder: Node3D, pieces: SidePieces, catalogue: MapCatalogue
 			var offset := TypedRead.arr(finish, "offset")
 			var shift := centre - Vector3(TypedRead.num_of(offset[0]), 0.0, -TypedRead.num_of(offset[1])) * Grid.SIZE
 			var axis := 0 if side % 2 == 0 else 2
-			var width := TypedRead.num(window, "width", float(span["to"]) - float(span["from"]))
+			var width := TypedRead.num(window, "width", TypedRead.num(span, "to") - TypedRead.num(span, "from"))
 			rows = clear_of_way(rows, (line - shift)[axis], axis, width, TypedRead.num(window, "height", seats[0].y))
 		HouseKitCrown.stand_frame(holder, finish, rows, centre)
 	var kept := TypedRead.arr(TypedRead.dict(finishes, str(faces[0][0])), "framing")

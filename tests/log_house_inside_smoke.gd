@@ -16,6 +16,7 @@ const CASING: float = 0.3
 const WOOD: String = "GroundFrame"
 
 var failed: bool = false
+var walls: int = 0
 var kit := SideKitDraw.new()
 var map: MapCatalogue
 var pieces: SidePieces
@@ -60,6 +61,7 @@ func run() -> void:
 			check_wall(room, side, TypedRead.dict(finishes, room))
 		await process_frame
 	check(rooms > 0, "the map has rooms in log houses")
+	check(walls >= rooms * 3, "%d walls of %d rooms were drawn" % [walls, rooms])
 	end_test(1 if failed else 0)
 
 func check_wall(room: String, side: int, finish: Dictionary) -> void:
@@ -73,28 +75,42 @@ func check_wall(room: String, side: int, finish: Dictionary) -> void:
 	var middle := RectIndex.stretch_middle(rect, side, span) - normal * half
 	middle.y = 0.0
 	var sockets := BuildingIndex.resolved(map, "sockets")
+	var socket: Vector2 = sockets[room]
+	var floor_y: float = socket.x
 	var holes: Array = []
 	var stood := Node3D.new()
-	var floor_y: float = (sockets[room] as Vector2).x
+	var drawn: int = 0
 	for key: String in pieces.keys_along(BakedEdges.of(map), layout, room, side):
 		if not pieces.draws(key):
 			continue
+		drawn += 1
 		var line := SideKitDraw.wall_line(pieces, key, sockets, layout, Vector4i.ZERO)
-		var tile := Vector4i(floori(line.x / SidePieces.TILE), 0, floori(-line.z / SidePieces.TILE), 0)
-		var holder := Node3D.new()
-		holder.position = Vector3(tile.z * SidePieces.TILE, 0.0, -tile.w * SidePieces.TILE)
-		stood.add_child(holder)
-		kit.build(pieces, holder, {"groups": {key: {}}, "lines": {}, "locals": {}, "tile": tile}, map)
+		var tiles: Array[Vector4i] = []
+		for end: float in [-1.0, 0.0, 1.0]:
+			var spot := Vector3(line.x, line.y, line.z) + across * line.w * end
+			var tile := Vector4i(0, 0, floori(spot.x / SidePieces.TILE), floori(-spot.z / SidePieces.TILE))
+			if not tiles.has(tile):
+				tiles.append(tile)
+		for tile: Vector4i in tiles:
+			var holder := Node3D.new()
+			holder.position = Vector3(tile.z * SidePieces.TILE, 0.0, -tile.w * SidePieces.TILE)
+			stood.add_child(holder)
+			kit.build(pieces, holder, {"groups": {key: {}}, "lines": {}, "locals": {}, "tile": tile}, map)
 		var way := TypedRead.dict(WayRecords.sides(map), key)
 		for face: Dictionary in TypedRead.dict(way, "faces").values():
 			if not sockets.has(TypedRead.text(face, "room")):
 				continue
 			var window := TypedRead.dict(face, "window")
-			if SideKitDraw.edge_spans(map, pieces, key).any(func(part: Dictionary) -> bool: return part["kind"] == "gate"):
-				var width := TypedRead.num(window, "width") + CASING * 2.0
+			for part: Dictionary in SideKitDraw.edge_spans(map, pieces, key):
+				if part["kind"] != "gate":
+					continue
+				var width := TypedRead.num(window, "width", TypedRead.num(part, "to") - TypedRead.num(part, "from")) + CASING * 2.0
 				var centre := (Vector3(line.x, 0.0, line.z) - middle).dot(across)
-				holes.append(Rect2(centre - width * 0.5, floor_y - 1.0, width, TypedRead.num(window, "height") + CASING + 1.0))
+				holes.append(Rect2(centre - width * 0.5, floor_y - 1.0, width, TypedRead.num(window, "height", socket.y) + CASING + 1.0))
 			break
+	if drawn == 0:
+		stood.free()
+		return
 	var frame := HouseKitCrown.frame_of(finish, room, Grid.SIDES[side])
 	if not frame.is_empty():
 		var ground := TypedRead.arr(TypedRead.dict(finish, "plan"), "miniature_ground")
@@ -106,8 +122,8 @@ func check_wall(room: String, side: int, finish: Dictionary) -> void:
 	var board := PackedVector3Array()
 	gather(stood, Transform3D.IDENTITY, middle, normal, wood, board)
 	stood.free()
-	if wood.is_empty() and board.is_empty():
-		return
+	check(not board.is_empty(), "room %s %s: the game draws this wall" % [room, Grid.SIDES[side]])
+	walls += 1
 	judge("room %s %s" % [room, Grid.SIDES[side]], wood, board, along, half, Vector2(floor_y + 0.55, floor_y + 3.3), holes)
 
 func check_upstairs(file: String, design: Dictionary) -> void:

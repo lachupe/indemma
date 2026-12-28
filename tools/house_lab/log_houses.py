@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if not __package__:
     sys.path.insert(0, str(ROOT))
 
-from bake.edges import plots
+from bake.edges import plots, plots_beside
 
 TABLE = ROOT / "data" / "house_kit" / "log_houses.json"
 SIDES = {"south": (2, 1.0, 0.0), "east": (0, 1.0, 90.0), "north": (2, -1.0, 180.0), "west": (0, -1.0, 270.0)}
@@ -31,13 +31,17 @@ STACK_OVER = 1.1
 BESIDE = -0.16
 PANELS = ("wall", "wall_half", "plain_end")
 INSET = 0.015
-SUNK, UPPER_SUNK = 0.6, 0.19
+SUNK, UPPER_SUNK = 0.6, 0.145
 SHORTEST = 0.2
 
 
 @functools.lru_cache(maxsize=1)
 def table() -> dict:
     return json.loads(TABLE.read_text(encoding="utf-8"))
+
+
+def outermost(face: float, faces: list[float]) -> float:
+    return max(other for other in faces if other - face <= plots_beside.WALL_FACE + 0.001)
 
 
 def pick(options: list, *words):
@@ -308,8 +312,13 @@ class Build:
                  row["origin"][1] - row["size"][1] / 2, row["origin"][1] + row["size"][1] / 2)
                 for row in rows if row["part"] in PANELS and side_of(row) == side and "post/" not in row["key"] and row["size"][1] > 0.0]
 
-    def faced(self, rows: list[dict], side: str, y: float) -> list[tuple[float, float, float]]:
+    def lined(self, rows: list[dict], side: str, flat: bool) -> list[tuple[float, float, float, float, float]]:
         own = self.linings(rows, side)
+        faces = [panel[2] for panel in own]
+        return [(low, high, outermost(face, faces), foot, head) for low, high, face, foot, head in own] if flat else own
+
+    def faced(self, rows: list[dict], side: str, y: float, flat: bool) -> list[tuple[float, float, float]]:
+        own = self.lined(rows, side, flat)
         here = sorted(panel for panel in own if panel[3] <= y <= panel[4])
         if not here:
             return []
@@ -320,7 +329,7 @@ class Build:
             else:
                 runs.append([low, high, face])
         low, high = ("west", "east") if SIDES[side][0] == 2 else ("north", "south")
-        ends = [way * min((panel[2] for panel in self.linings(rows, other)), default=way * edge)
+        ends = [way * min((panel[2] for panel in self.lined(rows, other, flat)), default=way * edge)
                 for other, way, edge in ((low, -1.0, min(panel[0] for panel in own)), (high, 1.0, max(panel[1] for panel in own)))]
         marks = [ends[0], *((a[1] + b[0]) / 2 for a, b in itertools.pairwise(runs)), ends[1]]
         return [(a, b, run[2]) for (a, b), run in zip(itertools.pairwise(marks), runs, strict=True)]
@@ -330,7 +339,7 @@ class Build:
         y = wall.foot + reach * 0.86 - (step / 2 if axis == 0 else 0.0)
         made, course = [], 0
         while y < wall.top - reach / 2:
-            for start, stop, face in runs or self.faced(rows, wall.side, y):
+            for start, stop, face in runs or self.faced(rows, wall.side, y, wall.ground):
                 spans, at = [], start
                 for a, b in sorted((a, b) for a, b, y0, y1 in wall.holes if y0 < y < y1):
                     spans.append((at, min(a, stop)))
