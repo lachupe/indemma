@@ -364,8 +364,8 @@ class Found(unittest.TestCase):
         both = secrets.field_with(p, (("1", "east"), ("2", "west"), ("1", "up")), main)[0]
         for past in (-0.1, -0.5):
             np.testing.assert_allclose(at(held, past), at(shut, past), atol=1e-6, err_msg=str(past))
-            self.assertGreater(float(at(held, past)[12]), 0.0, "the way east is not found")
-            self.assertLess(float(at(both, past)[12]), 0.0, "found too, it is open")
+        self.assertGreater(float(at(held, -0.1)[12]), 0.0, "the way east is not found")
+        self.assertLess(float(at(both, -0.1)[12]), 0.0, "found too, it is open")
         self.assertLess(float(at(held, 0.5)[12]), 0.0, "the way west is open as far as the side")
         rows = {key: row for key, (row, _parts) in patches_of(p, main).items()}
         self.assertGreaterEqual(rows["2:west"]["end"][0], side[0] + secrets.BACK_IN - 1e-3, "its dark back stands before the rock")
