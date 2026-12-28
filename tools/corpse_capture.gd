@@ -13,10 +13,7 @@ func _initialize() -> void:
 func run() -> void:
 	create_timer(float(HeadlessWorld.argument("limit", "900"))).timeout.connect(quit.bind(2))
 	var out: String = HeadlessWorld.argument("out", "res://build/corpses")
-	var map_path: String = HeadlessWorld.require()
-	if map_path.is_empty():
-		quit(1)
-		return
+	var map_path: String = HeadlessWorld.argument("map", "res://data/map")
 	DirAccess.make_dir_recursive_absolute(out)
 	root.size = Vector2i(1280, 800)
 	var link := OfflineLink.new()
