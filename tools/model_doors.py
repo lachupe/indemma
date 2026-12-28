@@ -38,7 +38,8 @@ has an exit.
 `bare` (fact way.stands_unfound, FIX.2036): a model of COVERS, which shows its way in without a leaf of its own: `cover` what shuts it while
 the way is not found ("leaf" in a building's doorway, "bark" on a tree, "rubble" in a broken wall), and `opening` {width, height, sill, x, z}
 where the front elevation measures a doorway let into the wall (measure_opening()): x its middle across the face, sill over the model's foot,
-z the plane of the wall around it, in the model's file units. A tree row is a natural thing: PortalIcon lights no lamp at it (WayCover).
+z the depth the mouth's edge stands back to (the EDGE_BACK percentile of the front surface
+around the hollow), in the model's file units. A tree row is a natural thing: PortalIcon lights no lamp at it (WayCover).
 A "bark" model with such an opening also has a row in data/model_skins.json (tools/model_skins.py): the trunk closed over its hollow, which
 WayCover draws instead of boards. This tool writes and checks both tables.
 
@@ -74,6 +75,7 @@ COVERS = {"props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber": "bark", "props/mesh
           "props/meshy-moria-gate/Durins_Tower": "leaf"}
 ROWS_UP = 120
 DOORWAY_DEEPS = (0.08, 0.04)
+EDGE_BACK = 10
 SHOWN = ("town/meshy-mannish/Overgrown_Watchtower", "props/meshy-ks2/Tower_Small_Mannish",
          "props/meshy-entrances/Cave_Door_Lantern_Gate", "props/meshy-mapedits-b/Stables_Wooden_Hamlet")
 HAND = {"town/meshy-mannish/Stone_Watchtower": {
@@ -159,15 +161,11 @@ def parts(mask):
 
 
 def measure_opening(tris):
-    """{width, height, sill, x, z, shape} of the doorway let into the front wall of the model's triangles `tris`, None where there is none: the
-    largest hollow of the front elevation (a closing of a fifth of the width, deeper than 0.08 of the depth) that starts near the foot, stands
-    near the middle, is a door's width and height and fills its outline."""
     found = hollow(tris)
     return found[0] if found else None
 
 
 def hollow(tris, deep=DOORWAY_DEEPS[0]):
-    """(measure_opening()'s record, its elevation cells as a mask, the cell's side) of the model's triangles `tris`, None where there is none."""
     points = tris.reshape(-1, 3)
     lo, hi = points.min(0), points.max(0)
     size = hi - lo
@@ -182,14 +180,16 @@ def hollow(tris, deep=DOORWAY_DEEPS[0]):
         middle = lo[0] + (x0 + x1 + 1) / 2.0 * cell
         if (abs(middle - (lo[0] + hi[0]) / 2.0) <= 0.2 * size[0] and 0.12 * size[0] <= wide <= 0.5 * size[0] and high >= 0.15 * size[1]
                 and y0 * cell <= 0.2 * size[1] and len(cells) * cell * cell >= 0.45 * wide * high):
-            found.append((len(cells), {"width": wide, "height": high, "sill": y0 * cell, "x": middle,
-                                       "z": float(np.median(closed[cells[:, 0], cells[:, 1]]))}, cells))
+            found.append((len(cells), {"width": wide, "height": high, "sill": y0 * cell, "x": middle}, cells))
     if not found:
         return None
     _count, record, cells = max(found, key=lambda f: f[0])
     mask = np.zeros(z.shape, bool)
     mask[cells[:, 0], cells[:, 1]] = True
     (y0, _x0), (y1, _x1) = cells.min(0), cells.max(0)
+    edge = (window(mask.astype(float), 1, np.max, 0.0) > 0) & ~mask & (z > lo[2])
+    edge[:y0] = False
+    record["z"] = float(np.percentile(z[edge], EDGE_BACK))
     runs = mask[y0:y1 + 1].sum(1) * cell
     shape = doorway_openings.leaf_form(runs, lo[1] + (np.arange(y0, y1 + 1) + 0.5) * cell, lo[1] + y0 * cell, lo[1] + (y1 + 1) * cell,
                                        float(np.median(runs[: max(len(runs) // 2, 1)])))
