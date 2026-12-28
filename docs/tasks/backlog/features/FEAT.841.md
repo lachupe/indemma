@@ -10,6 +10,8 @@ verification: {"scenario": "Exercise char_items_smoke and TestCommandRunner agai
 topic_plan: "self"
 fast_check: "char_items_smoke"
 deep_check: "TestCommandRunner"
+implementers: ["codex-inventory"]
+review: {"reviewer": "reviewhighbags", "model": "Codex high", "day": "2026-12-28", "sha": "ad2488b70e", "verdict": "land", "check": ["char_items_smoke", "indemma-libs:TestCommandRunner"], "source": "storage/readings/indemma-info/bags2.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 ---
 
 # FEAT.841 — Bound an inventory read with two info markers and preserve hard timeout
@@ -34,3 +36,14 @@ Use existing MMapper packages and Indemma session readers. Evidence in storage/r
 ## Handoff / resume
 
 Review and gate the combined client and core branches before landing.
+
+## Independent review 2026-12-28 · ad2488b70e · reviewhighbags
+
+- reviewer: reviewhighbags
+- model: Codex high
+- day: 2026-12-28
+- sha: ad2488b70e
+- verdict: land
+- check: char_items_smoke, indemma-libs:TestCommandRunner
+- source: storage/readings/indemma-info/bags2.md
+- recorded_by: 01a2b54e-b36a-7660-93ef-dec2dde4b5f0
