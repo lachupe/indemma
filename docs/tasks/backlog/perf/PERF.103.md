@@ -52,3 +52,7 @@ The bake split no longer blocks this. FEAT.664 (the world prepared at start) has
 ## Single room build, 28 December
 
 At f06e58b422 MapProps.build calls PropSlots.occupied twice successively. Take cave and scatter blockers first, compute solid geometry once and append that ordered array to the mixed result. Preserve independent mutable taken and firm arrays. Classify spacing once, retaining exact pinned, spaced, ordinary and mural order. Check RNG state, mixed blockers, visibility and placements. See storage/topics/crowd-native-1227/prod/alpha-walking.md. Static only.
+
+## Alpha parity on rented host
+
+PERF.103 at 1f35f035ea, independent review LAND. Two uncached props_placed_smoke runs on the same host at ef819911a0 and b1c3687f0b had byte-identical ordered digest lines for 276 builds, 275 distinct rooms, 1148 placement records and holder transforms, fates, moves and 1427 recorded RNG states. Both logged the WorkerThreadPool group exit warning. No timings claimed. Diagnostic branches excluded. See storage/topics/crowd-native-1227/prod/alpha-runtime-1228.md.
