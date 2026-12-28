@@ -56,8 +56,6 @@ func _init() -> void:
 	HeldNodes.own(self)
 	name = "GroundLoot"
 
-## Takes the explorer's parts: `view` draws the markers and pictures from `objects`; the dialog and the card stand on
-## the HUD's popup layer.
 func bind(contexts: Contexts, the_hud: Hud, the_view: GroundItemsView, objects: GroundItems, propose_line: Callable) -> void:
 	ctx = contexts
 	if ctx.session.link != null and ctx.session.room_chars != null:
@@ -75,6 +73,9 @@ func bind(contexts: Contexts, the_hud: Hud, the_view: GroundItemsView, objects: 
 	dialog.card_for = item_card
 	dialog.picture_for = rows.picture
 	hud.add_overlay(dialog)
+	hud.laid_out.connect(func() -> void:
+		if dialog.visible:
+			place_dialog())
 	DialogStack.join(dialog, dialog.close)
 	if source != null:
 		source.objects_changed.connect(func(_items: PackedStringArray) -> void: refresh_dialog.call_deferred())
