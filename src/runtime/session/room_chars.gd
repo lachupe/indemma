@@ -24,7 +24,7 @@ signal occupant_updated(id: int, mob: Dictionary, changed: PackedStringArray)
 signal occupant_removed(id: int, mob: Dictionary)
 ## The room's population was replaced wholesale, which is what happens on every move.
 signal occupants_reset()
-signal occupants_restated(looked: bool)
+signal occupants_restated()
 signal people_changed()
 
 ## The fields MUME defines. "riding" and "driving" are two names for the same mount slot.
@@ -298,24 +298,19 @@ func receive(package: String, payload: Variant) -> void:
 			var id: String = Protocol.room_id_of(payload if payload is Dictionary else {})
 			_room_shown = _room_shown or id in NO_ROOM or id != _room_id
 			_room_id = id
-			_looked = true
 		Protocol.ROOM_CHARS_SET:
 			var list: Array = payload if payload is Array else []
 			if _set_seen and not _room_shown:
-				apply_restated(list, _looked)
+				apply_restated(list)
 			else:
 				apply_set(list)
 			_set_seen = true
 			_room_shown = false
-			_looked = false
 		Protocol.ROOM_CHARS_ADD:
-			_looked = false
 			apply_add(payload if payload is Dictionary else {})
 		Protocol.ROOM_CHARS_UPDATE:
-			_looked = false
 			apply_update(payload if payload is Dictionary else {})
 		Protocol.ROOM_CHARS_REMOVE:
-			_looked = false
 			if payload is float or payload is int:
 				apply_remove(int(payload))
 
@@ -345,11 +340,10 @@ var _pairs: Dictionary[int, int] = {}
 var _pairs_own: String = ""
 var _pairs_known: bool = false
 var _set_seen: bool = false
-var _looked: bool = false
 var _room_id: String = ""
 var _room_shown: bool = false
 
-func apply_restated(list: Array, looked: bool = false) -> void:
+func apply_restated(list: Array) -> void:
 	check_order(list)
 	var listed: Dictionary[int, Dictionary] = {}
 	var stated: Array[int] = []
@@ -391,7 +385,7 @@ func apply_restated(list: Array, looked: bool = false) -> void:
 			forget_pairs(changed)
 			occupant_updated.emit(id, mob, changed)
 	_added_since_set = false
-	occupants_restated.emit(looked)
+	occupants_restated.emit()
 	people_changed.emit()
 
 func forget_pairs(changed: PackedStringArray) -> void:

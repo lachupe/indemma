@@ -7,6 +7,7 @@ signal locate_updated(rows: Array[Dictionary], disc_text: String)
 signal scout_updated(direction: String, lines: PackedStringArray)
 signal people_read(list: PlayerList, source: String)
 signal whois_read(lines: PackedStringArray)
+signal whois_card_read(card: WhoisCard)
 signal quests_read(lines: PackedStringArray)
 signal achievements_read(lines: PackedStringArray)
 signal custom_line_added(entry: Dictionary)
@@ -35,6 +36,10 @@ var scout_direction: String = ""
 var scout_lines: PackedStringArray = []
 var people: Dictionary[String, PlayerList] = {}
 var whois_lines: PackedStringArray = []
+var whois_card: WhoisCard = null
+var _whois_asked: PackedStringArray = []
+var _whois_answered: String = ""
+var _card_is_old: bool = false
 var quests_lines: PackedStringArray = []
 var achievements_lines: PackedStringArray = []
 var custom_pattern: String = ""
@@ -57,6 +62,22 @@ func _init() -> void:
 	name = "SkillIntelState"
 	custom_feed.clock = clock
 
+func listen(link: MumeLink) -> void:
+	PackageRouter.of(link).on(Protocol.MMAPPER_CHAR_WHOIS, _on_whois)
+
+func _on_whois(_package: String, payload: Variant) -> void:
+	if not payload is Dictionary:
+		return
+	var card: WhoisCard = WhoisCard.read(payload)
+	if card == null or not _still_asked(card.asked):
+		return
+	whois_card = card
+	_card_is_old = false
+	whois_card_read.emit(card)
+
+func _still_asked(asked: String) -> bool:
+	return asked.is_empty() or _whois_answered.is_empty() or asked == _whois_answered or _whois_asked.has(asked)
+
 func forget() -> void:
 	dismissed = false
 	_waiting_for_content = false
@@ -70,6 +91,10 @@ func forget() -> void:
 	scout_lines.clear()
 	people.clear()
 	whois_lines.clear()
+	whois_card = null
+	_whois_asked.clear()
+	_whois_answered = ""
+	_card_is_old = false
 	quests_lines.clear()
 	achievements_lines.clear()
 	_mode = ""
@@ -104,6 +129,8 @@ func note_command(raw_command: String) -> void:
 	dismissed = false
 	_waiting_for_content = false
 	_buf.clear()
+	if hit.mode != "whois":
+		_whois_asked.clear()
 	match hit.mode:
 		"track":
 			if hit.words.size() == 1:
@@ -137,6 +164,10 @@ func note_command(raw_command: String) -> void:
 		_:
 			_mode = hit.mode
 			_mode_arg = ""
+			if _mode == "whois":
+				var named: String = rest.to_lower().get_slice(" ", 0)
+				_whois_asked.append(named)
+				_card_is_old = _card_is_old or (whois_card != null and whois_card.asked == named)
 	if _mode != "track_hunt":
 		reply_started.emit(hit.tab)
 
@@ -227,6 +258,10 @@ func _flush_mode() -> void:
 	elif _mode == "whois":
 		if not _buf.is_empty():
 			whois_lines = _buf.duplicate()
+			_whois_answered = "" if _whois_asked.is_empty() else _whois_asked[0]
+			if whois_card != null and (_card_is_old or whois_card.asked != _whois_answered):
+				whois_card = null
+			_card_is_old = false
 			whois_read.emit(whois_lines)
 	elif _mode == QUESTS:
 		if not _buf.is_empty():
@@ -241,8 +276,12 @@ func _flush_mode() -> void:
 			scout_direction = _mode_arg
 			scout_lines = _buf.duplicate()
 			scout_updated.emit(scout_direction, scout_lines)
-	_mode = ""
 	_buf.clear()
+	if _mode == "whois" and not dismissed and _whois_asked.size() > 1:
+		_whois_asked.remove_at(0)
+		return
+	_whois_asked.clear()
+	_mode = ""
 
 func _apply_hunt_track(track_hit: Dictionary, raw: String) -> void:
 	var target_name: String = _mode_arg if not _mode_arg.is_empty() else str(track_hit.get("target", ""))

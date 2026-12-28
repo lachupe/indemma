@@ -135,6 +135,27 @@ func closed_in_two_tiles() -> void:
 		parts.sort()
 		check_eq(parts, laid_out(bays.over(groups_of(pieces, bays.middle, bays.tangent)), bays), "a side of %d over the seam of two tiles closes as in one" % int(length))
 
+func shrunk(pieces: Array[Array], by: float) -> Array[Array]:
+	var small: Array[Array] = []
+	for piece: Array in pieces:
+		small.append([piece[0], float(piece[1]) * by, 1.0 if piece[0] == POST else float(piece[2]) * by])
+	return small
+
+func closed_at_any_scale_of_the_house() -> void:
+	for by: float in [0.25, 0.44, 0.75]:
+		for length: float in [16.0, 24.0, 32.0]:
+			var bays := bays_for(length * by, Vector3.RIGHT)
+			var closed := walls_in(laid_out(bays.over(groups_of(shrunk(side_as_baked(length, true), by), bays.middle, bays.tangent)), bays), false)
+			var covered := 0.0
+			var edge := -bays.half
+			closed.sort_custom(func(a: Array, b: Array) -> bool: return a[1] - a[2] * 0.5 < b[1] - b[2] * 0.5)
+			for piece: Array in closed:
+				var from: float = maxf(piece[1] - piece[2] * 0.5, edge)
+				var to: float = minf(piece[1] + piece[2] * 0.5, bays.half)
+				covered += maxf(to - from, 0.0)
+				edge = maxf(edge, to)
+			check(covered >= bays.half * 2.0 - 0.1, "a side of %d at %.2f of its size is wall from end to end: %.2f of %.2f" % [int(length), by, covered, bays.half * 2.0])
+
 func short_side_takes_the_front() -> void:
 	for kit: String in WallKits.kits():
 		var front := TypedRead.arr(WallKits.row(kit), "front")
@@ -407,6 +428,7 @@ func run() -> void:
 	own_plans()
 	closed_like_a_side_without_a_way()
 	closed_in_two_tiles()
+	closed_at_any_scale_of_the_house()
 	short_side_takes_the_front()
 	filled_as_an_undisturbed_side()
 	short_side_by_the_sky_beyond()

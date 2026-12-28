@@ -347,6 +347,7 @@ static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans, picture:
 	view.floor_laid = true
 	view.floor_undrawn = undrawn
 	view.floor_transform = transform
+	view.floor_picture = picture
 	var relief: bool = bool(record.get("relief", false))
 	if undrawn and not relief:
 		return
@@ -359,7 +360,8 @@ static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans, picture:
 	node.name = GROUND_NODE
 	node.transform = transform
 	node.mesh = mesh
-	node.material_override = ground_material(catalogue, params, yard, picture)
+	view.floor_look = ground_material(catalogue, params, yard, picture)
+	node.material_override = view.floor_look
 	DrawReach.none(node)
 	for told: Signal in [node.visibility_changed, node.tree_entered, node.tree_exited]:
 		told.connect(view.floor_changed.emit)
@@ -369,14 +371,17 @@ static func floor_material(view: MapRoomView) -> ShaderMaterial:
 	var surface: MeshInstance3D = view.get_node_or_null("Ground/" + GROUND_NODE) as MeshInstance3D
 	return surface.material_override as ShaderMaterial if surface != null else null
 
+static func floor_look(view: MapRoomView) -> ShaderMaterial:
+	if view.floor_look == null and view.floor_laid:
+		view.floor_look = ground_material(view.catalogue_of(), view.floor_inputs, false, view.floor_picture)
+	return view.floor_look
+
 static func set_floor_fact(view: MapRoomView, name: String, value: Variant) -> void:
 	view.floor_inputs[name] = value
 	if name in ["terrain_type", "floor_kind"]:
 		MapTerrain.refresh_sheet(view)
-	var material: ShaderMaterial = floor_material(view)
-	if material == null:
-		return
-	set_land_fact(material, view.floor_inputs, name)
+	if view.floor_look != null:
+		set_land_fact(view.floor_look, view.floor_inputs, name)
 
 static func ground_mesh(batch: Dictionary, plans: RoomPlans) -> ArrayMesh:
 	if not RoomSink.whole(batch) and plans != null:

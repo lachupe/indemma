@@ -53,7 +53,8 @@ func _initialize() -> void:
 		if not box.size.is_finite() or box.size == Vector3.ZERO:
 			failed.append(path)
 			continue
-		rows[path] = [shape_of(path, pieces.get(path, {})), _round(box.position), _round(box.size),
+		var piece: Dictionary = pieces.get(path, {})
+		rows[path] = [shape_of(str(piece.get("path", path)), piece), _round(box.position), _round(box.size),
 			FileAccess.get_sha256(path).left(HASH_CHARS)]
 	if not failed.is_empty():
 		push_error("no box for %d model files: %s" % [failed.size(), ", ".join(failed)])
@@ -116,14 +117,16 @@ static func _tokens(text: String) -> PackedStringArray:
 	return out
 
 func _pieces() -> Dictionary:
-	var by_path: Dictionary = {}
+	var by_file: Dictionary = {}
 	for table: Dictionary in [NatureKit.PIECES, ImportedPieces.rows()]:
 		for piece: String in table:
 			var row: Dictionary = table[piece]
-			var path: String = str(row.get("path", ""))
-			if path.begins_with("res://"):
-				by_path[path] = row
-	return by_path
+			var levels: Array = [str(row.get("path", ""))]
+			levels.append_array(row.get("lod", []) as Array)
+			for file: String in levels:
+				if file.begins_with("res://"):
+					by_file[file] = row
+	return by_file
 
 func _files(folder: String) -> PackedStringArray:
 	var found: PackedStringArray = []

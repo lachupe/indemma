@@ -66,6 +66,11 @@ class RoundClock extends PlantedClock:
 		return restarts != held_round
 
 
+class HungRoundClock extends RoundClock:
+	func working() -> bool:
+		return false
+
+
 class UnreadClock extends WorkerClock:
 	func readable() -> bool:
 		return false
@@ -79,6 +84,7 @@ func run() -> void:
 	await check_long_compile()
 	await check_full_pool()
 	await check_second_round()
+	await check_second_round_hang()
 	await check_low_marker_each_round()
 	check_unread_rounds()
 	await check_first_view()
@@ -209,6 +215,19 @@ func check_second_round() -> void:
 	clock.held_round = 0
 	check(opens_within(wait, at, 1) and not wait.timed_out and wait.rounds_done == 2, "and is through once it broke off again")
 	check(wait.marker_ms + wait.quiet_ms == at[0], "the times of both rounds add up to the whole wait")
+
+
+func check_second_round_hang() -> void:
+	var at: Array[int] = [0]
+	var clock := HungRoundClock.new()
+	clock.held_round = 2
+	var wait: CompileWait = rounds_wait(clock, CompileWait.Proof.TWO_ROUNDS)
+	await steps_to(wait, at, func() -> bool: return clock.restarts == 2 or not wait.begun(), "the second round before a hang")
+	check(wait.begun() and wait.rounds_done == 1, "the second round started")
+	var most: int = CompileStall.MOST_MS / 1000
+	check(not opens_within(wait, at, most) and not wait.timed_out, "the second round has the full stall allowance")
+	check(opens_within(wait, at, 2) and wait.timed_out and not wait.begun() and wait.rounds_done == 1,
+		"a stalled second round gives up without counting it as complete")
 
 
 func check_low_marker_each_round() -> void:
