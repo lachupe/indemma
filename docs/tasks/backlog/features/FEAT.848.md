@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit worker"
 verification: {"scenario": "581 and 582 share wooden walls, plank floor and timber roof, read elven; the outer door follows 580's words or the ticket says what is missing"}
 topic_plan: "self"
 fast_check: "overlay check, place_by_hand check, wear and house tests"
 deep_check: "bake, then pictures of 580 581 582"
+implementers: ["House kit worker", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
+stage: "in-progress"
+branch: "feat/shepherdess-cabin-581-1228"
+worktree: "mume3d-shepherdess"
+assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "House kit worker", "machine": "archalpha", "worktree": "mume3d-shepherdess", "branch": "feat/shepherdess-cabin-581-1228", "started": "2026-12-28T02:20:25Z"}
 ---
 
 # FEAT.848 — The elven shepherdess' cabin (581, 582): one wooden inside to match the log cabin outside
