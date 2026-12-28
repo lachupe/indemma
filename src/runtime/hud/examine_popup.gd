@@ -5,8 +5,8 @@ extends Control
 # popup, which does not block hotkeys etc. Popup should show the condition and equipment, maybe also the short desc.
 # Only if I trigger it, not capture mode. Log may skip this."
 #
-# FEAT.58 step 1 (the user, 2026-10-17): it is now the details dialog. A right-click on a figure
-# (RoomMenu.show_room_context() -> ThingCard.examine_dialog()) sends the examine and opens it at once, at a fixed spot
+# FEAT.58 step 1 (the user, 2026-10-17): it is now the details dialog. A left click on a figure (FEAT.797;
+# ThingCard.select_figure() -> examine_dialog()) sends the examine and opens it at once, at a fixed spot
 # beside the room info panel (Hud.dialog_region(), never over the panel), one dialog reused for the next figure. Left:
 # name, the condition as a word and a small health bar, the description, the equipment (each row with the
 # inventory's item hover card) and, under it, what a thief's peek at the figure showed (MMapper.Char.Inventory
@@ -57,6 +57,7 @@ var gear := VBoxContainer.new()
 var scroll := ScrollContainer.new()
 ## What the card shows: {name, short, condition, owner, items}; empty while it is down.
 var shown: Dictionary = {}
+var keeper_box := VBoxContainer.new()
 func fill_stats() -> void:
 	for child: Node in stats_box.get_children():
 		stats_box.remove_child(child)
@@ -248,6 +249,10 @@ func _init() -> void:
 	info.custom_minimum_size = Vector2(INFO_WIDTH, 0.0)
 	info.add_theme_constant_override("separation", 6)
 	body.add_child(info)
+	keeper_box.name = "Keeper"
+	keeper_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	keeper_box.add_theme_constant_override("separation", 0)
+	info.add_child(keeper_box)
 	actions.name = "Actions"
 	actions.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	actions.add_theme_constant_override("h_separation", 4)
@@ -573,6 +578,8 @@ func show_examined(what: Dictionary, reply: bool = false) -> void:
 	figure = int(what.get("id", -1))
 	title.text = str(what.get("name", ""))
 	if not again:
+		if thing_card != null:
+			thing_card.disarm()
 		as_doll = false
 		consider_line.visible = false
 		consider_line.text = ""
@@ -653,12 +660,19 @@ func body_model() -> String:
 	return str(RoomOccupantsBodies.appearance_for(thing_card.occupants, mob).get("model", ""))
 
 func build_actions() -> void:
-	for holder: Container in [actions, foot]:
+	for holder: Container in [keeper_box, actions, foot]:
 		for child: Node in holder.get_children():
 			holder.remove_child(child)
 			child.queue_free()
 	if thing_card == null or figure < 0:
 		return
+	for line: Dictionary in thing_card.keeper_lines(figure):
+		var said := HudStyle.label(str(line["text"]), int(line["size"]), line["colour"])
+		said.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		said.custom_minimum_size.x = INFO_WIDTH - 20.0
+		keeper_box.add_child(said)
+	keeper_box.visible = keeper_box.get_child_count() > 0
 	var consider_added: bool = false
 	var give_added: bool = false
 	for verb: Dictionary in thing_card.figure_verbs(figure):
@@ -841,6 +855,8 @@ func close() -> void:
 	shown = {}
 	figure = -1
 	visible = false
+	if thing_card != null:
+		thing_card.disarm()
 
 ## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:

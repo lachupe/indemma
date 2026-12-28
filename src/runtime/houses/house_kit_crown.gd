@@ -807,7 +807,8 @@ class Panes:
 
 	func add(pose: Transform3D, row: Dictionary) -> void:
 		poses.append(pose)
-		data.append(Color(1.0, rng.randf(), 0.0, 0.0) if all_lit else WindowLight.kit_pane(house, use, row))
+		var light: Color = Color(1.0, rng.randf(), 0.0, 0.0) if all_lit else WindowLight.kit_pane(house, use, row)
+		data.append(light)
 
 	func node() -> MultiMeshInstance3D:
 		var batch := MultiMesh.new()
