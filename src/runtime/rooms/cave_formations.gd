@@ -72,7 +72,7 @@ static func radius_of(kind: String) -> float:
 	return most
 
 static func radius_at(kind: String, up: float) -> float:
-	if kind.begins_with("column") or up <= 0.0:
+	if kind.begins_with("column") or kind == "flowstone_wall" or up <= 0.0:
 		return radius_of(kind)
 	var most: float = 0.0
 	for part: Array in SHAPES.get(kind, []):

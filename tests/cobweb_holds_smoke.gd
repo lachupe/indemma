@@ -68,6 +68,7 @@ func check_stones() -> void:
 	check(not web_past_stone("stalagmite_stout", 0.1, 1.0), "but not through the tip")
 	check(web_past_stone("stalagmite_nubs", 0.3, 1.6), "A web hangs above stones lower than itself")
 	check(not web_past_stone("column_slender", 0.6, 1.0), "A column bars a web at every height")
+	check(not web_past_stone("flowstone_wall", 1.4, 1.0), "and so does a wall of flowstone, drawn wider than its cones")
 
 func webs_in(map: MapCatalogue, overlay: MapOverlay, id: String) -> Array[Dictionary]:
 	var view := MapRoomView.new()
