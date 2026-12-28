@@ -12,17 +12,18 @@ verification: {}
 # FEAT.866 — Players who use Indemma see each other's chosen avatar and body, if both agreed
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: The user, 2026-12-28 (session Improvement): "how to share avatar, body may be other things between players using indemma: Edit chars description, add a little semi-hidden note, which indemma can read, examine everyone when not in pk; when you get grouped, send group tell something like 'My pleasure, dwarf XY in your service' (just an example) with information enough for indemma to recognise which player body and avatar is in use. May be both? Ask for consent".
+Outcome: Another player's figure and portrait are the ones that player chose. The way it travels is still to be decided by the user: the project's server, a group greeting, a note in the description, or several.
+Depends on: the consent ticket of the same day
+Constraints: MUME rules (https://mume.org/rules/actions, /rules/robots, /rules/whois, /rules/interrace): no automatic command that answers another player's doing, nothing that tells one side who is online or where; out-of-game information to group members of the same side is allowed.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: new: another player's chosen avatar; today AvatarCatalogue (own profile) and AvatarPortrait.find_avatar (a guess from sex and class)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With consent on both sides, a groupmate's figure and portrait show the avatar and body that player chose; without it, today's guess stays.
+- Nothing shared says who is online, where anybody is or whom a player met.
+- An unknown, damaged or impossible value (wrong race) falls back to today's guess.
 
 ## Validation
 
