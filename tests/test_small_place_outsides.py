@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import gzip
 import json
 import os
 import sys
@@ -14,8 +15,9 @@ sys.path.insert(0, ROOT)
 from bake.room_rules import model_doors
 from bake.room_rules.room_facts import words as room_words
 from bake.room_rules.side_records import house_type, kit_house
+from bake.planes import building_size
 from bake.shared import map_seed, paths
-from tools.house_lab import homes, outer_homes, plain_houses
+from tools.house_lab import burnt, homes, outer_homes, plain_houses
 
 
 def read_json(*parts: str) -> dict:
@@ -277,15 +279,43 @@ class OpenShedTest(unittest.TestCase):
 class BurntHouseTest(unittest.TestCase):
     def test_a_burnt_wooden_house_keeps_only_stubs_posts_and_a_clear_door_frame(self) -> None:
         plan = plain_houses.built("ruin-plank-old-0.0.front_open")
-        rows = {key: [row for row in plan["placements"] if row["key"].startswith(key)] for key in ("stub/", "frame/lintel", "heap/", "cellar/", "door/", "leaf/")}
+        rows = {key: [row for row in plan["placements"] if row["key"].startswith(key)] for key in ("stub/", "frame/lintel", "heap/", "door/", "leaf/")}
         tops = [row["origin"][1] + row["size"][1] / 2 for row in rows["stub/"]]
         lintel = rows["frame/lintel"][0]
         self.assertLess(max(tops), lintel["origin"][1] - lintel["size"][1] / 2)
         self.assertGreater(max(tops) - min(tops), 1.0)
-        self.assertTrue(rows["heap/"] and rows["cellar/"])
+        self.assertTrue(rows["heap/"])
         self.assertFalse(rows["door/"] + rows["leaf/"])
         way = plan["faces"]["front"]["opening"]["width"] / 2
         self.assertFalse([row["key"] for row in rows["heap/"] if row["origin"][2] > lintel["origin"][2] - 2.5 and abs(row["origin"][0]) < way])
+
+    def test_its_walls_stand_round_the_way_down_it_paints_no_other_and_it_is_drawn_unshrunk(self) -> None:
+        plan = plain_houses.built("ruin-plank-old-0.0.front_open")
+        rows = [row for row in plan["placements"] if row["shape"] != "anchor"]
+        x0, z0, x1, z1 = burnt.CELLAR_WAY
+        stubs = [at for row in rows if row["key"].startswith("stub/") for at in plain_houses.corners_of(row)]
+        self.assertTrue(min(x for x, _, _ in stubs) < x0 and max(x for x, _, _ in stubs) > x1)
+        inner = max(z for x, _, z in stubs if x0 <= x <= x1 and z < 0)
+        self.assertLessEqual(inner, z0 + 0.01)
+        self.assertFalse([row["key"] for row in rows if row["key"].startswith("cellar/")])
+        for row in rows:
+            if row["key"].startswith(("heap/", "rafter", "post", "rubble", "padstone")):
+                held = plain_houses.corners_of(row)
+                xs, zs = [at[0] for at in held], [at[2] for at in held]
+                self.assertFalse(min(xs) < x1 and max(xs) > x0 and min(zs) < z1 - 0.01 and max(zs) > z0 + 0.01, row["key"])
+        self.assertEqual(building_size.named_fit(16.0, 8.0, plan["size"]), 1.0)
+
+    def test_the_way_down_it_is_built_round_is_the_one_the_world_bakes(self) -> None:
+        path = os.path.join(ROOT, "data", "world", "ways.json.gz")
+        if not os.path.isfile(path):
+            self.skipTest("no baked world")
+        with gzip.open(path, "rt", encoding="utf-8") as handle:
+            end = json.load(handle)["ends"]["113746"]["down"]
+        east, north = end["at"][0], end["at"][1] * 0.5
+        x0, south, x1, top = end["opening_off"]
+        for got, held in zip((east + x0, -(north + top), east + x1, -(north + south)), burnt.CELLAR_WAY, strict=True):
+            self.assertAlmostEqual(got, held, places=2)
+
 
 if __name__ == "__main__":
     unittest.main()

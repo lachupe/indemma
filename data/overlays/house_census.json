@@ -300,7 +300,7 @@
 		"mume:12096449": {
 			"house_in_place": {"icon": "house", "with": "mume:12096449"},
 			"house_model": "res://data/house_kit/plain/ruin-plank-old-0.0.front_open.json",
-			"note": "113746: a farmhouse ravaged by fire, most of the roof gone, its walls now haphazard piles of blackened wood, a gaping hole down into an old cellar near the north-western corner and an empty, skeletal door frame to the south; charred board stubs, posts, leaning rafters and the drawn cellar mouth are our choice"
+			"note": "113746: a farmhouse ravaged by fire, most of the roof gone, its walls now haphazard piles of blackened wood, a gaping hole down into an old cellar near the north-western corner and an empty, skeletal door frame to the south; charred board stubs, posts and leaning rafters are our choice; the hole is the room's own way down, left open inside the walls"
 		},
 		"mume:1213742": {
 			"house_in_place": {"icon": "house", "with": "mume:1213742"},

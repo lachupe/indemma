@@ -18,31 +18,39 @@ STUBS = {"north": ((-1.0, -0.42, 1.35), (0.2, 0.62, 0.55), (0.76, 1.0, 2.3)), "s
 PILES = (("south", -0.5, -1.0), ("south", 0.55, 0.7), ("east", 0.55, -1.0), ("east", -0.1, 0.9), ("north", -0.05, -1.2),
          ("north", 0.45, 0.8), ("west", 0.3, -1.1), ("west", -0.2, 0.8))
 POSTS = {(-1, -1): 1.5, (1, -1): 3.0, (1, 1): 1.9, (-1, 1): 1.1}
-CELLAR = (2.3, 2.0, 1.9, 1.5)
-SPILL = 0.9
+CELLAR_WAY = (-6.46, -3.66, -4.91, -1.96)
+WAY_CLEAR = 0.25
 INSET = 0.55
 MOUND = (2.7, 1.7, 0.28)
 
 
 def house(name: str, body: Body) -> list[dict]:
     """A wooden house burnt down: charred sill and posts, snapped stubs of board wall, the fallen walls in heaps of blackened wood,
-    the frame of its door left standing and a hole into the cellar toward the north-west corner."""
+    the frame of its door left standing and the floor left open round the way down into its cellar."""
     site = rough.Site(name, body.doorsteps())
     footing(site, body)
     for side in SIDES:
         stubs(site, body, side)
     posts(site, body)
     frames(site, body)
-    cellar(site, body)
     piles(site, body)
     rafters(site, body)
-    site.bank(ring_of(body), [(*spot, 1.0) for spot in body.doorsteps()], 0.4)
+    weeds(site, body)
     for row in site.rows:
-        if row["part"] in ("log", "bank") or row["key"].startswith("heap/"):
-            row["detail"] = 1
-        elif row["part"] == "tuft":
+        if row["part"] == "tuft":
             row["detail"] = 0
+        elif row["key"].startswith("heap/"):
+            row["detail"] = 1
     return site.rows
+
+
+def weeds(site: rough.Site, body: Body) -> None:
+    rng = site.rng
+    for x, z, nx, nz in ring_of(body):
+        inward, size = rng.uniform(0.35, 0.55), rng.uniform(0.16, 0.3)
+        x, z = x - nx * inward, z - nz * inward
+        if rng.random() < 0.6 and clear_of(body, x, z, size, size):
+            site.tuft((x, 0.02, z), size)
 
 
 def spans_of(body: Body, side: str, t0: float, t1: float) -> list[tuple[float, float]]:
@@ -60,7 +68,9 @@ def footing(site: rough.Site, body: Body) -> None:
             for t0, t1 in itertools.pairwise(rough.stretch(a, b, 1.9)):
                 top = SILL + site.rng.uniform(-0.04, 0.03)
                 slab(site, body, "sill", "wall", side, (t0, t1), (-0.25, -0.25), (top, top + site.rng.uniform(-0.03, 0.03)), (0.05, -0.2), "timber", site.rng.choice(BURNT))
-                site.stone("padstone", body.on(side, t0 + 0.2, -0.02, -0.06), (0.55, 0.3, 0.5), leans=False)
+                x, y, z = body.on(side, t0 + 0.2, -0.02, -0.06)
+                if clear_of_way(x, z, 0.28, 0.25):
+                    site.stone("padstone", (x, y, z), (0.55, 0.3, 0.5), leans=False)
 
 
 def slab(site, body, name, part, side, ts, lows, highs, outs, material, colour) -> None:
@@ -121,32 +131,16 @@ def frames(site: rough.Site, body: Body) -> None:
             slab(site, body, "frame/lintel", "wall", side, ends, (FRAME_HIGH, FRAME_HIGH), (FRAME_HIGH + 0.24, FRAME_HIGH + 0.19), (0.07, -0.21), "timber", BURNT[1])
 
 
-def cellar_at(body: Body) -> tuple[float, float]:
-    west = body.on("west", 0.0, 0.0)[0]
-    north = body.on("north", 0.0, 0.0)[2]
-    return west + CELLAR[0], north + CELLAR[1]
+def clear_of_way(x: float, z: float, reach_x: float, reach_z: float) -> bool:
+    """Whether a thing `reach_x` by `reach_z` about (x, z) lies clear of the cellar's way down."""
+    x0, z0, x1, z1 = CELLAR_WAY
+    return x + reach_x <= x0 or x - reach_x >= x1 or z + reach_z <= z0 or z - reach_z >= z1
 
 
-def cellar(site: rough.Site, body: Body) -> None:
-    (x, z), rng = cellar_at(body), site.rng
-    wide, deep = CELLAR[2] / 2, CELLAR[3] / 2
-    ring = [(x + wide * math.cos(w) * rng.uniform(0.85, 1.15), z + deep * math.sin(w) * rng.uniform(0.85, 1.15)) for w in (math.tau * i / 11 for i in range(11))]
-    site.prism("cellar/dark", "bank", [(px, -0.1, pz) for px, pz in ring], [(px, 0.03, pz) for px, pz in ring], "earth", "0e0c0b", leans=False)
-    for (ax, az), (bx, bz) in itertools.pairwise([*ring, ring[0]]):
-        out = lambda px, pz, much: (x + (px - x) * much, z + (pz - z) * much)
-        ends = []
-        for px, pz in ((ax, az), (bx, bz)):
-            inner, outer, crest = out(px, pz, 0.96), out(px, pz, 1.45), out(px, pz, 1.12)
-            ends.append([(inner[0], -0.1, inner[1]), (crest[0], 0.15 + rng.uniform(-0.04, 0.05), crest[1]), (outer[0], -0.1, outer[1])])
-        site.prism("cellar/rim", "bank", *ends, "earth", ASH, leans=False)
-    site.pole("cellar/joist", (x - wide * 1.3, 0.16, z - 0.3), (x + wide * 0.35, -0.04, z - 0.1), 0.09, 0.08, BURNT[0], sides=5, leans=False)
-    site.pole("cellar/joist", (x + wide * 1.3, 0.16, z + 0.32), (x - wide * 0.1, -0.05, z + 0.22), 0.09, 0.07, BURNT[1], sides=5, leans=False)
-
-
-def clear_of(body: Body, x: float, z: float, reach: float) -> bool:
-    cx, cz = cellar_at(body)
-    if math.dist((x, z), (cx, cz)) < reach + max(CELLAR[2:]) * 0.6:
+def clear_of(body: Body, x: float, z: float, reach_x: float, reach_z: float) -> bool:
+    if not clear_of_way(x, z, reach_x + WAY_CLEAR, reach_z + WAY_CLEAR):
         return False
+    reach = max(reach_x, reach_z) * 0.8
     for dx, dz in body.doorsteps():
         share = max(0.0, min(1.0, (x * dx + z * dz) / max(0.01, dx * dx + dz * dz)))
         if math.dist((x, z), (dx * share, dz * share)) < reach + 0.7 and share > 0.05:
@@ -160,9 +154,9 @@ def piles(site: rough.Site, body: Body) -> None:
     def stick(x, z, yaw, long, wide, thick) -> None:
         east, south = corner(body, 1, 1)
         reach_x, reach_z = abs(math.cos(yaw)) * long / 2 + abs(math.sin(yaw)) * wide / 2, abs(math.sin(yaw)) * long / 2 + abs(math.cos(yaw)) * wide / 2
-        x = max(-(east + SPILL - reach_x), min(east + SPILL - reach_x, x))
-        z = max(-(south + SPILL - reach_z), min(south + SPILL - reach_z, z))
-        if not clear_of(body, x, z, long * 0.4):
+        x = max(-(east - reach_x), min(east - reach_x, x))
+        z = max(-(south - reach_z), min(south - reach_z, z))
+        if not clear_of(body, x, z, reach_x, reach_z):
             return
         place = broken_parts.lying(ground, x, z, yaw, long, wide, thick)
         first, last = (broken_parts.splinters(rng, range(3), end, 0.14) for end in (-long / 2 + 0.08, long / 2 - 0.08))
@@ -181,7 +175,8 @@ def piles(site: rough.Site, body: Body) -> None:
         run = math.atan2(b[2] - a[2], b[0] - a[0])
         east, south = corner(body, 1, 1)
         cx, cz = max(-(east - INSET), min(east - INSET, cx)), max(-(south - INSET), min(south - INSET, cz))
-        if clear_of(body, cx, cz, 0.9):
+        long, wide = MOUND[0] * 0.575, MOUND[1] * 0.575
+        if clear_of(body, cx, cz, abs(math.cos(run)) * long + abs(math.sin(run)) * wide, abs(math.sin(run)) * long + abs(math.cos(run)) * wide):
             mound(site, ground, cx, cz, run)
         for _ in range(2):
             stick(cx + rng.uniform(-0.6, 0.6), cz + rng.uniform(-0.3, 0.3), run + rng.uniform(-0.5, 0.5), rng.uniform(1.6, 2.6), 0.18, 0.16)

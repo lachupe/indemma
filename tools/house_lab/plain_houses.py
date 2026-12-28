@@ -96,8 +96,14 @@ def lookouts(upper: tuple) -> tuple[Opening, ...]:
                  for r in upper for side in OUTWARD)
 
 
+def kind_of(design: kit_house.Design) -> dict:
+    """The design's type, with what that type says of its wall over it."""
+    kind = kit_house.kinds()["types"][design.kind]
+    return kind | kind.get(design.wall, {})
+
+
 def fixture_of(design: kit_house.Design) -> plan.Fixture:
-    kind, dress = kit_house.kinds()["types"][design.kind], kit_house.kinds()["walls"][design.wall]
+    kind, dress = kind_of(design), kit_house.kinds()["walls"][design.wall]
     wide, deep = design.spread()
     body = tuple(q(str(v)) for v in (sorted(kind["body"], reverse=wide > deep) if wide != deep else kind["body"]))
     rooms = body_rooms(design, body)
@@ -229,7 +235,7 @@ def hand_built(design: kit_house.Design, kind: dict, fixture: plan.Fixture, midd
 
 def built(name: str) -> dict:
     design = kit_house.Design.read(name)
-    kind = kit_house.kinds()["types"][design.kind]
+    kind = kind_of(design)
     fixture = fixture_of(design)
     middle = tuple(float(v) / 2 for v in fixture.size)
     doc = plan.build(fixture, 0)
@@ -246,6 +252,11 @@ def built(name: str) -> dict:
     yard = (kit_house.kinds()["yard"], 0.0, kit_house.kinds()["yard"])
     low = [round(min(at[k] for at in held) - yard[k], 3) if yard[k] else 0.0 for k in range(3)]
     size = [round((max(at[k] for at in held) if yard[k] else crest) + yard[k] - low[k], 3) for k in range(3)]
+    if "plot" in kind:
+        for axis, side in zip((0, 2), kind["plot"], strict=True):
+            if low[axis] + yard[axis] < -side / 2 or low[axis] + size[axis] - yard[axis] > side / 2:
+                raise ValueError(f"{name}: its walls do not fit its plot")
+            low[axis], size[axis] = -side / 2, side
     openings_by = {}
     for leaf in leaf_rows(doc, middle):
         found = openings_by.setdefault(leaf["face"], {"leaves": [], "opening": {"width": leaf["size"][0], "height": leaf["size"][1], "depth": leaf["size"][2], "sill": 0.0, "shape": "square"}})
