@@ -12,23 +12,20 @@ verification: {}
 # FIX.2230 — Python tests run with GIT_DIR set write core.worktree into the shared git config and break every worktree
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: seen by Bugfixing on arch, 28 Dec, about 22:18 to 22:23.
+Outcome: no test can write into the repository it is started from.
+Measured: a review ran `python3 -m unittest tests.X` (test_overlay_check, test_battlements, test_tharbad_street_edges, test_side_small and others) with GIT_DIR=mume3d/.git and GIT_WORK_TREE exported. Afterwards mume3d/.git/config held core.worktree of the review's folder and git in all worktrees read the wrong files. The line was removed by hand at 22:22:35.
+Not proven: which test calls git (likely one that makes a throwaway repository with `git init`, which obeys the inherited variables).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every test and test helper that calls git for a throwaway repository drops the inherited GIT_* variables; one helper owns that.
+- A test sets GIT_DIR and GIT_WORK_TREE to a throwaway repository, runs the helper, and finds that repository's config unchanged.
+- The count of tests that call git is written down.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+The new test, red before the cure; the Python tests of the quick gate.
 
 ## Decisions and evidence
 
