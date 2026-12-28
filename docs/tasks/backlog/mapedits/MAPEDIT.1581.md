@@ -51,3 +51,7 @@ Codex owns feat/havens-street-fit-1228.
 - remaining: Check applied wall fields and verify rendered fronts after shared bake.
 - source: Two static reviews of code and map specification. storage/readings/havens-fit/review.md and second.md.
 - recorded_by: 01a2ba48-15a0-7892-b09f-ea0ded9eaa7f
+
+## Note 2026-12-28
+
+Applied reviewed fields only, 0 drift, 0 lost or clashing lines, broken exits or unbound spaces. Verified 10 rendered views at c24c1c90b2 using nb5, including 1670, 1642/1703 and 1684/1759. Checked map application at f644639eb4. Remaining check after shared bake is street fronts at 1615, 1657, 1688, 1744/5 and 1767.
