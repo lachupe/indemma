@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Reproduction and acceptance
+
+Rented host, baked main deb2541994, 28 December. Logs in storage/rented/results/main-1228-091543-134399/tests. User asked “What about those 3 failing checks, have they been addressed?” Coordinator fbddba362437 requested separate tracking after nb4. Confirm against room evidence before changing behaviour. feature_dressing_smoke has one failure in 336 checks. The measured lone tree in 10353 is 7.66 against 3.0 to 7.5. Trace the chosen tree, scale and NatureKit height against the room class. Keep other size classes intact and rerun feature_dressing_smoke. Earlier boulder and scree errors no longer appeared. This tree failure was absent from the older run, which sampled different data.
