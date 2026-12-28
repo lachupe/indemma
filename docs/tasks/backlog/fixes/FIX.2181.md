@@ -10,11 +10,12 @@ verification: {"visual": "Both ends of a sloping underground hall are visible at
 topic_plan: "self"
 fast_check: "town_hillside_smoke"
 deep_check: "Inspect 97313 eyes west and 97325 eyes east after a bake"
-implementers: ["01a2bd19-33c9-7580-85e2-4a0a38a27d44", "Dum Khazdul ramp visibility"]
 stage: "handed-over"
 branch: "fix/dwarf-ramp-1228"
 worktree: "mume3d-dwarf-ramp-1228"
 assignment: {"session": "01a2bd19-33c9-7580-85e2-4a0a38a27d44", "name": "Dum Khazdul ramp visibility", "machine": "archalpha", "worktree": "mume3d-dwarf-ramp-1228", "branch": "fix/dwarf-ramp-1228", "started": "2026-12-28T14:44:55Z"}
+implementers: ["01a2bd19-33c9-7580-85e2-4a0a38a27d44", "Dum Khazdul ramp visibility"]
+review: {"reviewer": "codex-ramp-review", "model": "Codex high", "day": "2026-12-28", "sha": "0d6fc23d14ae", "verdict": "land", "check": ["town_hillside_smoke", "instance_surround_smoke"], "source": "storage/ered1228/ramp-review.md, changes carried unchanged on dc537ab62a. 30 hillside tests passed.", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276"}
 ---
 
 # FIX.2181 — Keep the sloping hall to Dum Khazdul visible from both floors
@@ -48,3 +49,14 @@ The published layout has a single floor height but lacks relief and edge for the
 Updated: 2026-12-28 CET
 Commit: 0d6fc23d14 on fix/dwarf-ramp-1228, for integration by the Dwarven Kit lead.
 Next action: Run both checks and inspect the two approaches after the next shared bake.
+
+## Independent review 2026-12-28 · 0d6fc23d14ae · codex-ramp-review
+
+- reviewer: codex-ramp-review
+- model: Codex high
+- day: 2026-12-28
+- sha: 0d6fc23d14ae
+- verdict: land
+- check: town_hillside_smoke, instance_surround_smoke
+- source: storage/ered1228/ramp-review.md, changes carried unchanged on dc537ab62a. 30 hillside tests passed.
+- recorded_by: 01a2ba4d-b192-75e2-bff2-b749acf4a276
