@@ -76,3 +76,7 @@ Left over from FIX.1953 (e79073ca00), whose join_cliffs() covers corners with fo
 - source: storage/topics/bugfixing-1224b/review-independent-95.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+28 Dec: the wall's foot now takes the joined corner height (d588bc6ea3, red test 79e1ed9b53): 7 of 5908 foot ends were off by at most 0.125, now 0. A frame without water skips the scan (Moria 1287 to 1166 ms, as before the fix). Gate passed (553 s) on 077195cf0a. No picture shows a gap that small; accepted on the count. Review 100 asked.
