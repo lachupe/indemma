@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Improving visuals track"
 verification: {"visual": "No roof or trunk changes shape in one visible step while zooming"}
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "tree_foliage_smoke"
 deep_check: "Matched zoom sweep at 1882 and 1950"
+implementers: ["7853f2d2-9086-5c16-a7d8-40d25d6479d2", "Improving visuals track"]
+stage: "in-progress"
+branch: "fix/2191-level-error"
+worktree: "mume3d-levels-1228"
+stage_note: "Diagnosis, sweep on main running"
+assignment: {"session": "7853f2d2-9086-5c16-a7d8-40d25d6479d2", "name": "Improving visuals track", "machine": "archalpha", "worktree": "mume3d-levels-1228", "branch": "fix/2191-level-error", "started": "2026-12-28T16:36:50Z"}
 ---
 
 # FIX.2191 — Thatched roofs and tree trunks jump to a much simpler shape while zooming at play distance
