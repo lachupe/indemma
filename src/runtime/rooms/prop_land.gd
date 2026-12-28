@@ -1,18 +1,24 @@
 class_name PropLand
 extends RefCounted
-## The water guard of the props (the user, 2026-11-01: trees stood in the middle of rivers): what grows on land (a
-## kind's `on_land` in data/props/rules.json: a tree, a bush, crops, a hedge, flowers) never stands in the own water of a
-## river's or a lake's room; on its bank, or not at all. Reeds and lilies are not `on_land`. The bake drops such kinds on
-## the bottom of the water and counts those in rivers (tools/props_bake.py, WATER_GUARD).
 
-## The slot `slot` of an item of `spec` kept off the water (on_water()): itself, another on the bank (land_slot()), or
-## {}. A hand's place and a kind that is not `on_land` stay.
+static var ASHORE_WORDS: RegEx = RegEx.create_from_string(r"(?i)\b(?:banks?|shores?|shoreline|ledges?|slopes?|ashore)\b")
+static var AFLOAT_WORDS: RegEx = RegEx.create_from_string(r"(?i)\b(?:float\w*|afloat|drifting|sunken|submerged|waterlogged)\b|\bdisappear\w*\s+into\b|" \
+		+ r"\b(?:in|into|on|under|across)\s+(?:the\s+)?(?:[\w-]+\s+)?(?:waters?|stream|river|current|surface|pools?)\b(?![\s-]*(?:bank|shore|edge|side))")
+
 static func off_water(room: MapRoomView, catalogue: MapCatalogue, sides: Array[Dictionary], spec: Dictionary,
 		taken: Array[Vector3], item: Dictionary, slot: Dictionary, seeded_with: int) -> Dictionary:
-	if slot.is_empty() or not bool(spec.get("on_land", false)) or bool(item.get("by_hand", false)) \
-			or not on_water(room, catalogue, slot):
+	if slot.is_empty() or bool(item.get("by_hand", false)):
 		return slot
-	return land_slot(room, catalogue, sides, spec, taken, seeded_with)
+	var grows: bool = bool(spec.get("on_land", false))
+	var lies: bool = bool(spec.get("lies_ashore", false)) and named_ashore(item)
+	if not (grows or lies) or not on_water(room, catalogue, slot):
+		return slot
+	var bank: Dictionary = land_slot(room, catalogue, sides, spec, taken, seeded_with)
+	return slot if bank.is_empty() and not grows else bank
+
+static func named_ashore(item: Dictionary) -> bool:
+	var said: String = "%s %s" % [item.get("where", ""), item.get("evidence", "")]
+	return ASHORE_WORDS.search(said) != null and AFLOAT_WORDS.search(said) == null
 
 static func on_water(room: MapRoomView, catalogue: MapCatalogue, slot: Dictionary) -> bool:
 	if not Vocab.has_terrain("open_water", BakedRooms.water_terrain(catalogue, room.id)) or room.bridge or not room.deck_front.is_empty():
@@ -31,8 +37,6 @@ static func on_water(room: MapRoomView, catalogue: MapCatalogue, slot: Dictionar
 			return false
 	return true
 
-## A slot on the bank of a river's or a lake's room for what grows on land (on_water()): a few more draws of the
-## kind's places with the prop's own seed, the first on land; {} where none is (a lake's middle has no bank).
 static func land_slot(room: MapRoomView, catalogue: MapCatalogue, sides: Array[Dictionary], spec: Dictionary,
 		taken: Array[Vector3], seeded_with: int) -> Dictionary:
 	var rng := RandomNumberGenerator.new()

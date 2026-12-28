@@ -3848,6 +3848,7 @@
 			"_comment": "Also the Meshy kit enchanted-forest's (the Enchanted Forest kit) Also the Meshy kit models-1121's (the small fallen log (PERF.35))",
 			"scatter_max": 6,
 			"place": "edge",
+			"lies_ashore": true,
 			"footprint": 1.2,
 			"pieces": [
 				{

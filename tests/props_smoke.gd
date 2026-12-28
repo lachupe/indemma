@@ -1118,6 +1118,7 @@ func check_package_one_placement() -> void:
 				check(ra == 0.0 or rb == 0.0 or gap >= ra + rb, "%s and %s in room %s do not overlap" % [a["kind"], b["kind"], id])
 	check_wagon_placement()
 	check_boat_placement()
+	check_log_ashore()
 	check_long_prop("75", "mine_cart")
 	check_cauldron_placement()
 	check_long_prop("80", "clothesline")
@@ -2157,6 +2158,25 @@ func check_boat_placement() -> void:
 		check(not "boat_afloat" in kinds_there and not "boat" in kinds_there, "No boat lies on dry land: %s" % str(kinds_there))
 	else:
 		check(false, "The dry fixture room is built")
+
+func check_log_ashore() -> void:
+	var view: MapRoomView = app.window.views.get("72")
+	check(view != null, "The lake room is built for the log")
+	if view == null:
+		return
+	var sides: Array[Dictionary] = []
+	for side: int in range(4):
+		sides.append(BakedEdges.closure_on(app.catalogue, "72", side))
+	var spec: Dictionary = PropNames.kind_row("log")
+	var wet: Dictionary = {"position": Vector3.ZERO, "yaw": 0.0, "side": -1}
+	check(PropLand.on_water(view, app.catalogue, wet), "The middle of the lake room is water")
+	var bank: Dictionary = {"where": "near the eroding slope", "evidence": "reading: log \"A few fallen trees remain lodged\" (fallen trees lodged near the bank)"}
+	var laid: Dictionary = PropLand.off_water(view, app.catalogue, sides, spec, [], bank, wet, 1)
+	check(not laid.is_empty() and not PropLand.on_water(view, app.catalogue, laid), "A log the words lay by the bank lies on dry land: %s" % str(laid))
+	for said: String in ["floating logs on the water", "a large tree wedged along the north bank, dragged into the river", "logs in the stream"]:
+		check(PropLand.off_water(view, app.catalogue, sides, spec, [], {"where": said}, wet, 1) == wet, "A log in the water stays there: %s" % said)
+	var full: Array[Vector3] = [Vector3(0.0, 0.0, Grid.SIZE)]
+	check(PropLand.off_water(view, app.catalogue, sides, spec, full, bank, wet, 1) == wet, "A log with no free dry land keeps its place")
 
 func check_real_map(map_path: String) -> void:
 	var loaded: BakedMapLoad.Loaded = open_baked_map(map_path)
