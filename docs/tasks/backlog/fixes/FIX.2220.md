@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause and way to fix
+
+A house must show no door on a way that is hidden and covered until the player finds it. 8 outer homes and 24 world houses on main break this in discovery mode (read from built data, not yet seen in the engine); the room list is kept outside the repository, in storage/topics/house-kit-1228/SMALL-PLACES.md. One mechanism: the generator writes a shut wall twin for that bay, keyed by way, as beorn_hall.shut_twins does; shut_bays swaps it in for outer homes and world houses; portal_fits judges the unswapped plan; the space's rebuild signature includes concealment, so the door appears when found; porch lantern and step follow. The 21 houses that are whole models need a kit plan with such twins first. Openly described ways (covered: false) keep their door.
