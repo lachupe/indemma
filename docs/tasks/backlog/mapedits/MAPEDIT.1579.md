@@ -10,11 +10,12 @@ verification: {"visual": "The street narrows while doors and paths remain clear"
 topic_plan: "self"
 fast_check: "Compare room rectangles and connected exits, check profiles"
 deep_check: "Inspect streets and harbour models on the shared bake"
-implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "House Kit Grey Havens"]
 stage: "in-progress"
 branch: "feat/havens-streets-1228"
 worktree: "mume3d-havens-streets-1228"
 assignment: {"session": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "name": "House Kit Grey Havens", "machine": "archalpha", "worktree": "mume3d-havens-streets-1228", "branch": "feat/havens-streets-1228", "started": "2026-12-28T08:24:50Z"}
+implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "House Kit Grey Havens"]
+review: {"reviewer": "Codex streetreview", "model": "Codex", "day": "2026-12-28", "sha": "94aa2675deed", "verdict": "land", "check": ["test_hand_exits_meet.py", "test_havens_open_walls.py", "test_havens_quays.py"], "remaining": "Check applied child shop placement against reviewed geometry. Confirm views after shared bake.", "source": "Two static layout reviews in storage/readings/havens1579/review.md and second.md", "topic": {}, "recorded_by": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f"}
 ---
 
 # MAPEDIT.1579 — Grey Havens street widths, building layout and special place study
@@ -47,3 +48,15 @@ Study and layout in progress. Shared bake and views pending.
 ## Note 2026-12-28
 
 Two independent geometry reviews passed the revised plan 94aa2675de. Full width changes include 8 m on Old Ropemaker’s Street, Crab Lane, central Small Cobblestone Street and Shaded Lane, 5 m at Well Passage (1.8 m walking centre with edge lamp) and 6 m at Crab Alley. 28 plots, 21 paving profiles, all 50 same-level pairs meet. Knowledge study 1d6223a, studies/grey-havens-2026-12-28 (200 rooms including attached places). Projected roof and miniature inputs e70c8aeab6 include the vineyard move. Next apply and check layout, refresh model stand-ins, gate and hand to Bake.
+
+## Independent review 2026-12-28 · 94aa2675deed · Codex streetreview
+
+- reviewer: Codex streetreview
+- model: Codex
+- day: 2026-12-28
+- sha: 94aa2675deed
+- verdict: land
+- check: test_hand_exits_meet.py, test_havens_open_walls.py, test_havens_quays.py
+- remaining: Check applied child shop placement against reviewed geometry. Confirm views after shared bake.
+- source: Two static layout reviews in storage/readings/havens1579/review.md and second.md
+- recorded_by: 01a2ba48-15a0-7892-b09f-ea0ded9eaa7f
