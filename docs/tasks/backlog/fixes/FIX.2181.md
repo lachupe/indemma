@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Dum Khazdul ramp visibility"
 verification: {"visual": "Both ends of a sloping underground hall are visible at eye height without a dark cut across the entrance."}
 topic_plan: "self"
 fast_check: "town_hillside_smoke"
 deep_check: "Inspect 97313 eyes west and 97325 eyes east after a bake"
+implementers: ["01a2bd19-33c9-7580-85e2-4a0a38a27d44", "Dum Khazdul ramp visibility"]
+stage: "in-progress"
+branch: "fix/dwarf-ramp-1228"
+worktree: "mume3d-dwarf-ramp-1228"
+assignment: {"session": "01a2bd19-33c9-7580-85e2-4a0a38a27d44", "name": "Dum Khazdul ramp visibility", "machine": "archalpha", "worktree": "mume3d-dwarf-ramp-1228", "branch": "fix/dwarf-ramp-1228", "started": "2026-12-28T14:44:55Z"}
 ---
 
 # FIX.2181 — Keep the sloping hall to Dum Khazdul visible from both floors
