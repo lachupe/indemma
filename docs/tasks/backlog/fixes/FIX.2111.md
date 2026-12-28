@@ -10,8 +10,9 @@ verification: {"scenario": "both smokes green on main"}
 topic_plan: "self"
 fast_check: "tests/room_moves_smoke.gd"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "Bugfixing Ten 1227", "Sonnet worker fix-2111", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 track: "Bugfixing"
+implementers: ["Bugfixing", "Bugfixing Ten 1227", "Sonnet worker fix-2111", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "17654f9257f6", "verdict": "land", "check": ["found_equivalence_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-118.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2111 — room_moves_smoke red and found_equivalence_smoke over its time on main after the second bake
@@ -80,3 +81,14 @@ The room_moves_smoke half is in fix/bugfixing-ten-joint-1228 @ d0814097f3 (sent 
 ## Decisions and evidence
 
 28 Dec on main with nb5 (1b3a1ecfb6, rented run probe-look-nb5-1228-1228-153739-1360753): room_moves_smoke is green (33 checks). Left: found_equivalence_smoke still ends at its 600 s limit; its log shows only map loads and no check, so whether it hangs or is slow is not known.
+
+## Independent review 2026-12-28 · 17654f9257f6 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 17654f9257f6
+- verdict: land
+- check: found_equivalence_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-118.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
