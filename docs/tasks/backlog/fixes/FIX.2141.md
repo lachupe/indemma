@@ -46,3 +46,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-28
 
 2026-12-28: Performance takes this (fan_out.gd is its file), cause first, after tonight's laptop runs. Cost in play so far, laptop, main ed06893ce5, 3 warm starts with the PERF.228 fix: main thread blocked 0.17 to 0.21 s in the first-view frame (9.6 s before), no later frame over 2.0 s. So the case did not show there; 3 starts do not rule it out. storage/topics/laptop-1228/RESULTS.md
+
+## Note 2026-12-28
+
+2026-12-28 CAUSE PROVEN (engine 4.7.2, same code in Godot master): WorkerThreadPool._thread_function takes a task and releases task_mutex; current_task is set only later, under a second lock in _process_task. In between the thread looks idle, so _notify_threads gives an urgent task's only wake to a thread that is already taken, and no other thread wakes. Probe probe/2141-window-1228 @ 6eb08709bc, rented, 32 threads, 22 low: urgent at once 40 of 46 stuck; after all low threads began plus 5 ms 0 of 45; at once with one empty urgent task 5 ms later 0 of 45 (6 ms at most). Direction: a wake that does not come from the main thread, since the draw may be blocked; on top of FIX.2129's start().
