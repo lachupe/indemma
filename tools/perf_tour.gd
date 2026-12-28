@@ -110,6 +110,10 @@ func run() -> void:
 		push_error("perf_tour: %d model files were read after Play opened; the Loading step's list misses them (ADR 0404)" % late)
 		quit(1)
 		return
+	if HeadlessWorld.flag("save-warmup"):
+		while warmup.keeps_compiled():
+			await process_frame
+		print("TOUR_CACHE %s closed" % label)
 	quit(0)
 
 func fail_tour(reason: String) -> void:
