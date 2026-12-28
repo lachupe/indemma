@@ -1,7 +1,7 @@
 ---
 id: "FIX.2009"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,10 +10,10 @@ verification: {"scenario": "cliff_face_smoke passes on the landed tree"}
 topic_plan: "self"
 fast_check: "tests/cliff_face_smoke.gd"
 deep_check: "tests/cliff_face_smoke.gd"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "e98516c1f13c 2026-12-28"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 cliff_face_smoke passes on the landed tree"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "6bd69ee95379", "verdict": "land", "check": ["cliff_face_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-102.md", "landed": "e98516c1f13c 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2009 — cliff_face_smoke red on main: two rooms build different cliffs for one shared face
@@ -67,4 +67,15 @@ Red on main afe17b05de and 27155dae67 (2026-12-27): 'Both rooms build the same c
 - check: cliff_face_smoke
 - remaining: the four real faces are FIX.2030
 - source: storage/topics/bugfixing-1224b/review-independent-61.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-28 · 6bd69ee95379 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 6bd69ee95379
+- verdict: land
+- check: cliff_face_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-102.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
