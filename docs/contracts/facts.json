@@ -7208,7 +7208,7 @@
   },
   {
    "id": "corpse.body",
-   "sees": "what a corpse looks like and how it lies: the figure that died, where it fell, the same body again on a return, and for one nobody saw die the living one's body by the name in MUME's line; the human piece only where the line names nobody",
+   "sees": "what a corpse looks like and how it lies: the figure that died, where it fell, the same body again on a return, and for one nobody saw die the living one's body by the name in MUME's line; the human piece only where the line names nobody; at rest its drawn size far off (RoomCorpses.hold_resting())",
    "stage": "game runtime",
    "owner": "src/runtime/world/room_corpses.gd:figure",
    "record": "",
@@ -16921,7 +16921,7 @@
   },
   {
    "id": "ui.window_rect",
-   "sees": "where a game window stands and how big it is: its placer's own place, or the place and size the user dragged it to (title or free background to move; right, bottom and corner grips to resize; never under 240 x 140 or its content's least), kept per window in the HUD settings for the next start and brought inside a smaller screen; a double-click puts it back; the block of group cards is kept the same way (dragged by a card, put back from its menu or the Group window's Reset)",
+   "sees": "where a game window stands and how big it is: its placer's own place, or the place and size the user dragged it to (title or free background to move; right, bottom and corner grips to resize; never under 240 x 140 or its content's least), kept per window in the HUD settings for the next start and brought inside a smaller screen and left of the toolbox column while that shows (Hud.window_right()); a double-click puts it back; the block of group cards is kept the same way (dragged by a card, put back from its menu or the Group window's Reset)",
    "stage": "game runtime",
    "owner": "src/runtime/hud/window_frame.gd:settle",
    "record": "the Hud's window_rects, saved as hud.windows in the user settings",
