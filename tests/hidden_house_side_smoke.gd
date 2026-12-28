@@ -302,7 +302,7 @@ func built_again() -> void:
 
 func seen_from(map: MapCatalogue, room: String) -> Array:
 	var tile := built(map)
-	var out: Array = []
+	var out := []
 	for at: int in tile.get_child_count():
 		var holder := tile.get_child(at)
 		if str(holder.name).contains("home_north") and InsideOnly.shows(holder, room):
@@ -313,10 +313,10 @@ func seen_from(map: MapCatalogue, room: String) -> Array:
 func framed(look: Array) -> bool:
 	return look.any(func(piece: Array) -> bool: return piece[0] == "GroundFrame")
 
-func door_framed(row: Dictionary) -> MapCatalogue:
+func door_framed(row: Dictionary, way: Array = [0.0, 8.0, 1.4, 2.4]) -> MapCatalogue:
 	var map := town(row)
 	var plan := TypedRead.dict(TypedRead.dict(BuildingIndex.resolved(map, "finishes"), "home"), "plan")
-	TypedRead.dict(TypedRead.dict(TypedRead.dict(plan, "frames"), "home"), "north")["way"] = [0.0, 8.0, 1.4, 2.4]
+	TypedRead.dict(TypedRead.dict(TypedRead.dict(plan, "frames"), "home"), "north")["way"] = way
 	DiscoveryPolicy.of(map).configure(map, {}, true)
 	return map
 
@@ -332,3 +332,8 @@ func street_face_after_a_visit_inside() -> void:
 	DiscoveryPolicy.of(map).learn("home", "north")
 	check(framed(seen_from(map, "lane")), "found, the street has the door frame")
 	check(framed(seen_from(door_framed(way_row("open", "open")), "lane")), "a way both faces describe openly keeps its frame")
+	var plain := door_framed(way_row("open", "covered"), [])
+	var stood := seen_from(plain, "lane")
+	check(framed(stood), "a frame planned round no way stands in the street")
+	DiscoveryPolicy.of(plain).visit("home")
+	check_eq(seen_from(plain, "lane"), stood, "and it stands after the visit inside")
