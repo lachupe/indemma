@@ -41,3 +41,7 @@ Run tests/wave5_ux_smoke.gd, tests/emote_picker_smoke.gd and tests/tell_echo_smo
 ## Acceptance
 
 - Preserve all existing markup and link behaviour, including Unicode, echo and emote paths. - Avoid scanning every suffix of a plain line and bound comparisons where links are possible.
+
+## Alpha handoff, 28 December
+
+Sent perf/alpha-post-nb4-1228 @ d28f36fa37 for landing after nb4, board 889a625c45df. Independent static review LAND. Rented 12 Python modules passed, 15/18 Godot passed including props_smoke (70506), startup_monitor_smoke (2800) and wave5_ux_smoke (60). Three extra failures in hut_frontage, murals and feature_dressing have byte-identical diagnostics on unmodified 4f55149a15. See storage/topics/crowd-native-1227/prod/alpha-runtime-1228.md. Timings remain open.
