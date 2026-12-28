@@ -295,6 +295,7 @@
     "bake/inputs/hand_layers.py": "156848ea7a4031559bed1e888855107c26e1fd24dcc9b01771374f58e3ad8b4d",
     "bake/inputs/input_view.py": "34f98d1190bba06e6b45909e4a89ea62f38220e0f124c765ddb132376d16df4d",
     "bake/inputs/instance_types.py": "4c57a9bd2b69464e37b338be6d76270339ec9b0e3e48698c0915e67741f0695b",
+    "bake/inputs/layout_members.py": "d36d50e048682c095b6e8bc73fcdb255a6a268a1fae8fc34fa71718c08061dfb",
     "bake/inputs/open_air.py": "8a11baaebf165dd347e9b570d3c4ef196085ba9b69df6cfb269a777d48e8888b",
     "bake/inputs/reading_rows.py": "2e7a0e850ba4cbe6058382aa3c2e54b4cc702041095ce581f91cdef8b4acada3",
     "bake/inputs/rect_points.py": "9b99741fe683913bf10b61a938c9fc31f6e2097d3ce6e6580b48b2854299c771",
@@ -324,6 +325,7 @@
     "bake/room_rules/room_facts/reads.py": "a689626b836364adba920fa0a0fb2434ba53b9eb9aef0cde7a54f903fbe0dfc7",
     "bake/room_rules/room_facts/secrets_hidden.py": "b3363bb757cfc3556666d7a3252e774da61bc7f2a2d9f8491af78d13819687e7",
     "bake/room_rules/room_facts/sky.py": "143f1316c8a1dd3923065004f4687a4198d1ee91359be534e4aa801ede478b64",
+    "bake/room_rules/room_facts/stored_layout.py": "90be96df4c7fe286b6b8a7671bde111f305dfcbc4e52422205e600c883561c44",
     "bake/room_rules/room_facts/trees.py": "23fabaccc52b57f74211deb6d0568ca82cea0adabf752c5188fa44cc3dd856a6",
     "bake/room_rules/room_facts/water.py": "b1026cc82190549ce2351c78984fd26c4200e8260625e01c34802797dbefd867",
     "bake/room_rules/room_facts/wear.py": "e4e2f0ad827ee6ae88fe2315b41899311fd52b3ead465005908393f04c54da38",
@@ -1628,73 +1630,8 @@
     ],
     [
      "s",
-     "assets/cavekit/gate-rock.glb",
-     "file 31728"
-    ],
-    [
-     "s",
-     "assets/cavekit/gate.glb",
-     "file 53804"
-    ],
-    [
-     "s",
-     "assets/cavekit/template-wall.glb",
-     "file 43956"
-    ],
-    [
-     "s",
-     "assets/dungeonkit/gate-rock.glb",
-     "none"
-    ],
-    [
-     "s",
      "assets/dungeonkit/template-wall.glb",
      "file 43216"
-    ],
-    [
-     "s",
-     "assets/props/meshy-entrances/Cave_Door_Lantern_Gate.glb",
-     "file 899864"
-    ],
-    [
-     "s",
-     "assets/props/meshy-entrances/Gatehouse_Door.glb",
-     "file 920404"
-    ],
-    [
-     "s",
-     "assets/props/meshy-entrances/Stone_Archway.glb",
-     "file 982472"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Barn.glb",
-     "file 890972"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Boat_House.glb",
-     "file 916712"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Cosy_Hut.glb",
-     "file 2078500"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Dunland_Round.glb",
-     "file 388800"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Elven_Cottage.glb",
-     "file 6498936"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Elven_House.glb",
-     "file 6406328"
     ],
     [
      "s",
@@ -1703,918 +1640,8 @@
     ],
     [
      "s",
-     "assets/props/meshy-houses/Hobbit_Great.glb",
-     "file 1025960"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Hole.glb",
-     "file 1109496"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Long_Burrow.glb",
-     "file 2955136"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Low_Thatch.glb",
-     "file 695064"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Overgrown.glb",
-     "file 964392"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
-     "file 1124052"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb",
-     "file 856200"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Two_Wing.glb",
-     "file 2895256"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/House_Ruined.glb",
-     "file 469604"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Large_Barn.glb",
-     "file 966232"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Large_Tent.glb",
-     "file 874592"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Old_Mill.glb",
-     "file 1008824"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Ruined_Cabin.glb",
-     "file 904212"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
-     "file 760400"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Small_Cabin.glb",
-     "file 717804"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Small_Shed.glb",
-     "file 1935676"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Timbered_House.glb",
-     "file 1286168"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Treehouse.glb",
-     "file 1014632"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Tudor_Cottage.glb",
-     "file 996212"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Village_Timber.glb",
-     "file 314240"
-    ],
-    [
-     "s",
-     "assets/props/meshy-icons/Hythe_Boathouse_Elven.glb",
-     "file 915380"
-    ],
-    [
-     "s",
-     "assets/props/meshy-instances/Trunk_Bee_Hollow.glb",
-     "file 409924"
-    ],
-    [
-     "s",
-     "assets/props/meshy-ks2/Tower_Small_Elven.glb",
-     "file 2857724"
-    ],
-    [
-     "s",
-     "assets/props/meshy-ks2/Tower_Small_Mannish.glb",
-     "file 2766968"
-    ],
-    [
-     "s",
-     "assets/props/meshy-lcplants/Fallen_Trunk_C.glb",
-     "file 233268"
-    ],
-    [
-     "s",
-     "assets/props/meshy-mapedit-models/Numenorean_Tower_Ruined_Shell.glb",
-     "file 425284"
-    ],
-    [
-     "s",
-     "assets/props/meshy-mapedit-models/Shelter_Leaning_Logs_Woodsman.glb",
-     "file 421540"
-    ],
-    [
-     "s",
-     "assets/props/meshy-mapedits-b/Stables_Wooden_Hamlet.glb",
-     "file 438300"
-    ],
-    [
-     "s",
-     "assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb",
-     "file 292868"
-    ],
-    [
-     "s",
-     "assets/props/meshy-mapedits/Dark_Chapel.glb",
-     "file 353960"
-    ],
-    [
-     "s",
-     "assets/props/meshy-mapedits/Temple_Ancient_Stone.glb",
-     "file 345024"
-    ],
-    [
-     "s",
-     "assets/props/meshy-moria-gate/Durins_Tower.glb",
-     "file 409968"
-    ],
-    [
-     "s",
-     "assets/props/meshy-next/Dunland_Chiefs_Hall.glb",
-     "file 406676"
-    ],
-    [
-     "s",
-     "assets/props/meshy-next/Dunland_Round_House.glb",
-     "file 333676"
-    ],
-    [
-     "s",
-     "assets/props/meshy-orcish/Skull_Arch.glb",
-     "file 309464"
-    ],
-    [
-     "s",
-     "assets/props/meshy-p1/Dunland_Bronze_Gate.glb",
-     "file 245084"
-    ],
-    [
-     "s",
-     "assets/props/meshy-singles-b/Single_Gate_Ruined_Carved.glb",
-     "file 646284"
-    ],
-    [
-     "s",
-     "assets/props/meshy-singles-b/Single_Ruin_Stairs_Arched.glb",
-     "file 653272"
-    ],
-    [
-     "s",
-     "assets/props/meshy-singles-b/Single_Tree_Hollow_Old.glb",
-     "file 470372"
-    ],
-    [
-     "s",
-     "assets/props/meshy-singles-e/Single_Arch_Stone_Mossy.glb",
-     "file 579204"
-    ],
-    [
-     "s",
-     "assets/props/meshy-stairs/Stair_Passageway_Ruin.glb",
-     "file 477176"
-    ],
-    [
-     "s",
-     "assets/town/meshy-mannish/Cozy_Cottage.glb",
-     "file 1143916"
-    ],
-    [
-     "s",
-     "assets/town/meshy-mannish/Gabled_Timber_House.glb",
-     "file 1085032"
-    ],
-    [
-     "s",
-     "assets/town/meshy-mannish/Medieval_Cottage.glb",
-     "file 787948"
-    ],
-    [
-     "s",
-     "assets/town/meshy-mannish/Overgrown_Watchtower.glb",
-     "file 1291116"
-    ],
-    [
-     "s",
-     "assets/town/meshy-mannish/Stone_Watchtower.glb",
-     "file 1083868"
-    ],
-    [
-     "s",
-     "assets/town/meshy-mannish/Stonewatch_Tower.glb",
-     "file 634804"
-    ],
-    [
-     "s",
-     "assets/town/meshy-mannish/Timber_Gatehouse.glb",
-     "file 911880"
-    ],
-    [
-     "s",
-     "assets/town/meshy-mannish/Timbered_House.glb",
-     "file 1226896"
-    ],
-    [
-     "s",
      "data/door_reads.json",
      "file 264165"
-    ],
-    [
-     "s",
-     "data/house_kit/hobbit/great-house.json",
-     "file 5084"
-    ],
-    [
-     "s",
-     "data/house_kit/hobbit/stone-hall.json",
-     "file 3793"
-    ],
-    [
-     "s",
-     "data/house_kit/plain/barn-plank-kept-0.0.front.json",
-     "file 81614"
-    ],
-    [
-     "s",
-     "data/house_kit/plain/barn-plank-old-0.0.front.json",
-     "file 83746"
-    ],
-    [
-     "s",
-     "data/house_kit/plain/cabin-plank-kept-0.0.front.json",
-     "file 86138"
-    ],
-    [
-     "s",
-     "data/house_kit/plain/cottage-plank-kept-0.0.front.json",
-     "file 117903"
-    ],
-    [
-     "s",
-     "data/house_kit/plain/hut-plank-kept-0.0.blind.front.json",
-     "file 71920"
-    ],
-    [
-     "s",
-     "data/house_kit/plain/ruin-stone-cottage-0.0.front.json",
-     "file 307697"
-    ],
-    [
-     "s",
-     "data/house_kit/plain/shed-plank-kept-0.0.front.json",
-     "file 260620"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/barn-plank-kept-beorning-1.2.3.0.1-s1-100x100-0.0.w295x350.xne-n_in.held0to1600.up460-s_in.corner0-w_corner1600.json",
-     "file 49802"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/barn-plank-kept-dunedain-3.2.2.1.0-s2-100x100-0.0.w295x350.xn-n_in.held0to1600-s_free1600-w_street.free4800.json",
-     "file 92753"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/barn-plank-kept-mannish-0.0.0.4.1-s1-100x100-0.0.n275x340-n_up460.json",
-     "file 58943"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/barn-plank-kept-mannish-0.1.0.1.0-s1-100x100-0.0.hn295x350.hs295x350.pn.json",
-     "file 83693"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/barn-plank-kept-mannish-1.0.0.4.0-s1-100x100-0.0.w295x350.xs-s_in.held0to1600.corner0-w_corner1600.json",
-     "file 47751"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/barn-plank-kept-mannish-1.0.2.0.0-s1-100x100-0.0.n295x350.xe.hs295x350-n_corner0-e_in.held0to1600-w_in.corner0.json",
-     "file 57194"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/barn-plank-kept-mannish-1.0.3.1.1-s1-100x100-0.0.s295x350.xnew-w_in.held0to1600.json",
-     "file 47599"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/barn-plank-kept-mannish-2.0.0.2.1-s1-100x100-0.0.s295x350.json",
-     "file 42142"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/barn-plank-old-dunland-1.0.1.1.1-s1-100x100-0.0.n295x350.xnesw-n_in.held0to1600.json",
-     "file 40359"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/barn-plank-old-mannish-0.1.1.4.1-s1-100x100-0.2.e240x320.w240x320.xn-0.1-0.0.e240x320-n_in.held0to1600.corner1600.up460-e_corner0.json",
-     "file 122303"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/barn-plank-old-mannish-1.0.1.2.0-s1-100x100-0.0.s295x350-s_in.corner0-w_corner1600.json",
-     "file 53055"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/barn-plank-old-mannish-1.0.1.3.1-s1-100x100-0.0.n295x350.e295x350.s295x350.xes-e_in.held0to1600.corner1600-s_in.held0to1600.corner1600.json",
-     "file 63216"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/barn-plank-old-mannish-1.1.1.2.0-s1-100x100-0.0.s295x350.w295x350.xe-e_in.held0to1600.json",
-     "file 55884"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/barn-plank-old-mannish-1.1.3.1.1-s1-100x100-0.0.n295x350.e295x350.xew-n_corner1600-e_in.held0to1600.corner0-s_corner0-w_in.held0to1600.corner1600.json",
-     "file 50010"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/barn-plank-old-mannish-2.1.0.1.0-s1-100x100-0.0.s295x350.hn295x350-n_in.corner0-w_corner0.json",
-     "file 47308"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/barn-plank-old-mannish-2.2.1.1.0-s1-100x100-0.0.e295x350.s295x350-e_in.corner1600-s_corner1600.json",
-     "file 42956"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/barn-plank-old-mannish-2.2.1.1.1-s1-100x100-0.0.e295x350-e_corner1600-s_in.corner1600.json",
-     "file 39767"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/barn-plank-ramshackle-mannish-1.2.3.4.1-s1-100x100-0.0.n295x350.e295x350.w295x350.xne-n_in.held0to1600.corner1600-e_in.held0to1600.corner0.json",
-     "file 78095"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/barn-plank-ramshackle-mannish-2.0.2.0.0-s1-100x100-0.0.n295x350.w295x350.xsw-s_in.held0to1600.corner0-w_in.held0to1600.corner1600.json",
-     "file 59791"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/barn-plank-ramshackle-mannish-2.1.2.1.0-s1-100x100-0.0.hw295x350.pw.json",
-     "file 70990"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/barn-stone-kept-dunedain-2.0.2.0.0-s1-100x100-0.0.s270x340-n_in.corner1600-e_corner0-s_up460.json",
-     "file 13828"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/barn-stone-kept-mannish-0.0.3.4.1-s1-100x100-0.0.e210x315.w210x315.xw-w_in.held0to1600.json",
-     "file 31602"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/barracks-limewash-old-dunedain-1.3.1.1.0-s1-100x100-0.0.s110x260.xe-e_in.corner1600.up460.up920.up1380-s_corner1600.up920.up1380.json",
-     "file 72274"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/barracks-stone-old-dunedain-1.0.0.1.1-s1-100x100-0.0.w260x300-w_up460.up920.json",
-     "file 39403"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/barracks-stone-old-mannish-0.0.3.3.1-s1-100x100-0.1.e275x340.xw-0.2.xnw-0.0.xnesw-1.0.xes.json",
-     "file 106259"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/cabin-plank-kept-dunland-0.1.0.0.1-s1-100x100-0.0.xne.he275x340.hs275x340.pw-e_in.held0to1600.json",
-     "file 97002"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/cabin-plank-old-mannish-3.0.2.4.1-s2-100x100-0.0.n275x340.xe-n_street.corner0-e_in.held0to1600-w_in.corner0.json",
-     "file 113549"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/cottage-daub-kept-dunland-2.0.1.0.0-s1-100x100-0.0.xesw.hn275x340.pn-e_in.held0to1600.json",
-     "file 93232"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/cottage-limewash-kept-mannish-2.2.1.2.0-s1-100x100-0.0.hn275x340.he275x340.pn.json",
-     "file 126994"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/farmhouse-limewash-kept-mannish-0.3.2.4.0-s1-100x100-0.0.e275x340.s275x340.xs-n_in.corner1600-e_corner0-s_in.held0to1600.json",
-     "file 96212"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/farmhouse-plank-kept-mannish-0.0.0.3.1-s1-100x100-0.0.s240x320.w240x320-1.0.json",
-     "file 160799"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/farmhouse-plank-kept-mannish-1.1.0.2.0-s1-100x100-0.0.n295x350.xe-e_in.held0to1600.corner1600-s_corner1600.json",
-     "file 82349"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/farmhouse-plank-kept-mannish-2.1.2.0.0-s1-100x100-0.0.n270x341.e295x350.w270x341.xne-n_in.held0to1600-e_in.held0to1600.json",
-     "file 63019"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/farmhouse-plank-kept-mannish-3.0.3.1.1-s1-100x100-0.0.e270x341.w270x341.json",
-     "file 88390"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/farmhouse-plank-old-mannish-3.2.2.0.0-s1-100x100-0.0.n270x341.xn-n_in.held0to1600.json",
-     "file 79030"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/farmhouse-stone-kept-mannish-1.0.0.1.0-s1-100x100-0.0.he275x340.hw275x340.pe-e_corner1600-s_in.corner1600.json",
-     "file 65057"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/farmhouse-stone-kept-mannish-1.0.2.3.1-s1-100x100-0.0.w295x350.xnw-n_in.held0to1600.corner0-w_in.held0to1600.corner0.json",
-     "file 29755"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/farmhouse-stone-kept-mannish-1.0.3.0.0-s1-100x100-0.0.n275x340.e275x340.s275x340.w275x340.xesw-n_in.corner1600-e_in.held0to1600.corner0-s_in.held0to1600.corner0.up460-w_in.held0to1600.corner1600.up460.json",
-     "file 27797"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/farmhouse-whitewash-kept-mannish-2.0.3.0.0-s1-100x100-0.0.s275x340.json",
-     "file 78665"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-limewash-kept-dunedain-1.1.2.0.1-s1-100x100-0.0.s110x260.xe.hn110x260.he110x260-e_in.held0to1600.json",
-     "file 101949"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-limewash-kept-mannish-1.0.3.2.1-s1-100x100-0.0.xes-0.1.he275x340.pe-0.2-e_in.held0to1600.corner1600-s_in.held0to1600.json",
-     "file 214513"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-limewash-kept-mannish-1.3.0.0.0-s1-100x100-0.0.n200x270.w200x270.xs.fn-s_in.held0to1600.json",
-     "file 78106"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-limewash-kept-mannish-2.0.0.1.0-s1-100x100-0.0.w275x340.xs-s_in.held0to1600.json",
-     "file 69201"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-limewash-kept-mannish-2.1.3.1.0-s1-100x100-0.0.hw275x340.pw-n_corner0-s_in.corner0.up460-w_in.corner0.corner1600.json",
-     "file 99146"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-limewash-kept-mannish-3.1.2.1.1-s1-100x100-0.0.xw.hs275x340.ps-n_corner0-s_corner0-w_in.held0to1600.corner0.corner1600.json",
-     "file 100130"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-limewash-kept-mannish-3.2.3.1.1-s1-100x100-0.0.xn.hs275x340.ps-n_in.held0to1600-e_in.corner1600-s_corner1600.json",
-     "file 99673"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-limewash-old-dunedain-2.1.2.2.1-s1-100x100-0.0.e280x340.s280x340.json",
-     "file 94036"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-limewash-old-mannish-3.2.2.0.0-s1-100x100-holed2-0.0.he275x340.pe.json",
-     "file 139410"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-limewash-ramshackle-mannish-0.1.0.4.0-s1-100x100-holed0-0.0.e130x355-e_in.corner1600.up460-s_corner1600.json",
-     "file 125929"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-plank-kept-beorning-0.1.2.1.0-s1-50x100-0.0.s270x341.xnw.he270x341-n_in.held0to800-w_in.held0to1600.json",
-     "file 49869"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-plank-kept-beorning-0.2.1.1.0-s1-100x100-0.0.e270x341.xns-s_in.held0to800.corner0-w_in.corner1600.json",
-     "file 67588"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-plank-kept-beorning-1.1.3.1.0-s1-50x100-0.0.s240x320-1.0.xe-n_corner1600-e_in.held0to1600.corner0.json",
-     "file 80207"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-plank-kept-beorning-2.1.3.0.1-s1-100x100-0.0.e270x341.w270x341.xn-n_in.held0to1600-e_in.corner1600.up460-s_corner1600.json",
-     "file 82111"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-plank-kept-beorning-2.2.0.1.1-s1-100x100-0.0.n240x320-1.0.e240x320.xs-s_in.held0to1600.corner1600.json",
-     "file 100186"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-plank-kept-beorning-2.2.1.0.0-s2-100x100-0.0.w270x341.xs.le-n_street.corner0-s_in.held0to1600-w_in.corner0.json",
-     "file 130221"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-plank-kept-beorning-3.1.0.1.0-s1-100x100-0.0.w270x341.xs-n_in.corner1600-e_corner0.json",
-     "file 66812"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-plank-kept-dunedain-1.0.1.1.1-s2-100x100-0.0.s295x350.xew-e_in.held0to1600-s_street.free3200-w_in.held0to1600.json",
-     "file 111946"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-plank-kept-mannish-2.0.2.2.0-s2-100x100-0.0.s295x350.xw-e_in.corner1600-s_street.free4800.corner1600-w_in.held0to1600.json",
-     "file 145109"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-plank-kept-mannish-2.2.2.2.1-s1-100x100-0.0.n295x350.xne-n_in.held0to1600.corner1600-e_in.held0to1600.corner0.json",
-     "file 61530"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-plank-kept-mannish-3.0.1.1.1-s1-100x100-0.0.n295x350.s295x350.xsw-s_in.held0to1600-w_in.held0to1600.json",
-     "file 67455"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-plank-kept-mannish-3.1.2.0.1-s1-100x100-0.0.s295x350.w295x350.xnew.hn120x220.he295x350-n_in.held0to1600.corner0-e_in.held0to1600-w_in.held0to1600.corner0.json",
-     "file 74146"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-plank-old-beorning-1.0.1.0.1-s1-100x100-0.0.w270x341.xns-s_in.held0to1600.json",
-     "file 70124"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-plank-old-mannish-3.0.1.0.0-s1-100x100-0.0.n270x341.s270x341-n_corner0-w_in.corner0.json",
-     "file 88205"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-stone-kept-dunedain-0.0.0.2.0-s2-100x100-0.0.s110x260.xe-e_in.held0to1600-s_in.street.corner0-w_corner1600.json",
-     "file 65143"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-stone-kept-dunedain-0.0.1.1.1-s2-100x50-0.0.n240x255.w240x255.xes-n_street.free3200-e_in.held0to800-s_in.held0to1600-w_street.json",
-     "file 44074"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-stone-kept-dunedain-0.0.2.1.1-s1-100x100-0.0.s110x260.w110x260.xs-s_in.held0to1600.json",
-     "file 37863"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-stone-kept-dunedain-2.0.1.0.0-s2-100x100-0.0.hs110x260.pn-n_street.free3200-e_street.corner1600-s_in.street.corner1600-w_street.free1600.json",
-     "file 90746"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-stone-kept-dunedain-3.0.0.1.1-s2-50x100-1.0.n240x255-0.0.xw-n_street.free1600-e_in.corner1600-s_street.free1600.corner1600.up460-w_in.held0to800.held800to1600.json",
-     "file 61839"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-stone-kept-dunedain-3.0.2.0.0-s2-100x100-0.0.e150x305.xs-n_in.corner1600-e_street.free4800.corner0-s_in.held0to1600.json",
-     "file 65924"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-stone-kept-dunedain-3.0.3.0.0-s2-50x100-0.0.s240x255.xe.lw-n_street.free6400-e_in.held0to1600-s_street.free3200-w_street.free1600.json",
-     "file 42847"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-stone-kept-dunedain-3.0.3.2.0-s2-100x100-0.0.s110x260.xe-e_in.held0to1600-s_street.free6400.json",
-     "file 67094"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-stone-kept-dunedain-3.0.3.2.1-s2-100x100-0.0.e110x260.xns-n_in.held0to1600-e_street.free4800-s_in.held0to1600-w_free3200.json",
-     "file 51982"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-stone-kept-mannish-0.0.3.3.0-s1-100x100-0.0.n275x340.s275x340.json",
-     "file 59811"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-stone-kept-mannish-1.0.3.1.0-s2-100x100-0.0.s240x255.xw-e_free3200.corner1600-s_in.street.corner1600-w_in.held0to1600.json",
-     "file 65969"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-stone-kept-mannish-3.0.2.3.1-s2-100x100-0.0.s240x255-n_in.corner0-e_free1600-s_street.free1600-w_street.corner0.json",
-     "file 78908"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-stone-old-dunedain-1.0.2.2.1-s2-100x100-0.0.xn.he130x250.pw-n_in.held0to1600.up460-e_street.free1600-s_street-w_street.json",
-     "file 76879"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-stone-old-dunedain-2.0.1.0.1-s2-50x50-0.1-1.0.1x2.le.hn240x255.ps-0.0.xs-n_street.free1600-e_street.free1600-s_in.street.held0to800-w_free800.json",
-     "file 78632"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-stone-old-dunedain-3.0.0.0.1-s2-50x50-0.0.n240x255-n_street.free4000-e_street.free800-s_street.free1600-w_street.json",
-     "file 48935"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-stone-old-dunedain-3.0.0.1.1-s2-100x100-walkhip-0.0.xn.les.hw200x300.pw-n_in.held0to1600.up460.up1380-s_free4800-w_street.free3200.json",
-     "file 61421"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-stone-old-mannish-0.0.3.4.0-s1-100x100-0.0.w275x340.xe-0.1.xnesw-n_in.held0to1600.json",
-     "file 61869"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-stone-old-mannish-3.0.0.3.0-s2-100x50-half0-0.0.s240x255.lw-e_street.free12800-s_street.free1600.json",
-     "file 74557"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-stone-ramshackle-mannish-2.0.2.1.0-s1-100x100-holed1-0.0.e130x355-e_in.corner1600-s_corner1600.json",
-     "file 67803"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-whitewash-kept-hobbit-0.1.2.0.1-s1-100x100-0.0.xn.hw295x350.pw-n_in.held0to1600.json",
-     "file 117681"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/house-whitewash-kept-hobbit-2.1.1.1.1-s1-100x100-0.0.xns.hn295x350.he295x350.pe-n_in.held0to1600-s_in.held0to1600.json",
-     "file 110403"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/hut-plank-kept-beorning-0.2.1.2.1-s1-100x100-0.0.e270x341.xns-n_in.held0to1600.corner0-w_corner0.json",
-     "file 56052"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/hut-plank-kept-beorning-1.0.1.1.1-s1-50x50-0.0.s270x341.json",
-     "file 41028"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/hut-plank-kept-dunland-1.2.0.0.0-s1-50x100-0.0.s275x340.w275x340.xnes-s_in.held0to800.json",
-     "file 49104"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/hut-plank-kept-hobbit-0.1.1.2.1-s1-100x100-0.0.n295x350.e295x350.xs-s_in.held0to1600.json",
-     "file 71975"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/hut-plank-kept-mannish-0.2.3.4.1-s1-100x100-0.0.hs270x341.ps.json",
-     "file 100953"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/hut-plank-kept-mannish-1.0.1.2.1-s1-100x100-0.0.s295x350.xnesw.json",
-     "file 53452"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/hut-plank-old-mannish-0.2.0.2.1-s1-100x100-0.0.xnew.hs295x350.ps-e_in.held0to1600.json",
-     "file 86724"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/hut-plank-ramshackle-mannish-2.1.2.0.0-s1-100x100-0.0.hw295x350.pw-1.0.json",
-     "file 144797"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/hut-plank-ramshackle-mannish-3.0.1.3.0-s1-100x100-0.0.w275x340.xnes-s_in.held0to1600.json",
-     "file 84884"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/inn-limewash-kept-mannish-1.1.0.1.1-s1-100x100-0.0-0.1.e275x340.betankard.json",
-     "file 144530"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/inn-limewash-ramshackle-mannish-1.2.1.4.1-s1-100x100-0.0.s275x340.xw.bstankard-w_in.held0to1600.json",
-     "file 105036"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/inn-stone-kept-dunedain-1.0.2.2.1-s2-100x50-0.0.s240x255.xnesw.bstankard-n_in.held0to1600-e_in.held0to800-s_street.free9600-w_street.free800.json",
-     "file 24973"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/inn-stone-kept-dunedain-1.0.3.2.0-s2-50x100-0.0.n240x255.xs.lw.fn-1.0.xes-n_street.free3200-e_in.held0to1600.corner1600-s_in.held0to1600.corner1600-w_street.free6400.json",
-     "file 45819"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/inn-stone-kept-mannish-0.0.3.0.0-s1-100x100-0.0.n275x340.s280x340.w275x340.xns.fw.he275x340-n_in.held0to1600-s_in.held0to1600.corner0-w_corner1600.json",
-     "file 62610"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/inn-stone-old-dunedain-0.0.3.0.0-s2-50x100-1.0.e240x255.xs.betankard-0.0.xnesw-n_street.free1600-e_street.free1600-s_in.held0to1600-w_in.held0to1600.json",
-     "file 52604"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/inn-stone-old-dunedain-1.0.3.2.0-s2-100x100-0.0.w200x300.lnes.fw-n_free1600-w_street.json",
-     "file 65159"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/inn-stone-old-dunedain-1.0.3.2.1-s2-50x100-walkplanks-0.0.n200x300.w200x300.xn.bwtankard-1.0.e200x300.xn-n_corner0.up920-e_street-s_free1600-w_in.street.corner0.up460.up920.json",
-     "file 74759"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/inn-stone-old-mannish-0.0.0.2.0-s1-100x100-0.0.n130x355.fn-n_in.corner0.corner1600-e_corner0-w_corner0.json",
-     "file 63790"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/inn-stone-old-mannish-1.0.0.1.0-s1-100x100-0.0.s275x340.xs-s_in.held0to1600.json",
-     "file 41006"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/shed-plank-kept-hobbit-2.1.2.2.0-s1-100x100-0.0.e295x350.w295x350.xn-n_in.held0to1600.json",
-     "file 62206"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/shed-plank-old-dunland-2.2.1.1.0-s1-100x100-0.0.e295x350.s295x350.w295x350.xnsw-n_in.corner1600-e_corner0-s_in.held0to1600.json",
-     "file 64143"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/shed-plank-old-mannish-0.1.2.2.1-s1-100x100-0.0.w295x350.xnw-n_in.held0to1600-w_in.held0to1600.up460.json",
-     "file 67223"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/shed-plank-old-mannish-3.1.0.4.0-s1-100x100-0.0.w295x350.xs-s_in.held0to1600.corner0.up460-w_in.corner1600.json",
-     "file 46188"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/shop-limewash-kept-mannish-0.2.1.3.0-s1-100x100-0.0.xew.hn275x340.gn.pn-e_in.held0to1600.up460-w_in.held0to1600.json",
-     "file 114329"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/shop-plank-kept-mannish-1.2.1.1.0-s1-100x100-0.0.xe.he295x350-n_in.corner1600-e_in.held0to1600.corner0.up460.json",
-     "file 71631"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/shop-stone-kept-dunedain-0.0.1.2.1-s2-50x100-0.0.n240x255.xsw.fn-n_street.free3200-s_in.held0to800.corner0-w_in.held0to1600.corner1600.json",
-     "file 32307"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/shop-stone-old-dunedain-0.0.0.2.1-s2-100x50-walkhip-0.0.s200x300.xe.bssack.hw200x300-e_in.corner800.up460.up920-s_street.corner1600.up460.up920-w_street.free1600.json",
-     "file 55912"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/shop-stone-old-dunedain-0.0.0.2.1-s2-50x100-0.0.w200x300.xs.bwletter-n_street-e_street.free6400-s_in.held0to800.up460-w_street.json",
-     "file 59385"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/shop-stone-old-dunedain-0.0.1.2.1-s2-100x100-0.0.les.hw200x300.gwshield.pw-n_street.free4800-s_free1600-w_street.free6400.json",
-     "file 75596"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/shop-stone-old-dunedain-0.0.3.2.0-s2-100x100-0.0.hw200x300.gwsword.ps-n_free1600-e_street.free6400-s_street-w_street.free1600.json",
-     "file 88256"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/shop-stone-old-dunedain-1.0.1.0.0-s2-100x100-0.0.hn200x300.gnsack.pn-n_street.free1600-e_street-s_free1600-w_free1600.json",
-     "file 88367"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/shop-stone-old-dunedain-2.0.1.2.0-s2-100x100-0.0.hw200x300.gwloaf.pe-n_street-e_street.free1600-s_street.free1600-w_street.json",
-     "file 88513"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/smithy-stone-old-mannish-0.0.1.4.0-s1-100x100-0.0.e210x315.s210x315.xes-e_in.held0to1600-s_in.held0to1600.json",
-     "file 29130"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/smithy-stone-old-mannish-0.0.2.0.0-s1-100x100-0.0.s275x340.xnew.bsanvil-e_in.held0to1600-s_corner0-w_in.held0to1600.corner1600.json",
-     "file 21794"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/smithy-stone-ramshackle-mannish-0.0.2.1.0-s1-100x100-0.0.hw130x355.gw.pw-s_in.corner0-w_corner1600.json",
-     "file 45394"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/store-plank-kept-dunedain-1.1.1.1.0-s1-100x100-0.0.s110x260.json",
-     "file 54054"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/store-plank-old-dunland-1.0.0.0.0-s1-100x100-0.0.n270x341.e295x350.w270x341.xnw-n_in.held0to1600-e_in.corner1600-s_corner1600-w_in.held0to1600.json",
-     "file 49912"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/temple-plank-old-mannish-3.1.0.3.1-s1-100x100-holed1-0.0.xnew.hs295x350.ps-w_in.held0to1600.json",
-     "file 104378"
-    ],
-    [
-     "s",
-     "data/house_kit/plots/temple-stone-kept-dunedain-0.0.2.1.0-s2-100x100-0.0.n240x255.e240x255.w240x255.xes-n_in.corner0-e_in.held0to1600-s_in.held0to1600.corner0-w_street.free12800.corner0.corner1600.json",
-     "file 35365"
-    ],
-    [
-     "s",
-     "data/overlays/gems_hand.json",
-     "file 74866"
     ],
     [
      "s",
@@ -8242,7 +7269,7 @@
     "bake/layout_py/layout_found.py": "570b1aaa1649b64117c8569da8287fde13881bb221202661a6e41ba4c2e31b73",
     "bake/layout_py/layout_land.py": "31d37710f3b92fc8e673a2bff2a4d49fc46ed273df07fd08e974e2264f0cd4e4",
     "bake/layout_py/layout_load.py": "d68d40c44a1ae0aa3b9e567c91b9fa58a538dc21a21930aedbb2a205b8a4011c",
-    "bake/layout_py/layout_placement.py": "f1854ffc4c2e891e5277ce650fd12aab5765e01a878cacca5a8c556c7a0a2b7b",
+    "bake/layout_py/layout_placement.py": "0939e4e098e0195d2ea542e289a22c25f32aff4080bb78fb5b8e0d0e5ea64595",
     "bake/layout_py/layout_seat.py": "6a4a61349fd2fcdcd1f192d70a0d61048a3ccc52b853592eb295d6075082937f",
     "bake/layout_py/layout_spaces.py": "066016b230f786055e4ffbd0ca5fb6152ce636dc58847d35b9364a5eea35eda6",
     "bake/layout_py/map_buildings.py": "1e37068844ee77b5874448bd892b94594892a7a2a43c99d214b2708004480f70",
@@ -15366,6 +14393,7 @@
    "code": {
     "bake/edges/edge_pieces.py": "e778a28fc9cf83132c14986ebfb81a129fe999ecc09e5d7681bc1be6d7b51965",
     "bake/inputs/input_view.py": "34f98d1190bba06e6b45909e4a89ea62f38220e0f124c765ddb132376d16df4d",
+    "bake/inputs/layout_members.py": "d36d50e048682c095b6e8bc73fcdb255a6a268a1fae8fc34fa71718c08061dfb",
     "bake/inputs/spaces.py": "e7bf01f40295a15fbf6a1d47773709d1eeaefca2d0f62c1d202ebe8d9b73e47d",
     "bake/inputs/tree_flag.py": "83daa1f67926ef81d0f3b92ab2c634531e142deb6bc5a2c275eb8292e2574dbe",
     "bake/props/kinds.py": "cf1fcb3f0183a53388ae06e868bba8f4866a7f99ace82a3581146bb8ffe7fc8f",
@@ -15386,6 +14414,7 @@
     "bake/room_rules/room_facts/props_shown.py": "249d859e4eb0ed3ffa678ad46c550d57b0d7096241f04a84ab0f521a7d14acb1",
     "bake/room_rules/room_facts/reads.py": "a689626b836364adba920fa0a0fb2434ba53b9eb9aef0cde7a54f903fbe0dfc7",
     "bake/room_rules/room_facts/sky.py": "143f1316c8a1dd3923065004f4687a4198d1ee91359be534e4aa801ede478b64",
+    "bake/room_rules/room_facts/stored_layout.py": "90be96df4c7fe286b6b8a7671bde111f305dfcbc4e52422205e600c883561c44",
     "bake/room_rules/room_facts/trees.py": "23fabaccc52b57f74211deb6d0568ca82cea0adabf752c5188fa44cc3dd856a6",
     "bake/room_rules/room_facts/water.py": "b1026cc82190549ce2351c78984fd26c4200e8260625e01c34802797dbefd867",
     "bake/room_rules/room_facts/wear.py": "e4e2f0ad827ee6ae88fe2315b41899311fd52b3ead465005908393f04c54da38",
@@ -15844,246 +14873,6 @@
      "f",
      "data/world/rule_settings.json",
      "0bb81cbde0c032d099c3cdfd1542e1bdcd857a55e4055d24855c3feb59fa8920"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Barn.glb",
-     "file 890972"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Cosy_Hut.glb",
-     "file 2078500"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Dunland_Round.glb",
-     "file 388800"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Elven_Cottage.glb",
-     "file 6498936"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Elven_House.glb",
-     "file 6406328"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Farmhouse.glb",
-     "file 424632"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Great.glb",
-     "file 1025960"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Hole.glb",
-     "file 1109496"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Long_Burrow.glb",
-     "file 2955136"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Low_Thatch.glb",
-     "file 695064"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Overgrown.glb",
-     "file 964392"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
-     "file 1124052"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb",
-     "file 856200"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Two_Wing.glb",
-     "file 2895256"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/House_Ruined.glb",
-     "file 469604"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Large_Barn.glb",
-     "file 966232"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Large_Tent.glb",
-     "file 874592"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Old_Mill.glb",
-     "file 1008824"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Ruined_Cabin.glb",
-     "file 904212"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
-     "file 760400"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Small_Cabin.glb",
-     "file 717804"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Small_Shed.glb",
-     "file 1935676"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Timbered_House.glb",
-     "file 1286168"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Treehouse.glb",
-     "file 1014632"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Tudor_Cottage.glb",
-     "file 996212"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Village_Timber.glb",
-     "file 314240"
-    ],
-    [
-     "s",
-     "assets/props/meshy-icons/Hollow_Oak_Trunk_Fallen_Span.glb",
-     "file 860488"
-    ],
-    [
-     "s",
-     "assets/props/meshy-instances/Trunk_Bee_Hollow.glb",
-     "file 409924"
-    ],
-    [
-     "s",
-     "assets/props/meshy-ks2/Tower_Small_Mannish.glb",
-     "file 2766968"
-    ],
-    [
-     "s",
-     "assets/props/meshy-lcplants/Fallen_Trunk_C.glb",
-     "file 233268"
-    ],
-    [
-     "s",
-     "assets/props/meshy-mapedit-models/Numenorean_Tower_Ruined_Shell.glb",
-     "file 425284"
-    ],
-    [
-     "s",
-     "assets/props/meshy-mapedit-models/Shelter_Leaning_Logs_Woodsman.glb",
-     "file 421540"
-    ],
-    [
-     "s",
-     "assets/props/meshy-mapedits-b/Stables_Wooden_Hamlet.glb",
-     "file 438300"
-    ],
-    [
-     "s",
-     "assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb",
-     "file 292868"
-    ],
-    [
-     "s",
-     "assets/props/meshy-mapedits/Dark_Chapel.glb",
-     "file 353960"
-    ],
-    [
-     "s",
-     "assets/props/meshy-moria-gate/Durins_Tower.glb",
-     "file 409968"
-    ],
-    [
-     "s",
-     "assets/props/meshy-next/Dunland_Chiefs_Hall.glb",
-     "file 406676"
-    ],
-    [
-     "s",
-     "assets/props/meshy-next/Dunland_Round_House.glb",
-     "file 333676"
-    ],
-    [
-     "s",
-     "assets/props/meshy-singles-b/Single_Tree_Hollow_Old.glb",
-     "file 470372"
-    ],
-    [
-     "s",
-     "data/house_kit/hobbit/great-house.json",
-     "file 5084"
-    ],
-    [
-     "s",
-     "data/house_kit/hobbit/stone-hall.json",
-     "file 3793"
-    ],
-    [
-     "s",
-     "data/house_kit/plain/barn-plank-kept-0.0.front.json",
-     "file 81614"
-    ],
-    [
-     "s",
-     "data/house_kit/plain/barn-plank-old-0.0.front.json",
-     "file 83746"
-    ],
-    [
-     "s",
-     "data/house_kit/plain/cabin-plank-kept-0.0.front.json",
-     "file 86138"
-    ],
-    [
-     "s",
-     "data/house_kit/plain/cottage-plank-kept-0.0.front.json",
-     "file 117903"
-    ],
-    [
-     "s",
-     "data/house_kit/plain/hut-plank-kept-0.0.blind.front.json",
-     "file 71920"
-    ],
-    [
-     "s",
-     "data/house_kit/plain/ruin-stone-cottage-0.0.front.json",
-     "file 307697"
-    ],
-    [
-     "s",
-     "data/house_kit/plain/shed-plank-kept-0.0.front.json",
-     "file 260620"
     ],
     [
      "v",
@@ -18809,6 +17598,7 @@
     "data/props/wall_kits.json": "d64b56089de8b1707c5fa54b624a237501178d5fbb0d3ce6249483067874d0e3",
     "data/props/way_shapes.json": "f79b6e33e054945cb6e46ff195d755ff29b21e319a0af5cb22f4b50ab4ec95dc",
     "data/sides/barrier_words.json": "99889ae1b0b56c9071bb6e7bdefb249900b52cdda17ea48c63750ca918d68a30",
+    "data/tree_heights.json": "9af8b973d7179ce41582657204c3a15a3db00a342050c489a9a2e7d18902583c",
     "data/vocab/desolation_words.json": "a7f5d03dd141d4d370e22aaeb2103ee1e07dbd757079ef07dfbe42832da0e1f9",
     "data/vocab/directions.json": "91b26565afd867df840acabceacb3fc6cb84f2cc124783283c9ea83f687931a0",
     "data/vocab/landform_words.json": "88e32ccdbcb2ff4af3308a42040d969062b4ec624cb0ae27d88ab3f0c1989586",
@@ -24017,6 +22807,7 @@
     "data/props/imported_pieces.json#pieces/urgent_town_wall_stone_module?": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
     "data/props/imported_pieces.json#pieces/vale_ingrove_small.height": "79c9e694cdaf39e6cd02f22fcf6c771d827dddef3938724419f6a3221c607b91",
     "data/props/imported_pieces.json#pieces/vale_ingrove_small?": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
+    "data/props/way_shapes.json": "f79b6e33e054945cb6e46ff195d755ff29b21e319a0af5cb22f4b50ab4ec95dc",
     "data/vocab/directions.json": "91b26565afd867df840acabceacb3fc6cb84f2cc124783283c9ea83f687931a0",
     "data/vocab/landform_words.json": "88e32ccdbcb2ff4af3308a42040d969062b4ec624cb0ae27d88ab3f0c1989586",
     "data/vocab/room_words.json": "d313c87df9c1b07df1c18bf846a7fa14a16cd8ddc5f25f5c56ee781ba34a5be1",
@@ -26479,7 +25270,7 @@
     "bake/layout_py/layout_found.py": "570b1aaa1649b64117c8569da8287fde13881bb221202661a6e41ba4c2e31b73",
     "bake/layout_py/layout_land.py": "31d37710f3b92fc8e673a2bff2a4d49fc46ed273df07fd08e974e2264f0cd4e4",
     "bake/layout_py/layout_load.py": "d68d40c44a1ae0aa3b9e567c91b9fa58a538dc21a21930aedbb2a205b8a4011c",
-    "bake/layout_py/layout_placement.py": "f1854ffc4c2e891e5277ce650fd12aab5765e01a878cacca5a8c556c7a0a2b7b",
+    "bake/layout_py/layout_placement.py": "0939e4e098e0195d2ea542e289a22c25f32aff4080bb78fb5b8e0d0e5ea64595",
     "bake/layout_py/layout_seat.py": "6a4a61349fd2fcdcd1f192d70a0d61048a3ccc52b853592eb295d6075082937f",
     "bake/layout_py/layout_spaces.py": "066016b230f786055e4ffbd0ca5fb6152ce636dc58847d35b9364a5eea35eda6",
     "bake/layout_py/map_catalogue.py": "6696cfc76e58f5f42a3279b58511a6150d4c3b1de8c1e1fa2a17e98a579dccc3",
@@ -32638,7 +31429,7 @@
     "bake/layout_py/layout_found.py": "570b1aaa1649b64117c8569da8287fde13881bb221202661a6e41ba4c2e31b73",
     "bake/layout_py/layout_land.py": "31d37710f3b92fc8e673a2bff2a4d49fc46ed273df07fd08e974e2264f0cd4e4",
     "bake/layout_py/layout_load.py": "d68d40c44a1ae0aa3b9e567c91b9fa58a538dc21a21930aedbb2a205b8a4011c",
-    "bake/layout_py/layout_placement.py": "f1854ffc4c2e891e5277ce650fd12aab5765e01a878cacca5a8c556c7a0a2b7b",
+    "bake/layout_py/layout_placement.py": "0939e4e098e0195d2ea542e289a22c25f32aff4080bb78fb5b8e0d0e5ea64595",
     "bake/layout_py/layout_seat.py": "6a4a61349fd2fcdcd1f192d70a0d61048a3ccc52b853592eb295d6075082937f",
     "bake/layout_py/layout_spaces.py": "066016b230f786055e4ffbd0ca5fb6152ce636dc58847d35b9364a5eea35eda6",
     "bake/layout_py/map_buildings.py": "1e37068844ee77b5874448bd892b94594892a7a2a43c99d214b2708004480f70",
@@ -46438,7 +45229,7 @@
     "bake/layout_py/layout_found.py": "570b1aaa1649b64117c8569da8287fde13881bb221202661a6e41ba4c2e31b73",
     "bake/layout_py/layout_land.py": "31d37710f3b92fc8e673a2bff2a4d49fc46ed273df07fd08e974e2264f0cd4e4",
     "bake/layout_py/layout_load.py": "d68d40c44a1ae0aa3b9e567c91b9fa58a538dc21a21930aedbb2a205b8a4011c",
-    "bake/layout_py/layout_placement.py": "f1854ffc4c2e891e5277ce650fd12aab5765e01a878cacca5a8c556c7a0a2b7b",
+    "bake/layout_py/layout_placement.py": "0939e4e098e0195d2ea542e289a22c25f32aff4080bb78fb5b8e0d0e5ea64595",
     "bake/layout_py/layout_seat.py": "6a4a61349fd2fcdcd1f192d70a0d61048a3ccc52b853592eb295d6075082937f",
     "bake/layout_py/layout_spaces.py": "066016b230f786055e4ffbd0ca5fb6152ce636dc58847d35b9364a5eea35eda6",
     "bake/layout_py/map_buildings.py": "1e37068844ee77b5874448bd892b94594892a7a2a43c99d214b2708004480f70",
@@ -54171,7 +52962,7 @@
     "bake/layout_py/layout_found.py": "570b1aaa1649b64117c8569da8287fde13881bb221202661a6e41ba4c2e31b73",
     "bake/layout_py/layout_land.py": "31d37710f3b92fc8e673a2bff2a4d49fc46ed273df07fd08e974e2264f0cd4e4",
     "bake/layout_py/layout_load.py": "d68d40c44a1ae0aa3b9e567c91b9fa58a538dc21a21930aedbb2a205b8a4011c",
-    "bake/layout_py/layout_placement.py": "f1854ffc4c2e891e5277ce650fd12aab5765e01a878cacca5a8c556c7a0a2b7b",
+    "bake/layout_py/layout_placement.py": "0939e4e098e0195d2ea542e289a22c25f32aff4080bb78fb5b8e0d0e5ea64595",
     "bake/layout_py/layout_seat.py": "6a4a61349fd2fcdcd1f192d70a0d61048a3ccc52b853592eb295d6075082937f",
     "bake/layout_py/layout_spaces.py": "066016b230f786055e4ffbd0ca5fb6152ce636dc58847d35b9364a5eea35eda6",
     "bake/layout_py/map_buildings.py": "1e37068844ee77b5874448bd892b94594892a7a2a43c99d214b2708004480f70",
@@ -64331,7 +63122,7 @@
   "data/world/terrain_facts_hand.json": "bad202687d62716f7933bbd61eeab91d82265948d7e4313752eeed454fdebf64",
   "data:data/house_kit/roof_walks.json": "9cfa02aa14a335c53936cd4c709daf6ffcbe0ce21c67ce7a19710e6acd918079"
  },
- "key": "2266525646728041a6fd6561e729cd6a3acc04e06fc0ff8067a9650e10c94d47",
+ "key": "4cba37b323fa9db0e9ba29abedcd7505f0748f5807684a87f353130734b1772d",
  "knobs": {
   "PYTHONHASHSEED": "0"
  },
@@ -64362,12 +63153,12 @@
    "sha256": "512c7af075c66b7ebe34e3dd03078f187aea83d802cf2695b8d84b27949306fa"
   },
   "edges.json.gz": {
-   "bytes": 5202401,
-   "sha256": "b04b2b702fd2c7e1171283dbb637277693e92aed9ebdcf208cbc5331ca91053a"
+   "bytes": 5202399,
+   "sha256": "9de917bd0e46bf81c469e16b3a181918299a5141e5c4485dec5a35009b81f525"
   },
   "edges.var": {
-   "bytes": 33066627,
-   "sha256": "d702b34fbde2584cd6e2da3144ab73c5b819f423510648f48819ff5270101d12"
+   "bytes": 33066624,
+   "sha256": "8889eba586912f495ecb49f7d39611798d8dd1a4bae5b048080654faadb4a5e7"
   },
   "faces.bin": {
    "bytes": 76172,
@@ -64470,8 +63261,8 @@
    "sha256": "da22738de88c37bdf9cf255e08339a2f7cef6b1c54d17092786f471657f37f22"
   },
   "layout.var": {
-   "bytes": 16226788,
-   "sha256": "8d9e8e03d7eaef729ac6ef0333196186186e18e7dadd1b8716ec942a4699d114"
+   "bytes": 16226736,
+   "sha256": "401e926ff2fc81647b554ae159d2da6eea4bb90598c48485eece41105cd0b4b8"
   },
   "map.var": {
    "bytes": 5105918,
@@ -64491,11 +63282,11 @@
   },
   "mouth_seats.json": {
    "bytes": 355756,
-   "sha256": "a55ab86fa74feb7883eabd8d3034f88ca7e6f1c7a2393694a8c1835273266473"
+   "sha256": "8ad2175c68dd93cca06908fe988aaaca5dd5da2c966bbd19c641bde18e734f62"
   },
   "mouth_seats.var": {
-   "bytes": 69636,
-   "sha256": "f6054a75051aaae0cd2fbaf66e04b920c64c5d50dc801fef086dd00af195d39f"
+   "bytes": 69634,
+   "sha256": "94480e2c6b6f2f6049876c1f72a35d087f9ff63026bdaa42d4c8267bc7d5eb19"
   },
   "overlay.var": {
    "bytes": 10274884,
