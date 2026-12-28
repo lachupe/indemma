@@ -347,6 +347,28 @@ class Shipped(unittest.TestCase):
                     grade = abs(high[1] - low[1]) / ((high[0] - low[0]) * CELL)
                     self.assertLessEqual(grade, self.limit(hill, key) + 1e-10, "%s %s rises %.3f" % (space, key, grade))
 
+    def test_a_road_climbing_from_the_hillside_shares_an_edge_instead_of_stacking(self):
+        from bake.shared import map_seed
+        roads = {str(room.id): room for room in map_seed.read_cached(paths.map_path()).rooms if room.first("terrain") == "ROAD"}
+        for space, stated in self.hills.items():
+            hill = hillside_spec.Hillside(stated)
+            for road in roads.values():
+                if road.key not in hill.rooms:
+                    continue
+                here = self.layer["rooms"][road.key]
+                for way in road.exits:
+                    if way.dir not in ("up", "down"):
+                        continue
+                    for target in way.to:
+                        if target not in roads:
+                            continue
+                        there = self.layer["rooms"].get(roads[target].key, {})
+                        if there.get("local", {}).get("space") != space:
+                            continue
+                        a, b = (entry.get("size", {}).get("cells", [1.0, 1.0]) for entry in (here, there))
+                        self.assertTrue(any(against_side(here["local"]["at"], a, side, there["local"]["at"], b)
+                                            for side in SIDE_OUT), f"{road.id} {way.dir} {target} lacks a shared hillside edge")
+
     def test_rooms_of_the_slope_that_touch_meet_in_height(self):
         for space, stated in self.hills.items():
             hill = hillside_spec.Hillside(stated)

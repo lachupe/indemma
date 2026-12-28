@@ -529,11 +529,23 @@
 							],
 							[
 								-29.0,
-								94.007
+								22.0
+							],
+							[
+								-28.5,
+								10.0
+							],
+							[
+								-27.5,
+								10.0
 							],
 							[
 								-27.0,
-								75.317
+								19.5
+							],
+							[
+								-26.5,
+								38.0
 							],
 							[
 								-25.0,
@@ -666,11 +678,23 @@
 							],
 							[
 								-29.0,
-								68.8035
+								15.0
+							],
+							[
+								-28.5,
+								8.1
+							],
+							[
+								-27.5,
+								8.1
 							],
 							[
 								-27.0,
-								57.708999999999996
+								11.0
+							],
+							[
+								-26.5,
+								22.0
 							],
 							[
 								-25.0,
@@ -803,11 +827,23 @@
 							],
 							[
 								-29.0,
-								43.6
+								9.0
+							],
+							[
+								-28.5,
+								6.75
+							],
+							[
+								-27.5,
+								6.75
 							],
 							[
 								-27.0,
-								40.101
+								8.5
+							],
+							[
+								-26.5,
+								13.5
 							],
 							[
 								-25.0,
@@ -940,15 +976,27 @@
 							],
 							[
 								-29.0,
-								27.4435
+								5.8500000000000005
+							],
+							[
+								-28.5,
+								5.4
+							],
+							[
+								-27.5,
+								5.4
 							],
 							[
 								-27.0,
-								26.6005
+								6.050000000000001
+							],
+							[
+								-26.5,
+								6.5
 							],
 							[
 								-25.0,
-								25.1925
+								12.0
 							],
 							[
 								-23.0,
@@ -1077,15 +1125,27 @@
 							],
 							[
 								-29.0,
-								11.287
+								4.5
+							],
+							[
+								-28.5,
+								4.05
+							],
+							[
+								-27.5,
+								4.05
 							],
 							[
 								-27.0,
-								13.1
+								4.7
+							],
+							[
+								-26.5,
+								3.9
 							],
 							[
 								-25.0,
-								10.376
+								6.25
 							],
 							[
 								-23.0,
@@ -1205,16 +1265,40 @@
 								0.0
 							],
 							[
+								-29.0,
+								3.1500000000000004
+							],
+							[
+								-28.5,
+								2.7
+							],
+							[
+								-27.5,
+								2.7
+							],
+							[
+								-27.0,
+								3.35
+							],
+							[
 								-26.5,
-								0.0
+								2.35
+							],
+							[
+								-26.0,
+								3.6
 							],
 							[
 								-25.5,
-								0.9
+								4.05
+							],
+							[
+								-25.0,
+								5.1
 							],
 							[
 								-24.5,
-								3.0
+								6.15
 							],
 							[
 								-19.5,
@@ -1322,16 +1406,40 @@
 								0.0
 							],
 							[
+								-29.0,
+								1.8
+							],
+							[
+								-28.5,
+								1.35
+							],
+							[
+								-27.5,
+								1.35
+							],
+							[
+								-27.0,
+								2.0
+							],
+							[
 								-26.5,
-								0.0
+								1.45
+							],
+							[
+								-26.0,
+								2.7
 							],
 							[
 								-25.5,
-								0.9
+								3.15
+							],
+							[
+								-25.0,
+								4.2
 							],
 							[
 								-24.5,
-								3.0
+								5.25
 							],
 							[
 								-19.5,
@@ -1443,12 +1551,20 @@
 								0.0
 							],
 							[
+								-26.0,
+								1.3
+							],
+							[
 								-25.5,
-								0.9
+								2.25
+							],
+							[
+								-25.0,
+								3.3
 							],
 							[
 								-24.5,
-								3.0
+								4.35
 							],
 							[
 								-19.5,
@@ -5852,7 +5968,13 @@
 					"map:8020",
 					"mume:3747059",
 					"mume:9757994",
-					"mume:2953510"
+					"mume:2953510",
+					"map:8002",
+					"map:7999",
+					"map:8000",
+					"map:8001",
+					"map:8003",
+					"map:17785"
 				],
 				"ramps": {
 					"map:105212": [
@@ -6133,7 +6255,7 @@
 					"map:123229",
 					"map:123230"
 				],
-				"evidence": "The ground behind the Last Homely Home rises as one hillside from the backs of its rooms to the vineyard lane, 14 to 15.6 over the courtyard, with the northern part on a shelf of it: \"a carefully built serpentine route\", \"bends to follow the slope high in the Bruinen valley\", \"some view over the roofs of the Last Homely Home\". The lane has no step: the west climb goes from 0 to 14 at 14 percent at most, the east one from 0 to 15.6 at 15. Every height is a point of these lines. Below the house the ground falls to the river: the upper ledge at -0.5 to -0.7 along the foot of the terrace, a wall of rock, the lower ledge at -3.4 half a metre over the water, the river at -3.85, the pier and the river track running down to it. MAPEDIT.1567, 27 December 2026. A Sloping Path (7994) crosses oak and beech on the south wall. Back it with a saddle between the rock cut (7995) and the upper pine trail (7993). Leave the Meeting of the Paths and the Bruinen open to the house view from the rim (7996, 17786). Beyond the vineyard lane vary the high wooded slope that 101334 sees above the vines. Heights outside the paths are a visual interpretation. Undo the valley rim additions by restoring the earlier area and profiles of this spec. MAPEDIT.1567, 2026-12-27. The two steep southern trails descend north together at 8 m per 16 m cell. The wooded traverse stays level east to west. Both paths flatten at the bank before the bridge. Undo by removing ramps 7993 through 7998 and 17786 together with the raised southern shoulders. MAPEDIT.1567, 27 December. The south descent sits between two spurs with the low saddle on its axis. A western shoulder drops to the Bruinen outlet. Two higher ridges break the skyline behind the northern vineyard shelf. The user asked for a valley in front and behind. Heights are an interpretation outside the paths. Restore the profiles and west boundary from e741f3eda2 to undo. Downstream of 20660 the banks close into a gorge. At 8030 the east wall rises behind the last twenty-foot plunge, with a higher shelf above the gorge path at 8027. Leave the calm reach, bridge and wet channel free. The upper gorge path at 8027 overlooks the plunge pool to the east. Lower the bed beyond the dry path and keep the rock crest behind the curtain. Pines above the lower oak woods flank the descent and rise behind the vineyard shelf (7993, 7994, 101329, 101334). The centre and radii of each grove are in local cells. Keep the two overlooks, river and inhabited ground clear. MAPEDIT.1567, 27 December. The user asked for bigger rises between southern rooms. The two rock climbs lose 16 m in two moves, with their edges meeting. 7995 has sheer sides. 7996 overlooks the house in a deep valley. The distant north rim rises 119 to 171 m above the court, a design scale for this instance. Leave the river outlet and the vineyard shelf open. Undo by restoring the profiles, ramps, groves and bounds from 505e12c000. 28 December. From the bridge, the upper faces were bare. Broken shelves above the last paths carry pines, with oaks on the lower shoulder. Break the two parallel pine rows seen from the southern overlook into separate stands. Vary only the rock beyond the northern walks.",
+				"evidence": "The ground behind the Last Homely Home rises as one hillside from the backs of its rooms to the vineyard lane, 14 to 15.6 over the courtyard, with the northern part on a shelf of it: \"a carefully built serpentine route\", \"bends to follow the slope high in the Bruinen valley\", \"some view over the roofs of the Last Homely Home\". The lane has no step: the west climb goes from 0 to 14 at 14 percent at most, the east one from 0 to 15.6 at 15. Every height is a point of these lines. Below the house the ground falls to the river: the upper ledge at -0.5 to -0.7 along the foot of the terrace, a wall of rock, the lower ledge at -3.4 half a metre over the water, the river at -3.85, the pier and the river track running down to it. MAPEDIT.1567, 27 December 2026. A Sloping Path (7994) crosses oak and beech on the south wall. Back it with a saddle between the rock cut (7995) and the upper pine trail (7993). Leave the Meeting of the Paths and the Bruinen open to the house view from the rim (7996, 17786). Beyond the vineyard lane vary the high wooded slope that 101334 sees above the vines. Heights outside the paths are a visual interpretation. Undo the valley rim additions by restoring the earlier area and profiles of this spec. MAPEDIT.1567, 2026-12-27. The two steep southern trails descend north together at 8 m per 16 m cell. The wooded traverse stays level east to west. Both paths flatten at the bank before the bridge. Undo by removing ramps 7993 through 7998 and 17786 together with the raised southern shoulders. MAPEDIT.1567, 27 December. The south descent sits between two spurs with the low saddle on its axis. A western shoulder drops to the Bruinen outlet. Two higher ridges break the skyline behind the northern vineyard shelf. The user asked for a valley in front and behind. Heights are an interpretation outside the paths. Restore the profiles and west boundary from e741f3eda2 to undo. Downstream of 20660 the banks close into a gorge. At 8030 the east wall rises behind the last twenty-foot plunge, with a higher shelf above the gorge path at 8027. Leave the calm reach, bridge and wet channel free. The upper gorge path at 8027 overlooks the plunge pool to the east. Lower the bed beyond the dry path and keep the rock crest behind the curtain. Pines above the lower oak woods flank the descent and rise behind the vineyard shelf (7993, 7994, 101329, 101334). The centre and radii of each grove are in local cells. Keep the two overlooks, river and inhabited ground clear. MAPEDIT.1567, 27 December. The user asked for bigger rises between southern rooms. The two rock climbs lose 16 m in two moves, with their edges meeting. 7995 has sheer sides. 7996 overlooks the house in a deep valley. The distant north rim rises 119 to 171 m above the court, a design scale for this instance. Leave the river outlet and the vineyard shelf open. Undo by restoring the profiles, ramps, groves and bounds from 505e12c000. 28 December. From the bridge, the upper faces were bare. Broken shelves above the last paths carry pines, with oaks on the lower shoulder. Break the two parallel pine rows seen from the southern overlook into separate stands. Vary only the rock beyond the northern walks. MAPEDIT.1567, 28 December. The two paths toward the High Moors climb the west wall from 8002 and 8044. Their thickets stand on the same hillside as the paths. Keep the pavilion and the vineyard lane level at their junctions. Undo with rivendell_west_trails.json by restoring the previous western profiles and room list.",
 				"groves": [
 					[
 						385.8,
