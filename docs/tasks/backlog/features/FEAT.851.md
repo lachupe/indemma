@@ -60,3 +60,7 @@ Two reviews at 597971b91d. Godot imports and 13 stand-ins at c9ce127f00. All 15 
 ## Note 2026-12-28
 
 User rejected procedural style: ‘This is not our style at all.’ Hold 597971b91d/c9ce127f00. User approves two pilot models for 30 Meshy credits total, TripoAI reference images. Harlond fish market and Forlond pipe cabinet. Review before more.
+
+## Note 2026-12-28
+
+WITHDRAWN per style review. Verified all 13 GLBs absent on nb5 e8382d4ca2, streets remain. Do not reapply original furnishings. Two pilots at feat/havens-pilots-1228 40239b5e10, TripoAI 20 and Meshy 30 credits spent. Fish counter candidate, cabinet rejected due crown gap and fused stems. Neither installed. Private study 6681ab5. Further spending requires approval.
