@@ -12,7 +12,7 @@ verification: {}
 # FIX.2185 — Rivendell entrance 8037 shows exposed stacked slab edges on the eastern view from 8036
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
+Request: “Finish Rivendell properly, have workers fix the remaining issues and show me the walk down the valley into the courtyard once NB5 lands.”
 Outcome: <goal, change and exclusions>
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From 8036 east and 8037 the painted arch stands clear and gallery edges have support, with no slab floating over the stair.
+- Keep all exits and the upper route from 8037 to 8050. Verify from the landing as well as below.
 
 ## Validation
 
