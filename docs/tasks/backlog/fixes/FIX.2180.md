@@ -12,37 +12,18 @@ verification: {}
 # FIX.2180 — An unticked box or ring in a dropdown menu cannot be seen
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Seen on the pictures of FEAT.865 (Improvement session, 2026-12-28): in a dropdown menu an entry that is off shows no box, because Godot's own dark mark lies on our dark ground. All menus of the client have it.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- An unticked entry of a dropdown menu shows an empty light box.
+- An unpicked entry of a menu with one choice of several shows an empty light ring.
 
 ## Validation
-`hud_palette_smoke`: the theme gives a dropdown menu's unticked entries the light box or ring, equal to what `UiTheme` draws.
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- `hud_palette_smoke`: the theme gives a menu's unticked entries the light box and ring, equal to what `UiTheme` draws.
+- Follow-up look: the eye menu with auto-examine off, picture from the rented machine.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: `UiTheme` and `assets/ui/hud_theme.tres`, branch fix/menu-unticked-1228.
