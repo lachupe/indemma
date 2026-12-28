@@ -36,7 +36,7 @@ PATCH_VALUES = {
     "town_edge": ("town_wall", "moat"),
     "elven_roof": ("white_tile", "slate"),
     "roof_state": ("holed", "leaking"),
-    "roof_open_side": ("west", "up"),
+    "roof_side": ("west", "up"),
     "house_words": ({"from": "mume:1", "walls": "timber", "walls_quote": "q"}, {"from": "mume:1", "walls": "timber"}),
     "culture": ("hobbit", "goblin"),
     "road_style": ("paved", "tar"),

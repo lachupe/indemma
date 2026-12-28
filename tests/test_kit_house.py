@@ -306,7 +306,7 @@ class AFallenSlope(unittest.TestCase):
         step = world({"1": {"east": way(["3"]), "west": way(["2"])}, "2": {"east": way(["1"])}, "3": {"west": way(["1"])}}, terrain="INDOORS",
                      hand={"2": {"roof_state": "half", "roof_open_side": "north"}})
         with mock.patch.object(kit_house, "kind_of", return_value="ruin"), mock.patch.object(kit_house, "wall_of", return_value="stone"):
-            design = kit_house.design_of(step, ["1", "2"], [], {"room": "1", "dir": "east"}, [("1", "east", "3")])
+            design = kit_house.design_of(step, ["1", "2"], [], {"room": "1", "dir": "east", "door": True}, [("1", "east", "3")])
         self.assertEqual(design.name, "ruin-stone-roofed-0.0.front-0.1.no_right")
 
 
