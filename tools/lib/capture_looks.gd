@@ -301,6 +301,10 @@ static func resident_mb() -> int:
 	return maxi(TypedRead.int_of(ProcessMemory.read(), "rss_mb", 0), 0)
 
 func dump(args: PackedStringArray) -> Variant:
+	if args.size() == 3 and args[0] == "at":
+		return probe_at(args[1], float(args[2]))
+	if args.size() == 3 and args[0] == "rays":
+		return probe_rays(args[1], args[2])
 	if args.size() >= 2 and args[0] == "sides":
 		return dump_sides(",".join(args.slice(1)).split(",", false))
 	if args.size() >= 2 and args[0] == "ceiling":
@@ -531,4 +535,104 @@ func dump_ceiling(ids: PackedStringArray) -> PackedStringArray:
 		for side: int in range(4):
 			lines.append("  %s wall top %.2f baked %.2f walled %s" % [Grid.SIDES[side], RoomSides.side_top(view, side, false), RoomBuild.wall_top(view, side),
 				RoomBuild.side(view, side).get("walled", false)])
+	return lines
+
+func probe_items() -> Array[GeometryInstance3D]:
+	var out: Array[GeometryInstance3D] = []
+	for node: Node in app.window.find_children("*", "GeometryInstance3D", true, false):
+		out.append(node as GeometryInstance3D)
+	return out
+
+func probe_places(item: GeometryInstance3D) -> Array:
+	var out: Array = []
+	if item is MeshInstance3D and (item as MeshInstance3D).mesh != null:
+		out.append([(item as MeshInstance3D).mesh, item.global_transform, 0])
+	elif item is MultiMeshInstance3D and (item as MultiMeshInstance3D).multimesh != null:
+		var multi: MultiMesh = (item as MultiMeshInstance3D).multimesh
+		for k: int in range(multi.visible_instance_count if multi.visible_instance_count >= 0 else multi.instance_count):
+			out.append([multi.mesh, item.global_transform * multi.get_instance_transform(k), k])
+	return out
+
+func probe_paint(item: GeometryInstance3D, mesh: Mesh) -> String:
+	var material: Material = item.material_override
+	if material == null and item is MeshInstance3D:
+		material = (item as MeshInstance3D).get_active_material(0)
+	if material == null and mesh.get_surface_count() > 0:
+		material = mesh.surface_get_material(0)
+	if material is BaseMaterial3D:
+		var base: BaseMaterial3D = material as BaseMaterial3D
+		return "albedo %s tex %s" % [base.albedo_color.to_html(), base.albedo_texture.resource_path.get_file() if base.albedo_texture != null else "-"]
+	if material is ShaderMaterial and (material as ShaderMaterial).shader != null:
+		return "shader %s" % (material as ShaderMaterial).shader.resource_path.get_file()
+	return "no material"
+
+func probe_at(id: String, reach: float) -> PackedStringArray:
+	var view: Node3D = app.window.views.get(id) as Node3D
+	if view == null:
+		return PackedStringArray(["at %s: not drawn" % id])
+	var from: Vector3 = view.global_position
+	var lines: PackedStringArray = ["at %s: view at %s rect %s" % [id, from, app.window.catalogue.layout.rect_of(id)]]
+	for item: GeometryInstance3D in probe_items():
+		for placed: Array in probe_places(item):
+			var box: AABB = (placed[1] as Transform3D) * (placed[0] as Mesh).get_aabb()
+			var middle: Vector3 = box.get_center()
+			if Vector2(middle.x - from.x, middle.z - from.z).length() > reach or box.size.y < 0.6 or lines.size() > 400:
+				continue
+			lines.append("  %s #%d shown %s origin %s box %s size %s %s" % [str(app.window.get_path_to(item)).right(110), placed[2], item.is_visible_in_tree(),
+				(placed[1] as Transform3D).origin.snappedf(0.01), box.position.snappedf(0.01), box.size.snappedf(0.01), probe_paint(item, placed[0])])
+	for node: Node in app.window.find_children("*", "Node3D", true, false):
+		var there: Vector3 = (node as Node3D).global_position
+		var path: String = str(app.window.get_path_to(node))
+		if (path.contains("Portal") or path.contains("Mouth") or str(node.name).contains("Portal")) and Vector2(there.x - from.x, there.z - from.z).length() <= reach and lines.size() < 600:
+			lines.append("  node %s %s shown %s at %s" % [node.get_class(), path.right(110), (node as Node3D).is_visible_in_tree(), there.snappedf(0.01)])
+	return lines
+
+func probe_rays(id: String, side: String) -> PackedStringArray:
+	var view: Node3D = app.window.views.get(id) as Node3D
+	if view == null:
+		return PackedStringArray(["rays %s: not drawn" % id])
+	var ahead: Vector3 = {"n": Vector3(0, 0, -1), "s": Vector3(0, 0, 1), "e": Vector3(1, 0, 0), "w": Vector3(-1, 0, 0)}[side]
+	var across: Vector3 = ahead.cross(Vector3.UP)
+	var shown: Array = []
+	for item: GeometryInstance3D in probe_items():
+		if not item.is_visible_in_tree():
+			continue
+		for placed: Array in probe_places(item):
+			var box: AABB = (placed[1] as Transform3D) * (placed[0] as Mesh).get_aabb()
+			if box.get_center().distance_to(view.global_position) < 40.0:
+				shown.append([item, placed[0], placed[1], placed[2], box, (placed[0] as Mesh).generate_triangle_mesh()])
+	var lines: PackedStringArray = ["rays %s %s: from %s, columns across -6..6 step 0.4, rows height +7..-3 step 0.4 over the view" % [id, side, view.global_position]]
+	var names: Array = []
+	var far: Dictionary = {}
+	var row: int = 0
+	while row <= 25:
+		var height: float = 7.0 - 0.4 * row
+		var text: String = ""
+		for column: int in range(31):
+			var from: Vector3 = view.global_position + across * (-6.0 + 0.4 * column) + Vector3.UP * height - ahead * 2.0
+			var best: float = INF
+			var hit: String = ""
+			for entry: Array in shown:
+				if entry[5] == null or not (entry[4] as AABB).grow(0.05).intersects_ray(from, ahead):
+					continue
+				var back: Transform3D = (entry[2] as Transform3D).affine_inverse()
+				var found: Dictionary = (entry[5] as TriangleMesh).intersect_ray(back * from, (back.basis * ahead).normalized())
+				if found.is_empty():
+					continue
+				var distance: float = ((entry[2] as Transform3D) * (found["position"] as Vector3) - from).dot(ahead)
+				if distance > 0.0 and distance < best:
+					best = distance
+					hit = "%s #%d %s" % [str(app.window.get_path_to(entry[0])).right(110), entry[3], probe_paint(entry[0], entry[1])]
+			if hit.is_empty():
+				text += "."
+				continue
+			if not names.has(hit):
+				names.append(hit)
+				far[hit] = [best, best]
+			far[hit] = [minf(far[hit][0], best), maxf(far[hit][1], best)]
+			text += "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"[mini(names.find(hit), 61)]
+		lines.append("  %+5.1f %s" % [height, text])
+		row += 1
+	for i: int in range(names.size()):
+		lines.append("  %s %.2f..%.2f %s" % ["ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"[mini(i, 61)], far[names[i]][0], far[names[i]][1], names[i]])
 	return lines
