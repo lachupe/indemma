@@ -25,6 +25,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 - <Compatibility requirement when relevant.>
 
 ## Validation
+`hud_palette_smoke`: the theme gives a dropdown menu's unticked entries the light box or ring, equal to what `UiTheme` draws.
 
 <Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
 Name the actual checks for this ticket and any required visual or live follow-up.
