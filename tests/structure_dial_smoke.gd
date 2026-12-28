@@ -329,6 +329,7 @@ func glazed_bays() -> void:
 	check_eq(TypedRead.arr(BuildingIndex.ground_windows(wide, [0,0]), side).size(), 1, "A larger plan keeps the window on its own wall")
 	check(BuildingIndex.ground_windows(wide.merged({"size":[1,1]}, true), [0,0]).is_empty(), "The plan's size says where its walls stand")
 	rooms_of_two_sizes(item)
+	window_over_two_edges()
 	var spans := [{"kind":"wall","from":-8.0,"to":8.0}]
 	var gate := [{"kind":"wall","from":-8.0,"to":-0.8}, {"kind":"gate","from":-0.8,"to":8.0}]
 	var floor_y := 2.3
@@ -360,6 +361,24 @@ func glazed_bays() -> void:
 		check(glazed and channels.has(Vector2(-1,0)) and channels.has(Vector2.ZERO), "Glass, timber and lining share one mesh")
 	check_eq(panes.size(), 6, "All six panes survive across a panel joint")
 	check_eq(count, 2, "Both halves of a window straddling a panel joint are drawn")
+
+func window_over_two_edges() -> void:
+	var near := [{"kind":"wall","from":-8.0,"to":8.0}]
+	var far := [{"kind":"wall","from":-2.0,"to":2.0}]
+	var reach := near + SideKitDraw.shifted_spans(far, 10.0)
+	var windows := [Rect2(7.2, 1.17, 1.56, 1.86)]
+	var seats: Array[Vector3] = [Vector3(2.3, 4.6, Grid.SIDES.find("south"))]
+	var bases: Array[AABB] = []
+	var halves := 0
+	for spans: Array in [near, SideKitDraw.shifted_spans(far, 10.0)]:
+		for pose: Transform3D in SideKitDraw.panel_runs(spans, seats, Vector3.ZERO, 2.3, bases, false):
+			check(not SideKitDraw.bay_glass(pose, Vector3.ZERO, windows, spans).has_area(), "One edge alone does not carry a window across the join")
+			if SideKitDraw.bay_glass(pose, Vector3.ZERO, windows, reach).has_area():
+				halves += 1
+	check_eq(halves, 2, "Two joined edges carry the window between them, each its own part")
+	var apart := near + SideKitDraw.shifted_spans(far, 10.5)
+	for pose: Transform3D in SideKitDraw.panel_runs(near, seats, Vector3.ZERO, 2.3, bases, false):
+		check(not SideKitDraw.bay_glass(pose, Vector3.ZERO, windows, apart).has_area(), "A gap between two edges carries no window")
 
 func rooms_of_two_sizes(glass: Dictionary) -> void:
 	var plan := {"rooms": ["nook", "den", "hall"], "size": [0.5, 0.5], "offsets": [[0, 0], [0, -1], [1, -0.5]], "spans": [[1, 1], [1, 1], [1, 2]],
