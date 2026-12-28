@@ -11,12 +11,12 @@ verification: {"scenario": "Each way shows what it leads to: land and sky for a 
 topic_plan: "self"
 fast_check: "way_beyond_smoke once it judges right"
 deep_check: "pictures of one way per group"
-review: {"reviewer": "fresh Opus subagent (join review)", "model": "opus", "day": "2026-12-28", "sha": "3f25bb513667", "verdict": "land", "check": ["outdoor_ways_rule_smoke", "face_opening_smoke"], "remaining": "Part: 100838 e, 112397 e and the ways up of 111353 123219 111942 123225 60850 (baked rock), 17395 e, 37442 n, deathtrap ways, a picture per group", "source": "storage/bugfix-1226/1909-join-review.md", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33"}
-implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop", "Caves session (Sonnet)", "f84ba557-bd72-40c9-9e92-6ef8eaad1623"]
 stage: "handed-over"
 branch: "fix/1909-rest-1228@3f25bb5136678d50b63a4b4129a52f79778d7679"
 worktree: "mume3d"
 assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/1909-rest-1228@3f25bb5136678d50b63a4b4129a52f79778d7679", "started": "2026-12-28T07:13:28Z"}
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop", "Caves session (Sonnet)", "f84ba557-bd72-40c9-9e92-6ef8eaad1623"]
+review: {"reviewer": "fresh independent reviewer", "model": "Claude Opus 5.6", "day": "2026-12-28", "sha": "62551fe5a089", "verdict": "land", "check": ["test_cave_shell.py", "test_cave_shell_ways.py", "test_cave_shell_census.py"], "remaining": "123225 up is a hidden way and stays closed (FIX.1938); 60850: the game holds the sky back while the drop shows; pictures after the bake", "source": "storage/bugfix-1226/1909-cave-ends-review.md (laptop)", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33"}
 ---
 
 # FIX.1909 — Underground ways show open sky or a black void where no room is drawn across
@@ -197,3 +197,15 @@ Asked how to go on with the exits the shell's rock closes (100838 e, 112397 e, u
 ## Cave exits still closed: cause and cure (2026-12-28)
 
 Branch fix/1909-cave-ends-1228. Two causes. 1) frame_ways_out() missed one-way exits and exits to land its own frame holds elsewhere: 27 ways out more, none lost (112397 east, 100838 east, 17874 west, 98609 west, 119788 south and others). 2) every way up's lining ended in a dark lid: about 150 lead under the open sky and now end open (111353, 123219, 111942, 60850 and others). 123225 up is a hidden way and stays closed rock (FIX.1938). 60850: the rock is open, but the game holds the sky back there while the place shows the drop below it. Waits for a bake after the second one of 12-28.
+
+## Independent review 2026-12-28 · 62551fe5a089 · fresh independent reviewer
+
+- reviewer: fresh independent reviewer
+- model: Claude Opus 5.6
+- day: 2026-12-28
+- sha: 62551fe5a089
+- verdict: land
+- check: test_cave_shell.py, test_cave_shell_ways.py, test_cave_shell_census.py
+- remaining: 123225 up is a hidden way and stays closed (FIX.1938); 60850: the game holds the sky back while the drop shows; pictures after the bake
+- source: storage/bugfix-1226/1909-cave-ends-review.md (laptop)
+- recorded_by: 9a7686a1-03f3-4834-8fb2-e72fd2753a33
