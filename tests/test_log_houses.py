@@ -32,6 +32,10 @@ def along_wall(row, side):
     return middle - row["size"][0] / 2, middle, middle + row["size"][0] / 2
 
 
+def covers(row: dict, axis: int, along: float, up: float) -> bool:
+    return abs(row["origin"][axis] - along) <= row["size"][0] / 2 and abs(row["origin"][1] - up) <= row["size"][1] / 2
+
+
 class LogCourses(unittest.TestCase):
     def test_every_detail_level_of_a_log_fills_its_course(self):
         rule = log_houses.table()["log"]
@@ -171,10 +175,36 @@ class LogHouses(unittest.TestCase):
                     continue
                 front = min(way * row["origin"][axis] - row["size"][2] / 2 for row in inner)
                 proud = [row for row in rows if "/casing/" in row["key"] and log_houses.side_of(row) == side and way * row["origin"][axis] - row["size"][2] / 2 < front + 0.08]
-                for x, y in ((at - half + 0.05, head - 0.8), (at + half - 0.05, head - 0.8), (at, head - 0.15), (at, head + 0.1)):
-                    if not any(abs(row["origin"][2 - axis] - x) <= row["size"][0] / 2 and abs(row["origin"][1] - y) <= row["size"][1] / 2 for row in proud):
+                if lintel["part"] == "door":
+                    points = ((at - half + 0.05, head - 0.8), (at + half - 0.05, head - 0.8), (at, head - 0.15), (at, head + 0.1))
+                else:
+                    points = ((at - half + 0.22, head - 0.8), (at + half - 0.22, head - 0.8), (at, head - 0.22))
+                for x, y in points:
+                    if not any(covers(row, 2 - axis, x, y) for row in proud):
                         bare.append((design.split("-")[4], side, round(x, 2), round(y, 2)))
         self.assertEqual(bare[:8], [], len(bare))
+
+    def test_a_window_casing_is_a_narrow_frame_with_logs_under_its_sill_and_over_its_head(self):
+        wrong = []
+        for design in shipped_log_designs():
+            rows = made(design)["miniature_ground"]
+            for sill in (row for row in rows if row["part"] == "window" and row["key"].endswith("/sill") and not row["key"].endswith("/reveal-sill")):
+                side, home = log_houses.side_of(sill), sill["key"].rpartition("/")[0]
+                axis = 2 - log_houses.SIDES[side][0]
+                lintel = next(row for row in rows if row["key"] == home + "/lintel")
+                at, foot, head = sill["origin"][axis], sill["origin"][1] - sill["size"][1] / 2, lintel["origin"][1] + lintel["size"][1] / 2
+                casing = [row for row in rows if "/casing/" in row["key"] and log_houses.side_of(row) == side and abs(row["origin"][axis] - at) < sill["size"][0] / 2 + 0.4]
+                if not casing:
+                    continue
+                for row in casing:
+                    narrow = row["size"][0] if "/jamb-" in row["key"] else row["size"][1]
+                    if narrow > 0.16:
+                        wrong.append((design.split("-")[4], side, row["key"].rpartition("/")[2], round(narrow, 2)))
+                logs = [row for row in rows if "/inside/" in row["key"] and row["key"].startswith(side + "/")]
+                for y in (foot + 0.1, head - 0.1):
+                    if not any(covers(row, axis, at, y) for row in logs):
+                        wrong.append((design.split("-")[4], side, round(at, 2), round(y, 2)))
+        self.assertEqual(wrong[:8], [], len(wrong))
 
     def test_a_wall_between_two_rooms_of_a_log_house_is_logs_on_both_faces(self):
         bare = []
