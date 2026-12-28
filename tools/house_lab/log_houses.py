@@ -196,8 +196,8 @@ class Build:
     def spread(self, side: str) -> tuple[float, float]:
         axis = 0 if SIDES[side][0] == 2 else 1
         way = 1.0 if axis == 0 else -1.0
-        middles = [cell[axis] * 16.0 * way for cell in self.cells]
         half = 8.0 * self.size[axis]
+        middles = [cell[axis] * 2.0 * half * way for cell in self.cells]
         return min(middles) - half, max(middles) + half
 
     def ends_of(self, side: str) -> tuple[tuple[str, bool], tuple[str, bool]]:
@@ -482,7 +482,8 @@ class Build:
 
     def room_at(self, row: dict, side: str) -> str:
         x, z = row["origin"][0], row["origin"][2]
-        cell = min(self.cells, key=lambda offset: abs(offset[0] * 16.0 - x) + abs(offset[1] * 16.0 + z))
+        wide, deep = (16.0 * share for share in self.size)
+        cell = min(self.cells, key=lambda offset: abs(offset[0] * wide - x) + abs(offset[1] * deep + z))
         return list(self.crown["frames"])[self.cells.index(cell)]
 
 

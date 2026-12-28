@@ -23,6 +23,15 @@ def made(design):
     return json.loads((plot_houses.OUT / f"{design}.json").read_text(encoding="utf-8"))
 
 
+def shipped_log_designs():
+    return sorted(p.stem for p in plot_houses.OUT.glob("*.json") if log_houses.house_of(plots.Plot.read(p.stem)) in log_houses.houses())
+
+
+def along_wall(row, side):
+    middle = row["origin"][2 - log_houses.SIDES[side][0]]
+    return middle - row["size"][0] / 2, middle, middle + row["size"][0] / 2
+
+
 class LogCourses(unittest.TestCase):
     def test_every_detail_level_of_a_log_fills_its_course(self):
         rule = log_houses.table()["log"]
@@ -46,9 +55,9 @@ class LogHouses(unittest.TestCase):
             self.assertEqual(json.loads(json.dumps(plot_houses.built(design))), made(design), design)
 
     def test_every_shipped_design_of_a_log_house_is_what_its_name_builds(self):
-        shipped = [p.stem for p in plot_houses.OUT.glob("*.json") if log_houses.house_of(plots.Plot.read(p.stem)) in log_houses.houses()]
+        shipped = shipped_log_designs()
         self.assertTrue(set(DESIGNS) <= set(shipped))
-        stale = [name for name in sorted(shipped) if json.loads(json.dumps(plot_houses.built(name))) != made(name)]
+        stale = [name for name in shipped if json.loads(json.dumps(plot_houses.built(name))) != made(name)]
         self.assertEqual(stale, [])
 
     def test_a_house_that_is_not_in_the_table_is_refused_by_its_name(self):
@@ -83,6 +92,34 @@ class LogHouses(unittest.TestCase):
                              and abs(log["origin"][2 - axis] - along) <= log["size"][0] / 2]
                     for height in (h for h in (0.8, 1.7, 2.6) if h < panel["size"][1]):
                         self.assertTrue(any(abs(log["origin"][1] - foot - height) < 0.5 for log in inner), (design, panel["key"], height))
+
+    def test_no_log_runs_on_past_the_end_of_its_house(self):
+        over = []
+        for design in shipped_log_designs():
+            rows = made(design)["miniature_ground"]
+            walls = [row for row in rows if log_houses.side_of(row) and row["part"] in log_houses.PANELS]
+            for side, (axis, _way, _yaw) in log_houses.SIDES.items():
+                ends = [along_wall(row, side) for row in walls if log_houses.SIDES[log_houses.side_of(row)][0] == axis]
+                low, high = min(a for a, _m, _b in ends), max(b for _a, _m, b in ends)
+                for log in rows:
+                    if log["part"] == log_houses.LOG and log_houses.side_of({**log, "yaw": log["yaw"] % 180.0}) == log_houses.side_of({"yaw": log_houses.SIDES[side][2] % 180.0}) and log["key"].startswith(side + "/"):
+                        start, _middle, stop = along_wall(log, side)
+                        if start < low - 2.5 or stop > high + 2.5:
+                            over.append((design.split("-")[4], log["key"], round(start, 2), round(stop, 2), round(low, 2), round(high, 2)))
+        self.assertEqual(over[:8], [], len(over))
+
+    def test_every_wall_row_of_a_room_stands_before_that_room(self):
+        astray = []
+        for design in shipped_log_designs():
+            doc, plot = made(design), plots.Plot.read(design)
+            for offset, (room, sides) in zip(plot.offsets, doc["frames"].items(), strict=True):
+                for side, frame in sides.items():
+                    axis = 0 if log_houses.SIDES[side][0] == 2 else 1
+                    middle, half = offset[axis] * 16.0 * plot.size[axis] * (1.0 if axis == 0 else -1.0), 8.0 * plot.size[axis]
+                    for row in (doc["miniature_ground"][i] for i in frame["rows"]):
+                        if row["part"] == log_houses.LOG and abs(along_wall(row, side)[1] - middle) > half + 0.6:
+                            astray.append((design.split("-")[4], room, row["key"]))
+        self.assertEqual(astray[:8], [], len(astray))
 
     def test_every_inside_log_is_a_size_the_kit_has_a_log_for(self):
         low, high = json.loads((Path(__file__).resolve().parents[1] / "data/house_kit/parts.json").read_text(encoding="utf-8"))["pieces"][log_houses.LOG]["size"]
