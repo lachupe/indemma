@@ -67,17 +67,22 @@ def bounds(at, half):
     return at[0] - half, at[1] - half, at[0] + half, at[1] + half
 
 
+def beyond(cell, step, half, rooms):
+    """The `rooms` that hold the point just past the middle of a cell's side `step`."""
+    at = [middle + (half + SLACK) * way for middle, way in zip(cell, step, strict=True)]
+    return [r for r in rooms if all(abs(a - to) < size for a, to, size in zip(at, r.centre, r.half, strict=True))]
+
+
 def edges_of(cells, half, rooms):
-    """The straight edges round all the cells (their middles), each cell's sides with no cell beyond: those with one of `rooms` beyond, and
+    """The straight edges round all the cells (their middles), each cell's sides with no cell beyond: those with one of `rooms` beyond (beyond()), and
     those with rock."""
     lips, walls = [], []
     for x, y in sorted(cells):
         for dx, dy in SIDES.values():
             if (x + 2 * half * dx, y + 2 * half * dy) in cells:
                 continue
-            at = x + (half + SLACK) * dx, y + (half + SLACK) * dy
-            room = any(abs(at[0] - r.centre[0]) < r.half[0] and abs(at[1] - r.centre[1]) < r.half[1] for r in rooms)
-            (lips if room else walls).append((x + half * (dx - abs(dy)), y + half * (dy - abs(dx)), x + half * (dx + abs(dy)), y + half * (dy + abs(dx))))
+            side = (x + half * (dx - abs(dy)), y + half * (dy - abs(dx)), x + half * (dx + abs(dy)), y + half * (dy + abs(dx)))
+            (lips if beyond((x, y), (dx, dy), half, rooms) else walls).append(side)
     return tuple(lips), tuple(walls)
 
 
@@ -116,8 +121,12 @@ def chasm_of(rooms, lines, row):
             over = all(abs(at - to) < half + size - SLACK for at, to, size in zip((x, y), room.centre, room.half, strict=True))
             if over and -depth - LEVEL_HEIGHT < (room.storey - first.storey) * LEVEL_HEIGHT < 2 * LEVEL_HEIGHT:
                 raise ValueError("%s: room %s lies in it" % (name, key))
+    level = [r for r in rooms.values() if r.storey == first.storey]
+    unnamed = sorted({r.id for cell in cells for step in SIDES.values() for r in beyond(cell, step, half, level)} - set(beside))
+    if unnamed:
+        raise ValueError("%s: it borders %s too, which the row leaves out" % (name, ", ".join(unnamed)))
     made = Chasm(first.storey, float(np.mean([x for x, _y in cells])), float(np.mean([y for _x, y in cells])), first.floor, depth,
-                 tuple(bounds(at, half) for at in sorted(cells)), *edges_of(cells, half, [r for r in rooms.values() if r.storey == first.storey]),
+                 tuple(bounds(at, half) for at in sorted(cells)), *edges_of(cells, half, level),
                  tuple(join(room, side, half) for key, room in beside.items() for side in row["sides"][key]), half * (1.0 - PLAN_MOST))
     if made.run + made.rough >= half:
         raise ValueError("%s: %.2f deep leaves no bed in it" % (name, depth))

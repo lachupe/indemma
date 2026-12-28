@@ -427,7 +427,7 @@
       },
       "wide": 2,
       "depth": 14.0,
-      "why": "FEAT.776 (the user, 2026-12-26: \"Build what the room texts name but we don't have yet: ... the chasm (by 9459)\"); the words: 9459 \"the northern wall falls away, leaving a gaping precipice, and from far below, a faint sound of passing water is heard\"; 9458 \"Cold air consistently blasts from below the precipice, eventually brushing off the southern rock face\"; 9456 \"The natural stone twists and turns its way across the chasm\". West of 9456 lies a hidden way, so no drop is drawn there. Undo: drop this row."
+      "why": "FEAT.776 (the user, 2026-12-26: \"Build what the room texts name but we don't have yet: ... the chasm (by 9459)\"); the words: 9459 \"the northern wall falls away, leaving a gaping precipice, and from far below, a faint sound of passing water is heard\"; 9458 \"Cold air consistently blasts from below the precipice, eventually brushing off the southern rock face\"; 9456 \"The natural stone twists and turns its way across the chasm\". No drop on the other sides. Undo: drop this row."
     }
   ],
   "pits": {

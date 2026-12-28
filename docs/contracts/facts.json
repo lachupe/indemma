@@ -20834,6 +20834,7 @@
     "bake/cave_shell/mesh.py:massif",
     "bake/cave_shell/mesh.py:bed_mesh",
     "bake/cave_shell/mesh.py:floor_field",
+    "bake/cave_shell/surface.py:at",
     "bake/cave_shell/zones.py:floor_mask"
    ],
    "mirrors": [],

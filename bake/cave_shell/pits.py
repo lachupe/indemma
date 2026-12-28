@@ -9,6 +9,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from bake.cave_shell.space import PLAN_MOST, WALK_CLEAR
+from bake.shared.grid import LEVEL_HEIGHT
 from bake.shared.noise import value_noise
 
 STEEP = 0.27
@@ -83,7 +84,7 @@ class Pit(Sunk):
 
 def pits_of(rooms, lines, climbs, told):
     """The pits of the frame's `rooms` as `told` (room -> {at, radius, depth}). A pit and the walk round it lie inside its room's hollow and off
-    every walking line (`lines`: room -> its straight pieces), in a cave room without a way up or down (`climbs`)."""
+    every walking line (`lines`: room -> its straight pieces), in a cave room without a way up or down (`climbs`) and with no room under it."""
     out = []
     for key, row in sorted(told.items()):
         room = rooms.get(key)
@@ -100,6 +101,10 @@ def pits_of(rooms, lines, climbs, told):
             raise ValueError("pit in %s: with the walk round it, it leaves the room" % key)
         if any(pit.line_off(line) < WALK_CLEAR - SLACK for line in lines.get(key, ())):
             raise ValueError("pit in %s: it cuts the walk to a way" % key)
+        for other in rooms.values():
+            near = all(abs(at - to) < radius + half - SLACK for at, to, half in zip((pit.x, pit.y), other.centre, other.half, strict=True))
+            if near and -depth - pit.rough - LEVEL_HEIGHT < (other.storey - room.storey) * LEVEL_HEIGHT < 0.0:
+                raise ValueError("pit in %s: room %s lies under it" % (key, other.id))
         out.append(pit)
     return out
 
@@ -173,4 +178,15 @@ def in_black(f, v, tri):
     for pit in on(f):
         if pit.black:
             out |= ((pit.off(v[:, 0], -v[:, 2]) < pit.rough) & (v[:, 1] < pit.floor - pit.depth + pit.rough))[tri].all(axis=1)
+    return out
+
+
+def lit(f, x, y, h):
+    """The share of its own colour the rock keeps at plan points at height `h`: whole at a chasm's lip and gone where its black bed begins (in_black()),
+    so no edge shows between the two."""
+    out = np.ones(np.shape(x))
+    for pit in on(f):
+        if pit.black:
+            share = np.clip(1.0 - (pit.floor - h) / (pit.depth - pit.rough), 0.0, 1.0)
+            out = np.where(pit.off(x, y) < pit.rough, np.minimum(out, share), out)
     return out

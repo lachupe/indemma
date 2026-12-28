@@ -865,7 +865,7 @@ def load(frame: str, edges_path, map_path=None, pilot_path="data/cave_shell_pilo
 
 
 def lines_by_room(place):
-    """{room: the straight pieces ((x, y), (x, y)) of the walking lines through it}: its level ways, open or hidden, as the shell walks them."""
+    """{room: the straight pieces ((x, y), (x, y)) of the walking lines through it}: its level ways, as the shell walks them."""
     out = collections.defaultdict(list)
     for a, b, _way, path in place.links:
         for k in (a, b):

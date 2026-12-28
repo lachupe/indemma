@@ -7,6 +7,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.cave_shell import formations, mesh, pits, rooms, space, step, zones  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
+from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
 from tests.test_cave_shell import heights_over, place, room  # noqa: E402
 
 AT, RADIUS, DEPTH = (0.0, -3.9), 2.4, 3.0
@@ -29,7 +30,7 @@ def ground(f, x, y):
 
 
 def beneath(parts, x, y):
-    return [h for name in ("floor", "dark") if name in parts for h in heights_over(parts[name], x, y)]
+    return [h for name in ("floor", "end") if name in parts for h in heights_over(parts[name], x, y)]
 
 
 def holes_under_the_rock(f, parts):
@@ -54,10 +55,14 @@ def bed_over_the_floor(parts, steps=4):
     return out
 
 
-def lowest_open_edge(part):
-    v, tri = part[0], part[-1]
+def open_edges(part):
+    tri = part[-1]
     edges, count = np.unique(np.sort(np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]), axis=1), axis=0, return_counts=True)
-    return float(v[edges[count == 1], 1].min())
+    return edges[count == 1]
+
+
+def lowest_open_edge(part):
+    return float(part[0][open_edges(part), 1].min())
 
 
 class Pits(unittest.TestCase):
@@ -140,6 +145,17 @@ class Pits(unittest.TestCase):
             self.assertRaises(ValueError, dug, {"1": {**TOLD["1"], **changed}})
         self.assertRaises(ValueError, dug, TOLD, {"1"})
         self.assertEqual(dug({"77": TOLD["1"]}).pits, [])
+
+    def test_a_pit_over_another_room_is_refused(self):
+        p = dug()
+        for east, storeys, refused in ((10, 1, True), (10, 2, False), (12, 1, False)):
+            low = room(4, east, 10)
+            low.storey, low.floor = -storeys, -storeys * LEVEL_HEIGHT
+            told = {**p.rooms, "4": low}, rooms.lines_by_room(p), (), TOLD
+            if refused:
+                self.assertRaisesRegex(ValueError, "room 4 lies under it", pits.pits_of, *told)
+            else:
+                self.assertEqual(pits.pits_of(*told), p.pits)
 
 
 if __name__ == "__main__":

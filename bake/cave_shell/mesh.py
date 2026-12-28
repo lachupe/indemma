@@ -2001,6 +2001,7 @@ def plan_of(f):
 def build(f, seed=SEED):
     """{part: (points, normals, triangles)} of a storey. From above: floor, walls, rim, cap. From inside also: walls_high, ceiling, dark, and beside an open room
     the hill over them. Under the rock: bed.
+    A chasm's black bed lies with the ends of the walls (`end`), black from above and from inside alike.
     The hollow (floor, walls, walls_high, ceiling, dark) is closed (FIX.796 step 3, loose_edges()): the walls stand on the zero line of the
     ceiling's grid (outline.cells()), and the floor, the ceiling and the dark sheet are that grid's cells cut to the same line, their outer
     edge the walls' foot and head (hollow())."""
@@ -2031,7 +2032,7 @@ def build(f, seed=SEED):
     ceiling, sheet = (roof[0], roof[1][~in_dark]), (roof[0], roof[1][in_dark])
     black = pits.in_black(f, *ground)
     if black.any():
-        sheet = (np.concatenate([sheet[0], ground[0]]), np.concatenate([sheet[1], ground[1][black] + len(sheet[0])]))
+        end = (np.concatenate([end[0], ground[0]]), np.concatenate([end[1], ground[1][black] + len(end[0])]))
         ground = (ground[0], ground[1][~black])
     top, M, _floor, _ce = rock_top(f, CX, CY, CF, seed, floor, CE)
     built = in_built(f, CX, CY)

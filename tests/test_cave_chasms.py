@@ -5,10 +5,10 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.cave_shell import chasms, mesh, rooms, space, step, zones  # noqa: E402
+from bake.cave_shell import chasms, mesh, packing, pits, rooms, space, step, surface, zones  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
-from tests.test_cave_pits import bed_over_the_floor, holes_under_the_rock, lowest_open_edge  # noqa: E402
-from tests.test_cave_shell import place, room  # noqa: E402
+from tests.test_cave_pits import bed_over_the_floor, holes_under_the_rock, lowest_open_edge, open_edges  # noqa: E402
+from tests.test_cave_shell import heights_over, place, room  # noqa: E402
 
 DEPTH = 14.0
 TOLD = [{"sides": {"1": ["north"], "2": ["north"]}, "wide": 2, "depth": DEPTH}]
@@ -71,10 +71,39 @@ class Chasms(unittest.TestCase):
     def test_the_rock_stays_whole_and_the_bed_is_black(self):
         self.assertEqual([len(edges) for edges in mesh.loose_edges(self.field, self.parts)], [0, 0])
         deepest = {name: float(v[np.unique(tri)][:, 1].min()) for name, (v, _n, tri) in self.parts.items() if len(tri)}
-        self.assertLess(deepest["dark"], self.chasm.rough - DEPTH)
+        self.assertLess(deepest["end"], self.chasm.rough - DEPTH)
         v, _n, tri = self.parts["floor"]
         self.assertGreater(float(v[tri][:, :, 1].max(axis=1).min()), self.chasm.rough - DEPTH - 0.01)
         self.assertEqual(bed_over_the_floor(self.parts), [])
+
+    def test_the_map_camera_sees_black_down_there_and_no_bed_of_rock(self):
+        seen = [name for name in self.parts if packing.BATCHES[name] not in packing.INSIDE_ONLY]
+        black = looks = 0
+        for x0, y0, x1, y1 in self.chasm.cells:
+            for x in np.arange(x0 + 0.37, x1, 1.1):
+                for y in np.arange(y0 + 0.41, y1, 1.1):
+                    top = max(((h, name) for name in seen for h in heights_over(self.parts[name], x, y)), default=None)
+                    self.assertIsNotNone(top, (x, y))
+                    self.assertNotEqual(top[1], "bed", (x, y))
+                    black, looks = black + (top[1] == "end"), looks + 1
+        self.assertGreater(black, 0.4 * looks)
+
+    def test_the_sides_run_into_the_black_with_no_gap_and_no_edge(self):
+        black = self.parts["end"]
+        rim = black[0][np.unique(open_edges(black))]
+        held = {tuple(p) for name in ("floor", "walls") for p in np.round(self.parts[name][0][np.unique(self.parts[name][-1])], 3)}
+        self.assertEqual([tuple(p) for p in np.round(rim, 3) if tuple(p) not in held], [])
+        self.assertEqual(float(surface.at(self.field, rim).max()), 0.0)
+        x = np.linspace(self.place.rooms["1"].centre[0] - 3.0, self.place.rooms["2"].centre[0] + 3.0, 60)
+        y = np.full(60, self.lip)
+        self.assertGreater(float(pits.lit(self.field, x, y, ground(self.field, x, y)).min()), 0.9)
+
+    def test_a_storey_without_a_chasm_has_no_black_and_keeps_its_colours(self):
+        plain = StoreyField(beside([]), 0)
+        parts = mesh.build(plain)
+        self.assertNotIn("end", parts)
+        v = parts["floor"][0]
+        self.assertTrue((pits.lit(plain, v[:, 0], -v[:, 2], v[:, 1]) == 1.0).all())
 
     def test_the_rock_cut_away_beside_a_chasm_shows_its_bed_and_never_a_hole(self):
         self.assertEqual(holes_under_the_rock(self.field, self.parts), [])
@@ -92,7 +121,9 @@ class Chasms(unittest.TestCase):
                         {"sides": {"1": ["east"]}}):
             self.assertRaises(ValueError, beside, [{**TOLD[0], **changed}])
         self.assertRaises(ValueError, beside, TOLD, [room(5, 10, 11)])
-        self.assertRaises(ValueError, beside, TOLD, [room(5, 9, 11)], [*WAYS, ("5", "1")])
+        named = [{**TOLD[0], "sides": {**TOLD[0]["sides"], "5": ["east"]}}]
+        self.assertRaisesRegex(ValueError, "a way crosses its edge", beside, named, [room(5, 9, 11)], [*WAYS, ("5", "1")])
+        self.assertRaisesRegex(ValueError, "borders 5 too", beside, TOLD, [room(5, 12, 11)])
         self.assertEqual(beside([{**TOLD[0], "sides": {"77": ["north"]}}]).pits, [])
 
 
