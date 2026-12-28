@@ -28,12 +28,35 @@ func run() -> void:
 	else:
 		OS.unset_environment(key)
 	await _check_keys()
+	_check_failed_run()
 	end_test(1 if failed else 0)
 
 func _write_text(path: String, text: String) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string(text)
 	file.close()
+
+func _check_failed_run() -> void:
+	DirAccess.make_dir_recursive_absolute(test_path("run-cache"))
+	var folder: String = test_path("run-cache").path_join("key")
+	var done: Callable = func(at: String) -> bool: return FileAccess.file_exists(at.path_join("table.json"))
+	var failing: Callable = func(making: String) -> String:
+		_write_text(making.path_join("table.json"), "half")
+		return BakedFixture.python(BakedFixture.ROOMS_STEP, ["--in=" + ProjectSettings.globalize_path(test_path("no-such-map.json")),
+			"--out=" + ProjectSettings.globalize_path(making.path_join("out.json"))])
+	var good: Callable = func(making: String) -> String:
+		_write_text(making.path_join("table.json"), "whole")
+		return ""
+	var why: String = BakedFixture.cached(folder, done, failing)
+	check(why.contains("FileNotFoundError") and why.contains("no-such-map.json"), "a failed run tells Python's own error: %s" % why)
+	check(DirAccess.get_directories_at(test_path("run-cache")).is_empty(), "and nothing of it is kept")
+	check_eq(BakedFixture.cached(folder, done, good), "", "a later good run with the same key works")
+	check_eq(FileAccess.get_file_as_string(folder.path_join("table.json")), "whole", "and its output is what is kept")
+	DirAccess.remove_absolute(folder.path_join("table.json"))
+	_write_text(folder.path_join("left.txt"), "broken")
+	check_eq(BakedFixture.cached(folder, done, good), "", "a broken folder already in the cache is replaced")
+	var replaced: bool = done.call(folder)
+	check(replaced and not FileAccess.file_exists(folder.path_join("left.txt")), "by the good run's folder alone")
 
 func _check_keys() -> void:
 	var covered: Array[String] = BakedFixture.code_files().filter(func(path: String) -> bool: return path.begins_with("res://data/house_kit/plots/"))
