@@ -139,10 +139,11 @@ def growth_hands(rows, rooms, ids):
         rid = str(ids.get(key))
         if rid not in rooms or rooms[rid]["terrain"] not in OPEN or rooms[rid]["terrain"] == "SHALLOW":
             raise ValueError(f"growth needs a dry land room: {key}")
-        if (not isinstance(row, dict) or set(row) - {"trees", "under", "bare", "ground", "saplings", "reason", "request"}
+        if (not isinstance(row, dict) or set(row) - {"trees", "under", "bare", "ground", "lush", "saplings", "reason", "request"}
                 or not all(isinstance(row.get(k), str) and row[k].strip() for k in ("reason", "request"))
                 or not {"trees", "under", "bare", "ground", "saplings"}.intersection(row)
                 or ("ground" in row and row["ground"] not in cc.BASE_KINDS)
+                or ("lush" in row and (row["lush"] is not True or row.get("ground") not in ("tall_grass", "heath", "moss") or "bare" in row))
                 or ("trees" in row and row["trees"] not in tuple(TREE_STANDS))
                 or ("under" in row and row["under"] not in cc.SIZES)
                 or ("saplings" in row and (row["saplings"] is not True or "bare" in row))
@@ -525,7 +526,9 @@ def _grass_as_one(kind):
 
 
 def vote_weight(rec):
-    """How strongly a room's ground votes for its region: its reading's confidence, or cc.REGION_FILLED by its basis."""
+    """A lush stand outweighs two full readings. Other ground uses reading confidence or the fill weight."""
+    if rec.get("lush"):
+        return 2.5
     if rec.get("basis", "reading") == "reading":
         return float(rec.get("conf", PATCH_DEFAULT_CONF))
     return cc.REGION_FILLED.get(rec.get("basis"), 0.0)
@@ -749,6 +752,9 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
         ground = hands.get(rid, {}).get("ground")
         if ground:
             rec["base"] = [(ground, 1.0)]
+            if hands[rid].get("lush"):
+                rec["lush"] = True
+                rec["variant"] = cc.VARIANT_WILD
         if rec["base"] and rec["base"][0][0] in CROPS and rid in cell_of:
             rec["row"] = row_step(cell_of[rid], rooms[rid].get("lines", ()), rooms[rid].get("core"), rid)
     census["fields_by_line"] = sum(1 for rid, r in records.items() if "row" in r and rooms[rid].get("lines"))
