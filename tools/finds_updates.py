@@ -136,6 +136,15 @@ def room_text(current, entry: dict) -> dict:
     return out
 
 
+def room_place(items: list, tag: str) -> int:
+    """Where a room without a line `tag` gets it: MMapper's order (docs/current/map-seed.md)."""
+    after = {"name": ("id",), "area": ("id", "name", "fingerprint")}.get(tag)
+    if after:
+        return max((at + 1 for at, (have, _) in enumerate(items) if have in after), default=0)
+    before = ("coord", "mobflag", "loadflag", "exit", "description", "contents", "note") if tag == "terrain" else ("contents", "note")
+    return next((at for at, (have, _) in enumerate(items) if have in before), len(items))
+
+
 def apply_rooms(results: list[dict], root: Path, write: bool) -> tuple[list[str], list[dict]]:
     """(lines saying what changes, the results the seed can hold)."""
     folder = root / STORES["rooms"][0]
@@ -152,8 +161,8 @@ def apply_rooms(results: list[dict], root: Path, write: bool) -> tuple[list[str]
         if not changed:
             continue
         room.items = [(tag, changed.pop(tag)) if tag in changed else (tag, value) for tag, value in room.items]
-        if changed:
-            lines.append(f"rooms {result['key']}: NOT WRITTEN: {', '.join(changed)}; the seed's room has no such line, add it by hand")
+        for tag, text in changed.items():
+            room.items.insert(room_place(room.items, tag), (tag, text))
         lines.append(f"rooms {result['key']}: changed " + ", ".join(tag for tag in ROOM_FIELDS if room.first(tag) != current.get(tag)))
     if write and lines:
         map_seed.write(folder, seed)

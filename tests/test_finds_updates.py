@@ -188,6 +188,15 @@ class Rooms(unittest.TestCase):
             "description": "The lowest level of the city begins here, where the houses give way to business."}))
         self.assertEqual((rows, same), ([], [f"{1:032x}"]))
 
+    def test_a_line_the_room_lacks_is_added_in_its_place(self):
+        bare = ROOM.replace("area the Blue Mountains\n", "").replace("terrain CITY\n", "").replace("name Kizdin Crafts\n", "")
+        bare = bare[:bare.index("description")]
+        (self.seed / "rooms/000.txt").write_text(bare)
+        _, _, _, taken = self.take(update(1, "rooms", "mume:77", {
+            "name": "Kizdin Crafts", "area": "the Blue Mountains", "terrain": "CITY", "exits": {},
+            "description": "The lowest level of the city begins here,\nwhere the houses give way to business."}))
+        self.assertEqual(((self.seed / "rooms/000.txt").read_text(), len(taken)), (ROOM, 1))
+
     def test_a_room_the_map_lacks_is_shown_and_never_written(self):
         rows, _, lines, taken = self.take(update(1, "rooms", "mume:9", {"name": "New", "exits": {"n": 77}}))
         self.assertEqual((rows[0]["state"], rows[0]["entry"]["exits"], taken), ("new key", {"n": 77}, []))

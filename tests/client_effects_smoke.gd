@@ -399,10 +399,20 @@ func tool_rows() -> Dictionary[String, Array]:
 			{"line": "#drive", "holds": func() -> bool: return said == [GameHands.ABOUT]}],
 		"loadmap": [{"line": "#loadmap %s" % ROOT, "bad": true, "holds": func() -> bool: return picked.is_empty()},
 			{"line": "#loadmap res://data/map", "holds": func() -> bool: return picked == ["res://data/map"]}],
-		"collect": [{"line": "#collect on", "before": func() -> void: app.collector.set_mode(Collector.DISABLED, false),
-			"holds": func() -> bool: return app.collector.active()},
+		"collect": [{"line": "#collect on", "before": func() -> void: consent(false),
+			"holds": func() -> bool: return not app.collector.active() and not capture_of().enabled and not app.session_controller.changed_rooms.allowed},
+			{"line": "#collect on", "before": func() -> void:
+				consent(true)
+				app.collector.set_mode(Collector.DISABLED, false),
+			"holds": func() -> bool: return app.collector.active() and app.session_controller.changed_rooms.allowed},
 			{"line": "#collect off", "holds": func() -> bool: return not app.collector.active()}],
 	}
+
+func consent(given: bool) -> void:
+	(app.find_children("*", "FindsShare", true, false)[0] as FindsShare).consent_changed.emit(given)
+
+func capture_of() -> LiveCapture:
+	return app.find_children("*", "LiveCapture", true, false)[0]
 
 func place_rows() -> Dictionary[String, Array]:
 	return {

@@ -52,7 +52,7 @@ const PICTURE_CHOICES: Array[Array] = [["Ask each time", PICTURE_ASK], ["Always 
 signal consent_changed(given: bool)
 
 ## The version of the program's words a player agreed to (`terms` in install.cfg); an older one is asked again, once.
-const TERMS: int = 2
+const TERMS: int = 3
 
 var ctx: Contexts
 var root: String = ROOT
@@ -220,6 +220,9 @@ func set_joined(join: bool) -> void:
 	wait = SOON
 	save_config()
 	if not join:
+		asking.clear()
+		picture_dialog.hide()
+		IoQueue.flush_shared()
 		leave(PackedStringArray(outbox()), {})
 		leave(PackedStringArray(pictures()), {})
 	consent_changed.emit(join)
@@ -358,6 +361,9 @@ func finish_entry(entry: Dictionary) -> void:
 		picture = RequestPicture.encode(entry["image"]) if entry["image"] != null else {}
 	entry["done"] = true
 	entry["image"] = null
+	if not enabled:
+		entry["message"] = "mapedit request %s not sent: you left the data collection program." % str(entry["request"]["request_id"])
+		return
 	if not picture.is_empty() and not (entry.get("camera", {}) as Dictionary).is_empty():
 		picture["camera"] = entry["camera"]
 	var answer: Dictionary = file_request(entry["request"], picture)
@@ -598,11 +604,16 @@ func _post(kind: String, path: String, body: Dictionary, headers: PackedStringAr
 		"the request could not be started on this computer")
 
 func _request(url: String, headers: PackedStringArray, method: HTTPClient.Method, bytes: PackedByteArray, failure: String) -> void:
+	var reporting: bool = not outbox("reports").is_empty()
 	var parts: PackedStringArray = HttpsDialer.split_url(url)
 	var error: Error = ERR_INVALID_PARAMETER
 	if not parts.is_empty():
 		var route: HttpsDialer.Route = await dialer.dial(parts[0], parts[1], parts[2].to_int(), Time.get_ticks_msec() + DIAL_MS)
 		if not is_inside_tree():
+			return
+		if not enabled and not reporting:
+			busy = ""
+			batch.clear()
 			return
 		headers.append(route.host_header())
 		if route.tls != null:

@@ -1086,6 +1086,6 @@ func command(text: String) -> String:
 func report() -> String:
 	var state: String = "on (%s), %d waiting" % [pill_text(), queue.size()] if active() else "off"
 	if not allowed:
-		state = "off until you join the data collection program (Settings, Data and logs)"
+		state = "off until you join the data collection program (Settings, Profiles & Data)"
 	return "Collecting is %s: %d looks sent this session; filed %d exits, %d objects, %d items, %d mobs." % [
 		state, sent, filed["exit"], filed["object"], filed["item"], filed["mob"]]

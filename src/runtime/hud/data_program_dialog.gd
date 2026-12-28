@@ -12,7 +12,7 @@ const ICONS: String = ("The two icons\n" +
 	"Example: it sends \"examine chest\". It never looks at players, and it waits during fights and while an enemy player is near.")
 const SENT: String = ("What is sent\n" +
 	"  • What you learn as you play: descriptions of creatures, items and exits, with the number of the room and the day, " +
-	"without your character's name. Example: \"A little dog is less than two feet in length…\", seen in room 643920.\n" +
+	"without your character's name, with Indemma's version and the time. Example: \"A little dog is less than two feet in length…\", seen in room 643920.\n" +
 	"  • Rooms you walk through whose name, description, area or terrain differ from our map, or that our map lacks, with " +
 	"the exits you saw there. Example: room 643920 is now called \"A Burnt Yard\".\n" +
 	"  • Requests you write with #createticket: your words, the rooms, your character's name, Indemma's version and your " +
@@ -23,7 +23,8 @@ const SENT: String = ("What is sent\n" +
 	"folder or address of your computer.\n" +
 	"  • A performance report, only when you choose Send report. It asks each time and works without joining.")
 const WHERE: String = ("Where it goes, and who can read it\n" +
-	"  • It goes to the Indemma project's server, which runs at Cloudflare, under a random number for this installation.\n" +
+	"  • It goes to the Indemma project's server, which runs at Cloudflare, under a random number for this installation. " +
+	"To stop abuse the server keeps a scrambled form of your internet address for about two days.\n" +
 	"  • The project then keeps it on its own computers, with no time limit.\n" +
 	"  • Accepted requests become public tickets at github.com/lachupe/indemma: your words, the rooms, a short form of the " +
 	"random number and a written description of your picture. The picture itself, your character's name and your contact " +
@@ -32,9 +33,11 @@ const WHERE: String = ("Where it goes, and who can read it\n" +
 	"  • What you learned about creatures, items, exits and rooms is checked and can become part of the game for everyone.")
 const WHEN: String = ("When\n" +
 	"Nothing in this list is sent before you join, except a performance report you confirm yourself. You can leave at any time " +
-	"in Settings › Data and logs: both icons stop, and what still waits to be sent is deleted. What was sent stays with the " +
+	"in Settings › Profiles & Data: both icons stop, and what still waits to be sent is deleted. The logs on your computer stay until you delete them. What was sent stays with the " +
 	"project; ask us with a request to delete it. A public ticket may stay in the history of the project's pages.")
 const PRIVATE: String = ("What stays private\n" +
+	"Kept only on your computer, also without joining: what you looked at yourself, the races of players you met, rooms " +
+	"our map lacks, and the game's own log of errors.\n" +
 	"Never sent: your password, your log, the players you met, and what you say or hear, unless it shows in a picture you allowed.")
 ## The page's parts in reading order, each a heading and its words; the guide shows the same.
 const PARTS: Array[String] = [ICONS, SENT, WHERE, WHEN, PRIVATE]

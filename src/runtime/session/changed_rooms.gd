@@ -8,10 +8,11 @@ const TERRAINS: Dictionary[String, String] = {"building": "INDOORS", "shallows":
 const KNOWN_TERRAINS: PackedStringArray = ["INDOORS", "CITY", "FIELD", "FOREST", "HILLS", "MOUNTAINS", "SHALLOW", "WATER",
 	"RAPIDS", "UNDERWATER", "ROAD", "BRUSH", "TUNNEL", "CAVERN"]
 const MARKS: Dictionary[String, String] = {"’": "'", "‘": "'", "`": "'", "“": "\"", "”": "\"", "–": "-", "—": "-", "…": "...",
+	"\u00a0": " ", "\u0300": "", "\u0301": "", "\u0302": "", "\u0303": "", "\u0304": "", "\u0308": "", "\u030a": "", "\u0327": "",
 	"æ": "ae", "Æ": "Ae", "œ": "oe", "Œ": "Oe", "ß": "ss", "ð": "d", "Ð": "D", "þ": "th", "Þ": "Th", "ø": "o", "Ø": "O",
 	"ŷ": "y", "ā": "a", "ē": "e", "ī": "i", "ō": "o", "ū": "u", "Ā": "A", "Ē": "E", "Ī": "I", "Ō": "O", "Ū": "U"}
 
-var allowed: bool = true
+var allowed: bool = false
 var catalogue: Callable = Callable()
 var _seen: Dictionary[int, int] = {}
 var _seen_in: RoomTable = null
@@ -50,17 +51,18 @@ func compare(table: RoomTable, payload: Dictionary) -> void:
 	_seen[server] = said.hash()
 	var id: String = table.by_server(str(server))
 	var found: Dictionary = {}
+	var changed_any: bool = false
 	for field: String in said:
 		var held: String = "" if id.is_empty() else (table.name_of(id) if field == "name" else table.field(id, field))
-		if not said[field].is_empty() and not same(said[field], held):
-			found[field] = said[field]
+		var differs: bool = not said[field].is_empty() and not same(said[field], held)
+		found[field] = said[field] if differs else ""
+		changed_any = changed_any or differs
 	var key: String = "mume:%d" % server
 	var kept: Dictionary = entries.get(key, {}).duplicate()
 	kept.erase("exits")
-	if found.is_empty() or kept == found:
+	if not changed_any or kept == found:
 		return
-	if id.is_empty():
-		found["exits"] = ways_of(payload)
+	found["exits"] = ways_of(payload) if id.is_empty() else {}
 	entries[key] = found
 	touch(key)
 
@@ -87,10 +89,10 @@ static func same(one: String, other: String) -> bool:
 	return one == other or folded(one) == folded(other)
 
 static func folded(text: String) -> String:
-	var out: String = " ".join(text.split("\n", false)).replace("\t", " ")
-	out = " ".join(out.split(" ", false))
+	var out: String = text.replace("\n", " ").replace("\t", " ")
 	for mark: String in MARKS:
 		out = out.replace(mark, MARKS[mark])
+	out = " ".join(out.split(" ", false))
 	for letter: String in TellEcho.PLAIN_LETTERS:
 		var plain: String = TellEcho.PLAIN_LETTERS[letter]
 		out = out.replace(letter, plain).replace(letter.to_upper(), plain.to_upper())
