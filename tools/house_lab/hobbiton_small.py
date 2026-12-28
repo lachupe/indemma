@@ -79,9 +79,10 @@ LANES = {
     "twofoot": ([ROW_MIDDLE, (-4.05, 3.1), (-3.85, 2.3), (-3.95, 1.55)], 0.2),
     "gamgee": ([ROW_FAR, (-5.95, 3.2), (-5.8, 2.4), (-5.55, 1.7)], 0.2),
     "west": ([CREST_TURN, (-0.8, -2.15), (DESERTED[0] + 0.55, DESERTED[1])], 0.3),
-    "east": ([OVERHILL_EAST, (2.8, -2.05), (GREEN_HOME[0] - 0.55, GREEN_HOME[1])], 0.3),
+    "east": ([OVERHILL_EAST, (2.8, -1.45), (GREEN_HOME[0] - 0.5, GREEN_HOME[1] + 0.5)], 0.3),
+    "sealed": ([(1.6, 1.72), (2.55, 2.75), (PURPLE[0] - 0.1, PURPLE[1] + 0.75)], 0.22),
     "society": ([OVERHILL_EAST, (2.3, -2.8), (SOCIETY[0], SOCIETY[1] + 0.3)], 0.3),
-    "summit": ([CREST_TURN, (0.95, -1.35), (1.25, -0.2), (1.05, 0.95), (0.45, 1.75), (-0.1, 1.85), BAG_END_GATE], 0.3),
+    "summit": ([CREST_TURN, (0.7, -1.35), (0.75, -0.25), (0.85, 0.9), (0.4, 1.75), (-0.1, 1.85), BAG_END_GATE], 0.3),
 }
 
 ROW_Z = 2.95
@@ -95,15 +96,15 @@ HOMES = (
     ("row-middle", (-2.6, ROW_Z + 0.1), (0.0, 1.0), 0.72, 0.43, BROWN_DOOR, (-0.31,), "home"),
     ("row-6", (-1.65, ROW_Z + 0.05), (0.0, 1.0), 0.64, 0.39, FADED_DOOR, (0.3,), "home"),
     ("bag-end", (-0.5, 1.05), (0.0, 1.0), 1.55, 0.66, GREEN_DOOR, (-0.36, -0.2, 0.25, 0.38), "bag-end"),
-    ("sealed", (PURPLE[0] + 0.45, PURPLE[1] + 0.2), (-1.0, 0.0), 0.85, 0.46, PURPLE_DOOR, (0.3,), "sealed"),
-    ("green-home", (GREEN_HOME[0], GREEN_HOME[1]), (-1.0, 0.0), 0.9, 0.48, BRIGHT_DOOR, (0.27,), "large-window"),
+    ("sealed", (PURPLE[0] + 0.45, PURPLE[1] + 0.2), (-0.6, 0.8), 0.8, 0.39, PURPLE_DOOR, (0.3,), "sealed"),
+    ("green-home", (GREEN_HOME[0], GREEN_HOME[1]), (-0.6, 0.8), 0.85, 0.4, BRIGHT_DOOR, (0.27,), "large-window"),
     ("deserted", (DESERTED[0], DESERTED[1]), (1.0, 0.0), 0.75, 0.4, FADED_DOOR, (-0.3, 0.3), "worn"),
     ("society", (SOCIETY[0] + 0.1, SOCIETY[1] - 0.2), (0.0, 1.0), 1.4, 0.45, BROWN_DOOR, (-0.34, 0.2, 0.36), "home"),
     ("overhill-west", (-1.3, -3.55), (1.0, 0.0), 0.62, 0.38, BROWN_DOOR, (0.3,), "home"),
     ("overhill-mid", (-1.45, -4.4), (1.0, 0.0), 0.66, 0.4, GREEN_DOOR, (-0.3,), "home"),
     ("overhill-north", (-1.35, -5.25), (1.0, 0.0), 0.6, 0.37, BLUE_DOOR, (0.3,), "home"),
-    ("overhill-far", (1.3, -5.25), (-1.0, 0.0), 0.62, 0.38, YELLOW_DOOR, (0.3,), "home"),
-    ("overhill-low", (1.35, -4.35), (-1.0, 0.0), 0.66, 0.4, BROWN_DOOR, (-0.3,), "home"),
+    ("overhill-far", (1.4, -5.35), (-0.8, 0.6), 0.62, 0.38, YELLOW_DOOR, (0.3,), "home"),
+    ("overhill-low", (1.35, -4.2), (-0.8, 0.6), 0.66, 0.4, BROWN_DOOR, (-0.3,), "home"),
 )
 FORGE_HOUSE = (FORGE[0] + 0.05, FORGE[1] - 0.6, FORGE[0] + 1.15, FORGE[1] + 0.35)
 GRANGE_HOUSE = (GRANGE[0] - 0.55, GRANGE[1] - 0.5, GRANGE[0] + 0.45, GRANGE[1] + 0.5)
@@ -113,11 +114,9 @@ BANKS = (
     ((-2.55, 0.1), (1.9, 2.1), 1.45, 4),
     ((1.1, -0.9), (1.5, 1.6), 1.1, 2),
     ((-2.15, -4.4), (0.95, 1.7), 0.55, 2),
-    ((2.15, -4.8), (0.95, 1.3), 0.5, 2),
-    ((5.0, -2.0), (0.95, 1.1), 0.6, 2),
-    ((5.35, 2.2), (0.9, 1.0), 0.55, 2),
 )
 FRONT_FLAT, FRONT_RISE = 0.17, 0.22
+LONE = ("sealed", "green-home", "overhill-far", "overhill-low")
 
 
 def smooth(t: float) -> float:
@@ -173,11 +172,13 @@ def height(x: float, z: float) -> float:
         side = 1.0 - smooth((across - wide / 2) / 0.6)
         court = side * (1.0 - smooth((-back - 0.05) / 0.45)) * (1.0 - smooth((back - FRONT_FLAT) / FRONT_RISE))
         high += (sill - high) * court
-        dome = max(0.0, 1.0 - (across / (wide / 2 + 0.55)) ** 2) ** 0.6
-        cover = sill + (tall + 0.08) * dome * (1.0 - smooth((back - 0.55) / 0.9))
+        lone = row[0] in LONE
+        dome = max(0.0, 1.0 - (across / (wide / 2 + 0.55)) ** 2) ** (1.3 if lone else 0.6)
+        cover = sill + (tall + (0.02 if lone else 0.08)) * dome * (1.0 - smooth((back - (0.3 if lone else 0.55)) / (1.2 if lone else 0.9)))
         raised = smooth((back - FRONT_FLAT) / FRONT_RISE)
         high += max(0.0, cover - high) * raised * smooth(way_reach(x, z) / 0.3) * smooth(keep(x, z) / 0.8)
-    return high - 0.015 + 0.03 * smooth(keep(x, z) / 0.9)
+    ragged = 0.009 * small_ground.wander(2.6 * x, 2.6 * z) * (1.0 - smooth(keep(x, z) / 2.2))
+    return high - 0.02 + 0.035 * smooth(keep(x, z) / 1.5) + ragged
 
 
 def laid(x: float, z: float, level: int) -> float:
@@ -221,12 +222,15 @@ def ground_tone(patch: np.ndarray, x: float, z: float) -> np.ndarray:
     rise = smooth(land_form(x, z) / 1.6)
     drift = max(-1.0, min(1.0, small_ground.wander(0.8 * x, 0.8 * z)))
     green = (GRASS * (1.0 - rise) + TURF_LIGHT * rise) * (1.0 + 0.09 * drift) + (GRASS_DEEP - GRASS) * 0.5 * max(0.0, small_ground.wander(2.3 * z, 2.3 * x))
-    colour = land + (green - land) * inner * (0.6 + 0.3 * rise)
-    worn = 0.55 * smooth((0.22 - way_reach(x, z) + 0.07 * small_ground.wander(3.1 * x, 3.1 * z)) / 0.24)
+    colour = land + (green - land) * inner * (0.15 + 0.75 * rise)
+    flat = 1.0 - smooth(land_form(x, z) / 0.5)
+    colour = colour * (1.0 - flat * np.array([0.04, 0.045, 0.09])) * (1.0 + 0.06 * flat * small_ground.wander(5.3 * x, 5.3 * z))
+    worn = 0.0
     for row in HOMES:
         at, facing = row[1], row[2]
         near = math.hypot(x - at[0] - facing[0] * 0.14, z - at[1] - facing[1] * 0.14)
-        worn = max(worn, 0.7 * smooth((0.42 - near) / 0.26))
+        before = smooth(((x - at[0]) * facing[0] + (z - at[1]) * facing[1]) / 0.12)
+        worn = max(worn, 0.7 * smooth((0.42 - near) / 0.26) * before)
     return colour + (EARTH * 1.12 - colour) * worn * inner
 
 
@@ -275,9 +279,11 @@ def strip(builder, line: list, wide: float, tone: np.ndarray, level: int, ground
     for i, spot in enumerate(spots):
         way = spots[min(i + 1, len(spots) - 1)] - spots[max(i - 1, 0)]
         side = np.array([-way[1], way[0]]) / np.linalg.norm(way)
+        near, far = (height(float(x), float(z)) for x, z in (spot - side * 0.2, spot + side * 0.2))
+        narrow = wide * (1.0 - 0.3 * smooth(land_form(float(spot[0]), float(spot[1])) / 0.8)) / math.hypot(1.0, (far - near) / 0.4)
         row = []
         for u in across:
-            x, z = (float(v) for v in spot + side * u * wide)
+            x, z = (float(v) for v in spot + side * u * narrow)
             colour = tone * (1.0 + 0.06 * small_ground.wander(4.0 * x, 4.0 * z))
             if ground is not None:
                 under = ground(x, z)
@@ -285,7 +291,8 @@ def strip(builder, line: list, wide: float, tone: np.ndarray, level: int, ground
                 if level:
                     shown = smooth(keep(x, z) / 1.2) * 0.85
                 colour = under + (colour - under) * shown
-            y = laid(x, z, level) + (lift, 0.08, 0.14)[level] * (1.0 if abs(u) < 0.5 or level else 0.35)
+            out = smooth(keep(x, z) / 1.2)
+            y = laid(x, z, level) + (lift, 0.08, 0.14)[level] * (1.0 if abs(u) < 0.5 or level else 0.35) * out - 0.008 * (1.0 - out)
             row.append((np.array([x, y, z]), np.clip(colour, 0.0, 1.0), slope(x, z)))
         rows.append(row)
     draped(builder, bridged(rows, level))
@@ -419,7 +426,7 @@ def smial(builder, index: int, level: int, tone) -> None:
 def chimneys(builder, level: int) -> None:
     for row in HOMES:
         name, at, facing, wide = row[:4]
-        if name not in ("gamgee", "twofoot", "bag-end", "society", "row-end", "row-far", "row-middle", "overhill-mid", "green-home"):
+        if name not in ("gamgee", "twofoot", "bag-end", "society", "row-end", "row-far", "row-middle", "overhill-mid", "green-home", "sealed", "overhill-far", "overhill-low"):
             continue
         x, z = at[0] - facing[0] * 0.55 + facing[1] * wide * 0.28, at[1] - facing[1] * 0.55 - facing[0] * wide * 0.28
         low = laid(x, z, level)
@@ -654,10 +661,10 @@ def gardens(builder, level: int) -> None:
     flowers(builder, (GREEN_HOME[0] - 0.35, GREEN_HOME[1] - 0.6), (0.25, 0.2), (16, 4)[level], "green-home-2")
     for k, (x, z) in enumerate(((0.52, 6.6), (-0.55, 6.7), (0.55, 4.9), (-0.52, 5.2), (0.6, 5.8), (-0.55, 4.65))):
         flowers(builder, (x, z), (0.18, 0.4), (10, 2)[level], f"road|{k}")
-    patch_of(builder, (PURPLE[0] + 0.1, PURPLE[1] + 0.2), (0.3, 0.45), MUD, 11, rng)
+    patch_of(builder, (PURPLE[0] + 0.1, PURPLE[1] + 0.65), (0.4, 0.3), MUD, 11, rng)
     if level:
         return
-    flowers(builder, (PURPLE[0] + 0.1, PURPLE[1] + 0.85), (0.25, 0.14), 12, "trampled", 0.022)
+    flowers(builder, (PURPLE[0] + 0.35, PURPLE[1] + 1.0), (0.25, 0.14), 12, "trampled", 0.022)
 
 
 def hedges(builder, level: int) -> None:
@@ -679,7 +686,7 @@ ELMS = (
     ("field-1", 5.2, 5.2, 0.55, 1.35), ("field-2", -5.6, 5.3, 0.55, 1.3), ("field-3", -4.3, 5.7, 0.45, 1.05), ("north-1", -4.4, -4.2, 0.65, 1.5), ("north-2", 4.3, -4.9, 0.55, 1.3),
     ("north-3", -3.5, -5.0, 0.45, 1.05), ("east-1", 6.0, 1.0, 0.45, 1.1),
 )
-FRUIT = ((-2.55, -1.15), (-3.45, -1.45), (-1.7, -1.45), (-4.6, -1.35), (-5.75, -0.75), (-3.0, -2.0), (0.55, 0.35), (-3.9, -2.1), (0.45, -0.85), (-5.1, -1.8),
+FRUIT = ((-2.55, -1.15), (-3.45, -1.45), (-1.7, -1.45), (-4.6, -1.35), (-5.75, -0.75), (-3.0, -2.0), (1.4, 0.35), (-3.9, -2.1), (1.3, -0.85), (-5.1, -1.8),
          (-1.0, -0.95), (-2.2, -0.45), (1.95, 0.15), (-0.2, -1.65))
 
 
@@ -691,6 +698,24 @@ def cone(builder, x: float, z: float, radius: float, foot: float, tip: float, to
         face(builder, [a, b, apex], tone, (a + b) / 2 - np.array([x, low + foot, z]))
 
 
+def soften(builder, first: int, heart: tuple) -> None:
+    centre = np.array([-heart[0], heart[1], -heart[2]])
+    for base in range(first, len(builder.verts), 3):
+        corners = [np.array(builder.verts[base + k]) for k in range(3)]
+        flat = np.cross(corners[1] - corners[0], corners[2] - corners[0])
+        flat /= np.linalg.norm(flat)
+        if flat @ np.array(builder.norms[base]) < 0.0:
+            flat = -flat
+        for k, corner in enumerate(corners):
+            if builder.cols[base + k][1] <= builder.cols[base + k][0]:
+                continue
+            outward = (corner - centre) / max(float(np.linalg.norm(corner - centre)), 1e-9)
+            way = 0.3 * np.array(builder.norms[base + k]) + 0.7 * outward
+            way /= np.linalg.norm(way)
+            way += flat * max(0.0, 0.3 - float(way @ flat))
+            builder.norms[base + k] = tuple(float(v) for v in way / np.linalg.norm(way))
+
+
 def trees(builder, level: int) -> None:
     if level == 2:
         for _, x, z, radius, high in ELMS[:1] + ELMS[4:10]:
@@ -700,11 +725,15 @@ def trees(builder, level: int) -> None:
         return
     for name, x, z, radius, high in ELMS:
         low = laid(x, z, level)
+        first = len(builder.verts)
         small_greenery.elm(builder, (x, low - 0.05, z), low + high * 0.36, low + high, radius, 0.13 if name == "bag-end" else 0.06, BARK, LEAF, level,
                            "hobbiton|" + name, 5 if name == "bag-end" else 3)
+        soften(builder, first, (x, low + high * 0.64, z))
     for k, (x, z) in enumerate(FRUIT):
         low = laid(x, z, level)
+        first = len(builder.verts)
         small_greenery.elm(builder, (x, low - 0.05, z), low + 0.18, low + 0.55, 0.24, 0.035, BARK, FRUIT_LEAF, level + 1, f"hobbiton|fruit|{k}", 3)
+        soften(builder, first, (x, low + 0.36, z))
 
 
 def far_homes(builder) -> None:
