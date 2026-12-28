@@ -557,7 +557,7 @@
     "res://assets/house_parts/orc_camp/bay-stone-slit.glb": ["wall",[-2.0,0.0,-0.6],[4.0,4.15,0.6],"249684c8e482d6d3"],
     "res://assets/house_parts/orc_camp/bay-watch.glb": ["wall",[-2.0,0.0,-0.531],[4.0,4.15,0.4783],"6420512c680132ef"],
     "res://assets/house_parts/orc_camp/bay-watch-half.glb": ["wall",[-1.0,0.0,-0.5311],[2.0,4.15,0.4803],"6b468eeb48d1facb"],
-    "res://assets/house_parts/orc_camp/camp-gate-frame.glb": ["block",[-4.135,0.0,-0.6288],[8.335,5.9328,1.7156],"9e6c30180a14b8cc"],
+    "res://assets/house_parts/orc_camp/camp-gate-frame.glb": ["arch",[-4.135,0.0,-0.6288],[8.335,5.9328,1.7156],"9e6c30180a14b8cc"],
     "res://assets/house_parts/orc_camp/camp-gate-leaf.glb": ["door_leaf",[0.0137,0.03,-0.168],[2.2563,5.2038,0.7194],"c767006d4fe52f03"],
     "res://assets/house_parts/orc_camp/camp-gate-pillar-left.glb": ["post",[-1.35,0.0,-1.2],[2.7,9.1802,2.3932],"19f256b2ba4bd547"],
     "res://assets/house_parts/orc_camp/camp-gate-pillar-right.glb": ["post",[-1.35,0.0,-1.2],[2.7,8.5385,2.55],"9ab190f469946c81"],

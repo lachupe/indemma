@@ -2924,10 +2924,6 @@
 			"dead_trees": 0.0,
 			"gloom": 0.5,
 			"ground_color": "463a2c",
-			"hand": [
-				{"anchor": "floor", "at": [-4.6, -3.9], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"mostly barren, save for a few burnt stumps and chopped up roots\". Undo: drop this line", "facing": 50.0, "height": 0.5, "pieces": ["made_roots_tangled"], "prop": "roots", "tint": "#3b3532"},
-				{"anchor": "floor", "at": [5.1, -5.2], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"mostly barren, save for a few burnt stumps and chopped up roots\". Undo: drop this line", "facing": 190.0, "height": 0.6, "pieces": ["made_roots_tangled"], "prop": "roots", "tint": "#3b3532"}
-			],
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"mostly barren, save for a few burnt stumps and chopped up roots\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
 			"road_style": "dirt",
 			"suppress": ["palisade"]
@@ -6179,10 +6175,6 @@
 			"dead_trees": 0.0,
 			"gloom": 0.5,
 			"ground_color": "2a2521",
-			"hand": [
-				{"anchor": "floor", "at": [-6.1, 4.6], "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"a broad, grim gate, consisting of two spiked metal wings\"; a camp of this kind marks its gate. Undo: drop this line", "facing": 8.0, "height": 5.2, "pieces": ["orc_skull_pole"], "prop": "bones", "tint": "none"},
-				{"anchor": "floor", "at": [6.3, 5.4], "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"a broad, grim gate, consisting of two spiked metal wings\"; a camp of this kind marks its gate. Undo: drop this line", "facing": -12.0, "height": 4.6, "pieces": ["orc_skull_pole"], "prop": "bones", "tint": "none"}
-			],
 			"local": {"at": [512.0, -174.0, 0.0], "evidence": "FEAT.776 trail-in-the-camp layout (Trail before a Bloody Gate, 115251): moved so its ways still meet. today x 510.5 y -153.5 1x1 storey 0; after x 511.5 y -174.5 1x1 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, trail-in-the-camp-scale)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [511.0, -153.0, 0.0]},
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: the trodden ground before the gate; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
 			"road_style": "dirt",
@@ -6805,15 +6797,6 @@
 			"dead_trees": 0.0,
 			"gloom": 0.35,
 			"ground_color": "4a3b2b",
-			"hand": [
-				{"anchor": "floor", "at": [-5.8, -6.3], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"Broken branches, roots and stumps litter the ground at the base of the wall\". Undo: drop this line", "facing": 15.0, "height": 0.6, "pieces": ["m1121_stump_cut", "m1121_stump_splintered", "single_stump_timeworn"], "prop": "stumps", "tint": "#3b3532"},
-				{"anchor": "floor", "at": [4.9, -6.5], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"Broken branches, roots and stumps litter the ground at the base of the wall\". Undo: drop this line", "facing": 200.0, "height": 0.8, "pieces": ["m1121_stump_cut", "m1121_stump_splintered", "single_stump_timeworn"], "prop": "stumps", "tint": "#3b3532"},
-				{"anchor": "floor", "at": [-2.6, -6.2], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"Broken branches, roots and stumps litter the ground at the base of the wall\". Undo: drop this line", "facing": 80.0, "height": 0.55, "pieces": ["made_roots_tangled"], "prop": "roots", "tint": "none"},
-				{"anchor": "floor", "at": [6.9, -5.4], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"Broken branches, roots and stumps litter the ground at the base of the wall\". Undo: drop this line", "facing": 310.0, "height": 0.45, "pieces": ["made_roots_tangled"], "prop": "roots", "tint": "none"},
-				{"anchor": "floor", "at": [1.6, -6.6], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"Broken branches, roots and stumps litter the ground at the base of the wall\". Undo: drop this line", "facing": 12.0, "height": 0.45, "pieces": ["m1121_log_fallen"], "prop": "log", "tint": "none"},
-				{"anchor": "floor", "at": [-3.4, 0.9], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"with just a few roots winding across like snakes\". Undo: drop this line", "facing": 35.0, "height": 0.22, "pieces": ["made_roots_tangled"], "prop": "roots", "tint": "none"},
-				{"anchor": "floor", "at": [2.7, -0.7], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"with just a few roots winding across like snakes\". Undo: drop this line", "facing": 160.0, "height": 0.22, "pieces": ["made_roots_tangled"], "prop": "roots", "tint": "none"}
-			],
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
 			"road_style": "dirt",
 			"side_kinds": {"west": {"evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): no way lies here; a lashed rail parts the two trails. Undo: drop this side here and in boundaries", "kind": "railing", "make": "orc_rail"}},
@@ -8823,10 +8806,6 @@
 			"dead_trees": 0.0,
 			"gloom": 0.35,
 			"ground_color": "4a3b2b",
-			"hand": [
-				{"anchor": "floor", "at": [-5.4, 4.1], "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"Bones lay forgotten around the area, maybe left around as feed for the wargs of the camp\". Undo: drop this line", "facing": 10.0, "height": 0.6, "pieces": ["single_bones_heap"], "prop": "bones", "tint": "none"},
-				{"anchor": "floor", "at": [5.2, -4.8], "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"Bones lay forgotten around the area, maybe left around as feed for the wargs of the camp\". Undo: drop this line", "facing": 160.0, "height": 0.5, "pieces": ["single_bones_heap"], "prop": "bones", "tint": "none"}
-			],
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
 			"road_style": "dirt"
 		},
@@ -8865,11 +8844,6 @@
 			"dead_trees": 0.0,
 			"gloom": 0.35,
 			"ground_color": "4a3b2b",
-			"hand": [
-				{"anchor": "floor", "at": [-5.2, 5.0], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"a few cut stumps indicate this land used to be part of Mirkwood\". Undo: drop this line", "facing": 10.0, "height": 0.55, "pieces": ["m1121_stump_cut", "m1121_stump_splintered", "single_stump_timeworn"], "prop": "stumps", "tint": "none"},
-				{"anchor": "floor", "at": [4.6, -5.6], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"a few cut stumps indicate this land used to be part of Mirkwood\". Undo: drop this line", "facing": 130.0, "height": 0.7, "pieces": ["m1121_stump_cut", "m1121_stump_splintered", "single_stump_timeworn"], "prop": "stumps", "tint": "none"},
-				{"anchor": "floor", "at": [6.4, 3.9], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"a few cut stumps indicate this land used to be part of Mirkwood\". Undo: drop this line", "facing": 220.0, "height": 0.5, "pieces": ["m1121_stump_cut", "m1121_stump_splintered", "single_stump_timeworn"], "prop": "stumps", "tint": "none"}
-			],
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"a few cut stumps indicate this land used to be part of Mirkwood\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
 			"road_style": "dirt"
 		},
@@ -9390,10 +9364,6 @@
 			"dead_trees": 0.0,
 			"gloom": 0.35,
 			"ground_color": "4a3b2b",
-			"hand": [
-				{"anchor": "floor", "at": [-5.0, 2.4], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"there are some rocks on the trail here\". Undo: drop this line", "facing": 70.0, "height": 0.45, "pieces": ["m1121_rock_angular"], "prop": "boulder", "tint": "none"},
-				{"anchor": "floor", "at": [4.2, 4.6], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"there are some rocks on the trail here\". Undo: drop this line", "facing": 200.0, "height": 0.35, "pieces": ["m1121_rock_angular"], "prop": "boulder", "tint": "none"}
-			],
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
 			"road_style": "dirt"
 		},
@@ -9463,11 +9433,6 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand"}
 		},
 		"mume:3730992": {
-			"hand": [
-				{"anchor": "floor", "at": [-4.2, -3.8], "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"it is in fact not made of earth, but of a mixture of ash, bones, gravel, and plain junk\". Undo: drop this line", "facing": 25.0, "height": 1.3, "pieces": ["orc_junk_heap"], "prop": "rubble", "tint": "none"},
-				{"anchor": "floor", "at": [4.6, 3.1], "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"it is in fact not made of earth, but of a mixture of ash, bones, gravel, and plain junk\". Undo: drop this line", "facing": 200.0, "height": 1.0, "pieces": ["orc_junk_heap"], "prop": "rubble", "tint": "none"},
-				{"anchor": "floor", "at": [4.4, -4.6], "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"it is in fact not made of earth, but of a mixture of ash, bones, gravel, and plain junk\". Undo: drop this line", "facing": 70.0, "height": 0.6, "pieces": ["single_bones_heap"], "prop": "bones", "tint": "none"}
-			],
 			"local": {"at": [511.0, -175.0, 0.0], "evidence": "FEAT.776 trail-in-the-camp layout (Burning Knoll, 115250): moved with the trail so its ways still meet. today x 509.5 y -154.5 1x1 storey 0; after x 510.5 y -175.5 1x1 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, trail-in-the-camp-scale)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [510.0, -154.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 trail-in-the-camp layout (Burning Knoll, 115250); the size its position's evidence gives (tools/place_by_hand.py, trail-in-the-camp-scale)", "in": "local", "origin": "hand"}
 		},
@@ -13668,14 +13633,6 @@
 			"dead_trees": 0.0,
 			"gloom": 0.35,
 			"ground_color": "4a3b2b",
-			"hand": [
-				{"anchor": "floor", "at": [-1.7, 2.6], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"A gravel path, lined with vicious metal spikes, leads through the courtyard to a large stone building\". Undo: drop this line", "facing": 90.0, "height": 1.1, "pieces": ["dungeon_iron_fence_spiked_short"], "prop": "fence_run", "tint": "none"},
-				{"anchor": "floor", "at": [-1.7, 4.4], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"A gravel path, lined with vicious metal spikes, leads through the courtyard to a large stone building\". Undo: drop this line", "facing": 90.0, "height": 1.1, "pieces": ["dungeon_iron_fence_spiked_short"], "prop": "fence_run", "tint": "none"},
-				{"anchor": "floor", "at": [-1.7, 6.2], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"A gravel path, lined with vicious metal spikes, leads through the courtyard to a large stone building\". Undo: drop this line", "facing": 90.0, "height": 1.1, "pieces": ["dungeon_iron_fence_spiked_short"], "prop": "fence_run", "tint": "none"},
-				{"anchor": "floor", "at": [1.7, 2.6], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"A gravel path, lined with vicious metal spikes, leads through the courtyard to a large stone building\". Undo: drop this line", "facing": 90.0, "height": 1.1, "pieces": ["dungeon_iron_fence_spiked_short"], "prop": "fence_run", "tint": "none"},
-				{"anchor": "floor", "at": [1.7, 4.4], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"A gravel path, lined with vicious metal spikes, leads through the courtyard to a large stone building\". Undo: drop this line", "facing": 90.0, "height": 1.1, "pieces": ["dungeon_iron_fence_spiked_short"], "prop": "fence_run", "tint": "none"},
-				{"anchor": "floor", "at": [1.7, 6.2], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"A gravel path, lined with vicious metal spikes, leads through the courtyard to a large stone building\". Undo: drop this line", "facing": 90.0, "height": 1.1, "pieces": ["dungeon_iron_fence_spiked_short"], "prop": "fence_run", "tint": "none"}
-			],
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"A gravel path, lined with vicious metal spikes\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
 			"road_style": "gravel"
 		},
