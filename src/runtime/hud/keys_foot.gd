@@ -8,7 +8,7 @@ const HELP: PackedStringArray = [
 	"Esc closes the top-most window; in a text field it leaves the field (the command line keeps its text); in play it closes the"
 		+ " large map, frees the pointer in first person, or brings the camera back to the character. Ctrl+Shift+Esc opens this window by default.",
 	"Space: a tap flees (sent when the key is let go). Held, a left click on a neighbouring room escapes that way; on the character's own room it just escapes.",
-	"A left click on a figure, or on its row of the room card, selects it and opens its card; a double click makes it the target. Tab goes to the next target, Shift+Tab back, Ctrl+Tab to the next ally.",
+	"A left click on a figure, or on its row of the room card, examines it and opens its actions; a right click makes it the target; a double click gives it a new label. Tab goes to the next target, Shift+Tab back, Ctrl+Tab to the next ally.",
 	"First person: the mouse looks around, W and S go ahead and back, A and D to the sides, Q and E down and up, the keypad keeps"
 		+ " its compass; a click picks whoever is under the crosshair. Esc frees the pointer, Esc again takes it back.",
 	"Map and minimap: right click opens the room menu, right drag orbits, middle or Shift+left drag pans, the wheel zooms; a double click on the minimap brings it back.",

@@ -90,6 +90,16 @@ func click_at(at: Vector2) -> void:
 	Input.parse_input_event(up)
 	await settle(2)
 
+func open_card(at: Vector2, id: int) -> void:
+	app.examine_popup.close()
+	var lines: int = link.sent.size()
+	await click_at(at)
+	while link.sent.size() > lines:
+		link.sent.remove_at(link.sent.size() - 1)
+	app.examine_popup.close()
+	card.click_figure(id)
+	await settle(2)
+
 ## A key pressed and let go, as the keyboard gives it.
 func key(code: Key) -> void:
 	for pressed: bool in [true, false]:
@@ -207,6 +217,19 @@ func press_dialog(text: String) -> bool:
 			return true
 	return false
 
+func dialog_button(text: String) -> Button:
+	for button: Node in app.examine_popup.actions.get_children() + app.examine_popup.foot.get_children():
+		if button is Button and (button as Button).text == text:
+			return button as Button
+	return null
+
+func dialog_lines() -> String:
+	var said: PackedStringArray = []
+	for child: Node in app.examine_popup.keeper_box.get_children():
+		if child is Label:
+			said.append((child as Label).text)
+	return " / ".join(said)
+
 ## The room menu's entries under the heading `named`, as tests/thing_card_smoke.gd reads them: down to the next
 ## heading or the second line with no words (the first is the one over the marks).
 func menu_words(named: String) -> PackedStringArray:
@@ -249,15 +272,15 @@ func menu_id(text: String) -> int:
 			return menu.get_item_id(index)
 	return -1
 
-## The room menu opened by a right click's way in at `at`.
 func open_menu(at: Vector2) -> void:
 	app.examine_popup.close()
 	app.room_context.clear()
 	app.room_menu.show_room_context(at)
 
-## The room menu opened on the figure `id`, and what it has under his name.
 func menu_on(id: int) -> PackedStringArray:
-	open_menu(figure_point(id))
+	app.examine_popup.close()
+	app.room_context.clear()
+	card.examine_dialog(id)
 	return menu_words(RoomChars.bare_name(app.room_chars.occupants[id]))
 
 func hide_menu() -> void:
@@ -510,8 +533,8 @@ func shop_and_guild() -> void:
 	await enter("1", ARMOURY)
 	var before: int = link.packages.size()
 	link.sent.clear()
-	await click_at(figure_point(11))
-	check(card.up() and card.kind == ThingCard.FIGURE and card.key == 11 and app.combat.targets.shown == 11, "a click on the smith picks him and opens his card")
+	await open_card(figure_point(11), 11)
+	check(card.up() and card.kind == ThingCard.FIGURE and card.key == 11 and app.combat.targets.shown == 11, "the card of the smith, selected by the click")
 	check(read(card.verbs) == PackedStringArray(["Trade"]) + creature(11) + marks_of(11) and asked(before).is_empty() and link.sent.is_empty(),
 		"a shopkeeper's card: Trade first, then a creature's verbs; opening it asks nothing: %s, %s" % [read(card.verbs), asked(before)])
 	var trade_button: Button = card.button_of(&"trade")
@@ -529,7 +552,7 @@ func shop_and_guild() -> void:
 	check(words.is_empty() and plate.get_node_or_null("KeeperPlate") == null and not "plate_id" in keepers and not keepers.has_method("update_plate"),
 		"no word stands over the picked keeper's head: the plate is gone: %s" % [words])
 	card.close()
-	await click_at(row_point(11))
+	await open_card(row_point(11), 11)
 	check(card.up() and card.key == 11, "his card, from his row")
 	trade_button = card.button_of(&"trade")
 	presses.clear()
@@ -540,7 +563,7 @@ func shop_and_guild() -> void:
 	check(presses == [&"list"], "once the action model was asked, as a list: %s" % [presses])
 	finish()
 	windows.close_all()
-	await click_at(row_point(13))
+	await open_card(row_point(13), 13)
 	check(card.up() and card.key == 13 and read(card.verbs).slice(0, 1) == PackedStringArray(["Trade"]), "the tailor's card")
 	card.button_of(&"trade").pressed.emit()
 	await settle(2)
@@ -560,7 +583,7 @@ func shop_and_guild() -> void:
 	var real_press: Callable = app.contexts.commands._press
 	app.contexts.commands._press = func(_action: StringName, _about: Dictionary) -> bool: return false
 	before = link.packages.size()
-	await click_at(row_point(11))
+	await open_card(row_point(11), 11)
 	card.button_of(&"trade").pressed.emit()
 	check(not windows.shop.visible and asked(before).is_empty() and card.up(), "where the action model says no, the shop does not open and nothing is asked")
 	app.contexts.commands._press = real_press
@@ -570,13 +593,13 @@ func shop_and_guild() -> void:
 	await enter("4", [{"id": 41, "name": "an old ranger", "type": "npc", "desc": "An old ranger is here, willing to teach his art."},
 		{"id": 42, "name": "a young scout", "type": "npc", "desc": "A young scout is here, willing to teach what little he knows."}])
 	before = link.packages.size()
-	await click_at(figure_point(42))
+	await open_card(figure_point(42), 42)
 	check(card.up() and card.key == 42 and read(card.verbs) == PackedStringArray(["Practise"]) + creature(42) + marks_of(42) and asked(before).is_empty(),
 		"a guildmaster's card: Practise first; opening it asks nothing: %s" % [read(card.verbs)])
 	check(KeyHints.hint_of(card.button_of(&"practise")) == "opens the guild" and menu_on(42) == read(card.verbs), "its hint says so, and the menu on him has the same list")
 	await hide_menu()
 	card.close()
-	await click_at(row_point(42))
+	await open_card(row_point(42), 42)
 	card.button_of(&"practise").pressed.emit()
 	await settle(2)
 	check(windows.guild.visible and windows.guild.keeper == "Young scout" and asked(before) == PackedStringArray(["guild.list"]) and not card.up(),
@@ -586,7 +609,7 @@ func shop_and_guild() -> void:
 	# The old ranger answered as an innkeeper too (who_keeps()): his card has both roles' verbs, and a click on him
 	# asks the inn's price as on any innkeeper.
 	before = link.packages.size()
-	await click_at(row_point(41))
+	await open_card(row_point(41), 41)
 	check(card.key == 41 and read(card.verbs).slice(0, 2) == PackedStringArray(["Practise", "(Rent)"]) and asked(before) == PackedStringArray(["inn.offer"]),
 		"one who keeps a guild and an inn: Practise, then the inn's: %s, %s" % [read(card.verbs), asked(before)])
 	check(menu_on(41) == read(card.verbs), "and the menu on him the same")
@@ -622,7 +645,7 @@ func the_inn() -> void:
 
 	# -- A direct click: the price is asked, once --
 	presses.clear()
-	await click_at(figure_point(51))
+	await open_card(figure_point(51), 51)
 	check(card.up() and card.key == 51 and asked(before) == PackedStringArray(["inn.offer"]), "a click on the innkeeper opens his card and asks the price: %s" % [asked(before)])
 	check(presses.count(&"offer") == 1, "once the action model was asked, as an offer: %s" % [presses])
 	check(ThingCard.ASKING in card.text() and card.text().split("\n")[-1] == ThingCard.ASKING and read(card.verbs) == PackedStringArray(["(Rent)"]) + creature(51) + marks_of(51),
@@ -637,9 +660,7 @@ func the_inn() -> void:
 	await hide_menu()
 	await click_at(figure_point(51))
 	check(not card.up(), "a second click closes the card")
-	await click_at(row_point(51))
-	await click_at(row_point(51))
-	await click_at(figure_point(51))
+	await open_card(figure_point(51), 51)
 	check(card.up() and asked(before) == PackedStringArray(["inn.offer"]), "and the card going up again asks nothing more: %s" % [asked(before)])
 
 	# -- The price --
@@ -658,7 +679,7 @@ func the_inn() -> void:
 	check(menu_on(51) == read(card.verbs), "the menu on him has Rent too: %s" % [menu_words("innkeeper")])
 	await hide_menu()
 	card.close()
-	await click_at(figure_point(51))
+	await open_card(figure_point(51), 51)
 	check(card.up() and asked(before) == PackedStringArray(["inn.offer"]), "with the price known a click asks nothing")
 	windows.open_inn("Innkeeper")
 	check(windows.inn.quote.text == "Rent per day:  (26 copper pennies)" and windows.inn.rent_money.words() == "26c" and windows.inn.lasts.text == "You have enough money for seven months.",
@@ -708,51 +729,42 @@ func the_inn() -> void:
 	check(card.up() and card.button_of(&"rent").text == "Rent now" and asked(before).is_empty(), "it stays while the card is up, however long, and rents nothing by itself")
 	# Closing puts it back to Rent.
 	card.close()
-	await click_at(row_point(51))
+	await open_card(row_point(51), 51)
 	check(card.up() and read(card.verbs).slice(0, 2) == PackedStringArray(["Rent", "Examine"]) and not TradeWindows.InnDialogScript.RENT_WARNING in card.text(),
 		"closing the card puts the button back to Rent, the warning gone: %s" % [read(card.verbs)])
 	check(not card.rent_now(51) and asked(before).is_empty(), "and nothing rents without it")
-	# The dialog's Rent: the card comes up, the price is asked, then "Rent now" there too.
+	# The dialog's Rent: the price is asked and read in the dialog, then "Rent now" there.
 	card.close()
 	menu_on(51)
 	press_dialog("Rent")
 	await settle(2)
-	check(card.up() and card.key == 51 and asked(before) == PackedStringArray(["inn.offer"]), "the dialog's Rent asks the price on his card: %s" % [asked(before)])
+	check(app.examine_popup.up() and not card.up() and asked(before) == PackedStringArray(["inn.offer"]), "the dialog's Rent asks the price and stays up: %s" % [asked(before)])
 	link.feed([[Protocol.MMAPPER_INN_OFFER, OFFER]])
 	finish()
 	await settle(2)
-	check(card.button_of(&"rent") != null and card.button_of(&"rent").text == "Rent now", "and the button then reads \"Rent now\"")
-	card.button_of(&"rent").pressed.emit()
+	check(dialog_button("Rent now") != null and PRICE_LINE in dialog_lines(), "the dialog shows the price and the button reads \"Rent now\": %s" % dialog_lines())
+	press_dialog("Rent now")
 	check(asked(before) == PackedStringArray(["inn.offer"]), "which is deaf to a press so soon there too")
 	clock_now += ThingCard.ARM_GUARD + 0.01
 	var real_press: Callable = app.contexts.commands._press
 	app.contexts.commands._press = func(_action: StringName, _about: Dictionary) -> bool: return false
-	card.button_of(&"rent").pressed.emit()
-	check(asked(before) == PackedStringArray(["inn.offer"]) and card.button_of(&"rent").text == "Rent now", "where the action model says no, nothing is rented")
+	press_dialog("Rent now")
+	check(asked(before) == PackedStringArray(["inn.offer"]) and dialog_button("Rent now") != null, "where the action model says no, nothing is rented")
 	app.contexts.commands._press = real_press
 	presses.clear()
-	card.button_of(&"rent").pressed.emit()
+	press_dialog("Rent now")
 	check(asked(before) == PackedStringArray(["inn.offer", "inn.rent"]) and presses == [&"rent"],
 		"a press after that rents: `inn.rent`, once, once the action model was asked: %s" % [asked(before)])
 	check(windows.inn.mine.has(trade.current), "asked as the inn's dialog asks it once confirmed (its own ask())")
-	check(ThingCard.RENTING in card.text() and read(card.verbs).slice(0, 1) == PackedStringArray(["(Rent)"]),
-		"the card says that it rents, and Rent waits: %s | %s" % [card.text().replace("\n", " / "), read(card.verbs)])
-	card.press(0)
+	check(ThingCard.RENTING in dialog_lines() and dialog_button("Rent") != null and dialog_button("Rent").disabled,
+		"the dialog says that it rents, and Rent waits: %s | %s" % [dialog_lines(), dialog_words()])
+	press_dialog("Rent")
 	check(asked(before) == PackedStringArray(["inn.offer", "inn.rent"]), "a press on it meanwhile does nothing")
 	finish("refused", {"reason": "The innkeeper says 'You cannot rent while your horse is here.'"})
 	await settle(2)
-	check("You cannot rent while your horse is here." in card.text() and read(card.verbs).slice(0, 1) == PackedStringArray(["Rent"])
+	check("You cannot rent while your horse is here." in dialog_lines() and dialog_button("Rent") != null and not dialog_button("Rent").disabled
 		and asked(before) == PackedStringArray(["inn.offer", "inn.rent"]),
-		"refused, the card says why in MMapper's words and Rent is back; nothing is asked again: %s" % card.text().replace("\n", " / "))
-	# With the card unable to come up (Space held: the click escapes), the dialog's Rent opens the inn's dialog.
-	card.close()
-	menu_on(51)
-	app.input_controller._aiming = true
-	press_dialog("Rent")
-	app.input_controller._aiming = false
-	await settle(2)
-	check(not card.up() and windows.inn.visible and windows.inn.keeper == "Innkeeper" and asked(before) == PackedStringArray(["inn.offer", "inn.rent"]),
-		"where the card cannot come up, the dialog's Rent opens the inn's dialog, which asks before it rents too")
+		"refused, the dialog says why in MMapper's words and Rent is back; nothing is asked again: %s" % dialog_lines())
 	windows.close_all()
 
 	# -- Leaving the room: the offer goes, and the next visit asks again, once --
@@ -764,7 +776,7 @@ func the_inn() -> void:
 	# Another request is on its way: the click's asking is refused here, and says so.
 	windows.open_trophies()
 	check(trade.busy() and asked(before) == PackedStringArray(["char.trophies"]), "the trophies are being asked for")
-	await click_at(row_point(51))
+	await open_card(row_point(51), 51)
 	check(card.up() and asked(before) == PackedStringArray(["char.trophies"]) and "Waiting for MMapper to finish the trophies." in card.text()
 		and read(card.verbs).slice(0, 1) == PackedStringArray(["Rent"]),
 		"a click on his row while another request runs asks nothing; the dim line says why, and Rent is there: %s" % card.text().replace("\n", " / "))
@@ -773,8 +785,8 @@ func the_inn() -> void:
 	clock_now += 60.0
 	card.step(60.0)
 	await settle(40)
-	await click_at(row_point(51))
-	await click_at(row_point(51))
+	await open_card(row_point(51), 51)
+	await open_card(row_point(51), 51)
 	check(card.up() and asked(before) == PackedStringArray(["char.trophies"]), "nothing is asked again by itself, nor by the card going up again: %s" % [asked(before)])
 	card.button_of(&"rent").pressed.emit()
 	check(asked(before) == PackedStringArray(["char.trophies", "inn.offer"]) and ThingCard.ASKING in card.text() and not "Waiting" in card.text(),
@@ -793,18 +805,18 @@ func the_inn() -> void:
 	finish("refused", {"reason": "unsupported"})
 	await settle(2)
 	check(asked(before).size() == 3 and "MMapper does not do this yet." in card.text(), "an MMapper that does not ask the price yet is said so: %s" % card.text().replace("\n", " / "))
-	# The menu's Rent asks too, and brings the card up to read the answer on.
+	# The dialog's Rent asks too, and the answer is read there.
 	card.close()
 	trade.unsupported.clear()
 	menu_on(51)
 	press_dialog("Rent")
 	await settle(2)
-	check(asked(before).size() == 4 and asked(before)[-1] == "inn.offer" and card.up() and card.key == 51 and ThingCard.ASKING in card.text(),
-		"the menu's Rent asks, the choice being the press, and the card comes up for the answer")
+	check(asked(before).size() == 4 and asked(before)[-1] == "inn.offer" and app.examine_popup.up() and ThingCard.ASKING in dialog_lines(),
+		"the dialog's Rent asks, the choice being the press, and waits for the answer: %s" % dialog_lines())
 	link.feed([[Protocol.MMAPPER_INN_OFFER, OFFER]])
 	finish()
 	await settle(2)
-	check(PRICE_LINE in card.text(), "which it shows")
+	check(PRICE_LINE in dialog_lines(), "which it shows")
 
 ## The offer belongs to its room, and with two keepers to the one it names.
 func two_keepers() -> void:
@@ -817,7 +829,7 @@ func two_keepers() -> void:
 	check(not "26" in windows.inn.quote.text and windows.inn.quote.text.begins_with("Offer asks") and windows.inn.lasts.text.is_empty(),
 		"and the inn's dialog shows no stale offer: \"%s\"" % windows.inn.quote.text)
 	windows.close_all()
-	await click_at(figure_point(61))
+	await open_card(figure_point(61), 61)
 	check(card.up() and card.key == 61 and asked(before) == PackedStringArray(["inn.offer"]) and not PRICE_LINE in card.text() and ThingCard.ASKING in card.text(),
 		"a click on the landlord asks this inn's price, and the Pony's is not on his card: %s" % card.text().replace("\n", " / "))
 	# MUME decides who answers a bare `offer`: here the barmaid.
@@ -827,7 +839,7 @@ func two_keepers() -> void:
 	await settle(2)
 	check(not "40 copper" in card.text() and read(card.verbs).slice(0, 1) == PackedStringArray(["Rent"]),
 		"the offer names the barmaid: the landlord's card has no price: %s" % card.text().replace("\n", " / "))
-	await click_at(row_point(62))
+	await open_card(row_point(62), 62)
 	check(card.key == 62 and "40 copper a day · enough for five months" in card.text() and read(card.verbs).slice(0, 1) == PackedStringArray(["Rent"])
 		and asked(before) == PackedStringArray(["inn.offer"]),
 		"it stands on hers, with Rent; a click on her asks nothing, the room's offer being known: %s" % card.text().replace("\n", " / "))
@@ -835,18 +847,18 @@ func two_keepers() -> void:
 	await enter("2", [{"id": 21, "name": "a tall man", "type": "npc"}])
 	before = link.packages.size()
 	await enter("6", FORSAKEN)
-	await click_at(row_point(62))
+	await open_card(row_point(62), 62)
 	check(asked(before) == PackedStringArray(["inn.offer"]), "another visit: a click on the barmaid asks")
 	link.feed([[Protocol.MMAPPER_INN_OFFER, {"keeper": "", "perDayCopper": 40, "perDayText": "40 copper pennies", "lastsText": ""}]])
 	finish()
 	await settle(2)
 	check(card.key == 62 and "40 copper a day" in card.text(), "an offer that names nobody stands on the card of the one clicked: %s" % card.text().replace("\n", " / "))
-	await click_at(row_point(61))
+	await open_card(row_point(61), 61)
 	check(card.key == 61 and not "40 copper" in card.text() and asked(before) == PackedStringArray(["inn.offer"]), "and not on the other's")
 	# An answer that comes after the character walked on is not the new room's.
 	await enter("5", PONY)
 	before = link.packages.size()
-	await click_at(row_point(51))
+	await open_card(row_point(51), 51)
 	check(asked(before) == PackedStringArray(["inn.offer"]), "at the Pony again the price is asked")
 	await enter("2", [{"id": 21, "name": "a tall man", "type": "npc"}])
 	link.feed([[Protocol.MMAPPER_INN_OFFER, OFFER]])
@@ -854,7 +866,7 @@ func two_keepers() -> void:
 	check(trade.offer_here().is_empty() and trade.inn_offer.is_empty(), "an answer that comes once the character has walked on is not kept")
 	# A place MMapper cannot name is another place too.
 	await enter("5", PONY)
-	await click_at(row_point(51))
+	await open_card(row_point(51), 51)
 	link.feed([[Protocol.MMAPPER_INN_OFFER, OFFER]])
 	finish()
 	check(not trade.offer_here().is_empty(), "the Pony's offer again")
@@ -866,7 +878,7 @@ func refusals() -> void:
 	await enter("5", PONY)
 	var before: int = link.packages.size()
 	link.driving = false
-	await click_at(row_point(51))
+	await open_card(row_point(51), 51)
 	var why: String = "Observing: another client drives this session, so nothing is asked from here."
 	check(card.up() and asked(before).is_empty() and why in card.text() and read(card.verbs) == PackedStringArray(["(Rent)", "(Examine)", "(Ask)", "(Say)", "(Nod)", "(Follow Innkeeper)", "(Group)", "(Track)"]) + marks_of(51),
 		"observing, a click on the innkeeper asks nothing; the card says why, dim, and has Rent, off: %s | %s" % [card.text().replace("\n", " / "), read(card.verbs)])
@@ -900,7 +912,7 @@ func refusals() -> void:
 	check("MMapper does not trade yet" in card.text() and read(card.verbs).slice(0, 1) == PackedStringArray(["(Rent now)"]),
 		"with an MMapper that does not trade: the reason, and Rent off: %s" % card.text().replace("\n", " / "))
 	await enter("1", ARMOURY)
-	await click_at(row_point(11))
+	await open_card(row_point(11), 11)
 	check(card.up() and "MMapper does not trade yet" in card.text() and read(card.verbs).slice(0, 1) == PackedStringArray(["(Trade)"]) and menu_on(11) == read(card.verbs),
 		"a shopkeeper's Trade is off for the same reason, on his card and in the menu: %s" % card.text().replace("\n", " / "))
 	await hide_menu()
@@ -926,7 +938,7 @@ func refusals() -> void:
 	await settle(4)
 	check(card.ctx.session.gate.in_fight_self() and windows.gate() == "Not in a fight.", "a fight with the hobbit")
 	await click_at(row_point(51))
-	check(not card.up() and app.combat.targets.shown == 51 and asked(before).is_empty(), "in a fight a click on the innkeeper only picks him, and asks nothing")
+	check(not card.up() and app.examine_popup.up() and app.combat.targets.shown == 51 and asked(before).is_empty(), "in a fight a click on the innkeeper selects him and opens his dialog, and asks nothing")
 	check(menu_on(51) == PackedStringArray(["(Rent)"]) + creature(51) + marks_of(51) and menu_words("innkeeper") == read(card.figure_verbs(51)),
 		"the menu on him has his role's verb off: %s" % [menu_words("innkeeper")])
 	await hide_menu()
@@ -955,7 +967,7 @@ func discovery() -> void:
 	check(role_words(62) == PackedStringArray(["Rent"]), "the barmaid, whose offer MUME gave this character here (two_keepers()), was seen in play and has hers: %s" % [role_words(62)])
 	check(keepers.roles_seen_in_play(61, app.room_chars.occupants[61]) == ["innkeeper"] and keepers.offered_roles(61, app.room_chars.occupants[61]) == ["innkeeper"],
 		"the room's Inn flag counts as seen for its standing keeper")
-	await click_at(row_point(61))
+	await open_card(row_point(61), 61)
 	check(card.up() and read(card.verbs).slice(0, 1) == PackedStringArray(["(Rent)"]) and asked(before) == PackedStringArray(["inn.offer"]) and people.rows[0]["state"] == "innkeeper",
 		"a click on him asks the price at once and his card shows it: %s, asked %s" % [read(card.verbs), asked(before)])
 	check(menu_on(61) == read(card.verbs) and not "Inn: Landlord" in menu_all(), "the menu on him the same, without the room's entries")

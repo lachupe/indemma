@@ -492,6 +492,8 @@ barrier_preload_smoke fast
 kit_load_smoke fast
 reed_beds_smoke fast
 bridge_deck_crowd_smoke map
+bridge_deck_rooms_smoke map
+headless_settle_freed_smoke fast
 bridge_placeholders_smoke fast
 examine_marks_smoke fast
 edge_ways_smoke fast
@@ -983,4 +985,6 @@ dossier_hidden_ways_smoke map
 player_looks_smoke fast
 changed_rooms_smoke fast
 look_exchange_smoke fast
+secret_lamp_smoke fast
 wall_look_roof_smoke fast
+auto_transcript_smoke fast
