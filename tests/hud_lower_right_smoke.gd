@@ -22,6 +22,14 @@ func affect(told: AffectsFeed, what: String, phase: String) -> void:
 		"refresh": told.refresh(what)
 		"down": told.down(what)
 
+func under_pointer(point: Vector2) -> Control:
+	var motion := InputEventMouseMotion.new()
+	motion.position = root.get_final_transform() * point
+	motion.global_position = motion.position
+	Input.parse_input_event(motion)
+	await settle(2)
+	return root.gui_get_hovered_control()
+
 func words(notices: EffectNotices) -> Array:
 	return notices.lines.map(func(line: Dictionary) -> String: return EffectNotices.words_of(line))
 
@@ -92,8 +100,8 @@ func run() -> void:
 	var row: Vector2 = Vector2(4.0, notices.size.y - 4.0)
 	check(notices.line_at(row) == notices.lines.size() - 1 and notices._get_tooltip(row).begins_with("Strength\nStronger"),
 		"a notice's tooltip names the effect and what it does: %s" % notices._get_tooltip(row))
-	check(notices._has_point(row) and not notices._has_point(Vector2(4.0, 4.0)),
-		"only a line on show takes the pointer: the empty room above it lets a press through")
+	check(await under_pointer(notices.global_position + row) == notices, "a line on show takes the pointer")
+	check(await under_pointer(notices.global_position + Vector2(4.0, 4.0)) != notices, "the empty room above it lets the pointer through")
 	affects.take_package({"affects": [{"name": "wound", "source": "stat", "severity": "deep", "location": "left foot", "state": "poorly bound"},
 		{"name": "wound", "source": "stat", "location": "right arm", "dirty": true, "bandaged": false}, {"name": "bleeding", "since": 100.0}]})
 	var wounds: Array = affects.list().filter(func(entry: Dictionary) -> bool: return entry["name"] == "wound")
