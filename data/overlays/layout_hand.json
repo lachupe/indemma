@@ -1679,6 +1679,10 @@
 		"mume:10730154": {
 			"local": {"at": [223.0, -2.0, 0.0], "evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Arnor Lane (108503), Arnor Lane's block moved eight rows south, so that Arnor Lane (104201) stands on Arnor Square (3894) (+0, -8 from MMapper's cell) (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:fornost-erain", "was": [223.0, 6.0, 0.0]}
 		},
+		"mume:10730615": {
+			"house_model": "res://data/house_kit/plain/farmhouse-elven_ship-kept-0.0.front_open.json",
+			"note": "FEAT.861 (the user, 2026-12-28): Fish Shop, open passage to the north, timber and slate like the ships of the Gulf. Undo: drop this room’s house_model and note."
+		},
 		"mume:10731882": {
 			"position": {"at": [546.25, -75, 0.0], "evidence": "MAPEDIT.64: the user, 2026-10-18, \"we need place reading of 107788 and its rooms. this subarea starts at 107778, 107805, 107493, 106369 ... It needs reading and attempt to lay it out correctly, as descriptions suggest. Goal - integrate it into the main landmass of the forest south\", the reading docs/tasks/backlog/mapedits/MAPEDIT.64-reading.json; Deep in Mirkwood Forest, south of 107783, the east half of its cell (107787 the west half); storey 0 (outdoor: heights by land, not storeys) (the user, 2026-10-18 (MAPEDIT.64)) (tools/place_by_hand.py, mapedit64-windswept-hills)", "origin": "hand", "was": [547.0, -70.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.64; the size its position's evidence gives (tools/place_by_hand.py, mapedit64-windswept-hills)", "origin": "hand"}
@@ -2475,6 +2479,10 @@
 		},
 		"mume:11582732": {
 			"position": {"at": [521.0, -77.0, 0.0], "evidence": "MAPEDIT.63 item 1 (the user, 2026-10-18: \"mapedit request 106290 is just shifted to the side, but it feels like this should just fit fine to the exits. ... i bet one or two squeezed room or small instance for the indoor rooms would fix the issue\"; \"Oh, it seems the problem is this room 106065 which is actually a storey up from the rooms below. There is even an exit up\"; \"The room south of it may bbe again lowered\"): Spidery Grove directly south of 106280 (its north exit), the chunk moved south into the cells the ridge freed (the user, 2026-10-18 (MAPEDIT.63, the Mirkwood batch)) (tools/place_by_hand.py, mapedit63-mirkwood)", "origin": "hand", "was": [522.0, -71.0, 0.0]}
+		},
+		"mume:11583915": {
+			"house_model": "res://data/house_kit/plain/hut-elven_timber-old-0.0.front.json",
+			"note": "FEAT.861 (the user, 2026-12-28): Shepherd’s Home, old wood and its only window to the west when the doorway faces north. Undo: drop this room’s house_model and note."
 		},
 		"mume:1158752": {
 			"position": {"at": [204.0, -89.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [182.0, -118.0, 0.0]},
@@ -3345,7 +3353,8 @@
 		},
 		"mume:12442799": {
 			"elven_roof": "white_tile",
-			"note": "FEAT.766 (2026-12-24): only the houses of Rivendell wear shingles; the ruins of Ost-in-Edhil share its region and keep their white tile"
+			"note": "FEAT.766 (2026-12-24): only the houses of Rivendell wear shingles; the ruins of Ost-in-Edhil share its region and keep their white tile",
+			"wall_kits_by_side": {"east": "elven_edhil_blind_ruined", "north": "elven_edhil_ruined", "south": "elven_edhil_ruined", "west": "elven_edhil_hall_ruined"}
 		},
 		"mume:12445060": {
 			"local": {"at": [354.5, -20.0, -5.0], "evidence": "MAPEDIT.1221 (the user, 2026-11-25, at Rancid Pond 109832: \"place where it belongs, below up exit\"): the tunnel \"makes its way from south to north\" between the two stacked ends of the strip, three cells long, half under each, so that both ways up stack and none has to slope. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [366.0, -3.0, -5.0]},
@@ -3597,6 +3606,10 @@
 		"mume:12710188": {
 			"elevation": 9.2,
 			"local": {"at": [450.0, -91.0, 0.0], "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): The Great Hall (9243), its words: \"The eastern wall of the great hall continues in both directions and becomes a corner a bit to the north.\". today x 449.5 y -91.5 1x1 storey 0 floor 0; after x 449.5 y -91.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [450.0, -91.0, 0.0]}
+		},
+		"mume:12710831": {
+			"house_model": "res://data/house_kit/plain/cottage-elven_breeze-kept-0.0.front.json",
+			"note": "FEAT.861 (the user, 2026-12-28): Airy House, open unglazed windows and shutters above the flower garden. Undo: drop this room’s house_model and note."
 		},
 		"mume:12717767": {
 			"position": {"at": [509.0, -154.0, 0.0], "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Naked Hillside 116022 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [507.0, -159.0, 0.0]}
@@ -4150,7 +4163,8 @@
 		},
 		"mume:13273723": {
 			"elven_roof": "white_tile",
-			"local": {"at": [293.0, -194.0, 1.0], "evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): the Venerable Rotunda, the shaft west of 13326 (537) (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [288.0, -194.0, 1.0]}
+			"local": {"at": [293.0, -194.0, 1.0], "evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): the Venerable Rotunda, the shaft west of 13326 (537) (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [288.0, -194.0, 1.0]},
+			"wall_kits_by_side": {"east": "elven_edhil_hall_ruined", "north": "elven_edhil_blind_ruined", "south": "elven_edhil_hall_ruined", "west": "elven_edhil_hall_ruined"}
 		},
 		"mume:13274441": {
 			"elevation": -9.2,
@@ -4172,6 +4186,10 @@
 		},
 		"mume:13286071": {
 			"local": {"at": [178.0, -69.0, 0.0], "evidence": "A Pretty Garden stands on the ground west of the hobbit hole's room, whose words are \"Right to the east lies a small, round door which leads into the hobbit hole.\" Until 2026-12-22 this line stood in data/world_overlay.json, which no step of the bake reads. Undo: drop this line (spec hobbit-garden) (the user, 2026-09-26, in the layout editor) (tools/place_by_hand.py, hobbit-garden)", "origin": "hand", "space": "space:a-hobbit-hole", "was": [176.0, -69.0, -1.0]}
+		},
+		"mume:13286092": {
+			"house_model": "res://data/house_kit/plain/farmhouse-elven_ash-kept-0.0.front.json",
+			"note": "FEAT.861 (the user, 2026-12-28): Wavecrest Tavern, hearth under a slate roof by the sea. Undo: drop this room’s house_model and note."
 		},
 		"mume:13286128": {
 			"local": {"at": [439.0, -88.0, -1.0], "evidence": "FEAT.776 room scale: see scale/study-caves.md. today x 438.5 y -88.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [439.0, -88.0, -1.0]},
@@ -4517,6 +4535,10 @@
 		},
 		"mume:13701639": {
 			"local": {"at": [499.0, -90.0, 0.0], "evidence": "MAPEDIT.1038 (the user, 2026-11-19, at Farmyard 104579: \"instance, togehter with N, S, S D, E, E S, E S S\"): room 104626 in the farmyard's instance at its MMapper cell. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "space": "space:farmyard", "was": [499.0, -90.0, 0.0]}
+		},
+		"mume:13707241": {
+			"house_model": "res://data/house_kit/plain/farmhouse-elven_wood-kept-0.0.front.json",
+			"note": "FEAT.861 (the user, 2026-12-28): farmhouse on the pasture, oven and windowed rooms, cellar below. Undo: drop this room’s house_model and note."
 		},
 		"mume:13708690": {
 			"wall_kit": "finish_silver_stone",
@@ -6425,6 +6447,10 @@
 		"mume:15683241": {
 			"local": {"at": [453.0, -60.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Behind the Boulder (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75: the gully under the High Pass one cell south with it; at 1 north the High Pass island's 8273 and 8338 stood in the cells of 8764 and 8762)", "origin": "hand", "space": "space:inside-the-mountain", "was": [452.0, -62.0, 0.0]}
 		},
+		"mume:15686679": {
+			"house_model": "res://data/house_kit/plain/farmhouse-elven_ash-kept-0.0.front.back.json",
+			"note": "FEAT.861 (the user, 2026-12-28): Isolated House, maintained farmhouse with doors opposite one another and a stone hearth. Undo: drop this room’s house_model and note."
+		},
 		"mume:15697953": {
 			"dressed": true,
 			"local": {"at": [383.0, -131.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -131.0, -2.0]},
@@ -6540,6 +6566,10 @@
 			"elevation": 2.3,
 			"local": {"at": [111.0, -206.0, -1.0], "evidence": "from ways reading C037 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C037 (mume:12415759 east mume:1474402), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Put Bend in the Sloping Passage a cell west of Sloping Passage and half a storey under it: Pandora (315.5,-61.5,-102) to (313,-75,-99); its south way to Steep Bend in the Sloping Passage and its west door to End of the Twisting Tunnel then carry the distance; or move Sloping Passage with End of the Sloping Passage the other way, to about (316.5,-61.5,-101). [from (114.5, -192.5) at -9.2 to (111, -206) at -2.3, units over the main floor; Pandora's line: pandora:mume2015:16283]", "origin": "reading", "space": "space:moria", "was": [114.5, -192.5, -2.0]},
 			"note": "from ways reading C037 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:15814189": {
+			"house_model": "res://data/house_kit/plain/cottage-elven_wood-kept-0.0.front.json",
+			"note": "FEAT.861 (the user, 2026-12-28): Well-kept House, contrasting light and dark wood and one door. Undo: drop this room’s house_model and note."
 		},
 		"mume:15816807": {
 			"position": {"at": [512.0, -153.0, 0.0], "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Heinous Rising 115148 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [510.0, -158.0, 0.0]}
@@ -6941,6 +6971,10 @@
 		},
 		"mume:16267176": {
 			"local": {"at": [383.0, -134.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -134.0, 0.0]}
+		},
+		"mume:16271220": {
+			"materials": {"culture": "elven", "evidence": "Towering white marble columns, a finely chiselled floor shattered in places and huge marble doors in Alkarambar.", "floor": "flagstones", "how": {"culture": "implied", "floor": "implied", "roof": "implied", "walls": "implied"}, "roof": "stone", "walls": "marble"},
+			"wall_kit": "rivendell_wall"
 		},
 		"mume:16273032": {
 			"local": {"at": [365.0, -130.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [366.0, -130.0, -2.0]}
@@ -7912,6 +7946,10 @@
 			"local": {"at": [114.875, -206.0, -6.0], "evidence": "from ways reading R036 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope R036 (flat today): \"The third tunnel descends steeply to the east.\" (stated: down steep, mume:573587 east mume:2303562) [from (114.875, -206) at -27.6 to (114.875, -206) at -26.6, units over the main floor; Pandora's line: pandora:mume2015:4349]", "origin": "reading", "space": "space:moria", "was": [114.875, -206.0, -6.0]},
 			"note": "from ways reading R036 (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:2304897": {
+			"materials": {"culture": "elven", "evidence": "A tidy white cubicle carved from Alkarambar's western wall with patterns of elven runes.", "floor": "flagstones", "how": {"culture": "stated", "floor": "implied", "roof": "implied", "walls": "implied"}, "roof": "stone", "walls": "marble"},
+			"wall_kit": "rivendell_wall"
+		},
 		"mume:2305560": {
 			"elevation": -5.299,
 			"local": {"at": [130.5, -208.0, 0.0], "evidence": "from ways reading R070 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope R070 (flat today): \"The upper end of an old stone stair\" (implied: down stair, mume:11760109 west mume:2305560) [from (130.5, -208) at -2.3 to (130.5, -208) at -5.3, units over the main floor; Pandora's line: pandora:mume2015:16350; moved (+0, +0) cells and +1 storeys with its piece of 9 rooms, as the area says, behind its door: south of mume:4124987]", "origin": "reading", "space": "space:moria", "was": [130.5, -208.0, 0.0]},
@@ -8276,7 +8314,8 @@
 		},
 		"mume:2824012": {
 			"elven_roof": "white_tile",
-			"note": "FEAT.766 (2026-12-24): only the houses of Rivendell wear shingles; the ruins of Ost-in-Edhil share its region and keep their white tile"
+			"note": "FEAT.766 (2026-12-24): only the houses of Rivendell wear shingles; the ruins of Ost-in-Edhil share its region and keep their white tile",
+			"wall_kits_by_side": {"east": "elven_edhil_ruined", "north": "elven_edhil_blind_ruined", "south": "elven_edhil_ruined", "west": "elven_edhil_ruined"}
 		},
 		"mume:2825336": {
 			"local": {"at": [29.0, -46.0, 0.0], "evidence": "MAPEDIT.181 (the user, 2026-10-31, at Trader's Way 41: \"this whole block of rooms must be moved 2 east, to match the actual main path way and avoid this jump to the east. As far as I can see, the rest of the rooms matches well.\"): the block west of the 41-74 jump (Trader's Way 36-43 with the mine shaft 35 below 36, Fortune's Delving 44, Marble Archway 17262, Vubur's Inn 17261, 75, 808, 81-83, A Small Park 17652, A Big Pond 84) moved 2 cells east, so Trader's Way 41 stands beside the Entranceway 74 (the jump of 3 is gone). Undo: drop this line from tools/place_by_hand/hand_20261031_blue_mountains.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.176, 179, 181-192, one batch)) (tools/place_by_hand.py, hand-20261031-blue-mountains)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [27.0, -46.0, 0.0]}
@@ -11218,7 +11257,8 @@
 		},
 		"mume:5948995": {
 			"elven_roof": "white_tile",
-			"local": {"at": [293.0, -193.0, 1.0], "evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): A Dismantled Shop, straight over the Armoury (13318), between 13331 and 13325 (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [288.0, -193.0, 1.0]}
+			"local": {"at": [293.0, -193.0, 1.0], "evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): A Dismantled Shop, straight over the Armoury (13318), between 13331 and 13325 (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [288.0, -193.0, 1.0]},
+			"wall_kits_by_side": {"east": "elven_edhil_ruined", "north": "elven_edhil_blind_ruined", "south": "elven_edhil_blind_ruined", "west": "elven_edhil_ruined"}
 		},
 		"mume:5949803": {
 			"local": {"at": [313.0, -247.5, 0.0], "evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): Trail through an Ancient Monument re-seated half a cell south (full size), between the moved quarter and 14429: its east side meets Trail before the Gates, its west Remnants of Paving (14427), north the Grocer's Tent (14432), south the Stables (14420) (the user, 2026-10-04) (tools/place_by_hand.py, dunland-tents)", "origin": "hand", "space": "space:between-the-gates", "was": [313.0, -247.0, 0.0]}
@@ -12047,7 +12087,8 @@
 		},
 		"mume:6885436": {
 			"elven_roof": "white_tile",
-			"note": "FEAT.766 (2026-12-24): only the houses of Rivendell wear shingles; the ruins of Ost-in-Edhil share its region and keep their white tile"
+			"note": "FEAT.766 (2026-12-24): only the houses of Rivendell wear shingles; the ruins of Ost-in-Edhil share its region and keep their white tile",
+			"wall_kits_by_side": {"east": "elven_edhil_ruined", "north": "elven_edhil_ruined", "south": "elven_edhil_blind_ruined", "west": "elven_edhil_ruined"}
 		},
 		"mume:6890226": {
 			"local": {"at": [366.0, -137.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [367.0, -137.0, -1.0]}
@@ -13509,7 +13550,8 @@
 		},
 		"mume:8533530": {
 			"elven_roof": "white_tile",
-			"local": {"at": [293.0, -194.0, 0.0], "evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): the Raided Lower Gallery, the shaft under the Rotunda, in the free cell between the Emporium (13313) and the steps (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [288.0, -194.0, 0.0]}
+			"local": {"at": [293.0, -194.0, 0.0], "evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): the Raided Lower Gallery, the shaft under the Rotunda, in the free cell between the Emporium (13313) and the steps (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [288.0, -194.0, 0.0]},
+			"wall_kits_by_side": {"east": "elven_edhil_hall_ruined", "north": "elven_edhil_blind_ruined", "south": "elven_edhil_blind_ruined", "west": "elven_edhil_blind_ruined"}
 		},
 		"mume:8540828": {
 			"elevation": 4.301,
@@ -14530,7 +14572,8 @@
 		},
 		"mume:957287": {
 			"elven_roof": "white_tile",
-			"local": {"at": [293.0, -194.0, 2.0], "evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): the Forsaken Council Chamber, the shaft over the Rotunda (FIX.125: stacked the right way round) (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [288.0, -192.0, 2.0]}
+			"local": {"at": [293.0, -194.0, 2.0], "evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): the Forsaken Council Chamber, the shaft over the Rotunda (FIX.125: stacked the right way round) (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [288.0, -192.0, 2.0]},
+			"wall_kits_by_side": {"east": "elven_edhil_blind_ruined", "north": "elven_edhil_blind_ruined", "south": "elven_edhil_blind_ruined", "west": "elven_edhil_blind_ruined"}
 		},
 		"mume:9584891": {
 			"position": {"at": [569.0, -81.0, 0.0], "evidence": "MAPEDIT.63 item 7 (the user, 2026-10-18: \"107265 must be an instance 1n and free space for 107315 connecting to normal placed 107316\"; \"Also to the previous point 106715 must be squeezed into 107235 instead\"): Dead Forest along the Road the whole cell 106715 freed: north side on 107259, east side on 107316, south on 106233 (the user, 2026-10-18 (MAPEDIT.63, the Mirkwood batch)) (tools/place_by_hand.py, mapedit63-mirkwood)", "origin": "hand", "was": [569.0, -81.0, 0.0]},
