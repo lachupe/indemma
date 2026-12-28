@@ -8,6 +8,8 @@ const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const AfloatBob = preload("res://src/runtime/bodies/afloat_bob.gd")
 
 
+static var parity_states: Array[int] = []
+
 static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> Array[Dictionary]:
 	FrameBudget.begin(&"props.items", room.id)
 	var records: Array[Dictionary] = []
@@ -259,6 +261,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 				if not cleared.is_empty() and (slot.is_empty() or PropSlots.on_named_side(cleared, toward)):
 					slot = cleared
 					PropSlots.clear_scatter(room, PropSlots.footprints(spec, slot))
+			parity_states.append(rng.state)
 		var flank: Dictionary = stand.awaited(items, item) if on_host.is_empty() and not floats and place_kind in PropAmounts.STREWN_PLACES and not measured else {}
 		if not flank.is_empty():
 			slot = stand.between(slot, spec, toward, flank, taken, firm)
@@ -329,6 +332,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			var again := RandomNumberGenerator.new()
 			again.seed = PropPlan.slot_seed(key, item)
 			slot = PropSlots.find_slot(room, sides, spec, taken, again, side, toward, true)
+			parity_states.append(again.state)
 			if slot.is_empty():
 				var alone: Dictionary = standing(PropNames.kind_row(kind), spec)
 				if alone.is_empty():
@@ -339,6 +343,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 				place_kind = str(spec.get("place", "edge"))
 				again.seed = PropPlan.slot_seed(key, item)
 				slot = PropSlots.find_slot(room, sides, spec, taken, again, side, toward)
+				parity_states.append(again.state)
 				if slot.is_empty():
 					fates.erase(str(item["id"]))
 					PropAmounts.unplaced(item, name, unplaced, fates, "mounted on a wall and the room has none; no place standing")
