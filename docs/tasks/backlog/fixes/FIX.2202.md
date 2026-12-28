@@ -12,17 +12,14 @@ verification: {}
 # FIX.2202 — The stat peek's spell timers warn in the console and lose their colour: labels have no style for 'effect gained'
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-28: "One more issue in console", with four times "WARNING: HudStyle.tint: no variation for effect_gained" from stat_peek.gd timer_label() (opening the peek and each new sheet).
+Cause: HudStyle.tint() colours a label through UiTheme.LABEL_VARIATIONS, which has no entry for effect_gained (stat_peek.gd:158, since 50eb54b63b). The label stays plain; the lower timer block never gets the colour, the timers beside the effects get a fixed one that does not follow a change of theme.
+Outcome: no warning, and the timers have their colour in every theme.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Opening the stat peek, with and without spells, writes no warning; the timers show the effect colour, and the warning colour in their last 30 seconds, also after a change of theme.
+- A test fails when code gives HudStyle.text or tint a colour that labels cannot show; other places with the same gap are cured too.
 
 ## Validation
 
