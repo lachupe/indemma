@@ -6,7 +6,10 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Walk the entrance to observatory via a return landing. Inspect each floor and the view through to the courtyard"}
+topic_plan: "self"
+fast_check: "kit_stair_smoke"
+deep_check: "elven_lids_map_smoke and game views"
 ---
 
 # MAPEDIT.1586 — Rivendell — plan the entrance, stair hall and observatory around a shared landing
