@@ -1,7 +1,7 @@
 ---
 id: "FEAT.822"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "feature"
@@ -11,11 +11,10 @@ verification: {"test": "last_teller_smoke: who, where and channel names offered,
 topic_plan: "self"
 fast_check: "tests/last_teller_smoke.gd"
 deep_check: "tests/window_front_smoke.gd"
-implementers: ["1cb99d09-4418-5005-b37b-87790bdf2f35"]
 landed: "56285f8c7db9 2026-12-27"
-review: {"reviewer": "reviewer-1227", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "73c4e748f0ce", "verdict": "land", "check": ["last_teller_smoke", "client_bindings_smoke"], "source": "<storage>/log-blank-lines-1227/review-tell-names.md", "topic": {}, "recorded_by": "1cb99d09-4418-5005-b37b-87790bdf2f35", "landed": "56285f8c7db9 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 73c4e748f0ce)"
+implementers: ["1cb99d09-4418-5005-b37b-87790bdf2f35"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "1b3a1ecfb6bd", "verdict": "land", "check": ["last_teller_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-112.md", "landed": "56285f8c7db9 2026-12-27", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FEAT.822 — Tell prompt: names from who, where and everywhere heard; Tab picks too
@@ -91,3 +90,14 @@ Next action: Sonnet worker in worktree mume3d-tell-names, branch feat/tell-names
 ## Known limit 2026-12-27
 
 A player from who/where whose name equals a shipped mob's (elrond, clint, bulag) is refused unless in the room, in the group or a tell partner. who and where list players only, so their names could pass unasked. Low; second review at 73c4e748f0.
+
+## Independent review 2026-12-28 · 1b3a1ecfb6bd · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 1b3a1ecfb6bd
+- verdict: land
+- check: last_teller_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-112.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
