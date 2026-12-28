@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The action bar shows the verbs of the shop one stands in after walking shop to shop"}
+topic_plan: "self"
+fast_check: "inventory_actions_smoke"
+deep_check: "quick gate landing"
 ---
 
 # FIX.2131 — Walking from one shop straight into another keeps the first keeper's Mend and Resize buttons in the inventory
