@@ -235,7 +235,7 @@ class SeveralWays(unittest.TestCase):
     def rows(self, *ways: tuple[str, str, bool, str]) -> dict:
         return {key: {"drawer": "model:space:x", "leaf": {"kind": leaf},
                       "faces": {"in": {"room": "1", "exit": "out", "dir": way, "far": far, **({"secret": True} if secret else {})}, "out": {"room": far, "dir": way}}}
-                for way, (key, far, secret, leaf) in zip(("north", "south"), ways)}
+                for way, (key, far, secret, leaf) in zip(("north", "south"), ways, strict=False)}
 
     def entries(self, rows: dict, front: str) -> tuple[str, int]:
         (key, _, _), further = outer_homes._entries("space:x", ["1"], rows, front)
