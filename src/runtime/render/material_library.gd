@@ -141,7 +141,6 @@ static func _texture_key(texture: Texture2D) -> String:
 	return texture.resource_path
 
 
-# Private copy only. Room builders can call this without touching the shared cache.
 static func oak_cutout(original: StandardMaterial3D, atlas: Texture2D) -> StandardMaterial3D:
 	var leaves := original.duplicate() as StandardMaterial3D
 	leaves.resource_name = "leaves"
