@@ -12,7 +12,7 @@ signal held_connect_cancelled
 var ports: Contexts
 var step_cautions: StepCautions
 var map_match: MapMatch
-var changed_rooms := ChangedRooms.new()
+var changed_rooms: ChangedRooms = null
 var readers: SessionReaders
 var console: ConsolePanel
 var hud: Hud
@@ -57,6 +57,7 @@ func _init(session_readers: SessionReaders, session_ports: Contexts) -> void:
 	ports = session_ports
 	step_cautions = StepCautions.new(session_ports)
 	readers = session_readers
+	changed_rooms = readers.make_changed_rooms()
 	auto_commands.clock = func() -> int: return readers.clock.msec()
 	skills = readers.skills
 	quiet = readers.quiet

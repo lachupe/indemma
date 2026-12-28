@@ -18,6 +18,20 @@ var _key: String = ""
 var _asked: Array = []
 var _stands: bool = false
 
+static func warm_drawn() -> Array[Dictionary]:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_normal(Vector3.UP)
+	tool.set_tangent(Plane(1.0, 0.0, 0.0, 1.0))
+	tool.set_uv(Vector2.ZERO)
+	for at: Vector3 in [Vector3.ZERO, Vector3.RIGHT, Vector3.BACK]:
+		tool.set_color(ROCK_LIT)
+		tool.add_vertex(at)
+	var piece := MeshInstance3D.new()
+	piece.mesh = GpuReadback.made(tool)
+	piece.material_override = CaveLight.lost_face()
+	return [{"piece": piece}]
+
 func _init() -> void:
 	name = "ShaftBottom"
 
