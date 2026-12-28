@@ -7,6 +7,7 @@ const KIND_OF: Dictionary[String, String] = {
 	"mouth": "", "scree": "rock", "thicket": "mound", "lip_crag": "rock", "crown": "", "limb": "", "field_wall": "wall", "field_wall_short": "wall",
 	"wall_broken": "wall", "fence_fallen": "fence_post_rail", "ruin_run": "wall", "ruin_breach": "wall", "ruin_run_numenorean": "wall",
 }
+const CONIFERS: JSON = preload("res://data/render/side_conifers.json")
 const FAMILIES: JSON = preload("res://data/props/side_families.json")
 const VARIANT: String = "#"
 const REGION: String = "~"
@@ -265,8 +266,28 @@ func take_filled() -> void:
 			release(tile)
 	_ring_dirty = true
 
+static func conifers_of(rooms: RoomTable, table: SidePieces, looks: Dictionary, stands: Array) -> Dictionary[int, String]:
+	var found: Dictionary[int, String] = {}
+	var allowed := TypedRead.arr(looks, "2")
+	for stand: Dictionary in stands:
+		var model: String = stand["model"]
+		if model not in allowed:
+			continue
+		var server: String = stand["server"]
+		var room := rooms.by_server(server)
+		if room.is_empty():
+			continue
+		var key := "%s:%s|" % [room, stand["side"]]
+		if table.edge_index.has(key):
+			found[table.edge_index[key]] = model
+	found.make_read_only()
+	return found
+
 func start_fill(near: Vector2, frame: int, keep_drawn: bool = false) -> void:
-	_fill.start(MapBake.in_map(catalogue, SideChunks.FILE), pieces, near, frame, _dial, _looks, region_leans(), keep_drawn)
+	var leans := region_leans()
+	var stands := TypedRead.arr(CONIFERS.data as Dictionary, "stands")
+	leans["conifers"] = conifers_of(catalogue.room_table, pieces, _looks, stands)
+	_fill.start(MapBake.in_map(catalogue, SideChunks.FILE), pieces, near, frame, _dial, _looks, leans, keep_drawn)
 
 func fill_now(near: Vector2 = Vector2.ZERO, frame: int = 0) -> void:
 	follow_fill(near, frame)
