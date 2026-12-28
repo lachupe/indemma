@@ -77,3 +77,7 @@ The cave shell's import of bake.ways.room_slots is declared in bake/folders.json
 ## Decisions and evidence
 
 - 2026-12-28 on baked main 6bd69ee953: stairs_smoke green (storage/rented/results/probe-look-nb4-1228-1228-094326-490157).
+
+## Decisions and evidence
+
+- 2026-12-28, pictures of main deb2541994, looked at by the Bugfixing main session: holds. 115137 and 122718: the figure stands clear of the stairs (storage/rented/results/probe-look-nb4c-1228-1228-095540-670942/pics/2024_*.png); stairs_smoke green.
