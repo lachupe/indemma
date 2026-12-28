@@ -120,6 +120,11 @@ func the_clicks(at: Vector2, what: String) -> void:
 	check(first.size() == 1 and Array(first) == Array(link.sent) and str(first[0]).begins_with("label 2.orc ") and str(first[0]).get_slice(" ", 2) in targets.label_words
 		and app.examine_popup.up() and app.examine_popup.waiting() == waiting + 1 and targets.selected == selected,
 		"the second click of a double %s sends one label, keeps the dialog and examines no more: %s" % [what, link.sent])
+	app.examine_popup.close()
+	link.sent.clear()
+	await click_at(at)
+	await click_at(at, MOUSE_BUTTON_LEFT, true)
+	check(labels_sent().is_empty(), "a double %s while a label is pending sends no label: %s" % [what, link.sent])
 	targets.label_pending = {}
 	app.examine_popup.close()
 	link.sent.clear()
@@ -140,6 +145,44 @@ func the_clicks(at: Vector2, what: String) -> void:
 	app.examine_popup.close()
 	link.sent.clear()
 	await settle(2)
+
+func press_row_twice(people: RoomList, first: int, between: Array) -> void:
+	app.examine_popup.close()
+	app.combat.targets.label_pending = {}
+	link.sent.clear()
+	var at: Vector2 = row_point(people, first)
+	await click_at(at)
+	link.feed(between)
+	await settle(2)
+	await click_at(at, MOUSE_BUTTON_LEFT, true)
+
+func restore_street(street: Array) -> void:
+	app.combat.targets.label_pending = {}
+	app.examine_popup.close()
+	link.feed([ProtocolFrames.room_chars_set(street)])
+	await figures_still([ORC, ORC2, KEEPER, GANDALF, BOROMIR], "the street stands as it was")
+	link.sent.clear()
+
+func rows_that_move(street: Array, people: RoomList) -> void:
+	var under: Vector2 = row_point(people, GANDALF)
+	await press_row_twice(people, GANDALF, [[Protocol.ROOM_CHARS_REMOVE, KEEPER]])
+	check(people.rows[people.row_at(under - people.get_global_rect().position)]["key"] == BOROMIR, "the rows moved up under the pointer")
+	var sent: PackedStringArray = labels_sent()
+	check(sent.size() == 1 and str(sent[0]).begins_with("label gandalf "), "a double click on rows that moved labels the figure of its first press: %s" % [link.sent])
+	await restore_street(street)
+	await press_row_twice(people, GANDALF, [[Protocol.ROOM_CHARS_REMOVE, GANDALF]])
+	check(labels_sent().is_empty(), "the first press's figure gone, a double click labels nobody: %s" % [link.sent])
+	await restore_street(street)
+
+func label_while_stirred(street: Array, people: RoomList) -> void:
+	var chars: RoomChars = app.room_chars
+	var clock: Callable = chars.clock
+	var now: float = clock.call()
+	chars.clock = func() -> float: return now
+	await press_row_twice(people, ORC2, [[Protocol.ROOM_CHARS_ADD, {"id": 90, "name": "a big orc", "type": "npc", "desc": "A big orc is standing here."}]])
+	check(labels_sent().is_empty(), "a double click just after another orc arrived sends no label: %s" % [link.sent])
+	chars.clock = clock
+	await restore_street(street)
 
 ## The middle of the row of a list whose key is `wanted`, on the canvas.
 func row_point(list: RoomList, wanted: int) -> Vector2:
@@ -564,6 +607,8 @@ func in_the_game() -> void:
 
 	await the_clicks(figure_point(ORC2), "in the scene")
 	await the_clicks(row_point(people, ORC2), "on a row")
+	await rows_that_move(street, people)
+	await label_while_stirred(street, people)
 	app.combat.targets.label_words = PackedStringArray(["orc", "gandalf", "quince"])
 	check(app.combat.targets.fresh_word() == "quince" and app.combat.targets.fresh_word() == "", "a word someone in the room answers to is never chosen, nor the last one again")
 	app.combat.targets.label_words = PackedStringArray(JSON.parse_string(FileAccess.get_file_as_string(TargetState.LABEL_WORDS_PATH)))
