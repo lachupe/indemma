@@ -11,7 +11,7 @@ const FIELD = NatureMeshes.FieldFoliage
 const FOLIAGE_TONE_SPREAD: float = 0.2
 const FOLIAGE_HUED: float = 0.02
 const FOLIAGE_WOOD_SPREAD: float = 0.5
-const FOLIAGE_WOODLESS: PackedStringArray = ["m1121_thicket_dense", "urgent_forest_edge_thicket_dark"]
+const FOLIAGE_WOODLESS: PackedStringArray = ["m1121_thicket_dense", "urgent_forest_edge_thicket_dark", "m1121_barrier_thorn_hedge"]
 
 func base(kind: String, kind_b: String, share: float, state: String, variant: int, row: int) -> PackedByteArray:
 	var a: int = CoverCodecs.BASE_KINDS.find(kind)
@@ -1883,7 +1883,7 @@ func foliage_material_ok(mesh: Mesh, entry: Dictionary) -> bool:
 	if material.roughness < 0.9 or material.metallic > 0.001 or material.specular_mode != BaseMaterial3D.SPECULAR_DISABLED:
 		return false
 	var file := TypedRead.text(entry, "path").get_file()
-	var cards := (file in FIELD.BUSH_FILES or file in FIELD.THICKET_FILES) and ResourceLoader.exists(FIELD.LEAF_ATLAS)
+	var cards := FIELD.uses_sprays(file) and ResourceLoader.exists(FIELD.LEAF_ATLAS)
 	if cards:
 		if material.cull_mode != BaseMaterial3D.CULL_DISABLED or material.albedo_texture == null or material.albedo_texture.resource_path != FIELD.LEAF_ATLAS:
 			return false
@@ -2427,6 +2427,9 @@ func check_bushes() -> void:
 		{"piece": "m1121_thicket_dense", "family": "thicket", "light": true},
 		{"piece": "urgent_forest_edge_thicket_dark", "family": "thicket", "light": true},
 		{"piece": "m1121_thicket_open", "family": "thicket", "light": true},
+		{"piece": "m1121_barrier_thorn_hedge", "family": "thicket", "light": true},
+		{"piece": "m1121_barrier_undergrowth", "family": "bush", "light": true},
+		{"piece": "m1121_barrier_bramble", "family": "bush", "light": true},
 		{"piece": "bush", "family": "bush", "light": true},
 		{"piece": "bush_small", "family": "bush"},
 		{"piece": "bush_c", "family": "bush"},
