@@ -54,7 +54,7 @@ def things(rooms, rng):
     return pieces, growth
 
 
-def cell_of(x, z, ground):
+def cells_off(x, z, ground):
     return min(max(abs(x - a), abs(z - b)) for a, b in ground) / ROOM - 0.5
 
 
@@ -79,7 +79,7 @@ def strip(ground, walls, rng):
     rows, kinds = [], [row for row in STRIP for _ in range(row[3])]
     while len(rows) < 620:
         x, z = rng.uniform(-90.0, 90.0), rng.uniform(-160.0, 60.0)
-        far = cell_of(x, z, ground)
+        far = cells_off(x, z, ground)
         if (abs(x) < 4.5 and z > -4.0) or min(max(abs(x - a), abs(z - b)) for a, b in walls) < 11.5 or far > 1.3 or rng.random() > 0.25 + far * 0.6:
             continue
         kind, small, big, _ = kinds[rng.randrange(len(kinds))]
@@ -98,8 +98,8 @@ def land(ground, yard, fires):
         z = NORTH + STEP * j
         for i in range(WIDE):
             x = WEST + STEP * i
-            far = cell_of(x, z, ground)
-            inside = smooth(1.0 - cell_of(x, z, yard) / 0.35)
+            far = cells_off(x, z, ground)
+            inside = smooth(1.0 - cells_off(x, z, yard) / 0.35)
             patch = 0.5 + 0.5 * math.sin(x * 0.31 + 2.0 * math.sin(z * 0.17)) * math.sin(z * 0.27 + 1.7 * math.sin(x * 0.13))
             trail = smooth((5.0 - abs(x + 1.2 * math.sin(z / 9.0))) / 2.2) if z > -60.0 else 0.0
             fire = max(smooth(1.0 - (math.hypot(x - a, z - b) - 1.5) / 3.5) for a, b in fires)

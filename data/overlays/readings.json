@@ -9483,12 +9483,19 @@
 				{"prop": "stumps", "pieces": ["m1121_stump_cut"], "anchor": "floor", "at": [1.6, -3.2], "facing": 355.0, "height": 0.55, "tint": "none", "evidence": "FEAT.753: Trail by the Barracks (115504): \"A few cut stumps\": a stump beside the trail. Undo: drop this line"}
 			]
 		},
+		"mume:15492865": {
+			"hand": [
+				{"prop": "bush", "pieces": ["blackthorn"], "anchor": "floor", "at": [3.8, -4.2], "facing": 35.0, "height": 0.8, "tint": "none", "evidence": "FEAT.753: At a Crude Palisade (115515): \"There is some twisted and thorny undergrowth left\": thorn growth among the stumps. Undo: drop this line"},
+				{"prop": "bush", "pieces": ["blackthorn"], "anchor": "floor", "at": [-2.6, 4.6], "facing": 210.0, "height": 0.65, "tint": "none", "evidence": "FEAT.753: At a Crude Palisade (115515): \"There is some twisted and thorny undergrowth left\": thorn growth among the stumps. Undo: drop this line"}
+			]
+		},
 		"mume:3080492": {
 			"hand": [
 				{"prop": "corpse:animal", "pieces": ["carcass_animal"], "anchor": "floor", "at": [3.6, 0.0], "facing": 130.0, "height": 0.65, "tint": "none", "evidence": "FEAT.753: Pile of Burning Carcasses (115507): \"a burning pile of animal carcasses\": a carcass by the fire. Undo: drop this line"},
 				{"prop": "corpse:animal", "pieces": ["carcass_animal"], "anchor": "floor", "at": [-3.2, 1.6], "facing": 55.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Pile of Burning Carcasses (115507): \"a burning pile of animal carcasses\": a carcass by the fire. Undo: drop this line"},
 				{"prop": "corpse:animal", "pieces": ["carcass_animal"], "anchor": "floor", "at": [-1.6, -4.0], "facing": 140.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Pile of Burning Carcasses (115507): \"a burning pile of animal carcasses\": a carcass by the fire. Undo: drop this line"},
-				{"prop": "corpse:animal", "pieces": ["carcass_animal"], "anchor": "floor", "at": [1.2, 4.4], "facing": 275.0, "height": 0.55, "tint": "none", "evidence": "FEAT.753: Pile of Burning Carcasses (115507): \"a burning pile of animal carcasses\": a carcass by the fire. Undo: drop this line"}
+				{"prop": "corpse:animal", "pieces": ["carcass_animal"], "anchor": "floor", "at": [1.2, 4.4], "facing": 275.0, "height": 0.55, "tint": "none", "evidence": "FEAT.753: Pile of Burning Carcasses (115507): \"a burning pile of animal carcasses\": a carcass by the fire. Undo: drop this line"},
+				{"prop": "campfire", "pieces": ["orc_firepit"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 1.6, "tint": "none", "evidence": "FEAT.753: Pile of Burning Carcasses (115507): \"Thick, grey smoke rises from a burning pile of animal carcasses\": the fire under the carcasses. Undo: drop this line"}
 			]
 		},
 		"mume:1585473": {
