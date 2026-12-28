@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Exercise char_items_smoke and TestCommandRunner against the acceptance cases"}
+topic_plan: "self"
+fast_check: "char_items_smoke"
+deep_check: "TestCommandRunner"
 ---
 
 # FEAT.841 — Bound an inventory read with two info markers and preserve hard timeout
