@@ -307,11 +307,13 @@ func run() -> void:
 		if roof.anchor_id in ["8047", "8058", "105252"]:
 			check_seat(roof, building)
 		var walled := wall_covering(laid.catalogue, building)
-		if roof.covering != "elven" and roof.covering != "turf" and roof.covering != walled:
+		var slated: bool = roof.covering == "elven" and not walled.is_empty() and not roof.covered_cells.is_empty() \
+				and HouseKitRoofs.over(roof).is_empty()
+		if slated or roof.covering not in ["elven", "turf", walled]:
 			wrong.append("%s (anchor %s %s, area %s): %s" % [key, building["anchor"],
 				laid.catalogue.room_table.name_of(str(building["anchor"])), laid.catalogue.field(str(building["anchor"]), "area", ""), roof.covering])
 		var stable := RoomKey.of(laid.catalogue, MapRoof.place_of(building, laid.catalogue), RoomKey.Purpose.PORTABLE)
-		if specific.has(stable) and walled.is_empty() and not roof.covered_cells.is_empty() and not plans.has(roof.anchor_id):
+		if specific.has(stable) and roof.covering != walled and not roof.covered_cells.is_empty() and not plans.has(roof.anchor_id):
 			check_eq(roof.kit, specific[stable], "An unplanned roof keeps its room's own kit at " + stable)
 		if roof.elven_look in ["weathered_shingle", "slate"] and not roof.kit.is_empty():
 			old_lids += 1
