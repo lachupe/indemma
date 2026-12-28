@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Hardening"
 ---
 
 # FIX.2208 — The Mayor's Office 2217: the roof stands 1.44 above its walls
