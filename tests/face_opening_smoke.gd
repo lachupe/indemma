@@ -267,6 +267,7 @@ func ways_apart(catalogue: MapCatalogue) -> void:
 	var bare: Array[String] = []
 	var unfound: Array[Array] = []
 	var under: Array[String] = []
+	var through: Array[String] = []
 	var stood: int = 0
 	for way: Array in found:
 		if WayRecords.side_concealed(catalogue, way[0], Grid.SIDES[way[1]]):
@@ -275,7 +276,11 @@ func ways_apart(catalogue: MapCatalogue) -> void:
 		var normal: Vector3 = FaceInput.NORMALS[way[1]]
 		for opening: Vector3 in step.get("blind", []):
 			var dark: MeshInstance3D = RoomFaces.blind_rock(normal, Vector3.ZERO, opening, 0.0, Color.WHITE, RoomFaces.blind_back(step), RoomFaces.blind_lift(step))
-			var seen: float = dark.position.dot(normal) - RoomFaces.BLIND_THICK * 0.5 - float((dark.material_override as ShaderMaterial).get_shader_parameter("lift"))
+			var lift: float = float((dark.material_override as ShaderMaterial).get_shader_parameter("lift"))
+			var seen: float = dark.position.dot(normal) - RoomFaces.BLIND_THICK * 0.5 - lift
+			var out: float = pulled_before(normal, dark.position, dark.mesh as PrimitiveMesh, lift)
+			if out > 0.03:
+				through.append("%s %s %.2f" % [way[0], Grid.SIDES[way[1]], out])
 			stood += 1
 			if seen >= 0.0 or seen < -0.03:
 				under.append("%s %s %.2f" % [way[0], Grid.SIDES[way[1]], seen])
@@ -285,6 +290,7 @@ func ways_apart(catalogue: MapCatalogue) -> void:
 	check(not found.is_empty(), "a way into another space is looked at")
 	check(bare.is_empty(), "no open way into a space that is not drawn here shows what lies behind (%d of %d): %s" % [bare.size(), found.size(), ", ".join(bare.slice(0, 30))])
 	check(stood > 0 and under.is_empty(), "the dark covers ground standing on the room's side and stays behind a door leaf (%d of %d do not): %s" % [under.size(), stood, ", ".join(under.slice(0, 30))])
+	check(stood > 0 and through.is_empty(), "no face of the dark comes through the wall seen from beside or above the way (%d of %d do): %s" % [through.size(), stood, ", ".join(through.slice(0, 30))])
 	policy.configure(catalogue, {}, true)
 	for way: Array in found:
 		if WayRecords.side_concealed(catalogue, way[0], Grid.SIDES[way[1]]):
@@ -307,6 +313,23 @@ func ways_apart(catalogue: MapCatalogue) -> void:
 	policy.configure(catalogue, {}, false)
 	check(told.is_empty(), "an unfound way keeps its wall (%d of %d): %s" % [told.size(), unfound.size(), ", ".join(told)])
 	check(opened > 0 and still.is_empty(), "once found it opens onto the dark (%d opened of %d, %d bare): %s" % [opened, unfound.size(), still.size(), ", ".join(still.slice(0, 30))])
+
+func pulled_before(normal: Vector3, at: Vector3, mesh: PrimitiveMesh, lift: float) -> float:
+	var arrays: Array = mesh.get_mesh_arrays()
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var faces: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var along := Vector3(-normal.z, 0.0, normal.x)
+	var before: float = 0.0
+	for beside: int in range(-12, 13):
+		for high: float in [1.7, 6.0, 12.0]:
+			var eye: Vector3 = -normal * 4.0 + along * (at.dot(along) + beside * 0.5) + Vector3.UP * high
+			for index: int in points.size():
+				var spot: Vector3 = at + points[index]
+				var off: float = faces[index].dot(spot - eye)
+				if off < -lift:
+					spot = eye + (spot - eye) * (1.0 + lift / off)
+				before = maxf(before, -spot.dot(normal))
+	return before
 
 func nobody_across(catalogue: MapCatalogue) -> void:
 	var layout: MapLayout = catalogue.layout
