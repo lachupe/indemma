@@ -58,3 +58,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 Cause: covers and door pieces stand on the lower ground of the line, the ceiling on the room's floor; the skirt under the ceiling is switched off by one tall piece. 158 sides in 70 rooms show a slit, 194 covers are lower than their ceiling. Rule (game side, no bake): a roofed side is closed to the ceiling from its lowest top; an unfound way's cover is the closed wall over the whole door piece. FIX.2083's cover is built with it.
+
+## Decisions and evidence
+
+28 Dec, pictures judged at 41f1d298a5: 2482 unfound is a whole wall, the holes over doors are closed (11905, 2482 found): accepted as the first half. Still open: thin slivers of sky over the panel tops beside the door of found 2482 (the second acceptance line), so the first half lands with Root, not Fixes. 8033 has no pictures: FIX.2145.
