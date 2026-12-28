@@ -442,7 +442,6 @@ func show_tab(tab: String) -> void:
 	custom_page.visible = tab == "custom"
 
 func refresh_all() -> void:
-	_sync_asking()
 	_rebuild_tracks()
 	_sync_pursue()
 	_rebuild_locate()
@@ -451,6 +450,7 @@ func refresh_all() -> void:
 	_rebuild_text("quests")
 	_rebuild_text("achievements")
 	_rebuild_custom()
+	_sync_asking()
 
 static func default_rect(log_rect: Rect2, log_right: float, right_limit: float, floor_y: float, margin: float) -> Rect2:
 	var left: float = log_right + margin
