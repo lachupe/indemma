@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Verify the painting in 1773 and the correct rock surfaces in 12916 and 5608. Preserve intentional art and keep the foreground unpainted."}
+topic_plan: "self"
+fast_check: "murals_smoke"
+deep_check: "Check against the shipped map with murals_smoke and compare the affected rooms against deb2541994."
 ---
 
 # FIX.2156 — Wall art missing in 1773 and rock paint reaching foreground objects in 12916 and 5608
