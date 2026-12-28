@@ -35,6 +35,7 @@ fornost_crowns_smoke fast
 unknown_house_smoke fast
 house_ways_smoke fast
 closed_bays_smoke fast
+room_skirt_runs_smoke fast
 cave_way_drawn_smoke fast
 painted_arch_smoke fast
 joined_walls_smoke fast
