@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Room card"
 verification: {"scenario": "Modern room view keeps MUME's order, folds calm neighbours and marks attacker, target and selection"}
 topic_plan: "self"
 fast_check: "room_rows_smoke, room_card_smoke"
 deep_check: "landing gate"
+implementers: ["45f2d195-5477-5db1-b3c6-75aed81989e2", "Room card"]
+stage: "in-progress"
+branch: "feat/room-rows-1228"
+worktree: "mume3d-roomcard"
+assignment: {"session": "45f2d195-5477-5db1-b3c6-75aed81989e2", "name": "Room card", "machine": "archalpha", "worktree": "mume3d-roomcard", "branch": "feat/room-rows-1228", "started": "2026-12-28T10:50:10Z"}
 ---
 
 # FEAT.862 — Modern room view: MUME's lines as highlighted syntax, in MUME's order
