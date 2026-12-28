@@ -11,12 +11,12 @@ topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate and a picture after the change"
 landed: "2efeab588cca 2026-12-28"
-stage: "in-progress"
-branch: "fix/doorway-hillside-1228"
-worktree: "mume3d-bugfix-1226"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bugfix-1226", "branch": "fix/doorway-hillside-1228", "started": "2026-12-28T07:52:47Z"}
-implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 review: {"reviewer": "indemma-reviewer-ab11bbab", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "0a0751653abd", "verdict": "land", "check": ["test_side_frames.py"], "remaining": "after the bake: pictures of 101335 south and 105227", "source": "bugfix-1226/2034-hillside-review.md", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33"}
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+stage: "handed-over"
+branch: "fix/doorway-hillside-1228@e2f29724c9455613c5a7a2032830bb9b84664ce3"
+worktree: "mume3d-bugfix-1226"
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bugfix-1226", "branch": "fix/doorway-hillside-1228@e2f29724c9455613c5a7a2032830bb9b84664ce3", "started": "2026-12-28T08:42:42Z"}
 ---
 
 # FIX.2034 — 116613 north: a hole in the cave rock above the door shows the ceiling of the built room beyond
