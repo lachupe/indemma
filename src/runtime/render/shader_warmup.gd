@@ -341,6 +341,7 @@ var _plain_piece: Node3D = null
 var _unfade: Array[Node3D] = []
 var _retire_after_draw: Array[Node3D] = []
 var _separate_depth := false
+var _wait_for_retirement := false
 var _on_demand: bool = false
 var _released_frames: int = -1
 var _released_ms: int = 0
@@ -1499,25 +1500,24 @@ func _process(_delta: float) -> void:
 	process_frame_work(_delta)
 	FrameBudget.end(&"render.shader_warmup")
 
-static func _uses_scene_depth(piece: Node3D) -> bool:
+static func _plain_river(piece: Node3D) -> bool:
 	var kind: Dictionary = piece.get_meta(&"warm_kind")
 	return kind["m"] == WarmMaterials.WORLD_SHADERS + "water_reach.gdshader"
 
 static func replay_slice(ready: Array[Node3D], retiring: Array[Node3D], limit: int) -> int:
 	if ready.is_empty():
 		return 0
-	var depth := _uses_scene_depth(ready[0])
-	if not retiring.is_empty() and _uses_scene_depth(retiring[0]) != depth:
+	var depth := _plain_river(ready[0])
+	if not retiring.is_empty() and _plain_river(retiring[0]) != depth:
 		return 0
 	var count := mini(limit, ready.size())
 	for index: int in range(1, count):
-		if _uses_scene_depth(ready[index]) != depth:
+		if _plain_river(ready[index]) != depth:
 			return index
 	return count
 
 func _wants_drawn() -> bool:
-	return (_separate_depth and not _retire_after_draw.is_empty()) or not _unfade.is_empty() \
-		or _plain_piece != null or (stage == Stage.MARK and _marker_wait > 0)
+	return _wait_for_retirement or not _unfade.is_empty() or _plain_piece != null or (stage == Stage.MARK and _marker_wait > 0)
 
 func _see_drawn() -> void:
 	var count: int = draw_count.call()
@@ -1526,6 +1526,7 @@ func _see_drawn() -> void:
 	_drawn_seen = count
 
 func _count_drawn() -> bool:
+	_wait_for_retirement = false
 	for piece: Node3D in _retire_after_draw:
 		piece.visible = false
 	_retire_after_draw.clear()
@@ -1706,6 +1707,7 @@ func _advance(frame_ms: float) -> void:
 			if now < _pause_until_ms:
 				return
 			var count := replay_slice(_showing, _retire_after_draw, _show) if _separate_depth else mini(_show, _showing.size())
+			_wait_for_retirement = count == 0 and not _showing.is_empty()
 			for index: int in range(count):
 				_reveal(_showing.pop_front() as Node3D)
 				_showed = true

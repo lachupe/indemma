@@ -59,6 +59,37 @@ var app: MapExplorer
 var project_chunk: Variant = null
 
 
+class RiverReplay extends ShaderWarmup:
+	var forced := 0
+	var reveals := 0
+
+	func run_pair(previous: Node3D, following: Node3D) -> bool:
+		_separate_depth = true
+		_drawn_seen = 10
+		draw_count = func() -> int: return 10
+		draw_hidden = func() -> bool:
+			forced += 1
+			return true
+		stage = Stage.REVEAL
+		_retire_after_draw.append(previous)
+		_showing.append(following)
+		_see_drawn()
+		_advance(20.0)
+		if forced != 0:
+			return false
+		_see_drawn()
+		if previous == following:
+			return forced == 0 and reveals == 1
+		if forced != 1 or reveals != 0:
+			return false
+		_advance(20.0)
+		_see_drawn()
+		return forced == 1 and reveals == 1
+
+	func _reveal(_piece: Node3D) -> void:
+		reveals += 1
+
+
 class ReplayWatch extends ShaderWarmup:
 	var watching := false
 	var initial := -1
@@ -289,6 +320,10 @@ func replay_layouts() -> void:
 		"wait for the preceding samples to retire on both sides of a depth change")
 	check(ShaderWarmup.replay_slice([land, land], [land], 1) == 1 and ShaderWarmup.replay_slice([], [], 8) == 0,
 		"ordinary replay still obeys its budget")
+	for following: Node3D in [land, river]:
+		var replay := RiverReplay.new()
+		check(replay.run_pair(land, following), "a covered window forces retirement only for a blocked river transition")
+		replay.free()
 	land.free()
 	river.free()
 	var all: Array[Dictionary] = []
