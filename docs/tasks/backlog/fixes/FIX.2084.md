@@ -15,7 +15,7 @@ branch: "fix/2084-dragon-gap-1227"
 worktree: "mume3d-bf-2035"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2035", "branch": "fix/2084-dragon-gap-1227", "started": "2026-12-27T13:39:59Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "e12a4c440693", "verdict": "hold", "check": ["room_skirt_runs_smoke"], "remaining": "The runs kept in the building cache depend on what is found: a door found in play shows open sky again. Then the slivers over the panels.", "source": "storage/topics/bugfixing-1224b/review-independent-97.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "7d0363f35028", "verdict": "land", "check": ["room_skirt_runs_smoke"], "remaining": "thin slivers of sky over some neighbouring wall panels (2482 east found), as before", "source": "storage/topics/bugfixing-1224b/review-independent-103.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "answers": "the kept room facts hold both forms (751c6cab81), red test for a find in play", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2084 — Green Dragon 2482: the unfound hidden way east shows as a gap with open sky, and sky shows in a slit all along under the ceiling
@@ -75,4 +75,18 @@ Cause: covers and door pieces stand on the lower ground of the line, the ceiling
 - remaining: The runs kept in the building cache depend on what is found: a door found in play shows open sky again. Then the slivers over the panels.
 - source: storage/topics/bugfixing-1224b/review-independent-97.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-28 · 7d0363f35028 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 7d0363f35028
+- verdict: land
+- check: room_skirt_runs_smoke
+- remaining: thin slivers of sky over some neighbouring wall panels (2482 east found), as before
+- source: storage/topics/bugfixing-1224b/review-independent-103.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- answers: the kept room facts hold both forms (751c6cab81), red test for a find in play
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
