@@ -10,12 +10,13 @@ verification: {"measurement": "Isolate matched cave compilation and keep numeric
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_compile_smoke"
 deep_check: "Stable input pairs, crystal facet smoke, renderer checks"
-stage: "in-progress"
-branch: "perf/cache-cave-1228"
-worktree: "mume3d-cache-cave-1228"
-assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-cache-cave-1228", "branch": "perf/cache-cave-1228", "started": "2026-12-28T01:05:22Z"}
-implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Shaders track"]
 review: {"reviewer": "Codex GPT-6 /root/review294", "model": "Codex GPT-6 high", "day": "2026-12-28", "sha": "2c4d3ebbb993", "verdict": "land", "check": ["shader_compile_smoke"], "measured": "Paired cave program compiler CPU -1.47% over 10 pairs, 8 faster. 1048576 active pixels matched exactly on each of 2 GPUs. Three renderer draws and active crystal border test passed.", "source": "storage/perf/cache-cave-1228/review.md, results.md, finalgate.log", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Shaders track"]
+stage: "handed-over"
+branch: "perf/cache-cave-1228@2c4d3ebbb99321cc171f2cf34a09200dbfaa4ada"
+worktree: "mume3d-cache-cave-1228"
+stage_note: "Pushed and gated, 6/6 and 12 Python modules. Three renderer draws, numerical check, independent review. storage/perf/cache-cave-1228/results.md."
+assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-cache-cave-1228", "branch": "perf/cache-cave-1228@2c4d3ebbb99321cc171f2cf34a09200dbfaa4ada", "started": "2026-12-28T01:46:13Z"}
 ---
 
 # PERF.294 — Isolate cave shader compilation changes and reduce redundant crystal hashing
