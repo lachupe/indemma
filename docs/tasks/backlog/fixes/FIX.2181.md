@@ -12,36 +12,28 @@ verification: {}
 # FIX.2181 — Keep the sloping hall to Dum Khazdul visible from both floors
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: The user, 2026-12-28, “Once the bake lands, go over the screenshots again. Check ceilings, props and the ramp, fix the overlaps and show me the results.”
+Outcome: Keep the ramp’s floor and the adjacent hall visible from each other. Preserve the existing layout and avoid revealing unrelated rooms.
+Depends on: FEAT.844
+Constraints: ADR 0543 keeps both ends of a sloping way connected.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: town.hillside in bake/inputs/hillside_spec.py. InstanceSurround consumes the window’s selected rooms.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The rock surrounding a storey clears an adjoining landing on another storey wherever the window shows it.
+- A different storey, hidden room or unrelated neighbour cannot open the surrounding rock.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 97313, 97325
+Check: town_hillside_smoke
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Both settled first-person views on a3dc2e22ee show a blocked entrance. MapWindow and SideDraw include the neighbouring room while InstanceSurround omits it.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-28 CET
+Next action: Inspect both approaches after the change.
