@@ -927,3 +927,7 @@ House Kit (laptop) hands over: storage/topics/feat-633/HANDOVER-HOUSE-KIT-1228.m
 ## Note 2026-12-28
 
 28 Dec: feat/watchtowers3-1228 @ d6a4f6f5c4 handed to Bake for the next bake; gate passed, reviewed. Look at 112849, 18525, 7642 afterwards.
+
+## Note 2026-12-28
+
+28 Dec: feat/rohan-forts-inside-1228 @ d7144eed83 and feat/small-places-hobbit3-1228 @ 3311ef957a handed to Bake; entrance_models_smoke must be green on the baked world.
