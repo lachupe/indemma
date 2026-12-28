@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 verification: {"visual": "Inspect 104152 to 104122, 8002 to 7999, 8044 to 8003 and reverse routes for supported climbs"}
 topic_plan: "self"
 fast_check: "kit_stair_smoke"
 deep_check: "Inspect approaches after bake"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "in-progress"
+branch: "mapedit/rv-outdoor-28"
+worktree: "mume3d-rv-outdoor-28"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-outdoor-28", "branch": "mapedit/rv-outdoor-28", "started": "2026-12-28T22:01:56Z"}
 ---
 
 # MAPEDIT.1587 — Rivendell — fit the Bruinen terrace stair and two pine climbs beside the paths
