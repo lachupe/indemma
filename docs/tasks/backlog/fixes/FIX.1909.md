@@ -224,3 +224,7 @@ squares left and below in the picture above) but read as terrain, or not be seen
 ## Note 2026-12-28
 
 Handed over for landing with FIX.1938 (fix/1938-hidden-cave-ways-1228 @ 93302c085e, later bake). 'Seen from above' is now FIX.2176. After the bake, pictures at 13h, clear: up of 111353, 123219, 111942, 108047, 7314; 112397 east, 100838 east, 17874 west; then close. Bugfixing laptop ends 2026-12-28; notes: storage/bugfix-1226 on arch (HANDOVER-2026-12-28.md).
+
+## Decisions and evidence
+
+28 Dec, closing pictures on storage/topics/bugfixing-1224b/seen-nb5-closing.png (main 1b3a1ecfb6), judged by the bug fixing session for the owner: 113256 east dark towards Trolls, 17294 west land and sky into the gully, 37442 north dark with the room four storeys down, 797 north dark towards the lake bottom. All four show what they lead to. Not pictured here: 11719 east, the deathtrap ways and the open shell mouths.
