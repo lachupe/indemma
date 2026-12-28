@@ -186,7 +186,7 @@ func check_descent() -> void:
 	add_room(map, HIGH, Vector3i(10, 0, -1), {"west": LOW})
 	add_room(map, LOW, Vector3i(9, 0, -2), {"east": HIGH})
 	add_room(map, "other", Vector3i(8, 0, -2), {})
-	var positions: Dictionary = {}
+	var positions: Dictionary[String, Dictionary] = {}
 	for row: Array in [[HIGH, [0, 0, -1]], [LOW, [-1, 0, -2]], ["other", [-2, 0, -2]]]:
 		positions[row[0]] = {"local": {"space": "hall", "at": row[1], "origin": "hand"}}
 	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"hall": {"rooms": [HIGH, LOW, "other"], "front": "1 east",
@@ -199,6 +199,18 @@ func check_descent() -> void:
 	var down := window.window_rooms(HIGH, Grid.SIZE * 5.0)
 	check(LOW in down and "other" not in down, "A slope shows the adjoining lower doorway without revealing the lower storey")
 	check(HIGH in window.window_rooms(LOW, Grid.SIZE * 5.0), "The ramp is visible from its lower doorway")
+	var pieces := SidePieces.new()
+	var tile := Vector4i(1, -2, 0, 0)
+	pieces.room_a = PackedStringArray([LOW, "other"])
+	pieces.room_b = PackedStringArray(["", ""])
+	pieces.add_room_tile(LOW, tile)
+	var sides := SideDraw.new()
+	sides.take_pieces(pieces)
+	sides.follow_frame(1, [-1], [LOW])
+	check(sides.shown_tile(tile) and sides.grade_edge(tile, 0) and not sides.grade_edge(tile, 1), "Only the far doorway's room shows on a shared tile")
+	sides.follow_frame(1, [-1])
+	check(not sides.shown_tile(tile), "Leaving the grade hides its extra wall tile")
+	sides.free()
 	map.layout.grounds.erase(HIGH)
 	check(LOW not in window.window_rooms(HIGH, Grid.SIZE * 5.0), "A remote exit alone does not join storeys")
 	window.free()

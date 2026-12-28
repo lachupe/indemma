@@ -12,6 +12,7 @@ var buildings := BuildingIndex.new()
 var stand_in_renew: StandInRenew = StandInRenew.new(self)
 var ladder: RoomLadder = RoomLadder.new(self)
 var desired: Array[String] = []
+var grade_doors: Array[String] = []
 var pending: Array[String] = []
 var far_rooms: Dictionary[String, bool] = {}
 var far_houses: Dictionary[String, bool] = {}
@@ -317,6 +318,12 @@ func refresh(id: String) -> void:
 	var around: String = id
 	desired = window_rooms(around, reach_for(id) * Grid.SIZE)
 	desired = desired.filter(func(room: String) -> bool: return catalogue.drawn(room) and StoreyRead.drawn_with(layout, room, id))
+	grade_doors.clear()
+	if layout.frame_of(id) != MapLayout.WORLD and layout.ground_record(id).has("hb"):
+		var levels := levels_drawn(id)
+		for room: String in desired:
+			if layout.storey_of(room) not in levels:
+				grade_doors.append(room)
 	_radius_seen = radius
 	pending.clear()
 	var wanted: Dictionary[String, bool] = {}
