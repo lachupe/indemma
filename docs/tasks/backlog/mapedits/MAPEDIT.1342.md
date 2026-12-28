@@ -232,3 +232,7 @@ Shape good: the slab juts over a clear drop above the charred valley. Not good: 
 ## Note 2026-12-28
 
 Slab texture fixed on fix/slab-and-stairdoor-1228 @ b9995f74a5: the model says land_rock and is drawn in the land's rock. Before/after pictures of 111518 and 111657 on the rented machine (arch storage/rented/results/fix-slab-and-stairdoor-1228-1228-111205-2089103): good, it matches the hillside. gate PASSED b9995f74a5 (fix-slab-and-stairdoor-1228-1228-114653-2602470); handed over for the 13:00 bake 12-28.
+
+## Note 2026-12-28
+
+In bake nb5-1228. Pictures already judged good on the branch (see the note before). LEFT: the user's look. Not free work: it is fixed, do not start it again. (note from the session 'Mapedit tickets from Cloudflare', which the user archives today; no session follows this up)
