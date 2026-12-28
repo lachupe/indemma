@@ -113,3 +113,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1583.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Blue Mountains assessment
+
+Room 84 is SHALLOW with water, a boat flag and two canoes. Room 17652 west is a promontory overlooking the plains. Preserve the open park and pond. Looking west at 272.1 degrees, check the pond surface beneath the carp and give the painted vault a finished outside face where room 81 meets the park. Keep the sky painting inside.
