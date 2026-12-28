@@ -1,10 +1,10 @@
 {
   "name": "bridge",
   "room": 34275,
-  "origin": [0,0,0.9],
+  "origin": [0,0.45,0.9],
   "cut": 3.0,
-  "stone": {"wall_grain":"rock","floor_grain":"rock","colour":[0.3,0.31,0.34]},
-  "span": {"half":7.5,"rise":0.9,"width_crown":1.05,"width_foot":1.25,"thick_crown":0.42,"thick_foot":2.2,"wear":0.04},
+  "stone": {"wall_grain":"hewn","floor_grain":"hewn","colour":[0.32,0.31,0.3]},
+  "span": {"half":7.5,"rise":0.9,"width_crown":1.05,"width_foot":1.25,"thick_crown":0.42,"thick_foot":1.7,"wear":0.04},
   "rift": {"reach":30.0,"halls":12.0,"low":-36.0,"high":16.0,"rough":1.4,"west_floor":9.0,"east_floor":4.0},
   "eyes": [[0,29.5,-3],[0,14,-3],[0,-14,-3],[0,-29.5,-3]],
   "pictures": [

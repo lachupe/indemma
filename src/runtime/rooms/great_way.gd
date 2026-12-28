@@ -8,7 +8,8 @@ const LINE_STEP := 0.1
 const WEAR_STRIPS := 6
 const WEAR_OUT := 1.5
 const TONE_STEP := 2.0
-const GRAINS: Dictionary[String, int] = {"rock": Palette.DETAIL_ROCK, "masonry": Palette.DETAIL_MASONRY, "paving": Palette.DETAIL_PAVING}
+const GRAINS: Dictionary[String, int] = {"rock": Palette.DETAIL_ROCK, "blocks": Palette.DETAIL_BLOCKS,
+	"hewn": Palette.DETAIL_PLASTER, "paving": Palette.DETAIL_PAVING}
 
 
 class Section extends RefCounted:
@@ -138,9 +139,9 @@ class Style extends RefCounted:
 	var floored := true
 	var tone := 1.0
 	var least_clear := 2.6
-	var wall_grain := "masonry"
+	var wall_grain := "blocks"
 	var floor_grain := "paving"
-	var colour := Color(0.42, 0.43, 0.46)
+	var colour := Color(0.43, 0.43, 0.43)
 	var dim_from := 0.0
 	var dim_to := 0.0
 	var dim := 1.0
@@ -174,10 +175,10 @@ class Style extends RefCounted:
 		made.tone = TypedRead.num(data, "tone", 1.0)
 		made.least_clear = TypedRead.num(data, "least_clear", 2.6)
 		var mean := made.trim == "mean"
-		made.wall_grain = TypedRead.text(data, "wall_grain", "rock" if mean else "masonry")
-		made.floor_grain = TypedRead.text(data, "floor_grain", "rock" if mean else "paving")
+		made.wall_grain = TypedRead.text(data, "wall_grain", "hewn" if mean else "blocks")
+		made.floor_grain = TypedRead.text(data, "floor_grain", "hewn" if mean else "paving")
 		if mean:
-			made.colour = Color(0.3, 0.31, 0.34)
+			made.colour = Color(0.32, 0.31, 0.3)
 		if data.has("colour"):
 			var parts: Array[float] = []
 			parts.assign(TypedRead.arr(data, "colour"))
@@ -951,8 +952,9 @@ static func rift(rock: Sheet, paving: Sheet, half: float, reach: float, halls: f
 						var deep := 1.0 - smoothstep(4.0, 30.0, -z) if z < 0.0 else 1.0 - smoothstep(2.0, 13.0, z)
 						tones.append(deep * (1.0 - smoothstep(halls, reach, absf(n))) * (0.7 + 0.4 * _jag(n, z)))
 					var toward := Vector3(-hand, 0.0, 0.0)
-					rock.triangle(corners[0], corners[1], corners[2], toward, Vector3(tones[0], tones[1], tones[2]))
-					rock.triangle(corners[0], corners[2], corners[3], toward, Vector3(tones[0], tones[2], tones[3]))
+					var leans := PackedVector3Array([toward, toward, toward])
+					rock.triangle(corners[0], corners[1], corners[2], toward, Vector3(tones[0], tones[1], tones[2]), Color.WHITE, leans)
+					rock.triangle(corners[0], corners[2], corners[3], toward, Vector3(tones[0], tones[2], tones[3]), Color.WHITE, leans)
 		var floor_back := floors.x if hand < 0.0 else floors.y
 		var runs := ceili(floor_back)
 		for i: int in ns.size() - 1:

@@ -382,6 +382,24 @@ vec3 surface_detail(vec3 albedo, vec3 world, vec3 face, vec3 eye) {
 		float shade = 1.0 + (block_tone - 0.5) * 0.22 + (micro - 0.5) * 0.14 - mortar * 0.32;
 		return albedo * mix(1.0, shade, near);
 	}
+	if (detail_kind == 10) {
+		float near = (1.0 - smoothstep(20.0, 70.0, length(world - eye))) * (1.0 - smoothstep(0.1, 0.4, pixel));
+		vec3 level_b = cross(vec3(0.0, 1.0, 0.0), face);
+		float run_b = length(level_b);
+		if (near <= 0.0 || run_b < 0.05) {
+			return albedo;
+		}
+		vec3 along_b = level_b / run_b;
+		vec2 seat = vec2(dot(p, along_b), dot(p, cross(face, along_b)));
+		float row = seat.y / 0.69;
+		vec2 cell = vec2(seat.x * 0.75 + 0.5 * mod(floor(row), 2.0), row);
+		vec2 edge = (0.5 - abs(fract(cell) - 0.5)) * vec2(1.33333, 0.69);
+		float width = max(0.026, pixel * 0.6);
+		float joint = (1.0 - smoothstep(0.0, width, min(edge.x, edge.y))) * 0.026 / width;
+		float tone = detail_hash(ivec3(ivec2(floor(cell)), 19)) - 0.5;
+		float grain = detail_noise(p * 6.5) * 0.55 + detail_noise(p * 14.0) * 0.45 - 0.5;
+		return albedo * mix(1.0, 1.0 + tone * 0.18 + grain * 0.15 - joint * 0.42, near);
+	}
 	float h = p.y;
 	float fade = 1.0 - smoothstep(0.12, 0.5, fwidth(h) / 0.2);
 	if (fade <= 0.0) {
