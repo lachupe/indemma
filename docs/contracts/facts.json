@@ -16060,19 +16060,21 @@
   },
   {
    "id": "char.per_character_state",
-   "sees": "what of the session's character state belongs to one character and is dropped when MUME names another or the link goes: the status data (race, subrace, sex, level), the level reply and the level floor",
+   "sees": "what of the session's character state belongs to one character and is dropped when MUME names another or the link goes: the status data (race, subrace, sex, level), the level reply, the level floor, character sheet and mode words",
    "stage": "game runtime",
    "owner": "src/runtime/session/char_vitals.gd:drop_character",
    "record": "not kept: CharVitals' status, level_reply, level_starts and the floor fields",
    "readers": [
     "src/runtime/session/char_vitals.gd",
+    "src/runtime/session/session_readers.gd",
     "src/runtime/app/profiles_controller.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/connected_profile_smoke.gd",
-    "tests/xp_floor_smoke.gd"
+    "tests/xp_floor_smoke.gd",
+    "tests/status_line_smoke.gd"
    ],
    "drawn_check": "tests/connected_profile_smoke.gd (after a character with a sex, the next character named plays its own profile with its own portrait, not the one before's)",
    "ticket": "FIX.1015",
@@ -17056,19 +17058,21 @@
   },
   {
    "id": "char.moment",
-   "sees": "the character's own moments in the change notices at the lower right, each with its time: a death (MMapper's death event naming you), a level gained or lost (the level MUME states, Char.StatusVars or the reply to info MMXP at the experience the character has now) and experience lost (Char.Vitals' xp falling); never from a line's wording; nothing for a snapshot (coming into the game, another character, a forgotten session)",
+   "sees": "the character's own moments in the change notices at the lower right, each with its time: a death (MMapper's death event naming you), a level gained or lost (the level MUME states, Char.StatusVars or the reply to info MMXP at the experience the character has now) and experience lost (Char.Vitals' xp falling), with positive XP changes shown below the progress bars; never from a line's wording; nothing for a snapshot (coming into the game, another character, a forgotten session)",
    "stage": "game runtime",
    "owner": "src/runtime/session/char_moments.gd:on_vitals",
    "record": "",
    "readers": [
     "src/runtime/hud/effect_notices.gd",
+    "src/runtime/hud/status_corner.gd",
     "src/runtime/session/session_readers.gd",
     "src/runtime/app/session_controller.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/char_moments_smoke.gd"
+    "tests/char_moments_smoke.gd",
+    "tests/hud_lower_right_smoke.gd"
    ],
    "drawn_check": "tests/char_moments_smoke.gd (the 2026-12-11 death feed of MMapper packages into the change notices: the experience lost, the death and the level lost as lines, the death and the level lost critical, each line's time in its tooltip; a level gained; snapshots none)",
    "ticket": "FIX.1083",
