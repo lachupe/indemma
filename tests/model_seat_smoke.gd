@@ -3,6 +3,7 @@ extends "res://tests/test_support.gd"
 
 const HOLLOW: String = "props/meshy-houses/Small_Cabin"
 const TOWER: String = "props/meshy-ks2/Tower_Small_Elven"
+const SUNK: String = "town/meshy-mannish/Overgrown_Watchtower"
 const CELL: float = 16.0
 
 func _initialize() -> void: call_deferred("run")
@@ -17,6 +18,9 @@ func run() -> void:
 	var cabin := _model(HOLLOW)
 	_check_no_opening()
 	_free(cabin)
+	var sunk := _model(SUNK)
+	_check_foot(sunk)
+	_free(sunk)
 	end_test(0)
 
 func _model(key: String) -> PortalIcon:
@@ -93,4 +97,14 @@ func _check_no_opening() -> void:
 		return
 	check_eq(TypedRead.text(_face(way), "wall"), "course:drystone_wall", "a model with its own leaf is not measured: the row stays as baked")
 	check(not WayObject.seats_face(way.row, "b"), "and nothing hangs")
+	_free(way)
+
+func _check_foot(icon: PortalIcon) -> void:
+	var way := _way("front")
+	if way == null:
+		check(false, "a face seated on %s gets its way object" % SUNK)
+		return
+	var sill: float = TypedRead.num(WaySeat.doorway(WaySeat.model_key(icon)), "sill") * icon.model_seat.basis.x.length()
+	check(absf(way.position.y - icon.global_position.y - sill) < 0.05,
+		"the sill stands %.2f over the foot of a model whose mesh reaches under it, not %.2f" % [sill, way.position.y - icon.global_position.y])
 	_free(way)

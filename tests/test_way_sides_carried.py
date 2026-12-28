@@ -193,6 +193,16 @@ class Carried(unittest.TestCase):
         self.assertTrue(faces.has_own_door("k", "2", sorted(outer_crowns.crowned())[0], out), "a crown draws its own door")
         self.assertEqual((faces.asks_gate("k"), faces.asks_gate("h")), (True, False))
 
+    def test_a_kit_house_that_hangs_a_leaf_has_its_own_door(self):
+        from bake.room_rules import model_doors
+        faces = model_doors.Faces({"models": {}, "edges": []})
+        out = {"room": "118836", "dir": "east"}
+        self.assertTrue(faces.has_own_door("k", "119163", "space:the-guardroom-by-the-covered-bridge", out))
+        self.assertFalse(faces.has_own_door("k", "1", "space:broken-hilltop", out), "a kit house with no leaf")
+        planned = {"room": "1151", "dir": "east"}
+        self.assertTrue(faces.has_own_door("1151:east|1152:west", "1152", "space:house-1152", planned))
+        self.assertFalse(faces.has_own_door("k", "1152", "space:house-1152", out), "the plan hangs one way's leaf, not this one's")
+
     def test_the_square_candidate_is_the_row_only_where_the_shell_takes_the_edge(self):
         arch, square = {"width": 2.7, "height": 3.4, "shape": "arch", "depth": 0.6}, {"width": 1.9, "height": 3.4, "shape": "square", "depth": 0.6}
         model, was = {"file": "res://assets/a/square.glb"}, {"file": "res://assets/a/arch.glb"}
