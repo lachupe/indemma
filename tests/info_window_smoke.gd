@@ -143,7 +143,7 @@ func people_listed() -> void:
 	check(grouped == every, "every tab belongs to one group")
 	for tab: String in SkillIntelWindow.TABS:
 		window.show_tab(tab)
-		var standing: Array = SkillIntelWindow.TABS.filter(func(key: String) -> bool: return (window.tab_buttons[key] as Button).visible)
+		var standing: Array = Array(SkillIntelWindow.TABS).filter(func(key: String) -> bool: return (window.tab_buttons[key] as Button).visible)
 		var own: Array = Array(SkillIntelWindow.group_of(tab))
 		standing.sort()
 		own.sort()

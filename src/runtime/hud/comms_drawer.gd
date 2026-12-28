@@ -141,7 +141,8 @@ func _init() -> void:
 	log_view.add_theme_font_size_override("mono_font_size", HudStyle.TINY_SIZE)
 	log_view.add_theme_font_override("mono_font", ShippedFonts.BOOK)
 	log_view.meta_clicked.connect(_on_meta_clicked)
-	log_view.get_v_scroll_bar().value_changed.connect(_on_scrolled)
+	for touched: Control in [log_view, log_view.get_v_scroll_bar()]:
+		touched.gui_input.connect(_on_lines_input)
 	frame.add_child(log_view)
 
 	scroll_row.name = "ScrollControls"
@@ -483,20 +484,22 @@ func _restore_draft() -> void:
 	reply_input.caret_column = reply_input.text.length()
 	_drafts.erase(key)
 
-func _on_scrolled(at: float) -> void:
+func _on_lines_input(event: InputEvent) -> void:
+	var motion := event as InputEventMouseMotion
+	if motion == null or motion.button_mask != 0:
+		_read_place.call_deferred()
+
+func _read_place() -> void:
 	var bar: VScrollBar = log_view.get_v_scroll_bar()
-	var held: bool = at < bar.max_value - bar.page - 4.0
+	var held: bool = bar.value < bar.max_value - bar.page - 4.0
 	if held == scroll_locked:
 		return
 	scroll_locked = held
 	if not held and _new_below > 0:
 		_new_below = 0
-		_show_missed.call_deferred()
-	_sync_controls()
-
-func _show_missed() -> void:
-	if not scroll_locked:
 		rebuild()
+	else:
+		_sync_controls()
 
 func jump_to_latest() -> void:
 	scroll_locked = false
