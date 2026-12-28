@@ -10,11 +10,12 @@ verification: {"scenario": "Compare both ends of Marble Staircase 18058 and Fort
 topic_plan: "self"
 fast_check: "kit_stair_smoke"
 deep_check: "Inspect both landings"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 stage: "in-progress"
 branch: "fix/blue-marble-28"
 worktree: "mume3d-blue-marble-28"
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-blue-marble-28", "branch": "fix/blue-marble-28", "started": "2026-12-28T19:50:31Z"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+review: {"reviewer": "railcheck and bluefresh", "model": "Codex", "day": "2026-12-28", "sha": "259ba8389f31", "verdict": "land", "check": ["kit_stair_smoke"], "remaining": "Check guards, sign, clearance on landing and shadowed turn after package bake. Existing offset preserved per MAPEDIT.798.", "source": "storage/topics/elven-stairs-28/bluefirst.md and bluefresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # FIX.2217 — Blue Mountains — broad engraved Marble Staircase and Fortune’s Delving landing
@@ -36,3 +37,15 @@ Inspect both ends in game. Check tread widths, door clearance and approach from 
 
 ## Handoff / resume
 Open follow-up to FIX.2216. No dwarven geometry changed there.
+
+## Independent review 2026-12-28 · 259ba8389f31 · railcheck and bluefresh
+
+- reviewer: railcheck and bluefresh
+- model: Codex
+- day: 2026-12-28
+- sha: 259ba8389f31
+- verdict: land
+- check: kit_stair_smoke
+- remaining: Check guards, sign, clearance on landing and shadowed turn after package bake. Existing offset preserved per MAPEDIT.798.
+- source: storage/topics/elven-stairs-28/bluefirst.md and bluefresh.md
+- recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
