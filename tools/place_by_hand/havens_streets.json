@@ -163,35 +163,113 @@
 			"room": "map:1670",
 			"frame": "space:the-grey-havens",
 			"at": [
-				40.125,
+				40.15625,
 				-88.0,
 				0
 			],
 			"size": [
-				0.25,
+				0.3125,
 				1.0
 			],
 			"fields": {
 				"scale": 1
 			},
-			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” A person can touch the walls at the narrowest point. Bring the west shop forward and draw the east flank in toward the north–south route between the well and Valinor Street. Undo: drop this line."
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Draw the east flank in toward the Pet Shop, leaving five metres for the arm-span pinch in the paving and the old lamp beside it. Undo: drop this line."
+		},
+		{
+			"room": "map:1684",
+			"frame": "space:the-grey-havens",
+			"at": [
+				40.75,
+				-87.0,
+				0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"fields": {
+				"scale": 1
+			},
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Narrow the tree-lined lane on its east side. Keep the west way to Ossë’s Well and let two people pass under the trees. Undo: drop this line."
+		},
+		{
+			"room": "map:1685",
+			"frame": "space:the-grey-havens",
+			"at": [
+				40.75,
+				-86.0,
+				0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"fields": {
+				"scale": 1
+			},
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Continue the narrower lane to the bend, keeping the small arch to the north and the east turn into Crab Alley. Undo: drop this line."
 		},
 		{
 			"room": "map:1688",
 			"frame": "space:the-grey-havens",
 			"at": [
-				42.0,
+				41.75,
 				-86.3125,
 				0
 			],
 			"size": [
-				1.0,
+				1.5,
 				0.375
 			],
 			"fields": {
 				"scale": 1
 			},
-			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Crab Alley is narrow enough to talk between windows. Bring the north edge toward the Tailor’s Shop opposite and keep both ends on the east–west route. Undo: drop this line."
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Crab Alley is narrow enough to talk between windows. Bring the north edge toward the Tailor’s Shop and continue west to the Crab Lane bend. Undo: drop this line."
+		},
+		{
+			"room": "map:1687",
+			"frame": "space:the-grey-havens",
+			"at": [
+				41.5,
+				-87.0,
+				0
+			],
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Move the Tailor’s Shop west with its street and the armourer. Keep the full gable over its east door, with Crab Lane along its back. Undo: drop this line."
+		},
+		{
+			"room": "map:1681",
+			"frame": "space:the-grey-havens",
+			"at": [
+				42.5,
+				-87.0,
+				0
+			],
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Bend Central Street west between the tailor and armourer. Keep the two shops opposite each other with eight metres of shared edge at each end of the bend. Undo: drop this line."
+		},
+		{
+			"room": "map:1634",
+			"frame": "space:the-grey-havens",
+			"at": [
+				43.5,
+				-87.0,
+				0
+			],
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Move the armourer west with the tailor. Keep the display room full-sized and its west door opposite the tailor’s. Undo: drop this line."
+		},
+		{
+			"room": "map:1628",
+			"frame": "space:the-grey-havens",
+			"at": [
+				44.75,
+				-87.0,
+				0
+			],
+			"size": [
+				1.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Let broad Main Road take the strip behind the armourer, between Fountain Square and the busy road to the south. Undo: drop this line."
 		},
 		{
 			"room": "map:1614",
@@ -223,37 +301,6 @@
 				"scale": 1
 			},
 			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Small Cobblestone Street is lightly travelled. Keep the western home and its sign on the lane, with a way east into the orchard. Undo: drop this line."
-		},
-		{
-			"room": "map:1683",
-			"frame": "space:the-grey-havens",
-			"at": [
-				42.125,
-				-88.0,
-				0
-			],
-			"size": [
-				1.25,
-				1.0
-			],
-			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Bring the grassy park east to the head of Central Street, leaving its benches and trees within the park. Undo: drop this line."
-		},
-		{
-			"room": "map:1682",
-			"frame": "space:the-grey-havens",
-			"at": [
-				43.125,
-				-88.0,
-				0
-			],
-			"size": [
-				0.75,
-				1.0
-			],
-			"fields": {
-				"scale": 1
-			},
-			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Narrow the approach from Main Road between the park and the white building. Keep both west and east ways. Undo: drop this line."
 		},
 		{
 			"room": "map:1760",
@@ -353,7 +400,10 @@
 		1616,
 		1617,
 		1621,
+		1627,
+		1630,
 		1633,
+		1635,
 		1637,
 		1639,
 		1642,
@@ -369,11 +419,11 @@
 		1672,
 		1676,
 		1680,
-		1681,
-		1684,
-		1685,
+		1682,
+		1683,
 		1686,
-		1687,
+		17219,
+		18862,
 		1745,
 		1747,
 		1756,
