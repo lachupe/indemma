@@ -30,4 +30,4 @@ Capture rooms: 108657, 111069
 
 ## Validation
 
-- `door_leaf_fit_smoke`, and pictures of both rooms in the three states.
+Checks: door_leaf_fit_smoke.

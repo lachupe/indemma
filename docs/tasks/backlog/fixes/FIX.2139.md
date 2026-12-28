@@ -27,4 +27,4 @@ FEAT.842 cures these two rooms by hand rows; this ticket is the rule. The file i
 
 ## Validation
 
-tests/test_readings_materials.py with a made-up barn, passage and hut.
+Checks: tests.test_readings_materials.
