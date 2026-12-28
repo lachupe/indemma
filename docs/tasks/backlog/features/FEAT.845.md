@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Improving visuals track"
 verification: {"scenario": "Distinct woodland hedges, closed barriers, cheaper far scrub and scenery-backed species only"}
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "foliage_level_smoke and shrub placement checks"
 deep_check: "Matched wooded barrier, scrub and berry views with primitive counts"
+implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc", "Improving visuals track"]
+stage: "in-progress"
+branch: "feat/woodland-1228"
+worktree: "mume3d-woodland-1228"
+stage_note: "User: Do all 4, please. Also study LOD."
+assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "Improving visuals track", "machine": "archalpha", "worktree": "mume3d-woodland-1228", "branch": "feat/woodland-1228", "started": "2026-12-28T01:44:04Z"}
 ---
 
 # FEAT.845 — Woodland hedge silhouettes, barrier foliage, scrub distance levels and scenery-backed berry shrubs
