@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Hardening"
 ---
 
 # FIX.2229 — An unmarked line of the world in the same block as a quiet read's answer is taken as part of the answer and not shown
