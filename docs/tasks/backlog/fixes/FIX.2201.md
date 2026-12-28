@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 verification: {"scenario": "Carry tree cover down Rivendell's slopes from rim to river in groups. Preserve water, roads and the sightlines to the dome, bridge and falls."}
 topic_plan: "self"
 fast_check: "Check distribution across heights and exclusions"
 deep_check: "7995 and 8036 matching camera captures"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "in-progress"
+branch: "fix/rv-woods-28"
+worktree: "mume3d-rv-woods-28"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-woods-28", "branch": "fix/rv-woods-28", "started": "2026-12-28T18:03:52Z"}
 ---
 
 # FIX.2201 — Carry Rivendell tree cover down the valley from rim to river
