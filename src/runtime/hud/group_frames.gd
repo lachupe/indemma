@@ -76,6 +76,8 @@ class CoreCard extends Control:
 	var who: String = ""
 	var scale_by: float = 1.0
 	var portrait := UnitFrame.Portrait.new()
+	var looks: PlayerLooks = null
+	var introduced: bool = false
 	var hp := VitalBar.new()
 	var mana := VitalBar.new()
 	var moves := VitalBar.new()
@@ -132,7 +134,14 @@ class CoreCard extends Control:
 		var race: String = str(member.get("race", ""))
 		if race != portrait.race or portrait.texture == null:
 			portrait.set_race(race)
-		portrait.find_avatar(str(member.get("sex", "")), str(member.get("class", "")), who)
+		var chosen: String = looks.avatar_of(str(member.get("name", "")), portrait.race_id(race)) if looks != null else ""
+		if chosen.is_empty():
+			if introduced:
+				portrait.set_race(race)
+			portrait.find_avatar(str(member.get("sex", "")), str(member.get("class", "")), who)
+		elif chosen != portrait.avatar_id:
+			portrait.set_avatar(chosen)
+		introduced = not chosen.is_empty()
 		queue_redraw()
 
 	func _draw() -> void:
@@ -348,6 +357,7 @@ class FollowerBlock extends Control:
 			draw_string(font, Vector2(at, baseline), warning, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.TINY_SIZE, HudStyle.ink(self, LOST_TOKEN))
 
 var view := GroupView.new()
+var looks: PlayerLooks = null
 var state: GroupState
 var followers: FollowersState
 var targets: TargetState
@@ -1194,6 +1204,8 @@ func note_of(id: int) -> String:
 func make_item(tier: StringName, id: int) -> Control:
 	var item: Control = CoreCard.new() if tier == GroupView.CORE else SmallLine.new()
 	item.set("member_id", id)
+	if tier == GroupView.CORE:
+		item.set("looks", looks)
 	item.gui_input.connect(on_item_input.bind(id))
 	add_child(item)
 	return item

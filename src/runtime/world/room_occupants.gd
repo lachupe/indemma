@@ -174,6 +174,7 @@ var catalogue: CreatureCatalogue = CreatureCatalogue.load_default()
 ## The built bodies of figures gone, kept for the next of their model, and the models made ready ahead (RigPool).
 var rigs := RigPool.new()
 var races := PlayerRaces.new()
+var looks := PlayerLooks.new()
 ## The models of the zones the body is in or near, made ready ahead, and each figure drawn filed under its zone
 ## (ZonePreload). It does nothing until the game opens it (MapExplorer: zones.open()).
 var zones := ZonePreload.new()
@@ -183,7 +184,10 @@ func _init() -> void:
 	zones.rigs = rigs
 	races.catalogue = catalogue
 	add_child(races)
+	looks.races = races
+	add_child(looks)
 	races.changed.connect(func(key: String) -> void: RoomOccupantsBodies.refresh_player(self, key))
+	looks.changed.connect(func(key: String) -> void: RoomOccupantsBodies.refresh_player(self, key))
 
 ## The bodies the pool keeps are in no tree: they go with the room's figures.
 func _notification(what: int) -> void:
