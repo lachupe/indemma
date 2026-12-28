@@ -16,7 +16,7 @@ worktree: "mume3d-stone1227"
 stage_note: "Combines approved scenery on current release with FIX.2117 built room fixture correction. Six matched pairs at storage/trees794/stone/index.html. Rock geometry and grass unchanged since images."
 assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "machine": "archalpha", "worktree": "mume3d-stone1227", "branch": "feat/scenery-ready-1227", "started": "2026-12-27T20:54:12Z"}
 implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
-review: {"reviewer": "stonefinal", "model": "gpt-6-luna", "day": "2026-12-27", "sha": "908929c42c77", "verdict": "land", "check": ["cover_plan_smoke", "foliage_level_smoke"], "source": "<storage>/trees794/stone/review2.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
+review: {"reviewer": "stonefinal", "model": "gpt-6-luna", "day": "2026-12-28", "sha": "8cb3b87a6cd2", "verdict": "land", "check": ["cover_plan_smoke", "foliage_level_smoke"], "source": "<storage>/trees794/stone/review2.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
 ---
 
 # FEAT.837 — Distinguish rock silhouettes close up and soften meadow grass
@@ -60,6 +60,17 @@ The first pass retained the original silhouettes too closely. Keep the existing 
 - model: gpt-6-luna
 - day: 2026-12-27
 - sha: 908929c42c77
+- verdict: land
+- check: cover_plan_smoke, foliage_level_smoke
+- source: <storage>/trees794/stone/review2.md
+- recorded_by: 01a2af97-804c-7922-99be-aa7a1a71ddcc
+
+## Independent review 2026-12-28 · 8cb3b87a6cd2 · stonefinal
+
+- reviewer: stonefinal
+- model: gpt-6-luna
+- day: 2026-12-28
+- sha: 8cb3b87a6cd2
 - verdict: land
 - check: cover_plan_smoke, foliage_level_smoke
 - source: <storage>/trees794/stone/review2.md
