@@ -9,6 +9,7 @@ const FOOT: float = 0.6
 const LEAST_DROP: float = 1.0
 const STEP: float = 0.4
 const NODE_NAME: String = "Abutments"
+const BEFORE_MOUTH: float = DEPTH - 0.2
 
 static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var layout: MapLayout = catalogue.layout
@@ -46,7 +47,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 			continue
 		var tops: PackedFloat32Array = bank_edge(catalogue, id, side, bank)
 		if natural:
-			add_leg(tool, side, tops, -drop - FOOT)
+			add_leg(tool, side, tops, -drop - FOOT, mouth_top(catalogue, river, side, drop))
 		else:
 			add_wall(tool, side, tops, -drop - FOOT)
 		any = true
@@ -78,6 +79,12 @@ static func support_span(model: Node3D, drop: float) -> void:
 	node.name = NODE_NAME
 	node.material_override = Palette.shade(null, colour_for("stone"), Palette.SATURATION, 0.0, Palette.DETAIL_ROCK)
 	model.add_child(node)
+
+static func mouth_top(catalogue: MapCatalogue, river: String, side: int, drop: float) -> float:
+	var word: String = WayObject.mouth_word(KeptClear.mouth_seats(catalogue), {"room": river, "dir": CaveMouth.SIDES[side]})
+	if str(CaveMouth.LOOK_OF_WORD.get(word, CaveMouth.NONE)) != CaveMouth.ABUTMENT:
+		return -INF
+	return CaveMouth.ABUT_OPENING.y + CaveMouth.ABUT_STONE_MARGIN - drop
 
 static func colour_for(look: String) -> Color:
 	if look.contains("marble"):
@@ -148,11 +155,12 @@ const LEG_FOOT: float = 1.7
 const LEG_TOP: float = 2.9
 const LEG_WANDER: float = 1.6
 
-static func add_leg(tool: SurfaceTool, side: int, tops: PackedFloat32Array, bottom: float) -> void:
+static func add_leg(tool: SurfaceTool, side: int, tops: PackedFloat32Array, bottom: float, mouth: float = -INF) -> void:
 	var normal: Vector2 = outward(side)
 	var tangent := Vector2(0.0, 1.0) if side % 2 == 0 else Vector2(1.0, 0.0)
 	var edge: float = Grid.SIZE * 0.5
 	var count: int = tops.size() - 1
+	var beside: float = CaveMouth.ABUT_OPENING.x + CaveMouth.ABUT_STONE_MARGIN + 2.0 * reach() / count
 	var grid: Array[PackedVector3Array] = []
 	for k: int in range(count + 1):
 		var along: float = -reach() + 2.0 * reach() * k / count
@@ -167,6 +175,8 @@ static func add_leg(tool: SurfaceTool, side: int, tops: PackedFloat32Array, bott
 			var wander: float = LEG_WANDER * ((ObjectBridges.rock_noise(along * 0.3 + side * 37.0, height * 0.35) - 0.5) * 1.6
 				+ (ObjectBridges.rock_noise(along * 0.9 + side * 53.0, height * 0.9) - 0.5) * 0.8)
 			var inward: float = maxf((lean + fallen + wander * (0.4 + 0.6 * (1.0 - u))) * ends, 0.0)
+			if absf(along) <= beside and height <= mouth + (top - bottom) / LEG_ROWS:
+				inward = minf(inward, BEFORE_MOUTH)
 			var flat: Vector2 = normal * (edge - inward) + tangent * along
 			column.append(Vector3(flat.x, height, flat.y))
 		grid.append(column)

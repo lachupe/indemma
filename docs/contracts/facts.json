@@ -1496,7 +1496,7 @@
   },
   {
    "id": "bridge.pier_face",
-   "sees": "how far in from its bank the solid end of a bridge stands at the water of the room under it, so that a way out of that room drawn in the bridge's end (the bake's abutment_opening) stands on that face and is never buried in the pier: measured on the meshes of the deck as drawn, BridgeAbutment.DEPTH at the least (FIX.1533)",
+   "sees": "how far in from its bank the solid end of a bridge stands at the water of the room under it, so that a way out of that room drawn in the bridge's end (the bake's abutment_opening) stands on that face and is never buried in the pier: measured on the meshes of the deck as drawn, BridgeAbutment.DEPTH at the least (FIX.1533); a natural bridge's rock leg over such a way stands back inside the opening's stone, never before it (BridgeAbutment.mouth_top(), FIX.1989)",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/bridge_face.gd:over",
    "record": "",
