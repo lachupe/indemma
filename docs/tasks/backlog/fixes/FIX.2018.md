@@ -10,12 +10,12 @@ verification: {"scenario": "the acceptance lines hold in a test and in pictures 
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "71279686b128 2026-12-28"
 landed_work: "71279686b128"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "aa77b4583273", "verdict": "land", "check": ["crest_ground_smoke"], "remaining": "Landing. Minor: tools/face_report.gd misses the crest rows; terrain_floor_cut has no f=15 warm line.", "source": "storage/topics/bugfixing-1224b/review-independent-91.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "71279686b128 2026-12-28"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "57462a6cf268", "verdict": "land", "check": ["crest_ground_smoke"], "remaining": "pictures of the landed state", "source": "storage/topics/bugfixing-1224b/review-independent-105.md", "landed": "71279686b128 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 stage: "live"
-stage_note: "Missing to close: the rest of the work: Landing. Minor: tools/face_report.gd misses the crest rows; terrain_floor_cut has no f=15 warm line.; a review of what landed (it judged aa77b4583273, the work is 71279686b128) \u00b7 planned: scenario \u00b7 the acceptance lines hold in a test and in pictures of the named rooms"
+stage_note: "Missing to close: the rest of the work: pictures of the landed state \u00b7 planned: scenario \u00b7 the acceptance lines hold in a test and in pictures of the named rooms"
 ---
 
 # FIX.2018 — Flat grey facets without a ground texture between the street and a house front (117664 east)
@@ -76,4 +76,16 @@ Variant C approved from pictures on 27 Dec (storage/topics/bugfixing-1224b/2018-
 - check: crest_ground_smoke
 - remaining: Landing. Minor: tools/face_report.gd misses the crest rows; terrain_floor_cut has no f=15 warm line.
 - source: storage/topics/bugfixing-1224b/review-independent-91.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-28 · 57462a6cf268 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 57462a6cf268
+- verdict: land
+- check: crest_ground_smoke
+- remaining: pictures of the landed state
+- source: storage/topics/bugfixing-1224b/review-independent-105.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
