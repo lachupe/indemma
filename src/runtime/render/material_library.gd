@@ -150,6 +150,12 @@ static func bush_cutout(source: StandardMaterial3D, atlas: Texture2D) -> Standar
 	bush.alpha_scissor_threshold = 0.42
 	return bush
 
+static func vertex_coloured(source: StandardMaterial3D, roughness: float) -> StandardMaterial3D:
+	var made: StandardMaterial3D = source.duplicate() as StandardMaterial3D
+	made.vertex_color_use_as_albedo = true
+	made.roughness = roughness
+	return made
+
 static func textured(name: String, albedo: Texture2D, normal: Texture2D = null) -> StandardMaterial3D:
 	assert(Threads.main(), "MaterialLibrary is main-thread only")
 	var key: String = "textured|%s|%s" % [_texture_key(albedo), _texture_key(normal)]

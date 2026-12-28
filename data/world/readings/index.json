@@ -95,7 +95,8 @@
     "rr-6": 965
    },
    "readers": {
-    "claude-sonnet-5-5": 965
+    "claude-sonnet-5-5": 962,
+    "gpt-6": 3
    },
    "rooms": 965
   },
@@ -412,5 +413,5 @@
  "prompt": "rr-6",
  "rooms": 30003,
  "schema": 2,
- "stored": "2026-12-24"
+ "stored": "2026-12-27"
 }

@@ -10,6 +10,7 @@ class FirstRun:
 
 class State:
 	var first_runs: Dictionary[String, FirstRun] = {}
+	var fanned: Dictionary[String, bool] = {}
 	var waited: Dictionary[int, bool] = {}
 	var lanes_lock := Mutex.new()
 	var queued_running: int = 0
@@ -131,6 +132,16 @@ static func start(work: Callable, key: Variant = null, high: bool = true, descri
 		first.task = task
 		_s.first_runs[gate] = first
 	return task
+
+static func start_fan_out(task: Callable, count: int, label: String) -> int:
+	return FanOut.start(task, count, label, count > 1 and FanOut.may_fan_out() and Workers._first_fan_out(label))
+
+static func _first_fan_out(label: String) -> bool:
+	_s.jobs_lock.lock()
+	var first: bool = not _s.fanned.has(label)
+	_s.fanned[label] = true
+	_s.jobs_lock.unlock()
+	return first
 
 static func thread(work: Callable) -> Thread:
 	var made := Thread.new()

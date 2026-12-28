@@ -136,8 +136,12 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 		if map.layout.water_down(outside_room(), way):
 			return
 		var bank: Dictionary = BankMouth.way_of(map, id, record, entry)
-		if bank.is_empty(): stand_model(shown, origin)
-		else: configure_portal(map, visuals, bank, index, origin, outer)
+		if bank.is_empty():
+			stand_model(shown, origin)
+			if icon != null and shown["icon"] == SpaceSchema.LEGEND_DOOR:
+				InsideOnly.face_exit(icon, map, outside_room(), way)
+		else:
+			configure_portal(map, visuals, bank, index, origin, outer)
 		return
 	if display == "miniature":
 		transform = to_parent * map.layout.frame_transform(id)

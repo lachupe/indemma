@@ -11,6 +11,7 @@ extends RefCounted
 ## open room now stands on a slab of the building's stone from the top of the walls below up to under its floor, so the
 ## building is closed and the open room is its flat roof. Built with the open room, whichever storey the window or the
 ## miniature draws.
+const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const TERRACE_TOP: float = -0.02
 
 static func terrace_gap(catalogue: MapCatalogue, id: String, under: Array[String] = []) -> float:
@@ -63,9 +64,10 @@ static func storey_slot(catalogue: MapCatalogue, id: String, under: Array[String
 	var slot: float = Grid.LEVEL_HEIGHT
 	var below: String = ""
 	for other: String in candidates:
-		if not walled_storey(catalogue, other):
+		var walled := walled_storey(catalogue, other)
+		if not walled and gallery_at(catalogue, id, other).is_empty():
 			continue
-		var top: float = SpaceRead.floor_in_frame(layout, other, frame) + storey_walls(catalogue, other)
+		var top := SpaceRead.floor_in_frame(layout, other, frame) + (storey_walls(catalogue, other) if walled else MapRoof.wall_height())
 		if height - top + TERRACE_TOP > 0.01 and height - top < slot:
 			slot = height - top
 			below = other
@@ -73,6 +75,19 @@ static func storey_slot(catalogue: MapCatalogue, id: String, under: Array[String
 		return 0.0
 	under.append(below)
 	return slot
+
+static func gallery_at(catalogue: MapCatalogue, upper: String, court: String) -> Dictionary:
+	var layout := catalogue.layout
+	var frame := layout.frame_of(upper)
+	if frame == MapLayout.WORLD or layout.storey_of(upper) != layout.storey_of(court) + 1 or BakedRooms.sky(catalogue, court) != BakedRooms.OPEN:
+		return {}
+	var places := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(MapRoof.ELVEN_LOOKS_PATH)), "places")
+	var gallery := TypedRead.dict(TypedRead.dict(places, str(frame)), "gallery")
+	if gallery.is_empty() or not TypedRead.arr(gallery, "courts").has(OverlayKeys.stable_key(catalogue, court)):
+		return {}
+	if not layout.rect_of(court).encloses(layout.rect_of(upper)):
+		return {}
+	return {} if TypedRead.text(gallery, "kit").is_empty() else gallery
 
 static func walled_storey(catalogue: MapCatalogue, id: String) -> bool:
 	return BakedRooms.flag(catalogue, id, "encloses") and BakedRooms.flag(catalogue, id, "built") and BakedRooms.sky(catalogue, id) == BakedRooms.ROOFED
@@ -99,6 +114,7 @@ static func build_terrace(view: MapRoomView, catalogue: MapCatalogue, overlay: M
 	var under: Array[String] = []
 	var gap: float = terrace_gap(catalogue, view.id, under)
 	if gap <= 0.0:
+		build_shelf(view, catalogue)
 		return
 	var slab: MeshInstance3D
 	if under[0] == view.id and BakedRooms.flag(catalogue, view.id, "earth_wall_top"):
@@ -107,9 +123,243 @@ static func build_terrace(view: MapRoomView, catalogue: MapCatalogue, overlay: M
 	else:
 		var colours: Array = Palette.for_room(overlay.resolve(catalogue, under[0]))
 		slab = terrace_slab(gap, (colours[0] as Color).lerp(Color.WHITE, 0.35))
+	var gallery := gallery_at(catalogue, view.id, under[0])
+	if not gallery.is_empty():
+		var box := slab.mesh as BoxMesh
+		box.size = Vector3(Grid.SIZE, box.size.y, Grid.SIZE)
+		build_gallery(view, catalogue, under[0], gallery, gap)
 	if "down" in view.vertical_exits:
 		open_over(slab, RoomExits.stair_hole(view))
 	RoomGroundFrame.ground_node(view).add_child(slab)
+
+static func shelf_path(view: MapRoomView, catalogue: MapCatalogue) -> String:
+	if view.terrain != "ROAD" or view.sky != BakedRooms.OPEN or view.aloft or view.bridge or "down" not in view.vertical_exits:
+		return ""
+	var down := TypedRead.dict(view.anchors, "exit:down")
+	var kind := TypedRead.text(down, "way")
+	if kind not in ["winding", "stairs", "slope", "climb"] or TypedRead.text(down, "way_material") != "stone" or not WayShape.drawn_room_end(down):
+		return ""
+	var lower := TypedRead.text(down, "column")
+	if lower.is_empty() and kind == "climb":
+		var targets := catalogue.known_targets(view.id, "down")
+		if targets.size() == 1:
+			lower = targets[0]
+	var layout := catalogue.layout
+	var frame := layout.frame_of(view.id)
+	if frame == MapLayout.WORLD or not TypedRead.dict(layout.space(frame), "entry").has("hillside"):
+		return ""
+	if not catalogue.drawn(lower) or layout.frame_of(lower) != frame or layout.storey_of(view.id) != layout.storey_of(lower) + 1:
+		return ""
+	if BakedRooms.sky(catalogue, lower) != BakedRooms.OPEN or BakedRooms.word(catalogue, lower, "floor_terrain") != "ROAD":
+		return ""
+	if BakedRooms.flag(catalogue, lower, "bridge") or reaches_over(layout, view.id, lower, frame):
+		return ""
+	return lower
+
+static func build_shelf(view: MapRoomView, catalogue: MapCatalogue) -> void:
+	var lower := shelf_path(view, catalogue)
+	if lower.is_empty():
+		return
+	var layout := catalogue.layout
+	var frame := layout.frame_of(view.id)
+	var low := SpaceRead.floor_in_frame(layout, lower, frame)
+	var rise := SpaceRead.floor_in_frame(layout, view.id, frame) - low
+	var hole := RoomExits.stair_hole(view)
+	if rise < LedgeShelf.HEAD_ROOM + 1.0 or not hole.has_area():
+		return
+	var banks: Array[Vector2] = []
+	var wing := Rect2()
+	if layout.rect_of(lower).encloses(layout.rect_of(view.id)):
+		var bank := shelf_bank(catalogue, view.id, lower, low)
+		if bank == Vector2.ZERO:
+			return
+		banks.append(bank)
+		if TypedRead.text(TypedRead.dict(view.anchors, "exit:down"), "way") == "slope":
+			for side: int in Grid.SIDES.size():
+				var step := Grid.OFFSETS[side]
+				var out := Vector2(step.x, -step.y)
+				if out != bank and catalogue.known_targets(lower, Grid.SIDES[side]).is_empty():
+					banks.append(out)
+	else:
+		wing = shelf_wing(catalogue, view.id, lower, low + rise)
+		if not wing.has_area():
+			return
+	var shelf := MeshInstance3D.new()
+	shelf.name = "RockShelf"
+	shelf.mesh = shelf_mesh(hole, banks, rise, wing)
+	shelf.material_override = WayMaterial.plain(view.kit_tint, WayMaterial.ROCK)
+	RoomGroundFrame.ground_node(view).add_child(shelf)
+
+static func shelf_wing(catalogue: MapCatalogue, upper: String, lower: String, top: float) -> Rect2:
+	var layout := catalogue.layout
+	var frame := layout.frame_of(upper)
+	var land := FrameLandFile.of(catalogue)
+	var rect := layout.rect_of(upper)
+	for wing: Rect2 in RectCut.less(rect, layout.rect_of(lower)):
+		if wing.get_area() >= REACH_SHARE * rect.get_area() and land.bed_at(frame, wing.get_center()) >= top - LedgeShelf.THIN:
+			var offset := (wing.get_center() - rect.get_center()) / rect.size * Grid.SIZE
+			var size := wing.size / rect.size * Grid.SIZE
+			return Rect2(Vector2(offset.x, -offset.y) - size * 0.5, size)
+	return Rect2()
+
+static func shelf_bank(catalogue: MapCatalogue, upper: String, lower: String, low: float) -> Vector2:
+	var frame := catalogue.layout.frame_of(upper)
+	var rect := catalogue.layout.rect_of(upper)
+	var land := FrameLandFile.of(catalogue)
+	var highest := low + LedgeShelf.THIN
+	var bank := Vector2.ZERO
+	for reach: float in [3.0, 7.0]:
+		for side: int in Grid.SIDES.size():
+			if not catalogue.known_targets(lower, Grid.SIDES[side]).is_empty():
+				continue
+			var step := Grid.OFFSETS[side]
+			var out := Vector2(step.x, step.y)
+			var sample := rect.get_center() + out * (rect.size * 0.5 + Vector2.ONE * (reach / Grid.SIZE))
+			var height := land.bed_at(frame, sample)
+			if height > highest:
+				highest = height
+				bank = Vector2(out.x, -out.y)
+		if bank != Vector2.ZERO:
+			break
+	return bank
+
+static func shelf_axis(low: float, high: float, wing_low: float, wing_high: float) -> Array[float]:
+	var half := Grid.SIZE * 0.5
+	var cuts: Array[float] = [-half, half]
+	for edge: float in [low, high, wing_low, wing_high]:
+		if edge > -half and edge < half and not cuts.has(edge):
+			cuts.append(edge)
+	for i: int in range(1, 10):
+		var at := Grid.SIZE * i / 10.0 - half
+		if absf(at - low) > 0.35 and absf(at - high) > 0.35 and not cuts.has(at):
+			cuts.append(at)
+	cuts.sort()
+	return cuts
+
+static func shelf_depth(spot: Vector2, hole: Rect2, banks: Array[Vector2], rise: float, wing: Rect2, noise: float) -> float:
+	var half := Grid.SIZE * 0.5
+	var depth := 0.24 + 0.36 * noise + 0.26 * GroundWayBuilder.smooth(spot.x + spot.y, 32.0)
+	var root := 0.0
+	for bank: Vector2 in banks:
+		var reach := half - bank.dot(spot)
+		var taper := 2.4 + noise * 0.5
+		if banks.size() > 1:
+			taper += 1.8
+			reach -= 1.2 + noise * 0.6
+		root = maxf(root, 1.0 - smoothstep(0.0, taper, reach))
+	if wing.has_area():
+		var inset := wing.size * 0.5 - (spot - wing.get_center()).abs()
+		var contact := minf(inset.x, inset.y)
+		var rim := half - (absf(spot.x) if wing.size.x < wing.size.y else absf(spot.y))
+		var vault := 1.0 - smoothstep(0.0, 3.0 + noise, minf(rim, -contact))
+		depth = lerpf(depth, maxf(depth, rise - LedgeShelf.HEAD_ROOM - 0.8 - noise * 0.3), vault)
+		root = smoothstep(0.0, 1.6, contact)
+	var from_stair := (spot - hole.get_center()).abs() - hole.size * 0.5
+	root *= smoothstep(1.0, 1.3 if banks.size() > 1 else 3.0, maxf(from_stair.x, from_stair.y))
+	return lerpf(depth, rise + 0.25, root)
+
+static func shelf_mesh(hole: Rect2, banks: Array[Vector2], rise: float, wing := Rect2()) -> ArrayMesh:
+	var half := Grid.SIZE * 0.5
+	var xs := shelf_axis(hole.position.x, hole.end.x, wing.position.x, wing.end.x)
+	var zs := shelf_axis(hole.position.y, hole.end.y, wing.position.y, wing.end.y)
+	var tops := PackedVector3Array()
+	var feet := PackedVector3Array()
+	for z: float in zs:
+		for x: float in xs:
+			var spot := Vector2(x, z)
+			var noise := GroundWayBuilder.hashed(x, z)
+			var depth := shelf_depth(spot, hole, banks, rise, wing, noise)
+			var edge := Vector2(x if absf(x) == half else 0.0, z if absf(z) == half else 0.0) / half
+			if not hole.grow(0.01).has_point(spot):
+				spot += edge * (0.08 + noise * 0.34)
+			tops.append(Vector3(spot.x, TERRACE_TOP, spot.y))
+			feet.append(Vector3(spot.x, -depth, spot.y))
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var stride := xs.size()
+	for j: int in zs.size() - 1:
+		for i: int in stride - 1:
+			var centre := Vector2(xs[i] + xs[i + 1], zs[j] + zs[j + 1]) * 0.5
+			if hole.has_point(centre):
+				continue
+			var a := j * stride + i
+			var ring: Array[int] = [a, a + 1, a + stride + 1, a + stride]
+			var shade := WayPalette.STONE.darkened(0.18 * GroundWayBuilder.hashed(i, j))
+			RoomCeiling.quad(tool, tops[a], tops[a + 1], tops[a + stride + 1], tops[a + stride], Vector3.UP, shade, Vector2.ZERO)
+			RoomCeiling.quad(tool, feet[a], feet[a + 1], feet[a + stride + 1], feet[a + stride], Vector3.DOWN, shade, Vector2.ZERO)
+			for k: int in ring.size():
+				var p := ring[k]
+				var q := ring[(k + 1) % ring.size()]
+				var mid := Vector2(xs[p % stride] + xs[q % stride], zs[p / stride] + zs[q / stride]) * 0.5
+				if absf(mid.x) == half or absf(mid.y) == half or hole.grow(0.001).has_point(mid):
+					var normal := (tops[q] - tops[p]).cross(Vector3.UP)
+					RoomCeiling.quad(tool, tops[p], tops[q], feet[q], feet[p], -normal, shade, Vector2.ZERO)
+	return GpuReadback.commit(tool)
+
+static func build_gallery(view: MapRoomView, catalogue: MapCatalogue, court: String, gallery: Dictionary, gap: float) -> void:
+	var layout := catalogue.layout
+	var frame := layout.frame_of(view.id)
+	var rise := SpaceRead.floor_in_frame(layout, view.id, frame) - SpaceRead.floor_in_frame(layout, court, frame)
+	var above := layout.rect_of(view.id)
+	var below := layout.rect_of(court)
+	var parts := CaveKit.pillar_parts(TypedRead.text(gallery, "kit"), OverlayKeys.stable_key(catalogue, court))
+	if parts.is_empty():
+		return
+	var holder := RoomGroundFrame.land_frame(view)
+	var heads: Array[Vector3] = []
+	var inset := below.size * 0.40
+	for east: float in [-inset.x, inset.x]:
+		for north: float in [-inset.y, inset.y]:
+			var foot := below.get_center() + Vector2(east, north)
+			if not above.has_point(foot):
+				continue
+			var offset := (foot - above.get_center()) * Grid.SIZE
+			var column := Node3D.new()
+			column.name = "GalleryColumn"
+			column.position = Vector3(offset.x, -rise, -offset.y)
+			MapProps.stand_parts(column, view, parts, rise - gap)
+			holder.add_child(column, true)
+			heads.append(Vector3(offset.x, -gap, -offset.y))
+	brace_gallery(holder, TypedRead.dict(gallery, "brace"), heads, above.size * Grid.SIZE, rise - gap)
+
+static func brace_gallery(holder: Node3D, brace: Dictionary, heads: Array[Vector3], span: Vector2, height: float) -> void:
+	if brace.is_empty() or heads.is_empty():
+		return
+	var spec := TypedRead.dict(TypedRead.dict(HouseKitParts.table(), "pieces"), TypedRead.text(brace, "slot"))
+	var mesh := HouseKitParts.piece_mesh(spec)
+	if mesh == null or ModelMeshes.is_stand_in(mesh):
+		return
+	var bounds := mesh.get_aabb()
+	var made := HouseKitParts.triple(TypedRead.arr(spec, "made"))
+	var drop := minf(made.y, height - 2.5)
+	if not bounds.has_volume() or drop <= 0.0:
+		return
+	var root := Vector3(0.0, bounds.end.y, bounds.position.z)
+	var stem_offset := 0.18
+	var poses: Array[Transform3D] = []
+	for head: Vector3 in heads:
+		for side: int in range(Grid.SIDES.size()):
+			var normal := RectIndex.side_normal(side)
+			var edge := span.dot(Vector2(absf(normal.x), absf(normal.z))) * 0.5 - head.dot(normal)
+			var reach := minf(made.z, edge - stem_offset - 0.04)
+			if not HouseKitParts.within(Vector3(made.x, drop, reach), TypedRead.arr(spec, "size")):
+				continue
+			var scale := Vector3(1.0, drop / bounds.size.y, reach / bounds.size.z)
+			var axes := Basis(Vector3.UP, CaveKit.facing(normal)) * Basis.from_scale(scale)
+			poses.append(Transform3D(axes, head + normal * stem_offset - axes * root))
+	if poses.is_empty():
+		return
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.mesh = mesh
+	batch.instance_count = poses.size()
+	for i: int in range(poses.size()):
+		batch.set_instance_transform(i, poses[i])
+	var node := DrawReach.batch(batch, FarLevels.bias_of(poses))
+	node.name = "GalleryBraces"
+	node.material_override = HouseKitCrown.shared_crown_material(TypedRead.text(brace, "material"), TypedRead.text(brace, "colour"))
+	BatchPoses.keep(node, poses)
+	holder.add_child(node)
 
 ## The slab (terrace_slab(), fit_slab()) drawn round `hole`, the opening a way down cuts in the room's floor (RoomExits.stair_hole(), the
 ## one opening the floor, a tree's deck and this slab leave): one mesh of the boxes round it, the slab's node and place kept. Left whole where

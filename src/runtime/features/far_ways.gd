@@ -85,17 +85,20 @@ func set_lines_inside(on: bool) -> void:
 static func inside(layout: MapLayout, from: String, to: String) -> bool:
 	return ExitLinesScript.inside_place(layout, from, to)
 
-static func leaves_storey(layout: MapLayout, from: String, to: String) -> bool:
-	return inside(layout, from, to) and layout.storey_of(from) != layout.storey_of(to)
+static func leaves_storey(layout: MapLayout, from: String, direction: String, to: String) -> bool:
+	if not inside(layout, from, to) or layout.storey_of(from) == layout.storey_of(to):
+		return false
+	var side: int = Grid.SIDES.find(direction)
+	return side < 0 or not to in layout.beside(from, side) or not from in layout.beside(to, (side + 2) % 4)
 
 static func stub(layout: MapLayout, from: String, direction: String, to: String) -> bool:
-	return leaves_storey(layout, from, to) and ExitLinesScript.jump(layout, from, direction, to)
+	return leaves_storey(layout, from, direction, to) and ExitLinesScript.jump(layout, from, direction, to)
 
 static func apart(layout: MapLayout, from: String, direction: String, to: String) -> bool:
-	return inside(layout, from, to) and not leaves_storey(layout, from, to) and ExitLinesScript.jump(layout, from, direction, to)
+	return inside(layout, from, to) and not leaves_storey(layout, from, direction, to) and ExitLinesScript.jump(layout, from, direction, to)
 
 static func line(layout: MapLayout, from: String, direction: String, to: String) -> bool:
-	return ExitLinesScript.jump(layout, from, direction, to) and not leaves_storey(layout, from, to)
+	return ExitLinesScript.jump(layout, from, direction, to) and not leaves_storey(layout, from, direction, to)
 
 static func stubs_of(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
 	return ways_of(catalogue, id).filter(func(way: Dictionary) -> bool: return not bool(way["level"]))
@@ -115,7 +118,7 @@ static func ways_of(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
 			continue
 		for to: String in catalogue.room_table.outgoing(id, direction):
 			if to != id and catalogue.room_table.has(to) and inside(layout, id, to) and ExitLinesScript.jump(layout, id, direction, to):
-				found.append({"direction": direction, "to": to, "level": not leaves_storey(layout, id, to)})
+				found.append({"direction": direction, "to": to, "level": not leaves_storey(layout, id, direction, to)})
 	return found
 
 static func words(catalogue: MapCatalogue, from: String, direction: String, to: String) -> String:

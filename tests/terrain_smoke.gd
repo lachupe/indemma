@@ -1066,6 +1066,10 @@ func check_mask_cells() -> void:
 	var surface: WorldSurface = terrain.surface
 	if surface == null or not surface.loaded or not terrain.visible:
 		return
+	terrain.reset_mask()
+	terrain.follow(app.catalogue, app.window, app.body_view.current)
+	if not await await_until(func() -> bool: return terrain.mask_ready() and terrain.progress().y == 0, 120.0, "the land's base"):
+		return
 	var layout: MapLayout = app.layout
 	var t: int = WorldTerrain.MASK_TEXELS
 	var stride: int = surface.width * t
@@ -1222,7 +1226,7 @@ func run() -> void:
 	lap("the first settle")
 	app.navigator.confirm_room("90", true)
 	await settle_scene()
-	check_mask_cells()
+	await check_mask_cells()
 	lap("room 90, check_mask_cells")
 	var expected_level: int = 0
 	var remote_on_level: String = ""

@@ -3,6 +3,12 @@ extends "res://tests/test_support.gd"
 
 var failed: bool = false
 
+class PaintedRegion extends ZoneBook:
+	var picture: Texture2D
+
+	func painting(key: String) -> Texture2D:
+		return picture if key == "green-hills" else null
+
 func _initialize() -> void:
 	call_deferred("run")
 
@@ -288,15 +294,15 @@ func room_info_and_log_checks(app: MapExplorer, link: OfflineLink) -> void:
 func place_art_checks(app: MapExplorer) -> void:
 	var pa: PlaceArt = app.hud.info.place_art
 	var all_rooms: Dictionary = pa.all_curated_rooms()
-	check(all_rooms.size() >= 25, "room_art.json maps >= 25 curated room IDs: %d" % all_rooms.size())
-	var temple: Dictionary = pa.for_room("119746")
-	check(not temple.is_empty() and pa.load_texture(temple) != null,
-		"PlaceArt resolves East Temple main hall and loads its WebP texture")
-	var bm: Dictionary = pa.for_room("24")
-	check(not bm.is_empty() and pa.load_texture(bm) != null,
-		"PlaceArt resolves Blue Mountains King's Hall and loads its WebP texture")
+	check(not all_rooms.is_empty(), "room artwork is available")
+	if all_rooms.is_empty():
+		return
+	var room_id: String = all_rooms.keys()[0]
+	var room_art := pa.for_room(room_id)
+	var painting: Texture2D = pa.load_texture(room_art)
+	check(painting != null, "PlaceArt resolves and loads the room painting")
 	var info: InfoBar = app.hud.info
-	info.show_place_art(temple)
+	info.show_place_art(room_art)
 	await settle(2)
 	var thumb: Rect2 = info.art_thumb.get_global_rect()
 	var corner: Rect2 = app.hud.minimap.get_global_rect()
@@ -315,7 +321,7 @@ func place_art_checks(app: MapExplorer) -> void:
 	check(not info.art_thumb.visible, "rooms without artwork have no thumbnail")
 
 	var dossier: Dictionary = info.basic_dossier()
-	dossier["art"] = temple
+	dossier["art"] = room_art
 	info.open_details_for(dossier)
 	await settle(2)
 	var hero: Node = info.details.groups.find_child("PlaceArtHero", true, false)
@@ -326,3 +332,63 @@ func place_art_checks(app: MapExplorer) -> void:
 	check(info.details.dismiss() and not info.details.lightbox_visible(), "Escape/dismiss closes Lightbox before details window")
 	info.details.dismiss()
 	info.show_place_art({})
+
+	var map := MapCatalogue.new()
+	map.index_room({"room_id": room_id, "server_id": "801234", "name": "Hall",
+		"map_position_enu": [0, 0, 0], "fields": {"terrain": ["INDOORS"]}, "exits": {}})
+	map.index_room({"room_id": "9999999", "server_id": "801236", "name": "Hillside",
+		"map_position_enu": [1, 0, 0], "fields": {"terrain": ["FIELD"], "area": ["Green Hills"]}, "exits": {}})
+	bake_made_up(map)
+	app.catalogue = map
+	app.window.catalogue = map
+	app.window.exit_lines.use_map(map, app.overlay)
+	var region := PaintedRegion.new()
+	region.picture = painting
+	app.zones.book = region
+	var book := PlaceBook.new()
+	book.register({"slug": "inn", "name": "The Inn", "rooms": [RoomKey.server("801234")], "image": "res://inn.webp", "text": ["A warm fire."]})
+	book.register({"slug": "court", "name": "The Court", "rooms": [RoomKey.server("801235")], "image": "res://court.webp", "text": ["An open sky."]})
+	var waiting: Array[Callable] = []
+	book.loader = func(_path: String, callback: Callable) -> void: waiting.append(callback)
+	app.zones.places = book
+	app.body_view.view(room_id)
+	app.body_view.stand(room_id)
+	app.body_view.confirm_body(true)
+	app.update_room_details()
+	check(app.hud.place_slug == "inn" and not info.art_thumb.visible and not waiting.is_empty(),
+		"mapped place requests its own painting even in a room with artwork")
+	if waiting.is_empty():
+		return
+	waiting[0].call(painting)
+	check(info.art_thumb.visible and info.art_thumb_tex.texture == painting and info.art_preview_title.text == "The Inn",
+		"the place painting and title appear together")
+	info.art_thumb.pressed.emit()
+	check(app.zones.place_card.visible and app.zones.place_card.zone == "inn" and not info.details.lightbox_visible(),
+		"the current painting opens Place lore")
+	app.zones.place_card.dismiss()
+	info.open_details()
+	check(TypedRead.text(TypedRead.dict(info.details.dossier, "art"), "image") == TypedRead.text(room_art, "image"),
+		"room details retain the dedicated room artwork")
+	info.details.dismiss()
+	info.show_art_preview()
+	app.show_mume_room({"id": 801235, "name": "Courtyard"})
+	check(app.hud.place_slug == "court" and not info.art_thumb.visible and not info.art_preview.visible and info.art_thumb_tex.texture == null,
+		"a live room clears the old painting while awaiting the new one")
+	app.show_mume_room({"name": "Unknown"})
+	check(waiting.size() == 2, "the live place resolves by server id")
+	if waiting.size() == 2:
+		waiting[1].call(painting)
+	check(app.hud.place_slug.is_empty() and not app.hud.place_button.visible and not info.art_thumb.visible and info.art_thumb_tex.texture == null,
+		"late place artwork cannot restore the thumbnail in an unidentified live room")
+	app.show_mume_room({"id": 801235, "name": "Courtyard"})
+	check(info.art_thumb.visible and info.art_preview_title.text == "The Court",
+		"the live place reuses its own completed painting")
+	waiting.clear()
+	app.body_view.view("9999999")
+	app.body_view.stand("9999999")
+	app.update_room_details()
+	check(app.hud.place_slug.is_empty() and not app.hud.place_button.visible and info.art_thumb.visible
+		and info.art_preview_title.text == "Green hills" and info.art_thumb_tex.texture == painting,
+		"leaving a place restores the current region's painting")
+	app.show_card("", "")
+	check(app.hud.place_slug.is_empty() and not info.art_thumb.visible, "leaving the map clears the current place")

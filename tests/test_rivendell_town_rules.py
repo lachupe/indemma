@@ -140,6 +140,10 @@ class ShippedTown(unittest.TestCase):
                 self.assertEqual(a.x, b.x)
                 seam = hill.floor(upper, a.x, a.north())
                 self.assertAlmostEqual(seam, hill.floor(lower, b.x, b.south()))
+                drop = hill.floor(upper, a.x, a.y) - hill.floor(lower, b.x, b.y)
+                grade = drop / ((b.y - a.y) * 16.0)
+                self.assertGreater(grade, 0.175)
+                self.assertLessEqual(grade, 0.5)
                 self.assertGreater(hill.floor(upper, a.x, a.y), seam)
                 self.assertGreater(seam, hill.floor(lower, b.x, b.y))
         bank = spots["7998"][1]

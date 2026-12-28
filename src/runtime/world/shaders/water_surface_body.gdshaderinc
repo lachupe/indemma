@@ -56,6 +56,12 @@ void fragment() {
 	float open = room_look ? smoothstep(-0.25, 0.15, margin) : 1.0;
 	float icing = cover_icing(cover.z);
 	vec2 flow_direction = water_flow_at(local_point, flow_north, flow_south);
+	bool flowing_body = body > 0.5 && foam_gain > 0.0;
+	float whitewater = flowing_body ? UV.y : rapids;
+	float broken_water = flowing_body ? whitewater : 0.0;
+	if (flowing_body) {
+		flow_direction *= 1.0 + UV.x;
+	}
 	float pace = length(flow_direction);
 	vec2 along = pace > 0.001 ? flow_direction / pace : vec2(0.0, 1.0);
 	vec2 streak_at = vec2(dot(p, vec2(-along.y, along.x)) * 1.9, dot(p, along) * 0.38);
@@ -77,6 +83,7 @@ void fragment() {
 	if (open_sea != 1.0) {
 		chop = carried_waves(p + vec2(5.3, 1.9), flow_direction * 1.2, 1.6, 1.6, TIME + 0.4, waves_level);
 		slope = (swell.yz * wave_gain.x + chop.yz * wave_gain.y) * (1.0 - open_sea) * (1.0 - icing);
+		slope *= 1.0 + broken_water * 1.65;
 	}
 	vec3 lifted = normalize(vec3(-slope.x, 1.0, -slope.y));
 	NORMAL = normalize((VIEW_MATRIX * (MODEL_MATRIX * vec4(lifted, 0.0))).xyz);
@@ -95,25 +102,33 @@ void fragment() {
 	}
 	vec3 water = base * (0.94 + (swell.x - 0.5) * 0.2);
 	float foam = 0.0;
-	if (room_look) {
+	if (room_look || flowing_body) {
 		float still = 1.0 - smoothstep(0.12, 0.6, pace);
 		float swift = smoothstep(1.05, 1.8, pace);
 		float seam = foam_gain * mix(mix(0.15, 0.0, still) + 0.2 * swift, 1.0, peat);
-		if (seam > 0.0 || rapids > 0.0) {
+		if (seam > 0.0 || whitewater > 0.0) {
 			float lines = carried_waves(streak_at, vec2(0.0, pace * 0.38), 1.0, 2.4, TIME, streak_level).x;
 			foam = smoothstep(SEAM_LOW - 0.065 * swift, SEAM_HIGH - 0.04 * swift, lines) * seam;
-			foam = max(foam, smoothstep(0.62, 0.78, lines + (chop.x - 0.5) * 0.39) * 0.4 * swift * (1.0 - rapids));
-			if (rapids > 0.001) {
+			foam = max(foam, smoothstep(0.62, 0.78, lines + (chop.x - 0.5) * 0.39) * 0.4 * swift * (1.0 - whitewater));
+			if (whitewater > 0.001) {
 				vec3 churn = carried_waves(p * 0.8 + vec2(11.0, 3.0), flow_direction * 1.1, 0.9, 1.1, TIME, waves_level + log2(0.8));
 				float torn = smoothstep(0.50, 0.66, lines + (churn.x - 0.5) * 0.45);
-				float crest = smoothstep(0.6, 0.95, sin(dot(p, along) * 1.7 + churn.x * 6.0) * 0.5 + 0.5);
-				foam = max(foam, torn * 0.8 * rapids);
-				foam = max(foam, crest * smoothstep(0.43, 0.64, churn.x) * 0.55 * rapids);
+				if (flowing_body) {
+					vec2 front = vec2(streak_at.x * 0.12, streak_at.y * 3.0);
+					float ridge = carried_waves(front, vec2(0.0, pace * 1.14), 0.84, 2.8, TIME, waves_level - 0.98).x;
+					float breaker = smoothstep(0.52, 0.69, ridge + (churn.x - 0.5) * 0.42);
+					foam = max(foam, max(breaker, torn) * whitewater);
+				} else {
+					float crest = smoothstep(0.6, 0.95, sin(dot(p, along) * 1.7 + churn.x * 6.0) * 0.5 + 0.5);
+					foam = max(foam, torn * 0.8 * whitewater);
+					foam = max(foam, crest * smoothstep(0.43, 0.64, churn.x) * 0.55 * whitewater);
+				}
 			}
 		}
-		float lap = exp(-pow((margin - 0.35) * 3.0, 2.0)) * (0.3 + rapids * 0.4) * (1.0 - peat);
+		float lap_offset = (margin - 0.35) * 3.0;
+		float lap = exp(-(lap_offset * lap_offset)) * (0.3 + whitewater * 0.4) * (1.0 - peat);
 		foam = clamp(max(foam, lap), 0.0, 1.0) * (1.0 - icing);
-		water = mix(water, FOAM * water_light, foam * 0.85);
+		water = mix(water, (FOAM + vec3(0.26 * broken_water)) * water_light, foam * (0.85 + broken_water * 0.15));
 	}
 	if (open_sea > 0.5) {
 		water = srgb_in(sea_color) * mix(0.92, 1.06, sea_grain.x);
@@ -121,7 +136,8 @@ void fragment() {
 		vec2 sea_wave = sea_waves(world_point.xz, TIME, SEA_CALM);
 		water = mix(water * sea_wave.x, SEA_CAP, sea_wave.y * water_light);
 	}
-	float sky_share = fresnel * 0.7 * (1.0 - open_sea);
+	float froth = flowing_body ? foam * whitewater : 0.0;
+	float sky_share = fresnel * 0.7 * (1.0 - open_sea) * (1.0 - froth);
 #ifdef WATER_SSR
 	vec4 mirrored = !FRONT_FACING || sky_share < 0.03 ? vec4(0.0)
 		: water_reflection(scene_depth, VERTEX, NORMAL, PROJECTION_MATRIX, INV_PROJECTION_MATRIX, ssr_jitter(FRAGCOORD.xy));
@@ -154,6 +170,6 @@ void fragment() {
 	ALBEDO = to_output(color);
 	EMISSION = mirrored.rgb * mirror;
 	ALPHA = alpha;
-	ROUGHNESS = mix(0.2, 0.95, open_sea);
-	SPECULAR = mix(0.5, 0.18, open_sea);
+	ROUGHNESS = mix(0.2, 0.95, max(open_sea, froth));
+	SPECULAR = mix(0.5, 0.18, max(open_sea, froth));
 }

@@ -62,15 +62,18 @@ static func below_shown(layout: MapLayout, frame: StringName) -> bool:
 
 static func hill_storey(layout: MapLayout, id: String) -> int:
 	var storey: int = layout.storey_of(id)
+	return maxi(storey, int(standing_hill(layout, id).get("storey", storey)))
+
+static func standing_hill(layout: MapLayout, id: String) -> Dictionary:
 	var entry: Dictionary = TypedRead.dict_of(layout.space(layout.frame_of(id)).get("entry", {}))
 	var hill: Dictionary = TypedRead.dict_of(entry.get("hillside", {}))
 	if hill.is_empty():
-		return storey
+		return {}
 	var standing: Array = TypedRead.arr_of(hill.get("rooms", [])) + TypedRead.dict_of(hill.get("ramps", {})).keys()
 	for key: String in RoomKey.every_key(layout.catalogue(), id):
 		if key in standing:
-			return maxi(storey, int(hill.get("storey", storey)))
-	return storey
+			return hill
+	return {}
 
 static func open_above(layout: MapLayout, id: String) -> bool:
 	var frame: StringName = layout.frame_of(id)

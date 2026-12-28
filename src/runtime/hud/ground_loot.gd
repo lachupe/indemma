@@ -34,6 +34,7 @@ var hud: Hud = null
 var view: GroundItemsView = null
 var source: GroundItems = null
 var dialog := LootDialog.new()
+var coins: CoinLoot = null
 ## The card over a picture the pointer rests on; a fresh one each time, as the inventory's.
 var card: Control = null
 var rows: LootRows = null
@@ -59,6 +60,9 @@ func _init() -> void:
 ## the HUD's popup layer.
 func bind(contexts: Contexts, the_hud: Hud, the_view: GroundItemsView, objects: GroundItems, propose_line: Callable) -> void:
 	ctx = contexts
+	coins = ctx.session.readers.coin_loot
+	if ctx.session.link != null and ctx.session.room_chars != null:
+		coins.listen(ctx.session.link, ctx.session.room_chars)
 	hud = the_hud
 	view = the_view
 	source = objects
@@ -175,6 +179,8 @@ func _process(delta: float) -> void:
 	FrameBudget.end(&"hud.ground_loot")
 
 func process_frame_work(delta: float) -> void:
+	if coins != null and coins.eligible():
+		try_coins()
 	if _look_in >= 0.0:
 		_look_in -= delta
 		if _look_in < 0.0:
@@ -184,6 +190,24 @@ func process_frame_work(delta: float) -> void:
 		if _settle_in < 0.0:
 			dialog.settle()
 	step(delta)
+
+func try_coins() -> void:
+	var reader: QuietRead = ctx.session.quiet
+	var gate: SessionGate = ctx.session.gate
+	if not gate.in_game or not gate.driving() or ctx.session.link.is_shared():
+		coins.cancel()
+		return
+	if reader == null or not gate.auto_wait().is_empty() or reader.reading() or not reader.settled() or not reader.queue.is_empty():
+		return
+	if not coins.looking:
+		coins.begin_look()
+		if not ctx.commands.send_auto("look", AutoCommands.SOURCE_LOOT):
+			coins.cancel()
+	elif not coins.command.is_empty():
+		var command: String = coins.command
+		coins.cancel()
+		if ctx.commands.press(&"get") and ctx.commands.send_auto(command, AutoCommands.SOURCE_LOOT):
+			_look_in = LOOK_AFTER
 
 func step(delta: float) -> void:
 	var viewport: Viewport = view.get_viewport() if view != null and view.is_inside_tree() else null

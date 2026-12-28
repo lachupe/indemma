@@ -65,7 +65,8 @@
 		"../house_parts/town_finish/blue-board-wall-window": 1.0,
 		"../house_parts/town_finish/yellow-board-wall-window": 1.0,
 		"../house_parts/town_finish/hedge-board-wall-window": 1.0,
-		"../house_parts/town_finish/grimy-board-wall-window": 1.0},
+		"../house_parts/town_finish/grimy-board-wall-window": 1.0,
+		"../house_parts/town_finish/pale-wood-wall-window": 1.0},
 	"solid_for_art": ["whole_wall"],
 	"packs": {"natural": "cavekit", "worked": "dungeonkit"},
 	"wide_open_ways": false,
@@ -74,6 +75,61 @@
 	"kits": {
 		"dwarven": {
 			"dir": "dwarven",
+			"fitted_halls": [
+				"space:the-dwarven-halls-of-the-blue-mountains",
+				"space:barazinbar-mazurbul",
+				"space:zirakzigil-mazurbul",
+				"space:emissary-of-durin-s-house-home",
+				"space:iror-s-private-halls-home",
+				"space:nainn-s-quarters-home",
+				"space:the-entrance-home",
+				"space:a-steep-staircase",
+				"space:entrance-to-the-old-tomb",
+				"space:a-waiting-room",
+				"space:on-a-descending-staircase"
+			],
+			"fitted_rooms": {
+				"space:durin-s-hall-home": [
+					"mm:102653", "mm:102654", "mm:102655", "mm:102656", "mm:102657", "mm:102659", "mm:102660",
+					"mm:102661", "mm:102663", "mm:102664", "mm:102665", "mm:102666"
+				],
+				"space:fenuln-s-hall-home": ["mm:119446"],
+				"space:gabildum-home": ["mume:7260918", "mume:10828467"],
+				"space:the-cloister-home": ["mm:17653", "mm:17654"],
+				"space:hall-of-heroes": ["mm:17811", "mm:17812", "mm:17813", "mm:18912", "mm:18913"],
+				"space:hall-of-heroes-2": ["mume:10495698", "mume:9694423", "mm:17807", "mm:17808", "mm:17809", "mm:17810", "mm:17815"],
+				"space:escape-route": ["mume:2181686"],
+				"space:hidden-path": ["mume:6632979", "mume:15693105", "mm:17684", "mm:17686"],
+				"space:end-of-a-corridor-halls": [
+					"mume:725629", "mume:5323220", "mume:1940443", "mume:15900535", "mume:6981772", "mume:9994800", "mume:2850209",
+					"mume:8306987", "mume:10492541", "mume:2719216", "mume:2936437", "mume:2596294", "mume:12774387"
+				],
+				"space:corridor-by-massive-metal-doors": [
+					"mume:5788380", "mume:3415762", "mume:7491179", "mume:8690826", "mume:5107394", "mume:3927872", "mume:12954557",
+					"mume:11491636", "mume:14810448", "mume:13476806", "mume:6036273", "mume:10166125", "mume:3881070"
+				],
+				"space:foyer": ["mume:945647"],
+				"space:a-dwarven-hall-2": ["mume:1195897", "mume:13606677", "mume:8746858", "mume:11086905", "mume:14955150", "mume:15613775", "mume:1885590", "mume:3033416"],
+				"space:a-stone-hall": ["mume:3900428"],
+				"space:bree": ["mm:119384", "mm:119753"],
+				"space:entrance-hall": ["mume:8237203", "mume:16587698"],
+				"space:arched-tunnel": ["mm:119725", "mm:119727", "mm:119728"],
+				"space:freebooters-society": ["mume:686516"],
+				"space:dwarven-council": ["mume:11655391"],
+				"space:a-dark-hall": ["mm:13165", "mm:13166", "mm:13167", "mm:13168", "mm:13169", "mm:13170", "mm:13171", "mm:13172"],
+				"space:entrance-of-a-tomb": ["mume:15503280", "mume:2016067"],
+				"space:the-troll-caves": [
+					"mume:10608069", "mume:6578299", "mume:10723594", "mume:706440", "mume:569466", "mume:6314924", "mume:12701170",
+					"mume:14774662", "mume:7449853", "mume:13844462", "mume:8903096", "mume:7518890", "mume:10653840", "mume:9156384",
+					"mume:2063899", "mume:12549904", "mume:12858561", "mume:14398460", "mume:7987331", "mume:15697953", "mume:12358595",
+					"mume:13698748", "mume:9965773", "mume:1088257", "mume:12854851", "mume:11752610", "mume:3225902", "mume:9418824"
+				],
+				"space:sleeping-chambers": [
+					"mume:145625", "mume:480071", "mume:8989417", "mume:2494080", "mume:16174769", "mume:7271683", "mume:16244617",
+					"mume:8353253", "mume:2304742", "mume:12723649", "mume:5191383", "mume:13002148"
+				],
+				"space:sloping-corridor": ["mume:5905677", "mume:4293754"]
+			},
 			"base": "worked",
 			"own_colour": true,
 			"leaf": "stone",
@@ -147,7 +203,7 @@
 			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
-		"tall_board_opening": {"dir": "mannish", "base": "worked", "own_colour": true, "even": true, "leaf": "base", "files": {"wall": "../house_parts/bree/board-wall", "wall_half": "../house_parts/bree/board-wall-half", "wall_detail": "../house_parts/bree/board-wall", "corner": "../house_parts/bree/board-corner", "gate": "../house_parts/bree/gate-tall"}, "detail_share": 0, "pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"}},
+		"tall_board_opening": {"dir": "mannish", "base": "worked", "own_colour": true, "even": true, "leaf": "base", "files": {"wall": "../house_parts/bree/board-wall", "wall_half": "../house_parts/bree/board-wall-half", "wall_detail": "../house_parts/bree/board-wall", "corner": "../house_parts/bree/board-corner", "gate": "../house_parts/bree/gate-tall"}, "detail_share": 0, "pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"}, "own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}},
 		"bree_stone": {
 			"dir": "mannish",
 			"base": "worked",
@@ -293,6 +349,28 @@
 			"even": true,
 			"leaf": "base",
 			"files": {"wall": "../house_parts/town_finish/green-board-wall", "wall_half": "../house_parts/town_finish/green-board-wall-half", "wall_detail": "../house_parts/town_finish/green-board-wall", "corner": "../house_parts/town_finish/green-board-corner", "gate": "../house_parts/town_finish/green-board-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_pale_wood": {
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/town_finish/pale-wood-wall", "wall_half": "../house_parts/town_finish/pale-wood-wall-half", "wall_detail": "../house_parts/town_finish/pale-wood-wall-window", "corner": "../house_parts/town_finish/pale-wood-corner", "gate": "../house_parts/town_finish/pale-wood-gate"},
+			"detail_share": 0.17,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_pale_wood_blind": {
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/town_finish/pale-wood-wall", "wall_half": "../house_parts/town_finish/pale-wood-wall-half", "wall_detail": "../house_parts/town_finish/pale-wood-wall", "corner": "../house_parts/town_finish/pale-wood-corner", "gate": "../house_parts/town_finish/pale-wood-gate"},
 			"detail_share": 0,
 			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}

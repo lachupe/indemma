@@ -389,7 +389,7 @@ func watch_startup() -> void:
 				if minimap.preparing():
 					startup.count("minimap", progress.x, progress.y)
 				else:
-					startup.end("minimap", {"done": progress.x, "total": progress.y})
+					startup.end("minimap", {"done": progress.x, "total": progress.y}.merged(minimap.preparation_times))
 			if startup.state_of("rooms") == "running":
 				var made: int = ports.map.window().created_count
 				if ports.map.window().drawn_whole():

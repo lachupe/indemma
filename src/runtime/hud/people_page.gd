@@ -43,6 +43,7 @@ func _init(command: String, words: String, hint: String) -> void:
 	scroll.add_child(rows)
 	whois_view.name = "Whois"
 	whois_view.visible = false
+	whois_view.bbcode_enabled = true
 	whois_view.selection_enabled = true
 	whois_view.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	whois_view.custom_minimum_size.y = WHOIS_HEIGHT
@@ -61,9 +62,24 @@ func show_people(list: PlayerList) -> void:
 	for person: PlayerList.Person in list.people:
 		rows.add_child(_row(person, person.name.to_lower() == own))
 
-func show_whois(lines: PackedStringArray) -> void:
-	whois_view.visible = not lines.is_empty()
-	whois_view.text = "\n".join(lines)
+func show_whois(lines: PackedStringArray, card: WhoisCard) -> void:
+	whois_view.visible = card != null or not lines.is_empty()
+	whois_view.size_flags_vertical = Control.SIZE_FILL if card == null else Control.SIZE_EXPAND_FILL
+	whois_view.text = whois_text(lines, card, whois_view)
+
+static func whois_text(lines: PackedStringArray, card: WhoisCard, on: Control) -> String:
+	if card == null:
+		return AnsiText.escape("\n".join(lines))
+	var dim: String = HudStyle.ink(on, &"text_dim").to_html(false)
+	var out: String = "[color=#%s]%s[/color]\n%s" % [HudStyle.ink(on, &"title").to_html(false), AnsiText.escape(card.full_name), AnsiText.escape(card.about)]
+	if not card.facts.is_empty():
+		out += "\n[table=2]"
+		for fact: PackedStringArray in card.facts:
+			out += "[cell padding=0,0,%d,0][color=#%s]%s[/color][/cell][cell expand=1]%s[/cell]" % [HudStyle.GAP_GROUP, dim, AnsiText.escape(fact[0]), AnsiText.escape(fact[1])]
+		out += "[/table]"
+	if not card.text.is_empty():
+		out += "\n" + AnsiText.escape(card.text)
+	return out
 
 func repaint() -> void:
 	HudStyle.tint(note, &"text_dim")
