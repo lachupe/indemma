@@ -127,3 +127,8 @@ Checked with a stand-in piece, nothing changed: the gem_fit KeyError 22617 does 
 ## Question for the user
 
 - The Carrock model is 27 m wide and its place is 16 m. Let the great rock stand out into the Anduin at full size, with the river flowing round it (recommended, as the room text says; needs a new rule for a rock standing in water), or keep it on its one place, as high but narrower?
+
+## The user's answer, 2026-12-28
+
+Asked "should the Carrock stand at full size out into the river, or be squeezed into its one room?" (recommended: full size): "I guess stand out?"
+So: the great-rock model at full size (27 x 28 m, 24 m high), standing out into the Anduin, the river flowing round it.

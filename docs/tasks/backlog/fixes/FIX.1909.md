@@ -216,3 +216,7 @@ The user, on a picture of 100528 from above (<storage>/rented/results/mapedit-11
 Cause: the sky is one background for the whole room (MapLighting.target(), way_out), so with a way out into the open the cave stands as a rock island in
 the day's sky, with pieces of the flat plain beside and under it. Meant for the look out through the opening; from the raised camera it lies all round the cave.
 Proposed, waiting for the user: sky and plain show only through the opening; round the rock, seen from above, the dark of any other cave.
+
+Asked "should the blue around caves go away when seen from above?" (recommended: yes), the user answered, 2026-12-28: "yes, improve terrain. Also squares are not so nice".
+Read as: no sky-blue round the rock seen from above; and the land outside a way must not lie there as flat, hard-edged square tiles (the green
+squares left and below in the picture above) but read as terrain, or not be seen from above at all. Look out through the opening: unchanged.
