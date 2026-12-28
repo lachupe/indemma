@@ -190,7 +190,7 @@ chamber and the First Hall are bright too, but the map records them as safe for 
 (38942). A shut door stops it, an open one lets it through. It never comes through a hidden way the player has not found.
 
 **No daylight** from these windows and shafts: the guard rooms above the Gathering Halls (34457 to 34462) and 37202, whose windows look into the
-halls; shop windows on a dark street (34354); a window sealed or destroyed (37240); the dark oculus of the Old Dome (37292); air shafts that are too long or blocked
+halls; shop windows on a dark street (34354); a window sealed or destroyed (37240); the dark oculus of the Old Dome (37292); air shafts that are too long, too narrow or blocked
 (37197, 37262, 37500, 37536, 37792, 37812, 37847, 41088 to 41094).
 
 **By the hour.** The eastern rooms take direct sun in the morning only, then grey light until dusk. The western ones, the Freezing Cave and the great window,

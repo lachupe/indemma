@@ -16,7 +16,7 @@ In Moria, a room whose words give it a window or shaft to the outside, or daylig
 it dark. The light follows the hour and the weather and is gone at night.
 
 A window into another hall or an unlit street gives none. Neither does a window that is sealed or destroyed, nor an air shaft that the words
-call dark, blocked or endless. The books support a room's words and never add a window to a room that names none.
+call dark, narrow, blocked or endless. The books support a room's words and never add a window to a room that names none.
 
 ## Why
 A window means light by day. The books describe Moria the same way: windows and light shafts near the mountainside, darkness deeper in.
