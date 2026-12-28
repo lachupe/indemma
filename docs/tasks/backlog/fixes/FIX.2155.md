@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance neighbours"
 verification: {"test": "Preserve the quoted support for hand placements in 9700, 9703 and 11507. Reject missing or mismatched evidence without changing the map."}
 topic_plan: "self"
 fast_check: "hut_frontage_smoke and frontage_smoke"
 deep_check: "Check against the shipped map with hut_frontage_smoke and frontage_smoke and compare the affected rooms against deb2541994."
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "in-progress"
+branch: "fix/check-2155-1228"
+worktree: "mume3d-check-2155-1228"
+stage_note: "User approved 28 December. Rented checks only."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-check-2155-1228", "branch": "fix/check-2155-1228", "started": "2026-12-28T09:58:31Z"}
 ---
 
 # FIX.2155 — Hut frontage evidence missing in 9700, 9703 and 11507
