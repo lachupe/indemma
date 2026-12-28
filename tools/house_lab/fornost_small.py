@@ -18,7 +18,7 @@ if not __package__:
 
 from bake.inputs import ring_course
 from bake.shared.grid import CELL_UNITS
-from tools.house_lab import small_ground, small_streets
+from tools.house_lab import small_approach, small_ground, small_streets, small_ways
 from tools.house_lab.havens_small import MeshBuilder, srgb_hex
 from tools.house_lab.small_form import small_form
 
@@ -71,6 +71,8 @@ STREET_HALF = 0.17
 YARD_TRIES = 260
 FACE_LEAST = 0.02
 CELL_AT = (218, -28)
+GEM = "gem.fornost-town"
+APPROACH = ((-1.3, 14.0, 2.2), (-1.3, 12.6, 2.2), (-1.0, 11.0, 1.95), (-0.35, 9.4, 1.35), (0.0, 8.2, 0.85), (0.0, 7.3, 0.6))
 POND = "3852"
 TOWERS = ("116183", "116184")
 SQUARES = ("3894", "3919", "3885", "108514", "3881", "3920", "119803", "3890", "116913", "3857", "3856", "3854")
@@ -96,7 +98,7 @@ def fingerprint(parts: list) -> str:
 
 
 def source_fingerprint(designs: list[str]) -> str:
-    paths = [CROWN_FILE, MATERIAL_FILE, Path(__file__), *(ROOT / "tools/house_lab" / name for name in ("small_form.py", "small_ground.py", "small_streets.py", "small_greenery.py"))]
+    paths = [CROWN_FILE, MATERIAL_FILE, Path(__file__), *(ROOT / "tools/house_lab" / name for name in ("small_form.py", "small_ground.py", "small_streets.py", "small_greenery.py", "small_ways.py", "small_approach.py"))]
     paths.extend(KIT / "plots" / (design + ".json") for design in sorted(designs))
     return fingerprint([load(LAYOUT_FILE)["spaces"][SPACE], LEAF_RECORD, [(str(path.relative_to(ROOT)), hashlib.sha256(path.read_bytes()).hexdigest()) for path in paths]])
 
@@ -178,7 +180,7 @@ def load_town(world: Path, *, planned: bool = False) -> dict:
     streets = sorted(((point(laid, a), point(laid, b)), poor) for (a, b), poor in streets)
     patch = small_ground.painted_patch(world, CELL_AT)
     return {"rooms": rooms, "plans": plans, "designs": sorted(set(designs)), "courses": courses,
-            "streets": streets, "patch": patch, "owned": sorted(rid for rid in owned if rooms[rid][4] == 0),
+            "streets": streets, "patch": patch, "land": small_ground.land_around(world, GEM), "owned": sorted(rid for rid in owned if rooms[rid][4] == 0),
             "squares": [rid for rid in SQUARES if rid in rooms], "gardens": [rid for rid in GARDENS if rid in rooms],
             "entry": entry, "cuts": cuts, "related": related,
             "world_fingerprint": fingerprint([rooms, cuts, entry, related, streets, patch.tolist(), sorted((a, m, d["key"]) for a, m, d in plans)])}
@@ -236,6 +238,7 @@ def add_ground(builder: MeshBuilder, town: dict, lod: int) -> None:
     small_ground.lay(builder, np.linspace(-GATE_WIDTH / 2, GATE_WIDTH / 2, 3 if lod < 2 else 2), np.linspace(SOUTH, BED, 4 if lod < 2 else 2),
                      lambda _x, _z: GROUND_LIFT, lambda _x, _z: 1.0, lambda _x, _z: GROUND_LIFT,
                      lambda x, z: small_streets.mix(PAVING, small_ground.painted(town["patch"], x, z), small_streets.step(SOUTH, BED, z)))
+    small_approach.cobbled(builder, APPROACH, lambda x, z: max(0.0, town["land"](x, z)) if z < BED else town["land"](x, z), lod, "fornost-approach")
     if lod < 2:
         add_pond(builder, town, lod)
 
@@ -667,11 +670,14 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValueError(f"Fornost{suffix} sources changed")
             if town and extra["fornost_world"] != town["world_fingerprint"]:
                 raise ValueError(f"Fornost{suffix} town layout changed")
+            moved = small_ground.land_moved(args.world, GEM, extra["road_land"]) if args.world else ""
+            if moved:
+                raise ValueError(f"Fornost{suffix}: {moved}")
             if sum(asset["accessors"][part["indices"]]["count"] for part in asset["meshes"][0]["primitives"]) // 3 > limit:
                 raise ValueError(f"Fornost{suffix} triangle budget exceeded")
         return 0
     extra = {"fornost_source": source_fingerprint(town["designs"]), "fornost_world": town["world_fingerprint"],
-             "designs": town["designs"], "space": SPACE, "houses": len(town["plans"])}
+             "designs": town["designs"], "space": SPACE, "houses": len(town["plans"]), "road_land": small_approach.marks(town["land"], APPROACH)}
     for lod, (suffix, limit) in enumerate(zip(suffixes, LIMITS, strict=True)):
         mesh, ground = build_lod(town, lod)
         if mesh.tri_count() > limit:
