@@ -100,3 +100,7 @@ Cause: lay_all() takes the built rooms from the land pass, which holds no framed
 ## Decisions and evidence
 
 - 2026-12-28, the Bugfixing main session, from the words of 22026, 22027, 22041 (a broad walk with a path on top, a wide view, no battlements named): the city wall of Caras Galadhon keeps its turf crest; the plain low edge is only for places that give none.
+
+## Decisions and evidence
+
+28 Dec, decided by the bug fixing session: plain_box repeats the wall's own module cut to height (the wall textures are per-model unwraps, so a shared scale does not exist); no turf on the field_wall rooms 22025, 22036-22039, 22522-22524, the ruling covers only Caras Galadhon's wall. Baked half: fix/1917-walk-crest-1228 @ c855fe6ace.
