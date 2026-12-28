@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"live": "With consent on both sides, a groupmate's figure and portrait show the avatar and body that player chose; without it, today's guess stays."}
+topic_plan: "self"
+fast_check: "avatar and group frame smokes with a shared, a missing and a damaged value"
+deep_check: "two clients in one group, with and without consent"
 ---
 
 # FEAT.866 — Players who use Indemma see each other's chosen avatar and body, if both agreed
