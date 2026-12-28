@@ -66,19 +66,23 @@ vec3 retaining_stone(vec3 colour, vec2 wall, float away, bool wet) {
 	return colour * stone * mix(vec3(0.36, 0.47, 0.33), vec3(1.0), stone_dry);
 }
 
-vec3 way_road(vec3 ground, vec3 colour, vec3 world, vec3 face) {
+vec3 way_road(vec3 ground, vec3 colour, vec3 world, float slope, vec2 at) {
+	if (way_road_count == 0 || slope == 0.0) {
+		return ground;
+	}
+	float wobble = cover_noise(at * 0.9) - 0.5;
 	vec3 laid = ground;
 	for (int i = 0; i < way_road_count; i++) {
 		vec4 strip = texelFetch(way_roads, ivec2(i, 0), 0);
-		vec4 layer = texelFetch(way_roads, ivec2(i, 1), 0);
 		vec4 look = texelFetch(way_roads, ivec2(i, 2), 0);
 		vec2 over = max(strip.xy - world.xz, world.xz - strip.zw);
-		float outside = max(over.x, over.y) + (cover_noise((world.xz + soil_origin) * 0.9) - 0.5) * look.y * 1.6;
-		float share = (1.0 - smoothstep(-look.y, look.y, outside)) * smoothstep(0.60, 0.95, face.y);
+		float outside = max(over.x, over.y) + wobble * look.y * 1.6;
+		float share = (1.0 - smoothstep(-look.y, look.y, outside)) * slope;
 		if (share > 0.0) {
+			vec4 layer = texelFetch(way_roads, ivec2(i, 1), 0);
 			vec3 weights = vec3(0.299, 0.587, 0.114);
 			vec3 hue = mix(vec3(dot(layer.rgb, weights)), layer.rgb, 0.5);
-			vec3 grain = texture(gs_albedo_map, vec3((world.xz + soil_origin) / look.x, layer.w)).rgb / layer.rgb;
+			vec3 grain = texture(gs_albedo_map, vec3(at / look.x, layer.w)).rgb / layer.rgb;
 			vec3 stone = hue * (dot(colour, weights) * look.z / max(dot(hue, weights), 0.001)) * clamp(grain, vec3(0.45), vec3(1.55));
 			laid = mix(laid, stone, share);
 		}
@@ -94,7 +98,8 @@ vec3 frame_surface(vec3 colour, vec3 world, vec3 face, float away, vec2 masonry)
 	float fields = cover_noise(at * 0.027);
 	float patches = cover_noise(at * 0.124 + fields * 2.4);
 	vec3 cover = local_cover(world.xz + (vec2(fields, patches) - 0.5) * 4.0);
-	float grass = smoothstep(0.26, 0.72, fields * 0.56 + patches * 0.44 + (cover.x - 0.5) * 0.45) * smoothstep(0.60, 0.95, face.y);
+	float slope = smoothstep(0.60, 0.95, face.y);
+	float grass = smoothstep(0.26, 0.72, fields * 0.56 + patches * 0.44 + (cover.x - 0.5) * 0.45) * slope;
 	vec3 grain = mix(soil_grain(at / 4.2, soil_sample), soil_grain(mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * at / 5.3, grass_sample), grass);
 	vec3 pigment = mix(vec3(1.10, 0.96, 0.82), vec3(0.76, 0.94, 0.65), grass);
 	grain = mix(grain, soil_grain(at / 3.6, gravel_sample), cover.y * (0.36 + 0.46 * patches));
@@ -104,7 +109,7 @@ vec3 frame_surface(vec3 colour, vec3 world, vec3 face, float away, vec2 masonry)
 	pigment = mix(pigment, vec3(1.0), stone);
 	pigment *= mix(0.84, 1.14, patches) * mix(vec3(1.0), grain, 0.86);
 	float weight = step(0.9, instance_tint.a) * (1.0 - smoothstep(170.0, 320.0, away));
-	return mix(colour, way_road(colour * pigment, colour, world, face), weight);
+	return mix(colour, way_road(colour * pigment, colour, world, slope, at), weight);
 }
 #endif
 
@@ -135,12 +140,11 @@ void fragment() {
 #ifdef FRAME_SOIL
 	surface = frame_surface(surface, world, face, away, UV);
 #endif
-	vec3 lit_albedo = dusting(surface, world, face);
 	float pbr_rough = 0.94;
 	float pbr_spec = 0.15;
 	float pbr_metal = 0.0;
-	palette_pbr(lit_albedo, world, face, ground_fine, pbr_rough, pbr_spec, pbr_metal);
-	ALBEDO = to_output(lit_albedo);
+	palette_pbr(surface, world, face, ground_fine, pbr_rough, pbr_spec, pbr_metal);
+	ALBEDO = to_output(surface);
 #ifdef PALETTE_SCAN
 	NORMAL = normalize((VIEW_MATRIX * vec4(scan.normal, 0.0)).xyz);
 	ROUGHNESS = clamp(pbr_rough + (scan.roughness - 0.78) * 0.7, 0.2, 1.0);

@@ -494,8 +494,8 @@ func check_skill_intel() -> void:
 		hunt_updates.append([active, info]))
 	intel.locate_updated.connect(func(rows: Array[Dictionary], disc: String) -> void:
 		locate_updates.append([rows, disc]))
-	intel.scout_updated.connect(func(dir: String, lines: PackedStringArray, src: String) -> void:
-		scout_updates.append([dir, lines, src]))
+	intel.scout_updated.connect(func(dir: String, lines: PackedStringArray) -> void:
+		scout_updates.append([dir, lines]))
 
 	intel.note_command("track")
 	intel.feed_terminal("You smell some tracks of an Orc leading east (fresh).\nTracks of a wild boar leading west.\no HP:Fine>", true)
@@ -526,7 +526,7 @@ func check_skill_intel() -> void:
 
 	intel.note_command("scout n")
 	intel.feed_terminal("To the north you see two riders.\n", true)
-	check(scout_updates.size() == 1 and scout_updates[0][0] == "north" and scout_updates[0][2] == "scout",
+	check(scout_updates.size() == 1 and scout_updates[0][0] == "north",
 		"scout captures direction output")
 
 	intel.note_command("scout n")

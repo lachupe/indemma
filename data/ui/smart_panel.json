@@ -44,6 +44,7 @@
 		{"id": "place.alt", "row": 11, "do": "place", "action": "place", "about": "place", "alt": true, "when": {"place_ready": true, "pinned": true}, "words": "{place_words}", "short": "{place_verb}", "why": "{place_why}"},
 		{"id": "calm.wake", "row": 12, "do": "wake", "action": "wake", "when": {"position": "sleeping", "rested": true}, "words": "Wake", "why": "rested"},
 		{"id": "calm.stand", "row": 12, "do": "stand", "action": "stand", "when": {"position": ["sitting", "resting"], "rested": true}, "words": "Stand", "why": "rested"},
+		{"id": "calm.beckon", "row": 12, "do": "follow", "action": "follow", "about": "beckon", "when": {"beckoned": true, "fighting": false}, "words": "Follow {beckon_title}", "short": "Follow", "why": "beckons you"},
 		{"id": "calm.ride", "row": 12, "do": "ride", "action": "ride", "alt": true, "when": {"fighting": false, "position": "standing", "riding": false, "leading": true, "mount_here": true, "any": [{"ridable": true}, {"not": {"place": ["indoors", "noride"]}}]}, "words": "Ride", "why": ""},
 		{"id": "calm.rest", "row": 12, "do": "rest", "action": "rest", "when": {"fighting": false, "position": "standing", "tired": true, "not": {"pinned": true, "ally_fighting": true, "enemy_here": true, "riding": true}}, "words": "Rest", "why": "tired · no enemy near"},
 		{"id": "wake.alt", "row": 12, "do": "wake", "action": "wake", "alt": true, "when": {"position": "sleeping"}, "words": "Wake", "why": ""},

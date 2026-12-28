@@ -97,7 +97,6 @@ func visit_changed() -> void:
 	if port.connected() == _visited:
 		return
 	_visited = port.connected()
-	inspector.session_attached = _visited
 	set_process(_visited)
 	if _visited:
 		return
@@ -188,7 +187,14 @@ func answer(asked: Dictionary, here: int) -> void:
 	if not reply.has("ok"):
 		reply["ok"] = true
 	reply["id"] = asked.get("id", 0)
-	if not port.tell(ANSWER, reply):
+	var packed: Array[PackedByteArray] = []
+	if word in Inspector.SPELLED:
+		await inspector.aside(func() -> void: packed.append(TelnetLines.message(ANSWER, reply)))
+		if here != visit:
+			return
+	else:
+		packed.append(TelnetLines.message(ANSWER, reply))
+	if not port.tell_packed(packed[0]):
 		port.tell(ANSWER, {"ok": false, "id": reply["id"], "error": "the answer is too large to send: ask for less"})
 
 func perform(word: String, rest: String) -> Dictionary:
@@ -197,7 +203,8 @@ func perform(word: String, rest: String) -> Dictionary:
 	if word in CHANGING and not own_client and not commands.scripts.allowed:
 		return failed("%s changes the running client: it needs Player scripts, which the player switches on before a client connects" % word)
 	var work: Callable = words[word] if words.has(word) else inspector.words[word]
-	return inspector.masked(await within(work, rest, TypedRead.num(SHORT_S, word, COMMAND_S)))
+	var told: Dictionary = await within(work, rest, TypedRead.num(SHORT_S, word, COMMAND_S))
+	return told if word in Inspector.SPELLED else inspector.masked(told)
 
 func run_command(args: String) -> void:
 	var line: String = args.strip_edges()

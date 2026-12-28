@@ -144,11 +144,18 @@ static func read_json(path: String) -> Variant:
 	var json := JSON.new()
 	return json.data if json.parse(raw) == OK else null
 
+func input_age_ms() -> int:
+	return Time.get_ticks_msec() - _last_input_ms
+
+static func idle_ms() -> int:
+	var queue: IoQueue = shared()
+	return queue.input_age_ms() if queue != null else 0
+
 static func quiet_moment() -> bool:
 	var queue: IoQueue = shared()
 	if queue == null:
 		return false
-	if Time.get_ticks_msec() - queue._last_input_ms >= IDLE_QUIET_MS:
+	if queue.input_age_ms() >= IDLE_QUIET_MS:
 		return true
 	if not queue.quiet_source.is_valid():
 		return false

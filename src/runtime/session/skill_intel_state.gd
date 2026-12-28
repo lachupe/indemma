@@ -4,13 +4,20 @@ extends Node
 signal track_room_updated(tracks: Array[Dictionary], raw_lines: PackedStringArray)
 signal hunting_changed(active: bool, info: Dictionary)
 signal locate_updated(rows: Array[Dictionary], disc_text: String)
-signal scout_updated(direction: String, lines: PackedStringArray, source: String)
+signal scout_updated(direction: String, lines: PackedStringArray)
+signal people_read(list: PlayerList, source: String)
+signal whois_read(lines: PackedStringArray)
+signal quests_read(lines: PackedStringArray)
+signal achievements_read(lines: PackedStringArray)
 signal custom_line_added(entry: Dictionary)
 signal cleared
 signal reply_started(tab: String)
 
 const DIRECTIONS: PackedStringArray = ["north", "east", "south", "west", "up", "down"]
 const UNCLAIMED_TAG: String = "text"
+const QUESTS: String = "quests"
+const ACHIEVEMENTS: String = "achievements"
+const RAW_MODES: PackedStringArray = ["locate_obj", PlayerList.WHO, PlayerList.WHERE, QUESTS, ACHIEVEMENTS]
 const SHORT_DIRS: Dictionary = {"n": "north", "e": "east", "s": "south", "w": "west", "u": "up", "d": "down"}
 
 var default_clock := SessionClock.new()
@@ -26,13 +33,22 @@ var locate_rows: Array[Dictionary] = []
 var locate_disc: String = ""
 var scout_direction: String = ""
 var scout_lines: PackedStringArray = []
-var scout_source: String = ""
+var people: Dictionary[String, PlayerList] = {}
+var whois_lines: PackedStringArray = []
+var quests_lines: PackedStringArray = []
+var achievements_lines: PackedStringArray = []
 var custom_pattern: String = ""
 var custom_feed := TextFeed.new()
 
-var dismissed: bool = false
+var dismissed: bool = false:
+	set(value):
+		dismissed = value
+		if dismissed and _waiting_for_content and _buf.is_empty():
+			_mode = ""
+			_waiting_for_content = false
 var commands: InfoCommands = InfoCommands.shipped()
 var shown: Callable = Callable()
+var _waiting_for_content: bool = false
 var _mode: String = ""
 var _mode_arg: String = ""
 var _buf: PackedStringArray = []
@@ -43,6 +59,7 @@ func _init() -> void:
 
 func forget() -> void:
 	dismissed = false
+	_waiting_for_content = false
 	var was_hunting: bool = bool(hunting.get("active", false))
 	room_tracks.clear()
 	track_raw.clear()
@@ -51,7 +68,10 @@ func forget() -> void:
 	locate_disc = ""
 	scout_direction = ""
 	scout_lines.clear()
-	scout_source = ""
+	people.clear()
+	whois_lines.clear()
+	quests_lines.clear()
+	achievements_lines.clear()
 	_mode = ""
 	_mode_arg = ""
 	_buf.clear()
@@ -69,6 +89,9 @@ func stop_hunting() -> void:
 	if was:
 		hunting_changed.emit(false, hunting.duplicate())
 
+func asking_whois() -> bool:
+	return _mode == "whois"
+
 func awaiting_reply() -> bool:
 	return not _mode.is_empty()
 
@@ -79,6 +102,7 @@ func note_command(raw_command: String) -> void:
 	var trimmed: String = raw_command.strip_edges()
 	var rest: String = trimmed.substr(trimmed.find(" ") + 1).strip_edges() if trimmed.find(" ") >= 0 else ""
 	dismissed = false
+	_waiting_for_content = false
 	_buf.clear()
 	match hit.mode:
 		"track":
@@ -132,6 +156,8 @@ func feed_terminal(text: String, go_ahead: bool = false) -> void:
 		var raw: String = lines[index]
 		var trimmed: String = raw.strip_edges()
 		if trimmed.is_empty():
+			if _mode in [QUESTS, ACHIEVEMENTS] and index < lines.size() - 1:
+				_buf.append(raw)
 			continue
 		if not custom_pattern.is_empty() and trimmed.to_lower().contains(custom_pattern.to_lower()):
 			var custom_entry: Dictionary = custom_feed.push({
@@ -141,7 +167,6 @@ func feed_terminal(text: String, go_ahead: bool = false) -> void:
 			}, false)
 			custom_line_added.emit(custom_entry)
 		if index == prompt_at:
-			_flush_mode()
 			continue
 		var track_hit: Dictionary = parse_track_line(trimmed)
 		if not track_hit.is_empty():
@@ -154,11 +179,16 @@ func feed_terminal(text: String, go_ahead: bool = false) -> void:
 		if _mode == "track_hunt" and _try_hunt_status_line(trimmed):
 			continue
 		if not _mode.is_empty():
-			_buf.append(raw if _mode == "locate_obj" else trimmed)
+			_buf.append(raw if _mode in RAW_MODES else trimmed)
 	if go_ahead and not _mode.is_empty():
 		_flush_mode()
 
 func _flush_mode() -> void:
+	if not dismissed and _mode in [PlayerList.WHO, PlayerList.WHERE, "whois", QUESTS, ACHIEVEMENTS] and "".join(_buf).strip_edges().is_empty():
+		_buf.clear()
+		_waiting_for_content = true
+		return
+	_waiting_for_content = false
 	if _mode == "track_room":
 		var parsed: Array[Dictionary] = []
 		var raw_copy: PackedStringArray = _buf.duplicate()
@@ -190,12 +220,27 @@ func _flush_mode() -> void:
 		if not _buf.is_empty():
 			locate_disc = "\n".join(_buf)
 			locate_updated.emit(locate_rows.duplicate(), locate_disc)
-	elif _mode in ["scout", "where", "who"]:
+	elif _mode in [PlayerList.WHO, PlayerList.WHERE]:
 		if not _buf.is_empty():
-			scout_source = _mode
+			people[_mode] = PlayerList.read(_buf, _mode)
+			people_read.emit(people[_mode], _mode)
+	elif _mode == "whois":
+		if not _buf.is_empty():
+			whois_lines = _buf.duplicate()
+			whois_read.emit(whois_lines)
+	elif _mode == QUESTS:
+		if not _buf.is_empty():
+			quests_lines = _buf.duplicate()
+			quests_read.emit(quests_lines)
+	elif _mode == ACHIEVEMENTS:
+		if not _buf.is_empty():
+			achievements_lines = _buf.duplicate()
+			achievements_read.emit(achievements_lines)
+	elif _mode == "scout":
+		if not _buf.is_empty():
 			scout_direction = _mode_arg
 			scout_lines = _buf.duplicate()
-			scout_updated.emit(scout_direction, scout_lines, scout_source)
+			scout_updated.emit(scout_direction, scout_lines)
 	_mode = ""
 	_buf.clear()
 

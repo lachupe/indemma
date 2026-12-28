@@ -241,8 +241,8 @@ func check_router() -> void:
 	router.on_session_state(func(_payload: Dictionary) -> void: heard.append("state " + link.role))
 	router.off(every.hear)
 	link.dispatch(Protocol.MMAPPER_SESSION_STATE, {"role": "driving"})
-	check(heard == ["package observing", "state driving"],
-		"the package's readers first, then the session state's, after the link has noted it: %s" % str(heard))
+	check(heard == ["package driving", "state driving"],
+		"the link notes its role first, then the package's readers hear it, then the session state's: %s" % str(heard))
 
 	heard.clear()
 	var late := Listener.new("late", heard)

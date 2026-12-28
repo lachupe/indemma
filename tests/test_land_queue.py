@@ -48,6 +48,7 @@ STUBS = {
     "tools/status.py": 'import os, sys\nif sys.argv[1] == "notify":\n    open(os.environ["NOTICES"], "a").write(" ".join(sys.argv[2:]) + "\\n")\n',
     "tools/sync_checkout.sh": "#!/usr/bin/env bash\nexit 0\n",
     "tools/place_by_hand.py": "import sys\n",
+    "tools/store.sh": "#!/usr/bin/env bash\nexit 0\n",
     "tools/preflight.sh": "#!/usr/bin/env bash\nexit 0\n",
     "tools/preflight.py": "import sys\n",
     "tools/publish_pending.sh": '#!/usr/bin/env bash\necho "publish: nothing to send"\n',

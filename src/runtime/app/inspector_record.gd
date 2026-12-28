@@ -45,10 +45,6 @@ func forget(now: float) -> void:
 		_sizes = _sizes.slice(old)
 		letters -= gone
 
-func since(seconds: float) -> Array[Dictionary]:
-	var from: float = Time.get_unix_time_from_system() - seconds
-	return entries.filter(func(entry: Dictionary) -> bool: return told_at(entry) >= from)
-
 static func told_at(entry: Dictionary) -> float:
 	return entry["t"]
 

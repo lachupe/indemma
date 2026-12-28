@@ -2,6 +2,7 @@ class_name PeopleFloor
 extends RefCounted
 
 const META: StringName = &"people_floor"
+const TABLE: StringName = &"people_floor_rooms"
 const EDGE_SLACK: float = 0.001
 const LEAST_AREA: float = 6.0
 
@@ -25,9 +26,22 @@ static func drawn_area(view: MapRoomView, zone: PackedVector2Array) -> float:
 		twice += zone[index - 1].cross(zone[index])
 	return absf(twice) * 0.5 * view.scale.x * view.scale.z
 
+static func read_ahead(catalogue: MapCatalogue) -> void:
+	if not catalogue.bake_folder.is_empty():
+		catalogue.derived_set(TABLE, catalogue.bake_folder, _read_rooms(catalogue, true))
+
+static func _read_rooms(catalogue: MapCatalogue, fresh: bool) -> Dictionary:
+	var path: String = MapBake.in_map(catalogue, BakeFolder.PEOPLE_FLOORS)
+	var parsed: Variant = WorldPack.read(path) if fresh else WorldPack.cached(path)
+	return TypedRead.dict(TypedRead.dict_of(parsed), "rooms")
+
 static func of(catalogue: MapCatalogue, id: String) -> Dictionary:
-	var parsed: Variant = WorldPack.cached(MapBake.in_map(catalogue, BakeFolder.PEOPLE_FLOORS))
-	return TypedRead.dict(TypedRead.dict(TypedRead.dict_of(parsed), "rooms"), id)
+	if catalogue == null:
+		return {}
+	var rooms: Variant = catalogue.derived_get(TABLE, catalogue.bake_folder)
+	if rooms == null:
+		return TypedRead.dict(_read_rooms(catalogue, false), id)
+	return TypedRead.dict(TypedRead.dict_of(rooms), id)
 
 static func takes(view: MapRoomView, local: Vector3) -> bool:
 	var area: ActiveArea = measured(view)

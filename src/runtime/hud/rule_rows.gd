@@ -103,7 +103,7 @@ static func shown(rows: Array[Array], search: String, file: String, overridden: 
 	return rows.filter(func(row: Array) -> bool:
 		if not in_file(str(row[3]), file) or (file == ALL and not overridden and not str(row[INFO]["over"]).is_empty()):
 			return false
-		return wanted.is_empty() or wanted in " ".join(PackedStringArray([str(row[0]), str(row[1]), str(row[2]), str(row[3])])).to_lower())
+		return wanted.is_empty() or wanted in " ".join(PackedStringArray([str(row[0]), str(row[1]), str(row[2]), KeysDialog.source_words(str(row[3]))])).to_lower())
 
 static func sort(rows: Array[Array], by: String, contexts: Array, places: Dictionary) -> void:
 	rows.sort_custom(func(a: Array, b: Array) -> bool:

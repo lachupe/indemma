@@ -77,7 +77,7 @@ func run() -> void:
 	var console: bool = HeadlessWorld.flag("console")
 	# Attached and driving for the pictures that send; otherwise a link that is not up, as an unconnected MumeLink is.
 	link = OfflineLink.new()
-	var attached: bool = fight or account or console or HeadlessWorld.flag("hud-refresh") or HeadlessWorld.flag("effects")
+	var attached: bool = fight or account or console or HeadlessWorld.flag("toolbox") or HeadlessWorld.flag("hud-refresh") or HeadlessWorld.flag("effects")
 	link.attached = attached
 	link.driving = attached
 	app.link.free()
@@ -103,6 +103,10 @@ func run() -> void:
 	var vitals: CharVitals = app.vitals
 	var frame: UnitFrame = app.hud.frame
 	frame.set_profile(HeadlessWorld.argument("race", "man"), "Tester")
+	if HeadlessWorld.flag("toolbox"):
+		var complete: bool = await take_toolbox(app as MapExplorer)
+		quit(0 if complete else 1)
+		return
 	if HeadlessWorld.flag("hud-refresh"):
 		link.feed([ProtocolFrames.char_status_vars({"name": "Tester", "level": 10})])
 		link.feed([ProtocolFrames.char_vitals({"hp": 94, "maxhp": 120, "mana": 30, "maxmana": 60, "mp": 44, "maxmp": 44})])
@@ -205,6 +209,8 @@ func bottom_bars() -> void:
 		"mood": "prudent", "spell-effort": "normal", "sneak": "S", "swim": false, "climb": "c"})])
 	link.feed([ProtocolFrames.char_stat({"ob": 60, "db": 42, "pb": 55, "armour": 66, "wimpy": 30, "mood": "prudent",
 		"affects": [], "condition": ["thirsty"], "wounds": ["a light wound at the head (clean)", "a deep wound at the leg (clean)"]})])
+	link.feed([ProtocolFrames.char_affects([{"name": "wound", "source": "stat", "severity": "light", "location": "head", "state": "clean"},
+		{"name": "wound", "source": "stat", "severity": "deep", "location": "leg", "state": "clean"}])])
 	link.feed([ProtocolFrames.group_set([{"id": 1, "name": "Tester", "type": "you", "hungry": true}])])
 	await take_band("bottom-bars-stats")
 	link.feed([ProtocolFrames.xml_element("tell", "communication", "Gandalf tells you 'Fly, you fools!'")])
@@ -608,3 +614,62 @@ func listed(names: Array) -> Array:
 	for name: Variant in names:
 		rows.append({"name": str(name), "source": "stat"})
 	return ProtocolFrames.char_affects(rows)
+
+func take_toolbox(world: MapExplorer) -> bool:
+	link.feed([ProtocolFrames.session_state()])
+	link.feed([ProtocolFrames.char_name("Tester"), ProtocolFrames.char_status_vars({"name": "Tester", "level": 10}),
+		ProtocolFrames.char_vitals({"hp": 94, "maxhp": 120, "mana": 30, "maxmana": 60, "mp": 44, "maxmp": 44, "position": "standing"})])
+	await wait_for_loading()
+	var solo: Array = [{"id": 1, "name": "Tester", "type": "you", "mapid": 100}]
+	var group: Array = solo + [
+		{"id": 2, "name": "Alder", "type": "ally", "mapid": 100, "hp": 80, "maxhp": 100, "mana": 50, "maxmana": 80, "mp": 90, "maxmp": 100},
+		{"id": 3, "name": "Birch", "type": "ally", "mapid": 100, "hp": 60, "maxhp": 100, "mana": 40, "maxmana": 80, "mp": 75, "maxmp": 100}]
+	var replies: Dictionary[String, String] = {
+		"who": "Players\n-------\n      Alder the Wanderer\n      Birch the Smith\n      Tester\n\n3 allies and visible Ainur on.",
+		"quests": "Quests:\n\n  Return the key.\n  Find the lost traveller."
+	}
+	for size: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		root.size = size
+		var prefix: String = "toolbox-%dx%d-" % [size.x, size.y]
+		link.feed([ProtocolFrames.group_set(solo)])
+		if not await save_toolbox(prefix + "solo", size):
+			return false
+		link.feed([ProtocolFrames.group_set(group)])
+		if not await save_toolbox(prefix + "group", size):
+			return false
+		for command: String in replies:
+			var button: Button = world.hud.toolbox.button_of(StringName("toolbox." + command))
+			link.sent.clear()
+			button.pressed.emit()
+			if link.sent != [command]:
+				push_error("Toolbox button %s sent %s" % [command, link.sent])
+				return false
+			var line: String = replies[command].get_slice("\n", 2).strip_edges()
+			var journal: ImportantLog = world.readers.important_log
+			var held: int = journal.held
+			link.feed([[Protocol.MMAPPER_LOG_LINE, {"plain": line, "text": line, "priority": 2, "route": "log", "tags": ["text"]}],
+				ProtocolFrames.terminal_output(replies[command] + "\no HP:Fine>", "mud", true)])
+			if not await save_toolbox(prefix + command, size):
+				return false
+			var panel: SkillIntelWindow = world.hud.skill_intel
+			var rect: Rect2 = panel.get_global_rect()
+			var bars: Rect2 = world.hud.bars.get_global_rect()
+			if not panel.is_visible_in_tree() or panel.active_tab != command or not world.hud.bars.visible or rect.end.y > bars.position.y or rect.position.y < 0:
+				push_error("%s at %s: Field Intel %s must stand above the action bars %s" % [command, size, rect, bars])
+				return false
+			if world.console.channel != "log" or journal.held != held + 1 or "\n".join(world.console.lines_of("log")).contains(line) or not "\n".join(world.console.lines_of("main")).contains(line):
+				push_error("%s at %s: expected reply in the transcript only, with the Log visible" % [command, size])
+				return false
+			print("%s at %s: Field Intel %s above action bars %s, Log clean, reply in transcript" % [command, size, rect, bars])
+			button.pressed.emit()
+	return true
+
+func save_toolbox(label: String, expected: Vector2i) -> bool:
+	for i: int in range(10):
+		await process_frame
+	await RenderingServer.frame_post_draw
+	var image: Image = root.get_texture().get_image()
+	if image.get_size() != expected or image.save_png(out.path_join(label + ".png")) != OK:
+		push_error("Failed to save %s at %s" % [label, expected])
+		return false
+	return true

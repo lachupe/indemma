@@ -172,7 +172,8 @@ tint, exposure, zenith, horizon (`SKIES`).
 - **Between messages** the clock runs on by itself. The moon's zenith drifts `MOON_DRIFT` a minute (a synodic month
   of 42,524 minutes), and the moon is up 6 hours either side of its zenith.
 - **Outputs**: `phase()`, `daylight()` (an hour-long change at each end), `twilight()`, `warmth()`, `sun_arc()`,
-  `moon_arc()`, `moon_fullness()`, `ticks_to_night()`.
+  `moon_arc()`, `moon_fullness()`, `ticks_to_night()`, `next_moonrise()`, `next_moonset()` (-1 while unknown). `date_known()` and
+  `moon_known()` are false while MMapper's `precision` is `unset`: its date is then only a guess, and the clock's card does not show it.
 - **The blue hour** (ADR 0538). `twilight()` lightens the sky, the ambient light and the distant map for `TWILIGHT_HOURS` = 1.5
   before the dawn hour and after the dusk hour, by at most `TWILIGHT_SHARE` = 0.25 of the way from night to day, and runs
   into the dawn and dusk hours without a dip. It adds light only. The sun, the moon, the carried light and the glow of

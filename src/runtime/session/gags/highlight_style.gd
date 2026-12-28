@@ -10,16 +10,14 @@ extends RefCounted
 ## The faint ground of a level-2 line: this alpha of its colour.
 const GROUND_ALPHA: float = 0.14
 
-## The BBCode of an ANSI line with `style` (LineFates.style_of()) applied; trimmed of blanks at both ends as the
-## Log's lines are (AnsiText.trim()). `now_ms` the pulse's start (Time.get_ticks_msec()).
 static func bbcode(ansi: String, style: Dictionary, now_ms: int) -> String:
 	var text: String = AnsiText.scrub(ansi.replace("\r", ""), true)
 	var shown: String = shown_of(ansi)
 	var first: int = 0
-	while first < shown.length() and shown[first] in [" ", "\t"]:
+	while first < shown.length() and shown.unicode_at(first) <= 32:
 		first += 1
 	var last: int = shown.length()
-	while last > first and shown[last - 1] in [" ", "\t"]:
+	while last > first and shown.unicode_at(last - 1) <= 32:
 		last -= 1
 	var start: int = int(style.get("start", -1))
 	var end: int = int(style.get("end", -1))
@@ -36,7 +34,6 @@ static func bbcode(ansi: String, style: Dictionary, now_ms: int) -> String:
 	var index: int = 0
 	while index < text.length():
 		if text[index] == AnsiText.ESCAPE:
-			# The marked part does not take MUME's colours, so it runs on across them.
 			if not run_marked:
 				out += flushed(state, run, run_marked, colour, bold)
 				run = ""

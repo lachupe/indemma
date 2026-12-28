@@ -69,6 +69,11 @@ func run() -> void:
 	await settle(1)
 	check(dialogs.skill_intel != null and dialogs.is_intel_open() and app.hud.skill_intel == dialogs.skill_intel,
 		"SkillIntelWindow lazily instantiates and registers on Hud")
+	check(DialogStack.top(root.get_tree()) == dialogs.skill_intel, "Close dialog reaches the information window")
+	dialogs.skill_intel.tell_requested.emit("Kwarin")
+	await settle(1)
+	check(app.commands.prompt.visible and app.commands.prompt.pick.text == "Kwarin", "Tell in the list opens the tell prompt on that name")
+	app.commands.prompt.cancel()
 	dialogs.skill_intel.close()
 
 	trade.open_shop("Merchant")

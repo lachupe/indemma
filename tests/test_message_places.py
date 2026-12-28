@@ -18,7 +18,7 @@ sys.path.insert(0, ROOT)
 from tools import reactions  # noqa: E402
 
 PHASES = {"got", "continuing", "refreshed", "partly_cured", "lost"}
-ZONES = {"log", "comms", "info", "toast", "change", "banner", "line", "float", "card", "none", "transcript", "combat", "group"}
+ZONES = {"log", "comms", "info", "toast", "change", "banner", "line", "float", "card", "none", "transcript", "combat", "group", "system"}
 WOUND_WORDS = {"light", "deep", "serious", "critical", "grievous"}
 
 

@@ -97,7 +97,7 @@ func shown_count() -> int:
 func label_for(index: int) -> SteadyLabel:
 	while _pool.size() <= index:
 		var label := SteadyLabel.make("", Vector3.ZERO, ink, PIXELS)
-		label.no_depth_test = true
+		label.draw_over()
 		label.kind = LabelKinds.PLACES
 		label.max_scale = MAX_SCALE
 		label.visible = false

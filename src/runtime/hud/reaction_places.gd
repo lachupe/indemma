@@ -25,6 +25,8 @@ func show(zone: String, text: String, colour: String = "") -> void:
 		Reactions.TRANSCRIPT:
 			if console != null:
 				console.write_notice(words, colour)
+		Reactions.SYSTEM:
+			IoQueue.log_line(words)
 		Reactions.COMMS:
 			if comms.is_valid():
 				comms.call(words)

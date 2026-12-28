@@ -24,6 +24,8 @@ func run() -> void:
 	var named: Dictionary[String, bool] = {}
 	var found := RegEx.create_from_string("WordLists\\.(?:rx|pattern)\\(\"([^\"]+)\"\\)")
 	var quoted := RegEx.create_from_string("[\"']([a-z_]+\\.[A-Z][A-Z_]*)[\"']")
+	var joined := RegEx.create_from_string("rx\\(\"([a-z_]+\\.)\" \\+ (\\w+)\\) for (\\w+) in \\(([^)]*)\\)")
+	var part := RegEx.create_from_string("\"([A-Z][A-Z_]*)\"")
 	var paths := PackedStringArray()
 	scripts_under("res://src", "gd", paths)
 	scripts_under("res://tools/found_gd", "gd", paths)
@@ -36,6 +38,10 @@ func run() -> void:
 		for one: RegExMatch in quoted.search_all(FileAccess.get_file_as_string(path)):
 			if one.get_string(1) in keys:
 				named[one.get_string(1)] = true
+		for one: RegExMatch in joined.search_all(FileAccess.get_file_as_string(path)):
+			if one.get_string(2) == one.get_string(3):
+				for name: RegExMatch in part.search_all(one.get_string(4)):
+					named[one.get_string(1) + name.get_string(1)] = true
 	var missing: PackedStringArray = []
 	for key: String in named:
 		if not key in keys:

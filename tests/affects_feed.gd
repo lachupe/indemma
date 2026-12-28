@@ -61,12 +61,20 @@ func stat(words: Array) -> void:
 			listed.append(CharAffects.normalise(item))
 	var kept: Array[Dictionary] = []
 	for row: Dictionary in rows:
-		if row["name"] in listed:
+		if row["name"] == "wound":
+			kept.append(row)
+		elif row["name"] in listed:
 			kept.append(row)
 			listed.erase(row["name"])
 	for name: String in listed:
 		kept.append({"name": name, "source": "stat"})
 	rows = kept
+	publish()
+
+func wounds(listed: Array[Dictionary]) -> void:
+	rows.assign(rows.filter(func(row: Dictionary) -> bool: return row["name"] != "wound"))
+	for wound: Dictionary in listed:
+		rows.append(wound.merged({"name": "wound", "source": "stat"}))
 	publish()
 
 func publish() -> void:

@@ -38,7 +38,6 @@ def finding_your_way(shots_dir, _by_cmd):
 def fighting(shots_dir, by_cmd):
     s = g.blank(75)
     k_kill = g.key_for_command(by_cmd, lambda c: c == "#slot 1", "F1")
-    k_flee = g.key_for_command(by_cmd, lambda c: c == "flee", "F")
     k_esc = g.key_for_command(by_cmd, lambda c: c == "escape", "Shift+F")
     k_aim = g.key_for_command(by_cmd, lambda c: c == "#aim flee", "Space")
     k_exits = g.key_for_command(by_cmd, lambda c: c == "#peek exits", "Z")
@@ -49,13 +48,12 @@ def fighting(shots_dir, by_cmd):
 
     b1 = g.key_combo(s, 48, 66, k_kill, size=46, seed=3)
     g.note(s, (b1[2] + 16, 74), "kill target (slot 1)", 24, 1.2)
-    b2 = g.key_combo(s, 48, 146, k_flee, size=46, seed=4)
+    b2 = g.key_combo(s, 48, 146, k_aim, size=46, seed=4, fsize=18)
     g.note(s, (b2[2] + 16, 154), "flee at once", 24, -1.2)
     b3 = g.key_combo(s, 48, 226, k_esc, size=46, seed=5, fsize=18)
     g.note(s, (b3[2] + 16, 234), "escape", 24, 1.2)
 
-    g.key_combo(s, 48, 324, k_aim, size=46, seed=6, fsize=18)
-    g.note(s, (48, 388), "hold Space + click minimap\nto escape that way", 23, -1.0)
+    g.note(s, (48, 330), "hold Space + click minimap\nto escape that way", 23, -1.0)
 
     g.note(s, (986, 92), "target HP bar &\nred combat ring", 24, -1.5)
     g.arrow(s, (980, 126), (748, 114), -14, 7)
