@@ -39,6 +39,7 @@ ROOT = store_paths.ROOT
 
 FOOT = 0.3                      # units a foot (planes_faces.FOOT: the user, "fifty feet" is 15)
 LETTER = vocab.letters(4)
+SIDE_NAME = {letter: name for name, letter in LETTER.items()}
 DIAGONAL = ("northeast", "northwest", "southeast", "southwest")
 # a blocked row's kind -> (way when the quote does not say: "up", "down" or None, the face's angle, the default height in units)
 KINDS = {
@@ -461,7 +462,7 @@ def facts_for_map(map_path, readings_dir=None, hand_path=None, statements=None):
             h, why = height_of(sentence, 6.0 if sheer else STEEP_RISE) if (sheer or kind == "rock") else (STEEP_RISE, "rises " + grade)
             if kind == "steep" and NUMBER.search(sentence):
                 h, why = height_of(sentence, STEEP_RISE)
-            offer(i, LETTER[side], {"way": "up" if grade == "++" else "down", "height": h, "angle": angle, "kind": kind,
+            offer(i, LETTER[side], {"way": way_at(sides_readings.get(i), side, "", "", None, grade), "height": h, "angle": angle, "kind": kind,
                                     "source": "rises", "basis": "stated", "quote": quote, "sentence": sentence[:200],
                                     "height_why": why})
             counts["rises %s" % grade] += 1
@@ -483,7 +484,7 @@ def facts_for_map(map_path, readings_dir=None, hand_path=None, statements=None):
             for letter in letters:
                 if letter in walked.get(i, ()) or letter in deaths.get(i, ()) or letter in facts.get(str(i), {}):
                     continue
-                offer(i, letter, {"way": "up" if row[1] == "++" else "down", "height": h, "angle": angle, "kind": kind, "source": "rises",
+                offer(i, letter, {"way": way_at(sides_readings.get(i), SIDE_NAME[letter], "", "", None, row[1]), "height": h, "angle": angle, "kind": kind, "source": "rises",
                                   "basis": "stated", "quote": quote, "sentence": sentence[:200], "height_why": why, "whole": True})
                 counts["rises on the whole room's sides %s" % row[1]] += 1
     n_sides = sum(len(v) for v in facts.values())
