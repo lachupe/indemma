@@ -73,3 +73,7 @@ Blockers / unverified: <explicit, or none>
 - remaining: The gate's result, the user's look at storage/topics/bugfixing-1224b/2126-sheet.png, and FIX.1949 landed first.
 - source: storage/topics/bugfixing-1224b/review-independent-98.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+Cause: _stand in map_lighting.gd gave the window share only to a room lit by its window alone; told daylight and open roof got none. 120 rooms (105 told daylight, 15 with an open roof), all separately drawn. Red run 1228-053627-1647454 (0.38 against 0.524), green 1228-054028-1675913.
