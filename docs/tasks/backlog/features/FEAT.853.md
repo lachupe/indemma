@@ -6,10 +6,10 @@ priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {"scenario": "A confirmed increase shows +X xp once and fades without shifting or covering controls. Login, reconnect, character changes, repeated snapshots, TP alone and losses produce no gain."}
-topic_plan: "FEAT.852"
 fast_check: "Replay the acceptance example"
 deep_check: "Check reconnects, missing events and character changes"
+verification: {"scenario": "A confirmed increase shows +X xp once and fades without shifting or covering controls. Login, reconnect, character changes, repeated snapshots, TP alone and losses produce no gain."}
+topic_plan: "docs/plan/player-statistics.md"
 ---
 
 # FEAT.853 — Show the latest XP gain below the XP and TP bars
