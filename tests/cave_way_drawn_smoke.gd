@@ -82,12 +82,38 @@ func rock_worn() -> void:
 	check_eq(pieces.cave_rock(TileStore.of(map), 0), CAVE_ROCK, "the rock is the cave room's own")
 	check_eq(pieces.cave_rock(TileStore.of(map), 1), "", "a side between two built rooms has no cave rock")
 
+func cave_kit_faces() -> void:
+	var wall: String = "kit:cavekit/template-wall-half"
+	var spur: String = "kit:cavekit/template-detail"
+	var meshes: Dictionary = {wall: {"path": CaveKit.path_of("wall_half", WallKits.DEFAULT_FAMILY)},
+		spur: {"path": CaveKit.path_of("pillar", WallKits.DEFAULT_FAMILY)}}
+	var shells := TileStore.new()
+	shells.owned["lane"] = true
+	var out: Vector3 = RectIndex.side_normal(Grid.SIDES.find("south"))
+	var edge: String = "home:north|lane:south"
+	var own: Array = ["afab98", 0.2, "", [1.06, 1.06, 1.04]]
+	var cave_face := Transform3D(Basis.looking_at(-out), Vector3.ZERO)
+	var home_face := Transform3D(Basis.looking_at(out), Vector3.ZERO)
+	var groups: Dictionary = {
+		"cave": ClosedBays.laid([wall, own, 1, 0, PackedFloat32Array(), 1.0, Rect2(), false], wall, [cave_face]),
+		"home": ClosedBays.laid([wall, own, 1, 0, PackedFloat32Array(), 1.0, Rect2(), false], wall, [home_face]),
+		"spur": ClosedBays.laid([spur, own, 1, 0, PackedFloat32Array(), 1.0, Rect2(), false], spur, [Transform3D(Basis.IDENTITY, -out), Transform3D(Basis.IDENTITY, out)])}
+	var worn: Dictionary = SideKitDraw.cave_faces(groups, meshes, edge, shells, CAVE_ROCK)
+	check(worn.has("cave|cave") and not worn.has("cave"), "a cave kit wall towards the cave wears its rock")
+	check(worn.has("home") and not worn.has("home|cave") and worn["home"][1] == own, "towards the built room it keeps its look")
+	check_eq(SideKitDraw.poses_of(worn["spur|cave"][4])[0].origin, -out, "a spur on the cave's side of the line wears it")
+	check_eq(SideKitDraw.poses_of(worn["spur"][4])[0].origin, out, "and a spur on the other side does not")
+	if worn.has("cave|cave"):
+		check_eq(worn["cave|cave"][1][0], CAVE_ROCK, "the rock is the cave's")
+	check_eq(SideKitDraw.cave_faces(groups, meshes, edge, shells, ""), groups, "a side of no cave rock is left")
+
 func run() -> void:
 	own_plans()
 	unseen_sighted_found()
 	built_room_in_water()
 	open_sky_way()
 	rock_worn()
+	cave_kit_faces()
 	JsonFile.forget()
 	print("cave_way_drawn_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
