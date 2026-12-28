@@ -15,36 +15,27 @@ deep_check: "Compare Shire scene primitives and pictures at fixed zooms"
 # PERF.297 — Shire zoom sweep and scale-aware detail for small plant batches
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-28. “Also study LOD. I created a ticket about scaling not working optimally not so long ago. I suspect LOD also does not use distance properly. When we zoom our just a bit, this means huge distance. many objects fall into the view. our LOD should probably move non-linearly.”
+Outcome: compare actual batch scales and a steeper zoom response to current behaviour at fixed cameras. Preserve close detail and readability.
+Depends on: PERF.178 landed. PERF.172 concerns generic mesh generation separately.
+Constraints: no changes to count budgets, first person, Light kit selection or line lengths. Keep the existing distance dial intact for the comparison.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: level.bias in DrawReach.settle.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Compare current, scale-aware, nonlinear and restored baseline at the same camera. Record whole-frame primitives, objects and GPU times.
+- Check silhouettes and transitions before adopting a change. Distinguish loaded ranks from visible geometry.
+- Check laptop separately through Performance. Avoid global bias changes without evidence.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+distance_dial_smoke, Shire 1882 matched views and GPU counters. Probe only branch excluded from release.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Performance confirmed no overlapping zoom sweep on 2026-12-28. Existing PERF.178 uses logarithmic zoom and applies conservative batch shrink. DressingRows starts its largest scale at 1 even if every instance is smaller.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+2026-12-28 CET. Probe 34ac0b420e under review. Measurements pending.
