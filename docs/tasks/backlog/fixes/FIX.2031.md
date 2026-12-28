@@ -65,3 +65,7 @@ Part of the 38 lines is the test's: it surveys the raw map, not the baked one th
 ## Decisions and evidence
 
 The survey in buildings_smoke measured things in small rooms at full size; it now scales them as the window does (review 79, merged into fix/bugfixing-joint-1227t). 33 lines are left, listed in storage/topics/bugfixing-1224b/2031-findings.md; pictures and causes are next, the ticket stays open.
+
+## Decisions and evidence
+
+28 Dec: the rule 'a line counts only when a triangle of the piece is inside the lid' was built and measured (fix/2031-parts-under-roof-1227 @ 1ce61bdeca, test only, still red): it removes none of the 33 lines, so the guess that the box measure alone caused them is refuted. Open: whether the roof or ceiling hides those triangles, the four citadel lines, the four guard keep street lines, the slot at 123231. The lines of 2480 and 17722 belong to FIX.2084. Released to the free list.
