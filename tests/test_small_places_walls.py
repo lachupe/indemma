@@ -1,6 +1,9 @@
+# reads: world
 from __future__ import annotations
 
+import gzip
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -21,16 +24,19 @@ from tests.test_wall_wear import World  # noqa: E402
 from tools import door_fit  # noqa: E402
 
 SPECS = ROOT / "tools" / "place_by_hand"
-NAMES = ("small-places-walls-1228", "small-places-walls-b2-1228")
+NAMES = ("small-places-walls-1228", "small-places-walls-b2-1228", "small-places-walls-b3-1228")
 OVERLAYS = ROOT / "data" / "overlays"
+EDGES = ROOT / "data" / "world" / "edges.json.gz"
 OTHER_PEOPLES = {"elven", "silvan", "orcish", "trollish", "dwarven", "dunlending"}
 CITY_KITS = {*look.CULTURE_KITS.values(), *(kit for kits in look.STATE_KITS.values() for kit in kits.values()), "numenorean-ashlar", "grey-castle",
              "tharbad_town"}
 WALL_FILES = {"boards": ("board", "mahogany", "oak-panel", "log-post", "stall"), "plaster": ("plaster", "bree/wall"), "brick": ("brick",),
-              "stone": ("stone", "fornost/", "numenorean/", "mannish", "Mannish")}
+              "stone": ("stone", "fornost/", "numenorean/", "Numenorean", "mannish", "Mannish")}
 UNDER_A_ROOF = {"INDOORS", "TUNNEL", "CAVERN"}
 CARRIED = ("floor", "roof", "state", "culture")
-ACROSS = {"east": "west", "west": "east"}
+ACROSS = {"east": "west", "west": "east", "north": "south", "south": "north"}
+SIDE_WORD = re.compile(r"\b(north|south|east|west)", re.I)
+STOREY, SKY = 4, 8
 
 
 def read(path):
@@ -44,6 +50,10 @@ def made_of(kit):
 
 def faces_of(kit):
     return made_of(wall_kits.inside_kit(kit) or kit), made_of(wall_kits.outside_kit(kit))
+
+
+def stone_of(kit):
+    return wall_kits.kit_file(wall_kits.row(kit)["files"]["corner"]) if made_of(kit) == {"stone"} else ""
 
 
 class SmallPlacesWalls(unittest.TestCase):
@@ -133,14 +143,53 @@ class SmallPlacesWalls(unittest.TestCase):
                 inside, outside = faces_of(kit)
                 self.assertEqual((len(inside), inside), (1, outside))
 
+    def under_the_ground(self, room):
+        row = self.framed.get(room)
+        return row is not None and (row[STOREY] < 0 or row[SKY] == "underground" or any(above not in self.framed for above in self.map.targets(room, "up")))
+
+    def stone_worn(self, room):
+        row = self.framed.get(room)
+        if room not in self.drawn or self.terrain(room) not in UNDER_A_ROOF or self.under_the_ground(room) or (row and row[SKY] == "open"):
+            return ""
+        kit = self.fields.get(room, {}).get("wall_kit") or self.drawn[room]
+        return stone_of(kit) if kit in wall_kits.kits() else ""
+
+    def test_joined_rooms_above_the_ground_stand_in_one_stone(self):
+        self.assertEqual(stone_of("numenorean"), stone_of("numenorean_ruined"))
+        self.assertEqual(len({stone_of(kit) for kit in ("old_stone", "numenorean_ruined", "mannish_ruined", "fornost_ruined")}), 4)
+        with gzip.open(EDGES, "rt", encoding="utf-8") as handle:
+            table = json.load(handle)
+        self.framed = {room: row for frame in table["frames"].values() for room, row in frame["rooms"].items()}
+        self.drawn = {edge[face]: edge["kit_" + face]["kit"] for edge in table["edges"] for face in "ab" if edge.get("kit_" + face)}
+        pairs = {(room, mate) for room in self.kit_rooms() for mate in self.mates[room] if self.stone_worn(room) and self.stone_worn(mate)}
+        self.assertTrue(pairs)
+        for room, mate in sorted(pairs):
+            with self.subTest(room=room, mate=mate):
+                self.assertEqual(self.stone_worn(room), self.stone_worn(mate))
+
+    def test_no_note_names_a_side_with_a_hidden_door(self):
+        hidden = {}
+        for room in self.map.rooms:
+            for direction, way in self.map.exits_of(room).items():
+                if direction in ACROSS and "HIDDEN" in way.get("door_flags", ()):
+                    hidden.setdefault(room, set()).add(direction)
+                    for other in way.get("outgoing", ()):
+                        hidden.setdefault(other, set()).add(ACROSS[direction])
+        self.assertTrue(set(hidden) & set(self.fields))
+        for spec in self.specs:
+            for row in spec["rooms"]:
+                room = row["room"].removeprefix("map:")
+                with self.subTest(room=room):
+                    self.assertEqual({side.lower() for side in SIDE_WORD.findall(row["evidence"])} & hidden.get(room, set()), set())
+
     def test_a_kit_of_one_side_stands_on_that_side_alone(self):
         for room, fields in self.fields.items():
-            for side, kit in fields.get("wall_kits_by_side", {}).items():
+            for side in fields.get("wall_kits_by_side", {}):
                 with self.subTest(room=room, side=side):
                     w = World({room: self.patch_of(room)}, terrains={room: self.terrain(room)}, hand={room: fields})
                     patch = {**w.resolve(room), "wall_kits_by_side": fields["wall_kits_by_side"]}
                     family = wear.family_of(w, room, patch)
-                    worn = {one: wear.of(w, room, patch, family, side=one)["kit"] for one in (*ACROSS, "north", "south")}
+                    worn = {one: wear.of(w, room, patch, family, side=one)["kit"] for one in ACROSS}
                     self.assertEqual(worn, {one: fields["wall_kits_by_side"].get(one, fields["wall_kit"]) for one in worn})
 
     def test_no_kit_sits_under_a_wall_look_that_hides_it(self):
