@@ -11,9 +11,10 @@ deep_check: "Mobile Minimum and Laptop route with a shared RAM budget and visibl
 verification: {"measurement": "Minimum and Laptop route has no model reads after Play and visible Medium character"}
 topic_plan: "self"
 implementers: ["01a2b85e-2842-7393-99ff-124011f30669", "GPU budgets"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "perf/shared-start-1228"
 worktree: "mume3d-shared-start-1228"
+stage_note: "45819ec600 integrates the same worker changes as release. Rented gate passed 112 s. Two independent reviews and findings addressed. See rendered evidence. Verify physical shared RAM and real swap separately."
 assignment: {"session": "01a2b85e-2842-7393-99ff-124011f30669", "name": "GPU budgets", "machine": "archalpha", "worktree": "mume3d-shared-start-1228", "branch": "perf/shared-start-1228", "started": "2026-12-28T11:24:39Z"}
 ---
 
