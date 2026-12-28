@@ -5,14 +5,13 @@ const FALL_SHADER: Shader = preload("res://src/runtime/world/shaders/waterfall.g
 const CRASH_SHADER: Shader = preload("res://src/runtime/world/shaders/water_crash.gdshader")
 const REACH_TERRAINS: Array[String] = ["WATER", "RAPIDS", "SHALLOW"]
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
+const WaterQuads = preload("res://src/runtime/ground/water_quads.gd")
 
 const REACH: int = 3
 const BUILD_PER_FRAME: int = 1
 const UNIT: float = 2.0
 const CASCADE_LEAST: float = 0.3
 const FALL_LEAST: float = 1.2
-const SHORE_DIP: float = 0.12
-const SHORE_DIP_MOST: float = 0.6
 const FALL_ROWS: int = 8
 const FALL_PUSH: float = 0.6
 const FALL_SINK: float = 0.2
@@ -197,64 +196,6 @@ func build_all(at: Vector2) -> void:
 		build_chunk(_wanted.pop_back())
 	publish_levels(_focus)
 
-static func quad_sheets(labels: Array[int], levels: PackedFloat32Array, group: PackedInt32Array, parted: Dictionary) -> Array[int]:
-	var lowest: float = INF
-	var sheets_here: Dictionary = {}
-	for r: int in labels:
-		if r <= 0:
-			continue
-		lowest = minf(lowest, levels[r])
-		var placed: bool = false
-		for other: Variant in sheets_here.keys():
-			if WaterSheet.joined(r, int(other), group, parted):
-				if levels[r] < levels[int(other)]:
-					sheets_here.erase(other)
-					sheets_here[r] = true
-				placed = true
-				break
-		if not placed:
-			sheets_here[r] = true
-	var drawn: Array[int] = []
-	for low_reach: Variant in sheets_here:
-		var reach: int = int(low_reach)
-		if levels[reach] <= lowest + 0.02:
-			drawn.append(reach)
-	return drawn
-
-static func corner_height(loaded: WorldSurfaceScript, reach: int, own: int, mine: bool, held: float, at: Vector2i) -> float:
-	var height: float = held if mine or own <= 0 else NAN
-	if is_nan(height):
-		height = loaded.water_levels[reach]
-	if own <= 0 and loaded.fine != null:
-		var land: float = loaded.fine.get_pixel(clampi(at.x, 0, loaded.fine.get_width() - 1), clampi(at.y, 0, loaded.fine.get_height() - 1)).r
-		height = maxf(minf(height, land - SHORE_DIP), height - SHORE_DIP_MOST)
-	return height
-
-static func drawn_level(loaded: WorldSurfaceScript, spot: Vector2, group: PackedInt32Array, parted: Dictionary) -> float:
-	var first := Vector2i(floori(spot.x), floori(spot.y))
-	var into: Vector2 = spot - Vector2(first)
-	var labels: Array[int] = [loaded.reach_at(first.x, first.y), loaded.reach_at(first.x + 1, first.y),
-		loaded.reach_at(first.x, first.y + 1), loaded.reach_at(first.x + 1, first.y + 1)]
-	var level: float = NAN
-	for reach: int in quad_sheets(labels, loaded.water_levels, group, parted):
-		var heights: Array[float] = []
-		for corner: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)]:
-			var own: int = labels[corner.y * 2 + corner.x]
-			var mine: bool = own > 0 and WaterSheet.joined(reach, own, group, parted)
-			var at: Vector2i = first + corner
-			heights.append(corner_height(loaded, reach, own, mine, loaded.sheet_height_at(at.x, at.y), at))
-		var here: float = heights[0] + (heights[1] - heights[0]) * into.x + (heights[2] - heights[1]) * into.y if into.x >= into.y \
-			else heights[0] + (heights[2] - heights[3]) * into.x + (heights[3] - heights[0]) * into.y
-		if is_nan(level) or here > level:
-			level = here
-	return level
-
-static func drawn_depth(ground: GroundHeight, x: float, z: float, group: PackedInt32Array, parted: Dictionary) -> float:
-	if ground.land.surface == null:
-		return 0.0
-	var level: float = drawn_level(ground.land.surface, ground.quad_index(x, z), group, parted)
-	return 0.0 if is_nan(level) else level - ground.at(x, z)
-
 func point_scene(i: float, j: float) -> Vector2:
 	var cell_x: float = float(surface.west) - 0.5 + (i + 0.5) / 8.0
 	var cell_y: float = float(surface.north) + 0.5 - (j + 0.5) / 8.0
@@ -368,7 +309,7 @@ func build_chunk(key: Vector2i) -> void:
 			var d: int = labels[(j + 1) * size + i + 1]
 			if a == 0 and b == 0 and c == 0 and d == 0:
 				continue
-			for reach: int in quad_sheets([a, b, c, d], levels, _group, _parted):
+			for reach: int in WaterQuads.quad_sheets([a, b, c, d], levels, _group, _parted):
 				var g: int = _group[reach]
 				var corner: Array[int] = []
 				for q: Vector2i in [Vector2i(i, j), Vector2i(i + 1, j), Vector2i(i + 1, j + 1), Vector2i(i, j + 1)]:
@@ -377,7 +318,7 @@ func build_chunk(key: Vector2i) -> void:
 					var vkey := Vector3i(q.x, q.y, g if mine or own <= 0 else -reach)
 					if not index_of.has(vkey):
 						index_of[vkey] = vertices.size()
-						var height: float = corner_height(surface, reach, own, mine, sheet[q.y * size + q.x], Vector2i(i0 + q.x, j0 + q.y))
+						var height: float = WaterQuads.corner_height(surface, reach, own, mine, sheet[q.y * size + q.x], Vector2i(i0 + q.x, j0 + q.y))
 						var at: Vector2 = point_scene(i0 + q.x, j0 + q.y) - base
 						vertices.append(Vector3(at.x, height, at.y))
 						var flow: Vector2 = flows[reach] if reach < flows.size() else Vector2.ZERO

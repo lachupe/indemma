@@ -3,7 +3,7 @@ extends "res://src/shared/rooms/prop_plan.gd"
 
 const HouseFurniture = preload("res://src/runtime/houses/house_furniture.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
-const WaterReaches = preload("res://src/runtime/world/water_reaches.gd")
+const WaterQuads = preload("res://src/runtime/ground/water_quads.gd")
 const GAP_STEP: float = 0.5
 const CROWN: float = 2.0
 const GROUND_COVER: float = 0.4
@@ -898,7 +898,7 @@ class FloatingGrid:
 				group = WaterSheet.groups(surface.water_levels.size() - 1, surface.water_steps)
 				parted = WaterSheet.apart(surface.water_steps)
 			var at: Vector3 = placed * point
-			return WaterReaches.drawn_depth(world, at.x, at.z, group, parted) > 0.0
+			return WaterQuads.drawn_depth(world, at.x, at.z, group, parted) > 0.0
 		if lands != null:
 			var across: Vector3 = placed.basis * point
 			return lands.wet_at(frame, origin + Vector2(across.x, -across.z) / Grid.SIZE, body_id)

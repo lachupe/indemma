@@ -7,6 +7,8 @@ const PropsFlames: GDScript = preload("res://tests/props_flames.gd")
 const PropsOnChecks = preload("res://tests/props_on_checks.gd")
 const PropsRubble: GDScript = preload("res://tests/props_rubble.gd")
 const TreeFoliage = preload("res://src/runtime/rooms/tree_foliage.gd")
+const WaterReaches = preload("res://src/runtime/world/water_reaches.gd")
+const WaterQuads = preload("res://src/runtime/ground/water_quads.gd")
 
 var failed: bool = false
 var app: Node3D
@@ -1119,6 +1121,7 @@ func check_package_one_placement() -> void:
 	check_wagon_placement()
 	check_boat_placement()
 	check_log_ashore()
+	check_drawn_level_on_mesh()
 	check_long_prop("75", "mine_cart")
 	check_cauldron_placement()
 	check_long_prop("80", "clothesline")
@@ -2161,13 +2164,14 @@ func check_boat_placement() -> void:
 
 class Sheet extends "res://src/shared/map/world_surface.gd":
 	var wet: Callable
+	var tilt: float = 0.0
 
 	func reach_at(i: int, j: int) -> int:
 		var under: bool = wet.call(i, j)
 		return 1 if under else 0
 
-	func sheet_height_at(_i: int, _j: int) -> float:
-		return 1.0
+	func sheet_height_at(i: int, j: int) -> float:
+		return 1.0 + tilt * (i + 2 * j)
 
 	func water_sheet_at(_i: float, _j: float, _reach: int) -> float:
 		return 1.0
@@ -2230,6 +2234,41 @@ func check_log_ashore() -> void:
 	var at: Vector3 = up["position"]
 	check(minf(at.x, at.z) >= 1.2 - 0.001, "A log leaves the shore's drawn water for land above it: %s" % str(at))
 	view.free()
+
+func check_drawn_level_on_mesh() -> void:
+	var sheet := Sheet.new()
+	sheet.loaded = true
+	sheet.water_levels = PackedFloat32Array([0.0, 1.0])
+	sheet.water_chunks = {Vector2i.ZERO: PackedInt32Array()}
+	sheet.tilt = 0.05
+	sheet.wet = func(i: int, j: int) -> bool: return i + j <= 6
+	sheet.fine = Image.create_empty(16, 16, false, Image.FORMAT_RF)
+	sheet.fine.fill(Color(0.5, 0.0, 0.0))
+	var reaches := WaterReaches.new()
+	reaches.mode = "sheets"
+	reaches.configure(sheet, MapCatalogue.new(), Vector3i.ZERO)
+	reaches.build_chunk(Vector2i.ZERO)
+	var holder: Node3D = reaches.chunks[Vector2i.ZERO]
+	var drawn := holder.get_node_or_null("Sheets") as MeshInstance3D
+	check(drawn != null, "The shore chunk builds its water")
+	if drawn != null:
+		var arrays: Array = GpuReadback.arrays(drawn.mesh as ArrayMesh, 0)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var group: PackedInt32Array = WaterSheet.groups(sheet.water_levels.size() - 1, sheet.water_steps)
+		var parted: Dictionary = WaterSheet.apart(sheet.water_steps)
+		var apart: float = Grid.SIZE / 8.0
+		for spot: Vector2 in [Vector2(3.25, 3.75), Vector2(3.75, 3.25), Vector2(3.6, 2.7), Vector2(2.3, 3.8), Vector2(1.5, 1.5)]:
+			var from := Vector3(spot.x * apart, 100.0, spot.y * apart)
+			var met: float = NAN
+			for k: int in range(0, indices.size(), 3):
+				var hit: Variant = Geometry3D.ray_intersects_triangle(from, Vector3.DOWN, vertices[indices[k]], vertices[indices[k + 1]], vertices[indices[k + 2]])
+				if hit != null:
+					var at: Vector3 = hit
+					met = at.y if is_nan(met) else maxf(met, at.y)
+			var level: float = WaterQuads.drawn_level(sheet, spot, group, parted)
+			check(absf(level - met) < 0.001, "drawn_level() is the built water's height at %s: %.4f, mesh %.4f" % [str(spot), level, met])
+	reaches.free()
 
 func check_real_map(map_path: String) -> void:
 	var loaded: BakedMapLoad.Loaded = open_baked_map(map_path)

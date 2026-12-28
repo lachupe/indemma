@@ -2,7 +2,7 @@ extends SceneTree
 
 const MapReportTool = preload("res://tools/map_report.gd")
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
-const WaterReaches = preload("res://src/runtime/world/water_reaches.gd")
+const WaterQuads = preload("res://src/runtime/ground/water_quads.gd")
 
 const SCHEMA: int = 2
 const ROOMS_DIR: String = "res://src/runtime/rooms"
@@ -93,7 +93,7 @@ static func print_log_water(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		var depths: PackedStringArray = []
 		for rim: Vector2 in PropSlots.FLOAT_RIM:
 			var world: Vector3 = placed * (holder.position + Vector3(rim.x, 0.0, rim.y) * reach)
-			depths.append("%.2f" % WaterReaches.drawn_depth(layout.ground, world.x, world.z, joined, parted))
+			depths.append("%.2f" % WaterQuads.drawn_depth(layout.ground, world.x, world.z, joined, parted))
 		print("log_water: room %s %s at (%.2f, %.2f) surfaced=%s painted_wet=%s drawn depth centre,rim (0 or less dry): %s" % [view.id,
 			holder.get_meta("name", "log"), holder.position.x, holder.position.z, view.surfaced,
 			PropLand.on_water(view, catalogue, {"position": holder.position}), ", ".join(depths)])
