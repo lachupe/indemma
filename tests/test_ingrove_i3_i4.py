@@ -118,7 +118,7 @@ def _measured_wall_inward_faces(design: dict, ox: float, oz: float) -> dict[str,
         for row in design.get("miniature_ground", []):
             rkey = str(row.get("key", ""))
             part = str(row.get("part", ""))
-            if not (rkey.startswith(side + "/") or rkey.startswith(side + "-")):
+            if not (rkey.startswith(side + "/") or rkey.startswith(side + "-")) or "/inside/" in rkey:
                 continue
             if part not in ("vale_log", "wall"):
                 continue

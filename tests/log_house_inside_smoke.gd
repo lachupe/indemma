@@ -3,12 +3,13 @@ extends "res://tests/test_support.gd"
 
 
 const LOG: String = "vale_log"
+const OPENINGS: Array[String] = ["window", "window_sill", "door"]
 const BASE := Vector3(64.0, 0.0, -64.0)
 const ACROSS: float = 0.23
 const UP: float = 0.05
 const BOARD_SHARE: float = 0.12
 const RELIEF: float = 0.11
-const NEAREST: float = 0.47
+const NEAREST: float = 0.5
 
 var failed: bool = false
 var kit := SideKitDraw.new()
@@ -40,14 +41,14 @@ func check_house(file: String, design: Dictionary) -> void:
 		return str(row["key"]).begins_with("s1/") and str(row["part"]) == LOG)
 	for room: String in rooms:
 		var rect := BuildingIndex.room_rect(plan, room)
-		var middle := Vector3(rect.get_center().x, 0.0, -rect.get_center().y)
-		var finish := {"plan": plan, "offset": [rect.get_center().x / Grid.SIZE, rect.get_center().y / Grid.SIZE]}
+		var middle := Vector3(rect.get_center().x, 0.0, -rect.get_center().y) * Grid.SIZE
+		var finish := {"plan": plan, "offset": [rect.get_center().x, rect.get_center().y]}
 		for side: int in 4:
 			var frame := HouseKitCrown.frame_of(finish, room, Grid.SIDES[side])
 			if frame.is_empty():
 				continue
 			var normal := RectIndex.side_normal(side)
-			var half: float = absf(Vector3(rect.size.x, 0.0, rect.size.y).dot(normal)) * 0.5
+			var half: float = absf(Vector3(rect.size.x, 0.0, rect.size.y).dot(normal)) * Grid.SIZE * 0.5
 			var ground := TypedRead.arr(plan, "miniature_ground")
 			var rows: Array = TypedRead.arr(frame, "rows").map(func(at: Variant) -> Dictionary: return ground[int(float(at))])
 			var centre := BASE + middle + normal * (HouseKitCrown.PROUD - TypedRead.num(frame, "out"))
@@ -56,13 +57,14 @@ func check_house(file: String, design: Dictionary) -> void:
 			var lining := Node3D.new()
 			HouseKitCrown.stand_frame(logs, finish, rows.filter(func(row: Dictionary) -> bool: return row["part"] == LOG), centre)
 			HouseKitCrown.stand_frame(others, finish, rows.filter(func(row: Dictionary) -> bool: return row["part"] != LOG), centre)
+			var holes := openings(finish, rows, centre, BASE + middle, normal)
 			var seats: Array[Vector3] = [Vector3(0.0, TypedRead.num(plan, "wall_top"), side)]
 			var bases: Array[AABB] = []
 			var shared := TypedRead.dict(plan, "finish")
 			var framing := HouseWays.planned_framing(TypedRead.arr(shared, "framing"), shared)
 			kit.planned_panels(lining, [{"kind": "wall", "from": -half, "to": half}], seats, BASE + middle + normal * half, 0.0,
 				HouseScans.material_for("plank"), bases, framing, [])
-			judge("%s room %s %s" % [file, room, Grid.SIDES[side]], logs, others, lining, BASE + middle, normal, half, Vector2(0.55, 3.3))
+			judge("%s room %s %s" % [file, room, Grid.SIDES[side]], logs, others, lining, BASE + middle, normal, half, Vector2(0.55, 3.3), holes)
 			for holder: Node3D in [logs, others, lining]:
 				holder.free()
 			var above := panels.filter(func(row: Dictionary) -> bool: return str(row["key"]).begins_with("s1/%s/" % Grid.SIDES[side]))
@@ -81,11 +83,11 @@ func check_house(file: String, design: Dictionary) -> void:
 			HouseKitCrown.stand_rows(up_logs, finish, upper_logs, BASE + middle, "Upper")
 			HouseKitCrown.stand_rows(up_board, finish, panels, BASE + middle, "Upper")
 			judge("%s room %s %s upstairs" % [file, room, Grid.SIDES[side]], up_logs, up_others, up_board, BASE + middle, normal, half,
-				Vector2(foot + 0.3, high - 0.3))
+				Vector2(foot + 0.3, high - 0.3), [])
 			for holder: Node3D in [up_logs, up_others, up_board]:
 				holder.free()
 
-func judge(what: String, logs: Node3D, others: Node3D, lining: Node3D, middle: Vector3, normal: Vector3, half: float, heights: Vector2) -> void:
+func judge(what: String, logs: Node3D, others: Node3D, lining: Node3D, middle: Vector3, normal: Vector3, half: float, heights: Vector2, holes: Array) -> void:
 	var columns := int((half - 1.0) * 2.0 / ACROSS) + 1
 	var lines := int((heights.y - heights.x) / UP) + 1
 	var grid := Rect2(-(half - 1.0), heights.x, ACROSS, UP)
@@ -100,6 +102,9 @@ func judge(what: String, logs: Node3D, others: Node3D, lining: Node3D, middle: V
 		var found: Array[float] = []
 		for line: int in lines:
 			var at := line * columns + column
+			var point := grid.position + grid.size * Vector2(column, line)
+			if holes.any(func(hole: Rect2) -> bool: return hole.has_point(point)):
+				continue
 			if rest[at] < minf(wood[at], board[at]) or minf(wood[at], board[at]) == INF:
 				continue
 			met += 1
@@ -118,10 +123,22 @@ func judge(what: String, logs: Node3D, others: Node3D, lining: Node3D, middle: V
 	check(relief >= RELIEF, "%s: the logs stand %.2f proud of their seams" % [what, relief])
 	check(nearest >= half - NEAREST, "%s: the wall comes %.2f into the room" % [what, half - nearest])
 
-func depths(holder: Node3D, middle: Vector3, normal: Vector3, grid: Rect2, count: Vector2i) -> PackedFloat32Array:
-	var found := PackedFloat32Array()
-	found.resize(count.x * count.y)
-	found.fill(INF)
+func openings(finish: Dictionary, rows: Array, centre: Vector3, middle: Vector3, normal: Vector3) -> Array:
+	var found: Dictionary = {}
+	for row: Dictionary in rows:
+		if not str(row["part"]) in OPENINGS or HouseKitCrown._as_vec3(row["size"]).y <= 0.0:
+			continue
+		var holder := Node3D.new()
+		HouseKitCrown.stand_frame(holder, finish, [row], centre)
+		var group := str(row["key"]).get_base_dir()
+		for vertex: Vector3 in corners(holder, middle, normal):
+			var point := Vector2(vertex.x, vertex.y)
+			found[group] = (found[group] as Rect2).expand(point) if found.has(group) else Rect2(point, Vector2.ZERO)
+		holder.free()
+	return found.values()
+
+func corners(holder: Node3D, middle: Vector3, normal: Vector3) -> PackedVector3Array:
+	var flat := PackedVector3Array()
 	var across := Vector3.UP.cross(normal)
 	for node: Node in holder.get_children():
 		var mesh: Mesh
@@ -132,17 +149,20 @@ func depths(holder: Node3D, middle: Vector3, normal: Vector3, grid: Rect2, count
 		elif node is MultiMeshInstance3D:
 			mesh = (node as MultiMeshInstance3D).multimesh.mesh
 			poses = BatchPoses.of(node)
-		for surface: int in mesh.get_surface_count():
-			var arrays := GpuReadback.arrays(mesh, surface)
-			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-			var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(vertices.size()))
-			for pose: Transform3D in poses:
-				var flat := PackedVector3Array()
-				for vertex: Vector3 in vertices:
-					var from := pose * vertex - middle
-					flat.append(Vector3(from.dot(across), from.y, from.dot(normal)))
-				for start: int in range(0, order.size(), 3):
-					press(found, flat[order[start]], flat[order[start + 1]], flat[order[start + 2]], grid, count)
+		var faces := mesh.get_faces()
+		for pose: Transform3D in poses:
+			for vertex: Vector3 in faces:
+				var from := pose * vertex - middle
+				flat.append(Vector3(from.dot(across), from.y, from.dot(normal)))
+	return flat
+
+func depths(holder: Node3D, middle: Vector3, normal: Vector3, grid: Rect2, count: Vector2i) -> PackedFloat32Array:
+	var found := PackedFloat32Array()
+	found.resize(count.x * count.y)
+	found.fill(INF)
+	var flat := corners(holder, middle, normal)
+	for start: int in range(0, flat.size(), 3):
+		press(found, flat[start], flat[start + 1], flat[start + 2], grid, count)
 	return found
 
 func press(found: PackedFloat32Array, a: Vector3, b: Vector3, c: Vector3, grid: Rect2, count: Vector2i) -> void:

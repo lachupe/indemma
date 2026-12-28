@@ -64,7 +64,7 @@ class SmallLogHouse:
     def _log_runs(self) -> list[dict]:
         courses: dict[str, list[dict]] = {}
         for row in self.rows:
-            if row["part"] == "vale_log" and "/beside/" not in row["key"]:
+            if row["part"] == "vale_log" and "/beside/" not in row["key"] and "/inside/" not in row["key"]:
                 courses.setdefault(row["key"].rpartition("/")[0], []).append(row)
         found = []
         for key, rows in courses.items():
