@@ -181,3 +181,7 @@ Outside wall heights 05f40de9f9 on fix/rivendell-falls-1227. Six cells, north +7
 ## Note 2026-12-27
 
 Interior feat/rivendell-stone-1227 @ 41986e43cd landing gate passed in 293s, 19/19 checks including ceilings, lid bearings, terrain and waterfall. Requires bake. Exterior separately at 05f40de9f9. Held from landing.
+
+## Note 2026-12-28
+
+integration/rivendell-valley-1228 @ 142d4566d7 resolves nb4 and combines the outdoor wall heights, routes, cottage, beech, deep terrain, river, galleries, pavilion and trail rock. Gate at 723bf8cb61 48 Python modules green, 21/22 Godot green, structure_dial_smoke fixture updated at 83f9a207ec then green at 142d4566d7. Bake asks remerge once nb4 lands, followed by final gate. Capture gallery valley-59bdebd4fd is a partial preview, side_chunks still previous geometry. Seven-town lore 6207cf929d separate.
