@@ -614,6 +614,7 @@ static func _timed(kind: int, usec: int) -> void:
 
 const WHOLE: StringName = &"gpu_readback_whole"
 const SURFACES: StringName = &"gpu_readback_surfaces"
+const LEVEL_COUNTS: StringName = &"gpu_readback_level_counts"
 static func copy(mesh: Mesh) -> Mesh:
 	if not mesh is ArrayMesh:
 		return mesh.duplicate()
@@ -640,6 +641,7 @@ static func copy(mesh: Mesh) -> Mesh:
 	_lock.lock()
 	_tally[2] += 1
 	_lock.unlock()
+	var drawn := PackedInt32Array()
 	if not born.is_empty():
 		for surface: int in range(source.get_surface_count()):
 			var born_arrays: Array = born[surface]
@@ -650,8 +652,11 @@ static func copy(mesh: Mesh) -> Mesh:
 			var kept_arrays: Array = kept[surface]
 			var kept_levels: Dictionary = levels[surface]
 			result.add_surface_from_arrays(source.surface_get_primitive_type(surface), kept_arrays, [], kept_levels)
+			drawn.append(kept_levels.size())
 	else:
-		result.set(&"_surfaces", surfaces_of(source))
+		var taken: Array = surfaces_of(source)
+		result.set(&"_surfaces", taken)
+		drawn = _raw_level_counts(taken)
 		result.blend_shape_mode = source.blend_shape_mode
 		if not source.resource_path.is_empty():
 			result.set_meta(FROM, source.resource_path)
@@ -660,9 +665,51 @@ static func copy(mesh: Mesh) -> Mesh:
 		result.surface_set_name(surface, source.surface_get_name(surface))
 	result.resource_name = source.resource_name
 	result.custom_aabb = source.custom_aabb
-	result.shadow_mesh = source.shadow_mesh
+	result.shadow_mesh = shadow_for(source, drawn)
 	result.lightmap_size_hint = source.lightmap_size_hint
 	return result
+
+static func shadow_for(source: ArrayMesh, drawn: PackedInt32Array) -> ArrayMesh:
+	var shadow: ArrayMesh = source.shadow_mesh
+	if shadow == null:
+		return null
+	var cast: PackedInt32Array = level_counts(shadow)
+	for surface: int in range(drawn.size()):
+		if drawn[surface] > (cast[surface] if surface < cast.size() else 0):
+			return null
+	return shadow
+
+static func level_counts(mesh: ArrayMesh) -> PackedInt32Array:
+	var surfaces: int = mesh.get_surface_count()
+	var whole: Array = _entries(mesh, WHOLE)
+	var counts := PackedInt32Array()
+	if whole.size() == surfaces:
+		for entry: Variant in whole:
+			counts.append((entry as Dictionary).size() if entry is Dictionary else 0)
+		return counts
+	_lock.lock()
+	counts = mesh.get_meta(LEVEL_COUNTS, PackedInt32Array())
+	_lock.unlock()
+	if counts.size() == surfaces:
+		return counts
+	var raw: Array = _entries(mesh, SURFACES)
+	if raw.size() != surfaces:
+		raw = ImportedSource.surfaces(mesh)
+	if raw.size() != surfaces:
+		return PackedInt32Array()
+	counts = _raw_level_counts(raw)
+	_lock.lock()
+	mesh.set_meta(LEVEL_COUNTS, counts)
+	_lock.unlock()
+	return counts
+
+static func _raw_level_counts(surfaces: Array) -> PackedInt32Array:
+	var counts := PackedInt32Array()
+	for entry: Variant in surfaces:
+		var data: Dictionary = entry
+		var lods: Array = data.get("lods", [])
+		counts.append(lods.size() / 2)
+	return counts
 
 static func surfaces_of(source: ArrayMesh) -> Array:
 	var surfaces: Variant = _entries(source, SURFACES)
