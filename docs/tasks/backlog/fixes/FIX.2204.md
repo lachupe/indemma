@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Hardening"
 verification: {"scenario": "On a Graceful Bridge shows one roof, that of the bridge"}
 topic_plan: "self"
 fast_check: "town_sides_smoke"
 deep_check: "landing gate and pictures"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2204-bridge-lid-1228"
+worktree: "mume3d-bf-2035"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2035", "branch": "fix/2204-bridge-lid-1228", "started": "2026-12-28T18:31:11Z"}
 ---
 
 # FIX.2204 — On a Graceful Bridge 111186: a second roof floats 3.6 above the railing
