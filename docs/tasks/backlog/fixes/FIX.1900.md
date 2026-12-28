@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Logs in 12356 lie on dry land"}
+topic_plan: "self"
+fast_check: "props_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1900 — Logs drawn as props stand under the water in 12356: the log kind has no rule to lie on dry land
