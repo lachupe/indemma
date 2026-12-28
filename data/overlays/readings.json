@@ -2470,6 +2470,12 @@
 			"curated": true,
 			"note": "hand entry, 2026-10-10 (the falls package): the hidden way north to Below a Waterfall (7457), a door with no name, is open: it passes behind the waterfall's curtain, no boulder hung in it (RoomSides.stated_open())"
 		},
+		"mume:15145329": {
+			"waterfall": {"basin": 10.0, "drop": 12.2, "evidence": "FEAT.633. 8026 places the great cataract east of the spur and 8027 sees the river churn down to the east. Ten metres beyond the path, from the gorge rim to the recessed pool. Undo: remove this field.", "origin": "hand", "partner": "wall", "side": "east", "width": 9.6}
+		},
+		"mume:8229673": {
+			"waterfall": {"behind": "opening", "drop": 6.1, "evidence": "FEAT.633. 8030 describes the last twenty-foot arc at the east end of the river, where the cliffside leads through mist to 103420 Large Smooth Cavern. Undo: remove this field.", "origin": "hand", "partner": "wall", "side": "east", "width": 8.0}
+		},
 		"mume:4061045": {
 			"waterfall": {"side": "west", "partner": "across", "role": "top", "behind": "opening", "origin": "hand", "evidence": "hand entry, 2026-10-10 (MAPEDIT.25, the user: \"12353 and 12354 should look like a normal waterfall falling into 12353. To the east there might be some dark opening behind the waterfall, nothing else\"): the Cascade of the River Glanduin (12354) falls west into At the Bottom of the Falls (12353), the room beside it; a dark opening in the rock behind the curtain"}
 		},
@@ -2855,6 +2861,16 @@
 			"curated": true,
 			"note": "FIX.77: a vessel's deck, by hand (the user, 2026-10-04/05, TODO FIX.77: rooms aboard big boats and ferries \"cannot be like this, without water outside too\", \"fix the ferries everywhere\"): Ferry in the Anduin (111275), a ferry by its name, between the banks its ways east and west lead to. FIX.113 (the user's answer of 2026-10-15, shape A): `hull` ferry, a hull about 4 wide by 10 long in the river's channel with short gangplanks to both banks, the water showing on both sides",
 			"waterfront": {"deck": "planks", "hull": "ferry", "kind": "vessel", "water_sides": ["north", "south"]}
+		},
+		"mume:13843827": {
+			"environment": "interior",
+			"curated": true,
+			"note": "FEAT.633, Rivendell, 2026-12-27. A Small House (123230) has pine walls and one curtained window. Inside the house behind the Hidden Corridor. Undo by removing this reading."
+		},
+		"mume:15409798": {
+			"environment": "interior",
+			"curated": true,
+			"note": "FEAT.633, Rivendell, 2026-12-27. Emmanuelle’s Boudoir (123231) above it has a mirror on the ceiling and a window in its southern wall. Inside the house behind the Hidden Corridor. Undo by removing this reading."
 		},
 		"mume:14296852": {
 			"environment": "interior",
@@ -4160,6 +4176,10 @@
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Mighty Hammer Weaponry (3888, fornost), a building: proofreading class A1 (I1), \"behind the counter\"; roofed and indoors."
 		},
 		"mume:14849802": {
+			"hand": [
+				{"prop": "bush", "pieces": ["tevy_juniper_shrub"], "anchor": "floor", "at": [0.7, 6.15], "facing": 0.0, "height": 2.35, "tint": "none", "evidence": "MAPEDIT.1569, 2026-12-27. Hunter’s Guild 115621, “A path in the north opens between two large bushes.” Juniper on the west side of the opening. Undo by removing this hand item."},
+				{"prop": "bush", "pieces": ["tevy_juniper_shrub"], "anchor": "floor", "at": [6.45, 6.2], "facing": 180.0, "height": 2.0, "tint": "none", "evidence": "MAPEDIT.1569, 2026-12-27. Hunter’s Guild 115621, “A path in the north opens between two large bushes.” Juniper on the east side of the opening. Undo by removing this hand item."}
+			],
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Hunter's Guild (115621, rivendell), a building: proofreading class A1 (I2); roofed and indoors."
@@ -4546,6 +4566,9 @@
 			"curated": true,
 			"note": "read from the room's words: a stone bridge, west-east, over molten rock. Single grey stone slab with mud side-guards; a covered grille at its centre opens down into the Red Eye."
 		},
+		"mume:10218225": {"hand": [{"prop": "column", "pieces": ["rivendell_river_post"], "anchor": "floor", "at": [-4, -7.8], "facing": 0.0, "height": 2.0544, "tint": "none", "evidence": "FEAT.633. 18141. Vines spiral around the posts and follow the elven carving on the southern edge. Half-width room."}, {"prop": "column", "pieces": ["rivendell_river_post"], "anchor": "floor", "at": [4, -7.8], "facing": 180.0, "height": 2.0544, "tint": "none", "evidence": "FEAT.633. 18141. Vines spiral around the posts and follow the elven carving on the southern edge. Half-width room."}]},
+		"mume:5718398": {"hand": [{"prop": "column", "pieces": ["rivendell_river_post"], "anchor": "floor", "at": [-6, -7.8], "facing": 0.0, "height": 1.4527, "tint": "none", "evidence": "FEAT.633. 18143. Entwining vines cover some southern white stone posts above the Bruinen."}, {"prop": "column", "pieces": ["rivendell_river_post"], "anchor": "floor", "at": [-2, -7.8], "facing": 180.0, "height": 1.4527, "tint": "none", "evidence": "FEAT.633. 18143. Entwining vines cover some southern white stone posts above the Bruinen."}, {"prop": "column", "pieces": ["rivendell_river_post"], "anchor": "floor", "at": [6, -7.8], "facing": 0.0, "height": 1.4527, "tint": "none", "evidence": "FEAT.633. 18143. Entwining vines cover some southern white stone posts above the Bruinen."}]},
+		"mume:3102938": {"hand": [{"prop": "column", "pieces": ["rivendell_river_post"], "anchor": "floor", "at": [7.8, -7], "facing": 90.0, "height": 1.4527, "tint": "none", "evidence": "FEAT.633. 18146. Vines circle the eastern posts and hang over the rim at the southern bend."}, {"prop": "column", "pieces": ["rivendell_river_post"], "anchor": "floor", "at": [7.8, -5], "facing": 270.0, "height": 1.4527, "tint": "none", "evidence": "FEAT.633. 18146. Vines circle the eastern posts and hang over the rim at the southern bend."}, {"prop": "column", "pieces": ["rivendell_river_post"], "anchor": "floor", "at": [7.8, -3], "facing": 90.0, "height": 1.4527, "tint": "none", "evidence": "FEAT.633. 18146. Vines circle the eastern posts and hang over the rim at the southern bend."}]},
 		"mume:2953510": {
 			"suppress": ["vine"],
 			"hand": [{"prop": "wall_relief", "pieces": ["rivendell_last_pavilion_ivy"], "anchor": "wall", "side": "north", "along": 0.153125, "off": 0.32, "up": 0.35, "facing": 0.0, "height": 3.0081, "tint": "none", "evidence": "FEAT.633 (104156): “a white, mostly overgrown pavilion”; dense climbing ivy hugs the stone flanks while retaining the existing white structure and its overhead balcony floor."}, {"prop": "wall_relief", "pieces": ["rivendell_last_pavilion_ivy"], "anchor": "wall", "side": "north", "along": 0.846875, "off": 0.32, "up": 0.35, "facing": 0.0, "height": 3.0081, "tint": "none", "evidence": "FEAT.633 (104156): “a white, mostly overgrown pavilion”; dense climbing ivy hugs the stone flanks while retaining the existing white structure and its overhead balcony floor."}, {"prop": "wall_relief", "pieces": ["rivendell_last_pavilion_ivy"], "anchor": "wall", "side": "east", "along": 0.153125, "off": 0.32, "up": 0.35, "facing": 0.0, "height": 3.0081, "tint": "none", "evidence": "FEAT.633 (104156): “a white, mostly overgrown pavilion”; dense climbing ivy hugs the stone flanks while retaining the existing white structure and its overhead balcony floor."}, {"prop": "wall_relief", "pieces": ["rivendell_last_pavilion_ivy"], "anchor": "wall", "side": "west", "along": 0.153125, "off": 0.32, "up": 0.35, "facing": 0.0, "height": 3.0081, "tint": "none", "evidence": "FEAT.633 (104156): “a white, mostly overgrown pavilion”; dense climbing ivy hugs the stone flanks while retaining the existing white structure and its overhead balcony floor."}, {"prop": "wall_relief", "pieces": ["rivendell_last_pavilion_rail_ivy"], "anchor": "wall", "side": "south", "along": 0.5, "off": 0.3, "up": 0.17, "facing": 0.0, "height": 0.7536, "tint": "none", "evidence": "FEAT.633 (104156): “white, mostly overgrown pavilion”; a trailing ivy garland along the top of the existing south marble balustrade leaves the way down and river view clear."}],
@@ -7958,6 +7981,11 @@
 				{"prop": "wall_relief", "pieces": ["rivendell_carved_archway_pier_west", "rivendell_carved_archway_pier_east", "rivendell_carved_archway_span"], "anchor": "floor", "at": [-0.15, 2.4], "facing": 359.0, "height": 6.2, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105212 Graceful Archway bay 3, 2026-12-26); the words: \"The sides of the archway are decorated with white, fine carvings of flowers and leaves that intermingle with real leaves and climbing plants. The arch makes a slow curve towards the east and south.\""},
 				{"prop": "wall_relief", "pieces": ["rivendell_carved_archway_pier_west", "rivendell_carved_archway_pier_east", "rivendell_carved_archway_span"], "anchor": "floor", "at": [-0.45, 4.8], "facing": 359.5, "height": 6.2, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105212 Graceful Archway bay 4, 2026-12-26); the words: \"The sides of the archway are decorated with white, fine carvings of flowers and leaves that intermingle with real leaves and climbing plants. The arch makes a slow curve towards the east and south.\""},
 				{"prop": "wall_relief", "pieces": ["rivendell_carved_archway_pier_west", "rivendell_carved_archway_pier_east", "rivendell_carved_archway_span"], "anchor": "floor", "at": [-0.6, 6.6], "facing": 0.0, "height": 6.2, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105212 Graceful Archway bay 5, 2026-12-26); the words: \"The sides of the archway are decorated with white, fine carvings of flowers and leaves that intermingle with real leaves and climbing plants. The arch makes a slow curve towards the east and south.\""}
+			]
+		},
+		"mume:14818248": {
+			"hand": [
+				{"prop": "wall_relief", "pieces": ["rivendell_vineyard_cottage_west", "rivendell_vineyard_cottage_east", "rivendell_vineyard_cottage_roof"], "anchor": "floor", "at": [-5.0, 7.0], "facing": 180.0, "height": 6.44, "tint": "none", "evidence": "by hand: MAPEDIT.1568 (8020 north into 95144, 2026-12-27). Horizontal beams, thick posts, grey slate, vines and a window from the Living Room. The working door is recessed on the vineyard side, west of the climb. the words: \"To the north, a short walkway leads to a cottage.\""}
 			]
 		},
 		"mume:11512999": {

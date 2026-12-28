@@ -8,6 +8,21 @@ const FLOOR: float = 5.0
 const HIGH: String = "t-high"
 const LOW: String = "t-low"
 
+class CliffLand extends FrameLandFile:
+	var centre := Vector2.ZERO
+
+	func bed_at(_frame: StringName, middle: Vector2) -> float:
+		if middle.y < centre.y:
+			return 6.0
+		return 3.0 if middle.y > centre.y else 0.0
+
+class MoorLand extends FrameLandFile:
+	var centre := Vector2.ZERO
+	var bed := 0.0
+
+	func bed_at(_frame: StringName, middle: Vector2) -> float:
+		return Grid.LEVEL_HEIGHT if middle.x < centre.x - 0.85 else bed
+
 class HillRoom extends Node3D:
 	var id: String = HIGH
 	var ground_facts := RoomGroundFacts.new()
@@ -26,9 +41,14 @@ func run() -> void:
 	check_land_beside_the_lane()
 	check_land_between_two_floors()
 	var map := made_up_map()
+	check_cross_storey_floors(made_up_map())
+	check_raised_bank(made_up_map())
+	check_shelf(made_up_map())
+	check_moor_paths(made_up_map())
 	check_shown_storey(map)
 	check_walked_floor(map)
 	check_rooms_beside(map)
+	check_doorways(map)
 	print("town hillside smoke %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
@@ -38,7 +58,10 @@ func statement(more: Dictionary = {}) -> Dictionary:
 
 func check_statement() -> void:
 	check(OverlaySchema.valid_hillside(statement()), "a whole statement is read")
-	var wrong: Array[Dictionary] = [{"storey": 0.5}, {"evidence": " "}, {"area": [0.0, 0.0, 0.0, 1.0]}, {"lines": []}, {"rooms": []}, {"over": ["mume:1"]},
+	check(OverlaySchema.valid_hillside(statement({"groves": [[0, 1, 2, 1, "pine"]]})), "pine grove on a hillside")
+	check(OverlaySchema.valid_hillside(statement({"groves": [[0, 1, 2, 1, "beech"]]})) and InstanceSurround.GROVE_MODELS.has("beech"), "Beech groves have a hillside model")
+	var wrong: Array[Dictionary] = [{"groves": [[0, 1, 0, 1, "pine"]]}, {"groves": [[0, 1, 1, 1, "unknown"]]},
+		{"storey": 0.5}, {"evidence": " "}, {"area": [0.0, 0.0, 0.0, 1.0]}, {"lines": []}, {"rooms": []}, {"over": ["mume:1"]},
 		{"slope": 1.0}, {"lines": [{"x": 0.0, "points": [[1.0, 0.0], [0.0, 1.0]]}]}, {"ramps": {"mume:2": [[0.0, 1.0]]}},
 		{"lines": [{"x": 1.0, "points": [[0.0, 0.0], [1.0, 1.0]]}, {"x": 0.0, "points": [[0.0, 0.0], [1.0, 1.0]]}]}]
 	for more: Dictionary in wrong:
@@ -139,6 +162,199 @@ func made_up_map() -> MapCatalogue:
 	map.layout.ground = GroundHeight.new(map.layout)
 	return map
 
+func check_cross_storey_floors(map: MapCatalogue) -> void:
+	BakedFixture.room_rows(map, {"t-loft": {"bridge": false, "indoor": false}})
+	var layout := map.layout
+	var entry := TypedRead.dict(layout.space(&"town"), "entry")
+	var hill := {"storey": 0, "rooms": [HIGH], "ramps": {"t-loft": [[0, 0], [1, 1]]}, "over": ["t-top"]}
+	entry["hillside"] = hill
+	for id: String in [HIGH, "t-loft", "t-top"]:
+		layout.grounds[id] = {"f": FLOOR, "ed": slope_edge(RISE), "rl": flat_relief()}
+	var left: Dictionary[String, bool] = {}
+	var origin := Vector3i(0, 1, 1)
+	var state := {"catalogue": map, "space": &"town", "storey": 0, "land": true, "origin": origin, "left": left}
+	var holes: Array[Dictionary] = [{"rect": Rect2(0, 0, 1, 1), "floor": 0.0}]
+	var floors := InstanceSurround.job_floors(state, holes)
+	check_eq(holes.size(), 1, "The slope adds no opening in the surround")
+	check_eq(floors.size(), 2, "Only the upper ramp joins the surface floors")
+	if floors.size() == 2:
+		var ramp := TypedRead.dict_of(floors[1])
+		check(FrameLand.slopes(ramp), "The upper path carries drawn relief")
+		var rect: Rect2 = ramp["rect"]
+		check_eq(rect.get_center(), Vector2.ZERO, "The ramp follows the same window origin")
+		check(is_equal_approx(FrameLand.floor_at(ramp, rect.get_center()), FLOOR + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)), "The ramp follows its own storey")
+		check(FrameLand.floor_at(ramp, rect.position) > FrameLand.floor_at(ramp, rect.end), "Slope corners follow the descending path")
+	left["t-loft"] = true
+	check_eq(InstanceSurround.job_floors(state, holes).size(), 1, "Ground already left to the land is not cut twice")
+	left.clear()
+	var policy := DiscoveryPolicy.of(map)
+	policy.enabled = true
+	check_eq(InstanceSurround.job_floors(state, holes).size(), 1, "An undiscovered ramp leaves the slope alone")
+	policy.enabled = false
+	state["storey"] = -1
+	check_eq(InstanceSurround.job_floors(state, holes).size(), 1, "No slope cuts a lower storey")
+	state["storey"] = 0
+	hill["ramps"] = {}
+	hill["rooms"] = ["t-loft"]
+	check_eq(InstanceSurround.job_floors(state, holes).size(), 2, "A named slope joins the surface too")
+	entry.erase("hillside")
+	check_eq(InstanceSurround.job_floors(state, holes).size(), 1, "Other towns keep one storey")
+
+func check_raised_bank(map: MapCatalogue) -> void:
+	var land := FrameLandFile.new()
+	land.loaded = true
+	land.header = {"frames": {"town": {"count": 1, "offset": 0, "wide": 1, "deep": 1, "north": 0, "west": 0}}, "per": 1}
+	land.body.resize(6)
+	land.body.encode_s16(0, roundi(Grid.LEVEL_HEIGHT * 100.0))
+	land.body[5] = 1
+	map.set_meta(FrameLandFile.HELD, land)
+	var window := MapWindow.new()
+	window.catalogue = map
+	window.active_frame = &"town"
+	window.current = HIGH
+	window.regime = ViewRegime.EYES
+	var entry := TypedRead.dict(map.layout.space(&"town"), "entry")
+	entry["hillside"] = {"storey": 0}
+	var cut_key := InstanceSurround.key_of(map, window, &"town", 0)
+	window.hillside_top = window.hillside_above(HIGH)
+	var full_key := InstanceSurround.key_of(map, window, &"town", 0)
+	check(full_key != cut_key, "The view up the hillside must not reuse a cut terrain mesh")
+	var state := InstanceSurround.gather_begin(map, null, window, &"town", 0, full_key)
+	check_eq(state["storey"], 0, "Room holes still come from the surface storey")
+	var values := InstanceSurround.land_of(state, [], [])
+	var shown := TypedRead.int_of(values, "storey")
+	var raised := FrameLand.drawn_heights(land, &"town", Vector3i.ZERO, shown)
+	check(is_equal_approx(raised[0], Grid.LEVEL_HEIGHT), "The raised bank stays under the drawn path")
+	check_eq(InstanceSurround.land_level(window, &"another", 0), 0, "Preparing another frame uses its own storey")
+	window.hillside_top = Vector3i.MIN.z
+	var cut := FrameLand.drawn_heights(land, &"town", Vector3i.ZERO, InstanceSurround.land_level(window, &"town", 0))
+	check(is_equal_approx(cut[0], FrameLandFile.CUT_RISE), "Cutaway still cuts the raised bank")
+	window.free()
+
+func check_shelf(map: MapCatalogue) -> void:
+	var lower := {"floor_terrain": "ROAD", "sky": BakedRooms.OPEN, "bridge": false}
+	BakedFixture.room_rows(map, {HIGH: lower})
+	var view := MapRoomView.new()
+	view.id = "t-loft"
+	view.terrain = "ROAD"
+	view.vertical_exits.append("down")
+	var down := {"column": HIGH, "way": "winding", "way_material": "stone"}
+	view.anchors["exit:down"] = down
+	check(RoomPlinths.shelf_path(view, map).is_empty(), "A level town has no gorge shelf")
+	var entry := TypedRead.dict(map.layout.space(&"town"), "entry")
+	entry["hillside"] = {"storey": 0}
+	check_eq(RoomPlinths.shelf_path(view, map), HIGH, "A winding stone stair over an open road seats the upper path in rock")
+	var land := CliffLand.new()
+	land.centre = map.layout.rect_of(view.id).get_center()
+	map.set_meta(FrameLandFile.HELD, land)
+	check_eq(RoomPlinths.shelf_bank(map, view.id, HIGH, 0.0), Vector2.UP, "The north bank supports the ledge, keeping the taller southern exit clear")
+	check_eq(RoomPlinths.shelf_bank(map, view.id, HIGH, 3.0), Vector2.ZERO, "No rock buttress where the only high bank has an exit")
+	down["way"] = "stairs"
+	check_eq(RoomPlinths.shelf_path(view, map), HIGH, "A straight stone stair also cuts a shelf")
+	down["way_material"] = "wood"
+	check(RoomPlinths.shelf_path(view, map).is_empty(), "A timber stair does not make a rock ledge")
+	down["way_material"] = "stone"
+	view.bridge = true
+	check(RoomPlinths.shelf_path(view, map).is_empty(), "A bridge keeps its own underside")
+	view.bridge = false
+	view.terrain = "CITY"
+	check(RoomPlinths.shelf_path(view, map).is_empty(), "A gallery keeps its own supports")
+	view.terrain = "ROAD"
+	DiscoveryPolicy.of(map).enabled = true
+	check(RoomPlinths.shelf_path(view, map).is_empty(), "A hidden room below gives no ledge away")
+	view.free()
+	for hole: Rect2 in [Rect2(4, -8, 4, 4), Rect2(-0.75, -3.5, 3.5, 1.5)]:
+		var mesh := RoomPlinths.shelf_mesh(hole, [Vector2.UP], Grid.LEVEL_HEIGHT)
+		var bounds := mesh.get_aabb()
+		check(bounds.position.y < -Grid.LEVEL_HEIGHT, "The buttress enters the rock at the lower path")
+		check(is_equal_approx(bounds.end.y, RoomPlinths.TERRACE_TOP), "The shelf meets the upper floor from below")
+		var points := GpuReadback.faces(mesh)
+		var cut := hole.grow(-0.001)
+		var stair_clear := true
+		var seated := false
+		var floor_clear := true
+		for i: int in range(0, points.size(), 3):
+			var a := points[i]
+			var b := points[i + 1]
+			var c := points[i + 2]
+			var mid := (a + b + c) / 3.0
+			if cut.has_point(Vector2(mid.x, mid.z)):
+				stair_clear = false
+			if (b - a).cross(c - a).y > 0.0 and absf(mid.x) < 2.0 and absf(mid.z) < 2.0:
+				seated = true
+			for corner: Vector3 in [a, b, c]:
+				if (corner.z > -5.0 or hole.grow(0.9).has_point(Vector2(corner.x, corner.z))) and Grid.LEVEL_HEIGHT + corner.y < LedgeShelf.HEAD_ROOM:
+					floor_clear = false
+		check(stair_clear, "No rock crosses the stair opening")
+		check(seated, "The walk below sees the underside of the outcrop")
+		check(floor_clear, "The buttress leaves the path and its sightline clear")
+
+func check_moor_paths(map: MapCatalogue) -> void:
+	var road := {"floor_terrain": "ROAD", "sky": BakedRooms.OPEN, "bridge": false, "encloses": false}
+	BakedFixture.room_rows(map, {HIGH: road, "t-loft": road.duplicate()})
+	map.layout.grounds[HIGH] = {"f": 0.0}
+	map.layout.grounds["t-loft"] = {"f": 0.0}
+	var view := MapRoomView.new()
+	view.id = "t-loft"
+	view.terrain = "ROAD"
+	view.vertical_exits.append("down")
+	var down := {"column": HIGH, "way": "slope", "way_material": "stone", "at": [3.0, 5.0], "size": [2.4, 5.0], "facing": 270.0}
+	view.anchors["exit:down"] = down
+	var entry := TypedRead.dict(map.layout.space(&"town"), "entry")
+	entry["hillside"] = {"storey": 0}
+	var land := MoorLand.new()
+	land.centre = map.layout.centre_of(view.id)
+	map.set_meta(FrameLandFile.HELD, land)
+	check_eq(RoomPlinths.shelf_bank(map, view.id, HIGH, 0.0), Vector2.LEFT, "A flat verge in front of the rising bank still seats the path")
+	RoomPlinths.build_terrace(view, map, null)
+	var shelf := view.get_node_or_null("Ground/RockShelf") as MeshInstance3D
+	check(shelf != null and shelf.mesh != null and shelf.material_override != null, "A linked slope has a textured rock footing")
+	if shelf != null and shelf.mesh != null:
+		var cut := RoomExits.stair_hole(view).grow(-0.001)
+		var clear := cut.has_area()
+		var passage := true
+		var left := false
+		var right := false
+		for point: Vector3 in GpuReadback.faces(shelf.mesh):
+			clear = clear and not cut.has_point(Vector2(point.x, point.z))
+			if absf(point.x) <= 2.0 and point.z >= -2.0:
+				passage = passage and point.y + Grid.LEVEL_HEIGHT >= LedgeShelf.HEAD_ROOM
+			if point.z >= Grid.SIZE * 0.5 and point.y <= -Grid.LEVEL_HEIGHT:
+				left = left or point.x < 0.0
+				right = right or point.x > 0.0
+		check(clear, "The footing leaves the turning slope clear")
+		check(passage, "The open approach retains a full-height lane into the turn")
+		check(left and right, "The closed flanks reach the lower ground on both sides of the entrance")
+	down.erase("column")
+	check(RoomPlinths.shelf_path(view, map).is_empty(), "An unlinked slope cannot borrow a landing")
+	down["way"] = "climb"
+	map.layout.rects.sizes[HIGH] = Vector2(0.5, 1.5)
+	map.layout.rects.centres[HIGH] = land.centre + Vector2.LEFT * 0.25
+	check_eq(RoomPlinths.shelf_path(view, map), HIGH, "A climb joins a narrow path under the outer half of the overlook")
+	check(not RoomPlinths.shelf_wing(map, view.id, HIGH, Grid.LEVEL_HEIGHT).has_area(), "A low crossing is no support")
+	land.bed = Grid.LEVEL_HEIGHT
+	var wing := RoomPlinths.shelf_wing(map, view.id, HIGH, Grid.LEVEL_HEIGHT)
+	check(wing.has_area() and wing.position.x == 0.0, "The overhang rests on the raised half beside the lower path")
+	var crossing := RoomPlinths.shelf_mesh(RoomExits.stair_hole(view), [], Grid.LEVEL_HEIGHT, wing)
+	var seated := false
+	var open := true
+	for point: Vector3 in GpuReadback.faces(crossing):
+		if point.x <= 0.0:
+			open = open and point.y + Grid.LEVEL_HEIGHT >= LedgeShelf.HEAD_ROOM
+		else:
+			seated = seated or point.y <= -Grid.LEVEL_HEIGHT
+	check(open and seated, "The sloping underside meets the bank while every exit below the projecting half stays clear")
+	map.layout.rects.centres[HIGH] = land.centre + Vector2(-0.25, 0.25)
+	var keep := DressingKeepOuts.of(map, HIGH, [], {})
+	var trees := [Transform3D.IDENTITY, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.2), Vector3(0, 0, -7))]
+	check_eq(keep.standing_under_roofs("trees_1119_birch", trees, false), [1], "Only the exposed north end of the forest path has room for a crown")
+	var shelves := TreeStand.shelves_over(map, HIGH)
+	check(shelves.size() == 1 and shelves[0].has_point(Vector2(0, 7)) and not shelves[0].has_point(Vector2(0, -7)), "Named trees have the same northern opening")
+	map.layout.rects.centres[HIGH] = land.centre + Vector2.LEFT
+	check(RoomPlinths.shelf_path(view, map).is_empty(), "A climb onto a neighbouring plot needs no shelf")
+	check(DressingKeepOuts.roads_above(map, HIGH).is_empty(), "A neighbouring path leaves the forest untouched")
+	view.free()
+
 func check_shown_storey(map: MapCatalogue) -> void:
 	var window := MapWindow.new()
 	window.catalogue = map
@@ -177,4 +393,51 @@ func check_rooms_beside(map: MapCatalogue) -> void:
 	check_eq(map.layout.beside(LOW, 1), ["t-loft"], "on it the rooms whose floors meet, whatever their storeys")
 	check_eq(RectIndex.side_toward(map.layout, LOW, "t-loft"), 1, "and the way between them crosses that side")
 	check(not is_nan(RectIndex.way_crossing(map.layout, LOW, "t-loft").x), "at a point of the line they share")
+	map.layout.grounds["t-loft"] = {"hb": [[], [], [], [LOW]]}
+	var here := map.layout.centre_of(LOW)
+	map.layout.rects.centres["t-loft"] = here + Vector2(0.25, 3.0)
+	map.layout.rects.sizes["t-loft"] = Vector2(0.5, 5.0)
+	for route: Array in [[LOW, "north", "t-loft"], ["t-loft", "south", LOW]]:
+		var leaving := str(route[0])
+		var direction := str(route[1])
+		var arriving := str(route[2])
+		check(not FarWays.leaves_storey(map.layout, leaving, direction, arriving), "walk through the opening at the same height")
+		check(not FarWays.apart(map.layout, leaving, direction, arriving), "walk over the shared line without a jump")
+		check_eq(RectIndex.way_crossing(map.layout, leaving, arriving), here + Vector2(0.25, 0.5), "the opening is centred on the narrower path")
+	check(FarWays.leaves_storey(map.layout, LOW, "up", "t-loft"), "a vertical exit remains a storey change")
+	check(FarWays.leaves_storey(map.layout, LOW, "north", "t-top"), "a higher floor is still separate")
+	map.layout.rects.centres.erase("t-loft")
+	map.layout.rects.sizes.erase("t-loft")
+	map.layout.grounds.erase("t-loft")
 	map.layout.grounds.erase(LOW)
+
+
+func check_doorways(map: MapCatalogue) -> void:
+	var layout := map.layout
+	var edge := PackedFloat32Array([0.0, 0.0, 0.0])
+	for row: int in range(ReliefMaths.GRID_COUNT):
+		var z := float(row - ReliefMaths.GRID_REACH) * ReliefMaths.RELIEF_STEP
+		var climb := clampf((8.0 - z) * 5.0 / 64.0, 0.0, 1.0)
+		for _column: int in range(ReliefMaths.GRID_COUNT):
+			edge.append(9.2 * (climb - 1.0))
+	layout.land.elevation = {LOW: 0.0, "t-top": 9.2}
+	layout.grounds[LOW] = {"f": 0.0, "hb": [[], ["t-top"], [], []]}
+	layout.grounds["t-top"] = {"f": 0.0, "hb": [[], [], [], [LOW]], "ed": edge, "rl": flat_relief()}
+	layout.rects.centres["t-top"] = layout.centre_of(LOW) + Vector2(0.25, 3.0)
+	layout.rects.sizes["t-top"] = Vector2(0.5, 5.0)
+	var window := MapWindow.new()
+	window.catalogue = map
+	window.origin = layout.cell_of(LOW)
+	window.active_frame = layout.frame_of(LOW)
+	var contexts := Contexts.new()
+	contexts.map.bind_ports(func() -> MapCatalogue: return map, func() -> MapOverlay: return null, func() -> MapWindow: return window)
+	var walker := Walker.new(contexts)
+	var foot := window.center(LOW)
+	var high := window.center("t-top") + Vector3.UP * layout.ground.drawn_floor("t-top", Vector3.ZERO)
+	check(high.is_equal_approx(foot + Vector3(4.0, 5.75, -48.0)), "the ramp rises 9.2 m in 64 m and levels for the last cell")
+	var north := walker.doorways(LOW, "t-top", "north", foot, high)
+	var south := walker.doorways("t-top", LOW, "south", high, foot)
+	var threshold := foot + Vector3(4.0, 0.0, -8.0)
+	check(north.size() == 1 and north[0].is_equal_approx(threshold), "leave by the low threshold before climbing")
+	check(south.size() == 1 and south[0].is_equal_approx(threshold), "descend to the same threshold before entering")
+	window.free()

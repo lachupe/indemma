@@ -48,3 +48,30 @@ def lay(hill, order, tops, owner, open_kind, kind, water, height, px, py):
     takes = (kind == open_kind) & (water == 0) & (owner < 0) & (inside & ((ground >= height) | (slope < zero)) | (ground > height))
     height[takes] = ground[takes]
     return laid | takes
+
+
+def woodland(hill, land, px, py, open_kind):
+    if not hill.groves:
+        return []
+    x, y = np.meshgrid(px - CELL_MIDDLE, py - CELL_MIDDLE)
+    clear = land.slope & (land.kind == open_kind) & (land.water == 0) & hill.inside(x, y)
+    around = np.lib.stride_tricks.sliding_window_view(np.pad(clear, 2), (5, 5))
+    clear = around.all(axis=(-2, -1))
+    heights = np.lib.stride_tricks.sliding_window_view(np.pad(land.height, 1, mode="edge"), (3, 3))
+    clear &= np.ptp(heights, axis=(-2, -1)) < 3.2
+    sites = []
+    for cx, cy, rx, ry, species in hill.groves:
+        radius = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+        for j, i in zip(*np.nonzero(clear & (radius < 1)), strict=True):
+            seed = (round(x[j, i] * 256) * 73856093 ^ round(y[j, i] * 256) * 19349663) & 0xFFFFFFFF
+            seed = (seed ^ seed >> 16) * 2654435761 & 0xFFFFFFFF
+            if (seed & 255) < 70 * (1 - radius[j, i]):
+                sites.append((seed, int(j), int(i), species))
+    trees = []
+    for seed, j, i, species in sorted(sites):
+        if not clear[j, i]:
+            continue
+        clear[j - 2:j + 3, i - 2:i + 3] = False
+        high = (10 if species == "pine" else 7) + ((seed >> 8) % 70) / 10
+        trees.append([j * len(px) + i, species, high, round((seed >> 16) * 0.000095874, 4)])
+    return trees

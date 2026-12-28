@@ -36,9 +36,9 @@ static func of_side(pieces: SidePieces, catalogue: MapCatalogue, edge: String, t
 		bays.kits.append(TypedRead.text(TypedRead.dict(face, "cover"), "kit"))
 	return bays
 
-func over(groups: Dictionary) -> Dictionary:
+func over(groups: Dictionary, unit: float = 1.0) -> Dictionary:
 	var closed: Dictionary = {}
-	var scale := scale_of(groups)
+	var scale := minf(unit, scale_of(groups))
 	var narrow := WIDE * scale
 	var near := NEAR * scale
 	for group: String in groups:

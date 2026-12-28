@@ -613,6 +613,14 @@ def seat_way(world, e, frame_rooms):
     return sp.leaf_way(world, e) and way_left(e, frame_rooms) != RING_HELD
 
 
+def hill_front(here, e):
+    portal = e.get("portal") or {}
+    if "hill_flank" not in portal or portal.get("face") != "a" or not e.get("across"):
+        return e
+    p, q = pw.corners_of(here[e["a"]], e["dir_a"])
+    return dict(e, stretch=[[a + t * (b - a) for a, b in zip(p, q, strict=True)] for t in portal["hill_flank"]])
+
+
 def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, models=(), land=None, support=None, beside=(), stands=None, reliefs=None):
     """One deck of one storey of a frame (storey_decks(): rooms stacked in one cell a wall's height apart each have their own sides, laid on their own
     floor): compose and lay its course sides and its kit walls. None where it has neither, else the side_pieces result, its
@@ -637,9 +645,11 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
         return None
     seen, chosen, course, kit, client, ways, planks = set(), [], set(), set(), set(), set(), {}
     own = [sc.void_way(e) for rid in sorted(here) for e in edges_of.get(rid, ())]
+    remaining = rests(here, {rid: rect_of(frame_rooms[rid]) for rid in rids}, own, deck, city)
+    own = [hill_front(here, e) for e in own]
     world["ring_edges"] = [e for e in own if edge_deck(here, e) == deck]
     world["storey_edges"] = own
-    for e in own + rests(here, {rid: rect_of(frame_rooms[rid]) for rid in rids}, own, deck, city):
+    for e in own + remaining:
         if e["key"] in seen or edge_deck(here, e) != deck:
             continue
         seen.add(e["key"])
@@ -677,6 +687,9 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     ground, footing = side_grounds(here, deck, land, int(frame_rooms[rids[0]][4]) if rids else 0, support)
     world["house_rows"] = city_fillers.footprints(world, ground)
     result = sp.run(world, chosen, doc, ground, support=footing, beside=beside)
+    split_spans = [e["key"] for e in chosen if e.get("across") and e.get("stretch")]
+    if split_spans:
+        result["split_spans"] = split_spans
     edge_of = {e["key"]: e for e in chosen}
     drops = drop_keys(course, doc["sides"], edge_of, here, set(result["interface"]), result["held"], land)
     near = drops & (side_city.near_keys(world, chosen) - side_city.city_keys(world, chosen))
@@ -1440,6 +1453,7 @@ def encode(result, framed=(), memo=None):
     edges = keys + interface + land + list(held)
     entrances = {k: v for _, _, r in parts for k, v in (r.get("entrances") or {}).items() if k in drawn}
     line_spans = {k: v for _, _, r in parts for k, v in (r.get("line_spans") or {}).items() if k in drawn}
+    split_spans = {k: line_spans[k][:2] for _, _, r in parts for k in r.get("split_spans", ()) if k in line_spans}
     index = side_index(edges, sp.ROLES, tiles, rec, entrances, held, hold_proofs.ROOM_DRAWN, result.get("shell_take") or sp.shell_take(frozenset(), {}), names, memo, line_spans)
     kit_names = sk.names(ps)
     kits = sk.table(kit_names)
@@ -1459,6 +1473,7 @@ def encode(result, framed=(), memo=None):
                        "open_sides": {k: w for k, w in sorted((result.get("open_gaps") or {}).items()) if w >= gap_rule.GAP_MOST},
                        "bodies": result.get("bodies") or {}, "entrances": entrances,
                        "inside_only": inside, "concealed_frames": result.get("concealed_frames") or {}, "frame_ways": result.get("frame_ways") or {}, "tiles": tiles,
+                       **({"split_spans": split_spans} if split_spans else {}),
                        "rests": {k: line_spans[k][:2] for k in sorted(line_spans) if side_key.is_rest(k)},
                        "past_stretch": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("past_stretch") or {}).items())),
                        "model_unreached": sorted({k for _, _, r in parts for k in r.get("model_unreached") or () if k in drawn}),

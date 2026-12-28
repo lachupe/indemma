@@ -240,11 +240,54 @@ func check_open_corners() -> void:
 	heights[3] = 4.6
 	FrameLand.join_soil(corners, heights, kinds, water, 2, 2, 2.0)
 	check(is_nan(corners[4]), "A storey drop retains its vertical face")
+	var slope := PackedByteArray([1, 1, 1, 0])
+	FrameLand.join_soil(corners, heights, kinds, water, 2, 2, 2.0, slope)
+	check(is_nan(corners[4]), "A hillside ends at a separate ledge")
+	slope[3] = 1
+	water[3] = 1
+	FrameLand.join_soil(corners, heights, kinds, water, 2, 2, 2.0, slope)
+	check(is_nan(corners[4]), "A steep hillside cannot drag up the river bed")
+	water[3] = 0
 	heights[3] = 1.0
 	FrameLand.under_floors(heights, {"west":0, "north":0, "wide":1, "deep":1}, 2, Vector3i.ZERO,
 		[{"rect": Rect2(0, 0, 8, 8), "floor": 1.0}], kinds)
 	FrameLand.join_soil(corners, heights, kinds, water, 2, 2, 2.0)
 	check(is_nan(corners[4]), "A floor over open land also reserves its ground")
+
+func check_steep_hillside() -> void:
+	var land := FrameLandFile.new()
+	var raw := land_of(1, 1, 8, 0.0, func(column: int, row: int) -> float: return 3.0 * column + row,
+		func(_column: int, _row: int) -> int: return FrameLand.OPEN, false)
+	check(land.from_raw(raw), "Read a steep dry slope")
+	check(land.slope_on(&"f", 0).is_empty(), "Land without a hillside keeps step faces")
+	var entry := land.entry(&"f")
+	entry["slope_offset"] = land.body.size()
+	var slope := PackedByteArray()
+	slope.resize(land.point_count(&"f"))
+	slope.fill(1)
+	land.body.append_array(slope)
+	check_eq(land.slope_on(&"f", -1).count(1), 0, "A lower cut hides even steep hillside points")
+	check_eq(land.slope_on(&"f", 0), slope, "The surface still has its own slope after the cut")
+	entry["trees"] = [[36, "pine", 12.0, 0.5]]
+	var made := FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], 0)
+	var roots := TypedRead.arr(TypedRead.dict(made, "trees"), "pine")
+	check_eq(roots.size(), 1, "One hillside pine belongs to the drawn surface")
+	if not roots.is_empty():
+		var pose: Transform3D = roots[0]
+		check(pose.origin.is_equal_approx(Vector3(0, 14.0 - ForestBand.SINK, 0)), "The trunk starts at the shared corner on the steep slope")
+		check(is_equal_approx(pose.basis.y.length(), 12.0), "Tree height stays independent of the slope")
+	var cut := FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], -1)
+	check(TypedRead.dict(cut, "trees").is_empty(), "A hidden slope has no floating pines")
+	var ground := TypedRead.arr(made, "ground")
+	var verts: PackedVector3Array = ground[0]
+	var norms: PackedVector3Array = ground[1]
+	var shared := 0
+	for i: int in verts.size():
+		if is_zero_approx(verts[i].x) and is_zero_approx(verts[i].z):
+			shared += 1
+			check(is_equal_approx(verts[i].y, 14.0), "All faces on the steep slope share one corner")
+			check(norms[i].is_equal_approx(Vector3(-6, 4, -2).normalized()), "Lighting follows the steep ground")
+	check_eq(shared, 6, "Four adjacent quads share the point with no vertical fins")
 
 func soil_levels(ground: Array, at: Vector2) -> int:
 	var verts: PackedVector3Array = ground[0]
@@ -607,6 +650,7 @@ func run() -> void:
 	check_dry_profile()
 	check_socket()
 	check_open_corners()
+	check_steep_hillside()
 	check_cliff_along_slope()
 	check_bank_beside_water()
 	check_wall_foot_beside_water()

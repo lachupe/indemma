@@ -23,9 +23,32 @@ static func of(catalogue: MapCatalogue, id: String, kept: Array[Rect2], room_roa
 		out.roofed = roofed_near(catalogue, id)
 		for other: String in roofed_rooms(catalogue, id):
 			out.roofed_spans.append(span_of(catalogue.layout, other))
-		if not out.roofed.is_empty():
-			out.floor_height = height_of(catalogue.layout, id)
+	else:
+		for upper: String in roads_above(catalogue, id):
+			out.roofed.append(catalogue.layout.rect_of(upper))
+			out.roofed_spans.append(Vector2(height_of(catalogue.layout, id), height_of(catalogue.layout, upper)))
+	if not out.roofed.is_empty():
+		out.floor_height = height_of(catalogue.layout, id)
 	return out
+
+static func roads_above(catalogue: MapCatalogue, id: String) -> Array[String]:
+	var layout := catalogue.layout
+	var frame := layout.frame_of(id)
+	var out: Array[String] = []
+	if frame == MapLayout.WORLD or not TypedRead.dict(layout.space(frame), "entry").has("hillside"):
+		return out
+	if not hillside_road(catalogue, id):
+		return out
+	for upper: String in catalogue.known_targets(id, "up"):
+		if layout.frame_of(upper) != frame or layout.storey_of(upper) != layout.storey_of(id) + 1:
+			continue
+		if layout.rect_of(id).intersects(layout.rect_of(upper)) and hillside_road(catalogue, upper):
+			out.append(upper)
+	return out
+
+static func hillside_road(catalogue: MapCatalogue, id: String) -> bool:
+	return BakedRooms.sky(catalogue, id) == BakedRooms.OPEN and BakedRooms.word(catalogue, id, "floor_terrain") == "ROAD" \
+		and not BakedRooms.flag(catalogue, id, "bridge") and not BakedRooms.flag(catalogue, id, "aloft")
 
 static func roofed_near(catalogue: MapCatalogue, id: String) -> Array[Rect2]:
 	var out: Array[Rect2] = []

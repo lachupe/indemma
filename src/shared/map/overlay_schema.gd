@@ -216,8 +216,9 @@ const RING_COURSE_KINDS: Array[String] = ["stone", "palisade", "open"]
 const RING_EPS: float = 0.000001
 const RING_COURSE_KEYS: Array[String] = ["parts", "towers", "open"]
 const RING_COURSE_FIELDS: Array[String] = ["kind", "points", "reason", "rise", "assembly", "beyond"]
-const HILLSIDE_FIELDS: Array[String] = ["storey", "area", "lines", "rooms", "ramps", "over", "evidence"]
+const HILLSIDE_FIELDS: Array[String] = ["storey", "area", "lines", "rooms", "ramps", "over", "groves", "evidence"]
 const HILLSIDE_HIGHEST: float = 10.0 * Grid.LEVEL_HEIGHT
+const RIDGE_HIGHEST: float = 40.0 * Grid.LEVEL_HEIGHT
 const TOWN_HEDGE_SIZES: Dictionary[String, Vector2] = {
 	"height": Vector2(1.0, 9.0),
 	"width": Vector2(0.5, 9.0),
@@ -777,11 +778,17 @@ static func valid_value(kind: String, value: Variant) -> bool:
 					return false
 			if value.has("behind") and value["behind"] != "opening":
 				return false
-			if value.has("hole") and (value.get("partner", "across") != "wall" or not finite_number(value["hole"])
-					or float(value["hole"]) < 1.0 or float(value["hole"]) > Grid.SIZE):
+			if value.has("drop") and value.has("hole"):
+				return false
+			var height := "drop" if value.has("drop") else "hole"
+			if value.has(height) and (value.get("partner", "across") != "wall" or not finite_number(value[height])
+					or TypedRead.num(value, height) < 1.0 or TypedRead.num(value, height) > Grid.SIZE):
+				return false
+			if value.has("basin") and (not value.has("drop") or value.has("behind") or not finite_number(value["basin"])
+					or TypedRead.num(value, "basin") < 1.0 or TypedRead.num(value, "basin") > Grid.SIZE):
 				return false
 			for part: Variant in value:
-				if part == "hole":
+				if part in [height, "basin"]:
 					continue
 				if part in ["width", "along"]:
 					if not finite_number(value[part]) or (part == "width" and (float(value[part]) <= 0.0 or float(value[part]) > Grid.SIZE)) \
@@ -1320,7 +1327,14 @@ static func valid_hillside(value: Variant) -> bool:
 	for next: int in range(1, lines.size()):
 		if float(lines[next - 1]["x"]) >= float(lines[next]["x"]):
 			return false
-	return valid_hill_rooms(hill)
+	var groves: Variant = hill.get("groves", [])
+	return groves is Array and (groves as Array).all(valid_grove) and valid_hill_rooms(hill)
+
+static func valid_grove(value: Variant) -> bool:
+	if not value is Array:
+		return false
+	var row: Array = value
+	return row.size() == 5 and row.slice(0, 4).all(finite_number) and minf(float(row[2]), float(row[3])) > 0.0 and row[4] in ["pine", "oak", "beech"]
 
 static func valid_hill_rooms(hill: Dictionary) -> bool:
 	if not hill.get("ramps", {}) is Dictionary or not hill.get("rooms") is Array or not hill.get("over", []) is Array:
@@ -1337,16 +1351,16 @@ static func valid_hill_rooms(hill: Dictionary) -> bool:
 
 static func valid_hill_line(value: Variant) -> bool:
 	return value is Dictionary and (value as Dictionary).size() == 2 and finite_number((value as Dictionary).get("x")) \
-			and valid_hill_profile((value as Dictionary).get("points"))
+			and valid_hill_profile((value as Dictionary).get("points"), RIDGE_HIGHEST)
 
-static func valid_hill_profile(value: Variant) -> bool:
+static func valid_hill_profile(value: Variant, highest: float = HILLSIDE_HIGHEST) -> bool:
 	if not value is Array or (value as Array).size() < 2:
 		return false
 	var before: float = -INF
 	for point: Variant in value:
 		if not point is Array or (point as Array).size() != 2 or not finite_number(point[0]) or not finite_number(point[1]):
 			return false
-		if float(point[0]) <= before or absf(float(point[1])) > HILLSIDE_HIGHEST:
+		if float(point[0]) <= before or absf(float(point[1])) > highest:
 			return false
 		before = float(point[0])
 	return true
