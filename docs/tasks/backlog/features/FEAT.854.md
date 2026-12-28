@@ -48,3 +48,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Player statistics track
+
+Use existing vitals and session events with timestamps and explicit baselines. Track duration, gains, losses and net separately. Suppress rates for the first minute. No extra requests. Record milestones, allies and deaths using existing readers. Deferred under FEAT.852. User “Write this down as track and tickets, this is not our main profile at the moment.”
