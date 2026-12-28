@@ -28,6 +28,8 @@ Apply the shared Rivendell ornament rules (FEAT.766) to the Havens. Preserve ADR
 
 ## Validation
 
+Capture rooms: 1634 1763
+
 Check tests/test_elven_dress.py, roof generation and the connected miniature inputs. Review the first views before landing.
 
 ## Decisions and evidence
