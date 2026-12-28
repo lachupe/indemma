@@ -21,9 +21,9 @@ assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixi
 ## Goal and scope
 
 Request: seen by the session Bugfixing Ten 1227 while testing FIX.2131 to 2133 on 2026-12-28.
-Outcome: the cave room 14861 draws the cobweb its words name, or the test says why its rock no longer holds one.
+Outcome: a stone keeps a web out only where it reaches into the web: by its width at the height of the web's lower edge, against the web's own flat shape. Room 14861 hangs its small web (1 m, from 1.1 up) behind the thin tip.
 Evidence: hung_ways_smoke fails the same two checks ("Every web the words name hangs at least once where the rock holds one", "No cave room whose rock holds a web draws none") on plain main ed06893ce5 (storage/rented/results/probe-main-hung-ways-1228-1228-020136-2066685 on arch), on d0814097f3 and on cc520f8ed9. Last seen green: fix/wall-pieces-rock-1927-1227 on 2026-12-27 at 17:28 (fix-wall-pieces-rock-1927-1227-1227-163253-3657841).
-Cause: not known. To look at first, unproven: the release bake 8e37c15069 (2026-12-27 20:51), which may have moved the rock or the stairwell. FIX.1755 notes that 14861 has only one seat, in the stairwell.
+Cause: 1d22ed2db4 (FIX.2023) made CaveFormations.footprints() work after the build has ended. Until then a web never saw the stones that are drawn, so this one hung into a stout stalagmite (1.21 high, 0.87 wide at the foot) that stands before the only wall holding a web. A web takes a stone at its full foot width at every height. Not the bake: the rock holds the same two seats before and after.
 The landing gate does not run this test, so it stays green.
 
 ## Acceptance
@@ -32,7 +32,7 @@ The landing gate does not run this test, so it stays green.
 
 ## Validation
 
-hung_ways_smoke
+hung_ways_smoke (whole map), cobweb_holds_smoke (check_stones), built_room_readers_smoke, cave_formation_loose_smoke
 
 ## Decisions and evidence
 
