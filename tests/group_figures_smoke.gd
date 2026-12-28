@@ -378,18 +378,18 @@ func fighting() -> void:
 	check(not at(WOLF).is_equal_approx(before[WOLF]) and absf(gap - RoomOccupants.PAIR_GAP) < 0.01,
 		"a follower sent to fight stands by its foe as any fighter: %.2f from it" % gap)
 	check(occupants.views[WOLF].moving(), "and walks there")
-	var others: bool = true
 	for id: int in [GANDALF, SAM, EAGLE, HORSE]:
-		others = others and at(id).is_equal_approx(before[id])
-	check(others, "the rest of the party keeps its places")
+		check(at(id).distance_to(at(ORC)) > at(WOLF).distance_to(at(ORC)) and (at(id) - at(WOLF)).dot(at(ORC) - at(WOLF)) < 0.0,
+			"the rest of the party stands behind the one that is hit: %d at %s" % [id, at(id)])
 	apart("a follower fighting")
 	say("Room.Chars.Update", {"id": WOLF, "fighting": false})
 	say("Room.Chars.Update", {"id": ORC, "fighting": false})
+	after_the_hold(occupants)
 	check(at(WOLF).is_equal_approx(before[WOLF]), "the fight over, it comes back to its place: %s against %s" % [at(WOLF), before[WOLF]])
-	# The player's own attacker stands round the player; the party beside it keeps clear.
 	say("Room.Chars.Update", {"id": 52, "fighting": "you"})
 	apart("an attacker on the player")
 	say("Room.Chars.Update", {"id": 52, "fighting": false})
+	after_the_hold(occupants)
 	await view(false)
 
 # -- Clicks, and the marks ----------------------------------------------------------------------

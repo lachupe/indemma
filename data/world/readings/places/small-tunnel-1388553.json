@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "small-tunnel-1388553",
  "space": "space:small-tunnel",
- "bundle_hash": "efbc8f448a24",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A troll-infested tunnel under the hills above the Anduin: a door under the boulder leads down into a crudely cut tunnel that bends west into the cave trolls' lair, past a collapsed stretch into wet, water-worn tunnels that slope gently down westward to a fork with a dead-end pool cavern. The far end narrows to a natural passage where one climbs out through a hole onto a hilltop.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "this crudely cut tunnel"
+   "quote": "this crudely cut tunnel",
+   "text_hash": "135f999a8e7b"
   },
   {
    "key": "mume:11722640",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "the jagged walls and ceiling"
+   "quote": "the jagged walls and ceiling",
+   "text_hash": "72eeda53bf8c"
   },
   {
    "key": "mume:13871562",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the jagged walls of this tunnel"
+   "quote": "the jagged walls of this tunnel",
+   "text_hash": "17676913cf7e"
   },
   {
    "key": "mume:13214672",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The ceiling is very low"
+   "quote": "The ceiling is very low",
+   "text_hash": "009a0bd902de"
   },
   {
    "key": "mume:2149681",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "this small underground nexus"
+   "quote": "this small underground nexus",
+   "text_hash": "05fbb5c9a1e1"
   },
   {
    "key": "mume:6643750",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "in this small cavern"
+   "quote": "in this small cavern",
+   "text_hash": "9a78ab00fb46"
   },
   {
    "key": "mume:13425684",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the rough ceiling cause the height"
+   "quote": "the rough ceiling cause the height",
+   "text_hash": "f56277e76374"
   },
   {
    "key": "mume:10925432",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "one can exit by climbing out"
+   "quote": "one can exit by climbing out",
+   "text_hash": "6fc54997dba7"
   }
  ],
  "ways": [],

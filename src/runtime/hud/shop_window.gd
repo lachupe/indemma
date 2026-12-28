@@ -468,7 +468,7 @@ func rebuild_stock() -> void:
 			var known: Array = state.pieces.get(number, [])
 			if known.is_empty():
 				var waiting: TreeItem = stock.create_item(item)
-				waiting.set_text(1, "…")
+				waiting.set_text(1, pieces_words(number))
 				waiting.set_metadata(0, {"number": number, "piece": -2})
 				for i: int in range(STOCK_COLUMNS):
 					waiting.set_selectable(i, false)
@@ -491,7 +491,7 @@ func rebuild_stock() -> void:
 	show_details()
 	fit_price_columns()
 	var answer: Dictionary = state.lists.get(query, {}) if state != null else {}
-	ActionReceipt.show_empty(stock, empty_line, stock.get_root().get_child_count() == 0, empty_words(answer))
+	show_answer_state()
 	long_note.visible = not answer.is_empty() and not bool(answer.get("complete", true))
 	long_note.text = "MUME's list was long and is not all here: narrow it with a chip"
 	if not query.is_empty() and not long_note.visible:
@@ -499,11 +499,26 @@ func rebuild_stock() -> void:
 		long_note.text = "The keeper's list for \"%s\" · All lists everything" % query
 	update_buttons()
 
+func show_answer_state() -> void:
+	var root: TreeItem = stock.get_root()
+	if root == null:
+		return
+	for item: TreeItem in root.get_children():
+		var first: TreeItem = item.get_first_child()
+		if first != null and int(first.get_metadata(0)["piece"]) == -2:
+			first.set_text(1, pieces_words(int(item.get_metadata(0)["number"])))
+	var answer: Dictionary = state.lists.get(query, {}) if state != null else {}
+	ActionReceipt.show_empty(stock, empty_line, root.get_child_count() == 0, empty_words(answer))
+
+func pieces_words(number: int) -> String:
+	if not expanded.has(number) or (awaiting("shop.pieces") and int(asked["shop.pieces"]["args"]["number"]) == number):
+		return "…"
+	return "no pieces came · close and open to ask again"
+
 func empty_words(answer: Dictionary) -> String:
 	if answer.is_empty():
-		if state != null and state.supported and (state.lists.is_empty() or pending("shop.list")):
-			return "Asking the keeper…"
-		return "Nothing listed yet · type what you want and press Enter to ask the keeper"
+		return list_words("shop.list", "Nothing listed yet · type what you want and press Enter to ask the keeper",
+			"Asking the keeper…", "The keeper gave no list", "No list from the keeper")
 	var typed: String = narrow.text.strip_edges()
 	if not typed.is_empty():
 		return "Nothing listed matches \"%s\" · Enter asks the keeper" % typed

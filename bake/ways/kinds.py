@@ -29,6 +29,7 @@ WORKED_MASONRY = ("worked", "hewn")
 DIRECTION_REACH = 48
 DIRECTION = re.compile(r"(?<![a-z-])(north|south|east|west)(?:ern|wards?)?(?![a-z-])", re.ASCII)
 CLAUSE_CUTS = (", ", "; ", " while ", " whereas ", " but ")
+VIEW_CUTS = CLAUSE_CUTS + (" which ",)
 
 
 @code_ran.memo()
@@ -36,8 +37,10 @@ def rules(project=PROJECT):
     with open(os.path.join(project, RULES), encoding="utf-8") as handle:
         data = json.load(handle)
     return {"data": data,
-            "kinds": [(str(row["kind"]), words.compile_pattern("(?:%s)(?!%s)" % (row["words"], data["not_before"])), bool(row.get("sided", False)))
+            "kinds": [(str(row["kind"]), words.compile_pattern("(?:%s)(?!%s)" % (row["words"], data["not_before"])), bool(row.get("sided", False)), bool(row.get("built", False)))
                       for row in data.get("kinds", [])],
+            "of_the_land": {str(row["kind"]) for row in data["kinds"] if row.get("of_the_land", False)},
+            "landscape": words.compile_pattern(str(data["landscape"])),
             "up": words.compile_pattern(str(data.get("up", r"\bup\b"))),
             "down": words.compile_pattern(str(data.get("down", r"\bdown\b"))),
             "doors": [(str(row["kind"]), words.compile_pattern(str(row["name"]))) for row in data.get("doors", [])],
@@ -159,7 +162,8 @@ def derive(w, rid, direction):
         gather(w, other, opposite, candidates)
     door = "DOOR" in flags
     result = {"door": door}
-    if candidates:
+    only_asides = all(candidate["aside"] for candidate in candidates)
+    if candidates and not (only_asides and (door or "CLIMB" in flags or deck)):
         best = candidates[0]
         for candidate in candidates:
             if better(candidate, best):
@@ -174,7 +178,7 @@ def derive(w, rid, direction):
         said = said_of_kind(candidates, best)
         result["material"] = material_for(best["kind"], said if said else built_of(w, rid, direction), terrains)
         lowered = sentence.lower()
-        found = table["kinds"][best["priority"]][1].search(lowered)
+        found = of_the_way(best["kind"], table["kinds"][best["priority"]][1], lowered)
         sides = directions_near(lowered, found) if found else []
         result["side"] = sides[0] if len(sides) == 1 else ""
         result["side_room"] = best["room"]
@@ -223,6 +227,28 @@ def better(a, b):
     return a["sentence"] < b["sentence"]
 
 
+def clause_of(text, start, end):
+    clause_from, clause_to = 0, len(text)
+    for cut in VIEW_CUTS:
+        before = text.rfind(cut, 0, start)
+        if before >= 0:
+            clause_from = max(clause_from, before + len(cut))
+        after = text.find(cut, end)
+        if 0 <= after < clause_to:
+            clause_to = after
+    return text[clause_from:clause_to]
+
+
+def of_the_way(kind, pattern, said):
+    if kind not in rules()["of_the_land"]:
+        return pattern.search(said)
+    far = rules()["landscape"]
+    for found in pattern.finditer(said):
+        if far.search(clause_of(said, found.start(), found.end())) is None:
+            return found
+    return None
+
+
 def gather(w, rid, direction, into):
     table = rules()
     room = w.catalogue.rooms[rid]
@@ -237,13 +263,14 @@ def gather(w, rid, direction, into):
             score = 2 if mine and not theirs else (1 if mine == theirs else 0)
             if score == 0 and other_way:
                 continue
+            level = not says_up and not says_down and any(presentation.visible_exit(room["exits"].get(side, {})) for side in directions_in(said))
             if where == "name" and score > 0:
                 score += 1
-            for priority, (kind, pattern, sided) in enumerate(table["kinds"]):
-                found = pattern.search(said)
+            for priority, (kind, pattern, sided, built) in enumerate(table["kinds"]):
+                found = of_the_way(kind, pattern, said)
                 if found and not (score == 0 and sided):
                     into.append({"score": score, "priority": priority, "kind": kind, "room": rid, "where": where,
-                                 "match": found.group(0), "sentence": words.strip_edges(sentence)})
+                                 "match": found.group(0), "sentence": words.strip_edges(sentence), "aside": level and not built})
 
 
 def terrains_of(w, rid, direction):

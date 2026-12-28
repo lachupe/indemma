@@ -17,8 +17,28 @@ func run() -> void:
 	for row: Dictionary in rows.get("path_bytes", []):
 		check_eq(GroundModel.path_offset_byte(int(row["side"]), float(row["offset"]), float(row["width"])), int(row["byte"]),
 			"GroundModel.path_offset_byte(%s)" % row)
+	var watch_cases: Array = rows.get("foot_watch", [])
+	check(not watch_cases.is_empty(), "The fixture has watch cases")
+	for row: Dictionary in watch_cases:
+		check_eq(watch_of(row), row["watch"], "GroundModel foot watch: %s" % row["name"])
 	print("Road offsets parity smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+static func watch_of(row: Dictionary) -> Dictionary:
+	var by_id: Dictionary = {}
+	var spaces: Array = []
+	for space: Dictionary in row["spaces"]:
+		by_id[StringName(space["id"])] = space
+		spaces.append(StringName(space["id"]))
+	var rooms: Array = row["rooms"]
+	var lists: Dictionary = GroundModel.watch_lists(GroundModel.space_watchers(spaces,
+		func(space: StringName) -> Dictionary: return by_id[space]["front"],
+		func(space: StringName) -> Array: return by_id[space]["members"],
+		func(id: String) -> bool: return rooms.has(id)))
+	var found: Dictionary = {}
+	for space: StringName in lists:
+		found[str(space)] = Array(lists[space])
+	return found
 
 static func wanted(values: Array) -> Array:
 	var found: Array = []

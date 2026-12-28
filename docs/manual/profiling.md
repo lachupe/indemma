@@ -29,6 +29,14 @@ since they share the machine with the numbers. **Traps**: `--seconds` is 1 to 12
 the whole map first (most of a minute on the test machine). For long runs use perf_tour.sh. The test machine's Xvfb caps near 50 fps (PERF.1), so its fps says little; its frame-time tail and the GPU table still
 compare. The first run on a machine compiles the shaders (a cold start): run twice and compare the second.
 
+**The tour's flags**: `--mode=gpu` (the deciding one) draws with a real renderer off screen (tools/headless_gpu_run.sh
+picks the GPU and the display); `--mode=headless` draws nothing and measures the scripts alone. `--display=window` opens a
+full-screen window on the caller's desktop, the way the game is played: it shows on the user's screen, so **only with
+their yes** (the test machine's PERF runs use it, since Xvfb caps it near 50 fps). `--preset` writes the preset into the
+tour's own `user://` (default laptop; run the machine's own). `--legs=a,b` picks legs; `--no-table` checks the run
+without adding rows. `--cold` empties the tour's caches first. Raw runs: `<storage>/perf/tour/runs/`. Exit 75: a
+recorded job runs on this machine, or no Godot slot.
+
 **Comparing two commits** (the perf train of 2026-11-27/28, PERF.45/46): `tools/perf_tour.sh` draws with the **Mobile**
 renderer unless given `--method=forward_plus`, so Forward+-only rows (SSAO, SSIL, SDFGI) measure nothing without it; pick the
 renderer on purpose. A landing's "before" is main at the previous line of `.git/landing.log`, never `SHA^` (a landing's last
@@ -47,8 +55,7 @@ export; nothing loads it unless the process starts with `INDEMMA_TRACY=1`. Off, 
 **Zones**: every `FrameBudget` scope (the per-frame owners: `side_draw`, `land`, `surround`, `crowd`, `doors`, ...), the map
 load's stages (`load.map`, `load.overlay`, `load.land`, ... from `LayoutPipeline`, in the game and in the bake's Godot steps,
 and `map_load` around the game's whole loader thread), `terrain.configure`, `terrain.build_rings`, `terrain.update_mask`,
-`terrain.build_mask_base`, `terrain.show_settled`, `terrain.ring0_cut`, the C++ calls `native.band_body` and
-`native.gag_match`, and the edge bake's `bake.edge_table` and `bake.edge_facts`. `StartupMonitor`'s steps show as messages
+`terrain.build_mask_base`, `terrain.show_settled`, `terrain.ring0_cut`, and the edge bake's `bake.edge_table` and `bake.edge_facts`. `StartupMonitor`'s steps show as messages
 on the timeline. A frame mark ends each SceneTree frame. The Python bake stages have no zones (Tracy here is for Godot code;
 their timings are in the bake's own log).
 

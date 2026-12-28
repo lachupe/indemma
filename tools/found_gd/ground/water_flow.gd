@@ -2,7 +2,6 @@ class_name WaterFlow
 extends RefCounted
 
 
-const WATERY: Array[String] = ["WATER", "SHALLOW", "RAPIDS", "UNDERWATER"]
 const PACE: Dictionary = {"RAPIDS": 1.8, "WATER": 1.0, "SHALLOW": 0.55, "UNDERWATER": 0.45}
 const WORLD: Dictionary = {"west": Vector2(-1, 0), "north": Vector2(0, -1), "east": Vector2(1, 0), "south": Vector2(0, 1)}
 const SIDES: Array[String] = ["west", "north", "east", "south"]
@@ -71,7 +70,7 @@ static func solve(catalogue: MapCatalogue, layout: MapLayout = null) -> Dictiona
 		layout = catalogue.layout
 	var water: Dictionary[String, bool] = {}
 	for id: String in catalogue.room_table.ids():
-		if catalogue.field(id, "terrain", "") in WATERY:
+		if Vocab.has_terrain("water_and_under", catalogue.field(id, "terrain", "")):
 			water[id] = true
 	var near: Dictionary[String, Dictionary] = {}
 	for id: String in water:

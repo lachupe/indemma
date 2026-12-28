@@ -25,6 +25,7 @@ signal backstab(event: Dictionary)
 signal condition(event: Dictionary)
 signal death(event: Dictionary)
 signal cast(event: Dictionary)
+signal stored(phase: String, spell: String)
 signal self_changed(event: Dictionary)
 
 # The signals above keep the meaning CombatDirector was written for: `refused` is only the
@@ -103,6 +104,8 @@ signal rescue(phase: String, rescuer: String, rescued: String, event: Dictionary
 ## from Room.Chars follows anyway.
 signal assist(phase: String, helper: String, ally: String, event: Dictionary)
 signal skill(phase: String, who: String, skill_name: String, event: Dictionary)
+signal special(detail: String, actor: String, target: String, direction: String, event: Dictionary)
+signal ride(detail: String, actor: String, mount: String, event: Dictionary)
 ## A lasting effect on somebody taking hold (`phase` up; a heal landing too), wearing off (down) or
 ## being renewed (refresh): `effect` is MMapper's word, one of AFFECTS, or one of HARMS ending.
 ## `who` is the one it is on, "you" where the line names nobody. MUME gives no durations and tells
@@ -111,7 +114,7 @@ signal affect(who: String, effect: String, phase: String, event: Dictionary)
 
 ## The lasting effects MMapper names in an `affect` event's detail (spec, MMapper.Combat.Event).
 const AFFECTS: PackedStringArray = ["armour", "shield", "sanctuary", "bless", "strength",
-	"breath of briskness", "shroud", "sense life", "heal"]
+	"breath of briskness", "shroud", "sense life", "heal", "charm"]
 ## The harmful states a `condition` event can land, whose end comes as an `affect` down.
 const HARMS: PackedStringArray = ["blind", "poisoned", "bleeding", "entangled"]
 ## The reasons of a `refused` event that refuse an attack, not a move (spec, MMapper.Combat.Event).
@@ -119,6 +122,8 @@ const ATTACK_REFUSALS: PackedStringArray = ["no-target", "no-line-of-sight", "no
 	"already-fighting", "melee", "victim-gone", "while-fighting", "already-standing", "already-loaded"]
 ## The reasons of a `refused` event that refuse disengage.
 const DISENGAGE_REFUSALS: PackedStringArray = ["not-fighting", "nobody-fighting-you"]
+const RIDES: PackedStringArray = ["mount", "dismount", "unseated"]
+const SPECIALS: PackedStringArray = ["web-start", "web", "wind", "shriek", "roar", "howl", "far-howl", "whip", "tail"]
 ## The `detail` of a `blow` `attempt` that readies a missile weapon rather than swinging.
 const RANGED_READY: PackedStringArray = ["aim", "nock", "load"]
 const SUN: String = "sun"
@@ -136,6 +141,8 @@ var unrouted: int = 0
 
 func listen(link: MumeLink) -> void:
 	PackageRouter.of(link).on(Protocol.MMAPPER_COMBAT_EVENT, receive)
+
+var thrown: bool = false
 
 func receive(_package: String, payload: Variant) -> void:
 	if not payload is Dictionary:
@@ -171,13 +178,18 @@ func receive(_package: String, payload: Variant) -> void:
 				return
 			if not reason.is_empty() and refusal_words(reason).is_empty():
 				unrouted += 1
+			if reason == "thrown":
+				thrown = true
 			move_refused.emit(reason, str(event.get("target", "")), event)
 			# Before MMapper gave reasons, every refusal was the engaged one.
 			if reason.is_empty() or reason == "fighting":
 				refused.emit(event)
 		Protocol.COMBAT_KIND_BASH:
 			match phase:
-				"": bash.emit(event)
+				"":
+					bash.emit(event)
+					if str(event.get("detail", "")) == "tail":
+						special.emit("tail", actor, str(event.get("target", "")), "", event)
 				"dodged": bash_dodged.emit(actor, str(event.get("target", "")), event)
 				"recovered": bash_recovered.emit(str(event.get("target", "")), event)
 				_: unrouted += 1
@@ -203,10 +215,15 @@ func receive(_package: String, payload: Variant) -> void:
 				"blind", "poisoned", "bleeding", "entangled":
 					afflicted.emit(actor if not actor.is_empty() else "you", str(event.get("detail", "")), event)
 				_: unrouted += 1
+		Protocol.COMBAT_KIND_EXPERIENCE:
+			return
 		Protocol.COMBAT_KIND_DEATH:
 			death.emit(event)
 			if is_you(actor):
 				you_died.emit(event)
+		Protocol.COMBAT_KIND_STORED:
+			if is_you(actor) and phase in ["up", "down", "broken"]:
+				stored.emit(phase, TypedRead.text(event, "detail"))
 		Protocol.COMBAT_KIND_CAST:
 			match phase:
 				"refused":
@@ -240,6 +257,22 @@ func receive(_package: String, payload: Variant) -> void:
 					if not actor.is_empty():
 						skill.emit(phase, actor, str(event.get("detail", "")), event)
 				_: unrouted += 1
+		Protocol.COMBAT_KIND_RIDE:
+			var how: String = str(event.get("detail", ""))
+			if is_you(actor):
+				if how == "dismount" and thrown:
+					how = "unseated"
+				thrown = false
+			if how in RIDES:
+				ride.emit(how, actor, str(event.get("target", "")), event)
+			else:
+				unrouted += 1
+		Protocol.COMBAT_KIND_SPECIAL:
+			var detail: String = str(event.get("detail", ""))
+			if detail in SPECIALS:
+				special.emit(detail, actor, str(event.get("target", "")), str(event.get("direction", "")), event)
+			else:
+				unrouted += 1
 		_: unrouted += 1
 
 ## A few restrained words for a refused attack, by MMapper's reason; empty where nothing should
@@ -278,6 +311,30 @@ static func refusal_words(reason: String) -> String:
 		"cannot-ride": return "Cannot ride there"
 		"ice": return "Ice holds"
 		"boat": return "Boat cannot go"
+	return ""
+
+static func refusal_notice(reason: String, obstacle: String = "") -> String:
+	match reason:
+		"fighting": return "Engaged — flee to leave"
+		"exhausted": return "Too tired to move"
+		"mount-exhausted": return "Mount is too tired"
+		"mount-refuses": return "Mount refuses to move"
+		"thrown": return "Thrown from mount!"
+		"resting": return "Stand up first (resting)"
+		"sitting": return "Stand up first"
+		"sleeping": return "Wake up first"
+		"door-closed":
+			var named: String = obstacle.strip_edges()
+			return "The %s is closed" % named if not named.is_empty() else "The way is closed"
+		"no-exit": return "No way there"
+		"climb": return "You need to climb"
+		"climb-failed": return "Failed to climb"
+		"swim": return "You need to swim"
+		"swim-failed": return "Failed to swim"
+		"deep-water": return "Water is too deep"
+		"cannot-ride": return "Can't ride there"
+		"ice": return "Ice won't break"
+		"boat": return "Boat can't enter"
 	return ""
 
 static func strained(event: Dictionary) -> bool:

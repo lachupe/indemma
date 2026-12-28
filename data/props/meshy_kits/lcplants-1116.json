@@ -198,7 +198,7 @@
    "height": 1.7,
    "sink": 0.15
   },
-  "17": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+  "17": {"target": {"none": "retired 2026-12-24 (FEAT.113): the Tevy small plants stand in its place"}, "skip": true, 
    "name": "Reed_Clump_A",
    "piece": "reed_clump_a",
    "what": "a clump of tall reeds with purple plumes, about 2.2 m",
@@ -209,7 +209,7 @@
    "height": 2.2,
    "sink": 0.24
   },
-  "18": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+  "18": {"target": {"none": "retired 2026-12-24 (FEAT.113): the Tevy small plants stand in its place"}, "skip": true, 
    "name": "Reed_Clump_B",
    "piece": "reed_clump_b",
    "what": "a cattail clump about 2.2 m with brown seed heads",
@@ -231,7 +231,7 @@
    "height": 1.2,
    "sink": 0.15
   },
-  "20": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+  "20": {"target": {"none": "retired 2026-12-24 (FEAT.113): the Tevy small plants stand in its place"}, "skip": true, 
    "name": "Reed_Clump_D",
    "piece": "reed_clump_d",
    "what": "a withered winter reed clump with straw stalks and pale plumes, about 2 m",
@@ -275,7 +275,7 @@
    "height": 1.2,
    "sink": 0.02
   },
-  "24": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+  "24": {"target": {"none": "retired 2026-12-24 (FEAT.113): the Tevy small plants stand in its place"}, "skip": true, 
    "name": "Heather_Clump_A",
    "piece": "heather_clump_a",
    "what": "a dense dome of heather in purple-brown bloom, 0.7 m high",
@@ -286,7 +286,7 @@
    "height": 0.7,
    "sink": 0.02
   },
-  "25": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+  "25": {"target": {"none": "retired 2026-12-24 (FEAT.113): the Tevy small plants stand in its place"}, "skip": true, 
    "name": "Heather_Clump_B",
    "piece": "heather_clump_b",
    "what": "a low spreading heather mat, 0.35 m high",
@@ -297,7 +297,7 @@
    "height": 0.35,
    "sink": 0.02
   },
-  "26": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+  "26": {"target": {"none": "retired 2026-12-24 (FEAT.113): the Tevy small plants stand in its place"}, "skip": true, 
    "name": "Heather_Clump_C",
    "piece": "heather_clump_c",
    "what": "a heather clump growing among grey stones, 0.6 m high",
@@ -330,7 +330,7 @@
    "height": 1.6,
    "sink": 0.02
   },
-  "29": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+  "29": {"target": {"none": "retired 2026-12-24 (FEAT.113): the Tevy small plants stand in its place"}, "skip": true, 
    "name": "Nettle_Patch_A",
    "piece": "nettle_patch_a",
    "what": "a dense upright stand of stinging nettles, 0.9 m high",
@@ -341,7 +341,7 @@
    "height": 0.9,
    "sink": 0.02
   },
-  "30": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+  "30": {"target": {"none": "retired 2026-12-24 (FEAT.113): the Tevy small plants stand in its place"}, "skip": true, 
    "name": "Nettle_Patch_B",
    "piece": "nettle_patch_b",
    "what": "a low sprawling nettle patch, 0.6 m high",

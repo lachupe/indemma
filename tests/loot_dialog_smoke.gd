@@ -22,6 +22,13 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/loot_dialog_smoke.gd
 
+class CountingView extends GroundItemsView:
+	var asked: int = 0
+
+	func loot_at(point: Vector2, camera: Camera3D) -> Dictionary:
+		asked += 1
+		return super(point, camera)
+
 var failed: bool = false
 var app: Node3D
 var link: OfflineLink
@@ -47,10 +54,73 @@ static func names_of(rows: Array[Dictionary]) -> PackedStringArray:
 	return names
 
 func run() -> void:
+	coin_checks()
 	rows_alone()
+	get_all_takes()
 	dialog_alone()
 	await in_the_game()
 	end_test(1 if failed else 0)
+
+func coin_checks() -> void:
+	var coins := CoinLoot.new()
+	coins.clock = SessionClock.frozen_at(100.0)
+	var before: Dictionary = {"serverId": 1, "snapshotId": "before", "seen": true, "entered": true, "objects": []}
+	var xp: Dictionary = {"kind": Protocol.COMBAT_KIND_EXPERIENCE}
+	var death: Dictionary = {"kind": Protocol.COMBAT_KIND_DEATH, "actor": "A rooster"}
+	var mob: Dictionary = {"name": "rooster", "type": "npc"}
+	var corpse: Dictionary = thing(0, "The corpse of a rooster is lying here.", null, 1, "corpse")
+	coins.receive(Protocol.ROOM_INFO, {"id": 1})
+	coins.receive(Protocol.MMAPPER_ROOM_CONTENTS, before)
+	check(not coins.enabled, "coin looting starts off")
+	coins.configure("on")
+	coins.combat(xp)
+	coins.removed(7, mob)
+	coins.combat(death)
+	coins.combat(death)
+	check(coins.eligible(), "duplicate kill leaves one request")
+	coins.begin_look()
+	coins.listing(before.merged({"snapshotId": "after", "objects": [corpse]}, true))
+	check(coins.command == "get coins corpse", "fresh matching corpse")
+	coins.cancel()
+	check(not coins.eligible() and coins.command.is_empty(), "consumed kill cannot loot twice")
+	coins.listing(before)
+	coins.combat(xp)
+	coins.removed(7, {"name": "rooster", "type": "pc"})
+	coins.combat(death)
+	check(not coins.eligible(), "player removal never authorizes loot")
+	coins.combat(xp)
+	coins.clock.set_to(105.0)
+	coins.removed(7, mob)
+	coins.combat(death)
+	check(not coins.eligible(), "old XP ignored")
+	coins.combat(xp)
+	coins.combat(death)
+	coins.removed(7, mob)
+	coins.begin_look()
+	coins.listing(before.merged({"snapshotId": "two", "objects": [corpse, corpse]}, true))
+	check(not coins.eligible() and coins.command.is_empty(), "ambiguous corpses")
+	coins.listing(before)
+	coins.combat(xp)
+	coins.combat({"kind": Protocol.COMBAT_KIND_DEATH, "actor": "A wight", "detail": "disappeared"})
+	coins.removed(8, {"name": "wight", "type": "npc"})
+	coins.begin_look()
+	var pile: Dictionary = thing(0, "Some coins lie here.", "some coins", 1, "coins")
+	pile.container = false
+	coins.listing(before.merged({"snapshotId": "loose", "objects": [pile]}, true))
+	check(coins.command == "get coins", "disappearing mob leaves loose coins")
+	coins.receive(Protocol.ROOM_INFO, {"id": 2})
+	check(not coins.eligible() and coins.command.is_empty(), "moving cancels loot")
+	coins.receive(Protocol.ROOM_INFO, {"id": 1})
+	coins.listing(before)
+	coins.combat(xp)
+	coins.combat(death)
+	coins.removed(7, mob)
+	coins.begin_look()
+	coins.clock.set_to(111.0)
+	coins.listing(before.merged({"snapshotId": "late", "objects": [corpse]}, true))
+	check(not coins.eligible() and coins.command.is_empty(), "ignore a delayed look")
+	coins.reset()
+	check(not coins.enabled, "disconnect forgets opt-in")
 
 ## The rows from what is handed in alone.
 func rows_alone() -> void:
@@ -104,6 +174,48 @@ func rows_alone() -> void:
 	check(tiers[0] < tiers[1] and tiers[1] < LootRows.TIER_KNOWN * LootRows.RANK_STEP + 1 and tiers[2] <= LootRows.TIER_KIND * LootRows.RANK_STEP
 		and tiers[3] == LootRows.TIER_OTHER * LootRows.RANK_STEP, "the tiers: a first row, another row, a kind, the rest: %s" % [tiers])
 	check(LootRows.plain_target(lying, 3, loot.classifier) == "3.sword", "the room menu's rule is the same one (LootRows.plain_target())")
+
+func get_all_takes() -> void:
+	var loot := LootRows.new(SessionReaders.new().classifier())
+	var bed: Dictionary = thing(2, "A sturdy bed made from solid oak lies here, covered in warm blankets.", "sturdy bed", 1, "bed")
+	bed["holds"] = [{"name": "well-thumbed book", "count": 1, "text": "well-thumbed book"}]
+	var listed: Array[Dictionary] = typed([thing(0, "A sturdy leather backpack has been left here.", "leather backpack", 1, "backpack"),
+		thing(1, "A brass lantern has been set on the ground.", "lantern"), bed,
+		thing(3, "A sturdy crate made of nailed wooden planks sits on the floor.", "crate", 1, "crate")])
+	var rows: Array[Dictionary] = loot.from_objects(listed)
+	check(names_of(rows) == PackedStringArray(["leather backpack", "lantern", "well-thumbed book"]),
+		"the list names all `get all` takes: the carried bag, the loose thing and what lies on the bed: %s" % [names_of(rows)])
+	check(str(rows[0]["target"]) == "backpack" and str(rows[2]["target"]) == "book bed",
+		"each taken as MUME names it, the book from the bed: %s, %s" % [rows[0]["target"], rows[2]["target"]])
+	var dialog := LootDialog.new()
+	root.add_child(dialog)
+	dialog.show_rows("On the ground", rows)
+	check(dialog.grab_all.text == "Grab all 3", "Grab all counts what it takes: %s" % dialog.grab_all.text)
+	dialog.queue_free()
+	var view := GroundItemsView.new()
+	view.loot = loot
+	root.add_child(view)
+	var source := GroundItems.new()
+	view.bind(source)
+	source.take_contents(listed)
+	check(view.pile.visible and shapes(view) == 1,
+		"the bag and the book stand where they are, only the lantern is heaped: %d shapes" % shapes(view))
+	check(view.heap_icons.get_child_count() == 3, "and all three are pictured: %d" % view.heap_icons.get_child_count())
+	source.take_contents([listed[0]])
+	check(view.pile.visible and shapes(view) == 0 and view.tooltip_target() != null, "a bag alone keeps the marker to click")
+	view.queue_free()
+	source.free()
+	var contents := RoomContentsScript.new()
+	contents.classifier = SessionReaders.new().classifier()
+	contents.on_contents({"objects": listed, "entered": true})
+	contents.apply_item_event({"action": "get", "item": "a leather backpack"})
+	contents.apply_item_event({"action": "get", "item": "a lantern"})
+	contents.apply_item_event({"action": "get", "item": "a well-thumbed book", "container": "a sturdy bed"})
+	check(loot.from_objects(contents.objects).is_empty(), "after the gets nothing is listed: %s" % [names_of(loot.from_objects(contents.objects))])
+	contents.free()
+
+func shapes(view: GroundItemsView) -> int:
+	return view.pile.get_children().filter(func(child: Node) -> bool: return not child.is_queued_for_deletion()).size()
 
 ## The dialog alone: rows, takes, Grab all, the card, Close.
 func dialog_alone() -> void:
@@ -176,6 +288,7 @@ func dialog_alone() -> void:
 	dialog.free()
 
 const ItemTooltipScript = preload("res://src/runtime/hud/item_tooltip.gd")
+const RoomContentsScript = preload("res://src/runtime/session/room_contents.gd")
 
 func add_room(map: MapCatalogue, id: String, cell: Vector3i, name: String) -> void:
 	map.index_room({"room_id": id, "server_id": str(700 + int(id)), "name": name, "map_position_enu": [cell.x, cell.y, cell.z],
@@ -233,6 +346,8 @@ func in_the_game() -> void:
 	link = OfflineLink.new()
 	app.link.free()
 	app.link = link
+	app.objects_view.free()
+	app.objects_view = CountingView.new()
 	root.add_child(app)
 	current_scene = app
 	await settle(3)
@@ -339,3 +454,43 @@ func in_the_game() -> void:
 	await settle(4)
 	check(not view.pile.visible and not view.herbs.visible and view.icons().is_empty() and not loot.dialog.visible,
 		"a dark room: no heap, no patch, no picture, and the dialog goes")
+	await resting_on_a_picture()
+
+func resting_on_a_picture() -> void:
+	contents([thing(0, "A short sword lies here.", "a short sword")])
+	await settle(4)
+	var loot: GroundLoot = app.ground_loot
+	var view := app.objects_view as CountingView
+	var at: Vector2 = icon_point("a short sword")
+	loot.set_process(false)
+	loot.put_away()
+	var started: int = Time.get_ticks_msec()
+	await pointer(at)
+	loot.step(0.016)
+	var asked: int = view.asked
+	for frame: int in range(200):
+		loot.step(0.016)
+	var due: int = floori(float(Time.get_ticks_msec() - started) / 100.0)
+	check(view.asked - asked <= due and loot.card_up(), "resting, the picture is picked again only as time passes: %d for %d" % [view.asked - asked, due])
+	var camera: Camera3D = app.get_viewport().get_camera_3d()
+	var changes: Dictionary[String, Callable] = {
+		"the picture's lift": func() -> void: camera.v_offset += 0.001,
+		"a short time": func() -> void: OS.delay_msec(120),
+	}
+	for name: String in changes:
+		loot.step(0.016)
+		asked = view.asked
+		changes[name].call()
+		loot.step(0.016)
+		check(view.asked > asked, "a change of %s picks again in the same frame" % name)
+	loot.open()
+	loot.step(0.016)
+	check(not loot.card_up(), "a dialog puts the card away in the same frame")
+	DialogStack.close_top(app.get_tree())
+	loot.step(0.016)
+	for icon: Node3D in view.icons():
+		icon.free()
+	asked = view.asked
+	loot.step(0.016)
+	check(view.asked > asked and not loot.card_up(), "a picture freed while kept is picked again, not used")
+

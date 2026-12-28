@@ -95,7 +95,7 @@ const PIECES: Dictionary = {
 	"altar_stone": {"pack": "graveyard", "file": "altar-stone", "width": 1.04, "height": 0.49},
 	"candles": {"pack": "graveyard", "file": "candle-multiple", "width": 0.27, "height": 0.20},
 	"lamp_post": {"pack": "graveyard", "file": "lightpost-single", "width": 0.47, "height": 1.27},
-	"lamp_post_elven": {"path": "res://assets/props/meshy-elven/Elven_Street_Lamp.glb", "width": 0.60, "height": 1.90, "base": -0.95},
+	"lamp_post_elven": {"path": "res://assets/props/meshy-elven/Elven_Street_Lamp.glb", "width": 0.60, "height": 1.90, "base": -0.95, "painted_light": false},
 	"boulder_tripo": {"path": "res://assets/props/tripo/Boulder_Tripo.glb", "width": 1.33, "height": 1.10},
 	"headstone_tripo": {"path": "res://assets/props/tripo/Headstone_Tripo.glb", "width": 0.57, "height": 0.90},
 	"crate_tripo": {"path": "res://assets/props/tripo/Crate_Tripo.glb", "width": 1.22, "height": 0.70},
@@ -141,12 +141,17 @@ const TREES: Dictionary = {
 	"tree_mirk": ["tree_mirk", "tree_mirk_b", "tree_ancient_c", "tree_mirk_c", "tree_ancient", "tree_mirk_d"],
 }
 
+const SHORT_REED: String = "tevy_sedge_tuft"
+const TALL_REED: String = "tevy_cattail_clump_sparse"
+const ORDINARY_REEDS: Array[String] = [SHORT_REED, TALL_REED]
+
 const UNDERGROWTH: Dictionary = {
 	"shrubs": ["plant", "bush", "bush_large", "bush_small", "bush_c", "bush_f"],
 	"flowering": ["bush_flowering", "plant", "bush_flowering", "bush"],
 	"brush": ["bush_dry", "bush_thorn", "plant", "bush_dry_b", "bush_small", "bush", "bush_large", "bush_c", "bush_f",
 		"bush_double"],
 	"ferns": ["fern", "reed"],
+	"reeds": ORDINARY_REEDS,
 	"tufts": ["grass", "grass_large", "grass_leafs"],
 	"stones": ["rock_small", "rock", "rock_flat", "grey_stone", "cobble_a", "rock_small_a", "pebble_f", "stones"],
 }
@@ -225,19 +230,29 @@ static func pool(name: String) -> Array[String]:
 	listed.assign(ROCK_POOLS.get(name, []))
 	return present(listed)
 
-static var _present: Dictionary[int, Array] = {}
+class Presence:
+	var mutex := Mutex.new()
+	var by_key: Dictionary[int, Array] = {}
+
+static var _present := Presence.new()
+
 static func present(pieces: Array[String]) -> Array[String]:
 	var key: int = pieces.hash()
-	if _present.has(key):
-		return _present[key]
+	_present.mutex.lock()
+	var cached: Variant = _present.by_key.get(key)
+	_present.mutex.unlock()
+	if cached is Array:
+		return cached
 	var found: Array[String] = []
 	for piece: String in pieces:
 		var path: String = path_of(piece)
 		if not path.is_empty() and ResourceLoader.exists(path):
 			found.append(piece)
 	found.make_read_only()
-	_present[key] = found
-	return found
+	_present.mutex.lock()
+	var kept: Array[String] = _present.by_key.get_or_add(key, found)
+	_present.mutex.unlock()
+	return kept
 
 static func pick(name: String, rng: RandomNumberGenerator, count: int) -> Array[String]:
 	var present: Array[String] = pool(name).duplicate()
@@ -367,6 +382,7 @@ const HEDGE_SHADES: Array[Color] = [
 ]
 
 const MESH_KEY: String = "nature|"
+const REDUCED_KEY: String = "nature_reduced|"
 const CROWN_KEY: String = "nature_crown|"
 const CLUMP_KEY: String = "nature_clump|"
 const MADE_KEY: String = "nature"
@@ -425,6 +441,7 @@ static func trial_models(named: Variant) -> Array:
 	return found
 
 const LOOK_KEYS: Dictionary = {"dead": "deep_dead", "young": "young", "young_fir": "young_fir"}
+const SAPLING: String = "tree_young"
 const CLASSIC_LOOKS: Dictionary = {"tree_dead": "dead", "tree_young": "young", "fir_small": "young_fir"}
 static func trial_looks() -> Dictionary:
 	var trial: Dictionary = tree_trial()
@@ -577,7 +594,19 @@ static func crown_between(shares: Dictionary, tree_scale: float) -> float:
 static func is_kit_tree(piece: String, light: bool = GraphicsWords.light()) -> bool:
 	return not PIECES.has(piece) and bool(entry_of(piece, light).get("tree", false))
 
+const HOLDER: StringName = &"held_entries"
+
 static func entry_of(piece: String, light: bool = GraphicsWords.light()) -> Dictionary:
+	var loop: MainLoop = Engine.get_main_loop()
+	var sides: Array = loop.call(HOLDER) if loop != null and loop.has_method(HOLDER) else []
+	if sides.is_empty():
+		return entry_read(piece, light)
+	var held: Dictionary = sides[1 if light else 0]
+	if not held.has(piece):
+		held[piece] = entry_read(piece, light)
+	return held[piece]
+
+static func entry_read(piece: String, light: bool) -> Dictionary:
 	var model: Dictionary = ModelSet.entry_in(piece, light)
 	return model if not model.is_empty() else PIECES[piece] if PIECES.has(piece) else ImportedPieces.row(piece)
 
@@ -623,6 +652,15 @@ static func radius_of(piece: String, light: bool = GraphicsWords.light()) -> flo
 
 static func base_of(piece: String, light: bool = GraphicsWords.light()) -> float:
 	return float(entry_of(piece, light).get("base", 0.0))
+
+static func drawn_height(piece: String, light: bool = GraphicsWords.light()) -> float:
+	return float(entry_of(piece, light).get("drawn", 0.0))
+
+static func ordinary_reed(tall: float, light: bool = GraphicsWords.light()) -> String:
+	return TALL_REED if tall >= (drawn_height(SHORT_REED, light) + drawn_height(TALL_REED, light)) * 0.5 else SHORT_REED
+
+static func rooted(piece: String, point: Vector3, scale_y: float, light: bool = GraphicsWords.light()) -> Vector3:
+	return point + Vector3.DOWN * (base_of(piece, light) * scale_y) if is_plant(piece, light) else point
 
 static func scale_for(piece: String, height: float, light: bool = GraphicsWords.light()) -> float:
 	var native: float = height_of(piece, light)

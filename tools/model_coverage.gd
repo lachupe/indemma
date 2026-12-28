@@ -404,7 +404,7 @@ func mob_section(rows: Array[Dictionary], mobs_out: String) -> PackedStringArray
 	lines.append("- **model**: a model of its own kind: the archetype's own pool, or a body a hand or a notable chose.")
 	lines.append("- **stand-in**: another kind's model, declared as a stand-in in the catalogue or the notable table (orcs for trolls, the wolf for bears).")
 	lines.append("- **townsfolk**: the neutral pool (Blacksmith, Hunter, Adventurer, Monk): a name that matches no archetype.")
-	lines.append("- **silhouette**: a plain shape from `assets/creatures/silhouettes`, with no clips.")
+	lines.append("- **silhouette**: a plain shape `Silhouettes` makes in code, with no clips.")
 	lines.append("- **none**: nothing to draw.")
 	lines.append("")
 	lines.append("| class | mobs.json | of them room lines | notables only | smobs | total |")

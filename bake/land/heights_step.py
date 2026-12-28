@@ -33,6 +33,7 @@ from bake.land.land_stage import land_stage  # noqa: E402
 from bake.land.read_stage import read_stage, settle_of  # noqa: E402
 from bake.land.solve_stage import solve_stage  # noqa: E402
 from bake.land.story import floor_shifts, stamped_floors  # noqa: E402
+from bake.room_rules import aloft_tree  # noqa: E402
 from bake.shared import keys, stage_clocks, story_cache  # noqa: E402
 from bake.shared import paths as store_paths
 from bake.shared.common import log  # noqa: E402
@@ -50,6 +51,7 @@ class Pass:
     settle: Any
     pass_name: str | None = None
     story_shifts: dict | None = None
+    initials: dict | None = None
     started: float = dataclasses.field(default_factory=time.time)
     stage_marks: list = dataclasses.field(default_factory=lambda: [("start", stage_clocks.note_mark("start") or time.monotonic())])
     recipe: Any = None
@@ -82,7 +84,6 @@ class Pass:
     width: Any = None
     rows: Any = None
     land_inputs: Any = None
-    area_reports: Any = None
     surface: Any = None
     rooms_height: Any = None
     ground_mume: Any = None
@@ -98,17 +99,17 @@ class Pass:
         stage_clocks.note_mark(name)
 
 
-def solved(args, objects, settle, pass_name, shifts):
+def solved(args, objects, settle, pass_name, shifts, initials=None):
     """The Pass after its stages: the heights and the coarse land of `pass_name`, allowing for `shifts`."""
-    one = Pass(args, objects, settle, pass_name, shifts)
+    one = Pass(args, objects, settle, pass_name, shifts, initials)
     for stage in STAGES:
         stage(one)
     return one
 
 
-def trial(args, objects, settle, pass_name, shifts):
+def trial(args, objects, settle, pass_name, shifts, initials):
     """A trial pass: {room: its floor minus its solved height}."""
-    one = solved(args, objects, settle, pass_name, shifts)
+    one = solved(args, objects, settle, pass_name, shifts, initials)
     off = sorted(set(one.story["storeys"]) & set(one.story["solved"]), key=int)
     if off:
         sys.exit("step 5h: rooms off storey 0 that the solve stood on the land, whose floors a trial pass cannot give: %s" % ", ".join(off[:12]))
@@ -117,7 +118,8 @@ def trial(args, objects, settle, pass_name, shifts):
     _fine, stamped, _overlaps, _report, extra, _surface = fine_stage(
         one.rooms, one.height, one.rooms_height, one.surface, water, one.in_spaces - house_rooms, one.spaces_source.get("realised", {}), one.box,
         one.texels, one.width, one.rows, float(one.heights.get("detail", 1.0)), settle, one.solve["flows"],
-        {"hand": False, "floors_only": True, "house_rooms": sorted(house_rooms), "land_rooms": map_spaces.land_kept(one.spaces_source)})
+        {"hand": False, "floors_only": True, "house_rooms": sorted(house_rooms), "land_rooms": map_spaces.land_kept(one.spaces_source),
+         "aloft": sorted(aloft_tree.found_aloft())})
     one.mark("floors")
     made = floor_shifts(one.story["solved"], stamped_floors(stamped, extra["fixed"]))
     log("  the story's shifts: %d rooms" % len(made))
@@ -138,9 +140,10 @@ def bake(args, objects):
     settle = settle_of(args.map)
     log("  land objects: %s" % land_compile.compile_into(args.map, objects, settle, map_spaces.FOUND_PATH))
     named = {"map": args.map, "arda": args.arda or store_paths.arda()}
+    initials = {}
     shifts = story_cache.kept_shifts(named, settle, landform_field.sums(objects), heights_pieces.TRIALS,
-                                     lambda name, before: trial(args, objects, settle, name, before), log)
-    last = solved(args, objects, settle, heights_pieces.REAL, shifts)
+                                     lambda name, before: trial(args, objects, settle, name, before, initials), log)
+    last = solved(args, objects, settle, heights_pieces.REAL, shifts, initials)
     report_lines(last)
     last.mark("report")
     heights_pieces.write_ground(args.out, last.ground_mume)

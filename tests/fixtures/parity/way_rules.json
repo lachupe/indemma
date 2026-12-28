@@ -1,0 +1,3785 @@
+{
+ "decks": [
+  {
+   "bridged": "span",
+   "deck": "span",
+   "direction": "down",
+   "far": "river",
+   "name": "bridge over river, asked from the deck",
+   "rid": "span",
+   "rooms": {
+    "river": {
+     "exits": {
+      "up": "span"
+     },
+     "terrain": "WATER"
+    },
+    "span": {
+     "exits": {
+      "down": "river"
+     },
+     "terrain": "FIELD"
+    }
+   },
+   "under": {
+    "river": [
+     "span",
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "bridged": "span",
+   "deck": "span",
+   "direction": "up",
+   "far": "span",
+   "name": "bridge over river, asked from the river",
+   "rid": "river",
+   "rooms": {
+    "river": {
+     "exits": {
+      "up": "span"
+     },
+     "terrain": "WATER"
+    },
+    "span": {
+     "exits": {
+      "down": "river"
+     },
+     "terrain": "FIELD"
+    }
+   },
+   "under": {
+    "river": [
+     "span",
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "bridged": "",
+   "deck": "pier",
+   "direction": "down",
+   "far": "sea",
+   "name": "pier over water, asked from the pier",
+   "rid": "pier",
+   "rooms": {
+    "pier": {
+     "exits": {
+      "down": "sea"
+     },
+     "terrain": "FIELD",
+     "waterfront": {
+      "kind": "pier",
+      "water_sides": [
+       "north"
+      ]
+     }
+    },
+    "sea": {
+     "exits": {
+      "up": "pier"
+     },
+     "terrain": "WATER"
+    }
+   },
+   "under": {}
+  },
+  {
+   "bridged": "",
+   "deck": "pier",
+   "direction": "up",
+   "far": "pier",
+   "name": "pier over water, asked from the water",
+   "rid": "sea",
+   "rooms": {
+    "pier": {
+     "exits": {
+      "down": "sea"
+     },
+     "terrain": "FIELD",
+     "waterfront": {
+      "kind": "pier",
+      "water_sides": [
+       "north"
+      ]
+     }
+    },
+    "sea": {
+     "exits": {
+      "up": "pier"
+     },
+     "terrain": "WATER"
+    }
+   },
+   "under": {}
+  },
+  {
+   "bridged": "",
+   "deck": "dock",
+   "direction": "down",
+   "far": "shoal",
+   "name": "dock on a road over shallow water",
+   "rid": "dock",
+   "rooms": {
+    "dock": {
+     "exits": {
+      "down": "shoal"
+     },
+     "terrain": "ROAD",
+     "waterfront": {
+      "kind": "dock",
+      "water_sides": [
+       "east"
+      ]
+     }
+    },
+    "shoal": {
+     "exits": {
+      "up": "dock"
+     },
+     "terrain": "SHALLOW"
+    }
+   },
+   "under": {}
+  },
+  {
+   "bridged": "",
+   "deck": "quay",
+   "direction": "down",
+   "far": "sea",
+   "name": "quay with planks over water",
+   "rid": "quay",
+   "rooms": {
+    "quay": {
+     "exits": {
+      "down": "sea"
+     },
+     "terrain": "FIELD",
+     "waterfront": {
+      "deck": "planks",
+      "kind": "quay",
+      "water_sides": [
+       "west"
+      ]
+     }
+    },
+    "sea": {
+     "exits": {
+      "up": "quay"
+     },
+     "terrain": "WATER"
+    }
+   },
+   "under": {}
+  },
+  {
+   "bridged": "",
+   "deck": "",
+   "direction": "down",
+   "far": "sea",
+   "name": "quay of stone is no deck",
+   "rid": "quay",
+   "rooms": {
+    "quay": {
+     "exits": {
+      "down": "sea"
+     },
+     "terrain": "FIELD",
+     "waterfront": {
+      "deck": "stone",
+      "kind": "quay",
+      "water_sides": [
+       "west"
+      ]
+     }
+    },
+    "sea": {
+     "exits": {
+      "up": "quay"
+     },
+     "terrain": "WATER"
+    }
+   },
+   "under": {}
+  },
+  {
+   "bridged": "",
+   "deck": "",
+   "direction": "down",
+   "far": "low",
+   "name": "plain land pair has no deck",
+   "rid": "high",
+   "rooms": {
+    "high": {
+     "exits": {
+      "down": "low"
+     },
+     "terrain": "FIELD"
+    },
+    "low": {
+     "exits": {
+      "up": "high"
+     },
+     "terrain": "FIELD"
+    }
+   },
+   "under": {}
+  },
+  {
+   "bridged": "",
+   "deck": "",
+   "direction": "down",
+   "far": "grass",
+   "name": "pier over land has no deck",
+   "rid": "pier",
+   "rooms": {
+    "grass": {
+     "exits": {
+      "up": "pier"
+     },
+     "terrain": "FIELD"
+    },
+    "pier": {
+     "exits": {
+      "down": "grass"
+     },
+     "terrain": "FIELD",
+     "waterfront": {
+      "kind": "pier",
+      "water_sides": [
+       "north"
+      ]
+     }
+    }
+   },
+   "under": {}
+  },
+  {
+   "bridged": "",
+   "deck": "",
+   "direction": "down",
+   "far": "sea",
+   "name": "water room without a front has no deck",
+   "rid": "bank",
+   "rooms": {
+    "bank": {
+     "exits": {
+      "down": "sea"
+     },
+     "terrain": "FIELD"
+    },
+    "sea": {
+     "exits": {
+      "up": "bank"
+     },
+     "terrain": "WATER"
+    }
+   },
+   "under": {}
+  },
+  {
+   "bridged": "",
+   "deck": "",
+   "direction": "down",
+   "far": "sea",
+   "name": "indoor pier is no deck",
+   "rid": "pier",
+   "rooms": {
+    "pier": {
+     "exits": {
+      "down": "sea"
+     },
+     "indoor": true,
+     "terrain": "FIELD",
+     "waterfront": {
+      "kind": "pier",
+      "water_sides": [
+       "north"
+      ]
+     }
+    },
+    "sea": {
+     "exits": {
+      "up": "pier"
+     },
+     "terrain": "WATER"
+    }
+   },
+   "under": {}
+  },
+  {
+   "bridged": "",
+   "deck": "",
+   "direction": "down",
+   "far": "sea",
+   "name": "a pier on water is no deck",
+   "rid": "pier",
+   "rooms": {
+    "pier": {
+     "exits": {
+      "down": "sea"
+     },
+     "terrain": "WATER",
+     "waterfront": {
+      "kind": "pier",
+      "water_sides": [
+       "north"
+      ]
+     }
+    },
+    "sea": {
+     "exits": {
+      "up": "pier"
+     },
+     "terrain": "WATER"
+    }
+   },
+   "under": {}
+  },
+  {
+   "bridged": "span",
+   "deck": "span",
+   "direction": "down",
+   "far": "river",
+   "name": "a bridge wins over a pier",
+   "rid": "span",
+   "rooms": {
+    "river": {
+     "exits": {
+      "up": "span"
+     },
+     "terrain": "WATER"
+    },
+    "span": {
+     "exits": {
+      "down": "river"
+     },
+     "terrain": "FIELD",
+     "waterfront": {
+      "kind": "pier",
+      "water_sides": [
+       "north"
+      ]
+     }
+    }
+   },
+   "under": {
+    "river": [
+     "span",
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "bridged": "",
+   "deck": "",
+   "direction": "down",
+   "far": "low",
+   "name": "a bridge over another room is not this pair",
+   "rid": "high",
+   "rooms": {
+    "high": {
+     "exits": {
+      "down": "low"
+     },
+     "terrain": "FIELD"
+    },
+    "low": {
+     "exits": {
+      "up": "high"
+     },
+     "terrain": "FIELD"
+    }
+   },
+   "under": {
+    "low": [
+     "elsewhere",
+     "a",
+     "b"
+    ]
+   }
+  }
+ ],
+ "ladders": [
+  {
+   "aside": 0.0,
+   "deck": "span",
+   "height": {
+    "args": [
+     7.0,
+     12.0,
+     0.0,
+     0.8
+    ],
+    "kind": "ramp_x"
+   },
+   "held": true,
+   "ladder": {
+    "deck": "span",
+    "foot": [
+     9.600000381469727,
+     0.4720001220703125,
+     -11.800000190734863
+    ],
+    "head": [
+     9.600000381469727,
+     4.0,
+     -11.800000190734863
+    ],
+    "out": [
+     -0.0,
+     0.0,
+     -1.0
+    ],
+    "pier": false
+   },
+   "level": 0.5,
+   "name": "a bridge to a bank past the water",
+   "rects": {
+    "river": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "side": 0,
+   "spans": true,
+   "stand": {
+    "river": 0.0,
+    "span": 4.0
+   },
+   "under": "river",
+   "water": true
+  },
+  {
+   "aside": -1.0,
+   "deck": "span",
+   "height": {
+    "args": [
+     7.0,
+     12.0,
+     0.0,
+     0.8
+    ],
+    "kind": "ramp_x"
+   },
+   "held": true,
+   "ladder": {
+    "deck": "span",
+    "foot": [
+     9.600000381469727,
+     0.4720001220703125,
+     -4.199999809265137
+    ],
+    "head": [
+     9.600000381469727,
+     4.0,
+     -4.199999809265137
+    ],
+    "out": [
+     0.0,
+     -0.0,
+     1.0
+    ],
+    "pier": false
+   },
+   "level": 0.5,
+   "name": "a bridge to a bank, hung on the other side",
+   "rects": {
+    "river": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "side": 0,
+   "spans": true,
+   "stand": {
+    "river": 0.0,
+    "span": 4.0
+   },
+   "under": "river",
+   "water": true
+  },
+  {
+   "aside": 0.0,
+   "deck": "span",
+   "height": {
+    "args": [
+     -3.0
+    ],
+    "kind": "flat"
+   },
+   "held": false,
+   "ladder": {
+    "deck": "span",
+    "foot": [
+     1.5999999046325684,
+     0.5,
+     -11.800000190734863
+    ],
+    "head": [
+     1.5999999046325684,
+     4.0,
+     -11.800000190734863
+    ],
+    "out": [
+     -0.0,
+     0.0,
+     -1.0
+    ],
+    "pier": true
+   },
+   "level": 0.5,
+   "name": "a bridge to open water",
+   "rects": {
+    "river": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "side": 0,
+   "spans": true,
+   "stand": {
+    "river": -3.0,
+    "span": 4.0
+   },
+   "under": "river",
+   "water": true
+  },
+  {
+   "aside": 0.0,
+   "deck": "span",
+   "height": {
+    "args": [
+     0.0
+    ],
+    "kind": "flat"
+   },
+   "held": true,
+   "ladder": {
+    "deck": "span",
+    "foot": [
+     1.5999999046325684,
+     0.0,
+     -11.800000190734863
+    ],
+    "head": [
+     1.5999999046325684,
+     4.0,
+     -11.800000190734863
+    ],
+    "out": [
+     -0.0,
+     0.0,
+     -1.0
+    ],
+    "pier": false
+   },
+   "level": null,
+   "name": "a bridge to a flat bank",
+   "rects": {
+    "river": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "side": 0,
+   "spans": true,
+   "stand": {
+    "river": 0.0,
+    "span": 4.0
+   },
+   "under": "river",
+   "water": false
+  },
+  {
+   "aside": 0.0,
+   "deck": "span",
+   "height": {
+    "args": [
+     6.0,
+     10.0,
+     3.0,
+     0.2
+    ],
+    "kind": "ramp_x"
+   },
+   "held": true,
+   "ladder": {
+    "deck": "span",
+    "foot": [
+     8.600000381469727,
+     1.4249999523162842,
+     -11.800000190734863
+    ],
+    "head": [
+     8.600000381469727,
+     4.0,
+     -11.800000190734863
+    ],
+    "out": [
+     -0.0,
+     0.0,
+     -1.0
+    ],
+    "pier": false
+   },
+   "level": null,
+   "name": "a bank past a high bank is the low one",
+   "rects": {
+    "river": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "side": 0,
+   "spans": true,
+   "stand": {
+    "river": 0.0,
+    "span": 4.0
+   },
+   "under": "river",
+   "water": false
+  },
+  {
+   "aside": 0.0,
+   "deck": "span",
+   "height": {
+    "args": [
+     3.0,
+     -0.1,
+     0.0
+    ],
+    "kind": "linear"
+   },
+   "held": true,
+   "ladder": {
+    "deck": "span",
+    "foot": [
+     14.100000381469727,
+     1.625,
+     -11.800000190734863
+    ],
+    "head": [
+     14.100000381469727,
+     4.0,
+     -11.800000190734863
+    ],
+    "out": [
+     -0.0,
+     0.0,
+     -1.0
+    ],
+    "pier": false
+   },
+   "level": null,
+   "name": "a high bank is the lowest of the banks",
+   "rects": {
+    "river": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "side": 0,
+   "spans": true,
+   "stand": {
+    "river": 0.0,
+    "span": 4.0
+   },
+   "under": "river",
+   "water": false
+  },
+  {
+   "aside": 0.0,
+   "deck": "span",
+   "height": {
+    "args": [
+     6.0,
+     2.0,
+     0.5
+    ],
+    "kind": "kink"
+   },
+   "held": true,
+   "ladder": {
+    "deck": "span",
+    "foot": [
+     6.099999904632568,
+     0.5,
+     -11.800000190734863
+    ],
+    "head": [
+     6.099999904632568,
+     4.0,
+     -11.800000190734863
+    ],
+    "out": [
+     -0.0,
+     0.0,
+     -1.0
+    ],
+    "pier": false
+   },
+   "level": null,
+   "name": "a steep bank is passed for a gentle one",
+   "rects": {
+    "river": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "side": 0,
+   "spans": true,
+   "stand": {
+    "river": 0.0,
+    "span": 4.0
+   },
+   "under": "river",
+   "water": false
+  },
+  {
+   "aside": 0.0,
+   "deck": "span",
+   "height": {
+    "args": [
+     -9.0,
+     2.0,
+     0.0
+    ],
+    "kind": "linear"
+   },
+   "held": true,
+   "ladder": {
+    "deck": "span",
+    "foot": [
+     1.5999999046325684,
+     -5.100000381469727,
+     -11.800000190734863
+    ],
+    "head": [
+     1.5999999046325684,
+     4.0,
+     -11.800000190734863
+    ],
+    "out": [
+     -0.0,
+     0.0,
+     -1.0
+    ],
+    "pier": false
+   },
+   "level": null,
+   "name": "a slope too steep everywhere falls to the lowest bank",
+   "rects": {
+    "river": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "side": 0,
+   "spans": true,
+   "stand": {
+    "river": 0.0,
+    "span": 4.0
+   },
+   "under": "river",
+   "water": false
+  },
+  {
+   "aside": 0.0,
+   "deck": "span",
+   "height": {
+    "args": [
+     4.5
+    ],
+    "kind": "flat"
+   },
+   "held": true,
+   "ladder": {},
+   "level": null,
+   "name": "a bank higher than the deck gives no ladder",
+   "rects": {
+    "river": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "side": 0,
+   "spans": true,
+   "stand": {
+    "river": 0.0,
+    "span": 4.0
+   },
+   "under": "river",
+   "water": false
+  },
+  {
+   "aside": 0.0,
+   "deck": "span",
+   "height": {
+    "args": [
+     3.5
+    ],
+    "kind": "flat"
+   },
+   "held": true,
+   "ladder": {},
+   "level": null,
+   "name": "a bank under a metre below the deck gives no ladder",
+   "rects": {
+    "river": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "side": 0,
+   "spans": true,
+   "stand": {
+    "river": 0.0,
+    "span": 4.0
+   },
+   "under": "river",
+   "water": false
+  },
+  {
+   "aside": 0.0,
+   "deck": "span",
+   "height": {
+    "args": [
+     -3.0
+    ],
+    "kind": "flat"
+   },
+   "held": false,
+   "ladder": {
+    "base": [
+     1.5999999046325684,
+     0.0,
+     -11.800000190734863
+    ],
+    "deck": "span",
+    "foot": [
+     1.5999999046325684,
+     0.5,
+     -11.800000190734863
+    ],
+    "head": [
+     1.5999999046325684,
+     1.0,
+     -11.800000190734863
+    ],
+    "out": [
+     -0.0,
+     0.0,
+     -1.0
+    ],
+    "pier": true
+   },
+   "level": 0.5,
+   "name": "a low pier hangs from a base",
+   "rects": {
+    "river": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "side": 0,
+   "spans": true,
+   "stand": {
+    "river": -3.0,
+    "span": 1.0
+   },
+   "under": "river",
+   "water": true
+  },
+  {
+   "aside": 0.0,
+   "deck": "span",
+   "height": {
+    "args": [
+     0.2
+    ],
+    "kind": "flat"
+   },
+   "held": false,
+   "ladder": {
+    "base": [
+     1.5999999046325684,
+     0.20000000298023224,
+     -11.800000190734863
+    ],
+    "deck": "span",
+    "foot": [
+     1.5999999046325684,
+     0.5,
+     -11.800000190734863
+    ],
+    "head": [
+     1.5999999046325684,
+     1.0,
+     -11.800000190734863
+    ],
+    "out": [
+     -0.0,
+     0.0,
+     -1.0
+    ],
+    "pier": true
+   },
+   "level": 0.5,
+   "name": "a low pier over a shallow bed rests the base on the bed",
+   "rects": {
+    "river": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "side": 0,
+   "spans": true,
+   "stand": {
+    "river": 0.2,
+    "span": 1.0
+   },
+   "under": "river",
+   "water": true
+  },
+  {
+   "aside": 0.0,
+   "deck": "span",
+   "height": {
+    "args": [
+     -3.0
+    ],
+    "kind": "flat"
+   },
+   "held": false,
+   "ladder": {
+    "deck": "span",
+    "foot": [
+     8.0,
+     0.5,
+     -16.299999237060547
+    ],
+    "head": [
+     8.0,
+     3.0,
+     -16.299999237060547
+    ],
+    "out": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "pier": true
+   },
+   "level": 0.5,
+   "name": "a pier end over water",
+   "rects": {
+    "river": [
+     1,
+     0,
+     1,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "side": 1,
+   "spans": false,
+   "stand": {
+    "river": -3.0,
+    "span": 3.0
+   },
+   "under": "river",
+   "water": true
+  },
+  {
+   "aside": 0.0,
+   "deck": "span",
+   "height": {
+    "args": [
+     -3.0
+    ],
+    "kind": "flat"
+   },
+   "held": false,
+   "ladder": {
+    "deck": "span",
+    "foot": [
+     -0.2999992370605469,
+     0.5,
+     -8.0
+    ],
+    "head": [
+     -0.2999992370605469,
+     3.0,
+     -8.0
+    ],
+    "out": [
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "pier": true
+   },
+   "level": 0.5,
+   "name": "a pier end on its long side",
+   "rects": {
+    "river": [
+     0,
+     0,
+     2,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     2,
+     1
+    ]
+   },
+   "side": 0,
+   "spans": false,
+   "stand": {
+    "river": -3.0,
+    "span": 3.0
+   },
+   "under": "river",
+   "water": true
+  },
+  {
+   "aside": 0.0,
+   "deck": "span",
+   "height": {
+    "args": [
+     -3.0
+    ],
+    "kind": "flat"
+   },
+   "held": false,
+   "ladder": {
+    "deck": "span",
+    "foot": [
+     16.0,
+     0.5,
+     -16.299999237060547
+    ],
+    "head": [
+     16.0,
+     3.0,
+     -16.299999237060547
+    ],
+    "out": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "pier": true
+   },
+   "level": 0.5,
+   "name": "a pier end on its short side",
+   "rects": {
+    "river": [
+     0,
+     0,
+     2,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     2,
+     1
+    ]
+   },
+   "side": 1,
+   "spans": false,
+   "stand": {
+    "river": -3.0,
+    "span": 3.0
+   },
+   "under": "river",
+   "water": true
+  },
+  {
+   "aside": 0.0,
+   "deck": "span",
+   "height": {
+    "args": [
+     0.0
+    ],
+    "kind": "flat"
+   },
+   "held": true,
+   "ladder": {
+    "deck": "span",
+    "foot": [
+     16.299999237060547,
+     0.0,
+     -8.0
+    ],
+    "head": [
+     16.299999237060547,
+     3.0,
+     -8.0
+    ],
+    "out": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pier": false
+   },
+   "level": null,
+   "name": "a pier end to a bank",
+   "rects": {
+    "river": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "side": 2,
+   "spans": false,
+   "stand": {
+    "river": 0.0,
+    "span": 3.0
+   },
+   "under": "river",
+   "water": false
+  },
+  {
+   "aside": 0.0,
+   "deck": "span",
+   "height": {
+    "args": [
+     -3.0
+    ],
+    "kind": "flat"
+   },
+   "held": false,
+   "ladder": {},
+   "level": 0.5,
+   "name": "a pier that runs out to no side",
+   "rects": {
+    "river": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "side": -1,
+   "spans": false,
+   "stand": {
+    "river": -3.0,
+    "span": 3.0
+   },
+   "under": "river",
+   "water": true
+  },
+  {
+   "aside": 0.0,
+   "deck": "span",
+   "height": {
+    "args": [
+     6.0,
+     3.0,
+     -3.0
+    ],
+    "kind": "step_x"
+   },
+   "held": true,
+   "ladder": {
+    "deck": "span",
+    "foot": [
+     6.599999904632568,
+     0.5,
+     -11.800000190734863
+    ],
+    "head": [
+     6.599999904632568,
+     4.0,
+     -11.800000190734863
+    ],
+    "out": [
+     -0.0,
+     0.0,
+     -1.0
+    ],
+    "pier": true
+   },
+   "level": 0.5,
+   "name": "a pier spot is taken before a high bank",
+   "rects": {
+    "river": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "side": 0,
+   "spans": true,
+   "stand": {
+    "river": 0.0,
+    "span": 4.0
+   },
+   "under": "river",
+   "water": true
+  },
+  {
+   "aside": 0.0,
+   "deck": "span",
+   "height": {
+    "args": [
+     -3.0
+    ],
+    "kind": "flat"
+   },
+   "held": false,
+   "ladder": {
+    "base": [
+     8.0,
+     0.0,
+     0.3000001907348633
+    ],
+    "deck": "span",
+    "foot": [
+     8.0,
+     0.5,
+     0.3000001907348633
+    ],
+    "head": [
+     8.0,
+     1.0,
+     0.3000001907348633
+    ],
+    "out": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "pier": true
+   },
+   "level": 0.5,
+   "name": "a low pier end hangs from a base",
+   "rects": {
+    "river": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "side": 3,
+   "spans": false,
+   "stand": {
+    "river": -3.0,
+    "span": 1.0
+   },
+   "under": "river",
+   "water": true
+  }
+ ],
+ "lean": [
+  {
+   "after": {
+    "up": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "placed_by": "ground",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "support": {
+      "kind": "hang",
+      "of": "the opening it hangs from"
+     },
+     "way": "rope"
+    }
+   },
+   "column": {},
+   "far": {},
+   "name": "a rope hangs from its opening",
+   "result": {
+    "up": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "placed_by": "ground",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "way": "rope"
+    }
+   }
+  },
+  {
+   "after": {
+    "down": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "placed_by": "ground",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "support": {
+      "kind": "hang",
+      "of": "the opening it hangs from"
+     },
+     "way": "rope_ladder"
+    }
+   },
+   "column": {},
+   "far": {
+    "down": "b"
+   },
+   "name": "a rope ladder hangs from its opening",
+   "result": {
+    "down": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "placed_by": "ground",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "way": "rope_ladder"
+    }
+   }
+  },
+  {
+   "after": {
+    "up": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "branch": "free",
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "ground",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "support": {
+      "kind": "none"
+     },
+     "way": "climb"
+    }
+   },
+   "column": {},
+   "far": {},
+   "name": "a climb with nothing to lean on stands free",
+   "result": {
+    "up": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "ground",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "way": "climb"
+    }
+   }
+  },
+  {
+   "after": {
+    "down": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "branch": "free",
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "ground",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "support": {
+      "kind": "none"
+     },
+     "way": "ladder"
+    }
+   },
+   "column": {},
+   "far": {
+    "down": "b"
+   },
+   "name": "a ladder with nothing to lean on stands free",
+   "result": {
+    "down": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "ground",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "way": "ladder"
+    }
+   }
+  },
+  {
+   "after": {
+    "down": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "linked",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "support": {
+      "column": true,
+      "kind": "face",
+      "side": "north"
+     },
+     "way": "ladder"
+    }
+   },
+   "column": {
+    "at": [
+     0.0,
+     0.0
+    ],
+    "facing": 0.0,
+    "size": [
+     0.6,
+     2.0
+    ],
+    "support": {
+     "kind": "face",
+     "side": "north"
+    },
+    "way": "ladder"
+   },
+   "far": {
+    "down": "b"
+   },
+   "name": "a linked climb shares the column's support",
+   "result": {
+    "down": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "linked",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "way": "ladder"
+    }
+   }
+  },
+  {
+   "after": {
+    "down": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "ground",
+     "shell_linked": true,
+     "size": [
+      0.6,
+      2.0
+     ],
+     "support": {
+      "column": true,
+      "kind": "face",
+      "side": "north"
+     },
+     "way": "ladder"
+    }
+   },
+   "column": {
+    "at": [
+     0.0,
+     0.0
+    ],
+    "facing": 0.0,
+    "size": [
+     0.6,
+     2.0
+    ],
+    "support": {
+     "kind": "face",
+     "side": "north"
+    },
+    "way": "ladder"
+   },
+   "far": {
+    "down": "b"
+   },
+   "name": "a shell's linked climb shares the column's support",
+   "result": {
+    "down": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "ground",
+     "shell_linked": true,
+     "size": [
+      0.6,
+      2.0
+     ],
+     "way": "ladder"
+    }
+   }
+  },
+  {
+   "after": {
+    "down": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "climbed": "ladder",
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "linked",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "way": "stairs"
+    }
+   },
+   "column": {
+    "at": [
+     0.0,
+     0.0
+    ],
+    "facing": 0.0,
+    "size": [
+     1.0,
+     2.0
+    ],
+    "way": "stairs"
+   },
+   "far": {
+    "down": "b"
+   },
+   "name": "a linked climb over a stairway is climbed by it",
+   "result": {
+    "down": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "linked",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "way": "ladder"
+    }
+   }
+  },
+  {
+   "after": {
+    "down": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "branch": "free",
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "linked",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "support": {
+      "kind": "none"
+     },
+     "way": "ladder"
+    }
+   },
+   "column": {},
+   "far": {
+    "down": "b"
+   },
+   "name": "a linked climb the column cannot hold stands free",
+   "result": {
+    "down": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "linked",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "way": "ladder"
+    }
+   }
+  },
+  {
+   "after": {
+    "down": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 180.0,
+     "fit_plate": true,
+     "joined": "post",
+     "placed_by": "well",
+     "size": [
+      1.399999976158142,
+      1.2999999523162842
+     ],
+     "support": {
+      "column": true,
+      "kind": "face",
+      "side": "north"
+     },
+     "way": "ladder"
+    },
+    "up": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "ground",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "support": {
+      "kind": "face",
+      "side": "north"
+     },
+     "way": "ladder"
+    }
+   },
+   "column": {},
+   "far": {
+    "down": "b"
+   },
+   "name": "a well's partner stands on the post",
+   "result": {
+    "down": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "fit_plate": true,
+     "joined": "post",
+     "placed_by": "well",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "way": "ladder"
+    },
+    "up": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "ground",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "support": {
+      "kind": "face",
+      "side": "north"
+     },
+     "way": "ladder"
+    }
+   }
+  },
+  {
+   "after": {
+    "up": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "ground",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "support": {
+      "kind": "hand"
+     },
+     "way": "ladder"
+    }
+   },
+   "column": {},
+   "far": {},
+   "name": "an anchor that leans already is left alone",
+   "result": {
+    "up": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "ground",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "support": {
+      "kind": "hand"
+     },
+     "way": "ladder"
+    }
+   }
+  },
+  {
+   "after": {
+    "up": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "ground",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "way": "stairs"
+    }
+   },
+   "column": {},
+   "far": {},
+   "name": "a way that is no climb is left alone",
+   "result": {
+    "up": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "ground",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "way": "stairs"
+    }
+   }
+  },
+  {
+   "after": {
+    "down": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "ground",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "support": {
+      "kind": "model",
+      "of": "the way's model"
+     },
+     "way": "ladder"
+    }
+   },
+   "column": {},
+   "far": {
+    "down": "b"
+   },
+   "modelled": [
+    "down"
+   ],
+   "name": "a modelled way stands on its model",
+   "result": {
+    "down": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "ground",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "way": "ladder"
+    }
+   }
+  },
+  {
+   "after": {
+    "up": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "hand",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "support": {
+      "kind": "hand"
+     },
+     "way": "ladder"
+    }
+   },
+   "column": {},
+   "far": {},
+   "name": "a hand's way with nothing behind it stands on the hand",
+   "result": {
+    "up": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "hand",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "way": "ladder"
+    }
+   }
+  },
+  {
+   "after": {
+    "up": {
+     "at": [
+      0.0,
+      6.5
+     ],
+     "facing": 180.0,
+     "fit_plate": true,
+     "placed_by": "hand",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "support": {
+      "at": [
+       0.0,
+       7.5
+      ],
+      "kind": "face",
+      "normal": [
+       0.0,
+       -1.0
+      ],
+      "side": "north"
+     },
+     "way": "ladder"
+    }
+   },
+   "column": {},
+   "far": {},
+   "name": "a hand's way leaning against its face stands on the face",
+   "result": {
+    "up": {
+     "at": [
+      0.0,
+      6.5
+     ],
+     "facing": 180.0,
+     "fit_plate": true,
+     "placed_by": "hand",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "way": "ladder"
+    }
+   },
+   "stub": {
+    "faces": [
+     false,
+     true,
+     false,
+     false
+    ]
+   }
+  },
+  {
+   "after": {
+    "up": {
+     "at": [
+      -6.85,
+      0.0
+     ],
+     "facing": 90.0,
+     "fit_plate": true,
+     "leaned": true,
+     "placed_by": "ground",
+     "size": [
+      1.4,
+      1.3
+     ],
+     "support": {
+      "at": [
+       -7.5,
+       0.0
+      ],
+      "kind": "face",
+      "normal": [
+       1.0,
+       0.0
+      ],
+      "side": "west"
+     },
+     "way": "ladder"
+    }
+   },
+   "column": {},
+   "far": {},
+   "name": "a climb at a face is moved against it",
+   "result": {
+    "up": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "ground",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "way": "ladder"
+    }
+   },
+   "stub": {
+    "faces": [
+     true,
+     false,
+     false,
+     false
+    ]
+   }
+  },
+  {
+   "after": {
+    "down": {
+     "at": [
+      6.85,
+      0.0
+     ],
+     "facing": 90.0,
+     "fit_plate": true,
+     "leaned": true,
+     "placed_by": "ground",
+     "size": [
+      1.4,
+      1.3
+     ],
+     "support": {
+      "at": [
+       7.5,
+       0.0
+      ],
+      "kind": "face",
+      "normal": [
+       -1.0,
+       0.0
+      ],
+      "side": "east"
+     },
+     "way": "ladder"
+    }
+   },
+   "column": {},
+   "far": {
+    "down": "b"
+   },
+   "name": "a climb at a face on the far side is moved against it",
+   "result": {
+    "down": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "ground",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "way": "ladder"
+    }
+   },
+   "stub": {
+    "faces": [
+     false,
+     false,
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "after": {
+    "up": {
+     "at": [
+      0.0,
+      6.5
+     ],
+     "facing": 180.0,
+     "fit_plate": true,
+     "placed_by": "ground",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "support": {
+      "at": [
+       0.0,
+       7.5
+      ],
+      "kind": "face",
+      "normal": [
+       0.0,
+       -1.0
+      ],
+      "side": "north"
+     },
+     "way": "ladder"
+    }
+   },
+   "column": {},
+   "far": {},
+   "name": "a climb already against a face stands on it",
+   "result": {
+    "up": {
+     "at": [
+      0.0,
+      6.5
+     ],
+     "facing": 180.0,
+     "fit_plate": true,
+     "placed_by": "ground",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "way": "ladder"
+    }
+   },
+   "stub": {
+    "faces": [
+     false,
+     true,
+     false,
+     false
+    ]
+   }
+  },
+  {
+   "after": {
+    "up": {
+     "at": [
+      0.0,
+      -6.85
+     ],
+     "branch": "free",
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "default",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "support": {
+      "kind": "none"
+     },
+     "way": "ladder"
+    }
+   },
+   "column": {},
+   "far": {},
+   "name": "a climb on the south face of a default way stands free",
+   "result": {
+    "up": {
+     "at": [
+      0.0,
+      -6.85
+     ],
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "default",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "way": "ladder"
+    }
+   },
+   "stub": {
+    "faces": [
+     false,
+     false,
+     false,
+     true
+    ]
+   }
+  },
+  {
+   "after": {
+    "up": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "ground",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "support": {
+      "kind": "tree",
+      "of": "the tree the room stands up in"
+     },
+     "way": "ladder"
+    }
+   },
+   "column": {},
+   "far": {},
+   "name": "a climb in a tree stands on the tree",
+   "result": {
+    "up": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "ground",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "way": "ladder"
+    }
+   },
+   "stub": {
+    "aloft": true
+   }
+  },
+  {
+   "after": {
+    "down": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "ground",
+     "plate_fit": "support",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "support": {
+      "kind": "tree",
+      "of": "the tree the room stands up in"
+     },
+     "way": "ladder"
+    }
+   },
+   "column": {},
+   "far": {
+    "down": "b"
+   },
+   "name": "a refit plate on a tree's climb marks it supported",
+   "result": {
+    "down": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "ground",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "way": "ladder"
+    }
+   },
+   "stub": {
+    "aloft": true,
+    "refit": {
+     "at": [
+      3.0,
+      3.0
+     ]
+    }
+   }
+  },
+  {
+   "after": {
+    "down": {
+     "at": [
+      -6.85,
+      0.0
+     ],
+     "facing": 270.0,
+     "fit_plate": true,
+     "leaned": true,
+     "placed_by": "ground",
+     "size": [
+      1.4,
+      1.3
+     ],
+     "support": {
+      "at": [
+       -7.5,
+       0.0
+      ],
+      "kind": "face",
+      "normal": [
+       1.0,
+       0.0
+      ],
+      "side": "west"
+     },
+     "way": "climb"
+    }
+   },
+   "column": {},
+   "far": {
+    "down": "b"
+   },
+   "name": "a climb refit on a plate while moved against a face",
+   "result": {
+    "down": {
+     "at": [
+      1.0,
+      2.0
+     ],
+     "facing": 0.0,
+     "fit_plate": true,
+     "placed_by": "ground",
+     "size": [
+      0.6,
+      2.0
+     ],
+     "way": "ladder"
+    }
+   },
+   "stub": {
+    "faces": [
+     true,
+     false,
+     false,
+     false
+    ],
+    "refit": {
+     "way": "climb"
+    }
+   }
+  }
+ ],
+ "run_out": [
+  {
+   "name": "one water side",
+   "point": null,
+   "side": 1,
+   "water_sides": [
+    "north"
+   ]
+  },
+  {
+   "name": "opposite of a land side",
+   "point": null,
+   "side": 2,
+   "water_sides": [
+    "east",
+    "north"
+   ]
+  },
+  {
+   "name": "first water side when all are water",
+   "point": null,
+   "side": 0,
+   "water_sides": [
+    "west",
+    "north",
+    "east",
+    "south"
+   ]
+  },
+  {
+   "name": "nearest water side to the point",
+   "point": [
+    3.0,
+    0.0
+   ],
+   "side": 2,
+   "water_sides": [
+    "west",
+    "east"
+   ]
+  },
+  {
+   "name": "nearest water side, other way",
+   "point": [
+    -3.0,
+    0.0
+   ],
+   "side": 0,
+   "water_sides": [
+    "west",
+    "east"
+   ]
+  },
+  {
+   "name": "no water side",
+   "point": null,
+   "side": -1,
+   "water_sides": []
+  },
+  {
+   "name": "no water side with a point",
+   "point": [
+    1.0,
+    1.0
+   ],
+   "side": -1,
+   "water_sides": []
+  }
+ ],
+ "stand_free": [
+  {
+   "anchor": {
+    "at": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "facing": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "fit_plate": true,
+    "placed_by": "ground",
+    "size": [
+     0.6,
+     2.0
+    ],
+    "way": "climb"
+   },
+   "free": {
+    "at": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "branch": "free",
+    "facing": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "fit_plate": true,
+    "placed_by": "ground",
+    "size": [
+     0.6,
+     2.0
+    ],
+    "support": {
+     "kind": "none"
+    },
+    "way": "climb"
+   },
+   "name": "free climb"
+  },
+  {
+   "anchor": {
+    "at": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "facing": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "fit_plate": true,
+    "placed_by": "ground",
+    "size": [
+     0.6,
+     2.0
+    ],
+    "way": "ladder"
+   },
+   "free": {
+    "at": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "branch": "free",
+    "facing": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "fit_plate": true,
+    "placed_by": "ground",
+    "size": [
+     0.6,
+     2.0
+    ],
+    "support": {
+     "kind": "none"
+    },
+    "way": "ladder"
+   },
+   "name": "free ladder"
+  },
+  {
+   "anchor": {
+    "at": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "facing": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "fit_plate": true,
+    "placed_by": "linked",
+    "size": [
+     0.6,
+     2.0
+    ],
+    "way": "climb"
+   },
+   "free": {
+    "at": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "branch": "free",
+    "facing": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "fit_plate": true,
+    "placed_by": "linked",
+    "size": [
+     0.6,
+     2.0
+    ],
+    "support": {
+     "kind": "none"
+    },
+    "way": "climb"
+   },
+   "name": "linked partner"
+  },
+  {
+   "anchor": {
+    "at": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "facing": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "fit_plate": true,
+    "placed_by": "well",
+    "size": [
+     0.6,
+     2.0
+    ],
+    "way": "ladder"
+   },
+   "free": {
+    "at": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "branch": "free",
+    "facing": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "fit_plate": true,
+    "placed_by": "well",
+    "size": [
+     0.6,
+     2.0
+    ],
+    "support": {
+     "kind": "none"
+    },
+    "way": "ladder"
+   },
+   "name": "well partner"
+  },
+  {
+   "anchor": {
+    "at": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "facing": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "fit_plate": true,
+    "placed_by": "shell_linked",
+    "size": [
+     0.6,
+     2.0
+    ],
+    "way": "climb"
+   },
+   "free": {
+    "at": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "branch": "free",
+    "facing": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "fit_plate": true,
+    "placed_by": "shell_linked",
+    "size": [
+     0.6,
+     2.0
+    ],
+    "support": {
+     "kind": "none"
+    },
+    "way": "climb"
+   },
+   "name": "shell partner"
+  },
+  {
+   "anchor": {
+    "at": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "branch": "free",
+    "facing": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "fit_plate": true,
+    "placed_by": "ground",
+    "size": [
+     0.6,
+     2.0
+    ],
+    "support": {
+     "kind": "none"
+    },
+    "way": "ladder"
+   },
+   "free": {
+    "at": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "branch": "free",
+    "facing": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "fit_plate": true,
+    "placed_by": "ground",
+    "size": [
+     0.6,
+     2.0
+    ],
+    "support": {
+     "kind": "none"
+    },
+    "way": "ladder"
+   },
+   "name": "an anchor that already stood free"
+  }
+ ],
+ "supports": [
+  {
+   "deck": "span",
+   "level": 0.5,
+   "name": "the support line of: a bridge to a bank past the water",
+   "rects": {
+    "river": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "rid": "river",
+   "stand": {
+    "river": 0.0,
+    "span": 4.0
+   },
+   "support": {
+    "at": [
+     1.6,
+     3.8
+    ],
+    "deck": [
+     8.0,
+     8.0
+    ],
+    "kind": "deck",
+    "line": [
+     [
+      9.6,
+      11.8,
+      4.0
+     ],
+     [
+      9.6,
+      11.8,
+      0.47
+     ]
+    ],
+    "normal": [
+     0.0,
+     1.0
+    ],
+    "pier": false
+   },
+   "under": "river",
+   "water": true,
+   "way": {
+    "a": [
+     9.600000381469727,
+     4.0,
+     -11.800000190734863
+    ],
+    "b": [
+     9.600000381469727,
+     0.4720001220703125,
+     -11.800000190734863
+    ],
+    "deck_ladder": {
+     "deck": "span",
+     "foot": [
+      9.600000381469727,
+      0.4720001220703125,
+      -11.800000190734863
+     ],
+     "head": [
+      9.600000381469727,
+      4.0,
+      -11.800000190734863
+     ],
+     "out": [
+      -0.0,
+      0.0,
+      -1.0
+     ],
+     "pier": false
+    },
+    "piece": "deck"
+   }
+  },
+  {
+   "deck": "span",
+   "level": 0.5,
+   "name": "the support line of: a bridge to a bank, hung on the other side",
+   "rects": {
+    "river": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "rid": "river",
+   "stand": {
+    "river": 0.0,
+    "span": 4.0
+   },
+   "support": {
+    "at": [
+     1.6,
+     -3.8
+    ],
+    "deck": [
+     8.0,
+     8.0
+    ],
+    "kind": "deck",
+    "line": [
+     [
+      9.6,
+      4.2,
+      4.0
+     ],
+     [
+      9.6,
+      4.2,
+      0.47
+     ]
+    ],
+    "normal": [
+     0.0,
+     -1.0
+    ],
+    "pier": false
+   },
+   "under": "river",
+   "water": true,
+   "way": {
+    "a": [
+     9.600000381469727,
+     4.0,
+     -4.199999809265137
+    ],
+    "b": [
+     9.600000381469727,
+     0.4720001220703125,
+     -4.199999809265137
+    ],
+    "deck_ladder": {
+     "deck": "span",
+     "foot": [
+      9.600000381469727,
+      0.4720001220703125,
+      -4.199999809265137
+     ],
+     "head": [
+      9.600000381469727,
+      4.0,
+      -4.199999809265137
+     ],
+     "out": [
+      0.0,
+      -0.0,
+      1.0
+     ],
+     "pier": false
+    },
+    "piece": "deck"
+   }
+  },
+  {
+   "deck": "span",
+   "level": 0.5,
+   "name": "the support line of: a bridge to open water",
+   "rects": {
+    "river": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "rid": "river",
+   "stand": {
+    "river": -3.0,
+    "span": 4.0
+   },
+   "support": {
+    "at": [
+     -6.4,
+     3.8
+    ],
+    "deck": [
+     8.0,
+     8.0
+    ],
+    "kind": "deck",
+    "line": [
+     [
+      1.6,
+      11.8,
+      4.0
+     ],
+     [
+      1.6,
+      11.8,
+      0.5
+     ]
+    ],
+    "normal": [
+     0.0,
+     1.0
+    ],
+    "pier": true
+   },
+   "under": "river",
+   "water": true,
+   "way": {
+    "a": [
+     1.5999999046325684,
+     4.0,
+     -11.800000190734863
+    ],
+    "b": [
+     1.5999999046325684,
+     0.5,
+     -11.800000190734863
+    ],
+    "deck_ladder": {
+     "deck": "span",
+     "foot": [
+      1.5999999046325684,
+      0.5,
+      -11.800000190734863
+     ],
+     "head": [
+      1.5999999046325684,
+      4.0,
+      -11.800000190734863
+     ],
+     "out": [
+      -0.0,
+      0.0,
+      -1.0
+     ],
+     "pier": true
+    },
+    "piece": "deck"
+   }
+  },
+  {
+   "deck": "span",
+   "level": 0.5,
+   "name": "the support line of: a bridge to a flat bank",
+   "rects": {
+    "river": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "rid": "river",
+   "stand": {
+    "river": 0.0,
+    "span": 4.0
+   },
+   "support": {
+    "at": [
+     -6.4,
+     3.8
+    ],
+    "deck": [
+     8.0,
+     8.0
+    ],
+    "kind": "deck",
+    "line": [
+     [
+      1.6,
+      11.8,
+      4.0
+     ],
+     [
+      1.6,
+      11.8,
+      0.0
+     ]
+    ],
+    "normal": [
+     0.0,
+     1.0
+    ],
+    "pier": false
+   },
+   "under": "river",
+   "water": true,
+   "way": {
+    "a": [
+     1.5999999046325684,
+     4.0,
+     -11.800000190734863
+    ],
+    "b": [
+     1.5999999046325684,
+     0.0,
+     -11.800000190734863
+    ],
+    "deck_ladder": {
+     "deck": "span",
+     "foot": [
+      1.5999999046325684,
+      0.0,
+      -11.800000190734863
+     ],
+     "head": [
+      1.5999999046325684,
+      4.0,
+      -11.800000190734863
+     ],
+     "out": [
+      -0.0,
+      0.0,
+      -1.0
+     ],
+     "pier": false
+    },
+    "piece": "deck"
+   }
+  },
+  {
+   "deck": "span",
+   "level": 0.5,
+   "name": "the support line of: a bank past a high bank is the low one",
+   "rects": {
+    "river": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "rid": "river",
+   "stand": {
+    "river": 0.0,
+    "span": 4.0
+   },
+   "support": {
+    "at": [
+     0.6,
+     3.8
+    ],
+    "deck": [
+     8.0,
+     8.0
+    ],
+    "kind": "deck",
+    "line": [
+     [
+      8.6,
+      11.8,
+      4.0
+     ],
+     [
+      8.6,
+      11.8,
+      1.42
+     ]
+    ],
+    "normal": [
+     0.0,
+     1.0
+    ],
+    "pier": false
+   },
+   "under": "river",
+   "water": true,
+   "way": {
+    "a": [
+     8.600000381469727,
+     4.0,
+     -11.800000190734863
+    ],
+    "b": [
+     8.600000381469727,
+     1.4249999523162842,
+     -11.800000190734863
+    ],
+    "deck_ladder": {
+     "deck": "span",
+     "foot": [
+      8.600000381469727,
+      1.4249999523162842,
+      -11.800000190734863
+     ],
+     "head": [
+      8.600000381469727,
+      4.0,
+      -11.800000190734863
+     ],
+     "out": [
+      -0.0,
+      0.0,
+      -1.0
+     ],
+     "pier": false
+    },
+    "piece": "deck"
+   }
+  },
+  {
+   "deck": "span",
+   "level": 0.5,
+   "name": "the support line of: a high bank is the lowest of the banks",
+   "rects": {
+    "river": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "rid": "river",
+   "stand": {
+    "river": 0.0,
+    "span": 4.0
+   },
+   "support": {
+    "at": [
+     6.1,
+     3.8
+    ],
+    "deck": [
+     8.0,
+     8.0
+    ],
+    "kind": "deck",
+    "line": [
+     [
+      14.1,
+      11.8,
+      4.0
+     ],
+     [
+      14.1,
+      11.8,
+      1.63
+     ]
+    ],
+    "normal": [
+     0.0,
+     1.0
+    ],
+    "pier": false
+   },
+   "under": "river",
+   "water": true,
+   "way": {
+    "a": [
+     14.100000381469727,
+     4.0,
+     -11.800000190734863
+    ],
+    "b": [
+     14.100000381469727,
+     1.625,
+     -11.800000190734863
+    ],
+    "deck_ladder": {
+     "deck": "span",
+     "foot": [
+      14.100000381469727,
+      1.625,
+      -11.800000190734863
+     ],
+     "head": [
+      14.100000381469727,
+      4.0,
+      -11.800000190734863
+     ],
+     "out": [
+      -0.0,
+      0.0,
+      -1.0
+     ],
+     "pier": false
+    },
+    "piece": "deck"
+   }
+  },
+  {
+   "deck": "span",
+   "level": 0.5,
+   "name": "the support line of: a steep bank is passed for a gentle one",
+   "rects": {
+    "river": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "rid": "river",
+   "stand": {
+    "river": 0.0,
+    "span": 4.0
+   },
+   "support": {
+    "at": [
+     -1.9,
+     3.8
+    ],
+    "deck": [
+     8.0,
+     8.0
+    ],
+    "kind": "deck",
+    "line": [
+     [
+      6.1,
+      11.8,
+      4.0
+     ],
+     [
+      6.1,
+      11.8,
+      0.5
+     ]
+    ],
+    "normal": [
+     0.0,
+     1.0
+    ],
+    "pier": false
+   },
+   "under": "river",
+   "water": true,
+   "way": {
+    "a": [
+     6.099999904632568,
+     4.0,
+     -11.800000190734863
+    ],
+    "b": [
+     6.099999904632568,
+     0.5,
+     -11.800000190734863
+    ],
+    "deck_ladder": {
+     "deck": "span",
+     "foot": [
+      6.099999904632568,
+      0.5,
+      -11.800000190734863
+     ],
+     "head": [
+      6.099999904632568,
+      4.0,
+      -11.800000190734863
+     ],
+     "out": [
+      -0.0,
+      0.0,
+      -1.0
+     ],
+     "pier": false
+    },
+    "piece": "deck"
+   }
+  },
+  {
+   "deck": "span",
+   "level": 0.5,
+   "name": "the support line of: a slope too steep everywhere falls to the lowest bank",
+   "rects": {
+    "river": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "rid": "river",
+   "stand": {
+    "river": 0.0,
+    "span": 4.0
+   },
+   "support": {
+    "at": [
+     -6.4,
+     3.8
+    ],
+    "deck": [
+     8.0,
+     8.0
+    ],
+    "kind": "deck",
+    "line": [
+     [
+      1.6,
+      11.8,
+      4.0
+     ],
+     [
+      1.6,
+      11.8,
+      -5.1
+     ]
+    ],
+    "normal": [
+     0.0,
+     1.0
+    ],
+    "pier": false
+   },
+   "under": "river",
+   "water": true,
+   "way": {
+    "a": [
+     1.5999999046325684,
+     4.0,
+     -11.800000190734863
+    ],
+    "b": [
+     1.5999999046325684,
+     -5.100000381469727,
+     -11.800000190734863
+    ],
+    "deck_ladder": {
+     "deck": "span",
+     "foot": [
+      1.5999999046325684,
+      -5.100000381469727,
+      -11.800000190734863
+     ],
+     "head": [
+      1.5999999046325684,
+      4.0,
+      -11.800000190734863
+     ],
+     "out": [
+      -0.0,
+      0.0,
+      -1.0
+     ],
+     "pier": false
+    },
+    "piece": "deck"
+   }
+  },
+  {
+   "deck": "span",
+   "level": 0.5,
+   "name": "the support line of: a low pier hangs from a base",
+   "rects": {
+    "river": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "rid": "river",
+   "stand": {
+    "river": -3.0,
+    "span": 1.0
+   },
+   "support": {
+    "at": [
+     -6.4,
+     3.8
+    ],
+    "deck": [
+     8.0,
+     8.0
+    ],
+    "kind": "deck",
+    "line": [
+     [
+      1.6,
+      11.8,
+      1.0
+     ],
+     [
+      1.6,
+      11.8,
+      0.0
+     ]
+    ],
+    "normal": [
+     0.0,
+     1.0
+    ],
+    "pier": true
+   },
+   "under": "river",
+   "water": true,
+   "way": {
+    "a": [
+     1.5999999046325684,
+     1.0,
+     -11.800000190734863
+    ],
+    "b": [
+     1.5999999046325684,
+     0.5,
+     -11.800000190734863
+    ],
+    "deck_ladder": {
+     "base": [
+      1.5999999046325684,
+      0.0,
+      -11.800000190734863
+     ],
+     "deck": "span",
+     "foot": [
+      1.5999999046325684,
+      0.5,
+      -11.800000190734863
+     ],
+     "head": [
+      1.5999999046325684,
+      1.0,
+      -11.800000190734863
+     ],
+     "out": [
+      -0.0,
+      0.0,
+      -1.0
+     ],
+     "pier": true
+    },
+    "piece": "deck"
+   }
+  },
+  {
+   "deck": "span",
+   "level": 0.5,
+   "name": "the support line of: a low pier over a shallow bed rests the base on the bed",
+   "rects": {
+    "river": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "rid": "river",
+   "stand": {
+    "river": 0.2,
+    "span": 1.0
+   },
+   "support": {
+    "at": [
+     -6.4,
+     3.8
+    ],
+    "deck": [
+     8.0,
+     8.0
+    ],
+    "kind": "deck",
+    "line": [
+     [
+      1.6,
+      11.8,
+      1.0
+     ],
+     [
+      1.6,
+      11.8,
+      0.2
+     ]
+    ],
+    "normal": [
+     0.0,
+     1.0
+    ],
+    "pier": true
+   },
+   "under": "river",
+   "water": true,
+   "way": {
+    "a": [
+     1.5999999046325684,
+     1.0,
+     -11.800000190734863
+    ],
+    "b": [
+     1.5999999046325684,
+     0.5,
+     -11.800000190734863
+    ],
+    "deck_ladder": {
+     "base": [
+      1.5999999046325684,
+      0.20000000298023224,
+      -11.800000190734863
+     ],
+     "deck": "span",
+     "foot": [
+      1.5999999046325684,
+      0.5,
+      -11.800000190734863
+     ],
+     "head": [
+      1.5999999046325684,
+      1.0,
+      -11.800000190734863
+     ],
+     "out": [
+      -0.0,
+      0.0,
+      -1.0
+     ],
+     "pier": true
+    },
+    "piece": "deck"
+   }
+  },
+  {
+   "deck": "span",
+   "level": 0.5,
+   "name": "the support line of: a pier spot is taken before a high bank",
+   "rects": {
+    "river": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "span": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "rid": "river",
+   "stand": {
+    "river": 0.0,
+    "span": 4.0
+   },
+   "support": {
+    "at": [
+     -1.4,
+     3.8
+    ],
+    "deck": [
+     8.0,
+     8.0
+    ],
+    "kind": "deck",
+    "line": [
+     [
+      6.6,
+      11.8,
+      4.0
+     ],
+     [
+      6.6,
+      11.8,
+      0.5
+     ]
+    ],
+    "normal": [
+     0.0,
+     1.0
+    ],
+    "pier": true
+   },
+   "under": "river",
+   "water": true,
+   "way": {
+    "a": [
+     6.599999904632568,
+     4.0,
+     -11.800000190734863
+    ],
+    "b": [
+     6.599999904632568,
+     0.5,
+     -11.800000190734863
+    ],
+    "deck_ladder": {
+     "deck": "span",
+     "foot": [
+      6.599999904632568,
+      0.5,
+      -11.800000190734863
+     ],
+     "head": [
+      6.599999904632568,
+      4.0,
+      -11.800000190734863
+     ],
+     "out": [
+      -0.0,
+      0.0,
+      -1.0
+     ],
+     "pier": true
+    },
+    "piece": "deck"
+   }
+  }
+ ]
+}

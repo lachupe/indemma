@@ -95,6 +95,108 @@ func last_request() -> Dictionary:
 	var found: Array[Dictionary] = requests()
 	return found[-1] if not found.is_empty() else {}
 
+func check_dialog_boundaries() -> void:
+	finish("stopped")
+	var original: QuietRead = trade.reads
+	var clock := SessionClock.frozen_at(100000.0)
+	trade.reads = QuietRead.new()
+	trade.reads.clock = clock.seconds
+	trade.reads.quiet = 5
+	feed("MMapper.Session.State", {"role": "driving", "trade": 1, "quiet": 5})
+	for action: String in ["shop.list", "shop.pieces", "shop.value", "guild.list", "inn.offer", "char.trophies"]:
+		clock.advance(6.0)
+		var id: String = trade.request(action)
+		check(not trade.reads.can_bracket(), "no second pair immediately after " + action)
+		check(not id.is_empty() and last_request().get("bracket") == true, "bounded read: " + action)
+		finish("done", {"processed": true, "complete": false})
+		check(not trade.busy() and trade.operation(id).get("status") == "failed", "incomplete is not success: " + action)
+	clock.advance(6.0)
+	trade.request("guild.list")
+	for kind: String in ["skills", "spells"]:
+		feed("MMapper.Guild.Teacher", {"teacher": "A scout", "kind": kind, "rows": [{"name": kind}]})
+	check(not trade.teachers.has("A scout"), "both tables wait for the same closing marker")
+	finish("done", {"processed": true, "complete": true})
+	check(trade.teachers.get("A scout", {}).get("rows", []).size() == 2, "one marked guild reply can contain two tables")
+	for outcome: String in ["partial", "timeout", "confirmed"]:
+		clock.advance(6.0)
+		trade.request("shop.pieces", {"number": 921})
+		feed("MMapper.Shop.List", {"number": 921, "pieces": [{"number": 922}], "complete": outcome != "partial"})
+		check(not trade.pieces.has(921), "a piece cannot be bought before the closing marker")
+		if outcome == "timeout":
+			finish("failed")
+		else:
+			finish("done", {"processed": true, "complete": true})
+		check(trade.pieces.has(921) == (outcome == "confirmed"), "only a complete confirmed lot is selectable: " + outcome)
+	for action: String in ["shop.buy", "shop.sell", "shop.mend", "shop.resize", "guild.practise", "inn.rent", "inn.retire"]:
+		var id: String = trade.request(action, {"number": 1, "bracket": true})
+		check(not id.is_empty() and not last_request().has("bracket"), "no markers on " + action)
+		finish("refused")
+	feed("MMapper.Session.State", {"role": "driving", "trade": 1, "quiet": 4})
+	trade.request("shop.list")
+	check(not last_request().has("bracket"), "no marker extension on an older trade connection")
+	finish()
+
+	trade.reads.free()
+	trade.reads = original
+
+func check_guild_room_change() -> void:
+	var guild: Variant = feature.guild
+	feed("MMapper.Map.Position", {"serverId": 1001})
+	feature.open_guild("Erestor")
+	feed("MMapper.Guild.Teacher", TEACHER)
+	finish()
+	check(guild.title.text == "Erestor teaches spells" and guild.row_controls.size() == 3,
+		"room 1 shows Erestor's table: %s (%d)" % [guild.title.text, guild.row_controls.size()])
+	feed("MMapper.Map.Position", {"serverId": 1002})
+	check(not guild.visible and trade.teachers.is_empty() and trade.last_teacher.is_empty(),
+		"leaving the room clears stale teachers")
+	feature.open_guild("Glorfindel")
+	check(guild.title.text == "Glorfindel" and guild.row_controls.is_empty() and guild.empty_note != null
+		and guild.empty_note.text == "Asking the teacher…",
+		"new teacher in room 2 asks without showing old rows: %s / %s" % [guild.title.text, guild.empty_note.text if guild.empty_note != null else ""])
+	finish("done")
+	check(guild.title.text == "Glorfindel" and guild.row_controls.is_empty() and guild.empty_note != null
+		and guild.empty_note.text == "No teacher answered here",
+		"new teacher giving no table shows empty state: %s / %s" % [guild.title.text, guild.empty_note.text if guild.empty_note != null else ""])
+	feature.close(guild)
+	feature.open_guild("a tall elven warrior")
+	feed("MMapper.Guild.Teacher", {"teacher": "Glorfindel", "kind": "skills", "sessionsLeft": 5, "rows": [
+		{"name": "Slash", "used": 1, "most": 5, "knowledgePct": 20, "difficulty": "Easy", "advice": "Easy to improve"},
+		{"name": "Parry", "used": 0, "most": 5, "knowledgePct": 0, "difficulty": "Normal", "advice": "Learn it or not, your choice"},
+	]})
+	finish("done")
+	check(guild.teacher == "Glorfindel" and guild.title.text == "Glorfindel teaches skills"
+		and guild.row_controls.size() == 2 and guild.empty_note == null,
+		"keeper description differing from teacher name shows table: %s / %s (%d)" % [guild.teacher, guild.title.text, guild.row_controls.size()])
+	feature.close(guild)
+
+func check_ended_requests() -> void:
+	var guild: Variant = feature.guild
+	for ending: Array in [["done", {}, "No teacher answered here"], ["failed", {"reason": "no reply"}, "No teacher's table came · no reply"]]:
+		trade.teachers.clear()
+		feature.open_guild("Erestor")
+		check(guild.empty_note.text == "Asking the teacher…", "while asking: %s" % guild.empty_note.text)
+		finish(ending[0], ending[1])
+		check(guild.empty_note.text == ending[2], "the table's request %s: %s" % [ending[0], guild.empty_note.text])
+		feature.close(guild)
+	for ending: Array in [["done", {}, "The keeper gave no list"], ["failed", {"reason": "no reply"}, "No list from the keeper · no reply"]]:
+		trade.reset_shop()
+		feature.open_shop("Angdil")
+		check(feature.shop.empty_line.text == "Asking the keeper…", "while asking: %s" % feature.shop.empty_line.text)
+		finish(ending[0], ending[1])
+		check(feature.shop.empty_line.text == ending[2], "the list's request %s: %s" % [ending[0], feature.shop.empty_line.text])
+		feature.close(feature.shop)
+	feature.open_shop("Angdil")
+	feed("MMapper.Shop.List", LIST)
+	finish()
+	var item: TreeItem = feature.shop.stock_item(470)
+	item.collapsed = false
+	check(item.get_first_child().get_text(1) == "…", "pieces on their way")
+	finish("failed", {"reason": "no reply"})
+	check(feature.shop.stock_item(470).get_first_child().get_text(1).begins_with("no pieces came"),
+		"pieces that did not come: %s" % feature.shop.stock_item(470).get_first_child().get_text(1))
+	feature.close(feature.shop)
+
 ## MMapper finishes the current request.
 func finish(status: String = "done", extra: Dictionary = {}) -> void:
 	var id: String = trade.current
@@ -563,6 +665,12 @@ func bare_explorer() -> void:
 	finish()
 
 	# -- Yours: sell with a confirmation, value --
+	var older: Dictionary = {"owner": "you", "peek": false, "items": [{"name": "a silver ring", "count": 1, "condition": null, "flags": []}]}
+	check(items.carried_asked(), "the first list, asked for before the unclear deals, has not come yet")
+	feed("MMapper.Char.Inventory", older)
+	check(items.carried_doubted and items.carried_unclear, "a list older than those deals shows, but nothing in it can be named for a sale")
+	items.process_frame_work(CharItemsScript.ASK_RETRY_S)
+	check(items.carried_asked(), "and the list is asked for again")
 	feed("MMapper.Char.Inventory", {"owner": "you", "peek": false, "items": [
 		{"name": "a great helm", "count": 1, "condition": "flawless", "flags": []},
 		{"name": "a lembas wafer", "count": 2, "condition": null, "flags": []},
@@ -678,6 +786,8 @@ func bare_explorer() -> void:
 	await compact_guild(guild)
 	app.room_chars.occupant_removed.emit(7, {"name": "Erestor"})
 	check(not guild.visible, "the guild closes when its master leaves")
+	check_guild_room_change()
+	check_ended_requests()
 
 	# -- The inn --
 	answers.clear()
@@ -808,6 +918,7 @@ func bare_explorer() -> void:
 	feature.close_all()
 	probe.queue_free()
 
+	check_dialog_boundaries()
 	# -- The stubs and the link going away --
 	feed("MMapper.Char.Skills", {"sessionsLeft": 3, "rows": [{"name": "Swim", "knowledge": "Good"}]})
 	check(trade.skills.get("sessions_left") == 3.0, "Char.Skills reaches its stub")

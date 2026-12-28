@@ -50,13 +50,22 @@ LEAF = ((0.0, 0.0), (0.05, 0.085), (0.098, 0.13), (0.127, 0.225), (0.06, 0.183),
 LIGHT, CARVED = 0.765, 0.62
 FRIEZE = (-1.222, 0.224, 0.44, 1.176)
 TILE = 1.0
+TUCK = (0.06, 0.04)
+CUT, ROUGH, GRAIN = 4.0, 6.0, 8.0
 Finish = namedtuple("Finish", "white mottle grain frame waves")
+POST_WOOD = (0.88, 0.815, 0.69)
 FINISHES = {
-    "rivendell": Finish((0.9, 0.89, 0.868), 0.035, 0.22, (0.69, 0.485, 0.245), False),
+    "rivendell": Finish((0.93, 0.885, 0.775), 0.035, 0.22, POST_WOOD, False),
     "havens": Finish((0.835, 0.862, 0.872), 0.075, 0.42, (0.62, 0.635, 0.615), True),
 }
+RAILING = (0.9, 0.89, 0.868)
+DARK_RAILING = (0.315, 0.335, 0.32)
 PALE, PANE = (0.77, 0.655, 0.49), (0.71, 0.75, 0.71)
 STAINED = (0.335, 0.24, 0.165)
+
+
+def railing(finish):
+    return finish if finish.waves else finish._replace(white=RAILING)
 
 
 def about(depth):
@@ -159,16 +168,16 @@ def stone_sheet(gate, finish, carved=(), fine=150, half=False):
     sheet = G.Sheet()
     for kind in carved:
         if not (kind == "palm" and finish.waves):
-            sheet.put(kind, carving(gate, finish, kind))
+            sheet.put(kind, carving(gate, finish, kind), CUT)
     plain = stone(gate, finish, round(C.WIDE * fine), round(C.HIGH * fine))
-    sheet.put("stone", halved(plain) if half else plain)
+    sheet.put("stone", halved(plain) if half else plain, ROUGH)
     sheet.put("stone-shade", shade(finish.white))
     return sheet
 
 
 def window_sheet(gate, finish):
     sheet = stone_sheet(gate, finish, ("frieze",))
-    sheet.put("oak", wood(finish.frame, 256, 256, 60, 1))
+    sheet.put("oak", wood(finish.frame, 256, 256, 60, 1), GRAIN)
     sheet.put("oak-shade", shade(finish.frame))
     y = np.linspace(1.03, 0.95, 128)[:, None, None]
     sheet.put("pane", np.array(PANE) * np.repeat(y, 128, 1))
@@ -178,15 +187,15 @@ def window_sheet(gate, finish):
 
 def panel_sheet(_gate, _finish, half=False):
     sheet, boards = G.Sheet(), wood(PALE, 880, 913, 260, 3)
-    sheet.put("board", boards[:, :440] if half else boards)
+    sheet.put("board", boards[:, :440] if half else boards, GRAIN)
     sheet.put("board-shade", shade(PALE))
-    sheet.put("rail", wood(PALE, 640, 64, 30, 4, True))
+    sheet.put("rail", wood(PALE, 640, 64, 30, 4, True), GRAIN)
     return sheet
 
 
 def strut_sheet(_gate, _finish):
     sheet = G.Sheet()
-    sheet.put("stained", wood(STAINED, 256, 512, 40, 5))
+    sheet.put("stained", wood(STAINED, 256, 512, 40, 5), GRAIN)
     sheet.put("stained-shade", shade(STAINED))
     return sheet
 
@@ -209,15 +218,21 @@ def strips(solid, profile, known=(), tones=None, kind="", half=HALF):
 
 
 def ends(solid, profile, depth, half=HALF):
-    ring = [*((z, y) for y, z in profile), (-depth, TOP), (-depth, 0.0)]
-    for x in (-half, half):
-        solid.fill(ring, lambda z, y, x=x: (x, y, z))
+    across, behind = TUCK
+    inner = half - across
+    ring = [*((z - behind, y) for y, z in profile), (-depth, TOP), (-depth, 0.0)]
+    for side in (-1, 1):
+        solid.band([(y, (side * half, y, z)) for y, z in profile], [(y, (side * inner, y, z - behind)) for y, z in profile])
+        solid.fill(ring, lambda z, y, x=side * inner: (x, y, z))
     for y, z in (profile[0], profile[-1]):
-        solid.band([(0, (-half, y, z)), (1, (half, y, z))], [(0, (-half, y, -depth)), (1, (half, y, -depth))])
+        rows = [[(0, (-reach, y, at)), (1, (reach, y, at))] for reach, at in ((half, z), (inner, z - behind), (inner, -depth))]
+        for a, b in pairwise(rows):
+            solid.band(a, b)
 
 
 def back(solid, depth, hole=None, half=HALF):
-    solid.fill([(-half, 0.0), (half, 0.0), (half, TOP), (-half, TOP)], lambda x, y: (x, y, -depth), [hole] if hole else [])
+    inner = half - TUCK[0]
+    solid.fill([(-inner, 0.0), (inner, 0.0), (inner, TOP), (-inner, TOP)], lambda x, y: (x, y, -depth), [hole] if hole else [])
 
 
 def tiles(half):
@@ -250,26 +265,71 @@ def bay_half(part):
     C.laid(part, masonry(half=QUARTER), about(DEEP))
 
 
-def bay_window(part):
+BAR_BACK, BAR_FRONT, BAR_WIDE = -0.272, -0.232, 0.055
+LANCET_FOOT, LANCET_SPAN, LANCET_REACH, RING_AT, RING_SIZE = 1.9, 1.07, 0.832, 0.17, 10
+
+
+def arc(centre, reach, first, last, steps):
+    return [(centre[0] + reach * math.cos(t), centre[1] + reach * math.sin(t)) for t in (math.radians(first + (last - first) * i / steps) for i in range(steps + 1))]
+
+
+def bar(points, closed=False):
+    count, rings = len(points), []
+    for i, (x, y) in enumerate(points):
+        before = points[i - 1] if closed or i else points[i]
+        after = points[(i + 1) % count] if closed or i < count - 1 else points[i]
+        run = math.hypot(after[0] - before[0], after[1] - before[1])
+        nx, ny = -(after[1] - before[1]) / run, (after[0] - before[0]) / run
+        rings.append([(x + nx * BAR_WIDE / 2, y + ny * BAR_WIDE / 2, BAR_BACK), (x - nx * BAR_WIDE / 2, y - ny * BAR_WIDE / 2, BAR_BACK), (x, y, BAR_FRONT)])
+    solid = C.Solid("oak")
+    solid.loops([*rings, rings[0]] if closed else rings, (1.0,) * (count + (1 if closed else 0)))
+    if not closed:
+        for end in (rings[0], rings[-1]):
+            solid.face(tuple(end))
+    return solid
+
+
+def tracery():
+    outer, inner = -LANCET_REACH, -LANCET_REACH + LANCET_SPAN
+    bars = []
+    for hand in (-1, 1):
+        mirrored = lambda points, hand=hand: [(-hand * x, y) for x, y in points]
+        bars.append(bar(mirrored(arc((inner, LANCET_FOOT), LANCET_SPAN, 180.0, 120.0, 6))))
+        bars.append(bar(mirrored(arc((outer, LANCET_FOOT), LANCET_SPAN, 60.0, 0.0, 6))))
+        bars.append(bar(mirrored([(inner, SILL + 0.05), (inner, LANCET_FOOT)])))
+    top = LANCET_FOOT + math.sqrt(LANCET_SPAN ** 2 - outer ** 2)
+    bars.append(bar([(0.0, top + 0.227), (0.065, top + 0.312), (0.0, top + 0.397), (-0.065, top + 0.312)], True))
+    bars.append(bar([(RING_AT * math.cos(t), top + RING_AT * math.sin(t)) for t in (math.tau * i / RING_SIZE for i in range(RING_SIZE))], True))
+    return bars
+
+
+def bay_window(part, grid=False):
     turns = bends(ROUND)
     ring = lambda half, foot, z: [(x, y, z) for x, y in arched(half, foot, turns)]
     wall = masonry(arched(CLEAR + RIM, SILL - RIM, turns), arched(CLEAR, SILL, turns))
-    wall.loops([ring(CLEAR + RIM, SILL - RIM, FACE), ring(CLEAR + RIM - 0.008, SILL - RIM + 0.008, -0.022), ring(CLEAR + 0.035, SILL - 0.035, -0.022), ring(CLEAR, SILL, -0.055),
-                ring(CLEAR, SILL, -DEEP)], (0.84, 1.0, 1.0, 0.93, 0.8))
+    wall.loops([ring(CLEAR + RIM, SILL - RIM, FACE), ring(CLEAR + RIM - 0.03, SILL - RIM + 0.03, -0.036), ring(CLEAR + 0.035, SILL - 0.035, -0.036), ring(CLEAR, SILL, -0.055),
+                ring(CLEAR, SILL, -DEEP)], (0.95, 1.0, 1.0, 0.93, 0.8))
     slope = lambda p: (p[0], p[1] - 0.02 * (p[2] > -0.01), p[2])
     sill = C.box((-1.08, SILL - 0.09, -0.04), (1.08, SILL + 0.012, 0.0), taper=slope)
     oak = C.Solid("oak")
-    oak.loops([ring(CLEAR + 0.004, SILL - 0.004, -0.33), ring(CLEAR + 0.004, SILL - 0.004, -0.2), ring(0.852, SILL + 0.048, -0.2), ring(0.832, SILL + 0.068, -0.222),
-               ring(0.832, SILL + 0.068, -0.33), ring(CLEAR + 0.004, SILL - 0.004, -0.33)], (0.7, 0.9, 1.0, 0.8, 0.7, 0.7))
+    if grid:
+        oak.loops([ring(CLEAR + 0.004, SILL - 0.004, -0.33), ring(CLEAR + 0.004, SILL - 0.004, -0.2), ring(0.852, SILL + 0.048, -0.2), ring(0.832, SILL + 0.068, -0.222),
+                   ring(0.832, SILL + 0.068, -0.33), ring(CLEAR + 0.004, SILL - 0.004, -0.33)], (0.7, 0.9, 1.0, 0.8, 0.7, 0.7))
+    else:
+        oak.loops([ring(CLEAR + 0.004, SILL - 0.004, -0.33), ring(CLEAR + 0.004, SILL - 0.004, -0.2), ring(0.832, SILL + 0.068, -0.2),
+                   ring(0.832, SILL + 0.068, -0.33), ring(CLEAR + 0.004, SILL - 0.004, -0.33)], (0.7, 0.9, 1.0, 0.7, 0.7))
     pane = C.Solid("pane")
     pane.loops([ring(0.845, SILL + 0.055, z) for z in (-0.29, -0.272)], (1.0, 1.0))
     for z in (-0.29, -0.272):
         pane.fill(arched(0.845, SILL + 0.055, turns), lambda x, y, z=z: (x, y, z), paint=lambda x, y: ("pane", x / 2 + 0.5, (y - 1.0) / 2.2))
     solids = [wall, sill, oak, pane]
-    crown = SPRING + math.sqrt(0.845 ** 2 - 0.3 ** 2)
-    solids += [C.box((x - 0.024, SILL + 0.055, -0.32), (x + 0.024, crown, -0.222), "oak") for x in (-0.285, 0.285)]
-    solids.append(C.box((-0.84, SPRING - 0.014, -0.3), (0.84, SPRING + 0.014, -0.24), "oak"))
-    solids += [C.box((-0.84, y - 0.007, -0.298), (0.84, y + 0.007, -0.258), "oak") for y in (1.56, 1.88)]
+    if grid:
+        crown = SPRING + math.sqrt(0.845 ** 2 - 0.3 ** 2)
+        solids += [C.box((x - 0.024, SILL + 0.055, -0.32), (x + 0.024, crown, -0.222), "oak") for x in (-0.285, 0.285)]
+        solids.append(C.box((-0.84, SPRING - 0.014, -0.3), (0.84, SPRING + 0.014, -0.24), "oak"))
+        solids += [C.box((-0.84, y - 0.007, -0.298), (0.84, y + 0.007, -0.258), "oak") for y in (1.56, 1.88)]
+    else:
+        solids += tracery()
     for solid in solids:
         C.laid(part, solid, about(DEEP))
 
@@ -485,34 +545,37 @@ def eave_strut(part, half=0.06, lift=1.5):
 
 PARTS = {"bay-plain": (bay_plain, lambda gate, finish: stone_sheet(gate, finish, carved=("frieze",), fine=200)), "bay-window": (bay_window, window_sheet),
          "pier": (pier, lambda gate, finish: stone_sheet(gate, finish, ("vine",))), "arch": (arch, lambda gate, finish: stone_sheet(gate, finish, ("arch",))),
-         "balustrade-run": (balustrade_run, lambda gate, finish: stone_sheet(gate, finish, ("ribbon", "palm"))), "balustrade-post": (balustrade_post, lambda gate, finish: stone_sheet(gate, finish, ("vine",))),
+         "balustrade-run": (balustrade_run, lambda gate, finish: stone_sheet(gate, railing(finish), ("ribbon", "palm"))),
+         "balustrade-dark": (balustrade_run, lambda gate, finish: stone_sheet(gate, finish._replace(white=DARK_RAILING), ("ribbon", "palm"))), "balustrade-post": (balustrade_post, lambda gate, finish: stone_sheet(gate, railing(finish), ("vine",))),
          "panel": (lambda part: panelling(part, False), panel_sheet), "panel-window": (lambda part: panelling(part, True), panel_sheet),
          "bay-half": (bay_half, lambda gate, finish: stone_sheet(gate, finish, carved=("frieze",), fine=200, half=True)), "panel-half": (lambda part: panelling(part, False, QUARTER), lambda gate, finish: panel_sheet(gate, finish, True)),
          "band": (band, lambda gate, finish: stone_sheet(gate, finish, ("frieze",))), "band-corner": (band_corner, lambda gate, finish: stone_sheet(gate, finish, fine=60)), "eave-strut": (eave_strut, strut_sheet)}
+OVERRIDES = {"havens": {"bay-window": (lambda part: bay_window(part, True), window_sheet)}}
 FINISHED = {"rivendell": tuple(PARTS), "havens": ("bay-plain", "bay-window", "bay-half", "balustrade-run", "balustrade-post")}
 
 
-def modelled(name, sheet):
-    part = G.Gate(name, sheet, False)
-    PARTS[name][0](part)
-    return part
-
-
-def main():
+def run(parts, finished, about):
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    parser = argparse.ArgumentParser(description="Models the elven wall parts of Rivendell and of the Grey Havens (docs/current/house-parts.md) and writes one GLB each")
-    parser.add_argument("--finish", choices=sorted(FINISHED), default="rivendell")
+    parser = argparse.ArgumentParser(description=about)
+    parser.add_argument("--finish", choices=sorted(finished), default="rivendell")
     parser.add_argument("--out", required=True)
-    parser.add_argument("--part", action="append", choices=sorted(PARTS))
+    parser.add_argument("--part", action="append", choices=sorted(parts))
     args = parser.parse_args(argv)
     source = os.path.join(E.KIT, E.FROM + ".glb")
     if not os.path.isfile(source):
         raise SystemExit("rivendell_parts: %s is missing, nothing written (tools/store.sh pull)" % source)
-    names = args.part or list(FINISHED[args.finish])
+    parts = {**parts, **OVERRIDES.get(args.finish, {})}
+    names = args.part or list(finished[args.finish])
     finish = FINISHES[args.finish]
+
+    def modelled(name, sheet):
+        part = G.Gate(name, sheet, False)
+        parts[name][0](part)
+        return part
+
     with tempfile.TemporaryDirectory() as folder:
         gate = G.picture(E.FROM, folder, E.KIT)
-        made = {name: G.write(name, PARTS[name][1](gate, finish), folder, folder, lambda sheet, name=name: modelled(name, sheet)) for name in names}
+        made = {name: G.write(name, parts[name][1](gate, finish), folder, folder, lambda sheet, name=name: modelled(name, sheet)) for name in names}
         os.makedirs(args.out, exist_ok=True)
         for name in names:
             shutil.copyfile(os.path.join(folder, name + ".glb"), os.path.join(args.out, name + ".glb"))
@@ -521,4 +584,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    run(PARTS, FINISHED, "Models the elven wall parts of Rivendell and of the Grey Havens (docs/current/house-parts.md) and writes one GLB each")

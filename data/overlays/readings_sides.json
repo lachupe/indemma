@@ -4,8 +4,8 @@
   "Only the kinds the client draws today: rock (cliffs, rock, slopes), hedge (hedges, thorns, woods, fences), stone (built walls only). No side with a way through it. A quoted rock or cliff closes its side wherever it is; the land follows the closed side (bake/land/landform_field.py). Each room's `note` is its provenance.",
   "Sea edges (FIX.69(a)): `side_kinds` sea_edge with `boundaries` none, a land room's side onto open water from the reading's water beside it, the room's words of the sea on that side, or a waterfront's water side.",
   "Finer kinds (Y.10): `side_kinds` cliff, crag, scree, ruin_wall, thorns, wood_edge, brush, fence, bank beside the coarse `boundaries` kind of the same side (cliff/crag/scree rock, ruin_wall stone, the rest hedge), with `height` low or high and `along` (a part of the side) only where the words say so; a cliff where the words say cliff, a crag word a cliff too; a bank (a soft earthen rise, no rock, no drop) where they say slope or bank. A door in open country its name or words call a gate, wicket or fence: `side_kinds` fence or hedge with `gate` true and `boundaries` hedge, on both rooms of the door.",
-  "Sides per kind: hedge 1273, rock 2292, sea_edge 84, stone 100.",
-  "Finer kinds: cliff 1868, wood_edge 450, thorns 391, scree 132, bank 76, brush 75, fence 66, fence with a gate 59, ruin_wall 5, hedge with a gate 2."
+  "Sides per kind: hedge 1273, rock 2296, sea_edge 86, stone 100.",
+  "Finer kinds: cliff 1872, wood_edge 450, thorns 391, scree 132, bank 76, brush 75, fence 66, fence with a gate 59, ruin_wall 5, hedge with a gate 2."
  ],
  "areas": {},
  "regions": {},
@@ -3607,6 +3607,18 @@
     }
    }
   },
+  "mume:11253290": {
+   "boundaries": {
+    "west": "none"
+   },
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): west sea edge",
+   "side_kinds": {
+    "west": {
+     "evidence": "hand (open_sea): FEAT.633 (1662 Herb Quay): \"From far away, the great ships arrive here, carrying a precious load of herbs and spices\", directly south of Ferry Quay 1661 facing the Gulf of Lhun to the west.",
+     "kind": "sea_edge"
+    }
+   }
+  },
   "mume:11255100": {
    "boundaries": {
     "west": "hedge"
@@ -5802,6 +5814,23 @@
     "north": {
      "evidence": "cliff (stated) \"relief cliff north: top of a tall cliff\"",
      "height": "high",
+     "kind": "cliff"
+    }
+   }
+  },
+  "mume:12247845": {
+   "boundaries": {
+    "east": "rock",
+    "south": "rock"
+   },
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east cliff (stated) \"turns westward, pressed between two rocky walls\" | south rock from south cliff (stated) \"turns westward, pressed between two rocky walls\"",
+   "side_kinds": {
+    "east": {
+     "evidence": "cliff (stated) \"turns westward, pressed between two rocky walls\"",
+     "kind": "cliff"
+    },
+    "south": {
+     "evidence": "cliff (stated) \"turns westward, pressed between two rocky walls\"",
      "kind": "cliff"
     }
    }
@@ -13999,6 +14028,25 @@
     }
    }
   },
+  "mume:15793471": {
+   "boundaries": {
+    "north": "rock",
+    "south": "rock"
+   },
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north rock from north cliff (stated) \"between two towering walls of rock knife-edged against the sky\" | south rock from south cliff (stated) \"between two towering walls of rock knife-edged against the sky\"",
+   "side_kinds": {
+    "north": {
+     "evidence": "cliff (stated) \"between two towering walls of rock knife-edged against the sky\"",
+     "height": "high",
+     "kind": "cliff"
+    },
+    "south": {
+     "evidence": "cliff (stated) \"between two towering walls of rock knife-edged against the sky\"",
+     "height": "high",
+     "kind": "cliff"
+    }
+   }
+  },
   "mume:15798182": {
    "boundaries": {
     "north": "rock",
@@ -18810,18 +18858,6 @@
     }
    }
   },
-  "mume:279151": {
-   "boundaries": {
-    "south": "rock"
-   },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): south rock from south chasm (stated) \"deep fall blocks your way\"",
-   "side_kinds": {
-    "south": {
-     "evidence": "chasm (stated) \"deep fall blocks your way\"",
-     "kind": "cliff"
-    }
-   }
-  },
   "mume:2794543": {
    "boundaries": {
     "north": "hedge"
@@ -20732,18 +20768,6 @@
     }
    }
   },
-  "mume:3527910": {
-   "boundaries": {
-    "north": "rock"
-   },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north rock from north cliff (stated) \"no way to climb down it\"",
-   "side_kinds": {
-    "north": {
-     "evidence": "cliff (stated) \"no way to climb down it\"",
-     "kind": "cliff"
-    }
-   }
-  },
   "mume:3534373": {
    "boundaries": {
     "east": "rock",
@@ -21690,6 +21714,25 @@
     "east": "rock"
    },
    "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east cliff (stated) \"relief drop a deep pit at the east end: deep pit on its eastern end\""
+  },
+  "mume:3929233": {
+   "boundaries": {
+    "east": "rock",
+    "south": "rock"
+   },
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east cliff (stated) \"turns west under the shadow of the high cliffs\" | south rock from south cliff (stated) \"turns west under the shadow of the high cliffs\"",
+   "side_kinds": {
+    "east": {
+     "evidence": "cliff (stated) \"turns west under the shadow of the high cliffs\"",
+     "height": "high",
+     "kind": "cliff"
+    },
+    "south": {
+     "evidence": "cliff (stated) \"turns west under the shadow of the high cliffs\"",
+     "height": "high",
+     "kind": "cliff"
+    }
+   }
   },
   "mume:392962": {
    "boundaries": {
@@ -26475,12 +26518,17 @@
   },
   "mume:5862240": {
    "boundaries": {
-    "north": "none"
+    "north": "none",
+    "south": "none"
    },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north sea edge",
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north sea edge | south sea edge",
    "side_kinds": {
     "north": {
-     "evidence": "waterfront: pier water side (readings_place.json)",
+     "evidence": "hand (open_sea): FEAT.633 (1653 The Pier of the Grey Havens): pier jutting west into the Gulf of Lhun beside 1707 At the End of the Pier, open to sea water on both north and south sides. | waterfront: pier water side (readings_place.json)",
+     "kind": "sea_edge"
+    },
+    "south": {
+     "evidence": "hand (open_sea): FEAT.633 (1653 The Pier of the Grey Havens): pier jutting west into the Gulf of Lhun beside 1707 At the End of the Pier, open to sea water on both north and south sides.",
      "kind": "sea_edge"
     }
    }
@@ -30521,10 +30569,10 @@
    "boundaries": {
     "west": "rock"
    },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): west rock from west cliff (stated) \"a sheer cliff to the west\"",
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): west rock from west cliff (stated) \"relief cliff west: a sheer cliff to the west\"",
    "side_kinds": {
     "west": {
-     "evidence": "cliff (stated) \"a sheer cliff to the west\"",
+     "evidence": "cliff (stated) \"relief cliff west: a sheer cliff to the west\"",
      "height": "high",
      "kind": "cliff"
     }

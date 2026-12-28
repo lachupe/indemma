@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "mustering-grounds-3738194",
  "space": "space:mustering-grounds",
- "bundle_hash": "ee14589fcc95",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "The northern of two earth forts on the eyot in the Isen: a hidden door in its earthen wall leads north off the road into a small open courtyard of packed soil, with a mess hut north, a barracks shack east and an earthen storage room west. A ladder climbs from the courtyard to a timber walkway along the top of the north wall, and another ladder from there to a small roofed watchtower; past the mess hall lies the commander's tent, from which a door leads down to an unnamed room below.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "A small courtyard has been formed by earthen walls"
+   "quote": "A small courtyard has been formed by earthen walls",
+   "text_hash": "a5475f450196"
   },
   {
    "key": "mume:4112836",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "holes in the roof threaten to drench diners"
+   "quote": "holes in the roof threaten to drench diners",
+   "text_hash": "06efc305ee9d"
   },
   {
    "key": "mume:13905790",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "tiny lanterns dangling from the ceiling"
+   "quote": "tiny lanterns dangling from the ceiling",
+   "text_hash": "32055ee3f612"
   },
   {
    "key": "mume:12893994",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The roof itself is nothing more"
+   "quote": "The roof itself is nothing more",
+   "text_hash": "6452bddb2144"
   },
   {
    "key": "mume:5944299",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "a narrow walkway has been constructed"
+   "quote": "a narrow walkway has been constructed",
+   "text_hash": "ce6b4ff8bd9a"
   },
   {
    "key": "mume:12387964",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "A large campaign tent has been erected"
+   "quote": "A large campaign tent has been erected",
+   "text_hash": "f277b10a1da1"
   },
   {
    "key": "mume:14912194",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": 2,
    "basis": "stated",
-   "quote": "attached to the tower's slanted roof"
+   "quote": "attached to the tower's slanted roof",
+   "text_hash": "e027058034c0"
   },
   {
    "key": "mm:18829",
@@ -78,7 +84,8 @@
    "made": "built",
    "level": -1,
    "basis": "guess",
-   "quote": ""
+   "quote": "",
+   "text_hash": "2a7f7ca96647"
   }
  ],
  "ways": [

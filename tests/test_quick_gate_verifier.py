@@ -10,10 +10,14 @@ import time
 import unittest
 from pathlib import Path
 
-from tests.quick_gate_support import TIERS, Scratch
+from tests.quick_gate_support import TIERS, ParallelSuite, Scratch
 
 
 class Verifier(Scratch):
+    def setUp(self):
+        super().setUp()
+        self.env["VERIFIER_GROUPS"] = "1"
+
     def verifier(self, *args, **env):
         done = self.run_in("tools/verifier.sh", *args, **env)
         return done.returncode, done.stdout + done.stderr
@@ -138,6 +142,7 @@ class Verifier(Scratch):
         self.assertFalse((self.repo / ".git/verifier/red/gamma_smoke").exists())
 
     def test_a_red_test_not_searched_is_searched_at_the_next_head(self):
+        self.env.pop("VERIFIER_GROUPS", None)
         code, said = self.verifier("--once")
         self.assertEqual(code, 0, said)
         base = self.git("rev-parse", "HEAD")
@@ -166,7 +171,7 @@ class Verifier(Scratch):
         seen = self.repo / ".git/verifier/last-seen"
         status = self.repo / ".git/verifier/status"
         release = self.tmp / "release"
-        loop = subprocess.Popen(["tools/verifier.sh", "--poll=1"], cwd=self.repo,
+        loop = subprocess.Popen(["tools/verifier.sh", "--poll=0.1"], cwd=self.repo,
                                 env={**self.env, "ENGINE_HOLD": str(release), "ENGINE_HOLD_TEST": "gamma_smoke"},
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
@@ -249,14 +254,14 @@ class Verifier(Scratch):
         self.assertNotIn("lists:", self.status())
 
     def test_the_loop_stops_at_once_and_starts_again(self):
-        loop = subprocess.Popen(["tools/verifier.sh", "--poll=1"], cwd=self.repo, env=self.env,
+        loop = subprocess.Popen(["tools/verifier.sh", "--poll=0.1"], cwd=self.repo, env=self.env,
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             status = self.repo / ".git/verifier/status"
             deadline = time.time() + 60
             while not (status.exists() and "state: idle" in status.read_text()):
                 self.assertLess(time.time(), deadline, "the loop never verified the head")
-                time.sleep(0.1)
+                time.sleep(0.05)
             self.assertIn("result: PARTIAL", status.read_text())
             code, said = self.verifier("--once")
             self.assertEqual(code, 2, said)
@@ -265,7 +270,7 @@ class Verifier(Scratch):
             seen = self.repo / ".git/verifier/last-seen"
             while seen.read_text().strip() != head:
                 self.assertLess(time.time(), deadline, "the loop never saw the new head")
-                time.sleep(0.1)
+                time.sleep(0.05)
             loop.terminate()
             self.assertEqual(loop.wait(timeout=20), 143)
         finally:
@@ -288,7 +293,7 @@ class Verifier(Scratch):
         (bin_dir / "ps").write_text("#!/bin/sh\nexit 0\n")
         (bin_dir / "ps").chmod(0o755)
         self.config("nightly_hour = 0\nnightly_load = 100000\n")
-        loop = subprocess.Popen(["tools/verifier.sh", "--poll=1"], cwd=self.repo, env={**self.env, "TEST_IDLE_WAIT": "0"},
+        loop = subprocess.Popen(["tools/verifier.sh", "--poll=0.1"], cwd=self.repo, env={**self.env, "TEST_IDLE_WAIT": "0"},
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         last = self.repo / ".git/verifier/nightly/last"
         try:
@@ -298,8 +303,8 @@ class Verifier(Scratch):
                     log = self.repo / ".git/verifier/verifier.log"
                     runs = "".join(f.read_text() for f in (self.repo / ".git/verifier/nightly").glob("*.log"))
                     self.fail("the nightly tier never ran: " + (log.read_text()[-3000:] if log.exists() else "no log") + runs)
-                time.sleep(0.2)
-            time.sleep(3)
+                time.sleep(0.05)
+            time.sleep(0.5)
         finally:
             loop.terminate()
             loop.wait(timeout=20)
@@ -319,14 +324,14 @@ class Verifier(Scratch):
             deadline = time.time() + 60
             while not (marker.exists() and marker.read_text().strip()):
                 self.assertLess(time.time(), deadline, "the test never started")
-                time.sleep(0.1)
+                time.sleep(0.05)
             engine = int(marker.read_text())
             loop.terminate()
             self.assertEqual(loop.wait(timeout=20), 143)
-            for _ in range(100):
+            for _ in range(200):
                 if not Path(f"/proc/{engine}").exists():
                     break
-                time.sleep(0.1)
+                time.sleep(0.05)
             self.assertFalse(Path(f"/proc/{engine}").exists(), "the test's process outlived the verifier")
         finally:
             if loop.poll() is None:
@@ -335,6 +340,16 @@ class Verifier(Scratch):
         code, said = self.verifier("--status")
         self.assertIn("verifier: not running", said)
         self.assertFalse((self.repo / ".git/verifier/last-seen").exists(), "a head cut short must not count")
+
+
+def load_tests(loader, standard_tests, pattern):
+    return ParallelSuite(standard_tests, heavy={
+        "test_a_test_red_before_the_landings_is_remembered_and_run_again",
+        "test_green_then_the_landing_that_broke_a_test_is_named",
+        "test_the_whole_map_tier_by_the_config",
+        "test_a_red_test_not_searched_is_searched_at_the_next_head",
+        "test_the_serial_tests_wait_for_a_quiet_head_and_no_longer_than_the_third",
+    })
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 // A waterfall's falling sheet (TODO Y.15; src/runtime/world/waterfalls.gd and src/runtime/world/water_reaches.gd build the mesh). The water's own
-// colour, the room's tint darkened as terrain_body darkens deep water, comes in the vertex colour (sRGB, as vertex colours arrive).
+// colour, the room's tint darkened as the water sheet darkens deep water, comes in the vertex colour (sRGB, as vertex colours arrive).
 // The waterfall rework (MAPEDIT.108, the user: "getting rid of squares look and special effects for falling, moving and crashing
 // water"), so that it reads as water falling, not as a grey panel:
 //   - the lip: the first LIP units a thicker, glassier band, the water still whole as it rolls over the edge, a pale glint at its crest
@@ -25,7 +25,7 @@ uniform float opacity = 0.92;
 // How far down from the lip the whole, glassy band reaches (units).
 uniform float lip_band = 0.9;
 
-// The lattice's corners hashed as whole numbers (terrain_body.gdshaderinc's cell_hash()): no sine hash (docs/agent-workflow.md "Machine, data and art operations").
+// The lattice's corners hashed as whole numbers (cell_hash() of hash_noise.gdshaderinc): no sine hash (docs/agent-workflow.md "Machine, data and art operations").
 #include "res://src/shared/world/shaders/hash_noise.gdshaderinc"
 
 float noise(vec2 p) {

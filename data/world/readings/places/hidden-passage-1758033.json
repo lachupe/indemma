@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "hidden-passage-1758033",
  "space": "space:hidden-passage",
- "bundle_hash": "88da4560d46a",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A guarded hidden passage under the Tower Hills: from the hills one goes down through a door into a carved cave-hall, then west along a dark passage that comes out north into a hidden elven valley under the sky. The valley holds a marble elven house (main hall, living quarters, kitchen and bedroom behind hidden doors), a creek, and small spring caves to the north, the last of which opens on a path between high hills that ends at a hidden iron door into an elven stronghold, whose castle walls above look over the whole valley.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "carved long ago into the rock"
+   "quote": "carved long ago into the rock",
+   "text_hash": "cee2cd6d2c5d"
   },
   {
    "key": "mume:10085348",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "leading east inside the Tower Hills"
+   "quote": "leading east inside the Tower Hills",
+   "text_hash": "9318616f9eda"
   },
   {
    "key": "mume:1758033",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "surrounded by the sky-high Tower Hills"
+   "quote": "surrounded by the sky-high Tower Hills",
+   "text_hash": "2a3298fc0dc1"
   },
   {
    "key": "mume:9276845",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "This cave doesn't lead far"
+   "quote": "This cave doesn't lead far",
+   "text_hash": "a4fb4d9e078a"
   },
   {
    "key": "mume:16158379",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "A small creek flows here"
+   "quote": "A small creek flows here",
+   "text_hash": "33b5c5a7647c"
   },
   {
    "key": "mume:2796879",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "the main hall of this building"
+   "quote": "the main hall of this building",
+   "text_hash": "ea9378800efc"
   },
   {
    "key": "mume:16344413",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "a very small cave in the Tower Hills"
+   "quote": "a very small cave in the Tower Hills",
+   "text_hash": "dd6a7b48c42c"
   },
   {
    "key": "mume:11914490",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "a very small cave in the Tower Hills"
+   "quote": "a very small cave in the Tower Hills",
+   "text_hash": "6c61ce58ad9c"
   },
   {
    "key": "mume:12675491",
@@ -87,7 +94,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "the residents of this building"
+   "quote": "the residents of this building",
+   "text_hash": "211ccabce9d2"
   },
   {
    "key": "mume:3280800",
@@ -96,7 +104,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "the long kitchen tables and counters"
+   "quote": "the long kitchen tables and counters",
+   "text_hash": "8c9b3d48c3a0"
   },
   {
    "key": "mume:13925614",
@@ -105,7 +114,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The walls are made of marble"
+   "quote": "The walls are made of marble",
+   "text_hash": "164cf8ab00e2"
   },
   {
    "key": "mume:1160645",
@@ -114,7 +124,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "a quite broad path between high hills"
+   "quote": "a quite broad path between high hills",
+   "text_hash": "955020195f9c"
   },
   {
    "key": "mume:7058006",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The rain and snow have rusted"
+   "quote": "The rain and snow have rusted",
+   "text_hash": "c9b22866db7f"
   },
   {
    "key": "mume:16008147",
@@ -132,7 +144,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "the entrance hall of an ancient elven stronghold"
+   "quote": "the entrance hall of an ancient elven stronghold",
+   "text_hash": "be13efe06196"
   },
   {
    "key": "mume:10776337",
@@ -141,7 +154,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "a simple stone wall with embrasures"
+   "quote": "a simple stone wall with embrasures",
+   "text_hash": "a1219bcf34bf"
   }
  ],
  "ways": [

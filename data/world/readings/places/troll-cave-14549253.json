@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "troll-cave-14549253",
  "space": "space:troll-cave",
- "bundle_hash": "72e2288ac7be",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
  "summary": "A small dark cave behind loose boulders at the dead end of a trail, the home of stone trolls. It is one room strewn with bones and corpses, and the only way out is back north.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "This small cave enclosed in darkness"
+   "quote": "This small cave enclosed in darkness",
+   "text_hash": "72145e8298d9"
   }
  ],
  "ways": [],

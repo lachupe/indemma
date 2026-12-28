@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "rope-bridge-4745428",
  "space": "space:rope-bridge",
- "bundle_hash": "c3770220b596",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A closely knit forest beyond the end of a trail, entered by a door from End of the Trail or by a loose plank in a fence from a berry patch: a level forest floor of eleven-odd glades, some so shaded that no sun comes down, with a fox den in a hillside and a rotted hole under a twisted tree below it. Hidden above the floor, reached by secret notches up a large tree or from inside a decaying trunk, is a tree village: plank platforms and rope bridges far above the ground linking small wooden homes and shops, with an archer's perch higher still.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "rustles amongst the branches"
+   "quote": "rustles amongst the branches",
+   "text_hash": "089209a2d958"
   },
   {
    "key": "mume:4895348",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "a breeze slowly picks up through"
+   "quote": "a breeze slowly picks up through",
+   "text_hash": "a27193631cd5"
   },
   {
    "key": "mume:11828164",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A small hill slopes up here"
+   "quote": "A small hill slopes up here",
+   "text_hash": "a2dd193850dd"
   },
   {
    "key": "mume:10540283",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "now have opened up to reveal the sky"
+   "quote": "now have opened up to reveal the sky",
+   "text_hash": "9ebcd9405108"
   },
   {
    "key": "mume:9052049",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "obscuring any sight of the sky"
+   "quote": "obscuring any sight of the sky",
+   "text_hash": "c26aed6be1ad"
   },
   {
    "key": "mume:15627440",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the air that caresses it"
+   "quote": "the air that caresses it",
+   "text_hash": "fd40c86a2cae"
   },
   {
    "key": "mume:13065411",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "maintains the roof of this tiny earthy hollow"
+   "quote": "maintains the roof of this tiny earthy hollow",
+   "text_hash": "ffb23c7a1e7f"
   },
   {
    "key": "mume:9588567",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "pushed by the wind"
+   "quote": "pushed by the wind",
+   "text_hash": "687048cc6fb7"
   },
   {
    "key": "mume:11191788",
@@ -87,7 +94,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The sky is masked from sight"
+   "quote": "The sky is masked from sight",
+   "text_hash": "3a07e2df051c"
   },
   {
    "key": "mume:2078372",
@@ -96,7 +104,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "perhaps brought down by some heavy wind"
+   "quote": "perhaps brought down by some heavy wind",
+   "text_hash": "8709bebd1823"
   },
   {
    "key": "mume:12434146",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The small breeze that moves through them"
+   "quote": "The small breeze that moves through them",
+   "text_hash": "9f7a9f242e35"
   },
   {
    "key": "mume:16273488",
@@ -114,7 +124,8 @@
    "made": "natural",
    "level": 0,
    "basis": "context",
-   "quote": "flag:SUNDEATH"
+   "quote": "flag:SUNDEATH",
+   "text_hash": "3900a08d287a"
   },
   {
    "key": "mume:13993043",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "with the growing wind slapping them"
+   "quote": "with the growing wind slapping them",
+   "text_hash": "8572004caf70"
   },
   {
    "key": "mume:5724623",
@@ -132,7 +144,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "wind rustling through branches"
+   "quote": "wind rustling through branches",
+   "text_hash": "04ea071a5afc"
   },
   {
    "key": "mume:14937029",
@@ -141,7 +154,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "wooden planks transformed into a platform"
+   "quote": "wooden planks transformed into a platform",
+   "text_hash": "10accf48741f"
   },
   {
    "key": "mume:11642621",
@@ -150,7 +164,8 @@
    "made": "natural",
    "level": 0,
    "basis": "context",
-   "quote": "flag:SUNDEATH"
+   "quote": "flag:SUNDEATH",
+   "text_hash": "ab245c2900ef"
   },
   {
    "key": "mume:15586767",
@@ -159,7 +174,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "no light entering this part of the woods"
+   "quote": "no light entering this part of the woods",
+   "text_hash": "a60eb63b1762"
   },
   {
    "key": "mume:14169340",
@@ -168,7 +184,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "it does not wobble in the wind"
+   "quote": "it does not wobble in the wind",
+   "text_hash": "8608ea8bbd44"
   },
   {
    "key": "mume:286123",
@@ -177,7 +194,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "nearly invisibile to the ground below"
+   "quote": "nearly invisibile to the ground below",
+   "text_hash": "33cb487305f7"
   },
   {
    "key": "mume:15448019",
@@ -186,7 +204,8 @@
    "made": "built",
    "level": 2,
    "basis": "stated",
-   "quote": "stands a small perch"
+   "quote": "stands a small perch",
+   "text_hash": "db9ecee19817"
   },
   {
    "key": "mume:16175009",
@@ -195,7 +214,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The forest is thinning a little here"
+   "quote": "The forest is thinning a little here",
+   "text_hash": "9e5b1b0743e5"
   },
   {
    "key": "mume:9262906",
@@ -204,7 +224,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "The ground above has rotted away"
+   "quote": "The ground above has rotted away",
+   "text_hash": "692b3586d1da"
   },
   {
    "key": "mume:4857854",
@@ -213,7 +234,8 @@
    "made": "natural",
    "level": 0,
    "basis": "context",
-   "quote": "flag:SUNDEATH"
+   "quote": "flag:SUNDEATH",
+   "text_hash": "7d46c076a25d"
   },
   {
    "key": "mume:6072474",
@@ -222,7 +244,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "shelves supported by branches of the tree"
+   "quote": "shelves supported by branches of the tree",
+   "text_hash": "0d2f5a964c11"
   },
   {
    "key": "mume:2167287",
@@ -231,7 +254,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "Animal furs hang along the walls of the home"
+   "quote": "Animal furs hang along the walls of the home",
+   "text_hash": "0af2fc031d9a"
   },
   {
    "key": "mume:7908869",
@@ -240,7 +264,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "the house is supported solely by the trees"
+   "quote": "the house is supported solely by the trees",
+   "text_hash": "d2f5667d1665"
   },
   {
    "key": "mume:1678952",
@@ -249,7 +274,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "wooden floors of different sizes, heights, and shapes"
+   "quote": "wooden floors of different sizes, heights, and shapes",
+   "text_hash": "d38a04e310d0"
   },
   {
    "key": "mume:7749058",
@@ -258,7 +284,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "tall trees form a canopy overhead"
+   "quote": "tall trees form a canopy overhead",
+   "text_hash": "022e006b0c85"
   },
   {
    "key": "mume:14689290",
@@ -267,7 +294,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the interior of this tree"
+   "quote": "the interior of this tree",
+   "text_hash": "c677a0a2856e"
   },
   {
    "key": "mume:7800488",
@@ -276,7 +304,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "A large oven is embedded"
+   "quote": "A large oven is embedded",
+   "text_hash": "191b6b6b4c95"
   },
   {
    "key": "mume:2555288",
@@ -285,7 +314,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "The ground seems a far cry down below"
+   "quote": "The ground seems a far cry down below",
+   "text_hash": "58b58ff49905"
   },
   {
    "key": "mume:13192427",
@@ -294,7 +324,8 @@
    "made": "natural",
    "level": 0,
    "basis": "context",
-   "quote": "flag:SUNDEATH"
+   "quote": "flag:SUNDEATH",
+   "text_hash": "f0e4d1872658"
   },
   {
    "key": "mume:5227637",
@@ -303,7 +334,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "to maintain a strong platform"
+   "quote": "to maintain a strong platform",
+   "text_hash": "c0e7e3a9e789"
   },
   {
    "key": "mume:4400979",
@@ -312,7 +344,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "The leaves all around rustle in the soft wind"
+   "quote": "The leaves all around rustle in the soft wind",
+   "text_hash": "852670638956"
   },
   {
    "key": "mume:12961218",
@@ -321,7 +354,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "The rope bridge makes a turn in mid air"
+   "quote": "The rope bridge makes a turn in mid air",
+   "text_hash": "e78b8d176050"
   },
   {
    "key": "mume:1968641",
@@ -330,7 +364,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "hang from hooks in the wall"
+   "quote": "hang from hooks in the wall",
+   "text_hash": "25251a1486c1"
   },
   {
    "key": "mume:410219",
@@ -339,7 +374,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "nearly invisibile to the ground below"
+   "quote": "nearly invisibile to the ground below",
+   "text_hash": "67cd13eb32b0"
   },
   {
    "key": "mume:9030204",
@@ -348,7 +384,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "A few chairs stand in the middle of the room"
+   "quote": "A few chairs stand in the middle of the room",
+   "text_hash": "8bc4fa31448d"
   }
  ],
  "ways": [

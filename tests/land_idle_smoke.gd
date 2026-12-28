@@ -44,6 +44,10 @@ func holes() -> int:
 	terrain.follow_way_holes()
 	return terrain.cuts_of(&"ways").size()
 
+func floor_cuts() -> int:
+	terrain.follow_way_holes()
+	return terrain.cuts_of(&"floors").size()
+
 func run() -> void:
 	var map := MapCatalogue.new()
 	var overlay := MapOverlay.new()
@@ -82,6 +86,19 @@ func run() -> void:
 	check(floors() == "1,2", "A room drawn again has (%s)" % floors())
 	is_still("After the floors changed")
 
+	check(floor_cuts() == 2, "Each held floor that draws is cut from the land by its rectangle (%d)" % floor_cuts())
+	surface.visible = false
+	check(floor_cuts() == 1, "A hidden floor is cut no more (%d)" % floor_cuts())
+	surface.visible = true
+	check(floor_cuts() == 2, "Shown again it is (%d)" % floor_cuts())
+	var set_before: int = int(terrain.stats.get("cuts_set_floors", 0))
+	floor_cuts()
+	floor_cuts()
+	check(int(terrain.stats.get("cuts_set_floors", 0)) == set_before, "A settled window does not rebuild the floor cuts")
+	var layout: MapLayout = window.catalogue.layout
+	layout.version += 1
+	floor_cuts()
+	check(int(terrain.stats.get("cuts_set_floors", 0)) == set_before + 1, "A changed layout rebuilds the floor cuts without a view change")
 	check(holes() == 0, "No way down is marked")
 	LandHoles.mark(view, Transform3D.IDENTITY, {"way": "stairs"})
 	check(holes() == 1, "A marked way down cuts the land (%d)" % holes())

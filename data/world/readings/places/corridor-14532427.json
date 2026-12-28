@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "corridor-14532427",
  "space": "space:corridor",
- "bundle_hash": "eb84b4d291ed",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "The keep of a ruined castle now held by a band of robbers: from the Castle Square one enters a tapestried hall with a cloakroom, a corridor of broken windows running west and south to a banqueting hall, and a bloodstained hallway east to a kitchen behind a hidden door. A winding stair at the east end leads down to a dungeon and its hidden prison cell, and a hidden door from the banqueting hall opens on the bandit leader's throne-hall, under whose throne a secret way drops to a hidden chamber.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "a few tapestries hanging from the walls"
+   "quote": "a few tapestries hanging from the walls",
+   "text_hash": "6e7504f2b512"
   },
   {
    "key": "mume:13545989",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "dried blood stains the walls of this hallway"
+   "quote": "dried blood stains the walls of this hallway",
+   "text_hash": "56d0da32e682"
   },
   {
    "key": "mume:15813364",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "A small desk stands beside the door"
+   "quote": "A small desk stands beside the door",
+   "text_hash": "c868ae6b4860"
   },
   {
    "key": "mume:14515731",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "Large windows line the walls of this corridor"
+   "quote": "Large windows line the walls of this corridor",
+   "text_hash": "a4ef7e49eea3"
   },
   {
    "key": "mume:6762244",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "walls made of a cold rough stone"
+   "quote": "walls made of a cold rough stone",
+   "text_hash": "b2c9d3ca89bf"
   },
   {
    "key": "mume:571581",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The walls are stained with blood"
+   "quote": "The walls are stained with blood",
+   "text_hash": "5d604af5779c"
   },
   {
    "key": "mume:12546118",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "a large stone arch that leads all"
+   "quote": "a large stone arch that leads all",
+   "text_hash": "549b7e23726f"
   },
   {
    "key": "mume:2215798",
@@ -78,7 +84,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "The stairs from above widen out"
+   "quote": "The stairs from above widen out",
+   "text_hash": "c3e84f1ee306"
   },
   {
    "key": "mume:10195447",
@@ -87,7 +94,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Here is a makeshift kitchen"
+   "quote": "Here is a makeshift kitchen",
+   "text_hash": "de3e12e354a5"
   },
   {
    "key": "mume:7671155",
@@ -96,7 +104,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The corridor comes to an end here"
+   "quote": "The corridor comes to an end here",
+   "text_hash": "fe9b060279a7"
   },
   {
    "key": "mume:8448576",
@@ -105,7 +114,8 @@
    "made": "built",
    "level": -1,
    "basis": "context",
-   "quote": "near:The Dungeon"
+   "quote": "near:The Dungeon",
+   "text_hash": "b573376f4c76"
   },
   {
    "key": "mume:1578808",
@@ -114,7 +124,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "high above hangs a large chandelier"
+   "quote": "high above hangs a large chandelier",
+   "text_hash": "d4f4a7c4a0db"
   },
   {
    "key": "mume:777224",
@@ -123,7 +134,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "a huge golden coloured throne in this hall"
+   "quote": "a huge golden coloured throne in this hall",
+   "text_hash": "13cd44210c72"
   }
  ],
  "ways": [

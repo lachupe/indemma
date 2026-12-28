@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import itertools
 import math
 from dataclasses import dataclass
 from itertools import pairwise
@@ -14,7 +15,12 @@ CORNER_YAW = {("east", "south"): 0.0, ("east", "north"): 90.0, ("north", "west")
 STEPS = (0.0, 0.18, 0.36, 0.53, 0.68, 0.8, 0.9, 1.0)
 RUN = 2.0
 ROUND = 4
+VALLEY = 2.0
 NEAR = 0.01
+
+
+def finish_of_part(look: dict, part: str) -> dict:
+    return look[look.get("made_of", {}).get(part, "trim")]
 
 
 @dataclass(frozen=True)
@@ -26,7 +32,6 @@ class Profile:
     eave: float
     verge: float
     thick: float
-    lap: float
     gable: float
     foot: float = 0.0
 
@@ -180,6 +185,8 @@ class Rows:
         self.run = set(cover.ridge) | set(cover.gables)
         self.half = cover.half
         self.breaks = [s * self.half for s in STEPS]
+        spots = [(t, self.height(t)) for t in self.breaks]
+        self.runs = [0.0, *itertools.accumulate(math.dist(a, b) for a, b in pairwise(spots))]
         self.rows: list[dict] = []
 
     def height(self, t: float) -> float:
@@ -251,11 +258,22 @@ class Rows:
                 (left, a, b), (right, c, d) = pieces
                 polys = [[self.point(fall, left, a[1], t0), self.point(fall, right, c[1], t0),
                           self.point(fall, right, d[1], t1), self.point(fall, left, b[1], t1)]]
+                valleys = [""]
             else:
                 polys = [[self.point(fall, half, a[0], t0), self.point(fall, half, a[1], t0),
                           self.point(fall, half, b[1], t1), self.point(fall, half, b[0], t1)] for half, a, b in pieces]
-            for n, poly in enumerate(polys):
+                valleys = [half if fall in self.run and half in self.run else "" for half, _a, _b in pieces]
+            for n, (poly, valley) in enumerate(zip(polys, valleys, strict=True)):
                 self.sheet(f"{fall}-{i}-{n}", fall, poly, t0, t1)
+                if self.rows and self.rows[-1]["key"] == f"roof/{fall}-{i}-{n}":
+                    self.rows[-1]["fall"] = self.fall_of(fall, valley, self.rows[-1]["origin"], self.runs[i])
+
+    def fall_of(self, fall: str, valley: str, origin: list[float], run: float) -> dict:
+        said = {"eave": round(self.height(self.far(fall)) - origin[1], ROUND), "ridge": round(self.height(0.0) - origin[1], ROUND), "run": round(run, ROUND)}
+        if valley:
+            x, z = ((a - b) / math.sqrt(2.0) for a, b in zip(SIDES[fall], SIDES[valley], strict=True))
+            said["valley"] = [round(v, ROUND) for v in (VALLEY + x * origin[0] + z * origin[2], x, z)]
+        return said
 
     def plane(self, fall: str, t0: float, h0: float, t1: float, h1: float) -> tuple[float, float, float]:
         tan = (h1 - h0) / (t1 - t0)
@@ -267,15 +285,15 @@ class Rows:
         if len(clean) < 3 or abs(H.area(clean)) < 1e-6:
             return
         p = self.profile
-        top = self.plane(fall, t0, self.height(t0), t1, self.height(t1) + p.lap)
+        top = self.plane(fall, t0, self.height(t0), t1, self.height(t1))
         under = self.plane(fall, t0, self.height(t0) - p.thick, t1, self.height(t1) - p.thick)
         self.hull(f"roof/{key}", "roof_plane", H.column(clean, under, [top]), self.look["covering"])
 
     def hull(self, key: str, part: str, made: tuple, finish: dict) -> None:
         points, faces = made
         lo, hi = H.bounds(points)
-        middle = [(a + b) / 2 for a, b in zip(lo, hi, strict=True)]
-        self.rows.append({**self.base(key, part, "hull", finish), "origin": [round(v, ROUND) for v in middle],
+        middle = [round((a + b) / 2, ROUND) for a, b in zip(lo, hi, strict=True)]
+        self.rows.append({**self.base(key, part, "hull", finish), "origin": middle,
                           "size": [round(b - a, ROUND) for a, b in zip(lo, hi, strict=True)], "yaw": 0.0, "pitch": 0.0,
                           "points": [[round(p[i] - middle[i], ROUND) for i in range(3)] for p in points], "faces": faces})
 
@@ -286,7 +304,7 @@ class Rows:
         return row
 
     def piece(self, key: str, part: str, origin: tuple, size: tuple, yaw: float, roll: float = 0.0, shape: str = "box") -> None:
-        row = {**self.base(key, part, shape, self.look["trim"]), "origin": [round(v, ROUND) for v in origin],
+        row = {**self.base(key, part, shape, finish_of_part(self.look, part)), "origin": [round(v, ROUND) for v in origin],
                "size": [round(v, ROUND) for v in (size if shape != "anchor" else (0.0, 0.0, 0.0))], "yaw": round(yaw % 360.0, ROUND), "pitch": 0.0}
         if roll:
             row["roll"] = round(roll, ROUND)
@@ -345,7 +363,8 @@ class Rows:
         a, b = SIDES[one], SIDES[other]
         cut = (one, other) in self.cover.short or (other, one) in self.cover.short
         ends = [self.cell.reach(side) if cut else self.far(side) for side in (one, other)]
-        both = min(ends) if part == "hip_run" else self.half + (self.profile.eave if (one, other) in self.inner else 0.0)
+        stop = self.look.get("stop", {}).get("diagonal", 0.0)
+        both = min(ends) - (stop if min(ends) > self.half else 0.0) if part == "hip_run" else self.half + (self.profile.eave - stop if (one, other) in self.inner else 0.0)
         stops = [t for t in self.breaks if t < both] + [both]
         size = self.look["sizes"][part]
         place = lambda t: (t * (a[0] + b[0]), self.height(t), t * (a[1] + b[1]))
@@ -395,7 +414,7 @@ class Rows:
             for i, (t0, t1) in enumerate(pairwise(self.breaks)):
                 spots = self.spots(fall, t0, t1)
                 self.wall(f"gable/{side}-{fall}-{i}", side, (spots[0][0], spots[1][0]), (spots[0][1], spots[1][1]))
-            if side in self.cover.gables and fall in self.cover.over:
+            if side in self.cover.gables and fall in self.cover.over and fall not in self.cover.gables:
                 self.past_end(f"gable/{side}-{fall}-{len(self.breaks) - 1}", side, fall, (fall, side) in self.cover.short)
 
     def spots(self, fall: str, t0: float, t1: float) -> list[tuple[float, float]]:
@@ -418,6 +437,8 @@ class Rows:
         for fall in falls if side in self.cover.over else ():
             f = SIDES[fall]
             last = self.cell.reach(fall) if (fall, side) in self.cover.short else self.far(fall)
+            if last > self.cell.reach(fall):
+                last -= self.look.get("stop", {}).get("verge", 0.0)
             stops = [t for t in self.breaks if t <= last]
             if last > stops[-1] + 1e-6:
                 stops.append(last)

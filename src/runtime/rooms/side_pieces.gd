@@ -3,13 +3,18 @@ extends RefCounted
 
 const FILE: String = BakeFolder.SIDE_PIECES
 const RECORD: int = 23
-const SCHEMA: int = 3
+const SCHEMA: int = 4
 const MESH_AT: int = 21
 const CLOSES_BIT: int = 0x80
 const ROLE_MASK: int = 0x7f
 const TILE: float = 64.0
+const INWARD: Array[Vector2] = [Vector2(1.0, 0.0), Vector2(0.0, -1.0), Vector2(-1.0, 0.0), Vector2(0.0, 1.0)]
 const LENT: String = "stretch"
 const POST: String = "kit_post"
+const STANDING_HEIGHT: float = 0.35
+const STANDING_RADIUS: float = 0.2
+const STANDING_WIDEST: float = 1.5
+const STANDING_VERTICAL: float = 2.5
 
 var loaded: bool = false
 var meshes: PackedStringArray = []
@@ -28,6 +33,9 @@ const JOINED: int = 2
 const KIT: int = 4
 const PLAIN: int = 8
 var _shells: TileStore = null
+const TAKEN_SHELL: int = 1
+const TAKEN_ROCK_WALL: int = 2
+var _taken: PackedByteArray = PackedByteArray()
 var kit_edges: PackedByteArray = PackedByteArray()
 var plain_edges: PackedByteArray = PackedByteArray()
 var _role_flags: PackedByteArray = PackedByteArray()
@@ -61,12 +69,30 @@ var count: int = 0
 var data: PackedByteArray = PackedByteArray()
 var reason: String = ""
 var load_ms: int = 0
+var refused_file: Array = []
+
+static func _stamp_of(path: String) -> Array:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return [path]
+	return [path, FileAccess.get_modified_time(path), file.get_length()]
 
 static func of(ways: BakedEdges, on_layout: MapLayout = null) -> SidePieces:
-	if ways == null or ways.bake_pieces != null:
-		return ways.bake_pieces as SidePieces if ways != null else null
+	if ways == null:
+		return null
+	var kept := ways.bake_pieces as SidePieces
+	if kept != null and kept.refused_file.is_empty():
+		return kept
+	var path: String = MapBake.in_map(ways.catalogue_of(), FILE)
+	var stamp: Array = _stamp_of(path)
+	if kept != null and kept.refused_file == stamp:
+		return null
 	var made := SidePieces.new()
-	if not made.read(MapBake.in_map(ways.catalogue_of(), FILE)):
+	if not made.read(path):
+		made.refused_file = stamp
+		ways.bake_pieces = made
+		if stamp.size() > 1:
+			push_error("SidePieces: " + made.reason)
 		return null
 	var catalogue: MapCatalogue = ways.catalogue_of()
 	var laid: MapLayout = on_layout if on_layout != null else (catalogue.layout if catalogue != null else null)
@@ -148,6 +174,15 @@ static func drawn_in(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	return pieces != null and pieces.drawn_side(ways, id, side)
 
+static func closed_arrival(catalogue: MapCatalogue, id: String, side: int) -> bool:
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var edge: EdgeWay = ways.record_at(id, side) if ways != null and ways.loaded() else null
+	if edge == null or not edge.one_way or not edge.far_of(id).is_empty():
+		return false
+	var pieces: SidePieces = SidePieces.of(ways)
+	var key: String = "%s:%s|" % [id, Grid.SIDES[side]]
+	return pieces != null and not pieces.entrances.has(key) and not pieces.wall_layout(key).is_empty()
+
 static func in_interface(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
@@ -214,6 +249,13 @@ func covered_rooms(catalogue: MapCatalogue, edge: String) -> PackedStringArray:
 			return PackedStringArray()
 	return shared_viewers(catalogue, rooms, PackedStringArray(listed))
 
+func inside_rooms(catalogue: MapCatalogue, edge: String) -> PackedStringArray:
+	var covered := covered_rooms(catalogue, edge)
+	if not covered.is_empty():
+		return covered
+	var rooms := PackedStringArray(sides_of(edge).map(func(face: Array) -> String: return str(face[0])))
+	return shared_viewers(catalogue, rooms, HouseKitCrown.owned_in(rooms))
+
 static func shared_viewers(catalogue: MapCatalogue, rooms: PackedStringArray, owners: PackedStringArray) -> PackedStringArray:
 	if owners.is_empty() or rooms.size() != 2 or catalogue == null or catalogue.layout == null:
 		return owners
@@ -273,18 +315,26 @@ func shell_wall_of(edge: int, role: int) -> bool:
 		return false
 	return (room_a[edge].is_empty() or _shells.owns(room_a[edge])) and (room_b[edge].is_empty() or _shells.owns(room_b[edge]))
 
-func shell_gap(edge: int, frame: int = -1) -> bool:
+func shell_gap(edge: int, frame: int) -> bool:
 	return shell_edge(_shells, edge, frames[frame] if frame >= 0 and frame < frames.size() else "")
 
-func shell_edge(shells: TileStore, edge: int, frame: String) -> bool:
+func rock_wall(shells: TileStore, edge: int) -> bool:
 	if shells == null or shells.owned.is_empty():
 		return false
-	if not room_a[edge].is_empty() and not room_b[edge].is_empty() and shells.owns(room_a[edge]) and shells.owns(room_b[edge]):
-		return true
-	if frame.is_empty():
+	if edge < 0 or edge >= edges.size():
+		push_error("SidePieces: edge %d asked for its rock wall, the table holds %d" % [edge, edges.size()])
 		return false
-	var own: String = edges[edge].get_slice(":", 0)
-	return frame in [str(shells.frame_of.get(room_a[edge], "")), str(shells.frame_of.get(room_b[edge], "")), str(shells.frame_of.get(own, ""))]
+	return _taken[edge] == TAKEN_ROCK_WALL
+
+func cave_rock(shells: TileStore, edge: int) -> String:
+	if not rock_wall(shells, edge):
+		return ""
+	return shells.rock_of.get(room_a[edge] if shells.owns(room_a[edge]) else room_b[edge], "")
+
+func shell_edge(shells: TileStore, edge: int, frame: String) -> bool:
+	if shells == null or shells.owned.is_empty() or frame.is_empty() or _taken[edge] != TAKEN_SHELL:
+		return false
+	return frame in [str(shells.frame_of.get(room_a[edge], "")), str(shells.frame_of.get(room_b[edge], ""))]
 
 static func shell_drawn(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
@@ -320,6 +370,9 @@ func stretch_of(layout: MapLayout, key: String, id: String) -> Vector2:
 	if faces.size() > 1 and (not layout.room_table.has(first) or layout.frame_of(first) != layout.frame_of(id) or layout.storey_of(first) != layout.storey_of(id)):
 		faces.reverse()
 	return RectIndex.edge_stretch(layout, str(faces[0][0]), int(faces[0][1]), str(faces[1][0]) if faces.size() > 1 else "")
+
+func way_middle(layout: MapLayout, key: String, id: String, side: int) -> Vector3:
+	return RectIndex.stretch_middle(layout.rect_of(id), side, stretch_of(layout, key, id))
 
 func keys_along(ways: BakedEdges, layout: MapLayout, id: String, side: int) -> PackedStringArray:
 	var own := key_of(ways, id, side)
@@ -374,6 +427,97 @@ func wall_top(wall: Array, floor: float) -> float:
 				top = maxf(top, base + int(level[2]) / 100.0 - floor)
 	return top
 
+func own_wall_top(id: String, key: String, floor: float) -> float:
+	var top: float = 0.0
+	if not draws(key):
+		return top
+	var edge: int = edge_index[key]
+	var post: int = roles.find(POST)
+	for tile_key: Vector4i in tiles_of_room(id):
+		var span := span_of_tile(tile_key)
+		for row: int in range(first_row(span, edge), span.x + span.y):
+			if data.decode_u32(row * RECORD + 17) != edge:
+				break
+			var role: int = data[row * RECORD + 1] & ROLE_MASK
+			var base: float = tile_key.y * Grid.LEVEL_HEIGHT + foot_of_row(row)
+			if role != post and _role_flags[role] & (KIT | PLAIN) and base <= floor + STANDS_FROM:
+				top = maxf(top, tile_key.y * Grid.LEVEL_HEIGHT + top_of_row(row) - floor)
+	return top
+
+func own_wall_runs(layout: MapLayout, id: String, key: String, floor: float, covered: bool = false) -> Array:
+	var stood: Array[Array] = []
+	if not draws(key):
+		return stood
+	var edge: int = edge_index[key]
+	var post: int = roles.find(POST)
+	var door: int = roles.find("kit_door")
+	var doorways: Array[Vector2] = []
+	var side: int = -1
+	for face: Array in sides_of(key):
+		if str(face[0]) == id:
+			side = int(face[1])
+	if side < 0:
+		return stood
+	var normal := RectIndex.side_normal(side)
+	var tangent := Vector3(-normal.z, 0.0, normal.x)
+	var room := RectIndex.room_transform(layout, id, layout.frame_of(id), Vector3i(0, 0, layout.cell_of(id).z))
+	var into := room.affine_inverse()
+	var stretched: float = (room.basis * tangent).length()
+	var rows: Array[Vector4] = []
+	var marks: Array[float] = []
+	var half := Grid.SIZE * 0.5
+	for tile_key: Vector4i in tiles_of_room(id):
+		var span := span_of_tile(tile_key)
+		for row: int in range(first_row(span, edge), span.x + span.y):
+			if data.decode_u32(row * RECORD + 17) != edge:
+				break
+			var role: int = data[row * RECORD + 1] & ROLE_MASK
+			if role == post or (role != door and _role_flags[role] & (KIT | PLAIN) == 0):
+				continue
+			var at := Vector3(tile_key.z * TILE + data.decode_u16(row * RECORD + 2) / 65535.0 * TILE, 0.0,
+				-tile_key.w * TILE - data.decode_u16(row * RECORD + 4) / 65535.0 * TILE)
+			var along: float = (into * at).dot(tangent)
+			var reach: float = width_of_row(row) * 0.5 / stretched
+			var from: float = snappedf(clampf(along - reach, -half, half), 0.05)
+			var to: float = snappedf(clampf(along + reach, -half, half), 0.05)
+			if to > from and role == door and covered:
+				doorways.append(Vector2(from, to))
+			elif to > from:
+				rows.append(Vector4(from, to, tile_key.y * Grid.LEVEL_HEIGHT + foot_of_row(row) - floor, tile_key.y * Grid.LEVEL_HEIGHT + top_of_row(row) - floor))
+				marks.append_array([from, to])
+	rows.sort_custom(func(a: Vector4, b: Vector4) -> bool: return a.z < b.z)
+	marks.sort()
+	for i: int in range(marks.size() - 1):
+		var middle: float = (marks[i] + marks[i + 1]) * 0.5
+		var top: float = 0.0
+		for row: Vector4 in rows:
+			if row.x <= middle and middle <= row.y and row.z <= maxf(top, STANDS_FROM) + STANDS_FROM:
+				top = maxf(top, row.w)
+		if marks[i + 1] <= marks[i] or top <= 0.0:
+			continue
+		if not stood.is_empty() and stood.back()[1] == marks[i] and is_equal_approx(stood.back()[2], top):
+			stood.back()[1] = marks[i + 1]
+		else:
+			stood.append([marks[i], marks[i + 1], top])
+	for i: int in range(stood.size() - 1, 0, -1):
+		var hole := Vector2(stood[i - 1][1], stood[i][0])
+		for doorway: Vector2 in doorways:
+			if hole.y > hole.x and doorway.x < hole.y and doorway.y > hole.x:
+				stood.insert(i, [hole.x, hole.y, minf(stood[i - 1][2], stood[i][2])])
+				break
+	return stood
+
+func first_row(span: Vector2i, edge: int) -> int:
+	var low: int = span.x
+	var high: int = span.x + span.y
+	while low < high:
+		var middle: int = (low + high) >> 1
+		if data.decode_u32(middle * RECORD + 17) < edge:
+			low = middle + 1
+		else:
+			high = middle
+	return low
+
 func wall_foot(wall: Array, floor: float) -> float:
 	var foot: float = INF
 	if not wall.is_empty():
@@ -382,6 +526,16 @@ func wall_foot(wall: Array, floor: float) -> float:
 			if base <= floor + STANDS_FROM:
 				foot = minf(foot, base - floor)
 	return foot
+
+## The heights each course of `wall` stands between, over `floor`, lowest first.
+func wall_heights(wall: Array, floor: float) -> Array[Vector2]:
+	var heights: Array[Vector2] = []
+	if not wall.is_empty():
+		for level: Array in wall[1]:
+			var base: float = int(level[0]) * Grid.LEVEL_HEIGHT + int(level[1]) / 100.0
+			heights.append(Vector2(base, base + int(level[2]) / 100.0) - Vector2.ONE * floor)
+	heights.sort()
+	return heights
 
 func kit_way(ways: BakedEdges, id: String, side: int) -> String:
 	var key: String = key_of(ways, id, side)
@@ -439,7 +593,6 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	var header: Dictionary = head
 	if not header.get("inside_only") is Dictionary:
 		reason = "the header has no `inside_only` table (MAPEDIT.971 added it): rebake it"
-		push_error("SidePieces: " + reason)
 		return false
 	meshes = PackedStringArray(header.get("meshes", []))
 	roles = PackedStringArray(header.get("roles", []))
@@ -452,7 +605,6 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 		return false
 	if not header.get("side_index") is Dictionary:
 		reason = "missing side index, rebake side pieces"
-		push_error("SidePieces: " + reason)
 		return false
 	frames = PackedStringArray(header.get("frames", [""]))
 	if not _read_index(header["side_index"], header.get("tiles", [])):
@@ -478,7 +630,7 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 			row["path"] = ""
 	kit_looks = kits.get("looks", []) as Array if kits.get("looks", []) is Array else []
 	held = header.get("held", {}) as Dictionary if header.get("held", {}) is Dictionary else {}
-	rests = TypedRead.dict(header, "rests")
+	rests = TypedRead.dict(header, "rests").merged(TypedRead.dict(header, "split_spans"))
 	inside_only = header.get("inside_only", {}) as Dictionary if header.get("inside_only", {}) is Dictionary else {}
 	concealed_frames = header.get("concealed_frames", {}) as Dictionary if header.get("concealed_frames", {}) is Dictionary else {}
 	frame_ways = TypedRead.dict(header, "frame_ways")
@@ -501,17 +653,18 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	return true
 
 func _read_index(index: Dictionary, rows: Array) -> bool:
-	for field: String in ["flags", "role_flags", "walls", "tile_edges", "layouts", "shapes"]:
+	for field: String in ["flags", "shell", "role_flags", "walls", "tile_edges", "layouts", "shapes"]:
 		if not index.get(field, []) is Array:
 			reason = "invalid side index " + field
 			return false
 	var flags := PackedByteArray(index.get("flags", []))
+	_taken = PackedByteArray(index.get("shell", []))
 	_role_flags = PackedByteArray(index.get("role_flags", []))
 	_walls = PackedInt32Array(index.get("walls", []))
 	_layouts = index.get("layouts", [])
 	_shapes = index.get("shapes", [])
 	var tile_edges: Array = index.get("tile_edges", [])
-	if _role_flags.size() != roles.size() or flags.size() != edges.size() or _walls.size() != edges.size() or tile_edges.size() != rows.size():
+	if _role_flags.size() != roles.size() or flags.size() != edges.size() or _taken.size() != edges.size() or _walls.size() != edges.size() or tile_edges.size() != rows.size():
 		reason = "side index does not match edges or tiles"
 		return false
 	for shape: Variant in _shapes:
@@ -671,6 +824,82 @@ func span_of_tile(tile_key: Vector4i) -> Vector2i:
 		return frame_tiles.get(tile_key, Vector2i.ZERO)
 	return tiles.get(Vector2i(tile_key.z, tile_key.w), Vector2i.ZERO)
 
+static func standing_in(catalogue: MapCatalogue, id: String) -> Dictionary[String, PackedVector3Array]:
+	var result: Dictionary[String, PackedVector3Array] = {}
+	if id.is_empty() or catalogue == null or catalogue.layout == null or not catalogue.room_table.has(id):
+		return result
+	if not BakedEdges.stands(catalogue):
+		return result
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = null
+	if ways != null:
+		pieces = ways.bake_pieces as SidePieces if ways.bake_pieces is SidePieces else (of(ways) if ways.loaded() else null)
+	if pieces == null or not pieces.loaded:
+		return result
+	var layout: MapLayout = catalogue.layout
+	var frame_idx: int = pieces.frames.find(str(layout.frame_of(id)))
+	if frame_idx < 0:
+		return result
+	var storey: int = layout.storey_of(id)
+	var rect: Rect2 = layout.rect_of(id)
+	if rect.size.x <= 0.0 or rect.size.y <= 0.0:
+		return result
+	var relief: float = maxf(layout.ground.relief_scale(id), 0.01) if layout.ground != null else 1.0
+	var scale_x: float = rect.size.x * relief
+	var scale_y: float = rect.size.y * relief
+	var centre := Vector2(rect.get_center().x, rect.get_center().y) * Grid.SIZE
+	var min_x: float = rect.position.x * Grid.SIZE - STANDING_WIDEST
+	var max_x: float = rect.end.x * Grid.SIZE + STANDING_WIDEST
+	var min_y: float = rect.position.y * Grid.SIZE - STANDING_WIDEST
+	var max_y: float = rect.end.y * Grid.SIZE + STANDING_WIDEST
+	var floor_y: float = layout.ground.stand_height(id) if layout.ground != null else float(storey) * Grid.LEVEL_HEIGHT
+	var storey_y: float = float(storey) * Grid.LEVEL_HEIGHT
+	var tx0: int = int(floorf(min_x / TILE))
+	var tx1: int = int(floorf(max_x / TILE))
+	var ty0: int = int(floorf(min_y / TILE))
+	var ty1: int = int(floorf(max_y / TILE))
+	var data: PackedByteArray = pieces.data
+	for tx: int in range(tx0, tx1 + 1):
+		for ty: int in range(ty0, ty1 + 1):
+			var span: Vector2i = pieces.span_of_tile(Vector4i(frame_idx, storey, tx, ty))
+			if span.y <= 0:
+				continue
+			var tile_x: float = float(tx) * TILE
+			var tile_y: float = float(ty) * TILE
+			for row: int in range(span.x, span.x + span.y):
+				var offset: int = row * RECORD
+				var px: float = tile_x + data.decode_u16(offset + 2) / 65535.0 * TILE
+				if px < min_x or px > max_x:
+					continue
+				var py: float = tile_y + data.decode_u16(offset + 4) / 65535.0 * TILE
+				if py < min_y or py > max_y:
+					continue
+				var h: float = data.decode_u16(offset + 12) / 100.0
+				var radius: float = minf(data.decode_u16(offset + 10) / 200.0, STANDING_WIDEST)
+				if h < STANDING_HEIGHT or radius < STANDING_RADIUS:
+					continue
+				var base: float = storey_y + data.decode_s16(offset + 6) / 100.0
+				if base > floor_y + STANDING_VERTICAL or base + h < floor_y - STANDING_VERTICAL + STANDING_HEIGHT:
+					continue
+				var edge_idx: int = data.decode_u32(offset + 17)
+				if edge_idx >= pieces.closed.size() or pieces.closed[edge_idx] != 1:
+					continue
+				var mesh_idx: int = data.decode_u16(offset + MESH_AT)
+				if mesh_idx >= pieces.meshes.size():
+					continue
+				var mesh_name: String = pieces.meshes[mesh_idx]
+				var edge_key: String = pieces.edges[edge_idx]
+				if pieces.inside_only.has(edge_key):
+					var covered: PackedStringArray = pieces.covered_rooms(catalogue, edge_key)
+					if not covered.is_empty() and not (id in covered):
+						continue
+				var local_x: float = (px - centre.x) / scale_x
+				var local_z: float = -(py - centre.y) / scale_y
+				var spots: PackedVector3Array = result.get(mesh_name, PackedVector3Array())
+				spots.append(Vector3(local_x, local_z, radius / scale_x))
+				result[mesh_name] = spots
+	return result
+
 func posts_in(tile_key: Vector4i) -> PackedInt32Array:
 	if not _posts.has(tile_key):
 		var rows := PackedInt32Array()
@@ -771,6 +1000,13 @@ func wall_face_depths(ways: BakedEdges, id: String, side: int, normal: Vector3) 
 		return Vector2(jamb.x if jamb.x >= 0.0 else maxf(wall.x, 0.0), jamb.y if jamb.y >= 0.0 else maxf(wall.y, 0.0))
 	return Vector2(-1.0, -1.0)
 
+static func window_share(mesh_name: String) -> float:
+	var file: String = mesh_name.trim_suffix(":m").trim_suffix(":lining").trim_prefix("kit:")
+	for own: String in WallKits.windows():
+		if WallKits.kit_file(own) == file:
+			return float(WallKits.windows()[own])
+	return 0.0
+
 func wall_parts(ways: BakedEdges, layout: MapLayout, id: String, side: int) -> Array[Dictionary]:
 	var parts: Array[Dictionary] = []
 	var rect: Rect2 = layout.rect_of(id)
@@ -792,13 +1028,14 @@ func wall_parts(ways: BakedEdges, layout: MapLayout, id: String, side: int) -> A
 			var offset: int = row * RECORD
 			var along: float = (place_of_row(id, row) - centre).dot(tangent)
 			var half: float = data.decode_u16(offset + 10) / 200.0
-			var file: String = meshes[data.decode_u16(offset + MESH_AT)].trim_suffix(":m").trim_suffix(":lining").trim_prefix("kit:wallkits/")
+			var mesh_name: String = meshes[data.decode_u16(offset + MESH_AT)]
 			plain = minf(plain, reach)
 			found.append({"from": (along - half) / cells.x, "to": (along + half) / cells.x,
 				"face": Grid.SIZE * 0.5 - reach * deep, "kind": "wall", "reach": reach,
-				"rough": file.begins_with("kit:cavekit/")})
-			if WallKits.windows().has(file):
-				var hole: float = float(WallKits.windows()[file]) * half * 2.0 / float((kit_meshes[meshes[data.decode_u16(offset + MESH_AT)]] as Dictionary)["width"])
+				"rough": mesh_name.begins_with("kit:cavekit/")})
+			var share: float = window_share(mesh_name)
+			if share > 0.0:
+				var hole: float = share * half * 2.0 / float((kit_meshes[mesh_name] as Dictionary)["width"])
 				holes.append({"from": (along - hole) / cells.x, "to": (along + hole) / cells.x, "face": Grid.SIZE * 0.5 - reach * deep, "kind": "window"})
 		for part: Dictionary in found:
 			if part["kind"] == "wall" and float(part["reach"]) > plain + PIER_REACH:
@@ -813,3 +1050,53 @@ static func _kit_base_mesh(mesh_name: String, facts: Dictionary) -> Mesh:
 	if facts.has("look"):
 		return WallPieces.mesh(str(facts.get("piece", "")), str(facts["look"]))
 	return CaveKit.loaded(CaveKit.DRAWN_KEY + mesh_name.trim_suffix(":m").get_slice(":", 1), str(facts.get("path", "")))
+
+static func window_spot(catalogue: MapCatalogue, id: String, side: int) -> Vector3:
+	if not WayRecords.ours(catalogue):
+		return Vector3.INF
+	var rows: Dictionary = WayRecords.sides(catalogue)
+	for pair: Array in WayRecords.sides_of(catalogue, id):
+		var face: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict(rows, str(pair[0])), "faces"), str(pair[1]))
+		var window: Dictionary = TypedRead.dict(face, "window")
+		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not window.has("at") or not TypedRead.flag(face, "exit") or TypedRead.flag(face, "secret"):
+			continue
+		var at: Array = window["at"]
+		return Vector3(float(at[0]), 0.0, -float(at[1]))
+	return Vector3.INF
+
+static func opened_door(catalogue: MapCatalogue, id: String, side: int) -> Vector3:
+	var layout: MapLayout = catalogue.layout
+	var door: Vector3 = RectIndex.door_local(layout, id, side)
+	if not WayRecords.ours(catalogue):
+		return door
+	var rows: Dictionary = WayRecords.sides(catalogue)
+	for pair: Array in WayRecords.sides_of(catalogue, id):
+		var face: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict(rows, str(pair[0])), "faces"), str(pair[1]))
+		var window: Dictionary = TypedRead.dict(face, "window")
+		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not window.has("at") or not TypedRead.flag(face, "exit") or TypedRead.flag(face, "secret"):
+			continue
+		var ways: BakedEdges = BakedEdges.of(catalogue)
+		var centre: float = MapRoomView.opening_centre(layout, SidePieces.of(ways), ways, id, id, side, window)
+		var size: Vector2 = layout.rect_of(id).size
+		var axis: int = 0 if side % 2 == 1 else 2
+		var length: float = size.x if axis == 0 else size.y
+		door[axis] = centre / length
+		var gate: Vector3 = gem_gate(layout, id, side)
+		if gate.is_finite() and not is_zero_approx(centre) and str(TypedRead.dict(rows, str(pair[0])).get("drawer", "")).begins_with("model:"):
+			var reach: float = maxf(0.0, length * Grid.SIZE - float(window.get("width", 0.0))) * 0.5
+			door[axis] = clampf(gate[axis] * length, -reach, reach) / length
+		break
+	return door
+
+static func gem_gate(layout: MapLayout, id: String, side: int) -> Vector3:
+	if layout.ground == null or layout.ground.land.surface == null:
+		return Vector3.INF
+	for approach: Dictionary in TypedRead.arr(layout.ground.land.surface.socket_of(id), "approaches"):
+		var out: Array = approach.get("out", [0.0, 0.0])
+		if str(approach.get("room", "")) != id or TypedRead.flag(approach, "climb") or Vector2(float(out[0]), float(out[1])) != INWARD[side]:
+			continue
+		var at: Array = approach["at"]
+		var cell: Vector3i = layout.cell_of(id)
+		var own := Transform3D(RectIndex.size_basis(layout, id), RectIndex.size_offset(layout, id))
+		return own.affine_inverse() * Vector3((float(at[0]) - cell.x) * Grid.SIZE, 0.0, -(float(at[1]) - cell.y) * Grid.SIZE)
+	return Vector3.INF

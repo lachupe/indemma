@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "stagnant-swamp-in-a-forest-14372299",
  "space": "space:stagnant-swamp-in-a-forest",
- "bundle_hash": "3b10c3f4849e",
  "reader": "claude-opus-5-5, one subagent given the prompt, the lore cards and the whole bundle; a second reading, read whole once, written in 2 sittings",
  "read_on": "2026-10-08",
  "summary": "A hidden pocket of Southern Mirkwood entered through a secret door in tangled brush: a little sunlit brushland with a dug spike trap gives way to dark forest under a canopy no sun passes, with a stagnant swamp of waist-deep water in the north, an elven watch-post and glade in the west, and in the east a perilous slope and a sharp rise to a wooded hilltop above the dark road. Under the forest lie two root-roofed cave systems: from a root cavern a vertical tunnel of roots climbs down to mossy caves and a hidden water-soaked pit, and from a deep dug hole at the foot of the hill a burrow opens into root tunnels, one sloping up to the forest outside, with vast caverns, a hidden mossy cavern and a mud pit below them.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "meets thick brushwood here"
+   "quote": "meets thick brushwood here",
+   "text_hash": "ce11888f0e51"
   },
   {
    "key": "mume:344782",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Thick, thorny stems grow all around"
+   "quote": "Thick, thorny stems grow all around",
+   "text_hash": "a1708498985f"
   },
   {
    "key": "mume:4911042",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "due the stolen sunlight and soil nourishment"
+   "quote": "due the stolen sunlight and soil nourishment",
+   "text_hash": "2c3b32c34a7a"
   },
   {
    "key": "mume:7540915",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the earth slopes up and down continuously"
+   "quote": "the earth slopes up and down continuously",
+   "text_hash": "085e1911df0e"
   },
   {
    "key": "mume:3787891",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "those that land upon them"
+   "quote": "those that land upon them",
+   "text_hash": "ec6128198580"
   },
   {
    "key": "mume:13154808",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "infested with thick brush and thorny plants"
+   "quote": "infested with thick brush and thorny plants",
+   "text_hash": "720284b47ce4"
   },
   {
    "key": "mume:13763884",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "block the sunlight coming from above"
+   "quote": "block the sunlight coming from above",
+   "text_hash": "5646b6c3e7cb"
   },
   {
    "key": "mume:109403",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Tall stands of pale yellow grass"
+   "quote": "Tall stands of pale yellow grass",
+   "text_hash": "843effce7b36"
   },
   {
    "key": "mume:4978691",
@@ -87,7 +94,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "no sunlight is allowed to travel"
+   "quote": "no sunlight is allowed to travel",
+   "text_hash": "23ea781936c9"
   },
   {
    "key": "mume:14308212",
@@ -96,7 +104,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the dark oak and beech trees"
+   "quote": "the dark oak and beech trees",
+   "text_hash": "70e73e33a7ec"
   },
   {
    "key": "mume:6271979",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "forming a thick cover that"
+   "quote": "forming a thick cover that",
+   "text_hash": "1d40f92582a7"
   },
   {
    "key": "mume:6226271",
@@ -114,7 +124,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "There are looming trees in every direction"
+   "quote": "There are looming trees in every direction",
+   "text_hash": "439b46c76f28"
   },
   {
    "key": "mume:817744",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Tall pine trees with their boughs sagging"
+   "quote": "Tall pine trees with their boughs sagging",
+   "text_hash": "3503abc99618"
   },
   {
    "key": "mume:9896672",
@@ -132,7 +144,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Thick, healthy beech trees grow here"
+   "quote": "Thick, healthy beech trees grow here",
+   "text_hash": "f07ff5ec9c19"
   },
   {
    "key": "mume:5918086",
@@ -141,7 +154,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "open up into a small glade here"
+   "quote": "open up into a small glade here",
+   "text_hash": "cce3d5f6806f"
   },
   {
    "key": "mume:5737027",
@@ -150,7 +164,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "toward a sky that is unremittingly"
+   "quote": "toward a sky that is unremittingly",
+   "text_hash": "2f781a566342"
   },
   {
    "key": "mume:11704747",
@@ -159,7 +174,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Sorrowful pine trees grow here"
+   "quote": "Sorrowful pine trees grow here",
+   "text_hash": "e28f814e58ae"
   },
   {
    "key": "mume:8393877",
@@ -168,7 +184,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Large, expansive beech trees meet sad"
+   "quote": "Large, expansive beech trees meet sad",
+   "text_hash": "dba721b4c480"
   },
   {
    "key": "mume:4920653",
@@ -177,7 +194,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "slicing toward the veiled sky"
+   "quote": "slicing toward the veiled sky",
+   "text_hash": "d3ac0ca47056"
   },
   {
    "key": "mume:12392846",
@@ -186,7 +204,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "makes a natural corridor as the trees"
+   "quote": "makes a natural corridor as the trees",
+   "text_hash": "15fdcd369e24"
   },
   {
    "key": "mume:5993197",
@@ -195,7 +214,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "a safe path through the treacherous mire"
+   "quote": "a safe path through the treacherous mire",
+   "text_hash": "eb590fbf8b87"
   },
   {
    "key": "mume:8199276",
@@ -204,7 +224,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Large thorn bushes and tangled brambles"
+   "quote": "Large thorn bushes and tangled brambles",
+   "text_hash": "07809d1cd0c6"
   },
   {
    "key": "mume:13404473",
@@ -213,7 +234,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "under the stooping canopy of"
+   "quote": "under the stooping canopy of",
+   "text_hash": "1a03613bdfe3"
   },
   {
    "key": "mume:7496518",
@@ -222,7 +244,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "escape the poisonous swamp"
+   "quote": "escape the poisonous swamp",
+   "text_hash": "634f493edfdb"
   },
   {
    "key": "mume:14010687",
@@ -231,7 +254,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "grow feebly in the waist deep water"
+   "quote": "grow feebly in the waist deep water",
+   "text_hash": "cc3ed4b2b406"
   },
   {
    "key": "mume:13520380",
@@ -240,7 +264,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "let pass no hint of the sky above"
+   "quote": "let pass no hint of the sky above",
+   "text_hash": "9ab8def37878"
   },
   {
    "key": "mume:8690647",
@@ -249,7 +274,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "dark, muddy water that continues south"
+   "quote": "dark, muddy water that continues south",
+   "text_hash": "1b3fb1eea461"
   },
   {
    "key": "mume:13058800",
@@ -258,7 +284,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The trees rooted here in the muck"
+   "quote": "The trees rooted here in the muck",
+   "text_hash": "decfc1f19e25"
   },
   {
    "key": "mume:9533326",
@@ -267,7 +294,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "There are dry patches on which"
+   "quote": "There are dry patches on which",
+   "text_hash": "9eab97b122b3"
   },
   {
    "key": "mume:16033460",
@@ -276,7 +304,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "exposed to the forest air"
+   "quote": "exposed to the forest air",
+   "text_hash": "9e6cdf2953ea"
   },
   {
    "key": "mume:14435694",
@@ -285,7 +314,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "to protect the cavern which they have carved"
+   "quote": "to protect the cavern which they have carved",
+   "text_hash": "4bb18fcbae3c"
   },
   {
    "key": "mume:2780543",
@@ -294,7 +324,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the remnants of an ancient"
+   "quote": "the remnants of an ancient",
+   "text_hash": "c759eba191a8"
   },
   {
    "key": "mume:2964230",
@@ -303,7 +334,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "blotting out any sunlight that may attempt"
+   "quote": "blotting out any sunlight that may attempt",
+   "text_hash": "59d7290ee811"
   },
   {
    "key": "mume:12895578",
@@ -312,7 +344,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "a low point of elevation in the forest"
+   "quote": "a low point of elevation in the forest",
+   "text_hash": "bffe077f6d9c"
   },
   {
    "key": "mume:7736467",
@@ -321,7 +354,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "this vertical tunnel almost as a ladder"
+   "quote": "this vertical tunnel almost as a ladder",
+   "text_hash": "58a42b5a4c63"
   },
   {
    "key": "mume:7385084",
@@ -330,7 +364,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "creating an impenetrable canopy"
+   "quote": "creating an impenetrable canopy",
+   "text_hash": "3d92012f0e0e"
   },
   {
    "key": "mume:7085486",
@@ -339,7 +374,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "leaning, twisted oak trees"
+   "quote": "leaning, twisted oak trees",
+   "text_hash": "b209ac77b27e"
   },
   {
    "key": "mume:12943897",
@@ -348,7 +384,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "to shield the ground from direct sunlight"
+   "quote": "to shield the ground from direct sunlight",
+   "text_hash": "75ce120d25af"
   },
   {
    "key": "mume:11349079",
@@ -357,7 +394,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "clumps of moss group thick in this cavern"
+   "quote": "clumps of moss group thick in this cavern",
+   "text_hash": "57f68bf7adb2"
   },
   {
    "key": "mume:2808000",
@@ -366,7 +404,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The thick trunks of darkened trees"
+   "quote": "The thick trunks of darkened trees",
+   "text_hash": "a645ed1fec08"
   },
   {
    "key": "mume:2621",
@@ -375,7 +414,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Ancient, twisted oak trees grow here"
+   "quote": "Ancient, twisted oak trees grow here",
+   "text_hash": "28c59f66efde"
   },
   {
    "key": "mume:15552047",
@@ -384,7 +424,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "held fast to the tunnel roof"
+   "quote": "held fast to the tunnel roof",
+   "text_hash": "00f977d93537"
   },
   {
    "key": "mume:2235410",
@@ -393,7 +434,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "hang overhead within a shadowed canopy"
+   "quote": "hang overhead within a shadowed canopy",
+   "text_hash": "f1f85944c6a1"
   },
   {
    "key": "mume:3236302",
@@ -402,7 +444,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Matted moss hangs from the limbs"
+   "quote": "Matted moss hangs from the limbs",
+   "text_hash": "b136935a575d"
   },
   {
    "key": "mume:8561982",
@@ -411,7 +454,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "carved this cavern out of the earth"
+   "quote": "carved this cavern out of the earth",
+   "text_hash": "fd9f8c5d1a73"
   },
   {
    "key": "mume:14612062",
@@ -420,7 +464,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "light-blocking treetops make this a particularly"
+   "quote": "light-blocking treetops make this a particularly",
+   "text_hash": "98ebf500c6c6"
   },
   {
    "key": "mume:2845002",
@@ -429,7 +474,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "slopes perilously downward to the north"
+   "quote": "slopes perilously downward to the north",
+   "text_hash": "05b3cb4a3276"
   },
   {
    "key": "mume:3535124",
@@ -438,7 +484,8 @@
    "made": "natural",
    "level": -3,
    "basis": "stated",
-   "quote": "the eastern part of the cavern's ceiling"
+   "quote": "the eastern part of the cavern's ceiling",
+   "text_hash": "89bb4b357b87"
   },
   {
    "key": "mume:13181195",
@@ -447,7 +494,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "dark trees grow right up to the edge"
+   "quote": "dark trees grow right up to the edge",
+   "text_hash": "fe385ae9d0e6"
   },
   {
    "key": "mume:2408093",
@@ -456,7 +504,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "obstructing the view of the enclosing woods"
+   "quote": "obstructing the view of the enclosing woods",
+   "text_hash": "3a8a7bb83c97"
   },
   {
    "key": "mume:4992328",
@@ -465,7 +514,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "this part of the dark, malevolent forest"
+   "quote": "this part of the dark, malevolent forest",
+   "text_hash": "a2a06a820bdd"
   },
   {
    "key": "mume:9300909",
@@ -474,7 +524,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "forms a dismal hollow"
+   "quote": "forms a dismal hollow",
+   "text_hash": "3876be5fe04f"
   },
   {
    "key": "mume:13980575",
@@ -483,7 +534,8 @@
    "made": "natural",
    "level": 2,
    "basis": "stated",
-   "quote": "the thick, ubiquitous canopy blots out the sky"
+   "quote": "the thick, ubiquitous canopy blots out the sky",
+   "text_hash": "543c5e994685"
   },
   {
    "key": "mume:7071069",
@@ -492,7 +544,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The canopy above is dense and oppressive"
+   "quote": "The canopy above is dense and oppressive",
+   "text_hash": "6b00624e3fb7"
   },
   {
    "key": "mume:8632527",
@@ -501,7 +554,8 @@
    "made": "natural",
    "level": 2,
    "basis": "implied",
-   "quote": "Even at the top, the woods are dense"
+   "quote": "Even at the top, the woods are dense",
+   "text_hash": "e3ad11dccc47"
   },
   {
    "key": "mume:5477613",
@@ -510,7 +564,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Looming black trees bear down on all sides"
+   "quote": "Looming black trees bear down on all sides",
+   "text_hash": "b3f835cfcdcf"
   },
   {
    "key": "mume:13259702",
@@ -519,7 +574,8 @@
    "made": "natural",
    "level": 2,
    "basis": "implied",
-   "quote": "Covered in thick, tangled trees"
+   "quote": "Covered in thick, tangled trees",
+   "text_hash": "775c7b0f5108"
   },
   {
    "key": "mume:11646673",
@@ -528,7 +584,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "Vile roots hang from the ceiling"
+   "quote": "Vile roots hang from the ceiling",
+   "text_hash": "09ba66500f83"
   },
   {
    "key": "mume:16715273",
@@ -537,7 +594,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "The earth and rock walls close"
+   "quote": "The earth and rock walls close",
+   "text_hash": "16e34ded5ead"
   },
   {
    "key": "mume:2476139",
@@ -546,7 +604,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "crudely severed to form a somewhat passable tunnel"
+   "quote": "crudely severed to form a somewhat passable tunnel",
+   "text_hash": "df5bba6c3f0a"
   },
   {
    "key": "mume:8740947",
@@ -555,7 +614,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "The ceiling here is low"
+   "quote": "The ceiling here is low",
+   "text_hash": "c74a0ef5fb0a"
   },
   {
    "key": "mume:10390104",
@@ -564,7 +624,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "this narrow, underground tunnel"
+   "quote": "this narrow, underground tunnel",
+   "text_hash": "8aaed7041f42"
   },
   {
    "key": "mume:276955",
@@ -573,7 +634,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "into a dark, damp passageway"
+   "quote": "into a dark, damp passageway",
+   "text_hash": "832abac12a82"
   },
   {
    "key": "mume:7970259",
@@ -582,7 +644,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "the ceiling of the cave is covered"
+   "quote": "the ceiling of the cave is covered",
+   "text_hash": "3b3063e07b76"
   },
   {
    "key": "mume:8105732",
@@ -591,7 +654,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "The walls and ceiling are lined with roots"
+   "quote": "The walls and ceiling are lined with roots",
+   "text_hash": "610372452ce5"
   },
   {
    "key": "mume:1525597",
@@ -600,7 +664,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "The ceiling of the cavern rises up high"
+   "quote": "The ceiling of the cavern rises up high",
+   "text_hash": "174534a0ebec"
   },
   {
    "key": "mume:9817606",
@@ -609,7 +674,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "The ceiling of the cavern is covered"
+   "quote": "The ceiling of the cavern is covered",
+   "text_hash": "580e9881d544"
   },
   {
    "key": "mume:497371",
@@ -618,7 +684,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "Roots protrude down through the cavern ceiling"
+   "quote": "Roots protrude down through the cavern ceiling",
+   "text_hash": "fd3440891208"
   },
   {
    "key": "mume:16043409",
@@ -627,7 +694,8 @@
    "made": "natural",
    "level": -3,
    "basis": "implied",
-   "quote": "to ascend to the cavern above"
+   "quote": "to ascend to the cavern above",
+   "text_hash": "92aa9806fdf2"
   }
  ],
  "ways": [

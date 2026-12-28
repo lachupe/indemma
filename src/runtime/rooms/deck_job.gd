@@ -37,7 +37,7 @@ static func plan(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay
 	if slot.has("turn") or TypedRead.arr(slot, "openings").is_empty():
 		return
 	var piece: String = BridgeModel.piece_of(PropLooks.bridge_look(catalogue, view.id, stable, DeckArms.DECK, PropNames.appearance_of(name), slot))
-	if piece.is_empty() or piece in [BridgeModel.HIGH, BridgeModel.BOARDWALK] or piece in BridgeModel.CORNER_PIECES:
+	if piece.is_empty() or piece in BridgeModel.BUILT or piece in BridgeModel.CORNER_PIECES:
 		return
 	var source: Mesh = NatureMeshes.mesh(piece)
 	var walk: Dictionary = BridgeModel.walk_of(piece)

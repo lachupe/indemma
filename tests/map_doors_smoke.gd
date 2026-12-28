@@ -92,9 +92,12 @@ func run() -> void:
 	check(typed(made, "bashdoor") == ["bash thornyshrubs west"], "and a player alias bashes it: %s" % [sent])
 	check(bound(made, "Ctrl+Keypad 5") == ["open thornyshrubs west"], "keypad 5 opens it: %s" % [sent])
 	check(bound(made, "Alt+Keypad 5") == ["close thornyshrubs west"], "Alt+keypad 5 closes it: %s" % [sent])
-	check(bound(made, "F5") == ["open thornyshrubs west"] and bound(made, "F6") == ["close thornyshrubs west"]
-		and bound(made, "F7") == ["unlock thornyshrubs west"] and bound(made, "F8") == ["lock thornyshrubs west"],
-		"F5-F8 open, close, unlock and lock $door: %s" % [sent])
+	check(made.binding("play", "F5") == "#slot 5" and made.binding("play", "F6") == "#slot 6"
+		and made.binding("play", "F7") == "#slot 7" and made.binding("play", "F8") == "#slot 8",
+		"F5-F8 press slots 5-8 (whose default cells open, close, unlock and lock $door)")
+	check(typed(made, "open $door") == ["open thornyshrubs west"] and typed(made, "close $door") == ["close thornyshrubs west"]
+		and typed(made, "unlock $door") == ["unlock thornyshrubs west"] and typed(made, "lock $door") == ["lock thornyshrubs west"],
+		"door commands expand $door: %s" % [sent])
 	check(bound(made, "Ctrl+Keypad 8") == ["open panel north"] and bound(made, "Alt+Keypad 6") == ["close exit east"],
 		"Ctrl+keypad opens and Alt+keypad closes by the way's word: %s" % [sent])
 	check(typed(made, "oe w") == ["open thornyshrubs w"], "oe w opens the west door by its word: %s" % [sent])

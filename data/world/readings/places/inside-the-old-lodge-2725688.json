@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "inside-the-old-lodge-2725688",
  "space": "space:inside-the-old-lodge",
- "bundle_hash": "3562470b0d33",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "An abandoned inn in the Lhun Valley: one ruined ground-floor room, half its roof gone, with a hidden hatch and a creaking stairway down to an old wine and beer cellar. Behind a hidden barrel on the cellar's east wall lies the brigands' secret hideout, and behind a curtain east of that their small treasure room.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "this inn was populated and gave shelter"
+   "quote": "this inn was populated and gave shelter",
+   "text_hash": "69066b8848a3"
   },
   {
    "key": "mume:4435695",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "darkness down here"
+   "quote": "darkness down here",
+   "text_hash": "2137950d4a35"
   },
   {
    "key": "mume:16557053",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": -1,
    "basis": "context",
-   "quote": "near:Old Cellar"
+   "quote": "near:Old Cellar",
+   "text_hash": "0ccfb34c159c"
   },
   {
    "key": "mume:10590972",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": -1,
    "basis": "context",
-   "quote": "near:Brigands' Secret Hideout"
+   "quote": "near:Brigands' Secret Hideout",
+   "text_hash": "37d3aa058774"
   }
  ],
  "ways": [

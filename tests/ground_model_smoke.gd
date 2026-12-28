@@ -473,14 +473,13 @@ func compare_sight(terrain: Node3D, catalogue: MapCatalogue, what: String) -> vo
 	var box: Vector4i = terrain.textures.sight_box
 	var bytes: PackedByteArray = terrain.textures.sight_bytes
 	var block: int = GroundTextures.SIGHT_BLOCK
-	var added: bool = true
 	var outside: int = 0
 	if terrain.textures.sight_on:
 		check(box.x % block == 0 and box.y % block == 0 and box.z % block == 0 and box.z == box.w
-			and bytes.size() == box.z * box.w * 2, "%s: the sight box lies on the blocks: %s" % [what, box])
+			and bytes.size() == box.z * box.w, "%s: the sight box lies on the blocks: %s" % [what, box])
 		for y: int in range(box.w):
 			for x: int in range(box.z):
-				var mark: int = bytes[(y * box.z + x) * 2]
+				var mark: int = bytes[y * box.z + x]
 				if mark == 0:
 					continue
 				var i: int = box.x + x
@@ -490,51 +489,15 @@ func compare_sight(terrain: Node3D, catalogue: MapCatalogue, what: String) -> vo
 					continue
 				if x < block or y < block or x >= box.z - block or y >= box.w - block:
 					outside += 1
-				added = added and bytes[(y * box.z + x) * 2 + 1] == mark - base[j * width + i]
 				now[j * width + i] = mark
 	var changed: int = 0
 	for index: int in range(before.size()):
 		if before[index] != base[index]:
 			changed += 1
-	check(md5(now) == md5(before) and added and outside == 0, "%s: the land sees what it saw with the rooms seen laid into its mask: %s, before %s (%d texels they change), how much right %s, %d marks on the box's rim" % [
-		what, md5(now).left(8), md5(before).left(8), changed, added, outside])
+	check(md5(now) == md5(before) and outside == 0, "%s: the land sees what it saw with the rooms seen laid into its mask: %s, before %s (%d texels they change), %d marks on the box's rim" % [
+		what, md5(now).left(8), md5(before).left(8), changed, outside])
 	print("Ground model: %s, the land sees %s, before %s, %d texels the rooms seen change" % [what, md5(now).left(8),
 		md5(before).left(8), changed])
-	if not terrain.textures.sight_on:
-		return
-	var old := Image.create_from_data(width, height, false, Image.FORMAT_R8, before)
-	old.generate_mipmaps()
-	var kept := Image.create_from_data(width, height, false, Image.FORMAT_R8, base)
-	kept.generate_mipmaps()
-	var sight_image := Image.create_from_data(box.z, box.w, false, Image.FORMAT_RG8, bytes)
-	sight_image.generate_mipmaps()
-	var old_data: PackedByteArray = old.get_data()
-	var kept_data: PackedByteArray = kept.get_data()
-	var sight_data: PackedByteArray = sight_image.get_data()
-	var worst: int = 0
-	var summed: int = 0
-	for level: int in [3, 4]:
-		var w: int = width
-		var h: int = height
-		for step: int in range(level):
-			w = maxi(w >> 1, 1)
-			h = maxi(h >> 1, 1)
-		var side: int = box.z >> level
-		for my: int in range(side):
-			for mx: int in range(side):
-				var kx: int = box.x / (1 << level) + mx
-				var ky: int = box.y / (1 << level) + my
-				if kx < 0 or ky < 0 or kx >= w or ky >= h:
-					continue
-				var add: int = sight_data[sight_image.get_mipmap_offset(level) + (my * side + mx) * 2 + 1]
-				var had: int = old_data[old.get_mipmap_offset(level) + ky * w + kx]
-				var has: int = kept_data[kept.get_mipmap_offset(level) + ky * w + kx] + add
-				worst = maxi(worst, absi(had - has))
-				summed += add
-	check(summed > 0 and worst <= 2, "%s: the calm's mipmaps with the rooms seen apart add up to theirs laid in, within %d of 255 (sight's share %d)" % [
-		what, worst, summed])
-	print("Ground model: %s, the calm's mipmaps 3 and 4 within %d of 255 of theirs with the rooms seen laid in" % [what, worst])
-
 
 
 func discovery_mode(catalogue: MapCatalogue, rng: RandomNumberGenerator, on: bool) -> void:

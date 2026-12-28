@@ -11,7 +11,7 @@ static func stands_aloft(catalogue: MapCatalogue, overlay: MapOverlay, room_id: 
 	return result
 
 static func _stands_aloft_body(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, layout: MapLayout = null) -> bool:
-	if MapPresentation.is_indoor(catalogue, overlay, room_id, layout):
+	if MapPresentation.is_indoor(catalogue, overlay, room_id, layout) and SkyRule.on(catalogue, overlay, layout).look_sky(room_id) != SkyRule.OPEN:
 		return false
 	for prop: String in overlay.room_props(catalogue, room_id):
 		if MapOverlay.is_span(PropNames.kind_of(prop)):
@@ -119,11 +119,11 @@ const WORD_FAMILIES: Array[Array] = [
 	["rock", "map_presentation.SLAB_WAY_WORDS"],
 ]
 
-static func words_look(catalogue: MapCatalogue, id: String, side: int, overlay: MapOverlay = null) -> String:
-	if portcullis_on(catalogue, overlay, id, side):
+static func words_look(catalogue: MapCatalogue, id: String, side: int, overlay: MapOverlay = null, all_known: bool = false) -> String:
+	if portcullis_on(catalogue, overlay, id, side, all_known):
 		return "barred"
 	var direction: String = MapPresentation.SIDES[side]
-	var far: String = RoomWays.far_end(catalogue, id, direction)
+	var far: String = RoomWays.far_end(catalogue, id, direction, all_known)
 	var heard: Array[Array] = [[id, direction]]
 	if not far.is_empty():
 		heard.append([far, MapPresentation.opposite(direction)])
@@ -137,17 +137,17 @@ static func words_look(catalogue: MapCatalogue, id: String, side: int, overlay: 
 					return str(family[0])
 	return ""
 
-static func door_hidden(catalogue: MapCatalogue, id: String, side: int) -> bool:
+static func door_hidden(catalogue: MapCatalogue, id: String, side: int, all_known: bool = false) -> bool:
 	var direction: String = MapPresentation.SIDES[side]
-	if MapPresentation.secret_door(catalogue.exits_of(id).get(direction, {})):
+	if MapPresentation.secret_door(RoomWays.exits_of(catalogue, id, all_known).get(direction, {})):
 		return true
-	var far: String = RoomWays.far_end(catalogue, id, direction)
-	return not far.is_empty() and MapPresentation.secret_door(catalogue.exits_of(far).get(MapPresentation.opposite(direction), {}))
+	var far: String = RoomWays.far_end(catalogue, id, direction, all_known)
+	return not far.is_empty() and MapPresentation.secret_door(RoomWays.exits_of(catalogue, far, all_known).get(MapPresentation.opposite(direction), {}))
 
-static func hidden_look(catalogue: MapCatalogue, id: String, side: int) -> String:
-	if not door_hidden(catalogue, id, side):
+static func hidden_look(catalogue: MapCatalogue, id: String, side: int, all_known: bool = false) -> String:
+	if not door_hidden(catalogue, id, side, all_known):
 		return ""
-	var far: String = RoomWays.far_end(catalogue, id, MapPresentation.SIDES[side])
+	var far: String = RoomWays.far_end(catalogue, id, MapPresentation.SIDES[side], all_known)
 	for room: String in [id, far]:
 		if not room.is_empty() and catalogue.field(room, "terrain", "") in ["TUNNEL", "CAVERN"]:
 			return "rock"
@@ -191,13 +191,13 @@ static func way_reading(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 		said["bars"] = true
 	return said
 
-static func portcullis_on(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> bool:
+static func portcullis_on(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, all_known: bool = false) -> bool:
 	if catalogue == null or overlay == null or side < 0 or side > 3 or not catalogue.room_table.has(id):
 		return false
 	var direction: String = MapPresentation.SIDES[side]
 	if PropNames.kind_of(str(overlay.opening_on(catalogue, id, direction).get("prop", ""))) == "portcullis":
 		return true
-	var far: String = RoomWays.far_end(catalogue, id, direction)
+	var far: String = RoomWays.far_end(catalogue, id, direction, all_known)
 	return not far.is_empty() and far != id and catalogue.room_table.has(far) \
 		and PropNames.kind_of(str(overlay.opening_on(catalogue, far, MapPresentation.opposite(direction)).get("prop", ""))) == "portcullis"
 

@@ -33,15 +33,27 @@ func run() -> void:
 	# a part on the bed (the model's bottom + its sink), east of the gem's middle at turn 0
 	var flat: Dictionary = row.duplicate(true)
 	flat["turn"] = 0.0
-	var part: Transform3D = GemStand.spot(flat, Vector3i(10, -3, 0), 20.0) * GemStand.part_spot(flat["parts"][0], float(flat["sink"]))
+	var part: Transform3D = GemStand.spot(flat, Vector3i(10, -3, 0), 20.0) * GemLeaves.part_spot(flat["parts"][0], float(flat["sink"]))
 	check(absf(part.origin.y) <= 1e-4, "a part stands on the bed: %.3f" % part.origin.y)
 	check(part.origin.x > spot.origin.x + 2.9 and part.origin.z < -0.9, "a part stands at its place, east and north of the middle: %s" % part.origin)
 	check(absf(part.basis.get_scale().x - 0.5) <= 1e-4, "at its scale")
 	# FIX.308: a part with a `rise` stands that much over the bed
 	var risen: Dictionary = (flat["parts"][0] as Dictionary).duplicate()
 	risen["rise"] = 1.2
-	var up: Transform3D = GemStand.part_spot(risen, float(flat["sink"]))
-	check(absf(up.origin.y - GemStand.part_spot(flat["parts"][0], float(flat["sink"])).origin.y - 1.2) <= 1e-4, "a risen part stands its rise higher: %.3f" % up.origin.y)
+	var up: Transform3D = GemLeaves.part_spot(risen, float(flat["sink"]))
+	check(absf(up.origin.y - GemLeaves.part_spot(flat["parts"][0], float(flat["sink"])).origin.y - 1.2) <= 1e-4, "a risen part stands its rise higher: %.3f" % up.origin.y)
+	for space: String in ["space:old-watchtower", "space:ranger-outpost"]:
+		var icon := PortalIcon.new()
+		check(HouseKitCrown.build_portal(icon, space), "%s stands as its plan" % space)
+		var foot: Vector3 = icon.get_meta(HouseKitCrown.DOOR_FOOT_META)
+		check(absf(ModelFooting.bounds(icon).position.y - foot.y) <= TOLERANCE, "the footing sets %s down at its doorstep, not on its foundation: %s" % [space, ModelFooting.bounds(icon)])
+		icon.free()
+	for file: String in DirAccess.get_files_at("res://data/house_kit/outer"):
+		check(HouseKitCrown.OUTER_FILES.has("res://data/house_kit/outer/" + file), "the game reads every file of outside plans: %s" % file)
+	_beorn_portals()
+	_beorn_granary()
+	_plan_foot()
+	await _gem_warm()
 	_floor_model(surface)
 	_old_drawing(row)
 	_front()
@@ -54,6 +66,182 @@ func run() -> void:
 	_hedge_ring()
 	_lift()
 	end_test(1 if failed else 0)
+
+func _beorn_portals() -> void:
+	var map := MapCatalogue.new()
+	for id: String in ["9705", "9706", "103153"]:
+		map.index_room({"room_id": id, "server_id": id, "name": "Room " + id, "map_position_enu": [0, 0, 0], "fields": {"terrain": ["INDOORS"]}, "exits": {}})
+	for way: Array in [["9705", "south", "9706"], ["9706", "north", "9705"], ["9706", "south", "103153"], ["103153", "north", "9706"]]:
+		map.room_table.set_exit(str(way[0]), str(way[1]), {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "", "outgoing": [way[2]]})
+	var records := WayRecords.new()
+	records.side_rows = {
+		"court|hall": {"states": ["closed"], "faces": {"a": {"room": "9705", "dir": "south", "exit": true, "secret": true, "covered": true},
+			"b": {"room": "9706", "dir": "north", "exit": true, "secret": true, "covered": true}}},
+		"hall|porch": {"states": ["closed"], "faces": {"a": {"room": "9706", "dir": "south", "exit": true, "secret": true, "covered": true},
+			"b": {"room": "103153", "dir": "north", "exit": true, "secret": true, "covered": true}}},
+	}
+	map.set_meta(WayRecords.HELD, records)
+	var knowledge := DiscoveryPolicy.of(map)
+	knowledge.enabled = true
+	var front := LocalSpaceRoot.new()
+	front.catalogue = map
+	front.entry = {"room": "9703", "dir": "south"}
+	root.add_child(front)
+	var rear := LocalSpaceRoot.new()
+	rear.catalogue = map
+	rear.entry = {"room": "9709", "dir": "north"}
+	root.add_child(rear)
+	for covered: bool in [true, false]:
+		for row: Dictionary in records.side_rows.values():
+			for face: Dictionary in TypedRead.dict(row, "faces").values():
+				face["covered"] = covered
+		for state: Array in [[false, false], [true, false], [true, true]]:
+			knowledge.secrets.clear()
+			if state[0]:
+				knowledge.secrets["9705"] = {"south": true}
+			if state[1]:
+				knowledge.secrets["9706"] = {"south": true}
+			var icon := PortalIcon.new()
+			front.add_child(icon)
+			icon.kind = "house"
+			check(HouseKitCrown.build_portal(icon, "space:beorns-hall"), "the farm front builds its hall")
+			for at: int in 2:
+				var bay: String = ["north", "south"][at]
+				var z: float = [-2.0, 8.0][at]
+				var concealed: bool = covered and not bool(state[at])
+				check(WayRecords.side_concealed(map, ["9705", "9706"][at], "south") == concealed, bay + " bay follows discovery")
+				check(_bay_filled(icon, 0.0, z), bay + " bay is closed when drawn")
+				var leaves: Array[MeshInstance3D] = []
+				leaves.assign(icon.pieces.filter(func(piece: MeshInstance3D) -> bool: return str(piece.get_meta(HouseDoor.LEAF, "")).begins_with("doorbay/" + bay)))
+				check(leaves.is_empty() == concealed, bay + " bay has logs when covered, a leaf when visible")
+				if not leaves.is_empty():
+					check(leaves.all(func(leaf: MeshInstance3D) -> bool: return leaf.has_meta(HouseDoor.WAY)), bay + " leaf is bound to its own way")
+					if state[at]:
+						WayLid.swing_leaves(null, leaves, true, false)
+						check(not _bay_filled(icon, 0.0, z), bay + " bay has a usable opening when its own door swings open")
+						check(_bay_filled(icon, 0.0, 8.0 if at == 0 else -2.0), "the other bay stays closed")
+						WayLid.swing_leaves(null, leaves, false, false)
+				check(_bay_filled(icon, 4.0, z), bay + " log wall beside the bay remains drawn")
+			var marker := PortalIcon.new()
+			rear.add_child(marker)
+			marker.kind = PortalIcon.WAYMARK
+			check(not HouseKitCrown.build_portal(marker, "space:beorns-hall") and marker.pieces.is_empty(),
+				"the rear waymark owns no duplicate hall while the front is drawn")
+			marker.free()
+			icon.free()
+	rear.free()
+	front.free()
+
+func _bay_filled(icon: PortalIcon, x: float, z: float) -> bool:
+	var from := Vector3(x, 1.54, z - 0.5)
+	var to := Vector3(x, 1.54, z + 0.5)
+	for piece: MeshInstance3D in icon.pieces:
+		var faces := piece.mesh.get_faces()
+		for at: int in range(0, faces.size(), 3):
+			if Geometry3D.segment_intersects_triangle(from, to, piece.transform * faces[at], piece.transform * faces[at + 1], piece.transform * faces[at + 2]) != null:
+				return true
+	return false
+
+
+func _beorn_granary() -> void:
+	var map := MapCatalogue.new()
+	var records := WayRecords.new()
+	var plans := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(HouseKitCrown.ROOM_CROWNS_PATH)), "crowns")
+	var plan := TypedRead.dict(plans, "9704")
+	var frames := TypedRead.dict(TypedRead.dict(plan, "frames"), "9704")
+	var west := TypedRead.dict(frames, "west")
+	var variant := TypedRead.dict_of(TypedRead.arr(plan, HouseWays.DOORS)[0])
+	var found := TypedRead.dict(TypedRead.dict(variant, "frames"), "9704")
+	var opening := TypedRead.arr(TypedRead.dict(found, "west"), "way")
+	var window := {"at": opening.slice(0, 2), "width": opening[2], "height": opening[3]}
+	records.side_rows = {"track|granary": {"faces": {"a": {"room": "9703", "dir": "east", "exit": true, "secret": true, "covered": true},
+		"b": {"room": "9704", "dir": "west", "exit": true, "secret": true, "covered": true, "window": window}}}}
+	map.set_meta(WayRecords.HELD, records)
+	var knowledge := DiscoveryPolicy.of(map)
+	knowledge.enabled = true
+	var finish := TypedRead.dict(plan, "finish").merged({"plan": plan, "offset": [0.0, 0.0], "windows": {}})
+	for known: bool in [false, true]:
+		if known:
+			knowledge.secrets["9703"] = {"east": true}
+		var selected := HouseWays.finish_on(map, finish, "9704", Grid.SIDES.find("west"))
+		var face := HouseDoor.known_face(map, "9704", "west")
+		var frame := HouseKitCrown.ground_frame(selected, "9704", "west", TypedRead.dict(face, "window"))
+		check(not frame.is_empty(), "the granary's west frame fits its actual opening or covered side")
+		var holder := Node3D.new()
+		root.add_child(holder)
+		HouseKitCrown.stand_frame(holder, selected, frame, Vector3.ZERO)
+		HouseWays.hang_front(holder, selected, "9704", Vector3.ZERO)
+		var painted := holder.get_children().any(func(node: Node) -> bool: return str(node.name).begins_with("PaintedDoor"))
+		check(painted != known, "the short painted leaf disappears when the actual granary door is found")
+		check(is_equal_approx(HouseWays.painted_leaf(plan, "9704", Grid.SIDES.find("west")), 1.1), "the short wall carries the short painted door")
+		var centre := TypedRead.num_of(opening[0]) - TypedRead.num(west, "out")
+		var from := Vector3(centre - 0.5, 1.3, 0.0)
+		var to := Vector3(centre + 0.5, 1.3, 0.0)
+		var blocked := false
+		for piece: Node in holder.get_children():
+			if piece is MeshInstance3D:
+				var mesh := piece as MeshInstance3D
+				var faces := mesh.mesh.get_faces()
+				for at: int in range(0, faces.size(), 3):
+					if Geometry3D.segment_intersects_triangle(from, to, mesh.transform * faces[at], mesh.transform * faces[at + 1], mesh.transform * faces[at + 2]) != null:
+						blocked = true
+		check(blocked != known, "the granary façade is closed with a painted leaf until the covered way is found")
+		holder.free()
+
+
+func _gem_warm() -> void:
+	var id: String = "space:the-old-castle-of-the-lone-lands"
+	check(HouseKitCrown.gem_ids().has(id), "the gem plans are listed: %s" % [HouseKitCrown.gem_ids()])
+	var kept: Dictionary = {}
+	var steps: int = 0
+	while not HouseKitCrown.warm_gems(kept, Time.get_ticks_usec() + 1000) and steps < 6000:
+		steps += 1
+		await process_frame
+	var draft: HouseDraft = kept.get(id)
+	check(draft != null and draft.ready(), "the castle's draft is ready after %d slices" % steps)
+	check(draft != null and draft.stock.fetched_on_main == 0, "no part file was fetched on the main thread: %d" % (draft.stock.fetched_on_main if draft != null else -1))
+	var fort: Node3D = HouseKitCrown.stand_gem(kept, id)
+	check(kept.get(id) == draft, "the stand keeps the draft it was given")
+	check(fort != null and fort.get_child_count() > 0, "a ready draft hangs at once: %d nodes" % (fort.get_child_count() if fort != null else -1))
+	if fort != null:
+		fort.free()
+	var early: Dictionary = {}
+	var empty: Node3D = HouseKitCrown.stand_gem(early, id)
+	check(empty != null and empty.get_child_count() == 0 and early.has(id),
+		"an entry before the draft is ready waits for it without blocking: %d nodes" % (empty.get_child_count() if empty != null else -1))
+	if empty != null:
+		empty.free()
+	var held: HouseDraft = early.get(id)
+	if held != null and held.task >= 0:
+		held.finish_task()
+
+
+class Entering:
+	extends Node3D
+
+	var entry: Dictionary = {"room": "5567", "dir": "east"}
+	var catalogue: Variant = null
+
+
+func _plan_foot() -> void:
+	var id: String = "space:the-last-bridge-fortress|5567:east"
+	check(HouseKitCrown.portal_ids().has(id), "the list of plans holds the forts: %s" % [HouseKitCrown.portal_ids()])
+	var way: Entering = Entering.new()
+	var icon := PortalIcon.new()
+	way.add_child(icon)
+	check(HouseKitCrown.build_portal(icon, "space:the-last-bridge-fortress"), "the fortress stands as its plan")
+	var box: AABB = ModelFooting.bounds(icon)
+	var air: float = 3.9
+	ModelFooting.lay_foot(icon, box, air + ModelFooting.FOOT_SINK, {})
+	ModelFooting.lay_foot(icon, box, air + ModelFooting.FOOT_SINK, {})
+	var feet: Array[Node] = icon.get_children().filter(func(child: Node) -> bool: return Placement.is_foot(child))
+	check(feet.size() == 1, "one foot under the fortress, not a crag on its plinth: %d" % feet.size())
+	for foot: Node in feet:
+		var node := foot as MeshInstance3D
+		var reach: float = (node.transform * node.mesh.get_aabb()).position.y if node != null and node.mesh != null else 0.0
+		check(reach <= box.position.y - air - ModelFooting.FOOT_SINK + 0.01, "the foot reaches the lowest land: %.2f, the air under the base %.2f" % [reach, air])
+	way.free()
+
 
 ## FIX.603: run pieces keep their own length (within RUN_STRETCH), cover their span, and stay out of the gates' openings.
 func _run_pieces() -> void:
@@ -135,6 +323,14 @@ func _old_drawing(row: Dictionary) -> void:
 	var under: Transform3D = GemStand.old_spot(on, Vector3i(10, -3, 0), "23")
 	check(absf(under.origin.y + float(on["sink"])) <= 1e-4, "an ON room's old model stands on its floor, let down by its sink: %.3f" % under.origin.y)
 
+func _ring_installed(culture: String) -> bool:
+	var gate: Dictionary = SettleRead.ring_gate_model(culture)
+	for path: String in [LowWallRun.PIECES["palisade"]["path"], PalisadeRing.CORNER["path"], gate["path"]]:
+		if not ResourceLoader.exists(path) and not FileAccess.file_exists(path):
+			print("  SKIPPED: ring model missing: " + path)
+			return false
+	return true
+
 ## An instance front AWAY from its room: drawn by that room, the space's outside, its ring from the row with the gate where the bake put it.
 func _front() -> void:
 	var front: Dictionary = {"id": "gem.f", "gem": "instance_front", "space": "space:t", "laid": true, "drawn": true, "centre": [4.0, 1.0],
@@ -149,8 +345,9 @@ func _front() -> void:
 	check(str(surface.socket_of_space("space:t").get("id", "")) == "gem.f" and surface.socket_of_space("space:other").is_empty(),
 		"the drawn front is its space's outside, no other space's")
 	var ring: Node3D = PalisadeRing.of_row(front)
+	if _ring_installed(""):
+		check(ring != null, "installed palisade models build a ring")
 	if ring == null:
-		check(true, "the palisade models are not installed here: the ring is not built")
 		return
 	# the gem's frame is turned PI past the land's (GemStand.FRONT_YAW): the ring's own frame is the land's again
 	var land: Transform3D = Transform3D(Basis(Vector3.UP, GemStand.FRONT_YAW), Vector3.ZERO) * ring.transform
@@ -193,8 +390,9 @@ func _gate_leaves() -> void:
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.build_map_room(map, overlay, "31")
-	if GemStand.hang_gates(view, map, row) != 1:
-		check(true, "the gate leaf's model set is not installed here: the leaf is not hung")
+	var hung: int = GemStand.hang_gates(view, map, row)
+	check(hung == 1, "the model or procedural fallback hangs one gate leaf")
+	if hung != 1:
 		view.queue_free()
 		return
 	var leaves: Array[MeshInstance3D] = WayLid.door_leaves(view, "south").filter(func(leaf: MeshInstance3D) -> bool:
@@ -254,8 +452,9 @@ func _leaves_in_their_gates() -> void:
 	for id: String in ["32", "34"]:
 		GemStand.hang_gates(views[id], map, row)
 	var ring: Node3D = gem.get_node_or_null("PalisadeRing") if gem != null else null
+	if _ring_installed("dunlending"):
+		check(ring != null, "installed palisade models build a ring")
 	if ring == null:
-		check(true, "the palisade models are not installed here: the ring is not built")
 		for view: Node in views.values():
 			view.queue_free()
 		return
@@ -268,8 +467,8 @@ func _leaves_in_their_gates() -> void:
 	for each: Array in [["31", "south"], ["32", "west"], ["34", "north"]]:
 		var leaves: Array[MeshInstance3D] = WayLid.door_leaves(views[each[0]], each[1]).filter(func(leaf: MeshInstance3D) -> bool:
 			return str(leaf.get_parent().name) == Door.GEM_GATE + each[1])
-		if leaves.size() != 1:
-			check(leaves.is_empty(), "the gate leaf's model set is not installed here (%s: %d)" % [each[0], leaves.size()])
+		if leaves.size() != 1 or gates.is_empty():
+			check(false, "expected a gate and one leaf (%s: %d)" % [each[0], leaves.size()])
 			continue
 		var at: Vector3 = ring.global_transform.affine_inverse() * leaves[0].global_transform * leaves[0].get_aabb().get_center()
 		var near: Vector3 = gates[0]
@@ -325,7 +524,11 @@ func _model_floors() -> void:
 		var gem: Variant = (ImportedPieces.rows()[piece] as Dictionary).get("gem")
 		if not gem is Dictionary or float((gem as Dictionary).get("floor", 0.0)) <= 0.0:
 			continue
+		var path: String = NatureMeshes.model_path(piece)
+		if path.is_empty() or not (ResourceLoader.exists(path) or FileAccess.file_exists(path)):
+			continue
 		var mesh: Mesh = NatureMeshes.mesh(piece)
+		check(mesh != null, "installed gem model loads: " + piece)
 		if mesh == null:
 			continue
 		seen += 1
@@ -333,7 +536,7 @@ func _model_floors() -> void:
 		print("gem piece %s: marked floor %.3f, the model's %.3f" % [piece, float(gem["floor"]), found])
 		check(absf(found - float(gem["floor"])) <= TOLERANCE, "%s: its marked floor %.3f is its model's %.3f" % [piece, float(gem["floor"]), found])
 	if seen == 0:
-		check(true, "no gem piece installed here: the model floors are not read")
+		print("  SKIPPED: no gem model available for floor checks")
 
 ## The height of most upward faces' area in the ring between 25% and 70% of the model's half size (its bottom at 0: NatureKit centres it).
 static func flagstones(mesh: Mesh) -> float:

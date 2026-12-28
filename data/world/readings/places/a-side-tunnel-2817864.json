@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "a-side-tunnel-2817864",
  "space": "space:a-tunnel-in-the-hills",
- "bundle_hash": "17c09922b63a",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A grand, hand-worked natural tunnel under the hills west of the Brandywine: from a door off a grassy riverside field the side tunnel slopes up west into a carved passageway that runs past an old store cavern to a main tunnel turning north and south, which opens east into a beautiful valley and west onto a hidden tree-lined trail. A further side tunnel leads west to a hidden carving-door into an abandoned hobbit hole of three rooms, whose doors open east onto the Bridgefields, and the trail ends at a hidden way through branches into another valley.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "ceiling is high, such that you feel"
+   "quote": "ceiling is high, such that you feel",
+   "text_hash": "e6de9ceddf7e"
   },
   {
    "key": "mume:13551419",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 1,
    "basis": "implied",
-   "quote": "ceiling is high, such that you feel"
+   "quote": "ceiling is high, such that you feel",
+   "text_hash": "4d5b160769fc"
   },
   {
    "key": "mume:3030358",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": 1,
    "basis": "implied",
-   "quote": "ceiling is high, such that you feel"
+   "quote": "ceiling is high, such that you feel",
+   "text_hash": "53626af6b721"
   },
   {
    "key": "mume:14913899",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": 1,
    "basis": "implied",
-   "quote": "ceiling is high, such that you feel"
+   "quote": "ceiling is high, such that you feel",
+   "text_hash": "15fb7211bcd0"
   },
   {
    "key": "mume:7266643",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "entered a large natural cavern"
+   "quote": "entered a large natural cavern",
+   "text_hash": "4f7f761b2445"
   },
   {
    "key": "mume:391162",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": 1,
    "basis": "implied",
-   "quote": "ceiling is high, such that you feel"
+   "quote": "ceiling is high, such that you feel",
+   "text_hash": "035d91c71b17"
   },
   {
    "key": "mume:60648",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": 1,
    "basis": "implied",
-   "quote": "ceiling is high, such that you feel"
+   "quote": "ceiling is high, such that you feel",
+   "text_hash": "deb7de0e260a"
   },
   {
    "key": "mume:12165185",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": 1,
    "basis": "implied",
-   "quote": "ceiling is high, such that you feel"
+   "quote": "ceiling is high, such that you feel",
+   "text_hash": "baaedf09aec0"
   },
   {
    "key": "mume:12773357",
@@ -87,7 +94,8 @@
    "made": "hewn",
    "level": 1,
    "basis": "implied",
-   "quote": "ceiling is high, giving the impression"
+   "quote": "ceiling is high, giving the impression",
+   "text_hash": "27e02bfda2fd"
   },
   {
    "key": "mume:3405010",
@@ -96,7 +104,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "to have been built by hobbits"
+   "quote": "to have been built by hobbits",
+   "text_hash": "c45a0b2af77a"
   },
   {
    "key": "mume:13133838",
@@ -105,7 +114,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "to have been built by hobbits"
+   "quote": "to have been built by hobbits",
+   "text_hash": "c62be8af9d23"
   },
   {
    "key": "mume:15013023",
@@ -114,7 +124,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "to have been built by hobbits"
+   "quote": "to have been built by hobbits",
+   "text_hash": "d039233eeb77"
   }
  ],
  "ways": [

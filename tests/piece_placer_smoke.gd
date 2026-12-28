@@ -80,18 +80,22 @@ func check_place(dial: Dictionary) -> void:
 			var how: Dictionary = PiecePlacer.amount(amount)
 			var poses: Array = PiecePlacer.place(area, [], row, how, 5)
 			check(poses == PiecePlacer.place(area, [], row, how, 5), "place() gives the same ranks for the same seed (%s, %s)" % [kind, amount])
-			var near: int = poses.filter(func(p: Array) -> bool: return float(p[3]) == 0.0).size()
-			var shown: int = near
+			var thins: bool = amount in [PiecePlacer.MANY, PiecePlacer.LITTERED]
+			var stands := func(t: float) -> int:
+				return poses.filter(func(p: Array) -> bool:
+					return DistanceDial.size_at(dial, t, Color(float(p[3]), float(p[4]), float(p[5]), 0.0)) > 0.001).size()
+			var shown: int = stands.call(0.0)
 			for step: int in range(1, 11):
 				var t: float = float(step) / 10.0
-				var now: int = poses.filter(func(p: Array) -> bool: return float(p[3]) <= t).size()
-				check(now >= shown, "place(): the far count never falls below the near one (%s, %s, t %.1f)" % [kind, amount, t])
+				var now: int = stands.call(t)
+				check(now <= shown if thins else now >= shown, "place(): the count only %s as the camera draws back (%s, %s, t %.1f)"
+					% ["falls" if thins else "rises", kind, amount, t])
 				shown = now
 	# One amount scale (FEAT.306 step 2b): littered stands far more than many near, many more than whole; counted is exactly n at
 	# every tier's share and every t (start 0, never multiplied), whatever the kind's own class.
 	var near_of := func(amount: String) -> int:
 		return PiecePlacer.place(area, [], CoverPlan.row_of("blades", 1.0, 1.0, dial), PiecePlacer.amount(amount), 5).filter(
-			func(p: Array) -> bool: return float(p[3]) == 0.0).size()
+			func(p: Array) -> bool: return float(p[3]) <= 0.0).size()
 	check(near_of.call(PiecePlacer.LITTERED) > near_of.call(PiecePlacer.MANY) and near_of.call(PiecePlacer.MANY) > near_of.call(PiecePlacer.WHOLE),
 		"place(): littered stands more than many near, many more than whole")
 	for share: float in [0.3, 0.6, 1.0]:

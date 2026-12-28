@@ -25,7 +25,7 @@ static func runs(layout: MapLayout, id: String, side: int, visible: Callable = C
 		if footprints.has(cell):
 			continue
 		for other: String in layout.rooms_at(frame, cell):
-			if other != id and not layout.deathtrap(other) and layout.ground.same_band(id, other) \
+			if other != id and not layout.undrawn(other) and layout.ground.same_band(id, other) \
 					and (not visible.is_valid() or TypedRead.flag_of(visible.call(other))) and not candidates.has(other):
 				candidates.append(other)
 	# A corner of a room may occupy the cell without reaching this side. Its projected
@@ -48,7 +48,7 @@ static func runs(layout: MapLayout, id: String, side: int, visible: Callable = C
 		var occupied: bool = false
 		var covered: bool = false
 		for other: String in layout.rooms_at(frame, cell):
-			if other == id or layout.deathtrap(other) or not layout.ground.same_band(id, other) \
+			if other == id or layout.undrawn(other) or not layout.ground.same_band(id, other) \
 					or (visible.is_valid() and not TypedRead.flag_of(visible.call(other))):
 				continue
 			occupied = true

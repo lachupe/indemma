@@ -65,13 +65,31 @@ class Rule(unittest.TestCase):
 
 
     def test_a_kit_that_stands_in_for_a_people_in_a_place_has_the_peoples_run_and_ruin(self):
-        placed = [(people, kit) for stands in wall_kits.part("places").values() for people, kit in stands.items()]
+        placed = [(people, kit) for row in wall_kits.part("places").values() for people, kit in wall_kits.stands_for(row).items() if kit not in bl.PIECES]
         self.assertTrue(placed)
         for people, kit in placed:
             for ruined in (False, True):
                 self.assertEqual(bl.piece_of(kit, ruined), bl.piece_of(people, ruined), (kit, ruined))
             edges = [{"key": "k", "kit_a": {"kit": held}} for held in (kit, people)]
             self.assertEqual(*[side_fallen.ruin_makes([e]) for e in edges])
+
+
+    def test_a_walk_without_facts_takes_the_kit_of_its_place(self):
+        world, edges = fort(facts=False)
+        self.assertEqual({bl.with_facts(world, e)["kit_a"]["face_kit"] for e in edges}, {"numenorean"})
+        frames = {place: {"rooms": {"w": []}} for place, row in wall_kits.part("places").items() if isinstance(row, str)}
+        self.assertTrue(frames)
+        for place, frame in frames.items():
+            world["placed"] = bl.placed_kits({place: frame})
+            for e in edges:
+                kit = bl.with_facts(world, e)["kit_a"]["face_kit"]
+                self.assertIn(kit, wall_kits.stands_for(wall_kits.place_row([place])).values())
+                self.assertIn("old_stone", bl.piece_of(kit, False)[0])
+
+    def test_a_place_with_its_own_table_gives_its_open_rooms_nothing(self):
+        frames = {place: {"rooms": {"w": []}} for place, row in wall_kits.part("places").items() if not isinstance(row, str)}
+        self.assertTrue(frames)
+        self.assertEqual(bl.placed_kits(frames), {})
 
 
 class Laid(unittest.TestCase):

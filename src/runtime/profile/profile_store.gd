@@ -37,6 +37,7 @@ signal profile_opened(store: ProfileStore, profile: Dictionary)
 
 ## The profile being played: what profile_opened last said, {} before the first.
 var opened: Dictionary = {}
+var live_knowledge: ProfileKnowledge
 var root: String = DEFAULT_ROOT
 var persist: bool = true
 var index: Dictionary = {"schema": SCHEMA, "last": "", "profiles": []}
@@ -88,13 +89,17 @@ func name_problem(name: String, keeping: String = "") -> String:
 			return "There is already a profile called %s." % tidy
 	return ""
 
+static func is_letter(code: int) -> bool:
+	return (code >= 65 and code <= 90) or (code >= 97 and code <= 122) \
+		or (code >= 0xC0 and code <= 0xD6) or (code >= 0xD8 and code <= 0xF6) \
+		or (code >= 0xF8 and code <= 0xFF) or (code >= 0x0100 and code <= 0x024F)
+
 static func spelling_problem(name: String) -> String:
 	var tidy: String = tidy_name(name)
 	if tidy.is_empty():
 		return "A name is needed."
 	for letter: String in tidy:
-		var code: int = letter.unicode_at(0)
-		if not ((code >= 65 and code <= 90) or (code >= 97 and code <= 122)):
+		if not is_letter(letter.unicode_at(0)):
 			return "Letters only, as in MUME."
 	if tidy.length() < NAME_MIN:
 		return "At least %d letters." % NAME_MIN
@@ -119,12 +124,10 @@ func folder(slug: String) -> String:
 func load_index() -> void:
 	index = {"schema": SCHEMA, "last": "", "profiles": []}
 	var path: String = root.path_join(INDEX_FILE)
-	if FileAccess.file_exists(path):
-		var parsed: Variant = read_json(path)
-		if TypedRead.dict_of(parsed).get("profiles") is Array:
-			index = parsed
-			return
-	# No index, or a broken one: the folders themselves say which profiles there are.
+	var parsed: Dictionary = read_json(path)
+	if parsed.get("profiles") is Array:
+		index = parsed
+		return
 	var directory := DirAccess.open(root)
 	if directory == null:
 		return
@@ -214,19 +217,26 @@ func put_row(slug: String, profile: Dictionary) -> void:
 	rows.append(fresh)
 	index["profiles"] = rows
 
-func save_index() -> Error:
-	return write_json(root.path_join(INDEX_FILE), index)
+func save_index(confirm: bool = false) -> Error:
+	var path := root.path_join(INDEX_FILE)
+	if confirm and persist and IoQueue.shared() != null:
+		var job := IoQueue.run(JsonFile.write.bind(path, index.duplicate(true), JsonFile.Style.TAB), path)
+		var result: Error = job.wait_to_finish()
+		return result
+	return write_json(path, index)
 
 # -- Profiles ---------------------------------------------------------------------------
 
-func create(fields: Dictionary) -> Dictionary:
+func create(fields: Dictionary, source_slug: String = "",
+		groups: PackedStringArray = [], knowledge: bool = false) -> Dictionary:
 	error = name_problem(str(fields.get("name", "")))
 	if not error.is_empty():
 		return {}
 	var name: String = tidy_name(str(fields.get("name", "")))
-	return create_as(fields, name, slug_of(name))
+	return create_as(fields, name, slug_of(name), source_slug, groups, knowledge)
 
-func create_as(fields: Dictionary, name: String, slug: String) -> Dictionary:
+func create_as(fields: Dictionary, name: String, slug: String, source_slug: String = "",
+		groups: PackedStringArray = [], knowledge: bool = false) -> Dictionary:
 	var now: int = int(Time.get_unix_time_from_system())
 	var profile: Dictionary = {
 		"schema": SCHEMA,
@@ -244,13 +254,22 @@ func create_as(fields: Dictionary, name: String, slug: String) -> Dictionary:
 		"last_used": now,
 		"prefs": TypedRead.dict_of(fields.get("prefs", {})).duplicate(true),
 	}
-	# The create-profile dialog's Discovery section (FEAT.9): its options beside the mode.
 	if fields.get("discovery") is Dictionary:
 		DiscoveryOptions.store_in(profile, TypedRead.dict(fields, "discovery"))
-	if persist and DirAccess.make_dir_recursive_absolute(folder(slug)) != OK:
+	var new_folder: bool = persist and not DirAccess.dir_exists_absolute(folder(slug))
+	if new_folder and DirAccess.make_dir_recursive_absolute(folder(slug)) != OK:
 		error = "Could not make the folder " + folder(slug)
 		return {}
 	profile["slug"] = slug
+	if not source_slug.is_empty() and (knowledge or not groups.is_empty()):
+		var targets: PackedStringArray = []
+		if _copy_groups(profile, source_slug, groups, knowledge, targets) != OK:
+			if new_folder:
+				for target: String in targets:
+					if FileAccess.file_exists(target):
+						DirAccess.remove_absolute(target)
+				DirAccess.remove_absolute(folder(slug))
+			return {}
 	index[last_key(offline_only(profile))] = slug
 	if save_profile(profile) != OK:
 		return {}
@@ -268,14 +287,15 @@ func offline_name_problem(name: String) -> String:
 			return "There is already an offline character called %s." % tidy
 	return ""
 
-func create_offline(fields: Dictionary) -> Dictionary:
+func create_offline(fields: Dictionary, source_slug: String = "",
+		groups: PackedStringArray = [], knowledge: bool = false) -> Dictionary:
 	error = offline_name_problem(str(fields.get("name", "")))
 	if not error.is_empty():
 		return {}
 	var number: int = 1
 	while not row(OFFLINE_PREFIX + str(number)).is_empty() or (persist and DirAccess.dir_exists_absolute(folder(OFFLINE_PREFIX + str(number)))):
 		number += 1
-	return create_as(fields, tidy_name(str(fields.get("name", ""))), OFFLINE_PREFIX + str(number))
+	return create_as(fields, tidy_name(str(fields.get("name", ""))), OFFLINE_PREFIX + str(number), source_slug, groups, knowledge)
 
 const START_OTHER: String = "other"
 const START_TEMPLATES: String = "templates"
@@ -297,7 +317,7 @@ const GROUP_NAMES: Dictionary[String, String] = {GROUP_ALIASES: "Aliases", GROUP
 const SETTINGS_FIELDS: PackedStringArray = ["friends", "group_view", "wimpy_share"]
 ## The action bar's cells, by character (ActionButtons.SLOTS_FIELD).
 const SLOTS_FIELD: String = "slots"
-const KNOWLEDGE_FILE: String = "knowledge.json"
+const KNOWLEDGE_FILE: String = ProfileKnowledge.FILE
 
 static func plays_of(profile: Dictionary) -> String:
 	if offline_only(profile):
@@ -307,6 +327,11 @@ static func plays_of(profile: Dictionary) -> String:
 ## Copies into `profile` (made already) the groups `groups` of the profile kept under `source_slug`, and its knowledge
 ## of the map where `knowledge`. Saves `profile`. OK, or why not in `error`.
 func copy_groups(profile: Dictionary, source_slug: String, groups: PackedStringArray, knowledge: bool = false) -> Error:
+	var result: Error = _copy_groups(profile, source_slug, groups, knowledge)
+	return save_profile(profile) if result == OK else result
+
+func _copy_groups(profile: Dictionary, source_slug: String, groups: PackedStringArray,
+		knowledge: bool, targets: PackedStringArray = []) -> Error:
 	var source: Dictionary = load_profile(source_slug)
 	if source.is_empty():
 		return ERR_DOES_NOT_EXIST
@@ -316,7 +341,6 @@ func copy_groups(profile: Dictionary, source_slug: String, groups: PackedStringA
 		var prefs: Dictionary = profile.get("prefs", {}) if profile.get("prefs") is Dictionary else {}
 		var theirs: Dictionary = source.get("prefs", {}) if source.get("prefs") is Dictionary else {}
 		for key: String in theirs:
-			# Discovery's are the dialog's section's, already in `profile`.
 			if key != DiscoveryOptions.PREFS_FIELD and key != DiscoveryOptions.LEGACY_FOUND_DOORS:
 				prefs[key] = deep_copy(theirs[key])
 		profile["prefs"] = prefs
@@ -330,19 +354,49 @@ func copy_groups(profile: Dictionary, source_slug: String, groups: PackedStringA
 			record = all.values()[0]
 		if record is Dictionary:
 			profile[SLOTS_FIELD] = {plays_of(profile): TypedRead.dict_of(record).duplicate(true)}
-	if persist:
+	if persist and knowledge:
+		targets.append(into.path_join(KNOWLEDGE_FILE))
+		var result: Error = _copy_knowledge(from, into)
+		if result != OK:
+			return result
+	if persist and GROUP_SETTINGS in groups and DirAccess.dir_exists_absolute(from):
 		var directory := DirAccess.open(from)
-		if directory != null:
-			for file: String in directory.get_files():
-				if file == PROFILE_FILE or file == KNOWLEDGE_FILE or file.ends_with(".tmp") or GROUP_SETTINGS not in groups:
-					continue
-				DirAccess.copy_absolute(from.path_join(file), into.path_join(file))
-	if knowledge and persist and FileAccess.file_exists(from.path_join(KNOWLEDGE_FILE)):
-		var copied: Error = DirAccess.copy_absolute(from.path_join(KNOWLEDGE_FILE), into.path_join(KNOWLEDGE_FILE))
-		if copied != OK:
-			error = "Could not copy the knowledge of %s (%s)" % [source_slug, error_string(copied)]
-			return copied
-	return save_profile(profile)
+		if directory == null:
+			error = "Could not open " + from
+			return ERR_CANT_OPEN
+		for file: String in directory.get_files():
+			if file == PROFILE_FILE or file == KNOWLEDGE_FILE or file.ends_with(".tmp"):
+				continue
+			var target: String = into.path_join(file)
+			targets.append(target)
+			var copied: Error = DirAccess.copy_absolute(from.path_join(file), target)
+			if copied != OK:
+				error = "Could not copy %s (%s)" % [file, error_string(copied)]
+				return copied
+	return OK
+
+func _copy_knowledge(from: String, into: String) -> Error:
+	var path: String = from.path_join(KNOWLEDGE_FILE)
+	var records: Dictionary
+	if is_instance_valid(live_knowledge) and live_knowledge.path == path:
+		if not live_knowledge.persist and not live_knowledge.error.is_empty():
+			error = live_knowledge.error
+			return ERR_FILE_CORRUPT
+		records = live_knowledge.data
+	else:
+		if not IoQueue.has_file(path):
+			return OK
+		var saved := ProfileKnowledge.new()
+		saved.open(from, false)
+		error = saved.error
+		records = saved.data
+		saved.free()
+		if not error.is_empty():
+			return ERR_FILE_CORRUPT
+	var result: Error = ProfileKnowledge.write_out(into.path_join(KNOWLEDGE_FILE), records)
+	if result != OK:
+		error = "Could not copy map knowledge from %s (%s)" % [from, error_string(result)]
+	return result
 
 ## The profile kept under `slug`, with its `slug` added, or an empty dictionary.
 func load_profile(slug: String) -> Dictionary:
@@ -474,7 +528,7 @@ const EDITABLE_FIELDS: PackedStringArray = ["class", "model", "mode", "avatar_id
 const FORMER_CHARACTER: String = "character"
 
 func update_identity(slug: String, fields: Dictionary) -> Dictionary:
-	var profile: Dictionary = load_profile(slug)
+	var profile := TypedRead.dict(_pending, slug).duplicate(true) if _pending.has(slug) else load_profile(slug)
 	if profile.is_empty():
 		return {}
 	for key: String in EDITABLE_FIELDS:
@@ -484,6 +538,7 @@ func update_identity(slug: String, fields: Dictionary) -> Dictionary:
 		DiscoveryOptions.store_in(profile, TypedRead.dict(fields, "discovery"))
 	if save_profile(profile) != OK:
 		return {}
+	_pending.erase(slug)
 	return profile
 
 ## Marks the profile as the one being played now, and the one to offer first next time.
@@ -502,10 +557,14 @@ func delete(slug: String) -> Error:
 	if row(slug).is_empty():
 		error = "No profile called " + slug
 		return ERR_DOES_NOT_EXIST
+	var target: String = ""
 	if persist and DirAccess.dir_exists_absolute(folder(slug)):
 		var bin: String = root.path_join(DELETED_FOLDER)
-		DirAccess.make_dir_recursive_absolute(bin)
-		var target: String = bin.path_join("%s-%d" % [slug, int(Time.get_unix_time_from_system())])
+		var made: Error = DirAccess.make_dir_recursive_absolute(bin)
+		if made != OK:
+			error = "Could not make the folder %s (%s)" % [bin, error_string(made)]
+			return made
+		target = bin.path_join("%s-%d" % [slug, int(Time.get_unix_time_from_system())])
 		var suffix: int = 1
 		while DirAccess.dir_exists_absolute(target):
 			target = bin.path_join("%s-%d-%d" % [slug, int(Time.get_unix_time_from_system()), suffix])
@@ -514,7 +573,7 @@ func delete(slug: String) -> Error:
 		if moved != OK:
 			error = "Could not move %s aside (%s)" % [slug, error_string(moved)]
 			return moved
-	_unsaved.erase(slug)
+	var previous := index.duplicate(true)
 	var rows: Array = index.get("profiles", [])
 	for i: int in range(rows.size() - 1, -1, -1):
 		if rows[i] is Dictionary and str(TypedRead.dict_of(rows[i]).get("slug", "")) == slug:
@@ -523,7 +582,16 @@ func delete(slug: String) -> Error:
 	if str(index.get(last_key(offline), "")) == slug:
 		var remaining: Array[Dictionary] = rows_of(offline)
 		index[last_key(offline)] = str(remaining[0]["slug"]) if not remaining.is_empty() else ""
-	return save_index() if persist else OK
+	var saved: Error = save_index(true)
+	if saved != OK:
+		index = previous
+		error = "Could not save the profile index (%s)" % error_string(saved)
+		if not target.is_empty() and DirAccess.rename_absolute(target, folder(slug)) != OK:
+			error += ". The profile is still in " + target
+		return saved
+	_pending.erase(slug)
+	_unsaved.erase(slug)
+	return OK
 
 # -- Files ------------------------------------------------------------------------------
 

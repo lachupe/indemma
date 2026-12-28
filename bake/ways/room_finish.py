@@ -30,5 +30,5 @@ def finish_of_room(w, rid):
     patch = w.resolve(rid)
     terrain = w.floors.terrain_of(rid)
     in_rock = terrain in DUG or w.sky.look_sky(rid) == sky_mod.UNDERGROUND
-    return finish(bool(patch.get("hewn", False)), str(patch.get("masonry", look.default_family(terrain))), in_rock,
+    return finish(bool(patch.get("hewn", False)), look.family_of(patch, terrain, w.up_a_tree(rid)), in_rock,
                   natural_ground(w, rid, terrain))

@@ -2,14 +2,18 @@ class_name LandCutGrid
 extends RefCounted
 
 const BUCKET: float = 128.0
-const SPAN: int = 2
 const ENTRY: int = 5
+const ROW: int = 190
+const RECORDS_A_ROW: int = 38
+const HELD_BITS: int = 6
+const HELD_MOST: int = 63
 
 var box := Vector4(0.0, 0.0, BUCKET, 0.0)
 var wide: int = 0
 var deep: int = 0
 var count: int = 0
-var stream := PackedFloat32Array()
+var buckets := PackedFloat32Array()
+var records := PackedFloat32Array()
 
 static func of(cuts: Array) -> LandCutGrid:
 	var made := LandCutGrid.new()
@@ -30,35 +34,50 @@ static func of(cuts: Array) -> LandCutGrid:
 		for row: int in range(first.y, mini(last.y, made.deep - 1) + 1):
 			for col: int in range(first.x, mini(last.x, made.wide - 1) + 1):
 				held[row * made.wide + col].append(at)
-	made.stream.resize(held.size() * SPAN)
+	made.buckets.resize(held.size())
 	for bucket: int in range(held.size()):
-		made.stream[bucket * SPAN] = float(made.stream.size())
-		made.stream[bucket * SPAN + 1] = float(held[bucket].size())
-		for at: int in held[bucket]:
-			var rect: Rect2 = cuts[at][0]
-			made.stream.append_array([rect.position.x, rect.position.y, rect.end.x, rect.end.y, float(cuts[at][1])])
+		var kept: int = mini(held[bucket].size(), HELD_MOST)
+		if kept < held[bucket].size():
+			push_error("LandCutGrid: bucket %d holds %d cuts, the shader reads %d" % [bucket, held[bucket].size(), HELD_MOST])
+		made.buckets[bucket] = float(((made.records.size() / ENTRY) << HELD_BITS) | kept)
+		for place: int in range(kept):
+			var rect: Rect2 = cuts[held[bucket][place]][0]
+			made.records.append_array([rect.position.x, rect.position.y, rect.end.x, rect.end.y, float(cuts[held[bucket][place]][1])])
 	return made
 
 func bucket_of(at: Vector2) -> Vector2i:
 	return Vector2i(floori((at.x - box.x) / box.z), floori((at.y - box.y) / box.z))
 
-func rows_at(width: int) -> int:
-	return ceili(float(stream.size()) / width)
+func bucket_rows() -> int:
+	return ceili(float(buckets.size()) / ROW)
+
+func record_rows() -> int:
+	return ceili(float(records.size() / ENTRY) / RECORDS_A_ROW)
+
+func rows_at(_width: int) -> int:
+	return bucket_rows() + record_rows()
 
 func image_at(width: int) -> Image:
-	var padded: PackedFloat32Array = stream.duplicate()
-	padded.resize(width * rows_at(width))
-	return Image.create_from_data(width, rows_at(width), false, Image.FORMAT_RF, padded.to_byte_array())
+	var rows: int = rows_at(width)
+	var padded := PackedFloat32Array()
+	padded.resize(width * rows)
+	for at: int in range(buckets.size()):
+		padded[at / ROW * width + at % ROW] = buckets[at]
+	var below: int = bucket_rows()
+	for at: int in range(records.size() / ENTRY):
+		for part: int in range(ENTRY):
+			padded[(below + at / RECORDS_A_ROW) * width + at % RECORDS_A_ROW * ENTRY + part] = records[at * ENTRY + part]
+	return Image.create_from_data(width, rows, false, Image.FORMAT_RF, padded.to_byte_array())
 
 func cuts_at(at: Vector2) -> Array[Array]:
 	var found: Array[Array] = []
 	var bucket: Vector2i = bucket_of(at)
 	if bucket.x < 0 or bucket.y < 0 or bucket.x >= wide or bucket.y >= deep:
 		return found
-	var index: int = (bucket.y * wide + bucket.x) * SPAN
-	var first: int = roundi(stream[index])
-	for k: int in range(roundi(stream[index + 1])):
-		var e: int = first + k * ENTRY
-		if at.x > stream[e] and at.y > stream[e + 1] and at.x < stream[e + 2] and at.y < stream[e + 3]:
-			found.append([Rect2(stream[e], stream[e + 1], stream[e + 2] - stream[e], stream[e + 3] - stream[e + 1]), stream[e + 4]])
+	var told: int = roundi(buckets[bucket.y * wide + bucket.x])
+	var first: int = told >> HELD_BITS
+	for k: int in range(told & HELD_MOST):
+		var e: int = (first + k) * ENTRY
+		if at.x > records[e] and at.y > records[e + 1] and at.x < records[e + 2] and at.y < records[e + 3]:
+			found.append([Rect2(records[e], records[e + 1], records[e + 2] - records[e], records[e + 3] - records[e + 1]), records[e + 4]])
 	return found

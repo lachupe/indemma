@@ -126,14 +126,14 @@ class Reader(unittest.TestCase):
     def test_the_story_is_the_surfaces_heights_document_shared(self):
         heights = {"rooms": {"5": {"floor": 3, "land": True}}, "fixed": {}, "spaces": {"space:a": {"level": 1.5}}}
         folder = made_land(os.path.join(self.tmp.name, "land"), owned=[(0, 0)], heights=heights)
-        inputs = land_input.of_step("8", folder, people={}, front={}, shell=["5", "12"])
+        inputs = land_input.of_step("8", folder, people={}, front={}, shell={"5": 2.6, "12": 2.3})
         self.assertIs(inputs.story.data["rooms"], inputs.surface.room_heights)
         self.assertEqual(inputs.surface.room_heights["5"]["floor"], 3.0)
         self.assertEqual(inputs.surface.space_heights, {"space:a": {"level": 1.5}})
-        self.assertEqual(inputs.shell, {"5": True, "12": True})
+        self.assertEqual(inputs.shell, {"5": 2.6, "12": 2.3})
         self.assertIsNone(land_input.of_step("6e", folder, people={}, front={}).story)
-        self.assertEqual(land_input.of_step("6e", folder, people={}, front={}, shell=["5"]).shell, {})
-        self.assertFalse(land_input.of_step("8", folder, heights_on=False, people={}, front={}, shell=()).story.loaded)
+        self.assertEqual(land_input.of_step("6e", folder, people={}, front={}, shell={"5": 2.6}).shell, {})
+        self.assertFalse(land_input.of_step("8", folder, heights_on=False, people={}, front={}, shell={}).story.loaded)
         self.assertIsNone(inputs.ends)
         self.assertEqual(inputs.front, {})
 
@@ -143,13 +143,13 @@ class Reader(unittest.TestCase):
         heights = {"rooms": {"5": {"floor": 3, "land": True}}, "fixed": {}, "spaces": {}}
         no_heights = made_land(os.path.join(self.tmp.name, "no_heights"), owned=[(0, 0)], heights=False)
         with self.assertRaises(ws.NoLand):
-            land_input.of_step("8", no_heights, people={}, front={}, shell=())
+            land_input.of_step("8", no_heights, people={}, front={}, shell={})
         ok_land = made_land(os.path.join(self.tmp.name, "ok_land"), owned=[(0, 0)], heights=heights)
         with self.assertRaises(ws.NoLand):
             land_input.of_step("6e", ok_land, people={})
         with self.assertRaises(ws.NoLand):
             land_input.of_step("6e", ok_land, front={})
-        for mode in ("8s", "8"):
+        for mode in ("6w", "8s", "8"):
             with self.assertRaisesRegex(ws.NoLand, "cave shell"):
                 land_input.of_step(mode, ok_land, people={}, front={})
         bad_surface = SimpleNamespace(loaded=True, fits=lambda _c, _l: False)

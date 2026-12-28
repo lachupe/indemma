@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "common-room-of-the-foaming-mug-8224145",
  "space": "space:common-room-of-the-foaming-mug",
- "bundle_hash": "0e063ea163af",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "The Foaming Mug is a village inn on the north side of Black Hill Market Square: a busy common room with a peat fire opens south to the square and east to the beer garden. North of it lies the kitchen, from whose northwest corner a steep wooden stair goes down to a dirt-floored cellar; stairs up from the common room lead to the innkeeper's counter and a corridor with three bedrooms on the floor above.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "making great use of this inn"
+   "quote": "making great use of this inn",
+   "text_hash": "582938bd6b2f"
   },
   {
    "key": "mume:659024",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "a chimney that rises up through the ceiling"
+   "quote": "a chimney that rises up through the ceiling",
+   "text_hash": "7c29a65f4904"
   },
   {
    "key": "mume:11536433",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "the busy common room below"
+   "quote": "the busy common room below",
+   "text_hash": "d816ef017e77"
   },
   {
    "key": "mume:7471384",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "This underground cellar is cramped and musty."
+   "quote": "This underground cellar is cramped and musty.",
+   "text_hash": "b334120ceca6"
   },
   {
    "key": "mume:12943356",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "providing support for the roof"
+   "quote": "providing support for the roof",
+   "text_hash": "dbeec4b0fc97"
   },
   {
    "key": "mume:10564975",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "any other room in the inn"
+   "quote": "any other room in the inn",
+   "text_hash": "d713319eecc5"
   },
   {
    "key": "mume:1902576",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "the roof of the inn is"
+   "quote": "the roof of the inn is",
+   "text_hash": "f8816d0ad2eb"
   },
   {
    "key": "mume:16222597",
@@ -78,7 +84,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "Hard, polished wooden floorboards and bare walls"
+   "quote": "Hard, polished wooden floorboards and bare walls",
+   "text_hash": "86ad489bff9b"
   }
  ],
  "ways": [

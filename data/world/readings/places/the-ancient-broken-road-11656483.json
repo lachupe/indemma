@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "the-ancient-broken-road-11656483",
  "space": "space:the-ancient-broken-road-2",
- "bundle_hash": "e2d2c38fbdd9",
  "reader": "claude-opus-5-5, one subagent given the prompt, the lore cards and the whole bundle; a second reading, read whole once, written in 2 sittings",
  "read_on": "2026-10-08",
  "summary": "A cave system under the Misty Mountains, entered from a mountain slope through a weatherworn cave that a Dunadan sentry guards. Behind it a Dunadan stronghold keeps one level of laid, torchlit stone walkway with a courtyard, training room, mess hall, sleeping quarters, a prison cell and a plank bridge over a chasm, while a carved spiral stair goes down three storeys to disused tunnels and wild caverns of trolls, a hidden drop into a flooded cave and an underground lake. From that deep level two climbs lead up, one through spider caves to a passage under loose earth that opens up among the mountains, the other by natural steps to white stone caverns, an uruk grotto past a rope-bridged chasm, a bat-filled dome and a way up to a steep mountain slope.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A weather-beaten cave provides some form of shelter"
+   "quote": "A weather-beaten cave provides some form of shelter",
+   "text_hash": "b8ca3fe3eee1"
   },
   {
    "key": "mume:5494318",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the west wall of the tunnel"
+   "quote": "the west wall of the tunnel",
+   "text_hash": "61cc0a0fb974"
   },
   {
    "key": "mume:5991762",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "Masterfully they are carved yet very old"
+   "quote": "Masterfully they are carved yet very old",
+   "text_hash": "1a78028b18a2"
   },
   {
    "key": "mume:7200729",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "A stone causeway perfectly level and smooth"
+   "quote": "A stone causeway perfectly level and smooth",
+   "text_hash": "7ac046e2aa4f"
   },
   {
    "key": "mume:7889318",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "The granite walls of the cave"
+   "quote": "The granite walls of the cave",
+   "text_hash": "f686969fc0e4"
   },
   {
    "key": "mume:3706361",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "The granite from which they have been cut"
+   "quote": "The granite from which they have been cut",
+   "text_hash": "010a51d9f8ed"
   },
   {
    "key": "mume:13278431",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "juts out from the wall like a sword"
+   "quote": "juts out from the wall like a sword",
+   "text_hash": "797046d2c760"
   },
   {
    "key": "mume:11852267",
@@ -78,7 +84,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Torches have been hung on the walls"
+   "quote": "Torches have been hung on the walls",
+   "text_hash": "6b2226989f9b"
   },
   {
    "key": "mume:15250014",
@@ -87,7 +94,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "the spiralling nature of the steps"
+   "quote": "the spiralling nature of the steps",
+   "text_hash": "fb0fbbbc8afc"
   },
   {
    "key": "mume:639752",
@@ -96,7 +104,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "paved with wooden planks"
+   "quote": "paved with wooden planks",
+   "text_hash": "0b30e766a25f"
   },
   {
    "key": "mume:14960614",
@@ -105,7 +114,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "A single lantern hangs above"
+   "quote": "A single lantern hangs above",
+   "text_hash": "391d4f06eee8"
   },
   {
    "key": "mume:3623977",
@@ -114,7 +124,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "dark metal doors contrast with the rock wall"
+   "quote": "dark metal doors contrast with the rock wall",
+   "text_hash": "282516df4181"
   },
   {
    "key": "mume:2709001",
@@ -123,7 +134,8 @@
    "made": "hewn",
    "level": -3,
    "basis": "implied",
-   "quote": "The tunnel floor has been cut quite smooth"
+   "quote": "The tunnel floor has been cut quite smooth",
+   "text_hash": "822a0e16dd9f"
   },
   {
    "key": "mume:15257454",
@@ -132,7 +144,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "comprised of solid grey rock"
+   "quote": "comprised of solid grey rock",
+   "text_hash": "4bcf6e22bc03"
   },
   {
    "key": "mume:14414370",
@@ -141,7 +154,8 @@
    "made": "built",
    "level": 0,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "4c80839b62b4"
   },
   {
    "key": "mume:12016212",
@@ -150,7 +164,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "a small hole in the ceiling"
+   "quote": "a small hole in the ceiling",
+   "text_hash": "73c961d7e55c"
   },
   {
    "key": "mume:11952563",
@@ -159,7 +174,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the southwest corner of this cave"
+   "quote": "the southwest corner of this cave",
+   "text_hash": "b88d8ae4e30a"
   },
   {
    "key": "mume:7858066",
@@ -168,7 +184,8 @@
    "made": "hewn",
    "level": -3,
    "basis": "stated",
-   "quote": "laps its way up the walls and ceiling"
+   "quote": "laps its way up the walls and ceiling",
+   "text_hash": "6a114a5183ff"
   },
   {
    "key": "mume:5495364",
@@ -177,7 +194,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "from the depths of the mountain itself"
+   "quote": "from the depths of the mountain itself",
+   "text_hash": "3c1a2a77563e"
   },
   {
    "key": "mume:12309969",
@@ -186,7 +204,8 @@
    "made": "natural",
    "level": -3,
    "basis": "stated",
-   "quote": "Buried deep beneath the Misty Mountains"
+   "quote": "Buried deep beneath the Misty Mountains",
+   "text_hash": "f189b0604ae0"
   },
   {
    "key": "mume:2132091",
@@ -195,7 +214,8 @@
    "made": "natural",
    "level": -3,
    "basis": "implied",
-   "quote": "blocking this cave from view"
+   "quote": "blocking this cave from view",
+   "text_hash": "c717e2d89bb3"
   },
   {
    "key": "mume:1596495",
@@ -204,7 +224,8 @@
    "made": "natural",
    "level": -3,
    "basis": "stated",
-   "quote": "The ceiling in this cave hangs"
+   "quote": "The ceiling in this cave hangs",
+   "text_hash": "c3d6752fa63d"
   },
   {
    "key": "mume:15076236",
@@ -213,7 +234,8 @@
    "made": "hewn",
    "level": -3,
    "basis": "implied",
-   "quote": "clearly hewn from the rock"
+   "quote": "clearly hewn from the rock",
+   "text_hash": "037dcc59592c"
   },
   {
    "key": "mume:10282948",
@@ -222,7 +244,8 @@
    "made": "natural",
    "level": -4,
    "basis": "stated",
-   "quote": "no space between the rock above the water"
+   "quote": "no space between the rock above the water",
+   "text_hash": "e526ecb3086e"
   },
   {
    "key": "mume:1061110",
@@ -231,7 +254,8 @@
    "made": "natural",
    "level": -3,
    "basis": "implied",
-   "quote": "At the far end of the cave"
+   "quote": "At the far end of the cave",
+   "text_hash": "49f794ebd457"
   },
   {
    "key": "mume:12986318",
@@ -240,7 +264,8 @@
    "made": "natural",
    "level": -3,
    "basis": "implied",
-   "quote": "disappearing into the rock"
+   "quote": "disappearing into the rock",
+   "text_hash": "2c7e5e11e81b"
   },
   {
    "key": "mume:1934602",
@@ -249,7 +274,8 @@
    "made": "natural",
    "level": -3,
    "basis": "implied",
-   "quote": "The cave is tall and wide"
+   "quote": "The cave is tall and wide",
+   "text_hash": "e5fb6663633e"
   },
   {
    "key": "mume:10102226",
@@ -258,7 +284,8 @@
    "made": "natural",
    "level": -4,
    "basis": "implied",
-   "quote": "the cavern wall comes down to the water"
+   "quote": "the cavern wall comes down to the water",
+   "text_hash": "27a7a471ac8b"
   },
   {
    "key": "mume:11616789",
@@ -267,7 +294,8 @@
    "made": "natural",
    "level": -3,
    "basis": "stated",
-   "quote": "The ceiling of this little space hangs low"
+   "quote": "The ceiling of this little space hangs low",
+   "text_hash": "365475c138d5"
   },
   {
    "key": "mume:4717088",
@@ -276,7 +304,8 @@
    "made": "natural",
    "level": -3,
    "basis": "stated",
-   "quote": "The ceiling dips slightly"
+   "quote": "The ceiling dips slightly",
+   "text_hash": "04f35590c9e1"
   },
   {
    "key": "mume:10179520",
@@ -285,7 +314,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "Something dug or eroded this tunnel"
+   "quote": "Something dug or eroded this tunnel",
+   "text_hash": "90118a58286c"
   },
   {
    "key": "mume:16497690",
@@ -294,7 +324,8 @@
    "made": "natural",
    "level": -3,
    "basis": "implied",
-   "quote": "akin to a bed than the cave floor"
+   "quote": "akin to a bed than the cave floor",
+   "text_hash": "9f13d2e8e7dc"
   },
   {
    "key": "mume:2084755",
@@ -303,7 +334,8 @@
    "made": "natural",
    "level": -3,
    "basis": "implied",
-   "quote": "stalactites hang down blocking vision"
+   "quote": "stalactites hang down blocking vision",
+   "text_hash": "11eb73394c1c"
   },
   {
    "key": "mume:211772",
@@ -312,7 +344,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "stalactites and stalagmites scattered haphazardly"
+   "quote": "stalactites and stalagmites scattered haphazardly",
+   "text_hash": "d853b36645f0"
   },
   {
    "key": "mume:7222031",
@@ -321,7 +354,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "The cavern walls shine in the dark"
+   "quote": "The cavern walls shine in the dark",
+   "text_hash": "b79790a0f875"
   },
   {
    "key": "mume:8331595",
@@ -330,7 +364,8 @@
    "made": "natural",
    "level": -3,
    "basis": "stated",
-   "quote": "Its ceiling is low and very uneven"
+   "quote": "Its ceiling is low and very uneven",
+   "text_hash": "ce8594e4f6d2"
   },
   {
    "key": "mume:4505992",
@@ -339,7 +374,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "A crack runs along the ceiling"
+   "quote": "A crack runs along the ceiling",
+   "text_hash": "264d7463b21f"
   },
   {
    "key": "mume:16754677",
@@ -348,7 +384,8 @@
    "made": "natural",
    "level": -1,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "3fe5d460511f"
   },
   {
    "key": "mume:11285015",
@@ -357,7 +394,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "showering the cave with their white"
+   "quote": "showering the cave with their white",
+   "text_hash": "ff441462a8f9"
   },
   {
    "key": "mume:14192675",
@@ -366,7 +404,8 @@
    "made": "hewn",
    "level": -3,
    "basis": "stated",
-   "quote": "roughly cut into the mountain"
+   "quote": "roughly cut into the mountain",
+   "text_hash": "2d9519a2ced0"
   },
   {
    "key": "mume:10695274",
@@ -375,7 +414,8 @@
    "made": "hewn",
    "level": -3,
    "basis": "implied",
-   "quote": "carved by crude tools"
+   "quote": "carved by crude tools",
+   "text_hash": "02d0959cd367"
   },
   {
    "key": "mume:7537917",
@@ -384,7 +424,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "A natural cave has formed here"
+   "quote": "A natural cave has formed here",
+   "text_hash": "2ced1f23d10a"
   },
   {
    "key": "mume:11368652",
@@ -393,7 +434,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "pockets of space clearly visible in the ceiling"
+   "quote": "pockets of space clearly visible in the ceiling",
+   "text_hash": "456cb29cddc2"
   },
   {
    "key": "mume:14166618",
@@ -402,7 +444,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "As for the ceiling above"
+   "quote": "As for the ceiling above",
+   "text_hash": "34a20be400f9"
   },
   {
    "key": "mume:1735790",
@@ -411,7 +454,8 @@
    "made": "natural",
    "level": -3,
    "basis": "implied",
-   "quote": "The dark walls of the cave"
+   "quote": "The dark walls of the cave",
+   "text_hash": "72b0b38597b6"
   },
   {
    "key": "mume:12471336",
@@ -420,7 +464,8 @@
    "made": "hewn",
    "level": -3,
    "basis": "implied",
-   "quote": "a small, roughly square-shaped burrow"
+   "quote": "a small, roughly square-shaped burrow",
+   "text_hash": "813b72208715"
   },
   {
    "key": "mume:5228197",
@@ -429,7 +474,8 @@
    "made": "natural",
    "level": -3,
    "basis": "implied",
-   "quote": "the walls of this damp cavern"
+   "quote": "the walls of this damp cavern",
+   "text_hash": "bdd4e5bae36c"
   },
   {
    "key": "mume:15469856",
@@ -438,7 +484,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "stab their way into the centre"
+   "quote": "stab their way into the centre",
+   "text_hash": "80f85347f22b"
   },
   {
    "key": "mume:14906015",
@@ -447,7 +494,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "from the ceiling and floor"
+   "quote": "from the ceiling and floor",
+   "text_hash": "78686268ec68"
   },
   {
    "key": "mume:2102037",
@@ -456,7 +504,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "A huge pit cuts through the floor"
+   "quote": "A huge pit cuts through the floor",
+   "text_hash": "9c7e838b04a9"
   },
   {
    "key": "mume:6709952",
@@ -465,7 +514,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "rises up into this rocky dome"
+   "quote": "rises up into this rocky dome",
+   "text_hash": "700c1bdbb0c7"
   },
   {
    "key": "mume:2962517",
@@ -474,7 +524,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "In the south of the cave"
+   "quote": "In the south of the cave",
+   "text_hash": "f84f127c1665"
   },
   {
    "key": "mume:6507863",
@@ -483,7 +534,8 @@
    "made": "natural",
    "level": -3,
    "basis": "implied",
-   "quote": "this roughly rotund cavern section"
+   "quote": "this roughly rotund cavern section",
+   "text_hash": "01f05281aa00"
   },
   {
    "key": "mume:14062954",
@@ -492,7 +544,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "branching up to the ceiling"
+   "quote": "branching up to the ceiling",
+   "text_hash": "ffcace45c7b0"
   },
   {
    "key": "mume:1669931",
@@ -501,7 +554,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "the centre of this grim den"
+   "quote": "the centre of this grim den",
+   "text_hash": "4c8af348481e"
   },
   {
    "key": "mume:7183898",
@@ -510,7 +564,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "where a large cave-in occurred"
+   "quote": "where a large cave-in occurred",
+   "text_hash": "0c4240dc6292"
   },
   {
    "key": "mume:14876438",
@@ -519,7 +574,8 @@
    "made": "natural",
    "level": -3,
    "basis": "implied",
-   "quote": "this cave abruptly leads to a dead end"
+   "quote": "this cave abruptly leads to a dead end",
+   "text_hash": "3386fa6f455a"
   },
   {
    "key": "mume:13985538",
@@ -528,7 +584,8 @@
    "made": "natural",
    "level": -3,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "680cc0ac05da"
   },
   {
    "key": "mume:12909344",
@@ -537,7 +594,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "the surface lies not far above"
+   "quote": "the surface lies not far above",
+   "text_hash": "3aea66e3de0b"
   },
   {
    "key": "mume:3618445",
@@ -546,7 +604,8 @@
    "made": "natural",
    "level": -1,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "6cc030b3063d"
   },
   {
    "key": "mume:7776907",
@@ -555,7 +614,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "a textured amalgamation of stone and earth"
+   "quote": "a textured amalgamation of stone and earth",
+   "text_hash": "0a6980779c8e"
   },
   {
    "key": "mume:4624647",
@@ -564,7 +624,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "trickle from the soft earth above"
+   "quote": "trickle from the soft earth above",
+   "text_hash": "142f8e8fb601"
   }
  ],
  "ways": [

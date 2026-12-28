@@ -163,6 +163,7 @@ TINT_CAP_MOST = 0.32
 TINT_CAPS = {"dry_grass": 0.18, "clay": 0.15, "salt": 0.2, "chalk": 0.25, "ash": 0.25, "peat": 0.28, "loam": 0.2}
 # The cracked variant of bare earth draws the cracked earth picture a little greyed (its own ochre muted further, LAYER_CHROMA).
 CRACKED_TINT = (0.97, 0.96, 0.97)
+LUSH_TINT = (0.76, 1.18, 0.80)
 
 
 def _base_rows():
@@ -234,7 +235,7 @@ for _name in ACCENT_KINDS:
 # country roads"); "flagstones" and "setts" are cut, dressed stone, drawn as flags and setts in courses: a town's streets (its floor's look,
 # road_surfaces.street_surface(), the recorded street) and a way whose words name cut flags, setts or its builders' great road (data/vocab/road_words.json).
 ROAD_SURFACES = ("unknown", "dirt", "grassy", "paved", "cobbles", "broken", "white_stone", "stony", "gravel", "rutted", "sand", "mud",
-                 "flagstones", "setts", "dwarven_tiles")
+                 "flagstones", "setts", "dwarven_tiles", "dark_setts")
 ROAD_CONDITIONS = ("kept", "worn", "overgrown", "ruined")      # lc-3's `unknown` condition is decided by bake/surface/road_surfaces.py (area, else worn)
 ROAD_SURFACE_SHIFT = 4      # in the region texel's A
 ROAD_SURFACE_MASK = 15
@@ -260,10 +261,11 @@ ROAD_ROWS = {
     "mud": ("mud", (0.92, 0.92, 0.92), 0.4, 0.5, 0.0, 2.6, 1.0, 2, 0.0, 0.0),
     "flagstones": ("flagstones", (0.99, 0.99, 1.0), 0.12, 0.08, 0.0, 3.4, 1.6, 0, 0.0, 0.0),
     "setts": ("cobbles", (0.98, 0.98, 0.99), 0.12, 0.08, 0.0, 1.8, 1.8, 0, 0.0, 0.0),
-    # FEAT.313: the dwarves' street, large squared cut stone, dark grey (the game's floor, CultureFloors / terrain_body.gdshaderinc dwarven_tiles)
+    # FEAT.313: the dwarves' street, large squared cut stone, dark grey (the game's floor, CultureFloors dwarven_tiles)
     "dwarven_tiles": ("flagstones", (0.92, 0.93, 0.96), 0.12, 0.08, 0.0, 3.4, 1.0, 0, 0.0, 0.0),
+    "dark_setts": ("cobbles", (0.98, 0.98, 0.99), 0.12, 0.08, 0.0, 1.8, 1.8, 0, 0.0, 0.0),
 }
-ROAD_PAVED = ("paved", "cobbles", "broken", "white_stone", "flagstones", "setts", "dwarven_tiles")     # a hard edge: no worn verge into the land
+ROAD_PAVED = ("paved", "cobbles", "broken", "white_stone", "flagstones", "setts", "dwarven_tiles", "dark_setts")     # a hard edge: no worn verge into the land
 ROAD_SURFACE_ROWS = [{"name": n, "layer": L[r[0]], "tint": r[1], "edge": r[2], "wander": r[3], "spill": r[4], "scale": r[5], "relief": r[6],
                       "ruts": r[7], "crown": r[8], "gaps": r[9], "paved": 1 if n in ROAD_PAVED else 0}
                      for n, r in ((n, ROAD_ROWS[n]) for n in ROAD_SURFACES)]
@@ -653,6 +655,8 @@ def kind_colour(kind, state="growing", variant=VARIANT_PLAIN, layer=None):
     if variant == VARIANT_CRACKED and la == L["packed_earth"]:
         la = L["cracked_earth"]
         tint = tint * np.asarray(CRACKED_TINT)
+    if variant == VARIANT_WILD and la in (L["grass_wild"], L["heath_moss"]):
+        tint = tint * np.asarray(LUSH_TINT)
     return layer_colour(la) * state_tint(tint, state)
 
 

@@ -19,6 +19,7 @@ creatures_smoke fast
 meshy_looks_smoke fast
 door_leaf_kits_smoke fast
 way_kit_smoke fast
+crest_ground_smoke map
 crowd_smoke fast
 figure_pool_smoke fast
 zone_models_smoke fast
@@ -34,6 +35,8 @@ fornost_crowns_smoke fast
 unknown_house_smoke fast
 house_ways_smoke fast
 closed_bays_smoke fast
+room_skirt_runs_smoke fast
+cave_way_drawn_smoke fast
 painted_arch_smoke fast
 joined_walls_smoke fast
 known_house_smoke fast
@@ -42,20 +45,27 @@ exit_marks_smoke fast
 death_post_smoke fast
 sign_kit_smoke fast
 eye_height_smoke fast
+far_open_water_smoke capture
+far_open_water_smoke@forward_plus capture xvfb --rendering-method forward_plus --rendering-driver vulkan
+land_tone_passes_smoke capture
+land_tone_passes_smoke@forward_plus capture xvfb --rendering-method forward_plus --rendering-driver vulkan
 far_ways_smoke fast
 storeys_below_smoke fast
 floors_smoke fast
 ground_model_fixture_smoke fast
 frame_budget_smoke fast
+cover_trunk_way_smoke fast
 editor_move_layout_smoke fast
 io_queue_smoke fast
 saved_store_smoke fast
+closing_panel_smoke fast
 frame_cache_smoke fast
 frame_state_smoke fast
 window_seen_smoke fast
 geometry_ops_smoke fast
 mapedit_request_smoke fast
 grid_smoke fast
+group_cards_drag_smoke fast
 group_figures_smoke fast
 friends_fight_smoke fast
 friend_guard_smoke fast
@@ -74,6 +84,7 @@ equipment_doll_smoke fast
 inventory_actions_smoke fast
 item_classifier_smoke fast
 job_queue_smoke fast
+fan_out_smoke fast timeout=120
 workers_smoke fast
 key_hints_smoke fast
 found_doors_smoke fast
@@ -95,6 +106,7 @@ presentation_smoke fast
 protocol_smoke fast
 link_frame_size_smoke fast
 render_layers_smoke fast
+rock_held_cut_smoke@forward_plus capture xvfb --rendering-method forward_plus --rendering-driver vulkan
 room_chars_smoke fast
 creature_entrances_smoke fast
 rooster_death_smoke fast
@@ -186,9 +198,11 @@ shader_compile_smoke@forward_plus capture xvfb --rendering-method forward_plus -
 shader_compile_smoke@mobile capture xvfb --rendering-method mobile --rendering-driver vulkan -- --renderer=mobile
 shader_compile_smoke@gl_compatibility capture xvfb --rendering-method gl_compatibility --rendering-driver opengl3 -- --renderer=gl_compatibility
 pipeline_cache_smoke capture
-land_bake_alpha_smoke capture
-land_bake_alpha_smoke@forward_plus capture xvfb --rendering-method forward_plus --rendering-driver vulkan
-land_bake_alpha_smoke@mobile capture xvfb --rendering-method mobile --rendering-driver vulkan
+land_foam_smoke capture
+land_foam_smoke@forward_plus capture xvfb --rendering-method forward_plus --rendering-driver vulkan
+land_foam_smoke@mobile capture xvfb --rendering-method mobile --rendering-driver vulkan
+crystal_facet_smoke capture
+crystal_facet_smoke@forward_plus capture xvfb --rendering-method forward_plus --rendering-driver vulkan
 pipeline_cache_smoke@mobile capture xvfb --rendering-method mobile --rendering-driver vulkan timeout=900
 presentation_smoke@capture capture xvfb --rendering-driver opengl3 -- --capture
 terrain_facts_smoke fast
@@ -197,6 +211,7 @@ overlay_source_smoke fast
 wave5_ux_smoke fast
 hover_card_smoke fast
 item_stats_smoke fast
+item_notes_smoke fast
 action_rules_smoke fast
 script_run_guard_smoke fast
 action_model_smoke fast
@@ -221,6 +236,7 @@ found_family_smoke fast
 found_review_smoke fast
 found_tool_smoke fast
 shader_warmup_smoke fast
+warm_held_smoke map
 tangents_smoke map
 found_stale_smoke fast
 found_equivalence_smoke nightly
@@ -370,8 +386,8 @@ ledge_rock_smoke fast
 lockpick_examine_smoke fast
 log_rent_smoke fast
 log_settings_smoke fast
-native_bands_smoke fast
 occupant_bodies_smoke fast
+player_bodies_smoke fast
 occupant_spots_smoke fast
 offline_avatar_smoke fast
 quiet_looks_smoke fast
@@ -389,6 +405,7 @@ building_fronts_smoke map
 body_scale_smoke map
 # parked 2026-12-09 (the user: "Disable, land", huntbake): lid_fit_checks lays the map out with the bake's LayoutPipeline and draws it with the game's readers: door 18534's leaf reaches into its building's lid; its made-up checks are green; run by name when lids or door leaves change
 buildings_smoke parked
+campfire_smoke fast
 ceilings_smoke map own
 character_sheet_smoke fast
 containers_smoke fast
@@ -449,6 +466,7 @@ roads_smoke map
 room_dossier_smoke map
 room_facts_smoke fast
 room_lamps_smoke map
+room_shade_smoke fast own
 room_mobs_smoke map
 # parked 2026-11-05 (the user): room editor moves, run by name when the editor changes (FEAT.181)
 room_moves_smoke parked
@@ -512,6 +530,7 @@ water_shore_smoke fast
 finds_share_smoke fast
 tree_leaves_smoke fast
 door_words_smoke fast
+door_both_sides_smoke map
 doorways_smoke fast
 arches_smoke fast
 cave_mouths_smoke map
@@ -562,7 +581,7 @@ far_tree_smoke fast
 mouse_look_smoke fast
 label_kinds_smoke fast
 readable_size_smoke fast
-side_dial_smoke fast
+side_dial_smoke map
 instance_walls_on_arrival_smoke fast
 probe_empty_view_smoke fast
 prop_tooltip_pointer_smoke fast
@@ -573,10 +592,14 @@ plant_colour_smoke fast
 side_dressing_wood_smoke fast
 deck_one_walk_smoke fast
 land_way_out_smoke fast
+land_place_smoke fast
+land_place_agree_smoke fast
+land_place_discovery_smoke fast
 arrival_spots_smoke fast
 arrival_off_wells_smoke fast
 prop_place_walls_smoke fast
 gem_leaves_smoke fast
+gem_panel_smoke fast
 house_door_smoke fast
 play_zone_smoke fast
 capture_console_smoke fast
@@ -610,7 +633,7 @@ launcher_graphics_smoke fast
 launcher_http_smoke fast
 user_data_migration_smoke fast
 shell_open_smoke fast
-exact_hand_smoke fast
+exact_hand_smoke map
 way_records_smoke fast
 way_openings_smoke fast
 hand_parity_smoke fast
@@ -676,7 +699,7 @@ finger_curl_smoke@full nightly timeout=1800 -- --all
 figure_stage_smoke fast
 sound_mix_smoke fast
 material_kinds_smoke fast
-warm_kinds_smoke fast
+warm_kinds_smoke map
 warm_counter_smoke fast
 spell_sounds_smoke fast
 cast_stance_smoke fast
@@ -687,7 +710,6 @@ music_fade_smoke fast
 music_player_smoke fast
 bed_player_smoke fast
 wall_kits_parity_smoke fast
-land_bake_levels_smoke fast
 land_rings_smoke fast
 point_sounds_smoke fast
 audio_command_smoke fast
@@ -696,8 +718,6 @@ edge_faces_discovery_smoke fast
 baked_fixture_smoke fast
 system_report_smoke fast
 start_ladder_smoke fast
-land_bake_plan_smoke fast
-land_bake_held_smoke fast
 detail_changed_smoke fast
 bed_stingers_smoke fast
 warm_pick_smoke fast
@@ -715,6 +735,7 @@ wall_fade_cone_smoke fast
 main_thread_writes_smoke fast
 quick_buttons_smoke fast
 quick_places_smoke fast
+tutorial_offers_smoke fast
 input_output_delay_smoke fast
 ui_sounds_smoke fast
 place_bed_smoke fast
@@ -727,7 +748,6 @@ far_ring_smoke fast
 closer_sight_smoke fast
 world_rows_smoke fast
 world_readonly_smoke fast
-ground_field_window_smoke fast
 far_levels_file_smoke fast
 cover_cells_smoke fast
 far_ground_secrets_smoke fast
@@ -739,6 +759,8 @@ tile_store_smoke fast
 window_front_smoke fast
 dressing_rows_smoke fast
 room_tiles_smoke fast
+floor_numbers_smoke fast
+floor_pictures_smoke fast
 transcript_mode_smoke fast
 start_service_window_fit_smoke fast
 lying_items_footing_smoke fast
@@ -778,6 +800,7 @@ roster_view_smoke fast
 road_offsets_parity_smoke fast
 wave4_dialogs_smoke fast
 wave4_text_core_smoke fast
+track_state_smoke fast
 props_unlit_drawn_smoke fast
 rock_door_size_smoke fast
 prop_footprint_smoke fast
@@ -792,6 +815,7 @@ side_kit_lining_smoke fast
 auto_display_smoke fast
 side_door_frame_smoke fast
 found_run_apart_smoke fast
+found_merge_local_smoke fast
 side_chunks_read_smoke map
 side_fill_smoke map
 arrival_hold_smoke fast
@@ -803,11 +827,13 @@ prop_prefabs_smoke fast
 prop_tops_ahead_smoke fast
 side_release_smoke fast
 door_over_zone_smoke fast
+hover_behind_windows_smoke fast
 dome_ceiling_smoke fast
 curtain_wall_seat_smoke fast
 dressing_field_variety_smoke fast
 side_rock_faces_smoke fast
 foot_ground_owned_smoke fast
+house_garden_gate_smoke fast
 storey_rendering_smoke fast
 rock_floor_detail_smoke capture xvfb --rendering-method forward_plus --rendering-driver vulkan
 info_window_smoke fast
@@ -826,6 +852,7 @@ offline_world_smoke fast
 run_report_smoke fast
 transcript_key_smoke fast
 frame_shore_smoke fast
+town_hillside_smoke fast
 house_furniture_smoke fast
 house_roof_detail_smoke fast
 named_trees_smoke map
@@ -840,6 +867,7 @@ plot_house_smoke fast
 village_lids_smoke fast
 lids_ahead_smoke fast
 covered_house_lids_smoke map
+roof_clear_of_upper_rooms_smoke map
 kit_stair_smoke fast
 covered_side_leaf_smoke fast
 ledge_points_smoke fast
@@ -863,12 +891,97 @@ compressed_file_smoke fast
 map_info_glyphs_smoke fast
 fill_facts_wait_smoke fast
 built_floor_smoke fast
+house_approaches_smoke fast
 dry_bridge_floor_smoke fast
 figure_states_smoke fast
 drag_release_smoke fast
 capture_setup_smoke fast
 window_light_smoke map
 body_fade_steps_smoke fast
+house_floor_map_smoke map
+indoor_bridge_ground_smoke fast
+dressing_roofed_keep_out_smoke fast
 client_columns_smoke fast
 quit_pool_smoke fast timeout=120
 frame_wood_smoke map
+way_rules_smoke fast
+cobweb_holds_smoke fast
+top_strip_smoke fast
+face_opening_smoke map
+bridge_air_rules_smoke fast
+cave_formation_loose_smoke fast
+land_array_mips_smoke fast
+land_band_smoke fast
+ring0_snap_parity_smoke capture xvfb --rendering-method gl_compatibility --rendering-driver opengl3
+knob_seat_smoke map
+knob_way_smoke map timeout=900
+side_pieces_refused_smoke fast
+cover_house_floor_smoke map
+foliage_level_smoke fast
+scrub_levels_smoke fast
+heap_return_smoke fast
+profile_knowledge_invalid_smoke fast
+profile_pending_smoke fast
+stones_buried_smoke fast
+ground_entry_smoke fast
+way_models_walk_smoke map
+plan_foot_smoke fast
+roof_walk_smoke fast
+mallorn_city_smoke fast
+tree_deck_set_smoke fast
+window_place_popup_smoke fast
+pk_switch_smoke fast
+core_fault_recovery_smoke fast own
+embedded_connecting_smoke fast own
+websocket_reconnect_smoke fast
+window_guides_smoke fast
+animation_loop_ownership_smoke fast
+audio_loop_ownership_smoke fast
+body_action_lifetime_smoke fast
+saddle_release_smoke fast
+house_door_point_smoke map
+house_marks_smoke map
+cave_faces_wait_smoke fast
+rock_held_cut_smoke capture
+hung_ways_smoke map
+way_room_size_smoke fast
+hung_rock_smoke map
+tree_foliage_smoke fast
+shared_input_smoke fast
+emote_picker_smoke fast
+teleport_look_smoke fast
+great_house_group_smoke fast
+ingrove_walls_smoke fast
+hidden_way_other_room_smoke map timeout=900
+char_create_wizard_smoke fast
+roofless_ceiling_smoke fast own
+unfound_bare_ground_smoke fast
+first_view_trace_smoke fast
+outdoor_ways_rule_smoke fast
+outdoor_ways_smoke fast
+cave_floor_holes_smoke fast
+texture_stream_smoke fast
+log_blank_lines_smoke fast own
+tell_echo_smoke fast
+posture_controls_smoke fast
+comms_window_move_smoke fast
+map_clock_smoke fast
+wood_crowns_smoke fast
+https_dialer_smoke fast
+built_room_readers_smoke fast
+wall_piece_rock_smoke fast
+town_ground_smoke fast
+comms_look_smoke fast
+comms_pin_smoke fast
+dwarven_hall_smoke fast
+way_stands_smoke fast
+set_numbers_smoke fast
+room_steps_smoke fast
+place_card_smoke fast
+platform_oak_smoke fast
+room_rows_smoke fast
+dossier_hidden_ways_smoke map
+player_looks_smoke fast
+changed_rooms_smoke fast
+look_exchange_smoke fast
+wall_look_roof_smoke fast

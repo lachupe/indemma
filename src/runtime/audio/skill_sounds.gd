@@ -2,6 +2,7 @@ class_name SkillSounds
 extends Node
 
 const BASH: String = "skill.bash"
+const TAIL: String = "tail"
 const BASH_DODGED: String = "skill.bash.dodged"
 const BACKSTAB: String = "skill.backstab"
 const RESCUE: String = "skill.rescue"
@@ -29,7 +30,8 @@ func bind(combat: CombatDirector) -> void:
 	if combat == null or combat.feed == null or combat.feed == feed:
 		return
 	feed = combat.feed
-	feed.bash.connect(func(event: Dictionary) -> void: sound(BASH, TypedRead.text(event, "target"), TypedRead.text(event, "actor")))
+	feed.bash.connect(func(event: Dictionary) -> void:
+		sound(bash_event(TypedRead.text(event, "detail")), TypedRead.text(event, "target"), TypedRead.text(event, "actor")))
 	feed.bash_dodged.connect(func(attacker: String, target: String, _event: Dictionary) -> void: sound(BASH_DODGED, attacker, target))
 	feed.backstab.connect(func(event: Dictionary) -> void: sound(BACKSTAB, TypedRead.text(event, "target"), TypedRead.text(event, "actor")))
 	feed.rescue.connect(func(phase: String, rescuer: String, rescued: String, _event: Dictionary) -> void:
@@ -41,6 +43,11 @@ func bind(combat: CombatDirector) -> void:
 		sound(use_event("started", "hide") if phase == "attempt" else "", attacker, target))
 	feed.skill.connect(func(phase: String, who: String, skill_name: String, event: Dictionary) -> void:
 		sound(told_event(phase, skill_name, TypedRead.text(event, "quality")), who, ""))
+
+func bash_event(detail: String) -> String:
+	if detail == TAIL and not sounds.heard_on(MobVoices.special_event(TAIL)).is_empty():
+		return ""
+	return BASH
 
 static func rescue_event(phase: String) -> String:
 	return RESCUE if phase.is_empty() else ""

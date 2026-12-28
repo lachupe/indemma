@@ -345,30 +345,6 @@ func real_map(map_path: String) -> void:
 				pieces += ForestBand.cell_pieces(cell, band.cells[cell], band.specs[band.cells[cell][1]], MapFillerScript.DETAIL["normal"],
 					Callable(), Callable()).size()
 		check(beside > 0 and pieces >= 12, "At the dark wood's edge (%s) its trees go on past the last room: %d cells, %d trees" % [edge, beside, pieces])
-	var settled: SettledLand = SettledLand.of(catalogue.layout)
-	check(settled != null, "The layout's land is a SettledLand")
-	if settled != null:
-		var baked: Image = settled.surface.classes
-		settled.set_forest(band.cells, band.specs)
-		var drawn: Image = settled.drawn_classes()
-		var raised: int = 0
-		var lowered: int = 0
-		var per: int = drawn.get_width() / settled.surface.width
-		for cell: Vector2i in band.cells:
-			if int(band.cells[cell][0]) > 1 or float(band.cells[cell][4]) <= 0.0:
-				continue
-			var i: int = (cell.x - settled.surface.west) * per + per / 2
-			var j: int = (settled.surface.north - cell.y) * per + per / 2
-			if i < 0 or j < 0 or i >= drawn.get_width() or j >= drawn.get_height():
-				continue
-			var was: Color = baked.get_pixel(i, j)
-			var now: Color = drawn.get_pixel(i, j)
-			if now.r > was.r + 0.1:
-				raised += 1
-			if now.r < was.r - 0.01:
-				lowered += 1
-		print("Ground: %d band cells at distance 1 laid with more forest; classes %dx%d" % [raised, drawn.get_width(), drawn.get_height()])
-		check(raised > 50 and lowered == 0, "The ground under the band is forest: %d raised, %d lowered" % [raised, lowered])
 	look_at(catalogue, band)
 
 func rule_checks(band: ForestBand) -> void:

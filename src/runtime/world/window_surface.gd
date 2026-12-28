@@ -7,6 +7,7 @@ extends Node3D
 var catalogue: MapCatalogue
 var views: Dictionary[String, MapRoomView] = {}
 var origin := Vector3i.ZERO
+var plans := RoomPlans.new()
 ## The frame whose rooms the window draws: the world, or the local space the body is in. See
 ## MapLayout and docs/current/map-layout.md, "Frames and local spaces".
 var active_frame: StringName = MapLayout.WORLD

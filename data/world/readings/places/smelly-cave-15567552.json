@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "smelly-cave-15567552",
  "space": "space:smelly-cave-2",
- "bundle_hash": "8ef9dcb9213a",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
  "summary": "A stinking den hung with furs under a large ridge, and behind a hidden hide on its north wall something quite different: a ruined vaulted hall with murals, now the home of giants, and north of it a sanctum carved like a forest of rock with a marble fountain. The walker goes from a beast's den into what is left of fine old stonework.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "context",
-   "quote": "terrain:CAVERN"
+   "quote": "terrain:CAVERN",
+   "text_hash": "855d18048c05"
   },
   {
    "key": "mume:2846845",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The high arched vaulting still remains"
+   "quote": "The high arched vaulting still remains",
+   "text_hash": "fa80f6f78228"
   },
   {
    "key": "mume:4312881",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "the stone has been carved and manipulated"
+   "quote": "the stone has been carved and manipulated",
+   "text_hash": "f715008b5b15"
   }
  ],
  "ways": [],

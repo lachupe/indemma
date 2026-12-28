@@ -10,7 +10,7 @@ terrain_sky() mirrors SkyRule.terrain_sky() (the found run asks it, found_tool.g
 """
 import os
 
-from bake.shared import found_layer, keys
+from bake.shared import code_ran, found_layer, keys, map_seed
 from bake.inputs.spaces import found_part
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -53,19 +53,35 @@ class Skies:
         self.keys, self.terrains, self.skies = keys_by_id, terrains, skies
 
     @classmethod
-    def for_map(cls, mm, found_path=FOUND, source_hash=""):
+    def for_map(cls, mm, found_path=FOUND):
         return cls(keys.overlay_keys(mm), {i: room.get("terrain", "") for i, room in mm.items()}, recorded(found_path))
 
     def of(self, i, terrain=None):
         return sky_of(self.keys.get(i, ""), self.terrains.get(i, "") if terrain is None else terrain, self.skies)
 
 
-def stamp(mm, found_path=FOUND, source_hash=""):
-    """Writes each room's sky into `mm` (room['sky']), once after the map is read (a tool's main, after rr.load())."""
-    skies = Skies.for_map(mm, found_path, source_hash)
-    for i, room in mm.items():
-        room["sky"] = skies.of(i)
-    return mm
+def _path_stamp(path):
+    try:
+        st = os.stat(path)
+        return (st.st_mtime_ns, st.st_size)
+    except OSError:
+        return None
+
+
+@code_ran.memo(4, key=lambda seed, found_path, _stamp: (id(seed), os.path.realpath(found_path), _stamp))
+def _skies_for_seed(seed, found_path, _stamp):
+    from bake.inputs import room_reading as rr
+    return Skies.for_map(rr._load_of_seed(seed), found_path)
+
+
+def skies_for_map(map_path, found_path=FOUND):
+    return _skies_for_seed(map_seed.read_cached(map_path), found_path, _path_stamp(found_path))
+
+
+def stamp(mm, found_path=FOUND):
+    """Returns a shallow copy of `mm` with each room's sky set (room['sky']), without mutating `mm`."""
+    skies = Skies.for_map(mm, found_path)
+    return {i: dict(room, sky=skies.of(i)) for i, room in mm.items()}
 
 
 def of_room(room):

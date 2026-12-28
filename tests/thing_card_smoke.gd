@@ -102,6 +102,20 @@ func figure_point(id: int) -> Vector2:
 	var view: EntityView = app.occupants.view_of(id)
 	return app.get_viewport().get_camera_3d().unproject_position(view.global_position + Vector3(0.0, 1.0, 0.0))
 
+func own_point() -> Vector2:
+	var camera: Camera3D = app.get_viewport().get_camera_3d()
+	var found: PackedStringArray = []
+	for tenth: int in range(1, 19):
+		for aside: float in [0.0, -12.0, 12.0]:
+			var at: Vector2 = camera.unproject_position(app.actor.global_position + Vector3(0.0, tenth * 0.1, 0.0)) + Vector2(aside, 0.0)
+			var context: Dictionary = {}
+			var kind: String = app.commands.object_at(at, false, context)
+			if kind == CommandRunner.OWN_FIGURE:
+				return at
+			found.append("%s %s %s" % [at.round(), kind, context.get("figure", "")])
+	check(false, "some point of the player's own figure is free to click (shown %s): %s" % [app.actor.is_visible_in_tree(), found])
+	return Vector2(-1.0, -1.0)
+
 ## Waits, by the clock (10 s at the most, then the test fails), until none of `ids` has moved for ten frames.
 func figures_still(ids: Array[int], what: String) -> void:
 	var state: Dictionary = {"at": [], "still": 0}
@@ -257,6 +271,12 @@ func verb_of(verbs: Array[Dictionary], id: StringName) -> Dictionary:
 			return one
 	return {}
 
+func read_buttons(own: OwnCard) -> PackedStringArray:
+	var words: PackedStringArray = []
+	for button: Button in own.buttons:
+		words.append(button.text)
+	return words
+
 func run() -> void:
 	lists_alone()
 	await in_the_game()
@@ -265,7 +285,7 @@ func run() -> void:
 func lists_alone() -> void:
 	var none: Array[Dictionary] = []
 	var orc: Array[Dictionary] = SubjectVerbs.figure({"name": "a big orc", "type": "npc"}, "2.orc", none, "", "")
-	check(read(orc) == PackedStringArray(["Examine", "Ask", "Say", "Group"]) + MARKS, "a creature: Examine, Ask, Say, Group, then the marks: %s" % [read(orc)])
+	check(read(orc) == PackedStringArray(["Examine", "Ask", "Say", "Nod", "Group", "Track"]) + MARKS, "a creature: Examine, Ask, Say, Nod, Group, Track, then the marks: %s" % [read(orc)])
 	check(not "Hit" in read(orc) and not "Assist" in read(orc) and not "Look" in read(orc), "no Hit, no Assist and no Look on a card")
 	var examine: Dictionary = verb_of(orc, &"examine")
 	check(examine["kind"] == SubjectVerbs.SEND and examine["command"] == "examine 2.orc" and examine["action"] == &"look" and examine["hint"] == "examine 2.orc",
@@ -280,40 +300,60 @@ func lists_alone() -> void:
 	var nameless_mob: Array[Dictionary] = SubjectVerbs.figure({"name": "a big orc", "type": "npc"}, "", none, "", "")
 	check(not bool(verb_of(nameless_mob, &"group")["enabled"]) and verb_of(nameless_mob, &"group")["hint"] == SubjectVerbs.NO_WORD,
 		"Group is disabled with NO_WORD when no target is known")
+	check(verb_of(orc, &"track")["kind"] == SubjectVerbs.SEND and verb_of(orc, &"track")["command"] == "track orc" and verb_of(orc, &"track")["action"] == &"track"
+		and bool(verb_of(orc, &"track")["enabled"]),
+		"Track on 2.orc sends `track orc`, asked of the model as track: %s" % [verb_of(orc, &"track")])
 	check(verb_of(orc, &"mark.friend")["kind"] == SubjectVerbs.MARK and verb_of(orc, &"mark.friend")["mark"] == FriendRules.FRIEND
 		and verb_of(orc, &"mark.anger")["mark"] == FriendRules.ANGER and verb_of(orc, &"mark.clear")["mark"] == SubjectVerbs.CLEAR
 		and verb_of(orc, &"mark.friend")["command"] == "", "the marks carry their word and no command")
 	var keeper: Array[Dictionary] = SubjectVerbs.figure({"name": "Barliman Butterbur", "type": "npc"}, "butterbur", none, "", "anger")
-	check(read(keeper) == PackedStringArray(["Examine", "Ask", "Say", "Group", "Mark as friend", "Do not anger", "Not a friend"]),
+	check(read(keeper) == PackedStringArray(["Examine", "Ask", "Say", "Nod", "Group", "Track", "Mark as friend", "Do not anger", "Not a friend"]),
 		"a keeper with no role's verbs handed in has a creature's list; one the rules speak for can be overruled: %s" % [read(keeper)])
 	var state := FollowersState.new()
 	var stranger: Array[Dictionary] = SubjectVerbs.figure({"name": "Boromir", "type": "ally"}, "boromir", state.bond_offers("Boromir", false), "", "")
-	check(read(stranger) == PackedStringArray(["Examine", "Tell", "Say", "Follow Boromir", "Stop following", "Group"]) + MARKS,
-		"a player: Examine, Tell, Say, Follow, Stop following, Group, then the marks: %s" % [read(stranger)])
+	check(read(stranger) == PackedStringArray(["Examine", "Tell", "Whois", "Say", "Nod", "Follow Boromir", "Stop following", "Group", "Track"]) + MARKS,
+		"a player: Examine, Tell, Whois, Say, Nod, Follow, Stop following, Group, then the marks: %s" % [read(stranger)])
 	check(verb_of(stranger, &"tell")["command"] == "tell Boromir " and verb_of(stranger, &"tell")["kind"] == SubjectVerbs.LINE
 		and verb_of(stranger, &"examine")["command"] == "examine boromir" and verb_of(stranger, &"ask").is_empty(),
 		"Tell is for the command line, `tell Boromir `; a player is examined by his name and has no Ask")
 	check(verb_of(stranger, &"follow")["command"] == "follow boromir" and verb_of(stranger, &"follow")["action"] == &"follow"
 		and verb_of(stranger, &"follow")["kind"] == SubjectVerbs.SEND and verb_of(stranger, &"follow").has("offer"),
 		"Follow sends the offer's own command, asked of the model as a follow")
+	check(verb_of(stranger, &"whois")["command"] == "whois Boromir" and verb_of(orc, &"whois").is_empty(), "Whois asks about a player by name, never a creature")
+	var hidden: Array[Dictionary] = SubjectVerbs.figure({"name": "*an Elf*", "type": "enemy"}, "elf", none, "", "")
+	check(verb_of(hidden, &"whois").is_empty(), "a player whose name is not known has no Whois: %s" % [read(hidden)])
 	var player_group: Dictionary = verb_of(stranger, &"group")
 	check(player_group["kind"] == SubjectVerbs.SEND and player_group["command"] == "group boromir" and player_group["action"] == &"group"
 		and player_group["hint"] == "group boromir" and bool(player_group["enabled"]),
 		"Group on a player sends `group boromir`, asked of the model as group: %s" % [player_group])
 	var member: Array[Dictionary] = SubjectVerbs.figure({"name": "Gandalf", "type": "ally"}, "gandalf", state.bond_offers("Gandalf", true), "", "friend")
-	check(read(member) == PackedStringArray(["Examine", "Tell", "Say", "Follow Gandalf", "Stop following", "Protect Gandalf", "Group", "Mark as friend",
-		"Do not anger", "Not a friend"]), "a member of the group has Protect and Group too: %s" % [read(member)])
+	check(read(member) == PackedStringArray(["Examine", "Tell", "Whois", "Say", "Nod", "Follow Gandalf", "Stop following", "Protect Gandalf", "Group", "Track", "Mark as friend",
+		"Do not anger", "Not a friend"]), "a member of the group has Protect, Group and Track too: %s" % [read(member)])
 	check(verb_of(member, &"protect")["command"] == "protect gandalf" and verb_of(member, &"protect")["action"] == &"protect",
 		"Protect sends `protect gandalf`, asked of the model as a protect")
+	check(verb_of(member, &"abandon").is_empty(), "a player who does not follow has no Abandon")
+	var bonds := FollowersState.new()
+	bonds.take_bonds({"players": ["Gandalf"]})
+	var trailing: Array[Dictionary] = SubjectVerbs.figure({"name": "Gandalf", "type": "ally"}, "gandalf", bonds.bond_offers("Gandalf", true), "", "")
+	var drop: Dictionary = verb_of(trailing, &"abandon")
+	check(drop.get("text", "") == "Abandon Gandalf" and drop.get("command", "") == "drop gandalf" and drop.get("action", &"") == &"abandon"
+		and drop.has("offer") and verb_of(SubjectVerbs.figure({"name": "Boromir", "type": "ally"}, "boromir", bonds.bond_offers("Boromir", true), "", ""), &"abandon").is_empty(),
+		"a player who follows has Abandon, `drop gandalf`, never asked as an item drop; Boromir does not: %s" % [drop])
+	check(bonds.waiting(FollowersState.ABANDON, "Gandalf") == false, "no wait before it is asked")
+	bonds.asked(FollowersState.ABANDON, "Gandalf")
+	check(bonds.waiting(FollowersState.ABANDON, "Gandalf"), "asked, it waits")
+	bonds.take_bonds({"players": []})
+	check(not bonds.waiting(FollowersState.ABANDON, "Gandalf") and bonds.bond_offers("Gandalf", true).size() == 2,
+		"its wait ends when the name leaves the players: %s" % [bonds.bond_offers("Gandalf", true).size()])
 	var marked: Array[Dictionary] = SubjectVerbs.figure({"name": "a big orc", "type": "npc"}, "orc", none, FriendRules.FRIEND, "")
-	check(read(marked).slice(4) == PackedStringArray(["(Mark as friend)", "Do not anger", "Clear mark"]),
+	check(read(marked).slice(-MARKS.size()) == PackedStringArray(["(Mark as friend)", "Do not anger", "Clear mark"]),
 		"the mark in force is off, and Clear mark takes it away: %s" % [read(marked)])
 	var watched: Array[Dictionary] = SubjectVerbs.figure({"name": "Gandalf", "type": "ally"}, "gandalf", state.bond_offers("Gandalf", true), "", "")
 	watched = SubjectVerbs.figure({"name": "Gandalf", "type": "ally"}, "gandalf", state.bond_offers("Gandalf", true), "", "", false)
-	check(read(watched) == PackedStringArray(["(Examine)", "(Tell)", "(Say)", "(Follow Gandalf)", "(Stop following)", "(Protect Gandalf)", "(Group)"]) + MARKS,
+	check(read(watched) == PackedStringArray(["(Examine)", "(Tell)", "(Whois)", "(Say)", "(Nod)", "(Follow Gandalf)", "(Stop following)", "(Protect Gandalf)", "(Group)", "(Track)"]) + MARKS,
 		"while this client observes, everything that sends or types is off; the marks stay: %s" % [read(watched)])
 	var parts: Array = SubjectVerbs.parted(member)
-	check(read(parts[0]) == read(member).slice(0, 7) and read(parts[1]) == read(member).slice(7), "the marks are the list's second part")
+	check(read(parts[0]) == read(member).slice(0, -MARKS.size()) and read(parts[1]) == read(member).slice(-MARKS.size()), "the marks are the list's second part")
 	# Things.
 	var classifier: RefCounted = SessionReaders.new().classifier()
 	var sword: Array[Dictionary] = SubjectVerbs.thing("sword")
@@ -474,7 +514,7 @@ func in_the_game() -> void:
 	check(app.combat.targets.shown == ORC2 and card.up() and card.kind == ThingCard.FIGURE and card.key == ORC2 and card.visible and people.picked == ORC2,
 		"a click on a figure in the scene picks it and opens its card: %s" % [changes])
 	check(link.sent.is_empty(), "opening a card sends nothing: %s" % [link.sent])
-	var orc_words: PackedStringArray = PackedStringArray(["Examine", "Ask", "Say", "Group"]) + MARKS
+	var orc_words: PackedStringArray = PackedStringArray(["Examine", "Ask", "Say", "Nod", "Follow Big orc", "Group", "Track"]) + MARKS
 	check(card.text().split("\n").slice(0, 2) == PackedStringArray(["A big orc", "Resting"]) and card.text().ends_with("A big orc is resting here.")
 		and read(card.verbs) == orc_words,
 		"it reads as the hover card does, MUME's sentence last, and has the creature's verbs: %s | %s" % [card.text().replace("\n", " / "), read(card.verbs)])
@@ -496,11 +536,15 @@ func in_the_game() -> void:
 	var rows: Array = []
 	for index: int in range(card.buttons.size()):
 		rows.append(roundi(card.buttons[index].get_global_rect().position.y))
-	check(rows[0] == rows[1] and rows[1] == rows[2] and rows[2] == rows[3] and rows[4] > rows[3] and rows[4] == rows[5] and rows[5] == rows[6],
+	var verb_rows: Array = rows.slice(0, rows.size() - MARKS.size())
+	var mark_rows: Array = rows.slice(verb_rows.size())
+	var flowed: Array = verb_rows.duplicate()
+	flowed.sort()
+	check(verb_rows == flowed and verb_rows[0] == verb_rows[1] and mark_rows.min() == mark_rows.max() and mark_rows[0] > verb_rows[-1],
 		"Examine first in a row with the other verbs, no row forced for it (FIX.776 T1), the marks in a row under them: %s" % [rows])
 	check(card.lead_verb() == -1 and card.button_of(&"examine").get_meta(HudStyle.ROLE, &"") != &"primary",
 		"a card whose first verb is Examine lights none")
-	check(card.buttons[4].get_theme_color("font_color") == HudStyle.ink(null, ThingCard.MARK_TOKEN) and card.buttons[0].get_theme_color("font_color") == HudStyle.ink(null, &"text"),
+	check(card.buttons[verb_rows.size()].get_theme_color("font_color") == HudStyle.ink(null, ThingCard.MARK_TOKEN) and card.buttons[0].get_theme_color("font_color") == HudStyle.ink(null, &"text"),
 		"and the marks' row is the dimmer")
 	var taken: Rect2 = card.card.get_global_rect()
 	var subject: Rect2 = card.subject_rect()
@@ -585,6 +629,7 @@ func in_the_game() -> void:
 	check(friends.mark_of("a big orc") == FriendRules.FRIEND and link.sent.is_empty() and card.up(), "Mark as friend marks, and sends nothing")
 	check(card.button_of(&"mark.friend").disabled and not card.button_of(&"mark.clear").disabled and card.button_of(&"mark.clear").text == "Clear mark",
 		"the card shows it at once: the mark in force is off, Clear mark is on")
+	check("Friend (your mark): an attack by button or key takes a second press" in card.text(), "and says in words what the mark does: %s" % card.text().replace("\n", " / "))
 	check(menu_at(orc_at, "big orc") == read(card.verbs), "and the menu follows: %s" % [menu_words("big orc")])
 	link.sent.clear()
 	press_dialog("Clear mark")
@@ -607,7 +652,7 @@ func in_the_game() -> void:
 	await settle(2)
 	check(console.input.text == "say " and console.is_typing() and link.sent.is_empty(), "Say puts `say ` there: \"%s\"" % console.input.text)
 	await click_at(row_point(people, KEEPER))
-	check(card.up() and card.key == KEEPER and read(card.verbs).slice(0, 5) == PackedStringArray(["(Rent)", "Examine", "Ask", "Say", "Group"]) and card.verbs.size() == 8
+	check(card.up() and card.key == KEEPER and read(card.verbs).slice(0, 5) == PackedStringArray(["(Rent)", "Examine", "Ask", "Say", "Nod"]) and read(card.verbs)[5].begins_with("Follow Barliman") and read(card.verbs)[6] == "Group" and read(card.verbs)[7] == "Track" and card.verbs.size() == 11
 		and "Barliman Butterbur" in card.text() and link.sent.is_empty(),
 		"a keeper has a creature's card with his role's verb first (off: this MMapper never said it trades; tests/keeper_card_smoke.gd has the rest): %s" % [read(card.verbs)])
 	check(menu_at(figure_point(KEEPER), "Barliman Butterbur") == read(card.verbs), "and the menu on him the same: %s" % [menu_words("Barliman Butterbur")])
@@ -618,7 +663,7 @@ func in_the_game() -> void:
 
 	await click_at(row_point(people, BOROMIR))
 	var boromir: PackedStringArray = read(card.verbs)
-	check(card.key == BOROMIR and boromir.slice(0, 4) == PackedStringArray(["Examine", "Tell", "Say", "Follow Boromir"]) and "Group" in boromir and not "Protect Boromir" in boromir
+	check(card.key == BOROMIR and boromir.slice(0, 6) == PackedStringArray(["Examine", "Tell", "Whois", "Say", "Nod", "Follow Boromir"]) and "Group" in boromir and not "Protect Boromir" in boromir
 		and "Player, an ally" in card.text() and "Boromir, son of Denethor, is standing here." in card.text(),
 		"a player who is not in the group: Examine, Tell, Say, Follow, Group, the marks: %s | %s" % [boromir, card.text().replace("\n", " / ")])
 	var at_boromir: Vector2 = figure_point(BOROMIR)
@@ -655,6 +700,9 @@ func in_the_game() -> void:
 	await settle(2)
 	card.step(ThingCard.REFRESH_SECONDS + 0.01)
 	check(card.up() and card.button_of(&"protect").disabled, "and the card's Protect waits for MUME's word meanwhile, as the menu's does")
+	link.sent.clear()
+	card.button_of(&"nod").pressed.emit()
+	check(link.sent == ["nod gandalf"], "the card's Nod sends `nod gandalf`: %s" % [link.sent])
 	link.sent.clear()
 	card.button_of(&"follow").pressed.emit()
 	check(link.sent == ["follow gandalf"] and link.sent[0] == str(hud.group.figure_offers(GANDALF)[0]["command"]) and actions._last_press.get("action") == &"follow",
@@ -770,6 +818,8 @@ func in_the_game() -> void:
 	app.input_controller._aiming = true
 	await click_at(row_point(people, ORC))
 	check(not card.up() and app.combat.targets.shown == ORC, "with Space held, none either")
+	await click_at(own_point())
+	check(not app.own_card.up(), "nor the player's own card at a click on the own figure")
 	app.input_controller._aiming = false
 	await click_at(row_point(people, ORC2))
 	check(card.up(), "let go, a click opens one")
@@ -790,6 +840,46 @@ func in_the_game() -> void:
 	app.camera_controller.look.set_looking(false)
 	app.camera_controller.set_first_person(false)
 	await settle(90)
+
+	var own_card: OwnCard = app.own_card
+	link.feed([ProtocolFrames.char_vitals({"position": "standing"})])
+	await settle(3)
+	var own_at: Vector2 = own_point()
+	link.sent.clear()
+	app.commands.own_card.press(own_at)
+	own_card.release(own_at + Vector2(40.0, 0.0))
+	check(not own_card.up(), "a drag that begins on the own figure opens no card")
+	await click_at(own_at)
+	check(own_card.up() and not card.up() and read_buttons(own_card) == PackedStringArray(["Sleep", "Rest"]) and link.sent.is_empty(),
+		"a left click on the own figure opens the own card, standing: Sleep and Rest, nothing sent: %s" % [read_buttons(own_card)])
+	check(own_card.card.get_global_rect().intersects(card.player_rect()) == false, "the own card stands beside the player's figure")
+	link.feed([ProtocolFrames.char_vitals({"position": "resting"})])
+	await settle(30)
+	check(own_card.up() and read_buttons(own_card) == PackedStringArray(["Sleep", "Stand"]), "resting, the buttons change while it is up: %s" % [read_buttons(own_card)])
+	link.feed([ProtocolFrames.char_vitals({"position": "sleeping"})])
+	await settle(30)
+	check(own_card.up() and read_buttons(own_card) == PackedStringArray(["Wake", "Stand"]), "asleep: Wake and Stand: %s" % [read_buttons(own_card)])
+	link.sent.clear()
+	own_card.button_of("Stand").pressed.emit()
+	await settle(3)
+	check(link.sent == ["wake", "stand"], "Stand from sleep sends wake, then stand: %s" % [link.sent])
+	link.feed([ProtocolFrames.char_vitals({"position": "standing"})])
+	await settle(30)
+	link.sent.clear()
+	own_card.button_of("Rest").pressed.emit()
+	await settle(3)
+	check(link.sent == ["rest"], "Rest sends rest: %s" % [link.sent])
+	await click_at(own_at)
+	check(not own_card.up(), "a second click on the own figure puts it away")
+	await click_at(own_at)
+	check(own_card.up(), "and another opens it")
+	await key(KEY_ESCAPE, true)
+	await key(KEY_ESCAPE, false)
+	check(not own_card.up(), "Escape puts it away")
+	await click_at(own_at)
+	await click_at(figure_point(ORC2))
+	check(not own_card.up() and card.up() and card.key == ORC2, "a click on another figure closes it and opens that one's card")
+	card.close()
 
 	# -- A fight --
 	await click_at(row_point(people, ORC2))
@@ -848,6 +938,8 @@ func in_the_game() -> void:
 	link.sent.clear()
 	link.feed([[Protocol.ROOM_CHARS_UPDATE, {"id": ORC, "fighting": null, "position": "standing"}]])
 	link.feed([ProtocolFrames.char_vitals({"opponent": "", "position": "standing"})])
+	link.feed([[Protocol.MMAPPER_ROOM_SOCIAL, {"actor": "a big orc", "social": "beckon", "form": "you", "target": "you"}]])
+	check(app.hud.group.followers.beckoned_by == "a big orc", "MMapper's beckon at the player reaches the follow state: \"%s\"" % app.hud.group.followers.beckoned_by)
 	await settle(120)
 
 	# -- Observing: everything that sends or types is off --

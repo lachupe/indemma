@@ -2,13 +2,13 @@ class_name LayoutPlacement
 extends RefCounted
 
 
-static func place_spaces(layout: MapLayout) -> void:
+static func place_spaces(layout: MapLayout, sky: SkyRule) -> void:
 	layout.frames.order = placing_order(layout)
 	layout.fit_answers.clear()
 	for id: StringName in layout.frames.order:
 		var record: Dictionary = layout.frames.spaces[id]
 		describe(layout, record)
-		place(layout, record)
+		place(layout, record, sky)
 		legend_placed(record)
 		legend_garden(layout, record)
 		take_kind(record, str(record.get("display", "")))
@@ -112,6 +112,12 @@ static func hand_footprint(stated: Dictionary, found: Dictionary) -> Dictionary:
 		result["facing"] = float(stated["facing"])
 	result["by_hand"] = not stated.is_empty()
 	return result
+
+static func over_open_ground(layout: MapLayout, frame: StringName, cell: Vector3i, sky: SkyRule) -> bool:
+	for room: String in layout.taken_by(RectIndex.cell_rect(cell), frame, cell.z - 1):
+		if sky.look_sky(room) == SkyRule.OPEN:
+			return true
+	return false
 
 static func face_taken(layout: MapLayout, front_room: String, side: int, at: Vector2, size: Vector2, round_middle: bool) -> bool:
 	if side < 0 or size.x <= 0.0 or size.y <= 0.0:
@@ -657,7 +663,7 @@ static func most_common(counts: Dictionary) -> String:
 			most = int(counts[key])
 	return best
 
-static func place(layout: MapLayout, record: Dictionary) -> void:
+static func place(layout: MapLayout, record: Dictionary, sky: SkyRule) -> void:
 	var entry: Dictionary = record["entry"]
 	var front: Dictionary = layout.front_way(record["id"])
 	var front_room: String = str(front["room"])
@@ -776,7 +782,9 @@ static func place(layout: MapLayout, record: Dictionary) -> void:
 		var house: Vector2 = Vector2(normal.x, normal.y) * (Grid.SIZE * (0.5 + LEGEND_HOUSE * 0.5))
 		var house_size: Vector2 = Vector2.ONE * (Grid.SIZE * LEGEND_HOUSE)
 		var in_miniature: bool = parent != MapLayout.WORLD and str((layout.frames.spaces.get(parent, {}) as Dictionary).get("display", "")) == "miniature"
-		if reach[0] >= 1 and not in_miniature and not bool(stated["by_hand"]) and not face_taken(layout, front_room, side, house, house_size, false):
+		if reach[0] >= 1 and not in_miniature and not bool(stated["by_hand"]) \
+				and not face_taken(layout, front_room, side, house, house_size, false) \
+				and not over_open_ground(layout, parent, front_cell + normal, sky):
 			at = house
 			size = house_size
 			by = "house"
@@ -830,19 +838,28 @@ static func place(layout: MapLayout, record: Dictionary) -> void:
 				and tried_in_world(record):
 			record["display"] = "portal"
 			record["display_by"] = "a cave" if cave(record) else "not on its own cells"
-		if by == "fit" and str(record["display_by"]) in ["a delving", "behind a door", "a cave", "not on its own cells"] and best.size() == 3:
-			var deep_cells: int = mini(best[2], RuleSettings.of(layout).model_cells)
-			var right: int = mini(best[1], RuleSettings.of(layout).model_cells - 1)
-			var left: int = mini(best[0], RuleSettings.of(layout).model_cells - 1 - right)
-			var middle: Vector2 = Vector2(normal.x, normal.y) * (1.0 + deep_cells) / 2.0 + Vector2(tangent.x, tangent.y) * (right - left) / 2.0
-			at = middle * Grid.SIZE
-			var across_units: float = (left + right + 1) * Grid.SIZE
-			var deep_units: float = deep_cells * Grid.SIZE
-			size = Vector2(across_units, deep_units) if normal.x == 0 else Vector2(deep_units, across_units)
-			record["footprint_by"] = "fit, cut to a model's"
 		if shown == OVER_STOREYS and record["display"] == "miniature" and str(record["display_by"]) in ["fit", "a small building"]:
 			record["display"] = "portal"
 			record["display_by"] = OVER_STOREYS
+	var cut: bool = str(record["display_by"]) in ["a delving", "behind a door", "a cave", "not on its own cells"]
+	var centred: bool = record["display"] == "portal" and str(record["icon"]) in SettleRead.SETTLED_ICONS
+	if by == "fit" and (cut or centred) and best.size() == 3:
+		var left: int = best[0]
+		var right: int = best[1]
+		var deep_cells: int = best[2]
+		if cut:
+			deep_cells = mini(deep_cells, RuleSettings.of(layout).model_cells)
+			right = mini(right, RuleSettings.of(layout).model_cells - 1)
+			left = mini(left, RuleSettings.of(layout).model_cells - 1 - right)
+		if centred:
+			left = mini(left, right)
+			right = left
+		var middle: Vector2 = Vector2(normal.x, normal.y) * (1.0 + deep_cells) / 2.0 + Vector2(tangent.x, tangent.y) * (right - left) / 2.0
+		at = middle * Grid.SIZE
+		var across_units: float = (left + right + 1) * Grid.SIZE
+		var deep_units: float = deep_cells * Grid.SIZE
+		size = Vector2(across_units, deep_units) if normal.x == 0 else Vector2(deep_units, across_units)
+		record["footprint_by"] = "fit, cut to a model's" if cut else by
 	var stated_turn: bool = fit.has("facing")
 	if record["display"] == "miniature" and posmod(roundi(rotation / 90.0), 4) != 0 and not stated_turn and not entry.has("scale"):
 		var flat: float = minf(minf(size.x / Grid.SIZE / span.x, size.y / Grid.SIZE / span.y), 1.0)

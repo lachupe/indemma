@@ -29,7 +29,7 @@ tools/place_reading.py and tools/model_writeup.py):
                     prominence table's "Top 20 that still need work" (section 2b), each as `row:NAME`; a name no row resolves to a
                     space or rooms is printed and left out.
   submit RUN        sends the run through tools/claude_batch.py (without --yes only prints what it would cost). One model and
-                    effort a run (prepare --model, --effort: claude-opus-5-5 at high, as the readings). --review asks for a
+                    effort a run (prepare --model, --effort: claude-opus-5-6 at high, as the readings). --review asks for a
                     second pass on --review-model (claude-fable-5-2, high) that reviews each study and returns its verdict and the
                     corrected prompt and spec (data/gem_studies/review_prompt.md); it is sent by `wait` once the studies are in
                     (RUN/review/, its own run folder). --wait waits at once.
@@ -93,7 +93,7 @@ from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one
 APRON = 0.5                 # metres each side
 FILL_MIN = 0.9              # the footprint's least share of the bed's room, per axis (rule 7)
 FILL_MAX = 1.02
-MODEL = 'claude-opus-5-5'
+MODEL = 'claude-opus-5-6'
 EFFORT = 'high'
 REVIEW_MODEL = 'claude-fable-5-2'
 MAX_TOKENS = 64000

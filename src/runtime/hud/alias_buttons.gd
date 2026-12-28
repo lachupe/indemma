@@ -226,6 +226,7 @@ func own_layer() -> InputProfile:
 	if engine.character.buttons.is_empty() and not engine.core.buttons.is_empty():
 		engine.character.buttons = engine.core.buttons.duplicate()
 		engine.character.button_icons = engine.core.button_icons.duplicate()
+		engine.character.button_slots = engine.core.button_slots.duplicate()
 		if moved.is_valid():
 			moved.call(engine.character)
 	return engine.character

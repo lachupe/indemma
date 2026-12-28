@@ -2,7 +2,7 @@
 //   node --test test/*.test.js
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import worker, { MAX_BATCH, MAX_PICTURE } from "../src/index.js";
+import worker, { MAX_BATCH, MAX_LOOKS, MAX_PICTURE } from "../src/index.js";
 import { LocalD1 } from "./d1_sqlite.js";
 import { MemoryR2 } from "./r2_memory.js";
 
@@ -88,14 +88,14 @@ test("an update needs a known store, a key of 1-512 characters and an object ent
   const env = freshEnv();
   const token = await register(env);
   const bad = (payload) => ({ ...update("x"), payload });
-  const good = update("fine");
-  const records = [bad({ store: "rooms", key: "k", entry: {} }), bad({ store: "items", key: "", entry: {} }),
+  const good = { ...update("fine"), payload: { store: "rooms", key: "mume:1", entry: { name: "A Burnt Yard" } } };
+  const records = [bad({ store: "places", key: "k", entry: {} }), bad({ store: "items", key: "", entry: {} }),
     bad({ store: "items", key: "k".repeat(513), entry: {} }), bad({ store: "exits", key: "mume:1", entry: [] }),
     bad({ store: "exits", key: "mume:1" }), { ...update("x"), kind: "examine" }, good];
   const result = await call(env, "POST", "/v1/records", { body: { records }, token });
   assert.deepEqual(result.body.accepted, [good.id]);
   assert.deepEqual(result.body.rejected.map((r) => r.reason), [
-    "an update's store must be items, exits or mobs", "an update's key must be a string of 1-512 characters",
+    "an update's store must be items, exits, mobs or rooms", "an update's key must be a string of 1-512 characters",
     "an update's key must be a string of 1-512 characters", "an update's entry must be an object",
     "an update's entry must be an object", "unknown kind"]);
 });
@@ -364,4 +364,184 @@ test("a full batch of updates asks D1 about taken updates once, not once a recor
   const result = await call(env, "POST", "/v1/records", { body: { records }, token });
   assert.equal(result.body.accepted.length, MAX_BATCH);
   assert.ok(queries <= MAX_BATCH + 5, `${queries} D1 queries for ${MAX_BATCH} records`);
+});
+
+test("oversized streams are cancelled as soon as the byte cap is exceeded", async () => {
+  const env = freshEnv();
+  const token = await register(env);
+  for (const [method, path, status] of [["POST", "/v1/register", 400], ["PUT", "/v1/pictures/" + "a".repeat(32), 413]]) {
+    let chunks = 0;
+    let cancelled = false;
+    const body = new ReadableStream({
+      pull(controller) {
+        if (++chunks === 6) controller.close();
+        else controller.enqueue(new Uint8Array(MAX_PICTURE / 2 + 1));
+      },
+      cancel() { cancelled = true; },
+    });
+    const headers = { authorization: "Bearer " + token, "content-length": "3" };
+    const response = await worker.fetch(new Request(BASE + path, { method, headers, body, duplex: "half" }), env);
+    assert.equal(response.status, status);
+    assert.ok(cancelled && chunks < 6);
+  }
+});
+
+test("zero limits apply before the first registration or picture, and export limits must be positive", async () => {
+  const env = freshEnv({ MAX_REGISTER_PER_DAY: "0" });
+  assert.equal((await call(env, "POST", "/v1/register", { body: {} })).status, 429);
+  env.MAX_REGISTER_PER_DAY = "1";
+  const token = await register(env);
+  const mine = request();
+  await call(env, "POST", "/v1/records", { body: { records: [mine] }, token });
+  env.MAX_PICTURES_PER_DAY = "0";
+  assert.equal((await putPicture(env, mine.id, webp(64), token)).status, 507);
+  for (const limit of ["0", "-1", "3x"]) {
+    assert.equal((await call(env, "GET", "/v1/export?limit=" + limit, { token: "admin" })).status, 400);
+  }
+});
+
+async function pictureFixture() {
+  const env = freshEnv();
+  const token = await register(env);
+  const mine = request();
+  await call(env, "POST", "/v1/records", { body: { records: [mine] }, token });
+  const done = () => call(env, "POST", "/v1/admin/done", { body: { ids: [mine.id] }, token: "admin" });
+  return { env, token, mine, done };
+}
+
+test("a late picture cannot replace the winning upload or count it twice", async () => {
+  const { env, token, mine } = await pictureFixture();
+  const store = env.PICTURES.put.bind(env.PICTURES);
+  env.PICTURES.put = async (...args) => {
+    env.PICTURES.put = store;
+    assert.equal((await putPicture(env, mine.id, webp(80), token)).status, 200);
+    return store(...args);
+  };
+  const lost = await putPicture(env, mine.id, webp(40), token);
+  assert.equal(lost.body.duplicate, true);
+  assert.equal(lost.body.bytes, 80);
+  assert.deepEqual([...env.PICTURES.objects.values()].map((value) => value.length), [80]);
+  assert.equal((await env.DB.prepare("SELECT count FROM registrations WHERE ip_hash = 'pictures'").first()).count, 1);
+});
+
+test("finishing a request mid-upload leaves no picture", async () => {
+  const { env, token, mine, done } = await pictureFixture();
+  const store = env.PICTURES.put.bind(env.PICTURES);
+  env.PICTURES.put = async (...args) => { await done(); return store(...args); };
+  assert.equal((await putPicture(env, mine.id, webp(40), token)).status, 404);
+  assert.equal(env.PICTURES.objects.size, 0);
+});
+
+test("repeating done retries a failed removal", async () => {
+  const { env, token, mine, done } = await pictureFixture();
+  await putPicture(env, mine.id, webp(40), token);
+  const remove = env.PICTURES.delete.bind(env.PICTURES);
+  env.PICTURES.delete = async () => { throw new Error("offline"); };
+  assert.equal((await done()).status, 500);
+  env.PICTURES.delete = remove;
+  assert.equal((await done()).status, 200);
+  assert.equal(env.PICTURES.objects.size, 0);
+});
+
+test("expired writes are swept without discarding attached or ongoing uploads", async () => {
+  const { env, token, mine } = await pictureFixture();
+  const key = "pictures/abandoned.webp";
+  await env.DB.prepare("INSERT INTO picture_cleanup VALUES (?, 1), ('pending', unixepoch() + 600)").bind(key).run();
+  await env.PICTURES.put(key, webp(40));
+  await env.PICTURES.put("pending", webp(40));
+  assert.equal((await putPicture(env, mine.id, webp(80), token)).status, 200);
+  assert.equal(env.PICTURES.objects.has(key), false);
+  assert.equal(env.PICTURES.objects.has("pending"), true);
+  assert.equal(env.PICTURES.objects.size, 2);
+});
+
+test("an ambiguous attachment error keeps the committed object and retry is idempotent", async () => {
+  const { env, token, mine } = await pictureFixture();
+  const prepare = env.DB.prepare.bind(env.DB);
+  env.DB.prepare = (sql) => {
+    const statement = prepare(sql);
+    if (!sql.startsWith("UPDATE records SET picture =")) return statement;
+    return { bind: (...params) => ({ async run() {
+      await statement.bind(...params).run();
+      throw new Error("reply lost");
+    } }) };
+  };
+  assert.equal((await putPicture(env, mine.id, webp(80), token)).status, 500);
+  env.DB.prepare = prepare;
+  assert.equal((await putPicture(env, mine.id, webp(40), token)).body.bytes, 80);
+  assert.equal(env.PICTURES.objects.size, 1);
+});
+
+test("administrator credentials use fixed-width comparisons for all supplied lengths", async () => {
+  const env = freshEnv();
+  const widths = [];
+  const original = Object.getOwnPropertyDescriptor(crypto.subtle, "timingSafeEqual");
+  Object.defineProperty(crypto.subtle, "timingSafeEqual", { configurable: true, value(left, right) {
+    widths.push([left.byteLength, right.byteLength]);
+    return Buffer.from(left).equals(Buffer.from(right));
+  } });
+  try {
+    for (const token of ["a", "adminmore", "Admin", "admin"]) {
+      const result = await call(env, "GET", "/v1/export", { token });
+      assert.equal(result.status, token === "admin" ? 200 : 401);
+    }
+    assert.deepEqual(widths, Array(4).fill([32, 32]));
+    env.ADMIN_TOKEN = "";
+    assert.equal((await call(env, "GET", "/v1/export")).status, 401);
+  } finally {
+    if (original) Object.defineProperty(crypto.subtle, "timingSafeEqual", original);
+    else delete crypto.subtle.timingSafeEqual;
+  }
+});
+
+const LOOK = "ab".repeat(16);
+const putLook = (env, token, name, avatar) => call(env, "PUT", "/v1/looks", { body: { name, avatar }, token });
+const looksOf = async (env, token) => (await call(env, "GET", "/v1/looks", { token })).body.looks;
+
+test("a look is seen by every install, the newest word wins, and leaving takes only one's own away", async () => {
+  const env = freshEnv();
+  const mine = await register(env);
+  const other = await register(env, "10.0.0.2");
+  assert.equal((await putLook(env, mine, LOOK, "dwarf--warrior--male--01")).status, 200);
+  assert.deepEqual(await looksOf(env, other), { [LOOK]: "dwarf--warrior--male--01" });
+  assert.equal((await putLook(env, other, LOOK, "elf--cleric--male--01")).status, 200);
+  assert.equal((await putLook(env, mine, "cd".repeat(16), "dwarf--warrior--male--01")).status, 200);
+  assert.deepEqual(await looksOf(env, mine), { [LOOK]: "elf--cleric--male--01", ["cd".repeat(16)]: "dwarf--warrior--male--01" });
+  assert.equal((await call(env, "DELETE", "/v1/looks", { token: mine })).body.deleted, 1);
+  assert.deepEqual(await looksOf(env, mine), { [LOOK]: "elf--cleric--male--01" });
+});
+
+test("the list is in the order of the names and a full one fits what the game reads", async () => {
+  const env = freshEnv();
+  const token = await register(env);
+  for (const name of ["ff", "00", "88"]) await putLook(env, token, name.repeat(16), "elf--01");
+  assert.deepEqual(Object.keys(await looksOf(env, token)), ["00", "88", "ff"].map((name) => name.repeat(16)));
+  const longest = "a".repeat(40);
+  assert.equal((await putLook(env, token, LOOK, longest + "a")).status, 400);
+  assert.equal((await putLook(env, token, LOOK, longest)).status, 200);
+  const full = Object.fromEntries(Array.from({ length: MAX_LOOKS }, (_, at) => [at.toString(16).padStart(32, "0"), longest]));
+  assert.ok(JSON.stringify({ ok: true, looks: full }).length < 256 * 1024);
+});
+
+test("looks need an install, a scrambled name and an avatar's id, and a blocked install's are not shown", async () => {
+  const env = freshEnv();
+  const token = await register(env);
+  for (const method of ["GET", "PUT", "DELETE"])
+    assert.equal((await call(env, method, "/v1/looks", { body: method === "PUT" ? { name: LOOK, avatar: "elf--01" } : undefined })).status, 401);
+  for (const [name, avatar] of [["Idwar", "elf--01"], [LOOK, "../../x"], [LOOK, ""], [LOOK, 7], [[LOOK], "elf--01"], [undefined, undefined]])
+    assert.equal((await putLook(env, token, name, avatar)).status, 400);
+  await putLook(env, token, LOOK, "elf--01");
+  await call(env, "POST", "/v1/admin/block", { body: { install_id: token.split(".")[0] }, token: "admin" });
+  assert.deepEqual(await looksOf(env, await register(env, "10.0.0.3")), {});
+});
+
+test("an install gives a limited number of looks a day and in all", async () => {
+  const env = freshEnv({ MAX_LOOK_CHANGES_PER_DAY: "3" });
+  const token = await register(env);
+  for (const status of [200, 200, 200, 429]) assert.equal((await putLook(env, token, LOOK, "elf--01")).status, status);
+  const wide = freshEnv();
+  const many = await register(wide);
+  for (let at = 0; at < 40; at++) assert.equal((await putLook(wide, many, at.toString(16).padStart(32, "0"), "elf--01")).status, 200);
+  assert.equal((await putLook(wide, many, LOOK, "elf--01")).status, 413);
+  assert.equal((await putLook(wide, many, "0".repeat(32), "elf--02")).status, 200);
 });

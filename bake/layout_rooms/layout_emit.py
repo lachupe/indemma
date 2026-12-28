@@ -10,10 +10,10 @@ from collections.abc import Mapping
 from bake.layout_py import (elevation_read, ground_choice, land_read, layout_land, map_layout as ml, rect_index as rx, space_doors,
                             space_schema, water_flow)
 from bake.layout_py import godot_math as gm
-from bake.layout_py import ground_edges, map_buildings, map_presentation, rule_views
+from bake.layout_py import ground_edges, map_buildings, map_elevation, map_presentation, rule_views, town_hill
 from bake.layout_py.godot_values import GodotObject, Vector3i
 from bake.room_rules.room_facts import layout as room_layout
-from bake.shared import exit_rule, plate_rim
+from bake.shared import exit_rule, piece_runner, store as store_mod, plate_rim
 from bake.ways import kinds, plate_fit
 from bake.shared import vec32 as v32
 from bake.shared import grid
@@ -86,14 +86,15 @@ def house_model(layout, space):
     return isinstance(record, dict) and bool(record.get("entry", {}).get("house_model", False))
 
 
-def flow_of(catalogue, layout, rid):
-    flows = water_flow.field(catalogue, layout)
+def flow_of(catalogue, layout, rid, beside=None, flows=None):
+    if flows is None:
+        flows = water_flow.field(catalogue, layout)
     if rid in flows:
         own = flows[rid]
         return v32.mul((own[0], own[1]), own[2])
     total = (0.0, 0.0)
     for side in range(4):
-        for other in ml.beside(layout, rid, side):
+        for other in (ml.beside(layout, rid, side) if beside is None else beside[side]):
             if other in flows:
                 there = flows[other]
                 total = v32.add(total, v32.mul((there[0], there[1]), there[2]))
@@ -186,6 +187,12 @@ def portal_view(layout, found):
               "model": str(found.get("model", "")), "by": str(found.get("by", "")), "into": entered_space(layout, into)}
     if "hand_front" in found:
         portal["hand_front"] = found["hand_front"]
+    elif found.get("front") and portal["look"] == "door" and portal["into"]["footprint_by"] == "none" and portal["dir"] in SIDES:
+        rid, side = found["room"], SIDES.index(portal["dir"])
+        across = [far for direction in VERTICAL for far in ml.of_room(layout, rid, direction)
+                  if far in ml.beside(layout, rid, side) and (town_hill.stands(layout, rid) or town_hill.stands(layout, far))]
+        if len(across) == 1:
+            portal["hill_across"] = across[0]
     return portal
 
 
@@ -216,7 +223,7 @@ def footprint_beside(layout, rid, side):
     return space_record(layout, str(printed)) if printed is not None else {}
 
 
-def steps_of(catalogue, layout, rid):
+def steps_of(catalogue, layout, rid, beside=None):
     frame, cell = ml.frame_of(layout, rid), ml.cell_of(layout, rid)
     steps = {}
     for direction in DIRECTIONS:
@@ -229,16 +236,19 @@ def steps_of(catalogue, layout, rid):
                 adjacent = ml.frame_of(layout, rid) == ml.frame_of(layout, target) \
                     and gm.sub3i(ml.cell_of(layout, target), cell) == Vector3i(0, 0, 1 if direction == "up" else -1)
             rise = rx.room_transform(layout, target, frame, cell)[10] - rx.room_transform(layout, rid, frame, cell)[10]
+            if side >= 0 and target in (ml.beside(layout, rid, side) if beside is None else beside[side]):
+                gap = town_hill.side_gap(layout, rid, target, side)
+                rise = rise if gap is None else gap
             each[target] = {"adjacent": adjacent, "rise": rise}
         if each:
             steps[direction] = each
     return steps
 
 
-def eased_of(layout, rid):
+def eased_of(layout, rid, beside=None):
     eased = []
     for side in range(4):
-        for other in ml.beside(layout, rid, side):
+        for other in (ml.beside(layout, rid, side) if beside is None else beside[side]):
             if str(other) not in eased and elevation_read.eased_between(layout, rid, str(other)):
                 eased.append(str(other))
     return eased
@@ -351,8 +361,16 @@ class Emit:
             return self.readers.grounds_differ(rid)
         return self.fields[name](rid)
 
-    def room_of(self, rid):
-        view = {name: made(rid) for name, made in self.fields.items()}
+    def room_of(self, rid, flows=None):
+        layout = self.layout
+        beside = [list(ml.beside(layout, rid, side)) for side in range(4)]
+        over = {
+            "beside": beside,
+            "flow": list(flow_of(self.catalogue, layout, rid, beside, flows)),
+            "eased": eased_of(layout, rid, beside),
+            "steps": steps_of(self.catalogue, layout, rid, beside),
+        }
+        view = {name: over[name] if name in over else made(rid) for name, made in self.fields.items()}
         for name in ("own_size", "ways"):
             if self.holds(rid, name):
                 view[name] = self.field(rid, name)
@@ -361,14 +379,23 @@ class Emit:
     def rooms(self, only=None):
         layout = self.layout
         ml.build_incoming(layout)
-        rooms, spaces = {}, {}
-        for key in self.catalogue.rooms if only is None else only:
-            rid = str(key)
-            rooms[rid] = self.room_of(rid)
+        self.readers.buildings.prepare_links()
+        flows = water_flow.field(self.catalogue, layout)
+        ids = [str(key) for key in (self.catalogue.rooms if only is None else only)]
+
+        def emit_one(rid):
+            view = self.room_of(rid, flows=flows)
             frame = ml.frame_of(layout, rid)
             if frame != ml.WORLD:
-                rooms[rid]["grounds_differ"] = self.field(rid, "grounds_differ")
-                if str(frame) not in spaces:
+                view["grounds_differ"] = self.field(rid, "grounds_differ")
+            return rid, store_mod.Encoded(store_mod.canon(godot_json(view))), frame
+
+        batches = [made for _, made in piece_runner.parts("layout_rooms", ids, lambda part: [emit_one(rid) for rid in part])]
+        rooms, spaces = {}, {}
+        for batch in batches:
+            for rid, view, frame in batch:
+                rooms[rid] = view
+                if frame != ml.WORLD and str(frame) not in spaces:
                     spaces[str(frame)] = frame_space(layout, frame)
         return rooms, spaces
 
@@ -448,7 +475,7 @@ class Readers:
 
     def attach(self, world):
         self.world = world
-        self.buildings = map_buildings.MapBuildings(world, self.layout)
+        self.buildings = map_buildings.MapBuildings(world, self.layout, map_elevation.shelled(self.view))
 
     def stands(self, rid):
         return self.buildings.stands(rid)
@@ -533,6 +560,14 @@ class LiveLayout(room_layout.Layout):
 
     @has_elevation.setter
     def has_elevation(self, value):
+        pass
+
+    @property
+    def framed_sides(self):
+        return self.emit.layout.framed_sides
+
+    @framed_sides.setter
+    def framed_sides(self, value):
         pass
 
     def beside_stamp(self):

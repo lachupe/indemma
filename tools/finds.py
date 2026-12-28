@@ -2,15 +2,15 @@
 """Players' finds and map requests from the FEAT.125 Worker (services/requests-worker/), the one queue (FEAT.279).
 
     python3 tools/finds.py pull                  store the finds; clear requests already filed; count the rest
-    python3 tools/finds.py review                list the requests waiting: arrival, install tag, rooms, words
+    python3 tools/finds.py review                list the requests waiting: arrival, reporter, contact, rooms, words
     python3 tools/finds.py accept ID,ID          preview them as MAPEDIT tickets
     python3 tools/finds.py accept ID,ID --write  file them as MAPEDIT tickets, then delete them on the Worker
     python3 tools/finds.py reject ID,ID --reason="..."   delete them on the Worker, with why
-    python3 tools/finds.py updates [--store=items|exits|mobs] [--port=8766]   review page of the stored play updates
+    python3 tools/finds.py updates [--store=items|exits|mobs|rooms] [--port=8766]   review page of the stored play updates
     python3 tools/finds.py apply-updates DECISIONS.json [--write]   merge the taken updates into the data (on a branch off origin/main)
 
 Play updates (FEAT.417, tools/finds_updates.py): the client sends what its player learned as `update` records
-{store: items|exits|mobs, key, entry}. `pull` stores them in keep/ like every find (verdict stored), never as tickets.
+{store: items|exits|mobs|rooms, key, entry}. `pull` stores them in keep/ like every find (verdict stored), never as tickets.
 `updates` keeps the newest per (store, key, install), diffs each against the CURRENT entry of data/items/items.json
 (items), data/world/exits.json (exits) or data/mobs/mobs.json (mobs), skips what main already has, marks installs that
 disagree on a field as conflicts, and serves a review page (Take / Drop / comment); Submit writes
@@ -36,7 +36,9 @@ to --out (default <keep>/finds/remote, tools/store_paths.py keep):
     records/<date>.jsonl     each processed record as exported, once, with its verdict (stored, filed, rejected)
 
 A MAPEDIT ticket is committed, so the request it carries has no character name or full install id: only a short install
-tag, the client version, the world key and when it arrived. The raw records in keep/ keep the rest.
+tag (the ticket's `reporter` field), the client version, the world key and when it arrived. The raw records in keep/ keep
+the rest. The contact a player gave in the data collection program never enters a ticket: contacts.json beside records/ holds
+the latest one per install tag, with the character name.
 
 Pictures (FEAT.363): a request may carry a picture of the player's 3D view (the record's `picture` is its size). It is an
 input, not a record: `pull` downloads the pictures of the requests waiting to <storage>/request-shots/<id>.webp
@@ -175,11 +177,37 @@ def log(out: Path, records: list[dict], verdict: str, **facts) -> None:
         for record in records:
             line = {**record, "verdict": verdict, "processed_at": at, **facts.get(record["id"], {})}
             file.write(json.dumps(line, ensure_ascii=False, sort_keys=True) + "\n")
+    keep_contacts(out)
+
+
+def contact(record: dict) -> str:
+    given = (record.get("payload") or {}).get("contact")
+    return "".join(c for c in given if c.isprintable()).strip()[:80] if isinstance(given, str) else ""
+
+
+def stored_records(out: Path) -> list[dict]:
+    found = []
+    for path in sorted((out / "records").glob("*.jsonl")):
+        for number, line in enumerate(path.read_text().splitlines(), 1):
+            try:
+                found.append(json.loads(line))
+            except ValueError:
+                print(f"{path.name}:{number}: a broken line, not read for the contacts")
+    return found
+
+
+def keep_contacts(out: Path) -> None:
+    latest = {record["install_id"][:8]: record for record in sorted(stored_records(out), key=lambda r: r.get("received_at", ""))
+              if record.get("kind") == "request"}
+    kept = {tag: {"contact": contact(record), "character": record.get("character", ""), "received_at": record.get("received_at", "")}
+            for tag, record in latest.items() if contact(record)}
+    if kept or (out / "contacts.json").exists():
+        mapedit_inbox.atomic_write(out / "contacts.json", json.dumps(kept, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
 
 
 def as_mrequest(record: dict) -> dict:
     """A request in the client's mrequest shape, with the remote facts a committed ticket may carry."""
-    request = dict(record["payload"])
+    request = {key: value for key, value in record["payload"].items() if key != "contact"}
     if isinstance(request.get("context"), dict) and isinstance(request["context"].get("overlay_path"), str):
         request["context"] = {**request["context"], "overlay_path": mapedit_inbox.repo_path(request["context"]["overlay_path"])}
     if "credit_name" in request:
@@ -493,7 +521,7 @@ def main(argv: list[str] | None = None, worker: Worker | None = None, root: Path
     rejecting.add_argument("ids")
     rejecting.add_argument("--reason", required=True)
     reviewing = sub.add_parser("updates", help="review page of the stored play updates")
-    reviewing.add_argument("--store", choices=("items", "exits", "mobs"))
+    reviewing.add_argument("--store", choices=("items", "exits", "mobs", "rooms"))
     reviewing.add_argument("--port", type=int, default=8766)
     applying = sub.add_parser("apply-updates", help="merge the taken updates into the data files")
     applying.add_argument("decisions", type=Path)
@@ -549,7 +577,8 @@ def main(argv: list[str] | None = None, worker: Worker | None = None, root: Path
             why = problem(record)
             rooms = ", ".join(f"{room.get('name', '')} ({room.get('map_id', '')})" for room in request.get("rooms", [])
                               if isinstance(room, dict))
-            print(f"{record['id']}  {record.get('received_at', '')}  install {record['install_id'][:8]}  "
+            print(f"{record['id']}  {record.get('received_at', '')}  "
+                  f"reporter {record.get('character') or '-'} (install {record['install_id'][:8]})  contact {contact(record) or '-'}  "
                   f"version {record.get('client_version', '') or '-'}" + (f"  INVALID: {why}" if why else "") +
                   (f"  picture {int(record['picture']) // 1024} KB (read into the ticket at accept --write)"
                    if has_picture(record) else "") +

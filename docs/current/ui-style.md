@@ -20,7 +20,7 @@ Apply these five checks to each control, window and line of text.
 Standing choices that win over this page ([decisions](../decisions/current-project-decisions.md),
 [HUD and input](hud-and-input.md)): a muted, Tolkien-like look; readability over atmosphere; every window stands in
 the area outside the protected left and bottom HUD regions (ADR 0344). The
-Log's "(auto: ...)" lines and the room card's Drawn/Missing lines stay; effects are split by ADR 0191; letter keys are
+room card's Drawn/Missing lines stay, and the Log shows "(auto: ...)" lines only when asked (ADR 0565); effects are split by ADR 0191; letter keys are
 for play (ADR 0117). Three older choices met the user's words of 2026-12-03 and were decided anew (section 16): tooltips in play (ADR 0226
 supersedes ADR 0115 in part), the windows' larger type (ADR 0224 supersedes ADR 0195's numbers), and the interface
 growing with the window (ADR 0225).
@@ -408,10 +408,13 @@ reports its least size. Hud does not position a region's children.
 |---|---|---|
 | Top left | `UnitFrame` | portrait, bars, experience, and the good effects' row (`CharacterEffects`) as its own child |
 | Under it | `InfoBar` | the room card |
-| Top right | `Hud` (clock strip), `Minimap` | clock, menu glyphs, minimap, quick strip |
+| Top right | `TopStrip`, `Minimap` | the top strip (sound, capture and examine marks, FPS, ping, link mark, report, gear), the minimap with the room grid and Find in its upper right corner and the clock in its lower right, the row under it, quick strip |
 | Bottom left | `ConsolePanel` | log, command row, mode letters |
 | Bottom middle | `ActionBar` | orders, selected line, cells |
 | Bottom right | `StatusCorner` *(new)* | bottom up: system buttons; a rule; modes; figures; the troubles' column; change notices |
+
+The lines above the bottom bars (`ActionNotice`, `GroupCalls`) keep to the bars' span, between the Log and
+`StatusCorner` (`Hud.bottom_span`): centred on the screen where they fit there, else moved inside, wrapping and rising.
 
 13.2 **The lower right is one container** (`StatusCorner`): right-aligned, bottom-anchored, 8 from the screen's edges,
 rows 24 high with 4 between, one rule (4.5) between figures and modes; it reports its top and left so the action
@@ -428,8 +431,8 @@ is laid out once per layout and reports its height.
 | Player frame and room card | top left | 0.78 (`HudFade.ROOM_ALPHA`) | one ground for both, drawn by the ground layer, not the card (FIX.489: two stacked read as a double; no two grounds overlap); the far "N.orc" words `text` + glance outline |
 | Log lines | bottom left | 0.55 (`LOG_ALPHA`, the Log background setting) | only behind the written lines + 8; the lines stand on the command row |
 | Command row, C·R·S·W | bottom left | 0.85 | rises to the log's strength at its top |
-| Lower right (effects, OB/DB/PB, mood, aliases, system) | bottom right | 0.85 | 80 px past its leftmost word; today's order |
-| Clock strip | top right | 0.85 | the clock in the very corner, the menu's glyphs left of it |
+| Figures and mode words (OB/DB/PB, mood) | right side | 0.85 | eases out above, below and to the left; ends above the system buttons |
+| Top strip | top right | 0.85 | the strip along the top edge with the gear in the very corner; a second part, as wide as the minimap, reaches down over it and its row |
 | Group members | - | flat 0.75 (`GROUP_ALPHA`) | `surface_corner`, so their dim state words read 4.5:1 |
 | Fight line / Target-Door line pills | - | 0.62 / 0.75 | `surface_corner` |
 

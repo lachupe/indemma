@@ -21,9 +21,6 @@ func prepare(policy: DiscoveryPolicy) -> void:
 func band_of(_from: MapCatalogue, _reads: MapOverlay, _of: StringName) -> ForestBand:
 	return _round
 
-func lay_ground(_from: MapCatalogue, _made_band: ForestBand) -> void:
-	pass
-
 func ground_under() -> Dictionary:
 	if _heights.is_empty():
 		return {"ground": null, "classes": null, "surface": [0, 0, 1]}

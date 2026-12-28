@@ -40,7 +40,23 @@ func opens_from_above() -> bool:
 func spec_of(base: Dictionary, item: Dictionary) -> Dictionary:
 	if not TreeWords.is_one(item):
 		return base
-	return NamedTrees.spec_of(base, read.call(item), sides, NamedTrees.grown_by(catalogue.layout, room.id), NamedTrees.on_open_ground(catalogue, room.id))
+	var spec := NamedTrees.spec_of(base, read.call(item), sides, NamedTrees.grown_by(catalogue.layout, room.id), NamedTrees.on_open_ground(catalogue, room.id))
+	if spec.has(TRUNK) and spec[NamedTrees.STATE] != TreeWords.STUMP:
+		var shelves := shelves_over(catalogue, room.id)
+		if not shelves.is_empty():
+			spec[PropSlots.TREE_SHELVES] = shelves
+	return spec
+
+static func shelves_over(map: MapCatalogue, id: String) -> Array[Rect2]:
+	var shelves: Array[Rect2] = []
+	var layout := map.layout
+	for upper: String in DressingKeepOuts.roads_above(map, id):
+		var scale := RectIndex.shape_back_of(layout, id).get_scale()
+		var metres := Vector2(scale.x, scale.z) * Grid.SIZE
+		var rect := layout.rect_of(upper)
+		var offset := rect.get_center() - layout.centre_of(id)
+		shelves.append(Rect2((Vector2(offset.x, -offset.y) - rect.size * 0.5) * metres, rect.size * metres))
+	return shelves
 
 func around(taken: Array[Vector3], spec: Dictionary) -> Array[Vector3]:
 	if trees.is_empty() or not spec.has(TRUNK):
@@ -176,8 +192,18 @@ func fitted(spec: Dictionary, slot: Dictionary, size: float, turns: bool) -> Dic
 	return result
 
 static func held_by_tree(map: MapCatalogue, id: String) -> bool:
-	return BakedRooms.flag(map, id, "aloft") \
-		or (TypedRead.flag(BakedRooms.record(map, id, "look"), "up_a_tree") and not BakedRooms.flag(map, id, "bridge"))
+	if BakedRooms.flag(map, id, "aloft"):
+		return true
+	var look: Dictionary = BakedRooms.record(map, id, "look")
+	if not TypedRead.flag(look, "up_a_tree"):
+		return false
+	if not BakedRooms.flag(map, id, "bridge"):
+		return true
+	return only_crossings(look) and TreeWords.found(str(TreeWords.table()["junction"]), str(look.get("note", ""))) == null
+
+static func only_crossings(look: Dictionary) -> bool:
+	var added: Array = TypedRead.arr(look, "add")
+	return not added.is_empty() and added.all(func(name: Variant) -> bool: return PropNames.kind_of(str(name)) == "bridge_cross")
 
 func headroom(point: Vector3, reach: float) -> float:
 	var layout: MapLayout = catalogue.layout
@@ -241,5 +267,6 @@ static func solid_of(shape: GeometryInstance3D, box: AABB) -> AABB:
 	var holder := shape.get_parent() as Node3D
 	if holder == null or not holder.has_meta(TRUNK):
 		return box
-	var reach: float = box.size.y * TRUNK_SHARE
-	return AABB(Vector3(holder.global_position.x - reach, box.position.y, holder.global_position.z - reach), Vector3(reach * 2.0, box.size.y, reach * 2.0))
+	var reach: float = minf(box.size.y * TRUNK_SHARE, float(holder.get_meta(TRUNK)))
+	var foot: float = maxf(box.position.y, holder.global_position.y)
+	return AABB(Vector3(holder.global_position.x - reach, foot, holder.global_position.z - reach), Vector3(reach * 2.0, box.end.y - foot, reach * 2.0))

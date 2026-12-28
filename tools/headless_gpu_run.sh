@@ -2,13 +2,19 @@
 set -uo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
+egl_mesa=/usr/share/glvnd/egl_vendor.d/50_mesa.json egl_nvidia=/usr/share/glvnd/egl_vendor.d/10_nvidia.json
+case "${1:-}" in
+  --name-egl=mesa) echo "$egl_mesa"; exit 0 ;;
+  --name-egl=nvidia) echo "$egl_nvidia"; exit 0 ;;
+esac
 source "$root/tools/machine.sh"
 [[ -n "${GODOT_SLOT_HELD:-}" ]] || { echo "headless_gpu_run: no slot held: run through tools/godot_slot.sh" >&2; exit 75; }
 
 source "$root/tools/lib/x11_display.sh"
+source "$root/tools/lib/tool_user.sh"
 
 out="" method="" node="/dev/dri/renderD128" icd="/usr/share/vulkan/icd.d/intel_icd.json"
-egl="/usr/share/glvnd/egl_vendor.d/50_mesa.json" prime="" size="1920x1080" deco=37 data="" cache=""
+egl="$egl_mesa" prime="" size="1920x1080" deco=37 data="" cache=""
 done_re="shader cache writes seen|PERF cache_end_pipeline_kb|^CHECK "
 xvfb_number="" display=cage project="$root" godot="$(engine_path)" limit=900 expect="" igpu_extra=0
 while [[ $# -gt 0 ]]; do
@@ -32,7 +38,7 @@ while [[ $# -gt 0 ]]; do
     --xvfb-number=*) xvfb_number="${1#*=}" ;;
     --gpu=auto)
       if [[ -f /usr/share/vulkan/icd.d/nvidia_icd.json ]]; then
-        icd=/usr/share/vulkan/icd.d/nvidia_icd.json egl=/usr/share/glvnd/egl_vendor.d/10_nvidia.json expect=NVIDIA
+        icd=/usr/share/vulkan/icd.d/nvidia_icd.json egl="$egl_nvidia" expect=NVIDIA
       else
         expect=Intel cache="${cache:-$SCRATCH/capture-mesa-cache}" igpu_extra="${CAPTURE_IGPU_BOOT_S:-660}"
       fi
@@ -187,6 +193,7 @@ else
 fi
 "$root/tools/class_cache.sh" check "$project" || { echo "headless_gpu_run: refused: run tools/class_cache.sh ensure $project" >&2; exit 3; }
 started=$(date +%s.%N)
+silent_audio "$@"
 keep_display=()
 if [[ $display == window ]]; then keep_display=(INDEMMA_TOUR_FULLSCREEN=1); else keep_display=(-u WAYLAND_DISPLAY -u DISPLAY -u WLR_XWAYLAND); fi
 setsid env "${keep_display[@]}" \
@@ -195,7 +202,7 @@ setsid env "${keep_display[@]}" \
   MESA_VK_WSI_PRESENT_MODE=mailbox \
   XDG_DATA_HOME="$data" XDG_CACHE_HOME="$cache" MESA_SHADER_CACHE_DIR="$cache/mesa" __GL_SHADER_DISK_CACHE_PATH="$cache/nv" \
   timeout "$limit" nice -n "$NICE" "${launch[@]}" \
-    --rendering-method "$method" --rendering-driver "$driver" --disable-vsync "$@" > "$out/godot.log" 2>&1 &
+    --rendering-method "$method" --rendering-driver "$driver" --disable-vsync ${audio[@]+"${audio[@]}"} "$@" > "$out/godot.log" 2>&1 &
 runner=$!
 stop_runner() {
   pkill -TERM -s $runner 2>/dev/null

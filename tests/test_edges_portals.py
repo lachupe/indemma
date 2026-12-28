@@ -15,6 +15,7 @@ from bake.room_rules.side_records import door_models
 from bake.edges import portal_look, portals, way_sides  # noqa: E402
 from bake.room_rules.room_facts import presentation  # noqa: E402
 from bake.ways import way_records  # noqa: E402
+from bake.verification import world_rules  # noqa: E402
 from tests.test_edges_doors import PAIR, door, emitted, piece, table, way, world  # noqa: E402
 
 SPACE = "space:made-up"
@@ -82,6 +83,21 @@ class TheWayIntoASpace(unittest.TestCase):
         self.assertTrue(edge["class_pair"].endswith("/level"))
         self.assertTrue(portals.unmodelled(edge))
 
+    def test_a_caves_way_that_has_no_model_and_nothing_else_drawing_it_is_still_a_way_in(self):
+        _, found = table(entered_world(rows={"1": [row(look="none", icon="cave")]}))
+        edge = found["1:east|2:west"]
+        self.assertEqual((edge["passage"], edge["kind"], edge["way_kind"]), ("into-space", "drawn", "portal"))
+        self.assertFalse(portals.unmodelled(edge))
+        self.assertEqual(world_rules.off_model_faults([edge]), [])
+
+    def test_a_door_or_a_closure_of_its_own_draws_a_caves_way_that_has_no_model(self):
+        way_in = {"face": "a", "look": "none", "icon": "cave"}
+        for drawn_by in ({"door": {"cover": "leaf"}}, {"doorway_prop": {"file": "made-up"}}, {"closure_a": {"accent": "rocks"}},
+                         {"closure_b": {"accent": "wall"}}):
+            edge = dict({"portal": way_in, "passage": "level"}, **drawn_by)
+            self.assertTrue(portals.unmodelled(edge), drawn_by)
+        self.assertFalse(portals.unmodelled({"portal": way_in, "passage": "level", "door": {}, "closure_a": {"accent": ""}}))
+
     def test_a_way_up_keeps_its_passage_whatever_its_portal_looks_like(self):
         _, found = table(entered_world(UP_WAY, {"1": [row("up", look="none")]}))
         edge = found["1:up|2:down"]
@@ -104,6 +120,38 @@ class TheWayIntoASpace(unittest.TestCase):
         for kept in ((gate, "keep", "field_gate"), (gate, "", "plank"), (dict(gate, by="hand"), "", "field_gate"),
                      (dict(gate, entrance_model="fort_gate"), "", "field_gate"), (dict(gate, piece="hut"), "", "field_gate")):
             self.assertFalse(portal_look.course_gate(*kept), kept)
+
+
+class TheFenceGateOfAHouse(unittest.TestCase):
+    def baked(self, look="fence", model="house.glb", hand=True):
+        way_in = row(icon="house", by="hand")
+        way_in["model"] = model
+        said = {"1": {"door_looks": {"east": look}, "boundaries": {"east": "fence"}}} if hand else None
+        step = entered_world({"1": {"east": door(["2"])}, "2": {"west": door(["1"])}}, {"1": [way_in]}, hand=said)
+        made = emitted(step)["1:east|2:west"]
+        piece(step, "2").update(frame=SPACE, space=SPACE)
+        return made, way_sides.row(step, made)
+
+    def test_a_stated_fence_look_on_a_house_way_hangs_the_gate_outside_and_keeps_the_house(self):
+        made, side = self.baked()
+        self.assertEqual(made["door"]["leaf"], "field_gate")
+        self.assertTrue(made["portal"]["gated"])
+        self.assertEqual((made["portal"]["model"], made["portal"]["piece"]), ("house.glb", "house"))
+        self.assertEqual(side["drawer"], "way_object")
+
+    def test_no_other_look_and_no_unstated_look_draws_that_gate(self):
+        for look, hand in (("stone", True), ("inlay", True), ("growth", True), ("fence", False)):
+            made, side = self.baked(look, hand=hand)
+            self.assertNotIn("gated", made["portal"], (look, hand))
+            self.assertNotIn("fenced", made["portal"], (look, hand))
+            self.assertEqual(side["drawer"], "model:" + SPACE, (look, hand))
+
+    def test_a_fence_look_keeps_its_gate_to_the_leaves_of_a_field_gate(self):
+        gate = {"fenced": True, "piece": "house"}
+        self.assertTrue(portal_look.fence_gate(gate, "", "field_gate"))
+        self.assertTrue(portal_look.fence_gate(gate, "", "palisade_gate"))
+        for kept in (({}, "", "field_gate"), (gate, "keep", "field_gate"), (gate, "", "plank")):
+            self.assertFalse(portal_look.fence_gate(*kept), kept)
 
 
 class ThePieceOfAPortal(unittest.TestCase):
@@ -373,6 +421,12 @@ class TheEntranceModel(unittest.TestCase):
             self.assertEqual(portal_look.portal_of(dict(cave, hand_icon=True))["entrance_model"], "cave_door")
             self.assertEqual(portal_look.portal_of(dict(cave, outside_terrain="CITY"))["entrance_model"], "cave_door")
 
+    def test_a_way_the_hand_draws_nothing_at_names_no_entrance_model(self):
+        cave = {"front_way": True, "cave_door": True, "cave": True, "icon": "cave", "outside_terrain": "FOREST", "hand_icon": True, "look": "none"}
+        with mock.patch.object(portal_look, "installed", lambda look: ["piece"] if look else []):
+            look = portal_look.portal_of(cave)
+        self.assertEqual((look["piece"], look["entrance_model"], look["entrance_piece"]), ("none", "", ""))
+
     def test_a_place_lower_than_every_piece_takes_the_lowest_and_says_so(self):
         heights = {"low": {"entrance": {"storeys": 2}}, "high": {"entrance": {"storeys": 4}}}
         with mock.patch.object(portal_look, "installed", lambda look: ["high", "low"] if look else []), \
@@ -476,7 +530,7 @@ class TheDoorOfAHobbitsHouse(unittest.TestCase):
         self.assertEqual(self.drawer(front={"room": "9", "to": "2", "dir": "north"}), "way_object")
 
     def test_a_hidden_way_into_the_house_is_the_houses_and_keeps_each_faces_cover(self):
-        for hidden, wall, cover in (("a", "course:forest_edge", self.COURSE), ("ab", "none", {"of": "leaf"}), ("ab", "course:forest_edge", self.COURSE)):
+        for hidden, wall, cover in (("a", "course:forest_edge", self.COURSE), ("ab", "none", {"of": "leaf", "word": ""}), ("ab", "course:forest_edge", self.COURSE)):
             made = self.side_row(hidden=hidden)
             inner = self.KIT if "b" in hidden else None
             self.assertEqual([made["faces"][f]["covered"] for f in "ab"], ["a" in hidden, "b" in hidden])

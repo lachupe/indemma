@@ -308,6 +308,143 @@ func check_rolled_clear() -> void:
 		root.remove_child(view)
 		view.free()
 
+func hung_boulder(view: MapRoomView, covering: Array) -> Dictionary:
+	var holder := Node3D.new()
+	view.add_child(holder)
+	var turn := Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(-8.0, 0.0, 0.0))
+	WayLooks.hang_boulder_leaf(view, holder, turn, 1, Vector2(2.7, 3.4), false, covering)
+	return {"holder": holder, "leaf": leaf_in(holder)}
+
+func distance_to_surface(shape: TriangleMesh, point: Vector3) -> float:
+	var faces: PackedVector3Array = shape.get_faces()
+	var best: float = INF
+	for i: int in range(0, faces.size() - 2, 3):
+		var a: Vector3 = faces[i]
+		var b: Vector3 = faces[i + 1]
+		var c: Vector3 = faces[i + 2]
+		var plane := Plane(a, b, c)
+		var flat: Vector3 = plane.project(point)
+		var inside: bool = (b - a).cross(flat - a).dot(plane.normal) >= 0.0 and (c - b).cross(flat - b).dot(plane.normal) >= 0.0 \
+			and (a - c).cross(flat - c).dot(plane.normal) >= 0.0
+		if inside:
+			best = minf(best, point.distance_to(flat))
+		else:
+			for edge: Array in [[a, b], [b, c], [c, a]]:
+				best = minf(best, point.distance_to(Geometry3D.get_closest_point_to_segment(point, edge[0], edge[1])))
+	return best
+
+func vine_clumps(leaf: MeshInstance3D) -> Array[MeshInstance3D]:
+	var found: Array[MeshInstance3D] = []
+	for child: Node in leaf.get_children():
+		if child.name.begins_with("DoorVines"):
+			found.append(child as MeshInstance3D)
+	return found
+
+func check_vine_cover() -> void:
+	if not NatureKit.available() or NatureKit.present(WayLooks.IVY_CLUMPS).is_empty():
+		print("Door leaf fit smoke: no ivy kit here, the vine cover is not checked")
+		return
+	var view := MapRoomView.new()
+	view.id = "108901"
+	root.add_child(view)
+	var bare: Dictionary = hung_boulder(view, [])
+	var covered: Dictionary = hung_boulder(view, ["moss", "vines"])
+	var plain: MeshInstance3D = bare["leaf"]
+	var ivied: MeshInstance3D = covered["leaf"]
+	check(plain != null and ivied != null, "a boulder leaf hangs with and without a covering")
+	if plain != null and ivied != null:
+		check(vine_clumps(plain).is_empty(), "a boulder leaf with no covering carries no DoorVines")
+		var clumps: Array[MeshInstance3D] = vine_clumps(ivied)
+		var shape: TriangleMesh = GpuReadback.triangles(ivied.mesh)
+		var box: AABB = ivied.mesh.get_aabb()
+		var faces: Dictionary[float, int] = {-1.0: 0, 1.0: 0}
+		for clump: MeshInstance3D in clumps:
+			var own: AABB = clump.mesh.get_aabb()
+			var top: Vector3 = clump.transform * Vector3(own.get_center().x, own.end.y, own.get_center().z)
+			var face: float = signf(top.z - box.get_center().z)
+			faces[face] += 1
+			var gap: float = distance_to_surface(shape, top)
+			check(gap <= box.size.z * 0.1, "a vine clump's top lies on the boulder's surface (%s, %.3f off)" % [top, gap])
+			var low: Vector3 = clump.transform * Vector3(own.get_center().x, own.end.y - own.size.y * 0.6, own.get_center().z)
+			check(distance_to_surface(shape, low) <= box.size.z * 0.15, "a vine clump follows the stone below its top (%s, %.3f off)" % [low, distance_to_surface(shape, low)])
+			check(top.y >= box.position.y + box.size.y * 0.6, "a vine clump hangs from the boulder's brow (%s in %s)" % [top, box])
+			check(clump.has_meta("opaque_material") and clump.material_override != null, "a vine clump carries the room's material and fades with the wall")
+		check(faces[-1.0] >= 2 and faces[-1.0] <= 3 and faces[1.0] >= 2 and faces[1.0] <= 3, "two or three vine clumps on each face (%s)" % [faces])
+		var door_plain: Door = Door.of(plain)
+		var door_ivied: Door = Door.of(ivied)
+		check(door_plain.hinge.is_equal_approx(door_ivied.hinge) and door_plain.offset.is_equal_approx(door_ivied.offset),
+			"vines leave the hinge and the offset as they were (%s, %s)" % [door_plain.hinge, door_ivied.hinge])
+		check(WayLid.leaf_bounds(plain, Transform3D.IDENTITY).is_equal_approx(WayLid.leaf_bounds(ivied, Transform3D.IDENTITY)),
+			"vines leave the leaf's bounds as they were")
+		check(WayLid.away_hinge(null, plain).is_equal_approx(WayLid.away_hinge(null, ivied)), "vines leave the swing-away hinge as it was")
+	for made: Dictionary in [bare, covered]:
+		view.remove_child(made["holder"])
+		(made["holder"] as Node).free()
+	root.remove_child(view)
+	view.free()
+
+func check_shell_arch_filled() -> void:
+	if not NatureKit.available() or WayRubbleLook.model() == null:
+		print("Door leaf fit smoke: no rock kit here, the shell's arch is not checked")
+		return
+	var arch := Vector3(1.4, 5.0, 1.1)
+	var map := MapCatalogue.new()
+	var shell := TileStore.new()
+	shell.doors["90:west"] = {"leaf": "plug", "clear": [arch.x, arch.y, arch.z]}
+	shell.rock_of["90"] = "6a6058"
+	map.set_meta(&"cave_shells", shell)
+	var view := MapRoomView.new()
+	view.id = "90"
+	root.add_child(view)
+	for look: String in ["boulder", "heap", "plug"]:
+		var holder := Node3D.new()
+		view.add_child(holder)
+		check(WayLooks.build(view, holder, Grid.SIDES.find("west"), {"kind": look}, look, "rock",
+				Vector2(2.7, 3.4), "", false, map), "%s in a shell's arch: a leaf hangs" % look)
+		var leaf: MeshInstance3D = leaf_in(holder)
+		if leaf != null:
+			var box: AABB = holder.global_transform.affine_inverse() * leaf.global_transform * leaf.mesh.get_aabb()
+			check(box.position.x <= -arch.x and box.end.x >= arch.x and box.position.y <= 0.0 and box.end.y >= arch.y,
+					"%s in a shell's arch: the leaf covers the whole arch (%s)" % [look, box])
+			var whole: AABB = WayLid.leaf_bounds(leaf,
+					holder.global_transform.affine_inverse() * leaf.global_transform)
+			check(whole.end.z > WayRubbleLook.DEPTH and whole.position.z < -WayRubbleLook.DEPTH,
+					"%s in a tall shell arch: the rubble spills past the shallow slab depth (%s)" % [look, whole])
+		view.remove_child(holder)
+		holder.free()
+	var one_face := Node3D.new()
+	view.add_child(one_face)
+	check(WayRubbleLook.hang(view, one_face, Transform3D.IDENTITY, 1, arch, Color.GRAY, 1),
+			"one-faced rubble door hangs")
+	var single: MeshInstance3D = leaf_in(one_face)
+	if single != null:
+		var single_box: AABB = WayLid.leaf_bounds(single,
+				one_face.global_transform.affine_inverse() * single.global_transform)
+		check(single_box.position.z >= -0.02,
+				"one-faced rubble keeps all stones off the hidden side (%s)" % [single_box])
+		var across: Vector2 = width_in_band(single, one_face.global_transform.affine_inverse() * single.global_transform,
+				arch.y * 0.75, arch.y * 0.85)
+		check(across.x <= -arch.x * 0.85 and across.y >= arch.x * 0.85,
+				"one-faced rubble fills both shoulders of the opening (%s in %.1f)" % [across, arch.x])
+	view.remove_child(one_face)
+	one_face.free()
+	root.remove_child(view)
+	view.free()
+
+func width_in_band(node: Node3D, local: Transform3D, low: float, high: float) -> Vector2:
+	var across := Vector2(INF, -INF)
+	var piece := node as MeshInstance3D
+	if piece != null and piece.mesh != null:
+		for point: Vector3 in piece.mesh.get_faces():
+			var at: Vector3 = local * point
+			if at.y >= low and at.y <= high:
+				across = Vector2(minf(across.x, at.x), maxf(across.y, at.x))
+	for child: Node in node.get_children():
+		if child is Node3D:
+			var inner: Vector2 = width_in_band(child as Node3D, local * (child as Node3D).transform, low, high)
+			across = Vector2(minf(across.x, inner.x), maxf(across.y, inner.y))
+	return across
+
 func check_field_wall_gate() -> void:
 	var row: Dictionary = make_field_wall_row()
 	var open_a: Dictionary = WayObject.opening_of(row, "a")
@@ -365,6 +502,8 @@ func run() -> void:
 	check_knob_leaves()
 	check_boulder_fits()
 	check_rolled_clear()
+	check_vine_cover()
+	check_shell_arch_filled()
 	check_field_wall_gate()
 	print("Door leaf fit smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)

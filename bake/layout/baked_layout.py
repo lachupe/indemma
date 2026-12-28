@@ -19,13 +19,14 @@ WRITER = "layout"
 STAGES = (WORLD, LAND, SEAT)
 
 PATHS = {
-    GROUNDS: GROUND,
+    GROUNDS: GROUND, "layout/neighbours": ROOM,
     "room_rows/rooms": ROOM, "room_rows/feet": SPACE,
     "catalogue/house_floors": ROOM, "catalogue/open_skies": ROOM, "catalogue/rock_floors": ROOM, "catalogue/laid_floors": ROOM,
     "meta/water_flow/flows": ROOM, "meta/water_pace": ROOM,
     "layout/buildings/clusters": ROOM, "layout/buildings/keys": ROOM, "layout/buildings/holes": SPACE,
     "layout/doors/door_only": ROOM, "layout/doors/portals_from": ROOM, "layout/doors/side_doors": ROOM, "layout/doors/way_doors": ROOM,
-    "layout/falls": ROOM, "layout/found_moves/under": ROOM,
+    "layout/doors/way_fronts": ROOM,
+    "layout/falls": ROOM, "layout/found_moves/under": ROOM, "layout/framed_sides": ROOM,
     "layout/frames/frame_of": ROOM, "layout/frames/fronts_from": ROOM, "layout/frames/group_of": ROOM, "layout/frames/incoming": ROOM,
     "layout/land/bridges": ROOM, "layout/land/decks": ROOM, "layout/land/elevation": ROOM, "layout/land/elevation_records": ROOM,
     "layout/land/ledge_rooms": ROOM, "layout/land/under": ROOM, "layout/land/under_paths": ROOM,
@@ -50,7 +51,7 @@ LAYOUT_FIELDS = (
     "rules_source", "found_moves", "fit_answers", "superseded", "rejected", "in_world", "warnings",
     "version", "surface_version", "elevation_groups", "elevation_counts", "elevation_version", "paths", "paths_drawn", "doors",
     "repointed_positions", "seat_took_prepared", "falls", "grounds", "space_grounds", "storeys", "buildings", "space_facts", "forest",
-    "sea_levels",
+    "sea_levels", "framed_sides", "neighbours",
 )
 WAY_LAYOUT_FIELDS = ("_world_cells", "frames", "claimed", "places", "lifted", "land", "rects", "paths", "paths_drawn", "doors", "grounds")
 METAS = ("water_flow", "water_pace")
@@ -63,7 +64,7 @@ _PORTAL = {EACH: {ITEM: {"space": NAME}}}
 TYPES = {
     "MapLayout": {
         "derived": {EACH: {"parent_id": NAME}}, "superseded": {EACH: TYPED_NAME}, "rejected": {ITEM: TYPED_NAME},
-        "in_world": {ITEM: TYPED_NAME},
+        "in_world": {ITEM: TYPED_NAME}, "framed_sides": {EACH: TYPED_INT},
     },
     "LayoutFrames": {
         "spaces": {EACH: {"id": NAME, "parent": NAME, "drawn": {"frame": NAME}, "found": {"parent_id": NAME}}},
@@ -81,6 +82,7 @@ TYPES = {
     "SpaceDoors": {
         "side_doors": {EACH: {EACH: {"space": NAME}}}, "side_cells": {EACH: {EACH: NAME}},
         "way_doors": {EACH: {EACH: {"space": NAME}}}, "door_only": {EACH: {EACH: NAME}}, "portals": _PORTAL, "portals_from": _PORTAL,
+        "way_fronts": {EACH: {EACH: {"space": NAME}}},
     },
 }
 _TUPLES = {gv.Vector2: "v2", gv.Vector2i: "v2i", gv.Vector3: "v3", gv.Vector3i: "v3i", gv.Vector4: "v4", gv.Color: "c", gv.Rect2: "r2",

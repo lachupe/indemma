@@ -42,10 +42,39 @@ func check_fence_depth() -> void:
 	check(is_equal_approx(fence.x, plain.x) and is_equal_approx(fence.y, plain.y), "a fence panel keeps the length and the height the bake gives it")
 	check(is_equal_approx(fence.z, plain.z * SideDraw.DEEPER["fence"]) and fence.z > plain.z, "a fence panel is drawn thicker across its line")
 
+func check_gate_posts_and_beams() -> void:
+	check(SideDraw.modelled("post") and SideDraw.modelled("lintel"), "gate posts and beams are modelled, not box stand-ins")
+	var post_mesh: Mesh = SideDraw.piece_mesh("post")
+	check(post_mesh != null and post_mesh.get_surface_count() > 0 and post_mesh.surface_get_material(0) is ShaderMaterial, "the default gate post wears the house timber shader")
+	var stone_post: Mesh = SideDraw.piece_mesh(SideDraw.drawn_of("post", 1))
+	check(stone_post != null and stone_post.get_surface_count() > 0, "the Grey Havens stone post variant loads")
+	var draw := SideDraw.new()
+	for at: int in SideDraw.models_of("lintel").size():
+		var drawn: String = SideDraw.drawn_of("lintel", at)
+		draw.learn(PackedStringArray([drawn]))
+		var beam_mesh: Mesh = draw.mesh_of(drawn)
+		check(beam_mesh != null and beam_mesh.get_surface_count() > 0 and beam_mesh.surface_get_material(0) is ShaderMaterial, drawn + " wears the house timber shader")
+		if beam_mesh == null:
+			continue
+		var beam_box: AABB = beam_mesh.get_aabb()
+		var posed: Transform3D = SideDraw.piece_pose("lintel", drawn, 3.6, 0.35, 0.0, Vector3.ZERO, draw.shared_facts()[drawn] as Dictionary)
+		var world_box: AABB = posed * beam_box
+		check(is_equal_approx(world_box.size.x, 3.6) and is_equal_approx(world_box.size.y, 0.35) and is_equal_approx(world_box.size.z, 0.35),
+			drawn + " keeps its length, height and 0.35 m depth: " + str(world_box.size))
+		check(absf(world_box.position.y) < 0.01, drawn + " sits on its bottom edge: " + str(world_box.position.y))
+	draw.free()
+	var open_post: Mesh = BarrierOpening.made_mesh("post")
+	check(open_post != null and open_post.get_surface_count() > 0 and open_post.surface_get_material(0) is ShaderMaterial, "BarrierOpening post wears the house timber shader")
+	if open_post != null:
+		var open_box: AABB = open_post.get_aabb()
+		check(absf(open_box.position.y) < 0.01 and is_equal_approx(open_box.size.y, 1.0) and is_equal_approx(open_box.size.x, 0.26),
+			"BarrierOpening post keeps its 0.26 x 1.0 unit footprint on y 0: " + str(open_box))
+
 func run() -> void:
 	check_near_lookup()
 	check_families()
 	check_fence_depth()
+	check_gate_posts_and_beams()
 	for wide: float in [0.14, 4.035, 7.9305]:
 		check_kit_mesh("kit:house_parts/bree_line/palisade-b:cut:%.3f:0.000" % wide,
 			{"path": "res://assets/house_parts/bree_line/palisade-b.glb", "width": wide, "height": 5.0, "depth": 1.0, "mirror": false, "cut": 0.0})
@@ -60,11 +89,19 @@ func run() -> void:
 		return
 	check(pieces.count > 0 and pieces.tiles.size() > 0, "it holds pieces by tile")
 	check_kit_mesh("kit:look/timber/wall:box", {"path": "", "width": 1.0, "height": 1.0, "depth": 0.6, "mirror": false, "box": true, "look": "timber", "piece": "wall"})
-	for mesh_name: String in pieces.meshes:
+	var used_meshes := PackedByteArray()
+	used_meshes.resize(pieces.meshes.size())
+	for at: int in range(pieces.count):
+		used_meshes[pieces.data.decode_u16(at * SidePieces.RECORD + SidePieces.MESH_AT)] = 1
+	for i: int in range(pieces.meshes.size()):
+		var mesh_name: String = pieces.meshes[i]
 		if SideKitDraw.is_kit(mesh_name):
 			check_kit_mesh(mesh_name, pieces.kit_meshes.get(mesh_name, {}))
 			continue
 		check(SideDraw.KIND_OF.has(mesh_name), "the file's mesh %s has a stand-in in SideDraw.KIND_OF" % mesh_name)
+		if used_meshes[i] == 1:
+			check(mesh_name in ["tree", "crown", "limb", "bank"] or not SideDraw.KIND_OF[mesh_name].is_empty() or SideDraw.modelled(mesh_name),
+				"no baked side piece falls through to box(): " + mesh_name)
 		if not SideDraw.model_of(mesh_name).is_empty():
 			check(SideDraw.modelled(mesh_name), "%s draws its model %s, installed, not a fallback" % [mesh_name, SideDraw.model_of(mesh_name)])
 	var total: int = 0
@@ -85,19 +122,31 @@ func run() -> void:
 	check(bare.is_empty(), "every edge the bake draws holds a piece or is the land's, an interface's or held by another drawer (%d bare): %s" % [bare.size(), bare.slice(0, 6)])
 	var draw := SideDraw.new()
 	draw.pieces = pieces
-	var stone: Mesh = draw.mesh_of("block")
-	check(stone != null and stone.get_surface_count() == 1, "the block mesh is made")
-	if stone != null:
-		var box: AABB = stone.get_aabb()
-		check(absf(box.size.x - 1.0) < 0.2 and absf(box.size.z - SideDraw.BLOCK_DEPTH) < 0.2 and absf(box.size.y - 1.0) < 0.2 and absf(box.position.y) < 0.1, "the block stands on y 0, about 1 x 1 x BLOCK_DEPTH: " + str(box))
-		var normals: PackedVector3Array = stone.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
+	var wall: Mesh = draw.mesh_of("field_wall")
+	check(SideDraw.modelled("field_wall") and wall != null and wall.get_surface_count() >= 1, "the field wall is a model")
+	check(draw.mesh_of("block") == null, "no code-made block mesh is left")
+	if wall != null:
+		var box: AABB = wall.get_aabb()
+		check(box.size.x > 3.0 and box.size.y > 0.8 and absf(box.position.y) < 0.1, "the field wall model stands on y 0 and runs along x: " + str(box))
+		var normals: PackedVector3Array = wall.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
 		var sound: bool = not normals.is_empty()
 		for n: Vector3 in normals:
 			sound = sound and n.is_finite() and absf(n.length() - 1.0) < 0.01
-		check(sound, "the block's normals are unit")
+		check(sound, "the wall's normals are unit")
+		var held: Array = GpuReadback.surfaces_of(wall as ArrayMesh)
+		var levels: Array = (held[0] as Dictionary).get("lods", []) as Array
+		var width: int = 2 if wall.surface_get_array_len(0) < 65536 else 4
+		var counts: Array[int] = [wall.surface_get_array_index_len(0) / 3]
+		var edges: Array[float] = []
+		for at: int in range(0, levels.size() - 1, 2):
+			edges.append(float(levels[at]))
+			counts.append((levels[at + 1] as PackedByteArray).size() / width / 3)
+		print("SIDE_WALL_LODS triangles per level, nearest first: ", counts, " edge lengths ", edges)
+		check(not levels.is_empty(), "the wall model keeps distance levels through the copy the side drawer makes: %s" % str(counts))
 	draw.free()
 	check_lips()
 	check_kits()
+	check_one_inner_face_per_ring_side()
 	check_kit_looks()
 	check_concealed_frames()
 	check_filled(pieces)
@@ -235,7 +284,7 @@ func check_closing_unhidden(node: Node3D, closing: int) -> void:
 static func cut_in_the_way(mesh: Mesh) -> bool:
 	for surface: int in range(mesh.get_surface_count() if mesh != null else 0):
 		var shaded := mesh.surface_get_material(surface) as ShaderMaterial
-		if shaded != null and shaded.shader == Palette.CANOPY_SHADER and not is_equal_approx(float(shaded.get_shader_parameter("in_the_way")), Palette.FADE_OPACITY):
+		if shaded != null and Palette.is_canopy(shaded.shader) and not is_equal_approx(float(shaded.get_shader_parameter("in_the_way")), Palette.FADE_OPACITY):
 			return true
 	return false
 
@@ -248,7 +297,7 @@ func check_lips() -> void:
 		"the pseudo sides are kept out of the edge table's exclusion")
 	check(SidePieces.rooms_of("9:north|7:south") == PackedStringArray(["9", "7"]) and SidePieces.rooms_of("9:north") == PackedStringArray(["9", ""]), "a plain key and one without a bar read")
 	var header := {"schema": SidePieces.SCHEMA, "meshes": ["tree", "rock"], "roles": ["core", "hero"], "edges": ["lip:ridge:1.2/4411#0", "lonely", "5:north|6:south", "7:north|8:south", "9:north|10:south"],
-		"side_index": {"flags": [1, 1, 1, 0, 1], "role_flags": [1, 1], "tile_edges": [[0, 1, 2]], "walls": [-1, -1, -1, -1, -1]},
+		"side_index": {"flags": [1, 1, 1, 0, 1], "shell": [0, 0, 0, 0, 0], "role_flags": [1, 1], "tile_edges": [[0, 1, 2]], "walls": [-1, -1, -1, -1, -1]},
 		"inside_only": {}, "interface": ["9:north|10:south"], "count": 3, "tiles": [[0, 0, 0, 3]]}
 	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()
 	var raw := PackedByteArray()
@@ -356,6 +405,37 @@ func kit_rows(poses: Array[Transform3D]) -> PackedFloat32Array:
 			pose.basis.x.y, pose.basis.y.y, pose.basis.z.y, pose.origin.y, pose.basis.x.z, pose.basis.y.z, pose.basis.z.z, pose.origin.z]))
 	return rows
 
+func check_one_inner_face_per_ring_side() -> void:
+	var kits := SideKitDraw.new()
+	var names: Array[String] = ["kit:house_parts/tharbad/city-wall-a", "kit:house_parts/tharbad/city-wall-b"]
+	var files: Array[String] = ["city-wall-a", "city-wall-b"]
+	var groups: Dictionary = {}
+	var runs: Array[AABB] = []
+	for which: int in 2:
+		var facts: Dictionary = {"path": "res://assets/house_parts/tharbad/%s.glb" % files[which], "width": 4.0, "height": 6.0, "depth": 1.4, "mirror": false}
+		var shape: Mesh = kits.mesh_of(names[which], facts)
+		check(shape != null, "%s loads" % files[which])
+		if shape == null:
+			return
+		var poses: Array[Transform3D] = []
+		for module: int in range(which, 4, 2):
+			poses.append(Transform3D(Basis.IDENTITY, Vector3(-8.0 + module * 4.0 + 2.0, 0.0, 0.0)))
+		var rows := kit_rows(poses)
+		groups[names[which]] = [names[which], [], 2, poses.size(), rows, 0.0, Rect2(), true, facts]
+		var run := BatchPoses.from_rows(rows, 0) * shape.get_aabb()
+		for at: int in range(12, rows.size(), 12):
+			run = run.merge(BatchPoses.from_rows(rows, at) * shape.get_aabb())
+		runs.append(run)
+	var pieces := SidePieces.new()
+	var merged := kits.wall_runs(groups, pieces, false, true)
+	var union := runs[0].merge(runs[1])
+	check(merged.size() == 1 and merged[0].is_equal_approx(union), "the wall runs of a ring side, city-wall-a and city-wall-b, are one run (%s, want %s)" % [merged, union])
+	check(merged[0].size.x > runs[0].size.x + 3.0 and merged[0].size.x > runs[1].size.x + 3.0, "that run is longer than either wall alone")
+	var apart := kits.wall_runs(groups, pieces, false, false)
+	check(apart.size() == 2 and apart[0].is_equal_approx(runs[0]) and apart[1].is_equal_approx(runs[1]), "off a ring each wall keeps its own run")
+	groups[names[1]][7] = false
+	check(kits.wall_runs(groups, pieces, false, true).size() == 1 and kits.wall_runs(groups, pieces, false, true)[0].is_equal_approx(runs[0]), "a group that is not a wall run is left out of the run")
+
 func check_kits() -> void:
 	var kits := {"meshes": {
 		"kit:cavekit/template-wall": {"path": "res://assets/cavekit/template-wall.glb", "width": 4.0, "height": 4.05, "depth": 0.5, "mirror": false},
@@ -363,7 +443,7 @@ func check_kits() -> void:
 		"kit:cavekit/template-detail": {"path": "res://assets/cavekit/template-detail.glb", "width": 2.64, "height": 4.35, "depth": 0.0, "mirror": false}},
 		"looks": [["afab98", 0.2]]}
 	var header := {"schema": SidePieces.SCHEMA, "inside_only": {}, "meshes": ["rock", "kit:cavekit/template-wall", "kit:cavekit/template-wall:m", "kit:cavekit/template-detail"],
-		"side_index": {"flags": [5], "role_flags": [1, 5, 5], "tile_edges": [[0]], "walls": [0], "layouts": [[0, [[0, 1000, 420]]]],
+		"side_index": {"flags": [5], "shell": [0], "role_flags": [1, 5, 5], "tile_edges": [[0]], "walls": [0], "layouts": [[0, [[0, 1000, 420]]]],
 			"shapes": [[{"kind": "wall", "face": 7.5, "from": -8, "to": -4, "top": 4.15}]]},
 		"roles": ["core", "kit_wall", "kit_seam"], "edges": ["1:east|2:west"], "kits": kits, "count": 3, "tiles": [[0, 0, 0, 3]]}
 	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()
@@ -392,6 +472,12 @@ func check_kits() -> void:
 	check(made.from_raw(raw), "a kit file reads: " + made.reason)
 	var wall: Array = made.wall_layout("1:east|2:west")
 	check(is_equal_approx(made.wall_top(wall, 10.0), 4.2) and made.wall_top(wall, 9.0) == 0.0, "wall height follows the live floor")
+	made.roles[2] = SidePieces.POST
+	made.data.encode_u16(2 * SidePieces.RECORD + 12, 500)
+	check(is_equal_approx(made.own_wall_top("1", "1:east|2:west", 10.0), 4.2) and made.own_wall_top("1", "1:east|2:west", 9.0) == 0.0
+		and made.own_wall_top("1", "3:east|", 10.0) == 0.0, "a taller corner post is no part of the wall's own top")
+	made.roles[2] = "kit_seam"
+	made.data.encode_u16(2 * SidePieces.RECORD + 12, 420)
 	var view := MapRoomView.new()
 	view.wall_kit = "timber"
 	view.bake_sides.append({"drawn": true, "stretches": made.wall_spans(wall)})

@@ -22,8 +22,8 @@ const TEXTURES_KEY: String = "model_textures"
 const CULTURE_FLOORS_KEY: String = "culture_floors"
 const LAND_FEATURES_KEY: String = "land_features"
 const LAND_DETAIL_KEY: String = "land_detail"
-const LAND_DETAIL_CHOICES: Array[String] = ["off", "low", "medium", "high"]
-const LAND_DETAIL_DEFAULT: String = "medium"
+const LAND_DETAIL_CHOICES: Array[String] = ["off", "on"]
+const LAND_DETAIL_DEFAULT: String = "on"
 const LAND_MESH_KEY: String = "land_mesh"
 const LAND_MESH_CHOICES: Array[String] = ["4", "adaptive", "2", "1"]
 const LAND_MESH_DEFAULT: String = "adaptive"
@@ -36,6 +36,10 @@ const WATER_SSR_STEPS: Dictionary[String, int] = {"plain": 0, "low": 16, "high":
 const ATLAS_KEY: String = "atlas"
 const GROUND_FINE_KEY: String = "ground_fine"
 const GROUND_FINE_DEFAULT: bool = true
+const HOUSE_DETAIL_KEY: String = "house_detail"
+const HOUSE_DETAIL_CHOICES: Array[String] = ["low", "medium", "high"]
+const HOUSE_DETAIL_DEFAULT: String = "medium"
+const HOUSE_DETAIL_LEVELS: Dictionary[String, int] = {"low": 0, "medium": 1, "high": 2}
 const DYNAMIC_SCALE_KEY: String = "dynamic_scale"
 const DYNAMIC_SCALE_DEFAULT: bool = false
 const BARRIER_DETAIL_KEY: String = "barrier_detail"
@@ -64,11 +68,12 @@ const ENHANCED_GLOW_STRENGTH: float = 0.85
 const ENHANCED_GLOW_BLOOM: float = 0.05
 const ENHANCED_GLOW_THRESHOLD: float = 1.15
 const ENHANCED_GLOW_SCALE: float = 2.0
+const ENHANCED_GLOW_LEVELS: Dictionary[int, float] = {1: 0.2, 2: 0.65, 3: 0.55, 4: 0.25, 5: 0.08}
 const GLOW_LEVELS: int = 7
 const GLOW_LEVEL_SEEN: float = 0.01
 const GLOW_MIPS_PAST_LEVEL: int = 3
 const ENHANCED_CONTRAST: float = 1.0
-const ENHANCED_SATURATION: float = 1.06
+const ENHANCED_SATURATION: float = 1.0
 const ENHANCED_SSAO_RADIUS: float = 0.88
 const ENHANCED_SSAO_INTENSITY: float = 3.2
 const ENHANCED_SSAO_POWER: float = 2.15
@@ -79,7 +84,7 @@ const ENHANCED_SSR_STEPS: int = 48
 const ENHANCED_SSR_FADE_IN: float = 0.15
 const ENHANCED_SSR_FADE_OUT: float = 1.5
 const ENHANCED_SSR_TOLERANCE: float = 0.25
-const TEXTURE_CHOICES: Array[String] = ["high", "low"]
+const TEXTURE_CHOICES: Array[String] = ["high", "medium", "low", "minimum"]
 const TEXTURES_DEFAULT: String = "high"
 const FULL_TEXTURES_KEY: String = "full_textures"
 const FULL_TEXTURES_DEFAULT: bool = false
@@ -112,18 +117,18 @@ const PROJECT_SIZE := Vector2i(1280, 800)
 
 const PRESETS: Dictionary[String, Dictionary] = {
 	"minimum": {"scale": 0.5, "fps": 30, "shadows": false, "props": "near", "trees": "light", "tree_shadows": "off",
-		"land": "off", "fine": false, "water": "plain", "atmosphere": "classic", "cascades": 2,
-		"anti_aliasing": "off", "model_textures": "low", "character_textures": "low", "full_textures": false, "land_light": "map",
-		"barrier": "light", "cache_max": 4096},
+		"land": "off", "fine": false, "water": "plain", "house_detail": "low", "atmosphere": "classic", "cascades": 2,
+		"anti_aliasing": "off", "model_textures": "minimum", "character_textures": "medium", "full_textures": false, "land_light": "map",
+		"barrier": "light"},
 	"laptop": {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light", "tree_shadows": "off",
-		"land": "low", "land_mesh": "2", "fine": false, "water": "plain", "atmosphere": "classic",
-		"cascades": 2, "anti_aliasing": "auto", "model_textures": "low", "dynamic_scale": true, "cache_max": 4096},
+		"land": "on", "land_mesh": "2", "fine": false, "water": "plain", "house_detail": "low", "atmosphere": "classic",
+		"cascades": 2, "anti_aliasing": "auto", "model_textures": "low", "character_textures": "medium", "full_textures": false, "dynamic_scale": true},
 	"balanced": {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full", "tree_shadows": "near",
-		"land": "medium", "fine": true, "water": "low", "atmosphere": "enhanced", "cascades": 2,
-		"anti_aliasing": "auto", "cache_max": 0},
-	"full": {"scale": 1.0, "fps": 0, "shadows": true, "props": "far", "trees": "full", "tree_shadows": "all", "land": "high",
-		"fine": true, "water": "high", "atmosphere": "enhanced", "cascades": 4,
-		"anti_aliasing": "auto", "cache_max": 0},
+		"land": "on", "fine": true, "water": "low", "house_detail": "medium", "atmosphere": "enhanced", "cascades": 2,
+		"anti_aliasing": "auto", "model_textures": "medium", "character_textures": "medium", "full_textures": false},
+	"full": {"scale": 1.0, "fps": 0, "shadows": true, "props": "far", "trees": "full", "tree_shadows": "all", "land": "on",
+		"fine": true, "water": "high", "house_detail": "high", "atmosphere": "enhanced", "cascades": 4,
+		"anti_aliasing": "auto", "model_textures": "high", "character_textures": "medium", "full_textures": false},
 }
 const PRESET_START_ROWS: Array[String] = ["warm_up", "model_textures", "character_textures", "full_textures", "land_light",
 	"barrier"]
@@ -143,8 +148,8 @@ static func store(key: String, value: Variant, path: String = CFG) -> bool:
 	return stored(key, null, path) == value
 
 const START_KEYS: Array[String] = [SHADOWS_KEY, PROPS_KEY, TREES_KEY, TREE_SHADOWS_KEY, CASCADES_KEY, LAND_DETAIL_KEY,
-	ANTI_ALIASING_KEY, LAND_MESH_KEY, WATER_KEY, GROUND_FINE_KEY, ATMOSPHERE_KEY, LAND_LIGHT_KEY, TEXTURES_KEY, CHARACTER_TEXTURES_KEY,
-	BARRIER_DETAIL_KEY, FULL_TEXTURES_KEY, DYNAMIC_SCALE_KEY, CACHE_MAX_KEY]
+	ANTI_ALIASING_KEY, LAND_MESH_KEY, WATER_KEY, GROUND_FINE_KEY, HOUSE_DETAIL_KEY, ATMOSPHERE_KEY, LAND_LIGHT_KEY, TEXTURES_KEY,
+	CHARACTER_TEXTURES_KEY, BARRIER_DETAIL_KEY, FULL_TEXTURES_KEY, DYNAMIC_SCALE_KEY]
 
 static func forget(key: String, path: String = CFG) -> void:
 	RendererChoice._forget_keys(path, [[SECTION, key]])
@@ -159,6 +164,11 @@ static func forget_start_rows(path: String = CFG) -> void:
 
 static func performance_switches() -> Array[Dictionary]:
 	return PerformanceSwitches.SWITCHES
+
+const AUTO_SKIP: String = PerformanceSwitches.AUTO_SKIP
+
+static func recommend_performance(available_mb: int, current: Dictionary[String, bool], file: ConfigFile, shared: bool = false) -> Dictionary[String, bool]:
+	return PerformanceSwitches.recommend(available_mb, current, file, shared)
 
 static func performance_default(key: String) -> bool:
 	return PerformanceSwitches.default_of(key)
@@ -371,6 +381,15 @@ static func live_ground_fine() -> bool:
 static func write_ground_fine(on: bool, path: String = CFG) -> bool:
 	return store(GROUND_FINE_KEY, on, path)
 
+static func house_detail_in(path: String = CFG) -> String:
+	return _word(stored(HOUSE_DETAIL_KEY, HOUSE_DETAIL_DEFAULT, path), HOUSE_DETAIL_CHOICES, HOUSE_DETAIL_DEFAULT)
+
+static func live_house_detail() -> String:
+	return _word(live(HOUSE_DETAIL_KEY, HOUSE_DETAIL_DEFAULT), HOUSE_DETAIL_CHOICES, HOUSE_DETAIL_DEFAULT)
+
+static func write_house_detail(word: String, path: String = CFG) -> bool:
+	return word in HOUSE_DETAIL_CHOICES and store(HOUSE_DETAIL_KEY, word, path)
+
 static func dynamic_scale_in(path: String = CFG) -> bool:
 	var value: Variant = stored(DYNAMIC_SCALE_KEY, DYNAMIC_SCALE_DEFAULT, path)
 	return value if value is bool else DYNAMIC_SCALE_DEFAULT
@@ -382,7 +401,7 @@ static func live_dynamic_scale() -> bool:
 static func write_dynamic_scale(on: bool, path: String = CFG) -> bool:
 	return store(DYNAMIC_SCALE_KEY, on, path)
 
-static func hand_ground_fine(materials: Array[ShaderMaterial]) -> void:
+static func hand_ground_fine(materials: Array[ShaderMaterial]) -> bool:
 	var on: bool = live_ground_fine()
 	var changed: bool = false
 	for each: ShaderMaterial in materials:
@@ -391,6 +410,7 @@ static func hand_ground_fine(materials: Array[ShaderMaterial]) -> void:
 			changed = true
 	if changed:
 		RenderingServer.global_shader_parameter_set("ground_fine", on)
+	return changed
 
 static func water_in(path: String = CFG) -> String:
 	return _word(stored(WATER_KEY, WATER_DEFAULT, path), WATER_CHOICES, WATER_DEFAULT)
@@ -417,11 +437,20 @@ static func hand_water(held: int) -> int:
 		RenderingServer.global_shader_parameter_set("water_detail", 1.0 if detail else 0.0)
 	return now
 
+static func land_word(stored_word: Variant) -> String:
+	if not stored_word is String or str(stored_word).is_empty():
+		return LAND_DETAIL_DEFAULT
+	return "off" if stored_word == "off" else "on"
+
+static func _stored_land(path: String) -> String:
+	var raw: Variant = stored(LAND_DETAIL_KEY, "", path)
+	return land_word(raw) if raw is String and not str(raw).is_empty() else ""
+
 static func land_detail_in(path: String = CFG) -> String:
-	return _word(stored(LAND_DETAIL_KEY, LAND_DETAIL_DEFAULT, path), LAND_DETAIL_CHOICES, LAND_DETAIL_DEFAULT)
+	return land_word(stored(LAND_DETAIL_KEY, LAND_DETAIL_DEFAULT, path))
 
 static func live_land_detail() -> String:
-	return _word(live(LAND_DETAIL_KEY, LAND_DETAIL_DEFAULT), LAND_DETAIL_CHOICES, LAND_DETAIL_DEFAULT)
+	return land_word(live(LAND_DETAIL_KEY, LAND_DETAIL_DEFAULT))
 
 static func write_land_detail(word: String, path: String = CFG) -> bool:
 	return word in LAND_DETAIL_CHOICES and store(LAND_DETAIL_KEY, word, path)
@@ -506,14 +535,20 @@ static func apply_atmosphere(environment: Environment, enhanced: bool) -> void:
 	environment.glow_hdr_threshold = ENHANCED_GLOW_THRESHOLD
 	environment.glow_hdr_scale = ENHANCED_GLOW_SCALE
 	environment.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
-	environment.set_glow_level(1, 0.2)
-	environment.set_glow_level(2, 0.65)
-	environment.set_glow_level(3, 0.55)
-	environment.set_glow_level(4, 0.25)
-	environment.set_glow_level(5, 0.08)
+	for level: int in ENHANCED_GLOW_LEVELS:
+		environment.set_glow_level(level, ENHANCED_GLOW_LEVELS[level])
 	environment.adjustment_brightness = 1.0
 	environment.adjustment_contrast = ENHANCED_CONTRAST
 	environment.adjustment_saturation = ENHANCED_SATURATION
+
+static func fit_glow(environment: Environment, drawn: Vector2i) -> void:
+	if not environment.glow_enabled:
+		return
+	var side: int = maxi(drawn.x, drawn.y)
+	for level: int in ENHANCED_GLOW_LEVELS:
+		var held: float = ENHANCED_GLOW_LEVELS[level] if side >= 1 << (level + GLOW_MIPS_PAST_LEVEL) else 0.0
+		if not is_equal_approx(environment.get_glow_level(level), held):
+			environment.set_glow_level(level, held)
 
 static func glow_least_side(environment: Environment) -> int:
 	if environment == null or not environment.glow_enabled:
@@ -705,8 +740,9 @@ static func preset_rows(path: String = CFG) -> Dictionary:
 	var overrides: Dictionary = _lighting_overrides(RendererChoice._open(path))
 	return {"scale": scale if scale > 0.0 else 1.0, "fps": maxi(RendererChoice.fps_in(path), 0),
 		"shadows": shadows_in(path), "props": prop_detail_in(path), "trees": trees if not trees.is_empty() else TREES_DEFAULT,
-		"tree_shadows": tree_shadows_in(path), "land": str(stored(LAND_DETAIL_KEY, "", path)),
+		"tree_shadows": tree_shadows_in(path), "land": _stored_land(path),
 		"fine": stored(GROUND_FINE_KEY, "", path), "water": str(stored(WATER_KEY, "", path)),
+		"house_detail": str(stored(HOUSE_DETAIL_KEY, "", path)),
 		"atmosphere": str(stored(ATMOSPHERE_KEY, "", path)),
 		"cascades": cascades_in(path) if not str(stored(CASCADES_KEY, "", path)).is_empty() else "",
 		"anti_aliasing": str(stored(ANTI_ALIASING_KEY, "", path)),
@@ -750,10 +786,10 @@ static func preset_of(rows: Dictionary) -> String:
 				and str(rows.get("land", "")) in ["", preset["land"]] \
 				and (rows.get("fine", "") is String or rows.get("fine") == preset["fine"]) \
 				and str(rows.get("water", "")) in ["", preset["water"]] \
+				and str(rows.get("house_detail", "")) in ["", preset["house_detail"]] \
 				and str(rows.get("atmosphere", "")) in ["", preset["atmosphere"]] \
 				and (rows.get("cascades", "") is String or rows.get("cascades") == preset["cascades"]) \
 				and str(rows.get("anti_aliasing", "")) in ["", preset["anti_aliasing"]] \
-				and (rows.get("cache_max", "") is String or TypedRead.int_val(rows.get("cache_max")) == int(preset["cache_max"])) \
 				and PRESET_START_ROWS.all(func(row: String) -> bool:
 					return not preset.has(row) or rows.get(row) == preset[row] or (row == "model_textures" and str(rows.get(row, "")).is_empty())):
 			return name
@@ -772,6 +808,14 @@ static func _reset_lighting(path: String) -> bool:
 			ProjectSettings.set_setting("%s/%s" % [SECTION, key], null)
 	return true
 
+static func initial_preset(name: String, path: String) -> bool:
+	if not store_preset(name, path):
+		return false
+	if path == CFG:
+		for key: String in [TEXTURES_KEY, CHARACTER_TEXTURES_KEY, FULL_TEXTURES_KEY]:
+			ProjectSettings.set_setting("%s/%s" % [SECTION, key], stored(key, null, path))
+	return true
+
 static func store_preset(name: String, path: String = CFG) -> bool:
 	if not PRESETS.has(name):
 		return false
@@ -786,9 +830,9 @@ static func store_preset(name: String, path: String = CFG) -> bool:
 	held = write_atmosphere(str(preset["atmosphere"]), path) and held
 	held = _reset_lighting(path) and held
 	held = write_water(str(preset["water"]), path) and held
+	held = write_house_detail(str(preset["house_detail"]), path) and held
 	held = write_cascades(int(preset["cascades"]), path) and held
 	held = write_anti_aliasing(str(preset["anti_aliasing"]), path) and held
-	held = write_cache_max(int(preset["cache_max"]), path) and held
 	held = write_model_textures(str(preset.get("model_textures", TEXTURES_DEFAULT)), path) and held
 	if preset.has("character_textures"):
 		held = write_character_textures(str(preset["character_textures"]), path) and held

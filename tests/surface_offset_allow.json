@@ -1,5 +1,7 @@
 {
+ "src/runtime/hud/hud.gd MESSAGE_LIFT": "screen layout: how far the message column stands above the strip, a share of the window height",
  "src/runtime/rooms/room_exits.gd WAY_OUT_LIFT": "label: the name of a way out over the floor of the room you stand in, not a drawn surface",
+ "src/runtime/app/room_steps.gd SIGN_LIFT": "label: the name of the way out a step about would take, over its door, not a drawn surface",
  "bake/cave_shell/mesh.py UNDER_ROOM": "another fact: how high a cave ceiling stands under a room of the storey above",
  "tools/found_gd/ground/layout_land.gd UNDER_DECK_LEAST": "the least clearance under a deck, not a drawn surface",
  "tools/found_gd/ground/sea_level.gd UNDER_SURFACE": "a storey's depth under the sea's surface, not a drawn surface",
@@ -44,11 +46,11 @@
  "src/runtime/world/combat_group.gd WAY_LIFT": "marker: a combat group's way arrow",
  "src/runtime/world/exit_lines.gd LIFT": "marker: the map's exit lines",
  "src/runtime/world/flee_marks.gd LIFT": "marker: flee marks over a room",
+ "src/runtime/world/track_marks.gd FLOOR_LIFT": "marker: track footprints over a room floor",
  "src/runtime/world/frame_land.gd FAR_UNDER": "the far level of a frame's band under its lowest point: no walked height",
  "src/runtime/world/place_envelope.gd CANOPY_UNDER": "a canopy's height over the floor: no walked height",
  "src/runtime/world/place_label_view.gd LIFT": "label: a place's name over its room",
  "src/runtime/world/surround_sea.gd UNDER_SEA_REACH": "a reach under the sea, not a walked surface",
- "src/runtime/world/third_person_camera.gd CUT_UNDER": "camera",
  "src/runtime/world/third_person_camera.gd LIFT_IN_SPEED": "camera",
  "src/runtime/world/third_person_camera.gd LIFT_OUT_SPEED": "camera",
  "src/runtime/world/water_crash.gd RING_LIFT": "effect: a fall's moving foam ring, not a still surface",
@@ -57,5 +59,6 @@
  "src/runtime/world/window_roofs.gd BASE_UNDER": "a cut height for an opened shell's base (a clip plane), not a drawn surface",
  "src/shared/map/height/ground_height.gd LIFT_OFF_LAND": "a tolerance: how far a miniature room may stand off its ground and still be on it",
  "src/shared/map/ledge_shelf.gd LIFT": "the step a walker takes over a ledge's rock: a height test and a cap on that rock, not a drawn surface",
+ "src/runtime/world/instance_surround.gd WAY_ROAD_UNDER": "how far a way's road laps in plan under the room it leaves: a length on the map, not a height",
  "src/shared/map/height/surface_rank.gd LAND_UNDER": "the owner"
 }

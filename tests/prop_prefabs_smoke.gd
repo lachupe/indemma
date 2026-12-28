@@ -4,13 +4,65 @@ extends "res://tests/test_support.gd"
 
 func run() -> void:
 	check_kinds()
+	check_repeated_demand()
+	check_shared_appearances()
 	check_warnings()
 	check_signs_shared()
 	check_named_models()
 	check_glows()
 	check_tints()
+	check_models_arriving()
 	PropPrefabs.choose(false)
 	end_test(0)
+
+class PreloadProbe:
+	extends PropsAhead
+
+	var queued: Array[String] = []
+
+	func _queue_look(spec: Dictionary, look: String) -> int:
+		queued.append(look)
+		return super._queue_look(spec, look)
+
+	func order() -> Array:
+		return [_to_make, _to_model, _houses.keys()]
+
+func check_shared_appearances() -> void:
+	var spec: Dictionary[String, Variant] = {
+		"pieces": [{"procedural": "body", "model": "plain"}],
+		"appearances": {
+			"bare": {"pieces": []},
+			"full": {"add": [{"procedural": "hat"}]},
+			"tinted": {"model": "blue"},
+		},
+	}
+	var ahead := PreloadProbe.new()
+	for look: String in ["full", "bare", "full", "tinted", "", "bare"]:
+		ahead.want("figure", spec, [look])
+	check_eq(ahead.queued, ["full", "bare", "tinted", ""], "each look expands once, requested first, including an empty result and a later default")
+	check_eq(ahead.instances, 6, "each request counts only its own procedural pieces")
+	ahead.want("other", spec, ["bare"])
+	check_eq(ahead.queued.slice(4), ["bare", "full", "tinted"], "another kind resolves the same names separately")
+	check_eq(ahead.wanted(), 4, "shared procedural prefabs are queued once across kinds")
+
+func check_repeated_demand() -> void:
+	var catalogue := MapCatalogue.new()
+	catalogue.index_room({"room_id": "1", "server_id": "", "name": "Room", "attributes": {}, "map_position_enu": [0, 0, 0],
+		"fields": {"terrain": ["FIELD"]}, "exits": {}})
+	var names: Array[String] = ["cauldron:fire@west", "house:shire", "cauldron:fire@east", "cauldron:orcish", "cauldron", "house:shire"]
+	var overlay := MapOverlay.new()
+	overlay.look_rule = func(_overlay: MapOverlay, _map: MapCatalogue, _id: String) -> Dictionary: return {"props": names}
+	var ahead := PreloadProbe.new()
+	ahead.plan(catalogue, overlay)
+	ahead.collect_some(-1)
+	var direct := PreloadProbe.new()
+	for name: String in names:
+		var kind: String = PropNames.kind_of(name)
+		var appearances: Array[String] = [PropNames.appearance_of(name)]
+		direct.want(kind, PropNames.kind_row(kind), appearances)
+	direct.gather()
+	check_eq(ahead.order(), direct.order(), "repeated demand preserves prefab, substitution, model and house order")
+	check_eq(ahead.instances, direct.instances, "each repeated appearance still counts its own procedural pieces")
 
 func check_kinds() -> void:
 	var kinds: Dictionary = PropNames.kind_rows()
@@ -106,7 +158,9 @@ func check_signs_shared() -> void:
 	held = PropPrefabs.new()
 	held.enabled = 1
 	MaterialLibrary.hold(PropPrefabs.HELD, held)
-	ahead.plan(catalogue, MapOverlay.new())
+	var overlay := MapOverlay.new()
+	overlay.looks = func(_room: String) -> Dictionary: return {}
+	ahead.plan(catalogue, overlay)
 	ahead.prepare_some(-1)
 	var late: int = held.made_late
 	for kind: String in SignKit.WARNINGS:
@@ -216,6 +270,23 @@ func check_tints() -> void:
 	var kept := instance_from_id(worn[0]) as StandardMaterial3D
 	check(kept != null and kept.albedo_color.is_equal_approx(ObjectVariety.ORE_TONES["copper"]), "which outlives them and has the tint")
 	check(errors.count == 0, "a tinted prop never drawn goes without an error: %d" % errors.count)
+
+func check_models_arriving() -> void:
+	PropPrefabs.choose(true)
+	var waiting := BoxMesh.new()
+	waiting.set_meta(KitLoad.STAND_IN, "res://assets/props/waiting.glb")
+	var real := SphereMesh.new()
+	for kind: String in ["cobweb", "cocoon"]:
+		var early := RoomObjectView.new()
+		early.model = waiting
+		PropPrefabs.build(early, kind, "arriving")
+		for turn: int in 2:
+			var late := RoomObjectView.new()
+			late.model = real
+			PropPrefabs.build(late, kind, "arriving")
+			check(triangles(late) > triangles(early), "a %s built before its model arrived leaves the one built after it drawn (%d triangles)" % [kind, triangles(late)])
+			late.free()
+		early.free()
 
 func check_glows() -> void:
 	var fires: Array[FireView] = [FireView.new(), FireView.new()]

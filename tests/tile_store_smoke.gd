@@ -18,23 +18,26 @@ class Errors:
 			errors += 1
 		lock.unlock()
 
-static func batch(points: int, index: Array[int], material: int = 1) -> PackedByteArray:
+static func batch(points: int, index: Array[int], material: int = 1, layer_count: int = 8, mark: int = 0) -> PackedByteArray:
 	var body := PackedByteArray()
 	body.resize(4 + TileStore.BATCH_HEAD)
 	body.encode_u32(0, 0)
 	body.encode_u16(4, TileStore.NO_ROOM)
 	body.encode_u16(6, material)
-	body[8] = 8
+	body[8] = layer_count
 	body[9] = 0
 	body.encode_u32(10, points)
 	body.encode_u32(14, index.size())
 	var planes := PackedByteArray()
-	planes.resize(points * 19)
+	planes.resize(points * (11 + layer_count))
 	for k: int in range(points):
 		planes[k] = 1
 	planes[points * 11] = 2
 	planes[points * 13] = 255
-	planes[points * 18] = 90
+	if layer_count > 7:
+		planes[points * 18] = 90
+	if layer_count > 9:
+		planes[points * 20] = mark
 	body.append_array(planes)
 	var low := PackedByteArray()
 	var high := PackedByteArray()
@@ -201,6 +204,8 @@ func decodes_what_python_packed(folder: String) -> void:
 	check(worker.size() == 1 and ((worker[0] as Dictionary)[TileStore.GEOMETRY]["batches"] as Array).size() == got.size(), "a worker reads and decodes the tile")
 
 func check_room_reads(store: TileStore, row: Array, tile: Dictionary) -> void:
+	if OS.has_feature("linux") and OS.has_feature("x86_64") and not OS.has_feature("web"):
+		check(BandBodies.native() != null, "the native library is not usable: %s (tools/build_native.sh, tools/worktree_setup.sh)" % BandBodies.native_missing())
 	var tags: Array[int] = [TileStore.RECORDS_ONLY, TileStore.PLACEMENTS]
 	for first: bool in [true, false]:
 		var key: String = str(first)
@@ -232,6 +237,14 @@ func check_room_reads(store: TileStore, row: Array, tile: Dictionary) -> void:
 	var short: Array = unpack.call(PackedByteArray(), 0, 3, 3, 0, Vector3i.ZERO, 0, Vector2i.ZERO, Vector2i.ZERO)
 	check(short.is_empty(), "native input bounds are checked before reading")
 
+func inline_shell_reads_are_made_once(file: TileStore) -> void:
+	var fill := RoomFill.new()
+	var task: int = Workers.start(fill.start_shells.bind(file))
+	Workers.wait(task)
+	Workers.forget(task)
+	fill.fill_now()
+	check(fill.ready() and fill.shells_made == 1 and fill.shell_meshes("space:a|0|0,0").size() == 2, "inline shell reads also make the tile's meshes")
+
 func run() -> void:
 	var errors := Errors.new()
 	OS.add_logger(errors)
@@ -260,23 +273,49 @@ func run() -> void:
 	check((meshes[0][0] as ArrayMesh).surface_get_format(0) & Mesh.ARRAY_FORMAT_CUSTOM0 != 0, "a batch's surfaces go into its mesh")
 	var fill := RoomFill.new()
 	fill.start_shells(file)
+	fill.start_shells(file)
 	fill.fill_now()
 	var ready: Array = fill.shell_meshes("space:a|0|0,0")
 	check(fill.ready() and fill.shells_made == 1 and ready.size() == 2, "the fill makes every shell tile's meshes ahead")
 	if ready.size() == 2:
 		check((ready[0][0] as ArrayMesh).get_surface_count() == (meshes[0][0] as ArrayMesh).get_surface_count() and ready[0][1] == meshes[0][1],
 			"a shell made ahead is the one made when asked")
+	inline_shell_reads_are_made_once(file)
 	var old_path: String = path.get_basename() + "_old.bin"
 	write(old_path, shell_file(batch(3, [0, 1, 2]), fields_of(7, 3, 3), "CSH7"))
 	var said_old: int = errors.reasons.size()
 	check(TileStore.read(old_path).frames.is_empty() and errors.reasons.size() > said_old, "a file of another magic is no store, with a reason")
 	DirAccess.remove_absolute(old_path)
-	var stones: Dictionary = CaveShellDraw.stone_arrays(CaveShellDraw.CAVE_STONE_LAYERS)
-	if ResourceLoader.exists(CaveShellDraw.CAVE_STONES["stone_maps"]):
-		check(stones.size() == 2 and (stones["stone_maps"] as TextureLayered).get_layers() == CaveShellDraw.CAVE_STONE_LAYERS.size()
-			and (stones["stone_normals"] as TextureLayered).get_layers() == CaveShellDraw.CAVE_STONE_LAYERS.size(), "the arrays hold a slice a surface")
-		check(CaveShellDraw.stone_arrays([""]).size() == 2, "an older file's land rock is slice 0")
-	check(CaveShellDraw.stone_arrays(["", "granite"]).is_empty(), "a surface the arrays lack: no arrays, the flat colour")
+	var stones: Dictionary = RockMass.stone_arrays(RockMass.CAVE_STONE_LAYERS)
+	if ResourceLoader.exists(RockMass.CAVE_STONES["stone_maps"]):
+		check(stones.size() == 2 and (stones["stone_maps"] as TextureLayered).get_layers() == RockMass.CAVE_STONE_LAYERS.size()
+			and (stones["stone_normals"] as TextureLayered).get_layers() == RockMass.CAVE_STONE_LAYERS.size(), "the arrays hold a slice a surface")
+		check(RockMass.stone_arrays([""]).size() == 2, "an older file's land rock is slice 0")
+	check(RockMass.stone_arrays(["", "granite"]).is_empty(), "a surface the arrays lack: no arrays, the flat colour")
+	var walls := MapCatalogue.new()
+	walls.set_meta(&"cave_shells", file)
+	check_eq(CaveRoomField.of_room(walls, "7").stretch, Vector2.ONE, "a shell room of a cell's size has its field at size one")
+	walls.layout.rects.sizes["7"] = Vector2(0.75, 1.5)
+	check_eq(CaveRoomField.of_room(walls, "7").stretch, Vector2(0.75, 1.5), "a resized room's field has its own size")
+	check(RockMass.shell_face(walls, "8") == null, "a room outside the shell has no shell face")
+	file.surface_of["7"] = "hewn"
+	var walled: ShaderMaterial = RockMass.shell_face(walls, "7")
+	check(walled.shader == RockMass.SHELL_SHADER and int(walled.get_shader_parameter("one_surface")) == 2, "a shell room's built face is its shell rock, in its own surface")
+	check(Palette.fades(walled) and Palette.cuts(walled), "a shell room's built face fades as a wall in the way and is cut with its storey")
+	var marked_path: String = folder.path_join("marked.bin")
+	write(marked_path, shell_file(batch(3, [0, 1, 2], 1, 10, 200), fields_of(7, 3, 3)))
+	var marked: TileStore = TileStore.read(marked_path)
+	var marked_arrays: Array = batches(marked, marked.frames["space:a"]["storeys"]["0"]["0,0"])[0][2]
+	var marked_custom: PackedByteArray = marked_arrays[Mesh.ARRAY_CUSTOM2]
+	check(marked_custom.size() == 12 and marked_custom[1] == 200 and marked_custom[5] == 200 and marked_custom[9] == 200,
+		"the 10th layer byte is CUSTOM2.g")
+	var old_layers_path: String = folder.path_join("old_layers.bin")
+	write(old_layers_path, shell_file(batch(3, [0, 1, 2], 1, 9), fields_of(7, 3, 3)))
+	var old_layers: TileStore = TileStore.read(old_layers_path)
+	var old_arrays: Array = batches(old_layers, old_layers.frames["space:a"]["storeys"]["0"]["0,0"])[0][2]
+	var old_custom: PackedByteArray = old_arrays[Mesh.ARRAY_CUSTOM2]
+	check(old_custom.size() == 12 and old_custom[1] == 0 and old_custom[5] == 0 and old_custom[9] == 0,
+		"an old 9-layer tile reads mark 0 in CUSTOM2.g")
 	var other: String = folder.path_join("cave_shell.bin.part")
 	var newer := PackedByteArray()
 	newer.resize(4096)
@@ -310,6 +349,6 @@ func run() -> void:
 	check(ViewRegime.of(false, 0.27, 40.0) == ViewRegime.THIRD and ViewRegime.of(false, 0.8, 4.0) == ViewRegime.THIRD,
 		"regime: an orbit camera looking across, or low among the walls, is third person")
 	check(ViewRegime.of(false, 0.8, 30.0) == ViewRegime.MAP, "regime: one looking down from high is the map's")
-	check(CaveShellDraw.third_cut(1.0) == CaveShellDraw.CUT_RADIUS and CaveShellDraw.third_cut(1000.0) == CaveShellDraw.CUT_RADIUS_MOST
-		and CaveShellDraw.third_cut(30.0) >= CaveShellDraw.third_cut(20.0), "regime: the third-person cut widens with the eye's distance, within its bounds")
+	check(SightCone.Cave.third_radius(1.0) == SightCone.Cave.RADIUS and SightCone.Cave.third_radius(1000.0) == SightCone.Cave.RADIUS_MOST
+		and SightCone.Cave.third_radius(30.0) >= SightCone.Cave.third_radius(20.0), "regime: the third-person cut widens with the eye's distance, within its bounds")
 	end_test(1 if failed else 0)

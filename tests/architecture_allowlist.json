@@ -29,7 +29,6 @@
 			"res://src/runtime/core/gpu_readback.gd": 2,
 			"res://src/runtime/bodies/nameplate.gd": 1,
 			"res://src/runtime/bodies/label_kinds.gd": 1,
-			"res://src/shared/map/frame_land_file.gd": 1,
 			"res://src/shared/core/workers.gd": 2,
 			"res://src/shared/core/json_file.gd": 2,
 			"res://src/shared/map/world_pack.gd": 2,
@@ -115,7 +114,6 @@
 		"material_new": {
 			"res://tools/gpu_sync_probe.gd": 1,
 			"res://src/runtime/world/fx_show.gd": 1,
-			"res://src/runtime/world/land_bake.gd": 2,
 			"res://src/runtime/world/water_reaches.gd": 1,
 			"res://src/runtime/bodies/body_marks.gd": 3,
 			"res://src/runtime/bodies/entity_view.gd": 2,
@@ -160,9 +158,7 @@
 			"res://src/shared/map/map_layout.gd": 4,
 			"res://tools/perf_probe.gd": 3
 		},
-		"group_task": {
-			"res://tools/band_body_probe.gd": 2
-		},
+		"group_task": {},
 		"add_task": {},
 		"thread_new": {
 			"res://src/runtime/core/frame_budget.gd": 1,
@@ -182,7 +178,6 @@
 			"res://src/runtime/bodies/object_variety.gd": 2,
 			"res://src/runtime/rooms/room_ground_frame.gd": 6,
 			"res://src/runtime/rooms/room_sides.gd": 7,
-			"res://src/runtime/rooms/side_kind_bands.gd": 1,
 			"res://src/runtime/bodies/afloat_bob.gd": 1,
 			"res://src/runtime/features/container_view.gd": 2,
 			"res://src/runtime/data/creature_catalogue.gd": 2,
@@ -222,8 +217,6 @@
 			"res://src/shared/map/frame_land_file.gd": 1,
 			"res://src/runtime/rooms/ship_model.gd": 1,
 			"res://src/runtime/rooms/side_pieces.gd": 1,
-			"res://src/runtime/session/mob_database.gd": 1,
-			"res://src/runtime/session/zone_scout.gd": 1,
 			"res://src/shared/core/json_file.gd": 1,
 			"res://src/runtime/core/service_addresses.gd": 1,
 			"res://src/shared/map/tile_store.gd": 1,
@@ -267,7 +260,7 @@
 			"res://src/runtime/rooms/barrier_opening.gd": 2,
 			"res://src/runtime/rooms/edge_layer.gd": 2,
 			"res://src/runtime/rooms/ground_way_builder.gd": 3,
-			"res://src/runtime/rooms/room_bands.gd": 8,
+			"res://src/runtime/rooms/room_bands.gd": 2,
 			"res://src/runtime/rooms/room_borders.gd": 4,
 			"res://src/runtime/rooms/room_cliffs.gd": 21,
 			"res://src/runtime/rooms/room_faces.gd": 13,
@@ -333,7 +326,6 @@
 			"res://tests/ground_model_smoke.gd": 20,
 			"res://tests/group_asks_smoke.gd": 2,
 			"res://tests/group_figures_smoke.gd": 8,
-			"res://tests/highlight_smoke.gd": 1,
 			"res://tests/hooks_smoke.gd": 3,
 			"res://tests/hud_lower_right_smoke.gd": 2,
 			"res://tests/indoor_facts_smoke.gd": 4,
@@ -351,7 +343,6 @@
 			"res://tests/live_capture_smoke.gd": 3,
 			"res://tests/lockpick_examine_smoke.gd": 2,
 			"res://tests/log_hookup_smoke.gd": 1,
-			"res://tests/log_rule_editor_smoke.gd": 1,
 			"res://tests/log_settings_smoke.gd": 2,
 			"res://tests/long_frames_smoke.gd": 2,
 			"res://tests/map_smoke.gd": 2,
@@ -398,7 +389,6 @@
 			"res://tests/zone_models_smoke.gd": 2,
 			"res://tests/zone_scout_smoke.gd": 1,
 			"res://tests/zones_smoke.gd": 1,
-			"res://tools/band_body_probe.gd": 2,
 			"res://tools/crowd_probe.gd": 6,
 			"res://tools/face_report.gd": 4,
 			"res://tools/horizon_capture.gd": 1,
@@ -416,6 +406,7 @@
 		"fake_link": {},
 		"reader_receive": {},
 		"tests_from_tools": {},
+		"discovery_swap": {},
 		"bake_read": {},
 		"map_bake_read": {},
 		"map_bake_baking": {},
@@ -446,8 +437,7 @@
 			"res://tools/edit/map_measures.gd": 1
 		},
 		"regex_new": {
-			"res://src/runtime/hud/live_capture.gd": 3,
-			"res://src/runtime/hud/log_rule_editor.gd": 1
+			"res://src/runtime/hud/live_capture.gd": 3
 		},
 		"explorer_reach": {},
 		"overlay_raw": {},
@@ -468,9 +458,7 @@
 			"res://src/runtime/session/weather_state.gd": 2,
 			"res://src/runtime/session/world_clock.gd": 4
 		},
-		"tools_from_src": {
-			"res://src/runtime/features/demo_entry.gd": 1
-		},
+		"tools_from_src": {},
 		"misfiled": {},
 		"hud_colour_literal": {
 			"res://src/runtime/hud/account_screen.gd": 4,
@@ -512,12 +500,13 @@
 			"res://src/runtime/hud/xp_bar.gd": 4
 		},
 		"hud_colour_const": {},
+		"net_edge": {},
+		"net_decode": {},
 		"net_casts": {
 			"res://src/runtime/features/collector.gd": 2,
 			"res://src/runtime/hud/account_screen.gd": 1,
 			"res://src/runtime/hud/examine_popup.gd": 1,
 			"res://src/runtime/hud/live_capture.gd": 1,
-			"res://src/runtime/hud/log_rule_editor.gd": 1,
 			"res://src/runtime/session/char_affects.gd": 1,
 			"res://src/runtime/session/char_items.gd": 2,
 			"res://src/runtime/session/followers_state.gd": 2,
@@ -538,7 +527,6 @@
 			"res://src/runtime/data/item_classifier.gd": 2,
 			"res://src/runtime/hud/alias_buttons.gd": 1,
 			"res://src/runtime/hud/avatar_portrait.gd": 1,
-			"res://src/runtime/hud/character_effects.gd": 1,
 			"res://src/runtime/hud/hud_icons.gd": 1,
 			"res://src/runtime/hud/info_bar.gd": 3,
 			"res://src/runtime/hud/item_tooltip.gd": 2,
@@ -557,15 +545,11 @@
 			"res://src/shared/rooms/nature_kit.gd": 2,
 			"res://src/runtime/rooms/rock_mass.gd": 1,
 			"res://src/runtime/rooms/room_ceiling.gd": 1,
-			"res://src/runtime/rooms/room_trees.gd": 2,
 			"res://src/runtime/rooms/smial_model.gd": 1,
 			"res://src/runtime/rooms/spiral_stair_steps.gd": 1,
 			"res://src/runtime/rooms/town_kit.gd": 1,
 			"res://src/runtime/rooms/way_material.gd": 1,
 			"res://src/runtime/world/barrier_preload.gd": 1,
-			"res://src/runtime/world/cave_shell_draw.gd": 1,
-			"res://src/runtime/world/land_bake.gd": 1,
-			"res://src/runtime/world/map_window.gd": 1,
 			"res://src/runtime/world/side_dial.gd": 1,
 			"res://src/runtime/world/world_terrain.gd": 1,
 			"res://tools/found_gd/layout/layout_pipeline.gd": 1
@@ -587,8 +571,7 @@
 			"res://src/runtime/profile/profile_knowledge.gd": 1,
 			"res://src/runtime/profile/profile_store.gd": 1,
 			"res://src/runtime/render/shader_warmup.gd": 2,
-			"res://src/runtime/session/json_store.gd": 1,
-			"res://src/runtime/session/sync_map.gd": 1
+			"res://src/runtime/session/json_store.gd": 1
 		}
 	},
 	"reasons": {
@@ -622,15 +605,12 @@
 		"material_new": {
 			"res://src/runtime/ground/palette.gd": "warm_drawn() (PERF.133): the one made-up cut-out source, a throwaway StandardMaterial3D that shade() reads to give the census the cut-out kind of the palette; the ground layer cannot ask MaterialLibrary (render) for it.",
 			"res://src/runtime/world/fx_show.gd": "One ShaderMaterial per piece of a pooled spell effect (FEAT.520; the user, 2026-12-05: 'Allow, with reason'): its colour, strength and shape uniforms change every frame, which MaterialLibrary forbids, and per-instance uniforms were ruled out for Compatibility. Made once per show of FxPlayer's pool, never per hit: at most 12 shows (the Forward+ budget) of five pieces each, as CastRing and FireView make theirs.",
-			"res://src/runtime/world/land_bake.gd": "The land bake's three pass materials (the laptop's frame cost, 2026-10-23): each a copy of ring 0's, refreshed from it before every chunk with its own bake_pass, which MaterialLibrary.shaded() forbids; and the two variants' own materials for their hidden pieces while they compile (warm_step()), which LandBake alone owns (FIX.996 S10).",
 			"res://src/runtime/world/water_reaches.gd": "The reaches' water sheet (bake/water/water_bake.py, 2026-10-18): one material, bound to the world surface (box, heights, origin) per window as the land's rings are, which MaterialLibrary.shaded() forbids.",
 			"res://tools/gpu_sync_probe.gd": "A measuring probe (FEAT.154, 2026-10-29): the full-screen shader that keeps the GPU busy, made in the tool; it ships nothing.",
 			"res://tools/see_through_probe.gd": "A measuring probe (R0, 2026-10-17): the depth-to-colour quad's material, made in the tool; it ships nothing.",
 			"res://src/runtime/rooms/room_ceiling.gd": "A painted or inlaid ceiling's picture laid over the vault from below (RoomCeiling.ceiling_art(), TODO FEAT.17, 2026-10-17): a textured triplanar material, which MaterialLibrary.standard() does not make; five rooms (data/props/murals.json), one each when the room is built."
 		},
-		"group_task": {
-			"res://tools/band_body_probe.gd": "A measuring probe (native-bands, 2026-10-09): it times the band bodies on 1 to 3 workers with the main thread waiting for them on purpose; it ships nothing."
-		},
+		"group_task": {},
 		"static_var": {
 			"res://tools/lib/house_lab_looks.gd": "Main-thread house lab material/atlas/kit mesh cache (FEAT.633 lab tool only).",
 			"res://src/runtime/rooms/land_holes.gd": "The marks' version (ADR 0247, FIX.879): a counter bumped on the main thread whenever a room view's way-down mark is set or dropped (mark(), forget()), so the land (WorldTerrain, the one owner of its cuts) gathers the window's marks again only then; the marks themselves live on the views (meta), the counter only says they changed. Main thread only, never reset.",
@@ -641,9 +621,8 @@
 			"res://src/shared/core/prof.gd": "Whether Tracy profiling is on (INDEMMA_TRACY) and its MumeTracy object: decided once a process, on the first call from any thread, behind the file's own Mutex (_lock); after that only read. Never reset: the environment does not change within a process.",
 			"res://src/runtime/bodies/label_kinds.gd": "The one live state of the words over the world (settings per kind and the frame the camera sent: third person, the figure, each kind's reach), FEAT.316: read by every SteadyLabel, Nameplate and the ground items' row each frame, written by the Settings menu and DialFollow.follow() on the main thread (with FEAT.299 the held size rule for the frame and the crowding's per-word shares), with PERF.208 the marks that say the words' or the held sizes' inputs changed, set by their writers on the main thread; the words hold no context to hand it in; the frame is replaced when its inputs change, the settings by the menu or the settings file.",
 			"res://src/runtime/bodies/nameplate.gd": "covered: the HUD's fight row on screen (FIX.455), written by Hud.layout() and read by every Nameplate._process(), both on the main thread; the HUD (features) is above bodies and no plate holds a context to it; reset to an empty Rect2 whenever the fight row is hidden, so a stale rect only ever hides plates for one layout.",
-			"res://src/shared/map/frame_land_file.gd": "The rock ceilings and shell planes made from a frame_land.bin (cap_of(), shell_plane()), kept a few frames (CAPS_MOST) by file and frame; main thread, read only once made. The file itself is held by its catalogue (FrameLandFile.of(), the map's bake folder).",
 			"res://src/runtime/render/full_textures.gd": "The one installed loader and the lock that makes ModelTextures.resolve() install it once from any loader thread (FEAT.148, Graphics > Full-quality textures); a ResourceFormatLoader is registered with the engine and has no owner node.",
-			"res://src/shared/core/workers.gd": "The keys whose first run has started (ARCH.23, 2026-10-29; it was JobQueue's _first_runs): the engine's evaluator cache is the process's (godot#124010), so one table for every queue; main thread only, one entry per key, never cleared. And the task ids waited through Workers (FIX.423): a first run waited by another queue frees its id, which the owning queue must not ask the pool about again; dropped by forget() when the job leaves its queue. And the tasks let go unfinished (CompileWait's markers, FIX.1415): collect_let_go() waits only on completed ones, main thread only. And the running jobs' names and start times, and the longest each name ran, for take_long_jobs() (FIX.1415), under jobs_lock.",
+			"res://src/shared/core/workers.gd": "The keys whose first run has started (ARCH.23, 2026-10-29; it was JobQueue's _first_runs): the engine's evaluator cache is the process's (godot#124010), so one table for every queue; main thread only, one entry per key, never cleared. And the task ids waited through Workers (FIX.423): a first run waited by another queue frees its id, which the owning queue must not ask the pool about again; dropped by forget() when the job leaves its queue. And the tasks let go unfinished (CompileWait's markers, FIX.1415): collect_let_go() waits only on completed ones, main thread only. And the running jobs' names and start times, and the longest each name ran, for take_long_jobs() (FIX.1415), under jobs_lock. And fanned (FIX.2129): the labels FanOut.start() has already run a first group of, under jobs_lock, so only that first group runs its first item alone.",
 			"res://src/runtime/core/gpu_readback.gd": "The count of GPU read backs (FEAT.154, 2026-10-29) and its lock: written from the main thread and BarrierPreload's worker, never reset (read as a difference); a RefCounted tally in Engine's meta crashed Godot on exit.",
 			"res://src/shared/map/world_pack.gd": "The world pack's binary twins read, kept by path and modified time (WorldPack.cached(), FEAT.519): the bake's world.json, heights.json and the rest read once for every loader; behind its own lock (_lock), any thread; the kept values are read only; reset by WorldPack.forget().",
 			"res://src/shared/core/json_file.gd": "The parsed JSON files kept by path and modified time (JsonFile.cached(), R1 of docs/tasks/optimize/PLAN.md, 2026-10-22): the bake's heights.json read once for HeightStory and WorldSurface on the loader thread; behind its own lock (_kept_lock), any thread; the kept values are read only; reset by JsonFile.forget().",
@@ -675,7 +654,7 @@
 			"res://src/runtime/rooms/map_room_view.gd": "listed_openings (the doorways built open, with no leaf: the walls and the room across, filled by build_map_room() on the main thread) and the shaded meshes by palette; kept for the process.",
 			"res://src/runtime/rooms/terrain_dressing.gd": "Shared scene resources are the main thread's (architecture rule 6): the shared meshes, webs, canopies, toned copies and the eye's mesh and material, made when a room is dressed; _dressing_roads is the roads of the room being dressed, written and read inside build_details() on the main thread alone (fits() never reads it, so another thread may ask fits()).",
 			"res://src/runtime/rooms/map_terrain.gd": "The north-south and east-west word RegExes (made on first use).",
-			"res://src/shared/rooms/nature_kit.gd": "Shared scene resources are the main thread's (architecture rule 6): the meshes, crowns and clumps by model, and the trees present by side (copied to change); made on the main thread, the merged meshes asked from BarrierPreload are thread-safe reads of kept data.",
+			"res://src/shared/rooms/nature_kit.gd": "NatureKit.present() shares read-only lists of available pieces between room workers and the main thread. The presence table has its own mutex.",
 			"res://src/runtime/ground/palette.gd": "Shared scene resources are the main thread's (architecture rule 6): the palette materials, their see-through twins, canopies and both-sided copies, by key or instance id; made on the main thread, kept for the process.",
 			"res://src/runtime/render/render_path.gd": "The render path method chosen at start, kept for the rest of the process: written once before any window, read after.",
 			"res://src/runtime/render/renderer_choice.gd": "What this start decided about the renderer, in words, for the StartupMonitor's row: written by decide() at start, read after.",
@@ -741,7 +720,6 @@
 			"res://tools/terrain_faults_probe.gd": "The ground audit measures relief_height() itself (checks a and h)."
 		},
 		"place_read": {
-			"res://src/runtime/rooms/room_bands.gd": "How far two rooms' floors stand apart (the band's calm and the room across's frame): built on a worker from ctx, where GroundField cannot be asked; the foot itself reads the drawn ground (site_ground()).",
 			"res://src/runtime/rooms/room_plinths.gd": "A plinth's height from the floor and the land under it: builds the plinth (its ground_beyond() reads the drawn ground).",
 			"res://src/runtime/rooms/terrain_dressing.gd": "Dressing heights between a room's floor and its neighbours' (built with the floor).",
 			"res://src/runtime/rooms/bridge_abutment.gd": "The abutments' heights from the deck's and the banks' floors: builds the walls a bridge's ends stand on.",
@@ -771,7 +749,6 @@
 			"res://src/runtime/bodies/object_variety.gd": "Model-local: an object's parts over its own floor (settle()).",
 			"res://src/runtime/rooms/room_ground_frame.gd": "In the room's own frame: wall courses over the floor, a side's lift for its ground twins, and the relief-frame hedge of rooms the land does not hold.",
 			"res://src/runtime/rooms/room_sides.gd": "Side shells and wall courses in the room's own frame (a side's lift, a course's stretch over the floor); goes with the side pieces (part D).",
-			"res://src/runtime/rooms/side_kind_bands.gd": "A band body's box lifted in the band's frame; goes with the band bodies (part D).",
 			"res://src/runtime/bodies/afloat_bob.gd": "Animation: a boat's heave on its water.",
 			"res://src/runtime/features/container_view.gd": "Model-local: a container's label and its mesh over its own origin.",
 			"res://src/runtime/data/creature_catalogue.gd": "Model-local: a creature's own rise (its look) over where it is placed.",
@@ -811,8 +788,7 @@
 			"res://tools/edit/map_measures.gd": "Moved from tools/map_report_measures.gd (ARCH.18, gdtools-8): its one RegEx is counted now that the file is in src/; cut it with the map report's own tidy."
 		},
 		"regex_new": {
-			"res://src/runtime/hud/live_capture.gd": "_pass_prompt and _all_name are members compiled from the user's own patterns on a profile load, and a rule's pattern is compiled to learn whether it is valid.",
-			"res://src/runtime/hud/log_rule_editor.gd": "A user's own log-rule pattern, compiled to try it on a sample line while it is edited."
+			"res://src/runtime/hud/live_capture.gd": "_pass_prompt and _all_name are members compiled from the user's own patterns on a profile load, and a rule's pattern is compiled to learn whether it is valid."
 		},
 		"engine_meta": {
 			"res://src/runtime/core/fast_rooms.gd": "The flag that the one start line was printed, so it is said once a process; set by the main thread at start, never read elsewhere.",
@@ -821,7 +797,7 @@
 			"res://src/runtime/core/quit_clock.gd": "The quit's clock [the close request's usec, the last mark's usec, the steps marked] (no static state): written as the quit proceeds, read by its report.",
 			"res://src/runtime/core/quit_exit.gd": "Whether the quit ends without the free, decided once by plan() as the quit goes ahead and read where the exit is chosen.",
 			"res://src/runtime/core/saved_store.gd": "The registry of SavedStores (weak references) QuitExit flushes: appended on the main thread as stores are made; Engine's meta so that it outlives the nodes.",
-			"res://src/runtime/rooms/band_bodies.gd": "The C++ band body library (or false) and why it is missing: loaded once on the main thread, read by every band; Engine's meta because it must not be freed before the extension unloads (the release build's double free at exit).",
+			"res://src/runtime/rooms/band_bodies.gd": "The native tile library (or false) and why it is missing: loaded once on the main thread, read by the room plans and RoomFill; Engine's meta because it must not be freed before the extension unloads (the release build's double free at exit).",
 			"res://tools/export_runner.gd": "Keeps the tool's helper (and the script it runs) alive: a Callable does not keep its object alive; one process, a tool."
 		},
 		"item_classifier": {},
@@ -858,9 +834,7 @@
 			"res://src/runtime/rooms/room_ceiling.gd": "Counted from ARCH.18 on: the file moved from src/world/ into src/rooms/, where room_meta is counted; the count is what it held at the move (ARCH.15's FloorRecord cuts it).",
 			"res://src/runtime/rooms/shaped_rooms.gd": "Counted from ARCH.18 on: the file moved from src/world/ into src/rooms/, where room_meta is counted; the count is what it held at the move (ARCH.15's FloorRecord cuts it)."
 		},
-		"tools_from_src": {
-			"res://src/runtime/features/demo_entry.gd": "The demo starts tools/demo_studio.gd as a subprocess (`--script res://tools/demo_studio.gd`): a dev-only launcher, not a load in the running game, so an export without tools/ only loses the demo. Cut it by moving the studio into src/demo."
-		},
+		"tools_from_src": {},
 		"blocking_load": {
 			"res://src/runtime/bodies/body_model.gd": "PERF.3 S3 (figures): a body's model, rig or animation library read as the body is made; moves to KitLoad.late() with the silhouette at once and the libraries on the loading screen.",
 			"res://src/runtime/bodies/retargeted_body.gd": "PERF.3 S3 (figures): a body's model, rig or animation library read as the body is made; moves to KitLoad.late() with the silhouette at once and the libraries on the loading screen.",
@@ -868,7 +842,6 @@
 			"res://src/runtime/data/item_classifier.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/hud/alias_buttons.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/hud/avatar_portrait.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
-			"res://src/runtime/hud/character_effects.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/hud/hud_icons.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/hud/info_bar.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/hud/item_tooltip.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
@@ -887,15 +860,11 @@
 			"res://src/shared/rooms/nature_kit.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/rooms/rock_mass.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/rooms/room_ceiling.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
-			"res://src/runtime/rooms/room_trees.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/rooms/smial_model.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/rooms/spiral_stair_steps.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/rooms/town_kit.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/rooms/way_material.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/world/barrier_preload.gd": "drain(): the exit path, waiting for its worker to stop while the server is synced.",
-			"res://src/runtime/world/cave_shell_draw.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
-			"res://src/runtime/world/land_bake.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
-			"res://src/runtime/world/map_window.gd": "_exit_tree(): KitLoad.settle(false) on the exit path: the reads under way are dropped, never waited for (FIX.1196 review).",
 			"res://src/runtime/world/side_dial.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/world/world_terrain.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://tools/found_gd/layout/layout_pipeline.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload."
@@ -917,13 +886,12 @@
 			"res://src/runtime/profile/profile_knowledge.gd": "write_out(): inside IoQueue.run(), on the writer's thread.",
 			"res://src/runtime/profile/profile_store.gd": "write_json(): only where no IoQueue is installed (tests, tools); the game's go through IoQueue.replace.",
 			"res://src/runtime/render/shader_warmup.gd": "write_stamp(): the warm-up's stamps at its end and at the seal, on the loading screen; PERF.66 moves them.",
-			"res://src/runtime/session/json_store.gd": "write_out(): inside IoQueue.run(), on the writer's thread.",
-			"res://src/runtime/session/sync_map.gd": "On a worker (SyncMap.Job runs through Workers.start), never the main thread."
+			"res://src/runtime/session/json_store.gd": "write_out(): inside IoQueue.run(), on the writer's thread."
 		}
 	},
 	"typing": {
 		"about": "FEAT.379 strict typing: ceilings that only fall (check_typing). directory_rules_excluded: folders project.godot still excludes from the five strict warnings; each conversion package removes its entry and lowers this. unsafe_warning_ignores: @warning_ignore of a strict warning, each with a one-line reason.",
-		"directory_rules_excluded": 13,
+		"directory_rules_excluded": 12,
 		"unsafe_warning_ignores": 0
 	}
 }

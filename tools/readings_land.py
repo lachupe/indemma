@@ -4,7 +4,7 @@ cut sides, trees, enclosure, floor (material and builder), road and ways in per 
 folder; this tool builds the folder, checks every answer and merges the checked answers into
 data/overlays/readings_land.json.gz (a generated layer, a bake input; nothing in the game reads it).
 
-  python3 tools/readings_land.py prepare RUN [--map=M] [--prompt=FILE] [--group=20] [--model=claude-sonnet-5-5]
+  python3 tools/readings_land.py prepare RUN [--map=M] [--prompt=FILE] [--group=20] [--model=claude-sonnet-5-6]
                                          [--effort=low] [--keys=FILE] [--areas=A,B] [--no-earlier] [--max-dollars=D]
       writes RUN/system.txt (the prompt from its first `---` line on), RUN/in/land-NNNN.txt, requests.jsonl, manifest.json
       and job.json. Scope (lc-2): z 0 rooms of terrain FIELD HILLS MOUNTAINS BRUSH ROAD FOREST WATER SHALLOW RAPIDS, every INDOORS
@@ -17,7 +17,7 @@ data/overlays/readings_land.json.gz (a generated layer, a bake input; nothing in
   python3 tools/readings_land.py score --run=RUN --expected=FILE      (tools/lc_score.py: pass/fail per field against expectations)
   python3 tools/readings_land.py merge RUN [RUN ...] --out=data/overlays/readings_land.json.gz [--date=D]
       check inside; one entry per room with provenance; when the new answer is unknown the room's earlier data fills the
-      field, tagged source "earlier".
+      field, tagged source "earlier". A run's job.json `date` stamps its entries; --date is the fallback.
 
 Entry: {"reader": {"model", "prompt", "date", "input_hash"}, "cover": {...}, "form": [...], "sides": {...},
 "rock": [...], "name_facts", "notice", "props", "trees", "enclosure", "ceiling_m", "floor", "way_in" (lc-2), "builder", "road" (lc-3), "source": {"cover": "earlier", ...} (only fields filled from earlier data), "discarded": [...]}.
@@ -45,7 +45,7 @@ from bake.shared import vocab  # noqa: E402
 OUT = os.path.join(rr.ROOT, 'data', 'overlays', 'readings_land.json.gz')
 DEFAULT_PROMPT = os.path.join(store_paths.sibling_checkout('indemma-knowledge'), 'prompts', 'land-canyons-lc3-2026-11-15.md')
 PROMPT_NAME = 'lc-3'
-MODEL = 'claude-sonnet-5-5'
+MODEL = 'claude-sonnet-5-6'
 
 # --- The scope ---------------------------------------------------------------------------------------------------
 SCOPE_TERRAIN = ('FIELD', 'HILLS', 'MOUNTAINS', 'BRUSH', 'ROAD', 'FOREST', 'WATER', 'SHALLOW', 'RAPIDS')
@@ -238,6 +238,7 @@ def build_run(mm, keys, ids, run, prompt_text, group, model, effort, readings, l
         json.dump({'prompt': version, 'requests': manifest, 'inputs': records}, f, ensure_ascii=False, indent=1)
         f.write('\n')
     job = {'model': model, 'effort': effort, 'max_tokens': 16000, 'system_file': 'system.txt', 'out_tokens': 8000,
+           'date': datetime.date.today().isoformat(),
            'note': 'land reading %s (cover, form, sides, rock, name_facts, notice, props, trees, enclosure, ceiling, floor, builder, road, way_in), %d rooms a request, tools/readings_land.py prepare'
                    % (version, group)}
     if max_dollars:
@@ -456,8 +457,8 @@ def check_answer(record, answer):
         row = fn(room, answer.get(name))
         if row:
             out[name] = row
-    if record.get('terrain') == INDOORS:        # a building answers floor, builder, enclosure, ceiling, notice, props, way_in only
-        for name in ('form', 'rock', 'trees', 'road'):
+    if record.get('terrain') == INDOORS:
+        for name in (('rock', 'trees', 'road') if record.get('deathtrap') else ('form', 'rock', 'trees', 'road')):
             if out.pop(name, None):
                 room.counts['indoors_' + name] += 1
         if out['cover']['base'] or out['cover']['accents'] or out['sides']:
@@ -671,15 +672,16 @@ def earlier_fill(record, entry, hints, text):
     return filled
 
 
-def merge(runs, date, model=MODEL):
+def merge(runs, date=None, model=MODEL):
     entries = {}
     for run in runs:
         result = check_run(run)
         version = result['manifest']['prompt']
         job = store_paths.read_json(os.path.join(run, 'job.json'))
+        run_date = job.get('date') or date
         for key, checked in result['answers'].items():
             record = result['manifest']['inputs'][key]
-            entry = {'reader': {'model': job.get('model', model), 'prompt': version, 'date': date,
+            entry = {'reader': {'model': job.get('model', model), 'prompt': version, 'date': run_date,
                                 'input_hash': record.get('text_hash')},
                      'cover': checked['cover'], 'sides': checked['sides'], 'way_in': checked['way_in'],
                      'name_facts': checked['name_facts'], 'props': checked['props'], 'discarded': result['rooms'][key].discards}

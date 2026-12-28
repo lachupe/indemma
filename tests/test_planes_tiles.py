@@ -11,6 +11,7 @@ import gzip
 import importlib
 import itertools
 import json
+import os
 import pickle
 import sys
 import tempfile
@@ -26,9 +27,10 @@ from bake.edge_land import land_cells_step, side_banks
 from bake.layout_rooms import stair_pieces
 from bake.people import people_pieces
 from bake.planes import planes_faces as pf
-from bake.shared import code_ran, map_seed, paths
+from bake.shared import code_ran, map_seed, paths, pool_size
+from bake.shared.land_samples import load_fine
 from bake.shared.world_io import WorldFolder
-from bake.surface import surface_bake, surface_io
+from bake.surface import constraint_pieces, surface_bake, surface_io
 from bake.planes import massifs, planes_faces_stage, planes_keep, planes_region, side_kinds
 
 
@@ -88,11 +90,11 @@ class Watched(dict):
 
 
 class TileReport(unittest.TestCase):
-    def run_stage(self, root, tick, jobs, keep=None):
+    def run_stage(self, root, tick, jobs, keep=None, fixed=None, rooms=None, size=1, prime=None):
         root.mkdir()
         map_path = root / "map"
-        rooms = [{"id": "1", "x": 1, "y": 1, "terrain": "FIELD", "f": 12.0, "name": "Field"},
-                 {"id": "2", "x": 2, "y": 1, "terrain": "WATER", "f": 9.0, "name": "Pond"}]
+        rooms = rooms or [{"id": "1", "x": 1, "y": 1, "terrain": "FIELD", "f": 12.0, "name": "Field"},
+                          {"id": "2", "x": 2, "y": 1, "terrain": "WATER", "f": 9.0, "name": "Pond"}]
         seed_rooms = [map_seed.Room(map_seed.room_key(r["id"], ""), [
             ("id", r["id"]), ("name", r["name"]), ("terrain", r["terrain"]), ("coord", f'{r["x"]} {r["y"]} 0')
         ]) for r in rooms]
@@ -107,6 +109,16 @@ class TileReport(unittest.TestCase):
         scratch = root / "scratch"
         scratch.mkdir()
         with mock.patch.object(paths, "scratch", return_value=str(scratch)):
+            if prime:
+                from bake.shared.store import Store
+                from bake.shared.surface_pieces import Pieces
+                store = Store(prime)
+                try:
+                    owner = Pieces(store)
+                    surface_bake.build_constraints(inputs, 1, logs.append, pieces=owner)
+                    owner.done()
+                finally:
+                    store.close()
             result = surface_bake.build(inputs, "quick", 1, logs.append)
         result["water"]["document"]["checks"] = {}
         surface = surface_io.write_surface(root, result, box, 2)
@@ -120,7 +132,7 @@ class TileReport(unittest.TestCase):
                 "height_fine": {"file": "height_fine.bin", "width": cols, "height": rows, "codec": "zstd"}}
         folder.put_fine(fine, meta)
         folder.dump("world.json", meta)
-        folder.dump("heights.json", {"rooms": {r["id"]: {"floor": r["f"], "sides": "FFFF"} for r in rooms}, "fixed": {}})
+        folder.dump("heights.json", {"rooms": {r["id"]: {"floor": r["f"], "sides": "FFFF"} for r in rooms}, "fixed": fixed or {}})
         folder.dump("landform_groups.json", {})
         (root / "room_land.json.gz").write_bytes(gzip.compress(b'{"rooms": {}}'))
         (root / "edges.json.gz").write_bytes(gzip.compress(b'{"edges": [], "world": {}}'))
@@ -132,12 +144,12 @@ class TileReport(unittest.TestCase):
               mock.patch.object(side_kinds, "stage"),
               mock.patch.object(paths, "scratch", return_value=str(scratch)),
               mock.patch.object(time, "time", lambda: next(ticks)),
-              mock.patch.object(planes_faces_stage, "bake_jobs", return_value=jobs),
+              mock.patch.object(planes_faces_stage, "bake_jobs", return_value=(jobs, jobs - 1)),
               mock.patch.object(land_cells_step, "run", return_value={}),
               mock.patch.object(side_banks, "run", return_value=0),
               mock.patch.object(people_pieces, "stored_ids", return_value={}),
               mock.patch.object(stair_pieces, "stored_ids", return_value={})):
-            planes_faces_stage.run_in(str(root), inputs_path, str(map_path), (1, 2, 1, 1), 1, logs.append,
+            planes_faces_stage.run_in(str(root), inputs_path, str(map_path), (1, 2, 1, 1), size, logs.append,
                                        None, str(scratch), statements=str(statements), keep=keep)
         return (root / "planes_faces.json").read_bytes(), logs
 
@@ -190,7 +202,120 @@ class TileReport(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     land[0] = 0
 
-    def outcomes(self, root, jobs):
+    def test_the_land_under_a_deck_up_a_tree_stays_what_the_deck_was_raised_over(self):
+        def walled(pc, *given):
+            pc.side_facts["1"] = {"n": {"height": 10.0, "way": "up", "angle": 84.0, "source": "words", "quote": "a cliff"}}
+            return solve(pc, *given)
+
+        def opened(world, *given, **named):
+            before[name] = np.array(load_fine(world))[cell]
+            return stage(world, *given, **named)
+        solve, stage, before, after = planes_region.run, planes_faces_stage.run_in, {}, {}
+        cell = (slice((8 - 2) * 8, (8 - 2) * 8 + 8), slice(7 * 8, 7 * 8 + 8))
+        rooms = [{"id": "1", "x": 1, "y": 1, "terrain": "FIELD", "f": 12.0, "name": "Field"},
+                 {"id": "2", "x": 2, "y": 1, "terrain": "FIELD", "f": 15.0, "name": "Knoll"},
+                 {"id": "3", "x": 3, "y": 0, "terrain": "WATER", "f": 5.0, "name": "Pond"}]
+        for name, fixed in (("free", None), ("deck", {"9": {"floor": 30.0, "kind": "aloft", "rect": [0.5, 1.5, 1.0, 1.0]}})):
+            with (tempfile.TemporaryDirectory() as root, mock.patch.object(planes_region, "run", walled),
+                  mock.patch.object(planes_faces_stage, "run_in", opened)):
+                report = json.loads(self.run_stage(Path(root) / "one", 1.0, 1, fixed=fixed, rooms=rooms)[0])
+                after[name] = np.array(load_fine(str(Path(root) / "one")))[cell]
+            self.assertEqual(report["failed"], [], report["tiles"])
+        self.assertGreater(after["free"].max(), before["free"].max() + 5.0, "the wall stands in a free cell")
+        np.testing.assert_array_equal(after["deck"], before["deck"])
+
+    def test_a_stated_rise_beside_a_deck_stands_in_the_rooms_own_cell(self):
+        from bake import shape_checks
+        from bake.planes import blade_census
+        solve, stage = planes_region.run, planes_faces_stage.run_in
+        box = {"west": -6, "east": 8, "south": -6, "north": 8}
+        deck_cell = (slice((8 - 2) * 8, (8 - 2) * 8 + 8), slice(7 * 8, 7 * 8 + 8))
+        own_edge = (slice((8 - 1) * 8, (8 - 1) * 8 + 2), slice(7 * 8 + 2, 7 * 8 + 6))
+        own_core = (slice((8 - 1) * 8 + 2, (8 - 1) * 8 + 6), slice(7 * 8 + 2, 7 * 8 + 6))
+        rooms = [{"id": "1", "x": 1, "y": 1, "terrain": "FOREST", "f": 12.0, "name": "Woods"},
+                 {"id": "2", "x": 2, "y": 1, "terrain": "FOREST", "f": 12.0, "name": "Woods"},
+                 {"id": "3", "x": 3, "y": 0, "terrain": "WATER", "f": 5.0, "name": "Pond"}]
+        deck = {"9": {"floor": 30.0, "kind": "aloft", "rect": [0.5, 1.5, 1.0, 1.0]}}
+        cliff = {"height": 10.0, "way": "up", "angle": 84.0, "source": "rises", "quote": "a high cliff rises"}
+        cases = (("stated", deck, cliff), ("plain", deck, None), ("free", None, cliff), ("walked", deck, dict(cliff, walked=True)))
+        before, after, reports = {}, {}, {}
+        for name, fixed, fact in cases:
+            def walled(pc, C, key, inputs, descs, today, fact=fact):
+                if fact is not None:
+                    pc.side_facts["1"] = {"n": dict(fact)}
+                inputs["info"]["1"]["core"] = [7 * 8 + 2, 7 * 8 + 6, (8 - 1) * 8 + 2, (8 - 1) * 8 + 6]
+                return solve(pc, C, key, inputs, descs, today)
+
+            def opened(world, *given, name=name, **named):
+                before[name] = np.array(load_fine(world))
+                return stage(world, *given, **named)
+
+            with (tempfile.TemporaryDirectory() as root, mock.patch.object(planes_region, "run", walled),
+                  mock.patch.object(planes_faces_stage, "run_in", opened)):
+                reports[name] = json.loads(self.run_stage(Path(root) / "one", 1.0, 1, fixed=fixed, rooms=rooms, size=4)[0])
+                after[name] = np.array(load_fine(str(Path(root) / "one")))
+            self.assertEqual(reports[name]["failed"], [], reports[name]["tiles"])
+            self.assertEqual(len(reports[name]["tiles"]), 1)
+        for name in ("stated", "plain", "walked"):
+            np.testing.assert_array_equal(after[name][deck_cell], before[name][deck_cell])
+        stated_rise = float(after["stated"][own_edge].max() - np.median(after["stated"][own_core]))
+        plain_rise = float(after["plain"][own_edge].max() - np.median(after["plain"][own_core]))
+        self.assertGreater(stated_rise, 2.5)
+        self.assertLess(stated_rise, blade_census.BLADE_DROP)
+        self.assertEqual(reports["stated"]["side_facts"]["unmet"], 0)
+        self.assertEqual(reports["stated"]["side_facts"]["met"], 1)
+        final_stated = reports["stated"]["side_facts_final"]
+        self.assertEqual(final_stated["by_pass"]["contract"]["met_final"], 1)
+        self.assertEqual(final_stated["by_pass"]["contract"]["lost"], 0)
+        self.assertEqual(final_stated["lost"], [])
+        self.assertEqual(shape_checks.blade_points(after["stated"], box, cells={(1, 1), (1, 2)}), [])
+        self.assertLess(plain_rise, 0.2)
+        np.testing.assert_array_equal(after["walked"][own_edge], after["plain"][own_edge])
+        self.assertGreater(float(after["free"][deck_cell].max() - before["free"][deck_cell].max()), blade_census.BLADE_DROP + 1.0)
+
+    def test_a_wide_side_partly_along_a_deck_gets_the_capped_form_as_a_whole(self):
+        from bake import shape_checks
+        from bake.planes import blade_census
+        solve, stage = planes_region.run, planes_faces_stage.run_in
+        box = {"west": -6, "east": 8, "south": -6, "north": 8}
+        deck_cell = (slice((8 - 2) * 8, (8 - 2) * 8 + 8), slice(7 * 8, 7 * 8 + 8))
+        free_beyond = (slice((8 - 2) * 8, (8 - 2) * 8 + 8), slice(8 * 8, 8 * 8 + 8))
+        own_edge = (slice((8 - 1) * 8, (8 - 1) * 8 + 2), slice(7 * 8 + 2, 8 * 8 + 6))
+        own_core = (slice((8 - 1) * 8 + 2, (8 - 1) * 8 + 6), slice(7 * 8 + 2, 8 * 8 + 6))
+        rooms = [{"id": "1", "x": 1, "y": 1, "terrain": "FOREST", "f": 12.0, "name": "Woods"},
+                 {"id": "3", "x": 3, "y": 0, "terrain": "WATER", "f": 5.0, "name": "Pond"}]
+        deck = {"9": {"floor": 30.0, "kind": "aloft", "rect": [0.5, 1.5, 1.0, 1.0]}}
+        cliff = {"height": 10.0, "way": "up", "angle": 84.0, "source": "rises", "quote": "a high cliff rises"}
+        before, after = {}, {}
+
+        def walled(pc, C, key, inputs, descs, today):
+            pc.side_facts["1"] = {"n": dict(cliff)}
+            C.rooms["1"]["rect"] = (0.5, 0.5, 2.0, 1.0)
+            C.rooms["1"]["cx"] = 1.5
+            inputs["info"]["1"]["core"] = [7 * 8 + 2, 8 * 8 + 6, (8 - 1) * 8 + 2, (8 - 1) * 8 + 6]
+            return solve(pc, C, key, inputs, descs, today)
+
+        def opened(world, *given, **named):
+            before["wide"] = np.array(load_fine(world))
+            return stage(world, *given, **named)
+
+        with (tempfile.TemporaryDirectory() as root, mock.patch.object(planes_region, "run", walled),
+              mock.patch.object(planes_faces_stage, "run_in", opened)):
+            report = json.loads(self.run_stage(Path(root) / "one", 1.0, 1, fixed=deck, rooms=rooms, size=4)[0])
+            after["wide"] = np.array(load_fine(str(Path(root) / "one")))
+        self.assertEqual(report["failed"], [], report["tiles"])
+        np.testing.assert_array_equal(after["wide"][deck_cell], before["wide"][deck_cell])
+        rise = float(after["wide"][own_edge].max() - np.median(after["wide"][own_core]))
+        self.assertGreater(rise, 2.5)
+        self.assertLess(rise, blade_census.BLADE_DROP)
+        self.assertEqual(report["side_facts"]["unmet"], 0)
+        self.assertEqual(report["side_facts_final"]["by_pass"]["contract"]["met_final"], 1)
+        self.assertEqual(report["side_facts_final"]["by_pass"]["contract"]["lost"], 0)
+        self.assertEqual(report["side_facts_final"]["lost"], [])
+        self.assertEqual(shape_checks.blade_points(after["wide"], box, cells={(1, 1), (2, 1), (1, 2), (2, 2)}), [])
+        self.assertLess(float(after["wide"][free_beyond].max() - np.median(after["wide"][own_core])), blade_census.BLADE_DROP)
+
+    def outcomes(self, root, jobs, prime=None):
         kept = root / "outcomes"
         kept.mkdir(parents=True)
 
@@ -200,7 +325,7 @@ class TileReport(unittest.TestCase):
             take(kept_, k, seen, result, block)
         take = planes_keep.NoKeep.take
         with mock.patch.object(planes_keep.NoKeep, "take", handed):
-            self.run_stage(root / "world", 1.0, jobs)
+            self.run_stage(root / "world", 1.0, jobs, prime=prime)
         return {path.name: path.read_bytes() for path in sorted(kept.iterdir())}
 
     def test_equal_solves_are_equal_bytes_for_any_number_of_workers(self):
@@ -210,13 +335,42 @@ class TileReport(unittest.TestCase):
         self.assertEqual(two, one)
         self.assertEqual(nine, one)
 
+    def test_fresh_windows_solved_directly_and_ahead_match_the_full_surface(self):
+        def full(inputs, cells, whole, pieces):
+            local = pf.sub_inputs(inputs, cells, pf.MARGIN + pf.SUB_EXTRA)
+            return surface_bake.build_constraints(local, 1, lambda m: None, whole=whole)
+
+        launch = planes_faces_stage.WindowsAhead
+
+        def ready(*args, **kwargs):
+            self.assertIsNotNone(kwargs["pieces"])
+            ahead = launch(*args, **kwargs)
+            ahead.launcher.join()
+            self.assertEqual(ahead.launcher.exitcode, 0)
+            for k in range(len(ahead.tiles)):
+                self.assertTrue((Path(ahead.folder) / ("window-%03d.pkl" % k)).is_file())
+            return ahead
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            store = str(root / "constraints.sqlite")
+            with mock.patch.object(planes_faces_stage, "build_window", full):
+                expected = self.outcomes(root / "full", 1)
+            self.assertEqual(sorted(expected), ["0.block", "0.result", "1.block", "1.result"])
+            with mock.patch.dict(os.environ, {constraint_pieces.ENV: store}):
+                self.assertEqual(self.outcomes(root / "direct", 1, prime=store), expected)
+                with mock.patch.object(planes_faces_stage, "WindowsAhead", ready):
+                    self.assertEqual(self.outcomes(root / "ahead", 2), expected)
+
     def test_a_second_stage_with_nothing_changed_solves_and_lays_nothing(self):
         with tempfile.TemporaryDirectory() as root:
             for jobs in (1, 2):
                 store = Path(root) / ("%d.sqlite" % jobs)
-                with mock.patch.dict("os.environ", {paths.STORE_ENV: str(store)}):
+                with (mock.patch.dict("os.environ", {paths.STORE_ENV: str(store)}),
+                      mock.patch.object(constraint_pieces, "window_pieces", return_value=None) as preload):
                     (first, first_log), (second, second_log) = (self.run_stage(Path(root) / ("%s-%d" % (name, jobs)), 1.0, jobs, {"store": "planes.land"})
                                                                for name in ("first", "second"))
+                preload.assert_called_once_with()
                 self.assertIn("planes and faces: 2 tiles laid here, 2 of them solved, 0 kept blocks pasted, 0 failed", first_log)
                 self.assertIn("planes and faces: 0 tiles laid here, 0 of them solved, 2 kept blocks pasted, 0 failed", second_log)
                 self.assertEqual(json.loads(second)["tiles"], json.loads(first)["tiles"])
@@ -303,15 +457,40 @@ class TileCode(unittest.TestCase):
     def windows(self):
         folder = self.root / "windows"
         folder.mkdir()
-        with (mock.patch.object(planes_faces_stage, "build_window", side_effect=lambda inputs, cells, whole: self.tile.solve(1)),
+        with (mock.patch.object(planes_faces_stage, "build_window", side_effect=lambda inputs, cells, whole, pieces: self.tile.solve(1)),
               mock.patch.object(surface_bake, "window_state", lambda window: window[1]),
+              mock.patch.object(pool_size, "worker_peak_mb", return_value=321),
               code_ran.step("windows", str(self.root)) as run):
             ahead = planes_faces_stage.WindowsAhead(None, [((0, 7, 0, 7), 1)], 1, str(folder), None)
-            ahead.close(True)
+            ahead.launcher.join()
+            self.peak = ahead.close(True)
         return run, sorted(path.name for path in folder.glob("*.pkl"))
+
+    def test_tiles_and_windows_share_the_memory_that_is_there(self):
+        charge = pool_size.FLOOR_MB["planes_tiles"]
+        for fit, expected in ((1, (1, 0)), (2, (2, 0)), (3, (2, 1)), (6, (4, 2)), (11, (8, 3)), (60, (12, 7))):
+            with (mock.patch.object(pool_size, "mem_available_mb", return_value=pool_size.RESERVE_MB + fit * charge + 10),
+                  mock.patch.object(pool_size, "owed_mb", return_value=0), mock.patch.object(pool_size, "jobs", return_value=12),
+                  mock.patch.dict(os.environ, {pool_size.RECORD_ENV: "", pool_size.ENV: ""})):
+                self.assertEqual(planes_faces_stage.bake_jobs(), expected, fit)
+        with mock.patch.dict(os.environ, {pool_size.ENV: "4"}):
+            self.assertEqual(planes_faces_stage.bake_jobs(), (4, 3))
+
+    def test_no_window_is_made_for_a_tile_that_started_or_once_the_tiles_are_done(self):
+        for mark, expected in ((planes_faces_stage.STARTED_FILE % 0, ["window-001.pkl"]), (planes_faces_stage.ENDED_FILE, [])):
+            with (tempfile.TemporaryDirectory(dir=self.root) as folder,
+                  mock.patch.object(planes_faces_stage, "build_window", side_effect=lambda inputs, cells, whole, pieces: self.tile.solve(1)),
+                  mock.patch.object(surface_bake, "window_state", lambda window: window[1]),
+                  code_ran.step("windows", str(self.root))):
+                planes_faces_stage._mark(folder, mark)
+                ahead = planes_faces_stage.WindowsAhead(None, [((0, 7, 0, 7), 1), ((8, 15, 0, 7), 1)], 1, folder, None)
+                ahead.launcher.join()
+                self.assertEqual(sorted(name for name in os.listdir(folder) if name.endswith(".pkl")), expected)
+                self.assertEqual(ahead.launcher.exitcode, 0)
 
     def test_a_window_made_ahead(self):
         run, made = self.windows()
+        self.assertEqual(self.peak, 321)
         self.assertEqual(made, ["window-000.pkl"])
         self.assertEqual(sorted(run.code()), self.files)
 

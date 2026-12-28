@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "end-of-the-ledge-12699848",
  "space": "space:end-of-the-ledge",
- "bundle_hash": "feccda8aa8a0",
  "reader": "claude-sonnet-5-5",
  "read_on": "2026-11-25",
  "summary": "The dead end of a rock ledge on the south wall of a deep underground chasm, dry limestone with water splashing far below. One can only come back west along the ledge or climb down to the water at the bottom.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The ledge ends abruptly on the southern wall"
+   "quote": "The ledge ends abruptly on the southern wall",
+   "text_hash": "03127365690d"
   }
  ],
  "ways": [],

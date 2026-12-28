@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "sleeping-chambers-10872425",
  "space": "space:sleeping-chambers",
- "bundle_hash": "0768f62c47c9",
  "reader": "claude-opus-5-5",
  "read_on": "2026-10-07",
  "summary": "The abandoned halls of Thrain's folk in the mountains over Dunland. A paved path ends at a grand carved gate; behind it a chamber with a broken stair to a watchpost over the gate, then a finely wrought tunnel east past great pillars with air shafts and two dormitories to a gathering hall, a silver door and the lords' corridor with the throne.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "a broad, paved path leading up"
+   "quote": "a broad, paved path leading up",
+   "text_hash": "f1c210552bfa"
   },
   {
    "key": "mume:480071",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "smooth walls and well-cut floor"
+   "quote": "smooth walls and well-cut floor",
+   "text_hash": "a57c158347fa"
   },
   {
    "key": "mume:8989417",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "A smooth, finely wrought tunnel"
+   "quote": "A smooth, finely wrought tunnel",
+   "text_hash": "48aa3a030e58"
   },
   {
    "key": "mume:145625",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": 1,
    "basis": "stated",
-   "quote": "this part of the caves"
+   "quote": "this part of the caves",
+   "text_hash": "b88de8c6d1cf"
   },
   {
    "key": "mume:2494080",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "Great pillars tower before you"
+   "quote": "Great pillars tower before you",
+   "text_hash": "1abc1e736449"
   },
   {
    "key": "mume:16174769",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "context",
-   "quote": "terrain:TUNNEL"
+   "quote": "terrain:TUNNEL",
+   "text_hash": "a9d70b8d219e"
   },
   {
    "key": "mume:7271683",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "this narrow, domed hallway"
+   "quote": "this narrow, domed hallway",
+   "text_hash": "353412e68b6a"
   },
   {
    "key": "mume:15323863",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "The chamber itself is rather crude"
+   "quote": "The chamber itself is rather crude",
+   "text_hash": "8476f9d9c826"
   },
   {
    "key": "mume:16244617",
@@ -87,7 +94,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "Gathering Hall inside the Mountain"
+   "quote": "Gathering Hall inside the Mountain",
+   "text_hash": "c64727a4f0ab"
   },
   {
    "key": "mume:8353253",
@@ -96,7 +104,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "context",
-   "quote": "near:Gathering Hall inside the Mountain"
+   "quote": "near:Gathering Hall inside the Mountain",
+   "text_hash": "dace075dd039"
   },
   {
    "key": "mume:2304742",
@@ -105,7 +114,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "the emptiness of this old corridor"
+   "quote": "the emptiness of this old corridor",
+   "text_hash": "404f71675359"
   },
   {
    "key": "mume:12723649",
@@ -114,7 +124,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "context",
-   "quote": "terrain:TUNNEL"
+   "quote": "terrain:TUNNEL",
+   "text_hash": "33c798e72594"
   },
   {
    "key": "mume:5191383",
@@ -123,7 +134,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "Thrain's folk left these halls"
+   "quote": "Thrain's folk left these halls",
+   "text_hash": "0dda898472aa"
   },
   {
    "key": "mume:13002148",
@@ -132,7 +144,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "context",
-   "quote": "terrain:TUNNEL"
+   "quote": "terrain:TUNNEL",
+   "text_hash": "38c4110fe306"
   }
  ],
  "ways": [

@@ -10,7 +10,7 @@ from bake.layout_py import rect_index as rx
 from bake.layout_py import rule_settings, space_nesting, space_schema
 from bake.layout_py.godot_values import Rect2, Vector3i
 from bake.room_rules import model_doors
-from bake.room_rules.room_facts import look, presentation, words
+from bake.room_rules.room_facts import look, overlay, presentation, words
 from bake.room_rules.side_records import boundary, door_models, house_type, kit_house
 from bake.shared import exit_rule
 from bake.shared.grid import LEVEL_HEIGHT
@@ -163,8 +163,8 @@ def roof_facts(w, rooms_of, rooms, cells, around):
             "keeps_inside": keeps_inside(w, own, house), "domes": domes(w, own)}
 
 
-def records(w, layout, rooms):
-    index = MapBuildings(w, layout)
+def records(w, layout, rooms, shelled):
+    index = MapBuildings(w, layout, shelled)
     keys, clusters = {}, {}
     for room in rooms:
         rid = str(room)
@@ -198,10 +198,32 @@ def hole_records(w, layout):
 
 
 class MapBuildings:
-    def __init__(self, w, layout):
-        self.w, self.layout = w, layout
+    def __init__(self, w, layout, shelled):
+        self.w, self.layout, self.shelled = w, layout, shelled
         self.keys, self.buildings, self.rock = {}, {}, {}
+        self._links = None
         w.sky.forget()
+
+    def prepare_links(self):
+        if self._links is not None:
+            return self._links
+        links = {}
+        seen = {}
+        for room in sorted(self.layout.rooms, key=by_id):
+            for target in self.joined(room):
+                if target not in self.layout.rooms:
+                    continue
+                if target not in seen.setdefault(room, set()):
+                    seen[room].add(target)
+                    links.setdefault(room, []).append(target)
+                if room not in seen.setdefault(target, set()):
+                    seen[target].add(room)
+                    links.setdefault(target, []).append(room)
+        self._links = links
+        return links
+
+    def _adjacent(self, room):
+        return self.prepare_links().get(room, ())
 
     def encloses(self, rid):
         return self.w.encloses(rid)
@@ -232,12 +254,13 @@ class MapBuildings:
         while queue:
             room = queue.pop(0)
             found.append(room)
-            for target in self.joined(room):
+            for target in self._adjacent(room):
                 if not w.catalogue.drawn(target) or target in seen:
                     continue
                 seen[target] = True
                 if self.housed(target) and not self.lidless(target) and ml.space_of(layout, target) == frame and not self.aloft(target):
                     queue.append(target)
+        found.sort(key=by_id)
         if self.streets(found) and not self.sunk(found) and not self.under_rock(found):
             for room in found:
                 self.keys[room] = ""
@@ -275,11 +298,22 @@ class MapBuildings:
             and rx.rects_overlap(ml.rect_of(layout, room), ml.rect_of(layout, other))
 
     def housed(self, rid):
-        if self.w.up_a_tree(rid) and look.hollow_room(self.w, rid) and not self.w.resolve(rid).get("building"):
+        hollowed = (self.w.up_a_tree(rid) and look.hollow_room(self.w, rid)) or rid in self.shelled
+        if hollowed and not self.w.resolve(rid).get("building"):
             return False
         if self.encloses(rid):
             return True
         return kit_house.named_ruin(self.w, [rid]) and asked(self.w, [rid])
+
+    def same_house_group(self, a, b):
+        layout = self.layout
+        if ml.space_of(layout, a) != ml.space_of(layout, b) or ml.storey_of(layout, a) != ml.storey_of(layout, b):
+            return False
+        ra, rb = self.w.resolve(a), self.w.resolve(b)
+        group = str(ra.get("house_group", ""))
+        model = str(ra.get("house_model", ""))
+        return bool(group and model) and group == str(rb.get("house_group", "")) and model == str(rb.get("house_model", "")) \
+            and bool(ra.get(overlay.HOUSE_MODEL_BY_HAND, False)) and bool(rb.get(overlay.HOUSE_MODEL_BY_HAND, False))
 
     def by_height(self, group):
         layout = self.layout
@@ -298,7 +332,8 @@ class MapBuildings:
             while queue:
                 room = queue.pop(0)
                 for target in neighbours[room]:
-                    if target not in placed and abs(min(ml.scale_of(layout, target), 1.0) - height) <= HEIGHT_TOLERANCE:
+                    if target not in placed and (abs(min(ml.scale_of(layout, target), 1.0) - height) <= HEIGHT_TOLERANCE
+                                                 or self.same_house_group(room, target)):
                         placed[target] = True
                         part.append(target)
                         queue.append(target)
@@ -332,7 +367,7 @@ class MapBuildings:
                 index = queue.pop(0)
                 piece.extend(footprints[index])
                 for room in footprints[index]:
-                    for target in self.joined(room):
+                    for target in self._adjacent(room):
                         if target not in footprint_of or footprint_of[target] in taken or ml.storey_of(layout, target) in storeys:
                             continue
                         taken[footprint_of[target]] = True

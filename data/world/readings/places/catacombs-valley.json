@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "catacombs-valley",
  "space": "space:valley-floor",
- "bundle_hash": "6371f6cc4766",
  "restamped": "2026-10-08: the stored hash was brought up to today's rooms. What changed since the place was read is the found layer's count of skies (and its note on the place), which this reading's own stated skies changed when they were applied (batch-evening, sky-changes); the reading passes the tool's check against today's bundle. It was not read again.",
  "reader": "claude-opus-5-5, in this session, one pass a place",
  "read_on": "2026-10-02",
@@ -16,7 +15,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "down a long, narrow chimney"
+   "quote": "down a long, narrow chimney",
+   "text_hash": "e6d4c9d203a5"
   },
   {
    "key": "mume:13170287",
@@ -25,7 +25,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "to meet the shale-grey sky"
+   "quote": "to meet the shale-grey sky",
+   "text_hash": "957f4a2a326f"
   },
   {
    "key": "mume:5806366",
@@ -34,7 +35,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "chiselled by skilled hands"
+   "quote": "chiselled by skilled hands",
+   "text_hash": "ccc9ba9a1322"
   },
   {
    "key": "mume:2826037",
@@ -43,7 +45,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "a narrow sliver of sky"
+   "quote": "a narrow sliver of sky",
+   "text_hash": "58920295d9b8"
   },
   {
    "key": "mume:5353228",
@@ -52,7 +55,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The terrace is more like a ledge"
+   "quote": "The terrace is more like a ledge",
+   "text_hash": "f411ac821b28"
   },
   {
    "key": "mume:11480022",
@@ -61,7 +65,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the tops of the valley walls"
+   "quote": "the tops of the valley walls",
+   "text_hash": "6d7f52c12808"
   },
   {
    "key": "mume:16158107",
@@ -70,7 +75,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "inhabits this fell valley"
+   "quote": "inhabits this fell valley",
+   "text_hash": "32e1d3f1abd0"
   },
   {
    "key": "mume:16150268",
@@ -79,7 +85,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A little canyon branches from"
+   "quote": "A little canyon branches from",
+   "text_hash": "ff01694c65de"
   },
   {
    "key": "mume:3423109",
@@ -88,7 +95,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "you cannot see very much sky"
+   "quote": "you cannot see very much sky",
+   "text_hash": "8500f9072e34"
   },
   {
    "key": "mume:1270279",
@@ -97,7 +105,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "you cannot see very much sky"
+   "quote": "you cannot see very much sky",
+   "text_hash": "d570abd72866"
   },
   {
    "key": "mume:14257255",
@@ -106,7 +115,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The walls arch slightly overhead, tunnel-like"
+   "quote": "The walls arch slightly overhead, tunnel-like",
+   "text_hash": "3f0e2231bdf6"
   },
   {
    "key": "mume:11578751",
@@ -115,7 +125,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "Here the ceiling opens up"
+   "quote": "Here the ceiling opens up",
+   "text_hash": "3697f231ef8c"
   },
   {
    "key": "mume:12411464",
@@ -124,7 +135,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "to enter this small chamber"
+   "quote": "to enter this small chamber",
+   "text_hash": "d484c6cbe575"
   },
   {
    "key": "mume:121826",
@@ -133,7 +145,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "gravel tumbles down the slope"
+   "quote": "gravel tumbles down the slope",
+   "text_hash": "d588f3491e99"
   },
   {
    "key": "mume:14864540",
@@ -142,7 +155,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "high above the valley surface"
+   "quote": "high above the valley surface",
+   "text_hash": "1017ca324784"
   },
   {
    "key": "mume:5594869",
@@ -151,7 +165,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "walls rise about on all sides"
+   "quote": "walls rise about on all sides",
+   "text_hash": "12380e184183"
   },
   {
    "key": "mume:1916025",
@@ -160,7 +175,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "emerge into a much larger cave"
+   "quote": "emerge into a much larger cave",
+   "text_hash": "cdfd5e386b54"
   },
   {
    "key": "mume:15558782",
@@ -169,7 +185,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "The lower mountainside here has split open"
+   "quote": "The lower mountainside here has split open",
+   "text_hash": "b08dac2d277d"
   },
   {
    "key": "mume:11054692",
@@ -178,7 +195,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "burrows deep into the earth"
+   "quote": "burrows deep into the earth",
+   "text_hash": "eab29543103c"
   },
   {
    "key": "mume:998775",
@@ -187,7 +205,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "a huge, grim iron portal"
+   "quote": "a huge, grim iron portal",
+   "text_hash": "4549261b8999"
   },
   {
    "key": "mume:686528",
@@ -196,7 +215,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "vaulted ceilings fifty feet overhead"
+   "quote": "vaulted ceilings fifty feet overhead",
+   "text_hash": "be91915f3cdb"
   },
   {
    "key": "mume:4025844",
@@ -205,7 +225,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "a high, smooth stone arch"
+   "quote": "a high, smooth stone arch",
+   "text_hash": "5c52fe0da77e"
   },
   {
    "key": "mume:14251672",
@@ -214,7 +235,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "you see four passages ahead"
+   "quote": "you see four passages ahead",
+   "text_hash": "4bfc89c7d354"
   },
   {
    "key": "mume:13022849",
@@ -223,7 +245,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "you see four passages ahead"
+   "quote": "you see four passages ahead",
+   "text_hash": "1f8c0bc4202a"
   },
   {
    "key": "mume:12505263",
@@ -232,7 +255,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "you see four passages ahead"
+   "quote": "you see four passages ahead",
+   "text_hash": "a9013a95cc52"
   },
   {
    "key": "mume:5636792",
@@ -241,7 +265,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "the bones grafted into the stone"
+   "quote": "the bones grafted into the stone",
+   "text_hash": "6d34a75e6778"
   },
   {
    "key": "mume:15126950",
@@ -250,7 +275,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "walls of clean smooth stone"
+   "quote": "walls of clean smooth stone",
+   "text_hash": "d750653eeb50"
   },
   {
    "key": "mume:5928717",
@@ -259,7 +285,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "wide, shallow stairs leads up"
+   "quote": "wide, shallow stairs leads up",
+   "text_hash": "47575353a4eb"
   },
   {
    "key": "mume:507391",
@@ -268,7 +295,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "an immense throne of iron"
+   "quote": "an immense throne of iron",
+   "text_hash": "a8a0d8f55a74"
   },
   {
    "key": "mume:11571584",
@@ -277,7 +305,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "a small five foot square room"
+   "quote": "a small five foot square room",
+   "text_hash": "d3d9caad077b"
   }
  ],
  "ways": [

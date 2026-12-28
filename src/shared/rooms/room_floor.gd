@@ -96,6 +96,9 @@ static func bridge_bed(map: MapCatalogue, room: String) -> Bed:
 		return Bed.WATER
 	return Bed.DRY
 
+func hollow_below() -> bool:
+	return indoor and sky == BakedRooms.UNDERGROUND and str(BridgeCatalogue.room(OverlayKeys.stable_key(catalogue, id)).get("below", "")).is_empty()
+
 static func straight_span(sides: Array[int]) -> Vector2:
 	if sides.size() != 2 or absi(sides[0] - sides[1]) != 2:
 		return Vector2.ZERO
@@ -117,7 +120,7 @@ static func dry_span(map: MapCatalogue, room: String) -> Vector2:
 	return straight_span(sides)
 
 static func own_ground(layout: MapLayout, room: String) -> bool:
-	return not layout.realised(room) or layout.ground.building_approaches.has(room)
+	return not layout.realised(room) or layout.ground.building_approaches.has(room) or layout.ground.on_slope(room)
 
 static func land_edge(map: MapCatalogue, room: String) -> PackedFloat32Array:
 	return PackedFloat32Array() if BakedRooms.indoor(map, room) else map.layout.ground.edge(room)
@@ -141,6 +144,11 @@ func ground() -> void:
 			lay(LAVA, GroundKinds.TYPES["WATER"], -2.5, false)
 			return
 		if bed == Bed.EXISTING:
+			return
+		if bed == Bed.DRY and BridgeCatalogue.over_chasm(catalogue, id):
+			lay(Color.BLACK, GroundKinds.TYPES.get(terrain, 2), -CHASM_DROP, false)
+			return
+		if bed == Bed.DRY and hollow_below():
 			return
 		var water := bed == Bed.WATER
 		var level: float = layout.deck_water(id)
@@ -406,6 +414,7 @@ const WATER: String = GroundProducer.WATER
 const WATERFRONT_DROP: float = GroundKinds.SEA_DROP
 const DECK_WATER: Color = Color("425154")
 const DRY_BRIDGE_DROP: float = 4.5
+const CHASM_DROP: float = 14.0
 const BRIDGE_SHEET: float = 0.6
 const NATURAL_LAND: Array[String] = ["FIELD", "FOREST", "BRUSH", "HILLS", "MOUNTAINS", "ROAD"]
 const MARSH_STREAM: float = 0.6
@@ -442,6 +451,7 @@ static func land_cells(catalogue: MapCatalogue, id: String) -> int:
 	var layout: MapLayout = catalogue.layout
 	if not ElevationRead.by_cell(layout, id):
 		return 0
+	var in_rock: bool = layout.frame_of(id) != MapLayout.WORLD and BakedRooms.look_sky(catalogue, id) == BakedRooms.UNDERGROUND
 	var bits: int = 0
 	for south: int in range(-1, 2):
 		for east: int in range(-1, 2):
@@ -450,7 +460,7 @@ static func land_cells(catalogue: MapCatalogue, id: String) -> int:
 			var other: String = layout.ground.cell_room(id, east, south)
 			var natural: bool = not other.is_empty() and BakedRooms.water_terrain(catalogue, other, "FIELD") in NATURAL_LAND \
 				and not layout.built_or_dug(other)
-			if other.is_empty():
+			if other.is_empty() and not in_rock:
 				natural = layout.frame_of(id) != MapLayout.WORLD or LandClasses.is_land(LandRead.land_kind(layout, layout.around_cell(id, east, -south)))
 			if natural:
 				bits |= 1 << ((south + 1) * 3 + east + 1)

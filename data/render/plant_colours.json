@@ -16,8 +16,8 @@
    "dyed": true
   },
   "mallorn": {
-   "share": 0.75,
-   "light": 0.66,
+   "share": 1.0,
+   "light": 0.9,
    "dyed": true
   },
   "poplar": {
@@ -78,17 +78,20 @@
   "dead_wood": {
    "share": 0.7,
    "light": 1.0,
-   "dyed": true
+   "dyed": true,
+   "living": false
   },
   "straw": {
    "share": 0.7,
    "light": 0.85,
-   "dyed": false
+   "dyed": false,
+   "living": false
   },
   "mushrooms": {
    "share": 0.7,
    "light": 1.0,
-   "dyed": true
+   "dyed": true,
+   "living": false
   },
   "young_broadleaf": {
    "share": 0.75,
@@ -97,6 +100,7 @@
   }
  },
  "models": {
+  "lorien/mallorn-tree": "mallorn",
   "meshy-bridges/Fallen_Oak_Trunk_Bridge": "dead_wood",
   "meshy-desolation-models/Tree_Burned_Trunk": "dead_wood",
   "meshy-enchanted-forest/Forest_Bracken_Orange": "yellow_green",
@@ -140,19 +144,11 @@
   "meshy-lcplants/Gorse_Bush_B": "flowers",
   "meshy-lcplants/Haycock_A": "straw",
   "meshy-lcplants/Haycock_B": "straw",
-  "meshy-lcplants/Heather_Clump_A": "flowers",
-  "meshy-lcplants/Heather_Clump_B": "flowers",
-  "meshy-lcplants/Heather_Clump_C": "flowers",
-  "meshy-lcplants/Nettle_Patch_A": "leafy",
-  "meshy-lcplants/Nettle_Patch_B": "leafy",
   "meshy-lcplants/Niphredil_Clump": "flowers",
   "meshy-lcplants/Orchard_Apple_Tree_A": "leafy",
   "meshy-lcplants/Orchard_Apple_Tree_B": "leafy",
   "meshy-lcplants/Orchard_Apple_Tree_C": "leafy",
-  "meshy-lcplants/Reed_Clump_A": "leafy",
-  "meshy-lcplants/Reed_Clump_B": "leafy",
   "meshy-lcplants/Reed_Clump_C": "leafy",
-  "meshy-lcplants/Reed_Clump_D": "leafy",
   "meshy-lcplants/Sheaf_Stook_A": "straw",
   "meshy-lcplants/Sheaf_Stook_B": "straw",
   "meshy-lcplants/Vegetable_Bed_Bree": "leafy",
@@ -160,7 +156,6 @@
   "meshy-lcplants/Vine_Row_A": "leafy",
   "meshy-lcplants/Vine_Row_B": "leafy",
   "meshy-mapedits-b/Tree_Trunk_Giant_Chamber": "dead_wood",
-  "meshy-models-1121-light/Light_Flower_Patch": "flowers_mild",
   "meshy-models-1121-light/Light_Leaf_Crown": "leafy",
   "meshy-models-1121-light/Light_Log": "dead_wood",
   "meshy-models-1121-light/Light_Stump": "dead_wood",
@@ -170,7 +165,6 @@
   "meshy-models-1121-light/Light_Tree_Dead_Spreading": "dead_wood",
   "meshy-models-1121-light/Light_Tree_Dead_Tall": "dead_wood",
   "meshy-models-1121-light/Light_Tree_Fir": "leafy",
-  "meshy-models-1121-light/Light_Tree_Mallorn": "mallorn",
   "meshy-models-1121-light/Light_Tree_Pine": "leafy",
   "meshy-models-1121-light/Light_Tree_Round_Dark": "leafy",
   "meshy-models-1121-light/Light_Tree_Slender": "slender",
@@ -180,7 +174,6 @@
   "meshy-models-1121/Barrier_Thorn_Hedge": "leafy",
   "meshy-models-1121/Barrier_Undergrowth": "leafy",
   "meshy-models-1121/Bracken_Fern_Clump": "leafy",
-  "meshy-models-1121/Clover_Patch": "flowers",
   "meshy-models-1121/Dock_Weeds_Clump": "leafy",
   "meshy-models-1121/Leaf_Crown_Clump": "leafy",
   "meshy-models-1121/Log_Fallen_Small": "dead_wood",
@@ -201,7 +194,6 @@
   "meshy-models-1121/Tree_Young_Broadleaf": "young_broadleaf",
   "meshy-models-1121/Tree_Young_Fir": "leafy",
   "meshy-models-1121/Tussock": "willow",
-  "meshy-models-1121/Wildflowers_Meadow_Patch": "flowers_mild",
   "meshy-next/Hedgerow_Run_Laid": "leafy",
   "meshy-night/Ivy_Ground_Patch": "leafy",
   "meshy-openings/Grown_Arch_Dead": "dead_wood",
@@ -268,16 +260,21 @@
   "meshy-trees-1119/Tree_Elm": "elm",
   "meshy-trees-1119/Tree_Fir": "leafy",
   "meshy-trees-1119/Tree_Holly": "leafy",
-  "meshy-trees-1119/Tree_Mallorn": "mallorn",
   "meshy-trees-1119/Tree_Pine": "leafy",
   "meshy-trees-1119/Tree_Willow": "willow",
   "meshy-trees-test/Tree_Ancient_Forest_Giant": "leafy",
   "meshy-trees-test/Tree_Broad_Oak_Common": "leafy",
   "meshy-troll-warrens/Troll_Hanging_Roots": "dead_wood",
   "meshy-urgent/Forest_Edge_Thicket_Dark": "leafy",
+  "tevy-plants/Tevy_Cattail_Clump_Sparse": "leafy",
+  "tevy-plants/Tevy_Clover_Patch": "flowers",
+  "tevy-plants/Tevy_Nettle_Clump": "leafy",
+  "tevy-plants/Tevy_Sedge_Tuft": "leafy",
+  "tevy-plants/Tevy_Water_Lily_Pads": "leafy",
+  "tevy-plants/Tevy_Wildflower_Patch": "flowers_mild",
   "tevy-shrubs/Tevy_Bilberry_Bush": "shrubs",
   "tevy-shrubs/Tevy_Hazel_Shrub": "shrubs",
-  "tevy-shrubs/Tevy_Heather_Clump": "flowers",
+  "tevy-shrubs/Tevy_Heather_Carpet": "flowers",
   "tevy-shrubs/Tevy_Juniper_Shrub": "leafy"
  }
 }

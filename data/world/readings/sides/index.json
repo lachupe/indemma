@@ -95,7 +95,8 @@
     "sd-2": 448
    },
    "readers": {
-    "claude-sonnet-5-5": 448
+    "claude-sonnet-5-5": 445,
+    "gpt-6": 3
    },
    "rooms": 448
   },
@@ -104,7 +105,8 @@
     "sd-2": 336
    },
    "readers": {
-    "claude-sonnet-5-5": 336
+    "claude-sonnet-5-5": 335,
+    "claude-sonnet-5-6": 1
    },
    "rooms": 336
   },
@@ -176,7 +178,8 @@
     "sd-2": 622
    },
    "readers": {
-    "claude-sonnet-5-5": 622
+    "claude-sonnet-5-5": 621,
+    "claude-sonnet-5-6": 1
    },
    "rooms": 622
   },
@@ -266,7 +269,8 @@
     "sd-2": 183
    },
    "readers": {
-    "claude-sonnet-5-5": 183
+    "claude-sonnet-5-5": 182,
+    "claude-sonnet-5-6": 1
    },
    "rooms": 183
   },
@@ -284,7 +288,8 @@
     "sd-2": 466
    },
    "readers": {
-    "claude-sonnet-5-5": 466
+    "claude-sonnet-5-5": 465,
+    "claude-sonnet-5-6": 1
    },
    "rooms": 466
   },
@@ -302,7 +307,8 @@
     "sd-2": 749
    },
    "readers": {
-    "claude-sonnet-5-5": 749
+    "claude-sonnet-5-5": 748,
+    "claude-sonnet-5-6": 1
    },
    "rooms": 749
   },
@@ -398,11 +404,10 @@
   }
  },
  "map": {
-  "file": "nazgum-faine.xml",
-  "sha1": "a338b2e7e30dafe8a3552b60983dfc7dc77b2460"
+  "file": "map"
  },
  "prompt": "sd-2",
  "rooms": 10376,
  "schema": 2,
- "stored": "2026-11-25"
+ "stored": "2026-12-27"
 }

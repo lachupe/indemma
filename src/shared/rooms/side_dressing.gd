@@ -123,7 +123,7 @@ const SPILL_TREES := Vector2i(0, 2)
 const SPILL_BUSHES := Vector2i(1, 2)
 const SPILL_DEPTH := Vector2(0.4, 3.2)
 const EDGE_DRAWS: int = 120
-const BAND_PIECES: Array = [["tufts", 0.34, 0.34], ["tufts", 0.34, 0.34], ["brush", 0.7, 0.1], ["reed", 1.6, 1.0]]
+const BAND_PIECES: Array = [["tufts", 0.34, 0.34], ["tufts", 0.34, 0.34], ["brush", 0.7, 0.1], ["reeds", 1.6, 1.0]]
 
 static func thins(kind: String, light: bool) -> bool:
 	return not NatureKit.is_rock(kind, light) and not kind in NatureKit.UNDERGROWTH["tufts"] and not kind in NatureKit.UNDERGROWTH["stones"]
@@ -140,7 +140,11 @@ static func edge_band(groups: Dictionary[String, Array], site: DressingSite, rng
 		if rng.randf() >= float(edge[0]) * float(piece[2]) or KeptClear.in_wells(site.wells, point, 0.3):
 			continue
 		var pool: Array = NatureKit.UNDERGROWTH.get(str(piece[0]), [piece[0]])
-		TerrainPlacing.plant(groups, site, str(pool[rng.randi() % pool.size()]), point, float(piece[1]) * rng.randf_range(0.7, 1.3), rng.randf_range(0.0, TAU))
+		var kind: String = str(pool[rng.randi() % pool.size()])
+		var tall: float = float(piece[1]) * rng.randf_range(0.7, 1.3)
+		if str(piece[0]) == "reeds":
+			kind = NatureKit.ordinary_reed(tall, site.light)
+		TerrainPlacing.plant(groups, site, kind, point, tall, rng.randf_range(0.0, TAU))
 
 static func spill(groups: Dictionary[String, Array], site: DressingSite, rng: RandomNumberGenerator) -> void:
 	var trees: Array = NatureKit.trial_trees(site.id, 0, NatureKit.TREES[NatureKit.FOREST_TREES[0]], site.mood, site.region, site.species)

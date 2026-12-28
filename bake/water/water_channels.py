@@ -2,14 +2,18 @@
 water_verdict re-exports these names."""
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 from bake.land.water_rules import WATER_GAP
+from bake.shared.grid import UNIT
 from bake.water.rect_faces import faces_across
 
 
 CHANNEL_LEAST = 3
 CHANNEL_MARGIN = 4
+CHANNEL_HALF = math.hypot(CHANNEL_LEAST, 1) / 2 * UNIT
 
 
 def water_links(plates, box, shape):

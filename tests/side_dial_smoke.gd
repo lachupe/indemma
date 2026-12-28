@@ -1,4 +1,4 @@
-# tier: fast
+# tier: map
 extends "res://tests/test_support.gd"
 
 const SideFillFixture = preload("res://tests/side_fill_fixture.gd")
@@ -20,6 +20,25 @@ class HeldReader:
 
 	func take(resolved: String) -> Resource:
 		return ResourceLoader.load(resolved)
+
+class LateWave:
+	extends SideFill
+
+	func begin_piece(draw: SideDraw, kind: String) -> void:
+		var rows := PackedByteArray()
+		rows.resize(SideChunks.ROW_SIZE)
+		rows.encode_u16(2, 1)
+		rows.encode_u16(24, 20)
+		rows.encode_u16(26, 140)
+		_games.append(Vector4i.ZERO)
+		_wave.append(0)
+		_made.resize(1)
+		_decoded.append({"names": PackedStringArray([kind, "core"]), "edges": PackedStringArray(["a"]), "game_edges": PackedInt32Array([0]),
+			"drawn": PackedStringArray([kind]), "needs": PackedStringArray([kind]), "across": PackedVector3Array([Vector3.RIGHT]),
+			"rows": rows, "count": 1, "banks": [], "kits": [], "lines": []})
+		stage = NAMING
+		step(draw, true)
+		learn_some(draw, 0)
 
 class StaleDraw:
 	extends SideDraw
@@ -51,8 +70,8 @@ func run() -> void:
 	var land: float = 2.0
 	var base := Transform3D(Basis(Vector3.UP, 0.3) * Basis.from_scale(Vector3(0.7, 0.6, 0.56)), Vector3(4.0, land - 0.1, -3.0))
 	var course := Transform3D(Basis(Vector3.UP, 0.35) * Basis.from_scale(Vector3(0.5, 0.5, 0.4)), Vector3(4.1, land - 0.1 + 0.58, -3.0))
-	var base_custom: Color = SideDial.custom_of(dial, "block", "core", base, land)
-	var course_custom: Color = SideDial.custom_of(dial, "block", "core", course, land)
+	var base_custom: Color = SideDial.custom_of(dial, "field_wall", "core", base, land)
+	var course_custom: Color = SideDial.custom_of(dial, "field_wall", "core", course, land)
 	check(base_custom.g == DistanceDial.LINE and course_custom.g == DistanceDial.LINE and DistanceDial.upright(base_custom),
 		"a field wall's stones are on the dial as LINE")
 	for t: float in [0.0, 0.2, 0.5, 0.8, 1.0]:
@@ -88,27 +107,65 @@ func run() -> void:
 					var wanted: float = was.dot(across) * DistanceDial.size_at(dial, t, custom)
 					check(absf(now.dot(across) - wanted) < 0.0001, "a hedge thins across its side by its size (t %.1f)" % t)
 	check(SideDial.custom_of(dial, "thicket", "core", base, land).g == DistanceDial.LINE, "a hedge piece whose side is not known only gets lower")
-	check(SideDial.class_of("block", "core") == DistanceDial.LINE and SideDial.class_of("fence", "core") == DistanceDial.LINE,
+	check(SideDial.class_of("field_wall", "core") == DistanceDial.LINE and SideDial.class_of("fence", "core") == DistanceDial.LINE,
 		"what is built only gets lower")
 	var last: float = INF
 	for away: float in [0.0, 0.5, 1.0, 2.0, 3.0, SideDial.GATE_REACH, SideDial.GATE_REACH * 2.0, INF]:
-		var custom: Color = SideDial.custom_of(dial, "block", "enclosure", base, land, Vector3.ZERO, away)
+		var custom: Color = SideDial.custom_of(dial, "field_wall", "enclosure", base, land, Vector3.ZERO, away)
 		var top: float = drawn_y(dial, 1.0, base, custom, 1.0)
 		if away == 0.0:
 			check(is_equal_approx(top, drawn_y(dial, 0.0, base, Color(), 1.0)), "a wall at its gate meets the gate at full height at t 1")
 		check(top <= last + 0.00001, "a wall is never lower nearer its gate (%.1f)" % away)
 		last = top
-	check(is_equal_approx(SideDial.custom_of(dial, "block", "core", base, land, Vector3.ZERO, SideDial.GATE_REACH).b, far),
+	check(is_equal_approx(SideDial.custom_of(dial, "field_wall", "core", base, land, Vector3.ZERO, SideDial.GATE_REACH).b, far),
 		"from GATE_REACH on a wall is on the dial as any other")
 	for role: String in ["frame", "lintel", "ford", "mouth", "kit_wall", "kit_door"]:
-		check(SideDial.custom_of(dial, "block", role, base, land).g == DistanceDial.OFF, "an opening's or a kit's part (%s) is off the dial" % role)
+		check(SideDial.custom_of(dial, "field_wall", role, base, land).g == DistanceDial.OFF, "an opening's or a kit's part (%s) is off the dial" % role)
 	for mesh_name: String in ["wall", "post", "mound", "tree", "lip_crag", "lintel", "crown", "limb", "kit:cavekit/template-wall"]:
 		check(SideDial.custom_of(dial, mesh_name, "core", base, land).g == DistanceDial.OFF, "a %s is off the dial" % mesh_name)
-	check(SideDial.custom_of(dial, "block", "core", base, NAN).g == DistanceDial.OFF, "a piece with no land under it is off the dial")
-	check(SideDial.custom_of(DistanceDial.with("on", false), "block", "core", base, land).g == DistanceDial.OFF, "the dial off: no class")
+	check(SideDial.custom_of(dial, "field_wall", "core", base, NAN).g == DistanceDial.OFF, "a piece with no land under it is off the dial")
+	check(SideDial.custom_of(DistanceDial.with("on", false), "field_wall", "core", base, land).g == DistanceDial.OFF, "the dial off: no class")
+	check_limbs()
 	check_tile()
 	print("Side dial: %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
+
+func check_limbs() -> void:
+	var long_key := SideDraw.drawn_of("limb", 0, 16.0)
+	check(long_key != SideDraw.drawn_of("limb", 0, 6.57), "the opening and full side use distinct branch models")
+	for span: float in [6.57, 8.0, 16.0]:
+		var key := SideDraw.drawn_of("limb", 0, span)
+		var shape := SideDraw.piece_mesh(key)
+		var bark := shape.surface_get_material(0) as StandardMaterial3D
+		check(bark != null and bark.albedo_texture != null, "a limb wears bark")
+		var pose := SideDraw.piece_pose("limb", key, span, 0.38, 0.0, Vector3.ZERO, {"fit": SideDraw.fit_of("limb", shape), "own": false})
+		var arrays := GpuReadback.arrays(shape, 0)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var full: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var coords: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		check(coords.size() == points.size(), "each limb vertex has a bark or end grain coordinate")
+		var levels := FarLevels.own_levels(shape, 0)
+		check(levels.size() == 2, "branches have middle and distant levels")
+		var previous := full.size() + 1
+		var tiers: Array[PackedInt32Array] = [full]
+		for level: PackedInt32Array in levels.values():
+			tiers.append(level)
+		for indices: PackedInt32Array in tiers:
+			check(indices.size() > 0 and indices.size() < previous, "each limb level removes triangles")
+			previous = indices.size()
+			var joins := Vector2i.ZERO
+			var fits := true
+			var seated := true
+			for index: int in indices:
+				var p := pose * points[index]
+				fits = fits and absf(p.x) <= span * 0.5 + 0.001
+				if absf(absf(p.x) - span * 0.5) < 0.001:
+					seated = seated and absf(Vector2(p.y, p.z).length() - 0.19) < 0.001
+					joins.x += int(p.x < 0.0)
+					joins.y += int(p.x > 0.0)
+			check(fits, "a shoot stays clear of the opening")
+			check(seated, "limb ends keep their radius around the baked centre")
+			check(joins.x >= 3 and joins.y >= 3, "the limb meets both ends of its span")
 
 func check_tile() -> void:
 	var pieces := SidePieces.new()
@@ -174,7 +231,9 @@ func late_model_facts() -> void:
 		KitLoad.reader = was
 		return
 	var draw := SideDraw.new()
-	draw.learn(PackedStringArray([kind]))
+	var wave := LateWave.new()
+	wave.begin_piece(draw, kind)
+	check(wave.stage == SideFill.LEARNING, "the learning slice ended before the worker snapshot")
 	var standing: Dictionary = (draw.shared_facts()[kind] as Dictionary).duplicate(true)
 	held.done = true
 	var polls: int = 0
@@ -183,8 +242,11 @@ func late_model_facts() -> void:
 		polls += 1
 	KitLoad.mode = KitLoad.Mode.OFFLINE
 	KitLoad.reader = was
-	draw.learn(PackedStringArray([kind]))
-	var late: Dictionary = (draw.shared_facts()[kind] as Dictionary).duplicate(true)
+	check(not draw.shared_facts().has(kind), "the arriving model invalidated its stand-in between learning slices")
+	wave.fill_now(draw)
+	var layers := TypedRead.dict(wave.posed[Vector4i.ZERO], "layers")
+	check(TypedRead.int_of(TypedRead.dict(layers, kind), "count") == 1, "the first wave still draws the piece after replacement")
+	var late := TypedRead.dict(draw.shared_facts(), kind)
 	var fresh := SideDraw.new()
 	fresh.learn(PackedStringArray([kind]))
 	var early: Dictionary = (fresh.shared_facts()[kind] as Dictionary).duplicate(true)

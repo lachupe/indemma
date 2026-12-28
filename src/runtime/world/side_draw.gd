@@ -3,10 +3,11 @@ extends WindowHook
 
 const KIND_OF: Dictionary[String, String] = {
 	"rock": "rock", "stone": "rock", "rubble": "rock", "log": "log", "wall": "wall", "fence": "fence_post_rail", "mound": "mound",
-	"tuft": "mound", "reed": "reed", "snow": "snow", "ice": "ice", "tree": "", "post": "", "lintel": "", "step": "", "cobble": "",
-	"mouth": "", "scree": "rock", "thicket": "mound", "lip_crag": "rock", "crown": "", "limb": "", "block": "",
+	"tuft": "mound", "reed": "", "snow": "snow", "ice": "ice", "tree": "", "post": "", "lintel": "", "step": "", "cobble": "",
+	"mouth": "", "scree": "rock", "thicket": "mound", "lip_crag": "rock", "crown": "", "limb": "", "field_wall": "wall", "field_wall_short": "wall",
 	"wall_broken": "wall", "fence_fallen": "fence_post_rail", "ruin_run": "wall", "ruin_breach": "wall", "ruin_run_numenorean": "wall",
 }
+const CONIFERS: JSON = preload("res://data/render/side_conifers.json")
 const FAMILIES: JSON = preload("res://data/props/side_families.json")
 const VARIANT: String = "#"
 const REGION: String = "~"
@@ -19,6 +20,11 @@ const UNDERGROWTH: PackedStringArray = ["tuft", "thicket"]
 const UNDERGROWTH_VALUE: float = 0.46
 const UNDERGROWTH_SATURATION: float = 0.32
 const THIN: Dictionary[String, float] = {"lintel": 0.35, "limb": 0.38}
+const LIMB_MATERIAL: StandardMaterial3D = preload("res://data/render/material_kinds/textured_0.tres")
+const LIMB_LONG: Resource = preload("res://src/runtime/world/limb_long.tres")
+const LIMB_SHORT: Resource = preload("res://src/runtime/world/limb_short.tres")
+const LIMB_BARK_MEAN: Color = Color(0.3489, 0.2900, 0.2333)
+const LIMB_PIXELS: Array[float] = [9.0, 3.5]
 const CANOPY_PIECES: PackedStringArray = ["crown", "limb"]
 const LEAF_PLANTS: PackedStringArray = ["crown", "tuft", "thicket"]
 const DEEPER: Dictionary[String, float] = {"ruin_run": 1.6, "ruin_breach": 1.6, "ruin_run_numenorean": 1.4, "ice": 0.6, "fence": 1.6}
@@ -65,6 +71,8 @@ var _frame: int = 0
 var _seen_frame: StringName = MapLayout.WORLD
 var _unsure: Dictionary[StringName, bool] = {}
 var _storeys: Array[int] = [0]
+var _grade_doors: Array[String] = []
+var _grade_tiles: Dictionary[Vector4i, bool] = {}
 var _origin := Vector3i(1 << 30, 0, 0)
 var _meshes: Dictionary[String, Mesh] = {}
 var _facts: Dictionary = {}
@@ -141,13 +149,13 @@ func _process(_delta: float) -> void:
 			_near_since = -1
 		if visible and pieces != null:
 			FrameBudget.begin(&"side_draw.place")
-			follow_frame(pieces.frames.find(str(window.active_frame)), window.storeys_drawn())
+			follow_frame(pieces.frames.find(str(window.active_frame)), window.storeys_drawn(), window.grade_doors)
 			follow_origin(window.origin)
 			FrameBudget.end(&"side_draw.place")
 			FrameBudget.begin(&"side_draw.shell")
 			pieces.use_shells(TileStore.of(window.catalogue))
 			_shell.follow(pieces.shells(), str(window.active_frame), window.storeys_drawn(), window.origin, here, window)
-			_shell.cut_holes(window.views, window.to_global(here))
+			_shell.cut_holes(window.views, window.to_global(here), window.catalogue, window.views_serial)
 			_shell.follow_cells(window.catalogue)
 			if window.catalogue.room_table.has(window.current):
 				_shell.clear_to(window.to_global(here) + Vector3.UP)
@@ -189,16 +197,33 @@ func fade_key(camera: Camera3D, focus: Vector3, transparent: bool, here: Vector3
 	var lens: Array = [camera.global_transform, camera.projection, camera.size, camera.fov] if camera != null else []
 	return [lens, focus, transparent, here, room, _frame, _storeys, _origin, tiles_version, over_rooms.hash(), cut_rooms.hash()]
 
-func follow_frame(frame: int, storeys: Array[int]) -> void:
-	if frame == _frame and storeys == _storeys:
+func follow_frame(frame: int, storeys: Array[int], doors: Array[String] = []) -> void:
+	if frame == _frame and storeys == _storeys and doors == _grade_doors:
 		return
 	_ring_dirty = true
 	_near_since = -1
 	_last_near_ms = -1
 	_frame = frame
 	_storeys = storeys.duplicate()
+	var affected := _grade_tiles.keys()
+	_grade_doors.assign(doors)
+	_grade_tiles.clear()
+	for room: String in doors:
+		for tile: Vector4i in pieces.tiles_of_room(room):
+			if tile.x == frame and tile.y not in storeys:
+				_grade_tiles[tile] = true
+				if tile not in affected:
+					affected.append(tile)
 	for key: Vector4i in built:
-		built[key].visible = key.x == _frame and key.y in _storeys
+		built[key].visible = shown_tile(key)
+	if not affected.is_empty():
+		remask(affected)
+
+func shown_tile(tile: Vector4i) -> bool:
+	return tile.x == _frame and (tile.y in _storeys or _grade_tiles.has(tile))
+
+func grade_edge(tile: Vector4i, edge: int) -> bool:
+	return not _grade_tiles.has(tile) or pieces.room_a[edge] in _grade_doors or pieces.room_b[edge] in _grade_doors
 
 func follow_origin(origin: Vector3i) -> void:
 	if origin == _origin:
@@ -231,6 +256,8 @@ func take_pieces(wanted: SidePieces) -> void:
 	if is_same(wanted, pieces):
 		return
 	_reset_models()
+	_grade_doors.clear()
+	_grade_tiles.clear()
 	pieces = wanted
 	_kits.use(wanted)
 
@@ -261,8 +288,28 @@ func take_filled() -> void:
 			release(tile)
 	_ring_dirty = true
 
+static func conifers_of(rooms: RoomTable, table: SidePieces, looks: Dictionary, stands: Array) -> Dictionary[int, String]:
+	var found: Dictionary[int, String] = {}
+	var allowed := TypedRead.arr(looks, "2")
+	for stand: Dictionary in stands:
+		var model: String = stand["model"]
+		if model not in allowed:
+			continue
+		var server: String = stand["server"]
+		var room := rooms.by_server(server)
+		if room.is_empty():
+			continue
+		var key := "%s:%s|" % [room, stand["side"]]
+		if table.edge_index.has(key):
+			found[table.edge_index[key]] = model
+	found.make_read_only()
+	return found
+
 func start_fill(near: Vector2, frame: int, keep_drawn: bool = false) -> void:
-	_fill.start(MapBake.in_map(catalogue, SideChunks.FILE), pieces, near, frame, _dial, _looks, region_leans(), keep_drawn)
+	var leans := region_leans()
+	var stands := TypedRead.arr(CONIFERS.data as Dictionary, "stands")
+	leans["conifers"] = conifers_of(catalogue.room_table, pieces, _looks, stands)
+	_fill.start(MapBake.in_map(catalogue, SideChunks.FILE), pieces, near, frame, _dial, _looks, leans, keep_drawn)
 
 func fill_now(near: Vector2 = Vector2.ZERO, frame: int = 0) -> void:
 	follow_fill(near, frame)
@@ -358,10 +405,11 @@ func follow_inside(room: String, standing: String = "") -> void:
 	_room_now = room if standing.is_empty() else standing
 	if is_inside_tree():
 		InsideOnly.follow(get_tree(), room, _room_now)
-	if room == _kits.here:
+	if room == _kits.here and _room_now == _kits.standing:
 		return
 	_kits.here = room
-	SideKitDraw.follow_inside(built, room)
+	_kits.standing = _room_now
+	SideKitDraw.follow_inside(built, room, _room_now)
 
 func shows(edge: int) -> bool:
 	return pieces.stands(edge, catalogue) and pieces.drawn_with(edge, catalogue, _body)
@@ -373,7 +421,7 @@ func mask_of(tile: Vector4i, posed: Dictionary) -> PackedByteArray:
 	var courses := BuildingIndex.resolved(catalogue, "courses")
 	for k: int in edges.size():
 		var edge: int = edges[k]
-		if edge >= 0 and shows(edge):
+		if edge >= 0 and grade_edge(tile, edge) and shows(edge):
 			mask[k] = HOUSE_SHOWN if courses.has(pieces.edges[edge]) else BANKS_SHOWN | (0 if pieces.shell_gap(edge, tile.x) else ROWS_SHOWN)
 	return mask
 
@@ -481,10 +529,13 @@ func _make_bank(bank: Array) -> void:
 	if bank[1] is Array:
 		bank[1] = BankMesh.mesh_of(bank[1] as Array)
 
+func kit_mesh(mesh_name: String) -> Mesh:
+	return _kits.mesh_of(mesh_name, pieces.kit_meshes.get(mesh_name, {}))
+
 func _make_kit(kit: Array) -> void:
 	var mesh_name: String = kit[3]
 	var facts: Dictionary = pieces.kit_meshes.get(mesh_name, {})
-	var shape: Mesh = _kits.mesh_of(mesh_name, facts)
+	var shape: Mesh = kit_mesh(mesh_name)
 	var look_index: int = kit[4]
 	if shape != null:
 		_kits.material_of(shape, mesh_name, pieces.kit_looks[look_index] if look_index < pieces.kit_looks.size() else [], int(kit[5]), facts)
@@ -636,6 +687,9 @@ func waiting() -> Array[Vector4i]:
 				var tile := Vector4i(_frame, storey, x, y)
 				if (not built.has(tile) or (tile == _steps_tile and not _steps.is_empty())) and has_pieces(tile) and within_reach(tile):
 					missing.append(tile)
+	for tile: Vector4i in _grade_tiles:
+		if (not built.has(tile) or (tile == _steps_tile and not _steps.is_empty())) and has_pieces(tile) and within_reach(tile):
+			missing.append(tile)
 	missing.sort_custom(func(a: Vector4i, b: Vector4i) -> bool: return centre_of(a).distance_squared_to(_here) < centre_of(b).distance_squared_to(_here))
 	return missing
 
@@ -649,7 +703,7 @@ func has_pieces(tile: Vector4i) -> bool:
 func drawn_keys() -> Array[Vector4i]:
 	var keys: Array[Vector4i] = []
 	for tile: Vector4i in _fill.posed:
-		if tile.x == _frame and tile.y in _storeys and has_pieces(tile):
+		if shown_tile(tile) and has_pieces(tile):
 			keys.append(tile)
 	return keys
 
@@ -797,7 +851,7 @@ func _add_kits(node: Node3D, prepared: Dictionary) -> int:
 func _finish_upload(tile: Vector4i, node: Node3D) -> int:
 	mask_kits(node, masks[tile])
 	style_frames(node)
-	node.visible = tile.x == _frame and tile.y in _storeys
+	node.visible = shown_tile(tile)
 	KitLoad.when_in(ModelMeshes.under(node), _renew_tile.bind(tile, node.get_instance_id()))
 	tiles_version += 1
 	return 0
@@ -831,7 +885,7 @@ func style_frame_holder(holder: Node3D) -> void:
 		holder.visible = InsideOnly.shows(holder, _room_now)
 	else:
 		InsideOnly.untag(holder)
-		holder.visible = true
+		holder.visible = InsideOnly.shows(holder, _room_now)
 
 func shared_facts() -> Dictionary:
 	if not _facts.is_read_only():
@@ -871,10 +925,20 @@ func learn(names: PackedStringArray) -> void:
 			if NatureKit.is_tree(base):
 				raw = TerrainDressing.mesh_for(base)
 			elif modelled(fact):
-				raw = NatureMeshes.mesh(model_of(fact))
-			_facts[fact] = {"shape": shape != null, "foot": shape.get_aabb().position.y if shape != null else 0.0,
-				"fit": fit_of(base, shape) if shape != null else Vector2.ONE, "own": own,
-				"palette": shape != null and DialRanks.palette_drawn(shape, null), "plant": (not own and base in LEAF_PLANTS) or PlantColours.natural_mesh(raw)}
+				raw = model_mesh(fact)
+			var buried: float = NatureKit.base_of(model_of(fact)) if modelled(fact) else 0.0
+			var foot: float = shape.get_aabb().position.y if shape != null else 0.0
+			var fit: Vector2 = fit_of(base, shape) if shape != null else Vector2.ONE
+			if buried > 0.0:
+				foot = buried
+				fit.y = 1.0 / NatureKit.height_of(model_of(fact))
+			var natural: bool = PlantColours.natural_mesh(raw)
+			var baked_leaf: bool = not own and base in LEAF_PLANTS and not natural
+			_facts[fact] = {"shape": shape != null, "foot": foot, "fit": fit, "own": own,
+				"palette": shape != null and DialRanks.palette_drawn(shape, null), "plant": baked_leaf or natural,
+				"baked_leaf": baked_leaf}
+			if base == "lintel" and shape != null:
+				_facts[fact]["fit_z"] = 1.0 / maxf(shape.get_aabb().size.z, 0.001)
 
 static func region_in(regions: PackedStringArray, edge: int) -> String:
 	return regions[edge] if edge >= 0 and edge < regions.size() else ""
@@ -966,8 +1030,12 @@ static func pose_chunk(decoded: Dictionary, table: SidePieces, facts: Dictionary
 			var posed: Transform3D = piece_pose(mesh_name, drawn, float(one["w"]), float(one["h"]), float(one["yaw"]), local, layer)
 			basis = posed.basis
 			local = posed.origin
-			if not bool(layer["own"]) and mesh_name in UNDERGROWTH:
+			if mesh_name == "limb":
+				colour /= LIMB_BARK_MEAN
+			elif not bool(layer["own"]) and mesh_name in UNDERGROWTH:
 				colour = lifted_colour(colour)
+		if bool(fact.get("baked_leaf", false)):
+			colour = PlantColours.calmed(colour)
 		var closes: bool = bool(flags & SideChunks.CLOSES) and (mesh_name in SMALL or mesh_name in LEAFY)
 		var pose := Transform3D(basis, local)
 		var region: String = region_in(regions, edge)
@@ -1049,7 +1117,8 @@ static func piece_pose(mesh_name: String, drawn: String, w: float, h: float, yaw
 	var high: float = h * fit.y
 	if not low_tone(drawn).is_empty():
 		high = minf(wide, high)
-	var basis: Basis = Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(wide, high, deep_of(mesh_name, drawn, wide, fit.x)))
+	var depth_fit: float = float(layer.get("fit_z", fit.x)) if mesh_name == "lintel" else fit.x
+	var basis: Basis = Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(wide, high, deep_of(mesh_name, drawn, wide, depth_fit)))
 	if bool(layer["own"]):
 		local.y -= float(layer["foot"]) * high
 	return Transform3D(basis, local)
@@ -1065,7 +1134,7 @@ func course_stones(stones: Array) -> Node3D:
 			continue
 		var row: Array = stone
 		var mesh_name: String = str(row[0])
-		var drawn: String = drawn_of(mesh_name, int(row[1]))
+		var drawn: String = drawn_of(mesh_name, int(row[1]), float(row[5]))
 		learn(PackedStringArray([drawn]))
 		var layer: Dictionary = _facts.get(drawn, {})
 		if layer.is_empty() or not bool(layer["shape"]):
@@ -1155,7 +1224,9 @@ static func ranged(key: String) -> bool:
 static func base_of(key: String) -> String:
 	return key.trim_suffix(CLOSING).get_slice(WAY_FRAME, 0).get_slice(REGION, 0).get_slice(VARIANT, 0)
 
-static func drawn_of(mesh_name: String, variant: int) -> String:
+static func drawn_of(mesh_name: String, variant: int, span: float = 0.0) -> String:
+	if mesh_name == "limb" and span > 0.0 and span < 12.0:
+		return mesh_name + VARIANT + "1"
 	return mesh_name + VARIANT + str(variant) if models_of(mesh_name).size() > 1 else mesh_name
 
 func material() -> Material:
@@ -1168,7 +1239,7 @@ static func plain() -> Material:
 
 static func warm_drawn() -> Array[Dictionary]:
 	var drawn: Array[Dictionary] = []
-	for mesh_name: String in ["crown", "limb", "block"] + KIND_OF.keys():
+	for mesh_name: String in ["crown", "limb"] + KIND_OF.keys():
 		var mesh: Mesh = piece_mesh(mesh_name)
 		if mesh == null:
 			continue
@@ -1209,18 +1280,19 @@ static func piece_mesh(key: String, patches: Dictionary = {}) -> Mesh:
 	elif NatureKit.is_tree(mesh_name):
 		made = tree_mesh(mesh_name, region, patch)
 	elif modelled(mesh_name):
-		made = NatureMeshes.mesh(model_of(mesh_name))
-		if made != null and base_of(mesh_name) in LEAFY:
+		made = model_mesh(mesh_name)
+		var surface_kind: String = str(NatureKit.entry_of(model_of(mesh_name)).get("material", ""))
+		if made != null and not surface_kind.is_empty():
+			made = house_dressed(made, surface_kind)
+		elif made != null and base_of(mesh_name) in LEAFY:
 			made = leaves(made, key.ends_with(CLOSING), region, patch)
 		elif made != null and (SideDial.lines(base_of(mesh_name), "core") or not low_tone(mesh_name).is_empty() \
 				or PlantColours.natural_mesh(made)):
 			made = in_palette(made, low_tone(mesh_name), region, patch)
 	elif mesh_name == "crown":
 		made = TreeLeaves.crown(0)
-	elif mesh_name == "limb":
-		made = limb()
-	elif mesh_name == "block":
-		made = block()
+	elif base_of(mesh_name) == "limb":
+		made = limb(LIMB_SHORT if variant_in(mesh_name) == 1 else LIMB_LONG)
 	elif KIND_OF.has(mesh_name):
 		var kind: String = KIND_OF[mesh_name]
 		made = StandIns.mesh(kind, 0) if not kind.is_empty() else box()
@@ -1243,6 +1315,9 @@ static func model_of(key: String) -> String:
 	var at: int = variant_in(key)
 	return str(models[at]) if at < models.size() else ""
 
+static func model_mesh(key: String) -> Mesh:
+	return NatureMeshes.mesh(model_of(key), bool(family(base_of(key)).get("reduced", false)))
+
 static func variant_in(key: String) -> int:
 	var drawn: String = key.trim_suffix(CLOSING).get_slice(REGION, 0)
 	return int(drawn.get_slice(VARIANT, 1)) if drawn.contains(VARIANT) else 0
@@ -1259,11 +1334,20 @@ static func models_of(mesh_name: String) -> Array:
 			return [pair.get_slice("=", 1)]
 	return family(mesh_name).get("models", []) as Array
 
-static func deep_of(mesh_name: String, drawn: String, across: float, fit_x: float) -> float:
-	var deep: float = float(THIN.get(mesh_name, 0.0)) * fit_x
+static func deep_of(mesh_name: String, drawn: String, across: float, depth_fit: float) -> float:
+	if mesh_name == "limb":
+		return 1.0
+	var deep: float = float(THIN.get(mesh_name, 0.0)) * depth_fit
 	if low_tone(drawn).is_empty() and DEEPER.has(mesh_name):
 		deep = across * float(DEEPER[mesh_name])
 	return deep if deep > 0.0 else across
+
+static func house_dressed(source: Mesh, kind: String) -> Mesh:
+	var copy: Mesh = GpuReadback.copy(source)
+	var look: Material = HouseScans.shared_for(kind)
+	for surface: int in range(copy.get_surface_count()):
+		copy.surface_set_material(surface, look)
+	return copy
 
 static func low_tone(drawn: String) -> Array:
 	var looks: Dictionary = LOW_LOOK.get(base_of(drawn), {})
@@ -1271,6 +1355,8 @@ static func low_tone(drawn: String) -> Array:
 	return [looks[at]] if looks.has(at) else []
 
 static func fit_of(mesh_name: String, shape: Mesh) -> Vector2:
+	if mesh_name == "limb":
+		return Vector2(1.0 / shape.get_aabb().size.x, 1.0 / THIN[mesh_name])
 	var facts: Dictionary = (shape as StandInMesh.Shape).facts if shape is StandInMesh.Shape else {}
 	if facts.is_empty():
 		var box: AABB = shape.get_aabb() if shape != null else AABB(Vector3.ZERO, Vector3.ONE)
@@ -1321,55 +1407,23 @@ static func tree_of(x: float, y: float) -> String:
 static func lifted_colour(colour: Color) -> Color:
 	return Color.from_hsv(colour.h, minf(colour.s, UNDERGROWTH_SATURATION), maxf(colour.v, UNDERGROWTH_VALUE), colour.a)
 
-static func limb() -> Mesh:
-	var shape := ShapeLibrary.make_cylinder(0.5, 0.5, 1.0, 6, 1)
-	var arrays: Array = shape.get_mesh_arrays()
-	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-	var turn := Basis(Vector3.FORWARD, PI / 2.0)
-	for i: int in range(vertices.size()):
-		vertices[i] = turn * vertices[i]
-		normals[i] = turn * normals[i]
-	arrays[Mesh.ARRAY_VERTEX] = vertices
-	arrays[Mesh.ARRAY_NORMAL] = normals
+static func limb(model: Resource) -> ArrayMesh:
+	var arrays := Array()
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = model.get_meta(&"points")
+	arrays[Mesh.ARRAY_NORMAL] = model.get_meta(&"normals")
+	arrays[Mesh.ARRAY_TEX_UV] = model.get_meta(&"uv")
+	arrays[Mesh.ARRAY_INDEX] = model.get_meta(&"near")
+	var keys := NatureMeshes.lod_keys(THIN["limb"], LIMB_PIXELS.size(), LIMB_PIXELS)
+	var levels: Dictionary[float, PackedInt32Array] = {}
+	levels[keys[0]] = model.get_meta(&"middle")
+	levels[keys[1]] = model.get_meta(&"far")
+	var bark := LIMB_MATERIAL.duplicate() as StandardMaterial3D
+	bark.albedo_texture = HouseScans.BOARDS["oak_bark"]
 	var made := ArrayMesh.new()
-	GpuReadback.add_held(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_surface(made, Mesh.PRIMITIVE_TRIANGLES, arrays, [], levels)
+	made.surface_set_material(0, bark)
 	return made
-
-const BLOCK_BEVEL: float = 0.12
-const BLOCK_DEPTH: float = 0.8
-const BLOCK_SHIFT: float = 0.03
-static func block() -> Mesh:
-	var shape := BoxMesh.new()
-	shape.subdivide_width = 1
-	shape.subdivide_height = 1
-	shape.subdivide_depth = 1
-	var arrays: Array = shape.get_mesh_arrays()
-	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-	var core := Vector3.ONE * (0.5 - BLOCK_BEVEL)
-	for i: int in range(vertices.size()):
-		var at: Vector3 = vertices[i]
-		var inner: Vector3 = at.clamp(-core, core)
-		var out: Vector3 = at - inner
-		var place: int = hash(Vector3i(roundi(at.x * 100.0), roundi(at.y * 100.0), roundi(at.z * 100.0)))
-		var made: Vector3 = at
-		if out.length() > 0.0001:
-			normals[i] = out.normalized()
-			made = inner + normals[i] * BLOCK_BEVEL
-		var shift := Vector3(float(place & 255), float((place >> 8) & 255), float((place >> 16) & 255)) / 255.0 - Vector3(0.5, 0.5, 0.5)
-		made += shift * BLOCK_SHIFT * 2.0
-		if at.y < 0.0:
-			made.y = -0.5
-		made.z *= BLOCK_DEPTH
-		normals[i] = Vector3(normals[i].x, normals[i].y, normals[i].z / BLOCK_DEPTH).normalized()
-		vertices[i] = made + Vector3(0.0, 0.5, 0.0)
-	arrays[Mesh.ARRAY_VERTEX] = vertices
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_TANGENT] = null
-	var made_mesh := ArrayMesh.new()
-	GpuReadback.add_held(made_mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return made_mesh
 
 static func box() -> Mesh:
 	var shape := BoxMesh.new()

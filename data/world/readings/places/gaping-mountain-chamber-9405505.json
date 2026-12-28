@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "gaping-mountain-chamber-9405505",
  "space": "space:gaping-mountain-chamber",
- "bundle_hash": "649426b9edbd",
  "reader": "claude-opus-5-5",
  "read_on": "2026-10-07",
  "summary": "A crude orc dwelling torn out of the mountain behind a huge hole in the rock at the forest's edge. A tunnel leads south to a smoke-filled cavern with a fireplace, a draped sleeping dugout and an unfinished tunnel; a slanting passage scrambles up to a small store chamber just overhead.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "recklessly wrought out of the mountain"
+   "quote": "recklessly wrought out of the mountain",
+   "text_hash": "14f40f7d9f8d"
   },
   {
    "key": "mume:16605078",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "The core of the mountain has been ripped"
+   "quote": "The core of the mountain has been ripped",
+   "text_hash": "5df08e494662"
   },
   {
    "key": "mume:4803292",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A broad smoke-filled cavern"
+   "quote": "A broad smoke-filled cavern",
+   "text_hash": "00676f4ca9b8"
   },
   {
    "key": "mm:14222",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "A small dugout lies nestled deep"
+   "quote": "A small dugout lies nestled deep",
+   "text_hash": "9aceae36c93f"
   },
   {
    "key": "mume:2611837",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "A seemingly unfinished tunnel"
+   "quote": "A seemingly unfinished tunnel",
+   "text_hash": "391396254c18"
   },
   {
    "key": "mm:14224",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "Smoke filters in from below"
+   "quote": "Smoke filters in from below",
+   "text_hash": "217954870876"
   }
  ],
  "ways": [

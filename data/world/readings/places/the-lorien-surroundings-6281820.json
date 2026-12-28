@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "the-lorien-surroundings-6281820",
  "space": "space:the-lorien-surroundings",
- "bundle_hash": "f473a0106f95",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A gaping tunnel in a cliff ledge (or a narrow crack from a mountain path above) leads into dark natural tunnels under the mountain that open on a vast dark cavern. From the cavern a hole in the floor drops to damp, slimy dug tunnels running south and west to a crawlway and a gargantuan troll cavern strewn with bones, while a steep winding passage with crude stairs climbs east and then almost vertically up a shaft to a hole that comes out on a towering summit under the sky, with a shattered ridge just below it to the east.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "a tunnel which runs underneath the mountain"
+   "quote": "a tunnel which runs underneath the mountain",
+   "text_hash": "fe15c8eae9b9"
   },
   {
    "key": "mume:8585493",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "a tunnel which runs underneath the mountain"
+   "quote": "a tunnel which runs underneath the mountain",
+   "text_hash": "dd59758ee836"
   },
   {
    "key": "mume:14186878",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "a massive chamber of such cavernous dimensions"
+   "quote": "a massive chamber of such cavernous dimensions",
+   "text_hash": "9364b2343b7e"
   },
   {
    "key": "mume:252617",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "meanders up through the interior of the mountain"
+   "quote": "meanders up through the interior of the mountain",
+   "text_hash": "19d665db241b"
   },
   {
    "key": "mume:14059937",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "tunnel has been dug under the mountain"
+   "quote": "tunnel has been dug under the mountain",
+   "text_hash": "97cbdbbea62f"
   },
   {
    "key": "mume:6359354",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 2,
    "basis": "stated",
-   "quote": "the tunnel descends into the stony depths"
+   "quote": "the tunnel descends into the stony depths",
+   "text_hash": "1dbfdab5ea84"
   },
   {
    "key": "mume:2943662",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "tunnel has been dug under the mountain"
+   "quote": "tunnel has been dug under the mountain",
+   "text_hash": "d4af650a3ce8"
   },
   {
    "key": "mume:810118",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": 3,
    "basis": "stated",
-   "quote": "Soaring high into the sky"
+   "quote": "Soaring high into the sky",
+   "text_hash": "4ccc71cdc025"
   },
   {
    "key": "mume:11896137",
@@ -87,7 +94,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "No daylight penetrates into this tunnel system"
+   "quote": "No daylight penetrates into this tunnel system",
+   "text_hash": "84d20ccbb459"
   },
   {
    "key": "mume:11846528",
@@ -96,7 +104,8 @@
    "made": "natural",
    "level": 2,
    "basis": "stated",
-   "quote": "Climbing down from the mountain's lofty peak"
+   "quote": "Climbing down from the mountain's lofty peak",
+   "text_hash": "91b82e83fae1"
   },
   {
    "key": "mume:9289300",
@@ -105,7 +114,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "The wide tunnel ends here"
+   "quote": "The wide tunnel ends here",
+   "text_hash": "712458707ac5"
   },
   {
    "key": "mume:9303652",
@@ -114,7 +124,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "This is a gargantuan cavern"
+   "quote": "This is a gargantuan cavern",
+   "text_hash": "7c1a1e025831"
   }
  ],
  "ways": [

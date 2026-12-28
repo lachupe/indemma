@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "farmer-s-house-3416374",
  "space": "space:farmer-s-house",
- "bundle_hash": "28e4bbf9b9fc",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A small farmhouse by the Nen Kalthar, entered by doors from a field on its west and an old farmyard on its east, both leading into one kitchen-living room with a fireplace where Farmer Rushlight and his wife are found. From there stairs lead up through a door to a dim, creaking attic with boxes and rats under the roof.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "in the back corner of the house"
+   "quote": "in the back corner of the house",
+   "text_hash": "dd1f469eaeda"
   },
   {
    "key": "mume:13987116",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "The boards in the attic creak heavily"
+   "quote": "The boards in the attic creak heavily",
+   "text_hash": "bcb1392cfd13"
   }
  ],
  "ways": [

@@ -51,6 +51,7 @@ func room(id: String, terrain: String, name: String, position: Array, exits: Dic
 
 func run() -> void:
 	_fixture_cases()
+	_lone_water_shores()
 	var framed := MapCatalogue.new()
 	framed.index_room(room("50", "INDOORS", "Underground Cavern", [0, 0, 0]))
 	framed.index_room(room("51", "INDOORS", "The Armoury", [1, 0, 0]))
@@ -72,10 +73,10 @@ func run() -> void:
 		view.build_map_room(framed, floor_overlay, room_id)
 		var surface := view.get_node_or_null("Ground/" + RoomAttach.GROUND_NODE) as MeshInstance3D
 		var material := surface.material_override as ShaderMaterial if surface != null else null
-		check(surface != null and surface.mesh != null and material != null and int(material.get_shader_parameter("terrain_type")) == int(spec[1]),
+		check(surface != null and surface.mesh != null and material != null and int(view.floor_inputs.get("terrain_type", -1)) == int(spec[1]),
 			"the instance room %s builds its %s floor mesh" % [room_id, PlaceFloor.terrain_of(framed, room_id)])
 		view.free()
-	for name: String in CultureFloors.NAMED:
+	for name: String in FloorLook.named_floors():
 		for culture: String in ["", "mannish", "numenorean", "dwarven", "elven"]:
 			check(CultureFloors.look_of(culture, name) != 0 and CultureFloors.look_of(culture, name) == CultureFloors.look_of("", name),
 				"the named floor look %s draws for a room of any people (%s)" % [name, culture])
@@ -110,7 +111,7 @@ func run() -> void:
 		view.build_map_room(hall, rock_overlay, str(spec[0]))
 		var surface := view.get_node_or_null("Ground/" + RoomAttach.GROUND_NODE) as MeshInstance3D
 		var material := surface.material_override as ShaderMaterial if surface != null else null
-		check(material != null and int(material.get_shader_parameter("terrain_type")) == int(spec[1]),
+		check(material != null and int(view.floor_inputs.get("terrain_type", -1)) == int(spec[1]),
 			"room %s draws its floor as terrain type %d" % [spec[0], int(spec[1])])
 		view.free()
 	var ways := MapCatalogue.new()
@@ -129,3 +130,15 @@ func run() -> void:
 		return
 	print("PASS: under the open sky a built name on the ground is the land, one off the ground keeps its floor")
 	end_test(0)
+
+func _lone_water_shores() -> void:
+	for sky: String in [BakedRooms.UNDERGROUND, BakedRooms.OPEN]:
+		var map := MapCatalogue.new()
+		map.index_room(room("70", "WATER", "A Flooded Passage", [0, 0, 0]))
+		map.index_room(room("80", "FIELD", "Outside", [0, -1, 0], {"north": "70"}))
+		LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"cave": {"rooms": ["70"], "front": "80 north", "origin": "hand",
+			"display": "instance"}}))
+		check_eq(BakedFixture.layout(map, MapOverlay.new()), "", "the flooded passage's layout is baked")
+		BakedFixture.room_rows(map, {"70": {"look_sky": sky}, "80": {"look_sky": BakedRooms.OPEN}})
+		var all_round: int = 0 if sky == BakedRooms.UNDERGROUND else 495
+		check_eq(RoomFloor.land_cells(map, "70"), all_round, "the empty cells round lone water in an instance, %s: land or rock" % sky)

@@ -155,7 +155,7 @@ func deck_over_river() -> void:
 	var overlay: MapOverlay = RoomLook.adopt(MapOverlay.new())
 	var layout: MapLayout = map.layout
 	layout.take_grounds({"30": {"f": 0.0}, "31": {"f": Grid.LEVEL_HEIGHT}})
-	layout.land.under["30"] = ["31", "", ""]
+	layout.land.under["30"] = ["31", "30", "31"]
 	check(not WayRules.stacked(layout, "31", "30", "down") and not WayRules.stacked(layout, "30", "31", "up"),
 		"a bridge's deck and the river under it, a level apart on one storey, are a deck pair, never the room above")
 	var cache: Dictionary = {}

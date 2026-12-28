@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "whispering-grotto-4096512",
  "space": "space:whispering-grotto",
- "bundle_hash": "eca6b8a9cf5d",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A small natural cave under the Rugged Range of the Emyn-nu-Fuin: from the hollow between the summits one goes down into a cracked grotto where wind and shreds of light come through the walls, then east along a narrow twisting cavern that descends to a great pillared junction cavern. From the junction a hidden rock door leads south to a round cavern of tiny tunnels, and a hidden rockchute leads up to a narrow ledge high on the junction cavern's wall.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The walls of this cave are riven"
+   "quote": "The walls of this cave are riven",
+   "text_hash": "d361d7f5dcd5"
   },
   {
    "key": "mume:9687866",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "small openings in the walls and ceiling"
+   "quote": "small openings in the walls and ceiling",
+   "text_hash": "d6c2e4910a76"
   },
   {
    "key": "mume:12451983",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The ceiling of the cavern is largely"
+   "quote": "The ceiling of the cavern is largely",
+   "text_hash": "a969e1769851"
   },
   {
    "key": "mume:2949204",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "A broad round cavern splits into"
+   "quote": "A broad round cavern splits into",
+   "text_hash": "77a179916aaa"
   },
   {
    "key": "mume:14119657",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "snakes high on the cavern wall"
+   "quote": "snakes high on the cavern wall",
+   "text_hash": "1d27256de89d"
   }
  ],
  "ways": [

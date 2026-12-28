@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "a-rotten-hut-14048581",
  "space": "space:a-rotten-hut",
- "bundle_hash": "914315f77d3b",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "The ruins of a once great wooden building at the edge of a forest clearing in Woody End, its rooms scattered and its eastern wall nearly gone. A hidden trapdoor leads down to the flooded basement where the Woody End Brewers keep their secret hide-out, the floor awash with beer.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "ruins of a once great wooden building"
+   "quote": "ruins of a once great wooden building",
+   "text_hash": "676525331039"
   },
   {
    "key": "mume:8981516",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "The Flooded Basement"
+   "quote": "The Flooded Basement",
+   "text_hash": "c2cbd8e873b8"
   }
  ],
  "ways": [

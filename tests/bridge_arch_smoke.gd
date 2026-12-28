@@ -21,37 +21,35 @@ func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	arch_checks()
 	imported_profile()
+	white_bridge()
 	high_span()
+	open_marble_span()
 	side_ways()
 	mud_crossing()
 	natural_checks()
 	print("Bridge arch smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
-## A natural bridge of rock (MAPEDIT.26, A Natural Bridge over a Fissure, 17898: "Natural rock arch twenty feet wide, grass
-## and flowers on top"; it was drawn as the stone bridge's paved slab with a parapet over flat walls on the cell's lines):
-## the prop is turf over rock, no box of paving or parapet, its top at the floor, thin at the crown and deeper at its
-## ends (an arch), as wide as the deck at least and wandering, a closed solid whose ends run on into the banks under their ground; the legs under it (BridgeAbutment.add_leg()) stand
-## off the cell's line, wandering, and lean in as they rise.
 func natural_checks() -> void:
 	var deck := RoomObjectView.new()
 	root.add_child(deck)
 	deck.build("bridge", "natural")
 	var boxes: int = 0
-	var shaded: int = 0
+	var rock: int = 0
 	var points := PackedVector3Array()
 	for found: Node in deck.find_children("*", "MeshInstance3D", true, false):
 		var piece := found as MeshInstance3D
 		if piece.mesh is BoxMesh:
 			boxes += 1
 		var material := piece.material_override as ShaderMaterial
-		if material != null and material.shader == Palette.SHADER:
-			shaded += 1
+		if material != null and material.shader == Palette.ROCK_SHADER:
+			rock += 1
 		if piece.mesh is ArrayMesh:
 			for surface: int in range(piece.mesh.get_surface_count()):
 				points.append_array(piece.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX])
-	check(boxes == 0 and shaded == 2 and not points.is_empty(),
-		"A natural bridge is one mass of turf and rock, no paving or parapet: %d boxes, %d palette pieces" % [boxes, shaded])
+	check(boxes == 0 and rock == 2 and not points.is_empty(),
+		"A natural bridge is one mass of the land's rock, no paving or parapet: %d boxes, %d rock pieces" % [boxes, rock])
+	turfed_checks()
 	var top: float = -INF
 	var crown: float = INF
 	var haunch: float = INF
@@ -100,8 +98,9 @@ func natural_checks() -> void:
 	for point: Vector3 in points:
 		if absf(point.x) > end_x - 0.01:
 			end_top = maxf(end_top, point.y)
-	check(end_x > ObjectBridges.DECK_LENGTH / 2.0 + 1.0 and end_top < -0.3,
-		"Its ends run %.2f past the deck's into the banks, their top %.2f under its level" % [end_x - ObjectBridges.DECK_LENGTH / 2.0, end_top])
+	var step: float = TypedRead.num(TypedRead.dict(TypedRead.dict_of(JsonFile.read("res://data/world/bake.json")), "heights"), "step_max")
+	check(step > 0.0 and end_x > ObjectBridges.DECK_LENGTH / 2.0 + 1.0 and end_top < -step,
+		"Its ends run %.2f past the deck's into the banks, their top %.2f under its level: lower than a bank may lie (%.2f)" % [end_x - ObjectBridges.DECK_LENGTH / 2.0, end_top, step])
 	deck.free()
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -128,6 +127,19 @@ func natural_checks() -> void:
 	check(on_line * 5 < middle, "The legs stand off the cell's line: %d of %d points within 0.3 of it" % [on_line, middle])
 	check(foot.y - foot.x > 0.5 and foot.x > 0.3, "Their foot wanders over the floor, off the line: %.2f to %.2f in" % [foot.x, foot.y])
 	check(high.y > foot.y, "and they lean in as they rise, under the haunch: %.2f in at the top, %.2f at the foot" % [high.y, foot.y])
+
+func turfed_checks() -> void:
+	var deck := RoomObjectView.new()
+	root.add_child(deck)
+	deck.build("bridge", "natural_turf")
+	var shaders: Array[Shader] = []
+	for found: Node in deck.find_children("*", "MeshInstance3D", true, false):
+		var material := (found as MeshInstance3D).material_override as ShaderMaterial
+		if material != null:
+			shaders.append(material.shader)
+	check(shaders.count(Palette.SHADER) == 1 and shaders.count(Palette.ROCK_SHADER) == 1,
+		"A turfed natural bridge is turf over the land's rock: %s" % [shaders])
+	deck.free()
 
 ## The arched deck (BridgeArch): the profile, the bent prop and the walked record.
 func arch_checks() -> void:
@@ -255,12 +267,27 @@ func imported_profile() -> void:
 	check(is_zero_approx(DrawnGround.deck_lift(deck, Vector3(0, 0, 8))), "The measured deck meets the bank")
 	deck.free()
 
+func white_bridge() -> void:
+	var key := "mume:5066816"
+	check(bool(PropLooks.bridge_fit(key).get(BridgeModel.FIT_ARCH, false)), "The Graceful Bridge rises between its banks")
+	check(not PropLooks.bridge_fit("mume:1211593").has(BridgeModel.FIT_ARCH), "The High, White Bridge keeps its fit")
+	var piece: String = PropLooks.bridge_model(key)
+	check(piece == "lorien_stone_bridge", "The Graceful Bridge is the city's white bridge: %s" % piece)
+	if NatureMeshes.mesh(piece) == null:
+		return
+	var deck: Node3D = BridgeModel.make(piece, 1.0, 0.0, true)
+	check(deck.has_meta(BridgeModel.PROFILE), "Its roadway is measured")
+	if deck.has_meta(BridgeModel.PROFILE):
+		var profile: PackedFloat32Array = deck.get_meta(BridgeModel.PROFILE)
+		check(absf(profile[0]) < 0.03 and absf(profile[-1]) < 0.03 and profile[BridgeModel.INTERVALS >> 1] > 0.8, "Both ends rest on the banks, the crown stands over them: %s" % str(profile))
+	deck.free()
+
 func high_span() -> void:
 	var slot := {}
 	var look := PropLooks.catalogue_look("mume:1529262", "stone", slot)
 	check(look == BridgeModel.LOOK + BridgeModel.HIGH and BridgeModel.stands(look, slot), "Tharbad selects the built high span")
 	var span := BridgeModel.make(BridgeModel.HIGH, 1.0, 0.0, true, 6.1)
-	var road := span.get_node("BridgeModel") as MeshInstance3D
+	var road := span.get_node(BridgeModel.HighBridge.ROAD_NODE) as MeshInstance3D
 	var feet := span.get_node(BridgeAbutment.NODE_NAME) as MeshInstance3D
 	var profile: PackedFloat32Array = span.get_meta(BridgeModel.PROFILE)
 	check(feet.mesh.get_aabb().position.y < -6.1, "The abutments reach below the river bed")
@@ -289,6 +316,48 @@ func high_span() -> void:
 	bridge.add_child(span)
 	check(WindowRoofs.shells_of(room).is_empty(), "A high bridge with deep piers is never cut open as a building")
 	room.free()
+
+func open_marble_span() -> void:
+	var slot := {}
+	var look := PropLooks.catalogue_look("mume:3036400", "marble", slot)
+	check(look == BridgeModel.LOOK + BridgeModel.OPEN_MARBLE and BridgeModel.stands(look, slot), "The bare, pale arch has a fitted span")
+	var holder := Node3D.new()
+	var span := BridgeModel.stand(look, holder, 0, {"bed_drop": 6.1})
+	holder.add_child(span)
+	var profile: PackedFloat32Array = span.get_meta(BridgeModel.PROFILE)
+	var width := TypedRead.num_of(holder.get_meta(ObjectBridges.WIDTH_META))
+	var road := span.get_node(BridgeModel.HighBridge.ROAD_NODE) as MeshInstance3D
+	var feet := span.get_node(BridgeAbutment.NODE_NAME) as MeshInstance3D
+	var tint := Color.BLACK
+	if road.material_override is ShaderMaterial:
+		var scanned: Color = (road.material_override as ShaderMaterial).get_shader_parameter("tint")
+		tint = scanned
+	elif road.material_override is StandardMaterial3D:
+		tint = (road.material_override as StandardMaterial3D).albedo_color
+	check(minf(tint.r, minf(tint.g, tint.b)) > 0.7, "The walk is pale stone")
+	check(width > 0.0 and is_zero_approx(profile[0]) and is_zero_approx(profile[-1]), "The open span meets both banks")
+	check(feet.mesh.get_aabb().position.y < -6.1, "The landings reach the river bed")
+	for i: int in range(profile.size() >> 1):
+		check(profile[i] < profile[i + 1] and is_equal_approx(profile[i], profile[-1 - i]), "A single symmetric crown")
+	var raised := 0.0
+	var bottom := INF
+	for child: Node in span.get_children():
+		var part := child as MeshInstance3D
+		for point: Vector3 in GpuReadback.faces(part.mesh):
+			var walk := DrawnGround.road_lift(profile, point.x / ObjectBridges.DECK_LENGTH + 0.5)
+			raised = maxf(raised, point.y - walk)
+			if absf(point.x) <= ObjectBridges.MIDDLE_HALF:
+				bottom = minf(bottom, point.y)
+	check(raised < 0.001, "Neither kerb nor rail stands above the walk")
+	check(bottom >= -ObjectBridges.MIDDLE_DEPTH, "The vault clears the water passage")
+	var pieces := drawn_pieces(span)
+	for i: int in range(-1, 2 * BridgeModel.INTERVALS + 2):
+		var t := float(i) / (2 * BridgeModel.INTERVALS)
+		var x := ObjectBridges.DECK_LENGTH * (t - 0.5)
+		for z: float in [-width * 0.49, 0.0, width * 0.49]:
+			var at := Vector3(x, 0, z)
+			check(absf(drawn_top(pieces, at) - DrawnGround.road_lift(profile, t)) < 0.001, "Feet follow the visible deck at %s" % at)
+	holder.free()
 
 func side_ways() -> void:
 	const PIECE: String = "br1219_stone_arch"

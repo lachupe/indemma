@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "emyn-nu-fuin-9188096",
  "space": "space:emyn-nu-fuin-2",
- "bundle_hash": "5d67ced8d9ee",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A Durbuk-hai orc warren in natural caverns under the Emyn-nu-Fuin, entered by a steep tunnel off a rope bridge over a ravine, a broad cave mouth under the forest, or a tilted tunnel from a hillside depression. Great water-worn caverns with barracks, an alcove of supplies and a grotto lead down crude stairs to a carved passage past a chasm ringed by shelves, a guard post, an armoury and the chieftain's quarters, ending at a broken portcullis and a cave-in.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "This tunnel climbs rapidly as it turns"
+   "quote": "This tunnel climbs rapidly as it turns",
+   "text_hash": "719fccf0cd24"
   },
   {
    "key": "mume:4356169",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "a large alcove connected to vast caverns"
+   "quote": "a large alcove connected to vast caverns",
+   "text_hash": "8a9ddd2db429"
   },
   {
    "key": "mume:786329",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "this enormous tunnel-like cavern"
+   "quote": "this enormous tunnel-like cavern",
+   "text_hash": "19f07825a6de"
   },
   {
    "key": "mume:4635032",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "ceiling is hidden in a shroud of gloom"
+   "quote": "ceiling is hidden in a shroud of gloom",
+   "text_hash": "d4af5eb8ae2c"
   },
   {
    "key": "mume:11214821",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "A large natural cavern is worn into"
+   "quote": "A large natural cavern is worn into",
+   "text_hash": "71fed02249bd"
   },
   {
    "key": "mume:11941976",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "the enormous cavern wraps itself around"
+   "quote": "the enormous cavern wraps itself around",
+   "text_hash": "c349275c9719"
   },
   {
    "key": "mume:10689468",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "the cavern's origin is no doubt natural"
+   "quote": "the cavern's origin is no doubt natural",
+   "text_hash": "50f930c06334"
   },
   {
    "key": "mume:16579248",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "the ceiling is fairly low throughout"
+   "quote": "the ceiling is fairly low throughout",
+   "text_hash": "b42b2e3cac0d"
   },
   {
    "key": "mume:12309493",
@@ -87,7 +94,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "Much of the ceiling of this vast cavern"
+   "quote": "Much of the ceiling of this vast cavern",
+   "text_hash": "7dffbbe77d5c"
   },
   {
    "key": "mume:2548880",
@@ -96,7 +104,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "drips slowly from the ceiling"
+   "quote": "drips slowly from the ceiling",
+   "text_hash": "e1f68e820ab8"
   },
   {
    "key": "mume:3345017",
@@ -105,7 +114,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "A cavern opens into a large circular grotto"
+   "quote": "A cavern opens into a large circular grotto",
+   "text_hash": "328569c7ace0"
   },
   {
    "key": "mume:9968550",
@@ -114,7 +124,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "Jagged cracks crisscross the walls and"
+   "quote": "Jagged cracks crisscross the walls and",
+   "text_hash": "a2fa9486f1e1"
   },
   {
    "key": "mume:7459997",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "the low arch of the opening"
+   "quote": "the low arch of the opening",
+   "text_hash": "090ae807ca2d"
   },
   {
    "key": "mume:6061807",
@@ -132,7 +144,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "passageway carved from the dark bedrock"
+   "quote": "passageway carved from the dark bedrock",
+   "text_hash": "5a85ce8b0366"
   },
   {
    "key": "mume:5520559",
@@ -141,7 +154,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "passage slants steeply across its axis"
+   "quote": "passage slants steeply across its axis",
+   "text_hash": "a77731b6456f"
   },
   {
    "key": "mume:1506883",
@@ -150,7 +164,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "A crude passageway cuts through black shale"
+   "quote": "A crude passageway cuts through black shale",
+   "text_hash": "8e28d3be9851"
   },
   {
    "key": "mume:6158355",
@@ -159,7 +174,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "This cavern descends away from a cave mouth"
+   "quote": "This cavern descends away from a cave mouth",
+   "text_hash": "d701df47f2e2"
   },
   {
    "key": "mume:11608832",
@@ -168,7 +184,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "a low chamber underground"
+   "quote": "a low chamber underground",
+   "text_hash": "ae8e1c1962db"
   },
   {
    "key": "mume:7086542",
@@ -177,7 +194,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "cleaves its way through a carved passageway"
+   "quote": "cleaves its way through a carved passageway",
+   "text_hash": "cdcf027794d9"
   },
   {
    "key": "mume:12898391",
@@ -186,7 +204,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "to escape into the tunnels"
+   "quote": "to escape into the tunnels",
+   "text_hash": "e992833ce5d2"
   },
   {
    "key": "mume:4299864",
@@ -195,7 +214,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "covers the entire floor of a high-ceilinged chamber"
+   "quote": "covers the entire floor of a high-ceilinged chamber",
+   "text_hash": "914471db5647"
   },
   {
    "key": "mume:10304318",
@@ -204,7 +224,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "is carved straight and smooth"
+   "quote": "is carved straight and smooth",
+   "text_hash": "6e6aea8c6cbf"
   },
   {
    "key": "mume:550681",
@@ -213,7 +234,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "A spacious chamber far underground"
+   "quote": "A spacious chamber far underground",
+   "text_hash": "aa2bdac4c1a0"
   },
   {
    "key": "mume:16320566",
@@ -222,7 +244,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "Natural rock formations line the walls and"
+   "quote": "Natural rock formations line the walls and",
+   "text_hash": "b776985ab97d"
   },
   {
    "key": "mume:6190126",
@@ -231,7 +254,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "chamber that was rudely cut from solid rock"
+   "quote": "chamber that was rudely cut from solid rock",
+   "text_hash": "b663d8c790ed"
   },
   {
    "key": "mume:4223265",
@@ -240,7 +264,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "blocking the tunnel to the east"
+   "quote": "blocking the tunnel to the east",
+   "text_hash": "ca252fef9305"
   }
  ],
  "ways": [

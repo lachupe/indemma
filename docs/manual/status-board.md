@@ -129,10 +129,30 @@ leaves jobs already running intact. Withdraw the existing next ticket before sel
 The coordinator reports pickup or a blocker and verifies pickup before marking the request handled.
 Handling a request leaves ticket completion and landing checks to the usual workflow.
 
-The timeline uses a shared UTC calendar. A solid bar spans the first and last dated records
-(creation, ticket, status, stage, landing or proof). A single observation occupies one day. Dashed
-bars show the schedule. The vertical line marks today. A dependency links to its row if the ticket is
-in this topic. Outside dependencies show the recorded status when known. A mention alone is not a dependency.
+The topic page opens with a timeline (FEAT.771), drawn only from ticket records, board events and git. One row per open
+ticket that moved in the window, closest to landing first and the latest mover first within a step; the rest fold into
+"No movement in this window". Each row has the plain title, the id small, and bars on a UTC axis (last 3 days or last 2
+weeks, two days ahead; the switch needs no script). A solid bar is a step: Plan (record created to first pick-up), Build
+(pick-up to the first run, gate run, review or hand-over; a HOLD or a refused hand-over starts it again, so every round is
+drawn; a day with no commit and no event on the ticket's branch is pale), Look (first to last test or picture run),
+Review, Gate (a run starts `seconds` before its event), Bake and landing (hand-over to the landing that holds the branch)
+and Check (landed to done). A striped bar is waiting, with its reason in this order: an open question to the user, an
+unfinished dependency, a queued run, a hand-over that needs a bake, a hand-over alone; a run that waited for a slot is
+striped for that wait. A `?` lists what no record gives; the row stays empty there, nothing is guessed. Hover a bar for its
+times and the event it comes from. Tickets landed inside the window fold into one line, and so do rows past the first twelve.
+`tools/status.py timeline --topic=NAME [--days=N]` prints the same rows as text of at most 100 columns.
+
+The events come from the tools that do the thing, never from a command to remember: `task_index.set_status` writes `status`
+(done, superseded, parked, ...), `block` and `unblock` write `hold`, `ticket_review.record` writes the `review` verdict and
+`status_providers start ... reviewer` the request, `status.py event landed` adds the landing's `branches` and `tickets` from
+the merge commits, and the start of an outermost gate, test, picture, bake, landing or import run leaves a small file that the board's
+beat turns into one `run` event (`status_run_records`, asked and started times; the end is not recorded, so Look ends at the
+last run's start). Every write goes through `status_store.emit`, which never raises.
+A branch with no ticket in any event is matched by its name, then by the ticket ids in the commit messages of the SHAs
+its gate events name. A topic also holds the open tickets that no goals row lists when they are assigned to its track; only the topic page and `timeline`
+use this, other counts keep the goals row alone. The page and the text end with how many gated branches no ticket claims.
+A dependency links to its row if the ticket is in this topic. Outside dependencies show the recorded status when
+known. A mention alone is not a dependency.
 
 Ticket owners can add these optional lines to a ticket body, one per field. Hours are cumulative decimal
 hours for the ticket. Update the existing value as work proceeds. Dates are inclusive.
@@ -176,9 +196,9 @@ The board fetches origin and the state store first (`--no-fetch` skips both). It
 - **waits on you** includes questions from sessions addressed to `user` or `all`, tickets with open questions,
   tickets at stage `user`, and tickets with `needs-decision` or an explicit `blocked_on: user` marker. A ticket
   question section with only `None.` is empty.
-- **tickets**: map edits, fixes, features, perf and bake tickets by pipeline stage; *Open* counts only records with status `open` and no stage, *Set aside* (terminal `aside`) the stage-less ones that are parked, blocked or wait on review or verification, and under the table *Open tickets* lists the open tickets by priority (40 a kind, a priority choice on each row); in flight are only tickets with a stage, an open ticket without one is *not started* (its own grey column), read from the records on origin/main.
+- **tickets**: map edits, fixes, features, perf and bake tickets by pipeline stage and assigned track; *Open* counts only records with status `open`, no stage and no track; *Assigned* counts status `open`, no stage and a track (the `track` field, a goals or bake-track listing, or the owner/assignment), with the *Assigned tickets* list grouped by track and its name beside each ticket; *Set aside* counts the stage-less ones that are parked, blocked or wait on review or verification, and under the table *Open tickets* lists the open unassigned tickets by priority (40 a kind, a priority choice on each row); in flight are only tickets with a stage, an open ticket without one is *not started* (its own grey column), read from the records on origin/main. Done and superseded stay done; blocked, needs-decision, needs-verification, needs-review and parked keep their status; assigned is derived and never saved as the record status.
   `package` means gated, `user` awaits acceptance, and `closed` includes proven and superseded records.
-- **machines**: each machine's last snapshot (its place, memory, disk, the running package, the queue, the recorded jobs).
+- **machines**: each machine's last snapshot (its place, memory, swap, disk, the running package, the queue, the recorded jobs).
 - **Landings and queue** starts with the coordinator's line and the planned packages ([Landings](#landings)).
   *Waiting* shows handed-over branches in no plan and no package, longest first.
   Handovers that need a bake wait apart, under *Waiting for a bake*, with the next bake window (ADR 0421: 13:00 or
@@ -578,6 +598,21 @@ must send. Read it before a hand-over. The coordinator sets it:
 
 `plan NAME BRANCH@SHA...` replaces the package's branches; without branches it changes only the options given. A branch
 without a commit is pinned to origin's tip and stands in one package only. A branch leaves the plan by itself once its commit is on main.
+
+**One row per package** (FEAT.839). A hand-over whose commit another waiting branch already holds stands under that
+branch, not on its own. The row shows the outer branch, its landing kind, its state and the hand-overs inside, each with
+its own kind, owner, tickets and marks. The outer branch is, in this order:
+
+- a planned package, by the commits it takes;
+- another hand-over, by the commit it hands over;
+- a joining branch on origin (`integration/…` or `prep/…`, commits in the last 48 hours) that holds at least two
+  hand-overs. Until it is handed over itself its row says "being joined, not handed over".
+
+`tools/status_packages.py` reads this from git. A commit is held when it is an ancestor, or when merging it changes no file
+(a squashed or picked copy). A hand-over with a newer commit that the package lacks keeps its own row. *Landing now* lists
+the packages `land_package.sh` runs, with their branches and the current step. A hand-over whose merge into main changes
+nothing leaves Waiting and the plan, and is listed under *already on main*. The older commits of that branch go with it. The answers are kept per pair of commits in the
+repository's Git folder (`board-contents.json`), so only new commits are compared.
 
 **Not handed over** folds the branches with commits in the last 48 hours that are in no plan, package or hand-over, with
 owner, age and commit count, and counts the older ones. Branches of the board's host that are not on origin say "not pushed". A branch whose tip is

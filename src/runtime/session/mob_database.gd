@@ -110,6 +110,7 @@ var dirty: bool = false
 ## What this client owns, by creature: {"seen": {...}, "examined": {...}, "model": {...}}, each
 ## present only once there is something in it.
 var mobs: Dictionary[String, Dictionary] = {}
+var _shipped_models: Dictionary[String, bool] = {}
 ## What the importer owns, by creature, as the file last had it: {"names", "room", "sources"},
 ## the sources without this client's own.
 var imported: Dictionary = {}
@@ -170,6 +171,7 @@ func load_file(file: String = DEFAULT_PATH) -> bool:
 	finish_writing()
 	path = file
 	mobs.clear()
+	_shipped_models.clear()
 	imported = {}
 	own_entries.clear()
 	_unsent.clear()
@@ -235,15 +237,9 @@ func own_entry(key: String) -> Dictionary:
 		entry["sources"] = sources
 	if parts.has("model"):
 		entry["model"] = parts["model"]
-	elif base_had_model(key):
+	elif _shipped_models.has(key):
 		entry["model"] = null
 	return entry
-
-## Whether the shipped file gives `key` a model (read again: a cleared model is rare, the file is not kept).
-func base_had_model(key: String) -> bool:
-	var data: Dictionary = read(path)
-	var stored: Variant = (data.get("mobs", {}) as Dictionary).get(key)
-	return stored is Dictionary and (stored as Dictionary).get("model") is Dictionary
 
 ## The file as it is on disk now, or an empty dictionary when it is missing or not a database.
 func read(file: String) -> Dictionary:
@@ -270,6 +266,8 @@ func take_in(data: Dictionary) -> void:
 		var name: String = str(key)
 		var sources: Dictionary = (entry as Dictionary).get("sources", {}) if (entry as Dictionary).get("sources") is Dictionary else {}
 		var own: Dictionary = own_parts(entry)
+		if own.has("model"):
+			_shipped_models[name] = true
 		if not own.is_empty():
 			mobs[name] = own
 		var theirs: Dictionary = {}
@@ -331,8 +329,6 @@ func finish_writing() -> void:
 	_writer = null
 	finish_save(result, true)
 
-## Takes in how writing a save went. `background` says it was written on its own thread, and the database was
-## already marked clean when it began.
 func finish_save(result: Dictionary, background: bool) -> Error:
 	var written: Error = result["error"]
 	if not str(result["problem"]).is_empty():
@@ -342,15 +338,15 @@ func finish_save(result: Dictionary, background: bool) -> Error:
 		error = "Could not write %s" % str(result["path"])
 	if written != OK:
 		if background:
-			# Tried again on the next frame, as a save written in place is.
 			dirty = true
 			saver.touch_now()
 		return written
 	IoQueue.log_line("MobDatabase: wrote %d own entries to %s" % [own_entries.size(), ProjectSettings.globalize_path(str(result["path"]))])
 	flush_notes()
 	pruned.clear()
-	take_in_own(result["news"])
-	reindex()
+	var news: Dictionary = result["news"]
+	take_in_own(news)
+	index_own(news)
 	if not background:
 		dirty = false
 		saver.clear()
@@ -453,6 +449,14 @@ func reindex() -> void:
 			add_alias(key_of(str(shown)), name)
 	for key: String in mobs:
 		index_seen(key)
+
+func index_own(stored: Dictionary) -> void:
+	for key: Variant in stored:
+		var name: String = str(key)
+		if not mobs.has(name):
+			reindex()
+			return
+		index_seen(name)
 
 func add_alias(alias: String, key: String) -> void:
 	if not alias.is_empty() and not _index.has(alias):
@@ -596,17 +600,20 @@ func entry(key: String) -> Dictionary:
 		view["model"] = own["model"]
 	return view
 
-## Whether any source holds a description of the creature `key`: this client's examine, or an imported one (MumeDB's,
-## an examine filed from another machine). A creature with none is still to be examined (FEAT.125's mark).
 func described(key: String) -> bool:
-	var view: Dictionary = entry(key)
-	if view.has("description"):
+	var filed: String = primary(key)
+	if filed.is_empty():
+		return false
+	var own: Dictionary = mobs.get(filed, {})
+	var examined: Dictionary = own.get("examined", {})
+	if examined.has("description"):
 		return true
-	var sources: Dictionary = view.get("sources", {})
-	for facts: Variant in sources.values():
-		for fact: Variant in facts if facts is Array else []:
-			if fact is Dictionary and not str((fact as Dictionary).get("description", "")).is_empty():
-				return true
+	for part: Dictionary in written_about(filed):
+		var sources: Dictionary = part.get("sources", {})
+		for facts: Variant in sources.values():
+			for fact: Variant in facts if facts is Array else []:
+				if fact is Dictionary and not str((fact as Dictionary).get("description", "")).is_empty():
+					return true
 	return false
 
 ## What the importer has about a creature: its own entry, and any line it could not name that
@@ -693,8 +700,8 @@ func record_seen(id: int, mob: Dictionary) -> void:
 		return
 	var filed: String = filed_under(key)
 	_by_id[id] = filed
-	var seen: Dictionary = seen_of(filed).duplicate(true)
-	var before: String = JSON.stringify(seen)
+	var before: Dictionary = seen_of(filed)
+	var seen: Dictionary = before.duplicate(true)
 	JsonStore.remember(seen, "names", shown, NAME_LIMIT)
 	if not seen.has("first_seen"):
 		seen["first_seen"] = JsonStore.today()
@@ -712,33 +719,29 @@ func record_update(id: int, mob: Dictionary, fields: PackedStringArray) -> void:
 	if filed.is_empty():
 		record_seen(id, mob)
 		return
-	var seen: Dictionary = seen_of(filed).duplicate(true)
-	var before: String = JSON.stringify(seen)
+	var before: Dictionary = seen_of(filed)
+	var seen: Dictionary = before.duplicate(true)
 	if "name" in fields:
 		JsonStore.remember(seen, "names", str(mob.get("name", "")).strip_edges(), NAME_LIMIT)
 	absorb_fields(seen, mob)
 	store_seen(filed, seen, before)
 
-## Keeps what was seen, and marks the file changed only when something new was: meeting the same
-## creature in the same room again writes nothing.
-func store_seen(key: String, seen: Dictionary, before: String) -> void:
-	var was: Variant = JSON.parse_string(before)
-	if JSON.stringify(seen) != before:
-		if not mobs.has(key) or not was is Dictionary or (was as Dictionary).is_empty():
-			if not key in _new_keys:
-				_new_keys.append(key)
-		else:
-			var old: Dictionary = was
-			for field: String in ["names", "rooms", "room", "labels", "flags"]:
-				var grew: int = (seen.get(field, []) as Array).size() - (old.get(field, []) as Array).size()
-				if grew > 0:
-					note_update(key, ("%d %s" % [grew, field]) if field == "rooms" else field)
+func store_seen(key: String, seen: Dictionary, before: Dictionary) -> void:
+	if seen == before:
+		return
+	if before.is_empty():
+		if not key in _new_keys:
+			_new_keys.append(key)
+	else:
+		for field: String in ["names", "rooms", "room", "labels", "flags"]:
+			var grew: int = (seen.get(field, []) as Array).size() - (before.get(field, []) as Array).size()
+			if grew > 0:
+				note_update(key, ("%d %s" % [grew, field]) if field == "rooms" else field)
 	var own: Dictionary = mobs.get(key, {})
 	own["seen"] = seen
 	mobs[key] = own
 	index_seen(key)
-	if JSON.stringify(seen) != before:
-		touch(key)
+	touch(key)
 
 func absorb_fields(seen: Dictionary, mob: Dictionary) -> void:
 	var line: String = str(mob.get("desc", "")).strip_edges()

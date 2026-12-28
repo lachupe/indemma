@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "trail-in-the-camp-15320792",
  "space": "space:trail-in-the-camp",
- "bundle_hash": "1cccd03c06e2",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "An orc war-camp of the Morgundul cut out of the forest and ringed by a palisade: through the iron-bound gate under a rampart a packed-earth trail winds north between wooden buildings, guard towers at the corners, tents, a hut of worship and a courtyard before a stone guard house. Off its northern trail a path leads down past a burning heap of carcasses into a shallow slaughter pit behind the butchery.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "78d8819f5764"
   },
   {
    "key": "mume:10979760",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The trail from the gate runs into"
+   "quote": "The trail from the gate runs into",
+   "text_hash": "2d2fb5687656"
   },
   {
    "key": "mume:10891203",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The ground is quite hard, packed down"
+   "quote": "The ground is quite hard, packed down",
+   "text_hash": "f078e631e3d0"
   },
   {
    "key": "mume:16729221",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the ground is smooth earth packed down"
+   "quote": "the ground is smooth earth packed down",
+   "text_hash": "c0a460d02528"
   },
   {
    "key": "mume:315190",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The trail in the camp makes a bend"
+   "quote": "The trail in the camp makes a bend",
+   "text_hash": "bd6a69a7608a"
   },
   {
    "key": "mume:15899885",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The trail itself is mostly clear"
+   "quote": "The trail itself is mostly clear",
+   "text_hash": "6d396326bbe6"
   },
   {
    "key": "mume:8784294",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The camp trail comes to a crossroads"
+   "quote": "The camp trail comes to a crossroads",
+   "text_hash": "48f5bca63574"
   },
   {
    "key": "mume:3667675",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "There are some rocks on the trail"
+   "quote": "There are some rocks on the trail",
+   "text_hash": "6b17ed12bc8f"
   },
   {
    "key": "mume:16715593",
@@ -87,7 +94,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The camp trail comes to a fork"
+   "quote": "The camp trail comes to a fork",
+   "text_hash": "7d6d0e7f924b"
   },
   {
    "key": "mume:9725966",
@@ -96,7 +104,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The path to the guard tower turns"
+   "quote": "The path to the guard tower turns",
+   "text_hash": "f27143cea0a1"
   },
   {
    "key": "mume:1880278",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The ground is smooth dirt, worn flat"
+   "quote": "The ground is smooth dirt, worn flat",
+   "text_hash": "5165863e5faa"
   },
   {
    "key": "mume:15492865",
@@ -114,7 +124,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "resembles more a barren field now"
+   "quote": "resembles more a barren field now",
+   "text_hash": "decfdcc250ce"
   },
   {
    "key": "mume:8579348",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "leaving the ground muddy and slippery"
+   "quote": "leaving the ground muddy and slippery",
+   "text_hash": "2ccf34c476c8"
   },
   {
    "key": "mume:12736657",
@@ -132,7 +144,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "This muddy path winds its way"
+   "quote": "This muddy path winds its way",
+   "text_hash": "3f2d894fdcae"
   },
   {
    "key": "mume:16052553",
@@ -141,7 +154,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "A small dirt path leads off"
+   "quote": "A small dirt path leads off",
+   "text_hash": "acb6e3d9cf92"
   },
   {
    "key": "mume:3143924",
@@ -150,7 +164,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The trail through the camp narrows here"
+   "quote": "The trail through the camp narrows here",
+   "text_hash": "e8e7ae0bdeaf"
   },
   {
    "key": "mume:14900360",
@@ -159,7 +174,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The trail becomes a narrow alley here"
+   "quote": "The trail becomes a narrow alley here",
+   "text_hash": "841cb648952a"
   },
   {
    "key": "mume:10377333",
@@ -168,7 +184,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "this circular, windowless hut is very quiet"
+   "quote": "this circular, windowless hut is very quiet",
+   "text_hash": "04d72a2123a3"
   },
   {
    "key": "mume:7756947",
@@ -177,7 +194,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "A narrow path here leads along"
+   "quote": "A narrow path here leads along",
+   "text_hash": "ed900dd27815"
   },
   {
    "key": "mume:14304935",
@@ -186,7 +204,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The trail is very muddy here"
+   "quote": "The trail is very muddy here",
+   "text_hash": "e3dd156efc97"
   },
   {
    "key": "mume:6452676",
@@ -195,7 +214,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "thick, black smoke rises above the fence"
+   "quote": "thick, black smoke rises above the fence",
+   "text_hash": "dd8120c6e4c4"
   },
   {
    "key": "mume:13028473",
@@ -204,7 +224,8 @@
    "made": "built",
    "level": 0,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "7a1d0f93d9af"
   },
   {
    "key": "mume:8835391",
@@ -213,7 +234,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The path to the door is well-trodden"
+   "quote": "The path to the door is well-trodden",
+   "text_hash": "45202b7652e9"
   },
   {
    "key": "mume:15492691",
@@ -222,7 +244,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "There is a four-way intersection of the trails"
+   "quote": "There is a four-way intersection of the trails",
+   "text_hash": "949c0e8daa7a"
   },
   {
    "key": "mume:6619344",
@@ -231,7 +254,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "A small canopy shields a pile of wood"
+   "quote": "A small canopy shields a pile of wood",
+   "text_hash": "4a41cf9a985e"
   },
   {
    "key": "mume:11122356",
@@ -240,7 +264,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The trail is packed mud that gives"
+   "quote": "The trail is packed mud that gives",
+   "text_hash": "efc99a878a93"
   },
   {
    "key": "mume:7459110",
@@ -249,7 +274,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "A few simple tents have been pitched here"
+   "quote": "A few simple tents have been pitched here",
+   "text_hash": "323ceffc8e5f"
   },
   {
    "key": "mume:12808689",
@@ -258,7 +284,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The camp trail comes to an end here"
+   "quote": "The camp trail comes to an end here",
+   "text_hash": "bb555fd331cc"
   },
   {
    "key": "mume:15909493",
@@ -267,7 +294,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The path through the camp is quite muddy"
+   "quote": "The path through the camp is quite muddy",
+   "text_hash": "e0bd3965c3a7"
   },
   {
    "key": "mume:1197413",
@@ -276,7 +304,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The ground in front of the palisade"
+   "quote": "The ground in front of the palisade",
+   "text_hash": "3065c021bc67"
   },
   {
    "key": "mume:8246345",
@@ -285,7 +314,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The camp trail passes through a small courtyard"
+   "quote": "The camp trail passes through a small courtyard",
+   "text_hash": "ee2c66d8b421"
   },
   {
    "key": "mume:3708183",
@@ -294,7 +324,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The forest has been cut and burned"
+   "quote": "The forest has been cut and burned",
+   "text_hash": "9985a79d6a45"
   },
   {
    "key": "mume:10551803",
@@ -303,7 +334,8 @@
    "made": "built",
    "level": 0,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "991f0533f601"
   },
   {
    "key": "mume:863269",
@@ -312,7 +344,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the trail continues to the east and west"
+   "quote": "the trail continues to the east and west",
+   "text_hash": "fc369e75c7bc"
   },
   {
    "key": "mume:10820456",
@@ -321,7 +354,8 @@
    "made": "built",
    "level": 0,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "2f7a29546e05"
   },
   {
    "key": "mume:3080492",
@@ -330,7 +364,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "context",
-   "quote": "near:Entrance to a Slaughter Pit"
+   "quote": "near:Entrance to a Slaughter Pit",
+   "text_hash": "2d45b8eff19c"
   },
   {
    "key": "mume:10742512",
@@ -339,7 +374,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "a shallow pit dug in the ground"
+   "quote": "a shallow pit dug in the ground",
+   "text_hash": "553786572d89"
   }
  ],
  "ways": [

@@ -5,6 +5,7 @@ import hashlib
 import os
 import sys
 
+from bake.edges import edge_pieces
 from bake.layout import baked_layout, layout_rows, room_rows
 from bake.shared import game_file
 from bake.shared.common import PROJECT
@@ -34,10 +35,11 @@ def baked(made):
     return baked_layout.state_of(state.catalogue, state.layout)
 
 
-def produce(map_path, input_dir, out, props, people, front, shell, project=PROJECT):
+def produce(map_path, input_dir, out, props, people, front, shell, project=PROJECT, *, framed):
     """The map laid out on the step's in/ folder through the seat (solve.lay_out), its records filled and encoded (baked()), and overlay.var, the
     layers it was laid out with, written into `out`. Returns the baked state."""
     from bake.layout_py import land_input, overlay_bake
+    from bake.layout_py import map_layout as ml
     from bake.layout_rooms import solve
     from bake.ways import way_records
     try:
@@ -48,6 +50,7 @@ def produce(map_path, input_dir, out, props, people, front, shell, project=PROJE
         raise NoLandHere("found land: no way records in %s" % input_dir)
     land = land_input.of_step(MODE, input_dir, ends=ends, people=people, front=front, shell=shell)
     made = solve.lay_out(map_path, land.people, props, solve.PROPS_LAYER, project, land)
+    ml.put(made.state.layout, "framed_sides", framed)
     state = baked(made)
     overlay_bake.write(made.state.overlay, made.state.catalogue, out, solve.PROPS_LAYER)
     return state
@@ -71,7 +74,8 @@ def run_step(store, map_path, input_dir, out, say=print, state=None):
             people = people_pieces.doc_of(tx)
             front = stair_pieces.ids_of(tx)
             shell = shell_members.rooms_of(tx)
-        state = produce(map_path, input_dir, out, props, people, front, shell)
+            framed = edge_pieces.framed_sides(tx.all(edge_pieces.SIDE_ROW).values())
+        state = produce(map_path, input_dir, out, props, people, front, shell, framed=framed)
     counts = put(store, state)
     say("layout: %d pieces of %d rooms; %d changed, %d the same, %d removed" % (
         counts["pieces"], len(state.get("room_ids", [])), counts["changed"], counts["same"], counts["removed"]))

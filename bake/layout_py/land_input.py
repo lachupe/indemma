@@ -2,8 +2,8 @@
 BakeLoad.load takes them for each mode. One reader: the steps 6e, 6w, 8s and 8 hand their folder here and the chain gets the land
 (world_surface.WorldSurface), the story (HeightStory: heights.json as WorldPack.cached shares it with the surface), the way records'
 ends where the step gives them (bake/ways/way_records.game_ends, step 8; None where the way rules place the ways: WayRules.use_rules,
-records_apply), the layout step's front stairs (FrontStairsRead.held), the people record and, on the final land (8s and 8), the rooms
-the cave shell draws (step 6c's pieces, `shell` {room: True}; none in the others). No mode reads the edge table: the layout asks no door.
+records_apply), the layout step's front stairs (FrontStairsRead.held), the people record and, on every land the caves are known for (6w, 8s and 8), the rooms
+the cave shell draws (step 6c's pieces, `shell` {room: True}; none in 6e, which runs before 6c). No mode reads the edge table: the layout asks no door.
 
     mode   story  rules
     6e     off    no way records there
@@ -20,7 +20,7 @@ from bake.layout_py import world_surface as ws
 from bake.shared import land_surface_pieces
 
 Mode = namedtuple("Mode", "story rules shell")
-MODES = {"6e": Mode(False, False, False), "6w": Mode(True, True, False), "8s": Mode(True, True, True), "8": Mode(True, False, True)}
+MODES = {"6e": Mode(False, False, False), "6w": Mode(True, True, True), "8s": Mode(True, True, True), "8": Mode(True, False, True)}
 SCHEMA = 1
 Inputs = namedtuple("Inputs", "mode folder source surface story ends front people shell")
 
@@ -48,7 +48,7 @@ def of_step(mode, source, heights_on=True, ends=None, people=None, front=None, s
         story = story_of_store(source, heights_on) if is_store else story_of(folder, heights_on)
     else:
         story = None
-    return Inputs(mode, folder, source, surface, story, None if held.rules else ends, gv.as_godot_json(front), people, dict.fromkeys(shell, True) if held.shell else {})
+    return Inputs(mode, folder, source, surface, story, None if held.rules else ends, gv.as_godot_json(front), people, dict(shell) if held.shell else {})
 
 
 def height_story(data, path, loaded):

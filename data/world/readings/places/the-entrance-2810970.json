@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "the-entrance-2810970",
  "space": "space:the-entrance-2",
- "bundle_hash": "cabaa0f54fe6",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "Fastolph's house on the Path to Dwaling: a door from the road opens into a round, oak-planked entrance with round windows and a makeshift stable, kept by a doorwarden and guards. North lies a richly decorated lounge, and a small carved staircase in its western corner leads down to the master bedroom, a carpeted chamber with a round mirror in its ceiling.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "in the ceiling of this circular room"
+   "quote": "in the ceiling of this circular room",
+   "text_hash": "e3f573f95c39"
   },
   {
    "key": "mume:7450887",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This lounge is richly decorated."
+   "quote": "This lounge is richly decorated.",
+   "text_hash": "3d935367a852"
   },
   {
    "key": "mume:13984541",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": -1,
    "basis": "context",
-   "quote": "near:Fastolph's Lounge"
+   "quote": "near:Fastolph's Lounge",
+   "text_hash": "12702b4352d1"
   }
  ],
  "ways": [

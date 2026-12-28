@@ -30,6 +30,7 @@ HAND_KEPT = {
 }
 FILE_FORMATS = {
     ("bake/far/far_levels_file.py", "VERSION"): "far_levels.N.bin",
+    ("bake/far/land_place_file.py", "VERSION"): "land_place.N.bin",
     ("bake/land_inputs/land_inputs.py", "VERSION"): "land_inputs.bin",
     ("bake/layout_py/overlay_bake.py", "VERSION"): "overlay.var",
     ("bake/layout_py/world_surface.py", "ROWS_VERSION"): "the row files",
@@ -49,6 +50,7 @@ RUNNER = "bake/step_folders.py"
 NAMES_A_DAY = {
     "bake/inputs/room_reading.py": "who read a room, and when",
     "bake/layout_py/found_review.py": "when a person looked at a place",
+    "bake/look_ahead.py": "the name of a trial",
     "bake/shared/paths.py": "the record of a source file",
     "bake/shared/snapshots.py": "the name of a run",
     "bake/step_folders.py": "the name of a run",

@@ -5,12 +5,16 @@ from __future__ import annotations
 
 import math
 
+from bake.room_rules.side_records import boundary
 from bake.ways import deck_ends, ground_between, ground_ends, ground_look
+from bake.layout.land_layout import OFFSETS
+from bake.shared import grid
 from bake.shared import vec32 as v
-from bake.ways.ground_faces import FLAT, SAMPLE
+from bake.ways.ground_faces import CLIMB_RISE_LEAST, FLAT, SAMPLE
 from bake.shared.ground_reach import applies, side_toward
 
 SIDES = ("west", "north", "east", "south")
+OPEN_STEP = 1.5
 
 
 def leads(w, start, to):
@@ -19,6 +23,11 @@ def leads(w, start, to):
 
 def drawer(w, low, high):
     return low if leads(w, low, high) or not leads(w, high, low) else high
+
+
+def builder_of(w, lo, hi, a, b):
+    """The room that draws the way of `lo` and `hi`, whose ends lie at `a` and `b`: asked from the end that lies lower."""
+    return drawer(w, lo, hi) if a[1] <= b[1] else drawer(w, hi, lo)
 
 
 def side_joined(w, laid, a, b):
@@ -55,14 +64,62 @@ def mark(way, w, laid, lo, hi, hand):
         ground_between.as_piece(way, "arrow", "side")
 
 
+def behind_leaf(ways, way, text):
+    if str(way.get("piece", "")) not in ("steps", "path"):
+        return
+    w, laid = ways.w, ways.laid
+    lo, hi, a, b = str(way["lo"]), str(way["hi"]), way["a"], way["b"]
+    if abs(b[1] - a[1]) <= FLAT or not mapped_door(w, lo, hi):
+        return
+    low_id, high_id = (lo, hi) if a[1] < b[1] else (hi, lo)
+    side = boundary.flight_door_side(w, low_id, high_id)
+    if side < 0:
+        return
+    low, high = (a, b) if a[1] < b[1] else (b, a)
+    along, across = (0, 2) if side in (0, 2) else (2, 0)
+    inward = -1.0 if side in (0, 1) else 1.0
+    plane = ground_ends.bounds(laid, low_id, 0.0)[(0, 2, 1, 3)[side]]
+    keep = ground_ends.bounds(laid, high_id, ground_ends.EDGE_KEEP)
+    own = ground_ends.bounds(laid, low_id, ground_ends.EDGE_KEEP)
+    run = max(float(way["run"]), abs(high[1] - low[1]) / ground_ends.MODEL_GRADE)
+    foot, head = [0.0, low[1], 0.0], [0.0, high[1], 0.0]
+    foot[along] = plane
+    head[along] = ground_ends.clampf(plane + inward * run, keep[along], keep[along + 1])
+    foot[across] = head[across] = ground_ends.clampf(ground_ends.clampf(high[across], own[across], own[across + 1]),
+                                                     keep[across], keep[across + 1])
+    ends = v.v3(*foot), v.v3(*head)
+    laid_way = ground_between.between(laid, *(ends if a[1] < b[1] else ends[::-1]), False, "stairs")
+    way.update({key: laid_way[key] for key in ("a", "b", "profile", "rise", "run")})
+    ground_between.as_piece(way, "steps", "flight door")
+    ground_look.look_of(way, "", text, "|".join(sorted((lo, hi))))
+
+
 def _model_way(w, laid, lo, hi, a, b, hand, model):
     ends = ground_ends.model_ends(laid, lo, hi, a, b)
     way = ground_between.between(laid, ends[0], ends[1], ground_ends.on_land(laid, lo, hi), hand, False, True)
     way["model"] = model
     way["lo"] = lo
     way["hi"] = hi
-    lower = ends[0][1] <= ends[1][1]
-    way["builder"] = drawer(w, lo if lower else hi, hi if lower else lo)
+    way["builder"] = builder_of(w, lo, hi, *ends)
+    return way
+
+
+def _open_way(w, laid, lo, hi):
+    """The way of two rooms that meet on their town's hillside: the ground itself, from floor to floor over the line they share."""
+    side = side_toward(laid, lo, hi)
+    (west, south, wide, deep), theirs = laid.rect_of(lo), laid.rect_of(hi)
+    if side in (0, 2):
+        x, y = west if side == 0 else west + wide, (max(south, theirs[1]) + min(south + deep, theirs[1] + theirs[3])) * 0.5
+    else:
+        x, y = (max(west, theirs[0]) + min(west + wide, theirs[0] + theirs[2])) * 0.5, south + deep if side == 1 else south
+    step = OPEN_STEP / grid.CELL_UNITS
+    ends = []
+    for rid, toward in ((lo, -step), (hi, step)):
+        px, py = x + OFFSETS[side][0] * toward, y + OFFSETS[side][1] * toward
+        ends.append(v.v3(px * grid.CELL_UNITS, laid.floor_at(rid, px, py), -py * grid.CELL_UNITS))
+    way = ground_between.between(laid, ends[0], ends[1], False)
+    ground_between.as_piece(way, "arrow", "hillside")
+    way["lo"], way["hi"], way["builder"] = lo, hi, builder_of(w, lo, hi, *ends)
     return way
 
 
@@ -70,11 +127,18 @@ def _decked(laid, lo, hi):
     return not math.isnan(deck_ends.deck_drop(laid, lo, hi, "up")) or not math.isnan(deck_ends.deck_drop(laid, lo, hi, "down"))
 
 
+def aloft_climb(laid, lo, hi, a, b):
+    up_a_tree = laid.is_aloft(lo) or laid.is_aloft(hi)
+    return "ladder" if up_a_tree and abs(b[1] - a[1]) >= CLIMB_RISE_LEAST else ""
+
+
 def plan(ways, rid, far, hand="", model="", beside=-1, said="", text="", fall_aside=0.0, deck="", deck_edge=0.0, deck_room=""):
     w, laid = ways.w, ways.laid
     if not applies(laid, rid, far, bool(model), deck_room):
         return {}
     lo, hi = (rid, far) if rid < far else (far, rid)
+    if not model and laid.side_on_slope(rid, far) >= 0:
+        return _open_way(w, laid, lo, hi)
     a = ground_ends.end_of(laid, lo, hi)
     b = ground_ends.end_of(laid, hi, lo)
     if model:
@@ -102,9 +166,12 @@ def plan(ways, rid, far, hand="", model="", beside=-1, said="", text="", fall_as
         a, b = ground_ends.over_the_water(laid, lo, hi, a, b)
     key = "|".join(sorted((lo, hi)))
     decked = bool(ladder) or (beside < 0 and _decked(laid, lo, hi))
-    result = ground_between.between(laid, a, b, ground_ends.on_land(laid, lo, hi), hand, decked, False,
+    climb = "" if hand else aloft_climb(laid, lo, hi, a, b)
+    result = ground_between.between(laid, a, b, ground_ends.on_land(laid, lo, hi), hand or climb, decked, False,
                                     laid.has_land() and laid.land_holds(lo), laid.has_land() and laid.land_holds(hi), said,
                                     ground_ends.wide_enough(laid, lo, hi))
+    if climb:
+        result["chosen_by"] = "aloft"
     if beside >= 0:
         result["beside"] = beside
     if ladder:
@@ -119,7 +186,7 @@ def plan(ways, rid, far, hand="", model="", beside=-1, said="", text="", fall_as
     result["lo"] = lo
     result["hi"] = hi
     ground_look.look_of(result, hand, text, key)
-    result["builder"] = drawer(w, lo if a[1] <= b[1] else hi, hi if a[1] <= b[1] else lo)
+    result["builder"] = builder_of(w, lo, hi, a, b)
     if "stages" in result:
         result["stages"] = ground_between.land_stages(laid, result, max(laid.stand_height(lo), laid.stand_height(hi)))
     return result

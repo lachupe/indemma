@@ -1,0 +1,12 @@
+class_name BridgeCatalogue
+extends RefCounted
+
+const PATH: String = "res://data/props/bridges.json"
+const UNDER: String = "under"
+const CHASM: String = "chasm"
+
+static func room(key: String) -> Dictionary:
+	return TypedRead.dict_of(TypedRead.dict_of(TypedRead.dict_of(JsonFile.cached(PATH)).get("rooms", {})).get(key, {}))
+
+static func over_chasm(map: MapCatalogue, id: String) -> bool:
+	return BakedRooms.flag(map, id, "bridge") and TypedRead.text(room(OverlayKeys.stable_key(map, id)), UNDER) == CHASM

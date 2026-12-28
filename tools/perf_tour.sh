@@ -1,23 +1,4 @@
 #!/usr/bin/env bash
-# PERF.1, the load test tour, one run: tools/perf_tour.gd in its own user:// and shader caches, through a Godot slot,
-# off screen, then tools/perf_tour.py adds its rows to docs/perf/tour-results.md (--no-table: not).
-#
-#   tools/perf_tour.sh --mode=gpu|headless [--preset=laptop|balanced|full] [--cold] [--label=PERF.7-before] \
-#       [--legs=shire,mirkwood] [--no-table] [--rises] [--size=1920x1080] [--method=forward_plus|mobile|gl_compatibility] [--display=window] [--dynamic=on|off] [--every-place]
-#
-# --mode=gpu (the deciding one): a real renderer off screen through tools/headless_gpu_run.sh --gpu=auto, which picks
-#   the GPU and the display (cage where installed); the table's display column says which ran. --display=window instead: a
-#   full-screen window on the caller's desktop (DISPLAY / WAYLAND_DISPLAY), the way the game is played; it shows on the
-#   user's screen, so only with their yes. Arch's PERF runs use it: Xvfb caps arch near 50 fps (PERF.1). --mode=headless: draws nothing,
-#   the scripts' cost alone.
-# --method: the renderer; without it the game's own (tools/game_renderer.sh, project.godot), and the first line says which.
-# --preset: the preset's rows written into the tour's own user:// (default laptop; a PERF ticket runs the machine's own:
-#   laptop on the ThinkPad, full on arch). The frame cap is off in every run.
-# Caches: <storage>/perf/tour/state/<host>-<preset>-<mode> holds the run's user:// and shader caches. --cold empties it
-#   first (Godot's and the driver's caches; the OS's page cache stays). Without --cold the run is warm only where a run
-#   filled the folder before: the first run on a machine is cold whatever it says (the row says which).
-# The raw run: <storage>/perf/tour/runs/<date>-<label>-<host>-<preset>-<mode>/ (godot.log, tour.txt, gpu.csv).
-# Refuses (exit 75) while a landing package or another job is recorded as running on this machine (tools/job.sh list).
 set -uo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -83,18 +64,22 @@ else
   code=$?
   log="$out/godot.log"
 fi
-python3 "$root/tools/perf_tour.py" extract "$log" "$out/tour.txt"
-grep -E "^(START|TOUR .* leg=total|STAMP) " "$out/tour.txt"
+if (( code == 75 )); then
+  echo "perf_tour: NO SLOT, nothing measured (neither pass nor failure; run it again)" >&2
+  exit 75
+fi
+python3 "$root/tools/perf_tour.py" extract "$log" "$out/tour.txt" || exit 1
+grep -E "^(START|TOUR_FAIL|TOUR .* leg=total|STAMP) " "$out/tour.txt"
 if (( proof )); then
   python3 "$root/tools/perf_tour.py" proof "$out/tour.txt" --tour="$root/tools/perf_tour.json" --mode="$mode" --method="$method" || exit 1
-  (( code == 0 )) || { echo "perf_tour: the tour ended with exit $code; see $log" >&2; exit 1; }
-  exit 0
 fi
-if ! grep -q "leg=total" "$out/tour.txt"; then
-  echo "perf_tour: no total line (exit $code); see $log" >&2
-  exit 1
+(( code == 0 )) || { echo "perf_tour: the tour ended with exit $code; see $log" >&2; exit 1; }
+if (( proof )); then
+  exit 0
 fi
 if (( table )); then
   python3 "$root/tools/perf_tour.py" add "$out/tour.txt" --commit="$(git -C "$root" rev-parse --short HEAD)" \
-    --machine="$host" --mode="$mode" --preset="$preset" --caches="$caches" --method="$method" --display="${shown:-none}" --table="$root/docs/perf/tour-results.md"
+    --machine="$host" --mode="$mode" --preset="$preset" --caches="$caches" --method="$method" --display="${shown:-none}" --table="$root/docs/perf/tour-results.md" --tour="$root/tools/perf_tour.json" --legs="$legs"
+else
+  python3 "$root/tools/perf_tour.py" check "$out/tour.txt" --tour="$root/tools/perf_tour.json" --legs="$legs"
 fi

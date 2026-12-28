@@ -1,0 +1,205 @@
+{
+	"name": "rivendell-plan-6-bridge-over-its-water",
+	"who": "the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (set 6, Bridge over its water)",
+	"note": "Before / after, one line per room (x, y of the south-west corner, width x depth, cells of 16 m; the plan of 24 Dec 2026, \"The moves in order\"): 8035 Gracefully Arched Bridge: 388.5, -29.5, 1x1 -> 388.5, -32.5, 1x1 | 8036 Meeting of the Trails: 388.5, -28.5, 1x1 -> 388.5, -31.5, 1x4 | 7988 Under the Graceful Bridge: 391.5, -32.5, 1x1 -> 388.5, -32.5, 1x1 | 20660 Small Rapids in the River Bruinen: 390.5, -32.5, 1x1 -> 387.5, -32.5, 1x1 | 7987 Peaceful Stretch in the River Bruinen: 392.5, -32.5, 1x1 -> 389.5, -32.5, 4x1 | 7998 Meeting of the Paths: 388.5, -30.5, 1x1 -> 388.5, -33.5, 1x1 | 7997 Bottom of a Steep Path: 387.5, -30.5, 1x1 -> 387.5, -33.5, 1x1 | 7995 Steeply Sloping Path: 387.5, -30.5, 1x1 -> 387.5, -33.5, 1x1 | 7996 Top of a Steeply Sloping Path: 387.5, -30.5, 1x1 -> 387.5, -33.5, 1x1 | 7994 A Sloping Path: 388.5, -30.5, 1x1 -> 388.5, -33.5, 1x1 | 7993 Path through Some Trees: 389.5, -30.5, 1x1 -> 389.5, -33.5, 1x1 | 17786 At the Top of a Valley: 389.5, -30.5, 1x1 -> 389.5, -33.5, 1x1",
+	"rooms": [
+		{
+			"room": "map:8035",
+			"frame": "space:rivendell-2",
+			"at": [
+				389.0,
+				-32.0,
+				-2.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "8035 Gracefully Arched Bridge: 388.5, -29.5, 1x1 -> 388.5, -32.5, 1x1 (cells x, y south-west corner, width x depth). The bridge is one cell, as in the agreed plan, over its 16 m of water 7988 (\"In a single curving span this bridge leaps twenty feet over the Bruinen\"): the span and the water are as long as each other, and it keeps touching the south bank 7998 and the path 8036 at its north end. \"In a single curving span this bridge leaps twenty feet over the Bruinen\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:8036",
+			"frame": "space:rivendell-2",
+			"at": [
+				389.0,
+				-29.5,
+				-2.0
+			],
+			"size": [
+				1.0,
+				4.0
+			],
+			"evidence": "8036 Meeting of the Trails: 388.5, -28.5, 1x1 -> 388.5, -31.5, 1x4 (cells x, y south-west corner, width x depth). The path up the bank north of the bridge, four cells: the agreed plan, \"The bank north of the bridge becomes three cells of path\" (the cell of the Meeting of the Trails and three of path). The user said on 2026-11-14 (MAPEDIT.785, at this room): \"make this room normal size\", which made it one cell; the user said on 2026-12-24 of the plan: \"Override if needed.\", and the plan keeps the bank as one path, so the plan stands over the older word. \"To the east a large house sits atop the steep bank\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:7988",
+			"frame": "space:rivendell-2",
+			"at": [
+				389.0,
+				-32.0,
+				-2.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "7988 Under the Graceful Bridge: 391.5, -32.5, 1x1 -> 388.5, -32.5, 1x1 (cells x, y south-west corner, width x depth). The water under the bridge. \"A graceful and thin bridge spans the river here\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:20660",
+			"frame": "space:rivendell-2",
+			"at": [
+				388.0,
+				-32.0,
+				-2.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "20660 Small Rapids in the River Bruinen: 390.5, -32.5, 1x1 -> 387.5, -32.5, 1x1 (cells x, y south-west corner, width x depth). The Small Rapids west of the bridge water. \"To the east the river is calmer, and is crossed in a single span by a slender bridge\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:7987",
+			"frame": "space:rivendell-2",
+			"at": [
+				392.5,
+				-32.0,
+				-2.0
+			],
+			"size": [
+				6.0,
+				1.0
+			],
+			"evidence": "7987 Peaceful Stretch in the River Bruinen: 389.5, -32.5, 4x1 -> 389.5, -32.5, 6x1 (cells x, y south-west corner, width x depth). The calm river, six cells from the water under the bridge 7988 to the pool 8030, passing the pier 7989. \"The river slows to a near halt as it widens\". Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west))"
+		},
+		{
+			"room": "map:7998",
+			"frame": "space:rivendell-2",
+			"at": [
+				389.0,
+				-33.0,
+				-2.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "7998 Meeting of the Paths: 388.5, -30.5, 1x1 -> 388.5, -33.5, 1x1 (cells x, y south-west corner, width x depth). South bank, south of the bridge. \"just south of the bridge\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:7997",
+			"frame": "space:rivendell-2",
+			"at": [
+				388.0,
+				-33.0,
+				-2.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "7997 Bottom of a Steep Path: 387.5, -30.5, 1x1 -> 387.5, -33.5, 1x1 (cells x, y south-west corner, width x depth). South bank. \"follows the Bruinen on its southern bank\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:7995",
+			"frame": "space:rivendell-2",
+			"at": [
+				388.0,
+				-33.0,
+				-1.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "7995 Steeply Sloping Path: 387.5, -30.5, 1x1 -> 387.5, -33.5, 1x1 (cells x, y south-west corner, width x depth). Over 7997. \"slope\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:7996",
+			"frame": "space:rivendell-2",
+			"at": [
+				388.0,
+				-33.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "7996 Top of a Steeply Sloping Path: 387.5, -30.5, 1x1 -> 387.5, -33.5, 1x1 (cells x, y south-west corner, width x depth). Over 7995. Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:7994",
+			"frame": "space:rivendell-2",
+			"at": [
+				389.0,
+				-33.0,
+				-1.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "7994 A Sloping Path: 388.5, -30.5, 1x1 -> 388.5, -33.5, 1x1 (cells x, y south-west corner, width x depth). Over 7998. \"The path travels across the slope\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:7993",
+			"frame": "space:rivendell-2",
+			"at": [
+				390.0,
+				-33.0,
+				-1.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "7993 Path through Some Trees: 389.5, -30.5, 1x1 -> 389.5, -33.5, 1x1 (cells x, y south-west corner, width x depth). The south bank path. \"The trail crosses the slope here\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:17786",
+			"frame": "space:rivendell-2",
+			"at": [
+				390.0,
+				-33.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "17786 At the Top of a Valley: 389.5, -30.5, 1x1 -> 389.5, -33.5, 1x1 (cells x, y south-west corner, width x depth). Over 7993. Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:8030",
+			"frame": "space:rivendell-2",
+			"at": [
+				398.0,
+				-32.0,
+				-2.0
+			],
+			"size": [
+				5.0,
+				1.0
+			],
+			"evidence": "8030 Bottom of a Waterfall in the Bruinen: 393.5, -32.5, 1x1 -> 395.5, -32.5, 5x1 (cells x, y south-west corner, width x depth). The waterfall pool, five cells, touching the calm river 7987 at its west end and lying under the river track 8029 at its east end. \"the water plunges in a twenty-foot sheer arc\". Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west))"
+		}
+	],
+	"spaces": {},
+	"watch": [
+		8036,
+		8002,
+		7989,
+		7990,
+		8030,
+		8029,
+		8040,
+		104131,
+		7992,
+		7492,
+		7491,
+		7488,
+		6969
+	]
+}

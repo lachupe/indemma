@@ -1,0 +1,75 @@
+{
+	"name": "rivendell-plan-3-trees-over-their-feet",
+	"who": "the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (set 3, Trees over their feet)",
+	"note": "Before / after, one line per room (x, y of the south-west corner, width x depth, cells of 16 m; the plan of 24 Dec 2026, \"The moves in order\"): 113466 Foot of a Massive Beech Tree: 384.5, -9.5, 1x1 -> 384.5, -11.5, 1x3 | 113467 A Small Pier: 384.5, -10.5, 1x1 -> 384.5, -12.5, 1x1 | 113503 Deep Part of the Tributary: 383.5, -10.5, 1x1 -> 383.5, -12, 1x0.5 | 113478 The Bower of Faeona Glynmyar: 383.5, -12.5, 1x1 -> 383.5, -12.5, 1x0.5",
+	"rooms": [
+		{
+			"room": "map:113466",
+			"frame": "space:the-path-over-the-bruinen",
+			"at": [
+				385.0,
+				-10.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				3.0
+			],
+			"evidence": "113466 Foot of a Massive Beech Tree: 384.5, -9.5, 1x1 -> 384.5, -11.5, 1x3 (cells x, y south-west corner, width x depth). The Foot of the Beech runs three cells so that it keeps touching the Foot of the Oak 113456 and stands under the beech's tree rooms, which stand over cells it did not reach. \"one oak tree directly to the north\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:113467",
+			"frame": "space:the-path-over-the-bruinen",
+			"at": [
+				385.0,
+				-12.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "113467 A Small Pier: 384.5, -10.5, 1x1 -> 384.5, -12.5, 1x1 (cells x, y south-west corner, width x depth). The Small Pier moves with the foot, under its tree room 113488. \"over the river tributary\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:113503",
+			"frame": "space:the-path-over-the-bruinen",
+			"at": [
+				384.0,
+				-11.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "113503 Deep Part of the Tributary: 383.5, -10.5, 1x1 -> 383.5, -12, 1x0.5 (cells x, y south-west corner, width x depth). The deep water, half a cell deep, makes room for the home to its south. \"a tributary of the Bruinen\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:113478",
+			"frame": "space:the-path-over-the-bruinen",
+			"at": [
+				384.0,
+				-12.25,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "113478 The Bower of Faeona Glynmyar: 383.5, -12.5, 1x1 -> 383.5, -12.5, 1x0.5 (cells x, y south-west corner, width x depth). Half a cell deep, under its tree room 113489. Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		}
+	],
+	"spaces": {},
+	"watch": [
+		113456,
+		113457,
+		113479,
+		113485,
+		113488,
+		113489,
+		113502,
+		113409,
+		113410
+	]
+}

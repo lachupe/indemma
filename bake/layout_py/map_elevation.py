@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 
 from bake.layout_py import built_floor, elevation_read as er
-from bake.layout_py import ground_choice, land_read, map_layout, rect_index, relief_scale
+from bake.layout_py import ground_choice, land_read, map_layout, rect_index, relief_scale, town_hill
 from bake.layout_py import godot_math as gm, space_elevation
 from bake.room_rules.room_facts import presentation
 from bake.shared import exit_rule, grid, way_shape
@@ -40,14 +40,21 @@ def climbs_between(rooms, rid, other):
 
 
 def across(view, layout, rid, side):
-    if er.on_grid(layout, rid):
+    """The step from the room to the one across `side`. Where either room is a lifted house, the two raises are measured from different
+    grounds, so the step is the difference of the floors."""
+    if er.on_grid(layout, rid) or town_hill.stands(layout, rid):
         return {}
     beyond = map_layout.beside(layout, rid, side)
     if not beyond:
         return {}
     other = land_read.facing_in(layout, rid, beyond)
     rise = raise_of(layout, other) - raise_of(layout, rid)
-    ground = room_floor(layout, other) - room_floor(layout, rid)
+    gap = town_hill.side_gap(layout, rid, other, side)
+    if gap is not None:
+        rise = gap
+    ground = room_floor(layout, other) - room_floor(layout, rid) if gap is None else gap
+    if rid in layout.lifted.lifts or other in layout.lifted.lifts:
+        rise = ground
     joined = er.joined_across(view.rooms, rid, side, other) or er.eased_between(layout, rid, other) or squeezed(view, layout, rid, other)
     ledge = er.ledge_between(layout, rid, other)
     cliff = not joined and (abs(ground) > face_step(layout, rid, other) or ledge)
@@ -75,8 +82,12 @@ def face_step(layout, rid, other):
     return ROCK_FACE if rock else LAND_FACE
 
 
+def shelled(view):
+    return view.state.meta.get("cave_shells", {})
+
+
 def shell_owns(view, rid):
-    return rid in view.state.meta.get("cave_shells", ())
+    return rid in shelled(view)
 
 
 def holds_level(view, layout, rid):
@@ -113,13 +124,15 @@ def secret_ramp(view, layout, rid, side, other, watery):
 
 
 def hides_ramps(view, layout, rid):
-    if er.on_grid(layout, rid) or holds_level(view, layout, rid):
+    if er.on_grid(layout, rid) or town_hill.stands(layout, rid) or holds_level(view, layout, rid):
         return False
     watery = er.water_level(layout, rid)
     return any(secret_ramp(view, layout, rid, side, str(other), watery) for side in range(4) for other in map_layout.beside(layout, rid, side))
 
 
 def continuous(view, layout, rid, side, other):
+    if town_hill.stands(layout, other):
+        return False
     joined = er.joined_across(view.rooms, rid, side, other) and not concealed(view, layout, rid, side, other)
     if joined or er.eased_between(layout, rid, other) or squeezed(view, layout, rid, other):
         return True
@@ -130,7 +143,7 @@ def continuous(view, layout, rid, side, other):
 
 
 def controls(view, layout, rid, found_ways=False):
-    if er.on_grid(layout, rid):
+    if er.on_grid(layout, rid) or town_hill.stands(layout, rid):
         return []
     land = map_layout.has_land(layout)
     if not map_layout.has_elevation(layout) and not land:

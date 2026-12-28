@@ -6,14 +6,124 @@ extends RefCounted
 static func build_face(view: MapRoomView, surface: Node3D, side: int, plane: Vector3, step: Dictionary) -> void:
 	if view.surfaced:
 		return
+	step = in_piece(step, view.piece_span)
 	var rows: FaceRows = RoomFill.of(view._catalogue).face_rows(view.id, side, view.land_segment, view._piece, step) \
 		if view._catalogue != null else null
 	if rows == null:
 		rows = face_rows(view.face_input(RoomGroundFrame.ground_segment(view)), side, plane, step)
 	attach(view, surface, side, plane, rows)
+	if rows.nothing:
+		return
+	stand_blind(view, surface, side, plane, step)
+
+static func stand_blind(view: MapRoomView, surface: Node3D, side: int, plane: Vector3, step: Dictionary) -> void:
+	for opening: Vector3 in step.get("blind", [] as Array[Vector3]):
+		if view.piece_span == Vector2.ZERO or absf(opening.x) <= Grid.SIZE * 0.5:
+			var held: Node3D = RoomGroundFrame.ground_side(view, surface, side)
+			var dark: MeshInstance3D = blind_rock(view.normals[side], plane, opening, blind_rise(step), view.kit_tint, blind_back(step))
+			if blind_rise(step) > 0.0:
+				hang_on_room(view, held, dark)
+			else:
+				held.add_child(dark)
+
+static func hang_on_room(view: MapRoomView, held: Node3D, dark: Node3D) -> void:
+	var walk: Node = held
+	while walk != null and walk != view:
+		if walk is Node3D:
+			dark.transform = (walk as Node3D).transform * dark.transform
+		walk = walk.get_parent()
+	view.add_child(dark)
+
+static func blind_rise(step: Dictionary) -> float:
+	return float(step.get("ground", step["rise"]))
+
+static func blind_back(step: Dictionary) -> float:
+	return maxf(BLIND_BACK, float(step.get("blind_back", 0.0)))
+
+static func blind_into(normal: Vector3, rise: float) -> Vector3:
+	return -normal if rise < 0.0 else normal
+
+static func blind_box(normal: Vector3, plane: Vector3, opening: Vector3, rise: float, back: float = BLIND_BACK) -> AABB:
+	var tangent := Vector3(-normal.z, 0.0, normal.x)
+	var low: float = minf(rise, 0.0) - FACE_TOE
+	var high: float = opening.z + FACE_TOE + BLIND_MARGIN
+	if not is_zero_approx(rise):
+		high = minf(high, maxf(rise, 0.0) + SurfaceRank.offset(SurfaceRank.Layer.FOUNDATION))
+	var middle: Vector3 = plane + tangent * opening.x * (tangent.x + tangent.z) + blind_into(normal, rise) * (back + BLIND_THICK * 0.5)
+	var size: Vector3 = tangent.abs() * (opening.y + BLIND_MARGIN) * 2.0 + normal.abs() * BLIND_THICK + Vector3.UP * (high - low)
+	return AABB(middle + Vector3.UP * (low + high) * 0.5 - size * 0.5, size)
+
+static func blind_rock(normal: Vector3, plane: Vector3, opening: Vector3, rise: float, tint: Color, back: float = BLIND_BACK) -> MeshInstance3D:
+	var box: AABB = blind_box(normal, plane, opening, rise, back)
+	var mesh := BoxMesh.new()
+	mesh.size = box.size
+	var node := MeshInstance3D.new()
+	node.name = "Blind"
+	var into: Vector3 = blind_into(normal, rise)
+	node.set_meta(BLIND, into)
+	node.mesh = mesh
+	node.position = box.get_center()
+	node.material_override = OpeningDark.volume(mesh, into, OpeningDark.ROCK * tint)
+	SightLand.mark(node)
+	DrawReach.none(node)
+	return node
+
+static func in_piece(step: Dictionary, span: Vector2) -> Dictionary:
+	if span.y <= 0.0 or not (step.has("openings") or step.has("footing")):
+		return step
+	var piece: Dictionary = step.duplicate()
+	for key: String in ["openings", "footing", "blind"]:
+		if not step.has(key):
+			continue
+		var moved: Array[Vector3] = []
+		for opening: Vector3 in step[key]:
+			moved.append(Vector3((opening.x - span.x) / span.y, opening.y / span.y, opening.z))
+		piece[key] = moved
+	return piece
 
 static func full_wall(baked: Dictionary, gates: bool) -> bool:
 	return RoomBuild.wall_run(baked, -Grid.SIZE * 0.5, Grid.SIZE * 0.5, gates)
+
+## Whether the bake's wall alone holds a drop of `rise`: it runs the whole side and its courses stand, without a gap, from
+## the lower floor to the upper one.
+static func wall_holds_drop(baked: Dictionary, rise: float) -> bool:
+	return full_wall(baked, false) and wall_reach(baked, rise) >= maxf(rise, 0.0) - SidePieces.STANDS_FROM
+
+static func wall_reach(baked: Dictionary, rise: float) -> float:
+	var reach: float = minf(rise, 0.0)
+	for course: Vector2 in TypedRead.arr(baked, "heights"):
+		if course.x <= reach + SidePieces.STANDS_FROM:
+			reach = maxf(reach, course.y)
+	return reach
+
+static func stand_on_walls(steps: Array[Dictionary], catalogue: MapCatalogue, id: String) -> void:
+	var build := RoomBuild.new(catalogue, null)
+	if not catalogue.room_table.has(id) or build.in_shell(id):
+		return
+	var facts: Array[Dictionary] = []
+	for side: int in range(4):
+		var step: Dictionary = steps[side]
+		if not bool(step.get("face", false)) or bool(step.get("plinth", false)) or bool(step.get("climb", false)) \
+				or bool(step.get("ledge", false)) or str(step.get("kind", "")) == "tree":
+			continue
+		if facts.is_empty():
+			facts = build.read_sides(id)
+		var footing: Array[Vector3] = wall_footing(facts[side], FaceInput.NORMALS[side], float(step["rise"]))
+		if not footing.is_empty():
+			step["footing"] = footing
+
+static func wall_footing(baked: Dictionary, normal: Vector3, rise: float) -> Array[Vector3]:
+	var footing: Array[Vector3] = []
+	var reach: float = wall_reach(baked, rise)
+	if reach <= minf(rise, 0.0) + SidePieces.STANDS_FROM:
+		return footing
+	for span: Dictionary in TypedRead.arr(baked, "stretches"):
+		var from: float = float(span["from"])
+		var to: float = float(span["to"])
+		if RoomBuild.wall_run(baked, from, to):
+			var run: float = normal.x - normal.z
+			footing.append(Vector3((from + to) * 0.5 * run, (to - from) * 0.5, reach))
+	return footing
 
 static func retaining_lining(baked: Dictionary, finish: Dictionary) -> String:
 	return str(finish["lining"]) if not finish.is_empty() and full_wall(baked, false) else ""
@@ -39,7 +149,7 @@ static func retaining_material(view: MapRoomView, side: int, rows: FaceRows) -> 
 	var kind := "stone" if sockets.has(lower) and full_wall(baked, false) else retaining_finish(baked, BuildingIndex.resolved(view.catalogue_of(), "finishes"), lower, higher)
 	if kind.is_empty():
 		return null
-	return HouseKitCrown.material_for(kind, "", Palette.HOUSE_WALL) as ShaderMaterial
+	return HouseScans.material_for(kind, "", Palette.HOUSE_WALL) as ShaderMaterial
 
 static func retaining_line(baked: Dictionary, fenced: bool) -> float:
 	if fenced or baked.has("storey_top"):
@@ -97,13 +207,31 @@ static func attach(view: MapRoomView, surface: Node3D, side: int, plane: Vector3
 	RoomGroundFrame.ground_side(view, surface, side).add_child(holder)
 	if rows.drawn():
 		var lining := retaining_material(view, side, rows)
-		var arrays := rows.arrays
+		var ground: Material = StreetDressing.side_ground(view, side) if lining == null and not rows.crest.is_empty() else null
+		var arrays := rows.arrays if ground != null or rows.crest.is_empty() else joined(rows.arrays, rows.crest)
 		if lining != null:
 			var face := retaining_line(RoomBuild.side(view, side), StreetDressing.fenced(view.catalogue_of(), view.id, side))
 			arrays = wall_face(arrays, view.normals[side], float(rows.metas[&"face_rise"]), face)
 		holder.add_child(face_piece(arrays, lining if lining != null else view.face_material(rows.leaves, rows.toned)))
+		if ground != null:
+			var crest := face_piece(rows.crest, ground)
+			crest.name = "Crest"
+			holder.add_child(crest)
 	if not rows.rocks.is_empty():
 		build_face_rocks(view, holder, side, plane, rows.rocks[0], rows.rocks[1], rows.rocks[2], rows.key)
+
+static func joined(arrays: Array, more: Array) -> Array:
+	var copy := arrays.duplicate()
+	var vertices: PackedVector3Array = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
+	var normals: PackedVector3Array = (arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array).duplicate()
+	var colours: PackedColorArray = (arrays[Mesh.ARRAY_COLOR] as PackedColorArray).duplicate()
+	vertices.append_array(more[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+	normals.append_array(more[Mesh.ARRAY_NORMAL] as PackedVector3Array)
+	colours.append_array(more[Mesh.ARRAY_COLOR] as PackedColorArray)
+	copy[Mesh.ARRAY_VERTEX] = vertices
+	copy[Mesh.ARRAY_NORMAL] = normals
+	copy[Mesh.ARRAY_COLOR] = colours
+	return copy
 
 static func face_piece(arrays: Array, material: Material) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
@@ -119,12 +247,18 @@ static func face_piece(arrays: Array, material: Material) -> MeshInstance3D:
 static func warm_drawn() -> Array[Dictionary]:
 	var normal: Vector3 = FaceInput.NORMALS[0]
 	var rise: float = RoomCliffs.CLIFF_LOOK_LEAST * 0.5
+	var shell: ShaderMaterial = RockMass.shell_rock(Color.WHITE, [])
+	var linings: Array[Material] = [HouseScans.material_for("stone", "", Palette.HOUSE_WALL), StreetDressing.edge_material("earth", true)]
 	var drawn: Array[Dictionary] = []
-	for lining: Material in [HouseKitCrown.material_for("stone", "", Palette.HOUSE_WALL), StreetDressing.edge_material("earth", true)]:
-		for rocky: bool in [false, true]:
-			var rows: FaceRows = face_rows(FaceInput.new(), 0, normal * Grid.SIZE * 0.5, {"rise": rise, "rocky": rocky})
-			if rows.drawn():
-				drawn.append({"piece": face_piece(wall_face(rows.arrays, normal, rise, Grid.SIZE * 0.5), lining), "bare": true})
+	for rocky: bool in [false, true]:
+		var rows: FaceRows = face_rows(FaceInput.new(), 0, normal * Grid.SIZE * 0.5, {"rise": rise, "rocky": rocky})
+		if not rows.drawn():
+			continue
+		drawn.append({"piece": face_piece(rows.arrays, shell), "bare": true})
+		for worn: Material in [StreetDressing.edge_material("cobbles", false), RoomAttach.ground_material(null, {})]:
+			drawn.append({"piece": face_piece(rows.arrays, worn), "bare": true})
+		for lining: Material in linings:
+			drawn.append({"piece": face_piece(wall_face(rows.arrays, normal, rise, Grid.SIZE * 0.5), lining), "bare": true})
 	return drawn
 
 static func face_rows(input: FaceInput, side: int, plane: Vector3, step: Dictionary) -> FaceRows:
@@ -160,9 +294,11 @@ static func face_rows(input: FaceInput, side: int, plane: Vector3, step: Diction
 	var phases := Vector2(waves.randf_range(0.0, TAU), waves.randf_range(0.0, TAU))
 	var lows: Array[float] = []
 	var highs: Array[float] = []
+	var opened: Array[Vector3] = face_openings(step, plane, tangent)
 	for step_along: int in range(17):
-		var along: float = -8.0 + step_along
 		var at: Vector3 = points[step_along]
+		var jamb: float = face_jamb(opened, (at - plane).dot(tangent))
+		var along: float = -8.0 + step_along if is_nan(jamb) else jamb
 		var own: float = owns[step_along]
 		var theirs: float = theirses[step_along]
 		var low: float = minf(own, theirs) - 0.25
@@ -182,7 +318,7 @@ static func face_rows(input: FaceInput, side: int, plane: Vector3, step: Diction
 				out = (rng.randf_range(-1.0, 1.0) * RoomCliffs.LEDGE_FACE_BREAK * lerpf(0.35, 1.0, plain) * (1.0 - t) - buttress * pow(1.0 - t, 1.5)) \
 					* clampf(minf(step_along, 16 - step_along) / 2.0, 0.0, 1.0)
 				var point := Vector3(at.x, lerpf(low, high, clampf(t + (rng.randf_range(-0.35, 0.35) / rows if row > 0 and row < rows else 0.0), 0.0, 1.0)), at.z)
-				if row > 0 and row < rows and step_along > 0 and step_along < 16:
+				if row > 0 and row < rows and step_along > 0 and step_along < 16 and is_nan(jamb):
 					point += tangent * rng.randf_range(-RoomCliffs.FACE_SLIDE, RoomCliffs.FACE_SLIDE)
 				column.append(point - toward * out)
 				continue
@@ -275,7 +411,7 @@ static func face_facts(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 			continue
 		if not (bool(step.get("face", false)) or bool(step.get("plinth", false))):
 			continue
-		step["edge"] = PackedFloat32Array() if open or layout.realised(other) or BakedRooms.indoor(catalogue, other) \
+		step["edge"] = PackedFloat32Array() if open or (layout.realised(other) and not layout.ground.on_slope(other)) or BakedRooms.indoor(catalogue, other) \
 			else catalogue.layout.ground.edge(other)
 		step["runs_on"] = face_runs_on(catalogue, id, side, other, float(step.get("ground", step["rise"])))
 		step["spans_own"] = own_spans
@@ -384,7 +520,20 @@ static func face_grounds(input: FaceInput, side: int, plane: Vector3, step: Dict
 					found.append(distance)
 			for distance: float in found:
 				cuts.append(-8.0 + distance if end == 0 else 8.0 - distance)
+	var opened: Array[Vector3] = face_openings(step, plane, tangent)
+	var footed: Array[Vector3] = face_openings(step, plane, tangent, "footing", 0.0)
+	for wall: Vector3 in footed:
+		for edge: float in [wall.x, wall.y]:
+			if absf(edge) < 7.9:
+				cuts.append(edge)
+	var jambs: Array[float] = []
+	for opening: Vector3 in opened:
+		for edge: float in [opening.x, opening.y]:
+			if absf(edge) < 7.9:
+				jambs.append(edge)
+	cuts.append_array(jambs)
 	for cut: float in cuts:
+		var half: float = JAMB_HAIR if jambs.has(cut) else 0.05
 		for twice: int in range(2):
 			var nearest: int = -1
 			for i: int in range(places.size()):
@@ -393,8 +542,8 @@ static func face_grounds(input: FaceInput, side: int, plane: Vector3, step: Dict
 					nearest = i
 			if nearest >= 0:
 				places.remove_at(nearest)
-		places.append(clampf(cut - 0.05, -7.95, 7.9))
-		places.append(clampf(cut + 0.05, -7.9, 7.95))
+		places.append(clampf(cut - half, -7.95, 7.9))
+		places.append(clampf(cut + half, -7.9, 7.95))
 	places.sort()
 	var cliffed: int = int(step.get("cliffed", 0)) if input.catalogue != null else 0
 	if cliffed != 0:
@@ -403,10 +552,18 @@ static func face_grounds(input: FaceInput, side: int, plane: Vector3, step: Dict
 		var along: float = places[i]
 		var at: Vector3 = plane + tangent * along
 		points.append(at)
-		own.append(face_ground_near(input, side, step, rise, at - normal * 0.001, gone))
-		theirs.append(face_ground_near(input, side, step, rise, at + normal * 0.001, gone))
+		var lower: float = face_ground_near(input, side, step, rise, at - normal * 0.001, gone)
+		var upper: float = face_ground_near(input, side, step, rise, at + normal * 0.001, gone)
+		var lifted: Vector2 = face_footed(footed, along, face_lifted(opened, along, lower, upper))
+		own.append(lifted.x)
+		theirs.append(lifted.y)
 	for i: int in range(places.size() - 1):
 		if places[i + 1] - places[i] > 0.2:
+			continue
+		if face_opening_edge(opened, places[i], places[i + 1]):
+			breaks.append(i)
+			continue
+		if face_opening_edge(footed, places[i], places[i + 1]):
 			continue
 		var low_here: float = minf(own[i], theirs[i])
 		var low_next: float = minf(own[i + 1], theirs[i + 1])
@@ -448,6 +605,8 @@ static func cliff_grounds(input: FaceInput, side: int, plane: Vector3, step: Dic
 	var points := PackedVector3Array()
 	var spreads := PackedFloat32Array()
 	var breaks := PackedInt32Array()
+	var opened: Array[Vector3] = face_openings(step, plane, tangent)
+	var footed: Array[Vector3] = face_openings(step, plane, tangent, "footing", 0.0)
 	var knees := PackedFloat32Array()
 	for i: int in range(places.size()):
 		var at: Vector3 = plane + tangent * alongs[i] + into * snappedf(maxf(depths[i], 0.0) + 0.0031, 0.01)
@@ -455,17 +614,70 @@ static func cliff_grounds(input: FaceInput, side: int, plane: Vector3, step: Dic
 		spreads.append(absf(bounds[i] - depths[i]))
 		var upper: float = maxf(face_ground_near(input, side, step, rise, at + into * 0.001, gone), face_ground_near(input, side, step, rise, at + into * 0.001, Vector4.ZERO))
 		var lower: float = face_ground_near(input, side, step, rise, plane + tangent * places[i] - into * 0.001, gone)
-		own.append(lower if across else upper)
-		theirs.append(upper if across else lower)
+		var lifted: Vector2 = face_footed(footed, places[i], face_lifted(opened, places[i], lower if across else upper, upper if across else lower))
+		own.append(lifted.x)
+		theirs.append(lifted.y)
 		var on_line: Vector3 = plane + tangent * places[i]
 		knees.append(face_land(input, on_line + into * 0.05) + LAND_LIP.y if (gone_low > 0.0 and places[i] + half < gone_low + CLIFF_KNEE)
 			or (gone_high > 0.0 and half - places[i] < gone_high + CLIFF_KNEE) else NAN)
 	for i: int in range(places.size() - 1):
 		if places[i + 1] - places[i] > 0.2:
 			continue
-		if absf(minf(own[i], theirs[i]) - minf(own[i + 1], theirs[i + 1])) > RoomCliffs.FACE_BREAK_STEP:
+		var stepped: bool = absf(minf(own[i], theirs[i]) - minf(own[i + 1], theirs[i + 1])) > RoomCliffs.FACE_BREAK_STEP
+		if face_opening_edge(opened, places[i], places[i + 1]) or stepped and not face_opening_edge(footed, places[i], places[i + 1]):
 			breaks.append(i)
 	return [own, theirs, points, spreads, true, breaks, gone, PackedFloat32Array(places), knees]
+
+static func face_openings(step: Dictionary, plane: Vector3, tangent: Vector3, named: String = "openings", toe: float = FACE_TOE) -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	var run: float = tangent.x + tangent.z
+	var origin: float = plane.x * absf(tangent.x) + plane.z * absf(tangent.z)
+	for opening: Vector3 in step.get(named, [] as Array[Vector3]):
+		var near: float = (opening.x - origin - opening.y) / run
+		var far: float = (opening.x - origin + opening.y) / run
+		result.append(Vector3(minf(near, far), maxf(near, far), opening.z + toe))
+	return result
+
+static func face_lifted(opened: Array[Vector3], along: float, lower: float, upper: float) -> Vector2:
+	if not face_in_opening(opened, along):
+		return Vector2(lower, upper)
+	var lintel: float = -INF
+	for opening: Vector3 in opened:
+		if along > opening.x and along < opening.y:
+			lintel = maxf(lintel, opening.z)
+	return Vector2(minf(maxf(lower, lintel), upper), upper) if lower <= upper else Vector2(lower, minf(maxf(upper, lintel), lower))
+
+static func face_footed(footed: Array[Vector3], along: float, pair: Vector2) -> Vector2:
+	for wall: Vector3 in footed:
+		if face_on_wall([wall] as Array[Vector3], along):
+			var foot: float = minf(wall.z, maxf(pair.x, pair.y))
+			return Vector2(maxf(pair.x, foot), maxf(pair.y, foot))
+	return pair
+
+static func face_on_wall(footed: Array[Vector3], along: float) -> bool:
+	for wall: Vector3 in footed:
+		if along >= wall.x and along <= wall.y:
+			return true
+	return false
+
+static func face_in_opening(opened: Array[Vector3], along: float) -> bool:
+	for opening: Vector3 in opened:
+		if along > opening.x and along < opening.y:
+			return true
+	return false
+
+static func face_opening_edge(opened: Array[Vector3], from: float, to: float) -> bool:
+	for opening: Vector3 in opened:
+		if (from > opening.x and from < opening.y) != (to > opening.x and to < opening.y):
+			return true
+	return false
+
+static func face_jamb(opened: Array[Vector3], along: float) -> float:
+	for opening: Vector3 in opened:
+		for edge: float in [opening.x, opening.y]:
+			if absf(along - edge) <= JAMB_HAIR * 4.0:
+				return edge
+	return NAN
 
 static func face_break(input: FaceInput, spans: Array, local: Vector2, point: Vector3, way: Vector3, inward: Vector3) -> float:
 	if spans.size() < 4 or input.catalogue == null or not face_gone(input, spans, local, point, inward):
@@ -632,6 +844,18 @@ static func face_march(input: FaceInput, spans: Array, from: Vector3, way: Vecto
 			return (before + after) * 0.5
 		before = d
 	return -1.0
+
+const FACE_TOE: float = 0.25
+
+const JAMB_HAIR: float = 0.0005
+
+const BLIND: StringName = &"blind_dark"
+
+const BLIND_BACK: float = 0.35
+
+const BLIND_THICK: float = 0.2
+
+const BLIND_MARGIN: float = 0.6
 
 const FACE_MARCH: int = 18
 

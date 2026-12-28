@@ -3,19 +3,16 @@ extends "res://tests/test_support.gd"
 
 
 const CoverClutterScript = preload("res://src/runtime/world/cover_clutter.gd")
+const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 
 const WEST: int = 0
 const NORTH: int = 10
+const FIELD = NatureMeshes.FieldFoliage
 const FOLIAGE_TONE_SPREAD: float = 0.2
 const FOLIAGE_HUED: float = 0.02
 const FOLIAGE_WOOD_SPREAD: float = 0.5
-const FOLIAGE_WOODLESS: PackedStringArray = ["m1121_thicket_dense"]
-
-class TestRoomView extends MapRoomView:
-	var test_catalogue: MapCatalogue = null
-
-	func catalogue_of() -> MapCatalogue:
-		return test_catalogue
+const FOLIAGE_WOODLESS: PackedStringArray = ["m1121_thicket_dense", "urgent_forest_edge_thicket_dark", "m1121_barrier_thorn_hedge",
+	"wood_edge_fir", "wood_edge_mixed", "wood_edge_dark", "wood_edge_thorn"]
 
 func base(kind: String, kind_b: String, share: float, state: String, variant: int, row: int) -> PackedByteArray:
 	var a: int = CoverCodecs.BASE_KINDS.find(kind)
@@ -42,7 +39,7 @@ func put(image: Image, c: Vector2i, tx: PackedByteArray, accents: Array = [], re
 			else PackedByteArray([tx[0] & CoverCodecs.KIND_MASK, tx[1] & CoverCodecs.KIND_MASK, tx[2], 0])
 	image.set_pixel(c.x * T + CoverCodecs.REGION_TEXEL, c.y, Color8(reg[0], reg[1], reg[2], reg[3]))
 
-func source(cover: Image, noise: Image, name: String) -> CoverPlan.Source:
+func source(cover: Image, noise: Image, name: String, plots: Array = [], west: int = WEST, north: int = NORTH) -> CoverPlan.Source:
 	var wide: int = cover.get_width() / CoverCodecs.TEXELS_PER_CELL
 	var folder: String = ProjectSettings.globalize_path(test_path("cover_plan_" + name))
 	DirAccess.make_dir_recursive_absolute(folder)
@@ -51,11 +48,11 @@ func source(cover: Image, noise: Image, name: String) -> CoverPlan.Source:
 	raw.close()
 	var printed: Array = []
 	var code: int = OS.execute("python3", [ProjectSettings.globalize_path("res://tests/cover_field_sample.py"), folder.path_join("cover.raw"),
-		str(wide), str(cover.get_height()), str(WEST), str(NORTH), folder], printed, true)
+		str(wide), str(cover.get_height()), str(west), str(north), folder], printed, true)
 	check(code == 0, "tests/cover_field_sample.py baked the ground field of %s (exit %d) %s" % [name, code, printed])
 	var field: GroundFieldFile = GroundFieldFile.open(folder, JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field.json"))))
 	check(field != null, "the ground field of %s opens" % name)
-	return CoverPlan.Source.new(CoverCells.of(cover, wide, cover.get_height()), field, noise, WEST, NORTH)
+	return CoverPlan.Source.new(CoverCells.of(cover, wide, cover.get_height()), field, noise, west, north, plots)
 
 func run() -> void:
 	var cover := Image.create(6 * CoverCodecs.TEXELS_PER_CELL, 3, false, Image.FORMAT_RGBA8)
@@ -68,6 +65,7 @@ func run() -> void:
 	put(cover, Vector2i(1, 1), base("tall_grass", "tall_grass", 1.0, "growing", 0, 0), [accent("boulders", "few"), accent("fallen_trees", "patches")])
 	put(cover, Vector2i(2, 1), base("marsh_grass", "mud", 0.8, "growing", 0, 0), [accent("reeds", "patches")])
 	put(cover, Vector2i(3, 1), base("meadow", "meadow", 1.0, "growing", 0, 0), [accent("wildflowers", "whole"), accent("brambles", "few")])
+	put(cover, Vector2i(5, 0), PackedByteArray([0, 0, 0, 0]), [accent("fallen_trees", "few")])
 	var noise: Image = LandBind.noise_image()
 	var src: CoverPlan.Source = source(cover, noise, "plans")
 	var detail: Dictionary = CoverPlan.DETAIL["normal"]
@@ -85,6 +83,9 @@ func run() -> void:
 			check(plans[c] == CoverPlan.plan_cell(src, c, detail), "cell %s plans the same each time" % c)
 			for row: Array in plans[c]:
 				check(CoverPlan.cell_box(src, c).grow(0.01).has_point(row[1]), "%s of cell %s stands in its cell" % [row[0], c])
+
+	var bank: Array = CoverPlan.plan_cell(src, Vector2i(5, 0), detail)
+	check(bank.any(func(r: Array) -> bool: return r[0] == "fallen_tree"), "a cell with no ground plans the trunk written in it")
 
 	var pieces: int = 0
 	for c: Vector2i in plans:
@@ -112,6 +113,29 @@ func run() -> void:
 	var harvested: Array = plans[Vector2i(1, 0)].map(func(r: Array) -> String: return r[0])
 	check("stubble" in harvested and ("stook" in harvested or "haycock" in harvested), "a harvested field stands stubble and stooks")
 	check(not "stalks" in harvested, "a harvested field stands no growing stalks")
+	var split_west: int = 7
+	var split_north: int = -10
+	var split_src: CoverPlan.Source = source(cover, noise, "split", [
+		{"cell": [split_west, -split_north], "bounds": [8.0, 0.0, 16.0, 16.0]},
+		{"cell": [split_west + 1, -split_north], "bounds": [8.0, 0.0, 16.0, 16.0]},
+	], split_west, split_north)
+	var growing_split: Array = CoverPlan.plan_cell(split_src, Vector2i(0, 0), detail)
+	var growing_box: Rect2 = CoverPlan.cell_box(split_src, Vector2i(0, 0))
+	var growing_plot := Rect2(growing_box.position + Vector2(8.0, 0.0), Vector2(8.0, 16.0)).grow(
+		-CoverPlan.SIZE * (CoverCodecs.FIELD_MARGIN + CoverCodecs.FIELD_EDGE_BAND))
+	for row: Array in growing_split:
+		if row[0] == "stalks":
+			check(growing_plot.has_point(row[1]), "growing grain stays inside the split field bounds at %s" % [row[1]])
+	check(growing_split.any(func(r: Array) -> bool: return r[0] == "stalks"), "a split growing plot keeps wheat rows")
+	var split_plan: Array = CoverPlan.plan_cell(split_src, Vector2i(1, 0), detail)
+	var split_box: Rect2 = CoverPlan.cell_box(split_src, Vector2i(1, 0))
+	var split_plot := Rect2(split_box.position + Vector2(8.0, 0.0), Vector2(8.0, 16.0)).grow(
+		-CoverPlan.SIZE * (CoverCodecs.FIELD_MARGIN + CoverCodecs.FIELD_EDGE_BAND))
+	for row: Array in split_plan:
+		if row[0] in ["stubble", "stook", "haycock"]:
+			check(split_plot.has_point(row[1]), "harvested %s stays inside the split field bounds at %s" % [row[0], row[1]])
+	check(split_plan.any(func(r: Array) -> bool: return r[0] == "stubble"), "a split harvested plot keeps stubble")
+	check(split_plan.any(func(r: Array) -> bool: return r[0] == "stook" or r[0] == "haycock"), "a split harvested plot keeps its sheaves")
 	var vines: int = plans[Vector2i(2, 0)].filter(func(r: Array) -> bool: return r[0] == "vine_row").size()
 	check(vines >= 10, "a vineyard stands its vine rows (%d)" % vines)
 	var trees: Array = plans[Vector2i(3, 0)].filter(func(r: Array) -> bool: return r[0] == "apple_tree")
@@ -148,6 +172,28 @@ func run() -> void:
 	check(fallen.all(func(r: Array) -> bool: return float(r[5]) == 0.0), "counted pieces are all near ranks: the same count at every t")
 	var heather: int = plans[Vector2i(0, 1)].filter(func(r: Array) -> bool: return r[0] == "heather").size()
 	check(heather > 10, "heath stands heather tufts (%d)" % heather)
+	var bunches: Dictionary = {}
+	var nettles: int = 0
+	for row: Array in plans[Vector2i(0, 1)]:
+		if row[0] != "nettle":
+			continue
+		nettles += 1
+		var bunch: Variant = row[CoverPlan.ROW_BUNCH] if row.size() > CoverPlan.ROW_BUNCH else null
+		check(bunch != null, "a planned nettle belongs to a bunch: %s" % [row])
+		bunches[bunch] = int(bunches.get(bunch, 0)) + 1
+	check(not bunches.is_empty() and nettles * 2 >= bunches.size() * 3 and bunches.values().all(func(n: int) -> bool: return n <= 3),
+		"a nettle bed stands two or three together: %d nettles in %d bunches" % [nettles, bunches.size()])
+
+	var drifts: Dictionary = {}
+	var box: Rect2 = CoverPlan.cell_box(src, Vector2i(0, 1))
+	for row: Array in plans[Vector2i(0, 1)]:
+		if row[0] != "heather":
+			continue
+		var drift: Variant = row[CoverPlan.ROW_BUNCH] if row.size() > CoverPlan.ROW_BUNCH else null
+		check(drift != null and box.has_point(row[1]), "a planned heather plant belongs to a drift inside its cell: %s" % [row])
+		drifts[drift] = int(drifts.get(drift, 0)) + 1
+	var widest: int = drifts.values().max()
+	check(widest > 3 and widest <= 7, "heather stands in drifts of up to seven: %d in the widest of %d" % [widest, drifts.size()])
 
 	var meadow: Dictionary = CoverPlan.summary(src, CoverPlan.cell_middle(src, Vector2i(3, 1)))
 	check(float((meadow["w"] as Dictionary).get("meadow", 0.0)) > 0.9, "a meadow's middle reads the meadow from the field's grass: %s" % [meadow["w"]])
@@ -194,12 +240,86 @@ func run() -> void:
 	check_grass(noise)
 	check_meadow(noise)
 	check_wheat(noise)
+	check_water_edge_reeds()
+	check_bare_beds()
 	check_bushes()
+	check_thorn_species()
+	check_scenery()
 	check_budget()
 	check_tables_texture()
 	print("Cover plan smoke: %d checks" % checks_run)
 	end_test(0)
 
+
+func dry_layout() -> MapLayout:
+	var surface: WorldSurfaceScript = WorldSurfaceScript.new()
+	surface.west = -4
+	surface.south = -4
+	surface.east = 3
+	surface.north = 3
+	surface.width = 8
+	surface.height = 8
+	var per: int = WorldSurfaceScript.FINE_PER_CELL
+	surface.fine = Image.create_empty(surface.width * per, surface.height * per, false, Image.FORMAT_RH)
+	surface.fine.fill(Color(1.0, 0.0, 0.0))
+	BakedFixture.whole_land(surface)
+	surface.loaded = true
+	var layout := MapLayout.new(MapCatalogue.new())
+	layout.ground = GroundHeight.new()
+	layout.ground.land = GroundLand.of_surface(surface)
+	return layout
+
+func check_bare_beds() -> void:
+	var layout: MapLayout = dry_layout()
+	var surface: WorldSurfaceScript = layout.ground.land.surface
+	var bare: String = "havens_forlond_small"
+	var row: Dictionary = {"id": "gem.bare", "piece": bare, "laid": true, "drawn": true, "centre": [0.25, 0.5], "half": [12.0, 6.0], "turn": 0, "rooms": {}}
+	var grassy: Dictionary = row.duplicate(true)
+	grassy["id"] = "gem.grassy"
+	grassy["piece"] = "tharbad_small"
+	var inside: Array[Vector2] = [Vector2(4.0, -8.0), Vector2(15.5, -8.0), Vector2(-7.5, -8.0), Vector2(4.0, -13.5), Vector2(4.0, -2.5)]
+	var outside: Array[Vector2] = [Vector2(16.5, -8.0), Vector2(-8.5, -8.0), Vector2(4.0, -14.5), Vector2(4.0, -1.5)]
+	for rows: Array in [[], [grassy], [row]]:
+		surface.read_sockets({"list": rows})
+		var settle := CoverSettle.new("grass", layout, {}, surface, [null, Vector2i.ZERO], Vector3i.ZERO, Vector3.ZERO, false, {}, {})
+		var named: String = "none" if rows.is_empty() else str(rows[0]["piece"])
+		var stands: Callable = func(p: Vector2) -> bool: return not is_nan(settle.ground_at(p, CoverSettle.PATH_CLEAR, 1.0))
+		check_eq(inside.map(stands).count(true), 0 if named == bare else inside.size(), "cover inside the bed of %s, over several cells" % named)
+		check_eq(outside.map(stands).count(true), outside.size(), "cover stands past the bed of %s" % named)
+		check_eq(settle.spot_open(Vector2(17.0, -8.0), 2.0, ""), named != bare, "a large piece leaning over the bed of %s" % named)
+		check(settle.spot_open(Vector2(19.0, -8.0), 2.0, ""), "a large piece clear of the bed of %s" % named)
+	row["turn"] = 90
+	surface.read_sockets({"list": [row]})
+	var beds: Array[Rect2] = CoverSettle.bare_beds(layout)
+	check(beds.size() == 1 and beds[0].is_equal_approx(Rect2(-2.0, -20.0, 12.0, 24.0)), "a turned bed closes the ground it lies on: %s" % [beds])
+
+func check_water_edge_reeds() -> void:
+	var layout: MapLayout = dry_layout()
+	var surface: WorldSurfaceScript = layout.ground.land.surface
+	var per: int = WorldSurfaceScript.FINE_PER_CELL
+	surface.water_levels = PackedFloat32Array([0.0, 0.0])
+	var runs := PackedInt32Array()
+	for j: int in range(surface.height * per):
+		runs.append_array([j, 0, surface.width * per, 1])
+	surface.water_chunks = {Vector2i.ZERO: runs}
+	var looks: Dictionary = CoverSettle.look_table()
+	var settle := CoverSettle.new("cover", layout, {}, surface, [null, Vector2i.ZERO], Vector3i.ZERO, Vector3.ZERO, false, looks, {})
+	var low: float = CoverPlan.height_of("reed", 0.0)
+	var high: float = CoverPlan.height_of("reed", 1.0)
+	var turned: int = 0
+	var outside: Array[float] = []
+	for i: int in range(24):
+		var p := Vector2(i * 0.37 - 4.0, i * 0.23 - 3.0)
+		var made: Array = settle.settle_row(["marsh_blades", p, i * 0.9, CoverPlan.height_of("marsh_blades", 0.5), Color.WHITE, 0.0, 0.0, 1.0])
+		var unit: Array = settle.settle_row(["reed", p, i * 0.9, 1.0, Color.WHITE, 0.0, 0.0, 1.0])
+		if made.is_empty() or unit.is_empty() or str(made[CoverSettle.KIND]) != "reed":
+			continue
+		turned += 1
+		var tall: float = (made[CoverSettle.POSE] as Transform3D).basis.get_scale().y / (unit[CoverSettle.POSE] as Transform3D).basis.get_scale().y
+		if tall < low - 0.001 or tall > high + 0.001:
+			outside.append(tall)
+	check(turned == 24, "marsh grass at the water's edge settles as reeds: %d of 24" % turned)
+	check(outside.is_empty(), "a reed out of marsh grass takes a reed's height (%.2f to %.2f), not the grass's: %s" % [low, high, outside])
 
 func check_placer() -> void:
 	var dial: Dictionary = DistanceDial.numbers()
@@ -222,7 +342,7 @@ func check_placer() -> void:
 	check(a.all(func(p: Array) -> bool: return absf(float(p[5]) - float(classes[PiecePlacer.RANK]["size_far"])) < 1e-6),
 		"a rank piece carries its class's size far")
 	var littered: Array = PiecePlacer.place(area, [], row, PiecePlacer.amount(PiecePlacer.LITTERED), 3)
-	var own_littered: int = littered.filter(func(p: Array) -> bool: return float(p[3]) == 0.0).size()
+	var own_littered: int = littered.filter(func(p: Array) -> bool: return float(p[3]) <= 0.0).size()
 	check(own_littered > own.size() * 2.5, "littered stands far more near pieces (%d against %d)" % [own_littered, own.size()])
 	var few: Array = PiecePlacer.place(area, [], row, PiecePlacer.amount(PiecePlacer.FEW), 3)
 	check(not few.is_empty() and few.all(func(p: Array) -> bool: return float(p[3]) == 0.0), "few: a fixed count, no far ranks")
@@ -311,7 +431,7 @@ func check_clear(src: CoverPlan.Source) -> void:
 		var free: Array = CoverPlan.plan_grass_cell(src, c, CoverPlan.DETAIL["normal"], dial, [])
 		check(held == free, "an open room's area and ways leave the land's grass of cell %s as it grows (%d of %d)" % [c, held.size(), free.size()])
 	check_roofed(src, dial)
-	check_roofed_floor()
+	check_floor_under()
 	var doors: Array[Vector3] = [Vector3(8.0, 0.0, 0.0)]
 	var middle_w: Vector2 = CoverPlan.cell_middle(src, Vector2i(0, 0))
 	var walled: PiecePlacer.Clear = PiecePlacer.clear_of(ActiveArea.inside(Rect2(-8.0, -8.0, 16.0, 16.0), doors), middle_w)
@@ -326,7 +446,7 @@ class RoofProbe extends CoverClutterScript:
 	func cell_open(_window: MapWindow, _cell: Vector2i) -> Array:
 		return [true, [["room", middle]]]
 
-	func roofed_floor(_catalogue: MapCatalogue, _id: String) -> Rect2:
+	func floor_under(_catalogue: MapCatalogue, _id: String) -> Rect2:
 		return roof
 
 func check_roofed(src: CoverPlan.Source, dial: Dictionary) -> void:
@@ -357,17 +477,17 @@ func check_roofed(src: CoverPlan.Source, dial: Dictionary) -> void:
 	check((roofed["grass"] as Array).filter(outside) == (open["grass"] as Array).filter(outside), "the grass round the roofed floor is as it grew")
 	check((roofed["plants"] as Array).filter(outside) == (open["plants"] as Array).filter(outside), "the plants round the roofed floor stay")
 
-func check_roofed_floor() -> void:
+func check_floor_under() -> void:
 	var clutter: Node = CoverClutterScript.new()
 	var roofed_map: MapCatalogue = clutter_map("Roofed room")
 	BakedFixture.room_rows(roofed_map, {"1": {"sky": BakedRooms.ROOFED}})
 	var size: Vector2 = roofed_map.layout.dims_of("1") * Grid.SIZE
 	check(size.x > 0.0 and size.y > 0.0, "the roofed room is drawn over some floor (%s)" % [size])
-	check_eq(clutter.roofed_floor(roofed_map, "1"), Rect2(-size * 0.5, size), "a roofed room's floor is its size round its middle")
+	check_eq(clutter.floor_under(roofed_map, "1"), Rect2(-size * 0.5, size), "a roofed room's floor is its size round its middle")
 	var open_map: MapCatalogue = clutter_map("Open room")
 	BakedFixture.room_rows(open_map, {"1": {"sky": BakedRooms.OPEN}})
-	check(not (clutter.roofed_floor(open_map, "1") as Rect2).has_area(), "an open room has no roofed floor")
-	check(not (clutter.roofed_floor(null, "1") as Rect2).has_area(), "no catalogue, no roofed floor")
+	check(not (clutter.floor_under(open_map, "1") as Rect2).has_area(), "an open room with no floor of its own has none")
+	check(not (clutter.floor_under(null, "1") as Rect2).has_area(), "no catalogue, no floor")
 	clutter.free()
 
 func check_grass(noise: Image) -> void:
@@ -1023,9 +1143,9 @@ func check_clutter_clear(src: CoverPlan.Source, dial: Dictionary, detail: Dictio
 		"CoverClutter.clear_of reserves a catalogue door swing before the room view loads")
 	check(no_view_clear != null and no_view_clear.area.ways.size() == ActiveArea.every_side().size(),
 		"CoverClutter.clear_of keeps the missing view's plain every_side open walks")
-	var room_view: TestRoomView = TestRoomView.new()
+	var room_view: MapRoomView = MapRoomView.new()
 	room_view.id = "1"
-	room_view.test_catalogue = map
+	room_view.built_facts.record(room_view, map, null, {})
 	window.views["1"] = room_view
 	var with_view: Array = clutter.clear_of(window, Vector2i(0, 5), 2)
 	var with_view_clear: PiecePlacer.Clear = with_view[0] if with_view.size() == 1 else null
@@ -1742,6 +1862,50 @@ func foliage_extent_ok(box: AABB, source_box: AABB) -> bool:
 	return box.size.x >= source_box.size.x * 0.75 and box.size.y >= source_box.size.y * 0.75 \
 		and box.size.z >= source_box.size.z * 0.75
 
+func bush_shader_ok(shaded: ShaderMaterial, dry: bool) -> bool:
+	if shaded == null or shaded.shader != Palette.BUSH_CARDS_SHADER or shaded.get_shader_parameter("dry_leaves") != dry:
+		return false
+	var atlas := shaded.get_shader_parameter("source_texture") as Texture2D
+	var threshold: Variant = shaded.get_shader_parameter("alpha_cut")
+	if not threshold is float:
+		return false
+	var cut: float = threshold
+	return atlas != null and atlas.resource_path == FIELD.LEAF_ATLAS and is_equal_approx(cut, 0.42)
+
+func bush_uv_ok(arrays: Array, dense: bool) -> bool:
+	if not arrays[Mesh.ARRAY_TEX_UV] is PackedVector2Array:
+		return false
+	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var positions: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	if uv.size() != positions.size():
+		return false
+	var uv2 := PackedVector2Array()
+	if dense:
+		if not arrays[Mesh.ARRAY_TEX_UV2] is PackedVector2Array:
+			return false
+		uv2 = arrays[Mesh.ARRAY_TEX_UV2]
+		if uv2.size() != uv.size():
+			return false
+	var leaves := 0
+	var solids := 0
+	for i: int in uv.size():
+		var at := uv[i]
+		if not at.is_finite():
+			return false
+		if at.x >= 0.0:
+			if at.x >= 1.0 or at.y < 0.0 or at.y >= 1.0:
+				return false
+			leaves += 1
+		elif dense:
+			if at.x != -2.0 or not uv2[i].is_finite() or at.y < -0.001 or at.y > 1.001:
+				return false
+			solids += 1
+		elif at == Vector2(-1.0, -1.0):
+			solids += 1
+		else:
+			return false
+	return leaves > 0 and solids > 0
+
 func foliage_material_ok(mesh: Mesh, entry: Dictionary) -> bool:
 	if mesh == null or mesh.get_surface_count() != 1:
 		return false
@@ -1750,7 +1914,18 @@ func foliage_material_ok(mesh: Mesh, entry: Dictionary) -> bool:
 		return false
 	if material.roughness < 0.9 or material.metallic > 0.001 or material.specular_mode != BaseMaterial3D.SPECULAR_DISABLED:
 		return false
-	if material.cull_mode != BaseMaterial3D.CULL_BACK or material.albedo_texture != null:
+	var file := TypedRead.text(entry, "path").get_file()
+	var cards := FIELD.uses_sprays(file) and ResourceLoader.exists(FIELD.LEAF_ATLAS)
+	if cards:
+		if material.cull_mode != BaseMaterial3D.CULL_DISABLED or material.albedo_texture == null or material.albedo_texture.resource_path != FIELD.LEAF_ATLAS:
+			return false
+		if material.transparency != BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR or not is_equal_approx(material.alpha_scissor_threshold, 0.42):
+			return false
+		if not material.has_meta(Palette.CANOPY_CUTOUT) or not material.has_meta(Palette.BUSH_CARDS) or material.get_meta(Palette.BUSH_CARDS) != entry.has("albedo"):
+			return false
+		if not bush_uv_ok(GpuReadback.arrays(mesh, 0), file in FIELD.DENSE_THICKET_FILES):
+			return false
+	elif material.cull_mode != BaseMaterial3D.CULL_BACK or material.albedo_texture != null or material.has_meta(Palette.BUSH_CARDS):
 		return false
 	if entry.has("albedo"):
 		var dry: Color = Color(str(entry.get("albedo", "ffffff")))
@@ -1760,6 +1935,8 @@ func foliage_material_ok(mesh: Mesh, entry: Dictionary) -> bool:
 	elif material.albedo_color.s < FOLIAGE_TONE_SPREAD:
 		return false
 	var shaded: ShaderMaterial = Palette.shade(material, Palette.COUNTRY)
+	if cards:
+		return bush_shader_ok(shaded, entry.has("albedo"))
 	return shaded != null and shaded.shader == Palette.SHADER
 
 func foliage_tones_neutral(arrays: Array) -> bool:
@@ -1773,7 +1950,18 @@ func foliage_wood_brown(mesh: Mesh, shaded: ShaderMaterial, woody: bool) -> bool
 		return false
 	var tint: Color = shaded.get_shader_parameter("tint")
 	var wood: int = 0
-	for colour: Color in GpuReadback.arrays(mesh, 0)[Mesh.ARRAY_COLOR] as PackedColorArray:
+	var arrays := GpuReadback.arrays(mesh, 0)
+	var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var cards := shaded.shader == Palette.BUSH_CARDS_SHADER
+	if cards and not bush_uv_ok(arrays, not woody):
+		return false
+	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV] if cards else PackedVector2Array()
+	for i: int in colours.size():
+		var colour := colours[i]
+		if cards and uv[i].x != -1.0:
+			if colour.s > FOLIAGE_HUED:
+				return false
+			continue
 		var drawn: Color = tint * colour
 		if drawn.r > drawn.g and drawn.g > drawn.b:
 			wood += 1
@@ -1786,6 +1974,18 @@ func foliage_room_wood_brown(mesh: Mesh, woody: bool) -> bool:
 	return foliage_wood_brown(mesh, Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, colours[0], float(colours[1])), woody)
 
 func check_side_foliage() -> void:
+	if ResourceLoader.exists(FIELD.LEAF_ATLAS):
+		var tone := RoomTone.new()
+		for piece: String in ["bush", "bush_c", "bush_small", "bush_dry", "bush_dry_b", "bush_thorn"]:
+			var dry := NatureKit.entry_of(piece).has("albedo")
+			var look := DressingLook.of(tone, piece, false, Color.WHITE)
+			var shown: Mesh = look[DressingLook.SHOWN]
+			var effective: Material = look[DressingLook.MATERIAL]
+			if effective == null:
+				effective = shown.surface_get_material(0)
+			check(bush_shader_ok(effective as ShaderMaterial, dry), "%s room dressing keeps the cutout on its effective material" % piece)
+			var cover := CoverClutterScript.toned(piece, NatureMeshes.mesh(piece))
+			check(bush_shader_ok(cover.surface_get_material(0) as ShaderMaterial, dry), "%s ground cover keeps the cutout" % piece)
 	for family: String in SideDraw.LEAFY:
 		if not SideDraw.modelled(family):
 			continue
@@ -1794,6 +1994,10 @@ func check_side_foliage() -> void:
 			for ending: String in ["", SideDraw.CLOSING]:
 				var key: String = family + SideDraw.VARIANT + str(i) + ending
 				var side: Mesh = SideDraw.piece_mesh(key)
+				var file := NatureKit.path_of(str(models[i])).get_file()
+				if ResourceLoader.exists(FIELD.LEAF_ATLAS) and file in FIELD.THICKET_FILES:
+					var cards_ok := side != null and side.get_surface_count() == 1 and bush_shader_ok(side.surface_get_material(0) as ShaderMaterial, false)
+					check(cards_ok, "%s keeps its leaf cutout on the side" % key)
 				check(side != null and side.get_surface_count() == 1 \
 					and foliage_wood_brown(side, side.surface_get_material(0) as ShaderMaterial, not str(models[i]) in FOLIAGE_WOODLESS),
 					"%s is drawn with brown twigs along a side" % key)
@@ -1912,9 +2116,10 @@ func foliage_check_clump(name: String, clump: Mesh, parts: Array, leaves: Dictio
 	var arrays: Array = GpuReadback.arrays(clump, 0)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array
 	check(foliage_attributes_ok(arrays, points.size()), "%s keeps finite aligned vertex attributes" % label)
-	var material: StandardMaterial3D = clump.surface_get_material(0) as StandardMaterial3D
-	check(material != null and material.vertex_color_use_as_albedo and material.vertex_color_is_srgb \
-		and material.albedo_texture == null, "%s keeps a matte vertex-coloured material" % label)
+	var first_part := parts[0] as Array
+	check(foliage_material_ok(clump, foliage_entry(str(first_part[0]), false)), "%s keeps its leaves' matte material and UVs" % label)
+	var expected_uv := PackedVector2Array()
+	var coarse_uv := PackedVector2Array()
 	check(arrays[Mesh.ARRAY_INDEX] is PackedInt32Array, "%s keeps its near index buffer" % label)
 	var indices: PackedInt32Array = foliage_indices_of(arrays, points.size())
 	check(foliage_triangles_ok(arrays, indices), "%s has valid nondegenerate near triangles" % label)
@@ -1934,6 +2139,8 @@ func foliage_check_clump(name: String, clump: Mesh, parts: Array, leaves: Dictio
 			parts_ok = false
 			continue
 		var leaf_arrays: Array = GpuReadback.arrays(leaf, 0)
+		if leaf_arrays[Mesh.ARRAY_TEX_UV] is PackedVector2Array:
+			expected_uv.append_array(leaf_arrays[Mesh.ARRAY_TEX_UV] as PackedVector2Array)
 		var leaf_points: PackedVector3Array = leaf_arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array
 		var leaf_colours: PackedColorArray = leaf_arrays[Mesh.ARRAY_COLOR] as PackedColorArray
 		var leaf_indices: PackedInt32Array = foliage_indices_of(leaf_arrays, leaf_points.size())
@@ -1955,6 +2162,8 @@ func foliage_check_clump(name: String, clump: Mesh, parts: Array, leaves: Dictio
 			continue
 		var far_mesh: Mesh = far_meta as Mesh
 		var far_arrays: Array = GpuReadback.arrays(far_mesh, 0)
+		if far_arrays[Mesh.ARRAY_TEX_UV] is PackedVector2Array:
+			coarse_uv.append_array(far_arrays[Mesh.ARRAY_TEX_UV] as PackedVector2Array)
 		var far_points: PackedVector3Array = far_arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array
 		var far_indices: PackedInt32Array = foliage_indices_of(far_arrays, far_points.size())
 		far_expected += far_indices.size()
@@ -1965,6 +2174,9 @@ func foliage_check_clump(name: String, clump: Mesh, parts: Array, leaves: Dictio
 		for j: int in range(mini(far_points.size(), far_source_colours.size())):
 			var far_source: Color = far_source_colours[j]
 			far_colours.append(Color(light * far_source.r, light * far_source.g, light * far_source.b, far_source.a))
+	if ResourceLoader.exists(FIELD.LEAF_ATLAS):
+		expected_uv.append_array(coarse_uv)
+		check(arrays[Mesh.ARRAY_TEX_UV] == expected_uv, "%s preserves the exact twig and leaf UVs in both levels" % label)
 	check(parts_ok and near_offset > 0, "%s combines all its field leaf parts" % label)
 	check(indices.size() == near_expected, "%s keeps every near leaf triangle" % label)
 	check(colours_ok, "%s keeps its leaves' vertex colour variation" % label)
@@ -1996,7 +2208,8 @@ func foliage_check_clump(name: String, clump: Mesh, parts: Array, leaves: Dictio
 		and coarse_box.end.y <= near_box.end.y + slack and coarse_box.end.z <= near_box.end.z + slack
 	check(inside, "%s far LOD stays within the combined near extent" % label)
 
-func foliage_centre_coverage(points: PackedVector3Array, indices: PackedInt32Array, box: AABB, across_x: bool) -> float:
+func foliage_centre_coverage(points: PackedVector3Array, indices: PackedInt32Array, box: AABB, across_x: bool,
+		atlas: Image, uv: PackedVector2Array, cut: float) -> float:
 	if points.is_empty() or indices.is_empty() or box.size.x <= 1e-6 or box.size.y <= 1e-6 or box.size.z <= 1e-6:
 		return 0.0
 	var columns: int = 24
@@ -2040,6 +2253,11 @@ func foliage_centre_coverage(points: PackedVector3Array, indices: PackedInt32Arr
 				var u: float = ((by - cy) * (px - cx) + (cx - bx) * (py - cy)) / denom
 				var v: float = ((cy - ay) * (px - cx) + (ax - cx) * (py - cy)) / denom
 				if u >= -0.000001 and v >= -0.000001 and u + v <= 1.000001:
+					if atlas != null and uv[ia].x >= 0.0:
+						var at := uv[ia] * u + uv[ib] * v + uv[ic] * (1.0 - u - v)
+						var texel := Vector2i(at * Vector2(atlas.get_size()))
+						if atlas.get_pixelv(texel).a < cut:
+							continue
 					filled[cell] = 1
 	var count: int = 0
 	var covered: int = 0
@@ -2056,11 +2274,21 @@ func foliage_centre_coverage(points: PackedVector3Array, indices: PackedInt32Arr
 				covered += 1
 	return float(covered) / float(maxi(count, 1))
 
-func foliage_opacity_range(mesh: Mesh, box: AABB) -> Dictionary:
+func foliage_opacity_range(mesh: Mesh, box: AABB, atlas: Image) -> Dictionary[String, float]:
 	if mesh == null or mesh.get_surface_count() != 1:
 		return {"low": 0.0, "mean": 0.0}
 	var arrays: Array = GpuReadback.arrays(mesh, 0)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array
+	var uv := PackedVector2Array()
+	var cut := 0.0
+	if atlas != null:
+		var material := mesh.surface_get_material(0) as StandardMaterial3D
+		if material == null or not arrays[Mesh.ARRAY_TEX_UV] is PackedVector2Array:
+			return {"low": 0.0, "mean": 0.0}
+		uv = arrays[Mesh.ARRAY_TEX_UV]
+		if uv.size() != points.size():
+			return {"low": 0.0, "mean": 0.0}
+		cut = material.alpha_scissor_threshold
 	var levels: Array[PackedInt32Array] = []
 	levels.append(foliage_indices_of(arrays, points.size()))
 	var lods: Dictionary = foliage_lod_table(mesh)
@@ -2073,7 +2301,7 @@ func foliage_opacity_range(mesh: Mesh, box: AABB) -> Dictionary:
 	var samples: int = 0
 	for level: PackedInt32Array in levels:
 		for view: int in range(2):
-			var coverage: float = foliage_centre_coverage(points, level, box, view == 0)
+			var coverage: float = foliage_centre_coverage(points, level, box, view == 0, atlas, uv, cut)
 			low = minf(low, coverage)
 			total += coverage
 			samples += 1
@@ -2081,13 +2309,20 @@ func foliage_opacity_range(mesh: Mesh, box: AABB) -> Dictionary:
 
 func check_thicket_opacity(dense: Array[Mesh], airy: Array[Mesh], dense_box: AABB, airy_box: AABB) -> void:
 	check(dense.size() == 2 and airy.size() == 2, "both thicket looks build normal and light detail")
+	var atlas: Image = null
+	if ResourceLoader.exists(FIELD.LEAF_ATLAS):
+		atlas = Image.new()
+		var loaded := atlas.load_png_from_buffer(FileAccess.get_file_as_bytes(FIELD.LEAF_ATLAS)) == OK and not atlas.is_empty()
+		check(loaded, "the leaf atlas is readable for the cutout coverage check")
+		if not loaded:
+			return
 	var dense_low: float = 1.0
 	var dense_total: float = 0.0
 	var airy_total: float = 0.0
 	var count: int = 0
 	for i: int in range(mini(dense.size(), airy.size())):
-		var solid: Dictionary = foliage_opacity_range(dense[i], dense_box)
-		var open: Dictionary = foliage_opacity_range(airy[i], airy_box)
+		var solid := foliage_opacity_range(dense[i], dense_box, atlas)
+		var open := foliage_opacity_range(airy[i], airy_box, atlas)
 		var solid_low: float = float(solid["low"])
 		var solid_mean: float = float(solid["mean"])
 		var open_mean: float = float(open["mean"])
@@ -2101,6 +2336,116 @@ func check_thicket_opacity(dense: Array[Mesh], airy: Array[Mesh], dense_box: AAB
 	var divisor: float = float(maxi(count, 1))
 	check(dense_low >= 0.95 and dense_total / divisor - airy_total / divisor >= 0.05,
 		"dense thicket is substantially more opaque than the open thicket across normal and light levels")
+
+func check_scenery() -> void:
+	var single: Dictionary = (CoverPlan.CLUMPS["flowers"] as Dictionary).duplicate()
+	single["blades"] = 1
+	single["heads"] = 1
+	var flower: Array = CoverSettle.clump_arrays(single, Color.WHITE)
+	single["heads"] = 0
+	var stem: Array = CoverSettle.clump_arrays(single, Color.WHITE)
+	var stem_size: int = (stem[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
+	var order: PackedInt32Array = flower[Mesh.ARRAY_INDEX]
+	var points: PackedVector3Array = flower[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = flower[Mesh.ARRAY_NORMAL]
+	check(order.size() == stem_size + 15, "each flower has five petals")
+	for offset: int in range(stem_size, order.size(), 3):
+		var a: Vector3 = points[order[offset]]
+		var b: Vector3 = points[order[offset + 1]]
+		var c: Vector3 = points[order[offset + 2]]
+		var normal: Vector3 = normals[order[offset]]
+		check(normal.y > 0.0 and (c - a).cross(b - a).dot(normal) > 0.0, "the petal faces the sky with its lit side")
+	for name: String in ["flowers", "fine_flowers"]:
+		var spec: Dictionary = CoverPlan.CLUMPS[name]
+		var plain: Dictionary = spec.duplicate()
+		plain["heads"] = 0
+		for variant: int in CoverPlan.VARIANTS.size():
+			var whole: Array = CoverSettle.clump_arrays(spec, Color.WHITE, variant)
+			var stems: Array = CoverSettle.clump_arrays(plain, Color.WHITE, variant)
+			var indices: PackedInt32Array = whole[Mesh.ARRAY_INDEX]
+			var petals: int = (indices.size() - (stems[Mesh.ARRAY_INDEX] as PackedInt32Array).size()) / 3
+			check(petals > 2 and petals <= (int(spec["heads"]) + 1) * 5, "%s keeps petalled flowers within the head budget" % name)
+			check(foliage_triangles_ok(whole, indices), "%s has complete flower triangles" % name)
+	if not NatureKit.available():
+		return
+	for piece: String in ["m1121_boulder", "m1121_rock_angular", "m1121_rock_slab", "m1121_stones",
+			"lcplants_gorse_bush_a", "lcplants_gorse_bush_b", "lcplants_bramble_mound_a", "lcplants_bramble_mound_b", "lcplants_bramble_mound_c",
+			"tevy_juniper_shrub", "tevy_heather_carpet", "tevy_bilberry_bush", "tevy_hazel_shrub"]:
+		var entry: Dictionary = NatureKit.entry_of(piece, false)
+		var path: String = ModelTextures.resolve(str(entry.get("path", "")))
+		check(ResourceLoader.exists(path), "%s has an installed source" % piece)
+		if not ResourceLoader.exists(path):
+			continue
+		var scene := load(path) as PackedScene
+		var mesh: Mesh = NatureMeshes.from_scene(scene, entry)
+		check(mesh != null and mesh.get_surface_count() > 0, "%s builds its full mesh" % piece)
+		if mesh == null:
+			continue
+		var box: AABB = mesh.get_aabb()
+		check(box.size.is_finite() and box.size.y > 0.0, "%s retains a finite silhouette" % piece)
+		if piece.begins_with("m1121_"):
+			var original: Mesh = NatureMeshes.geometry_of_scene(scene)
+			check(original != null and mesh.get_surface_count() == original.get_surface_count(), "%s preserves surface count" % piece)
+			if original != null:
+				check(box.size.is_equal_approx(original.get_aabb().size) or box.size.distance_to(original.get_aabb().size) < box.size.length() * 0.02,
+					"%s retains its placement footprint" % piece)
+				var finish := mesh.surface_get_material(0) as StandardMaterial3D
+				check(finish != null and finish.vertex_color_use_as_albedo, "%s shows the weathered surface" % piece)
+				var stone: Array = GpuReadback.arrays(mesh, 0)
+				check(stone[Mesh.ARRAY_COLOR] is PackedColorArray and (stone[Mesh.ARRAY_COLOR] as PackedColorArray).size() == (stone[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(),
+					"%s keeps a surface shade per vertex" % piece)
+		var levels: int = NatureMeshes.lod_paths_of(entry).size()
+		if levels > 0:
+			check(foliage_lod_table(mesh).size() == levels, "%s keeps the authored distance switches" % piece)
+		var count: int = 0
+		for surface: int in mesh.get_surface_count():
+			var arrays: Array = GpuReadback.arrays(mesh, surface)
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var indices: PackedInt32Array = foliage_indices_of(arrays, vertices.size())
+			count += indices.size() / 3
+			check(indices.size() > 0 and indices.size() % 3 == 0, "%s has complete triangles" % piece)
+		print("Scenery ", piece, " near ", count, " bounds ", box.size, " levels ", levels)
+
+func check_thorn_species() -> void:
+	var pool: Array = PropNames.kind_row("bush")["pieces"][0]["any"]
+	check(pool.slice(-3) == ["wild_rose", "blackthorn", "hawthorn"], "named shrubs occupy the three replacement slots")
+	check(NatureKit.entry_of("bush_flowering").get("thorn_species") == "wild_rose", "flowering bush resolves to the rose")
+	if not ResourceLoader.exists(FIELD.LEAF_ATLAS):
+		return
+	for piece: String in ["wild_rose", "blackthorn", "hawthorn", "blackberry", "bush_flowering", "raspberry", "gooseberry", "currant"]:
+		if piece in ["raspberry", "gooseberry", "currant"]:
+			check(NatureMeshes.ThornMeshes.species_of(piece) == piece and not pool.has(piece), "%s uses its own canes only where the words support it" % piece)
+		check(NatureKit.is_plant(piece), "%s is living foliage" % piece)
+		for reduced: bool in [false, true]:
+			var mesh: Mesh = NatureMeshes.mesh(piece, reduced)
+			var label := "%s %s" % [piece, "reduced" if reduced else "full"]
+			check(mesh != null and mesh.get_surface_count() == 2, "%s has canes and leaf sprays" % label)
+			if mesh == null or mesh.get_surface_count() != 2:
+				continue
+			check(mesh == NatureMeshes.mesh(piece, reduced), "%s reuses its mesh" % label)
+			var box := mesh.get_aabb()
+			check(absf(box.position.y) < 0.001 and is_equal_approx(box.size.y, NatureKit.height_of(piece)), "%s keeps its height and roots" % label)
+			if piece in NatureMeshes.ThornMeshes.FIELD_BERRIES:
+				check(is_equal_approx(box.size.x, NatureKit.width_of(piece)) and is_equal_approx(box.size.z, NatureKit.depth_of(piece)), "%s keeps its planting footprint" % label)
+			var leaves := mesh.surface_get_material(1) as StandardMaterial3D
+			check(leaves != null and bush_shader_ok(Palette.shade(leaves, Palette.COUNTRY), false), "%s draws cutout leaves" % label)
+			var whole: Array = mesh.get_meta(GpuReadback.WHOLE, [])
+			check(whole.size() == 2, "%s records levels for each surface" % label)
+			if whole.size() != 2:
+				continue
+			var counts: Array[int] = [0, 0, 0]
+			for surface: int in 2:
+				var lods: Dictionary = whole[surface]
+				var keys: Array = lods.keys()
+				keys.sort()
+				check(keys.size() == (1 if reduced else 2), "%s keeps the expected switches" % label)
+				var arrays: Array = GpuReadback.arrays(mesh, surface)
+				counts[1 if reduced else 0] += (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+				for i: int in keys.size():
+					counts[3 - keys.size() + i] += (lods[keys[i]] as PackedInt32Array).size() / 3
+			check(reduced or counts[0] > counts[1], "%s simplifies after close range" % label)
+			check(counts[1] > counts[2] and counts[1] <= 2000 and counts[2] > 0 and counts[2] <= 300, "%s fits the distance budgets %s" % [label, counts])
+			print("Shrub ", label, " ", counts, " ", box.size)
 
 func check_bushes() -> void:
 	if not NatureKit.available():
@@ -2116,7 +2461,11 @@ func check_bushes() -> void:
 		{"piece": "grass", "family": "grass", "light": true},
 		{"piece": "grass_large", "family": "grass_large", "light": true},
 		{"piece": "m1121_thicket_dense", "family": "thicket", "light": true},
+		{"piece": "urgent_forest_edge_thicket_dark", "family": "thicket", "light": true},
 		{"piece": "m1121_thicket_open", "family": "thicket", "light": true},
+		{"piece": "m1121_barrier_thorn_hedge", "family": "thicket", "light": true},
+		{"piece": "m1121_barrier_undergrowth", "family": "bush", "light": true},
+		{"piece": "m1121_barrier_bramble", "family": "bush", "light": true},
 		{"piece": "bush", "family": "bush", "light": true},
 		{"piece": "bush_small", "family": "bush"},
 		{"piece": "bush_c", "family": "bush"},
@@ -2181,6 +2530,14 @@ func check_bushes() -> void:
 		var limits: Array = budgets[family] as Array
 		var made: Mesh = NatureMeshes.from_scene(scene, entry)
 		foliage_check(made, piece, entry, source_box, bool(entry.get("reduced", false)), limits)
+		if piece in ModelGrowth.GROWTH_STEMS or piece == ModelGrowth.GROWTH_BRAMBLE:
+			var prepared := NatureMeshes.making_entry(piece)
+			var material := prepared[FIELD.MATERIAL] as StandardMaterial3D
+			check(is_equal_approx(float(prepared[FIELD.SHARE]), PlantColours.share_of(material)), "%s prepares its own leaf tint for twig compensation" % piece)
+		if piece == "urgent_forest_edge_thicket_dark":
+			check(FIELD.is_field_source(path.get_file()), "the rounded dark thicket uses shared field foliage levels")
+			check(FIELD.leaf_colour(entry).get_luminance() < FIELD.LEAF_COLOUR.get_luminance(),
+				"the rounded thicket keeps its dark leaf tone")
 		if piece == "m1121_thicket_dense":
 			dense_meshes.append(made)
 			dense_box = source_box

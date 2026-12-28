@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "warm-cave-8899826",
  "space": "space:warm-cave",
- "bundle_hash": "d8f2daf46000",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
  "summary": "A warm cave in a red-brown cliff by the river, where a hermit sits by a small fire of pine boughs. It is one room of red stone, shut off from the cold outside.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The red-stone walls of this cave"
+   "quote": "The red-stone walls of this cave",
+   "text_hash": "ed1d4bc72842"
   }
  ],
  "ways": [],

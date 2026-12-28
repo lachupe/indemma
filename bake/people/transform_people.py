@@ -52,6 +52,9 @@ def wakes(changed, tx, got):
         if room is None:
             return all_calls(got) | calls
         calls.add(room)
+    if calls:
+        fronts = folk._legend_fronts(docs_of(got))
+        calls.update(room for room, front in fronts.items() if front in calls)
     return calls
 
 
@@ -60,9 +63,13 @@ def docs_of(got):
 
 
 def compute(calls, tx, got):
-    sub = {got.by_key[k]: got.mm_rr[got.by_key[k]] for k in calls if k in got.by_key}
-    built = folk.build_people(sub, docs_of(got), keys=got.keys)
-    return {(OUTPUT, k): {"people": v, "by": built["by"][k], "id": str(got.by_key[k])} for k, v in built["people"].items()}
+    docs = docs_of(got)
+    fronts = folk._legend_fronts(docs)
+    need = set(calls) | {fronts[k] for k in calls if k in fronts}
+    sub = {got.by_key[k]: got.mm_rr[got.by_key[k]] for k in need if k in got.by_key}
+    built = folk.build_people(sub, docs, keys=got.keys)
+    return {(OUTPUT, k): {"people": v, "by": built["by"][k], "id": str(got.by_key[k])}
+            for k, v in built["people"].items() if k in calls}
 
 
 def makers(kind, key, value):

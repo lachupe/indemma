@@ -1,15 +1,13 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# FIX.580: while the character is inside an instance the land is hidden, and its bake (LandBake) bakes round the way out
-# (LandBake.way_out()), so that the land is drawn from the bake from the first frame after the exit.
+# FIX.580: while the character is inside an instance the land is hidden, and the land draws round the way out
+# (LandWayOut.way_out()), so that the land is drawn from the bake from the first frame after the exit.
 #
 #   ./run.sh --headless --script tests/land_way_out_smoke.gd
 #
 # On a small made-up map: the way out is the world's room nearest by steps through the exits, whatever the instance's
 # other ways out; a room of the world is its own way out; an instance with no way into the world has none.
-
-const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
 
 var failed: bool = false
 
@@ -32,8 +30,8 @@ func run() -> void:
 		map.layout.frames.frame_of[id] = &"cave"
 	for id: String in ["7", "8"]:
 		map.layout.frames.frame_of[id] = &"pit"
-	check_eq(LandBakeScript.way_out(map, "1"), "1", "a room of the world is its own way out")
-	check_eq(LandBakeScript.way_out(map, "3"), "1", "the way out of an instance is the nearest world room by steps (1, not 4)")
-	check_eq(LandBakeScript.way_out(map, "6"), "4", "from the instance's other end the nearer way out is the other world room")
-	check_eq(LandBakeScript.way_out(map, "7"), "", "an instance with no way into the world has no way out")
+	check_eq(LandWayOut.way_out(map, "1"), "1", "a room of the world is its own way out")
+	check_eq(LandWayOut.way_out(map, "3"), "1", "the way out of an instance is the nearest world room by steps (1, not 4)")
+	check_eq(LandWayOut.way_out(map, "6"), "4", "from the instance's other end the nearer way out is the other world room")
+	check_eq(LandWayOut.way_out(map, "7"), "", "an instance with no way into the world has no way out")
 	end_test(1 if failed else 0)

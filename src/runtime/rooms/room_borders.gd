@@ -1,6 +1,6 @@
 class_name RoomBorders
 extends RefCounted
-## The borders of a room's closed sides that are not a band (RoomBands.build_band()): the run of a bank or a hedge along a
+## The borders of a room's closed sides that are not a band: the run of a bank or a hedge along a
 ## side (build_natural_boundary()), the accents of a side the land holds (build_land_border(): rocks, a lip, cairns, a wall,
 ## a hedge, a fence, trees, reeds) and whether a side is a cliff whose face is its border (cliff_side()), a town's fence, and
 ## the tone of a bank's stones. Moved out of RoomBands as a group (R4 of docs/tasks/optimize/PLAN.md); each function takes
@@ -366,6 +366,8 @@ static func lay_border(view: MapRoomView, holder: Node3D, site: BorderSite, at: 
 	# user 2026-10-25: "Something is off in the way miniatures draw some models").
 	var carry: Basis = site.to_view.basis if site.linked else Basis.IDENTITY
 	var back: Basis = carry.inverse() * view.shape_back * carry
+	var post: Mesh = site.mesh("opening:post")
+	var timber := post.surface_get_material(0) as ShaderMaterial if post != null and post.get_surface_count() > 0 else null
 	for piece: Array in site.out:
 		var mesh: Mesh = piece[0]
 		var shade: int = piece[2]
@@ -373,7 +375,7 @@ static func lay_border(view: MapRoomView, holder: Node3D, site: BorderSite, at: 
 		place.basis = back * place.basis
 		if shade >= 0:
 			var colour: Color = view.SHADES[clampi(shade, 0, view.SHADES.size() - 1)] * (piece[3] as Color)
-			batch.add(mesh, place, view.shaded_material(mesh, WHITE_SHADE), colour, piece[4], piece[5], piece[6], piece[7], piece[8])
+			batch.add(mesh, place, timber if mesh == post and timber != null else view.shaded_material(mesh, WHITE_SHADE), colour, piece[4], piece[5], piece[6], piece[7], piece[8])
 		else:
 			batch.add(mesh, place, RoomHedges.hedge_material(view, mesh, GROWTH_SHADE), piece[3], piece[4], piece[5], piece[6], piece[7],
 				piece[8])
@@ -462,9 +464,13 @@ static func land_across(view: MapRoomView, side: int) -> bool:
 	if catalogue == null:
 		return false
 	var water: Array[String] = Vocab.terrain("water_and_under")
+	var facing: String = BakedRooms.opposite(Grid.SIDES[side])
 	for other: Variant in rooms_across(view, side, catalogue):
-		if not BakedRooms.word(catalogue, str(other), "floor_terrain") in water:
-			return true
+		if BakedRooms.word(catalogue, str(other), "floor_terrain") in water:
+			continue
+		if facing in BakedRooms.record(catalogue, str(other), "waterfront").get("water_sides", []):
+			continue
+		return true
 	return false
 
 ## Whether no room is across side `side` of `view`: the rim rule then reads the whole cell across (RIM_ACROSS_FREE).

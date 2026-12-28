@@ -120,7 +120,7 @@ static func hang_screen_leaves(view: MapRoomView, holder: Node3D, turn: Transfor
 		WayLid.hang_leaf(view, leaf, turn, Vector3.DOWN if i == 0 else Vector3.UP, Vector3(jamb, ground, 0.0), Vector3.ONE,
 			Transform3D.IDENTITY, WayGrowthLook.PART)
 
-## The band's two shades on this edge (RoomBands.build_band()): the doorway is of the same growth.
+## The band's two shades on this edge: the doorway is of the same growth.
 static func band_shades(view: MapRoomView, side: int) -> Array[int]:
 	var looks := RandomNumberGenerator.new()
 	looks.seed = (view.edge_key(side) + ":hedge:band:looks").hash()

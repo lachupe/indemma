@@ -1,7 +1,18 @@
 {
  "name": "mapedit-20261221-hills",
  "who": "the user, 2026-11-25 and 2026-12-05 (MAPEDIT.1202, 1364)",
- "rooms": [],
+ "rooms": [
+  {
+   "room": "map:4602",
+   "frame": "",
+   "fields": {
+    "door_looks": {
+     "north": "rockdoor"
+    }
+   },
+   "evidence": "MAPEDIT.1364 (the user, 2026-12-05, of In Front of a Big Cliff 4602: \"Yes, 4602 it was. Stupid room, but actually specifies that you stand in front of a cliff!\" and \"And our map has no cliff :(\"): the hidden way north is a door in the cliff's rock, not a thicket. Undo: drop this line"
+  }
+ ],
  "watch": [
   17771,
   17770,

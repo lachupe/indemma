@@ -34,7 +34,8 @@ from collections import Counter, defaultdict
 from bake.surface import desolation
 from bake.land import landform_field
 from bake.coarse_plan.ridge_raise import RAISE
-from bake.coarse_plan.plan_world import DROP_CLOSES, SIDES, WET_TERRAINS, WORDS, apart, both_say_hedge, chains_of, load_world, plate_half, read_edges, segments, side_sentences
+from bake.coarse_plan.plan_world import DROP_CLOSES, SIDES, WET_TERRAINS, WORDS, apart, both_say_hedge, chains_of, load_world, plate_half, read_edges, segments
+from bake.inputs.side_words import side_sentences
 from bake.shared import call_cache
 
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
@@ -500,6 +501,7 @@ def plan(world, edges):
         bodies.append(body)
         if kind in LAND_BODIES:
             ridges.extend(land_records(world, kind, cid, served, behind))
+    join_crests(ridges, world["rooms"])
     masses = band_cells(world) if world["filler"] else []
     masses = merge_masses(masses, mass_cells(world, bodies, chains, segs))
     return {"bodies": bodies, "chains": rows, "coarse": coarse, "handed": handed, "ridges": ridges, "masses": masses,
@@ -556,8 +558,8 @@ def rooms_near(world, me, reach):
 
 def clear_of(world, rid, cells, skirt=SKIRT, own=()):
     """What a coarse strip from room `rid` keeps clear (cell offsets from the room, y north): `avoid` rects (x0, y0, x1, y1) -- every mapped room of the same
-    storey within the strip's reach with its plate and SKIRT, and the gap of every exit side (EXIT_GAP wide, EXIT_GAP_DEEP out from the room's middle) --
-    and `caps` (dx, dy, floor): the rooms near which the crest stands at most RAISE[1] over their floor."""
+    storey within the strip's reach with its plate and SKIRT, and the gap of every exit side whose next cell holds no mapped room of that storey
+    (EXIT_GAP wide, EXIT_GAP_DEEP out from the room's middle) -- and `caps` (dx, dy, floor): the rooms near which the crest stands at most RAISE[1] over their floor."""
     rooms = world["rooms"]
     me = rooms[rid]
     reach = cells + 2.0 + EXIT_GAP_DEEP
@@ -572,16 +574,19 @@ def clear_of(world, rid, cells, skirt=SKIRT, own=()):
         if o.get("floor") is not None:
             caps.append((dx, dy, round(float(o["floor"]), 2)))
         for side, (sx, sy) in SIDES.items():
-            if (oid, side) in world.get("exits", ()):
-                w = EXIT_GAP / 2.0
-                far = EXIT_GAP_DEEP
-                x0, x1 = (dx - far, dx) if sx < 0 else (dx, dx + far) if sx > 0 else (dx - w, dx + w)
-                y0, y1 = (dy - far, dy) if sy < 0 else (dy, dy + far) if sy > 0 else (dy - w, dy + w)
-                if sx:
-                    y0, y1 = dy - w, dy + w
-                if sy:
-                    x0, x1 = dx - w, dx + w
-                avoid.append((x0, y0, x1, y1))
+            if (oid, side) not in world.get("exits", ()):
+                continue
+            if any(rooms[n]["z"] == o["z"] for n in world["at_cell"].get((o["x"] + sx, o["y"] + sy), ())):
+                continue
+            w = EXIT_GAP / 2.0
+            far = EXIT_GAP_DEEP
+            x0, x1 = (dx - far, dx) if sx < 0 else (dx, dx + far) if sx > 0 else (dx - w, dx + w)
+            y0, y1 = (dy - far, dy) if sy < 0 else (dy, dy + far) if sy > 0 else (dy - w, dy + w)
+            if sx:
+                y0, y1 = dy - w, dy + w
+            if sy:
+                x0, x1 = dx - w, dx + w
+            avoid.append((x0, y0, x1, y1))
     return avoid, caps
 
 
@@ -634,6 +639,29 @@ def land_records(world, kind, cid, served, behind):
             rec["avoid"][rid], rec["caps"][rid] = clear_of(world, rid, rec["cells"], SKIRT if mapped else TOE_SKIRT, fronts)
         out.append(rec)
     return out
+
+
+def join_crests(ridges, rooms):
+    """Unmapped land body strips share the crest where they meet: `across` {room: [crest of the strip a cell to the right of the way across, crest of the one
+    to the left]} (the strip's own crest where none stands there). The strip next door is the one beside it, or else one cell along either way (a bend)."""
+    held = {}
+    for rec in ridges:
+        if "lengths" in rec:
+            for rid, crest in rec["crests"].items():
+                held[(rec["toward"], rooms[rid]["x"], rooms[rid]["y"], rooms[rid]["z"])] = crest
+    for rec in ridges:
+        if "lengths" not in rec:
+            continue
+        ex, ny = round(math.cos(math.radians(rec["toward"]))), round(math.sin(math.radians(rec["toward"])))
+        rec["across"] = {}
+        for rid, own in rec["crests"].items():
+            r = rooms[rid]
+            sides = []
+            for sx, sy in ((ny, -ex), (-ny, ex)):
+                near = [held.get((rec["toward"], r["x"] + sx + ex * a, r["y"] + sy + ny * a, r["z"])) for a in (0, 1, -1)]
+                sides.append(next((c for c in near if c is not None), own))
+            rec["across"][rid] = sides
+    return ridges
 
 
 def band_cells(world):
@@ -789,11 +817,11 @@ def extras(map_path, edges_table, floors, overlays_dir, out_dir):
     face off the world's land (bake/inputs/spaces.py land_floors(), by the table's own `frames`) keeps no mark (the side passes leave it to its frame),
     while the bodies and ridges stay planned on all of `floors`: a room of an instance still holds the land at its cell (avoid, caps), as before
     the fix (pits verify)."""
-    import copy
     from bake.inputs.spaces import land_floors
-    table = copy.deepcopy(edges_table() if callable(edges_table) else edges_table)
-    world = load_world(map_path, floors, overlays_dir, table.get("world"), *landform_field.hill_and_dry(out_dir))
     from bake.sockets import gem_fronts
+    given = edges_table() if callable(edges_table) else edges_table
+    table = dict(given, edges=gem_fronts.own(given["edges"]))
+    world = load_world(map_path, floors, overlays_dir, table.get("world"), *landform_field.hill_and_dry(out_dir))
     gem_fronts.apply(table["edges"], gem_fronts.hand_fronts(map_path))
     result = plan(world, table["edges"])
     apply_marks(table["edges"], result)
@@ -801,7 +829,7 @@ def extras(map_path, edges_table, floors, overlays_dir, out_dir):
     unmark_walls_without_city(table["edges"], world["rooms"])
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "masses.json"), "w", encoding="utf-8") as handle:
-        json.dump({"schema": 1, "columns": MASS_COLUMNS, "cells": result["masses"]}, handle, separators=(",", ":"))
+        handle.write(json.dumps({"schema": 1, "columns": MASS_COLUMNS, "cells": result["masses"]}, separators=(",", ":")))
     write_marked(table, os.path.join(out_dir, "edges.json.gz"))
     return result["ridges"], report_text(result, table["edges"])
 
@@ -886,8 +914,7 @@ def main(argv=None):
             handle.write(text)
     if args.masses:
         with open(args.masses, "w", encoding="utf-8") as handle:
-            json.dump({"schema": 1, "columns": MASS_COLUMNS, "cells": result["masses"]}, handle,
-                      separators=(",", ":"))
+            handle.write(json.dumps({"schema": 1, "columns": MASS_COLUMNS, "cells": result["masses"]}, separators=(",", ":")))
     return 0
 
 
@@ -895,7 +922,6 @@ def coarse_plan(map_path, edges_table, floors, overlays_dir, out_dir, edges_dige
     """extras() (world_bake.fine_field_stage), kept: masses.json and the marked edges.json.gz written into `out_dir`, (ridge
     records, report) returned."""
     return call_cache.kept("coarse_bodies", [floors, edges_digest],
-                           [map_path] + call_cache.files_under(overlays_dir) + landform_field.land_files(out_dir),
                            [os.path.join(out_dir, "masses.json"), os.path.join(out_dir, "edges.json.gz")],
                            lambda: extras(map_path, edges_table, floors, overlays_dir, out_dir),
                            call_cache.roots(map_path=map_path, overlays_dir=overlays_dir, out_dir=out_dir))

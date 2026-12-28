@@ -13,8 +13,7 @@ static func build(view: MapRoomView, well: Node3D, stairs: Node3D, direction: St
 
 static func build_ground(view: MapRoomView, well: Node3D, direction: String, anchor: Dictionary) -> Vector3:
 	var catalogue: MapCatalogue = view.room_build.catalogue
-	well.position = Vector3.ZERO
-	well.rotation.y = 0.0
+	well.transform = Transform3D.IDENTITY
 	if bool(anchor.get("drawn_here", false)):
 		var planned: Dictionary = anchor["ground_way"]
 		var points: PackedVector3Array = WayShape.local_profile(catalogue.layout, view.id, planned)

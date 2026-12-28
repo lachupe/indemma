@@ -38,7 +38,6 @@ CHECK_COPIES = {
     "inventory_operations_smoke.gd": "counts failures",
     "inventory_visual_smoke.gd": "counts failures",
     "local_spaces_base.gd": "family base (local_spaces_smoke, local_spaces_synthetic_smoke)",
-    "reach_preload_smoke.gd": "warns instead of failing",
     "rectangles_smoke.gd": "limits the errors it prints",
     "relax_smoke.gd": "prints a slice of the message",
     "session_live_smoke.gd": "ends the test at the first failure",
@@ -53,7 +52,7 @@ SETTLE_COPIES = {
     "ground_jobs_stress_smoke.gd": "waits for the horizon and the window",
     "ground_model_smoke.gd": "family base; settles the window now",
 }
-MAX_CHECK = 27
+MAX_CHECK = 26
 MAX_SETTLE = 3
 
 

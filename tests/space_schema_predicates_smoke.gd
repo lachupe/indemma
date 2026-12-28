@@ -4,11 +4,11 @@ extends "res://tests/test_support.gd"
 
 const TABLE: Array = [
 	[{}, false, false, false, false, "an empty line"],
-	[{"state": "rejected"}, true, false, false, false, "turned down"],
+	[{"state": "rejected"}, true, true, false, false, "turned down"],
 	[{"state": "accepted"}, false, false, false, false, "taken back"],
 	[{"rooms": ["1"]}, false, true, true, true, "a hand's own space"],
 	[{"rooms": ["1"], "state": "rejected"}, true, true, true, false, "turned down, with rooms"],
-	[{"add": ["1"]}, false, true, false, false, "adds to the rules' rooms"],
+	[{"add": ["1"]}, false, false, false, false, "adds to the rules' rooms"],
 	[{"remove": ["1"]}, false, true, false, false, "takes from the rules' rooms"],
 	[{"rule": "tower"}, false, false, true, false, "names a rule"],
 	[{"rule": "tower", "rooms": ["1"]}, false, true, true, true, "a rule and rooms"],
@@ -19,14 +19,14 @@ func run() -> void:
 	for row: Array in TABLE:
 		var entry: Dictionary = row[0]
 		check_eq(SpaceIds.is_rejected(entry), row[1], "is_rejected: %s" % row[5])
-		check_eq(SpaceIds.names_members(entry), row[2], "names_members: %s" % row[5])
+		check_eq(SpaceIds.holds_apart(entry), row[2], "holds_apart: %s" % row[5])
 		check_eq(SpaceSchema.hand_picks_rooms(entry), row[3], "hand_picks_rooms: %s" % row[5])
 		check_eq(SpaceIds.hand_owned(entry, "a", {"x": 1}), row[4], "hand_owned: %s" % row[5])
 	check(SpaceIds.hand_owned({"rooms": ["1"]}, "a", {"x": 1}) and not SpaceIds.hand_owned({"rooms": ["1"]}, "x", {"x": 1}),
 		"hand_owned: found.json holding the id takes the space from the hand")
 	check(SpaceIds.hand_owned({"rooms": ["1"]}, "a", null), "hand_owned: no found.json spaces holds nothing")
 	for odd: Variant in [null, "rejected", 3, [], {"state": 4}]:
-		check(not SpaceIds.is_rejected(odd) and not SpaceIds.names_members(odd) and not SpaceSchema.hand_picks_rooms(odd)
+		check(not SpaceIds.is_rejected(odd) and not SpaceIds.holds_apart(odd) and not SpaceSchema.hand_picks_rooms(odd)
 			and not SpaceIds.hand_owned(odd, "a", {}), "a value that is no entry says nothing: %s" % [odd])
 	check_displays()
 	check_literals()

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "cafe-francais-8c1dde990f71",
  "space": "space:cafe-francais",
- "bundle_hash": "a9905b8da61c",
  "reader": "antti-s-summer-cottage-near-warrens-874222's rows for General and Bear Market (claude-opus-5-5, 2026-10-08) and the four rooms' stored single-room readings, assembled by hand (FIX.198), no new reading",
  "read_on": "2026-10-15",
  "summary": "The Cafe Francais house of MUME's out-of-character board quarter: a smoky French cafe with a changes hall off it, two roleplaying board halls of the Nexus, the General board room over them and the Bear Market cellar under it. Its rooms are reached from the boards round them and from the cafe's terrace.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Cette piece est sombre et enfumee"
+   "quote": "Cette piece est sombre et enfumee",
+   "text_hash": "a42a6b26a31f"
   },
   {
    "key": "mume:6508520",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "guess",
-   "quote": ""
+   "quote": "",
+   "text_hash": "26671040055b"
   },
   {
    "key": "mume:15083838",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "guess",
-   "quote": ""
+   "quote": "",
+   "text_hash": "35501eda74bc"
   },
   {
    "key": "mume:14495930",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "A huge hall stretches away into the distance"
+   "quote": "A huge hall stretches away into the distance",
+   "text_hash": "af071ddfbfe5"
   },
   {
    "key": "mume:10573358",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "You can also go up from here"
+   "quote": "You can also go up from here",
+   "text_hash": "f90bbec6e1e9"
   },
   {
    "key": "mume:1705982",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "A huge hall stretches away into the distance"
+   "quote": "A huge hall stretches away into the distance",
+   "text_hash": "ac5bffa93435"
   }
  ],
  "ways": [

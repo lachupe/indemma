@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "the-brockenbores-4013152",
  "space": "space:the-brockenbores",
- "bundle_hash": "7c1cff2e1970",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "The Brockenbores: old, tiny tunnels with smooth mud walls in the hills of Scary, entered by a hole barely big enough for a hobbit in the hillside north of a small field. The tunnels twist east and west into dead ends; on the east side the ground slopes up to a dead end with a hidden way up into a pit at a spring, and in the north-west the walls part into a small cave holding dust-covered chests.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "the old Brockenbores"
+   "quote": "the old Brockenbores",
+   "text_hash": "af184b9832b5"
   },
   {
    "key": "mume:4412652",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "the smooth mud walls seem to edge"
+   "quote": "the smooth mud walls seem to edge",
+   "text_hash": "bfc608d9fc21"
   },
   {
    "key": "mume:16025966",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "the smooth mud walls seem to edge"
+   "quote": "the smooth mud walls seem to edge",
+   "text_hash": "b8e14305b5cc"
   },
   {
    "key": "mume:7144627",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "The tunnel seems to be slightly wider"
+   "quote": "The tunnel seems to be slightly wider",
+   "text_hash": "e97c781c5096"
   },
   {
    "key": "mume:5696548",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "You appear to have come to a dead end."
+   "quote": "You appear to have come to a dead end.",
+   "text_hash": "73b2fa028d8b"
   },
   {
    "key": "mume:814697",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "the smooth mud walls seem to edge"
+   "quote": "the smooth mud walls seem to edge",
+   "text_hash": "b8e14305b5cc"
   },
   {
    "key": "mume:14980821",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "cold stone walls seems to close in"
+   "quote": "cold stone walls seems to close in",
+   "text_hash": "c622dc335bbe"
   },
   {
    "key": "mume:8401868",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "unbroken mud walls seem to mock you"
+   "quote": "unbroken mud walls seem to mock you",
+   "text_hash": "23bb10cba915"
   },
   {
    "key": "mume:10692221",
@@ -87,7 +94,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "the smooth mud walls seem to edge"
+   "quote": "the smooth mud walls seem to edge",
+   "text_hash": "aa5ef266907b"
   },
   {
    "key": "mume:14788361",
@@ -96,7 +104,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "the smooth mud walls seem to edge"
+   "quote": "the smooth mud walls seem to edge",
+   "text_hash": "9fd3beed98eb"
   },
   {
    "key": "mume:16420495",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "some kind of small cave with"
+   "quote": "some kind of small cave with",
+   "text_hash": "4fa9caa73093"
   }
  ],
  "ways": [

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "troll-lair-12000694",
  "space": "space:troll-lair",
- "bundle_hash": "ed8ee70abb65",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
  "summary": "A troll lair behind a huge boulder in the west side of a gloomy valley: a dark earth-floored cave with a huge table and heaps of broken bones where trolls are bred, and behind it the dirty end of the cave with a shelf of corpses for a larder.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "is roaming the cave"
+   "quote": "is roaming the cave",
+   "text_hash": "bacd132bb21f"
   },
   {
    "key": "mume:3425248",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the end of this dirty cave"
+   "quote": "the end of this dirty cave",
+   "text_hash": "6e53c0b59237"
   }
  ],
  "ways": [],

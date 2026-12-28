@@ -70,6 +70,7 @@ class SessionContext extends RefCounted:
 	var host_set_last_position: Callable
 	var host_set_remote_echo: Callable
 	var host_mmapper_url: Callable
+	var host_mmapper_fixed: Callable
 	var host_choose_link: Callable
 	var host_connection_settings: Callable
 	var host_set_connection_settings: Callable
@@ -148,6 +149,9 @@ class SessionContext extends RefCounted:
 
 	func mmapper_url() -> String:
 		return str(host_mmapper_url.call()) if host_mmapper_url.is_valid() else MumeLink.DEFAULT_URL
+
+	func mmapper_fixed() -> bool:
+		return host_mmapper_fixed.call() if host_mmapper_fixed.is_valid() else false
 
 	func connection_settings() -> Dictionary:
 		return host_connection_settings.call() if host_connection_settings.is_valid() else {}
@@ -300,6 +304,7 @@ class UiContext extends RefCounted:
 	var host_account_screen: Callable
 	var host_viewport: Callable
 	var host_add_node: Callable
+	var host_refresh_marks: Callable
 	var host_refresh_present: Callable
 	var host_show_away: Callable
 	var host_set_login_dialog: Callable
@@ -320,9 +325,36 @@ class UiContext extends RefCounted:
 	func notice() -> String:
 		return status.text
 
+	var _present_holds: int = 0
+	var _present_due: bool = false
+	var _marks_due: bool = false
+
+	func hold_present() -> void:
+		_present_holds += 1
+
+	func release_present() -> void:
+		_present_holds -= 1
+		if _present_holds == 0:
+			settle_present()
+
 	func refresh_present() -> void:
-		if host_refresh_present.is_valid():
-			host_refresh_present.call()
+		_present_due = true
+		if _present_holds == 0:
+			settle_present()
+
+	func refresh_sightings() -> void:
+		_marks_due = true
+		refresh_present()
+
+	func settle_present() -> void:
+		if _marks_due:
+			_marks_due = false
+			if host_refresh_marks.is_valid():
+				host_refresh_marks.call()
+		if _present_due:
+			_present_due = false
+			if host_refresh_present.is_valid():
+				host_refresh_present.call()
 
 	func show_away() -> void:
 		if host_show_away.is_valid():
@@ -425,6 +457,9 @@ class Commands extends RefCounted:
 
 	func run_through(runner: Callable) -> void:
 		_run = runner
+
+	func send_through(sender: Callable) -> void:
+		_send_to_mume = sender
 
 	func run(command: String) -> void:
 		if _run.is_valid():

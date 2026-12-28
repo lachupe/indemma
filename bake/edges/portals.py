@@ -7,7 +7,7 @@ from bake.shared import vocab
 from bake.edges import accents, doors, portal_look
 from bake.room_rules.room_facts import presentation as p, sky, words
 from bake.room_rules.room_facts.catalogue import SIDES
-from bake.room_rules.side_records import boundary, door_models
+from bake.room_rules.side_records import boundary, door_models, geometry
 
 UNPLACED_TERRAIN = "FIELD"
 MOUTH_HIGH_TERRAINS = ("HILLS", "MOUNTAINS")
@@ -29,8 +29,21 @@ def site_type(row, key):
     return ""
 
 
+def drawn_otherwise(edge):
+    """Whether the way of `edge` is drawn by something of its own: its door's leaf, its doorway piece, or a side's named accent. Pure."""
+    prop = edge.get("doorway_prop") or {}
+    return bool(edge.get("door")) or bool(prop and not prop.get("dropped", False)) \
+        or any((edge.get(side) or {}).get("accent") for side in ("closure_a", "closure_b"))
+
+
 def unmodelled(edge):
-    return bool(edge["portal"]) and str(edge["portal"].get("look", "")) == "none" and edge["passage"] != "vertical"
+    """Whether the way of `edge` into a place is an ordinary way: no model stands at it (the look "none") and nothing is drawn for it as a way
+    in. "none" says no model, not nothing outside: a cave's way draws its mouth without one (fact wayin.drawn), unless something of its own
+    draws the way. Pure."""
+    portal = edge.get("portal") or {}
+    if str(portal.get("look", "")) != "none" or edge.get("passage") == "vertical":
+        return False
+    return str(portal.get("icon", "")) != "cave" or drawn_otherwise(edge)
 
 
 def in_wall_course(doorway):
@@ -73,6 +86,25 @@ def faces_of(edge, paired):
     return (("a", edge["a"], edge["dir_a"]), ("b", edge["b"], edge["dir_b"])) if paired else (("a", edge["a"], edge["dir_a"]),)
 
 
+HILL_PATH_WIDTH = 4.0
+HILL_FRONT_LEAST = 6.0
+
+
+def hill_flank(layout, rid, far, direction):
+    side = SIDES.index(direction)
+    rect = geometry.piece_rect(layout, rid)
+    low, high = geometry.overlap_along(rect, geometry.piece_rect(layout, far), side)
+    length = float(geometry.GRID_SIZE)
+    if float(high - low) * length < HILL_PATH_WIDTH + 2.0 * HILL_FRONT_LEAST:
+        return None
+    start, end = geometry.side_span(rect, side)
+    middle = (float(low) + float(high)) * 0.5 - float(start)
+    half = HILL_PATH_WIDTH * 0.5 / length
+    if direction in ("north", "west"):
+        return [0.0, (middle - half) / float(end - start)]
+    return [(middle + half) / float(end - start), 1.0]
+
+
 class Portals:
     def __init__(self, step):
         self.step = step
@@ -86,6 +118,10 @@ class Portals:
                     entry.update((key, str(found.get(key, ""))) for key in ROW_KEYS)
                     if "hand_front" in found:
                         entry["hand_front"] = dict(found["hand_front"])
+                    if "hill_across" in found:
+                        flank = hill_flank(self.step.layout, rid, found["hill_across"], direction)
+                        if flank:
+                            entry["hill_flank"] = flank
                     entries.append(entry)
         if not entries:
             return {}
@@ -153,6 +189,7 @@ class Portals:
         rid, direction = self.face(edge, entry)
         space = str(entry.get("space", ""))
         entered = self.entered(rid, direction, space)
+        at = self.entered_at(rid, direction, space)
         front = entered.get("front", {})
         outside, inside = str(front.get("room", "")), str(front.get("to", ""))
         front_way = outside == rid and str(front.get("dir", "")) == direction
@@ -166,7 +203,7 @@ class Portals:
                 door = True
                 named = named or doors.door_name(step, face, way)
         into = inside if front_way else (edge["b"] if rid == edge["a"] else edge["a"])
-        told = self.of_entered(rid, self.entered_at(rid, direction, space))
+        told = self.of_entered(rid, at)
         way_out = outside if front_way else rid
         side_out = SIDES.index(str(front.get("dir", ""))) if str(front.get("dir", "")) in SIDES else -1
         facts = {"icon": icon, "kind": kind, "dark": bool(entered.get("dark", False)), "name": str(entered.get("name", "")),
@@ -182,6 +219,7 @@ class Portals:
             if not (facts["hand_icon"] or entered.get("has_model") or entry.get("by") == "hand"):
                 row = step.instance_readings.get(space, {})
                 facts["instance_look"] = door_models.INSTANCE_LOOKS.get(site_type(row, edge["key"]), "")
+        facts["inside"] = at >= 0 and bool(layout.portals(rid)[at].get("inside", False))
         facts.update(self.mouth_facts(rid, direction, inside if front_way else into))
         facts.update({"hand": portal_look.hand_mouth(space, rid, direction), "seed": str(entered.get("seed", space)),
                       "storeys": int(entered.get("storeys", 0)), "look": str(entry.get("look", "")), "by": str(entry.get("by", "")),
@@ -248,6 +286,8 @@ class Portals:
         rid, direction = self.face(edge, portal)
         if portal_look.course_gate(portal, str(self.entered(rid, direction, str(portal.get("space", ""))).get("kind", "")), leaf):
             portal["piece"] = portal_look.PIECE_COURSE
+        elif portal_look.fence_gate(portal, str(self.entered(rid, direction, str(portal.get("space", ""))).get("kind", "")), leaf):
+            portal["gated"] = True
         for entry in portal.get("spaces", ()):
             own = portal.get("by_space", {}).get(str(entry["space"]))
             rid, direction = self.face(edge, entry)

@@ -9,6 +9,7 @@ from bake.room_rules.side_records.geometry import line_hash
 from bake.shared import vec32 as v32
 from bake.layout_py.godot_values import Rect2, Vector2, Vector3, Vector3i
 from bake.shared import grid
+from bake.shared import hand_values
 
 
 def delving(record):
@@ -230,10 +231,8 @@ def adjacent(layout, origin, target, side):
 
 def hand_scale(layout, rid):
     entry = layout.places.hand.get(rid)
-    scale = entry.get("scale") if isinstance(entry, dict) else None
-    if isinstance(scale, (int, float)) and not isinstance(scale, bool) and 0.0 < float(scale) <= 1.0:
-        return float(scale)
-    return math.nan
+    scale = hand_values.seat_scale(entry.get("scale")) if isinstance(entry, dict) else None
+    return math.nan if scale is None else scale
 
 
 def relief_scale(layout, rid):
@@ -336,7 +335,7 @@ def stands_at(layout, frame, level, at, except_, masses):
     cell = Vector3i(math.floor(at[0] / grid.CELL_UNITS + 0.5), math.floor(-at[2] / grid.CELL_UNITS + 0.5), level)
     point = v32.v2(at[0] / grid.CELL_UNITS, -at[2] / grid.CELL_UNITS)
     for room in map_layout.rooms_at(layout, frame, cell):
-        if str(room) not in except_ and not map_layout.deathtrap(layout, str(room)) \
+        if str(room) not in except_ and not map_layout.undrawn(layout, str(room)) \
                 and v32.has_point(v32.grow(rect_in(layout, str(room), frame), FRONT_CLEAR), point):
             return True
     if cell in masses:

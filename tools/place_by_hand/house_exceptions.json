@@ -1,5 +1,5 @@
 {
- "about": "FEAT.271: the only buildings that may keep kit walls on open land, each with its reason (tests/test_house_walls.py). Keep it short.",
+ "about": "FEAT.271: the only buildings that may keep kit walls on open land, each with its reason (tests/test_house_walls.py). Keep it short. `kit_ways`: the only ways of the open land that stand in a whole kit wall with the kit's gate, each with the user's words (side_kits.named_ways(), ADR 0135, tests/test_open_world_kits.py).",
  "rooms": {
   "116627": "Elven Village, a legend home of 30 rooms: no owned model (building:temple-elven requested, docs/model-requests.md)",
   "19814": "legend home in rock under a hill: its words name no house",
@@ -11,5 +11,17 @@
   "114940": "a legend home on a town's street: stays as it is",
   "119747": "a legend home on a town's street: stays as it is",
   "105039": "a legend home entered from the water: no ground for a house"
+ },
+ "kit_ways": {
+  "1685:north|1686:south": {
+   "kit": "havens_wall",
+   "why": "The archway of this way stands in the elven wall of its place with the elven gate, not in a course of town wall pieces: Crab Lane in the Grey Havens, 'an open space lies north through a small arch'; Back Yard 'A low archway leads out to the street to the south'",
+   "words": "They should be elven. Send to house kit anyways. He is reworking the city (24 Dec 2026, FIX.534)"
+  },
+  "8050:north|105212:south": {
+   "kit": "rivendell_wall",
+   "why": "The archway of this way stands in the elven wall of its place with the elven gate, not in a course of town wall pieces: Stairway in Rivendell, 'A white, graceful archway leads towards another section of the Last Homely Home in the north'; Graceful Archway 'The sides of the archway are decorated with white, fine carvings of flowers and leaves'",
+   "words": "They should be elven. Send to house kit anyways. He is reworking the city (24 Dec 2026, FIX.534)"
+  }
  }
 }

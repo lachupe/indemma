@@ -2,7 +2,6 @@
 extends "res://tests/test_support.gd"
 
 const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
-const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
 
 var failed: bool = false
 
@@ -84,7 +83,7 @@ func check_one_land_per_word() -> void:
 			for land: Variant in [null, "map", "natural"]:
 				ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, keys[0]], atmosphere)
 				ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, keys[1]], land)
-				var drawn: String = LandBakeScript.variant("LAND_SAMPLED", GraphicsSettings.effective_land_light() == "natural").resource_path
+				var drawn: String = LandShaders.variant(GraphicsSettings.effective_land_light() == "natural").resource_path
 				var expected: Array[String] = []
 				if device or not bool(lands[drawn].get("device", false)):
 					expected.append(ids([kind(drawn)])[0])

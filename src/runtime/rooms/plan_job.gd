@@ -1,6 +1,6 @@
 class_name PlanJob
 extends RefCounted
-## One piece of a room's build that may be left to a worker thread (ARCH.15, FEAT.132): a band's body (BandSite), a land border's
+## One piece of a room's build that may be left to a worker thread (ARCH.15, FEAT.132): a land border's
 ## pieces (BorderSite), the shaped floor's arrays (FloorJob), the soil skirt's edge (SkirtJob). What builds the room hands its job to
 ## RoomPlans.plan(), which alone decides now or later and alone holds the lane (godot#124010, RoomPlans' header):
 ##
@@ -34,11 +34,6 @@ func on_worker() -> bool:
 ## Whether its compute() runs with RoomPlans' lane held.
 func laned() -> bool:
 	return true
-
-## The C++ body, where the job has one and it is on (`native`, BandBodies): run without the lane; whether it made the job. `main`:
-## on the main thread, where a job the C++ could not make whole is made again by GDScript's at once.
-func native_body(_native: Object, _main: bool) -> bool:
-	return false
 
 func prepare(_kit: Dictionary) -> void:
 	pass

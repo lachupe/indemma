@@ -21,6 +21,7 @@ class Table:
 	var bound: int = KEPT
 
 
+var digest: String = ""
 var path: String = ""
 var error: String = ""
 var _head: Dictionary = {}
@@ -38,19 +39,20 @@ static func open(file_path: String, writer: String = "") -> WorldRows:
 	return null
 
 
-static func read(file_path: String, writer: String = "") -> WorldRows:
+static func read(file_path: String, writer: String = "", fingerprint: bool = false) -> WorldRows:
 	var made := WorldRows.new()
 	made.path = file_path
-	made.error = made.take_file(writer)
+	made.error = made.take_file(writer, fingerprint)
 	return made
 
 
-func take_file(writer: String = "") -> String:
+func take_file(writer: String = "", fingerprint: bool = false) -> String:
 	if writer.is_empty():
 		writer = "the bake's export writes it (python3 -m bake.shared.game_rows twin --all %s)" % path.get_base_dir()
 	if not FileAccess.file_exists(path):
 		return "WorldRows: no row file %s: %s" % [path, writer]
-	var file: CompressedFile = CompressedFile.read(path)
+	var file: CompressedFile = CompressedFile.read(path, fingerprint)
+	digest = file.digest
 	if not file.error.is_empty():
 		return "WorldRows: %s %s" % [path, file.error]
 	var got: Variant = file.value
@@ -107,6 +109,11 @@ func defaults(name: String) -> Dictionary:
 
 func has_table(table: String) -> bool:
 	return _tables.has(table)
+
+
+func knows(table: String, field: String) -> bool:
+	var held: Table = _tables.get(table)
+	return held != null and held.defaults.has(field)
 
 
 func has(table: String, key: String) -> bool:

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "in-a-low-roofed-cave-10551016",
  "space": "space:in-a-low-roofed-cave",
- "bundle_hash": "32b2be02d8e0",
  "reader": "claude-opus-5-5, a cloud session, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A low natural cave entered from a scree-filled moraine hollow through a hidden rockslide door, running east through three low-roofed chambers where water seeps through cracked rock and pools on a slightly sloped floor. In its eastern end a rockfall has punched a round hole through the roof over a pile of boulders, and climbing up through it brings the walker out into a small secluded meadow in a basin ringed by cliffs and peaks.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the walls and roof describe a low"
+   "quote": "the walls and roof describe a low",
+   "text_hash": "6d8f43d910f7"
   },
   {
    "key": "mm:16257",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The roof, however, remains fairly low"
+   "quote": "The roof, however, remains fairly low",
+   "text_hash": "5ed971f1eb7a"
   },
   {
    "key": "mm:16258",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A wide, round hole punctures the low roof"
+   "quote": "A wide, round hole punctures the low roof",
+   "text_hash": "60adb4087934"
   },
   {
    "key": "mm:16259",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "Ringed about by steep cliffs and mountain peaks"
+   "quote": "Ringed about by steep cliffs and mountain peaks",
+   "text_hash": "f8433eb3f7ac"
   }
  ],
  "ways": [

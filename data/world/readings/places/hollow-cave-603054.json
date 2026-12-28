@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "hollow-cave-603054",
  "space": "space:hollow-cave",
- "bundle_hash": "01ceaccafbd5",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "An ancient hall of huge stone blocks, made by people long ago, entered through a door in a stone wall at the foot of the Cliffs; it is dry, warm and high-roofed, with a crack far up its eastern wall letting in air. From its floor a walker climbs down through a damp hole into a natural, dark cavebear den, whose only exit is that hole high up on its wall.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "It's a long way up to the roof."
+   "quote": "It's a long way up to the roof.",
+   "text_hash": "8d7bd1bb1458"
   },
   {
    "key": "mume:10579901",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "This warm cave is large and dry"
+   "quote": "This warm cave is large and dry",
+   "text_hash": "43827f12b55e"
   }
  ],
  "ways": [

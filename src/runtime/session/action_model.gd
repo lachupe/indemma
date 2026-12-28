@@ -188,6 +188,22 @@ var _rows_of: Dictionary = {}
 
 # -- Loading ---------------------------------------------------------------------------------------------------
 
+func forget() -> void:
+	for entry: Dictionary in _armed.duplicate():
+		disarm(str(entry["key"]), "session")
+	_active.clear()
+	_refusals.clear()
+	_pressed.clear()
+	_paused.clear()
+	_last_press = {}
+	_counted = {}
+	_last_walk = {}
+	_noride.clear()
+	last_notice = {}
+	_answers.clear()
+	update(ActionFacts.new())
+
+
 ## Reads the rules file; false, with nothing loaded, when it cannot be read.
 func load_rules(path: String = RULES_PATH) -> bool:
 	var parsed: Variant = JsonFile.read(path)
@@ -642,6 +658,12 @@ func line_sent(line: String) -> String:
 	last_notice = found
 	noticed.emit(StringName("move." + direction), found)
 	return WALK_WARNING
+
+func external_command(line: String) -> void:
+	_last_press = {}
+	var trimmed: String = line.strip_edges()
+	if not trimmed.is_empty():
+		line_sent(trimmed)
 
 ## The refusal still standing for the action under these facts, or {}.
 func refusal_of(id: String, facts: ActionFacts, target: Dictionary = {}) -> Dictionary:

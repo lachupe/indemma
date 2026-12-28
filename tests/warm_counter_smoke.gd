@@ -53,6 +53,7 @@ func run() -> void:
 		shared_before.share()
 	canvas_list_covers_the_catalogue()
 	canvas_list_on_a_tree()
+	every_rise_is_catalogued()
 	sticky_views()
 	print("warm_counter_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
 	end_test(1 if failed else 0)
@@ -408,6 +409,35 @@ func canvas_counted_not_red() -> void:
 	check(warm.count_play(rise(0, 0, 2), LONG_MS).is_empty(), "a CANVAS compile is not red")
 	check_eq(warm.play.counts["canvas"], 2, "a CANVAS compile is counted")
 	check(warm.count_play(rise(0, 0, 0), LONG_MS).is_empty(), "no rise, no line")
+	warm.free()
+
+
+func every_rise_is_catalogued() -> void:
+	var warm := started()
+	warm.place = func() -> String: return "96690"
+	var piece := MeshInstance3D.new()
+	piece.mesh = BoxMesh.new()
+	piece.material_override = StandardMaterial3D.new()
+	root.add_child(warm)
+	root.add_child(piece)
+	var id: String = ShaderWarmup.kind_id(warm.kinds_of(piece)[0])
+	warm.count_play({"specialization": 3}, SHORT_MS)
+	check(warm.play_line.begins_with("SHADER phase=play_compile ") and warm.play_line.contains(" room=96690 ")
+		and warm.play_line.contains(" specialization=3 ") and warm.play_line.contains(" arrived=1 ")
+		and warm.play_line.contains(id + "[new="), "a rise of any source is logged with its room and the arrived kinds: %s" % warm.play_line)
+	warm.count_play(rise(0, 0, 0), SHORT_MS)
+	check(warm.play_line.is_empty(), "a frame with no rise logs nothing")
+	warm.stage = ShaderWarmup.Stage.KICK
+	warm.count_play(rise(0, 2, 0), SHORT_MS)
+	check(warm.play_line.is_empty(), "the warm-up's own compiles are not in the catalogue")
+	warm.stage = ShaderWarmup.Stage.STEP
+	warm.count_play({"specialization": 1}, SHORT_MS)
+	check(warm.play_line.is_empty(), "a held view the player does not see yet logs no rise")
+	warm.stage = ShaderWarmup.Stage.CLOSE
+	warm.count_play({"specialization": 1}, SHORT_MS)
+	check(warm.play_line.contains(" specialization=1 "), "a rise while the player sees the world and the warm-up only closes is logged")
+	check_eq(warm.count_play(rise(0, 2, 0), SHORT_MS).size(), 1, "a SURFACE compile with the world in view is red")
+	piece.free()
 	warm.free()
 
 

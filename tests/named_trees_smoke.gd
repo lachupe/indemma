@@ -126,10 +126,12 @@ func check_lying(size: String, sides: Array[Dictionary], area: ActiveArea) -> vo
 		return
 	check(false, "A %s tree that lies finds a place where four roads cross" % size)
 
-func trees_of(id: String) -> Array[Node3D]:
+func trees_of(id: String, planned_now: bool = false) -> Array[Node3D]:
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.build_map_room(catalogue, overlay, id)
+	if planned_now:
+		view.prop_plan = RoomEmit.prop_plan(catalogue, overlay, id)
 	if not view.has_node("Props"):
 		MapProps.build(view, catalogue, overlay)
 	var found: Array[Node3D] = []
@@ -142,7 +144,7 @@ func trees_of(id: String) -> Array[Node3D]:
 func height_of(holder: Node3D) -> float:
 	return (holder.get_meta("extent") as AABB).size.y * holder.scale.y
 
-func rooms_where(rule: Callable) -> Array[String]:
+func rooms_where(rule: Callable, most: int = ROOMS_EACH) -> Array[String]:
 	var found: Array[String] = []
 	for id: String in overlay.data["rooms"]:
 		if not catalogue.room_table.has(id) or not catalogue.drawn(id):
@@ -151,12 +153,12 @@ func rooms_where(rule: Callable) -> Array[String]:
 			if TreeWords.is_one(item) and bool(rule.call(id, item)):
 				found.append(id)
 				break
-		if found.size() >= ROOMS_EACH:
+		if found.size() >= most:
 			break
 	return found
 
-func matched(what: String, rule: Callable) -> Array[String]:
-	var ids: Array[String] = rooms_where(rule)
+func matched(what: String, rule: Callable, most: int = ROOMS_EACH) -> Array[String]:
+	var ids: Array[String] = rooms_where(rule, most)
 	check(not ids.is_empty(), "The map has a room for: %s" % what)
 	return ids
 
@@ -173,11 +175,40 @@ func check_crown(id: String, holder: Node3D) -> void:
 	var seen: int = 0
 	for surface: int in range(drawn.mesh.get_surface_count()):
 		var material := drawn.get_surface_override_material(surface) as ShaderMaterial
-		if material != null and material.shader == Palette.CANOPY_SHADER:
+		if material != null and Palette.is_canopy(material.shader):
 			seen += 1
 			check(bool(material.get_shader_parameter("from_above")) == stand.opens_from_above(),
 				"%s: a crown opens from above under a wood's roof and on the line of sight elsewhere" % id)
 	check(seen > 0, "%s: its crown opens for the camera" % id)
+	if drawn.mesh.has_meta(Palette.CANOPY_CUTOUT):
+		check(seen == drawn.mesh.get_surface_count(), "%s opens both the wood and the leaf cards for the camera" % id)
+
+func deck_over(id: String) -> String:
+	for over: String in RectIndex.above(catalogue.layout, id):
+		if BakedRooms.flag(catalogue, over, "aloft"):
+			return over
+	return ""
+
+func check_climbed(id: String) -> void:
+	var marked: Array[Node3D] = trees_of(id).filter(func(tree: Node3D) -> bool: return tree.has_meta(RoomTrees.CLIMBED))
+	check(not marked.is_empty(), "%s: the tree climbed to the deck above is marked" % id)
+	if marked.is_empty():
+		return
+	var below := marked[0].get_parent().get_parent() as MapRoomView
+	var over := MapRoomView.new()
+	root.add_child(over)
+	over.build_map_room(catalogue, overlay, deck_over(id))
+	if not over.has_node(NodePath(RoomTrees.TREE_NODE)):
+		RoomTrees.build_tree(over, catalogue)
+	var views: Dictionary[String, MapRoomView] = {id: below, over.id: over}
+	var found: Array[MapRoomView] = RoomTrees.views_below(over, catalogue, views)
+	check(found.size() == 1 and found[0] == below, "%s: the deck's room finds the room its tree stands in" % id)
+	RoomTrees.share(below, true)
+	check(not marked[0].visible, "%s: its own tree hides while the deck's shows" % id)
+	RoomTrees.share(below, false)
+	check(marked[0].visible, "%s: and stands again after" % id)
+	over.queue_free()
+	below.queue_free()
 
 func rooms_over(id: String) -> Array[String]:
 	var layout: MapLayout = catalogue.layout
@@ -195,6 +226,16 @@ func hollow_over(id: String) -> bool:
 		and over.any(func(other: String) -> bool: return not BakedRooms.flag(catalogue, other, "aloft"))
 
 func check_hollows() -> void:
+	var crossing_only := func(id: String) -> bool:
+		var added: Array = TypedRead.arr(BakedRooms.record(catalogue, id, "look"), "add")
+		return not added.is_empty() and added.all(func(name: Variant) -> bool: return str(name).begins_with("bridge_cross"))
+	var on_bridge := func(id: String) -> bool:
+		return TypedRead.flag(BakedRooms.record(catalogue, id, "look"), "up_a_tree") and BakedRooms.flag(catalogue, id, "bridge") \
+			and not BakedRooms.flag(catalogue, id, "aloft")
+	var is_flet := func(id: String) -> bool:
+		var note: String = str(BakedRooms.record(catalogue, id, "look").get("note", ""))
+		return on_bridge.call(id) and crossing_only.call(id) and WordLists.compiled("\\b(?:flet|platform)\\b").search(note) != null \
+			and WordLists.compiled("intersection|junction").search(note) == null
 	var holds := func(id: String, item: Dictionary) -> bool:
 		return words_at(id, item)["size"] == "massive" and words_at(id, item)["state"] == TreeWords.LIVING \
 			and NamedTrees.on_open_ground(catalogue, id) and hollow_over(id)
@@ -205,9 +246,24 @@ func check_hollows() -> void:
 			"%s: the room inside a massive tree does not cut its crown: %s" % [id, heights])
 		if not stood.is_empty():
 			stood[0].get_parent().get_parent().queue_free()
-	var bridges: Array = catalogue.room_table.ids().filter(func(id: String) -> bool:
-		return BakedRooms.flag(catalogue, id, "bridge") and not BakedRooms.flag(catalogue, id, "aloft") and TreeStand.held_by_tree(catalogue, id))
-	check(bridges.is_empty(), "A bridge between trees keeps the crowns under it: %s" % [bridges])
+	var flet_that_holds := func(id: String) -> bool:
+		return TreeStand.held_by_tree(catalogue, id) and not BakedRooms.flag(catalogue, id, "aloft")
+	var over_flet := func(id: String, item: Dictionary) -> bool:
+		return words_at(id, item)["size"] == "massive" and words_at(id, item)["state"] == TreeWords.LIVING \
+			and NamedTrees.on_open_ground(catalogue, id) and rooms_over(id).any(flet_that_holds)
+	for id: String in matched("a massive tree with a flet over it", over_flet, 100):
+		for planned_now: bool in [false, true]:
+			var stood: Array[Node3D] = trees_of(id, planned_now)
+			var heights: Array = stood.map(height_of)
+			check(not heights.is_empty() and float(heights.max()) > float(NamedTrees.size_row("large")["height"]),
+				"%s: a massive tree that holds a flet stands taller than a large one (the plan the bake makes from the readings now: %s): %s" % [id, planned_now, heights])
+			if not stood.is_empty():
+				stood[0].get_parent().get_parent().queue_free()
+	var wrong: Array = []
+	for id: String in catalogue.room_table.ids():
+		if on_bridge.call(id) and is_flet.call(id) != TreeStand.held_by_tree(catalogue, id):
+			wrong.append(id)
+	check(wrong.is_empty(), "A flet holds its tree and a room that is itself where rope bridges meet or run does not: %s" % [wrong])
 
 func check_drawn() -> void:
 	var great_oak := func(id: String, item: Dictionary) -> bool:
@@ -238,6 +294,11 @@ func check_drawn() -> void:
 		return BakedRooms.flag(catalogue, id, "aloft")
 	for id: String in matched("a named tree that carries its room", carried):
 		check(not NamedTrees.on_open_ground(catalogue, id), "%s: a room up in a tree is no open ground for a great one" % id)
+	for realised: bool in [true, false]:
+		var climbed := func(id: String, item: Dictionary) -> bool:
+			return catalogue.layout.rects.realised.has(id) == realised and not BakedRooms.flag(catalogue, id, "aloft") and NamedTrees.leads(item, TreeWords.reader(catalogue, id)) and not deck_over(id).is_empty()
+		for id: String in matched("a tree climbed to a deck, %s" % ("in a miniature" if realised else "in the world"), climbed):
+			check_climbed(id)
 	var under_wood := func(id: String, _item: Dictionary) -> bool:
 		return only_living(id) and TreeStand.new(view_of(id), catalogue, overlay).opens_from_above()
 	for id: String in matched("a named tree under a wood's roof", under_wood):

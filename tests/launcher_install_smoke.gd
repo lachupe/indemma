@@ -40,6 +40,8 @@ func run() -> void:
 	await adopts_and_locks()
 	await goes_back()
 	await refuses_older_releases()
+	await moves_from_the_old_delta_to_a_new_base()
+	moves_the_delta_address()
 	await guards_and_holds()
 	print("launcher_install_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
 	end_test(1 if failed else 0)
@@ -149,6 +151,10 @@ func plans() -> void:
 		["packs/props.pck"], "a delta naming this platform is laid over the base")
 	check(not ReleaseManifest.parse("{\"schema\": 1, \"platforms\": \"linux.x86_64\"}").problems.is_empty(),
 		"platforms that are not a list are a problem of the manifest")
+	check(not ReleaseManifest.parse_bytes(PackedByteArray([0xFF, 0xFE])).problems.is_empty(),
+		"invalid UTF-8 bytes are a problem of the manifest")
+	check(ReleaseManifest.parse_bytes("{\"schema\": 1}".to_utf8_buffer()).problems.is_empty(),
+		"valid UTF-8 bytes parse as a manifest")
 	check_eq(LauncherPlan.delta_manifest(PLATFORM), "manifest-linux.x86_64.json", "each platform reads its own delta")
 	var refresh: ReleaseManifest = ReleaseManifest.parse(JSON.stringify({"schema": 1, "release": "r1", "base": "r1",
 		"kind": "delta", "serial": 20, "platforms": [PLATFORM, "windows.x86_64"], "launcher_refresh": true,
@@ -245,11 +251,11 @@ func serials(all_there: Callable) -> void:
 
 
 func reads_urls() -> void:
-	check_eq(LauncherHttpSource.split_url("https://github.com/o/r/releases/download/v1/props.pck"),
+	check_eq(HttpsDialer.split_url("https://github.com/o/r/releases/download/v1/props.pck"),
 		PackedStringArray(["https", "github.com", "443", "/o/r/releases/download/v1/props.pck"]), "an https URL splits")
-	check_eq(LauncherHttpSource.split_url("http://localhost:8080"), PackedStringArray(["http", "localhost", "8080", "/"]),
+	check_eq(HttpsDialer.split_url("http://localhost:8080"), PackedStringArray(["http", "localhost", "8080", "/"]),
 		"a port and no path")
-	check(LauncherHttpSource.split_url("ftp://x/y").is_empty(), "another scheme is none")
+	check(HttpsDialer.split_url("ftp://x/y").is_empty(), "another scheme is none")
 	check_eq(LauncherHttpSource.redirect_target("/b/c", "https://h.example/a"), "https://h.example:443/b/c",
 		"a redirect to a path stays on the host")
 	check(not LauncherHttpSource.redirect_allowed("https://a.example/x", "http://b.example/x"),
@@ -527,6 +533,14 @@ func refuses_what_is_not_signed() -> void:
 	check(ReleaseManifest.read(install) == null, "nothing installed")
 
 
+func sleeper() -> int:
+	var pid: int = OS.create_process("sleep", ["120"])
+	var deadline: int = Time.get_ticks_msec() + 10000
+	while not LauncherInstaller.process_named(pid, "sleep") and Time.get_ticks_msec() < deadline:
+		await process_frame
+	return pid
+
+
 func adopts_and_locks() -> void:
 	var base: String = releases.path_join("r1")
 	var install: String = test_path("launcher-adopt")
@@ -540,7 +554,7 @@ func adopts_and_locks() -> void:
 	check_eq(Array(result.fetched), ["packs/playdata.pck", "packs/props.pck"], "only the rest is fetched")
 	check(not result.plan.restart, "an engine in place restarts nothing")
 
-	var other: int = OS.create_process("sleep", ["120"])
+	var other: int = await sleeper()
 	write(install.path_join(".update/lock"), str(other))
 	var second: LauncherInstaller = installer_of(install)
 	second.launcher_name = "sleep"
@@ -579,6 +593,39 @@ func undoes_a_switch_that_cannot_finish(install: String) -> void:
 	for path: String in [".update/packs/props.pck.six", ".update/packs/playdata.pck.six", "packs/blocked/held",
 			"packs/blocked"]:
 		DirAccess.remove_absolute(install.path_join(path))
+
+
+func moves_from_the_old_delta_to_a_new_base() -> void:
+	var install: String = test_path("launcher-moves")
+	var base: String = releases.path_join("m-base")
+	write_release(base, "m1", "", {"engine": "engine m", "code": "code m1", "props": "props m1"}, "", true, null, 10)
+	var delta: String = releases.path_join("m-delta")
+	write_release(delta, "m2", "m1", {"code": "code m2"}, "", true, null, 20)
+	var installer: LauncherInstaller = installer_of(install)
+	await installer.install(LauncherFolderSource.new(base), LauncherFolderSource.new(delta), PLATFORM, false)
+	check_eq(installed_text(install, "indemma.pck"), "code m2", "a base with its delta installed")
+	var newer: String = releases.path_join("m-new-base")
+	write_release(newer, "m3", "", {"engine": "engine m", "code": "code m3", "props": "props m1"}, "", true, null, 30)
+	var moved: LauncherInstaller.Result = await installer_of(install).install(LauncherFolderSource.new(newer),
+		LauncherFolderSource.new(delta), PLATFORM, false)
+	check(moved.ok and ReleaseManifest.read(install).release == "m3",
+		"a new base installs while the old address still serves the delta of the old one: %s" % "; ".join(moved.refused))
+	check_eq(installed_text(install, "indemma.pck"), "code m3", "with the new base's code")
+
+
+func moves_the_delta_address() -> void:
+	var base: String = "https://github.com/o/r/releases/latest/download"
+	var retired: String = "https://releases.someone.workers.dev/delta"
+	check_eq(LauncherConfig.current_delta(base, retired), "https://github.com/o/r/releases/download/delta",
+		"a launcher.cfg written before the move reads the delta on GitHub")
+	check_eq(LauncherConfig.current_delta(base, ""), "", "no delta stays none")
+	for kept: String in ["https://github.com/o/r/releases/download/delta", "http://127.0.0.1:1/delta", "offline/delta"]:
+		check_eq(LauncherConfig.current_delta(base, kept), kept, "another delta address is left as written")
+	check_eq(LauncherConfig.current_delta("http://127.0.0.1:1/base", retired), retired,
+		"and so is one beside a base that is not GitHub's")
+	var folder: String = test_path("launcher-moved-config")
+	write(folder.path_join(LauncherConfig.FILE), "[source]\nbase=\"%s\"\ndelta=\"%s\"\n" % [base, retired])
+	check_eq(LauncherConfig.read(folder).delta, "https://github.com/o/r/releases/download/delta", "read from the file")
 
 
 ## An older signed release served again is not installed; Go back keeps the newest (the 2026-12-01 review, F1).
@@ -665,7 +712,7 @@ func guards_and_holds() -> void:
 	check_eq(ReleaseManifest.read(install).release, "r1", "and nothing is switched")
 	installer.hold_back = false
 
-	var game: int = OS.create_process("sleep", ["120"])
+	var game: int = await sleeper()
 	write(install.path_join(LauncherInstaller.GAME_MARK), "%d\nsleep\n" % game)
 	var under_game: LauncherInstaller.Result = await installer.install(LauncherFolderSource.new(two), null, PLATFORM,
 		false)

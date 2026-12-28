@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "a-landing-13460402",
  "space": "space:a-landing",
- "bundle_hash": "94b6b12abe00",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "The fishing village of Dwaling on the Brandywine: from the river one steps onto a wooden landing with moored boats, beside a storage shed and a netted fish farm built over the water. West lies the open fish market (and the way out to the Path to Dwaling), with a tackle shop and its keeper's quarters south; north is the village square with a bakery, a general store and the courtyard of the Waterside Inn, whose low steps lead up into a smoky common room, the guest wing, the stables and a small hobbit-hole alcove.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "You are on a wooden landing"
+   "quote": "You are on a wooden landing",
+   "text_hash": "57c3ac73b839"
   },
   {
    "key": "mume:6841668",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "entered some sort of storage shed"
+   "quote": "entered some sort of storage shed",
+   "text_hash": "1488be38dd71"
   },
   {
    "key": "mume:2918554",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Barrels and crates arranged in distinct groups"
+   "quote": "Barrels and crates arranged in distinct groups",
+   "text_hash": "f2161f919af0"
   },
   {
    "key": "mume:4917511",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The inside of this room surprises you."
+   "quote": "The inside of this room surprises you.",
+   "text_hash": "d10a957fe17d"
   },
   {
    "key": "mume:1965948",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The village square appears peaceful"
+   "quote": "The village square appears peaceful",
+   "text_hash": "c9b7dd0b6407"
   },
   {
    "key": "mume:1778839",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "In the far wall at the back"
+   "quote": "In the far wall at the back",
+   "text_hash": "9b38e5da27a7"
   },
   {
    "key": "mume:11945071",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "greets you as you enter"
+   "quote": "greets you as you enter",
+   "text_hash": "bc02a4a7fc61"
   },
   {
    "key": "mume:12152538",
@@ -78,7 +84,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "the small courtyard of the Waterside Inn"
+   "quote": "the small courtyard of the Waterside Inn",
+   "text_hash": "9a805cc489c8"
   },
   {
    "key": "mume:8224734",
@@ -87,7 +94,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The shop is small"
+   "quote": "The shop is small",
+   "text_hash": "ebc36d8eac99"
   },
   {
    "key": "mume:8898272",
@@ -96,7 +104,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "A round window in the northern wall"
+   "quote": "A round window in the northern wall",
+   "text_hash": "63b2cc14ba67"
   },
   {
    "key": "mume:10117232",
@@ -105,7 +114,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "You see a row of hay-lined stalls"
+   "quote": "You see a row of hay-lined stalls",
+   "text_hash": "f3d239c8d036"
   },
   {
    "key": "mume:14384241",
@@ -114,7 +124,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "the smoky common room of the Inn"
+   "quote": "the smoky common room of the Inn",
+   "text_hash": "08b82128b190"
   },
   {
    "key": "mume:14255554",
@@ -123,7 +134,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "Being a hobbit hole"
+   "quote": "Being a hobbit hole",
+   "text_hash": "4edaf077a267"
   },
   {
    "key": "mume:2776598",
@@ -132,7 +144,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "the back wing of the Inn"
+   "quote": "the back wing of the Inn",
+   "text_hash": "4d9df02b9218"
   }
  ],
  "ways": [],

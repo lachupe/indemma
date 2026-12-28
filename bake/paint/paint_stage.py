@@ -23,15 +23,14 @@ import sys
 import time
 import zlib
 
-import numpy as np
-
 PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if PROJECT not in sys.path:
     sys.path.insert(0, PROJECT)
+from bake.paint import secret_walks  # noqa: E402
 from bake.shared import ctx  # noqa: E402
 from bake.shared.common import log  # noqa: E402
 from bake.shared.ctx import tiles_of  # noqa: E402
-from bake.shared.grid import FINE  # noqa: E402
+from bake.shared.land_samples import sample_inside
 from bake.surface.paint_files import merge_entry, put_entry, write_paint  # noqa: E402
 from bake.surface.corridor_rows import corridor_rows
 from bake.surface.owned_cells import owned_cells  # noqa: E402
@@ -79,7 +78,7 @@ def final_corridors(C, world, rows):
     surface's where the room has none) and each point of the line at the land there (height_fine.bin, bilinear). Returns the number of rows whose
     ends changed."""
     box = world.box
-    fine = world.fine.astype(np.float64)
+    fine = world.fine
     hdoc = world.json("heights.json")
     floor_of = {k: float(v["floor"]) for k, v in hdoc.get("rooms", {}).items() if "floor" in v}
     floor_of.update({k: float(v["floor"]) for k, v in hdoc.get("fixed", {}).items() if "floor" in v})
@@ -89,20 +88,16 @@ def final_corridors(C, world, rows):
         ha, hb = floor_of.get(a, row[4]), floor_of.get(b, row[5])
         line = row[8]
         for q in range(0, len(line) - 2, 3):
-            fx = (line[q] - box["west"] + 0.5) * FINE - 0.5
-            fy = (box["north"] + 0.5 - line[q + 1]) * FINE - 0.5
-            i0, j0 = int(np.floor(fx)), int(np.floor(fy))
-            blk = fine[j0:j0 + 2, i0:i0 + 2]
-            if blk.shape == (2, 2):
-                tx, ty = fx - i0, fy - j0
-                line[q + 2] = round(float((blk[0, 0] * (1 - tx) + blk[0, 1] * tx) * (1 - ty) + (blk[1, 0] * (1 - tx) + blk[1, 1] * tx) * ty), 3)
+            value = sample_inside(fine, box, line[q], line[q + 1])
+            if value is not None:
+                line[q + 2] = round(value, 3)
         if abs(ha - row[4]) > 1e-3 or abs(hb - row[5]) > 1e-3:
             changed += 1
         row[4], row[5] = round(ha, 3), round(hb, 3)
     return changed
 
 
-def run(folder, inputs, say=log, workers=None, store_step=None, out=None, given=None):
+def run(folder, inputs, answers, say=log, workers=None, store_step=None, out=None, given=None):
     """The stage on the world folder `folder`, its files written into `out` (`folder` unless given); returns its report {plates_moved,
     corridors_new_ends, paint: stats, entry: world.json `surface.paint`'s fields it sets (merge_entry())}. Without `out` it writes world.json
     with them (paint_files.merge_entry()); with `out` (a release step) world.json is the cover step's, which merges them."""
@@ -120,6 +115,7 @@ def run(folder, inputs, say=log, workers=None, store_step=None, out=None, given=
     C.owned = owned_cells(C)
     if not (read_mask(world, meta["surface"]["mask"]) == C.owned).all():
         say("paint after the planes: WARNING: the owned cells made again are not surface_mask.bin's")
+    C.secret_pairs = secret_walks.secret_pairs(answers, {**C.rooms, **C.bridges, **C.beds})
     moved = final_plates(C, surface["plates"])
     clock.lap("owned_cells, final_plates")
     C.site_roads = site_roads.roads_into(inputs.get("sockets") or [], C.sockets, C.rooms, surface_paint.PATH_HALF)
@@ -135,7 +131,7 @@ def run(folder, inputs, say=log, workers=None, store_step=None, out=None, given=
             world.dump("world.json", merge_entry(meta, entry), indent="\t", ensure_ascii=False)
             world.flush()
         say("paint after the planes: nothing owned, no paint")
-        return {"plates_moved": len(moved), "corridors_new_ends": 0, "paint": None, "entry": entry}
+        return {"plates_moved": len(moved), "corridors_new_ends": 0, "paint": None, "entry": entry, "secrets": {}}
     written = write_paint(world, {"paint": paint["paint"], "ways": paint["ways"], "cells": paint["cells"], "stats": paint["stats"]})
     entry = {"points": written["points"], "ways": written["ways"], "written": True, "file": "paint.bin", "cells": paint["cells"], "stats": paint["stats"],
              "site_roads": site_roads.worn(C.site_roads)}
@@ -152,7 +148,8 @@ def run(folder, inputs, say=log, workers=None, store_step=None, out=None, given=
     say(clock.line("paint_stage"))
     say("paint after the planes: %d plates moved by the planes stage, paint over %s cells, %d walks' ends at the final floors, in %.0fs; written once: %s" % (
         len(moved), paint["cells"], new_ends, time.time() - t0, ", ".join(names)))
-    return {"plates_moved": len(moved), "corridors_new_ends": new_ends, "paint": paint["stats"], "entry": entry}
+    return {"plates_moved": len(moved), "corridors_new_ends": new_ends, "paint": paint["stats"], "entry": entry,
+            "secrets": {pair: secret_walks.pack(patch, C.secret_pairs[pair]) for pair, patch in paint["secrets"].items()}}
 
 
 def release(in_dir, out_dir, stage, say=log):
@@ -167,15 +164,26 @@ def release(in_dir, out_dir, stage, say=log):
     store = Store(path, create=False)
     try:
         inputs = constraint_pieces.inputs_of(store.reader(), stage)
+        answers = secret_walks.answers_of(store.reader())
     finally:
         store.close()
-    report = run(in_dir, inputs, say=say, store_step="paint." + stage, out=out_dir, given=world_io.stored_given(stage, (world_io.META, world_io.SURFACE)))
+    report = run(in_dir, inputs, answers, say=say, store_step="paint." + stage, out=out_dir, given=world_io.stored_given(stage, (world_io.META, world_io.SURFACE)))
     store = Store(path)
     try:
         put_entry(store, stage, report["entry"])
+        secret_walks.put(store, report["secrets"], "paint." + stage)
     finally:
         store.close()
     return report
+
+
+def stored_answers():
+    from bake.shared.store import Store, store_path
+    store = Store(store_path(), create=False)
+    try:
+        return secret_walks.answers_of(store.reader())
+    finally:
+        store.close()
 
 
 def main(argv=None):
@@ -195,7 +203,7 @@ def main(argv=None):
         ap.error("WORLD and --inputs, or --in and --out")
     with open(a.inputs, "rb") as handle:
         inputs = pickle.load(handle)
-    run(a.world, inputs)
+    run(a.world, inputs, stored_answers())
     return 0
 
 

@@ -1,5 +1,5 @@
 {
- "_comment": "Road offsets of made-up road snapshots, and path offset bytes: RoadOffsets.offsets (src/shared/map/road_offsets.gd) and GroundModel.path_offset_byte (tools/found_gd/ground/ground_model.gd) give these, as the layout port's bake/layout_py/road_offsets.py and ground_model.py do (tests/test_ground_model.py, tests/road_facts_smoke.gd). A crossing is [x, y] or null (not asked).",
+ "_comment": "Road offsets of made-up road snapshots, and path offset bytes: RoadOffsets.offsets (src/shared/map/road_offsets.gd) and GroundModel.path_offset_byte (tools/found_gd/ground/ground_model.gd) give these, as the layout port's bake/layout_py/road_offsets.py and ground_model.py do (tests/test_ground_model.py, tests/road_facts_smoke.gd). A crossing is [x, y] or null (not asked). foot_watch: made-up spaces and the watch list each foot bakes (GroundModel.space_watchers and watch_lists; bake/layout_py/ground_model.py watchers), in order.",
  "offsets": [
   {
    "name": "nobody beside: every side at its middle",
@@ -527,6 +527,171 @@
    "offset": -0.45,
    "width": 15.0,
    "byte": 128
+  }
+ ],
+ "foot_watch": [
+  {
+   "name": "the front room and the room it enters",
+   "rooms": [
+    "1",
+    "2"
+   ],
+   "spaces": [
+    {
+     "id": "s",
+     "front": {
+      "room": "1",
+      "to": "2"
+     },
+     "members": [
+      "9"
+     ]
+    }
+   ],
+   "watch": {
+    "s": [
+     "1",
+     "2"
+    ]
+   }
+  },
+  {
+   "name": "a front room not in the map adds the members",
+   "rooms": [
+    "2"
+   ],
+   "spaces": [
+    {
+     "id": "s",
+     "front": {
+      "room": "0",
+      "to": "2"
+     },
+     "members": [
+      "7",
+      "8"
+     ]
+    }
+   ],
+   "watch": {
+    "s": [
+     "0",
+     "2",
+     "7",
+     "8"
+    ]
+   }
+  },
+  {
+   "name": "an empty front room adds the members",
+   "rooms": [
+    "2"
+   ],
+   "spaces": [
+    {
+     "id": "s",
+     "front": {
+      "room": "",
+      "to": "2"
+     },
+     "members": [
+      "7"
+     ]
+    }
+   ],
+   "watch": {
+    "s": [
+     "2",
+     "7"
+    ]
+   }
+  },
+  {
+   "name": "no front way is watched by its members",
+   "rooms": [],
+   "spaces": [
+    {
+     "id": "s",
+     "front": {},
+     "members": [
+      "7"
+     ]
+    }
+   ],
+   "watch": {
+    "s": [
+     "7"
+    ]
+   }
+  },
+  {
+   "name": "nothing to watch stays empty",
+   "rooms": [],
+   "spaces": [
+    {
+     "id": "s",
+     "front": {},
+     "members": []
+    }
+   ],
+   "watch": {}
+  },
+  {
+   "name": "two spaces share rooms: the lists follow the order the rooms were first watched",
+   "rooms": [
+    "1",
+    "2"
+   ],
+   "spaces": [
+    {
+     "id": "a",
+     "front": {
+      "room": "1",
+      "to": "2"
+     },
+     "members": []
+    },
+    {
+     "id": "b",
+     "front": {
+      "room": "2",
+      "to": "1"
+     },
+     "members": []
+    }
+   ],
+   "watch": {
+    "a": [
+     "1",
+     "2"
+    ],
+    "b": [
+     "1",
+     "2"
+    ]
+   }
+  },
+  {
+   "name": "a room named twice is listed twice",
+   "rooms": [
+    "1"
+   ],
+   "spaces": [
+    {
+     "id": "s",
+     "front": {
+      "room": "1",
+      "to": "1"
+     },
+     "members": []
+    }
+   ],
+   "watch": {
+    "s": [
+     "1",
+     "1"
+    ]
+   }
   }
  ]
 }

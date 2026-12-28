@@ -12,6 +12,7 @@ const SEATS: String = CaveMouth.SEATS
 ## The icon's meta that says it stands where the bake put it (ModelFooting.seat() reads it).
 const META: StringName = &"front_stand"
 const CITY: String = "town"
+const OPENING_IN_PLACE: float = 0.05
 
 ## The bake's front of the way `way` ({"room", "dir"}: the room outside and its side), {} where the bake gave none.
 ## The keys of a front row (mouth_seats.json `buildings`) the game reads: here, RoomExits.inside_fronts(), KeptClear.front_no_ground(),
@@ -112,14 +113,63 @@ static func stand(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) -> 
 		var foot: Vector3 = root.icon.get_meta(HouseKitCrown.DOOR_FOOT_META)
 		var side: String = root.icon.get_meta(HouseKitCrown.DOOR_SIDE_META)
 		placed = HouseDoor.on_threshold(outside, face, foot, side).translated(Vector3.UP * rise_of(front))
+	elif front.is_empty():
+		return false
 	else:
 		var line := side_line(layout, room, direction, float(front.get("along", 0.0)), origin)
 		placed = placed_of(ModelFooting.bounds(root.icon), (line[0] as Vector3) + Vector3.UP * rise_of(front), line[1], front)
 	root.icon.transform = root.transform.affine_inverse() * placed
 	root.icon.set_meta(META, front)
+	keep_opening(root, room, direction, RectIndex.room_transform(layout, room, MapLayout.WORLD, origin).affine_inverse() * placed)
 	if bool(front.get("on_water", false)):
-		root.icon.set_meta(ON_WATER, true)     # FIX.785: a boathouse, a mill, a pier house stands over the water at its doorway (the bake's row)
+		root.icon.set_meta(ON_WATER, true)
 	return true
+
+static func record_opening(root: LocalSpaceRoot, origin: Vector3i) -> void:
+	if root.icon == null or root.catalogue == null or root.has_meta(ModelFooting.DRAWN_OPENING) or root.has_meta("side_door"):
+		return
+	var room: String = root.outside_room()
+	var direction: String = TypedRead.text(root.entry, "dir")
+	var layout: MapLayout = root.catalogue.layout
+	if room.is_empty() or not root.catalogue.room_table.has(room) or MapLayout.HORIZONTAL.find(direction) < 0:
+		return
+	var placed: Transform3D = root.transform * root.icon.transform
+	keep_opening(root, room, direction, RectIndex.room_transform(layout, room, layout.frame_of(room), origin).affine_inverse() * placed)
+
+static func keep_opening(root: LocalSpaceRoot, room: String, direction: String, in_room: Transform3D) -> void:
+	var side: int = MapLayout.HORIZONTAL.find(direction)
+	var icon: PortalIcon = root.icon
+	var box: AABB = ModelFooting.bounds(icon)
+	if box.size == Vector3.ZERO:
+		return
+	var door: Vector3 = PortalIcon.front_door(icon, box)[0]
+	var middle := Vector3(box.get_center().x, door.y, door.z) if icon.has_meta(PortalIcon.DOOR_LEAF_MIDDLE) else door
+	var beside: bool = icon.has_meta(ModelFooting.AT_SIDE)
+	if beside and icon.has_meta("inset"):
+		door.x = float(icon.get_meta(CaveMouth.MIDDLE, 0.0))
+		middle = door
+	if icon.has_meta("mouth_front"):
+		door = Vector3(float(icon.get_meta(CaveMouth.MIDDLE, 0.0)), 0.0, float(icon.get_meta("mouth_front")))
+		middle = door
+	door = in_room * door
+	middle = in_room * middle
+	var normal: Vector3 = RectIndex.side_normal(side)
+	var face: float = door.dot(normal)
+	var along: Vector3 = door - normal * face
+	along.y = 0.0
+	var half: float = Grid.SIZE * 0.5
+	if along.length() >= half - OPENING_IN_PLACE or face <= -half:
+		return
+	var leafed: bool = icon.has_meta(PortalIcon.DOOR_LEAF_MIDDLE)
+	if beside and not leafed and (not icon.kind in ModelFooting.INSET_ICONS or along.length() <= OPENING_IN_PLACE):
+		return
+	var real: bool = icon.has_meta(HouseKitCrown.DOOR_FOOT_META) or icon.has_meta("mouth_front")
+	var window: Vector3 = SidePieces.window_spot(root.catalogue, room, side)
+	var modelled := Vector3(middle.x, 0.0, middle.z) - normal * middle.dot(normal)
+	var windowed: bool = window.is_finite() and (window - normal * window.dot(normal)).distance_to(modelled) <= OPENING_IN_PLACE
+	if face >= RoomOccupants.ENTRY_RADIUS and (along.length() <= OPENING_IN_PLACE or not (real or windowed or beside or icon.has_meta(META))):
+		return
+	root.set_meta(ModelFooting.DRAWN_OPENING, {"room": room, "side": side, "at": along + normal * minf(face, RoomOccupants.ENTRY_RADIUS)})
 
 ## Where a model whose bounds are `box` (its own frame, its door toward -Z) stands for the bake's row `front` on the side line through `point`
 ## (the room's floor) with the outward normal `normal`, in the frame of both. Pure.
@@ -151,7 +201,7 @@ static func stand_front(root: LocalSpaceRoot, shown: Dictionary, origin: Vector3
 	var scaled: bool = root.catalogue.layout.scale_of(root.outside_room()) < 0.999 if not root.outside_room().is_empty() else false
 	var front: Dictionary = {} if shown.has("stairwell") or scaled else of(root.catalogue, root.entry)
 	if front.is_empty():
-		return false
+		return not shown.has("stairwell") and HouseKitCrown.has_space(str(root.space)) and stand_built(root, shown, front, origin)
 	if not KeptClear.front_no_ground(front).is_empty():
 		return true
 	# a second door of one house (ADR 0163: "One house, both doors"): the bake stood the house's one model at its other front (`with`)
@@ -163,7 +213,10 @@ static func stand_front(root: LocalSpaceRoot, shown: Dictionary, origin: Vector3
 			root.build_ground()
 		ModelFooting.seat(root, origin, root.look())
 		return true
-	root.add_icon(shown_of(shown, front))
+	return stand_built(root, shown_of(shown, front), front, origin)
+
+static func stand_built(root: LocalSpaceRoot, shown: Dictionary, front: Dictionary, origin: Vector3i) -> bool:
+	root.add_icon(shown)
 	if not root.icon.earthen and stand(root, front, origin):
 		ModelFooting.seat(root, origin, root.look())
 		hang_leaves(root, root.icon)
@@ -242,8 +295,7 @@ static func mark_structure(root: LocalSpaceRoot) -> void:
 	var box: AABB = ModelFooting.bounds(root.icon)
 	if box.size == Vector3.ZERO:
 		return
-	var door: Vector3 = root.icon.get_meta(HouseKitCrown.DOOR_FOOT_META, Vector3(box.get_center().x, box.position.y, box.position.z))
-	root.icon.set_meta(STRUCTURE_META, [root.icon.transform, door, 1.0, box])
+	root.icon.set_meta(STRUCTURE_META, [root.icon.transform, PortalIcon.front_door(root.icon, box)[0], 1.0, box])
 
 ## The t a building is drawn at (FEAT.297, ADR 0215), its near box `near` (the world's frame), the figure at `focus`, t_zoom `zoom`:
 ## the dial's t at the box's nearest point on the ground to the figure, as a tree's. No hold: the figure in a room touching the plot

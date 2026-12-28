@@ -5,14 +5,13 @@
 packages that are implemented and those that are only proposed; sections 15-19 are the original
 design and plan, with a note at their head on what was built instead. The map request/response
 packages are not implemented.  
-**Not implemented in MMapper (2026-10-29):** the user: "no commits anywhere lying around". These
-are written below as built, but the MMapper side exists in no ref (`db/frontend-protocol-impl`, now `mume3d`, @
-36265ebe and every branch; audit TR-6/C2-7); Indemma's constants and handlers for them wait:
-- `MMapper.Log` (section 37: Log.Line, Rules, SetRule, DeleteRule, Explain);
-- `MMapper.Char.Abilities`;
-- `MMapper.Char.Consider` (FEAT.58);
-- `MMapper.Room.HandRaised` (FEAT.42);
-- `itemCommands` 7 (`empty`, `recite`, `whet`; section 11 and the inventory outcomes).  
+The shared mumeproto library now publishes MMapper.Log, Char.Abilities, Char.Consider
+and Room.HandRaised. See FrontendPublishers, FrontendMessagesChar and ImportantLog.
+Check the session's advertised itemCommands version before sending commands. The
+Indemma session fixture advertises version 8.
+`MMapper.Char.Track` (FEAT.486) and `MMapper.Char.Whois` (FEAT.801) are published by the shared
+libraries (indemma-libs) and read by Indemma.
+
 **Date:** 2026-09-20  
 **Changes:** 2026-09-28: a map identity in `MMapper.Session.State` (`mapName`, `mapRooms`,
 `mapGeneration`, sent again when the map changes) and a room `fingerprint` in
@@ -632,6 +631,17 @@ Initial message:
 MMapper.Input.Command {"text":"north"}
 ```
 
+Every line sent to MUME — whether from a classic telnet/built-in client, a frontend, or MMapper
+itself — is published to subscribed frontends as `MMapper.Input.Echo`:
+
+```text
+MMapper.Input.Echo {"source":"telnet","text":"flee"}
+```
+
+- `source` is `"telnet"`, `"frontend"`, or `"mmapper"`.
+- `text` is the line sent to MUME, omitted while `echo` is false (such as at a password prompt) so
+  secrets are never echoed over the protocol.
+
 A frontend that wants MUME's answer to a command without the player seeing either sends
 `MMapper.Input.Quiet` instead (section 36): MMapper sends the line, keeps the reply out of the
 terminal and returns it as `MMapper.Input.Reply`.
@@ -763,17 +773,26 @@ MMapper.Session.State {
   behind; changes that leave the map as it was do not count.
 - `echo` is false while MUME has taken over echoing (telnet `WILL ECHO`), as it does at a
   password prompt: a frontend should then not show what is typed.
-- `role` is `driving` or `observing`, and differs between connections.
+- `role` is `driving`, `shared`, or `observing`, and differs between connections.
 
-MMapper accepts a single downstream client, so any number of frontends may watch a session
-but at most one may drive it. The first frontend to connect while that slot is free takes it
-and drives: it may send `MMapper.Input.Command`, and closing it ends the MUME connection
-exactly as closing a telnet client does. Every other frontend observes, as does one that
-connects while a telnet client or MMapper's built-in client owns the session; its input is
-refused with the `read-only` error (section 23). When the slot comes free again it is offered
-to the frontend that has been connected longest. The package is sent to each frontend on
+MMapper allows a single active frontend to send `MMapper.Input.Command`:
+
+- `driving`: no classic telnet or built-in client is attached; this frontend owns the downstream
+  session and closing it ends the MUME connection.
+- `shared`: a classic telnet or built-in client holds the downstream socket alongside this
+  frontend; both may send commands to MUME (interactive `MMapper.Input.Command` is accepted in
+  `shared` just as in `driving`). Closing the classic client hands the session to the shared
+  frontend (`driving`); closing the shared frontend leaves the classic client and MUME running;
+  the last one to quit ends the MUME connection. When `echo` is true, shared frontend commands are
+  echoed to the classic client as `> <command>` (controlled by `connection.echoFrontendToClient`,
+  default on).
+- `observing`: another frontend already drives or shares the session; this frontend is read-only
+  and its input is refused with the `read-only` error (section 23). When the active slot comes
+  free it is offered to the frontend that has been connected longest.
+
+The package is sent to each frontend on
 subscribing, and again when the MUME connection opens or closes, when `game` or `echo` changes, when
-a waiting frontend takes the session, and when a map is loaded or started, the map changes, or
+a waiting frontend takes the session or transitions between `driving` and `shared`, and when a map is loaded or started, the map changes, or
 a save gives it a new name. The map is announced at most once a second: the first change after
 a quiet second goes out at once, and what follows within the second goes out together when it
 is over, so mapping at speed or editing a whole selection costs one message a second.
@@ -829,7 +848,7 @@ MMapper.Session.State {
 ```
 
 - `quiet` is the version of the quiet command MMapper runs for `MMapper.Input.Quiet`
-  (section 36); it is 1 today. It is absent from an MMapper without it, which also answers the
+  (section 36). Version 2 adds the marked character read. Version 3 permits limited automatic combat reads. The key is absent from an MMapper without it, which also answers the
   request with the `unsupported` error (section 23): a frontend that finds no `quiet` sends its
   command through `MMapper.Input.Command`, as before.
 - `hidden` is the version of `MMapper.Terminal.Filter` and `MMapper.Terminal.Hidden` (section
@@ -842,9 +861,10 @@ MMapper.Session.State {
 - `packages` (ARCH.8 part 2) is the list of the packages, and package fields, this MMapper sends that a client can stop
   parsing MUME's text for, named without the `MMapper.` prefix; a field is `Package.field`. One name is added per
   package or field, when MMapper starts sending it, from one constant list (`g_sentPackages`,
-  `FrontendMessagesSession.cpp`); nothing is ever removed. Today: `Account.Reply.prompt` (the `Account> ` prompt, section 35), `Char.Affects` (the timed states), `Char.Consider` (the verdict on `consider`), `Char.Needs`, `Comm.Group` (the group's channel), `Char.Refused` (every refusal of a command, section
+  `FrontendMessagesSession.cpp`); nothing is ever removed. Today: `Account.Reply.prompt` (the `Account> ` prompt, section 35), `Char.Affects` (the timed states), `Char.Consider` (the verdict on `consider`), `Char.Needs`, `Char.Track` (hunting tracks and trail), `Char.Whois` (the reply to `whois`), `Comm.Group` (the group's channel), `Char.Refused` (every refusal of a command, section
   on `Char.Refused`), `Room.Social` (the socials of others) and `Xml.Element.verb` (the `verb` of `move_in` and `move_out`). This client
-  keeps no text reading for any of them and no fallback for an older MMapper (ARCH.8 is closed); the list is what a client may check. ARCH.8 part 2 ended with the account prompt: the login state (`game`, `login`) was MMapper's before it.
+  keeps no text reading for any of them and no fallback for an older MMapper (ARCH.8 is closed), but for `Char.Whois`: where that package does
+  not come (an older MMapper, a reply it does not understand) the plain lines of the reply are shown; the list is what a client may check. ARCH.8 part 2 ended with the account prompt: the login state (`game`, `login`) was MMapper's before it.
 
 ### The login prompt (2026-10-02)
 
@@ -1132,8 +1152,10 @@ Sent only by the core, where the position sync runs:
 - `sync`, the **position sync (FEAT.414, ADR 0176)**. Once the game has given the core its map
   (`MumeCoreGodot.load_sync_map(path)`, the file's format at the top of indemma-libs `mumecore/src/frontend/FrontendSync.h`),
   the package carries `"sync":{"how":"tracked","room":"812","candidates":["812"],"count":1,"steps":3}`: `how` is
-  `confirmed` (MUME named the room), `tracked` (one room fits since), `guess` (several fit; `room` matched the most
-  evidence) or `searching` (none, or more than 50; `room` empty); `room` and `candidates` (at most 5, best first) are
+  `confirmed` (MUME named the room), `tracked` (one room fits since), `guess` (several fit and `room` matched the most
+  evidence, or a single room is in doubt, so `count` can be 1: it was followed although something MUME showed contradicts
+  it, or MUME gave a `serverId` the map lacks and the room was found away from where the step led) or `searching` (none,
+  or more than 50; `room` empty); `room` and `candidates` (at most 5, best first) are
   the keys of the game's map file (Indemma's map ids); `count` how many fit; `steps` the room displays since MUME last
   named the room.
 
@@ -1537,7 +1559,7 @@ poisoned, bleeding, entangled), `death`, `cast` (a delayed action starting, goin
 broken or refused), `self` (the player's own state changing in a way the prompt may not show),
 `affect` (a lasting effect taking hold, wearing off or being renewed, or a heal landing),
 `rescue` (somebody taking a fight off somebody else) and `assist` (somebody joining a fight on
-somebody's side); `rescue` and `assist` since FIX.16 step 3; `skill` (a delayed skill that is no spell) since FEAT.522. A client should
+somebody's side); `rescue` and `assist` since FIX.16 step 3; `skill` (a delayed skill that is no spell) since FEAT.522, `special` (a creature's own attack told in one line) since FEAT.551, and `ride` (somebody getting on or off a mount) since FEAT.550. A client should
 ignore a `kind`, `phase` or `detail` it does not know. `actor` and `target` name people
 as MUME wrote them, `you` for the player, with any group label such as `(K)` taken off. Only
 the fields a kind uses are sent, and a field the line said nothing for is omitted rather than
@@ -1752,7 +1774,7 @@ sent empty:
 
   Its Log tag is `combat.skill` alone, not `combat`, so these lines rank as before.
 - `bash` has no `phase` for a bash that landed (`actor` bashed `target`, who is down; also
-  "The cave-worm whips its tail around, sending X sprawling!"). `phase` `dodged` is a bash
+  "The cave-worm whips its tail around, sending X sprawling!", and "The scaly beast slaps its tail at X and sends him sprawling.", `target` `you` for "... at you and sends you sprawling."; both have `detail` `tail`). `phase` `dodged` is a bash
   that missed, which MUME always tells as the one who tried it losing their balance, so
   `actor` is on the ground and `target` is not: "You dodge a bash from X who loses his
   balance[ and falls].", "You evade X's bash, causing him to fall flat on his face.", "Y
@@ -1842,6 +1864,37 @@ sent empty:
   published as `cast` `done`. A client that stumbles its figure on a refused move should not on
   these. A client should treat an unknown `detail` as a refusal it has no words for. Before this
   field existed `refused` meant `fighting` only.
+- `special` (since FEAT.551) is a creature's own attack told in one line that is neither a blow nor a spell; `detail` says
+  which, `actor` is the creature, `target` the one it is aimed at (`you`, a name, or omitted where it is aimed at nobody):
+
+  | `detail` | MUME's words | `target` |
+  |---|---|---|
+  | `web-start` | A great, dark spider looks maliciously at you and starts threading webs! | you |
+  | `web` | A great, dark spider quickly begins to weave a tight, sticky web around your body! / ... around X's body! | you, X |
+  | `wind` | An ebon wraith breathes a black and withering wind! | |
+  | `shriek` | An ebon wraith utters a piercing shriek. | |
+  | `roar` | A cave-lion issues a thundering roar as it lands a massive paw on you! / ... on X! | you, X |
+  | `howl` | A pack leader turns his muzzle upwards and starts a long, wolfish howl! (his, her, its) | |
+  | `far-howl` | You hear the long howl of a wolf from the east. (north, south, west, above, below; sometimes in capitals) | |
+  | `whip` | The Balrog entangles you with its great whip, tearing your flesh! | you, X |
+  | `tail` | The scaly beast slaps its tail around, making the ground tremble. | |
+
+  A `far-howl` has no `actor` and carries `direction`, the way it came from: `north`, `south`, `east`, `west`, `up` or
+  `down` ("above" and "below", as the death cry heard from the next room gives them). `direction` is sent only where
+  there is one. A `web-start` and the `web` that follows it are one attack. "You lose faith and feel weaker!" after a
+  `wind` is not read. A tail slap that knocks somebody down is a `bash` with `detail` `tail` on the wire, never a `special`; a client that
+  wants the tail's sound derives it from that `detail` (Indemma's CombatFeed sends it on `special` as well).
+- `ride` (since FEAT.550) is somebody getting on or off a mount, told in one line; `detail` says which, `actor` is the rider (`you` for the
+  player), `target` the mount as MUME names it (label off):
+
+  | `detail` | MUME's words |
+  |---|---|
+  | `mount` | You pick up a pack horse's reins and start riding him. / You grab on to a hungry warg's fur and start riding it. / You are now riding X. / N picks up X's reins and starts riding him. / N grabs on to X's fur and starts riding it. / N mounts on X, and begins riding him. (the comma before "and" is in some lines) |
+  | `dismount` | You stop riding X. / N dismounts from X, and stops riding him. |
+  | `unseated` | You stop riding X as he falls. / N dismounts from X as he falls to the ground. |
+
+  "You stop riding X." after "ZBLAM! X doesn't want you riding him anymore." is a throw: the `refused` event `thrown` comes first and a
+  client may take the stop line for `unseated` (Indemma's CombatFeed does, once). Speech, tells and narrates never match.
 - `death` names who died in `actor`; the player's own "You are dead! Sorry..." has `actor`
   `you`.
 - `self` has a `phase` of `stunned` (also "An extremely bright flash of light stuns you!", a
@@ -2814,6 +2867,9 @@ entry have rules of their own:
   wounds. A line binding or cleaning the player's wound updates the one wound it can tell apart (the only
   one it fits, otherwise the most severe, unbound wounds first for a bind); that wound then has `source`
   "line" and `refreshed`. A line never adds a wound `stat` did not list.
+  "You don't have any wounds to bind." (event `effect` "none unbound") drops every wound that is not bound, and the
+  bleeding. It does not say the player has no wound: a bound one stays until a `stat` or `info` no longer lists it (in a
+  log of 2019-09-27 a `stat` right after the line still lists two, "(bound up)").
 
 These wound lines also come as `MMapper.Combat.Event` with kind `affect`, detail `wound`, no phase, and
 `effect` set to the new state.
@@ -2917,9 +2973,9 @@ an MMapper before them never sends):
 
 ```json
 MMapper.Char.Followers {"followers":[],"following":"Grayelf",
- "leader":{"name":"Grayelf","you":false},"players":["Budach"],
+ "leader":{"name":"Grayelf","you":false},"players":["Budrin"],
  "protect":{"protecting":["Kazadoe"]}}
-MMapper.Char.Followers {"followers":[],"leader":{"you":true},"players":["Budach"]}
+MMapper.Char.Followers {"followers":[],"leader":{"you":true},"players":["Budrin"]}
 MMapper.Char.Followers {"followers":[],"players":[],"protect":{"protecting":[]}}
 ```
 
@@ -3024,6 +3080,81 @@ keeping that reading only for an MMapper that does not list it.
 | `level` | string | the level sentence's comparison as a code (`slightly-higher`, `significantly-higher`, `slightly-lower`, `same`); left out when MUME sent none |
 | `target` | string | what the player typed after `consider` (`orc`, `2.orc`), when the command went through MMapper; left out when not seen |
 
+### MMapper.Char.Track: hunting tracks and trail
+
+MUME's `track` and `pursue` output: room track listings, empty-room replies, active trail readings, automatic or manual
+follows, and trail endings. `MMapper.Char.Track` belongs to module `MMapper.Char` and is an event package: it is never
+replayed.
+
+```json
+MMapper.Char.Track {"kind":"room","tracks":[{"who":"a big orc","enemy":false,"count":2,"quality":"plain","bloody":true,"dir":"east","from":false,"age":"less than 1 hour"}]}
+MMapper.Char.Track {"kind":"none"}
+MMapper.Char.Track {"kind":"trail","who":"*Elrond*","enemy":true,"quality":"clear","bloody":false,"dir":"north","from":false,"age":"less than 2 hours"}
+MMapper.Char.Track {"kind":"follow","dir":"north","pursued":true}
+MMapper.Char.Track {"kind":"end","why":"found","who":"*Elrond*","enemy":true}
+```
+
+Listed in `Session.State` `packages` as `Char.Track`. Directions are full lowercase English
+words: `north`, `east`, `south`, `west`, `up`, `down`.
+
+| `kind` | Fields | Meaning |
+|---|---|---|
+| `room` | `tracks`: array of track entries | Result of bare `track` in the current room |
+| `none` | none | Bare `track` found no tracks in the current room |
+| `trail` | `who`, `enemy`, `quality`, `bloody`, `dir`, `from`, `age` | Active trail reading from `track <target>` or follow-up |
+| `follow` | `dir`, `pursued` | Character followed tracks toward `dir` (`pursued` is true for `pursue`/forced follow) |
+| `end` | `why`, optional `who`, optional `enemy` | Trail ended; `why` is `found`, `lost`, `cannot`, `stopped`, or `no-trail` |
+
+Track entry fields (in `tracks[]` for `room` and top-level for `trail`):
+
+| Field | Type | Meaning |
+|---|---|---|
+| `who` | string | Creature or player name as MUME printed it (including `*...*` for enemies) |
+| `enemy` | boolean | Whether `who` was marked as an enemy (`*...*`) |
+| `count` | integer | Number of prints on `room` entries (`0` means MUME omitted the count with double-space plural `tracks`) |
+| `quality` | string | `apparent`, `clear`, `plain`, `vague`, `faint`, or empty string `""` |
+| `bloody` | boolean | True when the line included `, bloody` |
+| `dir` | string | Lowercase direction: `north`, `east`, `south`, `west`, `up`, or `down` |
+| `from` | boolean | True for incoming tracks (`coming from ...`), false for outgoing (`leading ...`) |
+| `age` | string | MUME's age clause (for example `less than 1 hour`) |
+
+### MMapper.Char.Whois: what MUME says of a player
+
+MUME's reply to `whois NAME`, read into fields. An event package of module `MMapper.Char`, never replayed, sent once at
+the prompt that ends the reply, whether or not the reply went through MUME's pager. It is sent only for a `whois` the
+player asked (the reply must begin with the asked name; case and accents do not count) and only when the first sentence
+is understood; the terminal text comes as always. The reply's lines are
+not sent as `MMapper.Log.Line`; a line that turns out to be no whois, or stands between the pages and is not the reply's
+(`You are hungry.`, a tell, a blow), is.
+
+```json
+MMapper.Char.Whois {"asked":"bramur","name":"Bramúr","fullname":"Bramúr, Polisher of Unlit Lanterns","title":"Polisher of Unlit Lanterns","level":67,"about":"Beorning Beekeeper","seen":"Is playing from *.example.","text":["He knits socks for crows."],"complete":true}
+MMapper.Char.Whois {"asked":"tolmir","name":"Tolmir","fullname":"Tolmir IX","title":"IX","sex":"male","about":"Beorning","level":43,"age":{"years":112,"months":17,"days":40},"height":"nineteen feet one","weight":"twenty-two stone","fellowship":"Tolmir walks the road alone; no fellowship eases their burden.","resets":[{"what":"full reroll","when":"now"}],"text":["He whistles at crows."],"complete":true}
+```
+
+Listed in `Session.State` `packages` as `Char.Whois`. `name`, `fullname`, `about`, `text` and `complete` are always
+there; every other field is left out when MUME did not say it.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `asked` | string | the name as the player typed it |
+| `name`, `fullname`, `title` | string | the name alone, name and title as MUME wrote them, and the title alone |
+| `about` | string | race, or race and class, as MUME wrote it (`Ent`, `Beorning Beekeeper`, `Ent (Gardener)`) |
+| `sex` | string | `male`, `female` or `neuter`, in the long form only |
+| `level` | integer | read from words or digits |
+| `retired` | boolean | true when the first sentence ends in `[Retired]` |
+| `seen` | string | the sentence on playing or the last login |
+| `age` | object | `years`, `months`, `days`, integers, each only when said; `eleventy-two` is 112 |
+| `height`, `weight` | string | in MUME's words |
+| `fellowship` | string | the sentence about a fellowship |
+| `resets` | array | `{what, when}`: `full reroll`, `limited reroll`, `practice reset`, `age reset`, and when |
+| `text` | array of strings | every line not read into a field, in order, as written, indentation kept |
+| `complete` | boolean | false when the pager was left before its end |
+
+The sentences on age, build, fellowship and resets are read only in the long form (`X is a male Beorning.`), so far seen
+only in answer to `info NAME` at the account menu, which this package does not read; in the
+short form everything under the first lines is the player's own description and stays in `text`.
+
 ### MMapper.Char.Refused: a command MUME refused
 
 MUME refuses in prose, one sentence per reason, and the sentence seldom names the command. `MMapper.Char.Refused`
@@ -3110,6 +3241,14 @@ next room display says what is really there. "X suddenly falls twisting to the g
 falling, suddenly disappears." is a fall room, not magic, and is no event. No closing line of a
 portal is known. Only the wearer is told of an icy ring wearing thin; middle stages, if MUME has
 any, are not in the logs.
+
+A campfire is no `MMapper.Room.Event`, but changes the room's objects the same way, `entered` false:
+"You finish gathering the wood into a pile and set it on fire." / "X finishes gathering the wood into
+a pile and sets it on fire." lists "A small campfire burns here, its low flames giving off only a
+little light." (`name` and `keyword` `campfire`), or relights the small campfire already listed; "You
+cover a campfire." / "X covers a campfire." turns a burning one into "... its embers barely giving off
+any light."; "A campfire slowly decays into dust." and "The small campfire flickers and diminishes into
+ashes." take it off the list. Nothing is added in a room the last display could not show.
 
 ### Watched rooms (watch room)
 
@@ -4517,6 +4656,16 @@ A character-select screen subscribes to `MMapper.Account`, sends `list` itself w
 
 Added 2026-10-02 (indemma-libs: `mumetext/QuietCapture.*`, `mumeproto/CommandRunner.*`).
 
+**Dialog boundaries (FEAT.868).** With `quiet` 5, `bracket: true` also covers quiet `examine <target>`,
+`show <number>`, `prac`, `stat` and `score`. Use `container: true` on a bounded examination to require a
+complete container listing for that exact target. On trade requests the read actions are `shop.list`,
+`shop.pieces`, `shop.value`, `guild.list`, `inn.offer` and `char.trophies`. Each pair has a five-second
+deadline and costs two of three instant slots per five seconds. Count stat itself as a third slot.
+The verified closing marker confirms processing (`processed`). Only a recognized whole answer confirms
+success (`complete`). A failed or interrupted read never authorizes replaying a transfer or purchase.
+Use ordinary reads on older connections and when the pair cannot safely start. A requested bounded
+container read can be refused before sending if the core is busy or its marker allowance is exhausted.
+
 Some things MUME says only in answer to a command: the practice table (`prac`), the figures of
 `stat` and `info`. A frontend that wants them without the player asking sends the command as a
 **quiet command**: MMapper sends the line to MUME itself, answers MUME's pager until the reply is
@@ -4534,6 +4683,34 @@ for all of them. It gives a frontend nothing it could not already send through
 `MMapper.Input.Command`, and less: it only takes MMapper's word for which output is the reply.
 
 ### 36.1 Request and reply
+
+With `quiet >= 2` a frontend can ask for a compact refresh with
+`MMapper.Input.Quiet {"id":"unique-request-id","text":"info","sheet":true}`.
+The core generates the formatted command and pairs the reply with its own delimiters.
+Only a complete successful matching reply can supply the optional `sheet` object on
+`MMapper.Input.Reply`. The request ID and logical text `info` remain unchanged.
+The optional text keys are `citizen` and `warFame`. Numeric keys are `playedHours`,
+`ob`, `db`, `pb`, `armour`, `wimpy`, `hp`, `maxhp`, `mana`, `maxmana`, `mp` and `maxmp`.
+Unavailable fields are absent. Keep citizenship separate from the list of welcoming towns.
+Only apply a vital together with its maximum when neither has been updated by GMCP since
+the request went out. Ordinary `info` remains the source of the full sheet and works on version 1.
+With `quiet >= 3`, an automatic read (`auto: true`) may run during combat for an exact
+`info`, the marked sheet, `stat` or the existing level query `info MMXP %l %x %X %t %T`.
+The core allows at most three such reads in any five seconds, one at a time.
+Player input, delayed actions, paging and trades still take priority. Older clients keep
+their existing gate. The character sheet gets HP, mana, movement and bonuses from one
+marked reply. No automatic `score` or alias dump is needed for these figures.
+[MUME news 2693](https://mume.org/news/game/2693.php) lists the instant commands and
+warns that a stat read immediately after a mood change can show the previous bonuses.
+
+A verified, complete, unpaged marked reply may include two positive integers.
+`checkpoint` is the marker's own departure number. `wireThrough` is the latest tracked
+departure at validation. Their difference counts later sends, including core commands.
+MUME may already have processed some of them. Neither number establishes command
+success, the number still queued, or whether an interrupted action took effect.
+Compare only within the same connection. Never retry an action on this evidence.
+Run `python3 tools/queue_checkpoints.py all-log-file` on a capture to see these observations.
+
 
 ```text
 MMapper.Input.Quiet {"id":"k1","text":"prac"}
@@ -4575,6 +4752,8 @@ Reply:
 | `refused` | `busy` | a trade operation or another quiet command is running or waiting: one thing at a time |
 | `refused` | `pager open` | MUME's pager is showing a reply of the player's: the command would answer it |
 | `refused` | `not idle` | MUME was not idle (36.2); refused at once, nothing was sent |
+| `refused` | `fight` | `quiet` 3: an automatic read without `hold` that cannot go at once while anyone in the room fights; nothing was sent |
+| `stopped` | `fight` | `quiet` 3: a fight began while an automatic read without `hold` waited in the queue; nothing was sent |
 | `failed` | `timeout` | no reply within five seconds of the command reaching MUME, or of the last pager answer; or the line never reached MUME (MMapper kept or rewrote it on the way) |
 | `failed` | `no reply` | the window closed with no line of a reply (another line went to MUME, and the next prompt came bare) |
 | `failed` | `overlapping command` | another line reached MUME between MMapper's sending the command and its reaching MUME; nothing was hidden, MUME's answer is in the terminal |
@@ -4602,7 +4781,7 @@ command is the command's:
   prompt, and half a second has passed since the last line was sent; or nothing was sent and nothing came for five
   seconds.
 
-Nothing waits inside MMapper: a request that cannot go is refused at once, and the frontend asks again when it likes.
+A queued read is checked again before dispatch. During combat the core refuses an automatic read that cannot go unless the caller explicitly requests a hold.
 
 ### 36.3 What is hidden
 
@@ -4789,7 +4968,8 @@ cast, condition, affect, rescue, assist, refused), `combat.<outcome>` (hit, parr
 `login`, `account`, `container`, `door`, `refused`, `items`, `item`, `stat`, `score`, `info`,
 `followers`, `shop`, `guild`, `inn`, `trophies`, `comm`, `comm.<kind>` (tell, gtell, narrate, yell,
 shout, say, song, pray, emote, social), `move`, `magic`, `achievement`, `weather`, and `text` when
-nothing else claimed the line. A message of communication over several lines is one record.
+nothing else claimed the line. A message of communication over several lines is one record, and both
+`text` and `plain` join them as one line: MUME's line breaks follow the player's line width.
 An `items` line of the player's own listing (and of every container) is about `you`; one of
 someone else's (`<Name> is using:`, a peek) has the owner among its names, so it is `other` or `group`.
 
@@ -4904,6 +5084,7 @@ It subscribes with `MMapper.Command 1`; `MMapper.Session.State` says `commandSta
 | `answer` | the lines taken as its answer, without colour, at most 32 of at most 1024 characters. Words heard before stay: a price after `rent`, unknown words before the real answer |
 | `answerCut` | true, only when the answer had more lines than that |
 | `ageMs` | how long ago it was asked for, when this was sent |
+| `wireSequence` | Optional departure number assigned when a tracked line leaves the core, starting at one for a new command list. Absent for lines that never left. |
 | `sentMs`, `answeredMs` | time from asking to leaving, and to the answer; absent until then |
 | `operation` | only for a line of a trade request: `{"id", "action", "step", "steps", "done", "refused", "unclear"}`. `id` is the request's, the line's own id is `<request id>#<step>`; `steps` is 0 when practising up to the limit. The three counts are lines of this request by state now |
 

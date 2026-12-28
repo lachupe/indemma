@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "at-a-cliff-11502766",
  "space": "space:at-a-cliff",
- "bundle_hash": "93b0996a3542",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A lone steep rock spike stands in the grassy plains south of a wood edge, with a spring gurgling from a crack at its foot into a granite basin. From the grass at its foot a walker climbs the spike to its wind-polished, nearly flat top, which has rocks for shelter and a view over the flat land; from the foot one can also climb down into the Forested Valley basin.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "looms here over the bed of grass"
+   "quote": "looms here over the bed of grass",
+   "text_hash": "edee4913f4da"
   },
   {
    "key": "mume:85188",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "top of this cliff is nearly flat"
+   "quote": "top of this cliff is nearly flat",
+   "text_hash": "b5e4cc88b1dd"
   }
  ],
  "ways": [

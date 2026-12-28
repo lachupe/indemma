@@ -82,7 +82,13 @@ static func build_bridge(view: RoomObjectView, variant: String) -> void:
 					view.box(Vector3(x, 0.6, z), Vector3(0.2, 1.3, 0.2), view.wood)
 				for x: float in edge_posts(view, z, [-6.0, -4.0, -2.0, 0.0, 2.0, 4.0, 6.0]):
 					view.cylinder(Vector3(x, 0.5, z), 0.02, 1.0, hemp)
-		"log", "fallen", "trunk":
+		"log":
+			build_log_bridge(view, DECK_LENGTH, WayShape.deck_width(), LOG_TRESTLES)
+		LOG_ARM, LOG_ARM_BACK:
+			var outer: float = 1.0 if variant == LOG_ARM else -1.0
+			build_log_bridge(view, DECK_LENGTH, WayShape.deck_width(),
+				LOG_TRESTLES.filter(func(x: float) -> bool: return x * outer > 0.0))
+		"fallen", "trunk":
 			var shades: Array[StandardMaterial3D] = [view.material(Color(0.36, 0.27, 0.17)), view.material(Color(0.31, 0.24, 0.16))]
 			var logs: int = maxi(2, roundi(WayShape.deck_width() / 0.8))
 			var pitch: float = WayShape.deck_width() / logs
@@ -134,7 +140,8 @@ static func deck_rect(view: Node3D) -> Rect2:
 ## The look an arm of an L is built in: a stand-in whose piers, columns, arches or legs would stand at the turn, in the middle
 ## of the room ("its 'feet' on the outside parts of the room", the user, 2026-10-27), takes its plain deck there.
 const TURN_LOOKS: Dictionary = {"viaduct": "stone", "viaduct_ruined": "stone", "stone_arch": "stone", "stone_piers": "stone",
-	"stone_ruined": "stone", "elven": "marble", "trunk": "log"}
+	"stone_ruined": "stone", "elven": "marble", "trunk": "fallen",
+	"log": LOG_ARM}
 
 ## A deck that turns a corner (RoomObjectView.turn; FEAT.124, MAPEDIT.146 "we need L formed bridges", Bridge over a Pool of
 ## Darkness 118677): one walk in two arms of the same build, each a straight deck of its look stretched along its length.
@@ -150,13 +157,13 @@ static func build_turn(view: RoomObjectView, variant: String) -> void:
 	var turn: float = float(view.turn)
 	var middle: float = rects[0].get_center().x
 	var stretch: float = rects[0].size.x / DECK_LENGTH
-	build_arm(view, look, Vector3(middle, 0, 0), 0.0, stretch,
+	build_arm(view, LOG_ARM_BACK if look == LOG_ARM else look, Vector3(middle, 0, 0), 0.0, stretch,
 		[Vector3((-half - middle) / stretch, (half - middle) / stretch, turn)])
 	build_arm(view, look, Vector3(0, 0, rects[1].get_center().y), -turn * PI / 2.0, rects[1].size.y / DECK_LENGTH, [])
 	if look in ["stone", "marble", "stone_bare", "iron", "silver", "gilded"] or look.begins_with(COVERED):
 		if look != "stone_bare":
 			view.box(Vector3(half - 0.15, 0.25, 0), Vector3(0.3, 0.5, width), deck_stone(look == "marble"))
-	elif not look in ["natural", "natural_turf", "log", "fallen", "trunk", "web", "plank_ruined"]:
+	elif not look in ["natural", "natural_turf", LOG_ARM, "fallen", "trunk", "web", "plank_ruined"]:
 		var rope: bool = look == "rope"
 		var rail: StandardMaterial3D = view.material(Color(0.6, 0.52, 0.36)) if rope else view.wood
 		for z: float in [-half + 0.1, 0.0, half - 0.1]:
@@ -380,29 +387,16 @@ static func build_bridge_silver(view: RoomObjectView) -> void:
 			view.box(Vector3((run.x + run.y) / 2, 1.08, z), Vector3(run.y - run.x, 0.05, 0.08), shades[0])
 			view.box(Vector3((run.x + run.y) / 2, 0.62, z), Vector3(run.y - run.x, 0.03, 0.05), shades[0])
 
-## A natural bridge of rock (MAPEDIT.26, A Natural Bridge over a Fissure, 17898: "Natural rock arch twenty feet wide,
-## grass and flowers on top"; it was the stone bridge's paved slab and parapet): one closed mass of rock, turf on its top
-## where the words say grass, no paving and no parapet, its outline wandering (nothing natural on a straight line) but never
-## inside the deck's width, thin at the crown and thickening into haunches at its ends, its underside rough. Under it the
-## bridge's abutments are the arch's rough legs (BridgeAbutment, the "natural" look). Its ends run on past the deck's into
-## the banks, sunk under their ground.
-## How far its sides wander out past the deck's edge, how much it widens where it meets the banks, how far the ends run on
-## past the deck's into the banks and how deep under the deck's level they end there, and the cross-sections along it.
-## It was 3.2 a side at its waist, inside the deck's 6: the figures on the deck stood over the air beside it, and the land
-## and the water showed through between its edge and the parapet's line ("The bridge is not 'full'. You can see through",
-## the user at A Sloping Bridge, 8088).
 const NATURAL_WANDER: float = 1.0
 const NATURAL_FLARE: float = 0.8
 const NATURAL_REACH: float = 1.6
-const NATURAL_SINK: float = 0.6
+const NATURAL_SINK: float = 2.6
 const NATURAL_STEPS: int = 36
-## The points of a cross-section's top, edge to edge.
 const NATURAL_ACROSS: int = 8
 
 static func build_bridge_natural(view: RoomObjectView, turfed: bool = false) -> void:
-	var top_rock: Material = Palette.shade(null, Color("535c43"), Palette.SATURATION, 0.0, Palette.DETAIL_NONE) if turfed \
-		else Palette.shade(null, Color(0.50, 0.48, 0.44), Palette.SATURATION, 0.0, Palette.DETAIL_ROCK)
-	var rock: Material = Palette.shade(null, Color(0.42, 0.40, 0.36), Palette.SATURATION, 0.0, Palette.DETAIL_ROCK)
+	var rock: Material = RockSkin.country()
+	var top_rock: Material = Palette.shade(null, Color("535c43"), Palette.SATURATION, 0.0, Palette.DETAIL_NONE) if turfed else rock
 	var half_deck: float = WayShape.deck_width() / 2.0
 	var reach: float = DECK_LENGTH / 2.0 + NATURAL_REACH
 	var rings: Array[PackedVector2Array] = []
@@ -720,14 +714,17 @@ static func deck_iron(plates: bool = false) -> Material:
 
 ## Planks laid across the way, two shades alternating, on two beams along its edges.
 static func build_plank_deck(view: RoomObjectView, length: float, width: float, thickness: float) -> void:
-	var shades: Array[StandardMaterial3D] = [view.material(Color(0.42, 0.31, 0.19)), view.material(Color(0.37, 0.27, 0.17))]
+	var shades: Array[Material] = []
+	for tint: String in PLANK_TINTS:
+		shades.append(HouseScans.shared_for("plank", tint, Palette.HOUSE_WALL))
+	var beam: StandardMaterial3D = view.material(Color(0.37, 0.27, 0.17))
 	var count: int = int(length / 0.5)
 	# The boards touch: a hairline between each, the dark under the deck through it, shimmered as the camera moved (the
 	# user at Bridge over a Pool of Darkness 118677, 2026-10-27: "flickers"). The beams stand just clear of the boards.
 	for i: int in range(count):
-		view.box(Vector3(-length / 2 + 0.25 + i * 0.5, -thickness / 2, 0), Vector3(0.5, thickness, width), shades[i % 2])
+		view.box(Vector3(-length / 2 + 0.25 + i * 0.5, -thickness / 2, 0), Vector3(0.5, thickness, width), shades[(i * 2) % 3])
 	for z: float in [-width / 2 + 0.3, width / 2 - 0.3]:
-		view.box(Vector3(0, -thickness - 0.16, z), Vector3(length, 0.3, 0.5), shades[1])
+		view.box(Vector3(0, -thickness - 0.16, z), Vector3(length, 0.3, 0.5), beam)
 
 ## A slab with a low parapet along either edge, open where `openings` say; none where `parapet_too` is false (a bare span).
 static func build_stone_deck(view: RoomObjectView, marble: bool, length: float, width: float, parapet_too: bool = true) -> void:
@@ -816,17 +813,57 @@ static func build_log_deck(view: RoomObjectView, length: float, width: float, ru
 		if pick == 2:
 			piece.rotation.z = 0.1 if i % 2 == 0 else -0.1
 
+const LOG_ARM: String = "log_arm"
+const LOG_ARM_BACK: String = "log_arm_back"
+const LOG_STRINGER_RADIUS: float = 0.35
+const LOG_PILE_RADIUS: float = 0.3
+const LOG_TRESTLES: Array[float] = [-7.4, -6.0, 6.0, 7.4]
+const LOG_RAIL_POSTS: Array[float] = [-7.7, -4.0, 0.0, 4.0, 7.7]
+
+static func build_log_bridge(view: RoomObjectView, length: float, width: float, trestles: Array[float]) -> void:
+	var bark: StandardMaterial3D = view.material(Color(0.27, 0.20, 0.13))
+	var peeled: StandardMaterial3D = view.material(Color(0.42, 0.32, 0.20))
+	var shades: Array[StandardMaterial3D] = [bark, view.material(Color(0.34, 0.26, 0.17)), view.material(Color(0.31, 0.24, 0.16))]
+	var rounds: int = int(length / 0.8)
+	for i: int in range(rounds):
+		var x: float = -length / 2 + 0.8 * i + 0.4
+		var cross: MeshInstance3D = view.cylinder(Vector3(x, -0.4, 0), 0.4, width - 0.24 * (i % 3), shades[i % 3])
+		cross.rotation.x = PI / 2
+	var beam_y: float = -0.8 - LOG_STRINGER_RADIUS
+	var line: float = width / 2 - 0.45
+	for z: float in [-line, line]:
+		var stringer: MeshInstance3D = view.cylinder(Vector3(0, beam_y, z), LOG_STRINGER_RADIUS, length, bark)
+		stringer.rotation.z = PI / 2
+	var head: float = beam_y - LOG_STRINGER_RADIUS
+	for x: float in trestles:
+		var cap: MeshInstance3D = view.cylinder(Vector3(x, head - LOG_PILE_RADIUS, 0), LOG_PILE_RADIUS, width, peeled)
+		cap.rotation.x = PI / 2
+		for z: float in [-line, 0.0, line]:
+			view.cylinder(Vector3(x, head - SUPPORT_DEPTH / 2, z), LOG_PILE_RADIUS, SUPPORT_DEPTH, bark)
+		for lean: float in [-1.0, 1.0]:
+			var brace: MeshInstance3D = view.cylinder(Vector3(x + 0.34, head - 1.6, 0), 0.14, Vector2(line * 2, 2.4).length(), peeled)
+			brace.rotation.x = lean * atan2(line * 2, 2.4)
+	for z: float in [-width / 2 + 0.2, width / 2 - 0.2]:
+		for x: float in edge_posts(view, z, LOG_RAIL_POSTS):
+			view.cylinder(Vector3(x, 0.55, z), 0.14, 1.1, bark)
+		for run: Vector2 in rail_runs(view, z, length):
+			var rail: MeshInstance3D = view.cylinder(Vector3((run.x + run.y) / 2, 1.05, z), 0.11, run.y - run.x, peeled)
+			rail.rotation.z = PI / 2
+
 ## A timber wharf's floor (FIX.73's second step, the user: "Timber wharf where it says planks"): planks over the whole
 ## room, `size` square, the boards along X (MapRoomView.build_quay_edges() turns it so that they run along the water's
 ## edge), their top a little over the street's floor at y 0, three shades of weathered wood. A built thing: straight.
 const WHARF_TOP: float = 0.05
+const PLANK_TINTS: Array[String] = ["95846f", "7b6c5a", "8a7a64"]
 static func build_wharf_floor(view: RoomObjectView, size: float) -> void:
-	var shades: Array[StandardMaterial3D] = [view.material(Color(0.40, 0.31, 0.21)), view.material(Color(0.35, 0.27, 0.18)),
-		view.material(Color(0.38, 0.30, 0.21))]
+	var shades: Array[Material] = []
+	for tint: String in PLANK_TINTS:
+		shades.append(HouseScans.shared_for("plank", tint, Palette.HOUSE_WALL))
 	var thickness: float = 0.08
 	var count: int = int(size / 0.5)
 	for i: int in range(count):
-		view.box(Vector3(0, WHARF_TOP - thickness / 2, -size / 2 + 0.25 + i * 0.5), Vector3(size, thickness, 0.48), shades[(i * 2) % 3])
+		var step: float = 0.012 * float(i % 2)
+		view.box(Vector3(0, WHARF_TOP - thickness / 2 + step / 2, -size / 2 + 0.25 + i * 0.5), Vector3(size, thickness + step, 0.5), shades[(i * 2) % 3])
 
 ## A timber wharf's edge along one of its water sides (FIX.73's second step: "planks to the water's edge on pilings, no
 ## stone face"), in the frame build_quay_edge() has (the side along X, `length` long, the water towards +Z past z 0,

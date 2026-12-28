@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "tunnel-of-the-hill-trolls-16593297",
  "space": "space:tunnel-of-the-hill-trolls",
- "bundle_hash": "57ea5d4bfe2c",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A hill-troll den under the dark forest by their camp. A door in the camp leads east into the Sullen Cave, dug out of black rock, where a stone slab on the floor hides a way down into a dead-end tunnel; from the camp a rough stair also leads straight down into the troll tunnel, which runs west past claw-marked walls and turns south into a large cave used as a larder of hanging corpses.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "this gloomy cave has been dug out"
+   "quote": "this gloomy cave has been dug out",
+   "text_hash": "1b3c7e43b797"
   },
   {
    "key": "mume:1454617",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "roots grow down from the forest above"
+   "quote": "roots grow down from the forest above",
+   "text_hash": "9c793a43f8aa"
   },
   {
    "key": "mume:11897438",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "has been hollowed out by the hill trolls"
+   "quote": "has been hollowed out by the hill trolls",
+   "text_hash": "76c825d5afc3"
   },
   {
    "key": "mume:10393207",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "The walls of the tunnel are stricken"
+   "quote": "The walls of the tunnel are stricken",
+   "text_hash": "70814d0f6786"
   },
   {
    "key": "mume:3057196",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "suddenly opens into a large cave"
+   "quote": "suddenly opens into a large cave",
+   "text_hash": "a11f9198af0c"
   }
  ],
  "ways": [

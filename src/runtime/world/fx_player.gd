@@ -17,7 +17,7 @@ const PLAIN_LEVEL: float = 8.0
 const PLAIN_AFTER: float = 0.5
 const NEUTRAL_COLOUR: String = "#c9d4e4"
 const CAST_PHASES: Array[StringName] = [&"gather", &"release", &"fizzle", &"backfire"]
-const OPENS: Dictionary[String, StringName] = {"cast/gather": &"gather", "cast/release": &"release",
+const OPENS: Dictionary[String, StringName] = {"cast/gather": &"gather", "cast/release": &"release", "cast/land": &"impact",
 	"cast/fizzle": &"fizzle", "cast/backfire": &"backfire", "spell": &"carrier", "affect": &"impact", "area": &"impact"}
 
 var mode: String = "full"

@@ -64,6 +64,7 @@ from bake.surface import cover_field
 from bake.surface import desolation
 from bake.surface import paint_files
 from bake.surface import road_surfaces
+from bake.props import pieces as props_pieces
 from bake.shared.common import log
 from bake.room_rules.room_facts.death_kind import is_fall
 from bake.shared.grid import FINE
@@ -83,6 +84,7 @@ NEIGHBOUR_STEPS = 2
 NEIGHBOUR_WEIGHT = (1.0, 0.5)
 SPREAD = 2
 NEVER_LENT = ("ash",)
+BARE_STONE = ("bare_rock", "scree", "gravel")
 HEADLAND = "grass"
 NO_VOTE = ("ROAD", "SHALLOW")
 TERRAIN_DEFAULT = {
@@ -97,8 +99,8 @@ TERRAIN_DEFAULT = {
 DRY_BED = ([("gravel", 1.0)], [("stones", "patches")])
 EDGE_ACROSS = {"FIELD": "open", "HILLS": "open", "ROAD": "road", "BRUSH": "brush", "WATER": "water", "SHALLOW": "water", "RAPIDS": "water"}
 EDGE_PAIRS = {"FOREST": ("open", "road", "brush", "water"), "FIELD": ("water",)}
-SHORES = ("WATER", "RAPIDS")
-ROW_LINES = ("ROAD", "WATER", "SHALLOW", "RAPIDS")
+SHORES = vocab.terrain("open_water")
+ROW_LINES = ("ROAD",) + vocab.terrain("water")
 ROW_LONG = 1.25
 CRACKED = re.compile(r"\bcrack|\bparch|\bsun-?baked\b", re.I)
 WILD = re.compile(r"\bwild", re.I)
@@ -137,11 +139,14 @@ def growth_hands(rows, rooms, ids):
         rid = str(ids.get(key))
         if rid not in rooms or rooms[rid]["terrain"] not in OPEN or rooms[rid]["terrain"] == "SHALLOW":
             raise ValueError(f"growth needs a dry land room: {key}")
-        if (not isinstance(row, dict) or set(row) - {"trees", "under", "bare", "reason", "request"}
+        if (not isinstance(row, dict) or set(row) - {"trees", "under", "bare", "ground", "lush", "saplings", "reason", "request"}
                 or not all(isinstance(row.get(k), str) and row[k].strip() for k in ("reason", "request"))
-                or not {"trees", "under", "bare"}.intersection(row)
+                or not {"trees", "under", "bare", "ground", "saplings"}.intersection(row)
+                or ("ground" in row and row["ground"] not in cc.BASE_KINDS)
+                or ("lush" in row and (row["lush"] is not True or row.get("ground") not in ("tall_grass", "heath", "moss") or "bare" in row))
                 or ("trees" in row and row["trees"] not in tuple(TREE_STANDS))
                 or ("under" in row and row["under"] not in cc.SIZES)
+                or ("saplings" in row and (row["saplings"] is not True or "bare" in row))
                 or ("bare" in row and (row["bare"] is not True or "trees" in row or "under" in row))):
             raise ValueError(f"invalid growth request for room {key}")
         out[rid] = row
@@ -182,6 +187,8 @@ def growth_of(reading, terrain, cover, hand=None):
             growth.update(under=hand.get("under", "none"), under_basis="hand")
         if hand.get("bare"):
             growth["bare"] = True
+        if hand.get("saplings"):
+            growth["saplings"] = True
     return growth or None
 
 
@@ -270,6 +277,10 @@ def accents_of(cover):
     return [(k, cc.SIZES[s]) for k, s in ranked]
 
 
+def lendable(kind, terrain):
+    return kind not in NEVER_LENT and not (terrain == "FOREST" and kind in BARE_STONE)
+
+
 def fill(rooms, own):
     """Rule 2. `rooms` {id: {"terrain", "area", "exits": [ids]}} (the open rooms), `own` {id: own_cover() or None}. Returns {id: record} for
     every room of `rooms`: its own cover with basis "reading", or the filled base with basis "neighbours", "area" or "terrain" and only the room's own read accents.
@@ -279,7 +290,7 @@ def fill(rooms, own):
         if c is None or rid not in rooms:
             continue
         for kind, share in c["base"]:
-            if kind not in CROPS and kind not in NEVER_LENT:
+            if kind not in CROPS and lendable(kind, rooms[rid]["terrain"]):
                 by_area[(rooms[rid]["area"], rooms[rid]["terrain"])][kind] += share * c["conf"]
     out = {}
     for rid in sorted(rooms):
@@ -305,7 +316,7 @@ def fill(rooms, own):
                     if other is None or rooms[there]["area"] != room["area"]:
                         continue
                     for kind, share in other["base"]:
-                        if kind in NEVER_LENT:
+                        if not lendable(kind, room["terrain"]):
                             continue
                         votes[HEADLAND if kind in CROPS else kind] += share * other["conf"] * NEIGHBOUR_WEIGHT[step]
             frontier = nxt
@@ -326,12 +337,21 @@ def _filled(ground, basis, own):
             "conf": 0.0, "basis": basis, **({"littered": own["littered"]} if own else {})}
 
 
-def apply_desolation(records, desol, census):
+def trunk_drawn(entry, words):
+    """Whether the room's props piece `entry` already draws a lying trunk: a log, on the ground or as a bridge, or a tree whose evidence lays it down."""
+    for prop in (entry or {}).get("baked_props") or ():
+        kind = prop["prop"].split("@")[0]
+        if kind in ("log", "bridge:log") or (kind == "tree" and desolation.lays_a_tree(prop.get("evidence", ""), words)):
+            return True
+    return False
+
+
+def apply_desolation(records, desol, census, drawn=()):
     """FEAT.318 step 1 (bake/surface/desolation.py): the room's desolation record sets the cover STATE. Where lc-3 gave none (unknown): razed or burned ->
     burnt (char speckle; never an ash base), blighted -> withered, overgrown or ruined -> fallow with the `weeds` accent. Where lc-3 says growing or
     harvested and the record is overgrown, ruined or razed from a STRONG basis (materials.state, the room's own name), the field yields (an
     abandoned field is untended): fallow, or burnt when razed, weeds `whole`, a plain grain field the wild variant; the record's step-3 pieces
-    (desolation.pieces_of(): charred beams, debris, burned trees, a fallen-in barn, a burned house shell) take the first accent slots; lc-3's burnt and withered always win (lc-3 fallow stays fallow but gets the weeds and wild rows), a description-only word or a neighbour never overrides. lc-3's own value stays in the record as `lc3_state`."""
+    (desolation.pieces_of(): charred beams, debris, burned trees, a fallen-in barn, a burned house shell) take the first accent slots; lc-3's burnt and withered always win (lc-3 fallow stays fallow but gets the weeds and wild rows), a description-only word or a neighbour never overrides. lc-3's own value stays in the record as `lc3_state`. A room of `drawn` (trunk_drawn(): its props already lay a trunk) takes no `fallen_trees` piece unless it burned."""
     applied, won, yielded = collections.Counter(), 0, 0
     for rid, rec in records.items():
         d = desol.get(rid)
@@ -339,12 +359,15 @@ def apply_desolation(records, desol, census):
             continue
         rec["lc3_state"] = rec["state"]
         rec["desolation"] = [d["state"], list(d["marks"]), d["basis"], d["quote"]]
-        if d["state"] == "kept" and not d["marks"]:
-            continue
-        lay = [p for p in d.get("pieces") or () if p[0] not in (a[0] for a in rec["accents"])]
+        held = [a[0] for a in rec["accents"]]
+        if rid in drawn and "burned" not in d["marks"]:
+            held.append("fallen_trees")
+        lay = [p for p in d.get("pieces") or () if p[0] not in held]
         if lay:
             rec["accents"] = [tuple(p) for p in lay] + rec["accents"][:cc.ACCENT_SLOTS - len(lay)]
             applied["pieces"] += len(lay)
+        if d["state"] == "kept" and not d["marks"]:
+            continue
         gone = d["state"] in ("overgrown", "ruined", "razed")
         yields = gone and d.get("strong") and rec["state"] in ("growing", "harvested", "fallow")
         if rec["state"] != "unknown" and not yields:
@@ -375,6 +398,32 @@ def apply_desolation(records, desol, census):
     census["lc3_state_won"] = won
     census["fields_yielded"] = yielded
     census["applied"] = dict(applied)
+
+
+def bank_pieces(shores, desol, drawn=()):
+    """The water rooms' pieces {id: [(accent, size)]}: what their words lay on their banks (desolation.pieces_of()), by apply_desolation()'s rules.
+    A water room holds no cover record, so these are all the cover says of it."""
+    records = {rid: {"base": [], "accents": [], "state": "unknown", "variant": cc.VARIANT_PLAIN} for rid in shores if rid in desol}
+    apply_desolation(records, desol, {}, drawn)
+    named = {rid: {p[0] for p in desol[rid].get("pieces") or ()} for rid in records}
+    laid = {rid: [a for a in rec["accents"] if a[0] in named[rid]] for rid, rec in records.items()}
+    return {rid: accents for rid, accents in laid.items() if accents}
+
+
+def lay_banks(tex, taken, shores, banks):
+    """Writes `banks` (bank_pieces()) into the accent texels of the water rooms' cells; a cell of `taken` (a room's own, {cell: id}) stays that
+    room's. Returns the rooms laid {id: cell}."""
+    rows, cols = tex.shape[0], tex.shape[1] // cc.TEXELS_PER_CELL
+    laid, held = {}, set(taken)
+    for rid in sorted(banks, key=int):
+        cx, cy = cell = tuple(shores[rid]["cell"])
+        if cell in held or not (0 <= cx < cols and 0 <= cy < rows):
+            continue
+        held.add(cell)
+        laid[rid] = cell
+        for slot, (kind, size) in enumerate(banks[rid][:cc.ACCENT_SLOTS]):
+            tex[cy, cc.TEXELS_PER_CELL * cx + 1, slot] = cc.accent_byte(cc.A[kind], cc.S[size], True)
+    return laid
 
 
 def row_step(cell, lines, core, rid):
@@ -477,7 +526,9 @@ def _grass_as_one(kind):
 
 
 def vote_weight(rec):
-    """How strongly a room's ground votes for its region: its reading's confidence, or cc.REGION_FILLED by its basis."""
+    """A lush stand outweighs two full readings. Other ground uses reading confidence or the fill weight."""
+    if rec.get("lush"):
+        return 2.5
     if rec.get("basis", "reading") == "reading":
         return float(rec.get("conf", PATCH_DEFAULT_CONF))
     return cc.REGION_FILLED.get(rec.get("basis"), 0.0)
@@ -686,7 +737,10 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
     profiles = room_growth(mm, keys, readings, hands)
     records = fill(rooms, own)
     desol, desol_census = desolation.record(map_path, say=say)
-    apply_desolation(records, desol, desol_census)
+    stood = props_pieces.load()
+    words = desolation.load_words()
+    drawn = {rid for rid in [*records, *shores] if trunk_drawn(stood.get(keys.get(int(rid))), words)}
+    apply_desolation(records, desol, desol_census, drawn)
     census["desolation"] = desol_census
     cell_of = {rid: cell for rid, cell, _p in placed}
     for rid, rec in records.items():
@@ -695,6 +749,12 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
             rec["growth"] = growth
             if growth.get("under") == "none":
                 rec["accents"] = [a for a in rec["accents"] if a[0] not in UNDERGROWTH]
+        ground = hands.get(rid, {}).get("ground")
+        if ground:
+            rec["base"] = [(ground, 1.0)]
+            if hands[rid].get("lush"):
+                rec["lush"] = True
+                rec["variant"] = cc.VARIANT_WILD
         if rec["base"] and rec["base"][0][0] in CROPS and rid in cell_of:
             rec["row"] = row_step(cell_of[rid], rooms[rid].get("lines", ()), rooms[rid].get("core"), rid)
     census["fields_by_line"] = sum(1 for rid, r in records.items() if "row" in r and rooms[rid].get("lines"))
@@ -712,6 +772,10 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
     census["soft_edge_cells"] = len(edges)
     census["soft_edge_pairs"] = dict(sorted(pairs.items()))
     tex, owner = cells(placed, records, shape, bloom, sharp=sharp, meta=rooms, regions_out=regions, edges=edges, edge_kinds=edge_kinds)
+    plots = split_crop_plots(owner, rooms, records, placed, box)
+    banks = bank_pieces(shores, desol, drawn)
+    bank_cells = lay_banks(tex, owner, shores, banks)
+    census["banks"] = {"rooms": len(banks), "laid": len(bank_cells)}
     T = cc.TEXELS_PER_CELL
     roads, road_census = road_surfaces.run(mm, keys, heights, readings, lambda i: rr.area_of(mm, i), say=say,
                                            desolation={rid: d["state"] for rid, d in desol.items()})
@@ -752,10 +816,11 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
             paint_files.merge_entry(meta, paint)
         meta["surface"]["cover"] = {"file": "cover.bin", "width": int(tex.shape[1]), "height": int(tex.shape[0]), "per_cell": T,
                                     "layout": "RGBA8, three texels a cell across (base, accent, region), rows north to south, deflated (bake/shared/cover_codecs.py)",
-                                    "growth": {rid: {k: v for k, v in profile.items() if k in ("stand", "under", "bare")}
+                                    "plots": plots,
+                                    "growth": {rid: {k: v for k, v in profile.items() if k in ("stand", "under", "bare", "saplings")}
                                                for rid, profile in profiles.items()},
                                     **cc.specs()["cover"], "road": cc.specs()["road"]}
-        meta["surface"]["ground_field"] = ground_field(world, tex, box, field_step, workers, say)
+        meta["surface"]["ground_field"] = ground_field(world, tex, box, plots, field_step, workers, say)
         world.dump("world.json", meta, indent="\t", ensure_ascii=False)
         world.flush()
     say("cover: %d open rooms (%s), %d cells of rooms, %d drawn; dropped: %d snow rows, %d unsure crops, %d crops on roads or built ground" % (
@@ -766,13 +831,43 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
 
 
 def field_window(tex, box):
-    T = cc.TEXELS_PER_CELL
-    return cover_field.Window(tex[:, 0::T], tex[:, 1::T], tex[:, cc.REGION_TEXEL::T], box["west"], -box["north"])
+    return cover_field.Window.from_cover(tex, box)
 
 
-def ground_field(world, tex, box, step, workers, say):
+def split_crop_plots(owner, rooms, records, placed, box):
+    by_cell = collections.defaultdict(list)
+    for rid, cell, _priority in placed:
+        if rid in records:
+            by_cell[cell].append(rid)
+    plots = []
+    for cell, rid in sorted(owner.items()):
+        if not any(kind in CROPS for kind, _share in records[rid]["base"]):
+            continue
+        siblings = [other for other in by_cell[cell] if other != rid
+                    and not any(kind in CROPS for kind, _share in records[other]["base"])]
+        if not siblings:
+            continue
+        own = rooms[rid]["core"]
+        others = [rooms[other]["core"] for other in siblings]
+        bounds = [0.0, 0.0, cover_field.CELL, cover_field.CELL]
+        for axis in range(2):
+            own_low, own_high = own[axis * 2], own[axis * 2 + 1]
+            below = [(other[axis * 2 + 1] + own_low) * 0.5 for other in others if other[axis * 2 + 1] <= own_low]
+            above = [(own_high + other[axis * 2]) * 0.5 for other in others if other[axis * 2] >= own_high]
+            origin = cell[axis] * FINE
+            if below:
+                bounds[axis] = (max(below) - origin) * cover_field.CELL / FINE
+            if above:
+                bounds[axis + 2] = (min(above) - origin) * cover_field.CELL / FINE
+        if bounds != [0.0, 0.0, cover_field.CELL, cover_field.CELL] and bounds[2] > bounds[0] and bounds[3] > bounds[1]:
+            plots.append({"cell": [cell[0] + box["west"], cell[1] - box["north"]],
+                          "bounds": [round(v, 6) for v in bounds]})
+    return plots
+
+
+def ground_field(world, tex, box, plots, step, workers, say):
     from bake.shared import ctx
-    data = cover_field.build(field_window(tex, box), step, workers or ctx.machine_workers(), say)
+    data = cover_field.build(cover_field.Window.from_cover(tex, box, plots), step, workers or ctx.machine_workers(), say)
     world.write_bytes(cover_field.FILE, data)
     return cover_field.spec()
 

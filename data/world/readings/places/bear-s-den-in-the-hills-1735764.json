@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "bear-s-den-in-the-hills-1735764",
  "space": "space:bear-s-den-in-the-hills",
- "bundle_hash": "c89a89db706a",
  "reader": "claude-sonnet-5-5",
  "read_on": "2026-11-25",
  "summary": "A single small natural cave in the hills, a bear's den with bones and droppings on the floor. A grizzly and her cubs live here; the only way in is west through an ivy-veiled mouth onto the ridge.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "Piles of bones lie scattered all over this small cave"
+   "quote": "Piles of bones lie scattered all over this small cave",
+   "text_hash": "e91ca3bb9557"
   }
  ],
  "ways": [],

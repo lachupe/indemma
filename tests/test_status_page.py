@@ -19,6 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import status  # noqa: E402
 import status_board  # noqa: E402
 import status_messages  # noqa: E402
 import status_overview  # noqa: E402
@@ -203,7 +204,7 @@ class Page(unittest.TestCase):
         records = [{"id": i, "kind": "fix", "status": st, "priority": pr, "title": f"{i} — t"} for i, st, pr in rows]
         text = status_page.page({**board(), "records": records}, NOW)
         table = text.split('<section id="tickets"', 1)[1].split("</tbody>", 1)[0]
-        self.assertRegex(table, r'fixes</th><td class="number">2</td><td class="number">0</td><td class="number">0</td><td class="number">0</td><td class="number">0</td><td class="number"[^>]*>2</td>')
+        self.assertRegex(table, r'fixes</th><td class="number">2</td><td class="number">0</td><td class="number">0</td><td class="number">0</td><td class="number">0</td><td class="number">0</td><td class="number"[^>]*>2</td>')
         listed = text[text.index("Open tickets"):]
         self.assertIn("fixes: 2 open (P0 1, P2 1)", listed)
         self.assertLess(listed.index("FIX.2"), listed.index("FIX.1"))
@@ -868,6 +869,17 @@ class Drawn(unittest.TestCase):
             self.assertIn(expected, text)
         board_text = text.split('<section id="machine-board"', 1)[1].split("</section>", 1)[0]
         self.assertLess(board_text.index("<b>slot 2</b>"), board_text.index("Packages queued here · 1"))
+
+    def test_a_machine_shows_its_swap(self):
+        shown = lambda **swap: status_page.health({"machine": "one", **swap}, NOW)
+        self.assertIn("13.0 GB free of 30.0", shown(swap_free_gb=13.0, swap_total_gb=30.0))
+        self.assertIn('<div class="meter warn"><span>Swap</span>', shown(swap_free_gb=1.0, swap_total_gb=30.0))
+        self.assertIn("none set up", shown(swap_free_gb=0.0, swap_total_gb=0.0))
+        self.assertIn('<span>Swap</span><div class="track2"><i style="width:0%"></i></div><span class="dim">no data</span>', shown())
+
+    def test_the_snapshot_reads_memory_and_swap(self):
+        read = status.memory_gb("MemTotal: 2097152 kB\nMemAvailable: 1048576 kB\nSwapTotal: 4194304 kB\nSwapFree: 3145728 kB\n")
+        self.assertEqual(read, {"memory_free_gb": 1.0, "memory_total_gb": 2.0, "swap_free_gb": 3.0, "swap_total_gb": 4.0})
 
     def test_a_landing_shows_where_it_landed_how_long_it_took_and_its_failures(self):
         sha = "b" * 40

@@ -10,10 +10,6 @@ const OPEN_DEGREES: float = 80.0
 static func group_of(room: String, direction: String) -> StringName:
 	return StringName("house_door:%s:%s" % [room, direction])
 
-static func of_house(icon: PortalIcon) -> bool:
-	var catalogue: MapCatalogue = icon.catalogue_of()
-	return catalogue != null and SpaceRead.house_model(catalogue.layout, icon.space)
-
 static func entry_face(catalogue: MapCatalogue, room: String, direction: String) -> Dictionary:
 	var row := WayRecords.side_row(catalogue, room, direction)
 	for face: Dictionary in TypedRead.dict(row, "faces").values():
@@ -22,32 +18,58 @@ static func entry_face(catalogue: MapCatalogue, room: String, direction: String)
 	return {}
 
 static func known_face(catalogue: MapCatalogue, room: String, direction: String) -> Dictionary:
+	var kept := catalogue != null and kept_from(catalogue, WayRecords.side_row(catalogue, room, direction), room)
+	return {} if kept else entry_face(catalogue, room, direction)
+
+static func drawn_face(catalogue: MapCatalogue, room: String, direction: String) -> Dictionary:
 	return {} if WayRecords.side_concealed(catalogue, room, direction) else entry_face(catalogue, room, direction)
 
-static func house_on(layout: MapLayout, id: String) -> bool:
-	return layout.ground.building_sockets.has(id) or HouseKitRoofs.roofed(layout, id)
+static func kept_from(catalogue: MapCatalogue, row: Dictionary, room: String) -> bool:
+	return catalogue != null and (catalogue.side_concealed(row) or room in walled_for(catalogue, row))
 
-static func in_house_wall(catalogue: MapCatalogue, row: Dictionary, room: String) -> bool:
+static func house_on(layout: MapLayout, id: String) -> bool:
+	return layout.ground.building_sockets.has(id) or HouseKitRoofs.roofed(layout, id) or SpaceRead.house_model(layout, layout.space_of(id))
+
+static func in_whole_wall(catalogue: MapCatalogue, row: Dictionary, room: String) -> bool:
 	if catalogue == null or catalogue.layout == null:
 		return false
 	var layout := catalogue.layout
 	for face: Dictionary in TypedRead.dict(row, "faces").values():
 		var id := TypedRead.text(face, "room")
-		if layout.frame_of(id) == layout.frame_of(room) and house_on(layout, id) \
-				and wall_laid(catalogue, TypedRead.text(row, "key"), id, Grid.SIDES.find(TypedRead.text(face, "dir"))):
+		var side: int = Grid.SIDES.find(TypedRead.text(face, "dir"))
+		var by_kit: bool = own_cover_in_doorway(catalogue, face)
+		if layout.frame_of(id) == layout.frame_of(room) and (house_on(layout, id) or rock_wall_on(catalogue, id, side) or by_kit) \
+				and wall_laid(catalogue, TypedRead.text(row, "key"), id, side, room):
 			return true
 	return false
 
-static func wall_laid(catalogue: MapCatalogue, way: String, id: String, side: int) -> bool:
+static func own_cover_in_doorway(catalogue: MapCatalogue, face: Dictionary) -> bool:
+	if TypedRead.text(TypedRead.dict(face, "cover"), "of") != "kit":
+		return false
+	var edges := BakedEdges.of(catalogue)
+	var pieces := SidePieces.of(edges) if edges != null and (edges.bake_pieces != null or edges.loaded()) else null
+	if pieces == null:
+		return false
+	var key := pieces.key_of(edges, TypedRead.text(face, "room"), Grid.SIDES.find(TypedRead.text(face, "dir")))
+	var entrance := TypedRead.arr(pieces.entrances, key)
+	return entrance.size() > 4 and TypedRead.text(TypedRead.dict_of(entrance[4]), "frame") == "kit_doorway"
+
+static func rock_wall_on(catalogue: MapCatalogue, id: String, side: int) -> bool:
+	var edges := BakedEdges.of(catalogue)
+	var pieces := SidePieces.of(edges) if edges != null and (edges.bake_pieces != null or edges.loaded()) else null
+	var key := pieces.key_of(edges, id, side) if pieces != null else ""
+	return pieces != null and pieces.edge_index.has(key) and pieces.rock_wall(TileStore.of(catalogue), pieces.edge_index[key])
+
+static func wall_laid(catalogue: MapCatalogue, way: String, id: String, side: int, viewer: String = id) -> bool:
 	var edges := BakedEdges.of(catalogue)
 	var pieces := SidePieces.of(edges) if edges != null and (edges.bake_pieces != null or edges.loaded()) else null
 	if pieces == null:
 		return false
 	var key := way if pieces.edge_index.has(way) else pieces.key_of(edges, id, side)
-	if key.is_empty() or not pieces.covered_rooms(catalogue, key).is_empty():
+	if key.is_empty():
 		return false
-	var rooms := PackedStringArray(SidePieces.sides_of(key).map(func(face: Array) -> String: return str(face[0])))
-	if not SidePieces.shared_viewers(catalogue, rooms, HouseKitCrown.owned_in(rooms)).is_empty():
+	var indoors := pieces.inside_rooms(catalogue, key)
+	if not indoors.is_empty() and viewer not in indoors:
 		return false
 	if not catalogue.layout.ground.building_sockets.has(id) and not pieces.entrances.has(key):
 		return false
@@ -58,7 +80,51 @@ static func laid_spans(catalogue: MapCatalogue, pieces: SidePieces, edge: String
 	return pieces.wall_spans(pieces.wall_layout(edge)) if course.is_empty() else TypedRead.arr(course, "spans")
 
 static func walled_up(catalogue: MapCatalogue, row: Dictionary, room: String) -> bool:
-	return catalogue != null and catalogue.side_concealed(row) and in_house_wall(catalogue, row, room)
+	return catalogue != null and catalogue.side_concealed(row) and in_whole_wall(catalogue, row, room)
+
+static func walled_for(catalogue: MapCatalogue, row: Dictionary) -> PackedStringArray:
+	if catalogue == null or not catalogue.discovering() or not DiscoveryPolicy.of(catalogue).row_sighted(row):
+		return PackedStringArray()
+	return hidden_from(catalogue, row)
+
+static func unseen_from(catalogue: MapCatalogue, row: Dictionary) -> PackedStringArray:
+	var rooms := PackedStringArray()
+	if catalogue == null or not catalogue.discovering() or DiscoveryPolicy.of(catalogue).row_found(row):
+		return rooms
+	for face: Dictionary in TypedRead.dict(row, "faces").values():
+		var room := TypedRead.text(face, "room")
+		if DiscoveryPolicy.face_conceals(face) and in_whole_wall(catalogue, row, room):
+			rooms.append(room)
+	return rooms
+
+static func hidden_from(catalogue: MapCatalogue, row: Dictionary, open: bool = false) -> PackedStringArray:
+	var rooms := unseen_from(catalogue, row)
+	if catalogue == null or not catalogue.discovering() or DiscoveryPolicy.of(catalogue).row_found(row):
+		return rooms
+	var faces := TypedRead.dict(row, "faces")
+	for f: String in faces:
+		var face := TypedRead.dict(faces, f)
+		var room := TypedRead.text(face, "room")
+		var bare: bool = open and WayObject.draws_face(row, f) and not WayObject.hangs_leaf(row, f)
+		if DiscoveryPolicy.face_conceals(face) and WayObject.covered(row, f) and not bare and not room in rooms:
+			rooms.append(room)
+	return rooms
+
+static func work_unseen_from(catalogue: MapCatalogue, row: Dictionary, f: String, open: bool = false) -> PackedStringArray:
+	var walled := unseen_from(catalogue, row)
+	var own := TypedRead.dict(TypedRead.dict(row, "faces"), f)
+	if TypedRead.text(own, "room") in walled:
+		return walled_for(catalogue, row)
+	return walled if DiscoveryPolicy.face_conceals(own) else hidden_from(catalogue, row, open)
+
+static func mark_unseen_from(catalogue: MapCatalogue, room: String, direction: String) -> PackedStringArray:
+	var row := WayRecords.side_row(catalogue, room, direction)
+	var faces := TypedRead.dict(row, "faces")
+	for f: String in faces:
+		var face := TypedRead.dict(faces, f)
+		if TypedRead.text(face, "room") == room and TypedRead.text(face, "dir") == direction:
+			return work_unseen_from(catalogue, row, f)
+	return PackedStringArray()
 
 static func on_threshold(outside: Transform3D, face: Dictionary, foot: Vector3, side: String) -> Transform3D:
 	var opening := outside * WayObject.window_transform(face)
@@ -94,6 +160,7 @@ static func adopt_leaves(catalogue: MapCatalogue, icon: Node3D, room: String, di
 			child.queue_free()
 			continue
 		hang(child)
+		InsideOnly.face_exit(child, catalogue, room, direction)
 		child.set_meta(WAY, {"room": room, "direction": direction, "map": weakref(catalogue)})
 		child.add_to_group(group_of(room, direction))
 		for inside: String in inside_rooms:

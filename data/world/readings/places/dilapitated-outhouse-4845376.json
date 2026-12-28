@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "dilapitated-outhouse-4845376",
  "space": "space:dilapitated-outhouse",
- "bundle_hash": "e19ff9b645d1",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A broken-down, reeking outhouse standing alone in a marshy field, entered by a creaky door on its east side. A stinking pit opens down from the middle of its floor into a crudely dug earthen hole, half a yard deep in filth, where a troll lurks; the way back up is a slimy climb.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "the only shelter from the sun"
+   "quote": "the only shelter from the sun",
+   "text_hash": "24f3089893fc"
   },
   {
    "key": "mume:16595870",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "crudely dug earthen walls"
+   "quote": "crudely dug earthen walls",
+   "text_hash": "70f73b79d0f7"
   }
  ],
  "ways": [

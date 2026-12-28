@@ -128,7 +128,7 @@ static func faces(map: MapCatalogue, id: String, direction: String) -> Array[Arr
 	for f: String in rows:
 		var face: Dictionary = TypedRead.dict_of(rows[f])
 		var room: String = str(face.get("room", ""))
-		var dir: String = str(face.get("dir", ""))
+		var dir: String = WayRecords.exit_of(face)
 		if not room.is_empty() and not dir.is_empty():
 			out.append([room, dir])
 	if not out.any(func(face: Array) -> bool: return face[0] == id and face[1] == direction):
@@ -178,6 +178,22 @@ func changes_since(revision: int) -> Array[Array]:
 		first -= 1
 	return changes.slice(first)
 
+static func revealed_since(map: MapCatalogue, last: HouseApproaches.Reveals) -> HouseApproaches.Reveals:
+	var policy := map.discovery as DiscoveryPolicy
+	var reveals := HouseApproaches.Reveals.new()
+	reveals.source = policy
+	reveals.revision = policy.map_revision if policy != null else 0
+	reveals.whole = last == null or not is_same(last.source, policy) or (policy != null and policy.configured_at > last.revision)
+	if policy != null and not reveals.whole:
+		reveals.rooms = policy.rooms_changed_since(last.revision)
+	return reveals
+
+func rooms_changed_since(revision: int) -> Array[String]:
+	var rooms: Array[String] = []
+	for change: Array in changes_since(revision):
+		rooms.append(str(change[2]))
+	return rooms
+
 func mapped(id: String) -> bool:
 	return not enabled or visited.has(id)
 
@@ -190,7 +206,7 @@ func _found(id: String, direction: String) -> bool:
 func exit_said(map: MapCatalogue, id: String, direction: String) -> bool:
 	if not enabled or not found_doors_only or not map.room_table.has(id):
 		return true
-	return not secret_of(map, id, direction) or way_found(map, id, direction)
+	return not KnownWays.secret_of(map, id, direction) or way_found(map, id, direction)
 
 func secret_known(map: MapCatalogue, id: String, direction: String) -> bool:
 	return not enabled or way_found(map, id, direction)
@@ -215,6 +231,17 @@ func side_concealed(row: Dictionary) -> bool:
 
 func frame_concealed(row: Dictionary) -> bool:
 	return row_conceals(row) and not row_known(row)
+
+func row_shown(row: Dictionary, in_whole_wall: Callable) -> bool:
+	if row_known(row):
+		return true
+	if not row_sighted(row):
+		return false
+	var in_wall: Variant = in_whole_wall.call()
+	return in_wall is bool and in_wall
+
+func face_hidden(row: Dictionary, in_whole_wall: Callable) -> bool:
+	return row_conceals(row) and not row_shown(row, in_whole_wall)
 
 func row_sighted(row: Dictionary) -> bool:
 	if not row_conceals(row):
@@ -268,9 +295,7 @@ func _follow_houses(map: MapCatalogue, plans: Dictionary) -> void:
 	_standing = next
 
 func _changed_rooms() -> Array[String]:
-	var rooms: Array[String] = []
-	for change: Array in changes_since(_standing_map):
-		rooms.append(str(change[2]))
+	var rooms := rooms_changed_since(_standing_map)
 	if sight_revision != _standing_sight:
 		for room: String in _standing_seen:
 			if not seen.has(room):
@@ -310,35 +335,26 @@ func house_shut(map: MapCatalogue, rooms: Array) -> bool:
 	return outer > 0
 
 func way_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
-	if not enabled or map == null or not map.room_table.has(id):
+	if not enabled:
 		return false
-	return secret_of(map, id, direction) and not secret_known(map, id, direction)
-
-static func secret_of(map: MapCatalogue, id: String, direction: String) -> bool:
-	var row: Dictionary = WayRecords.side_row(map, id, direction)
-	if row.is_empty():
-		return BakedEdges.secret_exit(map, id, direction)
-	var faces: Dictionary = TypedRead.dict(row, "faces")
-	for f: String in faces:
-		var face: Dictionary = TypedRead.dict_of(faces[f])
-		if str(face.get("room", "")) == id and str(face.get("dir", "")) == direction:
-			return TypedRead.flag(face, "secret")
-	return false
+	if map == null or not map.room_table.has(id):
+		return true
+	return KnownWays.secret_of(map, id, direction) and not secret_known(map, id, direction)
 
 static func secret_either(map: MapCatalogue, id: String, side: int, beside: Array) -> bool:
 	var direction := Grid.SIDES[side]
 	var row := WayRecords.side_row(map, id, direction)
-	if row.is_empty() and BakedEdges.secret_exit(map, id, direction):
+	if row.is_empty() and KnownWays.secret_of(map, id, direction):
 		return true
 	for face: Dictionary in TypedRead.dict(row, "faces").values():
 		if TypedRead.flag(face, "secret"):
 			return true
 	var back := Grid.SIDES[(side + 2) % 4]
 	for other: String in beside:
-		if secret_of(map, other, back):
+		if KnownWays.secret_of(map, other, back):
 			return true
 	for other: String in map.room_table.leads(id, direction):
-		if not beside.has(other) and secret_of(map, other, back):
+		if not beside.has(other) and KnownWays.secret_of(map, other, back):
 			return true
 	return false
 
@@ -346,7 +362,7 @@ func row_found(row: Dictionary) -> bool:
 	var faces: Dictionary = TypedRead.dict(row, "faces")
 	for f: String in faces:
 		var face: Dictionary = TypedRead.dict_of(faces[f])
-		if _found(str(face.get("room", "")), str(face.get("dir", ""))):
+		if _found(str(face.get("room", "")), WayRecords.exit_of(face)):
 			return true
 	return false
 
@@ -421,7 +437,11 @@ func way_in_known(map: MapCatalogue, space: StringName) -> bool:
 	if not visited.has(from) and not HouseReach.place_seen(map, space):
 		return false
 	var direction: String = str(front["dir"])
-	if SpaceRead.house_model(map.layout, space) and (BakedRooms.sky(map, from) == BakedRooms.OPEN or not way_unknown(map, from, direction)):
+	var outdoors: bool = BakedRooms.sky(map, from) == BakedRooms.OPEN
+	var word: String = BakedEdges.unfound_word(map, from, direction)
+	if outdoors and word in [BakedEdges.UNFOUND_OPEN, BakedEdges.UNFOUND_CLOSED]:
+		return true
+	if SpaceRead.house_model(map.layout, space) and (outdoors and word != BakedEdges.UNFOUND_UNNAMED or not way_unknown(map, from, direction)):
 		return true
 	if direction.is_empty():
 		return false

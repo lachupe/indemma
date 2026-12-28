@@ -1,6 +1,8 @@
 class_name BarrierPreload
 extends RefCounted
 
+const ThornMeshes = preload("res://src/runtime/rooms/thorn_meshes.gd")
+
 const ENV: String = "INDEMMA_BARRIER_PRELOAD"
 var enabled: bool = OS.get_environment(ENV) == "1" or (OS.get_environment(ENV) != "0" and DisplayServer.get_name() != "headless")
 var threaded: bool = DisplayServer.get_name() != "headless"
@@ -10,6 +12,7 @@ var _task: int = -1
 var _mutex := Mutex.new()
 var _result: Dictionary = {}
 var _cancel: bool = false
+var _generation: int = 0
 const READ_MOST: int = 2
 var _reading: Dictionary[String, bool] = {}
 var _to_read: Array[String] = []
@@ -48,6 +51,8 @@ func start() -> void:
 	var have: Dictionary = {}
 	var crowns_have: Dictionary = {}
 	for piece: String in NatureMeshes.all_pieces():
+		if ThornMeshes.supports(piece) and ThornMeshes.available():
+			continue
 		if NatureMeshes.cached(piece):
 			have[piece] = NatureMeshes.mesh(piece)
 			continue
@@ -56,7 +61,7 @@ func start() -> void:
 			continue
 		var entry: Dictionary = NatureMeshes.making_entry(piece).duplicate(true)
 		jobs.append([piece, path, entry])
-		for extra: String in NatureMeshes.lod_paths_of(entry):
+		for extra: String in NatureMeshes.level_files_of(entry):
 			if ResourceLoader.exists(extra) and not extra in lod_paths:
 				lod_paths.append(extra)
 	for piece: String in NatureKit.HEDGE_CROWNS:
@@ -85,14 +90,15 @@ func start() -> void:
 			cave_jobs.append([str(entry[0]), str(entry[1]), str(entry[2])])
 	TownKit.source_material()
 	var bark: Material = MaterialLibrary.standard(GrowthStems.BARK)
+	var woods: Dictionary = NatureMeshes.woodland_entry()
 	main_usec += Time.get_ticks_usec() - at
-	_work = [jobs, lod_paths, have, crowns_have, clumps, stems, bark, town_jobs, cave_jobs]
+	_work = [jobs, lod_paths, have, crowns_have, clumps, stems, bark, town_jobs, cave_jobs, woods]
 	if not threaded:
 		for job: Array in jobs:
 			job[1] = KitLoad.scene(job[1], &"kit.load.barrier")
-		var lod_scenes: Dictionary = {}
+		var lod_scenes: Dictionary[String, Resource] = {}
 		for extra: String in lod_paths:
-			lod_scenes[extra] = KitLoad.scene(extra, &"kit.load.barrier")
+			lod_scenes[extra] = NatureMeshes.level_resource(extra, &"kit.load.barrier")
 		for job: Array in town_jobs:
 			job[1] = KitLoad.scene(job[1], &"kit.load")
 		for job: Array in cave_jobs:
@@ -110,28 +116,34 @@ func start() -> void:
 		_queue_path(str(job[1]), queued)
 	for job: Array in cave_jobs:
 		_queue_path(str(job[1]), queued)
+	_to_read.reverse()
 	_reading_on = true
 	read()
 
 func _queue_path(path: String, queued: Dictionary[String, bool]) -> void:
-	if not path.is_empty() and not queued.has(path):
-		queued[path] = true
+	if path.is_empty() or queued.has(path):
+		return
+	queued[path] = true
+	var kept: Resource = KitLoad.kept_ready(ModelTextures.resolve(path))
+	if kept != null:
+		_read[path] = kept
+	else:
 		_to_read.append(path)
 
 func read() -> void:
 	while _reading.size() < READ_MOST and not _to_read.is_empty():
-		var next: String = _to_read.pop_front()
+		var next: String = _to_read.pop_back()
 		_reading[next] = true
-		KitLoad.late(next, _took.bind(next))
+		KitLoad.late(next, _took.bind(next, _generation))
 	if not _reading.is_empty() or not _to_read.is_empty():
 		return
 	_reading_on = false
 	var at: int = Time.get_ticks_usec()
 	for job: Array in _work[0]:
 		job[1] = _read.get(job[1]) as PackedScene
-	var lod_scenes: Dictionary = {}
+	var lod_scenes: Dictionary[String, Resource] = {}
 	for extra: String in _work[1]:
-		lod_scenes[extra] = _read.get(extra) as PackedScene
+		lod_scenes[extra] = _read[extra]
 	_work[1] = lod_scenes
 	for job: Array in _work[7]:
 		job[1] = _read.get(job[1]) as PackedScene
@@ -142,16 +154,24 @@ func read() -> void:
 	_work = []
 	_read.clear()
 
-func _took(got: Resource, path: String) -> void:
+func _took(got: Resource, path: String, generation: int) -> void:
+	if generation != _generation:
+		return
 	_read[path] = got
 	_reading.erase(path)
 
+func _cancelled() -> bool:
+	_mutex.lock()
+	var stopped: bool = _cancel
+	_mutex.unlock()
+	return stopped
+
 func _run(jobs: Array, lod_scenes: Dictionary, have: Dictionary, crowns_have: Dictionary, clumps: Array[String],
-		stems: Array[String], bark: Material, town_jobs: Array, cave_jobs: Array) -> void:
+		stems: Array[String], bark: Material, town_jobs: Array, cave_jobs: Array, woods: Dictionary) -> void:
 	var at: int = Time.get_ticks_usec()
 	var meshes: Dictionary = {}
 	for job: Array in jobs:
-		if _cancel:
+		if _cancelled():
 			return
 		var mesh: Mesh = ModelMeshes.leveled(NatureMeshes.from_scene(job[1], job[2], lod_scenes))
 		if mesh != null:
@@ -159,6 +179,8 @@ func _run(jobs: Array, lod_scenes: Dictionary, have: Dictionary, crowns_have: Di
 	var all: Dictionary = have.merged(meshes)
 	var crowns: Dictionary = {}
 	for piece: String in NatureKit.HEDGE_CROWNS:
+		if _cancelled():
+			return
 		var source: String = ModelSet.crown_source(piece)
 		if not crowns_have.has(piece) and all.get(source) != null:
 			var leaves: Mesh = ModelMeshes.leveled(NatureMeshes.crown_of_model(all[source], piece))
@@ -167,30 +189,32 @@ func _run(jobs: Array, lod_scenes: Dictionary, have: Dictionary, crowns_have: Di
 	var every_crown: Dictionary = crowns_have.merged(crowns)
 	var masses: Dictionary = {}
 	for name: String in clumps:
-		if _cancel:
+		if _cancelled():
 			return
 		var leaves_of: Dictionary = {}
 		for part: Array in NatureKit.HEDGE_MASSES[name]:
 			var piece: String = part[0]
 			leaves_of[piece] = every_crown.get(piece) if piece in NatureKit.HEDGE_CROWNS else all.get(piece)
-		var mass: Mesh = ModelMeshes.leveled(NatureMeshes.clump_of(name, leaves_of))
+		var mass: Mesh = ModelMeshes.leveled(NatureMeshes.prepared_clump(name, leaves_of, woods))
 		if mass != null:
 			masses[name] = mass
 	var generated: Dictionary = {}
 	for each: String in stems:
+		if _cancelled():
+			return
 		var kind: String = each.get_slice("|", 0)
 		var key: String = each.substr(kind.length() + 1)
 		generated[key] = GrowthStems.make(kind, key, bark)
 	var town: Dictionary = {}
 	for job: Array in town_jobs:
-		if _cancel:
+		if _cancelled():
 			return
 		var mesh: Mesh = ModelMeshes.leveled(TownKit.from_scene(job[1], job[0]))
 		if mesh != null:
 			town[job[0]] = mesh
 	var cave: Dictionary = {}
 	for job: Array in cave_jobs:
-		if _cancel:
+		if _cancelled():
 			return
 		var mesh: Mesh = ModelMeshes.leveled(CaveKit.from_scene(job[1], job[2]))
 		if mesh != null:
@@ -222,17 +246,25 @@ func take() -> void:
 	_done_msec = Time.get_ticks_msec()
 
 func drain() -> void:
+	_generation += 1
+	_started = false
+	_work.clear()
+	_read.clear()
 	_to_read.clear()
 	_reading_on = false
 	_reading.clear()
 	if _task < 0:
 		return
+	_mutex.lock()
 	_cancel = true
+	_mutex.unlock()
 	while not WorkerThreadPool.is_task_completed(_task):
 		RenderingServer.force_sync()
 		OS.delay_usec(500)
 	WorkerThreadPool.wait_for_task_completion(_task)
 	_task = -1
+	_result.clear()
+	_cancel = false
 
 func counters() -> Dictionary:
 	return {"made": made, "adopted": adopted, "worker_ms": worker_usec / 1000, "main_ms": main_usec / 1000, "done": done,

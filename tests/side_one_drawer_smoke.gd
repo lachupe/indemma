@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 const SideNodes = preload("res://tools/lib/side_nodes.gd")
-const PLACES: Array[String] = ["2840", "117864", "110445", "1589", "34062", "18808", "255", "606", "761", "11350", "99388"]
+const PLACES: Array[String] = ["118668", "2840", "117864", "110445", "1589", "34062", "18808", "255", "606", "761", "11350", "99388"]
 const SHOWN: int = 8
 const OLD_COURSE: PackedStringArray = ["Fence", "GatePost", "DoorArch", "Mouth"]
 
@@ -128,6 +128,12 @@ func on_cell_edge(map: MapCatalogue, id: String, side: int) -> bool:
 	var edge: float = [cell.x - 0.5, cell.y + 0.5, cell.x + 0.5, cell.y - 0.5][side]
 	return absf(at - edge) < 0.01
 
+func bare_cave_way(edge: EdgeWay) -> bool:
+	var prop: Dictionary = edge.doorway_prop
+	return TypedRead.text(edge.portal, "icon") == "cave" and edge.door.is_empty() \
+		and (prop.is_empty() or TypedRead.flag(prop, "dropped")) \
+		and not edge.closure_a.get("accent") and not edge.closure_b.get("accent")
+
 func secret_walls(map: MapCatalogue, pieces: SidePieces, ways: BakedEdges) -> Array[String]:
 	var found: Array[String] = []
 	var faces: int = 0
@@ -140,7 +146,7 @@ func secret_walls(map: MapCatalogue, pieces: SidePieces, ways: BakedEdges) -> Ar
 			var edge: EdgeWay = ways.record(id, direction)
 			per_face = per_face or edge != null and edge.discovery.has("secret_a")
 			if edge != null and edge.kind == EdgeWay.DRAWN and edge.passage != EdgeWay.VERTICAL \
-					and TypedRead.text(edge.portal, "look") == "none":
+					and TypedRead.text(edge.portal, "look") == "none" and not bare_cave_way(edge):
 				found.append("%s:%s a way in with its model off is still drawn" % [id, direction])
 			if not ExitRule.exit_of(own) or not "DOOR" in own.get("flags", []) or "HIDDEN" in own.get("door_flags", []):
 				continue
@@ -157,6 +163,121 @@ func secret_walls(map: MapCatalogue, pieces: SidePieces, ways: BakedEdges) -> Ar
 		return []
 	print("(k) %d faces with a door not HIDDEN, %d made a secret" % [faces, found.size()])
 	return found
+
+func far_grounds(window: MapWindow) -> Array[String]:
+	var found: Array[String] = []
+	if not TileStore.of(window.catalogue).frames.has(str(window.active_frame)):
+		return found
+	var here: Vector2 = SurroundMesh.window_rect(window.catalogue.layout.rect_of(window.current), window.origin).get_center()
+	for hole: Dictionary in window.surround.current_holes():
+		var rect: Rect2 = hole["rect"]
+		if TypedRead.flag(hole, "virtual") and str(hole["sky"]) == BakedRooms.OPEN \
+				and not (here.x > rect.position.x and here.x < rect.end.x) and not (here.y > rect.position.y and here.y < rect.end.y):
+			found.append("%s sees %s" % [window.current, rect])
+	return found
+
+func rock_walls(map: MapCatalogue, pieces: SidePieces) -> void:
+	var shells: TileStore = TileStore.of(map)
+	var bare: Array[String] = []
+	var told: Array[String] = []
+	var closed: int = 0
+	var gated: int = 0
+	var hidden: int = 0
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	for key: String in pieces.edges:
+		var edge: int = pieces.edge_index[key]
+		var rooms: Array[String] = [pieces.room_a[edge], pieces.room_b[edge]]
+		if SidePieces.pseudo(key) or not pieces.rock_wall(shells, edge):
+			continue
+		var built: String = rooms[1] if shells.owns(rooms[0]) else rooms[0]
+		var face: Array = SidePieces.sides_of(key)[1 if shells.owns(rooms[0]) else 0]
+		var rows_stand: bool = SidePieces.drawer_of(map, built, int(face[1])) != "shell"
+		var way: bool = pieces.entrances.has(key)
+		closed += 0 if way else 1
+		gated += 1 if way else 0
+		if not rows_stand:
+			bare.append(key)
+		if DiscoveryPolicy.row_conceals(TypedRead.dict(WayRecords.sides(map), key)):
+			hidden += 1
+			if not SideKitDraw.closes_edge(map, key):
+				told.append(key)
+	policy.configure(map, {}, false)
+	check(closed > 0 and gated > 0 and hidden > 0, "(m) The map has kit walls between built rooms and cave rooms: %d closed, %d with a way, %d of them hidden" % [closed, gated, hidden])
+	check(bare.is_empty(), "(m) The bake's wall between a built room and a cave room of one frame stands (%d do not): %s" % [bare.size(), bare.slice(0, SHOWN)])
+	check(told.is_empty(), "(m) A hidden way the player does not know stands as the whole wall beside a cave (%d do not): %s" % [told.size(), told.slice(0, SHOWN)])
+
+func cave_kit_seams(map: MapCatalogue, pieces: SidePieces) -> void:
+	var shells: TileStore = TileStore.of(map)
+	var draw: SideDraw = SideDraw.new()
+	draw.catalogue = map
+	draw.take_pieces(pieces)
+	var chunks := SideChunks.new()
+	if not chunks.read(MapBake.in_map(map, SideChunks.FILE)):
+		check(false, "(n) the bake has side chunks")
+		draw.free()
+		return
+	var cave_folder: String = CaveKit.path_of("wall", WallKits.DEFAULT_FAMILY).get_base_dir()
+	var spur: String = CaveKit.path_of("pillar", WallKits.DEFAULT_FAMILY)
+	var kits := SideKitDraw.new()
+	var seams: Dictionary[String, bool] = {}
+	var gates: Dictionary[String, bool] = {}
+	var ways: Array = WallKits.way_files().values()
+	var flat: Array[String] = []
+	var spilt: Array[String] = []
+	for tile: Vector4i in chunks.where:
+		var decoded: Dictionary = SideChunks.decode(chunks.blob(tile))
+		if decoded.is_empty():
+			continue
+		var game_edges := PackedInt32Array()
+		for key: String in decoded["edges"] as PackedStringArray:
+			game_edges.append(pieces.edge_index.get(key, -1))
+		decoded.merge({"game_edges": game_edges, "drawn": PackedStringArray(), "count": 0}, true)
+		var posed: Dictionary = SideDraw.pose_chunk(decoded, pieces, {}, {})
+		var prepared: Dictionary = draw.kit_prepared(posed)
+		for edge: String in prepared["groups"]:
+			if not pieces.edge_index.has(edge) or pieces.cave_rock(shells, pieces.edge_index[edge]).is_empty():
+				continue
+			var cave := Vector3.ZERO
+			for face: Array in SidePieces.sides_of(edge):
+				if shells.owns(str(face[0])):
+					cave = -RectIndex.side_normal(int(face[1]))
+			var ours: Dictionary[Mesh, String] = {}
+			var both_rooms: Dictionary[Mesh, bool] = {}
+			for row: Array in (prepared["groups"][edge] as Dictionary).values():
+				var facts: Dictionary = pieces.kit_meshes.get(str(row[0]), {})
+				var path: String = TypedRead.text(facts, "path")
+				if path.get_base_dir() == cave_folder and path != spur:
+					var shape: Mesh = kits.mesh_of(str(row[0]), facts)
+					ours[shape] = str(row[0])
+					both_rooms[shape] = ways.has(path.get_file().get_basename())
+			if ours.is_empty():
+				continue
+			var holder := Node3D.new()
+			kits.build(pieces, holder, {"tile": tile, "groups": {edge: prepared["groups"][edge]}, "locals": prepared["locals"], "lines": prepared["lines"]}, map)
+			for layer: Node in holder.find_children("*", "MultiMeshInstance3D", true, false):
+				var multi: MultiMesh = (layer as MultiMeshInstance3D).multimesh
+				if not ours.has(multi.mesh):
+					continue
+				var material := (layer as MultiMeshInstance3D).material_override as ShaderMaterial
+				var rock: bool = material != null and material.shader == Palette.ROCK_SHADER
+				if both_rooms[multi.mesh]:
+					gates["%s %s" % [edge, ours[multi.mesh]]] = true
+					if not rock:
+						flat.append("%s %s" % [edge, ours[multi.mesh]])
+					continue
+				for pose: Transform3D in SideKitDraw.poses_of(multi.buffer):
+					if (pose * multi.mesh.get_aabb().get_center() - pose.origin).dot(cave) > 0.0:
+						seams[edge] = true
+						if not rock:
+							flat.append("%s %s" % [edge, ours[multi.mesh]])
+					elif rock:
+						spilt.append("%s %s" % [edge, ours[multi.mesh]])
+			holder.free()
+	draw.free()
+	print("(n) %d seams have cave kit walls towards the cave, %d cave kit gates checked" % [seams.size(), gates.size()])
+	check(not seams.is_empty() and not gates.is_empty() and flat.is_empty(), "(n) every cave kit wall towards a cave and every cave kit gate wears its rock (%d flat): %s" % [flat.size(), flat.slice(0, SHOWN)])
+	check(spilt.is_empty(), "(n) none turned from the cave does (%d do): %s" % [spilt.size(), spilt.slice(0, SHOWN)])
 
 func run() -> void:
 	app = load("res://scenes/world.tscn").instantiate() as MapExplorer
@@ -190,6 +311,9 @@ func run() -> void:
 		check(false, "The committed map has baked side pieces")
 		end_test(1)
 		return
+	rock_walls(map, all_pieces)
+	cave_kit_seams(map, all_pieces)
+	var plates: Array[String] = []
 	var counted: Dictionary[String, bool] = {}
 	var by_category: Dictionary[String, int] = {}
 	var by_shown: Dictionary[String, int] = {}
@@ -229,8 +353,9 @@ func run() -> void:
 		window.settle_now()
 		for frame: int in range(10):
 			await process_frame
+		plates.append_array(far_grounds(window))
 		var draw: SideDraw = SideNodes.side_draw_of(window)
-		await await_until(func() -> bool: return draw.waiting().is_empty(), 60.0, "SideDraw's tiles round %s" % place)
+		await await_until(func() -> bool: return SideNodes.side_draw_whole(draw), 60.0, "SideDraw's tiles round %s" % place)
 		var present: Dictionary[int, bool] = SideNodes.side_draw_edges(draw)
 		left_out.append_array(walls_left_out(draw, map, window.current))
 		var really: Dictionary[int, bool] = drawn_edges(draw)
@@ -315,6 +440,7 @@ func run() -> void:
 						unbuilt += 1
 					elif shown != PackedStringArray(["SideDraw"]):
 						not_bake.append(label)
+	check(plates.is_empty(), "(n) In a cave the ground outside a way out lies only before a room that looks out over it: %s" % [plates.slice(0, SHOWN)])
 	print("One drawer: %d closed sides, %d drawn by more than one drawer, %d of `bake` shown by another drawer, %d of `bake` past SideDraw's reach, %d of `bake` shown by none within it" % [
 		counted.size(), twice.size(), not_bake.size(), unbuilt, lacking.size()])
 	for category: String in SidePieces.DRAWERS:

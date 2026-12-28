@@ -491,21 +491,6 @@
 				}
 			}
 		},
-		"space:tranquil-garden": {
-			"display": "instance",
-			"family": "legend",
-			"name": "Tranquil Garden",
-			"rooms": [
-				"map:119733"
-			],
-			"evidence": "Tranquil Garden (119733) a legend home: one room, entered from Ruined Park under the High Cliff (3851) by its west way, drawn only as a door there, taking no cell; why a legend home: a garden behind a gate, \"hidden away from the world\", one room, of the same building round as Miriath's home (119733..119736); drawn until now as a room of the city at its MMapper cell, 214,-12; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
-			"front": "map:3851 west",
-			"portals": {
-				"map:3851 west": {
-					"look": "door"
-				}
-			}
-		},
 		"space:foyer-2": {
 			"display": "instance",
 			"family": "legend",

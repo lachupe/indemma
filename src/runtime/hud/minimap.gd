@@ -15,8 +15,9 @@ signal corner_size_kept
 var take_presses: Callable
 
 const RADIUS: int = 8
-const CORNER_SHARE: float = 0.24
+const CORNER_SHARE: float = 0.26
 const CORNER_MIN: float = 140.0
+const DEFAULT_MIN: float = 236.0
 const CORNER_SIZE_KEY: String = "minimap_size"
 const CORNER_WIDTH_KEY: String = "minimap_width"
 const CORNER_HEIGHT_KEY: String = "minimap_height"
@@ -76,6 +77,7 @@ var group_members: Array[Dictionary] = []
 var group_own: int = 0
 var group_place: Callable
 var group_changes: int = 0
+var track_data: Dictionary = {}
 var _cells: Dictionary[String, Dictionary] = {}
 var _tiles: Dictionary[Vector3i, Array] = {}
 var _behind: Dictionary[Vector3i, Array] = {}
@@ -84,6 +86,7 @@ var _settle: float = 0.0
 var _filling: bool = false
 var _preload_enabled: bool = false
 var _preparation: Preparation
+var preparation_times: Dictionary[String, int] = {}
 var _preparing: bool = false
 var _progress := Vector2i.ZERO
 var _wanted: Dictionary[Vector3i, bool] = {}
@@ -94,6 +97,8 @@ var tile_budget_usec: int = NEW_TILES_USEC
 var _placing: bool = false
 var _extent: Dictionary[int, Rect2i] = {}
 var _entrances: Array[Dictionary] = []
+## The same by level and square (MinimapSource.file_near()), made at the first ask: a step looks at the ways in near it, not at the world's.
+var _entrances_near: Dictionary[int, Dictionary] = {}
 var _written: Array[Dictionary] = []
 var _written_for: Array = []
 var _marked: Array[Dictionary] = []
@@ -249,7 +254,7 @@ func wanted_width(screen_height: float) -> float:
 	return _preferred_size.x if _preferred_size.x > 0.0 else default_side(screen_height)
 
 static func default_side(height: float) -> float:
-	return maxf(CORNER_MIN, height * CORNER_SHARE)
+	return maxf(DEFAULT_MIN, height * CORNER_SHARE)
 
 func start_corner_resize(point: Vector2) -> void:
 	_resize_from = point
@@ -368,6 +373,40 @@ func _process(delta: float) -> void:
 	process_frame_work(delta)
 	FrameBudget.end()
 
+class EdgeBatch:
+	const HIDDEN: int = 3
+	var rows: Dictionary[String, int] = {}
+	var positions := PackedInt32Array()
+	var states := PackedByteArray()
+	var arcs := PackedInt32Array()
+
+	func _init(count: int) -> void:
+		positions.resize(3 * count)
+		states.resize(4 * count)
+		states.fill(HIDDEN)
+
+	func collect(grid: MinimapSource, id: String, ways: MinimapSource.ShownWays) -> Array[int]:
+		var row: int = rows[id]
+		var at: Vector3i = grid.cell(id)
+		positions[row * 3] = at.x
+		positions[row * 3 + 1] = at.y
+		positions[row * 3 + 2] = at.z
+		for index: int in range(4):
+			var side: String = BakedRooms.SIDES[index]
+			var key: int = 4 * row + index
+			if (ways.unknown_sides & (1 << index)) != 0:
+				continue
+			if (ways.shown_sides & (1 << index)) == 0:
+				states[key] = EDGE_WALL
+				continue
+			states[key] = EDGE_DOOR if "DOOR" in grid.shown_exit(id, side).get("flags", []) else EDGE_OPEN
+			for target: String in grid.shown_outgoing(id, side):
+				var to: int = rows.get(target, -1)
+				if to >= 0:
+					arcs.append(key)
+					arcs.append(to)
+		return []
+
 class Preparation extends RefCounted:
 	var grid: MinimapSource
 	var everything: bool
@@ -378,11 +417,28 @@ class Preparation extends RefCounted:
 	var lock := Mutex.new()
 	var cancelled: bool = false
 	var task: int = -1
+	var native_body: Object
+	var native_edges: bool = false
+	var queued_usec: int
+	var started_usec: int
+	var finished_usec: int
 
 	func build() -> void:
+		started_usec = Time.get_ticks_usec()
+		_build_rooms()
+		finished_usec = Time.get_ticks_usec()
+
+	func _build_rooms() -> void:
 		if grid.overlay != null:
 			grid.overlay.claim()
 		var ids: Array = grid.room_ids()
+		var batch: EdgeBatch
+		if native_body != null and native_body.has_method(&"minimap_edges") and not ids.is_empty():
+			batch = EdgeBatch.new(ids.size())
+			for index: int in ids.size():
+				if index % 64 == 0 and _stopped():
+					return
+				batch.rows[ids[index]] = index
 		for index: int in ids.size():
 			if index % 64 == 0:
 				lock.lock()
@@ -394,21 +450,48 @@ class Preparation extends RefCounted:
 			var id: String = ids[index]
 			if grid.shown(id, everything):
 				MinimapSource.include_cell(extent, grid.cell(id))
-				Minimap.keep_room(cells, lines_into, id, Minimap.room_look(grid, id, everything))
+				Minimap.keep_room(cells, lines_into, id, Minimap.room_look(grid, id, everything, batch))
+		if batch != null:
+			if _stopped():
+				return
+			var merged: PackedByteArray = Callable(native_body, &"minimap_edges").call(batch.positions, batch.states, batch.arcs)
+			native_edges = merged.size() == batch.states.size()
+			for index: int in ids.size():
+				if index % 64 == 0 and _stopped():
+					return
+				var id: String = ids[index]
+				if not cells.has(id):
+					continue
+				if native_edges:
+					var at: int = index * 4
+					var edges: Array[int] = [merged[at], merged[at + 1], merged[at + 2], merged[at + 3]]
+					cells[id]["edges"] = edges
+				else:
+					cells[id]["edges"] = Minimap.room_edges(grid, id, everything, grid.room_ways(id))
 		lock.lock()
 		progress = Vector2i(ids.size(), ids.size())
 		lock.unlock()
 
-	func join() -> void:
+	func _stopped() -> bool:
+		lock.lock()
+		var stop: bool = cancelled
+		lock.unlock()
+		return stop
+
+	func join() -> Dictionary[String, int]:
+		var before: int = Time.get_ticks_usec()
 		Workers.wait(task)
 		Workers.forget(task)
+		return {"queue_usec": started_usec - queued_usec, "worker_wall_usec": finished_usec - started_usec,
+			"join_usec": Time.get_ticks_usec() - before, "prepared_rooms": cells.size(), "native_edges": int(native_edges)}
 
 func stop_preparation() -> void:
 	if _preparation != null:
 		_preparation.lock.lock()
 		_preparation.cancelled = true
 		_preparation.lock.unlock()
-		_preparation.join()
+		preparation_times = _preparation.join()
+		preparation_times["cancelled"] = 1
 		_preparation = null
 	_preparing = false
 
@@ -420,14 +503,17 @@ func prepare_map() -> void:
 	if _preparation != null:
 		return
 	_progress = Vector2i.ZERO
+	preparation_times.clear()
 	if source == null or not source.ready():
 		return
 	_preparing = true
 	source.prepare_marks()
-	_entrances = source.entrances()
+	use_entrances(source.entrances())
 	_preparation = Preparation.new()
 	_preparation.grid = source.preparation_source()
 	_preparation.everything = show_all
+	_preparation.native_body = BandBodies.native_if_wanted()
+	_preparation.queued_usec = Time.get_ticks_usec()
 	_preparation.task = Workers.start(_preparation.build, null, false, "Minimap.rooms")
 	set_process(true)
 
@@ -446,7 +532,7 @@ func poll_preparation() -> void:
 		_progress = _preparation.progress
 		_preparation.lock.unlock()
 		return
-	_preparation.join()
+	preparation_times = _preparation.join()
 	_progress = _preparation.progress
 	_cells = _preparation.cells
 	_lines_into = _preparation.lines_into
@@ -500,12 +586,17 @@ func restyle() -> void:
 func ink(token: StringName) -> Color:
 	return palette.colour(token) if palette != null else HudStyle.ink(self, token)
 
+func use_entrances(ways: Array[Dictionary]) -> void:
+	_entrances = ways
+	_entrances_near.clear()
+
 func invalidate() -> void:
 	stop_preparation()
 	_lines_into.clear()
 	_cells.clear()
 	_extent.clear()
 	_entrances.clear()
+	_entrances_near.clear()
 	_written_for.clear()
 	_marked_for.clear()
 	forget_tiles()
@@ -616,53 +707,34 @@ class CompassIndicator extends Control:
 		if map != null:
 			map.draw_compass_dial(self, get_theme_font("font", "Label"), hovered)
 
-func draw_compass_dial(canvas: CanvasItem, font: Font, hovered: bool = false) -> void:
+var _compass_box: StyleBoxFlat = null
+
+func draw_compass_dial(canvas: CanvasItem, _font: Font, hovered: bool = false) -> void:
 	var radius: float = minf(canvas.size.x, canvas.size.y) * 0.5
-	if radius < 10.0:
+	if radius < 8.0:
 		return
 	var middle: Vector2 = canvas.size * 0.5
-	var bg: Color = HudStyle.ink(canvas, &"surface_dense")
-	var edge: Color = HudStyle.ink(canvas, &"outline")
+	if _compass_box == null:
+		_compass_box = HudStyle.panel(&"surface_corner", 0.0, false, 0.62)
+	canvas.draw_style_box(_compass_box, Rect2(Vector2.ZERO, canvas.size))
 	var accent: Color = HudStyle.ink(canvas, &"accent")
 	var dim: Color = HudStyle.ink(canvas, &"text_dim")
 	var north_ink: Color = HudStyle.ink(canvas, &"danger")
-	var body_ink: Color = ink(&"map_body")
-	canvas.draw_circle(middle, radius - 0.5, Color(bg.r, bg.g, bg.b, 0.96))
-	var bezel: Color = accent if hovered else edge
-	canvas.draw_arc(middle, radius - 1.0, 0.0, TAU, 36, bezel, 1.5, true)
-	canvas.draw_arc(middle, radius - 3.2, 0.0, TAU, 32, Color(accent.r, accent.g, accent.b, 0.55 if hovered else 0.35), 0.8, true)
+	var ring_ink: Color = accent if hovered else Color(dim, 0.55)
+	var ring_r: float = radius - 3.5
+	canvas.draw_arc(middle, ring_r, 0.0, TAU, 28, ring_ink, 1.4, true)
 	var north := Vector2(-sin(compass_bearing), -cos(compass_bearing))
 	var east := Vector2(-north.y, north.x)
-	for step_index: int in range(8):
-		var a: float = float(step_index) * (TAU / 8.0)
-		var dir: Vector2 = north * cos(a) + east * sin(a)
-		if step_index == 0:
-			continue
-		var major: bool = step_index % 2 == 0
-		var inner_r: float = radius - (5.6 if major else 4.6)
-		var tick_ink: Color = Color(accent.r, accent.g, accent.b, 0.65) if major else Color(dim.r, dim.g, dim.b, 0.4)
-		canvas.draw_line(middle + dir * inner_r, middle + dir * (radius - 3.2), tick_ink, 1.0, true)
-	var needle_n: float = radius - 7.8
-	var needle_s: float = radius - 8.4
-	var wing: float = 3.0
-	var spur: float = radius - 11.4
-	var spur_w: float = 1.6
+	var tip_n: float = ring_r - 1.2
+	var tip_s: float = ring_r - 1.8
+	var wing: float = 2.4
 	canvas.draw_colored_polygon(PackedVector2Array([
-		middle + east * spur, middle + north * spur_w, middle - east * spur, middle - north * spur_w,
-	]), Color(edge.r, edge.g, edge.b, 0.85))
-	canvas.draw_colored_polygon(PackedVector2Array([
-		middle + north * needle_n, middle + east * wing, middle - east * wing,
+		middle + north * tip_n, middle + east * wing, middle - east * wing,
 	]), north_ink)
 	canvas.draw_colored_polygon(PackedVector2Array([
-		middle - north * needle_s, middle - east * wing, middle + east * wing,
-	]), Color(body_ink.r, body_ink.g, body_ink.b, 0.78))
-	canvas.draw_circle(middle, 2.0, accent)
-	canvas.draw_circle(middle, 0.9, bg)
-	var letter_size: int = 8
-	var n_at: Vector2 = middle + north * (radius - 4.4)
-	canvas.draw_circle(n_at, 4.2, Color(bg.r, bg.g, bg.b, 0.92))
-	var lift: float = (font.get_ascent(letter_size) - font.get_descent(letter_size)) * 0.5
-	canvas.draw_string(font, n_at + Vector2(-float(letter_size), lift), "N", HORIZONTAL_ALIGNMENT_CENTER, float(letter_size) * 2.0, letter_size, north_ink)
+		middle - north * tip_s, middle - east * wing, middle + east * wing,
+	]), Color(dim, 0.75))
+	canvas.draw_circle(middle, 1.3, ring_ink)
 
 var compass_indicator: Control
 var compass_bearing: float = 0.0
@@ -1010,7 +1082,7 @@ func look(id: String) -> Dictionary:
 		record["colour"] = ink(record["water"])
 	return record
 
-static func room_look(grid: MinimapSource, id: String, everything: bool) -> Dictionary:
+static func room_look(grid: MinimapSource, id: String, everything: bool, batch: EdgeBatch = null) -> Dictionary:
 	var terrain: String = grid.field(id, "terrain", "FIELD")
 	var water: StringName = WATER_TOKENS.get(terrain, &"")
 	var colour: Color = grid.ground_colour(id, Vocab.ground_colour(terrain)) if water.is_empty() else Color()
@@ -1018,17 +1090,18 @@ static func room_look(grid: MinimapSource, id: String, everything: bool) -> Dict
 	for side: String in BakedRooms.SIDES:
 		roads.append(grid.road(id, side))
 	var flags: Array = grid.flags(id, "mobflag")
+	var ways := grid.room_ways(id)
 	return {
 		"colour": colour.lightened(0.22),
 		"water": water,
 		"roads": roads,
 		"shop": flags.any(func(flag: Variant) -> bool: return str(flag) in SHOP_FLAGS),
 		"guild": flags.any(func(flag: Variant) -> bool: return str(flag) in GUILD_FLAGS),
-		"edges": room_edges(grid, id, everything),
-		"one_way": room_one_ways(grid, id),
-		"links": grid.links(id),
-		"up": grid.exit_shown(id, "up"),
-		"down": grid.exit_shown(id, "down"),
+		"edges": room_edges(grid, id, everything, ways) if batch == null else batch.collect(grid, id, ways),
+		"one_way": ways.one_way,
+		"links": ways.links,
+		"up": ways.up,
+		"down": ways.down,
 	}
 
 static func keep_room(cells: Dictionary[String, Dictionary], lines_into: Dictionary[String, PackedStringArray], id: String, record: Dictionary) -> void:
@@ -1042,37 +1115,30 @@ static func keep_room(cells: Dictionary[String, Dictionary], lines_into: Diction
 	cells[id] = record
 
 func edges(id: String) -> Array[int]:
-	return room_edges(source, id, show_all)
+	return room_edges(source, id, show_all, source.room_ways(id))
 
 func one_ways(id: String) -> Array[bool]:
-	return room_one_ways(source, id)
+	return source.room_ways(id).one_way
 
-static func room_edges(grid: MinimapSource, id: String, everything: bool) -> Array[int]:
+static func room_edges(grid: MinimapSource, id: String, everything: bool, ways: MinimapSource.ShownWays) -> Array[int]:
 	var result: Array[int] = []
-	var exits: Dictionary = grid.exits_of(id)
 	var cell: Vector3i = grid.cell(id)
 	for side: int in range(4):
-		var entry: Dictionary = exits.get(BakedRooms.SIDES[side], {})
-		if grid.way_unknown(id, BakedRooms.SIDES[side]):
+		if (ways.unknown_sides & (1 << side)) != 0:
 			result.append(EDGE_WALL)
 			continue
-		var open: bool = grid.exit_shown(id, BakedRooms.SIDES[side])
-		var door: bool = open and "DOOR" in entry.get("flags", [])
+		var open: bool = (ways.shown_sides & (1 << side)) != 0
+		var door: bool = open and "DOOR" in grid.shown_exit(id, BakedRooms.SIDES[side]).get("flags", [])
 		var back: String = BakedRooms.SIDES[(side + 2) % 4]
 		for neighbour: String in grid.rooms_at(cell + BakedRooms.OFFSETS[side]):
-			if not grid.shown(neighbour, everything): continue
-			var other: Dictionary = grid.exits_of(neighbour).get(back, {})
-			if grid.exit_shown(neighbour, back) and id in grid.outgoing(neighbour, back):
+			if door:
+				break
+			if not grid.shown(neighbour, everything):
+				continue
+			if grid.exit_shown(neighbour, back) and id in grid.shown_outgoing(neighbour, back):
 				open = true
-				door = door or "DOOR" in other.get("flags", [])
+				door = "DOOR" in grid.shown_exit(neighbour, back).get("flags", [])
 		result.append(EDGE_DOOR if door else (EDGE_OPEN if open else EDGE_WALL))
-	return result
-
-static func room_one_ways(grid: MinimapSource, id: String) -> Array[bool]:
-	var result: Array[bool] = []
-	for side: String in BakedRooms.SIDES:
-		var taken: String = grid.step_target(id, side)
-		result.append(not taken.is_empty() and grid.one_way(id, side, taken))
 	return result
 
 func room_strokes(record: Dictionary, cell: Vector3i, half: Vector2, step: float, into: Dictionary) -> void:
@@ -1283,6 +1349,7 @@ func draw_marks(canvas: CanvasItem) -> void:
 			canvas.draw_string(font, baseline, entry["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, letter, name_ink(style))
 		draw_map_marks(canvas, font, labels)
 		draw_group(canvas, font, type, marks, labels)
+		draw_track_marks(canvas)
 		if not _hovered_room.is_empty() and _hovered_room != body:
 			var hover_box: Rect2 = square(_hovered_room)
 			if hover_box.has_area():
@@ -1328,6 +1395,29 @@ func show_group(members: Array[Dictionary], own: int = 0) -> bool:
 	group_changes += 1
 	_marks.queue_redraw()
 	return true
+
+func show_tracks(data: Dictionary) -> bool:
+	if data == track_data:
+		return false
+	track_data = data.duplicate(true)
+	_marks.queue_redraw()
+	return true
+
+static func track_marks_for(data: Dictionary, view: Dictionary, cell_of: Callable, room_shown: Callable, colours: Dictionary = {}) -> Dictionary:
+	return MinimapTracks.marks_for(data, view, cell_of, room_shown, colours)
+
+func draw_track_marks(canvas: CanvasItem) -> void:
+	if track_data.is_empty() or not in_sight():
+		return
+	var view: Dictionary = {"size": size, "step": cell_size(), "middle": focus(), "level": source.cell(centre).z}
+	var colours: Dictionary = {
+		"plain": ink(MinimapTracks.PLAIN_TOKEN),
+		"bloody": ink(MinimapTracks.BLOODY_TOKEN),
+		"trail_gold": ink(MinimapTracks.TRAIL_GOLD_TOKEN),
+		"trail_bloody": ink(MinimapTracks.TRAIL_BLOODY_TOKEN),
+		"rim": ink(MinimapTracks.RIM_TOKEN),
+	}
+	MinimapTracks.draw(canvas, track_marks_for(track_data, view, source.cell, shows, colours), colours)
 
 func place_of(mapid: int) -> Dictionary:
 	if source == null:
@@ -1539,11 +1629,18 @@ func entrances_in_sight() -> Array[Dictionary]:
 	if not in_sight() or step < PlaceLabels.ENTRANCE_LEAST_CELL:
 		return drawn
 	if _entrances.is_empty() and not _preload_enabled:
-		_entrances = source.entrances()
+		use_entrances(source.entrances())
 	var level: int = source.cell(centre).z
 	var half: float = step * 0.5
-	for entrance: Dictionary in _entrances:
-		if int(entrance["level"]) != level or not PlaceLabels.entrance_shown(entrance, shows, space_shown):
+	if _entrances_near.is_empty():
+		for index: int in _entrances.size():
+			var on: int = int(_entrances[index]["level"])
+			if not _entrances_near.has(on):
+				_entrances_near[on] = {}
+			var at: Vector3i = source.cell(_entrances[index]["room"])
+			MinimapSource.file_near(_entrances_near[on], index, Rect2(at.x, at.y, 0.0, 0.0))
+	for entrance: Dictionary in MinimapSource.listed_near(_entrances, _entrances_near.get(level, {}), cells_in_sight()):
+		if not PlaceLabels.entrance_shown(entrance, shows, space_shown):
 			continue
 		var box: Rect2 = square(entrance["room"])
 		if not box.has_area():
@@ -1571,6 +1668,12 @@ func places() -> Array[Dictionary]:
 func space_shown(id: StringName) -> bool:
 	return source != null and source.space_shown(id, show_all)
 
+## The part of the map the minimap shows, in cells, and two more all round: a line is drawn until it is a cell outside.
+func cells_in_sight() -> Rect2:
+	var middle: Vector2 = focus()
+	var half: Vector2 = size * 0.5 / cell_size()
+	return Rect2(middle - half, half * 2.0).grow(2.0)
+
 func names_in_sight() -> Array[Dictionary]:
 	var written: Array[Dictionary] = []
 	if not in_sight():
@@ -1589,7 +1692,7 @@ func names_in_sight() -> Array[Dictionary]:
 	var measure: Callable = func(text: String, style: StringName) -> Vector2:
 		var letter: int = name_type(style)
 		return Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, letter).x, letter * 1.2)
-	for entry: Dictionary in PlaceLabels.choose(places(), source.cell(centre).z, PlaceLabels.visible_tiers(&"minimap", step),
+	for entry: Dictionary in PlaceLabels.choose(source.places_near(key[3], cells_in_sight()), key[3], PlaceLabels.visible_tiers(&"minimap", step),
 			shows, space_shown, project, frame, measure, taken):
 		written.append({"text": entry["text"], "box": entry["box"], "style": entry["style"]})
 	_written = written
@@ -1631,7 +1734,7 @@ func marks_in_sight(taken: Array[Rect2] = []) -> Array[Dictionary]:
 	var boxes: Array[Rect2] = taken.duplicate()
 	for entry: Dictionary in names_in_sight():
 		boxes.append(entry["box"])
-	for mark: Dictionary in source.marks(level):
+	for mark: Dictionary in source.marks_near(level, cells_in_sight()):
 		var at: Vector2 = mark["at"]
 		var to: Vector2 = mark["to"]
 		var here: Vector2 = size * 0.5 + Vector2(at.x - middle.x, middle.y - at.y) * step

@@ -11,13 +11,17 @@ const SaddleLock = preload("res://src/runtime/bodies/saddle_lock.gd")
 var view: EntityView
 ## The figure this one rides, or null: see set_mounted().
 var mount: EntityView
+const PILLION_BACK: float = 0.2
+var seat: int = 0
 ## Those riding this figure, re-seated each time it steps or turns (EntityView._travel(), _turn()). Untyped:
 ## a rider may be freed while listed.
 var riders: Array = []
+var steed: EntityView
 ## The hold on a rider's legs (saddle_lock.gd) while it is mounted, on the library's skeleton, and
 ## its fade in or out.
 var lock: SaddleLock
 var _saddling: Tween
+var _releasing: SaddleLock
 ## Where the saddle sits on this figure's back, in the saddle bone's own space: see saddle_point(); and its place
 ## in the figure's own space with the body at rest (saddle_offset()).
 var _bone: int = -2
@@ -32,10 +36,20 @@ var _aim_set: bool = false
 func _init(figure: EntityView) -> void:
 	view = figure
 
-## The old body is gone (EntityView.rebody(), BodyModel.surrender()): its hold on the legs and its saddle bone with it.
-func forget_body() -> void:
+func _release_hold() -> void:
+	if is_instance_valid(_releasing):
+		_releasing.influence = 0.0
+		_releasing.queue_free()
+	_releasing = null
+
+func _stop_fade() -> void:
 	if _saddling != null and _saddling.is_valid():
 		_saddling.kill()
+	_release_hold()
+
+## The old body is gone (EntityView.rebody(), BodyModel.surrender()): its hold on the legs and its saddle bone with it.
+func forget_body() -> void:
+	_stop_fade()
 	lock = null
 	_bone = -2
 
@@ -71,6 +85,7 @@ func set_mounted(ridden: EntityView) -> void:
 		view.position.y = was.position.y
 		view.target_position = view.position
 	if ridden == null:
+		seat = 0
 		hold_saddle(false)
 		face_nobody()
 		view.moves.settle_throw()
@@ -88,13 +103,24 @@ func follow_mount() -> void:
 		return
 	var seat_point: Vector3 = mount.saddle.saddle_point()
 	if view.is_inside_tree() and mount.is_inside_tree():
-		view.global_position = seat_point - Vector3(0.0, seat_height(), 0.0)
+		view.global_position = seat_point - Vector3(0.0, seat_height(), 0.0) - pillion_offset(mount.global_basis)
 		view.global_rotation.y = mount.global_rotation.y
 	else:
-		view.position = seat_point - Vector3(0.0, seat_height(), 0.0)
+		view.position = seat_point - Vector3(0.0, seat_height(), 0.0) - pillion_offset(mount.basis)
 		view.rotation.y = mount.rotation.y
 	view.target_position = view.position
 	view.placed.emit()
+
+func pillion_offset(heading: Basis) -> Vector3:
+	var size: float = view.global_transform.basis.get_scale().y if view.is_inside_tree() else view.transform.basis.get_scale().y
+	return heading.z.normalized() * (seat * PILLION_BACK * view.figure_height() * size)
+
+func take_seat(at: int) -> void:
+	if at == seat:
+		return
+	seat = at
+	if mount != null and is_instance_valid(mount):
+		follow_mount()
 
 ## How far below the saddle the rider's feet hang, in the space the saddle point is given in (the world's,
 ## or the parent's outside the tree): its hips' height above them in the ride pose, which keeps the hips
@@ -176,17 +202,14 @@ func trunk_bones() -> Array[int]:
 ## pose's own crossfade: SaddleLock, on the library's skeleton ahead of the retarget. A body not
 ## animated through the library (a creature pack's own clips) or without the ride pose gets none.
 func hold_saddle(on: bool) -> void:
-	if _saddling != null and _saddling.is_valid():
-		_saddling.kill()
+	_stop_fade()
 	var have: bool = lock != null and is_instance_valid(lock)
 	if not on:
 		if have and view.is_inside_tree():
 			_saddling = view.create_tween()
 			_saddling.tween_property(lock, "influence", 0.0, EntityView.SADDLE_RELEASE_SECONDS)
-			var letting_go: SkeletonModifier3D = lock
-			_saddling.tween_callback(func() -> void:
-				if is_instance_valid(letting_go):
-					letting_go.queue_free())
+			_releasing = lock
+			_saddling.tween_callback(_release_hold)
 		elif have:
 			lock.queue_free()
 		lock = null

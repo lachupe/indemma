@@ -24,7 +24,7 @@ from bake.water import mouth_water  # noqa: E402
 
 def edge(room, side, portal, cls="land", into="under", kind="drawn"):
     other = {"north": "south", "south": "north", "east": "west", "west": "east"}[side]
-    return {"a": room, "b": "9" + room, "dir_a": side, "dir_b": other, "key": "%s:%s|9%s:%s" % (room, side, room, other), "kind": kind,
+    return {"a": room, "b": "9" + room, "dir_a": side, "dir_b": other, "key": "%s:%s|9%s:%s" % (room, side, room, other), "kind": kind, "way_kind": "portal",
             "class_pair": "%s>%s/into-space" % (cls, into), "portal": dict({"face": "a", "space": "space:" + room}, **portal)}
 
 
@@ -43,6 +43,13 @@ class Rules(unittest.TestCase):
         self.assertEqual(self.word(edge("1", "north", dict(CAVE, mouth=""), cls="indoors")), {"drawn": "pocket"},
                          "no setting value in a walled room: the opening in its wall")
         self.assertEqual(self.word(edge("1", "north", dict(CAVE, mouth="hole"))), {"drawn": "pocket"}, "the bake's hole: cut into the land")
+
+    def test_a_rock_no_seat_was_tried_for_names_why(self):
+        shut = dict(edge("1", "north", dict(CAVE, mouth="")), way_kind="open")
+        self.assertEqual(self.word(shut), {"drawn": "knob", "untried": "the way is open, not a portal"})
+        self.assertEqual(self.word(edge("1", "north", dict(CAVE, mouth=""))), {"drawn": "knob", "untried": "the portal's mouth is not set"})
+        self.assertEqual(self.word(edge("1", "north", CAVE)), {"drawn": "knob"}, "a mouth the land stage tries")
+        self.assertEqual(mc.untried_rows(mc.drawn_table([shut], {})), {"1:north": "the way is open, not a portal"})
 
     def test_water_and_frames(self):
         self.assertEqual(self.word(edge("1", "north", CAVE, cls="water")), {"drawn": "water_rock"}, "a room of water with no bridge over it")
@@ -129,6 +136,61 @@ class Rules(unittest.TestCase):
         lone["portal"] = {}
         self.assertEqual(mc.drawn_table([lone], {}), {})
         self.assertEqual(mc.one_ways([lone]), [lone["key"]])
+
+    def test_a_ring_gate_that_hangs_its_own_gate_is_none_with_the_sides_reason(self):
+        e = {"a": "10", "b": "20", "dir_a": "west", "dir_b": "east", "key": "10:west|20:east", "kind": "drawn",
+             "class_pair": "city>land/into-space",
+             "portal": {"face": "a", "space": "space:west", "look": "model", "piece": "waymark",
+                        "spaces": [{"face": "b", "space": "space:town", "look": "model", "icon": "waymark"}],
+                        "by_space": {"space:town": {"piece": "waymark"}}}}
+        frames = {"space:town": {"rooms": {"10": [10.0, 0.0, 1.0, 1.0, 0]}},
+                  "space:west": {"rooms": {"20": [9.0, 0.0, 1.0, 1.0, 0]}}}
+        sides = {"10:west|20:east": {"leaf": {"kind": "palisade_gate"},
+                                     "faces": {"a": {"room": "10", "dir": "west"}, "b": {"room": "20", "dir": "east"}}}}
+        courses = {"space:town": [{"parts": [{"kind": "palisade", "points": [[10.0, -2.0], [10.0, 2.0]],
+                                              "assembly": "town-gate", "beyond": "space:west", "reason": "test"}]}]}
+        table = mc.drawn_table([e], {}, frames=frames, sides=sides, courses=courses)
+        self.assertEqual(table["10:west"], {"drawn": "none", "why": mc.SIDE_WHY})
+        self.assertEqual(table["20:east"], {"drawn": "none", "why": mc.SIDE_WHY})
+        no_assembly = {"space:town": [{"parts": [{"kind": "stone", "points": [[10.0, -2.0], [10.0, 2.0]], "reason": "test"}]}]}
+        plain = mc.drawn_table([e], {}, frames=frames, sides=sides, courses=no_assembly)
+        self.assertEqual(plain["10:west"], {"drawn": "model"})
+        self.assertEqual(plain["20:east"], {"drawn": "model"})
+        no_leaf = {"10:west|20:east": {"leaf": {"kind": "none"}, "faces": sides["10:west|20:east"]["faces"]}}
+        bare = mc.drawn_table([e], {}, frames=frames, sides=no_leaf, courses=courses)
+        self.assertEqual(bare["10:west"], {"drawn": "model"})
+        self.assertEqual(bare["20:east"], {"drawn": "model"})
+        one_sided = {"10:west|20:east": {"leaf": {"kind": "palisade_gate"},
+                                         "faces": {"a": {"room": "10", "dir": "west", "leafless": True},
+                                                   "b": {"room": "20", "dir": "east"}}}}
+        half = mc.drawn_table([e], {}, frames=frames, sides=one_sided, courses=courses)
+        self.assertEqual(half["10:west"], {"drawn": "model"})
+        self.assertEqual(half["20:east"], {"drawn": "none", "why": mc.SIDE_WHY})
+
+    def test_a_portal_with_several_faces_gets_a_row_for_each_drawn_face(self):
+        e = {"a": "10", "b": "20", "dir_a": "west", "dir_b": "east", "key": "10:west|20:east", "kind": "drawn",
+             "class_pair": "under>land/into-space",
+             "portal": {"face": "a", "space": "space:west", "look": "door", "piece": "door",
+                        "spaces": [{"face": "b", "space": "space:east", "look": "model", "icon": "waymark"}],
+                        "by_space": {"space:east": {"piece": "waymark"}}}}
+        table = mc.drawn_table([e], {})
+        self.assertEqual(table, {"10:west": {"drawn": "front"}, "20:east": {"drawn": "model"}})
+        self.assertEqual([k for k, _e, _p in mc.ways_in([e])], ["10:west", "20:east"])
+        hidden = dict(e, portal=dict(e["portal"], spaces=[{"face": "b", "space": "space:east", "look": "none"}]))
+        self.assertEqual(mc.drawn_table([hidden], {}), {"10:west": {"drawn": "front"}})
+        self.assertEqual([k for k, _e, _p in mc.ways_in([hidden])], ["10:west"])
+
+    def test_a_secondary_face_never_takes_the_row_of_another_edges_primary(self):
+        first = {"a": "10", "b": "20", "dir_a": "west", "dir_b": "east", "key": "10:west|20:east", "kind": "drawn",
+                 "class_pair": "under>land/into-space",
+                 "portal": {"face": "a", "space": "space:west", "look": "door", "piece": "door",
+                            "spaces": [{"face": "b", "space": "space:east", "look": "model", "icon": "waymark"}],
+                            "by_space": {"space:east": {"piece": "waymark"}}}}
+        second = {"a": "20", "b": "30", "dir_a": "east", "dir_b": "west", "key": "20:east|30:west", "kind": "drawn",
+                  "class_pair": "land>under/into-space",
+                  "portal": {"face": "a", "space": "space:other", "look": "door", "piece": "door"}}
+        self.assertEqual([k for k, _e, _p in mc.ways_in([first, second])], ["10:west", "20:east", "20:east"])
+        self.assertEqual(mc.drawn_table([first, second], {}), {"10:west": {"drawn": "front"}, "20:east": {"drawn": "front"}})
 
 
 class World(unittest.TestCase):

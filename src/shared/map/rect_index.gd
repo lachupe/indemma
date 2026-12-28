@@ -88,6 +88,16 @@ static func side_strip(rect: Rect2, side: int) -> Rect2:
 			return Rect2(rect.end.x, rect.position.y, MapLayout.BESIDE_GAP, rect.size.y)
 	return Rect2(rect.position.x, rect.position.y - MapLayout.BESIDE_GAP, rect.size.x, MapLayout.BESIDE_GAP)
 
+static func reach_strip(rect: Rect2, side: int, depth: float, low_extra: float = 0.0, high_extra: float = 0.0) -> Rect2:
+	match side:
+		0:
+			return Rect2(rect.position.x - depth, rect.position.y - low_extra, depth, rect.size.y + low_extra + high_extra)
+		1:
+			return Rect2(rect.position.x - low_extra, rect.end.y, rect.size.x + low_extra + high_extra, depth)
+		2:
+			return Rect2(rect.end.x, rect.position.y - low_extra, depth, rect.size.y + low_extra + high_extra)
+	return Rect2(rect.position.x - low_extra, rect.position.y - depth, rect.size.x + low_extra + high_extra, depth)
+
 static func overlap_along(rect: Rect2, other: Rect2, side: int) -> Vector2:
 	if side % 2 == 0:
 		return Vector2(maxf(rect.position.y, other.position.y), minf(rect.end.y, other.end.y))
@@ -267,7 +277,7 @@ static func units(cell: Vector3i) -> Vector3:
 	return Vector3(cell.x * Grid.SIZE, cell.z * Grid.LEVEL_HEIGHT, -cell.y * Grid.SIZE)
 
 static func side_toward(layout: MapLayout, a: String, b: String, lists: Array = []) -> int:
-	if a == b or not layout.room_table.has(a) or not layout.room_table.has(b) or layout.frame_of(a) != layout.frame_of(b) or layout.storey_of(a) != layout.storey_of(b):
+	if a == b or not layout.room_table.has(a) or not layout.room_table.has(b) or layout.frame_of(a) != layout.frame_of(b):
 		return -1
 	var known: bool = lists.size() == 4
 	for side: int in range(4):
@@ -301,6 +311,8 @@ static func crossing_shift(layout: MapLayout, a: String, b: String, side: int, l
 	if layout.frames.fronts_from.has(a) or layout.frames.fronts_from.has(b) or layout.doors.has_side_doors(a) or layout.doors.has_side_doors(b):
 		return 0.0
 	for pair: Array in [[a, side], [b, (side + 2) % 4]]:
+		if int(layout.framed_sides.get(str(pair[0]), 0)) & (1 << int(pair[1])) != 0:
+			return 0.0
 		var entry: Dictionary = layout.room_table.exit_of(str(pair[0]), MapLayout.HORIZONTAL[int(pair[1])])
 		if "DOOR" in (entry.get("flags", []) as Array):
 			return 0.0
@@ -421,7 +433,7 @@ static func _near_body(layout: MapLayout, id: String, radius: int = 4, limit: in
 	for candidate: String in near_point(layout, layout.centre_of(id), radius, layout.frame_of(id), layout.storey_of(id)):
 		if result.size() >= limit:
 			break
-		if candidate != id and not layout.deathtrap(candidate):
+		if candidate != id and not layout.undrawn(candidate):
 			result.append(candidate)
 	return result
 
@@ -531,7 +543,7 @@ static func stands_at(layout: MapLayout, frame: StringName, level: int, at: Vect
 	var cell := Vector3i(floori(at.x / Grid.SIZE + 0.5), floori(-at.z / Grid.SIZE + 0.5), level)
 	var point := Vector2(at.x / Grid.SIZE, -at.z / Grid.SIZE)
 	for room: Variant in layout.rooms_at(frame, cell):
-		if not str(room) in except and not layout.deathtrap(str(room)) and layout.rect_in(str(room), frame).grow(0.0001).has_point(point):
+		if not str(room) in except and not layout.undrawn(str(room)) and layout.rect_in(str(room), frame).grow(0.0001).has_point(point):
 			return true
 	if masses.has(cell):
 		return true

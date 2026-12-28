@@ -539,6 +539,29 @@ func capped(box: Rect2) -> bool:
 				return true
 	return false
 
+func over_land_gap(a: Vector3, b: Vector3, c: Vector3) -> bool:
+	if not has_kinds:
+		return false
+	var corners: Array[Vector2] = [Vector2(a.x, a.z), Vector2(b.x, b.z), Vector2(c.x, c.z)]
+	var low: Vector2 = corners[0].min(corners[1]).min(corners[2])
+	var high: Vector2 = corners[0].max(corners[1]).max(corners[2])
+	for j: int in range(maxi(floori((low.y - cap_z) / cap_step), 0), mini(ceili((high.y - cap_z) / cap_step), cap_deep)):
+		for i: int in range(maxi(floori((low.x - cap_x) / cap_step), 0), mini(ceili((high.x - cap_x) / cap_step), cap_wide)):
+			if kind_rock[j * cap_wide + i] == 1 and reaches_into(corners, Rect2(cap_x + i * cap_step, cap_z + j * cap_step, cap_step, cap_step)):
+				return true
+	return false
+
+static func reaches_into(corners: Array[Vector2], square: Rect2) -> bool:
+	for k: int in range(3):
+		var from: Vector2 = corners[k]
+		var inward: Vector2 = (corners[(k + 1) % 3] - from).orthogonal()
+		if inward.dot(corners[(k + 2) % 3] - from) < 0.0:
+			inward = -inward
+		var furthest := Vector2(square.end.x if inward.x > 0.0 else square.position.x, square.end.y if inward.y > 0.0 else square.position.y)
+		if inward.dot(furthest - from) <= 0.0:
+			return false
+	return true
+
 func sample(at: Vector2) -> void:
 	sampled += 1
 	var near_any: float = INF

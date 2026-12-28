@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "mine-entrance-6255226",
  "space": "space:mine-entrance",
- "bundle_hash": "740b840d680f",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
  "summary": "A mine under the Misty Mountains worked by orcs with slaves. From a guarded entrance in the rocky hills a narrow tunnel leads east into a vast natural cave thirty feet high, where a carved stone stair climbs steeply to a tunnel mouth in the north; above lie the dug tunnels of the mine, a nexus with a store room and an excavation site, a collapsed end with a buried shaft under its rubble, and a steep inclining tunnel north up to a small cavern with a hidden door out onto the mountains.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "moss has spread across the ceiling"
+   "quote": "moss has spread across the ceiling",
+   "text_hash": "9638b9ce16ee"
   },
   {
    "key": "mume:586765",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A vast cave opens up inside the mountain"
+   "quote": "A vast cave opens up inside the mountain",
+   "text_hash": "8ff4a2395614"
   },
   {
    "key": "mume:9472653",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": 1,
    "basis": "stated",
-   "quote": "has been dug through the rock here"
+   "quote": "has been dug through the rock here",
+   "text_hash": "a5cbda906e00"
   },
   {
    "key": "mume:13884203",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": 1,
    "basis": "implied",
-   "quote": "are supported by thick, dark logs"
+   "quote": "are supported by thick, dark logs",
+   "text_hash": "890722022788"
   },
   {
    "key": "mume:13485264",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": 1,
    "basis": "implied",
-   "quote": "Cracked timber shores the ceiling"
+   "quote": "Cracked timber shores the ceiling",
+   "text_hash": "890b44899d3b"
   },
   {
    "key": "mume:15884516",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": 1,
    "basis": "stated",
-   "quote": "An old mining tunnel comes to an end"
+   "quote": "An old mining tunnel comes to an end",
+   "text_hash": "430e10c2747a"
   },
   {
    "key": "mume:14046510",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": 1,
    "basis": "implied",
-   "quote": "Wooden beams steady the arched ceiling"
+   "quote": "Wooden beams steady the arched ceiling",
+   "text_hash": "3119fd26b0b8"
   },
   {
    "key": "mume:16127988",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": 1,
    "basis": "implied",
-   "quote": "heavy beams supports the ceiling"
+   "quote": "heavy beams supports the ceiling",
+   "text_hash": "9f1e92da2514"
   },
   {
    "key": "mume:5773370",
@@ -87,7 +94,8 @@
    "made": "hewn",
    "level": 3,
    "basis": "stated",
-   "quote": "appears to have been dug out carelessly"
+   "quote": "appears to have been dug out carelessly",
+   "text_hash": "0c6d7626ca11"
   },
   {
    "key": "mume:15577975",
@@ -96,7 +104,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "The cave was extensively mined in the past"
+   "quote": "The cave was extensively mined in the past",
+   "text_hash": "c06b32c05ee2"
   }
  ],
  "ways": [

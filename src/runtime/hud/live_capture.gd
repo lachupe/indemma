@@ -48,17 +48,18 @@ extends Node
 # They stay in this machine's user folder, in a release and a checkout alike (ADR 0183: no build writes the checkout).
 # Sending them to the project's Worker is a later step (FEAT ticket under ADR 0183).
 #
-# On by default, and the profile's own choice (Settings › Data and logs › Capture everything MUME sends; "capture" in its
-# preferences: a profile that said false stays off). A small mark at the top of the window shows the state while the
-# developer options are on, and a click on it switches capture (round 4; mark_wanted(), look_mark()).
+# Only with the player's consent (`allowed`, the data collection program; the user, 2026-12-28: "No consent given, no
+# capture"). With it on by default, and the profile's own choice (Settings › Data and logs › Capture everything MUME sends;
+# "capture" in its preferences: a profile that said false stays off). The icon in the top strip shows the state; a click
+# opens its menu: On, then what is kept (KINDS; FEAT.865).
 # tools/capture_review.py reads what was captured (`--all` for the all-log).
 #
 # Session logs (FEAT.39; the user, 2026-10-15, after Powwow's dated logs: "logging might be interesting, also for
 # debugging"): the all-log is the session's log. It already holds the whole Transcript, each line also as it came with
 # its colours (`~`), so nothing writes a second copy. Each connection begins a file of its own: the link going down
-# ends the file, and the next line after it names the next one (on_link_state()). Game › Open session logs shows the
-# folder (open_logs(); the path also goes to the Info tab). Old logs stay until the folder passes its cap; nothing is
-# sent anywhere.
+# ends the file, and the next line after it names the next one (on_link_state()). Game › Copy session logs path says
+# where the folder is on the Info tab and copies that (copy_logs_path()). Old logs stay until the folder passes its cap;
+# nothing is sent anywhere.
 #
 # Not built: knowing here which lines no parser matched. The client does not parse MUME's text, MMapper does;
 # tools/capture_review.py --all says it afterwards from the repository's own patterns.
@@ -86,8 +87,18 @@ const ALL_PAYLOAD_LIMIT: int = 16000
 ## What stands in the all-log for a line that is never written: a pass phrase.
 const NOT_RECORDED: String = "[not recorded]"
 const MENU_WORDS: String = "Capture everything MUME sends"
-const LOGS_WORDS: String = "Open session logs"
+const LOGS_WORDS: String = "Copy session logs path"
 ## The words beside the collector's line in the console's header while the mode is on.
+const TEXT: String = "text"
+const COMMANDS: String = "commands"
+const DATA: String = "data"
+const WORDINGS: String = "wordings"
+const KINDS: PackedStringArray = [TEXT, COMMANDS, DATA, WORDINGS]
+const KIND_NAMES: Dictionary[String, String] = {TEXT: "MUME's text", COMMANDS: "Commands you send (never the password)",
+	DATA: "Game data (health, group, room)", WORDINGS: "Wordings the project still looks for"}
+const ON_WORDS: String = "Capture on"
+const MENU_ON: int = 1
+const MENU_KIND_BASE: int = 10
 const STATUS_WORDS: String = "capturing: all"
 const STATUS_WANTED: String = "wanted"
 const STATUS_CAPTURED: String = "captured"
@@ -97,17 +108,27 @@ signal captured(id: String, record: Dictionary)
 
 var ctx: Contexts = null
 var enabled: bool = false
+## Whether the player agreed to the data collection program (FindsShare.consent_changed): without it nothing is captured.
+var allowed: bool = true
+## Opens the program's page; what a click does while `allowed` is false.
+var ask_consent: Callable = Callable()
+## What is captured while the mode is on, by KINDS; the profile's own choice ("capture_kinds" in its preferences).
+var kinds: Dictionary[String, bool] = {TEXT: true, COMMANDS: true, DATA: true, WORDINGS: true}
+var menu := PopupMenu.new()
 ## user://captures; a test sets its own.
 var root: String = DEFAULT_ROOT
 ## The wishlist's entries, each with its regexes made: {id, entry, sent, line, known: [RegEx], before, after}.
 var entries: Array[Dictionary] = []
+var command_triggers: Array[Dictionary] = []
+var line_triggers: Array[Dictionary] = []
+var package_triggers: Array[Dictionary] = []
 ## Per entry id: {"status", "count", "last"}; what the shipped list says, then what was captured here.
 var status: Dictionary = {}
 ## What was wrong with the wishlist, one line each.
 var problems: PackedStringArray = []
 ## The windows open now: {item, trigger, command, before, lines, left}.
 var windows: Array[Dictionary] = []
-var mark := Button.new()
+var mark := MarkButton.new(&"record")
 var mark_layer := CanvasLayer.new()
 
 var _backlog: Array[String] = []
@@ -143,10 +164,10 @@ var _echo_off: bool = false
 var _secret_prompt: bool = false
 var _pass_prompt := RegEx.new()
 var _all_name := RegEx.new()
-## (folder: String) -> void: shows a folder; the system's file manager unless a test sets another.
-var show_folder: Callable = func(folder: String) -> void: OS.shell_open(ProjectSettings.globalize_path(folder))
+var paths := PathTeller.new()
 
 func _init() -> void:
+	add_to_group(QuitExit.LEAVERS)
 	HeldNodes.own(self)
 	name = "LiveCapture"
 	_pass_prompt.compile("(pass ?phrase|password)[^:]*: *$")
@@ -161,12 +182,13 @@ func _ready() -> void:
 	mark_layer.name = "CaptureMark"
 	mark_layer.layer = 2
 	add_child(mark_layer)
-	# HUD v1 round 4 (the user, 2026-10-11: "I just need a way to quickly disable capture (clicking on capture
-	# above)"): the mark is a button, a click toggles capture as Settings › Data and logs › Capture does (toggle(), kept in the profile),
-	# and it shows the state: "● capture" red while on, "○ capture off" dim while off.
-	HudStyle.bare_button(mark, ON_WORDS, HudStyle.TINY_SIZE)
 	mark.name = "CaptureMark"
-	mark.pressed.connect(toggle)
+	mark.pressed.connect(open_menu)
+	menu.name = "CaptureMenu"
+	menu.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	menu.hide_on_checkable_item_selection = false
+	menu.id_pressed.connect(_on_menu_id)
+	mark.add_child(menu)
 	mark.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 2)
 	look_mark()
 	mark.visible = false
@@ -174,7 +196,7 @@ func _ready() -> void:
 	if ctx == null:
 		return
 	if ctx.ui.hud != null:
-		ctx.ui.hud.attach_capture_mark(mark)
+		ctx.ui.hud.attach_capture_mark(mark, TopStrip.Mark.CAPTURE)
 	var link: MumeLink = ctx.session.link
 	if link != null:
 		var router: PackageRouter = ctx.session.router()
@@ -182,6 +204,8 @@ func _ready() -> void:
 		router.on_every(on_package)
 		router.on_session_state(on_session_state)
 		router.on_link_state(on_link_state)
+	if ctx.session.quiet != null:
+		ctx.session.quiet.vital_request.connect(on_vital_request)
 	var collector: Collector = ctx.session.collector
 	if collector != null and collector.capture != null:
 		collector.capture.command_noted.connect(on_command)
@@ -191,7 +215,7 @@ func _ready() -> void:
 		# The Settings window's Data and logs tab (FEAT.59).
 		var data: String = SettingsWindow.PATH + "/" + SettingsWindow.DATA
 		hud.menu.registry.add_check(&"game.capture", data, MENU_WORDS, toggle, func() -> bool: return enabled, 10)
-		hud.menu.registry.add(&"game.logs", data, LOGS_WORDS, open_logs, 11)
+		hud.menu.registry.add(&"game.logs", data, LOGS_WORDS, copy_logs_path, 11)
 	# On unless the profile says no, and from the first line: MUME's login is part of everything.
 	_profile_slug = str(ctx.session.profile().get("slug", ""))
 	follow_profile(ctx.session.profile())
@@ -201,6 +225,9 @@ func _ready() -> void:
 ## Reads the wishlist; an entry whose pattern does not compile is left out and named in `problems`.
 func load_wishlist(path: String) -> void:
 	entries.clear()
+	command_triggers.clear()
+	line_triggers.clear()
+	package_triggers.clear()
 	problems = []
 	var parsed: Variant = JsonFile.read_if_exists(path)
 	if not parsed is Dictionary or not (parsed as Dictionary).get("entries") is Array:
@@ -222,6 +249,12 @@ func load_wishlist(path: String) -> void:
 			if known != null:
 				(item["known"] as Array).append(known)
 		entries.append(item)
+		if item["sent"] != null:
+			command_triggers.append(item)
+		if item["line"] != null:
+			line_triggers.append(item)
+		if item["sent"] == null and item["line"] == null and str(entry.get("kind", "text")) == "gmcp":
+			package_triggers.append(item)
 		status[id] = {"status": str(entry.get("status", STATUS_WANTED)), "count": 0, "last": 0}
 
 func pattern(id: String, text: String) -> RegEx:
@@ -266,7 +299,57 @@ func wanted() -> Array[Dictionary]:
 
 ## Settings › Data and logs › Capture: the profile's own choice, kept in its preferences.
 func toggle() -> void:
+	if not allowed:
+		if ask_consent.is_valid():
+			ask_consent.call()
+		return
 	set_enabled(not enabled)
+	keep_choice()
+
+func set_kind(kind: String, on: bool) -> void:
+	kinds[kind] = on
+	if not on:
+		windows.clear()
+	keep_choice()
+
+func set_allowed(on: bool) -> void:
+	if on == allowed:
+		return
+	allowed = on
+	follow_profile(ctx.session.profile() if ctx != null else {})
+	look_mark()
+
+## The menu under the icon (On, a line, the kinds); without consent the data collection program's page instead.
+func open_menu() -> void:
+	if not allowed:
+		toggle()
+		return
+	fill_menu()
+	mark.open_under(menu)
+
+func fill_menu() -> void:
+	menu.clear()
+	menu.add_check_item(ON_WORDS, MENU_ON)
+	menu.add_separator()
+	for index: int in KINDS.size():
+		menu.add_check_item(KIND_NAMES[KINDS[index]], MENU_KIND_BASE + index)
+	tick_menu()
+
+func tick_menu() -> void:
+	menu.set_item_checked(menu.get_item_index(MENU_ON), enabled)
+	for index: int in KINDS.size():
+		menu.set_item_checked(menu.get_item_index(MENU_KIND_BASE + index), kinds[KINDS[index]])
+
+func _on_menu_id(id: int) -> void:
+	if id == MENU_ON:
+		toggle()
+	elif id >= MENU_KIND_BASE and id < MENU_KIND_BASE + KINDS.size():
+		var kind: String = KINDS[id - MENU_KIND_BASE]
+		set_kind(kind, not kinds[kind])
+	tick_menu()
+
+## The mode and the kinds into the profile's preferences.
+func keep_choice() -> void:
 	if ctx == null:
 		return
 	var profile: Dictionary = ctx.session.profile()
@@ -274,6 +357,7 @@ func toggle() -> void:
 		return
 	var prefs: Dictionary = profile.get("prefs", {}) if profile.get("prefs") is Dictionary else {}
 	prefs["capture"] = enabled
+	prefs["capture_kinds"] = kinds.duplicate()
 	if save_profile.is_valid():
 		save_profile.call(profile, "prefs", prefs)
 	else:
@@ -303,31 +387,24 @@ func set_enabled(on: bool) -> void:
 
 ## The profile played says whether the mode is on: on, unless it said no.
 func follow_profile(profile: Dictionary) -> void:
-	var prefs: Variant = profile.get("prefs", {})
-	set_enabled(not prefs is Dictionary or bool((prefs as Dictionary).get("capture", true)))
+	var prefs: Dictionary = TypedRead.dict(profile, "prefs")
+	var chosen: Dictionary = TypedRead.dict(prefs, "capture_kinds")
+	for kind: String in KINDS:
+		kinds[kind] = TypedRead.flag(chosen, kind, true)
+	set_enabled(allowed and TypedRead.flag(prefs, "capture", true))
 
-## Whether the small "● capture" mark at the top of the window shows: while capture is on and the developer options are
-## (the user's screenshot, 2026-10-10: a red mark over the HUD in play; HUD v1 §9: capture and debug controls are
-## a developer's). The console's header says "capturing: all" for a developer too (ConsolePanel.side_status).
+## Whether the icon stands in the top strip: for every player since FEAT.865, so that what is captured is seen and
+## chosen there; green, not the red of 2026-10-10. The console's header says "capturing: all" for a developer.
 func mark_wanted() -> bool:
-	return ctx != null and ctx.ui.hud != null and ctx.ui.hud.menu.registry.developer
+	return ctx != null and ctx.ui.hud != null
 
-const ON_WORDS: String = "● capture"
-const OFF_WORDS: String = "○ capture off"
-## The mark's tooltip, which says what it is and what a click does (FEAT.463; the user, 2026-12-02: "recording sounds
-## alarming. capture (with a tooltip!) seems ok").
-const ON_TIP: String = ("Developer capture: MUME's text is saved to a file on this computer for debugging; " +
-	"nothing is sent anywhere. Click to stop.")
-const OFF_TIP: String = ("Developer capture is off. Click to start: MUME's text is then saved to a file on this computer " +
-	"for debugging; nothing is sent anywhere.")
+const ON_TIP: String = "Capture is on: a log of your play is kept on this computer. It is not sent anywhere.\nClick for on, off and what to keep"
+const OFF_TIP: String = "Capture is off: no log of your play is kept.\nClick for on, off and what to keep"
+const CONSENT_TIP: String = "Capture is off, needs your consent.\nClick to read what is collected"
 
-## The mark's words, tooltip and colour for the state.
 func look_mark() -> void:
-	mark.text = ON_WORDS if enabled else OFF_WORDS
-	mark.tooltip_text = ON_TIP if enabled else OFF_TIP
-	var colour: Color = Color(0.86, 0.42, 0.36, 0.85) if enabled else Color(HudStyle.ink(null, &"text_dim"), 0.7)
-	for which: String in ["font_color", "font_hover_color", "font_pressed_color"]:
-		mark.add_theme_color_override(which, colour)
+	mark.tooltip_text = ON_TIP if enabled else (OFF_TIP if allowed else CONSENT_TIP)
+	mark.look(&"good" if enabled else &"text_dim", enabled)
 
 func say(text: String) -> void:
 	if ctx != null and ctx.ui.hud != null and ctx.ui.hud.console != null:
@@ -373,9 +450,11 @@ func on_command(command: String) -> void:
 		return
 	var typed: String = command.strip_edges()
 	note(">", typed)
-	for item: Dictionary in entries:
+	if not kinds[WORDINGS]:
+		return
+	for item: Dictionary in command_triggers:
 		var sent: RegEx = item["sent"]
-		if sent != null and sent.search(typed) != null:
+		if sent.search(typed) != null:
 			open_window(item, "sent", typed)
 
 ## MUME's output as it comes, in pieces: cut into lines, each without its colours.
@@ -390,6 +469,8 @@ func on_output(text: String, source: String, go_ahead: bool) -> void:
 		on_line(AnsiText.strip(pieces[index]).strip_edges(false, true).trim_suffix("\r"))
 
 func on_line(line: String) -> void:
+	if not kinds[WORDINGS]:
+		return
 	# The lines after a trigger, for every window open; then the triggers this line is itself.
 	for window: Dictionary in windows.duplicate():
 		(window["lines"] as Array).append(line)
@@ -397,9 +478,9 @@ func on_line(line: String) -> void:
 		if int(window["left"]) <= 0:
 			close_window(window)
 	if not line.is_empty():
-		for item: Dictionary in entries:
+		for item: Dictionary in line_triggers:
 			var wanted_line: RegEx = item["line"]
-			if wanted_line != null and wanted_line.search(line) != null:
+			if wanted_line.search(line) != null:
 				open_window(item, "line", line)
 	_backlog.append(line)
 	if _backlog.size() > BACKLOG:
@@ -409,14 +490,16 @@ func on_package(package: String, payload: Variant) -> void:
 	if not enabled:
 		return
 	note_package(package, payload)
+	if not kinds[WORDINGS]:
+		return
 	_last_payloads[package] = payload
 	# Into the windows open for an entry about this package: what MUME sent in the situation asked for.
 	for window: Dictionary in windows:
 		if wants_package(window["item"], package):
 			(window["payloads"] as Array).append({"package": package, "payload": payload})
 	# An entry with no trigger takes the package whenever it comes, a few times a run.
-	for item: Dictionary in entries:
-		if item["sent"] != null or item["line"] != null or not wants_package(item, package):
+	for item: Dictionary in package_triggers:
+		if not wants_package(item, package):
 			continue
 		var id: String = item["id"]
 		if int(_gmcp_written.get(id, 0)) >= GMCP_PER_RUN:
@@ -484,6 +567,9 @@ func save_at_exit() -> bool:
 		QuitClock.mark("the live capture written")
 	return wrote
 
+func leave_at_quit() -> void:
+	write_all(true)
+
 func _exit_tree() -> void:
 	write_all(true)
 
@@ -509,14 +595,13 @@ func on_link_state(state: String) -> void:
 	if state == "disconnected" and not _all_stamp.is_empty():
 		close_all_log()
 
-## Game › Open session logs: the folder of the all-logs, made if no run wrote one yet, in the system's file manager
-## (the player's own click asks for it); where it is goes to the Info tab as well.
-func open_logs() -> String:
+## Game › Copy session logs path: the folder of the all-logs, made if no run wrote one yet; its path goes to the Info
+## tab and the clipboard.
+func copy_logs_path() -> String:
 	var folder: String = root.path_join("live")
 	DirAccess.make_dir_recursive_absolute(folder)
 	write_all(true)
-	say("Session logs: %s" % ProjectSettings.globalize_path(folder))
-	show_folder.call(folder)
+	say(paths.tell("Session logs", folder))
 	return folder
 
 ## MUME's output into the all-log: whole lines as `<`, and what stands unfinished at a go-ahead, a prompt, as `?`.
@@ -539,6 +624,11 @@ func note_line(kind: String, raw: String) -> void:
 	note(kind, plain)
 	if plain != came:
 		note("~", came.replace("\u001b", "\\e"))
+
+func on_vital_request(id: String, verb: String, marked: bool, automatic: bool) -> void:
+	if not enabled or not kinds[COMMANDS] or _echo_off or _secret_prompt:
+		return
+	note("#", "vital-request " + JSON.stringify({"id": id, "verb": verb, "marked": marked, "auto": automatic}))
 
 ## A package into the all-log, but for the terminal's own (its text is there as lines). One named for a login,
 ## or that carries a command while MUME's echo is off, is written without its payload.
@@ -568,9 +658,12 @@ func all_file(part: int = -1) -> String:
 	var number: int = _all_part if part < 0 else part
 	return root.path_join("live").path_join("all-%s%s.log" % [_all_stamp, "" if number <= 1 else "-%d" % number])
 
+## The kind each of the all-log's marks belongs to; the capture's own notes ("#") have none.
+const MARK_KINDS: Dictionary[String, String] = {"<": TEXT, "~": TEXT, "?": TEXT, ">": COMMANDS, "gmcp": DATA}
+
 ## One line into the all-log's buffer; the run's file is named at its first.
 func note(kind: String, text: String) -> void:
-	if not enabled:
+	if not enabled or not kinds.get(MARK_KINDS.get(kind, ""), true):
 		return
 	var stamp: String = stamp_now()
 	if _all_stamp.is_empty():
@@ -580,8 +673,8 @@ func note(kind: String, text: String) -> void:
 		# Two runs begun in one second share the file: the later one writes on after the earlier.
 		_all_bytes = size_of(all_file())
 		prune_all()
-		_all_buffer.append_array(("%s # all-log of Indemma %s, profile %s; marks: < line, ~ the line with its colours, ? prompt, > command sent, gmcp package\n" % [
-			stamp, str(ProjectSettings.get_setting("application/config/version", "")), _profile_slug]).to_utf8_buffer())
+		_all_buffer.append_array(("%s # all-log of Indemma %s, profile %s; UTC offset minutes %d; marks: < line, ~ the line with its colours, ? prompt, > command sent, gmcp package\n" % [
+			stamp, str(ProjectSettings.get_setting("application/config/version", "")), _profile_slug, int(Time.get_time_zone_from_system().get("bias", 0))]).to_utf8_buffer())
 	_all_buffer.append_array(("%s %s %s\n" % [stamp, kind, text]).to_utf8_buffer())
 	if _all_due_ms < 0:
 		_all_due_ms = Time.get_ticks_msec() + ALL_FLUSH_MS

@@ -52,7 +52,8 @@ static func clear_of_ways(stand: Vector2, plate: Dictionary, kept: Array[Rect2])
 	return best if best_distance < INF or plate.is_empty() else clear_of_ways(stand, {}, kept)
 
 static func hole_rect(anchor: Dictionary) -> Rect2:
-	return WayShape.turned_rect(WayShape.hole(anchor) if anchor.has("way") else WayShape.default_hole(), WayShape.point(anchor), WayShape.exit_turn("down", anchor))
+	return WayShape.turned_rect(WayShape.hole(anchor) if anchor.has("way") else WayShape.default_hole(), WayShape.point(anchor), WayShape.exit_turn("down", anchor),
+		WayShape.back_of(anchor))
 
 static func phrase_at(words: PackedStringArray, phrase: PackedStringArray) -> int:
 	if phrase.is_empty() or phrase.size() > words.size():

@@ -20,6 +20,9 @@ class TheTree(unittest.TestCase):
     def test_the_registry_holds_the_tree(self):
         self.assertEqual(facts.problems(ROOT), [])
 
+    def test_every_glob_of_the_registry_matches_a_file(self):
+        self.assertEqual(facts.dead_globs(ROOT), [])
+
     def test_terrain_classes_and_sky_have_no_outstanding_copies(self):
         registry = {row["id"]: row for row in facts.load(ROOT)["rows"]}
         for name in ("room.sky", "terrain.class"):
@@ -125,6 +128,16 @@ class Fixture(FactRegistry, unittest.TestCase):
         found = facts.problems(self.root, registry)
         self.assertEqual(len(found), 1)
         self.assertIn("native/band_body/src/body.cpp copies it", found[0])
+
+    def test_an_instance_uniform_in_a_palette_shader_is_red(self):
+        rules = next(entry for entry in facts.load(ROOT)["rows"] if entry["id"] == "window.storey_rendering")["forbid"]
+        rule = next(entry for entry in rules if "uniform" in entry["pattern"])
+        planted = ["src/runtime/world/shaders/palette_both.gdshader", "src/runtime/world/shaders/palette.gdshaderinc"]
+        for path in planted:
+            self.put(path, "shader_type spatial;\ninstance uniform float plate_top;\n")
+        found = facts.problems(self.root, self.registry(row(forbid=[rule])))
+        for path in planted:
+            self.assertTrue(any(path + " copies it at line 2" in line for line in found), found)
 
     def test_a_known_copy_deleted_must_leave_the_list(self):
         self.put("bake/frame.py", "from bake.shared.grid import LEVEL_HEIGHT\n")
@@ -245,6 +258,39 @@ DIFF_COPY_PATCHED = """diff --git a/bake/frame.py b/bake/frame.py
 """
 
 
+class Globs(FactRegistry, unittest.TestCase):
+    def rule(self, **keys):
+        return self.registry(row(forbid=[dict({"pattern": r"\bLIFT\b", "allow": [], "known": []}, **keys)]))
+
+    def test_a_planted_dead_glob_is_red_naming_row_and_key_and_green_once_removed(self):
+        for key in ("paths", "files", "allow"):
+            with self.subTest(key=key):
+                found = facts.dead_globs(self.root, self.rule(**{key: ["src/grid.gd", "src/gone_*.gd"]}))
+                self.assertEqual(len(found), 1, found)
+                self.assertTrue(found[0].startswith("grid.numbers: its `%s` glob src/gone_*.gd matches no file" % key), found[0])
+                self.assertEqual(facts.dead_globs(self.root, self.rule(**{key: ["src/grid.gd"]})), [])
+        phrases = {"pattern": "mirrors", "paths": ["bake/gone.py"]}
+        found = facts.dead_globs(self.root, self.registry(row(), phrases=phrases))
+        self.assertEqual(len(found), 1, found)
+        self.assertTrue(found[0].startswith("mirror_phrases: "), found[0])
+
+    def test_paths_read_the_files_they_name_outside_the_scanned_folders_and_kinds(self):
+        for where, glob in (("tests/smoke.gd", "tests/*.gd"), ("tests/smoke.gd", "tests/*"),
+                            ("data/world/rules.json", "data/world/rules.json"), ("tools/run.sh", "tools/*.sh"),
+                            ("tools/top.gd", "tools/**/*.gd")):
+            with self.subTest(glob=glob):
+                self.put(where, "LIFT\n")
+                found = facts.problems(self.root, self.rule(paths=[glob]))
+                self.assertEqual(len(found), 1, found)
+                self.assertIn("%s copies it at line 1 " % where, found[0])
+                self.assertEqual(facts.problems(self.root, self.rule(paths=[glob], allow=[glob])), [])
+                os.remove(os.path.join(self.root, where))
+
+    def test_a_glob_without_a_suffix_reads_sources_only(self):
+        self.put("tests/notes.md", "LIFT\n")
+        self.assertEqual(facts.problems(self.root, self.rule(paths=["tests/*"])), [])
+
+
 class Handover(FactRegistry, unittest.TestCase):
     def setUp(self):
         super().setUp()
@@ -343,6 +389,7 @@ class ShaderCompileRows(FactRegistry, unittest.TestCase):
         ("render.shader_sources", "src/runtime/planted.gd", 'const WATER := "res://assets/water.gdshader"'),
         ("render.shader_sources", "src/runtime/planted.gd", "RenderingServer.shader_set_code(rid, text)"),
         ("render.shader_sources", "src/runtime/planted.gd", "mat.shader.code = text"),
+        ("render.shader_sources", "src/runtime/planted.gd", 's.code = "shader_type spatial;"'),
         ("render.global_features", "src/runtime/planted.gd", 'env.set_deferred("glow_enabled", true)'),
         ("render.global_features", "src/runtime/planted.gd", 'env.call("set_glow_enabled", true)'),
         ("render.global_features", "src/runtime/planted.gd", "RenderingServer.directional_shadow_atlas_set_size(4096, true)"),

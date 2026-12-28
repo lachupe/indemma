@@ -37,7 +37,7 @@ src/runtime/world/waterfalls.gd, which draws a sheet and a spray only where the 
     or into a foot; else "" across. A fall between storeys takes the side across from the room's one way along the
     water (FLOW first): the water comes from there, or leaves that way, and falls on the other side.
   - A quote that only hears the water ("the roar of a waterfall can be heard") places nothing; a hand layer's
-    `waterfall` wins.
+    `waterfall` wins. A room whose quoted `water.kind` is dry or frozen ("dry riverbed") has no falling water.
 
 The dry rooms (FIX.1347): data/world/readings/water_dry.json lists the rooms of water whose own words say dry ground, each with its quote.
   Each gets a `water_dry` {"ground": "land" | "bed", "origin": "reading", "evidence"} and no `water_pace`; a quote the room's words do not
@@ -136,6 +136,13 @@ def fall_quotes(reading):
     return [(str(basis), ' '.join(e for e in ev if isinstance(e, str)))
             for path, v, basis, ev in rr.features_of(reading)
             if path == 'features.water.feature' and str(v) == 'waterfall' and basis in QUOTED]
+
+
+def dry_water(reading):
+    """True where a quoted row says the water is gone: a `water.kind` of "dry riverbed" or "frozen stream", or `water.wet` false."""
+    return any(basis in QUOTED and ((path == 'features.water.kind' and re.match(r'\s*(dry|frozen)\b', str(v), re.I))
+                                    or (path == 'features.water.wet' and v is False))
+               for path, v, basis, _ in rr.features_of(reading))
 
 
 def fall_role(name, quote):
@@ -373,6 +380,9 @@ def plan(mm, keys, readings, hand, hand_falls=None):
             continue
         if key in hand_falls:
             falls_census['a hand layer sets the waterfall: the hand wins'] += 1
+            continue
+        if dry_water(readings[key]):
+            falls_census['its water is dry or frozen by the reading: no falling water'] += 1
             continue
         entry, why = waterfall(mm, i, fall_quotes(readings[key]))
         falls_census[why] += 1

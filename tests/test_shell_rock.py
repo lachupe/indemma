@@ -63,6 +63,25 @@ class CornerTieShellRock(unittest.TestCase):
         in_kept = np.ix_((py >= ky0) & (py <= ky1), (px >= kx0) & (px <= kx1))
         self.assertTrue(np.all(land.kind[in_kept] == fl.ROOM), "kept room floor was overwritten by shell")
 
+    def test_beside_other_rooms_the_shell_owns_only_what_it_draws(self):
+        for sky in ("open", "underground"):
+            rows = {
+                "shell": make_row(0, 0),
+                "far": make_row(12, 0, sky=sky),
+            }
+            plane = fl.shell_plane(rows, {"shell"})
+            px, py = fl.point_axes(plane.west, plane.north, plane.wide, plane.deep)
+            x0, y0, x1, y1 = shell_rock.lattice_rect(rows["shell"])
+            apart = shell_rock.distance({"shell": (x0, y0, x1, y1)}, ["shell"], px, py)
+            own = plane.planes[0]
+            self.assertTrue(own[apart <= shell_rock.DRAWN_REACH].all(), "the rock the shell draws is not its own")
+            self.assertFalse(bool(own[apart > shell_rock.DRAWN_REACH].any()), "rock neither the shell nor the surround draws: " + sky)
+
+    def test_alone_underground_the_shell_owns_the_whole_window(self):
+        rows = {"one": make_row(0, 0), "two": make_row(12, 0)}
+        plane = fl.shell_plane(rows, {"one", "two"})
+        self.assertTrue(bool(plane.planes[0].all()))
+
 
 if __name__ == "__main__":
     unittest.main()

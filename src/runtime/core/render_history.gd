@@ -45,6 +45,7 @@ func sample(now: int, elapsed: int, held: int, gpu: int, root: Window, frame_log
 	record.merge(context)
 	record.merge(display(root))
 	record.merge(workload())
+	record.merge(MachineMemory.megabytes(MachineMemory.text()))
 	record["time"] = Time.get_datetime_string_from_system(true)
 	var path: String = frame_log.get_basename() + ".history.jsonl"
 	IoQueue.in_order(FrameBudget.write_lines.bind(path, path.get_basename() + ".1.jsonl",

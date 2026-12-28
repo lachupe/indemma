@@ -126,6 +126,11 @@ static func clash(layout: MapLayout, a: String, b: String) -> bool:
 	var b_rect: Rect2 = layout.rect_of(b)
 	return RectIndex.rects_overlap(a_rect, b_rect) and not shares_by_design(layout, a, b, a_rect, b_rect)
 
+const SHARED_CELL_WORDS: String = "rooms in one cell, "
+
+static func is_shared_cell_warning(text: String) -> bool:
+	return SHARED_CELL_WORDS in text
+
 static func warn_shared_cells(layout: MapLayout, frame: StringName, cells: Dictionary) -> void:
 	for cell: Vector3i in cells:
 		var there: Array = cells[cell]
@@ -142,8 +147,8 @@ static func warn_shared_cells(layout: MapLayout, frame: StringName, cells: Dicti
 			if not layout.room_name(id) in standing:
 				standing.append(layout.room_name(id))
 		if standing.size() >= 2:
-			layout.warnings.append("%s has %d rooms in one cell, %s: %s" % ["The world" if frame == MapLayout.WORLD else "Space %s" % frame,
-				standing.size(), cell, ", ".join(standing)])
+			layout.warnings.append("%s has %d %s%s: %s" % ["The world" if frame == MapLayout.WORLD else "Space %s" % frame,
+				standing.size(), SHARED_CELL_WORDS, cell, ", ".join(standing)])
 
 static func depth_of(layout: MapLayout, id: StringName) -> int:
 	var depth: int = 0

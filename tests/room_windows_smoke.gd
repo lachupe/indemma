@@ -4,6 +4,7 @@ extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 const HUNTING_CABIN: String = "707"
+const HAVENS_GROCERY: String = "1627"
 
 var failed: bool = false
 var dressed: Array[String] = []
@@ -25,6 +26,7 @@ func run() -> void:
 		skip("the checkout has no side_pieces.bin")
 		return
 	check_stretches(map.layout, pieces)
+	check_house_windows(map, overlay)
 	var rooms: Array[String] = candidates(map)
 	if map.room_table.has(HUNTING_CABIN) and not HUNTING_CABIN in rooms:
 		rooms.append(HUNTING_CABIN)
@@ -47,6 +49,8 @@ func run() -> void:
 		var slots: Array[Dictionary] = RoomWindows.slots(view, map)
 		windowed += 1 if not slots.is_empty() else 0
 		windows += slots.size()
+		check_lit(map, overlay, id, slots)
+		check_own_glazing(map, id, slots)
 		var floor: float = SpaceRead.floor_in_frame(map.layout, id, map.layout.frame_of(id))
 		for slot: Dictionary in slots:
 			var side: int = TypedRead.int_of(slot, "side")
@@ -66,9 +70,196 @@ func run() -> void:
 			modelled += 1
 			check_model_windows(map, overlay, buildings, id)
 		view.free()
+	check_hidden_ways(map, overlay)
+	check_glazing_ways(map, overlay)
+	check_glazing_rooms(map, overlay)
+	check_glazing_plans(map, overlay)
+	check_mixed_side(map)
 	print("room_windows_smoke: %d of %d inhabited rooms with a side onto the open keep windows, %d windows; %d under a building model" % [windowed, rooms.size(), windows, modelled])
 	print("room_windows_smoke: building models with their own windows: %s" % ", ".join(dressed))
 	end_test(1 if failed else 0)
+
+func check_lit(map: MapCatalogue, overlay: MapOverlay, id: String, slots: Array[Dictionary]) -> void:
+	if slots.is_empty():
+		return
+	var walls: Array[Dictionary] = RoomBuild.new(map, overlay).bake_sides(id)
+	if range(walls.size()).any(func(side: int) -> bool: return RoomGlazing.in_house_wall(map, id, side, walls[side])):
+		return
+	check(not RoomGlazing.seen(map, overlay, id), "%s: a window drawn on the outer face alone lights nothing inside" % id)
+
+func check_own_glazing(map: MapCatalogue, id: String, slots: Array[Dictionary]) -> void:
+	for side: int in range(4):
+		if not slots.any(func(slot: Dictionary) -> bool: return TypedRead.int_of(slot, "side") == side):
+			continue
+		check(not PropWallArt.piece_parts(map, id, side).any(func(part: Dictionary) -> bool: return str(part["kind"]) == "window"),
+			"%s %s: a shuttered window over the kit wall's own window" % [id, Grid.SIDES[side]])
+
+func check_house_windows(map: MapCatalogue, overlay: MapOverlay) -> void:
+	check(map.room_table.has(HAVENS_GROCERY), "the map has the room %s with a kit wall's bay window" % HAVENS_GROCERY)
+	if not map.room_table.has(HAVENS_GROCERY):
+		return
+	var walls: Array[Dictionary] = RoomBuild.new(map, overlay).bake_sides(HAVENS_GROCERY)
+	var west: int = Grid.SIDES.find("west")
+	check(RoomGlazing.in_house_wall(map, HAVENS_GROCERY, west, walls[west]),
+		"%s: a kit wall's bay window from the house parts counts as its wall's window" % HAVENS_GROCERY)
+	check_eq(windows_on(map, overlay, HAVENS_GROCERY, west), 0, "%s: its arched bay windows stand alone, no shutters over them" % HAVENS_GROCERY)
+
+func check_hidden_ways(map: MapCatalogue, overlay: MapOverlay) -> void:
+	var policy := DiscoveryPolicy.of(map)
+	var owners := BuildingIndex.resolved(map, "owners")
+	var sides: Array = []
+	for id: String in map.room_table.ids():
+		if owners.has(id) or HouseKitCrown.owns_room(id) or not MapLayout.unit_room(map.layout, id) or not RoomWindows.inhabited(map, id):
+			continue
+		for side: int in range(4):
+			var faces := TypedRead.dict(WayRecords.side_row(map, id, Grid.SIDES[side]), "faces")
+			var covered_here: bool = faces.values().any(func(face: Dictionary) -> bool:
+				return str(face.get("room", "")) == id and str(face.get("dir", "")) == Grid.SIDES[side] and WayRecords.conceals(face))
+			var onto_open: bool = map.layout.beside(id, side).any(func(other: Variant) -> bool:
+				return str(other) != id and map.room_table.has(str(other)) and BakedRooms.look_sky(map, str(other)) == BakedRooms.OPEN)
+			if covered_here and onto_open:
+				sides.append([id, side])
+	check(sides.size() > 0, "the map has covered hidden ways from an inhabited room onto the open")
+	var unfound_windows: int = 0
+	for entry: Array in sides:
+		var id: String = entry[0]
+		var side: int = entry[1]
+		var where := "%s %s" % [id, Grid.SIDES[side]]
+		policy.configure(map, {}, false)
+		check(not RoomWindows.open_outside(map, id, side), where + ": Discovery off draws the door, so no window")
+		policy.configure(map, {}, true)
+		policy.visit(id)
+		check(RoomWindows.open_outside(map, id, side), where + ": before the way is found its wall takes windows as any other")
+		unfound_windows += windows_on(map, overlay, id, side)
+		policy.learn(id, Grid.SIDES[side])
+		check(not RoomWindows.open_outside(map, id, side), where + ": the found way's door has no window over it")
+		check_eq(windows_on(map, overlay, id, side), 0, where + ": no window is left once the way is found")
+	check_far_covered_ways(map, overlay)
+	policy.configure(map, {}, false)
+	check(unfound_windows > 0, "some of the unfound ways' walls hold a window")
+	print("room_windows_smoke: %d covered hidden ways from inhabited rooms onto the open, %d windows on them before they are found" % [sides.size(), unfound_windows])
+
+func check_far_covered_ways(map: MapCatalogue, overlay: MapOverlay) -> void:
+	var policy := DiscoveryPolicy.of(map)
+	var owners := BuildingIndex.resolved(map, "owners")
+	policy.configure(map, {}, true)
+	var sides: Array = []
+	for id: String in map.room_table.ids():
+		if owners.has(id) or HouseKitCrown.owns_room(id) or not MapLayout.unit_room(map.layout, id) or not RoomWindows.inhabited(map, id):
+			continue
+		for side: int in range(4):
+			var row := WayRecords.side_row(map, id, Grid.SIDES[side])
+			var faces := TypedRead.dict(row, "faces").values()
+			if not faces.any(func(face: Dictionary) -> bool:
+					return str(face.get("room", "")) == id and str(face.get("dir", "")) == Grid.SIDES[side] and DiscoveryPolicy.face_shows(face)):
+				continue
+			for face: Dictionary in faces:
+				var other := str(face.get("room", ""))
+				if other != id and DiscoveryPolicy.face_conceals(face) and map.room_table.has(other) and BakedRooms.look_sky(map, other) == BakedRooms.OPEN \
+						and HouseDoor.in_whole_wall(map, row, other):
+					sides.append([id, side, other])
+	check(sides.size() > 0, "the map has ways covered only on the side under the open sky")
+	var held: int = 0
+	for entry: Array in sides:
+		var id: String = entry[0]
+		var side: int = entry[1]
+		var where := "%s %s" % [id, Grid.SIDES[side]]
+		policy.configure(map, {}, true)
+		var unsighted := windows_on(map, overlay, id, side)
+		policy.visit(id)
+		var view := MapRoomView.new()
+		root.add_child(view)
+		view.build_map_room(map, overlay, id)
+		var slots: Array = RoomWindows.slots(view, map).filter(func(slot: Dictionary) -> bool: return TypedRead.int_of(slot, "side") == side)
+		view.free()
+		check_eq(slots.size(), unsighted, where + ": the covered side keeps its windows once the way is seen from here")
+		check(slots.all(func(slot: Dictionary) -> bool: return (slot["blind"] as PackedStringArray).has(entry[2]) and not (slot["blind"] as PackedStringArray).has(id)),
+			where + ": those windows show from the covered side and not from the door's")
+		held += slots.size()
+		policy.learn(id, Grid.SIDES[side])
+		check_eq(windows_on(map, overlay, id, side), 0, where + ": no window is left once the way is found")
+	check(held > 0, "some of those walls hold a window")
+	print("room_windows_smoke: %d ways covered only on the side under the open sky, %d windows kept on that side" % [sides.size(), held])
+
+func check_glazing_ways(map: MapCatalogue, overlay: MapOverlay) -> void:
+	var policy := DiscoveryPolicy.of(map)
+	var lit: int = 0
+	var rooms: int = 0
+	for id: String in map.room_table.ids():
+		if BakedRooms.look_sky(map, id) != BakedRooms.ROOFED:
+			continue
+		var covered: Array[String] = []
+		for direction: String in ["north", "east", "south", "west"]:
+			var faces := TypedRead.dict(WayRecords.side_row(map, id, direction), "faces").values()
+			if faces.any(func(face: Dictionary) -> bool: return WayRecords.conceals(face)):
+				covered.append(direction)
+		if covered.is_empty():
+			continue
+		rooms += 1
+		policy.configure(map, {}, true)
+		policy.visit(id)
+		var unfound: bool = RoomGlazing.seen(map, overlay, id)
+		for direction: String in covered:
+			policy.learn(id, direction)
+		check_eq(RoomGlazing.seen(map, overlay, id), unfound, "%s: finding a way changes nothing about its window" % id)
+		lit += 1 if unfound else 0
+	policy.configure(map, {}, false)
+	check(lit > 0, "some roofed rooms with a hidden way are seen to have a window")
+	print("room_windows_smoke: %d roofed rooms with a hidden way, %d of them with a window" % [rooms, lit])
+
+func check_glazing_rooms(map: MapCatalogue, overlay: MapOverlay) -> void:
+	var build := RoomBuild.new(map, overlay)
+	var inward: int = 0
+	var only_inward: int = 0
+	for id: String in map.room_table.ids():
+		if BakedRooms.look_sky(map, id) != BakedRooms.ROOFED:
+			continue
+		var walls: Array[Dictionary] = build.bake_sides(id)
+		var glazed: Array = range(walls.size()).filter(func(side: int) -> bool: return RoomGlazing.in_house_wall(map, id, side, walls[side]))
+		var into: Array = glazed.filter(func(side: int) -> bool: return map.layout.beside(id, side).any(func(other: Variant) -> bool:
+			return str(other) != id and map.room_table.has(str(other)) and BakedRooms.look_sky(map, str(other)) == BakedRooms.ROOFED))
+		inward += into.size()
+		if not glazed.is_empty() and glazed.size() == into.size():
+			only_inward += 1
+			check(not RoomGlazing.seen(map, overlay, id), "%s: a window into another room is no window onto the open" % id)
+	check(only_inward > 0, "some rooms' only windows look into another room")
+	print("room_windows_smoke: %d glazed sides into another room, %d rooms with no other" % [inward, only_inward])
+
+func check_glazing_plans(map: MapCatalogue, overlay: MapOverlay) -> void:
+	var build := RoomBuild.new(map, overlay)
+	var finishes: Dictionary = BuildingIndex.resolved(map, "finishes")
+	var sides: Dictionary = {"blank": 0, "inner": 0, "lit": 0}
+	for id: String in finishes:
+		if not map.room_table.has(id):
+			continue
+		var walls: Array[Dictionary] = build.bake_sides(id)
+		for side: int in range(walls.size()):
+			if not PropWallArt.plan_draws(map, id, walls[side]):
+				continue
+			var glass: bool = not TypedRead.arr(TypedRead.dict(TypedRead.dict(finishes, id), "windows"), side).is_empty()
+			var kind: String = "blank" if not glass else ("lit" if PropWallArt.outer_side(map, id, side) else "inner")
+			sides[kind] = TypedRead.int_of(sides, kind) + 1
+			check_eq(RoomGlazing.in_house_wall(map, id, side, walls[side]), kind == "lit",
+				"%s %s: a building plan's %s wall" % [id, Grid.SIDES[side], kind])
+	check(TypedRead.int_of(sides, "blank") > 0 and TypedRead.int_of(sides, "lit") > 0, "building plans have glazed and blank walls")
+	print("room_windows_smoke: building plan walls: %s" % sides)
+
+func check_mixed_side(map: MapCatalogue) -> void:
+	const ROOM: String = "117643"
+	var finishes: Dictionary = BuildingIndex.resolved(map, "finishes")
+	var side: int = Grid.SIDES.find("north")
+	var shared: Array = Array(PropWallArt.pieces_of(map).keys_along(BakedEdges.of(map), map.layout, ROOM, side)).map(func(key: String) -> bool:
+		return Array(SidePieces.rooms_of(key)).any(func(other: String) -> bool: return other != ROOM and finishes.has(other)))
+	check(shared.has(true) and shared.has(false), "117643 north: one stretch is open and one is shared, got %s" % [shared])
+	check(PropWallArt.outer_side(map, ROOM, side), "117643 north: a side with an open stretch is outer")
+
+func windows_on(map: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> int:
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(map, overlay, id)
+	var found: int = RoomWindows.slots(view, map).filter(func(slot: Dictionary) -> bool: return TypedRead.int_of(slot, "side") == side).size()
+	view.free()
+	return found
 
 func check_stretches(layout: MapLayout, pieces: SidePieces) -> void:
 	for key: String in pieces.edge_index:

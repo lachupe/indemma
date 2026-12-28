@@ -8,5 +8,5 @@
 # --- Your shortcuts
 # To add a key, copy the example below and remove the leading "# " before #bind.
 # #bind L=look
-# The action bar's slots have no keys until you bind them, for example:
+# F1 to F10 and F12 press the action bar slot of the same number; F11 reports a bug. On macOS, use Fn / standard F-keys or bind 1 to 9 here, for example:
 # #bind 1=#slot 1

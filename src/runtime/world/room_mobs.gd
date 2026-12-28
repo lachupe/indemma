@@ -37,8 +37,7 @@ extends Node
 # (radius_of(): by its kind's height), so several spread out and none stack. One with no spot left is not stood
 # (the group's `unplaced`).
 #
-# The pieces along a room's sides (trees, boulders: RoomBands) are obstacles too (FigureFloor.taken()), and a long
-# animal's footprint is its length (footprint(), HALF_LENGTHS), laid along the room's long side.
+# A long animal's footprint is its length (footprint(), HALF_LENGTHS), laid along the room's long side.
 #
 # Not done: walking; no MultiMesh (every body is a scene with its own skeleton; the meshes and
 # materials are shared, the model's scene pinned in MaterialLibrary).

@@ -26,11 +26,14 @@ from __future__ import annotations
 import json
 import zlib
 
+from bake.room_rules.room_facts.catalogue import SIDES
+
 SCHEMA = 2
 
 TABLE = "edge_table"
 LAND = "edge_land"
-KINDS = ("edge", "door", "exit_door", "side_row", "frame", "world_moved", "model", LAND, TABLE)
+SIDE_ROW = "side_row"
+KINDS = ("edge", "door", "exit_door", SIDE_ROW, "frame", "world_moved", "model", LAND, TABLE)
 SECTIONS = ("schema", "rooms", "counts", "edges", "doors", "exit_doors", "unplaced", "kit_table", "frames", "world", "models", "models_inside", "houses", "plots", "shells", "sides",
             "land_if")
 
@@ -71,6 +74,28 @@ def edge_key(record, K):
 def _face(face, K):
     room, direction = face.rsplit(":", 1)
     return "%s:%s" % (K(room), direction)
+
+
+def framed_faces(row):
+    if row["frame"]["kind"] == "none":
+        return []
+    return [(str(face["room"]), SIDES.index(face["dir"])) for face in row["faces"].values()]
+
+
+def framed_rooms(row):
+    return [room for room, _side in framed_faces(row)]
+
+
+def framed_sides(rows):
+    out = {}
+    for row in rows:
+        for room, side in framed_faces(row):
+            out[room] = out.get(room, 0) | 1 << side
+    return dict(sorted(out.items()))
+
+
+def rooms_of_key(key):
+    return [face.rsplit(":", 1)[0] for face in key.split("|") if face]
 
 
 def split(table, keys):

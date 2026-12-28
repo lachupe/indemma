@@ -219,7 +219,10 @@ func run() -> void:
 	check(window.visible, "I opens the window")
 	check(link.sent.slice(sent_before) == ["equipment", "inventory"],
 		"opening asks for the equipment and the inventory: %s" % str(link.sent.slice(sent_before)))
-	check(app.console.all_lines().size() == lines_before, "quietly: the requests are not echoed into the transcript")
+	var noted: PackedStringArray = app.console.all_lines().slice(lines_before)
+	check(noted.size() == 2 and "· equipment (auto: inventory window)" in noted[0] and "· inventory (auto: inventory window)" in noted[1] and not "> " in "".join(noted),
+		"the transcript notes each request once as automatic and echoes none as typed: %s" % [noted])
+	lines_before = app.console.all_lines().size()
 	check(doll.figure_model == inventory.body_model(inventory.ctx.session.profile()), "the doll's figure is the player's own body")
 	check(window.carried_note.text == "Not known yet" and window.equipment_note.text == "Equipment not known yet",
 		"before any listing, the window says it does not know yet")
@@ -382,6 +385,14 @@ func run() -> void:
 	# -- In a fight nothing is asked for --
 	app.vitals.vitals["opponent"] = "an orc"
 	check(not inventory.request_fresh(), "no listing is asked for in a fight")
+	var scheduled_ms: int = Time.get_ticks_msec()
+	inventory._refresh_due_ms = scheduled_ms + InventoryScript.REFRESH_DELAY_MS
+	inventory._relook.append("waiting")
+	inventory.refresh_scheduled(scheduled_ms + 9999)
+	check(inventory._refresh_due_ms > 0, "a scheduled listing can wait for the full ten seconds")
+	inventory.refresh_scheduled(scheduled_ms + 10000)
+	check(inventory._refresh_due_ms == 0 and inventory._relook.has("waiting"), "ten seconds drops the wait without losing invalidated containers")
+	inventory._relook.erase("waiting")
 	check(inventory.may_send() and not inventory.may_speak(), "a fight holds the window's own reads, not the moves the player asks for (FEAT.25)")
 	app.vitals.vitals.erase("opponent")
 
@@ -410,16 +421,21 @@ func run() -> void:
 		"text": "You are already wearing something on your legs."})
 	await settle()
 	check(window.status.text == "You are already wearing something on your legs.", "a refusal is said in the status line")
+	check(items.carried_asked() and (items.quiet == null or items.quiet.quiet < 1), "the direct listing sent after dragging is outstanding")
+	frame("MMapper.Char.Inventory", inventory_payload(INVENTORY))
+	check(items.carried_doubted and inventory.model.inventory.front().name == "a flask of orkish draught"
+		and inventory.model.find_in(inventory.model.inventory, "a lembas wafer") < 0, "the older listing cannot undo the gain or restore the dropped wafer")
+	var before_fresh: int = link.sent.size()
+	items.process_frame_work(CharItemsScript.ASK_RETRY_S)
+	check(link.sent.slice(before_fresh) == ["inventory"], "a fresh direct request follows the outdated listing")
 	frame("MMapper.Char.Inventory", inventory_payload(INVENTORY))
 	await settle()
-	check(inventory.model.inventory.size() == INVENTORY.size() and not bool(inventory.model.inventory[2].get("guessed", false)),
+	check(not items.carried_doubted and inventory.model.inventory.size() == INVENTORY.size() and not bool(inventory.model.inventory[2].get("guessed", false)),
 		"the next listing has the last word")
 	check(window.container_note.text != CharItemsScript.READING, "and the note about reading goes: %s" % window.container_note.text)
 	window.choose_tab(2, false)
 
 	# -- Keys --
-	# What the keys caused, without the window's own polls (equipment, inventory, the room), which go out on the
-	# window's 5 s and 10 s clocks whenever a slow machine lets them fall due between two keys.
 	var here: String = app.body_view.current
 	var moves: int = link.sent.size()
 	var caused: Callable = func() -> Array:
@@ -493,7 +509,7 @@ func run() -> void:
 	inventory._ground_ms = -1000000
 	inventory._asked_ground_ms = -1000000
 	var before_poll: int = link.sent.size()
-	inventory._process(0)
+	inventory.process_frame_work(0)
 	check(link.sent.size() == before_poll + 1 and link.sent.back() == "look", "open inventory polls stale room contents")
 	inventory._asked_ground_ms = -1000000
 	app.vitals.vitals["opponent"] = "an orc"
@@ -514,10 +530,12 @@ func run() -> void:
 	inventory._ground_ms = -1000000
 	inventory._asked_ground_ms = -1000000
 	before_poll = link.sent.size()
-	inventory._process(0)
+	inventory.process_frame_work(0)
 	check(link.sent.size() == before_poll, "closed inventory stops periodic room polling")
 
-	# Upgraded MMapper: a refresh is serialized, and a move cannot overlap it.
+	if items.carried_asked():
+		frame("MMapper.Char.Inventory", inventory_payload(INVENTORY))
+	check(not items.carried_asked(), "all direct reads settled before switching bridges")
 	inventory.set_process(false)
 	window.show()
 	frame("MMapper.Session.State", {"role": "driving", "upstream": "connected", "echo": true, "itemCommands": 3})
@@ -569,7 +587,7 @@ func run() -> void:
 	check(inventory._recovery_commands.front() == "equipment" and not inventory._automatic_refresh_failed, "an interrupted read stays queued and nothing stops")
 	check(not inventory.request_recovery(), "interrupted recovery backs off")
 	before_poll = link.sent.size()
-	inventory._process(0)
+	inventory.process_frame_work(0)
 	check(link.sent.size() == before_poll, "and is not resent at once")
 	inventory._recovery_retry_ms = 0
 	check(inventory.request_recovery() and link.sent.back() == "equipment", "it goes again at the next quiet moment, a read, never the mutation")
@@ -582,6 +600,33 @@ func run() -> void:
 	frame("MMapper.Char.Command", {"id": "rinv", "status": "observed"})
 	check(not inventory.request_recovery() and inventory._recovery_commands.is_empty(), "recovery stops without unrelated room or container scans")
 	frame("MMapper.Char.Equipment", equipment_payload())
+	frame("MMapper.Char.Container", {"keyword": "bag", "where": "used", "target": "equipment.bag", "items": [helmet]})
+	frame("MMapper.Char.Container", {"keyword": "backpack", "where": "used", "target": "equipment.backpack", "items": []})
+	var from_bag := {"role": "container", "tab": "used|bag|1", "index": 0}
+	var to_pack := {"role": "container", "tab": "used|backpack|1"}
+	var move_command: String = inventory.command_for(from_bag, to_pack)
+	check(inventory.perform(move_command, from_bag, to_pack), "start a bag to backpack move")
+	frame("MMapper.Char.Command", {"id": "uncertain", "command": move_command, "status": "pending"})
+	frame("MMapper.Char.Command", {"id": "uncertain", "status": "ambiguous"})
+	check(inventory.model.contents_of(from_bag.tab).is_empty() and inventory.model.contents_of(to_pack.tab).is_empty(),
+		"an ambiguous move invalidates both endpoints")
+	inventory._recovery_retry_ms = 0
+	check(inventory.request_recovery() and link.sent.back() == "inventory", "recover carried state before checking either endpoint")
+	frame("MMapper.Char.Command", {"id": "checkinv", "command": "inventory", "status": "pending"})
+	frame("MMapper.Char.Inventory", {"owner": "you", "items": []})
+	frame("MMapper.Char.Command", {"id": "checkinv", "status": "observed"})
+	window.show_tab(to_pack.tab)
+	check(inventory.look_in(to_pack.tab, AutoCommands.SOURCE_INVENTORY), "opening a recovering tab preserves both endpoint checks")
+	check(inventory.request_recovery() and link.sent.back() == "examine equipment.backpack", "visible endpoint checked first")
+	frame("MMapper.Char.Command", {"id": "first", "command": "examine equipment.backpack", "status": "pending"})
+	frame("MMapper.Char.Container", {"keyword": "backpack", "where": "used", "target": "equipment.backpack", "complete": false, "items": []})
+	frame("MMapper.Char.Command", {"id": "first", "status": "observed"})
+	check(not inventory.get_all("used|backpack|1"), "partial contents cannot authorize bulk moves")
+	check(inventory.request_recovery() and link.sent.back() == "examine equipment.bag", "second endpoint checked even after a cut listing")
+	frame("MMapper.Char.Command", {"id": "second", "command": "examine equipment.bag", "status": "pending"})
+	frame("MMapper.Char.Container", {"keyword": "bag", "where": "used", "target": "equipment.bag", "complete": true, "items": []})
+	frame("MMapper.Char.Command", {"id": "second", "status": "observed"})
+	check(not inventory.request_recovery() and "unconfirmed" in window.status.text, "partial endpoint leaves an explicit warning")
 	# Examine preserves server order while the browser stacks identical rows.
 	check(inventory.look_in("used|backpack|1") and link.sent.back() == "examine equipment.backpack", "container refresh uses examine")
 	frame("MMapper.Char.Command", {"id": "exa", "command": "examine equipment.backpack", "status": "pending"})
@@ -651,7 +696,7 @@ func run() -> void:
 		frame("MMapper.Char.Command", {"id": "fastinv", "status": "observed"})
 		check(inventory._recovery_commands.is_empty(), "ground moves unlock after two queries, no container tour")
 		var before_idle: int = link.sent.size()
-		inventory._process(0)
+		inventory.process_frame_work(0)
 		check(link.sent.size() == before_idle, "idle polling does not re-lock ground moves with unrelated equipment queries")
 	frame("MMapper.Char.Command", {"id": "typed", "action": "get", "command": "get helmet", "status": "pending"})
 	frame("MMapper.Char.Item", {"action": "get", "item": "a metal helmet"})
@@ -678,7 +723,7 @@ func run() -> void:
 	check(inventory.perform(inventory.command_for(weapon_source, carried_target), weapon_source, carried_target), "weapon removal queues")
 	check(link.sent.back() == "inventory", "queued removal waits for query result")
 	frame("MMapper.Char.Command", {"id": "weaponread", "status": "observed"})
-	inventory._process(0)
+	inventory.process_frame_work(0)
 	check(link.sent.back() == "remove warhammer", "queued removal sends remove after observation")
 	inventory.cancel_operation()
 
@@ -749,7 +794,7 @@ func run() -> void:
 	frame("MMapper.Char.Command", {"id": "butcher", "command": "butcher room.2.corpse", "status": "pending"})
 	frame("MMapper.Char.Command", {"id": "butcher", "status": "unknown", "text": ["You start butchering the corpse."]})
 	before_poll = link.sent.size()
-	inventory._process(0)
+	inventory.process_frame_work(0)
 	check(link.sent.size() == before_poll and inventory._automatic_refresh_failed, "uncertain delayed action pauses automatic queries")
 	check(not inventory.item_action("eat;drop all", food_source), "item action rejects arbitrary command text")
 	inventory.schedule_recovery("Test close")
@@ -761,10 +806,12 @@ func run() -> void:
 	inventory.close()
 	before_poll = link.sent.size()
 	frame("MMapper.Char.Command", {"id": "closing", "status": "ambiguous"})
-	inventory._process(0)
+	inventory.process_frame_work(0)
 	check(not inventory.operations.active and inventory._recovery_commands.is_empty(), "close clears active and queued work")
 	check(link.sent.size() == before_poll and not inventory.request_recovery(), "late replies cannot restart closed inventory")
 	frame("MMapper.Char.Equipment", equipment_payload())
+	inventory.model.inventory_ms = -1000000
+	inventory._ground_ms = -1000000
 	inventory.open()
 	check(link.sent.back() == "inventory" and inventory._recovery_commands == ["inventory", "examine"], "reopen keeps known equipment and containers cached")
 	inventory.close()
@@ -774,12 +821,12 @@ func run() -> void:
 	frame("MMapper.Char.Command", {"id": "beforebag", "command": "inventory", "status": "pending"})
 	check(inventory.look_in("used|backpack|1"), "container selection queues during background read")
 	frame("MMapper.Char.Command", {"id": "beforebag", "status": "observed"})
-	inventory._process(0)
+	inventory.process_frame_work(0)
 	check(link.sent.back() == "examine equipment.backpack", "queued container loads after read")
 	frame("MMapper.Char.Command", {"id": "badbag", "command": "examine equipment.backpack", "status": "pending"})
 	frame("MMapper.Char.Command", {"id": "badbag", "status": "unknown"})
 	before_poll = link.sent.size()
-	inventory._process(0)
+	inventory.process_frame_work(0)
 	check(link.sent.size() == before_poll and inventory._recovery_commands.is_empty(), "unreadable container does not start equipment cycle")
 	inventory.close()
 
@@ -808,15 +855,62 @@ func run() -> void:
 	frame("MMapper.Char.Container", {"keyword": "backpack", "where": "used", "target": "equipment.backpack", "items": []})
 	frame("MMapper.Char.Command", {"id": "targetbag", "status": "observed"})
 	check(inventory._recovery_commands.is_empty(), "targeted cycle ends without scanning other containers")
-	inventory.model.inventory_ms = -1000000
-	inventory._asked_inventory_ms = -1000000
-	check(inventory.request_inventory_poll() and link.sent.back() == "inventory", "idle poll detects gifts and theft")
+	var poll_ms: int = Time.get_ticks_msec()
+	inventory.model.inventory_ms = poll_ms - 3000
+	inventory._asked_inventory_ms = poll_ms - 6000
+	check(not inventory.request_inventory_poll(), "a recent listing suppresses another inventory read")
+	inventory.model.inventory_ms = poll_ms - 5000
+	inventory._ground_ms = poll_ms - 5000
+	inventory._asked_ground_ms = poll_ms - 5000
+	before_poll = link.sent.size()
+	inventory.poll_visible(300000)
+	check(link.sent.size() == before_poll, "five idle minutes suspend ground and inventory polls")
+	inventory.poll_visible(0)
+	check(link.sent.size() == before_poll + 1 and link.sent.back() == "inventory", "after five seconds, the older carried check wins over stale ground")
 	frame("MMapper.Char.Command", {"id": "idleinv", "command": "inventory", "status": "pending"})
 	frame("MMapper.Char.Inventory", {"owner": "you", "items": [helmet, {"name": "a loaf of bread", "count": 1}]})
 	frame("MMapper.Char.Command", {"id": "idleinv", "status": "observed"})
 	check(not inventory.request_inventory_poll() and inventory._recovery_commands.is_empty(), "inventory poll is rate limited and starts no container cycle")
 	check(inventory.model.contents_of("used|pouch|1") == pouch_cache, "inventory polling preserves equipment container cache")
+	inventory.poll_visible(0)
+	check(link.sent.size() == before_poll + 2 and link.sent.back() == "examine", "ground gets the next available turn")
+	frame("MMapper.Char.Command", {"id": "pollground", "command": "examine", "status": "pending"})
+	frame("MMapper.Room.Contents", {"serverId": 1, "seen": true, "objects": []})
+	frame("MMapper.Char.Command", {"id": "pollground", "status": "observed"})
 	inventory.close()
+	before_poll = link.sent.size()
+	inventory.open()
+	check(link.sent.size() == before_poll and inventory._recovery_commands.is_empty(), "reopening with fresh confirmed listings does not repeat the read")
+	inventory.close()
+	inventory._ground_ms = -1000000
+	inventory.open()
+	check(link.sent.slice(before_poll) == ["examine"] and inventory._recovery_commands == ["examine"], "only stale ground is requested on reopen")
+	for attempt: int in range(3):
+		var interrupted_id: String = "interrupted%d" % attempt
+		frame("MMapper.Char.Command", {"id": interrupted_id, "command": "examine", "status": "pending"})
+		frame("MMapper.Char.Command", {"id": interrupted_id, "status": "ambiguous"})
+		inventory._recovery_retry_ms = 0
+		inventory.process_frame_work(0)
+	check(link.sent.slice(before_poll) == ["examine", "examine", "examine"] and inventory._automatic_refresh_failed, "three interrupted reads pause ground recovery")
+	inventory.close()
+	frame("MMapper.Room.Contents", {"serverId": 1, "seen": true, "objects": []})
+	inventory.model.inventory_ms = -1000000
+	before_poll = link.sent.size()
+	inventory.open()
+	check(link.sent.slice(before_poll) == ["inventory"] and inventory._recovery_commands == ["inventory"], "only stale carried items are requested on reopen")
+	for attempt: int in range(3):
+		items.process_frame_work(CharItemsScript.LISTING_WAIT_S)
+		inventory._recovery_retry_ms = 0
+		inventory.process_frame_work(0)
+	check(link.sent.slice(before_poll) == ["inventory", "inventory", "inventory"] and items.carried_given_up(), "missing inventory replies stop after three writes")
+	inventory.close()
+	inventory.open()
+	check(link.sent.size() == before_poll + 4 and link.sent.back() == "inventory" and not items.carried_given_up(), "reopen starts a new bounded read after dropped replies")
+	inventory.close()
+	items.process_frame_work(CharItemsScript.LISTING_WAIT_S)
+	inventory.process_frame_work(0)
+	check(link.sent.size() == before_poll + 4, "a dropped window read cannot retry after close")
+	frame("MMapper.Char.Inventory", {"owner": "you", "items": [helmet]})
 	inventory._asked_inventory_ms = -1000000
 	inventory.model.inventory_ms = -1000000
 	check(not inventory.request_inventory_poll(), "closing stops inventory polling too")
@@ -838,7 +932,7 @@ func run() -> void:
 	before_poll = link.sent.size()
 	frame("MMapper.Char.Item", {"action": "receive", "item": "a loaf of bread", "other": "Zhuk"})
 	frame("MMapper.Char.Item", {"action": "receive", "item": "a metal helmet", "other": "Stolb"})
-	inventory._process(0)
+	inventory.process_frame_work(0)
 	items.process_frame_work(CharItemsScript.DOUBT_WAIT_S)
 	check(link.sent.size() == before_poll, "gifts do not overlap the active command")
 	frame("MMapper.Char.Command", {"id": "giftread", "status": "observed"})
@@ -852,7 +946,7 @@ func run() -> void:
 	frame("MMapper.Char.Command", {"id": "typedlook", "command": "look", "status": "pending"})
 	frame("MMapper.Char.Item", {"action": "receive", "item": "a loaf of bread"})
 	before_poll = link.sent.size()
-	inventory._process(0)
+	inventory.process_frame_work(0)
 	items.process_frame_work(CharItemsScript.DOUBT_WAIT_S)
 	check(link.sent.size() == before_poll and not inventory.request_ground(), "gift refresh waits for tracked terminal command too")
 	frame("MMapper.Char.Command", {"id": "typedlook", "status": "observed"})
@@ -886,7 +980,7 @@ func run() -> void:
 	inventory.close()
 	before_poll = link.sent.size()
 	frame("MMapper.Char.Item", {"action": "receive", "item": "a loaf of bread"})
-	inventory._process(0)
+	inventory.process_frame_work(0)
 	check(link.sent.size() == before_poll, "a closed window asks nothing after a gift")
 	items.process_frame_work(CharItemsScript.DOUBT_WAIT_S)
 	check(link.sent.slice(before_poll) == ["inventory"], "what is carried is read again with the window closed too: %s" % [link.sent.slice(before_poll)])

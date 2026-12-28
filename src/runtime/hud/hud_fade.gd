@@ -9,6 +9,7 @@ const CORNER_GROUND_ALPHA: float = 0.85
 const READER_ALPHA: float = 0.86
 const GROUP_ALPHA: float = 0.75
 const FIGHT_PILL_ALPHA: float = 0.62
+const PINNED_ALPHA: float = 0.62
 const CENTRE_MOST: float = 0.08
 const STEPS: int = 8
 
@@ -30,8 +31,8 @@ static func make(ground: Color, alpha: float, corner: Vector2, kept: Vector2 = V
 func ground_rect(block: Rect2, screen: Rect2) -> Rect2:
 	var left: float = block.position.x - (pad.x if anchor.x > 0.5 else 0.0)
 	var right: float = block.end.x + (pad.x if anchor.x < 0.5 else 0.0)
-	var top: float = block.position.y - (pad.y if anchor.y > 0.5 else 0.0)
-	var bottom: float = block.end.y + (pad.y if anchor.y < 0.5 else 0.0)
+	var top: float = block.position.y - (pad.y if anchor.y >= 0.5 else 0.0)
+	var bottom: float = block.end.y + (pad.y if anchor.y <= 0.5 else 0.0)
 	if bleed:
 		left = screen.position.x if anchor.x < 0.5 else left
 		right = screen.end.x if anchor.x > 0.5 else right
@@ -40,22 +41,15 @@ func ground_rect(block: Rect2, screen: Rect2) -> Rect2:
 	return Rect2(left, top, right - left, bottom - top)
 
 static func hold_keeping(share: float, kept: float) -> float:
-	var low: float = 0.0
-	var high: float = 1.0
-	for step: int in range(24):
-		var middle: float = (low + high) * 0.5
-		if smoothstep(0.0, 1.0, middle) < 1.0 - kept:
-			low = middle
-		else:
-			high = middle
-	var u: float = (low + high) * 0.5
+	# Where smoothstep has fallen to `kept`: its inverse, exactly.
+	var u: float = 0.5 - sin(asin(2.0 * kept - 1.0) / 3.0)
 	return clampf((share - u) / maxf(1.0 - u, 0.001), 0.0, 0.99)
 
 static func falloff(t: float, kept: float) -> float:
 	return 1.0 - smoothstep(kept, 1.0, clampf(t, 0.0, 1.0))
 
 func colour_at(uv: Vector2) -> Color:
-	var away := Vector2(absf(uv.x - anchor.x), absf(uv.y - anchor.y))
+	var away: Vector2 = (uv - anchor).abs() / anchor.max(Vector2.ONE - anchor)
 	var across: float = lerpf(reach.x, 1.0, falloff(away.x, hold.x))
 	var down: float = lerpf(reach.y, 1.0, falloff(away.y, hold.y))
 	return Color(colour, colour.a * across * down)

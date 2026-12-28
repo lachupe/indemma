@@ -1,0 +1,3 @@
+orc-ceremonial-hall-102815:102815:eyes:0:0.45
+orc-keep-base-102812:102812:eyes:0:0.45
+orc-barracks-underground-109581:109581:eyes:0:0.45

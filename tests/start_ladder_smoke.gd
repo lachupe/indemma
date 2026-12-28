@@ -24,8 +24,6 @@ func run() -> void:
 	check_stage_record()
 	check_killed_at_each_stage()
 	check_clean_start()
-	check_land_rule()
-	check_land_record()
 	check_launcher_stage()
 	print("start_ladder_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
 	end_test(1 if failed else 0)
@@ -42,7 +40,7 @@ func text() -> String:
 
 
 func settings(method: String = "forward_plus", minimum: bool = false, warm: String = StartLadder.WARM_ON,
-		land: String = "medium", from: String = "") -> Dictionary:
+		land: String = "on", from: String = "") -> Dictionary:
 	return {"method": method, "minimum": minimum, "warm": warm, "land": land, "from": from}
 
 
@@ -120,7 +118,7 @@ func check_never_twice_the_same() -> void:
 
 func check_stage_rules() -> void:
 	var rows: Array = [
-		[StartLadder.RENDERER, settings("mobile", false, StartLadder.WARM_ON, "medium", "forward_plus"), StartLadder.BACK,
+		[StartLadder.RENDERER, settings("mobile", false, StartLadder.WARM_ON, "on", "forward_plus"), StartLadder.BACK,
 			"the renderer a restart came from, where the one it went to died coming up"],
 		[StartLadder.RENDERER, settings("forward_plus"), StartLadder.MOBILE, "Forward+ died coming up: Mobile"],
 		[StartLadder.RENDERER, settings("mobile"), StartLadder.COMPATIBILITY, "Mobile died coming up: Compatibility"],
@@ -129,11 +127,6 @@ func check_stage_rules() -> void:
 			"a pass forced on the command line: Minimum too"],
 		[StartLadder.WARM_PASS, settings("forward_plus", true, StartLadder.WARM_FORCED, "off"), StartLadder.MOBILE,
 			"forced again on Minimum: Mobile"],
-		[StartLadder.LAND_VARIANTS, settings(), StartLadder.LAND_OFF, "the land's shaders died compiling: Land detail off"],
-		[StartLadder.LAND_DRAW, settings("mobile", false, StartLadder.WARM_NONE, "low"), StartLadder.LAND_OFF,
-			"the land bake's draw died: Land detail off"],
-		[StartLadder.LAND_DRAW, settings("forward_plus", false, StartLadder.WARM_NONE, "off"), StartLadder.MINIMUM,
-			"with Land detail off already: Minimum"],
 		[StartLadder.WORLD_FRAME, settings(), StartLadder.MINIMUM, "died before the world was shown: Minimum on the same renderer"],
 		[StartLadder.WORLD_FRAME, settings("forward_plus", true), StartLadder.MOBILE, "on Minimum and Forward+: Mobile"],
 		[StartLadder.FIRST_MINUTE, settings("mobile", true), StartLadder.COMPATIBILITY, "on Minimum and Mobile: Compatibility"],
@@ -166,12 +159,12 @@ func check_own_start() -> void:
 
 
 func check_other_adapter_and_off() -> void:
-	var elsewhere: Dictionary = StartLadder.decide(died(StartLadder.LAND_DRAW, settings()), seen(OTHER), StartLadder.AUTO)
+	var elsewhere: Dictionary = StartLadder.decide(died(StartLadder.WORLD_FRAME, settings()), seen(OTHER), StartLadder.AUTO)
 	check(elsewhere["died"] and elsewhere["elsewhere"] and not elsewhere["taken"] and str(elsewhere["sentence"]).is_empty()
 		and (elsewhere["record"]["open"] as Dictionary).is_empty(), "a death on another adapter changes nothing here and closes the record")
-	var same: Dictionary = StartLadder.decide(died(StartLadder.LAND_DRAW, settings()), seen(ADAPTER_OPENGL), StartLadder.AUTO)
+	var same: Dictionary = StartLadder.decide(died(StartLadder.WORLD_FRAME, settings()), seen(ADAPTER_OPENGL), StartLadder.AUTO)
 	check(same["taken"], "one card under its Vulkan and its OpenGL name is one adapter")
-	var off: Dictionary = StartLadder.decide(died(StartLadder.LAND_DRAW, settings()), seen(), StartLadder.OFF)
+	var off: Dictionary = StartLadder.decide(died(StartLadder.WORLD_FRAME, settings()), seen(), StartLadder.OFF)
 	check(off["died"] and not off["taken"] and str(off["sentence"]).is_empty() and (off["record"]["open"] as Dictionary).is_empty(),
 		"safe_start off: no rung, nothing said, the record closed")
 	check(not StartLadder.decide(StartLadder.normal(null), seen(), StartLadder.AUTO)["died"], "no open record: no death")
@@ -186,13 +179,10 @@ func leave_death(stage: String, ran: Dictionary) -> void:
 func check_rows_written() -> void:
 	fresh()
 	GraphicsSettings.store_preset("balanced", path)
-	leave_death(StartLadder.LAND_DRAW, StartLadder.settings_in(path, "forward_plus"))
-	var first: Dictionary = StartLadder.settle("auto", seen(), path, record)
-	check(first["choice"] == "auto" and GraphicsSettings.land_detail_in(path) == "off" and RendererChoice.configured_in(path).is_empty()
-		and GraphicsSettings.shadows_in(path), "a death in the land's draw writes Land detail off and nothing else")
-	check(str(first["note"]).contains("land") and not StartLadder.unfinished(record), "says so, and the record is closed: %s" % first["note"])
 	leave_death(StartLadder.FIRST_MINUTE, StartLadder.settings_in(path, "forward_plus"))
-	StartLadder.settle("auto", seen(), path, record)
+	var first: Dictionary = StartLadder.settle("auto", seen(), path, record)
+	check(str(first["note"]).contains(StartLadder.STAGE_WORDS[StartLadder.FIRST_MINUTE]) and not StartLadder.unfinished(record),
+		"says so, and the record is closed: %s" % first["note"])
 	check(GraphicsSettings.preset_of(GraphicsSettings.preset_rows(path)) == "minimum" and RendererChoice.configured_in(path).is_empty(),
 		"a death in the first minute writes the Minimum rows, the renderer untouched")
 	check(GraphicsSettings.warm_up_in(path) == "on", "the Minimum rung keeps the warm-up on")
@@ -274,11 +264,11 @@ func check_smoothing_follows() -> void:
 
 func check_players_choice_kept() -> void:
 	fresh()
-	leave_death(StartLadder.LAND_DRAW, settings())
+	leave_death(StartLadder.FIRST_MINUTE, settings())
 	StartLadder.settle("auto", seen(), path, record)
-	GraphicsSettings.write_land_detail("high", path)
+	GraphicsSettings.write_land_detail("on", path)
 	StartLadder.settle("auto", seen(), path, record)
-	check(GraphicsSettings.land_detail_in(path) == "high", "a row the player raised afterwards stays raised")
+	check(GraphicsSettings.land_detail_in(path) == "on", "a row the player raised afterwards stays raised")
 	leave_death(StartLadder.FIRST_MINUTE, StartLadder.settings_in(path, "forward_plus"))
 	StartLadder.settle("auto", seen(), path, record)
 	leave_death(StartLadder.FIRST_MINUTE, StartLadder.settings_in(path, "forward_plus"))
@@ -301,20 +291,18 @@ func check_stage_record() -> void:
 	check(StartLadder.stage_stopped(open) == StartLadder.WARM_PASS and open["settings"]["warm"] == StartLadder.WARM_FORCED
 		and open["device"] == "d", "a stage entered is the one that stops, with what its owner says of the settings")
 	open = StartLadder.moved_on(open, StartLadder.WORLD_FRAME, StartLadder.FIRST_MINUTE)
-	open = StartLadder.entered(open, StartLadder.LAND_VARIANTS, {"land": "high"})
-	check(StartLadder.stages_of(open) == [StartLadder.FIRST_MINUTE, StartLadder.WARM_PASS, StartLadder.LAND_VARIANTS]
-		and open["settings"]["land"] == "high", "the last stage entered is named: %s" % [open["stages"]])
-	open = StartLadder.left(open, StartLadder.LAND_VARIANTS)
+	check(StartLadder.stages_of(open) == [StartLadder.FIRST_MINUTE, StartLadder.WARM_PASS],
+		"the last stage entered is named: %s" % [open["stages"]])
 	open = StartLadder.left(open, StartLadder.WARM_PASS)
 	check(StartLadder.stage_stopped(open) == StartLadder.FIRST_MINUTE, "a stage left gives the start back to the one before")
 	check(StartLadder.left(open, StartLadder.FIRST_MINUTE).is_empty(), "the last stage left ends the row")
 	check(StartLadder.entered(open, "no such stage") == open, "a stage that is none is not entered")
 	var rows: Array = [[-1, 999999, true, false, "not settled yet: never clean"],
-		[0, StartLadder.STABLE_MS - 1, true, false, "settled, the land baked, but not long enough"],
-		[0, StartLadder.STABLE_MS, true, true, "settled long enough with the land baked (or none to bake)"],
-		[0, StartLadder.STABLE_MS, false, false, "long enough, but the land bake still has chunks queued"],
-		[0, StartLadder.STABLE_MOST_MS - 1, false, false, "the land bake still busy before the ceiling"],
-		[0, StartLadder.STABLE_MOST_MS, false, true, "the ceiling: a land bake that never goes idle does not keep the record forever"]]
+		[0, StartLadder.STABLE_MS - 1, true, false, "loaded, the land settled, but not long enough"],
+		[0, StartLadder.STABLE_MS, true, true, "settled long enough with the land settled (or none to settle)"],
+		[0, StartLadder.STABLE_MS, false, false, "long enough, but the land still has tiles queued"],
+		[0, StartLadder.STABLE_MOST_MS - 1, false, false, "the land still busy before the ceiling"],
+		[0, StartLadder.STABLE_MOST_MS, false, true, "the ceiling: a land that never settles does not keep the record forever"]]
 	check(StartLadder.STABLE_MS >= 30000 and StartLadder.STABLE_MOST_MS > StartLadder.STABLE_MS, "the first minute lasts at least 30 s")
 	for row: Array in rows:
 		check(StartLadder.stable(row[0], row[1], row[2]) == row[3], str(row[4]))
@@ -348,9 +336,6 @@ func check_killed_at_each_stage() -> void:
 			StartLadder.WARM_PASS:
 				StartLadder.enter(stage, {"warm": StartLadder.WARM_ON, "device": "forward_plus|AMD|%s|1.2 abc" % ADAPTER, "flags": "f"},
 					record)
-			StartLadder.LAND_VARIANTS, StartLadder.LAND_DRAW:
-				StartLadder.move(StartLadder.WORLD_FRAME, StartLadder.FIRST_MINUTE, record)
-				StartLadder.enter(stage, {"land": "medium"}, record)
 			StartLadder.FIRST_MINUTE:
 				StartLadder.move(StartLadder.WORLD_FRAME, StartLadder.FIRST_MINUTE, record)
 		check(StartLadder.unfinished(record) and StartLadder.stage_stopped(StartLadder.read(record)["open"]) == stage,
@@ -385,22 +370,22 @@ func check_clean_start() -> void:
 	warmup.start_settled(true, 1000 + StartLadder.STABLE_MS - 1)
 	warmup.start_settled(false, 1000 + StartLadder.STABLE_MS)
 	check(StartLadder.unfinished(record) and not StartLadder.clean_on(ADAPTER, record),
-		"not clean before its time, nor while the land bake still draws its first tiles")
+		"not clean before its time, nor while the land still reads its first tiles")
 	warmup.start_settled(true, 1000 + StartLadder.STABLE_MS)
 	check(not StartLadder.unfinished(record) and StartLadder.clean_on(ADAPTER, record) and StartLadder.clean_on(ADAPTER_OPENGL, record)
 		and not StartLadder.clean_on(OTHER, record) and not StartLadder.clean_on("", record),
 		"a clean start ends the row and is on record for its adapter, under either of its names")
 	var cfg_before: String = text()
-	StartLadder.enter(StartLadder.LAND_VARIANTS, {"land": "high"}, record)
-	check(StartLadder.stage_stopped(StartLadder.read(record)["open"]) == StartLadder.LAND_VARIANTS,
+	StartLadder.enter(StartLadder.WARM_PASS, {"warm": StartLadder.WARM_FORCED}, record)
+	check(StartLadder.stage_stopped(StartLadder.read(record)["open"]) == StartLadder.WARM_PASS,
 		"a risky stage entered after the clean mark opens the record again")
-	StartLadder.leave(StartLadder.LAND_VARIANTS, record)
+	StartLadder.leave(StartLadder.WARM_PASS, record)
 	check(not StartLadder.unfinished(record) and text() == cfg_before, "and left, closes it")
-	StartLadder.enter(StartLadder.LAND_DRAW, {}, record)
+	StartLadder.enter(StartLadder.WARM_PASS, {}, record)
 	root.remove_child(warmup)
 	warmup.free()
 	check(not StartLadder.unfinished(record) and not StartLadder.watching(record), "a game that ends by itself closes its record")
-	StartLadder.enter(StartLadder.LAND_DRAW, {}, record)
+	StartLadder.enter(StartLadder.WARM_PASS, {}, record)
 	check(not StartLadder.unfinished(record), "and writes nothing after that")
 	fresh()
 	start()
@@ -411,74 +396,20 @@ func check_clean_start() -> void:
 	warmup = warmed(device)
 	warmup.start_settled(true, 0)
 	warmup.start_settled(true, StartLadder.STABLE_MOST_MS)
-	StartLadder.enter(StartLadder.LAND_DRAW, {}, record)
+	StartLadder.enter(StartLadder.WARM_PASS, {}, record)
 	root.remove_child(warmup)
 	warmup.free()
-	check(not FileAccess.file_exists(record) and StartLadder.land_allowed("high", record), "a run that never began a record writes none")
-
-
-func check_land_rule() -> void:
-	var land: Dictionary = StartLadder.land_verdict({}, ADAPTER, "mobile", "medium")
-	check(land["allowed"] and land["land"]["trips"] == 0, "no trips on record: the bake may run")
-	var once: Dictionary = StartLadder.land_after(land["land"], true)
-	check(StartLadder.land_verdict(once, ADAPTER, "mobile", "medium")["allowed"], "one trip: tried again")
-	var twice: Dictionary = StartLadder.land_after(StartLadder.land_verdict(once, ADAPTER, "mobile", "medium")["land"], true)
-	var held_off: Dictionary = StartLadder.land_verdict(twice, ADAPTER, "mobile", "medium")
-	check(not held_off["allowed"] and not held_off["changed"], "two trips on consecutive starts: the bake stays off")
-	check(not StartLadder.land_verdict(held_off["land"], ADAPTER_OPENGL, "mobile", "medium")["allowed"], "and on the same card under its other name")
-	check(StartLadder.land_words(held_off["land"]).contains("Land detail") and StartLadder.land_words(held_off["land"]).begins_with("LandBake:"),
-		"the line says how to turn it on again: %s" % StartLadder.land_words(held_off["land"]))
-	for changed: Array in [[ADAPTER, "mobile", "high", "Land detail"], [ADAPTER, "forward_plus", "medium", "renderer"],
-			[OTHER, "mobile", "medium", "adapter"], [ADAPTER, "mobile", "off", "Land detail switched off"]]:
-		var cleared: Dictionary = StartLadder.land_verdict(twice, changed[0], changed[1], changed[2])
-		check(cleared["allowed"] and cleared["changed"] and cleared["land"]["trips"] == 0, "a changed %s clears the count" % changed[3])
-	check(StartLadder.land_after(once, false)["trips"] == 0, "a clean fill resets the count")
-	var counted: Dictionary = StartLadder.land_after(land["land"], true, "start one")
-	check(StartLadder.land_after(counted, true, "start one")["trips"] == 1 and StartLadder.land_after(counted, true, "start two")["trips"] == 2,
-		"the trips of one start count once, the next start's again")
-	check(StartLadder.land_verdict({"adapter": ADAPTER, "method": "mobile", "detail": "medium", "trips": 1.0}, ADAPTER, "mobile",
-		"medium")["land"]["trips"] == 1, "a count read back from the file is the same count")
-
-
-func land_start() -> bool:
-	start("mobile")
-	return StartLadder.land_allowed("medium", record)
-
-
-func check_land_record() -> void:
-	fresh()
-	check(land_start(), "the first start may bake")
-	StartLadder.land_tripped("medium", record)
-	StartLadder.land_tripped("medium", record)
-	StartLadder.closed(record)
-	check(land_start() and StartLadder.read(record)["land"]["trips"] == 1, "a start's trips count once")
-	StartLadder.closed(record)
-	check(land_start() and StartLadder.read(record)["land"]["trips"] == 1, "a start that neither fills nor trips leaves the count")
-	StartLadder.land_tripped("medium", record)
-	StartLadder.land_filled(record)
-	StartLadder.closed(record)
-	check(not land_start(), "after two starts that tripped the bake stays off")
-	check(not StartLadder.land_allowed("medium", record) and StartLadder.land_allowed("high", record)
-		and StartLadder.land_allowed("medium", record), "until the player changes Land detail")
-	check(StartLadder.read(record)["land"]["trips"] == 0, "and the count is cleared in the record")
-	StartLadder.land_tripped("medium", record)
-	StartLadder.closed(record)
-	check(land_start(), "one trip again")
-	StartLadder.land_filled(record)
-	check(StartLadder.read(record)["land"]["trips"] == 0, "a clean fill resets the count in the record")
-	StartLadder.closed(record)
-	StartLadder.land_tripped("medium", record)
-	check(StartLadder.read(record)["land"]["trips"] == 0, "a run with no record of its own counts nothing")
+	check(not FileAccess.file_exists(record), "a run that never began a record writes none")
 
 
 func check_launcher_stage() -> void:
 	fresh()
-	StartLadder.write(record, died(StartLadder.LAND_DRAW, settings()))
+	StartLadder.write(record, died(StartLadder.WORLD_FRAME, settings()))
 	StartLadder.launch({"adapter": ADAPTER}, path, record)
 	var written: Dictionary = StartLadder.read(record)
 	var id: String = OS.get_environment(StartLadder.LAUNCH_ENV)
 	check(written["open"]["by"] == StartLadder.BY_LAUNCHER and StartLadder.stage_stopped(written["open"]) == StartLadder.RENDERER
-		and not id.is_empty() and written["open"]["id"] == id and written["last"]["stage"] == StartLadder.LAND_DRAW,
+		and not id.is_empty() and written["open"]["id"] == id and written["last"]["stage"] == StartLadder.WORLD_FRAME,
 		"the launcher closes the death it showed and writes the renderer stage for the start it makes")
 	var mine: Dictionary = seen()
 	mine["launch"] = id

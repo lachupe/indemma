@@ -11,12 +11,13 @@ RING_X = np.concatenate([[0.0], np.cos(RING)])
 RING_Y = np.concatenate([[0.0], np.sin(RING)])
 
 
-def footing(ground, X, Y, R, H, BLO, BHI, LIFT, GROW=None, MOST=None, rounds=5, steep=False):
+def footing(ground, X, Y, R, H, BLO, BHI, LIFT, GROW=None, MOST=None, rounds=5, steep=False, YAW=None, ALONG=None):
     """T1 placement for columns of pieces: the base z of each, shrinking a piece that cannot stand (its hull spans more ground than it may bury) up to
     `rounds` times by 0.8 in size, then dropping it. On a slope a piece first grows taller (up to GROW times) and sinks deeper, as a rock embedded in
     a hillside does, before it shrinks. In a quad a cut splits it is footed from the quad's lowest corner to its highest. A lifted piece (LIFT > 0, a lintel) stands that far over the highest ground under it.
     MOST: how high over the ground at its middle each piece may top out: it neither stands nor grows taller than that (side_rise.most_of()).
     `steep`: a piece also grows by what its own bury share BLO takes off its reach up a slope (a side's last fillers: what else would be dropped).
+    `ALONG` (with `YAW`): the pieces that are a long module facing YAW, footed along their length and not on a disc (see check_footing()).
     Returns (z, R, H, ok); the z of a not-ok piece is meaningless."""
     n = len(X)
     z = np.zeros(n)
@@ -28,6 +29,11 @@ def footing(ground, X, Y, R, H, BLO, BHI, LIFT, GROW=None, MOST=None, rounds=5, 
             break
         px = X[todo, None] + R[todo, None] * RING_X[None, :]
         py = Y[todo, None] + R[todo, None] * RING_Y[None, :]
+        if ALONG is not None:
+            line = ALONG[todo]
+            t = R[todo, None] * RING_X[None, :]
+            px[line] = X[todo][line, None] + t[line] * np.cos(YAW[todo][line])[:, None]
+            py[line] = Y[todo][line, None] + t[line] * np.sin(YAW[todo][line])[:, None]
         G = ground.at(px, py)
         low, high = ground.cut_span(px, py) if hasattr(ground, "cut_span") else (G, G)
         gc, gmin, gmax = G[:, 0], np.fmin(G, low).min(axis=1), np.fmax(G, high).max(axis=1)

@@ -40,6 +40,9 @@ PackedByteArray packed(const std::string &bytes) {
 MumeCoreGodot::MumeCoreGodot() {}
 
 void MumeCoreGodot::record_fault(const char *method, const String &why) {
+	if (faulted) {
+		return;
+	}
 	faulted = true;
 	fault = String(method) + ": " + why;
 	UtilityFunctions::push_error("MumeCoreGodot: core fault in ", fault, " (the link closes; the game goes on)");
@@ -87,11 +90,20 @@ mmapper::MumeCore *MumeCoreGodot::get_core() {
 	return core.get();
 }
 
+mmapper::MumeCore *MumeCoreGodot::stream_core() {
+	return faulted ? nullptr : get_core();
+}
+
+void MumeCoreGodot::begin_stream() {
+	guarded("begin_stream", [this]() {
+		faulted = false;
+		fault = String();
+	});
+}
+
 void MumeCoreGodot::connected() {
 	guarded("connected", [this]() {
-		if (auto *c = get_core()) {
-			// A new stream: a fault on the last one no longer refuses MUME's bytes.
-			faulted = false;
+		if (auto *c = stream_core()) {
 			c->connected();
 		}
 	});
@@ -115,10 +127,10 @@ void MumeCoreGodot::connection_failed(const String &reason) {
 
 void MumeCoreGodot::feed_from_mud(const PackedByteArray &bytes) {
 	guarded("feed_from_mud", [this, &bytes]() {
-		if (bytes.is_empty() || faulted) {
+		if (bytes.is_empty()) {
 			return;
 		}
-		if (auto *c = get_core()) {
+		if (auto *c = stream_core()) {
 			c->feedFromMud(std::string_view(reinterpret_cast<const char *>(bytes.ptr()), static_cast<size_t>(bytes.size())));
 		}
 	});
@@ -126,7 +138,7 @@ void MumeCoreGodot::feed_from_mud(const PackedByteArray &bytes) {
 
 PackedByteArray MumeCoreGodot::take_to_mud() {
 	return guarded("take_to_mud", PackedByteArray(), [this]() {
-		auto *c = get_core();
+		auto *c = stream_core();
 		return c != nullptr ? packed(c->takeToMud()) : PackedByteArray();
 	});
 }
@@ -162,7 +174,7 @@ bool MumeCoreGodot::take_close_request() {
 
 void MumeCoreGodot::send_from_frontend(const String &name, const String &json) {
 	guarded("send_from_frontend", [this, &name, &json]() {
-		if (auto *c = get_core()) {
+		if (auto *c = stream_core()) {
 			c->sendFromFrontend(utf8(name), utf8(json));
 		}
 	});
@@ -170,7 +182,7 @@ void MumeCoreGodot::send_from_frontend(const String &name, const String &json) {
 
 void MumeCoreGodot::type_line(const String &line) {
 	guarded("type_line", [this, &line]() {
-		if (auto *c = get_core()) {
+		if (auto *c = stream_core()) {
 			c->typeLine(utf8(line));
 		}
 	});
@@ -179,7 +191,7 @@ void MumeCoreGodot::type_line(const String &line) {
 Array MumeCoreGodot::take_packages() {
 	return guarded("take_packages", Array(), [this]() {
 		Array out;
-		if (auto *c = get_core()) {
+		if (auto *c = stream_core()) {
 			for (const auto &package : c->takePackages()) {
 				Array pair;
 				pair.push_back(from_utf8(package.name));
@@ -213,7 +225,7 @@ PackedStringArray MumeCoreGodot::take_log() {
 
 void MumeCoreGodot::tick(int64_t now_ms) {
 	guarded("tick", [this, now_ms]() {
-		if (auto *c = get_core()) {
+		if (auto *c = stream_core()) {
 			c->tick(now_ms);
 		}
 	});
@@ -268,6 +280,7 @@ String MumeCoreGodot::version() const {
 }
 
 void MumeCoreGodot::_bind_methods() {
+	ClassDB::bind_method(D_METHOD("begin_stream"), &MumeCoreGodot::begin_stream);
 	ClassDB::bind_method(D_METHOD("connected"), &MumeCoreGodot::connected);
 	ClassDB::bind_method(D_METHOD("disconnected"), &MumeCoreGodot::disconnected);
 	ClassDB::bind_method(D_METHOD("connection_failed", "reason"), &MumeCoreGodot::connection_failed);

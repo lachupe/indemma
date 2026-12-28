@@ -61,6 +61,12 @@ def unstated(world, e, named=()):
         and all(open_sky(e, rid) and (e.get("closure_" + face_letter(e, rid)) or {}).get("kind") == "none" for rid, _, _ in fs)
 
 
+def mark_rooms(rooms, marks):
+    for rid, mark in dict(marks).items():
+        if rid in rooms:
+            rooms[rid].update(mark)
+
+
 def stated_open(e):
     """FIX.530: whether a face of closed side `e` says why nothing closes it (the edge bake's closure `open_by`)."""
     return any((e.get(c) or {}).get("open_by") for c in ("closure_a", "closure_b"))

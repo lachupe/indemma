@@ -73,7 +73,7 @@ EXCEPTIONS = ("no name on the map",)     # why a building has no model here: too
 EXCEPTION_FILE = os.path.join(HERE, "place_by_hand", "house_exceptions.json")     # {room: why}: a building there keeps its look, whatever the rule finds
 # Every building of the open land stands as a model on a level pad at its main way's floor, its inside an instance (the user, 2026-11-25: "if a house sits
 # on a socket, the walls should not drift around and down the hill"). Besides the measured house types (tools/house_models.py) a building may stand as:
-TOWER = "tower"                 # the bake's tower front: its model picked by its people and state (bake/planes/building_fronts.py TOWER_LOOK, model_pool), building_fronts.SIZES
+TOWER = "tower"
 # an installed piece with no cut leaf, its way in an opening of its own (a trunk's hollow, a temple's doorless entrance): {type: (piece key, longest side in
 # units, None for the piece's own size)}. The temple is the stand-in until building:temple-elven exists (docs/model-requests.md; the user, 2026-11-25).
 PIECE_TYPES = {"Temple_Ancient_Stone": ("mapedits_temple_ancient_stone", house_spaces.SHARE["temple"] * CELL),
@@ -197,7 +197,7 @@ def type_named(path):
 
 
 def icon_of(name):
-    """The portal piece a type's front is drawn as (building_fronts.PIECES)."""
+    """The portal piece a type's front is drawn as (front_rules.PIECES)."""
     if name == TOWER:
         return "tower"
     if name in CHAPELS:
@@ -319,8 +319,8 @@ def type_size(name, kind=""):
     """(longest side in units, x, y) of an installed type, as drawn: its own proportions at its `long` (KIND_LONG of its kind first; a piece
     its own size, or PIECE_TYPES's; a tower the bake's tower front)."""
     if name == TOWER:
-        from bake.planes import building_fronts
-        across, deep = building_fronts.SIZES["tower"]
+        from bake.planes import front_rules
+        across, deep = front_rules.SIZES["tower"]
         return max(across, deep), across, deep
     if name in PIECE_TYPES:
         key, long = PIECE_TYPES[name]
@@ -625,9 +625,6 @@ def legend_home(row, r, spaces, rooms, model):
     size = gem_spec.measure(os.path.join(ROOT, model.replace("res://", "")))["size"]
     name = model.split("/")[-1].removesuffix(".glb")
     k = float(type_size(name, r["kind"])[0] if name in house_models.MODELS or name in PIECE_TYPES else 8.0) / max(size)
-    # Pinned to what the home holds today, or a portal's placement grows over the cells beside it and the floors round it move (trial of 2026-11-24: Dwaling's village
-    # lost its cell). A home with a footprint keeps that cell (a whole cell is a footprint, the model at its kind's size: SpaceEntries.hand_front()); one with none
-    # stands outside its doorway, its front on the side line (ADR 0163: "Outside, may overlap neighbour").
     space = spaces.get(r.get("space")) or {}
     whole = bool(space.get("footprint"))
     across, deep = round(size[0] * k / CELL, 3), round(size[1] * k / CELL, 3)

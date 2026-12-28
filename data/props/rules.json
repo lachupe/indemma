@@ -8,10 +8,10 @@
 			"log_small": "m1121_log_fallen",
 			"mushrooms_tan": "m1121_mushrooms",
 			"mushrooms_red": "m1121_mushrooms",
-			"flower_yellow": "m1121_wildflowers",
-			"flower_red": "m1121_wildflowers",
-			"flower_purple": "m1121_wildflowers",
-			"bush_flowering": "tevy_bilberry_bush",
+			"flower_yellow": "tevy_wildflower_patch",
+			"flower_red": "tevy_wildflower_patch",
+			"flower_purple": "tevy_wildflower_patch",
+			"bush_flowering": "wild_rose",
 			"reed": "lcplants_reed_clump_c",
 			"grass": "m1121_tussock",
 			"grass_large": "rustic_grass_tuft_large",
@@ -83,10 +83,12 @@
 			"m1121_dead_snag": "m1121l_tree_dead_tall",
 			"m1121_young_broadleaf": "m1121l_tree_young",
 			"m1121_thicket_dense": "m1121l_thicket",
+			"wood_edge_fir": "m1121l_thicket",
+			"wood_edge_mixed": "m1121l_thicket",
+			"wood_edge_dark": "m1121l_thicket",
+			"wood_edge_thorn": "m1121l_thicket",
 			"m1121_thicket_open": "m1121l_thicket",
 			"m1121_leaf_crown": "m1121l_leaf_crown",
-			"m1121_wildflowers": "m1121l_flower_patch",
-			"m1121_clover": "m1121l_flower_patch",
 			"m1121_stump_cut": "m1121l_stump",
 			"m1121_stump_splintered": "m1121l_stump",
 			"m1121_log_fallen": "m1121l_log",
@@ -146,7 +148,7 @@
 		"2026-09-29, the map-variety plan's package 1 (docs/map-variety-plan.md): rubble, stumps, hedges, reeds, bracken and heather, skulls, crystals and tools from the prose; the shops dressed for their trade by name, with a sign carrying the trade's emblem; barracks, training yards, temples, libraries and the guilds given more of their furniture.",
 		"A kind's scatter_max caps how many pieces a reading's amount (few, many, covers; FEAT.126) stands it as; a kind without one stays one piece (src/world/prop_amounts.gd)."
 	],
-	"unlit_states": ["broken", "ruined"],
+	"unlit_states": ["broken", "ruined", "out", "empty"],
 	"limits": {
 		"max_props": 6,
 		"max_same": 2
@@ -959,12 +961,12 @@
 					"piece": "rustic_campfire",
 					"width": 1.1,
 					"any": [
-						"rustic_campfire",
-						"outpost_fire_pit_embers",
-						"outpost_campfire_logs",
-						"outpost_spit_roast_fire",
-						"outpost_fire_pit_embers_b",
-						"outpost_spit_hide_rack_fire"
+						{"piece": "rustic_campfire", "state": ["whole", "worn", "out", "ruined", "broken"]},
+						{"piece": "outpost_fire_pit_embers", "state": ["whole", "worn"]},
+						{"piece": "outpost_campfire_logs", "state": ["whole", "worn"]},
+						{"piece": "outpost_spit_roast_fire", "state": ["whole", "worn"]},
+						{"piece": "outpost_fire_pit_embers_b", "state": ["whole", "worn"]},
+						{"piece": "outpost_spit_hide_rack_fire", "state": ["whole", "worn"]}
 					]
 				}
 			],
@@ -1472,6 +1474,15 @@
 			],
 			"max": 1,
 			"appearances": {
+				"orcish": {
+					"_comment": "An orcish counter: a split trunk on broken stone, iron plates, a strongbox and a cleaver on it (Goblin-town, FEAT.776, data/props/meshy_kits/orcish-generated.json). By hand lines.",
+					"pieces": [
+						{
+							"piece": "orc_shop_counter",
+							"height": 1.35
+						}
+					]
+				},
 				"marble": {
 					"_comment": "By hand (the Blue Mountains halls, round 4 (FEAT.285, data/props/meshy_kits/bm-halls-1130.json)): the dwarven tavern's counter (Khazad Kheled-Baruk: \"a counter of pure marble marks the bar\").",
 					"pieces": [
@@ -1792,6 +1803,9 @@
 				}
 			}
 		},
+		"hall_hearth": {"place": "edge", "footprint": 1.5, "max": 1, "pieces": [{"piece": "beorn_hearth"}], "length": 3.0},
+		"torch_pillar": {"place": "edge", "footprint": 0.32, "max": 8, "pieces": [{"piece": "beorn_pillar"}]},
+		"sleeping_platform": {"place": "edge", "footprint": 1.5, "max": 2, "pieces": [{"piece": "beorn_sleeping_platform"}], "length": 9.3},
 		"hearth": {
 			"_comment": "Drawn by the Meshy kit singles-2026-10-07b (data/props/meshy_kits/singles-2026-10-07b.json): the stone hearth in place of the built surround, as tall (1.6) and as wide (1.9) as it and its back where the built one's is; the built fire (RoomObjectView.build_hearth_fire(): log, embers, flame) stands at half size on the floor of its firebox, which at this size is 0.61 wide and 0.48 high, 0.156 over the floor",
 			"place": "wall",
@@ -1988,6 +2002,15 @@
 				}
 			],
 			"appearances": {
+				"skull": {
+					"_comment": "A torn red banner with a skull on a post (Goblin-town, FEAT.776, data/props/meshy_kits/orcish-generated.json). By hand lines.",
+					"pieces": [
+						{
+							"piece": "outpost_banner_skull",
+							"height": 2.6
+						}
+					]
+				},
 				"orcish": {
 					"_comment": "By hand (2026-10-08, the orcish set, docs/meshy_moria.md F; Meshy kit orcish-generated): in a room orcs built or hold (MapRoomView.things_culture: the readings' orcish builders, or a defiled room) a banner is the ragged black cloth with the Red Eye on its crooked pole.",
 					"piece": "orc_banner",
@@ -2125,6 +2148,7 @@
 		"hanging_roots": {
 			"_comment": "Tree roots dangling from a packed-earth ceiling, hung high: 6883 \"a few intrepid tree roots dangle from the ceiling\"; 6846 \"Roots stick out from all directions\". (the Troll Warrens (FEAT.285 method, data/props/meshy_kits/troll-warrens-1130.json)). By hand lines; the words' rule later.",
 			"place": "quadrant",
+			"from_roof": true,
 			"footprint": 0.8,
 			"max": 4,
 			"pieces": [
@@ -2132,6 +2156,90 @@
 					"piece": "trw_hanging_roots",
 					"height": 1.8,
 					"dy": 2.4
+				}
+			]
+		},
+		"war_drum": {
+			"_comment": "An orcish war drum of charred staves and laced hide, bone clubs on it (Goblin-town, FEAT.776, data/props/meshy_kits/orcish-generated.json). By hand lines.",
+			"place": "edge",
+			"footprint": 0.6,
+			"max": 2,
+			"pieces": [
+				{
+					"piece": "orc_war_drum",
+					"height": 1.0
+				}
+			]
+		},
+		"war_gong": {
+			"_comment": "An orcish war gong of scavenged plates in a log frame (Goblin-town, FEAT.776, data/props/meshy_kits/orcish-generated.json). By hand lines.",
+			"place": "wall",
+			"footprint": 1.3,
+			"max": 1,
+			"pieces": [
+				{
+					"piece": "orc_war_gong",
+					"height": 2.4
+				}
+			]
+		},
+		"alarm_bell": {
+			"_comment": "An alarm bell in an A-frame of rough timbers (FEAT.776, data/props/meshy_kits/orcish-generated.json). By hand lines.",
+			"place": "quadrant",
+			"footprint": 1.3,
+			"max": 1,
+			"pieces": [
+				{
+					"piece": "orc_alarm_bell",
+					"height": 2.3
+				}
+			]
+		},
+		"torture_rack": {
+			"_comment": "An orcish torture rack with rollers and a crank wheel (FEAT.776, data/props/meshy_kits/orcish-generated.json). By hand lines.",
+			"place": "wall",
+			"footprint": 1.4,
+			"max": 1,
+			"pieces": [
+				{
+					"piece": "orc_torment_rack",
+					"height": 1.0
+				}
+			]
+		},
+		"horn_rack": {
+			"_comment": "An orcish rack of war horns and bone rattles (Goblin-town, FEAT.776, data/props/meshy_kits/orcish-generated.json). By hand lines.",
+			"place": "wall",
+			"footprint": 0.9,
+			"max": 1,
+			"pieces": [
+				{
+					"piece": "orc_bone_rattle_horn_rack",
+					"height": 1.6
+				}
+			]
+		},
+		"trophy_rack": {
+			"_comment": "A rack of beaten enemies' shields and helmets and of beast skulls (Goblin-town, FEAT.776, data/props/meshy_kits/orcish-generated.json). By hand lines.",
+			"place": "wall",
+			"footprint": 1.2,
+			"max": 1,
+			"pieces": [
+				{
+					"piece": "orc_trophy_rack",
+					"height": 2.2
+				}
+			]
+		},
+		"hide_screen": {
+			"_comment": "A free-standing screen of raw hides on poles that divides a cave into sleeping corners (Goblin-town, FEAT.776, data/props/meshy_kits/orcish-generated.json). By hand lines.",
+			"place": "edge",
+			"footprint": 1.6,
+			"max": 2,
+			"pieces": [
+				{
+					"piece": "orc_hide_partition",
+					"height": 2.1
 				}
 			]
 		},
@@ -2145,6 +2253,20 @@
 					"piece": "trw_skull_niche",
 					"height": 1.8,
 					"dy": 0.4
+				}
+			]
+		},
+		"wall_blade_rock": {
+			"_comment": "A long rock that juts from a wall: 118675 \"a great white rock, pale and almost luminous, juts out from the wall like a sword\" (MAPEDIT.1236). `seated`: its root goes into the wall and under the floor's level, so it counts as hung on the wall over a bridge's air.",
+			"place": "wall",
+			"footprint": 0.9,
+			"seated": true,
+			"max": 1,
+			"pieces": [
+				{
+					"piece": "white_rock_blade",
+					"height": 3.794,
+					"dy": -1.031
 				}
 			]
 		},
@@ -2283,13 +2405,17 @@
 			]
 		},
 		"stone_bowl_lamp": {
-			"_comment": "A glowing white stone bowl carved into the wall: Felak Baruk \"white stones, carved bowl-like into the wall, emitting a faint glow\". (the Blue Mountains halls, set 2 (FEAT.285, data/props/meshy_kits/bm-halls-1130.json)). By hand lines; the words' rule later.",
+			"_comment": "A glowing white stone bowl carved into the wall: Felak Baruk \"white stones, carved bowl-like into the wall, emitting a faint glow\". (the Blue Mountains halls, set 2 (FEAT.285, data/props/meshy_kits/bm-halls-1130.json)). By hand lines; the words' rule later. The bowl's glow is painted on: one that is out, broken or ruined is the halls' dark wall lantern.",
 			"place": "wall",
 			"footprint": 0.5,
 			"max": 3,
 			"pieces": [
 				{
 					"piece": "bmh_stone_bowl_lamp",
+					"any": [
+						"bmh_stone_bowl_lamp",
+						{"piece": "bmh_wall_lantern", "state": ["ruined", "broken", "out", "empty"]}
+					],
 					"height": 0.6,
 					"dy": 1.2
 				}
@@ -2310,6 +2436,7 @@
 		"gem_stalactite": {
 			"_comment": "A carved stalactite with a glowing gem at its tip, hung from the roof: Felak Mahal \"Stalactites hang down from the roof, bright gems glowing from their tips\". (the Blue Mountains halls, set 2 (FEAT.285, data/props/meshy_kits/bm-halls-1130.json)). By hand lines; the words' rule later.",
 			"place": "quadrant",
+			"from_roof": true,
 			"footprint": 0.6,
 			"max": 3,
 			"pieces": [
@@ -2412,6 +2539,15 @@
 							"height": 1.1
 						}
 					]
+				},
+				"orcish": {
+					"_comment": "By hand (FEAT.776, data/props/meshy_kits/orcish-generated.json): in a room orcs built or hold, the anvil on a hooped stump.",
+					"pieces": [
+						{
+							"piece": "orc_anvil_stump",
+							"height": 0.95
+						}
+					]
 				}
 			}
 		},
@@ -2457,21 +2593,62 @@
 			"footprint": 0.9,
 			"pieces": [
 				{
-					"piece": "temple_wooden_chair",
-					"any": [
-						"temple_wooden_chair",
-						"img_chair_plain_oak"
-					],
-					"height": 1.35
-				},
-				{
-					"piece": "night_banner_pole",
-					"height": 2.6,
-					"dz": -0.55
+					"piece": "bmh_obsidian_throne",
+					"height": 2.2
 				}
 			],
 			"max": 1,
 			"appearances": {
+				"orcish": {
+					"_comment": "FIX.1369: a throne in a room orcs built or hold is the crude stone seat with a fur (MapRoomView.things_culture); the dwarven marble throne is the default only for dwarven and numenorean halls.",
+					"pieces": [
+						{
+							"piece": "night_troll_seat",
+							"height": 2.2
+						}
+					]
+				},
+				"elven": {
+					"_comment": "FIX.1369 (Akasha's Meditation Chamber: \"carved with elvish motifs\"): the elven throne is the leaf-backed elven seat, larger than the chair; no taller elven throne is installed yet (docs/model-requests.md).",
+					"pieces": [
+						{
+							"piece": "m3_elven_chair",
+							"height": 1.4
+						}
+					]
+				},
+				"silvan": {
+					"pieces": [
+						{
+							"piece": "m3_elven_chair",
+							"height": 1.4
+						}
+					]
+				},
+				"mannish": {
+					"pieces": [
+						{
+							"piece": "bmh_ebony_high_seat",
+							"height": 1.8
+						}
+					]
+				},
+				"dunlending": {
+					"pieces": [
+						{
+							"piece": "bmh_ebony_high_seat",
+							"height": 1.8
+						}
+					]
+				},
+				"hobbit": {
+					"pieces": [
+						{
+							"piece": "bmh_ebony_high_seat",
+							"height": 1.8
+						}
+					]
+				},
 				"graven": {
 					"_comment": "By hand only (2026-10-09; Meshy, kit moria-east-gate item 5): The Graven Throne of the Dwarf-lords on its dais, 2.6 high and about 2.4 across.",
 					"pieces": [
@@ -2505,6 +2682,22 @@
 						{
 							"piece": "bmh_ebony_high_seat",
 							"height": 1.8
+						}
+					]
+				},
+				"marble": {
+					"pieces": [
+						{
+							"piece": "bmh_marble_throne",
+							"height": 2.2
+						}
+					]
+				},
+				"iron": {
+					"pieces": [
+						{
+							"piece": "way_iron_throne",
+							"height": 3.0
 						}
 					]
 				}
@@ -2589,10 +2782,10 @@
 				"brazier": {
 					"piece": "night_brazier",
 					"any": [
-						"night_brazier",
-						"arcane_lantern_hanging_a",
-						"arcane_lantern_hanging_b",
-						"arcane_lantern_hanging_c"
+						{"piece": "night_brazier", "state": ["whole", "worn", "out", "ruined", "broken"]},
+						{"piece": "arcane_lantern_hanging_a", "state": ["whole", "worn"]},
+						{"piece": "arcane_lantern_hanging_b", "state": ["whole", "worn"]},
+						{"piece": "arcane_lantern_hanging_c", "state": ["whole", "worn"]}
 					],
 					"width": 1.1,
 					"hang": 2.8,
@@ -2619,7 +2812,7 @@
 			}
 		},
 		"lamp": {
-			"on_top": {"_comment": "FIX.786: on another thing's top (a baked prop's `on`, MapProps.top_slot()): a lantern standing there, the hung ones' models at a hand's size, no arm, no hang.", "footprint": 0.2, "pieces": [{"piece": "arcane_lantern_hanging_a", "any": ["arcane_lantern_hanging_a", "arcane_lantern_hanging_b", "arcane_lantern_hanging_c", "arcane_lantern_hanging_d", "arcane_lantern_jar_hanging"], "height": 0.45}]},
+			"on_top": {"_comment": "FIX.786: on another thing's top (a baked prop's `on`, MapProps.top_slot()): a lantern standing there, the hung ones' models at a hand's size, no arm, no hang.", "footprint": 0.2, "pieces": [{"piece": "arcane_lantern_hanging_a", "any": [{"piece": "arcane_lantern_hanging_a", "state": ["whole", "worn"]}, {"piece": "arcane_lantern_hanging_b", "state": ["whole", "worn"]}, {"piece": "arcane_lantern_hanging_c", "state": ["whole", "worn"]}, {"piece": "arcane_lantern_hanging_d", "state": ["whole", "worn"]}, {"piece": "arcane_lantern_jar_hanging", "state": ["whole", "worn", "out", "ruined", "broken"]}], "height": 0.45}]},
 			"scatter_max": 4,
 			"arranged": {
 				"_comment": "FIX.119: several the words set along the walls stand as a set (MapProps.arrange_along()): `each` to a walled side, `most` in all; the set is one item of the room.",
@@ -2639,8 +2832,8 @@
 					"piece": "rustic_lamp_post",
 					"height": 2.9,
 					"any": [
-						"rustic_lamp_post",
-						"single_lantern_post"
+						{"piece": "rustic_lamp_post", "state": ["whole", "worn", "out", "ruined", "broken"]},
+						{"piece": "single_lantern_post", "state": ["whole", "worn"]}
 					]
 				}
 			],
@@ -2667,14 +2860,14 @@
 					{
 						"piece": "arcane_lantern_hanging_a",
 						"any": [
-							"arcane_lantern_hanging_a",
-							"arcane_lantern_hanging_b",
-							"arcane_lantern_hanging_c",
-							"arcane_lantern_hanging_d",
-							"arcane_lantern_hanging_e",
-							"arcane_lantern_hanging_f",
-							"arcane_lantern_hanging_g",
-							"arcane_lantern_jar_hanging"
+							{"piece": "arcane_lantern_hanging_a", "state": ["whole", "worn"]},
+							{"piece": "arcane_lantern_hanging_b", "state": ["whole", "worn"]},
+							{"piece": "arcane_lantern_hanging_c", "state": ["whole", "worn"]},
+							{"piece": "arcane_lantern_hanging_d", "state": ["whole", "worn"]},
+							{"piece": "arcane_lantern_hanging_e", "state": ["whole", "worn"]},
+							{"piece": "arcane_lantern_hanging_f", "state": ["whole", "worn"]},
+							{"piece": "arcane_lantern_hanging_g", "state": ["whole", "worn"]},
+							{"piece": "arcane_lantern_jar_hanging", "state": ["whole", "worn", "out", "ruined", "broken"]}
 						],
 						"height": 0.75,
 						"hang": 2.7,
@@ -2685,8 +2878,9 @@
 					"orcish": {
 						"piece": "dungeon_hanging_lantern_chain_a",
 						"any": [
-							"dungeon_hanging_lantern_chain_a",
-							"dungeon_hanging_lantern_chain_b"
+							{"piece": "dungeon_hanging_lantern_chain_a", "state": ["whole", "worn"]},
+							{"piece": "dungeon_hanging_lantern_chain_b", "state": ["whole", "worn"]},
+							{"piece": "dungeon_hook_chain_a", "state": ["out", "ruined", "broken"]}
 						],
 						"height": 1.1,
 						"hang": 3.0
@@ -2694,8 +2888,9 @@
 					"trollish": {
 						"piece": "dungeon_hanging_lantern_chain_a",
 						"any": [
-							"dungeon_hanging_lantern_chain_a",
-							"dungeon_hanging_lantern_chain_b"
+							{"piece": "dungeon_hanging_lantern_chain_a", "state": ["whole", "worn"]},
+							{"piece": "dungeon_hanging_lantern_chain_b", "state": ["whole", "worn"]},
+							{"piece": "dungeon_hook_chain_a", "state": ["out", "ruined", "broken"]}
 						],
 						"height": 1.1,
 						"hang": 3.0
@@ -2927,10 +3122,14 @@
 					]
 				},
 				"smelting": {
-					"_comment": "By hand (the Blue Mountains crafts quarter (FEAT.285, data/props/meshy_kits/bm-crafts-1130.json): model bmc_smelting_pot)",
+					"_comment": "By hand (the Blue Mountains crafts quarter (FEAT.285, data/props/meshy_kits/bm-crafts-1130.json): model bmc_smelting_pot). Its molten metal is painted on: a cold, broken or ruined one is the black iron cauldron over dead ash (orc_cauldron).",
 					"pieces": [
 						{
 							"piece": "bmc_smelting_pot",
+							"any": [
+								"bmc_smelting_pot",
+								{"piece": "orc_cauldron", "state": ["ruined", "broken", "out", "empty"]}
+							],
 							"height": 1.6
 						}
 					]
@@ -3005,6 +3204,20 @@
 						{
 							"piece": "m3_dwarven_forge",
 							"height": 2.05
+						}
+					]
+				},
+				"orcish": {
+					"_comment": "By hand (FEAT.776, data/props/meshy_kits/orcish-generated.json): in a room orcs built or hold, one forge of boulders with its bellows in place of the anvil and barrel; a cold or ruined one is the anvil on its stump, the forge's embers being painted on.",
+					"pieces": [
+						{
+							"piece": "orc_forge_bellows",
+							"any": [
+								{"piece": "orc_forge_bellows", "state": ["whole", "worn"]},
+								{"piece": "orc_anvil_stump", "state": ["broken", "ruined", "out", "empty"]}
+							],
+							"height": 1.7,
+							"height_of": {"orc_anvil_stump": 0.95}
 						}
 					]
 				}
@@ -3198,6 +3411,7 @@
 			"max": 1
 		},
 		"boat": {
+			"at_a_quay": "boat_afloat",
 			"place": "edge",
 			"footprint": 1.3,
 			"pieces": [
@@ -3218,6 +3432,19 @@
 					"width": 3.0,
 					"dy": -0.12,
 					"yaw": 1.5708
+				}
+			],
+			"max": 1
+		},
+		"merchant_vessel": {
+			"place": "water",
+			"footprint": 1.26,
+			"length": 6.5,
+			"pieces": [
+				{
+					"piece": "tharbad_merchant_vessel",
+					"height": 4.6871,
+					"dy": -0.48
 				}
 			],
 			"max": 1
@@ -3415,8 +3642,8 @@
 						"flower_yellow",
 						"towers_primrose_yellow",
 						"towers_primrose_yellow_small",
-						"m1121_wildflowers",
-						"m1121_clover"
+						"tevy_wildflower_patch",
+						"tevy_clover_patch"
 					],
 					"widest": 0.8
 				},
@@ -3428,7 +3655,7 @@
 					"any": [
 						"flower_purple",
 						"towers_primrose_purple",
-						"m1121_wildflowers"
+						"tevy_wildflower_patch"
 					],
 					"widest": 0.8
 				},
@@ -3440,8 +3667,8 @@
 					"any": [
 						"flower_red",
 						"towers_primrose_red",
-						"m1121_wildflowers",
-						"m1121_clover"
+						"tevy_wildflower_patch",
+						"tevy_clover_patch"
 					],
 					"widest": 0.8
 				}
@@ -3532,7 +3759,7 @@
 			}
 		},
 		"bush": {
-			"_comment": "Also the Meshy kit rustic-timber-stone's (seven leafy bushes) Also the Tevy free shrubs kit's (hazel, juniper, bilberry, heather) The second bilberry, juniper and hazel stand where the wild rose, the blackthorn and the hawthorn did (FIX.1544, the user, 2026-12-23), so every other place keeps its bush; good models for the three are FEAT.736",
+			"_comment": "FEAT.736 restores the three original species in their existing slots, preserving all other room selections.",
 			"on_land": true,
 			"scatter_max": 8,
 			"place": "edge",
@@ -3554,10 +3781,10 @@
 						"tevy_hazel_shrub",
 						"tevy_juniper_shrub",
 						"tevy_bilberry_bush",
-						"tevy_heather_clump",
-						"tevy_bilberry_bush",
-						"tevy_juniper_shrub",
-						"tevy_hazel_shrub"
+						"tevy_heather_carpet",
+						"wild_rose",
+						"blackthorn",
+						"hawthorn"
 					],
 					"widest": 1.6
 				}
@@ -3648,9 +3875,9 @@
 			}
 		},
 		"spring": {
-			"_comment": "FEAT.28: the water of the spring, a small rock-rimmed pool 1.3 across (Meshy kit props-from-images, item 1, the pool kind's model, set 0.12 into the ground), with the stones (smaller, beside it) and the two reed clumps as before; before, the spring was the stones and reeds with no water.",
+			"_comment": "FEAT.28: the water of the spring, a small rock-rimmed pool 1.3 across (Meshy kit props-from-images, item 1, the pool kind's model, set 0.12 into the ground), with the stones (smaller, beside it) and two sedge tufts; before, the spring was the stones and reeds with no water.",
 			"place": "edge",
-			"footprint": 1.2,
+			"footprint": 1.4,
 			"pieces": [
 				{
 					"piece": "img_pool_rock_rim",
@@ -3664,14 +3891,12 @@
 					"dz": -0.35
 				},
 				{
-					"piece": "reed",
-					"width": 0.8,
+					"piece": "tevy_sedge_tuft",
 					"dx": 0.8,
 					"dz": 0.4
 				},
 				{
-					"piece": "reed",
-					"width": 0.7,
+					"piece": "tevy_sedge_tuft",
 					"dx": -0.6,
 					"dz": 0.7
 				}
@@ -3818,6 +4043,7 @@
 		},
 		"ford": {
 			"place": "edge",
+			"landmark": true,
 			"footprint": 1.3,
 			"pieces": [
 				{
@@ -3859,6 +4085,10 @@
 		"cobweb": {
 			"scatter_max": 8,
 			"place": "corner",
+			"holds": true,
+			"hold_words": "webs?|cobwebs?",
+			"spans": true,
+			"between_trees": true,
 			"footprint": 1.0,
 			"max": 2,
 			"pieces": [
@@ -3872,6 +4102,8 @@
 			"scatter_max": 6,
 			"_comment": "Webbed cocoons (TODO 3.10), the cobweb's larder, built: three man-sized silk-wrapped bundles hanging on threads from a tangle of web 3.2 up; `ground` three lying on the floor, one burst; `eggs` a clump of egg-sacs in a web sheet and one hanging. In a corner, as the cobweb; where a dark wood's trunks take all four corners, in a gap between them (between_trees).",
 			"place": "corner",
+			"holds": true,
+			"hold_words": "cocoons?|egg sacs?|webs?",
 			"footprint": 0.6,
 			"between_trees": true,
 			"max": 2,
@@ -4957,6 +5189,17 @@
 			"place": "edge",
 			"footprint": 1.45,
 			"max": 1,
+			"off_stand": true,
+			"by_material": true,
+			"appearances": {
+				"timber": {
+					"_comment": "Rubble the reading calls timber (broken furniture, fallen beams, splintered planks): loose planks and a smashed wooden frame in place of the stones (FIX.1785).",
+					"pieces": [
+						{"piece": "decor_planks_pile", "width": 1.3, "dx": -0.25},
+						{"piece": "rustic_frame_broken", "width": 1.1, "dx": 0.45, "dz": 0.35}
+					]
+				}
+			},
 			"pieces": [
 				{
 					"piece": "ruins1219_rubble_heap",
@@ -5052,12 +5295,12 @@
 			"scatter_max": 8,
 			"_comment": "Reeds, cattails, bulrushes and sedge at the water's edge: tall reed clumps and a stand of bulrushes.",
 			"place": "edge",
-			"footprint": 0.9,
+			"footprint": 1.3,
 			"max": 2,
 			"pieces": [
-				{"piece": "reed", "width": 0.9},
-				{"piece": "reed", "width": 0.7, "dx": 0.5, "dz": 0.3},
-				{"piece": "reed", "width": 0.8, "dx": -0.45, "dz": 0.35},
+				{"piece": "tevy_cattail_clump_sparse"},
+				{"piece": "tevy_cattail_clump_sparse", "dx": 0.5, "dz": 0.3},
+				{"piece": "tevy_sedge_tuft", "dx": -0.45, "dz": 0.35},
 				{"procedural": "cattails", "dz": -0.35}
 			]
 		},
@@ -5536,7 +5779,7 @@
 			]
 		},
 		"candle_stand": {
-			"on_top": {"_comment": "FIX.786: on another thing's top: a candlestick at a table's size.", "footprint": 0.15, "pieces": [{"piece": "decor_candlestick_brass_tall", "any": ["decor_candlestick_brass_tall", "dungeon_candlestick_tall_a", "dungeon_candlestick_tall_b"], "height": 0.45}]},
+			"on_top": {"_comment": "FIX.786: on another thing's top: a candlestick at a table's size.", "footprint": 0.15, "pieces": [{"piece": "decor_candlestick_brass_tall", "any": [{"piece": "decor_candlestick_brass_tall", "state": ["whole", "worn", "out", "ruined", "broken"]}, {"piece": "dungeon_candlestick_tall_a", "state": ["whole", "worn"]}, {"piece": "dungeon_candlestick_tall_b", "state": ["whole", "worn"]}], "height": 0.45}]},
 			"scatter_max": 6,
 			"_comment": "A tall iron stand of lit candles, for a temple or a clerics' guild. Drawn by the Meshy kit alchemists-works (data/props/meshy_kits/alchemists-works.json): models from the The Alchemist's Works kit in place of the built shape Also the Meshy kit forgotten-temple's (the Forgotten Temple kit)",
 			"place": "wall",
@@ -5546,15 +5789,15 @@
 				{
 					"piece": "alchemy_candelabra_brass",
 					"any": [
-						"alchemy_candelabra_brass",
-						"dungeon_candlestick_tall_a",
-						"dungeon_candelabrum_three",
-						"dungeon_candlestick_tall_b",
-						"arcane_candelabra",
-						"temple_candelabra_double",
-						"temple_candelabra_triple",
-						"decor_candelabra_iron",
-						"decor_candlestick_brass_tall"
+						{"piece": "alchemy_candelabra_brass", "state": ["whole", "worn"]},
+						{"piece": "dungeon_candlestick_tall_a", "state": ["whole", "worn"]},
+						{"piece": "dungeon_candelabrum_three", "state": ["whole", "worn"]},
+						{"piece": "dungeon_candlestick_tall_b", "state": ["whole", "worn"]},
+						{"piece": "arcane_candelabra", "state": ["whole", "worn", "out", "ruined", "broken"]},
+						{"piece": "temple_candelabra_double", "state": ["whole", "worn"]},
+						{"piece": "temple_candelabra_triple", "state": ["whole", "worn"]},
+						{"piece": "decor_candelabra_iron", "state": ["whole", "worn", "out", "ruined", "broken"]},
+						{"piece": "decor_candlestick_brass_tall", "state": ["whole", "worn", "out", "ruined", "broken"]}
 					],
 					"height": 1.6
 				}
@@ -5619,7 +5862,7 @@
 		},
 		"corpse": {
 			"scatter_max": 8,
-			"_comment": "TODO Y.13, FEAT.270 follow-up (the user, 2026-11-15, \"Yes, please\"): a body, skeleton or carcass the room's words say lies there for good (a reading's corpse, corpses, body, bodies, skeleton, skeletons, remains, carcass; never a slain mob's corpse, which the room's contents carry and the item view draws; never gore). The look is chosen by the words, in one place, tools/props_bake.py corpse_look(): `skeleton` for a skeleton or the remains of a person, `body` for a corpse, a body, bodies, `carcass` for a carcass, carrion or a dead animal; words that fit several take one by a hash of the room key; the skeleton of an animal alone stays the `bones` kind (no animal skeleton model yet, docs/model-requests.md). A hand line may still name a look (`corpse:skeleton`). The item view's dark low shape remains only where the model does not load.",
+			"_comment": "TODO Y.13, FEAT.270 follow-up (the user, 2026-11-15, \"Yes, please\"): a body, skeleton or carcass the room's words say lies there for good (a reading's corpse, corpses, body, bodies, skeleton, skeletons, remains, carcass; never a slain mob's corpse, which the room's contents carry and the item view draws; never gore). The look is chosen by the words, in one place, tools/props_bake.py corpse_look(): `skeleton` for a skeleton or the remains of a person, `body` for a corpse, a body, bodies, `carcass` for a carcass, carrion, a dead animal or the corpses of animals; words that fit several take one by a hash of the room key; the skeleton of an animal alone stays the `bones` kind (no animal skeleton model yet, docs/model-requests.md). A hand line may still name a look (`corpse:skeleton`). The item view's dark low shape remains only where the model does not load.",
 			"place": "edge",
 			"footprint": 0.9,
 			"max": 1,
@@ -5664,9 +5907,9 @@
 			]
 		},
 		"pool": {
-			"_comment": "TODO Y.13: still water in a hollow of the floor or the ground, a pool or a small pond; `frozen` grey ice, `murky` stagnant brown-green. Not written in a room the map types water: that room is the water. FEAT.28 (the user, 2026-10-15: \"relatively ugly ... pool\"): several pieces in place of the built pool's three flat discs and six pebbles: still dark water in a ring of broken rock (Meshy kit props-from-images, item 1, from the item picture of the dark pool), 2.2 across and set 0.2 into the ground so that the water lies 0.2 to 0.35 above the floor and the rocks rise about half a metre round it; two clumps of reeds and a grass tuft on its rim, one bed of white water lilies 1 m across on the water (tevy_water_lily_pads), lifted to the water's surface inside the rocks. The built pool stands where the model does not load (`built`).",
+			"_comment": "TODO Y.13: still water in a hollow of the floor or the ground, a pool or a small pond; `frozen` grey ice, `murky` stagnant brown-green. Not written in a room the map types water: that room is the water. FEAT.28 (the user, 2026-10-15: \"relatively ugly ... pool\"): several pieces in place of the built pool's three flat discs and six pebbles: still dark water in a ring of broken rock (Meshy kit props-from-images, item 1, from the item picture of the dark pool), 2.2 across and set 0.2 into the ground so that the water lies 0.2 to 0.35 above the floor and the rocks rise about half a metre round it; two sedge tufts and a grass tuft on its rim, one bed of white water lilies 1 m across on the water (tevy_water_lily_pads), lifted to the water's surface inside the rocks. The built pool stands where the model does not load (`built`).",
 			"place": "quadrant",
-			"footprint": 1.4,
+			"footprint": 1.6,
 			"max": 1,
 			"appearances": {
 				"frozen": {
@@ -5690,14 +5933,12 @@
 					"built": "pool"
 				},
 				{
-					"piece": "reed",
-					"width": 0.8,
+					"piece": "tevy_sedge_tuft",
 					"dx": 1.05,
 					"dz": 0.45
 				},
 				{
-					"piece": "reed",
-					"width": 0.7,
+					"piece": "tevy_sedge_tuft",
 					"dx": -0.95,
 					"dz": 0.6
 				},
@@ -7597,7 +7838,7 @@
 			],
 			"indoor": true,
 			"description": "\\bchandeliers?\\b",
-			"not": "\\b(?:crystal|glass|silver|gold(?:en)?|mithril|gild\\w*|exotic|once hung|fallen|shattered|broken|smashed|burned|like a chandelier|no chandeliers?)\\b"
+			"not": "\\b(?:crystal|glass|silver|gold(?:en)?|mithril|gild\\w*|exotic|once hung|fallen|shattered|broken|smashed|burned|like a chandelier)\\b"
 		},
 		{
 			"id": "torch-desc",
@@ -8292,7 +8533,7 @@
 			"props": [
 				"stalagmites"
 			],
-			"contents": "\\b(?:stalagmites?|stalactites?|dripstone|flowstone)\\b",
+			"contents": "\\b(?:stalagmites?)\\b",
 			"terrain": [
 				"TUNNEL",
 				"CAVERN"
@@ -8304,7 +8545,7 @@
 			"props": [
 				"stalagmites"
 			],
-			"description": "\\b(?:stalagmites?|stalactites?|dripstone|flowstone)\\b",
+			"description": "\\b(?:stalagmites?)\\b",
 			"terrain": [
 				"TUNNEL",
 				"CAVERN"

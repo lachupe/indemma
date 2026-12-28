@@ -11,11 +11,12 @@ static func resolve(catalogue: MapCatalogue, overlay: MapOverlay, id: String, ve
 
 static func placed_ways(catalogue: MapCatalogue, overlay: MapOverlay, id: String, asked: Array[String] = [],
 		cache: Dictionary = {}, on: MapLayout = null) -> Dictionary:
+	var layout: MapLayout = on if on != null else catalogue.layout
 	if WayRules.records_apply(catalogue):
-		return WayRecords.ends(catalogue, id, asked)
+		return RoomAnchors.sized(layout, catalogue, id, WayRecords.ends(catalogue, id, asked))
 	var result: Dictionary = (WayRules.placed_ways(catalogue, overlay, id, asked, cache, on) as Dictionary).duplicate()
 	if FrontStairsRead.holds(catalogue, id):
 		result.merge(FrontStairsRead.ends(catalogue, id, asked), true)
 	WayHeights.into_rules(catalogue, id, result, func(far: String, direction: String) -> Dictionary:
 		return (WayRules.placed_ways(catalogue, overlay, far, [direction], cache, on) as Dictionary).get(direction, {}))
-	return result
+	return RoomAnchors.sized(layout, catalogue, id, result)

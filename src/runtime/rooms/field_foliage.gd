@@ -1,13 +1,22 @@
 extends RefCounted
 
+const BushSprays = preload("res://src/runtime/rooms/bush_sprays.gd")
+const LEAF_ATLAS: String = "res://assets/props/leaf-crowns/apple.png"
 const MATERIAL: String = "field_material"
 const SHARE: String = "field_share"
 const TUSSOCK_FILE: String = "Tussock.glb"
 const LARGE_TUFT_FILE: String = "Rustic_Grass_Tuft_Large.glb"
-const THICKET_FILE: String = "Thicket_Forest_Edge_Dense.glb"
-const THICKET_OPEN_FILE: String = "Thicket_Forest_Edge_Open.glb"
+const THICKET_FILE: String = BushSprays.THICKET_FILE
+const THICKET_OPEN_FILE: String = BushSprays.THICKET_OPEN_FILE
+const DARK_THICKET_FILE: String = BushSprays.DARK_THICKET_FILE
+const THORN_WALL_FILE: String = BushSprays.THORN_WALL_FILE
+const BRAMBLE_FILE: String = "Barrier_Bramble.glb"
+const UNDERGROWTH_FILE: String = "Barrier_Undergrowth.glb"
+const CANE_FILES: Array[String] = [BRAMBLE_FILE, UNDERGROWTH_FILE]
+const THICKET_FILES: Array[String] = [THICKET_FILE, THICKET_OPEN_FILE, DARK_THICKET_FILE, THORN_WALL_FILE]
+const DENSE_THICKET_FILES: Array[String] = BushSprays.DENSE_FILES
 const BUSH_FILES: Array[String] = ["Rustic_Bush_A.glb", "Rustic_Bush_B.glb", "Rustic_Bush_C.glb",
-	"Rustic_Bush_D.glb", "Rustic_Bush_E.glb", "Rustic_Bush_F.glb", "Rustic_Bush_Wide.glb", "Rustic_Bush_Double.glb"]
+	"Rustic_Bush_D.glb", "Rustic_Bush_E.glb", "Rustic_Bush_F.glb", "Rustic_Bush_Wide.glb", BushSprays.DOUBLE_FILE]
 
 const BUSH_MODEL: String = "meshy-rustic/Rustic_Bush_A.glb"
 const LEAF_COLOUR: Color = Color("719716")
@@ -30,6 +39,9 @@ const CORE_DARK: Color = Color(0.044, 0.044, 0.044)
 const CORE_MID: Color = Color(0.075, 0.075, 0.075)
 const CORE_LIGHT: Color = Color(0.107, 0.107, 0.107)
 const CORE_SIDES: int = 12
+const DENSE_NEAR: Vector3 = Vector3(267.0, 0.40, 0.64)
+const DENSE_MID: Vector3 = Vector3(120.0, 0.52, 0.60)
+const DENSE_FAR: Vector3 = Vector3(17.0, 0.66, 0.62)
 
 const SIDE_START: Array[float] = [0.28, 0.52, 0.76]
 const MAIN_ANCHORS_NEAR: Array[float] = [0.26, 0.40, 0.54, 0.68, 0.82, 0.95]
@@ -54,20 +66,22 @@ class Geometry:
 		return result
 
 static func levels(basename: String, source: Mesh, entry: Dictionary) -> Dictionary:
-	if basename != TUSSOCK_FILE and basename != LARGE_TUFT_FILE and basename != THICKET_FILE \
-		and basename != THICKET_OPEN_FILE and not basename in BUSH_FILES:
+	if source == null or not is_field_source(basename):
 		return {}
-	if source == null:
+	return levels_in(basename, source.get_aabb(), entry)
+
+static func levels_in(basename: String, frame: AABB, entry: Dictionary, seed_name: String = "") -> Dictionary:
+	if not is_field_source(basename):
 		return {}
-	var frame: AABB = source.get_aabb()
 	if frame.size.x <= 0.00001 or frame.size.y <= 0.00001 or frame.size.z <= 0.00001:
 		return {}
-	var seed: int = _seed_of(basename)
+	var seed: int = _seed_of(basename if seed_name.is_empty() else seed_name)
 	var material: StandardMaterial3D = entry[MATERIAL] as StandardMaterial3D if entry.has(MATERIAL) else material_of(entry)
 	var dry: bool = _dry(entry)
 	var leaf: Color = leaf_colour(entry)
-	var share: float = float(entry[SHARE]) if entry.has(SHARE) else bush_share()
+	var share: float = float(entry[SHARE]) if entry.has(SHARE) else bush_share(str(entry.get("path", "")))
 	var reduced: bool = bool(entry.get("reduced", false)) or bool(entry.get("light", false))
+	var cards: bool = material.has_meta(Palette.BUSH_CARDS)
 	var near: Array = []
 	var mid: Array = []
 	var far: Array = []
@@ -81,30 +95,53 @@ static func levels(basename: String, source: Mesh, entry: Dictionary) -> Diction
 			near = _fit(_grass(frame, seed, 7, 88, 3, 4, 2, 1.55, 0.030, dry, leaf, share), frame)
 		mid = _fit(_grass(frame, seed, 7, 26, 2, 2, 2, 3.24, 0.030, dry, leaf, share), frame)
 		far = _fit(_grass(frame, seed, 7, 18, 1, 2, 1, 6.85, 0.030, dry, leaf, share), frame)
-	elif basename == THICKET_FILE:
+	elif basename in DENSE_THICKET_FILES:
 		var core: Array = _crown_core(frame, seed)
-		if not reduced:
-			near = _fit(_with_core(_crown_wrap(core, frame, seed, 267, true, 0.40, 0.64, dry, leaf, share, 601), core), frame)
-		mid = _fit(_with_core(_crown_wrap(core, frame, seed, 120, false, 0.52, 0.60, dry, leaf, share, 709), core), frame)
-		far = _fit(_with_core(_crown_wrap(core, frame, seed, 17, false, 0.66, 0.62, dry, leaf, share, 811), core), frame)
+		if cards or not reduced:
+			near = _fit(_with_core(_dense_wrap(core, frame, seed, DENSE_NEAR, true, dry, leaf, share, 601), core), frame)
+		if not cards:
+			mid = _fit(_stood_in(_dense_wrap(core, frame, seed, DENSE_MID, false, dry, leaf, share, 709), core, DENSE_MID), frame)
+			far = _fit(_stood_in(_dense_wrap(core, frame, seed, DENSE_FAR, false, dry, leaf, share, 811), core, DENSE_FAR), frame)
+	elif basename in CANE_FILES:
+		var arch := basename == BRAMBLE_FILE
+		var canes := 8 if arch else 7
+		if cards or not reduced:
+			near = _fit(_brush(frame, seed, canes, false, 4 if arch else 3, 2, 255, 0.238, 0.61, 1.0, dry, leaf, share, true, 0.22, arch), frame)
+		if not cards:
+			mid = _fit(_brush(frame, seed, canes, false, 2, 1, 84, 0.45, 0.64, 1.3, dry, leaf, share, false, 0.45, arch), frame)
+			far = _fit(_brush(frame, seed, canes, false, 1, 0, 20, 0.79, 0.62, 1.7, dry, leaf, share, false, 0.79, arch), frame)
 	elif basename == THICKET_OPEN_FILE:
-		if not reduced:
+		if cards or not reduced:
 			near = _fit(_brush(frame, seed, 7, false, 3, 3, 240, 0.274, 0.64, 1.0, dry, leaf, share, true, 0.232), frame)
-		mid = _fit(_brush(frame, seed, 7, false, 2, 2, 78, 0.46, 0.60, 1.3, dry, leaf, share, false, 0.46), frame)
-		far = _fit(_brush(frame, seed, 7, false, 1, 0, 18, 0.85, 0.62, 1.7, dry, leaf, share, false, 0.85), frame)
+		if not cards:
+			mid = _fit(_brush(frame, seed, 7, false, 2, 2, 78, 0.46, 0.60, 1.3, dry, leaf, share, false, 0.46), frame)
+			far = _fit(_brush(frame, seed, 7, false, 1, 0, 18, 0.85, 0.62, 1.7, dry, leaf, share, false, 0.85), frame)
 	elif basename in BUSH_FILES:
-		var double_lobes: bool = basename == "Rustic_Bush_Double.glb"
+		var double_lobes: bool = basename == BushSprays.DOUBLE_FILE
 		var fans: int = 8 if double_lobes else 5
-		if not reduced:
+		if cards or not reduced:
 			near = _fit(_brush(frame, seed, fans, double_lobes, 2, 3, 290 if double_lobes else 300, 0.222, 0.60, 1.0, dry, leaf, share, true, 0.21), frame)
-		mid = _fit(_brush(frame, seed, fans, double_lobes, 2, 2, 86 if double_lobes else 90,
-			0.42 if double_lobes else 0.43, 0.66 if double_lobes else 0.63, 1.3, dry, leaf, share, false, 0.42 if double_lobes else 0.43), frame)
-		far = _fit(_brush(frame, seed, fans, double_lobes, 1, 0, 22 if double_lobes else 24,
-			0.79 if double_lobes else 0.78, 0.70 if double_lobes else 0.42, 1.7, dry, leaf, share, false, 0.79 if double_lobes else 0.78), frame)
+		if not cards:
+			mid = _fit(_brush(frame, seed, fans, double_lobes, 2, 2, 86 if double_lobes else 90,
+				0.42 if double_lobes else 0.43, 0.66 if double_lobes else 0.63, 1.3, dry, leaf, share, false, 0.42 if double_lobes else 0.43), frame)
+			far = _fit(_brush(frame, seed, fans, double_lobes, 1, 0, 22 if double_lobes else 24,
+				0.79 if double_lobes else 0.78, 0.70 if double_lobes else 0.42, 1.7, dry, leaf, share, false, 0.79 if double_lobes else 0.78), frame)
+	if cards:
+		var sprays := BushSprays.levels(basename, near, frame, dry)
+		near = [] if reduced else sprays["near"]
+		mid = sprays["mid"]
+		far = sprays["far"]
 	return {"near": near, "mid": mid, "far": far, "material": material, "height": frame.size.y}
 
-static func bush_share() -> float:
-	return PlantColours.share_at(BUSH_MODEL)
+static func bush_share(path: String = "") -> float:
+	var file := path.get_file()
+	return PlantColours.share_at(path if file in CANE_FILES or file == THORN_WALL_FILE else BUSH_MODEL)
+
+static func is_field_source(basename: String) -> bool:
+	return basename == TUSSOCK_FILE or basename == LARGE_TUFT_FILE or uses_sprays(basename)
+
+static func uses_sprays(basename: String) -> bool:
+	return basename in THICKET_FILES or basename in BUSH_FILES or basename in CANE_FILES
 
 static func _dry(entry: Dictionary) -> bool:
 	return entry.has("albedo")
@@ -114,17 +151,33 @@ static func leaf_colour(entry: Dictionary) -> Color:
 		var own: Color = Color(str(entry.get("albedo", "ffffff")))
 		var gain: float = float(entry.get("gain", 1.0))
 		return Color(own.r * gain, own.g * gain, own.b * gain, 1.0)
-	return TUSSOCK_COLOUR if str(entry.get("path", "")).get_file() == TUSSOCK_FILE else LEAF_COLOUR
+	var file := str(entry.get("path", "")).get_file()
+	match file:
+		DARK_THICKET_FILE: return Color("435238")
+		THORN_WALL_FILE: return Color("647f32")
+		BRAMBLE_FILE: return Color("75853b")
+		UNDERGROWTH_FILE: return Color("52723c")
+		TUSSOCK_FILE: return TUSSOCK_COLOUR
+	return LEAF_COLOUR
 
 static func material_of(entry: Dictionary) -> StandardMaterial3D:
 	var colour: Color = leaf_colour(entry)
-	var model: String = PlantColours.key_of(str(entry.get("path", "")))
+	var path: String = str(entry.get("path", ""))
+	var model: String = PlantColours.key_of(path)
 	var key: String = "field_leaves|%s|%s" % [model, colour.to_html()]
 	var held := MaterialLibrary.held(key) as StandardMaterial3D
 	if held != null:
 		return held
 	var made := MaterialLibrary.standard(colour, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.MATTE).duplicate() as StandardMaterial3D
 	made.resource_name = model
+	var file: String = path.get_file()
+	if uses_sprays(file):
+		var atlas: Texture2D = MaterialLibrary.texture(LEAF_ATLAS)
+		if atlas != null:
+			made = MaterialLibrary.bush_cutout(made, atlas)
+			made.set_meta(PlantColours.MODEL, model)
+			made.set_meta(Palette.CANOPY_CUTOUT, true)
+			made.set_meta(Palette.BUSH_CARDS, _dry(entry))
 	MaterialLibrary.hold(key, made)
 	return made
 
@@ -207,7 +260,7 @@ static func _grass(frame: AABB, seed: int, clusters: int, blades: int, segments:
 
 static func _brush(frame: AABB, seed: int, fan_count: int, double_lobes: bool, main_segments: int,
 		side_count: int, leaf_count: int, leaf_len_mul: float, leaf_width_mul: float, twig_width_mul: float,
-		dry: bool, leaf: Color, share: float, rounded: bool, inset_len_mul: float) -> Array:
+		dry: bool, leaf: Color, share: float, rounded: bool, inset_len_mul: float, arch: bool = false) -> Array:
 	var g: Geometry = Geometry.new()
 	var rx: float = frame.size.x * 0.5
 	var rz: float = frame.size.z * 0.5
@@ -239,6 +292,14 @@ static func _brush(frame: AABB, seed: int, fan_count: int, double_lobes: bool, m
 		var lateral_axis: Vector3 = Vector3(-out_h.z, 0.0, out_h.x)
 		var ctrl: Vector3 = root_point + Vector3(out_h.x * reach * 0.46, rise * 0.64, out_h.z * reach * 0.46)
 		ctrl += lateral_axis * (rr * 0.12 * (_unit(seed, f, 109) - 0.5))
+		if arch:
+			var lane := (float(f) + 0.5) / float(fan_count) * 2.0 - 1.0
+			root_point.x = cx + lane * rx
+			var reach_x := rx * (0.50 + 0.28 * _unit(seed, f, 107)) * (-1.0 if f % 2 == 1 else 1.0)
+			tip.x = root_point.x + reach_x
+			tip.y = base + rise * 0.44
+			ctrl.x = root_point.x + reach_x * 0.46
+			ctrl.y = base + rise * 1.55
 		var path: PackedVector3Array = PackedVector3Array()
 		for s: int in range(main_segments + 1):
 			path.append(_quad(root_point, ctrl, tip, float(s) / float(main_segments)))
@@ -290,8 +351,8 @@ static func _brush(frame: AABB, seed: int, fan_count: int, double_lobes: bool, m
 		var twig_root: float = h * 0.0095 * twig_width_mul * (0.85 + 0.30 * _unit(seed, f, 113))
 		var twig_tip: float = twig_root * 0.45
 		var root_tone: float = 0.86 + 0.28 * _unit(seed, f, 127)
-		var root_col: Color = _shade(_tone_on(TWIG_ROOT, leaf, share), root_tone)
-		var tip_col: Color = _shade(_tone_on(TWIG_TIP, leaf, share), root_tone)
+		var root_col: Color = _shade(_tone_on(Color(0.13, 0.048, 0.032) if arch else TWIG_ROOT, leaf, share), root_tone)
+		var tip_col: Color = _shade(_tone_on(Color(0.30, 0.093, 0.058) if arch else TWIG_TIP, leaf, share), root_tone)
 		_add_twig(g, path, twig_root, twig_tip, normal_bias, root_col, tip_col)
 		for k: int in range(side_count):
 			var key: int = f * 97 + k
@@ -672,6 +733,30 @@ static func _crown_wrap(core: Array, frame: AABB, seed: int, leaf_count: int, ro
 			_add_brush_diamond(g, root, straight_tip, width, fold, leaf_normal, shade_base,
 				leaf_root_col, leaf_mid_col, leaf_tip_col, asym, margin)
 	return g.arrays()
+
+static func _dense_wrap(core: Array, frame: AABB, seed: int, leaves: Vector3, rounded: bool,
+		dry: bool, leaf: Color, share: float, salt: int) -> Array:
+	return _crown_wrap(core, frame, seed, int(leaves.x), rounded, leaves.y, leaves.z, dry, leaf, share, salt)
+
+static func _cover(leaves: Vector3) -> float:
+	return leaves.x * leaves.y * leaves.y * leaves.z
+
+static func _stood_in(shell: Array, core: Array, leaves: Vector3) -> Array:
+	var missing: float = clampf(1.0 - _cover(leaves) / _cover(DENSE_NEAR), 0.0, 1.0)
+	var lift: float = lerpf(1.0, _mean_tone(shell) / _mean_tone(core), missing)
+	var lifted: PackedColorArray = PackedColorArray()
+	for colour: Color in (core[Mesh.ARRAY_COLOR] as PackedColorArray):
+		lifted.append(_encode(_shade(colour.srgb_to_linear(), lift)))
+	var standing: Array = core.duplicate()
+	standing[Mesh.ARRAY_COLOR] = lifted
+	return _with_core(shell, standing)
+
+static func _mean_tone(arrays: Array) -> float:
+	var total: float = 0.0
+	var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	for colour: Color in colours:
+		total += colour.srgb_to_linear().get_luminance()
+	return total / float(maxi(colours.size(), 1))
 
 static func _with_core(shell: Array, core: Array) -> Array:
 	var points: PackedVector3Array = shell[Mesh.ARRAY_VERTEX]

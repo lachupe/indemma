@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "base-of-an-enormous-yew-12098684",
  "space": "space:base-of-an-enormous-yew",
- "bundle_hash": "75a97de74c0f",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A single enormous ancient yew stands in the southern Chetwood between two forest paths; at its foot the ground is strewn with red arils under the open sky. A walker can climb the trunk straight up to its highest branches, where two vultures guard a nest and the view runs over the Chetwood, the Old East Road and the marshes to the east.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The ground is littered with bright"
+   "quote": "The ground is littered with bright",
+   "text_hash": "10a54e763ab8"
   },
   {
    "key": "mume:5091054",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "a breathtaking vista extends in"
+   "quote": "a breathtaking vista extends in",
+   "text_hash": "935e9fe34a28"
   }
  ],
  "ways": [

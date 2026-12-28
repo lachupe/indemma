@@ -13,17 +13,29 @@ func run() -> void:
 		await process_frame
 
 	var cycles: KeyCycles = hud.bindings.cycles
-	check(cycles.lists.get("view") == PackedStringArray(["world", "log", "transcript"]), "the view list holds the three views: %s" % [cycles.lists.get("view")])
-	check(cycles.current_of("view") == "world" and not console.expanded, "the world to begin with")
+	check(cycles.lists.get("view") == PackedStringArray(["log", "transcript"]), "the view list holds the two views: %s" % [cycles.lists.get("view")])
+	check(cycles.current_of("view") == "log" and not console.expanded and not hud.full_transcript, "the Log to begin with, the switch off")
 
 	check(cycles.press("view", [KEY_CTRL], KEY_T).is_empty() and cycles.press("view", [KEY_CTRL], KEY_T).is_empty(), "Ctrl held, T twice")
 	var ran: Array[String] = cycles.release(KEY_CTRL)
-	check(ran == ["#mode transcript"], "Ctrl held and T tapped twice steps world -> log -> transcript: %s" % [ran])
+	check(ran.is_empty(), "Ctrl held and T tapped twice comes round to the Log, no third view: %s" % [ran])
+	for tap: int in range(3):
+		cycles.press("view", [KEY_CTRL], KEY_T)
+	ran = cycles.release(KEY_CTRL)
+	check(ran == ["#mode transcript"], "three taps end on the transcript: %s" % [ran])
 
 	hud.quick.put("bash", "bash")
 	hud.set_view_mode("transcript")
 	for frame: int in range(3):
 		await process_frame
+	check(console.expanded and not hud.transcript_covers_screen() and not root.disable_3d and not hud.transcript_ground.visible
+		and not hud.transcript_chip.visible and hud.info.visible and hud.messages.visible and hud.log_layer.layer == hud.base.layer,
+		"with the switch off the transcript is the opened-up reader over the world")
+	check(hud.skill_buttons.visible and hud.quick.visible, "and the slots and the quick actions stay")
+	hud.set_full_transcript(true)
+	for frame: int in range(3):
+		await process_frame
+	check(hud.transcript_covers_screen() and root.disable_3d, "the switch covers the screen at once while the transcript is open")
 	for size: Vector2 in SIZES:
 		hud.layout(size)
 		var text: Rect2 = console.get_rect()
@@ -49,31 +61,50 @@ func run() -> void:
 	hud.ensure_popup_layer()
 	check(hud.popup_layer.layer > hud.top.layer, "Settings and the dialogs open over everything")
 	check(hud.transcript_chip.visible and hud.transcript_chip.text.contains("Ctrl+L"), "the chip shows the way back: %s" % hud.transcript_chip.text)
-	check(hud.settings()["view"] == "transcript", "the chosen view is kept")
+	check(hud.settings()["shown_view"] == "transcript" and hud.settings()["transcript_full"] == true and not hud.settings().has("view"),
+		"the chosen view and the switch are kept, under the new keys alone")
 
-	hud.set_view_mode("world", false)
+	hud.set_full_transcript(false)
 	for frame: int in range(2):
 		await process_frame
-	check(hud.settings()["view"] == "transcript", "a view switched automatically is not saved")
+	check(hud.view_mode == "transcript" and console.expanded and not hud.transcript_covers_screen() and not root.disable_3d
+		and not hud.transcript_ground.visible, "the switch off puts the open transcript back over the world at once")
+	hud.set_full_transcript(true)
+
+	hud.set_view_mode("log", false)
+	for frame: int in range(2):
+		await process_frame
+	check(hud.settings()["shown_view"] == "transcript", "a view switched automatically is not saved")
 	check(not root.disable_3d and not console.expanded and hud.info.visible and not hud.transcript_ground.visible
-		and hud.messages.visible and hud.log_layer.layer == hud.base.layer, "back in the world: drawn again, the log at rest, the room panel back")
+		and hud.messages.visible and hud.log_layer.layer == hud.base.layer, "back on the Log: the world drawn again, the room panel back")
 	check(hud.skill_buttons.visible and hud.quick.visible, "the slots and the quick actions are back")
 
-	hud.set_view_mode("log")
+	hud.set_view_mode("transcript")
 	await process_frame
 	console.set_expanded(false)
 	await process_frame
-	check(hud.view_mode == "world", "the log's own button puts it down: the view follows")
-	check(not hud.set_view_mode("sky").is_empty() and hud.view_mode == "world", "an unknown view is refused")
+	check(hud.view_mode == "log" and not root.disable_3d, "the log's own button puts it down: the view follows")
+	for refused: String in ["world", "sky"]:
+		check(not hud.set_view_mode(refused).is_empty() and hud.view_mode == "log", "an unknown view is refused: %s" % refused)
 
 	var again := Hud.new()
 	root.add_child(again)
 	var second := ConsolePanel.new()
 	again.attach(second, [] as Array[Control])
-	again.restore_settings({"view": "transcript"})
-	await process_frame
-	check(again.view_mode == "transcript" and second.expanded, "after a restart the view the player left is back")
-	again.set_view_mode("world")
+	for row: Array in [[{"view": "world"}, "log", false], [{"view": "log"}, "transcript", false], [{"view": "transcript"}, "transcript", true],
+			[{}, "log", false], [{"shown_view": "log", "transcript_full": true}, "log", true],
+			[{"shown_view": "transcript", "transcript_full": false}, "transcript", false]]:
+		again.restore_settings(row[0])
+		await process_frame
+		check(again.view_mode == row[1] and again.full_transcript == row[2] and second.expanded == (row[1] == "transcript")
+			and again.transcript_covers_screen() == (row[1] == "transcript" and row[2]),
+			"kept %s comes back: %s, full %s" % [row[0], again.view_mode, again.full_transcript])
+		var saved := again.settings()
+		check(saved["shown_view"] == row[1] and saved["transcript_full"] == row[2] and not saved.has("view"), "and is saved anew: %s" % [row[0]])
+		again.restore_settings({})
+		again.restore_settings(saved)
+		check(again.view_mode == row[1] and again.full_transcript == row[2], "the saved settings read back the same: %s" % [row[0]])
+	again.set_view_mode("log")
 	await process_frame
 	root.disable_3d = false
 	for node: Hud in [hud, again]:

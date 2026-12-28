@@ -21,6 +21,12 @@ class NamedWalls(unittest.TestCase):
             self.assertEqual(said["walls"], "living_wood", terrain)
             self.assertEqual(look.wall_look(said), "timber", terrain)
 
+    def test_timber_walls_the_words_call_logs_are_built_of_logs(self):
+        said = {"walls": "timber", "evidence": 'walls timber (stated) timber: "Recently felled logs line"; roof timber'}
+        self.assertEqual(look.wall_look(said), "logs")
+        boards = {"walls": "timber", "evidence": 'walls timber (stated) planks: "boards"; floor planks: "a log floor"'}
+        self.assertEqual(look.wall_look(boards), "timber")
+
     def test_walls_the_readings_name_are_never_overridden(self):
         read = {"walls": "dressed_stone", "how": {"walls": "stated"}}
         self.assertIs(look.named_walls(read, "Old Barn", "INDOORS"), read)

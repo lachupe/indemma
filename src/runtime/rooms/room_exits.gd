@@ -91,6 +91,15 @@ static func marker_label(text: String, point: Vector3, color: Color, parent: Nod
 	parent.add_child(label)
 	return label
 
+static func door_name_label(text: String, point: Vector3, color: Color, parent: Node3D, arrow: SteadyLabel) -> SteadyLabel:
+	var label := marker_label(text, point, color, parent) as SteadyLabel
+	if arrow != null:
+		label.yields = true
+		label.liftable = true
+		arrow.draw_over()
+		DrawReach.camera_end(arrow, 65.0)
+	return label
+
 const WAY_MARKER_COLOR: Color = Color("d0c9ae")
 
 const FIXED_ARROWS: Dictionary[String, String] = {"up": "↑", "down": "↓"}
@@ -136,6 +145,7 @@ static func build_way_out_label(view: MapRoomView, catalogue: MapCatalogue, dire
 	holder.name = WAY_OUT + direction
 	var arrow := view.find_child(WAY_ARROW + direction, true, false) as SteadyLabel
 	view.add_child(holder)
+	InsideOnly.face_exit(holder, catalogue, view.id, direction)
 	var at: Vector3 = point + Vector3.UP * WAY_OUT_LIFT if arrow == null else place_in(view, arrow)
 	var label: Label3D = way_marker(view, catalogue, far, at, holder, direction)
 	if arrow != null:
@@ -144,7 +154,6 @@ static func build_way_out_label(view: MapRoomView, catalogue: MapCatalogue, dire
 	(label as SteadyLabel).yields = true
 	(label as SteadyLabel).liftable = true
 	(label as SteadyLabel).draw_over()
-	label.outline_render_priority = 1
 	label.outline_size = WAY_OUT_OUTLINE
 	label.visible = false
 
@@ -162,6 +171,8 @@ static func name_at_mark(view: MapRoomView, direction: String) -> void:
 		(holder.get_child(0) as SteadyLabel).name_only()
 
 const EXIT_POINTS: StringName = &"exit_points"
+const ARROW_REACH: float = OneWayMark.LENGTH * 0.5 + OneWayMark.RIM_GROW * 1.8
+const EDGE_REACH: float = 1.1
 
 static func build_exit_marker(view: MapRoomView, catalogue: MapCatalogue, direction: String, point: Vector3) -> void:
 	var points: Dictionary = view.get_meta(EXIT_POINTS, {})
@@ -184,6 +195,8 @@ static func build_exit_marker(view: MapRoomView, catalogue: MapCatalogue, direct
 	marker.set_meta("signs", signs)
 	marker.set_meta("point", point)
 	view.add_child(marker)
+	InsideOnly.face_exit(marker, catalogue, view.id, direction)
+	InsideOnly.blind(marker, HouseDoor.mark_unseen_from(catalogue, view.id, direction), false)
 	var color: Color = mark_color(warning if warning in ["DEATH", "NOT MAPPED"] else manner)
 	var words: PackedStringArray = []
 	if warning == "DEATH":
@@ -226,7 +239,7 @@ static func build_exit_marker(view: MapRoomView, catalogue: MapCatalogue, direct
 	var center: Vector3 = point + Vector3.UP * 0.04
 	var turn: float = Vector3.FORWARD.signed_angle_to(normal, Vector3.UP)
 	if not arrow.is_empty():
-		var at: Vector3 = point - normal * (1.3 if edged else 0.0)
+		var at: Vector3 = held_back(view, side, point - normal * (1.3 if edged else 0.0), ARROW_REACH)
 		at.y = DrawnGround.in_room(view, Vector3(at.x, 0.0, at.z)) + 0.06
 		OneWayMark.stand(marks, arrow, at, normal)
 		if arrow == OneWayMark.LEAVE:
@@ -234,7 +247,7 @@ static func build_exit_marker(view: MapRoomView, catalogue: MapCatalogue, direct
 	if not edged:
 		return
 	var ink := MaterialLibrary.standard(mark_color(manner), Chamber.PLAIN_ROUGHNESS, MaterialLibrary.UNSHADED)
-	var edge_at: Vector3 = center - normal * 0.2 + normal * (0.75 if manner.begins_with("climb") else 0.0)
+	var edge_at: Vector3 = held_back(view, side, center, EDGE_REACH) - normal * 0.2 + normal * (0.75 if manner.begins_with("climb") else 0.0)
 	edge_at.y = DrawnGround.in_room(view, Vector3(edge_at.x, 0.0, edge_at.z)) + 0.045
 	var downhill: float = -1.0 if way == "up" else 1.0
 	mark_piece(marks, shapes.box(Vector3(1.9, 0.035, 0.09)), edge_at, ink, turn)
@@ -275,7 +288,7 @@ static func sign_kinds(catalogue: MapCatalogue, id: String, direction: String, m
 		signs.append(SIGN_NO_FLEE)
 	if not onward:
 		return signs
-	if BakedRooms.exit_flag(catalogue, id, direction, "into_noride"):
+	if BakedRooms.exit_flag(catalogue, id, direction, "into_noride") and not HouseReach.in_house(catalogue, taken):
 		signs.append(SIGN_NO_RIDE)
 	if DiscoveryPolicy.of(catalogue).troll and str(catalogue.field(id, "sundeath", "")) != "SUNDEATH" \
 			and str(catalogue.field(taken, "sundeath", "")) == "SUNDEATH":
@@ -287,6 +300,36 @@ static func sign_kinds(catalogue: MapCatalogue, id: String, direction: String, m
 
 static func has_signs(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	return not sign_kinds(catalogue, id, direction).is_empty()
+
+const HOUSE_CLEAR: float = 0.3
+
+static func front_reach(layout: MapLayout, id: String, side: int) -> float:
+	var house: Dictionary = SpaceRead.house_front(layout, id, side)
+	if house.is_empty():
+		return INF
+	var towards: Vector3i = Grid.OFFSETS[side]
+	var at: Vector2 = house["at"]
+	var size: Vector2 = house["size"]
+	return at.x * towards.x + at.y * towards.y - (size.x if towards.x != 0 else size.y) * 0.5
+
+static func way_reach(catalogue: MapCatalogue, id: String, side: int, free: float) -> float:
+	if catalogue.layout == null:
+		return free
+	var near: float = front_reach(catalogue.layout, id, side) - HOUSE_CLEAR
+	if near >= free or near < -Grid.SIZE * 0.5 or HouseDoor.kept_from(catalogue, WayRecords.side_row(catalogue, id, Grid.SIDES[side]), id):
+		return free
+	return near
+
+static func before_house(view: MapRoomView, side: int, free: float) -> float:
+	var build: RoomBuild = view.room_build
+	if side < 0 or build == null or build.catalogue == null or not build.catalogue.room_table.has(view.id):
+		return free
+	return way_reach(build.catalogue, view.id, side, free)
+
+static func held_back(view: MapRoomView, side: int, at: Vector3, half_length: float) -> Vector3:
+	var normal: Vector3 = view.normals[side]
+	var far: float = at.dot(normal) + half_length
+	return at - normal * (far - before_house(view, side, far))
 
 const POST_HEIGHT: float = 1.4
 const SIGN_CLEAR: float = 0.63
@@ -306,7 +349,7 @@ static func stand_death_post(view: MapRoomView, marks: Node3D, direction: String
 		var aside: float = at.dot(along) + POST_ASIDE
 		if aside > half - POST_INSET:
 			aside = at.dot(along) - POST_ASIDE
-		at = normal * (half - POST_INSET) + along * aside
+		at = normal * before_house(view, side, half - POST_INSET) + along * aside
 		inward = -normal
 	else:
 		at.x += POST_FROM_MOUTH if at.x + POST_FROM_MOUTH <= half - POST_INSET else -POST_FROM_MOUTH
@@ -373,7 +416,7 @@ static func stand_signs(view: MapRoomView, marks: Node3D, direction: String, poi
 			var aside: float = line - SIGN_ASIDE - SIGN_SPACING * i
 			if aside < -(half - SIGN_INSET):
 				aside = line + POST_ASIDE + SIGN_SPACING * (i + 1)
-			at = normal * (half - SIGN_INSET) + along * aside
+			at = normal * before_house(view, side, half - SIGN_INSET) + along * aside
 			inward = -normal
 		else:
 			var dx: float = -(POST_FROM_MOUTH + SIGN_SPACING * i)
@@ -417,7 +460,9 @@ static func in_piece(catalogue: MapCatalogue, id: String, direction: String) -> 
 	return not str(portal.get("in_piece", "")).is_empty() and str(catalogue.layout.space_of(id)) != str(portal.get("space", ""))
 
 static func hidden_hatch(view: MapRoomView, catalogue: MapCatalogue, direction: String) -> bool:
-	if catalogue == null or not DiscoveryPolicy.of(catalogue).way_unknown(catalogue, view.id, direction):
+	if catalogue == null:
+		return true
+	if not DiscoveryPolicy.of(catalogue).way_unknown(catalogue, view.id, direction):
 		return false
 	var owner: BakedEdges = BakedEdges.of(catalogue)
 	return owner == null or not owner.described(view.id, direction)
@@ -425,9 +470,13 @@ static func hidden_hatch(view: MapRoomView, catalogue: MapCatalogue, direction: 
 static func hidden_down(view: MapRoomView, catalogue: MapCatalogue, entry: Dictionary, direction: String) -> bool:
 	return direction == "down" and "DOOR" in entry.get("flags", []) and hidden_hatch(view, catalogue, direction)
 
+static func leaf_replaces_hatch(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	return direction == "up" and WayRecords.stood(catalogue, id, direction)
+
 static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entry: Dictionary, direction: String, found_lid: Dictionary = {}) -> void:
 	var anchor: Dictionary = view.anchors.get("exit:" + direction, {})
 	if not "DOOR" in entry.get("flags", []) or WayShape.arrow_only(anchor): return
+	if leaf_replaces_hatch(catalogue, view.id, direction): return
 	if direction == "up" and catalogue != null and catalogue.layout.is_bridge(KnownWays.far_end(catalogue, view.id, "up", DiscoveryPolicy.of(catalogue))): return
 	var hidden: bool = found_lid.is_empty() and hidden_hatch(view, catalogue, direction)
 	if hidden and direction != "down": return
@@ -438,15 +487,16 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 	var hatch := Node3D.new()
 	hatch.name = HATCH + direction
 	view.add_child(hatch)
+	InsideOnly.face_exit(hatch, catalogue, view.id, direction)
 	if border:
 		var text: String = KnownExits.label(catalogue, view.id, direction) if direction == "up" else ""
 		if not text.is_empty():
 			var top: Vector3 = WayShape.in_room(direction, anchor, WayShape.mouth(anchor)) \
 				+ Vector3.UP * (maxf(float(anchor.get("rise", 0.0)), 0.0) + 0.9)
-			marker_label(text, top, Color("aad6d5") if DiscoveryPolicy.secret_of(catalogue, view.id, direction) else Color("d0c9ae"), hatch)
+			marker_label(text, top, Color("aad6d5") if KnownWays.secret_of(catalogue, view.id, direction) else Color("d0c9ae"), hatch)
 		return
 	if anchor.has("ground_way"):
-		hatch.transform = RoomGroundFrame.ground_node(view).transform * Transform3D(Basis(Vector3.UP, WayShape.exit_turn(direction, anchor)), WayShape.point(anchor))
+		hatch.transform = RoomGroundFrame.ground_node(view).transform * Transform3D(WayShape.turned(direction, anchor), WayShape.point(anchor))
 	else:
 		var well: Node3D = view.stair_frames[direction].get_parent() as Node3D
 		hatch.transform = RoomGroundFrame.ground_node(view).transform * well.transform
@@ -459,7 +509,7 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 		hang_when_found(view, catalogue, hatch, entry, direction)
 		return
 	var on_land: bool = WayModel.is_way(view, direction)
-	var secret: bool = DiscoveryPolicy.secret_of(catalogue, view.id, direction)
+	var secret: bool = KnownWays.secret_of(catalogue, view.id, direction)
 	var material: StandardMaterial3D = view.trim
 	var center: Vector3 = place["center"]
 	var opening: Vector2 = place["size"]
@@ -470,7 +520,8 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 	if not hang_lid(view, hatch, door_lid, direction, center, opening) and WayMouth.stand_in_lid(anchor):
 		for edge: float in ([] if seamless else [-1.0, 1.0]):
 			view.box(hatch, center + Vector3.RIGHT * edge * (opening.x / 2.0 + 0.07), Vector3(0.14, 0.16, opening.y), material)
-		var leaf := view.box(hatch, Vector3.ZERO, lid_size("", opening), lid_material(view, catalogue, door_lid, direction, seamless, not found_lid.is_empty()))
+		var stony: Material = stone_lid(view, catalogue, door_lid, direction, seamless, not found_lid.is_empty())
+		var leaf: MeshInstance3D = PlankLid.leaf(view, hatch, opening) if stony == null else view.box(hatch, Vector3.ZERO, lid_size("", opening), stony)
 		leaf.name = "DoorLeaf"
 		WayLid.hang_leaf(view, leaf, Transform3D.IDENTITY, Vector3.FORWARD, center + Vector3(opening.x / 2.0, 0.08, 0.0), Vector3.ONE,
 			Transform3D(Basis(), Vector3(-opening.x / 2.0, 0.05, 0.0)), HATCH_SWING)
@@ -480,7 +531,8 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 		WayLid.slow_leaves([hatch])
 	var text: String = KnownExits.label(catalogue, view.id, direction)
 	if not text.is_empty():
-		marker_label(text, center + Vector3.UP * 0.6, Color("aad6d5") if secret else Color("d0c9ae"), hatch)
+		door_name_label(text, center + Vector3.UP * 0.6, Color("aad6d5") if secret else Color("d0c9ae"), hatch,
+			view.find_child(WAY_ARROW + direction, true, false) as SteadyLabel)
 
 static func lay_lid(view: MapRoomView, hatch: Node3D) -> void:
 	var box := AABB()
@@ -515,9 +567,9 @@ static func hang_when_found(view: MapRoomView, catalogue: MapCatalogue, hatch: N
 	watcher.lid = lid
 	hatch.add_child(watcher)
 
-static func lid_material(view: MapRoomView, catalogue: MapCatalogue, lid: Dictionary, direction: String, seamless: bool, found_now: bool = false) -> Material:
+static func stone_lid(view: MapRoomView, catalogue: MapCatalogue, lid: Dictionary, direction: String, seamless: bool, found_now: bool = false) -> Material:
 	var found: bool = bool(lid.get("secret", false)) and (found_now or (catalogue != null and not DiscoveryPolicy.of(catalogue).way_unknown(catalogue, view.id, direction)))
-	return view.stone[0] if lid_of_stone(lid, found, seamless) else view.make_material(Color("514334"))
+	return view.stone[0] if lid_of_stone(lid, found, seamless) else null
 
 static func lid_of_stone(lid: Dictionary, found: bool, seamless: bool) -> bool:
 	return seamless or str(WayLid.state_look(lid, found).get("material", "")) in STONE_LIDS

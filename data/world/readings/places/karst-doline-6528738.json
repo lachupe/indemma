@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "karst-doline-6528738",
  "space": "space:karst-doline",
- "bundle_hash": "7f1850988705",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A karst cave under the hills north of Bree, entered through a break in the ceiling of a narrow root-hung doline or down a limestone sinkhole further north. From the doline a smooth chute drops to a gurgling spring and a great stalactite dome with a grotto, a cesspool sump, a dry dead cave and a twin-column end round it; north through a rubble-choked passage and a gypsum-flowered tunnel a natural limestone stair climbs to a sloping tube, a bone-heaped dead end and a bear den that opens north into the sinkhole and up to the hilltop.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "a break in the ceiling provides an exit up."
+   "quote": "a break in the ceiling provides an exit up.",
+   "text_hash": "e6abd37e838d"
   },
   {
    "key": "mume:11928652",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "A long stalactite hangs from the ceiling"
+   "quote": "A long stalactite hangs from the ceiling",
+   "text_hash": "114a04b812e5"
   },
   {
    "key": "mume:12729619",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "The central space of this large cavern"
+   "quote": "The central space of this large cavern",
+   "text_hash": "6385e673bdcf"
   },
   {
    "key": "mume:9815897",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "This portion of the cave is of moderate"
+   "quote": "This portion of the cave is of moderate",
+   "text_hash": "e8e3bcdce8f1"
   },
   {
    "key": "mume:3858642",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "large amounts of ceiling straws and drapery loom"
+   "quote": "large amounts of ceiling straws and drapery loom",
+   "text_hash": "7711cb52c2c5"
   },
   {
    "key": "mume:2497801",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "formed here in a cavern sump"
+   "quote": "formed here in a cavern sump",
+   "text_hash": "1efbe5c9baa3"
   },
   {
    "key": "mume:9561561",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "The cavern passage continues to slope down"
+   "quote": "The cavern passage continues to slope down",
+   "text_hash": "845208b9f3ab"
   },
   {
    "key": "mume:306017",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "the deepest recess of the"
+   "quote": "the deepest recess of the",
+   "text_hash": "03a75bc038e1"
   },
   {
    "key": "mume:4273937",
@@ -87,7 +94,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "has formed along the walls of the cave"
+   "quote": "has formed along the walls of the cave",
+   "text_hash": "4afcba72d913"
   },
   {
    "key": "mume:15655187",
@@ -96,7 +104,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "sits in the centre of this cavern room"
+   "quote": "sits in the centre of this cavern room",
+   "text_hash": "54c2dfe605f1"
   },
   {
    "key": "mume:15983271",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "No trace of daylight ever reaches"
+   "quote": "No trace of daylight ever reaches",
+   "text_hash": "8bc0b3e314b1"
   },
   {
    "key": "mume:5658154",
@@ -114,7 +124,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "nestled next to the eastern cave wall."
+   "quote": "nestled next to the eastern cave wall.",
+   "text_hash": "8a8addbf9a9b"
   },
   {
    "key": "mume:12782168",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": 0,
    "basis": "context",
-   "quote": "terrain:CAVERN"
+   "quote": "terrain:CAVERN",
+   "text_hash": "d5b062378de8"
   },
   {
    "key": "mume:4261737",
@@ -132,7 +144,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the cave mouth above, precariously growing"
+   "quote": "the cave mouth above, precariously growing",
+   "text_hash": "602cf93e3ae6"
   }
  ],
  "ways": [

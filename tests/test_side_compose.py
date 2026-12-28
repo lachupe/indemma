@@ -5,10 +5,14 @@
 import random
 import types
 import unittest
+from unittest import mock
 from collections import Counter
 
 from bake.coarse_plan import coarse_bodies as cb
 from bake.coarse_plan import plan_world as pw
+from bake.edges.kit_face import PARAPET_LOW
+from bake.side_pieces.battlements import KERB_LOW
+from bake.inputs import side_words
 from bake.water import fall_cliff as fc
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_wall_openings
@@ -247,7 +251,7 @@ class Compose(unittest.TestCase):
         rooms = {"a": room(0, 0, text=text), "b": room(0, -1)}
         world, result = run(rooms, [opening("a", "south", "b", "north", way="door")])
         self.assertEqual(result["sides"]["a:south|b:north"]["enclosure"]["family"], "fence")     # a gate's enclosure reads the same words
-        self.assertEqual(pw.side_sentences("Fields lie to the east; a hedge runs north.", "east"), "fields lie to the east")
+        self.assertEqual(side_words.side_sentences("Fields lie to the east; a hedge runs north.", "east"), "fields lie to the east")
 
     def test_built_kinds_need_words(self):
         for terrain in ("FIELD", "HILLS", "FOREST", "ROAD", "MOUNTAINS"):
@@ -269,6 +273,21 @@ class Compose(unittest.TestCase):
         world, result = run(rooms, [closed("a", "east", "b", "west")])
         rec = result["sides"]["a:east|b:west"]
         self.assertTrue(sc.fits(rec["blocker"], sc.room_for(world, closed("a", "east", "b", "west")), 0.0, False))
+
+    def test_a_course_one_edge_names_is_not_laid_as_a_stretch_on_the_runs_other_edges(self):
+        """FIX.1371: a built kind only one edge's words name was a stretch of the whole run, so the natural edges beside it laid a wall."""
+        spread = 0
+        for x0 in range(0, 60, 3):
+            rooms = {"g%d" % x: room(x0 + x, 0, "HILLS") for x in range(8)}
+            rooms["g3"]["text"] = "A stone wall runs along the north side."
+            edges = [closed(r, "north") for r in rooms]
+            world, result = run(rooms, edges)
+            spread += sum(1 for r in result["runs"].values() for st in r["stretches"] if st["kind"] in sc.COURSES)
+            for e in edges:
+                weights, _ = sc.candidates(world, e, drop=0.0)
+                laid = {st["kind"] for st in result["sides"][e["key"]]["secondary"]}
+                self.assertEqual({k for k in laid if k in sc.COURSES and k not in weights}, set(), (x0, e["key"]))
+        self.assertGreater(spread, 0)
 
     def test_courses_main_kind_and_secondaries(self):
         rooms, edges = field_with_border(n=30)
@@ -310,6 +329,26 @@ class ModelBehindASide(unittest.TestCase):
         for case in ({"model": ""}, {"lawn_space": "space:other"}, {"step": 1}, {"ground": "FIELD"}):
             with self.subTest(case=case):
                 self.assertIn("entrance", self.lay(**case))
+
+
+class GatedHouse(unittest.TestCase):
+    def side(self, gated):
+        rooms = {"yard": room(0, 0), "in": room(0, -1, "INDOORS")}
+        portal = {"face": "a", "space": "space:h", "piece": "house", "look": "model", "by": "hand", "model": "res://x.glb"}
+        if gated:
+            portal["gated"] = True
+        edge = opening("yard", "south", "in", "north", way="portal", kind="drawn", closure_a={"kind": "fence"}, portal=portal)
+        return run(rooms, [edge])[1]["sides"][edge["key"]]
+
+    def test_a_gated_portals_fence_runs_both_ways_from_the_gate_to_the_corners(self):
+        run_ = self.side(True)["enclosure"]["run"]
+        self.assertGreater(run_["left"], 0.0)
+        self.assertGreater(run_["right"], 0.0)
+        self.assertTrue(run_["to_corner"])
+
+    def test_a_portal_with_a_model_and_no_gate_leaves_its_side_to_the_model(self):
+        run_ = self.side(False)["enclosure"]["run"]
+        self.assertEqual((run_["left"], run_["right"]), (0.0, 0.0))
 
 
 class OnFlat(unittest.TestCase):
@@ -518,6 +557,61 @@ class Stacked(unittest.TestCase):
         self.assertEqual(spaces.drawn_floors({"e": {"floor": 5.0}, "f": {"floor": 5.0}}, dug), {"e": 3.1, "f": 5.0})   # e: a cellar, dug under its land (FIX.716)
 
 
+class RoofRooms(unittest.TestCase):
+
+    def upper(self, built=True, text="", terrain="INDOORS", under=True, name=""):
+        rooms = {"low": room(0, 0, "INDOORS", floor=10.0), "top": room(0, 0, terrain, floor=10.0 + pw.DECK_APART + 0.5, text=text)}
+        if not under:
+            rooms["low"]["x"] = 5
+        rooms["top"].update(built=built, name=name)
+        edges = [closed("top", s) for s in ("north", "south", "west", "east")]
+        _, result = run(rooms, edges)
+        return [result["sides"][e["key"]] for e in edges]
+
+    def test_a_built_room_over_another_gets_the_buildings_low_edge(self):
+        for name, low in (("A Room", KERB_LOW), ("A Tower", PARAPET_LOW)):
+            for rec in self.upper(name=name):
+                self.assertEqual((rec["blocker"], rec["low"], rec["secondary"]), ("kit_wall", low, []), name)
+
+    def test_a_natural_room_over_another_keeps_its_banks(self):
+        self.assertTrue(all("blocker" in rec for rec in self.upper(built=False, terrain="UNDERWATER")))
+
+    def test_a_built_room_on_the_ground_is_closed_as_before(self):
+        self.assertTrue(all("blocker" in rec for rec in self.upper(under=False)))
+
+    def test_what_the_words_name_still_stands_on_a_roof(self):
+        recs = self.upper(text="A neat hedge grows to the north.")
+        self.assertEqual(recs[0].get("blocker"), "hedgerow")
+        self.assertEqual([rec.get("blocker") for rec in recs[1:]], ["kit_wall"] * 3)
+
+    def test_a_built_place_keeps_its_course_on_a_roof(self):
+        self.assertTrue(all(rec.get("blocker") in sc.BUILT for rec in self.upper(text="You are standing in a walled garden.")))
+
+    def test_a_course_dressed_with_grass_does_not_stand_on_an_upper_floor(self):
+        with mock.patch.object(sc, "PLACE_KINDS", {"fence": 1.0}):
+            upper = self.upper(text="You are standing in a muddy farmyard.")
+            ground = self.upper(text="You are standing in a muddy farmyard.", under=False)
+        self.assertEqual({rec.get("blocker") for rec in upper}, {"kit_wall"})
+        self.assertEqual({rec.get("blocker") for rec in ground}, {"fence"})
+
+    def test_what_is_seen_elsewhere_is_not_this_rooms_edge(self):
+        for text in ("Below you, the city lies quietly, with the ruined western part and the rebuilt eastern part.",
+                     "To the far south small fences surrounding cultivated fields can be spotted."):
+            self.assertEqual({rec.get("blocker") for rec in self.upper(text=text)}, {"kit_wall"}, text)
+
+    def test_what_runs_far_from_here_still_stands_here(self):
+        recs = self.upper(text="A hedge stretches far to the north.")
+        self.assertEqual(recs[0].get("blocker"), "hedgerow")
+
+    def test_a_place_takes_no_course_from_what_is_seen_elsewhere(self):
+        rooms = {"yard": room(0, 0, text="You are standing in a muddy farmyard. A ruined wall can be seen in the distance.")}
+        self.assertEqual(sc.place_courses(rooms)["yard"][1], "place")
+
+    def test_a_place_is_not_made_by_words_about_elsewhere(self):
+        self.assertFalse(sc.is_place({"text": "To the far south small fences surrounding cultivated fields can be spotted."}))
+        self.assertTrue(sc.is_place({"text": "A heap of bones lies in the far southwest corner and a fence surrounds you."}))
+
+
 class BuiltPlaces(unittest.TestCase):
     """A built place (a yard, court, garden its words put you in, or one they say something encloses) is closed by ONE built course on every side."""
 
@@ -616,6 +710,19 @@ class Entrances(unittest.TestCase):
         if neighbour["family"] != "fence":
             self.assertTrue(joined)
             self.assertGreater(joined[0]["units"], 0.0)
+
+    def test_a_rock_side_takes_no_built_join_but_a_green_or_flat_side_keeps_it(self):
+        """FIX.1371: a fence hung on a rock side at an opening's corner stands in the air; a bramble or shore side keeps the corner course so no gap opens."""
+        rooms = {"a": room(0, 0, "HILLS"), "b": room(1, 0, "HILLS"), "c": room(0, 1, "HILLS")}
+        edges = [dict(opening("a", "east", "b", "west", way="gate"), closure_a={"kind": "fence", "named": True}),
+                 closed("a", "north", "c", "south"), closed("b", "north")]
+        world, result = run(rooms, edges)
+        neighbour = result["sides"]["b:north|"]
+        for blocker, kept in (("cliff_face", False), ("boulder_field", False), ("ridge", False), ("steep_hillside", False), ("bramble", True), ("shore", True), ("forest_edge", True)):
+            self.assertEqual(sc.closes_corner(blocker), not kept, blocker)
+        taken = sc.small.join_kind(neighbour["blocker"], "fence", sc.JOIN_COURSES)
+        joined = [j for j in neighbour.get("joins", []) if j["opening"] == "a:east|b:west"]
+        self.assertEqual(bool(joined), not sc.closes_corner(neighbour["blocker"]) or taken not in sc.JOIN_COURSES or taken == "hedgerow")
 
     def test_a_secret_is_drawn_as_its_enclosure_with_a_leaf_secret(self):
         world, result = self.setup(way="door", discovery={"secret": True, "hidden": True})
@@ -865,6 +972,23 @@ class FieldRules(unittest.TestCase):
             weights, why = sc.candidates(world, edges[0], drop=0.0)
             mounds = {k for k in weights if sc.CATALOGUE[k][0] == "bank" and why.get(k) == "terrain"} if not sc.hill_edge(world, edges[0]) else set()
             self.assertEqual(mounds, set(), terrain)
+
+    def test_a_hollow_tree_asks_for_no_gully(self):
+        """FIX.546 (the user: "green shit as room separator"): "an enormous, hollow tree" is no hollow in the ground, so it lays no mound."""
+        for text in ("An enormous, hollow tree has fallen here.", "A dark hole opens up inside the hollow trunk.", "A rotting hollow-log lies here.",
+                     "Amid the debris lies a hollow, ebony log.", "The trunk is hollow.", "Nor has any trunk become hollow or disfigured.",
+                     "A fallen tree lies here, rotten and hollow inside.", "Weeds with hollow stems grow here.", "Thickets of long, hollow thorns cover the ground.",
+                     "A large trunk has rotted into hollow sections.", "A hollow oaken trunk rests here."):
+            rooms, edges = field_with_border("FIELD", text, 4)
+            world, _ = run(rooms, edges)
+            self.assertNotIn("gully", sc.candidates(world, edges[0], drop=0.0)[0], text)
+        for text in ("The trail has found its way into a small grassy hollow.", "Little hollows pockmark the moor to the north.", "A gully runs beside the tree.",
+                     "The old hollow road runs through the grass.", "A deep, hollow way has been carved here.", "The ground descends into a hollow, where some trees grow.",
+                     "The bottom of the hollow are brown forest soil.", "A strange hollow covered with bushes lies west.", "The trees surround a natural hollow.",
+                     "In the centre of the low green hollow stands a single white basin.", "At the bottom of the hollow the air is moist."):
+            rooms, edges = field_with_border("FIELD", text, 4)
+            world, _ = run(rooms, edges)
+            self.assertIn("gully", sc.candidates(world, edges[0], drop=0.0)[0], text)
 
     def test_no_mound_without_words_hand_or_step(self):
         """FIX.546 (the user, 2026-11-17, MAPEDIT.902: "The green crap on the ground ... REAL RED FLAG"; decided by Fable, 2026-11-17): no bank,

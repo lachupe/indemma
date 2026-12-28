@@ -9,6 +9,7 @@ from bake.layout_py import ground_choice, land_read, layout_land, rule_views
 from bake.layout_py.godot_values import Vector3
 from bake.layout_py import map_layout
 from bake.layout_py.map_layout import HORIZONTAL as SIDES
+from bake.shared import hand_values
 from bake.shared import vec32 as v32
 from bake.shared import vocab
 
@@ -33,11 +34,9 @@ def paces(catalogue, overlay):
     for rid, entry in rooms.items():
         if not isinstance(entry, dict) or "water_pace" not in entry or str(rid) not in catalogue.rooms:
             continue
-        value = entry["water_pace"]
-        if isinstance(value, dict):
-            value = value.get("pace")
-        if isinstance(value, (int, float)) and not isinstance(value, bool):
-            result[str(rid)] = min(max(float(value), 0.0), 4.0)
+        pace = hand_values.water_pace(entry["water_pace"])
+        if pace is not None:
+            result[str(rid)] = pace
     return result
 
 

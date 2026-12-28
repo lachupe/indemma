@@ -121,6 +121,9 @@ WHAT = {"Old_Mill": "an old Mannish watermill of stone and dark timber under a s
         "Elven_House": "a two-storey elven house of white stone and pale wood under steep grey slate with upswept gables, a dormer, ivy, a pointed double door under a porch"}
 
 
+WAY_IN = "the way in"
+
+
 def blender(script, *args):
     done = subprocess.run([BLENDER, "-b", "--factory-startup", "-P", os.path.join(HERE, "blender", script), "--", *args], capture_output=True, text=True, timeout=300)
     lines = [l for l in done.stdout.splitlines() if l.startswith(("house_normalise", "door_leaves", "TRIAL")) or "Error" in l]
@@ -178,10 +181,10 @@ def register(name, row, got):
     measured = gem_spec.measure(os.path.join(OUT, name + ".glb"))
     gem = {"size": measured["size"], "floor": 0.0, "sink": 0.0,
            "doors": [{"bearing": 90, "at": -door["at"], "width": door["width"], "height": door["height"], "sill": door["sill"], "size": size_class,
-                      "leaf": "double" if door["leaf"] == "from_wall_double" else "single", "name": "the way in"}],
+                      "leaf": "double" if door["leaf"] == "from_wall_double" else "single", "name": WAY_IN}],
            "measured": "2026-11-23, the front elevation (tools/house_models.py)",
            "leaves": {"source": "res://" + os.path.relpath(row["source"], ROOT) if os.path.isabs(row["source"]) else os.path.normpath(os.path.join("keep/meshy/houses-1123", row["source"])),
-                      "openings": {row["way"]: {"kind": door["leaf"], "nodes": got["nodes"]}}}}
+                      "openings": {WAY_IN: {"kind": door["leaf"], "nodes": got["nodes"]}}}}
     entry = {"path": "res://assets/props/meshy-houses/%s.glb" % name, "width": measured["size"][0], "depth": measured["size"][1], "height": measured["height"],
              "gem": gem, "centre": True, "kit": "houses-1123", "item": list(MODELS).index(name) + 1, "what": WHAT[name]}
     with open(PIECES, encoding="utf-8") as handle:

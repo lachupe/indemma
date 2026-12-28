@@ -1,0 +1,10 @@
+{
+ "_comment": "name, description, the bake reads it as a fall, a deathtrap with these words is undrawn: held on both sides (facts.json room.undrawn)",
+ "rows": [
+  ["Canyon", "En route to the ground far below, your mind leaves your body", true, true],
+  ["Fiery Pit", "You fall into the pit and burn to death in the lava", true, true],
+  ["", "", false, true],
+  ["Deadly Mud", "The mud has a deadly drag downwards", false, false],
+  ["A Lair", "", false, false]
+ ]
+}

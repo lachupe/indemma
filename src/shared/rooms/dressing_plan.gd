@@ -3,6 +3,7 @@ extends RefCounted
 
 const COLOUR_TOP: float = 2.0
 const OFF_AREA_DRAWS: int = 8
+const CROWN_SHARES: Array[float] = [0.0, 0.5, 0.8, 0.95]
 
 var rows: Array[DressingRows] = []
 var settled: Dictionary[String, Array] = {}
@@ -25,8 +26,8 @@ static func of(facts: DressingSite, groups: Dictionary[String, Array], colour_se
 	if dialled:
 		extras = plan.place_extras(groups, facts, ranked)
 	var own: Dictionary[String, Array] = groups.duplicate()
-	facts.keep_outs.apply(own, facts.light)
-	facts.keep_outs.apply(extras, facts.light)
+	facts.keep_outs.apply_standing(own, facts.light)
+	facts.keep_outs.apply_standing(extras, facts.light)
 	var tone_rng := RandomNumberGenerator.new()
 	tone_rng.seed = (facts.key + ":rock-tone").hash()
 	var tones: Array[Color] = TerrainPlacing.rock_tone(facts.terrain, tone_rng)
@@ -43,17 +44,26 @@ static func of(facts: DressingSite, groups: Dictionary[String, Array], colour_se
 		var base: int = (own.get(kind, []) as Array).size()
 		var raw: Array = (own.get(kind, []) as Array) + (extras.get(kind, []) as Array)
 		var placements: Array = raw
-		if not facts.relief.is_empty() or facts.land:
-			placements = settle(raw, facts.relief, kind, facts.edge, facts.relief_scale, facts.heights if facts.land else Callable(), facts.light)
-		plan.settled[kind] = placements.slice(0, base)
 		var rock: bool = NatureKit.is_rock(kind, facts.light)
+		var hidden: Dictionary[int, bool] = {}
+		if not facts.relief.is_empty() or facts.land:
+			var heights: Callable = facts.heights if facts.land else Callable()
+			placements = settle(raw, facts.relief, kind, facts.edge, facts.relief_scale, heights, facts.light)
+			if rock:
+				hidden = buried(placements, facts.relief, kind, facts.edge, facts.relief_scale, heights, facts.light)
+		var kept: Array[int] = facts.keep_outs.standing_under_roofs(kind, placements, facts.light)
+		var seen: Array[int] = kept.filter(func(i: int) -> bool: return not hidden.has(i))
+		var own_kept: int = seen.filter(func(i: int) -> bool: return i < base).size()
+		plan.settled[kind] = seen.slice(0, own_kept).map(func(i: int) -> Transform3D: return placements[i])
 		var out := DressingRows.new(kind)
-		out.own = base
-		for i: int in range(placements.size()):
+		out.own = own_kept
+		for i: int in kept:
 			var pose: Transform3D = placements[i]
 			var tint: Color = TerrainPlacing.weathered(own_rng if i < base else extra_rng)
 			if rock:
 				tint *= tones[0] if (tone_rng if i < base else extra_rng).randf() < 0.7 else tones[1]
+			if hidden.has(i):
+				continue
 			if i < base:
 				var own_class: int = DistanceDial.OFF
 				if dialled:
@@ -124,7 +134,7 @@ func place_extras(groups: Dictionary[String, Array], facts: DressingSite, ranked
 			var size: Vector3 = d[3]
 			if not TerrainPlacing.stands(area, facts.roads, facts.side, kind, point, size, foot, facts.light):
 				return PiecePlacer.AGAIN
-			var pose := Transform3D(Basis(Vector3.UP, float(d[4])).scaled(size), point)
+			var pose := Transform3D(Basis(Vector3.UP, float(d[4])).scaled(size), NatureKit.rooted(kind, point, size.y, facts.light))
 			if not placed.has(kind):
 				placed[kind] = []
 			(placed[kind] as Array).append(pose)
@@ -146,13 +156,7 @@ static func settle(placements: Array, relief: PackedFloat32Array, kind: String,
 		per = foot.size() + 1
 		points.append(at)
 		points.append_array(PackedVector3Array(foot))
-	var ground_at := PackedFloat64Array()
-	if heights.is_valid():
-		ground_at = heights.call(points)
-	else:
-		ground_at.resize(points.size())
-		for i: int in range(points.size()):
-			ground_at[i] = GroundHeight.room_ground_at(relief, edge, Vector2(points[i].x, points[i].z) * ground_scale)
+	var ground_at: PackedFloat64Array = grounds(points, relief, edge, ground_scale, heights)
 	var out: Array = []
 	for i: int in range(placements.size()):
 		var pose: Transform3D = placements[i]
@@ -162,6 +166,53 @@ static func settle(placements: Array, relief: PackedFloat32Array, kind: String,
 			lowest = minf(lowest, ground_at[i * per + k])
 		var sink: float = (ground - lowest) + (NatureKit.height_of(kind, light) * pose.basis.get_scale().y * 0.25 if stone else 0.0)
 		out.append(LandPoints.lay_pose(pose, ground, pose.origin.y - sink))
+	return out
+
+static func grounds(points: PackedVector3Array, relief: PackedFloat32Array, edge: PackedFloat32Array, ground_scale: float, heights: Callable) -> PackedFloat64Array:
+	if heights.is_valid():
+		return heights.call(points)
+	var out := PackedFloat64Array()
+	out.resize(points.size())
+	for i: int in range(points.size()):
+		out[i] = GroundHeight.room_ground_at(relief, edge, Vector2(points[i].x, points[i].z) * ground_scale)
+	return out
+
+# The stones wholly under the drawn ground: land casts no shadow, so one of these throws its own through the rock
+# (FIX.1352). A stone is judged by points over its crown, a half ellipsoid of the model's width, height and depth.
+static func buried(placements: Array, relief: PackedFloat32Array, kind: String, edge: PackedFloat32Array,
+		ground_scale: float, heights: Callable, light: bool) -> Dictionary[int, bool]:
+	var half := Vector2(NatureKit.width_of(kind, light), NatureKit.depth_of(kind, light)) * 0.5
+	var tall: float = NatureKit.height_of(kind, light)
+	var low: float = NatureKit.base_of(kind, light)
+	var middles := PackedVector3Array()
+	for pose: Transform3D in placements:
+		middles.append(Vector3(pose.origin.x, 0.0, pose.origin.z))
+	var middle_at: PackedFloat64Array = grounds(middles, relief, edge, ground_scale, heights)
+	var under: Array[int] = []
+	var crown := PackedVector3Array()
+	var points := PackedVector3Array()
+	for i: int in range(placements.size()):
+		var pose: Transform3D = placements[i]
+		if (pose * Vector3(0.0, low + tall, 0.0)).y > middle_at[i]:
+			continue
+		under.append(i)
+		for share: float in CROWN_SHARES:
+			var up: float = low + tall * sqrt(1.0 - share * share)
+			for way: Vector3 in FOOT_WAYS:
+				var at: Vector3 = pose * Vector3(way.x * half.x * share, up, way.z * half.y * share)
+				crown.append(at)
+				points.append(Vector3(at.x, 0.0, at.z))
+	var out: Dictionary[int, bool] = {}
+	if under.is_empty():
+		return out
+	var ground_at: PackedFloat64Array = grounds(points, relief, edge, ground_scale, heights)
+	var per: int = CROWN_SHARES.size() * FOOT_WAYS.size()
+	for n: int in range(under.size()):
+		var shows: bool = false
+		for k: int in range(n * per, (n + 1) * per):
+			shows = shows or crown[k].y > ground_at[k]
+		if not shows:
+			out[under[n]] = true
 	return out
 
 static func warm() -> float:

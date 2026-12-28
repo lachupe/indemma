@@ -1,6 +1,8 @@
 class_name RoomTone
 extends RefCounted
 
+const TOWN_GROUND: String = "TownGround"
+
 var id: String = ""
 var region: String = ""
 var tint := Color.WHITE
@@ -14,26 +16,43 @@ static func of_view(view: MapRoomView) -> RoomTone:
 	tone.saturation = view.kit_saturation
 	return tone
 
-static func of_room(catalogue: MapCatalogue, overlay: MapOverlay, id: String, patch: Dictionary) -> RoomTone:
+static func of_appearance(id: String, appearance: Array) -> RoomTone:
 	var tone := RoomTone.new()
-	var colours: Array = Palette.for_room(patch)
 	tone.id = id
-	tone.region = overlay.region_of(catalogue, id) if overlay != null else ""
-	tone.tint = colours[0]
-	tone.saturation = float(colours[1])
+	tone.region = appearance[DressingStore.Look.REGION]
+	tone.tint = appearance[DressingStore.Look.TINT]
+	tone.saturation = appearance[DressingStore.Look.SATURATION]
 	return tone
 
-static func kit_surface(mesh: Mesh, surface: int, kit_tint: Color, kit_saturation: float, region: String = "") -> ShaderMaterial:
+static func kit_surface(mesh: Mesh, surface: int, kit_tint: Color, kit_saturation: float, region: String = "", room_id: String = "") -> ShaderMaterial:
 	var own: bool = WallKits.own_colour(CaveKit.kit_of(mesh))
 	if not WallKits.stone_of(CaveKit.kit_of(mesh)).is_empty():
 		return MapRoomView.in_stone(mesh, surface, WallKits.tint_of(CaveKit.kit_of(mesh)) if own else kit_tint, 1.0 if own else kit_saturation)
 	if own:
-		return Palette.with_relief(Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, WallKits.tint_of(CaveKit.kit_of(mesh)), 1.0))
+		return WallSurfaces.dressed(Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, WallKits.tint_of(CaveKit.kit_of(mesh)), 1.0))
 	var source := mesh.surface_get_material(surface) as StandardMaterial3D
-	return Palette.shade(source, PlantColours.lean(source, kit_tint, RegionTint.of(region)), kit_saturation)
+	if source != null and source.resource_name == TOWN_GROUND:
+		return Palette.shade(source, Color.WHITE, 1.0)
+	return Palette.shade(source, PlantColours.lean(source, kit_tint, RegionTint.of(region, room_id)), kit_saturation)
+
+static func warm_drawn() -> Array[Dictionary]:
+	var drawn: Array[Dictionary] = []
+	for kit: String in WallKits.kits():
+		if WallKits.stone_of(kit).is_empty():
+			continue
+		for piece: String in TypedRead.dict(WallKits.row(kit), "files"):
+			var mesh: Mesh = CaveKit.mesh(piece, WallKits.base(kit), kit)
+			if mesh == null:
+				continue
+			var cut := MeshInstance3D.new()
+			cut.mesh = mesh
+			for surface: int in range(mesh.get_surface_count()):
+				cut.set_surface_override_material(surface, kit_surface(mesh, surface, Color.WHITE, 1.0))
+			drawn.append({"piece": cut})
+	return drawn
 
 func surface_material(mesh: Mesh, surface: int) -> ShaderMaterial:
-	return kit_surface(mesh, surface, tint, saturation, region)
+	return kit_surface(mesh, surface, tint, saturation, region, id)
 
 func material(mesh: Mesh) -> ShaderMaterial:
 	return surface_material(mesh, 0)

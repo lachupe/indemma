@@ -10,6 +10,19 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/mobs_smoke.gd
 
+class CountedDatabase extends MobDatabase:
+	var reads: int = 0
+
+	func read(file: String) -> Dictionary:
+		reads += 1
+		return super.read(file)
+
+	var reindexed: int = 0
+
+	func reindex() -> void:
+		reindexed += 1
+		super.reindex()
+
 var failed: bool = false
 
 func _initialize() -> void:
@@ -36,8 +49,110 @@ func write(path: String, data: Dictionary) -> void:
 	handle.store_string(JsonFile.text(data))
 	handle.close()
 
+func repeated_sightings() -> void:
+	var db := MobDatabase.new()
+	db.persist = false
+	var data: Dictionary = imported_file()
+	data["mobs"]["line:a willow sways gently here"]["sources"]["mobs.yml"][0]["description"] = "Long branches."
+	db.take_in(data)
+	var changes: Array[String] = []
+	db.changed.connect(func(key: String) -> void: changes.append(key))
+	db.room = "mume:123"
+	var mob: Dictionary = {"name": "a willow", "type": "npc", "desc": "A willow sways gently here.", "labels": ["w"]}
+	db.record_seen(7, mob)
+	var original: Dictionary = db.seen_of("willow")
+	var saved: Dictionary = db.own_entry("willow")
+	check(db.described("willow") and not db.described("unknown") and not db.described("dark wraith"), "only the imported line has a description")
+	db.record_seen(8, mob)
+	db.record_update(8, mob, PackedStringArray(["labels"]))
+	check(changes == ["willow"] and is_same(original, db.seen_of("willow")), "an unchanged sighting retains its record and emits nothing")
+	db.room = "mume:124"
+	db.record_seen(8, mob)
+	mob["name"] = "a crooked willow"
+	db.record_update(8, mob, PackedStringArray(["name"]))
+	check(changes == ["willow", "willow", "willow"] and db.described("crooked willow"), "a room and alias change both notify and still resolve the imported line")
+	check(original["rooms"] == ["mume:123"] and saved["sources"]["seen"][0]["names"] == ["a willow"], "earlier save data stays isolated")
+	check(db.seen_of("willow")["rooms"] == ["mume:123", "mume:124"], "both sightings stay in order")
+	db.record_examined("dark wraith", "look wraith", "wraith", "")
+	check(db.described("dark wraith"), "local examination counts even with an empty description")
+	var current: Dictionary = db.seen_of("willow")
+	var copy := current.duplicate(true)
+	var started: int = Time.get_ticks_usec()
+	var matches: int = 0
+	for iteration: int in 200:
+		var encoded: String = JSON.stringify(current)
+		JsonFile.parse_quiet(encoded)
+		if JSON.stringify(copy) == encoded and JSON.stringify(copy) == encoded:
+			matches += 1
+	var encoded_us: int = Time.get_ticks_usec() - started
+	started = Time.get_ticks_usec()
+	for iteration: int in 200:
+		if current == copy:
+			matches += 1
+	var compared_us: int = Time.get_ticks_usec() - started
+	check(matches == 400, "serialized and direct comparisons agree on repeated sightings")
+	print("200 sighting comparisons: JSON %d us, direct %d us" % [encoded_us, compared_us])
+	db.free()
+
+func shipped_models(path: String) -> void:
+	var db := CountedDatabase.new()
+	db.persist = false
+	db.local_path = path + ".own"
+	db.made_for = MadeFor.new()
+	root.add_child(db)
+	var base: Dictionary = imported_file()
+	base["mobs"]["dark wraith"]["model"] = {"archetype": "troll"}
+	write(path, base)
+	check(db.load_file(path), "read the shipped model")
+	var before: int = db.reads
+	db.unassign("dark wraith")
+	db.room = "mume:123"
+	db.record_seen(7, {"name": "a dark wraith", "type": "npc"})
+	db.record_seen(8, {"name": "a willow", "type": "npc"})
+	check(db.reads == before and not db.own_entry("willow").has("model"), "changed sightings need no disk reads or spurious model clears")
+	check(db.save_file() == OK and db.load_file(path), "reload a cleared shipped model")
+	var cleared: Dictionary = db.own_entry("dark wraith")
+	check(cleared.has("model") and cleared["model"] == null, "a local removal still overrides the shipped model")
+	write(path, imported_file())
+	check(db.load_file(path) and not db.own_entry("dark wraith").has("model"), "reload replaces the shipped model index")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(db.own_file()))
+	db.free()
+
+func save_takes_in_only_what_is_new() -> void:
+	var path: String = "user://mobs_smoke_news_%d.json" % OS.get_process_id()
+	write(path, imported_file())
+	var ours := CountedDatabase.new()
+	var theirs := CountedDatabase.new()
+	for db: CountedDatabase in [ours, theirs]:
+		db.persist = false
+		db.local_path = path.replace("_news_", "_news_own_")
+		check(db.load_file(path), "both clients read the database")
+	theirs.record_seen(1, {"id": 1, "name": "a small fox", "type": "npc"})
+	theirs.record_update(1, {"id": 1, "name": "an angry fox", "type": "npc"}, PackedStringArray(["name"]))
+	check(theirs.save_file() == OK, "the second client saves what it met")
+	ours.record_seen(2, {"id": 2, "name": "a magpie", "type": "npc"})
+	var before: int = ours.reindexed
+	check(ours.save_file() == OK, "and this one what it met")
+	check(ours.reindexed == before, "a finished save does not work out every name again: %d times" % (ours.reindexed - before))
+	check(ours.primary("angry fox") == "small fox" and ours.primary("magpie") == "magpie", "the second client's creature is found by both its names, and our own")
+	var names: Array[String] = ["small fox", "angry fox", "magpie"]
+	for key: String in ours.imported:
+		names.append(key)
+		for shown: String in ours.imported[key]["names"]:
+			names.append(MobDatabase.key_of(shown))
+	var filed: Array = names.map(ours.primary)
+	ours.reindex()
+	check(filed == names.map(ours.primary), "and the names are those a full pass gives")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ours.own_file()))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	ours.free()
+	theirs.free()
+
 func run() -> void:
+	repeated_sightings()
+	save_takes_in_only_what_is_new()
 	var path: String = "user://mobs_smoke_%d.json" % OS.get_process_id()
+	shipped_models(path)
 	write(path, imported_file())
 	var link := OfflineLink.new()
 	root.add_child(link)

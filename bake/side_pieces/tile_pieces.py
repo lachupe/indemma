@@ -19,7 +19,9 @@ KIND = "side_tile:rec"
 STEP = "side_tile"
 MAGIC = b"STP1"
 LAND_MARGIN = 10.0
-RECORD = side_pieces_file.NARROW
+RECORD = np.dtype([("mesh", "u1"), ("role", "u1"), ("x", "<u2"), ("y", "<u2"), ("z", "<i2"), ("yaw", "<u2"), ("w", "<u2"),
+                   ("h", "<u2"), ("rgb", "u1", 3), ("edge", "<u4"),
+                   ("variant", "u1")])
 FINE = np.dtype("<f2")
 ROLE_MASK = 0x7F
 CLOSES_BIT = 0x80
@@ -91,9 +93,9 @@ def encode(frame, storey, x, y, size, meshes, roles, edges, flags, rec, kits, la
     used_edges, edge_at = np.unique(rec["edge"], return_inverse=True)
     if len(used_meshes) > 256:
         raise ValueError("side tile %s|%d|%d|%d: %d meshes, a tile's own mesh number is a byte" % (frame, storey, x, y, len(used_meshes)))
-    own = np.array(rec, copy=True)
-    own["mesh"] = mesh_at
-    out = side_pieces_file.recast(own, RECORD)
+    out = np.zeros(len(rec), RECORD)
+    for name in RECORD.names or ():
+        out[name] = rec[name] if name != "mesh" else mesh_at
     out["role"] = role_at.astype(np.uint8) | (rec["role"] & CLOSES_BIT)
     out["edge"] = edge_at
     land_head, land_body = (None, b"") if land is None else land.part(x, y, size)
@@ -134,7 +136,7 @@ def pieces_of(data, land):
     start = side_pieces_file.split(raw)[1]
     count = len(rec)
     tiles = head.get("tiles", [])
-    blocks = _kit_blocks(bytes(raw[start + count * side_pieces_file.width(head):]), len(tiles))
+    blocks = _kit_blocks(bytes(raw[start + count * side_pieces_file.RECORD.itemsize:]), len(tiles))
     frames = list(head.get("frames", [""]))
     flags = np.asarray(head["side_index"]["flags"], np.uint8)
     size = float(head["tile"])

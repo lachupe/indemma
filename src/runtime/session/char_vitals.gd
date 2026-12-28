@@ -1,40 +1,28 @@
 class_name CharVitals
 extends Node
 
-# The character's own pools and progress, as MUME publishes them over GMCP and MMapper relays.
-#
-#     Char.Vitals      hp, maxhp, mana, maxmana, mp, maxmp, their *-string words, xp, tp, ...
-#     Char.StatusVars  level, next-level-xp, name, race, ...
-#     The wimpy (MMapper.Char.Stat, .Score, .Wimpy) is the CharSheet's: wimpy() and wimpy_serial() read it there.
-#     MMapper.Char.Level  level, xp, neededXp, tp, neededTp: MUME's reply to the request
-#                      `info MMXP %l %x %X %t %T` (CharLevelRequest sends it), which gives where
-#                      the next level begins (xp + neededXp, the exact floor once that level is
-#                      reached: level_start()) and the travel points, which gate levelling too.
-#
-# MUME sends only what changed, so each message is merged into what is already known. A pool
-# comes either as numbers or, when MUME's figure is inexact, as its prompt word as well --
-# "wounded", "hot", "tired" -- and the word is what the player's frame prints beside the figures
-# (UnitFrame). Where only numbers came,
-# the word is the one MUME's prompt would have used for them, from the same thresholds
-# MMapper's group panel estimates with (CGroupChar::setScore), so the band always speaks
-# MUME's language.
-
 signal vitals_changed
 signal status_changed
 
 const POOLS: PackedStringArray = ["hp", "mana", "mp"]
+const SCORE_FIGURES: PackedStringArray = ["hp", "maxhp", "mana", "maxmana", "mp", "maxmp"]
+const MOVES_OLD: String = "mp-old"
+const MOVES_KEEP_SECONDS: float = 60.0
 const XpFloorsScript = preload("res://src/runtime/profile/profile_xp_floors.gd")
 
 ## MUME's prompt words, best first, each with the lowest share of the pool it still describes.
 ## Moves are different below "steadfast": MUME words them by absolute points, not by share.
 const HP_WORDS: Array[Array] = [["healthy", 1.0], ["fine", 0.71], ["hurt", 0.46], ["wounded", 0.26],
 	["bad", 0.11], ["awful", 0.01], ["dying", 0.0]]
+const REFRESH_SECONDS: float = 10.0
 const MANA_WORDS: Array[Array] = [["full", 1.0], ["burning", 0.76], ["hot", 0.46], ["warm", 0.26],
 	["cold", 0.11], ["icy", 0.01], ["frozen", 0.0]]
 const MOVE_WORDS: Array[Array] = [["rested", 50.0], ["tired", 30.0], ["slow", 15.0], ["weak", 5.0],
 	["fainting", 1.0], ["exhausted", 0.0]]
 
 var vitals: Dictionary = {}
+var pool_updates: Dictionary[String, int] = {}
+var character_epoch: int = 0
 var status: Dictionary = {}
 var character: String = ""
 var _level: int = -1
@@ -74,10 +62,33 @@ var sheet: CharSheet = null:
 ## Whether this session has named the character (Char.Name, or Char.StatusVars' name): `character`
 ## outlives the session, and a floor is recalled or remembered only for the character now playing.
 var _named: bool = false
+var _room_id: float = -1.0
+var _pool_heard_at: Dictionary[String, float] = {}
+var _pool_source: Dictionary[String, String] = {}
+var _pool_time: Dictionary[String, String] = {}
+var _moves_heard_at: float = -1.0
+var default_clock := SessionClock.new()
+var clock: Callable = default_clock.seconds
 
 func listen(link: MumeLink) -> void:
 	PackageRouter.of(link).on_each([Protocol.CHAR_VITALS, Protocol.CHAR_STATUS_VARS,
-		Protocol.MMAPPER_CHAR_LEVEL, Protocol.CHAR_NAME], receive)
+		Protocol.MMAPPER_CHAR_LEVEL, Protocol.CHAR_NAME, Protocol.MMAPPER_CHAR_SCORE, Protocol.ROOM_INFO], receive)
+
+func now() -> float:
+	return float(clock.call())
+
+func _process(_delta: float) -> void:
+	FrameBudget.begin(&"session.char_vitals")
+	expire_stale_moves()
+	FrameBudget.end(&"session.char_vitals")
+
+
+func expire_stale_moves() -> void:
+	if _moves_heard_at < 0.0 or not count_is_stale(_moves_heard_at, now()):
+		return
+	_moves_heard_at = -1.0
+	if outdate(vitals):
+		vitals_changed.emit()
 
 func receive(package: String, payload: Variant) -> void:
 	if not payload is Dictionary:
@@ -86,6 +97,7 @@ func receive(package: String, payload: Variant) -> void:
 	match package:
 		Protocol.CHAR_VITALS:
 			vitals.merge(fields, true)
+			note_pools(fields, Protocol.CHAR_VITALS)
 			note_floor()
 			vitals_changed.emit()
 		Protocol.CHAR_STATUS_VARS:
@@ -105,12 +117,23 @@ func receive(package: String, payload: Variant) -> void:
 			character = str(status.get("name", character))
 			note_floor()
 			status_changed.emit()
+		Protocol.MMAPPER_CHAR_SCORE:
+			apply_counts(fields, "info" if fields.get("reply") == "info" else "score")
+		Protocol.ROOM_INFO:
+			var room: float = number(fields.get("id"), -1.0)
+			if room < 0.0:
+				return
+			var moved: bool = _room_id >= 0.0 and room != _room_id
+			_room_id = room
+			if moved:
+				advance_pool("mp")
+				if outdate(vitals):
+					vitals_changed.emit()
 		Protocol.MMAPPER_CHAR_LEVEL:
 			level_heard(fields)
 		Protocol.CHAR_NAME:
 			name_heard(str(fields.get("name", "")))
 			character = str(fields.get("name", character))
-			# A floor the profile remembers for this character may apply now.
 			note_floor()
 			status_changed.emit()
 
@@ -118,8 +141,8 @@ func name_heard(name: String) -> void:
 	if name.is_empty():
 		return
 	if _named and not character.is_empty() and name.to_lower() != character.to_lower():
-		vitals.erase("xp")
 		drop_character()
+		vitals_changed.emit()
 	_named = true
 
 ## MUME's reply to `info MMXP %l %x %X %t %T`, as MMapper.Char.Level: where the next level begins is
@@ -257,7 +280,80 @@ func hit_points() -> float:
 func max_hit_points() -> float:
 	return number(vitals.get("maxhp"), -1.0)
 
+func advance_pool(pool: String) -> void:
+	pool_updates[pool] = int(pool_updates.get(pool, 0)) + 1
+
+static func reconcile_pool(pools: Dictionary, fields: Dictionary, pool: String) -> void:
+	var label: String = pool + "-string"
+	var counted: bool = fields.has(pool) and number(fields[pool], -INF) != -INF
+	var worded: bool = fields.get(label) is String and not str(fields[label]).is_empty()
+	if counted and not worded:
+		pools.erase(label)
+	elif worded and not counted:
+		pools.erase(pool)
+	if pool == "mp" and (counted or worded):
+		pools.erase(MOVES_OLD)
+
+func note_pools(fields: Dictionary, source: String) -> void:
+	for pool: String in POOLS:
+		if not fields.has(pool) and not fields.has(pool + "-string"):
+			if fields.has("max" + pool):
+				advance_pool(pool)
+			continue
+		advance_pool(pool)
+		reconcile_pool(vitals, fields, pool)
+		_pool_source[pool] = source
+		_pool_time[pool] = Time.get_time_string_from_system()
+		if number(fields.get(pool), -INF) != -INF:
+			_pool_heard_at[pool] = now()
+		else:
+			_pool_heard_at.erase(pool)
+		if pool == "mp":
+			_moves_heard_at = _pool_heard_at.get(pool, -1.0)
+
+func needs_refresh(at: float) -> bool:
+	for pool: String in POOLS:
+		if pool == "mana" and (number(vitals.get("maxmana"), -1.0) == 0.0 or not _pool_source.has(pool)):
+			continue
+		if pool == "mp" and vitals.has(MOVES_OLD):
+			return true
+		if number(vitals.get("max" + pool), -1.0) <= 0.0 or at - float(_pool_heard_at.get(pool, -INF)) >= REFRESH_SECONDS:
+			return true
+	return false
+
+func apply_counts(fields: Dictionary, source: String) -> void:
+	var counts: Dictionary[String, Variant] = {}
+	for figure: String in SCORE_FIGURES:
+		var value: float = number(fields.get(figure), -INF)
+		if value == -INF or (figure.begins_with("max") and value < 0.0):
+			continue
+		counts[figure] = fields[figure]
+	if not counts.is_empty():
+		vitals.merge(counts, true)
+		note_pools(counts, source)
+		vitals_changed.emit()
+
+func apply_marked_vitals(fields: Dictionary, snapshot: Dictionary) -> void:
+	var accepted: Dictionary[String, Variant] = {}
+	for pool: String in POOLS:
+		var maximum: String = "max" + pool
+		if pool_updates.get(pool, 0) != snapshot.get(pool, 0):
+			continue
+		if number(fields.get(pool), -INF) == -INF or number(fields.get(maximum), -1.0) < 0.0:
+			continue
+		accepted[pool] = fields[pool]
+		accepted[maximum] = fields[maximum]
+	apply_counts(accepted, "marked info")
+
 func drop_character() -> void:
+	character_epoch += 1
+	pool_updates.clear()
+	_pool_heard_at.clear()
+	_pool_source.clear()
+	_pool_time.clear()
+	vitals.clear()
+	_room_id = -1.0
+	_moves_heard_at = -1.0
 	status.clear()
 	_level = -1
 	level_reply = {}
@@ -271,7 +367,6 @@ func drop_character() -> void:
 	_floor_level = -1
 
 func clear() -> void:
-	vitals.clear()
 	drop_character()
 	_named = false
 	vitals_changed.emit()
@@ -324,18 +419,29 @@ func note_floor() -> void:
 func level() -> int:
 	return _level
 
-## A pool's fill, 0..1, or -1 while MUME has said nothing about it.
-func fraction(pool: String) -> float:
-	var current: float = number(vitals.get(pool), -INF)
-	var maximum: float = number(vitals.get("max" + pool), -1.0)
-	if current > -INF and maximum > 0.0:
-		return clampf(current / maximum, 0.0, 1.0)
-	var said: String = str(vitals.get(pool + "-string", "")).to_lower()
-	if said.is_empty():
-		return -1.0
-	return share_of_word(pool, said, maximum)
+static func count_is_stale(heard_at: float, at: float) -> bool:
+	return at - heard_at >= MOVES_KEEP_SECONDS
 
-## MUME's word for a pool: its own where it sent one, otherwise its prompt's word for the figures.
+static func outdate(pools: Dictionary) -> bool:
+	if pools.has(MOVES_OLD) or not pools.has("mp"):
+		return false
+	pools[MOVES_OLD] = true
+	return true
+
+func fraction(pool: String) -> float:
+	return pool_fraction(vitals, pool)
+
+static func pool_fraction(pools: Dictionary, pool: String) -> float:
+	var current: float = number(pools.get(pool), -INF)
+	var maximum: float = number(pools.get("max" + pool), -1.0)
+	var said: String = str(pools.get(pool + "-string", "")).to_lower()
+	if current > -INF and maximum > 0.0:
+		if pool != "mp" or not pools.has(MOVES_OLD):
+			return clampf(current / maximum, 0.0, 1.0)
+		if said.is_empty():
+			said = word_for(pool, current, maximum)
+	return share_of_word(pool, said, maximum) if not said.is_empty() else -1.0
+
 func word(pool: String) -> String:
 	var said: String = str(vitals.get(pool + "-string", ""))
 	if not said.is_empty():
@@ -348,6 +454,8 @@ func word(pool: String) -> String:
 
 ## "94/120" where MUME has given the pool's current figure and its maximum, otherwise "".
 func figures(pool: String) -> String:
+	if pool == "mp" and vitals.has(MOVES_OLD):
+		return ""
 	var current: float = number(vitals.get(pool), -INF)
 	var maximum: float = number(vitals.get("max" + pool), -1.0)
 	if current == -INF or maximum <= 0.0:
@@ -359,19 +467,23 @@ func figures(pool: String) -> String:
 func estimated(pool: String) -> bool:
 	return figures(pool).is_empty() and fraction(pool) >= 0.0
 
-## "Hit points 94 / 120 · Hurt", with whatever of that is known.
 func describe(pool: String) -> String:
 	var title: String = {"hp": "Hit points", "mana": "Mana", "mp": "Moves"}[pool]
 	var current: float = number(vitals.get(pool), -INF)
 	var maximum: float = number(vitals.get("max" + pool), -1.0)
 	var parts: PackedStringArray = [title]
 	if current > -INF and maximum > 0.0:
-		parts.append("%d / %d" % [roundi(current), roundi(maximum)])
+		var counted: String = "%d / %d" % [roundi(current), roundi(maximum)]
+		if pool == "mp" and vitals.has(MOVES_OLD):
+			counted += " at the last count (%s)" % str(_pool_time.get(pool, "")).left(5)
+		parts.append(counted)
 	var said: String = word(pool)
 	if not said.is_empty():
 		parts.append(said)
 	if parts.size() == 1:
 		parts.append("not reported yet")
+	if _pool_source.has(pool):
+		parts.append("%s at %s" % [_pool_source[pool], _pool_time[pool]])
 	return " · ".join(parts)
 
 ## The experience still needed for the next level, or -1 when MUME has not said. MUME's
@@ -392,10 +504,13 @@ func xp_progress() -> float:
 	return clampf((xp - level_floor_xp) / span, 0.0, 1.0)
 
 func describe_xp() -> String:
+	var xp: float = number(vitals.get("xp"), -1.0)
 	var needed: float = xp_to_level()
 	var parts: PackedStringArray = []
 	if level() >= 0:
 		parts.append("Level %d" % level())
+	if xp >= 0.0:
+		parts.append("%s xp" % grouped(xp))
 	if needed >= 0.0:
 		parts.append("%s xp to the next level" % grouped(needed))
 	var progress: float = xp_progress()
@@ -412,6 +527,33 @@ func describe_xp() -> String:
 	if tp >= 0.0:
 		parts.append("%s tp" % grouped(tp))
 	return " · ".join(parts) if not parts.is_empty() else "Experience not reported yet"
+
+func tp_progress() -> float:
+	var tp: float = travel_points()
+	var needed: float = tp_to_level()
+	if tp < 0.0 or needed < 0.0:
+		return -1.0
+	var total: float = tp + needed
+	if total <= 0.0:
+		return 1.0
+	return clampf(tp / total, 0.0, 1.0)
+
+func describe_tp() -> String:
+	var tp: float = travel_points()
+	var needed: float = tp_to_level()
+	var parts: PackedStringArray = []
+	if level() >= 0:
+		parts.append("Level %d" % level())
+	if tp >= 0.0:
+		parts.append("%s tp" % grouped(tp))
+	if needed > 0.0:
+		parts.append("%s tp to the next level" % grouped(needed))
+	elif needed == 0.0:
+		parts.append("travel points enough for the next level")
+	var progress: float = tp_progress()
+	if progress >= 0.0:
+		parts.append("%d%%" % roundi(progress * 100.0))
+	return " · ".join(parts) if not parts.is_empty() else "Travel points not reported yet"
 
 ## The last MMapper.Char.Level, while it is about the level the character has now; empty otherwise
 ## (none came yet, or a level has been gained since, until the next reply).

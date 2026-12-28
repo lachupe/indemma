@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "stone-cottage-5810410",
  "space": "space:stone-cottage",
- "bundle_hash": "2df8d9d8e27c",
  "reader": "claude-opus-5-5, a cloud session, one pass a place",
  "read_on": "2026-10-08",
  "summary": "An old, long-abandoned stone cottage stands atop the bluffs, entered by a door in its southern wall, with windows looking down on the valley. Under a carpet a hidden trapdoor leads down small ladders to a cramped stone cellar; its narrow alcove to the north ends at a rock wall where a lever opens a hidden stone door east into a round armoury carved from the bedrock.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This cottage has been made out of stone."
+   "quote": "This cottage has been made out of stone.",
+   "text_hash": "21c757a1f761"
   },
   {
    "key": "mm:113779",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "low-hanging roof of this small cellar"
+   "quote": "low-hanging roof of this small cellar",
+   "text_hash": "c3b9c48c6448"
   },
   {
    "key": "mm:113780",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "stops at a grey rock wall"
+   "quote": "stops at a grey rock wall",
+   "text_hash": "c76ab03294d2"
   },
   {
    "key": "mm:113781",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "This round underground chamber"
+   "quote": "This round underground chamber",
+   "text_hash": "b5d6e0c18aae"
   }
  ],
  "ways": [

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "dirt-road-15234926",
  "space": "space:dirt-road",
- "bundle_hash": "018acf312f2a",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "The woodland village of Archet in the Chetwood: a dirt road from the hollow way in the west winds past a pond pasture and a cherry orchard to a cobblestone square with a crooked poplar, a wishing well, a barn and the Crooked Crocus tavern. Beyond, an abandoned orchard, hawthorn hedges and hay fields on rolling hills lead to a forest clearing where a trail goes on east; cultivated hills and a mushroom patch lie south.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "A well-worn dirt road winds through"
+   "quote": "A well-worn dirt road winds through",
+   "text_hash": "6e98b1d0156b"
   },
   {
    "key": "mume:9331498",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the reflection of the sky above"
+   "quote": "the reflection of the sky above",
+   "text_hash": "67599eb74605"
   },
   {
    "key": "mume:9115934",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "a meticulously crafted cobblestone street"
+   "quote": "a meticulously crafted cobblestone street",
+   "text_hash": "b7dcf0b07164"
   },
   {
    "key": "mume:828799",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "making for a sizeable orchard"
+   "quote": "making for a sizeable orchard",
+   "text_hash": "710632391c2d"
   },
   {
    "key": "mume:8378599",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "sits beneath a massive weeping willow"
+   "quote": "sits beneath a massive weeping willow",
+   "text_hash": "19d280d3dbd9"
   },
   {
    "key": "mume:5396986",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "hang from the rafters"
+   "quote": "hang from the rafters",
+   "text_hash": "48923389f339"
   },
   {
    "key": "mume:6610791",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "Neatly cultivated hills of fertile soil"
+   "quote": "Neatly cultivated hills of fertile soil",
+   "text_hash": "45e2ece4315e"
   },
   {
    "key": "mume:7447884",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Deep cart tracks scar the earth"
+   "quote": "Deep cart tracks scar the earth",
+   "text_hash": "eb71d9d75a8d"
   },
   {
    "key": "mume:7964456",
@@ -87,7 +94,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Lush, well-watered fields"
+   "quote": "Lush, well-watered fields",
+   "text_hash": "24bc8ff7d446"
   },
   {
    "key": "mume:15403720",
@@ -96,7 +104,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This small tavern provides libations"
+   "quote": "This small tavern provides libations",
+   "text_hash": "88c729a37742"
   },
   {
    "key": "mume:3654535",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "winds through an abandoned orchard"
+   "quote": "winds through an abandoned orchard",
+   "text_hash": "2e317882a4d0"
   },
   {
    "key": "mume:6847827",
@@ -114,7 +124,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "perched atop the rolling hills of Archet"
+   "quote": "perched atop the rolling hills of Archet",
+   "text_hash": "7e98f55943fd"
   },
   {
    "key": "mume:7280563",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "amongst the rolling hills of Archet"
+   "quote": "amongst the rolling hills of Archet",
+   "text_hash": "9d9b212c3e9f"
   },
   {
    "key": "mume:11373051",
@@ -132,7 +144,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "Hardly any sky can be seen overhead"
+   "quote": "Hardly any sky can be seen overhead",
+   "text_hash": "7a24601e6a75"
   }
  ],
  "ways": [],

@@ -326,7 +326,7 @@ func lid_cluster(key: String) -> Dictionary:
 ## and the Western Battlements stand over its armoury and its second floor, and seen from the tower's top a pitched lid
 ## over those stood up through them.
 func walked_over(key: String, cluster: Dictionary, level: int) -> bool:
-	if level >= window.horizon.level:
+	if level >= window.horizon.level or bears_walk(cluster):
 		return false
 	var layout: MapLayout = window.catalogue.layout
 	for cell: Variant in cluster["cells"]:
@@ -334,6 +334,10 @@ func walked_over(key: String, cluster: Dictionary, level: int) -> bool:
 			if not window.buildings.belongs(str(room), key):
 				return true
 	return false
+
+func bears_walk(cluster: Dictionary) -> bool:
+	var crowns := BuildingIndex.resolved(window.catalogue, "crowns")
+	return TypedRead.flag(TypedRead.dict(crowns, TypedRead.text(cluster, "anchor")), "walked")
 
 func covers_of(key: String) -> Array[bool]:
 	return BuildingIndex.covers(window.buildings.building(key), window.catalogue.layout, window.lids_seen())
@@ -354,22 +358,27 @@ func top_storey() -> int:
 	if window.view_regime() == ViewRegime.EYES and window.catalogue != null and window.catalogue.room_table.has(window.current) \
 			and StoreyRead.below_shown(window.catalogue.layout, window.catalogue.layout.frame_of(window.current)):
 		return maxi(window.horizon.level, StoreyRead.highest_storey(window.catalogue.layout, window.catalogue.layout.frame_of(window.current)))
-	return window.horizon.level
+	return window.house_top()
 
 ## The level a building's lid stands on: the body's (the distant map's level), as a building is cut open at the storey
 ## the body is on; but a building of the town under a wall walk (FIX.71: the window draws the storeys from
 ## `lowest_storey` up to the body's) is roofed on its own highest level among them, so that the town seen from its wall
 ## has its roofs.
 func roof_level(key: String) -> int:
-	var level: int = window.horizon.level
+	var level: int = window.house_top()
 	if window.lowest_storey >= level:
 		return level
 	var highest: int = window.lowest_storey - 1
-	for cell: Variant in window.buildings.building(key).get("cells", []):
-		var z: int = (cell as Vector3i).z
+	var cluster := window.buildings.building(key)
+	var cells := TypedRead.arr(cluster, "cells")
+	var seen: BuildingIndex.Seen = window.lids_seen() if level > window.horizon.level else null
+	for i: int in cells.size():
+		var z: int = (cells[i] as Vector3i).z
 		if z <= level and z >= window.lowest_storey and z > highest:
+			if z > window.horizon.level and seen != null and not seen.shows(window.catalogue.layout, str(cluster["rooms"][i])):
+				continue
 			highest = z
-	return highest if highest >= window.lowest_storey else level
+	return highest if highest >= window.lowest_storey else window.horizon.level
 
 func roof_stale(key: String) -> bool:
 	if not roofs.has(key):
@@ -529,23 +538,23 @@ func update_roofs(camera: Camera3D, focus: Vector3) -> void:
 		if over_body(roof):
 			roof.take_off(true)
 			follow_turf_walls(window, roof, true)
-			follow_way_lids(window.views, roof, true)
+			follow_way_lids(window.views, roof, true, window.catalogue)
 			roof.set_faded(false)
 			continue
 		if not stands_in_detail(roof):
 			roof.take_off(false)
-			follow_way_lids(window.views, roof, false)
+			follow_way_lids(window.views, roof, false, window.catalogue)
 			roof.set_faded(window.transparent_walls and walls_faded(roof))
 			continue
 		var inside: bool = roof.holds(window.current)
 		roof.take_off(inside)
 		follow_turf_walls(window, roof, inside)
-		follow_way_lids(window.views, roof, inside)
+		follow_way_lids(window.views, roof, inside, window.catalogue)
 		if inside:
 			roof.set_faded(window.transparent_walls and roof.front_blocks(eye, focus))
 			continue
 		var model: bool = roof.has_meta("turf_model")
-		roof.set_faded(window.transparent_walls and (roof.blocks(eye, focus) and ModelSight.covers(roof.pieces, eye, focus) if model
+		roof.set_faded(window.transparent_walls and (roof.blocks(eye, focus) and SightCone.Model.covers(roof.pieces, eye, focus) if model
 			else roof.blocks(eye, focus) or walls_faded(roof)))
 	update_shells(eye)
 	for cell: Vector3i in window.masses:
@@ -567,12 +576,6 @@ var hidden_shells: Array[Node3D] = []
 const SHELL_HEAD: float = 2.0
 const SHELL_TALL: float = 8.0
 
-## A prop that encloses its own room (a mountain carved over a guild's hall, FEAT.285: Zirakzigil, Barazinbar,
-## Bundushathur) is opened while the character is in that room, and while the camera is inside it from a room beside:
-## from inside, its mesh stood round the camera as dark slabs and tears in every direction and cut the view short (the
-## user, 2026-12-01). Hidden whole, the mountain vanished ("I dont like that the mountains in BM fully disappear, when you
-## enter them"); so its lid goes and its walls stay, see-through (the user: "remove the \"lid\" and make walls semi
-## transparent"): everything of it over LID_OVER above the character's floor is cut, the rest drawn at SHELL_ALPHA.
 func update_shells(eye: Vector3) -> void:
 	var hidden: Array[Node3D] = []
 	var current: MapRoomView = window.view_of(window.current) if not window.current.is_empty() else null
@@ -594,12 +597,11 @@ func update_shells(eye: Vector3) -> void:
 		open_shell(shell, true, floor_y)
 	hidden_shells = hidden
 
-## How far over the character's floor an opened shell is cut (its lid gone above): over a body's head and a hall's door.
 const LID_OVER: float = 3.4
-## How much of an opened shell's walls shows.
 const SHELL_ALPHA: float = 0.6
 const BASE_UNDER: float = 0.25
 static func open_shell(shell: Node3D, open: bool, floor_y: float) -> void:
+	var middle: Vector3 = (shell.get_meta("shell_box", AABB()) as AABB).get_center()
 	for node: Node in shell.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
 		if not open:
@@ -615,10 +617,11 @@ static func open_shell(shell: Node3D, open: bool, floor_y: float) -> void:
 				continue
 			mesh.set_meta("shell_own", mesh.material_override)
 			mesh.set_meta("shell_open", true)
-			mesh.material_override = Palette.faded(own as ShaderMaterial, SHELL_ALPHA) if own is ShaderMaterial \
+			mesh.material_override = Palette.shelled(own as ShaderMaterial, SHELL_ALPHA) if own is ShaderMaterial \
 				else MaterialLibrary.see_through(own, SHELL_ALPHA)
 		mesh.set_instance_shader_parameter(&"cut_y", floor_y + LID_OVER)
 		mesh.set_instance_shader_parameter(&"cut_below", floor_y + BASE_UNDER)
+		mesh.set_instance_shader_parameter(&"shell_middle", Vector2(middle.x, middle.z))
 
 static func shells_of(view: MapRoomView) -> Array[Node3D]:
 	var props: Node3D = view.get_node_or_null("Props") as Node3D
@@ -701,7 +704,7 @@ static func follow_turf_walls(window: MapWindow, roof: MapRoof, inside: bool) ->
 		if window.views.has(id):
 			window.update_owners(id)
 
-static func follow_way_lids(views: Dictionary, roof: MapRoof, inside: bool) -> void:
+static func follow_way_lids(views: Dictionary, roof: MapRoof, inside: bool, catalogue: MapCatalogue = null) -> void:
 	var shown: bool = roof.keeps_inside or not inside
 	for id: String in roof.rooms:
 		var view: MapRoomView = views.get(id) as MapRoomView
@@ -710,6 +713,9 @@ static func follow_way_lids(views: Dictionary, roof: MapRoof, inside: bool) -> v
 			lid.visible = shown
 		# A model replaces the entire interior outside. Its down hatch can
 		# sit beyond the miniature footprint even when the floor is hidden.
+		if is_instance_valid(view) and roof.has_meta("turf_model"):
+			HouseInside.follow(view, catalogue, inside)
+			view.show_shade(inside)
 		if is_instance_valid(view) and roof.has_meta("turf_model") and not roof.keeps_inside:
 			var hatch := view.get_node_or_null(RoomExits.HATCH + "down") as Node3D
 			if hatch != null:

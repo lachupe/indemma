@@ -32,6 +32,7 @@ var map: MapCatalogue = null
 var chosen: String = ""
 var stinger_bed: String = ""
 var now: Mix = Mix.new()
+var _mixed: Array = []
 
 func _init(owner_engine: SoundEngine, contexts: Contexts, catalogue: SoundCatalogue = null, table: BedChoice = null,
 		place_table: PlaceBed = null) -> void:
@@ -107,8 +108,13 @@ func tick(delta: float) -> void:
 	var clock: WorldClock = readers.world_clock
 	var sky: WeatherState = readers.weather
 	var daylight: float = clock.daylight() if clock != null else 1.0
-	now = mix(sounds, chosen, daylight, sky.sky if sky != null else "", sky.exposed if sky != null else true)
-	now.stingers = stinging.for_sky(stinger_bed, daylight, sky.sky if sky != null else "", clock.season if clock != null else "")
+	var falling: String = sky.sky if sky != null else ""
+	var exposed: bool = sky.exposed if sky != null else true
+	var mixed: Array = [sounds, sounds.version, chosen, daylight, falling, exposed]
+	if mixed != _mixed:
+		_mixed = mixed
+		now = mix(sounds, chosen, daylight, falling, exposed)
+	now.stingers = stinging.for_sky(stinger_bed, daylight, falling, clock.season if clock != null else "")
 	bed.fade.want(now.bed)
 	night.fade.want(now.night)
 	weather.fade.want(now.weather)

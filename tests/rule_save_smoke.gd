@@ -130,12 +130,11 @@ func clash() -> void:
 
 func refused() -> void:
 	var before: String = on_disk(core())
-	DirAccess.make_dir_recursive_absolute((core() + ".tmp").path_join("in the way"))
+	block_writes(core(), true)
 	engine.run_typed("#alias -core gg=say gg")
 	await written()
 	check(said.size() == 1 and said[0].contains("cannot be written") and on_disk(core()) == before, "a write that fails is told: %s" % [said])
-	DirAccess.remove_absolute((core() + ".tmp").path_join("in the way"))
-	DirAccess.remove_absolute(core() + ".tmp")
+	block_writes(core(), false)
 	said.clear()
 	engine.run_typed("#alias -core hh=say hh")
 	await written()

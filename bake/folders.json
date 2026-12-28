@@ -17,6 +17,8 @@
     "bake.shared.ctx",
     "bake.shared.dirty",
     "bake.shared.dry_ground",
+    "bake.shared.wood_city",
+    "bake.shared.edge_way",
     "bake.shared.gzip_io",
     "bake.shared.exit_rule",
     "bake.shared.fault",
@@ -31,11 +33,14 @@
     "bake.shared.godot_variant",
     "bake.shared.found_layer",
     "bake.shared.keyed_table",
+    "bake.shared.outer_crowns",
     "bake.shared.overlay_defaults",
     "bake.shared.grid",
     "bake.shared.ground_reach",
     "bake.shared.hand_layer_files",
+    "bake.shared.hand_values",
     "bake.shared.keys",
+    "bake.shared.kit_ways",
     "bake.shared.land_codecs",
     "bake.shared.land_samples",
     "bake.shared.land_surface_pieces",
@@ -83,12 +88,14 @@
     "bake.shared.tile_pieces",
     "bake.shared.touched",
     "bake.shared.vocab",
+    "bake.shared.wading",
     "bake.shared.vec32",
     "bake.shared.volatile",
     "bake.shared.walk_opening",
     "bake.shared.way_shape",
     "bake.shared.words",
-    "bake.shared.world_io"
+    "bake.shared.world_io",
+    "bake.shared.write_claims"
    ]
   },
   {
@@ -112,15 +119,19 @@
     "bake.inputs.drawn_rooms",
     "bake.inputs.folk",
     "bake.inputs.gate_assembly",
+    "bake.inputs.hand_gatehouse",
     "bake.inputs.hand_layers",
+    "bake.inputs.masonry",
     "bake.inputs.hand_readers",
     "bake.inputs.hand_receipts",
+    "bake.inputs.hillside_spec",
     "bake.inputs.ingest",
     "bake.inputs.input_view",
     "bake.inputs.instance_types",
     "bake.inputs.landform_facts",
     "bake.inputs.layout_members",
     "bake.inputs.miniature_levels",
+    "bake.inputs.open_air",
     "bake.inputs.overlay_layer",
     "bake.inputs.pandora_match",
     "bake.inputs.pandora_survey",
@@ -130,11 +141,14 @@
     "bake.inputs.rect_points",
     "bake.inputs.regions",
     "bake.inputs.ring_course",
+    "bake.inputs.room_materials",
     "bake.inputs.room_reading",
     "bake.inputs.side_readings",
+    "bake.inputs.side_words",
     "bake.inputs.sky",
     "bake.inputs.space_records",
     "bake.inputs.spaces",
+    "bake.inputs.town_ring",
     "bake.inputs.transform",
     "bake.inputs.tree_flag",
     "bake.inputs.waterway_spec",
@@ -242,6 +256,7 @@
     "bake.layout_py.storey_rule",
     "bake.layout_py.storeys",
     "bake.layout_py.terrain_facts",
+    "bake.layout_py.town_hill",
     "bake.layout_py.tree_trunk",
     "bake.layout_py.water_flow",
     "bake.layout_py.world_surface"
@@ -292,7 +307,8 @@
    "bake.shared.step_record",
    "bake.shared.step_rows",
    "bake.shared.slot_charge",
-   "bake.shared.store"
+   "bake.shared.store",
+   "bake.shared.write_claims"
   ]
  },
  "steps": {
@@ -380,6 +396,8 @@
     "bake.props.flag_sets",
     "bake.props.kinds",
     "bake.props.prop_queue",
+    "bake.props.prop_receipts",
+    "bake.props.reread_match",
     "bake.props.looks",
     "bake.props.pieces",
     "bake.props.registry",
@@ -409,7 +427,8 @@
       "data/props/contents_kinds.json",
       "data/items/room_objects.json",
       "data/vocab/room_words.json",
-      "data/count_bands.json"
+      "data/count_bands.json",
+      "data/props/named_trees.json"
      ]
     }
    },
@@ -428,7 +447,8 @@
     "bake.rooms.transform_rooms"
    ],
    "imports": {
-    "bake.props.pieces": "the required props pieces reader: raises NoProps where the props step has not run, never an empty layer"
+    "bake.props.pieces": "the required props pieces reader: raises NoProps where the props step has not run, never an empty layer",
+    "bake.edges.edge_pieces": "the edges step's interface: which sides a framed way leaves by, read from its side_row pieces"
    },
    "code": {
     "rooms": {
@@ -464,7 +484,8 @@
       "data/house_kit/plain_houses.json",
       "data/house_kit/plot_houses.json",
       "data/props/way_shapes.json",
-      "data/props/aloft_tree.json"
+      "data/props/aloft_tree.json",
+      "data/house_kit/mallorn_frames.json"
      ]
     }
    },
@@ -489,9 +510,11 @@
     "bake.edges.exits",
     "bake.edges.frames",
     "bake.edges.hand_entrances",
+    "bake.edges.house_receipts",
     "bake.edges.houses",
     "bake.edges.kinds",
     "bake.edges.kit_face",
+    "bake.edges.look_receipts",
     "bake.edges.land_ask",
     "bake.edges.land_if",
     "bake.edges.one_way",
@@ -602,6 +625,20 @@
       "assets/props/meshy-singles-b/Single_Tree_Hollow_Old.glb",
       "assets/town/meshy-elven/Rivendell_House.glb",
       "assets/town/meshy-mannish/Stonewatch_Tower.glb",
+      "data/house_kit/hobbit/great-house.json",
+      "data/house_kit/hobbit/stone-hall.json",
+      "data/house_kit/plain/barn-plank-kept-0.0.front.json",
+      "data/house_kit/plain/barn-plank-old-0.0.front.json",
+      "data/house_kit/plain/barn-plank-ramshackle-0.0.front.json",
+      "data/house_kit/plain/cabin-plank-kept-0.0.front.json",
+      "data/house_kit/plain/cabin-plank-ramshackle-0.0.front.json",
+      "data/house_kit/plain/cottage-plank-kept-0.0.front.json",
+      "data/house_kit/plain/farmhouse-stone-kept-0.0.front.json",
+      "data/house_kit/plain/hut-plank-kept-0.0.blind.front.json",
+      "data/house_kit/plain/hut-plank-ramshackle-0.0.front.json",
+      "data/house_kit/plain/ruin-stone-cottage-0.0.front.json",
+      "data/house_kit/plain/ruin-stone-old-0.0.front.json",
+      "data/house_kit/plain/shed-plank-kept-0.0.front.json",
       "data/house_kit/house_types.json",
       "data/house_kit/plain_houses.json",
       "data/house_kit/plot_houses.json",
@@ -642,6 +679,7 @@
   },
   "land": {
    "modules": [
+    "bake.land.aloft_deck",
     "bake.land.arda",
     "bake.land.arda_cache",
     "bake.land.arda_rivers",
@@ -668,6 +706,7 @@
     "bake.land.land_pieces",
     "bake.land.land_stage",
     "bake.land.landform_field",
+    "bake.land.layer_receipts",
     "bake.land.pits",
     "bake.land.read_stage",
     "bake.land.readings",
@@ -690,6 +729,7 @@
     "bake.land.valleys",
     "bake.land.warp",
     "bake.land.water_falls",
+    "bake.land.water_course",
     "bake.land.water_levels",
     "bake.land.water_links",
     "bake.land.water_rules",
@@ -757,7 +797,7 @@
     "bake.coarse_plan.ridge_raise"
    ],
    "imports": {
-    "bake.land.landform_field": "the land step's interface: the hill rooms and the stated-dry rooms of its compiled objects (hill_and_dry) and the land files the plan's kept key holds (land_files)",
+    "bake.land.landform_field": "the land step's interface: the hill rooms and the stated-dry rooms of its compiled objects (hill_and_dry)",
     "bake.rooms.drawn_sides": "the rooms' one drawn-side rule (across): a one-faced side a drawn room touches is joined to it",
     "bake.surface.desolation": "the coarse bodies read the desolate rooms by the surface step's one desolation rule",
     "bake.water.marsh": "the one marsh rule (marsh_rooms): reeds and pools close their sides, not rock"
@@ -818,7 +858,8 @@
     "bake.water.marsh": "the one marsh rule (marshiness): a marsh room's wet look is read by the water and planes stages",
     "bake.water.water_bake": "the water step's entry (water_reaches): the surface build lays the water's flat reaches among its constraints before the solve",
     "bake.water.water_model": "the water's file model (write_runs, write_document): the surface stage writes water.json by it",
-    "bake.rooms.drawn_sides": "the surface compiler reads the layout rectangles through DrawnLayout"
+    "bake.rooms.drawn_sides": "the surface compiler reads the layout rectangles through DrawnLayout",
+    "bake.props.pieces": "the required props pieces reader: the cover lays no second fallen trunk where a room's props already draw one"
    },
    "rows": {
     "cover_field": {
@@ -843,6 +884,8 @@
   },
   "water": {
    "modules": [
+    "bake.water.bank_backs",
+    "bake.water.bank_ways",
     "bake.water.banks",
     "bake.water.bridges_under",
     "bake.water.cell_classes",
@@ -880,6 +923,7 @@
     "bake.land.sea_cliffs": "the sea cliffs' rule (feet, foot_water): a cliff's foot takes no beach",
     "bake.land.valleys": "the hand courses' rules (SLOPE, course_share, room_cells_of): the water's banks and reaches follow the land's valley rule",
     "bake.land.water_falls": "the hand's falls rule (HAND_FALL, HAND_RISE, fall_pairs, hand_fall_levels): the reaches' steps follow it",
+    "bake.land.water_course": "which way the water runs, one owner: the planes' course cut and the water stage's reaches",
     "bake.land.water_links": "the rooms of water side by side and joined under the bridges: one rule for the floor stage, the water stage and the planes",
     "bake.land.water_rules": "the water's constants of the room-height solve (SAME_LEVEL, LAKE_SPREAD, BANK_UNDER, WATER_GAP, BRIDGE_GAP, ...), read by the water stage's reaches and verdict",
     "bake.mountain.field": "the mountain step's interface: its field reader (MountainField and the relief rules it keeps: crags, value_noise, the rock constants)",
@@ -891,12 +935,15 @@
   "planes": {
    "modules": [
     "bake.planes.abrupt_face",
+    "bake.planes.aloft_fronts",
     "bake.planes.barrier_words",
     "bake.planes.landform_names",
     "bake.planes.blade_census",
     "bake.planes.building_fronts",
     "bake.planes.building_size",
+    "bake.planes.small_seats",
     "bake.planes.canyon_planes",
+    "bake.planes.channel_meander",
     "bake.planes.crest_planes",
     "bake.planes.deck_ends",
     "bake.planes.entrance_fronts",
@@ -905,6 +952,7 @@
     "bake.planes.face_kinds",
     "bake.planes.face_parts",
     "bake.planes.footprint_levels",
+    "bake.planes.front_rules",
     "bake.planes.house_faults",
     "bake.planes.house_footprint",
     "bake.planes.instance_rules",
@@ -942,12 +990,14 @@
     "bake.edges.door_sites": "the one place a door stands (door_point, out_reach): a mouth, a front and a face stand at the door",
     "bake.edges.doorways": "the doorway holds (holds, no_walk): the points a doorway keeps open are the edges' rule",
     "bake.edges.edge_records": "the one reader of the edge table's rows: the site rules read each way's row",
+    "bake.land.aloft_deck": "which cells the decks up trees stand over (deck_cells): a wall in words is not laid into one",
     "bake.land.arda_rivers": "the hand rivers' reader (far_kept): the planes' lake reaches keep the far course the land kept",
     "bake.land.deck_floor": "a deck's height: the planes stage applies the floor stage's rule again on its solved planes",
     "bake.land.face_line": "the one natural face line: the planes' faces, crests and mouths wander on it as the land's do",
     "bake.land.landform_field": "the land step's interface (the landform field): the faces and the land features read the land's objects through it",
     "bake.land.readings": "the directed uphill orders for the room plane solver",
     "bake.land.sea": "the sea mask rule (the land's sea reader): a face kind beside the sea is chalk",
+    "bake.land.water_course": "which way the water runs, one owner: the planes' course cut and the water stage's reaches",
     "bake.land.water_links": "the planes' channel joins rooms of water by the one rule of the water links (gap_touch, water_links)",
     "bake.mountain.field": "the mountain step's interface: its field reader (MountainField and the relief rules it keeps: crags, value_noise, the rock constants)",
     "bake.side_pieces.side_small": "the side classifier shares the rules for small obstacles with the side producer",
@@ -993,6 +1043,7 @@
     "bake.ways.gate_pieces",
     "bake.ways.gate_queue",
     "bake.ways.kinds",
+    "bake.ways.land_receipts",
     "bake.ways.land_ways",
     "bake.ways.plate_fit",
     "bake.ways.ground_asks",
@@ -1011,6 +1062,7 @@
     "bake.ways.shell_pieces",
     "bake.ways.wall_pieces",
     "bake.ways.way_encode",
+    "bake.ways.frame_receipts",
     "bake.ways.way_export",
     "bake.ways.way_receipts",
     "bake.ways.way_heights",
@@ -1036,11 +1088,15 @@
     "bake.layout.baked_layout": "the layout step's interface: the land stage's layout, put as its pieces by the step that lays it out",
     "bake.layout.land_layout": "the land stage's layout the ways are placed on: frames, rects, the ground records, the plates (LandLayout)",
     "bake.edges.land_ask": "the edge step's land answers (land_answer pieces) the rooms' boundary reads when the ways are placed",
+    "bake.edges.look_receipts": "carry: the way export answers the door and wall look lines in the same hand receipt book it writes for the way lines at release step 8w",
+    "bake.land.layer_receipts": "carry: the way export answers the river and summit rows in the same hand receipt book it writes for the way lines at release step 8w",
+    "bake.edges.house_receipts": "carry: the way export answers the house lines in the same hand receipt book at release step 8w",
     "bake.edge_land.side_way_pieces": "the piece kind of the ways through a side, which the way records are read from, and its writer, whose run the layout waits for",
     "bake.side_pieces.leaf_frame": "the heights a leaf is framed at and the leaves left unframed: the way records' frames",
     "bake.side_pieces.yard_kinds": "the built lines of a yard: a way's yard gate stands in one",
     "bake.cave_shell.shell_members": "the cave shell's members' interface (record_of): the shell's rooms are placed by their rock's rule",
     "bake.props.kinds": "the props piece kind a way's room is woken by",
+    "bake.props.prop_receipts": "step 8w, the one writer of the receipt file, answers the prop and place lines in the book (the props' one reader of those lines)",
     "bake.props.pieces": "the required props pieces reader: raises NoProps where the props step has not run, never an empty layer",
     "bake.layout_rooms.solve": "land_step: share placement and vertical seating with the dry layout without importing its producer",
     "bake.layout_rooms.stair_pieces": "ids_of: the front stairs pieces read from the store instead of front_stairs.json",
@@ -1162,22 +1218,38 @@
     "cave_shell_ways": {
      "code": "cave_shell_ways",
      "data": [
+      "data/props/wall_kits.json",
       "data/props/way_shapes.json"
      ]
     }
+   }
+  },
+  "people_floor": {
+   "modules": [
+    "bake.people_floor"
+   ],
+   "imports": {
+    "bake.layout.baked_layout": "the layout step's interface: the people's floor reads where each room is drawn and its relief scale",
+    "bake.layout.drawn_rooms": "the layout's one answer to the rectangle a room is drawn on (Laid), read by the people's floor",
+    "bake.play_zones": "the zone outline geometry, the reading of the hand's records and FIGURE_ROOM, shared with the play zones"
    }
   },
   "cave_shell": {
    "modules": [
     "bake.cave_shell",
     "bake.cave_shell.aprons",
+    "bake.cave_shell.brows",
     "bake.cave_shell.checks",
+    "bake.cave_shell.distinct",
     "bake.cave_shell.field",
     "bake.cave_shell.formations",
     "bake.cave_shell.frame_rule",
     "bake.cave_shell.frame_slice",
+    "bake.cave_shell.hall_owner",
+    "bake.cave_shell.joins",
     "bake.cave_shell.masonry",
     "bake.cave_shell.mesh",
+    "bake.cave_shell.mouths",
     "bake.cave_shell.outline",
     "bake.cave_shell.packing",
     "bake.cave_shell.query",
@@ -1187,7 +1259,10 @@
     "bake.cave_shell.space",
     "bake.cave_shell.step",
     "bake.cave_shell.surface",
+    "bake.cave_shell.tight_ways",
     "bake.cave_shell.tone",
+    "bake.cave_shell.trunk_hollow",
+    "bake.cave_shell.untangle",
     "bake.cave_shell.ways",
     "bake.cave_shell.zones",
     "bake.play_zones"
@@ -1196,8 +1271,9 @@
     "bake.edges.edge_index": "the edge table's index by room (edges_by_room, edges_of_rows): the edges step's one indexing of its table, read by the shell's rooms and by the frames' ways out",
     "bake.land.face_line": "the one natural face line: the shell's wander follows it",
     "bake.side_pieces.ruined_kits": "the kit a ruined room wears: the shell keeps a ruined kit's broken walls",
-    "bake.side_pieces.shell_rock": "the frame land's rule of the shell's rock (shell_rock, FIX.652): the shell's surround plane and the frame's land are one rule, and the ways out of a frame (frame_ways_out, outside_box)",
+    "bake.side_pieces.shell_rock": "the frame land's rule of the shell's rock (shell_rock, FIX.652): the shell's surround plane and the frame's land are one rule, and the ways out of a frame (frame_ways_out, outside_box), and the width of rock the mesh draws round a room (MASSIF_GROW, EDGE_OUT)",
     "bake.side_pieces.walk_step": "the walk rule: the shell's ramps are no steeper than a walk",
+    "bake.ways.room_slots": "where people stand in a room (clear_of_people): a way the shell seats keeps off the same spots as one the ways step seats, one rule",
     "bake.ways.way_records": "the ways step's interface: the cave shell reads and seats the way records (the one reader and adjuster of ways.json.gz)",
     "bake.ways.shell_pieces": "the ways step's pieces: the shell puts its seated spots, windows and crossings as its own kinds (one writer a kind)",
     "bake.edge_land.answered_edges": "the edge_land step's answered edge table (load_answered): step 6c reads the answered table from store pieces, without the producer's code"
@@ -1219,12 +1295,16 @@
    "modules": [
     "bake.side_pieces.battlements",
     "bake.side_pieces.canyon_dress",
+    "bake.side_pieces.city_fillers",
     "bake.side_pieces.city_ring",
     "bake.side_pieces.hedge_ring",
     "bake.side_pieces.closer_band",
+    "bake.side_pieces.crown_cells",
     "bake.side_pieces.entrance_stretch",
+    "bake.side_pieces.foot_course",
     "bake.side_pieces.frame_coast",
     "bake.side_pieces.frame_earthworks",
+    "bake.side_pieces.frame_hill",
     "bake.side_pieces.frame_land",
     "bake.side_pieces.frame_land_file",
     "bake.side_pieces.gap_rule",
@@ -1232,6 +1312,7 @@
     "bake.side_pieces.kit_batches",
     "bake.side_pieces.leaf_frame",
     "bake.side_pieces.model_floor",
+    "bake.side_pieces.mouth_opening",
     "bake.side_pieces.piece_footing",
     "bake.side_pieces.ruined_kits",
     "bake.side_pieces.shell_rock",
@@ -1271,12 +1352,15 @@
     "bake.side_pieces.tile_pieces",
     "bake.side_pieces.town_houses",
     "bake.side_pieces.tree_heights",
+    "bake.side_pieces.walk_line",
     "bake.side_pieces.walk_step",
     "bake.side_pieces.way_clear",
+    "bake.side_pieces.way_mouths",
     "bake.side_pieces.yard_kinds"
    ],
    "imports": {
     "bake.coarse_plan.plan_world": "the coarse plan's world: the side pieces stand on its cell grid, its stretches and corners, its decks and the words that say what a side is (one rule with the plan)",
+    "bake.edges.kit_face": "the parapet's height (PARAPET_LOW): a roof's plain edge is as low as the edge bake's parapet",
     "bake.edges.doorway_openings": "the table of what the doorway models measure (document): a model that brings its own floor is seated by that floor's measured heights",
     "bake.edges.edge_index": "the edge table's index by room (edges_by_room, edges_of_rows): the edges step's one indexing of its table, used to find a frame's ways out",
     "bake.edges.edge_pieces": "the edges' interface (SCHEMA): the side pieces' small rooms read the edge table's pieces",
@@ -1285,9 +1369,10 @@
     "bake.land.side_ground": "the rooms' ground the side plan stands on (ground_of): the floors, the landforms, the hill rooms and the stated-dry rooms as the land step hands them over",
     "bake.land.pits": "the pits' held mask (held_mask): the side land keeps the notches off the plates' middles by the land's pit rule",
     "bake.people.people_pieces": "the people of each room (ids_of, stored_ids; place.people): the fence variants are chosen by the people the room's people step decided",
-    "bake.planes.building_fronts": "the building front's rule (beyond, size_of): what lies past a house's front and how big its model stands, as the planes lay the front",
     "bake.planes.building_size": "the model fit rule (WALL_OUT, HOUSE_TALLEST) and the model size reader with its cache (model_size, BOUNDS, READ): a drawn footprint and the kept model sizes are the building front's rule",
     "bake.planes.face_kinds": "the planes' face families (KINDS, Room, edge_kind, the drops): a frame's land marks its faces by the same families",
+    "bake.planes.front_rules": "the same front selection, requested dimensions and rock doors as the planes use before fitting the land",
+    "bake.planes.mouth_frames": "the frames' table and the bare opening's height: how wide and high a mouth's drawn opening is, as the planes seat it",
     "bake.planes.mouth_choice": "which drawn model a cave mouth stands (DRAWN_KEY): the one rule of the mouths' choice, owned by the planes",
     "bake.planes.mouth_land": "the mouths' land (SEATS, SIDES, laid_of): a side the mouth's own land stands on is held to it",
     "bake.rooms.drawn_sides": "the rooms' one drawn-side rule (across): a side two drawn rooms share is one side",
@@ -1296,10 +1381,12 @@
     "bake.water.deck_plates": "the deck plates' fine points (the plate's rectangle on the grid): the side land owns the points a plate holds as the water does",
     "bake.water.fall_cliff": "the fall cliff's rule (fall_room, in_air, drop_sides, between_drops): a side by a fall is the water's one rule",
     "bake.water.shape_over": "how far a bank stands over the water's level (SHAPE_OVER): a frame's bank rises as the world's",
+    "bake.water.bank_ways": "the open ways into the water over a closed side (water.json open_ways): the side land holds no bank floor on one, as the banks do not",
     "bake.water.water_verdict": "the water's verdict files and rules (is_deck_room, closed sides, reach levels, the bank constants): the side land and the frames read the water's result as the water bake writes it",
     "bake.ways.way_records": "the ways' interface (sides, window_of, depth_of): the side pieces read the ways' records",
     "bake.ways.wall_pieces": "the ways step's pieces: the side stage puts its face walls as its own kind (one writer a kind)",
-    "bake.cave_shell.shell_members": "the cave shell's members' interface (record_of, read): the frames' land lays the shell's frames by release step 6c's pieces"
+    "bake.cave_shell.shell_members": "the cave shell's members' interface (record_of, read): the frames' land lays the shell's frames by release step 6c's pieces",
+    "bake.layout.baked_layout": "the layout step's interface: the ground record of step 6w, whose relief says at what height the walk crosses a side's line (fact floor.joined_side)"
    },
    "rows": {
     "side_view": {
@@ -1311,9 +1398,12 @@
      ],
      "data": [
       "data/props/gate_assembly.json",
+      "data/props/hand_gatehouse.json",
       "data/props/way_shapes.json",
+      "data/props/mouth_frames.json",
       "data/doorway_openings.json",
       "data/props/aloft_tree.json",
+      "data/house_kit/mallorn_frames.json",
       "data/props/free_mouths.json"
      ]
     },
@@ -1326,8 +1416,10 @@
      ],
      "data": [
       "data/props/way_shapes.json",
+      "data/props/mouth_frames.json",
       "data/doorway_openings.json",
-      "data/props/aloft_tree.json"
+      "data/props/aloft_tree.json",
+      "data/house_kit/mallorn_frames.json"
      ]
     },
     "side_plan": {
@@ -1339,8 +1431,10 @@
      ],
      "data": [
       "data/props/way_shapes.json",
+      "data/props/mouth_frames.json",
       "data/doorway_openings.json",
-      "data/props/aloft_tree.json"
+      "data/props/aloft_tree.json",
+      "data/house_kit/mallorn_frames.json"
      ]
     },
     "side_laid": {
@@ -1352,8 +1446,10 @@
      ],
      "data": [
       "data/props/way_shapes.json",
+      "data/props/mouth_frames.json",
       "data/doorway_openings.json",
-      "data/props/aloft_tree.json"
+      "data/props/aloft_tree.json",
+      "data/house_kit/mallorn_frames.json"
      ]
     },
     "side_models": {
@@ -1376,6 +1472,7 @@
      ],
      "data": [
       "data/props/gate_assembly.json",
+      "data/props/hand_gatehouse.json",
       "data/props/way_shapes.json"
      ]
     },
@@ -1388,6 +1485,7 @@
      ],
      "data": [
       "data/props/gate_assembly.json",
+      "data/props/hand_gatehouse.json",
       "data/props/way_shapes.json"
      ]
     },
@@ -1400,6 +1498,7 @@
      ],
      "data": [
       "data/props/gate_assembly.json",
+      "data/props/hand_gatehouse.json",
       "data/props/way_shapes.json"
      ]
     },
@@ -1412,6 +1511,7 @@
      ],
      "data": [
       "data/props/gate_assembly.json",
+      "data/props/hand_gatehouse.json",
       "data/props/way_shapes.json"
      ]
     },
@@ -1480,6 +1580,7 @@
    "modules": [
     "bake.paint.paint_stage",
     "bake.paint.paint_tiles",
+    "bake.paint.secret_walks",
     "bake.paint.site_roads",
     "bake.paint.surface_paint"
    ],
@@ -1536,11 +1637,20 @@
     "bake.far.far_levels_file",
     "bake.far.far_packed",
     "bake.far.far_rasters",
-    "bake.far.far_world"
+    "bake.far.far_world",
+    "bake.far.land_drawn",
+    "bake.far.land_place",
+    "bake.far.land_place_check",
+    "bake.far.land_place_file",
+    "bake.far.land_shown"
    ],
    "imports": {
+    "bake.coarse_plan.coarse_bodies": "far lights the forest band by the coarse plan's own rule of which cells a forest reaches",
+    "bake.edge_land.land_cells": "far asks the land's cells what is land through the edges' own reader of them, for the lit forest band",
     "bake.land_inputs.land_inputs": "far draws the land's pictures from the land inputs' pieces, read back through the owner's from_pieces and file_bytes",
+    "bake.layout.baked_layout": "far reads the miniatures' footprints from the layout's pieces through the layout's own reader of them",
     "bake.layout.room_rows": "far reads the layout's room rows piece through the layout's own reader of it",
+    "bake.paint.secret_walks": "the secret walks' patches are read back through the paint step's own reader of its pieces",
     "bake.surface.cover_field": "far draws the ground field's own rule at the far fade (at_points, Window): one rule for the near field and the far pictures",
     "bake.surface.land_table": "the land shader's binding table (the far fade, the ground maps, the far bindings) is one table for the near and far pictures"
    },
@@ -1553,6 +1663,11 @@
     "far_rasters": {
      "python": [
       "bake.far.far_rasters"
+     ]
+    },
+    "land_place": {
+     "python": [
+      "bake.far.land_place"
      ]
     }
    },
@@ -1568,7 +1683,7 @@
       "bake/steps/far_tiles.gd"
      ],
      "shader_reach": [
-      "src/shared/world/shaders/world_terrain_bake.gdshader"
+      "bake/land_painter/world_terrain_bake.gdshader"
      ]
     },
     "far_packed": {
@@ -1583,6 +1698,29 @@
      "code": "far_rasters",
      "godot": [
       "bake/steps/far_rasters.gd"
+     ]
+    },
+    "land_drawn": {
+     "python": [
+      "bake.far.far_levels"
+     ],
+     "stop": [
+      "bake.far.far_packed"
+     ],
+     "godot": [
+      "bake/steps/far_tiles.gd",
+      "bake/steps/land_painter_bind.gd"
+     ],
+     "shader_reach": [
+      "bake/land_painter/land_reduce.gdshader",
+      "bake/land_painter/land_tone.gdshader",
+      "bake/land_painter/world_terrain_bake.gdshader"
+     ]
+    },
+    "land_place": {
+     "code": "land_place",
+     "data": [
+      "data/render/land_tiles.json"
      ]
     }
    }
@@ -1656,6 +1794,7 @@
   "layout": {
    "modules": [
     "bake.layout.baked_layout",
+    "bake.layout.drawn_rooms",
     "bake.layout.land_layout",
     "bake.layout.layout_rows",
     "bake.layout.room_rows",
@@ -1668,7 +1807,8 @@
     "bake.ways.way_records": "game_ends: the way records' ends the game's load places the ways by (the ways' one reader of the records file)",
     "bake.layout_rooms.stair_pieces": "ids_of: the front stairs pieces read from the store instead of front_stairs.json",
     "bake.people.people_pieces": "doc_of: the people pieces read from the store instead of people.json",
-    "bake.cave_shell.shell_members": "rooms_of: the rooms the cave shell draws, read from step 6c's pieces instead of cave_shell.bin"
+    "bake.cave_shell.shell_members": "rooms_of: the rooms the cave shell draws, read from step 6c's pieces instead of cave_shell.bin",
+    "bake.edges.edge_pieces": "the edges step's interface: which sides a framed way leaves by, read from its side_row pieces"
    },
    "code": {
     "layout": {
@@ -1757,6 +1897,7 @@
       "bake/room_tiles/produce.gd"
      ],
      "data": [
+      "data/house_kit/mallorn_frames.json",
       "data/world/bake.json",
       "data/world/map_lineage.json",
       "data/world/rule_settings.json"
@@ -1803,6 +1944,49 @@
      "code": "side_chunks_export"
     }
    }
+  },
+  "floor_pictures": {
+   "modules": [
+    "bake.floor_pictures",
+    "bake.floor_pictures.export",
+    "bake.floor_pictures.file",
+    "bake.floor_pictures.floor_numbers",
+    "bake.floor_pictures.kinds",
+    "bake.floor_pictures.materials",
+    "bake.floor_pictures.noise_picture",
+    "bake.floor_pictures.picture",
+    "bake.floor_pictures.produce",
+    "bake.floor_pictures.renderer",
+    "bake.floor_pictures.room"
+   ],
+   "imports": {},
+   "code": {
+    "floor_pictures": {
+     "python": [
+      "bake.floor_pictures.produce"
+     ]
+    },
+    "floor_pictures_export": {
+     "python": [
+      "bake.floor_pictures.export"
+     ]
+    }
+   },
+   "rows": {
+    "floor_pictures": {
+     "code": "floor_pictures",
+     "data": [
+      "data/render/floor_tiles.json",
+      "data/floor_pictures_layout.json"
+     ]
+    },
+    "floor_pictures_export": {
+     "code": "floor_pictures_export",
+     "data": [
+      "data/floor_pictures_layout.json"
+     ]
+    }
+   }
   }
  },
  "above": [
@@ -1819,6 +2003,8 @@
   "bake.recipe",
   "bake.shape_checks",
   "bake.step_folders",
+  "bake.step_schedule",
+  "bake.steps_beside",
   "bake.straight_faces",
   "bake.tools",
   "bake.tools.band_dry_run",
@@ -1841,6 +2027,7 @@
   "bake.tools.materials_census",
   "bake.tools.open_sides_census",
   "bake.tools.pandora_survey",
+  "bake.tools.people_floor_census",
   "bake.tools.part_wakes_proof",
   "bake.tools.pieces_proof",
   "bake.tools.place_walls_census",
@@ -1858,11 +2045,13 @@
   "bake.tools.wall_furniture_census",
   "bake.verification.checks",
   "bake.verification.place_checks",
+  "bake.verification.space_lists",
   "bake.verification.way_rules",
   "bake.verification.world_rules",
   "bake.tools.vertical_ways_census",
   "bake.tools.walk_depth",
   "bake.tools.wall_owners_census",
+  "bake.tools.water_moves",
   "bake.tools.water_spikes",
   "bake.tools.ways_census",
   "bake.world_bake"

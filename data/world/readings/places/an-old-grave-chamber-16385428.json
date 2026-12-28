@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "an-old-grave-chamber-16385428",
  "space": "space:an-old-grave-chamber",
- "bundle_hash": "4261b134e78f",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A warrior's grave dug into the rocky ground beneath an ancient burial mound crowned with black standing stones: one climbs down from the barren mound into a small square chamber with a raised dais, carved and painted walls, a funeral chest and stone guardians. Behind a secret door among the pillars to the north lies a small side alcove with a defiled altar.",

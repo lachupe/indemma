@@ -5,7 +5,8 @@ into the item (`amount`, amount_word(): one, few, many or littered, FEAT.306 ste
 pieces on its one amount scale (src/runtime/rooms/prop_amounts.gd, PiecePlacer.of_words()).
 
 with_reread() is the whole rr-7 answer as the bake takes it (FEAT.126 stage 4b): its kind and verdict decide the item
-(`_reread`), its closed fields ride on it (`_fields`), its count and place fill `n` and `where`."""
+(`_reread`), its closed fields ride on it (`_fields`), its count and place fill `n` and `where`; a littered mass the
+reread counted no number for keeps no count of the first reading's."""
 import gzip
 import json
 import os
@@ -20,10 +21,15 @@ AMOUNT_WORDS = os.path.join(ROOT, 'data', 'props', 'amount_words.json')
 
 
 @code_ran.memo()
+def amount_words():
+    with open(AMOUNT_WORDS, encoding='utf-8') as handle:
+        return json.load(handle)
+
+
+@code_ran.memo()
 def littered_words():
     """The words of amount_words.json that say a mass lies littered, longest first."""
-    with open(AMOUNT_WORDS, encoding='utf-8') as handle:
-        return tuple(sorted(json.load(handle)['littered'], key=len, reverse=True))
+    return tuple(sorted(amount_words()['littered'], key=len, reverse=True))
 
 
 LITTERED = re.compile(r'\b(?:%s)\b' % '|'.join(re.escape(w) for w in littered_words()))
@@ -62,21 +68,58 @@ def with_amount(p, said):
     return out
 
 
-def merge_count(same, p, category):
+def part_only(kind, thing, words):
+    """Whether `words` (norm()ed) name a part of a counted `kind` and no whole one: `thing` is the pattern of its names."""
+    part = amount_words()['parts'].get(kind)
+    return bool(part) and re.search(r'\b(?:%s)\b' % part, words) is not None and re.search(r'\b(?:%s)' % thing, words) is None
+
+
+def only_there(thing, words):
+    """Whether `words` (norm()ed) say of the thing no more than that it is there, old or worn: "an old bench"."""
+    worn = '|'.join(amount_words()['worn'])
+    return re.search(r'\b(?:a|an|the) (?:(?:%s) )*(?:%s)s?\b' % (worn, thing), words) is not None
+
+
+def one_thing(thing, mine, theirs, contents):
+    """Whether two mentions, one the room's object line and one its description (`contents`: the object lines, norm()ed),
+    use the same name for a thing and the description tells nothing that would set a second one apart."""
+    in_lines = [any(words in line for line in contents) for words in (mine, theirs)]
+    names = [{m.group(0) for m in re.finditer(r'\b(?:%s)\w*' % thing, words)} for words in (mine, theirs)]
+    if in_lines[0] == in_lines[1] or not names[0] & names[1]:
+        return False
+    described = theirs if in_lines[0] else mine
+    return only_there(thing, described)
+
+
+def merge_count(same, p, category, kind, thing, contents):
     """What a merged reading prop or row adds to the item it rides on (`same`): the larger amount, and, where both are
     reading props the reread did not call the same thing, their counts added ("a statue by the door ... another statue
     in the corner": two statues stay two). A count is 1 where none was given; an amount above one wins over counts."""
     amount = p.get('amount')
     if AMOUNT_RANK.get(amount, 0) > AMOUNT_RANK.get(same.get('amount', 'one'), 0):
         same['amount'] = amount
+    n = p.get('n')
+    if p.get('_older'):
+        if isinstance(n, int) and not same.get('amount') and not amount and n > max(1, same.get('n', 1)):
+            same['n'] = min(99, n)
+        return
     if category != 'prop' or same.get('source') != 'prop' or p.get('_same') or same.get('amount') or amount:
         return
     said = re.search(r'"([^"]*)"', str(same.get('evidence', '')))
     mine, theirs = norm(str(p.get('e', ''))), norm(said.group(1)) if said else ''
     if mine and theirs and (mine in theirs or theirs in mine):
         return
-    n = p.get('n')
+    if part_only(kind, thing, mine):
+        return
     n = int(n) if isinstance(n, (int, float)) and not isinstance(n, bool) and 1 <= n <= 99 else 1
+    if theirs and part_only(kind, thing, theirs) and not same.get('_whole'):
+        same['_whole'] = True
+        same.pop('n', None)
+        if n > 1:
+            same['n'] = n
+        return
+    if n == 1 and same.get('n', 1) == 1 and one_thing(thing, mine, theirs, contents):
+        return
     same['n'] = min(99, int(same.get('n', 1)) + n)
 
 
@@ -101,10 +144,6 @@ def reread_where(where, place):
 
 
 def with_reread(p, said, exit=False):
-    """The reading prop, row or exit `p` with its rr-7 answer `said` (None: `p` as it is): the amount (with_amount),
-    the answer itself under `_reread` (what decides the item: not for an exit, whose kind stays), the closed fields
-    under `_fields`, and the count (n 1-99) and place (reread_where) where the reread gave them. An exit takes only the
-    closed fields."""
     if not said:
         return p
     out = with_amount(p, said)
@@ -117,6 +156,8 @@ def with_reread(p, said, exit=False):
     n = said.get('n')
     if isinstance(n, int) and not isinstance(n, bool) and 1 <= n <= 99:
         out['n'] = n
+    elif out.get('amount') == 'littered':
+        out.pop('n', None)
     out['where'] = reread_where(out.get('where', ''), said.get('place'))
     return out
 

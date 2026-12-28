@@ -14,7 +14,7 @@ if not __package__:
     sys.path.insert(0, str(ROOT))
 
 from bake.room_rules.side_records import kit_house
-from tools.house_lab import bree_crowns, plan, rough, rough_houses
+from tools.house_lab import bree_crowns, plan, rough, rough_houses, ruins
 from tools.house_lab import parts as P
 from tools.house_lab.plan import Face, Look, Opening, Shared, room
 
@@ -27,6 +27,7 @@ WINDOW_EVERY = P.q("4.2")
 LEAF_BACK = 0.3
 OVERHANG = ("plinth", "bank", "tuft", "log", "rubble", "chimney")
 DAUB, RUIN_TONE = "d2c3a2", "c9c1b0"
+COTTAGE = "cottage"
 FRAME_CLEAR = 0.02
 PLINTH_DROP = 1.6
 PLINTH_TOP = 0.3
@@ -83,7 +84,7 @@ def openings(design: kit_house.Design, kind: dict, rooms: dict) -> tuple[Opening
                 at = snapped((lo + hi) / 2)
                 out.append(Opening(held.key, side, at, "door", door.length, f"way:{face}:{cell[0]}{cell[1]}"))
                 free = [(lo + corner, at - door.length / 2), (at + door.length / 2, hi - corner)]
-            if kind["windows"] == 0 or (kind["windows"] == 1 and face == "back" and face not in design.cells[cell]):
+            if cell in design.blind or kind["windows"] == 0 or (kind["windows"] == 1 and face == "back" and face not in design.cells[cell]):
                 continue
             out += [Opening(held.key, side, at, "window", window.length, f"win:{face}:{cell[0]}{cell[1]}:{i}") for i, at in enumerate(seats(free, window.length))]
     return tuple(out)
@@ -101,6 +102,7 @@ def fixture_of(design: kit_house.Design) -> plan.Fixture:
     body = tuple(q(str(v)) for v in (sorted(kind["body"], reverse=wide > deep) if wide != deep else kind["body"]))
     rooms = body_rooms(design, body)
     upper = tuple(replace(r, key=r.key + "u", storey=1) for r in rooms.values() if kind.get("storeys", 1) > 1)
+    blind = {rooms[cell].key + "u" for cell in design.blind}
     size = (max(r.x1 for r in rooms.values()), max(r.z1 for r in rooms.values()))
     shared = tuple(Shared(rooms[cell].key, rooms[other].key, "open", source="one house")
                    for cell in rooms for other in ((cell[0] + 1, cell[1]), (cell[0], cell[1] + 1)) if other in rooms)
@@ -109,7 +111,8 @@ def fixture_of(design: kit_house.Design) -> plan.Fixture:
     along = size[0] if ridge == "x" else size[1]
     chimney = (along - q("2.2"), size[1 if ridge == "x" else 0] / 2 - q("1.6"))
     return plan.Fixture(
-        design.name, f"plain {design.kind}", (), (*rooms.values(), *upper), shared, (*openings(design, kind, rooms), *lookouts(upper)), size, ridge,
+        design.name, f"plain {design.kind}", (), (*rooms.values(), *upper), shared,
+        (*openings(design, kind, rooms), *lookouts(tuple(r for r in upper if r.key not in blind))), size, ridge,
         chimney=(chimney if ridge == "x" else chimney[::-1]) if kind["chimney"] else None,
         family=P.COUNTRY_FAMILY, roof_ends=ends, look=Look(pitch=pitch, covering=covering),
         face=Face(pattern="" if dress["infill"] == "stone" else kind["pattern"], infill=dress["infill"], paint=dress["paint"],
@@ -145,7 +148,7 @@ def joined(fixture: plan.Fixture, held: plan.Room, side: str) -> bool:
                for other in fixture.rooms if other.key in partners)
 
 
-def leaf_rows(doc: dict, middle: tuple[float, float]) -> list[dict]:
+def leaf_rows(doc: dict, middle: tuple[float, float], role: str = "") -> list[dict]:
     out = []
     for door in (d for d in doc["doors"] if d["exterior"]):
         face = door["source"].split(":")[1]
@@ -154,7 +157,7 @@ def leaf_rows(doc: dict, middle: tuple[float, float]) -> list[dict]:
         ahead = float(P.COUNTRY_HOUSE.wall_depth) - LEAF_BACK
         put = lambda at, out=ahead, x=nx, z=nz: [round(at[0] - middle[0] + x * out, 4), round(at[1], 4), round(at[2] - middle[1] + z * out, 4)]
         out.append(bree_crowns._compact_placement(panel, 0.0, 0.0, False)
-                   | {"key": f"leaf/{face}/{door['source'].split(':')[2]}", "face": face, "origin": put(panel["origin"]), "pivot": put(door["pivot"], ahead - panel["size"][2]),
+                   | ({"role": role} if role else {}) | {"key": f"leaf/{face}/{door['source'].split(':')[2]}", "face": face, "origin": put(panel["origin"]), "pivot": put(door["pivot"], ahead - panel["size"][2]),
                       "axis": door["axis"], "material": "oak", "colour": "6b5138"})
     return out
 
@@ -209,7 +212,7 @@ def hand_built(design: kit_house.Design, kind: dict, fixture: plan.Fixture, midd
         return rough_houses.ramshackle(design.name, body, wall, rough.SOD if wall == "sod" else colour, infill,
                                        {"sod": "sod", "plank": "boards"}.get(wall, "thatch"), kind["chimney"])
     if form == "ruin":
-        return rough_houses.ruin(design.name, body, infill, RUIN_TONE, design.state == "roofed")
+        return ruins.ruin(design.name, body, infill, RUIN_TONE, design.state == "roofed", design.state == COTTAGE)
     if form == "hall":
         return rough_houses.hall(design.name, body, design.wall, colour or DAUB, infill, design.kind == "hall")
     if form == "roundhouse":
@@ -231,7 +234,7 @@ def built(name: str) -> dict:
     if doc["diagnostics"]:
         raise ValueError(f"{name}: {doc['diagnostics']}")
     doc["placements"] = [dict(p, part=p["part"].replace("_country", "")) for p in doc["placements"]]
-    leaves = leaf_rows(doc, middle)
+    leaves = leaf_rows(doc, middle, "ruined" if design.state == COTTAGE else "")
     rows = hand_built(design, kind, fixture, middle, leaves) or framed(design, doc, fixture, middle, leaves)
     leaves = [leaf for leaf in leaves if (leaf_cell(leaf), leaf["face"]) not in design.gaps]
     solid = [row for row in rows + leaves if row["shape"] != "anchor"]

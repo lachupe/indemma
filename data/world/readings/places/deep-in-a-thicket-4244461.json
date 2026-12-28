@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "deep-in-a-thicket-4244461",
  "space": "space:deep-in-a-thicket",
- "bundle_hash": "728b1f291a1a",
  "reader": "claude-opus-5-5, a cloud session, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A spiders' lair in Mirkwood. Through branches pushed aside in the dense black forest one comes into a thorny thicket strewn with bones under a net of interlocked branches, then a lair walled with trees and silk, and a forest floor where a web-covered hole drops into a giant domed cavern webbed from floor to ceiling, rising south-east to the spider lord's throne. A hidden web hatch in the lair leads down into rough earthy burrows that wind on to a tunnel with a slippery hole up to an animal trail.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "this dense part of the forest"
+   "quote": "this dense part of the forest",
+   "text_hash": "abd772328b36"
   },
   {
    "key": "mume:1717477",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "surrounded by walls of trees and web"
+   "quote": "surrounded by walls of trees and web",
+   "text_hash": "54947ff525b9"
   },
   {
    "key": "mume:16509005",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "their crowns disappearing into the green, overgrown canopy"
+   "quote": "their crowns disappearing into the green, overgrown canopy",
+   "text_hash": "fc7371c13332"
   },
   {
    "key": "mume:15181601",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "no exit to the forest above can be seen"
+   "quote": "no exit to the forest above can be seen",
+   "text_hash": "6b0a461d7ca4"
   },
   {
    "key": "mume:15850118",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "Below the cavern dome enormous spider webs"
+   "quote": "Below the cavern dome enormous spider webs",
+   "text_hash": "97238690cc8c"
   },
   {
    "key": "mume:11643253",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "A rough, dug-out tunnel stretches north."
+   "quote": "A rough, dug-out tunnel stretches north.",
+   "text_hash": "3fbd240c7a90"
   }
  ],
  "ways": [

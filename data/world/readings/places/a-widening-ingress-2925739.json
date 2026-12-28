@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "a-widening-ingress-2925739",
  "space": "space:a-widening-ingress",
- "bundle_hash": "bd21840d3a09",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A lair of caves and tunnels inside the hill of Dol Baran: from a claw-scarred earthen hollow in the south a walker passes through a widening feathered cave into a small cavern under wooden rafters, with a barred mining dead end to the west, then east along smoothly worn tunnels with a hermit's man-made side chamber and a rock-choked bird cave behind a hidden door, rising gently east and on through once-inhabited passages to the beamed hollow inside the hill, whose door opens up onto the top of Dol Baran. Everything is dark and under rock on one level.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the floor of this section of cavern"
+   "quote": "the floor of this section of cavern",
+   "text_hash": "9c6ffe4433ad"
   },
   {
    "key": "mume:16206625",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "There are clearly wooden rafters"
+   "quote": "There are clearly wooden rafters",
+   "text_hash": "074149276e38"
   },
   {
    "key": "mume:6068281",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "this section of the tunnel are quite smooth"
+   "quote": "this section of the tunnel are quite smooth",
+   "text_hash": "a2ff10a3239d"
   },
   {
    "key": "mume:1576816",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "The tunnel reveals many signs of mining"
+   "quote": "The tunnel reveals many signs of mining",
+   "text_hash": "f45782f12333"
   },
   {
    "key": "mume:5464521",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "This small, side cavern is clearly man-made"
+   "quote": "This small, side cavern is clearly man-made",
+   "text_hash": "20b011744df6"
   },
   {
    "key": "mume:12598365",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "The ceiling overhead is low, but"
+   "quote": "The ceiling overhead is low, but",
+   "text_hash": "facd696892fa"
   },
   {
    "key": "mume:8932236",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The ceiling in the cave is tall"
+   "quote": "The ceiling in the cave is tall",
+   "text_hash": "5c07a03eec49"
   },
   {
    "key": "mume:5966551",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "The surface of the passage walls"
+   "quote": "The surface of the passage walls",
+   "text_hash": "22081d0d8f1e"
   },
   {
    "key": "mume:11214810",
@@ -87,7 +94,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "sloped along the contours of the hill above"
+   "quote": "sloped along the contours of the hill above",
+   "text_hash": "9c11dbb38a0a"
   },
   {
    "key": "mume:3132057",
@@ -96,7 +104,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "The interior of Dol Baran seems"
+   "quote": "The interior of Dol Baran seems",
+   "text_hash": "7c352e6d2d78"
   }
  ],
  "ways": [],

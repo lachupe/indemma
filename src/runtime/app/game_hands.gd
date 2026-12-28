@@ -55,6 +55,7 @@ func _init(contexts: Contexts, reader: Inspector, way_in: ClientPort) -> void:
 		"state": func(_rest: String) -> Dictionary: return inspector.state(),
 		"read": func(rest: String) -> Dictionary: return {"windows": inspector.open_windows(rest)},
 		"reads": reads,
+		"lacks": lacks,
 		"engine": func(_rest: String) -> Dictionary: return inspector.engine(),
 		"follow": follow,
 		"unfollow": unfollow,
@@ -96,7 +97,6 @@ func visit_changed() -> void:
 	if port.connected() == _visited:
 		return
 	_visited = port.connected()
-	inspector.session_attached = _visited
 	set_process(_visited)
 	if _visited:
 		return
@@ -187,7 +187,14 @@ func answer(asked: Dictionary, here: int) -> void:
 	if not reply.has("ok"):
 		reply["ok"] = true
 	reply["id"] = asked.get("id", 0)
-	if not port.tell(ANSWER, reply):
+	var packed: Array[PackedByteArray] = []
+	if word in Inspector.SPELLED:
+		await inspector.aside(func() -> void: packed.append(TelnetLines.message(ANSWER, reply)))
+		if here != visit:
+			return
+	else:
+		packed.append(TelnetLines.message(ANSWER, reply))
+	if not port.tell_packed(packed[0]):
 		port.tell(ANSWER, {"ok": false, "id": reply["id"], "error": "the answer is too large to send: ask for less"})
 
 func perform(word: String, rest: String) -> Dictionary:
@@ -196,7 +203,8 @@ func perform(word: String, rest: String) -> Dictionary:
 	if word in CHANGING and not own_client and not commands.scripts.allowed:
 		return failed("%s changes the running client: it needs Player scripts, which the player switches on before a client connects" % word)
 	var work: Callable = words[word] if words.has(word) else inspector.words[word]
-	return inspector.masked(await within(work, rest, TypedRead.num(SHORT_S, word, COMMAND_S)))
+	var told: Dictionary = await within(work, rest, TypedRead.num(SHORT_S, word, COMMAND_S))
+	return told if word in Inspector.SPELLED else inspector.masked(told)
 
 func run_command(args: String) -> void:
 	var line: String = args.strip_edges()
@@ -356,6 +364,40 @@ func reads(rest: String) -> Dictionary:
 		return {}
 	return failed("no open window '%s' says '%s'; open: %s" % [window, wanted, JSON.stringify(inspector.open_windows(window)).left(600)])
 
+func lacks(rest: String) -> Dictionary:
+	var seconds: float = 0.0
+	var first: String = rest.get_slice(" ", 0)
+	var wait_word: String = first.trim_suffix("s")
+	if first.ends_with("s") and wait_word.is_valid_int() and wait_word.to_int() >= 0:
+		seconds = clampf(wait_word.to_float(), 0.0, 120.0)
+		rest = after_space(rest)
+	var window: String = rest.get_slice(" ", 0)
+	var forbidden: String = after_space(rest)
+	var phrases: PackedStringArray = []
+	for part: String in forbidden.split("|", false):
+		var phrase: String = part.strip_edges()
+		if not phrase.is_empty():
+			phrases.append(phrase)
+	if window.is_empty() or phrases.is_empty():
+		return failed("lacks [SECONDSs] WINDOW WORDS[|WORDS...]")
+	var all_windows: bool = window == "*"
+	var target: String = "" if all_windows else window
+	var last_hit: Array[Dictionary] = [{}]
+	var absent: bool = await until(func() -> bool:
+		last_hit[0] = first_window_match(inspector.open_windows(target, all_windows), phrases)
+		return last_hit[0].is_empty(), seconds)
+	if absent:
+		return {}
+	return failed("open window '%s' still says '%s'" % [str(last_hit[0].get("window", window)), str(last_hit[0].get("phrase", forbidden))])
+
+static func first_window_match(shown: Dictionary, phrases: PackedStringArray) -> Dictionary:
+	for win: Variant in shown:
+		var text: String = "%s %s" % [str(win), JSON.stringify(shown[win])]
+		for phrase: String in phrases:
+			if text.containsn(phrase):
+				return {"window": str(win), "phrase": phrase}
+	return {}
+
 func holds(rest: String, relation: String, met: Callable) -> Dictionary:
 	var first: String = rest.get_slice(" ", 0)
 	var seconds: float = 0.0
@@ -388,11 +430,74 @@ func visible_of(node: Node, found: Array[Control], wanted: Callable) -> void:
 		if not child is Window or (child as Window).visible:
 			visible_of(child, found, wanted)
 
+func visible_menus(node: Node, found: Array[PopupMenu]) -> void:
+	if node is PopupMenu and (node as PopupMenu).visible:
+		found.append(node as PopupMenu)
+	for child: Node in node.get_children(true):
+		if not child is Window or (child as Window).visible:
+			visible_menus(child, found)
+
+func menu_items_with(words_wanted: String) -> Array[Dictionary]:
+	var menus: Array[PopupMenu] = []
+	visible_menus(get_tree().root, menus)
+	var found: Array[Dictionary] = []
+	for menu: PopupMenu in menus:
+		for index: int in menu.item_count:
+			if menu.is_item_separator(index):
+				continue
+			var text: String = menu.get_item_text(index)
+			var tip: String = menu.get_item_tooltip(index)
+			if words_wanted.is_empty() or ("%s %s" % [text, tip]).containsn(words_wanted):
+				found.append({"menu": menu, "index": index, "text": text, "tip": tip, "disabled": menu.is_item_disabled(index)})
+	return found
+
+func pick_menu_item(found: Array[Dictionary], wanted: String) -> Dictionary:
+	var trimmed: String = wanted.strip_edges()
+	if not trimmed.is_empty():
+		for item: Dictionary in found:
+			if str(item["text"]).strip_edges().nocasecmp_to(trimmed) == 0:
+				return item
+	return found[0]
+
+func press_menu_item(item: Dictionary) -> Dictionary:
+	var menu: PopupMenu = item["menu"]
+	var index: int = item["index"]
+	var text: String = item["text"]
+	if menu.is_item_disabled(index):
+		return failed("the menu item '%s' is disabled" % text)
+	var id: int = menu.get_item_id(index)
+	var should_hide: bool = menu.hide_on_checkable_item_selection if menu.is_item_checkable(index) else menu.hide_on_item_selection
+	if should_hide:
+		menu.hide()
+	menu.index_pressed.emit(index)
+	if is_instance_valid(menu):
+		menu.id_pressed.emit(id)
+	await get_tree().process_frame
+	var named: String = text if not text.is_empty() else str(item["tip"])
+	return {"pressed": named}
+
 func buttons_with(words_wanted: String) -> Array[Control]:
 	var found: Array[Control] = []
 	visible_of(get_tree().root, found, func(node: Node) -> bool:
 		return node is Button and (words_wanted.is_empty() or ("%s %s" % [(node as Button).text, (node as Button).tooltip_text]).containsn(words_wanted)))
 	return found
+
+func pick_button(found: Array[Control], wanted: String) -> Button:
+	var trimmed: String = wanted.strip_edges()
+	var exact: Array[Button] = []
+	if not trimmed.is_empty():
+		for control: Control in found:
+			var button: Button = control
+			if button.text.strip_edges().nocasecmp_to(trimmed) == 0:
+				exact.append(button)
+	var pool: Array[Button] = exact
+	if pool.is_empty():
+		for control: Control in found:
+			pool.append(control as Button)
+	for button: Button in pool:
+		if button.get_viewport() != get_tree().root:
+			return button
+	return pool[0]
 
 func list_buttons(rest: String) -> Dictionary:
 	var rows: Array[Dictionary] = []
@@ -401,17 +506,18 @@ func list_buttons(rest: String) -> Dictionary:
 		var at: Vector2 = centre_in_picture(button)
 		rows.append({"text": button.text, "tip": button.tooltip_text, "disabled": button.disabled,
 			"at": [roundi(at.x), roundi(at.y)]})
+	for item: Dictionary in menu_items_with(rest):
+		rows.append({"text": item["text"], "tip": item["tip"], "disabled": item["disabled"], "menu": true})
 	return {"buttons": rows}
 
 func press_button(rest: String) -> Dictionary:
+	var menu_items: Array[Dictionary] = menu_items_with(rest)
+	if not menu_items.is_empty():
+		return await press_menu_item(pick_menu_item(menu_items, rest))
 	var found: Array[Control] = buttons_with(rest)
 	if found.is_empty():
 		return failed("no visible button says '%s'" % rest)
-	var button: Button = found[0]
-	for control: Control in found:
-		if control.get_viewport() != get_tree().root:
-			button = control
-			break
+	var button: Button = pick_button(found, rest)
 	if button.disabled:
 		return failed("the button '%s' is disabled" % button.text)
 	var named: String = button.text if not button.text.is_empty() else button.tooltip_text
@@ -463,18 +569,36 @@ func press_keys(rest: String) -> Dictionary:
 	return {}
 
 func type_into(rest: String) -> Dictionary:
+	if not "|" in rest:
+		return failed("type HINT|TEXT: no visible field matches '%s'" % rest)
 	var hint: String = rest.get_slice("|", 0)
 	var text: String = rest.substr(rest.find("|") + 1)
 	var found: Array[Control] = []
 	visible_of(get_tree().root, found, func(node: Node) -> bool:
-		return node is LineEdit and ("%s %s" % [(node as LineEdit).placeholder_text, "" if (node as LineEdit).secret else (node as LineEdit).text]).containsn(hint))
-	if found.is_empty() or not "|" in rest:
+		if node is LineEdit:
+			var line: LineEdit = node
+			return ("%s %s" % [line.placeholder_text, "" if line.secret else line.text]).containsn(hint)
+		if node is TextEdit:
+			var edit: TextEdit = node
+			return ("%s %s" % [edit.placeholder_text, edit.text]).containsn(hint)
+		return false)
+	if found.is_empty():
 		return failed("type HINT|TEXT: no visible field matches '%s'" % hint)
-	var field: LineEdit = found[0]
-	field.grab_focus()
-	field.text = text
-	field.text_changed.emit(text)
-	field.text_submitted.emit(text)
+	var control: Control = found[0]
+	for candidate: Control in found:
+		if candidate.get_viewport() != get_tree().root:
+			control = candidate
+			break
+	control.grab_focus()
+	if control is LineEdit:
+		var field: LineEdit = control
+		field.text = text
+		field.text_changed.emit(text)
+		field.text_submitted.emit(text)
+	else:
+		var edit: TextEdit = control
+		edit.text = text
+		edit.text_changed.emit()
 	return {}
 
 func windows() -> Dictionary:

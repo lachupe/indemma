@@ -6,6 +6,7 @@ const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 const MapSource = preload("res://tests/map_source.gd")
 
 func run() -> void:
+	check_crossings()
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
 		return
@@ -57,7 +58,7 @@ func run() -> void:
 		var rooms: Array = stacks[floor_key]
 		for i: int in rooms.size():
 			for j: int in range(i + 1, rooms.size()):
-				if RectIndex.rects_overlap(layout.rect_of(rooms[i]), layout.rect_of(rooms[j])):
+				if RectIndex.rects_overlap(layout.rect_of(rooms[i]), layout.rect_of(rooms[j])) and not clear_crossing(laid.catalogue, rooms[i], rooms[j]):
 					overlaps.append("%s and %s on %s" % [rooms[i], rooms[j], floor_key])
 	print("instance rooms: %d; buildings split beside each other: %d; gaps: %d; buildings with rooms off their lid: %d; rooms over each other: %d" % [
 		measured, split.size(), gaps.size(), unroofed.size(), overlaps.size()])
@@ -65,8 +66,52 @@ func run() -> void:
 	check(split.is_empty(), "roofed rooms beside each other inside an instance a hand says is one roof (one_roof, MAPEDIT.1427/1471) are one building: %s" % [split.slice(0, 8)])
 	check(gaps.is_empty(), "rooms of a building inside an instance on neighbouring cells meet, no gap: %s" % [gaps.slice(0, 8)])
 	check(unroofed.is_empty(), "every room of a building inside an instance stands under its lid: %s" % [unroofed.slice(0, 8)])
-	check(overlaps.is_empty(), "no room inside an instance stands over another of its space and storey, a grown room least of all: %s" % [overlaps.slice(0, 8)])
+	check(overlaps.is_empty(), "overlapping rooms on one instance storey must be a raised bridge and its through waterway: %s" % [overlaps.slice(0, 8)])
 	end_test(0)
+
+static func through(layout: MapLayout, id: String, axis: int) -> bool:
+	for side: int in [axis, axis + 2]:
+		var connected: bool = false
+		var back: int = (side + 2) % 4
+		for other: String in layout.room_table.leads(id, Grid.SIDES[side]):
+			if other in layout.beside(id, side) and id in layout.beside(other, back) and id in layout.room_table.leads(other, Grid.SIDES[back]):
+				connected = true
+				break
+		if not connected:
+			return false
+	return true
+
+static func clear_crossing(map: MapCatalogue, a: String, b: String) -> bool:
+	var layout: MapLayout = map.layout
+	var water: String = a if layout.water(a) else b
+	var deck: String = b if water == a else a
+	if not layout.water(water) or layout.water(deck) or layout.ground.deck_over(water) != deck or not BakedRooms.flag(map, deck, "bridge"):
+		return false
+	var low: float = layout.ground.room_floor(water)
+	var high: float = layout.ground.room_floor(deck)
+	if not layout.has_ground_record(deck) or high <= low or RectIndex.same_band(low, high):
+		return false
+	return (through(layout, deck, 0) and through(layout, water, 1)) or (through(layout, deck, 1) and through(layout, water, 0))
+
+func check_crossings() -> void:
+	var map: MapCatalogue = made_up_catalogue({
+		"1": {"terrain": "WATER", "exits": {"west": "3", "east": "4"}},
+		"2": {"terrain": "ROAD", "exits": {"south": "5", "north": "6"}},
+		"3": {"cell": Vector3i(-1, 0, 0), "terrain": "WATER", "exits": {"east": "1"}},
+		"4": {"cell": Vector3i(1, 0, 0), "terrain": "WATER", "exits": {"west": "1"}},
+		"5": {"cell": Vector3i(0, -1, 0), "exits": {"north": "2"}},
+		"6": {"cell": Vector3i(0, 1, 0), "exits": {"south": "2"}},
+	})
+	BakedFixture.room_rows(map, {"2": {"bridge": true}})
+	map.layout.take_grounds({"1": {"f": 0.0, "dk": "2"}, "2": {"f": Grid.LEVEL_HEIGHT}})
+	check(clear_crossing(map, "1", "2") and clear_crossing(map, "2", "1"), "the deck and water are clear in either room order")
+	map.layout.take_grounds({"1": {"f": 0.0, "dk": "2"}, "2": {"f": 0.0}})
+	check(not clear_crossing(map, "1", "2"), "a bridge at the water's height still overlaps")
+	map.layout.take_grounds({"1": {"f": 0.0}, "2": {"f": Grid.LEVEL_HEIGHT}})
+	check(not clear_crossing(map, "1", "2"), "height alone cannot turn an overlap into a crossing")
+	map.layout.take_grounds({"1": {"f": 0.0, "dk": "2"}, "2": {"f": Grid.LEVEL_HEIGHT}})
+	map.room_table.drop_exit("3", "east")
+	check(not clear_crossing(map, "1", "2"), "a waterway missing a return is no through passage")
 
 func gap_to(layout: MapLayout, id: String, side: int) -> Array[String]:
 	var found: Array[String] = []

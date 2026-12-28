@@ -20,7 +20,7 @@ from bake.cave_shell import shell_members  # noqa: E402
 from bake.shared import store as piece_store  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 
-ROOMS = {"12": "space:deep", "7": "space:deep", "130": "space:hall"}
+ROOMS = {"12": {"frame": "space:deep", "way": 2.6}, "7": {"frame": "space:deep", "way": 2.3}, "130": {"frame": "space:hall", "way": 2.6}}
 FRAMES = ["space:hall", "space:deep", "space:empty"]
 
 
@@ -45,17 +45,17 @@ class ShellPieces(unittest.TestCase):
         self.assertEqual(shell_members.record_of(self.store.reader()), {"rooms": ["7", "12", "130"], "frames": FRAMES})
         self.assertEqual(shell_members.read(self.path), shell_members.record(ROOMS, FRAMES))
 
-    def test_the_rooms_are_none_before_the_step_and_a_list_after_it_with_or_without_a_room(self):
+    def test_the_rooms_are_none_before_the_step_and_their_ways_widths_after_it_with_or_without_a_room(self):
         self.assertIsNone(shell_members.rooms_of(self.store.reader()))
         self.put({}, FRAMES)
-        self.assertEqual(shell_members.rooms_of(self.store.reader()), [])
+        self.assertEqual(shell_members.rooms_of(self.store.reader()), {})
         self.put(ROOMS, FRAMES)
-        self.assertEqual(shell_members.rooms_of(self.store.reader()), ["7", "12", "130"])
+        self.assertEqual(shell_members.rooms_of(self.store.reader()), {"7": 2.3, "12": 2.6, "130": 2.6})
 
     def test_a_piece_a_room_and_a_frame(self):
         self.put(ROOMS, FRAMES)
         reader = self.store.reader()
-        self.assertEqual(reader.all(shell_members.ROOM), {rid: {"frame": fid} for rid, fid in ROOMS.items()})
+        self.assertEqual(reader.all(shell_members.ROOM), ROOMS)
         self.assertEqual(sorted(reader.keys(shell_members.FRAME)), sorted(FRAMES))
 
     def test_an_unchanged_record_rewrites_nothing_and_a_room_leaving_moves_only_its_piece(self):

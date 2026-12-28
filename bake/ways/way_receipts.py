@@ -1,13 +1,12 @@
 from __future__ import annotations
 
 from bake.inputs import hand_receipts
+from bake.inputs.hand_receipts import ROOM_FACT
 from bake.inputs.tree_flag import UP_A_TREE
 from bake.layout import baked_layout
-from bake.shared import keys
 from bake.ways import way_encode
 from bake.ways.ground_piece import HAND_PIECES
 
-ROOM_FACT = "room_fact"
 SEAT_FIELD = baked_layout.kind_of(baked_layout.FIELD, baked_layout.SEAT)
 PATHS = "layout/paths"
 INPUTS = (ROOM_FACT, SEAT_FIELD, hand_receipts.book_kind(hand_receipts.SIDES))
@@ -142,15 +141,6 @@ def note_lines(book, layers, rooms, ends, paths):
     return book
 
 
-def rooms_of(tx, wanted):
-    found = {key: tx.get(ROOM_FACT, key) for key in sorted(wanted)}
-    found = {key: room for key, room in found.items() if room is not None}
-    if set(wanted) - set(found):
-        by_id = {keys.unserved_key(room["id"]): room for room in tx.all(ROOM_FACT).values()}
-        found.update((key, by_id[key]) for key in wanted if key not in found and key in by_id)
-    return found
-
-
 def paths_of(tx):
     held = tx.get(SEAT_FIELD, PATHS)
     if held is None:
@@ -158,8 +148,8 @@ def paths_of(tx):
     return baked_layout.plain(held)
 
 
-def carry(tx, ends, out):
+def carry(tx, ends, book):
     layers = hand_receipts.room_layers()
     wanted = {key for field in FIELDS for _name, key in hand_receipts.room_field_rows(layers, field)}
-    book = note_lines(hand_receipts.book_of(tx, hand_receipts.SIDES), layers, rooms_of(tx, wanted), ends, paths_of(tx))
-    return hand_receipts.write(out, book)
+    rooms = {key: room for key, (_held, room) in hand_receipts.rooms_of(tx, wanted).items()}
+    return note_lines(book, layers, rooms, ends, paths_of(tx))

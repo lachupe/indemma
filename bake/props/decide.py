@@ -31,7 +31,9 @@ its kind and verdict (bake/props/amounts.py reread_decision), its closed fields 
 did not answer keeps Y.4b's guard (`decided:unverified`) and the catch-alls' `decided:reread`.
 """
 import collections
+import json
 import math
+import os
 import re
 import sys
 
@@ -42,8 +44,9 @@ from bake.inputs import room_reading as rr
 from bake.inputs import sky as room_sky
 from bake.props import flag_sets as pfs
 from bake.props.amounts import AMOUNT_RANK, amount_word, load_rr7, merge_count, with_amount  # noqa: F401
+from bake.props import reread_match
 from bake.props.amounts import REREAD_TALLIES, plant_of, reread_decision, with_reread
-from bake.props.fields import MAKES, MATERIALS, SIZES, STATES, closed_fields, item_fields  # noqa: F401
+from bake.props.fields import MAKES, MATERIALS, SIZES, STATES, closed_fields, item_fields, put_out  # noqa: F401
 from bake.props import registry as pr
 from bake.props.drawn import drawn_building
 from bake.props import contents as pc
@@ -51,10 +54,54 @@ from bake.props.where import CORNER, SIDE, SIDES4, UNSAID, WAY_ONLY_KINDS, hang,
 from bake.props.looks import BEAMS, corpse_look, wagon_look, y13_look  # noqa: F401
 from bake.props.water import BANKED_TERRAIN, ON_WATER, UNDER_WATER_TERRAIN, WATER_GUARD
 from bake.props.word_rules import NO_KIND, kinds_of
+from bake.room_rules.room_facts import words as word_lists
 from bake.side_pieces import town_houses
 from bake.shared import count_bands
 from bake.room_rules import model_pool
 from bake.shared import vocab
+
+WALL_ART_KINDS = ('mural', 'wall_painting', 'wall_relief')
+ART_NOUN = (r'(?:paintings?|murals?|frescoe?s?|carvings?|bas-reliefs?|reliefs?|runes?|etchings?|engravings?|drawings?|'
+            r'images?|pictures?|portraits?|tapestr(?:y|ies)|writings?|letters?|inscriptions?|motifs?|maps?|designs?|'
+            r'patterns?|symbols?)')
+FADED_ART = re.compile(
+    r'(?:almost completely faded|all but faded|faded?(?: away| with age)?|faint|dimly (?:seen|visible)|'
+    r'dim remnants? of|barely (?:visible|legible|detectable)|scarcely visible|hardly visible|blurred(?: with age)?|'
+    r'flaked away|worn away|peeling|unreadable)\W+(?:\w+\W+){0,4}?' + ART_NOUN
+    + r'|' + ART_NOUN + r'\W+(?:\w+\W+){0,8}?(?:have |has |are |is |seem |were |was |now |still |almost |completely |'
+    r'mostly |nearly |for the most part |many are |though |and |but )*'
+    r'(?:faded|faint|blurred(?: with age)?|worn away|peeling|unreadable|barely (?:visible|legible|detectable)|'
+    r'dimly (?:seen|visible)|almost completely faded|all but faded|no longer able to be seen)'
+    + r'|\bpaint\W+(?:\w+\W+){0,2}?peeling\b',
+    re.I,
+)
+FEW_ART = re.compile(r'\b(?:a few|few|couple of|some old)\s+(?:of (?:the|these|its) )?(?:(?!(?:a|an|the|with|of)\b)[\w-]+,?\s+){0,6}?'
+                     + ART_NOUN + r'\b', re.I)
+
+
+def sentence_at(text, quote):
+    if not text or not quote:
+        return quote or ''
+    low_t = text.lower()
+    low_q = quote.lower().strip()
+    idx = low_t.find(low_q)
+    if idx < 0:
+        return quote
+    start = max(low_t.rfind('.', 0, idx), low_t.rfind('!', 0, idx), low_t.rfind('?', 0, idx)) + 1
+    ends = [pos for pos in (low_t.find('.', idx + len(low_q)), low_t.find('!', idx + len(low_q)), low_t.find('?', idx + len(low_q))) if pos >= 0]
+    end = min(ends) + 1 if ends else len(text)
+    return text[start:end].strip()
+
+
+def apply_wall_art(item, kind, p, desc):
+    if kind not in WALL_ART_KINDS:
+        return
+    text = '%s. %s' % (str(p.get('what', '')), sentence_at(desc, str(p.get('e', ''))))
+    if FADED_ART.search(text):
+        item['faded'] = True
+    if FEW_ART.search(text):
+        item['few'] = True
+
 
 RULES = pr.RULES
 HAND_LAYERS = ('readings.json', 'layout_hand.json', 'relief_climbs.json', 'relief_scale.json')
@@ -70,6 +117,7 @@ DECIDED_WHY = ('crowd', 'loose', 'system', 'skip', 'reread', 'none',
                'placement',
                'merged',
                'doorway_elsewhere',
+               'no_arch',
                'no_wall',
                'over_limit',
                'unregistered')
@@ -87,6 +135,7 @@ def outcome(name):
 
 
 NEAR = 100
+ARCH_STATED = re.compile(r'\b(?:arch(?:es|ed|way|ways)?|arcades?|gateways?)\b', re.I)
 NAMES = {
     'ruins': r'ruin|crumbl|collapsed|foundations|remains',
     'graves': r'grave|tomb|barrow|burial|headstone|cemetery|graveyard',
@@ -148,7 +197,7 @@ NAMES = {
     'candle_stand': r'candle|candelabr|taper',
     'crate': r'crates?\b|box\b|boxes\b|packing|cases?\b',
     'cairn': r'cairn|(?:pile|heap|mound|stack)s? of (?:\w+ )?stones?\b|stones? (?:piled|heaped|stacked)|piled stones',
-    'stalagmites': r'stalagm|stalact|dripstone|formation',
+    'stalagmites': r'stalagm|dripstone|formation',
     'ladder': r'ladder|rungs?\b',
     'herbs': r'herb|thyme|sage\b|mint\b|rosemary|parsley|basil|athelas|kingsfoil|camomile|chamomile|oregano|dill\b|'
              r'fennel|tarragon|lovage|aromatic|fragran',
@@ -455,7 +504,9 @@ def kind_of(name):
 UNDER_A_ROOF_NOT = {'tree', 'boat_afloat'}
 CAVE_TERRAIN = {'CAVERN', 'TUNNEL'}
 CAVE_ONLY = {'crystals'}
+SHELL_CARVES = {'archway'}
 SKY_REFUSED = 'placement', 'not under its sky'
+CAVE_REFUSED = 'placement', 'the cave shell draws this room'
 SKY_REPORT = 'left out under a sky they do not stand under, by kind'
 
 
@@ -463,6 +514,17 @@ RACK_WORDS = {'bow_rack': re.compile(r'\b(?:bows?|quivers?|arrows?)\b'),
               'weapon_rack': re.compile(r'\b(?:weapons?|arms|armou?r|spears?|swords?|axes?|polearms?|pikes?|halberds?|'
                                         r'maces?|blades?|shields?|backswords?|shortswords?|longspears?)\b'),
               'tool_rack': re.compile(r'\btools?\b|\b(?:shovels?|rakes?|saws?|hammers?|picks?)\b')}
+REFUSE_WORDS = re.compile(r'\b(?:garbage|refuse|rubbish|trash|offal|filth|junk|rags?|dung|guano)\b')
+STONE_WORDS = re.compile(r'\b(?:stones?|stonework|rocks?|rubble|boulders?|masonry|bricks?|gravel|pebbles?|slabs?|scree|marble|'
+                         r'obsidian)\b')
+BONE_WORDS = re.compile(r'\bbones?\b')
+
+
+def heap_matter(p):
+    said = norm('%s %s' % (p.get('what', ''), p.get('e', '')))
+    if STONE_WORDS.search(said) or not REFUSE_WORDS.search(said):
+        return ''
+    return 'bones' if BONE_WORDS.search(said) else 'refuse'
 
 
 def aliases_of(reg):
@@ -518,6 +580,19 @@ def named(kind, near, aliases=None):
     return re.search(r'\b(?:%s)' % names_kind(kind, aliases), near) is not None
 
 
+def quote_denies(text, quote, kind, aliases=None, what=''):
+    """Whether the room's words `text` deny every mention of `kind` inside the reading's `quote`, or, where the quote
+    names it not at all while the reading's own name for the thing (`what`) does, every mention of it in the words."""
+    quote = word_lists.normalize(quote)
+    at = text.find(quote)
+    text, at = (text, at) if at >= 0 else (quote, 0)
+    thing = r'\b(?:%s)[\w-]*' % names_kind(kind, aliases)
+    said = [m for m in re.finditer(thing, text) if at <= m.start() < at + len(quote)]
+    if not said and re.search(thing, norm(what)):
+        said = list(re.finditer(thing, text))
+    return bool(said) and all(word_lists.denied(text, m.start(), m.end()) for m in said)
+
+
 ROOT_ROOF = re.compile(r'\b(?:ceilings?|roof|overhead|dangl\w*|hang(?:s|ing)?)\b', re.I)
 ROOT_FLOOR = re.compile(r'\b(?:floor|ground|underfoot|fallen|lying|soil)\b', re.I)
 
@@ -525,6 +600,11 @@ ROOT_FLOOR = re.compile(r'\b(?:floor|ground|underfoot|fallen|lying|soil)\b', re.
 def ceiling_roots(p):
     text = ' '.join(str(p.get(key, '')) for key in ('what', 'where', 'e'))
     return bool(ROOT_ROOF.search(text) and not ROOT_FLOOR.search(text))
+
+
+def arch_stated(category, p, quote):
+    named_as = p.get('kind' if category == 'exit' else 'what', '')
+    return ARCH_STATED.search('%s %s' % (named_as, quote)) is not None
 
 
 def item_name(kind, look, suffix):
@@ -563,6 +643,14 @@ class Room:
                      and (side is None or it['prop'].split('@')[-1] == side)), None)
 
 
+def no_trees_pattern():
+    with open(os.path.join(rr.ROOT, 'data', 'props', 'named_trees.json')) as f:
+        return re.compile(json.load(f)['states']['none'], re.I)
+
+
+NO_TREES = no_trees_pattern()
+
+
 def row_value(f):
     v = f[2]
     return ' '.join(str(x) for x in (v.values() if isinstance(v, dict) else v if isinstance(v, list) else [v]))
@@ -589,6 +677,12 @@ class Baker:
                 self.cells[tuple(room['at'])].append(room.get('name', ''))
         self.reset_counts()
 
+    COUNT_FIELDS = (
+        'contents_filled', 'sky_dropped', 'reread', 'flag_items', 'flag_rooms', 'flag_skipped',
+        'water_guard', 'outcomes', 'by_kind', 'unregistered', 'words', 'huts', 'no_gateway',
+        'beyond', 'where_how', 'skipped_guard', 'items_by',
+    )
+
     def reset_counts(self):
         self.contents_filled = collections.Counter()
         self.sky_dropped = collections.Counter()
@@ -609,6 +703,13 @@ class Baker:
         self.where_how = collections.Counter()
         self.skipped_guard = collections.Counter()
         self.items_by = collections.Counter()
+
+    def take_counts(self):
+        return {name: getattr(self, name) for name in self.COUNT_FIELDS}
+
+    def set_counts(self, counts):
+        for name, value in counts.items():
+            setattr(self, name, value)
 
     def row_of(self, key):
         row = self.reg.get(key)
@@ -653,9 +754,12 @@ class Baker:
         ctx = {'key': key, 'i': i, 'room': room, 'reading': reading or {}, 'seen': seen, 'answer': answer,
                'doors': set(answer.get('doors', ())), 'open': set(answer.get('open', ())), 'r': r, 'roofed': roofed,
                'words': norm(' '.join([room.get('desc', ''), *contents_lines])), 'contents_lines': contents_lines,
+               'texts': (room.get('desc', ''), *contents_lines),
+               'said': word_lists.normalize(' '.join([room.get('desc', ''), *contents_lines])),
                'word_sides': {w['kind']: w['side'] for w in answer.get('words', ()) if w.get('side')}}
         if reading:
-            said = self.rr7.get(key, {})
+            refused = set()
+            said = reread_match.answers_for(reading, self.rr7.get(key, {}), refused)
             for n, p in enumerate(reading.get('props') or []):
                 if isinstance(p, dict):
                     self.one(ctx, 'prop', pr.norm(p.get('kind', '')), with_reread(p, said.get('p%d' % n)))
@@ -670,6 +774,11 @@ class Baker:
                     self.one(ctx, 'exit', 'exit:' + pr.norm(e['kind'][0]), with_reread({'kind': e['kind'][0], 'what': e['kind'][0],
                              'where': side, 'e': str(e['kind'][2]) if len(e['kind']) > 2 else ''}, said.get('x:' + side), exit=True),
                              side=side)
+            for iid, answer_left in reread_match.still_named(self.rr7.get(key, {}), said, ctx['words'], refused):
+                kind = pr.norm(str(answer_left.get('kind', ''))).replace(' ', '_').replace('-', '_')
+                if kind in self.reg:
+                    p = {'kind': kind, 'what': kind.replace('_', ' '), 'where': '', 'e': str(answer_left['asked'][1])}
+                    self.one(ctx, 'prop' if iid.startswith('p') else 'row', kind, dict(with_reread(p, answer_left), _older=True))
         self.fill_flags(ctx, reading is not None)
         self.fill_words(ctx, reading is not None)
         pc.fill(self, ctx, reading is not None, kind_of, item_name)
@@ -715,6 +824,9 @@ class Baker:
                 self.reread[REREAD_TALLIES[4]][rekind] += 1
                 r.record(category, regkey, 'decided:placement')
                 return
+        matter = heap_matter(p) if end is self.row_of('rubble') else ''
+        if matter:
+            end, pick = self.row_of(matter), matter
         d = end['decision']
         if d == 'undecided':
             raise BakeError('kind %r is undecided in data/props/registry.json' % regkey)
@@ -731,6 +843,9 @@ class Baker:
         r.kinds[at] = kind
         if not kind:
             decide('skip')
+            return
+        if (category == 'row' and kind == 'tree' and NO_TREES.search(str(p.get('what', '')).strip())):
+            decide('none')
             return
         builder = end['builder']
         spec = self.kinds[kind]
@@ -758,6 +873,9 @@ class Baker:
             self.skipped_guard[kind] += 1
             decide('unverified')
             return
+        if quote_denies(ctx['said'], quote, kind, self.aliases, p.get('what', '')):
+            decide('none')
+            return
         hut = {}
         if kind in FRONTAGE_KINDS:
             hut = frontage(p, room, self.mm, ctx['reading'], self.regions.get(ctx['i'], ''), self.people, self.cells, kind, ctx['key'], ctx['i'])
@@ -776,10 +894,13 @@ class Baker:
         if seen.get('add') or seen.get('props') or kind in seen.get('suppress', ()):
             decide('hand')
             return
-        fields = item_fields(p)
+        fields = item_fields(p, kind, ctx['texts'])
         if not self.placement_allowed(ctx, kind, record=at):
             return
         doorway = builder == 'opening'
+        if doorway and kind == 'archway' and not arch_stated(category, p, quote):
+            decide('no_arch')
+            return
         if doorway:
             suffix = side if category == 'exit' else where_of(p.get('where', ''), True)[0]
             how = 'the exit' if category == 'exit' else 'a side'
@@ -806,10 +927,13 @@ class Baker:
             same = r.find(kind)
         if hut:
             look, suffix, how = hut['look'], hut['side'], hut['how']
+        if same is not None and (same.get('state') == 'empty') != (fields.get('state') == 'empty'):
+            same = None
         if same is not None and not (hut and hut.get('several') and not same.get('_second')):
             decide('merged')
             same.setdefault('also', []).append('%s %s "%s"' % (category, regkey, quote))
-            merge_count(same, p, category)
+            merge_count(same, p, category, kind, names_kind(kind, self.aliases), [norm(line) for line in ctx['contents_lines']])
+            apply_wall_art(same, kind, p, room.get('desc', ''))
             return
         what = str(p.get('what', '')).strip()
         detail = '; '.join(s for s in (what, str(p.get('where', '')).strip()) if s and category != 'exit')
@@ -828,6 +952,7 @@ class Baker:
                 'source': category, 'evidence': evidence, '_at': at}
         item.update(fields)
         counted(item, p)
+        apply_wall_art(item, kind, p, room.get('desc', ''))
         if hut and hut.get('one'):
             item.pop('amount', None)
             if 'n' in item:
@@ -841,11 +966,11 @@ class Baker:
             r.items.append(dict(item, evidence=evidence + ' [the second of several]', _second=True))
 
     def landmark_side(self, item):
-        """(kind, side) of a baked item that is a landmark (LANDMARK_PLACES, one a room) placed on one side (north, east, south,
-        west), else (kind, '')."""
+        """(kind, side) of a baked item that is a landmark (LANDMARK_PLACES, one a room, or a kind the rules mark `landmark`) placed on one side
+        (north, east, south, west), else (kind, '')."""
         kind = kind_of(item['prop'])
         spec = self.kinds.get(kind, NO_KIND)
-        if spec.place not in LANDMARK_PLACES or spec.max != 1:
+        if not spec.landmark and (spec.place not in LANDMARK_PLACES or spec.max != 1):
             return kind, ''
         side = where_of(item.get('where', ''), False)[0]
         return kind, side if side in SIDE_EXIT else ''
@@ -934,7 +1059,8 @@ class Baker:
                 r.dropped.append((kind, 're-kinded by the reading'))
                 continue
             self.words['filled'][kind] += 1
-            r.items.append({'_read': read, 'prop': item_name(kind, w.get('appearance', ''), side), 'origin': 'words',
+            cold = kind == 'campfire' and put_out(kind, {'e': w.get('evidence', '')}, ctx['texts'])
+            r.items.append({**({'state': 'out'} if cold else {}), '_read': read, 'prop': item_name(kind, w.get('appearance', ''), side), 'origin': 'words',
                             'builder': row['builder'], 'source': 'words', 'rule': w.get('rule', ''),
                             'evidence': 'words %s (%s): %s' % (w.get('rule', ''), w.get('source', ''), w.get('evidence', ''))})
 
@@ -983,7 +1109,9 @@ class Baker:
     def placement_allowed(self, ctx, kind, record=None):
         roofed = ctx['roofed']
         terrain = ctx['room'].get('terrain')
-        if (roofed and kind in UNDER_A_ROOF_NOT) or (kind in CAVE_ONLY and (not roofed or terrain not in CAVE_TERRAIN)):
+        if ctx['room'].get('shell') and kind in SHELL_CARVES:
+            why = CAVE_REFUSED
+        elif (roofed and kind in UNDER_A_ROOF_NOT) or (kind in CAVE_ONLY and (not roofed or terrain not in CAVE_TERRAIN)):
             self.sky_dropped[kind] += 1
             why = SKY_REFUSED
         elif terrain in UNDER_WATER_TERRAIN and (kind in self.on_land or kind == 'boat_afloat'):

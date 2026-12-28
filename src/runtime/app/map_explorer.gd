@@ -1,6 +1,9 @@
 class_name MapExplorer
 extends Node3D
 
+const TextureStream = preload("res://src/runtime/render/texture_stream.gd")
+var texture_stream := TextureStream.new()
+
 var catalogue: MapCatalogue
 var layout: MapLayout:
 	get:
@@ -58,6 +61,7 @@ var worker: Thread
 var loading: bool = false
 var startup := StartupMonitor.new(RendererChoice.summary)
 var loading_panel := LoadingPanel.new()
+var closing_panel := ClosingPanel.new()
 var readers := SessionReaders.build(ReactionRules.shipped())
 var startup_watch: StartupWatch = StartupWatch.new(contexts)
 var render_scale := RenderScale.new()
@@ -121,6 +125,7 @@ var last_remote_position: Dictionary = {}
 var input_debug: bool = false
 var room_context := PopupMenu.new()
 var thing_card := ThingCard.new()
+var own_card := OwnCard.new()
 var ground_loot := GroundLoot.new()
 var examine_popup := ExaminePopup.new()
 var props_report := AcceptDialog.new()
@@ -182,15 +187,13 @@ func prioritize_play(budget: FrameBudget) -> void:
 	budget.pacing.update(Time.get_ticks_usec(), link.is_open(), facts.enemy_here == ActionFacts.YES, fight, known, budget.delays)
 	FrameBudget.end(&"session.present")
 
-const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
-
 func render_snapshot() -> Dictionary:
 	var context: Dictionary = startup.memory_now()
-	if world_terrain != null and world_terrain.land_bake != null:
-		var land := world_terrain.land_bake as LandBakeScript
-		if land != null:
-			context["terrain"] = {"idle": land.idle(), "tiles": land.stats["chunks"], "passes": land.stats["passes"],
-				"texels": land.texels, "detail": world_terrain.land_detail}
+	if texture_stream.attached:
+		context["graphics_memory_bytes"] = texture_stream.memory.snapshot()
+	if world_terrain != null and world_terrain.place != null:
+		var land := world_terrain.place as LandPlace
+		context["terrain"] = {"idle": land.settled(), "layers": land.tiles.pushed_total, "detail": GraphicsSettings.live_land_detail()}
 	context.merge(RenderSnapshot.preferences(get_window()))
 	context.merge(RenderSnapshot.scene_settings(lighting.environment, lighting.sun))
 	context.merge({"room": window.current, "settled": startup.is_settled(),
@@ -235,6 +238,11 @@ func _ready() -> void:
 			KitLoad.history().open(FindsShare.world_key)
 		io.quiet_source = func() -> bool:
 			return not link.is_open() or vitals.position() in ["resting", "sleeping"]
+	texture_stream.memory.shared = MemoryBudget.shares_memory(RenderingServer.get_video_adapter_type())
+	texture_stream.memory.physical = TypedRead.int_of(OS.get_memory_info(), "physical", -1)
+	texture_stream.memory.low_water = MemoryBudget.low_water(texture_stream.memory.physical)
+	texture_stream.memory.host_available = MemoryBudget.available_bytes
+	texture_stream.start(get_tree())
 	AntiAliasing.lay(get_viewport(), AntiAliasing.for_run(OS.get_cmdline_user_args()))
 	render_scale.gpu_source = _gpu_usec
 	render_scale.watch(get_tree(), func() -> bool: return not contexts.map.starting())
@@ -262,6 +270,7 @@ func _ready() -> void:
 	session.lifecycle = lifecycle
 	session.host_game_away = func() -> String: return game_away
 	session.host_mmapper_url = func() -> String: return mmapper_url
+	session.host_mmapper_fixed = func() -> bool: return mmapper_cli_override
 	session.host_choose_link = choose_link
 	session.host_connection_settings = connection_settings
 	session.host_set_connection_settings = update_connection_settings
@@ -286,8 +295,8 @@ func _ready() -> void:
 	ui.context_providers = context_providers
 	ui.flag_sources = flag_sources
 	ui.console = console
-	ui.status.told.connect(console.write_status)
-	ui.status.told.connect(hud.show_status)
+	ui.status.told.connect(func(words: String, colour: String) -> void: console.write_status(words, colour, ui.status.text_bold))
+	ui.status.told.connect(func(words: String, colour: String) -> void: hud.show_status(words, colour, ui.status.text_bold))
 	ui.host_discovery_enabled = discovery.discovery_enabled
 	ui.host_trade_windows = func() -> Object: return trade_windows
 	ui._add_feature = add_feature
@@ -302,6 +311,7 @@ func _ready() -> void:
 	ui.results = results
 	ui.search = search
 	ui.map_picker = map_picker
+	lighting.window_seen = RoomGlazing.seen
 	ui.lighting = lighting
 	ui.ground_cover = ground_cover
 	ui.host_remember_settings = remember_settings
@@ -369,9 +379,8 @@ func _ready() -> void:
 	add_child(occupants)
 	occupants.visible = false
 	occupants.database = mob_db
-	mob_db.changed.connect(func(_key: String) -> void:
-		occupants.mark_all()
-		refresh_present())
+	contexts.ui.host_refresh_marks = occupants.mark_all
+	mob_db.changed.connect(func(_key: String) -> void: contexts.ui.refresh_sightings())
 	occupants.rigs.spread = true
 	occupants.zones.open(occupants, persist_settings, func() -> String: return body_view.body_room, func() -> MapCatalogue: return catalogue, func() -> MapWindow: return window)
 	add_child(objects_view)
@@ -431,7 +440,9 @@ func _ready() -> void:
 			elif argument.begins_with("--overlay="): overlay_path = argument.trim_prefix("--overlay=")
 			elif argument.begins_with("--room="): initial_reference = argument.trim_prefix("--room=")
 		print(MemoryBudget.words(MemoryBudget.read()))
-		restarting = RendererChoice.check_at_start(self, kept)
+		restarting = RendererChoice.check_at_start(self, kept, texture_stream.memory.heap)
+		if texture_stream.attached:
+			texture_stream.quality = GraphicsSettings.live_model_textures()
 		if restarting:
 			pass
 		elif MapSeed.is_seed(map_path):
@@ -555,11 +566,10 @@ func flash(text: String) -> void:
 	hud.info.show_notice(text)
 
 func _art_for_room(id: String) -> Dictionary:
-	if catalogue == null or id.is_empty():
+	if catalogue == null or not catalogue.mapped(id):
 		return {}
-	var server_id: String = catalogue.room_table.server_of(id)
 	var area_key: String = ZoneBook.key_of(catalogue.field(id, "area", ""))
-	return hud.info.place_art.for_room(id, server_id, zones.book if zones != null else null, area_key)
+	return hud.info.place_art.for_room(id, zones.book, area_key)
 
 func _attach_art(dossier: Dictionary, id: String) -> Dictionary:
 	var art: Dictionary = _art_for_room(id)
@@ -573,14 +583,17 @@ func open_room_details_for(id: String) -> void:
 	var dossier: Dictionary = _attach_art(RoomDossier.build(dossier_sources(), id), id)
 	hud.info.open_details_for(dossier)
 
+func _on_place_button_pressed() -> void:
+	commands.run_bound("#place")
+
 func _on_info_exit_clicked(direction: String, _door_name: String, is_door: bool, is_open: bool, button_index: int) -> void:
 	if direction.is_empty():
 		return
 	if button_index == MOUSE_BUTTON_RIGHT and is_door:
-		commands.run_bound("#way menu " + direction)
+		commands.run_bound("#way menu " + direction, {"place_room": hud.info.room_id_copied()})
 	elif is_door and not is_open:
 		commands.run_bound("#way toggle " + direction)
-	elif button_index == MOUSE_BUTTON_LEFT:
+	elif button_index == MOUSE_BUTTON_LEFT and hud.info.confirm_way(direction):
 		commands.run_bound(direction)
 
 func update_room_details(away_first: bool = false) -> void:
@@ -600,7 +613,7 @@ func update_room_details(away_first: bool = false) -> void:
 		hud.info.show_room("Undiscovered", "Not discovered yet.", "", "")
 		hud.info.show_flags(PackedStringArray())
 		hud.info.show_exits([])
-		hud.info.show_place_art({})
+		hud.show_place_art({})
 		main_menu.exit_entries = []
 		return
 	var room_exits: Dictionary = catalogue.room_table.exits(body_view.current)
@@ -656,7 +669,7 @@ func update_room_details(away_first: bool = false) -> void:
 				suffix = " · one way"
 			var road: Dictionary = KnownExits.road(catalogue, body_view.current, direction)
 			suffix += " · " + str(road["classification"]) if not road.is_empty() else ""
-			if DiscoveryPolicy.secret_of(catalogue, body_view.current, direction):
+			if KnownWays.secret_of(catalogue, body_view.current, direction):
 				suffix += " · hidden door"
 			var destination: String = target
 			var way: String = direction
@@ -678,10 +691,11 @@ func update_room_details(away_first: bool = false) -> void:
 	var place_space: String = place[4]
 	hud.info.show_place(place_kind, place_mmapper, place_ours, place_inside, place_space)
 	hud.info.show_flags(room_flags(body_view.current))
-	hud.info.show_place_art(_art_for_room(body_view.current))
-	hud.info.show_exits(exits, RoomNotes.of(catalogue, OverlayKeys.stable_key(catalogue, body_view.current)), navigator.free_travel())
+	var place_slug: String = zones.place_for_room(catalogue, body_view.current)
+	hud.show_place_art(_art_for_room(body_view.current) if place_slug.is_empty() else {}, place_slug, zones.places)
+	hud.info.show_exits(exits, RoomNotes.of(catalogue, OverlayKeys.stable_key(catalogue, body_view.current)))
 	main_menu.exit_entries = entries
-	refresh_present()
+	contexts.ui.refresh_present()
 
 func mume_room() -> Dictionary:
 	if body_view.body_placed() or body_view.peeking or not game_away.is_empty():
@@ -708,7 +722,10 @@ func show_mume_room(told: Dictionary) -> void:
 	exits.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return (order.find(a["direction"]) if a["direction"] in order else 99) < (order.find(b["direction"]) if b["direction"] in order else 99))
 	var server: int = MumeLink.id_number(told.get("id"))
-	hud.info.show_room(str(told.get("name", "")), str(told.get("desc", "")), "", str(server) if server >= 0 else "")
+	var server_text: String = str(server) if server >= 0 else ""
+	hud.info.show_room(str(told.get("name", "")), str(told.get("desc", "")), "", server_text)
+	var mume_place: String = zones.places.for_room(RoomKey.server(server_text)) if not server_text.is_empty() else ""
+	hud.show_place_art({}, mume_place, zones.places)
 	var kinds: PackedStringArray = []
 	for field: String in ["terrain", "area"]:
 		var said: String = str(told.get(field, "")) if told.get(field) is String else ""
@@ -717,12 +734,12 @@ func show_mume_room(told: Dictionary) -> void:
 	hud.info.show_flags(kinds)
 	hud.info.show_exits(exits)
 	main_menu.exit_entries = []
-	refresh_present()
+	contexts.ui.refresh_present()
 
 func show_card(title: String, line: String) -> void:
 	hud.info.show_room(title, "", "", "")
 	hud.info.show_flags(PackedStringArray())
-	hud.info.show_place_art({})
+	hud.show_place_art({})
 	hud.info.show_exits([])
 	hud.info.exits.text = "" if line.is_empty() else "[color=#%s]%s[/color]" % [HudStyle.ink(hud.info, &"text_dim").to_html(false), line]
 	main_menu.exit_entries = []
@@ -776,16 +793,17 @@ func refresh_present() -> void:
 		return
 	var people: Array[Dictionary] = []
 	var opponent: int = combat.targets.opponent_id()
+	var targets := room_chars.exact_targets()
 	for id: int in room_chars.order:
 		var mob: Dictionary = room_chars.occupants.get(id, {})
 		if not mob.is_empty() and not occupants.is_self(mob):
-			var entry: Dictionary = InfoBar.person_entry(room_chars, id, combat.friends, group, opponent, keeper_role(id, mob))
+			var entry: Dictionary = InfoBar.person_entry(room_chars, id, targets[id], combat.friends, group, opponent, keeper_role(id, mob))
 			entry["unexamined"] = occupants.unexamined(mob)
 			people.append(entry)
 	var objects: Array[Dictionary] = []
 	var contents: RoomContentsScript = room_contents() as RoomContentsScript
 	if room_objects.from_contents and contents != null:
-		objects.assign(contents.objects)
+		objects.assign(contents.objects.map(contents.with_looked))
 	else:
 		for name: String in room_objects.items:
 			objects.append({"name": name})
@@ -834,7 +852,7 @@ func process_frame_work(delta: float) -> void:
 	session_controller.watch_held_connect()
 	walker.fit_to_room(delta)
 	FrameBudget.begin(&"explorer.camera")
-	input_controller.watch_holds()
+	input_controller.frame(delta)
 	if not first_person:
 		camera_controller.pace_zoom(delta)
 		camera_controller.frame_view()
@@ -854,6 +872,7 @@ func process_frame_work(delta: float) -> void:
 		input_controller._context_button = MOUSE_BUTTON_NONE
 	hud.minimap.look_towards(fps.bearing() if first_person else NAN)
 	var eye: Camera3D = get_viewport().get_camera_3d()
+	texture_stream.tick(eye)
 	if eye != null:
 		var ahead: Vector3 = -eye.global_transform.basis.z
 		if Vector2(ahead.x, ahead.z).length_squared() > 0.0001:
@@ -899,6 +918,8 @@ func process_frame_work(delta: float) -> void:
 		horizon_view.set_enabled(first_person)
 		horizon_view.update_light(lighting)
 		weather_view.follow(actor.global_position if actor.visible else focus)
+		var open_sides: PackedInt32Array = lighting.open_sides()
+		weather_view.fall_beyond(Transform3D.IDENTITY if open_sides.is_empty() else window.placement(lighting.room), open_sides, lighting.covered)
 		FrameBudget.end(&"explorer.sight")
 
 var _quitting: bool = false
@@ -912,6 +933,7 @@ func _exit_tree() -> void:
 	if worker != null: worker.wait_to_finish()
 	if not KitLoad.close():
 		push_warning("KitLoad: the model reader was still in a read at exit; it is left to end with the process")
+	texture_stream.stop(get_tree())
 	zones.finish()
 	if not QuitExit.planned():
 		Workers.end_all()
@@ -950,20 +972,27 @@ func setup_ui() -> void:
 	hud.attach(console, [])
 	hud.bind_console(func() -> bool: return link.is_open())
 	hud.add_overlay(loading_panel)
+	closing_panel.region = hud.dialog_region
+	hud.add_overlay(closing_panel)
 	loading_panel.bind(startup)
 	hud.windows_resized.connect(remember_settings)
 	hud.view_kept.connect(remember_settings)
 	hud.dock_resized.connect(func(_share: float) -> void: remember_settings())
 	hud.info.description_toggled.connect(func(_shown: bool) -> void: remember_settings())
 	hud.info.autoresize_toggled.connect(func(_on: bool) -> void: remember_settings())
+	hud.info.room_props_toggled.connect(func(_on: bool) -> void: remember_settings())
 	hud.info.mode_toggled.connect(func(_on: bool) -> void: remember_settings())
 	hud.info.exit_clicked.connect(_on_info_exit_clicked)
+	hud.place_button.pressed.connect(_on_place_button_pressed)
+	hud.info.place_card_requested.connect(_on_place_button_pressed)
 	hud.exits_peek_changed.connect(func(on: bool) -> void:
 		if on:
 			session_controller.run_line("exits"))
 	hud.info.row_pressed.connect(input_controller.row_pressed)
 	hud.add_overlay(thing_card)
 	thing_card.bind(contexts, occupants, combat.targets, session_controller.friends, console.propose)
+	hud.add_overlay(own_card)
+	own_card.bind(contexts, thing_card, func(command: String) -> void: commands.run(command))
 	thing_card.pile = objects_view.pile
 	thing_card.held = input_controller.flee_held
 	add_child(ground_loot)
@@ -978,20 +1007,23 @@ func setup_ui() -> void:
 	thing_card.changed.connect(func(kind: StringName, key: int) -> void:
 		hud.info.things_list.set_picked(key if kind == ThingCard.THING else null))
 	hud.info.selection = func() -> int: return combat.targets.shown_id()
+	hud.info.target = func() -> int: return combat.targets.selected
 	hud.info.set_developer(hud.menu.registry.developer)
 	hud.menu.registry.developer_changed.connect(hud.info.set_developer)
 	add_child(inspector)
 	commands.use_inspector(inspector)
 	add_child(client_port)
 	add_child(game_hands)
-	hud.info.dossier_source = func() -> Dictionary: return _attach_art(RoomDossier.build(dossier_sources(), body_view.current), body_view.current)
-	session_controller.friends.changed.connect(refresh_present)
+	hud.info.dossier_source = func() -> Dictionary:
+		var id: String = hud.info.room_id_copied()
+		return _attach_art(RoomDossier.build(dossier_sources(), id), id) if not id.is_empty() else {}
+	session_controller.friends.changed.connect(contexts.ui.refresh_present)
 	session_controller.friends.changed.connect(func() -> void:
 		hud.palette.set_side(session_controller.friends.side))
 	hud.palette.set_side(session_controller.friends.side)
-	group.member_joined.connect(func(_id: int, _member: Dictionary) -> void: refresh_present())
-	group.member_left.connect(func(_id: int, _member: Dictionary) -> void: refresh_present())
-	group.group_reset.connect(refresh_present)
+	group.member_joined.connect(func(_id: int, _member: Dictionary) -> void: contexts.ui.refresh_present())
+	group.member_left.connect(func(_id: int, _member: Dictionary) -> void: contexts.ui.refresh_present())
+	group.group_reset.connect(contexts.ui.refresh_present)
 	camera_controller.look.looking_changed.connect(hud.crosshair.set_active)
 	main_menu.build_menu()
 	props_report.title = "Props in this room"
@@ -1008,6 +1040,17 @@ func setup_ui() -> void:
 	map_picker.file_mode = FileDialog.FILE_MODE_OPEN_DIR
 	map_picker.dir_selected.connect(func(path: String) -> void: startup_watch.begin_load(path, overlay_path))
 
+func _end_without_the_free() -> void:
+	if watchdog != null:
+		watchdog.hold(&"quit", "the quit", Watchdog.QUIT_MOST_S)
+	await closing_panel.drawn(ClosingPanel.SHADERS)
+	QuitClock.mark("the closing line is on screen")
+	while startup_watch.warmup.keeps_compiled():
+		await get_tree().process_frame
+	QuitClock.mark("the shader warm-up's pipelines are kept")
+	await closing_panel.drawn(ClosingPanel.ENDING)
+	QuitExit.leave(get_tree(), watchdog.finish if watchdog != null else Callable())
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and not _quitting:
 		QuitClock.start()
@@ -1016,19 +1059,19 @@ func _notification(what: int) -> void:
 		QuitClock.mark_freed(get_tree().root, "the tree is freed")
 		QuitClock.mark("quit asked (the close handlers have run)")
 		_quitting = true
+		if DisplayServer.get_name() != "headless":
+			get_viewport().disable_3d = true
 		if QuitExit.plan():
 			QuitClock.mark("the quit ends without the free (--verbose or INDEMMA_FREE_AT_EXIT=1 frees everything)")
-		if DisplayServer.get_name() != "headless":
-			get_window().mode = Window.MODE_MINIMIZED
-			DisplayServer.force_process_and_drop_events()
-			QuitClock.mark("the window is minimized (the rest goes on out of sight)")
+			_end_without_the_free()
+			return
+		await closing_panel.drawn(ClosingPanel.MODELS)
+		QuitClock.mark("the closing line is on screen")
 		KitLoad.close()
 		while KitLoad.reading():
 			await get_tree().process_frame
 		QuitClock.mark("the model reader stopped")
-		while QuitExit.planned() and startup_watch.warmup.keeps_compiled():
-			await get_tree().process_frame
-		QuitClock.mark("the shader warm-up's pipelines are kept")
+		await closing_panel.drawn(ClosingPanel.ENDING)
 		get_tree().quit()
 	elif what == NOTIFICATION_PREDELETE:
 		QuitClock.mark("the playground is freed (its nodes go next)")

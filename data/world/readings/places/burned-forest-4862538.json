@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "burned-forest-4862538",
  "space": "space:burned-forest",
- "bundle_hash": "530f33b15705",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
  "summary": "A burned forest in a hollow below the way through it: black standing trunks, ash and trolls, shut in to the south by a steep cliff wall, and so sunk or shaded that no sun reaches its floor. A bare small hill rises out of it to the north into the daylight, and from the first room a way leads down further, to a dark barren place under the forest floor where nothing burned grows.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "0c3643e3ab9a"
   },
   {
    "key": "mume:3131070",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "df3ea97458ac"
   },
   {
    "key": "mume:14718764",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "descended even further from the forest floor"
+   "quote": "descended even further from the forest floor",
+   "text_hash": "12bf4d40d78c"
   },
   {
    "key": "mume:16023733",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "This hill rises out of the"
+   "quote": "This hill rises out of the",
+   "text_hash": "6b8271706694"
   },
   {
    "key": "mume:14564987",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "53958c8a7103"
   },
   {
    "key": "mume:15677876",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "c1a8d5200570"
   },
   {
    "key": "mume:845018",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 0,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "893c0bfd947e"
   },
   {
    "key": "mume:7373451",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "is a steep cliff wall"
+   "quote": "is a steep cliff wall",
+   "text_hash": "5919a369c879"
   },
   {
    "key": "mume:15987196",
@@ -87,7 +94,8 @@
    "made": "natural",
    "level": 0,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "346286f513be"
   }
  ],
  "ways": [

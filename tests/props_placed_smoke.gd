@@ -10,6 +10,7 @@ const ROOMS: int = 40
 var failed: bool = false
 
 func run() -> void:
+	check_floating_grid()
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
 		return
@@ -118,5 +119,70 @@ func check_on_water(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D) 
 			check(lands.wet_at(frame, middle + Vector2(0.5, 0.5) + Vector2(across.x, -across.z) / Grid.SIZE, int(body["id"])), "%s: over water (%s)" % [what, offset])
 			check(absf(world.y - float(body["level"])) <= AT_THE_SURFACE, "%s: at its water's level" % what)
 		else:
-			check(catalogue.field(view.id, "terrain", "") in PropSlots.AFLOAT_TERRAINS or view.has_meta("pool"), "%s: a room with painted water" % what)
+			check(Vocab.has_terrain("water", catalogue.field(view.id, "terrain", "")) or view.has_meta("pool"), "%s: a room with painted water" % what)
 			check(absf(holder.position.y - DrawnGround.in_room(view, holder.position)) <= AT_THE_SURFACE, "%s: on the painted floor" % what)
+
+class Shelf extends GroundHeight:
+	var reads: int = 0
+
+	func water_over(x: float, z: float) -> float:
+		reads += 1
+		if x > 7.5:
+			return NAN
+		return 3.0 if z > 7.5 else 2.0
+
+func check_floating_grid() -> void:
+	var map := MapCatalogue.new()
+	var shelf := Shelf.new()
+	map.layout.ground = shelf
+	var view := MapRoomView.new()
+	view.id = "1"
+	view.surfaced = true
+	map.layout.places.local[view.id] = Vector3i.ZERO
+	RoomArea.keep(view, ActiveArea.outdoor(Vector3.ZERO, []))
+	var grid := PropSlots.FloatingGrid.new(view, map)
+	var radius := 0.65
+	var spec := {"place": "corner", "footprint": radius}
+	var sides: Array[Dictionary] = []
+	var taken: Array[Vector3] = []
+	var rng := RandomNumberGenerator.new()
+	var reference := RandomNumberGenerator.new()
+	var wet: Array[Dictionary] = []
+	for candidate: Dictionary in PropSlots.gap_slots(radius):
+		var at: Vector3 = candidate["position"]
+		if at.x + radius <= 7.5 and at.z + radius <= 7.5:
+			wet.append(candidate)
+	for turn: int in range(2):
+		rng.seed = 73
+		reference.seed = rng.seed
+		var ordered: Array[Dictionary] = wet.duplicate()
+		PropSlots.shuffle(ordered, reference)
+		var corners := PropSlots.floor_order("corner", spec, radius, sides, view.anchors, reference)
+		if turn == 0:
+			for corner: Dictionary in corners:
+				taken.append_array(PropSlots.footprints(spec, corner))
+		var expected := Vector3.ZERO
+		for candidate: Dictionary in PropSlots.nearest_first(ordered, PropSlots.toward_direction("east")):
+			if PropSlots.usable(view, candidate, spec, taken):
+				var at: Vector3 = candidate["position"]
+				expected = Vector3(at.x, 2.0, at.z)
+				break
+		check(expected.y == 2.0, "The fixture has a free wet position")
+		shelf.reads = 0
+		var result := PropSlots.floating_slot(grid, sides, spec, taken, rng, "east", [])
+		check_eq(result.get("position"), expected, "The wet grid keeps its seeded order and excludes occupied slots")
+		check_eq(rng.state, reference.state, "Reusing wet slots consumes the same random draws")
+		if turn > 0:
+			check(shelf.reads <= corners.size() * PropSlots.FLOAT_RIM.size(), "Only preferred positions can need fresh water samples")
+		result.clear()
+		taken.append(Vector3(expected.x, expected.z, radius))
+	var before := rng.state
+	var pinned := PropSlots.floating_slot(grid, sides, spec, [Vector3(0, 0, 1)] as Array[Vector3], rng, "", [0.0, 0.0])
+	check_eq(pinned.get("position"), Vector3(0, 2, 0), "Wet pinned positions stay fixed even over an occupied slot")
+	check(PropSlots.floating_slot(grid, sides, spec, taken, rng, "", [7.0, 0.0]).is_empty(), "A pinned rim cannot touch dry land")
+	check(PropSlots.floating_slot(grid, sides, spec, taken, rng, "", [0.0, -7.0]).is_empty(), "A pinned rim cannot cross a drop")
+	check_eq(rng.state, before, "Pinned positions never draw random numbers")
+	spec["footprint"] = 0.0
+	check(PropSlots.floating_slot(grid, sides, spec, taken, rng, "", []).is_empty(), "A different footprint cannot reuse the previous wet grid")
+	check_eq(rng.state, before, "An empty wet grid never shuffles")
+	view.free()

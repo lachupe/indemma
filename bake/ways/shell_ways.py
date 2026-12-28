@@ -3,6 +3,7 @@ in the column of the way up beneath, the shell's own wall depths, in the first c
 (Ways.in_passage()); rooms of a hand-made space keep their own rules."""
 from __future__ import annotations
 
+import itertools
 import math
 
 from bake.layout import land_layout
@@ -12,6 +13,7 @@ from bake.shared.way_shape import fposmod
 from bake.ways import ground_plan, room_slots as rs, way_columns as columns
 
 SHELL_REACH = 2.5
+RISE_SLACK = 0.001
 SIDES = presentation.SIDES
 
 
@@ -72,35 +74,72 @@ def doorways_of(w, rid):
     return [presentation.visible_exit(exits.get(side, {})) for side in SIDES]
 
 
+def _shell_pair(ctx, planned):
+    laid, rid, far = ctx.laid, str(planned["lo"]), str(planned["hi"])
+    return laid.frame_of(rid) == laid.frame_of(far) and shell_owns(ctx, rid) and shell_owns(ctx, far)
+
+
 def side_passage(ctx, planned):
     laid, rid, far = ctx.laid, str(planned["lo"]), str(planned["hi"])
-    if laid.frame_of(rid) != laid.frame_of(far) or not shell_owns(ctx, rid) or not shell_owns(ctx, far):
+    if not _shell_pair(ctx, planned):
         return False
     if laid.storey_of(rid) == laid.storey_of(far):
         return ground_plan.floor_step(ctx.w, laid, planned)
     return not shell_stacked(laid, rid, far, "up" if laid.storey_of(far) > laid.storey_of(rid) else "down")
 
 
-def _spots(direction, kind, side, depths, doorways):
+def closed_step(ctx, planned):
+    laid, rid, far = ctx.laid, str(planned["lo"]), str(planned["hi"])
+    if not _shell_pair(ctx, planned) or laid.storey_of(rid) != laid.storey_of(far) or "beside" in planned:
+        return False
+    if abs(laid.stand_height(far) - laid.stand_height(rid)) <= ground_plan.FLAT:
+        return False
+    return not ground_plan.floor_step(ctx.w, laid, planned)
+
+
+def _spots(direction, kind, side, depths, doorways, frame):
     if side >= 0:
         corner = rs.corner_of(direction, side)
         for toward in (corner, (corner + 2) % 4):
-            yield rs.place_against(kind, direction, side, toward, doorways[side], depths)
+            yield rs.place_against(kind, direction, side, toward, doorways[side], depths, frame)
     first = "nw" if direction == "down" else "ne"
     for slot in (first, *(slot for slot in rs.STEPS if slot != first)):
-        yield rs.place_in_slot(kind, direction, slot, depths, doorways)
+        yield rs.place_in_slot(kind, direction, slot, depths, doorways, frame)
 
 
 def _spot(ctx, rid, direction, kind, side, depths, doorways):
-    own = {}
-    for placed in _spots(direction, kind, side, depths, doorways):
+    own, clear, frame = {}, {}, ctx.frame(rid)
+    for placed in _spots(direction, kind, side, depths, doorways, frame):
         stood = dict(placed, way=kind)
-        if own and not rs.fits(ws.stairwell_rect(direction, stood), depths):
+        if own and not rs.fits(ws.stairwell_rect(direction, stood, frame=frame), depths, frame):
             continue
         if not ctx.in_passage(rid, direction, stood):
-            return placed
+            if not ctx.on_doorway(rid, direction, stood):
+                return placed
+            clear = clear or placed
         own = own or placed
-    return own
+    return clear or own
+
+
+def off_doorway(ctx, rid, direction, kind, side, depths, doorways, placed, said):
+    if not ctx.on_doorway(rid, direction, dict(placed, way=kind)):
+        return placed
+    frame = ctx.frame(rid)
+
+    def fits(spot):
+        return rs.fits(ws.stairwell_rect(direction, dict(spot, way=kind), frame=frame), depths, frame)
+
+    tight = not fits(placed)
+    spots = _spots(direction, kind, side, depths, doorways, frame)
+    for spot in itertools.islice(spots, 2) if said else spots:
+        stood = dict(spot, way=kind)
+        if (tight or fits(spot)) and not ctx.in_passage(rid, direction, stood) and not ctx.on_doorway(rid, direction, stood):
+            return spot
+    return placed
+
+
+def clear_of_doorways(ctx, rid, direction, kind, choices):
+    return [spot for spot in choices if not ctx.on_doorway(rid, direction, dict(spot, way=kind))] or choices
 
 
 def shell_placed(ctx, rid, direction, far, kind, over, doorways):
@@ -132,9 +171,13 @@ def shell_placed(ctx, rid, direction, far, kind, over, doorways):
     if beside and abs(toward[0]) != abs(toward[1]) and max(abs(toward[0]), abs(toward[1])) <= 3:
         side = (2 if toward[0] > 0 else 0) if abs(toward[0]) > abs(toward[1]) else (1 if toward[1] > 0 else 3)
     placed = _spot(ctx, rid, direction, kind, side, depths, doorways)
+    near = beside and toward == (0, 0) and kind in rs.RUNS
+    if near:
+        a, b = laid.rect_of(rid), laid.rect_of(far)
+        toward = (float(b[0] + b[2] * 0.5) - float(a[0] + a[2] * 0.5), float(b[1] + b[3] * 0.5) - float(a[1] + a[3] * 0.5))
     if beside and toward != (0, 0) and max(abs(toward[0]), abs(toward[1])) <= SHELL_REACH:
         turn = math.radians(float(ws.exit_place(direction)["facing"]) - float(placed["facing"]))
-        if math.sin(turn) * toward[0] - math.cos(turn) * toward[1] < 0.0:
+        if math.sin(turn) * toward[0] - math.cos(turn) * toward[1] < (-RISE_SLACK if near else 0.0):
             placed["facing"] = fposmod(float(placed["facing"]) + 180.0, 360.0)
     placed["shell_rule"] = True
     return placed

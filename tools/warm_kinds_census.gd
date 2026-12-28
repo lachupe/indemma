@@ -2,6 +2,7 @@ extends RefCounted
 
 const Avatars = preload("res://src/runtime/profile/avatar_catalogue.gd")
 const ContainerView = preload("res://src/runtime/features/container_view.gd")
+const ThornMeshes = preload("res://src/runtime/rooms/thorn_meshes.gd")
 const FIGURE: String = ShaderWarmup.ON_FIGURES
 const CATALOGUE: String = ShaderWarmup.ON_KITS
 const WALK: String = ShaderWarmup.ON_WALKED
@@ -17,6 +18,7 @@ var found: Dictionary[String, Dictionary] = {}
 var dropped: PackedStringArray = []
 var needs_dropped: PackedStringArray = []
 var expired: PackedStringArray = []
+var aged_unowned: PackedStringArray = []
 var walks: int = 0
 var owners: PackedStringArray = []
 var _overs: Array[Dictionary] = []
@@ -27,6 +29,7 @@ var warmed: Dictionary[String, String] = {}
 var _bare: Dictionary[String, bool] = {}
 var _carried: Dictionary[String, bool] = {}
 var _worn: Dictionary[String, bool] = {}
+var timings: Dictionary[String, int] = {}
 
 
 static func shipped_of(source: String) -> Array[Dictionary]:
@@ -80,29 +83,84 @@ func held_set(under: Node, walked: Array[Dictionary], walk: int) -> String:
 	root = under
 	walks = walk
 	warm = ShaderWarmup.new()
+	var t0: int = Time.get_ticks_msec()
 	figures()
+	var t1: int = Time.get_ticks_msec()
 	catalogues()
+	var t2: int = Time.get_ticks_msec()
 	drawn_by_owners()
+	var t3: int = Time.get_ticks_msec()
 	put_over()
-	for kind: Dictionary in walked:
-		if unseen_too_long(kind, walk):
-			expired.append(ShaderWarmup.kind_id(kind))
-		else:
-			take(kind, WALK)
+	var t4: int = Time.get_ticks_msec()
+	take_walked(walked, walk)
+	var t5: int = Time.get_ticks_msec()
+	timings["figures"] = t1 - t0
+	timings["catalogues"] = t2 - t1
+	timings["owners"] = t3 - t2
+	timings["put_over"] = t4 - t3
+	timings["walked"] = t5 - t4
 	warm.free()
 	return document()
 
 
+func take_walked(walked: Array[Dictionary], walk: int) -> void:
+	walks = walk
+	for kind: Dictionary in walked:
+		var id: String = ShaderWarmup.kind_id(kind)
+		if not unseen_too_long(kind, walk):
+			take(kind, WALK)
+		elif not found.has(id):
+			expired.append(id)
+			if unmakeable(kind).is_empty() and not (material_only_kind(kind) and declares(str(kind["m"]))):
+				aged_unowned.append(id)
+
+
+func declares(material: String) -> bool:
+	for id: String in found:
+		if found[id]["s"] != WALK and str(found[id]["m"]) == material:
+			return true
+	return false
+
+
+func write(path: String, text: String) -> Error:
+	if not aged_unowned.is_empty():
+		return ERR_UNAUTHORIZED
+	var out := FileAccess.open(path, FileAccess.WRITE)
+	if out == null:
+		return FileAccess.get_open_error()
+	out.store_string(text)
+	out.close()
+	return OK
+
+
+func timing_summary() -> String:
+	var parts: PackedStringArray = []
+	for key: String in ["figures", "catalogues", "owners", "put_over", "walked"]:
+		parts.append("%s=%.2fs" % [key, float(timings.get(key, 0)) / 1000.0])
+	return " ".join(parts)
+
+
 func figures() -> void:
+	if ResourceLoader.exists(RetargetedBody.LIBRARY):
+		figure(RetargetedBody.LIBRARY, false)
 	var players: PackedStringArray = Avatars.new().bodies()
+	var models: PackedStringArray = CreatureCatalogue.load_default().model_paths
+	var first_view: String = ""
+	if not players.is_empty():
+		first_view = players[0]
+		figure_view(first_view, true)
+	elif not models.is_empty():
+		first_view = models[0]
+		figure_view(first_view, false)
 	for path: String in players:
-		figure(path, true)
-	for path: String in CreatureCatalogue.load_default().model_paths:
-		if not players.has(path):
+		if path != first_view:
+			figure(path, true)
+	for path: String in models:
+		if path != first_view and not players.has(path):
 			figure(path, false)
 
 
-func figure(path: String, preview: bool) -> void:
+func figure_view(path: String, preview: bool) -> void:
 	var view := EntityView.new()
 	view.high_quality_preview = preview
 	root.add_child(view)
@@ -111,8 +169,27 @@ func figure(path: String, preview: bool) -> void:
 	view.free()
 
 
+func figure(path: String, preview: bool) -> void:
+	if Silhouettes.is_path(path):
+		figure_view(path, preview)
+		return
+	var resolved: String = BodyModel.texture_variant(path, preview)
+	var scene: PackedScene = BodyModel.load_scene(resolved)
+	if scene == null:
+		unread.append("%s: creature model could not be loaded (%s)" % [path, resolved])
+		return
+	var body: Node = scene.instantiate()
+	if body is GeometryInstance3D:
+		read(body as GeometryInstance3D, FIGURE)
+	read_under(body, FIGURE)
+	body.free()
+
+
 func catalogues() -> void:
 	for piece: String in sorted(NatureKit.PIECES.keys() + ImportedPieces.rows().keys()):
+		if ThornMeshes.supports(piece):
+			kit_mesh(NatureMeshes.mesh(piece))
+			continue
 		var path: String = NatureMeshes.model_path(piece)
 		if not path.is_empty() and ResourceLoader.exists(path):
 			kit_mesh(NatureMeshes.from_scene(KitLoad.scene(path), NatureMeshes.making_entry(piece)))
@@ -139,9 +216,12 @@ static func owner_scripts(folder: String, broken: PackedStringArray = []) -> Arr
 	for file: String in DirAccess.get_files_at(folder):
 		var name: String = file.trim_suffix(".remap")
 		if name.ends_with(".gd"):
-			var script := load(folder.path_join(name)) as Script
+			var path: String = folder.path_join(name)
+			if FileAccess.file_exists(path) and not FileAccess.get_file_as_string(path).contains(ASK):
+				continue
+			var script := load(path) as Script
 			if script == null:
-				broken.append(folder.path_join(name))
+				broken.append(path)
 			elif asks(script):
 				found.append(script)
 	for under: String in DirAccess.get_directories_at(folder):
@@ -386,17 +466,31 @@ func counts() -> String:
 	return ", ".join(words)
 
 
+static func material_only_kind(kind: Dictionary) -> bool:
+	return int(kind["f"]) == ShaderWarmup.ANY_FORMAT and not str(kind["m"]).begins_with(ShaderWarmup.NODE)
+
+
 func walk_only() -> PackedStringArray:
-	var sources: Dictionary[String, bool] = {}
+	var declared: Dictionary[String, bool] = {}
 	for id: String in found:
-		var material: String = str(found[id]["m"])
-		sources[material] = sources.get(material, false) or found[id]["s"] != WALK
-	var alone: PackedStringArray = []
-	for material: String in sources:
-		if not sources[material]:
-			alone.append(material)
+		if found[id]["s"] != WALK:
+			declared[str(found[id]["m"])] = true
+	var alone: PackedStringArray = aged_unowned.duplicate()
+	for id: String in found:
+		var kind: Dictionary = found[id]
+		if kind["s"] == WALK and not (material_only_kind(kind) and declared.has(str(kind["m"]))):
+			alone.append(id)
 	alone.sort()
 	return alone
+
+
+func material_only() -> PackedStringArray:
+	var observed: PackedStringArray = []
+	for id: String in found:
+		if found[id]["s"] == WALK and material_only_kind(found[id]):
+			observed.append(str(found[id]["m"]))
+	observed.sort()
+	return observed
 
 
 func shader_files_unheld(under: String = ShaderCatalogue.UNDER) -> PackedStringArray:

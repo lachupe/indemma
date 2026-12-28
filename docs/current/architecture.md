@@ -98,7 +98,7 @@ skipped), and compares each count with `tests/architecture_allowlist.json`.
 | `window_internal` | a `MapWindow` subsystem reached through the window by name: `window.reach_preload.`, `.resting_pool.`, `.local_spaces.`, `.roofing.`, `.wall_fade.`, or the window fetched up the tree: `get_parent() as MapWindow`, `.get_parent().get(` (ARCH.14), `src/` only | `src/runtime/world/map_window.gd` |
 | `explorer_reach` | `explorer.` or `MapExplorer` in `src/runtime/app/` (ARCH.17): a controller holds its ports, not the explorer ("Controllers take ports" below); frozen 2026-10-31 at 2607 (2638 with the composition root, now left out) | the composition root, `src/runtime/app/map_explorer.gd` and `explorer_root.gd` |
 | `misfiled` | a `src/` file whose directory's layer (its `src/<directory>/*` line) is not the layer its own line gives it, or that sits at the top of `src/` (ARCH.18); none today | |
-| `tools_from_src` | `res://tools/` or `res://bake/` named in `src/` (ARCH.18, ARCH.22b): the export leaves `tools/*` and `bake/*` out, so the game and editor never load from them; `src/runtime/features/demo_entry.gd` starts the demo studio as a subprocess, allowlisted | |
+| `tools_from_src` | `res://tools/` or `res://bake/` named in `src/` (ARCH.18, ARCH.22b): the export leaves `tools/*` and `bake/*` out, so the game and editor never load from them | |
 | `surround_shell` | `TileStore` or a `"shell"` key in `instance_surround.gd` and `surround_*.gd` (FIX.652): the bake's SHELL points (`FrameLandFile.shell_plane()`) decide who owns a cave shell frame's rock; none today | |
 | `upward_edge` | the files of a higher layer a `src/` file names | |
 
@@ -193,17 +193,17 @@ ARCH.17: the `src/runtime/app/` controllers called each other and read the explo
 | `AtomicFile` | `src/shared/core/atomic_file.gd` | Write beside, then rename: a failed write never truncates. No state; any thread |
 | `IoQueue`, `IoJob` | `src/runtime/core/io_queue.gd`, `io_job.gd` | The game's one writer thread for files during play: `append()`, `replace()`, `run()`, `log_line()`; saves batched to quiet moments. Without it installed (tests, tools) a store saves on its own Thread |
 | `JobQueue` | `src/runtime/core/job_queue.gd` | Work on `WorkerThreadPool`, taken up on the main thread a few results a frame (`poll()`). Each job carries its owner's stamp; `bump(owner)` drops results made for a state that no longer holds |
-| `Workers` | `src/shared/core/workers.gd` | The one way GDScript reaches a thread: `Workers.start(work, key, high, description, queued)` on the pool, `Workers.thread(work)` for a thread of its own. A key's first start runs alone (godot#124010; `start` answers -1 until it has finished); JobQueue keys its jobs by script and method (`Workers.key_of`). Game work is high priority (the low lanes are the engine's loads and pipeline compiles, FIX.1196); a queue's jobs (`queued`: JobQueue, TileRing) run at most `queued_most()` at once (half the pool, at least `ENGINE_RESERVE` threads left to the engine's own tasks), `start` answering -1 over it. The ground's and the room plans' lanes stay: they serialise whole bodies. Whoever starts a task waits for it before the scripts end: the pool keeps a finished task's callable, and what it holds, until then, and one left over holds the quit for ever (`WindowRoofs.end_dropped()`). |
-| `FanOut` | `src/shared/core/fan_out.gd` | The one place that hands a numbered group of items to the pool. Item 0 runs on the caller first (the godot#124010 first-run race); never called from a pool task |
+| `Workers` | `src/shared/core/workers.gd` | The one way GDScript reaches a thread: `Workers.start(work, key, high, description, queued)` on the pool, `Workers.thread(work)` for a thread of its own. A key's first start runs alone (godot#124010; `start` answers -1 until it has finished); JobQueue keys its jobs by script and method (`Workers.key_of`). A game task is high priority (the low lanes are the engine's loads and pipeline compiles, FIX.1196, and the background groups of `FanOut.start()`); a queue's jobs (`queued`: JobQueue, TileRing) run at most `queued_most()` at once (half the pool, at least `ENGINE_RESERVE` threads left to the engine's own tasks), `start` answering -1 over it. The ground's and the room plans' lanes stay: they serialise whole bodies. Whoever starts a task waits for it before the scripts end: the pool keeps a finished task's callable, and what it holds, until then, and one left over holds the quit for ever (`WindowRoofs.end_dropped()`). |
+| `FanOut` | `src/shared/core/fan_out.gd` | The one place that hands a numbered group of items to the pool. For the godot#124010 first-run race, `run()` runs item 0 on the caller first; `start()` does it on a pool thread when its caller says the group is the first of its label, that group's other items waiting for it; `Workers.start_fan_out()` keeps which labels have had their first group and is what callers use, so the far tiles, which reach `FanOut` through `run()`, do not reach `Workers`. Groups of different labels, later groups and other threads are not held, so code a pool thread shares with them must not depend on it. Never called from a pool task. `run()` holds its caller and is urgent; `start()` is background work and never is: the engine culls and compiles the draw on the same pool and would queue behind it. `threading/worker_pool/low_priority_thread_ratio` keeps low priority work to seven threads in ten. High priority queue jobs (`JobQueue`, `TileRing`) may still take the rest, so the draw can wait for one such job, never for a whole group (PERF.228) |
 | `FrameBudget` | `src/runtime/core/frame_budget.gd` | One streaming budget a frame: 6 ms at rest, 12 ms while filling, 3 ms in a step's frame (`CAP_USEC`). Work asks `take()` and reports `spent()`. Frames over 25 ms of work are logged to `user://logs/frames.jsonl` with their owners. `FrameMarks` brackets the frame's `_process`; `MainThreadWaits` names what a long frame waited on (Linux) |
 | `BakedMapLoad` | `src/runtime/app/baked_map_load.gd` | `open_map()` on the loader thread: map, overlay, land, baked layout, ground input, edges, land pictures. `commit()` on the main thread |
 | `LayoutPipeline` | `tools/found_gd/layout/layout_pipeline.gd` | Tools and tests only. `load()` and `relayout()` from any thread, in the order map, overlay stack, land, decks, spaces (`found.json` or the rules), elevation, paths, water, the hand's checks, optional ground input. `commit()` on the main thread seats the vertical spaces. `fingerprint()` names a layout in one string. `Options.parallel` fans the independent stages out |
 | `CommandSink` | `src/runtime/session/command_sink.gd` | The one way a line or package goes to MMapper: the open/driving guard and its notices (`driving()`, `refusal()`), the echo, the taps, `send_auto()`/`note_auto()` (the one Log line per automatic send), `send_package()`. Session layer; made by `SessionController`. Ratchet kinds `command_sink`, `link_driving`, `auto_note` |
 | `ClientVerbs` | `src/runtime/session/client_verbs.gd` | The client's only bare words, the offline door and the offline step (`ClientVerbs.ALLOWED`, FEAT.364), asked once by `SessionController.run_line()`; `client_verbs_smoke` holds the list. Every other client command (`#goto`, `#createticket`, `#socials`, `#collect`, `#scouting` ...) is a `#` command in `CommandRunner` |
 | `Protocol` | `src/runtime/session/protocol.gd` | Package names as String constants, `MumeLink`'s subscriptions, `room_id_of()` |
-| `MaterialLibrary` | `src/runtime/render/material_library.gd` | `standard()`, `shaded()`, `shaded_with()`, `see_through()`: one shared material per look; `keep()`/`pin()` for those warmed |
+| `MaterialLibrary` | `src/runtime/render/material_library.gd` | `standard()`, `shaded()`, `shaded_with()`, `see_through()`, `faded_model()`: one shared material per look; `keep()`/`pin()` for those warmed |
 | `RenderLayers` | `src/runtime/render/layers.gd` | The visual layer bits and node groups light and rock read |
-| `FastRooms` | `src/runtime/core/fast_rooms.gd` | One switch for the native band body, the plan workers and the room data cache; on unless `--no-fast-rooms` or `INDEMMA_FAST_ROOMS=0` |
+| `FastRooms` | `src/runtime/core/fast_rooms.gd` | One switch for the native tile unpacker, the plan workers and the room data cache; on unless `--no-fast-rooms` or `INDEMMA_FAST_ROOMS=0` |
 | `QuitClock`, `QuitExit` | `src/runtime/core/quit_clock.gd`, `src/runtime/core/quit_exit.gd` | Times each quit step; after the tree has left, `save_at_exit()` everything and end the process without freeing |
 | `script_keeper.gd` | `src/shared/core/` and `src/runtime/core/` | Holds every loaded script to engine exit, so the exit clears them all; preloaded first by `tests/test_support.gd` |
 
@@ -216,21 +216,16 @@ load (no `.so`, another OS or CPU, the web export) or a switch turns it off. The
 
 | Native | Library | Twin | Switch | Held equal by |
 |---|---|---|---|---|
-| `NativeBands` | `native/band_body/`, `native/bin/libband_body.so` | `RoomBands.band_body()` and `SideKindBands`, chosen in `src/runtime/rooms/band_bodies.gd` | `--native-bands`, `INDEMMA_NATIVE_BANDS=0/1`, fast rooms | `tests/native_bands_smoke.gd` (map tier) |
+| `NativeBands` | `native/band_body/`, `native/bin/libband_body.so` | `TileStore`'s tile arrays unpacked in GDScript, chosen in `src/runtime/rooms/band_bodies.gd` | `--native-bands`, `INDEMMA_NATIVE_BANDS=0/1`, fast rooms | `tests/tile_store_smoke.gd` (fast) |
 
 `INDEMMA_NATIVE_LIBRARY=res://...` loads another `.gdextension`. `tests/native_fallback_smoke.gd` (fast) uses a missing
 one to check the fallback. The start log names which body is in use.
 
 Both twins load through `NativeLoader` (`src/runtime/core/native_loader.gd`: platform test, environment override, load, class
-check, the reason kept; `INDEMMA_NATIVE_LIBRARY` for the bands). The C++
-bands hold no kit piece name: `NativeBandConfig` (`src/runtime/rooms/native_band_config.gd`) hands over the lists from the
-GDScript consts that own them and the band numbers C++ keeps, and `NativeBands.configure()` refuses a mismatch, so the
-library is then not used and the start line says why. Renaming a kit piece needs no C++ edit; a changed band number
-needs both sides. The ctx keys C++ reads (`NativeBandConfig.CTX_KEYS`) and the nine side-kind names it dispatches on
-(`SideKindBands.STYLE_*`) are handed over the same way, so C++ holds no key or kind string; `native_bands_smoke` holds the
-config to a made ctx and to what `RoomBands` assigns. The CPU hashes behind the noises are one definition per language
-(`ValueHash`, `terrain.cpp`, `bake/shared/noise.py`) from `data/vocab/hash_noise.json`, held by `test_vocab_parity.py`,
-`vocab_parity_smoke` and `native_bands_smoke`. `native_bands_smoke` fails, not skips, on Linux x86_64 where the library is unusable.
+check, the reason kept; `INDEMMA_NATIVE_LIBRARY` for the tile unpacker).
+The CPU hashes behind the
+noises are one definition per language (`ValueHash`, `bake/shared/noise.py`) from `data/vocab/hash_noise.json`, held by
+`test_vocab_parity.py` and `vocab_parity_smoke`.
 
 ## How subsystems talk
 
@@ -325,7 +320,7 @@ not a gate.
 | Render layers | `tests/render_layers_smoke.gd` | fast |
 | Jobs, budget, writer | `tests/job_queue_smoke.gd` (fast, serial), `tests/frame_budget_smoke.gd`, `tests/io_queue_smoke.gd` | fast |
 | Protocol, materials | `tests/protocol_smoke.gd`, `tests/material_library_smoke.gd` | fast |
-| Native twins | `tests/native_fallback_smoke.gd` (fast); `tests/native_bands_smoke.gd` (map) | |
+| Native twins | `tests/native_fallback_smoke.gd`, `tests/tile_store_smoke.gd` (fast) | |
 
 ## History
 

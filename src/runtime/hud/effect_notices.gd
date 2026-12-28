@@ -335,6 +335,9 @@ func line_at(point: Vector2) -> int:
 				return index
 	return -1
 
+func _has_point(point: Vector2) -> bool:
+	return line_at(point) >= 0
+
 func _get_tooltip(at_position: Vector2) -> String:
 	var index: int = line_at(at_position)
 	if index < 0:

@@ -18,6 +18,7 @@ enum Layer {
 	WELL,
 	APRON,
 	COVER,
+	WATER_SHEET,
 	TRACK,
 }
 
@@ -40,6 +41,7 @@ const RANKS: Dictionary = {
 	Layer.WELL: 1,
 	Layer.APRON: 1,
 	Layer.COVER: 2,
+	Layer.WATER_SHEET: 2,
 	Layer.TRACK: 3,
 }
 

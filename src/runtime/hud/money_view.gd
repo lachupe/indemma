@@ -19,11 +19,11 @@ const COIN_TONES: Dictionary = {
 	"copper": [Color(0.667, 0.435, 0.306), Color(0.412, 0.247, 0.165)],
 }
 
-## The amount last shown, in copper (-1 unknown), and whether it is a ceiling.
 var copper: int = -1
 var ceiling: bool = false
 var tone: Color = HudStyle.ink(null, &"text")
 var font_px: int = HudStyle.SMALL_SIZE
+var coin_px: int = COIN_PX
 
 func _init() -> void:
 	add_theme_constant_override("separation", HudStyle.GAP_ROW)
@@ -64,42 +64,43 @@ func set_coins(gold: Variant, silver: Variant, copper_count: Variant) -> void:
 		if any:
 			add_coin("copper", 0)
 		else:
-			add_child(HudStyle.label("—", font_px, tone))
+			var dash: Label = HudStyle.label("—", font_px, tone)
+			dash.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			add_child(dash)
 	copper = TradeState.copper_of(gold, silver, copper_count)
 	ceiling = false
 
 func add_coin(kind: String, count: int) -> void:
 	var number := HudStyle.label(str(count), font_px, tone)
 	number.name = "Count%s" % kind.capitalize()
+	number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	add_child(number)
 	var picture := TextureRect.new()
 	picture.name = "Coin%s" % kind.capitalize()
-	picture.texture = coin_texture(kind)
-	picture.custom_minimum_size = Vector2(COIN_PX, COIN_PX)
+	picture.texture = coin_texture(kind, coin_px)
+	picture.custom_minimum_size = Vector2(coin_px, coin_px)
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(picture)
 
-## The words the widget shows, for a test or a place that wants text: the one money text, with the mark.
 func words() -> String:
 	return ("≤ " if ceiling and copper >= 0 else "") + TradeState.money(copper)
 
-## A coin's picture: a flat disc, drawn when asked (twelve pixels square, cheap; no cache to keep).
-static func coin_texture(kind: String) -> ImageTexture:
+static func coin_texture(kind: String, px: int = COIN_PX) -> ImageTexture:
 	var tones: Array = COIN_TONES.get(kind, COIN_TONES["copper"])
 	var body: Color = tones[0]
 	var rim: Color = tones[1]
-	var image := Image.create(COIN_PX, COIN_PX, false, Image.FORMAT_RGBA8)
-	var middle: float = (COIN_PX - 1) / 2.0
-	var radius: float = COIN_PX / 2.0 - 0.5
-	for y: int in range(COIN_PX):
-		for x: int in range(COIN_PX):
+	var image := Image.create(px, px, false, Image.FORMAT_RGBA8)
+	var middle: float = (px - 1) / 2.0
+	var radius: float = px / 2.0 - 0.5
+	for y: int in range(px):
+		for x: int in range(px):
 			var distance: float = Vector2(x - middle, y - middle).length()
 			if distance > radius:
 				continue
 			var colour: Color = rim if distance > radius - 1.4 else body
-			# A soft highlight in the upper left, nothing flashy.
-			if colour == body and x + y < COIN_PX - 2 and distance < radius * 0.6:
+			if colour == body and x + y < px - 2 and distance < radius * 0.6:
 				colour = body.lightened(0.12)
 			image.set_pixel(x, y, colour)
 	return ImageTexture.create_from_image(image)

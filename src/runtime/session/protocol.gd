@@ -30,6 +30,7 @@ const COMM_CHANNEL_TEXT: String = "Comm.Channel.Text"
 
 const EVENT_DARKNESS: String = "Event.Darkness"
 const EVENT_MOON: String = "Event.Moon"
+const EVENT_MOVED: String = "Event.Moved"
 const EVENT_SUN: String = "Event.Sun"
 
 const GROUP_ADD: String = "Group.Add"
@@ -82,7 +83,9 @@ const MMAPPER_CHAR_REFUSED: String = "MMapper.Char.Refused"
 const MMAPPER_CHAR_SCORE: String = "MMapper.Char.Score"
 const MMAPPER_CHAR_SKILLS: String = "MMapper.Char.Skills"
 const MMAPPER_CHAR_STAT: String = "MMapper.Char.Stat"
+const MMAPPER_CHAR_TRACK: String = "MMapper.Char.Track"
 const MMAPPER_CHAR_TROPHIES: String = "MMapper.Char.Trophies"
+const MMAPPER_CHAR_WHOIS: String = "MMapper.Char.Whois"
 ## {wimpy}: MUME's answer to `change wimpy N` ("Wimpy set to: N"). MMapper does not send it yet (2026-10-01).
 const MMAPPER_CHAR_WIMPY: String = "MMapper.Char.Wimpy"
 ## A skill improved by use, an event: {skill (null where MUME named none), text}.
@@ -104,6 +107,7 @@ const MMAPPER_INN_OFFER: String = "MMapper.Inn.Offer"
 
 ## Sent, not received: one line of player input.
 const MMAPPER_INPUT_COMMAND: String = "MMapper.Input.Command"
+const MMAPPER_INPUT_ECHO: String = "MMapper.Input.Echo"
 ## Sent: one read-only command MMapper sends to MUME itself, keeping the reply out of the terminal: {id, text}
 ## (the spec's section 36; QuietRead). Only where MMapper.Session.State has `quiet` >= 1.
 const MMAPPER_INPUT_QUIET: String = "MMapper.Input.Quiet"
@@ -210,6 +214,7 @@ const COMBAT_KIND_REFUSED: String = "refused"
 const COMBAT_KIND_BASH: String = "bash"
 const COMBAT_KIND_BACKSTAB: String = "backstab"
 const COMBAT_KIND_CONDITION: String = "condition"
+const COMBAT_KIND_EXPERIENCE: String = "experience"
 const COMBAT_KIND_DEATH: String = "death"
 const COMBAT_KIND_CAST: String = "cast"
 const COMBAT_KIND_SELF: String = "self"
@@ -217,6 +222,9 @@ const COMBAT_KIND_AFFECT: String = "affect"
 const COMBAT_KIND_RESCUE: String = "rescue"
 const COMBAT_KIND_ASSIST: String = "assist"
 const COMBAT_KIND_SKILL: String = "skill"
+const COMBAT_KIND_SPECIAL: String = "special"
+const COMBAT_KIND_STORED: String = "stored"
+const COMBAT_KIND_RIDE: String = "ride"
 
 const ROOM_EVENT_TRAVEL: String = "travel"
 const ROOM_EVENT_CREATE: String = "create"

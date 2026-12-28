@@ -28,12 +28,10 @@ static func bars_leaf() -> WallKits.Leaf:
 	var bars: WallKits.Leaf = WallKits.iron_gate_leaf()
 	return bars if bars != null and ResourceLoader.exists(bars.path) else null
 
-## The lid of the way `direction` (up or down) of the room being built: the edge's door with its baked lid leaf, {} for none.
 static func lid_of(view: MapRoomView, direction: String) -> Dictionary:
-	var build: RoomBuild = view.room_build
-	if build == null or build.catalogue == null or build.overlay == null:
+	if view == null:
 		return {}
-	return BakedEdges.lid_on(build.catalogue, view.id, direction)
+	return view.built_facts.way_lids.get(direction, {})
 
 ## What a shut leaf in the arch `arch` must cover, in the leaf's frame `turn`: the opening `clear` the arch's piece cuts (DoorwayOpenings.clear() of
 ## its file: half its width, its height, half its depth; FIX.922), carried through the arch's own place and stretch. WayOpening is the ONE
@@ -89,6 +87,8 @@ static func away_hinge(_view: MapRoomView, leaf: MeshInstance3D) -> Vector3:
 	var bounds: AABB = shut * leaf_bounds(leaf, Transform3D.IDENTITY)
 	return Vector3(hinge.x, hinge.y, bounds.position.z + bounds.end.z - hinge.z)
 
+const OUTSIDE_BOUNDS: StringName = &"outside_leaf_bounds"
+
 ## The bounds of a leaf and everything standing on it, in the frame `local` carries the leaf's own into.
 static func leaf_bounds(node: Node3D, local: Transform3D) -> AABB:
 	var bounds := AABB()
@@ -97,7 +97,7 @@ static func leaf_bounds(node: Node3D, local: Transform3D) -> AABB:
 		bounds = local * (node as MeshInstance3D).mesh.get_aabb()
 		started = true
 	for child: Node in node.get_children():
-		if child is Node3D:
+		if child is Node3D and not child.has_meta(OUTSIDE_BOUNDS):
 			var inner: AABB = leaf_bounds(child as Node3D, local * (child as Node3D).transform)
 			if inner.has_volume():
 				bounds = inner if not started else bounds.merge(inner)
@@ -111,17 +111,53 @@ static func edge_copy(view: MapRoomView, direction: String) -> Array:
 	var side: int = Grid.SIDES.find(direction)
 	if side < 0 or not view.freed_sides.has(side):
 		return [view, direction]
+	var back: int = (side + 2) % 4
+	for other: MapRoomView in views_across(view, side):
+		if not other.freed_sides.has(back):
+			return [other, Grid.SIDES[back]]
+	return [view, direction]
+
+static func views_across(view: MapRoomView, side: int) -> Array[MapRoomView]:
+	var found: Array[MapRoomView] = []
 	var window: Node = view.get_parent()
 	var views: Variant = window.get("views") if window != null else null
 	var catalogue: MapCatalogue = window.get("catalogue") as MapCatalogue if window != null else null
 	if not views is Dictionary or catalogue == null or (views as Dictionary).get(view.id) != view:
-		return [view, direction]
-	var back: int = (side + 2) % 4
+		return found
 	for candidate: String in catalogue.layout.beside(view.id, side):
 		var other: MapRoomView = (views as Dictionary).get(candidate) as MapRoomView
-		if other != null and not other.freed_sides.has(back):
-			return [other, Grid.SIDES[back]]
-	return [view, direction]
+		if other != null:
+			found.append(other)
+	return found
+
+static func edge_key(view: MapRoomView, side: int) -> String:
+	var window: Node = view.get_parent()
+	var catalogue: MapCatalogue = window.get("catalogue") as MapCatalogue if window != null else null
+	var ways: BakedEdges = BakedEdges.of(catalogue) if catalogue != null else null
+	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
+	return pieces.key_of(ways, view.id, side) if pieces != null else ""
+
+static func door_parts(view: MapRoomView, direction: String) -> Array[MeshInstance3D]:
+	var faces: Array = [[view, direction]]
+	var side: int = Grid.SIDES.find(direction)
+	var edge: String = edge_key(view, side) if side >= 0 else ""
+	if not edge.is_empty():
+		var back: int = (side + 2) % 4
+		for other: MapRoomView in views_across(view, side):
+			if edge_key(other, back) == edge:
+				faces.append([other, Grid.SIDES[back]])
+	var parts: Array[MeshInstance3D] = []
+	for face: Array in faces:
+		var at: MapRoomView = face[0]
+		var named: String = face[1]
+		parts.append_array(shown_leaves(at, named))
+		for mesh: MeshInstance3D in WayObject.meshes_at(at, named):
+			if mesh.is_visible_in_tree() and not parts.has(mesh):
+				parts.append(mesh)
+	return parts
+
+static func shown_leaves(view: MapRoomView, direction: String) -> Array[MeshInstance3D]:
+	return door_leaves(view, direction).filter(func(leaf: MeshInstance3D) -> bool: return leaf.is_visible_in_tree())
 
 ## The leaves of the door in one direction: the doorway's on a side (and a gem's gate the way passes), the hatch's up or down; [] for none.
 static func door_leaves(view: MapRoomView, direction: String) -> Array[MeshInstance3D]:
@@ -331,7 +367,7 @@ const LIDS: Array[String] = ["hatch", "trapdoor", "carpet", "growth", "boulder",
 ## What a found secret's `found_leaf` hangs as (D4): cut branches, a boulder of the bank, the rock's own face, a slab flush with the wall.
 const FOUND_AS: Dictionary = {"branches": "branches", "boulder": "boulder", "rock": "rockdoor", "stonedoor": "slab"}
 ## The materials of a stone leaf (a kit leaf of them is hung in the grey of stone).
-const STONY: Array[String] = ["stone", "marble", "granite"]
+const STONY: Array[String] = ["stone", "rock", "marble", "granite"]
 
 ## The tally key of faces that had no leaf and hung the placeholder; the census reads it (a caller's `tally` dictionary: leaf name or
 ## UNBAKED -> faces).

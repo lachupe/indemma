@@ -14,6 +14,7 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/bridge_placeholders_smoke.gd
 
+const LandInputsFixture = preload("res://tests/land_inputs_fixture.gd")
 var failed: bool = false
 ## How high a board of a rotten deck may tilt up out of the walk: a step, not a post.
 const STEP: float = 0.25
@@ -23,10 +24,12 @@ func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	for variant: String in ObjectBridges.PLACEHOLDERS:
 		check_variant(variant)
+	check_variant("log")
+	check_stands("log")
 	check_picks()
 	check_corner_model()
 	check_model_walks()
-	for look: String in ["", "stone", "rope", "marble", "viaduct", "plank_ruined", "web"]:
+	for look: String in ["", "stone", "rope", "marble", "viaduct", "plank_ruined", "web", "log"]:
 		for turn: int in [1, -1]:
 			check_turn(look, turn)
 	for look: String in ARM_LOOKS + ObjectBridges.PLACEHOLDERS:
@@ -37,6 +40,7 @@ func run() -> void:
 	check_arm_prefab()
 	check_model_arms()
 	check_made_up_decks()
+	check_land_colour()
 	print("bridge placeholders smoke: %d stand-ins %s" % [ObjectBridges.PLACEHOLDERS.size(), "FAILED" if failed else "OK"])
 	end_test(1 if failed else 0)
 
@@ -69,6 +73,19 @@ func check_variant(variant: String) -> void:
 	check(hanging.is_empty(), "%s: nothing hangs under the middle of the deck: %s" % [variant, hanging])
 	check(outside.is_empty(), "%s: it keeps to its cell across and to the banks' edge along: %s" % [variant, outside])
 	check(over.is_empty(), "%s: nothing stands over the walk: %s" % [variant, over])
+	deck.queue_free()
+
+func check_stands(variant: String) -> void:
+	var deck := RoomObjectView.new()
+	deck.build("bridge", variant)
+	root.add_child(deck)
+	var feet: Dictionary[float, bool] = {}
+	for child: Node in deck.find_children("*", "MeshInstance3D", true, false):
+		var piece := child as MeshInstance3D
+		var box: AABB = NatureMeshes.relative_transform(piece, deck) * piece.get_aabb()
+		if box.position.y <= -ObjectBridges.SUPPORT_DEPTH:
+			feet[signf(box.get_center().x)] = true
+	check(feet.has(-1.0) and feet.has(1.0), "%s: it stands on feet at both ends, none of it hangs (%s)" % [variant, feet])
 	deck.queue_free()
 
 ## A deck that turns a corner (RoomObjectView.turn, ObjectBridges.build_turn(); MAPEDIT.146): walked at the floor's level
@@ -134,7 +151,7 @@ const MADE_UP_DECKS: Array[Array] = [
 	["a shallow to the west", {"west_terrain": "SHALLOW"}, [2]],
 	["rapids to the west", {"west_terrain": "RAPIDS"}, [2]],
 	["deep water to the west", {"west_terrain": "UNDERWATER"}, [2]],
-	["a deathtrap to the west", {"west_facts": {"deathtrap": true}}, [2]],
+	["a fall to the west", {"west_fall": true}, [2]],
 	["a way west back into the room itself", {"west_room": "1"}, [2]],
 	["no known way west", {"west_room": ""}, [2]],
 	["a road that arches", {"arch": 2.0}, []],
@@ -155,6 +172,9 @@ func armed_sides(given: Dictionary) -> Array:
 		"3": {"cell": Vector3i(0, 1, 0)}, "4": {"cell": Vector3i(1, 0, 0)}, "5": {"cell": Vector3i(0, -1, 0)}})
 	map.layout = MapLayout.new(map)
 	map.layout.take_grounds({"1": {"s": 1.0}})
+	if given.has("west_fall"):
+		map.room_table.set_field("2", "loadflag", ["DEATHTRAP"])
+		map.layout.falls["2"] = true
 	if given.has("catalogued"):
 		var key: String = catalogued_key(given["catalogued"])
 		check(not key.is_empty(), "the bridge catalogue has a room with %s" % [given["catalogued"]])
@@ -179,12 +199,44 @@ func armed_sides(given: Dictionary) -> Array:
 	return armed
 
 func catalogued_key(wanted: Dictionary) -> String:
-	var catalogue: Dictionary = JsonFile.read(PropLooks.BRIDGE_CATALOGUE)
+	var catalogue: Dictionary = JsonFile.read(BridgeCatalogue.PATH)
 	var rooms: Dictionary = catalogue["rooms"]
 	for key: String in rooms:
 		if RoomKey.kind_of(key) == RoomKey.Kind.SERVER and wanted.keys().all(func(name: String) -> bool: return rooms[key].get(name) == wanted[name]):
 			return key
 	return ""
+
+func check_land_colour() -> void:
+	var folder: String = test_path("bridge_land")
+	LandInputsFixture.write(folder, LandInputsFixture.made(Rect2(0, 0, 4, 1),
+		PackedByteArray([200, 40, 40, 255, 0, 0, 0, 0, 93, 96, 100, 255, 106, 86, 81, 255])))
+	var inputs := LandInputsFile.new()
+	check(inputs.read_in(folder).is_empty(), "the made-up land is read")
+	var key: String = catalogued_key({"kind": "natural_rock"})
+	for column: int in [2, 3]:
+		var map: MapCatalogue = made_up_catalogue({"1": {"terrain": "ROAD", "cell": Vector3i(column, 0, 0)}})
+		map.layout = MapLayout.new(map)
+		map.layout.take_grounds({"1": {"s": 1.0}})
+		map.room_table.set_server("1", RoomKey.server_id_of(key))
+		BakedFixture.room_rows(map, {"1": {"bridge": true}})
+		map.land_inputs = inputs
+		var overlay := MapOverlay.new()
+		overlay.look_rule = func(_overlay: MapOverlay, _map: MapCatalogue, _id: String) -> Dictionary:
+			return {"props": ["bridge@north"]}
+		var view := MapRoomView.new()
+		root.add_child(view)
+		view.build_map_room(map, overlay, "1")
+		MapProps.build(view, map, overlay)
+		var wanted: Color = LandRock.lit(inputs.rock_at(Vector3i(column, 0, 0)), NatureKit.ROCK_TONES["cliff"])
+		var tints: Array[Color] = []
+		for found: Node in view.find_children("*", "MeshInstance3D", true, false):
+			var material := (found as MeshInstance3D).material_override as ShaderMaterial
+			if material != null and material.shader == Palette.ROCK_SHADER and found.get_parent() is RoomObjectView:
+				var tint: Color = material.get_shader_parameter("tint")
+				tints.append(tint)
+		check(not tints.is_empty() and tints.all(func(tint: Color) -> bool: return tint.to_html() == wanted.to_html()),
+			"a natural bridge built with its room takes the land's rock at column %d, %s: %s" % [column, wanted, tints])
+		view.free()
 
 const ARM_LOOKS: Array[String] = ["", "stone", "marble", "rope", "iron", "silver", "natural", "natural_turf", "log", "covered", "covered_hide",
 	"covered_marble"]
@@ -321,8 +373,68 @@ func check_corner_model() -> void:
 	check(BridgeModel.stands(corner, {"turn": 1}) and BridgeModel.stands(corner, {"turn": -1}), "the corner model stands as the deck of a turning room, both ways")
 	check(not BridgeModel.stands(corner, {"turn": 0}), "the corner model is no deck for a straight room")
 	check(BridgeModel.stands(span, {"turn": 0}) and not BridgeModel.stands(span, {"turn": 1}), "the span's model is the deck of a straight room, not a turning one")
-	var deck: Node3D = BridgeModel.stand(corner, Node3D.new(), -1)
-	check(deck != null and absf((deck.get_child(0) as Node3D).scale.z + 1.0) < 0.001, "a turn of -1 stands the corner mirrored across Z")
+	var piece: String = BridgeModel.piece_of(corner)
+	var source: Mesh = NatureMeshes.mesh(piece)
+	var right: Node3D = BridgeModel.stand(corner, Node3D.new(), 1)
+	var left: Node3D = BridgeModel.stand(corner, Node3D.new(), -1)
+	var again: Node3D = BridgeModel.stand(corner, Node3D.new(), -1)
+	for turn: int in [1, -1]:
+		var deck: Node3D = right if turn > 0 else left
+		var drawn: MeshInstance3D = deck.get_child(0) as MeshInstance3D
+		check(drawn.transform.basis.determinant() > 0.0, "the corner turning %s is not drawn through a mirroring transform" % turn)
+		check(absf(lit_share(drawn) - lit_share(right.get_child(0) as MeshInstance3D)) < 0.01, "and its faces wind with its normals as the model's do, turn %d" % turn)
+		var apart: float = 0.0
+		for surface: int in range(source.get_surface_count()):
+			var whole: PackedVector3Array = source.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+			var made: PackedVector3Array = drawn.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+			check(whole.size() == made.size(), "the corner keeps its vertices, turn %d" % turn)
+			for i: int in range(mini(whole.size(), made.size())):
+				var old: Vector3 = whole[i] * Vector3(1, 1, float(signi(turn)))
+				apart = maxf(apart, (drawn.transform * made[i] - (old + drawn.position)).length())
+		check(apart < 0.001, "the corner turning %d stands where the mirroring scale put it: %.5f apart" % [turn, apart])
+		var extent: float = (drawn.transform * drawn.mesh.get_aabb()).size.distance_to(source.get_aabb().size)
+		check(extent < 0.0001 and absf(drawn.position.y + source.get_aabb().position.y + BridgeModel.SINK + float(BridgeModel.walk_of(piece).get("top", 0.0))) < 0.0001,
+			"and has the same size and the deck's height, turn %d" % turn)
+	check((left.get_child(0) as MeshInstance3D).mesh == (again.get_child(0) as MeshInstance3D).mesh and (right.get_child(0) as MeshInstance3D).mesh == source,
+		"the mirrored corner is made once, the unturned one is the model itself")
+	for deck: Node3D in [right, left, again]:
+		deck.free()
+	for junction: String in BridgeModel.JUNCTION_PIECES:
+		check_junction_model(BridgeModel.LOOK + junction)
+
+func lit_share(node: MeshInstance3D) -> float:
+	var lit: int = 0
+	var total: int = 0
+	for surface: int in range(node.mesh.get_surface_count()):
+		var arrays: Array = node.mesh.surface_get_arrays(surface)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		for i: int in range(0, index.size() - 2, 3):
+			var a: Vector3 = node.transform * vertices[index[i]]
+			var face: Vector3 = (node.transform * vertices[index[i + 1]] - a).cross(node.transform * vertices[index[i + 2]] - a)
+			if face.length_squared() < 0.000001:
+				continue
+			total += 1
+			if face.dot(node.transform.basis * (normals[index[i]] + normals[index[i + 1]] + normals[index[i + 2]])) < 0.0:
+				lit += 1
+	return float(lit) / float(maxi(total, 1))
+
+func check_junction_model(look: String) -> void:
+	var half: float = WayShape.deck_width() / 2.0
+	check(not BridgeModel.stands(look, {"openings": []}), "%s is no deck for a room without a side arm" % look)
+	for reach: float in [-Grid.SIZE / 2.0, Grid.SIZE / 2.0]:
+		var openings: Array = [Vector3(-half, half, reach)]
+		check(BridgeModel.stands(look, {"openings": openings}), "%s is the deck of a room with one side arm" % look)
+		check(not BridgeModel.stands(look, {"openings": openings, "turn": 1}), "%s is no deck for a turning room" % look)
+		var holder := Node3D.new()
+		var deck: Node3D = BridgeModel.stand(look, holder, 0, {"openings": openings})
+		var drawn := deck.get_child(0) as MeshInstance3D
+		var box: AABB = drawn.transform * drawn.mesh.get_aabb()
+		check(absf((box.end.z if reach > 0.0 else -box.position.z) - Grid.SIZE / 2.0) < 0.01, "%s: its arm reaches the side the way leaves by: %s" % [look, box])
+		check(absf(box.position.x + Grid.SIZE / 2.0) < 0.01 and absf(box.end.x - Grid.SIZE / 2.0) < 0.01, "%s: it crosses the whole room: %s" % [look, box])
+		deck.free()
+		holder.free()
 
 func check_model_walks() -> void:
 	var walks: Dictionary = ImportedPieces.column(BridgeModel.WALK)
@@ -350,22 +462,21 @@ func check_model_walks() -> void:
 
 ## The catalogue's kinds pick their stand-ins by the room's key; the looks that are builds of their own stay.
 func check_picks() -> void:
-	var catalogue: Variant = JSON.parse_string(FileAccess.get_file_as_string(PropLooks.BRIDGE_CATALOGUE))
+	var catalogue: Variant = JSON.parse_string(FileAccess.get_file_as_string(BridgeCatalogue.PATH))
 	check(catalogue is Dictionary, "the bridge catalogue reads")
 	if not catalogue is Dictionary:
 		return
 	var rooms: Dictionary = catalogue["rooms"]
 	for key: String in rooms:
 		var model: String = PropLooks.bridge_model(key)
-		check(model.is_empty() or DeckArms.MODEL_LOOKS.has(model) or model in [BridgeModel.HIGH, BridgeModel.BOARDWALK] or model in BridgeModel.CORNER_PIECES,
+		check(model.is_empty() or DeckArms.MODEL_LOOKS.has(model) or model in BridgeModel.BUILT or model in BridgeModel.CORNER_PIECES or model in BridgeModel.JUNCTION_PIECES,
 			"%s's model %s has a look for its arms" % [rooms[key]["name"], model])
 	var by_kind: Dictionary = {}
 	for key: String in rooms:
-		# A room the catalogue draws by a model of its own (`model`, BridgeModel) takes the model's look, whatever its kind's stand-in:
-		# the Great Causeway's straight rooms, the Ruined Bridge among them, are the dwarven span (FEAT.120).
-		if not str(rooms[key].get("model", "")).is_empty():
-			check(PropLooks.catalogue_look(key, "stone") == BridgeModel.LOOK + str(rooms[key]["model"]),
-				"%s is drawn by its model %s" % [rooms[key]["name"], rooms[key]["model"]])
+		var row := TypedRead.dict(rooms, key)
+		var model := TypedRead.text(row, "model", TypedRead.text(row, "built_model"))
+		if not model.is_empty():
+			check(PropLooks.catalogue_look(key, "stone") == BridgeModel.LOOK + model, "%s is drawn by its model %s" % [rooms[key]["name"], model])
 			continue
 		by_kind[str(rooms[key]["kind"]) + ":" + str(rooms[key]["condition"])] = key
 	var expect: Dictionary = {"fallen_trunk": "trunk", "web": "web", "stone_multi_arch": "stone_piers", "viaduct": "viaduct",
@@ -387,4 +498,8 @@ func check_picks() -> void:
 		check(PropLooks.catalogue_look(key, "covered_marble") == "covered_marble" and PropLooks.catalogue_look(key, "silver") == "silver",
 			"a covered or a silver bridge keeps its build (%s)" % rooms[key]["name"])
 		break
+	for key: String in rooms:
+		if str(rooms[key]["kind"]) == "natural_rock":
+			check(PropLooks.catalogue_look(key, "stone") == "natural" and PropLooks.catalogue_look(key, "") == "natural",
+				"%s is the land's rock, not a built deck: %s" % [rooms[key]["name"], PropLooks.catalogue_look(key, "stone")])
 	check(PropLooks.catalogue_look("mume:no-such-room", "stone") == "stone", "a room the catalogue lacks keeps its look")

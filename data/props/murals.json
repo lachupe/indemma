@@ -1,6 +1,11 @@
 {
 	"_comment": "TODO FEAT.17 (2026-10-17): painted and inlaid ceilings the words name, by room key: the picture (assets/murals, tools/murals/install.py) laid over the room's ceiling from below (RoomCeiling.ceiling_art()): one picture over the whole of the room's ceiling, centred on the room and fitted to it (a dome, a scene); `repeat` true for a pattern laid one picture a cell in the world's frame, running on unbroken across a hall's rooms (a painted sky, tracery). Wall art is the `mural` kind of data/props/rules.json.",
 	"ceilings": {
+		"mume:15065860": {
+			"picture": "res://assets/house_parts/bree/red-clay-ceiling.png",
+			"room": "117696 Secluded Hobbit Smial (Bree)",
+			"evidence": "FEAT.633: the high dome is covered with bright red coloured clay; a plain mottled clay coating, no added imagery."
+		},
 		"mume:6709027": {
 			"picture": "res://assets/murals/sky-dome.jpg",
 			"room": "13371 Stately Concourse (Ost-in-Edhil)",
@@ -61,6 +66,24 @@
 			"repeat": true,
 			"room": "81 Trader's Way (Blue Mountains)",
 			"evidence": "a bright blue sky dotted with puffy white clouds (FEAT.420, ADR 0186)"
+		},
+		"mume:11340929": {
+			"picture": "res://assets/murals/bm-ceiling-tracery.jpg",
+			"repeat": true,
+			"room": "5 Kizdin Crafts (Blue Mountains)",
+			"evidence": "FEAT.844, ADR 0190. The tracery of room 1 vanishes down the hall. The patterns end east of room 11."
+		},
+		"mume:5416544": {
+			"picture": "res://assets/murals/bm-ceiling-tracery.jpg",
+			"repeat": true,
+			"room": "8 Kizdin Crafts (Blue Mountains)",
+			"evidence": "FEAT.844, ADR 0190. The tracery of room 1 vanishes down the hall. The patterns end east of room 11."
+		},
+		"mume:10055788": {
+			"picture": "res://assets/murals/bm-ceiling-tracery.jpg",
+			"repeat": true,
+			"room": "11 Kizdin Crafts (Blue Mountains)",
+			"evidence": "FEAT.844, ADR 0190. The tracery of room 1 vanishes down the hall. The patterns end east of room 11."
 		},
 		"mume:9982930": {
 			"picture": "res://assets/murals/bm-ceiling-tracery.jpg",
@@ -290,6 +313,7 @@
 					"sides": [
 						"west"
 					],
+					"faded": true,
 					"quote": "some faint carvings in an unknown language can be made out high on the western wall"
 				}
 			]
@@ -325,6 +349,7 @@
 					"sides": [
 						"any"
 					],
+					"faded": true,
 					"quote": "they have been carved with letters that have been worn away and you are unable to read them"
 				}
 			]
@@ -341,6 +366,7 @@
 					"sides": [
 						"any"
 					],
+					"faded": true,
 					"quote": "they have been carved with letters that have been worn away and you are unable to read them"
 				}
 			]
@@ -605,6 +631,7 @@
 					"sides": [
 						"south"
 					],
+					"faded": true,
 					"quote": "A line of runes can be dimly seen near the top of the south wall"
 				}
 			],
@@ -644,6 +671,7 @@
 					"sides": [
 						"all"
 					],
+					"faded": true,
 					"quote": "intricate pictures have been chiselled out of the solid rock, depicting now long forgotten Dwarven heroes, proudly brandishing their magnificent weapons"
 				}
 			]
@@ -809,6 +837,7 @@
 					"sides": [
 						"any"
 					],
+					"faded": true,
 					"quote": "barely visible runes are inscribed on them"
 				}
 			]
@@ -1201,6 +1230,8 @@
 						"any"
 					],
 					"wish": "faint goblin carvings: goblins worshipping leaders, leaders heading inward followed by slaves carrying large chests",
+					"faded": true,
+					"few": true,
 					"quote": "There are a few faint carvings on the wall of the cavern, showing goblins worshipping their leaders"
 				}
 			],
@@ -1238,6 +1269,7 @@
 						"any"
 					],
 					"wish": "worn-away carved letters on tall pillars",
+					"faded": true,
 					"quote": "Looking at the pillars you see that they have been carved with letters that have been worn away"
 				}
 			]
@@ -1431,6 +1463,7 @@
 						"all"
 					],
 					"wish": "worn dwarven bas-relief, lines filled with dust and cobwebs",
+					"faded": true,
 					"quote": "Bas-reliefs have worn away, the lines of an artist's chisel filled in by the dust of centuries"
 				}
 			]
@@ -1545,6 +1578,7 @@
 					"sides": [
 						"all"
 					],
+					"faded": true,
 					"quote": "a multitude of intricately carved runes on the walls, though for the most part they are unreadable now"
 				}
 			]
@@ -2022,13 +2056,15 @@
 			"pieces": [
 				{
 					"medium": "fresco",
-					"cover": "large",
+					"cover": "panel",
 					"height": "eye_level",
 					"culture": "other",
 					"picture": "dunland-cave-painting",
 					"sides": [
 						"all"
 					],
+					"faded": true,
+					"few": true,
 					"quote": "there are some old and now almost completely faded paintings on them"
 				}
 			]
@@ -2116,6 +2152,7 @@
 						"any"
 					],
 					"wish": "worn letters carved into water-standing pillars, unreadable",
+					"faded": true,
 					"quote": "Looking at the pillars you see that they have been carved with letters that have been worn away"
 				}
 			]
@@ -2744,6 +2781,7 @@
 						"all"
 					],
 					"wish": "barely visible faded decorative carving",
+					"faded": true,
 					"quote": "Traces of decorative carvings are barely visible among the walls, almost entirely faded"
 				}
 			]
@@ -2980,6 +3018,7 @@
 					"sides": [
 						"all"
 					],
+					"faded": true,
 					"quote": "the walls here were once decorated, and dim remnants of frescoes are still visible"
 				}
 			]
@@ -3012,6 +3051,7 @@
 					"sides": [
 						"any"
 					],
+					"faded": true,
 					"quote": "Looking at the pillars you see that they have been carved with letters that have been worn away"
 				}
 			]
@@ -3086,6 +3126,7 @@
 					"sides": [
 						"any"
 					],
+					"faded": true,
 					"quote": "One of the flatter sections of stone has crude paintings drawn on it, faded with age"
 				}
 			]
@@ -3305,6 +3346,7 @@
 						"any"
 					],
 					"wish": "faded crumbling chapel paintings in a ruined keep",
+					"faded": true,
 					"quote": "The paintings on the wall have faded and crumbled"
 				}
 			],
@@ -3856,6 +3898,7 @@
 						"any"
 					],
 					"wish": "worn-away carved letters on the water-side pillars, eroded and unreadable",
+					"faded": true,
 					"quote": "they have been carved with letters that have been worn away"
 				}
 			]
@@ -3914,6 +3957,7 @@
 						"any"
 					],
 					"wish": "remnant writing on the stumps of eight old columns, figures destroyed",
+					"faded": true,
 					"quote": "only some writing can still be seen on them"
 				}
 			]
@@ -4256,6 +4300,7 @@
 					"sides": [
 						"all"
 					],
+					"faded": true,
 					"quote": "The walls of this tomb are covered in strange runes and paintings"
 				},
 				{
@@ -4268,6 +4313,7 @@
 						"all"
 					],
 					"wish": "barely legible strange runes among the paintings, worn by ages",
+					"faded": true,
 					"quote": "The walls of this tomb are covered in strange runes and paintings"
 				}
 			]
@@ -4378,6 +4424,7 @@
 						"east"
 					],
 					"wish": "blurred old painted images lining the corridor walls, many scratched and defaced by orcs",
+					"faded": true,
 					"quote": "Painted images line the walls, though many are blurred with age and even more have been defaced by the orcs"
 				}
 			]
@@ -4765,6 +4812,7 @@
 						"all"
 					],
 					"wish": "faint worn-away ancient carvings, barely visible",
+					"faded": true,
 					"quote": "On the walls you can make out some ancient carvings, but their substance has all but faded to nothing"
 				}
 			]
@@ -4852,6 +4900,7 @@
 						"any"
 					],
 					"wish": "worn-away carved letters on water-standing pillars",
+					"faded": true,
 					"quote": "the pillars ... have been carved with letters that have been worn away"
 				}
 			]
@@ -4869,6 +4918,7 @@
 						"any"
 					],
 					"wish": "worn-away carved letters on water-standing pillars",
+					"faded": true,
 					"quote": "the pillars ... have been carved with letters that have been worn away"
 				}
 			]
@@ -5462,6 +5512,7 @@
 						"all"
 					],
 					"wish": "faint worn carvings",
+					"faded": true,
 					"quote": "Faint carvings can be seen on each wall, although what they represent is impossible to determine"
 				}
 			]
@@ -6302,6 +6353,7 @@
 						"all"
 					],
 					"wish": "defaced elven rune band on walls and pillars",
+					"faded": true,
 					"quote": "Faint remains of elven runes line the pillars and walls with intricate detail, but have been viciously scrawled out"
 				}
 			]
@@ -6598,6 +6650,7 @@
 					"sides": [
 						"any"
 					],
+					"faded": true,
 					"quote": "Looking at the pillars you see that they have been carved with letters that have been worn away"
 				}
 			]
@@ -6614,6 +6667,7 @@
 					"sides": [
 						"any"
 					],
+					"faded": true,
 					"quote": "Looking at the pillars you see that they have been carved with letters that have been worn away"
 				}
 			]
@@ -6647,6 +6701,7 @@
 					"sides": [
 						"all"
 					],
+					"faded": true,
 					"quote": "Looking at the walls one can see that they have been painted and sculpted"
 				},
 				{
@@ -7046,6 +7101,7 @@
 						"east",
 						"south"
 					],
+					"faded": true,
 					"quote": "only some barely detectable runes interrupt its stone surface"
 				}
 			]
@@ -7161,6 +7217,7 @@
 					"sides": [
 						"any"
 					],
+					"faded": true,
 					"quote": "completely unadorned save for a single faded painting and a set of hooks"
 				}
 			],

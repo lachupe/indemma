@@ -243,6 +243,9 @@ static func place(area: Area, clear: Array, row: Dictionary, amount_: Dictionary
 	if kind != FEW:
 		count_far *= maxf(float(amount_.get("far", 1.0)), 1.0)
 		near = maxf(float(amount_.get("near", 1.0)), 0.01)
+	var thins: bool = kind == MANY or kind == LITTERED
+	if thins:
+		count_far = 1.0
 	var code: int = int(CODES.get(cls, DistanceDial.UNDERGROWTH))
 	var size_far: float = float(numbers.get("size_far", 1.0))
 	var out: Array = []
@@ -253,7 +256,17 @@ static func place(area: Area, clear: Array, row: Dictionary, amount_: Dictionary
 			_grid(area, clear, row, count_far, code, size_far, seed, out)
 		_:
 			_scatter(area, clear, row, near, count_far, code, size_far, seed, out)
+	if thins:
+		_thin(amount_, seed, out)
 	return out
+
+static func _thin(amount_: Dictionary, seed: int, out: Array) -> void:
+	var order: Array = out.duplicate()
+	order.sort_custom(func(a: Array, b: Array) -> bool: return h(a[0], seed + 17) < h(b[0], seed + 17))
+	var ends: PackedFloat32Array = thinning(amount_, order.size())
+	for k: int in range(order.size()):
+		if not is_inf(ends[k]):
+			order[k][3] = -ends[k]
 
 static func start_of(u: float, count_far: float, starts: Vector2) -> float:
 	var own: float = 1.0 / maxf(count_far, 1.0)

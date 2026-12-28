@@ -2,18 +2,33 @@ class_name NatureMeshes
 extends NatureKit
 
 const FieldFoliage = preload("res://src/runtime/rooms/field_foliage.gd")
+const TreeFoliage = preload("res://src/runtime/rooms/tree_foliage.gd")
+const RockDetail = preload("res://src/runtime/rooms/rock_detail.gd")
+const ShrubDetail = preload("res://src/runtime/rooms/shrub_detail.gd")
+const ThornMeshes = preload("res://src/runtime/rooms/thorn_meshes.gd")
 
 static func cached(piece: String) -> bool:
-	return ModelMeshes.has(MESH_KEY + piece)
+	if ModelMeshes.has(MESH_KEY + piece):
+		return true
+	var thorn_species: String = ThornMeshes.species_of(piece)
+	return not thorn_species.is_empty() and ModelMeshes.has(MESH_KEY + thorn_species)
 
-static func mesh(piece: String) -> Mesh:
-	var found: Mesh = ModelMeshes.found(MESH_KEY + piece)
+static func mesh(piece: String, reduced: bool = false) -> Mesh:
+	var key: String = (REDUCED_KEY if reduced else MESH_KEY) + piece
+	var found: Mesh = ModelMeshes.found(key)
 	if found != null:
 		return found
+	var thorn_species: String = ThornMeshes.species_of(piece)
+	if not thorn_species.is_empty() and ThornMeshes.available():
+		var thorn_key: String = (REDUCED_KEY if reduced else MESH_KEY) + thorn_species
+		if thorn_key == key:
+			return ModelMeshes.of(thorn_key, func() -> Mesh: return ThornMeshes.mesh(thorn_species, reduced))
+		return ModelMeshes.of(key, func() -> Mesh:
+			return ModelMeshes.of(thorn_key, func() -> Mesh: return ThornMeshes.mesh(thorn_species, reduced)))
 	var path: String = model_path(piece)
 	if path.is_empty() or not ResourceLoader.exists(path):
 		return null
-	return ModelMeshes.of(MESH_KEY + piece, _make_mesh.bind(piece, path))
+	return ModelMeshes.of(key, _make_mesh.bind(piece, path, reduced))
 
 static func installed(piece: String) -> Mesh:
 	var found: Mesh = mesh(piece)
@@ -21,18 +36,18 @@ static func installed(piece: String) -> Mesh:
 		KitLoad.missing(piece)
 	return found
 
-static func _make_mesh(piece: String, path: String) -> Mesh:
+static func _make_mesh(piece: String, path: String, reduced: bool) -> Mesh:
 	var barrier: bool = barrier_piece(piece)
 	var load_label: StringName = &"kit.load.barrier" if barrier else &"kit.load"
 	var mesh_label: StringName = &"kit.mesh.barrier" if barrier else &"kit.mesh"
-	var entry: Dictionary = making_entry(piece)
+	var entry: Dictionary = making_entry(piece, reduced)
 	var scene: PackedScene = KitLoad.scene(path, load_label)
 	FrameBudget.begin(mesh_label, path)
 	var bytes: int = GpuReadback.gpu_bytes()
-	var lod_scenes: Dictionary = {}
-	for lod_path: String in lod_paths_of(entry):
+	var lod_scenes: Dictionary[String, Resource] = {}
+	for lod_path: String in level_files_of(entry):
 		if ResourceLoader.exists(lod_path):
-			lod_scenes[lod_path] = KitLoad.scene(lod_path, load_label)
+			lod_scenes[lod_path] = level_resource(lod_path, load_label)
 	var found: Mesh = from_scene(scene, entry, lod_scenes)
 	if found == null and KitLoad.playing() and light_from_own_levels(piece):
 		var standing: Mesh = KitLoad.stand_in_mesh(path)
@@ -40,6 +55,15 @@ static func _make_mesh(piece: String, path: String) -> Mesh:
 	GpuReadback.charge(mesh_label, GpuReadback.gpu_bytes() - bytes)
 	FrameBudget.end(mesh_label)
 	return found
+
+static func _mark_leaves(tree: Mesh) -> void:
+	if tree.get_surface_count() < 2 or tree.has_meta(Palette.CANOPY_CUTOUT):
+		return
+	for surface: int in range(tree.get_surface_count()):
+		var own := tree.surface_get_material(surface) as StandardMaterial3D
+		if own != null and own.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR and Palette.is_leaves(tree, surface):
+			own.set_meta(Palette.CANOPY_CUTOUT, true)
+			tree.set_meta(Palette.CANOPY_CUTOUT, true)
 
 static func forget_made() -> void:
 	ModelMeshes.forget(MADE_KEY)
@@ -56,6 +80,20 @@ static func lod_paths_of(entry: Dictionary) -> Array[String]:
 	paths.assign(entry.get("lod", []) as Array)
 	return paths
 
+static func level_files_of(entry: Dictionary) -> Array[String]:
+	var paths: Array[String] = lod_paths_of(entry)
+	if entry.has(TreeFoliage.PATH):
+		paths.append(TypedRead.text(entry, TreeFoliage.PATH))
+	return paths
+
+static func level_resource(path: String, label: StringName) -> Resource:
+	if not path.ends_with(".res"):
+		return KitLoad.scene(path, label)
+	var found: Resource = KitLoad.loaded(path)
+	if found == null and KitLoad.playing() and not KitLoad.failed(path):
+		KitLoad.note_stand_in(path)
+	return found
+
 static func _scene_mesh(scene: PackedScene, entry: Dictionary) -> Mesh:
 	if scene == null:
 		return null
@@ -71,6 +109,12 @@ static func _scene_mesh(scene: PackedScene, entry: Dictionary) -> Mesh:
 	return found
 
 static func from_scene(scene: PackedScene, entry: Dictionary, lod_scenes: Dictionary = {}) -> Mesh:
+	var made: Mesh = _made_from(scene, entry, lod_scenes)
+	if made != null and TypedRead.flag(entry, "tree"):
+		_mark_leaves(made)
+	return made
+
+static func _made_from(scene: PackedScene, entry: Dictionary, lod_scenes: Dictionary) -> Mesh:
 	if scene == null:
 		return null
 	var full: Mesh = _scene_mesh(scene, entry)
@@ -79,8 +123,21 @@ static func from_scene(scene: PackedScene, entry: Dictionary, lod_scenes: Dictio
 	var shift: Vector3 = centring_shift(full) if bool(entry.get("centre", false)) else Vector3.ZERO
 	if KitLoad.is_stand_in(scene):
 		return _stood(full, entry, shift)
+	if entry.has(TreeFoliage.PATH) and not starts_reduced(entry):
+		var path: String = TypedRead.text(entry, TreeFoliage.PATH)
+		var crown := (level_resource(path, &"kit.load") if lod_scenes.is_empty() else lod_scenes.get(path)) as ArrayMesh
+		var source: String = TypedRead.text(entry, "path")
+		var sizes: Array[float] = LEVEL_PIXELS.slice(0, TreeFoliage.LEVELS)
+		if TreeFoliage.fits(crown, full, source, sizes):
+			var grown: float = TypedRead.num(entry, GROWN, 1.0)
+			var measure: float = level_size(full.get_aabb().size) * grown
+			var tree: Mesh = TreeFoliage.build(crown, full, source, shift, grown, lod_keys(measure, sizes.size(), sizes))
+			if tree != null:
+				return KitDarken.of(tree, entry)
+	var basename: String = str(entry.get("path", "")).get_file()
 	var levels: Array[Mesh] = _own_levels(entry, lod_scenes)
 	if not levels.is_empty():
+		levels = ShrubDetail.authored_levels(basename, full, levels)
 		return _with_own_levels(full, levels, entry, shift)
 	if starts_reduced(entry) and not lod_paths_of(entry).is_empty():
 		return null
@@ -88,6 +145,8 @@ static func from_scene(scene: PackedScene, entry: Dictionary, lod_scenes: Dictio
 	var replaced: Mesh = field_replacement(found, entry)
 	if replaced != null:
 		return replaced
+	found = ShrubDetail.scrub(basename, found)
+	found = RockDetail.refine(str(entry.get("source_form", basename)), found, float(entry.get("source_aspect", 0.0)))
 	found = KitDarken.of(found, entry)
 	return FarTree.with_far(found) if FarTree.wanted(entry) else found
 
@@ -116,7 +175,7 @@ static func _with_own_levels(full: Mesh, levels: Array[Mesh], entry: Dictionary,
 	for index: int in range(drawn.size()):
 		drawn[index] = KitDarken.of(drawn[index], entry)
 	var near: Mesh = drawn.pop_front()
-	var measure: float = level_size(full.get_aabb().size) * float(entry.get(GROWN, 1.0))
+	var measure: float = level_measure(full.get_aabb().size, entry) * float(entry.get(GROWN, 1.0))
 	return with_lod_surfaces(near, drawn, lod_keys(measure, drawn.size(), PIXELS_FROM_MIDDLE if skipped > 0 else LEVEL_PIXELS))
 
 static func _stood(whole: Mesh, entry: Dictionary, shift: Vector3) -> Mesh:
@@ -139,9 +198,12 @@ static func field_replacement(full: Mesh, entry: Dictionary) -> Mesh:
 	var source: String = str(entry.get("path", "")).get_file()
 	if source.is_empty():
 		return null
+	if source == FieldFoliage.THICKET_FILE and entry.has("wood_profile"):
+		return _woodland(str(entry["wood_profile"]), full.get_aabb(), entry)
 	var made: Dictionary = FieldFoliage.levels(source, full, entry)
-	if made.is_empty():
-		return null
+	return null if made.is_empty() else _field_levels(made, starts_reduced(entry))
+
+static func _field_levels(made: Dictionary, reduced: bool) -> Mesh:
 	var near: Array = made["near"] as Array
 	var mid: Array = made["mid"] as Array
 	var far: Array = made["far"] as Array
@@ -150,7 +212,7 @@ static func field_replacement(full: Mesh, entry: Dictionary) -> Mesh:
 	var base: Array = near
 	var levels: Array = [mid, far]
 	var sizes: Array[float] = BUSH_PIXELS
-	if starts_reduced(entry):
+	if reduced:
 		base = mid
 		levels = [far]
 		sizes = BUSH_PIXELS_FROM_MIDDLE
@@ -168,12 +230,10 @@ const GROWN: StringName = &"grown"
 const LEVEL_PIXELS: Array[float] = [200.0, 66.0, 25.0]
 const PIXELS_FROM_MIDDLE: Array[float] = [130.0, 50.0]
 const FLAT_SHARE: float = 0.5
+const BY_SIDE: StringName = &"levels_by_side"
 
 static func _is_field_source(source: String) -> bool:
-	if source == FieldFoliage.TUSSOCK_FILE or source == FieldFoliage.LARGE_TUFT_FILE \
-		or source == FieldFoliage.THICKET_FILE or source == FieldFoliage.THICKET_OPEN_FILE:
-		return true
-	return source in FieldFoliage.BUSH_FILES
+	return FieldFoliage.is_field_source(source)
 
 static func starts_reduced(entry: Dictionary) -> bool:
 	return bool(entry.get("reduced", false)) or bool(entry.get("light", false))
@@ -198,19 +258,31 @@ static func drawn_radius_of(piece: String) -> float:
 static func model_path(piece: String) -> String:
 	return path_of(piece, false) if light_from_own_levels(piece) else path_of(piece)
 
-static func making_entry(piece: String) -> Dictionary:
+static func making_entry(piece: String, reduced: bool = false) -> Dictionary:
+	if reduced:
+		var shorter: Dictionary = making_entry(piece).duplicate()
+		shorter.erase(TreeFoliage.PATH)
+		shorter["reduced"] = true
+		return shorter
 	if light_from_own_levels(piece):
 		var own: Dictionary = entry_of(piece, false).duplicate()
 		own["light"] = true
 		own[GROWN] = _grown(piece)
 		return own
 	var entry: Dictionary = entry_of(piece)
+	if str(entry.get("path", "")).get_file() == "Light_Boulder.glb":
+		entry = entry.duplicate()
+		entry["source_form"] = path_of(piece, false).get_file()
+		entry["source_aspect"] = width_of(piece, false) / depth_of(piece, false)
 	if not _is_field_source(str(entry.get("path", "")).get_file()):
-		return entry
+		var selected := TreeFoliage.for_full(entry)
+		if not selected.has(TreeFoliage.PATH) or GraphicsSettings.room_build()["trees"] == "light":
+			return entry
+		return selected
 	entry = entry.duplicate()
 	entry["light"] = GraphicsSettings.live_barrier_detail() == "light"
 	entry[FieldFoliage.MATERIAL] = FieldFoliage.material_of(entry)
-	entry[FieldFoliage.SHARE] = FieldFoliage.bush_share()
+	entry[FieldFoliage.SHARE] = FieldFoliage.bush_share(str(entry["path"]))
 	return entry
 
 static func geometry_of_scene(scene: PackedScene) -> Mesh:
@@ -232,6 +304,9 @@ const LOD_ATTRIBUTES: Array[int] = [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.A
 static func level_size(size: Vector3) -> float:
 	var side: float = maxf(size.x, size.z)
 	return side if size.y < side * FLAT_SHARE else size.y
+
+static func level_measure(size: Vector3, entry: Dictionary) -> float:
+	return maxf(size.x, size.z) if TypedRead.flag(entry, BY_SIDE) else level_size(size)
 
 static func lod_keys(measure: float, count: int, sizes: Array[float] = LEVEL_PIXELS) -> Array[float]:
 	var keys: Array[float] = []
@@ -568,7 +643,103 @@ static func _make_clump(name: String) -> Mesh:
 	FrameBudget.end(&"kit.mesh.barrier")
 	return result
 
+const WOODLAND: Array[String] = ["wood_fir", "wood_mixed", "wood_dark"]
+
+static func woodland_entry(light: bool = GraphicsSettings.room_build()["trees"] == "light", reduced: bool = GraphicsSettings.live_barrier_detail() == "light") -> Dictionary:
+	if light:
+		return {}
+	var entry: Dictionary = entry_of("urgent_forest_edge_thicket_dark", false).duplicate()
+	var material: StandardMaterial3D = FieldFoliage.material_of(entry)
+	if not material.has_meta(Palette.BUSH_CARDS):
+		return {}
+	entry[FieldFoliage.MATERIAL] = material
+	entry[FieldFoliage.SHARE] = FieldFoliage.bush_share()
+	entry["reduced"] = reduced
+	return entry
+
+static func _part_transform(part: Array) -> Transform3D:
+	return Transform3D(Basis.from_euler(part[3]) * Basis.from_scale(part[2]), part[1])
+
+static func _woodland_frame(parts: Array, leaves_of: Dictionary) -> AABB:
+	var bounds := AABB()
+	var started := false
+	for part: Array in parts:
+		var leaves: Mesh = leaves_of[part[0]]
+		var arrays: Array = GpuReadback.arrays(leaves, 0)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(points.size()))
+		var place: Transform3D = _part_transform(part)
+		for index: int in order:
+			var point := place * points[index]
+			bounds = bounds.expand(point) if started else AABB(point, Vector3.ZERO)
+			started = true
+	return AABB(Vector3(-bounds.size.x * 0.5, 0.0, -bounds.size.z * 0.5), bounds.size)
+
+static func _woodland_shape(name: String, frame: AABB, data: Array) -> void:
+	var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = data[Mesh.ARRAY_NORMAL]
+	var colours: PackedColorArray = data[Mesh.ARRAY_COLOR]
+	var shade := 0.84 if name == "wood_dark" else (0.93 if name == "wood_fir" else 1.0)
+	var peak := 0.0
+	for i: int in points.size():
+		var p := points[i]
+		var x := 2.0 * p.x / frame.size.x
+		var z := 2.0 * p.z / frame.size.z
+		var height: float
+		var slope: Vector2
+		match name:
+			"wood_fir":
+				height = 1.0 - 0.29 * (x * x + z * z)
+				slope = Vector2(-0.58 * x, -0.58 * z)
+			"wood_mixed":
+				var lobes := 2.0 * x * x - 0.68
+				height = 1.0 - 0.19 * lobes * lobes - 0.055 * x - 0.05 * z * z
+				slope = Vector2(-1.52 * lobes * x - 0.055, -0.10 * z)
+			"wood_thorn":
+				height = 0.91 + 0.085 * sin(9.0 * x + 1.5 * z) - 0.075 * z * z
+				slope = Vector2(0.765 * cos(9.0 * x + 1.5 * z), 0.1275 * cos(9.0 * x + 1.5 * z) - 0.15 * z)
+			_:
+				height = 1.0 + 0.045 * x - 0.065 * (x * x + z * z)
+				slope = Vector2(0.045 - 0.13 * x, -0.13 * z)
+		var n := normals[i]
+		n.y /= height
+		n.x -= n.y * p.y * slope.x * 2.0 / frame.size.x
+		n.z -= n.y * p.y * slope.y * 2.0 / frame.size.z
+		normals[i] = n
+		p.y *= height
+		points[i] = p
+		peak = maxf(peak, p.y)
+		colours[i] *= Color(shade, shade, shade)
+	var scale := frame.size.y / peak
+	for i: int in points.size():
+		points[i] *= Vector3(1.0, scale, 1.0)
+		normals[i] = (normals[i] * Vector3(1.0, 1.0 / scale, 1.0)).normalized()
+	data[Mesh.ARRAY_VERTEX] = points
+	data[Mesh.ARRAY_NORMAL] = normals
+	data[Mesh.ARRAY_COLOR] = colours
+
+static func _woodland(name: String, frame: AABB, entry: Dictionary) -> Mesh:
+	var made: Dictionary = FieldFoliage.levels_in(FieldFoliage.DARK_THICKET_FILE, frame, entry, name)
+	if made.is_empty():
+		return null
+	var near: Array = made["near"]
+	var middle: Array = made["mid"]
+	var far: Array = made["far"]
+	var material: Material = made["material"]
+	_woodland_shape(name, frame, middle)
+	_woodland_shape(name, frame, far)
+	if not near.is_empty():
+		_woodland_shape(name, frame, near)
+	if entry.has("wood_profile"):
+		return _field_levels(made, near.is_empty())
+	if near.is_empty():
+		return with_lod_arrays(middle, [far], material, BUSH_PIXELS_FROM_MIDDLE, level_size(frame.size))
+	return with_lod_arrays(near, [middle, far], material, BUSH_PIXELS, level_size(frame.size))
+
 static func clump_of(name: String, leaves_of: Dictionary) -> Mesh:
+	return prepared_clump(name, leaves_of, woodland_entry() if name in WOODLAND else {})
+
+static func prepared_clump(name: String, leaves_of: Dictionary, woods: Dictionary) -> Mesh:
 	var parts: Array = HEDGE_MASSES.get(name, [])
 	if parts.is_empty():
 		return null
@@ -582,6 +753,10 @@ static func clump_of(name: String, leaves_of: Dictionary) -> Mesh:
 		if base == null or tone_light(own) > tone_light(base):
 			base = own
 		far = far and leaves.has_meta(FAR)
+	if name in WOODLAND and not woods.is_empty():
+		var mass := _woodland(name, _woodland_frame(parts, leaves_of), woods)
+		if mass != null:
+			return mass
 	var textured: bool = base != null and base.albedo_texture != null
 	var built: Dictionary = {"vertices": PackedVector3Array(), "normals": PackedVector3Array(), "tangents": PackedFloat32Array(),
 		"uvs": PackedVector2Array(), "colours": PackedColorArray()}
@@ -629,7 +804,7 @@ static func clump_of(name: String, leaves_of: Dictionary) -> Mesh:
 
 static func add_part(built: Dictionary, leaves: Mesh, part: Array, base: StandardMaterial3D, textured: bool) -> PackedInt32Array:
 	var arrays: Array = GpuReadback.arrays(leaves, 0)
-	var place := Transform3D(Basis.from_euler(part[3]) * Basis.from_scale(part[2]), part[1])
+	var place := _part_transform(part)
 	var turn: Basis = place.basis.inverse().transposed()
 	var light: float = float(part[4])
 	var own := leaves.surface_get_material(0) as StandardMaterial3D

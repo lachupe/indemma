@@ -24,7 +24,7 @@ from bake.shared import call_cache, code_ran, fault
 from bake.cave_shell import formations, mesh, packing, ways, rooms as room_data, secrets, surface, tone, zones
 from bake.tiles import pack
 from bake.cave_shell.field import StoreyField
-from bake.cave_shell.frame_rule import under_rock
+from bake.cave_shell.frame_rule import shell_takes
 
 
 WAVES = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "cave_shell_waves.json")
@@ -36,7 +36,7 @@ UNDER_ROCK = "under_rock"
 
 def wave_frames(path=WAVES, table=None):
     """Every frame of every wave of data/cave_shell_waves.json, in order, once. A wave whose `rule` is UNDER_ROCK also takes every frame of
-    `table` (the bake's edge table) whose rooms all lie under rock (under_rock()): a cave the found rules make a place of its own after the
+    `table` (the bake's edge table) the shell takes whole (shell_takes(): all under rock, or all inside a tree's trunk): a cave the found rules make a place of its own after the
     list was written (a one-room cave with two ways out, 20680 under the Pine Forest) is the shell's without a name in the list."""
     with open(path) as handle:
         waves = json.load(handle)["waves"]
@@ -44,7 +44,7 @@ def wave_frames(path=WAVES, table=None):
     for wave in waves:
         out.extend(wave["frames"])
         if wave.get("rule") == UNDER_ROCK and table is not None:
-            out.extend(sorted(f for f, v in (table.get("frames") or {}).items() if under_rock(v)))
+            out.extend(sorted(f for f, v in (table.get("frames") or {}).items() if shell_takes(v)))
     return list(dict.fromkeys(out))
 
 
@@ -93,14 +93,9 @@ def storey_parts(f, place, storey):
 
 
 def built_parts(f, place, storey):
-    """The mesh parts of one storey whose ways up are seated: the shell's, a void's column left open down, a way down's shaft cut through ground
-    and lid (ways.cut_shafts(), B10b: the one place the vertical ways' footprint is cut, at the spot the way records give), and a way up's
-    opening through the ceiling (B10c, ADR 0185)."""
-    whole = mesh.open_voids(mesh.build(f), place.open_over(storey))
-    downs = [box for _k, box in ways.shaft_boxes(place, storey)]
-    ups = [box for _k, box in ways.up_boxes(place, storey)]
-    parts = ways.cut_shafts(ways.cut_shafts(whole, downs), ups, ways.CEILING_PARTS)
-    return ways.lined(ways.lined(parts, whole, downs, "down"), whole, ups, "up")
+    """The mesh parts of one storey whose ways up are seated: the shell's, a void's column left open down, its ways up and down opened
+    (ways.opened())."""
+    return ways.opened(mesh.open_voids(mesh.build(f), place.open_over(storey)), place, storey)
 
 
 PLAN_ROOMS = 25
@@ -113,9 +108,9 @@ POOL_STEP = "cave_shell"
 
 def workers(jobs=None):
     """The pool's processes: `jobs`, else BAKE_WORKERS of machine.conf (ctx.machine_workers()), as the bake's one memory rule allows
-    (pool_size.workers_for(), keeping GODOT_SLOT_GB free for a Godot beside it)."""
+    (pool_size.workers_for())."""
     from bake.shared import ctx, pool_size
-    return pool_size.workers_for(POOL_STEP, want=jobs if jobs else ctx.machine_workers(), reserve=pool_size.godot_slot_mb())
+    return pool_size.workers_for(POOL_STEP, want=jobs if jobs else ctx.machine_workers())
 
 
 def placed(place_bytes, spots):
@@ -126,9 +121,7 @@ def placed(place_bytes, spots):
 
 
 def frame_prep(inputs):
-    """The frame of `inputs` (rooms.frame_inputs(): all the load reads, so the task store keys a prep by them) loaded: {place: the frame as loaded (pickled), info: its header's rock, stone and rooms, doors: as loaded, spots: [(storey, its ways as seated
-    then)], ways: the header's ways (all seated), secrets: {storey: [its hidden ways' places in place.secrets]}, members: {storey: its shell
-    rooms}}."""
+    """The frame loaded and seated, with its supports."""
     frame, pilot = inputs["frame"], inputs["pilot"]
     place = room_data.load_from(inputs)
     stone = tone.stone_of(place.rooms.values())
@@ -137,7 +130,8 @@ def frame_prep(inputs):
         r.tint = tone.tint_of(r, rock)
     loaded = pickle.dumps(place)
     info = {"rock": rock, "rooms": sorted(r.id for r in place.rooms.values() if r.shell),
-            "forms": {r.id: r.owner for r in place.rooms.values() if r.shell}}
+            "forms": {r.id: r.owner for r in place.rooms.values() if r.shell},
+            "surfaces": {r.id: tone.surface_of(r) for r in place.rooms.values() if r.shell}}
     doors = copy.deepcopy(place.doors)
     ways.seat({storey: StoreyField(place, storey) for storey in place.storeys()}, place)
     ways.floor_rises(place)
@@ -146,13 +140,23 @@ def frame_prep(inputs):
     words = {step: word for word, step in room_data.STEP.items()}
     crossings = {(r.id, words[step]): r.way_frame.from_plan(point) for r in place.rooms.values() for step, point in r.crossings.items()}
     return {"frame": frame, "place": loaded, "info": info, "doors": doors, "spots": spots, "ways": ways.seated(place), "secrets": hidden,
-            "crossings": crossings,
+            "crossings": crossings, "supports": place.supports,
             "members": {storey: len(place.on(storey)) for storey, _ in spots}}
 
 
-def plan_part(place_bytes, spots, storey, lo, hi):
-    """[(room id, its pieces)] of the storey's rooms lo..hi (formations.room_pieces(): each room's pieces are its own, from its own seed)."""
-    f = StoreyField(placed(place_bytes, spots), storey)
+def storey_field(place, storey, cuts, aprons=()):
+    f = StoreyField(place, storey)
+    f.aprons = aprons
+    mesh.give_brow_cuts(f, cuts)
+    return f
+
+
+def brows_task(place_bytes, spots, storey):
+    return mesh.brow_cuts(StoreyField(placed(place_bytes, spots), storey))
+
+
+def plan_part(place_bytes, spots, storey, cuts, lo, hi):
+    f = storey_field(placed(place_bytes, spots), storey, cuts)
     return [(r.id, formations.room_pieces(f, r)) for r in f.members[lo:hi]]
 
 
@@ -162,11 +166,9 @@ def joined_plan(place_bytes, spots, storey, parts):
     return plans, formations.aprons(StoreyField(placed(place_bytes, spots), storey), plans)
 
 
-def tiles_task(place_bytes, spots, storey, aprons):
-    """A storey's shell: {triangles, loose: its hollow's loose edges, folds, tiles: [(cell, packed, raw size)]}."""
+def tiles_task(place_bytes, spots, storey, cuts, aprons):
     place = placed(place_bytes, spots)
-    f = StoreyField(place, storey)
-    f.aprons = aprons
+    f = storey_field(place, storey, cuts, aprons)
     parts = built_parts(f, place, storey)
     out = {"triangles": sum(len(tri) for _, _, tri in parts.values()), "tiles": []}
     holes, folds = mesh.loose_edges(f, parts)
@@ -178,12 +180,10 @@ def tiles_task(place_bytes, spots, storey, aprons):
     return out
 
 
-def openings_task(place_bytes, spots, storey, aprons):
-    """A storey's openings: {halls, clears: {door: clearance} of its doors, windows: the plain windows' widths}."""
+def openings_task(place_bytes, spots, storey, cuts, aprons):
     place = placed(place_bytes, spots)
-    f = StoreyField(place, storey)
-    f.aprons = aprons
-    out = {"halls": mesh.hearts(f), "clears": {}, "windows": mesh.plain_widths(f, place, storey)}
+    f = storey_field(place, storey, cuts, aprons)
+    out = {"halls": mesh.hearts(f), "clears": {}, "windows": mesh.plain_widths(f, place, storey), "seams": mesh.seam_roofs(f)}
     for key, door in place.doors.items():
         room = place.rooms[key.split(":")[0]]
         if room.storey == storey and "clear" not in door:
@@ -193,10 +193,8 @@ def openings_task(place_bytes, spots, storey, aprons):
     return out
 
 
-def rooms_part(place_bytes, spots, storey, plans, aprons, lo, hi):
-    """The storey's rooms lo..hi: {standing: their play zones, maps: their fields} (each room's are its own, made on the storey's field)."""
-    f = StoreyField(placed(place_bytes, spots), storey)
-    f.aprons = aprons
+def rooms_part(place_bytes, spots, storey, cuts, plans, aprons, lo, hi):
+    f = storey_field(placed(place_bytes, spots), storey, cuts, aprons)
     members = f.members[lo:hi]
     return {"standing": zones.rows_of(f, members), "maps": [(r.id, *mesh.room_field(f, r), plans[r.id]) for r in members if not r.wet]}
 
@@ -215,12 +213,9 @@ def joined_rooms(parts, grown):
             "grown": grown}
 
 
-def secret_task(place_bytes, spots, storey, index, aprons):
-    """([(key, header row, packed, raw size)], {door: clearance}) of the hidden way at `index` of place.secrets: its patch is cut from the
-    storey's own field (secrets.patches()); a door it opens takes the clearance it gives."""
+def secret_task(place_bytes, spots, storey, index, cuts, aprons):
     place = placed(place_bytes, spots)
-    main = StoreyField(place, storey)
-    main.aprons = aprons
+    main = storey_field(place, storey, cuts, aprons)
     before = {k for k, door in place.doors.items() if "clear" in door}
     rows = [(key, patch, pack.compress(raw), len(raw)) for key, patch, raw in secrets.patches(place, storey, aprons, main, which={index})]
     return rows, {k: door["clear"] for k, door in place.doors.items() if "clear" in door and k not in before}
@@ -240,7 +235,7 @@ def _pooled_call(task):
     return _call(task), pool_size.worker_peak_mb()
 
 
-KEPT_TASKS = (frame_prep, plan_part, tiles_task, openings_task, rooms_part, grown_task, secret_task)
+KEPT_TASKS = (frame_prep, brows_task, plan_part, tiles_task, openings_task, rooms_part, grown_task, secret_task)
 
 
 def open_store():
@@ -254,21 +249,12 @@ def task_chunks(args):
 
 
 class Bake:
-    """The frames' tasks, in a pool or in turn: largest first, the results kept by frame.
-
-    A frame is baked as tasks: frame_prep() loads it and seats its ways against
-    every storey's field; then each storey's plan_part()s (PLAN_ROOMS rooms each, joined in the rooms' order), its tiles_task() (the shell's
-    mesh, one storey), openings_task() (halls, doors' clearance, plain windows), rooms_part()s (ROOMS_PART rooms each: zones and fields,
-    joined in the rooms' order) and grown_task() (formations), and each hidden way's secret_task().
-    No float crosses a task but by pickle, which is exact, so the file is the same however the tasks are cut and in whatever order they end.
-    The store keeps every task of KEPT_TASKS by its arguments and, in the entry, the files and code it ran (the code's import data with it,
-    bake/shared/code_ran.py IMPORT_DATA): an unchanged frame's tasks are read back, a changed one's are baked again."""
-
     def __init__(self, frames, sizes, edges, map_path, store=None, records=None):
         self.edges, self.map_path = edges, map_path
         self.ready, self.seq, self.waiting = [], 0, 0
         self.store, self.store_keys, self.read_back, self.baked = store, {}, 0, 0
         self.preps, self.storeys, self.secrets, self.plans, self.rooms, self.grown = {}, {}, {}, {}, {}, {}
+        self.cuts = {}
         self.slowest, self.long = [], []
         for frame in frames:
             inputs = room_data.frame_inputs(frame, edges, map_path, PILOT, records)
@@ -289,7 +275,6 @@ class Bake:
         self.waiting += 1
 
     def done(self, key, result, seconds, files=(), code=None):
-        """A task's result kept (and, a task of the store's that ran, kept there with the `files` it read); the tasks it opens made ready."""
         self.waiting -= 1
         if key in self.store_keys:
             self.baked += 1
@@ -301,11 +286,17 @@ class Bake:
         if kind == "prep":
             self.preps[frame] = result
             for storey, spots in result["spots"]:
-                n = result["members"][storey]
-                cuts = list(range(0, n, PLAN_ROOMS)) or [0]
-                self.plans[(frame, storey)] = [None] * len(cuts)
-                for i, lo in enumerate(cuts):
-                    self.add((1, -min(PLAN_ROOMS, n - lo)), ("plan", frame, storey, i), plan_part, (result["place"], spots, storey, lo, lo + PLAN_ROOMS))
+                self.add((1, -result["members"][storey]), ("brows", frame, storey), brows_task, (result["place"], spots, storey))
+        elif kind == "brows":
+            storey = key[2]
+            self.cuts[(frame, storey)] = result
+            prep = self.preps[frame]
+            spots = dict(prep["spots"])[storey]
+            n = prep["members"][storey]
+            starts = list(range(0, n, PLAN_ROOMS)) or [0]
+            self.plans[(frame, storey)] = [None] * len(starts)
+            for i, lo in enumerate(starts):
+                self.add((1, -min(PLAN_ROOMS, n - lo)), ("plan", frame, storey, i), plan_part, (prep["place"], spots, storey, result, lo, lo + PLAN_ROOMS))
         elif kind == "plan":
             storey = key[2]
             parts = self.plans[(frame, storey)]
@@ -315,16 +306,17 @@ class Bake:
             prep = self.preps[frame]
             spots = dict(prep["spots"])[storey]
             plans, aprons = joined_plan(prep["place"], spots, storey, parts)
-            self.add((2, -len(plans)), ("tiles", frame, storey), tiles_task, (prep["place"], spots, storey, aprons))
-            self.add((2, -len(plans) // 2), ("openings", frame, storey), openings_task, (prep["place"], spots, storey, aprons))
+            found = self.cuts[(frame, storey)]
+            self.add((2, -len(plans)), ("tiles", frame, storey), tiles_task, (prep["place"], spots, storey, found, aprons))
+            self.add((2, -len(plans) // 2), ("openings", frame, storey), openings_task, (prep["place"], spots, storey, found, aprons))
             n = prep["members"][storey]
             cuts = list(range(0, n, ROOMS_PART))
             self.rooms[(frame, storey)] = [None] * len(cuts)
             self.add((2, 0), ("grown", frame, storey), grown_task, (prep["place"], spots, storey, plans))
             for i, lo in enumerate(cuts):
-                self.add((2, -min(ROOMS_PART, n - lo)), ("rooms", frame, storey, i), rooms_part, (prep["place"], spots, storey, plans, aprons, lo, lo + ROOMS_PART))
+                self.add((2, -min(ROOMS_PART, n - lo)), ("rooms", frame, storey, i), rooms_part, (prep["place"], spots, storey, found, plans, aprons, lo, lo + ROOMS_PART))
             for i in prep["secrets"][storey]:
-                self.add((2, 0), ("secret", frame, storey, i), secret_task, (prep["place"], spots, storey, i, aprons))
+                self.add((2, 0), ("secret", frame, storey, i), secret_task, (prep["place"], spots, storey, i, found, aprons))
         elif kind in ("tiles", "openings"):
             self.storeys.setdefault((frame, key[2]), {}).update(result)
         elif kind in ("rooms", "grown"):
@@ -348,7 +340,7 @@ class Bake:
         from bake.shared import piece_runner, pool_size
         running = {}
         peak = 0
-        with pool_size.promised(POOL_STEP, jobs), piece_runner.pool(jobs) as pool:
+        with piece_runner.pool(jobs) as pool:
             while self.waiting:
                 while self.ready and len(running) < jobs:
                     _rank, _n, key, task = heapq.heappop(self.ready)
@@ -382,18 +374,24 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
     table = room_data.sources(edges, map_path or room_data.default_map())[0]
     frames = only if only is not None else wave_frames(table=table)
     sizes = {frame: len((table.get("frames", {}).get(frame) or {}).get("rooms") or ()) for frame in frames}
-    count = workers(jobs) if FORK_SAFE else 1
     started = time.perf_counter()
     store = open_store()
     source = (ways_store,)
     bake = Bake(frames, sizes, edges, map_path, store, source)
-    bake.run(count)
-    header, blob, at = {"tile": packing.TILE, "materials": packing.MATERIALS, "layers": list(tone.LAYERS), "overlays": list(tone.OVERLAYS), "formations": list(formations.INDEX), "frames": {}}, [], 0
+    from bake.shared import pool_size
+    with pool_size.sizing():
+        count = workers(jobs) if FORK_SAFE else 1
+        promise = pool_size.promised(POOL_STEP, count)
+    with promise:
+        bake.run(count)
+    header, blob, at = {"tile": packing.TILE, "materials": packing.MATERIALS, "layers": list(tone.LAYERS), "overlays": list(tone.OVERLAYS),
+                        "layer_bytes": packing.LAYER_BYTES, "formations": list(formations.INDEX), "frames": {}}, [], 0
     triangles, tiles, raw_total, largest = 0, 0, 0, 0
     standing = {}
     seated = {}
     widths = {}
     crossings = {}
+    supports = {}
     loose = {}
     folds = 0
 
@@ -405,7 +403,8 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
     for frame in frames:
         prep, done = bake.frame(frame)
         doors = copy.deepcopy(prep["doors"])
-        row = dict(prep["info"], storeys={}, halls={}, doors=doors, formations={}, secrets={})
+        row = dict(prep["info"], storeys={}, halls={}, doors=doors, formations={}, secrets={}, seams={})
+        supports.update(prep.get("supports") or {})
         maps = []
         for storey, _spots in prep["spots"]:
             part, hidden = done[storey]
@@ -419,6 +418,8 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
             for key, clear in part["clears"].items():
                 doors[key].setdefault("clear", clear)
             widths.update(part.get("windows", {}))
+            for room, sides in part["seams"].items():
+                row["seams"].setdefault(room, {}).update(sides)
             triangles += part["triangles"]
             folds += part.get("folds", 0)
             if part.get("loose"):
@@ -444,7 +445,7 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
     zones.write(out, standing)
     if ways_store is not None:
         from bake.ways import shell_pieces
-        shell_pieces.step(ways_store, seated, widths, crossings)
+        shell_pieces.step(ways_store, seated, widths, crossings, supports)
     rooms = sum(len(row["rooms"]) for row in header["frames"].values())
     if store is not None:
         store.prune()

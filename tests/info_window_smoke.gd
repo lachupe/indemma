@@ -7,6 +7,9 @@ func run() -> void:
 	root.size = Vector2i(1280, 720)
 	commands_from_the_table()
 	await reply_held_out_of_the_log()
+	people_read_from_replies()
+	await people_listed()
+	await whois_as_a_card()
 	window_place()
 	if not failed:
 		print("PASS: an information command's reply goes to its window and not the Log, by the table in data")
@@ -62,6 +65,154 @@ func reply_held_out_of_the_log() -> void:
 	intel.note_command("track orc")
 	check(opened.size() == 2, "hunting one quarry keeps to the track pill and opens no window")
 	for node: Node in [intel, log, console]:
+		node.queue_free()
+	await settle(1)
+
+const WHO_REPLY: String = "Players\n-------\n      Iûlnaer the Slenderman\n      Bhurgór, The Black Knight\n      Huern\n [Va] Rolun Rolloff (Linkless)\n  <W> Duîntar the Philosopher Paladin\n      Kwarin the Broadbeam (Idle)\n\n6 allies and visible Ainur on.\n"
+const WHERE_REPLY: String = "Player               Distance    Direction  Room\n───────────────────────────────────────────────────────────────\nBimbarin             Very near              Felak Uzbad Khuzdul\nKwarín               Very near   North      Felak Khazâd-Baruk\n"
+
+func people_read_from_replies() -> void:
+	var who: PlayerList = PlayerList.read(WHO_REPLY.split("\n"), PlayerList.WHO)
+	check(who.names() == PackedStringArray(["Iûlnaer", "Bhurgór", "Huern", "Rolun", "Duîntar", "Kwarin"]), "who names each player once: %s" % [who.names()])
+	check(who.people[1].about == "The Black Knight" and who.people[2].about == "" and who.people[0].about == "the Slenderman", "the title stands apart from the name")
+	check(who.people[3].mark == "Va" and who.people[3].state == "Linkless" and who.people[4].mark == "W" and who.people[5].state == "Idle", "marks and states are read")
+	check(who.note == "6 allies and visible Ainur on.", "the count is kept: %s" % who.note)
+	var full: PlayerList = PlayerList.read(PackedStringArray(["<WCE> Urgúlok, Elf-bane", "      Tio - The Unexplained Elf", "118 players engaged in the war, with 17 recently active.", "2 allies on."]), PlayerList.WHO)
+	check(full.names() == PackedStringArray(["Urgúlok", "Tio"]) and full.people[0].mark == "WCE" and full.people[1].about == "The Unexplained Elf", "a full mark column hides nobody: %s" % [full.names()])
+	check(full.note.contains("118 players") and full.note.contains("2 allies"), "both counts are kept: %s" % full.note)
+	var where: PlayerList = PlayerList.read((WHERE_REPLY + "Some very far noise can be heard from the west.").split("\n"), PlayerList.WHERE)
+	check(where.names() == PackedStringArray(["Bimbarin", "Kwarín"]), "where names each player, and a line between is nobody: %s" % [where.names()])
+	check(where.people[0].about == "Felak Uzbad Khuzdul" and where.people[0].state == "Very near", "a player in the same room has no direction")
+	check(where.people[1].about == "Felak Khazâd-Baruk" and where.people[1].state == "Very near, north", "room, distance and direction are read by column")
+	var refused: PlayerList = PlayerList.read(PackedStringArray(["You cannot see a thing!"]), PlayerList.WHERE)
+	check(refused.people.is_empty() and refused.note == "You cannot see a thing!", "a reply without players is said as it came")
+
+func people_listed() -> void:
+	var intel := SkillIntelState.new()
+	var window := SkillIntelWindow.new()
+	root.add_child(intel)
+	root.add_child(window)
+	window.people_pages[PlayerList.WHO].own_name = func() -> String: return "Huern"
+	window.bind(intel)
+	intel.reply_started.connect(func(tab: String) -> void: window.open(tab))
+	var asked: Array[String] = []
+	var told: Array[String] = []
+	window.command_requested.connect(func(command: String) -> void: asked.append(command))
+	window.tell_requested.connect(func(named: String) -> void: told.append(named))
+	DialogStack.join(window, window.close)
+	intel.note_command("who")
+	intel.feed_terminal("", true)
+	check(intel.awaiting_reply(), "an empty go-ahead before Who leaves the request open")
+	intel.dismissed = true
+	check(not intel.awaiting_reply(), "dismissing a still-empty request after a prompt releases the next command")
+	intel.note_command("who")
+	intel.feed_terminal(WHO_REPLY, false)
+	intel.feed_terminal("o HP:Fine>", true)
+	await settle(1)
+	var rows: VBoxContainer = window.people_pages[PlayerList.WHO].rows
+	check(window.active_tab == "who" and rows.get_child_count() == 6, "who opens its tab with a row a player: %d" % rows.get_child_count())
+	(rows.get_child(5).get_node("Tell") as Button).pressed.emit()
+	(rows.get_child(5).get_node("Whois") as Button).pressed.emit()
+	check(told == ["Kwarin"] and asked == ["whois Kwarin"], "a row tells to and asks about its own player: %s %s" % [told, asked])
+	check(rows.get_child(2).get_node_or_null("Tell") == null, "the player's own row has no Tell")
+	intel.note_command("where")
+	intel.feed_terminal(WHERE_REPLY, false)
+	intel.feed_terminal("o HP:Fine>", true)
+	check(window.active_tab == "where" and window.people_pages[PlayerList.WHERE].rows.get_child_count() == 2, "where has its own tab")
+	intel.note_command("whois Kwarin")
+	intel.feed_terminal("Kwarin the Broadbeam is a Dwarf.\n", false)
+	intel.feed_terminal("o HP:Fine>", true)
+	check(window.active_tab == "where" and window.people_pages[PlayerList.WHERE].whois_view.visible and window.people_pages[PlayerList.WHERE].whois_view.text.contains("is a Dwarf"),
+		"a whois is answered under the list it was asked from")
+	intel.note_command("quests")
+	intel.feed_terminal("Quests of Arda:\n  [ ] Find the ring\n", false)
+	intel.feed_terminal("o HP:Fine>", true)
+	check(window.active_tab == "quests" and window.text_views["quests"].text.contains("Find the ring") and window.text_views["quests"].text.contains("\n"),
+		"quests has its own tab and stands as MUME wrote it")
+	intel.note_command("achievements")
+	intel.feed_terminal("Achievements:\n", false)
+	intel.feed_terminal("\n  Walker\n", false)
+	intel.feed_terminal("o HP:Fine>", true)
+	check(window.active_tab == "achievements" and window.text_views["achievements"].text == "Achievements:\n\n  Walker", "achievements has its own tab")
+	var grouped: PackedStringArray = []
+	for group: String in SkillIntelWindow.TAB_GROUPS:
+		grouped.append_array(group.split(" "))
+	grouped.sort()
+	var every: PackedStringArray = PackedStringArray(SkillIntelWindow.TABS)
+	every.sort()
+	check(grouped == every and window.tabs_row.find_child("TabDivider*", false, false) != null, "the tabs stand in groups with a divider between them")
+	check(DialogStack.close_top(root.get_tree()) and not window.is_open(), "Close dialog closes the window")
+	intel.forget()
+	check(rows.get_child_count() == 0 and not window.people_pages[PlayerList.WHO].note.text.contains("6 allies"), "a new session starts with no players and no count")
+	for node: Node in [intel, window]:
+		node.queue_free()
+	await settle(1)
+
+const WHOIS_LONG: Dictionary[String, Variant] = {"asked": "tolmir", "name": "Tolmir", "fullname": "Tolmir IX", "title": "IX", "sex": "male", "about": "Beorning",
+	"level": 43, "seen": "He last logged in 14 months ago.", "age": {"years": 812, "months": 1, "days": 40}, "height": "nineteen feet one",
+	"weight": "twenty-two stone", "fellowship": "Tolmir walks the road alone; no fellowship eases their burden.",
+	"resets": [{"what": "full reroll", "when": "now"}], "text": ["  He knits [socks]", "", "for crows."], "complete": true}
+
+func whois_as_a_card() -> void:
+	var intel := SkillIntelState.new()
+	var window := SkillIntelWindow.new()
+	var link := MumeLink.new()
+	root.add_child(intel)
+	root.add_child(window)
+	intel.listen(link)
+	window.bind(intel)
+	intel.reply_started.connect(func(tab: String) -> void: window.open(tab))
+	window.open("who")
+	var beside: RichTextLabel = window.people_pages[PlayerList.WHO].whois_view
+	var own_tab: RichTextLabel = window.text_views["whois"]
+	intel.note_command("whois tolmir")
+	link.receive_package(Protocol.MMAPPER_CHAR_WHOIS, JSON.stringify(WHOIS_LONG))
+	intel.feed_terminal("Tolmir is a male Beorning.\nHe is nineteen feet one and weighs twenty-two stone.\n", false)
+	intel.feed_terminal("o HP:Fine>", true)
+	await settle(1)
+	for view: RichTextLabel in [beside, own_tab]:
+		var drawn: String = view.get_parsed_text()
+		for words: String in ["Tolmir IX", "Level 43, male Beorning", "812 years, 1 month, 40 days", "nineteen feet one", "twenty-two stone",
+				"no fellowship eases", "Full Reroll", "He last logged in", "  He knits [socks]\n\nfor crows."]:
+			check(drawn.contains(words), "the card says `%s`: %s" % [words, drawn])
+		check(not drawn.contains("weighs"), "the plain lines give way to the card: %s" % drawn)
+	check(beside.visible, "the card stands under the list")
+	intel.note_command("whois nobody")
+	intel.feed_terminal("There is no [player] by that name.\n", false)
+	intel.feed_terminal("o HP:Fine>", true)
+	check(beside.get_parsed_text() == "There is no [player] by that name." and own_tab.get_parsed_text() == beside.get_parsed_text(),
+		"a reply without fields is shown as it came, not under the last card: %s" % beside.get_parsed_text())
+	intel.note_command("whois selwe")
+	intel.feed_terminal("Selwe is an Ent.\n", false)
+	intel.feed_terminal("o HP:Fine>", true)
+	check(beside.get_parsed_text() == "Selwe is an Ent.", "the plain lines stand until the fields come")
+	link.receive_package(Protocol.MMAPPER_CHAR_WHOIS, JSON.stringify({"asked": "selwe", "name": "Selwe", "fullname": "Selwe", "about": "Ent", "retired": true, "text": [], "complete": false}))
+	check(beside.get_parsed_text().contains("Ent, retired") and beside.get_parsed_text().contains("cut short"), "fields after the lines make the card: %s" % beside.get_parsed_text())
+	link.receive_package(Protocol.MMAPPER_CHAR_WHOIS, JSON.stringify({"about": "Ent"}))
+	check(intel.whois_card.name == "Selwe", "a reply without a name changes nothing")
+	intel.note_command("whois selwe")
+	intel.feed_terminal("Selwe has turned to stone.\n", false)
+	intel.feed_terminal("o HP:Fine>", true)
+	check(beside.get_parsed_text() == "Selwe has turned to stone.", "asked again and answered without fields, the old card goes: %s" % beside.get_parsed_text())
+	for card_first: bool in [true, false]:
+		intel.note_command("whois Tolmir")
+		intel.note_command("whois nobody")
+		if card_first:
+			link.receive_package(Protocol.MMAPPER_CHAR_WHOIS, JSON.stringify(WHOIS_LONG))
+		intel.feed_terminal("Tolmir is a male Beorning.\n", false)
+		intel.feed_terminal("o HP:Fine>", true)
+		if not card_first:
+			link.receive_package(Protocol.MMAPPER_CHAR_WHOIS, JSON.stringify(WHOIS_LONG))
+		check(beside.get_parsed_text().contains("Tolmir IX") and intel.asking_whois(), "the first of two whois is answered and the second still waits")
+		intel.feed_terminal("There is no [player] by that name.\n", false)
+		intel.feed_terminal("o HP:Fine>", true)
+		check(beside.get_parsed_text() == "There is no [player] by that name." and not intel.awaiting_reply(),
+			"the second answer stands alone, not under the first one's card: %s" % beside.get_parsed_text())
+		link.receive_package(Protocol.MMAPPER_CHAR_WHOIS, JSON.stringify(WHOIS_LONG))
+		check(intel.whois_card == null, "a card of the earlier question does not come back over the later answer")
+	intel.forget()
+	check(not beside.visible and own_tab.text == str(SkillIntelWindow.TEXT_PAGES["whois"]["empty"]), "a new session starts without the card")
+	for node: Node in [intel, window]:
 		node.queue_free()
 	await settle(1)
 

@@ -12,6 +12,8 @@ extends RefCounted
 
 const ESCAPE: String = ""
 const BELL: int = 7
+const RESET: String = "\u001b[0m"
+const BACKSPACE: int = 8
 const TYPOGRAPHY: Dictionary[String, String] = {
 	"\u2013": "-", "\u2014": "-",
 	"\u2018": "'", "\u2019": "'", "\u201a": "'", "\u201b": "'",
@@ -30,9 +32,15 @@ const BRIGHT: PackedStringArray = [
 
 var foreground: int = -1
 var background: int = -1
+var _partial: String = ""
+var _ink: String = ""
+var _paper: String = ""
 var bold: bool = false
 
 func reset() -> void:
+	_partial = ""
+	_ink = ""
+	_paper = ""
 	foreground = -1
 	background = -1
 	bold = false
@@ -79,6 +87,20 @@ static func dominant(text: String) -> String:
 		index += 1
 	return ""
 
+static func closing_colour(text: String) -> String:
+	var state := AnsiText.new()
+	var kept: String = scrub(text, true)
+	var found: String = ""
+	var index: int = 0
+	while index < kept.length():
+		if kept[index] == ESCAPE:
+			index = state.consume_escape(kept, index)
+			continue
+		if kept.unicode_at(index) > 32:
+			found = "" if state.foreground < 0 else "%s[%s%dm" % [ESCAPE, "1;" if state.bold else "", 30 + state.foreground]
+		index += 1
+	return found
+
 ## `text` without what no widget shows. With `keep_sgr` the colour sequences (CSI ... m) stay for to_bbcode();
 ## without it they go too. A bare "[<digits and ;>m" not behind an ESC is a colour code that lost its ESC.
 static func scrub(text: String, keep_sgr: bool) -> String:
@@ -105,6 +127,10 @@ static func scrub(text: String, keep_sgr: bool) -> String:
 				# A lone ESC: only the byte goes, the text after it stays.
 				index += 1
 			continue
+		if text.unicode_at(index) == BACKSPACE:
+			out = _erase_last_ansi(out, keep_sgr)
+			index += 1
+			continue
 		if character == "[":
 			var end: int = index + 1
 			while end < size and (text[end] == ";" or (text.unicode_at(end) >= 0x30 and text.unicode_at(end) <= 0x39)):
@@ -115,6 +141,49 @@ static func scrub(text: String, keep_sgr: bool) -> String:
 		out += character
 		index += 1
 	return out
+
+static func _erase_last_ansi(out: String, keep_sgr: bool) -> String:
+	var pos: int = out.length()
+	while pos > 0:
+		if keep_sgr and out[pos - 1] == "m":
+			var esc: int = out.rfind(ESCAPE, pos - 1)
+			if esc >= 0 and esc + 1 < pos and out[esc + 1] == "[" and escape_end(out, esc) == pos:
+				pos = esc
+				continue
+		if out[pos - 1] == "\n":
+			return out
+		return out.left(pos - 1) + out.substr(pos)
+	return out
+
+static func erase_bbcode_char(bbcode: String) -> String:
+	var pos: int = bbcode.length()
+	while pos > 0:
+		if bbcode[pos - 1] == "]":
+			var open: int = bbcode.rfind("[", pos - 1)
+			if open >= 0 and bbcode.find("]", open + 1) == pos - 1:
+				var tag: String = bbcode.substr(open + 1, pos - open - 2)
+				if tag == "lb" or tag == "rb":
+					return _prune_empty_tags(bbcode.left(open), bbcode.substr(pos))
+				pos = open
+				continue
+		return _prune_empty_tags(bbcode.left(pos - 1), bbcode.substr(pos))
+	return bbcode
+
+static func _prune_empty_tags(left: String, right: String) -> String:
+	while left.ends_with("]") and right.begins_with("[/"):
+		var open: int = left.rfind("[")
+		if open < 0 or left.find("]", open + 1) != left.length() - 1:
+			break
+		var inner: String = left.substr(open + 1, left.length() - open - 2)
+		if inner.is_empty() or inner.begins_with("/") or inner == "lb" or inner == "rb":
+			break
+		var tag_name: String = inner.get_slice("=", 0)
+		var closing: String = "[/" + tag_name + "]"
+		if not right.begins_with(closing):
+			break
+		left = left.left(open)
+		right = right.substr(closing.length())
+	return left + right
 
 ## The text with the blanks at either end of what it shows taken off, as strip_edges() does, and
 ## every escape sequence kept: the colour MUME opens ahead of a line's first word, and the reset
@@ -152,6 +221,18 @@ static func trim(text: String) -> String:
 			index = end
 	return out
 
+static func one_line(text: String) -> String:
+	var out: String = ""
+	var codes: String = ""
+	for row: String in text.replace("\r", "").split("\n"):
+		var kept: String = trim(row)
+		if kept.is_empty():
+			codes += row.replace(" ", "").replace("\t", "")
+		else:
+			out += codes + ("" if out.is_empty() else " ") + kept
+			codes = ""
+	return "" if out.is_empty() else out + codes
+
 static func escape_end(text: String, start: int) -> int:
 	if start + 1 < text.length() and text[start + 1] == "]":
 		return osc_end(text, start + 2)
@@ -187,6 +268,8 @@ static func osc_end(text: String, start: int) -> int:
 ## The text between escapes is taken a run at a time (find()), not a character at a time: under a flood of MUME's text
 ## (FEAT.481) the character loop was a large share of each chunk's cost.
 func to_bbcode(text: String) -> String:
+	text = _partial + text
+	_partial = ""
 	var out: String = ""
 	var index: int = 0
 	var size: int = text.length()
@@ -198,7 +281,14 @@ func to_bbcode(text: String) -> String:
 			out += styled(text.substr(index, next - index))
 		if next >= size:
 			break
+		if next + 1 == size:
+			_partial = ESCAPE
+			break
 		index = consume_escape(text, next)
+		if index == size and text[next + 1] == "[":
+			var last: int = text.unicode_at(size - 1)
+			if size - next <= 128 and (size == next + 2 or last < 0x40 or last > 0x7e):
+				_partial = text.substr(next)
 	return out
 
 func consume_escape(text: String, start: int) -> int:
@@ -220,7 +310,25 @@ func consume_escape(text: String, start: int) -> int:
 func apply_sgr(parameters: String) -> void:
 	# A bare CSI m means the same as CSI 0 m.
 	var codes: PackedStringArray = parameters.split(";") if not parameters.is_empty() else PackedStringArray(["0"])
-	for code: String in codes:
+	var cursor: int = 0
+	while cursor < codes.size():
+		var code: String = codes[cursor]
+		cursor += 1
+		if code == "38" or code == "48":
+			if cursor == codes.size():
+				break
+			var count: int = 1 if codes[cursor] == "5" else (3 if codes[cursor] == "2" else 0)
+			cursor += 1
+			if count == 0 or cursor + count > codes.size():
+				break
+			var colour: String = _extended(codes.slice(cursor, cursor + count))
+			cursor += count
+			if not colour.is_empty():
+				if code == "38":
+					_ink = colour
+				else:
+					_paper = colour
+			continue
 		var value: int = int(code) if code.is_valid_int() else 0
 		if value == 0:
 			reset()
@@ -229,31 +337,57 @@ func apply_sgr(parameters: String) -> void:
 		elif value == 22:
 			bold = false
 		elif value >= 30 and value <= 37:
+			_ink = ""
 			foreground = value - 30
 		elif value == 39:
+			_ink = ""
 			foreground = -1
 		elif value >= 40 and value <= 47:
+			_paper = ""
 			background = value - 40
 		elif value == 49:
+			_paper = ""
 			background = -1
 		elif value >= 90 and value <= 97:
+			_ink = ""
 			foreground = value - 90
 			bold = true
 		elif value >= 100 and value <= 107:
+			_paper = ""
 			background = value - 100
+
+static func _extended(values: PackedStringArray) -> String:
+	var parts: Array[int] = []
+	for part: String in values:
+		if not part.is_valid_int() or int(part) < 0 or int(part) > 255:
+			return ""
+		parts.append(int(part))
+	if parts.size() == 3:
+		return "#%02x%02x%02x" % parts
+	var slot: int = parts[0]
+	if slot < 16:
+		return NORMAL[slot] if slot < 8 else BRIGHT[slot - 8]
+	if slot >= 232:
+		var grey: int = 8 + 10 * (slot - 232)
+		return "#%02x%02x%02x" % [grey, grey, grey]
+	var levels: PackedInt32Array = [0, 95, 135, 175, 215, 255]
+	slot -= 16
+	return "#%02x%02x%02x" % [levels[floori(slot / 36.0)], levels[floori(slot / 6.0) % 6], levels[slot % 6]]
 
 ## The colour the text has now, as the terminal draws it: bold picks the bright palette. "" for MUME's default.
 func shade() -> String:
+	if not _ink.is_empty():
+		return _ink
 	if foreground < 0:
 		return ""
 	return (BRIGHT if bold else NORMAL)[foreground]
 
 func styled(run: String) -> String:
 	var body: String = escape(run)
-	if foreground >= 0:
+	if not shade().is_empty():
 		body = "[color=%s]%s[/color]" % [shade(), body]
 	elif bold:
 		body = "[b]%s[/b]" % body
-	if background >= 0:
-		body = "[bgcolor=%s]%s[/bgcolor]" % [NORMAL[background], body]
+	if not _paper.is_empty() or background >= 0:
+		body = "[bgcolor=%s]%s[/bgcolor]" % [_paper if not _paper.is_empty() else NORMAL[background], body]
 	return body

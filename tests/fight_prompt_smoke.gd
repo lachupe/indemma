@@ -77,6 +77,7 @@ func run() -> void:
 	await out_of_fight()
 	await gandalf_tanks()
 	await you_tank()
+	await look_button()
 	await fits_at_1280()
 	await fight_over()
 	await wide_out_of_fight()
@@ -131,6 +132,24 @@ func you_tank() -> void:
 	check(reading() == PackedStringArray(["OwnHealth", "Target", "TargetHealth", "Buffer"]), "the order holds: %s" % reading())
 	say("Char.Vitals", {"buffer": "Gandalf", "buffer-hits": "wounded"})
 
+func look_button() -> void:
+	var look := bar.row.get_node("Look") as Button
+	check(look.is_visible_in_tree(), "in a fight the line has a Look button")
+	check(KeyHints.hint_of(look) == hud.bindings.hint("look") and not hud.bindings.hint("look").is_empty(), "and it names the key: %s" % KeyHints.hint_of(look))
+	check(not "look" in sent, "the fight so far sent no look by itself: %s" % [sent])
+	sent.clear()
+	look.pressed.emit()
+	check(sent == ["look"], "one press sends one look: %s" % [sent])
+	say("Room.Chars.Set", [
+		{"id": GANDALF, "name": "*Gandalf*", "type": "ally", "fighting": ORC},
+		{"id": ORC, "name": "an orc", "type": "npc", "fighting": GANDALF},
+	])
+	await settle(30)
+	check(sent == ["look"], "and nothing sends another: %s" % [sent])
+	look.pressed.emit()
+	check(sent == ["look", "look"], "the next press sends the next: %s" % [sent])
+	sent.clear()
+
 func fits_at_1280() -> void:
 	say("Room.Chars.Set", [
 		{"id": GANDALF, "name": "*Gandalf*", "type": "ally", "fighting": ORC},
@@ -147,8 +166,19 @@ func fits_at_1280() -> void:
 			one = maxf(one, (part as Control).get_combined_minimum_size().y)
 	check(bar.full_width() <= bar.size.x + 0.5, "at 1280 the line fits on one line: %.0f in %.0f" % [bar.full_width(), bar.size.x])
 	check(reading() == PackedStringArray(["OwnHealth", "Target", "TargetHealth", "Buffer"]), "the prompt's pieces stand in order: %s" % reading())
-	for name: String in ["Flee"]:
+	for name: String in ["Flee", "Look"]:
 		check(bar.row.get_node(name).visible, "nor the %s button" % name)
+	say("Room.Chars.Set", [
+		{"id": GANDALF, "name": "*Gandalf*", "type": "ally", "fighting": ORC},
+		{"id": ORC, "name": "a huge black uruk-hai of the White Hand", "type": "npc", "fighting": GANDALF, "position": "fighting"},
+	])
+	say("Group.Set", [
+		{"id": 1, "name": "Tester", "type": "you", "mapid": 100, "hp": 66, "maxhp": 66},
+		{"id": 2, "name": "Gandalf", "type": "ally", "mapid": 100, "hp": 3, "maxhp": 100},
+	])
+	await settle(8)
+	check(bar.save.visible and bar.row.get_node("Look").visible, "with a friend close to death Rescue and Look both stand")
+	check(bar.full_width() <= bar.size.x + 0.5, "at 1280 the line with Rescue fits on one line: %.0f in %.0f" % [bar.full_width(), bar.size.x])
 	say("Char.Vitals", {"bashed": false})
 
 func fight_over() -> void:
@@ -161,6 +191,7 @@ func fight_over() -> void:
 	check(not bar.own_health.visible and not bar.buffer.visible,
 		"the fight over: no own hit points or tank")
 	check(bar.get_theme_stylebox("panel").get_border_width_min() == 0, "and the fight edge is gone")
+	check(not "look" in sent, "and no look was sent by itself to the end")
 
 func wide_out_of_fight() -> void:
 	say("Room.Chars.Set", [

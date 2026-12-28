@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "main-street-1491076",
  "space": "space:main-street",
- "bundle_hash": "f51d0aea06d8",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A small deserted mining village reached by a hidden track through the brush off a country path: open weedy ground at its entrance, then a broken gravel-and-concrete main street in a sombre mist, lined with two tiny sagging miners' shacks. Under a loose board in the western shack a hidden way leads down into a smugglers' hideout beneath the town.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "You are standing in an open area"
+   "quote": "You are standing in an open area",
+   "text_hash": "7e09a9b8c00d"
   },
   {
    "key": "mume:13180934",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Standing on broken bits of gravel and concrete"
+   "quote": "Standing on broken bits of gravel and concrete",
+   "text_hash": "d154c7f63431"
   },
   {
    "key": "mume:6119135",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "the battered remains of some houses"
+   "quote": "the battered remains of some houses",
+   "text_hash": "4146fa5cb008"
   },
   {
    "key": "mume:4058990",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "You have entered a simple building"
+   "quote": "You have entered a simple building",
+   "text_hash": "f468c130903b"
   },
   {
    "key": "mume:14850669",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "You have entered a simple building"
+   "quote": "You have entered a simple building",
+   "text_hash": "1e0f05ac121b"
   },
   {
    "key": "mume:6467612",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "underneath the cover of the ramshackled town"
+   "quote": "underneath the cover of the ramshackled town",
+   "text_hash": "68a2cfd99bc8"
   }
  ],
  "ways": [

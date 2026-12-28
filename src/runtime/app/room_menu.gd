@@ -18,8 +18,10 @@ var commands: CommandRunner
 var walker: Walker
 var navigator: Navigator
 var camera_controller: CameraController
+var land_zones: ZoneController
 var open_details: Callable
 var search: LineEdit
+var _place_actions: Dictionary[int, Dictionary] = {}
 
 func _init(explorer_ports: Contexts, menu: PopupMenu) -> void:
 	ports = explorer_ports
@@ -29,6 +31,7 @@ func _init(explorer_ports: Contexts, menu: PopupMenu) -> void:
 func close() -> void:
 	popup.hide()
 	room_id = ""
+	_place_actions.clear()
 
 ## The camera the world is seen through: the map's, or the character's eyes.
 func eye() -> Camera3D:
@@ -42,6 +45,8 @@ const MINIMAP_IDS: int = 1000
 const WALK_TO_ROOM: int = 1
 const ROOM_DETAILS: int = 2
 const COPY_ROOM_ID: int = 3
+const LOOK_FOR_TRACKS: int = 4
+const PLACE_CARD: int = 5
 var _minimap_actions: Array = []
 var _submenu_actions: Array = []
 var _view_submenu: PopupMenu = null
@@ -171,6 +176,7 @@ func show_minimap_context(id: String, point: Vector2) -> void:
 		popup.add_item("Copy room #%s" % id, COPY_ROOM_ID)
 	else:
 		room_id = ""
+		_place_actions.clear()
 		search.release_focus()
 		popup.clear()
 	add_minimap_sections()
@@ -240,10 +246,23 @@ func _on_view_submenu_item(id: int) -> void:
 func start_room_menu(id: String) -> void:
 	search.release_focus()
 	popup.clear()
+	_place_actions.clear()
 	var catalogue: MapCatalogue = ports.map.catalogue()
 	popup.add_separator(catalogue.room_table.name_of(id).left(70))
 	popup.add_item("DEATHTRAP — entry blocked" if BakedRooms.deathtrap(catalogue, id) else "Go to this room", 0)
 	popup.set_item_disabled(1, BakedRooms.deathtrap(catalogue, id))
+	if id == ports.body_view.body_room and ports.session.gate != null and ports.session.gate.driving():
+		popup.add_item("Look for tracks", LOOK_FOR_TRACKS)
+	if land_zones != null and catalogue != null:
+		var choices := land_zones.context_places(catalogue, id)
+		for slug: String in choices:
+			var dir: String = choices[slug]
+			var label: String = "Place: " + land_zones.places.title_of(slug)
+			if not dir.is_empty() and choices.size() > 1:
+				label += " (%s)" % dir
+			var action: int = PLACE_CARD + _place_actions.size()
+			_place_actions[action] = {"place_room": id, "place_dir": dir, "place_slug": slug}
+			popup.add_item(label, action)
 
 ## Shows the room menu at a point of the window.
 func pop_room_menu(point: Vector2) -> void:
@@ -270,6 +289,14 @@ func on_context_item(id: int) -> void:
 			DisplayServer.clipboard_set(target)
 			if ports != null and ports.ui != null and ports.ui.console != null:
 				ports.ui.console.write_reply("Copied room #" + target)
+	elif id == LOOK_FOR_TRACKS:
+		popup.hide()
+		if commands != null:
+			commands.run_bound("track")
+	elif _place_actions.has(id):
+		popup.hide()
+		if commands != null:
+			commands.run_bound("#place", _place_actions[id])
 	elif id >= MINIMAP_IDS:
 		popup.hide()
 		if id - MINIMAP_IDS < _minimap_actions.size():

@@ -145,6 +145,8 @@ def build(map_path, features_path=None, side_facts=None, mm=None, read=None, use
         deaths = sf.death_sides(mm[i], mm)
         have = side_facts.get(rid, {})
         desc = mm[i].get("desc", "")
+        clefts = set() if rid in canyons else {e.get("side") for e in room["features"]
+                                               if e.get("layer") == "land" and e["kind"] == "cleft" and e.get("trust") == "sure"}
         for e in room["features"]:
             if e.get("layer") != "land":
                 continue
@@ -210,6 +212,9 @@ def build(map_path, features_path=None, side_facts=None, mm=None, read=None, use
                     continue
                 if way not in ("up", "down"):
                     counts["%s with no way said (not used)" % kind] += 1
+                    continue
+                if way == "down" and e["source"] == "exit" and side in clefts:
+                    counts["%s climbed down into the cleft on that side (the trench is it)" % kind] += 1
                     continue
                 h = min(size_of(e, "h", "d"), CLEFT_MOST if side in DIAGONAL else 40.0)
                 if side in LETTER:

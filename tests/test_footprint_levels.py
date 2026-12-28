@@ -90,6 +90,19 @@ class FootprintLevels(unittest.TestCase):
         w = World().room("9", 5, 5, 3.0)
         self.assertEqual(w.level({"footprint": FOOT, "front": "9", "front_at": (0.5, 1.0)}, land=8.25)[:2], (8.25, "land at the front Portal"))
 
+    def test_a_front_room_up_a_tree_has_no_ground_and_the_open_room_beside_gives_the_level(self):
+        w = World().room("1", 0, 0, 5.0).room("2", 1, 0, 0.5)
+        del w.rooms["1"], w.blocks["1"]
+        self.assertEqual(w.level({"footprint": FOOT, "front": "1", "front_at": (0.5, 0.5)}, land=0.25)[:2], (0.5, "open agree"))
+        del w.rooms["2"], w.blocks["2"]
+        self.assertEqual(w.level({"footprint": FOOT, "front": "1", "front_at": (0.5, 0.5)}, land=0.25)[:2], (0.25, "land at the front Portal"))
+
+    def test_a_space_that_is_its_front_room_stands_on_the_deck_of_a_front_up_a_tree(self):
+        spec = {"s": {"by": "room", "display": "portal", "front": "1", "front_at": None}}
+        fixed = {"1": {"floor": 9.25, "kind": "aloft"}}
+        out, _settled, _report = fl.final({}, spec, {}, {}, {}, BOX, {}, None, None, lambda rooms: None, fixed)
+        self.assertEqual(out["s"]["level"], 9.25)
+
     def test_a_footprint_no_rule_reaches_is_listed(self):
         w = World()
         level, _by, unlevelled = w.level({"footprint": FOOT})
@@ -105,6 +118,13 @@ class FootprintLevels(unittest.TestCase):
         w = World().room("1", 4, 4, 6.5)
         self.assertEqual(w.level({"by": "room", "front": "1", "footprint": []})[:2], (6.5, "room"))
         self.assertEqual(w.level({"footprint": FOOT}, miniatures={"s": 3.0})[:2], (3.0, "miniature"))
+
+    def test_a_footprint_entered_off_a_deck_up_a_tree_is_at_the_deck_not_at_the_land_under_it(self):
+        w = World().room("1", 0, 0, 1.0)
+        spec = {"s": {"by": "cells", "display": "portal", "front": "9", "front_at": (0.0, 0.0), "footprint": FOOT}}
+        for kind, level in (("aloft", 9.25), ("bridge", 1.0)):
+            out, _by, _u = fl.levels(spec, w.rooms, w.blocks, BOX, w.storeys, {}, lambda r, s: 0.0, lambda e, n: 0.0, {"9": {"floor": 9.25, "kind": kind}})
+            self.assertEqual(out["s"]["level"], level)
 
     def test_open_rooms_left_more_than_a_step_off_are_listed_with_their_letters(self):
         w = World().room("1", 0, 0, 10.0).room("2", 1, 0, 20.0).room("9", 5, 5, 18.0)

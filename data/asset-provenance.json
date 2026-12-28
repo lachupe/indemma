@@ -6,6 +6,10 @@
 		"records which pack currently answers. Replacing a pack is a change in one place."
 	],
 	"packs": [
+		{"id": "vale-stable-interiors-1226", "name": "Ingrove saddle, bucket and stable door sign models", "author": "project geometry, tools/house_lab/ingrove_interiors.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/vale_village", "imported_formats": ["glb"], "added": "2026-12-26", "notes": ["Original deterministic closed vertex-coloured saddle and coiled whip, hanging open-bucket-and-brush, and wooden door-sign models from the Fine Stables (9560) room description."]},
+		{"id": "vale-smith-interiors-1226", "name": "Ingrove bronze sword-bear and smithy wall hooks", "author": "project geometry, tools/house_lab/ingrove_interiors.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/vale_village", "imported_formats": ["glb"], "added": "2026-12-26", "notes": ["Original deterministic closed vertex-coloured geometry for Blacksmith’s Home (9552), with bronze, sword and shield plates modelled from the room description."]},
+		{"id": "bree-smial-clay-ceiling-1226", "name": "Red clay coating of the Secluded Hobbit Smial dome", "author": "project procedural material, tools/house_lab/bree_dome.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/bree/red-clay-ceiling.png", "imported_formats": ["png"], "added": "2026-12-26", "notes": ["Original red clay colour and fine mottling from the room description. Regenerate with python3 -m tools.house_lab.bree_dome."]},
+		{"id": "bree-tall-stable-gate-1226", "name": "Bree stable tall board doorway", "author": "project geometry adapted from assets/house_parts/bree/board-gate.glb with tools/house_lab/tall_board_gate.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/bree/gate-tall.glb", "imported_formats": ["glb"], "added": "2026-12-26", "notes": ["The original Bree board gate is reshaped with its own timber and texture retained for the stable’s measured 6.05m high by 2.95m wide opening. No new sourced art."]},
 		{
 			"id": "openmoji",
 			"name": "OpenMoji",
@@ -8568,12 +8572,12 @@
 				},
 				{
 					"path": "assets/props/meshy-ways/Way_Iron_Throne_Raised_Dais.glb",
-					"bytes": 237240,
-					"sha256": "013da727125bc1b51fb872447cb1d39d97e345631e011a7e07e3d6bc8ec72c3c",
+					"bytes": 237216,
+					"sha256": "572c7a914953817beb8386725633b30eafcba485e2f634ccd116cac28a8c655c",
 					"source": "storage/meshy/way-iron-throne",
 					"prompt": "The object: one immense throne of black rusted iron, the seat of a vampire lord in old catacombs, sturdy as a mountain and as immovable: about 3 m high, 1.8 m wide and 1.6 m deep. Made of massive thick iron plates and thick square bars riveted together: a tall plain slab back, heavy block-like arms, a deep plain seat, a solid boxy base that stands straight on the floor. Blunt and brutal, not ornate. Black iron streaked with rust-brown, with patches of scabrous grey lichen. The back of the throne is one flat vertical plate so it stands against a wall. Empty: no figure seated, no cushion, no cloth. No skulls, no spikes, no thin points, no horns, no gems, no steps, no dais or platform under it.",
 					"prompt_source": "Picture prompt (Meshy text-to-image, nano-banana-2, tools/images/img.py; picture `things/props/iron-throne-raised-dais`), after the style block; the full text sent is in the picture's record. The 3D step (Meshy image-to-3D, meshy-t2) sent the picture and no text. 21 credits with its retries.",
-					"verdict": "usable with a flaw. Massive riveted black iron, rust streaks, lichen patches, flat back, no spikes. The material has metallic 0 and no metal map; the texture averages RGB 51, 46, 40: dark, not black. Flaw: Meshy left a triangular hole about 0.3 m across in the seat, seen from above (the off-screen top view shows it). The surface reads a little like iron-bound timber.",
+					"verdict": "usable with a flaw. Massive riveted black iron, rust streaks, lichen patches, flat back, no spikes. The material has metallic 0 and no metal map; the texture averages RGB 51, 46, 40: dark, not black. Flaw: Meshy left a triangular hole about 0.3 m across in the seat, seen from above (the off-screen top view shows it). The surface reads a little like iron-bound timber. MENDED (FIX.1369): the missing second seat triangle (corner to corner, area 0.93, same UVs) was added, so the seat is flat; 2873 triangles, same box; the original download stays in keep/meshy/way-iron-throne. The user, 2026-12-24, for the halls 7928, 102838 and 9321: \"Use it\".",
 					"box": "x -0.9..0.9, y 0..3.0, z -0.8..0.8; the seat faces +z, the flat back is at z = -0.8."
 				},
 				{
@@ -10384,179 +10388,6 @@
 					"path": "assets/props/meshy-night/Troll_Stone_Seat_Image_0.jpg",
 					"bytes": 63659,
 					"sha256": "4f6ef9ec7187800e617005d3a8dcc9f964146171078873b1aec1b3a3d9b779d8"
-				}
-			]
-		},
-		{
-			"id": "meshy-orcish-generated-2026-10-08",
-			"name": "Meshy AI: orcish props (a barricade, an archway of skulls, a firepit, a pallet, a fur bed, a weapon rack, a pyramid of skulls, a Red Eye banner, a heap of loot, a cauldron, an iron cage, an altar)",
-			"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, through its REST API: pictures by Meshy text-to-image (nano-banana) from Indemma's prompts, the models by Meshy image-to-3D (meshy-t2)",
-			"url": "https://www.meshy.ai",
-			"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
-			"attribution_required": false,
-			"imported_formats": [
-				"glb",
-				"jpg"
-			],
-			"added": "2026-10-08",
-			"notes": [
-				"Stage 1 (walls and openings): two pictures at 3 and two image-to-3D at 15; jobs storage/meshy/props-orc/<name>; pictures orc/props/barricade and orc/props/skull-arch in the library, with their prompts.",
-				"Stage 2 (the commonest orc props, docs/meshy_moria.md F1, F8, F10, F11, F14, F15, F17, F20, F22, F28): ten pictures at 3 and ten image-to-3D on meshy-t2 at 15, 180 credits; every picture and every model kept. Pictures orc/props/<name> in the library.",
-				"2026-10-09: the orc table (F5), a picture at 3 and image-to-3D at 15.",
-				"2026-10-09: bunks (F9) and a stool (F7), two pictures at 3 and two image-to-3D at 15.",
-				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/orcish-generated.json."
-			],
-			"imported": "assets/props/meshy-orcish",
-			"files": [
-				{
-					"path": "assets/props/meshy-orcish/Altar_Black.glb",
-					"bytes": 238084,
-					"sha256": "b857419e193bdd62017066e5d7798e8729f3cd7e42cc523cebcdd09b62c872d6"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Altar_Black_Image_0.jpg",
-					"bytes": 124809,
-					"sha256": "992073b935e720a28c3e08d9427f8793d741c64cac14a90afbb4173f7ac84c49"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Banner_Red_Eye.glb",
-					"bytes": 252916,
-					"sha256": "cb2e628da2e0da0221bd0bc2be8e8da8240bff10287f163b68c0ac4747ed6f6d"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Banner_Red_Eye_Image_0.jpg",
-					"bytes": 137517,
-					"sha256": "dc368674ebb3a0fc394cd56b7e9a9ea1e1a9c7cfbba30f77cce024d034dd2c59"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Barricade_Stakes.glb",
-					"bytes": 228112,
-					"sha256": "e660dfa7fd0c1d8f95491cd74d3a56bb08bc38280336f2d62cd58c4f04021353"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Barricade_Stakes_Image_0.jpg",
-					"bytes": 108529,
-					"sha256": "09cbde6868c88cb735b7fa1dd576c746440d1b5e1f38ab233345c6f33f4233b6"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Bunks_Hide.glb",
-					"bytes": 229548,
-					"sha256": "6d2ac39ef58ed3021e4e286aa464182dbdc523d83a188021e09e464e6f6a8703"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Bunks_Hide_Image_0.jpg",
-					"bytes": 90091,
-					"sha256": "8eea564d284440cf6fc7514f81f6acffb44fd860b0af2ff9a0c406d072ff0e1c"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Cage_Iron_Bars.glb",
-					"bytes": 320876,
-					"sha256": "3384310cef83c2e3100b7f0c1d734266c5426bd9e3ee5c1896cffa0ba7c0577e"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Cage_Iron_Bars_Image_0.jpg",
-					"bytes": 155619,
-					"sha256": "b55b7a09849daa047b6f69c1caa5aa3476cf379656eeca82df45a76b35d23eb5"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Cauldron_Black.glb",
-					"bytes": 264596,
-					"sha256": "1053238303c8ab3d0f61b826f40c131a7103be7e31d33b3e6a4a4657d537c690"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Cauldron_Black_Image_0.jpg",
-					"bytes": 139333,
-					"sha256": "e64369cfe5933b4ecc8b319117985da6cac80353139fe41e806562e76808601a"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Firepit_Skulls.glb",
-					"bytes": 231848,
-					"sha256": "439064d6b5b5359b59c448b620cac9d175811682a7c3b32ff3d024b9f286b0f6"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Firepit_Skulls_Image_0.jpg",
-					"bytes": 123965,
-					"sha256": "5fcc958dd756408f99d6a5ce665be123f2ea8ab28bf21940056240ba2cd7a3a8"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Fur_Heap.glb",
-					"bytes": 275968,
-					"sha256": "fe517ce1638c7e82021c16c546e204e53629f55d9da1bc0c3ff791610e10af4f"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Fur_Heap_Image_0.jpg",
-					"bytes": 157417,
-					"sha256": "72d18314261c8808189a58da201fa950be267ae59262eb8202dafbfc71faea31"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Junk_Heap_Loot.glb",
-					"bytes": 242644,
-					"sha256": "eb5e93a50b77adf027bb4c75e2cb1a9e10f4ce0a39d29cfa06a31063127addcd"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Junk_Heap_Loot_Image_0.jpg",
-					"bytes": 136230,
-					"sha256": "e2c04c9239d6b5a9656cf8f3a57a947c3c119bfb0a6755698cd44f30846a8978"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Pallet_Furs.glb",
-					"bytes": 222284,
-					"sha256": "84c9154072a4634a5004ce428d6da1440ebbb90afc6f62b327bb424093c98a66"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Pallet_Furs_Image_0.jpg",
-					"bytes": 98770,
-					"sha256": "1e2a36acfc3a54c0c5c00ba7916e58081a97ceb001100277efaf016a1434da95"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Skull_Arch.glb",
-					"bytes": 309464,
-					"sha256": "fa0809ca71e60da530e125218d11891f908005c4edbb60e1eaf4e95ce9910cd7"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Skull_Arch_Image_0.jpg",
-					"bytes": 190525,
-					"sha256": "88b12aa87088ec3660ab2f87c2d0c1657e4117a7c4d993985eb68fafe5a95c12"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Skull_Pyramid.glb",
-					"bytes": 276784,
-					"sha256": "2492ab41f9fb9e6d104fe8a5eb9d6f9e66fc25b42d5a3fca24bdb60fbbdc50f6"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Skull_Pyramid_Image_0.jpg",
-					"bytes": 167501,
-					"sha256": "d2e23b6c1aef470a732e025e0bac0b08058ef462ac61d22e74bc59c30fb235ec"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Stool_Crude.glb",
-					"bytes": 169116,
-					"sha256": "ef305dfda9efadc97726f09572538d768d88c87ddb264ffa53f6b3b765e497e1"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Stool_Crude_Image_0.jpg",
-					"bytes": 87281,
-					"sha256": "82a37ae54b30bfe1370d44b2b979c7ae1b4aaf9a37bbd412e66fa7d683dcab03"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Table_Rickety.glb",
-					"bytes": 258572,
-					"sha256": "4a65d73ecd8e8942adacca2af60f87de3ca38a79ea1fd4e9c7fcefb80d5b9208"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Table_Rickety_Image_0.jpg",
-					"bytes": 140722,
-					"sha256": "1c4c0de00771eebd03345c124932c177628557db1a139c826beb420ba3495d05"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Weapon_Rack_Crooked.glb",
-					"bytes": 253316,
-					"sha256": "5c445164fad664f0573e4535b39db1726fb73b30cb3669dc4bda86f560e3123a"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Weapon_Rack_Crooked_Image_0.jpg",
-					"bytes": 141648,
-					"sha256": "cb5508458e2a3f6103e4a3bd53a1ee7580e37b8e2badcc3f3446d55361f1d037"
 				}
 			]
 		},
@@ -16440,6 +16271,16 @@
 					"path": "assets/texture_variants/meshy/low/props/meshy-arcane-workshop/Arcane_Winch_Drum_Image_2.jpg",
 					"bytes": 9319,
 					"sha256": "912293eac53305296fb5bcd1e6e5ef13c1333a410132645337be67796afd16e6"
+				},
+				{
+					"path": "assets/texture_variants/meshy/low/props/meshy-bm-halls/Dwarven_Marble_Throne.glb",
+					"bytes": 143880,
+					"sha256": "f8896ce538fed1aa191df45eb397c4d55c80dad873e44cd09078ab1756c0344f"
+				},
+				{
+					"path": "assets/texture_variants/meshy/low/props/meshy-bm-halls/Dwarven_Marble_Throne_Image_0.jpg",
+					"bytes": 47158,
+					"sha256": "11f196adb72f7f493ccebbf30b08415d92b7cc87398cdbc86328caf20b898e2b"
 				},
 				{
 					"path": "assets/texture_variants/meshy/low/props/meshy-demon-dungeon-wall/Dungeon_Banner_Red_Crest.glb",
@@ -22368,13 +22209,13 @@
 				},
 				{
 					"path": "assets/texture_variants/meshy/low/props/meshy-ways/Way_Iron_Throne_Raised_Dais.glb",
-					"bytes": 146044,
-					"sha256": "d95ebe9b0ca715935d39204c6b8ec83a4c976398bbe8fe2dfc94be0de6e2e6d2"
+					"bytes": 190596,
+					"sha256": "71fc7b9581da56792debb7b48bc646f360ee1d76b749dfaa401dff1195f7427a"
 				},
 				{
 					"path": "assets/texture_variants/meshy/low/props/meshy-ways/Way_Iron_Throne_Raised_Dais_Image_0.jpg",
-					"bytes": 19471,
-					"sha256": "79b466c5d106a67baaa07d8f804996044e76fa2fbe9d333e5aa2862cbbd604e0"
+					"bytes": 64048,
+					"sha256": "4f2895eb128ff0f31b909042dc200666f934baa2514c6704224e890ee88ea647"
 				},
 				{
 					"path": "assets/texture_variants/meshy/low/props/meshy-ways/Way_Mine_Timber_Opening.glb",
@@ -24241,9 +24082,9 @@
 		},
 		{
 			"id": "ambientcg-cave-wood-2026-12-01",
-			"name": "ambientCG Wood062 and Bark001 (the cave shell's wood inside a trunk and the bark of webbed boughs, FEAT.453 step 7), with a spun web drawn by tools/pack_cave_stone.py; the cave_stones arrays hold every cave surface",
+			"name": "ambientCG Wood062 (the cave shell's wood inside a trunk, FEAT.453 step 7), with a spun web drawn by tools/pack_cave_stone.py and our own woven boughs rendered by tools/blender/make_woven_boughs.py in the bark of our Meshy trunk Fallen_Oak_Trunk_Bridge (FEAT.761); the cave_stones arrays hold every cave surface",
 			"author": "ambientCG (Lennart Demes)",
-			"url": "https://ambientcg.com/view?id=Wood062 ; https://ambientcg.com/view?id=Bark001",
+			"url": "https://ambientcg.com/view?id=Wood062",
 			"license": "CC0 1.0 Universal (https://docs.ambientcg.com/license/)",
 			"attribution_required": false,
 			"imported": "assets/mountain",
@@ -24254,13 +24095,13 @@
 			"files": [
 				{
 					"path": "assets/mountain/cave_stones_albedo_height.png",
-					"bytes": 40579026,
-					"sha256": "6e014b77aab9219dd6bbc619a1a89a519575dc82d9387f5e4efc33b6d37faf95"
+					"bytes": 38554558,
+					"sha256": "8009a636bec59ba91147ed9ec677060765e7f7044d9ee80c295d58d2cb2ed1c4"
 				},
 				{
 					"path": "assets/mountain/cave_stones_normals.png",
-					"bytes": 31489169,
-					"sha256": "db9ea70ddd902a57be86ddbd09764fe3e8adb7cf5c8a30e9d3c3622bb1f61ba1"
+					"bytes": 30397385,
+					"sha256": "4fc13c97d9d8bf59f0a955683d9257c6afc447bcc1579f7c717ca4b1d1a36530"
 				}
 			]
 		},
@@ -25466,7 +25307,8 @@
 			"added": "2026-11-07",
 			"notes": [
 				"225 credits (2026-11-07): 15 x meshy-t2.5 (15); jobs keep/meshy/urgent-<slug>. Buildings and towers at 6,000 triangles (cap 8,000), the rest 3,000 (cap 4,000); never decimated. Not yet looked at in 3D (no rendering without the user's yes).",
-				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/urgent-batch-2.json."
+				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/urgent-batch-2.json.",
+				"FIX.1632 (2026-12-24): Dry_Stone_Field_Wall_Short_A.glb and _B.glb are made from Dry_Stone_Field_Wall_Run.glb by tools/blender/join_ends.py (A: --left 0.3 0.5 --length 1.05; B: --left 0.5 0.72 --length 1.05), a short piece from the two ends of the long run. Same picture: their material names Dry_Stone_Field_Wall_Run_Image_0.jpg (byte for byte the long model's own embedded texture) instead of carrying a copy."
 			],
 			"imported": "assets/props/meshy-urgent",
 			"files": [
@@ -25509,6 +25351,16 @@
 					"path": "assets/props/meshy-urgent/Dry_Stone_Field_Wall_Run_Image_0.jpg",
 					"bytes": 150394,
 					"sha256": "9f909fbeff624bfa6e8903cce322b794868176d6791e6c68d6bc9b314f59dc4d"
+				},
+				{
+					"path": "assets/props/meshy-urgent/Dry_Stone_Field_Wall_Short_A.glb",
+					"bytes": 39364,
+					"sha256": "474c84f2f8ca63f34e9eacf0f2b921bb83112149f09a3de9958939a06afc0ec8"
+				},
+				{
+					"path": "assets/props/meshy-urgent/Dry_Stone_Field_Wall_Short_B.glb",
+					"bytes": 40016,
+					"sha256": "276da47f65977762d402468f8655ea51267d9ef1fc8c5fbae70bf439f36a5e9b"
 				},
 				{
 					"path": "assets/props/meshy-urgent/Dwarven_Tunnel_Portal.glb",
@@ -30752,6 +30604,20 @@
 					"sha256": "b2245a50f7856fbf2a24476a9b6de2dbf6064aa3d143f909dc6cab2d683aa978"
 				},
 				{
+					"path": "assets/props/meshy-bm-halls/Dwarven_Marble_Throne.glb",
+					"bytes": 220444,
+					"sha256": "7bd62a3fb6726c179b2e73fb9e79c0c17e533c1b2e2598f2e1b9328cdf4181e9",
+					"source": "derived from assets/props/meshy-bm-halls/Dwarven_Obsidian_Throne.glb (Meshy job bm-prop-obsidian-throne)",
+					"prompt": "No new Meshy job. The obsidian throne mesh with its embedded texture inverted in Blender and Pillow: the black body became pale grey-white marble, the white veins grey veins; a 512 px Low copy made beside it. Tint only darkens, so a pale throne cannot be the obsidian model with a tint (FIX.1369).",
+					"verdict": "for 119367 (a grand marble throne) and 120948 (a dusty marble throne); same shape, size and steps as the obsidian throne. The toppled pose of 120948 is not drawn.",
+					"box": "x -0.4016..0.4016, y 0..0.9512, z -0.4028..0.4028; the seat faces +z."
+				},
+				{
+					"path": "assets/props/meshy-bm-halls/Dwarven_Marble_Throne_Image_0.jpg",
+					"bytes": 123722,
+					"sha256": "faef739b587a6b4d10f0b0c56eb20ac27b0672be5b3679afb7eeeadb80582f2d"
+				},
+				{
 					"path": "assets/props/meshy-bm-halls/Dwarven_Mountain_Banner.glb",
 					"bytes": 206908,
 					"sha256": "82f23f55f9625690ffdefc328a6b9951e488d403bfd511258315ba441da6e31e"
@@ -31326,7 +31192,7 @@
 				"ogg"
 			],
 			"notes": [
-				"FEAT.550 and FEAT.584, 2026-12-24: fight/arrow_land_2..4.ogg and the last 20 s of places/stable.ogg; every other file in assets/sounds is CC0 (assets/sounds/LICENSE.md).",
+				"FEAT.550 and FEAT.584, 2026-12-24: fight/arrow_land_2..4.ogg, fight/kick_1..2.ogg, mob/special_tail_1.ogg, mob/special_web_2.ogg and the last 20 s of places/stable.ogg; every other file in assets/sounds is CC0 (assets/sounds/LICENSE.md).",
 				"The outputs are the maker's own; commercial use needs a registration with Stability AI first."
 			]
 		},
@@ -32815,34 +32681,34 @@
 			"notes": [
 				"Tevy models.json entry 'heather-clump' version 1 (2026-10-26), CC0-1.0: /models/heather-clump/v1/lod0.glb, lod1.glb and lod2.glb with embedded PNG textures.",
 				"Installed with tools/plant_levels.py (FIX.1395): the levels share the full model's sheets and material names; the originals are in keep/tevy/shrubs-2026-12-21.",
-				"The last level (LOD2) is made for Indemma (FIX.1413): single leaf cards with pictures drawn from this model's own full level. Tevy's own last level is not used."
+				"The levels LOD1 (560 triangles) and LOD2 (296) are made for Indemma (FEAT.113): flat cards with pictures drawn from this model's own full level, with the recipe in keep/tevy/small-plants-2026-12-24/far-cards. Tevy's own lower levels are not used."
 			],
 			"imported": "assets/props/tevy-shrubs",
 			"files": [
 				{
-					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump.glb",
-					"bytes": 1760860,
-					"sha256": "38123c0ab9980c048e94f5a091b6b1138fd8ec64392e276662e4c320f5921d14"
+					"path": "assets/props/tevy-shrubs/Tevy_Heather_Carpet.glb",
+					"bytes": 2356320,
+					"sha256": "978a4672c7c05432cc37735629d6f56a9b3ded4bf3dd617a3d9478202fb3fdbf"
 				},
 				{
-					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_LOD1.glb",
-					"bytes": 227552,
-					"sha256": "043186f3b71aa5fc1bcce08e46d2309ba2397dd948a812594d4e9b83714e472d"
+					"path": "assets/props/tevy-shrubs/Tevy_Heather_Carpet_LOD1.glb",
+					"bytes": 54120,
+					"sha256": "7aa674b48b644acf07c59aed20fe9339629292f151e4b3bb5b250fa714756727"
 				},
 				{
-					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_LOD2.glb",
-					"bytes": 18384,
-					"sha256": "531f5d2bc234ac3d57b2ace0fa6bf5bad80744552b39213be1ef402f30f47bf3"
+					"path": "assets/props/tevy-shrubs/Tevy_Heather_Carpet_LOD2.glb",
+					"bytes": 29292,
+					"sha256": "8580b12d5b36b52c9cb79829d18cc2bdb9f973dcc82afc5c128467922bf6cb78"
 				},
 				{
-					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_heather_levels_color.png",
-					"bytes": 484110,
-					"sha256": "25f54d70a9defbeeb2182942756f317b805449b7445dcf4589913e055ae9f5c2"
+					"path": "assets/props/tevy-shrubs/Tevy_Heather_Carpet_heather_levels_color.png",
+					"bytes": 1004226,
+					"sha256": "2d1f7996da770f976a0aaf69d4527a880459a8d8bc0f33cc8b2116318b062e08"
 				},
 				{
-					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_heather_levels_normal.png",
-					"bytes": 417703,
-					"sha256": "9e35b9de70cad38cf1a6d89b9d48926776cdd9d3ea8144b54b2834d5337a8e9b"
+					"path": "assets/props/tevy-shrubs/Tevy_Heather_Carpet_heather_levels_normal.png",
+					"bytes": 493046,
+					"sha256": "d2a5cf7a0015543d997454cae40ba3c4ac355708d5a054b8a740393111390a60"
 				}
 			]
 		},
@@ -32888,6 +32754,232 @@
 					"path": "assets/props/tevy-plants/Tevy_Water_Lily_Pads_lily_levels_normal.png",
 					"bytes": 955553,
 					"sha256": "b9a6629605b6f53402426448914439dee9e4226c05dd9ae476899dfd140aa4b5"
+				}
+			]
+		},
+		{
+			"id": "tevy-nettle-clump",
+			"name": "Tevy: Nettle Clump",
+			"author": "Tevy (tevy.dev)",
+			"url": "https://tevy.dev",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Tevy library entry 'nettle-clump' version 1, CC0-1.0, fetched 2026-12-22: /models/nettle-clump/v1/lod0.glb, lod1.glb and lod2.glb, meshopt and KTX2 decoded to plain geometry and PNG textures.",
+				"Installed with tools/plant_levels.py. The far level is not Tevy's: single-sheet cards drawn from the full model, since Tevy's lose too much of the outline or pass 300 triangles; the originals and the card recipe are in keep/tevy/small-plants-2026-12-24."
+			],
+			"imported": "assets/props/tevy-plants",
+			"files": [
+				{
+					"path": "assets/props/tevy-plants/Tevy_Nettle_Clump.glb",
+					"bytes": 1407632,
+					"sha256": "bc6f878821f4eb21db3679a7300e66f873c0914a3274b046c27b77c27745d745"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Nettle_Clump_LOD1.glb",
+					"bytes": 206460,
+					"sha256": "85f16035f1c0f58635baa6167ebfc8c27f1d9f6848723eea1ce82ca5581b9bd7"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Nettle_Clump_LOD2.glb",
+					"bytes": 29288,
+					"sha256": "482fd69609b8f0e06ac783ea2f75b63e48294f01e3a38725dbb40e0eebf1a020"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Nettle_Clump_nettle_levels_color.png",
+					"bytes": 559506,
+					"sha256": "c2b0be3adb414447df64d21ab65ec1d241a0a64f3487d42025e2e2a5e402129d"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Nettle_Clump_nettle_levels_normal.png",
+					"bytes": 286478,
+					"sha256": "9cdde33a91bb4061070e44a4d6baee3b824b2308425af18d7307dc16db990083"
+				}
+			]
+		},
+		{
+			"id": "tevy-wildflower-patch",
+			"name": "Tevy: Wildflower Patch",
+			"author": "Tevy (tevy.dev)",
+			"url": "https://tevy.dev",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Tevy library entry 'wildflower-patch' version 1, CC0-1.0, fetched 2026-12-22: /models/wildflower-patch/v1/lod0.glb, lod1.glb and lod2.glb, meshopt and KTX2 decoded to plain geometry and PNG textures.",
+				"Installed with tools/plant_levels.py. The far level is not Tevy's: single-sheet cards drawn from the full model, since Tevy's lose too much of the outline or pass 300 triangles; the originals and the card recipe are in keep/tevy/small-plants-2026-12-24."
+			],
+			"imported": "assets/props/tevy-plants",
+			"files": [
+				{
+					"path": "assets/props/tevy-plants/Tevy_Wildflower_Patch.glb",
+					"bytes": 1341608,
+					"sha256": "708e4044b865f60a9944751e3e0a37bb2f16916d93d02f538c2d9db03df1a81b"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Wildflower_Patch_LOD1.glb",
+					"bytes": 141452,
+					"sha256": "955d3c8ecf8bfe989a184871d8e4d22bf04c7c2c734dee83d6395dcc243e08e9"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Wildflower_Patch_LOD2.glb",
+					"bytes": 29296,
+					"sha256": "cffa80db0f2e61aef0935344122ace7c5db5705df6bc1187c624f1cb8348eb7f"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Wildflower_Patch_wildflower_levels_color.png",
+					"bytes": 622304,
+					"sha256": "e6b8bf8af273d58c8afe004cf8ccfacdf24b03ec1f74851b493404c7debce35f"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Wildflower_Patch_wildflower_levels_normal.png",
+					"bytes": 301786,
+					"sha256": "bbe01fc3392a90907117b849235d61499e5bd69ec24d7f8bb32a9138f638a11d"
+				}
+			]
+		},
+		{
+			"id": "tevy-clover-patch",
+			"name": "Tevy: Clover Patch",
+			"author": "Tevy (tevy.dev)",
+			"url": "https://tevy.dev",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Tevy library entry 'clover-patch' version 1, CC0-1.0, fetched 2026-12-22: /models/clover-patch/v1/lod0.glb, lod1.glb and lod2.glb, meshopt and KTX2 decoded to plain geometry and PNG textures.",
+				"Installed with tools/plant_levels.py. The near and far levels are not Tevy's: single-sheet cards drawn from the full model, since Tevy's lose too much of the outline or pass 300 triangles; the originals and the card recipe are in keep/tevy/small-plants-2026-12-24."
+			],
+			"imported": "assets/props/tevy-plants",
+			"files": [
+				{
+					"path": "assets/props/tevy-plants/Tevy_Clover_Patch.glb",
+					"bytes": 2328664,
+					"sha256": "8b02acaa06e87e8bd470e6ce3e4a4e9db2472735297abbe6941d725ad383bab7"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Clover_Patch_LOD1.glb",
+					"bytes": 80436,
+					"sha256": "3c87b0484de14ce5e2e8a5bacf1ed83f33f0e05662b51f3ae6f5f8e1fee2d474"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Clover_Patch_LOD2.glb",
+					"bytes": 27788,
+					"sha256": "5ae0336d47db7d81c5378b200e03e54b99787d1e8f8ca411b39ba640628263ce"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Clover_Patch_clover_levels_color.png",
+					"bytes": 1458265,
+					"sha256": "3251e951f6dc5a5ffc836fc94ff2e87a1dc9d37f36340428723a0165fde4073f"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Clover_Patch_clover_levels_normal.png",
+					"bytes": 400155,
+					"sha256": "e4be095c9334d3d0ee00e29149bc38156b61c62fe0d5d88325afe16e18e95781"
+				}
+			]
+		},
+		{
+			"id": "tevy-cattail-clump-sparse",
+			"name": "Tevy: Sparse Cattail Clump",
+			"author": "Tevy (tevy.dev)",
+			"url": "https://tevy.dev",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Tevy library entry 'cattail-clump-sparse' version 1, CC0-1.0, fetched 2026-12-22: /models/cattail-clump-sparse/v1/lod0.glb, lod1.glb and lod2.glb, meshopt and KTX2 decoded to plain geometry and PNG textures.",
+				"Installed with tools/plant_levels.py. The far level is not Tevy's: single-sheet cards drawn from the full model, since Tevy's lose too much of the outline or pass 300 triangles; the originals and the card recipe are in keep/tevy/small-plants-2026-12-24.",
+				"The 16 pale down-fluff triangles round each head are dropped from the full model and LOD1 for Indemma (FEAT.113), so the far cards are drawn without them; recipe cattail.py beside the cards."
+			],
+			"imported": "assets/props/tevy-plants",
+			"files": [
+				{
+					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse.glb",
+					"bytes": 799708,
+					"sha256": "acbf348a28bdc8d5047bcfe1803278a6c45371602c4c6ad946d75fbb9875b6d1"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_LOD1.glb",
+					"bytes": 83296,
+					"sha256": "749f3d7581d9e101798df876cc3ef32611b8558397d90726d8ff1a07bd71d999"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_LOD2.glb",
+					"bytes": 29304,
+					"sha256": "253569ef234fb04604ff5361d861d28809db968d97e6028464278898995e3130"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_cattail_sparse_clump_levels_color.png",
+					"bytes": 384627,
+					"sha256": "84dc4d645e64c12ba9c07d8b3188ccda95bf59790c9a2830da2686a725b8abd0"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_cattail_sparse_clump_levels_normal.png",
+					"bytes": 163436,
+					"sha256": "c3b0b1fd719801be99ddad1d0eabc95345109bf17f0feec69ed8e718c83f8b60"
+				}
+			]
+		},
+		{
+			"id": "tevy-sedge-tuft",
+			"name": "Tevy: Sedge Tuft",
+			"author": "Tevy (tevy.dev)",
+			"url": "https://tevy.dev",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Tevy library entry 'sedge-tuft' version 1, CC0-1.0, fetched 2026-12-22: /models/sedge-tuft/v1/lod0.glb, lod1.glb and lod2.glb, meshopt and KTX2 decoded to plain geometry and PNG textures.",
+				"Installed with tools/plant_levels.py. The far level is not Tevy's: single-sheet cards drawn from the full model, since Tevy's lose too much of the outline or pass 300 triangles; the originals and the card recipe are in keep/tevy/small-plants-2026-12-24."
+			],
+			"imported": "assets/props/tevy-plants",
+			"files": [
+				{
+					"path": "assets/props/tevy-plants/Tevy_Sedge_Tuft.glb",
+					"bytes": 651728,
+					"sha256": "2f5bcf8e659431d53656dd33c8c1956945d4d78147bb55b00988e776610a3a56"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Sedge_Tuft_LOD1.glb",
+					"bytes": 100904,
+					"sha256": "26e4810da171e08c329b5b546dc3d188ffe4856546ae413c868895b2ef5f6d1a"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Sedge_Tuft_LOD2.glb",
+					"bytes": 29292,
+					"sha256": "6f6a353bf6b0e1fb9f3a0efa2d321abbeea5ad8f4c2ea4f513f47fa5c96d105c"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Sedge_Tuft_swamp_sedge_levels_color.png",
+					"bytes": 183359,
+					"sha256": "579d1964c1369bcb72a24f8dfbe0e704f0b44ffa4eb56baca60ff41ba6f4cdd6"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Sedge_Tuft_swamp_sedge_levels_normal.png",
+					"bytes": 285623,
+					"sha256": "84315d87787863a03a7b207361eb465408528ad38c190a070bc64111b6cdbb05"
 				}
 			]
 		},
@@ -33300,9 +33392,27 @@
 			]
 		},
 		{
+			"id": "house-parts-home",
+			"name": "House kit parts of the homes of Men in the open land",
+			"author": "modelled by the project with tools/blender/home_parts.py (Blender 5.2.2)",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/homestead",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Geometry, coordinates along the grain and vertex shade only, no picture; the pictures are the house kit's own scans. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/home_parts.py -- --out assets/house_parts/homestead",
+				"The user, 2026-12-24, on the houses of the open land: \"we should use your blender skills more\"."
+			]
+		},
+		{
 			"id": "house-parts-dwarven",
 			"name": "House kit parts of the dwarven family",
-			"author": "modelled by the project with tools/blender/dwarven_gates.py and dwarven_stairs.py (Blender 5.2.2), in the pictures of the project's own Meshy walls assets/wallkits/dwarven",
+			"author": "modelled by the project with tools/blender/dwarven_gates.py, dwarven_stairs.py, dwarven_causeway.py and white_rock.py (Blender 5.2.2), in the pictures of the project's own Meshy walls assets/wallkits/dwarven",
 			"url": "https://www.meshy.ai",
 			"license": "Meshy terms: output of a paid plan belongs to the subscriber; the pictures are ChatGPT (OpenAI) output from Indemma's prompts (licence: the user checks before publication)",
 			"attribution_required": false,
@@ -33313,7 +33423,25 @@
 			],
 			"added": "2026-12-22",
 			"notes": [
-				"The stone is cut out of the pictures of wall.glb, gate.glb and gate-ruined.glb of the same kit, the knotwork is drawn from them. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/dwarven_gates.py -- --out assets/house_parts/dwarven ; the stair parts the same way with dwarven_stairs.py",
+				"The stone is cut out of the pictures of wall.glb, gate.glb and gate-ruined.glb of the same kit, the knotwork is drawn from them. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/dwarven_gates.py -- --out assets/house_parts/dwarven ; the stair parts the same way with dwarven_stairs.py; causeway-* and white-rock* with dwarven_causeway.py (its pictures are named outside the models, the white rock's is drawn by the script)",
+				"The user, 2026-12-21, on parts modelled in Blender: \"YES, please. At least as standins, this for sure works better then procedural parts.\""
+			]
+		},
+		{
+			"id": "house-parts-elven-stair",
+			"name": "The elven family's stair parts: step, cheek, newel",
+			"author": "modelled by the project with tools/blender/elven_stairs.py (Blender 5.2.2), in the picture of the project's own Meshy walls assets/wallkits/elven",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy terms: output of a paid plan belongs to the subscriber; the pictures are ChatGPT (OpenAI) output from Indemma's prompts (licence: the user checks before publication)",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/elven/stair-*",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"The stone is cut out of the picture of wall.glb of the same kit. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/elven_stairs.py -- --out assets/house_parts/elven",
 				"The user, 2026-12-21, on parts modelled in Blender: \"YES, please. At least as standins, this for sure works better then procedural parts.\""
 			]
 		},
@@ -33350,12 +33478,133 @@
 			],
 			"added": "2026-12-22",
 			"notes": [
-				"The vine, the leaves, the band of the arch and the fine grain of the plain stone are laid out of the picture of gate-open.glb; the leaf band in the bays' top is carved by the script from the same picture (2026-12-23); the stone's clouds and all wood are drawn by the script. The *_stone.jpg files are the pictures as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_parts.py -- --out assets/house_parts/rivendell"
+				"The vine, the leaves, the band of the arch and the fine grain of the plain stone are laid out of the picture of gate-open.glb; the leaf band in the bays' top is carved by the script from the same picture (2026-12-23); the stone's clouds and all wood are drawn by the script. Doorway, leaf, corner post and pillar (tools/blender/rivendell_doors.py, 2026-12-24) carry the same stone, vine and leaves. The *_stone.jpg and *_relief.jpg files are the pictures and the normal maps worked out of them, as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_parts.py -- --out assets/house_parts/rivendell, and the same with rivendell_doors.py. The archway gate-carved (the carved arch of the stair) (FIX.534, 2026-12-24) is made by tools/blender/rivendell_arches.py in the same stone. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_arches.py -- --out assets/house_parts/rivendell",
+				"The wooden-balustrade-run.glb is the same carved floral geometry and relief as the stone balustrade, with a procedurally grained warm hardwood colour atlas. Remake: python3 -m tools.house_lab.wooden_balustrade. Used at the Summer Terrace only (FEAT.633)."
+			]
+		},
+		{"id": "havens-lookouts-1226", "name": "Pale dressed stone lookout bays and pierced archer barricade", "author": "modelled by the project with tools/house_lab/havens_lookouts.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/havens_harbour", "imported_formats": ["glb"], "added": "2026-12-26", "notes": ["Original open apertures inspired by the words of the two Havens watch rooms and Forlond lighthouse. Remake: python3 -m tools.house_lab.havens_lookouts"]},
+		{
+			"id": "havens-beacons-1226",
+			"name": "Grey Havens Harlond and Forlond lighthouse crystal beacon assemblies",
+			"author": "modelled by the project with tools/house_lab/havens_beacons.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/havens_harbour",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Original faceted vertex-coloured geometry, material and three authored detail levels; no sourced textures. Harlond's words name bronze arms, Forlond's a solid marble pedestal. The crystal has imported emission; the room's existing lamp mechanism gives light. Remake: python3 -m tools.house_lab.havens_beacons"
+			]
+		},
+		{
+			"id": "havens-ferry-1226",
+			"name": "Furled canvas, mast and rigging for the Lhun ferry",
+			"author": "modelled by the project with tools/house_lab/havens_ferry.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/havens_harbour/furled-sail.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Original vertex-coloured geometry. Regenerate with python3 -m tools.house_lab.havens_ferry."
+			]
+		},
+		{
+			"id": "tharbad-merchant-vessel-1226",
+			"name": "Greyflood wooden merchant river vessel",
+			"author": "modelled by the project with tools/house_lab/tharbad_vessel.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/tharbad/merchant-vessel.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Original vertex-coloured geometry, created without paid assets. Regenerate with python3 -m tools.house_lab.tharbad_vessel."
+			]
+		},
+		{
+			"id": "tharbad-greyflood-bank-frontages-1226",
+			"name": "Greyflood bank house fronts, metal sewage pipes and small bridge abutment",
+			"author": "modelled by the project with tools/house_lab/tharbad_river_bank.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/tharbad_river",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Original vertex-coloured geometry from the Greyflood room texts. Regenerate with python3 -m tools.house_lab.tharbad_river_bank."
+			]
+		},
+		{
+			"id": "havens-pier-barrier-1226",
+			"name": "Timber pier barrier for the Pier of the Grey Havens (1653)",
+			"author": "modelled by the project with tools/house_lab/havens_quays.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/havens_harbour/pier-barrier.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Original vertex-coloured geometry. Regenerate with python3 -m tools.house_lab.havens_quays."
+			]
+		},
+		{
+			"id": "havens-mooring-loop-1226",
+			"name": "Stone-mounted iron mooring loop for At the End of the Pier (1707)",
+			"author": "modelled by the project with tools/house_lab/havens_quays.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/havens_harbour/mooring-loop.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Original vertex-coloured geometry. Regenerate with python3 -m tools.house_lab.havens_quays."
+			]
+		},
+		{
+			"id": "havens-light-court-tree-1226",
+			"name": "Slender white-flowering luminous tree for Light Court (1645)",
+			"author": "modelled by the project with tools/house_lab/havens_quays.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/havens_harbour/light-court-tree.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Original vertex-coloured geometry. Regenerate with python3 -m tools.house_lab.havens_quays."
 			]
 		},
 		{
 			"id": "house-parts-grey-havens",
-			"name": "House kit bays and balustrade of the Grey Havens",
+			"name": "House kit bays, balustrade, doorway, post and pillar of the Grey Havens",
 			"author": "modelled by the project with tools/blender/rivendell_parts.py (Blender), in the picture of the project's own Meshy doorway assets/wallkits/elven/gate-open.glb",
 			"url": "https://www.meshy.ai",
 			"license": "Meshy terms: output of a paid plan belongs to the subscriber; the pictures are ChatGPT (OpenAI) output from Indemma's prompts (licence: the user checks before publication)",
@@ -33368,7 +33617,130 @@
 			],
 			"added": "2026-12-23",
 			"notes": [
-				"The fine grain of the stone is laid out of the picture of gate-open.glb; the cooler, worn tone, the wave carving and the silver-grey wood are made by the script. The *_stone.jpg files are the pictures as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_parts.py -- --finish havens --out assets/house_parts/grey_havens"
+				"The fine grain of the stone is laid out of the picture of gate-open.glb; the cooler, worn tone, the wave carving and the silver-grey wood are made by the script. Doorway, leaf, corner post and pillar come from tools/blender/rivendell_doors.py (2026-12-24). The *_stone.jpg and *_relief.jpg files are the pictures and the normal maps worked out of them, as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_parts.py -- --finish havens --out assets/house_parts/grey_havens, and the same with rivendell_doors.py. The archway gate-small (the low small arch of the lane) (FIX.534, 2026-12-24) is made by tools/blender/rivendell_arches.py in the same stone. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_arches.py -- --finish havens --out assets/house_parts/grey_havens"
+			]
+		},
+		{
+			"id": "house-parts-bree-walls",
+			"name": "Inside walls of Bree: lime plaster or planks in an oak frame, stone, stone-footed timber and brick, half wall, wall with a shuttered window, corner pier, square doorway, plank door leaf",
+			"author": "modelled by the project with tools/blender/bree_wall_parts.py (Blender) and tools/house_lab/bree_stone_parts.py (Python), in the scans of the house kit: worn_mossy_plasterwall, rough_wood, old_planks_02 and medieval_red_brick (Poly Haven, CC0 1.0)",
+			"url": "https://polyhaven.com/a/worn_mossy_plasterwall",
+			"license": "CC0 1.0",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/bree",
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Post, brace and plate widths are those of the outsides (tools/house_lab/framing.py). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/bree_wall_parts.py -- --out assets/house_parts/bree (never over an existing file). Triangles: wall 200, half wall 120, window wall 612, corner 348, gate 616 (an opening 2.0 wide and 2.7 high), door leaf 420; planked: wall 480, half wall 280, window wall 1,052, corner 828, gate 1,432. The stone-*, footed-* and brick-* pieces are modelled in Python by tools/house_lab/bree_stone_parts.py (python3 -m tools.house_lab.bree_stone_parts --out assets/house_parts/bree) and take medieval_red_brick (Poly Haven, CC0 1.0) besides: stone wall 906, half 510, window wall 1,226, corner 1,350, gate 1,448; stone-footed wall 552, half 364, corner 764, gate 828; brick wall 102, half 78, window wall 434, corner 102, gate 308. The *_stone.jpg files are the pictures of the models, as Godot takes them out of them."
+			]
+		},
+		{
+			"id": "house-parts-rivendell-look",
+			"name": "The parts of Rivendell's own house look: two crests, two finials, a strut for eaves and verges, the posts, arches, three traceries, branch rail and lantern of an open gable, a leaf column and a front arch",
+			"author": "modelled by the project with tools/blender/rivendell_look.py (Blender)",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/rivendell_look",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"The ornament (buds, waves, leaves, braided branches) is the project's own drawing, no piece of a film or of another pack. No pictures: the house kit's materials colour them. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_look.py -- --out assets/house_parts/rivendell_look"
+			]
+		},
+		{
+			"id": "house-parts-town-finish",
+			"name": "Finishes of single houses in Bree, Fornost, Tharbad and the elven village: painted plaster and boards, pale unpainted boards, stalls, log posts, wool, hangings, mahogany, oak panels, soot, old brick, rusted plates, mould, silver and marble",
+			"author": "modelled by the project with tools/house_lab/town_finish_parts.py and town_room_parts.py (Python), in the scans of the house kit: worn_mossy_plasterwall, rough_wood, weathered_brown_planks and medieval_red_brick (Poly Haven, CC0 1.0)",
+			"url": "https://polyhaven.com/a/worn_mossy_plasterwall",
+			"license": "CC0 1.0",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/town_finish",
+			"imported_formats": [
+				"glb",
+				"png"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"101 pieces, 79,206 triangles, 54 to 2,976 each. Remake: python3 -m tools.house_lab.town_finish_parts --out assets/house_parts/town_finish.",
+				"Thirty-five single pieces of rooms (marble curve, canvas corner, red pattern, hammock stand; for Tharbad a coach shed, pigeon holes, a wall of knives, a pipe, a window, a dock, a canoe, two gobelins, a withered and a blue tapestry, blood streaks, a heap of weapons, a wall of armour, a padlocked back door, four door leaves, ten sheets of sewage and a plank landing), 16,566 triangles, colours baked into an embedded palette picture; no picture of another pack. Remake: python3 -m tools.house_lab.town_room_parts."
+			]
+		},
+		{
+			"id": "house-parts-fornost-walls",
+			"name": "Inside walls of Fornost: pale coursed ashlar, half wall, mended wall, barred window, worn and broken walls, corner, square doorway",
+			"author": "modelled by the project with tools/house_lab/fornost_wall_parts.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fornost",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/materials.json pieces fornost_ashlar). Remake: python3 -m tools.house_lab.fornost_wall_parts --out assets/house_parts/fornost"
+			]
+		},
+		{
+			"id": "house-parts-tharbad-street",
+			"name": "Stone street walls of Tharbad: wall, half wall, wall with a shuttered window, corner post, square gate",
+			"author": "modelled by the project with tools/blender/tharbad_wall_parts.py (Blender), in the stone picture of the house kit's medieval_blocks_03 layer (Poly Haven, CC0 1.0)",
+			"url": "https://polyhaven.com/a/medieval_blocks_03",
+			"license": "CC0 1.0",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/tharbad",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/tharbad_wall_parts.py -- --out assets/house_parts/tharbad (never over an existing file; --part street-gate for the gate alone). Triangles: wall 60, half wall 60, window wall 216, corner 36, gate 160 (two piers and a lintel, an opening 2.0 wide and 3.0 high under a flat lintel, the width of the Inner Yard mansion's door)."
+			]
+		},
+		{
+			"id": "house-parts-lorien-flet",
+			"name": "Parts of Caras Galadhon: the flet with its rail, stair and lamp, the mallorns, the green wall with its fosse and gate, the white stone bridge, fountain and basin, the hall, the pavilion and the tower",
+			"author": "modelled by the project with tools/house_lab/lorien_parts.py; mallorn-bole, the crowns and the trunks are cut from the installed Tree_Mallorn.glb (meshy-trees-1119); mallorn-far.png is taken from the same tree and mallorn-leaves.png, mallorn-tree_mass.png and mallorn-bark.png are drawn by tools/house_lab/lorien_pictures.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/lorien",
+			"imported_formats": [
+				"glb",
+				"png"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"The wood wears the scans of assets/house_materials (data/house_kit/materials.json, pieces); the crown names the tree's own picture. Remake: python3 -m tools.house_lab.lorien_parts --out assets/house_parts/lorien, and the same with lorien_pictures"
+			]
+		},
+		{
+			"id": "house-parts-woodsman-deck",
+			"name": "The rough deck of a room up a tree: three cuts of boards with their far forms, a branch rail and its roped post",
+			"author": "modelled by the project with tools/house_lab/woodsman_parts.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/woodsman",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"The wood and rope wear the scans of assets/house_materials (data/house_kit/materials.json, pieces). Remake: python3 -m tools.house_lab.woodsman_parts --out assets/house_parts/woodsman"
 			]
 		},
 		{
@@ -33405,6 +33777,176 @@
 			]
 		},
 		{
+			"id": "house-parts-fort",
+			"name": "The outsides of the forts and towers of the open land: the old watchtower and its planked door, the ranger outpost, the walls, keep and yard of the Old Castle of the Lone-lands, the fortress at the Last Bridge, the Ettenmoors timber gatehouse, and the Loseithel pontoon guardroom",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"No part carries a picture; they wear the scans of assets/house_materials in the game (data/house_kit/parts.json, pieces fort_*). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort"
+			]
+		},
+		{
+			"id": "house-parts-fort-ettenmoors-gate",
+			"name": "Ettenmoors wooden stockade gatehouse and watchtower (7574)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/ettenmoors-gate.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_ettenmoors_gate). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only ettenmoors-gate"
+			]
+		},
+		{
+			"id": "house-parts-fort-loseithel-guardroom",
+			"name": "Loseithel covered bridge pontoon guardroom (119163)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/loseithel-guardroom.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_loseithel_guardroom). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only loseithel-guardroom"
+			]
+		},
+		{
+			"id": "house-parts-fort-trollshaws-fortress",
+			"name": "Trollshaws squat stone fortress (6561-6563, Look A)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/trollshaws-fortress.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_trollshaws_fortress). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only trollshaws-fortress"
+			]
+		},
+		{
+			"id": "house-parts-fort-isen-eyot-forts",
+			"name": "The two Rohan earth forts on the eyot in the Isen, seen small from the east bank (18806-18820, 18829)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/isen-eyot-forts.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_isen_eyot_forts). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only isen-eyot-forts"
+			]
+		},
+		{
+			"id": "house-parts-fort-rohan-watchtower",
+			"name": "Rohan brick watchtower with its timber tower and annex (96168-96171)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/rohan-watchtower.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json pieces fort_rohan_watchtower and fort_rohan_watchtower_door, whose two leaves are written beside it). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only rohan-watchtower"
+			]
+		},
+		{
+			"id": "house-parts-fort-crude-camp",
+			"name": "Misty Mountains crude camp lean-to shelter (8236)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/crude-camp.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_crude_camp). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only crude-camp"
+			]
+		},
+		{
+			"id": "house-parts-fort-broken-hilltop",
+			"name": "Broken Hilltop bandit camp (112940, 113199-113201)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/broken-hilltop.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_broken_hilltop). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only broken-hilltop"
+			]
+		},
+		{
+			"id": "house-parts-fort-middle-of-a-camp",
+			"name": "Middle of a Camp fenced tents and ruined stable (118484-118496)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/middle-of-a-camp.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_middle_of_a_camp). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only middle-of-a-camp"
+			]
+		},
+		{
+			"id": "house-parts-old-stone",
+			"name": "The old stone of the Dunedain's forts: wall bay, half bay, slit window, broken bay, gate, corner pier, battlement whole and ruined",
+			"author": "modelled by the project with tools/house_lab/old_stone_parts.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/old_stone",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"No part carries a picture; they wear the scans of assets/house_materials in the game (data/house_kit/materials.json, pieces). Remake: python3 -m tools.house_lab.old_stone_parts --out assets/house_parts/old_stone"
+			]
+		},
+		{
 			"id": "house-parts-bree-line",
 			"name": "Bree's outer line: the great hedge, the stone wall with its arch, pier and iron leaf, the palisade with its timber gate and post",
 			"author": "modelled by the project with tools/house_lab/ring_parts.py and hedge_parts.py; the leaf pictures drawn with tools/blender/bree_line.py (Blender 5.2.2)",
@@ -33420,6 +33962,195 @@
 			"added": "2026-12-23",
 			"notes": [
 				"green.png and green_normal.png are the hedge's leaves, modelled and rendered by the script; the other parts carry no picture and wear the scans of assets/house_materials in the game (data/house_kit/materials.json, pieces). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/bree_line.py -- --out assets/house_parts/bree_line; python3 -m tools.house_lab.ring_parts --out assets/house_parts/bree_line; python3 -m tools.house_lab.hedge_parts --out assets/house_parts/bree_line"
+			]
+		},
+		{
+			"id": "house-parts-hobbit",
+			"name": "House kit parts of the hobbit family: walls, thatch and turf roofs, round windows and doors, chimneys, steps, the front of a hole",
+			"author": "modelled by the project with tools/house_lab/hobbit_parts.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/hobbit",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Geometry, coordinates and vertex shade only, no picture. Remake: python3 tools/house_lab/hobbit_parts.py"
+			]
+		},
+		{
+			"id": "house-parts-vale-village",
+			"name": "Ingrove, the Beorning village: living wall, gate, logs and thatches of its houses, street stones, fountain basin, cage and yard",
+			"author": "modelled by the project with tools/house_lab/vale_parts.py, log_parts.py and ingrove_props.py; the leaf, blossom, moss and bark picture modelled and rendered by tools/blender/vale_green.py (Blender 5.2.2)",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/vale_village",
+			"imported_formats": [
+				"glb",
+				"png",
+				"jpg"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Every leaf, blossom and bark is modelled and rendered by the script, no picture of another pack. The wall, gate leaf and shoulders carry the picture vale_green.png and its normal; the logs and thatches carry none and wear the scans of the houses (data/house_kit/materials.json, pieces). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/vale_green.py -- --out FOLDER; python3 -m tools.house_lab.ingrove_props --green FOLDER; python3 -m tools.house_lab.vale_parts --out assets/house_parts/vale_village; python3 -m tools.house_lab.log_parts; python3 -m tools.house_lab.ingrove_props. The street, bear and prop pictures are drawn by ingrove_props.py from random numbers."
+			]
+		},
+		{
+			"id": "house-parts-beorn-farm",
+			"name": "Beorn's farm scenery and furniture: barn, byre, shed, straw skep, hearth, torch pillar and sleeping platform, each with a near, a middle and a far model",
+			"author": "modelled by the project with tools/house_lab/beorn_farm.py, beorn_yard.py and beorn_interior.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/beorn_farm",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"The skeps use procedural woven straw with cylindrical texture coordinates, colour and normal maps from tools/house_lab/beorn_straw.py. The other models use original vertex colours baked into an embedded palette texture shared by all three levels (tools/house_lab/beorn_paint.py). The outbuilding wall trunks are 0.5 to 0.7 m thick at every level, as the logs of Beorn's hall are; the levels are separate files (_LOD1 middle, _LOD2 far). Remake: python3 -m tools.house_lab.beorn_farm; python3 -m tools.house_lab.beorn_yard; python3 -m tools.house_lab.beorn_interior. The stable and granary use the existing log-house kit as actual room crowns, generated with python3 -m tools.house_lab.beorn_outbuildings."
+			]
+		},
+		{
+			"id": "house-parts-tharbad",
+			"name": "The cut stone walls and towers of Tharbad",
+			"author": "modelled by the project with tools/house_lab/city_stone.py and tools/house_lab/city_towers.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/tharbad",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Geometry, vertex tone and damp only, no picture: the parts wear the scans of assets/house_materials (data/house_kit/materials.json, pieces, city_masonry). Remake: python3 -m tools.house_lab.city_stone --out assets/house_parts/tharbad; python3 -m tools.house_lab.city_towers --out assets/house_parts/tharbad"
+			]
+		},
+		{
+			"id": "small-towns-bree-1225",
+			"name": "Pre-built Bree hillside miniature icon",
+			"author": "modelled by the project with tools/house_lab/bree_small.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/small_towns",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"Vertex-coloured GLBs of two surfaces (town, and ground painted like the land) with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from frame_land.bin, height_fine.bin, the land_place files, edges.json.gz, bree_crowns.json and the layout’s Bree ring courses. Remake: python3 -m tools.house_lab.bree_small --out assets/house_parts/small_towns --name bree --grow 1.5"
+			]
+		},
+		{
+			"id": "small-towns-fornost-1226",
+			"name": "Pre-built Fornost Erain miniature icon",
+			"author": "modelled by the project with tools/house_lab/fornost_small.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/small_towns",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Vertex-coloured GLBs of two surfaces, the town and its ground, with three authored LOD levels. Built from the baked land's colours and heights, the town frame and plots in edges.json.gz, rooms.json.gz, the house kit crowns and plot designs, and the hand ring course. Remake: python3 -m tools.house_lab.fornost_small --world data/world"
+			]
+		},
+		{
+			"id": "small-towns-rivendell-1225",
+			"name": "Pre-built Rivendell (Last Homely House) miniature icon",
+			"author": "modelled by the project with tools/house_lab/rivendell_small.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/small_towns",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris). Roof curves, crests, gable windows and tracery come from the house's own kit roofs in elven_roofs.json, doors from the ways the town shows (tools/house_lab/rivendell_halls.py). Remake: python3 -m tools.house_lab.rivendell_small --out assets/house_parts/small_towns"
+			]
+		},
+		{
+			"id": "small-towns-vale-1225",
+			"name": "Pre-built Ingrove (Vale of Anduin) miniature icon",
+			"author": "modelled by the project with tools/house_lab/vale_small.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/small_towns",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"Vertex-coloured GLBs of two surfaces (town, and ground painted like the land) with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from frame_land.bin, the land_place files and edges.json.gz. Remake: python3 -m tools.house_lab.vale_small --out assets/house_parts/small_towns"
+			]
+		},
+		{
+			"id": "small-towns-lorien-1225",
+			"name": "Pre-built Caras Galadhon (Lorien) miniature icon",
+			"author": "modelled by the project with tools/house_lab/lorien_small.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/small_towns",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"Vertex-coloured GLBs of two surfaces (town, and ground painted like the land) with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from the city's own design (wall, trees, grove, stair and lamps of data/house_kit/lorien_city.json, flets of data/house_kit/mallorn_frames.json), frame_land.bin, the land_place files and edges.json.gz. Remake: python3 -m tools.house_lab.lorien_small --out assets/house_parts/small_towns"
+			]
+		},
+		{
+			"id": "small-towns-tharbad-1226",
+			"name": "Pre-built Tharbad miniature",
+			"author": "modelled by the project with tools/house_lab/tharbad_small.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/small_towns",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Vertex-coloured GLBs of two surfaces, the town and its ground, built from the baked land's colours, the Tharbad frame of edges.json.gz and existing hand gem's MAPEDIT.1505 footprint and river. Three authored LODs. Both water arches and live waterway remain the game's. Remake: python3 -m tools.house_lab.tharbad_small"
+			]
+		},
+		{
+			"id": "small-towns-havens-1225",
+			"name": "Pre-built Grey Havens miniature icons (Harlond and Forlond)",
+			"author": "modelled by the project with tools/house_lab/havens_small.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/small_towns",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from frame_land.bin, edges.json.gz and elven_roofs.json; no ground plate and no water. Each hall is the small form of its own kit roof and of the havens_house walls under it (tools/house_lab/havens_halls.py). Remake: python3 -m tools.house_lab.havens_small --out assets/house_parts/small_towns"
 			]
 		},
 		{
@@ -33849,6 +34580,122 @@
 			"notes": [
 				"Packed and graded by assets/house_materials/pack_house_materials.py from the 1K JPG sets. Replaces the pack of 2026-12-17.",
 				"The user, 2026-12-21: \"feel free to get and CC0 materials you need. Consider performance, but otherwise get the job done first.\""
+			]
+		},
+		{
+			"id": "wall-surfaces-2026-12-23",
+			"name": "Wall surfaces: 3 CC0 surface sets of ambientCG and the maps that lay them on the wall kits",
+			"author": "ambientCG (Lennart Demes); maps made by the project with tools/wall_surfaces.py",
+			"url": "https://docs.ambientcg.com/license/",
+			"license": "CC0 1.0 Universal",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/wall_surfaces",
+			"imported_formats": [
+				"webp"
+			],
+			"added": "2026-12-23",
+			"sources": [
+				{
+					"id": "Rock004",
+					"url": "https://ambientcg.com/view?id=Rock004",
+					"licence": "https://docs.ambientcg.com/license/",
+					"fetched": "2026-12-23",
+					"files": [
+						{
+							"name": "Rock004_1K-JPG_AmbientOcclusion.jpg",
+							"sha256": "13dcfa7e5c2126e082d98db3c699e96550cb222246f0d3755297b5e726f87f9d"
+						},
+						{
+							"name": "Rock004_1K-JPG_Color.jpg",
+							"sha256": "28bbf39aa36566e78e2a85c8fb89d67f1b643f0774c9a03252569e0418c601ab"
+						},
+						{
+							"name": "Rock004_1K-JPG_Displacement.jpg",
+							"sha256": "70e80753fcea011c7715397bd4a88ed8a0fd33ea8afa3746cf5d10eb219ea52e"
+						},
+						{
+							"name": "Rock004_1K-JPG_NormalGL.jpg",
+							"sha256": "45d00a217c98f9787a8f1652994954c403c82501f9d09df1f82a9deca02c7a3e"
+						},
+						{
+							"name": "Rock004_1K-JPG_Roughness.jpg",
+							"sha256": "b97a5dcc8309533959baaec46fb9028f3baaad5013dc1bad48044af691bbafbb"
+						}
+					]
+				},
+				{
+					"id": "Rock054",
+					"url": "https://ambientcg.com/view?id=Rock054",
+					"licence": "https://docs.ambientcg.com/license/",
+					"fetched": "2026-12-23",
+					"files": [
+						{
+							"name": "Rock054_1K-JPG_AmbientOcclusion.jpg",
+							"sha256": "bc554ad02e32f1671d1d6d60ab25584ddf4a1552bd36825799f46e0ba7209fc3"
+						},
+						{
+							"name": "Rock054_1K-JPG_Color.jpg",
+							"sha256": "da4507440a11374b449820eb0f0f6ed852ce51e18c27b3257806d51de8ecc0ee"
+						},
+						{
+							"name": "Rock054_1K-JPG_Displacement.jpg",
+							"sha256": "2fbc5364644408e52958c44892e9d2f668045783dff0e8efc0a8b443e753d480"
+						},
+						{
+							"name": "Rock054_1K-JPG_NormalGL.jpg",
+							"sha256": "6642f78cc6073976697879db37b4df8e822f73151af1560548fd68a9c3bbb518"
+						},
+						{
+							"name": "Rock054_1K-JPG_Roughness.jpg",
+							"sha256": "d44a8e66267ea2e6002be7b7b6e4a761851f0064e8e50c080731b6d3729ecefb"
+						}
+					]
+				},
+				{
+					"id": "Plaster001",
+					"url": "https://ambientcg.com/view?id=Plaster001",
+					"licence": "https://docs.ambientcg.com/license/",
+					"fetched": "2026-12-23",
+					"files": [
+						{
+							"name": "Plaster001_1K-JPG_Color.jpg",
+							"sha256": "d3fe43282859ab7293ad41f2fa3c29f02df077e5bc326cf90a65cc588a4ac5a4"
+						},
+						{
+							"name": "Plaster001_1K-JPG_Displacement.jpg",
+							"sha256": "e022a44a2c2ce246de96594f0b7c75371ddd9f68a308d2bcb433131df76a278e"
+						},
+						{
+							"name": "Plaster001_1K-JPG_NormalGL.jpg",
+							"sha256": "ea293c335a0b9243f0a825573b81304b8f99e60b2c067e493d0792adf96dfc72"
+						},
+						{
+							"name": "Plaster001_1K-JPG_Roughness.jpg",
+							"sha256": "6028dbe3cb2ea250eacf3fb87d2c4e5ae8c2a7ff10ecad7883c27d721f2f8e88"
+						}
+					]
+				}
+			],
+			"notes": [
+				"Packed and graded by tools/wall_surfaces.py from the 1K JPG sets (FEAT.743). The maps are made from the wall kits' own models and pictures."
+			]
+		},
+		{
+			"id": "house-parts-oak-bark",
+			"name": "Felled oak bark and cut ends",
+			"author": "Indemma",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/oak-bark.webp",
+			"imported_formats": [
+				"webp"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Procedural bark, end grain and splits. Rebuild with python3 -m tools.house_lab.oak_bark."
 			]
 		},
 		{
@@ -35836,6 +36683,812 @@
 					"path": "assets/texture_variants/characters/medium/creatures/tripo/Stoor_Riverfolk_Tripo_Image_0.jpg",
 					"bytes": 930363,
 					"sha256": "c3e7ada8569edef137b070d928cb0863217d37f5e501a992b2df9021a20baae0"
+				}
+			]
+		},
+		{
+			"id": "meshy-orcish-generated-2026-10-08",
+			"name": "Meshy AI: orcish props (a barricade, an archway of skulls, a firepit, a pallet, a fur bed, a weapon rack, a pyramid of skulls, a Red Eye banner, a heap of loot, a cauldron, an iron cage, an altar)",
+			"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, through its REST API: pictures by Meshy text-to-image (nano-banana) from Indemma's prompts, the models by Meshy image-to-3D (meshy-t2); items 16 to 27 (2026-12-25 and 2026-12-26, FEAT.754 and FEAT.776): pictures made for us from Indemma's prompts, the models by Meshy image-to-3D (meshy-t2.5 with meshy-n1)",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2026-10-08",
+			"notes": [
+				"Stage 1 (walls and openings): two pictures at 3 and two image-to-3D at 15; jobs storage/meshy/props-orc/<name>; pictures orc/props/barricade and orc/props/skull-arch in the library, with their prompts.",
+				"Stage 2 (the commonest orc props, docs/meshy_moria.md F1, F8, F10, F11, F14, F15, F17, F20, F22, F28): ten pictures at 3 and ten image-to-3D on meshy-t2 at 15, 180 credits; every picture and every model kept. Pictures orc/props/<name> in the library.",
+				"2026-10-09: the orc table (F5), a picture at 3 and image-to-3D at 15.",
+				"2026-10-09: bunks (F9) and a stool (F7), two pictures at 3 and two image-to-3D at 15.",
+				"2026-12-27: item 28 is no new generation: the village palisade run (meshy-urgent-batch-2026-11-06) with its own picture recoloured (recolour.py beside the source; no credits).",
+				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/orcish-generated.json."
+			],
+			"imported": "assets/props/meshy-orcish",
+			"files": [
+				{
+					"path": "assets/props/meshy-orcish/Alarm_Bell.glb",
+					"bytes": 220440,
+					"sha256": "af1459ead1da18e018e13dc2d39132b1e85a728d801a46b263fe40bea9e65ba2"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Alarm_Bell_Image_0.jpg",
+					"bytes": 104314,
+					"sha256": "8ff68170c5996797d7f0d6093ff9f472e428e372a2a75dbcd78f5e8f63bf2106"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Altar_Black.glb",
+					"bytes": 238084,
+					"sha256": "b857419e193bdd62017066e5d7798e8729f3cd7e42cc523cebcdd09b62c872d6"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Altar_Black_Image_0.jpg",
+					"bytes": 124809,
+					"sha256": "992073b935e720a28c3e08d9427f8793d741c64cac14a90afbb4173f7ac84c49"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Anvil_Stump.glb",
+					"bytes": 217820,
+					"sha256": "c4f9fd9c41476cf54a4cf0532795267a24950f4777c62bcc4afeb71b00ec10c5"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Anvil_Stump_Image_0.jpg",
+					"bytes": 103811,
+					"sha256": "e4fcdcedf0dc9929c98dc66104d3bd3cfa7510ee06cf08b49c8862aacd2e0207"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Banner_Red_Eye.glb",
+					"bytes": 252916,
+					"sha256": "cb2e628da2e0da0221bd0bc2be8e8da8240bff10287f163b68c0ac4747ed6f6d"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Banner_Red_Eye_Image_0.jpg",
+					"bytes": 137517,
+					"sha256": "dc368674ebb3a0fc394cd56b7e9a9ea1e1a9c7cfbba30f77cce024d034dd2c59"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Barricade_Stakes.glb",
+					"bytes": 228112,
+					"sha256": "e660dfa7fd0c1d8f95491cd74d3a56bb08bc38280336f2d62cd58c4f04021353"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Barricade_Stakes_Image_0.jpg",
+					"bytes": 108529,
+					"sha256": "09cbde6868c88cb735b7fa1dd576c746440d1b5e1f38ab233345c6f33f4233b6"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Bone_Rattle_Horn_Rack.glb",
+					"bytes": 233524,
+					"sha256": "e732e8b0e555002187ad3534b52f2abc04b802fd4551b3c7d31e98c6f8eecf52"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Bone_Rattle_Horn_Rack_Image_0.jpg",
+					"bytes": 116518,
+					"sha256": "3f7a9ed124b9e2917a677b256e1e60794ca5d2a77024c2723435964f2912154d"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Bunks_Hide.glb",
+					"bytes": 229548,
+					"sha256": "6d2ac39ef58ed3021e4e286aa464182dbdc523d83a188021e09e464e6f6a8703"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Bunks_Hide_Image_0.jpg",
+					"bytes": 90091,
+					"sha256": "8eea564d284440cf6fc7514f81f6acffb44fd860b0af2ff9a0c406d072ff0e1c"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Cage_Iron_Bars.glb",
+					"bytes": 320876,
+					"sha256": "3384310cef83c2e3100b7f0c1d734266c5426bd9e3ee5c1896cffa0ba7c0577e"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Cage_Iron_Bars_Image_0.jpg",
+					"bytes": 155619,
+					"sha256": "b55b7a09849daa047b6f69c1caa5aa3476cf379656eeca82df45a76b35d23eb5"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Cauldron_Black.glb",
+					"bytes": 264596,
+					"sha256": "1053238303c8ab3d0f61b826f40c131a7103be7e31d33b3e6a4a4657d537c690"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Cauldron_Black_Image_0.jpg",
+					"bytes": 139333,
+					"sha256": "e64369cfe5933b4ecc8b319117985da6cac80353139fe41e806562e76808601a"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Cave_Support_Beam.glb",
+					"bytes": 285672,
+					"sha256": "c7b611a654df998900bb60e7d10da45d47b14b607e89c76feda09bdac6282811"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Cave_Support_Beam_Image_0.jpg",
+					"bytes": 164678,
+					"sha256": "14cec3d0a6cfe43bbbf262a59a1b576769169625a539361f551f1d3b3225dce0"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Cave_Support_Post.glb",
+					"bytes": 211436,
+					"sha256": "aebdd968f6b5c01208f89b9712388c78ef2df2e16a28b72a3d6b6430eb23c357"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Cave_Support_Post_Image_0.jpg",
+					"bytes": 105220,
+					"sha256": "6a8db37716cf21c8875e3f072b5bc68eae5da804e061232ed8707bd53268a1c1"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Firepit_Skulls.glb",
+					"bytes": 231848,
+					"sha256": "439064d6b5b5359b59c448b620cac9d175811682a7c3b32ff3d024b9f286b0f6"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Firepit_Skulls_Image_0.jpg",
+					"bytes": 123965,
+					"sha256": "5fcc958dd756408f99d6a5ce665be123f2ea8ab28bf21940056240ba2cd7a3a8"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Forge_Bellows.glb",
+					"bytes": 264808,
+					"sha256": "8e1199c9d5e6049dec13df5dd4c3d97958d89019d5628aaa1543a429779ea770"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Forge_Bellows_Image_0.jpg",
+					"bytes": 142247,
+					"sha256": "d1ff1cc6c05e14803b6c676068c7eaba4c087272303e8e444c32196413f3ce00"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Fur_Heap.glb",
+					"bytes": 275968,
+					"sha256": "fe517ce1638c7e82021c16c546e204e53629f55d9da1bc0c3ff791610e10af4f"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Fur_Heap_Image_0.jpg",
+					"bytes": 157417,
+					"sha256": "72d18314261c8808189a58da201fa950be267ae59262eb8202dafbfc71faea31"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Hide_Partition.glb",
+					"bytes": 219604,
+					"sha256": "29983eb02da0a0172fb1bea32f38efccf29957f9663ed94d80d03968d4592bf8"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Hide_Partition_Image_0.jpg",
+					"bytes": 115596,
+					"sha256": "b470dbcbafe487130751d247e70e8db2ff3715259992dbf98de7a9c5ea1a5d59"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Junk_Heap_Loot.glb",
+					"bytes": 242644,
+					"sha256": "eb5e93a50b77adf027bb4c75e2cb1a9e10f4ce0a39d29cfa06a31063127addcd"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Junk_Heap_Loot_Image_0.jpg",
+					"bytes": 136230,
+					"sha256": "e2c04c9239d6b5a9656cf8f3a57a947c3c119bfb0a6755698cd44f30846a8978"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Palisade_Run_Orc.glb",
+					"bytes": 366824,
+					"sha256": "133557c0b2510ad342caf928a3005b89859f5d8996f0668a2ebcd3a6d38fe865"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Palisade_Run_Orc_Image_0.jpg",
+					"bytes": 211800,
+					"sha256": "479d2b66f9542df50c990b3dc920ee1f629287644b21e33e5f13c09652114102"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Pallet_Furs.glb",
+					"bytes": 222284,
+					"sha256": "84c9154072a4634a5004ce428d6da1440ebbb90afc6f62b327bb424093c98a66"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Pallet_Furs_Image_0.jpg",
+					"bytes": 98770,
+					"sha256": "1e2a36acfc3a54c0c5c00ba7916e58081a97ceb001100277efaf016a1434da95"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Shop_Counter.glb",
+					"bytes": 232284,
+					"sha256": "61c535919f698e2a3720ecb81daf90e2bd1d5a4bc51ca714d87f512324ccc995"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Shop_Counter_Image_0.jpg",
+					"bytes": 108877,
+					"sha256": "dfde3e5d4bbb2358ac134d908311e7c13d30c8d5de216f62ed66ca2c2f2159d9"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Skull_Arch.glb",
+					"bytes": 309464,
+					"sha256": "fa0809ca71e60da530e125218d11891f908005c4edbb60e1eaf4e95ce9910cd7"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Skull_Arch_Image_0.jpg",
+					"bytes": 190525,
+					"sha256": "88b12aa87088ec3660ab2f87c2d0c1657e4117a7c4d993985eb68fafe5a95c12"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Skull_Pyramid.glb",
+					"bytes": 276784,
+					"sha256": "2492ab41f9fb9e6d104fe8a5eb9d6f9e66fc25b42d5a3fca24bdb60fbbdc50f6"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Skull_Pyramid_Image_0.jpg",
+					"bytes": 167501,
+					"sha256": "d2e23b6c1aef470a732e025e0bac0b08058ef462ac61d22e74bc59c30fb235ec"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Stool_Crude.glb",
+					"bytes": 169116,
+					"sha256": "ef305dfda9efadc97726f09572538d768d88c87ddb264ffa53f6b3b765e497e1"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Stool_Crude_Image_0.jpg",
+					"bytes": 87281,
+					"sha256": "82a37ae54b30bfe1370d44b2b979c7ae1b4aaf9a37bbd412e66fa7d683dcab03"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Table_Rickety.glb",
+					"bytes": 258572,
+					"sha256": "4a65d73ecd8e8942adacca2af60f87de3ca38a79ea1fd4e9c7fcefb80d5b9208"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Table_Rickety_Image_0.jpg",
+					"bytes": 140722,
+					"sha256": "1c4c0de00771eebd03345c124932c177628557db1a139c826beb420ba3495d05"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Torment_Rack.glb",
+					"bytes": 225152,
+					"sha256": "7742e920bf0533fb7f63fe83b78c9f78443694e6c27e719fd5c10f0701aa76df"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Torment_Rack_Image_0.jpg",
+					"bytes": 99149,
+					"sha256": "63d0c1570b3c80b5f01b1744c8ca3e6fd7c6414111f7560e5ea97d257cc9b0fb"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Trophy_Rack.glb",
+					"bytes": 219656,
+					"sha256": "a7d5929484382e631151621e26077bccb8353c03a57564f07c557b38b5406966"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Trophy_Rack_Image_0.jpg",
+					"bytes": 104424,
+					"sha256": "fdf81cf53b0477785ec0ab77189aa574696eec4513d357653d3c2d92861c2912"
+				},
+				{
+					"path": "assets/props/meshy-orcish/War_Drum.glb",
+					"bytes": 225632,
+					"sha256": "f892e818fa4daaf752b157f60f615648fb7dc231da0e610d03bd2b01988d25d4"
+				},
+				{
+					"path": "assets/props/meshy-orcish/War_Drum_Image_0.jpg",
+					"bytes": 113054,
+					"sha256": "0227dc35a387129b11dd650c0f58fc6c62a92dd2dde84a1ae893ab0063655c14"
+				},
+				{
+					"path": "assets/props/meshy-orcish/War_Gong.glb",
+					"bytes": 214852,
+					"sha256": "768e5e0004ad878effb587830b6dd5c5029f5a97d1fb02b43482cbcfe9aace3d"
+				},
+				{
+					"path": "assets/props/meshy-orcish/War_Gong_Image_0.jpg",
+					"bytes": 94503,
+					"sha256": "5b6b684ff938eeaba8950de1019bc74bc5ef00587517ae727144ed4bab5cf526"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Weapon_Rack_Crooked.glb",
+					"bytes": 253316,
+					"sha256": "5c445164fad664f0573e4535b39db1726fb73b30cb3669dc4bda86f560e3123a"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Weapon_Rack_Crooked_Image_0.jpg",
+					"bytes": 141648,
+					"sha256": "cb5508458e2a3f6103e4a3bd53a1ee7580e37b8e2badcc3f3446d55361f1d037"
+				}
+			]
+		},
+		{
+			"id": "rivendell-landmarks-1226",
+			"name": "Rivendell landmark structures (shelter, archways, banister, pavilion, marble harp, bridge hedge, vineyard railing and cottage)",
+			"author": "modelled by the project with tools/house_lab/rivendell_shelter.py, rivendell_archway.py, rivendell_overgrown_arch.py, rivendell_northern_open.py, rivendell_entrance_vineyard.py and rivendell_vineyard_cottage.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/rivendell_landmarks",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/rivendell_shelter.py, rivendell_archway.py, rivendell_overgrown_arch.py, rivendell_northern_open.py, rivendell_entrance_vineyard.py and rivendell_vineyard_cottage.py."
+			]
+		},
+		{
+			"id": "lorien-rooms-1226",
+			"name": "Single pieces for rooms of Caras Galadhon (two marble harps, the tree with the bronze bells, the stones of the feast fire, the thrones by the bole, a screen of instruments, a shelf of armour, buckets of dye)",
+			"author": "modelled by the project with tools/house_lab/lorien_rooms.py; the harps reuse the harp of tools/house_lab/rivendell_northern_open.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/lorien_rooms",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Vertex-coloured GLBs without pictures. Remake: python3 -m tools.house_lab.lorien_rooms"
+			]
+		},
+		{
+			"id": "rivendell-colonnade-pillar-1226",
+			"name": "Rivendell courtyard colonnade pillar",
+			"author": "modelled by the project with tools/house_lab/rivendell_r9.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/rivendell_landmarks/colonnade-pillar.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight single-material vertex-coloured GLB built deterministically with tools/house_lab/rivendell_r9.py for The Courtyard (114373) covered gallery colonnade."
+			]
+		},
+		{
+			"id": "tharbad-details-1226",
+			"name": "Tharbad street and tower architectural details",
+			"author": "modelled by the project with tools/house_lab/tharbad_details.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/tharbad_details",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/tharbad_details.py."
+			]
+		},
+		{
+			"id": "bree-details-1226",
+			"name": "Bree street gateways, pier, and town landmark details",
+			"author": "modelled by the project with tools/house_lab/bree_details.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/bree_details",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/bree_details.py."
+			]
+		},
+		{
+			"id": "bree-landmarks-1226",
+			"source": "in-house (tools/house_lab/bree_landmarks.py)",
+			"license": "project",
+			"imported": "assets/house_parts/bree_landmarks",
+			"note": "Bree round-2 civic landmark props (FEAT.633)"
+		},
+		{
+			"id": "fornost-landmarks-1226",
+			"name": "Fornost landmark structures and pavement crests (F1-F5)",
+			"author": "modelled by the project with tools/house_lab/fornost_landmarks.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fornost_landmarks",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/fornost_landmarks.py for Fornost F1-F5 landmarks (3895, 3894, 3914, 17857, 17859, 104201-108503, 102579, 102588)."
+			]
+		},
+		{
+			"id": "fornost-round2-1226",
+			"source": "in-house (tools/house_lab/fornost_round2.py)",
+			"license": "project",
+			"imported": "assets/house_parts/fornost_round2",
+			"note": "Fornost round-2 street and civic landmark props (FEAT.633)"
+		},
+		{
+			"id": "havens-landmarks-1226",
+			"name": "Grey Havens (Harlond) landmark structures and interiors (H1-H3)",
+			"author": "modelled by the project with tools/house_lab/havens_landmarks.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/havens_landmarks",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight single-material vertex-coloured GLBs with TEXCOORD_0 UVs built deterministically with tools/house_lab/havens_landmarks.py for Harlond landmarks."
+			]
+		},
+		{
+			"id": "forlond-details-1226",
+			"name": "Forlond White Ship rigging, Crystal Chamber fixtures, and town landmarks",
+			"author": "modelled by the project with tools/house_lab/forlond_details.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/forlond_details",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/forlond_details.py for Forlond batches N1-N3."
+			]
+		},
+		{
+			"id": "rivendell-interiors-1226",
+			"name": "Rivendell Hall of Crystal, Hall of Swords, Domed Chamber, Bruinen ledge and pavilion fittings",
+			"author": "modelled by the project with tools/house_lab/rivendell_interiors.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/rivendell_interiors",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight vertex-coloured GLBs built from the room descriptions. The river posts use the carvings and climbing vines in 18141, 18143 and 18146."
+			]
+		},
+		{
+			"id": "rivendell-residual-c-1226",
+			"name": "Rivendell Hall of Mirrors, Blue Room, Deeds office and Ranger's Quarters",
+			"author": "modelled by the project with tools/house_lab/rivendell_residual_c.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/rivendell_residual_c",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/rivendell_residual_c.py for Rivendell residual C (batches C1-C3)."
+			]
+		},
+		{
+			"id": "ingrove-i3-i4-1226",
+			"name": "Ingrove Watchtower, Warrior Home, Traveller Hut and village cottages",
+			"author": "modelled by the project with tools/house_lab/ingrove_i3_i4.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/ingrove_i3_i4",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight joined vertex-coloured GLBs built deterministically with tools/house_lab/ingrove_i3_i4.py for Ingrove batches I3 (9550, 9564, 9555) and I4 (9553, 9554, 9557, 9567)."
+			]
+		},
+		{
+			"id": "rivendell-shelter-shrine-pet-1226",
+			"name": "Rivendell Temporary Shelter, Shrine for Yavanna and Pet Stand",
+			"author": "modelled by the project with tools/house_lab/rivendell_shelter_shrine_pet.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/rivendell_shelter_shrine_pet",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight vertex-coloured GLBs built deterministically with tools/house_lab/rivendell_shelter_shrine_pet.py for Rivendell 18155 (silk pavilion), 113486 (hollow branch shrine) and 8043 (open pet stand)."
+			]
+		},
+		{
+			"id": "leaf-crowns",
+			"name": "Indemma leaf crowns",
+			"author": "Indemma, derived from the user's Meshy tree kits",
+			"license": "Original procedural atlases. Tree geometry derives from paid Meshy outputs, user checks licence before publication.",
+			"redistribution_allowed": false,
+			"attribution_required": false,
+			"imported_formats": [
+				"res",
+				"png"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Built by tools/leaf_crowns.py and tools/build_leaf_crowns.gd from authored crown pairs.",
+				"Original source and distance levels in data/props/imported_pieces.json. Existing GLBs and bark sheets retained."
+			],
+			"imported": "assets/props/leaf-crowns",
+			"files": [
+				{
+					"path": "assets/props/leaf-crowns/Orchard_Apple_Tree_A.res",
+					"bytes": 746201,
+					"sha256": "84af255249486ab8cb97dec061141f3287d60be3f8342c502e9eb698af99970e"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Orchard_Apple_Tree_B.res",
+					"bytes": 867205,
+					"sha256": "2adf30d213582306eee66f6c644b7a4c5529f051c26ae946f416cbea44b7188e"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Orchard_Apple_Tree_C.res",
+					"bytes": 723925,
+					"sha256": "b874e64767621c12270c6e93fc4708b525c5e3cdd555b29702e1224d0a34f2aa"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Ancient_Giant.res",
+					"bytes": 1789359,
+					"sha256": "b640d2d1337fdeb9c0abe681563ac69e4c84445e9fe965bd6abb8d46fc4ed421"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Ash.res",
+					"bytes": 1109097,
+					"sha256": "dae47d34e91ccbc1b02d8e949b7ba87239251651574ce670a2a0a9ebd5416503"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Beech.res",
+					"bytes": 1375769,
+					"sha256": "66af72ca64c13121941e560955b9af13658aa7f0afca16ccc0e84c01c77ff59b"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Birch.res",
+					"bytes": 1391831,
+					"sha256": "0a97a07b95c9ad61f4a41156f18b86c877be69a295a6e520573a5719cb3e3fac"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Broad_Oak.res",
+					"bytes": 1662051,
+					"sha256": "018783572aefc55f3a011250f93012802e7eb181288f364ae0f65e86c0bf1c3c"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Elm.res",
+					"bytes": 1477045,
+					"sha256": "bb3417d3fc0fe0f9e12d1e5a5044fff146c47b0a872d13388325959743d9c44a"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Fir.res",
+					"bytes": 1318523,
+					"sha256": "446787756abf288164c9050f2c9c5e3ec3dde59fec076ffd0cb331a4f7add44c"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Holly.res",
+					"bytes": 1280645,
+					"sha256": "2c96432a82bc9a50d68e534724ef112c85d7387027b7a29e74cd0de291f746be"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Mirkwood_Oak.res",
+					"bytes": 1523347,
+					"sha256": "5269d0c23cad401387b07a540689e31dce60ceba2258f6cdb88ef63e78c609da"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Pine.res",
+					"bytes": 1457177,
+					"sha256": "7e1575725448f0e9c7a00bc3811553ee8c0a8ed5c619b4516fb8160131e2d462"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Slender_Poplar.res",
+					"bytes": 1468441,
+					"sha256": "02a80e9c058b9fc2c3c933ee521fbd694d71e18304837c3054f1f8427ae8b871"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Willow.res",
+					"bytes": 1768152,
+					"sha256": "55c5af0f1502bba58ca423978b1a5165d1431dcdac91f2fe1bfae2617e24ae8c"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Yew.res",
+					"bytes": 1244305,
+					"sha256": "4c69e042968a3c53d821d3ce7c20eaa142570e20fe82be4f95f55f082b11debd"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Young_Broadleaf.res",
+					"bytes": 958615,
+					"sha256": "6975ec2609e697705b99da18ebaf994bb4cc362f8693758fb352f28c6562472b"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Young_Fir.res",
+					"bytes": 1059381,
+					"sha256": "b80e0c7ba6316b088a4050e32337a0cde99e3bbd3b904e7d93dce1a6973e1eeb"
+				},
+				{
+					"path": "assets/props/leaf-crowns/apple.png",
+					"bytes": 671282,
+					"sha256": "5cf1ee214e134f39108652ef4adbdd1e545efa33fb48cf1be8ab79698d612dbc"
+				},
+				{
+					"path": "assets/props/leaf-crowns/broadleaf.png",
+					"bytes": 848900,
+					"sha256": "6bbcafdae8ca177a19f9d68d19d3a87ed91e0f9e021ac6f7ed49e81a649a0fdb"
+				},
+				{
+					"path": "assets/props/leaf-crowns/holly.png",
+					"bytes": 285596,
+					"sha256": "19a930edabdfb9cced44ae1d6efa98ee5c6b9242131a95f4ae60ca48c0ed62bb"
+				},
+				{
+					"path": "assets/props/leaf-crowns/light_broadleaf.png",
+					"bytes": 1006482,
+					"sha256": "918a8f66534724802590a1ca56b52482086894daf45b1537d8f74cc2a3ae0caa"
+				},
+				{
+					"path": "assets/props/leaf-crowns/needles.png",
+					"bytes": 1196720,
+					"sha256": "766dd3a6a1202dc47c9a6b71d14b0e4fa864509d906d9d04ea8cec6238572637"
+				},
+				{
+					"path": "assets/props/leaf-crowns/oak.png",
+					"bytes": 882147,
+					"sha256": "5a1450c672f0235af12ad108ee319bb3f6b3df4565f0c2b8426c06d6f2a13288"
+				},
+				{
+					"path": "assets/props/leaf-crowns/willow.png",
+					"bytes": 1040089,
+					"sha256": "aefc2ddf9bf5f2e1649be246e9cea1764832bbb1c204efa6c4907412ed6abe50"
+				}
+			]
+		},
+		{
+			"id": "blue-oak-1226",
+			"name": "Blue Room circular polished oak lining",
+			"author": "modelled by the project with tools/house_lab/blue_oak.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/rivendell_interiors",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Original deterministic curved oak boards with procedural grain texture, based on the room’s own description."
+			]
+		},
+		{
+			"id": "harlond-h2-1226",
+			"name": "Harlond H2 Sanctuary, Cirdan's Home and Spring, Seagull Inn and Reception, Starlight Square",
+			"author": "modelled by the project with tools/house_lab/harlond_h2.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/harlond_h2",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight vertex-coloured GLBs built deterministically with tools/house_lab/harlond_h2.py for Harlond 17877, 1690, 1691, 1672, 1675 and 1679. Fountain Square (17219) keeps its existing ks2_fountain_grey_stone_town owner."
+			]
+		},
+		{
+			"id": "dwarven-hall-place-art",
+			"name": "Dwarven King's Hall",
+			"author": "Indemma, generated via Tripo Studio",
+			"license": "Redistribution pending review",
+			"redistribution_allowed": false,
+			"attribution_required": true,
+			"imported_formats": [
+				"webp"
+			],
+			"added": "2026-12-27",
+			"notes": [
+				"GPT Image 2.5, version 2. Original and prompt in Indemma Knowledge readings/blue-mountains-halls-2026-12-27/pictures."
+			],
+			"imported": "assets/zones/places/rooms",
+			"files": [
+				{
+					"path": "assets/zones/places/rooms/bm-kings-hall.webp",
+					"bytes": 102050,
+					"sha256": "5896cca2db8bc1bc1ca8089a8e6fd89cb53fdc91c2db5073120922a8e7f080c4"
+				}
+			]
+		},
+		{
+			"id": "white-tower-place-art",
+			"name": "White Tower place and room illustrations",
+			"author": "Indemma (AI-generated, separate from Freyja's zone paintings)",
+			"license": "Generated for Indemma from room descriptions; user checks terms before public release.",
+			"redistribution_allowed": false,
+			"attribution_required": true,
+			"imported_formats": [
+				"webp"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Converted from mume3d-knowledge/readings/white-tower-2026-12-26/pictures/{hall,exterior}.png (prompts archived beside sources).",
+				"Wired in data/places/room_art.json (113019 / server 5857329) and data/places/places.json (approach 112849, space:stone-walled-corridor-2); non-spoiler, credited separately from Freyja."
+			],
+			"imported": "assets/zones/places/rooms",
+			"files": [
+				{
+					"path": "assets/zones/places/rooms/white-tower-main-hall.webp",
+					"bytes": 83798,
+					"sha256": "c27156a9d7c8c567ca6d3d3631c5c907e6f3fa99346513a1e567ab768ac598a6"
+				},
+				{
+					"path": "assets/zones/places/rooms/white-tower-exterior.webp",
+					"bytes": 135078,
+					"sha256": "bd2c7801a15264888397bd0f75f98d99c75f58b303a5503b6cce166107114512"
+				}
+			]
+		},
+		{
+			"id": "seven-towns-place-art",
+			"name": "Seven towns",
+			"author": "Indemma, generated via Tripo Studio",
+			"license": "Rights holder confirmed redistribution in the public game on 2026-12-28 (FEAT.633)",
+			"redistribution_allowed": true,
+			"attribution_required": true,
+			"imported_formats": [
+				"webp"
+			],
+			"added": "2026-12-27",
+			"notes": [
+				"GPT Image 2.5 via Tripo Studio. Uncropped 960 × 720 cards. Originals, prompts and selection notes in Indemma Knowledge readings/seven-towns-2026-12-27."
+			],
+			"imported": "assets/zones/places/towns",
+			"files": [
+				{
+					"path": "assets/zones/places/towns/bree.webp",
+					"bytes": 185074,
+					"sha256": "6eb2d1b46e24f6023e3150316bd6081858d791990860d80299614fe43b6c1449"
+				},
+				{
+					"path": "assets/zones/places/towns/fornost.webp",
+					"bytes": 190298,
+					"sha256": "37cdde068a3a9a67ad45b3fee33e110ac21d50cd0e4ca3205f9e9fd2532f0f45"
+				},
+				{
+					"path": "assets/zones/places/towns/tharbad.webp",
+					"bytes": 131178,
+					"sha256": "9e3e681e44cabf169fafad54f014606807a5d5e22480ed37a21b58e7ebdfe3f9"
+				},
+				{
+					"path": "assets/zones/places/towns/grey-havens.webp",
+					"bytes": 127030,
+					"sha256": "4542970eff02ee9fab96519be83cde5cc4b2afa1c8d67602d590afc0e7988f51"
+				},
+				{
+					"path": "assets/zones/places/towns/lorien.webp",
+					"bytes": 216718,
+					"sha256": "0319f85421d188db64c4cf71d9379349ad8cf69edf7866d042aedc7d71607059"
+				},
+				{
+					"path": "assets/zones/places/towns/rivendell.webp",
+					"bytes": 189672,
+					"sha256": "943d9b98abb8b95fb0ff7eeae8436aefe3203650527df9bf3bc46c31296c8c13"
+				},
+				{
+					"path": "assets/zones/places/towns/ingrove.webp",
+					"bytes": 184390,
+					"sha256": "4d1e2e93aae971d2f5bdabdfcc36c4a624c744800adf45096b16ede862bbab12"
 				}
 			]
 		}

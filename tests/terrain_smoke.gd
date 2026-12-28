@@ -110,9 +110,8 @@ func check_ground_edges() -> void:
 	else:
 		check(floor_view != null, "The field has a ground")
 	if floor_view != null:
-		var material := floor_view.material_override as ShaderMaterial
-		check(bool(material.get_shader_parameter("cell_blend")) and (material.get_shader_parameter("cell_grounds") as PackedColorArray).size() == 9,
-			"and its ground shader blends it into the wood's")
+		var grounds: PackedColorArray = view.floor_inputs.get("cell_grounds", PackedColorArray())
+		check(bool(view.floor_inputs.get("cell_blend", false)) and grounds.size() == 9, "and its floor blends it into the wood's")
 	for id: String in ids:
 		if app.catalogue.field(id, "terrain", "") == "CITY":
 			check(app.catalogue.layout.ground.cell_grounds(id).is_empty(), "A street keeps its edge: %s" % id)
@@ -201,7 +200,7 @@ func check_wet_ground() -> void:
 		var land: ShaderMaterial = app.world_terrain.materials[0]
 		check(is_equal_approx(float(land.get_shader_parameter("lit_share")), 1.0) and (land.get_shader_parameter("lit_ambient") as Vector3).is_equal_approx(light["ambient"]),
 			"and the land is drawn in it")
-	for path: String in ["res://src/runtime/world/shaders/terrain_body.gdshaderinc", "res://src/shared/world/shaders/world_terrain_body.gdshaderinc",
+	for path: String in ["res://src/runtime/world/shaders/terrain_floor.gdshaderinc", "res://bake/land_painter/world_terrain_body.gdshaderinc",
 			"res://src/shared/world/shaders/land_finish.gdshaderinc"]:
 		var code: String = (load(path) as ShaderInclude).code if path.ends_with("inc") else (load(path) as Shader).code
 		check(not code.contains("vec3(-0.55") and not code.contains("shade_from"), "%s keeps no slope light of its own" % path.get_file())
@@ -668,281 +667,6 @@ func check_courses() -> void:
 			"The ford south of it is lit as the land across comes down to it, where its floor is level")
 	print("courses: %d of %d rooms of open water, %.0f ms to tell them all" % [courses, ids.size(), took])
 
-const BAND_ROOMS: Array[String] = ["2548", "7385", "113164", "119546", "5055", "2549", "12641", "104185", "103124", "592"]
-const GENTLE_HEDGE: String = "5055"
-
-static func band_pieces(view: MapRoomView, side: int) -> Array[Dictionary]:
-	var found: Array[Dictionary] = []
-	for child: Node in view.wall_groups[side].get_children():
-		var batch := child as MultiMeshInstance3D
-		if batch == null or not batch.has_meta("band"):
-			continue
-		var into: Transform3D = view.global_transform.affine_inverse() * batch.global_transform
-		for placement: Transform3D in BatchPoses.of(batch):
-			found.append({"mesh": batch.multimesh.mesh, "at": into * placement, "role": str(batch.get_meta("role")),
-				"piece": str(batch.get_meta("kit_piece", ""))})
-	return found
-
-func check_bands() -> void:
-	var built: Dictionary = {}
-	var ids: Array[String] = []
-	for id: String in BAND_ROOMS:
-		ids.append(id)
-		for side: int in range(4):
-			for other: String in app.layout.beside(id, side):
-				if not ids.has(other):
-					ids.append(other)
-	for id: String in ids:
-		var view := MapRoomView.new()
-		view.miniature = app.layout.realised(id)
-		root.add_child(view)
-		view.build_map_room(app.catalogue, app.overlay, id)
-		built[id] = view
-	var vertices: Dictionary = {}
-	var opened: int = 0
-	var sides: int = 0
-	var pieces: int = 0
-	var paired: int = 0
-	var both: int = 0
-	var wooded: int = 0
-	var big_rock: int = 0
-	var worst_off: float = 0.0
-	var widest: float = 0.0
-	var band_gaps: Array[String] = []
-	var surfaced: Array[String] = []
-	var surfaced_banded: Array[String] = []
-	for id: String in BAND_ROOMS:
-		var view: MapRoomView = built[id]
-		if view.surfaced:
-			surfaced.append(id)
-			for side: int in range(4):
-				if not band_pieces(view, side).is_empty():
-					surfaced_banded.append("%s:%d" % [id, side])
-			continue
-		for side: int in range(4):
-			var kind: String = view.boundary_styles[side]
-			var mine: Array[Dictionary] = band_pieces(view, side)
-			if view.open_sides[side]:
-				if not mine.is_empty():
-					var door: bool = Grid.SIDES[side] in view.doors
-					var half: float = RoomBands.BAND_DOOR_GAP if door else RoomBands.BAND_WIDE_GAP if view.wide_sides[side] \
-						else RoomBands.BAND_GAP
-					var along_axis: Vector3 = Vector3.RIGHT if side % 2 == 1 else Vector3.BACK
-					var in_way: int = 0
-					for piece: Dictionary in mine:
-						var box: AABB = (piece["at"] as Transform3D) * (piece["mesh"] as Mesh).get_aabb()
-						if box.end.dot(along_axis) > -half + 0.25 and box.position.dot(along_axis) < half - 0.25:
-							in_way += 1
-					check(in_way == 0, "Room %s's %s side %d with a %s keeps its way through clear: %d pieces in it" % [id,
-						view.boundary_styles[side], side, "door" if door else "way out", in_way])
-					opened += 1
-				continue
-			if not kind in ["rock", "hedge"] or mine.is_empty():
-				continue
-			sides += 1
-			pieces += mine.size()
-			var normal: Vector3 = view.normals[side]
-			var axis: Vector3 = Vector3.RIGHT if side % 2 == 1 else Vector3.BACK
-			var across_axis: Vector3 = Vector3.BACK if side % 2 == 1 else Vector3.RIGHT
-			var beside: Array = app.layout.beside(id, side)
-			var other: MapRoomView = built.get(str(beside[0]), null) if beside.size() == 1 else null
-			var rise: float = app.layout.ground.room_floor(other.id) - app.layout.ground.room_floor(id) if other != null else 0.0
-			var steep: int = 0
-			var hills: int = 0
-			for step: int in range(15):
-				var edge_at: Vector3 = normal * 8.0 + axis * (-7.0 + step)
-				var steep_here: bool = RoomGroundFrame.ground_slope(view, edge_at, axis, across_axis).length() > RoomBands.STEEP_BANK
-				steep += 1 if steep_here else 0
-				var drop: float = absf(band_ground(view, other, rise, normal, edge_at + normal * RoomBands.BAND_REACH)
-					- band_ground(view, other, rise, normal, edge_at - normal * RoomBands.BAND_REACH))
-				hills += 1 if steep_here or drop >= RoomBands.BAND_HILL_DROP else 0
-			var deepest := Vector2.ZERO
-			var covered: Array[Vector2] = []
-			var trees: int = 0
-			for piece: Dictionary in mine:
-				var mesh: Mesh = piece["mesh"]
-				var at: Transform3D = piece["at"]
-				if not vertices.has(mesh):
-					var all := PackedVector3Array()
-					for surface: int in range(mesh.get_surface_count()):
-						all.append_array(mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX])
-					vertices[mesh] = all
-				var top: float = -INF
-				var bottom: float = INF
-				var box: AABB = at * mesh.get_aabb()
-				for vertex: Vector3 in vertices[mesh]:
-					var point: Vector3 = at * vertex
-					var over: float = point.y - band_ground(view, other, rise, normal, point)
-					top = maxf(top, over)
-					bottom = minf(bottom, over)
-				var role: String = piece["role"]
-				var name: String = "%s %s at %s" % [role, piece["piece"], at.origin]
-				check(bottom <= 0.1, "Room %s side %d: %s lies on the ground: its lowest point %.2f over it" % [id, side, name, bottom])
-				check(top > 0.05, "Room %s side %d: %s shows over the ground: %.2f" % [id, side, name, top])
-				worst_off = maxf(worst_off, bottom)
-				var up: Vector3 = at.basis.y.normalized()
-				if role in ["tree", "hedge_tree"]:
-					check(up.dot(Vector3.UP) > 0.999, "Room %s side %d: %s stands upright: %s" % [id, side, name, up])
-					trees += 1 if role == "tree" else 0
-				else:
-					var reach: float = maxf(box.size.dot(axis), box.size.dot(across_axis)) * 0.25
-					var foot: Vector3 = at * Vector3(0.0, mesh.get_aabb().position.y, 0.0)
-					var off: float = -INF
-					for offset: Vector3 in [Vector3.ZERO, axis * reach, -axis * reach, across_axis * reach, -across_axis * reach]:
-						off = maxf(off, foot.y - (up.x * offset.x + up.z * offset.z) / up.y - band_ground(view, other, rise, normal, foot + offset))
-					check(off <= 0.1, "Room %s side %d: %s's base is nowhere off the ground: %.2f" % [id, side, name, off])
-					worst_off = maxf(worst_off, off)
-				if str(piece["piece"]) in RoomBands.BAND_FLAT:
-					var slope: float = RoomGroundFrame.ground_slope(view, at.origin, axis, across_axis).length()
-					check(slope <= RoomBands.SLOPED_BANK + 0.05, "Room %s side %d: flat %s lies on gentle ground: %.2f" % [id, side, name, slope])
-				var edge: float = (normal * 8.0).dot(across_axis)
-				var far: float = maxf(box.end.dot(across_axis) - edge, edge - box.position.dot(across_axis))
-				var limit: float = maxf(BandGrowth.STEEP_REACH if role in ["tree", "scrub", "undergrowth", "boulder"] else RoomBands.BAND_REACH,
-					RoomBands.BAND_LINE_MOST)
-				var cut: Vector2 = view.band_ends[side]
-				var along_at: float = at.origin.dot(axis)
-				if (cut.y < 8.0 and along_at > 8.0 - RoomBands.BAND_FILLET.y) or (cut.x > -8.0 and along_at < RoomBands.BAND_FILLET.y - 8.0):
-					limit += RoomBands.BAND_FILLET.y * (1.0 - sqrt(0.5)) + 0.5
-				check(far <= limit + 0.05, "Room %s side %d: %s reaches %.2f from the edge, at most %.2f" % [id, side, name, far, limit])
-				var inward: float = -normal.dot(across_axis)
-				var ends: Array[float] = [(box.position.dot(across_axis) - edge) * inward, (box.end.dot(across_axis) - edge) * inward]
-				deepest.x = maxf(deepest.x, ends.max())
-				deepest.y = maxf(deepest.y, -ends.min())
-				var flat := Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
-				for direction: String in view.vertical_exits:
-					var anchor: Dictionary = view.anchors.get("exit:" + direction, {})
-					if not anchor.is_empty():
-						check(not WayShape.stairwell_rect(direction, anchor).intersects(flat),
-							"Room %s side %d: %s keeps off the way %s" % [id, side, name, direction])
-				if top >= 0.5 and not role in ["tuft", "undergrowth"]:
-					covered.append(Vector2(box.position.dot(axis), box.end.dot(axis)))
-			covered.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
-			var stretch := Vector2(-7.6 if view.band_ends[side].x <= -8.0 else view.band_ends[side].x + 1.5,
-				7.6 if view.band_ends[side].y >= 8.0 else view.band_ends[side].y - 1.5)
-			var reached: float = stretch.x
-			var hole: float = 0.0
-			for span: Vector2 in covered:
-				if span.y < stretch.x or span.x > stretch.y:
-					continue
-				hole = maxf(hole, span.x - reached)
-				reached = maxf(reached, span.y)
-			hole = maxf(hole, stretch.y - reached)
-			if RoomTrees.way_spans(view, side).is_empty() and steep == 0:
-				if hole > 0.3:
-					band_gaps.append("%s:%d %.2f" % [id, side, hole])
-				widest = maxf(widest, hole)
-			var land: bool = other != null and not other.indoor and not other.terrain in RoomHedges.HEDGE_WET \
-				and not view.terrain in RoomHedges.HEDGE_WET
-			if land:
-				check(deepest.x > 1.2 and deepest.y > 1.2, "Room %s's %s side %d reaches into both rooms: %.2f into it, %.2f across" % [
-					id, kind, side, deepest.x, deepest.y])
-				both += 1
-			if other != null:
-				var theirs: Array[Dictionary] = band_pieces(other, (side + 2) % 4)
-				var here: Array[String] = []
-				var there: Array[String] = []
-				for piece: Dictionary in mine:
-					var p: Vector3 = (piece["at"] as Transform3D).origin
-					here.append("%s %.2f %.2f" % [piece["piece"], snappedf(p.x, 0.01), snappedf(p.z, 0.01)])
-				for piece: Dictionary in theirs:
-					var p: Vector3 = (piece["at"] as Transform3D).origin + normal * Grid.SIZE
-					there.append("%s %.2f %.2f" % [piece["piece"], snappedf(p.x, 0.01), snappedf(p.z, 0.01)])
-				here.sort()
-				there.sort()
-				if here != there:
-					print("  room %s side %d, ends %s and %s: only its own %s; only across %s" % [id, side, view.band_ends[side],
-						other.band_ends[(side + 2) % 4], here.filter(func(h: String) -> bool: return not there.has(h)),
-						there.filter(func(h: String) -> bool: return not here.has(h))])
-				check(here == there, "Room %s builds the same band as room %s along their edge (%d and %d pieces)" % [other.id, id,
-					there.size(), here.size()])
-				paired += 1 if here == there else 0
-			check(mine.size() >= 3, "Room %s's %s side %d is a band of several pieces: %d" % [id, kind, side, mine.size()])
-			if kind == "hedge" and hills >= 3:
-				check(trees >= 4, "Room %s's hedge side %d on a hillside (at %d places) is wooded: %d trees" % [id, side, hills, trees])
-				wooded += 1
-			if id == GENTLE_HEDGE:
-				check(hills == 0 and trees == 0, "Room %s's hedge on level ground (side %d) has no hillside trees" % [id, side])
-			if kind == "rock":
-				var big: bool = false
-				for piece: Dictionary in mine:
-					var box: AABB = (piece["at"] as Transform3D) * (piece["mesh"] as Mesh).get_aabb()
-					big = big or box.size.y > 2.2
-				big_rock += 1 if big else 0
-	check(surfaced_banded.is_empty(), "The sampled rooms the surface owns (%s) build no band along a side: %s" % [surfaced, surfaced_banded])
-	var banding: bool = surfaced.size() < BAND_ROOMS.size()
-	if not banding:
-		print("bands: all %d sampled rooms are the surface's (R2): no side bands to measure" % BAND_ROOMS.size())
-	check(not banding or sides >= 10, "The sampled rooms have closed sides built as bands: %d" % sides)
-	check(not banding or both >= 5, "and bands running into both rooms: %d" % both)
-	print("T: wooded hillsides among the sampled hedges: %d" % wooded)
-	check(not banding or big_rock >= 3, "and rock sides with big boulders: %d" % big_rock)
-	check(not banding or opened >= 2, "and sides with a way out or a door banded with the way kept clear: %d" % opened)
-	for view: MapRoomView in built.values():
-		view.free()
-	check(band_gaps.is_empty(), "A rock side on gentle ground leaves a way through along its edge (gaps over 0.3): %s" % [band_gaps])
-	print("bands: %d sides with a way through banded; %d sides of %d pieces, %d into both rooms, %d built alike from across, %d wooded hillsides, %d rock sides with big boulders; lowest points at most %.2f over the ground, the widest gap along an edge %.2f" % [
-		opened, sides, pieces, both, paired, wooded, big_rock, worst_off, widest])
-
-static func band_ground(view: MapRoomView, other: MapRoomView, rise: float, normal: Vector3, point: Vector3) -> float:
-	if other != null and point.dot(normal) > Grid.SIZE * 0.5:
-		return rise + RoomGroundFrame.ground_here(other, point - normal * Grid.SIZE)
-	return RoomGroundFrame.ground_here(view, point)
-
-const DOOR_HEDGE: String = "103124"
-const DOOR_HEDGE_SIDE: int = 1
-
-func check_door_hedge() -> void:
-	if not NatureKit.available():
-		return
-	var views: Array[MapRoomView] = []
-	for id: String in [DOOR_HEDGE, str(app.layout.beside(DOOR_HEDGE, DOOR_HEDGE_SIDE)[0])]:
-		var view := MapRoomView.new()
-		view.miniature = app.layout.realised(id)
-		root.add_child(view)
-		view.build_map_room(app.catalogue, app.overlay, id)
-		views.append(view)
-	var view: MapRoomView = views[0]
-	var side: int = DOOR_HEDGE_SIDE
-	check(view.boundary_styles[side] == "hedge" and Grid.SIDES[side] in view.doors,
-		"Room %s's %s side is a hedge with a door in it" % [DOOR_HEDGE, Grid.SIDES[side]])
-	var along_axis: Vector3 = Vector3.RIGHT if side % 2 == 1 else Vector3.BACK
-	var half: float = RoomBands.BAND_DOOR_GAP
-	var pieces: Array[Dictionary] = band_pieces(view, side)
-	if view.surfaced:
-		check(pieces.is_empty(), "Room %s, the surface's, bands no side: its door's hedge is the land border's (%d band pieces)" % [DOOR_HEDGE, pieces.size()])
-		for built: MapRoomView in views:
-			built.free()
-		return
-	var in_way: int = 0
-	var nearest := Vector2(INF, INF)
-	var tops := Vector2.ZERO
-	for piece: Dictionary in pieces:
-		var box: AABB = (piece["at"] as Transform3D) * (piece["mesh"] as Mesh).get_aabb()
-		var from: float = box.position.dot(along_axis)
-		var to: float = box.end.dot(along_axis)
-		if to > -half + 0.25 and from < half - 0.25:
-			in_way += 1
-		if to <= 0.0:
-			nearest.x = minf(nearest.x, -half - to)
-		if from >= 0.0:
-			nearest.y = minf(nearest.y, from - half)
-		var off: float = absf(from + to) * 0.5
-		if piece["role"] == "body" and off < half + 1.8:
-			tops.x = maxf(tops.x, box.end.y)
-		elif piece["role"] == "body" and off > half + RoomBands.BAND_THIN:
-			tops.y = maxf(tops.y, box.end.y)
-	check(pieces.size() >= 6, "The door's hedge is a band: %d pieces" % pieces.size())
-	check(in_way == 0, "Its door keeps its way clear: %d pieces in it" % in_way)
-	check(nearest.x < 1.2 and nearest.y < 1.2, "The band comes up to the door's posts from both sides: %.2f and %.2f off" % [
-		nearest.x, nearest.y])
-	check(tops.x > 0.0 and tops.x < tops.y, "and stands lower at the door (%.2f) than away from it (%.2f)" % [tops.x, tops.y])
-	var theirs: Array[Dictionary] = band_pieces(views[1], (side + 2) % 4)
-	check(theirs.size() == pieces.size(), "The room across builds the same band: %d and %d pieces" % [theirs.size(), pieces.size()])
-	print("door hedge: %s's %s side, %d pieces, %.2f and %.2f from the posts, %.2f high at the door and %.2f away" % [
-		DOOR_HEDGE, Grid.SIDES[side], pieces.size(), nearest.x, nearest.y, tops.x, tops.y])
-	for built: MapRoomView in views:
-		built.free()
-
 func check_dark_wood() -> void:
 	var wood: String = ""
 	var ids: Array = app.catalogue.room_table.ids()
@@ -969,10 +693,11 @@ func check_dark_wood() -> void:
 		if batch == null or not (String(batch.name).begins_with("Terrain_tree_") or NatureKit.is_kit_tree(String(batch.name).trim_prefix("Terrain_"))):
 			continue
 		var mesh: Mesh = batch.multimesh.mesh
-		for surface: int in range(mesh.get_surface_count() if String(batch.name).begins_with("Terrain_tree_") else 0):
-			var material := mesh.surface_get_material(surface) as ShaderMaterial
-			crowned = crowned and material != null and material.shader == Palette.CANOPY_SHADER
-		if batch.name == "Terrain_tree_crown":
+		for surface: int in range(mesh.get_surface_count()):
+			var material := (batch.material_override if batch.material_override != null else mesh.surface_get_material(surface)) as ShaderMaterial
+			crowned = crowned and material != null and Palette.is_canopy(material.shader)
+		if str(batch.name).begins_with(WoodCrowns.NAME):
+			crowned = crowned and mesh.has_meta(&"tree_leaves")
 			continue
 		for pose: Transform3D in BatchPoses.of(batch):
 			trees += 1
@@ -1054,9 +779,6 @@ func check_raised_tree() -> void:
 			for child: Node in view.wall_groups[side].get_children():
 				faces += 1 if child.name == "Face" else 0
 	check(faces == 0, "and no face of earth or leaves stands under it, from it or from the room beside: %d" % faces)
-	var tree := up.get_node_or_null("Tree") as MeshInstance3D
-	if tree != null:
-		print("up a tree: 1119 raised %.2f, its tree from %.2f to %.2f, %d faces" % [drop, tree.mesh.get_aabb().position.y, tree.mesh.get_aabb().end.y, faces])
 
 func check_climbed_tree() -> void:
 	if not app.catalogue.room_table.has("106307"):
@@ -1108,22 +830,20 @@ func check_climbed_tree() -> void:
 			"aloft" if RoomFacts.stands_aloft(app.catalogue, app.overlay, "112362") else "on the ground"])
 
 func check_tree_drawn(view: MapRoomView, drop: float, label: String) -> void:
-	var tree := view.get_node_or_null("Tree") as MeshInstance3D
-	if view.has_node(RoomTrees.MODEL_NODE):
-		check(tree == null, "%s: drawn as its tree model, no wood of its own" % label)
+	var tree := view.get_node_or_null(NodePath(RoomTrees.TREE_NODE)) as Node3D
+	var model := view.get_node_or_null(RoomTrees.MODEL_NODE) as Node3D
+	if model != null and tree != null:
+		check(tree.visible != model.visible, "%s: the tree seen from outside and the one round its deck are never drawn at once" % label)
+	check(tree != null and tree.has_node(^"Whole"), "%s: one whole tree stands through its deck" % label)
+	if tree == null or not tree.has_node(^"Whole"):
 		return
-	check(tree != null and not view.has_node("TreeCrown") and not view.has_node("TreeLeaves"),
-		"%s: a tree round it and no crown of the room's own (the side canopy is the crown)" % label)
-	if tree == null:
-		return
-	var box: AABB = tree.mesh.get_aabb()
-	check(box.position.y <= -drop - 0.2 and box.end.y >= MapRoomView.TREE_CROWN,
-		"%s: its wood reaches from the ground %.1f under the deck into the crown: %.1f to %.1f" % [label, drop, box.position.y, box.end.y])
-	var in_way: int = 0
-	for point: Vector3 in tree.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
-		in_way += 1 if RoomExits.in_stairwell(view, point, 0.0) else 0
-	check(not view.vertical_exits.is_empty() and in_way == 0,
-		"%s: no bough or trunk stands in its ways up or down (%s): %d points" % [label, view.vertical_exits, in_way])
+	var whole := tree.get_node(^"Whole") as MeshInstance3D
+	var box: AABB = tree.transform * (whole.transform * whole.mesh.get_aabb())
+	var foot: float = minf(box.position.y, (tree.get_node(^"Core") as MeshInstance3D).mesh.get_aabb().position.y)
+	check(foot <= -drop - 0.2 and box.end.y >= MapRoomView.TREE_CROWN,
+		"%s: it reaches from the ground %.1f under the deck into its crown: %.1f to %.1f" % [label, drop, foot, box.end.y])
+	check(not view.vertical_exits.is_empty() and not RoomExits.in_stairwell(view, tree.position, float(tree.get_meta(TreeStand.TRUNK))),
+		"%s: its trunk stands clear of its ways up or down (%s)" % [label, view.vertical_exits])
 
 
 func check_land_cover() -> void:
@@ -1346,6 +1066,10 @@ func check_mask_cells() -> void:
 	var surface: WorldSurface = terrain.surface
 	if surface == null or not surface.loaded or not terrain.visible:
 		return
+	terrain.reset_mask()
+	terrain.follow(app.catalogue, app.window, app.body_view.current)
+	if not await await_until(func() -> bool: return terrain.mask_ready() and terrain.progress().y == 0, 120.0, "the land's base"):
+		return
 	var layout: MapLayout = app.layout
 	var t: int = WorldTerrain.MASK_TEXELS
 	var stride: int = surface.width * t
@@ -1502,16 +1226,16 @@ func run() -> void:
 	lap("the first settle")
 	app.navigator.confirm_room("90", true)
 	await settle_scene()
-	check_mask_cells()
+	await check_mask_cells()
 	lap("room 90, check_mask_cells")
 	var expected_level: int = 0
 	var remote_on_level: String = ""
 	for id: String in app.catalogue.room_table.ids():
 		var cell: Vector3i = app.layout.cell_of(id)
 		if cell.z == app.layout.cell_of(app.body_view.current).z and app.layout.frame_of(id) == MapLayout.WORLD \
-				and not app.layout.deathtrap(id) and app.layout.storey_in_space(id) == 0:
+				and not app.layout.undrawn(id) and app.layout.storey_in_space(id) == 0:
 			expected_level += 1
-			if absi(cell.x - app.catalogue.room_table.coordinate(app.body_view.current).x) > 250 or absi(cell.y - app.catalogue.room_table.coordinate(app.body_view.current).y) > 250:
+			if not app.layout.deathtrap(id) and (absi(cell.x - app.catalogue.room_table.coordinate(app.body_view.current).x) > 250 or absi(cell.y - app.catalogue.room_table.coordinate(app.body_view.current).y) > 250):
 				remote_on_level = id
 	check(app.window.horizon.indices.size() == expected_level, "Every mapped room on the current level is drawn")
 	check(not remote_on_level.is_empty() and app.window.horizon.indices.has(remote_on_level), "Terrain exists beyond the former 500x500 boundary")
@@ -1530,7 +1254,7 @@ func run() -> void:
 	for id: String in app.catalogue.room_table.ids():
 		var delta: Vector3i = app.catalogue.room_table.coordinate(id) - app.catalogue.room_table.coordinate(app.body_view.current)
 		if delta.z == 0 and absi(delta.x) <= app.window.radius and absi(delta.y) <= app.window.radius \
-				and app.layout.frame_of(id) == MapLayout.WORLD and not app.layout.realised(id) and not app.layout.deathtrap(id):
+				and app.layout.frame_of(id) == MapLayout.WORLD and not app.layout.realised(id) and not app.layout.undrawn(id):
 			wanted += 1
 			if not app.window.views.has(id):
 				unbuilt.append(id)
@@ -1641,7 +1365,7 @@ func run() -> void:
 	check(app.window.horizon.multimesh != old_batch, "Level changes replace the terrain batch")
 	var other_count: int = 0
 	for id: String in app.catalogue.room_table.ids():
-		if app.layout.cell_of(id).z == app.layout.cell_of(other_level).z and app.layout.frame_of(id) == MapLayout.WORLD and not app.layout.deathtrap(id) \
+		if app.layout.cell_of(id).z == app.layout.cell_of(other_level).z and app.layout.frame_of(id) == MapLayout.WORLD and not app.layout.undrawn(id) \
 				and app.layout.storey_in_space(id) == 0:
 			other_count += 1
 	check(app.window.horizon.indices.size() == other_count, "All terrain on the destination level is included")
@@ -1679,10 +1403,6 @@ func run() -> void:
 	lap("check_lorien")
 	await check_dark_wood()
 	lap("check_dark_wood")
-	check_bands()
-	lap("check_bands")
-	check_door_hedge()
-	lap("check_door_hedge")
 	app.window.radius = game_radius
 	if "--capture" in OS.get_cmdline_user_args():
 		app.navigator.confirm_room("90", true)

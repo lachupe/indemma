@@ -41,6 +41,17 @@ class WayKinds(unittest.TestCase):
         self.assertEqual((got["kind"], got["side_room"], got["material"]), ("stairs", "2", "stone"))
         self.assertIn("the room above", got["evidence"])
 
+    def test_what_is_seen_far_away_never_names_the_way(self):
+        text = "In the distance to the west, the White Downs rise up to meet the horizon."
+        got = kinds.way_of(world(pair("A Tunnel", "A Village", "TUNNEL", "CITY", high_text=text, up=way("2", ("EXIT", "DOOR")),
+                                      down=way("1", ("EXIT", "DOOR")))), "2", "down")
+        self.assertEqual((got["kind"], got["origin"]), ("trapdoor", "door"))
+
+    def test_words_of_the_way_count_beside_a_view(self):
+        text = "A path leads down to the ford, while hills rise up in the distance."
+        got = kinds.way_of(world(pair("A Ford", "A Bank", "FIELD", "FIELD", high_text=text)), "2", "down")
+        self.assertEqual((got["kind"], got["origin"]), ("slope", "words"))
+
     def test_a_sentence_of_the_other_way_loses(self):
         text = "A rope ladder leads down into darkness. Stone stairs lead up."
         w = world(pair("A Hall", "A Gallery", "INDOORS", "INDOORS", low_text=text))
@@ -83,6 +94,28 @@ class WayKinds(unittest.TestCase):
                            ("A ladder-like web.", "ladder"), ("The cliff-like walls echo.", "climb")):
             got = kinds.way_of(world(pair("A Road", "A Bank", high_text=text)), "2", "down")
             self.assertEqual((got["kind"], got["origin"]), (kind, "words"), text)
+
+    def test_several_cracks_are_a_surface_and_one_is_a_way(self):
+        for text, want in (("Water seeps in through cracks in the walls.", "slope"), ("Countless crevices run through the rock.", "slope"),
+                           ("There is a narrow crack in the rock.", "hole"), ("One of the cracks broadens into a tunnel above.", "hole")):
+            self.assertEqual(kinds.way_of(world(pair("A Cave", "A Shelf", low_text=text)), "1", "up")["kind"], want, text)
+
+    def test_a_door_or_flag_goes_before_words_that_only_speak_of_a_level_side(self):
+        steep = "The western side is a sheer cliff."
+        def got(text, flags=("EXIT",), door_name="", west=True):
+            rooms = pair("A Bowl", "A Rim", low_text=text, up=way("2", flags, door_name), down=way("1", flags, door_name))
+            if west:
+                rooms["1"]["exits"]["west"] = way("3")
+                rooms["3"] = room("A Bank", "FIELD", {"east": way("1")})
+            found = kinds.way_of(world(rooms), "1", "up")
+            return found["kind"], found["origin"]
+        self.assertEqual(got(steep, ("EXIT", "DOOR"), "bushes"), ("hole", "door"))
+        self.assertEqual(got(steep, ("EXIT", "CLIMB"))[1], "flag")
+        self.assertEqual(got(steep + " A hole in the rock.", ("EXIT", "DOOR"), "bushes"), ("climb", "words"))
+        self.assertEqual(got(steep), ("climb", "words"))
+        self.assertEqual(got(steep, ("EXIT", "DOOR"), "bushes", west=False), ("climb", "words"))
+        self.assertEqual(got("The western side is a sheer cliff going up.", ("EXIT", "DOOR"), "bushes"), ("climb", "words"))
+        self.assertEqual(got("A ladder stands by the western wall.", ("EXIT", "DOOR"), "bushes"), ("ladder", "words"))
 
     def test_a_named_door_decides_without_words(self):
         w = world(pair("A Room", "An Attic", "INDOORS", "INDOORS", up=way("2", ("EXIT", "DOOR"), "trapdoor")))

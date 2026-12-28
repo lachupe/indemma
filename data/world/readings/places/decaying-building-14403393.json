@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "decaying-building-14403393",
  "space": "space:decaying-building",
- "bundle_hash": "38bf9b62f9e5",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A long-abandoned stone building at the end of the road by the Glanduin, entered from the east through a doorless arch, its wooden parts rotted away. A broken dark-wood staircase on its west side is climbed to the top of the crumbling tower above it, about twenty feet high, an open lookout over the river, the lake to the east and the swamp to the west.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "You have entered a decaying building."
+   "quote": "You have entered a decaying building.",
+   "text_hash": "4e88ce424bcb"
   },
   {
    "key": "mume:3531715",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "no big obstacles around to obstruct the view"
+   "quote": "no big obstacles around to obstruct the view",
+   "text_hash": "9d8f2429cb26"
   }
  ],
  "ways": [

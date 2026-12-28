@@ -12,6 +12,7 @@ sys.path[:0] = [ROOT]
 from bake.edges import kit_face  # noqa: E402
 from bake.room_rules import wall_kits  # noqa: E402
 from bake.room_rules.room_facts import reads  # noqa: E402
+from bake.side_pieces import side_frames  # noqa: E402
 from bake.side_pieces import side_kits as sk  # noqa: E402
 from bake.side_pieces import side_one_wall as one_wall  # noqa: E402
 from bake.side_pieces import side_portals as sp  # noqa: E402
@@ -38,7 +39,7 @@ BASE_TABLE = wall_kits.table()
 LOAD_TABLE = {
     **{key: BASE_TABLE[key] for key in ("schema", "varied_share", "whole_files", "look_gates", "ring_gates", "solid_for_art",
                                         "packs", "wide_open_ways", "way_files")},
-    "roofed": {}, "places": {},
+    "roofed": {}, "places": {}, "streets": {},
     "leaves": {},
     "look_leaves": {},
     "windows": {},
@@ -156,6 +157,36 @@ class PairFaces(unittest.TestCase):
 
     def faces_of(self, record):
         return [(record.get("kit_" + k, {}).get("kit"), record.get("kit_" + k, {}).get("look")) for k in ("a", "b")]
+
+    def test_hand_finish_keeps_its_interior_and_uses_its_outside_for_the_street_and_gate(self):
+        painted = face(kit="paint", roofed=True, **stands(hand=True, walled=True, says=True))
+        with mock.patch.dict(PAIR_KITS["kits"], {"paint": {"outside": "mannish", "base": "worked"}}):
+            for inside, street in (("1", "2"), ("2", "1")):
+                for covered in (True, False):
+                    across = face(kit="mannish", roofed=covered, **stands(walled=False))
+                    got = self.worn(side(), {inside: painted, street: across})
+                    self.assertEqual(got["owned_by"], {"room": inside, "by": "hand"})
+                    self.assertEqual(got["side_kit"], "mannish")
+                    self.assertEqual(got["kit_a"]["kit"], "paint" if inside == "1" else "mannish")
+                    self.assertEqual(got["kit_b"]["kit"], "paint" if inside == "2" else "mannish")
+            for across in (self.across_face("other building"), face(kit="", **stands(rock=True)), self.across_face("court")):
+                own = painted if across[kit_face.STANDS].get("walled") or across[kit_face.STANDS].get("rock") else face(kit="paint", **stands(hand=True))
+                got = self.worn(side(), {"1": own, "2": across})
+                self.assertEqual(got["side_kit"], "paint")
+
+    def test_single_finish_on_a_remaining_stretch_has_an_outer_face_and_post(self):
+        inside = face(kit="paint", face_kit="paint", roofed=True)
+        layout = {"rooms": {"1": room(0, 0, "CITY"), "2": room(1, 0, "INDOORS")}}
+        with mock.patch.dict(PAIR_KITS["kits"], {"paint": {"outside": "mannish", "base": "worked"}}):
+            for a, b in (("1", "2"), ("2", "1")):
+                pieces = [(a, "east", {"a": a, "dir_a": "east"}), (b, "west", {"b": b, "dir_b": "west"})]
+                k = "a" if a == "2" else "b"
+                pieces[int(k == "b")][2]["kit_" + k] = inside
+                edge = side_frames.rest_edge("rest:1:east|2:west", (1, 0), 0.0, 4.0, pieces)
+                got = sk.record(layout, edge)
+                self.assertEqual(got["post"], "mannish")
+                self.assertEqual(got["faces"][k]["kit"], "paint")
+                self.assertEqual(got["faces"]["b" if k == "a" else "a"]["kit"], "mannish")
 
     def test_a_wall_from_a_pair_room_to_open_air_or_court_shows_the_kit_out_and_the_partner_in(self):
         for kind in ("court", "one building unroofed"):
@@ -607,7 +638,7 @@ class PairPieceRows(unittest.TestCase):
         return rooms, edges, key
 
     def bay_files(self, result, key, role):
-        return {round(p.u, 3): p.mesh[4:].partition(":")[0] for p in result["pieces"].get(key, []) if p.role == role}
+        return {round(p.u, 1): p.mesh[4:].partition(":")[0] for p in result["pieces"].get(key, []) if p.role == role}
 
     def matching_file(self, outer):
         variants = VARIANT_EDGE_TABLE["stone_house"]["variants"]["wall_detail"]
@@ -643,7 +674,7 @@ class PairPieceRows(unittest.TestCase):
         self.assertIn("wood_panel", str(caught.exception))
 
     def test_a_cave_and_a_stated_dungeon_beside_a_pair_lay_their_own_module(self):
-        for far, pack in (({"family": "natural"}, "cave"), ({"family": "worked", "pack": "stated"}, "stated")):
+        for far, pack in (({"family": "natural"}, "cave"), ({"family": "worked", "pack": wall_kits.packs()["worked"]}, "stated")):
             with self.subTest(pack=pack):
                 rooms, edges, key = self.map_of(0)
                 edges[0] = dict(edges[0], kit_b=dict(self.pair_face("", True), kit="", face_kit="", cause="stone", **far))

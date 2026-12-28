@@ -52,16 +52,26 @@ def fits(plan, world):
     return "" if plan["world"] in (world, "either") else "the plan %s is for %s, this session plays on %s" % (plan["name"], plan["world"], world)
 
 
-def run(plan, ask):
+def shot_name(index, step):
+    slug = re.sub(r"[^a-z0-9]+", "-", step.lower()).strip("-") or "step"
+    return ("%02d-%s" % (index, slug))[:60].rstrip("-")
+
+
+def run(plan, ask, pictures=False):
     results = []
     ask("mark " + "began %s | %s" % (plan["name"], plan["asks"]))
-    for one in plan["steps"]:
+    for index, one in enumerate(plan["steps"], 1):
         why, answer = "", {}
         for command in one["commands"]:
             answer = ask(command)
             if not answer["ok"]:
                 why = "`%s`: %s" % (command, answer["error"])
                 break
+        if not why and pictures and not any(command.split(None, 1)[0] == "shot" for command in one["commands"]):
+            command = "shot " + shot_name(index, one["step"])
+            answer = ask(command)
+            if not answer["ok"]:
+                why = "`%s`: %s" % (command, answer["error"])
         results.append((one["step"], not why, why))
         ask("mark %s %s | %s%s" % ("failed" if why else "ok", plan["name"], one["step"], ": " + why if why else ""))
         if why and (plan["failure"] == "stops" or len(results) == 1):

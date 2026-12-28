@@ -36,6 +36,7 @@ import time
 import numpy as np
 
 from bake.planes import abrupt_face, canyon_planes
+from bake.planes.channel_meander import bend_share, closing_pairs, meander_points, shore_level, specks
 from bake.sockets import waterway
 from bake.surface import surface_window
 from bake.surface import surface_plates
@@ -556,15 +557,15 @@ def dist_points(mask, most):
 
 def opening_sides(C):
     """{(room, side letter): entrance} of the ways whose land door_openings() holds at their room's floor: a portal's door that may stand
-    in a face (DOOR_ICONS) and every building's front (building_fronts.PIECES) of a portal or a legend's home (FRONT_DISPLAYS), laid or
+    in a face (DOOR_ICONS) and every building's front (front_rules.PIECES) of a portal or a legend's home (FRONT_DISPLAYS), laid or
     moved or unlaid alike (the seat comes after the land: bake/planes/building_fronts.py reads the land this opening leaves)."""
-    from bake.planes import building_fronts as bf
+    from bake.planes import front_rules
     out = {}
     for e in getattr(C, "entrances", None) or []:
         letter = {"north": "n", "east": "e", "south": "s", "west": "w"}.get(e.get("side"))
         if letter is None or e.get("display") not in FRONT_DISPLAYS or (str(e["room"]), letter) in (getattr(C, "gem_sides", None) or ()):
             continue
-        if (e.get("display") == "portal" and e.get("icon") in DOOR_ICONS) or e.get("icon") in bf.PIECES:
+        if (e.get("display") == "portal" and e.get("icon") in DOOR_ICONS) or e.get("icon") in front_rules.PIECES:
             out.setdefault((str(e["room"]), letter), e)
     return out
 
@@ -587,14 +588,14 @@ def door_openings(C, rooms, planes, pv, reg_set, ex_c, ny_c, owner, land_before,
     t = np.full(ex_c.shape, np.inf)
     recs = []
     from bake.edges.door_sites import approach, level_of, out_reach
-    from bake.planes import building_fronts as bf
+    from bake.planes import building_fronts as bf, front_rules
     for (rid, letter), e in sorted(opening_sides(C).items()):
         if rid not in rooms or rid not in planes or any(len(c) > 2 and int(c[2]) != 0 for c in e.get("cells") or []):
             continue
-        front = e.get("icon") in bf.PIECES
+        front = e.get("icon") in front_rules.PIECES
         if front and rid in decked:
             continue
-        half = max(DOOR_OPEN_HALF, bf.SIZES[e["icon"]][0] / 2.0 + bf.SIDE_PAD) if front else DOOR_OPEN_HALF
+        half = max(DOOR_OPEN_HALF, front_rules.SIZES[e["icon"]][0] / 2.0 + bf.SIDE_PAD) if front else DOOR_OPEN_HALF
         r = rooms[rid]
         dx, dy = surface_cuts.door_point(C, r, letter)
         ex, ny = surface_cuts.SIDE_VEC[letter]
@@ -608,7 +609,7 @@ def door_openings(C, rooms, planes, pv, reg_set, ex_c, ny_c, owner, land_before,
         deep = min(max(DOOR_OPEN_OUT, ((mid - side_at) * (ex or ny) * 16.0) if mid is not None else 0.0), 16.0) if cells \
             else out_reach(cells, DOOR_OPEN_FADE)[0]
         if front:
-            deep = min(max(deep, bf.SIZES[e["icon"]][1] + bf.BACK_PAD), 16.0)
+            deep = min(max(deep, front_rules.SIZES[e["icon"]][1] + bf.BACK_PAD), 16.0)
         spread = covered(cells, ex_c, ny_c) if e.get("ground_room") else np.zeros(ex_c.shape)
         reach = (spread > 0) | (np.abs(along) <= half + DOOR_OPEN_FADE) & (out >= -DOOR_OPEN_IN - DOOR_OPEN_FADE) & (out <= deep + DOOR_OPEN_FADE)
         if not reach.any():
@@ -716,14 +717,14 @@ def bend_sides(segs, seg_at, best_d, half, i0, j0):
     return outer, inner
 
 
-def channel_half(half, bank, j0, i0):
+def channel_half(half, bank, j0, i0, least=0.0):
     """The channels' half widths (units, an array over the window whose first point is row j0, column i0 of the world's grid) wandering by
-    the world's points (CHANNEL_WANDER_*), a canyon's (bank rise 2 and more) as they are."""
+    the world's points (CHANNEL_WANDER_*), a canyon's (bank rise 2 and more) as they are, none under `least`."""
     from bake.shared.noise import value_noise
     H, W = half.shape
     Y, X = np.mgrid[j0:j0 + H, i0:i0 + W].astype(np.float64)
     wob = CHANNEL_WANDER_LEAST + CHANNEL_WANDER * value_noise(X / CHANNEL_WANDER_SCALE + 11.3, Y / CHANNEL_WANDER_SCALE + 57.1)
-    return np.where(bank >= 2.0, half, half * wob)
+    return np.maximum(np.where(bank >= 2.0, half, half * wob), least)
 
 
 def course_levels(pts, win, runs_today, levels_today, fine_today, water_near, ceiling):
@@ -830,7 +831,7 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
         ch = (half_w, COURSE_DEPTH, 3.0 if rv.get("canyon") else 0.6)
         for k in range(len(pts) - 1):
             segs.append(((pts[k][0], pts[k][1]), (pts[k + 1][0], pts[k + 1][1]), vals[k], vals[k + 1], 0.0, 0.0, ch, (rv["id"], k)))
-    reach_u = CHANNEL_REACH
+    share = bend_share((H, W), segs, keep_off[0], is_bridge, j0, i0)
     best_d = np.full((H, W), np.inf)
     lev = np.full((H, W), np.nan)
     half = np.zeros((H, W))
@@ -841,12 +842,12 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
     for n_seg, (p0, p1, l0, l1, f0, f1, ch, _) in enumerate(segs):
         a = np.array(p0) - np.array([i0, j0])
         b = np.array(p1) - np.array([i0, j0])
-        rpt = int(reach_u / UNIT) + 2
+        rpt = int(CHANNEL_REACH / UNIT) + 2
         xa, xb = max(int(min(a[0], b[0])) - rpt, 0), min(int(max(a[0], b[0])) + rpt + 2, W)
         ya, yb = max(int(min(a[1], b[1])) - rpt, 0), min(int(max(a[1], b[1])) + rpt + 2, H)
         if xa >= xb or ya >= yb:
             continue
-        Y, X = np.mgrid[ya:yb, xa:xb]
+        X, Y = meander_points(xa, xb, ya, yb, j0, i0, segs[n_seg], lvl, share)
         ab = b - a
         L2 = float((ab ** 2).sum())
         s = np.clip(((X - a[0]) * ab[0] + (Y - a[1]) * ab[1]) / max(L2, 1e-9), 0, 1)
@@ -873,13 +874,13 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
         mid = np.isfinite(best_d) & (best_d <= RIVER_THROUGH)
         land_held = land_held | (keep_off[0] & ~water_owner & ~mid)
     has = np.isfinite(best_d)
-    half = channel_half(half, bank, j0, i0)
+    course_seg = np.array([not (sg[7][0] in lvl) for sg in segs] + [False])
+    on_course = course_seg[np.where(seg_at >= 0, seg_at, len(segs))]
+    half = channel_half(half, bank, j0, i0, np.where(has & ~on_course, water_verdict.CHANNEL_HALF, 0.0))
     tube = has & (best_d <= half)
     prof = lev - water_verdict.SHEET_BED - (depth - water_verdict.SHEET_BED) * (1.0 - (best_d / np.maximum(half, 1e-9)) ** 2)
     out = h.copy()
     carve = tube & ~land_held
-    course_seg = np.array([not (sg[7][0] in lvl) for sg in segs] + [False])
-    on_course = course_seg[np.where(seg_at >= 0, seg_at, len(segs))]
     out = np.where(carve & on_course, prof, np.where(carve, np.minimum(out, prof), out))
     wl_room = np.full((H, W), np.nan)
     disc_of = np.full((H, W), -1, np.int64)
@@ -933,33 +934,29 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
     lowbank = zone & ~fill & (best_d > half + fill_reach) & (out < lev + LEVEE)
     out = np.where(lowbank, lev + LEVEE, out)
     closed = 0
-    for _ in range(6):
+    for turn in range(6):
         add = np.zeros((H, W), bool)
-        for dy, dx in ((0, 1), (1, 0), (1, 1), (1, -1)):
+        for dy, dx, own in closing_pairs(segs, seg_at, lvl, turn > 0, share):
             wl_ = np.zeros((H, W), bool)
             wr_ = np.zeros((H, W), bool)
             for k in range(1, CLOSE_REACH + 1):
                 wl_ |= shift(wet, dy * k, dx * k)
                 wr_ |= shift(wet, -dy * k, -dx * k)
-            add |= wl_ & wr_
+            add |= wl_ & wr_ & ~own
         add &= ~wet & ~land_held
         if not add.any():
             break
-        lv = np.full((H, W), np.inf)
-        lv_hi = np.full((H, W), -np.inf)
-        lvw = np.where(wet, lev, np.inf)
-        lvw_hi = np.where(wet, lev, -np.inf)
-        for dy in range(-CLOSE_REACH, CLOSE_REACH + 1):
-            for dx in range(-CLOSE_REACH, CLOSE_REACH + 1):
-                lv = np.minimum(lv, shift(lvw, dy, dx, fill=np.inf))
-                lv_hi = np.maximum(lv_hi, shift(lvw_hi, dy, dx, fill=-np.inf))
-        add &= ~(lv_hi - lv >= FACE_DROP)
+        add, lv = shore_level(add, wet, lev, CLOSE_REACH, FACE_DROP)
         if not add.any():
             break
         lev = np.where(add, lv, lev)
         out = np.where(add, np.minimum(out, lv - water_verdict.SHEET_BED), out)
         wet |= add
         closed += int(add.sum())
+    add, lv = shore_level(specks(wet) & ~land_held, wet, lev, CLOSE_REACH, FACE_DROP)
+    lev = np.where(add, lv, lev)
+    out = np.where(add, np.minimum(out, lv - water_verdict.SHEET_BED), out)
+    wet, closed = wet | add, closed + int(add.sum())
     from bake.water import marsh as marsh_
     jg, ig = np.mgrid[j0:j1, i0:i1]
     marsh_rects, other_rects, ponds, marsh_mids = [], [], [], []

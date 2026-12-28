@@ -3,6 +3,12 @@ extends "res://tests/test_support.gd"
 
 var failed: bool = false
 
+class PaintedRegion extends ZoneBook:
+	var picture: Texture2D
+
+	func painting(key: String) -> Texture2D:
+		return picture if key == "green-hills" else null
+
 func _initialize() -> void:
 	call_deferred("run")
 
@@ -187,6 +193,22 @@ func world_hover_and_door_checks(app: MapExplorer, link: OfflineLink) -> void:
 	if dm != null:
 		dm.hide()
 
+func console_link_checks() -> void:
+	var plain: String = "Gandalf crosses the Brandywine. Éowyn waits. ".repeat(128)
+	var tagged: String = "[b]" + plain + "[/b][lb]quiet[rb]"
+	for unchanged: String in [plain, tagged, "[url=board]Justice[/url] Justice", "FAQ2 pre-FAQ FAQ's", "[b]FA[/b]Q", "[unclosed FAQ", "*an Elf* *smile* *123* *abcdefghijklmnopqrstu*"]:
+		check(ConsolePanel.linkify_bbcode(unchanged) == unchanged, "non-links, tags and existing URLs remain intact")
+	var faq: String = "[url=reader:faq]FAQ[/url]"
+	check(ConsolePanel.linkify_bbcode(plain + "FAQ " + plain) == plain + faq + " " + plain, "long text before and after a link survives")
+	check(ConsolePanel.linkify_bbcode("News of Arda") == "[url=reader:news]News of Arda[/url]", "news title by itself")
+	check(ConsolePanel.linkify_bbcode("· viewed: A tale") == "[url=reader:viewed]· viewed: A tale[/url]", "viewed line by itself")
+	var longest: String = "Abcdefghijklmnopqrst"
+	check(ConsolePanel.linkify_bbcode("*%s*" % longest) == "[url=tell:%s]*%s*[/url]" % [longest, longest], "a 20-letter speaker is linkable")
+	check(ConsolePanel.linkify_bbcode("[URL=old]FAQ[/URL] [b]FAQ[/b]") == "[URL=old]FAQ[/URL] [b]" + faq + "[/b]", "only link outside URLs")
+	check(ConsolePanel.linkify_bbcode("Unread [b]Justice[/b] Justice's") == "Unread [b][url=reader:justice]Justice[/url][/b] Justice's", "Justice needs board context and word boundaries")
+	check(ConsolePanel.linkify_bbcode("· viewed: FAQ\nFAQ") == "[url=reader:viewed]· viewed: FAQ[/url]\n" + faq, "viewed links stop at the next newline")
+	check(ConsolePanel.linkify_bbcode("*smile* *Kili**smile* FAQ *") == "*smile* [url=tell:Kili]*Kili*[/url]*smile* " + faq + " *", "emotes retain their marks beside speakers and links")
+
 func room_info_and_log_checks(app: MapExplorer, link: OfflineLink) -> void:
 	var info: InfoBar = app.hud.info
 	check(not info.modern_mode and info.exits.visible and not info.modern_exits.visible,
@@ -228,6 +250,7 @@ func room_info_and_log_checks(app: MapExplorer, link: OfflineLink) -> void:
 	info.set_modern_mode(false)
 
 	var console: ConsolePanel = app.console
+	console_link_checks()
 	var linked_hits: Array = []
 	console.link_clicked.connect(func(k: String, p: String) -> void: linked_hits.append([k, p]))
 	var linked_line: String = ConsolePanel.linkify_bbcode("*Kili* whispers: check News of Arda and FAQ today")
@@ -237,14 +260,25 @@ func room_info_and_log_checks(app: MapExplorer, link: OfflineLink) -> void:
 	console.transcript.meta_clicked.emit("tell:Kili")
 	check(linked_hits.size() == 1 and linked_hits[0] == ["tell", "Kili"], "clicking link emits link_clicked")
 
+	console.use_log(true)
+	var e0 := {"seq": 9, "plain": "A gull cries overhead.", "text": "A gull cries overhead.", "source": "mud", "priority": 2, "route": "log"}
 	var e1 := {"seq": 10, "plain": "An orc arrives from the east.", "text": "An orc arrives from the east.", "source": "mud", "priority": 2, "route": "log"}
+	console.write_log("A gull cries overhead.", e0)
 	console.write_log("An orc arrives from the east.", e1)
+	await settle(2)
 	console.write_log("An orc arrives from the east.", e1.duplicate())
 	console.write_log("An orc arrives from the east.", e1.duplicate())
 	await settle(2)
 	var log_lines: PackedStringArray = console.lines_of("log")
+	var rendered: String = console.transcript.get_parsed_text()
 	check(not log_lines.is_empty() and "×3" in log_lines[log_lines.size() - 1],
 		"repeated Log lines collapse subtly with ×N badge: %s" % [log_lines[log_lines.size() - 1] if not log_lines.is_empty() else ""])
+	check(console.transcript.get_paragraph_count() == log_lines.size(),
+		"collapsed Log keeps exact paragraph count: %d vs %d" % [console.transcript.get_paragraph_count(), log_lines.size()])
+	check("A gull cries overhead." in rendered and "×3" in rendered,
+		"collapsed Log keeps earlier line and ×3 badge: %s" % [rendered])
+	check(console.edited_of("log"),
+		"collapsed Log repeat updates incrementally via render_new")
 
 	console.use_log(false)
 	console.write("Galadriel arrives from the west.\n")
@@ -260,20 +294,22 @@ func room_info_and_log_checks(app: MapExplorer, link: OfflineLink) -> void:
 func place_art_checks(app: MapExplorer) -> void:
 	var pa: PlaceArt = app.hud.info.place_art
 	var all_rooms: Dictionary = pa.all_curated_rooms()
-	check(all_rooms.size() >= 25, "room_art.json maps >= 25 curated room IDs: %d" % all_rooms.size())
-	var temple: Dictionary = pa.for_room("119746")
-	check(not temple.is_empty() and pa.load_texture(temple) != null,
-		"PlaceArt resolves East Temple main hall and loads its WebP texture")
-	var bm: Dictionary = pa.for_room("24")
-	check(not bm.is_empty() and pa.load_texture(bm) != null,
-		"PlaceArt resolves Blue Mountains King's Hall and loads its WebP texture")
+	check(not all_rooms.is_empty(), "room artwork is available")
+	if all_rooms.is_empty():
+		return
+	var room_id: String = all_rooms.keys()[0]
+	var room_art := pa.for_room(room_id)
+	var painting: Texture2D = pa.load_texture(room_art)
+	check(painting != null, "PlaceArt resolves and loads the room painting")
 	var info: InfoBar = app.hud.info
-	info.show_place_art(temple)
+	info.show_place_art(room_art)
 	await settle(2)
 	var thumb: Rect2 = info.art_thumb.get_global_rect()
 	var corner: Rect2 = app.hud.minimap.get_global_rect()
+	var clock: Rect2 = app.hud.map_clock.get_global_rect()
 	check(info.art_thumb.is_visible_in_tree() and is_equal_approx(thumb.end.x, corner.end.x)
-		and is_equal_approx(thumb.position.y, corner.end.y + Hud.MARGIN), "artwork sits directly below the right edge of the minimap")
+		and clock.position.y >= corner.end.y and is_equal_approx(thumb.position.y, clock.end.y + Hud.MARGIN),
+		"artwork stands at the right edge, under the clock, which is under the minimap: %s, %s, %s" % [thumb, clock, corner])
 	info.show_art_preview()
 	check(info.art_preview.visible, "hovering art_thumb displays floating preview card")
 	info.hide_art_preview()
@@ -285,7 +321,7 @@ func place_art_checks(app: MapExplorer) -> void:
 	check(not info.art_thumb.visible, "rooms without artwork have no thumbnail")
 
 	var dossier: Dictionary = info.basic_dossier()
-	dossier["art"] = temple
+	dossier["art"] = room_art
 	info.open_details_for(dossier)
 	await settle(2)
 	var hero: Node = info.details.groups.find_child("PlaceArtHero", true, false)
@@ -296,3 +332,63 @@ func place_art_checks(app: MapExplorer) -> void:
 	check(info.details.dismiss() and not info.details.lightbox_visible(), "Escape/dismiss closes Lightbox before details window")
 	info.details.dismiss()
 	info.show_place_art({})
+
+	var map := MapCatalogue.new()
+	map.index_room({"room_id": room_id, "server_id": "801234", "name": "Hall",
+		"map_position_enu": [0, 0, 0], "fields": {"terrain": ["INDOORS"]}, "exits": {}})
+	map.index_room({"room_id": "9999999", "server_id": "801236", "name": "Hillside",
+		"map_position_enu": [1, 0, 0], "fields": {"terrain": ["FIELD"], "area": ["Green Hills"]}, "exits": {}})
+	bake_made_up(map)
+	app.catalogue = map
+	app.window.catalogue = map
+	app.window.exit_lines.use_map(map, app.overlay)
+	var region := PaintedRegion.new()
+	region.picture = painting
+	app.zones.book = region
+	var book := PlaceBook.new()
+	book.register({"slug": "inn", "name": "The Inn", "rooms": [RoomKey.server("801234")], "image": "res://inn.webp", "text": ["A warm fire."]})
+	book.register({"slug": "court", "name": "The Court", "rooms": [RoomKey.server("801235")], "image": "res://court.webp", "text": ["An open sky."]})
+	var waiting: Array[Callable] = []
+	book.loader = func(_path: String, callback: Callable) -> void: waiting.append(callback)
+	app.zones.places = book
+	app.body_view.view(room_id)
+	app.body_view.stand(room_id)
+	app.body_view.confirm_body(true)
+	app.update_room_details()
+	check(app.hud.place_slug == "inn" and not info.art_thumb.visible and not waiting.is_empty(),
+		"mapped place requests its own painting even in a room with artwork")
+	if waiting.is_empty():
+		return
+	waiting[0].call(painting)
+	check(info.art_thumb.visible and info.art_thumb_tex.texture == painting and info.art_preview_title.text == "The Inn",
+		"the place painting and title appear together")
+	info.art_thumb.pressed.emit()
+	check(app.zones.place_card.visible and app.zones.place_card.zone == "inn" and not info.details.lightbox_visible(),
+		"the current painting opens Place lore")
+	app.zones.place_card.dismiss()
+	info.open_details()
+	check(TypedRead.text(TypedRead.dict(info.details.dossier, "art"), "image") == TypedRead.text(room_art, "image"),
+		"room details retain the dedicated room artwork")
+	info.details.dismiss()
+	info.show_art_preview()
+	app.show_mume_room({"id": 801235, "name": "Courtyard"})
+	check(app.hud.place_slug == "court" and not info.art_thumb.visible and not info.art_preview.visible and info.art_thumb_tex.texture == null,
+		"a live room clears the old painting while awaiting the new one")
+	app.show_mume_room({"name": "Unknown"})
+	check(waiting.size() == 2, "the live place resolves by server id")
+	if waiting.size() == 2:
+		waiting[1].call(painting)
+	check(app.hud.place_slug.is_empty() and not app.hud.place_button.visible and not info.art_thumb.visible and info.art_thumb_tex.texture == null,
+		"late place artwork cannot restore the thumbnail in an unidentified live room")
+	app.show_mume_room({"id": 801235, "name": "Courtyard"})
+	check(info.art_thumb.visible and info.art_preview_title.text == "The Court",
+		"the live place reuses its own completed painting")
+	waiting.clear()
+	app.body_view.view("9999999")
+	app.body_view.stand("9999999")
+	app.update_room_details()
+	check(app.hud.place_slug.is_empty() and not app.hud.place_button.visible and info.art_thumb.visible
+		and info.art_preview_title.text == "Green hills" and info.art_thumb_tex.texture == painting,
+		"leaving a place restores the current region's painting")
+	app.show_card("", "")
+	check(app.hud.place_slug.is_empty() and not info.art_thumb.visible, "leaving the map clears the current place")

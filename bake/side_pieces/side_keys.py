@@ -276,6 +276,7 @@ def isolated(fn):
         outer |= read
     added = {f: written[f] for f in sorted(written.written)}
     models = {"boxes": {f: sk._BOXES[f] for kind, f in sorted(read) if kind == "box" and f in sk._BOXES},
+              "short": {f: sk._SHORT[f] for kind, f in sorted(read) if kind == "short" and f in sk._SHORT},
               "sizes": {f: bs.BOUNDS[f] for kind, f in sorted(read) if kind == "size" and f in bs.BOUNDS}}
     return value, looks, added, models
 
@@ -286,6 +287,7 @@ def register(props, models):
     from bake.planes import building_size as bs
     sk.PROPS.update(props)
     sk._BOXES.update(models.get("boxes") or {})
+    sk._SHORT.update(models.get("short") or {})
     bs.BOUNDS.update(models.get("sizes") or {})
 
 
@@ -310,8 +312,8 @@ class Memo:
         from bake.edges import doorway_openings
         from bake.room_rules import aloft_tree
         extra = {"found.aloft": set(cn.aloft_rooms()), "found.model_sides": set(sb.model_sides()), "kit_table": [dict(sk.TABLE)],
-                 "model_floors": [doorway_openings.document().get("floors", {})],
-                 "tree_model": [aloft_tree.model_now(), sorted(aloft_tree.kept_areas())]}
+                 "model_floors": [doorway_openings.document().get("floors", {})], "model_leaves": [doorway_openings.document().get("leaves", {})],
+                 "tree_model": [aloft_tree.model_now(), sorted(aloft_tree.kept_areas()), sorted(aloft_tree.kit_flets()), sorted(aloft_tree.laid_rooms()), sorted(aloft_tree.screened_flets())]}
         wtiles, glob, names = world_pieces(world, extra)
         glob = sign(canon({"tables": glob, "box": [ground.west, ground.north, ground.wide, ground.deep, ground.per],
                       "shape": list(ground.fine.shape), "cuts": ground.cuts is not None, "sheet": ground.sheet is not None}))
@@ -322,6 +324,7 @@ class Memo:
             box = sp.box_of(g)
             e = c.by_key.get(k) or {}
             keys[k] = sign(canon({"rec": c.sides.get(k), "edge": c.by_key.get(k), "geo": vars(g), "trimmed": c.trimmed.get(k), "taken": c.taken.get(k),
+                             "openings": c.openings.get(k),
                              "towered": c.towered.get(k), "gate_yield": k in c.gate_yield, "tower_gate": k in c.tower_gate,
                              "material": c.materials.get(str(e.get("coarse"))), "ruin": sp.RUIN_MAKE.get(k), "rim": c.rims.get(k),
                              "corridors": cells_near(c.index, box, PAD), "walls": cells_near(c.walls, box, PAD)}))
@@ -520,7 +523,7 @@ class Memo:
                     continue
                 kind, _, f = name.partition(":")
                 try:
-                    now = sk.box(f) if kind == "box" else bs.model_size(f)
+                    now = {"box": sk.box, "short": sk.stone_short}.get(kind, bs.model_size)(f)
                 except FileNotFoundError:
                     self._retired.append(name)
                     changed.append(f)
@@ -542,6 +545,8 @@ class Memo:
         try:
             for f, v in sorted(sk._BOXES.items()):
                 d.put(K_MODELS, "box:" + f, pack(canon(v)))
+            for f, v in sorted(sk._SHORT.items()):
+                d.put(K_MODELS, "short:" + f, pack(canon(v)))
             for f, v in sorted(bs.BOUNDS.items()):
                 d.put(K_MODELS, "size:" + f, pack(canon(v)))
             for name in self._retired:

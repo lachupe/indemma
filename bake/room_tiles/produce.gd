@@ -1,11 +1,15 @@
 extends "res://bake/steps/bake_step.gd"
 
-const CHUNK: int = 256
+const BLOCK: int = 128
+const MANY_ASKS: int = 6
+const FEET: String = "shard_0.feet"
 
 var out: String = ""
 var shard: String = ""
 var chunk: Array = []
-var chunks: int = 0
+var mine: bool = false
+var unclaimable: bool = false
+var entries: Array[Dictionary] = []
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -30,6 +34,7 @@ func run() -> void:
 		done(2)
 		return
 	var stored: Dictionary = held["stamps"]
+	var floors: Dictionary = held["floors"]
 	var began: int = Time.get_ticks_msec()
 	var world: BakedWorld = BakedWorld.open(map_path)
 	if not world.error.is_empty():
@@ -50,33 +55,76 @@ func run() -> void:
 	var knowledge := RecordingKnowledge.new()
 	var seen: int = 0
 	var made: int = 0
-	for k: int in range(int(parts[0]), ids.size(), int(parts[1])):
+	var pictured: int = 0
+	var asking: int = 0
+	var shifting: int = 0
+	var extra: int = 0
+	var asked_most: int = 0
+	var crowded: int = 0
+	entries = [{}, {}]
+	if claimed("feet"):
+		if not write_output(out.path_join("shard_0.order"), catalogue.room_table.order_bytes()):
+			done(1)
+			return
+		var feet: Array = FootNumbers.rows(catalogue, world.overlay)
+		if not write_output(out.path_join(FEET), var_to_bytes(feet)):
+			done(1)
+			return
+		print("room_tiles: floor numbers of %d footprint cells need a picture" % feet.size())
+	var block: int = -1
+	for k: int in range(ids.size()):
+		if k / BLOCK != block:
+			if not flush(block):
+				done(1)
+				return
+			block = k / BLOCK
+			mine = claimed("%06d" % block)
+		if not mine:
+			continue
 		reads.clear()
-		var room: Dictionary = RoomEmit.entry(catalogue, world.overlay, str(ids[k]), knowledge, stored)
+		var room: Dictionary = RoomEmit.entry(catalogue, world.overlay, str(ids[k]), knowledge, stored, floors)
 		if room.is_empty():
 			continue
 		room["key"] = OverlayKeys.stable_key(catalogue, str(ids[k]))
 		room["reads"] = reads.keys()
 		made += RoomEmit.produced(room)
+		if room.has("numbers"):
+			var numbers: Dictionary = room["numbers"]
+			pictured += 1
+			asking += 1 if not (numbers["asks"] as Array).is_empty() else 0
+			shifting += 1 if not (numbers["others"] as Array).is_empty() else 0
+			extra += (numbers["others"] as Array).size()
+			asked_most = maxi(asked_most, int(numbers["asked"]))
+			crowded += 1 if int(numbers["asked"]) > MANY_ASKS else 0
 		chunk.append(room)
 		seen += 1
-		if chunk.size() >= CHUNK:
-			flush()
-	flush()
-	var dial := FileAccess.open(out.path_join("shard_%s.dial" % shard), FileAccess.WRITE)
-	dial.store_string(RoomTileKeys.dial_digest(catalogue))
-	dial.close()
+	if not flush(block) or unclaimable:
+		done(1)
+		return
+	print("room_tiles: floor numbers: %d rooms need a picture, %d of them ask the player's knowledge, %d change their numbers under other answers, %d extra rows (every combination of the answers), %d rows in all, most asks in one room %d, %d rooms with more than %d asks, shard %s" % [
+		pictured, asking, shifting, extra, pictured + extra, asked_most, crowded, MANY_ASKS, "/".join(parts)])
+	if not write_output(out.path_join("shard_%s.dial" % shard), RoomTileKeys.dial_digest(catalogue).to_utf8_buffer()):
+		done(1)
+		return
 	print("room_tiles: %d rooms seen, %d families produced in %.1f s (the map read in %.1f s), shard %s" % [seen, made,
 		float(Time.get_ticks_msec() - loaded) / 1000.0, float(loaded - began) / 1000.0, "/".join(parts)])
 	done(0)
 
-func flush() -> void:
+func held_entries() -> Array[Dictionary]:
+	return entries
+
+func claimed(work: String) -> bool:
+	var said: Error = DirAccess.make_dir_absolute(out.path_join("claim_" + work))
+	if said != OK and said != ERR_ALREADY_EXISTS:
+		push_error("room_tiles: %s cannot be claimed in %s: %s" % [work, out, error_string(said)])
+		unclaimable = true
+	return said == OK
+
+func flush(block: int) -> bool:
 	if chunk.is_empty():
-		return
-	var named: String = out.path_join("shard_%s_%06d.emit" % [shard, chunks])
-	var file := FileAccess.open(named + ".part", FileAccess.WRITE)
-	file.store_buffer(var_to_bytes(chunk))
-	file.close()
-	DirAccess.rename_absolute(named + ".part", named)
-	chunks += 1
+		return true
+	var named: String = out.path_join("shard_%s_%06d.emit" % [shard, block])
+	if not write_output(named, var_to_bytes(chunk)):
+		return false
 	chunk = []
+	return true

@@ -5,6 +5,7 @@ import unittest
 
 from bake.side_pieces import side_frame as fr
 from bake.side_pieces import side_pieces as sp
+from bake.side_pieces import side_small
 
 
 class Geo:
@@ -73,7 +74,7 @@ class FieldGates(unittest.TestCase):
         for family in fr.STONE_GATE:
             kind = self.KINDS[family]
             for p in laid(family, "gap", "closed", kind):
-                self.assertEqual(p.mesh, "block")
+                self.assertEqual(p.mesh, "rock")
                 self.assertFalse(fr.is_green(p.tint))
                 self.assertLessEqual(max((p.tint >> 16) & 255, (p.tint >> 8) & 255, p.tint & 255), fr.WALL_MAX, hex(p.tint))
 
@@ -243,7 +244,7 @@ class NothingUnheld(unittest.TestCase):
     ground by themselves (a post, a stone, a rock, a step) or rest on what the frame stood (a lintel on its posts). A course is loose pieces
     with no face to cut into, so nothing that reads only as an opening cut into a face (a dark recess) stands in it, in any course."""
 
-    STANDING = ("post", "block", "rock", "step", "cobble")
+    STANDING = ("post", "field_wall", "rock", "step", "cobble")
 
     def every_frame(self):
         for family in fr.FIELD_GATE + fr.BUILT_WALLS + fr.GROWN_FAMILIES + ("rock", "water", "ruin", "front", ""):
@@ -263,6 +264,27 @@ class NothingUnheld(unittest.TestCase):
                 self.assertEqual(p.mesh, "lintel", (case, p.mesh, p.role))
                 under = [q for q in posts if abs(q.u - p.u) <= p.ar and abs(q.v - p.v) <= p.r + q.r and q.lift <= p.lift and q.lift + q.h >= p.lift - 0.01]
                 self.assertEqual(len(under), 2, (case, "a lintel over no posts"))
+
+    def test_buried_posts_meet_the_seated_lintel_even_after_miniature_rounding(self):
+        for slope, scale in ((0.0, 1.0), (0.1, 1.0), (0.0, 0.5)):
+            with self.subTest(slope=slope, scale=scale):
+                ground = types.SimpleNamespace(cuts=None, closed=None, at=lambda x, y, rise=slope: (x - 5.0) * rise)
+                held = fr.stand_frame(sp, ground, laid("front", "doorway", "closed"))
+                side_small.shrink(Geo(), held, scale, 0.0)
+                beam, = [p for p in held if p.role == "lintel"]
+                posts = [p for p in held if p.mesh == "post"]
+                self.assertEqual(len(posts), 2)
+                self.assertAlmostEqual(beam.z, (fr.LINTEL_LIFT + 1.5 * slope) * scale)
+                for post in posts:
+                    self.assertLess(post.z, 0.0)
+                    top = round(post.z * 100) + round(post.h * 100)
+                    self.assertGreater(top, round(beam.z * 100))
+                    self.assertLess(top, round((beam.z + beam.h) * 100))
+
+    def test_a_field_gate_keeps_its_unextended_posts(self):
+        ground = types.SimpleNamespace(cuts=None, closed=None, at=lambda x, y: x * 0.0)
+        posts = fr.stand_frame(sp, ground, laid("hedge", "gate", "closed"))
+        self.assertEqual([p.h for p in posts], [fr.FIELD_GATE_H, fr.FIELD_GATE_H])
 
     def test_no_recess_mesh_can_be_written_or_drawn(self):
         import os
@@ -323,7 +345,7 @@ class StandsOnlyWhereItsSideCloses(unittest.TestCase):
         def side(*pieces):
             return [types.SimpleNamespace(role=role, mesh=mesh, u=u) for role, mesh, u in pieces]
         kit = "kit:wallkits/mannish/wall"
-        for wall in (kit, "wall", "block", "ruin_run", "ruin_breach"):
+        for wall in (kit, "wall", "field_wall", "ruin_run", "ruin_breach"):
             with self.subTest(wall=wall):
                 self.assertTrue(fr.arch_stands(edge, side(("kit_wall", kit, 1.0), ("core", wall, 4.0)), 2.5))
         for bare in ("thicket", "reed", "rock", "stone", "tree", "fence", "post", "rubble"):
@@ -333,7 +355,7 @@ class StandsOnlyWhereItsSideCloses(unittest.TestCase):
         self.assertFalse(fr.arch_stands(edge, side(("kit_wall", kit, 1.0)), 2.5))
         self.assertFalse(fr.arch_stands(edge, [], 2.5))
         self.assertFalse(fr.arch_stands(edge, side(("kit_wall", kit, 1.0), ("kit_door", kit, 4.0)), 2.5))
-        self.assertFalse(fr.arch_stands(edge, side(("frame", "block", 1.0), ("lintel", "block", 4.0)), 2.5))
+        self.assertFalse(fr.arch_stands(edge, side(("frame", "field_wall", 1.0), ("lintel", "field_wall", 4.0)), 2.5))
         self.assertFalse(fr.arch_stands({}, side(("core", "wall", 1.0), ("core", "wall", 4.0)), 2.5))
 
     def test_unframed_names_no_frame_and_leaves_the_record(self):

@@ -6,6 +6,7 @@ import os
 import re
 from collections import defaultdict
 
+from bake.inputs.side_words import side_sentences
 from bake.surface import desolation
 from bake.rooms import drawn_sides
 from bake.side_plan import side_stand as sstand
@@ -15,12 +16,12 @@ from bake.shared import vocab
 
 
 SIDES = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
-DECK_APART = 4.15
+DECK_APART = grid.WALL_HEIGHT
 WAY_APART = 2.0
 STAND_HALF = 5.0
 PLATE_HALF = {"CITY": 7.0, "BUILDING": 7.0, "TUNNEL": 6.0, "CAVERN": 6.0}
 DROP_CLOSES = 3.0
-WET_TERRAINS = ("WATER", "RAPIDS", "UNDERWATER")
+WET_TERRAINS = vocab.terrain("water_deep_and_under")
 WORD_LISTS = {
     "forest": ("forest", "woods?", "woodland", "trees?", "thicket", "undergrowth", "canopy"),
     "marsh": ("marsh", "marshes", "marshy", "swamp", "bog", "fen", "mire", "reeds?"),
@@ -31,8 +32,6 @@ WORD_LISTS = {
     "hedge": ("hedges?", "hedgerows?"),
 }
 WORDS = {name: re.compile(r"\b(%s)\b" % "|".join(names)) for name, names in WORD_LISTS.items()}
-DIRECTION_WORDS = {"north": ("north", "northern"), "south": ("south", "southern"), "east": ("east", "eastern"), "west": ("west", "western")}
-ALL_SIDES = re.compile(r"\b(?:on (?:either|both|all|every) sides?|(?:either|both|all|every) sides? of|all (?:a)?round|on all hands)\b")
 def make_world(rooms, filler=None, hand_rooms=(), landmarks=(), indoor=(), land_at=None, regions=None):
     """The inputs of the pass. `rooms`: id -> {"x","y","z","terrain", optional "region","floor","text"}; `filler`: region -> the regions.json `filler`
     block; `hand_rooms`: rooms a hand layer (land_hand ridges, summits, massifs) covers; `landmarks`: [{"id","rooms","kind"}]; `indoor`: rooms under
@@ -50,24 +49,26 @@ def make_world(rooms, filler=None, hand_rooms=(), landmarks=(), indoor=(), land_
 def decks_of(rooms):
     """Marks each room's `deck`: rooms drawn in one cell and storey a storey apart (stacked(one_cell=True): 762 In a Tree-top over 619 Majestic Trees)
     are on decks of their own, 0 the lowest, each with its own sides; rooms nearer than a wall's height share one plan (FIX.411). A room drawn
-    on another's rectangle stands on a deck of its own a wall's height OF THAT ROOM'S SCALE over it (FIX.793 r6, the coordinator's rule "two
-    storeys keep their own walls": a miniature's storey, Grey Havens 101441 2.3 over 101440 at scale 0.5, Bree 120177 over 120174, Antti's
-    cottage 113281 over 113225 at 0.25): each deck's walls stand on its own floor (side_frames.flat_ground()), never the upper room's course
-    on the lower floor under it."""
-    at = defaultdict(list)
-    for rid, r in rooms.items():
+    on another's rectangle stands on a deck of its own where its floor is at the top of the walls of that room, at THAT ROOM'S SCALE, or over
+    it (stacked(); FIX.793 r6, the coordinator's rule "two storeys keep their own walls": a miniature's storey, Grey Havens 101441 2.3 over 101440 at scale 0.5, Bree 120177 over 120174, Antti's
+    cottage 113281 over 113225 at 0.25), whichever cell the wider room below is drawn from: each deck's walls stand on its own floor
+    (side_frames.flat_ground()), never the upper room's course on the lower floor under it."""
+    drawn = defaultdict(list)
+    for r in rooms.values():
         r["deck"] = 0
-        if r.get("floor") is not None:
-            at[(r["x"], r["y"], r["z"])].append(rid)
-    for ids in at.values():
-        if len(ids) < 2:
-            continue
-        deck, on = 0, []
-        for rid in sorted(ids, key=lambda i: (float(rooms[i]["floor"]), i)):
-            if any(stacked(rooms[q], rooms[rid], one_cell=True) for q in on):
-                deck, on = deck + 1, []
-            rooms[rid]["deck"] = deck
-            on.append(rid)
+    for rid in sorted((i for i, r in rooms.items() if r.get("floor") is not None), key=lambda i: (float(rooms[i]["floor"]), i)):
+        r = rooms[rid]
+        cell = (r["x"], r["y"], r["z"])
+        covered = {cell}
+        west, south, east, north = drawn_rect(r)
+        covered |= {(x, y, r["z"]) for x in range(math.floor(west), math.ceil(east)) for y in range(math.floor(south), math.ceil(north))}
+        for q in {q for c in covered for q in drawn[c]}:
+            one_cell = (rooms[q]["x"], rooms[q]["y"], rooms[q]["z"]) == cell
+            over = stacked(rooms[q], r, one_cell=one_cell)
+            if over or one_cell:
+                r["deck"] = max(r["deck"], rooms[q]["deck"] + over)
+        for c in covered:
+            drawn[c].append(rid)
     return rooms
 def wall_of(room):
     """A room's wall height: DECK_APART at the room's drawn scale (a room drawn smaller than its cell lays its walls at its scale)."""
@@ -86,15 +87,15 @@ def rects_share(p, q, touch=meet.MEET_WITHIN):
     """Whether two rectangles (west, south, east, north) share an area (bake/grid.rects_overlap(): more than `touch` along each axis); False
     for None."""
     return p is not None and q is not None and grid.rects_overlap(grid.sized(p), grid.sized(q), touch)
-def storey_apart(r, q, full=False):
+def storey_apart(r, q, full=False, under=0.0):
     """Whether rooms `r` and `q` ({floor, scale}) stand a storey apart: the higher's floor a wall's height of the lower room (wall_of(), at its
-    drawn scale; `full`: at full scale, DECK_APART) or more over the lower's, so their walls' height ranges do not meet. False where a floor is
-    unknown."""
+    drawn scale; `full`: at full scale, DECK_APART) or more over the lower's, less `under`, so their walls' height ranges do not meet by more
+    than `under`. False where a floor is unknown."""
     fr, fq = (r or {}).get("floor"), (q or {}).get("floor")
     if fr is None or fq is None:
         return False
     low, high = (r, q) if float(fr) <= float(fq) else (q, r)
-    return float(high["floor"]) - float(low["floor"]) >= wall_of({} if full else low)
+    return float(high["floor"]) - float(low["floor"]) >= wall_of({} if full else low) - under
 def way_apart(r, q):
     """Whether a way of room `q` runs on another storey than a wall of room `r` (or the other way round): their floors stand WAY_APART or more
     apart, a way's own height (side_small.storey_apart() and same_place(): a closed face counts against a way only on the way's own storey,
@@ -108,11 +109,12 @@ def above(high, low):
     fh, fl = (high or {}).get("floor"), (low or {}).get("floor")
     return fh is not None and fl is not None and float(fh) - float(fl) > sstand.FLOOR_AGREE
 def stacked(r, q, one_cell=False):
-    """Whether rooms `r` and `q` stand two storeys apart: a storey apart (storey_apart()) and drawn on one rectangle (their drawn rectangles
-    share an area), or, `one_cell`, drawn in one cell of the map a full storey apart whether or not their rectangles overlap (decks_of(): two
+    """Whether rooms `r` and `q` stand two storeys apart: drawn on one rectangle (their drawn rectangles share an area) with the higher floor
+    at the top of the lower room's walls or over it (storey_apart(), a top within side_stand.FLOOR_AGREE of the floor being at it: Bree 120176
+    at 2.0 over walls 2.075 high), or, `one_cell`, drawn in one cell of the map a full storey apart whether or not their rectangles overlap (decks_of(): two
     miniatures side by side in a cell with a cliff step between keep their own walls, as main laid them; Cities' decision, FIX.793 r8c; side
     by side nearer than a full-scale wall they keep one plan, FIX.411). Each is a deck of its own; rooms nearer share one deck."""
-    return (storey_apart(r, q) and rects_share(drawn_rect(r), drawn_rect(q))) or (one_cell and storey_apart(r, q, full=True))
+    return (storey_apart(r, q, under=sstand.FLOOR_AGREE) and rects_share(drawn_rect(r), drawn_rect(q))) or (one_cell and storey_apart(r, q, full=True))
 def apart(r, q):
     """Whether rooms `r` and `q` each keep their own walls on a line they share: a storey apart (storey_apart(): two rooms side by side in one
     cell with a cliff step between, a miniature over its full-cell neighbour) or one over the other on one rectangle not at one floor
@@ -215,21 +217,6 @@ def chains_of(segs):
     for i in range(len(segs)):
         groups[find(i)].append(segs[i])
     return sorted(groups.values(), key=lambda g: (g[0]["z"], g[0].get("deck", 0), g[0]["p"], g[0]["q"]))
-CLAUSE_SPLIT = re.compile(r";|,\s*(?:and|but|while)\b|\swhile\s")
-def side_sentences(text, side, whole=None):
-    """The words of `text` (lower case) about compass side `side`: of each sentence that names it, only the clauses that do, so that "A sturdy
-    wooden fence stands to the south, while dense thorny bushes grow in abundance to the north" (Grazing Land 110579) gives its south the fence
-    and not the thorns; a sentence `whole` (a compiled pattern) matches is kept whole, and so is one about every side at once (ALL_SIDES: "huge
-    cliff walls on either side of you", Nan Duin 297)."""
-    names = DIRECTION_WORDS.get(side, ())
-    named = [re.compile(r"\b%s\b" % n) for n in names]
-    out = []
-    for sent in re.split(r"(?<=[.!?])\s+", (text or "").lower()):
-        if (whole is not None and whole.search(sent)) or ALL_SIDES.search(sent):
-            out.append(sent)
-        elif any(rx.search(sent) for rx in named):
-            out.extend(c.strip() for c in CLAUSE_SPLIT.split(sent) if any(rx.search(c) for rx in named))
-    return " ".join(out)
 def both_say_hedge(rooms, a, b, side, kinds=("", "")):
     """Whether BOTH faces (rooms `a` and `b`, `a` on compass `side`) of a side say hedge: each by the words about its own side of it or by its
     closure kind (`kinds`, the edge bake's reading of the face), and at least one in words (those sentences or its room's name), because a closure
@@ -247,20 +234,23 @@ def load_world(map_path, floors, overlays_dir, drawn, hill, dry):
     massifs) and the landmarks. `hill`: the rooms of hill land, `dry`: the rooms of water stated dry (bake/land/landform_field.py hill_and_dry()). `drawn`: the edge bake's `world`
     (FrameGeometry.world_moved(): the world's rooms the game draws off their MMapper cell); such a room stands where it is drawn (drawn_at())."""
     from bake.shared import keyed_table, mapxml
-    from bake.inputs import room_reading as rr
+    from bake.room_rules.room_facts import death_kind
     from bake.inputs import sky as room_sky
-    skies = room_sky.stamp(rr.load(map_path))
+    skies = room_sky.skies_for_map(map_path)
     floors = {str(rid): float(f) for rid, f in floors.items()}
     regions = keyed_table.load(os.path.join(overlays_dir, "regions.json"))
     area_region = keyed_table.column(regions["areas"], "region")
+    area_edge = keyed_table.column(regions["areas"], "town_edge")
     filler = {name: held for name, held in keyed_table.column(regions["regions"], "filler").items() if isinstance(held, dict)}
     biomes = keyed_table.column(regions["regions"], "biome")
     rooms = {}
     for m in mapxml.rooms_of(map_path):
         if m.id in floors:
             rooms[m.id] = {"x": m.x, "y": m.y, "z": m.z, "terrain": m.terrain, "name": m.name, "area": m.area, "region": area_region.get(m.area, ""),
-                           "floor": floors[m.id], "text": m.desc, "sky": room_sky.of_room(skies.get(int(m.id), {})),
-                           "deathtrap": "DEATHTRAP" in m.loadflags}
+                           "town_edge": area_edge.get(m.area) or "",
+                           "floor": floors[m.id], "text": m.desc, "sky": skies.of(int(m.id)),
+                           "deathtrap": "DEATHTRAP" in m.loadflags,
+                           "undrawn": death_kind.undrawn("DEATHTRAP" in m.loadflags, m.name, m.desc)}
     for rid, row in (drawn or {}).items():
         if rid in rooms:
             drawn_at(rooms[rid], row)
@@ -300,10 +290,11 @@ def drawn_at(room, row):
 def massif_rooms(overlays_dir):
     """The rooms of data/overlays/massifs.json (the massifs tool's overlay, not a hand layer of hand_layers)."""
     path = os.path.join(overlays_dir, "massifs.json")
-    if not os.path.exists(path):
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return [str(r) for m in json.load(handle).get("massifs") or [] for r in m.get("rooms", ())]
+    except FileNotFoundError:
         return []
-    with open(path, encoding="utf-8") as handle:
-        return [str(r) for m in json.load(handle).get("massifs") or [] for r in m.get("rooms", ())]
 def read_edges(path):
     with gzip.open(path, "rt", encoding="utf-8") as handle:
         return json.load(handle)

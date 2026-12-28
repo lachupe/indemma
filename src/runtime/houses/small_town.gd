@@ -276,7 +276,9 @@ func read_plots() -> void:
 		plot.frame = frame
 		plot.floor = pose.origin.y
 		plot.rect = Rect2(Vector2(pose.origin.x, pose.origin.z) - size * 0.5, size)
-		plot.kind = HOME if not ways.is_empty() else HOUSE if owned.has(id) else OPEN
+		var plan := TypedRead.dict(crowns, TypedRead.text(owned, id))
+		var turf := not ways.is_empty() and not TypedRead.flag(plan, "hillside_crown")
+		plot.kind = HOME if turf else HOUSE if owned.has(id) else OPEN
 		if plot.kind == HOME:
 			var way := BuildingIndex.front_of({"ways": ways}, [RectIndex.authored_cell(layout, id)])
 			var step := Grid.OFFSETS[TypedRead.int_val(way[1])]
@@ -553,7 +555,7 @@ func add_ground(made: Form) -> void:
 			var south := mini(j + 1, zs.size() - 1)
 			normals[j * wide + i] = Vector3((tall[j * wide + west] - tall[j * wide + east]) / ((xs[east] - xs[west]) * scale), 1.0,
 				(tall[north * wide + i] - tall[south * wide + i]) / ((zs[south] - zs[north]) * scale)).normalized()
-	var paints: Array[Color] = [Color.WHITE, HouseKitCrown.mean_tone("earth"), HouseKitCrown.mean_tone(PAVING[0], PAVING[1])]
+	var paints: Array[Color] = [Color.WHITE, HouseScans.mean_tone("earth"), HouseScans.mean_tone(PAVING[0], PAVING[1])]
 	for j: int in zs.size() - 1:
 		for i: int in wide - 1:
 			var kind := ground[j * wide + i]
@@ -610,7 +612,7 @@ func add_houses(made: Form) -> void:
 		var shade := 1.0 + HouseKitCrown.shade_of(anchor) * 1.6
 		var tones: Array[Color] = []
 		for paint: Array in TypedRead.arr(small, "paints"):
-			var tone := HouseKitCrown.mean_tone(TypedRead.text_of(paint[0]), TypedRead.text_of(paint[1]))
+			var tone := HouseScans.mean_tone(TypedRead.text_of(paint[0]), TypedRead.text_of(paint[1]))
 			tones.append((tone.srgb_to_linear() * Color(shade, shade, shade)).linear_to_srgb())
 		for face: Array in TypedRead.arr(small, "faces"):
 			var corners := PackedVector3Array()

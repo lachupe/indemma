@@ -64,7 +64,9 @@ const ITEM: Dictionary = {"count": WHOLE, "index": WHOLE, "twoHanded": FLAG, "na
 const ITEMS: Array = [LIST, {}, ITEM, 0]
 ## A thing on the ground of a room (MMapper.Room.Contents).
 const ROOM_OBJECT: Dictionary = {"index": WHOLE, "count": WHOLE, "container": FLAG, "name": TEXT, "line": TEXT,
-	"keyword": TEXT, "items": ITEMS, "holds": ITEMS}
+	"keyword": TEXT, "target": TEXT, "items": ITEMS, "holds": ITEMS}
+const TRACK_ENTRY: Dictionary = {"who": TEXT, "enemy": FLAG, "count": WHOLE, "quality": SHORT, "bloody": FLAG,
+	"dir": SHORT, "from": FLAG, "age": TEXT}
 
 ## Package -> the shape of its body (FIX.839: every field a reader casts or walks is named here, so a wrong type is
 ## dropped, or a null taken out, at the edge and never meets int(), float(), bool() or a loop in a reader). A shape is
@@ -91,6 +93,9 @@ const SHAPES: Dictionary = {
 	Protocol.GROUP_REMOVE: NUMBER,
 	Protocol.GROUP_SET: [LIST, {}, GROUP_MEMBER, LinkLimits.PEOPLE_MOST],
 	Protocol.GROUP_UPDATE: GROUP_MEMBER,
+	Protocol.ROOM_KNOWN_LIST: [LIST | OBJECT, {}, 0, LinkLimits.MAX_MESSAGE_BYTES],
+	Protocol.ROOM_KNOWN_ADD: OBJECT | NUMBER,
+	Protocol.ROOM_KNOWN_UPDATED: OBJECT | NUMBER,
 	Protocol.ROOM_INFO: OBJECT,
 	Protocol.ROOM_UPDATE_EXITS: OBJECT,
 	Protocol.ROOM_CHARS_ADD: ROOM_CHAR,
@@ -101,9 +106,20 @@ const SHAPES: Dictionary = {
 	Protocol.MMAPPER_ACCOUNT_CHARS: {"account": TEXT, "more": FLAG, "chars": [LIST, {}, {"playing": FLAG}, 0]},
 	Protocol.MMAPPER_ACCOUNT_MENU: {"sorts": LIST},
 	Protocol.MMAPPER_ACCOUNT_REPLY: {"kind": TEXT, "text": TEXT},
+	Protocol.MMAPPER_CHAR_ABILITIES: OBJECT,
+	Protocol.MMAPPER_CHAR_BURDEN: {"pounds": NUMBER, "word": TEXT, "text": TEXT},
+	Protocol.MMAPPER_CHAR_COMMAND: OBJECT,
+	Protocol.MMAPPER_CHAR_IMPROVED: {"skill": TEXT, "text": TEXT},
+	Protocol.MMAPPER_INN_OFFER: OBJECT,
+	Protocol.MMAPPER_LOG_LINE: {"plain": TEXT, "text": TEXT, "tags": LIST},
+	Protocol.MMAPPER_LOG_EXPLAINED: OBJECT,
+	Protocol.MMAPPER_SHOP_DEAL: OBJECT,
+	Protocol.MMAPPER_TERMINAL_FILTER: OBJECT,
+	Protocol.MMAPPER_TERMINAL_HIDDEN: OBJECT,
+	Protocol.MMAPPER_TRADE_OPERATION: OBJECT,
 	Protocol.MMAPPER_CHAR_AFFECTS: {"affects": [LIST, {}, OBJECT, 0]},
 	Protocol.MMAPPER_CHAR_CONSIDER: {"grade": NUMBER, "target": TEXT, "text": TEXT, "verdict": TEXT},
-	Protocol.MMAPPER_CHAR_CONTAINER: {"closed": FLAG, "complete": BOOL, "items": ITEMS},
+	Protocol.MMAPPER_CHAR_CONTAINER: {"closed": FLAG, "complete": BOOL, "contentsKnown": BOOL, "items": ITEMS},
 	Protocol.MMAPPER_CHAR_EQUIPMENT: {"complete": BOOL, "items": ITEMS},
 	Protocol.MMAPPER_CHAR_FOLLOWERS: {"followers": [LIST, {}, OBJECT, LinkLimits.PEOPLE_MOST]},
 	Protocol.MMAPPER_CHAR_ITEM: {"replies": [LIST, {}, OBJECT, 0], "items": ITEMS},
@@ -113,23 +129,32 @@ const SHAPES: Dictionary = {
 		"tp": NUMBER, "xp": NUMBER},
 	Protocol.MMAPPER_CHAR_NEEDS: {"hungry": BOOL, "thirsty": BOOL},
 	Protocol.MMAPPER_CHAR_REFUSED: {"action": TEXT, "reason": TEXT, "text": TEXT, "target": TEXT, "dir": TEXT},
-	Protocol.MMAPPER_CHAR_SCORE: {"complete": BOOL, "gold": WHOLE, "silver": WHOLE, "copper": WHOLE},
+	Protocol.MMAPPER_CHAR_SCORE: {"reply": SHORT, "complete": BOOL, "gold": WHOLE, "silver": WHOLE, "copper": WHOLE},
 	Protocol.MMAPPER_CHAR_SKILLS: {"complete": FLAG, "rows": [LIST, {}, {"trained": FLAG}, 0]},
 	Protocol.MMAPPER_CHAR_STAT: {"complete": BOOL, "gold": WHOLE, "silver": WHOLE, "copper": WHOLE},
+	Protocol.MMAPPER_CHAR_TRACK: {"kind": SHORT, "tracks": [LIST, {}, TRACK_ENTRY, 0], "who": TEXT, "enemy": FLAG,
+		"quality": SHORT, "bloody": FLAG, "dir": SHORT, "from": FLAG, "age": TEXT, "pursued": FLAG, "why": SHORT},
 	Protocol.MMAPPER_CHAR_TROPHIES: {"complete": FLAG, "paged": FLAG, "rows": [LIST, {}, {"player": FLAG}, 0]},
+	Protocol.MMAPPER_CHAR_WHOIS: {"name": TEXT, "fullname": TEXT, "asked": TEXT, "title": TEXT, "sex": SHORT, "about": TEXT,
+		"level": WHOLE, "retired": FLAG, "seen": TEXT, "age": {"years": WHOLE, "months": WHOLE, "days": WHOLE},
+		"height": TEXT, "weight": TEXT, "fellowship": TEXT, "resets": [LIST, {}, {"what": TEXT, "when": TEXT}, 0],
+		"text": [LIST, {}, TEXT, 0], "complete": FLAG},
 	Protocol.MMAPPER_CHAR_WIMPY: {"wimpy": NUMBER},
-	Protocol.MMAPPER_COMBAT_EVENT: {"actor": TEXT, "effect": TEXT, "kind": TEXT, "outcome": TEXT, "part": TEXT,
+	Protocol.MMAPPER_COMBAT_EVENT: {"actor": TEXT, "detail": TEXT, "effect": TEXT, "kind": TEXT, "outcome": TEXT, "part": TEXT,
 		"severity": TEXT, "target": TEXT, "text": TEXT, "verb": TEXT},
 	Protocol.MMAPPER_COMM_GROUP: {"line": TEXT | COLOURLESS, "speaker": TEXT | COLOURLESS, "text": TEXT | COLOURLESS},
 	Protocol.MMAPPER_GUILD_PRACTISED: {"rows": [LIST, {}, OBJECT, 0]},
 	Protocol.MMAPPER_GUILD_TEACHER: {"rows": [LIST, {}, OBJECT, 0]},
-	Protocol.MMAPPER_INPUT_REPLY: {"lines": LIST, "ids": [LIST, {}, WHOLE, 0]},
+	Protocol.MMAPPER_INPUT_ECHO: {"source": TEXT, "text": TEXT},
+	Protocol.MMAPPER_INPUT_REPLY: {"complete": BOOL, "processed": BOOL, "text": TEXT, "status": TEXT, "lines": LIST, "ids": [LIST, {}, WHOLE, 0],
+		"sheet": {"citizen": TEXT, "warFame": TEXT, "playedHours": NUMBER, "ob": NUMBER, "db": NUMBER, "pb": NUMBER, "armour": NUMBER,
+			"wimpy": NUMBER, "hp": NUMBER, "maxhp": NUMBER, "mana": NUMBER, "maxmana": NUMBER, "mp": NUMBER, "maxmp": NUMBER}},
 	Protocol.MMAPPER_LOG_RULE_SAVED: {"ok": FLAG},
 	Protocol.MMAPPER_LOG_RULES: {"user": LIST, "disabled": LIST},
 	Protocol.MMAPPER_MAP_POSITION: {"area": TEXT, "exits": OBJECT, "name": TEXT, "terrain": TEXT,
 		"serverId": NUMBER | TEXT},
-	Protocol.MMAPPER_ROOM_CONTAINER: {"closed": FLAG, "complete": BOOL, "items": ITEMS},
-	Protocol.MMAPPER_ROOM_CONTENTS: {"entered": BOOL, "objects": [LIST, {}, ROOM_OBJECT, 0], "seen": BOOL,
+	Protocol.MMAPPER_ROOM_CONTAINER: {"closed": FLAG, "complete": BOOL, "contentsKnown": BOOL, "items": ITEMS},
+	Protocol.MMAPPER_ROOM_CONTENTS: {"complete": BOOL, "entered": BOOL, "objects": [LIST, {}, ROOM_OBJECT, 0], "seen": BOOL,
 		"serverId": NUMBER | TEXT},
 	Protocol.MMAPPER_ROOM_DOOR: {"doors": [LIST, {}, OBJECT, 0]},
 	Protocol.MMAPPER_ROOM_EVENT: {"actor": TEXT, "detail": TEXT, "kind": TEXT, "phase": TEXT, "target": TEXT,
@@ -220,17 +245,20 @@ static func _is_wire_word(constant: String) -> bool:
 ## a frame that is not UTF-8, or holds a NUL (no JSON text does), is dropped and counted (DROP_BAD_UTF8) instead. The
 ## check is native work: the bytes as one character each (Latin-1, silent), the valid multi-byte sequences taken
 ## out by one expression, and what is left must be ASCII; an ASCII frame, nearly every one, needs only the first step.
-func frame_text(packet: PackedByteArray) -> bool:
-	text = ""
+static func valid_utf8(packet: PackedByteArray) -> bool:
 	var bytes: String = packet.get_string_from_ascii()
 	if bytes.length() != packet.size():
-		drop(DROP_BAD_UTF8, "a NUL byte at %d of %d" % [bytes.length(), packet.size()])
 		return false
-	if bytes.to_utf8_buffer().size() != packet.size():
-		var rest: String = WordLists.compiled(UTF8_SEQUENCE).sub(bytes, "", true)
-		if rest.to_utf8_buffer().size() != rest.length():
-			drop(DROP_BAD_UTF8, "%d bytes" % packet.size())
-			return false
+	if bytes.to_utf8_buffer().size() == packet.size():
+		return true
+	var rest: String = WordLists.compiled(UTF8_SEQUENCE).sub(bytes, "", true)
+	return rest.to_utf8_buffer().size() == rest.length()
+
+func frame_text(packet: PackedByteArray) -> bool:
+	text = ""
+	if not valid_utf8(packet):
+		drop(DROP_BAD_UTF8, "%d bytes" % packet.size())
+		return false
 	text = packet.get_string_from_utf8()
 	return true
 
@@ -240,11 +268,15 @@ func decode(package: String, body: String) -> bool:
 	if package.length() > LinkLimits.MAX_NAME_LENGTH or not knows(package):
 		drop(DROP_UNKNOWN, package.left(LinkLimits.MAX_NAME_LENGTH))
 		return false
-	if body.length() > LinkLimits.MAX_MESSAGE_BYTES:
-		drop(DROP_TOO_BIG, "%s, %d characters" % [package, body.length()])
+	var byte_count: int = body.to_utf8_buffer().size()
+	if byte_count > LinkLimits.MAX_MESSAGE_BYTES:
+		drop(DROP_TOO_BIG, "%s, %d bytes" % [package, byte_count])
 		return false
 	body = body.strip_edges()
 	if body.is_empty():
+		if SHAPES.has(package):
+			drop(DROP_BAD_SHAPE, "%s, missing body" % package)
+			return false
 		return true
 	# JSON.parse rather than JSON.parse_string: a malformed body is counted here, not printed through the engine's
 	# error channel on every package.
@@ -301,7 +333,7 @@ static func depth(value: Variant, above: int) -> int:
 ## "" where `value` has `package`'s shape (SHAPES), else what is wrong. A named field that is null is taken out, unless
 ## its type has CLEARED (MUME's way to clear it): that null reaches the reader.
 static func shape_problem(package: String, value: Variant) -> String:
-	if not SHAPES.has(package) or value == null:
+	if not SHAPES.has(package):
 		return ""
 	return problem(SHAPES[package], value, "the body")
 

@@ -1,0 +1,190 @@
+{
+ "name": "the-grey-tiled-tunnel",
+ "who": "the user, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:14191",
+   "frame": "space:the-grey-tiled-tunnel",
+   "at": [
+    336.0,
+    -218.0,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"The symmetrical domed chamber above looks as if it were burnt into solid rock\". today x 336.5 y -218.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:14190",
+   "frame": "space:the-grey-tiled-tunnel",
+   "at": [
+    337.5,
+    -218.0,
+    0
+   ],
+   "size": [
+    2.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"The chamber has many different levels linked by rickety wooden staircases\". today x 337.5 y -218.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:97226",
+   "frame": "space:the-grey-tiled-tunnel",
+   "at": [
+    336.5,
+    -219.0,
+    0
+   ],
+   "size": [
+    2.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"Iron bars have been erected to isolate this part of the cavern\". today x 336.5 y -219.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:14178",
+   "frame": "space:the-grey-tiled-tunnel",
+   "at": [
+    334.0,
+    -220.0,
+    0
+   ],
+   "size": [
+    1.0,
+    0.625
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"cut at an extremely steep angle\". today x 334.5 y -220.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:14179",
+   "frame": "space:the-grey-tiled-tunnel",
+   "at": [
+    335.0,
+    -220.0,
+    0
+   ],
+   "size": [
+    1.0,
+    0.625
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"It hasn't been fully widened yet\". today x 335.5 y -220.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:97225",
+   "frame": "space:the-grey-tiled-tunnel",
+   "at": [
+    336.5,
+    -220.0,
+    0
+   ],
+   "size": [
+    2.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"This cavern has been only recently extended and carved\". today x 336.5 y -220.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:14181",
+   "frame": "space:the-grey-tiled-tunnel",
+   "at": [
+    337.0,
+    -221.0,
+    0
+   ],
+   "evidence": "The Supported Passage (14181) stays where the first layout of this place (data/overlays/pandora_seed.json) stands it, stated here so that it is held together with the rooms this spec places beside it (FEAT.776, MAPEDIT.1432)"
+  },
+  {
+   "room": "map:14182",
+   "frame": "space:the-grey-tiled-tunnel",
+   "at": [
+    336.0,
+    -221.0,
+    0
+   ],
+   "evidence": "Cave of the Inferior (14182) stays where the first layout of this place (data/overlays/pandora_seed.json) stands it, stated here so that it is held together with the rooms this spec places beside it (FEAT.776, MAPEDIT.1432)"
+  },
+  {
+   "room": "map:14183",
+   "frame": "space:the-grey-tiled-tunnel",
+   "at": [
+    335.0,
+    -221.0,
+    0
+   ],
+   "evidence": "Diseased Sleeping Quarters (14183) stays where the first layout of this place (data/overlays/pandora_seed.json) stands it, stated here so that it is held together with the rooms this spec places beside it (FEAT.776, MAPEDIT.1432)"
+  },
+  {
+   "room": "map:14184",
+   "frame": "space:the-grey-tiled-tunnel",
+   "at": [
+    338.0,
+    -220.0,
+    0
+   ],
+   "evidence": "Intersection of the Lower Caves (14184) stays where the first layout of this place (data/overlays/pandora_seed.json) stands it, stated here so that it is held together with the rooms this spec places beside it (FEAT.776, MAPEDIT.1432)"
+  },
+  {
+   "room": "map:14185",
+   "frame": "space:the-grey-tiled-tunnel",
+   "at": [
+    338.0,
+    -219.0,
+    0
+   ],
+   "evidence": "The Grey-tiled Tunnel (14185) stays where the first layout of this place (data/overlays/pandora_seed.json) stands it, stated here so that it is held together with the rooms this spec places beside it (FEAT.776, MAPEDIT.1432)"
+  },
+  {
+   "room": "map:14186",
+   "frame": "space:the-grey-tiled-tunnel",
+   "at": [
+    339.0,
+    -219.0,
+    0
+   ],
+   "evidence": "The Grey-tiled Tunnel (14186) stays where the first layout of this place (data/overlays/pandora_seed.json) stands it, stated here so that it is held together with the rooms this spec places beside it (FEAT.776, MAPEDIT.1432)"
+  },
+  {
+   "room": "map:14187",
+   "frame": "space:the-grey-tiled-tunnel",
+   "at": [
+    339.0,
+    -218.0,
+    0
+   ],
+   "evidence": "The Decorated Meeting of Tunnels (14187) stays where the first layout of this place (data/overlays/pandora_seed.json) stands it, stated here so that it is held together with the rooms this spec places beside it (FEAT.776, MAPEDIT.1432)"
+  },
+  {
+   "room": "map:14188",
+   "frame": "space:the-grey-tiled-tunnel",
+   "at": [
+    339.0,
+    -217.0,
+    0
+   ],
+   "evidence": "A Ledge above an Underground River (14188) stays where the first layout of this place (data/overlays/pandora_seed.json) stands it, stated here so that it is held together with the rooms this spec places beside it (FEAT.776, MAPEDIT.1432)"
+  },
+  {
+   "room": "map:14189",
+   "frame": "space:the-grey-tiled-tunnel",
+   "at": [
+    338.0,
+    -217.0,
+    0
+   ],
+   "evidence": "Above the Water (14189) stays where the first layout of this place (data/overlays/pandora_seed.json) stands it, stated here so that it is held together with the rooms this spec places beside it (FEAT.776, MAPEDIT.1432)"
+  },
+  {
+   "room": "map:14192",
+   "frame": "space:the-grey-tiled-tunnel",
+   "at": [
+    338.0,
+    -217.0,
+    -1
+   ],
+   "evidence": "An Underground River (14192) stays where the first layout of this place (data/overlays/pandora_seed.json) stands it, stated here so that it is held together with the rooms this spec places beside it (FEAT.776, MAPEDIT.1432)"
+  }
+ ]
+}

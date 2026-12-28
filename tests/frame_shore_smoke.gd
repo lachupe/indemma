@@ -35,6 +35,11 @@ func run() -> void:
 	check_eq(params["map_origin"], Vector2(64, 64), "Ripple phase is fixed in frame coordinates")
 	check_eq(params["flow_north"], Vector4(-1, 0, -1, 0), "The stated current applies along the river")
 	check_eq(params["flow_south"], params["flow_north"], "The same current runs along both edges")
+	check(TypedRead.num(params, "foam_gain") > 0.0, "A stated river current enables surface foam")
+	var reaches: Dictionary[Rect2, Vector2] = {Rect2(-16, 0, 16, 16): Vector2(1.8, 1.0), Rect2(0, 0, 32, 16): Vector2(0.7, 0.0)}
+	check_eq(FrameLand.current_at(Vector2(-8, 8), reaches), Vector2(1.8, 1.0), "Rapid vertices carry speed and whitewater")
+	check_eq(FrameLand.current_at(Vector2(24, 8), reaches), Vector2(0.7, 0.0), "A long quiet reach keeps its own speed")
+	check_eq(FrameLand.current_at(Vector2(-24, 8), reaches), Vector2(1.8, 1.0), "Current continues past the channel end")
 	moving["bodies"][0]["kind"] = "lake"
 	check(not FrameLand.body_look(moving, 1, Vector2.ZERO).has("flow_north"), "Still bodies never inherit river flow")
 	var bed: PackedVector3Array = made["ground"][0]
@@ -53,8 +58,59 @@ func run() -> void:
 	var lifted := FrameLand.make(river(FrameLand.OPEN), &"river", Vector3i(4, -4, 1), [Color.GRAY], 1)
 	for point: Vector3 in lifted["water"][1][0]:
 		check(is_equal_approx(point.y, -4.6), "A storey change keeps the water at the same physical height")
+	check_swift_channel()
 	check_quay()
+	check_land_taken_away()
 	end_test()
+
+func check_swift_channel() -> void:
+	var channel: Dictionary[Rect2, Vector2] = {}
+	var fall := {"side": "east", "partner": "wall", "drop": 6.0}
+	SurroundMesh.river_reach(channel, Rect2(0, 0, 80, 16), 1.2, false, true, fall)
+	SurroundMesh.river_reach(channel, Rect2(-96, 0, 96, 16), 0.8, false, true, {})
+	SurroundMesh.river_reach(channel, Rect2(-112, 0, 16, 16), 1.2, false, true, {})
+	SurroundMesh.river_reach(channel, Rect2(-128, 0, 16, 16), 1.8, true, true, {})
+	var plunge := FrameLand.current_at(Vector2(78, 8), channel)
+	var wake := FrameLand.current_at(Vector2(60, 8), channel)
+	var downstream := FrameLand.current_at(Vector2(10, 8), channel)
+	var bridge := FrameLand.current_at(Vector2(-104, 8), channel)
+	var rapids := FrameLand.current_at(Vector2(-120, 8), channel)
+	check(plunge.x > wake.x and wake.x > downstream.x, "The plunge accelerates the reach nearest the lip")
+	check(plunge.y > wake.y and wake.y > downstream.y, "Whitewater disperses away from the foot of the waterfall")
+	check_eq(FrameLand.current_at(Vector2(-48, 8), channel), Vector2(0.8, 0), "The calm reach keeps its pace and stays free of whitewater")
+	check(rapids.x > bridge.x and rapids.y > bridge.y and bridge.y > 0.0, "Foam builds where the channel accelerates into rapids")
+	check_eq(FrameLand.current_at(Vector2(-152, 8), channel), rapids, "The torrent carries on through the mouth of the gorge")
+	channel.clear()
+	SurroundMesh.river_reach(channel, Rect2(0, 0, 16, 80), 1.2, false, true, {"side": "north", "partner": "wall", "drop": 6.0})
+	check_eq(FrameLand.current_at(Vector2(8, 2), channel), plunge, "North is the low Z end of a river")
+	check_eq(FrameLand.current_at(Vector2(8, 70), channel), downstream, "North bank turbulence dissipates to the south")
+	channel.clear()
+	SurroundMesh.river_reach(channel, Rect2(0, 0, 16, 16), 1.2, false, false, {})
+	check_eq(FrameLand.current_at(Vector2(8, 8), channel), Vector2(1.2, 0), "Unbroken rivers keep their flow without rapids")
+	channel.clear()
+	SurroundMesh.river_reach(channel, Rect2(0, 0, 16, 16), 0.0, false, true, fall)
+	check_eq(FrameLand.current_at(Vector2(8, 8), channel), Vector2.ZERO, "A still reach does not gain a current")
+
+func check_land_taken_away() -> void:
+	for turned: bool in [false, true]:
+		var file := river(FrameLand.OPEN, 0)
+		for k: int in 256:
+			file.body.encode_s16(k * 2, 460 if (floori(k / 16.0) if turned else k % 16) >= 8 else 0)
+			file.body[2 * 256 + k] = FrameLand.OPEN
+			file.body[4 * 256 + k] = 0
+		var high: Array[Rect2] = [Rect2(-200.0, -8.0, 400.0, 400.0) if turned else Rect2(-8.0, -200.0, 400.0, 400.0)]
+		var low: Array[Rect2] = [Rect2(-200.0, -408.0, 400.0, 400.0) if turned else Rect2(-408.0, -200.0, 400.0, 400.0)]
+		check(rises(FrameLand.make(file, &"river", Vector3i(4, -4, 0), [Color.GRAY], 0)) > 0, "A terrace shows its face")
+		check(rises(FrameLand.make(file, &"river", Vector3i(4, -4, 0), [Color.GRAY], 0, [], low)) > 0, "Ground that stands keeps its face where the ground below it is taken away")
+		check_eq(rises(FrameLand.make(file, &"river", Vector3i(4, -4, 0), [Color.GRAY], 0, [], high)), 0, "Ground that is taken away leaves no face standing over what is left")
+
+func rises(made: Dictionary) -> int:
+	var count := 0
+	var points: PackedVector3Array = made["ground"][0]
+	for i: int in points.size():
+		if points[i].y > 2.0 and absf((made["ground"][1][i] as Vector3).y) < 0.5 and absf(points[i].x) < 40.0 and absf(points[i].z) < 40.0:
+			count += 1
+	return count
 
 func check_quay() -> void:
 	var file := river(FrameLand.ROOM, 460)

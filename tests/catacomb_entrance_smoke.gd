@@ -244,5 +244,9 @@ func lid_on_mouth(view: MapRoomView, hatch: Node3D, head: MeshInstance3D, label:
 		"%s: the lid of the way down covers the catacomb's mouth, not the ground beside it: %s" % [label, lid])
 	check(lid.position.y >= -LANDED_TOLERANCE and lid.position.y <= LANDED_TOLERANCE,
 		"%s: the lid lies on the catacomb's rim (%.2f off it)" % [label, lid.position.y])
+	var arrow: Node3D = view.find_child(RoomExits.WAY_ARROW + "down", true, false) as Node3D
+	var point: Vector3 = into * (to_view * arrow.global_position) if arrow != null else Vector3.INF
+	check(absf(point.x) <= half.x and absf(point.z) <= half.y and point.y > 0.0,
+		"%s: the arrow of the way down stands over the catacomb's mouth: %s" % [label, point])
 
 func _initialize() -> void: call_deferred("run")

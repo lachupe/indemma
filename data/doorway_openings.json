@@ -1,13 +1,13 @@
 {
  "by": "tools/doorway_openings.py: measured on each doorway piece's model and each leaf model (FIX.922)",
  "floors": {
+  "house_parts/tharbad/gate-tower": [
+   0.27,
+   0.28
+  ],
   "props/meshy-icons/Old_Castle_Gatehouse": [
    0.3,
    0.34
-  ],
-  "props/meshy-mapedits-c/Tharbad_Gate_Tower": [
-   0.23,
-   0.3
   ],
   "wallkits/numenorean/gate": [
    0.26,
@@ -25,10 +25,16 @@
    "shape": "arch",
    "width": 3.0
   },
+  "house_parts/bree/door-leaf": {
+   "depth": 0.09,
+   "height": 2.66,
+   "shape": "square",
+   "width": 0.98
+  },
   "house_parts/bree_line/gate-leaf": {
    "depth": 0.27,
    "height": 4.83,
-   "shape": "arch",
+   "shape": "square",
    "width": 2.76
   },
   "house_parts/bree_line/iron-leaf": {
@@ -43,6 +49,42 @@
    "shape": "arch",
    "width": 1.4
   },
+  "house_parts/grey_havens/door-leaf": {
+   "depth": 0.12,
+   "height": 3.6,
+   "shape": "arch",
+   "width": 0.82
+  },
+  "house_parts/hobbit/burrow-leaf": {
+   "depth": 0.3,
+   "height": 1.95,
+   "shape": "arch",
+   "width": 2.0
+  },
+  "house_parts/hobbit/great-house-leaf": {
+   "depth": 0.32,
+   "height": 2.2,
+   "shape": "arch",
+   "width": 1.94
+  },
+  "house_parts/hobbit/stone-cottage-leaf": {
+   "depth": 0.3,
+   "height": 1.95,
+   "shape": "arch",
+   "width": 2.0
+  },
+  "house_parts/hobbit/stone-hall-leaf": {
+   "depth": 0.3,
+   "height": 1.95,
+   "shape": "arch",
+   "width": 2.0
+  },
+  "house_parts/lorien/gate-leaf": {
+   "depth": 0.17,
+   "height": 3.33,
+   "shape": "square",
+   "width": 2.06
+  },
   "house_parts/orc_camp/camp-gate-leaf": {
    "depth": 0.72,
    "height": 5.2,
@@ -54,6 +96,108 @@
    "height": 3.4,
    "shape": "square",
    "width": 2.75
+  },
+  "house_parts/rivendell/door-leaf": {
+   "depth": 0.12,
+   "height": 3.6,
+   "shape": "arch",
+   "width": 0.82
+  },
+  "house_parts/rivendell_look/leaf-column": {
+   "depth": 0.64,
+   "height": 4.6,
+   "shape": "square",
+   "width": 0.64
+  },
+  "house_parts/tharbad/south-gate-leaf-left": {
+   "depth": 0.3,
+   "height": 3.34,
+   "shape": "square",
+   "width": 1.99
+  },
+  "house_parts/tharbad/south-gate-leaf-right": {
+   "depth": 0.31,
+   "height": 3.34,
+   "shape": "square",
+   "width": 2.09
+  },
+  "house_parts/town_finish/tharbad-leaf-black": {
+   "depth": 0.12,
+   "height": 2.6,
+   "shape": "square",
+   "width": 1.1
+  },
+  "house_parts/town_finish/tharbad-leaf-black-metal": {
+   "depth": 0.12,
+   "height": 2.6,
+   "shape": "square",
+   "width": 0.55
+  },
+  "house_parts/town_finish/tharbad-leaf-green": {
+   "depth": 0.12,
+   "height": 2.6,
+   "shape": "square",
+   "width": 1.1
+  },
+  "house_parts/town_finish/tharbad-leaf-red-plaster": {
+   "depth": 0.12,
+   "height": 2.66,
+   "shape": "square",
+   "width": 0.98
+  },
+  "house_parts/town_finish/tharbad-leaf-stone": {
+   "depth": 0.12,
+   "height": 2.55,
+   "shape": "square",
+   "width": 0.53
+  },
+  "house_parts/vale_village/gate-leaf": {
+   "depth": 3.12,
+   "height": 5.31,
+   "shape": "square",
+   "width": 2.09
+  },
+  "house_parts/vale_village/gate-leaf_LOD1": {
+   "depth": 3.69,
+   "height": 5.38,
+   "shape": "square",
+   "width": 2.09
+  },
+  "house_parts/vale_village/gate-leaf_LOD2": {
+   "depth": 4.27,
+   "height": 5.8,
+   "shape": "arch",
+   "width": 2.09
+  },
+  "props/meshy-fornost-gate/Gate_Leaf": {
+   "depth": 0.52,
+   "height": 4.9,
+   "shape": "square",
+   "width": 2.78
+  },
+  "props/meshy-havens-gate/Havens_Forlond_Leaf": {
+   "depth": 0.41,
+   "height": 6.51,
+   "shape": "arch",
+   "width": 1.99
+  },
+  "props/meshy-havens-gate/Havens_Harlond_Leaf": {
+   "depth": 0.48,
+   "height": 6.38,
+   "shape": "arch",
+   "width": 2.4
+  },
+  "props/meshy-openings/Door_Leaf_Planks": {
+   "depth": 0.31,
+   "height": 2.2,
+   "shape": "square",
+   "width": 1.1
+  },
+  "props/meshy-openings/Door_Leaf_Stone_Slab": {
+   "depth": 0.29,
+   "height": 2.4,
+   "shape": "square",
+   "width": 1.35
   },
   "wallkits/dwarven/door-leaf": {
    "depth": 0.25,
@@ -123,6 +267,42 @@
    "shape": "arch",
    "width": 2.7
   },
+  "house_parts/bree/board-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/bree/brick-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/bree/footed-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/bree/gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/bree/gate-tall": {
+   "depth": 1.28,
+   "height": 6.05,
+   "shape": "square",
+   "width": 2.95
+  },
+  "house_parts/bree/stone-gate": {
+   "depth": 1.29,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
   "house_parts/bree_line/gate-frame": {
    "depth": 0.42,
    "height": 4.9,
@@ -147,6 +327,36 @@
    "shape": "arch",
    "width": 2.8
   },
+  "house_parts/fornost/gate": {
+   "depth": 1.36,
+   "height": 2.55,
+   "shape": "square",
+   "width": 2.4
+  },
+  "house_parts/grey_havens/gate": {
+   "depth": 1.2,
+   "height": 3.6,
+   "shape": "arch",
+   "width": 1.7
+  },
+  "house_parts/grey_havens/gate-small": {
+   "depth": 1.2,
+   "height": 2.4,
+   "shape": "arch",
+   "width": 1.8
+  },
+  "house_parts/lorien/guard-gate": {
+   "depth": 0.76,
+   "height": 3.4,
+   "shape": "square",
+   "width": 2.8
+  },
+  "house_parts/old_stone/gate": {
+   "depth": 1.27,
+   "height": 3.4,
+   "shape": "arch",
+   "width": 2.8
+  },
   "house_parts/orc_camp/gate-way-logs": {
    "depth": 0.84,
    "height": 3.4,
@@ -158,6 +368,174 @@
    "height": 3.4,
    "shape": "square",
    "width": 2.8
+  },
+  "house_parts/rivendell/gate": {
+   "depth": 1.2,
+   "height": 3.6,
+   "shape": "arch",
+   "width": 1.7
+  },
+  "house_parts/rivendell/gate-carved": {
+   "depth": 1.2,
+   "height": 3.3,
+   "shape": "arch",
+   "width": 1.7
+  },
+  "house_parts/tharbad/gate-tower": {
+   "depth": 22.84,
+   "height": 9.15,
+   "shape": "arch",
+   "width": 6.6
+  },
+  "house_parts/tharbad/street-gate": {
+   "depth": 0.5,
+   "height": 3.0,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/blue-board-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/blue-plaster-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/drape-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/gapped-board-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/green-board-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/green-plaster-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/grimy-board-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/hedge-board-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/log-post-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/mahogany-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/mossy-brick-gate": {
+   "depth": 1.18,
+   "height": 2.6,
+   "shape": "square",
+   "width": 1.1
+  },
+  "house_parts/town_finish/mould-gate": {
+   "depth": 1.19,
+   "height": 2.6,
+   "shape": "square",
+   "width": 1.1
+  },
+  "house_parts/town_finish/oak-panel-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/ochre-board-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/old-brick-gate": {
+   "depth": 1.18,
+   "height": 2.6,
+   "shape": "square",
+   "width": 1.1
+  },
+  "house_parts/town_finish/pale-wood-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/red-plaster-gate": {
+   "depth": 1.18,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/rust-tube-gate": {
+   "depth": 1.14,
+   "height": 2.6,
+   "shape": "square",
+   "width": 1.1
+  },
+  "house_parts/town_finish/silver-stone-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/sooty-brick-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/stall-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/wool-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/yellow-board-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/yellow-plaster-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
   },
   "props/meshy-desolation-models/Ruin_Doorway_Mannish": {
    "depth": 0.8,

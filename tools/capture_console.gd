@@ -18,7 +18,7 @@ const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const REFUSED_SETUP_EXIT_CODE: int = 6
 const REPLAYED_SETUP_MARKER: String = "## replayed set-up lines"
 const SETUP_VERBS: Array[String] = ["cam", "hour", "season", "weather", "graphics", "size", "hud", "mode", "open", "close",
-	"mobs", "ground", "profile", "feed", "discovery", "doors", "hide", "dial", "fine", "water", "grid", "accent"]
+	"mobs", "ground", "profile", "feed", "discovery", "doors", "hide", "dial", "fine", "atlas", "water", "grid", "accent"]
 
 var app: MapExplorer
 var console: CaptureConsole

@@ -1,0 +1,22 @@
+{
+ "name": "mapedit-20261225-tom-reject",
+ "who": "the user, 2026-12-25",
+ "rooms": [],
+ "spaces": {
+  "space:the-main-room": {
+   "state": "rejected",
+   "origin": "hand",
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line"
+  },
+  "space:house-3304": {
+   "state": "rejected",
+   "origin": "hand",
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line"
+  },
+  "space:house-17336": {
+   "state": "rejected",
+   "origin": "hand",
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line"
+  }
+ }
+}

@@ -11,7 +11,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tests.quick_gate_support import REAL, TIERS, Scratch
+from tests.quick_gate_support import REAL, TIERS, ParallelSuite, Scratch
 from tests.status_support import board_writes, parent_board
 
 
@@ -25,6 +25,43 @@ class Gate(Scratch):
         self.assertEqual(code, 0, said)
         self.assertEqual(self.engine_ran(), [])
         self.assertIn("PASSED", said)
+
+    def test_every_gate_scans_the_tracked_files_for_a_home_folder(self):
+        scans = ("no_committed_file_spells_a_machine", "no_data_file_names_a_home_folder", "every_exemption_is_still_used")
+        (self.repo / "tests/test_store_paths.py").write_text(
+            "# reads: world\nimport pathlib\nimport unittest\nclass Guard(unittest.TestCase):\n" + "".join(
+                f"    def test_{name}(self):\n        self.assertFalse(pathlib.Path('{name}').exists(), 'kept.gd: line 7')\n"
+                for name in scans))
+        self.commit("the scan")
+        code, said = self.gate()
+        self.assertEqual(code, 0, said)
+        self.assertIn("home paths: none", said)
+        for name in scans:
+            with self.subTest(scan=name):
+                (self.repo / name).write_text("")
+                code, said = self.gate()
+                self.assertEqual(code, 1, said)
+                self.assertIn("FAILED: a tracked file spells a home folder", said)
+                self.assertIn("kept.gd: line 7", said)
+                (self.repo / name).unlink()
+
+    def test_the_gate_after_a_bake_scans_too_because_a_bake_writes_tracked_files(self):
+        (self.repo / "tests/test_store_paths.py").write_text(
+            "import pathlib\nimport unittest\nclass Guard(unittest.TestCase):\n" + "".join(
+                f"    def test_{name}(self):\n        self.assertFalse(pathlib.Path('baked').exists())\n"
+                for name in ("no_committed_file_spells_a_machine", "no_data_file_names_a_home_folder", "every_exemption_is_still_used")))
+        head = self.commit("the scan")
+        (self.repo / "baked").write_text("")
+        done = self.run_in("tools/quick_gate.sh", "--no-fetch", "--no-cache", f"--base={head}", GATE_MAIN_REF=head, GATE_PHASE="after")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("FAILED: a tracked file spells a home folder", done.stdout)
+
+    def test_a_gate_without_the_scan_says_so_and_fails(self):
+        (self.repo / "tests/test_store_paths.py").unlink()
+        self.commit("no scan")
+        code, said = self.gate()
+        self.assertEqual(code, 1, said)
+        self.assertIn("home paths: NOT scanned", said)
 
     def test_the_gate_leaves_gate_json_and_run_all_summary_json(self):
         logs = self.tmp / "gate-out"
@@ -159,13 +196,14 @@ class Gate(Scratch):
 
     def test_a_failed_test_prints_its_error_lines(self):
         self.git("checkout", "-q", "-b", "work")
-        lines = ["# FAIL", "# log: ok: fine", "# log: FAILED CHECK: the door is open", "# log:   at: res://a.gd:3"]
+        lines = ["# FAIL", "# log: ok: fine", "# log: FAILED CHECK: the door is open", "# log:   at: res://a.gd:3", "# log: FAILED: bad state"]
         lines += [f"# log: ERROR: line {n}" for n in range(12)]
         (self.repo / "tests/beta_smoke.gd").write_text("\n".join(lines) + "\n")
         code, said = self.gate()
         self.assertEqual(code, 1, said)
         shown = [line for line in said.splitlines() if line.startswith("quick_gate:   beta_smoke: ")]
-        self.assertEqual(len(shown), 14, said)
+        self.assertEqual(len(shown), 15, said)
+        self.assertIn("quick_gate:   beta_smoke: FAILED: bad state", shown)
         self.assertEqual(shown[0], "quick_gate:   beta_smoke: FAILED CHECK: the door is open")
         self.assertNotIn("ok: fine", said)
         self.assertTrue(said.strip().splitlines()[-1].startswith("quick_gate: FAILED in"), "the verdict stays last")
@@ -287,9 +325,10 @@ class Gate(Scratch):
         self.assertNotIn("package old", said)
 
     def test_run_all_names_the_error_lines_of_a_failed_test(self):
-        (self.repo / "tests/beta_smoke.gd").write_text("# FAIL\n# log: FAILED CHECK: the door is open\n")
+        (self.repo / "tests/beta_smoke.gd").write_text("# FAIL\n# log: FAILED CHECK: the door is open\n# log: FAILED: bad state\n")
         done, results = self.run_all("beta_smoke")
         self.assertEqual(done.returncode, 1)
+        self.assertIn("  beta_smoke: FAILED: bad state", done.stdout)
         self.assertIn("  beta_smoke: FAILED CHECK: the door is open", done.stdout)
 
     def test_a_pass_with_errors_is_explained(self):
@@ -453,6 +492,21 @@ class Gate(Scratch):
         self.assertIn("FAILED: python (test_bad)", said)
         self.assertIn("test_bad: AssertionError: no", said, "the failed module's own log, not the tail of all of them")
 
+    def test_the_gate_hands_the_runner_the_switch_off_unless_it_is_set(self):
+        runner = self.repo / "tests/run_all.sh"
+        shutil.copy2(runner, self.repo / "tests/run_all_real.sh")
+        seen = self.tmp / "switch.txt"
+        runner.write_text(f'#!/bin/bash\nprintf "%s\\n" "${{TEST_RECORD-unset}}" >> "{seen}"\nexec tests/run_all_real.sh "$@"\n')
+        env = {k: v for k, v in self.env.items() if k != "TEST_RECORD"}
+        for given, wanted in ((None, "0"), ("1", "1")):
+            seen.unlink(missing_ok=True)
+            (self.repo / "tests/alpha_smoke.gd").write_text(f"# {given}\n")
+            done = subprocess.run(["tools/quick_gate.sh"], cwd=self.repo, env={**env, **({} if given is None else {"TEST_RECORD": given})},
+                                  capture_output=True, text=True, timeout=120)
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            self.assertEqual(seen.read_text().split(), [wanted] * len(seen.read_text().split()), given)
+            self.assertTrue(seen.exists(), given)
+
     def test_the_gate_runs_a_process_per_picked_module_through_the_one_runner(self):
         """TEST.1: the gate and run_all share tools/py_tests.sh; neither runs unittest itself."""
         shim = self.tmp / "shim"
@@ -467,11 +521,11 @@ class Gate(Scratch):
         self.assertEqual(done.returncode, 0, said)
         self.assertIn("python: 3 modules passed (3 modules, 0 failed", said)
         self.assertNotIn("quick_gate: part: ", said, "recording is off unless TEST_RECORD=1")
-        runs = [line for line in (self.tmp / "python3.log").read_text().splitlines() if "-m unittest" in line]
+        runs = [line for line in (self.tmp / "python3.log").read_text().splitlines() if "-m tests.python_test_timeout --plain" in line]
         self.assertEqual(sorted(line.split()[-1] for line in runs), ["test_one.py", "test_three.py", "test_two.py"])
         done = self.run_in("tests/run_all.sh", "test_two.py", "test_three.py", PATH=f"{shim}:{self.env['PATH']}")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        after = [line for line in (self.tmp / "python3.log").read_text().splitlines() if "-m unittest" in line]
+        after = [line for line in (self.tmp / "python3.log").read_text().splitlines() if "-m tests.python_test_timeout --plain" in line]
         self.assertEqual(sorted(line.split()[-1] for line in after[len(runs):]), ["test_three.py", "test_two.py"])
         times = (self.repo / ".git/python-durations").read_text().split()
         self.assertIn("test_two.py", times, "the run's times are kept for the next one's order")
@@ -509,6 +563,16 @@ class AParentBoard(unittest.TestCase):
                               timeout=300)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertEqual(board_writes(board), [])
+
+
+def load_tests(loader, standard_tests, pattern):
+    return ParallelSuite(standard_tests, heavy={
+        "test_a_direct_run_with_a_simulated_main_failure_leaves_the_callers_board_alone",
+        "test_a_red_check_of_the_baked_world_waits_for_the_bake_and_any_other_red_still_fails",
+        "test_the_always_pair_runs_when_a_script_or_data_changed",
+        "test_gate_exit_uses_the_stored_main_verdict",
+        "test_a_gate_waits_for_its_token_and_a_package_member_takes_none",
+    })
 
 
 if __name__ == "__main__":

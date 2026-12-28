@@ -164,6 +164,10 @@ func build_developer_entries(menu: EdgeMenu) -> void:
 	SkyPreview.build(menu, ports.session.readers.world_clock, ports.session.readers.weather, ports.ui.lighting, ports.ui.ground_cover)
 	entries.add_separator(page, 300, "Tools")
 	entries.add_check(&"developer.mobs", page, "Mobs", mob_panel.toggle, func() -> bool: return mob_panel.visible, 310, "#dev mobs")
+	entries.add_check(&"developer.room_steps", page, "Shift steps about in the room", func() -> void:
+		input_controller.steps.set_on(not input_controller.steps.on)
+		ports.ui.remember_settings(),
+		func() -> bool: return input_controller.steps.on, 320)
 
 func register_windows(windows: WindowRegistry) -> void:
 	windows.add("map", "Large map", camera_controller.set_large_map.bind(true), camera_controller.set_large_map.bind(false),
@@ -320,10 +324,17 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 				ports.ui.hud.palette.set_ornament_mode(mode)
 				ports.ui.remember_settings(),
 			func() -> bool: return ports.ui.hud.palette.ornament_mode == mode, mode_index)
+	entries.add_check(&"view.console", interface, "Log & command line", func() -> void:
+		ports.ui.hud.set_console_shown(not ports.ui.hud.console_shown()),
+		func() -> bool: return ports.ui.hud.console_shown(), 19)
 	entries.add_check(&"view.hud_panels", interface, "HUD panels", func() -> void:
 		ports.ui.hud.set_panels_shown(not ports.ui.hud.panels_shown)
 		ports.ui.remember_settings(),
 		func() -> bool: return ports.ui.hud.panels_shown, 20)
+	entries.add_check(&"view.toolbox", interface, "Toolbox column", func() -> void:
+		ports.ui.hud.set_toolbox_shown(ports.ui.hud.toolbox_hidden)
+		ports.ui.remember_settings(),
+		func() -> bool: return not ports.ui.hud.toolbox_hidden, 20)
 	entries.add_check(&"view.quick_actions", interface, "Quick actions", func() -> void:
 		ports.ui.hud.set_quick_actions_shown(not ports.ui.hud.quick_actions_shown())
 		ports.ui.remember_settings(),
@@ -351,12 +362,6 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 				ports.ui.remember_settings(),
 			func() -> bool: return UiScale.setting_of(ports.ui.viewport().get_tree().root) == setting)
 	entries.add_check(&"view.large_map", interface, "Large map", ports.ui.hud.menu.windows.toggle.bind("map"), ports.ui.hud.menu.windows.is_open.bind("map"), 24, "#window map")
-	entries.add_check(&"view.large_transcript", interface, "Large transcript", func() -> void:
-		ports.ui.hud.set_view_mode("world" if ports.ui.hud.view_mode == "log" else "log"),
-		func() -> bool: return ports.ui.hud.view_mode == "log", 25, "#mode log")
-	entries.add_check(&"view.transcript_mode", interface, "Transcript mode", func() -> void:
-		ports.ui.hud.set_view_mode("world" if ports.ui.hud.transcript_mode() else "transcript"),
-		func() -> bool: return ports.ui.hud.transcript_mode(), 26, "#cycle view")
 	entries.add_check(&"view.fullscreen", interface, "Full screen", toggle_fullscreen,
 		func() -> bool: return ports.ui.viewport().get_window().mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN], 27)
 	var frame_stats: FrameStats = FrameStats.attach(ports.ui.hud)
@@ -426,6 +431,9 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 		func() -> bool: return camera_controller.third_mouse_look, 52)
 	entries.add(&"game.keys", SettingsWindow.PATH, SettingsWindow.CLIENT, ports.ui.hud.menu.windows.open.bind("keys"), 30)
 	var log: String = SettingsWindow.PATH + "/" + LogSettingsDialog.TITLE
+	entries.add_check(&"view.transcript_full", log, "Full screen transcript",
+		func() -> void: ports.ui.hud.set_full_transcript(not ports.ui.hud.full_transcript),
+		func() -> bool: return ports.ui.hud.full_transcript, 9)
 	entries.add_check(&"view.transcript_descriptions", log, "Room descriptions in the transcript", func() -> void:
 		session_controller.transcript.set_descriptions_shown(not session_controller.transcript.shown)
 		ports.ui.remember_settings(),
@@ -478,6 +486,7 @@ func build_places(menu: EdgeMenu) -> void:
 				and frame.portrait.get_rect().has_point(click.position):
 			ports.ui.hud.menu.registry.run(&"game.profile"))
 	ports.ui.hud.link.pressed.connect(func() -> void: ports.ui.hud.menu.registry.run(&"game.link"))
+	ports.ui.hud.link.waiting = session_controller.connect_held
 
 func read_input_state() -> Dictionary:
 	return {
@@ -525,6 +534,7 @@ func ensure_settings() -> SettingsWindow:
 		graphics.shadows_chosen.connect(ports.ui.lighting.set_sun_shadows)
 		graphics.cascades_chosen.connect(ports.ui.lighting.set_sun_cascades)
 		graphics.lighting_chosen.connect(ports.ui.lighting.refresh_lighting)
+		graphics.house_detail_chosen.connect(ports.ui.lighting.set_house_detail)
 		graphics.feature_notes = ports.ui.lighting.feature_notes
 	graphics.set_developer(menu.registry.developer)
 	graphics.embed(settings.close)
@@ -542,6 +552,7 @@ func ensure_settings() -> SettingsWindow:
 	connection_page = ConnectionPage.new()
 	connection_page.bind(ports.session)
 	connection_page.bind_clients(client_port, commands.engine.mmapper, ports.ui.remember_settings)
+	connection_page.bind_shared_layout(ports.ui.hud, ports.ui.remember_settings)
 	settings.add_page(SettingsWindow.CONNECTION, connection_page)
 	settings.copy_reset_asked.connect(menu.windows.open.bind("copyreset"))
 	settings.tab_shown.connect(func(tab: String) -> void:

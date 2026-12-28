@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "muddy-burrow-13502582",
  "space": "space:muddy-burrow-2",
- "bundle_hash": "9008f0db25c7",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "The buried remains of an ancient stone tunnel under a wooded river peninsula, reached through a hidden mud door down from the soft ground of Riverside Woods. A beast has clawed a muddy burrow through the caved-in end; north of it the old masonry stands as a narrow, crumbling stone passage that bends west into a tall, toppled passageway, caved in beyond, where lizards lurk among bones and a sleeping burrow.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "have dug this muddy"
+   "quote": "have dug this muddy",
+   "text_hash": "3493b9fe6702"
   },
   {
    "key": "mume:5850658",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "this narrow passageway is roughly rectangular"
+   "quote": "this narrow passageway is roughly rectangular",
+   "text_hash": "9b289318dd62"
   },
   {
    "key": "mume:2725676",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "assembled from grey stone blocks which"
+   "quote": "assembled from grey stone blocks which",
+   "text_hash": "bdb28dc9dfb0"
   }
  ],
  "ways": [],

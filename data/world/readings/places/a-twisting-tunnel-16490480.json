@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "a-twisting-tunnel-16490480",
  "space": "space:the-old-orc-caves",
- "bundle_hash": "4d6da8b6aaca",
  "restamped": "2026-10-08: the stored hash was brought up to today's rooms. What changed since the place was read is the found layer's account of the place, which this reading's own stated sky changed when it was applied through the found layer (branch found, TODO B.6): the rules' cave holds 50 rooms, not 51 (the watch room, roofed, is no longer under rock; the Pandora layer still places it in the cave's frame), its evidence and note say so, and its skies count underground 49. The reading passes the tool's check against today's bundle. It was not read again.",
  "reader": "claude-opus-5-5",
  "read_on": "2026-10-07",
@@ -16,7 +15,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "an ample natural cavern"
+   "quote": "an ample natural cavern",
+   "text_hash": "bbbf10e8b82f"
   },
   {
    "key": "mume:11921428",
@@ -25,7 +25,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "spacious guardroom with cold rock walls"
+   "quote": "spacious guardroom with cold rock walls",
+   "text_hash": "1da3161d7b60"
   },
   {
    "key": "mume:5000747",
@@ -34,7 +35,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "carved through the solid red rock"
+   "quote": "carved through the solid red rock",
+   "text_hash": "55a73745cdf4"
   },
   {
    "key": "mume:9944",
@@ -43,7 +45,8 @@
    "made": "hewn",
    "level": 1,
    "basis": "stated",
-   "quote": "stairs have been carved into the rock"
+   "quote": "stairs have been carved into the rock",
+   "text_hash": "fb92043f7342"
   },
   {
    "key": "mume:14314029",
@@ -52,7 +55,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the unseen ceiling high above"
+   "quote": "the unseen ceiling high above",
+   "text_hash": "d05a36f78297"
   },
   {
    "key": "mume:13156908",
@@ -61,7 +65,8 @@
    "made": "built",
    "level": 2,
    "basis": "implied",
-   "quote": "dimly lit by six narrow windows"
+   "quote": "dimly lit by six narrow windows",
+   "text_hash": "0f5c852ff3de"
   },
   {
    "key": "mume:398807",
@@ -70,7 +75,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "its red rock walls"
+   "quote": "its red rock walls",
+   "text_hash": "fdd872982a61"
   },
   {
    "key": "mume:10018126",
@@ -79,7 +85,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "narrow opening in the east wall"
+   "quote": "narrow opening in the east wall",
+   "text_hash": "422ced82bd32"
   },
   {
    "key": "mume:6620544",
@@ -88,7 +95,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "a high majestic cavehall"
+   "quote": "a high majestic cavehall",
+   "text_hash": "1e4d02be69cc"
   },
   {
    "key": "mume:2052238",
@@ -97,7 +105,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "The tunnel ceiling beams are so low"
+   "quote": "The tunnel ceiling beams are so low",
+   "text_hash": "7d4419682443"
   },
   {
    "key": "mume:4570780",
@@ -106,7 +115,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "A small cave has been hewn"
+   "quote": "A small cave has been hewn",
+   "text_hash": "58456921cd17"
   },
   {
    "key": "mume:10189883",
@@ -115,7 +125,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the faint outline of the ceiling"
+   "quote": "the faint outline of the ceiling",
+   "text_hash": "caefe5ea46a7"
   },
   {
    "key": "mume:10461732",
@@ -124,7 +135,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The red rock walls of the cavehall"
+   "quote": "The red rock walls of the cavehall",
+   "text_hash": "eb0ed13b9f9a"
   },
   {
    "key": "mume:5042776",
@@ -133,7 +145,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "The low, greystone tunnel"
+   "quote": "The low, greystone tunnel",
+   "text_hash": "f5d24fce05f9"
   },
   {
    "key": "mume:5000458",
@@ -142,7 +155,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "low ceiling and bare rock walls"
+   "quote": "low ceiling and bare rock walls",
+   "text_hash": "0493e2d5ff3c"
   },
   {
    "key": "mume:3921180",
@@ -151,7 +165,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "in a room so low"
+   "quote": "in a room so low",
+   "text_hash": "decf396a5776"
   },
   {
    "key": "mume:4733859",
@@ -160,7 +175,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "deeper into the heart of the Redhorn"
+   "quote": "deeper into the heart of the Redhorn",
+   "text_hash": "2d9f90a61829"
   },
   {
    "key": "mume:12272352",
@@ -169,7 +185,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the same red stone walls"
+   "quote": "the same red stone walls",
+   "text_hash": "fd3495b61230"
   },
   {
    "key": "mume:10111194",
@@ -178,7 +195,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The red rock walls, blackened by"
+   "quote": "The red rock walls, blackened by",
+   "text_hash": "ec6af55dc953"
   },
   {
    "key": "mume:2458819",
@@ -187,7 +205,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "This worn tunnel slopes gently"
+   "quote": "This worn tunnel slopes gently",
+   "text_hash": "349d82099a31"
   },
   {
    "key": "mume:10200763",
@@ -196,7 +215,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "You have reached a dark cave"
+   "quote": "You have reached a dark cave",
+   "text_hash": "8ea712524518"
   },
   {
    "key": "mume:16031273",
@@ -205,7 +225,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "standing in a natural burrow"
+   "quote": "standing in a natural burrow",
+   "text_hash": "69998b69517c"
   },
   {
    "key": "mume:9351893",
@@ -214,7 +235,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "low ceiling and bare rock walls"
+   "quote": "low ceiling and bare rock walls",
+   "text_hash": "565d8a2b3133"
   },
   {
    "key": "mume:5640154",
@@ -223,7 +245,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "deeper into the heart of the"
+   "quote": "deeper into the heart of the",
+   "text_hash": "0b3fccafd33b"
   },
   {
    "key": "mume:7262178",
@@ -232,7 +255,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the small grotto leaves the passage"
+   "quote": "the small grotto leaves the passage",
+   "text_hash": "19e1e67c08e6"
   },
   {
    "key": "mume:8763926",
@@ -241,7 +265,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The stone tunnel runs north-south here"
+   "quote": "The stone tunnel runs north-south here",
+   "text_hash": "660b00a3cd94"
   },
   {
    "key": "mume:3426756",
@@ -250,7 +275,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "hewn into the red rock"
+   "quote": "hewn into the red rock",
+   "text_hash": "aa9182878e22"
   },
   {
    "key": "mume:7830564",
@@ -259,7 +285,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "roughly hewn into the rocky floor"
+   "quote": "roughly hewn into the rocky floor",
+   "text_hash": "006a9587795a"
   },
   {
    "key": "mume:4669240",
@@ -268,7 +295,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "It's a dark sullen cave"
+   "quote": "It's a dark sullen cave",
+   "text_hash": "814c78293df6"
   },
   {
    "key": "mume:790457",
@@ -277,7 +305,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "hewn into the grey rock of the mountain"
+   "quote": "hewn into the grey rock of the mountain",
+   "text_hash": "9e7e9cc56573"
   },
   {
    "key": "mume:15331877",
@@ -286,7 +315,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "The red stone of the chamber walls"
+   "quote": "The red stone of the chamber walls",
+   "text_hash": "b5f75097ce48"
   },
   {
    "key": "mume:13596458",
@@ -295,7 +325,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "slight downward slope towards the north"
+   "quote": "slight downward slope towards the north",
+   "text_hash": "0f53e8f84576"
   },
   {
    "key": "mume:1021816",
@@ -304,7 +335,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The narrow tunnel is coming from"
+   "quote": "The narrow tunnel is coming from",
+   "text_hash": "4d616684d242"
   },
   {
    "key": "mume:4334180",
@@ -313,7 +345,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "carving it through the red rock"
+   "quote": "carving it through the red rock",
+   "text_hash": "3e73427a7aad"
   },
   {
    "key": "mume:9695512",
@@ -322,7 +355,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "The narrow tunnel comes from the south"
+   "quote": "The narrow tunnel comes from the south",
+   "text_hash": "78a1b92955a5"
   },
   {
    "key": "mume:4005117",
@@ -331,7 +365,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A long, low tunnel extends"
+   "quote": "A long, low tunnel extends",
+   "text_hash": "5c35eade3bb7"
   },
   {
    "key": "mume:2408342",
@@ -340,7 +375,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "a spacious cavern with reddish stone walls"
+   "quote": "a spacious cavern with reddish stone walls",
+   "text_hash": "2bd61c2a693c"
   },
   {
    "key": "mume:15021866",
@@ -349,7 +385,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "roughly hewn into the solid rock"
+   "quote": "roughly hewn into the solid rock",
+   "text_hash": "12f08ed1dd39"
   },
   {
    "key": "mume:507464",
@@ -358,7 +395,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "through the red rock mountain base"
+   "quote": "through the red rock mountain base",
+   "text_hash": "8c7b2d7aa41d"
   },
   {
    "key": "mume:7727596",
@@ -367,7 +405,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "The tunnel floor is even and smooth"
+   "quote": "The tunnel floor is even and smooth",
+   "text_hash": "41fb4c4e7b3f"
   },
   {
    "key": "mume:8304858",
@@ -376,7 +415,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "Its appearance is clearly natural"
+   "quote": "Its appearance is clearly natural",
+   "text_hash": "a01d1bfe57a6"
   },
   {
    "key": "mume:8318154",
@@ -385,7 +425,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "red rock of Caradhras, but carefully smoothed"
+   "quote": "red rock of Caradhras, but carefully smoothed",
+   "text_hash": "48cac86e5050"
   },
   {
    "key": "mume:3740204",
@@ -394,7 +435,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "The tunnel comes to an abrupt end"
+   "quote": "The tunnel comes to an abrupt end",
+   "text_hash": "307d8693643a"
   },
   {
    "key": "mume:8702017",
@@ -403,7 +445,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "a steeply descending slope towards"
+   "quote": "a steeply descending slope towards",
+   "text_hash": "76b51d44b2d8"
   },
   {
    "key": "mume:2037496",
@@ -412,7 +455,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "hewn into the red rock of Caradhras"
+   "quote": "hewn into the red rock of Caradhras",
+   "text_hash": "3eb3dfc9ad68"
   },
   {
    "key": "mume:9136570",
@@ -421,7 +465,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "footholds have been hewn into the stone"
+   "quote": "footholds have been hewn into the stone",
+   "text_hash": "9add287ac67c"
   },
   {
    "key": "mume:6411034",
@@ -430,7 +475,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "carved into the solid mountain"
+   "quote": "carved into the solid mountain",
+   "text_hash": "72fd695d82eb"
   },
   {
    "key": "mume:5833491",
@@ -439,7 +485,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "the tunnel splits into the three"
+   "quote": "the tunnel splits into the three",
+   "text_hash": "c37868bc22a2"
   },
   {
    "key": "mume:14561414",
@@ -448,7 +495,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "stalagmites hanging from the ceiling"
+   "quote": "stalagmites hanging from the ceiling",
+   "text_hash": "72eaf8ae5554"
   },
   {
    "key": "mume:11809087",
@@ -457,7 +505,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "a small dry cave"
+   "quote": "a small dry cave",
+   "text_hash": "1779569648f4"
   },
   {
    "key": "mume:15206625",
@@ -466,7 +515,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "A great underground lake"
+   "quote": "A great underground lake",
+   "text_hash": "bde33640bb3c"
   }
  ],
  "ways": [

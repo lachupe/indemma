@@ -732,6 +732,13 @@ def window_sheet(lab, model, sheets=None):
     return sheets.sheet(lab, model) if sheets is not None else sheet_window(lab, model)[0]
 
 
+def tile_sheet(lab, model, sheets=None):
+    """The float32 sheet of one tile's padded reach window: window_sheet() where any reach in the window is big, else each wet point's reach
+    level, NaN at dry points."""
+    wet = lab > 0
+    return window_sheet(lab, model, sheets) if model.big[lab[wet]].any() else np.where(wet, model.level[lab], np.nan).astype(np.float32)
+
+
 def shore_ring(lab, sheet):
     """(reach, height) over a window: for each dry point 8-adjacent to water, the lowest sheet among the water points beside it and that
     point's reach (the shore ring); reach 0 and NaN elsewhere."""
@@ -767,10 +774,7 @@ def sheet_bands(final, doc, sheets=None):
             if not (lab > 0).any():
                 continue
             wet = lab > 0
-            if model.big[lab[wet]].any():
-                sheet = window_sheet(lab, model, sheets)
-            else:
-                sheet = np.where(wet, model.level[lab], np.nan).astype(np.float32)
+            sheet = tile_sheet(lab, model, sheets)
             ring_reach, ring_height = shore_ring(lab, sheet)
             own = (slice(oy, oy + ty), slice(ox, ox + tx))
             there = (slice(0, ty), slice(x0, x0 + tx))
@@ -938,6 +942,7 @@ def write(world, meta, final, doc, say=print):
 def load(folder):
     """The inputs of every rule from a world folder: dict of land (float16), labels (int32), box, plates, heights, doc, levels."""
     from bake.shared.world_io import WorldFolder
+    from bake.water import bank_backs
     world = WorldFolder(folder)
     with open(os.path.join(folder, "heights.json")) as handle:
         heights = json.load(handle)
@@ -949,7 +954,7 @@ def load(folder):
         door_list = (json.load(handle).get("doors") or {}).get("list") or []
     return {"doors": door_list, "land": world.fine, "labels": world.labels, "box": world.box, "plates": surface["plates"],
             "open_water": (surface.get("features") or {}).get("open_water") or [], "heights": heights, "doc": doc,
-            "levels": reach_levels(doc)}
+            "levels": reach_levels(doc), "exits": bank_backs.map_exits(), "cuts": bank_backs.land_cuts(folder)}
 
 
 def faults(folder, sheets=None):
@@ -970,7 +975,7 @@ def faults(folder, sheets=None):
         "R3": outline_faults(wet, exempt=decks | outlines.at_steps(labels, sheet) | outlines.thin_water(labels) | outlines.middles(plates, box, labels.shape) | outlines.ledges(land, labels, sheet)),
         "R4": dict(deck_faults(land, wet, box, plates, dock_levels={d["room"]: float(d["level"]) for d in w["doc"].get("docks") or []}), under=dock_water.under(w["heights"], w["doc"])),
         "R5": level_faults(w["heights"], w["doc"], w["levels"]),
-        "R6": closed_faults(land, box, plates, w["heights"], w["doc"], w["levels"]),
+        "R6": closed_faults(land, box, plates, w["heights"], w["doc"], w["levels"], exits=w.get("exits"), wet=wet, keep=decks | thresholds, cuts=w.get("cuts")),
         "R7": fall_faults(w["doc"]),
         "R8": bed_faults(land, labels, w["levels"]),
         "R9": plate_faults(land, box, plates, w["heights"]),
@@ -1052,7 +1057,7 @@ def census(folder, say=print):
 
 
 from bake.water.water_ends import closed_faults  # noqa: E402,F401
-from bake.water.water_channels import CHANNEL_LEAST, CHANNEL_MARGIN, channel_faults, link_fault, water_links  # noqa: E402,F401
+from bake.water.water_channels import CHANNEL_HALF, CHANNEL_LEAST, CHANNEL_MARGIN, channel_faults, link_fault, water_links  # noqa: E402,F401
 
 
 if __name__ == "__main__":

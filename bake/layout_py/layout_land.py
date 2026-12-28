@@ -13,7 +13,7 @@ from bake.room_rules.room_facts import words
 
 def clear_elevation(layout):
     land = layout.land
-    for name in ("elevation", "elevation_records", "border_ways", "ledge_rooms"):
+    for name in ("elevation", "elevation_records", "border_ways", "ledge_rooms", "hand_stands"):
         land.props[name].clear()
     layout.elevation_groups.clear()
     put(layout, "elevation_counts", {})
@@ -59,7 +59,7 @@ def hand_bridge_missed(layout, stored):
                 if room != id and room not in stored and room not in layout.places.moved and not ml.water(layout, room):
                     return True
         if _moved_by(layout, id) != "hand" or id not in layout.rooms or ml.frame_of(layout, id) != ml.WORLD \
-                or ml.water(layout, id) or ml.deathtrap(layout, id):
+                or ml.water(layout, id) or ml.undrawn(layout, id):
             continue
         for room in ml.rooms_at(layout, ml.WORLD, ml.cell_of(layout, id)):
             if room != id and ml.water(layout, room) and room not in stored and room not in layout.places.moved \
@@ -69,7 +69,7 @@ def hand_bridge_missed(layout, stored):
 
 
 def over_by_hand(layout, id):
-    if _moved_by(layout, id) != "hand" or ml.water(layout, id) or ml.deathtrap(layout, id):
+    if _moved_by(layout, id) != "hand" or ml.water(layout, id) or ml.undrawn(layout, id):
         return False
     entry = layout.places.hand.get(id)
     return isinstance(entry, dict) and bool(entry.get("over", False))
@@ -104,7 +104,7 @@ def rivers_under(layout):
                 if ml.cell_of(layout, id) == middle or rect_index.joined(layout, a, b):
                     continue
                 for room in ml.rooms_at(layout, ml.WORLD, middle):
-                    if not ml.water(layout, room) and not ml.deathtrap(layout, room) and room not in taken \
+                    if not ml.water(layout, room) and not ml.undrawn(layout, room) and room not in taken \
                             and (river or room in ml.of_room(layout, id, "up")):
                         found = [room, a, b]
                         break
@@ -126,7 +126,7 @@ def rivers_under(layout):
         pair = across(layout, id, waters) if not found and river else []
         if pair:
             for room in ml.rooms_at(layout, ml.WORLD, ml.cell_of(layout, id)):
-                if room != id and not ml.water(layout, room) and not ml.deathtrap(layout, room) and room not in taken \
+                if room != id and not ml.water(layout, room) and not ml.undrawn(layout, room) and room not in taken \
                         and _moved_by(layout, room) == "hand":
                     found = [room, pair[0], pair[1]]
                     break
@@ -164,12 +164,12 @@ def across(layout, id, waters):
 
 def hand_river_under(layout, id, taken):
     if _moved_by(layout, id) != "hand" or id not in layout.rooms or ml.frame_of(layout, id) != ml.WORLD \
-            or not ml.water(layout, id) or ml.deathtrap(layout, id):
+            or not ml.water(layout, id) or ml.undrawn(layout, id):
         return []
     cell = ml.cell_of(layout, id)
     bridge = ""
     for room in ml.rooms_at(layout, ml.WORLD, cell):
-        if room != id and ml.is_bridge(layout, room) and not ml.water(layout, room) and not ml.deathtrap(layout, room) and room not in taken:
+        if room != id and ml.is_bridge(layout, room) and not ml.water(layout, room) and not ml.undrawn(layout, room) and room not in taken:
             bridge = room
             break
     if bridge == "":
@@ -200,7 +200,7 @@ def stored_under_holds(layout, stored):
         for other in entry[0:3]:
             if str(other) not in layout.rooms or ml.frame_of(layout, str(other)) != ml.WORLD:
                 return False
-        if ml.water(layout, bridge) or ml.deathtrap(layout, bridge):
+        if ml.water(layout, bridge) or ml.undrawn(layout, bridge):
             return False
     return True
 
@@ -243,6 +243,8 @@ def apply_elevation(layout, solved):
     for key, value in bridge_ways(layout).items():
         if key not in land.border_ways:
             land.border_ways[key] = value
+    land.hand_stands.clear()
+    land.hand_stands.update(solved.get("hand_stands", {}))
     land.ledge_rooms.clear()
     for key in land.border_ways:
         if bool(land.border_ways[key].get("ledge", False)) or bool(land.border_ways[key].get("eased", False)):
@@ -431,7 +433,7 @@ def miniature_ground(layout, record):
 
 def land_across(layout, rid, direction):
     for other in map_layout.of_room(layout, rid, direction):
-        if other != rid and not map_layout.water(layout, other) and not map_layout.deathtrap(layout, other):
+        if other != rid and not map_layout.water(layout, other) and not map_layout.undrawn(layout, other):
             return other
     return ""
 
@@ -439,7 +441,7 @@ def land_across(layout, rid, direction):
 def bank_pairs(layout):
     result = {}
     for rid in layout.rooms:
-        if not map_layout.water(layout, rid) or map_layout.deathtrap(layout, rid):
+        if not map_layout.water(layout, rid) or map_layout.undrawn(layout, rid):
             continue
         pairs = []
         for side in (0, 1):

@@ -23,6 +23,10 @@ var _keeps_wire: bool = false
 var _generation: int = 0
 var _sync_job: SyncMap.Job = null
 var _sync_path: String = ""
+var _sync_map: MapCatalogue = null
+var _sync_asked: String = ""
+var _sync_number: int = 0
+var _sync_rewritten: bool = false
 
 func _init() -> void:
 	kind = "embedded"
@@ -52,7 +56,7 @@ func open(_url: String) -> void:
 		_link_thread = LinkThread.new(clock)
 		_link_thread.start()
 		_link_thread.ask(LinkThread.Ask.KEEP_WIRE, [_keeps_wire])
-	_link_thread.clock = clock
+	_link_thread.ask(LinkThread.Ask.CLOCK, [clock])
 	_link_thread.purge()
 	_generation += 1
 	_active = true
@@ -68,6 +72,7 @@ func close() -> void:
 
 func release() -> void:
 	close()
+	use_map(null)
 	if _link_thread != null:
 		_link_thread.stop()
 		_link_thread = null
@@ -76,16 +81,40 @@ func is_open() -> bool:
 	return _active
 
 func use_map(map: MapCatalogue) -> void:
+	_sync_map = map
+	_sync_rewritten = false
+	_write_sync()
+
+func _write_sync() -> void:
 	if _sync_job != null:
 		_sync_job.finish()
-	_sync_job = SyncMap.Job.new(map) if map != null else null
+	_sync_job = SyncMap.Job.new(_sync_map) if _sync_map != null else null
 	_sync_path = ""
-	sync_state = "writing" if map != null else ""
+	_sync_asked = ""
+	_sync_number += 1
+	sync_state = "writing" if _sync_map != null else ""
 
-func send(package: String, payload: Variant) -> void:
-	if _link_thread == null or not _active:
+func load_sync(path: String) -> void:
+	_sync_path = path
+
+func _sync_answered(state: String, number: int) -> void:
+	if number != _sync_number or _sync_asked.is_empty():
 		return
+	var path: String = _sync_asked
+	_sync_asked = ""
+	sync_state = state
+	if state == "loaded":
+		SyncMap.loaded(path, int(clock.wall()))
+	elif not _sync_rewritten:
+		_sync_rewritten = true
+		DirAccess.remove_absolute(path)
+		_write_sync()
+
+func send(package: String, payload: Variant) -> bool:
+	if _link_thread == null or not _active:
+		return false
 	_link_thread.ask(LinkThread.Ask.SEND, [package, "" if payload == null else JSON.stringify(payload)])
+	return true
 
 func keep_wire(on: bool) -> void:
 	_keeps_wire = on
@@ -147,11 +176,12 @@ func _poll_sync() -> void:
 			sync_state = _sync_job.error
 			_sync_job = null
 			return
-		_sync_path = _sync_job.path
+		load_sync(_sync_job.path)
 		_sync_job = null
 	if _sync_path.is_empty() or _link_thread == null:
 		return
-	_link_thread.ask(LinkThread.Ask.SYNC, [_sync_path])
+	_link_thread.ask(LinkThread.Ask.SYNC, [_sync_path, _sync_number])
+	_sync_asked = _sync_path
 	_sync_path = ""
 
 func _deliver(budget: bool) -> void:
@@ -179,7 +209,7 @@ func _deliver(budget: bool) -> void:
 					_active = false
 					link.transport_closed(str(told[2]))
 			LinkThread.Told.SYNC:
-				sync_state = str(told[2])
+				_sync_answered(str(told[2]), int(told[3]))
 			LinkThread.Told.READ:
 				if _active and link != null:
 					link.wire_read.emit(int(told[2]), int(told[3]), int(told[4]), float(told[5]))

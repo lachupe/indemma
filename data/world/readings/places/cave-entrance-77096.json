@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "cave-entrance-77096",
  "space": "space:cave-entrance-2",
- "bundle_hash": "0c5a6f807a73",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "Behind a door at the foot of a sheer cliff, a wide cave hollowed out by water long ago runs west, narrowing as it goes. It ends at a stone wall where ancient crates lie in disarray; orc-guards of the Morgundul patrol both rooms.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "hollowed out ages ago from some water source"
+   "quote": "hollowed out ages ago from some water source",
+   "text_hash": "3de66b459bb0"
   },
   {
    "key": "mume:2987992",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "This hollowed out cave comes to its end"
+   "quote": "This hollowed out cave comes to its end",
+   "text_hash": "c366b75a8099"
   }
  ],
  "ways": [],

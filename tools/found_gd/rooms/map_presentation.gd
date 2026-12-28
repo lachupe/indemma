@@ -231,7 +231,7 @@ static func _boundary_body(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 	var doorless: String = ""
 	var sea_across: bool = false
 	for neighbor: String in neighbours:
-		if not catalogue.drawn(neighbor) or (laid.deathtrap(neighbor) and not laid.deathtrap(id)):
+		if not catalogue.drawn(neighbor):
 			continue
 		if small_building_across(catalogue, overlay, id, neighbor, laid):
 			continue
@@ -434,7 +434,7 @@ static func watch_platform(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 	var text: String = room_text(catalogue, id).to_lower()
 	if not names_word(text, WATCH_WORDS) or not names_word(text, WATCH_TIMBER) or names_word(text, WATCH_CLOSED):
 		return false
-	return SkyRule.on(catalogue, overlay).look_sky(id) == SkyRule.OPEN and not is_deathtrap(catalogue, id)
+	return SkyRule.on(catalogue, overlay).look_sky(id) == SkyRule.OPEN and not catalogue.layout.undrawn(id)
 
 static func names_word(text: String, words: Array[String]) -> bool:
 	for word: String in words:
@@ -645,7 +645,8 @@ static func named_opening(catalogue: MapCatalogue, id: String, side: int, built:
 
 static func clause_sides(text: String, found: RegExMatch) -> Array[String]:
 	var bounds: Vector2i = clause_of(text, found)
-	return RoomProps.directions_in(text.substr(bounds.x, bounds.y - bounds.x))
+	var offset: RegEx = WordLists.rx("map_presentation.SIDE_OFFSET")
+	return RoomProps.directions_in(text.substr(bounds.x, bounds.y - bounds.x), offset)
 
 static func clause_of(text: String, found: RegExMatch) -> Vector2i:
 	var from: int = text.rfind(".", found.get_start()) + 1
@@ -878,8 +879,8 @@ static func path_rooms(layout: MapLayout, id: String) -> Array[String]:
 static func is_deathtrap(catalogue: MapCatalogue, id: String) -> bool:
 	return catalogue.deathtrap(id)
 
-static func way_unknown(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	return catalogue.discovery != null and catalogue.discovery.way_unknown(catalogue, id, direction)
+static func way_unknown(catalogue: MapCatalogue, id: String, direction: String, all_known: bool = false) -> bool:
+	return not all_known and catalogue.discovery != null and catalogue.discovery.way_unknown(catalogue, id, direction)
 
 static func secret_door(entry: Dictionary) -> bool:
 	if not BuildClock.on:
@@ -1001,20 +1002,20 @@ static func climb_way(catalogue: MapCatalogue, id: String, direction: String) ->
 	var rise: float = step_rise(catalogue, id, direction)
 	return "up" if rise >= CLIMB_RISE else "down" if rise <= -CLIMB_RISE else ""
 
-static func door_entry(catalogue: MapCatalogue, id: String, side: int, overlay: MapOverlay = null) -> Dictionary:
-	if way_unknown(catalogue, id, SIDES[side]):
+static func door_entry(catalogue: MapCatalogue, id: String, side: int, overlay: MapOverlay = null, all_known: bool = false) -> Dictionary:
+	if way_unknown(catalogue, id, SIDES[side], all_known):
 		return {}
 	var found: Dictionary = {}
-	var leads: Array[String] = catalogue.known_outgoing(id, SIDES[side])
-	var entry: Dictionary = catalogue.exits_of(id).get(SIDES[side], {})
+	var leads: Array[String] = RoomWays.outgoing(catalogue, id, SIDES[side], all_known)
+	var entry: Dictionary = RoomWays.exits_of(catalogue, id, all_known).get(SIDES[side], {})
 	if visible_exit(entry) and ("DOOR" in entry.get("flags", []) or LegendHomeWay.is_door(catalogue, id, side)):
-		found = named_door(catalogue, id, SIDES[side], entry)
+		found = named_door(catalogue, id, SIDES[side], entry, all_known)
 	else:
 		for neighbor: String in catalogue.layout.beside(id, side):
-			var other: Dictionary = catalogue.exits_of(neighbor).get(SIDES[(side + 2) % 4], {})
-			var theirs: Array[String] = catalogue.known_outgoing(neighbor, SIDES[(side + 2) % 4])
+			var other: Dictionary = RoomWays.exits_of(catalogue, neighbor, all_known).get(SIDES[(side + 2) % 4], {})
+			var theirs: Array[String] = RoomWays.outgoing(catalogue, neighbor, SIDES[(side + 2) % 4], all_known)
 			if visible_exit(other) and id in theirs and "DOOR" in other.get("flags", []):
-				found = named_door(catalogue, neighbor, SIDES[(side + 2) % 4], other).duplicate()
+				found = named_door(catalogue, neighbor, SIDES[(side + 2) % 4], other, all_known).duplicate()
 				leads = theirs
 				found["said_by"] = [neighbor, SIDES[(side + 2) % 4]]
 				break
@@ -1022,16 +1023,16 @@ static func door_entry(catalogue: MapCatalogue, id: String, side: int, overlay: 
 		return found
 	var copy: Dictionary = found.duplicate()
 	copy["leads"] = leads
-	copy["flags_both"] = side_door_flags(catalogue, id, side)
+	copy["flags_both"] = side_door_flags(catalogue, id, side, all_known)
 	copy["shown_face"] = one_sided_face(catalogue, id, side, overlay)
 	return copy
 
-static func side_door_flags(catalogue: MapCatalogue, id: String, side: int) -> Array[String]:
+static func side_door_flags(catalogue: MapCatalogue, id: String, side: int, all_known: bool = false) -> Array[String]:
 	var flags: Array[String] = []
-	var entries: Array[Dictionary] = [catalogue.exits_of(id).get(SIDES[side], {})]
+	var entries: Array[Dictionary] = [RoomWays.exits_of(catalogue, id, all_known).get(SIDES[side], {})]
 	for neighbor: String in catalogue.layout.beside(id, side):
-		var other: Dictionary = catalogue.exits_of(neighbor).get(SIDES[(side + 2) % 4], {})
-		if id in catalogue.known_outgoing(neighbor, SIDES[(side + 2) % 4]):
+		var other: Dictionary = RoomWays.exits_of(catalogue, neighbor, all_known).get(SIDES[(side + 2) % 4], {})
+		if id in RoomWays.outgoing(catalogue, neighbor, SIDES[(side + 2) % 4], all_known):
 			entries.append(other)
 	for entry: Dictionary in entries:
 		if visible_exit(entry) and "DOOR" in entry.get("flags", []):
@@ -1099,24 +1100,24 @@ static func climb_side(catalogue: MapCatalogue, id: String, side: int) -> bool:
 			return true
 	return false
 
-static func name_from(catalogue: MapCatalogue, id: String, direction: String) -> Array:
-	var entry: Dictionary = catalogue.exits_of(id).get(direction, {})
+static func name_from(catalogue: MapCatalogue, id: String, direction: String, all_known: bool = false) -> Array:
+	var entry: Dictionary = RoomWays.exits_of(catalogue, id, all_known).get(direction, {})
 	if not str(entry.get("door_name", "")).is_empty():
 		return []
 	var back: String = opposite(direction)
-	for target: String in catalogue.known_outgoing(id, direction):
+	for target: String in RoomWays.outgoing(catalogue, id, direction, all_known):
 		if not catalogue.room_table.has(target):
 			continue
-		var reverse: Dictionary = catalogue.exits_of(target).get(back, {})
-		if id in catalogue.known_outgoing(target, back) and not str(reverse.get("door_name", "")).is_empty():
+		var reverse: Dictionary = RoomWays.exits_of(catalogue, target, all_known).get(back, {})
+		if id in RoomWays.outgoing(catalogue, target, back, all_known) and not str(reverse.get("door_name", "")).is_empty():
 			return [target, back]
 	return []
 
-static func door_name(catalogue: MapCatalogue, id: String, direction: String) -> String:
-	var source: Array = name_from(catalogue, id, direction)
+static func door_name(catalogue: MapCatalogue, id: String, direction: String, all_known: bool = false) -> String:
+	var source: Array = name_from(catalogue, id, direction, all_known)
 	if not source.is_empty():
-		return str(catalogue.exits_of(str(source[0]))[source[1]]["door_name"])
-	return str(catalogue.exits_of(id).get(direction, {}).get("door_name", ""))
+		return str(RoomWays.exits_of(catalogue, str(source[0]), all_known)[source[1]]["door_name"])
+	return str(RoomWays.exits_of(catalogue, id, all_known).get(direction, {}).get("door_name", ""))
 
 static func door_family(name: String) -> String:
 	if not BuildClock.on:
@@ -1155,19 +1156,19 @@ static func door_wall(name: String) -> bool:
 	return not name.is_empty() and WordLists.rx("map_presentation.WALL_DOOR").search(name.to_lower()) != null
 
 static func door_look(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, layout: MapLayout = null,
-		named: Variant = null) -> String:
-	var name: String = str(named) if named is String else door_name(catalogue, id, SIDES[side])
+		named: Variant = null, all_known: bool = false) -> String:
+	var name: String = str(named) if named is String else door_name(catalogue, id, SIDES[side], all_known)
 	var made: String = door_family(name)
-	var across: String = outdoor_edge(catalogue, overlay, id, side, layout)
+	var across: String = outdoor_edge(catalogue, overlay, id, side, layout, all_known)
 	var stated: String = str(stated_side(catalogue, overlay, "door_looks", id, side, across, ""))
 	if not stated.is_empty():
 		return "" if stated == "stone" else stated
-	if Settlements.palisade_gate(catalogue, overlay, id, side, layout) > 0:
+	if Settlements.palisade_gate(catalogue, overlay, id, side, layout, all_known) > 0:
 		return "fence"
 	var built: bool = not across.is_empty() and (built_room(catalogue, overlay, id, layout) or built_room(catalogue, overlay, across, layout))
-	if name.is_empty() and (across.is_empty() or built or RoomFacts.words_look(catalogue, id, side, overlay) == "barred"):
-		var said_look: String = RoomFacts.words_look(catalogue, id, side, overlay)
-		return said_look if not said_look.is_empty() else RoomFacts.hidden_look(catalogue, id, side)
+	if name.is_empty() and (across.is_empty() or built or RoomFacts.words_look(catalogue, id, side, overlay, all_known) == "barred"):
+		var said_look: String = RoomFacts.words_look(catalogue, id, side, overlay, all_known)
+		return said_look if not said_look.is_empty() else RoomFacts.hidden_look(catalogue, id, side, all_known)
 	if across.is_empty() or built:
 		return made
 	var kitted: bool = not str(overlay.resolve(catalogue, id).get("wall_kit", "")).is_empty() \
@@ -1267,14 +1268,14 @@ static func ground_door(name: String) -> bool:
 	return false
 const BUILT_DOOR_WORDS: Array[String] = ["gate", "door", "portcullis", "fence", "palisade", "stockade", "plank", "board", "wicket", "stile", "grate", "bars", "lattice", "shutter"]
 
-static func outdoor_edge(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, layout: MapLayout = null) -> String:
+static func outdoor_edge(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, layout: MapLayout = null, all_known: bool = false) -> String:
 	var laid: MapLayout = on(catalogue, layout)
 	if SkyRule.on(catalogue, overlay, laid).look_sky(id) != SkyRule.OPEN or is_indoor(catalogue, overlay, id, laid):
 		return ""
 	for neighbor: String in laid.beside(id, side):
 		if not catalogue.room_table.has(neighbor):
 			continue
-		if not (neighbor in catalogue.known_outgoing(id, SIDES[side]) or id in catalogue.known_outgoing(neighbor, SIDES[(side + 2) % 4])):
+		if not (neighbor in RoomWays.outgoing(catalogue, id, SIDES[side], all_known) or id in RoomWays.outgoing(catalogue, neighbor, SIDES[(side + 2) % 4], all_known)):
 			continue
 		if SkyRule.on(catalogue, overlay, laid).look_sky(neighbor) == SkyRule.OPEN and not is_indoor(catalogue, overlay, neighbor, laid):
 			return neighbor
@@ -1305,14 +1306,14 @@ static func door_faces(catalogue: MapCatalogue, id: String, side: int, name: Str
 		return 3
 	return 1 if near else 2
 
-static func named_door(catalogue: MapCatalogue, id: String, direction: String, entry: Dictionary) -> Dictionary:
+static func named_door(catalogue: MapCatalogue, id: String, direction: String, entry: Dictionary, all_known: bool = false) -> Dictionary:
 	if entry.is_empty() or not str(entry.get("door_name", "")).is_empty():
 		return entry
-	var source: Array = name_from(catalogue, id, direction)
+	var source: Array = name_from(catalogue, id, direction, all_known)
 	if source.is_empty():
 		return entry
 	var copy: Dictionary = entry.duplicate()
-	copy["door_name"] = str(catalogue.exits_of(str(source[0]))[source[1]]["door_name"])
+	copy["door_name"] = str(RoomWays.exits_of(catalogue, str(source[0]), all_known)[source[1]]["door_name"])
 	copy["name_from"] = source
 	return copy
 

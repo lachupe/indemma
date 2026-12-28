@@ -738,9 +738,11 @@ static func crown_problem(made: LocalSpaceRoot, catalogue: MapCatalogue, id: Str
 		return "the crown threshold moved"
 	if made.entry.is_empty() or catalogue == null:
 		return "no world front way"
-	var row: Dictionary = WayRecords.side_row(catalogue, made.outside_room(), str(made.entry.get("dir", "")))
-	if row.is_empty() or not HouseKitCrown.portal_fits(plan, row, id, catalogue):
-		return "the crown does not fit the world front"
+	var shuts: bool = plan.has("way")
+	if shuts:
+		var row: Dictionary = WayRecords.side_row(catalogue, made.outside_room(), str(made.entry.get("dir", "")))
+		if row.is_empty() or not HouseKitCrown.portal_fits(plan, row, id, catalogue):
+			return "the crown does not fit the world front"
 	var body: Array[MeshInstance3D] = []
 	var leaves: Array[MeshInstance3D] = []
 	for piece: MeshInstance3D in made.icon.pieces:
@@ -750,22 +752,28 @@ static func crown_problem(made: LocalSpaceRoot, catalogue: MapCatalogue, id: Str
 			leaves.append(piece)
 		else:
 			body.append(piece)
-	if body.is_empty() or leaves.is_empty():
+	if body.is_empty() or (shuts and leaves.is_empty()):
 		return "the crown has no walls or no leaf"
+	if not shuts and not leaves.is_empty():
+		return "an open crown hangs a leaf"
 	if made.icon.extent.size.x <= 0.0 or made.icon.extent.size.y <= 0.0 or made.icon.extent.size.z <= 0.0:
 		return "the crown has no visible extent"
+	if not shuts:
+		return ""
 	var leaf_key: String = ""
 	var leaf_size := Vector3.ZERO
+	var leaf_piece: Dictionary = {}
 	for item: Variant in TypedRead.arr(plan, "placements"):
 		var placement: Dictionary = item as Dictionary
 		if str(placement.get("part", "")) == "door_leaf":
+			leaf_piece = placement
 			leaf_key = str(placement.get("key", ""))
 			leaf_size = vec3_of(placement.get("size"))
 			break
 	for leaf: MeshInstance3D in leaves:
 		if str(leaf.get_meta(HouseDoor.LEAF)) != leaf_key:
 			return "a leaf is not of the crown doorway"
-	if leaf_key.is_empty() or leaves.size() != DoorwayOpenings.leaves(str(plan.get("leaf_kind", "")), leaf_size.x):
+	if leaf_key.is_empty() or leaves.size() != HouseKitCrown.leaf_count(str(plan.get("leaf_kind", "")), leaf_piece, leaf_size.x):
 		return "the crown hangs %d leaves for %s" % [leaves.size(), plan.get("leaf_kind", "")]
 	return ""
 
@@ -915,6 +923,19 @@ func drawn_checks() -> void:
 			else:
 				space_wrong.append("%s (census): drawn %s, its line %s" % [id, got if not got.is_empty() else "nothing", want.get_file()])
 			made.free()
+	for id: String in HouseKitCrown.way_ids():
+		if id in (lines["spaces"] as Dictionary):
+			continue
+		var made := LocalSpaceRoot.new()
+		holder.add_child(made)
+		made.configure(catalogue, laid.overlay, StringName(id), index, Vector3i.ZERO, MapLayout.WORLD)
+		made.follow("")
+		var crown_why: String = crown_problem(made, catalogue, id, "")
+		if crown_why.is_empty():
+			crowns.append("%s (crown %s)" % [id, HouseKitCrown.portal_plan(id).get("key", "")])
+		else:
+			space_wrong.append("%s (crown): %s" % [id, crown_why])
+		made.free()
 	print("place model superseded by its hand gem (%d, a warning: the line stays the gem's fallback): %s" % [superseded.size(), superseded])
 	print("place model superseded by its active kit crown (%d): %s" % [crowns.size(), crowns])
 	print("place model lines drawn nowhere (%d): %s" % [space_wrong.size(), space_wrong])

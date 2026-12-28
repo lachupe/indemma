@@ -7,8 +7,9 @@ class Wire extends LinkTransport:
 	func is_open() -> bool:
 		return true
 
-	func send(package: String, payload: Variant) -> void:
+	func send(package: String, payload: Variant) -> bool:
 		frames.append([Engine.get_process_frames(), package, payload])
+		return true
 
 var failed: bool = false
 var budget := FrameBudget.new()
@@ -135,8 +136,8 @@ func play_windows() -> void:
 	check(sample["packages"] == 1 and sample["output_chars"] == 12 and sample["text_us"] == 600 and sample["backlogs"] == 1
 		and sample["enemy_here"] == ActionFacts.UNSAID,
 		"the release sample keeps text timing separate and leaves unknown threats unknown")
-	check(FrameStats.play_line(sample).contains("47.0") and FrameStats.play_tip(sample).contains("44.5"),
-		"the status and tooltip convert microseconds to milliseconds")
+	check(FrameStats.play_tip(sample).contains("47.0") and FrameStats.play_tip(sample).contains("44.5"),
+		"the explanation converts microseconds to milliseconds")
 	measured.received_text(1, 1950000)
 	probe.sample_play(2000000, -1, 0, 12000)
 	probe.flush()
@@ -146,7 +147,7 @@ func play_windows() -> void:
 		"online intervals reach the frame log with a distinct record type")
 	var idle: Dictionary = probe.recent_play
 	check(idle["send_us"] == -1 and idle["show_us"] == -1 and idle["packages"] == 0 and idle["backlogs"] == 0
-		and FrameStats.play_line(idle).contains("—") and measured.count(DelayMeter.SHOW) == 2,
+		and FrameStats.play_tip(idle).contains("—") and measured.count(DelayMeter.SHOW) == 2,
 		"a quiet second has no invented latency and taking it preserves the longer series")
 
 	measured.drawn(2040000)

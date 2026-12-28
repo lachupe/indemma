@@ -25,7 +25,7 @@ def painted(height_of, row=ROW):
     land = height_of(I * UNIT, (J - ROW) * UNIT).astype(np.float32)
     line = np.stack([np.arange(4.0, SIZE - 4.0, 1.0 / UNIT), np.full(int((SIZE - 8) * UNIT), float(row))], 1)
     n = len(line)
-    path = {"line": line, "half": np.full(n, sp.PATH_HALF["road"]), "kind": np.full(n, 0.65), "water": False}
+    path = {"line": line, "half": np.full(n, sp.PATH_HALF["road"]), "kind": np.full(n, 0.65), "water": False, "cuts": []}
     C = types.SimpleNamespace(plates=[], rooms={}, rivers=[], paint_paths=[path], paint_area=(0, SIZE, 0, SIZE),
                               paint_class_fine=np.zeros((SIZE, SIZE), np.float32), paint_land=land)
     with mock.patch.object(sp.ctx, "fork_context", return_value=C):

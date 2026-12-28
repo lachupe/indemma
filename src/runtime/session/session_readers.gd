@@ -27,6 +27,7 @@ var char_sheet: CharSheet = null
 var char_modes: CharModes = null
 var skills: KnownSkills = null
 var group: GroupState = null
+var pk_switch: PkSwitch = null
 var avatar_state: AvatarState = null
 var char_moments: CharMoments = null
 var world_clock: WorldClock = null
@@ -41,7 +42,9 @@ var _terminal_tail: String = ""
 var text_reader: TextReaderState = null
 var comms_feed: CommsFeed = null
 var skill_intel: SkillIntelState = null
+var track: TrackState = null
 var stat_request: CharStatRequest = null
+var teleport_look: TeleportLook = null
 var actions: ActionModel = null
 ## What is known of MUME's creatures (data/mobs/mobs.json), and the fight as MMapper's combat events tell it.
 var mob_db: MobDatabase = null
@@ -60,6 +63,9 @@ var item_classifier: ItemClassifier = null
 ## own forget hooks stay theirs.
 var doors: Object = null
 var trade: TradeState = null
+var coin_loot: CoinLoot = CoinLoot.new()
+## The session controller's, made when it asks: a Node it adds to the UI.
+var changed_rooms: ChangedRooms = null
 ## The room a position's MUME id names in the loaded map (MapMatch, ADR 0169).
 var map_match: MapMatch = MapMatch.new()
 ## The clock they share (use_clock()).
@@ -81,6 +87,11 @@ func _init() -> void:
 	HeldNodes.own(self)
 
 ## The whole set, each made here once: the session's composition root.
+func make_changed_rooms() -> ChangedRooms:
+	if changed_rooms == null:
+		changed_rooms = ChangedRooms.new()
+	return changed_rooms
+
 static func build(reactions: Reactions) -> SessionReaders:
 	var readers := SessionReaders.new()
 	readers.room_chars = RoomChars.new()
@@ -96,6 +107,8 @@ static func build(reactions: Reactions) -> SessionReaders:
 	readers.char_modes = CharModes.new()
 	readers.skills = KnownSkills.new()
 	readers.group = GroupState.new()
+	readers.pk_switch = PkSwitch.new()
+	readers.pk_switch.watch(vitals, readers.room_chars)
 	readers.avatar_state = AvatarState.new()
 	readers.avatar_state.watch(vitals, readers.group, readers.room_chars)
 	readers.world_clock = WorldClock.new()
@@ -106,10 +119,13 @@ static func build(reactions: Reactions) -> SessionReaders:
 	readers.text_reader = TextReaderState.new()
 	readers.comms_feed = CommsFeed.new(reactions)
 	readers.skill_intel = SkillIntelState.new()
+	readers.track = TrackState.new()
 	readers.stat_request = CharStatRequest.new()
+	readers.teleport_look = TeleportLook.new()
 	readers.actions = ActionModel.new()
 	readers.mob_db = MobDatabase.new()
 	readers.combat_feed = CombatFeed.new()
+	readers.char_sheet.timers.watch(readers.combat_feed, readers.group, readers.room_chars)
 	readers.char_moments = CharMoments.new()
 	readers.char_moments.watch(vitals, readers.combat_feed)
 	readers.room_event_feed = RoomEventFeed.new()
@@ -121,7 +137,7 @@ static func build(reactions: Reactions) -> SessionReaders:
 
 ## The readers that are Nodes the explorer also lists as features: their own `forget()` hook is not called twice.
 func members() -> Array[Object]:
-	return [room_chars, room_objects, vitals, char_sheet, char_modes, skills, group, avatar_state, world_clock, weather, mob_db, combat_feed, room_event_feed, quiet, important_log, transcript, text_reader, comms_feed, skill_intel, stat_request, actions, char_items, room_contents]
+	return [room_chars, room_objects, vitals, char_sheet, char_modes, skills, group, avatar_state, world_clock, weather, mob_db, combat_feed, room_event_feed, quiet, important_log, transcript, text_reader, comms_feed, skill_intel, track, stat_request, teleport_look, actions, char_items, room_contents]
 
 ## Whether `reader` is one of these.
 func owns(reader: Object) -> bool:
@@ -138,9 +154,16 @@ func forget(reason: String) -> void:
 	if avatar_state != null:
 		avatar_state.forget()
 	if reason == IN_VOID:
+		if track != null:
+			track.forget(reason)
 		room_contents.forget()
+		coin_loot.change_room("")
 		return
 	_terminal_tail = ""
+	if actions != null:
+		actions.forget()
+	if combat_feed != null:
+		combat_feed.thrown = false
 	gmcp.forget()
 	viewed.forget()
 	if text_reader != null:
@@ -149,6 +172,8 @@ func forget(reason: String) -> void:
 		comms_feed.forget()
 	if skill_intel != null:
 		skill_intel.forget()
+	if track != null:
+		track.forget(reason)
 	if vitals != null:
 		vitals.clear()
 	if char_sheet != null:
@@ -159,12 +184,15 @@ func forget(reason: String) -> void:
 		skills.forget(reason)
 	if group != null:
 		group.clear()
+	if pk_switch != null:
+		pk_switch.forget()
 	if world_clock != null and reason == LINK_DOWN:
 		world_clock.clear()
 	if weather != null:
 		weather.clear()
 	char_items.forget()
 	room_contents.forget()
+	coin_loot.reset()
 
 ## Puts `items` where the registry's own stood (a host that built its own, a test's).
 func use_char_items(items: CharItemsScript) -> void:
@@ -198,6 +226,8 @@ func use_clock(shared: SessionClock = null) -> void:
 		clock = shared
 	if room_chars != null:
 		room_chars.clock = clock.seconds
+	if vitals != null:
+		vitals.clock = clock.seconds
 	if group != null:
 		group.following.clock = clock.seconds
 	if avatar_state != null:
@@ -206,6 +236,7 @@ func use_clock(shared: SessionClock = null) -> void:
 		char_moments.clock = clock.wall
 	if char_sheet != null:
 		char_sheet.clock = clock.seconds
+		char_sheet.timers.clock = clock
 		char_sheet.affects.clock = clock.wall
 	if char_modes != null:
 		char_modes.clock = clock.seconds
@@ -215,6 +246,7 @@ func use_clock(shared: SessionClock = null) -> void:
 		doors.set("clock", clock.msec)
 	if trade != null:
 		trade.clock = clock.seconds
+	coin_loot.clock = clock
 	if char_sheet != null:
 		char_sheet.needs.clock = clock.seconds
 	if quiet != null:
@@ -227,5 +259,7 @@ func use_clock(shared: SessionClock = null) -> void:
 		comms_feed.clock = clock.wall
 	if skill_intel != null:
 		skill_intel.clock = clock.wall
+	if track != null:
+		track.clock = clock.seconds
 	if actions != null:
 		actions.clock = clock.seconds

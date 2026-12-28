@@ -25,7 +25,7 @@ class AWayDownLinkedToTheWayUpUnderItStandsInItsColumn(unittest.TestCase):
 
     def test_the_plan_is_each_rooms_own_frame(self):
         self.assertEqual(self.faults({}, {"at": [-6.0, 0.0]}, "3"), ["1 down stands off the way up of 3"])
-        self.assertEqual(self.faults({"at": [2.0, 0.0]}, {"at": [-6.0, 0.0]}, "3"), [])
+        self.assertEqual(self.faults({"at": [2.0, 0.0]}, {"at": [-3.0, 0.0]}, "3"), [])
 
     def test_a_column_has_its_way_up_and_the_way_down_its_floor(self):
         lone = {"1": {"down": {"at": [2.0, 3.0], "column": "9"}}}

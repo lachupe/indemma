@@ -16,12 +16,13 @@ if not __package__:
 
 from bake.edges import plots
 from bake.inputs import ring_course
-from bake.shared.grid import CITY_WALL_HEIGHT
+from bake.shared.grid import CELL_UNITS, CITY_WALL_HEIGHT
 from bake.shared.keys import room_key
 from bake.room_rules.side_records import kit_house, plot_house
 from tools.house_lab import bree, broken_roof, laid_town, shut_bays
 from tools.house_lab import parts as P
 from tools.house_lab import plan
+from tools.house_lab.bree_crowns import glazed, house_tops, walled_in
 from tools.house_lab.past_walls import higher_rooms
 
 EDGES_PATH = ROOT / "data" / "world" / "edges.json.gz"
@@ -915,7 +916,7 @@ def build_fornost_crowns() -> dict:
     _made, world = laid_town.laid()
     frooms, components = _collect_components(ed, rooms, FORNOST, whole_cells=True)
     courses = ring_course.read(OVERLAYS).get(FORNOST, [])
-    crowns = {}
+    crowns, houses = {}, []
     for comp in components:
         bodies = _split_bodies(comp, frooms)
         if len(bodies) == 1:
@@ -931,7 +932,7 @@ def build_fornost_crowns() -> dict:
             axz = _anchor_at(cells, anchor_cell)
             fix = replace(fix, higher=higher_rooms(frooms, anchor, comp, float(P.STOREY), axz),
                           broken=plots.roof_mark(kit_house.roof_over(world, comp), world.catalogue.keys[anchor]))
-            crowns[anchor] = _extract_crown(fix, axz, comp, stone_colour=stone_tone, shutter_colour=shutter_tone)
+            houses.append((anchor, fix, axz, comp, {"stone_colour": stone_tone, "shutter_colour": shutter_tone}))
             continue
         wall_cells = next((body_cells for kind, _body, body_cells in bodies if kind == "wall"), [])
         for kind, body, body_cells in bodies:
@@ -957,7 +958,12 @@ def build_fornost_crowns() -> dict:
                 extra = {"placements_of": _building_placements}
             fix = replace(fix, higher=higher_rooms(frooms, anchor, body, float(P.STOREY), axz),
                           broken=plots.roof_mark(kit_house.roof_over(world, body), world.catalogue.keys[anchor]))
-            crowns[anchor] = _extract_crown(fix, axz, body, stone_colour=stone_tone, shutter_colour=shutter_tone, **extra)
+            houses.append((anchor, fix, axz, body, {"stone_colour": stone_tone, "shutter_colour": shutter_tone, **extra}))
+    sight = laid_town.sight_over(world, {FORNOST: ed["frames"][FORNOST]}, ed)
+    sight = replace(sight, tops={**sight.tops, **house_tops((fix, members) for _, fix, _, members, _ in houses)})
+    for anchor, fix, axz, members, look in houses:
+        middle = tuple(CELL_UNITS * float(at) for at in _room_cell(frooms[anchor]))
+        crowns[anchor] = _extract_crown(glazed(fix, axz, frooms, members, walled_in(frooms, members, sight), middle), axz, members, **look)
     for crown in crowns.values():
         crown["wall_top"] = _wall_top(crown)
     room_groups = {}
@@ -995,6 +1001,9 @@ def build_tharbad_crowns() -> dict:
     return {"schema": "house-kit-crowns-1", "crowns": crowns, "room_groups": room_groups}
 
 
+PLASTERED = {"white_house": "f0ece3", "shuttered_house": "eae5d9"}
+
+
 def ring_houses() -> dict:
     designs = {}
     for key, name, floors, axis, pitch, old, stone, roof, shutter in (
@@ -1002,6 +1011,8 @@ def ring_houses() -> dict:
         ("market_house", "Main Street near the southern gate", 2, "x", 39, True, "958772", "504239", "644435"),
         ("alley_house", "Sharp Knife Alley", 1, "z", 38, True, "716b62", "423e39", "484335"),
         ("painted_house", "Main Street at the bend", 2, "z", 44, False, "c1b399", "60463c", "3d5652"),
+        ("white_house", "Main Street, the large white building", 2, "z", 42, False, "aaa498", "4a4644", "3f4a52"),
+        ("shuttered_house", "Main Street, white walls and fresh shutters", 2, "x", 39, False, "a0988a", "504239", "3f6e5c"),
     ):
         fixture, origin = _build_fixture(key, name, [(0, 0)], floors, axis, "gable", "shingle", pitch,
                                          door_side="", old=old)
@@ -1009,6 +1020,8 @@ def ring_houses() -> dict:
         house["placements"] = [p for p in house["placements"] if p["part"] != "plinth"]
         for p in house["placements"]:
             p["origin"][1] = round(p["origin"][1] + float(P.LEVEL), 4)
+            if key in PLASTERED and p["part"] in ("base_course", "gable") and p["material"] == "stone":
+                p["material"], p["colour"] = "plaster", PLASTERED[key]
         designs[key] = house
     return designs
 

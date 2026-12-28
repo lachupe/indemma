@@ -71,9 +71,17 @@ static func side_row(catalogue: Object, id: String, direction: String) -> Dictio
 	for pair: Variant in sides_of(catalogue, id):
 		var row: Dictionary = TypedRead.dict_of(rows.get(str((pair as Array)[0]), {}))
 		var face: Dictionary = TypedRead.dict(TypedRead.dict(row, "faces"), str((pair as Array)[1]))
-		if str(face.get("dir", "")) == direction:
+		if str(face.get("dir", "")) == direction or exit_of(face) == direction:
 			return row
 	return {}
+
+static func exit_of(face: Dictionary) -> String:
+	return TypedRead.text(face, "stands", TypedRead.text(face, "dir"))
+
+static func stood(catalogue: Object, id: String, direction: String) -> bool:
+	return TypedRead.dict(side_row(catalogue, id, direction), "faces").values().any(func(face: Variant) -> bool:
+		var held := TypedRead.dict_of(face)
+		return held.get("room") == id and held.get("stands") == direction)
 
 static func framed(catalogue: Object, kind: String) -> Array:
 	return of(catalogue).rows_framed(kind)
@@ -223,11 +231,14 @@ static func off_the_route(place: Dictionary, direction: String) -> void:
 		var next: Vector3 = route[-1 - i if from_last else i]
 		var away := Vector3(end.x - next.x, 0.0, end.z - next.z)
 		if away.length() > 0.01:
+			away = WayShape.back_of(place).inverse() * away
 			var mouth: Vector3 = away.normalized() * WayShape.mouth(place).length()
 			var local: Vector3 = Basis(Vector3.UP, WayShape.exit_turn(direction, place)).inverse() * mouth
 			place[WayShape.MOUTH_AT] = [local.x, local.z]
+			place[MOUTH_OF_ROUTE] = true
 			return
 
+const MOUTH_OF_ROUTE: String = "mouth_of_route"
 const ARRIVE_OFF: String = "arrive_off"
 const ARRIVE_STEP: float = 3.5
 const ARRIVE_MOST: float = 4.0

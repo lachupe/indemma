@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "underground-stream-13082250",
  "space": "space:underground-stream-3",
- "bundle_hash": "ee33ca067847",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "An old elven limestone hall under ruins in Southern Mirkwood, now an enemy hold: one comes down from the ruins into the Decrepit Hall, or in from the misty glade by a timber platform into the Ruined Hall, and walks a row of carved and crumbling halls, a smoky rune room and a clawed cave. A trapdoor drops to a planked cave; from there hewn tunnels run west to a bat depression and up through a hatch to a ledge and a hidden storeroom, natural grottoes lead east and down to a moss-lit shore, and an iron cover opens on an underground stream that runs south and east into a still cavern lake.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "walls slowly rise up to a smaller natural"
+   "quote": "walls slowly rise up to a smaller natural",
+   "text_hash": "ee70ff27f292"
   },
   {
    "key": "mume:6648634",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This section of the ancient, limestone hall"
+   "quote": "This section of the ancient, limestone hall",
+   "text_hash": "ebb03329d649"
   },
   {
    "key": "mume:12765825",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "surround the walls of this dark cave"
+   "quote": "surround the walls of this dark cave",
+   "text_hash": "1011dec7904e"
   },
   {
    "key": "mume:12794532",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "touching the ceiling, as they support the hall"
+   "quote": "touching the ceiling, as they support the hall",
+   "text_hash": "c35ee94c9823"
   },
   {
    "key": "mume:1516466",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 0,
    "basis": "context",
-   "quote": "near:Crumbling Hall"
+   "quote": "near:Crumbling Hall",
+   "text_hash": "c68d73e58a0e"
   },
   {
    "key": "mume:11488850",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "An immense cave rises up into the"
+   "quote": "An immense cave rises up into the",
+   "text_hash": "84e538047116"
   },
   {
    "key": "mm:116026",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "An orange dome opens up above"
+   "quote": "An orange dome opens up above",
+   "text_hash": "5d66b693f66f"
   },
   {
    "key": "mume:4652443",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "A pickaxe-hewn tunnel stretches down towards the"
+   "quote": "A pickaxe-hewn tunnel stretches down towards the",
+   "text_hash": "c05087698af7"
   },
   {
    "key": "mm:116030",
@@ -87,7 +94,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "The northern cavern above has been boarded off"
+   "quote": "The northern cavern above has been boarded off",
+   "text_hash": "0c15703ade4e"
   },
   {
    "key": "mume:15967887",
@@ -96,7 +104,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "constructed on the western side of the cavern"
+   "quote": "constructed on the western side of the cavern",
+   "text_hash": "097a75ec0281"
   },
   {
    "key": "mume:6904351",
@@ -105,7 +114,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "The hewn walls of limestone bedrock"
+   "quote": "The hewn walls of limestone bedrock",
+   "text_hash": "add6bb5f9dc4"
   },
   {
    "key": "mume:11948975",
@@ -114,7 +124,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "context",
-   "quote": "near:Pitted Hall"
+   "quote": "near:Pitted Hall",
+   "text_hash": "9fdbb7c2f9e0"
   },
   {
    "key": "mm:116027",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "drapery of rock flows over the ceiling"
+   "quote": "drapery of rock flows over the ceiling",
+   "text_hash": "df40410c78ff"
   },
   {
    "key": "mm:116028",
@@ -132,7 +144,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "The entire cave is bathed in a"
+   "quote": "The entire cave is bathed in a",
+   "text_hash": "95f6c3c9ec0c"
   },
   {
    "key": "mume:4555800",
@@ -141,7 +154,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "The walls of the tunnel are marked"
+   "quote": "The walls of the tunnel are marked",
+   "text_hash": "fa83b4fec0d9"
   },
   {
    "key": "mume:11370302",
@@ -150,7 +164,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "The limestone tunnel opens up into a larger"
+   "quote": "The limestone tunnel opens up into a larger",
+   "text_hash": "37eca588ffab"
   },
   {
    "key": "mm:116031",
@@ -159,7 +174,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "darkness along the underground caves"
+   "quote": "darkness along the underground caves",
+   "text_hash": "dc89c95daff1"
   },
   {
    "key": "mume:7739859",
@@ -168,7 +184,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "carved out of the limestone cavern"
+   "quote": "carved out of the limestone cavern",
+   "text_hash": "3c5fad7d9585"
   },
   {
    "key": "mume:9967092",
@@ -177,7 +194,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "This cavern is dug in the limestone"
+   "quote": "This cavern is dug in the limestone",
+   "text_hash": "f3b51acfbaca"
   },
   {
    "key": "mm:116029",
@@ -186,7 +204,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "lake that fills the huge, domed cave"
+   "quote": "lake that fills the huge, domed cave",
+   "text_hash": "e9e646ae39b8"
   },
   {
    "key": "mume:15264854",
@@ -195,7 +214,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "The cavern rises to an unclimbable height"
+   "quote": "The cavern rises to an unclimbable height",
+   "text_hash": "5676f7a14ec5"
   },
   {
    "key": "mume:6779145",
@@ -204,7 +224,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "This dark cave bares the marks"
+   "quote": "This dark cave bares the marks",
+   "text_hash": "c3936fd42add"
   }
  ],
  "ways": [

@@ -59,7 +59,7 @@ const POOLS: Dictionary = {
 	"stones": ["rock_small", "rock_small_a", "rock_flat", "cobble_a", "stones"],
 	"scree": ["scree", "rock_flat", "rock_small_flat", "slab", "rock_small_c", "cathead_a"],
 	"shingle": ["pebble_a", "pebble_b", "pebble_c", "pebble_d", "pebble_e", "pebble_h", "cobble_a"],
-	"reeds": ["reed"],
+	"reeds": [NatureKit.SHORT_REED],
 }
 
 ## A room's face side `side` (0..3) as the bake wrote it: {"family", "variant"}, or {} where the side is no face of the bake's.

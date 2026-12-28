@@ -57,7 +57,7 @@ Image.MAX_IMAGE_PIXELS = None
 from bake.shared import dry_ground, reads  # noqa: E402
 if __name__ == "__main__":
     reads.start_process()
-from bake.land import house_solve
+from bake.land import aloft_deck, house_solve
 from bake.shared import keys, map_seed, paths as store_paths, surface_resume  # noqa: E402
 from bake.shared.common import (COMPASS, env, ENCLOSED, ENCLOSED_TERRAIN, OUTDOOR, PROJECT, WATERY, f16_at_least, f16_at_most,  # noqa: E402,F401
                          log, sha1_of, sha256_of, write_deflated)
@@ -77,6 +77,7 @@ from bake.land.land_blend import blend, carve_coast, clear_footprint_classes, wa
 from bake.land import arda_rivers
 from bake.land import arda_cache
 from bake.inputs import miniature_levels
+from bake.room_rules import aloft_tree
 from bake.shared import land_codecs  # noqa: E402
 from bake.land import water_falls
 from bake.sockets import gem_fronts
@@ -99,7 +100,7 @@ from bake.land.relief_land import exit_verdict, raise_summits, relief_land, reli
 from bake.land.readings import (READINGS_DEFAULTS, READING_MODE_RANK, load_reading_facts, order_states,  # noqa: E402,F401
                            reading_pass, readings_settings)
 from bake.land.area_solve import (area_land, changed_by_area, collar_texels, drop_land, raise_land,  # noqa: E402,F401
-                             solve_area, texel_runs, tie_rooms)
+                             solve_area, tie_rooms)
 from bake.land.fine import (FineLand, attach_deck_fronts, attach_house_floors, attach_natural, fine_field,  # noqa: E402,F401
                        land_with_detail, natural_places, realised_over_cellars, side_kinds, stamped_rooms, under_water_of, width_of_b)
 from bake.paint import paint_stage
@@ -390,10 +391,10 @@ def fine_field_stage(ctx):
               "edges": edges_houses_of(ctx), "summits": hand_summits, "rivers": hand_courses, "open_sides": open_sides, "sea_rooms": sea_rooms, "sea_level": sea_level, "sea_cliffs": sorted([r, sd] for r, sd in side_hand.sea_cliffs(args.map)),
               "statements": statements, "house_rooms": sorted(solve["house_rooms"]), "bed_floors": {b: row["floor"] for b, row in solve["beds"].items()},
               **landform_field.canyon_inputs(landform_field.load(args.out)), "statement_edges": story["statement_edges"], "unions": story["unions"],
-              "steps": [(u, l, e["need"]) for (u, l), e in story["needs"].items()],
+              "steps": [(u, l, e["need"]) for (u, l), e in story["needs"].items()], "silent": sorted(solve.get("silent") or ()),
               "entrances": surface_entrances(spaces), "land_cells": land_cells(spaces), "room_cells": arda_cache.room_cells(rooms),
               "falls": water_falls.bake_water_falls(rooms, overlay_ids(rooms, args.map)),
-              "land_rooms": land_kept(spaces_source),
+              "land_rooms": land_kept(spaces_source), "aloft": sorted(aloft_tree.found_aloft()),
               "miniatures": surface_resume.miniatures_of(spaces), "levels": {"rooms": spaces_source.get("levels") or {}, "spaces": spaces_source.get("space_levels") or {}}}
     detail = float(heights.get("detail", 1.0))
     fine, fine_rooms, fine_overlaps, fine_report, fine_extra, for_surface = fine_stage(
@@ -402,9 +403,10 @@ def fine_field_stage(ctx):
         fine_extra["surface"] = surface_stage(solved, rooms, for_surface["specs"], fine_rooms, fine_extra["fixed"], for_surface["deathtraps"], spaces_source.get("realised", {}),
                                               in_spaces, for_surface["coarse"], water, box, texels, fine, detail)
         fine = fine_extra["surface"]["fine"]
+    fine_report["aloft_decks_raised"] = aloft_deck.settle(fine_extra["fixed"], rooms, fine_rooms, fine, box)
     log("  the fine grid: %d rooms stamped, %d overlaps (%.0fs)" % (fine_report["rooms"], len(fine_overlaps), time.time() - started)); clock.lap("fine_stage (stamp, surface)")  # noqa: E702
     mark("fine_field")
-    finished = story_finish(story, rooms, fine, fine_rooms, box, fine_extra["fixed"])
+    finished = story_finish(story, rooms, fine, fine_rooms, box, fine_extra["fixed"], fine_extra.get("reach_levels"))
     if os.path.exists(os.path.join(args.out, "edges.json.gz")):
         realised, levels = spaces_source.get("realised") or {}, spaces_source.get("levels") or {}
         off_storey = miniature_levels.off_storey_rows(realised, levels, lambda east, north: ground_at(fine, box, east, north), fine_rooms, under_water_of(rooms, in_spaces, realised))
@@ -419,6 +421,18 @@ def fine_field_stage(ctx):
     clock.lap("story_finish, side_compose.extras"); log(clock.line("fine_field_stage parts")); mark("story")  # noqa: E702
     (ctx.fine, ctx.fine_rooms, ctx.fine_overlaps, ctx.fine_report, ctx.fine_extra, ctx.finished) = (
         fine, fine_rooms, fine_overlaps, fine_report, fine_extra, finished)
+
+
+def coarse_extrema(flat):
+    low, high = flat.min(), flat.max()
+    if not (np.isfinite(low) and np.isfinite(high)):
+        raise ValueError("height.bin contains non-finite coarse heights")
+    if low == 0:
+        low = flat[flat.argmin()]
+    if high == 0:
+        reverse = flat[::-1]
+        high = reverse[reverse.argmax()]
+    return float(low), float(high)
 
 
 def write_stage(ctx):
@@ -439,7 +453,10 @@ def write_stage(ctx):
         door_report["doors"], door_report["held"], door_report["points_moved"], door_report["most"]))
     codec, fine_sha, fine_size = write_fine(os.path.join(args.out, "height_fine.bin"), fine, 3 if args.planes_faces != "off" else 19)
     derived = derived_coarse(fine, texels)
-    surface = derived.reshape(-1).astype(np.float32).tolist()
+    coarse = derived.reshape(-1).astype(np.float32)
+    low, high = coarse_extrema(coarse)
+    surface = coarse.tolist()
+    del coarse
     _, land_at = room_land(surface, box, texels, width)
     reach_level = {}
     shipped_water = (fine_extra.get("surface") or {}).get("water")
@@ -469,7 +486,7 @@ def write_stage(ctx):
                            "its floor, its four sides' kinds in the order n, e, s, w (F flat, S slope, T steep, C cliff), the points of "
                            "its flat core [i0, i1, j0, j1] (half open, of height_fine.bin) and the band widths [n, e, s, w]; "
                            "overlaps: [smaller, larger] rects that share points, the smaller wins; fixed: the floors of rooms the grid does not "
-                           "hold (a bridge's deck, settle_surface()), {room: {floor, kind, water (a deck that is its river's own cell: "
+                           "hold (a bridge's deck, settle_surface(); a room up a tree's, kind `aloft`), {room: {floor, kind, rect (kind `aloft`: the deck's cells [west, south, width, height]), water (a deck that is its river's own cell: "
                            "the water under it)}}; a room of water's floor is its reach's level (water.json), written by water_verdict.levels(); deck_ends: {pairs: [[deck, bank]] settle.deck_banks()'s, unmet: [{deck, bank, gap, why}] the banks settle.bank_steps() listed, sides: [[bank, other]] settle.moved_bank_sides()'s}; a row with `bed` (a negative id, no room of the map) is an AWAY gem's bed as the solve placed it (bake/sockets/gem_nodes.py).",
                    "fixed": dict(sorted(fine_extra["fixed"].items(), key=lambda kv: int(kv[0]))),
                    "hand_floors": fine_extra.get("hand_floors") or [],
@@ -496,7 +513,6 @@ def write_stage(ctx):
         handle.write("\n")
     write_deflated(os.path.join(args.out, "classes.bin"), classes.tobytes())
     write_deflated(os.path.join(args.out, arda_rivers.FAR_FILE), ctx.far_rivers.tobytes())
-    values = sorted(surface)
     mark("write")
     log(stage_clocks.stages_line(stage_marks))
     world = {
@@ -511,7 +527,7 @@ def write_stage(ctx):
         "box": {k: box[k] for k in ("west", "east", "south", "north")},
         "height": {"file": "height.bin", "width": width, "height": rows, "format": "float16 little-endian, deflated",
                    "row_order": "north to south", "texels_per_room": texels, "units": "world units above the sea",
-                   "min": round(values[0], 2), "max": round(values[-1], 2), "curve": curve,
+                   "min": round(low, 2), "max": round(high, 2), "curve": curve,
                    "detail_baked": True},
         "height_fine": {"file": "height_fine.bin", "width": fine.shape[1], "height": fine.shape[0], "points_per_cell": FINE,
                         "format": "float16 little-endian", "codec": codec, "row_order": "north to south",
@@ -533,7 +549,7 @@ def write_stage(ctx):
         json.dump(world, handle, indent="\t", ensure_ascii=False)
         handle.write("\n")
     log("wrote %s: height %dx%d, classes %dx%d, heights %.1f..%.1f units (%.0fs)" % (
-        args.out, width, rows, classes.shape[1], classes.shape[0], values[0], values[-1], time.time() - started))
+        args.out, width, rows, classes.shape[1], classes.shape[0], low, high, time.time() - started))
 
 
 def planes_stage(ctx):
@@ -592,6 +608,7 @@ def hand_over(ctx):
     ways and the layout, the surface's inputs, world.json and surface.json for the paint, the cover and the sides, the story's receipt book, the
     ground and the coarse marks for step 7's side plan). The files another step writes leave the folder: the edge table and the side plan the land
     was laid by (step 7's), the corridors (7p's) and world.json with its twin (7c's)."""
+    from bake.rooms import room_floors
     from bake.shared import land_surface_pieces, world_io
     from bake.shared.store import Store
     from bake.surface import constraint_pieces
@@ -616,12 +633,14 @@ def hand_over(ctx):
         hand_receipts.put_book(store, book, stage)
         world_io.put_files(store, files, stage)
         ground = side_ground.put(store, ctx.side_ground, marks)
+        with open(os.path.join(out, room_floors.FILE), encoding="utf-8") as handle:
+            named = room_floors.put(store, json.load(handle))
     finally:
         store.close()
     for name in (world_io.META, godot_variant.twin_name(world_io.META)):
         os.remove(os.path.join(out, name))
-    log("  handed over: the surface's inputs (%d MB, %s), the receipt book (%d receipts), the side plan's ground (%d rooms, %d coarse marks; %d pieces changed)" % (
-        moved["bytes"] >> 20, "changed" if moved["changed"] else "the same", len(book), len(ctx.side_ground), len(marks), ground["changed"]))
+    log("  handed over: the surface's inputs (%d MB, %s), the receipt book (%d receipts), the side plan's ground (%d rooms, %d coarse marks; %d pieces changed), the floors the rooms' words name (%d pieces changed)" % (
+        moved["bytes"] >> 20, "changed" if moved["changed"] else "the same", len(book), len(ctx.side_ground), len(marks), ground["changed"], named["changed"]))
     return 0
 
 

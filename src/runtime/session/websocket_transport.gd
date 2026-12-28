@@ -31,10 +31,10 @@ func close() -> void:
 func is_open() -> bool:
 	return _socket.get_ready_state() == WebSocketPeer.STATE_OPEN
 
-func send(package: String, payload: Variant) -> void:
+func send(package: String, payload: Variant) -> bool:
 	if not is_open():
-		return
-	_socket.send_text(package if payload == null else "%s %s" % [package, JSON.stringify(payload)])
+		return false
+	return _socket.send_text(package if payload == null else "%s %s" % [package, JSON.stringify(payload)]) == OK
 
 func poll() -> void:
 	if not _want_connection and _socket.get_ready_state() == WebSocketPeer.STATE_CLOSED:

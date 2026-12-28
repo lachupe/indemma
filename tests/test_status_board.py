@@ -137,7 +137,49 @@ class InFlight(unittest.TestCase):
                    record("MAPEDIT.5", stage="baking"), record("MAPEDIT.6", status="needs-verification", stage="shots")]
         text = status_page.page({"main": "abc", "notes": [], "records": records, "branches": [], "machines": [], "events": []}, NOW)
         row = text.split('id="tickets"', 1)[1].split('scope="row">map edits</th>', 1)[1].split("</tr>", 1)[0]
-        self.assertIn('<td class="number">1</td><td class="number">1</td><td class="number">1</td><td class="number">1</td><td class="number">1</td>', row)
+        self.assertIn('<td class="number">1</td><td class="number">0</td><td class="number">1</td><td class="number">1</td><td class="number">1</td><td class="number">1</td>', row)
+
+
+class Assigned(unittest.TestCase):
+    def test_open_with_a_track_is_assigned_and_status_and_stage_keep_their_places(self):
+        tracked = {f"FIX.{n}": "House kit" for n in range(1, 10)}
+        records = [record("FIX.1", track="House kit"),
+                   record("FIX.2", owner="House kit"),
+                   record("FIX.3", stage="in-progress", track="House kit"),
+                   record("FIX.4", "blocked", track="House kit"),
+                   record("FIX.5", "needs-decision", track="House kit"),
+                   record("FIX.6", "needs-verification", track="House kit"),
+                   record("FIX.7", "needs-review", track="House kit"),
+                   record("FIX.8", "parked", track="House kit"),
+                   record("FIX.9", "done", track="House kit")]
+        table = status_board.counts(records, tracked)["fix"]
+        self.assertEqual((table["open"], table["assigned"], table["in-progress"], table["closed"]), (5, 2, 1, 1))
+        self.assertEqual(status_board.set_aside(records, tracked)["fix"], 5)
+        self.assertEqual([r["id"] for r in status_board.assigned_by_track(records, tracked)["House kit"]], ["FIX.1", "FIX.2"])
+        self.assertEqual([r["id"] for r in status_board.not_started(records, tracked)["fix"]], [])
+        self.assertEqual([r["id"] for r in status_board.in_stage(records, ("in-progress",), tracked)], ["FIX.3"])
+
+    def test_track_resolution_prefers_field_then_goals_then_bake_then_owner(self):
+        goals = ("| # | Goal | Tickets | Owner |\n|---|---|---|---|\n"
+                 "| 1 | **House kit track** | FIX.1 | House Kit |\n"
+                 "| 2 | **Performance track** | FIX.2 | perf |\n")
+        records = [record("FIX.1"), record("FIX.2", owner="Graphics"), record("FIX.3", owner="House kit"),
+                   record("FIX.4", track="Bugfixing", owner="House kit"), record("FIX.5"),
+                   record("FIX.6")]
+        tracked = status_board.track_of({"goals": goals, "bake_track": "FIX.6", "records": records})
+        self.assertEqual(tracked, {"FIX.1": "House kit track", "FIX.2": "Performance track",
+                                   "FIX.3": "House kit track", "FIX.4": "Bugfixing", "FIX.6": "bake track"})
+
+    def test_the_board_shows_the_assigned_column_list_and_track(self):
+        goals = "| # | Goal | Tickets | Owner |\n|---|---|---|---|\n| 1 | **House kit track** | FIX.1 | House Kit |\n"
+        records = [record("FIX.1", title="FIX.1 — a wall"), record("FIX.2", track="Bugfixing", title="FIX.2 — a door")]
+        data = {"main": "abc", "notes": [], "branches": [], "machines": [], "events": [], "records": records, "goals": goals}
+        text = status_page.page(data, NOW)
+        for expected in ("Assigned</th>", 'id="assigned-tickets"', "House kit track: 1 assigned", "Bugfixing: 1 assigned"):
+            self.assertIn(expected, text)
+        rendered = status_board.render(data, NOW)
+        self.assertIn("assigned to House kit track: 1", rendered)
+        self.assertIn("assigned to Bugfixing: 1", rendered)
 
 
 class Topics(unittest.TestCase):

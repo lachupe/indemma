@@ -11,6 +11,8 @@ const PAYLOAD_MOST: int = 4000
 const FOUND_MOST: int = 60
 const NODES_A_FRAME: int = 2000
 const SLOW_NOTED_EVERY_MSEC: int = 1000
+const ANSWER_MOST: int = 1 << 23
+const SPELLED: PackedStringArray = ["story", "wire"]
 const PHRASE_LEAST: int = 4
 const NAME_LEAST: int = 3
 const QUOTED_DEEP: int = 4
@@ -30,7 +32,6 @@ var rules: CommandEngine
 var record := InspectorRecord.new()
 var followed: PackedStringArray = []
 var by_hand: bool = false
-var session_attached: bool = false
 var recording: bool = false
 var words: Dictionary[String, Callable] = {}
 var _wanted_by: Dictionary[StringName, bool] = {}
@@ -53,7 +54,7 @@ var _rest_at: int = 0
 var _held_frame: Dictionary = {}
 var _held_usec: int = 0
 var _held_since_msec: int = 0
-var _left_out: int = 0
+var _held_lengths: Array[float] = []
 
 func _init(contexts: Contexts) -> void:
 	ports = contexts
@@ -66,9 +67,9 @@ func _init(contexts: Contexts) -> void:
 		"errors": func(_args: String) -> Dictionary: return {"errors": Array(error_ring.entries()), "older_dropped": error_ring.dropped()},
 		"frames": func(_args: String) -> Dictionary: return frames(),
 		"dialogs": func(args: String) -> Dictionary: return {"dialogs": open_windows(args)},
-		"story": func(args: String) -> Dictionary: return {"story": record.since(seconds_of(args)).map(WireBytes.readable), "recording": recording},
+		"story": func(args: String) -> Dictionary: return await spelled_out("story", args),
 		"wire": wire,
-		"trace": func(args: String) -> Dictionary: return LineTrace.of(record.entries, args, hidden()),
+		"trace": trace,
 		"moment": keep_moment,
 		"save": save,
 	}
@@ -96,7 +97,7 @@ func ask(word: String, args: String = "") -> Dictionary:
 	if not words.has(word):
 		return failed("nothing called '%s'; there is: %s" % [word, ", ".join(words.keys())])
 	var told: Dictionary = await words[word].call(args)
-	return masked(told)
+	return told if word in SPELLED else masked(told)
 
 func unheard(act: Callable) -> void:
 	if recording:
@@ -280,7 +281,60 @@ func wire(args: String) -> Dictionary:
 	var why: String = ports.session.link_now().no_wire()
 	if not why.is_empty():
 		return failed(why)
-	return {"wire": record.since(seconds_of(args)).filter(func(entry: Dictionary) -> bool: return entry.has("bytes")).map(WireBytes.readable), "recording": recording}
+	return await spelled_out("wire", args)
+
+func spelled_out(word: String, args: String) -> Dictionary:
+	var now: float = Time.get_unix_time_from_system()
+	var from: float = now - seconds_of(args)
+	var entries: Array[Dictionary] = record.entries.duplicate()
+	var secrets: Array[PackedStringArray] = hidden()
+	var told: Dictionary = {}
+	await aside(func() -> void: told.merge(newest_that_fit(entries, from, word == "wire", secrets, ANSWER_MOST)))
+	var rows: Array = told["rows"]
+	var answer: Dictionary = {word: rows, "recording": recording}
+	var left_out: int = told["left_out"]
+	if left_out > 0:
+		var oldest: Dictionary = rows[0] if not rows.is_empty() else {}
+		var fits: float = snappedf(now - TypedRead.num(oldest, "t", now), 0.1)
+		answer["left_out"] = left_out
+		answer["fits_s"] = fits
+		answer["note"] = "too large to send whole: the last %.1f s fit, %d earlier entries are left out" % [fits, left_out]
+	return answer
+
+static func newest_that_fit(entries: Array[Dictionary], from: float, bytes_only: bool, secrets: Array[PackedStringArray], most: int) -> Dictionary:
+	var rows: Array[Dictionary] = []
+	var size: int = 0
+	var left_out: int = 0
+	for at: int in range(entries.size() - 1, -1, -1):
+		var entry: Dictionary = entries[at]
+		if InspectorRecord.told_at(entry) < from or (bytes_only and not entry.has("bytes")):
+			continue
+		if left_out == 0:
+			var row: Dictionary = WireBytes.readable(entry)
+			var text: String = JSON.stringify(row)
+			var clean_text: String = without(text, secrets)
+			size += clean_text.to_utf8_buffer().size() + 1
+			if size <= most:
+				rows.append(taken_clean(row, text, clean_text))
+				continue
+		left_out += 1
+	rows.reverse()
+	return {"rows": rows, "left_out": left_out}
+
+func trace(args: String) -> Dictionary:
+	var entries: Array[Dictionary] = record.entries.duplicate()
+	var secrets: Array[PackedStringArray] = hidden()
+	var told: Dictionary = {}
+	await aside(func() -> void: told.merge(LineTrace.of(entries, args, secrets)))
+	return told
+
+func aside(work: Callable) -> void:
+	var task: int = Workers.start(work, null, false, "Inspector answer")
+	Workers.owe(task)
+	while not Workers.is_done(task):
+		await root.get_tree().process_frame
+	Workers.wait(task)
+	Workers.forget(task)
 
 func settle() -> void:
 	var now: Dictionary = state()
@@ -315,25 +369,25 @@ func note_slow_frame() -> void:
 func keep_slow_frame(usec: int, frame: Dictionary, now_msec: int) -> void:
 	if _held_frame.is_empty():
 		_held_since_msec = now_msec
-	else:
-		_left_out += 1
+	_held_lengths.append(snappedf(usec / 1000.0, 0.1))
 	if usec > _held_usec:
 		_held_usec = usec
 		_held_frame = frame
 
 func tell_slow_frame(now_msec: int) -> void:
-	if _held_frame.is_empty() or not (session_attached or now_msec - _held_since_msec >= SLOW_NOTED_EVERY_MSEC):
+	if _held_frame.is_empty() or now_msec - _held_since_msec < SLOW_NOTED_EVERY_MSEC:
 		return
 	var told: Dictionary = {"ms": snappedf(_held_usec / 1000.0, 0.1), "frame": plain(_held_frame, 3)}
-	if _left_out > 0:
-		told["left_out"] = _left_out
+	if _held_lengths.size() > 1:
+		told["left_out"] = _held_lengths.size() - 1
+		told["all_ms"] = _held_lengths.duplicate()
 	forget_slow_frame()
 	tell("frame", told)
 
 func forget_slow_frame() -> void:
 	_held_frame = {}
 	_held_usec = 0
-	_left_out = 0
+	_held_lengths.clear()
 
 func tell(who: String, what: Dictionary) -> void:
 	var clean: Dictionary = masked(what)
@@ -381,6 +435,9 @@ func masked(told: Dictionary) -> Dictionary:
 	var text: String = JSON.stringify(told)
 	var clean_text: String = without(text, hidden())
 	_letters = clean_text.length()
+	return taken_clean(told, text, clean_text)
+
+static func taken_clean(told: Dictionary, text: String, clean_text: String) -> Dictionary:
 	if clean_text == text:
 		return told
 	var clean: Variant = parsed(clean_text)
@@ -602,9 +659,11 @@ func shown(numbers: Dictionary = {}) -> Dictionary:
 			numbers[tab] = places
 	return fresh
 
-func open_windows(wanted: String) -> Dictionary:
+func open_windows(wanted: String, skip_console: bool = false) -> Dictionary:
 	var found: Dictionary = {}
 	for node: Node in root.find_children("*", "Window", true, false) + ports.ui.hud.find_children("*", "PanelContainer", true, false):
+		if skip_console and ports.ui.console != null and (node == ports.ui.console or ports.ui.console.is_ancestor_of(node)):
+			continue
 		var visible_now: bool = (node as Window).visible if node is Window else (node as Control).is_visible_in_tree()
 		var title: String = (node as Window).title if node is Window else ""
 		if not visible_now or not (wanted.is_empty() or ("%s %s %s" % [node.name, title, kind_of(node)]).containsn(wanted)):
@@ -625,10 +684,27 @@ static func words_in(node: Node, words: Array[String]) -> void:
 		said = (node as RichTextLabel).get_parsed_text()
 	elif node is Label or node is Button or node is LineEdit:
 		said = str(node.get("text"))
+	elif node is Tree:
+		var tree: Tree = node as Tree
+		tree_words_in(tree.get_root(), tree.columns, words)
 	if not said.strip_edges().is_empty():
 		words.append(said.strip_edges())
 	for child: Node in node.get_children():
 		words_in(child, words)
+
+static func tree_words_in(item: TreeItem, columns: int, words: Array[String]) -> void:
+	if item == null or not item.visible:
+		return
+	for col: int in range(columns):
+		var cell: String = item.get_text(col).strip_edges()
+		if not cell.is_empty():
+			words.append(cell)
+	if item.collapsed:
+		return
+	var child: TreeItem = item.get_first_child()
+	while child != null:
+		tree_words_in(child, columns, words)
+		child = child.get_next()
 
 static func inside(at: Variant, part: String) -> Array:
 	if at is Dictionary:

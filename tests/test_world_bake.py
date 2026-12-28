@@ -22,6 +22,25 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 class WorldBake(unittest.TestCase):
+    def test_coarse_extrema_match_stable_sort_for_metadata_and_log(self):
+        import numpy as np
+        for heights in ([2.625, -1.375, 2.625, -1.375], [0.0, -0.0], [-0.0, 0.0],
+                        [3, -0.0, 0.0, 2], [-2, 0.0, -0.0, -3], [-0.0], [1.01, 2.99]):
+            with self.subTest(heights=heights):
+                flat = np.array(heights, dtype=np.float16).astype(np.float32)
+                ordered = sorted(flat.tolist())
+                expected = ordered[0], ordered[-1]
+                actual = world_bake.coarse_extrema(flat)
+                self.assertEqual([x.hex() for x in actual], [x.hex() for x in expected])
+                self.assertEqual(json.dumps([round(x, 2) for x in actual]), json.dumps([round(x, 2) for x in expected]))
+                self.assertEqual("%.1f..%.1f" % actual, "%.1f..%.1f" % expected)
+
+    def test_coarse_extrema_reject_nonfinite_heights(self):
+        import numpy as np
+        for value in (math.nan, math.inf, -math.inf):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "height.bin"):
+                world_bake.coarse_extrema(np.array([-1, value, 1], dtype=np.float32))
+
     def test_footprints_are_cleared_of_forest_and_water_not_their_own(self):
         try:
             from PIL import Image
@@ -192,6 +211,21 @@ class Rivers(unittest.TestCase):
         self.assertEqual(report["rivers"]["rising_in_the_solve"], 0)
         self.assertGreater(report["rivers"]["cut_down_last"]["rooms"], 0)
 
+    def test_the_cut_takes_a_marsh_the_river_flows_into(self):
+        from bake.land import landform_field
+        rooms, prior_of, river = river_map(lambda x: 20 + 3 * (6 - abs(x - 6)))
+        rooms[river[3]].update(terrain="SHALLOW", name="Marsh")
+        canyons = landform_field.room_canyons
+
+        def raising(height, *args, **kwargs):
+            out = canyons(height, *args, **kwargs)
+            height[river[3]] = height[river[2]] + 5.0
+            return out
+        with mock.patch.object(landform_field, "room_canyons", raising):
+            height, _, _, solve = self.solve(rooms, prior_of)
+        self.assertIn((river[2], river[3]), solve["flows"])
+        self.assertLessEqual(height[river[3]], height[river[2]] + 1e-9)
+
     def test_the_flow_guarantee_covers_the_channel_only(self):
         from bake.land import story, water_rules
         from bake.land.room_heights import rising_flows
@@ -223,11 +257,10 @@ class Rivers(unittest.TestCase):
         self.assertEqual(rows, set(channel))
         rooms[marsh].update(terrain="SHALLOW", name="Marsh")
         self.assertFalse(water_rules.water_room(rooms[marsh]))
-        self.assertEqual(water_rules.channel_pairs([(river[0], marsh)], rooms), [])
-        rooms[marsh]["natural"] = "WATER"
-        rooms[marsh]["name"] = "Glanduin Delta"
-        self.assertTrue(water_rules.water_room(rooms[marsh]))
         self.assertEqual(water_rules.channel_pairs([(river[0], marsh)], rooms), [(river[0], marsh)])
+        self.assertEqual(water_rules.channel_pairs([(river[0], bank)], rooms), [])
+        rooms[marsh]["terrain"] = "FIELD"
+        self.assertEqual(water_rules.channel_pairs([(river[0], marsh)], rooms), [])
 
     def test_a_river_across_a_ridge_does_not_climb_it(self):
         # The heightmap rises 3 a cell to a ridge at x 6 and falls beyond: the river flows up it for six rooms.
@@ -1181,6 +1214,7 @@ class BakeConstantsOnce(unittest.TestCase):
         self.assertEqual(constant("src/shared/core/grid.gd", "LEVEL_HEIGHT"), grid.STEEP_MIN)
         # FIX.800 step 4: the bake's one home of a storey and a cell, every Python copy imports them
         self.assertEqual(constant("src/shared/core/grid.gd", "LEVEL_HEIGHT"), grid.LEVEL_HEIGHT)
+        self.assertEqual(constant("src/runtime/rooms/wall_pieces.gd", "HEIGHT"), grid.WALL_HEIGHT)
         self.assertEqual(constant("src/shared/core/grid.gd", "SIZE"), grid.CELL_UNITS)
         # FIX.800 step 7a: the ring's roof clearance and sink are the game's numbers, imported by bake/side_pieces/city_ring.py
         self.assertEqual(constant("src/runtime/rooms/map_roof.gd", "EAVE"), grid.ROOF_EAVE)

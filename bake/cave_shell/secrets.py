@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.cave_shell import mesh, packing, rooms as R, surface, tone
+from bake.cave_shell import mesh, packing, rooms as R, surface, tone, ways
 from bake.cave_shell.field import STUB_PAST, StoreyField
 
 INWARD = 6.5      # units the patch reaches into the room from its side, at least
@@ -127,8 +127,8 @@ def field_of(place, room, direction, other, main=None):
     end = R.end_of(place, room, other, direction)
     past = R.CELL if end == R.OPEN_END else END_PAST
     box, far = bounds(r, direction, 0.0 if meets else past, reach(main, r, direction))
-    ways = [(room, direction, other)] + ([(other, (-direction[0], -direction[1]), room)] if meets else [])
-    f = StoreyField(place, r.storey, cut=(ways, box, far), window=(box[0] - WINDOW, box[1] - WINDOW, box[2] + WINDOW, box[3] + WINDOW))
+    cut = [(room, direction, other)] + ([(other, (-direction[0], -direction[1]), room)] if meets else [])
+    f = StoreyField(place, r.storey, cut=(cut, box, far), window=(box[0] - WINDOW, box[1] - WINDOW, box[2] + WINDOW, box[3] + WINDOW))
     return f, box, far, meets
 
 
@@ -143,9 +143,10 @@ def patches(place, storey, grown=(), main=None, which=None):
         o = place.rooms.get(other)
         f, box, far, meets = field_of(place, room, direction, other, main if main is not None else StoreyField(place, storey))
         f.aprons = grown
-        parts = crop(mesh.build(f), box, None if meets or f.end(r, other, direction) == R.OPEN_END else far)
-        if main is not None and "floor" in parts:
-            parts["floor"] = meet_floor(parts["floor"], f, main, box, far)
+        whole = mesh.build(f)
+        if main is not None and "floor" in whole:
+            whole["floor"] = meet_floor(whole["floor"], f, main, box, far)
+        parts = crop(ways.opened(whole, place, storey), box, None if meets or f.end(r, other, direction) == R.OPEN_END else far)
         if not parts:
             continue
         row = {"other": str(other), "storey": storey, "rect": [round(box[0], 3), round(-box[3], 3), round(box[2], 3), round(-box[1], 3)]}

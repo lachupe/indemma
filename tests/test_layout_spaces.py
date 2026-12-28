@@ -39,9 +39,9 @@ def layout_of(rooms):
         "claimed": O("SpaceClaims", {name: {} for name in ("cells", "touching", "rects", "vertical", "holes", "held_by")}),
         "places": O("RoomPlaces", {"local": {}, "moved": {}, "stacked": {}, "hand": {}, "stale": [], "base_moved": [], "version": 0, "held": {}}),
         "lifted": O("RoomLifts", {"lifts": {}, "subs": {}}),
-        "land": O("LandState", {name: {} for name in ("under", "decks", "bridges", "elevation", "elevation_records", "border_ways", "ledge_rooms")}),
+        "land": O("LandState", {name: {} for name in ("under", "decks", "bridges", "elevation", "elevation_records", "border_ways", "ledge_rooms", "hand_stands")}),
         "rects": O("RoomRects", {name: {} for name in ("sizes", "centres", "scales", "realised", "authored")}),
-        "doors": O("SpaceDoors", {name: {} for name in ("side_doors", "side_cells", "way_doors", "door_only", "portals", "portals_from", "front_ways")}),
+        "doors": O("SpaceDoors", {name: {} for name in ("side_doors", "side_cells", "way_doors", "door_only", "portals", "portals_from", "front_ways", "way_fronts")}),
     }
     tables["frames"].props.update({"incoming_rooms": -1, "order": [], "levels": [], "levels_rooms": -1})
     props = {"rooms": rooms, "cells": cells, "server_ids": {}, "_world_cells": cells, "derived": {}, "rules_census": {}, "rules_dropped": [],
@@ -129,10 +129,11 @@ class SettledSpaces(unittest.TestCase):
     def test_a_deathtrap_whose_words_say_a_fall_is_a_fall_cell(self):
         rooms = {"1": room((0, 0, 0), "A Cliff", deathtrap=True, words="You fall to the rocks far below."),
                  "2": room((1, 0, 0), "A Pyre", deathtrap=True, words="The flames burn you."),
-                 "3": room((2, 0, 0), "A Ledge", words="You could fall from here.")}
+                 "3": room((2, 0, 0), "A Ledge", words="You could fall from here."),
+                 "4": room((3, 0, 0), "Roaring Waterfall", deathtrap=True, words="By the waterfall, you plunge downwards.")}
         layout = layout_of(rooms)
         mark_falls(layout)
-        self.assertEqual(layout.falls, {"1": True})
+        self.assertEqual(layout.falls, {"1": True, "4": True})
 
     def test_the_displaced_patch_keeps_rooms_within_the_cut_and_joins_rooms_that_lead_in(self):
         rooms = joined({"0": (0, 0, 0), "1": (1, 0, 0), "2": (2, 0, 0), "5": (5, 0, 0)}, [("0", "east", "1"), ("1", "east", "2"), ("2", "east", "5")])

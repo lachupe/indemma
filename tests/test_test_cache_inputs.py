@@ -1,11 +1,16 @@
 """Python harness cache invalidation; isolated repositories and no Godot."""
 from tests.quick_gate_support import Scratch, test_cache
+from tools.part_cache import Parts
 
 
 class PythonInputs(Scratch):
     def keys(self):
         keys = test_cache.Keys(self.repo)
-        return keys.coarse(test_cache.PYTHON), keys.coarse("alpha_smoke")
+        self.assertEqual(keys.coarse(test_cache.PYTHON), "-")
+        reads = [("d", "tools"), ("f", "tests/tiers.txt"), ("f", "tests/test_fine.py"),
+                 *(("f", path) for path in sorted(test_cache.PROCESS_FILES))]
+        python = Parts(self.repo, {}).fine_key("python.test_fine.py", reads)
+        return python, keys.coarse("alpha_smoke")
 
     def test_tested_tool_changes_invalidate_python_only(self):
         before = self.keys()

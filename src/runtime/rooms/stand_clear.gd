@@ -67,7 +67,7 @@ static func solids(view: MapRoomView) -> Array[AABB]:
 			continue
 		if shape is MultiMeshInstance3D:
 			var batch := shape as MultiMeshInstance3D
-			if batch.multimesh == null or batch.multimesh.mesh == null or name.trim_prefix("Terrain_") in PropSlots.GROUND_COVER_KINDS:
+			if batch.multimesh == null or batch.multimesh.mesh == null or PropSlots.is_ground_cover(name.trim_prefix("Terrain_")):
 				continue
 			var size: AABB = batch.multimesh.mesh.get_aabb()
 			for pose: Variant in BatchPoses.of(batch):

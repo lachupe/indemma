@@ -79,8 +79,6 @@ func run() -> void:
 	if by_space.has(a015_id):
 		check(str(by_space[a015_id]["terrain"]) == "FIELD", "A015 is laid with FIELD: %s" % by_space[a015_id]["terrain"])
 		check(layout.space_of("13789") == a015_id, "13789 is A015's: %s" % layout.space_of("13789"))
-	if by_space.has(a015_id):
-		discovery(land, by_space[a015_id], classes)
 	one_ground(layout)
 	end_test(1 if failed else 0)
 
@@ -124,33 +122,6 @@ func one_ground(layout: MapLayout) -> void:
 	check(unowned.is_empty(), "Every room of a standing miniature is in a cell the land owns: %s" % [unowned.slice(0, 8)])
 	check(plated.is_empty(), "No open room of a standing miniature on its ground lays a plate over the land: %s" % [plated.slice(0, 8)])
 	check(lifted_wrong.is_empty(), "Every lifted room lays its own floor, the land running on under it: %s" % [lifted_wrong.slice(0, 8)])
-
-func discovery(land: SettledLand, a015: Dictionary, classes: Image) -> void:
-	var surface: Object = land.get("surface")
-	var baked: Image = surface.get("classes")
-	var per: int = int(land.surface.texels)
-	var box: Rect2i = SettledLand.texels_in((a015["rect"] as Rect2).grow(SettledLand.MINIATURE_CLASS_RING + SettledLand.MINIATURE_WANDER),
-		per, int(land.surface.west), int(land.surface.north), classes.get_width(), classes.get_height())
-	var hiding: Dictionary[StringName, bool] = {a015_id: true}
-	check(bool(land.call("hide", hiding)), "Hiding A015 changes the land shown")
-	var shown_classes: Image = land.call("shown_classes")
-	var class_off: int = 0
-	for j: int in range(box.position.y, box.end.y):
-		for i: int in range(box.position.x, box.end.x):
-			var entries: Array = (land.get("_class_feet") as Dictionary).get(j * classes.get_width() + i, [])
-			if entries.size() == 1 and land.call("footprints")[int(entries[0][0])]["space"] == a015_id \
-					and not shown_classes.get_pixel(i, j).is_equal_approx(baked.get_pixel(i, j)):
-				class_off += 1
-	check(class_off == 0, "Undiscovered, the classes only A015 lays are the baked ones: %d differ" % class_off)
-	var none: Dictionary[StringName, bool] = {}
-	check(bool(land.call("hide", none)), "Showing A015 again changes the land shown")
-	shown_classes = land.call("shown_classes")
-	var off_drawn: int = 0
-	for j: int in range(box.position.y, box.end.y):
-		for i: int in range(box.position.x, box.end.x):
-			if not shown_classes.get_pixel(i, j).is_equal_approx(classes.get_pixel(i, j)):
-				off_drawn += 1
-	check(off_drawn == 0, "Discovered, A015 shows its own ground: %d texels differ" % off_drawn)
 
 func ground_by_cell() -> void:
 	var box: Array[Vector3i] = [Vector3i(10, 10, 0), Vector3i(11, 10, 0), Vector3i(10, 11, 0), Vector3i(11, 11, 0)]

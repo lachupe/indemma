@@ -68,6 +68,7 @@ func run() -> void:
 	doubt_checks()
 	word_checks()
 	asking_checks()
+	marker_checks()
 	await feature_checks()
 	if failed:
 		print("char items smoke FAILED")
@@ -163,9 +164,11 @@ func cut_checks() -> void:
 	link.receive(cut_worn)
 	link.receive(cut_carried)
 	link.receive(cut_pack)
-	check(changes.is_empty() and items.equipment.size() == 3 and items.inventory.size() == 2
+	check(changes == ["container"] and items.container("backpack", "used").get("complete") == false
+		and items.equipment.size() == 3 and items.inventory.size() == 2
 		and (items.container("backpack", "used")["items"] as Array).size() == 2,
-		"and takes nothing away from a whole one")
+		"and marks the retained contents partial")
+	changes.clear()
 	items.classifier = ItemClassifier.new()
 	var put: String = 'MMapper.Char.Item {"action":"%s","item":"a lembas wafer","container":"%s","text":"Ok."}'
 	link.receive(put % ["put", "a sable pouch"])
@@ -501,6 +504,17 @@ func asking_checks() -> void:
 	items.on_item({"action": "drop", "item": "a long sword", "text": "You drop a long sword."})
 	items.process_frame_work(CharItems.DOUBT_WAIT_S)
 	check(asked.size() == 5, "until something changes again: %d" % asked.size())
+	var clock_s: Array[float] = [float(reader.out["at"])]
+	reader.clock = func() -> float: return clock_s[0]
+	for attempt: int in range(3):
+		clock_s[0] += QuietRead.ANSWER_SECONDS + 1.0
+		reader.tick()
+		items.process_frame_work(CharItems.REFUSED_WAIT_S)
+		check(asked.size() == mini(6 + attempt, 7), "missing replies stop after three writes: %d" % asked.size())
+	items.process_frame_work(120.0)
+	check(asked.size() == 7 and items.carried_given_up() and items.carried_doubted, "lost replies leave the list in doubt without retrying forever")
+	items.want_carried()
+	check(asked.size() == 8 and not items.carried_given_up(), "a fresh request can try again after the missing replies")
 	items.free()
 	reader.free()
 
@@ -520,3 +534,36 @@ func feature_checks() -> void:
 	check(items.inventory.is_empty(), "and forgets on disconnect")
 	app.queue_free()
 	await process_frame
+
+
+func marker_checks() -> void:
+	var items: CharItems = carrying(["a long sword"])
+	var reader := QuietRead.new()
+	var writes: Array[Dictionary] = []
+	reader.quiet = 4
+	reader.playing = true
+	var seconds := [100.0]
+	reader.clock = func() -> float: return seconds[0]
+	reader.send_package = func(_package: String, payload: Dictionary) -> bool:
+		writes.append(payload)
+		return true
+	items.ask_through(reader, null)
+	check(items.ask_carried() and writes[0].get("bracket") == true, "an important inventory read requests boundaries")
+	reader.receive(Protocol.MMAPPER_INPUT_REPLY, {"id": writes[0].id, "text": "inventory", "processed": true,
+		"status": "failed", "complete": false, "reason": "unrecognised listing"})
+	items.process_frame_work(70.0)
+	check(not items.carried_asked() and items.carried_given_up() and items.carried_unclear and names_of(items) == ["a long sword"],
+		"a closed interval ends the wait, keeps the old list and leaves its selectors in doubt")
+	check(writes.size() == 1 and reader.settled(), "no retry or settle delay after a verified closing marker")
+	check(reader.ask("equipment", Callable(), AutoCommands.SOURCE_INVENTORY, "", false, null, Callable(), true) == QuietRead.Way.QUIET
+		and not writes.back().has("bracket"), "the next listing can go at once without spending two more instant slots")
+	seconds[0] += QuietRead.ANSWER_SECONDS + 1
+	reader.tick()
+	check(not reader.reading(), "a lost reply still expires")
+	reader.ask("equipment", Callable(), AutoCommands.SOURCE_INVENTORY, "", false, null, Callable(), true)
+	check(writes.back().get("bracket") == true, "marker budget recovers")
+	seconds[0] += QuietRead.ANSWER_SECONDS + 1
+	reader.tick()
+	check(not reader.reading(), "a missing closing marker cannot hold the next read")
+	items.free()
+	reader.free()

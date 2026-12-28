@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "south-fort-courtyard-3295923",
  "space": "space:south-fort-courtyard",
- "bundle_hash": "098ec0010549",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "The southern of the two earth forts on the Eyot in the Isen: through a reinforced wooden gate on the road one enters an open dirt courtyard walled with earth, with a stable on the east and a hay-roofed barracks on the south whose screened-off sleeping quarters hold an innkeeper. Ladders climb about fifteen feet to a wooden wall-walk along the earth battlements, and from its south corner a further ladder leads up to a roofed lookout platform on a wooden tower.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "Four earthen walls surround a sienna dirt courtyard"
+   "quote": "Four earthen walls surround a sienna dirt courtyard",
+   "text_hash": "773095df671d"
   },
   {
    "key": "mume:84400",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "this carefully maintained stable"
+   "quote": "this carefully maintained stable",
+   "text_hash": "e0fecde85931"
   },
   {
    "key": "mume:3504937",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "to create an effective roof"
+   "quote": "to create an effective roof",
+   "text_hash": "4ab2f10da9d9"
   },
   {
    "key": "mume:11537028",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "wooden platforms that have been inserted into the earth walls"
+   "quote": "wooden platforms that have been inserted into the earth walls",
+   "text_hash": "8e2a14e38942"
   },
   {
    "key": "mume:16271330",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This section of the barracks"
+   "quote": "This section of the barracks",
+   "text_hash": "64075f53a26f"
   },
   {
    "key": "mume:2429949",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": 2,
    "basis": "context",
-   "quote": "flag:SUNDEATH"
+   "quote": "flag:SUNDEATH",
+   "text_hash": "27dc75452085"
   }
  ],
  "ways": [

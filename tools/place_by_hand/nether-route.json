@@ -1,0 +1,595 @@
+{
+ "name": "nether-route",
+ "who": "the user, 2026-12-26",
+ "watch": [],
+ "rooms": [
+  {
+   "room": "map:112162",
+   "frame": "space:nether-route",
+   "at": [
+    603.0,
+    -58.0,
+    -2
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Fungal Cavern (112162), its words: \"numerous shrubs are visible outside the cavern entrance to the east\", Lumbering Oaks (112161): \"The undergrowth has been flattened and trampled in the western part of the forest, at the feet of steep cliffs\". today x 610.5 y -60.5 1x1 storey -2 floor 0; after x 602.5 y -58.5 1x1 storey -2 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112166",
+   "frame": "space:nether-route",
+   "at": [
+    603.0,
+    -58.0,
+    -3
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Cavernous Slope (112166), moved with the hold behind the Fungal Cavern. today x 610.5 y -60.5 1x1 storey -3 floor 0; after x 602.5 y -58.5 1x1 storey -3 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112167",
+   "frame": "space:nether-route",
+   "at": [
+    603.0,
+    -58.0,
+    -4
+   ],
+   "size": [
+    1.0,
+    0.625
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"This sombre hallway has a roughly square cross section\". today x 602.5 y -58.5 1x1 storey -5. Undo: drop this line"
+  },
+  {
+   "room": "map:112168",
+   "frame": "space:nether-route",
+   "at": [
+    602.0,
+    -58.0,
+    -4
+   ],
+   "size": [
+    1.0,
+    0.625
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"A long hallway extending from the east\". today x 601.5 y -58.5 1x1 storey -5. Undo: drop this line"
+  },
+  {
+   "room": "map:112169",
+   "frame": "space:nether-route",
+   "at": [
+    604.0,
+    -58.0,
+    -4
+   ],
+   "size": [
+    1.0,
+    0.625
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"The floor of this hallway is level and worn smooth\". today x 603.5 y -58.5 1x1 storey -5. Undo: drop this line"
+  },
+  {
+   "room": "map:112170",
+   "frame": "space:nether-route",
+   "at": [
+    602.0,
+    -57.75,
+    -3
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"A narrow crawlspace leads westward\". today x 601.5 y -58.5 1x1 storey -4. Undo: drop this line"
+  },
+  {
+   "room": "map:112171",
+   "frame": "space:nether-route",
+   "at": [
+    601.125,
+    -57.75,
+    -3
+   ],
+   "size": [
+    0.75,
+    0.5
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"There is little space to manoeuvre or turn around\". today x 600.5 y -58.5 1x1 storey -4. Undo: drop this line"
+  },
+  {
+   "room": "map:112172",
+   "frame": "space:nether-route",
+   "at": [
+    601.0,
+    -57.75,
+    -2
+   ],
+   "size": [
+    0.5,
+    0.5
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"the ceiling is no more than a few feet high\". today x 600.5 y -58.5 1x1 storey -3. Undo: drop this line"
+  },
+  {
+   "room": "map:112173",
+   "frame": "space:nether-route",
+   "at": [
+    601.0,
+    -56.5,
+    -2
+   ],
+   "size": [
+    2.0,
+    2.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"A vast cavern opens up to the north, the east and the west\". today x 600.5 y -57.5 1x1 storey -3. Undo: drop this line"
+  },
+  {
+   "room": "map:112174",
+   "frame": "space:nether-route",
+   "at": [
+    605.0,
+    -58.0,
+    -4
+   ],
+   "size": [
+    1.0,
+    0.625
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"The walls have been carefully worked to be free of protruding rocks\". today x 604.5 y -58.5 1x1 storey -5. Undo: drop this line"
+  },
+  {
+   "room": "map:112175",
+   "frame": "space:nether-route",
+   "at": [
+    606.0,
+    -57.75,
+    -4
+   ],
+   "size": [
+    1.0,
+    1.5
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"a steep set of stairs ascends to a higher level\". today x 605.5 y -58.5 1x1 storey -5. Undo: drop this line"
+  },
+  {
+   "room": "map:112176",
+   "frame": "space:nether-route",
+   "at": [
+    606.75,
+    -58.0,
+    -4
+   ],
+   "size": [
+    0.5,
+    0.5
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"This room is a nearly perfect cube\". today x 606.5 y -58.5 1x1 storey -5. Undo: drop this line"
+  },
+  {
+   "room": "map:112177",
+   "frame": "space:nether-route",
+   "at": [
+    606.0,
+    -56.5,
+    -3
+   ],
+   "size": [
+    0.625,
+    2.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"A low, narrow corridor meets the top of a set of stairs\". today x 605.5 y -57.5 1x1 storey -4. Undo: drop this line"
+  },
+  {
+   "room": "map:112178",
+   "frame": "space:nether-route",
+   "at": [
+    606.0,
+    -55.0,
+    -3
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"This junction is wide and tall\". today x 605.5 y -56.5 1x1 storey -4. Undo: drop this line"
+  },
+  {
+   "room": "map:112179",
+   "frame": "space:nether-route",
+   "at": [
+    607.0,
+    -55.0,
+    -3
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"this cramped barracks\". today x 606.5 y -56.5 1x1 storey -4. Undo: drop this line"
+  },
+  {
+   "room": "map:112180",
+   "frame": "space:nether-route",
+   "at": [
+    605.0,
+    -55.0,
+    -3
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"this square chamber\". today x 604.5 y -56.5 1x1 storey -4. Undo: drop this line"
+  },
+  {
+   "room": "map:112181",
+   "frame": "space:nether-route",
+   "at": [
+    605.0,
+    -58.0,
+    -3
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"this east-west corridor\". today x 604.5 y -58.5 1x1 storey -4. Undo: drop this line"
+  },
+  {
+   "room": "map:112182",
+   "frame": "space:nether-route",
+   "at": [
+    606.0,
+    -58.0,
+    -3
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"Very little care was used in the burrowing\". today x 605.5 y -58.5 1x1 storey -4. Undo: drop this line"
+  },
+  {
+   "room": "map:112183",
+   "frame": "space:nether-route",
+   "at": [
+    607.5,
+    -58.0,
+    -3
+   ],
+   "size": [
+    2.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"A corridor entering from the west\". today x 606.5 y -58.5 1x1 storey -4. Undo: drop this line"
+  },
+  {
+   "room": "map:112184",
+   "frame": "space:nether-route",
+   "at": [
+    604.1875,
+    -58.5,
+    -3
+   ],
+   "size": [
+    0.625,
+    2.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"simple steps carved from the bedrock ascend to another cavern\". today x 603.5 y -58.5 1x1 storey -4. Undo: drop this line"
+  },
+  {
+   "room": "map:112185",
+   "frame": "space:nether-route",
+   "at": [
+    604.1875,
+    -59.0,
+    -2
+   ],
+   "size": [
+    0.625,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"This small cave is used to train and handle bats\". today x 604 y -58.5 0.5x1 storey -3. Undo: drop this line"
+  },
+  {
+   "room": "map:112186",
+   "frame": "space:nether-route",
+   "at": [
+    604.0,
+    -60.0,
+    -2
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"There is an opening to the outside world in the southern wall\". today x 603.5 y -59.5 1x1 storey -3. Undo: drop this line"
+  },
+  {
+   "room": "map:112187",
+   "frame": "space:nether-route",
+   "at": [
+    608.0,
+    -59.0,
+    -3
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"A shadowed ledge has been made into a cage\". today x 606.5 y -59.5 1x1 storey -4. Undo: drop this line"
+  },
+  {
+   "room": "map:112188",
+   "frame": "space:nether-route",
+   "at": [
+    605.5,
+    -59.5,
+    -3
+   ],
+   "size": [
+    2.0,
+    2.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"A number of short fences partition this massive cave\". today x 604.5 y -59.5 1x1 storey -4. Undo: drop this line"
+  },
+  {
+   "room": "map:112189",
+   "frame": "space:nether-route",
+   "at": [
+    607.0,
+    -60.0,
+    -3
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"This is a spacious cave\". today x 605.5 y -59.5 1x1 storey -4. Undo: drop this line"
+  },
+  {
+   "room": "map:112190",
+   "frame": "space:nether-route",
+   "at": [
+    602.375,
+    -56.875,
+    -2
+   ],
+   "size": [
+    0.75,
+    0.75
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"A small, semicircular grotto\". today x 601.5 y -57.5 1x1 storey -3. Undo: drop this line"
+  },
+  {
+   "room": "map:112191",
+   "frame": "space:nether-route",
+   "at": [
+    599.5,
+    -57.0,
+    -2
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"yet would still be out of reach for even the tallest of trolls\". today x 599.5 y -57.5 1x1 storey -3. Undo: drop this line"
+  },
+  {
+   "room": "map:112192",
+   "frame": "space:nether-route",
+   "at": [
+    600.75,
+    -54.75,
+    -2
+   ],
+   "size": [
+    1.5,
+    1.5
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"in this large and murky cavern\". today x 600.5 y -56.5 1x1 storey -3. Undo: drop this line"
+  },
+  {
+   "room": "map:112193",
+   "frame": "space:nether-route",
+   "at": [
+    606.0,
+    -55.0,
+    -2
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"seems to lead to the east and another downwards\". today x 605.5 y -56.5 1x1 storey -3. Undo: drop this line"
+  },
+  {
+   "room": "map:112194",
+   "frame": "space:nether-route",
+   "at": [
+    607.0,
+    -55.0,
+    -2
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"This room offers a clear view of a heavy wooden gate to the west\". today x 606.5 y -56.5 1x1 storey -3. Undo: drop this line"
+  },
+  {
+   "room": "map:112195",
+   "frame": "space:nether-route",
+   "at": [
+    606.0,
+    -54.0,
+    -2
+   ],
+   "size": [
+    0.625,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"the tunnel is only as high and as wide as the gate is\". today x 605.5 y -55.5 1x1 storey -3. Undo: drop this line"
+  },
+  {
+   "room": "map:112196",
+   "frame": "space:nether-route",
+   "at": [
+    606.0,
+    -54.0,
+    -1
+   ],
+   "size": [
+    0.625,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"A small and narrow tunnel has been delved\". today x 605.5 y -55.5 1x1 storey -2. Undo: drop this line"
+  },
+  {
+   "room": "map:112365",
+   "frame": "space:nether-route",
+   "at": [
+    604.5,
+    -57.0,
+    -3
+   ],
+   "size": [
+    2.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"This large hall is equipped with a table and two beds\". today x 604.5 y -57.5 1x1 storey -4. Undo: drop this line"
+  },
+  {
+   "room": "map:112147",
+   "frame": "space:nether-route",
+   "at": [
+    602.5,
+    -60.5,
+    0
+   ],
+   "size": [
+    2.0,
+    2.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"The cave is ovoid with considerably smooth, rock walls\". today x 603.5 y -60.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:112146",
+   "frame": "space:nether-route",
+   "at": [
+    602.5,
+    -62.5,
+    0
+   ],
+   "size": [
+    2.0,
+    2.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"widening to dozens of yards between the eastern and the western walls\". today x 603.5 y -61.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:112152",
+   "frame": "space:nether-route",
+   "at": [
+    600.75,
+    -59.0,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"there is only a few feet of soil between the top of the cave and a forest floor\". today x 602.5 y -59.5 1x1 storey -1. Undo: drop this line"
+  },
+  {
+   "room": "map:112154",
+   "frame": "space:nether-route",
+   "at": [
+    606.25,
+    -58.75,
+    -1
+   ],
+   "size": [
+    1.5,
+    1.5
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"while elsewhere they separate by dozens of yards\". today x 605.5 y -59.5 1x1 storey -1. Undo: drop this line"
+  },
+  {
+   "room": "map:112155",
+   "frame": "space:nether-route",
+   "at": [
+    606.875,
+    -60.125,
+    -1
+   ],
+   "size": [
+    0.75,
+    0.75
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"surprisingly high for such a small cave\". today x 606.5 y -60.5 1x1 storey -1. Undo: drop this line"
+  },
+  {
+   "room": "map:112150",
+   "frame": "space:nether-route",
+   "at": [
+    600.75,
+    -60.25,
+    -1
+   ],
+   "size": [
+    1.5,
+    1.5
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"stalactites grow longer and denser\". today x 602.5 y -60.5 1x1 storey -1. Undo: drop this line"
+  },
+  {
+   "room": "map:112148",
+   "frame": "space:nether-route",
+   "at": [
+    602.5,
+    -60.5,
+    -1
+   ],
+   "size": [
+    2.0,
+    2.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"hiding the ceiling from sight\". today x 603.5 y -60.5 1x1 storey -1. Undo: drop this line"
+  },
+  {
+   "room": "map:112149",
+   "frame": "space:nether-route",
+   "at": [
+    604.5,
+    -60.5,
+    -1
+   ],
+   "size": [
+    2.0,
+    2.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"effectively becoming a focal point of the large cave\". today x 604.5 y -60.5 1x1 storey -1. Undo: drop this line"
+  },
+  {
+   "room": "map:112151",
+   "frame": "space:nether-route",
+   "at": [
+    600.75,
+    -61.5,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"A spacious den has been excavated\". today x 602.5 y -61.5 1x1 storey -1. Undo: drop this line"
+  }
+ ]
+}

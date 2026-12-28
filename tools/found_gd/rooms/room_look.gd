@@ -30,13 +30,16 @@ static func resolve_body(overlay: MapOverlay, catalogue: MapCatalogue, id: Strin
 	var street: String = MaterialRule.street_floor(terrain, area_patch, room_patch, read_builders)
 	var rural: String = "|rural" if bool(facts[2]) else ""
 	var complex: String = ComplexRule.culture_of(area_patch) if Vocab.has_terrain("walled", terrain) and catalogue.room_table.has(id) else ""
-	var key: String = "%s|%s|%s|%s" % [id, builders, read_builders, street] if room_patch != null or not complex.is_empty() or not house.is_empty() \
+	var drowned: bool = CaveRule.water_hollow(catalogue, overlay, id)
+	var key: String = "%s|%s|%s|%s" % [id, builders, read_builders, street] \
+		if room_patch != null or not complex.is_empty() or not house.is_empty() or drowned \
 		else "%s|%s|%s|%s|%s|%s%s" % [terrain, region, area, builders, read_builders, street, rural]
 	return overlay.remembered_look(catalogue, key, [terrain_patch, region_patch, room_patch],
-		compose.bind(overlay, catalogue, id, terrain, terrain_patch, region_patch, room_patch, builders, read_builders, street, complex, house))
+		compose.bind(overlay, catalogue, id, terrain, terrain_patch, region_patch, room_patch, builders, read_builders, street, complex, house, drowned))
 
 static func compose(overlay: MapOverlay, catalogue: MapCatalogue, id: String, terrain: String, terrain_patch: Variant, region_patch: Variant,
-		room_patch: Variant, builders: String, read_builders: String, street: String, complex: String, house: String) -> Dictionary:
+		room_patch: Variant, builders: String, read_builders: String, street: String, complex: String, house: String,
+		drowned: bool) -> Dictionary:
 	var result: Dictionary = {}
 	for patch: Dictionary in [
 		terrain_patch if terrain_patch != null else {},
@@ -64,6 +67,8 @@ static func compose(overlay: MapOverlay, catalogue: MapCatalogue, id: String, te
 			catalogue.room_table.name_of(id) if catalogue.room_table.has(id) else ""))
 	if not house.is_empty() and str(found.get("wears", ComplexRule.OWN)) != ComplexRule.COMPLEX:
 		masonry = {"masonry": "worked", "hewn": false, "cut_kit": "", "stated": "worked"}
+	if stated.is_empty() and drowned:
+		masonry = {"masonry": "natural", "hewn": false, "cut_kit": "", "stated": "natural"}
 	if str(masonry["masonry"]).is_empty():
 		result.erase("masonry")
 	else:
@@ -85,8 +90,7 @@ static func compose(overlay: MapOverlay, catalogue: MapCatalogue, id: String, te
 	var said: Variant = result.get("materials")
 	var kit: String = WallKitRule.kit_for(str(result.get("culture", "")),
 		str((said as Dictionary).get("state", "")) if said is Dictionary else "",
-		str(result.get("masonry", CaveRule.default_family(terrain, str(result.get("look_sky", result.get("sky", ""))),
-			CaveRule.applies_to(terrain) and RoomFacts.up_a_tree(catalogue, overlay, id)))),
+		CaveRule.family_of(result, terrain, RoomFacts.up_a_tree(catalogue, overlay, id)),
 		WallKitRule.roofed(terrain, result),
 		MaterialRule.wall_look(said), str((said as Dictionary).get("walls", "")) if said is Dictionary else "")
 	if not cut_kit.is_empty():

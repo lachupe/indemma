@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import math
 import os
+from types import SimpleNamespace
 import random
 from collections import defaultdict
 
@@ -587,6 +588,17 @@ def off_rows(pieces, rows, ground, counts=None):
     return kept
 
 
+def row_spans(g, rows, ground):
+    if not rows:
+        return []
+    out = []
+    for n in range(int(g.L / 0.5)):
+        x, y = g.xy(n * 0.5 + 0.25, 0.0)
+        if not off_rows([SimpleNamespace(x=x, y=y, wr=0.5, h=0.0, mesh="", lift=0.0)], rows, ground):
+            out.append((n * 0.5, n * 0.5 + 0.5))
+    return out
+
+
 def mouth_ends(world, e):
     """The two ends of edge `e`'s line in world units (coarse_bodies.stretch_of(), plan to world as side_pieces.plan_to_world()), None for none."""
     from bake.coarse_plan import plan_world as pw
@@ -847,9 +859,15 @@ def on_own(gv, w, mine):
 
 def doorway_clear(gv, mine, ways):
     """The side's own corridors `mine` each as clear as the clearest way of `ways` through its doorway (FIX.949: one doorway, one opening; a
-    twin's leaf hangs in it, so the own way clears to the twin's LEAF_CLEAR_H and the twin's way is the own one, on_own())."""
+    twin's leaf hangs in it, so the own way clears to the twin's LEAF_CLEAR_H and the twin's way is the own one, on_own()), and as wide as every way
+    through it reaches: a full room's way through a small room's doorway is wider than the doorway (T3, 22317 east in the way 20817 east)."""
     from bake.side_pieces import way_clear
-    return [dict(m, h=min([m.get("h", way_clear.CLEAR_H)] + [w.get("h", way_clear.CLEAR_H) for w in ways if through(gv, w, m)])) for m in mine]
+    out = []
+    for m in mine:
+        shared = [w for w in ways if through(gv, w, m)]
+        out.append(dict(m, h=min([m.get("h", way_clear.CLEAR_H)] + [w.get("h", way_clear.CLEAR_H) for w in shared]),
+                        hw=max([m["hw"]] + [abs(gv.uv(w["cx"], w["cy"])[0] - m["u"]) + w["hw"] for w in shared])))
+    return out
 
 
 def rooms_of(e):
@@ -871,7 +889,7 @@ def shrink(g, ps, s, z0):
     for p in ps:
         p.deep, p.moved = p.deep * s, p.moved * s
         p.u, p.v, p.r, p.wr, p.ar, p.h, p.lift = p.u * s, p.v * s, p.r * s, p.wr * s, p.ar * s, p.h * s, p.lift * s
-        p.z, p.cap = z0 + (p.z - z0) * s, p.cap * s
+        p.z = z0 + (p.z - z0) * s
         p.x, p.y = g.xy(p.u, p.v)
     return ps
 
@@ -888,12 +906,16 @@ def room_units_side(P, world, e, g, rec, ground, near):
     gv = virtual(P, g, s)
     rv = in_units(P, g, gv, rec, s)
     land = Scaled(ground, g, gv, s)
+    slabs = {k: dict(f, slab=land.mid + (f["slab"] - land.mid) / s) for k, f in (rv.get("faces") or {}).items() if "slab" in f}
+    if slabs:
+        rv = dict(rv, faces=dict(rv["faces"], **slabs))
+    if rv.get("walk"):
+        rv = dict(rv, walk=dict(rv["walk"], height=land.z0 + (rv["walk"]["height"] - land.mid) / s))
     mine = [w for w in [P.corridor_of(gv, rv, leaf=P.leaf_way(world, e)) if "entrance" in rv else None] if w]
     if is_front(e):
         mine = [dict(w, hw=max(w["hw"], w["w"] / 2.0)) for w in mine]
     others = [grown(g, gv, w, s) for w in near if w["key"] != g.key and in_way(world, e, w, g)]
-    mine = doorway_clear(gv, mine, others)
-    own = mine + [w for w in others if not on_own(gv, w, mine)]
+    own = doorway_clear(gv, mine, others) + [w for w in others if not on_own(gv, w, mine)]
     return gv, rv, land, own
 
 
@@ -952,7 +974,6 @@ def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset
     ps, left = (ps, 0.0) if fr.free_arch(rec) else \
         P.close_side(gv, rng, main, ps, land, own, counts, (sw.wet_spans(gv, land) if main not in sw.HAND_WET_KINDS else []) + doorway,
                      rec.get("by") == "hand", None, floor, beside)
-    ps = P.stack_walls(gv, ps)
     ps, _ = sw.out_of_water(ps, land)
     if gaps is not None:
         gaps[g.key] = left
@@ -963,7 +984,7 @@ def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset
         counts["frames_unstood"] += 1
     elif framing:
         fp, tags = fr.frame_pieces(P, gv, rng, fr.as_laid(rv, e.get("door"), main), main)
-        fp, _ = P.stand(land, fp)
+        fp = fr.stand_frame(P, land, fp)
         fp, _ = P.clear_ways(fp, [w for w in own if w["key"] != g.key], land)
         fp, _ = sw.out_of_water(fp, land)
         ps = ps + fp
@@ -1081,7 +1102,7 @@ def emptied(P, g, rec, kind, ground, counts, floor=None, k=1.0):
         return []
     rng = random.Random(P.seed_of(g.key, "emptied"))
     ps = P.sw.nudge_dry(g, P.lay_course(g, rng, rec.get("fine") or kind if (rec.get("fine") or kind) in P.SPEC else P.DEFAULT_KIND, 0.0, g.L), ground, counts)
-    ps, _ = P.stand(ground, ps)
+    ps, _ = P.stand(ground, ps, side=g)
     ps, _ = P.sw.out_of_water(P.rise.raised(P, g, ps, ground, floor, k), ground)
     counts["small_emptied_relaid"] += 1 if ps else 0
     return ps

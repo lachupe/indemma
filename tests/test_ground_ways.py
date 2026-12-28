@@ -17,6 +17,7 @@ sys.path.insert(0, ROOT)
 from bake.layout import land_layout  # noqa: E402
 from bake.room_rules.room_facts import reads  # noqa: E402
 from bake.shared import grid, ground_reach, plate_rim  # noqa: E402
+from bake.shared.cave_way_size import WAY_NARROW, WAY_TIGHT  # noqa: E402
 from bake.ways import (  # noqa: E402
     deck_ends,
     ground_anchor,
@@ -32,8 +33,11 @@ from bake.ways import (  # noqa: E402
     ledge_shelf,
     placed_ways,
     room_clear,
+    way_lean,
+    way_records,
     way_refusals,
 )
+from bake.room_rules.side_records import boundary  # noqa: E402
 
 
 class MadeLand:
@@ -551,6 +555,42 @@ class Plan(unittest.TestCase):
             self.assertEqual(ground_anchor.walked(way), list(way["profile"]))
 
 
+class BehindTheLeaf(unittest.TestCase):
+    CELLS = MappingProxyType({0: (-1, 0, 0), 1: (0, 1, 0), 2: (1, 0, 0), 3: (0, -1, 0)})
+
+    def placed(self, side, flags=("DOOR",), rise=3.0, found=None):
+        laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": self.CELLS[side]}}, floors={"2": rise})
+        ways = ways_of(laid, {"1": {"up": ["2"]}, "2": {"down": ["1"]}})
+        for room in ways.w.catalogue.rooms.values():
+            for entry in room["exits"].values():
+                entry["flags"] += flags
+        way = ground_plan.plan(ways, "1", "2")
+        before = dict(way)
+        with mock.patch.object(boundary, "flight_door_side", return_value=side if found is None else found):
+            ground_plan.behind_leaf(ways, way, "Stairs lead up.  ")
+        return laid, before, way
+
+    def test_the_flight_climbs_from_the_shared_side_into_the_upper_room(self):
+        for side, (along, index, sign) in enumerate(((0, 0, -1.0), (2, 2, -1.0), (0, 1, 1.0), (2, 3, 1.0))):
+            laid, _before, way = self.placed(side)
+            foot, head = way["a"], way["b"]
+            plane = ground_ends.bounds(laid, "1", 0.0)[index]
+            inside = ground_ends.bounds(laid, "2", ground_ends.EDGE_KEEP)
+            self.assertEqual(way["piece"], "steps", side)
+            self.assertAlmostEqual(foot[along], plane, places=4, msg=side)
+            self.assertGreater((head[along] - plane) * sign, 0.0, side)
+            for axis, low, high in ((0, inside[0], inside[1]), (2, inside[2], inside[3])):
+                self.assertTrue(low - 0.001 <= head[axis] <= high + 0.001, (side, axis))
+            self.assertEqual((foot[1], head[1]), (0.0, 3.0), side)
+            self.assertLessEqual(3.0 / abs(head[along] - foot[along]), ground_ends.MODEL_GRADE + 0.001, side)
+            self.assertEqual((way["profile"][0][along], way["profile"][-1][along]), (foot[along], head[along]), side)
+
+    def test_the_flight_keeps_its_place_without_a_door_a_step_or_a_leaf_in_the_side(self):
+        for given in ({"flags": ()}, {"rise": 0.0}, {"found": -1}):
+            _laid, before, way = self.placed(2, **given)
+            self.assertEqual(way, before, given)
+
+
 class Passage(unittest.TestCase):
     def test_a_passage_line_is_open_until_it_meets_another_room_of_the_storey(self):
         laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (4, 0, 0)}, "3": {"cell": (2, 0, 0)}})
@@ -574,6 +614,17 @@ class Anchor(unittest.TestCase):
         self.assertEqual(list(other["ground_route"][0]), [-12.0, 0.0, 0.0])
         self.assertEqual(list(anchor["ground_route"][0]), [12.0, 2.0, 0.0])
 
+    def test_a_stretched_rooms_end_and_route_are_written_in_the_rooms_own_frame(self):
+        laid = laid_out({"1": {"cell": (0, 0, 0), "size": (2.0, 4.0)}, "2": {"cell": (3, 0, 0)}})
+        way = {"a": (4.0, 0.0, -8.0), "b": (40.0, 2.0, -8.0), "lo": "1", "hi": "2", "piece": "steps", "builder": "1", "rise": 2.0,
+               "profile": [(4.0, 0.0, -8.0), (40.0, 2.0, -8.0)]}
+        anchor = ground_anchor.anchor_for(laid, "1", way)
+        frame = way_records.RoomFrame.of(laid, "1")
+        foot = anchor["ground_route"][-1]
+        for name, spot in (("spot", frame.in_plan(anchor["at"])), ("route", frame.in_plan((foot[0], -foot[2])))):
+            self.assertAlmostEqual(spot[0], 4.0, delta=0.05, msg=name)
+            self.assertAlmostEqual(spot[1], 8.0, delta=0.05, msg=name)
+
     def test_a_ladder_up_the_land_is_held_by_its_face_turned_away_from_it(self):
         laid = laid_out({"1": {"cell": (0, 0, 0)}})
         way = {"a": (0.0, 0.0, 0.0), "b": (4.0, 6.0, 0.0), "piece": "ladder", "stages": []}
@@ -588,6 +639,17 @@ class Placed(unittest.TestCase):
         self.assertEqual(ground_placed.fall_aside(w, laid, "1", "2"), -1.0)
         w.overlay = Overlay({"1": {"waterfall": {"side": "south", "along": 0.5}}})
         self.assertEqual(ground_placed.fall_aside(w, laid, "1", "2"), 0.0)
+
+    def test_a_climb_stands_close_beside_a_stream_out_of_a_hole_and_clear_of_it(self):
+        laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 1, 0)}})
+        fall = {"side": "north", "partner": "wall", "width": 1.6}
+        w = type("W", (), {"overlay": Overlay({"1": {"waterfall": fall}})})()
+        whole = ground_ends.aside_of(laid, "1", "2", ground_placed.fall_aside(w, laid, "1", "2"))[0]
+        fall["hole"] = 4.6
+        close = ground_ends.aside_of(laid, "1", "2", ground_placed.fall_aside(w, laid, "1", "2"))[0]
+        self.assertEqual(whole, ground_ends.CELL)
+        self.assertGreater(close, fall["width"])
+        self.assertLess(close, 2 * fall["width"])
 
     def test_the_pairs_text_reads_the_lower_id_first(self):
         w = type("W", (), {"catalogue": Catalogue({"1": {}, "2": {}}, {"1": "Foot", "2": "Top"})})()
@@ -604,8 +666,11 @@ class CaveCatalogue(Catalogue):
     def deathtrap(self, rid):
         return False
 
+    def undrawn(self, rid):
+        return False
 
-def cave_ways(step=2.0, storeys=(0, 0), flags=(), back=True, said="", more=None, shell=("1", "2")):
+
+def cave_ways(step=2.0, storeys=(0, 0), flags=(), back=True, said="", more=None, shell=("1", "2"), hand=""):
     """Cave room "1", its way down to "2" beside it on the east, `step` lower within its storey, on `storeys`; `flags` on both exits; `more` rooms' cells."""
     cells = dict({"1": (0, 0, storeys[0]), "2": (1, 0, storeys[1])}, **(more or {}))
     laid = laid_out({rid: {"cell": cell} for rid, cell in cells.items()}, floors={"1": 0.0, "2": -step})
@@ -616,12 +681,13 @@ def cave_ways(step=2.0, storeys=(0, 0), flags=(), back=True, said="", more=None,
         for entry in room["exits"].values():
             entry["flags"] += flags
     w.overlay = Overlay()
-    w.resolve = lambda rid: {}
+    w.resolve = lambda rid: {"ways": {"down": hand}} if hand and rid == "1" else {}
     w.room_props = lambda rid: ()
     w.up_a_tree = lambda rid: False
-    w.sky = type("Sky", (), {"indoor": staticmethod(lambda rid: True)})()
-    w.layout = None
-    ways = placed_ways.Ways(w, laid.land, laid, tuple(shell) + tuple(more or ()), ground_placed.Ground())
+    w.sky = type("Sky", (), {"indoor": staticmethod(lambda rid: True), "look_sky": staticmethod(lambda rid: "roofed")})()
+    w.layout = type("Layout", (), {"beside": staticmethod(lambda rid, side: []), "space_of": staticmethod(lambda rid: ""),
+                                   "family_of": staticmethod(lambda space: "")})()
+    ways = placed_ways.Ways(w, laid.land, laid, dict.fromkeys((*shell, *(more or ())), WAY_NARROW), ground_placed.Ground())
     ways.depths = lambda rid: [0.3, 0.3, 0.3, 0.3]
     return ways
 
@@ -678,19 +744,54 @@ class FloorStep(unittest.TestCase):
             self.assertNotIn("passage", end, scene)
             self.assertIn("ground_way", end, scene)
 
-    def test_no_passage_without_a_step_nor_over_a_door_a_climb_a_ladder_or_a_one_way(self):
+    def climbing(self, **scene):
+        with mock.patch.object(way_lean, "lean"):
+            ends = self.ends(**scene)
+        for end in ends:
+            self.assertEqual((end.get("branch"), end.get("placed_by")), ("climb at side", "shell"), scene)
+            self.assertNotIn("ground_way", end, scene)
+            self.assertNotIn("passage", end, scene)
+        return ends
+
+    def test_no_passage_without_a_step_or_between_a_cave_room_and_another_kind(self):
         self.closed(step=0.0)
         self.closed(step=0.3)
-        self.closed(flags=["DOOR"])
-        self.closed(flags=["CLIMB"])
-        self.closed(said="A ladder leads down.", step=4.6)
         self.closed(shell=("1",))
 
-    def test_a_one_way_down_keeps_its_plain_ground_way(self):
-        down = self.ends(back=False)[0]
-        self.assertNotEqual(down.get("branch"), "side passage")
-        self.assertNotIn("passage", down)
-        self.assertIn("ground_way", down)
+    def test_a_closed_pair_on_one_storey_climbs_at_its_side_never_steps_into_the_rock(self):
+        self.climbing(flags=["CLIMB"])
+        self.climbing(said="A ladder leads down.", step=4.6)
+        with mock.patch.object(way_lean, "lean"):
+            down = self.ends(back=False)[0]
+        self.assertEqual((down["branch"], down["placed_by"]), ("climb at side", "shell"))
+        self.assertNotIn("ground_way", down)
+
+    def test_a_closed_pair_climbs_in_the_kind_its_words_name_with_the_arrow_in_the_upper_room(self):
+        upper, lower = self.climbing(flags=["CLIMB"], said="A ladder leads down.")
+        self.assertEqual((upper["way"], lower["way"]), ("ladder", "ladder"))
+        self.assertEqual((upper["facing_way"], upper["drawn_here"], lower.get("drawn_here", True)), ("arrow", False, True))
+
+    def test_a_closed_pair_flagged_as_a_climb_climbs_when_its_words_name_no_climbing_kind(self):
+        for said in ("A narrow crevice opens in the wall.", ""):
+            upper, lower = self.climbing(flags=["CLIMB"], said=said)
+            self.assertEqual((upper["way"], lower["way"]), ("climb", "climb"), said)
+        upper, lower = self.climbing(said="A ladder leads down.", step=4.6)
+        self.assertEqual((upper["way"], lower["way"]), ("ladder", "ladder"))
+
+    def test_a_hand_naming_a_kind_that_is_no_climb_keeps_its_plain_way_in_a_closed_pair(self):
+        for kind in ("stairs", "hole"):
+            self.closed(flags=["CLIMB"], hand=kind)
+        self.climbing(flags=["CLIMB"], hand="ladder")
+
+    def test_a_closed_pair_behind_a_door_climbs_at_its_side(self):
+        self.climbing(flags=["DOOR"])
+
+    def test_a_pair_behind_a_door_whose_words_name_a_slope_takes_a_side_passage(self):
+        upper, lower = self.ends(flags=["DOOR"], said="A slope leads down.")
+        self.assertEqual((upper["branch"], lower["branch"]), ("side passage", "side passage"))
+        self.assertEqual((lower["ground_way"]["piece"], len(lower["passage"])), ("path", 6))
+        with mock.patch.object(ground_passage, "passage_open", return_value=0.5):
+            self.climbing(flags=["DOOR"], said="A slope leads down.")
 
     def test_a_step_whose_line_is_not_clear_keeps_its_plain_ground_way_never_a_climb_at_the_side(self):
         with mock.patch.object(ground_passage, "passage_open", return_value=0.5):
@@ -710,7 +811,7 @@ class StairsBesideAPassage(unittest.TestCase):
 
     CELLS = MappingProxyType({"north": (0, 1, 0), "south": (0, -1, 0)})
 
-    def ways(self, side="north", step=6.0, storey=0, shell=("1", "2"), room=None):
+    def ways(self, side="north", step=6.0, storey=0, shell=("1", "2"), room=None, radius=WAY_NARROW):
         x, y, _z = self.CELLS[side]
         laid = laid_out({"1": dict({"cell": (0, 0, 0)}, **(room or {})), "2": {"cell": (x, y, storey)}, "3": {"cell": (3, 0, -1)}},
                         floors={"1": 0.0, "2": step if not storey else 0.0, "3": 0.0})
@@ -718,7 +819,7 @@ class StairsBesideAPassage(unittest.TestCase):
         w.catalogue = CaveCatalogue({"1": {"up": ["2"], "down": ["3"]}, "2": {"down": ["1"]}, "3": {}})
         for rid, room in w.catalogue.rooms.items():
             room["fields"].update(terrain=["CAVERN"], description=["Stairs lead down." if rid == "1" else ""])
-        ways = placed_ways.Ways(w, laid.land, laid, tuple(shell) + ("3",), ground_placed.Ground())
+        ways = placed_ways.Ways(w, laid.land, laid, dict.fromkeys((*shell, "3"), radius), ground_placed.Ground())
         ways.depths = lambda rid: [0.3, 0.3, 0.3, 0.3]
         return ways
 
@@ -726,7 +827,7 @@ class StairsBesideAPassage(unittest.TestCase):
         """The heights over the room's floor of the passage's line where it runs beside the stairs' piece."""
         up = ways.placed_own("1")["up"]
         box = room_clear.piece_rect(ways.laid, "1", "down", down)
-        near = ground_passage.lift_reach() / grid.CELL_UNITS
+        near = ground_passage.lift_reach(WAY_NARROW) / grid.CELL_UNITS
         out = []
         for x, y, z in up["ground_way"]["profile"]:
             px, py = x / grid.CELL_UNITS, -z / grid.CELL_UNITS
@@ -759,9 +860,18 @@ class StairsBesideAPassage(unittest.TestCase):
         self.assertEqual(one.records("1"), other.records("1"))
 
     def test_a_way_just_past_the_lifted_ground_and_its_arrow_is_left_where_it_is(self):
-        way, reach = {"a": (0.0, 0.0, 0.0), "b": (0.0, 6.0, -8.0)}, ground_passage.lift_reach()
-        self.assertTrue(ground_passage.climbs_through(way, (reach - 0.05, 0.0, 2.0, 8.0), 0.0))
-        self.assertFalse(ground_passage.climbs_through(way, (reach + 0.05, 0.0, 2.0, 8.0), 0.0))
+        way = {"a": (0.0, 0.0, 0.0), "b": (0.0, 6.0, -8.0)}
+        for radius in (WAY_TIGHT, WAY_NARROW):
+            reach = ground_passage.lift_reach(radius)
+            self.assertTrue(ground_passage.climbs_through(way, (reach - 0.05, 0.0, 2.0, 8.0), 0.0, radius))
+            self.assertFalse(ground_passage.climbs_through(way, (reach + 0.05, 0.0, 2.0, 8.0), 0.0, radius))
+
+    def test_a_side_passage_keeps_the_ways_off_it_by_the_width_of_its_own_rooms_ways(self):
+        for radius in (WAY_TIGHT, WAY_NARROW):
+            asked = []
+            with mock.patch.object(ground_passage, "climbs_through", side_effect=lambda way, box, floor, wide, asked=asked: asked.append(wide)):
+                self.ways(radius=radius).placed_own("1")
+            self.assertEqual(set(asked), {radius})
 
     def shaft(self, passage):
         """Cave room "1" with a way up to "2" right over it, whose own way up is a side passage north to "3" (`passage`) or none."""
@@ -770,7 +880,7 @@ class StairsBesideAPassage(unittest.TestCase):
         w.catalogue = CaveCatalogue({"1": {"up": ["2"]}, "2": dict({"down": ["1"]}, **({"up": ["3"]} if passage else {})), "3": {"down": ["2"]} if passage else {}})
         for rid, room in w.catalogue.rooms.items():
             room["fields"].update(terrain=["CAVERN"], description=["Stairs lead up." if rid == "1" else ""])
-        ways = placed_ways.Ways(w, laid.land, laid, ("1", "2", "3"), ground_placed.Ground())
+        ways = placed_ways.Ways(w, laid.land, laid, dict.fromkeys(("1", "2", "3"), WAY_NARROW), ground_placed.Ground())
         ways.depths = lambda rid: [0.3, 0.3, 0.3, 0.3]
         return ways
 
@@ -795,6 +905,17 @@ class StairsBesideAPassage(unittest.TestCase):
         lines = way_refusals.refused(ends, exits, {"1"})
         self.assertEqual(len(lines), 1)
         self.assertRegex(lines[0], "^room 1: its way down .* room 1 climbs")
+
+
+class Builder(unittest.TestCase):
+    def test_a_hillside_way_is_built_from_its_lower_end_whichever_room_that_is(self):
+        exits = {"1": {"down": ["2"]}, "2": {"up": ["1"]}}
+        for floors, lower in (({"1": 1.0, "2": 0.0}, "2"), ({"1": 0.0, "2": 1.0}, "1")):
+            laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 1, 0)}})
+            with mock.patch.object(laid, "side_on_slope", return_value=1), \
+                    mock.patch.object(laid, "floor_at", side_effect=lambda rid, x, y, floors=floors: floors[rid]):
+                way = ground_plan.plan(ways_of(laid, exits), "1", "2")
+            self.assertEqual((way["chosen_by"], way["builder"]), ("hillside", lower))
 
 
 if __name__ == "__main__":

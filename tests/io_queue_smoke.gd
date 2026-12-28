@@ -7,7 +7,7 @@ extends "res://tests/test_support.gd"
 #   (a) a write made in play goes to the writer: appends wait for their batch and become one write, a replace makes
 #       the replace before it pointless, an in-order call comes after the lines before it, and all of it is on disk
 #       after flush_and_wait();
-#   (b) the writer is not the main thread: a job that takes 400 ms holds no frame, and runs on another thread;
+#   (b) the writer is not the main thread: a job waiting for a signal holds no frame, and runs on another thread;
 #   (c) a database (JsonStore) with two changes in the save window saves once, at DB_SAVE_INTERVAL_MS after the
 #       first, or sooner at a quiet moment (idle), not within QUIET_SAVE_GAP_MS of its last save, and saves what is
 #       left when it is freed (the game quitting);
@@ -38,6 +38,14 @@ class CountingStore extends JsonStore:
 	func log_write(written_to: String) -> void:
 		writes.append(written_to.get_file())
 
+static func hold_job(release_job: Semaphore, result: int) -> int:
+	var deadline: int = Time.get_ticks_msec() + 5000
+	while not release_job.try_wait():
+		if Time.get_ticks_msec() >= deadline:
+			return -1
+		OS.delay_msec(1)
+	return result
+
 func scratch(stem: String) -> String:
 	var file: String = "user://io-queue-test-%s-%d.txt" % [stem, OS.get_process_id()]
 	files.append(file)
@@ -51,14 +59,81 @@ func write_cache(path: String, size: int, written: int) -> void:
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	file.store_32(869)
 	file.store_32(size)
+	file.store_64(0x53e1df28)
 	var rest := PackedByteArray()
-	rest.resize(QuitExit.CACHE_HEADER_BYTES - 8 + written)
+	rest.resize(QuitExit.CACHE_HEADER_BYTES - 16 + written)
 	file.store_buffer(rest)
 
 func text_of(file: String) -> String:
 	return FileAccess.get_file_as_string(file) if FileAccess.file_exists(file) else ""
 
+class LeavingQueue extends IoQueue:
+	var target: String
+	var before_join: String
+
+	func begin() -> void:
+		_thread = Thread.new()
+		_thread.start(_drain_and_append)
+
+	func _drain_and_append() -> void:
+		_run()
+		IoQueue.append(target, "last\n")
+		before_join = FileAccess.get_file_as_string(target)
+
+
+func late_append() -> void:
+	var queue := LeavingQueue.new()
+	queue.target = scratch("tail")
+	Engine.set_meta(IoQueue.SHARED, queue)
+	queue.begin()
+	IoQueue.append(queue.target, "first\n")
+	queue.close()
+	check_eq(queue.before_join, "first\nlast\n", "once the writer exits, a submitter writes immediately without racing a second drain")
+	check_eq(text_of(queue.target), queue.before_join, "joining leaves no detached writes")
+	queue.free()
+
+
+func distinct_temporary_files() -> void:
+	var folder: String = test_path("write-race")
+	DirAccess.make_dir_recursive_absolute(folder)
+	var path: String = folder.path_join("file")
+	check_eq(AtomicFile.write_text(path + ".tmp", "neighbor"), OK, "another writer owns the neighboring file")
+	var first: String = "rûn".repeat(8192)
+	var second: String = "船".repeat(8192)
+	var gate := Semaphore.new()
+	var a := Thread.new()
+	var b := Thread.new()
+	a.start(write_after.bind(gate, path, first))
+	b.start(write_after.bind(gate, path, second))
+	gate.post()
+	gate.post()
+	check_eq(a.wait_to_finish(), OK, "first writer replaces the target")
+	check_eq(b.wait_to_finish(), OK, "second writer replaces the target")
+	check(text_of(path) in [first, second], "concurrent replacements leave one whole UTF-8 payload")
+	check_eq(text_of(path + ".tmp"), "neighbor", "the neighboring temporary file belongs to neither writer")
+	if OS.get_name() == "Linux":
+		var parent := DirAccess.open(folder)
+		var stage: String = ProjectSettings.globalize_path(AtomicFile.staging_path(path))
+		check_eq(parent.create_link(ProjectSettings.globalize_path(path + ".tmp"), stage), OK, "stage is a link")
+		check(AtomicFile.write_text(path, "unexpected") != OK and text_of(path + ".tmp") == "neighbor",
+			"the writer refuses a linked stage without following it")
+		DirAccess.remove_absolute(stage)
+	var blocked: String = folder.path_join("occupied")
+	DirAccess.make_dir_recursive_absolute(blocked)
+	var kept: String = blocked.path_join("kept")
+	check_eq(AtomicFile.write_text(kept, "original"), OK, "make a nonempty directory at the destination")
+	check(AtomicFile.write_text(blocked, "replacement") != OK, "a failed rename reports the failure")
+	check_eq(text_of(kept), "original", "a failed rename preserves the destination")
+	check_eq(DirAccess.get_files_at(folder).size(), 2, "successful and failed replacements clean up their temporary files")
+
+
+static func write_after(gate: Semaphore, path: String, payload: String) -> Error:
+	gate.wait()
+	return AtomicFile.write_text(path, payload)
+
+
 func run() -> void:
+	distinct_temporary_files()
 	check(IoQueue.shared() == null, "no writer before one is installed")
 	var direct: String = scratch("direct")
 	IoQueue.append(direct, "at once\n")
@@ -89,36 +164,40 @@ func run() -> void:
 	check(queue.writes_made - writes == 3, "two appends before the call made one write, two replaces one (%d writes)" % (queue.writes_made - writes))
 
 	# (b) The writer is not the main thread.
+	var release_slow := Semaphore.new()
 	var slow_thread: Array[int] = []
 	var started_usec: int = Time.get_ticks_usec()
 	var slow: IoJob = IoQueue.run(func() -> int:
 		slow_thread.append(OS.get_thread_caller_id())
-		OS.delay_msec(400)
-		return 7)
+		return hold_job(release_slow, 7))
 	var submit_ms: float = (Time.get_ticks_usec() - started_usec) / 1000.0
 	var frames: int = 0
 	while slow.is_alive() and frames < 3:
 		await process_frame
 		frames += 1
 	var frames_ms: float = (Time.get_ticks_usec() - started_usec) / 1000.0
-	check(submit_ms < 50.0, "handing over a slow job takes %.1f ms" % submit_ms)
-	check(frames == 3 and frames_ms < 350.0, "three frames passed while the 400 ms job ran (%d frames, %.0f ms)" % [frames, frames_ms])
+	timing_check(submit_ms < 50.0, "handing over a slow job takes %.1f ms" % submit_ms)
+	check(frames == 3 and slow.is_alive(), "three frames passed while the job was held")
+	release_slow.post()
+	timing_check(frames_ms < 350.0, "three frames took %.0f ms" % frames_ms)
 	check(slow.wait_to_finish() == 7, "the job's answer comes back")
 	check(slow_thread.size() == 1 and slow_thread[0] != OS.get_main_thread_id(), "the job ran on the writer's thread, not the main thread")
 
 	var busy_path: String = scratch("busy-db")
 	var fast_path: String = scratch("fast-read")
 	var idle_path: String = scratch("idle-read")
+	var release_busy := Semaphore.new()
 	var busy_job: IoJob = IoQueue.run(func() -> int:
-		OS.delay_msec(350)
-		return 1, busy_path)
+		return hold_job(release_busy, 1), busy_path)
 	IoQueue.replace(fast_path, "from-memory")
 	var read_began: int = Time.get_ticks_usec()
 	var fast_exists: bool = IoQueue.has_file(fast_path)
 	var fast_text: String = IoQueue.read_text(fast_path)
 	IoQueue.settle(idle_path)
 	var read_ms: float = (Time.get_ticks_usec() - read_began) / 1000.0
-	check(fast_exists and fast_text == "from-memory" and read_ms < 100.0,
+	check(fast_exists and fast_text == "from-memory" and busy_job.is_alive(), "read and settle finish before the busy path")
+	release_busy.post()
+	timing_check(read_ms < 100.0,
 		"path-scoped read_text and settle do not wait on unrelated slow jobs (%.1f ms)" % read_ms)
 	check(busy_job.wait_to_finish() == 1, "the slow job finishes on its own")
 	queue.flush_and_wait()
@@ -170,7 +249,6 @@ func run() -> void:
 	saved = JSON.parse_string(text_of(db_file))
 	check(saved is Dictionary and ((saved as Dictionary).get("entries", {}) as Dictionary).has("d"), "a store freed saves what is left")
 
-	# (d) Closing.
 	var last: String = scratch("last")
 	IoQueue.append(last, "waiting\n")
 	queue.close()
@@ -180,6 +258,7 @@ func run() -> void:
 	check(text_of(last) == "waiting\nafter\n", "after closing, a write goes to disk at once")
 	queue.queue_free()
 	await process_frame
+	late_append()
 
 	# (e) Quitting: the close request, then the tree freeing the stores (FIX.190).
 	var quit_writes: Array[String] = []
@@ -320,7 +399,25 @@ func run() -> void:
 	check(left.is_empty() and Time.get_ticks_msec() - began < 100, "a long file is not waited for: %s" % [left])
 	var whole_before: PackedByteArray = FileAccess.get_file_as_bytes(whole_cache)
 	var long_before: PackedByteArray = FileAccess.get_file_as_bytes(long_cache)
+	var preserved: Dictionary[String, PackedByteArray] = {}
+	for name: String in ["foreign.cache", "pipelines.invalid.cache", "pipelines.empty.cache", "pipelines.hash.cache",
+			"pipelines.excess.cache", "pipelines.partial.cache", "pipelines.changed.cache"]:
+		var path: String = caches.path_join(name)
+		var data: PackedByteArray = long_before.duplicate()
+		match name:
+			"pipelines.invalid.cache": data.encode_u32(0, 0)
+			"pipelines.empty.cache": data.encode_u32(4, 0)
+			"pipelines.hash.cache": data.encode_u32(12, 1)
+			"pipelines.changed.cache": data[QuitExit.CACHE_HEADER_BYTES] = 1
+			"pipelines.excess.cache": data.encode_u32(4, 0xffffffff)
+			"pipelines.partial.cache": data.resize(12)
+		var output := FileAccess.open(path, FileAccess.WRITE)
+		output.store_buffer(data)
+		output.close()
+		preserved[path] = data
 	var mended: PackedStringArray = QuitExit.mend_pipeline_caches(caches)
+	for path: String in preserved:
+		check(FileAccess.get_file_as_bytes(path) == preserved[path], "repair leaves %s unchanged" % path.get_file())
 	check(mended == PackedStringArray([long_cache]), "only the long file is mended: %s" % [mended])
 	check(QuitExit.cache_whole(long_cache) and FileAccess.get_file_as_bytes(long_cache) == long_before.slice(0, QuitExit.CACHE_HEADER_BYTES + 64),
 		"the long file is cut to its header's size, its start kept: %d bytes" % FileAccess.get_file_as_bytes(long_cache).size())

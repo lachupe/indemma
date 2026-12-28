@@ -22,6 +22,7 @@ from bake.planes import building_size
 from bake.side_pieces import side_water as sw
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 from tests import test_side_kits as tk
+from tests.old_bake_support import needs_bake  # noqa: E402
 
 
 class Flat:
@@ -227,6 +228,7 @@ class OwnStretch(unittest.TestCase):
         self.assertEqual(list(sp.past_stretch({g.key: [near, far]}, {g.key: g}, {})), [g.key])
         self.assertEqual(sp.past_stretch({g.key: [near]}, {g.key: g}, {}), {})
 
+    @needs_bake
     def test_the_shipped_sides_have_no_piece_past_their_stretch(self):
         import os
         from bake.tools import place_walls_census as census
@@ -324,6 +326,14 @@ class Ways(unittest.TestCase):
         self.assertTrue(sm.on_own(g, dict(twin, h=way_clear.LEAF_CLEAR_H), mine))
         self.assertEqual(sm.doorway_clear(g, mine, [twin, beside])[0]["h"], way_clear.CLEAR_H)
         self.assertEqual(sm.doorway_clear(g, mine, [dict(twin, h=way_clear.LEAF_CLEAR_H), beside])[0]["h"], way_clear.LEAF_CLEAR_H)
+
+    def test_a_wider_way_through_the_sides_own_doorway_clears_the_own_way_as_wide(self):
+        g = side()
+        mine = [{"cx": 4.0, "cy": 0.0, "ax": 0.0, "ay": 1.0, "hw": 1.0, "u": 4.0}]
+        road = {"cx": 4.5, "cy": 0.1, "ax": 0.0, "ay": 1.0, "hw": 3.0}
+        beside = dict(road, cx=12.0)
+        self.assertAlmostEqual(sm.doorway_clear(g, mine, [road, beside])[0]["hw"], 3.5)
+        self.assertEqual(sm.doorway_clear(g, mine, [dict(road, cx=4.0, hw=0.5), beside])[0]["hw"], 1.0)
 
 
 
@@ -587,6 +597,7 @@ class ShellRooms(unittest.TestCase):
 
 
 class Shipped(unittest.TestCase):
+    @needs_bake
     def test_no_piece_is_laid_for_a_room_a_model_stands_over(self):
         import gzip
         import json

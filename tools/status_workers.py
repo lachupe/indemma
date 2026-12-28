@@ -104,6 +104,8 @@ def readiness(ticket, records, events):
         return "held", "Check decisions and dependencies first"
     if row.get("owner") not in ("unassigned", None, ""):
         return "assigned", "Ticket already has an owner"
+    if track := task_index.explicit_track(row):
+        return "assigned", f"Ticket belongs to track {track}"
     if status_reconcile.handoff_hold(ticket, events):
         return "held", "Handover hold"
     if status_reconcile.held(row, events):

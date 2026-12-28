@@ -34,6 +34,52 @@ const CURTAIN_MODULES: Dictionary[String, Vector3] = {
 	"grey-castle": Vector3(5.4, 6.0, 3.1),
 	"numenorean-ashlar": Vector3(4.24, 4.5, 1.28),
 }
+const GATE_MODULES: Dictionary[String, Vector3] = {
+	"tharbad_town": Vector3(4.0, 4.15, 0.6),
+	"tharbad_house": Vector3(4.0, 4.15, 0.6),
+	"bree_house": Vector3(4.2, 4.15, 1.28),
+	"bree_blind": Vector3(4.2, 4.15, 1.28),
+	"fornost_house": Vector3(4.4, 4.15, 1.42),
+	"fornost_blind": Vector3(4.4, 4.15, 1.42),
+	"fornost_mended": Vector3(4.4, 4.15, 1.42),
+	"fornost_ruined": Vector3(4.4, 4.15, 1.42),
+	"bree_board": Vector3(4.2, 4.15, 1.28),
+	"tall_board_opening": Vector3(4.2, 6.6, 1.28),
+	"bree_board_blind": Vector3(4.2, 4.15, 1.28),
+	"bree_stone": Vector3(4.2, 4.15, 1.28),
+	"bree_stone_blind": Vector3(4.2, 4.15, 1.28),
+	"bree_footed": Vector3(4.2, 4.15, 1.28),
+	"bree_brick": Vector3(4.2, 4.15, 1.28),
+	"finish_blue_plaster": Vector3(4.2, 4.15, 1.28),
+	"finish_blue_plaster_inside": Vector3(4.2, 4.15, 1.28),
+	"finish_yellow_plaster": Vector3(4.2, 4.15, 1.28),
+	"finish_green_plaster": Vector3(4.2, 4.15, 1.28),
+	"finish_green_plaster_inside": Vector3(4.2, 4.15, 1.28),
+	"finish_red_plaster": Vector3(4.2, 4.15, 1.28),
+	"finish_blue_board": Vector3(4.2, 4.15, 1.28),
+	"finish_yellow_board": Vector3(4.2, 4.15, 1.28),
+	"finish_green_board": Vector3(4.2, 4.15, 1.28),
+	"finish_pale_wood": Vector3(4.2, 4.15, 1.28),
+	"finish_pale_wood_blind": Vector3(4.2, 4.15, 1.28),
+	"finish_hedge_board": Vector3(4.2, 4.15, 1.28),
+	"finish_ochre_board": Vector3(4.2, 4.15, 1.28),
+	"finish_grimy_board": Vector3(4.2, 4.15, 1.28),
+	"finish_gapped_board": Vector3(4.2, 4.15, 1.28),
+	"finish_stall": Vector3(4.2, 4.15, 1.28),
+	"finish_log_post": Vector3(4.2, 4.15, 1.28),
+	"finish_wool": Vector3(4.2, 4.15, 1.28),
+	"finish_drape": Vector3(4.2, 4.15, 1.28),
+	"finish_drape_inside": Vector3(4.2, 4.15, 1.28),
+	"finish_mahogany": Vector3(4.2, 4.15, 1.28),
+	"finish_mahogany_inside": Vector3(4.2, 4.15, 1.28),
+	"finish_sooty_brick": Vector3(4.2, 4.15, 1.28),
+	"finish_silver_stone": Vector3(4.2, 4.15, 1.28),
+	"finish_oak_panel": Vector3(4.2, 4.15, 1.28),
+	"finish_rust_tube": Vector3(4.2, 4.15, 1.34),
+	"finish_mould": Vector3(4.2, 4.15, 1.214),
+	"finish_old_brick": Vector3(4.2, 4.145, 1.296),
+	"finish_mossy_brick": Vector3(4.2, 4.145, 1.33),
+}
 
 var failed: bool = false
 
@@ -47,6 +93,7 @@ func run() -> void:
 	check_outer_faces()
 	check_pillar_parts()
 	check_cut_rock()
+	check_even_fronts()
 	check_courses()
 	if not WallKits.available("worked") or not WallKits.available("natural"):
 		print("Wall kits smoke: the cave or dungeon kit is not installed; the pieces and rooms were not checked")
@@ -138,6 +185,9 @@ func check_rule() -> void:
 	check(WallKitRule.built_of("silvan", false) == (["", "timber"] as Array[String]) and WallKitRule.built_of("", false) == ([WallKitRule.INDOOR_KIT, ""]
 		as Array[String]), "An unsaid open-air wall is its builders' too (timber for silvan elves), else the mannish kit unroofed")
 	check(WallKitRule.built_of("numenorean", true, "dungeon") == (["", ""] as Array[String]), "A place stated a dungeon keeps the dungeon kit")
+	check(WallKitRule.built_of("orcish", false) == (["", "timber"] as Array[String]) and WallKitRule.built_of("orcish", true, "", true)
+		== ([WallKits.under_roof("orcish_hewn"), ""] as Array[String]) and not WallKitRule.built_of("orcish", true, "", false, true)[0].is_empty(),
+		"An orc room that names no stuff is timber above the ground and cut rock under it; stone the words state stays stone")
 	check(OverlaySchema.space_error({"walls": "dungeon"}).is_empty() and not OverlaySchema.space_error({"walls": "cellarish"}).is_empty(),
 		"A space's walls are a field of a closed vocabulary")
 
@@ -405,6 +455,21 @@ func check_shaft_joins() -> void:
 			"%s's shaft meets itself: %.3f from its axis at its foot, %.3f at its top, %.3f at its widest" % [name, foot, top, widest])
 	check(measured >= 6, "Every pillar in parts has its shaft's joins measured: %d" % measured)
 
+func check_even_fronts() -> void:
+	var drawer := SideKitDraw.new()
+	for kit: String in ["rivendell_house", "rivendell_panel", "havens_house"]:
+		for piece: String in ["wall", "wall_half", "wall_detail", "gate", "corner"]:
+			var facts: Dictionary = {"path": WallKits.path_of(kit, piece), "own": [1.0, 1.0, 1.0]}
+			var material := drawer.material_of(CaveKit.mesh(piece, "worked", kit), kit + piece, [], 0, facts)
+			var ashlar: bool = material.get_shader_parameter("detail_kind") == Palette.DETAIL_ASHLAR
+			check(ashlar == (kit == "rivendell_house" and piece.begins_with("wall")), "%s %s has the right stone finish" % [kit, piece])
+			var tints: Array = range(Palette.WALL_SHADES.size()).map(func(shade: int) -> Variant:
+				return drawer.material_of(CaveKit.mesh(piece, "worked", kit), kit + piece, [], shade, facts).get_shader_parameter("tint"))
+			check(tints[0] != null and tints.all(func(tint: Variant) -> bool: return tint == tints[0]), "%s's %s has one tone in every shade: %s" % [kit, piece, tints])
+	check(not WallKits.even_file(WallKits.path_of("elven", "wall")), "A kit of rough stone keeps its shades")
+	for kit: String in ["elven", "elven_house"]:
+		check(not WallKits.even_file(WallKits.path_of(kit, "gate_hewn")), "%s keeps the shades of a wide doorway it shares with an even kit" % kit)
+
 ## Rock cut by hand (`masonry: hewn`, 2026-10-09): a hewn room no culture's kit dresses wears the flat tool-marked
 ## wall on natural masonry, in the place's rock colour (not its own); dwarves' cut rock the same with a chiselled band
 ## now and then; the orcs' keeps their hacked pieces; a cave nobody cut wears none (the kit a room resolves to; the
@@ -419,7 +484,7 @@ func check_cut_rock() -> void:
 		var drawer := SideKitDraw.new()
 		for piece: String in ["wall", "wall_half"]:
 			var baked: Dictionary = {"path": WallKits.path_of(kit, piece)}
-			check(drawer.material_of(CaveKit.mesh(piece, "natural", kit), kit + piece, [], 0, baked).shader == RockMass.SHADER,
+			check(drawer.material_of(CaveKit.mesh(piece, "natural", kit), kit + piece, [], 0, baked).shader == Palette.ROCK_SHADER,
 				"%s's baked side %s is drawn in its stone, not its flat picture" % [kit, piece])
 	var map := MapCatalogue.new()
 	for at: int in range(4):
@@ -483,7 +548,8 @@ func check_resolve() -> void:
 		["21", "worked", "", "a house of Men"],
 	]:
 		var patch: Dictionary = overlay.resolve(map, row[0])
-		var masonry: String = str(patch.get("masonry", CaveRule.default_family(map.field(row[0], "terrain", "FIELD"))))
+		var masonry: String = CaveRule.family_of(patch, map.field(row[0], "terrain", "FIELD"),
+			RoomFacts.up_a_tree(map, overlay, row[0]))
 		check(masonry == row[1] and masonry in OverlaySchema.MASONRY, "%s (%s) has masonry %s: %s" % [row[3], row[0], row[1], masonry])
 		check(str(patch.get("wall_kit", "")) == row[2], "%s (%s) wears \"%s\": \"%s\"" % [row[3], row[0], row[2], patch.get("wall_kit", "")])
 	check(str(overlay.resolve(map, "10").get("culture", "")) == "elven" and str(overlay.resolve(map, "1").get("culture", "")) == "dwarven"
@@ -544,7 +610,9 @@ func check_lookup() -> void:
 		var half: AABB = CaveKit.mesh("wall_half", family, kit).get_aabb()
 		check(absf(half.size.x - 2.0) < 0.05 and absf(half.size.y - kit_box.size.y) < 0.05 and absf(half.end.z) < 0.02, "%s's half wall is 2 wide: %s" % [kit, half])
 		var gate: AABB = CaveKit.mesh("gate", family, kit).get_aabb()
-		check(absf(gate.size.x - 4.4) < 0.06 and absf(gate.size.y - 4.4) < 0.05 and absf(gate.get_center().z) < 0.02, "%s's doorway straddles the side: %s" % [kit, gate])
+		var gate_module: Vector3 = GATE_MODULES.get(kit, Vector3(4.4, 4.15 if WallKits.even(kit) else 4.4, gate.size.z))
+		check(absf(gate.size.x - gate_module.x) < 0.06 and absf(gate.size.y - gate_module.y) < 0.05 and absf(gate.size.z - gate_module.z) < 0.05 and absf(gate.get_center().z) < 0.02,
+			"%s's doorway is its module and straddles the side: %s" % [kit, gate])
 		# Measured on the doorway (WayOpening, FIX.922): inside the piece, and a leaf's height in it (a kit with a doorway piece).
 		if WallKits.has_piece(kit, "gate"):
 			var clear: Vector3 = DoorwayOpenings.clear(WallKits.path_of(kit, "gate").trim_prefix("res://assets/").trim_suffix(".glb"))

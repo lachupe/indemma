@@ -103,9 +103,11 @@ func run() -> void:
 	known_checks()
 	stop_checks()
 	capture_checks()
+	aside_checks()
 	collision_checks()
 	typed_checks()
 	file_checks()
+	mistaken_checks()
 	toggle_checks()
 	mode_checks()
 	index_checks()
@@ -295,6 +297,7 @@ func capture_checks() -> void:
 	collector.capture.output_received("The anvil is heavy", "mud", false)
 	collector.capture.output_received("|", "mud", true)
 	collector.capture.output_received(" and black.\r\nA dwarf arrives from the north.\r\n", "mud", false)
+	package("MMapper.Xml.Element", {"tag": "move_in", "category": "movement", "text": "A dwarf arrives from the north."})
 	check(collector.capture.examining(), "A twiddler does not end the reply")
 	collector.capture.output_received("* HP:Fine> ", "mud", true)
 	var anvil: Dictionary = collector.items.entries.get(ItemDatabase.object_key("A black anvil stands here."), {})
@@ -337,6 +340,89 @@ func capture_checks() -> void:
 	check(not collector.ready_to_speak(), "A command half typed on the command line holds the looks back")
 	typing[0] = false
 	check(collector.ready_to_speak(), "and sending or clearing it frees them")
+
+func tick_lines() -> void:
+	for word: String in ["hunger", "thirst"]:
+		var line: String = "You are %s." % ("hungry" if word == "hunger" else "thirsty")
+		collector.capture.output_received(line + "\r\n", "mud", false)
+		package("MMapper.Combat.Event", {"kind": "affect", "phase": "refresh", "actor": "you", "detail": word, "text": line})
+
+func prompt() -> void:
+	collector.capture.output_received("* HP:Fine> ", "mud", true)
+
+func aside_checks() -> void:
+	collector.set_mode(Collector.DISABLED, false)
+	package("Room.Info", {"id": 410, "exits": {"n": {"id": 411}, "e": {"id": 412}, "s": {"id": 413}, "w": {"id": 414}, "u": {"id": 415}}})
+	app.send_to_mume("look south")
+	collector.capture.output_received("\r\n", "mud", false)
+	tick_lines()
+	prompt()
+	check(collector.capture.examining() and collector.capture.prompts_awaited() == 1, "A minute tick with its own prompt closes no look")
+	answer("A dusty road runs south.")
+	check(collector.exits.filed_exit("mume:410", "south").get("description") == "A dusty road runs south.",
+		"and the look's own answer is filed: %s" % str(collector.exits.filed_exit("mume:410", "south")))
+
+	app.send_to_mume("look north")
+	collector.capture.output_received("\r\nA stranger waves at you.\r\n", "mud", false)
+	prompt()
+	check(collector.capture.examining(), "Nor does any other text nobody asked for, named by the library or not")
+	collector.capture.output_received("A gate stands north.\r\n", "mud", false)
+	tick_lines()
+	prompt()
+	check(collector.exits.filed_exit("mume:410", "north").get("description") == "A gate stands north.",
+		"Minute lines inside the answer's own block are left out of it: %s" % str(collector.exits.filed_exit("mume:410", "north")))
+
+	app.send_to_mume("look east")
+	tick_lines()
+	prompt()
+	check(not collector.capture.examining() and not collector.exits.known("mume:410", "east"),
+		"An answer's block with nothing but minute lines ends the look and files nothing: %s" % str(collector.exits.filed_exit("mume:410", "east")))
+
+	app.send_to_mume("look west")
+	for told: Array in [["Bob says 'hello'", "say", "communication"], ["The sky grows cloudy.", "weather", "status"]]:
+		collector.capture.output_received(str(told[0]) + "\r\n", "mud", false)
+		package("MMapper.Xml.Element", {"tag": told[1], "category": told[2], "text": told[0]})
+	answer("A wall.")
+	check(collector.exits.filed_exit("mume:410", "west").get("description") == "A wall.",
+		"Speech and weather are left out too: %s" % str(collector.exits.filed_exit("mume:410", "west")))
+
+	var refusal: String = "Alas, you cannot go that way..."
+	app.send_to_mume("look up")
+	collector.capture.output_received(refusal + "\r\n", "mud", false)
+	package("MMapper.Combat.Event", {"kind": "refused", "phase": "refused", "actor": "you", "detail": "no-exit", "text": refusal})
+	prompt()
+	check(bool(collector.exits.filed_exit("mume:410", "up").get("none", false)), "A refusal the library names is still the look's answer")
+
+	app.send_to_mume("examine anvil")
+	app.send_to_mume("exits")
+	collector.capture.output_received("The anvil.\r\n", "mud", false)
+	prompt()
+	collector.capture.output_received("\r\n", "mud", false)
+	prompt()
+	check(collector.capture.idle(), "An answer that is only an empty line still counts as one")
+	collector.set_mode(Collector.DEVELOPER, false)
+
+func mistaken_checks() -> void:
+	var wrong: Dictionary = {"description": "You are hungry.\nYou are thirsty.", "with": "look south", "at": "2026-12-27"}
+	for kept: Dictionary in [{}, {"north": {"description": "A path."}}]:
+		var file_name: String = scratch("mistaken-%d" % kept.size())
+		var room: Dictionary = kept.duplicate(true)
+		room["south"] = wrong
+		var file := FileAccess.open(file_name, FileAccess.WRITE)
+		file.store_string(JSON.stringify({"exits": {"mume:4242926": room, "mume:7": {"south": wrong}}}))
+		file.close()
+		var store := ExitDatabase.new()
+		store.persist = false
+		store.path = ""
+		store.local_path = file_name
+		store.load_file()
+		check(not store.known("mume:4242926", "south") and store.known("mume:4242926", "north") == kept.has("north") and store.dirty,
+			"The minute lines filed for one exit are dropped on load: %s" % str(store.entries))
+		check(store.save_file() == OK, "and the file is written again")
+		var stored: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file_name))
+		var left: Dictionary = stored["exits"]
+		check(left.get("mume:4242926", {}) == kept and left.has("mume:7"), "without them, everything else kept: %s" % str(left))
+		store.free()
 
 ## A word guessed from an object's line that a creature answers to is not used.
 func collision_checks() -> void:
@@ -439,6 +525,9 @@ func toggle_checks() -> void:
 	check(another.mode == Collector.CAREFUL and another.last_mode == Collector.CAREFUL, "A new collector is Careful")
 	another.free()
 
+func said(pill: CollectorPill, words: String) -> bool:
+	return pill.tooltip_text.begins_with("Auto-examine: %s\n" % words)
+
 ## FEAT.462: the modes, Careful's shunning (on a driven clock: no real waits), the per-kind switches with doors apart
 ## from exits, the pill and its click, and what the explorer keeps.
 func mode_checks() -> void:
@@ -451,7 +540,7 @@ func mode_checks() -> void:
 	collector.set_mode(Collector.CAREFUL, false)
 	var pill := CollectorPill.new()
 	pill.bind(collector)
-	check(pill.text == "examine: Careful" and collector.pill_text() == "Careful", "The pill shows Careful: " + pill.text)
+	check(said(pill, "Careful") and collector.pill_text() == "Careful", "The pill shows Careful: " + pill.tooltip_text)
 
 	# The per-kind switches: doors apart from exits.
 	collector.rebuild()
@@ -484,18 +573,18 @@ func mode_checks() -> void:
 	chars.apply_set([{"id": 92, "name": "a cave troll", "type": "npc", "fighting": "you"}])
 	tick()
 	pill.refresh()
-	check(app.sent.size() == before and collector.shunned() and pill.text == "examine: Shunned 1:30",
-		"A fight shuns Careful at once, and the pill counts from 1:30: " + pill.text)
+	check(app.sent.size() == before and collector.shunned() and said(pill, "Shunned 1:30"),
+		"A fight shuns Careful at once, and the pill counts from 1:30: " + pill.tooltip_text)
 	now[0] += 20000
 	tick()
 	pill.refresh()
-	check(pill.text == "examine: Shunned 1:30", "While the fight goes on the count stays full: " + pill.text)
+	check(said(pill, "Shunned 1:30"), "While the fight goes on the count stays full: " + pill.tooltip_text)
 	chars.apply_set([])
 	now[0] += 30000
 	tick()
 	pill.refresh()
-	check(app.sent.size() == before and collector.blocked() == "shunned" and pill.text == "examine: Shunned 1:00",
-		"The fight over, it stays shunned and counts down: " + pill.text)
+	check(app.sent.size() == before and collector.blocked() == "shunned" and said(pill, "Shunned 1:00"),
+		"The fight over, it stays shunned and counts down: " + pill.tooltip_text)
 	check(collector.report().begins_with("Collecting is on (Shunned 1:00)"), "collect says so too: " + collector.report())
 	now[0] += 59000
 	tick()
@@ -503,8 +592,8 @@ func mode_checks() -> void:
 	now[0] += 1000
 	tick()
 	pill.refresh()
-	check(not collector.shunned() and pill.text == "examine: Careful" and app.sent.size() == before + 1,
-		"90 s after the fight it resumes by itself: %s, %s" % [pill.text, str(app.sent.slice(before))])
+	check(not collector.shunned() and said(pill, "Careful") and app.sent.size() == before + 1,
+		"90 s after the fight it resumes by itself: %s, %s" % [pill.tooltip_text, str(app.sent.slice(before))])
 	collector.capture.abort("test")
 
 	# Developer: a fight pauses only while it lasts, no shunning.
@@ -514,21 +603,48 @@ func mode_checks() -> void:
 	chars.apply_set([])
 	tick()
 	pill.refresh()
-	check(not collector.shunned() and collector.blocked() == "" and pill.text == "examine: Developer",
-		"Developer is never shunned: " + pill.text)
+	check(not collector.shunned() and collector.blocked() == "" and said(pill, "Developer"),
+		"Developer is never shunned: " + pill.tooltip_text)
 	collector.capture.abort("test")
 
-	# The pill's click: an active mode gives Disabled, Disabled the last mode.
-	pill.pressed.emit()
+	# The menu's On: an active mode gives Disabled, Disabled the last mode.
+	pill.menu.id_pressed.emit(CollectorPill.MENU_ON)
 	pill.refresh()
-	check(collector.mode == Collector.DISABLED and pill.text == "examine: Disabled", "A click on Developer: Disabled: " + pill.text)
-	pill.pressed.emit()
+	check(collector.mode == Collector.DISABLED and said(pill, "Disabled"), "Unticking On from Developer: Disabled: " + pill.tooltip_text)
+	pill.menu.id_pressed.emit(CollectorPill.MENU_ON)
 	pill.refresh()
-	check(collector.mode == Collector.DEVELOPER and pill.text == "examine: Developer", "a click on Disabled: Developer again: " + pill.text)
+	check(collector.mode == Collector.DEVELOPER and said(pill, "Developer"), "ticking it: Developer again: " + pill.tooltip_text)
 	collector.set_mode(Collector.CAREFUL, false)
-	pill.pressed.emit()
-	pill.pressed.emit()
+	pill.menu.id_pressed.emit(CollectorPill.MENU_ON)
+	pill.menu.id_pressed.emit(CollectorPill.MENU_ON)
 	check(collector.mode == Collector.CAREFUL, "and Careful after Careful")
+	pill.menu.id_pressed.emit(CollectorPill.MENU_KIND_BASE)
+	check(not collector.kind_on("exits") and collector.active(), "a kind in the menu switches that kind alone")
+	pill.menu.id_pressed.emit(CollectorPill.MENU_KIND_BASE)
+	pill.fill_menu()
+	var words := PackedStringArray()
+	for index: int in pill.menu.item_count:
+		words.append("-" if pill.menu.is_item_separator(index) else pill.menu.get_item_text(index))
+	check(words.size() == 2 + Collector.KINDS.size() and words[0] == CollectorPill.ON_WORDS and words[1] == "-" and pill.menu.is_item_checked(0),
+		"the menu: On, a line, the kinds: %s" % str(words))
+	# Without consent (FEAT.865) nothing goes out, and a click asks for it instead of opening the menu.
+	var asked: Array[int] = [0]
+	collector.ask_consent = func() -> void: asked[0] += 1
+	collector.set_allowed(false)
+	pill.refresh()
+	check(not collector.active() and collector.queue.is_empty() and pill.struck and pill.tooltip_text.contains("needs your consent"),
+		"without consent the auto-examine is off and says why: " + pill.tooltip_text)
+	pill.pressed.emit()
+	check(asked[0] == 1 and collector.mode == Collector.CAREFUL and not pill.menu.visible, "a click opens the consent page, the choice stays")
+	collector.set_allowed(true)
+	check(collector.active(), "consent brings the kept mode back")
+	# A player of the other side in the room, no fight yet: nothing goes out in any mode.
+	var there: Dictionary = collector.chars.occupants.duplicate()
+	collector.chars.occupants[990] = {"id": 990, "name": "*an Orc*", "type": RoomChars.TYPE_ENEMY}
+	check(RoomChars.is_player(collector.chars.occupants[990]) and collector.enemy_near() and collector.blocked() == "enemy player here",
+		"an enemy player in the room stops the looks: " + collector.blocked())
+	collector.chars.occupants.assign(there)
+	check(not collector.enemy_near(), "and they go on once the enemy is gone")
 	pill.free()
 
 	# What the explorer keeps, and a settings file from before.

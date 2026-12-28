@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "inside-a-dark-trunk-8429097",
  "space": "space:inside-a-dark-trunk",
- "bundle_hash": "21893aadf39c",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A spider city spun in the crowns of several giant Mirkwood oaks: web tunnels, cocoon chambers and bough platforms on about four tiers, climbed by rough steps cut in the trunks, holes and chutes, with secret web doors into a hollow, black-wooded trunk. A walker climbs up from the forest floor at one of five places, crawls through stinking larders, nests and dead ends, and may come out on the slender top of the highest tree under the open sky.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "265e5007d78b"
   },
   {
    "key": "mume:15343055",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "the walls of this dark and narrow pocket"
+   "quote": "the walls of this dark and narrow pocket",
+   "text_hash": "a06f0ea8c63c"
   },
   {
    "key": "mume:10843050",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The webs that comprise the walls"
+   "quote": "The webs that comprise the walls",
+   "text_hash": "f04977d66471"
   },
   {
    "key": "mume:3241593",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "In this webbed, winding tunnel"
+   "quote": "In this webbed, winding tunnel",
+   "text_hash": "990e7d8b6fdd"
   },
   {
    "key": "mume:16550818",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "a cylindrical passage that closely hugs"
+   "quote": "a cylindrical passage that closely hugs",
+   "text_hash": "374523bf5d28"
   },
   {
    "key": "mume:1311118",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "the web-infested walls of this gently swaying abode"
+   "quote": "the web-infested walls of this gently swaying abode",
+   "text_hash": "377436b4284f"
   },
   {
    "key": "mume:2367035",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": 2,
    "basis": "implied",
-   "quote": "trellis that serves as a floor"
+   "quote": "trellis that serves as a floor",
+   "text_hash": "172365ac3c64"
   },
   {
    "key": "mume:10068399",
@@ -78,7 +84,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "stuck to the walls and ceilings"
+   "quote": "stuck to the walls and ceilings",
+   "text_hash": "f6e9b2cece18"
   },
   {
    "key": "mume:935505",
@@ -87,7 +94,8 @@
    "made": "built",
    "level": 2,
    "basis": "implied",
-   "quote": "almost transparent cobwebs cover everything in here"
+   "quote": "almost transparent cobwebs cover everything in here",
+   "text_hash": "fe3e25d7b31f"
   },
   {
    "key": "mume:8765881",
@@ -96,7 +104,8 @@
    "made": "built",
    "level": 2,
    "basis": "implied",
-   "quote": "a gangway between two huge tree-trunks"
+   "quote": "a gangway between two huge tree-trunks",
+   "text_hash": "7a94050f6265"
   },
   {
    "key": "mume:5520279",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": 2,
    "basis": "implied",
-   "quote": "creating a natural nest of"
+   "quote": "creating a natural nest of",
+   "text_hash": "53aacec9700d"
   },
   {
    "key": "mume:16425586",
@@ -114,7 +124,8 @@
    "made": "built",
    "level": 2,
    "basis": "context",
-   "quote": "near:Precarious Passage"
+   "quote": "near:Precarious Passage",
+   "text_hash": "eb3cf736f752"
   },
   {
    "key": "mume:790384",
@@ -123,7 +134,8 @@
    "made": "built",
    "level": 2,
    "basis": "implied",
-   "quote": "six walls and all it contains"
+   "quote": "six walls and all it contains",
+   "text_hash": "85857ebef3c4"
   },
   {
    "key": "mume:2720231",
@@ -132,7 +144,8 @@
    "made": "built",
    "level": 2,
    "basis": "implied",
-   "quote": "platform high up among the tree tops"
+   "quote": "platform high up among the tree tops",
+   "text_hash": "e5f7fe9f3517"
   },
   {
    "key": "mume:3071579",
@@ -141,7 +154,8 @@
    "made": "built",
    "level": 2,
    "basis": "implied",
-   "quote": "appears to be closer to the outside"
+   "quote": "appears to be closer to the outside",
+   "text_hash": "f2aa085e5fe3"
   },
   {
    "key": "mume:15966414",
@@ -150,7 +164,8 @@
    "made": "natural",
    "level": 3,
    "basis": "stated",
-   "quote": "by the breeze. Above is nothing but"
+   "quote": "by the breeze. Above is nothing but",
+   "text_hash": "b0660f5558ca"
   },
   {
    "key": "mume:4378290",
@@ -159,7 +174,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "creating a midnight-black passage"
+   "quote": "creating a midnight-black passage",
+   "text_hash": "0f7e983fd185"
   },
   {
    "key": "mume:11763662",
@@ -168,7 +184,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "dark, confined space where twisting passages lead"
+   "quote": "dark, confined space where twisting passages lead",
+   "text_hash": "adf0dd006f5c"
   },
   {
    "key": "mume:49817",
@@ -177,7 +194,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "This tunnel bends around a trunk"
+   "quote": "This tunnel bends around a trunk",
+   "text_hash": "f86ddbe88af3"
   },
   {
    "key": "mume:5043871",
@@ -186,7 +204,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "Movement in this narrow space is severely hampered"
+   "quote": "Movement in this narrow space is severely hampered",
+   "text_hash": "966b3fee9a39"
   },
   {
    "key": "mume:14520615",
@@ -195,7 +214,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "hauntingly beautiful webbed tunnel"
+   "quote": "hauntingly beautiful webbed tunnel",
+   "text_hash": "04d7f9321b7a"
   },
   {
    "key": "mume:10732412",
@@ -204,7 +224,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "the spiders that inhabit these dark, webbed tunnels"
+   "quote": "the spiders that inhabit these dark, webbed tunnels",
+   "text_hash": "1e2bc435a5e5"
   },
   {
    "key": "mume:10218633",
@@ -213,7 +234,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The sky is completely"
+   "quote": "The sky is completely",
+   "text_hash": "f4bd1d22b03f"
   },
   {
    "key": "mume:10569573",
@@ -222,7 +244,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "carefully inlaid within the webbed structure"
+   "quote": "carefully inlaid within the webbed structure",
+   "text_hash": "92fcc41d478a"
   },
   {
    "key": "mume:249548",
@@ -231,7 +254,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "silver-white lines the ceiling"
+   "quote": "silver-white lines the ceiling",
+   "text_hash": "b04cec0739dd"
   },
   {
    "key": "mume:5061934",
@@ -240,7 +264,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "platform sixteen feet up in the air"
+   "quote": "platform sixteen feet up in the air",
+   "text_hash": "10529f58493c"
   },
   {
    "key": "mume:7097433",
@@ -249,7 +274,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "a thick, sticky coccoon-like room here"
+   "quote": "a thick, sticky coccoon-like room here",
+   "text_hash": "288d42c2affb"
   },
   {
    "key": "mume:11705202",
@@ -258,7 +284,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "From the ceiling, low-hanging webs entangle"
+   "quote": "From the ceiling, low-hanging webs entangle",
+   "text_hash": "4d463c270ddf"
   },
   {
    "key": "mume:4600745",
@@ -267,7 +294,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "the tunnel is now quite cylindrical and solid"
+   "quote": "the tunnel is now quite cylindrical and solid",
+   "text_hash": "3bada9280f09"
   },
   {
    "key": "mume:10646888",
@@ -276,7 +304,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The ceiling sags slightly"
+   "quote": "The ceiling sags slightly",
+   "text_hash": "7a931a6983ac"
   },
   {
    "key": "mume:2893028",
@@ -285,7 +314,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "though the ceiling seems to sag"
+   "quote": "though the ceiling seems to sag",
+   "text_hash": "4167ff239a57"
   },
   {
    "key": "mume:9974300",
@@ -294,7 +324,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "lining of the tunnel web"
+   "quote": "lining of the tunnel web",
+   "text_hash": "d85b2bb91c91"
   },
   {
    "key": "mume:12918596",
@@ -303,7 +334,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "stick to the walls and hang from"
+   "quote": "stick to the walls and hang from",
+   "text_hash": "58b164e74f5e"
   },
   {
    "key": "mume:4336934",
@@ -312,7 +344,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "upper section of tunnel, squashing it down"
+   "quote": "upper section of tunnel, squashing it down",
+   "text_hash": "dd097dee4cd1"
   },
   {
    "key": "mume:15427258",
@@ -321,7 +354,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "the tunnel bends from north to east"
+   "quote": "the tunnel bends from north to east",
+   "text_hash": "1d5e79c1bac4"
   },
   {
    "key": "mume:9615114",
@@ -330,7 +364,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "bulges in the floor and ceiling"
+   "quote": "bulges in the floor and ceiling",
+   "text_hash": "f5ffc7edc6b3"
   },
   {
    "key": "mume:4767991",
@@ -339,7 +374,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "narrow endless cave"
+   "quote": "narrow endless cave",
+   "text_hash": "770a13ad5a56"
   },
   {
    "key": "mume:1696525",
@@ -348,7 +384,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "Abruptly the tunnel ends at a"
+   "quote": "Abruptly the tunnel ends at a",
+   "text_hash": "cb34b35ffb1d"
   },
   {
    "key": "mume:3730414",
@@ -357,7 +394,8 @@
    "made": "built",
    "level": 2,
    "basis": "implied",
-   "quote": "structure of the tunnel lends this place"
+   "quote": "structure of the tunnel lends this place",
+   "text_hash": "afcec6f8d8af"
   },
   {
    "key": "mume:4134274",
@@ -366,7 +404,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Debris from the network of tunnels above"
+   "quote": "Debris from the network of tunnels above",
+   "text_hash": "dbe49bb126e9"
   },
   {
    "key": "mume:3696157",
@@ -375,7 +414,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "The interior of this tree is partly hollow"
+   "quote": "The interior of this tree is partly hollow",
+   "text_hash": "813bbe550aea"
   },
   {
    "key": "mume:15475218",
@@ -384,7 +424,8 @@
    "made": "built",
    "level": 2,
    "basis": "implied",
-   "quote": "the base of the tunnel"
+   "quote": "the base of the tunnel",
+   "text_hash": "c057ba81be2f"
   },
   {
    "key": "mume:15835664",
@@ -393,7 +434,8 @@
    "made": "built",
    "level": 2,
    "basis": "implied",
-   "quote": "the highest tier of tunnels"
+   "quote": "the highest tier of tunnels",
+   "text_hash": "7f523df0191a"
   },
   {
    "key": "mume:4218315",
@@ -402,7 +444,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "perhaps this is a rarely-used section of tunnels"
+   "quote": "perhaps this is a rarely-used section of tunnels",
+   "text_hash": "74b47a21eccd"
   },
   {
    "key": "mume:9039728",
@@ -411,7 +454,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "passageway leads through the interior of this huge"
+   "quote": "passageway leads through the interior of this huge",
+   "text_hash": "73264a63198e"
   },
   {
    "key": "mume:2085876",
@@ -420,7 +464,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "hollow spots inside the trunk"
+   "quote": "hollow spots inside the trunk",
+   "text_hash": "ce509c0ee617"
   },
   {
    "key": "mume:3267832",
@@ -429,7 +474,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "what is now effectively a tunnel"
+   "quote": "what is now effectively a tunnel",
+   "text_hash": "f456d9d34293"
   },
   {
    "key": "mume:591058",
@@ -438,7 +484,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "This section of the passage is very uneven"
+   "quote": "This section of the passage is very uneven",
+   "text_hash": "31923bdb0ab4"
   },
   {
    "key": "mume:9278101",
@@ -447,7 +494,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "ceiling, traps of an unseen predator"
+   "quote": "ceiling, traps of an unseen predator",
+   "text_hash": "4c1534578eef"
   },
   {
    "key": "mume:14669844",
@@ -456,7 +504,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "no sunlight can possibly penetrate through"
+   "quote": "no sunlight can possibly penetrate through",
+   "text_hash": "d31d3502d271"
   },
   {
    "key": "mume:338902",
@@ -465,7 +514,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "neatly boxed-in on all sides except the north"
+   "quote": "neatly boxed-in on all sides except the north",
+   "text_hash": "4dd2cbaeb4d2"
   }
  ],
  "ways": [

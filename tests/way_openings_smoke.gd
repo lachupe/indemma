@@ -87,5 +87,17 @@ func run() -> void:
 			check(absf(float(off[0]) + here.x - turned.position.x) < 0.02 and absf(float(off[2]) + here.x - turned.end.x) < 0.02
 					and absf(float(off[1]) + here.y + turned.end.y) < 0.02 and absf(float(off[3]) + here.y + turned.position.y) < 0.02,
 				"A %s facing %s: the record's opening is its outline and the one cut margin: %s against %s" % [kind, facing, off, turned])
+	for kind: String in ["stairs", "slope"]:
+		var open_way: Dictionary = {"at": [1.0, -2.0], "facing": 0.0, "way": kind}
+		var doored: Dictionary = open_way.duplicate()
+		doored["way_door"] = true
+		var lid: Vector2 = WayShape.hatch(doored, "down")["size"]
+		check(maxf(lid.x, lid.y) <= 2.61, "A %s under a door has a lid a hand lifts, not its whole flight's (%s)" % [kind, lid])
+		check(WayShape.hole(open_way).encloses(WayShape.hole(doored)), "and its opening lies in the flight's own")
+		shut_lids_cover(doored, kind)
+	var planks: Array = PlankLid.meshes(Vector2(1.7, 1.55))
+	var bounds: AABB = (planks[0] as Mesh).get_aabb()
+	check(absf(bounds.size.x - 1.7) < 0.03 and absf(bounds.size.z - 1.55) < 0.03 and bounds.size.y < 0.12 and planks[1] != null,
+		"A plank lid is boards over its opening with iron on them: %s" % [bounds])
 	print("Way openings smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)

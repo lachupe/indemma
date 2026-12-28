@@ -209,13 +209,17 @@ func load_world(start: String) -> bool:
 		warmup.worst_frame_ms, warmup.worst_script_usec / 1000.0])
 	return true
 
+static func local_reference(id: String) -> String:
+	return RoomKey.LOCAL_PREFIX + id
+
+
 func run() -> void:
 	var limit: float = float(HeadlessWorld.argument("limit", "840"))
 	create_timer(limit).timeout.connect(func() -> void:
 		push_error("long_frames_probe: out of time after %.0f s" % limit)
 		summary()
 		quit(2))
-	if not await load_world(HeadlessWorld.argument("start", "local:117089")):
+	if not await load_world(HeadlessWorld.argument("start", local_reference("117089"))):
 		return
 	for name: String in app.mob_db.mobs:
 		mob_names.append(name)
@@ -528,10 +532,9 @@ func choose_inside(here: String, visits: Dictionary[String, int], space: StringN
 				best = target
 	return best
 
-func go(id: String, relocate: bool = false) -> void:
+func go(id: String, relocate: bool = false) -> bool:
 	if not live:
-		app.navigator.request_room(id, relocate)
-		return
+		return app.navigator.request_room(id, relocate)
 	FrameBudget.begin(&"session")
 	var server: String = app.catalogue.room_table.server_of(id)
 	if not server.is_empty():
@@ -544,6 +547,7 @@ func go(id: String, relocate: bool = false) -> void:
 		link.package_received.emit(Protocol.ROOM_CHARS_SET, list)
 	link.position_changed.emit({"serverId": int(server)} if not server.is_empty() else {"name": str(id)})
 	FrameBudget.end()
+	return true
 
 func step(place: String, leg: String, id: String) -> void:
 	stats["steps"] = int(stats["steps"]) + 1
@@ -566,21 +570,15 @@ func land_inputs(id: String) -> void:
 		print("NEAR %s rect=%s frame=%d" % [label, NearWindow.of(ground).rect(), Engine.get_frames_drawn()])
 
 ## --gpu (FIX.580): one line LAND a frame, long or not: its whole time, the GPU's time of the main view
-## (RenderingServer's measure), and how the land draws: hidden or shown, ring 0 live or from its bake (LandBake), the
-## bake's variants' stage and how many chunks its coarsest level holds of its square.
+## (RenderingServer's measure), and how the land draws: hidden or shown, and whether the near land's pictures are all in
+## (-1 where it draws from the far levels only).
 var gpu_lines: bool = false
 func land_line(place: String, leg: String, id: String, engine_frame: int, ms: float) -> void:
 	var terrain: Node3D = app.world_terrain
-	var bake: Node = terrain.land_bake
-	var held: int = -1
-	var warm: int = -1
-	if bake != null:
-		warm = int(bake.warm_stage)
-		if not bake.levels.is_empty():
-			held = (bake.levels[-1].held as Dictionary).size()
+	var pictures: LandPlace = terrain.place
 	var gpu: float = RenderingServer.viewport_get_measured_render_time_gpu(get_root().get_viewport_rid())
-	print("LAND %s %s %s room=%s frame=%d ms=%.1f gpu_ms=%.1f land=%s warm=%d coarse_held=%d" % [label, place, leg,
-		id, engine_frame, ms, gpu, "shown" if terrain.visible else "hidden", warm, held])
+	print("LAND %s %s %s room=%s frame=%d ms=%.1f gpu_ms=%.1f land=%s settled=%d" % [label, place, leg,
+		id, engine_frame, ms, gpu, "shown" if terrain.visible else "hidden", int(pictures.settled()) if pictures != null else -1])
 
 ## One frame, timed; told where it was long.
 func frame(place: String, leg: String, id: String) -> void:

@@ -68,6 +68,16 @@ func catalogue_checks() -> void:
 
 	check(catalogue.match_archetype("a thing from beyond") == "", "an unknown name matches nothing")
 
+	var table := MobDatabase.new()
+	table.load_file()
+	for name: String in ["Thurn", "Vig"]:
+		check(table.race_of(MobDatabase.key_of(name)) == "dwarf", "%s is a dwarf in the mob database" % name)
+	check(catalogue.resolve("Thurn", "dwarf")["archetype"] == "dwarf" and catalogue.resolve("Galadriel the Lady of Lórien", "elf")["archetype"] == "elf",
+		"a name that says no race is drawn by the database's race")
+	check(catalogue.resolve("an elven blacksmith", "dwarf")["archetype"] == "elf", "a race word in the name outranks the database")
+	check(catalogue.resolve("a merchant", "man")["archetype"] == "civilian" and catalogue.resolve("a merchant")["archetype"] == "civilian",
+		"Men and no race leave the trade as it was")
+
 	# Which is counted rather than lost, so the art backlog is ordered by what is met.
 	var resolved: Dictionary = catalogue.resolve("a thing from beyond")
 	check(resolved["archetype"] == "", "an unresolved creature says so")
@@ -464,10 +474,14 @@ func pile_checks() -> void:
 	await process_frame
 
 	check(view.tooltip_target() == null, "an empty floor has nothing to point at")
+	check(view.lying().is_empty() and not view.taken().is_empty(), "an empty floor takes no place from the crowd, a keeper keeps off it all the same")
+	var changes: Array[int] = []
+	view.lying_changed.connect(func() -> void: changes.append(view.lying().size()))
 
 	view.show_items(PackedStringArray(["a rusty sword", "a leather pack"]))
 	await process_frame
 	check(view.pile.get_child_count() == 2, "a shape per thing")
+	check(changes == ([2] as Array[int]), "the heap says once that it takes its place and the floor before it: %s" % [changes])
 	check(view.pile.visible and view.tooltip_target() != null, "and something to point at")
 	check(view.pile.has_meta("extent"), "the tooltip picks by projected extent, so it needs one")
 

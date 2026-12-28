@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "a-dirty-livingroom-11479617",
  "space": "space:a-dirty-livingroom",
- "bundle_hash": "cda7b444c8b8",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "An old stone tower on the edge of the forest, held by orcs and an olog-hai: a door in its east wall opens into a filthy living room, a kitchen lies west of it, and from the kitchen a rotten wooden stair, a round guardroom and a ladder through the ceiling lead up storey by storey to the open, low-walled top. From the top a climb west reaches the forest canopy beside the tower, and from there one climbs down to the dark forest floor against the tower's windowless west wall.",

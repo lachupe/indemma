@@ -6,6 +6,8 @@ const TILES: int = 13
 const SPACING: float = 2.0
 const SUB: int = 4
 const BUILD: StringName = &"land.ring0"
+const BATCH: int = 8
+const MAX_BATCHES: int = 2
 const KEEP: int = 400
 const REACH: float = 340.0
 
@@ -17,7 +19,18 @@ var shown: Dictionary[Vector2i, MeshInstance3D] = {}
 var meshes: Dictionary[Vector2i, ArrayMesh] = {}
 var lattice_mesh: ArrayMesh
 var _wanted: Array[Vector2i] = []
-var _ground_id: int = 0
+
+class Tile:
+	var at: Vector2i
+	var first: Vector2i
+	var cuts: Image
+	var arrays: Array
+
+var _cuts: Image
+var _land: GroundLand
+var _jobs := JobQueue.new()
+var _pending: Dictionary[Vector2i, bool] = {}
+var _ready: Array[Tile] = []
 var built: int = 0
 var built_ms: float = 0.0
 
@@ -123,19 +136,22 @@ static func _vertex(index: PackedInt32Array, vertices: PackedVector3Array, colou
 	return index[at]
 
 static func tile_cuts(ground: GroundHeight, tile: Vector2i, shift: Vector2 = Vector2.ZERO) -> PackedByteArray:
+	return _cuts_at(ground, _first_quad(ground, tile, shift))
+
+static func _first_quad(source: GroundHeight, tile: Vector2i, shift: Vector2) -> Vector2i:
+	var origin: Vector2 = tile_origin(tile) + shift
+	return Vector2i(source.quad_index(origin.x - SPACING * 0.5, origin.y - SPACING * 0.5).floor())
+
+static func _cuts_at(source: GroundHeight, first: Vector2i) -> PackedByteArray:
 	var row: int = QUADS + 2
 	var cut := PackedByteArray()
 	cut.resize(row * row)
-	var origin: Vector2 = tile_origin(tile) + shift
-	var first: Vector2 = ground.quad_index(origin.x - SPACING * 0.5, origin.y - SPACING * 0.5).floor()
-	var i0: int = int(first.x)
-	var j0: int = int(first.y)
 	var wide: int = row + 2
 	var own := PackedByteArray()
 	own.resize(wide * wide)
 	for j: int in range(wide):
 		for i: int in range(wide):
-			own[j * wide + i] = 1 if ground.quad_cut(i0 + i - 1, j0 + j - 1) else 0
+			own[j * wide + i] = 1 if source.quad_cut(first.x + i - 1, first.y + j - 1) else 0
 	for j: int in range(row):
 		for i: int in range(row):
 			var refined: int = 0
@@ -153,6 +169,34 @@ static func any_own_cut(cut: PackedByteArray) -> bool:
 				return true
 	return false
 
+static func snapshot(source: GroundHeight, at: Vector2i, shift: Vector2) -> Tile:
+	var image: Image = source.land.cuts
+	if image == null:
+		return null
+	var first: Vector2i = _first_quad(source, at, shift)
+	var region := Rect2i(first - Vector2i.ONE, Vector2i.ONE * (QUADS + 5))
+	region = region.intersection(Rect2i(Vector2i.ZERO, image.get_size()))
+	if not region.has_area():
+		return null
+	var cuts: Image = image.get_region(region)
+	var bytes: PackedByteArray = cuts.get_data()
+	if bytes.count(0) == bytes.size():
+		return null
+	var tile := Tile.new()
+	tile.at = at
+	tile.first = first - region.position
+	tile.cuts = cuts
+	return tile
+
+static func topology(batch: Array[Tile]) -> Array[Tile]:
+	var source := GroundHeight.new()
+	for tile: Tile in batch:
+		source.land.cuts = tile.cuts
+		var cut: PackedByteArray = _cuts_at(source, tile.first)
+		if any_own_cut(cut):
+			tile.arrays = tile_arrays(cut)
+	return batch
+
 func setup(land_material: ShaderMaterial) -> void:
 	material = land_material
 	var none := PackedByteArray()
@@ -166,10 +210,15 @@ func _mesh(arrays: Array) -> ArrayMesh:
 	return mesh
 
 func use_ground(cuts_from: GroundHeight, shift: Vector2 = Vector2.ZERO) -> void:
-	var id: int = cuts_from.get_instance_id() if cuts_from != null else 0
-	if id == _ground_id and shift == to_ground:
+	var land: GroundLand = cuts_from.land if cuts_from != null else null
+	var cuts: Image = land.cuts if land != null else null
+	if ground == cuts_from and _land == land and _cuts == cuts and shift == to_ground:
 		return
-	_ground_id = id
+	_land = land
+	_cuts = cuts
+	_jobs.bump(BUILD)
+	_pending.clear()
+	_ready.clear()
 	to_ground = shift
 	ground = cuts_from
 	meshes.clear()
@@ -213,7 +262,7 @@ func _want() -> void:
 	for j: int in range(-reach, reach + 1):
 		for i: int in range(-reach, reach + 1):
 			var at: Vector2i = centre_tile + Vector2i(i, j)
-			if not meshes.has(at):
+			if not meshes.has(at) and not _pending.has(at):
 				all.append(at)
 	var middle: Vector2i = centre_tile
 	all.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
@@ -221,25 +270,49 @@ func _want() -> void:
 	_wanted = all
 
 func waiting() -> bool:
-	return not _wanted.is_empty()
+	return not _wanted.is_empty() or not _ready.is_empty() or _jobs.pending() > 0
 
-func build_step(until: int) -> bool:
-	if _wanted.is_empty():
-		return false
+func _take(batch: Array[Tile]) -> void:
+	_ready.append_array(batch)
+
+func _apply(at: Vector2i, mesh: ArrayMesh) -> void:
+	meshes[at] = mesh
+	if shown.has(at):
+		shown[at].mesh = mesh
+	built += 1
+
+func build_step(until: int, lane: GroundJobs) -> bool:
 	var started: int = Time.get_ticks_usec()
-	while not _wanted.is_empty() and (until < 0 or Time.get_ticks_usec() < until):
-		var tile: Vector2i = _wanted.pop_front()
-		if meshes.has(tile):
-			continue
-		var cut: PackedByteArray = tile_cuts(ground, tile, to_ground)
-		meshes[tile] = _mesh(tile_arrays(cut)) if any_own_cut(cut) else lattice_mesh
-		if shown.has(tile):
-			shown[tile].mesh = meshes[tile]
-		built += 1
+	if _jobs.pending() > 0:
+		_jobs.poll(MAX_BATCHES)
+	while not _ready.is_empty() and (until < 0 or Time.get_ticks_usec() < until):
+		var tile: Tile = _ready.pop_front()
+		_pending.erase(tile.at)
+		var offset: Vector2i = (tile.at - centre_tile).abs()
+		if maxi(offset.x, offset.y) <= TILES / 2 + 1:
+			_apply(tile.at, lattice_mesh if tile.arrays.is_empty() else _mesh(tile.arrays))
+	while not _wanted.is_empty() and _jobs.pending() < MAX_BATCHES and (until < 0 or Time.get_ticks_usec() < until):
+		var batch: Array[Tile] = []
+		while not _wanted.is_empty() and batch.size() < BATCH and (until < 0 or Time.get_ticks_usec() < until):
+			var at: Vector2i = _wanted.pop_front()
+			var tile: Tile = snapshot(ground, at, to_ground)
+			if tile == null:
+				_apply(at, lattice_mesh)
+			else:
+				_pending[at] = true
+				batch.append(tile)
+		if not batch.is_empty():
+			_jobs.run(BUILD, _jobs.stamp(BUILD), lane.guarded(topology.bind(batch)), _take)
 	built_ms += (Time.get_ticks_usec() - started) / 1000.0
 	if meshes.size() > KEEP:
 		_forget_far()
-	return not _wanted.is_empty()
+	return waiting()
+
+func _exit_tree() -> void:
+	if not QuitExit.planned():
+		_jobs.bump(BUILD)
+		_jobs.drain(false)
+		_jobs.poll()
 
 func complete() -> bool:
 	for at: Vector2i in shown:

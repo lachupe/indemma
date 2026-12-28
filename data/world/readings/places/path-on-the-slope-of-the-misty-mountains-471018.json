@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "path-on-the-slope-of-the-misty-mountains-471018",
  "space": "space:path-on-the-slope-of-the-misty-mountains",
- "bundle_hash": "e38606ff5484",
  "restamped": "2026-10-08: the stored hash was brought up to today's rooms. What changed since the place was read is that each room now names its Pandora cell, which it has since the place became a Pandora area to apply this reading's layout (ef8e17fc, 833b152e); the reading was made WITHOUT Pandora's cells and passes the tool's check against today's bundle. It was not read again.",
  "reader": "claude-opus-5-5",
  "read_on": "2026-10-07",
@@ -16,7 +15,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "twisting through the high slopes"
+   "quote": "twisting through the high slopes",
+   "text_hash": "c99c6f79feee"
   },
   {
    "key": "mume:4228182",
@@ -25,7 +25,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The tiny path twists through"
+   "quote": "The tiny path twists through",
+   "text_hash": "168273164d7a"
   },
   {
    "key": "mume:8650957",
@@ -34,7 +35,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "the steep mountain side"
+   "quote": "the steep mountain side",
+   "text_hash": "eb37c81470a5"
   },
   {
    "key": "mume:9354862",
@@ -43,7 +45,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A rocky defile between two cliffs"
+   "quote": "A rocky defile between two cliffs",
+   "text_hash": "6fc64c52b102"
   },
   {
    "key": "mume:8566136",
@@ -52,7 +55,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "The steep mountain side is extremely hard"
+   "quote": "The steep mountain side is extremely hard",
+   "text_hash": "0d29898ea847"
   },
   {
    "key": "mume:12126737",
@@ -61,7 +65,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The walls of this natural cave"
+   "quote": "The walls of this natural cave",
+   "text_hash": "4a917834a59a"
   },
   {
    "key": "mume:11565753",
@@ -70,7 +75,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "the sky barely visible a long way"
+   "quote": "the sky barely visible a long way",
+   "text_hash": "6a0259b20404"
   },
   {
    "key": "mume:11498882",
@@ -79,7 +85,8 @@
    "made": "hewn",
    "level": 1,
    "basis": "implied",
-   "quote": "a narrow slit in the western wall"
+   "quote": "a narrow slit in the western wall",
+   "text_hash": "db7ac97954e9"
   },
   {
    "key": "mume:5555961",
@@ -88,7 +95,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "carved by some underground torrent"
+   "quote": "carved by some underground torrent",
+   "text_hash": "ffc46c0ca51c"
   },
   {
    "key": "mume:4064678",
@@ -97,7 +105,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "divides into a network of tunnels"
+   "quote": "divides into a network of tunnels",
+   "text_hash": "e5b194cc0aee"
   },
   {
    "key": "mume:16696581",
@@ -106,7 +115,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "between the lower and upper levels"
+   "quote": "between the lower and upper levels",
+   "text_hash": "5947daf2ee44"
   },
   {
    "key": "mume:6192192",
@@ -115,7 +125,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "lick the ceiling of this ominous cavern"
+   "quote": "lick the ceiling of this ominous cavern",
+   "text_hash": "60f42781b07a"
   },
   {
    "key": "mume:7605610",
@@ -124,7 +135,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "This small cavern continues west"
+   "quote": "This small cavern continues west",
+   "text_hash": "2ce24c50b74d"
   },
   {
    "key": "mume:1972235",
@@ -133,7 +145,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "forming a spacious cavern"
+   "quote": "forming a spacious cavern",
+   "text_hash": "f5883270b52b"
   },
   {
    "key": "mume:15083652",
@@ -142,7 +155,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "raiding parties leaving these caves"
+   "quote": "raiding parties leaving these caves",
+   "text_hash": "1a8c70bf9bee"
   },
   {
    "key": "mume:12085707",
@@ -151,7 +165,8 @@
    "made": "built",
    "level": -2,
    "basis": "stated",
-   "quote": "a central intersection of many tunnels"
+   "quote": "a central intersection of many tunnels",
+   "text_hash": "d6b5e1d61838"
   },
   {
    "key": "mume:5166601",
@@ -160,7 +175,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "confusingly similar grey tunnels"
+   "quote": "confusingly similar grey tunnels",
+   "text_hash": "47a75d752ad5"
   },
   {
    "key": "mume:7209326",
@@ -169,7 +185,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "this corner of the vast hall"
+   "quote": "this corner of the vast hall",
+   "text_hash": "a53a5889da80"
   },
   {
    "key": "mume:9656175",
@@ -178,7 +195,8 @@
    "made": "natural",
    "level": -2,
    "basis": "context",
-   "quote": "terrain:CAVERN"
+   "quote": "terrain:CAVERN",
+   "text_hash": "92908e2afa13"
   },
   {
    "key": "mume:10516587",
@@ -187,7 +205,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "This medium-sized cavern"
+   "quote": "This medium-sized cavern",
+   "text_hash": "6201e9fa14b2"
   },
   {
    "key": "mume:11124050",
@@ -196,7 +215,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "a sharp turn in the tunnel"
+   "quote": "a sharp turn in the tunnel",
+   "text_hash": "221861f8ec6e"
   },
   {
    "key": "mume:14998145",
@@ -205,7 +225,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "this eastern part of the hall"
+   "quote": "this eastern part of the hall",
+   "text_hash": "ed18de08e18c"
   },
   {
    "key": "mume:492685",
@@ -214,7 +235,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "this corner of the huge hall"
+   "quote": "this corner of the huge hall",
+   "text_hash": "78411b8892b1"
   },
   {
    "key": "mume:10319736",
@@ -223,7 +245,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "the middle of this large cavern"
+   "quote": "the middle of this large cavern",
+   "text_hash": "6d5d873cfa81"
   },
   {
    "key": "mume:3812766",
@@ -232,7 +255,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "the central guardroom of the caves"
+   "quote": "the central guardroom of the caves",
+   "text_hash": "1e8018728bc5"
   },
   {
    "key": "mume:81535",
@@ -241,7 +265,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "joined the lower and upper levels"
+   "quote": "joined the lower and upper levels",
+   "text_hash": "39903907663b"
   },
   {
    "key": "mume:822524",
@@ -250,7 +275,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "this labyrinth of caves and tunnels"
+   "quote": "this labyrinth of caves and tunnels",
+   "text_hash": "1eb771cf6d05"
   },
   {
    "key": "mume:8978258",
@@ -259,7 +285,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "beds, hewn out of the rock"
+   "quote": "beds, hewn out of the rock",
+   "text_hash": "ae99bdef9930"
   },
   {
    "key": "mume:860891",
@@ -268,7 +295,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "A rectangular chamber of cut rock"
+   "quote": "A rectangular chamber of cut rock",
+   "text_hash": "8e7d5cc94fa2"
   }
  ],
  "ways": [

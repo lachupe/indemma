@@ -1,74 +1,46 @@
 #include "native_bands.h"
 
-#include "body.h"
+#include "crowd_clearance.h"
+#include "tile_preparation.h"
 
 namespace godot {
 
 void NativeBands::_bind_methods() {
-	ClassDB::bind_method(D_METHOD("body", "ctx"), &NativeBands::body);
-	ClassDB::bind_method(D_METHOD("configure", "spec"), &NativeBands::configure);
-	ClassDB::bind_method(D_METHOD("ground_height", "relief", "edge", "local"), &NativeBands::ground_height);
-	ClassDB::bind_method(D_METHOD("drawn_height", "relief", "edge", "at"), &NativeBands::drawn_height);
-	ClassDB::bind_method(D_METHOD("hedge_noise", "p"), &NativeBands::hedge_noise);
-	ClassDB::bind_method(D_METHOD("cell_hash", "a", "b"), &NativeBands::cell_hash);
-	ClassDB::bind_method(D_METHOD("lattice24", "x", "y"), &NativeBands::lattice24);
-	ClassDB::bind_method(D_METHOD("rng_draws", "seed", "count"), &NativeBands::rng_draws);
+	ClassDB::bind_method(D_METHOD("minimap_edges", "cells", "sides", "arcs"), &NativeBands::minimap_edges);
 	ClassDB::bind_method(D_METHOD("tile_arrays", "raw", "at", "points", "indices", "layers", "base", "flags", "uv", "uv2"), &NativeBands::tile_arrays);
+	ClassDB::bind_method(D_METHOD("crowd_clearance", "points", "props", "doors", "radius", "margin", "door_clearance"),
+			&NativeBands::crowd_clearance);
+	ClassDB::bind_method(D_METHOD("tile_order", "tiles", "home"), &NativeBands::tile_order);
+	ClassDB::bind_method(D_METHOD("tile_groups", "rooms", "order", "ground", "trees"), &NativeBands::tile_groups);
 	ClassDB::bind_method(D_METHOD("version"), &NativeBands::version);
 }
 
-bool NativeBands::body(Dictionary ctx) const {
-	return nb::band_body(ctx);
-}
-
-String NativeBands::configure(Dictionary spec) const {
-	return nb::configure(spec);
-}
-
-double NativeBands::ground_height(PackedFloat32Array relief, PackedFloat32Array edge, Vector2 local) const {
-	return nb::ground_height(nb::Floats(relief), nb::Floats(edge), local);
-}
-
-double NativeBands::drawn_height(PackedFloat32Array relief, PackedFloat32Array edge, Vector2 at) const {
-	return nb::drawn_height(nb::Floats(relief), nb::Floats(edge), at);
-}
-
-double NativeBands::hedge_noise(Vector2 p) const {
-	return nb::native_hedge_noise(p);
-}
-
-double NativeBands::cell_hash(int64_t a, int64_t b) const {
-	return nb::native_cell_hash(a, b);
-}
-
-double NativeBands::lattice24(int64_t x, int64_t y) const {
-	return nb::native_lattice24(x, y);
-}
-
-PackedFloat64Array NativeBands::rng_draws(int64_t seed, int64_t count) const {
-	PackedFloat64Array result;
-	nb::Rng rng((uint64_t)seed);
-	for (int64_t i = 0; i < count; i++) {
-		switch (i % 4) {
-			case 0:
-				result.push_back(rng.randf());
-				break;
-			case 1:
-				result.push_back(rng.randf_range(-3.0, 7.0));
-				break;
-			case 2:
-				result.push_back((double)rng.randi());
-				break;
-			default:
-				result.push_back((double)rng.randi_range(1, 5));
-				break;
-		}
+Variant NativeBands::crowd_clearance(const PackedVector3Array &points, const PackedVector3Array &props,
+		const PackedVector3Array &doors, double radius, double margin, double door_clearance) const {
+	if (points.is_empty() || (props.is_empty() && doors.is_empty())) {
+		return points;
+	}
+	PackedVector3Array result;
+	if (result.resize(points.size()) != 0) {
+		return {};
+	}
+	const int64_t count = indemma::clear_points(points, props, doors, radius, margin, door_clearance, result.ptrw());
+	if (result.resize(count) != 0) {
+		return {};
 	}
 	return result;
 }
 
-String NativeBands::version() const {
-	return "band_body 1 (RoomBands.band_body() and SideKindBands of 2026-10-09)";
+PackedInt32Array NativeBands::tile_order(const PackedByteArray &tiles, int64_t home) const {
+	return tile_preparation::order(tiles, home);
 }
 
-} // namespace godot
+Array NativeBands::tile_groups(const PackedByteArray &rooms, const PackedInt32Array &order, int64_t ground, int64_t trees) const {
+	return tile_preparation::groups(rooms, order, ground, trees);
+}
+
+String NativeBands::version() const {
+	return "band_body 4 (tile arrays, room preparation and crowd clearance)";
+}
+
+}

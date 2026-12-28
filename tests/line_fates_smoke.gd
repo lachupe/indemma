@@ -280,12 +280,6 @@ func dialog_of(made: CommandEngine) -> LineFateDialog:
 static func on_disk(path: String) -> String:
 	return FileAccess.get_file_as_string(path)
 
-static func block(path: String, shut: bool) -> void:
-	if shut:
-		DirAccess.make_dir_recursive_absolute((path + ".tmp").path_join("in the way"))
-	else:
-		_remove_path(path + ".tmp")
-
 static func hold_writer(gate: Semaphore) -> int:
 	gate.wait()
 	return 0
@@ -332,7 +326,7 @@ func edits_in_one_write() -> void:
 	dialog.open_rule(made.rule_now("gag ^Quux"))
 	dialog.level_button.select(4)
 	dialog.colour_button.select(1)
-	block(core, true)
+	block_writes(core, true)
 	dialog.save()
 	await until_saved(made)
 	check(made.core.actions.keys() == ["gag ^Quux", "gag ^Last"] and level_of(made, quux) == 0,
@@ -341,7 +335,7 @@ func edits_in_one_write() -> void:
 	check(told.is_empty() and dialog.visible and dialog.error_label.visible
 		and dialog.error_label.text == "Not saved: core.txt cannot be written. The old rule stands.", "the window stays and says so: %s" % dialog.error_label.text)
 	check(answers.size() == 1 and answers[0].said.is_empty(), "and nobody says that the change lasts for the session")
-	block(core, false)
+	block_writes(core, false)
 	dialog.save()
 	await until_saved(made)
 	check(answers.size() == 2, "an edit of two lines is one save: %d" % (answers.size() - 1))
@@ -391,11 +385,11 @@ func edits_across_layers() -> void:
 	made.core = made.tree.read_core()
 	made.restack()
 	check_eq(str(made.rule_now("gag ^Quux").get("layer", "")), "include:shared", "an include after Core's own line wins")
-	block(core, true)
+	block_writes(core, true)
 	level = [["level", "^Quux=7"]]
 	check(not (await error_of_change(made, level, made.rule_now("gag ^Quux"))).is_empty(), "an edit of its rule that cannot be written")
 	check(str(made.rule_now("gag ^Quux").get("layer", "")) == "include:shared" and level_of(made, entry("Quux barks.")) == 0, "leaves it winning as before")
-	block(core, false)
+	block_writes(core, false)
 	check_eq(await error_of_change(made, level, made.rule_now("gag ^Quux")), "", "and one that can")
 	check(level_of(made, entry("Quux barks.")) == 7 and on_disk(included) == "#gag ^Quux\n", "rules the line from Core, the include file left as it is: %s" % on_disk(core))
 	made.core = made.tree.read_core()
@@ -501,7 +495,7 @@ func while_saving(queue: IoQueue) -> void:
 		made.tree.saved.connect(func(answer: RuleSave.Answer) -> void:
 			for line: String in answer.said:
 				said.append(line))
-		block(core, blocked)
+		block_writes(core, blocked)
 		var gate := Semaphore.new()
 		IoQueue.run(hold_writer.bind(gate))
 		dialog.open_rule(made.rule_now("gag ^Quux"))
@@ -527,7 +521,7 @@ func while_saving(queue: IoQueue) -> void:
 		expected.sort()
 		check_eq(sorted_keys(made.core), expected, "what was typed meanwhile stands, the edit %s" % ("is taken back" if blocked else "too"))
 		if blocked:
-			block(core, false)
+			block_writes(core, false)
 			made.tree.save(made.core)
 			await until_saved(made)
 		check_eq(sorted_keys(InputProfile.parsed(on_disk(core))), expected, "and the file holds the same")
@@ -540,10 +534,10 @@ func fails_with_a_newer_save_waiting(queue: IoQueue) -> void:
 	var made: CommandEngine = saved_engine(folder, "#gag ^Quux\n")
 	var told: Array[String] = []
 	var level: Array[Array] = [["level", "^Quux=3"]]
-	block(core, true)
+	block_writes(core, true)
 	made.change_rules(level, made.rule_now("gag ^Quux"), func(error: String) -> void: told.append(error))
 	queue.flush_and_wait()
-	block(core, false)
+	block_writes(core, false)
 	typed(made, "#gag ^Later")
 	queue.flush_and_wait()
 	check(on_disk(core).contains("#level ^Quux=3") and told.is_empty(), "a later save took the edit to the disk before its failure is known")
@@ -558,10 +552,10 @@ func switched_with_a_newer_save_waiting(queue: IoQueue) -> void:
 	var core: String = ConfigTree.core_path(folder)
 	var made: CommandEngine = saved_engine(folder, "#gag ^Quux\n")
 	var level: Array[Array] = [["level", "^Quux=3"]]
-	block(core, true)
+	block_writes(core, true)
 	made.change_rules(level, made.rule_now("gag ^Quux"), func(_error: String) -> void: pass)
 	queue.flush_and_wait()
-	block(core, false)
+	block_writes(core, false)
 	typed(made, "#gag ^Later")
 	queue.flush_and_wait()
 	var asked: Array[bool] = []
@@ -579,7 +573,7 @@ func switched_while_saving() -> void:
 		var made: CommandEngine = saved_engine(folder, "#gag ^Quux\n")
 		var told: Array[String] = []
 		var level: Array[Array] = [["level", "^Quux=3"]]
-		block(core, blocked)
+		block_writes(core, blocked)
 		made.change_rules(level, made.rule_now("gag ^Quux"), func(error: String) -> void: told.append(error))
 		made.tree.finish()
 		check(told.size() == 1 and told[0].is_empty() != blocked, "the answer comes before another character's rules are read: %s" % [told])
@@ -587,7 +581,7 @@ func switched_while_saving() -> void:
 		made.character = made.tree.read_character("Woland")
 		made.restack()
 		check(made.core.actions.keys() == (["gag ^Quux"] if blocked else ["level ^Quux"]), "which hold the rule that stands: %s" % [made.core.actions.keys()])
-		block(core, false)
+		block_writes(core, false)
 		await settle()
 
 func migration() -> void:

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "ground-floor-of-a-tower-8928178",
  "space": "space:ground-floor-of-a-tower",
- "bundle_hash": "397947bc4814",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A tilted black tower on a badland, entered from the south through a large stone door at the top of a flight of stairs. Inside, a dusty, torch-lit ground floor of old furnishings leads by a small staircase up to a lavish candle-lit bedchamber, and from there a trapdoor opens onto the battlements at the top, under the open sky.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "torches that are mounted on the stone walls"
+   "quote": "torches that are mounted on the stone walls",
+   "text_hash": "704f7c792df6"
   },
   {
    "key": "mume:10734726",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "candles set on the stone walls"
+   "quote": "candles set on the stone walls",
+   "text_hash": "4005815e7f48"
   },
   {
    "key": "mume:3234970",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 2,
    "basis": "implied",
-   "quote": "The top of the tower measures"
+   "quote": "The top of the tower measures",
+   "text_hash": "9eddbf8d37b0"
   }
  ],
  "ways": [

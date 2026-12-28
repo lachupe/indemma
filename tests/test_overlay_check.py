@@ -1,6 +1,7 @@
 """The overlay checks (bake/layout_py/overlay_check.py, OverlaySchema.patch_error/space_error as OverlayIO.read_file asks them) on
 made-up entries: each check takes a value the game reads and refuses one it drops, and a layer with a refused entry stops the read
 with the entry's reason."""
+import json
 import os
 import sys
 import unittest
@@ -8,10 +9,12 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
+from bake.inputs import room_reading
 from bake.layout_py import overlay_check as oc
 from bake.layout_py import overlay_load
 from bake.room_rules import wall_kits  # noqa: E402
 from bake.room_rules.room_facts import world
+from bake.shared import keys, overlay_defaults, paths  # noqa: E402
 from bake.side_pieces import side_kits  # noqa: E402
 
 PROP = next(iter(world.prop_rules()["kinds"]))
@@ -19,6 +22,7 @@ PIECE = next(iter(oc.imported_pieces()))
 WAY = next(iter(oc.way_shape.names("kinds")))
 MODEL = next("res://" + os.path.relpath(os.path.join(folder, name), ROOT) for folder, _, names in os.walk(os.path.join(ROOT, "assets"))
              for name in names if name.endswith(".glb"))
+DARK_RAIL = "rivendell_dark_rail"
 EXACT = {"prop": PROP, "pieces": [PIECE], "anchor": "floor", "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "seen", "at": [1.0, 2.0]}
 ENVELOPE = {"place": "p", "preset": "cavern", "reach": 10.0, "edge": "dark", "origin": "hand", "evidence": "e"}
 
@@ -28,9 +32,11 @@ PATCH_VALUES = {
     "sky": ("open", "dark"),
     "looks_out": ({"side": "all", "sees": ["sea"]}, {"side": "all", "sees": []}),
     "masonry": ("hewn", "carved"),
+    "way_stands": ({"east": {"stands": "the hut", "quote": "a hut", "opening": False}}, {"east": {"stands": "the hut"}}),
     "town_edge": ("town_wall", "moat"),
     "elven_roof": ("white_tile", "slate"),
     "roof_state": ("holed", "leaking"),
+    "house_words": ({"from": "mume:1", "walls": "timber", "walls_quote": "q"}, {"from": "mume:1", "walls": "timber"}),
     "culture": ("hobbit", "goblin"),
     "road_style": ("paved", "tar"),
     "streets": ("cobbles", "grass"),
@@ -46,7 +52,7 @@ PATCH_VALUES = {
     "land": ({"rock": "abc", "form": {"ridge": 1.0}}, {"form": {"ridge": 3.0}}),
     "props": ([PROP, {"prop": PROP, "at": [1.0, 1.0], "n": 2.0}], [{"prop": PROP, "at": [9.0, 0.0]}]),
     "hand_props": ([PROP, EXACT], [dict(EXACT, tint="#+12345")]),
-    "baked_props": ([{"prop": PROP, "amount": "few"}], [{"prop": PROP, "colour": "red"}]),
+    "baked_props": ([{"prop": PROP, "amount": "few", "faded": True, "few": True}], [{"prop": PROP, "faded": "yes"}]),
     "removals": (["baked:%s#0" % PROP], ["list:%s#0" % PROP]),
     "fingerprints": ({"reading:x#1": "ab"}, {"reading:x#1": ""}),
     "places": ({"baked:x#0": {"at": [1.0, 1.0]}, "exit:up": {"reach": 4.0}}, {"exit:up": {"reach": 10.0}}),
@@ -57,6 +63,7 @@ PATCH_VALUES = {
     "door_leaves": ({"south": "oak"}, {"south": " "}),
     "one_sided_doors": ({"north": "in"}, {"north": 1.0}),
     "doorway_kits": ({"north": "numenorean"}, {"up": "numenorean"}),
+    "wall_kits_by_side": ({"north": "bree_stone_blind"}, {"up": "bree_stone_blind"}),
     "side_kinds": ({"north": {"kind": "fence", "gate": True, "seen": True}}, {"north": {"kind": "cliff", "gate": True}}),
     "ways": ({"up": WAY}, {"up": "no such way"}),
     "house_model": (MODEL, "res://nothing/here.glb"),
@@ -73,6 +80,7 @@ PATCH_VALUES = {
     "room_scale": (1.0, 0.0),
     "relief_scale": (0.7, 0.6),
     "waterfront": ({"kind": "pier", "water_sides": ["north"]}, {"kind": "pier", "water_sides": "north"}),
+    "stands_on": ({"on": "tree"}, {"on": "cloud"}),
     "reading_kind": ({"kind": "dust", "amount": "few"}, {"kind": "dust", "amount": 1.0}),
     "mist": ({"density": 0.5, "sides": ["east"]}, {"density": 0.6}),
     "materials": ({"walls": "brick", "how": {"walls": "stated"}}, {"how": {"walls": "stated"}}),
@@ -112,6 +120,10 @@ SPACE_VALUES = {
     "space_flag": (False, "yes"),
     "town_gate": ("great", "small"),
     "earthworks": ({"bank": {"line": [[0.0, 0.0], [1.0, 1.0]], "top": 2.0}, "storey": 1.0}, {"bank": {"line": [[0.0, 0.0]], "top": 2.0}}),
+    "hillside": ({"storey": 0, "area": [0.0, 0.0, 2.0, 4.0], "lines": [{"x": 0.0, "points": [[0.0, 0.0], [4.0, 9.2]]}], "rooms": ["mume:1"],
+                  "ramps": {"mume:2": [[0.0, 4.6], [1.0, 9.2]]}, "over": ["mume:3"], "evidence": "stated"},
+                 {"storey": 0, "area": [0.0, 0.0, 2.0, 4.0], "lines": [{"x": 0.0, "points": [[4.0, 0.0], [0.0, 9.2]]}], "rooms": ["mume:1"],
+                  "evidence": "stated"}),
     "wood_round": ({"clear": 1, "band": 4, "evidence": "quoted"}, {"clear": 2, "band": 4, "evidence": "quoted"}),
     "ring_course": ([{"parts": [{"kind": "stone", "points": [[0.0, 0.0], [0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]],
                                  "reason": "quoted"}], "towers": [{"at": [0.0, 0.0], "reason": "stated"}]}],
@@ -134,6 +146,11 @@ class PatchChecks(unittest.TestCase):
         for said in ({"over_line": 4.0}, {"size": [0.5, 0.25], "over_line": 0.0}, {"size": [0.5, 0.25], "over_line": "4"}):
             self.assertFalse(oc.valid_portals({"front": said}), said)
 
+    def test_a_lamp_may_have_its_own_colour_and_be_a_night_light(self):
+        self.assertTrue(oc.valid_lamp({"kind": "lamp", "tint": "#7fd873", "night": True}))
+        for wrong in ({"tint": "7fd873"}, {"tint": "#7fd8"}, {"tint": "#7fd87x"}, {"tint": 7}, {"night": "yes"}):
+            self.assertFalse(oc.valid_lamp({"kind": "lamp", **wrong}), wrong)
+
     def test_a_dikes_landings_are_boxes(self):
         works = {"fosse": {"line": [[0.0, 0.0], [1.0, 1.0]], "depth": 2.0}}
         self.assertTrue(oc.valid_earthworks(dict(works, landings=[[0.0, 0.0, 0.5, 0.25]])))
@@ -154,6 +171,15 @@ class PatchChecks(unittest.TestCase):
         self.assertFalse(oc.valid_value("house_model", "res://src/runtime/houses/unregistered.tscn"))
         self.assertFalse(oc.valid_value("house_model", "res://scenes/world.tscn"))
 
+    def test_a_house_model_may_be_a_built_kit_design_and_no_other_json(self):
+        built = sorted(f for f in os.listdir(os.path.join(ROOT, "data", "house_kit", "plain")) if f.startswith("ruin-"))
+        self.assertTrue(built)
+        for name in built:
+            self.assertTrue(oc.valid_value("house_model", "res://data/house_kit/plain/" + name), name)
+        for wrong in ("res://data/house_kit/plain/ruin-stone-old-9.9.front.json", "res://data/house_kit/plain/" + built[0].removesuffix(".json"),
+                      "res://data/house_kit/plain/../standing.json", "res://data/house_kit/standing.json", "res://data/model_doors.json"):
+            self.assertFalse(oc.valid_value("house_model", wrong), wrong)
+
     def test_a_railing_names_the_balustrade_it_is_made_as_and_nothing_else_does(self):
         for make in oc.RAIL_MAKES:
             self.assertTrue(oc.valid_value("side_kinds", {"east": {"kind": "railing", "make": make}}))
@@ -161,14 +187,43 @@ class PatchChecks(unittest.TestCase):
                       {"kind": "fence", "make": oc.RAIL_MAKES[0]}):
             self.assertFalse(oc.valid_value("side_kinds", {"east": entry}), entry)
 
-    def test_a_hand_may_name_every_balustrade_of_the_wall_kits_and_no_other(self):
+    def test_a_room_can_state_either_elven_covering(self):
+        for covering in ("white_tile", "weathered_shingle"):
+            self.assertTrue(oc.valid_value("elven_roof", covering))
+
+    def test_a_hand_may_name_only_wall_balustrades_and_the_dedicated_ledge_and_platform_rails(self):
         rails = {row["rail"] for row in wall_kits.table()["kits"].values() if row.get("rail")}
-        self.assertEqual(set(oc.RAIL_MAKES), rails)
-        self.assertLessEqual(rails, side_kits.RAILS)
+        with open(os.path.join(ROOT, "tools/place_by_hand/lorien_guard_walls.json"), encoding="utf-8") as file:
+            platforms = json.load(file)["rooms"]
+        guards = {side["make"] for room in platforms for side in room["fields"].get("side_kinds", {}).values() if side["kind"] == "railing"}
+        self.assertEqual(guards, {"lorien_rail", "lorien_screen"})
+        self.assertEqual(set(oc.RAIL_MAKES), rails | guards | {DARK_RAIL})
+        self.assertLessEqual(set(oc.RAIL_MAKES), side_kits.RAILS)
 
     def test_a_waterfall_down_a_wall_names_its_side(self):
         self.assertTrue(oc.valid_waterfall({"side": "west", "partner": "wall"}))
         self.assertFalse(oc.valid_waterfall({"side": "", "partner": "wall"}))
+
+    def test_wall_drop_is_a_single_height_above_the_foot(self):
+        wall = {"side": "east", "partner": "wall", "behind": "opening", "drop": 6.1}
+        self.assertTrue(oc.valid_waterfall(wall))
+        for wrong in ({"drop": 0.0}, {"drop": 100.0}, {"hole": 2.0}, {"partner": "across"}):
+            self.assertFalse(oc.valid_waterfall({**wall, **wrong}))
+
+    def test_a_recessed_basin_is_beyond_a_wall_and_away_from_exits(self):
+        wall = {"side": "east", "partner": "wall", "drop": 12.0, "basin": 8.0}
+        self.assertTrue(oc.valid_waterfall(wall))
+        for wrong in ({"basin": -1.0}, {"basin": 100.0}, {"behind": "opening"}, {"partner": "across"}):
+            self.assertFalse(oc.valid_waterfall({**wall, **wrong}))
+
+    def test_only_a_fall_down_a_wall_comes_out_of_a_hole(self):
+        self.assertTrue(oc.valid_waterfall({"side": "west", "partner": "wall", "hole": 4.6}))
+        for wrong in ({"partner": "across"}, {"partner": "wall", "hole": 0.2}, {"partner": "wall", "hole": 40.0}, {"partner": "wall", "hole": "high"}):
+            self.assertFalse(oc.valid_waterfall({"side": "west", "hole": 4.6, **wrong}))
+
+    def test_a_hand_roof_may_say_it_is_unknown(self):
+        self.assertTrue(oc.valid_value("roof_state", "unknown"))
+        self.assertFalse(oc.valid_value("roof_state", ""))
 
     def test_an_unknown_kind_is_refused(self):
         self.assertFalse(oc.valid_value("weather", "rain"))
@@ -187,6 +242,12 @@ class PatchChecks(unittest.TestCase):
         wall = {key: value for key, value in EXACT.items() if key != "at"}
         wall.update(anchor="wall", side="north", along=0.5, off=17.0, up=1.0)
         self.assertEqual(oc.hand_error([wall]), "hand line 0: `off` is metres into the room, 0..16")
+
+    def test_a_hand_prop_line_may_say_its_amount_word(self):
+        for word in oc.AMOUNT_WORDS:
+            self.assertEqual(oc.hand_error([{"prop": PROP, "origin": "hand", "amount": word}]), "", word)
+        self.assertEqual(oc.hand_error([{"prop": PROP, "amount": "loads"}]), "hand line 0 is not a valid prop")
+        self.assertEqual(oc.hand_error([dict(EXACT, amount="many")]), "hand line 0: `amount` is not a field of a floor line")
 
     def test_numbers_are_numbers_not_flags(self):
         self.assertFalse(oc.valid_value("scale", True))
@@ -322,6 +383,48 @@ class RingCourseFault(unittest.TestCase):
         self.assertEqual([ring_course.assembly_at(courses, room, side) for side in ("north", "east", "south", "west")], ["log-gate", "", "", ""])
         self.assertEqual([ring_course.assembly_at(courses, past, side) for side in ("north", "east", "south", "west")], ["", "", "", ""])
         self.assertEqual(ring_course.assembly_at(None, room, "north"), "")
+
+
+class Shipped(unittest.TestCase):
+    def test_the_layout_step_takes_every_row_of_the_shipped_layers(self):
+        faults, read = [], 0
+        for name in overlay_defaults.DEFAULTS:
+            path = os.path.join(ROOT, name)
+            if name.endswith("found.json") or not os.path.exists(path):
+                continue
+            with open(path, encoding="utf-8") as handle:
+                layer = json.load(handle)
+            for group in overlay_load.GROUPS:
+                rows = layer.get(group) or {}
+                read += len(rows)
+                faults += [fault for key, row in rows.items() if (fault := oc.entry_error(group, key, row, path))]
+        self.assertEqual(faults, [])
+        self.assertGreater(read, 0)
+
+
+class RoomKeys(unittest.TestCase):
+
+    def faults(self, layer):
+        resolve = {"mume:7": 1, "mm:2": 2}.get
+        return [fault.split("'")[1] for fault in oc.key_faults(layer, overlay_defaults.HAND, {1, 2}, resolve)]
+
+    def test_a_key_that_names_no_room_is_told_with_its_row(self):
+        layer = {"rooms": {"mume:7": {}, "mm:2": {}, "mume:mume:7": {"note": "the row"}, "2": {}, "mmue:7": {}}}
+        self.assertEqual(self.faults(layer), ["mume:mume:7", "2", "mmue:7"])
+        self.assertIn("the row", oc.key_faults(layer, overlay_defaults.HAND, {1, 2}, {"mume:7": 1, "mm:2": 2}.get)[0])
+
+    def test_keys_are_found_inside_the_rows(self):
+        layer = {"spaces": {"s": {"rooms": ["mume:7", 2, "9", "mume:3c938016a8c6", "A Name"], "front": "mm:2 west",
+                                  "gate_rooms": {"MUME: 7": []}, "way": "9:up|2:down"}}}
+        self.assertEqual(self.faults(layer), ["9", "mume:3c938016a8c6", "MUME: 7"])
+
+    def test_a_misspelled_prefix_is_told_wherever_it_stands(self):
+        layer = {"facts": [{"a": "mmue:7", "b": "mume:7"}], "portals": {"mmm:7 west": {}}, "space": "small:12", "ways": "exit:up"}
+        self.assertEqual(self.faults(layer), ["mmue:7", "mmm:7 west"])
+
+    def test_every_room_key_of_the_shipped_data_names_a_room(self):
+        mm = room_reading.load(paths.seed_dir())
+        self.assertEqual(oc.shipped_key_faults(set(mm), keys.resolver(mm)), [])
 
 
 if __name__ == "__main__":

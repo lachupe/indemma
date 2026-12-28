@@ -116,18 +116,25 @@ if [[ " $* " != *" --import "* ]] && ! { cache_current && imports_current; }; th
   echo "run.sh: the class cache or an asset's import is out of date; importing once (headless) first" >&2
   mkdir -p .godot
   (
-    flock 9
+    interactive=0
+    import_wait="${GODOT_SLOT_WAIT:-7200}"
+    if [[ " $* " != *" --headless "* ]] && (( ! test_script )); then
+      interactive=1
+      deadline=$((SECONDS + 120))
+      flock -w 120 9 || { echo "run.sh: checkout import is still busy; run again" >&2; exit 75; }
+      import_wait=$((deadline - SECONDS))
+    else
+      flock 9
+    fi
     if ! { cache_current && imports_current; }; then
-      import_wait="${GODOT_SLOT_WAIT:-7200}"
-      [[ " $* " == *" --headless "* ]] || (( test_script )) || import_wait=120
       import_code=0
-      if [[ -x tools/godot_slot.sh ]]; then
+      if [[ -x tools/godot_slot.sh ]] && (( ! interactive || import_wait > 0 )); then
         GODOT_SLOT_WAIT="$import_wait" GODOT_SLOT_TIMEOUT="${INDEMMA_TIMEOUT:-900}" tools/godot_slot.sh --exclusive \
           "$engine" --path "$PWD" --headless --import > .godot/run-import.log 2>&1 || import_code=$?
       else
         import_code=75
       fi
-      if (( import_code == 75 )) && ! cache_current && { [[ ! -x tools/godot_slot.sh ]] || (( import_wait == 120 )); }; then
+      if (( import_code == 75 )) && { { [[ ! -x tools/godot_slot.sh ]] && ! cache_current; } || { (( interactive )) && ! { cache_current && imports_current; }; }; }; then
         nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-900}" "$engine" --path "$PWD" --headless --import >> .godot/run-import.log 2>&1 || true
       elif (( import_code == 75 )) && { ! cache_current || { (( test_script )) && ! imports_current; }; }; then
         echo "run.sh: NO SLOT for the import (neither pass nor failure; run it again)" >&2
@@ -139,7 +146,7 @@ if [[ " $* " != *" --import "* ]] && ! { cache_current && imports_current; }; th
     echo "run.sh: the class cache is still out of date; see .godot/run-import.log, or run: ./run.sh --headless --import" >&2
     (( test_script )) && exit 1
   fi
-  imports_current || { echo "run.sh: some assets' import is still stale after the import:" >&2; python3 tools/stale_imports.py >&2; }
+  imports_current || { echo "run.sh: some assets' import is still stale after the import:" >&2; python3 tools/stale_imports.py >&2 || (( ! test_script )); }
   touched="$(git status --short -- '*.import' 2>/dev/null || true)"
   if [[ -n "$touched" ]]; then
     echo "run.sh: note, $(wc -l <<< "$touched") .import files differ from git (the import, or work in progress; left as they are):" >&2
@@ -227,6 +234,8 @@ if (( ! game )); then
   for argument in "$@"; do
     case "$argument" in --headless) unset DISPLAY WAYLAND_DISPLAY; break ;; --) break ;; esac
   done
+  audio=()
+  if runs_script "$@"; then silent_audio "$@"; fi
   limit="${INDEMMA_TIMEOUT:-900}"
   for argument in "$@"; do
     case "$argument" in
@@ -234,12 +243,12 @@ if (( ! game )); then
         # INDEMMA_ENGINE_WRAP: words put before the engine, so that a tracer sees the engine and what it starts and
         # not this script's own look at every script (tests/run_all.sh --record-deps: strace).
         if [[ "$limit" != 0 ]]; then
-          exec timeout -k 30 "$limit" ${INDEMMA_ENGINE_WRAP:-} "$engine" --path "$PWD" --max-fps 0 "${log[@]}" "$@"
+          exec timeout -k 30 "$limit" ${INDEMMA_ENGINE_WRAP:-} "$engine" --path "$PWD" --max-fps 0 "${log[@]}" ${audio[@]+"${audio[@]}"} "$@"
         fi ;;
       --) break ;;
     esac
   done
-  exec ${INDEMMA_ENGINE_WRAP:-} "$engine" --path "$PWD" --max-fps 0 "${log[@]}" "$@"
+  exec ${INDEMMA_ENGINE_WRAP:-} "$engine" --path "$PWD" --max-fps 0 "${log[@]}" ${audio[@]+"${audio[@]}"} "$@"
 fi
 export INDEMMA_RELAUNCH_CODE=75
 # FIX.826: run.sh is the developer's game, so it keeps the system's core dumps for debugging (the user, 2026-12-03:
@@ -252,7 +261,20 @@ for argument in "$@"; do
     --) break ;;
   esac
 done
+user_data_dir() {
+  local name
+  name="$(sed -n 's/^config\/name="\([^"]*\)"/\1/p' project.godot | head -n 1)"
+  if [[ "$(uname -s)" == Darwin ]]; then
+    printf '%s/Library/Application Support/Godot/app_userdata/%s\n' "$HOME" "$name"
+  else
+    printf '%s/godot/app_userdata/%s\n' "${XDG_DATA_HOME:-$HOME/.local/share}" "$name"
+  fi
+}
+wait_pipeline_cache() {
+  python3 tools/pipeline_cache_check.py --wait "$(user_data_dir)/vulkan" || true
+}
 code=0
+wait_pipeline_cache
 "$engine" --path "$PWD" "$@" || code=$?
 if (( code != 75 )); then
   exit "$code"
@@ -260,10 +282,10 @@ fi
 echo "run.sh: the game quit to switch renderer for this GPU (not a crash); starting it once more" >&2
 started=$SECONDS
 code=0
+wait_pipeline_cache
 INDEMMA_RESTARTED=1 "$engine" --path "$PWD" "$@" || code=$?
 if (( code > 128 && code != 130 && code != 143 && SECONDS - started < 10 )); then
-  name="$(grep -oP '^config/name="\K[^"]+' project.godot)"
-  cfg="${XDG_DATA_HOME:-$HOME/.local/share}/godot/app_userdata/$name/renderer.cfg"
+  cfg="$(user_data_dir)/renderer.cfg"
   if [[ -f "$cfg" ]]; then
     sed -i '/^renderer\/rendering_method=/d' "$cfg"
     echo "run.sh: the game died at once with the renderer it chose; its line is out of $cfg," \

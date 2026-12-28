@@ -71,23 +71,34 @@ static func radius_of(kind: String) -> float:
 		most = maxf(most, Vector2(part[0], part[1]).length() + float(part[2]))
 	return most
 
-## What a room's formations take of its floor, as PropSlots.occupied() lists it: (x, z, radius). Small stones are no obstacle.
-static func footprints(room: MapRoomView) -> Array[Vector3]:
+static func radius_at(kind: String, up: float) -> float:
+	if kind.begins_with("column") or kind == "flowstone_wall" or up <= 0.0:
+		return radius_of(kind)
+	var most: float = 0.0
+	for part: Array in SHAPES.get(kind, []):
+		var share: float = up / (float(part[4]) * (GROWN_SIZE if kind in GROWN else 1.0))
+		if share < 1.0:
+			most = maxf(most, Vector2(part[0], part[1]).length() + lerpf(part[2], part[3], share))
+	return most
+
+static func footprints(room: MapRoomView, level: float = 0.0) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	var field: CaveRoomField = CaveRoomField.of(room)
-	if field == null or field.pieces.is_empty() or room.room_build == null:
+	if field == null or field.pieces.is_empty() or room.built_facts.formation_kinds.is_empty():
 		return out
-	var kinds: Array = TileStore.of(room.room_build.catalogue).formation_kinds
+	var kinds: Array = room.built_facts.formation_kinds
 	for at: int in range(0, field.pieces.size(), CaveRoomField.PIECE):
 		if field.pieces[at] >= kinds.size():
-			continue   # a kind the header does not name
+			continue
 		var kind: String = str(kinds[field.pieces[at]])
 		if not kind in LOOSE and not kind.begins_with("stalactite"):
-			out.append(Vector3(field.pieces.decode_s16(at + 2) / CaveRoomField.FLOOR_STEPS, field.pieces.decode_s16(at + 4) / CaveRoomField.FLOOR_STEPS,
-				radius_of(kind) * field.pieces[at + 8] / SCALE_STEPS))
+			var size: float = field.pieces[at + 8] / SCALE_STEPS
+			var up: float = level / maxf(size * field.pieces[at + 9] / SCALE_STEPS, 0.001)
+			out.append(Vector3(field.pieces.decode_s16(at + 2) / CaveRoomField.FLOOR_STEPS / field.stretch.x, field.pieces.decode_s16(at + 4) / CaveRoomField.FLOOR_STEPS / field.stretch.y,
+				radius_at(kind, up) * size))
 	return out
 
-## Every kind's shape, by its number in the file: [points, normals, indices, radius, hanging, uvs, ramp, height]. Plain values, for a worker.
+## Every kind's shape, by its number in the file: [points, normals, indices, radius, hanging, uvs, ramp, height, stands at a way, lies loose]. Plain values, for a worker.
 static func shapes(kinds: Array) -> Array:
 	var out: Array = []
 	for kind: Variant in kinds:
@@ -120,7 +131,7 @@ static func make(kind: String) -> Array:
 	var along: PackedFloat32Array = ramp(points)
 	if kind in LOOSE:
 		along.fill(0.0)
-	return [points, normals, indices, radius_of(kind), is_hanging(kind), uvs, along, tallest(points), kind == RIM_STONES]
+	return [points, normals, indices, radius_of(kind), is_hanging(kind), uvs, along, tallest(points), kind == RIM_STONES, kind in LOOSE]
 
 ## The installed model of `kind`: its root at y 0 (what hangs, below it), its planned size, its picture in its cell; [] where it is not installed.
 static func from_model(kind: String) -> Array:
@@ -197,7 +208,7 @@ static func tallest(points: PackedVector3Array) -> float:
 ## The one material of every formation: the shared sheet, by each piece's vertex colours, its root in the cave's own grain.
 static func material() -> Material:
 	return MaterialLibrary.shaded_with(load(SHADER) as Shader, {"sheet": load(SHEET) as Texture2D if ResourceLoader.exists(SHEET) else null,
-		"rock_map": RockMass.rock_material(Color.GRAY).get_shader_parameter("rock_map")})
+		"rock_map": RockSkin.material(Color.GRAY).get_shader_parameter("rock_map")})
 
 ## A small rounded stone at `at`, `wide` across its middle and `high` over it.
 static func lump(points: PackedVector3Array, normals: PackedVector3Array, indices: PackedInt32Array, at: Vector3, wide: float, high: float) -> void:

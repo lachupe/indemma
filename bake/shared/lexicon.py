@@ -65,6 +65,17 @@ def compared():
     return "(?:" + "|".join(table()["compared_words"]) + ")"
 
 
+def dry_nouns():
+    """The nouns that run, wind or turn in a river room and are not its water ("the hills run north"), as a regex group."""
+    return "(?:" + "|".join(table()["dry_nouns"]) + ")"
+
+
+@code_ran.memo()
+def slope_side():
+    """A whole-word, case-blind regex of the words of a slope that boulders lie on (bake/side_pieces/side_strewn.py)."""
+    return re.compile(r"\b(?:" + "|".join(table()["slope_side_words"]) + r")\b", re.I)
+
+
 def hill_name():
     return pattern(*HILL_FORMS)
 

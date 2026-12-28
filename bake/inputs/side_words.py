@@ -1,0 +1,26 @@
+from __future__ import annotations
+
+import re
+
+from bake.shared import words
+
+DIRECTION_WORDS = {"north": ("north", "northern"), "south": ("south", "southern"), "east": ("east", "eastern"), "west": ("west", "western")}
+ALL_SIDES = re.compile(r"\b(?:on (?:either|both|all|every) sides?|(?:either|both|all|every) sides? of|all (?:a)?round|on all hands)\b")
+
+
+def side_sentences(text, side, whole=None, without=None):
+    names = DIRECTION_WORDS.get(side, ())
+    named = [re.compile(r"\b%s\b" % n) for n in names]
+    out = []
+    for sent in re.split(r"(?<=[.!?])\s+", (text or "").lower()):
+        if (whole is not None and whole.search(sent)) or ALL_SIDES.search(sent):
+            out.append(sent)
+        elif any(rx.search(sent) for rx in named):
+            out.extend(c for c in words.clauses_of(sent) if any(rx.search(c) for rx in named))
+    return " ".join(piece for piece in out if without is None or not without.search(piece))
+
+
+def without_clauses(text, without):
+    """`text`, lower case, without the clauses `without` matches; what stays of a sentence still ends as one."""
+    kept = (" ".join(c for c in words.clauses_of(sent) if not without.search(c)) for sent in re.split(r"(?<=[.!?])\s+", (text or "").lower()))
+    return " ".join(sent.rstrip(".!?") + "." for sent in kept if sent)

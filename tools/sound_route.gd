@@ -49,7 +49,7 @@ func run() -> void:
 	engine.add_child(engine.points)
 	engine.points.set_process(false)
 	engine.points.rng.seed = 1166
-	engine.shots.warm(["step.foot.grass", "fight.swing", "fight.hit.slash", "cast.plain", "spell.fire", "spell.land.struck", "spell.land.received"])
+	engine.shots.warm(["step.foot.grass", "fight.swing", "fight.hit.slash", "cast.plain", "spell.fireball", "spell.land.struck"])
 	var zones := ZoneBook.load_from()
 	zones.images_folder = ZoneBook.PACK_FOLDER
 	var track := zones.music_path("bree")

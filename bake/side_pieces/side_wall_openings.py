@@ -12,6 +12,7 @@ import re
 from collections import defaultdict
 
 from bake.coarse_plan import plan_world as pw
+from bake.inputs import side_words
 from bake.rooms import drawn_sides
 from bake.shared import vocab
 
@@ -21,7 +22,7 @@ RUINED = re.compile(r"\b(?:ruin\w*|broken|crumbl\w*|collapsed|fallen|tumbled)\b"
 ARCHES = ("opening", "openings", "arch", "arches", "archway")
 LAND = ("CITY", "FIELD", "FOREST", "HILLS", "BRUSH", "ROAD")
 WAYS = ("open", "opening", "drawn")
-NAMED = {word: side for side, words in pw.DIRECTION_WORDS.items() for word in words}
+NAMED = {word: side for side, words in side_words.DIRECTION_WORDS.items() for word in words}
 OPPOSITE = vocab.opposite(4)
 ORDER = vocab.directions(4)
 

@@ -77,6 +77,7 @@ class Kind(typing.NamedTuple):
     on_land: bool = False
     posts_each: int | None = None
     regions: list | None = None
+    landmark: bool = False
 
 
 NO_KIND = Kind()
@@ -324,12 +325,12 @@ def derive(catalogue, rid, book=None, tally=None):
         for source, pattern in rule["patterns"].items():
             if source == "contents":
                 for line in texts["contents"]:
-                    seen_line = pattern.search(line)
+                    seen_line = next(word_lists.said_present(pattern, line), None)
                     if seen_line is not None:
                         matches.append(("contents", line, directions_near(line, seen_line), placing(book, line, seen_line)))
                 continue
             text = texts[source]
-            found = pattern.search(text)
+            found = next(word_lists.said_present(pattern, text), None)
             if found is None:
                 continue
             if source == "name" and rule["landmark"] and book.relative.search(text[:found.start()]) is not None:
@@ -337,7 +338,7 @@ def derive(catalogue, rid, book=None, tally=None):
             where = {} if source == "name" else placing(book, text, found)
             matches.append((source, snippet(text, found), directions_near(text, found), where))
         if rule["damaged"] is not None and rule["named"].search(texts["name"]):
-            found = rule["damaged"].search(texts["description"])
+            found = next(word_lists.said_present(rule["damaged"], texts["description"]), None)
             if found is not None:
                 matches.append(("description", snippet(texts["description"], found), [], {}))
         if not matches:
@@ -442,16 +443,3 @@ def answer(catalogue, rid, book=None):
             if "DOOR" in exits[side].get("flags", []):
                 doors.append(side)
     return {"words": words, "tally": tally, "variant": derive_variant(catalogue, rid, book), "doors": doors, "open": open_sides}
-
-
-class Answers:
-    """{MMapper id: answer} made as it is asked, once for each room."""
-
-    def __init__(self, catalogue, book=None):
-        self.catalogue, self.book, self.made = catalogue, book or rules(), {}
-
-    def __getitem__(self, i):
-        rid = str(i)
-        if rid not in self.made:
-            self.made[rid] = answer(self.catalogue, rid, self.book)
-        return self.made[rid]

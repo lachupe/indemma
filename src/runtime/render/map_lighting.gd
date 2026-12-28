@@ -32,6 +32,7 @@ const SKIES: Dictionary = {
 }
 
 const MOUTH_SHARE: float = 0.35
+const WINDOW_SHARE: float = 0.6
 const NEAR_MOUTH_SHARE: float = 0.12
 const MOUTH_SUN_FILL: float = 0.6
 
@@ -79,6 +80,7 @@ const SHADOW_FARTHEST: float = 180.0
 
 var environment := Environment.new()
 var feature_warm := FeatureWarm.new()
+var house_detail_hand: Callable
 var _shown_words: Dictionary = {}
 var _told_later: Dictionary[String, bool] = {}
 var sun := DirectionalLight3D.new()
@@ -93,8 +95,22 @@ var mouth: float = 0.0
 var in_instance: bool = false
 const INSTANCE_HAZE: float = 0.0025
 var looking_out: bool = false
+var over_country: bool = false
 var outside_seen: bool = true
+enum Daylight { NONE, WINDOW, FULL }
+var window_seen: Callable
+var day_lit: bool = false
+var door_open: Callable = Callable()
+var closed_behind: Callable = Callable()
+var way_out: bool = false
+const AROUND_CELLS: float = 3.0
+const BEYOND_GROUND: float = 0.7
+var covered: Array[AABB] = []
+var level_out: bool = false
+var _ways_out: Array[Dictionary] = []
+var room: String = ""
 var _outside_share: float = 1.0
+var _outside_seen_shut: bool = true
 const LOOKOUT_FOG_BEGIN: float = 30.0
 const LOOKOUT_FOG_DEPTH: float = 170.0
 const INSTANCE_FOG_BEGIN: float = 2.5
@@ -120,6 +136,7 @@ var _weather_goal: Dictionary = {}
 var _weather_rate: float = WALKED_RESPONSE
 var _asked_at: float = -1.0
 var _stepped_at: float = -100.0
+var _standing: Array = []
 var _time: float = 0.0
 var _last_delta: float = 0.0
 var dome := SkyDome.new()
@@ -144,9 +161,23 @@ var _outside_open: float = 1.0
 
 func _init() -> void:
 	HeldNodes.own(self)
+	_skies_probe.resize(12)
+	_state_probe.resize(18)
+
+func _enter_tree() -> void:
+	RenderingServer.frame_pre_draw.connect(_fit_glow)
+
+func _exit_tree() -> void:
+	RenderingServer.frame_pre_draw.disconnect(_fit_glow)
+
+func _fit_glow() -> void:
+	var viewport: Viewport = get_viewport()
+	var drawn := Vector2i(viewport.get_texture().get_size() * viewport.scaling_3d_scale)
+	GraphicsSettings.fit_glow(environment, drawn)
 
 func _ready() -> void:
 	RenderingServer.global_shader_parameter_set("linear_output", 0.0 if RenderPath.srgb_output() else 1.0)
+	set_house_detail(GraphicsSettings.live_house_detail())
 	var world := WorldEnvironment.new()
 	world.name = "WorldEnvironment"
 	dome.attach(environment)
@@ -194,6 +225,7 @@ func _ready() -> void:
 	lantern_spot.spot_range = LANTERN_RANGE
 	lantern_spot.spot_angle = 70.0
 	lantern_spot.rotation_degrees = Vector3(-90, 0, 0)
+	lantern_spot.visible = RenderPath.method() == "gl_compatibility"
 	add_child(lantern_spot)
 	environment.fog_enabled = true
 	environment.fog_mode = Environment.FOG_MODE_EXPONENTIAL
@@ -203,8 +235,21 @@ func _ready() -> void:
 
 const _WAYS: Array[String] = ["north", "east", "south", "west", "up", "down"]
 
+var shadows_compile_in_frame: bool = RenderPath.method() == "gl_compatibility"
+var _sun_shadows_wanted: bool = false
+var sun_shadows_drawn: Dictionary[bool, bool] = {}
+
 func set_sun_shadows(on: bool) -> void:
-	sun.shadow_enabled = on
+	_sun_shadows_wanted = on
+	sun_shadows_drawn[sun.shadow_enabled] = true
+	if shadows_compile_in_frame and is_inside_tree() and not sun_shadows_drawn.has(on):
+		await get_tree().process_frame
+		said.emit("Compiling shaders for the sun's shadows; the picture stands still until they are ready.")
+		await get_tree().process_frame
+		await get_tree().process_frame
+	sun.shadow_enabled = _sun_shadows_wanted
+	if KitLoad.playing():
+		KitLoad.shadow_meshes().set_enabled(_sun_shadows_wanted)
 
 func set_sun_cascades(count: int) -> void:
 	lay_cascades(sun, count)
@@ -212,6 +257,12 @@ func set_sun_cascades(count: int) -> void:
 static func lay_cascades(light: DirectionalLight3D, count: int) -> void:
 	light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS \
 		if GraphicsSettings.cascades_count(count) == 2 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+
+func set_house_detail(word: String) -> void:
+	var level: int = GraphicsSettings.HOUSE_DETAIL_LEVELS[word]
+	RenderingServer.global_shader_parameter_set(&"house_detail", level)
+	if house_detail_hand.is_valid():
+		house_detail_hand.call(&"house_detail", level)
 
 func refresh_lighting() -> void:
 	var waiting: PackedStringArray = hold_choices()
@@ -345,6 +396,13 @@ func on_weather_event(event: Dictionary) -> void:
 
 func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool = false) -> void:
 	stepped()
+	_stand(catalogue, overlay, id, jump)
+
+func _stand(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool) -> void:
+	_standing = [catalogue, overlay, id]
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	if policy != null and not policy.secrets_changed.is_connected(_on_secrets):
+		policy.secrets_changed.connect(_on_secrets)
 	var wanted: String = BuildingIndex.sky_over(catalogue, id)
 	var was_inside: bool = in_instance
 	in_instance = catalogue.layout != null and catalogue.room_table.has(id) and catalogue.layout.frame_of(id) != MapLayout.WORLD
@@ -352,16 +410,31 @@ func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool 
 		keep_outside_light()
 	mouth = mouth_share(catalogue, id) if wanted == BakedRooms.UNDERGROUND else 0.0
 	looking_out = in_instance and overlay != null and overlay.resolve(catalogue, id).get("looks_out", null) is Dictionary
-	outside_seen = sees_outside(wanted, mouth, looking_out, catalogue, id)
-	over_void = in_instance and (StoreyRead.below_shown(catalogue.layout, catalogue.layout.frame_of(id))
-		or not ChimneyLevels.on_storey(catalogue, catalogue.layout.frame_of(id), catalogue.layout.storey_of(id)).is_empty())
+	over_country = in_instance and not MallornFrames.row_of(catalogue.layout.frame_of(id)).is_empty()
+	var daylight: Daylight = own_daylight(wanted, catalogue, overlay, id, window_seen)
+	day_lit = daylight != Daylight.NONE
+	room = id
+	over_void = in_instance and ChimneyLevels.drop_shown(catalogue, id)
 	void_floor = catalogue.layout.ground.stand_height(id) if over_void else 0.0
+	_ways_out.clear()
+	if wanted == BakedRooms.UNDERGROUND:
+		_ways_out.append_array(ways_outdoors(catalogue, id, closed_behind))
+	covered.clear()
+	if not _ways_out.is_empty():
+		covered.append_array(rooms_around(catalogue, id))
+	way_out = way_out_open()
+	level_out = not open_sides_of(_ways_out).is_empty()
+	_outside_seen_shut = sees_outside(wanted, mouth, looking_out, catalogue, id) or daylight == Daylight.FULL
+	outside_seen = level_out or _outside_seen_shut
 	gloom = gloom_of(catalogue, overlay, id) if wanted == BakedRooms.OPEN else 0.0
 	outside_gloom = gloom if wanted == BakedRooms.OPEN else gloom_beyond(wanted, catalogue, overlay, id)
 	if jump:
 		snap(wanted)
 		return
 	sky = wanted
+
+func _on_secrets(_id: String, _direction: String) -> void:
+	_stand(_standing[0], _standing[1], str(_standing[2]), false)
 
 func light_outside() -> Dictionary:
 	return DarkWood.under_trees(outdoor(), outside_gloom, first_person)
@@ -370,26 +443,101 @@ func keep_outside_light() -> void:
 	_outside_sun = lerpf(_outside_sun, float(light_outside()["sun"]), _outside_share)
 	_outside_open = lerpf(_outside_open, 1.0, _outside_share)
 
+static func ways_on(catalogue: MapCatalogue, id: String) -> Array[String]:
+	var out: Array[String] = []
+	for direction: String in _WAYS:
+		for other: String in catalogue.known_targets(id, direction):
+			if other != id and catalogue.room_table.has(other):
+				out.append(other)
+	return out
+
 static func mouth_share(catalogue: MapCatalogue, id: String) -> float:
 	var own: int = open_mouths(catalogue, id)
 	if own > 0:
 		return minf(MOUTH_SHARE + (own - 1) * 0.1, 0.6)
-	for direction: String in _WAYS:
-		for other: String in catalogue.room_table.leads(id, direction):
-			if catalogue.room_table.has(other) and other != id and open_mouths(catalogue, other) > 0:
-				return NEAR_MOUTH_SHARE
+	for other: String in ways_on(catalogue, id):
+		if open_mouths(catalogue, other) > 0:
+			return NEAR_MOUTH_SHARE
 	return 0.0
+
+static func rooms_around(catalogue: MapCatalogue, id: String) -> Array[AABB]:
+	var found: Array[AABB] = []
+	var layout: MapLayout = catalogue.layout
+	var frame: StringName = layout.frame_of(id)
+	var index: Dictionary = layout.index_of(frame)
+	var here: Vector3 = RectIndex.room_transform(layout, id, frame).origin
+	var seen: Dictionary[String, bool] = {id: true}
+	for storey: int in range(layout.storey_of(id) - 1, layout.storey_of(id) + 2):
+		for cell: Vector3i in RectIndex.rect_cells(layout.rect_of(id).grow(AROUND_CELLS), storey):
+			for other: String in index.get(cell, []):
+				if seen.has(other) or not catalogue.drawn(other) or BakedRooms.look_sky(catalogue, other) == BakedRooms.OPEN:
+					continue
+				seen[other] = true
+				var place: Transform3D = RectIndex.room_transform(layout, other, frame)
+				place.origin -= here
+				found.append(place * AABB(Vector3(-0.5, 0.0, -0.5) * Grid.SIZE, Vector3(1.0, 0.0, 1.0) * Grid.SIZE))
+	return found
+
+static func ways_outdoors(catalogue: MapCatalogue, id: String, behind: Callable) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	if catalogue == null or not catalogue.room_table.has(id) or OutdoorWays.sky_would_show_behind(catalogue, id, behind):
+		return found
+	for direction: String in _WAYS:
+		if not OutdoorWays.leads_outdoors(catalogue, id, direction):
+			continue
+		var back: String = BakedRooms.opposite(direction)
+		var door: bool = ExitRule.map_door(TypedRead.dict(catalogue.exits_of(id), direction))
+		for far: String in catalogue.known_targets(id, direction):
+			door = door or (id in catalogue.known_targets(far, back) and ExitRule.map_door(TypedRead.dict(catalogue.exits_of(far), back)))
+		found.append({"direction": direction, "door": door, "beside": OutdoorWays.shows_land_beside(catalogue, id, direction)})
+	return found
+
+func way_out_open() -> bool:
+	return _ways_out.any(way_shows)
+
+func open_sides() -> PackedInt32Array:
+	return open_sides_of(_ways_out) if sky == BakedRooms.UNDERGROUND else PackedInt32Array()
+
+func open_sides_of(ways: Array[Dictionary]) -> PackedInt32Array:
+	var sides := PackedInt32Array()
+	for way: Dictionary in ways:
+		var side: int = Grid.SIDES.find(str(way["direction"]))
+		if side >= 0 and way_shows(way):
+			sides.append(side)
+	return sides
+
+func way_shows(way: Dictionary) -> bool:
+	return not bool(way["door"]) or (door_open.is_valid() and bool(door_open.call(room, str(way["direction"]))))
+
+func follow_ways_out() -> void:
+	if _ways_out.is_empty():
+		return
+	way_out = way_out_open()
+	level_out = not open_sides_of(_ways_out).is_empty()
+	outside_seen = level_out or _outside_seen_shut
 
 static func sees_outside(wanted: String, share: float, looks_out: bool, catalogue: MapCatalogue, id: String) -> bool:
 	if wanted == BakedRooms.OPEN or share > 0.0 or looks_out:
 		return true
 	if wanted != BakedRooms.ROOFED or catalogue == null or not catalogue.room_table.has(id):
 		return false
-	for direction: String in _WAYS:
-		for other: String in catalogue.room_table.leads(id, direction):
-			if other != id and catalogue.room_table.has(other) and BakedRooms.look_sky(catalogue, other) == BakedRooms.OPEN:
-				return true
+	for other: String in ways_on(catalogue, id):
+		if BakedRooms.look_sky(catalogue, other) == BakedRooms.OPEN:
+			return true
 	return false
+
+static func own_daylight(wanted: String, catalogue: MapCatalogue, overlay: MapOverlay, id: String, windows: Callable) -> Daylight:
+	if wanted != BakedRooms.ROOFED or catalogue == null or overlay == null or not catalogue.room_table.has(id):
+		return Daylight.NONE
+	if catalogue.field(id, "light", "") == "DARK":
+		return Daylight.NONE
+	var told: Variant = overlay.resolve(catalogue, id).get("daylight", null)
+	if told is bool:
+		return Daylight.FULL if told else Daylight.NONE
+	var roof: String = BakedRooms.roof_state(catalogue, id)
+	if not roof.is_empty() and roof != BakedRooms.WHOLE:
+		return Daylight.FULL
+	return Daylight.WINDOW if windows.is_valid() and bool(windows.call(catalogue, overlay, id)) else Daylight.NONE
 
 static func open_mouths(catalogue: MapCatalogue, id: String) -> int:
 	if not BakedRooms.flag(catalogue, id, "cave"):
@@ -406,6 +554,7 @@ func stepped() -> void:
 
 func snap(wanted: String) -> void:
 	sky = wanted
+	follow_ways_out()
 	_under = 0.0 if sky == BakedRooms.OPEN else 1.0
 	var open_now: Dictionary = outdoor()
 	_mume_daylight = day_share(outdoor(0.0))
@@ -465,6 +614,16 @@ func target(name: String, open_now: Dictionary) -> Dictionary:
 				lit = lit.duplicate()
 				for key: String in ["background", "zenith", "horizon", "fog_color"]:
 					lit[key] = CaveLight.VOID
+			if way_out and not looking_out:
+				lit = lit.duplicate()
+				for key: String in ["background", "zenith", "horizon"]:
+					lit[key] = open_now[key]
+				lit["exposure"] = open_now["exposure"]
+				if level_out:
+					lit["background"] = (open_now["background"] as Color).lerp(open_now["horizon"], BEYOND_GROUND)
+					lit["fog_color"] = open_now["horizon"]
+					lit["tint"] = open_now["tint"]
+					lit["mist"] = open_now["mist"]
 			return lit
 		BakedRooms.ROOFED:
 			var roof: Dictionary = (SKIES[BakedRooms.ROOFED] as Dictionary).duplicate()
@@ -473,6 +632,10 @@ func target(name: String, open_now: Dictionary) -> Dictionary:
 			roof["ambient"] = float(roof["ambient"]) * lerpf(0.8, 1.0, outside)
 			roof["sun_color"] = open_now["sun_color"]
 			roof["tint"] = open_now["tint"]
+			if day_lit and in_instance:
+				var through: float = WINDOW_SHARE * float(hours["daylight"])
+				roof["ambient"] = lerpf(float(roof["ambient"]), maxf(float(open_now["ambient"]), float(roof["ambient"])), through)
+				roof["ambient_color"] = (roof["ambient_color"] as Color).lerp(open_now["ambient_color"] as Color, through)
 			if outside_seen:
 				for key: String in ["background", "zenith", "horizon"]:
 					roof[key] = open_now[key]
@@ -495,10 +658,9 @@ static func gloom_beyond(wanted: String, catalogue: MapCatalogue, overlay: MapOv
 	if wanted != BakedRooms.ROOFED or catalogue == null or overlay == null or not catalogue.room_table.has(id):
 		return 0.0
 	var beyond: float = 0.0
-	for direction: String in _WAYS:
-		for other: String in catalogue.room_table.leads(id, direction):
-			if other != id and catalogue.room_table.has(other) and BakedRooms.look_sky(catalogue, other) == BakedRooms.OPEN:
-				beyond = maxf(beyond, gloom_of(catalogue, overlay, other))
+	for other: String in ways_on(catalogue, id):
+		if BakedRooms.look_sky(catalogue, other) == BakedRooms.OPEN:
+			beyond = maxf(beyond, gloom_of(catalogue, overlay, other))
 	return beyond
 
 static func through_mouth(open_now: Dictionary, share: float) -> Dictionary:
@@ -519,11 +681,17 @@ static func through_mouth(open_now: Dictionary, share: float) -> Dictionary:
 	lit["mist"] = lerpf(float(rock["mist"]), float(open_now["mist"]), share)
 	return lit
 
+func land_beside_shows() -> bool:
+	return _ways_out.any(func(way: Dictionary) -> bool: return bool(way["beside"]) and way_shows(way))
+
+func sunlit_beside() -> bool:
+	return sky == BakedRooms.UNDERGROUND and (mouth > 0.0 or land_beside_shows())
+
 func open_sun_outside() -> bool:
-	return sky == BakedRooms.OPEN or (sky == BakedRooms.UNDERGROUND and mouth > 0.0)
+	return sky == BakedRooms.OPEN or sunlit_beside()
 
 func outside_sun(open_now: Dictionary, wanted: Dictionary) -> float:
-	if sky == BakedRooms.UNDERGROUND and mouth > 0.0:
+	if sunlit_beside():
 		return float(open_now["sun"])
 	return float(wanted["sun"])
 
@@ -545,28 +713,39 @@ func advance(delta: float) -> void:
 	follow_hours(delta)
 	follow_weather(delta)
 	follow_flash(delta)
+	follow_ways_out()
 	var skies: Array = _skies()
 	var open_now: Dictionary = skies[0]
 	var wanted: Dictionary = skies[1]
 	var weight: float = clampf(1.0 - exp(-RESPONSE * delta), 0.0, 1.0)
 	follow_daylight(open_now)
-	_under = lerpf(_under, 0.0 if sky == BakedRooms.OPEN else 1.0, weight)
-	_outside_sun = lerpf(_outside_sun, outside_sun(open_now, wanted), weight)
-	_outside_open = lerpf(_outside_open, 1.0 if open_sun_outside() else 0.0, weight)
-	_outside_share = lerpf(_outside_share, 1.0 if outside_seen else 0.0, weight)
+	_under = eased(_under, 0.0 if sky == BakedRooms.OPEN else 1.0, weight)
+	_outside_sun = eased(_outside_sun, outside_sun(open_now, wanted), weight)
+	_outside_open = eased(_outside_open, 1.0 if open_sun_outside() else 0.0, weight)
+	_outside_share = eased(_outside_share, 1.0 if outside_seen else 0.0, weight)
+	if current != wanted:
+		ease_current(wanted, weight)
+	follow_light_direction(delta)
+	_lamp_weight = clampf(1.0 - exp(-LAMP_RESPONSE * delta), 0.0, 1.0)
+	if _warm_view != null or _time - _applied_at >= REFRESH or (unlike_applied() and _moved()):
+		apply()
+	else:
+		keep_steady()
+
+static func eased(from: float, to: float, weight: float) -> float:
+	var next: float = lerpf(from, to, weight)
+	return to if absf(next - to) <= SETTLED else next
+
+func ease_current(wanted: Dictionary, weight: float) -> void:
 	for key: String in wanted:
 		if not current.has(key):
 			current[key] = wanted[key]
 		elif current[key] is Color:
-			current[key] = (current[key] as Color).lerp(wanted[key] as Color, weight)
+			var goal: Color = wanted[key]
+			var next: Color = (current[key] as Color).lerp(goal, weight)
+			current[key] = goal if next.is_equal_approx(goal) else next
 		else:
-			current[key] = lerpf(float(current[key]), float(wanted[key]), weight)
-	follow_light_direction(delta)
-	_lamp_weight = clampf(1.0 - exp(-LAMP_RESPONSE * delta), 0.0, 1.0)
-	if _warm_view != null or _time - _applied_at >= REFRESH or _moved():
-		apply()
-	else:
-		keep_steady()
+			current[key] = eased(float(current[key]), float(wanted[key]), weight)
 
 const STEADY: float = 0.001
 const STEADY_FLOOR: float = 0.0001
@@ -577,7 +756,10 @@ var _applied_state := PackedFloat64Array()
 var _applied_sky: String = ""
 var _applied_instance: bool = false
 var _applied_looking_out: bool = false
+var _applied_over_country: bool = false
 var _applied_over_void: bool = false
+var _applied_way_out: bool = false
+var _applied_level_out: bool = false
 var _applied_burst: float = 0.0
 var _lamps_bearer := Vector3(INF, INF, INF)
 var _lamps_under: float = -1.0
@@ -587,29 +769,85 @@ var _lamps_moving: bool = true
 var _lamps_seen: int = -1
 var _lamp_serial_seen: int = -1
 static var lamp_serial: int = 0
-var _skies_key: Array = []
+const SETTLED: float = 0.00001
+const SPENT: float = 0.0001
+var skies_made: int = 0
+var states_made: int = 0
 var _skies_made: Array = []
+var _skies_sky: String = ""
+var _skies_probe := PackedFloat64Array()
+var _skies_seen := PackedFloat64Array()
+var _skies_hours: Dictionary = {}
+var _skies_mix: Dictionary = {}
+var _state_probe := PackedFloat64Array()
+var _applied_inputs := PackedFloat64Array()
+var _applied_hours: Dictionary = {}
+var _applied_mix: Dictionary = {}
+var _applied_current: Dictionary = {}
+var _wanted_weather: Dictionary = {}
+var _sky_state: Dictionary = {}
 
 static func lamp_built() -> void:
 	lamp_serial += 1
 
 func _skies() -> Array:
-	var key: Array = [informed(), hours["daylight"], hours["twilight"], hours["warmth"], hours["moon"], mix["cloud"], mix["rain"],
-		mix["snow"], mix["storm"], mix["blizzard"], mix["fog"], mix["darkness"], lantern_need(), sky, gloom, first_person,
-		in_instance, looking_out, outside_seen, mouth, over_void]
-	if key != _skies_key or _skies_made.is_empty():
+	_skies_probe[0] = 1.0 if informed() else 0.0
+	_skies_probe[1] = lantern_need()
+	_skies_probe[2] = gloom
+	_skies_probe[3] = 1.0 if first_person else 0.0
+	_skies_probe[4] = 1.0 if in_instance else 0.0
+	_skies_probe[5] = 1.0 if looking_out else 0.0
+	_skies_probe[6] = 1.0 if outside_seen else 0.0
+	_skies_probe[7] = mouth
+	_skies_probe[8] = 1.0 if over_void else 0.0
+	_skies_probe[9] = 1.0 if way_out else 0.0
+	_skies_probe[10] = 1.0 if level_out else 0.0
+	_skies_probe[11] = 1.0 if day_lit else 0.0
+	if _skies_made.is_empty() or sky != _skies_sky or _skies_probe != _skies_seen or hours != _skies_hours or mix != _skies_mix:
+		_skies_sky = sky
+		_skies_seen = _skies_probe.duplicate()
+		_skies_hours = hours.duplicate()
+		_skies_mix = mix.duplicate()
+		skies_made += 1
 		var open_now: Dictionary = outdoor()
-		_skies_key = key
 		_skies_made = [open_now, target(sky, open_now)]
 		_mume_daylight = day_share(outdoor(0.0))
 	return _skies_made
 
-func _state() -> PackedFloat64Array:
-	var eye: float = 0.0
+func state_eye() -> float:
 	if in_instance or float(current.get("mist", 0.0)) > 0.01 or float(current.get("murk", 0.0)) > 0.002:
-		eye = eye_distance
-	elif float(current.get("fog", 0.0)) > 0.0005:
-		eye = snappedf(maxf(eye_distance, FOG_EYE), 1.0)
+		return eye_distance
+	if float(current.get("fog", 0.0)) > 0.0005:
+		return snappedf(maxf(eye_distance, FOG_EYE), 1.0)
+	return 0.0
+
+func probe_state() -> void:
+	_state_probe[0] = state_eye()
+	_state_probe[1] = flash
+	_state_probe[2] = _outside_sun
+	_state_probe[3] = _outside_share
+	_state_probe[4] = _sun_aim.x
+	_state_probe[5] = _sun_aim.y
+	_state_probe[6] = _sun_aim.z
+	_state_probe[7] = default_vector.x
+	_state_probe[8] = default_vector.y
+	_state_probe[9] = default_vector.z
+	_state_probe[10] = RenderPath.sun_gain()
+	_state_probe[11] = 1.0 if atmosphere_enhanced else 0.0
+	_state_probe[12] = 1.0 if land_natural else 0.0
+	_state_probe[13] = 1.0 if in_instance else 0.0
+	_state_probe[14] = 1.0 if looking_out else 0.0
+	_state_probe[15] = 1.0 if over_void else 0.0
+	_state_probe[16] = 1.0 if way_out else 0.0
+	_state_probe[17] = 1.0 if level_out else 0.0
+
+func unlike_applied() -> bool:
+	probe_state()
+	return sky != _applied_sky or _state_probe != _applied_inputs or hours != _applied_hours or mix != _applied_mix or current != _applied_current
+
+func _state() -> PackedFloat64Array:
+	states_made += 1
+	var eye: float = state_eye()
 	var out := PackedFloat64Array([eye, flash, _outside_sun, _outside_share, _sun_aim.x, _sun_aim.y, _sun_aim.z,
 		default_vector.x, default_vector.y, default_vector.z, RenderPath.sun_gain(), hours["daylight"], hours["twilight"], hours["warmth"],
 		hours["moon"], mix["cloud"], mix["rain"], mix["snow"], mix["storm"], mix["blizzard"], mix["fog"], mix["darkness"],
@@ -624,7 +862,8 @@ func _state() -> PackedFloat64Array:
 	return out
 
 func _moved() -> bool:
-	if sky != _applied_sky or in_instance != _applied_instance or looking_out != _applied_looking_out or over_void != _applied_over_void:
+	if sky != _applied_sky or in_instance != _applied_instance or looking_out != _applied_looking_out or over_country != _applied_over_country or over_void != _applied_over_void \
+			or way_out != _applied_way_out or level_out != _applied_level_out:
 		return true
 	var now: PackedFloat64Array = _state()
 	if now.size() != _applied_state.size():
@@ -642,7 +881,15 @@ func _remember_applied() -> void:
 	_applied_sky = sky
 	_applied_instance = in_instance
 	_applied_looking_out = looking_out
+	_applied_over_country = over_country
 	_applied_over_void = over_void
+	_applied_way_out = way_out
+	_applied_level_out = level_out
+	probe_state()
+	_applied_inputs = _state_probe.duplicate()
+	_applied_hours = hours.duplicate()
+	_applied_mix = mix.duplicate()
+	_applied_current = current.duplicate()
 
 func keep_steady() -> void:
 	apply_sky(_applied_burst)
@@ -663,7 +910,7 @@ func process_frame_work(delta: float) -> void:
 	warm_step(delta)
 
 const WARM_AT := Vector3(0.0, -3000.0, 0.0)
-const WARM_FIRST: Array[String] = ["terrain_land.gdshader", "terrain_water.gdshader", "terrain_bottom.gdshader",
+const WARM_FIRST: Array[String] = ["terrain_floor.gdshader", "terrain_floor_cut.gdshader",
 	"palette.gdshader", "palette_fade.gdshader", "palette_both.gdshader", "palette_canopy.gdshader", "water_surface.gdshader", "water_surface_ssr.gdshader",
 	"water_reach.gdshader", "water_reach_ssr.gdshader"]
 static var _warmed: bool = false
@@ -808,18 +1055,17 @@ func warm_piece(next: Array) -> void:
 	_warm_view.add_child(many)
 
 func follow_hours(delta: float) -> void:
-	var wanted: Dictionary = {"daylight": 1.0, "twilight": 0.0, "warmth": 0.0, "moon": 0.0}
-	if clock != null and clock.known():
-		wanted["daylight"] = clock.daylight()
-		wanted["twilight"] = clock.twilight()
-		wanted["warmth"] = clock.warmth()
-		wanted["moon"] = clock.moon_glow()
+	var known: bool = clock != null and clock.known()
 	var weight: float = clampf(1.0 - exp(-TIME_RESPONSE * delta), 0.0, 1.0)
-	for key: String in wanted:
-		hours[key] = lerpf(float(hours[key]), float(wanted[key]), weight)
+	hours["daylight"] = eased(float(hours["daylight"]), clock.daylight() if known else 1.0, weight)
+	hours["twilight"] = eased(float(hours["twilight"]), clock.twilight() if known else 0.0, weight)
+	hours["warmth"] = eased(float(hours["warmth"]), clock.warmth() if known else 0.0, weight)
+	hours["moon"] = eased(float(hours["moon"]), clock.moon_glow() if known else 0.0, weight)
 
 func weather_wanted() -> Dictionary:
-	var wanted: Dictionary = {"cloud": 0.0, "rain": 0.0, "snow": 0.0, "storm": 0.0, "blizzard": 0.0, "fog": 0.0, "darkness": 0.0}
+	var wanted: Dictionary = _wanted_weather
+	for key: String in mix:
+		wanted[key] = 0.0
 	if weather != null and weather.known:
 		var blizzard: bool = weather.blizzard()
 		wanted["cloud"] = weather.cloud_cover()
@@ -852,11 +1098,13 @@ func follow_weather(delta: float) -> void:
 	var weight: float = clampf(1.0 - exp(-_weather_rate * delta), 0.0, 1.0)
 	var foggy: float = clampf(1.0 - exp(-_weather_rate * FOG_SHARE * delta), 0.0, 1.0)
 	var slow: float = clampf(1.0 - exp(-DARKNESS_RESPONSE * delta), 0.0, 1.0)
+	if mix == _weather_goal:
+		return
 	for key: String in _weather_goal:
 		var rate: float = weight
 		if key == "darkness": rate = slow
 		elif key == "fog": rate = foggy
-		mix[key] = lerpf(float(mix[key]), float(_weather_goal[key]), rate)
+		mix[key] = eased(float(mix[key]), float(_weather_goal[key]), rate)
 
 static func differs(a: Dictionary, b: Dictionary) -> bool:
 	for key: String in a:
@@ -866,6 +1114,8 @@ static func differs(a: Dictionary, b: Dictionary) -> bool:
 
 func follow_flash(delta: float) -> void:
 	flash *= exp(-FLASH_DECAY * delta)
+	if flash < SPENT:
+		flash = 0.0
 	if _second_flash >= 0.0:
 		_second_flash -= delta
 		if _second_flash < 0.0:
@@ -1010,11 +1260,10 @@ func apply_lamps(weight: float) -> void:
 		if lamp == null or not lamp.is_inside_tree():
 			continue
 		var wanted: float = float(lamp.get_meta("energy", 0.0)) * (1.0 if bool(lamp.get_meta("whole_place", false)) else lamp_share(lamp.global_position))
-		if bool(lamp.get_meta("prop_lamp", false)):
-			if not prop_lights_on:
-				wanted = 0.0
-			elif bool(lamp.get_meta("night_only", false)):
-				wanted *= night
+		if bool(lamp.get_meta("prop_lamp", false)) and not prop_lights_on:
+			wanted = 0.0
+		elif bool(lamp.get_meta("night_only", false)):
+			wanted *= night
 		if bool(lamp.get_meta("daylight", false)):
 			wanted *= _daylight * outside
 			lamp.light_color = _daylight_color
@@ -1076,7 +1325,9 @@ func flat_light() -> Dictionary:
 	}
 
 func weather_presence() -> float:
-	if weather == null or not weather.known or not weather.exposed:
+	if weather == null or not weather.known:
+		return 0.0
+	if open_sides().is_empty() and (not weather.exposed or (way_out and not looking_out)):
 		return 0.0
 	return closeness() * float(current.get("exposure", 0.0))
 
@@ -1155,19 +1406,22 @@ func apply_water_sky() -> void:
 	RenderingServer.global_shader_parameter_set("water_sky", Vector3(sky.r, sky.g, sky.b))
 
 func apply_sky(burst: float) -> void:
-	var state: Dictionary = {
-		"shown": shown, "flash": burst,
-		"daylight": hours["daylight"], "warmth": hours["warmth"], "moon_light": hours["moon"],
-		"cloud": mix["cloud"], "storm": mix["storm"], "snow": mix["snow"], "darkness": mix["darkness"],
-	}
-	if clock != null and clock.known():
-		var fullness: float = clock.moon_fullness()
-		state["sun"] = SkyModel.true_sun_vector(clock.sun_arc_full(), clock.season)
-		state["moon"] = SkyModel.moon_sky_vector(clock.moon_arc(), clock.season, fullness)
-		state["moon_fullness"] = fullness
-		state["star_turn"] = clock.hour / 24.0 * TAU
-	else:
-		state["sun"] = default_vector
+	var state: Dictionary = _sky_state
+	var known: bool = clock != null and clock.known()
+	var fullness: float = clock.moon_fullness() if known else 0.0
+	state["shown"] = shown
+	state["flash"] = burst
+	state["daylight"] = hours["daylight"]
+	state["warmth"] = hours["warmth"]
+	state["moon_light"] = hours["moon"]
+	state["cloud"] = mix["cloud"]
+	state["storm"] = mix["storm"]
+	state["snow"] = mix["snow"]
+	state["darkness"] = mix["darkness"]
+	state["sun"] = SkyModel.true_sun_vector(clock.sun_arc_full(), clock.season) if known else default_vector
+	state["moon"] = SkyModel.moon_sky_vector(clock.moon_arc(), clock.season, fullness) if known else Vector3.DOWN
+	state["moon_fullness"] = fullness
+	state["star_turn"] = clock.hour / 24.0 * TAU if known else 0.0
 	dome.update(_last_delta, state)
 
 func apply_outside(shining: float, open_gain: float) -> void:
@@ -1190,6 +1444,14 @@ func apply_outside(shining: float, open_gain: float) -> void:
 		open_fill_light.light_color = open_now["ambient_color"]
 
 func apply_fog() -> void:
+	_lay_fog()
+	if _warm_view != null or environment.fog_density > 0.0 or environment.fog_height_density > 0.0:
+		return
+	environment.fog_mode = Environment.FOG_MODE_DEPTH
+	environment.fog_density = 0.0
+	environment.fog_aerial_perspective = ENHANCED_HAZE_AERIAL if atmosphere_enhanced else 0.0
+
+func _lay_fog() -> void:
 	var mist: float = float(shown.get("mist", 0.0))
 	environment.fog_light_color = shown["fog_color"]
 	environment.fog_sky_affect = 1.0
@@ -1210,9 +1472,14 @@ func apply_fog() -> void:
 		environment.fog_density = clampf(mist * lerpf(0.75, 0.97, dense), 0.0, 1.0)
 		return
 	var density: float = float(shown["fog"])
+	if over_country and sky == BakedRooms.OPEN:
+		environment.fog_density = 0.0
+		environment.fog_sky_affect = 0.0
+		return
 	if in_instance:
 		environment.fog_mode = Environment.FOG_MODE_DEPTH
-		var deep: bool = over_void and sky == BakedRooms.UNDERGROUND and not looking_out
+		var sky_shown: bool = looking_out or way_out
+		var deep: bool = over_void and sky == BakedRooms.UNDERGROUND and not looking_out and not level_out
 		if atmosphere_enhanced and sky == BakedRooms.OPEN and not deep:
 			environment.fog_light_color = shown["horizon"]
 			environment.fog_aerial_perspective = ENHANCED_HAZE_AERIAL
@@ -1228,7 +1495,7 @@ func apply_fog() -> void:
 		environment.fog_density = clampf(density / INSTANCE_HAZE, 0.0, 1.0) if density > 0.0005 else 0.0
 		environment.fog_height = void_floor - VOID_FOG_UNDER if deep else -1024.0
 		environment.fog_height_density = VOID_FOG_HEIGHT if deep else 0.0
-		environment.fog_sky_affect = 1.0 if sky == BakedRooms.UNDERGROUND and not looking_out else 0.0
+		environment.fog_sky_affect = 1.0 if sky == BakedRooms.UNDERGROUND and not sky_shown else 0.0
 		return
 	var murk: Vector3 = Vector3.ZERO if sky != BakedRooms.OPEN else DarkWood.murk(float(shown.get("murk", 0.0)), first_person, eye_distance)
 	if murk.z > 0.002:

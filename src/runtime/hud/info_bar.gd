@@ -4,14 +4,18 @@ extends PanelContainer
 
 signal description_toggled(shown: bool)
 signal autoresize_toggled(on: bool)
+signal room_props_toggled(on: bool)
 signal row_clicked(kind: StringName, key: Variant)
 signal row_pressed(kind: StringName, key: Variant, press: InputEventMouseButton)
 signal place_verb_pressed(role: String)
+signal track_requested
 signal details_requested
+signal place_card_requested
 signal mode_toggled(modern: bool)
 signal exit_clicked(direction: String, door_name: String, is_door: bool, is_open: bool, button_index: int)
 
 const NOTICE_SECONDS: float = 4.0
+const DEATHTRAP_SECONDS: float = 3.0
 const ID_GAP: float = 8.0
 const COPY_GAP: float = 4.0
 const LINE_GAP: int = 1
@@ -51,6 +55,7 @@ var settings_popup := PopupPanel.new()
 var modern_box := CheckBox.new()
 var show_id_box := CheckBox.new()
 var show_notices_box := CheckBox.new()
+var room_props_box := CheckBox.new()
 var show_room_id: bool = true
 var show_notices: bool = true
 const DETAILS_ICON: float = 16.0
@@ -76,6 +81,8 @@ const PLACE_MARK_PATHS: Dictionary = {
 const PLACE_MARK_TIPS: Dictionary = {"Instance": "In an instance", "Miniature": "In a miniature", "Legend home": "In a legend's home"}
 var controls := HBoxContainer.new()
 var place_verbs := HBoxContainer.new()
+var track_button := Button.new()
+var _can_track: bool = false
 var _place_roles: Array[String] = []
 var description := RichTextLabel.new()
 var people_list := RoomList.new()
@@ -100,6 +107,16 @@ var autoresize: bool = true
 var modern_mode: bool = false
 var classical_peek: bool = false
 var selection: Callable = Callable()
+var target: Callable = Callable()
+var _people: Array[Dictionary] = []
+var _things: Array[Dictionary] = []
+var _observed: bool = true
+var _seen: bool = true
+var _rows_modern: bool = false
+var _unfolded: Dictionary[int, bool] = {}
+var _unfolded_things: Dictionary[int, bool] = {}
+var _deadly_way: String = ""
+var _deadly_left: float = 0.0
 var _last_exits: Array[Dictionary] = []
 var _exit_meta_entries: Dictionary[String, Dictionary] = {}
 
@@ -180,7 +197,6 @@ func _init() -> void:
 	name_line.add_child(place_mark)
 	HudStyle.framed_button(art_thumb, "", HudStyle.TINY_SIZE)
 	art_thumb.name = "PlaceArtThumb"
-	art_thumb.tooltip_text = "View room artwork"
 	art_thumb.focus_mode = Control.FOCUS_NONE
 	art_thumb.custom_minimum_size = ART_THUMB_SIZE
 	art_thumb.visible = false
@@ -226,6 +242,7 @@ func _init() -> void:
 		list.visible = false
 		list.row_clicked.connect(func(kind: StringName, key: Variant) -> void: row_clicked.emit(kind, key))
 		list.row_pressed.connect(func(kind: StringName, key: Variant, press: InputEventMouseButton) -> void: row_pressed.emit(kind, key, press))
+		list.unfold_pressed.connect(unfold.bind(list))
 		column.add_child(list)
 		if list == people_list:
 			undrawn_label.name = "Undrawn"
@@ -278,6 +295,12 @@ func _init() -> void:
 	place_verbs.add_theme_constant_override("separation", 2)
 	place_verbs.visible = false
 	controls.add_child(place_verbs)
+	HudStyle.bare_button(track_button, "Look for tracks", HudStyle.TINY_SIZE)
+	track_button.name = "LookForTracks"
+	track_button.focus_mode = Control.FOCUS_NONE
+	track_button.visible = false
+	track_button.pressed.connect(func() -> void: track_requested.emit())
+	controls.add_child(track_button)
 	room_id_label.visible = false
 	copy_id.visible = false
 	column.add_child(controls)
@@ -324,6 +347,13 @@ func _build_details() -> void:
 	show_notices_box.button_pressed = show_notices
 	show_notices_box.toggled.connect(set_notices_shown)
 	HudStyle.keep_keys_away(show_notices_box)
+	room_props_box.text = "Room props info"
+	room_props_box.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	room_props_box.button_pressed = notes_lines.wanted
+	room_props_box.toggled.connect(func(on: bool) -> void:
+		set_room_props_shown(on)
+		room_props_toggled.emit(on))
+	HudStyle.keep_keys_away(room_props_box)
 	modern_box.text = "Modern room view"
 	modern_box.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	modern_box.button_pressed = modern_mode
@@ -364,17 +394,23 @@ func _build_art_preview() -> void:
 	col.add_child(art_preview_sub)
 	art_thumb.add_child(art_preview)
 
-func show_place_art(entry: Dictionary) -> void:
-	_place_art = entry.duplicate() if entry is Dictionary else {}
+func show_place_art(entry: Dictionary, book: PlaceBook = null) -> void:
+	var previous: String = TypedRead.text(_place_art, "image")
+	_place_art = entry.duplicate()
+	if _place_art.is_empty() or previous != TypedRead.text(_place_art, "image"):
+		_apply_art_texture(null)
 	if _place_art.is_empty():
-		_apply_art_texture(null, "")
 		return
-	var key_path: String = TypedRead.text(_place_art, "image")
-	place_art.load_texture(_place_art, func(tex: Texture2D) -> void:
-		if TypedRead.text(_place_art, "image") == key_path:
-			_apply_art_texture(tex, key_path))
+	var requested := _place_art
+	var ready_image := func(tex: Texture2D) -> void:
+		if is_same(_place_art, requested):
+			_apply_art_texture(tex)
+	if book != null:
+		book.load_image(TypedRead.text(requested, "slug"), ready_image)
+	else:
+		place_art.load_texture(requested, ready_image)
 
-func _apply_art_texture(tex: Texture2D, _key_path: String) -> void:
+func _apply_art_texture(tex: Texture2D) -> void:
 	if tex != null:
 		_place_art["texture"] = tex
 	art_thumb_tex.texture = tex
@@ -405,7 +441,9 @@ func hide_art_preview() -> void:
 	art_preview.visible = false
 
 func open_art() -> void:
-	if RoomDetailsWindow.texture_from(_place_art) != null:
+	if TypedRead.text(_place_art, "source") == "place":
+		place_card_requested.emit()
+	elif RoomDetailsWindow.texture_from(_place_art) != null:
 		details.open_art_lightbox(_place_art)
 	else:
 		open_details()
@@ -433,7 +471,7 @@ func _build_settings_popover() -> void:
 	var head := HudStyle.text("ROOM INFO", HudStyle.TINY_SIZE, &"title")
 	pop_col.add_child(head)
 	pop_col.add_child(HudStyle.rule())
-	for box: CheckBox in [toggle, autoresize_box, show_id_box, show_notices_box, modern_box]:
+	for box: CheckBox in [toggle, autoresize_box, show_id_box, show_notices_box, room_props_box, modern_box]:
 		pop_col.add_child(box)
 	add_child(settings_popup)
 
@@ -481,6 +519,11 @@ func _apply_room_view_mode() -> void:
 	modern_exits.visible = modern
 	if modern:
 		_rebuild_modern_exits()
+	if modern != _rows_modern:
+		_rows_modern = modern
+		people_list.set_marked(modern)
+		things_list.set_marked(modern)
+		_rebuild_rows()
 	_place_name_line()
 	update_minimum_size()
 
@@ -524,6 +567,28 @@ func _on_exit_meta_clicked(meta: Variant) -> void:
 	var dir: String = parts[1].to_lower()
 	var entry: Dictionary = _exit_meta_entries.get(dir, {"direction": dir, "door": parts[0] == "door", "open": false, "door_name": ""})
 	exit_clicked.emit(dir, str(entry.get("door_name", "")), bool(entry.get("door", false)), bool(entry.get("open", false)), MOUSE_BUTTON_LEFT)
+
+func set_room_props_shown(on: bool) -> void:
+	room_props_box.set_pressed_no_signal(on)
+	notes_lines.set_wanted(on)
+	update_minimum_size()
+
+func deadly(direction: String) -> bool:
+	for entry: Dictionary in _last_exits:
+		if TypedRead.text(entry, "direction").to_lower() == direction:
+			return "deathtrap" in TypedRead.strings(entry, "flags")
+	return false
+
+func confirm_way(direction: String) -> bool:
+	if not deadly(direction):
+		return true
+	if _deadly_left > 0.0 and _deadly_way == direction:
+		_deadly_left = 0.0
+		return true
+	_deadly_way = direction
+	_deadly_left = DEATHTRAP_SECONDS
+	show_notice("%s is a death trap. Click again to go." % direction.capitalize(), DEATHTRAP_SECONDS, true)
+	return false
 
 func set_autoresize(on: bool) -> void:
 	autoresize = on
@@ -655,12 +720,14 @@ func set_developer(on: bool) -> void:
 	developer = on
 	place_column.visible = on
 	exit_flags.visible = on and not exit_flags.text.is_empty()
-	notes_lines.refresh(on)
 	details.set_developer(on)
 	write_details()
 
 func show_room(room_name: String, text: String, map_id: String = "", server_id: String = "") -> void:
 	if room_name != title.text or map_id != _map_id:
+		_unfolded.clear()
+		_unfolded_things.clear()
+		_deadly_left = 0.0
 		people_list.scroll_to(0.0)
 		things_list.scroll_to(0.0)
 	title.text = room_name
@@ -833,29 +900,77 @@ func show_present(people: PackedStringArray, items: PackedStringArray, observed:
 	show_present_entries(mobs, objects, observed)
 
 func show_present_entries(people: Array[Dictionary], objects: Array[Dictionary], observed: bool = true, seen: bool = true) -> void:
+	_people = people
+	_things = objects
+	_observed = observed
+	_seen = seen
+	_rebuild_rows()
+	write_details()
+
+func unfold(members: Array, list: RoomList) -> void:
+	for key: int in members:
+		(_unfolded if list == people_list else _unfolded_things)[key] = true
+	_rebuild_rows()
+
+func hovered_person() -> int:
+	return TypedRead.int_val(people_list.key_at(people_list.hovered), -1) if is_modern_active() and people_list.is_visible_in_tree() else -1
+
+func _apart(unfolded: Dictionary[int, bool], keys: Array) -> Dictionary:
+	var apart: Dictionary = unfolded.duplicate()
+	for key: Variant in keys:
+		if key != null:
+			apart[key] = true
+	return apart
+
+func _rebuild_rows() -> void:
 	var folk: Array[Dictionary] = []
 	var things: Array[Dictionary] = []
 	var said: String = ""
-	if not observed:
+	if not _observed:
 		said = NOT_OBSERVED
-	else:
-		for mob: Dictionary in people:
-			if not person_name(mob).is_empty() and not ridden_by_another(mob):
-				folk.append(person_row(mob))
-		var first: Array[Dictionary] = []
-		var rest: Array[Dictionary] = []
-		for row: Dictionary in folk:
-			(first if bool(row.get("attacker", false)) else rest).append(row)
-		folk = first
-		folk.append_array(rest)
-		if not seen and folk.is_empty():
+	elif _rows_modern:
+		folk = RoomRows.people(_people, _apart(_unfolded, [people_list.picked, people_list.target]))
+		if not _seen and folk.is_empty():
 			said = TOO_DARK
 		else:
-			things = thing_rows(objects)
+			things = RoomRows.things(_things, _apart(_unfolded_things, [things_list.picked]))
+	else:
+		folk = _classic_people(_people)
+		if not _seen and folk.is_empty():
+			said = TOO_DARK
+		else:
+			things = thing_rows(_things)
+	var turned: Array[int] = _turned_on_you(folk) if _rows_modern else ([] as Array[int])
 	people_list.set_rows(folk, said)
 	things_list.set_rows(things)
+	for key: int in turned:
+		people_list.pulse(key)
 	_show_lists()
-	write_details()
+
+func _turned_on_you(fresh: Array[Dictionary]) -> Array[int]:
+	var calm: Dictionary[int, bool] = {}
+	for row: Dictionary in people_list.rows:
+		if not TypedRead.flag(row, "attacker"):
+			for key: int in TypedRead.arr(row, "members"):
+				calm[key] = true
+	var turned: Array[int] = []
+	for row: Dictionary in fresh:
+		if TypedRead.flag(row, "attacker") and calm.has(row["key"]):
+			turned.append(TypedRead.int_of(row, "key"))
+	return turned
+
+func _classic_people(people: Array[Dictionary]) -> Array[Dictionary]:
+	var folk: Array[Dictionary] = []
+	for mob: Dictionary in people:
+		if not person_name(mob).is_empty() and not ridden_by_another(mob):
+			folk.append(person_row(mob))
+	var first: Array[Dictionary] = []
+	var rest: Array[Dictionary] = []
+	for row: Dictionary in folk:
+		(first if bool(row.get("attacker", false)) else rest).append(row)
+	folk = first
+	folk.append_array(rest)
+	return folk
 
 func show_undrawn(count: int) -> void:
 	undrawn_label.text = "+%d more" % count if count > 0 else ""
@@ -874,9 +989,17 @@ func note_hit(actor: String) -> bool:
 			return people_list.pulse(row.get("key"))
 	return first != null and people_list.pulse(first)
 
+func set_can_track(on: bool) -> void:
+	_can_track = on
+	_sync_track_button()
+
+func _sync_track_button() -> void:
+	track_button.visible = _can_track and people_list.rows.is_empty() and people_list.message != NOT_OBSERVED
+
 func _show_lists() -> void:
 	things_list.visible = not things_list.rows.is_empty()
 	people_list.visible = not people_list.rows.is_empty() or not people_list.message.is_empty()
+	_sync_track_button()
 	for list: RoomList in [people_list, things_list]:
 		list.size_flags_stretch_ratio = maxf(list.natural_height(), list.line_height())
 	update_minimum_size()
@@ -895,12 +1018,12 @@ func rows_shown() -> Dictionary:
 	return {"people": [people_list.rows_in_sight() if people_list.visible else 0, people_list.rows.size()],
 		"things": [things_list.rows_in_sight() if things_list.visible else 0, things_list.rows.size()]}
 
-static func person_entry(chars: RoomChars, id: int, friends: FriendRules = null, group: GroupState = null, opponent: int = -2,
+static func person_entry(chars: RoomChars, id: int, target: String, friends: FriendRules = null, group: GroupState = null, opponent: int = -2,
 		role: String = "") -> Dictionary:
 	var mob: Dictionary = chars.occupants[id]
 	var entry: Dictionary = mob.duplicate()
 	entry["id"] = id
-	entry["target"] = chars.exact_for(id)
+	entry["target"] = target
 	entry["role"] = role
 	if friends != null:
 		entry["verdict"] = friends.verdict_of(chars, group, id, opponent)
@@ -910,6 +1033,7 @@ static func person_entry(chars: RoomChars, id: int, friends: FriendRules = null,
 	var foe: Variant = mob.get("fighting")
 	if (foe is int or foe is float) and chars.occupants.has(int(foe)):
 		entry["fighting_name"] = RoomChars.bare_name(chars.occupants[int(foe)])
+		entry["fighting_said"] = TypedRead.text(chars.occupants[int(foe)], "name")
 	var pairs: Dictionary[int, int] = chars.mount_pairs()
 	if pairs.has(id) and chars.occupants.has(pairs[id]):
 		entry["mount_name"] = RoomChars.bare_name(chars.occupants[pairs[id]])
@@ -931,8 +1055,7 @@ static func person_row(mob: Dictionary) -> Dictionary:
 		"attacker": attacker}
 
 static func person_sentence(mob: Dictionary) -> String:
-	var given: Variant = mob.get("desc")
-	return AnsiText.strip(str(given)).strip_edges() if given is String else ""
+	return RoomRows.live_sentence(mob)
 
 static func person_name(mob: Dictionary) -> String:
 	var bare: String = RoomChars.bare_name(mob)
@@ -1025,7 +1148,7 @@ static func thing_name(object: Dictionary) -> String:
 	var line: Variant = object.get("line")
 	return AnsiText.strip(str(line)).strip_edges().trim_suffix(".") if line is String else ""
 
-func show_exits(entries: Array[Dictionary], notes: Dictionary = {}, free_travel: bool = false) -> void:
+func show_exits(entries: Array[Dictionary], notes: Dictionary = {}) -> void:
 	_last_exits = entries.duplicate(true)
 	_exit_meta_entries.clear()
 	for entry: Dictionary in entries:
@@ -1036,7 +1159,7 @@ func show_exits(entries: Array[Dictionary], notes: Dictionary = {}, free_travel:
 	doors.visible = not doors.text.is_empty()
 	exit_flags.text = flag_line(entries)
 	exit_flags.visible = developer and not exit_flags.text.is_empty()
-	notes_lines.show(notes, free_travel, developer)
+	notes_lines.show(notes)
 	if is_modern_active():
 		_rebuild_modern_exits()
 	_apply_room_view_mode()
@@ -1114,8 +1237,8 @@ func exits_text() -> String:
 			shown.append(line.get_parsed_text())
 	return "\n".join(shown)
 
-func show_notice(text: String, seconds: float = NOTICE_SECONDS) -> void:
-	if not show_notices and not text.is_empty():
+func show_notice(text: String, seconds: float = NOTICE_SECONDS, always: bool = false) -> void:
+	if not show_notices and not always and not text.is_empty():
 		return
 	notice.text = text
 	notice.visible = not text.is_empty()
@@ -1137,7 +1260,13 @@ func process_frame_work(delta: float) -> void:
 		wrap_cover()
 	if selection.is_valid():
 		var picked: int = int(selection.call())
+		var aimed: int = TypedRead.int_val(target.call(), -1) if target.is_valid() else -1
+		var before: Array = [people_list.picked, people_list.target]
 		people_list.set_picked(picked if picked >= 0 else null)
+		people_list.set_target(aimed if aimed >= 0 else null)
+		if _rows_modern and before != [people_list.picked, people_list.target]:
+			_rebuild_rows()
+	_deadly_left = maxf(_deadly_left - delta, 0.0)
 	if _notice_left <= 0.0:
 		return
 	_notice_left -= delta

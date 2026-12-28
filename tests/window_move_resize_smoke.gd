@@ -115,6 +115,97 @@ func run() -> void:
 	check(not WindowFrame.kept(panel) and panel.get_global_rect().is_equal_approx(home),
 		"double-clicking the window puts it back at its own place and size")
 
+	var card: Rect2 = hud.room_panel_rect()
+	check(card.has_area(), "Room Info is shown")
+	grab = panel.global_position + Vector2(HudStyle.WINDOW_MARGIN + 20.0, HudStyle.WINDOW_MARGIN + 8.0)
+	await drag(grab, card.get_center())
+	check(WindowFrame.kept(panel) and panel.global_position.x < home.position.x and not panel.get_global_rect().intersects(card),
+		"a window dragged at Room Info stops beside it: %s, Room Info %s" % [panel.get_global_rect(), card])
+	check(WindowFrame.rect_of(panel).is_equal_approx(panel.get_global_rect()),
+		"the place kept is the place shown: %s, shown %s" % [WindowFrame.rect_of(panel), panel.get_global_rect()])
+	var stood: Vector2 = panel.global_position
+	at = WindowFrame.grips_of(panel)[0].get_global_rect().get_center()
+	await drag(at, Vector2(hud.screen.x + 120.0, at.y))
+	check(panel.global_position.is_equal_approx(stood) and panel.get_global_rect().end.x <= hud.screen.x + 0.5
+		and WindowFrame.rect_of(panel).is_equal_approx(panel.get_global_rect()),
+		"a resize past the screen stops at its edge, keeps the corner and is kept as shown: %s, kept %s" % [panel.get_global_rect(), WindowFrame.rect_of(panel)])
+
+	WindowFrame.forget(panel)
+	await settle()
+	for screen: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(3840, 1080)]:
+		await beside_the_column(hud, panel, screen)
+
 	hud.queue_free()
 	await settle()
 	end_test(1 if failed else 0)
+
+func head_of(panel: Control) -> Vector2:
+	return panel.global_position + Vector2(HudStyle.WINDOW_MARGIN + 20.0, HudStyle.WINDOW_MARGIN + 8.0)
+
+func beside_the_column(hud: Hud, panel: Control, screen: Vector2i) -> void:
+	root.size = screen
+	hud.set_toolbox_shown(true)
+	await settle()
+	var column: Rect2 = hud.toolbox.get_global_rect()
+	check(hud.toolbox.is_visible_in_tree() and column.has_area(), "%s: the toolbox column is shown" % screen)
+	await drag(head_of(panel), Vector2(hud.screen.x - 2.0, head_of(panel).y))
+	check(WindowFrame.kept(panel) and clear_of_column(panel, column), "%s: a window dragged at the right edge stops beside the column: %s, column %s" % [screen, panel.get_global_rect(), column])
+	var at: Vector2 = WindowFrame.grips_of(panel)[0].get_global_rect().get_center()
+	await drag(at, Vector2(hud.screen.x - 2.0, at.y))
+	check(clear_of_column(panel, column), "%s: and is not resized over it: %s" % [screen, panel.get_global_rect()])
+	check(WindowPlace.window_rect(hud.window_area(), panel.size).end.x <= WindowFrame.bounds_of(panel).end.x,
+		"%s: a window's own place is inside the room a moved one has" % screen)
+	var cards: GroupFrames = hud.group
+	var block: Rect2 = Rect2(Vector2.ZERO, cards.size).merge(cards.group_button.get_rect())
+	check(cards.inside(hud.screen).x + block.end.x <= column.position.x, "%s: the group cards' block stops beside it too" % screen)
+
+	hud.set_toolbox_shown(false)
+	await settle()
+	await drag(head_of(panel), Vector2(hud.screen.x - 2.0, head_of(panel).y))
+	check(absf(panel.get_global_rect().end.x - hud.screen.x) < 2.0, "%s: with the column hidden it reaches the edge: %s" % [screen, panel.get_global_rect()])
+	var edge: Rect2 = panel.get_global_rect()
+	hud.set_toolbox_shown(true)
+	await settle()
+	check(clear_of_column(panel, column), "%s: the column shown again moves it clear: %s" % [screen, panel.get_global_rect()])
+	hud.set_toolbox_shown(false)
+	await settle()
+	check(panel.get_global_rect().is_equal_approx(edge), "%s: and hidden again gives it its place back: %s" % [screen, panel.get_global_rect()])
+
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(hud.settings()))
+	saved["toolbox"] = true
+	hud.window_rects = {}
+	hud.restore_settings(saved)
+	await settle()
+	check(WindowFrame.kept(panel) and clear_of_column(panel, column), "%s: a place kept under the column comes back clear of it: %s" % [screen, panel.get_global_rect()])
+
+	var details: RoomDetailsWindow = hud.info.details
+	hud.info.open_details()
+	await settle()
+	check(details.is_visible_in_tree() and clear_of_column(details, column), "%s: Room Details opens clear of the column: %s" % [screen, details.get_global_rect()])
+	hud.set_toolbox_shown(false)
+	WindowFrame.keep(details, Rect2(Vector2(hud.screen.x - details.size.x, details.global_position.y), details.size))
+	hud.set_toolbox_shown(true)
+	await settle()
+	check(clear_of_column(details, column), "%s: a moved Room Details is moved clear when the column shows: %s" % [screen, details.get_global_rect()])
+	details.dismiss()
+	WindowFrame.forget(details)
+	WindowFrame.forget(panel)
+	await settle()
+
+func clear_of_column(panel: Control, column: Rect2) -> bool:
+	var taken: Rect2 = panel.get_global_rect()
+	for grip: DockGrip in WindowFrame.grips_of(panel):
+		taken = taken.merge(grip.get_global_rect())
+	return taken.end.x <= column.position.x
+
+func key(code: Key) -> void:
+	var down := InputEventKey.new()
+	down.keycode = code
+	down.physical_keycode = code
+	down.pressed = true
+	Input.parse_input_event(down)
+	await settle(2)
+	var up: InputEventKey = down.duplicate()
+	up.pressed = false
+	Input.parse_input_event(up)
+	await settle(1)

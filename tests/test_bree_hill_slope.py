@@ -22,7 +22,7 @@ class BreeHillSlopeRulesTest(unittest.TestCase):
         frames = {room: "space:hill" for room in entries if room != "world"}
         layout = laid_out(frames, {"space:hill": {"display": "portal", "parent": ""}})
         solver = SimpleNamespace(overlay=SimpleNamespace(data={"rooms": entries}), catalogue=SimpleNamespace(rooms=entries),
-                                 layout=layout, counts={})
+                                 layout=layout, counts={}, hand_stands={})
         heights, records = {}, {}
         for _ in range(2):
             space_elevation.Solver.apply_hand(solver, heights, records)
@@ -41,7 +41,7 @@ class BreeHillSlopeRulesTest(unittest.TestCase):
                    "hall": {"instance_grade": 2.0, "elevation": 0.3},
                    "shop": {"instance_grade": 2.0, "elevation": 4.3}}
         layout = laid_out({"street": "space:hill", "hall": "space:house", "attic": "space:house", "shop": "space:drawn"}, spaces)
-        solver = SimpleNamespace(overlay=SimpleNamespace(data={"rooms": entries}), catalogue=SimpleNamespace(rooms=entries), layout=layout, counts={})
+        solver = SimpleNamespace(overlay=SimpleNamespace(data={"rooms": entries}), catalogue=SimpleNamespace(rooms=entries), layout=layout, counts={}, hand_stands={})
         heights = {}
         space_elevation.Solver.apply_hand(solver, heights, {})
         self.assertAlmostEqual(heights["street"], 6.0)

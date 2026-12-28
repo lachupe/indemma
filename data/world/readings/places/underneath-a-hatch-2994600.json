@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "underneath-a-hatch-2994600",
  "space": "space:underneath-a-hatch",
- "bundle_hash": "fdd61f823ebc",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A hatch on a hilltop north of the Great Road opens down into a cramped dirt hollow under the hill. From there a long, dark, narrow dirt tunnel drops far down into the hill and ends in Nagoroth's Mighty Vault, a dwarf's silver-walled, engraved chamber at the hill's core, lit by floating magical lights, where a humble man keeps things for visitors.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "the underside of a great hill"
+   "quote": "the underside of a great hill",
+   "text_hash": "c40ed729277f"
   },
   {
    "key": "mume:16773595",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "tunnel leading even further down into the hill"
+   "quote": "tunnel leading even further down into the hill",
+   "text_hash": "9ed486621307"
   },
   {
    "key": "mume:15889012",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": -2,
    "basis": "stated",
-   "quote": "core of the bottom of a great hill"
+   "quote": "core of the bottom of a great hill",
+   "text_hash": "796756b388b3"
   }
  ],
  "ways": [

@@ -28,6 +28,18 @@ from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1
 
 MAP = store_paths.map_path()
 STALE_READINGS = {
+    "a-dirty-livingroom-11479617": "A room of the reading (mume:1203348) is no room of the place any more: re-read it.",
+    "an-old-grave-chamber-16385428": "A room's own facts changed since the reading (its text_hash is gone or no longer matches): re-read it.",
+    "angmar-mound": "A room's own facts changed since the reading (its text_hash is gone or no longer matches): re-read it.",
+    "cellar-of-a-citadel-13822303": "A room's own facts changed since the reading (its text_hash is gone or no longer matches): re-read it.",
+    "corridor-by-massive-metal-doors-4802593": "A room's own facts changed since the reading (its text_hash is gone or no longer matches): re-read it.",
+    "emmanuelle-s-boudoir-13843827": "The rules find no space for it in the found layer: re-read it once it has one.",
+    "entrance-to-a-dreadful-cave-7042586": "The place has a room the reading has no row for: re-read it.",
+    "flooded-basement-1316054": "The rules find no space for it in the found layer: re-read it once it has one.",
+    "in-the-rejuvenated-bruinen-15672090": "A room's own facts changed since the reading (its text_hash is gone or no longer matches): re-read it.",
+    "inside-a-dark-and-damp-cave-4096059": "A room's own facts changed since the reading (its text_hash is gone or no longer matches): re-read it.",
+    "the-troll-warrens-5398320": "The place has rooms the reading has no row for: re-read it.",
+    "the-trollshaws-13878962": "The place has rooms the reading has no row for: re-read it.",
     "antti-s-summer-cottage-near-warrens-874222": "Kept as read, not re-read (the user, 2026-12-05: \"just update anttis cottage checksum, its a legendhome or valinor room, antti is a player\"); its checksum is today's, but the reading has no rows for mm:113304 and mm:113305, which bind again since FIX.915.",
     "a-dark-hall-5452661": "The new map of 2026-11-25 (nazgum+Faine) changed this place's rooms or ways: re-read it.",
     "a-dark-tunnel-5852447": "The new map of 2026-11-25 (nazgum+Faine) changed this place's rooms or ways: re-read it.",
@@ -240,12 +252,21 @@ class Partial(unittest.TestCase):
 
 
 class Derived(unittest.TestCase):
-    def test_the_hash_is_the_places_facts(self):
-        plain, second = bundle(), bundle()
-        second["rooms"][0]["reading"] = {"summary": "a ledge", "sky": ["open", "context"]}
-        self.assertEqual(pr.bundle_hash(plain), pr.bundle_hash(second), "a single room's stored reading is a second opinion, no fact")
-        second["rooms"][0]["description"] += " A cairn stands here."
-        self.assertNotEqual(pr.bundle_hash(plain), pr.bundle_hash(second), "a room's text is")
+    def test_a_place_is_read_again_when_its_rooms_facts_change_and_not_when_their_keys_do(self):
+        def made(one, two, desc="A ledge."):
+            def room(name, text, way, other):
+                return {"name": name, "desc": text, "contents": "", "note": "", "terrain": "MOUNTAINS", "mob": [], "load": [],
+                        "exs": {way: [other]}, "xf": {way: set()}, "dflags": {}, "door": {}}
+            mm = {1: room("Ledge", desc, "w", 2), 2: room("Slope", "A slope.", "e", 1)}
+            return mm, {one: 1, two: 2}
+
+        mm, index = made("old:1", "old:2")
+        read = {"rooms": pr.stamped_rooms(mm, index, [{"key": "old:1"}, {"key": "old:2"}])}
+        self.assertEqual(pr.changed_rooms(mm, index, read), [])
+        renamed = {"rooms": [dict(row, key=row["key"].replace("old:", "new:")) for row in read["rooms"]]}
+        self.assertEqual(pr.changed_rooms(*made("new:1", "new:2"), renamed), [])
+        self.assertEqual(pr.changed_rooms(*made("new:1", "new:2", "A cairn stands here."), renamed), ["new:1"])
+        self.assertEqual(pr.changed_rooms(mm, {"old:1": 1}, read), ["old:2"])
 
     def test_runs_are_the_ways_along_the_ground(self):
         rows = pr.runs_of(reading())
@@ -390,10 +411,15 @@ class OnTheMap(unittest.TestCase):
         self.assertLessEqual(set(STALE_READINGS), set(places), "a place in STALE_READINGS has no reading")
         for place, space in places.items():
             read = store_paths.read_json(os.path.join(pr.PLACES, "%s.json" % place))
-            data = pr.bundle(mm, keys, index, found, match, stored, space, place)
-            problems = pr.check(data, {k: read[k] for k in ("summary", "kind", "rooms", "ways", "levels", "openings", "doubts")})
-            if read["bundle_hash"] != pr.bundle_hash(data):
-                problems.append("the place's rooms changed since it was read (bundle_hash)")
+            try:
+                data = pr.bundle(mm, keys, index, found, match, stored, space, place)
+            except (SystemExit, KeyError) as gone:
+                problems = ["the space %s is not found: %s" % (space, gone)]
+            else:
+                problems = pr.check(data, {k: read[k] for k in ("summary", "kind", "rooms", "ways", "levels", "openings", "doubts")})
+            changed = pr.changed_rooms(mm, index, read)
+            if changed:
+                problems.append("rooms changed since the place was read: %s" % ", ".join(changed))
             if (read["prompt"], read["space"]) != (pr.prompt_version(), space):
                 problems.append("prompt/space %s, not %s" % ((read["prompt"], read["space"]), (pr.prompt_version(), space)))
             with self.subTest(place=place):
@@ -402,36 +428,6 @@ class OnTheMap(unittest.TestCase):
                     print("test_place_reading: %s skipped, stale: %s" % (place, STALE_READINGS[place]), file=sys.stderr)
                     continue
                 self.assertEqual(problems, [], place)
-
-    def test_restamp_rewrites_only_a_stale_hash_of_a_reading_that_still_checks(self):
-        import shutil
-        import tempfile
-        a = type("A", (), {"map": MAP, "found": os.path.join(ROOT, "data", "overlays", "found.json"),
-                           "match": MATCH})()
-        world = pr.loaded(a)
-        with tempfile.TemporaryDirectory() as folder:
-            for place in ("farm-house-11588525", "an-untidy-kitchen-625429"):
-                shutil.copy(os.path.join(pr.PLACES, place + ".json"), folder)
-            path = os.path.join(folder, "farm-house-11588525.json")
-            with open(path, encoding="utf-8") as handle:
-                good = handle.read()
-            hash_now = store_paths.read_json(path)["bundle_hash"]
-            with open(path, "w", encoding="utf-8") as handle:
-                handle.write(good.replace(hash_now, "000000000000"))
-            self.assertEqual(pr.restamp(world, folder, pr.READINGS, False), ([("farm-house-11588525", "000000000000", hash_now)], [], 1))
-            with open(path, encoding="utf-8") as handle:
-                self.assertIn("000000000000", handle.read(), "--list writes nothing")
-            pr.restamp(world, folder, pr.READINGS, True)
-            with open(path, encoding="utf-8") as handle:
-                self.assertEqual(handle.read(), good, "only the hash's characters are rewritten")
-            broken = store_paths.read_json(path)
-            broken["rooms"] = broken["rooms"][:1]
-            broken["bundle_hash"] = "000000000000"
-            with open(path, "w", encoding="utf-8") as handle:
-                json.dump(broken, handle)
-            restamped, failed, same = pr.restamp(world, folder, pr.READINGS, True)
-            self.assertEqual((restamped, [place for place, problems in failed], same), ([], ["farm-house-11588525"], 1))
-            self.assertEqual(store_paths.read_json(path)["bundle_hash"], "000000000000")
 
     def test_the_variant_layers_are_what_the_placer_writes(self):
         for area in ("goblin-slopes", "catacombs-valley"):

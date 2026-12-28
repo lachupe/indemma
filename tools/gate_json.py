@@ -2,7 +2,7 @@
 """JSON between the gate scripts (AGT.7, FEAT.135): fields, not sentences to grep.
 
   tools/gate_json.py summary DIR --total N --cached N --wall S --waited S --incomplete 0|1 --line TEXT
-      DIR/results.txt (name code seconds [flag ...]) -> DIR/summary.json: passed, failed [names], noslot [names], total,
+      DIR/results.txt (name code seconds [flag ...]) -> DIR/summary.json: passed, failed [names], skipped [names], noslot [names], total,
       cached, wall, waited, incomplete, line (the sentence run_all.sh prints), logs. tests/run_all.sh calls it.
   tools/gate_json.py gate DIR --status N --wall S [--kind K] [--tests-line TEXT] [--changed N] [--dirty]
       -> DIR/gate.json beside gate.line: status (0 passed, 1 failed, 5 not ready, 75 no slot), verdict, line, logs, wall, kind, changed,
@@ -12,6 +12,7 @@
       and exit 1 for a missing key or file.
 """
 import argparse
+import contextlib
 import json
 import re
 import subprocess
@@ -38,7 +39,8 @@ def summary(args) -> dict:
     rows = read_results(Path(args.dir) / "results.txt")
     flag = lambda row: row[3] if len(row) > 3 else ""
     return {
-        "passed": sum(1 for r in rows if len(r) > 1 and r[1] == "0"),
+        "passed": sum(1 for r in rows if len(r) > 1 and r[1] == "0" and flag(r) != "SKIPPED"),
+        "skipped": [r[0] for r in rows if flag(r) == "SKIPPED"],
         "failed": [r[0] for r in rows if len(r) > 1 and r[1] != "0" and flag(r) != "NOSLOT"],
         "noslot": [r[0] for r in rows if flag(r) == "NOSLOT"],
         "total": args.total, "cached": args.cached, "wall": args.wall, "waited": args.waited,
@@ -57,8 +59,8 @@ def gate(args) -> dict:
     out = Path(args.dir)
     sys.path.insert(0, str(HERE))
     head = git("rev-parse", "HEAD")
+    import gate_results
     try:
-        import gate_results
         tree = gate_results.tree_key(head) if head else ""
     except Exception:  # a gate must not fail for its fingerprint
         tree = ""
@@ -66,14 +68,25 @@ def gate(args) -> dict:
     found = re.match(r"(\d+) of (\d+) passed.*?\((\d+) of them CACHED", args.tests_line or "")
     if found:
         tests = dict(zip(("passed", "total", "cached"), map(int, found.groups())))
-    verdict = {0: "PASSED", 5: "NOTREADY", 75: "NOSLOT"}.get(args.status, "FAILED")
+    rec = None
+    with contextlib.suppress(OSError, ValueError):
+        rec = json.loads((out / "record.json").read_text())
+    if isinstance(rec, dict):
+        sandbox_skipped = list(rec.get("sandbox_skipped") or [])
+        needs_machine = str(rec.get("needs_machine") or "")
+        verdict = gate_results.gate_verdict({**rec, "status": args.status})
+    else:
+        sandbox_skipped = []
+        needs_machine = ""
+        verdict = gate_results.gate_verdict({"status": args.status})
     line = ""
     try:
         line = (out / "gate.line").read_text().strip()
     except OSError:
         pass
     return {"status": args.status, "verdict": verdict, "line": line, "logs": str(out), "wall": args.wall, "kind": args.kind,
-            "changed": args.changed, "tests": tests, "head": head, "dirty": bool(args.dirty), "fingerprint": tree}
+            "changed": args.changed, "tests": tests, "head": head, "dirty": bool(args.dirty), "fingerprint": tree,
+            "sandbox_skipped": sandbox_skipped, "needs_machine": needs_machine}
 
 
 def get(args) -> int:

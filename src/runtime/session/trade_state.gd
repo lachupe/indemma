@@ -105,6 +105,8 @@ var gate: Callable = Callable()
 ## Whether MMapper said `trade` in its session state, the actions it refused as unsupported
 ## (action -> true), and its `viewer` ("external", "simple", "off", "unknown"; "" before it said).
 var supported: bool = false
+var dialog_markers: bool = false
+var reads: QuietRead
 var unsupported: Dictionary = {}
 var viewer: String = ""
 
@@ -167,7 +169,9 @@ func listen(link: MumeLink) -> void:
 
 ## MMapper.Session.State: whether MMapper trades, and MUME's viewer setting.
 func on_session_state(fields: Dictionary) -> void:
-	var trades: bool = SessionState.of(fields).capability("trade") >= 1
+	var state: SessionState = SessionState.of(fields)
+	var trades: bool = state.capability("trade") >= 1
+	dialog_markers = trades and state.capability("quiet") >= 5
 	if fields.has("viewer"):
 		viewer = str(fields["viewer"])
 	if trades != supported:
@@ -241,10 +245,18 @@ func go(op: Dictionary) -> String:
 	var id: String = str(op["id"])
 	var payload: Dictionary = {"id": id, "action": op["action"]}
 	payload.merge((op["args"] as Dictionary).duplicate(true))
+	payload.erase("bracket")
+	var read_only: bool = op["action"] in PAGED or op["action"] in ["shop.value", "inn.offer"]
+	if dialog_markers and read_only and (reads == null or reads.can_bracket()):
+		payload["bracket"] = true
+		op["bounded_read"] = true
 	var auto_source: String = str(op["source"])
+	var accepted: bool
 	if auto_source.is_empty():
-		sink.send_package(REQUEST, payload)
-	elif not sink.send_auto_by(str(op["said"]), auto_source, func() -> bool: return sink.send_package(REQUEST, payload)):
+		accepted = sink.send_package(REQUEST, payload)
+	else:
+		accepted = sink.send_auto_by(str(op["said"]), auto_source, func() -> bool: return sink.send_package(REQUEST, payload))
+	if not accepted:
 		owed.erase(id)
 		last_refusal = "Not connected to MMapper."
 		op.merge({"status": "refused", "reason": last_refusal, "local": true}, true)
@@ -253,6 +265,11 @@ func go(op: Dictionary) -> String:
 	owed.erase(id)
 	last_refusal = ""
 	sent.append(payload)
+	if payload.has("bracket"):
+		if reads != null:
+			reads.note_slots(2)
+		if _link != null:
+			_link.hold_dialog(id, op.action, str(payload.get("number", 0)))
 	var at: float = now()
 	op["status"] = "sent"
 	op["sent_at"] = at
@@ -306,6 +323,8 @@ func cancel(id: String) -> void:
 		return
 	if sink != null and sink.send_package(CANCEL, {"id": id}):
 		sent.append({"cancel": id})
+	elif sink != null and sink.link() != null and sink.link().is_open():
+		return
 	if str(op.get("status", "")) == "sent" or sink == null or sink.link() == null or not sink.link().is_open():
 		finish(op, "cancelled", "Cancelled before MMapper answered.")
 	else:
@@ -349,6 +368,13 @@ func on_operation(fields: Dictionary) -> void:
 		op.erase("unanswered")
 		op.erase("cancelling")
 	op.merge(fields, true)
+	if current == id and op.get("bounded_read") == true and op.get("status") in FINISHED:
+		var valid: bool = op.status == "done" and op.visit == visit and (op.get("processed") != true or op.get("complete") == true)
+		if _link != null:
+			valid = _link.finish_dialog(id, valid)
+		if op.status == "done" and not valid:
+			op["status"] = "failed"
+			op["reason"] = "Unconfirmed dialog reply"
 	op["heard_at"] = now()
 	operations[id] = op
 	if str(op.get("status", "")) == "refused" and is_unsupported(op):
@@ -458,6 +484,8 @@ func finish(op: Dictionary, status: String, reason: String) -> void:
 	op["reason"] = reason
 	op["unanswered"] = true
 	op["given_up"] = true
+	if _link != null:
+		_link.finish_dialog(op.id, false)
 	if current == str(op.get("id", "")):
 		current = ""
 	note_buy(op)
@@ -684,14 +712,21 @@ static func row_done(row: Dictionary) -> bool:
 
 # -- The inn, the trophies and the skills -------------------------------------------------
 
-## The character entered the room `key` (TradeWindows.on_position()): another visit begins, and what the inn of the
-## room left behind offered is dropped.
+func reset_guild() -> void:
+	var had: bool = not teachers.is_empty() or not last_teacher.is_empty()
+	teachers.clear()
+	last_teacher = ""
+	last_practised = {}
+	if had:
+		teacher_changed.emit()
+
 func entered(key: String) -> void:
 	if key == room:
 		return
 	room = key
 	visit += 1
 	unclear_buy = {}
+	reset_guild()
 	if not inn_offer.is_empty():
 		inn_offer = {}
 		inn_offer_changed.emit()
@@ -836,13 +871,10 @@ static func whole(value: Variant, fallback: int = -1) -> int:
 static func words(value: Variant) -> String:
 	return "" if value == null or value is bool else str(value)
 
-## The link went away: nothing observed outlives it, and nothing is on its way any more.
 func clear() -> void:
 	reset_shop()
 	receipts.clear()
-	teachers.clear()
-	last_teacher = ""
-	last_practised = {}
+	reset_guild()
 	if not inn_offer.is_empty():
 		inn_offer = {}
 		inn_offer_changed.emit()
@@ -858,8 +890,8 @@ func clear() -> void:
 		operation_changed.emit(op)
 	unclear_buy = {}
 	current = ""
-	# The next MMapper may be another build: it says again what it offers.
 	supported = false
+	dialog_markers = false
 	unsupported.clear()
 	viewer = ""
 	support_changed.emit()

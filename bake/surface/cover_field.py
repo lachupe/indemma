@@ -36,7 +36,7 @@ ACCENT_COUNT = 32
 STATE_COUNT = 8
 UNSEEN = 1 << 20
 PATCH_GRAIN_UNITS = 2.5
-BLOCK = 2048
+BLOCK = 4096
 
 CROP = np.zeros(32, bool)
 CROP[[cc.B[k] for k in cc.CROP_KINDS]] = True
@@ -52,24 +52,35 @@ STEP4 = ((-1, 0), (0, -1), (1, 0), (0, 1))
 
 
 class Window:
-    def __init__(self, base, accent, region, left, top):
+    def __init__(self, base, accent, region, left, top, plots=()):
         self.base = np.asarray(base, np.uint8)
         self.accent = np.asarray(accent, np.uint8)
         self.region = np.asarray(region, np.uint8)
         self.left = int(left)
         self.top = int(top)
+        self.plots = {(int(plot["cell"][0]), int(plot["cell"][1])): tuple(float(v) for v in plot["bounds"])
+                      for plot in plots}
+
+    @classmethod
+    def from_cover(cls, texels, box, plots=()):
+        return cls(texels[:, 0::cc.TEXELS_PER_CELL], texels[:, 1::cc.TEXELS_PER_CELL],
+                   texels[:, cc.REGION_TEXEL::cc.TEXELS_PER_CELL], box["west"], -box["north"], plots)
 
     def read(self, texels, x, s):
         rows, cols = texels.shape[:2]
         cx, cs = x - self.left, s - self.top
         inside = (cx >= 0) & (cs >= 0) & (cx < cols) & (cs < rows)
+        if inside.all():
+            return texels.reshape(-1, 4).take(cs * cols + cx, axis=0).astype(np.int64)
         out = np.zeros(x.shape + (4,), np.int64)
         out[inside] = texels[cs[inside], cx[inside]]
         return out
 
     def cut(self, left, top, cols, rows):
         x, s = np.meshgrid(np.arange(left, left + cols), np.arange(top, top + rows))
-        return Window(self.read(self.base, x, s), self.read(self.accent, x, s), self.read(self.region, x, s), left, top)
+        plots = [{"cell": cell, "bounds": bounds} for cell, bounds in self.plots.items()
+                 if left <= cell[0] < left + cols and top <= cell[1] < top + rows]
+        return Window(self.read(self.base, x, s), self.read(self.accent, x, s), self.read(self.region, x, s), left, top, plots)
 
 
 def value_noise(px, py):
@@ -117,31 +128,35 @@ def edge_kind(base):
     return np.where(is_crop(base), EDGE_OPEN, (base[..., 1] >> cc.EDGE_KIND_SHIFT) & cc.EDGE_KIND_MASK)
 
 
+def add(table, at, key, weight):
+    table.reshape(-1)[at * table.shape[1] + key] += weight
+
+
 class Mix:
-    def __init__(self, count):
+    def __init__(self, count, keys=KEY_COUNT):
         self.at = np.arange(count)
-        self.kinds = np.zeros((count, KEY_COUNT))
+        self.kinds = np.zeros((count, keys))
         self.states = np.zeros((count, STATE_COUNT))
         self.bloom = np.zeros(count)
         self.open = np.zeros(count)
         self.total = np.zeros(count)
         self.shares = np.zeros((count, ACCENT_COUNT))
         self.few = np.zeros((count, ACCENT_COUNT), bool)
-        self.seen = np.full((count, ACCENT_COUNT), UNSEEN, np.int64)
+        self.seen = np.full((count, ACCENT_COUNT), UNSEEN, np.int32)
         self.grass = np.zeros((count, len(GRASS)))
         self.grass_states = np.zeros((count, STATE_COUNT))
         self.pull = np.zeros(count)
         self.pull_kind = np.full(count, EDGE_OPEN, np.int64)
 
     def kind(self, key, weight):
-        np.add.at(self.kinds, (self.at, key), weight)
+        add(self.kinds, self.at, key, weight)
 
     def grass_kind(self, kind, weight, alpha):
-        np.add.at(self.grass, (self.at, kind), weight)
-        np.add.at(self.grass_states, (self.at, alpha & cc.STATE_MASK), weight)
+        add(self.grass, self.at, kind, weight)
+        add(self.grass_states, self.at, alpha & cc.STATE_MASK, weight)
 
     def state(self, alpha, weight):
-        np.add.at(self.states, (self.at, alpha & cc.STATE_MASK), weight)
+        add(self.states, self.at, alpha & cc.STATE_MASK, weight)
         self.bloom += np.where((alpha & cc.BLOOM_BIT) != 0, weight, 0.0)
 
     def accent(self, kind, share, few, order):
@@ -210,7 +225,10 @@ def edge_pull(window, r, r_u, pe, ps):
 
 def natural(window, pe, ps, r_u, fade):
     count = len(pe)
-    mix = Mix(count)
+    variants = variant_of(window.base)
+    lush = (variants == cc.VARIANT_WILD) & ~CROP[kind_of(window.base[..., 0])]
+    has_lush = bool(lush.any())
+    mix = Mix(count, KEY_COUNT if has_lush or (variants == cc.VARIANT_CRACKED).any() else 1 << VARIANT_AT)
     we, ws = wander(pe, ps)
     r = np.stack([(pe + we) / CELL + 0.5, (ps + ws) / CELL + 0.5], -1)
     home = np.floor(r).astype(np.int64)
@@ -249,7 +267,7 @@ def natural(window, pe, ps, r_u, fade):
     mix.pull, mix.pull_kind = pull, pull_kind
     region_w = region_w * (1.0 - pull)
     p_scale = p_scale * (1.0 - pull)
-    seen = Mix(count)
+    seen = np.zeros_like(mix.kinds)
     for k in range(4):
         w = rw4[k] * region_w
         ra, rb = kind_of(reg4[k][..., 0]), kind_of(reg4[k][..., 1])
@@ -260,23 +278,29 @@ def natural(window, pe, ps, r_u, fade):
         named = ra > 0
         mix.grass_kind(np.where(grassy, own, ra), np.where(named & GRASS[ra], w * share, 0.0), alpha[k])
         mix.grass_kind(np.where(grassy, own, rb), np.where(named & GRASS[rb], w * (1.0 - share), 0.0), alpha[k])
-        seen.kind(ra, wa)
-        seen.kind(rb, wb)
+        variant = variant_of(base4[k])
+        wild = 0
+        if has_lush:
+            wild = np.where((variant == cc.VARIANT_WILD) & ~CROP[own], cc.VARIANT_WILD << VARIANT_AT, 0)
+            ra = ra + wild * (ra == own)
+            rb = rb + wild * (rb == own)
+        add(seen, mix.at, ra, wa)
+        add(seen, mix.at, rb, wb)
         mix.state(alpha[k], wa + wb)
         pw = pw4[k] * p_scale
         ka, kb = kind_of(base4[k][..., 0]), kind_of(base4[k][..., 1])
-        crack = np.where(variant_of(base4[k]) == cc.VARIANT_CRACKED, cc.VARIANT_CRACKED << VARIANT_AT, 0)
+        detail = np.where(variant == cc.VARIANT_CRACKED, cc.VARIANT_CRACKED << VARIANT_AT, wild)
         share = base4[k][..., 2] / 255.0
         wa, wb = np.where(GRASS[ka], 0.0, pw * share), np.where(GRASS[kb], 0.0, pw * (1.0 - share))
         mix.grass_kind(ka, np.where(GRASS[ka], pw * share, 0.0), alpha[k])
         mix.grass_kind(kb, np.where(GRASS[kb], pw * (1.0 - share), 0.0), alpha[k])
-        seen.kind(ka + crack, wa)
-        seen.kind(kb + crack, wb)
+        add(seen, mix.at, ka + detail, wa)
+        add(seen, mix.at, kb + detail, wb)
         mix.state(alpha[k], wa + wb)
-    order, top = kept(seen.kinds, cc.RADIAL_KINDS)
+    order, top = kept(seen, cc.RADIAL_KINDS)
     for n in range(cc.RADIAL_KINDS):
         mix.kind(order[:, n], top[:, n])
-    mix.total = seen.kinds.sum(axis=1)
+    mix.total = seen.sum(axis=1)
     toward_base = window.read(window.base, toward[:, 0], toward[:, 1])
     toward_region = window.read(window.region, toward[:, 0], toward[:, 1])
     bare = kind_of(toward_region[..., 0]) == 0
@@ -304,7 +328,7 @@ def natural(window, pe, ps, r_u, fade):
     raw_sum = np.sum(raw4, axis=0)
     for k in range(4):
         w = np.where(raw_sum > 0.0, raw4[k] / np.maximum(raw_sum, 1e-12), 0.0)
-        w = np.where((w >= 0.002) & (kind_of(base4[k][..., 0]) > 0), w, 0.0)
+        w = np.where((w >= 0.002) & ((kind_of(base4[k][..., 0]) > 0) | (acc4[k] != 0).any(-1)), w, 0.0)
         mix.cell_accents(acc4[k], w, np.full(count, k == 0), k)
     brought = np.rint(row[:, 6]).astype(np.int64)
     mix.accent(brought, np.where(pull > 0.0, pull * row[:, 7], 0.0), np.zeros(count, bool), 4 * cc.ACCENT_SLOTS)
@@ -320,6 +344,23 @@ def planted(window, r_u):
     accent = window.read(window.accent, home[:, 0], home[:, 1])
     f = r_u - home - 0.5
     strip = smoothstep(-cc.FIELD_EDGE_BAND, cc.FIELD_EDGE_BAND, np.max(np.abs(f) - (0.5 - cc.FIELD_MARGIN), axis=1))
+    if window.plots:
+        split = np.zeros(count, bool)
+        crop = np.ones(count, np.float64)
+        margin = cc.FIELD_MARGIN * CELL
+        for (x, y), (left, top, right, bottom) in window.plots.items():
+            on = (home[:, 0] == x) & (home[:, 1] == y)
+            if not on.any():
+                continue
+            split |= on
+            local = (r_u[on] - home[on]) * CELL
+            half = np.array([(right - left) * 0.5, (bottom - top) * 0.5])
+            q = np.abs(local - np.array([(left + right) * 0.5, (top + bottom) * 0.5])) - half
+            outside = np.linalg.norm(np.maximum(q, 0.0), axis=1)
+            signed = outside + np.minimum(np.max(q, axis=1), 0.0)
+            distance = -signed
+            crop[on] = smoothstep(-cc.FIELD_EDGE_BAND * CELL, cc.FIELD_EDGE_BAND * CELL, distance - margin)
+        strip = np.where(split, 1.0 - crop, strip)
     variant = variant_of(base) << VARIANT_AT
     alpha = base[..., 3]
     ka, kb = kind_of(base[..., 0]), kind_of(base[..., 1])
@@ -344,11 +385,6 @@ def planted(window, r_u):
     mix.grass_kind(hb, np.where(~bare & GRASS[hb], strip * (1.0 - share), 0.0), alpha)
     mix.total = wa + wb + sa + sb
     return mix
-
-
-def pick(crop, planted_value, natural_value):
-    shaped = crop.reshape((-1,) + (1,) * (planted_value.ndim - 1))
-    return np.where(shaped, planted_value, natural_value)
 
 
 def weight_bytes(weights, total):
@@ -404,11 +440,13 @@ def block_at(window, pe, ps, fade):
     r_u = np.stack([pe / CELL + 0.5, ps / CELL + 0.5], -1)
     home = np.floor(r_u).astype(np.int64)
     crop = is_crop(window.read(window.base, home[:, 0], home[:, 1]))
-    wild, field = natural(window, pe, ps, r_u, fade), planted(window, r_u)
-    mix = Mix(len(pe))
-    for name in ("kinds", "states", "bloom", "open", "total", "shares", "few", "seen", "grass", "grass_states", "pull", "pull_kind"):
-        setattr(mix, name, pick(crop, getattr(field, name), getattr(wild, name)))
-    return pack(mix)
+    out = np.empty((len(pe), BYTES), np.uint8)
+    if crop.any():
+        out[crop] = pack(planted(window, r_u[crop]))
+    if not crop.all():
+        wild = ~crop
+        out[wild] = pack(natural(window, pe[wild], ps[wild], r_u[wild], fade))
+    return out
 
 
 def tile_points(tile_x, tile_s):
@@ -491,7 +529,7 @@ def pack_file(tiles):
 
 
 def tiles_of(window):
-    rows, cols = np.nonzero(window.base[..., 0])
+    rows, cols = np.nonzero(window.base[..., 0] | window.accent.any(-1))
     found = set()
     for dx in (-REACH, 0, REACH):
         for ds in (-REACH, 0, REACH):
@@ -505,7 +543,15 @@ def tile_name(at):
 
 def tile_reads(window, at):
     cut = tile_window(window, at[0], at[1])
-    return {"base": digest_of(cut.base), "accent": digest_of(cut.accent), "region": digest_of(cut.region)}
+    reads = {"base": digest_of(cut.base), "accent": digest_of(cut.accent), "region": digest_of(cut.region)}
+    if cut.plots:
+        reads["plots"] = digest_of(sorted(cut.plots.items()))
+    return reads
+
+
+def digest_inputs(window):
+    inputs = (window.base, window.accent, window.region)
+    return inputs + (sorted(window.plots.items()),) if window.plots else inputs
 
 
 SOLVING = {}

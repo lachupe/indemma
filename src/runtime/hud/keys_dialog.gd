@@ -180,9 +180,9 @@ func master_column() -> VBoxContainer:
 	overridden_box.tooltip_text = "Also the lines that another file's line replaces, struck through"
 	overridden_box.toggled.connect(func(_on: bool) -> void: refresh())
 	order.add_child(overridden_box)
-	HudStyle.window_button(file_button, "Open file", &"", open_file)
+	HudStyle.window_button(file_button, "Copy file path", &"", open_file)
 	file_button.name = "OpenFile"
-	file_button.tooltip_text = "The picked line's file, as text"
+	file_button.tooltip_text = "The picked line's file: its path is shown and copied to the clipboard"
 	order.add_child(file_button)
 	for control: Control in [file_picker, sort_picker, overridden_box]:
 		control.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
@@ -291,7 +291,7 @@ func detail_column() -> VBoxContainer:
 	detail.add_child(edit)
 	HudStyle.window_button(remove_button, "Delete", &"danger", remove_entry)
 	edit.add_child(remove_button)
-	HudStyle.window_button(reset_button, "Reset to shipped", &"", reset_entry)
+	HudStyle.window_button(reset_button, "Reset to built-in", &"", reset_entry)
 	edit.add_child(reset_button)
 	HudStyle.window_button(switch_button, "Switch off", &"", switch_entry)
 	edit.add_child(switch_button)
@@ -458,7 +458,7 @@ func places() -> Dictionary:
 
 static func source_words(origin: String) -> String:
 	if origin == "system":
-		return "system"
+		return "built-in"
 	if origin.begins_with("include:"):
 		return origin.trim_prefix("include:")
 	if origin == "core":
@@ -519,7 +519,7 @@ func refresh() -> void:
 		for entry: Dictionary in bindings.taken():
 			if str(entry["layer"]) != "system":
 				layers.append("%s: %s, was %s (%s)" % [entry["input"], entry["by"], entry["from"], shown_source(str(entry["layer"]))])
-	layers_note.text = "Your bindings over the shipped ones: " + " · ".join(layers) if not layers.is_empty() else ""
+	layers_note.text = "Your bindings over the built-in ones: " + " · ".join(layers) if not layers.is_empty() else ""
 	layers_note.visible = not layers.is_empty()
 	foot.visible = binding_tab
 	fill_table()
@@ -588,7 +588,7 @@ func fill_table() -> void:
 	var kind_words: String = KIND_WORDS[tab]
 	var replaced: int = shown.filter(func(row: Array) -> bool: return not str(row[RuleRows.INFO]["over"]).is_empty()).size()
 	var standing: int = shown.size() - replaced
-	count_label.text = "Showing %d effective %s%s%s (system < core < character)" % [standing, kind_words,
+	count_label.text = "Showing %d effective %s%s%s (built-in < core < character)" % [standing, kind_words,
 		"" if standing == 1 else ("es" if kind_words.ends_with("s") else "s"), ", %d overridden" % replaced if replaced > 0 else ""]
 	if shown.is_empty():
 		var none: TreeItem = head_item(top, "None yet: + New adds one." if filter.text.strip_edges().is_empty() and layer_filter == RuleRows.ALL else "Nothing matches the filter.")
@@ -628,11 +628,15 @@ func fill_table() -> void:
 		var action: Dictionary = row[4] if row.size() > 4 and row[4] is Dictionary else {}
 		var off: bool = not action.is_empty() and not bool(action.get("on", true))
 		item.set_text(1, summary(command) if not command.is_empty() or tab != "bindings" else "(unbound)")
-		item.set_text(2, shown_source(str(row[3])))
+		var covered: String = built_in_under(str(row[RuleRows.INFO]["key"])) if tab == "bindings" and over.is_empty() \
+			and str(row[3]) != "system" else ""
+		item.set_text(2, shown_source(str(row[3])) + (", over built-in" if not covered.is_empty() else ""))
 		item.set_tooltip_text(0, str(row[0]))
 		item.set_tooltip_text(1, "\n".join(lines_of(command)))
 		if not over.is_empty():
 			item.set_tooltip_text(2, "%s's line for it wins" % shown_source(over))
+		elif not covered.is_empty():
+			item.set_tooltip_text(2, "yours, over built-in: %s" % covered)
 		elif not str(action.get("label", "")).is_empty():
 			item.set_cell_mode(ON_COLUMN, TreeItem.CELL_MODE_CHECK)
 			item.set_checked(ON_COLUMN, not off)
@@ -822,7 +826,7 @@ func pick(index: int) -> void:
 	show_conflict()
 	check_syntax()
 	if not own(str(row[3])) and tab != "bindings" and str(row[3]) != "this session":
-		note.text = "From %s: Save puts your own copy in %s; the shipped line stays as it is." % [shown_source(str(row[3])),
+		note.text = "From %s: Save puts your own copy in %s; that line stays as it is." % [shown_source(str(row[3])),
 			layer_picker.get_item_text(layer_picker.selected)]
 
 func select_index(index: int) -> void:
@@ -993,6 +997,8 @@ func save_raw() -> void:
 	engine.changed.emit(InputProfile.kind_of_key(key), into)
 	refresh()
 	pick(shown.find_custom(func(row: Array) -> bool: return str(row[RuleRows.INFO]["key"]) == key and str(row[3]) == into.name))
+	if tab == "bindings":
+		note.text = saved_note(key, into.line_of(key))
 
 func stands_already(into: InputProfile, key: String, line: String) -> bool:
 	if key.is_empty() or (picked_from == into.name and key == picked_key) or not into.has_line(key):
@@ -1066,6 +1072,32 @@ func save_entry() -> void:
 		if str(shown[index][0]) == saved_name and (str(shown[index][3]) == saved_to or not overridden_box.button_pressed) and (tab != "bindings" or str(shown[index][1]) == InputBindings.CONTEXTS[context_picker.selected]):
 			pick(index)
 			break
+	if tab == "bindings" and not engine.stopped():
+		note.text = saved_note(key, command_text().strip_edges()) + silenced_note(moving)
+
+func saved_note(key: String, command: String) -> String:
+	var id: String = RuleRows.id_of(key)
+	var covered: String = built_in_under(key)
+	return "%s now does%s%s." % [InputBindings.shown_key(id) if key.begins_with("bind|") else id,
+		": " + command if not command.is_empty() else " nothing",
+		", over built-in: " + covered if not covered.is_empty() and covered != command else ""]
+
+func silenced_note(moved: String) -> String:
+	if moved.is_empty():
+		return ""
+	var key: String = InputBindings.key_of(moved)
+	if built_in_under("bind|" + key).is_empty() or not engine.binding(key.get_slice("|", 0), RuleRows.id_of(key)).is_empty():
+		return ""
+	return " %s now does nothing; pick its row and press \"Reset to built-in\" to bring it back." % InputBindings.shown_key(key)
+
+func built_in_under(key: String) -> String:
+	var found: String = ""
+	for layer: InputProfile in engine.shipped:
+		if key.begins_with("bind|"):
+			found = str(layer.bindings.get(RuleRows.id_of(key), found))
+		elif layer.has_line(key):
+			found = layer.line_of(key)
+	return found
 
 func hides_character_key(key: String) -> bool:
 	if tab != "bindings" or key.is_empty() or layer_picker.selected != 0 or (picked_from == "core" and key == picked_key):
@@ -1102,9 +1134,8 @@ func reset_entry() -> void:
 	if engine == null or key.is_empty():
 		return
 	engine.reset_binding(key)
-	var now: String = engine.binding(key.get_slice("|", 0), key.substr(key.find("|") + 1))
 	refresh()
-	note.text = "%s is as shipped: %s." % [InputBindings.shown_key(key), now if not now.is_empty() else "nothing"]
+	note.text = engine.reset_words(key, shown_source)
 
 func switch_entry() -> void:
 	var row: Array = picked_row()
@@ -1196,13 +1227,13 @@ func take(written: String) -> void:
 			command_field.grab_focus()
 		return
 	if command.is_empty():
-		note.text = "%s is free: type the command, then Save." % written
+		var covered: String = built_in_under("bind|" + binding_key())
+		note.text = "%s is built-in (%s): type the command, then Save." % [written, covered] if not covered.is_empty() \
+			else "%s is free: type the command, then Save." % written
 		if is_inside_tree():
 			command_field.grab_focus()
 		return
 	save_entry()
-	if move_onto.is_empty():
-		note.text = "%s now does: %s." % [written, command]
 
 func show_state() -> void:
 	var row: Array = picked_row()
@@ -1214,7 +1245,10 @@ func show_state() -> void:
 	var named: String = str(row[0])
 	if own(origin):
 		var over: String = ""
-		if tab == "bindings" and bindings != null:
+		var covered: String = built_in_under(str(row[RuleRows.INFO]["key"])) if tab == "bindings" else ""
+		if not covered.is_empty():
+			over = ", over built-in: %s" % covered
+		elif tab == "bindings" and bindings != null:
 			for entry: Dictionary in bindings.taken():
 				if str(entry["input"]) == named and str(entry["by"]) == str(row[2]):
 					over = ", over the inherited %s" % str(entry["from"])
@@ -1226,8 +1260,8 @@ func show_state() -> void:
 	elif origin == "this session":
 		state_label.text = "Editing %s: made this session; Save keeps it in %s." % [named, where]
 	else:
-		state_label.text = "Editing %s: inherited from %s; Save makes your own copy in %s, over it." % [named,
-			shown_source(origin), where]
+		var source: String = shown_source(origin) if origin == "system" else "inherited from %s" % shown_source(origin)
+		state_label.text = "Editing %s: %s; Save makes your own copy in %s, over it." % [named, source, where]
 
 func show_conflict() -> void:
 	var written: String = input_field.text.strip_edges()
@@ -1244,6 +1278,6 @@ func owner_of(written: String) -> String:
 	var mine: String = str(picked[2]) if picked.size() >= 3 else ""
 	var bound: Array = engine.effective_bindings().get(key, ["", ""])
 	var command: String = str(bound[0])
-	if not command.is_empty() and command != wanted and command != mine:
+	if not command.is_empty() and str(bound[1]) != "system" and command != wanted and command != mine:
 		return command + " (" + shown_source(str(bound[1])) + ")"
 	return ""

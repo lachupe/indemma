@@ -6,12 +6,13 @@ signal renderer_chosen(choice: String)
 signal shadows_chosen(on: bool)
 signal cascades_chosen(count: int)
 signal lighting_chosen()
+signal house_detail_chosen(word: String)
 
 const NOTE_RENDERER: String = "Applies on restart"
 const NOTE_AT_ONCE: String = ""
 const NOTE_PRESET: String = "Resets lighting and shadows along with display quality and frame rate"
 const NOTE_SCALE: String = "Lower is faster and softer"
-const NOTE_TEXTURES: String = "Sharper buildings and things; applies on restart"
+const NOTE_TEXTURES: String = "Nearby model detail, applied on restart"
 const NOTE_CHARACTERS: String = "Sharper player characters; applies on restart"
 const NOTE_CHARACTERS_WEB: String = "This renderer always draws Low"
 const NOTE_DYNAMIC_SCALE: String = "Lowers the render scale when the graphics card falls behind; the render scale is the most"
@@ -50,13 +51,10 @@ const NOTE_LAND_MESH: String = "Ground shape near you: 4x4 keeps cliff edges sha
 const NOTE_FINE: String = "Adds grain and relief to nearby ground and streets. Turn off to reduce GPU work."
 const NOTE_WATER: String = "Foam, light on shallow beds, reflections of banks and far shores; High reflects further and costs more"
 const NOTE_WATER_COMPATIBILITY: String = "Foam and light on shallow beds; this renderer draws no reflections"
-const NOTE_FINE_COMPATIBILITY: String = "This renderer draws the ground without pictures"
 const NOTE_LAND: String = "Off draws the land from the shipped levels alone, without the near detail"
-const NOTE_LAND_COMPATIBILITY: String = "This renderer draws the land from the shipped levels alone"
-const DEV_TEXTURES: String = "Meshy models; preview always High"
+const DEV_TEXTURES: String = "Streams model textures on Mobile and Forward+"
 const DEV_TREES: String = "kit trees everywhere, conifers and firs too (tuned: %s)"
 const DEV_TREES_ENV: String = "INDEMMA_TREE_TRIAL holds for this run"
-const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
 
 var developer: bool = false
 var renderer_choice: String = "auto"
@@ -126,6 +124,7 @@ func _init() -> void:
 	add_heading("Scenery")
 	add_row("props", "Small-prop detail")
 	add_row("trees", "Trees")
+	add_row("house_detail", "House detail")
 	add_heading("Terrain & water")
 	add_row("water", "Water")
 	add_row("features", "Land features")
@@ -243,7 +242,7 @@ func refresh() -> void:
 	notes["dynamic_scale"].text = NOTE_DYNAMIC_SCALE if dynamic_flag.is_empty() \
 		else noted(NOTE_FOR_THIS_RUN, "%s on the command line" % dynamic_flag)
 	fill_anti_aliasing()
-	fill("textures", GraphicsSettings.TEXTURE_CHOICES, ["High (up to 1024 px)", "Low (up to 256 px)"],
+	fill("textures", GraphicsSettings.TEXTURE_CHOICES, ["High (native)", "Medium (512 px)", "Low (256 px)", "Minimum (128 px)"],
 		GraphicsSettings.model_textures_in(path))
 	notes["textures"].text = noted(NOTE_TEXTURES, DEV_TEXTURES)
 	fill("characters", GraphicsSettings.CHARACTER_TEXTURE_CHOICES, ["Low (1024 px)", "Medium (2048 px)", "High (4096 px)"],
@@ -282,7 +281,7 @@ func refresh() -> void:
 	fill("barrier", GraphicsSettings.BARRIER_DETAIL_CHOICES, ["Auto (Full on Forward+)", "Full", "Light"],
 		GraphicsSettings.barrier_detail_in(path))
 	notes["barrier"].text = NOTE_BARRIER
-	fill("land", GraphicsSettings.LAND_DETAIL_CHOICES, ["Off (drawn live)", "Low", "Medium", "High"],
+	fill("land", GraphicsSettings.LAND_DETAIL_CHOICES, ["Off (far levels only)", "On"],
 		GraphicsSettings.land_detail_in(path))
 	fill("land_mesh", GraphicsSettings.LAND_MESH_CHOICES, ["4x4 (sharp cliffs)", "Adaptive (4x4 at cliffs)", "2x2", "1x1"],
 		GraphicsSettings.land_mesh_in(path))
@@ -290,9 +289,12 @@ func refresh() -> void:
 	fill("atlas", [false, true], ["Off", "Auto"], GraphicsSettings.atlas_in(path))
 	notes["atlas"].text = "Auto strengthens hills, woods, water and roads as you zoom out over the world. No extra render pass."
 	fill("fine", [true, false], ["On", "Off"], GraphicsSettings.ground_fine_in(path))
-	notes["fine"].text = NOTE_FINE if LandBakeScript.available() else NOTE_FINE_COMPATIBILITY
-	notes["land"].text = NOTE_LAND if LandBakeScript.available() else NOTE_LAND_COMPATIBILITY
+	notes["fine"].text = NOTE_FINE
+	notes["land"].text = NOTE_LAND
 	fill("water", GraphicsSettings.WATER_CHOICES, ["Plain", "Low", "High"], GraphicsSettings.water_in(path))
+	fill("house_detail", GraphicsSettings.HOUSE_DETAIL_CHOICES, ["Low", "Medium", "High"],
+		GraphicsSettings.house_detail_in(path))
+	notes["house_detail"].text = "Low skips parallax relief for speed; Medium adds surface relief; High adds roof moss, damp footings and chimney soot."
 	fill_lighting()
 	for key: String in notes:
 		notes[key].visible = not notes[key].text.is_empty()
@@ -495,11 +497,16 @@ func picked(key: String, index: int) -> void:
 			said.emit("Water: %s" % pickers[key].get_item_text(index))
 			lighting_chosen.emit()
 			show_feature_notes()
+		"house_detail":
+			GraphicsSettings.write_house_detail(str(value), path)
+			house_detail_chosen.emit(str(value))
+			said.emit("House detail: %s. %s" % [pickers[key].get_item_text(index), notes[key].text])
 	refresh()
 
 func choose_preset(name: String) -> void:
 	var preset: Dictionary = GraphicsSettings.PRESETS[name]
 	GraphicsSettings.store_preset(name, path)
+	house_detail_chosen.emit(str(preset["house_detail"]))
 	Engine.max_fps = int(preset["fps"])
 	RenderScale.choose(get_viewport(), float(preset["scale"]))
 	var owner: RenderScale = RenderScale.owner_of(get_viewport())

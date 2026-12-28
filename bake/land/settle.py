@@ -57,6 +57,12 @@ ARCH_LEAST = 0.25
 DECK_SPAN = 16.0
 ARCH_SPAN_SHARE = 0.125
 DECK_UNDERSIDE = 0.7
+MODEL_CLEAR = 2.5
+MODEL_SEAT = 0.03
+FIGURE_HALF = 1.0
+MODEL_KEPT = {
+    "11216": "Nen Kalthar small bridge: the room says it is built low and almost flat, so close to the water that a boat might be unable to pass",
+}
 BUILT_OR_DUG = vocab.terrain("built_or_dug")
 HORIZONTAL = ("west", "north", "east", "south")
 VERTICAL = ("up", "down")
@@ -208,6 +214,14 @@ def passage_floor(level):
     underside, DECK_UNDERSIDE under its top, clears the water by BRIDGE_CLEARANCE_MIN, so that a swimmer or a boat passes under it.
     A deck its banks rise to stands level at it (deck_floor.deck_floor()); a held deck reaches it with its arch (arch_rise())."""
     return float(level) + BRIDGE_CLEARANCE_MIN + DECK_UNDERSIDE
+
+
+def model_floor(below, hang):
+    """bridge.passage for a deck drawn as a model: the least floor of a deck whose model hangs `hang` under its roadway (the piece's `under`,
+    tools/meshy_kit/bridge_walk.py) over the rooms below it, floors `below`: the model's underside within FIGURE_HALF of the room below's
+    middle clears the highest of them by MODEL_CLEAR, so that a person standing there is not inside it (tests/bridge_deck_crowd_smoke.gd), the game seating the model MODEL_SEAT under the roadway
+    (BridgeModel.SINK). A bridge of MODEL_KEPT keeps its deck (bake-rules 7.4), left out by below_of() and headroom_faults()."""
+    return max(float(f) for f in below) + MODEL_CLEAR + float(hang) + MODEL_SEAT
 
 
 def arch_rise(clear):

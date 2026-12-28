@@ -90,9 +90,10 @@ func pure() -> void:
 			else resolver.command_for(str(entry["context"]), event)
 		if got != str(entry["command"]):
 			wrong.append("%s: %s, not %s" % [entry["key"], got, entry["command"]])
-		if spec.chord.physical and str(entry["context"]) == InputBindings.PLAY and resolver.pad_command(event) != got:
+		if spec.chord.pad and str(entry["context"]) == InputBindings.PLAY and resolver.pad_command(event) != got:
 			wrong.append("%s is a keypad key the pad does not answer" % entry["key"])
 	check(checked > 20 and wrong.is_empty(), "every shipped key runs exactly its command (%d): %s" % [checked, wrong])
+	position_keys()
 	# The arrow keys are keys: no plain click is named like them (a click on the world once ran `#turn left`).
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
@@ -137,6 +138,35 @@ func pure() -> void:
 	check(not "F8" in resolver.hints("#window map"), "a key bound to an alias is no hint of what the alias runs")
 	check(resolver.hint("#window sheet") == "P" and resolver.hint("#nothing") == "", "a command with no key has no hint")
 
+static func at_position(typed: Key) -> InputEventKey:
+	var event := InputEventKey.new()
+	event.pressed = true
+	event.physical_keycode = KEY_QUOTELEFT
+	event.keycode = typed
+	return event
+
+func position_keys() -> void:
+	var resolver := InputBindings.new()
+	resolver.lay([])
+	for typed: Key in [KEY_QUOTELEFT, KEY_SECTION, KEY_NONE]:
+		check(resolver.command_for(InputBindings.PLAY, at_position(typed)) == "#peek stat" and resolver.by_position(at_position(typed))
+			and not resolver.on_pad(at_position(typed)), "the key left of 1 peeks whatever it types: %s" % typed)
+	var elsewhere := InputEventKey.new()
+	elsewhere.physical_keycode = KEY_BACKSLASH
+	elsewhere.keycode = KEY_QUOTELEFT
+	check(resolver.command_for(InputBindings.PLAY, elsewhere) != "#peek stat", "a grave accent typed by another key is not that key")
+	var by_symbol := InputProfile.new()
+	by_symbol.bindings["play|Section"] = "look"
+	resolver.lay([by_symbol])
+	check(resolver.command_for(InputBindings.PLAY, at_position(KEY_SECTION)) == "look", "the player's binding of what it types wins")
+	var by_place := InputProfile.new()
+	check(by_place.read_text("#bind Physical F=score", "own").is_empty(), "a player binds by position")
+	resolver.lay([by_place])
+	var f := InputEventKey.new()
+	f.physical_keycode = KEY_F
+	f.keycode = KEY_F
+	check(resolver.command_for(InputBindings.PLAY, f) == "score", "the player's binding by position wins over a shipped letter")
+
 func language() -> void:
 	var engine := CommandEngine.new()
 	var resolver := InputBindings.new()
@@ -152,7 +182,7 @@ func language() -> void:
 	engine.run_typed("#bind F6=#window map")
 	check(engine.core.bindings.get("play|F6") == "#window map", "a player can use F6 for a window")
 	engine.run_typed("#bind F5=kill $target")
-	check(engine.core.bindings.get("play|F5") == "kill $target" and said.back().contains("open $door"), "#bind says what it took: %s" % [said.back()])
+	check(engine.core.bindings.get("play|F5") == "kill $target" and said.back().contains("#slot 5"), "#bind says what it took: %s" % [said.back()])
 	engine.run_typed("#help slots")
 	check(said.back().contains("#slot N") and not said.back().contains("#window WHICH"), "#help GROUP is one page: %s" % [said.back()])
 	check(engine.group_of("#window map") == "Windows" and engine.group_of("look") == "" and engine.group_of("#alias x=y") == "Rules",
@@ -195,10 +225,10 @@ func prompt_migration() -> void:
 	AtomicFile.write_text(config.path_join("system/keys.txt"), "#bind R=#reply\n")
 	var said: PackedStringArray = RulesMigration.run(folder)
 	var core: String = FileAccess.get_file_as_string(ConfigTree.core_path(folder))
-	check(core.contains("#bind Alt+T=#prompt -pick=tellers tell: tell $0\n") and core.contains("#bind R=#prompt -pick=tellers -value=$tell tell: tell $0\n")
+	check(core.contains("#bind Alt+T=#prompt -pick=tellers tell: tell $0\n") and core.contains("#bind R=#prompt -pick=tellers -value=$tell reply: tell $0\n")
 		and core.contains("#alias tg=#prompt -pick=tellers -value=Gandalf tell: tell $0;say hi") and core.contains("say #replying"),
 		"#tellto [NAME] and #reply become #prompt -pick=tellers, a word that only begins so stays: %s" % core)
-	check(FileAccess.get_file_as_string(ConfigTree.character_path(folder, "bob")).contains("#bind F9=#prompt -pick=tellers -value=$tell tell: tell $0"),
+	check(FileAccess.get_file_as_string(ConfigTree.character_path(folder, "bob")).contains("#bind F9=#prompt -pick=tellers -value=$tell reply: tell $0"),
 		"a character's file too")
 	check(FileAccess.get_file_as_string(config.path_join("system/keys.txt")) == "#bind R=#reply\n", "the shipped copies are left to the release")
 	check(FileAccess.file_exists(ConfigTree.core_path(folder) + ".bak") and said.size() == 2, "the files before are kept, each said: %s" % [said])
@@ -254,6 +284,31 @@ func run() -> void:
 	app.commands.run_bound("kill $target")
 	check(link.sent.is_empty() and spy.asked.is_empty(), "a bound kill with no target sends nothing: %s" % [link.sent])
 	app.session_controller.actions = was
+
+	app.console.focus_input()
+	await settle()
+	var held: InputEventKey = at_position(KEY_QUOTELEFT)
+	held.unicode = 96
+	link.sent.clear()
+	Input.parse_input_event(held)
+	await settle(2)
+	check(not link.sent.has("stat") and app.console.input.text.ends_with("`"),
+		"the key left of 1 types into the command line: %s '%s'" % [link.sent, app.console.input.text])
+	app.console.input.clear()
+	app.console.input.release_focus()
+	app.get_viewport().gui_release_focus()
+	await settle()
+	link.sent.clear()
+	Input.parse_input_event(held.duplicate())
+	await settle(2)
+	check(link.sent.has("stat"), "and peeks at stat with no field typing: %s" % [link.sent])
+
+	link.feed([["Char.Vitals", {"mood": "wimpy", "spell-effort": "quick"}]])
+	await settle()
+	link.sent.clear()
+	app.commands.run_typed("#change mood swap")
+	app.commands.run_typed("#change cast swap")
+	check(link.sent == ["change mood aggressive", "change spellcasting normal"], "swap goes to the other of the two: %s" % [link.sent])
 
 	app.queue_free()
 	await settle(2)

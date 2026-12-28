@@ -10,6 +10,9 @@ extends RefCounted
 ## A Meshy kit tree is one surface, trunk and leaves together: the leaves are what stands above this share of its height.
 const CROWN_FROM: float = 0.45
 const KEPT: StringName = &"tree_leaves_crown"
+## On a leaf mass: the surface of the tree's mesh it was cut from, and its points where they stand on that tree.
+const SURFACE: StringName = &"tree_leaves_surface"
+const STOOD: StringName = &"tree_leaves_stood"
 
 ## The kit piece the `pick`th clump is taken from under the Trees setting now.
 static func piece_for(pick: int) -> String:
@@ -37,26 +40,37 @@ static func crown(pick: int) -> Mesh:
 	var whole: Mesh = NatureMeshes.mesh(piece) if NatureKit.has(piece) else null
 	if whole == null:
 		return TerrainDressing.crown_mesh()
+	var made: Mesh = leaves_of(whole, piece)
+	return made if made != null else TerrainDressing.crown_mesh()
+
+## cut() of `whole`, the mesh of the piece `piece`, made once and kept on it. Null where it has no leaves.
+static func leaves_of(whole: Mesh, piece: String) -> Mesh:
 	if whole.has_meta(KEPT):
 		return whole.get_meta(KEPT)
 	var made: Mesh = cut(whole, is_trial_piece(piece) or piece == ModelSet.LEAF_CROWN, 0.0 if piece == ModelSet.LEAF_CROWN else CROWN_FROM)
-	if made == null:
-		return TerrainDressing.crown_mesh()
-	whole.set_meta(KEPT, made)
+	if made != null:
+		whole.set_meta(KEPT, made)
 	return made
 
 ## The leaves of `whole`: for a Nature Kit tree its "leafs" surface, for a Meshy tree the triangles above `share` of its height (0 for the
 ## leaf crown, PERF.35: all of it);
 ## centred on the origin and fitted to the box of the blob. Null where there are none.
 static func cut(whole: Mesh, meshy: bool, share: float = CROWN_FROM) -> Mesh:
+	var cards: bool = whole.has_meta(Palette.CANOPY_CUTOUT)
 	var material: Material = null
 	var arrays: Array = []
+	var taken: int = 0
 	for surface: int in range(whole.get_surface_count()):
 		var candidate := whole.surface_get_material(surface) as StandardMaterial3D
-		if meshy or (candidate != null and candidate.resource_name.begins_with("leafs")):
-			arrays = GpuReadback.arrays(whole, surface)
-			material = candidate
-			break
+		if cards:
+			if candidate == null or not candidate.has_meta(Palette.CANOPY_CUTOUT):
+				continue
+		elif not meshy and (candidate == null or not candidate.resource_name.begins_with("leafs")):
+			continue
+		arrays = GpuReadback.arrays(whole, surface)
+		material = candidate
+		taken = surface
+		break
 	if arrays.is_empty():
 		return null
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -73,7 +87,7 @@ static func cut(whole: Mesh, meshy: bool, share: float = CROWN_FROM) -> Mesh:
 	for vertex: Vector3 in vertices:
 		low = minf(low, vertex.y)
 		high = maxf(high, vertex.y)
-	var floor_y: float = low + (high - low) * share if meshy else -INF
+	var floor_y: float = low + (high - low) * share if meshy and not cards else -INF
 	var renumber: Dictionary = {}
 	var kept := PackedInt32Array()
 	var from := PackedInt32Array()
@@ -121,4 +135,9 @@ static func cut(whole: Mesh, meshy: bool, share: float = CROWN_FROM) -> Mesh:
 	GpuReadback.add_surface(made, Mesh.PRIMITIVE_TRIANGLES, out)
 	made.surface_set_material(0, material)
 	made.set_meta(&"tree_leaves", true)
+	made.set_meta(SURFACE, taken)
+	var stood := PackedVector3Array()
+	for i: int in from:
+		stood.append(vertices[i])
+	made.set_meta(STOOD, stood)
 	return made

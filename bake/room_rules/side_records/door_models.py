@@ -181,17 +181,15 @@ def palisaded(w, settlement):
         return False
     c = w.catalogue
     palisade = words.rx("map_presentation.PALISADE_WORDS")
-    open_rooms = orcish = named = 0
+    open_rooms = named = 0
     for room in members:
         if room not in c.rooms:
             continue
         if c.field(room, "terrain") not in ("INDOORS", "TUNNEL", "CAVERN"):
             open_rooms += 1
-        if w.people.read_culture(room) == "orcish":
-            orcish += 1
         if palisade.search(p.text(w, room)):
             named += 1
-    if open_rooms < 2 or orcish * 2 > len(members):
+    if open_rooms < 2:
         return False
     if named >= 2:
         return True
@@ -339,6 +337,12 @@ def fitted(w, rooms, front):
     return {"model": "", "front": {}, "by": ""}
 
 
+def between_buildings(w, way):
+    room, _direction, to = way
+    space = w.layout.space_of(room)
+    return space != w.layout.WORLD and to in w.catalogue.rooms and w.layout.space_of(to) == space and w.sky.look_sky(to) != "open"
+
+
 def standing_for(w, rooms, front):
     room, model = asked_for(w, rooms)
     if not model:
@@ -355,6 +359,8 @@ def standing_for(w, rooms, front):
         design = kit_house.design_of(w, ground, sorted(looks_of(model)), front, ways, builders(w, ground))
         if design:
             return {"model": kit_house.file_of(design), "front": front, "by": "kit"}
+        outward = [way for way in ways if not between_buildings(w, way)]
+        choice = fit(model, front, outward, room, family(model), storey_span(w, rooms))
     if choice["front"] is not front:
         turned = choice["front"]
         entry = w.catalogue.exits_of(turned["room"]).get(turned["dir"], {})

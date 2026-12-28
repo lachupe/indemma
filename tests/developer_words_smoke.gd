@@ -5,8 +5,7 @@ extends "res://tests/test_support.gd"
 # no map. With Developer off the room details window shows no file name, id, package name or internal word -- no
 # source or why under a row, no Stable key or MUME id, no Where section, no map number after an exit's room, no JSON
 # button -- and opens on the description; with it on they are all there. The link status says "Connected" and
-# "Watching". (The cards' source names: tests/hover_card_smoke.gd; the Graphics notes: tests/graphics_settings_smoke.gd.
-# The Log's "(auto: ...)" lines and the room card's Drawn/Missing lines are wanted and stay: not checked away here.)
+# "Watching". (The cards' source names: tests/hover_card_smoke.gd; the Graphics notes: tests/graphics_settings_smoke.gd.)
 #
 #   ./run.sh --headless --script tests/developer_words_smoke.gd
 
@@ -105,9 +104,9 @@ func run() -> void:
 	var link := LinkStatus.new()
 	root.add_child(link)
 	link.show_state("connected", "connected", "driving")
-	check(link.words.text == "Connected", "driving reads Connected: %s" % link.words.text)
+	check(link.words() == "Connected", "driving reads Connected: %s" % link.words())
 	link.show_state("connected", "connected", "observing")
-	check(link.words.text == "Watching", "observing reads Watching: %s" % link.words.text)
+	check(link.words() == "Watching", "observing reads Watching: %s" % link.words())
 	link.free()
 
 	if not failed:

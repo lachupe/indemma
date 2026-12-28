@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "dry-cave-12777237",
  "space": "space:dry-cave-3",
- "bundle_hash": "c708e17a7efd",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A small dry grotto opening south onto a field of briars and old tree stumps, its mouth hung with a heavy animal skin; someone lives here, with a grass bed, a ring of stones and a water barrel. East it runs on into a small dark cave whose walls look half dug out, as if someone meant to enlarge it, with scuffling heard from above.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The floor of this little grotto"
+   "quote": "The floor of this little grotto",
+   "text_hash": "15e40e83d0fd"
   },
   {
    "key": "mume:7564943",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "half dug out along the"
+   "quote": "half dug out along the",
+   "text_hash": "f6c7693fc7f6"
   }
  ],
  "ways": [],

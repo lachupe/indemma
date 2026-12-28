@@ -39,7 +39,7 @@ func _init() -> void:
 	about = ABOUT
 
 static func room_key(server_id: int) -> String:
-	return "mume:%d" % server_id if server_id >= 0 else ""
+	return RoomKey.server(str(server_id)) if server_id >= 0 else ""
 
 ## What is filed of this exit, or an empty Dictionary.
 func filed_exit(room: String, direction: String) -> Dictionary:

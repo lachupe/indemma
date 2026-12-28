@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "a-steep-staircase-5334296",
  "space": "space:a-steep-staircase",
- "bundle_hash": "77a9fa843e8d",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A dwarven grave under the stone ring of Amon Othar: a slab on the hilltop opens on a steep, dark stair of rough-hewn blocks that ends in the looted bottom chamber of a tomb. Behind a hidden block east lies a guarded second treasure room, from which a forced hidden way leads down to a white antechamber; a long tiled corridor runs east, gently down, through a fire-blackened stretch to a carved hall whose hidden doors open on the true tomb to the north and a small bloodstained niche to the south.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "the stairs descend into the depths"
+   "quote": "the stairs descend into the depths",
+   "text_hash": "160b314d53cc"
   },
   {
    "key": "mume:4807660",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "Surrounded on four sides by massive stone walls"
+   "quote": "Surrounded on four sides by massive stone walls",
+   "text_hash": "47be4d17111f"
   },
   {
    "key": "mume:15499986",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "a narrow room with a low"
+   "quote": "a narrow room with a low",
+   "text_hash": "ae0430d8e8d1"
   },
   {
    "key": "mume:12084810",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": -2,
    "basis": "context",
-   "quote": "near:A Secret Passage"
+   "quote": "near:A Secret Passage",
+   "text_hash": "4899314fa69f"
   },
   {
    "key": "mume:9508175",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": -2,
    "basis": "stated",
-   "quote": "the walls and along the ceiling"
+   "quote": "the walls and along the ceiling",
+   "text_hash": "1f4a9fa3221f"
   },
   {
    "key": "mume:6701720",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": -2,
    "basis": "stated",
-   "quote": "an arched passage through the mountain"
+   "quote": "an arched passage through the mountain",
+   "text_hash": "330b8cf835af"
   },
   {
    "key": "mume:4968746",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": -2,
    "basis": "stated",
-   "quote": "Deep below the mountains lies this small"
+   "quote": "Deep below the mountains lies this small",
+   "text_hash": "cbdefa746b6d"
   },
   {
    "key": "mume:10825558",
@@ -78,7 +84,8 @@
    "made": "built",
    "level": -2,
    "basis": "context",
-   "quote": "near:Carved Hall"
+   "quote": "near:Carved Hall",
+   "text_hash": "3aea7798ff8f"
   },
   {
    "key": "mume:3588163",
@@ -87,7 +94,8 @@
    "made": "built",
    "level": -2,
    "basis": "implied",
-   "quote": "made by master craftsmen; the ceiling is"
+   "quote": "made by master craftsmen; the ceiling is",
+   "text_hash": "02a66969fba5"
   }
  ],
  "ways": [

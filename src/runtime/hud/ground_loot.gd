@@ -34,6 +34,7 @@ var hud: Hud = null
 var view: GroundItemsView = null
 var source: GroundItems = null
 var dialog := LootDialog.new()
+var coins: CoinLoot = null
 ## The card over a picture the pointer rests on; a fresh one each time, as the inventory's.
 var card: Control = null
 var rows: LootRows = null
@@ -48,15 +49,18 @@ var _look_in: float = -1.0
 ## Counts down from the quiet look's reply to the dialog's settle(); -1 while no reply is awaited.
 var _settle_in: float = -1.0
 var _room: String = ""
+var _resting := RestingPick.new()
+var _found: int = 0
 
 func _init() -> void:
 	HeldNodes.own(self)
 	name = "GroundLoot"
 
-## Takes the explorer's parts: `view` draws the markers and pictures from `objects`; the dialog and the card stand on
-## the HUD's popup layer.
 func bind(contexts: Contexts, the_hud: Hud, the_view: GroundItemsView, objects: GroundItems, propose_line: Callable) -> void:
 	ctx = contexts
+	coins = ctx.session.readers.coin_loot
+	if ctx.session.link != null and ctx.session.room_chars != null:
+		coins.listen(ctx.session.link, ctx.session.room_chars)
 	hud = the_hud
 	view = the_view
 	source = objects
@@ -69,6 +73,9 @@ func bind(contexts: Contexts, the_hud: Hud, the_view: GroundItemsView, objects: 
 	dialog.card_for = item_card
 	dialog.picture_for = rows.picture
 	hud.add_overlay(dialog)
+	hud.laid_out.connect(func() -> void:
+		if dialog.visible:
+			place_dialog())
 	DialogStack.join(dialog, dialog.close)
 	if source != null:
 		source.objects_changed.connect(func(_items: PackedStringArray) -> void: refresh_dialog.call_deferred())
@@ -173,6 +180,8 @@ func _process(delta: float) -> void:
 	FrameBudget.end(&"hud.ground_loot")
 
 func process_frame_work(delta: float) -> void:
+	if coins != null and coins.eligible():
+		try_coins()
 	if _look_in >= 0.0:
 		_look_in -= delta
 		if _look_in < 0.0:
@@ -183,20 +192,39 @@ func process_frame_work(delta: float) -> void:
 			dialog.settle()
 	step(delta)
 
-## One frame of the hover: the card up over a picture the pointer has rested on for REST_SECONDS, away otherwise.
+func try_coins() -> void:
+	var reader: QuietRead = ctx.session.quiet
+	var gate: SessionGate = ctx.session.gate
+	if not gate.in_game or not gate.driving() or ctx.session.link.is_shared():
+		coins.cancel()
+		return
+	if reader == null or not gate.auto_wait().is_empty() or reader.reading() or not reader.settled() or not reader.queue.is_empty():
+		return
+	if not coins.looking:
+		coins.begin_look()
+		if not ctx.commands.send_auto("look", AutoCommands.SOURCE_LOOT):
+			coins.cancel()
+	elif not coins.command.is_empty():
+		var command: String = coins.command
+		coins.cancel()
+		if ctx.commands.press(&"get") and ctx.commands.send_auto(command, AutoCommands.SOURCE_LOOT):
+			_look_in = LOOK_AFTER
+
 func step(delta: float) -> void:
 	var viewport: Viewport = view.get_viewport() if view != null and view.is_inside_tree() else null
 	if viewport == null or hud == null:
+		_resting.drop()
 		put_away()
 		return
 	var at: Vector2 = viewport.get_mouse_position()
 	var moved: bool = at.distance_to(_last_pointer) > 1.5
 	_last_pointer = at
 	var icon: Node3D = null
-	if not blocked(viewport, at):
-		var found: Dictionary = loot_at(at)
-		icon = found.get("icon") as Node3D
-	if icon == null or not is_instance_valid(icon):
+	if blocked(viewport, at):
+		_resting.drop()
+	else:
+		icon = icon_under(viewport, at)
+	if icon == null:
 		put_away()
 		return
 	if icon != _candidate:
@@ -215,11 +243,21 @@ func step(delta: float) -> void:
 	hud.add_overlay(card)
 	place_card(at, viewport.get_visible_rect())
 
+func icon_under(viewport: Viewport, at: Vector2) -> Node3D:
+	if _resting.stands(at, viewport, ctx.body.room() if ctx != null else ""):
+		var kept := instance_from_id(_found) as Node3D
+		if _found == 0 or (kept != null and not kept.is_queued_for_deletion() and kept.is_visible_in_tree()):
+			return kept
+	var icon := loot_at(at).get("icon") as Node3D
+	_resting.keep()
+	_found = 0 if icon == null else icon.get_instance_id()
+	return icon
+
 ## Whether no card may be up: the pointer taken or a button down, a control under it, or a dialog open.
 func blocked(viewport: Viewport, at: Vector2) -> bool:
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or Input.get_mouse_button_mask() != 0:
 		return true
-	if not viewport.get_visible_rect().has_point(at) or viewport.gui_get_hovered_control() != null:
+	if not viewport.get_visible_rect().has_point(at) or WorldPointer.covered(viewport):
 		return true
 	return DialogStack.top(viewport.get_tree()) != null
 

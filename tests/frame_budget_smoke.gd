@@ -93,6 +93,7 @@ func check_history() -> void:
 	check(record["work_median_ms"] == 30 and record["draw_median_ms"] == 220, "draw wall time stays distinct from GPU time")
 	check(record.has("window_px") and record.has("vsync_mode") and record.has("draw_calls")
 		and record.has("pipelines_total") and record.has("fps_cap"), "history records presentation and workload")
+	check_machine_memory(record)
 	history.sample(100 + 2 * RenderHistory.PERIOD_US, 8000, 4000, 2000, root, log_file)
 	IoQueue.settle(path)
 	var rows: PackedStringArray = FileAccess.get_file_as_string(path).strip_edges().split("\n")
@@ -108,6 +109,18 @@ func check_history() -> void:
 	check(rows.size() == 3 and restarted["run"] == "two" and not restarted.has("gpu_median_ms")
 		and not restarted.has("draw_median_ms"),
 		"restart keeps prior intervals and distinguishes an unavailable GPU timer")
+
+func check_machine_memory(record: Dictionary) -> void:
+	var available: int = TypedRead.int_of(record, "machine_available_mb", -2)
+	var swapped: int = TypedRead.int_of(record, "machine_swap_used_mb", -2)
+	if FileAccess.file_exists("/proc/meminfo"):
+		check(available > 0 and available < 1 << 24 and swapped >= 0 and swapped < 1 << 24,
+			"a window holds the machine's available memory and swap used in MB: %d, %d" % [available, swapped])
+	else:
+		check(available == -1 and swapped == -1, "no /proc/meminfo, so -1: %d, %d" % [available, swapped])
+	var made: Dictionary = MachineMemory.megabytes("MemTotal: 8388608 kB\nMemAvailable: 2097152 kB\nSwapTotal: 4194304 kB\nSwapFree: 1048576 kB\n")
+	check(made == {"machine_available_mb": 2048, "machine_swap_used_mb": 3072}, "MemAvailable and swap used from the text: %s" % str(made))
+	check(MachineMemory.megabytes("") == {"machine_available_mb": -1, "machine_swap_used_mb": -1}, "-1 where it cannot be read")
 
 func check_turns() -> void:
 	var turns := StreamTurns.new()

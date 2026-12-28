@@ -21,6 +21,10 @@ static func reach_shader() -> Shader:
 static func is_surface_shader(shader: Shader) -> bool:
 	return shader == SURFACE_PLAIN or shader == SURFACE_SSR
 
+static func apply_inputs(material: ShaderMaterial, inputs: Dictionary) -> void:
+	for name: Variant in inputs:
+		material.set_shader_parameter(StringName(name), inputs[name])
+
 static func bind_surface(node: MeshInstance3D, material: ShaderMaterial) -> ShaderMaterial:
 	material.shader = surface_shader()
 	material.set_shader_parameter(&"wave_tile", WAVES)

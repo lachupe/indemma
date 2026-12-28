@@ -531,7 +531,7 @@ func find_enclosed() -> Array[Dictionary]:
 	var free: PackedByteArray = []
 	free.resize(count)
 	for i: int in range(count):
-		free[i] = 1 if _frame[i] == _world and _owner[i] < 0 and not deathtrap(i) else 0
+		free[i] = 1 if _frame[i] == _world and _owner[i] < 0 and not undrawn(i) else 0
 	var part: PackedInt32Array = []
 	part.resize(count)
 	part.fill(-1)
@@ -680,7 +680,7 @@ func compact(i: int) -> bool:
 ## piece keeps its record, so that the found tool's matcher gives the place its id; the others' rooms move to it, and
 ## the spaces nested in them nest in it (the anchors are chosen again after). A place over `settings.place_cap` rooms, or over `settings.place_storey_cap` on
 ## one storey, is left in its pieces and flagged "one place too large". `apart` holds the spaces a hand keeps as they
-## are (turned down, or rooms moved by hand): they are never a piece. Runs after the claims and a first choice of anchors.
+## are (turned down, or rooms listed or cut by hand): they are never a piece. Runs after the claims and a first choice of anchors.
 func merge_one_places(apart: Dictionary[int, bool]) -> void:
 	var piece: Dictionary[int, bool] = {}
 	for index: int in range(_spaces.size()):

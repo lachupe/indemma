@@ -161,6 +161,22 @@ class Run(unittest.TestCase):
         _, after = self.run_step()
         self.assertIn("well", self.names(after, KEYS[1]))
 
+    def test_a_room_the_cave_shell_draws_gets_no_archway_and_a_built_one_underground_keeps_it(self):
+        text = "A stone archway has been hewn here."
+        rooms = [(i, str(9000 + i), "A Hewn Way", (i, 0, 0), [("area", "Testland"), ("terrain", terrain), ("description", text + "\n")], [])
+                 for i, terrain in ((1, "CAVERN"), (2, "TUNNEL"), (3, "INDOORS"))]
+        path = os.path.join(self.tmp.name, "caves.xml")
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(test_ingest.xml(rooms))
+        self.seed = transform_props.RUN["map"] = map_import.fresh_seed(path)
+        self.write_readings([{"key": KEYS[i], "props": [{"kind": "archway", "what": "a stone archway", "where": "north", "e": text.rstrip(".")}]}
+                             for i in KEYS])
+        for shell in ((1,), (2, 3), ()):
+            self.write_layer("found.json", {"spaces": {}, "facts": {"masonry": {KEYS[i]: {"drawer": "shell"} for i in shell}}})
+            _, after = self.run_step()
+            drawn = {i for i in KEYS if any(name.startswith("archway") for name in self.names(after, KEYS[i]))}
+            self.assertEqual(drawn, set(KEYS) - set(shell))
+
     def test_a_hand_entry_reaches_its_room_and_no_other(self):
         _, before = self.run_step()
         self.write_layer("readings.json", {"schema": 3, "world": "mume", "rooms": {KEYS[1]: {"suppress": ["well"]}}})
@@ -220,11 +236,14 @@ class Run(unittest.TestCase):
         for kind, expected in original.items():
             self.assertEqual(self.store.reader().all(kind), expected, kind)
 
-    def test_a_found_fact_that_is_no_sky_computes_nothing_and_a_sky_fact_runs_again(self):
+    def test_a_found_fact_no_prop_rule_reads_computes_nothing_and_a_sky_or_a_drawer_runs_again(self):
         self.run_step()
+        self.write_layer("found.json", {"spaces": {}, "facts": {"chamber": [KEYS[1]]}})
+        counts, _ = self.run_step()
+        self.assertEqual((counts["woken"], counts["computed"], counts["changed"]), (0, 0, 0), "a chamber fact woke the props")
         self.write_layer("found.json", {"spaces": {}, "facts": {"chamber": [KEYS[1]], "masonry": {KEYS[1]: {"drawer": "shell"}}}})
         counts, _ = self.run_step()
-        self.assertEqual((counts["woken"], counts["computed"], counts["changed"]), (0, 0, 0), "a chamber and a masonry fact woke the props")
+        self.assertGreater(counts["computed"], 0, "who draws a room did not reach the props")
         self.write_layer("found.json", {"spaces": {}, "facts": {"chamber": [KEYS[1]], "sky": {KEYS[1]: "roofed"}}})
         counts, _ = self.run_step()
         self.assertGreater(counts["computed"], 0, "a sky fact is read by the props")
@@ -244,6 +263,81 @@ class Run(unittest.TestCase):
         self.write_readings([WELL_READING])
         _, rooms = self.run_step()
         self.assertEqual(rooms[KEYS[3]], {"baked_props": []})
+
+    def test_one_and_four_workers_write_identical_bytes(self):
+        from unittest.mock import patch
+        rooms = [
+            (1, "9001", "A Village Green", (0, 0, 0), [("area", "Testland"), ("terrain", "FIELD"), ("description", WELL_TEXT + "\n")],
+             [("south", ["2"], ["EXIT"], [], None)]),
+            (2, "9002", "At the Well", (0, -1, 0), [("area", "Testland"), ("terrain", "FIELD"), ("description", WELL_TEXT + "\n")], []),
+        ]
+        for rid in range(3, 13):
+            rooms.append((rid, str(9000 + rid), "Room %d" % rid, (rid, 0, 0),
+                          [("area", "Testland"), ("terrain", "INDOORS" if rid % 2 else "FIELD"),
+                           ("description", "A stone bench stands here.\n" if rid % 3 == 0 else "Grass.\n")], []))
+        path = os.path.join(self.tmp.name, "workers.xml")
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(test_ingest.xml(rooms))
+        seed = transform_props.RUN["map"] = map_import.fresh_seed(path)
+        self.write_readings([
+            dict(WELL_READING, key="mume:9001", props=[dict(WELL_READING["props"][0], where="south")]),
+            dict(WELL_READING, key="mume:9002"),
+        ] + [{"key": "mume:%d" % (9000 + rid)} for rid in range(3, 13)])
+        stores = {}
+        try:
+            for workers in ("1", "4"):
+                store = Store(os.path.join(self.tmp.name, "workers_%s.sqlite" % workers))
+                stores[workers] = store
+                with patch.dict(os.environ, {"BAKE_PIECE_WORKERS": workers}):
+                    transform.run(transform_props, store, seed, self.readings, project=self.project, say=lambda _: None)
+            r1, r4 = stores["1"].reader(), stores["4"].reader()
+            self.assertEqual(r1.step(transform_props.NAME), r4.step(transform_props.NAME))
+            for kind in kinds.KINDS + prop_queue.PRIVATE:
+                keys1, keys4 = r1.keys(kind), r4.keys(kind)
+                self.assertEqual(keys1, keys4, kind)
+                for key in keys1:
+                    self.assertEqual(r1.get_bytes(kind, key), r4.get_bytes(kind, key), (kind, key))
+        finally:
+            for store in stores.values():
+                store.close()
+
+    def test_partial_run_keeps_list_report_rows_and_survives_next_change(self):
+        rooms = list(ROOMS)
+        desc = "An iron portcullis hangs to the north. " + WELL_TEXT + "\n"
+        rooms[0] = (1, "9001", "A Village Green", (0, 0, 0), [("area", "Testland"), ("terrain", "FIELD"), ("description", desc)], [])
+        path = os.path.join(self.tmp.name, "portcullis.xml")
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(test_ingest.xml(rooms))
+        self.seed = transform_props.RUN["map"] = map_import.fresh_seed(path)
+        portcullis = {"kind": "portcullis", "what": "an iron portcullis", "where": "north", "e": "An iron portcullis hangs to the north"}
+        well = WELL_READING["props"][0]
+        self.write_readings([{"key": KEYS[1], "props": [portcullis]}])
+        self.run_step()
+        first = self.store.reader().get(kinds.REPORT, kinds.REPORT_KEY)
+        self.assertTrue(first["way-only kinds in no gateway"])
+        self.write_readings([{"key": KEYS[1], "props": [portcullis, well]}])
+        self.run_step()
+        second = self.store.reader().get(kinds.REPORT, kinds.REPORT_KEY)
+        self.assertEqual(second["way-only kinds in no gateway"], first["way-only kinds in no gateway"])
+        self.write_readings([{"key": KEYS[1], "props": []}])
+        self.run_step()
+        third = self.store.reader().get(kinds.REPORT, kinds.REPORT_KEY)
+        self.assertEqual(third["way-only kinds in no gateway"], [])
+        cold = Store(os.path.join(self.tmp.name, "cold_portcullis.sqlite"))
+        try:
+            transform.run(transform_props, cold, self.seed, self.readings, project=self.project, say=lambda _: None)
+            for kind in kinds.KINDS + prop_queue.PRIVATE:
+                self.assertEqual(self.store.reader().all(kind), cold.reader().all(kind), kind)
+        finally:
+            cold.close()
+
+    def test_lazy_catalogue_raises_on_unbuilt_lookups(self):
+        cat = Catalogue.lazy(self.seed)
+        self.assertEqual(cat.name("1"), "A Village Green")
+        for fn in (lambda: cat.cells["x"], lambda: cat.keys["1"], lambda: cat.ids[KEYS[1]],
+                   cat.streets, cat.lineage, lambda: cat.room_of_key(KEYS[1])):
+            with self.assertRaises(RuntimeError):
+                fn()
 
 
 class WordRules(unittest.TestCase):

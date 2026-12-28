@@ -201,7 +201,8 @@ func start_character() -> void:
 		ProtocolFrames.char_vitals({"opponent": "a black-haired Orc", "opponent-hits": "hurt", "position": "fighting"})])
 
 func place(size: String) -> void:
-	app.hud.set_view_mode("transcript" if size == "full" else "world", false)
+	app.hud.set_full_transcript(size == "full")
+	app.hud.set_view_mode("transcript" if size == "full" else "log", false)
 
 func phase(size: String, tag: String, seconds: float, rate: float) -> void:
 	var key: String = "%s_%s" % [size, tag]

@@ -33,6 +33,7 @@ import json
 import os
 import re
 
+from bake.inputs import side_words
 from bake.room_rules import model_pool
 from bake.shared import meet
 
@@ -63,10 +64,11 @@ STAND_IN = {"dwarven": "mannish"}
 def held_rooms(map_path, overlays_dir):
     """The map ids (str) of the rooms of HELD_SPACES (layout_hand.json `members`, overlay keys), whose sides stay as side_kits gives them."""
     path = os.path.join(overlays_dir, "layout_hand.json")
-    if not os.path.exists(path):
+    try:
+        with open(path, encoding="utf-8") as handle:
+            spaces = json.load(handle).get("spaces") or {}
+    except FileNotFoundError:
         return set()
-    with open(path, encoding="utf-8") as handle:
-        spaces = json.load(handle).get("spaces") or {}
     members = {k for s in HELD_SPACES for k in (spaces.get(s) or {}).get("members") or ()}
     if not members:
         return set()
@@ -124,7 +126,7 @@ def what(world, e, named=()):
     rooms = world["rooms"]
     for k, rid, _ in faces(e):
         side = e.get("dir_" + k) or (pw.OPPOSITE.get(e.get("dir_a")) if k == "b" else e.get("dir_a"))
-        if cr.WALL_NAMED.search(pw.side_sentences(cr.COMPOUND_SIDE.sub("corner", rooms[rid].get("text") or ""), side)):
+        if cr.WALL_NAMED.search(side_words.side_sentences(cr.COMPOUND_SIDE.sub("corner", rooms[rid].get("text") or ""), side)):
             return WALL_COURSE
     if named:
         return None

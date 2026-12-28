@@ -4,9 +4,94 @@ extends RefCounted
 const META: StringName = &"inside_only"
 const LEAVES: StringName = &"inside_only_leaves"
 const STANDING: StringName = &"inside_only_standing"
+const BLIND: StringName = &"inside_only_blind"
+const FACING: StringName = &"inside_only_facing"
 
-static func shows(node: Node, room: String) -> bool:
+var layout: MapLayout
+var owner: String
+var direction: String
+var has_exit: bool
+
+static func of_exit(catalogue: MapCatalogue, room: String, way: String) -> InsideOnly:
+	if catalogue == null or catalogue.layout == null:
+		return null
+	var far := ""
+	var exits := false
+	if way in BakedEdges.VERTICAL:
+		if not BakedEdges.stands(catalogue):
+			return null
+		var edges := BakedEdges.of(catalogue)
+		var edge := edges.record(room, way) if edges != null else null
+		if edge == null or edge.door.is_empty() or edge.portal.is_empty():
+			return null
+		far = edge.b if room == edge.a else edge.a
+		exits = edge.exit_a if room == edge.a else edge.exit_b
+	else:
+		var face := HouseDoor.entry_face(catalogue, room, way)
+		exits = TypedRead.flag(face, "exit")
+		far = TypedRead.text(face, "far")
+	return between(catalogue.layout, room, way, far, exits)
+
+static func between(map: MapLayout, room: String, way: String, far: String, exits: bool = true) -> InsideOnly:
+	if far.is_empty() or map.space_of(room) == map.space_of(far):
+		return null
+	if not SpaceSchema.door_only(map.space(map.space_of(room))) and not SpaceSchema.door_only(map.space(map.space_of(far))):
+		return null
+	var face := InsideOnly.new()
+	face.layout = map
+	face.owner = room
+	face.direction = way
+	face.has_exit = exits
+	return face
+
+func behind(room: String) -> bool:
+	if not has_exit:
+		return true
+	if room == owner or room.is_empty():
+		return false
+	if layout.frame_of(room) != layout.frame_of(owner):
+		return true
+	if direction in BakedEdges.VERTICAL:
+		var rise := layout.storey_of(room) - layout.storey_of(owner)
+		return rise > 0 if direction == "up" else rise < 0
+	var side := Grid.SIDES.find(direction)
+	if side < 0:
+		return false
+	var step := Grid.OFFSETS[side]
+	var rect := layout.rect_of(owner)
+	var offset := layout.centre_of(room) - rect.get_center()
+	return offset.dot(Vector2(step.x, step.y)) >= rect.size[side % 2] * 0.5
+
+static func face_exit(node: Node3D, catalogue: MapCatalogue, room: String, way: String) -> void:
+	var face := of_exit(catalogue, room, way)
+	if face != null:
+		node.set_meta(FACING, face)
+		node.add_to_group(LEAVES)
+
+static func shows(node: Node, room: String, standing: String = "") -> bool:
+	var here := room if standing.is_empty() else standing
+	var behind_face := node.has_meta(FACING) and (node.get_meta(FACING) as InsideOnly).behind(here)
+	if node.has_meta(BLIND):
+		var held: Array = node.get_meta(BLIND)
+		if (behind_face or here in (held[0] as PackedStringArray)) != bool(held[1]):
+			return false
+	elif behind_face:
+		return false
 	return not node.has_meta(META) or room in (node.get_meta(META) as PackedStringArray)
+
+static func blind(node: Node3D, rooms: PackedStringArray, inside: bool, facing: InsideOnly = null) -> void:
+	if facing != null:
+		node.set_meta(FACING, facing)
+	if rooms.is_empty() and facing == null:
+		if node.has_meta(BLIND):
+			node.remove_meta(BLIND)
+			if not node.has_meta(FACING):
+				node.visible = true
+			if not node.has_meta(META) and not node.has_meta(FACING):
+				node.remove_from_group(LEAVES)
+		return
+	node.set_meta(BLIND, [rooms, inside])
+	node.add_to_group(LEAVES)
 
 static func tag_leaves(view: MapRoomView, side: int) -> void:
 	var walled: PackedStringArray = view.room_build.inside_only(view.id, side) if view.room_build != null else PackedStringArray()
@@ -27,7 +112,7 @@ static func tag(node: Node3D, rooms: PackedStringArray) -> void:
 
 static func untag(node: Node3D) -> void:
 	node.remove_meta(META)
-	if node.is_in_group(LEAVES):
+	if node.is_in_group(LEAVES) and not node.has_meta(BLIND) and not node.has_meta(FACING):
 		node.remove_from_group(LEAVES)
 
 static func roofed(catalogue: MapCatalogue, room: String) -> PackedStringArray:
@@ -39,6 +124,6 @@ static func roofed(catalogue: MapCatalogue, room: String) -> PackedStringArray:
 static func follow(tree: SceneTree, room: String, standing: String = "") -> void:
 	var here: String = room if standing.is_empty() else standing
 	for leaf: Node in tree.get_nodes_in_group(LEAVES):
-		var shown: bool = shows(leaf, here if leaf.has_meta(WayObject.LEAF_KIND) or leaf.has_meta(STANDING) else room)
+		var shown: bool = shows(leaf, here if leaf.has_meta(WayObject.LEAF_KIND) or leaf.has_meta(STANDING) else room, here)
 		if (leaf as Node3D).visible != shown:
 			(leaf as Node3D).visible = shown

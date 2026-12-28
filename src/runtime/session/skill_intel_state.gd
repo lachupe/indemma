@@ -4,13 +4,21 @@ extends Node
 signal track_room_updated(tracks: Array[Dictionary], raw_lines: PackedStringArray)
 signal hunting_changed(active: bool, info: Dictionary)
 signal locate_updated(rows: Array[Dictionary], disc_text: String)
-signal scout_updated(direction: String, lines: PackedStringArray, source: String)
+signal scout_updated(direction: String, lines: PackedStringArray)
+signal people_read(list: PlayerList, source: String)
+signal whois_read(lines: PackedStringArray)
+signal whois_card_read(card: WhoisCard)
+signal quests_read(lines: PackedStringArray)
+signal achievements_read(lines: PackedStringArray)
 signal custom_line_added(entry: Dictionary)
 signal cleared
 signal reply_started(tab: String)
 
 const DIRECTIONS: PackedStringArray = ["north", "east", "south", "west", "up", "down"]
 const UNCLAIMED_TAG: String = "text"
+const QUESTS: String = "quests"
+const ACHIEVEMENTS: String = "achievements"
+const RAW_MODES: PackedStringArray = ["locate_obj", PlayerList.WHO, PlayerList.WHERE, QUESTS, ACHIEVEMENTS]
 const SHORT_DIRS: Dictionary = {"n": "north", "e": "east", "s": "south", "w": "west", "u": "up", "d": "down"}
 
 var default_clock := SessionClock.new()
@@ -26,13 +34,26 @@ var locate_rows: Array[Dictionary] = []
 var locate_disc: String = ""
 var scout_direction: String = ""
 var scout_lines: PackedStringArray = []
-var scout_source: String = ""
+var people: Dictionary[String, PlayerList] = {}
+var whois_lines: PackedStringArray = []
+var whois_card: WhoisCard = null
+var _whois_asked: PackedStringArray = []
+var _whois_answered: String = ""
+var _card_is_old: bool = false
+var quests_lines: PackedStringArray = []
+var achievements_lines: PackedStringArray = []
 var custom_pattern: String = ""
 var custom_feed := TextFeed.new()
 
-var dismissed: bool = false
+var dismissed: bool = false:
+	set(value):
+		dismissed = value
+		if dismissed and _waiting_for_content and _buf.is_empty():
+			_mode = ""
+			_waiting_for_content = false
 var commands: InfoCommands = InfoCommands.shipped()
 var shown: Callable = Callable()
+var _waiting_for_content: bool = false
 var _mode: String = ""
 var _mode_arg: String = ""
 var _buf: PackedStringArray = []
@@ -41,8 +62,25 @@ func _init() -> void:
 	name = "SkillIntelState"
 	custom_feed.clock = clock
 
+func listen(link: MumeLink) -> void:
+	PackageRouter.of(link).on(Protocol.MMAPPER_CHAR_WHOIS, _on_whois)
+
+func _on_whois(_package: String, payload: Variant) -> void:
+	if not payload is Dictionary:
+		return
+	var card: WhoisCard = WhoisCard.read(payload)
+	if card == null or not _still_asked(card.asked):
+		return
+	whois_card = card
+	_card_is_old = false
+	whois_card_read.emit(card)
+
+func _still_asked(asked: String) -> bool:
+	return asked.is_empty() or _whois_answered.is_empty() or asked == _whois_answered or _whois_asked.has(asked)
+
 func forget() -> void:
 	dismissed = false
+	_waiting_for_content = false
 	var was_hunting: bool = bool(hunting.get("active", false))
 	room_tracks.clear()
 	track_raw.clear()
@@ -51,7 +89,14 @@ func forget() -> void:
 	locate_disc = ""
 	scout_direction = ""
 	scout_lines.clear()
-	scout_source = ""
+	people.clear()
+	whois_lines.clear()
+	whois_card = null
+	_whois_asked.clear()
+	_whois_answered = ""
+	_card_is_old = false
+	quests_lines.clear()
+	achievements_lines.clear()
 	_mode = ""
 	_mode_arg = ""
 	_buf.clear()
@@ -69,6 +114,9 @@ func stop_hunting() -> void:
 	if was:
 		hunting_changed.emit(false, hunting.duplicate())
 
+func asking_whois() -> bool:
+	return _mode == "whois"
+
 func awaiting_reply() -> bool:
 	return not _mode.is_empty()
 
@@ -79,7 +127,10 @@ func note_command(raw_command: String) -> void:
 	var trimmed: String = raw_command.strip_edges()
 	var rest: String = trimmed.substr(trimmed.find(" ") + 1).strip_edges() if trimmed.find(" ") >= 0 else ""
 	dismissed = false
+	_waiting_for_content = false
 	_buf.clear()
+	if hit.mode != "whois":
+		_whois_asked.clear()
 	match hit.mode:
 		"track":
 			if hit.words.size() == 1:
@@ -113,6 +164,10 @@ func note_command(raw_command: String) -> void:
 		_:
 			_mode = hit.mode
 			_mode_arg = ""
+			if _mode == "whois":
+				var named: String = rest.to_lower().get_slice(" ", 0)
+				_whois_asked.append(named)
+				_card_is_old = _card_is_old or (whois_card != null and whois_card.asked == named)
 	if _mode != "track_hunt":
 		reply_started.emit(hit.tab)
 
@@ -126,9 +181,14 @@ func feed_terminal(text: String, go_ahead: bool = false) -> void:
 	var clean: String = AnsiText.strip(text).replace("\r", "")
 	if clean.is_empty() and not go_ahead:
 		return
-	for raw: String in clean.split("\n", true):
+	var lines: PackedStringArray = clean.split("\n", true)
+	var prompt_at: int = lines.size() - 1 if go_ahead and ExamineCapture.is_prompt(clean) else -1
+	for index: int in range(lines.size()):
+		var raw: String = lines[index]
 		var trimmed: String = raw.strip_edges()
 		if trimmed.is_empty():
+			if _mode in [QUESTS, ACHIEVEMENTS] and index < lines.size() - 1:
+				_buf.append(raw)
 			continue
 		if not custom_pattern.is_empty() and trimmed.to_lower().contains(custom_pattern.to_lower()):
 			var custom_entry: Dictionary = custom_feed.push({
@@ -137,8 +197,7 @@ func feed_terminal(text: String, go_ahead: bool = false) -> void:
 				"pattern": custom_pattern,
 			}, false)
 			custom_line_added.emit(custom_entry)
-		if _looks_like_prompt(trimmed):
-			_flush_mode()
+		if index == prompt_at:
 			continue
 		var track_hit: Dictionary = parse_track_line(trimmed)
 		if not track_hit.is_empty():
@@ -151,11 +210,16 @@ func feed_terminal(text: String, go_ahead: bool = false) -> void:
 		if _mode == "track_hunt" and _try_hunt_status_line(trimmed):
 			continue
 		if not _mode.is_empty():
-			_buf.append(raw if _mode == "locate_obj" else trimmed)
+			_buf.append(raw if _mode in RAW_MODES else trimmed)
 	if go_ahead and not _mode.is_empty():
 		_flush_mode()
 
 func _flush_mode() -> void:
+	if not dismissed and _mode in [PlayerList.WHO, PlayerList.WHERE, "whois", QUESTS, ACHIEVEMENTS] and "".join(_buf).strip_edges().is_empty():
+		_buf.clear()
+		_waiting_for_content = true
+		return
+	_waiting_for_content = false
 	if _mode == "track_room":
 		var parsed: Array[Dictionary] = []
 		var raw_copy: PackedStringArray = _buf.duplicate()
@@ -187,14 +251,37 @@ func _flush_mode() -> void:
 		if not _buf.is_empty():
 			locate_disc = "\n".join(_buf)
 			locate_updated.emit(locate_rows.duplicate(), locate_disc)
-	elif _mode in ["scout", "where", "who"]:
+	elif _mode in [PlayerList.WHO, PlayerList.WHERE]:
 		if not _buf.is_empty():
-			scout_source = _mode
+			people[_mode] = PlayerList.read(_buf, _mode)
+			people_read.emit(people[_mode], _mode)
+	elif _mode == "whois":
+		if not _buf.is_empty():
+			whois_lines = _buf.duplicate()
+			_whois_answered = "" if _whois_asked.is_empty() else _whois_asked[0]
+			if whois_card != null and (_card_is_old or whois_card.asked != _whois_answered):
+				whois_card = null
+			_card_is_old = false
+			whois_read.emit(whois_lines)
+	elif _mode == QUESTS:
+		if not _buf.is_empty():
+			quests_lines = _buf.duplicate()
+			quests_read.emit(quests_lines)
+	elif _mode == ACHIEVEMENTS:
+		if not _buf.is_empty():
+			achievements_lines = _buf.duplicate()
+			achievements_read.emit(achievements_lines)
+	elif _mode == "scout":
+		if not _buf.is_empty():
 			scout_direction = _mode_arg
 			scout_lines = _buf.duplicate()
-			scout_updated.emit(scout_direction, scout_lines, scout_source)
-	_mode = ""
+			scout_updated.emit(scout_direction, scout_lines)
 	_buf.clear()
+	if _mode == "whois" and not dismissed and _whois_asked.size() > 1:
+		_whois_asked.remove_at(0)
+		return
+	_whois_asked.clear()
+	_mode = ""
 
 func _apply_hunt_track(track_hit: Dictionary, raw: String) -> void:
 	var target_name: String = _mode_arg if not _mode_arg.is_empty() else str(track_hit.get("target", ""))
@@ -334,11 +421,3 @@ static func _extract_direction(lower: String) -> String:
 		if lower.contains(" " + dir) or lower.begins_with(dir + " "):
 			return dir
 	return ""
-
-static func _looks_like_prompt(trimmed: String) -> bool:
-	if trimmed.length() < 2 or trimmed.length() > 80:
-		return false
-	if not trimmed.ends_with(">"):
-		return false
-	return trimmed.find("HP:") >= 0 or trimmed.find("Mana:") >= 0 or trimmed.find("Move:") >= 0 \
-		or trimmed.begins_with("o ") or trimmed.begins_with("* ") or trimmed.begins_with(")") or trimmed.begins_with("!")

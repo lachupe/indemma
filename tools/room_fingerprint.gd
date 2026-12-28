@@ -35,7 +35,7 @@ const SpaceRoots = preload("res://tools/lib/space_roots.gd")
 const RoomAround = preload("res://tools/lib/room_around.gd")
 const HAND: String = "res://data/fixtures/hobbiton_hand.json"
 const FORMAT_KEY: String = "_format"
-const FORMAT: String = "views+entrances+around-1"
+const FORMAT: String = "views+entrances+around-2"
 const LONGEST: int = 600
 
 func _initialize() -> void:
@@ -116,8 +116,8 @@ func run() -> void:
 	print("Room fingerprints: %d rooms in %d ms, %d entrance roots in %.2f ms a room, what lies round it in %.2f" % [
 		prints.size(), Time.get_ticks_msec() - began, roots_built, entrance_usec / 1000.0 / rooms, around_usec / 1000.0 / rooms])
 	if plans != null:
-		print("Built in steps: %d rooms handed to a worker, %d laid from its plan, %d finished at once, %d bands sent back for a piece of the kit, %d made on the main thread after all, the main thread's part %.2f ms a room" % [
-			plans.started, plans.laid, plans.finished_at_once, plans.missed_bands, plans.bands_at_once, main_usec / 1000.0 / maxi(prints.size(), 1)])
+		print("Built in steps: %d rooms handed to a worker, %d laid from its plan, %d finished at once, the main thread's part %.2f ms a room" % [
+			plans.started, plans.laid, plans.finished_at_once, main_usec / 1000.0 / maxi(prints.size(), 1)])
 	prints[FORMAT_KEY] = FORMAT
 	var out: String = HeadlessWorld.argument("out")
 	if not out.is_empty():
@@ -165,13 +165,6 @@ static func fingerprint(view: MapRoomView, flat: bool = false, other_lines: Arra
 	lines.append("sides kinds %s caves %s open %s mouths %s wide %s buildings %s doors %s away %s climbs %s faces %s" % [
 		view.boundary_styles, view.cave_sides, view.open_sides, view.mouth_sides, view.wide_sides, view.building_sides, view.doors,
 		view.doors_away, view.climb_sides, view.door_faces])
-	var depths: PackedStringArray = []
-	for depth: float in view.band_depths:
-		depths.append("%.4f" % depth)
-	var ends: PackedStringArray = []
-	for end: Vector2 in view.band_ends:
-		ends.append("%.4f:%.4f" % [end.x, end.y])
-	lines.append("bands depths %s ends %s" % [",".join(depths), ",".join(ends)])
 	lines.append("ways %s paths %s kept_clear %s" % [view.vertical_exits, view.paths, view.kept_clear])
 	var anchors: Array = view.anchors.keys()
 	anchors.sort()
@@ -241,7 +234,7 @@ static func walk(view: MapRoomView, node: Node, path: String, lines: Array[Strin
 		var spatial := child as Node3D
 		if spatial != null:
 			words.append(place(spatial.transform))
-			words.append("shown" if spatial.visible else "hidden")
+			words.append("shown" if spatial.visible or spatial.is_in_group(InsideOnly.LEAVES) else "hidden")
 		var mesh_view := child as MeshInstance3D
 		if mesh_view != null:
 			words.append("mesh " + mesh_words(mesh_view.mesh))

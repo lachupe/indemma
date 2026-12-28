@@ -17,7 +17,7 @@ signal config_imported(files: PackedStringArray)
 #
 # The built-ins, by group (spec, "Built-in commands"): Things #target #assist #rescue #select #card #take #examine; Moving #walk #ghost #goto; Camera #view #turn
 # Windows #window #dismiss #leave #back #menu; Text
-# #print #show #prompt #send; Rules #alias #action #gag #bind #var #button #import #export #reload #rules #help (and their #un...);
+# #print #notice #banner #status #prompt #send; Rules #alias #action #gag #bind #var #button #import #export #reload #rules #help (and their #un...);
 # Slots #slot #unslot; Project #createticket; Developer #dev #collect #scouting #socials.
 
 ## The explorer's ports (Contexts, ARCH.17): the HUD, the console, the figures, the body's eyes and the viewport.
@@ -29,12 +29,13 @@ var main_menu: MainMenu
 var room_menu: RoomMenu
 var start_controller: StartController
 var thing_card: ThingCard
+var own_card: OwnCard
 var ground_loot: GroundLoot
 var examine_popup: ExaminePopup
 var camera_pointer := CameraPointer.new()
 var engine := CommandEngine.new()
 var prompt := PromptField.new()
-var tellers: PackedStringArray = []
+var tell_candidates := LastTeller.Candidates.new()
 ## The Hold of the key binding now running (FEAT.478: a `hold:` binding's command is told its release through it,
 ## HeldKeys.Hold.on_end()); null for anything else (a typed line, a click, a menu entry).
 var holding: HeldKeys.Hold = null
@@ -42,7 +43,7 @@ var dialog: KeysDialog = null
 var copy_reset: CharCopyResetDialog = null
 var docs_dialog: ClientDocsDialog = null
 var setup_dialog: SetupDialog = null
-var open_path: Callable = func(path: String) -> void: OS.shell_open(ProjectSettings.globalize_path(path))
+var paths := PathTeller.new()
 ## Opens the editor where it stands: the Settings window's Keys and aliases tab (MainMenu.build_places()).
 var open_keys: Callable
 ## The rules' folder: Godot's user folder, a test's, or a script run's scratch one (ScriptRun, FIX.697).
@@ -59,6 +60,7 @@ var _target_synced: bool = false
 ## The label of the alias button being edited in the Prompted field, "" when one is added.
 var _editing_button: String = ""
 var _stamps: Dictionary[String, String] = {}
+var _released: bool = false
 var _reload_waits: bool = false
 var _reload_says: bool = false
 var _mirrored: bool = false
@@ -73,6 +75,7 @@ var _bound_run: bool = false
 var _bound_about: Dictionary = {}
 var _way_menu: PopupMenu = null
 var _way_commands: Array[String] = []
+var _way_place: Dictionary[String, String] = {}
 
 func _init(explorer_ports: Contexts) -> void:
 	HeldNodes.own(self)
@@ -92,8 +95,10 @@ func _init(explorer_ports: Contexts) -> void:
 	add("leave", "#leave: Leave field, the text field typed into (the command line keeps its text)", func(_a: String, _c: Dictionary) -> void: leave_field(), "Windows", "Leave field")
 	add("back", "#back: Play escape: the large map, then the first-person look, then the camera", func(_a: String, _c: Dictionary) -> void: input_controller.escape(), "Windows", "Play escape")
 	add("window", "#window NAME [on|off]: opens or closes a window", window, "Windows", "Window")
-	add("comms", "#comms [CHANNEL|all|only CHANNEL]: bare, open or close Communications; CHANNEL (tell, group, room, tales, songs,"
-		+ " yells, prayers, watched) shows or hides its lines, all shows every channel, only CHANNEL that one alone",
+	add("comms", "#comms [CHANNEL|all|only CHANNEL|pin|transparent|border|title|ornament|times WHEN|settings]: bare, open or close Communications; CHANNEL (tell, group, room, tales, songs,"
+		+ " yells, prayers, watched) shows or hides its lines, all shows every channel, only CHANNEL that one alone;"
+		+ " pin [on|off] keeps it on screen; transparent, border, title or ornament [on|off] is how it looks pinned;"
+		+ " times always|ctrl|never is when the lines show their time (ctrl: while Ctrl is held); settings opens its settings bar",
 		func(args: String, _c: Dictionary) -> void:
 			var why: String = comms(args)
 			if not why.is_empty():
@@ -141,13 +146,14 @@ func _init(explorer_ports: Contexts) -> void:
 				engine.said.emit("#edit: %s." % ", ".join(EDITS), true)
 				return
 			ports.ui.console.edit_command(args.strip_edges()), "Text", "Edit line")
-	add("complete", "#complete: complete the word being typed in the command line", func(_a: String, _c: Dictionary) -> void:
-		if ports.ui.console.is_typing():
+	add("complete", "#complete: complete the word being typed in the command line; in a prompt's name box, take the highlighted name", func(_a: String, _c: Dictionary) -> void:
+		if prompt.visible and prompt.pick.has_focus():
+			prompt.confirm_pick()
+		elif ports.ui.console.is_typing():
 			ports.ui.console.complete(), "Text", "Complete")
 	add("cycle", "#cycle LIST: a #list's options on a key (Ctrl+L=#cycle view): a tap toggles the last two; with the"
 		+ " modifier held each tap steps, its release commits; typed, it toggles", cycle, "Things", "Cycle")
-	add("mode", "#mode world|log|transcript: the view, the world, the opened-up log or Transcript mode, the transcript over"
-		+ " the room view (Ctrl+L steps through them: #cycle view)",
+	add("mode", "#mode log|transcript: the view, the Log over the world or the transcript (Ctrl+L switches: #cycle view)",
 		func(args: String, _c: Dictionary) -> void:
 		var why: String = ports.ui.hud.set_view_mode(args.strip_edges().to_lower()) if ports.ui.hud != null else "no HUD"
 		if not why.is_empty():
@@ -163,25 +169,36 @@ func _init(explorer_ports: Contexts) -> void:
 	add("select", "#select [WORD]: what cards and dialogs show: the figure WORD names (the clicked one), its card up; the target stays", select, "Things", "Select")
 	add("target", "#target WORD|next|prev|ally|friend|kind|label|a|b|c|clear: whom fight commands hit, and $target (Tab: next); a, b, c: the figure with that label", target, "Things", "Target")
 	add("assist", "#assist: assist the ally picked", func(_a: String, _c: Dictionary) -> void: input_controller.assist(), "Things", "Assist")
-	add("change", "#change mood|cast|alert|wimpy VALUE|next|prev: a mode through the HUD (its word waits, faded, for MUME;"
-		+ " the fight's rules are asked as for a click); next and prev step along MUME's order (FEAT.413)", change, "Things", "Change")
+	add("change", "#change mood|cast|alert|wimpy VALUE|next|prev|swap: a mode through the HUD (its word waits, faded, for MUME;"
+		+ " the fight's rules are asked as for a click); next and prev step along MUME's order; swap (mood and cast) goes"
+		+ " between aggressive and wimpy, quick and normal", change, "Things", "Change")
 	add("stat", "#stat: send `stat` to read OB, DB, PB and the moods again, as a click on the figures does (FEAT.409)", func(_a: String, _c: Dictionary) -> void:
 		if ports.ui.hud != null:
 			ports.ui.hud.stats.press_stat(), "Things", "Stat")
 	add("rescue", "#rescue [worst|WORD]: rescue the ally picked (worst: the member worst off; WORD: the one MUME knows by it)", func(args: String, _c: Dictionary) -> void:
 		input_controller.rescue(args), "Things", "Rescue")
+	add("pk", "#pk [on|off|status]: toggle PK mode (turns off client-computed actions while on)",
+		func(args: String, _c: Dictionary) -> void:
+			var readers: SessionReaders = session_controller.readers if session_controller != null else null
+			if readers == null or readers.pk_switch == null:
+				return
+			var reply: PkSwitch.Reply = readers.pk_switch.run_command(args)
+			engine.said.emit(reply.text, reply.bad), "Things", "PK mode")
 	add("dev", "#dev mobs|collector: a developer window (with %s ticked)" % MenuRegistry.DEVELOPER_PLACE, func(args: String, _c: Dictionary) -> void:
 		var why: String = input_controller.developer_window(args)
 		if not why.is_empty():
 			engine.said.emit("#dev: " + why, true), "Developer", "Developer")
 	add("prompt", "#prompt [-value=WORD] [-pick=VAR] LABEL: COMMAND: a field labelled LABEL; Enter runs COMMAND with what was"
 		+ " typed as $0, $1 ... -value: what the field holds as it opens ($target, $tell); -pick: a box first, its options"
-		+ " the variable's list (tellers: who told you something, newest first), its word leading $0", ask, "Text", "Prompt")
+		+ " the variable's list (tellers: who to tell, those you traded tells with first), its word leading $0", ask, "Text", "Prompt")
 	add("send", "#send TEXT: to MUME as it is, no alias or variable", func(args: String, _c: Dictionary) -> void: session_controller.sink.send(args), "Text", "Send")
 	add("card", "#card [WORD]: the card of the clicked thing, or of the figure WORD names", card, "Things", "Card")
+	add("coinloot", "#coinloot on|off|status: collect coins from confirmed mob kills this session", func(args: String, _context: Dictionary) -> void:
+		ports.ui.console.write_notice(session_controller.readers.coin_loot.configure(args)), "Things", "Coin looting")
 	add("take", "#take [WORD]: get the clicked loot picture's thing from the ground (`get 2.sword`), or WORD's; with no sure word, `get` on the command line", func(args: String, context: Dictionary) -> void:
 		ground_loot.take(args, context), "Things", "Take")
 	add("examine", "#examine [WORD]: a figure (the clicked one or WORD's) opens its details dialog; a thing of the room is examined as typed", examine, "Things", "Examine")
+	add("place", "#place: open the current place picture and lore", show_place, "Windows", "Place")
 	add("way", "#way toggle|menu [DIR]: open or close a door, or open its actions menu", way, "Things", "Door")
 	add("menu", "#menu: the room menu at the pointer", func(_a: String, context: Dictionary) -> void:
 		var point: Vector2 = context.get("point", ports.ui.viewport().get_mouse_position())
@@ -203,7 +220,7 @@ func _init(explorer_ports: Contexts) -> void:
 		session_controller.run_collect(args), "Developer", "Collect")
 	add("scouting", "#scouting [here|ZONE|status|missing|stop]: the zone scouting", func(args: String, _c: Dictionary) -> void:
 		session_controller.scouting(args), "Developer", "Scouting")
-	add("rules", "#rules: open the rules folder", func(_a: String, _c: Dictionary) -> void: open_folder(), "Rules", "Rules folder")
+	add("rules", "#rules: show the rules folder's path and copy it", func(_a: String, _c: Dictionary) -> void: tell_folder(), "Rules", "Rules folder")
 	add("loadmap", "#loadmap [FOLDER]: play on another map folder (no FOLDER: pick one); at launch, --map=FOLDER", func(args: String, _c: Dictionary) -> void:
 		load_map(args), "Developer", "Load a map folder")
 	add("savemobs", "#savemobs: write the mob database now (it saves itself a minute after a change and at the session's end)",
@@ -214,8 +231,13 @@ func _init(explorer_ports: Contexts) -> void:
 	add("unquick", QuickButtons.UNQUICK_HELP, unquick, "Slots", "Remove a quick button")
 	add("calls", "#calls: the group's six calls (flee, rescue, disengage, wait, ride, go) in a list over the fight bar; again closes it",
 		func(_a: String, _c: Dictionary) -> void: toggle_calls(), "Group", "Calls")
-	add("show", "#show ZONE [TEXT]: TEXT (in an action, the line it matched where none is given) shown in ZONE: log, comms, combat,"
-		+ " group, info (the console's tabs), notice (beside the player frame), banner (over the fight band), status (the status line)", show, "Text", "Show")
+	engine.handlers["print"] = print_line
+	add("notice", "#notice [-for SECONDS] [-clear] [COLOUR] [bold] [TEXT]: show TEXT beside the player frame (default 4s; -for 0 stays until #notice -clear)", notice_line, "Text", "Notice")
+	add("banner", "#banner [-for SECONDS] [-clear] [COLOUR] [bold] [TEXT]: show TEXT over the fight band (default 4s; -for 0 stays until #banner -clear)", banner_line, "Text", "Banner")
+	add("status", "#status [-clear] [COLOUR] [bold] [TEXT]: show TEXT on the status line (-clear empties it)", status_line, "Text", "Status")
+	add("tells", "#tells [-for SECONDS] [-clear] [COLOUR] [bold] [TEXT]: show TEXT in the floating tells area (default 12s; -for 0 stays until #tells -clear or pushed out by 5 newer lines)", tells_line, "Text", "Tells")
+	add("fight", "#fight [-for SECONDS] [-clear] [COLOUR] [bold] [TEXT]: show TEXT on the smaller line over the fight band (default 4s; -for 0 stays until #fight -clear)", fight_line, "Text", "Fight")
+	add("gauge", "#gauge [-for SECONDS] [-clear] [COLOUR] [bold] [NAME=VALUE]: set a lasting gauge in the lower right (NAME= removes it; -clear empties all; bare #gauge lists them)", gauge_line, "Text", "Gauge")
 	add("audio", AudioCommand.help_lines(), func(args: String, _c: Dictionary) -> void:
 		var reply: AudioCommand.Reply = audio.run(args)
 		engine.said.emit(reply.text, reply.bad), "Sound", "Audio")
@@ -309,20 +331,74 @@ func quick_reply(reply: QuickButtons.Reply) -> void:
 	if not reply.text.is_empty():
 		engine.said.emit(reply.text, reply.bad)
 
-## Where #show puts its line (FEAT.368), made with the HUD's places once they are there.
 var zones := OutputZones.new()
 
-## #show ZONE [TEXT]: TEXT in a zone of the HUD; in an action with no TEXT the line it matched ($0). Shows only.
-func show(args: String, context: Dictionary) -> void:
+func bind_zones() -> void:
 	zones.console = ports.ui.console
 	if ports.ui.hud != null:
-		zones.notice = func(text: String) -> void: ports.ui.hud.highlight_notice.add(text)
-		zones.banner = func(text: String) -> void: ports.ui.hud.group_calls().show_banner(text)
-	zones.status = func(text: String) -> void:
-		ports.ui.status.say(text)
-	var why: String = zones.run(args, context)
+		zones.notice = func(text: String, colour: String, duration: float, bold: bool) -> void:
+			ports.ui.hud.highlight_notice.add(text, colour, duration, bold)
+		zones.notice_clear = func() -> void: ports.ui.hud.highlight_notice.clear()
+		zones.banner = func(text: String, colour: String, duration: float, bold: bool) -> void:
+			ports.ui.hud.group_calls().show_banner(text, colour, duration, bold)
+		zones.banner_clear = func() -> void: ports.ui.hud.group_calls().clear_banner()
+		zones.tells = func(text: String, colour: String, duration: float, bold: bool) -> void:
+			var tint: Color = HudStyle.told(colour, HudStyle.CLEAR) if not colour.is_empty() else HudStyle.CLEAR
+			ports.ui.hud.messages.add(text, tint, duration, bold)
+		zones.tells_clear = func() -> void: ports.ui.hud.messages.clear()
+		zones.fight = func(text: String, colour: String, duration: float, bold: bool) -> void:
+			ports.ui.hud.group_calls().show_line(text, colour, duration, bold)
+		zones.fight_clear = func() -> void: ports.ui.hud.group_calls().clear_line()
+		zones.gauge_set = func(label: String, value: String, colour: String, duration: float, bold: bool) -> String:
+			return ports.ui.hud.gauges.set_gauge(label, value, colour, duration, bold)
+		zones.gauge_remove = func(label: String) -> void: ports.ui.hud.gauges.remove(label)
+		zones.gauge_clear = func() -> void: ports.ui.hud.gauges.clear()
+		zones.gauge_list = func() -> String: return ports.ui.hud.gauges.listing()
+	zones.status = func(text: String, colour: String, bold: bool) -> void:
+		ports.ui.status.say(text, colour, bold)
+	zones.status_clear = func() -> void: ports.ui.status.clear()
+
+func print_line(args: String, context: Dictionary) -> void:
+	bind_zones()
+	var why: String = zones.run_print(args, context)
 	if not why.is_empty():
-		engine.said.emit("#show: " + why + ".", true)
+		engine.said.emit("#print: " + why + ".", true)
+
+func notice_line(args: String, context: Dictionary) -> void:
+	bind_zones()
+	var why: String = zones.run_notice(args, context)
+	if not why.is_empty():
+		engine.said.emit("#notice: " + why + ".", true)
+
+func banner_line(args: String, context: Dictionary) -> void:
+	bind_zones()
+	var why: String = zones.run_banner(args, context)
+	if not why.is_empty():
+		engine.said.emit("#banner: " + why + ".", true)
+
+func status_line(args: String, context: Dictionary) -> void:
+	bind_zones()
+	var why: String = zones.run_status(args, context)
+	if not why.is_empty():
+		engine.said.emit("#status: " + why + ".", true)
+
+func tells_line(args: String, context: Dictionary) -> void:
+	bind_zones()
+	var why: String = zones.run_tells(args, context)
+	if not why.is_empty():
+		engine.said.emit("#tells: " + why + ".", true)
+
+func fight_line(args: String, context: Dictionary) -> void:
+	bind_zones()
+	var why: String = zones.run_fight(args, context)
+	if not why.is_empty():
+		engine.said.emit("#fight: " + why + ".", true)
+
+func gauge_line(args: String, context: Dictionary) -> void:
+	bind_zones()
+	var why: String = zones.run_gauge(args, context, func(text: String) -> void: engine.said.emit(text, false))
+	if not why.is_empty():
+		engine.said.emit("#gauge: " + why + ".", true)
 
 ## A Prompted field's Enter: its Command with the text as $0, $1 ... A definition (a Client command that keeps its
 ## arguments as written, `#prompt alias: #alias $0`, the alias row's `#button $0`) takes the text as it was typed:
@@ -336,10 +412,11 @@ func answer(text: String, command: String) -> void:
 	# An edited button given another label: the old one goes.
 	var label: String = CommandEngine.split_assignment(text)[0]
 	if client[0] == "button" and not _editing_button.is_empty() and label != _editing_button and not engine.stopped():
-		# The icon goes with the button to its new label (the Prompted field asks only label=command).
 		for layer: InputProfile in [engine.core, engine.character]:
 			if layer.buttons.has(label) and layer.button_icons.has(_editing_button) and not layer.button_icons.has(label):
 				layer.button_icons[label] = layer.button_icons[_editing_button]
+			if layer.buttons.has(label) and layer.button_slots.has(_editing_button) and not layer.button_slots.has(label):
+				layer.button_slots[label] = layer.button_slots[_editing_button]
 		engine.run_client("unbutton", client[1].trim_suffix("$0") + _editing_button)
 	_editing_button = ""
 
@@ -499,6 +576,9 @@ func setup() -> void:
 ## holds the runner it was made in, so runner -> engine -> lambda -> runner is a cycle that reference counting never
 ## frees: the runner, its engine and profiles were alive at exit (console_lines_smoke's leak count).
 func release() -> void:
+	_released = true
+	if engine.tree.settled.is_connected(reload_settled):
+		engine.tree.settled.disconnect(reload_settled)
 	engine.handlers.clear()
 	places.release()
 	engine.help.clear()
@@ -534,6 +614,7 @@ func release() -> void:
 	thing_card = null
 	ground_loot = null
 	land_zones = null
+	zones = null
 	examine_popup = null
 	inspector = null
 	# A cell's question still open holds a lambda of this runner (run_cell()).
@@ -591,8 +672,8 @@ func join_known() -> void:
 	var account: Contexts.AccountScreenScript = ports.ui.account_screen()
 	if account != null:
 		DialogStack.join(account, func() -> void:
-			if account.create_row.visible:
-				account.hide_create()
+			if account.creating:
+				account.create_wizard.request_cancel()
 			else:
 				account.dismiss())
 	var screen := ports.ui.profile_screen()
@@ -666,8 +747,18 @@ const STEPS: Array[String] = ["north", "west", "south", "east", "up", "down"]
 func run_cell(command: String, ask_label: String, filled: Dictionary = {}) -> void:
 	_begin()
 	var context: Dictionary = filled.duplicate()
+	var targets: TargetState = ports.ui.combat.targets if ports.ui.combat != null else null
+	var client: bool = command.strip_edges().begins_with("#")
+	var uses_target: bool = "$target" in command and not client and not context.has("target") \
+		and (_target_synced or not engine.vars.has("target")) and targets != null
+	if uses_target:
+		if targets.target_word().is_empty():
+			ports.ui.flash("No target.")
+			return
+		if targets.aim_held():
+			return
 	for name: String in engine.variables_of(command):
-		if context.has(name):
+		if context.has(name) or (name == "target" and uses_target):
 			continue
 		var value: Variant = engine.value_of(name, context)
 		if value == null or str(value).strip_edges().is_empty():
@@ -681,17 +772,16 @@ func run_cell(command: String, ask_label: String, filled: Dictionary = {}) -> vo
 			return
 		context[name] = str(value)
 	if ask_label.is_empty():
-		run(command, context)
+		run_bound(command, context)
 		return
 	prompt.ask(ask_label, command, "", func(text: String) -> void:
-		var client: Array[String] = CommandEngine.split_client(command)
-		# A definition (`#alias x=$0`) takes the text as typed, as a Prompted binding's does (answer()).
-		if not client.is_empty() and client[0] in CommandEngine.RAW and client[1].ends_with("$0"):
+		var client_parts: Array[String] = CommandEngine.split_client(command)
+		if not client_parts.is_empty() and client_parts[0] in CommandEngine.RAW and client_parts[1].ends_with("$0"):
 			answer(text, command)
 			return
 		var given: Dictionary = args_of(text)
 		given.merge(context)
-		run(command, given))
+		run_bound(command, given))
 
 ## $target follows the fight's target (TargetState: Tab, #target, a frame, the opponent taken) whenever it changed since
 ## the variable was last set, as the player's own variable `#target` sets; a `#var target=...` of the player's own
@@ -737,12 +827,6 @@ static func args_of(text: String) -> Dictionary:
 		args[str(n)] = words[n - 1] if n <= words.size() else ""
 	return args
 
-## The game's variables: $follower, whom the order bar addresses ("followers" for all of them); $me, the player's own
-## name. `$target` and `$door` are the player's own (#target, a click on a door, #var). The read-only data
-## (FEAT.369, CommandEngine.read_only()): `$tell` and `$tellers`, who told the player something last and all of them,
-## newest first (FEAT.670); `$gmcp.<Package>.<field>` (GmcpValues) and `$map.door.<dir>`, the word
-## of the door of the body's room that way (SessionController.door_word()), null where unknown; bare `$map.door`, the
-## word alone of the room's first secret door, else `exit` (FEAT.400, SessionController.secret_door_word()).
 func game_var(name: String) -> Variant:
 	if CommandEngine.read_only(name):
 		return read_only_value(name)
@@ -751,13 +835,13 @@ func game_var(name: String) -> Variant:
 			return ports.ui.hud.orders.address() if ports.ui.hud != null and ports.ui.hud.orders != null else "followers"
 		"me":
 			return ports.ui.hud.orders.own_word() if ports.ui.hud != null and ports.ui.hud.orders != null else ""
+		CommandEngine.TELLER:
+			return ""
+		CommandEngine.TELLERS:
+			return ", ".join(tell_candidates.ranked(own_player_name()))
 	return null
 
 func read_only_value(name: String) -> Variant:
-	if name == CommandEngine.TELLER:
-		return tellers[0] if not tellers.is_empty() else ""
-	if name == CommandEngine.TELLERS:
-		return ", ".join(tellers)
 	if session_controller == null:
 		return null
 	if GmcpValues.is_ours(name):
@@ -822,13 +906,51 @@ static func list_of(value: Variant) -> PackedStringArray:
 			out.append(part.strip_edges())
 	return out
 
+func own_player_name() -> String:
+	if ports != null and ports.session != null and ports.session.room_chars != null and not ports.session.room_chars.own_name.is_empty():
+		return ports.session.room_chars.own_name
+	return character_name
+
+func note_candidate(named: String, tier: int) -> void:
+	if tier == LastTeller.Tier.SEEN and known_as_mob(named):
+		return
+	tell_candidates.note(named, tier, own_player_name())
+
+func known_as_mob(named: String) -> bool:
+	var key: String = MobDatabase.key_of(LastTeller.teller(named))
+	if key.is_empty():
+		return false
+	var group: GroupState = ports.session.group
+	if group != null:
+		for member: Dictionary in group.members.values():
+			if MobDatabase.key_of(LastTeller.same_side_group_player(member)) == key:
+				return false
+	var mob: bool = ports.session.mob_db != null and not ports.session.mob_db.primary(key).is_empty()
+	var chars: RoomChars = ports.session.room_chars
+	if chars != null:
+		for occupant: Dictionary in chars.occupants.values():
+			if MobDatabase.key_of(str(occupant.get("name", ""))) == key:
+				if RoomChars.is_player(occupant):
+					return false
+				mob = true
+	return mob
+
+func note_people(names: PackedStringArray) -> void:
+	for at: int in range(names.size() - 1, -1, -1):
+		note_candidate(LastTeller.speaker(names[at]), LastTeller.Tier.SEEN)
+
+func forget_tellers() -> void:
+	engine.vars.erase(CommandEngine.TELLER)
+	engine.vars.erase(CommandEngine.TELLERS)
+	tell_candidates.clear()
+
 func told_by(named: String) -> void:
-	var index: int = tellers.find(named)
-	if index >= 0:
-		tellers.remove_at(index)
-	tellers.insert(0, named)
-	if tellers.size() > 8:
-		tellers.resize(8)
+	var clean: String = LastTeller.teller(named)
+	if clean.is_empty():
+		return
+	engine.vars[CommandEngine.TELLER] = clean
+	engine.vars.erase(CommandEngine.TELLERS)
+	note_candidate(clean, LastTeller.Tier.TELL)
 
 func close_dialog() -> bool:
 	return DialogStack.close_top(ports.ui.viewport().get_tree())
@@ -877,7 +999,7 @@ func bindings() -> InputBindings:
 func mouse(button: InputEventMouseButton) -> bool:
 	if not button.pressed or ports.ui.pickers_open() or ports.ui.profile_open():
 		return false
-	if over_gui(ports.ui.viewport()):
+	if WorldPointer.covered(ports.ui.viewport()) or input_controller.before_play():
 		return false
 	if button.button_index == MOUSE_BUTTON_LEFT and input_controller.flee_held():
 		return false
@@ -890,6 +1012,10 @@ func mouse(button: InputEventMouseButton) -> bool:
 	if on == "zone" and button.button_index == MOUSE_BUTTON_LEFT and not (button.shift_pressed or button.alt_pressed or button.ctrl_pressed):
 		land_zones.open_card(TypedRead.text(context, "zone"))
 		return true
+	if on.is_empty() and button.button_index == MOUSE_BUTTON_LEFT and not looking and own_card != null \
+			and not (button.shift_pressed or button.alt_pressed or button.ctrl_pressed) \
+			and object_at(point, false, {}) == OWN_FIGURE:
+		own_card.press(point)
 	var command: String = ""
 	var found: bool = false
 	for input: String in [InputBindings.of_mouse(button, on), InputBindings.of_mouse(button)] if not on.is_empty() else [InputBindings.of_mouse(button)]:
@@ -933,8 +1059,6 @@ func select(args: String, context: Dictionary) -> void:
 		engine.said.emit("#select: no such figure here.", true)
 
 ## #target WORD|next|prev|...|clear: whom fight commands hit; `$target` follows (_begin()). The card stays as it is.
-## `#change SETTING VALUE|next|prev`: through the HUD's mode row and spellcasting cell, so the change waits for MUME's
-## answer and the action rules are asked as for a click (ModeBadges, StatsBar). The setting by CharModes.setting_of().
 ## #cycle LIST typed or run from a button (a key's press is KeyPresses' own): the toggle, to the list's partner.
 func cycle(args: String, _context: Dictionary) -> void:
 	var cycles: KeyCycles = bindings().cycles
@@ -950,18 +1074,22 @@ func change(args: String, _context: Dictionary) -> void:
 	var words: PackedStringArray = args.strip_edges().to_lower().split(" ", false)
 	var setting: String = CharModes.setting_of(words[0]) if not words.is_empty() else ""
 	if hud == null or hud.mode_row == null or setting.is_empty() or words.size() < 2:
-		engine.said.emit("#change: mood, cast, alert or wimpy, then a value, next or prev.", true)
+		engine.said.emit("#change: mood, cast, alert or wimpy, then a value, next or prev (mood and cast: swap).", true)
 		return
 	var value: String = CharModes.word_of(setting, words[1])
 	var step: int = 1 if value == "next" else -1 if value == "prev" else 0
 	match setting:
 		"mood":
-			if step != 0:
+			if value == "swap":
+				hud.mode_row.swap_mood()
+			elif step != 0:
 				hud.mode_row.press_mood(step)
 			else:
 				hud.mode_row.choose_mood(value)
 		"spellcasting":
-			if step != 0:
+			if value == "swap":
+				hud.stats.swap_effort()
+			elif step != 0:
 				hud.stats.step_spellcasting(step)
 			else:
 				hud.stats.choose_spellcasting(value)
@@ -1020,10 +1148,34 @@ func examine(args: String, context: Dictionary) -> void:
 		return
 	session_controller.sink.send("examine " + word)
 
-## The right button let go at `point` without a drag, on a figure or a thing of the room: the play context's Binding for
-## "Right on mob", "Right on player" or "Right on item" run (shipped: #examine). Says whether one
-## ran; false where nothing is there or the player unbound it, and the room menu follows. A Binding of the player's own
-## is taken at the press (mouse()).
+func show_place(args: String, context: Dictionary) -> void:
+	if not args.strip_edges().is_empty():
+		engine.said.emit("#place takes no arguments.", true)
+		return
+	if land_zones == null or ports.ui.hud == null:
+		return
+	var slug: String = ports.ui.hud.place_slug
+	if context.has("place_room"):
+		var catalogue: MapCatalogue = ports.map.catalogue()
+		var room: String = TypedRead.text(context, "place_room")
+		var dir: String = TypedRead.text(context, "place_dir")
+		slug = land_zones.place_for_context_room(catalogue, room) if dir.is_empty() else land_zones.place_for_entrance(catalogue, room, dir)
+		if slug != TypedRead.text(context, "place_slug"):
+			return
+	if slug.is_empty():
+		engine.said.emit("No place card here.", true)
+		return
+	land_zones.open_place_card(slug)
+
+func clear_place_context() -> void:
+	land_zones.place_card.dismiss()
+	ports.ui.hud.show_place_art({})
+	if _way_menu != null:
+		_way_menu.hide()
+		_way_menu.clear()
+		_way_commands.clear()
+		_way_place.clear()
+
 func door_menu() -> PopupMenu:
 	return _way_menu
 
@@ -1055,13 +1207,14 @@ func way(args: String, context: Dictionary) -> void:
 	if sub == "menu":
 		var raw_point: Variant = context.get("point")
 		var menu_point: Vector2 = raw_point if raw_point is Vector2 else ports.ui.viewport().get_mouse_position()
-		_open_way_menu(one, word, dir, state, menu_point)
+		var body: String = ports.body_view.body_room if not ports.body_view.body_room.is_empty() else ports.body_view.current
+		_open_way_menu(one, word, dir, state, menu_point, TypedRead.text(context, "place_room", body))
 		return
 	var verb: String = "close" if state == "open" else "open"
 	var line: String = ("%s %s %s" % [verb, word, dir]).strip_edges()
 	send_line(line)
 
-func _open_way_menu(one: Dictionary, word: String, dir: String, state: String, point: Vector2) -> void:
+func _open_way_menu(one: Dictionary, word: String, dir: String, state: String, point: Vector2, here: String) -> void:
 	if ports.ui.hud == null:
 		return
 	if _way_menu == null or not is_instance_valid(_way_menu):
@@ -1071,6 +1224,7 @@ func _open_way_menu(one: Dictionary, word: String, dir: String, state: String, p
 		ports.ui.hud.mount(_way_menu, Hud.Mount.ROOT)
 	_way_menu.clear()
 	_way_commands.clear()
+	_way_place.clear()
 	_way_menu.add_separator("%s (%s)" % [word, dir] if not dir.is_empty() else word)
 	var door_row_ui: DoorRow = ports.ui.hud.doors
 	for action: Dictionary in DoorRow.ACTIONS:
@@ -1089,6 +1243,13 @@ func _open_way_menu(one: Dictionary, word: String, dir: String, state: String, p
 	var full_door: String = ("%s %s" % [word, dir]).strip_edges()
 	_way_commands.append("#var door=" + full_door)
 	_way_menu.add_item("Set as current door", set_id)
+	var catalogue: MapCatalogue = ports.map.catalogue() if ports.map != null else null
+	if land_zones != null and catalogue != null and not here.is_empty() and not dir.is_empty():
+		var slug: String = land_zones.place_for_entrance(catalogue, here, dir)
+		if not slug.is_empty():
+			_way_place = {"place_room": here, "place_dir": dir, "place_slug": slug}
+			_way_menu.add_item("Place: %s" % land_zones.places.title_of(slug), _way_commands.size())
+			_way_commands.append("#place")
 	WindowPlace.menu_at(_way_menu, point)
 
 func _on_way_menu_item(id: int) -> void:
@@ -1099,7 +1260,7 @@ func _on_way_menu_item(id: int) -> void:
 	var cmd: String = _way_commands[id]
 	if cmd.is_empty():
 		return
-	run_bound(cmd)
+	run_bound(cmd, _way_place if cmd == "#place" else {})
 
 func right_click(point: Vector2) -> bool:
 	var context: Dictionary = {"point": point}
@@ -1191,6 +1352,8 @@ func zone_at(point: Vector2, looking: bool) -> String:
 func object_at(point: Vector2, looking: bool, context: Dictionary) -> String:
 	var camera: Camera3D = ports.ui.viewport().get_camera_3d()
 	var figure: int = ports.session.occupants.figure_at(point, camera) if camera != null else -1
+	if figure >= 0 and not looking and own_figure_nearer(figure, point, camera):
+		return OWN_FIGURE
 	if figure >= 0:
 		var who: Dictionary = ports.session.room_chars.occupants.get(figure, {})
 		var kind: String = "player" if RoomChars.is_player(who) else "mob"
@@ -1227,10 +1390,8 @@ func door_at(point: Vector2, camera: Camera3D) -> Dictionary:
 	if view == null:
 		return {}
 	for one: Dictionary in ports.ui.hud.doors.doors():
-		var parts: Array[MeshInstance3D] = WayLid.door_leaves(view, str(one["dir"]))
-		parts.append_array(WayObject.meshes_at(view, str(one["dir"])))
-		for part: MeshInstance3D in parts:
-			if part.is_inside_tree() and part.visible and box_on_screen(part, camera).has_point(point):
+		for part: MeshInstance3D in WayLid.door_parts(view, str(one["dir"])):
+			if box_on_screen(part, camera).has_point(point):
 				return one
 	return {}
 
@@ -1254,16 +1415,10 @@ func own_figure_at(point: Vector2, camera: Camera3D) -> bool:
 	var own: Node3D = ports.body.actor
 	return own != null and FigurePick.score(own, point, camera, OWN_REACH) < 1.0
 
-## Whether a control that takes the mouse is under the pointer: a click there is the window's (plain UI).
-static func over_gui(viewport: Viewport) -> bool:
-	var control: Control = viewport.gui_get_hovered_control()
-	while control != null:
-		if control.mouse_filter == Control.MOUSE_FILTER_STOP:
-			return true
-		if control.top_level:
-			return false
-		control = control.get_parent() as Control
-	return false
+func own_figure_nearer(other: int, point: Vector2, camera: Camera3D) -> bool:
+	if ports.session.gate.in_fight_self() or not own_figure_at(point, camera):
+		return false
+	return FigurePick.score(ports.body.actor, point, camera) < FigurePick.score(ports.session.occupants.view_of(other), point, camera)
 
 # -- Profiles ------------------------------------------------------------------------------------------------------
 
@@ -1361,7 +1516,7 @@ func rules_stamps() -> Dictionary[String, String]:
 	return stamps
 
 func poll_rules() -> bool:
-	if engine.tree.saving():
+	if _released or engine.tree.saving():
 		return false
 	FrameBudget.begin(&"session.rules")
 	var now: Dictionary[String, String] = rules_stamps()
@@ -1382,8 +1537,8 @@ func poll_rules() -> bool:
 			changed.append(path.get_file())
 	for layer: InputProfile in owned_layers():
 		var path: String = engine.tree.own_path(layer)
-		if path.get_file() in changed:
-			IoQueue.ask(CharConfigCopy.keep_lost.bind(path, layer.seen), "", tell_lost)
+		if now.has(path) and now[path] != _stamps.get(path, ""):
+			IoQueue.ask(CharConfigCopy.keep_lost.bind(path, layer.seen), path, tell_lost)
 	main_menu.load_key_layers()
 	_stamps = rules_stamps()
 	ports.ui.console.write_to("info", "Rules: %s read again%s." % [", ".join(changed),
@@ -1392,7 +1547,7 @@ func poll_rules() -> bool:
 	return true
 
 func tell_lost(words: String) -> void:
-	if not words.is_empty():
+	if not _released and not words.is_empty():
 		engine.said.emit("Rules: " + words, true)
 
 func reload(say: bool = false) -> void:
@@ -1415,11 +1570,17 @@ func reload_settled() -> void:
 	if dialog != null:
 		dialog.refresh()
 
-func file_in_folder(args: String, fallback: String) -> String:
+func file_in_folder(args: String, fallback: String, writing: bool) -> String:
 	var name: String = args.strip_edges()
 	if name.is_empty():
 		name = fallback
-	return name if name.is_absolute_path() or name.begins_with("user://") else ConfigTree.folder(root).path_join(name)
+	var path: String = name if name.is_absolute_path() or name.begins_with("user://") else ConfigTree.folder(root).path_join(name)
+	if engine.by_hand:
+		return path
+	var safe: String = ConfigTree.automated_path(root, path, writing)
+	if safe.is_empty():
+		engine.said.emit("Rules can only import and export files inside the config folder. Type the command yourself to choose another file.", true)
+	return safe
 
 func import_file(args: String) -> void:
 	var into: InputProfile = engine.core
@@ -1430,7 +1591,9 @@ func import_file(args: String) -> void:
 			return
 		into = engine.character
 		text = text.trim_prefix("-char").strip_edges()
-	var path: String = file_in_folder(text, "import.txt")
+	var path: String = file_in_folder(text, "import.txt", false)
+	if path.is_empty():
+		return
 	if not FileAccess.file_exists(path):
 		engine.said.emit("#import: no file %s." % ProjectSettings.globalize_path(path), true)
 		return
@@ -1444,9 +1607,11 @@ func import_file(args: String) -> void:
 	into.actions.merge(trial.actions, true)
 	for label: String in trial.buttons:
 		into.button_icons.erase(label)
+		into.button_slots.erase(label)
 	into.buttons.merge(trial.buttons, true)
 	into.quicks.merge(trial.quicks, true)
 	into.button_icons.merge(trial.button_icons, true)
+	into.button_slots.merge(trial.button_slots, true)
 	for named: String in trial.includes:
 		if named != ConfigTree.CORE and not into.includes.has(named):
 			into.includes[named] = -1
@@ -1463,7 +1628,9 @@ func import_file(args: String) -> void:
 
 ## #export [FILE]: every rule of both profiles to one file of Client commands.
 func export_file(args: String) -> void:
-	var path: String = file_in_folder(args, "export.txt")
+	var path: String = file_in_folder(args, "export.txt", true)
+	if path.is_empty():
+		return
 	if path.get_extension().to_lower() != "txt":
 		engine.said.emit("#export writes a .txt file, not %s." % path.get_file(), true)
 		return
@@ -1486,9 +1653,9 @@ func load_map(path: String) -> void:
 		map_picker.dir_selected.emit(path.strip_edges())
 
 
-func open_folder() -> void:
+func tell_folder() -> void:
 	DirAccess.make_dir_recursive_absolute(ConfigTree.folder(root))
-	open_path.call(ConfigTree.folder(root))
+	engine.said.emit(paths.tell("Rules folder", ConfigTree.folder(root)), false)
 
 func open_rules_file(path: String) -> void:
 	for layer: InputProfile in [engine.core, engine.character]:
@@ -1500,10 +1667,15 @@ static func stands(path: String) -> bool:
 	return FileAccess.file_exists(path) or DirAccess.dir_exists_absolute(path)
 
 func open_standing(there: bool, path: String) -> void:
+	if _released:
+		return
 	if not there:
 		engine.said.emit("Rules: there is no file %s." % ProjectSettings.globalize_path(path), true)
 		return
-	open_path.call(path)
+	var told: String = paths.tell("Rules file", path)
+	engine.said.emit(told, false)
+	if dialog != null:
+		dialog.note.text = told
 
 func window(args: String, _values: Dictionary) -> void:
 	var windows: WindowRegistry = ports.ui.hud.menu.windows
@@ -1518,10 +1690,37 @@ func refresh_window_help() -> void:
 	engine.help["window"] = ports.ui.hud.menu.windows.help_text()
 
 func comms(args: String) -> String:
-	if args.strip_edges().is_empty():
-		return ports.ui.hud.menu.windows.toggle("comms")
+	var hud: Hud = ports.ui.hud
+	var words: PackedStringArray = args.strip_edges().to_lower().split(" ", false)
+	if words.is_empty():
+		return hud.menu.windows.toggle("comms")
+	if words[0] == "settings" and words.size() == 1:
+		return comms_settings()
+	if words[0] == "pin":
+		var wanted: String = CommsLook.asked(words, hud.comms_pinned)
+		if wanted.is_empty():
+			return "pin, pin on or pin off"
+		hud.set_comms_pinned(wanted == "on")
+		ports.ui.remember_settings()
+		return ""
+	if CommsLook.names(words[0]):
+		var why: String = hud.comms_look.run(words)
+		if why.is_empty():
+			ports.ui.remember_settings()
+		return why
 	var feed: CommsFeed = ports.session.readers.comms_feed
 	return feed.show_command(args) if feed != null else "no Communications feed"
+
+func comms_settings() -> String:
+	var windows: WindowRegistry = ports.ui.hud.menu.windows
+	if not windows.is_open("comms"):
+		var why: String = windows.toggle("comms")
+		if not why.is_empty():
+			return why
+	var drawer := ports.ui.hud.comms_drawer as CommsDrawer
+	if drawer != null:
+		drawer.settings_bar.visible = not drawer.settings_bar.visible
+	return ""
 
 func open_dialog() -> void:
 	if open_keys.is_valid():
@@ -1560,7 +1759,6 @@ func open_client_docs(tab_index: int = 0) -> void:
 	if docs_dialog == null:
 		docs_dialog = ClientDocsDialog.new()
 		docs_dialog.config_root = func() -> String: return root
-		docs_dialog.folder_asked.connect(func(path: String) -> void: open_path.call(path))
 		docs_dialog.imported.connect(func(files: PackedStringArray) -> void:
 			reload(true)
 			if dialog != null:
@@ -1639,6 +1837,8 @@ func owned_layers() -> Array[InputProfile]:
 	return owned
 
 func clear_bindings(made: CharConfigCopy.Outcome, stood: Dictionary[String, Dictionary], then: Callable) -> void:
+	if _released:
+		return
 	var names: PackedStringArray = []
 	for path: String in made.files:
 		names.append(path.get_file())

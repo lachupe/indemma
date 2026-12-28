@@ -32,11 +32,8 @@ static func plain() -> ActiveArea:
 	return ActiveArea.outdoor(Vector3.ZERO, ActiveArea.every_side())
 
 static func make(view: MapRoomView) -> ActiveArea:
-	var catalogue: MapCatalogue = view.catalogue_of()
-	var sides: Array[Dictionary] = []
-	if catalogue != null:
-		sides = BakedRooms.all_side_facts(catalogue, view.id)
-	return ActiveArea.of_room(view.play_zone, view.anchors, view.ground_facts.road_lines, sides, built_interior(view), catalogue, view.id)
+	return ActiveArea.of_room(view.play_zone, view.anchors, view.ground_facts.road_lines, view.built_facts.area_sides,
+		built_interior(view), null, view.id, view.built_facts.area_swings)
 
 static func built_interior(view: MapRoomView) -> bool:
 	return view != null and view.indoor and view.terrain == "INDOORS"
@@ -45,7 +42,7 @@ static func hold_in(view: MapRoomView, point: Vector3) -> Vector3:
 	if view == null or not view.is_inside_tree():
 		return point
 	var local: Vector3 = view.to_local(point)
-	var held: Vector3 = of(view).clamp_in(local, HOLD_MARGIN)
+	var held: Vector3 = PeopleFloor.hold(view, of(view).clamp_in(local, HOLD_MARGIN), HOLD_MARGIN)
 	return point if held.is_equal_approx(local) else view.to_global(Vector3(held.x, local.y, held.z))
 
 const OFF_FLOOR: float = 1.5

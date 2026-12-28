@@ -115,22 +115,50 @@ static func baked_stretches(room: MapRoomView, side: int) -> Array[Dictionary]:
 
 static func wall_parts(room: MapRoomView, side: int) -> Array[Dictionary]:
 	var none: Array[Dictionary] = []
-	var catalogue: MapCatalogue = room.catalogue_of()
-	var ways: BakedEdges = BakedEdges.of(catalogue) if catalogue != null else null
-	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
-	if pieces == null or not catalogue.room_table.has(room.id):
+	if room == null or side < 0 or side >= room.built_facts.wall_parts.size():
 		return none
-	var sockets: Dictionary = BuildingIndex.resolved(catalogue, "sockets")
-	if not sockets.has(room.id) or bool(RoomBuild.side(room, side).get("outside_model", false)):
-		return pieces.wall_parts(ways, catalogue.layout, room.id, side)
-	var finishes: Dictionary = BuildingIndex.resolved(catalogue, "finishes")
-	var outer: bool = false
-	for key: String in pieces.keys_along(ways, catalogue.layout, room.id, side):
-		outer = outer or not Array(SidePieces.rooms_of(key)).any(func(other: String) -> bool: return other != room.id and finishes.has(other))
+	var out: Array[Dictionary] = []
+	out.assign(room.built_facts.wall_parts[side])
+	return out
+
+static func wall_parts_for(room: MapRoomView, catalogue: MapCatalogue, side: int) -> Array[Dictionary]:
+	var none: Array[Dictionary] = []
+	if catalogue == null or not catalogue.room_table.has(room.id):
+		return none
+	if not plan_draws(catalogue, room.id, RoomBuild.side(room, side)):
+		return piece_parts(catalogue, room.id, side)
+	if pieces_of(catalogue) == null:
+		return none
 	var rect: Rect2 = catalogue.layout.rect_of(room.id)
 	var cells: Vector2 = Vector2(rect.size.y, rect.size.x) if side % 2 == 0 else rect.size
-	var finish := TypedRead.dict(finishes, room.id)
-	return house_parts(finish.merged({"windows": {side: HouseWays.windows_ever(finish, room.id, side)}}, true), side, outer, cells)
+	var finish := TypedRead.dict(BuildingIndex.resolved(catalogue, "finishes"), room.id)
+	return house_parts(finish.merged({"windows": {side: HouseWays.windows_ever(finish, room.id, side)}}, true), side,
+		outer_side(catalogue, room.id, side), cells)
+
+static func pieces_of(catalogue: MapCatalogue) -> SidePieces:
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	return SidePieces.of(ways) if ways != null and ways.loaded() else null
+
+static func plan_draws(catalogue: MapCatalogue, id: String, wall: Dictionary) -> bool:
+	return BuildingIndex.resolved(catalogue, "sockets").has(id) and not bool(wall.get("outside_model", false))
+
+static func piece_parts(catalogue: MapCatalogue, id: String, side: int) -> Array[Dictionary]:
+	var none: Array[Dictionary] = []
+	var pieces: SidePieces = pieces_of(catalogue)
+	return pieces.wall_parts(BakedEdges.of(catalogue), catalogue.layout, id, side) if pieces != null else none
+
+static func kit_glazed(catalogue: MapCatalogue, id: String, side: int) -> bool:
+	return piece_parts(catalogue, id, side).any(func(part: Dictionary) -> bool: return str(part["kind"]) == "window")
+
+static func outer_side(catalogue: MapCatalogue, id: String, side: int) -> bool:
+	var pieces: SidePieces = pieces_of(catalogue)
+	if pieces == null:
+		return false
+	var finishes: Dictionary = BuildingIndex.resolved(catalogue, "finishes")
+	for key: String in pieces.keys_along(BakedEdges.of(catalogue), catalogue.layout, id, side):
+		if not Array(SidePieces.rooms_of(key)).any(func(other: String) -> bool: return other != id and finishes.has(other)):
+			return true
+	return false
 
 static func house_parts(finish: Dictionary, side: int, outer: bool, cells: Vector2) -> Array[Dictionary]:
 	var half: float = Grid.SIZE / 2.0
@@ -322,10 +350,15 @@ static func read_wall_art(entry: Dictionary, items: Array[Dictionary]) -> Array[
 	var off: Array = entry.get("props_off", [])
 	var moved: Dictionary = entry.get("props_to", {})
 	var kept: Array[Dictionary] = []
+	var baked_faded: bool = false
+	var baked_few: bool = false
 	for item: Dictionary in items:
 		var hands: bool = bool(item.get("authored", false)) or bool(item.get("by_hand", false))
 		var kind: String = PropNames.kind_of(str(item["prop"]))
 		if not hands and (kind in WALL_ART_KINDS or str(item["id"]) in off):
+			if kind in WALL_ART_KINDS:
+				baked_faded = baked_faded or bool(item.get("faded", false))
+				baked_few = baked_few or bool(item.get("few", false))
 			continue
 		if not hands and moved.has(str(item["id"])):
 			item = item.duplicate()
@@ -335,7 +368,11 @@ static func read_wall_art(entry: Dictionary, items: Array[Dictionary]) -> Array[
 		return kept
 	var index: int = 0
 	for piece: Variant in entry.get("pieces", []):
-		var art: Dictionary = piece
+		var art: Dictionary = (piece as Dictionary).duplicate()
+		if baked_faded:
+			art["faded"] = true
+		if baked_few:
+			art["few"] = true
 		var evidence: String = "FEAT.17 reading of the words (data/props/murals.json walls): \"%s\"" % str(art.get("quote", ""))
 		var named: Array = art.get("sides", ["any"])
 		var medium: String = str(art.get("medium", "fresco"))
@@ -544,14 +581,22 @@ static func art_sides(room: MapRoomView, sides: Array[Dictionary], taken: Array[
 			result.append(int(slot["side"]))
 	return result
 
+static func record_hand_mural(hung: Array[Dictionary], room: MapRoomView, holder: Node3D, item: Dictionary) -> void:
+	var to_metres := Vector2(room.scale.x, room.scale.z)
+	var box: AABB = holder.transform * MapProps.extent_of(holder)
+	var ends: Array[Vector2] = [Vector2(box.position.x, box.position.z) * to_metres, Vector2(box.end.x, box.end.z) * to_metres]
+	var side := PropSlots.nearest_side(room, holder.position)
+	for piece: String in TypedRead.arr(item, "pieces"):
+		hung.append({"ends": ends, "side": side, "picture": piece.trim_prefix("mural_"), "once": true})
+
 static func place_wall_art(group: Node3D, room: MapRoomView, sides: Array[Dictionary], items: Array[Dictionary],
-		taken: Array[Vector3], records: Array[Dictionary], unplaced: Array[String] = [], catalogue: MapCatalogue = null,
-		overlay: MapOverlay = null, key: String = "") -> Array[Dictionary]:
+		taken: Array[Vector3], records: Array[Dictionary], hung: Array[Dictionary] = [], unplaced: Array[String] = [],
+		catalogue: MapCatalogue = null, overlay: MapOverlay = null) -> Array[Dictionary]:
 	var covered: Array[Dictionary] = []
 	if not items.any(func(item: Dictionary) -> bool: return item.has("art")):
 		return covered
 	var walls: Array[Array] = walls_of(room)
-	var hung: Array[Dictionary] = []
+	var key := OverlayKeys.stable_key(catalogue, room.id) if catalogue != null else ""
 	var spec: Dictionary = PropNames.kind_row(MURAL)
 	var numbers: Dictionary = (LAYOUT.data as Dictionary)["numbers"]
 	var standing: Array[Vector3] = taken.duplicate()
@@ -571,11 +616,14 @@ static func place_wall_art(group: Node3D, room: MapRoomView, sides: Array[Dictio
 			var tangent := Vector3(-normal.z, 0.0, normal.x)
 			var opposite: int = (side + 2) % 4
 			for at: Dictionary in art_places(room, side, art, art_wall_height(room, catalogue, overlay, normal), choices, walls, covered):
+				at["strength"] = float(numbers["faded_strength"]) if bool(art.get("faded", false)) else 1.0
 				at["facing"] = opposite < sides.size() and bool(sides[opposite]["opening"])
 				at["hidden"] = hidden_fresco(standing, normal, tangent, float(at["face"]), float(at["centre"]), float(at["width"]))
 				places.append(at)
 		places = art_order(places, numbers)
 		var given: Dictionary = choose_art(places, choices, hung, numbers)
+		if bool(art.get("few", false)):
+			given = first_places(given, int(numbers["few_pictures"]))
 		for place: int in range(places.size()):
 			if not given.has(place):
 				continue
@@ -611,6 +659,14 @@ static func place_wall_art(group: Node3D, room: MapRoomView, sides: Array[Dictio
 			(room.get_meta(PropFates.META, {}) as Dictionary)[str(item["id"])] = \
 				"wall art with no wall to carry it" if places.is_empty() else "wall art left plain: no place holds a readable picture apart from its neighbours"
 	return covered
+
+static func first_places(given: Dictionary, most: int) -> Dictionary:
+	var kept: Dictionary = {}
+	var places: Array = given.keys()
+	places.sort()
+	for place: int in places.slice(0, most):
+		kept[place] = given[place]
+	return kept
 
 static func pinned_things(room: MapRoomView, items: Array[Dictionary]) -> Array[Vector3]:
 	var things: Array[Vector3] = []
@@ -794,7 +850,7 @@ static func picture_aspect(piece: String) -> float:
 	var size: Vector3 = KitLoad.stand_in_box(path).size if path.ends_with(".tscn") else Vector3.ZERO
 	return size.x / size.y if size.y > 0.0 else 0.0
 
-static func art_material(source: StandardMaterial3D) -> StandardMaterial3D:
+static func art_material(source: StandardMaterial3D, strength: float = 1.0) -> StandardMaterial3D:
 	var material := source.duplicate() as StandardMaterial3D
 	material.albedo_color = Color.WHITE
 	material.roughness = 1.0
@@ -802,13 +858,16 @@ static func art_material(source: StandardMaterial3D) -> StandardMaterial3D:
 	material.texture_repeat = false
 	material.uv1_scale = Vector3.ONE
 	material.uv1_offset = Vector3.ZERO
-	return material
+	return MaterialLibrary.see_through(material, strength) as StandardMaterial3D if strength < 1.0 else material
 
 static func warm_drawn() -> Array[Dictionary]:
 	var art := MeshInstance3D.new()
 	art.mesh = ShapeLibrary.make_quad(Vector2.ONE)
 	art.material_override = art_material(MaterialLibrary.standard(Color.WHITE))
-	return [{"piece": art}]
+	var faded := MeshInstance3D.new()
+	faded.mesh = art.mesh
+	faded.material_override = art_material(MaterialLibrary.standard(Color.WHITE), 0.5)
+	return [{"piece": art}, {"piece": faded}]
 
 static func lay_art(holder: Node3D, at: Dictionary) -> bool:
 	var laid: bool = false
@@ -827,7 +886,7 @@ static func lay_art(holder: Node3D, at: Dictionary) -> bool:
 		var foot: float = float(fitted["foot"])
 		var top: float = float(fitted["top"])
 		var art := ShapeLibrary.make_quad(Vector2(float(fitted["width"]), top - foot), Vector3(0.0, (foot + top) / 2.0, 0.0))
-		art.material = art_material(source)
+		art.material = art_material(source, float(at.get("strength", 1.0)))
 		panel.mesh = art
 		panel.position = Vector3.ZERO
 		panel.scale = Vector3.ONE

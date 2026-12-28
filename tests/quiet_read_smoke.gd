@@ -67,8 +67,11 @@ func next_turn() -> void:
 	reads.tick()
 
 func run() -> void:
+	dispatch_results()
+	dialog_reads()
 	build()
 	the_quiet_command()
+	closed_window()
 	one_at_a_time()
 	after_a_fast_reply()
 	the_player_takes_over()
@@ -82,6 +85,101 @@ func run() -> void:
 	if not failed:
 		print("PASS: the client's own reads go as MMapper.Input.Quiet, one at a time, never again by themselves, a refusal or a failure said in Info; prac and the level request go through it")
 	end_test(1 if failed else 0)
+
+func dialog_reads() -> void:
+	var reader := QuietRead.new()
+	var at: Array[float] = [100.0]
+	var sent: Array[Dictionary] = []
+	var finished: Array[Dictionary] = []
+	reader.clock = func() -> float: return at[0]
+	reader.send_package = func(_package: String, payload: Dictionary) -> void: sent.append(payload)
+	reader.ended.connect(func(value: Dictionary) -> void: finished.append(value))
+	reader.playing = true
+	reader.quiet = 4
+	reader.ask_dialog("show 2", Callable())
+	check(sent.size() == 1 and not sent.back().has("bracket"), "an older connection sees an ordinary shop read")
+	reader.receive(Protocol.MMAPPER_INPUT_REPLY, {"id": reader.out.id, "text": "show 2", "status": "done"})
+	reader.quiet = 5
+	for text: String in ["show 2", "examine inventory.2.pouch", "stat", "score", "prac"]:
+		at[0] += 6.0
+		reader.ask_dialog(text, Callable())
+		var payload: Dictionary = sent.back()
+		check(payload.text == text and payload.get("bracket") == true, "dialog read asks for boundaries: " + text)
+		reader.receive(Protocol.MMAPPER_INPUT_REPLY, {"id": payload.id, "text": text, "processed": true,
+			"status": "done", "complete": false})
+		check(reader.settled() and finished.back().status == "failed", "processed but incomplete ends without success")
+		reader.ask_dialog("show 3", Callable())
+		check(not sent.back().has("bracket"), "two more markers cannot fit the instant read budget")
+		reader.receive(Protocol.MMAPPER_INPUT_REPLY, {"id": reader.out.id, "text": "show 3", "status": "done"})
+	at[0] += 6.0
+	reader.ask("stat", Callable(), AutoCommands.SOURCE_CHARACTER_SHEET)
+	check(not sent.back().has("bracket"), "a background stat still uses one command")
+	reader.receive(Protocol.MMAPPER_INPUT_REPLY, {"id": reader.out.id, "text": "stat", "status": "done"})
+	at[0] += 6.0
+	check(reader.ask_container("examine corpse", Callable(), reader, false), "one immediate container request")
+	var count: int = sent.size()
+	check(sent.back().get("container") == true and sent.back().get("auto") == true, "container asks for typed proof")
+	check(not reader.ask_container("examine bag", Callable(), reader, true), "a second selector never waits in a queue")
+	at[0] += QuietRead.CONTAINER_ANSWER_SECONDS
+	reader.tick()
+	check(finished.back().status == "failed" and reader.out.is_empty() and sent.size() == count, "lost closing marker times out once")
+	reader.free()
+
+func dispatch_results() -> void:
+	var first := QuietRead.new()
+	var second := QuietRead.new()
+	var notes: Array[String] = []
+	var ids: Array[String] = []
+	for reader: QuietRead in [first, second]:
+		reader.on_session_state(PLAYING)
+		reader.clock = func() -> float: return t
+		reader.send_package = func(_package: String, payload: Dictionary) -> void: ids.append(payload["id"])
+		reader.ask("info")
+	check(ids.size() == 2 and ids[0] != ids[1] and ids[0].begins_with("indemma-") and ids[0].length() <= 128,
+		"two clients start with distinct quiet ids")
+	var answer: Dictionary = {"id": ids[0], "status": "done", "text": "info"}
+	second.receive(Protocol.MMAPPER_INPUT_REPLY, answer)
+	check(second.reading(), "a broadcast reply leaves another client's read alone")
+	second.free()
+	first.note = func(said: String, _source: String) -> void: notes.append(said)
+	first.send_package = func(_package: String, _payload: Dictionary) -> bool: return false
+	check(first.ask("stat", remember) == QuietRead.Way.QUIET, "a queued request is owed a reply")
+	first.receive(Protocol.MMAPPER_INPUT_REPLY, answer)
+	t += QuietRead.SETTLE_SECONDS
+	first.tick()
+	check(not first.reading() and replies.size() == 1 and replies[0].get("reason") == "not sent" and replies[0].get("local"),
+		"a rejected queued send ends locally once")
+	t += QuietRead.SETTLE_SECONDS
+	check(first.ask("prac", remember, AutoCommands.SOURCE_SKILLS) == QuietRead.Way.NONE and replies.size() == 1,
+		"an immediate send failure leaves no callback pending")
+	first.gate = SessionGate.new()
+	check(first.ask("stat", remember) == QuietRead.Way.NONE and first.gate.quiet_from < 0.0, "a rejected player read leaves the quiet timer alone")
+	first.gate.room_fight_source = func() -> bool: return true
+	check(first.ask("prac", remember, AutoCommands.SOURCE_SKILLS) == QuietRead.Way.HELD, "the gate can hold the next request")
+	first.gate = null
+	first.tick()
+	check(not first.reading() and replies.size() == 2 and replies[1].get("reason") == "not sent"
+		and first.sent_quiet == 1 and notes.is_empty(), "a held request ends too and no rejected send is logged or counted")
+	t += QuietRead.SETTLE_SECONDS
+	first.send_package = func(_package: String, payload: Dictionary) -> bool:
+		first.receive(Protocol.MMAPPER_INPUT_REPLY, {"id": payload["id"], "text": "prac", "status": "done"})
+		return true
+	check(first.ask("prac", remember, AutoCommands.SOURCE_SKILLS) == QuietRead.Way.QUIET and replies.size() == 2,
+		"a synchronous answer waits until the caller has recorded the request")
+	first.tick()
+	check(not first.reading() and replies.size() == 3 and replies[2].get("status") == "done"
+		and first.sent_quiet == 2 and notes.size() == 1, "the next request finishes once")
+	t += QuietRead.SETTLE_SECONDS
+	first.send_package = func(_package: String, _payload: Dictionary) -> bool:
+		first.stop()
+		first.on_session_state(PLAYING)
+		first.send_package = func(_key: String, _body: Dictionary) -> bool: return true
+		first.ask("score")
+		return false
+	check(first.ask("stat", remember) == QuietRead.Way.NONE and first.waiting_for("score")
+		and replies.size() == 4 and replies[3].get("status") == "stopped", "a send interrupted by reconnect leaves the new request alone")
+	first.free()
+	replies.clear()
 
 func the_quiet_command() -> void:
 	link.feed([[Protocol.MMAPPER_SESSION_STATE, PLAYING]])
@@ -97,6 +195,23 @@ func the_quiet_command() -> void:
 	check(info.is_empty(), "a read that was done writes nothing")
 	reply(id, "prac", "refused", "busy")
 	check(replies.size() == 1 and info.is_empty() and packages.size() == 1, "the same id again, late, is nobody's: nothing told, written or sent")
+
+func closed_window() -> void:
+	next_turn()
+	packages.clear()
+	replies.clear()
+	var owner := Node.new()
+	check(reads.ask("stat", remember, "", "", false, owner) == QuietRead.Way.QUIET, "window sends a read")
+	var sent: String = last_id()
+	reads.cancel_pending(owner)
+	reads.cancel_pending(owner)
+	owner.free()
+	check(reads.ask("info", remember) == QuietRead.Way.QUIET and packages.size() == 1, "wait for the old wire reply")
+	reply(sent, "stat", "done")
+	check(replies.size() == 1 and replies[0]["status"] == "stopped", "the closed window only sees cancellation")
+	next_turn()
+	reply(last_id(), "info", "done")
+	check(replies.size() == 2 and replies[1]["status"] == "done", "the next request still completes")
 
 func one_at_a_time() -> void:
 	next_turn()
@@ -210,6 +325,8 @@ func every_status() -> void:
 		["stopped", "session released", ""],
 		["stopped", "left the game", ""],
 		["stopped", "echo changed", ""],
+		["refused", "fight", ""],
+		["stopped", "fight", ""],
 		["failed", "something new", "prac: not read (something new)"],
 	]
 	for case: Array in cases:

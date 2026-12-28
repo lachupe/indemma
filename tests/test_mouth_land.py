@@ -22,6 +22,7 @@ from bake.planes import abrupt_face as af  # noqa: E402
 from bake.planes import mouth_body  # noqa: E402
 from bake.planes import mouth_frames  # noqa: E402
 from bake.planes import mouth_land as ml  # noqa: E402
+from bake.shared import needles  # noqa: E402
 from bake.shared import vocab  # noqa: E402
 from bake.shared.grid import FINE, east_cells, north_cells  # noqa: E402
 from bake.planes.mouth_choice import HAND_DEEPEST  # noqa: E402
@@ -474,6 +475,21 @@ class Rule(unittest.TestCase):
         self.assertLessEqual(up, ml.rim_most("outcrop")[0], "the body eases into the land round it")
         bits, edges = ml.cut_bits((wall,), new, np.zeros(new.shape, bool))
         self.assertGreater(edges, 0)
+
+    def test_no_point_the_pockets_body_raises_stands_over_all_but_one_neighbour(self):
+        jj, ii = np.mgrid[0:64, 0:64]
+        ex, ny = ii / 8.0 + 0.0625, -jj / 8.0 - 0.0625
+        u, v = -(ny + 4.0) * ml.CELL, (ex - 4.0) * ml.CELL
+        cut = ((np.abs(v) < ml.POCKET_HALF) & (u <= 3.0) & (u > -ml.POCKET_DEPTH))
+        for drop in (1.0, 3.0, 5.0):
+            for key in ("k", "5706:w", "b"):
+                land = np.full(ex.shape, 10.0 - drop)
+                new, _wall, area = ml.pocket(land, ex, ny, (4.0, -4.0), (0.0, -1.0), 10.0, 3.0, key=key)
+                pad = np.pad(new, 1, mode="edge")
+                second = np.sort(np.stack([pad[:-2, 1:-1], pad[2:, 1:-1], pad[1:-1, :-2], pad[1:-1, 2:]]), axis=0)[2]
+                raised = area & (new > land + 0.05) & ~cut
+                self.assertTrue(raised.any())
+                self.assertLessEqual(float((new - second)[raised].max()), needles.NEEDLE + 1e-6, f"drop {drop}, key {key}")
 
     def test_a_room_off_the_land_is_not_checked(self):
         m = {"key": "k", "room": "7", "side": "n", "value": "hump"}
@@ -1004,6 +1020,45 @@ class Clashes(unittest.TestCase):
         self.assertTrue(rows[0].get("tilted"))
         self.assertEqual(rows[0]["moved_others"], 0)
         self.assertEqual(mouth_faults([m], {"100": PLATE}, fine, BOX, seats_of(rows[0])), (1, []))
+
+    def test_no_bar_is_left_between_the_opening_and_where_the_room_stands(self):
+        """The room's own cliff face stands across the way in, past the threshold and before the stand area (111644 N): it is cut over the
+        opening's width, the land beside it stays, and a bar on ground the mouth may not touch is counted."""
+        _ex, _ny, out, along = self.frame()
+        bar = (out > -6.0) & (out < -4.0)
+        fine = flanked(np.where(bar, 20.0, 15.0))
+        cores = [("100", core_rows(PLATE, -11.0, -7.0))]
+        way = bar & (np.abs(along) < ml.POCKET_HALF)
+        m = {"key": "100:north|7:south", "room": "100", "side": "n", "value": "rock_face"}
+        for ways, left in ((None, False), (way, True)):
+            land = fine.copy()
+            rows, _laid = ml.lay_all([dict(m)], {"100": PLATE}, land, BOX, np.zeros(SHAPE, bool), cores, [], ways=ways)
+            self.assertIn("seat", rows[0], rows[0])
+            self.assertEqual(float(land[way].max()) > 15.0 + ml.LIP, left)
+            self.assertEqual("barred" in rows[0], left)
+            aside = bar & (np.abs(along) > ml.MOUTH_HALF + ml.TERRACE_WARP + 1.0)
+            self.assertTrue(np.array_equal(land[aside], fine[aside]))
+
+    def test_a_bar_deep_in_the_room_is_cut_and_never_costs_the_opening(self):
+        """However deep the room stands and however high the bar, the window holds the whole way in: the bar goes and the opening stays;
+        where half of it may not be touched the opening is laid as without the rule and the bar counted; a water room's way in is its water."""
+        _ex, _ny, out, along = self.frame()
+        dry = dict(PLATE, c=[5.0, 4.75])
+        for value, depth, high in (("rock_face", 9.0, 7.0), ("outcrop", 9.0, 7.0), ("hump", 9.0, 5.0), ("rock_face", 11.0, 7.0)):
+            bar = (out > 1.0 - depth) & (out < 3.0 - depth)
+            fine = flanked(np.where(bar, 15.0 + high, 15.0))
+            cores = [("100", core_rows(PLATE, -depth - 4.0, -depth))]
+            m = {"key": "100:north|7:south", "room": "100", "side": "n", "value": value}
+            way = bar & (np.abs(along) < ml.POCKET_HALF)
+            for ways, plate in ((None, dry), (bar & (along > 0.0), dry), (None, dict(dry, water=15.0))):
+                land = fine.copy()
+                rows, _laid = ml.lay_all([dict(m)], {"100": plate}, land, BOX, np.zeros(SHAPE, bool), cores, [], ways=ways)
+                said = (value, depth, ways is None, plate.get("water"), rows[0])
+                if plate is dry:
+                    self.assertIn("seat", rows[0], said)
+                    self.assertEqual("barred" in rows[0], ways is not None, said)
+                if ways is None:
+                    self.assertEqual(float(land[way].max()) > 15.0 + ml.LIP, plate is not dry, said)
 
     def test_the_room_across_the_own_way_is_no_stand_area_here(self):
         """A room across the mouth's own way with a stand area in the own cell at the side (an instance once plated there: 4962 in 4957):

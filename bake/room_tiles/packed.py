@@ -1,17 +1,26 @@
 from __future__ import annotations
 
 import argparse
+import array
+import os
 import sys
 
 import numpy as np
 
 from bake.room_tiles import kinds
-from bake.shared import game_file
+from bake.shared import code_ran, game_file, piece_runner
 from bake.shared.dirty import ALL, Dirty
+from bake.shared.pool_size import workers_for
 from bake.shared.store import Store, load, store_path
 from bake.tiles import pack
 
 STEP = "room_tiles_packed"
+CHUNK = 16
+
+
+@code_ran.memo(4, key=lambda path: (os.getpid(), path))
+def _reader(path):
+    return Store(path, create=False).reader()
 
 
 def floats(data, width):
@@ -39,8 +48,10 @@ def placement_groups(rows, index, names):
     return out
 
 
-def tile_bytes(rooms, read):
+def tile_bytes(rooms, read, preloads=None):
     materials, names, batches, records, groups = [], [], [], {}, []
+    appearances = {}
+    indexes = array.array("i", [-1]) * len(rooms)
     for index, (room, families) in enumerate(rooms):
         if index >= pack.NO_ROOM:
             raise ValueError("a tile with more rooms than 16 bits hold")
@@ -55,11 +66,26 @@ def tile_bytes(rooms, read):
         for k, kit in enumerate(kinds.KITS):
             if "trees." + kit in families:
                 trees = game_file.decode(read(kinds.TREES, "%s|%s" % (room, kit)))
+                appearance = bytes(trees["appearance"])
+                which = appearances.setdefault(appearance, len(appearances))
+                if indexes[index] not in (-1, which):
+                    raise ValueError(f"room {room}: dressing kits disagree on appearance")
+                indexes[index] = which
                 slots[1 + k] = bytes(trees["record"])
                 groups += placement_groups(trees["rows"], index, names)
+        demand = game_file.Strings()
+        by_room = False
         if "props" in families:
-            slots[kinds.FAMILIES.index("props")] = read(kinds.PROPS, room)
+            props = game_file.decode(read(kinds.PROPS, room))
+            slots[kinds.FAMILIES.index("props")] = props["poses"]
+            demand = props["demand"]
+            by_room = demand is None or props.get("by_room", True)
+        if preloads is not None:
+            preloads[room] = None if by_room else list(demand)
+        slots.append(demand)
         records[index] = game_file.encode(slots, native=True)
+    if appearances:
+        records[pack.NO_ROOM] = game_file.encode([indexes, [game_file.decode(item) for item in appearances]], native=True)
     sections = {pack.KEYS: pack.pack_keys(materials, names), pack.GEOMETRY: pack.pack_geometry(batches, records)}
     if groups:
         sections[pack.PLACEMENTS] = pack.pack_placements(groups)
@@ -120,6 +146,8 @@ def run(store, say=print):
                     todo.add(before["tile"])
             else:
                 now["index"] = before["index"]
+                if "preload" in before:
+                    now["preload"] = before["preload"]
         if not d.all:
             for room in d.readers(kinds.TILE_OF, todo) - touched:
                 rows[room] = previous[room] = load(d.get_bytes(kinds.TILE_OF, room))
@@ -127,14 +155,31 @@ def run(store, say=print):
         for room, row in rows.items():
             if row["tile"] in todo:
                 tiles[row["tile"]].append(room)
+        work = []
         for tile, members in sorted(tiles.items()):
             if not members:
                 d.remove(kinds.TILE, tile)
                 continue
             members.sort(key=int)
-            d.put(kinds.TILE, tile, tile_bytes([(room, rows[room]["families"]) for room in members], d.get_bytes))
+            work.append((tile, [(room, rows[room]["families"]) for room in members]))
             for index, room in enumerate(members):
                 rows[room] = dict(rows[room], index=index)
+        if work:
+            parent = os.getpid()
+            path = store.path
+
+            def _pack(item):
+                tile, spec = item
+                read = d.get_bytes if os.getpid() == parent else _reader(path).get_bytes
+                preloads = {}
+                blob = tile_bytes(spec, read, preloads)
+                return tile, blob, preloads
+
+            workers = workers_for(STEP, len(work)) if len(work) >= piece_runner.MIN_KEYS else 1
+            for tile, blob, preloads in piece_runner.imap(_pack, work, workers, step=STEP, chunk=CHUNK):
+                for room, names in preloads.items():
+                    rows[room]["preload"] = names
+                d.put(kinds.TILE, tile, blob)
         for room, row in rows.items():
             if previous[room] != row:
                 d.put(kinds.TILE_OF, room, row)

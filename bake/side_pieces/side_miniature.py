@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import os
 
+from bake.side_pieces import gap_rule
 from bake.shared import side_key
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
 MINI_KINDS = ("miniature", "portal")
@@ -197,6 +198,13 @@ def icon_keys(world, edges):
     return {k: sid for k, sid in touching(world, edges).items() if sid in framed}
 
 
+def over_model(world, e, sid):
+    rooms = world["rooms"]
+    below = [rooms[r].get("floor") for r, s in (world.get("mini_rooms") or {}).items() if s == sid and r in rooms]
+    top = (rooms.get(e.get("a")) or {}).get("floor")
+    return bool(e.get("rim_only") and below and top is not None and all(f is not None and top - f >= gap_rule.CLOSE_H for f in below))
+
+
 def touching(world, edges):
     """{edge key: space id} of every land side (no face a miniature's room, no course gate) whose line touches a miniature's footprint
     (touches()), named for the footprint nearest its middle (owner_of())."""
@@ -217,7 +225,7 @@ def touching(world, edges):
         pts = line_points(*st)
         if not any((int(round(x / CELL)), int(round(y / CELL))) in grown for x, y in pts):
             continue
-        if touches(cells, pts):
+        if touches(cells, pts) and not over_model(world, e, owner_of(cells, pts)):
             out[e["key"]] = owner_of(cells, pts)
     return out
 
@@ -236,7 +244,8 @@ def course_gate(e):
     """Whether way `e` is a gate of the land's course (its portal's piece DoorLook.PIECE_COURSE, FIX.569) or a way its side draws
     (portal_look.PIECE_SIDE): its course and the way through it are the land's side, laid by the side pass, never held for the miniature behind
     (Birch Gate 10332 east stood with nothing at all)."""
-    return (e.get("portal") or {}).get("piece") in (COURSE, SIDE)
+    portal = e.get("portal") or {}
+    return portal.get("piece") in (COURSE, SIDE) or bool(portal.get("gated", False))
 
 
 def kept(rec):

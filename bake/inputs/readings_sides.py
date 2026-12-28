@@ -12,7 +12,7 @@ onto the kinds the client draws today (OverlaySchema.BOUNDARY_KINDS):
 
 Natural sides never become stone: today's stone without a kit is a straight box on the cell's edge, and nothing natural
 may stand on a straight line or a cell edge. Rock and hedge are drawn as bands across the edge that wander
-(RoomBands.build_band(), RoomHedges.build_hedge_run()).
+(RoomHedges.build_hedge_run(), the bake's side pieces).
 
 Left out, and counted in the report:
   - a side with a way through it: this room's own exit that way (MMapper's NO_EXIT flag closes it), or another room's
@@ -176,7 +176,7 @@ WILD_TERRAIN = ('MOUNTAINS', 'HILLS', 'TUNNEL', 'CAVERN')
 # A quoted rock or cliff row closes its side whatever the land under it (FEAT.226: the 2026-10-03 flat-land veto, rock only where
 # height.bin already stepped, is gone; the land follows the closed side: bake/land/landform_field.py).
 # Sea edges (FIX.69(a)).
-WATER_TERRAIN = ('WATER', 'SHALLOW', 'RAPIDS', 'UNDERWATER')
+WATER_TERRAIN = vocab.terrain("water_and_under")
 OPEN_WATER = {'sea', 'gulf', 'ocean', 'bay', 'lake', 'pond', 'lagoon', 'harbour', 'harbor', 'mere', 'tarn', 'cove'}
 SEA_WORDS = re.compile(r'\b(?:sea|seas|gulf|ocean|breakers|surf|bay)\b'
                        r'|\bwaves?\b.{0,30}\b(?:crash|batter|break|lap|pound|roll)'
@@ -583,11 +583,11 @@ def plan(mm, keys, readings, hand, waterfronts=None):
 
 def side_sentences(text, side):
     """(sentence, clause) for each sentence of `text` with a clause naming compass side `side` (a name) and a gate, a
-    wicket or a fence: clauses split at ';', ', and', ', but' and 'while', so "Tall weeds lie far to the south, and a
+    wicket or a fence: clauses split by words.clauses_of() (';', ', and', ', but', 'while', and 'and' before a fronted side phrase), so "Tall weeds lie far to the south, and a
     fenced paddock to the east" names no fence to the south."""
     out = []
     for sentence in sentences(text):
-        for clause in re.split(r';|,\s*(?:and|but|while)\b|\swhile\s', sentence):
+        for clause in word_lists.clauses_of(sentence):
             if re.search(r'(?<!-)\b' + side + r'(?:ern|wards?)?\b(?![- ]?(?:east|west))', clause, re.I) \
                     and GATE_WORDS.search(clause) and not FAR.search(clause):
                 out.append((sentence, clause))

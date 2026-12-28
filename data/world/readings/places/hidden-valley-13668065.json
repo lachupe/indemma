@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "hidden-valley-13668065",
  "space": "space:hidden-valley",
- "bundle_hash": "19daeaf638a2",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A narrow, bush-hidden ravine from the plains opens into a pine-grown valley ringed by fifteen-yard rock walls, where a half-rotten wooden mansion stands under the north valleyside. Inside are a ground-floor hall with dining room, kitchen, library and living room, a stair up to a bare upper hall, and behind the living room an older wooden dome with an earth floor, a stone platform on a pillar and a basket that rides a rope from a creaking balcony high on the dome's south wall.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "this valley is well hidden"
+   "quote": "this valley is well hidden",
+   "text_hash": "d85f48aefa94"
   },
   {
    "key": "mume:6472865",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The ceiling is white"
+   "quote": "The ceiling is white",
+   "text_hash": "ab99c4c6b593"
   },
   {
    "key": "mume:2267485",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "dark wood has been used for floor, walls"
+   "quote": "dark wood has been used for floor, walls",
+   "text_hash": "7d1076d7ed7d"
   },
   {
    "key": "mume:10227397",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "just below the ceiling"
+   "quote": "just below the ceiling",
+   "text_hash": "39a0dd3efae8"
   },
   {
    "key": "mume:5451379",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "Parquet floor covers this room"
+   "quote": "Parquet floor covers this room",
+   "text_hash": "bc2e2329a472"
   },
   {
    "key": "mume:10661997",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": 2,
    "basis": "implied",
-   "quote": "Above the stairs leading down south"
+   "quote": "Above the stairs leading down south",
+   "text_hash": "556cfd788487"
   },
   {
    "key": "mume:6343306",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "wooden walls that lean inwards"
+   "quote": "wooden walls that lean inwards",
+   "text_hash": "2476e5bb901c"
   },
   {
    "key": "mume:6123819",
@@ -78,7 +84,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The wooden floor has a patch of stone"
+   "quote": "The wooden floor has a patch of stone",
+   "text_hash": "e0d8ec5328f5"
   },
   {
    "key": "mume:8253891",
@@ -87,7 +94,8 @@
    "made": "built",
    "level": 2,
    "basis": "stated",
-   "quote": "A large wooden dome lies northwards and beneath you"
+   "quote": "A large wooden dome lies northwards and beneath you",
+   "text_hash": "162f8b937085"
   },
   {
    "key": "mume:10401678",
@@ -96,7 +104,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "A dark dome with wooden walls surrounds"
+   "quote": "A dark dome with wooden walls surrounds",
+   "text_hash": "3587e836d5ee"
   },
   {
    "key": "mume:15539048",
@@ -105,7 +114,8 @@
    "made": "built",
    "level": 2,
    "basis": "stated",
-   "quote": "southern\nand northern walls of this large dome"
+   "quote": "southern\nand northern walls of this large dome",
+   "text_hash": "12881415c614"
   }
  ],
  "ways": [

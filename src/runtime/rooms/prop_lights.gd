@@ -1,6 +1,8 @@
 class_name PropLights
 extends RefCounted
 
+const SOURCE_POINT: StringName = &"prop_lamp_source"
+
 const GLOW_SHADER: Shader = preload("res://src/runtime/world/shaders/lamp_glow.gdshader")
 
 const COLOR_STREET := Color(1.0, 0.74, 0.36)
@@ -10,6 +12,7 @@ const COLOR_LANTERN := Color(1.0, 0.76, 0.42)
 const COLOR_BOWL := Color(0.95, 0.94, 0.86)
 const COLOR_COLD := Color(0.62, 0.82, 1.0)
 const COLOR_CANDLE := Color(1.0, 0.78, 0.44)
+const COLOR_PALE_ROCK := Color(1.0, 0.93, 0.80)
 const COLOR_PORCH := Color(1.0, 0.72, 0.34)
 
 const KIND_SPECS: Dictionary[String, Dictionary] = {
@@ -17,12 +20,15 @@ const KIND_SPECS: Dictionary[String, Dictionary] = {
 	"wall_lantern": {"color": COLOR_LANTERN, "energy": 1.5, "range": 8.5, "attenuation": 1.65, "at": 0.55, "orb": 0.10, "night": false},
 	"pedestal": {"color": COLOR_LANTERN, "energy": 1.7, "range": 9.0, "attenuation": 1.65, "at": 0.82, "orb": 0.13, "night": false},
 	"stone_bowl": {"color": COLOR_BOWL, "energy": 1.2, "range": 8.0, "attenuation": 1.5, "at": 0.65, "orb": 0.12, "night": false},
+	"blue_bowl": {"color": Color(0.25, 0.53, 1.0), "energy": 2.4, "range": 11.0, "attenuation": 1.35, "at": 0.82, "night": false},
+	"gem_inlay": {"color": COLOR_COLD, "energy": 0.9, "range": 10.0, "attenuation": 1.6, "at": 0.50, "night": false},
 	"cold_lamp": {"color": COLOR_COLD, "energy": 1.5, "range": 9.0, "attenuation": 1.6, "at": 0.78, "orb": 0.12, "night": false},
 	"chandelier": {"color": COLOR_CANDLE, "energy": 1.7, "range": 9.5, "attenuation": 1.55, "at": 0.62, "orb": 0.14, "night": false},
 	"torch": {"color": COLOR_TORCH, "energy": 1.45, "range": 8.5, "attenuation": 1.7, "at": 0.82, "fire": "torch", "night": false},
 	"brazier": {"color": COLOR_TORCH, "energy": 1.9, "range": 9.5, "attenuation": 1.65, "at": 0.78, "fire": "brazier", "night": false},
 	"campfire": {"color": COLOR_CAMPFIRE, "energy": 2.4, "range": 10.5, "attenuation": 1.6, "at": 0.42, "fire": "campfire", "night": false},
 	"hearth": {"color": COLOR_CAMPFIRE, "energy": 2.2, "range": 10.0, "attenuation": 1.6, "at": 0.35, "fire": "hearth", "night": false},
+	"pale_rock": {"color": COLOR_PALE_ROCK, "energy": 0.8, "range": 6.0, "attenuation": 1.3, "at": 1.0, "night": false},
 	"candle": {"color": COLOR_CANDLE, "energy": 0.75, "range": 5.0, "attenuation": 1.8, "at": 0.90, "orb": 0.045, "night": false},
 }
 
@@ -36,9 +42,14 @@ const PIECE_KINDS: Dictionary[String, String] = {
 	"bmh_pedestal_lamp": "pedestal",
 	"bmh_wall_lantern": "wall_lantern",
 	"bmh_stone_bowl_lamp": "stone_bowl",
+	"havens_light_court_tree": "stone_bowl",
 	"bmh_gem_chandelier": "chandelier",
 	"single_chandelier_candlelit": "chandelier",
 	"east_temple_cold_lamp": "cold_lamp",
+	"lorien_flet_crystal": "cold_lamp",
+	"rivendell_blue_room_table": "blue_bowl",
+	"rivendell_grand_chandelier": "chandelier",
+	"rivendell_crystal_inlay": "gem_inlay",
 	"arcane_lantern_hanging_a": "wall_lantern",
 	"arcane_lantern_hanging_b": "wall_lantern",
 	"arcane_lantern_hanging_c": "wall_lantern",
@@ -51,6 +62,7 @@ const PIECE_KINDS: Dictionary[String, String] = {
 	"dungeon_hanging_lantern_chain_b": "wall_lantern",
 	"bmh_dwarven_torch_bracket": "torch",
 	"made_torch_sconce": "torch",
+	"beorn_pillar": "torch",
 	"night_torch_post": "torch",
 	"procedural:torch": "torch",
 	"night_brazier": "brazier",
@@ -70,6 +82,8 @@ const PIECE_KINDS: Dictionary[String, String] = {
 	"night_troll_cooking_pit": "campfire",
 	"procedural:campfire": "campfire",
 	"single_hearth_stone": "hearth",
+	"beorn_hearth": "hearth",
+	"bmc_bloomery_furnace": "hearth",
 	"bmh_dwarven_fireplace": "hearth",
 	"next_hut_hearth_fire_pit": "hearth",
 	"procedural:hearth": "hearth",
@@ -91,6 +105,7 @@ const PIECE_KINDS: Dictionary[String, String] = {
 	"temple_candles_base_small": "candle",
 	"temple_desk_candle_jar": "candle",
 	"candles": "candle",
+	"white_rock_blade": "pale_rock",
 }
 
 const UNDERGROUND_ENERGY_SCALE: float = 0.72
@@ -101,6 +116,10 @@ static func kind_of(laid: Array[String]) -> String:
 		if PIECE_KINDS.has(name):
 			return PIECE_KINDS[name]
 	return ""
+
+static func source_effect(mesh: Node) -> bool:
+	var fire := mesh.get_parent() as FireView
+	return fire != null and fire.has_meta(SOURCE_POINT)
 
 static func attach(holder: Node3D, laid: Array[String], extent: AABB, room: MapRoomView, item_state: String) -> void:
 	if holder == null or extent.size == Vector3.ZERO:
@@ -115,7 +134,14 @@ static func attach(holder: Node3D, laid: Array[String], extent: AABB, room: MapR
 	var night_only: bool = bool(spec["night"]) and sky == BakedRooms.OPEN
 	var center: Vector3 = extent.get_center()
 	var at := Vector3(center.x, extent.position.y + extent.size.y * float(spec["at"]), center.z)
-	if spec.has("fire") and holder.find_children("*", "FireView", true, false).is_empty():
+	var flames: Array[Node] = holder.find_children("*", "FireView", true, false)
+	var sources: Array[Node] = flames.filter(func(child: Node) -> bool: return child.has_meta(SOURCE_POINT))
+	if not sources.is_empty():
+		at = NatureMeshes.relative_transform(sources[0] as Node3D, holder).origin
+	elif not flames.is_empty():
+		var burns_at: Vector3 = NatureMeshes.relative_transform(flames[0] as Node3D, holder).origin
+		at = Vector3(burns_at.x, at.y, burns_at.z)
+	elif spec.has("fire"):
 		var span: float = clampf(maxf(extent.size.x, extent.size.z), 0.25, 1.4)
 		var fire_kind: String = str(spec["fire"])
 		var scale_w: float = 0.42 if fire_kind == "campfire" else (0.36 if fire_kind == "hearth" else 0.45)

@@ -43,6 +43,13 @@ static func side_draw_of(window: MapWindow) -> SideDraw:
 			return child as SideDraw
 	return null
 
+static func side_draw_whole(draw: SideDraw) -> bool:
+	if draw == null or draw.pieces == null or draw.fill().stage == SideFill.IDLE:
+		return false
+	var frame: int = draw.pieces.frames.find(str(draw.attached.active_frame))
+	return draw.waiting().is_empty() \
+		and not draw.fill().waiting_tiles().any(func(tile: Vector4i) -> bool: return tile.x == frame and draw.within_reach(tile))
+
 ## The edges (indexes into `pieces.edges`) SideDraw has a built, visible tile of, as {edge index: true}: an edge is drawn when its
 ## index is here and pieces.draws() (SideDraw gives a tile one MultiMesh a mesh, not a node an edge).
 static func side_draw_edges(draw: SideDraw) -> Dictionary[int, bool]:

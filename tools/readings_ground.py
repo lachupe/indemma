@@ -237,15 +237,19 @@ def layer(rooms, report):
     )
 
 
+def build(map_path, readings):
+    mm = rr.load(map_path)
+    _, index = rr.by_key(mm)
+    return plan(mm, index, rr.stored_readings([readings]), drawn_skies(map_path))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--map', default=store_paths.map_path())
     ap.add_argument('--readings', default=rr.READINGS)
     ap.add_argument('--out', default=LAYER)
     a = ap.parse_args()
-    mm = rr.load(a.map)
-    _, index = rr.by_key(mm)
-    rooms, report = plan(mm, index, rr.stored_readings([a.readings]), drawn_skies(a.map))
+    rooms, report = build(a.map, a.readings)
     print(json.dumps(report, ensure_ascii=False, indent=1))
     overlay_layer.write_layer(a.out, layer(rooms, report))
     print('wrote', a.out, '(%d rooms)' % len(rooms))

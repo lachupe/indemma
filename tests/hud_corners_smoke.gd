@@ -2,7 +2,7 @@
 extends "res://tests/test_support.gd"
 
 
-const SIZES: Array[Vector2] = [Vector2(1280, 800), Vector2(1920, 1080)]
+const SIZES: Array[Vector2] = [Vector2(1280, 720), Vector2(1280, 800), Vector2(1600, 900), Vector2(1920, 1080), Vector2(2560, 1440)]
 const SAND := Color8(0xc2, 0xb2, 0x8c)
 const SEAM: float = 0.08
 const ROW_GAP: float = 8.0
@@ -25,6 +25,8 @@ static func over_sand(ground: Color, alpha: float) -> Color:
 
 static func corner_point(rect: Rect2, corner: Vector2, far: bool, inset: float = 2.0) -> Vector2:
 	var at: Vector2 = corner if not far else Vector2.ONE - corner
+	if corner.y == 0.5:
+		return Vector2(rect.position.x + inset if at.x < 0.5 else rect.end.x - inset, rect.position.y + inset if far else rect.get_center().y)
 	return Vector2(rect.position.x + inset if at.x < 0.5 else rect.end.x - inset, rect.position.y + inset if at.y < 0.5 else rect.end.y - inset)
 
 func in_centre(grounds: HudCorners, point: Vector2) -> bool:
@@ -36,19 +38,56 @@ func words_of(hud: Hud, console: ConsolePanel, name: StringName) -> Rect2:
 		&"log": return HudCorners.log_lines(console)
 		&"command": return console.input_row.get_global_rect()
 		&"clock":
-			var rect: Rect2 = hud.game_clock.get_global_rect().merge(hud.menu.get_global_rect())
-			return rect.merge(hud.sound_strip.get_global_rect()) if hud.sound_strip.is_visible_in_tree() else rect
+			return hud.top_strip.get_global_rect()
 	var words := Rect2()
-	for block: Control in [hud.stats, hud.mode_row, hud.system]:
+	for block: Control in [hud.stats, hud.status_corner.progress_row, hud.mode_row, hud.status_corner.purse_money]:
 		if block.visible:
 			words = block.get_global_rect() if not words.has_area() else words.merge(block.get_global_rect())
 	return words
+
+static func reach_down(corner: Vector2) -> float:
+	return -1.0 if corner.y == 1.0 else 1.0 - corner.y
 
 func top_left(hud: Hud) -> Dictionary:
 	for ground: Dictionary in hud.grounds.shown:
 		if ground["name"] == &"top_left":
 			return ground
 	return {}
+
+## PERF.249: a ground's triangles are what its shade says at every point (shade_at() under centre_cap()), they are kept while
+## nothing of the ground changes, and a change of one ground shades that one alone.
+func geometry_checks(grounds: HudCorners, said: String) -> void:
+	var plain_usec: int = 0
+	var made_usec: int = 0
+	for ground: Dictionary in grounds.shown:
+		var began: int = Time.get_ticks_usec()
+		var made: HudCorners.Geometry = grounds.shade(ground)
+		made_usec += Time.get_ticks_usec() - began
+		began = Time.get_ticks_usec()
+		var wanted := PackedFloat32Array()
+		for y: float in HudCorners.grid_lines(ground, Vector2.AXIS_Y):
+			for x: float in HudCorners.grid_lines(ground, Vector2.AXIS_X):
+				wanted.append(grounds.ground_alpha(ground, Vector2(x, y)))
+		plain_usec += Time.get_ticks_usec() - began
+		var worst: float = 0.0
+		var least: int = 0
+		for index: int in wanted.size():
+			worst = maxf(worst, absf(made.colours[index].a - wanted[index]))
+			least += 1 if wanted[index] > 0.002 and not made.indices.has(index) else 0
+		check(made.colours.size() == wanted.size() and worst < 0.001 and least == 0,
+			"%s: the %s ground is drawn as its shade says at all %d points: off by %.4f, %d left out" % [said, ground["name"], wanted.size(), worst, least])
+	print("corner grounds %s: %d us shaded, %d us point by point" % [said, made_usec, plain_usec])
+	grounds.geometries.clear()
+	for ground: Dictionary in grounds.shown:
+		grounds.geometries[ground["name"]] = grounds.geometry_of(ground)
+	var before: int = grounds.shaded
+	for ground: Dictionary in grounds.shown:
+		grounds.geometry_of(ground)
+	check(grounds.shaded == before, "%s: grounds that did not change are not shaded again: %d" % [said, grounds.shaded - before])
+	var moved: Dictionary = grounds.shown[0].duplicate()
+	moved["rect"] = (moved["rect"] as Rect2).grow_side(SIDE_BOTTOM, 10.0)
+	grounds.geometry_of(moved)
+	check(grounds.shaded == before + 1, "%s: a ground whose height changed is shaded again" % said)
 
 func word_width(hud: Hud) -> void:
 	hud.info.show_room("Inn", "")
@@ -139,8 +178,9 @@ func run() -> void:
 		grounds.refresh()
 		var said: String = "%dx%d" % [int(size.x), int(size.y)]
 		var names: Array = grounds.shown.map(func(ground: Dictionary) -> StringName: return ground["name"])
-		for wanted: StringName in [&"top_left", &"log", &"command", &"lower_right", &"clock"]:
+		for wanted: StringName in [&"top_left", &"log", &"command", &"figures", &"clock"]:
 			check(wanted in names, "%s: a %s ground shows: %s" % [said, wanted, names])
+		geometry_checks(grounds, said)
 		var per_corner: Dictionary = {}
 		for ground: Dictionary in grounds.shown:
 			var key: String = str(ground["corner"])
@@ -163,17 +203,18 @@ func run() -> void:
 					var t: float = step / 10.0
 					var before: float = (step - 1) / 10.0
 					var o: float = other / 10.0
-					var across_now: float = box.colour_at(Vector2(absf(corner.x - t), absf(corner.y - o))).a
-					var across_then: float = box.colour_at(Vector2(absf(corner.x - before), absf(corner.y - o))).a
-					var down_now: float = box.colour_at(Vector2(absf(corner.x - o), absf(corner.y - t))).a
-					var down_then: float = box.colour_at(Vector2(absf(corner.x - o), absf(corner.y - before))).a
+					var out: Vector2 = Vector2.ONE - corner
+					var across_now: float = box.colour_at(corner + Vector2(out.x - corner.x, 0.0) * t + Vector2(0.0, reach_down(corner) * o)).a
+					var across_then: float = box.colour_at(corner + Vector2(out.x - corner.x, 0.0) * before + Vector2(0.0, reach_down(corner) * o)).a
+					var down_now: float = box.colour_at(corner + Vector2((out.x - corner.x) * o, reach_down(corner) * t)).a
+					var down_then: float = box.colour_at(corner + Vector2((out.x - corner.x) * o, reach_down(corner) * before)).a
 					if across_now > across_then + 0.001 or down_now > down_then + 0.001:
 						rising.append(Vector2(t, o))
 			check(rising.is_empty() and box.colour_at(corner).a >= box.colour.a - 0.001,
 				"%s: the %s ground is darkest in its corner %s and never deepens away from it: %s" % [said, name, corner, rising.slice(0, 3)])
 			var side: float = rect.position.x if corner.x < 0.5 else screen.end.x - rect.end.x
 			check(absf(side) < 0.5, "%s: the %s ground runs on to the screen's edge: %s" % [said, name, rect])
-			if name in [&"top_left", &"command", &"lower_right", &"clock"]:
+			if name in [&"top_left", &"command", &"clock"]:
 				var upright: float = rect.position.y if corner.y < 0.5 else screen.end.y - rect.end.y
 				check(absf(upright) < 0.5, "%s: the %s ground runs on to the screen's corner: %s" % [said, name, rect])
 			var jumps: Array = []
@@ -194,6 +235,20 @@ func run() -> void:
 					if absf(inner - outer) > SEAM:
 						jumps.append("%s %.2f/%.2f" % [on, inner, outer])
 			check(jumps.is_empty(), "%s: no edge of the %s ground shows inside the screen (<= %.2f): %s" % [said, name, SEAM, jumps.slice(0, 3)])
+		var buttons: Rect2 = hud.system.get_global_rect()
+		check(hud.system.is_visible_in_tree() and grounds.alpha_at(buttons.get_center()) == 0.0 and grounds.alpha_at(Vector2(buttons.get_center().x, buttons.position.y + 1.0)) == 0.0,
+			"%s: the figures' ground ends above the buttons under them: %s" % [said, buttons])
+		var figures_ground: Dictionary = grounds.shown[names.find(&"figures")] if &"figures" in names else {}
+		var figures_block: Rect2 = figures_ground.get("block", Rect2())
+		var stats_rect: Rect2 = hud.stats.get_global_rect()
+		var progress_rect: Rect2 = hud.status_corner.progress_row.get_global_rect()
+		var modes_rect: Rect2 = hud.mode_row.get_global_rect()
+		var purse_rect: Rect2 = hud.status_corner.purse_money.get_global_rect()
+		check(figures_block.encloses(stats_rect) and figures_block.encloses(progress_rect)
+			and figures_block.encloses(modes_rect) and figures_block.encloses(purse_rect)
+			and not stats_rect.intersects(progress_rect) and not progress_rect.intersects(modes_rect)
+			and not modes_rect.intersects(purse_rect) and purse_rect.end.y <= buttons.position.y,
+			"%s: status ground encloses figures, XP/TP bars, modes and purse money with no overlap above system buttons" % said)
 		var worst: float = 0.0
 		for row: int in range(41):
 			for column: int in range(41):
@@ -265,11 +320,11 @@ func run() -> void:
 	hud.grounds.refresh()
 	var lower_ground: Dictionary = {}
 	for entry: Dictionary in hud.grounds.shown:
-		if entry["name"] == &"lower_right":
+		if entry["name"] == &"figures":
 			lower_ground = entry
 	check(hud.variables.is_visible_in_tree() and not lower_ground.is_empty()
 		and hud.variables.get_global_rect().end.y <= (lower_ground["block"] as Rect2).position.y + 0.5,
-		"target and door pills stand above the dark lower-right corner block")
+		"target and door pills stand above the figures' dark ground")
 	var poison_cell: Button = hud.effects.trouble_cells.get("poison")
 	var poison_box: StyleBoxFlat = poison_cell.get_theme_stylebox(&"normal") as StyleBoxFlat if poison_cell != null else null
 	check(poison_cell != null and poison_cell.visible and poison_box != null and poison_box.bg_color.a >= 0.7
@@ -290,6 +345,23 @@ func run() -> void:
 			and (clock_ground["block"] as Rect2).encloses(sound_rect)
 			and hud.grounds.alpha_at(sound_rect.get_center()) > 0.0,
 			"%s: clock corner ground covers sound strip: %s in %s" % [map_case[2], sound_rect, clock_ground.get("block", Rect2())])
+	hud.minimap.visible = true
+	hud.map_large = false
+	hud.layout(Vector2(1280, 800))
+	await process_frame
+	var time: Rect2 = hud.map_clock.get_global_rect()
+	check(hud.map_clock.is_visible_in_tree() and not hud.map_corner.intersects(time)
+		and absf(time.position.y - hud.map_corner.end.y - HudStyle.GAP_ROW) < 0.5,
+		"the clock stands right under the minimap, clear of the map: %s, %s" % [time, hud.map_corner])
+	check(hud.map_clock.mouse_filter == Control.MOUSE_FILTER_STOP, "the clock takes its own clicks")
+	for map_case: Array in [[false, false, "minimap disabled"], [true, true, "large map"]]:
+		hud.minimap.visible = bool(map_case[0])
+		hud.map_large = bool(map_case[1])
+		hud.layout(Vector2(1280, 800))
+		await process_frame
+		time = hud.map_clock.get_global_rect()
+		check(hud.map_clock.is_visible_in_tree() and time.position.y >= hud.top_strip.get_rect().end.y
+			and absf(time.end.x - (hud.right_edge(hud.screen))) < 0.5, "%s: the clock stands under the strip at the right edge: %s" % [map_case[2], time])
 	for line: String in figures:
 		print("  ", line)
 	if not exempt.is_empty():

@@ -18,6 +18,7 @@ func run() -> void:
 	check_tiers()
 	check_bar_mac()
 	check_machines()
+	check_capacity()
 	check_first_start()
 	check_players_choice()
 	check_off_key()
@@ -187,7 +188,7 @@ func check_players_choice() -> void:
 	var before: String = text()
 	check(StartPick.settle("auto", mac, path, rules, verdicts) == "auto" and text() == before,
 		"a renderer set in the file that is not the pick's is the player's: kept, the file untouched")
-	for write: Callable in [func() -> void: GraphicsSettings.write_land_detail("high", path), func() -> void: RendererChoice.write_fps(60, path),
+	for write: Callable in [func() -> void: GraphicsSettings.write_land_detail("off", path), func() -> void: RendererChoice.write_fps(60, path),
 			func() -> void: RendererChoice.write_scale(0.85, path), func() -> void: GraphicsSettings.write_shadows(false, path),
 			func() -> void: GraphicsSettings.write_full_textures(false, path)]:
 		fresh()
@@ -221,7 +222,7 @@ func check_later_starts() -> void:
 	var after: String = text()
 	check(StartPick.settle("auto", mac, path, rules, verdicts) == picked and text() == after,
 		"the next start holds the renderer and writes nothing")
-	GraphicsSettings.write_land_detail("high", path)
+	GraphicsSettings.write_land_detail("off", path)
 	after = text()
 	check(StartPick.settle("auto", mac, path, rules, verdicts) == picked and text() == after,
 		"a row the player raised afterwards stays raised")
@@ -243,3 +244,31 @@ func check_clean_start() -> void:
 		and not StartLadder.clean_on("", verdicts), "a clean start is on record for that card under either of its names, for no other")
 	check(StartPick.settle("auto", mac, path, rules, verdicts) == "auto" and text().is_empty(),
 		"a machine that already started cleanly gets no pick: the pick is the first start's")
+
+func check_capacity() -> void:
+	var fast: Dictionary = StartPick.machine("RTX 3060", "discrete", 32 * GB, "Linux", 4 * GB, 12)
+	var slow: Dictionary = StartPick.machine("Radeon HD 7800", "discrete", 32 * GB, "Linux", 4 * GB, 12)
+	check(StartPick.pick(fast, rules)["preset"] == "balanced" and StartPick.pick(slow, rules)["preset"] == "laptop", "same capacity, different GPU generation")
+	for key: String in ["threads", "ram_mb"]:
+		var weak: Dictionary = fast.duplicate()
+		weak[key] = 4 if key == "threads" else 8 * GB
+		check(StartPick.pick(weak, rules)["preset"] == "laptop", "limited %s lowers the 4 GiB pick" % key)
+	fresh()
+	var launch: Dictionary = StartPick.machine("RTX 3060", "", 32 * GB, "Linux", 0, 12)
+	StartPick.settle("auto", launch, path, rules, verdicts)
+	var mark: String = str(GraphicsSettings.stored(StartPick.KEY, "", path))
+	check(GraphicsSettings.preset_of(GraphicsSettings.preset_rows(path)) == "full", "the launcher only knows the card family")
+	StartPick.refine_preview(fast, mark, path, rules)
+	check(GraphicsSettings.preset_of(GraphicsSettings.preset_rows(path)) == "balanced" and RendererChoice.configured_in(path) == "mobile", "the actual heap can lower an untouched first pick")
+	fresh()
+	StartPick.settle("auto", launch, path, rules, verdicts)
+	GraphicsSettings.write_shadows(false, path)
+	var manual: String = text()
+	StartPick.refine_preview(fast, mark, path, rules)
+	check(text() == manual, "a manual change survives an updated heap reading")
+
+	fresh()
+	StartPick.settle("auto", launch, path, rules, verdicts)
+	var integrated: Dictionary = StartPick.machine("Intel UHD", "integrated", 16 * GB, "Linux", 0, 8)
+	StartPick.refine_preview(integrated, mark, path, rules)
+	check(GraphicsSettings.preset_of(GraphicsSettings.preset_rows(path)) == "laptop", "a different integrated GPU in the game can lower the launcher's untouched pick")

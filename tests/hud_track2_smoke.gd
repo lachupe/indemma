@@ -62,13 +62,20 @@ func prompt() -> void:
 	await click(hud.modes.buttons["W"])
 	check(link.sent.slice(sent) == ["climb", "swim"], "clicking the prompt letters sends one command for each")
 	await click(app.console.gear)
-	check(app.session_controller.log_settings.is_visible_in_tree() and (app.main_menu.settings == null or not app.main_menu.settings.visible),
-		"clicking the prompt gear opens only Log & Transcript")
-	check(DialogStack.close_top(self) and not app.session_controller.log_settings.visible,
+	var dialog: LogSettingsDialog = app.session_controller.log_settings
+	check(dialog.settings_popup.visible and not dialog.visible and (app.main_menu.settings == null or not app.main_menu.settings.visible),
+		"clicking the prompt gear opens only quick options")
+	var popup_area := Rect2(Vector2(dialog.settings_popup.position), Vector2(dialog.settings_popup.size))
+	check(app.console.get_viewport_rect().encloses(popup_area) and not gear_rect.intersects(popup_area),
+		"the popover fits beside the gear at the screen edge: %s" % popup_area)
+	dialog.more_button.pressed.emit()
+	await settle(2)
+	check(dialog.is_visible_in_tree() and not dialog.settings_popup.visible, "More settings opens Log & Transcript")
+	check(DialogStack.close_top(self) and not dialog.visible,
 		"Close dialog dismisses Log & Transcript")
 	app.commands.engine.set_var("door", "iron gate north")
 	await settle(2)
-	check(hud.variables.door_value.text == "Door: n · iron gate", "Stats shows the explicit door selected by the player's bindings")
+	check(hud.variables.door_value.text == "door: n · iron gate", "Stats shows the explicit door selected by the player's bindings")
 	app.commands.engine.vars.erase("door")
 
 func safe_layout() -> void:
@@ -89,15 +96,15 @@ func safe_layout() -> void:
 			and roster.position.x >= room.end.x, "%s: group frames stand to the right of the Avatar and Room Info" % resolution)
 		check(not hud.cell_row.vertical, "%s: the twelve action slots fit on one row" % resolution)
 		var protected: Array[Rect2] = [hud.frame.get_global_rect(), room, app.console.get_global_rect()]
-		for control: Control in [hud.bars, hud.system, hud.stats, hud.variables, hud.strip]:
+		for control: Control in [hud.bars, hud.system, hud.toolbox, hud.stats, hud.variables, hud.strip]:
 			if control.is_visible_in_tree():
 				protected.append(control.get_global_rect())
 		var dialog_area: Rect2 = hud.full_dialog_region()
 		var protected_right: float = maxf(hud.frame.get_global_rect().end.x, app.console.get_global_rect().end.x)
 		check(is_equal_approx(dialog_area.position.x, ceilf(protected_right + Hud.MARGIN))
-			and is_equal_approx(dialog_area.end.x, float(resolution.x) - Hud.MARGIN)
+			and is_equal_approx(dialog_area.end.x, hud.toolbox.get_global_rect().position.x - Hud.MARGIN)
 			and dialog_area.end.y <= float(resolution.y) - maxf(Hud.MARGIN, WindowPlace.bottom_band()) + 0.5,
-			"%s: the dialog gets the width between the protected column and right inset down to the loading band: %s" % [resolution, dialog_area])
+			"%s: the dialog gets the width between the protected column and the toolbox down to the loading band: %s" % [resolution, dialog_area])
 		check(dialog_area.encloses(log.get_global_rect()) and dialog_area.encloses(settings.get_global_rect()),
 			"%s: Log %s and Settings %s fit the shared area %s" % [resolution, log.get_global_rect(), settings.get_global_rect(), dialog_area])
 		for area: Rect2 in [dialog_area, hud.settings_region(), log.get_global_rect(), settings.get_global_rect()]:
@@ -121,6 +128,7 @@ func safe_layout() -> void:
 		hud.room_width_share = 0.0
 		hud.layout()
 	root.size = SIZES[0]
+	hud.set_full_transcript(true)
 	hud.set_view_mode("transcript")
 	await settle(4)
 	var log_dialog: LogSettingsDialog = app.session_controller.log_settings
@@ -130,7 +138,8 @@ func safe_layout() -> void:
 	check(transcript_area.size.x >= float(SIZES[0].x) * 0.5 and transcript_area.encloses(log_dialog.get_global_rect()),
 		"Transcript mode: the widened transcript does not squeeze the dialog area: %s" % transcript_area)
 	log_dialog.close()
-	hud.set_view_mode("world")
+	hud.set_view_mode("log")
+	hud.set_full_transcript(false)
 	await settle(3)
 
 	var before: Rect2 = hud.info.get_global_rect()

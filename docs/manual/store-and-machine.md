@@ -23,7 +23,7 @@ new `indemma*` names. To see the parent folder run `python3 tools/store_paths.py
 | `keep/` outside Git | Paid or irreplaceable originals, picture inboxes, vendor kits, raw reading runs and archives. Preserve these files. | `python3 tools/store_paths.py keep`. Backups are manual. |
 | `storage/` outside Git | Regenerable trial bakes, captures, logs, reports and scratch. Temp and scratch files live under `storage/tmp/<agent>/<session>/<ticket>` (resolved via `tools/machine.sh` `$SCRATCH`/`$TMPDIR` and `tools/store_paths.py scratch`) so finished sessions and tickets sweep cleanly (`tools/sweep_scratch.py`). The job and package tools own their live records. | `python3 tools/store_paths.py storage`, `python3 tools/store_paths.py scratch`. Preserve the finding in the ticket or study before clearing your scratch. |
 
-[Player releases](releasing.md) use GitHub Releases for the base and Cloudflare R2 for a single cumulative
+[Player releases](releasing.md) use GitHub Releases for the base and for a single cumulative
 delta. Private source repositories are development inputs. See ADRs 0096, 0141, 0188, 0196, 0265 and 0306.
 
 For a cross-repository task record the branch and commit of each input in the ticket. Verify each
@@ -139,6 +139,7 @@ source tools/machine.sh              # in a script: sets NICE, SCRATCH, TMPDIR, 
 | `NICE` | niceness of tests, probes, builds, bakes (0) |
 | `SCRATCH` | base folder for temporary files (`<storage>/tmp`, never `/tmp`); `tools/machine.sh` scopes `$SCRATCH` and `$TMPDIR` to `<base>/<agent>/<session>/<ticket>` using `INDEMMA_AGENT`/`INDEMMA_HARNESS`, `INDEMMA_SESSION_NAME`/`INDEMMA_SESSION_ID` (fallback: worktree name), and `INDEMMA_TICKET` (fallback: branch ticket/name or `general`). Setting `SCRATCH` in the environment uses that exact path unchanged. Inspect and sweep with `python3 tools/sweep_scratch.py`. |
 | `BAKE_WORKERS`, `BAKE_JOBS` | processes of the surface bake, of the one-core passes (all cores) |
+| `BAKE_STEPS` | release steps at once, each started when what it reads is made (1) |
 | `DEV_MODE` | 1: the game starts with the developer options on (0; never in a script run) |
 | `GODOT_SLOT_GB` | the charge of a command with no measured peak, and the unit of the memory budget of commands side by side: min(GODOT_SLOTS, MemTotal / this) x this GB (4.5; 0 for no memory budget); [memory](#godot-slots-and-memory) |
 | `GODOT_SLOT_LOAD` | no new Godot while the 1-minute load average is over this (12, the laptop's heat guard; 0 = off; PERF.51 rule A) |
@@ -243,6 +244,8 @@ A drawn `--script` run sees the player's `user://` through links under `INDEMMA_
 never costs the player's next start its compiled shaders. `INDEMMA_PLAYERS_ROOT` names that folder, so ScriptRun still
 keeps a tool from writing the player's rules and profiles. `XDG_DATA_HOME` given by the caller wins. Everything but the
 game runs without the player's frame cap (`--max-fps 0`).
+A `--script` run and every `tools/headless_gpu_run.sh` run are silent (`--audio-driver Dummy`) unless the caller
+names an audio driver or asks the game for sound (`-- --sound`).
 
 ## Jobs: job.sh and wait_for.sh
 

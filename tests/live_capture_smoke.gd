@@ -74,6 +74,26 @@ func marks(lines: PackedStringArray) -> Array:
 
 var stamp := RegEx.create_from_string("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3} \\S")
 
+func check_triggers(capture: LiveCapture) -> void:
+	var commands: Array[Dictionary] = []
+	var lines: Array[Dictionary] = []
+	for item: Dictionary in capture.entries:
+		if item["sent"] != null:
+			commands.append(item)
+		if item["line"] != null:
+			lines.append(item)
+	check(commands == capture.command_triggers and lines == capture.line_triggers, "both trigger lists retain wishlist order")
+	for package: String in ["Char", "Char.Vitals", "Char.Vitals.Update", "Char.VitalsExtra", "Room.Chars.Set"]:
+		var expected: Array[String] = []
+		var actual: Array[String] = []
+		for item: Dictionary in capture.entries:
+			if item["sent"] == null and item["line"] == null and LiveCapture.wants_package(item, package):
+				expected.append(item["id"])
+		for item: Dictionary in capture.package_triggers:
+			if LiveCapture.wants_package(item, package):
+				actual.append(item["id"])
+		check(expected == actual, "same automatic captures for " + package)
+
 func run() -> void:
 	wipe(ROOT)
 	DirAccess.make_dir_recursive_absolute(ROOT)
@@ -98,6 +118,11 @@ func run() -> void:
 	var saved: Array[Dictionary] = []
 	var ctx := Contexts.new()
 	ctx.session.link = link
+	var quiet := QuietRead.new()
+	ctx.session.quiet = quiet
+	quiet.quiet = 2
+	quiet.playing = true
+	quiet.send_package = func(_package: String, _payload: Variant) -> void: pass
 	ctx.session.collector = collector
 	ctx.session.vitals = vitals
 	ctx.session._profile = func() -> Dictionary: return profile
@@ -112,6 +137,7 @@ func run() -> void:
 	root.add_child(capture)
 	await process_frame
 	capture.load_wishlist(list)
+	check_triggers(capture)
 	check(capture.entries.size() == 4 and capture.problems.size() == 2, "the list is read, a pattern that does not compile and an entry without an id named: %s" % [capture.problems])
 	check(not capture.enabled and not capture.mark.visible and capture.status_words().is_empty(),
 		"a profile that said no has capture off, with no mark and no words")
@@ -126,11 +152,11 @@ func run() -> void:
 	profile["slug"] = "seeker-2"
 	await process_frame
 	await process_frame
-	check(capture.enabled and not capture.mark.visible, "a profile that says nothing has the mode on; the small mark is a developer's only (no HUD here)")
+	check(capture.enabled and not capture.mark.visible, "a profile that says nothing has the mode on; no icon without a HUD")
 	# FEAT.463: the mark's tooltip says what capture is and what a click does.
-	check(capture.mark.text == LiveCapture.ON_WORDS and capture.mark.tooltip_text.begins_with("Developer capture:")
-		and capture.mark.tooltip_text.contains("nothing is sent anywhere") and capture.mark.tooltip_text.ends_with("Click to stop."),
-		"the mark keeps its name and has its tooltip: %s" % capture.mark.tooltip_text)
+	check(capture.mark.lit and capture.mark.text.is_empty() and capture.mark.tooltip_text.begins_with("Capture is on:")
+		and capture.mark.tooltip_text.contains("not sent anywhere") and capture.mark.tooltip_text.ends_with("what to keep"),
+		"the icon says what capture does and what a click opens: %s" % capture.mark.tooltip_text)
 	check(capture.status_words() == "capturing: all" and LiveCapture.MENU_WORDS == "Capture everything MUME sends",
 		"with its words for the console's header, and the menu's")
 	var panel := ConsolePanel.new()
@@ -228,6 +254,11 @@ func run() -> void:
 	# A prompt: what stands unfinished at a go-ahead; the command after it is recorded as usual.
 	link.terminal_output.emit("\n!#~ HP:Fine>", "mud", true)
 	collector.capture.command_sent("look")
+	quiet.ask("info", Callable(), AutoCommands.SOURCE_CHARACTER_SHEET, "", false, null, func() -> void: pass)
+	var read_id: String = quiet.out.get("id", "")
+	quiet.ask("stat")
+	link.package_received.emit("MMapper.Input.Reply", {"id": read_id, "text": "info", "status": "done", "complete": true, "sheet": {"mp": 107, "maxmp": 135}})
+	link.package_received.emit("Group.Update", {"id": 2, "mp": 107})
 	link.terminal_output.emit("echoed by another client\n", "user", false)
 	# The pass phrase, by every way it could come. 1: the session controller tells only that one went.
 	link.terminal_output.emit("By what name do you wish to be known? ", "mud", true)
@@ -236,6 +267,7 @@ func run() -> void:
 	# 2: a command told to the capture all the same while MUME's echo is off.
 	link.session_state_changed.emit({"echo": false})
 	collector.capture.command_sent("Hunter2-echo-off")
+	quiet.vital_request.emit("Hunter2-quiet", "score", false, false)
 	link.package_received.emit("MMapper.Char.Command", {"text": "Hunter2-in-a-package"})
 	link.session_state_changed.emit({"echo": true})
 	# 3: echo said to be on, but MUME's last words were a pass phrase prompt, with or without a go-ahead.
@@ -249,6 +281,9 @@ func run() -> void:
 	collector.capture.command_sent("tell gandalf friend")
 	all = all_lines(capture)
 	var text: String = "\n".join(all)
+	check(read_id.begins_with("sheet-") and text.count("# vital-request ") == 1 and text.count(read_id) == 2
+		and text.contains('"marked":true') and text.contains('"auto":true') and text.contains("UTC offset minutes")
+		and text.contains('gmcp Group.Update {"id":2,"mp":107}'), "paired logs identify dispatch and reply without logging a queued read")
 	check(not text.contains("Hunter2"), "no pass phrase is in the file, by any of the ways: %s" % [marks(all).filter(func(m: String) -> bool: return m.contains("Hunter2"))])
 	check(marks(all).count("> [not recorded]") == 4 and marks(all).has("> Seeker"),
 		"`> [not recorded]` stands for each, and the account's name is written: %d" % marks(all).count("> [not recorded]"))
@@ -323,10 +358,11 @@ func run() -> void:
 	check(later.size() == 1 and FileAccess.get_file_as_string(ROOT.path_join("live").path_join(later[0])).contains("< The next session's first line.")
 		and FileAccess.get_file_as_string(ROOT.path_join("live").path_join(later[0])).contains("# all-log of Indemma"),
 		"and the next session begins a dated file of its own, with its header: %s" % [later])
-	# Game › Open session logs: the folder, in the file manager (a list here), and where it is said.
-	var opened: Array[String] = []
-	capture.show_folder = func(folder: String) -> void: opened.append(folder)
-	check(capture.open_logs() == ROOT.path_join("live") and opened == [ROOT.path_join("live")], "the menu's item shows the logs' folder: %s" % [opened])
+	# Game › Copy session logs path: the folder's path, on the clipboard (a list here).
+	var copied: Array[String] = []
+	capture.paths.clipboard = func(text: String) -> void: copied.append(text)
+	check(capture.copy_logs_path() == ROOT.path_join("live") and copied == [ProjectSettings.globalize_path(ROOT.path_join("live"))],
+		"the menu's item copies the logs' folder path: %s" % [copied])
 	# Nothing is ever sent.
 	check(link.sent.is_empty() and link.packages.is_empty(), "nothing was sent to MUME or to MMapper: %s %s" % [link.sent, link.packages])
 	var source: String = FileAccess.get_file_as_string("res://src/runtime/hud/live_capture.gd")
@@ -342,6 +378,33 @@ func run() -> void:
 		"switched off, the profile keeps the choice: %s" % [saved])
 	mud(link, "You begin to search the terrain to the west.\nA door!\nx\ny\n")
 	check(records(capture).size() == 3 + LiveCapture.GMCP_PER_RUN, "and nothing more is taken")
+	# The kinds and the consent (FEAT.865).
+	capture.menu.id_pressed.emit(LiveCapture.MENU_ON)
+	capture.fill_menu()
+	check(capture.enabled and capture.menu.item_count == 2 + LiveCapture.KINDS.size() and capture.menu.is_item_separator(1) and capture.menu.is_item_checked(0),
+		"the menu: On, a line, the kinds; On is ticked")
+	capture.menu.id_pressed.emit(LiveCapture.MENU_KIND_BASE + LiveCapture.KINDS.find(LiveCapture.TEXT))
+	capture.menu.id_pressed.emit(LiveCapture.MENU_KIND_BASE + LiveCapture.KINDS.find(LiveCapture.WORDINGS))
+	var choice: Dictionary = (saved[-1]["prefs"] as Dictionary)["capture_kinds"]
+	check(choice["text"] == false and choice["commands"] == true, "the kinds are kept in the profile: %s" % str(choice))
+	mud(link, "a line nobody wants kept\nPassword: ")
+	capture.on_command("a pass phrase typed at the prompt")
+	capture.on_command("a command wanted")
+	capture.write_all(true)
+	var partly: String = FileAccess.get_file_as_string(capture.all_file())
+	check(partly.contains("> a command wanted") and not partly.contains("nobody wants"), "text off: the commands are written, MUME's lines are not")
+	check(not partly.contains("typed at the prompt"), "and with text off a pass phrase is still never written")
+	var asked: Array[int] = [0]
+	capture.ask_consent = func() -> void: asked[0] += 1
+	capture.set_allowed(false)
+	check(not capture.enabled and capture.mark.tooltip_text == LiveCapture.CONSENT_TIP, "without consent the capture is off and says so")
+	profile["slug"] = "seeker-3"
+	await process_frame
+	await process_frame
+	capture.mark.pressed.emit()
+	check(asked[0] == 1 and not capture.enabled, "another profile does not turn it on, and a click opens the consent page")
+	capture.set_allowed(true)
+	check(capture.enabled, "consent turns it on, as the profile says")
 	# A later run reads what was captured here.
 	var again := LiveCapture.new()
 	again.root = ROOT
@@ -356,6 +419,8 @@ func run() -> void:
 	shipped.root = ROOT.path_join("none")
 	root.add_child(shipped)
 	await process_frame
+	check_triggers(shipped)
+	print("Wishlist rows visited per package, full %d, indexed %d" % [shipped.entries.size(), shipped.package_triggers.size()])
 	var ids: Dictionary = {}
 	var complete: bool = true
 	for item: Dictionary in shipped.entries:
@@ -382,7 +447,7 @@ func run() -> void:
 	check(FileAccess.get_file_as_string(quit_log).count("the last command before the quit") == 1 and QuitClock.steps() == PackedStringArray(["the live capture written"]),
 		"and the free after it writes nothing again: %s" % [QuitClock.steps()])
 	QuitClock.reset()
-	for node: Node in [capture, shipped, collector, vitals, link]:
+	for node: Node in [capture, shipped, collector, vitals, quiet, link]:
 		node.queue_free()
 	await process_frame
 	wipe(ROOT)

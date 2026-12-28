@@ -42,8 +42,9 @@ const DIRECTIONS: Array[String] = ["north", "east", "south", "west", "up", "down
 const BREE_ROOM: String = "mume:5449420"
 const MORIA_ROOM: String = "mume:14605767"
 ## The shaders of the project's the shipped list must have.
-const SHADERS: Array[String] = ["terrain_land", "terrain_water", "terrain_bottom", "palette", "water_surface", "horizon"]
+const SHADERS: Array[String] = ["terrain_floor", "palette", "water_surface", "horizon"]
 const FOLDER: String = "res://src/runtime/world/shaders"
+const HEAVY: String = FOLDER + "/fire.gdshader"
 ## The most one frame of the pass may take its own script (ms), by the wall clock on a busy machine.
 const SCRIPT_MS: float = 250.0
 ## The most kinds the walks may meet that the shipped list lacks, and the most pipelines they may ask for after the
@@ -53,7 +54,38 @@ const ASKED_MOST: int = 24
 const PACE: int = 6
 
 var failed: bool = false
+var _writes: Array[int] = []
 var app: MapExplorer
+var project_chunk: Variant = null
+
+
+class ReplayWatch extends ShaderWarmup:
+	var watching := false
+	var initial := -1
+	var scheduled := 0
+	var restored_draws := 0
+
+	func _make_view() -> void:
+		super()
+		if watching:
+			initial = _view.render_target_update_mode
+			if DisplayServer.get_name() == "headless":
+				_on_demand = true
+
+	func _reveal(piece: Node3D) -> void:
+		if watching and _on_demand and _unfade.is_empty():
+			_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		super(piece)
+		if watching and _view.render_target_update_mode == SubViewport.UPDATE_ONCE:
+			scheduled += 1
+
+	func _count_drawn() -> bool:
+		if watching and _on_demand and not _unfade.is_empty():
+			_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		var restored: bool = super()
+		if watching and restored and _view.render_target_update_mode == SubViewport.UPDATE_ONCE:
+			restored_draws += _retire_after_draw.size()
+		return restored
 
 
 class PlantedClock extends WorkerClock:
@@ -75,18 +107,63 @@ class PlantedClock extends WorkerClock:
 		return not stuck
 
 
+class RoundClock extends PlantedClock:
+	var still: bool = true
+	var broke: bool = true
+	var refused: int = 0
+	var hung: bool = false
+	var ran_a_frame: int = -1
+
+	func working() -> bool:
+		return not hung and (not still or not broke)
+
+	func ran_usec() -> int:
+		return -1 if ran_a_frame < 0 else Engine.get_process_frames() * ran_a_frame
+
+	func compiled() -> bool:
+		refused += int(not still)
+		return still
+
+	func through() -> bool:
+		return broke
+
+
+class ShaderLines extends Logger:
+	var _lines: PackedStringArray = []
+	var _lock := Mutex.new()
+
+	func _log_message(message: String, _error: bool) -> void:
+		if message.contains("SHADER phase="):
+			_lock.lock()
+			_lines.append(message.strip_edges())
+			_lock.unlock()
+
+	func of(phase: String) -> PackedStringArray:
+		var found: PackedStringArray = []
+		_lock.lock()
+		for line: String in _lines:
+			if line.contains("SHADER phase=%s " % phase):
+				found.append(line)
+		_lock.unlock()
+		return found
+
+
 func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
+	project_chunk = ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)
 	var drawn: bool = DisplayServer.get_name() != "headless" and "--warm-up=on" in OS.get_cmdline_user_args()
 	var map_path: String = real_map_path() if drawn else ""
 	if drawn and map_path.is_empty():
 		return
 	shipped_list()
+	replay_layouts()
+	replay_inputs()
 	pieces()
 	shader_text()
 	await pass_spreads()
+	finish_writes()
 	record()
 	if drawn:
 		await in_the_game(map_path)
@@ -96,27 +173,62 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func shader_text() -> void:
-	var shipped: String = ShaderCatalogue.text_hash()
-	check(shipped.length() == 64 and shipped == ShaderCatalogue.text_hash(), "the shipped shaders' text has one hash, the same twice")
+	var shipped: String = ShaderCatalogue.scan().digest
+	check(shipped.length() == 64 and shipped == ShaderCatalogue.scan().digest, "the shipped shaders' text has one hash, the same twice")
 	var folder: String = "user://shader_text_smoke-%d" % OS.get_process_id()
 	DirAccess.make_dir_recursive_absolute(folder + "/inner")
-	check(ShaderCatalogue.text_hash(folder).is_empty(), "a folder without shaders has none")
+	check(ShaderCatalogue.scan(folder).digest.is_empty(), "a folder without shaders has none")
 	var write := func(name: String, text: String) -> void:
 		var file := FileAccess.open(folder.path_join(name), FileAccess.WRITE)
 		file.store_string(text)
 		file.close()
 	write.call("one.gdshader", "shader_type spatial;")
 	write.call("inner/shared.gdshaderinc", "float a;")
-	var before: String = ShaderCatalogue.text_hash(folder)
+	var before: String = ShaderCatalogue.scan(folder).digest
 	write.call("inner/shared.gdshaderinc", "float b;")
-	var changed: String = ShaderCatalogue.text_hash(folder)
+	var changed: String = ShaderCatalogue.scan(folder).digest
 	check(not before.is_empty() and before != changed, "a changed include changes it")
 	write.call("inner/notes.txt", "no shader")
-	check(ShaderCatalogue.text_hash(folder) == changed, "a file that is no shader does not")
+	check(ShaderCatalogue.scan(folder).digest == changed, "a file that is no shader does not")
 	write.call("inner/shared.gdshaderinc", "float a;")
-	check(ShaderCatalogue.text_hash(folder) == before, "and the old text has the old hash")
+	check(ShaderCatalogue.scan(folder).digest == before, "and the old text has the old hash")
 	write.call("inner/shared.gdshaderinc", "")
-	check(ShaderCatalogue.text_hash(folder).is_empty(), "a text that cannot be read gives none")
+	check(ShaderCatalogue.scan(folder).digest.is_empty(), "a text that cannot be read gives none")
+	write.call("inner/shared.gdshaderinc", "float a;")
+	write.call("one.gdshader", "shader_type spatial;\n#include \"inner/shared.gdshaderinc\"")
+	write.call("two.gdshader", "shader_type spatial;")
+	var one: String = folder.path_join("one.gdshader")
+	var two: String = folder.path_join("two.gdshader")
+	var first_each: Dictionary = ShaderCatalogue.scan(folder).kinds
+	write.call("inner/shared.gdshaderinc", "float b;")
+	var second_each: Dictionary = ShaderCatalogue.scan(folder).kinds
+	check(first_each[one] != second_each[one] and first_each[two] == second_each[two] and first_each[""] == second_each[""],
+		"a changed include changes the kinds of the shaders that include it, and no other's")
+	write.call("inner/deep.gdshaderinc", "float c;")
+	write.call("inner/shared.gdshaderinc", "#include \"deep.gdshaderinc\"")
+	var third_each: Dictionary = ShaderCatalogue.scan(folder).kinds
+	write.call("inner/deep.gdshaderinc", "float d;")
+	check(third_each[one] != ShaderCatalogue.scan(folder).kinds[one], "an include of an include changes them too")
+	write.call("two.gdshader", "shader_type spatial;\n#include \"inner/shared.gdshaderinc\"")
+	var reads: Array[String] = []
+	var read_once := func(path: String) -> PackedByteArray:
+		reads.append(path)
+		return FileAccess.get_file_as_bytes(path)
+	var both: ShaderCatalogue = ShaderCatalogue.scan(folder, read_once)
+	var settings: String = "\n".join(ShaderCatalogue.code_settings())
+	var expanded: String = "shader_type spatial;\n#include \"inner/shared.gdshaderinc\"\n#include \"deep.gdshaderinc\"\nfloat d;"
+	var key: String = (settings + "\n" + expanded).sha256_text()
+	var saved: String = "/inner/deep.gdshaderinc|8\nfloat d;/inner/shared.gdshaderinc|27\n#include \"deep.gdshaderinc\""
+	saved += "/one.gdshader|56\nshader_type spatial;\n#include \"inner/shared.gdshaderinc\""
+	saved += "/two.gdshader|56\nshader_type spatial;\n#include \"inner/shared.gdshaderinc\""
+	check(both.digest == (saved + settings).sha256_text(), "the whole catalogue still matches the saved stamp")
+	check(reads.size() == 4 and both.kinds[one] == key and both.kinds[two] == key,
+		"shared nested includes read once, still expanded for each shader using the saved key format")
+	write.call("two.gdshader", "shader_type spatial;")
+	DirAccess.remove_absolute(folder.path_join("inner/deep.gdshaderinc"))
+	var lacking: Dictionary = ShaderCatalogue.scan(folder).kinds
+	check(not lacking.has(one) and lacking.has(two), "a shader with an include that cannot be read has no hash, so it is never counted as compiled")
+	DirAccess.remove_absolute(two)
 	for name: String in ["one.gdshader", "inner/shared.gdshaderinc", "inner/notes.txt", "inner"]:
 		DirAccess.remove_absolute(folder.path_join(name))
 	DirAccess.remove_absolute(folder)
@@ -165,6 +277,55 @@ func shipped_list() -> void:
 			unmade.size(), kinds.size(), meshes.size(), unmade])
 	else:
 		print("  ok: every shipped kind can be made again: its material and a mesh of its %d vertex formats" % meshes.size())
+
+func replay_layouts() -> void:
+	var all: Array[Dictionary] = []
+	var expected: Array[Dictionary] = []
+	for shader: String in ["hover_rim", "ice_coat", "ice_coat_held", "palette_scan", "future"]:
+		for format: int in [1, 9, 7, 23, 39, 3079, 536870919, 536870935, 3095, 8199]:
+			var kind := {"m": WarmMaterials.WORLD_SHADERS + shader + ".gdshader", "f": format,
+				"p": Mesh.PRIMITIVE_TRIANGLES, "i": format == 3095}
+			all.append(kind)
+			if shader == "future" or (shader == "palette_scan" and format not in [39, 3079]):
+				expected.append(kind)
+			elif shader != "palette_scan" and format in [1, 7, 536870919, 8199]:
+				expected.append(kind)
+	var line := all[1].duplicate()
+	line["p"] = Mesh.PRIMITIVE_LINES
+	all.append(line)
+	expected.append(line)
+	var before := all.duplicate(true)
+	for method: String in ["mobile", "forward_plus"]:
+		check(WarmMaterials.replay(all, method, "vulkan") == expected, method + " retains a draw per tested shader input layout")
+	check(all == before, "the full proof list survives replay")
+	check(WarmMaterials.replay(all, "gl_compatibility", "opengl3") == before, "Compatibility keeps all kinds")
+	check(WarmMaterials.replay(all, "mobile", "metal") == before, "other drivers keep all kinds")
+	var subset: Array[Dictionary] = [all[3], all[2]]
+	check(WarmMaterials.replay(subset, "mobile", "vulkan") == [all[3]], "the first available kind represents its layout")
+
+func replay_inputs() -> void:
+	var material := StandardMaterial3D.new()
+	var plain := ShaderWarmup.id_of(material)
+	material.vertex_color_use_as_albedo = true
+	var coloured := ShaderWarmup.id_of(material)
+	var layouts := {
+		plain: [7, 23, 39, 3127],
+		coloured: [7, 15, 23, 39, 3127],
+		"std:StandardMaterial3D|unknown": [7, 15, 23, 39, 3079, 3095, 3127],
+		FOLDER + "/stand_in_held.gdshader": [7, 15],
+		FOLDER + "/plain_held.gdshader": [7, 15, 23, 3127],
+		FOLDER + "/water_surface.gdshader": [7, 15, 3079, 3095, 3127],
+		FOLDER + "/terrain_floor.gdshader": [7, 15, 39, 3079, 3095, 3127],
+	}
+	var kinds: Array[Dictionary] = []
+	var expected: Array[Dictionary] = []
+	for path: String in layouts:
+		for format: int in [7, 15, 23, 39, 3079, 3095, 3127]:
+			var kind := {"m": path, "p": Mesh.PRIMITIVE_TRIANGLES, "f": format, "i": format in [3095, 3127]}
+			kinds.append(kind)
+			if format in layouts[path]:
+				expected.append(kind)
+	check(WarmMaterials.replay(kinds, "mobile", "vulkan") == expected, "keep colour, UV and UV2 inputs where read")
 
 func pieces() -> void:
 	var base: StandardMaterial3D = MaterialLibrary.standard(Color(0.4, 0.5, 0.6), 0.8)
@@ -238,7 +399,7 @@ func clock_through() -> void:
 		await process_frame
 	check(not early, "while every worker is in one long run, through() is false")
 	for task: int in tasks:
-		WorkerThreadPool.wait_for_task_completion(task)
+		Workers.wait(task)
 	frames = 0
 	while not clock.through() and frames < 600:
 		await process_frame
@@ -299,6 +460,15 @@ func stamp_across_scales(make: Callable) -> void:
 	probe.queue_free()
 
 func warm_stamp(list: String, folder: String, wanted: int) -> void:
+	var meter := ShaderWarmup.ReplayTime.new()
+	meter.split(10, "show")
+	meter.split(12, "frame", 32)
+	meter.split(40, "marker")
+	meter.split(45, "bind")
+	meter.split(48, "pump")
+	meter.split(52, "frame")
+	check(meter.usec == {"pump": 4, "bind": 3, "show": 2, "marker": 5, "pause": 20, "frame": 18},
+		"charge only the deliberate portion of a frame crossing the pause deadline")
 	var now: Dictionary = {"engine": "e1", "build": "b1", "device": "d1", "view": "msaa=0", "shader_cache_files": 50,
 		"pipeline_cache": "present", "pipeline_cache_bytes": 4096, "shaders": "t1", "features": []}
 	check(ShaderWarmup.warm_by(now.duplicate(), now), "a stamp equal to now proves the start warm")
@@ -348,15 +518,16 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	var pipes: String = folder + "/vulkan"
 	DirAccess.make_dir_recursive_absolute(pipes)
 	var cache: String = pipes + "/pipelines.test.cache"
-	FileAccess.open(cache, FileAccess.WRITE).store_string("x")
+	whole_cache(cache, 1)
 	var files: Array[int] = [50]
 	var text: Array[String] = ["t1"]
 	var saves: Array[int] = [0]
+	var edited: Dictionary[String, String] = {}
 	var save := func() -> void:
 		saves[0] += 1
-		FileAccess.open(cache, FileAccess.WRITE).store_string("x".repeat(64 + saves[0]))
+		queued_write(cache, 16 + saves[0], 0)
 	var make := func() -> ShaderWarmup:
-		var made := ShaderWarmup.new()
+		var made := ReplayWatch.new()
 		made.shipped_path = list
 		made.stamp_path = stamp
 		made.sentinel_key = "test|device"
@@ -368,12 +539,17 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 		made.seal.in_flight_ms = 50
 		made.seal.quiet_ms = 200
 		made.seal.settle_ms = 0
+		made.seal.drain_ms = 0
 		made.cache_files = func() -> int: return files[0]
-		made.shader_text = func() -> String: return text[0]
+		made.shader_scan = func() -> ShaderCatalogue:
+			var catalogue := ShaderCatalogue.new()
+			catalogue.digest = text[0]
+			catalogue.kinds = hashes_of(list, text[0], edited)
+			return catalogue
 		root.add_child(made)
 		return made
 	await stamp_across_scales(make)
-	var chunk_before: float = float(ProjectSettings.get_setting(ShaderWarmup.CHUNK_SETTING))
+	var chunk_before: float = float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING))
 	var first: ShaderWarmup = make.call()
 	first.begin(true)
 	check(first.holding_load() and not first.warm_start and first.holds_play(), "no stamp: the load is held, and online Play")
@@ -385,40 +561,83 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	while first.progress()["active"] and frames < 4000:
 		await process_frame
 		frames += 1
-	check(first.cold and not ShaderWarmup.read_stamps(stamp).has("test|device") and first.seal.running(),
-		"a cold pass gone through writes no stamp before its pipeline cache is saved (FIX.1009)")
-	while first.seal.running() and frames < 8000:
-		await process_frame
-		frames += 1
+	check(first.cold, "the first start compiles")
 	var written: Dictionary = ShaderWarmup.read_stamps(stamp).get("test|device", {})
-	check(saves[0] == 1 and int(written.get("pipeline_cache_bytes", -1)) == 65,
+	check(saves[0] == 1 and int(written.get("pipeline_cache_bytes", -1)) == int(PipelineCacheSeal.state_of(cache)[0]),
 		"its stamp is written once the cache was saved after the pass, with the saved size: %s" % [written])
 	check(str(written.get("shaders", "")) == "t1", "and holds the shaders' text it compiled")
-	check(is_equal_approx(float(ProjectSettings.get_setting(ShaderWarmup.CHUNK_SETTING)), chunk_before),
-		"and the pipeline cache's chunk is put back")
+	var proven := TypedRead.dict(written, "proven")
+	for kind: Dictionary in ShaderWarmup.read_file(list):
+		var path: String = kind["m"]
+		if path == FOLDER + "/spirit.gdshader":
+			check(proven.has(ShaderWarmup.kind_id(kind)), "cold proof covers each separate spirit layout")
+		elif path == "res://no/such.gdshader":
+			check(not proven.has(ShaderWarmup.kind_id(kind)), "no proof for the skipped material")
 	first.queue_free()
-	var warm: ShaderWarmup = make.call()
+	await process_frame
+	check(is_equal_approx(float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)), chunk_before),
+		"and the pipeline cache's chunk is put back on leaving")
+	var warm: ReplayWatch = make.call()
+	warm.watching = true
+	warm.trace = false
 	warm.begin(true)
 	check(warm.stage == ShaderWarmup.Stage.JUDGE and warm.holds_play() and not warm.warm_start, "until the shaders' text is read nothing opens")
 	await verdict(warm)
-	check(warm.warm_start and not warm.holding_load() and warm.set_done and int(warm.progress()["left"]) == wanted,
-		"a matching stamp: the load is not held once the text is read, all %d kinds left for the tail (%d)" % [wanted, int(warm.progress()["left"])])
+	var shares_layouts := RenderPath.method() in ["mobile", "forward_plus"] and RenderingServer.get_current_rendering_driver_name() == "vulkan"
+	var replay_count := wanted - 8 if shares_layouts else wanted
+	check(warm.warm_start and not warm.holding_load() and warm.set_done and int(warm.progress()["left"]) == replay_count
+		and warm.total == replay_count, "a matching stamp leaves %d draws for the tail with no hold" % replay_count)
 	await process_frame
 	check(not warm.holding_load(), "nor in the frame after")
 	warm.view_opening(root)
 	check(not warm.holding_view(), "and the view is not held")
 	check(not warm.done() and not warm.holds_play(), "a warm start's pass, still running, keeps Play shut no longer (ADR 0242 item 9)")
 	files[0] = 51
+	var draws_seen: Array[int] = [0]
+	warm.draw_count = func() -> int: return draws_seen[0]
+	warm.draw_hidden = func() -> bool: return false
+	var draw_paused := false
+	var first_marker_ticks: int = 0
+	var shown_frames: Dictionary[Node, int] = {}
+	var fade_wrong: Array[String] = []
+	var faded: float = WarmMaterials.FADED if RenderPath.method() == "forward_plus" else 0.0
 	frames = 0
 	while warm.progress()["active"] and frames < 4000:
+		var first_marker: bool = warm.stage == ShaderWarmup.Stage.MARK and int(warm.pace["tail"]["batches"]) == 1
+		if first_marker:
+			first_marker_ticks += 1
+		if not draw_paused and warm.shown > 0:
+			draw_paused = true
+		elif not first_marker or first_marker_ticks != 2:
+			draws_seen[0] += 1
+			fade_wrong.append_array(fade_steps(warm.get_node_or_null("WarmStage"), shown_frames, faded))
+		await process_frame
+		if first_marker and first_marker_ticks == 4:
+			check(warm.stage == ShaderWarmup.Stage.ATTACH, "the transition tick also stages the next trusted batch")
+		frames += 1
+	check(first_marker_ticks == 4, "first trusted batch takes two draws, one undrawn frame and the transition tick: %d" % first_marker_ticks)
+	var twice: int = shown_frames.values().count(2)
+	check(warm.initial == (SubViewport.UPDATE_ONCE if shares_layouts else SubViewport.UPDATE_ALWAYS),
+		"only trusted Vulkan replay draws on demand")
+	if shares_layouts or DisplayServer.get_name() == "headless":
+		check(warm.scheduled == warm.shown and warm.restored_draws == (warm.shown if faded > 0 else 0),
+			"every reveal and restored opacity schedules a viewport update, including the last")
+	check(draw_paused and warm.skipped == 1 and warm.shown == replay_count - 1 and twice == warm.shown
+		and shown_frames.size() == warm.shown and fade_wrong.is_empty(),
+		"trusted replay shows each sample for two draws even across an undrawn frame: %d of %d, fade errors %s" % [twice, replay_count - 1, fade_wrong])
+	check(warm.tail_done and warm.stamp_stale and not ShaderWarmup.read_stamps(stamp).has("test|device") and not warm.seal.running(),
+		"a warm start whose tail grew the shader cache takes the untrue stamp away, and saves nothing in play")
+	frames = 0
+	while warm.keeps_compiled() and frames < 4000:
 		await process_frame
 		frames += 1
-	check(warm.tail_done and warm.stamp_stale and not ShaderWarmup.read_stamps(stamp).has("test|device") and warm.seal.running(),
-		"a warm start whose tail grew the shader cache takes the untrue stamp away before the pipeline cache is saved")
-	await sealed(warm)
 	var anew: Dictionary = ShaderWarmup.read_stamps(stamp).get("test|device", {})
-	check(int(anew.get("shader_cache_files", -1)) == 51 and int(anew.get("pipeline_cache_bytes", -1)) == 66,
-		"and writes a true one once it is: %s" % [anew])
+	check(int(anew.get("shader_cache_files", -1)) == 51 and int(anew.get("pipeline_cache_bytes", -1)) == int(PipelineCacheSeal.state_of(cache)[0]),
+		"and writes a true one with the quit's save: %s" % [anew])
+	var measured := 0
+	for duration: int in warm.replay_time.usec.values():
+		measured += duration
+	check(measured > 0 and measured / 1000 == warm.tail_ms, "all replay time counted exactly once")
 	var tail_pace: Dictionary = warm.pace["tail"]
 	check(int(tail_pace["batches"]) > 2 and int(tail_pace["marks"]) == 2,
 		"a warm tail of %d batches waits on two markers, its materials' and its last batch's (%d)" % [int(tail_pace["batches"]), int(tail_pace["marks"])])
@@ -427,10 +646,28 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	print(ShaderWarmup.pace_words("warm tail", tail_pace))
 	warm.queue_free()
 	await two_starts(make, stamp, text, files, wanted)
+	await quit_saves(make, stamp, saves)
+	await updated_shader(make, list, stamp, edited, wanted)
+	await late_and_lost_saves(make, stamp, cache)
+	await quit_gives_up(make, stamp, cache)
+	await let_in_during_save(make, stamp, cache, saves)
+	await capped_tail(make, stamp, files)
+	await seal_facts(cache)
+	await slow_save_in_pass(make, stamp, cache)
+	await slow_save_past_ten(make, stamp, cache)
+	warm_up_off()
 	await cut_short(make, stamp, files)
 	note_of_saves(folder)
 	await noted_starts(make, stamp, text, wanted)
 	await batch_timed_out(make, stamp)
+	await cold_proofs(make, stamp, list, folder)
+	await cold_rounds_held(make, stamp)
+	await cold_rounds_last(make, stamp)
+	await cold_rounds_noted(make, stamp, folder)
+	await cold_rounds_given_up(make, stamp, folder)
+	await cold_tail_still(make, stamp)
+	await worker_time(make, stamp)
+	await heavy_held(make, stamp, folder)
 	await pass_undrawn(make, stamp, wanted)
 	await pass_hidden(make, stamp, wanted)
 	await view_changed(make, stamp)
@@ -447,9 +684,18 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 		await process_frame
 		frames += 1
 	check(changed_build.done(), "a load that failed (no view) still lets the pass end: done()")
-	var other := func() -> bool: return str((ShaderWarmup.read_stamps(stamp).get("test|device", {}) as Dictionary).get("engine", "")) == "other"
-	check(changed_build.seal.running() and other.call(), "its stamp waits for the pipeline cache's save")
 	changed_build.queue_free()
+	await process_frame
+	ShaderWarmup.write_stamp(stamp, "test|device", {"engine": "other"})
+	var cut_in_save: ShaderWarmup = make.call()
+	cut_in_save.begin(true)
+	frames = 0
+	while cut_in_save.stage != ShaderWarmup.Stage.SAVE and frames < 4000:
+		await process_frame
+		frames += 1
+	var other := func() -> bool: return str((ShaderWarmup.read_stamps(stamp).get("test|device", {}) as Dictionary).get("engine", "")) == "other"
+	check(cut_in_save.seal.running() and cut_in_save.holding_load() and other.call(), "the world is held while the pass's pipelines are saved, and the stamp waits for that")
+	cut_in_save.queue_free()
 	await process_frame
 	check(other.call(),
 		"a start that ends before its pipeline cache is saved leaves no stamp: the next start holds again (FIX.1009)")
@@ -482,14 +728,22 @@ func run_through(pass_of: ShaderWarmup) -> void:
 	await sealed(pass_of)
 
 func two_starts(make: Callable, stamp: String, text: Array[String], files: Array[int], wanted: int) -> void:
+	var waits := Workers.waited_count()
 	var before: Dictionary = ShaderWarmup.read_stamps(stamp).get("test|device", {})
 	var same: ShaderWarmup = make.call()
+	same.cold_rounds = true
+	var journal := ShaderLines.new()
+	OS.add_logger(journal)
 	same.begin(true)
 	await verdict(same)
 	check(same.warm_start and not same.holding_load(), "the start after a compiling tail is warm again")
 	await run_through(same)
-	check(not same.stamp_stale and ShaderWarmup.read_stamps(stamp).get("test|device", {}) == before,
-		"a warm start that compiles nothing leaves the stamp as it was")
+	check_eq(Workers.waited_count(), waits, "a warm pass releases the wait records of its text and cache reads")
+	check(not same.stamp_stale and ShaderWarmup.read_stamps(stamp).get("test|device", {}) == before, "a warm start that compiles nothing leaves the stamp as it was")
+	OS.remove_logger(journal)
+	var ended: PackedStringArray = journal.of("wait_end")
+	var single: Array = Array(ended).filter(func(line: String) -> bool: return line.contains(" proof=one_round rounds=1 "))
+	check(not ended.is_empty() and single.size() == ended.size(), "and waits one round each time, the cold trial on: %d of %d" % [single.size(), ended.size()])
 	same.queue_free()
 	text[0] = "t2"
 	var updated: ShaderWarmup = make.call()
@@ -506,11 +760,461 @@ func two_starts(make: Callable, stamp: String, text: Array[String], files: Array
 	var second: ShaderWarmup = make.call()
 	second.begin(true)
 	await verdict(second)
-	check(second.warm_start and not second.holding_load() and not second.holds_play() and second.set_done,
-		"the second start after the change is warm and opens at once")
+	check(second.warm_start and not second.holding_load() and not second.holds_play() and second.set_done, "the second start after the change is warm and opens at once")
 	await run_through(second)
 	check(not second.stamp_stale and ShaderWarmup.read_stamps(stamp).get("test|device", {}) == after, "and it asks for nothing new")
 	second.queue_free()
+
+func hashes_of(list: String, text: String, edited: Dictionary[String, String]) -> Dictionary:
+	var found: Dictionary = {}
+	for shipped: String in ShaderCatalogue.files():
+		found[shipped] = edited.get(shipped, text)
+	for kind: Dictionary in ShaderWarmup.read_file(list):
+		var material: String = str(kind["m"])
+		var path: String = material if material.begins_with("res://") else ""
+		found[path] = edited.get(path, text)
+	return found
+
+func updated_shader(make: Callable, list: String, stamp: String, edited: Dictionary[String, String], wanted: int) -> void:
+	var path: String = ""
+	var of_path: int = 0
+	for kind: Dictionary in ShaderWarmup.read_file(list):
+		var material: String = str(kind["m"])
+		if path.is_empty() and material.begins_with("res://") and ResourceLoader.exists(material):
+			path = material
+		if material == path:
+			of_path += 1
+	var before: Dictionary = ShaderWarmup.read_stamps(stamp).get("test|device", {})
+	var proven: Dictionary = TypedRead.dict(before, "proven")
+	check(of_path > 0 and proven.size() > of_path, "the stamp names what each kind was compiled from (%d)" % proven.size())
+	var older: Dictionary = before.duplicate()
+	older["build"] = "the last release"
+	older["shaders"] = "the last release"
+	ShaderWarmup.write_stamp(stamp, "test|device", older)
+	edited[path] = "edited"
+	var after: ShaderWarmup = make.call()
+	after.begin(true)
+	await verdict(after)
+	check(not after.warm_start and after.resumed and after.holding_load() and after.holds_play(), "an update that edited one shader still holds the world")
+	var selected := after.left_for_later()
+	var note := after.stamp_now()
+	note["sealed"] = after.pass_note.sealed
+	var note_path := WarmNote.path_of(stamp)
+	after.queue_free()
+	await process_frame
+	bytes_to(note_path, JSON.stringify(note).to_utf8_buffer())
+	after = make.call()
+	after.begin(true)
+	await verdict(after)
+	check(after.resumed and ShaderWarmup.stamp_reason(WarmNote.read(note_path), after.stamp_now()) == "match"
+		and after.left_for_later() == selected, "a matching recovery note repeating the stamp's proof keeps the same replay")
+	var frames: int = 0
+	while after.holding_load() and frames < 2000:
+		await process_frame
+		frames += 1
+	var held: int = after.shown + after.skipped
+	var of_shader := func(kind: Dictionary) -> bool: return str(kind.get("m", "")) == path
+	var shares := RenderPath.method() in ["mobile", "forward_plus"] and RenderingServer.get_current_rendering_driver_name() == "vulkan"
+	var replay := wanted - held - (7 if shares else 0)
+	check(held == of_path + 1 and after.left_for_later().filter(of_shader).is_empty() and held < wanted and int(after.progress()["left"]) == replay
+		and after.total == held + replay,
+		"for that shader's kinds alone, every one of them: %d held of %d, %d left for after the view" % [held, wanted, int(after.progress()["left"])])
+	await run_through(after)
+	var before_quit := PipelineCacheSeal.state_of(after.cache_file())
+	var markers: Array[int] = [0]
+	after.seal.mark = func() -> int:
+		markers[0] += 1
+		return markers[0]
+	after.seal.trigger = func() -> void: pass
+	while after.keeps_compiled() and frames < 6000:
+		await process_frame
+		frames += 1
+	check(after.seal.queued == PipelineCacheSeal.Queued.NONE and PipelineCacheSeal.state_of(after.cache_file()) == before_quit
+		and WarmNote.read(note_path).is_empty(), "normal quit confirms an intact unchanged cache and retires the recovery note")
+	var written: Dictionary = TypedRead.dict(ShaderWarmup.read_stamps(stamp).get("test|device", {}), "proven")
+	for kind: Dictionary in ShaderWarmup.read_file(list):
+		if kind["m"] == path:
+			check(written.get(ShaderWarmup.kind_id(kind), "") == "edited", "each changed layout has its fresh proof")
+		elif kind["m"] == FOLDER + "/spirit.gdshader":
+			check(written.has(ShaderWarmup.kind_id(kind)), "the update retains proof for each shared spirit input")
+	check(str(written.values()).contains("edited"), "and its stamp names the edited shader's new text")
+	after.queue_free()
+	await process_frame
+	var whole: Dictionary = ShaderWarmup.read_stamps(stamp).get("test|device", {})
+	var unlike: Dictionary[String, Array] = {"another engine": ["engine", "another engine"], "other view settings": ["view", "msaa=9"],
+		"a shrunk pipeline cache": ["pipeline_cache_bytes", 1000000000], "another warm-up recipe": ["recipe", 0],
+		"a lighting group switched since": ["features", Array(TypedRead.strings(whole, "features")) + [FeatureGroups.SDFGI]]}
+	for what: String in unlike:
+		var changed: Dictionary = whole.duplicate()
+		changed["build"] = "the last release"
+		changed[unlike[what][0]] = unlike[what][1]
+		ShaderWarmup.write_stamp(stamp, "test|device", changed)
+		DirAccess.remove_absolute(WarmNote.path_of(stamp))
+		var moved: ShaderWarmup = make.call()
+		moved.begin(true)
+		await verdict(moved)
+		check(not moved.resumed and moved.holding_load() and int(moved.progress()["left"]) == wanted, "%s holds for every kind" % what)
+		moved.queue_free()
+		await process_frame
+	var recipe_only: Dictionary = whole.duplicate()
+	recipe_only["recipe"] = 0
+	ShaderWarmup.write_stamp(stamp, "test|device", recipe_only)
+	DirAccess.remove_absolute(WarmNote.path_of(stamp))
+	var redrawn: ShaderWarmup = make.call()
+	redrawn.begin(true)
+	await verdict(redrawn)
+	check(not redrawn.warm_start and not redrawn.resumed and int(redrawn.progress()["left"]) == wanted,
+		"a raised recipe number alone holds for every kind")
+	redrawn.queue_free()
+	await process_frame
+	var wrong: Dictionary = whole.duplicate()
+	wrong["build"] = "the last release"
+	ShaderWarmup.write_stamp(stamp, "test|device", wrong)
+	DirAccess.remove_absolute(WarmNote.path_of(stamp))
+	var trusted: ShaderWarmup = make.call()
+	trusted.begin(true)
+	await verdict(trusted)
+	frames = 0
+	while trusted.holding_load() and frames < 4000:
+		await process_frame
+		frames += 1
+	trusted.view_opening(root)
+	while not trusted.tail and not trusted.done() and frames < 6000:
+		await process_frame
+		frames += 1
+	var count: Callable = trusted.cache_files
+	trusted.cache_files = func() -> int: return int(count.call()) + 1
+	await run_through(trusted)
+	while trusted.keeps_compiled() and frames < 8000:
+		await process_frame
+		frames += 1
+	check(trusted.resumed and not ShaderWarmup.read_stamps(stamp).has("test|device"),
+		"a kind trusted and then compiled after the view leaves no stamp")
+	trusted.queue_free()
+	await process_frame
+	var old: Dictionary = whole.duplicate()
+	old.erase("proven")
+	old.erase("recipe")
+	ShaderWarmup.write_stamp(stamp, "test|device", old)
+	var matching: ShaderWarmup = make.call()
+	matching.begin(true)
+	await verdict(matching)
+	await run_through(matching)
+	check(matching.warm_start and not TypedRead.dict(ShaderWarmup.read_stamps(stamp).get("test|device", {}), "proven").is_empty(),
+		"a matching stamp with no record of its kinds gets one once they are drawn")
+	matching.queue_free()
+	await process_frame
+	edited.clear()
+	ShaderWarmup.write_stamp(stamp, "test|device", before)
+
+func quit_saves(make: Callable, stamp: String, saves: Array[int]) -> void:
+	for grown: bool in [false, true]:
+		ShaderWarmup.remove_stamp(stamp, "test|device")
+		DirAccess.remove_absolute(WarmNote.path_of(stamp))
+		var played: ShaderWarmup = make.call()
+		var made: Array[int] = [5]
+		played.seal.made = func() -> int: return made[0]
+		var before_start: int = saves[0]
+		played.begin(true)
+		await verdict(played)
+		var frames: int = 0
+		while played.holding_load() and frames < 4000:
+			await process_frame
+			frames += 1
+		var before_world: int = saves[0]
+		check(before_world - before_start == 1, "a held start saves the pipeline cache once, before the world is shown")
+		await run_through(played)
+		check(float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)) >= 1000000.0,
+			"once the world is shown no growth writes the pipeline cache, whether the start has settled or not")
+		made[0] += 7 if grown else 0
+		check(saves[0] == before_world and not played.seal.running(), "and nothing is saved between the world's opening and the quit")
+		frames = 0
+		while played.keeps_compiled() and frames < 4000:
+			await process_frame
+			frames += 1
+		check(saves[0] - before_world == (1 if grown else 0),
+			"a quit %s asks for %s" % ["after pipelines were made" if grown else "with none made since the save", "one save" if grown else "none"])
+		played.queue_free()
+		await process_frame
+
+func late_and_lost_saves(make: Callable, stamp: String, cache: String) -> void:
+	for lost: bool in [false, true]:
+		ShaderWarmup.write_stamp(stamp, "test|device", {"engine": "other"})
+		DirAccess.remove_absolute(WarmNote.path_of(stamp))
+		whole_cache(cache, 1)
+		var held: ShaderWarmup = make.call()
+		var late := func() -> void:
+			queued_write(cache, 0 if lost else 40, 300)
+		held.seal.trigger = late
+		held.begin(true)
+		await verdict(held)
+		await run_through(held)
+		var kept: Dictionary = ShaderWarmup.read_stamps(stamp).get("test|device", {})
+		if lost:
+			check(str(kept.get("engine", "")) == "other",
+				"a save that never reached the file writes no stamp: %s" % [kept])
+		else:
+			check(int(kept.get("pipeline_cache_bytes", -1)) == int(PipelineCacheSeal.state_of(cache)[0]) and int(PipelineCacheSeal.state_of(cache)[0]) > 49,
+				"a save that starts late is waited for, and the stamp names it: %s" % [kept])
+		held.queue_free()
+		await process_frame
+
+func quit_gives_up(make: Callable, stamp: String, cache: String) -> void:
+	for held: String in ["nothing written", "a write under way", "a queued save running"]:
+		ShaderWarmup.remove_stamp(stamp, "test|device")
+		DirAccess.remove_absolute(WarmNote.path_of(stamp))
+		whole_cache(cache, 1)
+		var cut: ShaderWarmup = make.call()
+		var skew: Array[int] = [0]
+		cut.clock_ms = func() -> int: return Time.get_ticks_msec() + skew[0]
+		var gate := Semaphore.new()
+		var queued: Array[int] = []
+		var stuck := func() -> void:
+			if held == "a write under way":
+				bytes_to(cache, "x".to_utf8_buffer())
+			elif held == "a queued save running":
+				queued.append(Workers.start(func() -> void: gate.wait(), null, true, "a fake engine save that stays"))
+		cut.seal.trigger = stuck
+		cut.seal.drain_ms = 600000
+		cut.seal.quiet_ms = 600000
+		cut.begin(true)
+		await verdict(cut)
+		check(cut.keeps_compiled(), "a quit in the pass waits for the save (%s)" % held)
+		await process_frame
+		await process_frame
+		skew[0] = 9000
+		check(cut.keeps_compiled(), "for nine seconds (%s)" % held)
+		skew[0] = 11000
+		var finishes: bool = held != "nothing written"
+		check(cut.keeps_compiled() == finishes,
+			"%s at ten seconds %s" % [held, "is let finish" if finishes else "lets the quit go on"])
+		skew[0] = 31000
+		check(not cut.keeps_compiled() and not ShaderWarmup.read_stamps(stamp).has("test|device"),
+			"no quit waits past thirty, and it leaves no stamp (%s)" % held)
+		for task: int in queued:
+			gate.post()
+			Workers.let_go(task)
+		cut.queue_free()
+		await process_frame
+
+func let_in_during_save(make: Callable, stamp: String, cache: String, saves: Array[int]) -> void:
+	ShaderWarmup.remove_stamp(stamp, "test|device")
+	DirAccess.remove_absolute(WarmNote.path_of(stamp))
+	whole_cache(cache, 1)
+	var pressed: ShaderWarmup = make.call()
+	pressed.seal.in_flight_ms = 600000
+	var before: int = saves[0]
+	pressed.begin(true)
+	await verdict(pressed)
+	var frames: int = 0
+	while pressed.stage != ShaderWarmup.Stage.SAVE and frames < 4000:
+		await process_frame
+		frames += 1
+	pressed.let_in()
+	await process_frame
+	pressed.view_opening(root)
+	while pressed.progress()["active"] and frames < 6000:
+		await process_frame
+		frames += 1
+	check(saves[0] == before and not pressed.seal.running(), "LET ME IN before the held save has begun: none is made in play")
+	while pressed.keeps_compiled() and frames < 8000:
+		await process_frame
+		frames += 1
+	check(saves[0] == before + 1 and ShaderWarmup.read_stamps(stamp).has("test|device"), "one is asked for at the quit, with the stamp")
+	pressed.queue_free()
+	await process_frame
+
+func capped_tail(make: Callable, stamp: String, files: Array[int]) -> void:
+	var warm: ShaderWarmup = make.call()
+	warm.begin(true)
+	await verdict(warm)
+	warm.view_opening(root)
+	var frames: int = 0
+	while not warm.tail and frames < 2000:
+		await process_frame
+		frames += 1
+	files[0] += 1
+	while not warm.stamp_stale and not warm.done() and frames < 6000:
+		await process_frame
+		frames += 1
+	warm.capped = true
+	while warm.keeps_compiled() and frames < 8000:
+		await process_frame
+		frames += 1
+	check(warm.stamp_stale and not ShaderWarmup.read_stamps(stamp).has("test|device"), "a tail that compiled and then gave up leaves no stamp")
+	warm.queue_free()
+	await process_frame
+
+func warm_up_off() -> void:
+	var chunk: Variant = ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)
+	var off := ShaderWarmup.new()
+	off.raise_chunk()
+	off.view_opening(root, false)
+	check(float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)) >= PipelineCacheSeal.NEVER_MB,
+		"with no warm-up the world's opening alone puts the chunk out of reach")
+	off.release_chunk()
+	off.free()
+	ProjectSettings.set_setting(PipelineCacheSeal.CHUNK_SETTING, chunk)
+
+func queued_write(cache: String, bytes: int, delay_ms: int) -> int:
+	var task: int = Workers.start(func() -> void:
+		OS.delay_msec(delay_ms)
+		if bytes > 0:
+			whole_cache(cache, bytes), null, true, "a fake engine save")
+	_writes.append(task)
+	return task
+
+func finish_writes() -> void:
+	for task: int in _writes:
+		Workers.wait(task)
+	_writes.clear()
+
+func slow_save_in_pass(make: Callable, stamp: String, cache: String) -> void:
+	ShaderWarmup.remove_stamp(stamp, "test|device")
+	var note: String = WarmNote.path_of(stamp)
+	DirAccess.remove_absolute(note)
+	whole_cache(cache, 1)
+	var cut: ShaderWarmup = make.call()
+	var asks: Array[int] = [0]
+	var once := func() -> void:
+		asks[0] += 1
+		if asks[0] == 1:
+			queued_write(cache, 50, 300)
+	cut.seal.trigger = once
+	cut.begin(true)
+	await verdict(cut)
+	var frames: int = 0
+	while WarmNote.read(note).is_empty() and cut.holding_load() and frames < 2000:
+		await process_frame
+		frames += 1
+	frames = 0
+	while cut.keeps_compiled() and frames < 6000:
+		await process_frame
+		frames += 1
+	check(asks[0] == 1 and not TypedRead.strings(WarmNote.read(note), "sealed").is_empty(),
+		"a quit in the pass whose save takes time asks once and notes its kinds as saved (%d asks)" % asks[0])
+	cut.queue_free()
+	await process_frame
+
+func slow_save_past_ten(make: Callable, stamp: String, cache: String) -> void:
+	ShaderWarmup.remove_stamp(stamp, "test|device")
+	DirAccess.remove_absolute(WarmNote.path_of(stamp))
+	whole_cache(cache, 1)
+	var slow: ShaderWarmup = make.call()
+	var skew: Array[int] = [0]
+	slow.clock_ms = func() -> int: return Time.get_ticks_msec() + skew[0]
+	slow.seal.in_flight_ms = 600000
+	slow.seal.trigger = func() -> void: queued_write(cache, 60, 500)
+	slow.begin(true)
+	await verdict(slow)
+	var frames: int = 0
+	while slow.stage != ShaderWarmup.Stage.SAVE and frames < 4000:
+		await process_frame
+		frames += 1
+	slow.let_in()
+	await process_frame
+	slow.view_opening(root)
+	while slow.progress()["active"] and frames < 6000:
+		await process_frame
+		frames += 1
+	check(slow.keeps_compiled(), "the quit asks for the save the stamp waits for")
+	await process_frame
+	await process_frame
+	skew[0] = 11000
+	while slow.keeps_compiled() and frames < 20000:
+		await process_frame
+		frames += 1
+	check(ShaderWarmup.read_stamps(stamp).has("test|device"), "a save that ends after ten seconds is counted as saved, with its stamp")
+	slow.queue_free()
+	await process_frame
+
+func seal_facts(cache: String) -> void:
+	var numbered: bool = false
+	for attempt: int in range(5):
+		var first: int = PipelineCacheSeal.number()
+		numbered = numbered or PipelineCacheSeal.number() == first + 1
+	check(numbered, "the engine numbers worker tasks one after the other, which the seal reads a queued save from")
+	var chunk: Variant = ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)
+	var asks: Array[int] = [0]
+	var cases: Dictionary[String, Callable] = {
+		"skipped": func() -> void:
+			asks[0] += 1
+			if asks[0] == 2:
+				queued_write(cache, 33, 10),
+		"longer": func() -> void: asks[0] += 1,
+		"damaged": func() -> void: asks[0] += 1,
+		"nothing": func() -> void: asks[0] += 1,
+		"late": func() -> void: queued_write(cache, 30, 300),
+		"failed": func() -> void: queued_write(cache, 0, 10),
+		"within": func() -> void:
+			asks[0] += 1
+			var task: int = queued_write(cache, 31, 0)
+			Workers.wait(task),
+		"two": func() -> void:
+			queued_write(cache, 0, 10)
+			queued_write(cache, 0, 10),
+		"invalid": func() -> bool: return false,
+		"running": func() -> void: pass}
+	for name: String in cases:
+		ProjectSettings.set_setting(PipelineCacheSeal.CHUNK_SETTING, 64.0 if name in ["running", "skipped"] else PipelineCacheSeal.NEVER_MB)
+		whole_cache(cache, 8)
+		if name == "longer":
+			var grown := FileAccess.get_file_as_bytes(cache)
+			grown.append(0)
+			bytes_to(cache, grown)
+		elif name == "damaged":
+			bytes_to(cache, "x".repeat(64).to_utf8_buffer())
+		asks[0] = 0
+		var seal := PipelineCacheSeal.new()
+		seal.trigger = cases[name]
+		seal.in_flight_ms = 0
+		seal.settle_ms = 0
+		seal.quiet_ms = 600000 if name in ["nothing", "late", "failed", "within"] else 1500
+		seal.proves = true
+		seal.begin(cache)
+		if name == "skipped":
+			queued_write(cache, 32, 200)
+		var frames: int = 0
+		while not seal.tick() and frames < 3:
+			await process_frame
+			frames += 1
+		var at_once: bool = seal.sealed()
+		while not seal.tick() and frames < 2000:
+			await process_frame
+			frames += 1
+		var size: int = PipelineCacheSeal.VULKAN_HEADER_BYTES
+		match name:
+			"skipped":
+				check(not at_once and asks[0] == 2 and seal.bytes == size + 33, "an ask skipped by a running save is made again, and its own save confirms")
+			"longer":
+				check(seal.sealed() and seal.bytes == size + 9, "a file longer than its header says is a written one")
+			"damaged":
+				check(seal.sealed() and seal.bytes == -1, "a damaged header confirms nothing")
+			"nothing":
+				check(at_once and seal.bytes == size + 8 and asks[0] == 1, "an ask that queued no save ends at once: cache hits only")
+			"late":
+				check(seal.sealed() and seal.bytes == size + 30, "a queued save is waited for until it is done, however late it writes")
+			"failed":
+				check(seal.sealed() and seal.bytes == -1, "a queued save that wrote nothing confirms nothing")
+			"within":
+				check(seal.sealed() and seal.bytes == size + 31 and asks[0] == 1, "a save written before the ask returns is asked for once")
+			"two", "invalid", "running":
+				check(not at_once, "%s: the task numbers say nothing, so the file is waited on" % name)
+	finish_writes()
+	var long_one := PackedByteArray(FileAccess.get_file_as_bytes(cache))
+	long_one.append(0)
+	bytes_to(cache, long_one)
+	check(PipelineCacheSeal.written(cache) and PipelineCacheSeal.cut_off(cache), "a file longer than its header says was written, and is not whole")
+	bytes_to(cache, long_one.slice(0, long_one.size() - 3))
+	check(not PipelineCacheSeal.written(cache), "a shorter one was not")
+	ProjectSettings.set_setting(PipelineCacheSeal.CHUNK_SETTING, chunk)
+
+func whole_cache(path: String, bytes: int) -> void:
+	var data := PackedByteArray()
+	data.resize(PipelineCacheSeal.VULKAN_HEADER_BYTES + bytes)
+	data.encode_u32(0, PipelineCacheSeal.VULKAN_MAGIC)
+	data.encode_u32(4, bytes)
+	bytes_to(path, data)
 
 func cut_short(make: Callable, stamp: String, files: Array[int]) -> void:
 	var quiet: ShaderWarmup = make.call()
@@ -548,12 +1252,12 @@ func note_of_saves(folder: String) -> void:
 	var count := func() -> int: return 7
 	var kept := WarmNote.new()
 	kept.path = folder + "/one_note.json"
-	bytes_to(cache, "x".repeat(64).to_utf8_buffer())
+	whole_cache(cache, 16)
 	kept.add(PackedStringArray(["a"]), {}, cache, count)
-	bytes_to(cache, "x".repeat(65).to_utf8_buffer())
+	whole_cache(cache, 17)
 	kept.add(PackedStringArray(["b"]), {}, cache, count)
 	check(kept.sealed.is_empty(), "one save after a batch may have begun before it and proves nothing")
-	bytes_to(cache, "x".repeat(66).to_utf8_buffer())
+	whole_cache(cache, 18)
 	kept.add(PackedStringArray(["c"]), {}, cache, count)
 	var noted: Dictionary = WarmNote.read(kept.path)
 	check(TypedRead.strings(noted, "sealed") == PackedStringArray(["a"]) and TypedRead.strings(noted, "waiting") == PackedStringArray(["b", "c"])
@@ -623,7 +1327,12 @@ func noted_starts(make: Callable, stamp: String, text: Array[String], wanted: in
 		"it holds for the rest only: %d of %d, %d left for after the view" % [again.shown + again.skipped, wanted, saved])
 	await run_through(again)
 	check(again.tail_done and again.tail_kinds == saved and int(again.progress()["left"]) == 0, "the noted ones are drawn after the view")
-	check(ShaderWarmup.read_stamps(stamp).has("test|device") and not FileAccess.file_exists(note), "and the stamp takes the note's place")
+	check(not again.seal.running() and not ShaderWarmup.read_stamps(stamp).has("test|device"), "and nothing is saved in play")
+	frames = 0
+	while again.keeps_compiled() and frames < 4000:
+		await process_frame
+		frames += 1
+	check(ShaderWarmup.read_stamps(stamp).has("test|device") and not FileAccess.file_exists(note), "the quit's save writes the stamp, which takes the note's place")
 	var every: PackedStringArray = []
 	for kind: Dictionary in again.kinds:
 		every.append(ShaderWarmup.kind_id(kind))
@@ -645,6 +1354,7 @@ func noted_starts(make: Callable, stamp: String, text: Array[String], wanted: in
 
 func batch_timed_out(make: Callable, stamp: String) -> void:
 	ShaderWarmup.remove_stamp(stamp, "test|device")
+	DirAccess.remove_absolute(WarmNote.path_of(stamp))
 	var skew: Array[int] = [0]
 	var clock := PlantedClock.new()
 	var stuck: ShaderWarmup = make.call()
@@ -672,6 +1382,254 @@ func batch_timed_out(make: Callable, stamp: String) -> void:
 	check(stuck.shown > 0 and stuck.capped and not FileAccess.file_exists(WarmNote.path_of(stamp)), "a batch whose wait was given up is not noted")
 	stuck.queue_free()
 	await process_frame
+
+func cold_start(make: Callable, stamp: String, list: String, clock: RoundClock, rounds: bool = false) -> ShaderWarmup:
+	ShaderWarmup.remove_stamp(stamp, "test|device")
+	IoQueue.settle(WarmNote.path_of(stamp))
+	DirAccess.remove_absolute(WarmNote.path_of(stamp))
+	var cold: ShaderWarmup = make.call()
+	if not list.is_empty():
+		cold.shipped_path = list
+	cold.hold = ShaderWarmup.Hold.BLIND
+	cold.threads = clock
+	cold.cold_rounds = rounds
+	cold.begin(true)
+	return cold
+
+func proofs_in(waits: PackedStringArray, heavy: String) -> String:
+	var opening: String = ShaderWarmup.STAGE_NAMES[ShaderWarmup.Stage.OPEN]
+	var binding: String = ShaderWarmup.STAGE_NAMES[ShaderWarmup.Stage.ATTACH]
+	var seen: Dictionary[String, bool] = {}
+	var last: int = -1
+	for index: int in range(waits.size()):
+		if waits[index].contains(" next=%s " % ShaderWarmup.STAGE_NAMES[ShaderWarmup.Stage.REVEAL]):
+			last = index
+	for index: int in range(waits.size()):
+		var line: String = waits[index]
+		var before: String = "between"
+		if line.contains(" next=%s " % opening):
+			before = "open"
+		elif line.contains(" next=%s " % binding):
+			before = "bind"
+		elif not heavy.is_empty() and line.get_slice(" kinds=", 1).contains(heavy):
+			before = "heavy"
+		elif index == last:
+			before = "last"
+		seen["%s %s" % [before, line.get_slice(" proof=", 1).get_slice(" ", 0)]] = true
+	var said: Array[String] = seen.keys()
+	said.sort()
+	return ", ".join(said)
+
+func proofs_of(make: Callable, stamp: String, list: String, rounds: bool) -> String:
+	var journal := ShaderLines.new()
+	OS.add_logger(journal)
+	var cold: ShaderWarmup = cold_start(make, stamp, list, RoundClock.new(), rounds)
+	var frames: int = 0
+	while cold.holding_load() and frames < 6000:
+		await process_frame
+		frames += 1
+	cold.view_opening(root)
+	cold.view_built(true)
+	while cold.holding_view() and frames < 8000:
+		await process_frame
+		frames += 1
+	check(cold.set_done and not cold.holding_view() and not cold.capped, "the cold start opens its view")
+	cold.queue_free()
+	root.disable_3d = false
+	await process_frame
+	OS.remove_logger(journal)
+	return proofs_in(journal.of("wait_end"), "" if list.is_empty() else HEAVY)
+
+func heavy_list(folder: String) -> String:
+	return folder + "/heavy.json"
+
+func cold_proofs(make: Callable, stamp: String, list: String, folder: String) -> void:
+	var file := FileAccess.open(heavy_list(folder), FileAccess.WRITE)
+	file.store_string(FileAccess.get_file_as_string(list).trim_suffix("}") + ", \"needs\": {\"%s\": {\"heavy\": true}}}" % HEAVY)
+	file.close()
+	var off: String = await proofs_of(make, stamp, heavy_list(folder), false)
+	check_eq(off, "between still, bind still, heavy still, open still",
+		"without two rounds every cold wait checks for quiet")
+	var heavy: String = await proofs_of(make, stamp, heavy_list(folder), true)
+	check_eq(heavy, "between two_rounds, bind still, heavy still, open still",
+		"two rounds pace light batches only")
+	var light: String = await proofs_of(make, stamp, "", true)
+	check_eq(light, "between two_rounds, bind still, last still, open still",
+		"the last batch waits for quiet")
+
+func frames_until(cold: ShaderWarmup, done: Callable) -> bool:
+	var frames: int = 0
+	while not done.call() and cold.holding_load() and frames < 4000:
+		await process_frame
+		frames += 1
+	return done.call()
+
+func first_batch_bound(cold: ShaderWarmup) -> bool:
+	return await frames_until(cold, func() -> bool: return batches(cold) > 0)
+
+func batches(cold: ShaderWarmup) -> int:
+	return int(cold.pace["set"]["batches"])
+
+func held_still(cold: ShaderWarmup, clock: RoundClock) -> bool:
+	return cold.stage == ShaderWarmup.Stage.MARK and clock.refused > 0
+
+func cold_rounds_held(make: Callable, stamp: String) -> void:
+	var clock := RoundClock.new()
+	var cold: ShaderWarmup = cold_start(make, stamp, "", clock)
+	cold.cold_rounds = true
+	check(await first_batch_bound(cold), "a cold start binds its first batch")
+	clock.broke = false
+	for frame: int in range(120):
+		await process_frame
+	check(cold.holding_load() and cold.shown == 0 and batches(cold) == 1 and not cold.capped,
+		"while a worker never breaks off no batch is shown and no other is bound")
+	clock.broke = true
+	check(await frames_until(cold, func() -> bool: return cold.shown > 0), "once it does the batches go on")
+	cold.queue_free()
+	await process_frame
+
+func at_still_wait(make: Callable, stamp: String, list: String, clock: RoundClock) -> ShaderWarmup:
+	var cold: ShaderWarmup = cold_start(make, stamp, list, clock)
+	cold.cold_rounds = true
+	await first_batch_bound(cold)
+	clock.still = false
+	await frames_until(cold, held_still.bind(cold, clock))
+	for frame: int in range(120):
+		await process_frame
+	check(held_still(cold, clock) and cold.shown > 0, "batches go on by rounds up to a wait for still workers: %d shown" % cold.shown)
+	check(cold.holding_load() and not cold.capped and not cold.seal.running() and not ShaderWarmup.read_stamps(stamp).has("test|device"),
+		"which holds the load, the save and the stamp until they are")
+	return cold
+
+func cold_rounds_last(make: Callable, stamp: String) -> void:
+	var clock := RoundClock.new()
+	var cold: ShaderWarmup = await at_still_wait(make, stamp, "", clock)
+	var bound: int = batches(cold)
+	clock.still = true
+	await frames_until(cold, func() -> bool: return cold.set_done)
+	check(cold.set_done and not cold.capped and batches(cold) == bound, "with light kinds only that wait is the last batch's: %d of %d" % [bound, batches(cold)])
+	cold.queue_free()
+	await process_frame
+
+func cold_rounds_noted(make: Callable, stamp: String, folder: String) -> void:
+	var note: String = WarmNote.path_of(stamp)
+	var cut: ShaderWarmup = await at_still_wait(make, stamp, heavy_list(folder), RoundClock.new())
+	IoQueue.settle(note)
+	check(batches(cut) > 2 and WarmNote.read(note).is_empty(), "no kind shown after rounds only is noted, %d batches in" % batches(cut))
+	var frames: int = 0
+	while cut.keeps_compiled() and frames < 4000:
+		await process_frame
+		frames += 1
+	IoQueue.settle(note)
+	check(TypedRead.strings(WarmNote.read(note), "sealed").is_empty(), "nor when the start is cut short there and its pipelines are saved")
+	cut.queue_free()
+	await process_frame
+	var clock := RoundClock.new()
+	var whole: ShaderWarmup = await at_still_wait(make, stamp, heavy_list(folder), clock)
+	var shown_before: int = whole.shown
+	clock.still = true
+	check(await frames_until(whole, func() -> bool: return not WarmNote.read(note).is_empty()), "the still wait notes what the rounds left")
+	check_eq(TypedRead.strings(WarmNote.read(note), "waiting").size(), shown_before, "every kind shown before it")
+	whole.queue_free()
+	await process_frame
+
+func cold_rounds_given_up(make: Callable, stamp: String, folder: String) -> void:
+	var clock := RoundClock.new()
+	var skew: Array[int] = [0]
+	var hung: ShaderWarmup = await at_still_wait(make, stamp, heavy_list(folder), clock)
+	hung.clock_ms = func() -> int: return Time.get_ticks_msec() + skew[0]
+	clock.hung = true
+	await frames_until(hung, func() -> bool:
+		skew[0] += 1000
+		return hung.capped)
+	check(hung.capped and not hung.holding_load(), "a wait for still workers that hangs is given up")
+	clock.hung = false
+	clock.still = true
+	hung.view_opening(root)
+	hung.view_built(true)
+	check(hung.holding_view(), "the first view is held after it")
+	var frames: int = 0
+	while hung.holding_view() and frames < 2000:
+		await process_frame
+		frames += 1
+	IoQueue.settle(WarmNote.path_of(stamp))
+	check(not hung.holding_view() and WarmNote.read(WarmNote.path_of(stamp)).is_empty(),
+		"and the still wait before the world opens notes nothing the rounds left before the hang")
+	hung.queue_free()
+	root.disable_3d = false
+	await process_frame
+
+func cold_tail_still(make: Callable, stamp: String) -> void:
+	var journal := ShaderLines.new()
+	OS.add_logger(journal)
+	var pressed: ShaderWarmup = cold_start(make, stamp, "", RoundClock.new())
+	pressed.cold_rounds = true
+	await first_batch_bound(pressed)
+	var before: int = journal.of("wait_end").size()
+	pressed.let_in()
+	pressed.view_opening(root)
+	check(not pressed.holding_load() and not pressed.holding_view(), "LET ME IN opens the world on a cold start")
+	var frames: int = 0
+	while not pressed.done() and frames < 6000:
+		await process_frame
+		frames += 1
+	OS.remove_logger(journal)
+	check(pressed.tail_done and not pressed.capped, "its kinds are compiled in the tail")
+	check_eq(proofs_in(journal.of("wait_end").slice(before), ""), "between still, bind still, last still",
+		"and with the world open no wait is of rounds, the cold trial on")
+	pressed.queue_free()
+	root.disable_3d = false
+	await process_frame
+
+func number_in(line: String, field: String) -> int:
+	return line.get_slice(" %s=" % field, 1).get_slice(" ", 0).to_int()
+
+func worker_time(make: Callable, stamp: String) -> void:
+	for readable: bool in [true, false]:
+		var journal := ShaderLines.new()
+		OS.add_logger(journal)
+		var clock := RoundClock.new()
+		clock.ran_a_frame = 30000 if readable else -1
+		var timed: ShaderWarmup = cold_start(make, stamp, "", clock)
+		timed.cold_rounds = true
+		timed.clock_ms = func() -> int: return Engine.get_process_frames() * 10
+		await frames_until(timed, func() -> bool: return timed.set_done)
+		OS.remove_logger(journal)
+		var waits: PackedStringArray = journal.of("wait_end")
+		var wrong: PackedStringArray = []
+		for line: String in waits:
+			var span: int = number_in(line, "marker_ms") + number_in(line, "quiet_ms")
+			if span <= 0 or number_in(line, "worker_cpu_ms") != (span * 3 if readable else -1):
+				wrong.append(line)
+		check(timed.set_done and not waits.is_empty() and wrong.is_empty(),
+			"%s: %s" % ["three workers' time over the whole wait is three times its length" if readable else "a worker's time that cannot be read is -1", "; ".join(wrong)])
+		timed.queue_free()
+		await process_frame
+
+func heavy_held(make: Callable, stamp: String, folder: String) -> void:
+	var journal := ShaderLines.new()
+	OS.add_logger(journal)
+	var clock := RoundClock.new()
+	var compiled: Dictionary[String, bool] = {}
+	var cold: ShaderWarmup = cold_start(make, stamp, heavy_list(folder), clock)
+	cold.cold_rounds = true
+	cold.materials_compiled = func(ids: PackedStringArray) -> void:
+		for id: String in ids:
+			compiled[id] = true
+	var heavy_bound := func() -> bool:
+		return Array(journal.of("bind")).any(func(line: String) -> bool: return line.contains(" kind=" + HEAVY))
+	check(await frames_until(cold, heavy_bound), "a heavy kind is bound")
+	clock.still = false
+	for frame: int in range(120):
+		await process_frame
+	check(held_still(cold, clock) and not compiled.is_empty() and not compiled.has(HEAVY),
+		"a heavy kind counts as compiled only once the workers are still, though every one broke off")
+	clock.still = true
+	check(await frames_until(cold, func() -> bool: return compiled.has(HEAVY)), "and does then")
+	OS.remove_logger(journal)
+	cold.queue_free()
+	await process_frame
+	DirAccess.remove_absolute(heavy_list(folder))
 
 func frames_with(count: Array[int], frames: int) -> void:
 	for frame: int in range(frames):
@@ -718,14 +1676,14 @@ func pass_undrawn(make: Callable, stamp: String, wanted: int) -> void:
 		await frames_with(count, 1)
 		frames += 1
 	check(covered.shown + covered.skipped == wanted and int(covered.progress()["left"]) == 0, "drawn again, every kind is shown: %d" % covered.shown)
-	check(not ShaderWarmup.read_stamps(stamp).has("test|device"), "no stamp before the view")
+	check(ShaderWarmup.read_stamps(stamp).has("test|device"), "the stamp is written before the world is shown")
 	covered.view_opening(root)
 	covered.view_built(true)
 	while covered.progress()["active"] and frames < 6000:
 		await frames_with(count, 1)
 		frames += 1
 	await sealed(covered)
-	check(not covered.capped and ShaderWarmup.read_stamps(stamp).has("test|device"), "and only then the stamp is written")
+	check(not covered.capped and ShaderWarmup.read_stamps(stamp).has("test|device"), "and it stays")
 	covered.queue_free()
 	root.disable_3d = false
 	RenderingServer.render_loop_enabled = loop_before
@@ -766,12 +1724,12 @@ func pass_hidden(make: Callable, stamp: String, wanted: int) -> void:
 func view_changed(make: Callable, stamp: String) -> void:
 	ShaderWarmup.remove_stamp(stamp, "test|device")
 	DirAccess.remove_absolute(WarmNote.path_of(stamp))
-	var debanding: bool = root.use_debanding
+	var small_atlas: bool = root.positional_shadow_atlas_16_bits
 	var changing: ShaderWarmup = make.call()
 	changing.begin(true)
-	root.use_debanding = not debanding
+	root.positional_shadow_atlas_16_bits = not small_atlas
 	await run_through(changing)
-	root.use_debanding = debanding
+	root.positional_shadow_atlas_16_bits = small_atlas
 	check(changing.done() and not ShaderWarmup.read_stamps(stamp).has("test|device"),
 		"view settings changed during a pass: it writes no stamp that calls the next start warm")
 	changing.queue_free()
@@ -782,12 +1740,19 @@ func view_changed(make: Callable, stamp: String) -> void:
 	await run_through(next)
 	check(ShaderWarmup.read_stamps(stamp).has("test|device"), "and its own stamp is written")
 	next.queue_free()
+	var edges: Viewport.ScreenSpaceAA = root.screen_space_aa
+	var debanding: bool = root.use_debanding
+	root.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if edges != Viewport.SCREEN_SPACE_AA_FXAA else Viewport.SCREEN_SPACE_AA_DISABLED
+	root.use_debanding = not debanding
 	var last: ShaderWarmup = make.call()
 	last.begin(true)
 	await verdict(last)
-	check(last.warm_start and not last.holding_load(), "and the start after that is warm again")
+	check(last.warm_start and not last.holding_load(),
+		"and the start after that is warm again, though the anti-aliasing was changed in between")
 	await run_through(last)
 	last.queue_free()
+	root.screen_space_aa = edges
+	root.use_debanding = debanding
 
 func fade_steps(stage: Node, shown_frames: Dictionary[Node, int], faded: float) -> Array[String]:
 	var wrong: Array[String] = []
@@ -829,12 +1794,13 @@ func pass_spreads() -> void:
 	file.close()
 	var warmup := ShaderWarmup.new()
 	warmup.shipped_path = list
+	saves_quickly(warmup, folder)
 	root.add_child(warmup)
 	check(not warmup.holding_load() and not warmup.progress()["active"], "before it begins nothing is held")
 	var journal := GameLog.made(folder)
 	OS.add_logger(journal)
-	var sampled := FOLDER + "/world_terrain_sampled.gdshader"
-	ShaderWarmup.report_shader("apply_bind", "kind=" + sampled, sampled)
+	var land_path := FOLDER + "/land.gdshader"
+	ShaderWarmup.report_shader("apply_bind", "kind=" + land_path, land_path)
 	warmup.begin(true)
 	# The shipped, their twins (the see-through plain ones, the palette's faded), less the one that cannot be made.
 	var wanted: int = lines.size() + formats.size() + 3
@@ -865,7 +1831,7 @@ func pass_spreads() -> void:
 	var lines_logged := log_text.split("\n")
 	for index: int in lines_logged.size():
 		var entry := lines_logged[index]
-		if entry.contains("kind=%s/terrain_land.gdshader#%d#" % [FOLDER, formats[0]]):
+		if entry.contains("kind=%s/terrain_floor.gdshader#%d#" % [FOLDER, formats[0]]):
 			if entry.contains("SHADER phase=bind "):
 				first_bind = index
 			if entry.contains("SHADER phase=show "):
@@ -877,13 +1843,15 @@ func pass_spreads() -> void:
 		and log_text.contains("texture_mb=") and log_text.contains("buffer_mb=") and log_text.contains("video_mb=")
 		and log_text.contains("model_textures=") and log_text.contains("character_textures=") and log_text.contains("atlas=")
 		and log_text.contains("rss_mb=") and log_text.contains("available_mb="), "The shader log records settings and memory")
-	var land_inputs := TypedRead.text({"forward_plus": "tex_declared=6 tex_used=5", "mobile": "tex_declared=6 tex_used=5",
-		"gl_compatibility": "tex_declared=4 tex_used=3"}, RenderPath.method())
+	var counted: Array = TypedRead.arr(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed("res://data/render/shader_inputs.json")),
+		RenderPath.method()), FOLDER + "/terrain_floor.gdshader")
+	var land_inputs := "tex_declared=%d tex_used=%d" % counted if counted.size() == 2 else "no counted inputs"
 	check(first_bind >= 0 and lines_logged[first_bind].contains(land_inputs),
 		"The terrain bind reports texture inputs for this renderer")
-	var expected := TypedRead.int_of({"forward_plus": 15, "mobile": 16, "gl_compatibility": 13}, RenderPath.method())
-	check(log_text.contains("kind=%s tex_declared=%d tex_used=%d" % [sampled, expected, expected]),
-		"The sampled terrain texture count follows the renderer")
+	var expected := TypedRead.int_of({"forward_plus": 14, "mobile": 14, "gl_compatibility": 13}, RenderPath.method())
+	check(log_text.contains("kind=%s tex_declared=%d tex_used=%d" % [land_path, expected, expected]),
+		"The land's texture count follows the renderer")
+	check(log_text.contains(" proof=still rounds=1 worker_cpu_ms="), "A wait's line says its proof, its rounds and the workers' time")
 	check(first_bind >= 0 and first_show > first_bind and log_text.contains("SHADER phase=pass_end ")
 		and missing_skipped and not missing_shown,
 		"The log distinguishes shader variants requested, skipped and shown in order")
@@ -928,8 +1896,17 @@ func pass_spreads() -> void:
 func made(list: String) -> ShaderWarmup:
 	var warmup := ShaderWarmup.new()
 	warmup.shipped_path = list
+	saves_quickly(warmup, list.get_base_dir())
 	root.add_child(warmup)
 	return warmup
+
+func saves_quickly(warmup: ShaderWarmup, folder: String) -> void:
+	var cache: String = folder + "/pipelines.made.cache"
+	warmup.pipeline_cache_file = cache
+	warmup.seal.trigger = func() -> void: queued_write(cache, 16, 0)
+	warmup.seal.in_flight_ms = 0
+	warmup.seal.settle_ms = 0
+	warmup.seal.drain_ms = 0
 
 ## Runs a pass begun until it holds the load no longer: the frames it took.
 func through(warmup: ShaderWarmup) -> int:
@@ -1159,14 +2136,20 @@ func modes(list: String) -> void:
 	for index: int in range(8):
 		await process_frame
 	check(plain.stage == ShaderWarmup.Stage.OFF and plain.summary().contains("pass=plain"), "the plain pass is over: %s" % plain.summary())
-	# The pipeline cache's chunk: the flag's for the start, the project's own after it.
-	var chunk: Variant = ProjectSettings.get_setting(ShaderWarmup.CHUNK_SETTING)
-	plain.chunk_mb = 64.0
+	plain.chunk_mb = 128.0
 	plain.raise_chunk()
-	var raised: float = float(ProjectSettings.get_setting(ShaderWarmup.CHUNK_SETTING))
-	plain.restore_chunk()
-	check(is_equal_approx(raised, 64.0) and ProjectSettings.get_setting(ShaderWarmup.CHUNK_SETTING) == chunk,
-		"--pipeline-cache-chunk: the chunk is the flag's for the start and the project's own (%s) is put back" % str(chunk))
+	check(float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)) == PipelineCacheSeal.NEVER_MB,
+		"once the world has been shown the start's chunk is not raised again: it stays out of reach")
+	PipelineCacheSeal.set_chunk(float(project_chunk))
+	var flagged: ShaderWarmup = made(list)
+	flagged.chunk_mb = 128.0
+	flagged.raise_chunk()
+	var raised: float = float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING))
+	flagged.restore_chunk()
+	flagged.release_chunk()
+	check(is_equal_approx(raised, 128.0) and ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING) == project_chunk,
+		"--pipeline-cache-chunk: the chunk is the flag's for the start and the project's own (%s) is put back on leaving" % str(project_chunk))
+	flagged.queue_free()
 	plain.queue_free()
 	camera.queue_free()
 	other.queue_free()

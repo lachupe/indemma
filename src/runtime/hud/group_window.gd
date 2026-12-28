@@ -8,12 +8,18 @@ const STAND_WORDS: Dictionary = {"top": "Across the top", "left": "Down the side
 const NEW_WORDS: Dictionary = {"show": "Appear by themselves", "ask": "Wait until I enable them"}
 const SECTIONS: Array[StringName] = [&"core", &"small", &"none", &"waiting", &"hidden"]
 const SECTION_WORDS: Dictionary = {&"core": "Core", &"small": "Small", &"none": "No place", &"waiting": "Waiting", &"hidden": "Hidden"}
+const INTRODUCE_WORDS: String = "Introduce myself"
+const INTRODUCE_HINT: String = "Tells your group: %s\nWho plays with Indemma then sees the avatar and body you chose. Everybody else only reads the words."
+const ALONE_HINT: String = "There is nobody in your group to tell."
 const ABSENT_WORDS: String = "Not in the group"
 
 var view: GroupView
 var region: Callable
 var frames_shown: Callable
 var set_frames_shown: Callable
+var put_cards_back: Callable
+var greeting: Callable
+var introduce: Callable
 var focus_id: int = 0
 
 var title := HudStyle.label(TITLE, HudStyle.WINDOW_SIZE, &"title")
@@ -77,6 +83,7 @@ func refresh() -> void:
 	for old: Node in rows.get_children():
 		rows.remove_child(old)
 		old.queue_free()
+	fill_greeting()
 	fill_layout()
 	fill_members()
 	HudStyle.window_type(self)
@@ -84,6 +91,18 @@ func refresh() -> void:
 	var focused: Control = controls.get("member:%d" % focus_id)
 	if focused != null:
 		scroll.ensure_control_visible.call_deferred(focused)
+
+func fill_greeting() -> void:
+	if not greeting.is_valid():
+		return
+	var words: String = str(greeting.call())
+	section("You")
+	var button: Button = HudStyle.window_button(null, INTRODUCE_WORDS, &"", introduce)
+	button.name = "Introduce"
+	button.disabled = words.is_empty()
+	button.tooltip_text = INTRODUCE_HINT % words if not words.is_empty() else ALONE_HINT
+	controls["introduce"] = button
+	column.add_child(SettingsWindow.row("Your avatar", button))
 
 func fill_layout() -> void:
 	section("Layout")
@@ -100,7 +119,10 @@ func fill_layout() -> void:
 	choice("stands", "Stands", Array(GroupView.STANDS), Array(GroupView.STANDS).map(func(key: String) -> String: return STAND_WORDS[key]), str(kept["stands"]))
 	var news: Array = [GroupView.NEW_SHOW, GroupView.NEW_ASK]
 	choice("new_members", "New members", news, news.map(func(key: String) -> String: return NEW_WORDS[key]), str(kept["new_members"]))
-	var reset: Button = HudStyle.window_button(null, "Reset", &"", func() -> void: view.reset())
+	var reset: Button = HudStyle.window_button(null, "Reset", &"", func() -> void:
+		view.reset()
+		if put_cards_back.is_valid():
+			put_cards_back.call())
 	reset.name = "Reset"
 	controls["reset"] = reset
 	column.add_child(SettingsWindow.row("", reset))

@@ -35,15 +35,28 @@ def centre(entry, box):
     return box["west"] - 0.5 + (i0 + i1) / 16.0, box["north"] + 0.5 - (j0 + j1) / 16.0
 
 
+def _fine_position(box, east, north, per_cell):
+    fx = (east - box["west"] + 0.5) * per_cell - 0.5
+    fy = (box["north"] + 0.5 - north) * per_cell - 0.5
+    i, j = math.floor(fx), math.floor(fy)
+    return i, j, fx - i, fy - j
+
+
+def _bilinear(fine, i, j, tx, ty):
+    if not (0 <= i < fine.shape[1] - 1 and 0 <= j < fine.shape[0] - 1):
+        return None
+    b = fine[j:j + 2, i:i + 2].astype(np.float64, copy=False)
+    return float((b[0, 0] * (1 - tx) + b[0, 1] * tx) * (1 - ty) + (b[1, 0] * (1 - tx) + b[1, 1] * tx) * ty)
+
+
+def sample_inside(fine, box, east, north, per_cell=grid.FINE):
+    return _bilinear(fine, *_fine_position(box, east, north, per_cell))
+
+
 def sample(fine, box, east, north):
     rows, columns = fine.shape
-    fx = (east - box["west"] + 0.5) * 8 - 0.5
-    fy = (box["north"] + 0.5 - north) * 8 - 0.5
-    i0, j0 = int(math.floor(fx)), int(math.floor(fy))
-    tx, ty = fx - i0, fy - j0
-    i0, j0 = min(max(i0, 0), columns - 2), min(max(j0, 0), rows - 2)
-    b = fine[j0:j0 + 2, i0:i0 + 2].astype(np.float64)
-    return float((b[0, 0] * (1 - tx) + b[0, 1] * tx) * (1 - ty) + (b[1, 0] * (1 - tx) + b[1, 1] * tx) * ty)
+    i, j, tx, ty = _fine_position(box, east, north, grid.FINE)
+    return _bilinear(fine, min(max(i, 0), columns - 2), min(max(j, 0), rows - 2), tx, ty)
 
 
 def load_cuts(world):

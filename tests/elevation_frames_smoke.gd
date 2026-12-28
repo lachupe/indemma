@@ -16,6 +16,7 @@ static func land(x: int, y: int) -> float:
 func run() -> void:
 	check_made_up()
 	check_shell_level()
+	check_lifted_step()
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):
@@ -82,6 +83,23 @@ func check_shell_level() -> void:
 	WayRules.shell_given = was_given
 	WayRules.shell_rooms = was_rooms
 
+func check_lifted_step() -> void:
+	var map := MapCatalogue.new()
+	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 1), "CITY", {"north": "2"}, {}, "A Street")
+	LayoutOrder.add_room(map, "2", Vector3i(0, 1, 1), "INDOORS", {"south": "1"}, {}, "A House")
+	var layout: MapLayout = map.layout
+	BakedFixture.land(layout, land)
+	LayoutSpaces.apply_spaces(layout, {}, null, {})
+	LayoutLand.apply_elevation(layout, {"heights": {"1": 2.7}})
+	layout.lifted.lifts["2"] = 0.3
+	var north: Dictionary = MapElevation.across(map, "1", Grid.SIDES.find("north"))
+	var south: Dictionary = MapElevation.across(map, "2", Grid.SIDES.find("south"))
+	var gap: float = layout.ground.floor_gap("2", "1")
+	var raises: float = layout.ground.raise_of("2") - layout.ground.raise_of("1")
+	check(not is_equal_approx(gap, raises), "The two stand on different grounds: floors %.2f apart, raises %.2f" % [gap, raises])
+	check(is_equal_approx(float(north.get("rise", NAN)), gap) and is_equal_approx(float(south.get("rise", NAN)), -gap),
+		"Beside a lifted room the step is the difference of the floors, %.2f: %s, %s" % [gap, north.get("rise"), south.get("rise")])
+
 func check_map(map_path: String) -> void:
 	var world: Node = load("res://scenes/world.tscn").instantiate()
 	world.auto_load = false
@@ -108,7 +126,7 @@ func check_map(map_path: String) -> void:
 	var names: Array = catalogue.room_table.ids()
 	for k: int in range(0, names.size(), 37):
 		var id: String = str(names[k])
-		if layout.frame_of(id) != MapLayout.WORLD or layout.realised(id) or layout.storey_of(id) != 0:
+		if layout.frame_of(id) != MapLayout.WORLD or layout.realised(id) or layout.storey_of(id) != 0 or layout.ground.is_fixed(id):
 			continue
 		sampled += 1
 		var middle: Vector2 = layout.rect_of(id).get_center()

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "cavern-under-the-cairn-10802578",
  "space": "space:cavern-under-the-cairn",
- "bundle_hash": "c196f8042b3a",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A barrow-like hollow under an old cairn on the moor by the Sirannon: a rough ladder carved in the wall leads down under a masons' slab into a large natural cavern. Behind a hidden wall to the east lies a crypt of glowing coffins, and under one coffin's hidden lid a small chamber carved in the rock holds the bones of warriors.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "This large natural cavern seems"
+   "quote": "This large natural cavern seems",
+   "text_hash": "37371948e1ca"
   },
   {
    "key": "mume:10353205",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "Hidden Crypt beneath the Moor"
+   "quote": "Hidden Crypt beneath the Moor",
+   "text_hash": "0616be6fa404"
   },
   {
    "key": "mume:4447163",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "carved into the rocks underneath the"
+   "quote": "carved into the rocks underneath the",
+   "text_hash": "bee97326ead3"
   }
  ],
  "ways": [

@@ -12,10 +12,11 @@ const TILES_KEPT: int = 8
 var catalogue: MapCatalogue
 var overlay: MapOverlay
 var surface: WorldSurfaceScript
-var paint: LandPaint = null
+var place: LandPlaceFile = null
 var faces: Image = null
 var drawn: Dictionary[String, Dictionary] = {}
 var _tiles: Dictionary[String, Array] = {}
+var _place_tiles: Dictionary[Vector2i, Array] = {}
 var _frame_covers: Dictionary[StringName, PackedByteArray] = {}
 
 
@@ -31,7 +32,8 @@ func _init(map: MapCatalogue, laid: MapOverlay, land: WorldSurfaceScript = null)
 	}
 	if surface == null:
 		return
-	paint = LandPaint.read(surface)
+	if not surface.bake_dir.is_empty() and LandPlaceFile.exists(surface.bake_dir):
+		place = LandPlaceFile.open(surface.bake_dir)
 	var spec: Dictionary = TypedRead.dict(surface.surface_info, "faces")
 	if not spec.is_empty():
 		faces = BakedFile.read(surface.bake_dir, spec, BakedFile.RG8, WorldSurfaceScript.DEFAULT_FACES)["image"]
@@ -105,12 +107,60 @@ func land_rows(id: String) -> Dictionary[String, Variant]:
 	var points: Rect2i = texels_of(id, WorldSurfaceScript.FINE_PER_CELL, surface.west, surface.north)
 	if surface.fine != null:
 		rows["land heights"] = heights_in(surface.fine, points)
-	if paint != null and paint.paint != null:
-		var painted := Rect2i(points.position - paint.paint_origin, points.size)
-		rows["land paint"] = part_of(paint.paint, painted)
-		rows["land ways"] = part_of(paint.ways, painted)
+	if place != null:
+		rows["land place"] = place_of(id)
 	rows.merge(water_rows(id, points))
 	return rows
+
+
+func place_of(id: String) -> String:
+	var area: Rect2 = area_of(id)
+	var units: float = float(LandPlaceRooms.CELL_UNITS)
+	var field := Rect2(Vector2(area.position.x, -area.end.y) * units, area.size * units)
+	var bytes := PackedByteArray()
+	var first: Vector2i = LandPlace.tile_of(field.position)
+	var last: Vector2i = LandPlace.tile_of(field.end)
+	for tile_y: int in range(first.y, last.y + 1):
+		for tile_x: int in range(first.x, last.x + 1):
+			var tile := Vector2i(tile_x, tile_y)
+			if not place.has_at(tile):
+				continue
+			var local := Rect2(field.position - Vector2(tile * LandPlaceFile.TILE_UNITS) + Vector2.ONE * place.apron, field.size)
+			var texels: Rect2i = Rect2i(Vector2i(local.position.floor()), Vector2i(local.end.ceil() - local.position.floor())) \
+				.intersection(Rect2i(0, 0, place.side, place.side))
+			var images: Array = place_images(tile)
+			for layer: int in range(images.size()):
+				for part: Rect2i in parts_of(layer, texels):
+					bytes.append_array((images[layer] as Image).get_region(part).get_data())
+	return digest(bytes)
+
+
+func place_images(tile: Vector2i) -> Array:
+	if not _place_tiles.has(tile):
+		if _place_tiles.size() >= TILES_KEPT:
+			_place_tiles.erase(_place_tiles.keys()[0])
+		var laid := PackedInt32Array(range(place.patches_of(tile).size()))
+		var lit := PackedByteArray()
+		lit.resize(LandPlaceRooms.LIT_SIDE * LandPlaceRooms.LIT_SIDE)
+		lit.fill(1)
+		_place_tiles[tile] = place.composed(tile, laid, lit)
+	return _place_tiles[tile]
+
+
+static func parts_of(layer: int, texels: Rect2i) -> Array[Rect2i]:
+	var parts: Array[Rect2i] = []
+	if layer >= LandPlaceTile.NEAR and layer < LandPlaceTile.NEAR + LandPlaceTile.SQUARES:
+		var corner: Vector2i = LandPlaceTile.square_corner(layer - LandPlaceTile.NEAR)
+		var held: Rect2i = Rect2i(texels.position * 2, texels.size * 2).intersection(Rect2i(corner, Vector2i.ONE * LandPlaceTile.SIDE))
+		if held.has_area():
+			parts.append(Rect2i(held.position - corner, held.size))
+	elif layer == LandPlaceTile.SPOTS or layer == LandPlaceTile.WAYS:
+		var points := Rect2i(texels.position / 2, (texels.end + Vector2i.ONE) / 2 - texels.position / 2)
+		for quarter: int in range(4):
+			parts.append(Rect2i(points.position + Vector2i(quarter & 1, quarter >> 1) * LandPlaceTile.POINTS, points.size))
+	elif texels.has_area():
+		parts.append(texels)
+	return parts
 
 
 func water_rows(id: String, points: Rect2i) -> Dictionary[String, Variant]:

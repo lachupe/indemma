@@ -384,7 +384,11 @@ def main(argv=None):
     ap.add_argument("--mmapper", default=None, help="MMapper's World-BaseMap.cpp, the seed rooms (default: the MMapper checkout beside)")
     ap.add_argument("--reference", default=None, help="an MMapper XML map holding the seed rooms the export lacks (MUME's arda map)")
     a = ap.parse_args(argv)
-    conflicts, _, _ = run(a.export, a.seed, a.base, a.dry_run, seeds=mmapper_seeds(a.mmapper), reference=a.reference)
+    conflicts, _, changed = run(a.export, a.seed, a.base, a.dry_run, seeds=mmapper_seeds(a.mmapper), reference=a.reference)
+    if changed and a.seed == paths.seed_dir():
+        # A map edit makes the stored room readings of the changed rooms out of date: say so now, not at the next bake.
+        from bake.inputs import room_reading
+        print(room_reading.stale_summary(a.seed))
     if a.report:
         with open(a.report, "w", encoding="utf-8") as handle:
             handle.write("".join(line + "\n" for line in conflicts))

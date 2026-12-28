@@ -18,6 +18,13 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/hover_card_smoke.gd
 
+class CountingOccupants extends RoomOccupants:
+	var asked: int = 0
+
+	func figure_at(screen: Vector2, camera: Camera3D, reach: float = 42.0) -> int:
+		asked += 1
+		return super(screen, camera, reach)
+
 var failed: bool = false
 var chars: RoomChars
 var db: MobDatabase
@@ -80,6 +87,35 @@ func texts(lines: Array[Dictionary]) -> String:
 	for line: Dictionary in lines:
 		found.append(str(line["text"]))
 	return "\n".join(found)
+
+func check_resting() -> void:
+	var counting := occupants as CountingOccupants
+	var started: int = Time.get_ticks_msec()
+	await point_at(screen_of(1) + Vector2(2.0, 0.0))
+	card.step(0.016)
+	var asked: int = counting.asked
+	for frame: int in range(200):
+		card.step(0.016)
+	var due: int = floori(float(Time.get_ticks_msec() - started) / 100.0)
+	check(counting.asked - asked <= due and card.card.visible and card.shown_id == 1,
+		"resting, the figure is picked again only as time passes: %d for %d" % [counting.asked - asked, due])
+	var anchor: Vector3 = occupants.anchor
+	var changes: Dictionary[String, Callable] = {
+		"the room": func() -> void: occupants.anchor += Vector3(0.01, 0.0, 0.0),
+		"a short time": func() -> void: OS.delay_msec(120),
+	}
+	for name: String in changes:
+		card.step(0.016)
+		asked = counting.asked
+		changes[name].call()
+		card.step(0.016)
+		check(counting.asked > asked, "a change of %s picks again in the same frame" % name)
+	occupants.anchor = anchor
+	card.step(0.016)
+	asked = counting.asked
+	await point_at(screen_of(1))
+	card.step(0.016)
+	check(counting.asked > asked, "a change of the pointer picks again in the same frame")
 
 func run() -> void:
 	# -- The lines, from made-up records.
@@ -145,7 +181,7 @@ func run() -> void:
 	db.room = "mume:123"
 	group = GroupState.new()
 	host.add_child(group)
-	occupants = RoomOccupants.new()
+	occupants = CountingOccupants.new()
 	host.add_child(occupants)
 	occupants.bind(chars)
 	occupants.database = db
@@ -347,6 +383,8 @@ func run() -> void:
 		card.place(corner, bounds)
 		check(bounds.grow(0.01).encloses(Rect2(card.card.position, card.card.size)), "with the pointer at %s the card is inside the window: %s"
 			% [str(corner), str(Rect2(card.card.position, card.card.size))])
+
+	await check_resting()
 
 	# -- The room emptied under the card.
 	await point_at(screen_of(1))

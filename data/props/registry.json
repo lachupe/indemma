@@ -2217,6 +2217,9 @@
    "decision": "reread",
    "why": "catch-all kind: a heap of what, the reread re-kinds it"
   },
+  "hall_hearth": {"decision": "draw", "kind": "hall_hearth", "builder": "props", "words_fill": false},
+  "torch_pillar": {"decision": "draw", "kind": "torch_pillar", "builder": "props", "words_fill": false},
+  "sleeping_platform": {"decision": "draw", "kind": "sleeping_platform", "builder": "props", "words_fill": false},
   "hearth": {
    "decision": "draw",
    "kind": "hearth",
@@ -2443,8 +2446,10 @@
    "words_fill": false
   },
   "icicles": {
-   "decision": "alias",
-   "to": "stalagmites"
+   "decision": "none",
+   "why": "hanging ice needs a ceiling model",
+   "sort": "icicles",
+   "queue": "models"
   },
   "impaled_head": {
    "decision": "none",
@@ -2739,6 +2744,12 @@
   "menhir": {
    "decision": "alias",
    "to": "standing_stone"
+  },
+  "merchant_vessel": {
+   "decision": "draw",
+   "kind": "merchant_vessel",
+   "builder": "props",
+   "words_fill": false
   },
   "millipede": {
    "decision": "crowd",
@@ -4416,10 +4427,18 @@
    "rooms": 4
   },
   "stalactite": {
-   "decision": "alias",
-   "to": "stalagmites"
+   "decision": "none",
+   "why": "ceiling formation needs a hanging model",
+   "sort": "stalactites",
+   "queue": "models"
   },
   "stalactites": {
+   "decision": "none",
+   "why": "ceiling formation needs a hanging model",
+   "sort": "stalactites",
+   "queue": "models"
+  },
+  "stalagmite": {
    "decision": "alias",
    "to": "stalagmites"
   },
@@ -5379,6 +5398,48 @@
    "builder": "props",
    "words_fill": false
   },
+  "war_drum": {
+   "decision": "draw",
+   "kind": "war_drum",
+   "builder": "props",
+   "words_fill": false
+  },
+  "war_gong": {
+   "decision": "draw",
+   "kind": "war_gong",
+   "builder": "props",
+   "words_fill": false
+  },
+  "alarm_bell": {
+   "decision": "draw",
+   "kind": "alarm_bell",
+   "builder": "props",
+   "words_fill": false
+  },
+  "torture_rack": {
+   "decision": "draw",
+   "kind": "torture_rack",
+   "builder": "props",
+   "words_fill": false
+  },
+  "horn_rack": {
+   "decision": "draw",
+   "kind": "horn_rack",
+   "builder": "props",
+   "words_fill": false
+  },
+  "trophy_rack": {
+   "decision": "draw",
+   "kind": "trophy_rack",
+   "builder": "props",
+   "words_fill": false
+  },
+  "hide_screen": {
+   "decision": "draw",
+   "kind": "hide_screen",
+   "builder": "props",
+   "words_fill": false
+  },
   "skull_niche": {
    "decision": "draw",
    "kind": "skull_niche",
@@ -5418,6 +5479,12 @@
   "armour_display": {
    "decision": "draw",
    "kind": "armour_display",
+   "builder": "props",
+   "words_fill": false
+  },
+  "wall_blade_rock": {
+   "decision": "draw",
+   "kind": "wall_blade_rock",
    "builder": "props",
    "words_fill": false
   },

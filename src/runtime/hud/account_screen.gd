@@ -1,6 +1,5 @@
 extends PanelContainer
 
-
 signal play_requested(character: String)
 signal closed
 signal restore_available(available: bool)
@@ -9,8 +8,7 @@ signal log_out_requested
 signal settings_requested
 signal manage_requested(character: String)
 signal pins_changed
-
-const ProfileStoreScript = preload("res://src/runtime/profile/profile_store.gd")
+signal character_created(facts: Dictionary)
 
 const PANE_WIDTH: float = 320.0
 const LEAST_NAME: float = 96.0
@@ -18,24 +16,21 @@ const INFO_LINES: int = 40
 const INFO_HEIGHT: float = 140.0
 const RACES: Dictionary = {"orc": "Orc", "dwa": "Dwarf", "elf": "Elf", "bn": "Black Númenórean", "man": "Man",
 	"zau": "Zaugurz", "tro": "Troll", "hob": "Hobbit", "h-e": "Half-elf"}
-const SUBRACES: Dictionary = {"dún": "Dúnadan", "roh": "Rohir", "eri": "Eriadoran", "fir": "Firebeard",
+const SUBRACES: Dictionary = {"dún": "Dúnadan", "roh": "Rohir", "eri": "Eriadorian", "fir": "Firebeard",
 	"nol": "Noldo", "sil": "Sinda", "tar": "Tarkhnarb", "cav": "Cave"}
 const CLASSES: Dictionary = {"W": "Warrior", "M": "Mage", "C": "Cleric", "T": "Thief", "R": "Ranger"}
 const PLAYING: StringName = &"good"
 const COLUMN_TITLES: Array[String] = ["Name", "Class and level", "Race", "Last on", "Status"]
 const AGE_UNITS: Dictionary = {"sec": "s", "min": "min", "hour": "h", "hr": "h", "day": "d", "week": "w", "wk": "w",
 	"month": "mo", "mth": "mo", "year": "y", "yr": "y"}
-
 const MENU_WORDS: Array[String] = ["menu", "rented", "quit"]
-
 const OFFLINE_WORDS: String = "Offline Sandbox"
 const ENTER_WORDS: String = "Enter Middle-earth"
-const CREATE_NOTE: String = "New MUME characters are made through MUME's own terminal."
+const CREATE_NOTE: String = "Create a new MUME character here, with MUME's live output beside it."
 const VISIBLE_ROWS: int = 11
 const ALL_RACES: String = "All races"
 const ALL_CLASSES: String = "All classes"
 const SIDE_CHIPS: Array[Array] = [["All", &""], ["Free Peoples", RosterView.FREE], ["Dark Side", RosterView.SHADOW]]
-
 var send: Callable
 var note: Callable
 var preview_of: Callable
@@ -52,7 +47,9 @@ var race_filter := OptionButton.new()
 var class_filter := OptionButton.new()
 var sort_filter := OptionButton.new()
 var filter_row := VBoxContainer.new()
-var chip_row := HBoxContainer.new()
+var chip_row := BoxContainer.new()
+var side_row := HBoxContainer.new()
+var pick_row := HBoxContainer.new()
 var pin_button := Button.new()
 var manage_button := Button.new()
 var create_note := HudStyle.text(CREATE_NOTE, HudStyle.TINY_SIZE, &"text_dim")
@@ -65,7 +62,6 @@ var before_play: Callable
 var entry_refusal: Callable
 var enter: Callable
 var _wait_shown: String = ""
-
 var game: String = ""
 var menu: Dictionary = {}
 var chars: Dictionary = {}
@@ -91,9 +87,10 @@ var _played: String = ""
 var creating: bool = false
 var list_page := VBoxContainer.new()
 var list_foot: HBoxContainer
-var create_foot: HBoxContainer
-var create_title := HudStyle.text("Create a character", HudStyle.SMALL_SIZE, &"title")
-
+var create_wizard := CharCreateWizard.new()
+var race_table: ProfileRaces = null
+var _pending_created: Dictionary = {}
+var _awaiting_create: bool = false
 var title := HudStyle.text("Characters", HudStyle.WINDOW_SIZE, &"title")
 var account_label := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 var close_button := Button.new()
@@ -107,11 +104,6 @@ var stop_button := Button.new()
 var empty_label := HudStyle.text("Asking MUME…", HudStyle.SMALL_SIZE, &"text_dim")
 var notice := HudStyle.text("", HudStyle.SMALL_SIZE, &"warning")
 var create_button := Button.new()
-var create_row := HBoxContainer.new()
-var create_field := LineEdit.new()
-var create_go := Button.new()
-var create_cancel := Button.new()
-var create_problem := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
 var row_panels: Dictionary[String, ListRow] = {}
 var selected: String = ""
 var last_played: Callable = Callable()
@@ -128,6 +120,9 @@ var _answered_percent: int = -1
 var _answered_rows: int = -1
 var _waiting_line: String = ""
 var _waiting_through: Callable = Callable()
+var _waiting_play: String = ""
+var _held_play: String = ""
+var tell: Callable
 
 func _init() -> void:
 	HeldNodes.own(self)
@@ -202,31 +197,18 @@ func _init() -> void:
 	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	notice.visible = false
 	column.add_child(notice)
-	create_title.visible = false
-	column.add_child(create_title)
-	create_row.visible = false
-	create_row.add_theme_constant_override("separation", HudStyle.GAP)
-	create_field.placeholder_text = "The new character's name"
-	create_field.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
-	create_field.text_submitted.connect(func(_text: String) -> void: create_character())
-	create_field.text_changed.connect(func(_text: String) -> void: check_name())
-	create_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	create_row.add_child(create_field)
-	column.add_child(create_row)
-	create_problem.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	create_problem.visible = false
-	column.add_child(create_problem)
-	HudStyle.window_button(create_cancel, "Cancel", &"", hide_create)
-	HudStyle.window_button(create_go, "Create character", &"primary", create_character)
+	create_wizard.name = "CreateWizard"
+	create_wizard.visible = false
+	create_wizard.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	create_wizard.send_command = func(line: String) -> bool: return send_line(line)
+	create_wizard.cancelled.connect(hide_create)
+	create_wizard.finished.connect(_on_wizard_finished)
+	column.add_child(create_wizard)
 	play_selected.name = "PlaySelected"
 	HudStyle.window_button(play_selected, "Play", &"primary", play_selection)
 	HudStyle.window_button(create_button, "Create character…", &"", show_create)
 	list_foot = HudStyle.window_foot([create_button, play_selected] as Array[Button])
 	column.add_child(list_foot)
-	create_foot = HudStyle.window_foot([create_cancel, create_go] as Array[Button])
-	create_foot.name = "CreateFoot"
-	create_foot.visible = false
-	column.add_child(create_foot)
 	build_sorts()
 
 func build_tabs() -> void:
@@ -263,7 +245,13 @@ func build_filters() -> void:
 	filter_row.name = "Filters"
 	filter_row.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	chip_row.name = "Chips"
-	chip_row.add_theme_constant_override("separation", HudStyle.GAP)
+	side_row.name = "Sides"
+	pick_row.name = "Picks"
+	pick_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for row: BoxContainer in [chip_row, side_row, pick_row]:
+		row.add_theme_constant_override("separation", HudStyle.GAP)
+	chip_row.add_child(side_row)
+	chip_row.add_child(pick_row)
 	search.name = "Search"
 	search.placeholder_text = "Search name, race, place"
 	search.clear_button_enabled = true
@@ -286,7 +274,7 @@ func build_filters() -> void:
 			build_rows(), HudStyle.TINY_SIZE)
 		button.set_pressed_no_signal(side_id == &"")
 		side_chips[side_id] = button
-		chip_row.add_child(button)
+		side_row.add_child(button)
 	for pair: Array in [[race_filter, "RaceFilter", "Race"], [class_filter, "ClassFilter", "Class or role"], [sort_filter, "SortFilter", "Sort"]]:
 		var dropdown: OptionButton = pair[0]
 		dropdown.name = pair[1]
@@ -295,7 +283,7 @@ func build_filters() -> void:
 		dropdown.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 		HudStyle.keep_keys_away(dropdown)
 		dropdown.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		chip_row.add_child(dropdown)
+		pick_row.add_child(dropdown)
 	for sort_id: StringName in RosterView.SORTS:
 		sort_filter.add_item(RosterView.SORT_NAMES[sort_id])
 	race_filter.item_selected.connect(func(index: int) -> void:
@@ -405,7 +393,6 @@ func bind(router: PackageRouter, sender: Callable, speaking: Callable = Callable
 			forget())
 	router.on_terminal(on_terminal_output)
 
-
 func on_package(package: String, payload: Variant) -> void:
 	var fields: Dictionary = payload if payload is Dictionary else {}
 	match package:
@@ -416,17 +403,29 @@ func on_package(package: String, payload: Variant) -> void:
 			chars = fields
 			list_sent = true
 			build_rows()
+			if _awaiting_create:
+				if paging() and not answer_pager("q", true):
+					_awaiting_create = false
+					send_failed("create")
+				return
 			send_waiting()
 			answer_page()
+			if not _pending_created.is_empty() and not paging():
+				var created: Dictionary = _pending_created
+				_pending_created = {}
+				select(str(created.get("name", "")))
+				character_created.emit(created)
 		Protocol.MMAPPER_ACCOUNT_REPLY:
 			show_reply(fields)
 		Protocol.CHAR_NAME, Protocol.ROOM_INFO:
 			if game in MENU_WORDS:
 				game = "playing"
+				_pending_created = {}
 				hide_create()
 				notice.visible = false
 				hide_info()
-				_waiting_line = ""
+				clear_waiting()
+				drop_held_play()
 				update_visible()
 
 func on_session_state(payload: Dictionary) -> void:
@@ -436,16 +435,20 @@ func on_session_state(payload: Dictionary) -> void:
 		return
 	var was: String = game
 	game = state.game
+	if game != was:
+		clear_waiting()
+		drop_held_play()
 	if game in MENU_WORDS:
 		viewing = false
 		if was not in MENU_WORDS:
 			dismissed = false
 		ask_list()
 	elif game == "playing":
+		_pending_created = {}
 		hide_create()
 		notice.visible = false
 		hide_info()
-		_waiting_line = ""
+		clear_waiting()
 	update_visible()
 
 func forget() -> void:
@@ -460,7 +463,10 @@ func forget() -> void:
 	_played = ""
 	_answered_percent = -1
 	_answered_rows = -1
-	_waiting_line = ""
+	_pending_created = {}
+	hide_create()
+	clear_waiting()
+	drop_held_play()
 	notice.visible = false
 	hide_info()
 	build_sorts()
@@ -486,7 +492,12 @@ func fit_room(room: Vector2) -> void:
 	custom_minimum_size.x = width
 	var folded: bool = width < maxf(float(workspace["least"]), side_by_side_width())
 	fold(folded)
-	if not folded and room.x > 0.0 and get_combined_minimum_size().x > room.x:
+	chip_row.vertical = false
+	if folded or room.x <= 0.0 or get_combined_minimum_size().x <= room.x:
+		return
+	chip_row.vertical = true
+	if get_combined_minimum_size().x > room.x:
+		chip_row.vertical = false
 		fold(true)
 
 func side_by_side_width() -> float:
@@ -501,8 +512,12 @@ func fold(folded: bool) -> void:
 	pane_rule.visible = not folded
 	details_pane.custom_minimum_size.x = 0.0 if folded else PANE_WIDTH
 	details_pane.size_flags_horizontal = Control.SIZE_EXPAND_FILL if folded else Control.SIZE_FILL
+	create_wizard.set_folded(folded)
 
 func refresh() -> void:
+	if creating:
+		return
+	_awaiting_create = false
 	if viewing:
 		send_account()
 	elif not send_line("list"):
@@ -510,7 +525,7 @@ func refresh() -> void:
 	HudStyle.pending(refresh_account, true)
 
 func sort_by(word: String) -> void:
-	if word.is_empty() or viewing:
+	if word.is_empty() or viewing or creating:
 		return
 	send_line("list " + word)
 
@@ -520,10 +535,12 @@ func update_visible() -> void:
 	for part: Control in [info_selected, play_selected, create_button, manage_button, tab_row]:
 		part.visible = not viewing and not creating
 	create_note.visible = not viewing
-	order_menu.visible = not viewing and order_menu.get_popup().item_count > 0
+	order_menu.visible = not viewing and not creating and order_menu.get_popup().item_count > 0
+	refresh_account.visible = not creating
+	close_button.visible = not creating
 	list_page.visible = not creating
 	list_foot.visible = not creating and not viewing
-	create_foot.visible = creating
+	create_wizard.visible = creating
 	viewing_line.visible = viewing
 	viewing_line.text = viewing_words()
 	if visible == show:
@@ -532,17 +549,21 @@ func update_visible() -> void:
 	if show:
 		build_rows()
 	else:
-		create_field.release_focus()
+		create_wizard.release_typing_focus()
 		search.release_focus()
 		portrait.clear()
 
 func set_held(holding: bool) -> void:
 	held = holding
+	if holding: _awaiting_create = false
 	update_visible()
 
 func dismiss() -> void:
 	dismissed = true
 	viewing = false
+	_pending_created = {}
+	clear_waiting()
+	drop_held_play()
 	hide_create()
 	update_visible()
 	closed.emit()
@@ -564,8 +585,7 @@ func send_account() -> void:
 		say_auto("account")
 
 func typing() -> bool:
-	return visible and (create_field.is_editing() or search.is_editing())
-
+	return visible and (create_wizard.typing() or search.is_editing())
 
 func build_sorts() -> void:
 	var popup: PopupMenu = order_menu.get_popup()
@@ -574,7 +594,7 @@ func build_sorts() -> void:
 		var word: String = str(sort)
 		popup.add_item(word.capitalize())
 		popup.set_item_metadata(popup.item_count - 1, word)
-	order_menu.visible = not viewing and popup.item_count > 0
+	order_menu.visible = not viewing and not creating and popup.item_count > 0
 	list_head.columns = columns(column_widths())
 	list_head.build()
 
@@ -683,7 +703,6 @@ func answer_page() -> void:
 		_answered_percent = at
 		_answered_rows = listed
 
-
 func preselected() -> String:
 	var last: String = str(last_played.call()) if last_played.is_valid() else ""
 	for character: String in row_panels:
@@ -704,6 +723,8 @@ func select_step(step: int) -> void:
 	select(order[clampi(at + step, 0, order.size() - 1)] if at >= 0 else order[0 if step > 0 else order.size() - 1])
 
 func select(character: String) -> void:
+	if character != _held_play:
+		drop_held_play()
 	selected = character if row_panels.has(character) else ""
 	show_selection()
 
@@ -895,35 +916,55 @@ static func level_word(entry: Dictionary) -> String:
 	var level: Variant = entry.get("level")
 	return str(int(level)) if level is float or level is int else str(entry.get("lvl", ""))
 
+func waiting_for_page() -> bool:
+	return paging() and more_button.disabled
+
+func clear_waiting() -> void:
+	_waiting_line = ""
+	_waiting_through = Callable()
+	_waiting_play = ""
+	_awaiting_create = false
+
+func send_failed(text: String) -> void:
+	show_notice("Could not send '%s' to MUME." % text, &"warning")
 
 func send_line(text: String, through: Callable = Callable()) -> bool:
+	_awaiting_create = false
 	var sender: Callable = through if through.is_valid() else send
 	if not sender.is_valid():
+		send_failed(text)
 		return false
 	if paging():
 		if more_button.disabled:
+			_waiting_play = ""
 			_waiting_line = text
 			_waiting_through = sender
 			return true
 		if not answer_pager("q", true):
+			send_failed(text)
 			return false
-	return bool(sender.call(text))
+	if not bool(sender.call(text)):
+		send_failed(text)
+		return false
+	return true
 
 func send_waiting() -> void:
+	if not _waiting_play.is_empty():
+		var character: String = _waiting_play
+		clear_waiting()
+		play_now(character)
+		return
 	if _waiting_line.is_empty():
 		return
 	var line: String = _waiting_line
 	var sender: Callable = _waiting_through if _waiting_through.is_valid() else send
-	_waiting_line = ""
-	_waiting_through = Callable()
-	if paging() and not answer_pager("q", true):
-		return
-	sender.call(line)
+	clear_waiting()
+	send_line(line, sender)
 
 func play_character(character: String) -> void:
-	if not ready_to_play():
-		show_notice("The world is still being prepared; Play opens once the game can run.", &"warning")
+	if character == _held_play:
 		return
+	drop_held_play()
 	notice.visible = false
 	_played = character
 	hide_info()
@@ -932,8 +973,30 @@ func play_character(character: String) -> void:
 	play_now(character)
 
 func play_now(character: String) -> void:
+	if character != _held_play:
+		drop_held_play()
+	if not ready_to_play():
+		_held_play = character
+		show_notice("%s enters when the world is ready." % character, &"text_dim")
+		return
+	if not _held_play.is_empty():
+		_held_play = ""
+		notice.visible = false
+	if waiting_for_page():
+		clear_waiting()
+		_waiting_play = character
+		return
 	if send_line("play " + character, enter):
 		play_requested.emit(character)
+
+func drop_held_play() -> void:
+	if _held_play.is_empty():
+		return
+	var words: String = "%s no longer enters by itself." % _held_play
+	_held_play = ""
+	show_notice(words, &"warning")
+	if tell.is_valid():
+		tell.call(words)
 
 func row_entry(character: String) -> Dictionary:
 	var listed: Array = chars.get("chars", []) if chars.get("chars") is Array else []
@@ -945,7 +1008,6 @@ func row_entry(character: String) -> Dictionary:
 func refresh_profiles() -> void:
 	if visible:
 		build_rows()
-
 
 func info_selection() -> void:
 	if selected.is_empty() or info_selected.disabled:
@@ -972,10 +1034,13 @@ func on_info_input(event: InputEvent) -> void:
 		hide_info()
 		info_panel.accept_event()
 
-func on_terminal_output(text: String, source: String, _go_ahead: bool) -> void:
-	if not _info_capturing or source != "mud":
+func on_terminal_output(text: String, source: String, go_ahead: bool) -> void:
+	if source != "mud":
 		return
-	_info_text += AnsiText.strip(text)
+	if creating:
+		create_wizard.feed_output(text, go_ahead)
+	if _info_capturing:
+		_info_text += AnsiText.strip(text)
 
 func prompt_word() -> String:
 	return _prompt_text
@@ -997,42 +1062,55 @@ func show_info_text(text: String) -> void:
 	info_panel.visible = true
 
 func show_create() -> void:
+	if _awaiting_create:
+		return
+	clear_waiting()
+	drop_held_play()
+	notice.visible = false
+	if paging():
+		_awaiting_create = true
+		if not more_button.disabled and not answer_pager("q", true):
+			_awaiting_create = false
+			send_failed("create")
+		return
+	_begin_create()
+
+func _begin_create() -> void:
+	_awaiting_create = false
 	creating = true
-	create_title.visible = true
-	create_row.visible = true
+	create_wizard.visible = true
 	update_visible()
-	create_field.text = ""
-	create_problem.visible = false
-	create_field.grab_focus()
+	create_wizard.begin()
+	if send_line("create"):
+		create_wizard.note_sent("create")
+	else:
+		hide_create()
 
 func hide_create() -> void:
 	creating = false
-	create_title.visible = false
-	create_row.visible = false
+	create_wizard.visible = false
+	create_wizard.release_typing_focus()
 	update_visible()
-	create_problem.visible = false
-	create_field.release_focus()
 
-func check_name() -> String:
-	var typed: String = create_field.text.strip_edges()
-	var problem: String = "" if typed.is_empty() else ProfileStoreScript.spelling_problem(typed)
-	create_problem.text = problem
-	create_problem.visible = not problem.is_empty()
-	return problem
-
-func create_character() -> void:
-	var typed: String = create_field.text.strip_edges()
-	if typed.is_empty() or not check_name().is_empty():
+func _on_wizard_finished(created: Dictionary) -> void:
+	hide_create()
+	_pending_created = created.duplicate(true)
+	var label: String = str(created.get("name", "character"))
+	if send_line("list"):
+		show_notice("Created %s. Refreshing account list…" % label, &"text_dim")
 		return
-	if send_line("create " + typed):
-		hide_create()
-		show_notice("MUME asks about the new character in the terminal: answer on the command line.", &"text_dim")
+	_pending_created = {}
+	show_notice("Created %s. Could not refresh character list; press Refresh." % label, &"warning")
 
 func show_reply(fields: Dictionary) -> void:
 	match str(fields.get("kind", "")):
 		"prompt":
 			_prompt_text = str(fields.get("text", "")).strip_edges()
-			if _info_capturing and not _info_text.strip_edges().is_empty():
+			if _awaiting_create:
+				_begin_create()
+			elif creating:
+				create_wizard.on_account_prompt(race_table)
+			elif _info_capturing and not _info_text.strip_edges().is_empty():
 				show_info_text(_info_text)
 		"wait":
 			var seconds: int = int(fields.get("seconds", 0)) if fields.get("seconds") is float or fields.get("seconds") is int else 0
@@ -1078,6 +1156,8 @@ func process_frame_work(_delta: float) -> void:
 		tick_waits()
 		if play_wait_words() != _wait_shown:
 			paint_play()
+		if not _held_play.is_empty() and ready_to_play():
+			play_now(_held_play)
 
 func paint_play() -> void:
 	var playing: bool = not selected.is_empty() and row_panels.has(selected) and bool(row_panels[selected].get_meta("playing", false))
@@ -1116,18 +1196,18 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
-	if (key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER) and not create_row.visible:
+	if (key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER) and not creating:
 		if not play_selected.disabled:
 			play_character(selected)
 		get_viewport().set_input_as_handled()
 		return
-	if (key.keycode == KEY_UP or key.keycode == KEY_DOWN) and not create_row.visible:
+	if (key.keycode == KEY_UP or key.keycode == KEY_DOWN) and not creating:
 		select_step(-1 if key.keycode == KEY_UP else 1)
 		get_viewport().set_input_as_handled()
 		return
 	if key.keycode == KEY_ESCAPE:
-		if create_row.visible:
-			hide_create()
+		if creating:
+			create_wizard.request_cancel()
 		else:
 			dismiss()
 		get_viewport().set_input_as_handled()

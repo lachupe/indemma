@@ -52,6 +52,52 @@ class CompactListTest(unittest.TestCase):
         self.assertEqual(task_index.short_title(row("MAPEDIT.9", title="— — Pass")), "Pass")
         self.assertEqual(task_index.short_title(row("FIX.1", title="x" * 300)), "x" * 99 + "…")
 
+
+class AssignedCategoryTest(unittest.TestCase):
+    def row(self, ident="FIX.1", status="open", **fields):
+        return {"id": ident, "priority": "P2", "status": status, "kind": "fix", "title": "x", **fields}
+
+    def test_open_with_a_track_is_assigned_while_done_and_set_aside_keep_their_state(self):
+        self.assertEqual(task_index.category(self.row()), "open")
+        self.assertEqual(task_index.category(self.row(track="House kit")), "assigned")
+        self.assertEqual(task_index.category(self.row(owner="House kit")), "assigned")
+        self.assertEqual(task_index.category(self.row(assignment={"name": "Bugfixing"})), "assigned")
+        self.assertEqual(task_index.category(self.row(track="unassigned")), "open")
+        for status in ("done", "superseded", "blocked", "needs-decision", "needs-verification", "needs-review", "parked"):
+            self.assertEqual(task_index.category(self.row(status=status, track="House kit")), status)
+        self.assertEqual(task_index.category(self.row(stage="in-progress", track="House kit")), "open")
+
+    def test_track_precedence_and_goal_tables(self):
+        row = self.row(owner="House kit")
+        self.assertEqual(task_index.assigned_track(row), "House kit")
+        self.assertEqual(task_index.assigned_track({**row, "track": "Bugfixing"}, {"FIX.1": "House kit"}), "Bugfixing")
+        self.assertEqual(task_index.assigned_track(self.row(owner="unassigned"), {"FIX.1": "Performance track"}), "Performance track")
+        goals = "| # | Goal | Tickets | Owner |\n|---|---|---|---|\n| 1 | **Performance track** | PERF.1-2 | team |\n"
+        self.assertEqual(task_index.table_track_map(goals), {"PERF.1": "Performance track", "PERF.2": "Performance track"})
+
+    def test_track_map_reads_goals_bake_and_task_fields(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs/plan").mkdir(parents=True)
+            (root / "docs/plan/goals.md").write_text("| # | Goal | Tickets | Owner |\n|---|---|---|---|\n| 1 | **Stabilize** | FIX.1 | x |\n")
+            (root / "docs/plan/bake-track.md").write_text("FIX.2 FIX.3")
+            rows = [self.row("FIX.2"), self.row("FIX.4", owner="Caves"),
+                    self.row("FIX.5", track="Bugfixing")]
+            self.assertEqual(task_index.track_map_for(root, rows),
+                             {"FIX.1": "Stabilize", "FIX.2": "bake track", "FIX.3": "bake track",
+                              "FIX.4": "Caves", "FIX.5": "Bugfixing"})
+
+    def test_list_status_filter_uses_the_derived_category(self):
+        import argparse
+        ns = lambda **k: argparse.Namespace(**{"kind": None, "status": None, "priority": None, "title": None, **k})
+        assigned = self.row(track="House kit")
+        unassigned = self.row("FIX.2")
+        self.assertTrue(task_index.matches(assigned, ns(status="assigned")))
+        self.assertFalse(task_index.matches(assigned, ns(status="open")))
+        self.assertTrue(task_index.matches(unassigned, ns(status="open")))
+        self.assertFalse(task_index.matches(unassigned, ns(status="assigned")))
+
+
 class HiddenListTest(unittest.TestCase):
     TODAY = datetime.date(2026, 12, 21)
 
@@ -434,6 +480,19 @@ class PipelineStageTest(unittest.TestCase):
         record = (self.root / "docs/tasks/backlog/fixes/FIX.1.md").read_text()
         self.assertNotIn("stage", record.split("---", 2)[1])
         self.assertEqual(self.stages()["FIX.2"], "package")
+
+    def test_assign_sets_the_track_field_and_assigned_is_derived_not_stored(self):
+        self.tool("assign", "FIX.1", "FIX.2", "--track=House kit")
+        rows = {r["id"]: r for r in task_index.load(self.root)}
+        self.assertEqual((rows["FIX.1"]["status"], rows["FIX.1"]["track"]), ("open", "House kit"))
+        self.assertEqual(task_index.category(rows["FIX.1"]), "assigned")
+        listed = self.tool("list", "--status=assigned").stdout.splitlines()
+        self.assertEqual([line.split("\t")[0] for line in listed], ["FIX.1", "FIX.2"])
+        self.assertNotEqual(self.tool("set", "FIX.1", "assigned", check=False).returncode, 0)
+        self.assertNotEqual(self.tool("assign", "FIX.1", "--track=unassigned", check=False).returncode, 0)
+        self.tool("assign", "FIX.1", "--clear")
+        self.assertNotIn("track", next(r for r in task_index.load(self.root) if r["id"] == "FIX.1"))
+        self.assertEqual(self.tool("list", "--status=assigned").stdout.splitlines()[0].split("\t")[0], "FIX.2")
 
     def test_a_refused_ticket_is_not_printed_as_done_and_the_others_are_written(self):
         self.land("FIX.1")

@@ -17,6 +17,7 @@ Godot can import them as Texture2D assets. Transparent backgrounds, parchment in
 | `offense.svg` | Offensive equipment role (sword) | 24 px | FEAT.27 |
 | `casting.svg` | Casting equipment role (wand/spark) | 24 px | FEAT.27 |
 | `system/account.svg` … `system/guild.svg` | The lower right's system buttons: Account (head and shoulders), Inventory (pack), Info (sheet), Skills (open book), Trading (balance), Inn (bed), Guild (banner); white strokes, tinted by the button (`text`, `focus` under the pointer) | 16 px | UX review 2026-12-03, finding C5 |
+| `system/who.svg`, `system/whois.svg`, `system/achievements.svg`, `system/quests.svg`, `system/track.svg`, `system/scout.svg`, `system/info.svg` | Redrawn so that no two system buttons share a picture and each reads at 16 px: Who (a person beside a list), Whois (a person and a question mark), Achievements (medal), Quests (scroll), Track (paw print), Scout (eye), Info (sheet with one portrait and two lines); drawn by hand as SVG for Indemma, no external source | 16 px | FEAT.812, 2026-12-27 |
 | `buttons/aggressive.svg` | Aggressive mood (crossed swords) | 16 px | FEAT.46 icons |
 | `buttons/wimpy.svg` | Wimpy mood (feather) | 16 px | FEAT.46 icons |
 | `buttons/berserk.svg` | Berserk mood (flame) | 16 px | FEAT.46 icons |

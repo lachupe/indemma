@@ -39,7 +39,7 @@ from bake.shared import grid
 from bake.shared.land_samples import block_of, centre, load_fine, sample
 from bake.shared.common import is_deck
 from bake.planes.walked_surface import surface_of, water_surface
-from bake.planes.blade_census import CENSUS_WIDTH
+from bake.planes.blade_census import BLADE_DROP, CENSUS_WIDTH
 
 FIN = 0.5
 CORRIDOR_REACH = 4      # points: the land beside a room's own walked corridor is measured against the corridor this far off its centre line
@@ -570,8 +570,7 @@ def side_facts_final(world, fine=None, probes=None):
     return out
 
 
-BLADE_DROP = 4.0                # units: a point this much over the land on both sides ...
-BLADE_WIDTH = 2                 # ... within this many points either way (a strip of at most 3 points) is a blade
+BLADE_WIDTH = 2
 PILLAR_DROP = 3.0               # units: the land 2 units off a plate's rim this much under its floor is a face ...
 PILLAR_SHARE = 0.75             # ... on this share of its bearings: the room stands as a pillar
 

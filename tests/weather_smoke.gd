@@ -131,29 +131,31 @@ func clock_previews() -> void:
 
 func weather_follows_vitals() -> void:
 	var weather := WeatherState.new()
+	var link := OfflineLink.new()
+	weather.listen(link)
 	check(not weather.known, "No weather before MUME reports one")
-	weather.receive("Char.Vitals", {"hp": 100, "weather": "'", "fog": "-", "light": "!"})
+	link.feed([["Char.Vitals", {"hp": 100, "weather": "'", "fog": "-", "light": "!"}]])
 	check(weather.known and weather.sky == "rain" and weather.fog == "light" and weather.light == "artificial" and weather.exposed,
 		"Char.Vitals' symbols: rain, light fog, a carried light")
-	weather.receive("Char.Vitals", {"hp": 90})
+	link.feed([["Char.Vitals", {"hp": 90}]])
 	check(weather.sky == "rain" and weather.fog == "light", "A report without the keys changes nothing")
-	weather.receive("Char.Vitals", {"weather": null})
+	link.feed([["Char.Vitals", {"weather": null}]])
 	check(not weather.exposed and weather.sky == "rain", "No sky in sight keeps the last weather seen")
-	weather.receive("Char.Vitals", {"weather": "\"", "fog": null})
+	link.feed([["Char.Vitals", {"weather": "\"", "fog": null}]])
 	check(weather.exposed and weather.sky == "storm" and weather.fog == "none" and near(weather.cloud_cover(), 1.0),
 		"Heavy rain is a storm; null fog is no fog")
-	weather.receive("Char.Vitals", {"weather": " "})
+	link.feed([["Char.Vitals", {"weather": " "}]])
 	check(weather.sky == "clear" and near(weather.cloud_cover(), 0.0), "A space is a clear sky")
-	weather.receive("Char.Vitals", {"weather": "*", "fog": "="})
+	link.feed([["Char.Vitals", {"weather": "*", "fog": "="}]])
 	check(weather.sky == "snow" and weather.fog == "dense" and near(weather.fog_weight(), 1.0), "Snow in dense fog")
-	weather.receive("Event.Darkness", {"what": "start"})
+	link.feed([["Event.Darkness", {"what": "start"}]])
 	check(weather.darkness == "start" and weather.darkness_weight() > 0.5, "The Darkness begins")
-	weather.receive("Event.Darkness", {"what": "end-soon"})
+	link.feed([["Event.Darkness", {"what": "end-soon"}]])
 	check(weather.darkness_weight() < 0.5 and weather.darkness_weight() > 0.0, "and lifts before it ends")
-	weather.receive("Event.Darkness", {"what": "end"})
+	link.feed([["Event.Darkness", {"what": "end"}]])
 	check(weather.darkness == "none" and weather.darkness_weight() == 0.0, "and ends")
 	weather.set_preview("clear", "none")
-	weather.receive("Char.Vitals", {"weather": "~"})
+	link.feed([["Char.Vitals", {"weather": "~"}]])
 	check(weather.previewing() and weather.sky == "clear", "A preview is not overwritten by the game")
 	weather.stop_preview()
 	check(weather.sky == "cloudy" and weather.fog == "dense", "and the game's weather returns, as it stands now")
@@ -163,6 +165,7 @@ func weather_follows_vitals() -> void:
 	weather.clear()
 	check(not weather.known and weather.sky == "clear", "Nothing is claimed once the link is gone")
 	weather.free()
+	link.free()
 
 func sky_model() -> void:
 	var day: Dictionary = MapLighting.SKIES[SkyRule.OPEN]
@@ -563,6 +566,19 @@ func weather_transitions() -> void:
 	await process_frame
 
 func sky_dome() -> void:
+	var probe := SkyDome.new()
+	probe.update(0.0, {"sun": Vector3.UP})
+	var horizon: Vector3 = probe.material.get_shader_parameter("air_horizon")
+	var zenith: Vector3 = probe.material.get_shader_parameter("air_zenith")
+	check(horizon.is_equal_approx(Vector3(0.07159977, 0.07159977, 0.07929495))
+		and zenith.is_equal_approx(Vector3(0.07705365, 0.07705365, 0.09085589)),
+		"the overhead sun keeps the original scattering gradient")
+	probe.update(20.0, {"sun": Vector3(0.4, 0.01, 0.8)})
+	horizon = probe.material.get_shader_parameter("air_horizon")
+	zenith = probe.material.get_shader_parameter("air_zenith")
+	check(horizon.is_equal_approx(Vector3(0.01505253, 0.01505253, 0.00123253))
+		and zenith.is_equal_approx(Vector3(0.00356312, 0.00356312, 0.00941655)),
+		"the gradient follows the setting sun even with unchanged weather")
 	var made: Array = await make_lighting()
 	var clock: WorldClock = made[0]
 	var weather: WeatherState = made[1]
@@ -776,6 +792,7 @@ func roof_snow() -> void:
 	var catalogue: MapCatalogue = made[0]
 	var window: MapWindow = made[1]
 	window.overlay = overlay
+	stand_at(catalogue, window.views.keys(), GroundCover.HIGH_TOPS.y)
 	var weather := WeatherState.new()
 	var lighting := MapLighting.new()
 	var clock := WorldClock.new()
@@ -818,12 +835,60 @@ func roof_snow() -> void:
 	ground.advance(GroundCover.REFRESH + 0.1)
 	check(ground.estimate("100").x == 0.0, "and none once it has stopped and nothing was reported")
 	ground.forget()
+	stand_at(catalogue, window.views.keys(), GroundCover.HIGH_TOPS.x * 0.5)
+	ground.advance(GroundCover.REFRESH + 0.1)
+	check(ground.estimate("105").x == 0.0 and ground.estimate("104").x == 0.0,
+		"A cold region's low land has no snow: %.2f, %.2f" % [ground.estimate("105").x, ground.estimate("104").x])
+	stand_at(catalogue, ["105"], GroundCover.HIGH_TOPS.y)
+	ground.advance(GroundCover.REFRESH + 0.1)
+	check(near(ground.estimate("105").x, 0.8) and ground.estimate("104").x == 0.0,
+		"A high top has it, and lends none to the low land beside it: %.2f, %.2f" % [ground.estimate("105").x, ground.estimate("104").x])
+	check(ground.climatic.has("105"), "and it is marked as the climate's own snow")
+	check(GroundCover.land_snow(0.0, true) > 0.5 and GroundCover.land_snow(1.0, false) < 0.5
+		and near(GroundCover.snow_of_land(GroundCover.land_snow(0.8, true)), 0.8)
+		and near(GroundCover.snow_of_land(GroundCover.land_snow(0.8, false)), 0.8), "The land's map keeps climate and weather snow apart")
+	ground.forget()
 	for view: MapRoomView in window.views.values(): view.free()
 	window.free()
 	ground.free()
+	snow_words()
 	free_lighting(lighting)
 	weather.free()
 	clock.free()
+
+func stand_at(catalogue: MapCatalogue, ids: Array, height: float) -> void:
+	var made: Dictionary = {}
+	for id: String in catalogue.room_table.ids():
+		made[id] = catalogue.layout.ground_record(id).duplicate()
+		if id in ids:
+			made[id]["f"] = height
+	catalogue.layout.take_grounds(made)
+
+func snow_words() -> void:
+	var overlay := MapOverlay.new()
+	overlay.data["regions"]["cold"] = {"snow": 0.8}
+	overlay.data["areas"]["Bree"] = {"region": "cold"}
+	overlay.data["rooms"]["105"] = {"ground_cover": {"kind": "snow", "family": "snow"}}
+	var made: Array = make_ground(overlay, "Bree", [5, 1, 0])
+	var catalogue: MapCatalogue = made[0]
+	var window: MapWindow = made[1]
+	window.overlay = overlay
+	var lighting := MapLighting.new()
+	var clock := WorldClock.new()
+	clock.season = "winter"
+	lighting.clock = clock
+	var ground := GroundCover.new()
+	ground.bind(window, null, lighting)
+	ground.set_catalogue(catalogue)
+	ground.body_room = "100"
+	stand_at(catalogue, window.views.keys(), 0.0)
+	ground.advance(0.0)
+	check(near(ground.estimate("105").x, 0.8), "A low room whose words say snow keeps it: %.2f" % ground.estimate("105").x)
+	for view: MapRoomView in window.views.values(): view.free()
+	window.free()
+	ground.free()
+	clock.free()
+	lighting.free()
 
 func menu() -> void:
 	var clock := WorldClock.new()

@@ -80,6 +80,12 @@ def is_fixed(layout, rid):
     return surface is not None and rid in surface.room_fixed
 
 
+def is_aloft(layout, rid):
+    surface = land_of(layout).surface
+    fixed = surface.room_fixed.get(rid) if surface is not None else None
+    return isinstance(fixed, dict) and fixed.get("kind") == "aloft"
+
+
 def deck_arch(layout, rid):
     surface = land_of(layout).surface
     fixed = surface.room_fixed.get(rid) if surface is not None else None
@@ -142,8 +148,12 @@ def land_under_deck(layout, rid):
                           lambda: is_fixed(layout, rid) and owns(layout, map_layout.cell_of(layout, rid)))
 
 
+def land_under_aloft(layout, rid):
+    return is_aloft(layout, rid) and _on_world_floor(layout, rid)
+
+
 def land_draws(layout, rid):
-    return land_holds(layout, rid) or land_under_deck(layout, rid) or land_under_lift(layout, rid)
+    return land_holds(layout, rid) or land_under_deck(layout, rid) or land_under_lift(layout, rid) or land_under_aloft(layout, rid)
 
 
 def plate_rect(layout, rid):

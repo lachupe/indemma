@@ -85,7 +85,7 @@ static func accent_ground(patch: Dictionary, room: MapRoomView) -> Color:
 
 ## The kinds of bridge whose look the words of the rooms at their ends may give (banks_look()): not the drawbridge,
 ## which is its own build.
-const BRIDGE_KINDS: Array[String] = ["bridge", "bridge_cross"]
+const BRIDGE_KINDS: Array[String] = PropNames.BRIDGE_KINDS
 # What a room says a bridge beside it is made of: the looks ObjectBridges.build_bridge() draws, named just before
 # "bridge". Wood is the look of a bridge with none, so its words are read too, to end the search.
 # (the list: data/vocab/room_words.json, "prop_looks.BANKS_LOOK")
@@ -110,12 +110,10 @@ static func banks_look(catalogue: MapCatalogue, id: String) -> String:
 				return said if said in ["stone", "marble", "rope", "log", "iron"] else ""
 	return ""
 
-## The bridge catalogue (FEAT.124, data/props/bridges.json): every deck room's kind read from its words, by its stable key.
-const BRIDGE_CATALOGUE: String = "res://data/props/bridges.json"
-## The look a kind of the catalogue is drawn with where no model fits it yet (ObjectBridges.PLACEHOLDERS): its stand-in.
 const CATALOGUE_LOOKS: Dictionary = {"fallen_trunk": "trunk", "web": "web", "stone_bare": "stone_bare", "cavern_walkway": "stone_bare",
 	"stone_arch": "stone_arch", "stone_multi_arch": "stone_piers", "viaduct": "viaduct", "ruined_stone": "stone_ruined",
-	"elven_ornate": "elven"}
+	"elven_ornate": "elven",
+	"natural_rock": "natural"}
 ## The looks the words or a reading give that say only what a bridge is made of, which the catalogue's kind says better: a
 ## look that is a build of its own (covered, silver, iron, natural, a waterfront's) stays.
 const PLAIN_LOOKS: Array[String] = ["", "stone", "marble", "log", "fallen", "trunk", "rope"]
@@ -126,7 +124,7 @@ static func bridge_look(catalogue: MapCatalogue, id: String, key: String, kind: 
 	var look: String = said if not said.is_empty() else banks_look(catalogue, id)
 	if kind == "bridge":
 		look = catalogue_look(key, look, slot)
-		if BridgeModel.piece_of(look) in [BridgeModel.HIGH, BridgeModel.BOARDWALK]:
+		if BridgeModel.piece_of(look) in BridgeModel.BUILT:
 			var fit: Dictionary = slot[BridgeModel.FIT_SLOT]
 			if BridgeModel.piece_of(look) == BridgeModel.BOARDWALK:
 				fit["landings"] = BridgeModel.Boardwalk.landings(catalogue, id, TypedRead.num(slot, "yaw"))
@@ -136,7 +134,7 @@ static func bridge_look(catalogue: MapCatalogue, id: String, key: String, kind: 
 			var bed := land.bed_at(space, layout.rect_of(id).get_center())
 			if is_finite(bed):
 				fit["bed_drop"] = SpaceRead.floor_in_frame(layout, id, space) - bed
-	if natural_bridge(catalogue, id):
+	if look == "natural" or natural_bridge(catalogue, id):
 		look = "natural_turf" if BakedRooms.word(catalogue, id, "text").containsn("grass") else "natural"
 	return look
 
@@ -177,7 +175,7 @@ static func bridge_model(key: String) -> String:
 static func bridge_fit(key: String) -> Dictionary:
 	var room: Dictionary = bridge_room(key)
 	var fit: Dictionary = {}
-	if room.get("kind") == "stone_arch" and room.get("role") == "span":
+	if (room.get("kind") == "stone_arch" and room.get("role") == "span") or bool(room.get(BridgeModel.FIT_ARCH, false)):
 		fit[BridgeModel.FIT_ARCH] = true
 	for name: String in [BridgeModel.FIT_SCALE, BridgeModel.FIT_YAW]:
 		if room.has(name):
@@ -186,10 +184,7 @@ static func bridge_fit(key: String) -> Dictionary:
 
 ## The catalogue's record of the room keyed `key`, empty where it has none (read once, JsonFile.cached(), any thread).
 static func bridge_room(key: String) -> Dictionary:
-	var parsed: Variant = JsonFile.cached(BRIDGE_CATALOGUE)
-	if not parsed is Dictionary or not (parsed as Dictionary).get("rooms") is Dictionary:
-		return {}
-	return ((parsed as Dictionary)["rooms"] as Dictionary).get(key, {})
+	return BridgeCatalogue.room(key)
 
 # What the words call a bridge of rock nobody built: "a natural bridge", "a natural rock arch", a slab or a block "forming a
 # natural bridge". A fallen trunk is no such thing (it is a log, whose build is its own).
@@ -218,6 +213,11 @@ static func culture_appearance(spec: Dictionary, said: String, culture: String) 
 	if not culture.is_empty() and looks.has(culture) and (said.is_empty()
 			or said in ((looks[culture] as Dictionary).get("stands_for", []) as Array)):
 		return culture
+	return said
+
+static func material_look(spec: Dictionary, said: String, material: String) -> String:
+	if said.is_empty() and bool(spec.get("by_material", false)) and (spec.get("appearances", {}) as Dictionary).has(material):
+		return material
 	return said
 
 static func facet_appearance(spec: Dictionary, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, key: String) -> String:
@@ -283,6 +283,16 @@ static func faceted(facets: Dictionary, appearances: Dictionary, key: String, te
 		return who + "_" + state
 	return who if appearances.has(who) else ""
 
+const BARE := "empty"
+
+static func bare(item_state: String) -> bool:
+	return item_state == BARE
+
+static func bare_spec() -> Dictionary:
+	var torch: Dictionary = PropNames.kind_row("torch")
+	return {"place": torch["place"], "footprint": torch["footprint"], "max": torch["max"], "arranged": torch["arranged"],
+		"pieces": [{"hang": (torch["pieces"] as Array)[0]["hang"]}]}
+
 static func unlit(item_state: String) -> bool:
 	return not item_state.is_empty() and item_state in PropNames.unlit_states()
 
@@ -303,7 +313,7 @@ static func banned_styles(space: StringName) -> Array:
 
 ## `slot` with what `item` says of whose it is and what shape it is in, for choosing among a piece's tagged `any` models
 ## (MapProps.place(), matching_models()): `item_culture` is the item's own culture where it names one, else its room's things'
-## people (MapRoomView.things_culture); `item_state` the baked item's `state` (whole, worn, ruined, broken), "" where whole.
+## people (MapRoomView.things_culture); `item_state` the baked item's `state` (whole, worn, ruined, broken, out, empty), "" where whole.
 static func tagged_slot(slot: Dictionary, item: Dictionary, room: MapRoomView) -> Dictionary:
 	slot["item_culture"] = str(item.get("culture", room.things_culture if room != null else ""))
 	slot["item_state"] = str(item.get("state", ""))

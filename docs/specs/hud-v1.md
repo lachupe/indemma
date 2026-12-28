@@ -29,7 +29,7 @@ New raster examples illustrate this revision: small group (archive: captures/hud
 
 ```text
 room prose / exits   own portrait + longer bars   group …    grid minimap
-ID / copy / details  maintained effects                       game time
+ID / copy / details  maintained effects                       game time (on the map)
 
                          world / opponent marker
 
@@ -156,6 +156,10 @@ Attach one compact marker above the currently fought visible figure: name, categ
 
 The HTML marker is schematic and fixed to a sample scene. Projection, occlusion, duplicate identities and fallback behavior are production work.
 
+### Top strip
+
+One strip at the top right edge, at window heights of 1080 and more no wider than the default minimap. Left to right, thin lines between the groups: music | capture, auto-examine | frames per second | ping and loss, link | report, settings. The toggles are icons whose state is seen in the icon and said in the tooltip. Each number field has one fixed width and is rewritten about once a second: average FPS with the frame time 99 of 100 frames stay under over the last 10 seconds, and ping with packet loss. Hovering a field explains its numbers with more data; a click keeps the same explanation open and updating (FEAT.781).
+
 ### Minimap and game time
 
 ![User’s minimap reference](../references/minimap-user-reference-2026-10-10.png)
@@ -164,7 +168,7 @@ Use the existing north-up tiled grid style shown in the supplied screenshot: mut
 
 Preserve existing pan/zoom/recenter, level display, group/discovery rules, room interactions and **M to enlarge/restore**. The enlarged map uses the same palette and state, with its independent existing zoom behavior. Palette changes invalidate both compact and large-map cached tiles.
 
-Place compact **MUME game time** within or immediately alongside the minimap footprint, with a day/night indicator where useful; avoid creating a new full-width HUD row. Reuse `src/runtime/session/world_clock.gd` and its MMapper/sun-event observations. Show exact-looking clock text only to the supported precision; indicate approximate time or unknown when the model lacks a reliable anchor. Do not display the computer’s local clock as game time, or issue periodic game commands to fetch it. More calendar/moon details can open through the clock affordance.
+Place compact **MUME game time** inside the minimap, in its lower right corner, with the day's phase and a drawn moon showing its phase (dimmer below the horizon, absent while unknown); with the minimap off or the large map open it stands under the top strip at the right edge (FEAT.781). Avoid creating a new full-width HUD row. Reuse `src/runtime/session/world_clock.gd` and its MMapper/sun-event observations. Show exact-looking clock text only to the supported precision; indicate approximate time or unknown when the model lacks a reliable anchor. Do not display the computer’s local clock as game time, or issue periodic game commands to fetch it. More calendar/moon details can open through the clock affordance.
 
 ## 7. Log, full transcript and prompt input
 

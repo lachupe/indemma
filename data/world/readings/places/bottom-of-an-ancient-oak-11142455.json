@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "bottom-of-an-ancient-oak-11142455",
  "space": "space:bottom-of-an-ancient-oak",
- "bundle_hash": "45b9e7f2dd80",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A lone, centuries-old oak stands on a flat, grassy patch amid the bushy plains near Lorien, with rose bushes, flowers and rotting stumps round its foot. A walker climbs straight up the trunk into its crown, where the sturdy branches form a natural platform and lookout over the surrounding land.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "On the grassy, flat area"
+   "quote": "On the grassy, flat area",
+   "text_hash": "51ccdce918f0"
   },
   {
    "key": "mume:4399727",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "The top of the high oak"
+   "quote": "The top of the high oak",
+   "text_hash": "0c91e397c3a6"
   }
  ],
  "ways": [

@@ -68,7 +68,7 @@ const BODY_LEAST: float = 30.0
 ## Between two verbs, and between two rows of them.
 const VERB_GAP: int = 4
 ## The most a row of verbs is wide: room for the three marks side by side.
-const VERB_WIDTH: float = 264.0
+const VERB_WIDTH: float = 296.0
 ## The colour of a verb that is off, and of the marks' row, which is dimmer than the verbs'.
 const OFF_COLOUR := Color(0.62, 0.68, 0.72, 0.4)
 const MARK_TOKEN: StringName = &"text_dim"
@@ -232,8 +232,21 @@ func figure_verbs(id: int) -> Array[Dictionary]:
 	if is_mount(mob):
 		first = first.duplicate()
 		first.append_array(SubjectVerbs.mount(room.exact_for(id), driving()))
+		if is_led_mount(id):
+			first.append(SubjectVerbs.abandon(driving()))
 	return SubjectVerbs.figure(mob, room.exact_for(id), offers, friends.mark_of(named),
 		friends.unmarked_verdict(room, ctx.session.group, id), driving(), first)
+
+func is_led_mount(id: int) -> bool:
+	var room: RoomChars = chars()
+	var group: GroupState = ctx.session.group
+	if room == null or group == null or room.is_own_mount(id):
+		return false
+	var own: Dictionary[int, int] = group.own_figures(room)
+	if not own.has(id):
+		return false
+	var item: Dictionary = group.following.entry(own[id])
+	return FollowersState.bound(item) and str(item.get("kind", "")) == FollowersState.MOUNT
 
 ## Whether the figure is a mount by the mob database (FEAT.58 decision 9): never a player, never by its name.
 func is_mount(mob: Dictionary) -> bool:
@@ -743,11 +756,17 @@ func lines() -> Array[Dictionary]:
 		# figure is and how it stands, not between them.
 		if not sentence.is_empty():
 			said.append({"text": sentence, "size": HudStyle.SMALL_SIZE, "colour": &"text_dim"})
+		var standing: String = standing_words(key)
+		if not standing.is_empty():
+			said.append({"text": standing, "size": HudStyle.SMALL_SIZE, "colour": MARK_TOKEN})
 		said.append_array(keeper_lines(key))
 		return said
 	var object: Dictionary = object_at(key)
 	var named: String = InfoBar.thing_name(object)
 	HoverCard.add(said, HoverCard.first_up(named), HudStyle.BODY_SIZE, &"title")
+	var note: String = ItemNotes.note_for_object(object)
+	if not note.is_empty():
+		HoverCard.add(said, note, HudStyle.SMALL_SIZE, &"accent")
 	var line: String = AnsiText.strip(str(object.get("line", ""))).strip_edges()
 	if line.trim_suffix(".") != named:
 		HoverCard.add(said, line, HudStyle.SMALL_SIZE, &"text_dim")
@@ -758,13 +777,27 @@ func lines() -> Array[Dictionary]:
 		HoverCard.add(said, HoverCard.first_up(GroundItems.state_words(object.get("state", {})).trim_prefix(" (").trim_suffix(")")),
 			HudStyle.SMALL_SIZE, &"text")
 		var looked: Dictionary = contents().looked_into(key)
-		if looked.has("items"):
+		if looked.get("complete") == false:
+			HoverCard.add(said, "Contents incomplete", HudStyle.SMALL_SIZE, &"warning")
+		elif looked.has("items"):
 			var holds: PackedStringArray = []
 			for item: Variant in looked["items"]:
 				holds.append(str((item as Dictionary).get("text", "")))
 			HoverCard.add(said, HoverCard.clipped("Holds: " + ", ".join(holds)) if not holds.is_empty() else "Seen empty",
 				HudStyle.SMALL_SIZE, &"text")
 	return said
+
+func standing_words(id: int) -> String:
+	var room: RoomChars = chars()
+	if room == null or friends == null or not room.occupants.has(id):
+		return ""
+	var found: Dictionary = friends.verdict_of(room, ctx.session.group, id)
+	var verdict: String = str(found.get("verdict", ""))
+	var marked: String = friends.mark_of(str(room.occupants[id].get("name", "")))
+	if verdict.is_empty():
+		return "Your mark: not a friend" if marked == FriendRules.FOE else ""
+	var why: String = "your mark" if found["reason"] == "marked" else str(found["reason"])
+	return "%s (%s): an attack by button or key takes a second press" % [FriendRules.WORDS[verdict], why]
 
 ## Writes the card's lines and verbs for the subject, when what they are made from has changed.
 func fill() -> void:

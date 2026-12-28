@@ -8,6 +8,9 @@ const FOUND_LAYER: String = "res://data/overlays/found.json"
 static func house_designs() -> Dictionary:
 	return TypedRead.dict_of(JsonFile.fixed("res://data/house_kit/standing.json"))
 
+static func plain_designs() -> Dictionary:
+	return TypedRead.dict_of(TypedRead.dict_of(JsonFile.fixed("res://data/model_doors.json")).get("models"))
+
 static func is_found(candidate: Dictionary) -> bool:
 	return candidate.get("found") is Dictionary
 const SCHEMA_V3: int = 3
@@ -16,7 +19,6 @@ const PANDORA_SEED_LAYER: String = "res://data/overlays/pandora_seed.json"
 const RELIEF_CLIMBS_LAYER: String = "res://data/overlays/relief_climbs.json"
 const RELIEF_SCALE_LAYER: String = "res://data/overlays/relief_scale.json"
 const GAME_OVERLAY: String = "res://data/world_overlay.json"
-const EDITS_DIR: String = "user://overlays"
 const READINGS_CLIMBS_LAYER: String = "res://data/overlays/readings_climbs.json"
 const READINGS_SIDES_LAYER: String = "res://data/overlays/readings_sides.json"
 const PROPS_FILE: String = "props.json.gz"
@@ -38,14 +40,14 @@ const GROUPS: Array[String] = ["terrain", "regions", "areas", "rooms", "spaces"]
 const ROOM_HALF: float = 8.0
 const PLACEMENT_KEYS: Array[String] = ["at", "facing", "scale"]
 const WAY_PLACEMENT_KEYS: Array[String] = ["at", "facing", "scale", "reach"]
-const PLACED_KEYS: Array[String] = ["prop", "at", "facing", "scale", "origin", "evidence", "n", "where"]
+const PLACED_KEYS: Array[String] = ["prop", "at", "facing", "scale", "origin", "evidence", "n", "where", "amount"]
 const ORIGINS: Array[String] = ["words", "reading", "hand", "seeded", "flag"]
 const DOOR_LOOK_INLAY: String = "inlay"
 const DOOR_LOOK_ROCKDOOR: String = "rockdoor"
 const INLAID_LOOKS: Array[String] = [DOOR_LOOK_INLAY, DOOR_LOOK_ROCKDOOR]
 const DOOR_LOOKS: Array[String] = ["growth", "rock", "ground", "fence", "wall", "stone", DOOR_LOOK_INLAY, DOOR_LOOK_ROCKDOOR]
 const DOOR_SIZE_RANGE := Vector2(0.25, 2.0)
-const KEYED_FIELDS: Array[String] = ["boundaries", "door_leaves", "door_looks", "door_sizes", "doorway_kits", "one_sided_doors", "side_kinds", "place", "fingerprints", "portals"]
+const KEYED_FIELDS: Array[String] = ["boundaries", "door_leaves", "door_looks", "door_sizes", "doorway_kits", "wall_kits_by_side", "one_sided_doors", "side_kinds", "place", "fingerprints", "portals"]
 const ITEM_KINDS: Array[String] = ["baked", "reading", "list", "hand", "seed", "exit", "spot", "slot"]
 
 const WATER_DRY: Array[String] = ["land", "bed", "water"]
@@ -59,6 +61,8 @@ const FIELDS: Dictionary = {
 	"region": "name",
 	"biome": "name",
 	"masonry": "masonry",
+	"wall_kit": "name",
+	"wall_kits_by_side": "wall_kits_by_side",
 	"dressed": "flag",
 	"culture": "culture",
 	"ground_color": "color",
@@ -121,6 +125,7 @@ const FIELDS: Dictionary = {
 	"mist": "mist",
 	"lamp": "lamp",
 	"waterfront": "waterfront",
+	"stands_on": "stands_on",
 	"particles": "reading_kind",
 	"ground_cover": "reading_kind",
 	"materials": "materials",
@@ -128,15 +133,17 @@ const FIELDS: Dictionary = {
 	"up_a_tree": "flag",
 	"way_models": "way_models",
 	"built_floor": "built_floor",
-	"house_model": "house_model", "house_inside": "flag",
+	"house_model": "house_model", "by": "text", "house_group": "text", "house_inside": "flag",
 	"house_in_place": "house_in_place",
 	"ceiling_rise": "rise",
 	"ceiling_hall": "text",
 	"ceiling_unseen": "flag",
 	"dome": "flag",
 	"roof_state": "roof_state",
+	"daylight": "flag",
+	"house_words": "house_words",
 	"envelope": "envelope",
-	"path_course": "path_course", "trodden": "trodden",
+	"path_course": "path_course", "trodden": "trodden", "way_stands": "way_stands",
 }
 
 const MASONRY: Array[String] = ["natural", "worked", "hewn"]
@@ -148,8 +155,9 @@ const MATERIAL_TONES: Array[String] = ["pale", "dark", "grey", "red", "warm", "g
 const MATERIAL_CULTURES: Array[String] = ["dwarven", "numenorean", "elven", "silvan", "mannish", "dunlending", "hobbit",
 	"orcish", "trollish"]
 const MATERIAL_STATES: Array[String] = ["ruined", "forgotten", "abandoned", "neglected", "worn", "defiled"]
-const MATERIAL_BASES: Array[String] = ["stated", "implied", "lore", "desc", "building", "region", "road"]
+const MATERIAL_BASES: Array[String] = ["stated", "implied", "lore", "desc", "building", "region", "road", "named"]
 const MATERIAL_ROOFS: Array[String] = ["timber", "stone", "hide"]
+const MATERIAL_ROOF_STONES: Array[String] = ["slate", "dark_slate"]
 const ENVIRONMENTS: Array[String] = ["interior", "outdoor"]
 const SKY_NAMES: Array[String] = ["open", "roofed", "underground"]
 const ROAD_STYLES: Array[String] = ["trail", "dirt", "gravel", "paved"]
@@ -158,11 +166,11 @@ const BOUNDARY_SIDES: Array[String] = ["west", "north", "east", "south"]
 const PATH_COURSES: Array[String] = ["straight"]
 const BOUNDARY_KINDS: Array[String] = ["stone", "rock", "hedge", "none"]
 const TOWN_EDGE_KINDS: Array[String] = ["stone", "rock", "hedge", "none", "fence", "low_wall", "town_wall"]
-const ELVEN_ROOFS: Array[String] = ["white_tile"]
-const ROOF_STATES: Array[String] = ["whole", "holed", "half", "gone"]
+const ELVEN_ROOFS: Array[String] = ["white_tile", "weathered_shingle"]
+const ROOF_STATES: Array[String] = ["whole", "holed", "half", "gone", "unknown"]
 const SIDE_KINDS: Array[String] = ["sea_edge", "open_water", "cliff", "crag", "scree", "ruin_wall", "thorns", "wood_edge", "brush", "fence",
 	"bank", "hedge", "parapet", "low_wall", "earth_wall", "palisade", "town_wall", "railing"]
-const RAIL_MAKES: Array[String] = ["rivendell_rail", "havens_rail", "orc_rail"]
+const RAIL_MAKES: Array[String] = ["rivendell_rail", "havens_rail", "havens_barricade", "rivendell_wood_rail", "rivendell_dark_rail", "lorien_rail", "lorien_screen", "orc_rail"]
 const SIDE_HEIGHTS: Array[String] = ["low", "high"]
 const SIDE_ALONG: Array[String] = ["west half", "east half", "north half", "south half", "west end", "east end",
 	"north end", "south end"]
@@ -177,7 +185,7 @@ static func empty() -> Dictionary:
 const SPACE_FIELDS: Dictionary = {
 	"name": "name", "family": "family", "rooms": "keys", "add": "keys", "remove": "keys", "house_join": "keys", "rule": "rule", "seed": "key",
 	"front": "way", "into": "key", "portals": "portals", "display": "display", "icon": "icon", "scale": "space_scale",
-	"origin": "space_origin", "evidence": "text", "state": "state", "note": "text", "ground": "terrain",
+	"origin": "space_origin", "evidence": "text", "state": "state", "note": "text", "by": "text", "ground": "terrain",
 	"floor": "floor", "heights": "heights", "layout": "layout", "kind": "space_kind", "taken_by": "space_ids",
 	"model": "model", "below": "below",
 	"model_height": "model_height",
@@ -189,6 +197,7 @@ const SPACE_FIELDS: Dictionary = {
 	"model_ruins": "space_flag", "house_model": "space_flag", "house_under": "space_flag", "house_apart": "space_flag", "one_roof": "space_flag",
 	"town_gate": "town_gate",
 	"earthworks": "earthworks",
+	"hillside": "hillside",
 	"ring_course": "ring_course",
 	"wood_round": "wood_round",
 	"frame": "frame", "parent": "space_parent",
@@ -209,6 +218,9 @@ const RING_COURSE_KINDS: Array[String] = ["stone", "palisade", "open"]
 const RING_EPS: float = 0.000001
 const RING_COURSE_KEYS: Array[String] = ["parts", "towers", "open"]
 const RING_COURSE_FIELDS: Array[String] = ["kind", "points", "reason", "rise", "assembly", "beyond"]
+const HILLSIDE_FIELDS: Array[String] = ["storey", "area", "lines", "rooms", "ramps", "over", "groves", "evidence"]
+const HILLSIDE_HIGHEST: float = 10.0 * Grid.LEVEL_HEIGHT
+const RIDGE_HIGHEST: float = 40.0 * Grid.LEVEL_HEIGHT
 const TOWN_HEDGE_SIZES: Dictionary[String, Vector2] = {
 	"height": Vector2(1.0, 9.0),
 	"width": Vector2(0.5, 9.0),
@@ -227,7 +239,7 @@ const ENVELOPE_STRENGTH_MOST: float = 2.0
 const ENVELOPE_SIDE_EDGES: Array[String] = ["wall", "rim", "drop", "open"]
 const ENVELOPE_RECESSES_MOST: int = 6
 const ENVELOPE_DOORS: Array[String] = ["boulder"]
-const LAMP_KINDS: Array[String] = ["torch", "fire", "campfire", "lamp", "fungus", "lava", "glow", "wall_torches"]
+const LAMP_KINDS: Array[String] = ["torch", "fire", "campfire", "lamp", "fungus", "lava", "glow", "wall_torches", "great_fire"]
 const LAMP_FROM: Array[String] = ["north", "east", "south", "west", "northeast", "northwest", "southeast", "southwest",
 	"above", "below"]
 const SPACE_KINDS: Array[String] = ["dark tower", "tower", "gate", "keep", "temple", "barrow", "mine", "cave", "inn", "hut",
@@ -242,12 +254,6 @@ const SPACE_WALLS: Array[String] = ["dungeon"]
 const SPACE_STATES: Array[String] = [SpaceIds.REJECTED, SpaceSchema.ACCEPTED]
 const AUTO: String = "auto"
 const AUTO_FIELDS: Array[String] = ["display", "icon", "scale"]
-
-static func model_choices() -> Array:
-	var choices: Array = [["auto", "Auto", ""]]
-	for icon: String in MapLayout.ICONS:
-		choices.append([icon, icon.replace("_", " ").capitalize(), icon])
-	return choices
 
 static func without_auto(entry: Dictionary) -> Dictionary:
 	var result: Dictionary = entry
@@ -451,6 +457,8 @@ static func valid_space_value(kind: String, value: Variant) -> bool:
 			return value is Array and (value as Array).size() == 2 and finite_number(value[0]) and finite_number(value[1])
 		"earthworks":
 			return valid_earthworks(value)
+		"hillside":
+			return valid_hillside(value)
 		"ring_course":
 			return valid_ring_courses(value)
 		"wood_round":
@@ -483,8 +491,18 @@ static func per_side(value: Variant, ok: Callable) -> bool:
 	return value is Dictionary and (value as Dictionary).keys().all(func(side: Variant) -> bool: return side is String \
 			and side in BOUNDARY_SIDES and ok.call(value[side]))
 
+static func valid_way_stand(said: Variant) -> bool:
+	if not said is Dictionary or not (said as Dictionary).get("stands") is String:
+		return false
+	var row: Dictionary = said
+	if str(row["stands"]).is_empty():
+		return row.size() == 1
+	return row.size() == 3 and row.get("quote") is String and not str(row["quote"]).is_empty() and row.get("opening") is bool
+
 static func valid_value(kind: String, value: Variant) -> bool:
 	match kind:
+		"way_stands":
+			return value is Dictionary and (value as Dictionary).keys().all(func(side: Variant) -> bool: return side in BOUNDARY_SIDES and valid_way_stand(value[side]))
 		"color":
 			return value is String and Color.html_is_valid(value)
 		"environment":
@@ -548,6 +566,8 @@ static func valid_value(kind: String, value: Variant) -> bool:
 					return false
 			return true
 		"flag": return value is bool
+		"house_words":
+			return valid_house_words(value)
 		"filler":
 			return valid_filler(value)
 		"land":
@@ -605,7 +625,7 @@ static func valid_value(kind: String, value: Variant) -> bool:
 		"door_sizes":
 			return per_side(value, func(scale: Variant) -> bool: return finite_number(scale) \
 					and float(scale) >= DOOR_SIZE_RANGE.x and float(scale) <= DOOR_SIZE_RANGE.y)
-		"door_leaves", "one_sided_doors", "doorway_kits":
+		"door_leaves", "one_sided_doors", "doorway_kits", "wall_kits_by_side":
 			return per_side(value, func(word: Variant) -> bool: return word is String and not (word as String).strip_edges().is_empty())
 		"side_kinds":
 			if not value is Dictionary:
@@ -615,7 +635,7 @@ static func valid_value(kind: String, value: Variant) -> bool:
 				if not side is String or not side in BOUNDARY_SIDES or not entry is Dictionary or not entry.get("kind") is String or not entry.get("kind") in SIDE_KINDS:
 					return false
 				for part: Variant in entry:
-					if not part in ["kind", "height", "evidence", "along", "gate", "cliff", "seen", "make"]:
+					if not part in ["kind", "height", "evidence", "along", "gate", "cliff", "seen", "make", "end_gaps"]:
 						return false
 				if entry.has("height") and not finite_number(entry["height"]) and not (entry["height"] is String and entry["height"] in SIDE_HEIGHTS):
 					return false
@@ -629,6 +649,16 @@ static func valid_value(kind: String, value: Variant) -> bool:
 					return false
 				if entry.has("make") != (entry.get("kind") == "railing") or (entry.has("make") and not (entry["make"] is String and entry["make"] in RAIL_MAKES)):
 					return false
+				if entry.has("end_gaps"):
+					var gaps: Variant = entry["end_gaps"]
+					if entry.get("kind") != "railing" or not gaps is Dictionary or (gaps as Dictionary).is_empty():
+						return false
+					for rail_end: Variant in gaps:
+						if not rail_end is String or not rail_end in BOUNDARY_SIDES or ((side in ["north", "south"]) == (rail_end in ["north", "south"])):
+							return false
+						var width: Variant = gaps[rail_end]
+						if not finite_number(width) or TypedRead.num_of(width) <= 0.0:
+							return false
 				if not entry.get("evidence", "") is String:
 					return false
 			return true
@@ -639,6 +669,8 @@ static func valid_value(kind: String, value: Variant) -> bool:
 			var path := str(value)
 			if path.begins_with("res://src/runtime/houses/") and path.ends_with(".tscn"):
 				return house_designs().has(path) and ResourceLoader.exists(path, "PackedScene")
+			if path.begins_with("res://data/house_kit/plain/") or path.begins_with("res://data/house_kit/hobbit/"):
+				return path.ends_with(".json") and plain_designs().has(path) and FileAccess.file_exists(path)
 			return path.ends_with(".glb") and ResourceLoader.exists(path)
 		"house_in_place":
 			return value is Dictionary and str((value as Dictionary).get("icon", "")) in IN_PLACE_ICONS \
@@ -702,6 +734,13 @@ static func valid_value(kind: String, value: Variant) -> bool:
 				if not part in ["kind", "deck", "water_sides", "ruined", "evidence", "hull"]:
 					return false
 			return value.get("evidence", "") is String
+		"stands_on":
+			if not value is Dictionary or not value.get("on") in ["building", "tree", "ship"]:
+				return false
+			for part: Variant in value:
+				if not part in ["on", "evidence"]:
+					return false
+			return value.get("evidence", "") is String
 		"reading_kind":
 			if not value is Dictionary or not value.get("kind") is String or (value["kind"] as String).is_empty():
 				return false
@@ -743,7 +782,18 @@ static func valid_value(kind: String, value: Variant) -> bool:
 					return false
 			if value.has("behind") and value["behind"] != "opening":
 				return false
+			if value.has("drop") and value.has("hole"):
+				return false
+			var height := "drop" if value.has("drop") else "hole"
+			if value.has(height) and (value.get("partner", "across") != "wall" or not finite_number(value[height])
+					or TypedRead.num(value, height) < 1.0 or TypedRead.num(value, height) > Grid.SIZE):
+				return false
+			if value.has("basin") and (not value.has("drop") or value.has("behind") or not finite_number(value["basin"])
+					or TypedRead.num(value, "basin") < 1.0 or TypedRead.num(value, "basin") > Grid.SIZE):
+				return false
 			for part: Variant in value:
+				if part in [height, "basin"]:
+					continue
 				if part in ["width", "along"]:
 					if not finite_number(value[part]) or (part == "width" and (float(value[part]) <= 0.0 or float(value[part]) > Grid.SIZE)) \
 							or (part == "along" and absf(float(value[part])) > 0.5):
@@ -758,9 +808,11 @@ static func valid_value(kind: String, value: Variant) -> bool:
 			if not value is Dictionary or not str((value as Dictionary).get("kind", "")) in LAMP_KINDS:
 				return false
 			for part: Variant in value:
-				if not part in ["kind", "from", "dark", "origin", "evidence"] \
+				if not part in ["kind", "from", "dark", "night", "tint", "origin", "evidence"] \
 						or (part == "from" and not str(value[part]) in LAMP_FROM) \
-						or (part == "dark" and not value[part] is bool) \
+						or (part == "tint" and not (value[part] is String and str(value[part]).length() == 7 and str(value[part]).begins_with("#") \
+							and Color.html_is_valid(value[part]))) \
+						or (part in ["dark", "night"] and not value[part] is bool) \
 						or (part in ["origin", "evidence"] and not value[part] is String):
 					return false
 			return true
@@ -859,7 +911,8 @@ static func valid_materials(value: Variant) -> bool:
 	if not value is Dictionary:
 		return false
 	var lists: Dictionary = {"walls": MATERIAL_WALLS, "floor": MATERIAL_FLOORS, "family": MASONRY, "tone": MATERIAL_TONES,
-		"culture": MATERIAL_CULTURES, "state": MATERIAL_STATES, "roof": MATERIAL_ROOFS, "floor_look": ["grand", "common", "ruby", "homes", "shrine", "market", "temple", "temple_panels"]}
+		"culture": MATERIAL_CULTURES, "state": MATERIAL_STATES, "roof": MATERIAL_ROOFS, "roof_stone": MATERIAL_ROOF_STONES,
+		"floor_look": ["grand", "common", "ruby", "homes", "shrine", "market", "temple", "temple_panels"]}
 	for part: Variant in value:
 		if lists.has(part):
 			if not value[part] in lists[part]:
@@ -1010,6 +1063,23 @@ static func valid_land(value: Variant) -> bool:
 				return false
 	return true
 
+static func valid_house_words(value: Variant) -> bool:
+	const SAID: Dictionary = {"walls": ["timber", "dressed_stone", "brick"], "roof": ["half", "holed"]}
+	if not value is Dictionary or str((value as Dictionary).get("from", "")).strip_edges().is_empty():
+		return false
+	var row: Dictionary = value
+	for key: Variant in row:
+		if key != "from" and not str(key).trim_suffix("_quote") in SAID:
+			return false
+	var parts: int = 0
+	for part: String in SAID:
+		if not row.has(part) and not row.has(part + "_quote"):
+			continue
+		if not row.get(part, "") in SAID[part] or str(row.get(part + "_quote", "")).strip_edges().is_empty():
+			return false
+		parts += 1
+	return parts > 0
+
 static func valid_filler(value: Variant) -> bool:
 	if not value is Dictionary:
 		return false
@@ -1057,6 +1127,8 @@ static func valid_prop(entry: Variant) -> bool:
 		return false
 	if placed.has("where") and not placed["where"] is String:
 		return false
+	if placed.has("amount") and not placed["amount"] in AMOUNT_WORDS:
+		return false
 	return valid_placement(placed, PLACED_KEYS)
 
 static func hand_error(value: Variant) -> String:
@@ -1077,6 +1149,7 @@ const EXACT_HAND_COMMON: Array[String] = ["prop", "pieces", "anchor", "facing", 
 const EXACT_HAND_ANCHORS: Dictionary = {"wall": ["side", "along", "off", "up"], "floor": ["at"], "ceiling": ["at", "drop"]}
 const EXACT_HAND_SIDES: Array[String] = ["north", "east", "south", "west"]
 const EXACT_HAND_TALLEST: float = 40.0
+const EXACT_HAND_STATES: Array[String] = ["whole", "worn", "ruined", "broken", "out", "empty"]
 const IN_PLACE_ICONS: Array[String] = ["house", "hut", "tower", "chapel"]
 
 static func exact_hand_error(line: Dictionary) -> String:
@@ -1092,8 +1165,10 @@ static func exact_hand_error(line: Dictionary) -> String:
 		if not line.has(key):
 			return "missing `%s`" % key
 	for key: Variant in line:
-		if not str(key) in wanted:
+		if not str(key) in wanted and str(key) != "state":
 			return "`%s` is not a field of a %s line" % [key, anchor]
+	if line.has("state") and not line["state"] in EXACT_HAND_STATES:
+		return "`state` is one of %s" % [EXACT_HAND_STATES]
 	if not line["prop"] is String or not PropNames.has_kind(PropNames.kind_of(line["prop"])):
 		return "`prop` names no known kind"
 	var pieces: Variant = line["pieces"]
@@ -1119,8 +1194,8 @@ static func exact_hand_error(line: Dictionary) -> String:
 				return "`along` is 0..1"
 			if not finite_number(line["off"]) or float(line["off"]) < 0.0 or float(line["off"]) > ROOM_HALF * 2.0:
 				return "`off` is metres into the room, 0..%.0f" % (ROOM_HALF * 2.0)
-			if not finite_number(line["up"]) or float(line["up"]) < 0.0 or float(line["up"]) > EXACT_HAND_TALLEST:
-				return "`up` is metres over the floor"
+			if not finite_number(line["up"]) or float(line["up"]) < -float(line["height"]) or float(line["up"]) > EXACT_HAND_TALLEST:
+				return "`up` is metres over the floor, or under it by the item's height at the most"
 		_:
 			var at: Variant = line["at"]
 			if not at is Array or (at as Array).size() != 2:
@@ -1133,8 +1208,8 @@ static func exact_hand_error(line: Dictionary) -> String:
 	return ""
 
 const BAKED_KEYS: Array[String] = ["prop", "origin", "evidence", "n", "where", "builder", "source", "rule", "material", "make",
-	"size", "state", "also", "amount", "on"]
-const BAKED_AMOUNTS: Array[String] = ["one", "few", "many", "covers", "littered"]
+	"size", "state", "also", "amount", "on", "faded", "few"]
+const AMOUNT_WORDS: Array[String] = ["one", "few", "many", "covers", "littered"]
 
 static func valid_baked(entry: Variant) -> bool:
 	if not entry is Dictionary:
@@ -1147,9 +1222,11 @@ static func valid_baked(entry: Variant) -> bool:
 			return false
 	if baked.has("origin") and not baked["origin"] in ORIGINS:
 		return false
-	if baked.has("amount") and not str(baked["amount"]) in BAKED_AMOUNTS:
+	if baked.has("amount") and not str(baked["amount"]) in AMOUNT_WORDS:
 		return false
 	if baked.has("on") and (not baked["on"] is String or not PropNames.has_kind(PropNames.kind_of(str(baked["on"])))):
+		return false
+	if ["faded", "few"].any(func(key: String) -> bool: return baked.has(key) and not baked[key] is bool):
 		return false
 	return not baked.has("n") or (finite_number(baked["n"]) and float(baked["n"]) >= 1.0 and float(baked["n"]) <= 99.0)
 
@@ -1171,17 +1248,10 @@ static func valid_placement(placed: Dictionary, allowed: Array[String]) -> bool:
 			return false
 	return true
 
-static func item_list(item: String) -> String:
-	return item.get_slice(":", 0)
-
 static func item_name(item: String) -> String:
 	var rest: String = item.substr(item.find(":") + 1)
 	var mark: int = rest.rfind("#")
 	return rest.substr(0, mark) if mark >= 0 else rest
-
-static func item_ordinal(item: String) -> int:
-	var mark: int = item.rfind("#")
-	return int(item.substr(mark + 1)) if mark >= 0 else 0
 
 static func valid_item_id(item: String) -> bool:
 	var kind: String = item.get_slice(":", 0)
@@ -1250,6 +1320,66 @@ static func valid_earthworks(value: Variant) -> bool:
 		for key: Variant in works["spans"]:
 			if not valid_room_key(key):
 				return false
+	return true
+
+static func valid_hillside(value: Variant) -> bool:
+	if not value is Dictionary:
+		return false
+	var hill: Dictionary = value
+	for key: Variant in hill:
+		if not str(key) in HILLSIDE_FIELDS:
+			return false
+	if not finite_number(hill.get("storey")) or not is_equal_approx(float(hill["storey"]), roundf(float(hill["storey"]))):
+		return false
+	if not hill.get("evidence") is String or str(hill["evidence"]).strip_edges().is_empty():
+		return false
+	if not hill.get("area") is Array or (hill["area"] as Array).size() != 4 or not (hill["area"] as Array).all(finite_number):
+		return false
+	var area: Array = hill["area"]
+	if float(area[0]) >= float(area[2]) or float(area[1]) >= float(area[3]):
+		return false
+	if not hill.get("lines") is Array or (hill["lines"] as Array).is_empty() or not (hill["lines"] as Array).all(valid_hill_line):
+		return false
+	var lines: Array = hill["lines"]
+	for next: int in range(1, lines.size()):
+		if float(lines[next - 1]["x"]) >= float(lines[next]["x"]):
+			return false
+	var groves: Variant = hill.get("groves", [])
+	return groves is Array and (groves as Array).all(valid_grove) and valid_hill_rooms(hill)
+
+static func valid_grove(value: Variant) -> bool:
+	if not value is Array:
+		return false
+	var row: Array = value
+	return row.size() == 5 and row.slice(0, 4).all(finite_number) and minf(float(row[2]), float(row[3])) > 0.0 and row[4] in ["pine", "oak", "beech"]
+
+static func valid_hill_rooms(hill: Dictionary) -> bool:
+	if not hill.get("ramps", {}) is Dictionary or not hill.get("rooms") is Array or not hill.get("over", []) is Array:
+		return false
+	var ramps: Dictionary = hill.get("ramps", {})
+	if (hill["rooms"] as Array).is_empty() or not ramps.values().all(valid_hill_profile):
+		return false
+	var seen: Dictionary[String, bool] = {}
+	for key: Variant in (hill["rooms"] as Array) + ramps.keys() + (hill.get("over", []) as Array):
+		if not valid_room_key(key) or seen.has(str(key)):
+			return false
+		seen[str(key)] = true
+	return true
+
+static func valid_hill_line(value: Variant) -> bool:
+	return value is Dictionary and (value as Dictionary).size() == 2 and finite_number((value as Dictionary).get("x")) \
+			and valid_hill_profile((value as Dictionary).get("points"), RIDGE_HIGHEST)
+
+static func valid_hill_profile(value: Variant, highest: float = HILLSIDE_HIGHEST) -> bool:
+	if not value is Array or (value as Array).size() < 2:
+		return false
+	var before: float = -INF
+	for point: Variant in value:
+		if not point is Array or (point as Array).size() != 2 or not finite_number(point[0]) or not finite_number(point[1]):
+			return false
+		if float(point[0]) <= before or absf(float(point[1])) > highest:
+			return false
+		before = float(point[0])
 	return true
 
 static func valid_town_hedge(value: Variant) -> bool:

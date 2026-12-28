@@ -14,7 +14,7 @@ const TOLD: Dictionary[String, Array] = {
 	"fight.flee.failed": ["", "#e0876a"], "fight.engaged": ["", "#e0876a"], "fight.death.you": ["", "#e0876a"],
 	"fight.death.other": ["", "#e0876a"], "fight.death.cry": ["", "#e0876a"], "fight.line": ["combat", ""],
 	"group.list": ["group", ""], "group.joined": ["group", ""], "group.left": ["group", ""], "group.changed": ["group", ""],
-	"creature.seen": ["", ""], "creature.updated": ["", ""], "creature.saved": ["", ""], "creature.examined": ["", ""], "creature.model": ["", ""],
+	"creature.seen": ["system", ""], "creature.updated": ["system", ""], "creature.saved": ["system", ""], "creature.examined": ["system", ""], "creature.model": ["", ""],
 	"scout.done": ["", "#7f956a"], "scout.left": ["", "#7f956a"], "moment.achievement.record": ["info", "#c4a000"],
 	"moment.secret.record": ["info", "#a8bc92"], "link.connecting": ["", ""], "link.connected": ["", ""], "link.lost": ["", "#ef2929"],
 	"map.unplaced": ["", "#c4a000"], "link.old": ["", "#c4a000"], "link.away": ["", "#888a85"],
@@ -247,7 +247,7 @@ func told_by_id() -> void:
 		var words: String = "News of " + id if place.is_empty() else "\u001b[33mNews\u001b[0m of " + id
 		if place.is_empty():
 			before.write_notice(words, colour)
-		else:
+		elif place != "system":
 			before.write_to(place, words, colour)
 		hud.reaction_places.tell(words, id)
 		for tab: String in ["main", "info", "combat", "group", "comms", "log"]:
@@ -330,14 +330,15 @@ func notices() -> void:
 	shown.tell("armour", MessagePlaces.LOST)
 	shown.tell("bless", MessagePlaces.GOT)
 	shown.tell("hunger", MessagePlaces.GOT)
-	check(elsewhere == ["toast"] and shown.lines.size() == 1 and rung.is_empty(), "armour lost beside the frame, bless in the fading lines: %s" % [elsewhere])
+	check(elsewhere == ["toast"] and shown.lines.size() == 1 and rung == ["spell.lost.armour"], "armour lost sounds beside the frame, bless is silent in the fading lines: %s %s" % [elsewhere, rung])
 	shown.tell("death", MessagePlaces.GOT)
-	check(rung == ["ui.alert"] and shown.lines.size() == 2, "a death sounds: %s" % [rung])
+	check(rung == ["spell.lost.armour", "ui.alert"] and shown.lines.size() == 2, "a death sounds: %s" % [rung])
 	typed(made, "#reaction effect.spell.lost off")
 	typed(made, "#reaction moment.death off")
+	shown.tell("armour", MessagePlaces.LOST)
 	shown.tell("bless", MessagePlaces.LOST)
 	shown.tell("death", MessagePlaces.GOT)
-	check(rung == ["ui.alert"] and shown.lines.size() == 2, "switched off neither shows nor sounds")
+	check(elsewhere == ["toast"] and rung == ["spell.lost.armour", "ui.alert"] and shown.lines.size() == 2, "switched off neither shows nor sounds")
 	typed(made, "#reaction effect.spell.got.bless zone=banner")
 	shown.tell("bless", MessagePlaces.GOT)
 	check(elsewhere == ["toast", "banner"], "one spell by its name: %s" % [elsewhere])

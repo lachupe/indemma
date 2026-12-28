@@ -32,8 +32,9 @@ func shipped_checks() -> void:
 	check(FightSounds.blow_event(FightSounds.HIT, "glows") == FightSounds.HIT,
 		"a verb of no class is the plain blow")
 	var kick: String = sounds.heard_on(FightSounds.blow_event(FightSounds.HIT, "kicks"))
-	check(kick != sounds.heard_on(FightSounds.blow_event(FightSounds.HIT, "bites")) and kick == sounds.heard_on(FightSounds.blow_event(FightSounds.HIT, "pounds")),
-		"a kick lands as a blunt thud, not as a bite")
+	check(kick != sounds.heard_on(FightSounds.blow_event(FightSounds.HIT, "bites")) and kick != sounds.heard_on(FightSounds.blow_event(FightSounds.HIT, "pounds")),
+		"a kick lands as its own thud, neither a bite nor a pound")
+	check(kick == "fight.kick" and not sounds.playable(kick).is_empty(), "a kick has a sound with a file: %s" % kick)
 	check(sounds.heard_on(FightSounds.blow_event(FightSounds.SWING, "shoots")) == sounds.heard_on(FightSounds.SWING + ".missile"),
 		"a missile's swing keeps the bow's release")
 

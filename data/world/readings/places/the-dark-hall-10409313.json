@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "the-dark-hall-10409313",
  "space": "space:the-dark-hall",
- "bundle_hash": "5e09062cd586",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A small, newly built dark chapel hidden in the Broken Hills: a hidden door in the hillside leads to its unlovely front, then a corridor of three snuffed-torch halls with a library, a hidden priests' room behind a shelf, and the Praying Room with its sacrificial altar. A second way in drops from the foot of a cliff by a small waterfall through hidden vegetation into a dirty snake cavern and a low ancient tunnel, which ends at a door leading up into the Praying Room.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "a2482f2312ae"
   },
   {
    "key": "mume:2388454",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "1f899a66f112"
   },
   {
    "key": "mume:3951306",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "9cb410823019"
   },
   {
    "key": "mume:11580775",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "c8bdd65e1002"
   },
   {
    "key": "mume:1201701",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 0,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "72f8b222ead8"
   },
   {
    "key": "mume:7677064",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": 0,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "e656f6ae88a8"
   },
   {
    "key": "mume:10992644",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": 0,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "cf7365f12c42"
   },
   {
    "key": "mume:8024356",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "You are in a very small cavern"
+   "quote": "You are in a very small cavern",
+   "text_hash": "7d475f59abbd"
   },
   {
    "key": "mume:10176738",
@@ -87,7 +94,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "You are in small dark tunnel."
+   "quote": "You are in small dark tunnel.",
+   "text_hash": "9251318384a7"
   },
   {
    "key": "mume:15202848",
@@ -96,7 +104,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "You are in a small dark tunnel."
+   "quote": "You are in a small dark tunnel.",
+   "text_hash": "c4177b11cb78"
   }
  ],
  "ways": [

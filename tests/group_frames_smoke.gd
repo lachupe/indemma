@@ -62,8 +62,67 @@ static func all_of(list: Array[StringName], tier: StringName) -> bool:
 			return false
 	return not list.is_empty()
 
+func six_fit_the_least_window(hud: Hud, group: GroupState) -> void:
+	root.size = Vector2i(1280, 720)
+	hud.layout(Vector2(1280, 720))
+	group.receive("Group.Set", members(6))
+	var column: GroupFrames = hud.group
+	var screen := Rect2(0.0, 0.0, 1280.0, 720.0)
+	var taken: Array[Rect2] = [hud.frame.get_global_rect(), hud.map_corner]
+	var clear: bool = column.shown.size() == 6 and column.left_out == 0
+	for id: int in column.shown:
+		var card: Rect2 = column.item_of(id).get_global_rect()
+		clear = clear and screen.encloses(card)
+		for other: Rect2 in taken:
+			clear = clear and not other.intersects(card)
+		taken.append(card)
+	check(clear, "six members' cards fit at 1280x720, clear of the player's frame, the minimap and each other: %d left out, %s" % [column.left_out, taken])
+	root.size = Vector2i(1920, 1080)
+
+func partial_pool_updates(group: GroupState, card: GroupFrames.CoreCard) -> void:
+	group.receive(Protocol.GROUP_UPDATE, {"id": 10, "mp": 100, "mp-string": "unwearied"})
+	group.receive(Protocol.GROUP_UPDATE, {"id": 10, "mapid": 101})
+	check(card.moves.estimated and card.moves.figures.is_empty() and "last moves report" in KeyHints.hint_of(card), "walking ages even a full count and labels the last report")
+	group.receive(Protocol.GROUP_UPDATE, {"id": 10, "hp-string": "bad", "mp-string": "tired", "mana-string": "cold"})
+	check(card.moves.estimated and card.moves.target < 0.5 and card.moves.word == "Tired" and card.moves.figures.is_empty(), "a tired report supersedes the last full count")
+	check(card.hp.estimated and card.hp.target < 0.2 and card.hp.danger and card.mana.estimated and card.mana.target < 0.3, "new health and mana words replace older figures")
+	group.receive(Protocol.GROUP_UPDATE, {"id": 10, "hp": 90, "mp": 70, "mana": 40, "mapid": 100})
+	check(card.hp.figures == "90/100" and not card.hp.danger and card.hp.word == "Fine" and card.mana.figures == "40/80" and card.mana.word == "Hot", "new counts replace old words")
+	check(card.moves.figures == "70/100" and not card.moves.estimated and near(card.moves.target, 0.7) and card.moves.word == "Steadfast", "counts sent with movement stay exact")
+	group.receive(Protocol.GROUP_UPDATE, {"id": 10, "mapid": 101})
+	check(card.moves.estimated and card.moves.word == "Steadfast" and near(card.moves.target, 0.85), "the estimate comes from the condition, not the old exact quantity")
+	group.receive(Protocol.GROUP_UPDATE, {"id": 10, "mp": 70, "mapid": 100})
+	check(not card.moves.estimated and card.moves.figures == "70/100" and KeyHints.hint_of(card) == "Frodo · fine", "the same count again clears the stale flag and hint")
+
+func button_changes_row() -> void:
+	var hud := Hud.new()
+	root.add_child(hud)
+	var group := GroupState.new()
+	root.add_child(group)
+	await settle()
+	hud.layout(Vector2(1920, 1080))
+	var column: GroupFrames = hud.group
+	column.watch(group)
+	await settle()
+	check(column.view.across() and column.button_in_top_row(), "with no group across the top the Group button stands in the top row")
+	var moves: Array[int] = [0]
+	column.block_moved.connect(func() -> void: moves[0] += 1)
+	group.receive("Group.Set", [{"id": 30, "name": "a brown horse", "type": "npc", "hp": 100, "hp-string": "fine"}])
+	check(column.shown.is_empty() and column.follower_shown == [30] and moves[0] == 1 and not column.button_in_top_row(),
+		"a first follower brings the button down once and asks for a new layout: %d" % moves[0])
+	await settle()
+	check(moves[0] == 1 and hud.window_top() >= column.group_button.get_global_rect().end.y,
+		"that layout moves it no further, and windows start below it")
+	group.clear()
+	await settle()
+	check(moves[0] == 2 and column.button_in_top_row(), "without the follower it goes back up: %d" % moves[0])
+	hud.queue_free()
+	group.queue_free()
+	await settle()
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
+	await button_changes_row()
 	var hud := Hud.new()
 	root.add_child(hud)
 	var group := GroupState.new()
@@ -86,6 +145,12 @@ func run() -> void:
 
 	column.watch(group)
 	check(column.view.across() and column.shown.is_empty() and column.size.y == 0.0, "the group across the top; no group, nothing in it")
+	var opener: Button = column.group_button
+	var opener_at: Rect2 = opener.get_global_rect()
+	check(opener.is_visible_in_tree() and opener.icon != null and opener.size.is_equal_approx(Vector2.ONE * SystemButtons.SIDE)
+		and opener_at.position.x >= maxf(frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP - 0.5
+		and opener_at.end.x <= column.global_position.x and hud.window_top() >= opener_at.end.y and hud.window_top() <= column.global_position.y,
+		"with no group the Group button stands by the player's frame, clear of it, and takes no height from the windows: %s, frame %s, windows from %s" % [opener_at, frame.get_rect(), hud.window_top()])
 
 	group.receive("Group.Set", members(2, {1: {"hp": null, "maxhp": null, "hp-string": "wounded", "race": "dwarf"}}))
 	check(column.shown == [10, 11] and all_of(tiers_of(column), GroupView.CORE), "two members, two core cards: %s" % str(tiers_of(column)))
@@ -98,18 +163,40 @@ func run() -> void:
 	var worded: GroupFrames.CoreCard = column.item_of(11)
 	check(worded.hp.estimated and worded.hp.word == "Wounded" and worded.hp.figures.is_empty() and worded.portrait.race == "dwarf",
 		"MUME's word alone over a hatched estimate, and the race's head where it is known")
+	check(first.state.is_empty() and worded.state.is_empty(), "beside a health bar no health word is badged: %s %s" % [first.state, worded.state])
+	check(KeyHints.hint_of(first) == "Frodo · fine" and KeyHints.hint_of(worded) == "Sam · wounded",
+		"the word stays in the card's key hint: %s, %s" % [KeyHints.hint_of(first), KeyHints.hint_of(worded)])
 	var group_end: float = hud.map_corner.position.x - Hud.REGION_GAP
-	check(near(column.position.y, hud.top_status.get_rect().end.y + Hud.EDGE_PAD, 0.5)
-		and near(column.position.x, maxf(frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP, 0.5)
+	check(near(column.position.y, hud.top_strip.get_rect().end.y + Hud.EDGE_PAD, 0.5)
+		and near(column.position.x, maxf(frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP + GroupButton.ROOM, 0.5)
 		and near(column.column_width, group_end - column.position.x, 0.5)
 		and worded.get_global_rect().end.x <= group_end + 1.0
 		and not first.get_global_rect().intersects(frame.get_rect()),
 		"right of the player's frame, under the top status row, short of the minimap: %s, %s" % [column.get_rect(), first.get_global_rect()])
+	opener_at = opener.get_global_rect()
+	check(opener.is_visible_in_tree() and not opener_at.intersects(first.get_global_rect()) and not opener_at.intersects(worded.get_global_rect())
+		and not opener_at.intersects(frame.get_rect()) and not opener_at.intersects(hud.room_panel_rect()) and opener_at.end.x <= first.get_global_rect().position.x,
+		"with a group the Group button stands left of the cards and covers none: %s, card %s" % [opener_at, first.get_global_rect()])
 	check(near(first.position.y, worded.position.y, 0.5) and first.get_rect().end.x + GroupFrames.CARD_GAP <= worded.position.x + 0.5, "side by side")
 	var tips: bool = false
 	for item: Control in [first, worded, first.hp, first.mana, first.moves]:
 		tips = tips or not item.tooltip_text.is_empty()
 	check(not tips, "no tooltips on the cards")
+	var timers_sheet := CharSheet.new()
+	timers_sheet.timers.group = group
+	timers_sheet.timers.clock = SessionClock.frozen_at(100)
+	column.timer_sheet = timers_sheet
+	group.receive("Group.Update", {"id": 10, "sanctuary": true})
+	check(column.is_processing() and first.sanctuary == "S", "a healthy group's sanctuary can start with just a flag")
+	timers_sheet.timers.on_affect("Frodo", "sanctuary", "up", {})
+	timers_sheet.timers.clock.advance(15.0)
+	column.process_frame_work(0.5)
+	check(first.sanctuary == "S~4:15", "the group clock advances without another group packet")
+	group.receive("Group.Update", {"id": 10, "sanctuary": false})
+	check(first.sanctuary.is_empty(), "the flag ends the badge")
+	column.timer_sheet = null
+	timers_sheet.free()
+	partial_pool_updates(group, first)
 
 	group.receive("Group.Update", {"id": 10, "hp": 30, "hp-string": "wounded"})
 	check(column.item_of(10) == first and first.hp.level > first.hp.target + 0.3 and first.hp.is_processing(),
@@ -130,6 +217,10 @@ func run() -> void:
 	check(small.hp.visible and small.mana.visible and small.moves.visible and small.hp.size.y == GroupFrames.SMALL_LINE
 		and small.mana.position.y > small.hp.position.y and small.moves.position.y > small.mana.position.y,
 		"a small one: the name and three thin lines, hp, mana and moves")
+	group.receive(Protocol.GROUP_UPDATE, {"id": 10 + cores, "mp-string": "slow"})
+	check(small.moves.estimated and small.moves.word == "Slow" and near(small.moves.target, 0.225), "the small card also follows the new condition")
+	var unaffected: GroupFrames.CoreCard = column.item_of(10)
+	check(not unaffected.moves.estimated and unaffected.moves.figures == "70/100", "another member keeps its own count")
 	check(near(column.item_of(13).modulate.a, GroupFrames.AWAY_ALPHA) and near(column.item_of(10).modulate.a, 1.0),
 		"Pippin, in room 200 while the player is in 100, is dimmed; Frodo is not")
 	check(column.item_of(14).modulate.r < 0.7 and near(column.item_of(14).modulate.a, 1.0), "the dead one is greyed")
@@ -245,6 +336,8 @@ func run() -> void:
 	column.view.set_value("size", "large")
 	check(column.item_of(10).size.x > GroupFrames.CARD_WIDTH, "Large cards are wider: %s" % column.item_of(10).size)
 	column.view.reset()
+
+	six_fit_the_least_window(hud, group)
 
 	hud.layout(Vector2(1920, 1080))
 	group.receive("Group.Set", members(2))

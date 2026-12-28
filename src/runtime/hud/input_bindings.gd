@@ -29,8 +29,8 @@ const THINGS: Array[String] = ["mob", "player", "item", "door", "room"]
 class Chord extends RefCounted:
 	var text: String = ""
 	var keycode: Key = KEY_NONE
-	## Read by the key's position (the keypad's digits) rather than its meaning.
 	var physical: bool = false
+	var pad: bool = false
 	var ctrl: bool = false
 	var shift: bool = false
 	var alt: bool = false
@@ -59,13 +59,11 @@ class Chord extends RefCounted:
 	static func on_keypad(code: Key) -> bool:
 		return code >= KEY_KP_MULTIPLY and code <= KEY_KP_9
 
-	## Whether a press of it would type a character into a field: no Ctrl, Alt or Meta, and a key that prints.
 	func types_a_character() -> bool:
-		return not (ctrl or alt or meta) and not physical and keycode >= KEY_SPACE and keycode <= KEY_ASCIITILDE
+		return not (ctrl or alt or meta) and keycode >= KEY_SPACE and keycode <= KEY_ASCIITILDE
 
-	## As the menu and the help show it: "Ctrl+T", "keypad 8".
 	func shown() -> String:
-		return text.replace("Keypad ", "keypad ").replace("Escape", "Esc").replace("BracketLeft", "[") \
+		return text.replace("Physical QuoteLeft", "key left of 1").replace("Keypad ", "keypad ").replace("Escape", "Esc").replace("BracketLeft", "[") \
 			.replace("BracketRight", "]").replace("Comma", ",").replace("Period", ".").replace("Delete", "Del")
 
 	## An event that is this chord, for the tests and the keys window's preview.
@@ -115,6 +113,8 @@ static func keycode_named(written: String) -> Key:
 static func modifier_word(written: String) -> Key:
 	return MODIFIER_WORDS.get(written.strip_edges().to_lower(), KEY_NONE) as Key
 
+const POSITION_WORD: String = "physical "
+
 ## "Ctrl+Shift+Keypad 8" as a Chord, or null when the key's name is not one.
 static func parse_chord(text: String) -> Chord:
 	var chord := Chord.new()
@@ -138,16 +138,20 @@ static func parse_chord(text: String) -> Chord:
 		if rest.is_valid_int() and rest.length() == 1:
 			chord.keycode = (KEY_KP_0 + int(rest)) as Key
 			chord.physical = true
+			chord.pad = true
 		else:
 			chord.keycode = keycode_named("Kp " + rest.capitalize())
 			# The pad's other keys by position too (its dot is Delete with Num Lock off), its Enter among them: a pad key acts
 			# while the command line is typed into (Keypad Enter held is the stat peek, FEAT.479).
 			chord.physical = true
+			chord.pad = true
 	else:
-		chord.keycode = keycode_named(key_name)
+		chord.physical = lowered.begins_with(POSITION_WORD)
+		var plain: String = key_name.substr(POSITION_WORD.length()).strip_edges() if chord.physical else key_name
+		chord.keycode = keycode_named(plain)
 		# Godot's names are joined ("PageUp", "NumLock"): "Page Up" and "Page_Up" are read as them too.
 		if chord.keycode == KEY_NONE:
-			chord.keycode = keycode_named(key_name.replace("_", "").replace(" ", ""))
+			chord.keycode = keycode_named(plain.replace("_", "").replace(" ", ""))
 	if chord.keycode == KEY_NONE:
 		return null
 	var mods: Array[String] = []
@@ -178,7 +182,9 @@ var laid: int = 0
 ## key ("context|Input") -> {"command", "source", "spec"}, in the order the layers gave them.
 var _bound: Dictionary[String, Dictionary] = {}
 var _chords: Dictionary[String, Array] = {}
+var _own_chords: Dictionary[String, Array] = {}
 var _chords_laid: int = -1
+var _aim_hint: String = ""
 ## slot_of(key) -> the key that holds the slot now.
 var _slots: Dictionary[String, String] = {}
 var _refused: PackedStringArray = []
@@ -232,10 +238,10 @@ func lay_one(layer: InputProfile) -> void:
 		var holding: String = str(_slots.get(slot, key))
 		if _bound.has(holding) and not str(_bound[holding]["command"]).is_empty() and str(_bound[holding]["command"]) != command:
 			_taken.append({"input": shown_key(key), "from": _bound[holding]["command"], "by": command, "layer": layer.name})
-		if holding != key:
-			_bound.erase(holding)
+		_bound.erase(holding)
+		_bound.erase(key)
 		_slots[slot] = key
-		_bound[key] = {"command": command, "source": layer.name, "spec": spec}
+		_bound[key] = {"command": command, "source": layer.name, "spec": spec, "rank": laid}
 
 ## A `#list` line's options, "world, log" as ["world", "log"]: trimmed, lower case, none twice.
 static func list_options(written: String) -> PackedStringArray:
@@ -305,16 +311,24 @@ func taken() -> Array[Dictionary]:
 
 # -- Answers ---------------------------------------------------------------------------------------------------------
 
-## The command a key press is in a context, "" for none (or unbound, or a developer command with the switch off).
-func command_for(context: String, event: InputEventKey) -> String:
+func answering(context: String, event: InputEventKey, released: bool = false) -> Dictionary:
+	var best: Dictionary = {}
+	var best_rank: int = -1
 	for key: String in _bound:
 		if not key.begins_with(context + "|"):
 			continue
-		var entry: Dictionary = _bound[key]
-		if key_matches(entry["spec"], event):
-			var command: String = entry["command"]
-			return command if live(command) else ""
-	return ""
+		var spec: Spec = _bound[key]["spec"]
+		if not (release_matches(spec, event) if released else key_matches(spec, event)):
+			continue
+		var rank: int = int(_bound[key]["rank"]) * 2 + (0 if spec.chord.physical and not spec.chord.pad else 1)
+		if rank > best_rank:
+			best = _bound[key]
+			best_rank = rank
+	return best
+
+func command_for(context: String, event: InputEventKey) -> String:
+	var command: String = str(answering(context, event).get("command", ""))
+	return command if live(command) else ""
 
 ## Whether a play key press is bound exactly to `command`.
 func is_bound_to(event: InputEventKey, command: String) -> bool:
@@ -323,50 +337,36 @@ func is_bound_to(event: InputEventKey, command: String) -> bool:
 func opens_a_window(event: InputEventKey) -> bool:
 	return first_word(normal(command_for(PLAY, event))) == WindowRegistry.COMMAND
 
-## Whether a context binds a key press at all (an unbound entry counts: it hides what is under it).
 func binds(context: String, event: InputEventKey) -> bool:
-	for key: String in _bound:
-		if key.begins_with(context + "|") and key_matches(_bound[key]["spec"], event):
-			return true
-	return false
+	return not answering(context, event).is_empty()
 
-## The play command of a keypad key (read by position, ahead of the GUI), "" for any other key.
 func pad_command(event: InputEventKey) -> String:
-	for key: String in _bound:
-		var entry: Dictionary = _bound[key]
-		var spec: Spec = entry["spec"]
-		if key.begins_with(PLAY + "|") and key_matches(spec, event) and spec.chord.physical:
-			return str(entry["command"]) if live(str(entry["command"])) else ""
-	return ""
+	return command_for(PLAY, event) if on_pad(event) else ""
 
-## Whether a key is on the movement pad: any keypad chord the play context binds.
 func on_pad(event: InputEventKey) -> bool:
-	for key: String in _bound:
-		var spec: Spec = _bound[key]["spec"]
-		if key.begins_with(PLAY + "|") and key_matches(spec, event) and spec.chord.physical \
-				and not str(_bound[key]["command"]).is_empty():
-			return true
-	return false
+	var entry: Dictionary = answering(PLAY, event)
+	return not entry.is_empty() and (entry["spec"] as Spec).chord.pad and not str(entry["command"]).is_empty()
+
+func by_position(event: InputEventKey) -> bool:
+	var entry: Dictionary = answering(PLAY, event)
+	if entry.is_empty():
+		return false
+	var chord: Chord = (entry["spec"] as Spec).chord
+	return chord.physical and not chord.pad and not (chord.ctrl or chord.alt or chord.meta)
 
 func global_command(event: InputEventKey) -> String:
 	return command_for(GLOBAL, event)
 
-## A key press's binding in a context, for KeyPresses: {"command", "when": "" (the default rule), "press" or "hold"},
-## {} for none (an unbound entry, or a developer command with the switch off, gives "" as its command).
 func press_binding(context: String, event: InputEventKey) -> Dictionary:
-	for key: String in _bound:
-		if key.begins_with(context + "|") and key_matches(_bound[key]["spec"], event):
-			var command: String = _bound[key]["command"]
-			return {"command": command if live(command) else "", "when": (_bound[key]["spec"] as Spec).event}
-	return {}
+	var entry: Dictionary = answering(context, event)
+	if entry.is_empty():
+		return {}
+	var command: String = entry["command"]
+	return {"command": command if live(command) else "", "when": (entry["spec"] as Spec).event}
 
-## A key's `release:` command in a context, "" for none.
 func release_command(context: String, event: InputEventKey) -> String:
-	for key: String in _bound:
-		if key.begins_with(context + "|") and release_matches(_bound[key]["spec"], event):
-			var command: String = _bound[key]["command"]
-			return command if live(command) else ""
-	return ""
+	var command: String = str(answering(context, event, true).get("command", ""))
+	return command if live(command) else ""
 
 ## The play context's bound combos (FEAT.45, FEAT.478): {keys: [Key, Key], ctrl, alt, shift, meta, command, text}.
 func combos() -> Array[Dictionary]:
@@ -422,9 +422,14 @@ func chords_of(command: String) -> Array[Chord]:
 
 func index_chords() -> void:
 	_chords.clear()
+	_own_chords.clear()
 	_chords_laid = laid
+	_aim_hint = ""
 	for key: String in _bound:
 		var spec: Spec = _bound[key]["spec"]
+		if _aim_hint.is_empty() and key.begins_with(PLAY + "|") and spec.chord != null and spec.event != "release":
+			if first_word(str(_bound[key]["command"])) == "#aim":
+				_aim_hint = spec.chord.shown()
 		if (key.begins_with(PLAY + "|") or key.begins_with(GLOBAL + "|")) and not spec.mouse and spec.combo.is_empty() \
 				and spec.event != "release":
 			var bound: String = normal(str(_bound[key]["command"]))
@@ -432,8 +437,25 @@ func index_chords() -> void:
 				if not _chords.has(bound):
 					_chords[bound] = []
 				_chords[bound].append(spec.chord)
+				if str(_bound[key]["source"]) != "system":
+					if not _own_chords.has(bound):
+						_own_chords[bound] = []
+					_own_chords[bound].append(spec.chord)
 
-## What a menu entry or a cell shows beside a command: the first key bound exactly to it, or "".
+func aim_hint() -> String:
+	if _chords_laid != laid:
+		index_chords()
+	return _aim_hint
+
+func own_hint(command: String) -> String:
+	var wanted: String = normal(command)
+	if wanted.is_empty():
+		return ""
+	if _chords_laid != laid:
+		index_chords()
+	var found: Array = _own_chords.get(wanted, [])
+	return (found[0] as Chord).shown() if not found.is_empty() else ""
+
 func hint(command: String) -> String:
 	var found: Array[Chord] = chords_of(command)
 	return found[0].shown() if not found.is_empty() else ""
@@ -563,6 +585,8 @@ static func _parse_input(written: String) -> Spec:
 		var named: String = key_name(spec.chord.keycode)
 		if named.begins_with("Kp "):
 			named = "Keypad " + named.trim_prefix("Kp ")
+		elif spec.chord.physical:
+			named = "Physical " + named
 		var mods: String = spec.chord.text.substr(0, spec.chord.text.length() - last.length())
 		var again: Chord = parse_chord(mods + named)
 		if again != null and again.keycode == spec.chord.keycode:

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "demolished-gate-in-a-rockwall-3363643",
  "space": "space:demolished-gate-in-a-rockwall",
- "bundle_hash": "075484117573",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
  "summary": "An abandoned orc delve behind a demolished iron gate in a rockwall south of a trail. Natural tunnels and old mine tunnels lead south through a dismantled grate into burned caverns with a deep pit and a warg kennel, and east of them into what was one vast vaulted cavern whose ceiling fell in at the centre, so that its edges are walked round the rubble past a forge, cages, a hole and a ruined well. Under the well's corner a door leads down to a second ruined kennel.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "This natural tunnel is wide in its"
+   "quote": "This natural tunnel is wide in its",
+   "text_hash": "2bb6e7cceb60"
   },
   {
    "key": "mume:7970182",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The tunnel goes mostly north to south"
+   "quote": "The tunnel goes mostly north to south",
+   "text_hash": "c5ed61730da3"
   },
   {
    "key": "mume:14864922",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "a curtain of shadow obscures the ceiling"
+   "quote": "a curtain of shadow obscures the ceiling",
+   "text_hash": "344868ea8f48"
   },
   {
    "key": "mume:2401229",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the tunnel appears to be bigger"
+   "quote": "the tunnel appears to be bigger",
+   "text_hash": "bba13dd18490"
   },
   {
    "key": "mume:10982019",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The walls rise to the ceiling above"
+   "quote": "The walls rise to the ceiling above",
+   "text_hash": "cc72955c5957"
   },
   {
    "key": "mume:16700264",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "On the wet walls of this mine shaft"
+   "quote": "On the wet walls of this mine shaft",
+   "text_hash": "aa851c176cb2"
   },
   {
    "key": "mume:1321921",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "Between the boulder-like walls and ceiling"
+   "quote": "Between the boulder-like walls and ceiling",
+   "text_hash": "d5e7a924b917"
   },
   {
    "key": "mume:16022895",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The tunnel gradually ascends while following"
+   "quote": "The tunnel gradually ascends while following",
+   "text_hash": "e3110c81a692"
   },
   {
    "key": "mume:6489818",
@@ -87,7 +94,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "unyielding earthen walls of this cavern"
+   "quote": "unyielding earthen walls of this cavern",
+   "text_hash": "1f287780263a"
   },
   {
    "key": "mume:9563335",
@@ -96,7 +104,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The walls of this cavern's intersection"
+   "quote": "The walls of this cavern's intersection",
+   "text_hash": "1eed83ccdbbb"
   },
   {
    "key": "mume:8081084",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "This cavern's westernmost section is a"
+   "quote": "This cavern's westernmost section is a",
+   "text_hash": "74f6997a1a67"
   },
   {
    "key": "mume:2310622",
@@ -114,7 +124,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The ceiling of the cave collapsed"
+   "quote": "The ceiling of the cave collapsed",
+   "text_hash": "1a3c4df963d2"
   },
   {
    "key": "mume:15695092",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "occupies the majority of the cavern's floor space"
+   "quote": "occupies the majority of the cavern's floor space",
+   "text_hash": "c6edef2c0d05"
   },
   {
    "key": "mume:11096575",
@@ -132,7 +144,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The walls of the cavern are strewn"
+   "quote": "The walls of the cavern are strewn",
+   "text_hash": "1dfca7d6ae5f"
   },
   {
    "key": "mume:16403643",
@@ -141,7 +154,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "because the cavern has fully collapsed"
+   "quote": "because the cavern has fully collapsed",
+   "text_hash": "cc7d2c140060"
   },
   {
    "key": "mume:2123876",
@@ -150,7 +164,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the ceiling of this portion of the cavern"
+   "quote": "the ceiling of this portion of the cavern",
+   "text_hash": "e1212d037a00"
   },
   {
    "key": "mume:15668571",
@@ -159,7 +174,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "line the walls of this filthy cavern"
+   "quote": "line the walls of this filthy cavern",
+   "text_hash": "49b8f980b47c"
   },
   {
    "key": "mume:446617",
@@ -168,7 +184,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the cave's natural wall"
+   "quote": "the cave's natural wall",
+   "text_hash": "c8dd5d4c7abf"
   },
   {
    "key": "mume:14415534",
@@ -177,7 +194,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the sloping floor of the cavern"
+   "quote": "the sloping floor of the cavern",
+   "text_hash": "a15e6712ea72"
   },
   {
    "key": "mume:1190327",
@@ -186,7 +204,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The floor of this cavern's far southern side"
+   "quote": "The floor of this cavern's far southern side",
+   "text_hash": "0dd5d886fb6c"
   },
   {
    "key": "mume:15543589",
@@ -195,7 +214,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "in the centre of the cavern"
+   "quote": "in the centre of the cavern",
+   "text_hash": "1f798bb12904"
   },
   {
    "key": "mume:2955895",
@@ -204,7 +224,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The cavern has a large, deep hole"
+   "quote": "The cavern has a large, deep hole",
+   "text_hash": "6b77db80be98"
   },
   {
    "key": "mume:1362718",
@@ -213,7 +234,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "brought up from the collapsed ceiling"
+   "quote": "brought up from the collapsed ceiling",
+   "text_hash": "5ea6c53bd044"
   },
   {
    "key": "mume:15915854",
@@ -222,7 +244,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "an intact shaft that provides the cavern"
+   "quote": "an intact shaft that provides the cavern",
+   "text_hash": "ed37bf313804"
   },
   {
    "key": "mume:2795723",
@@ -231,7 +254,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the west and south entrances to the cave"
+   "quote": "the west and south entrances to the cave",
+   "text_hash": "9ac9e32139ec"
   },
   {
    "key": "mume:1091228",
@@ -240,7 +264,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "fallen from the cavern ceiling"
+   "quote": "fallen from the cavern ceiling",
+   "text_hash": "343e5a983c8c"
   }
  ],
  "ways": [

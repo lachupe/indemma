@@ -42,6 +42,7 @@ var fit_answers: Dictionary[StringName, Dictionary] = {}
 var superseded: Dictionary[StringName, StringName] = {}
 var rejected: Array[StringName] = []
 var falls: Dictionary[String, bool] = {}
+var framed_sides: Dictionary[String, int] = {}
 var in_world: Array[StringName] = []
 var apply_ms: Dictionary = {}
 var seat_ms: float = 0.0
@@ -99,6 +100,7 @@ func _init(map: MapCatalogue) -> void:
 	ground = GroundHeight.new(self)
 
 func read_grounds_from(rows: WorldRows) -> void:
+	neighbours = null
 	ground_rows = rows
 	grounds = {}
 	if rows != null:
@@ -106,6 +108,7 @@ func read_grounds_from(rows: WorldRows) -> void:
 		rows.seal(GROUND_TABLE)
 
 func take_grounds(made: Dictionary) -> void:
+	neighbours = null
 	grounds = made
 	ground_rows = null
 
@@ -269,6 +272,7 @@ func is_free(rect: Rect2, frame: StringName, storey: int, except: Array = [], li
 	return true
 
 func index_world_without(held: Dictionary[String, StringName]) -> void:
+	neighbours = null
 	if held.is_empty():
 		_laid_cells = {}
 		_cells_laid = false
@@ -288,6 +292,7 @@ func index_world_without(held: Dictionary[String, StringName]) -> void:
 			_laid_cells[cell] = left
 
 func own_world_cells() -> Dictionary:
+	neighbours = null
 	if not _cells_laid:
 		_world_cells = room_table.cell_index()
 	return _world_cells
@@ -299,6 +304,35 @@ func frame_transform(frame: StringName) -> Transform3D:
 func chain_of(frame: StringName) -> Transform3D:
 	return frames.chain.get(frame, Transform3D.IDENTITY)
 
+class Neighbours:
+	var starts: PackedInt32Array
+	var rooms: PackedInt32Array
+	var table: RoomTable
+	var revision: int
+	var layout_version: int
+	var places_version: int
+
+	func _init(layout: MapLayout, offsets: PackedInt32Array, targets: PackedInt32Array) -> void:
+		starts = offsets
+		rooms = targets
+		table = layout.room_table
+		revision = table.revision
+		layout_version = layout.version
+		places_version = layout.places.version
+
+	func beside(row: int, side: int) -> Array[String]:
+		var at: int = row * 4 + side
+		var found: Array[String] = []
+		for slot: int in range(starts[at], starts[at + 1]):
+			found.append(table.id_at(rooms[slot]))
+		return found
+
+var neighbours: Neighbours
+
+func has_neighbours() -> bool:
+	return neighbours != null and neighbours.layout_version == version and neighbours.places_version == places.version \
+		and neighbours.table == room_table and neighbours.revision == room_table.revision
+
 func beside(id: String, side: int) -> Array:
 	if not BuildClock.on:
 		return _beside_body(id, side)
@@ -307,10 +341,49 @@ func beside(id: String, side: int) -> Array:
 	BuildClock.leave(&"layout.beside", clock_at)
 	return result
 
+const ABOVE_STOREYS: int = 2
+const ABOVE_REACH: float = 2.5
+
+func floor_height(id: String) -> float:
+	return local_position(id).z * Grid.LEVEL_HEIGHT
+
+func stands_over_reach(id: String, side: int, depth: float, except: Array, low_extra: float, high_extra: float) -> bool:
+	var index: Dictionary = index_of(frame_of(id))
+	if index.is_empty():
+		return false
+	var region: Rect2 = RectIndex.reach_strip(rect_of(id), side, depth, low_extra, high_extra)
+	var storey: int = storey_of(id)
+	var scale: float = scale_of(id)
+	var floor_here: float = floor_height(id)
+	var seen: Dictionary[String, bool] = {}
+	for up: int in range(ABOVE_STOREYS + 1):
+		for cell: Vector3i in RectIndex.rect_cells(region, storey + up):
+			for room: String in index.get(cell, NOBODY):
+				if room == id or seen.has(room) or except.has(room):
+					continue
+				seen[room] = true
+				if RectIndex.rects_overlap(region, rect_of(room)):
+					var gap: float = floor_height(room) - floor_here
+					if gap >= Grid.LEVEL_HEIGHT * 0.5 * scale and gap < Grid.LEVEL_HEIGHT * ABOVE_REACH * scale:
+						return true
+	return false
+
 func _beside_body(id: String, side: int) -> Array:
 	if frames.frame_of.is_empty() and places.local.is_empty() and rects.sizes.is_empty() and rects.centres.is_empty():
 		return room_table.rooms_at(room_table.coordinate(id) + Grid.OFFSETS[side])
-	var index: Dictionary = index_of(frame_of(id))
+	if has_neighbours() and side >= 0 and side < 4:
+		var row: int = room_table.number_of(id)
+		if row >= 0:
+			return neighbours.beside(row, side)
+	return _beside_geometry(id, side)
+
+func _beside_geometry(id: String, side: int) -> Array:
+	var frame: StringName = frame_of(id)
+	if frame != WORLD:
+		var on_hill: Array = ground_record(id).get("hb", [])
+		if on_hill.size() == 4:
+			return (on_hill[side] as Array).duplicate()
+	var index: Dictionary = index_of(frame)
 	var rect: Rect2 = rect_of(id)
 	var found: Array = []
 	var banded: bool = not lifted.lifts.is_empty()
@@ -434,6 +507,9 @@ func deathtrap(id: String) -> bool:
 func fall_cell(id: String) -> bool:
 	return falls.has(id)
 
+func undrawn(id: String) -> bool:
+	return deathtrap(id) and (fall_cell(id) or (room_table.name_of(id) + room_table.field(id, "description")).strip_edges().is_empty())
+
 func death_words(id: String) -> String:
 	return RoomWords.normalize(room_table.name_of(id) + RoomWords.SEAM + room_table.field(id, "description"))
 
@@ -497,10 +573,8 @@ func on_its_ground(id: String) -> bool:
 func terrain_of(id: String) -> String:
 	return room_table.field(id, "terrain", "FIELD")
 
-const WATER_DOWN_GROUNDS: Array[String] = ["WATER", "RAPIDS", "UNDERWATER"]
-
 func water_down(id: String, way: String) -> bool:
-	return way == "down" and room_table.has(id) and terrain_of(id) in WATER_DOWN_GROUNDS
+	return way == "down" and room_table.has(id) and Vocab.has_terrain("water_deep_and_under", terrain_of(id))
 
 func has_elevation() -> bool:
 	return not land.elevation.is_empty()

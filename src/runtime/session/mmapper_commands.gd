@@ -14,7 +14,7 @@ const DIRECTIONS: PackedStringArray = ["north", "south", "east", "west", "up", "
 const INSTEAD: Dictionary[String, String] = {
 	"back": "MMapper's queue of steps does not exist here",
 	"connect": "click the link mark at the top",
-	"disconnect": "click the link mark at the top",
+	"disconnect": "click the link mark at the top and choose Disconnect",
 	"dirs": "#travel ROOM walks to a room, and the large map finds one by its name",
 	"search": "the large map finds a room by its name",
 	"time": "the game shows MUME's time by itself",
@@ -130,7 +130,7 @@ func _timer(rest: PackedStringArray) -> Turned:
 			return Turned.says(usage, true)
 		var text: String = " ".join(words.slice(3))
 		var told: String = "%s is over%s" % [words[1], "" if text.is_empty() else ": $0"]
-		return Turned.runs("#in %s (%d) {#show notice %s;#print %s}" % [words[1], int(words[2]) * 1000, told, told], {"0": text})
+		return Turned.runs("#in %s (%d) {#notice %s;#print %s}" % [words[1], int(words[2]) * 1000, told, told], {"0": text})
 	if shortens(words[0], "list"):
 		return Turned.runs("#in")
 	if shortens(words[0], "remove") and words.size() == 2:

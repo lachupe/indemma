@@ -26,18 +26,10 @@ extends RefCounted
 # MUME and are not counted. A count that has not drained for STALE_MS is taken to have lost track
 # (a command MUME did not answer with a prompt) and starts again from zero.
 #
-# Lines that tell of someone arriving or leaving are taken out of a reply before it is handed on:
-# they break into any text MUME is sending, and are about the room, not the thing looked at.
-#
 # Parsing MUME's text here, in the client, goes against the rule that MUME is parsed in MMapper
 # (TODO 6.4); the package MMapper would send instead is written down in docs/current/session-and-protocol.md, "The collector".
 
-## A reply to a look, with the prompt that closed it taken off and the lines that broke in removed.
-## `target` is what the resolver made of the command.
 signal replied(target: Dictionary, command: String, text: String)
-## A look that ended with no reply to hand on: "timeout", "interrupted" (the room was displayed
-## again in the middle of it), "moved" (dropped because the body left the room it was about), or
-## "empty".
 signal given_up(target: Dictionary, command: String, why: String)
 ## A command went to MUME, whatever it was: for who only listens (LiveCapture). Never a password, which
 ## this is not told.
@@ -62,6 +54,8 @@ const DIRECTIONS: Dictionary[String, String] = {"n": "north", "e": "east", "s": 
 ## Words after look that are not the name of anything to file: a direction, the room, the self.
 const NOT_TARGETS: PackedStringArray = ["n", "s", "e", "w", "u", "d", "north", "south", "east", "west", "up", "down",
 	"in", "at", "self", "me", "room", "all"]
+const ASIDE_CATEGORIES: PackedStringArray = [XmlStream.CATEGORY_COMMUNICATION, XmlStream.CATEGORY_MOVEMENT,
+	XmlStream.CATEGORY_MAGIC, XmlStream.CATEGORY_COMBAT, XmlStream.CATEGORY_PROGRESS]
 ## What MMapper takes as its own commands; MUME never sees them, so no prompt answers them.
 const MMAPPER_PREFIX: String = "_"
 ## The replies that say the word found nothing: the next word may, and nothing is filed.
@@ -83,6 +77,33 @@ var _last_activity_ms: int = 0
 ## Whether MUME's pager waits ("*** Ret:cont, b:back, ... ***" or "*** Return: continue, ..."): the last go-ahead
 ## chunk was its line rather than a prompt. Whatever is sent now is the pager's to read, so no look may go.
 var pager_open: bool = false
+var _block_begun: bool = false
+var _leading_blank: bool = false
+var _block_has_text: bool = false
+var _asides: Dictionary[String, bool] = {}
+
+const NAMED_BY: Array[String] = [Protocol.MMAPPER_COMBAT_EVENT, Protocol.MMAPPER_XML_ELEMENT]
+
+func line_named(package: String, payload: Variant) -> void:
+	if not payload is Dictionary:
+		return
+	var named: Dictionary = payload
+	var aside: bool = tells_a_fight(named) if package == Protocol.MMAPPER_COMBAT_EVENT else tells_an_event(named)
+	if not aside:
+		return
+	for line: String in clean(TypedRead.text(named, "text")).split("\n", false):
+		_asides[line.strip_edges()] = true
+
+static func tells_a_fight(event: Dictionary) -> bool:
+	match TypedRead.text(event, "kind"):
+		"refused":
+			return false
+		"condition", "affect":
+			return TypedRead.text(event, "actor") == "you"
+	return true
+
+static func tells_an_event(element: Dictionary) -> bool:
+	return XmlStream.category(element) in ASIDE_CATEGORIES or XmlStream.tag(element) == "weather"
 
 func add_resolver(resolver: Callable) -> void:
 	if not resolver in resolvers:
@@ -119,8 +140,12 @@ func command_sent(command: String) -> void:
 		return
 	_pending.append({"target": target, "command": line, "wait": _outstanding - 1, "text": "", "started": now})
 
-## Terminal output as it arrives. The reply to the first waiting look is everything MUME sends once
-## the prompts before it have gone by, up to its own prompt.
+func external_command(command: String) -> void:
+	var line: String = command.strip_edges()
+	if line.is_empty():
+		return
+	command_sent(line)
+
 func output_received(text: String, source: String, go_ahead: bool) -> void:
 	if source != "mud":
 		return
@@ -131,11 +156,18 @@ func output_received(text: String, source: String, go_ahead: bool) -> void:
 	if go_ahead:
 		pager_open = not prompt and is_pager(chunk)
 	if go_ahead and not prompt:
-		# A twiddler: neither part of the reply nor its end.
 		return
+	_note_block(chunk.left(chunk.rfind("\n") + 1) if prompt else chunk)
 	if not _pending.is_empty() and int(_pending[0]["wait"]) == 0:
 		_pending[0]["text"] = str(_pending[0]["text"]) + chunk
 	if not prompt:
+		return
+	var unasked: bool = _leading_blank and _block_has_text
+	var asides: Dictionary[String, bool] = _asides
+	_start_block()
+	if unasked:
+		if not _pending.is_empty():
+			_pending[0]["text"] = ""
 		return
 	_outstanding = maxi(0, _outstanding - 1)
 	if _pending.is_empty():
@@ -148,14 +180,27 @@ func output_received(text: String, source: String, go_ahead: bool) -> void:
 	_pending.pop_front()
 	for pending: Dictionary in _pending:
 		pending["wait"] = maxi(0, int(pending["wait"]) - 1)
-	var body: String = str(head["text"])
-	# The prompt is the last line, and no part of the reply.
-	var cut: int = body.rfind("\n")
-	body = tidy(body.left(cut) if cut >= 0 else "")
+	var reply: String = str(head["text"])
+	var said: String = reply.left(maxi(0, reply.rfind("\n"))).strip_edges()
+	var body: String = tidy(said, asides)
 	if body.is_empty():
-		given_up.emit(head["target"], head["command"], "empty")
+		given_up.emit(head["target"], head["command"], "empty" if said.is_empty() else "only other lines")
 		return
 	replied.emit(head["target"], head["command"], body)
+
+func _note_block(text: String) -> void:
+	if text.is_empty():
+		return
+	if not _block_begun:
+		_block_begun = true
+		_leading_blank = text.begins_with("\n")
+	_block_has_text = _block_has_text or not text.strip_edges().is_empty()
+
+func _start_block() -> void:
+	_block_begun = false
+	_leading_blank = false
+	_block_has_text = false
+	_asides = {}
 
 ## Whether a look is waiting for its reply.
 func examining() -> bool:
@@ -223,6 +268,7 @@ func abort(why: String = "interrupted") -> void:
 	_pending = []
 	_outstanding = 0
 	pager_open = false
+	_start_block()
 	for pending: Dictionary in dropped:
 		given_up.emit(pending["target"], pending["command"], why)
 
@@ -270,27 +316,12 @@ static func is_pager(chunk: String) -> bool:
 	var last: String = lines[lines.size() - 1].strip_edges() if not lines.is_empty() else ""
 	return last.begins_with("***") and last.ends_with("***") and last.containsn("ret")
 
-## A reply without the lines that broke into it -- someone arriving or leaving -- and without the
-## blank lines round it.
-static func tidy(body: String) -> String:
+static func tidy(body: String, asides: Dictionary[String, bool]) -> String:
 	var kept: PackedStringArray = []
 	for line: String in body.split("\n"):
-		if not broke_in(line):
+		if not asides.has(line.strip_edges()):
 			kept.append(line.strip_edges(false, true))
 	return "\n".join(kept).strip_edges()
-
-## Whether a line tells of someone coming or going rather than of the thing looked at.
-static func broke_in(line: String) -> bool:
-	var text: String = line.strip_edges().to_lower()
-	if text.is_empty():
-		return false
-	for word: String in [" arrives from ", " has arrived from ", " arrives.", " has arrived."]:
-		if text.contains(word):
-			return true
-	for way: String in ["north", "south", "east", "west", "up", "down"]:
-		if text.ends_with(" leaves %s." % way) or text.ends_with(" has left %s." % way):
-			return true
-	return false
 
 ## What kind of reply this is: "" for a description, "absent" when MUME saw nothing by that word,
 ## "dark" when nothing could be seen at all, "closed" for a door's "The door is closed.", and

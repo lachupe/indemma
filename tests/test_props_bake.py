@@ -14,6 +14,7 @@ from bake.props import decide as pb  # noqa: E402
 from bake.props import registry as pr  # noqa: E402
 from bake.props import flag_sets as pfs  # noqa: E402
 import props_reread as rr7  # noqa: E402
+from bake.props.reread_match import asked_of  # noqa: E402
 
 REG = pr.load()
 SETS = pr.flag_sets()
@@ -41,6 +42,9 @@ def bake(props=(), features=(), exits=None, words=(), doors=(), open_=('east',),
     mm = {1: dict({'name': 'Room', 'desc': desc, 'contents': '', 'terrain': terrain}, **(room or {}))}
     reading = {'props': list(props), 'features': list(features), 'exits': exits or {}}
     dump = {1: {'words': list(words), 'tally': {}, 'variant': variant, 'today': [], 'doors': list(doors), 'open': list(open_)}}
+    if rr7_items:
+        asked = asked_of(reading)
+        rr7_items = {i: dict({'asked': asked[i]} if i in asked else {}, **said) for i, said in rr7_items.items()}
     rooms, report, baked = pb.plan(mm, {1: 'mume:1'}, {'mume:1': reading} if read else {}, dump, reg or REG, rules or RULES, hand,
                                    sets=SETS if sets is None else sets,
                                    rr7={'mume:1': rr7_items} if rr7_items else None, contents=contents)
@@ -72,6 +76,26 @@ class Regions(unittest.TestCase):
         self.assertIn('chimney_tower', self.baked('moria'))
         self.assertNotIn('chimney_tower', self.baked('dunland'))
         self.assertNotIn('chimney_tower', self.baked(''))
+
+
+class NoTrees(unittest.TestCase):
+    """A vegetation row whose words say there is no tree, or barely one, bakes no tree row (FIX.1546); the game reads the same
+    words from data/props/named_trees.json."""
+
+    def trees(self, said, tree='trees'):
+        return [n for n in names(bake(features=[['vegetation', 'trees', said, 'stated', tree]], terrain='FOREST')[0])
+                if pb.kind_of(n) == 'tree']
+
+    def test_none_and_barely_a_tree_bake_no_tree(self):
+        for said in ('none', 'no trees', 'no tree', 'barely a tree or bush'):
+            self.assertEqual(self.trees(said), [], said)
+
+    def test_the_pattern_is_the_games(self):
+        with open(os.path.join(ROOT, 'data', 'props', 'named_trees.json'), encoding='utf-8') as f:
+            self.assertEqual(pb.NO_TREES.pattern, json.load(f)['states']['none'])
+
+    def test_a_real_tree_row_still_bakes(self):
+        self.assertTrue(self.trees('a few oaks'))
 
 
 class Precedence(unittest.TestCase):
@@ -359,6 +383,17 @@ class ClosedOutcomes(unittest.TestCase):
 
 
 class Doorways(unittest.TestCase):
+    def test_an_opening_the_words_call_no_arch_gets_no_archway(self):
+        for said, quote in (('doorway', 'a rough doorway'), ('opening', 'small openings to the east'), ('portal', 'a tall portal')):
+            entry, report, _ = bake(exits={'east': {'kind': [said, 'stated', quote]}})
+            self.assertEqual(names(entry), [], quote)
+            self.assertEqual(report['outcomes, exit kinds'], {'decided:no_arch': 1}, quote)
+
+    def test_a_doorway_the_words_call_arched_keeps_its_archway(self):
+        for said, quote in (('doorway', 'an arched doorway'), ('opening', 'a vast arcade extends east'), ('doorway', 'the gateway')):
+            entry, _, _ = bake(exits={'east': {'kind': [said, 'stated', quote]}})
+            self.assertEqual(names(entry), ['archway@east'], quote)
+
     def test_an_exit_archway_with_no_prop_is_the_sides_opening(self):
         entry, report, _ = bake(exits={'east': {'kind': ['archway', 'stated', 'an archway to the east']}})
         item = entry['baked_props'][0]
@@ -537,7 +572,8 @@ class RereadAnswerTests(unittest.TestCase):
                 f.write('not json\n{"k": broken\n')
             out = os.path.join(tmp, 'rr7.jsonl.gz')
             miss = os.path.join(tmp, 'missing.txt')
-            rep = rr7.merge([os.path.join(tmp, 'run')], scope, 'm', 'd', out, miss)
+            read = {'mume:1': {'props': [prop('table', 'a table')], 'exits': {'west': {'kind': ['doorway', 'stated', 'a door']}}}}
+            rep = rr7.merge([os.path.join(tmp, 'run')], scope, 'm', 'd', out, miss, readings=read)
             self.assertEqual((rep['rooms'], rep['items'], rep['rooms_incomplete'], rep['bad_lines']), (1, 2, 1, 1))
             self.assertEqual(open(miss).read().split(), ['mume:2'])
             self.assertEqual(rr7.check(out), [])
@@ -575,7 +611,7 @@ class Houses(unittest.TestCase):
         reading = {'props': [prop('house', 'lies a small farmhouse', what=what, where='to the north')], 'features': [],
                    'exits': {}}
         dump = {1: {'words': [], 'tally': {}, 'variant': -1, 'today': [], 'doors': [], 'open': []}}
-        said = {'p0': {'kind': 'house', 'n': 1, 'place': place, 'verdict': 'right'}}
+        said = {'p0': {'kind': 'house', 'n': 1, 'place': place, 'verdict': 'right', 'asked': asked_of(reading)['p0']}}
         rooms, report, _ = pb.plan(mm, {1: key}, {key: reading}, dump, REG, RULES, regions={1: region}, sets=SETS,
                                    rr7={key: said}, people=people)
         return names(rooms[key]), report
@@ -636,6 +672,17 @@ class Amounts(unittest.TestCase):
         self.assertEqual(pb.amount_word({'e': 'a few'}, {'amount': 'few'}), 'few')
         self.assertIsNone(pb.amount_word({'e': 'x'}, {'amount': 'lots'}))
 
+    def test_a_littered_mass_keeps_no_count_the_reread_did_not_give(self):
+        first = {'kind': 'corpse', 'what': 'decaying corpses', 'n': 4}
+        self.assertNotIn('n', pb.with_reread(first, {'n': 0, 'amount': 'covers'}))
+        self.assertEqual(pb.with_reread(first, {'n': 7, 'amount': 'covers'})['n'], 7)
+        self.assertEqual(pb.with_reread(first, {'n': 0, 'amount': 'few'})['n'], 4)
+
+    def test_corpses_of_animals_are_carcasses(self):
+        for what, look in (('decaying corpses of deer and elk', 'carcass'), ('animal corpses', 'carcass'),
+                           ('corpses of orcs and their wolves', 'body'), ('a corpse gnawed by rats', 'body')):
+            self.assertEqual(pb.corpse_look('corpse', {'kind': 'corpse', 'what': what}, 'mume:1'), ('corpse', look), what)
+
     def test_one_and_no_amount_write_nothing(self):
         for said in ({'kind': 'bones', 'n': 0, 'amount': 'one'}, {'kind': 'bones', 'n': 1}, None):
             entry, _, _ = bake(props=[prop('bones', 'littered with bones')], desc=self.BONES,
@@ -683,7 +730,7 @@ class Amounts(unittest.TestCase):
             with open(os.path.join(tmp, 'run', 'out', 'a.txt'), 'w') as f:
                 f.write('mume:1 p0 many\nmume:1 p1 few\n')
             good = {'kind': 'bones', 'material': 'bone', 'make': 'natural', 'size': 'small', 'state': 'broken', 'n': 0,
-                    'place': 'around', 'fixed': 'loose', 'verdict': 'right', 'note': ''}
+                    'place': 'around', 'fixed': 'loose', 'verdict': 'right', 'note': '', 'asked': ['bones', 'bones lie']}
             out = os.path.join(tmp, 'rr7.jsonl.gz')
             with gzip.open(out, 'wt') as f:
                 f.write(json.dumps({'key': 'mume:1', 'reader': {}, 'items': {'p0': good, 'p1': dict(good, n=2)}}) + '\n')
@@ -736,6 +783,14 @@ class Reread(unittest.TestCase):
         entry, _, _ = bake(props=[prop('statue', self.STONE)], desc=self.STONE, rr7_items={'p0': self.said('statue')})
         self.assertEqual(names(entry), ['statue'])
         self.assertTrue(entry['baked_props'][0]['evidence'].endswith('[rr-7]'))
+
+    def test_rubble_is_stone_and_a_mess_of_refuse_is_not(self):
+        for what, drawn in (('garbage and bones', ['bones']), ('piles of garbage', []),
+                            ('old rags and rubble', ['rubble'])):
+            quote = 'The floor is covered with ' + what
+            entry, _, _ = bake(props=[prop('rubble', quote, what=what)], desc=quote,
+                               rr7_items={'p0': self.said('rubble')})
+            self.assertEqual(names(entry), drawn, what)
 
     def test_mismap_is_not_drawn(self):
         entry, report, _ = bake(props=[prop('statue', self.STONE)], desc=self.STONE,
@@ -931,6 +986,13 @@ class ContentsSource(unittest.TestCase):
         for noun, key in data['kinds'].items():
             self.assertIn(key, REG, 'contents_kinds.json maps %r to %r: no such registry row' % (noun, key))
 
+    def test_hanging_formations_have_no_floor_prop(self):
+        for kind in ('stalactite', 'stalactites', 'icicles', 'stalagmites'):
+            with self.subTest(kind=kind):
+                desc = 'Stalactites and icicles hang from the ceiling.'
+                entry, _, _ = bake(props=[prop(kind, desc)], desc=desc, terrain='CAVERN')
+                self.assertEqual(names(entry), [])
+
 
 if __name__ == '__main__':
     unittest.main()
@@ -1099,7 +1161,7 @@ class RowsReread(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = os.path.join(tmp, 'rr7.jsonl.gz')
             old = {'key': 'mume:1', 'reader': {'model': 'm', 'prompt': 'rr-7', 'date': 'd'},
-                   'items': {'p0': dict(zip(rr7.FIELDS, ['statue'] + good[1:]))}}
+                   'items': {'p0': dict(zip(rr7.FIELDS, ['statue'] + good[1:]), asked=['statue', 'a statue'])}}
             with gzip.open(out, 'wt') as f:
                 f.write(json.dumps(old) + '\n')
             os.makedirs(os.path.join(tmp, 'run', 'out'))
@@ -1107,7 +1169,9 @@ class RowsReread(unittest.TestCase):
                 f.write(json.dumps({'k': 'mume:1', 'i': {'f3': good, 'p0': ['bush'] + good[1:]}}) + '\n')
                 f.write(json.dumps({'k': 'mume:2', 'i': {'f1': good}}) + '\n')
             scope = {'room_items': {'mume:1': [{'id': 'f3'}], 'mume:2': [{'id': 'f1'}, {'id': 'f2'}]}}
-            rep = rr7.add([os.path.join(tmp, 'run')], scope, 'm2', 'd2', out, None)
+            rows = [['vegetation', 'trees', 'oaks', 'stated', 'oaks stand %d' % n] for n in range(4)]
+            read = {key: {'features': rows} for key in ('mume:1', 'mume:2')}
+            rep = rr7.add([os.path.join(tmp, 'run')], scope, 'm2', 'd2', out, None, readings=read)
             self.assertEqual((rep['rooms_added_to'], rep['rooms_new'], rep['rooms_incomplete']), (1, 1, 1))
             got = {d['key']: d for d in map(json.loads, gzip.open(out, 'rt'))}
             self.assertEqual(got['mume:1']['items']['p0']['kind'], 'statue')
@@ -1183,6 +1247,12 @@ class SeenBeyond(unittest.TestCase):
         self.assertIn('well', self.baked(way=False)[0])
         self.assertIn('well', self.baked(beyond_has=False)[0])
 
+    def test_the_ford_seen_through_the_way_is_only_beyond(self):
+        ford = 'You can ford the river here.'
+        square, beyond, _ = self.baked(kind='ford', square=ford, quotes=('ford the river', 'ford the river'))
+        self.assertNotIn('ford', square)
+        self.assertIn('ford', beyond)
+
     def test_a_fence_running_on_stands_in_both(self):
         fence = 'An old wooden fence runs along the road to the south.'
         square, beyond, _ = self.baked(kind='fence', square=fence, quotes=('old wooden fence', 'old wooden fence'))
@@ -1243,3 +1313,101 @@ class WagonLook(unittest.TestCase):
             contents=contents,
         )
         self.assertEqual(names(entry), ['cart:wrecked'])
+
+
+class WallArt(unittest.TestCase):
+    def test_faded_and_few_follow_the_words(self):
+        desc = 'The walls of this cave are cracked and there are some old and now almost completely faded paintings on them.'
+        entry, _, _ = bake(
+            props=[prop('wall_painting', 'completely faded paintings on them', what='faded wall paintings', where='on the walls')],
+            desc=desc,
+            terrain='CAVERN',
+        )
+        item = entry['baked_props'][0]
+        self.assertEqual((item['prop'], item.get('faded'), item.get('few')), ('wall_painting', True, True))
+
+    def test_a_few_faint_carvings_bake_faded_and_few(self):
+        desc = 'There are a few faint carvings on the wall of the cavern, showing goblins worshipping their leaders.'
+        entry, _, _ = bake(
+            props=[prop('wall_relief', 'a few faint carvings on the wall', what='faint carvings', where='on the wall')],
+            desc=desc,
+            terrain='CAVERN',
+        )
+        item = entry['baked_props'][0]
+        self.assertEqual((item['prop'], item.get('faded'), item.get('few')), ('wall_relief', True, True))
+
+    def test_blurred_and_peeling_bake_faded_without_forcing_few(self):
+        blurred = 'Painted images line the walls, though many are blurred with age and even more have been defaced by the orcs.'
+        entry, _, _ = bake(
+            props=[prop('wall_painting', 'Painted images line the walls', what='blurred painted images', where='along the walls')],
+            desc=blurred,
+            terrain='INDOORS',
+            rr7_items={'p0': {'kind': 'wall_painting', 'n': 0, 'amount': 'many'}},
+        )
+        item = entry['baked_props'][0]
+        self.assertEqual((item.get('faded'), item.get('amount')), (True, 'many'))
+
+        peeling = 'The walls have been painted, but the plaster is crumbling and the paint peeling.'
+        entry, _, _ = bake(
+            props=[prop('wall_painting', 'the plaster is crumbling and the paint peeling', what='painted walls', where='on the walls')],
+            desc=peeling,
+            terrain='INDOORS',
+        )
+        item = entry['baked_props'][0]
+        self.assertEqual((item.get('faded'), item.get('amount')), (True, None))
+
+    def test_unrelated_few_or_faded_words_leave_normal_art_alone(self):
+        desc = 'A few torches line the way. Glory long since faded. Intricate carvings cover the walls.'
+        entry, _, _ = bake(
+            props=[prop('wall_relief', 'Intricate carvings cover the walls', what='carvings', where='on the walls')],
+            desc=desc,
+            terrain='INDOORS',
+        )
+        item = entry['baked_props'][0]
+        self.assertNotIn('faded', item)
+        self.assertNotIn('few', item)
+
+    def test_the_rereads_amount_of_several_is_not_the_words_few(self):
+        desc = 'Large murals cover the north and south walls.'
+        entry, _, _ = bake(
+            props=[prop('wall_painting', 'Large murals cover the', what='large murals', where='north and south walls')],
+            desc=desc,
+            terrain='INDOORS',
+            rr7_items={'p0': {'kind': 'wall_painting', 'n': 2, 'amount': 'few'}},
+        )
+        item = entry['baked_props'][0]
+        self.assertEqual(item.get('amount'), 'few')
+        self.assertNotIn('few', item)
+
+    def test_few_things_beside_one_tapestry_are_not_few_tapestries(self):
+        desc = 'This room has few decorative items, with a large tapestry hanging on the eastern wall.'
+        entry, _, _ = bake(
+            props=[prop('wall_painting', 'large tapestry hanging on the', what='large tapestry', where='eastern wall')],
+            desc=desc,
+            terrain='INDOORS',
+        )
+        self.assertNotIn('few', entry['baked_props'][0])
+
+    def test_merged_faded_mention_marks_the_kept_item(self):
+        desc = 'Carvings cover the walls. Faint carvings can be seen on each wall.'
+        entry, _, _ = bake(
+            props=[
+                prop('wall_relief', 'Carvings cover the walls', what='carvings', where='on the walls'),
+                prop('wall_relief', 'Faint carvings can be seen', what='faint carvings', where='on each wall'),
+            ],
+            desc=desc,
+            terrain='INDOORS',
+        )
+        item = entry['baked_props'][0]
+        self.assertEqual(item.get('faded'), True)
+
+    def test_existing_reread_amount_is_kept(self):
+        desc = 'The walls are decorated with paintings, a few portraits and one landscape.'
+        entry, _, _ = bake(
+            props=[prop('wall_painting', 'paintings, a few portraits', what='paintings', where='on the walls')],
+            desc=desc,
+            terrain='INDOORS',
+            rr7_items={'p0': {'kind': 'wall_painting', 'n': 0, 'amount': 'many'}},
+        )
+        item = entry['baked_props'][0]
+        self.assertEqual(item.get('amount'), 'many')

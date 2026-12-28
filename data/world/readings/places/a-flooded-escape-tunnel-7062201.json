@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "a-flooded-escape-tunnel-7062201",
  "space": "space:a-flooded-escape-tunnel",
- "bundle_hash": "3dc1aee908ac",
  "reader": "claude-opus-5-5, Message Batches API, one request a place given the prepare file, one pass pr-1",
  "read_on": "2026-11-22",
  "summary": "A hastily built orc outpost on the plains of the Anduin vale, with a secret escape tunnel beneath it that has flooded. The front door on the west opens into a stone entrance hall. From there the barracks (with a beast pit below a floor grate and a domed watchtower above), the captain's storeroom and a hidden backdoor room open off it. Under a stone plate in the backdoor a drowned chamber and a low, water-filled tunnel run north, bend west and rise to a knee-deep muddy end, which comes up through a flat stone into a ruined cottage.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "hastily carved out of the earth"
+   "quote": "hastily carved out of the earth",
+   "text_hash": "2947f3e21b7f"
   },
   {
    "key": "mume:15174286",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "these are the barracks for the soldiers"
+   "quote": "these are the barracks for the soldiers",
+   "text_hash": "5294cac51b43"
   },
   {
    "key": "mume:3895139",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "the entrance hall of a small outpost"
+   "quote": "the entrance hall of a small outpost",
+   "text_hash": "5f24b350c50c"
   },
   {
    "key": "mume:4206830",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "A domed roof protects the room"
+   "quote": "A domed roof protects the room",
+   "text_hash": "91ed957fe1d8"
   },
   {
    "key": "mume:4903838",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The ceiling of this tiny room"
+   "quote": "The ceiling of this tiny room",
+   "text_hash": "ad9788a4b911"
   },
   {
    "key": "mume:7963040",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "the walls are made of roughly cut stones"
+   "quote": "the walls are made of roughly cut stones",
+   "text_hash": "bd1ed9a0b6ac"
   },
   {
    "key": "mume:14063690",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "was once part of the secret escape"
+   "quote": "was once part of the secret escape",
+   "text_hash": "3dfab6067e8e"
   },
   {
    "key": "mume:2972866",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "This old tunnel was once dry"
+   "quote": "This old tunnel was once dry",
+   "text_hash": "4a872de98b90"
   },
   {
    "key": "mume:11207919",
@@ -87,7 +94,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "The small tunnel turns sharply southwards here"
+   "quote": "The small tunnel turns sharply southwards here",
+   "text_hash": "a9ed941737db"
   },
   {
    "key": "mume:8674386",
@@ -96,7 +104,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "the end of a small tunnel"
+   "quote": "the end of a small tunnel",
+   "text_hash": "749ca29ced29"
   },
   {
    "key": "mume:16657813",
@@ -105,7 +114,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "carved out of the ground"
+   "quote": "carved out of the ground",
+   "text_hash": "4550af3ca3f5"
   },
   {
    "key": "mume:13279264",
@@ -114,7 +124,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "this passage was dug as"
+   "quote": "this passage was dug as",
+   "text_hash": "2d8c60ed7932"
   }
  ],
  "ways": [

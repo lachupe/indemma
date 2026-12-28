@@ -232,7 +232,7 @@ class Made(unittest.TestCase):
                 mock.patch.object(side_frames.landform_field, "hill_and_dry", return_value=(set(), {})), \
                 mock.patch.object(side_frames.way_records, "sides", return_value={}), mock.patch.object(side_frames, "lay_frames", return_value=[]), \
                 mock.patch.object(earthworks_spec, "on_map", return_value=stated), \
-                mock.patch.object(fl, "run", side_effect=lambda *args: given.append(args[-1]) or blank):
+                mock.patch.object(fl, "run", side_effect=lambda *_args, works, **_named: given.append(works) or blank):
             side_frames.lay("", table, "", "", town={}, land=("", None, {}), dikes=told)
         self.assertEqual(given, [stated])
         self.assertEqual(len(told), 1)
@@ -243,7 +243,8 @@ class Made(unittest.TestCase):
         for told in ([], ["space:t: its dike is whole ground by 7 A House"]):
             made = ({"dikes": told, "failures": {}}, [], "")
             with mock.patch.object(side_pieces, "stage", return_value=made), mock.patch("bake.cave_shell.shell_members.shell_record"), \
-                    mock.patch("bake.people.people_pieces.stored_ids"), mock.patch("builtins.print"):
+                    mock.patch("bake.people.people_pieces.stored_ids"), mock.patch.object(side_pieces, "room_facts_in", return_value={}), \
+                    mock.patch.object(side_pieces, "reliefs_in", return_value={}), mock.patch("builtins.print"):
                 codes.append(side_pieces.main(["--map", ""]))
         self.assertEqual(codes, [0, 1])
 
@@ -282,7 +283,8 @@ class Made(unittest.TestCase):
         from bake.side_pieces import side_pieces
         made = ({"dikes": ["space:t: its dike is whole ground by 7 A House"], "failures": {}}, [], "")
         with mock.patch.object(side_pieces, "stage", return_value=made), mock.patch("bake.cave_shell.shell_members.read"), \
-                mock.patch("bake.people.people_pieces.stored_ids"), self.assertRaisesRegex(SystemExit, "space:t.*A House"):
+                mock.patch("bake.people.people_pieces.stored_ids"), mock.patch.object(side_pieces, "room_facts_in", return_value={}), \
+                mock.patch.object(side_pieces, "reliefs_in", return_value={}), self.assertRaisesRegex(SystemExit, "space:t.*A House"):
             side_pieces.extras("", "", "", ways_store="none")
 
 

@@ -1,0 +1,26 @@
+{
+ "name": "hand-20261224-ravine-and-ash-trees",
+ "who": "the review of wave 2b, 2026-12-24 (FIX.1387)",
+ "rooms": [
+  {
+   "room": "map:6600",
+   "frame": "",
+   "evidence": "FIX.1387: the Dark Ravine \"plunges steeply downward\" to the vale; with its crevices no longer read as a hole, only the terrain's default (a tree) is left. Undo: drop this line",
+   "fields": {
+    "ways": {
+     "down": "slope"
+    }
+   }
+  },
+  {
+   "room": "map:20945",
+   "frame": "",
+   "evidence": "FIX.1387: one approaches the hornbeams below \"through a succession of rock walls with fissures\"; with the fissures no longer read as a hole, only the terrain's default (a tree) is left. Undo: drop this line",
+   "fields": {
+    "ways": {
+     "down": "slope"
+    }
+   }
+  }
+ ]
+}

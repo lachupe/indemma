@@ -135,9 +135,8 @@ static func measure(catalogue: MapCatalogue, layout: MapLayout, overlay: MapOver
 			by_area[area]["dead"] = -1
 	totals["layout_warnings"] = layout.warnings.size()
 	var warned: Array[String] = []
-	var about: RegEx = RegEx.create_from_string("(?i)\\b(cells?|claim\\w*)\\b")
 	for warning: String in layout.warnings:
-		if about.search(warning) != null:
+		if SpaceNesting.is_shared_cell_warning(warning):
 			warned.append(warning)
 	totals["claimed_twice_warned"] = warned.size()
 	var result: Dictionary = {"schema": SCHEMA, "areas": Array(areas), "unknown_areas": Array(unknown),
@@ -155,7 +154,7 @@ static func unclaimed_strips(catalogue: MapCatalogue, layout: MapLayout, area_of
 	ids.assign(catalogue.room_table.ids())
 	ids.sort()
 	for id: String in ids:
-		if layout.deathtrap(id) or catalogue.field(id, "terrain", "") != "CITY":
+		if layout.undrawn(id) or catalogue.field(id, "terrain", "") != "CITY":
 			continue
 		for side: int in range(4):
 			for gap: Vector2 in SideGaps.runs(layout, id, side):
@@ -167,7 +166,7 @@ static func unclaimed_strips(catalogue: MapCatalogue, layout: MapLayout, area_of
 static func jumps(catalogue: MapCatalogue, layout: MapLayout, area_of: Dictionary[String, String]) -> Array[Dictionary]:
 	var pairs: Dictionary[String, Dictionary] = {}
 	for id: String in catalogue.room_table.ids():
-		if layout.deathtrap(id):
+		if layout.undrawn(id):
 			continue
 		var frame: StringName = layout.frame_of(id)
 		var cell: Vector3i = layout.cell_of(id)
@@ -178,7 +177,7 @@ static func jumps(catalogue: MapCatalogue, layout: MapLayout, area_of: Dictionar
 				continue
 			var flags: Array = TypedRead.arr(TypedRead.dict_of(exits[direction]), "flags")
 			for target: String in catalogue.room_table.leads(id, direction):
-				if target == id or layout.deathtrap(target) or layout.frame_of(target) != frame:
+				if target == id or layout.undrawn(target) or layout.frame_of(target) != frame:
 					continue
 				if side >= 0:
 					if target in layout.beside(id, side) or RectIndex.stair_across(layout, id, target, side) \
@@ -264,7 +263,7 @@ static func far_rooms(catalogue: MapCatalogue, layout: MapLayout, area_of: Dicti
 				(incoming[target] as Array).append(id)
 	var found: Array[Dictionary] = []
 	for id: String in catalogue.room_table.ids():
-		if layout.deathtrap(id):
+		if layout.undrawn(id):
 			continue
 		var frame: StringName = layout.frame_of(id)
 		var joined: Array[String] = []
@@ -274,7 +273,7 @@ static func far_rooms(catalogue: MapCatalogue, layout: MapLayout, area_of: Dicti
 		candidates.append_array(TypedRead.arr_of(incoming.get(id, [])))
 		for other: Variant in candidates:
 			var room: String = str(other)
-			if room != id and not room in joined and not layout.deathtrap(room) and layout.frame_of(room) == frame:
+			if room != id and not room in joined and not layout.undrawn(room) and layout.frame_of(room) == frame:
 				joined.append(room)
 		if joined.is_empty():
 			continue

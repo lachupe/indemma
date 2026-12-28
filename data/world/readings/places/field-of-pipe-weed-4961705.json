@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "field-of-pipe-weed-4961705",
  "space": "space:field-of-pipe-weed",
- "bundle_hash": "9cb1c8cb2d51",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "The pipe-weed farm of Staddle: a rutted village trail comes south out of the woods between low wooden buildings, past a tool shed and a hobbit's cabin, to a great drying barn. Around and south of the barn lie hedged, fenced fields of pipe-weed in straight rows, reached through the barn's doors or a sagging gate, and the trail curves away west to the fields north of Bree-hill.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the village trail continues north and south"
+   "quote": "the village trail continues north and south",
+   "text_hash": "2271b021c41d"
   },
   {
    "key": "mume:5866226",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Inside the shed, it is surprisingly roomy"
+   "quote": "Inside the shed, it is surprisingly roomy",
+   "text_hash": "8f526ae73022"
   },
   {
    "key": "mume:11767751",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Deep ruts create a ridged pattern"
+   "quote": "Deep ruts create a ridged pattern",
+   "text_hash": "afe642f021b4"
   },
   {
    "key": "mume:4999471",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "hang from the rafters of the ceiling"
+   "quote": "hang from the rafters of the ceiling",
+   "text_hash": "b558aac1f10a"
   },
   {
    "key": "mume:6754512",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The trail follows along a wooden fence"
+   "quote": "The trail follows along a wooden fence",
+   "text_hash": "da27ba3bced5"
   },
   {
    "key": "mume:11752067",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "They seem more recently planted"
+   "quote": "They seem more recently planted",
+   "text_hash": "588d2d0ebf1f"
   },
   {
    "key": "mume:9488677",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The pipe-weed field extends from the west"
+   "quote": "The pipe-weed field extends from the west",
+   "text_hash": "e07e9b75d3a0"
   },
   {
    "key": "mume:1138852",
@@ -78,7 +84,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Entering the cabin, a large, brick-lined hearth"
+   "quote": "Entering the cabin, a large, brick-lined hearth",
+   "text_hash": "014b741bb924"
   },
   {
    "key": "mume:9470833",
@@ -87,7 +94,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "A subtle herbal aroma lingers on the wind"
+   "quote": "A subtle herbal aroma lingers on the wind",
+   "text_hash": "14ebc8aa7728"
   },
   {
    "key": "mume:15186828",
@@ -96,7 +104,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "extend far into the southern distance"
+   "quote": "extend far into the southern distance",
+   "text_hash": "eb516fc7af7c"
   },
   {
    "key": "mume:3005800",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The rows of densely planted pipe-weed"
+   "quote": "The rows of densely planted pipe-weed",
+   "text_hash": "b5b7d6fb78c0"
   },
   {
    "key": "mume:5164231",
@@ -114,7 +124,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The pipe-weed bushes grow especially tall"
+   "quote": "The pipe-weed bushes grow especially tall",
+   "text_hash": "4867d3d6dbc9"
   },
   {
    "key": "mume:6314164",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Piles of dung lay steaming and stinking"
+   "quote": "Piles of dung lay steaming and stinking",
+   "text_hash": "f50f6fc6ec85"
   },
   {
    "key": "mume:1798139",
@@ -132,7 +144,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "short grasses extend into the distance"
+   "quote": "short grasses extend into the distance",
+   "text_hash": "513c9a594d99"
   },
   {
    "key": "mume:354609",
@@ -141,7 +154,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "a wide, tamped-down pathway"
+   "quote": "a wide, tamped-down pathway",
+   "text_hash": "c072744055db"
   }
  ],
  "ways": [],

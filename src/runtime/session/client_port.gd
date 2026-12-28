@@ -7,7 +7,7 @@ signal asked(package: String, body: String)
 
 const HOST: String = "127.0.0.1"
 const DEFAULT_PORT: int = 4242
-const LINE_MOST: int = 65536
+const LINE_MOST: int = TelnetLines.LINE_MOST
 const WAITING_MOST: int = 1 << 24
 const HELLO: String = "Connected to the running game. Lines go where the game's own command line sends them; #help lists the client's commands.\n"
 const BUSY: String = "Another client is connected to this game already.\n"
@@ -31,10 +31,14 @@ var _line_open: bool = false
 var _own_echo: String = ""
 
 func _init() -> void:
+	add_to_group(QuitExit.LEAVERS)
 	name = "ClientPort"
 
 func _ready() -> void:
 	set_process(on)
+
+func leave_at_quit() -> void:
+	close()
 
 func _exit_tree() -> void:
 	close()
@@ -138,11 +142,17 @@ func listen() -> bool:
 	var waiting: int = client.get_available_bytes()
 	if waiting <= 0:
 		return true
-	var got: Array = client.get_data(waiting)
+	return accept_read(client.get_data(mini(waiting, LINE_MOST)))
+
+func accept_read(got: Array) -> bool:
+	if got.size() != 2 or got[0] != OK or not got[1] is PackedByteArray:
+		return false
 	var bytes: PackedByteArray = got[1]
-	if _first and bytes[0] == TLS_HELLO:
+	if bytes.is_empty() or (_first and bytes[0] == TLS_HELLO):
 		return false
 	var lines: PackedStringArray = telnet.feed(bytes)
+	if telnet.invalid:
+		return false
 	outgoing.append_array(telnet.replies)
 	telnet.replies.clear()
 	var messages: Array[PackedStringArray] = telnet.messages.duplicate()
@@ -158,7 +168,7 @@ func listen() -> bool:
 		asked.emit(message[0], message[1])
 		if client == null:
 			return true
-	return telnet.pending.size() <= LINE_MOST
+	return true
 
 func take(line: String) -> void:
 	tell_echo()
@@ -171,9 +181,11 @@ func take(line: String) -> void:
 	_own_echo = ""
 
 func tell(package: String, payload: Dictionary) -> bool:
+	return client == null or not telnet.gmcp or tell_packed(TelnetLines.message(package, payload))
+
+func tell_packed(bytes: PackedByteArray) -> bool:
 	if client == null or not telnet.gmcp:
 		return true
-	var bytes: PackedByteArray = TelnetLines.message(package, payload)
 	if outgoing.size() + bytes.size() > WAITING_MOST:
 		return false
 	outgoing.append_array(bytes)

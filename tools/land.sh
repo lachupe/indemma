@@ -308,7 +308,7 @@ fi
 
 lock="$common/landing-lock"
 log="$common/landing.log"
-mine=0
+mine=0 prepared=""
 note() { echo "land.sh: $*"; }
 no_slot() {
   local refused; refused="$(tools/godot_slot.sh "--refusal=$land_began" 2>/dev/null)"
@@ -439,7 +439,13 @@ if [[ -n "$branch_base" ]]; then
   mm_check_records "$branch_base"
 fi
 release() {
-  if (( mine )); then rm -rf "$lock"; mine=0; note "lock released"; fi
+  if (( mine )); then
+    mv -T "$lock" "$prepared" || { note "cannot release $lock" >&2; exit 2; }
+    mine=0
+    note "lock released"
+  fi
+  [[ -z "$prepared" ]] || rm -rf -- "$prepared"
+  prepared=""
 }
 drop_landed_branches() {
   local added sha ref leases=() refs=() said=()
@@ -454,7 +460,69 @@ drop_landed_branches() {
   if git push -q "${leases[@]}" "$remote" "${refs[@]}"; then note "landed, so removed from $remote: ${said[*]}"
   else note "some landed branches stay on $remote (git, above), of: ${said[*]}" >&2; fi
 }
-cleanup_exit() { (( pushed )) || undo_changelog; release; land_turn_release; }
+store_upload_pid="" store_upload_log="" store_upload_started=0 store_upload_ran=0
+stop_store_upload() {
+  [[ -n "$store_upload_pid" ]] || return 0
+  if kill -0 "$store_upload_pid" 2>/dev/null; then
+    kill -TERM -- "-$store_upload_pid" 2>/dev/null || kill -TERM "$store_upload_pid" 2>/dev/null || true
+    wait "$store_upload_pid" 2>/dev/null || true
+  fi
+  store_upload_pid=""
+}
+start_store_upload() {
+  (( ! dry )) || return 0
+  mapfile -t _old_ulogs < <(ls -1t "$common"/store-upload-*.log 2>/dev/null | tail -n +11)
+  (( ${#_old_ulogs[@]} == 0 )) || rm -f -- "${_old_ulogs[@]}"
+  store_upload_log="$common/store-upload-${branch//\//-}-$$.log"
+  setsid bash -c 'tools/store.sh upload-world' > "$store_upload_log" 2>&1 < /dev/null 8>&- 9>&- &
+  store_upload_pid=$!
+  store_upload_started=$EPOCHSECONDS
+  store_upload_ran=1
+  note "store upload started in background (pid $store_upload_pid, log $store_upload_log)"
+}
+wait_store_upload() {
+  [[ -n "$store_upload_pid" ]] || return 0
+  local rc=0 elapsed=0 limit="${STORE_UPLOAD_TIMEOUT:-1800}"
+  while kill -0 "$store_upload_pid" 2>/dev/null; do
+    elapsed=$(( EPOCHSECONDS - store_upload_started ))
+    if (( elapsed >= limit )); then
+      stop_store_upload
+      note "store upload TIMED OUT after ${elapsed}s (limit ${limit}s, log $store_upload_log); run land.sh again" >&2
+      return 1
+    fi
+    sleep 0.2
+  done
+  wait "$store_upload_pid" || rc=$?
+  elapsed=$(( EPOCHSECONDS - store_upload_started ))
+  store_upload_pid=""
+  if (( rc != 0 )); then
+    note "store upload FAILED after ${elapsed}s (exit $rc, log $store_upload_log): $(tail -n 3 "$store_upload_log" 2>/dev/null | tr '\n' ' ')" >&2
+    return 1
+  fi
+  note "store upload finished in ${elapsed}s"
+  return 0
+}
+world_commit_changed() {
+  python3 - "$1" <<'PY' 2>/dev/null
+import json, subprocess, sys
+def w(rev):
+    r = subprocess.run(["git", "show", f"{rev}:data/store.json"], capture_output=True, text=True)
+    if r.returncode != 0:
+        return ""
+    return ((json.loads(r.stdout).get("packs") or {}).get("world") or {}).get("commit") or ""
+base_w, head_w = w(sys.argv[1]), w("HEAD")
+sys.exit(0 if head_w and head_w != base_w else 1)
+PY
+}
+verify_store_record() {
+  [[ -f tools/store_check.py && -f data/store.json ]] || return 0
+  local extra=()
+  if (( store_upload_ran )) || world_commit_changed "$base"; then
+    extra=(--strict-world)
+  fi
+  python3 tools/store_check.py verify-record "${extra[@]}" 8>&- 9>&-
+}
+cleanup_exit() { stop_store_upload; (( pushed )) || undo_changelog; release; land_turn_release; }
 # The CHANGELOG entry (tools/changelog_add.py): the file and/or the text when given, else the branch's Changelog: trailers (the
 # commits that are not on main: $1..HEAD, merges excluded), as one commit; rolls the old entries (tools/changelog_roll.py).
 pre_changelog="" pushed=0
@@ -511,23 +579,27 @@ note "first in the landing queue"
 # bake/release.sh): a package waits behind the queue's holder, so holding the holder back deadlocked the two (2026-11-16).
 export LANDING_QUEUE_HELD=1
 
-# A process's start time (/proc/<pid>/stat field 22), which tells a live pid from a reused one.
-started_at() { awk '{print $22}' "/proc/$1/stat" 2>/dev/null; }
-
 take_lock() {
-  local deadline=$(( $(date +%s) + wait_min * 60 )) owner pid host start age
-  until mkdir "$lock" 2>/dev/null; do
+  local deadline=$(( $(date +%s) + wait_min * 60 )) owner pid host start age local_host born
+  born="$(proc_start "$$")"
+  local_host="$(< /proc/sys/kernel/hostname)"
+  [[ -n "$born" && -n "$local_host" ]] || { note "missing lock identity" >&2; return 1; }
+  prepared="$(mktemp -d "$lock.preparing.XXXXXXXX")" || return 1
+  printf '%s %s %s (land.sh pid %s start %s host %s)\n' "$session" "$(date '+%Y-%m-%d %H:%M')" "$branch" "$$" "$born" "$local_host" > "$prepared/owner" || return 1
+  while true; do
+    mv -nT "$prepared" "$lock" || return 1
+    [[ -d "$prepared" ]] || { mine=1; return 0; }
     owner="$(cat "$lock/owner" 2>/dev/null)"
     pid="$(sed -n 's/.*(land.sh pid \([0-9]*\) start \([0-9]*\) host \([^)]*\)).*/\1/p' <<<"$owner")"
     start="$(sed -n 's/.*(land.sh pid \([0-9]*\) start \([0-9]*\) host \([^)]*\)).*/\2/p' <<<"$owner")"
     host="$(sed -n 's/.*(land.sh pid \([0-9]*\) start \([0-9]*\) host \([^)]*\)).*/\3/p' <<<"$owner")"
-    if [[ -n "$pid" && "$host" == "$(cat /proc/sys/kernel/hostname)" && "$(started_at "$pid")" != "$start" ]]; then
-      local aside="$lock.stale-$(date +%Y%m%d-%H%M%S)"
-      mv "$lock" "$aside" 2>/dev/null && {
+    if [[ -n "$pid" && -n "$start" && "$host" == "$local_host" && "$(proc_start "$pid")" != "$start" ]]; then
+      local aside="$lock.stale-$(date +%Y%m%d-%H%M%S)-${prepared##*.}"
+      mv -T "$lock" "$aside" 2>/dev/null && {
         note "a dead land.sh's lock moved aside to $aside: ${owner:-no owner}" >&2
         echo "$(date '+%Y-%m-%d %H:%M:%S') stale lock moved aside by \"$session\": $owner" >> "$log"
+        continue
       }
-      continue
     fi
     age=$(( ($(date +%s) - $(stat -c %Y "$lock" 2>/dev/null || date +%s)) / 60 ))
     (( age < 15 )) || note "the lock is ${age} min old: ${owner:-no owner file}. Ask its owner; not removed." >&2
@@ -536,8 +608,6 @@ take_lock() {
     fi
     sleep 15
   done
-  mine=1
-  echo "$session $(date '+%Y-%m-%d %H:%M') $branch (land.sh pid $$ start $(started_at $$) host $(cat /proc/sys/kernel/hostname))" > "$lock/owner"
 }
 
 # A merge conflicting in tests/architecture_allowlist.json and architecture_smoke.gd is merged by tools/merge_allowlist.py
@@ -615,13 +685,20 @@ retest_gate() {
     quick_gate "$1"; return
   fi
   (( code == 0 )) || return 5
-  mapfile -t names < <(printf '%s\n' scripts_compile_smoke "$said" ${tests//,/ } | awk 'NF && !seen[$0]++')
+  IFS=, read -ra names <<< "$tests"
+  mapfile -t names < <(printf '%s\n' scripts_compile_smoke "$said" "${names[@]}" | awk 'NF && !seen[$0]++')
   result="${#names[@]} test(s) again, the others passed in the whole gate"
   note "tests only, no bake: ${names[*]}"
   GATE_MAIN_REF="$1" tools/quick_gate.sh "--base=$1" "${names[@]}" 8>&- 9>&- || return "$?"
   said="$(python3 tools/gate_retest.py "--postpone=$postpone")"; code=$?
   while IFS= read -r name; do note "$name"; done <<< "$said"
   return "$code"
+}
+
+run_named_tests() {
+  local -a names=()
+  IFS=, read -ra names <<< "$1"
+  tests/run_all.sh "${names[@]}" 8>&- 9>&-
 }
 
 run_tests() {
@@ -633,9 +710,9 @@ run_tests() {
       tests/run_all.sh --tier=fast 8>&- 9>&- || return
     else
       pick "$1" || return 1
-      tests/run_all.sh ${picked//,/ } 8>&- 9>&- || return
+      run_named_tests "$picked" || return
     fi
-    [[ -z "$tests" ]] || tests/run_all.sh ${tests//,/ } 8>&- 9>&-
+    [[ -z "$tests" ]] || run_named_tests "$tests"
   fi
 }
 result="picked tests"; (( allfast )) && result="fast tier"; (( notests )) && result="no tests"; (( full )) && result="full suite"
@@ -713,10 +790,13 @@ for round in 1 2 3; do
       GATE_PHASE=before run_tests "$base"
       stop_on "$?" "$result before the bake" "tests failed ($result) before the bake; nothing baked, nothing pushed"
       gated_before_bake=1
-      push_args="--take-mine --only=world"
+      push_args="--take-mine --only=world --stage-only"
       release_args=(--run ${bake_resume:+"--resume=$bake_resume"} ${bake_from:+"--from=$bake_from"} ${bake_manual:+"$bake_manual"} ${bake_record:+"--kept-record=$bake_record"})
       note "a bake is needed (${stale%%$'\n'*}): bake/release.sh ${release_args[*]}"
       disk_floor_held "$PWD" "the release bake for $branch" || exit 6
+      if [[ -n "${GODOT_SLOT_PACKAGE:-}" && -n "${MACHINE_LEASE:-}" ]]; then
+        python3 -B tools/machine_lease.py take "$MACHINE_LEASE" 8>&- 9>&- || note "the machine is not held for $MACHINE_LEASE (above); the bake goes on"
+      fi
       RELEASE_PUSH_ARGS="$push_args" bake/release.sh "${release_args[@]}" 8>&- 9>&-; baked=$?
       (( baked != 75 )) || no_slot "the release bake; the kept run is named above"
       (( baked == 0 )) || { note "the release bake failed (above; a kept run is named there); nothing pushed" >&2; exit 1; }
@@ -727,7 +807,14 @@ for round in 1 2 3; do
       git rm -q --ignore-unmatch -- data/world/bake_pending.json
       git -c user.email=lachupe@gmail.com commit -q -m "$made_by" || note "the bake changed nothing to commit"
       python3 -m bake.needs "${stale_map[@]}" > /dev/null 2>&1 || { note "data/world still needs a bake after the bake (bake/needs.py); nothing pushed" >&2; exit 1; }
+      start_store_upload
     fi
+  fi
+
+  if [[ -z "$store_upload_pid" ]] && (( ! dry )) && [[ -f tools/store_check.py && -f data/store.json ]] \
+      && world_commit_changed "$base" \
+      && ! python3 tools/store_check.py verify-record --strict-world --quiet 8>&- 9>&-; then
+    start_store_upload
   fi
 
   # 2. The tests, outside the lock (tests/run_all.sh: at NICE, GATE_JOBS at a time, each under a timeout). The first round
@@ -751,11 +838,12 @@ for round in 1 2 3; do
       tests/run_all.sh --tier=fast 8>&- 9>&-
       stop_on "$?" "the fast tier on the moved main" "fast tier failed after merging the moved main; nothing pushed"
     else
-      pick "$base" && tests/run_all.sh ${picked//,/ } 8>&- 9>&-
+      pick "$base" && run_named_tests "$picked"
       stop_on "$?" "the picked tests on the moved main" "picked tests failed after merging the moved main; nothing pushed"
     fi
   fi
   if (( dry )); then note "dry run: merged $remote/main and passed $result; stopping before the lock"; exit 0; fi
+  wait_store_upload || exit 1
 
   # 3. Under the lock: main must still be what was merged and tested.
   take_lock || exit 2
@@ -819,6 +907,11 @@ for round in 1 2 3; do
   fi
 
   # 5. The push (MMapper's half first, AGT.12).
+  wait_store_upload || { undo_changelog; exit 1; }
+  if ! verify_store_record; then
+    undo_changelog
+    note "REFUSED: origin store lacks the commit(s) data/store.json names (above); nothing pushed" >&2; exit 1
+  fi
   if ! mm_push; then undo_changelog; exit 4; fi
   heads_before="$(git ls-remote --heads "$remote")" || note "the branches of $remote could not be listed; the landed ones stay there" >&2
   if ! git push -q "$remote" HEAD:main; then
@@ -864,6 +957,12 @@ for round in 1 2 3; do
   fi
   if [[ -n "$stage_pending" ]]; then release; stage_landed "$moved"; fi
   drop_landed_branches "$moved" "$heads_before"
+  # The user, 2026-12-28: a landing also clears the worktrees whose work is on main. It never fails the landing.
+  # Only against the real origin (LAND_REMOTE may be a scratch one, whose main says nothing about the work here).
+  if [[ "$remote" == origin ]]; then
+    timeout 900 python3 -B tools/worktree_sweep.py --apply --seconds=120 2>&1 | sed 's/^/land.sh: sweep: /' \
+      || note "the worktree sweep did not finish (above); the landing stands" >&2
+  fi
   if (( cleanup )); then
     git fetch -q "$remote" main 2>/dev/null
     if git merge-base --is-ancestor HEAD FETCH_HEAD 2>/dev/null; then

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "inside-the-farmstead-12408278",
  "space": "space:inside-the-farmstead",
- "bundle_hash": "d4c8c7ee2458",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "Beorn's farmstead inside its high thorn hedge: through the hidden gate in the west a walker comes onto a gardened meadow that slopes gently southeast, past beehive fields, a stable and outbuildings to a courtyard before the long wooden house. The hall is roofed timber with a door south onto a veranda over the flower gardens, from which a garden path loops back north past the barn.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "ground seems to descend slightly southeastwards"
+   "quote": "ground seems to descend slightly southeastwards",
+   "text_hash": "883c6077800c"
   },
   {
    "key": "mume:16659059",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the vivid\ngarden, that shines"
+   "quote": "the vivid\ngarden, that shines",
+   "text_hash": "bca6237737e6"
   },
   {
    "key": "mume:8548524",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "This wide path goes down through the hillside"
+   "quote": "This wide path goes down through the hillside",
+   "text_hash": "cd962de1b977"
   },
   {
    "key": "mume:6460537",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "comes running through wide gardens"
+   "quote": "comes running through wide gardens",
+   "text_hash": "a44973227f60"
   },
   {
    "key": "mume:6673579",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "A deafening noise fills the air"
+   "quote": "A deafening noise fills the air",
+   "text_hash": "ab3670d560c2"
   },
   {
    "key": "mume:2004822",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the animals can lie on the grass"
+   "quote": "the animals can lie on the grass",
+   "text_hash": "7b84e7faaf15"
   },
   {
    "key": "mume:15573418",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Running through the wide gardens"
+   "quote": "Running through the wide gardens",
+   "text_hash": "f51610883ff2"
   },
   {
    "key": "mume:10257530",
@@ -78,7 +84,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This little long building always seems"
+   "quote": "This little long building always seems",
+   "text_hash": "902b9f53c02d"
   },
   {
    "key": "mume:11188952",
@@ -87,7 +94,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This high square building is divided"
+   "quote": "This high square building is divided",
+   "text_hash": "b0a21fc87eaa"
   },
   {
    "key": "mume:714704",
@@ -96,7 +104,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "the sides\nof this little courtyard"
+   "quote": "the sides\nof this little courtyard",
+   "text_hash": "e2aeaa0ed07a"
   },
   {
    "key": "mm:9709",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "like a great rainbow over the ground"
+   "quote": "like a great rainbow over the ground",
+   "text_hash": "9aa7e66090a1"
   },
   {
    "key": "mume:15896248",
@@ -114,7 +124,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "support the roof that, like the walls"
+   "quote": "support the roof that, like the walls",
+   "text_hash": "80f7f044872d"
   },
   {
    "key": "mm:103153",
@@ -123,7 +134,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This extensive porch, propped on wooden posts"
+   "quote": "This extensive porch, propped on wooden posts",
+   "text_hash": "3c450f847bb5"
   }
  ],
  "ways": [],

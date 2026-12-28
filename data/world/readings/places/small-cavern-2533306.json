@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "small-cavern-2533306",
  "space": "space:small-cavern-3",
- "bundle_hash": "723ffad14c26",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "Two small orc-dug caves cut into the wall of a canyon: a guard cavern behind a hidden rockwall door off the Canyon Floor, with a door up to the Cracked Plains above, and a cold sleeping chamber east of it where an orc shaman sleeps. A walker comes in through the secret door from the canyon or down from the plains, finds the guards' cavern and steps east into the shaman's chamber, a dead end.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "cut out of the rock of the"
+   "quote": "cut out of the rock of the",
+   "text_hash": "6263a157ac9e"
   },
   {
    "key": "mume:5744343",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "this rough cave is a work of"
+   "quote": "this rough cave is a work of",
+   "text_hash": "41429debea4e"
   }
  ],
  "ways": [],

@@ -148,17 +148,35 @@ The default is 100 % on every adapter, including integrated GPUs. Existing autom
 on the next start; explicit choices are preserved. 75 % remains available in Game > Graphics… and via
 `--render-scale=0.75` as a performance option. The Balanced preset continues to offer 75 %.
 
-## Model texture detail (2026-10-11)
+## Model texture detail (2026-12-27)
 
-Game > Graphics… > Model textures offers High (up to 1024 px, default) and Low (up to 256 px).
-The setting is stored as `[indemma] model_textures="high"` or `"low"` in renderer.cfg and applies
-on restart. The previous `character_textures` key is read as a fallback. Render scale is independent.
-The profile preview always uses High, a viewport four times its display dimensions, and MSAA 4x.
+Choose a preset in the launcher or Game > Graphics, then restart. On Mobile and Forward+ the
+preset selects how much detail eligible model textures can show nearby. Render scale stays independent.
 
-All 832 installed Meshy models have both variants, including players, NPCs, creatures, weapons,
-props and fitted wall kits. `data/meshy_texture_variants.json` maps canonical catalogue paths to
-Low resources. The body loader, world loaders, material pinning and background kit warmer resolve
-that mapping before reading resources; missing variants fall back to High. Other packs are unchanged.
+| Preset | Model textures | Initial longest edge | Nearby longest edge |
+|---|---|---:|---:|
+| Minimum | Minimum | 32 px | 128 px |
+| Laptop | Low | 64 px | 256 px |
+| Balanced | Medium | 128 px | 512 px |
+| Full | High | 256 px | Native |
+
+Each preset selects Medium for visible characters with a Medium copy and switches off the
+uncompressed override. Choose a different character tier after choosing the preset for a custom setup.
+A smaller source stays at its own size. The profile preview still requests the best installed character tier.
+
+The game keeps the chosen mip chain in RAM. It uploads a smaller image first, gives visible characters
+first access to available space, then restores scenery detail. After four seconds without demand a
+texture becomes eligible to shrink. This costs system RAM and saves graphics memory. The upload
+budget uses the renderer's total usage and leaves room for replacement. It cannot guarantee that
+the whole game fits a particular card. Compatibility, the uncompressed override, images without mipmaps
+and unsupported imports keep their previous loading paths.
+
+On Mobile, switching shadows off releases dedicated shadow meshes. Switching shadows back on uses
+ordinary surfaces for models whose dedicated meshes have been released. Forward+ keeps the meshes for depth rendering.
+
+The setting is stored as `[indemma] model_textures` in renderer.cfg. The previous `character_textures`
+key is read as a fallback. Minimum and Low use the Low model variant from
+`data/meshy_texture_variants.json` where installed. Characters use their own tier list.
 Player Low resources remain under `players/low`; other Low resources are under
 `assets/texture_variants/meshy/low`, retaining the original relative directory structure.
 
@@ -191,27 +209,17 @@ The renderer and the graphics preset a machine's first start comes up on are pic
 the top of this page (Mobile on an integrated GPU, Forward+ on a discrete one, decided in `RendererChoice.wanted()` by
 the adapter's type) and FEAT.556's `AdapterRule` are both folded into it; neither decides anything any more.
 
-- **What is asked of the machine**: the adapter's name, its kind (`integrated`, `discrete`, `virtual`, `cpu`; empty where
-  it cannot be seen, which is always so in the launcher: it runs on Compatibility), the memory in MB (0 where unknown) and
-  the OS name. Not asked: graphics memory (the engine does not report an adapter's total) and anything about shaders
-  (FEAT.573, "Question for the user").
-- **A row** has an `id`, a `tier`, a `preset`, a `renderer`, its reason in words (`why`) and one or more conditions, all
-  of which must hold: `adapter` (pieces of the name, any one found in it, case ignored), `adapter_not` (none found), `os`,
-  `kind`, `ram_below_mb` (memory known and below), `ram_from_mb` (memory known and at least). "GPU generation" is the
-  adapter names: a few per vendor, plain text, no patterns. No row
-  turns the shader warm-up off (ADR 0536).
-- **Tiers, most cautious first**: `fragile` (a card known to fail: the bar Mac's Radeon Pro 5300M on macOS, Minimum on
-  Mobile, ADR 0292), then `careful` (a software renderer, little memory, an integrated chip by kind or by name, an older
-  card), then `strong` (a recent upper-range card with 16 GB of memory or more: the top preset on Forward+). A row of an
-  earlier tier wins over any row of a later one, wherever the rows stand in the file; inside a tier the first row wins.
-- **A machine no row matches** gets the table's `otherwise` row: Forward+ and Balanced, the middle preset (the main
-  features on, not everything at its maximum).
-- **Who picks.** The launcher, before the first start, on a scratch copy of the file, and writes it at Play
-  (`LauncherGraphics`). The game itself only where it was started without the launcher (`StartPick.settle()`, from
-  `RendererChoice.check_at_start()`), through the same function.
-- **Written once, then marked**: `[indemma] adapter_rule = "<row id>"`. A marked file is never picked for again, on any
-  machine; under Auto a later start holds the renderer the file names, whoever wrote it (the pick, or the player in the
-  launcher's panel).
+The launcher reads the adapter name, OS, CPU thread count, physical and available RAM. Its
+Compatibility renderer can lack the adapter type and dedicated capacity. On the first untouched
+Auto launch the game can refine that preview using the discrete Vulkan device. A manual selection,
+a previous choice or crash recovery prevents a new preview from replacing it.
+
+The calculation starts at Full. Fragile devices take precedence. Among applicable limits the
+lightest preset wins, with file order breaking ties in a tier. Unknown hardware falls back to
+Balanced on Forward+. A verified 4 GiB discrete card can use Balanced on Mobile while a much
+older card, at most four logical processors or less than 12 GB of RAM can lower that to Laptop.
+Available RAM is a separate input for optional preparation. The rule stores its ID in `adapter_rule`.
+
 - **Never over a player's choice**: nothing is written when Game > Renderer holds a fixed renderer, when the file names a
   renderer other than the pick's, when it holds a row of the presets or a frame cap or render scale the game did not
   write itself, or when a clean start is on record for this adapter (`StartLadder.clean_on()`): the pick is the first
@@ -226,7 +234,7 @@ the adapter's type) and FEAT.556's `AdapterRule` are both folded into it; neithe
 
 Nothing can be caught at the moment a GPU hangs or a driver ends the program, so every risky stage of a start is written
 to one record before it runs and taken out when it is through: `user://start_record.json`, owned by `StartLadder`
-(src/runtime/render/start_ladder.gd; facts `start.stage_record` and `start.land_bake_allowed`). The next start reads it in
+(src/runtime/render/start_ladder.gd; fact `start.stage_record`). The next start reads it in
 `RendererChoice.check_at_start()`, after the first start's pick. The decision is one pure function,
 `StartLadder.decide(record, seen, mode)`; the writers only call `enter()`, `leave()`, `move()`, `clean()` and `closed()`.
 
@@ -235,12 +243,9 @@ to one record before it runs and taken out when it is through: `user://start_rec
 | `renderer` (the renderer coming up) | the process before: the launcher at Play (`launch()`), or the game before it restarts for its renderer | the game's start reads it as its own (the restart's mark, or the launcher's id in `INDEMMA_START_ID`) |
 | `world_frame` (the load up to the first world frame) | the first map load's beginning (`check_at_start()` only marks the record as this start's, `watch()`: a game left before it loads a map is no death) | the start-up monitor finished loading |
 | `warm_pass` (the shader warm-up's pass) | `ShaderWarmup.begin()`, with the device | 120 frames after its view is shown (`leave(WARM_PASS)`) |
-| `land_variants` (the land's shader variants compiling) | `LandBake.setup()` | the variants compiled |
-| `land_draw` (the land bake's first fill) | the first tile's first pass | the first fill is all baked, or the bake stopped at its ceiling |
-| `first_minute` | loading finished | the start is stable: 30 s on with the land bake idle, at the latest 180 s on (`stable()`); then the start is clean and its adapter goes on the record's clean list |
+| `first_minute` | loading finished | the start is stable: 30 s on with the near land settled, at the latest 180 s on (`stable()`); then the start is clean and its adapter goes on the record's clean list |
 
-The stage that stopped is the last one entered and not left. A risky stage entered after the clean mark (Land detail
-raised an hour in) opens the record again until it is through. A game that ends by itself closes its record
+The stage that stopped is the last one entered and not left. A risky stage entered after the clean mark opens the record again until it is through. A game that ends by itself closes its record
 (`closed()`), so only a death leaves a stage open.
 
 What "safer" means is a ladder per stage (`StartLadder.LADDERS`); the rung taken is the first that changes the settings
@@ -251,22 +256,16 @@ starts never die in the same stage on the same settings (the warm-up alone is tr
 | --- | --- |
 | `renderer` | back to the renderer a restart came from; else Mobile (from Forward+); Compatibility |
 | `warm_pass` | the first death: the same settings once more; a second in a row (`warm_deaths` in the record, 0 again once a pass is through): Minimum; Mobile; Compatibility. The warm-up is never turned off (ADR 0536) |
-| `land_variants`, `land_draw` | Land detail off; Minimum; Mobile; Compatibility |
 | `world_frame`, `first_minute` | Minimum on the same renderer; Mobile (from Forward+); Compatibility (FEAT.556's order) |
 
 - One rung per death, never back up by itself. A start on Compatibility with nothing left says so and changes nothing.
-- Rows are written only after a death, and only the rung's own (Land detail, the Minimum preset, the
+- Rows are written only after a death, and only the rung's own (the Minimum preset, the
   renderer with its mark `[indemma] safe_renderer`); while the file still names the marked renderer later starts hold
   it; a row or renderer the player sets afterwards stays.
-- The start says why in one sentence naming the stage ("the last start stopped while the land was drawn into its
-  textures, so this one uses Land detail off; Game > Graphics can change it back."): in the log, as a flash, in the
+- The start says why in one sentence naming the stage: in the log, as a flash, in the
   start panel's renderer row, and in the launcher's Graphics panel.
 - A death on another adapter (the card was changed) takes no rung here.
 - To turn it off: `safe_start = "off"` under `[indemma]` in `user://renderer.cfg` (default `auto`).
-- **The land bake's trips** (FIX.1002) are a field of the same record: a bake stopped at its ceiling
-  (`BUDGET_CEILING_MS`, `BUDGET_HARD_MS`) counts once a start, a clean fill resets the count, and after two the bake is
-  not made (`StartLadder.land_verdict()`; the land draws live, one log line says so) until Graphics > Land detail, the
-  adapter or the renderer changes.
 - For a test on a real start: `--start-dies-in=STAGE` after `--` ends the process as it enters that stage.
 - Rule test: tests/start_ladder_smoke.gd (every stage, every setting).
 
@@ -297,3 +296,35 @@ render scale, frame cap and the three texture rows. It is the only place that tu
   `SystemReport`, `ErrorRing` and `data/render/adapter_rules.json` (tests/test_launcher_export.py). The record's readers
   live in `StartLadder` and `RenderScale.gpu_source` is given by the game, so the
   launcher carries no `ShaderWarmup`, `FrameBudget` or material code.
+
+## Memory and feature costs
+
+The [requirements table](../src/runtime/render/feature_costs.gd) lists the resource and limiting
+condition for each graphics row. [Startup preparation](../src/runtime/render/performance_switches.gd)
+includes approximate RAM estimates for world data, wall facts and props. The launcher offers up to
+one eighth of available RAM to those estimates on each launcher start. Integrated graphics use
+one sixteenth so the GPU has room to grow. An unknown cost is recorded
+as −1. Shared inputs, such as a normal buffer, make a simple sum of independent toggles unreliable.
+
+The render snapshot's `graphics_memory_bytes` records buffer bytes, other allocations, base textures
+and the additional mip data for characters and scenery. `resident_above_512` is the current High
+scenery payload above the Medium mip ceiling for the same images. Changing the preset can also
+change the assets and other features. `loaded_image_bytes_total` counts CPU image payloads created
+since start, including repeated loads. `skipped_mip_bytes_total` counts scenery bytes skipped
+when reading the selected texture tier. Character and painting textures keep their source detail. For live host usage use process RSS, swap and available RAM.
+For a rendering pass, multiply the scaled pixel count by the format size and sample count per
+attachment. Include other passes and shared buffers only once.
+
+On Vulkan Linux and Windows the native library reads the active device's largest local heap.
+A driver budget, where supported, bounds extra growth by the remaining allowance after reserving
+one eighth of remaining space, with a floor of 128 MiB or one eighth of the driver budget if smaller. Capacity also sets a ceiling, including 2944 MiB on
+a 4 GiB heap. Missing dedicated capacity uses a 2944 MiB fallback. An integrated device additionally
+uses at most one quarter of physical RAM and lends detail one quarter of available RAM above
+the room safety margin after adding back its own replaceable detail. These are admission limits.
+The preloaded world, CPU images, pinned geometry and render targets can independently exceed them.
+
+The streamer checks new readings once per second while active. It cuts the target immediately
+under pressure and restores up to 128 MiB per sample. It uses actual image bytes before each upload
+and can release scenery to accommodate characters. The [room budget](current/world-streaming.md#the-memory-budget)
+responds separately to host pressure. Neither mechanism requires a per-card database of maximum
+texture sizes or a disk read while restoring detail.

@@ -166,7 +166,7 @@ func secret_town(bare: PackedFloat32Array, found: PackedFloat32Array) -> MapCata
 func ground_of(map: MapCatalogue) -> PackedFloat32Array:
 	var index := BuildingIndex.new()
 	index.catalogue = map
-	map.layout.ground.building_approaches = index.approaches({})
+	index.renew_approaches()
 	return map.layout.ground.relief("1")
 
 func secret_side() -> void:

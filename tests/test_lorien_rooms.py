@@ -1,0 +1,219 @@
+from __future__ import annotations
+
+import json
+import re
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT)]
+
+import numpy as np  # noqa: E402
+
+from tools.house_lab import lorien_rooms, part_mesh  # noqa: E402
+from tools.house_lab.rivendell_landmarks import EXACT_PIECE_KEYS, exact_item_world_aabbs, stand_clear_is_free, write_glb  # noqa: E402
+
+KIT, HALF, PATH, REACH_UP = "lorien-rooms-1226", 8.0, 1.3, 2.4
+LOW, MIDDLE, RAIL, BOLE, OPENING = 0.25, 2.2, 7.6, 4.0, 2.2
+FURNITURE = ("round-table", "flet-table", "flet-bench", "council-chair", "book-case", "reading-table", "rope-rail")
+DECK, WALL_FACE, WALL_TOP, TREE = 0.13, 0.6, 4.15, "trees_1119_mallorn"
+LADDER, HALL = (6.2, 6.1), (7.0, 6.2)
+OUT = {"north": (0.0, 1.0), "south": (0.0, -1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
+
+
+def read(path: str) -> dict:
+    return json.loads((ROOT / path).read_text(encoding="utf-8"))
+
+
+def texts() -> dict[str, str]:
+    rooms = {}
+    for path in (ROOT / "data/map/rooms").glob("*.txt"):
+        for block in re.split(r"\n(?=room )", path.read_text(encoding="utf-8")):
+            rooms[block.split("\n", 1)[0].removeprefix("room ").strip()] = block
+    return rooms
+
+
+def parts_of(mesh) -> list[np.ndarray]:
+    corners = np.array(mesh.verts, float)[np.array(mesh.indices).reshape(-1, 3)]
+    keys = {}
+    ids = np.array([[keys.setdefault(tuple(np.round(p, 5)), len(keys)) for p in face] for face in corners])
+    root = list(range(len(keys)))
+
+    def top(i: int) -> int:
+        while root[i] != i:
+            root[i] = root[root[i]]
+            i = root[i]
+        return i
+
+    for a, b, c in ids:
+        root[top(b)] = top(a)
+        root[top(c)] = top(a)
+    whole = np.array([top(a) for a in ids[:, 0]])
+    return [corners[whole == part] for part in np.unique(whole)]
+
+
+def pierces(first: np.ndarray, second: np.ndarray) -> bool:
+    start = first.reshape(-1, 3)
+    way = first[:, [1, 2, 0]].reshape(-1, 3) - start
+    a, ab, ac = second[:, 0], second[:, 1] - second[:, 0], second[:, 2] - second[:, 0]
+    p = np.cross(way[:, None], ac[None])
+    flat = (p * ab[None]).sum(axis=2)
+    safe = np.where(np.abs(flat) < 1e-12, np.inf, flat)
+    gap = start[:, None] - a[None]
+    q = np.cross(gap, ab[None])
+    u, v, t = (gap * p).sum(axis=2) / safe, (way[:, None] * q).sum(axis=2) / safe, (ac[None] * q).sum(axis=2) / safe
+    return bool(np.any((np.abs(flat) >= 1e-12) & (u >= 0) & (v >= 0) & (u + v <= 1) & (t >= 0) & (t <= 1)))
+
+
+class LorienRooms(unittest.TestCase):
+    def setUp(self):
+        self.pieces = {key: row for key, row in read("data/props/imported_pieces.json")["pieces"].items() if row.get("kit") == KIT}
+        self.rooms = {room: [line for line in row.get("hand", []) if (line.get("pieces") or [""])[0] in self.pieces] for room, row in read("data/overlays/readings.json")["rooms"].items()}
+        self.rooms = {room: lines for room, lines in self.rooms.items() if lines}
+        self.kinds, self.imported = read("data/props/rules.json")["kinds"], read("data/props/imported_pieces.json")["pieces"]
+        hand = read("data/overlays/readings.json")["rooms"]
+        self.exact = {room: [line for line in hand[room]["hand"] if "at" in line and all(name in self.imported for name in line["pieces"])] for room in self.rooms}
+        self.trees = {room: line for room, row in read("data/overlays/readings.json")["rooms"].items() for line in row.get("hand", []) if line.get("pieces") == [TREE]}
+
+    def vertices(self, key: str) -> np.ndarray:
+        path = ROOT / self.imported[key]["path"].removeprefix("res://")
+        return np.concatenate([part["vertices"] for part in part_mesh.read(path)])
+
+    def placed(self, line: dict) -> np.ndarray:
+        spots = self.vertices(line["pieces"][0]).astype(float)
+        if line["pieces"] == [TREE]:
+            spots[:, [0, 2]] -= (spots[:, [0, 2]].min(axis=0) + spots[:, [0, 2]].max(axis=0)) / 2
+        spots *= line["height"] / np.ptp(spots[:, 1])
+        spots[:, 1] -= max(0.0, spots[:, 1].min())
+        own = {key: value for key, value in (self.kinds[line["prop"].split(":")[0]].get("pieces") or [{}])[0].items() if key in EXACT_PIECE_KEYS}
+        self.assertFalse({"dx", "dz", "roll", "stretch"} & set(own), line["prop"])
+        turn = np.radians(180.0 - line["facing"]) + own.get("yaw", 0.0)
+        x = spots[:, 0] * np.cos(turn) + spots[:, 2] * np.sin(turn)
+        south = -spots[:, 0] * np.sin(turn) + spots[:, 2] * np.cos(turn)
+        return np.stack([x + line["at"][0], line["at"][1] - south, spots[:, 1]], axis=1)
+
+    def test_every_model_is_the_one_its_tool_makes_and_stands_somewhere(self):
+        used = {line["pieces"][0] for lines in self.rooms.values() for line in lines}
+        self.assertEqual(used, set(self.pieces))
+        self.assertEqual({row["path"].rsplit("/", 1)[1] for row in self.pieces.values()}, {f"{name}.glb" for name in lorien_rooms.PARTS})
+        with tempfile.TemporaryDirectory() as folder:
+            for name, (make, rough) in lorien_rooms.PARTS.items():
+                write_glb(Path(folder) / f"{name}.glb", make(), name, "indemma-lorien-rooms", roughness=rough)
+                self.assertEqual((Path(folder) / f"{name}.glb").read_bytes(), (lorien_rooms.FOLDER / f"{name}.glb").read_bytes(), name)
+
+    def test_every_part_of_a_piece_of_furniture_is_joined_to_the_rest(self):
+        for name in FURNITURE:
+            parts = parts_of(lorien_rooms.PARTS[name][0]())
+            joined, waiting = {0}, [0]
+            while waiting:
+                part = parts[waiting.pop()]
+                for other in set(range(len(parts))) - joined:
+                    if pierces(part, parts[other]) or pierces(parts[other], part):
+                        joined.add(other)
+                        waiting.append(other)
+            loose = [np.round(np.array([parts[k].reshape(-1, 3).min(axis=0), parts[k].reshape(-1, 3).max(axis=0)]), 3).tolist() for k in set(range(len(parts))) - joined]
+            self.assertEqual(loose, [], name)
+
+    def test_a_piece_keeps_its_made_size_and_stands_on_the_floor(self):
+        for room, lines in self.rooms.items():
+            for line in lines:
+                spots = self.vertices(line["pieces"][0])
+                self.assertAlmostEqual(line["height"], np.ptp(spots[:, 1]), delta=0.01, msg=room)
+                self.assertTrue(-0.05 <= spots[:, 1].min() <= 0.001, room)
+
+    def test_a_piece_stays_in_its_room_and_leaves_the_paths_free(self):
+        blocks = texts()
+        for room, lines in self.rooms.items():
+            ways = [side for side in OUT if re.search(rf"^exit {side}$", blocks[room], re.M)]
+            for line in lines:
+                spots = self.placed(line)
+                self.assertLess(np.abs(spots[:, :2]).max(), HALF, (room, line["pieces"]))
+                body = spots[(spots[:, 2] > LOW) & (spots[:, 2] < REACH_UP)]
+                for side in ways:
+                    along, across = body[:, :2] @ np.array(OUT[side]), body[:, :2] @ np.array(OUT[side][::-1])
+                    self.assertFalse(np.any((along > MIDDLE) & (np.abs(across) < PATH)), (room, side, line["pieces"]))
+
+    def test_a_body_can_stand_all_along_every_way(self):
+        blocks, flets = texts(), read("data/house_kit/mallorn_frames.json")["flets"]
+        for room in {*self.rooms, *self.trees}:
+            floor = DECK if re.search(r"^id (\d+)$", blocks[room], re.M)[1] in flets else 0.0
+            boxes = []
+            for line in self.exact.get(room, []):
+                bounds = {name: (self.vertices(name).min(axis=0), self.vertices(name).max(axis=0)) for name in line["pieces"]}
+                boxes += exact_item_world_aabbs(line, [1.0, 1.0], bounds, self.kinds, self.imported, floor)
+            if room in self.trees:
+                spots = self.placed(self.trees[room])[:, [0, 2, 1]]
+                roots = spots[spots[:, 1] < WALL_TOP]
+                boxes.append((TREE, roots.min(axis=0), roots.max(axis=0)))
+            for side in (side for side in OUT if re.search(rf"^exit {side}$", blocks[room], re.M)):
+                for along in np.arange(MIDDLE + 0.6, HALF + 0.6, 0.2):
+                    east, north = np.array(OUT[side]) * along
+                    self.assertTrue(stand_clear_is_free(boxes, (east, floor, north)), (room, side, round(float(along), 2)))
+
+    def test_a_tree_keeps_inside_the_walls_and_off_what_stands_by_it(self):
+        self.assertTrue(self.trees)
+        rows, pieces = read("data/overlays/readings.json")["rooms"], read("data/props/imported_pieces.json")["pieces"]
+        for room, line in self.trees.items():
+            spots = self.placed(line)
+            low = spots[spots[:, 2] < WALL_TOP]
+            self.assertLess(np.abs(low[:, :2]).max(), HALF - WALL_FACE, room)
+            for other in rows[room]["hand"]:
+                if other is not line and other["pieces"][0] in pieces and "at" in other and other["pieces"] != [TREE]:
+                    near = self.placed(other)
+                    apart = np.linalg.norm(near[:, None, :2] - low[None, :, :2], axis=2).min()
+                    self.assertGreater(apart, 0.1, (room, other["pieces"]))
+
+    def test_what_stands_on_a_flet_keeps_clear_of_rail_ladder_and_trunk(self):
+        blocks, flets = texts(), read("data/house_kit/mallorn_frames.json")["flets"]
+        for room, lines in self.rooms.items():
+            flet = flets.get(re.search(r"^id (\d+)$", blocks[room], re.M)[1])
+            if not flet:
+                continue
+            for line in lines:
+                spots = self.placed(line)[:, :2]
+                if "stands" in flet:
+                    self.assertLess(((spots / np.array(HALL)) ** 2).sum(axis=1).max(), 1.0, room)
+                    continue
+                if line["pieces"][0].startswith("lorien_rope_"):
+                    way = next(side for side, ahead in OUT.items() if np.dot(line["at"], ahead) > 2.0)
+                    self.assertRegex(blocks[room], rf"(?m)^exit {way}$")
+                    self.assertLess(np.abs(spots @ np.array(OUT[way][::-1])).max(), OPENING, room)
+                    continue
+                self.assertLess(np.abs(spots).max(), RAIL, (room, line["pieces"]))
+                self.assertFalse(np.any((spots[:, 0] > LADDER[0]) & (spots[:, 1] > LADDER[1])), (room, line["pieces"]))
+                bole = np.array([flet["trunk"][0], -flet["trunk"][1]]) * HALF
+                self.assertGreater(np.linalg.norm(spots - bole, axis=1).min(), BOLE, (room, line["pieces"]))
+
+    def test_a_piece_that_fills_the_middle_reserves_its_floor(self):
+        kinds = read("data/props/rules.json")["kinds"]
+        for room, lines in self.rooms.items():
+            for line in lines:
+                spots = self.placed(line)
+                body = spots[(spots[:, 2] > LOW) & (spots[:, 2] < REACH_UP), :2]
+                if line["at"] == [0.0, 0.0] and len(body):
+                    self.assertGreaterEqual(kinds[line["prop"]]["footprint"] + 0.05, np.linalg.norm(body, axis=1).max(), room)
+
+    def test_pieces_of_a_room_do_not_stand_in_each_other(self):
+        turns = np.radians(np.arange(0.0, 180.0, 5.0))
+        ways = np.vstack([np.stack([np.cos(turns), np.sin(turns), np.zeros_like(turns)], axis=1), [0.0, 0.0, 1.0]])
+        for room, lines in self.exact.items():
+            shadows = [self.placed(line) @ ways.T for line in lines]
+            spans = [(shadow.min(axis=0), shadow.max(axis=0)) for shadow in shadows]
+            for index, (low, high) in enumerate(spans):
+                for before, (other_low, other_high) in enumerate(spans[:index]):
+                    if any(line["prop"] == "rug" and line["height"] <= LOW for line in (lines[index], lines[before])):
+                        continue
+                    self.assertTrue(np.any(low >= other_high) or np.any(high <= other_low), (room, lines[index]["pieces"]))
+
+    def test_the_words_of_a_line_are_the_words_of_its_room(self):
+        blocks = {room: " ".join(re.sub(r"^\|", "", row) for row in block.split("\n")) for room, block in texts().items() if room in self.rooms}
+        for room, lines in self.rooms.items():
+            for line in lines:
+                quote = re.search(r'the words: "(.+?)"', line["evidence"])[1]
+                self.assertIn(quote, blocks[room], room)
+
+
+if __name__ == "__main__":
+    unittest.main()

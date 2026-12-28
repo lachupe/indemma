@@ -162,6 +162,12 @@ static func wall_kit_house(root: Node3D, catalogue: MapCatalogue, overlay: MapOv
 	var saturation: float = data["saturation"]
 	var door_side: int = int(data["door_side"])
 	var house := wall_kit_node(root, record, unturn, "the house of the legend's home %s, the town's roofed house")
+	var plan := HouseKitRoofs.known_plan(catalogue, entrance)
+	var planned := HouseKitRoofs.fits(catalogue.layout, entrance, plan)
+	if planned and TypedRead.arr(plan, "placements").is_empty():
+		wall_kit_body(house, entrance, data, false)
+		MaterialLibrary.keep_under(house)
+		return house
 	var roof := MapRoof.new()
 	roof.transform = unturn
 	roof.map_catalogue = catalogue
@@ -169,7 +175,7 @@ static func wall_kit_house(root: Node3D, catalogue: MapCatalogue, overlay: MapOv
 	root.add_child(roof)
 	var light: Color = tint.lerp(Color.WHITE, 0.35)
 	var front: String = str(data["front"])
-	roof.build({"rooms": [entrance], "cells": [Vector3i.ZERO], "anchor": front if not front.is_empty() else entrance, "ridge_x": door_side % 2 == 1,
+	roof.build({"rooms": [entrance], "cells": [Vector3i.ZERO], "anchor": entrance if planned or front.is_empty() else front, "ridge_x": door_side % 2 == 1,
 		"culture": data["culture"], "roof": (data["baked"] as Dictionary).get("roof", {}),
 		"capped": [false], "eaves": [[true, true, true, true]]}, {"tint": tint, "saturation": saturation,
 		"roof": Color(0.63, 0.47, 0.33) * light, "gable": Color(0.58, 0.53, 0.45) * light})

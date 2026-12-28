@@ -58,7 +58,7 @@ class HoldProofs(unittest.TestCase):
         for reason in ("frame_left", "kit_client", "kit_in_way"):
             self.assertNotIn(reason, hold_proofs.HOLD_PROOFS)
             self.assertFalse(hold_proofs.header_proof(reason, {"kind": "closed"}), reason)
-        self.assertEqual([r for r, kind in hold_proofs.HOLD_PROOFS.items() if kind == hold_proofs.DRAWER], ["miniature"])
+        self.assertEqual([r for r, kind in hold_proofs.HOLD_PROOFS.items() if kind == hold_proofs.DRAWER], ["miniature", "flet", "crown"])
         self.assertTrue(set(hold_proofs.ROOM_DRAWN) <= set(hold_proofs.HOLD_PROOFS))
 
     def test_a_bridge_holds_its_side_by_its_decks_spans(self):

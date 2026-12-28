@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "an-old-farmhouse-6918337",
  "space": "space:an-old-farmhouse",
- "bundle_hash": "9eb5cb889158",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A shabby rustic farmhouse north of a farm yard: a ground-floor living room with a farmer, a trapdoor (the rotten board) down to an earth-floored storage cellar full of rats, and a way up to the upper floor, where a long hallway leads to the master bedroom and a child's bedroom, and a hidden ladder climbs to a low, dusty attic under the roof.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This farmhouse is simple and rustic."
+   "quote": "This farmhouse is simple and rustic.",
+   "text_hash": "73ea8ac40f4a"
   },
   {
    "key": "mume:7410238",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "the upper floor of this farmhouse"
+   "quote": "the upper floor of this farmhouse",
+   "text_hash": "e052657e13ac"
   },
   {
    "key": "mume:4394663",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "floor is made of hard-packed earth"
+   "quote": "floor is made of hard-packed earth",
+   "text_hash": "f7685dadbd84"
   },
   {
    "key": "mm:17925",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "A large bed stands against one wall"
+   "quote": "A large bed stands against one wall",
+   "text_hash": "f18d7c8864a1"
   },
   {
    "key": "mume:7384762",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "This rustic bedroom is small"
+   "quote": "This rustic bedroom is small",
+   "text_hash": "95b3dcafe055"
   },
   {
    "key": "mume:1069764",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": 2,
    "basis": "stated",
-   "quote": "In the Attic"
+   "quote": "In the Attic",
+   "text_hash": "b59c0ff009d9"
   }
  ],
  "ways": [

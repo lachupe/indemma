@@ -17,7 +17,7 @@ import numpy as np
 from bake.shared.ctx import point_cell
 from bake.shared.noise import value_noise
 from bake.surface.surface_cuts import clearance, make_cut
-from bake.shared.surface_math import ang_dir
+from bake.shared.surface_math import ang_dir, crest_across
 from bake.surface.surface_plates import bases_at, wet_at
 from bake.shared.surface_recipe import PLATE_CLEAR, UNIT
 from bake.surface.surface_window import CAP_REACH, CREST_AT, SLOPE
@@ -64,6 +64,9 @@ def lip_lines(ridges, plates, why=None):
                   "ci": p["ci"], "cj": p["cj"], "t": t, "d": along + wob, "far": length - LIP_END,
                   "avoid": (ridge.get("avoid") or {}).get(rid, ()), "caps": (ridge.get("caps") or {}).get(rid, ()),
                   "prom": float((ridge.get("proms") or {}).get(rid, 0.0))}
+            across = (ridge.get("across") or {}).get(rid)
+            if across:
+                ln["crest"] = crest_across(float(crest), across, -t / 16.0)
             ln["pts"], ln["off"] = line_at(ln, ln["d"])
             out.append(ln)
     return out
@@ -130,7 +133,7 @@ def place_line(C, ln):
     `far`, where the land it reaches (land_top()) holds the step (LIP_STEP + LIP_LIFT over the base); a sample with none keeps its own place. The
     clear ground of the rooms beside a strip holds its land down near them (trial 4: 7,983 samples), so the lip stands further out, where it rises."""
     d0 = ln["d"]
-    pts, off = line_at(ln, d0)
+    crest = np.broadcast_to(np.asarray(ln["crest"], np.float64), len(d0))
     found = np.zeros(len(d0), bool)
     out = None
     for s in np.arange(0.0, max(ln["far"] - float(np.min(d0)), 0.0) + 1e-6, LIP_SEARCH):
@@ -138,7 +141,7 @@ def place_line(C, ln):
         p, o = line_at(ln, d)
         at = np.arange(len(d0)) if out is None else np.flatnonzero(~found)
         base = bases_at(C, *point_cell(p[at, 0], p[at, 1]))
-        top, held = land_top(dict(ln, off=o[at]), base)
+        top, held = land_top(dict(ln, off=o[at], crest=crest[at]), base)
         good = top - base >= LIP_STEP + LIP_LIFT
         if out is None:
             out = [p.copy(), base, top, held, d.copy()]

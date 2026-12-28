@@ -14,7 +14,8 @@
 		{"set": {"height_class": "rock", "base": "set_in"}},
 		{"set": {"height_class": "hill", "socket": "floor", "gem": "object_model", "rooms": {"mume:1": "on"}, "base": "pad"}},
 		{"set": {"height_class": "tower", "base": "pad"}},
-		{"set": {"exits": [{"key": "5 west", "side": "E", "way": "gate", "size": "large", "leaf": "double", "main": true, "at": 0.5, "sill": 0.1}, {"key": "6 up", "side": "bottom", "way": "stair", "size": "small", "leaf": "none"}]}}
+		{"set": {"exits": [{"key": "5 west", "side": "E", "way": "gate", "size": "large", "leaf": "double", "main": true, "at": 0.5, "sill": 0.1}, {"key": "6 up", "side": "bottom", "way": "stair", "size": "small", "leaf": "none"}]}},
+		{"set": {"gem": "object_model", "rooms": {"mume:1": "away"}, "seen_only": true, "cells": [[3, -4]], "level": -5, "replaces": []}}
 	],
 	"bad": [
 		{"set": {"parts": [{"piece": "a", "at": [1, 3], "rise": 3.0}]}, "why": "part 0"},
@@ -46,6 +47,9 @@
 		{"set": {"gem": "instance_front", "space": "space:test", "size": [14, 14], "cells": [[3, -4]], "rooms": {"mume:1": "away"}, "settlement": true, "parts": [{"piece": "a", "at": [5.5, 0]}, {"piece": "house"}], "enclosure": {"kind": "hedge", "inset": 1.5}}, "drop": ["piece"], "why": "part 1"},
 		{"set": {"gem": "instance_front", "space": "space:test", "size": [14, 14], "cells": [[3, -4]], "rooms": {"mume:1": "away"}, "settlement": true, "parts": [{"piece": "a", "at": [5.5, 0]}], "enclosure": {"kind": "hedge"}}, "drop": ["piece"], "why": "settlement"},
 		{"set": {"settlement": true}, "why": "settlement"},
+		{"set": {"seen_only": "yes"}, "why": "seen_only"},
+		{"set": {"seen_only": true, "level": -5}, "why": "seen_only"},
+		{"set": {"seen_only": true, "rooms": {"mume:1": "away"}}, "why": "seen_only"},
 		{"set": {"share": 1.5}, "why": "share"},
 		{"set": {"base": "float"}, "why": "base"},
 		{"set": {"height_class": "crag"}, "why": "height_class"},

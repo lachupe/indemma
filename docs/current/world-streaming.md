@@ -23,11 +23,11 @@ has left built and hidden, and builds ahead what the body can reach. The distant
 | `src/runtime/world/memory_budget.gd` | `MemoryBudget`: how many rooms may stay built beyond need, from RAM, settings and environment |
 | `src/runtime/map/reach.gd` | `Reach`: the rooms the body can be in within X seconds of spammed moves, searched in slices |
 | `src/runtime/session/move_queue.gd` | `MoveQueue`: moves sent to MUME and not yet answered, the line the reach raises |
-| `src/runtime/rooms/room_plans.gd` | `RoomPlans`: a room built in steps, its band bodies and floor arrays made on a worker |
+| `src/runtime/rooms/room_plans.gd` | `RoomPlans`: a room built in steps, its floor arrays made on a worker |
 | `src/runtime/rooms/room_phases.gd`, `src/shared/core/build_clock.gd` | timing marks inside a room's build, for the probes |
 | `src/runtime/world/kit_warmer.gd` | `KitWarmer`: the kits' model files read in the background before the rooms that stand them |
 | `src/runtime/world/zone_preload.gd`, `src/runtime/session/zone_models.gd` | the models of the zones in reach made ready before their figures come |
-| `src/runtime/world/instance_surround.gd` | `InstanceSurround`: ground, rock or sea round an instance's rooms; its mesh made on a worker and kept |
+| `src/runtime/world/instance_surround.gd` | `InstanceSurround`: ground, rock or sea round an instance's rooms; its mesh made on a worker and kept (at once under the headless display, whose renderer has no lock for meshes made on workers) |
 | `src/runtime/world/map_horizon.gd` | `MapHorizon`: the distant map, one MultiMesh of every room of the level; level 0 made from a table on a worker |
 | `src/shared/map/ground_table.gd`, `ground_input.gd`, `ground_raster.gd`, `src/runtime/ground/ground_takeup.gd`, `ground_jobs.gd`, `secret_ways.gd` | level 0's ground as data: the table from the baked room rows, the base raster, the jobs and their take-up |
 | `src/runtime/world/world_terrain.gd`, `ground_textures.gd`, `ground_discovery.gd` | the land node, its textures, and the incremental path for discoveries |
@@ -86,6 +86,7 @@ That pack is not in git: `tools/store.sh pull` puts the version named in `data/s
 | `sea_mask.bin`, `sea_mask.json` | `WorldSurface.load_sea_mask()` | the same read; ignored if its `classes_sha256` does not match `classes.bin` |
 | `heights.json` | `WorldSurface`, `HeightStory` | the same read |
 | `paint.bin`, `paint_classes.bin`, `paint_ways.bin` | `LandPaint.take()` | when the land is configured |
+| `land_place.N.bin` | `LandPlace.open()`, tiles on workers | when the land is configured; tiles as the camera moves |
 | `exits.json`, `features.json.gz`, `rule_settings.json` | `ExitDatabase`, `FeatureLayer`, `RuleSettings` | on their first use |
 
 Without the files the surface is not loaded ("no land: …"); for a map it does not fit (`MapBake.fits()`) it is
@@ -99,7 +100,7 @@ loaded but unused. Either way the rooms stay flat.
   the body: the Graphics preset's row `DrawReach.window_cells()` (PERF.86: 5 cells on the laptop preset and Minimum, 8 on
   Balanced and Full; a change applies while running, `follow_reach()`). The rooms not yet built wait nearest first by rings
   from the body (`nearest_first()`), and on a walk the rooms beside the body stay ahead of the rooms along the way
-  (`beside_first()`). It takes at most `limit` = 289 (all storeys drawn together) and never a deathtrap. The storeys run
+  (`beside_first()`); the rooms of the typed line's next `CRITICAL_STEPS` steps that are pending come first behind the body's own room (`ReachPreload.into_first()`, ADR 0532). It takes at most `limit` = 289 (all storeys drawn together) and never a deathtrap. The storeys run
   from `floor_storey()` up to the body's. In first person the reach is `EYES_REACH` = 5 cells in the open and
   `EYES_REACH_INSIDE` = 2 under a roof or rock. An instance's storey of up to `WHOLE_STOREY_MOST` = 320 rooms is
   built whole (`storey_reach()`) where the preset's row `DrawReach.whole_storey()` says so (Balanced and Full); on the
@@ -165,6 +166,19 @@ over `LONG_FRAME_USEC` = 25 ms, or the whole frame is over that (or the paced fr
 (`open()`/`close()`, static `begin()`/`end()`) name main-thread work outside the budget, so a long frame names its
 owner.
 
+## Preparing nearby rooms
+
+At startup Auto checks available memory again on the active adapter. When the estimated whole-world
+preparation exceeds the allowance, it prepares floors and dressing in distance order from the starting
+room. The fraction uses row counts as a cost estimate. Distant tiles keep their source bytes in RAM so
+travel can build them without reading the file again. A manual whole-world setting takes precedence.
+Optional landscape features join the dressing cache key so switching them on can rebuild the plan from
+its retained record. The selected character models stay ready before Play.
+
+When swap or low available RAM suggests a texture may have been paged out, the game first reads
+its pages on a worker. The render loop can continue showing the current texture until the worker
+finishes and the requested detail still fits.
+
 ## The frame cache
 
 Nothing is freed when the window switches frame or storey. `switch_frame()` calls `put_away()`: `hide_frame()` hides
@@ -193,22 +207,20 @@ holds none, so what stays does not depend on whether the reach fills the place a
 
 ## The memory budget
 
-`MemoryBudget.read()` sets the room budget at `configure()`, and `follow_budget()` reads it again every
-`REFRESH_SECONDS` = 5 s. `MemoryBudget.caches()` sizes the constructed-rooms cache from the memory free at start
-(MemAvailable plus what the game itself holds, so the size stays put as the game grows): a quarter of it, clamped to
-4-8 GB (ADR 0404; the models cache, below, has no size). A machine with less than 14 GB of RAM is under the requirement
-and says so on the start line; it runs with the floor. The room budget is the
-least of three amounts:
+Every five seconds `MemoryBudget.read()` budgets half of available RAM plus the estimated memory
+of retained rooms after reserving the larger of 1.5 GiB and 5% of physical RAM. It adds back only
+retained rooms. Other allocations, including shared GPU memory, already affect available RAM.
+At or below that reserve the cache releases unpinned entries. Heavy swap near the reserve also triggers release.
+As rooms fill, they can borrow up to a further quarter of the smaller surplus seen over two
+samples. The loan is bounded by half the existing room estimate and leaves another reserve
+above low water. A large swap footprint suspends borrowing. Swap never adds to capacity.
 
-- **the rooms cache**, as above. `INDEMMA_ROOM_BUDGET_GB` (`run.sh --room-budget-gb=N`) replaces it by hand. The Graphics
-  presets' `cache_max` row (`indemma/memory/cache_max_mb`, `--cache-max=MB`) may lower it, never under 4 GB (ADR 0404
-  revises ADR 0316: Minimum and Laptop carry 4096 MB); a value set lower is raised and the start line says so;
-- **the share**, half the physical RAM: `indemma/memory/cache_ram_mb` (megabytes or `"50%"`, also in
-  `user://renderer.cfg`) or `--cache-ram=`. What the game holds beside its rooms no longer comes off it (ADR 0404 revises
-  ADR 0244 item 1);
-- **half of what is available**, read from `/proc/meminfo` MemAvailable on Linux, counting what the kept rooms hold.
-
-The start line names the rooms cache the plan applies; where a limit below lowers it, it adds the size and the limit.
+The RAM share defaults to half of physical RAM. Set it in `indemma/memory/cache_ram_mb` or with
+`--cache-ram=` in MiB or as a percentage. The smallest applicable limit wins, including
+`INDEMMA_ROOM_BUDGET_GB`, `indemma/memory/cache_max_mb` and the command-line overrides.
+Graphics presets leave cache limits alone. Existing saved limits, including older preset values,
+continue to apply until cleared. Without an availability reading the fallback ceiling is 4 GiB.
+A machine below the 14 GiB RAM recommendation still starts.
 
 The models cache holds every model the world can use, with no size limit (ADR 0404 as amended): `ModelPreload.listed()`
 takes the placed models of the release first (`data/render/placed_models.json`, the read order only, refreshed by hand
@@ -227,19 +239,15 @@ startup log as a `models_late` row (the settled row and the "Start-up" line carr
 The models are read on KitLoad's own reader thread (`KitLoad.Reader`), never on the engine's worker pool, whose
 low-priority lanes the shader compiles fill on a cold start (FIX.1196). A file whose resources connect `changed` while
 they load (an animation library: doors, chests, bodies) finishes only after the main loop's next turn, so the main thread
-never waits on the reader: `settle(false)` (a window replaced) drops the reads under way, `close()` stops the reader and
-joins it only once it is idle, and the quit lets frames run until it is (`MapExplorer`); every Exit (the window's, the menu's, the start screen's) is that one close request. Such a file arrives one frame
-late. The game's own pool work (JobQueue, the tile rings) runs at high priority, at most `Workers.queued_most()` jobs at
+never waits on the reader: a window replaced (another map loaded) leaves the reads under way, and whoever waits for
+them gets them from the later polls, since the waiting materials and meshes outlive the window (`ModelMeshes`, the land
+rings); `close()` stops the reader and joins it only once it is idle, and the quit lets frames run until it is
+(`MapExplorer`); every Exit (the window's, the menu's, the start screen's) is that one close request. Such a file arrives
+one frame late. The game's own pool work (JobQueue, the tile rings) runs at high priority, at most `Workers.queued_most()` jobs at
 once (half the pool, at least two threads left to the engine); a job over the bound waits for the next `poll()`.
 
-One more bound keeps the plan above the mark it reacts to: the bytes planned never exceed what the kept rooms hold plus
-what is available above the low-water mark (`BY_LOW_WATER`, "low water"), so a full cache does not push the machine
-under the mark and get evicted whole. It does not apply where available RAM is unknown. The game's own pages in swap over
-the low-water mark count as low water too (MemAvailable does not see them; ADR 0244).
-
-Rooms follow at `ROOM_BYTES` (1.1 MiB a room, static and video memory together). Entries follow at one per 58 rooms,
-between 12 and 48. With no RAM figure (the web) the budget is `ROOMS_UNKNOWN` = 450 rooms. Under the low-water mark
-(1.5 GB, or 5 % of RAM if more) everything not pinned is dropped and nothing is built ahead. No OS limit is used.
+Rooms use an estimate of 1.1 MiB each. The entry budget grows by one per 58 rooms with a minimum
+of 12 entries. The room count still applies. Without RAM figures the default is 450 rooms.
 
 ## The reach preload
 
@@ -270,17 +278,17 @@ cancelled before it is finished. `rung_of(id)` owns fact `room.readiness`. A pie
 (`ladder.over room:rung` in the frame log); nothing is forced. `build_now()` is the same pieces at once (an edit's
 rebuild, `create_room()`), `settle()` the ladder with no slice (tests, `settle_now()`).
 
-1. the shell's pieces on the main thread build the room but defer its band bodies and floor arrays;
+1. the shell's pieces on the main thread build the room but defer its floor arrays;
 2. `RoomPlans.work()` makes them on a worker (the body's room's urgent);
 3. `finish()` lays them on the main thread, then `MapWindow.finish_shell()` raises the walls and queues the props.
 
 The room stays hidden until it is laid. With the plans' worker stalled (`RestingPool.PLAN_STALL_MSEC`), one waiting room a piece is finished on the main thread. At most
-`PLANS_WAITING_MOST` = 24 rooms wait for a plan. GDScript band bodies run with `RoomPlans.lane` held (godot#124010).
-A bridge deck's carve (`DeckJob`) runs outside the lane, so that a 100 ms carve holds up no band body; `DeckJob.warm()` runs its
+`PLANS_WAITING_MOST` = 24 rooms wait for a plan. A plan's GDScript jobs run with `RoomPlans.lane` held (godot#124010).
+A bridge deck's carve (`DeckJob`) runs outside the lane, so that a 100 ms carve holds up no plan's jobs; `DeckJob.warm()` runs its
 code once on the main thread first. The warm-up has no UV2, bone or custom arrays, because no model that reaches `DeckJob` has
 them: their files hold position, normal and one UV, and their imports make no UV2 (`meshes/light_baking=1`). A bridge model
 with such arrays needs them in `DeckJob.warm()` too.
-The C++ band body (`BandBodies`, "fast rooms", on by default) runs without the lane. Up to 2 plan workers run
+With "fast rooms" (on by default) up to 2 plan workers run
 (`INDEMMA_PLAN_WORKERS` or `--plan-workers`, 1 to 3).
 
 **Data ahead of the build:**
@@ -380,7 +388,11 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
 - `bind` names a requested kind as material ID or resource path, mesh format, primitive and
   skinning or blend-shape flag separated by `#`. `show` identifies the next visible piece. Its one-based index
   can differ from the bind index because batches overlap and missing pieces are skipped.
-  A `wait_end` records a wait returning. Pipeline counters cover the whole renderer. Neither
+  A `wait_end` records a wait returning. Its `proof` says what ended the wait: `one_round`, `two_rounds` (every worker
+  thread broke off once since a marker, `rounds` times) or `still` (no long run for 1.5 s). `worker_cpu_ms` is what all
+  worker threads ran since the wait was asked for, `-1` where their clocks cannot be read (Windows, macOS). There
+  `still` does not prove that the threads were still: a wait between batches ends on its two markers alone, the others
+  on the markers and a timed settle. Pipeline counters cover the whole renderer. Neither
   a counter change nor a final submitted kind proves which driver task failed.
 - Memory is sampled at each logged step with shader activity. Values are in MiB, with `-1` for
   missing readings. Compare resident memory (`rss_mb`), its peak, swap and available system RAM.
@@ -426,9 +438,15 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   (`pick()`, ADR 0419). LET ME IN lets the player in early; the rest compile in the background after the view.
 - A pass gone through uncapped writes a stamp (`user://warm_up_stamp.json`, by device: Godot, build and shipped kinds,
   the text of every shipped shader and include with the project settings that enter generated code
-  (`ShaderCatalogue.text_hash()`), the features compiled, device, view settings, shader cache files, pipeline cache size).
+  (`ShaderCatalogue.scan().digest`), the features compiled, device, view settings, shader cache files, pipeline cache size).
   A start whose stamp matches (`warm_by()`) holds nothing: every kind goes to the tail and the world is built at once
-  (ADR 0242). The text is read and hashed on a worker thread at every start; until it is known the start holds
+  (ADR 0242). In that tail on Vulkan Mobile and Forward+, tested layouts with the same shader inputs share the first
+  available draw (WarmMaterials.replay). The same grouping applies to unchanged kinds after an update. Recovery
+  from an interrupted pass keeps each noted kind. Cold passes and proof records still use individual kinds.
+  Trusted Vulkan replay requests one initial viewport update, one for each reveal frame and another when
+  Forward+ restores opacity. The viewport can stay idle during pacing and cache checks. The device counter
+  includes other work, surface and specialization requests, and cache hits. It cannot count source misses.
+  The text is read and hashed on a worker thread at every start; until it is known the start holds
   (`Stage.JUDGE`). A changed shader text or a feature not compiled yet makes the start hold like a first one. A tail that
   grows the shader cache takes the stamp away and writes a true one once its pipelines are saved, so the next start is
   warm; a tail that compiled nothing leaves the stamp as it is (PERF.18). Online Play waits through `MapContext.world_ready()`, which asks `not holds_play()` (ADR 0209 item 3);
@@ -441,15 +459,27 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   The gate never holds offline play, but the start window opens its Play buttons only once loading and compiling are done.
 - `wanted()`: never headless or on Compatibility. `--warm-up=on|off` wins for that run, then the launcher's
   Shader warm-up row (on by default). Nothing else turns it off (ADR 0536).
-- An Intel adapter defaults to `--warm-hold=hidden` and a pipeline-cache chunk of `INTEL_CHUNK_MB` = 64. Other
-  adapters default to the `blind` hold and the project's chunk. Other flags: `--warm-pass`,
+- An Intel adapter defaults to `--warm-hold=hidden`, other adapters to the `blind` hold. Other flags: `--warm-pass`,
   `--warm-free-view`, `--pipeline-cache-chunk`, `--warm-record`.
+- The engine writes the whole pipeline cache file each time the cache has grown by
+  `rendering_device/pipeline_cache/save_chunk_size_mb`, several hundred MB on one write (PERF.225). On every adapter the
+  chunk is 64 MB while the world is held (`PipelineCacheSeal.HOLD_MB`; `--pipeline-cache-chunk` overrides it), never reached once
+  the world has been shown (the flag has no effect in play), and small only for the one call with which `PipelineCacheSeal` asks for a save: after a held
+  pass, before the world is shown, and at the quit when pipelines were asked for since the last confirmed save. A pass that
+  showed nothing made no pipeline, so no save is asked for before the world is shown. LET ME IN
+  before that save has begun leaves it to the quit. With no pass or hold the chunk goes out of reach as the view opens.
+- Whether a save was queued is read from `WorkerThreadPool`'s task numbers, an internal of Godot 4.7.2: the seal takes a
+  number before and after its ask. Consecutive numbers: the engine queued no save, so the file already holds everything and
+  the wait ends at once. One between: that task is the save, done when the task is, whole or failed. Anything else, or a
+  save that may already be running (the chunk in reach, or an earlier save not done): the file is watched for up to 10 s of
+  quiet. A crash or a kill in play loses the pipelines made since the world was shown, and a stamp a tail or a warm start
+  still owes.
 - The twins (see-through and faded copies that play swaps onto standing pieces, and kept materials on guessed
   formats) are drawn kinds like the rest and compile before entry (ADR 0419).
 - The pass is a stage of the start record (`StartLadder`, docs/renderer-choice.md, "The start ladder"): a start that
   died in it is tried once more, then on safer graphics, always with the warm-up on.
-- What opens play: the set through, then the first view's rooms standing (`drawn_whole()`), the land's variants through
-  (`LandBake.compiled()`) and their pipelines through. Every start not proven warm by its stamp holds its first view.
+- What opens play: the set through, then the first view's rooms standing (`drawn_whole()`), the near land's place tiles in
+  (`LandPlace.settled()`) and the pipelines through. Every start not proven warm by its stamp holds its first view.
   No clock ends a wait while anything compiles (ADR 0536). `CompileStall.hung()` alone gives up, for the set, the view and the land:
   no worker thread in a long run (`WorkerClock.working()`), no pipeline asked for and no room built (the set's wait: no
   marker or round through), for `MOST_MS` = 300 s counted at most 1 s a look; `UNREAD_MOST_MS` = 30 min where the
@@ -458,12 +488,20 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   the count goes on, a gap between two looks adding at most 1 s. Headless always counts as drawing. The pass itself goes
   on behind such a window: where it needs a drawn frame and none came, it draws one that is not presented
   (`CompileStall.draw_hidden()`, never measured by `UnseenWindow`). A kind counts as shown, for the progress, the note and
-  the stamp, only after a frame drawn with it visible (`CompileStall.frames_drawn()`, or such a hidden one). A land whose bake is not made yet is waited for
-  (`LandBake.compiled_for()`) until it is made, or decided against. Then the log says "gave up", the kinds waited for, and no stamp is written; a land whose
-  variants never came draws live. From 10 s on the loading line says what is waited for, or that nothing moves.
-- A quit in the pass (`keeps_compiled()`): the pass stops, the pipeline cache is saved once (at most `LEAVE_MOST_MS` = 30 s,
-  the window minimised), no stamp is written, and the next start goes on from the caches. A pipeline still compiling
-  at that moment is lost. A crash or a kill keeps what the engine saved by itself, every chunk.
+  the stamp, only after a frame drawn with it visible (`CompileStall.frames_drawn()`, or such a hidden one). A wait given up logs "gave up" and the kinds waited for,
+  and no stamp is written. From 10 s on the loading line says what is waited for, or that nothing moves.
+- A quit (`keeps_compiled()`): the save is asked for as soon as the window is minimised, so it runs beside the other
+  closing work, and is waited for at most `LEAVE_WAIT_MS` = 10 s in all; only a save under way then is let finish, at most
+  `LEAVE_MOST_MS` = 30 s. In the pass the pass stops, no stamp is written, and the next start goes on from the caches. A pipeline still compiling
+  at that moment is lost. A crash or a kill keeps only what the engine saved by itself, every 64 MB, which a small cache never reaches.
+- The stamp also names, for every kind, what it was compiled from (`proven`: the kind and a hash of its shader's text with
+  includes and the code settings; a standard material or a node has the settings' hash alone). A start whose stamp does not
+  match only for another game version, warm list or shader text sends the kinds with an unchanged hash to the tail, as a
+  note's sealed kinds go, and holds for the changed and new ones (PERF.226). Another engine, device or view setting, a
+  lighting group switched since, another `ShaderWarmup.RECIPE` (raise it by hand when the pass, target, instancing or the way
+  a kind is drawn changes), a missing or shrunk pipeline cache or a shrunk shader cache hold for every kind. A shader
+  compiled after the view on such a start is logged and leaves no stamp. A matching stamp without the list gets it once the
+  kinds are drawn.
 - A start cut short leaves a note (`WarmNote`, `user://warm_up_stamp_note.json`, written on the IO thread by a rename):
   after each batch whose wait went through, its kinds, under the fields of the stamp. A batch given up is not noted.
   A noted kind is `waiting` until its pipelines are proven to be in the engine's saved cache (two saves seen after the
@@ -476,8 +514,10 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   is shown and read the engine's counters every frame. They start with the warm-up skipped too (`--warm-up=off`, the
   setting): nothing was compiled ahead, so what play compiles counts. Without a RenderingDevice
   (Compatibility, headless) there are no such counters and nothing starts. A DRAW compile is always an escape; a SURFACE one is an escape
-  outside the warm-up's pass; in a frame longer than `FrameBudget.long_frame_usec()` it is a freeze, else a warn.
-  CANVAS is counted (tally `play_canvas`) but never an escape; MESH is not read. The tour prints one `TOUR_WARM` line
+  outside the warm-up's pass, and in the frames where the player already sees the world and the pass only closes or
+  reveals it step by step (`ShaderWarmup.warming()`); in a frame longer than `FrameBudget.long_frame_usec()` it is a freeze, else a warn.
+  CANVAS, MESH and SPECIALIZATION compiles are counted (tallies `play_canvas`, `play_mesh`,
+  `play_specialization`) but are never an escape in play. The tour prints one `TOUR_WARM` line
   at its end (`draw`, `draw_long`, `draw_ms`, `surface`, `surface_long`, `surface_ms`, `canvas`,
   `running`, `unheld`; `*_ms` is the longest frame with such a compile); `tools/perf_tour.py add`
   refuses a run with a DRAW compile, with `surface_long` or `unheld` under `--caches=warm`, and a GPU tour on Forward+
@@ -534,7 +574,7 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
 
 **Compatibility** keeps `MapLighting.warm_up()`: pieces drawn in the load's frames, capped at `WARM_CAP_MS` = 20 s.
 It is needed because GL builds a program per light and fog combination. For the same reason `MapLighting` never
-hides a light (`IDLE_ENERGY`) and keeps fog on at zero density.
+hides a light it needs for that (`IDLE_ENERGY`) and keeps fog on at zero density.
 
 `StartupMonitor.follow_graphics()` counts pipelines on Forward+ and Mobile ("Compiling shaders · N so far"). The step
 ends after `QUIET_MS` = 1.5 s with none, or is capped at 5 minutes.
@@ -612,13 +652,18 @@ Timing checks skip with "SKIPPED: machine busy" (`test_support.timing_check()`).
 | Switch | Effect |
 |---|---|
 | `INDEMMA_REACH=off` | no reach preload |
-| `INDEMMA_FAST_ROOMS=0`, `--no-fast-rooms` | GDScript band bodies, one plan worker |
+| `INDEMMA_FAST_ROOMS=0`, `--no-fast-rooms` | tile arrays unpacked in GDScript, one plan worker |
 | `INDEMMA_PLAN_WORKERS`, `--plan-workers=N` | plan workers, 1 to 3 |
 | `INDEMMA_KIT_WARM=0\|1` | kit file warming |
 | `INDEMMA_ROOM_BUDGET_GB`, `--room-budget-gb`, `--cache-ram=`, `--cache-max=` | the memory budget |
 | `INDEMMA_PROP_DETAIL=off` | every prop piece casts a shadow |
 | `--render-scale=S`, `--dynamic-scale=on\|off` | the render scale and Dynamic resolution, for one run |
 | `--warm-up=on\|off`, `--warm-hold=`, `--warm-pass=`, `--pipeline-cache-chunk=` | the shader warm-up |
+
+Intel adapters using Mobile with the hidden background pass wait two rounds between light cold batches (ADR 0576).
+Each round posts fresh high and low priority markers and checks that every worker broke off. Unreadable worker clocks
+keep the previous fallback. Heavy batches, binding, the last batch, opening and the cold tail keep their full waits.
+Only a full wait releases pending kinds for a restart note.
 
 ## History
 

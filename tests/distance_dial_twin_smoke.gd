@@ -6,7 +6,7 @@ const SIDE: float = 10.0
 const SPACING: float = 20.0
 const COLUMNS: int = 11
 const ROWS: Array[Vector2] = [Vector2(DistanceDial.TREE, 0.0), Vector2(DistanceDial.TREE, 0.3), Vector2(DistanceDial.PIECE, 0.0),
-	Vector2(DistanceDial.STONE, 0.6), Vector2(DistanceDial.LINE, 0.0)]
+	Vector2(DistanceDial.STONE, 0.6), Vector2(DistanceDial.LINE, 0.0), Vector2(DistanceDial.PIECE, -0.3)]
 const BACKGROUND := Color(1.0, 0.0, 1.0)
 
 var failed: bool = false

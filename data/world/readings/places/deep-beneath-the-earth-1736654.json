@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "deep-beneath-the-earth-1736654",
  "space": "space:deep-beneath-the-earth",
- "bundle_hash": "864a1b077104",
  "reader": "claude-opus-5-5, a cloud session, one pass a place",
  "read_on": "2026-10-08",
  "summary": "Two caves deep under the Lorien Surroundings by the Silverlode. A dripping open cavern of shallow pools has a hidden way down behind a stalagmite into a damp limestone cave with an icy black pool and the sound of rushing water, from which a hidden, hurtful way down through tumbled stones drops into the Silverlode and does not come back.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "Far beneath the earth, this damp cave"
+   "quote": "Far beneath the earth, this damp cave",
+   "text_hash": "10e1caaabbef"
   },
   {
    "key": "mm:119884",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "The dripping of water from the ceiling"
+   "quote": "The dripping of water from the ceiling",
+   "text_hash": "be4aac6c6e36"
   }
  ],
  "ways": [

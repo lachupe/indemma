@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import math
 
-from bake.layout_py import built_floor, elevation_read, godot_math, ground_choice, land_read, map_elevation, map_layout, rect_index
+from bake.layout_py import built_floor, elevation_read, godot_math, ground_choice, land_read, map_elevation, map_layout, rect_index, town_hill
 from bake.layout_py.godot_values import Vector3i
 from bake.shared import exit_rule
 from bake.shared import relief_height as rm
@@ -21,8 +21,8 @@ NONE, MERGED, FACED = 0, 1, 2
 EASE_LEAST = 0.4
 
 
-def relief_of(view, layout, rid, hills=True, found_ways=False):
-    if grid_floor(layout, rid):
+def relief_of(view, layout, rid, hills=True, found_ways=False, lift=None):
+    if gridded(layout, rid):
         return []
     cell = map_layout.cell_of(layout, rid)
     controls = [0.0] * 9
@@ -38,7 +38,8 @@ def relief_of(view, layout, rid, hills=True, found_ways=False):
                 rm.shared_rise([around[4], around[5], around[1], around[2]]),
                 rm.shared_rise([around[4], around[3], around[1], around[0]]),
             ]
-    lift = map_elevation.controls(view, layout, rid, found_ways)
+    if lift is None:
+        lift = map_elevation.controls(view, layout, rid, found_ways)
     if max(controls) <= 0.0 and not lift:
         return []
     result = [v32.r(cell[0] * SIZE), v32.r(-cell[1] * SIZE)]
@@ -178,7 +179,7 @@ def bank_sides(layout, rid):
 
 
 def land_side(view, layout, rid, side):
-    if elevation_read.on_grid(layout, rid):
+    if elevation_read.on_grid(layout, rid) or town_hill.stands(layout, rid):
         return NONE
     beside = godot_math.add3i(map_layout.cell_of(layout, rid), map_layout.OFFSETS[side])
     if map_layout.rooms_at(layout, map_layout.WORLD, beside) or map_layout.covered(layout, map_layout.WORLD, beside) \
@@ -210,6 +211,10 @@ def grid_floor(layout, rid):
         and elevation_read.whole_cells(layout, rid)
 
 
+def gridded(layout, rid):
+    return grid_floor(layout, rid) or town_hill.stands(layout, rid)
+
+
 def may_ease(view, layout, rid):
     if view.field(rid, "terrain", "FIELD") not in EASE_TERRAINS or not map_layout.has_land(layout) \
             or map_layout.frame_of(layout, rid) != map_layout.WORLD or map_layout.realised(layout, rid) or elevation_read.on_grid(layout, rid):
@@ -234,6 +239,8 @@ def eases(view, layout, rid):
 
 
 def land_edge(view, layout, rid):
+    if town_hill.stands(layout, rid):
+        return town_hill.floor_grid(layout, rid, ground_choice.room_floor(layout, rid))
     if grid_floor(layout, rid):
         return floor_grid(layout, rid)
     return eased_edge(view, layout, rid)

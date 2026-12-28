@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "an-abandoned-mountain-cabin-15204703",
  "space": "space:an-abandoned-mountain-cabin",
- "bundle_hash": "550e3f892087",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
  "summary": "An abandoned timber cabin under a towering mountain: one main room with a window north and south, a tight storage room off it to the north, and under a wooden trapdoor in the floor a looted cellar study lined with bookshelves. A small unsteady staircase joins the cellar to the room above.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This is a simply constructed cabin"
+   "quote": "This is a simply constructed cabin",
+   "text_hash": "9c4e759ff0de"
   },
   {
    "key": "mume:4561767",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "opens into a main room to the south"
+   "quote": "opens into a main room to the south",
+   "text_hash": "2a75f9b0306f"
   },
   {
    "key": "mume:9469636",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "The cellar is in complete disarray"
+   "quote": "The cellar is in complete disarray",
+   "text_hash": "2257690b479f"
   }
  ],
  "ways": [

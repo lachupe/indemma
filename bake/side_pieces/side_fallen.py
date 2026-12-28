@@ -15,6 +15,8 @@ def load(sp, world, edges):
     """Set the pass's tables: the desolation record of its world and the people of each ruin course."""
     sp.DESOLATION.clear()
     sp.DESOLATION.update(world.get("desolation") or {})
+    sp.PLACES.clear()
+    sp.PLACES.update(world.get("places") or {})
     sp.RUIN_MAKE.clear()
     sp.RUIN_MAKE.update(ruin_makes(edges))
 

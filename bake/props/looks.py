@@ -37,8 +37,11 @@ CORPSE_BODY = re.compile(r'\b(?:corpses?|bod(?:y|ies)|cadavers?|dead (?:men|man|
                          r'soldiers?|warriors?)|slain)\b')
 CORPSE_CARCASS = re.compile(r'\b(?:carcass(?:es)?|carrion|dead (?:animals?|beasts?|deer|horses?|ponies|ponys?|wolf|wolves|boars?|'
                             r'sheep|cattle|goats?|oxen|cows?|bears?|stags?|elks?))\b')
-CORPSE_ANIMAL = re.compile(r'\b(?:animals?|beasts?|deer|stags?|elks?|horses?|ponies|pony|wolf|wolves|boars?|sheep|cattle|goats?|oxen|'
-                           r'cows?|bears?|rats?|bats?|rodents?|squirrels?|hares?|rabbits?|foxes|fox|dogs?|birds?|livestock)\b')
+ANIMALS = (r'(?:animals?|beasts?|deer|stags?|elks?|horses?|ponies|pony|wolf|wolves|boars?|sheep|cattle|goats?|oxen|'
+           r'cows?|bears?|rats?|bats?|rodents?|squirrels?|hares?|rabbits?|foxes|fox|dogs?|birds?|livestock)')
+CORPSE_ANIMAL = re.compile(r'\b%s\b' % ANIMALS)
+CORPSE_OF_ANIMALS = re.compile(r'\b(?:%s (?:corpses?|bodies|cadavers?)|(?:corpses?|bodies|cadavers?) of (?:[\w-]+ ){0,2}%s)\b'
+                               % (ANIMALS, ANIMALS))
 CORPSE_PERSON = re.compile(r'\b(?:men|man|humans?|dwarf|dwarves|dwarven|elf|elves|elven|orcs?|orkish|goblins?|hobbits?|travell?ers?|'
                            r'soldiers?|warriors?|people|persons?|folk|adventurers?|victims?|prisoners?)\b')
 WAGON_DRAWN = re.compile(
@@ -68,12 +71,11 @@ def wagon_look(kind, p):
 
 
 def corpse_fits(text, kind, context):
-    """The looks the words `text` name, sorted: skeleton, body, carcass; `context` (all the reader's words for the thing)
-    says whether a person or an animal is meant."""
     fits = []
-    if CORPSE_BODY.search(text):
+    of_animals = CORPSE_OF_ANIMALS.search(context) is not None and CORPSE_PERSON.search(context) is None
+    if CORPSE_BODY.search(text) and not of_animals:
         fits.append('body')
-    if kind != 'bones' and CORPSE_CARCASS.search(text):
+    if kind != 'bones' and (of_animals or CORPSE_CARCASS.search(text)):
         fits.append('carcass')
     bony = CORPSE_SKELETON_ONLY if kind == 'bones' else CORPSE_SKELETON
     if bony.search(text):
@@ -86,11 +88,6 @@ def corpse_fits(text, kind, context):
 
 
 def corpse_look(kind, p, key):
-    """(kind, appearance) of a reading prop the registry made a `corpse` or `bones` (skeleton, skeletons, remains, bones):
-    the look its words name, the reader's noun (`kind`) first, then its `what`. skeleton: a skeleton, or remains, of a
-    person (or of no animal); body: corpse, body, bodies, cadaver; carcass: carcass, carrion, a dead animal. Words that
-    fit several take one by a hash of the room key (stable variety). Bones as such (the `bones` kind: piles, heaps, a
-    skull) and the skeleton of an animal stay the `bones` kind's own look."""
     raw = str(p.get('kind', '')).lower().replace('_', ' ')
     what = str(p.get('what', '')).lower()
     fits = corpse_fits(raw, kind, raw + ' ' + what) or corpse_fits(what, kind, raw + ' ' + what)

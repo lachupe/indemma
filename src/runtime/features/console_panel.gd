@@ -18,6 +18,7 @@ const HISTORY_LINES: int = 100
 const HISTORY_FILE: String = "user://command-history.json"
 const FONT_SIZE: int = 12
 const TEXT_SIZE: int = 11
+const EMOTE_ICON: float = 20.0
 const SPLIT_SHARE: float = 2.0 / 3.0
 const CHANNELS: PackedStringArray = ["main", "comms", "combat", "group", "info", "log"]
 const TITLES: Dictionary[String, String] = {"main": "Main", "comms": "Comms", "combat": "Combat", "group": "Group", "info": "Info", "log": "Log"}
@@ -31,6 +32,7 @@ class TabView:
 	var paragraphs: PackedInt32Array = []
 	var total: int = 0
 	var edited: bool = false
+	var last_replaced: bool = false
 
 	func _init(shown_in: RichTextLabel = null) -> void:
 		if shown_in != null:
@@ -52,6 +54,8 @@ var prompt_light := Label.new()
 var prompt_weather: WeatherState
 var prompt_mark := Label.new()
 var gear := GearButton.new()
+var emote_button := Button.new()
+var emotes := EmotePicker.new()
 var live: RichTextLabel = PassingText.new()
 var divider := ColorRect.new()
 var split: bool = false
@@ -104,6 +108,7 @@ var _history_dirty: bool = false
 var _history_save_queued: bool = false
 
 func _init() -> void:
+	add_to_group(QuitExit.LEAVERS)
 	HeldNodes.own(self)
 	for tab: String in CHANNELS:
 		_views[tab] = TabView.new(transcript) if tab == channel else TabView.new()
@@ -119,7 +124,6 @@ func _ready() -> void:
 	var monospace: Font = HudStyle.monospace()
 	ground_style()
 
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_theme_constant_override("separation", 3)
@@ -257,6 +261,20 @@ func _ready() -> void:
 	input_row.add_child(flags_slot)
 	input_row.add_child(prompt_mark)
 	input_row.add_child(input)
+	emote_button.name = "EmoteButton"
+	emote_button.tooltip_text = "Emotes and smileys"
+	HudStyle.bare_button(emote_button, "")
+	emote_button.icon = SocialBillboard.load_art(EmoteMarks.art_of("smile"))
+	emote_button.expand_icon = true
+	emote_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	emote_button.custom_minimum_size = Vector2(HudStyle.HIT, HudStyle.HIT)
+	HudStyle.pad_to_hit(emote_button, Vector2(EMOTE_ICON, EMOTE_ICON))
+	HudStyle.keep_keys_away(emote_button)
+	emote_button.pressed.connect(toggle_emotes)
+	input_row.add_child(emote_button)
+	add_child(emotes)
+	emotes.picked.connect(insert_pick)
+	emotes.closed.connect(_back_to_input)
 	input_row.add_child(gear)
 	column.add_child(input_row)
 
@@ -272,6 +290,7 @@ func _ready() -> void:
 	column.add_child(tabs)
 
 func ground_style() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP if expanded else Control.MOUSE_FILTER_IGNORE
 	if expanded:
 		add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 8.0, false, reader_alpha))
 	else:
@@ -338,6 +357,41 @@ func is_typing() -> bool:
 func focus_input() -> void:
 	summoned.emit()
 	input.edit()
+
+func toggle_emotes() -> void:
+	if emotes.visible:
+		emotes.close()
+		return
+	emotes.recent_path = "" if history_path.is_empty() else history_path.get_base_dir().path_join("emote-recents.json")
+	input.deselect_on_focus_loss_enabled = false
+	emotes.open(input_row.get_global_rect())
+
+func insert_pick(value: String, emote: bool) -> void:
+	var text: String = input.text
+	var start: int = input.caret_column
+	var end: int = start
+	if input.has_selection():
+		start = input.get_selection_from_column()
+		end = input.get_selection_to_column()
+	var head: String = text.left(start)
+	var tail: String = text.substr(end)
+	var word: String = value
+	if emote and not (head + tail).strip_edges().is_empty():
+		word = "*%s*" % value
+	if not head.is_empty() and not head[-1] in [" ", "'", "\""]:
+		word = " " + word
+	input.deselect()
+	input.text = head + word + tail
+	_back_to_input()
+	input.caret_column = start + word.length()
+
+func _back_to_input() -> void:
+	var at: int = input.caret_column
+	if input.is_inside_tree():
+		input.grab_focus()
+		input.edit()
+		input.caret_column = at
+	input.deselect_on_focus_loss_enabled = true
 
 func propose(text: String) -> void:
 	input.text = text
@@ -535,6 +589,9 @@ func save_history() -> void:
 		kept[tab] = Array(_history[tab])
 	IoQueue.replace(history_path, JsonFile.text({"schema": 1, "tabs": kept}, JsonFile.Style.TAB))
 
+func leave_at_quit() -> void:
+	_exit_tree()
+
 func _exit_tree() -> void:
 	if _history_dirty:
 		save_history()
@@ -550,7 +607,16 @@ func write(text: String, go_ahead: bool = false) -> void:
 	for index: int in parts.size():
 		if _pending.is_empty():
 			_pending_time = now()
-		_pending += _ansi.to_bbcode(parts[index])
+		var part: String = parts[index]
+		if part.contains(char(8)):
+			var segments: PackedStringArray = part.split(char(8), true)
+			for segment_index: int in segments.size():
+				if segment_index > 0:
+					_pending = AnsiText.erase_bbcode_char(_pending)
+				if not segments[segment_index].is_empty():
+					_pending += _ansi.to_bbcode(segments[segment_index])
+		else:
+			_pending += _ansi.to_bbcode(part)
 		if index < parts.size() - 1:
 			commit_line()
 	if go_ahead and not _pending.is_empty() and not body.ends_with(char(8)):
@@ -593,16 +659,16 @@ func write_viewed(title: String, text: String) -> void:
 	var note: String = "· viewed: %s (whole in the Transcript)" % title
 	write_log_note(note, "", {"plain": note, "text": note, "local": true, "route": "log", "source": "viewer", "tags": ["client"]})
 
-func write_reply(text: String, color: String = "") -> void:
+func write_reply(text: String, color: String = "", bold: bool = false) -> void:
 	write_notice(text, color)
 	write_log_note(text, color, {"plain": text, "text": text, "local": true, "route": "log", "source": "client command",
-		"tags": ["client"]})
+		"tags": ["client"]}, bold)
 
-func write_status(words: String, color: String = "") -> void:
+func write_status(words: String, color: String = "", bold: bool = false) -> void:
 	if words.is_empty():
 		return
 	write_log_note(words, color, {"plain": words, "text": words, "local": true, "route": "log", "source": "status",
-		"tags": ["client"]})
+		"tags": ["client"]}, bold)
 
 func echo(text: String, color: String = "") -> void:
 	line_shown.emit(text)
@@ -657,13 +723,23 @@ func add_log_entry(tab: String, entry: Dictionary) -> void:
 	else:
 		write_highlighted(tab, text, style)
 
-func write_log_note(text: String, color: String = "", entry: Dictionary = {}) -> void:
-	write_log(sorted_line(text, color if not color.is_empty() else HudStyle.markup_colour(&"text_dim")), entry)
+func write_auto(text: String, color: String, entry: Dictionary) -> void:
+	_ended_at_ga = false
+	if not _pending.is_empty():
+		commit_line()
+	_main.add("[color=%s]%s[/color]" % [color if not color.is_empty() else HudStyle.markup_colour(&"text_dim"), AnsiText.escape(text)], now(), "auto")
+	_main.trim(scrollback_lines)
+	if channel == "main":
+		queue_render()
+	write_log_note(text, color, entry)
+
+func write_log_note(text: String, color: String = "", entry: Dictionary = {}, bold: bool = false) -> void:
+	write_log(sorted_line(text, color if not color.is_empty() else HudStyle.markup_colour(&"text_dim"), bold), entry)
 
 
 signal auto_filter_changed
 var _log_all: Array[Dictionary] = []
-var auto_hidden: bool = false
+var auto_hidden: bool = true
 var auto_hidden_sources: Dictionary[String, bool] = {}
 var _last_log_plain: String = ""
 var _last_log_base: String = ""
@@ -701,11 +777,11 @@ func auto_filter_settings() -> Dictionary:
 	for source: String in auto_hidden_sources:
 		hidden.append(source)
 	hidden.sort()
-	return {"all": not auto_hidden, "hidden": hidden}
+	return {"in_log": not auto_hidden, "hidden": hidden}
 
 func restore_auto_filter(settings: Variant) -> void:
 	var kept: Dictionary = settings if settings is Dictionary else {}
-	auto_hidden = not bool(kept.get("all", true))
+	auto_hidden = not bool(kept.get("in_log", false))
 	auto_hidden_sources.clear()
 	var hidden: Variant = kept.get("hidden", [])
 	if hidden is Array:
@@ -716,7 +792,7 @@ func restore_auto_filter(settings: Variant) -> void:
 func write_log(line: String, entry: Dictionary) -> void:
 	if line.is_empty() or not _store.has("log"):
 		return
-	var linked: String = linkify_bbcode(line)
+	var linked: String = ConsoleHints.linkify(linkify_bbcode(line), entry)
 	var time: float = float(entry.get("received", now()))
 	var plain: String = str(entry.get("plain", "")).strip_edges()
 	if plain.is_empty():
@@ -730,7 +806,9 @@ func write_log(line: String, entry: Dictionary) -> void:
 		if not _log_all.is_empty():
 			_log_all[_log_all.size() - 1]["line"] = collapsed
 			_log_all[_log_all.size() - 1]["time"] = time
-		_views["log"].written = false
+		var log_view: TabView = _views["log"]
+		if log_view.written and log_view.to >= _store["log"].dropped + _store["log"].size():
+			log_view.last_replaced = true
 		if channel == "log":
 			queue_render()
 		return
@@ -765,6 +843,7 @@ func refilter_log() -> void:
 			log_entries.append(kept["entry"])
 	_store["log"].replace(lines, times, kinds)
 	_views["log"].written = false
+	_views["log"].last_replaced = false
 	if channel == "log":
 		render()
 
@@ -865,11 +944,21 @@ static func strip_bbcode(bbcode: String) -> String:
 		i += 1
 	return out
 
+const NEWS_TITLE: String = "News of Arda"
+const VIEWED_PREFIX: String = "· viewed: "
+const FAQ_TITLE: String = "FAQ"
+const JUSTICE_TITLE: String = "Justice"
+const SPEAKER_MARK: String = "*"
+const MAX_SPEAKER_LENGTH: int = 20
+
 static func linkify_bbcode(bbcode: String) -> String:
-	if bbcode.is_empty():
+	var has_justice: bool = JUSTICE_TITLE in bbcode
+	if not has_justice and SPEAKER_MARK not in bbcode and NEWS_TITLE not in bbcode and VIEWED_PREFIX not in bbcode and FAQ_TITLE not in bbcode:
 		return bbcode
-	var low: String = strip_bbcode(bbcode).to_lower()
-	var board_context: bool = "unread" in low or "post" in low or "board" in low or "new" in low
+	var board_context: bool = false
+	if has_justice:
+		var low: String = strip_bbcode(bbcode).to_lower()
+		board_context = "unread" in low or "post" in low or "board" in low or "new" in low
 	var out: String = ""
 	var in_url: bool = false
 	var i: int = 0
@@ -909,44 +998,58 @@ static func _whole_word_at(s: String, idx: int, word_len: int) -> bool:
 	var right_ok: bool = idx + word_len >= s.length() or not _is_alnum(s.substr(idx + word_len, 1))
 	return left_ok and right_ok
 
+static func _speaker_at(seg: String, start: int) -> String:
+	if start + 2 >= seg.length() or not _is_alpha(seg[start + 1]):
+		return ""
+	for k: int in range(start + 2, mini(start + MAX_SPEAKER_LENGTH + 2, seg.length())):
+		if seg[k] == SPEAKER_MARK:
+			return seg.substr(start + 1, k - start - 1)
+		if not _is_alnum(seg[k]):
+			return ""
+	return ""
+
 static func _linkify_segment(seg: String, board_context: bool) -> String:
 	var out: String = ""
+	var plain_from: int = 0
 	var i: int = 0
 	var n: int = seg.length()
 	while i < n:
-		if seg.substr(i).begins_with("News of Arda"):
-			out += "[url=reader:news]News of Arda[/url]"
-			i += 12
-		elif seg.substr(i).begins_with("· viewed: "):
-			var rest: String = seg.substr(i)
-			var nl: int = rest.find("\n")
-			var span: String = rest if nl < 0 else rest.left(nl)
-			out += "[url=reader:viewed]%s[/url]" % span
-			i += span.length()
-		elif seg.substr(i).begins_with("FAQ") and _whole_word_at(seg, i, 3):
-			out += "[url=reader:faq]FAQ[/url]"
-			i += 3
-		elif board_context and seg.substr(i).begins_with("Justice") and _whole_word_at(seg, i, 7):
-			out += "[url=reader:justice]Justice[/url]"
-			i += 7
-		elif seg[i] == "*" and i + 2 < n and _is_alpha(seg.substr(i + 1, 1)):
-			var end_star: int = seg.find("*", i + 2)
-			if end_star > i + 1 and end_star - i - 1 <= 20:
-				var ok: bool = true
-				for k: int in range(i + 1, end_star):
-					if not _is_alnum(seg.substr(k, 1)):
-						ok = false
-						break
-				if ok:
-					var speaker: String = seg.substr(i + 1, end_star - i - 1)
-					out += "[url=tell:%s]*%s*[/url]" % [speaker, speaker]
-					i = end_star + 1
-					continue
-			out += seg[i]
-			i += 1
+		var ch: String = seg[i]
+		var start: int = i
+		var link: String
+		if ch == NEWS_TITLE[0] and seg.substr(i, NEWS_TITLE.length()) == NEWS_TITLE:
+			link = "[url=reader:news]News of Arda[/url]"
+			i += NEWS_TITLE.length()
+		elif ch == VIEWED_PREFIX[0] and seg.substr(i, VIEWED_PREFIX.length()) == VIEWED_PREFIX:
+			var nl: int = seg.find("\n", i)
+			i = n if nl < 0 else nl
+			link = "[url=reader:viewed]%s[/url]" % seg.substr(start, i - start)
+		elif ch == FAQ_TITLE[0] and seg.substr(i, FAQ_TITLE.length()) == FAQ_TITLE and _whole_word_at(seg, i, FAQ_TITLE.length()):
+			link = "[url=reader:faq]FAQ[/url]"
+			i += FAQ_TITLE.length()
+		elif board_context and ch == JUSTICE_TITLE[0] and seg.substr(i, JUSTICE_TITLE.length()) == JUSTICE_TITLE and _whole_word_at(seg, i, JUSTICE_TITLE.length()):
+			link = "[url=reader:justice]Justice[/url]"
+			i += JUSTICE_TITLE.length()
+		elif ch == SPEAKER_MARK:
+			var speaker: String = _speaker_at(seg, i)
+			if speaker.is_empty():
+				i += 1
+				continue
+			i += speaker.length() + 2
+			if EmoteMarks.is_emote(speaker):
+				continue
+			link = "[url=tell:%s]*%s*[/url]" % [speaker, speaker]
 		else:
-			out += seg[i]
 			i += 1
+			continue
+		if start > plain_from:
+			out += seg.substr(plain_from, start - plain_from)
+		out += link
+		plain_from = i
+	if plain_from == 0:
+		return seg
+	if plain_from < n:
+		out += seg.substr(plain_from)
 	return out
 
 func write_highlighted(tab: String, text: String, style: Dictionary) -> void:
@@ -958,21 +1061,23 @@ func write_highlighted(tab: String, text: String, style: Dictionary) -> void:
 	elif not line.is_empty():
 		append_to(tab, line)
 
-func write_to(tab: String, text: String, color: String = "") -> void:
+func write_to(tab: String, text: String, color: String = "", bold: bool = false) -> void:
 	if not _store.has(tab):
 		return
-	var line: String = sorted_line(text, color)
+	var line: String = sorted_line(text, color, bold)
 	if tab == "log":
 		write_log(line, {})
 	elif not line.is_empty():
 		append_to(tab, line)
 
-func sorted_line(text: String, color: String = "") -> String:
+func sorted_line(text: String, color: String = "", bold: bool = false) -> String:
 	var trimmed: String = AnsiText.trim(text.replace("\r", ""))
 	if trimmed.is_empty():
 		return ""
 	_sorted_ansi.reset()
 	var line: String = _sorted_ansi.to_bbcode(trimmed)
+	if bold:
+		line = "[b]%s[/b]" % line
 	return "[color=%s]%s[/color]" % [color, line] if not color.is_empty() else line
 
 func highlighted_line(text: String, style: Dictionary) -> String:
@@ -989,8 +1094,28 @@ func append_to(tab: String, line: String, time: float = -1.0, kind: String = "mu
 	else:
 		mark_unread(tab, true)
 
+func echo_answered(reply: String) -> int:
+	var number: int = _main.dropped + _main.size() - 1
+	var found: int = -1
+	while number >= _main.dropped and _main.kind_at(number - _main.dropped) == "echo":
+		if TellEcho.answers(strip_bbcode(_main.line_at(number - _main.dropped)), reply):
+			found = number
+		number -= 1
+	return found
+
 func commit_line() -> void:
-	_main.add(linkify_bbcode(_pending), _pending_time if _pending_time > 0.0 else now(), "mud")
+	var linked: String = linkify_bbcode(_pending)
+	var time: float = _pending_time if _pending_time > 0.0 else now()
+	var echoed: int = echo_answered(strip_bbcode(_pending))
+	if echoed >= 0:
+		_main.set_at(echoed, linked, time, "mud")
+		var view: TabView = _views["main"]
+		if echoed == _main.dropped + _main.size() - 1:
+			view.last_replaced = true
+		else:
+			view.written = false
+	else:
+		_main.add(linked, time, "mud")
 	_pending = ""
 	_pending_time = 0.0
 
@@ -1092,8 +1217,9 @@ func render_all(view: TabView) -> void:
 		body += ("\n" if not body.is_empty() else "") + pending
 	if view.edited:
 		view.label.text = ""
-	view.label.text = body
+	view.label.text = EmoteMarks.pictured(body, line_height())
 	view.edited = false
+	view.last_replaced = false
 	view.written = true
 	view.from = _store[channel].dropped
 	view.to = view.from + lines.size()
@@ -1129,8 +1255,20 @@ func render_new(view: TabView) -> bool:
 		return false
 	if open:
 		var continued: String = store.line_at(view.to - first) if add > 0 else pending
-		if not continued.begins_with(view.pending):
+		if not continued.begins_with(view.pending) or (continued != view.pending
+				and EmoteMarks.pictured(continued, line_height()) != continued):
 			return false
+	if view.last_replaced:
+		if open or shown - drop <= 1 or keep:
+			return false
+		var tail: int = view.paragraphs[view.paragraphs.size() - 1]
+		for _index: int in tail:
+			label.remove_paragraph(label.get_paragraph_count() - 1, true)
+		view.paragraphs.resize(view.paragraphs.size() - 1)
+		view.total -= tail
+		view.to -= 1
+		view.last_replaced = false
+		view.edited = true
 	var text: String = ""
 	for index: int in range(view.to - first, line_count):
 		var line: String = store.line_at(index)
@@ -1144,7 +1282,7 @@ func render_new(view: TabView) -> bool:
 	if not pending.is_empty():
 		text += pending.substr(view.pending.length()) if open else "\n" + pending
 	if not text.is_empty():
-		label.append_text(text)
+		label.append_text(EmoteMarks.pictured(text, line_height()))
 		view.edited = true
 	if drop > 0 and not keep:
 		label.deselect()
@@ -1181,6 +1319,9 @@ func mark_unread(tab: String, unread: bool) -> void:
 
 func lines_of(tab: String) -> PackedStringArray:
 	return _store[tab].lines if _store.has(tab) else PackedStringArray()
+
+func edited_of(tab: String) -> bool:
+	return _views.has(tab) and _views[tab].edited
 
 func set_expanded(on: bool) -> void:
 	if expanded == on:
@@ -1259,7 +1400,7 @@ func wheel(press: InputEventMouseButton) -> void:
 	if lines == null or not lines.get_global_rect().has_point(point):
 		return
 	var over: Control = get_viewport().gui_get_hovered_control()
-	if over != null and not is_ancestor_of(over):
+	if over != null and ((over != self and not is_ancestor_of(over)) or over == emotes or emotes.is_ancestor_of(over)):
 		return
 	var bar: VScrollBar = transcript.get_v_scroll_bar()
 	if bar.max_value - bar.min_value <= bar.page + 0.5 and not split:
@@ -1384,7 +1525,7 @@ func refresh_live() -> void:
 	var pending: String = shown_pending()
 	if not pending.is_empty():
 		shown.append(pending)
-	live.text = "\n".join(shown)
+	live.text = EmoteMarks.pictured("\n".join(shown), line_height())
 	live.scroll_following = true
 	gutter.redraw()
 

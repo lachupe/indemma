@@ -1,10 +1,74 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const ThornMeshes = preload("res://src/runtime/rooms/thorn_meshes.gd")
 
 var failed: bool = false
 
-## A mesh's shape in words, for comparing two makings.
+class HeldPreload extends BarrierPreload:
+	func pending(path: String) -> Callable:
+		_reading[path] = true
+		return _took.bind(path, _generation)
+
+	func waiting_for(path: String) -> bool:
+		return _reading.has(path) and not _read.has(path)
+
+	func received(path: String, resource: Resource) -> bool:
+		return not _reading.has(path) and _read.get(path) == resource
+
+	func queue(paths: Array[String]) -> Array[String]:
+		var queued: Dictionary[String, bool] = {}
+		for path: String in paths:
+			_queue_path(path, queued)
+		return _to_read
+
+	func launch() -> void:
+		var empty: Array[String] = []
+		_task = Workers.start(_run.bind([], {}, {}, {}, empty, empty, null, [], [], {}))
+
+	func finished() -> bool:
+		return WorkerThreadPool.is_task_completed(_task)
+
+	func unpublished() -> bool:
+		return not _result.is_empty()
+
+func kept_pieces() -> void:
+	var previous: KitLoad.Mode = KitLoad.mode
+	var was_closed: bool = KitLoad.reader.closed()
+	KitLoad.close()
+	KitLoad.open()
+	KitLoad.mode = KitLoad.Mode.PLAY
+	var wall: String = CaveKit.path_of("wall", WallKits.DEFAULT_FAMILY)
+	var leaf: String = CaveKit.LEAF_FILE
+	var scene := load(ModelTextures.resolve(wall)) as PackedScene
+	check(scene != null and KitLoad.keep(wall), "the wall scene is held by the model preload")
+	var held := HeldPreload.new()
+	check_eq(held.queue([wall, leaf, wall, leaf]), [leaf], "only an unlisted scene needs a callback, once")
+	check(held.received(wall, scene), "the barrier uses the held scene by its original path")
+	held.drain()
+	check(not held.received(wall, scene), "draining drops the preload's references")
+	KitLoad.close()
+	if not was_closed:
+		KitLoad.open()
+	KitLoad.mode = previous
+
+func cancellation() -> void:
+	var held := HeldPreload.new()
+	var old: Callable = held.pending("one")
+	held.drain()
+	var current: Callable = held.pending("one")
+	old.call(Resource.new())
+	check(held.waiting_for("one"), "an obsolete callback cannot complete a new request for the same path")
+	var latest := Resource.new()
+	current.call(latest)
+	check(held.received("one", latest), "the current callback still arrives")
+	held.launch()
+	while not held.finished():
+		await process_frame
+	check(held.unpublished(), "the worker finished before adoption")
+	held.drain()
+	check(not held.unpublished(), "drain releases the worker result without adoption")
+
 func shape_of(mesh: Mesh) -> String:
 	if mesh == null:
 		return "null"
@@ -39,12 +103,89 @@ func cached_count() -> int:
 			count += 1
 	return count
 
+func check_woodland(name: String, leaves: Dictionary) -> void:
+	var original := NatureMeshes.prepared_clump(name, leaves, NatureMeshes.woodland_entry(true))
+	var full := NatureMeshes.prepared_clump(name, leaves, NatureMeshes.woodland_entry(false, false))
+	var reduced := NatureMeshes.prepared_clump(name, leaves, NatureMeshes.woodland_entry(false, true))
+	check_woodland_levels(name, original, full, reduced, true)
+
+func check_woodland_levels(name: String, original: Mesh, full: Mesh, reduced: Mesh, stacked: bool) -> void:
+	if original == null or full == null or reduced == null:
+		check(false, "%s has all woodland variants" % name)
+		return
+	var reference := original.get_aabb()
+	var counts: Array[int] = []
+	for mesh: Mesh in [full, reduced]:
+		check(mesh.get_surface_count() == 1, "%s uses one woodland material" % name)
+		var arrays := GpuReadback.arrays(mesh, 0)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		var tables: Array = mesh.get_meta(GpuReadback.WHOLE, [])
+		if tables.is_empty() or not tables[0] is Dictionary:
+			check(false, "%s has authored woodland levels" % name)
+			return
+		var levels: Dictionary = tables[0]
+		var keys: Array = levels.keys()
+		keys.sort()
+		var base: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var draws: Array[PackedInt32Array] = [base]
+		for key: float in keys:
+			var indices: PackedInt32Array = levels[key]
+			draws.append(indices)
+		check_eq(draws.size(), 3 if mesh == full else 2, "%s has a full and reduced ladder" % name)
+		var previous := 0
+		for i: int in draws.size():
+			var order := draws[i]
+			var bounds := AABB(points[order[0]], Vector3.ZERO)
+			var solid := 0
+			for index: int in order:
+				bounds = bounds.expand(points[index])
+				if uv[index].x < -1.5:
+					solid += 1
+			check(solid > 0 and solid < order.size(), "%s level %d keeps the solid core and leaf sprays" % [name, i])
+			check(bounds.position.distance_to(reference.position) < 0.001 and bounds.size.distance_to(reference.size) < 0.001,
+				"%s level %d keeps the original composite footprint and height" % [name, i])
+			check(i == 0 or order.size() < previous, "%s level %d has a smaller draw" % [name, i])
+			previous = order.size()
+			if mesh == full:
+				counts.append(previous / 3)
+			elif counts.size() > i + 1:
+				check_eq(previous / 3, counts[i + 1], "%s reduced starts one level down" % name)
+	var old: PackedInt32Array = GpuReadback.arrays(original, 0)[Mesh.ARRAY_INDEX]
+	if stacked and not GraphicsWords.light():
+		check(counts[0] * 3 < old.size(), "%s full costs less than its original stacked crowns" % name)
+	print("%s triangles: %d -> %s" % [name, old.size() / 3, counts])
+
+func check_edges() -> void:
+	var dense := "m1121_thicket_dense"
+	var path := NatureKit.path_of(dense, false)
+	var scene := load(ModelTextures.resolve(path)) as PackedScene
+	var original := NatureMeshes.from_scene(scene, NatureKit.entry_of(dense, false))
+	var shapes: Array[PackedVector3Array] = []
+	for piece: String in ["wood_edge_fir", "wood_edge_mixed", "wood_edge_dark", "wood_edge_thorn"]:
+		check(NatureKit.path_of(piece, false) == path, "%s uses the dense envelope" % piece)
+		check(NatureKit.path_of(piece, true) == NatureKit.path_of("m1121l_thicket", false), "%s keeps the light thicket" % piece)
+		var entry := NatureKit.entry_of(piece, false).duplicate()
+		var full := NatureMeshes.from_scene(scene, entry)
+		entry["reduced"] = true
+		var reduced := NatureMeshes.from_scene(scene, entry)
+		check_woodland_levels(piece, original, full, reduced, false)
+		if full == null or reduced == null:
+			continue
+		check(full.has_meta(NatureMeshes.FAR) and reduced.has_meta(NatureMeshes.FAR), "%s keeps the far copy" % piece)
+		var points: PackedVector3Array = GpuReadback.arrays(full, 0)[Mesh.ARRAY_VERTEX]
+		check(not shapes.has(points), "%s has its own outline" % piece)
+		shapes.append(points)
+		if not GraphicsWords.light():
+			check(NatureMeshes.cached(piece), "%s prepared with the shared dense source" % piece)
+			var cached := NatureMeshes.mesh(piece)
+			var expected := reduced if GraphicsSettings.live_barrier_detail() == "light" else full
+			check(GpuReadback.arrays(cached, 0)[Mesh.ARRAY_VERTEX] == GpuReadback.arrays(expected, 0)[Mesh.ARRAY_VERTEX], "%s keeps the profile in the cache" % piece)
+
 func run() -> void:
-	# One piece made before: the preload keeps it.
+	kept_pieces()
+	await cancellation()
 	var first: Mesh = NatureMeshes.mesh("bush")
-	# In a shared Godot (run_all.sh packs tests into one) the tests before this one may have made some of these meshes
-	# already, so how many the preload makes is not fixed (FIX.319: "made 32" late on a busy run). The rule: it makes
-	# exactly those not made yet, and each is taken.
 	var before: int = cached_count()
 	var ahead := BarrierPreload.new()
 	ahead.enabled = true
@@ -58,6 +199,17 @@ func run() -> void:
 	check_eq(int(counts["made"]), after - before, "the preload made exactly those not made before: %s" % counts)
 	check_eq(int(counts["adopted"]), int(counts["made"]), "each mesh made was taken (no room made it meanwhile): %s" % counts)
 	check(is_same(NatureMeshes.mesh("bush"), first), "a mesh made before the preload is kept")
+	check_edges()
+	if ThornMeshes.available():
+		for piece: String in NatureMeshes.all_pieces():
+			if ThornMeshes.supports(piece):
+				var species: String = ThornMeshes.species_of(piece)
+				var mesh: Mesh = NatureMeshes.mesh(piece)
+				check(is_same(mesh, NatureMeshes.mesh(species)), "%s: preload keeps the generated thorn mesh" % piece)
+				check(mesh != null and mesh.get_surface_count() == 2, "%s: generated thorn mesh has canes and sprays" % piece)
+				if mesh != null and mesh.get_surface_count() == 2:
+					check(mesh.surface_get_name(0) == "canes" and mesh.surface_get_name(1) == "sprays",
+						"%s: generated thorn mesh names its cane and spray surfaces" % piece)
 	for piece: String in NatureMeshes.barrier_pieces():
 		var path: String = NatureKit.path_of(piece)
 		if path.is_empty() or not ResourceLoader.exists(path):
@@ -76,14 +228,14 @@ func run() -> void:
 			var piece: String = part[0]
 			leaves[piece] = NatureMeshes.crown(piece) if piece in NatureKit.HEDGE_CROWNS else NatureMeshes.mesh(piece)
 		check_eq(shape_of(NatureMeshes.clump(name)), shape_of(NatureMeshes.clump_of(name, leaves)), "mass %s: the same" % name)
+		if name in NatureMeshes.WOODLAND:
+			check_woodland(name, leaves)
 	for kind: String in GrowthStems.KINDS:
 		for variant: int in range(GrowthStems.VARIANTS):
 			var key: String = GrowthStems.key_of(kind, variant)
 			check(MaterialLibrary.shapes().has_built(key), "%s: made ahead" % key)
 			check_eq(shape_of(GrowthStems.mesh(kind, variant)), shape_of(GrowthStems.make(kind, key, MaterialLibrary.standard(GrowthStems.BARK))),
 				"%s: the same" % key)
-	# Their pipelines are the warm-up's: every surface of them, as a barrier draws it (the palette shader, BarrierBatch), is a
-	# shipped kind (ShaderWarmup.SHIPPED), so no barrier compiles a pipeline in the frame it is first shown.
 	var shipped: Dictionary = {}
 	for kind: Dictionary in ShaderWarmup.read_file(ShaderWarmup.SHIPPED):
 		shipped[ShaderWarmup.kind_id(kind)] = true
@@ -120,6 +272,16 @@ func run() -> void:
 	check_eq(GpuReadback.count()["copies"], copies_before, "claiming preloaded cave wall and gate_open triggers no copies")
 	ahead.poll()
 	check_eq(int(ahead.counters()["made"]), int(counts["made"]), "the preload runs once")
+	var interrupted := BarrierPreload.new()
+	interrupted.enabled = true
+	interrupted.threaded = true
+	interrupted.poll()
+	interrupted.drain()
+	interrupted.drain()
+	check(not interrupted.done and interrupted.adopted == 0, "drain discards unpublished work")
+	interrupted.threaded = false
+	interrupted.poll()
+	check(interrupted.done, "a drained preload can start again")
 	if not failed:
 		print("PASS: barrier preload: every barrier mesh made ahead, the same as made on demand")
 	end_test(1 if failed else 0)

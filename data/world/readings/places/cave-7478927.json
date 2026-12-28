@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "cave-7478927",
  "space": "space:cave-6",
- "bundle_hash": "da8022f64514",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
  "summary": "A bear's den in the cliff north of a trail: one small hole, once clawed out of the rock by other creatures, with bones and torn clothes on the floor.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "only a small hole in the cliff"
+   "quote": "only a small hole in the cliff",
+   "text_hash": "e1fd4d1838d0"
   }
  ],
  "ways": [],

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "dry-chamber-606827",
  "space": "space:dry-chamber",
- "bundle_hash": "bbc8d74493c5",
  "reader": "claude-opus-5-5, a cloud session, one pass a place",
  "read_on": "2026-10-08",
  "summary": "An herbalist's store in Lorien, cut into the foot of a nearly vertical hillside. Behind a door one knocks on lies a chamber hewn in the rock, its alcoves full of dried herbs, scales on a counter and barrels in a corner, under a ceiling of polished wooden beams; a hidden way up through the beams leads into a cramped domed chamber with a cedar chest and a white hand on the wall pointing upwards.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "This chamber hewn in the rock"
+   "quote": "This chamber hewn in the rock",
+   "text_hash": "5527c842853f"
   },
   {
    "key": "mm:21943",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 1,
    "basis": "implied",
-   "quote": "toward a square spot at the very centre"
+   "quote": "toward a square spot at the very centre",
+   "text_hash": "432e5da99b24"
   }
  ],
  "ways": [

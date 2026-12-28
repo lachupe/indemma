@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "an-ancient-cellar-5595512",
  "space": "space:an-ancient-cellar",
- "bundle_hash": "1a5b5749d01f",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A ruined building's cellar of great stone blocks with a mossy wooden floor, reached by a trapdoor down from the Ruins of the Past. A hidden board in its floor drops into a flooded basement one swims through, whose bottom slopes up east into a half-flooded room that inclines north to a door; beyond lies an old timbered escape tunnel dug through the earth, running north to a battered corner where it turns, with a rotting storage chamber to the east and a collapsed dead end to the west held by orcs.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "the ceiling beams are covered with spider webs"
+   "quote": "the ceiling beams are covered with spider webs",
+   "text_hash": "cbf099e25bb5"
   },
   {
    "key": "mm:9201",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "an old tunnel, dug through the earth"
+   "quote": "an old tunnel, dug through the earth",
+   "text_hash": "543b0a908357"
   },
   {
    "key": "mume:5595512",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "There appear to be walls in every direction"
+   "quote": "There appear to be walls in every direction",
+   "text_hash": "26c08de82f0c"
   },
   {
    "key": "mm:9199",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "where some of the ceiling caved in"
+   "quote": "where some of the ceiling caved in",
+   "text_hash": "fa511c87b7de"
   },
   {
    "key": "mume:15235399",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "formed of stone\nblocks with tangles of roots"
+   "quote": "formed of stone\nblocks with tangles of roots",
+   "text_hash": "99aa8c4f79cb"
   },
   {
    "key": "mm:9200",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "The ceiling is low;"
+   "quote": "The ceiling is low;",
+   "text_hash": "2694beff0391"
   },
   {
    "key": "mm:9198",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "This was once a tunnel in the earth"
+   "quote": "This was once a tunnel in the earth",
+   "text_hash": "3421dc7052d4"
   }
  ],
  "ways": [

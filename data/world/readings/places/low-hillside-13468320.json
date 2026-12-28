@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "low-hillside-13468320",
  "space": "space:low-hillside",
- "bundle_hash": "61743b06c91b",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A low, gently sloping grassy hillside of weeds and dandelions above the valley road, open on every side to the hills and the Road to the Grey Havens. Under a hidden tangle of weeds a fissure drops several feet into the rock to a narrow, scratched den with a wolverine in it, open above through the weeds.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "This hillside dips to the north and east"
+   "quote": "This hillside dips to the north and east",
+   "text_hash": "722392edad02"
   },
   {
    "key": "mume:462952",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "A broad fissure cuts several feet into the rock"
+   "quote": "A broad fissure cuts several feet into the rock",
+   "text_hash": "f5cac3810c1f"
   }
  ],
  "ways": [

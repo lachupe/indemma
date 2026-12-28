@@ -45,8 +45,7 @@ static func make(arguments: PackedStringArray) -> Dictionary:
 		return loaded
 	var catalogue: MapCatalogue = loaded["catalogue"]
 	var report: Dictionary = MapMeasures.measure(catalogue, catalogue.layout, loaded["overlay"], areas)
-	report.merge({"tool": "tools/map_report.gd", "map": map_path.get_file(), "map_sha256": catalogue.source_hash,
-		"map_rooms": catalogue.room_table.size(), "layers": layers,
+	report.merge({"tool": "tools/map_report.gd", "map": map_path.get_file(), "map_rooms": catalogue.room_table.size(), "layers": layers,
 		"spaces_laid_out": SpaceRead.space_ids(catalogue.layout).size()})
 	var text: String = JSON.stringify(report, "\t", true) + "\n" if as_json else as_text(report, summary)
 	if not out.is_empty():
@@ -68,7 +67,7 @@ static func as_text(report: Dictionary, summary: bool = false) -> String:
 	var totals: Dictionary = report["totals"]
 	var areas: Array = report.get("areas", [])
 	lines.append("Map report for %s" % report.get("map", "?"))
-	lines.append("  %s rooms, sha256 %s" % [report.get("map_rooms", "?"), str(report.get("map_sha256", "")).left(16)])
+	lines.append("  %s rooms" % report.get("map_rooms", "?"))
 	lines.append("  layers: %s" % ", ".join(PackedStringArray(report.get("layers", []))))
 	lines.append("  areas: %s" % ("all" if areas.is_empty() else ", ".join(PackedStringArray(areas))))
 	for name: Variant in report.get("unknown_areas", []):

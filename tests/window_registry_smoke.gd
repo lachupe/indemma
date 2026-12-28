@@ -197,7 +197,7 @@ func key_checks() -> void:
 	var own := InputProfile.new()
 	own.bindings["play|J"] = "  #window   skills "
 	own.bindings["play|K"] = "#window group on"
-	own.bindings["play|L"] = "#mode log"
+	own.bindings["play|L"] = "#mode transcript"
 	var bindings: InputBindings = app.hud.bindings
 	bindings.lay([own])
 	for under: String in ["inventory", "sheet", "skills"]:
@@ -211,16 +211,16 @@ func key_checks() -> void:
 			await press(code)
 			check(windows.is_open(name) != before, "%s answers its key with %s open: %s" % [name, under, open_names()])
 	await close_every()
-	app.commands.run_typed("#mode world")
+	app.commands.run_typed("#mode log")
 	await press(KEY_L)
-	check(app.hud.view_mode == "log", "a play key works with no window open")
-	app.commands.run_typed("#mode world")
+	check(app.hud.view_mode == "transcript", "a play key works with no window open")
+	app.commands.run_typed("#mode log")
 	for under: String in ["inventory", "sheet"]:
 		await close_every()
 		windows.open(under)
 		await settle(1)
 		await press(KEY_L)
-		check(app.hud.view_mode == "world" and windows.is_open(under), "%s keeps the letters of the other play keys" % under)
+		check(app.hud.view_mode == "log" and windows.is_open(under), "%s keeps the letters of the other play keys" % under)
 		var field := LineEdit.new()
 		root.add_child(field)
 		field.grab_focus()

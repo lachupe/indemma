@@ -1,9 +1,11 @@
 class_name RenderSnapshot
 extends RefCounted
 
+const Costs = preload("res://src/runtime/render/feature_costs.gd")
+
 static func preferences(root: Window) -> Dictionary:
 	var owner: RenderScale = RenderScale.owner_of(root)
-	return {"dynamic": owner != null and owner.dynamic,
+	return {"render_pixels": Costs.surface_pixels(root.size, root.scaling_3d_scale), "dynamic": owner != null and owner.dynamic,
 		"anti_aliasing": GraphicsSettings.live_anti_aliasing(), "anti_aliasing_drawn": AntiAliasing.shown(root),
 		"scale_ceiling": owner.ceiling if owner != null else root.scaling_3d_scale,
 		"window_name": GraphicsSettings.mode_word(root.mode) if root.mode in GraphicsSettings.WINDOW_MODES.values() else str(root.mode)}

@@ -2447,9 +2447,6 @@
   "tests/test_land_pieces.py": {
    "I001": 1
   },
-  "tests/test_land_placer_reach.py": {
-   "I001": 1
-  },
   "tests/test_land_reading_first.py": {
    "I001": 4
   },
@@ -4211,11 +4208,6 @@
   "tools/place_by_hand.py": {
    "I001": 3,
    "RUF021": 1
-  },
-  "tools/place_culture.py": {
-   "B007": 4,
-   "I001": 1,
-   "SIM201": 1
   },
   "tools/place_envelopes.py": {
    "F401": 1,

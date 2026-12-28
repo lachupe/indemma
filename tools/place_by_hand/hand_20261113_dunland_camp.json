@@ -40,9 +40,11 @@
 					"how": {
 						"walls": "stated",
 						"state": "stated",
-						"roof": "implied"
+						"roof": "implied",
+						"floor": "implied"
 					},
-					"evidence": "MAPEDIT.573 (the user, 2026-11-13: \"This is a dunlending place\"): A Small Chicken Coop 12857, \"patched wooden walls\": a coop of the Dunlending camp (the corral 12856 east of it reads dunlending already), its reading as before plus the culture. Undo: drop this line (spec hand-20261113-dunland-camp)"
+					"evidence": "MAPEDIT.573 (the user, 2026-11-13: \"This is a dunlending place\"): A Small Chicken Coop 12857, \"patched wooden walls\": a coop of the Dunlending camp (the corral 12856 east of it reads dunlending already), its reading as before plus the culture. FIX.1569: the floor planks, a timber coop's own (floor implied from \"patched wooden walls\"), which a row over the reading loses. Undo: drop this line (spec hand-20261113-dunland-camp)",
+					"floor": "planks"
 				}
 			},
 			"evidence": "MAPEDIT.573 (the user, 2026-11-13: \"This is a dunlending place\"): the coop gets the camp's culture (wooden walls as its reading says). Undo: drop this line (spec hand-20261113-dunland-camp) Round 2 (MAPEDIT.572, the user, 2026-11-14: \"12855 and 12856 must be one instance\"): the coop is a room of the camp's one instance now (frame space:a-small-encampment); the corral is no instance of its own. Undo: put frame space:a-small-corral back and drop the rejected corral space (spec hand-20261113-dunland-camp)"

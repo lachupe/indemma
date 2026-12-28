@@ -5,12 +5,12 @@
 	"map": {
 		"file": "map",
 		"rooms": 30057,
-		"sha1": "6a7035139bf5dfdd390602d41efac55252d74f09",
-		"sha256": "a18af65b1c3118b7b787d27e4e2457e9be69e5e8836b2d1061e8b2a0a9c12dd9",
-		"bytes": 20151872
+		"sha1": "cfc0bf026669a56fcf2c9395bee23eeb318ab292",
+		"sha256": "2ce0d86bd89aed314f58b4daefacedd6ca566a24c02fe7d4e439c91b64acb8f1",
+		"bytes": 20151870
 	},
 	"found": {
-		"data": "read:121522537715b299b79945537714cd4c1ee4827cd332bd4d7a842ae062cd4447"
+		"data": "read:7f14b4c0e46276f619aa0e76f2fb02294e30204154eb8b08f0e3c1915272d50a"
 	},
 	"spaces_from": "found",
 	"sources": {
@@ -73,8 +73,8 @@
 		"units": "world units above the sea",
 		"min": -14.195,
 		"max": 314.5,
-		"sha256": "2772dde7954789e47e674ec025070179337d5e011193410a86216a480d24519c",
-		"bytes": 52344041
+		"sha256": "6f7bb04a5dc2e209d7c0b3f5652318fed94680b49199bf777e75af8b7a64d7ed",
+		"bytes": 52351706
 	},
 	"doors": {
 		"what": "the portals' doors (bake/edges/door_sites.py doors_of()): each threshold lies at its room's floor (doors.hold()), which bake/tools/verify.py reads back (doors.faults())",
@@ -493,6 +493,10 @@
 				"cy": -157,
 				"cells": [
 					[
+						344,
+						-157
+					],
+					[
 						345,
 						-157
 					]
@@ -708,7 +712,7 @@
 				"space": "space:a-small-stone-building",
 				"room": "96294",
 				"side": "north",
-				"icon": "cave",
+				"icon": "house",
 				"x": 449,
 				"y": -148.5,
 				"cx": 449,
@@ -3626,7 +3630,15 @@
 						-228
 					],
 					[
+						321,
+						-228
+					],
+					[
 						320,
+						-227
+					],
+					[
+						321,
 						-227
 					]
 				]
@@ -4072,7 +4084,8 @@
 						499,
 						-75
 					]
-				]
+				],
+				"gem": "gem.vale-ingrove"
 			},
 			{
 				"space": "space:house-113706",
@@ -4325,14 +4338,10 @@
 				"side": "east",
 				"icon": "village",
 				"x": 324.5,
-				"y": -216.5,
+				"y": -216,
 				"cx": 324,
 				"cy": -216,
 				"cells": [
-					[
-						325,
-						-217
-					],
 					[
 						325,
 						-216
@@ -4977,7 +4986,7 @@
 				"room": "21821",
 				"side": "north",
 				"icon": "village",
-				"x": 440,
+				"x": 440.5,
 				"y": -157.5,
 				"cx": 440,
 				"cy": -158,
@@ -4985,8 +4994,21 @@
 					[
 						440,
 						-157
+					],
+					[
+						441,
+						-157
+					],
+					[
+						440,
+						-156
+					],
+					[
+						441,
+						-156
 					]
-				]
+				],
+				"gem": "gem.lorien"
 			},
 			{
 				"space": "space:lost-in-a-blizzard",
@@ -5674,27 +5696,6 @@
 			},
 			{
 				"space": "space:rivendell-2",
-				"room": "7492",
-				"side": "north",
-				"icon": "gate",
-				"x": 386.5,
-				"y": -77.5,
-				"cx": 386,
-				"cy": -78,
-				"cells": [
-					[
-						386,
-						-76
-					],
-					[
-						387,
-						-76
-					]
-				],
-				"gem": "gem.rivendell-house"
-			},
-			{
-				"space": "space:rivendell-2",
 				"room": "120216",
 				"side": "south",
 				"icon": "waymark",
@@ -5746,28 +5747,6 @@
 				"y": -74.5,
 				"cx": 385,
 				"cy": -74,
-				"cells": []
-			},
-			{
-				"space": "space:rivendell-2",
-				"room": "7488",
-				"side": "west",
-				"icon": "waymark",
-				"x": 386.5,
-				"y": -77,
-				"cx": 387,
-				"cy": -77,
-				"cells": []
-			},
-			{
-				"space": "space:rivendell-2",
-				"room": "7491",
-				"side": "north",
-				"icon": "waymark",
-				"x": 387,
-				"y": -77.5,
-				"cx": 387,
-				"cy": -78,
 				"cells": []
 			},
 			{
@@ -6328,29 +6307,29 @@
 			},
 			{
 				"space": "space:stone-hallway",
-				"room": "7972",
+				"room": "17782",
 				"side": "north",
 				"icon": "cave",
 				"x": 406.5,
-				"y": -43.5,
+				"y": -44.5,
 				"cx": 406,
-				"cy": -44,
+				"cy": -45,
 				"cells": [
 					[
 						406,
-						-43
+						-44
 					],
 					[
 						407,
-						-43
+						-44
 					],
 					[
 						406,
-						-42
+						-43
 					],
 					[
 						407,
-						-42
+						-43
 					]
 				]
 			},
@@ -6647,7 +6626,8 @@
 						61,
 						-76
 					]
-				]
+				],
+				"gem": "gem.grey-havens-harlond"
 			},
 			{
 				"space": "space:the-grey-havens",
@@ -6663,7 +6643,8 @@
 						50,
 						-76
 					]
-				]
+				],
+				"gem": "gem.grey-havens-forlond"
 			},
 			{
 				"space": "space:the-inn-at-the-last-bridge",
@@ -7048,6 +7029,53 @@
 				"y": -170.5,
 				"cx": 459,
 				"cy": -171,
+				"cells": []
+			},
+			{
+				"space": "space:tom-bombadils-house",
+				"room": "3268",
+				"side": "south",
+				"icon": "house",
+				"x": 200.5,
+				"y": -90.5,
+				"cx": 201,
+				"cy": -90,
+				"cells": [
+					[
+						200,
+						-93
+					],
+					[
+						201,
+						-93
+					],
+					[
+						200,
+						-92
+					],
+					[
+						201,
+						-92
+					],
+					[
+						200,
+						-91
+					],
+					[
+						201,
+						-91
+					]
+				]
+			},
+			{
+				"space": "space:tom-bombadils-house",
+				"room": "3276",
+				"side": "east",
+				"icon": "waymark",
+				"x": 197.5,
+				"y": -93,
+				"cx": 197,
+				"cy": -93,
 				"cells": []
 			},
 			{
@@ -7753,9 +7781,9 @@
 			}
 		],
 		"held": {
-			"doors": 537,
-			"held": 452,
-			"points_moved": 6936,
+			"doors": 536,
+			"held": 446,
+			"points_moved": 6870,
 			"most": 45.5
 		}
 	},
@@ -7775,7 +7803,7 @@
 			"width": 1322,
 			"height": 622,
 			"format": "1 bit a cell, least significant bit first, rows north to south, deflated",
-			"owned_cells": 21021
+			"owned_cells": 20991
 		},
 		"cuts": {
 			"file": "cuts.bin",
@@ -7816,8 +7844,8 @@
 				"height": 488,
 				"per_cell": 2,
 				"format": "RGBA8, deflated: the rooms' terrains as weights, blurred over a cell with a noise warp: R forest, G marsh, B stony (hills half, mountains and rock rooms whole), A brush; grass is what is left",
-				"sha256": "85ce0d69dc6e586f170e9395a9caeccd6136c0fe5ca04863046f6393a964deec",
-				"bytes": 211361
+				"sha256": "274bf71ddb9ac014fd55f08b06d2504af001277ff18d1342e39959207d984a4c",
+				"bytes": 210763
 			},
 			"file": "paint.bin",
 			"what": "Both over the cells `cells` [west, south, east, north] (inclusive), rows north to south: the surface's area and 2 cells round it. Snow is the shader's (height, slope, aspect); rock is rock.bin's and the cuts'.",
@@ -7827,8 +7855,8 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated: R the plate (the room's floor share), G the walked path's distance from its centre line over its half width / 4 (0.25 its edge, 1 four half widths and more), B the path's kind and wear (a trail 0..0.5, a road 0.65, cobbles 0.9), A wet ground",
-				"sha256": "451caae882a1564ab9fef90003174eb1b28bec8863ec5d70fe6a7e9199ea016e",
-				"bytes": 2725208
+				"sha256": "1f44f26578c4791bce3a9e4207459df525b061393391ac1f26156fc9093be495",
+				"bytes": 2710375
 			},
 			"ways": {
 				"file": "paint_ways.bin",
@@ -7836,23 +7864,31 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated, the same points as paint.bin: RG the offset from the point to the nearest walked route's centre line in units (east, south; 128 + 16 a unit), B that route's half width (32 a unit), A 255 where a route is that near (0: none)",
-				"sha256": "9862ac420b520ae3484a0bb73605f69efd98b6a6d0c6f707e27aa35eac99d7bf",
-				"bytes": 4334947
+				"sha256": "48d6df7afbec9c70e597d74875cb84f0e51618065db8aa67b35742f850daf311",
+				"bytes": 4318316
 			},
 			"stats": {
-				"plate_affinity": 0.22,
-				"plate_edges": 356805,
-				"path_affinity": 0.68,
-				"path_edges": 420671
+				"plate_affinity": 0.231,
+				"plate_edges": 356396,
+				"path_affinity": 0.679,
+				"path_edges": 416378
 			},
 			"site_roads": [
+				{
+					"room": "11603",
+					"cell": [
+						248,
+						-174
+					],
+					"town": false
+				},
 				{
 					"room": "117063",
 					"cell": [
 						213,
 						-78
 					],
-					"town": true
+					"town": false
 				},
 				{
 					"room": "117097",
@@ -7860,7 +7896,7 @@
 						213,
 						-78
 					],
-					"town": true
+					"town": false
 				}
 			]
 		},
@@ -7868,27 +7904,27 @@
 			"file": "water.json",
 			"runs": "water.bin",
 			"format": "deflated int32 little-endian runs [row, first column, length, reach id] of height_fine's points",
-			"reaches": 3900,
-			"runs_count": 14169,
-			"steps": 1259
+			"reaches": 3822,
+			"runs_count": 14651,
+			"steps": 1233
 		},
 		"document": "surface.json",
 		"corridors": "corridors.bin",
-		"tiles": 879,
-		"plates": 20971,
-		"corridor_count": 32100,
-		"steep_walks": 638,
+		"tiles": 877,
+		"plates": 20935,
+		"corridor_count": 32075,
+		"steep_walks": 658,
 		"cuts_made": {
-			"side": 2112,
+			"side": 2102,
 			"portal": 40,
-			"join": 467,
-			"lip": 158
+			"join": 464,
+			"lip": 210
 		},
 		"water_sheet": {
 			"file": "water_sheet.bin",
-			"runs_count": 35971,
-			"points": 145924,
-			"falls": 125,
+			"runs_count": 37148,
+			"points": 144646,
+			"falls": 124,
 			"codec": "deflate",
 			"readers": [
 				"client",
@@ -7929,6 +7965,56 @@
 			"height": 622,
 			"per_cell": 3,
 			"layout": "RGBA8, three texels a cell across (base, accent, region), rows north to south, deflated (bake/shared/cover_codecs.py)",
+			"plots": [
+				{
+					"cell": [
+						67,
+						84
+					],
+					"bounds": [
+						0.0,
+						0.0,
+						8.0,
+						16
+					]
+				},
+				{
+					"cell": [
+						159,
+						85
+					],
+					"bounds": [
+						0.0,
+						0.0,
+						8.0,
+						16
+					]
+				},
+				{
+					"cell": [
+						322,
+						239
+					],
+					"bounds": [
+						8.0,
+						0.0,
+						16,
+						16
+					]
+				},
+				{
+					"cell": [
+						354,
+						239
+					],
+					"bounds": [
+						0.0,
+						0.0,
+						7.0,
+						16
+					]
+				}
+			],
 			"growth": {
 				"90": {
 					"stand": "light"
@@ -14066,6 +14152,9 @@
 				"6808": {
 					"under": "patches"
 				},
+				"6809": {
+					"under": "whole"
+				},
 				"6810": {
 					"stand": "scattered",
 					"under": "patches"
@@ -14102,16 +14191,20 @@
 					"under": "patches"
 				},
 				"6931": {
-					"under": "patches"
+					"under": "whole"
 				},
 				"6932": {
-					"under": "patches"
+					"under": "whole"
 				},
 				"6933": {
 					"under": "patches"
 				},
+				"6935": {},
+				"6936": {
+					"under": "whole"
+				},
 				"6942": {
-					"under": "patches"
+					"under": "whole"
 				},
 				"6943": {
 					"under": "whole"
@@ -14149,17 +14242,18 @@
 				"6967": {
 					"stand": "scattered"
 				},
+				"6968": {},
 				"6972": {
-					"under": "patches"
+					"under": "whole"
 				},
 				"6976": {
 					"under": "patches"
 				},
 				"6977": {
-					"under": "patches"
+					"under": "whole"
 				},
 				"6978": {
-					"under": "patches"
+					"under": "whole"
 				},
 				"6979": {
 					"under": "patches"
@@ -14179,6 +14273,9 @@
 				"7027": {
 					"under": "patches"
 				},
+				"7028": {
+					"under": "whole"
+				},
 				"7029": {
 					"under": "whole"
 				},
@@ -14189,7 +14286,8 @@
 					"under": "patches"
 				},
 				"7034": {
-					"stand": "light"
+					"stand": "light",
+					"under": "patches"
 				},
 				"7035": {
 					"under": "patches"
@@ -14199,6 +14297,9 @@
 				},
 				"7037": {
 					"under": "patches"
+				},
+				"7042": {
+					"under": "whole"
 				},
 				"7043": {
 					"stand": "scattered",
@@ -14232,6 +14333,12 @@
 				"7054": {
 					"under": "whole"
 				},
+				"7055": {
+					"under": "whole"
+				},
+				"7056": {
+					"under": "whole"
+				},
 				"7062": {
 					"under": "patches"
 				},
@@ -14243,6 +14350,12 @@
 				},
 				"7070": {
 					"stand": "deep"
+				},
+				"7071": {
+					"under": "patches"
+				},
+				"7072": {
+					"under": "whole"
 				},
 				"7081": {
 					"stand": "ordinary"
@@ -14303,13 +14416,20 @@
 				},
 				"7142": {
 					"stand": "ordinary",
-					"under": "patches"
+					"under": "whole"
 				},
+				"7143": {},
 				"7144": {
 					"stand": "light"
 				},
-				"7148": {
+				"7146": {
 					"under": "patches"
+				},
+				"7147": {
+					"under": "patches"
+				},
+				"7148": {
+					"under": "whole"
 				},
 				"7168": {
 					"under": "patches"
@@ -14521,11 +14641,12 @@
 					"under": "patches"
 				},
 				"7341": {
-					"under": "few"
+					"under": "patches"
 				},
+				"7342": {},
 				"7343": {
 					"stand": "deep",
-					"under": "patches"
+					"under": "whole"
 				},
 				"7344": {
 					"under": "patches"
@@ -14714,13 +14835,13 @@
 				},
 				"7490": {
 					"stand": "light",
-					"under": "patches"
+					"under": "whole"
 				},
 				"7491": {
-					"under": "few"
+					"under": "whole"
 				},
 				"7492": {
-					"under": "patches"
+					"under": "whole"
 				},
 				"7493": {
 					"stand": "deep"
@@ -14728,12 +14849,18 @@
 				"7494": {
 					"stand": "scattered"
 				},
+				"7496": {
+					"under": "few"
+				},
+				"7497": {
+					"under": "whole"
+				},
 				"7498": {
 					"stand": "scattered",
 					"under": "few"
 				},
 				"7501": {
-					"under": "patches"
+					"under": "whole"
 				},
 				"7506": {
 					"under": "whole"
@@ -14998,10 +15125,12 @@
 					"stand": "deep"
 				},
 				"7993": {
-					"stand": "light"
+					"stand": "ordinary",
+					"under": "few"
 				},
 				"7994": {
-					"stand": "light"
+					"stand": "light",
+					"under": "patches"
 				},
 				"8002": {
 					"stand": "light"
@@ -15010,7 +15139,8 @@
 					"stand": "ordinary"
 				},
 				"8044": {
-					"stand": "ordinary"
+					"stand": "ordinary",
+					"under": "patches"
 				},
 				"8082": {
 					"under": "patches"
@@ -19802,7 +19932,8 @@
 					"stand": "deep"
 				},
 				"14630": {
-					"stand": "deep"
+					"stand": "deep",
+					"saplings": true
 				},
 				"14631": {
 					"stand": "scattered"
@@ -26701,7 +26832,8 @@
 					"stand": "scattered"
 				},
 				"101329": {
-					"stand": "light"
+					"stand": "ordinary",
+					"under": "few"
 				},
 				"101330": {
 					"stand": "scattered"
@@ -31790,6 +31922,11 @@
 					"stand": "deep",
 					"under": "few"
 				},
+				"111518": {
+					"stand": "none",
+					"under": "none",
+					"bare": true
+				},
 				"111519": {
 					"stand": "scattered"
 				},
@@ -31943,7 +32080,7 @@
 					"stand": "deep"
 				},
 				"111657": {
-					"stand": "scattered"
+					"stand": "none"
 				},
 				"111658": {
 					"stand": "deep",
@@ -32626,7 +32763,7 @@
 				},
 				"112047": {
 					"stand": "deep",
-					"under": "patches"
+					"under": "whole"
 				},
 				"112052": {
 					"stand": "scattered"
@@ -34763,6 +34900,9 @@
 				"115022": {
 					"stand": "scattered",
 					"under": "patches"
+				},
+				"115023": {
+					"under": "whole"
 				},
 				"115024": {
 					"stand": "light"
@@ -37899,7 +38039,7 @@
 					"stand": "light"
 				},
 				"119699": {
-					"under": "patches"
+					"under": "whole"
 				},
 				"119704": {
 					"stand": "deep",
@@ -37981,6 +38121,9 @@
 				},
 				"120205": {
 					"stand": "ordinary"
+				},
+				"120216": {
+					"under": "patches"
 				},
 				"120218": {
 					"under": "few"
@@ -39213,7 +39356,8 @@
 					"mud",
 					"flagstones",
 					"setts",
-					"dwarven_tiles"
+					"dwarven_tiles",
+					"dark_setts"
 				],
 				"conditions": [
 					"kept",
@@ -40134,7 +40278,7 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
@@ -40237,16 +40381,16 @@
 				}
 			},
 			"1,-2": {
-				"rooms": 6392,
-				"detached_rooms": 21214,
-				"exits": 9884,
+				"rooms": 6387,
+				"detached_rooms": 21219,
+				"exits": 9875,
 				"evidence": {
 					"words": 511,
 					"climb": 143,
 					"fall": 0,
 					"flow": 196,
 					"raised_pairs_left_to_the_client": 204,
-					"water_let_below_its_banks": 563,
+					"water_let_below_its_banks": 564,
 					"water_lowered_by": {
 						"median": 1.02,
 						"p90": 2.29,
@@ -40257,13 +40401,13 @@
 					"median": 0.45,
 					"p90": 2.4,
 					"p99": 4.31,
-					"over_limit": 151
+					"over_limit": 149
 				},
 				"rivers": {
 					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
 					"flow_exits": 196,
-					"exits": 265,
-					"rooms": 283,
+					"exits": 269,
+					"rooms": 286,
 					"joined": [
 						{
 							"kind": "gap",
@@ -40600,10 +40744,10 @@
 							]
 						}
 					],
-					"reaches_made_level": 20,
-					"rooms_made_level": 152,
+					"reaches_made_level": 22,
+					"rooms_made_level": 157,
 					"moved_by_the_profile": {
-						"over_0.05": 121,
+						"over_0.05": 126,
 						"over_1": 7,
 						"over_2": 2,
 						"max": 2.23
@@ -40619,7 +40763,7 @@
 					"left_over_a_bank_more_than_water_drop_below": [],
 					"falls_over_their_limit": 0,
 					"cut_down_last": {
-						"rooms": 147,
+						"rooms": 148,
 						"median": 0.86,
 						"p90": 1.6,
 						"max": 2.68
@@ -40649,59 +40793,59 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
 						"applied": {
-							"order (implied)": 624,
-							"order (stated)": 1530,
-							"rise (implied)": 753,
-							"rise (stated)": 2605
+							"order (implied)": 623,
+							"order (stated)": 1529,
+							"rise (implied)": 752,
+							"rise (stated)": 2603
 						},
 						"dropped": {
-							"order: a held room (the river channel)": 260,
+							"order: a held room (the river channel)": 262,
 							"order: a room that is not on the land": 8432,
 							"order: a way up or down (the client raises it)": 26,
 							"order: water over a dry room it joins": 3,
-							"rise: a held room (the river channel)": 269,
+							"rise: a held room (the river channel)": 272,
 							"rise: a room that is not on the land": 10795,
 							"rise: a way up or down (the client raises it)": 26,
 							"rise: water over a dry room it joins": 3
 						}
 					},
 					"exits": {
-						"with_a_reading": 3358,
-						"wires_changed": 3344,
+						"with_a_reading": 3355,
+						"wires_changed": 3341,
 						"sign_conflicts": 57
 					},
 					"orders": {
-						"taken": 2154,
-						"made_edges": 403,
+						"taken": 2152,
+						"made_edges": 404,
 						"after_the_solve": {
 							"broken": 3,
 							"short": 106,
-							"kept": 2045
+							"kept": 2043
 						},
 						"after_the_rivers": {
 							"broken": 3,
 							"short": 107,
-							"kept": 2044
+							"kept": 2042
 						},
 						"after_the_lifts_and_the_clamps": {
 							"broken": 211,
 							"short": 165,
-							"kept": 1778
+							"kept": 1776
 						},
 						"after_the_water": {
 							"broken": 234,
 							"short": 185,
-							"kept": 1735
+							"kept": 1733
 						},
 						"at_the_end": {
 							"broken": 244,
 							"short": 184,
-							"kept": 1726
+							"kept": 1724
 						}
 					},
 					"rounds": [
@@ -40715,55 +40859,55 @@
 							"sweeps": 116,
 							"edges": 363,
 							"unsettled": 0,
-							"orders_short_or_broken_outside": 34
+							"orders_short_or_broken_outside": 35
 						},
 						{
 							"sweeps": 69,
-							"edges": 397,
+							"edges": 398,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 6
 						},
 						{
 							"sweeps": 73,
-							"edges": 403,
+							"edges": 404,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 0
 						}
 					],
 					"moved": {
-						"rooms": 4299,
-						"median": 0.339,
-						"p90": 1.337,
+						"rooms": 4290,
+						"median": 0.34,
+						"p90": 1.338,
 						"max": 6.9,
 						"at_the_cap": 2,
-						"landform_rooms": 1481
+						"landform_rooms": 1479
 					},
-					"held_rooms": 283
+					"held_rooms": 286
 				},
 				"rooms_of_local_space_areas": 2152,
 				"table": {
 					"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
-					"rooms": 6392,
-					"md5": "e43480c8873b3f2ab4a1d84d83bcba73",
+					"rooms": 6387,
+					"md5": "98fdda8e01922242e87fd862dcf85a5f",
 					"outside": {
-						"rooms": 6392,
-						"md5": "e43480c8873b3f2ab4a1d84d83bcba73"
+						"rooms": 6387,
+						"md5": "98fdda8e01922242e87fd862dcf85a5f"
 					}
 				}
 			},
 			"1,-1": {
-				"rooms": 6945,
-				"detached_rooms": 20661,
-				"exits": 10555,
+				"rooms": 6940,
+				"detached_rooms": 20666,
+				"exits": 10546,
 				"evidence": {
 					"words": 566,
 					"climb": 141,
 					"fall": 0,
 					"flow": 212,
 					"raised_pairs_left_to_the_client": 211,
-					"water_let_below_its_banks": 576,
+					"water_let_below_its_banks": 577,
 					"water_lowered_by": {
-						"median": 1.02,
+						"median": 1.01,
 						"p90": 2.29,
 						"capped": 0
 					}
@@ -40772,13 +40916,13 @@
 					"median": 0.47,
 					"p90": 2.4,
 					"p99": 4.59,
-					"over_limit": 155
+					"over_limit": 153
 				},
 				"rivers": {
 					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
 					"flow_exits": 212,
-					"exits": 286,
-					"rooms": 306,
+					"exits": 290,
+					"rooms": 309,
 					"joined": [
 						{
 							"kind": "gap",
@@ -41144,10 +41288,10 @@
 							]
 						}
 					],
-					"reaches_made_level": 22,
-					"rooms_made_level": 162,
+					"reaches_made_level": 24,
+					"rooms_made_level": 167,
 					"moved_by_the_profile": {
-						"over_0.05": 131,
+						"over_0.05": 136,
 						"over_1": 8,
 						"over_2": 2,
 						"max": 2.23
@@ -41163,9 +41307,9 @@
 					"left_over_a_bank_more_than_water_drop_below": [],
 					"falls_over_their_limit": 0,
 					"cut_down_last": {
-						"rooms": 160,
-						"median": 0.84,
-						"p90": 1.66,
+						"rooms": 161,
+						"median": 0.83,
+						"p90": 1.6,
 						"max": 3.9
 					},
 					"in_a_ring_of_flow_exits": [],
@@ -41193,59 +41337,59 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
 						"applied": {
-							"order (implied)": 664,
-							"order (stated)": 1717,
-							"rise (implied)": 810,
-							"rise (stated)": 2894
+							"order (implied)": 663,
+							"order (stated)": 1716,
+							"rise (implied)": 809,
+							"rise (stated)": 2892
 						},
 						"dropped": {
-							"order: a held room (the river channel)": 276,
+							"order: a held room (the river channel)": 278,
 							"order: a room that is not on the land": 8188,
 							"order: a way up or down (the client raises it)": 27,
 							"order: water over a dry room it joins": 3,
-							"rise: a held room (the river channel)": 286,
+							"rise: a held room (the river channel)": 289,
 							"rise: a room that is not on the land": 10431,
 							"rise: a way up or down (the client raises it)": 27,
 							"rise: water over a dry room it joins": 3
 						}
 					},
 					"exits": {
-						"with_a_reading": 3704,
-						"wires_changed": 3692,
+						"with_a_reading": 3701,
+						"wires_changed": 3689,
 						"sign_conflicts": 62
 					},
 					"orders": {
-						"taken": 2381,
-						"made_edges": 461,
+						"taken": 2379,
+						"made_edges": 462,
 						"after_the_solve": {
 							"broken": 3,
 							"short": 117,
-							"kept": 2261
+							"kept": 2259
 						},
 						"after_the_rivers": {
 							"broken": 3,
 							"short": 120,
-							"kept": 2258
+							"kept": 2256
 						},
 						"after_the_lifts_and_the_clamps": {
 							"broken": 257,
 							"short": 192,
-							"kept": 1932
+							"kept": 1930
 						},
 						"after_the_water": {
 							"broken": 276,
 							"short": 212,
-							"kept": 1893
+							"kept": 1891
 						},
 						"at_the_end": {
 							"broken": 288,
 							"short": 210,
-							"kept": 1883
+							"kept": 1881
 						}
 					},
 					"rounds": [
@@ -41259,39 +41403,39 @@
 							"sweeps": 119,
 							"edges": 415,
 							"unsettled": 0,
-							"orders_short_or_broken_outside": 39
+							"orders_short_or_broken_outside": 40
 						},
 						{
 							"sweeps": 69,
-							"edges": 454,
+							"edges": 455,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 7
 						},
 						{
 							"sweeps": 73,
-							"edges": 461,
+							"edges": 462,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 0
 						}
 					],
 					"moved": {
-						"rooms": 4734,
+						"rooms": 4725,
 						"median": 0.344,
-						"p90": 1.368,
+						"p90": 1.37,
 						"max": 6.9,
 						"at_the_cap": 3,
-						"landform_rooms": 1685
+						"landform_rooms": 1683
 					},
-					"held_rooms": 306
+					"held_rooms": 309
 				},
 				"rooms_of_local_space_areas": 2152,
 				"table": {
 					"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
-					"rooms": 6945,
-					"md5": "35e5fce92c5383bc954583606d1736ad",
+					"rooms": 6940,
+					"md5": "d0797c668e431ae49c318c383c1cd004",
 					"outside": {
-						"rooms": 6945,
-						"md5": "35e5fce92c5383bc954583606d1736ad"
+						"rooms": 6940,
+						"md5": "d0797c668e431ae49c318c383c1cd004"
 					}
 				}
 			},
@@ -41413,7 +41557,7 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
@@ -41525,9 +41669,9 @@
 					"fall": 3,
 					"flow": 35,
 					"raised_pairs_left_to_the_client": 106,
-					"water_let_below_its_banks": 134,
+					"water_let_below_its_banks": 135,
 					"water_lowered_by": {
-						"median": 2.11,
+						"median": 2.09,
 						"p90": 5.4,
 						"capped": 3
 					}
@@ -41541,8 +41685,8 @@
 				"rivers": {
 					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
 					"flow_exits": 35,
-					"exits": 59,
-					"rooms": 62,
+					"exits": 63,
+					"rooms": 66,
 					"joined": [
 						{
 							"kind": "gap",
@@ -41630,16 +41774,16 @@
 						}
 					],
 					"not_joined": [],
-					"reaches_made_level": 7,
-					"rooms_made_level": 42,
+					"reaches_made_level": 6,
+					"rooms_made_level": 46,
 					"moved_by_the_profile": {
-						"over_0.05": 43,
-						"over_1": 13,
+						"over_0.05": 49,
+						"over_1": 15,
 						"over_2": 4,
 						"max": 5.18
 					},
 					"land_moved_with_it": {
-						"over_0.05": 222,
+						"over_0.05": 307,
 						"over_1": 4,
 						"over_2": 3,
 						"max": 3.34
@@ -41658,7 +41802,7 @@
 					],
 					"falls_over_their_limit": 1,
 					"cut_down_last": {
-						"rooms": 31,
+						"rooms": 34,
 						"median": 0.77,
 						"p90": 2.41,
 						"max": 2.86
@@ -41688,23 +41832,23 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
 						"applied": {
 							"order (implied)": 253,
-							"order (stated)": 602,
+							"order (stated)": 601,
 							"rise (implied)": 265,
-							"rise (stated)": 871
+							"rise (stated)": 870
 						},
 						"dropped": {
 							"an order whose rise lost the sign rule": 1,
-							"order: a held room (the river channel)": 90,
+							"order: a held room (the river channel)": 91,
 							"order: a room that is not on the land": 9908,
 							"order: a way up or down (the client raises it)": 19,
 							"order: water over a dry room it joins": 2,
-							"rise: a held room (the river channel)": 95,
+							"rise: a held room (the river channel)": 96,
 							"rise: a room that is not on the land": 13198,
 							"rise: a way up or down (the client raises it)": 19,
 							"rise: water over a dry room it joins": 2,
@@ -41712,37 +41856,37 @@
 						}
 					},
 					"exits": {
-						"with_a_reading": 1137,
-						"wires_changed": 1133,
+						"with_a_reading": 1136,
+						"wires_changed": 1132,
 						"sign_conflicts": 34
 					},
 					"orders": {
-						"taken": 855,
+						"taken": 854,
 						"made_edges": 171,
 						"after_the_solve": {
 							"broken": 14,
 							"short": 75,
-							"kept": 766
+							"kept": 765
 						},
 						"after_the_rivers": {
 							"broken": 14,
-							"short": 74,
-							"kept": 767
+							"short": 75,
+							"kept": 765
 						},
 						"after_the_lifts_and_the_clamps": {
 							"broken": 126,
-							"short": 64,
-							"kept": 665
+							"short": 65,
+							"kept": 663
 						},
 						"after_the_water": {
-							"broken": 128,
-							"short": 61,
-							"kept": 666
+							"broken": 127,
+							"short": 62,
+							"kept": 665
 						},
 						"at_the_end": {
-							"broken": 132,
-							"short": 61,
-							"kept": 662
+							"broken": 131,
+							"short": 62,
+							"kept": 661
 						}
 					},
 					"rounds": [
@@ -41766,37 +41910,37 @@
 						}
 					],
 					"moved": {
-						"rooms": 1574,
+						"rooms": 1572,
 						"median": 0.414,
 						"p90": 1.995,
 						"max": 6.9,
 						"at_the_cap": 14,
 						"landform_rooms": 540
 					},
-					"held_rooms": 62
+					"held_rooms": 66
 				},
 				"rooms_of_local_space_areas": 2152,
 				"table": {
 					"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
 					"rooms": 1961,
-					"md5": "1689d004492f3a3867a8c21bc072e8f9",
+					"md5": "fb6a9821cbd7686a89c43a4bbac65666",
 					"outside": {
 						"rooms": 1961,
-						"md5": "1689d004492f3a3867a8c21bc072e8f9"
+						"md5": "fb6a9821cbd7686a89c43a4bbac65666"
 					}
 				}
 			},
 			"2,-2": {
-				"rooms": 11203,
-				"detached_rooms": 16407,
-				"exits": 18260,
+				"rooms": 11198,
+				"detached_rooms": 16412,
+				"exits": 18250,
 				"evidence": {
 					"words": 1179,
 					"climb": 358,
 					"fall": 3,
 					"flow": 307,
 					"raised_pairs_left_to_the_client": 630,
-					"water_let_below_its_banks": 1061,
+					"water_let_below_its_banks": 1063,
 					"water_lowered_by": {
 						"median": 1.34,
 						"p90": 5.01,
@@ -41807,13 +41951,13 @@
 					"median": 0.74,
 					"p90": 2.4,
 					"p99": 6.5,
-					"over_limit": 784
+					"over_limit": 782
 				},
 				"rivers": {
 					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
 					"flow_exits": 307,
-					"exits": 503,
-					"rooms": 526,
+					"exits": 512,
+					"rooms": 534,
 					"joined": [
 						{
 							"kind": "gap",
@@ -42540,16 +42684,16 @@
 							]
 						}
 					],
-					"reaches_made_level": 48,
-					"rooms_made_level": 292,
+					"reaches_made_level": 50,
+					"rooms_made_level": 303,
 					"moved_by_the_profile": {
-						"over_0.05": 284,
-						"over_1": 53,
+						"over_0.05": 297,
+						"over_1": 55,
 						"over_2": 30,
 						"max": 39.48
 					},
 					"land_moved_with_it": {
-						"over_0.05": 1537,
+						"over_0.05": 1623,
 						"over_1": 171,
 						"over_2": 108,
 						"max": 30.98
@@ -42727,8 +42871,8 @@
 					],
 					"falls_over_their_limit": 13,
 					"cut_down_last": {
-						"rooms": 223,
-						"median": 0.74,
+						"rooms": 227,
+						"median": 0.73,
 						"p90": 1.92,
 						"max": 22.51
 					},
@@ -42757,23 +42901,23 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
 						"applied": {
-							"order (implied)": 1310,
-							"order (stated)": 3518,
-							"rise (implied)": 1442,
-							"rise (stated)": 5259
+							"order (implied)": 1308,
+							"order (stated)": 3517,
+							"rise (implied)": 1440,
+							"rise (stated)": 5257
 						},
 						"dropped": {
 							"an order whose rise lost the sign rule": 1,
-							"order: a held room (the river channel)": 536,
+							"order: a held room (the river channel)": 539,
 							"order: a room that is not on the land": 5408,
 							"order: a way up or down (the client raises it)": 83,
 							"order: water over a dry room it joins": 13,
-							"rise: a held room (the river channel)": 557,
+							"rise: a held room (the river channel)": 561,
 							"rise: a room that is not on the land": 7090,
 							"rise: a way up or down (the client raises it)": 83,
 							"rise: water over a dry room it joins": 13,
@@ -42781,37 +42925,37 @@
 						}
 					},
 					"exits": {
-						"with_a_reading": 6702,
-						"wires_changed": 6688,
+						"with_a_reading": 6698,
+						"wires_changed": 6684,
 						"sign_conflicts": 134
 					},
 					"orders": {
-						"taken": 4828,
+						"taken": 4825,
 						"made_edges": 1001,
 						"after_the_solve": {
 							"broken": 97,
 							"short": 325,
-							"kept": 4406
+							"kept": 4403
 						},
 						"after_the_rivers": {
 							"broken": 91,
-							"short": 337,
-							"kept": 4400
+							"short": 338,
+							"kept": 4396
 						},
 						"after_the_lifts_and_the_clamps": {
-							"broken": 718,
-							"short": 362,
-							"kept": 3748
+							"broken": 719,
+							"short": 365,
+							"kept": 3741
 						},
 						"after_the_water": {
 							"broken": 732,
-							"short": 359,
-							"kept": 3737
+							"short": 362,
+							"kept": 3731
 						},
 						"at_the_end": {
 							"broken": 724,
-							"short": 361,
-							"kept": 3743
+							"short": 364,
+							"kept": 3737
 						}
 					},
 					"rounds": [
@@ -42841,37 +42985,37 @@
 						}
 					],
 					"moved": {
-						"rooms": 8541,
+						"rooms": 8525,
 						"median": 0.439,
-						"p90": 1.963,
+						"p90": 1.965,
 						"max": 6.9,
 						"at_the_cap": 90,
-						"landform_rooms": 3139
+						"landform_rooms": 3134
 					},
-					"held_rooms": 526
+					"held_rooms": 534
 				},
 				"rooms_of_local_space_areas": 2152,
 				"table": {
 					"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
-					"rooms": 11203,
-					"md5": "16262d53f4e287a1b6e90ff9bdabcdb6",
+					"rooms": 11198,
+					"md5": "9106ca6004b90541b22a335c93dbdfe7",
 					"outside": {
-						"rooms": 10556,
-						"md5": "30d19dfc52b34b59c1531766abc63796"
+						"rooms": 10551,
+						"md5": "3719ac0af02a6e414bc5435b2e6d3144"
 					}
 				}
 			},
 			"2,-1": {
-				"rooms": 10588,
-				"detached_rooms": 17022,
-				"exits": 16781,
+				"rooms": 10582,
+				"detached_rooms": 17028,
+				"exits": 16770,
 				"evidence": {
 					"words": 1096,
 					"climb": 286,
 					"fall": 0,
 					"flow": 333,
 					"raised_pairs_left_to_the_client": 610,
-					"water_let_below_its_banks": 999,
+					"water_let_below_its_banks": 1000,
 					"water_lowered_by": {
 						"median": 1.36,
 						"p90": 5.4,
@@ -42882,13 +43026,13 @@
 					"median": 0.72,
 					"p90": 2.51,
 					"p99": 6.94,
-					"over_limit": 851
+					"over_limit": 849
 				},
 				"rivers": {
 					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
 					"flow_exits": 333,
-					"exits": 533,
-					"rooms": 554,
+					"exits": 538,
+					"rooms": 558,
 					"joined": [
 						{
 							"kind": "gap",
@@ -43615,16 +43759,16 @@
 							]
 						}
 					],
-					"reaches_made_level": 45,
-					"rooms_made_level": 300,
+					"reaches_made_level": 48,
+					"rooms_made_level": 307,
 					"moved_by_the_profile": {
-						"over_0.05": 321,
+						"over_0.05": 328,
 						"over_1": 107,
 						"over_2": 90,
 						"max": 63.31
 					},
 					"land_moved_with_it": {
-						"over_0.05": 1892,
+						"over_0.05": 1891,
 						"over_1": 590,
 						"over_2": 492,
 						"max": 45.79
@@ -44066,7 +44210,7 @@
 					],
 					"falls_over_their_limit": 26,
 					"cut_down_last": {
-						"rooms": 199,
+						"rooms": 200,
 						"median": 0.66,
 						"p90": 1.9,
 						"max": 22.51
@@ -44096,59 +44240,59 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
 						"applied": {
-							"order (implied)": 1201,
+							"order (implied)": 1198,
 							"order (stated)": 3297,
-							"rise (implied)": 1330,
-							"rise (stated)": 4921
+							"rise (implied)": 1327,
+							"rise (stated)": 4920
 						},
 						"dropped": {
-							"order: a held room (the river channel)": 496,
-							"order: a room that is not on the land": 5779,
+							"order: a held room (the river channel)": 498,
+							"order: a room that is not on the land": 5780,
 							"order: a way up or down (the client raises it)": 85,
 							"order: water over a dry room it joins": 11,
-							"rise: a held room (the river channel)": 513,
-							"rise: a room that is not on the land": 7585,
+							"rise: a held room (the river channel)": 516,
+							"rise: a room that is not on the land": 7586,
 							"rise: a way up or down (the client raises it)": 85,
 							"rise: water over a dry room it joins": 11
 						}
 					},
 					"exits": {
-						"with_a_reading": 6251,
-						"wires_changed": 6241,
+						"with_a_reading": 6247,
+						"wires_changed": 6237,
 						"sign_conflicts": 114
 					},
 					"orders": {
-						"taken": 4498,
+						"taken": 4495,
 						"made_edges": 984,
 						"after_the_solve": {
 							"broken": 118,
 							"short": 295,
-							"kept": 4085
+							"kept": 4082
 						},
 						"after_the_rivers": {
 							"broken": 118,
 							"short": 301,
-							"kept": 4079
+							"kept": 4076
 						},
 						"after_the_lifts_and_the_clamps": {
-							"broken": 708,
-							"short": 335,
-							"kept": 3455
+							"broken": 709,
+							"short": 337,
+							"kept": 3449
 						},
 						"after_the_water": {
-							"broken": 718,
-							"short": 335,
-							"kept": 3445
+							"broken": 719,
+							"short": 337,
+							"kept": 3439
 						},
 						"at_the_end": {
-							"broken": 678,
-							"short": 333,
-							"kept": 3487
+							"broken": 679,
+							"short": 335,
+							"kept": 3481
 						}
 					},
 					"rounds": [
@@ -44178,37 +44322,37 @@
 						}
 					],
 					"moved": {
-						"rooms": 8083,
+						"rooms": 8066,
 						"median": 0.463,
-						"p90": 2.193,
+						"p90": 2.194,
 						"max": 6.9,
 						"at_the_cap": 107,
-						"landform_rooms": 2976
+						"landform_rooms": 2969
 					},
-					"held_rooms": 554
+					"held_rooms": 558
 				},
 				"rooms_of_local_space_areas": 2152,
 				"table": {
 					"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
-					"rooms": 10588,
-					"md5": "f3ff1a2d9d8483221f65495e9a7855c9",
+					"rooms": 10582,
+					"md5": "e4756a4b0e44b49c65f1c8cbf8ea6e1d",
 					"outside": {
-						"rooms": 9306,
-						"md5": "ee7bf384a5a54efc0948e3e481215483"
+						"rooms": 9301,
+						"md5": "2cd3866de5427b1614742302229091e9"
 					}
 				}
 			},
 			"3,-2": {
 				"rooms": 10099,
 				"detached_rooms": 17509,
-				"exits": 16503,
+				"exits": 16502,
 				"evidence": {
 					"words": 1121,
 					"climb": 347,
 					"fall": 6,
 					"flow": 340,
 					"raised_pairs_left_to_the_client": 737,
-					"water_let_below_its_banks": 830,
+					"water_let_below_its_banks": 831,
 					"water_lowered_by": {
 						"median": 1.49,
 						"p90": 5.4,
@@ -44224,8 +44368,8 @@
 				"rivers": {
 					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
 					"flow_exits": 340,
-					"exits": 481,
-					"rooms": 494,
+					"exits": 486,
+					"rooms": 499,
 					"joined": [
 						{
 							"kind": "gap",
@@ -44760,15 +44904,15 @@
 						}
 					],
 					"reaches_made_level": 36,
-					"rooms_made_level": 328,
+					"rooms_made_level": 334,
 					"moved_by_the_profile": {
-						"over_0.05": 339,
-						"over_1": 80,
+						"over_0.05": 347,
+						"over_1": 82,
 						"over_2": 30,
 						"max": 39.48
 					},
 					"land_moved_with_it": {
-						"over_0.05": 2125,
+						"over_0.05": 2211,
 						"over_1": 200,
 						"over_2": 108,
 						"max": 30.98
@@ -44946,7 +45090,7 @@
 					],
 					"falls_over_their_limit": 13,
 					"cut_down_last": {
-						"rooms": 265,
+						"rooms": 268,
 						"median": 1.17,
 						"p90": 2.4,
 						"max": 22.51
@@ -44976,23 +45120,23 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
 						"applied": {
-							"order (implied)": 1216,
+							"order (implied)": 1215,
 							"order (stated)": 3336,
-							"rise (implied)": 1316,
+							"rise (implied)": 1315,
 							"rise (stated)": 4745
 						},
 						"dropped": {
 							"an order whose rise lost the sign rule": 1,
-							"order: a held room (the river channel)": 482,
+							"order: a held room (the river channel)": 483,
 							"order: a room that is not on the land": 5733,
 							"order: a way up or down (the client raises it)": 88,
 							"order: water over a dry room it joins": 13,
-							"rise: a held room (the river channel)": 508,
+							"rise: a held room (the river channel)": 509,
 							"rise: a room that is not on the land": 7774,
 							"rise: a way up or down (the client raises it)": 88,
 							"rise: water over a dry room it joins": 13,
@@ -45000,37 +45144,37 @@
 						}
 					},
 					"exits": {
-						"with_a_reading": 6062,
-						"wires_changed": 6050,
+						"with_a_reading": 6061,
+						"wires_changed": 6049,
 						"sign_conflicts": 123
 					},
 					"orders": {
-						"taken": 4552,
-						"made_edges": 876,
+						"taken": 4551,
+						"made_edges": 875,
 						"after_the_solve": {
 							"broken": 93,
 							"short": 276,
-							"kept": 4183
+							"kept": 4182
 						},
 						"after_the_rivers": {
 							"broken": 87,
-							"short": 298,
-							"kept": 4167
+							"short": 299,
+							"kept": 4165
 						},
 						"after_the_lifts_and_the_clamps": {
-							"broken": 635,
-							"short": 307,
-							"kept": 3610
+							"broken": 636,
+							"short": 310,
+							"kept": 3605
 						},
 						"after_the_water": {
 							"broken": 637,
-							"short": 301,
-							"kept": 3614
+							"short": 304,
+							"kept": 3610
 						},
 						"at_the_end": {
 							"broken": 628,
-							"short": 304,
-							"kept": 3620
+							"short": 307,
+							"kept": 3616
 						}
 					},
 					"rounds": [
@@ -45044,46 +45188,46 @@
 							"sweeps": 116,
 							"edges": 793,
 							"unsettled": 0,
-							"orders_short_or_broken_outside": 76
+							"orders_short_or_broken_outside": 75
 						},
 						{
 							"sweeps": 81,
-							"edges": 869,
+							"edges": 868,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 7
 						},
 						{
 							"sweeps": 61,
-							"edges": 876,
+							"edges": 875,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 0
 						}
 					],
 					"moved": {
-						"rooms": 7964,
+						"rooms": 7960,
 						"median": 0.439,
-						"p90": 1.969,
+						"p90": 1.973,
 						"max": 6.9,
 						"at_the_cap": 89,
-						"landform_rooms": 3042
+						"landform_rooms": 3039
 					},
-					"held_rooms": 494
+					"held_rooms": 499
 				},
 				"rooms_of_local_space_areas": 2152,
 				"table": {
 					"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
 					"rooms": 10099,
-					"md5": "dd3c527bbe3bc82f2ffdfe9de6dcdb53",
+					"md5": "89715c01ccf326403c517e315a806fc9",
 					"outside": {
 						"rooms": 9426,
-						"md5": "5512cfd92674767813e3717746c4ffc9"
+						"md5": "7c65b7dd1b6d17ca983692681b33c5cd"
 					}
 				}
 			},
 			"3,-1": {
-				"rooms": 10449,
-				"detached_rooms": 17160,
-				"exits": 16886,
+				"rooms": 10448,
+				"detached_rooms": 17161,
+				"exits": 16884,
 				"evidence": {
 					"words": 1110,
 					"climb": 293,
@@ -45106,8 +45250,8 @@
 				"rivers": {
 					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
 					"flow_exits": 401,
-					"exits": 561,
-					"rooms": 571,
+					"exits": 562,
+					"rooms": 572,
 					"joined": [
 						{
 							"kind": "gap",
@@ -45680,16 +45824,16 @@
 							]
 						}
 					],
-					"reaches_made_level": 38,
-					"rooms_made_level": 357,
+					"reaches_made_level": 39,
+					"rooms_made_level": 359,
 					"moved_by_the_profile": {
-						"over_0.05": 393,
+						"over_0.05": 395,
 						"over_1": 138,
 						"over_2": 90,
 						"max": 63.31
 					},
 					"land_moved_with_it": {
-						"over_0.05": 2782,
+						"over_0.05": 2781,
 						"over_1": 685,
 						"over_2": 530,
 						"max": 45.79
@@ -46161,61 +46305,61 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
 						"applied": {
-							"order (implied)": 1206,
-							"order (stated)": 3285,
-							"rise (implied)": 1316,
-							"rise (stated)": 4723
+							"order (implied)": 1204,
+							"order (stated)": 3286,
+							"rise (implied)": 1314,
+							"rise (stated)": 4724
 						},
 						"dropped": {
 							"order: a held room (the river channel)": 494,
-							"order: a room that is not on the land": 5765,
+							"order: a room that is not on the land": 5766,
 							"order: a way up or down (the client raises it)": 104,
 							"order: no exit on the land between the rooms": 1,
 							"order: water over a dry room it joins": 12,
 							"rise: a held room (the river channel)": 516,
-							"rise: a room that is not on the land": 7771,
+							"rise: a room that is not on the land": 7772,
 							"rise: a way up or down (the client raises it)": 104,
 							"rise: no exit on the land between the rooms": 1,
 							"rise: water over a dry room it joins": 12
 						}
 					},
 					"exits": {
-						"with_a_reading": 6039,
-						"wires_changed": 6028,
+						"with_a_reading": 6038,
+						"wires_changed": 6027,
 						"sign_conflicts": 108
 					},
 					"orders": {
-						"taken": 4491,
-						"made_edges": 907,
+						"taken": 4490,
+						"made_edges": 906,
 						"after_the_solve": {
 							"broken": 119,
 							"short": 273,
-							"kept": 4099
+							"kept": 4098
 						},
 						"after_the_rivers": {
 							"broken": 122,
 							"short": 290,
-							"kept": 4079
+							"kept": 4078
 						},
 						"after_the_lifts_and_the_clamps": {
-							"broken": 650,
-							"short": 291,
-							"kept": 3550
+							"broken": 651,
+							"short": 293,
+							"kept": 3546
 						},
 						"after_the_water": {
-							"broken": 650,
-							"short": 289,
-							"kept": 3552
+							"broken": 651,
+							"short": 291,
+							"kept": 3548
 						},
 						"at_the_end": {
-							"broken": 606,
-							"short": 291,
-							"kept": 3594
+							"broken": 607,
+							"short": 293,
+							"kept": 3590
 						}
 					},
 					"rounds": [
@@ -46229,39 +46373,39 @@
 							"sweeps": 109,
 							"edges": 824,
 							"unsettled": 0,
-							"orders_short_or_broken_outside": 77
+							"orders_short_or_broken_outside": 76
 						},
 						{
 							"sweeps": 103,
-							"edges": 901,
+							"edges": 900,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 6
 						},
 						{
 							"sweeps": 61,
-							"edges": 907,
+							"edges": 906,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 0
 						}
 					],
 					"moved": {
-						"rooms": 8095,
+						"rooms": 8090,
 						"median": 0.447,
-						"p90": 2.21,
+						"p90": 2.211,
 						"max": 6.9,
 						"at_the_cap": 107,
-						"landform_rooms": 3014
+						"landform_rooms": 3009
 					},
-					"held_rooms": 571
+					"held_rooms": 572
 				},
 				"rooms_of_local_space_areas": 2152,
 				"table": {
 					"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
-					"rooms": 10449,
-					"md5": "d2569ac1a5e9742abf5816e531145019",
+					"rooms": 10448,
+					"md5": "1eb2f2826a0907f17813acd704405c25",
 					"outside": {
 						"rooms": 8806,
-						"md5": "965c8f08cbc3bcc88e5a7a028e02a9bd"
+						"md5": "7ada2d826834b97f273194ecd14ff886"
 					}
 				}
 			},
@@ -46404,7 +46548,7 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
@@ -46693,7 +46837,7 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
@@ -46790,10 +46934,10 @@
 				"table": {
 					"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
 					"rooms": 4993,
-					"md5": "b254324e0529ae52eb0419bdaa2d08b9",
+					"md5": "647db3bc8ef076c92a9b98b39f91a47d",
 					"outside": {
 						"rooms": 4632,
-						"md5": "f6cecc8ece29cdcfcc12891cbe56d6e4"
+						"md5": "9047195568606df605a58da260ade0d5"
 					}
 				}
 			}
@@ -47090,8 +47234,8 @@
 				"1,-2": {
 					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
 					"flow_exits": 196,
-					"exits": 265,
-					"rooms": 283,
+					"exits": 269,
+					"rooms": 286,
 					"joined": [
 						{
 							"kind": "gap",
@@ -47345,403 +47489,6 @@
 							],
 							"from": "A Tributary to the Nen Kalthar",
 							"to": "The Nen Kalthar"
-						},
-						{
-							"kind": "above",
-							"rooms": [
-								"4979",
-								"4986",
-								"4985",
-								"4984"
-							],
-							"from": "The Source of the Nen-i-Sul",
-							"to": "The Nen-i-Sul"
-						},
-						{
-							"kind": "above",
-							"rooms": [
-								"11152",
-								"11151",
-								"11148",
-								"11149"
-							],
-							"from": "Calm River",
-							"to": "Calm Riverbed"
-						},
-						{
-							"kind": "above",
-							"rooms": [
-								"12317",
-								"12299",
-								"12298"
-							],
-							"from": "Beaver Dam",
-							"to": "River Lined with Reeds"
-						},
-						{
-							"kind": "above",
-							"rooms": [
-								"12987",
-								"12989",
-								"12990",
-								"12991",
-								"12860",
-								"12753",
-								"12752",
-								"12751",
-								"12750",
-								"12749"
-							],
-							"from": "River Sirannon",
-							"to": "River Sirannon"
-						},
-						{
-							"kind": "above",
-							"rooms": [
-								"12835",
-								"12806"
-							],
-							"from": "A Peat Bog",
-							"to": "River Glanduin"
-						},
-						{
-							"kind": "above",
-							"rooms": [
-								"12912",
-								"12911",
-								"12910"
-							],
-							"from": "Eithel Lantalaith",
-							"to": "Sir Lantalaith"
-						}
-					],
-					"not_joined": [
-						{
-							"room": "2740",
-							"name": "The Water",
-							"at": [
-								183,
-								-76
-							],
-							"beside": [
-								"River Brandywine"
-							]
-						}
-					],
-					"reaches_made_level": 20,
-					"rooms_made_level": 152,
-					"moved_by_the_profile": {
-						"over_0.05": 121,
-						"over_1": 7,
-						"over_2": 2,
-						"max": 2.23
-					},
-					"land_moved_with_it": {
-						"over_0.05": 411,
-						"over_1": 0,
-						"over_2": 0,
-						"max": 0.68
-					},
-					"stretches_moved_by_more_than_2": [],
-					"steepest_fall_left_over_its_limit_in_the_solve": 0,
-					"left_over_a_bank_more_than_water_drop_below": [],
-					"falls_over_their_limit": 0,
-					"cut_down_last": {
-						"rooms": 147,
-						"median": 0.86,
-						"p90": 1.6,
-						"max": 2.68
-					},
-					"in_a_ring_of_flow_exits": [],
-					"rising_in_the_solve": 0
-				},
-				"1,-1": {
-					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
-					"flow_exits": 212,
-					"exits": 286,
-					"rooms": 306,
-					"joined": [
-						{
-							"kind": "gap",
-							"rooms": [
-								"1198",
-								"1199",
-								"1381"
-							],
-							"from": "Joining of Two Streams",
-							"to": "A Fast Flowing River"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"1382",
-								"1377"
-							],
-							"from": "Bend in a River",
-							"to": "Bend in a Turbulent River"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"2471",
-								"2485"
-							],
-							"from": "Bywater Pool",
-							"to": "The Water"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"2600",
-								"2601",
-								"2602"
-							],
-							"from": "River Brandywine",
-							"to": "River Brandywine"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"5002",
-								"5003"
-							],
-							"from": "Ford over the Nen-i-Sul",
-							"to": "Bend in the Nen-i-Sul"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"11150",
-								"11154",
-								"11155",
-								"11156"
-							],
-							"from": "Bend in the River",
-							"to": "The Nen Kalthar"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"11157",
-								"11173",
-								"11158"
-							],
-							"from": "The Nen Kalthar",
-							"to": "The Nen Kalthar"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"11187",
-								"11233"
-							],
-							"from": "The Nen Kalthar",
-							"to": "The Nen Kalthar"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"11247",
-								"11248"
-							],
-							"from": "The Nen Kalthar",
-							"to": "The Nen Kalthar"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"11261",
-								"11264",
-								"11267",
-								"11476"
-							],
-							"from": "Mixing of the Waters",
-							"to": "The Greyflood"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"11854",
-								"11855",
-								"11856"
-							],
-							"from": "Delta of Glanduin",
-							"to": "Glanduin Delta"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"12034",
-								"11244",
-								"11245"
-							],
-							"from": "Washed-Out River Crossing",
-							"to": "At a Bend in the River"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"12290",
-								"12289",
-								"12284",
-								"12283"
-							],
-							"from": "Tributary of the Glanduin",
-							"to": "River Glanduin"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"12693",
-								"12691"
-							],
-							"from": "Shallow Part of the Glanduin",
-							"to": "River Glanduin"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"12708",
-								"12709"
-							],
-							"from": "Ancient Quays on the Glanduin",
-							"to": "River Glanduin"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"12790",
-								"12734"
-							],
-							"from": "Ford of the River Glanduin",
-							"to": "River Glanduin"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"116451",
-								"11857",
-								"11858"
-							],
-							"from": "Marsh",
-							"to": "Delta of Glanduin"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"117186",
-								"117203"
-							],
-							"from": "Swift, Narrow River",
-							"to": "Under a Stone Bridge"
-						},
-						{
-							"kind": "below",
-							"rooms": [
-								"900",
-								"964"
-							],
-							"from": "A Bend in the Tributary",
-							"to": "Delta of the Tributary"
-						},
-						{
-							"kind": "below",
-							"rooms": [
-								"1168",
-								"1167"
-							],
-							"from": "Wild River",
-							"to": "On a Rushing River"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"2404",
-								"2407",
-								"2405",
-								"2406",
-								"2467",
-								"2465",
-								"2466"
-							],
-							"from": "The Water",
-							"to": "Under the Bridge"
-						},
-						{
-							"kind": "below",
-							"rooms": [
-								"2678",
-								"2677",
-								"2676",
-								"2675",
-								"2672"
-							],
-							"from": "River Brandywine",
-							"to": "River Brandywine"
-						},
-						{
-							"kind": "below",
-							"rooms": [
-								"3044",
-								"3043",
-								"3137",
-								"3042"
-							],
-							"from": "The Stockbrook",
-							"to": "Fork in the River"
-						},
-						{
-							"kind": "below",
-							"rooms": [
-								"11249",
-								"11250"
-							],
-							"from": "On the Widening Waters",
-							"to": "A Wide Pool"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"11253",
-								"11254",
-								"11255",
-								"11256",
-								"11257",
-								"11258"
-							],
-							"from": "The Nen Kalthar",
-							"to": "The Nen Kalthar"
-						},
-						{
-							"kind": "below",
-							"rooms": [
-								"12152",
-								"12534",
-								"12153"
-							],
-							"from": "River Glanduin",
-							"to": "Wide Lake"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"116472",
-								"11183",
-								"11187"
-							],
-							"from": "A Tributary to the Nen Kalthar",
-							"to": "The Nen Kalthar"
-						},
-						{
-							"kind": "above",
-							"rooms": [
-								"907",
-								"906",
-								"905",
-								"904"
-							],
-							"from": "Tributary of the River",
-							"to": "Tributary of the River"
 						},
 						{
 							"kind": "above",
@@ -47826,9 +47573,406 @@
 						}
 					],
 					"reaches_made_level": 22,
-					"rooms_made_level": 162,
+					"rooms_made_level": 157,
 					"moved_by_the_profile": {
-						"over_0.05": 131,
+						"over_0.05": 126,
+						"over_1": 7,
+						"over_2": 2,
+						"max": 2.23
+					},
+					"land_moved_with_it": {
+						"over_0.05": 411,
+						"over_1": 0,
+						"over_2": 0,
+						"max": 0.68
+					},
+					"stretches_moved_by_more_than_2": [],
+					"steepest_fall_left_over_its_limit_in_the_solve": 0,
+					"left_over_a_bank_more_than_water_drop_below": [],
+					"falls_over_their_limit": 0,
+					"cut_down_last": {
+						"rooms": 148,
+						"median": 0.86,
+						"p90": 1.6,
+						"max": 2.68
+					},
+					"in_a_ring_of_flow_exits": [],
+					"rising_in_the_solve": 0
+				},
+				"1,-1": {
+					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
+					"flow_exits": 212,
+					"exits": 290,
+					"rooms": 309,
+					"joined": [
+						{
+							"kind": "gap",
+							"rooms": [
+								"1198",
+								"1199",
+								"1381"
+							],
+							"from": "Joining of Two Streams",
+							"to": "A Fast Flowing River"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"1382",
+								"1377"
+							],
+							"from": "Bend in a River",
+							"to": "Bend in a Turbulent River"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"2471",
+								"2485"
+							],
+							"from": "Bywater Pool",
+							"to": "The Water"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"2600",
+								"2601",
+								"2602"
+							],
+							"from": "River Brandywine",
+							"to": "River Brandywine"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"5002",
+								"5003"
+							],
+							"from": "Ford over the Nen-i-Sul",
+							"to": "Bend in the Nen-i-Sul"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"11150",
+								"11154",
+								"11155",
+								"11156"
+							],
+							"from": "Bend in the River",
+							"to": "The Nen Kalthar"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"11157",
+								"11173",
+								"11158"
+							],
+							"from": "The Nen Kalthar",
+							"to": "The Nen Kalthar"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"11187",
+								"11233"
+							],
+							"from": "The Nen Kalthar",
+							"to": "The Nen Kalthar"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"11247",
+								"11248"
+							],
+							"from": "The Nen Kalthar",
+							"to": "The Nen Kalthar"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"11261",
+								"11264",
+								"11267",
+								"11476"
+							],
+							"from": "Mixing of the Waters",
+							"to": "The Greyflood"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"11854",
+								"11855",
+								"11856"
+							],
+							"from": "Delta of Glanduin",
+							"to": "Glanduin Delta"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"12034",
+								"11244",
+								"11245"
+							],
+							"from": "Washed-Out River Crossing",
+							"to": "At a Bend in the River"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"12290",
+								"12289",
+								"12284",
+								"12283"
+							],
+							"from": "Tributary of the Glanduin",
+							"to": "River Glanduin"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"12693",
+								"12691"
+							],
+							"from": "Shallow Part of the Glanduin",
+							"to": "River Glanduin"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"12708",
+								"12709"
+							],
+							"from": "Ancient Quays on the Glanduin",
+							"to": "River Glanduin"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"12790",
+								"12734"
+							],
+							"from": "Ford of the River Glanduin",
+							"to": "River Glanduin"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"116451",
+								"11857",
+								"11858"
+							],
+							"from": "Marsh",
+							"to": "Delta of Glanduin"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"117186",
+								"117203"
+							],
+							"from": "Swift, Narrow River",
+							"to": "Under a Stone Bridge"
+						},
+						{
+							"kind": "below",
+							"rooms": [
+								"900",
+								"964"
+							],
+							"from": "A Bend in the Tributary",
+							"to": "Delta of the Tributary"
+						},
+						{
+							"kind": "below",
+							"rooms": [
+								"1168",
+								"1167"
+							],
+							"from": "Wild River",
+							"to": "On a Rushing River"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"2404",
+								"2407",
+								"2405",
+								"2406",
+								"2467",
+								"2465",
+								"2466"
+							],
+							"from": "The Water",
+							"to": "Under the Bridge"
+						},
+						{
+							"kind": "below",
+							"rooms": [
+								"2678",
+								"2677",
+								"2676",
+								"2675",
+								"2672"
+							],
+							"from": "River Brandywine",
+							"to": "River Brandywine"
+						},
+						{
+							"kind": "below",
+							"rooms": [
+								"3044",
+								"3043",
+								"3137",
+								"3042"
+							],
+							"from": "The Stockbrook",
+							"to": "Fork in the River"
+						},
+						{
+							"kind": "below",
+							"rooms": [
+								"11249",
+								"11250"
+							],
+							"from": "On the Widening Waters",
+							"to": "A Wide Pool"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"11253",
+								"11254",
+								"11255",
+								"11256",
+								"11257",
+								"11258"
+							],
+							"from": "The Nen Kalthar",
+							"to": "The Nen Kalthar"
+						},
+						{
+							"kind": "below",
+							"rooms": [
+								"12152",
+								"12534",
+								"12153"
+							],
+							"from": "River Glanduin",
+							"to": "Wide Lake"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"116472",
+								"11183",
+								"11187"
+							],
+							"from": "A Tributary to the Nen Kalthar",
+							"to": "The Nen Kalthar"
+						},
+						{
+							"kind": "above",
+							"rooms": [
+								"907",
+								"906",
+								"905",
+								"904"
+							],
+							"from": "Tributary of the River",
+							"to": "Tributary of the River"
+						},
+						{
+							"kind": "above",
+							"rooms": [
+								"4979",
+								"4986",
+								"4985",
+								"4984"
+							],
+							"from": "The Source of the Nen-i-Sul",
+							"to": "The Nen-i-Sul"
+						},
+						{
+							"kind": "above",
+							"rooms": [
+								"11152",
+								"11151",
+								"11148",
+								"11149"
+							],
+							"from": "Calm River",
+							"to": "Calm Riverbed"
+						},
+						{
+							"kind": "above",
+							"rooms": [
+								"12317",
+								"12299",
+								"12298"
+							],
+							"from": "Beaver Dam",
+							"to": "River Lined with Reeds"
+						},
+						{
+							"kind": "above",
+							"rooms": [
+								"12987",
+								"12989",
+								"12990",
+								"12991",
+								"12860",
+								"12753",
+								"12752",
+								"12751",
+								"12750",
+								"12749"
+							],
+							"from": "River Sirannon",
+							"to": "River Sirannon"
+						},
+						{
+							"kind": "above",
+							"rooms": [
+								"12835",
+								"12806"
+							],
+							"from": "A Peat Bog",
+							"to": "River Glanduin"
+						},
+						{
+							"kind": "above",
+							"rooms": [
+								"12912",
+								"12911",
+								"12910"
+							],
+							"from": "Eithel Lantalaith",
+							"to": "Sir Lantalaith"
+						}
+					],
+					"not_joined": [
+						{
+							"room": "2740",
+							"name": "The Water",
+							"at": [
+								183,
+								-76
+							],
+							"beside": [
+								"River Brandywine"
+							]
+						}
+					],
+					"reaches_made_level": 24,
+					"rooms_made_level": 167,
+					"moved_by_the_profile": {
+						"over_0.05": 136,
 						"over_1": 8,
 						"over_2": 2,
 						"max": 2.23
@@ -47844,9 +47988,9 @@
 					"left_over_a_bank_more_than_water_drop_below": [],
 					"falls_over_their_limit": 0,
 					"cut_down_last": {
-						"rooms": 160,
-						"median": 0.84,
-						"p90": 1.66,
+						"rooms": 161,
+						"median": 0.83,
+						"p90": 1.6,
 						"max": 3.9
 					},
 					"in_a_ring_of_flow_exits": [],
@@ -47928,8 +48072,8 @@
 				"2,-3": {
 					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
 					"flow_exits": 35,
-					"exits": 59,
-					"rooms": 62,
+					"exits": 63,
+					"rooms": 66,
 					"joined": [
 						{
 							"kind": "gap",
@@ -48017,16 +48161,16 @@
 						}
 					],
 					"not_joined": [],
-					"reaches_made_level": 7,
-					"rooms_made_level": 42,
+					"reaches_made_level": 6,
+					"rooms_made_level": 46,
 					"moved_by_the_profile": {
-						"over_0.05": 43,
-						"over_1": 13,
+						"over_0.05": 49,
+						"over_1": 15,
 						"over_2": 4,
 						"max": 5.18
 					},
 					"land_moved_with_it": {
-						"over_0.05": 222,
+						"over_0.05": 307,
 						"over_1": 4,
 						"over_2": 3,
 						"max": 3.34
@@ -48045,7 +48189,7 @@
 					],
 					"falls_over_their_limit": 1,
 					"cut_down_last": {
-						"rooms": 31,
+						"rooms": 34,
 						"median": 0.77,
 						"p90": 2.41,
 						"max": 2.86
@@ -48056,8 +48200,8 @@
 				"2,-2": {
 					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
 					"flow_exits": 307,
-					"exits": 503,
-					"rooms": 526,
+					"exits": 512,
+					"rooms": 534,
 					"joined": [
 						{
 							"kind": "gap",
@@ -48784,16 +48928,16 @@
 							]
 						}
 					],
-					"reaches_made_level": 48,
-					"rooms_made_level": 292,
+					"reaches_made_level": 50,
+					"rooms_made_level": 303,
 					"moved_by_the_profile": {
-						"over_0.05": 284,
-						"over_1": 53,
+						"over_0.05": 297,
+						"over_1": 55,
 						"over_2": 30,
 						"max": 39.48
 					},
 					"land_moved_with_it": {
-						"over_0.05": 1537,
+						"over_0.05": 1623,
 						"over_1": 171,
 						"over_2": 108,
 						"max": 30.98
@@ -48971,8 +49115,8 @@
 					],
 					"falls_over_their_limit": 13,
 					"cut_down_last": {
-						"rooms": 223,
-						"median": 0.74,
+						"rooms": 227,
+						"median": 0.73,
 						"p90": 1.92,
 						"max": 22.51
 					},
@@ -48982,8 +49126,8 @@
 				"2,-1": {
 					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
 					"flow_exits": 333,
-					"exits": 533,
-					"rooms": 554,
+					"exits": 538,
+					"rooms": 558,
 					"joined": [
 						{
 							"kind": "gap",
@@ -49710,16 +49854,16 @@
 							]
 						}
 					],
-					"reaches_made_level": 45,
-					"rooms_made_level": 300,
+					"reaches_made_level": 48,
+					"rooms_made_level": 307,
 					"moved_by_the_profile": {
-						"over_0.05": 321,
+						"over_0.05": 328,
 						"over_1": 107,
 						"over_2": 90,
 						"max": 63.31
 					},
 					"land_moved_with_it": {
-						"over_0.05": 1892,
+						"over_0.05": 1891,
 						"over_1": 590,
 						"over_2": 492,
 						"max": 45.79
@@ -50161,7 +50305,7 @@
 					],
 					"falls_over_their_limit": 26,
 					"cut_down_last": {
-						"rooms": 199,
+						"rooms": 200,
 						"median": 0.66,
 						"p90": 1.9,
 						"max": 22.51
@@ -50172,8 +50316,8 @@
 				"3,-2": {
 					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
 					"flow_exits": 340,
-					"exits": 481,
-					"rooms": 494,
+					"exits": 486,
+					"rooms": 499,
 					"joined": [
 						{
 							"kind": "gap",
@@ -50708,15 +50852,15 @@
 						}
 					],
 					"reaches_made_level": 36,
-					"rooms_made_level": 328,
+					"rooms_made_level": 334,
 					"moved_by_the_profile": {
-						"over_0.05": 339,
-						"over_1": 80,
+						"over_0.05": 347,
+						"over_1": 82,
 						"over_2": 30,
 						"max": 39.48
 					},
 					"land_moved_with_it": {
-						"over_0.05": 2125,
+						"over_0.05": 2211,
 						"over_1": 200,
 						"over_2": 108,
 						"max": 30.98
@@ -50894,7 +51038,7 @@
 					],
 					"falls_over_their_limit": 13,
 					"cut_down_last": {
-						"rooms": 265,
+						"rooms": 268,
 						"median": 1.17,
 						"p90": 2.4,
 						"max": 22.51
@@ -50905,8 +51049,8 @@
 				"3,-1": {
 					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
 					"flow_exits": 401,
-					"exits": 561,
-					"rooms": 571,
+					"exits": 562,
+					"rooms": 572,
 					"joined": [
 						{
 							"kind": "gap",
@@ -51479,16 +51623,16 @@
 							]
 						}
 					],
-					"reaches_made_level": 38,
-					"rooms_made_level": 357,
+					"reaches_made_level": 39,
+					"rooms_made_level": 359,
 					"moved_by_the_profile": {
-						"over_0.05": 393,
+						"over_0.05": 395,
 						"over_1": 138,
 						"over_2": 90,
 						"max": 63.31
 					},
 					"land_moved_with_it": {
-						"over_0.05": 2782,
+						"over_0.05": 2781,
 						"over_1": 685,
 						"over_2": 530,
 						"max": 45.79
@@ -52177,7 +52321,7 @@
 			},
 			"on_the_land": {
 				"what": "The river's channel (FLOW exits water to water) read on the land as shipped, as the client reads them (a room's heights.json floor, else the mean of its cell in height.bin), after every pass that changes the floors: how many exits still lead to a room standing higher by more than the tolerance, each listed",
-				"flow_exits": 980,
+				"flow_exits": 989,
 				"tolerance": 0.1,
 				"cells_let_down": {
 					"cells": 58,
@@ -52187,6 +52331,25 @@
 					"max": 7.195
 				},
 				"rising": [
+					{
+						"from": "11241",
+						"to": "99290",
+						"names": [
+							"The Nen Kalthar",
+							"Sparkling Waters of a Small River"
+						],
+						"by": 0.219,
+						"cells": [
+							[
+								236,
+								-164
+							],
+							[
+								236,
+								-165
+							]
+						]
+					},
 					{
 						"from": "7609",
 						"to": "7619",
@@ -52208,7 +52371,7 @@
 					}
 				],
 				"rising_on_the_derived_land": {
-					"count": 2,
+					"count": 5,
 					"most": 0.684,
 					"note": "height.bin is the mean of the points of a cell, bands included; the water runs on the floors (heights.json), which do not rise",
 					"exits": [
@@ -52238,7 +52401,7 @@
 								"The River Hoarwell",
 								"Grassy Riverbank"
 							],
-							"by": 0.305,
+							"by": 0.301,
 							"cells": [
 								[
 									257,
@@ -52247,6 +52410,63 @@
 								[
 									257,
 									-165
+								]
+							]
+						},
+						{
+							"from": "11856",
+							"to": "116451",
+							"names": [
+								"Glanduin Delta",
+								"Marsh"
+							],
+							"by": 0.24,
+							"cells": [
+								[
+									255,
+									-169
+								],
+								[
+									255,
+									-170
+								]
+							]
+						},
+						{
+							"from": "11241",
+							"to": "99290",
+							"names": [
+								"The Nen Kalthar",
+								"Sparkling Waters of a Small River"
+							],
+							"by": 0.219,
+							"cells": [
+								[
+									236,
+									-164
+								],
+								[
+									236,
+									-165
+								]
+							]
+						},
+						{
+							"from": "11861",
+							"to": "11862",
+							"names": [
+								"Glanduin Delta",
+								"Marsh"
+							],
+							"by": 0.178,
+							"cells": [
+								[
+									254,
+									-172
+								],
+								[
+									253,
+									-172
 								]
 							]
 						}
@@ -52279,7 +52499,7 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
@@ -52392,59 +52612,59 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
 						"applied": {
-							"order (implied)": 624,
-							"order (stated)": 1530,
-							"rise (implied)": 753,
-							"rise (stated)": 2605
+							"order (implied)": 623,
+							"order (stated)": 1529,
+							"rise (implied)": 752,
+							"rise (stated)": 2603
 						},
 						"dropped": {
-							"order: a held room (the river channel)": 260,
+							"order: a held room (the river channel)": 262,
 							"order: a room that is not on the land": 8432,
 							"order: a way up or down (the client raises it)": 26,
 							"order: water over a dry room it joins": 3,
-							"rise: a held room (the river channel)": 269,
+							"rise: a held room (the river channel)": 272,
 							"rise: a room that is not on the land": 10795,
 							"rise: a way up or down (the client raises it)": 26,
 							"rise: water over a dry room it joins": 3
 						}
 					},
 					"exits": {
-						"with_a_reading": 3358,
-						"wires_changed": 3344,
+						"with_a_reading": 3355,
+						"wires_changed": 3341,
 						"sign_conflicts": 57
 					},
 					"orders": {
-						"taken": 2154,
-						"made_edges": 403,
+						"taken": 2152,
+						"made_edges": 404,
 						"after_the_solve": {
 							"broken": 3,
 							"short": 106,
-							"kept": 2045
+							"kept": 2043
 						},
 						"after_the_rivers": {
 							"broken": 3,
 							"short": 107,
-							"kept": 2044
+							"kept": 2042
 						},
 						"after_the_lifts_and_the_clamps": {
 							"broken": 211,
 							"short": 165,
-							"kept": 1778
+							"kept": 1776
 						},
 						"after_the_water": {
 							"broken": 234,
 							"short": 185,
-							"kept": 1735
+							"kept": 1733
 						},
 						"at_the_end": {
 							"broken": 244,
 							"short": 184,
-							"kept": 1726
+							"kept": 1724
 						}
 					},
 					"rounds": [
@@ -52458,30 +52678,30 @@
 							"sweeps": 116,
 							"edges": 363,
 							"unsettled": 0,
-							"orders_short_or_broken_outside": 34
+							"orders_short_or_broken_outside": 35
 						},
 						{
 							"sweeps": 69,
-							"edges": 397,
+							"edges": 398,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 6
 						},
 						{
 							"sweeps": 73,
-							"edges": 403,
+							"edges": 404,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 0
 						}
 					],
 					"moved": {
-						"rooms": 4299,
-						"median": 0.339,
-						"p90": 1.337,
+						"rooms": 4290,
+						"median": 0.34,
+						"p90": 1.338,
 						"max": 6.9,
 						"at_the_cap": 2,
-						"landform_rooms": 1481
+						"landform_rooms": 1479
 					},
-					"held_rooms": 283
+					"held_rooms": 286
 				},
 				"1,-1": {
 					"what": "The room readings' heights in the first map-wide solve (TODO Y.1 option A): their rises on the exits and their orders as near-hard bounds, solved as a change from the first solve's heights.",
@@ -52505,59 +52725,59 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
 						"applied": {
-							"order (implied)": 664,
-							"order (stated)": 1717,
-							"rise (implied)": 810,
-							"rise (stated)": 2894
+							"order (implied)": 663,
+							"order (stated)": 1716,
+							"rise (implied)": 809,
+							"rise (stated)": 2892
 						},
 						"dropped": {
-							"order: a held room (the river channel)": 276,
+							"order: a held room (the river channel)": 278,
 							"order: a room that is not on the land": 8188,
 							"order: a way up or down (the client raises it)": 27,
 							"order: water over a dry room it joins": 3,
-							"rise: a held room (the river channel)": 286,
+							"rise: a held room (the river channel)": 289,
 							"rise: a room that is not on the land": 10431,
 							"rise: a way up or down (the client raises it)": 27,
 							"rise: water over a dry room it joins": 3
 						}
 					},
 					"exits": {
-						"with_a_reading": 3704,
-						"wires_changed": 3692,
+						"with_a_reading": 3701,
+						"wires_changed": 3689,
 						"sign_conflicts": 62
 					},
 					"orders": {
-						"taken": 2381,
-						"made_edges": 461,
+						"taken": 2379,
+						"made_edges": 462,
 						"after_the_solve": {
 							"broken": 3,
 							"short": 117,
-							"kept": 2261
+							"kept": 2259
 						},
 						"after_the_rivers": {
 							"broken": 3,
 							"short": 120,
-							"kept": 2258
+							"kept": 2256
 						},
 						"after_the_lifts_and_the_clamps": {
 							"broken": 257,
 							"short": 192,
-							"kept": 1932
+							"kept": 1930
 						},
 						"after_the_water": {
 							"broken": 276,
 							"short": 212,
-							"kept": 1893
+							"kept": 1891
 						},
 						"at_the_end": {
 							"broken": 288,
 							"short": 210,
-							"kept": 1883
+							"kept": 1881
 						}
 					},
 					"rounds": [
@@ -52571,30 +52791,30 @@
 							"sweeps": 119,
 							"edges": 415,
 							"unsettled": 0,
-							"orders_short_or_broken_outside": 39
+							"orders_short_or_broken_outside": 40
 						},
 						{
 							"sweeps": 69,
-							"edges": 454,
+							"edges": 455,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 7
 						},
 						{
 							"sweeps": 73,
-							"edges": 461,
+							"edges": 462,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 0
 						}
 					],
 					"moved": {
-						"rooms": 4734,
+						"rooms": 4725,
 						"median": 0.344,
-						"p90": 1.368,
+						"p90": 1.37,
 						"max": 6.9,
 						"at_the_cap": 3,
-						"landform_rooms": 1685
+						"landform_rooms": 1683
 					},
-					"held_rooms": 306
+					"held_rooms": 309
 				},
 				"1,0": {
 					"what": "The room readings' heights in the first map-wide solve (TODO Y.1 option A): their rises on the exits and their orders as near-hard bounds, solved as a change from the first solve's heights.",
@@ -52618,7 +52838,7 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
@@ -52731,23 +52951,23 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
 						"applied": {
 							"order (implied)": 253,
-							"order (stated)": 602,
+							"order (stated)": 601,
 							"rise (implied)": 265,
-							"rise (stated)": 871
+							"rise (stated)": 870
 						},
 						"dropped": {
 							"an order whose rise lost the sign rule": 1,
-							"order: a held room (the river channel)": 90,
+							"order: a held room (the river channel)": 91,
 							"order: a room that is not on the land": 9908,
 							"order: a way up or down (the client raises it)": 19,
 							"order: water over a dry room it joins": 2,
-							"rise: a held room (the river channel)": 95,
+							"rise: a held room (the river channel)": 96,
 							"rise: a room that is not on the land": 13198,
 							"rise: a way up or down (the client raises it)": 19,
 							"rise: water over a dry room it joins": 2,
@@ -52755,37 +52975,37 @@
 						}
 					},
 					"exits": {
-						"with_a_reading": 1137,
-						"wires_changed": 1133,
+						"with_a_reading": 1136,
+						"wires_changed": 1132,
 						"sign_conflicts": 34
 					},
 					"orders": {
-						"taken": 855,
+						"taken": 854,
 						"made_edges": 171,
 						"after_the_solve": {
 							"broken": 14,
 							"short": 75,
-							"kept": 766
+							"kept": 765
 						},
 						"after_the_rivers": {
 							"broken": 14,
-							"short": 74,
-							"kept": 767
+							"short": 75,
+							"kept": 765
 						},
 						"after_the_lifts_and_the_clamps": {
 							"broken": 126,
-							"short": 64,
-							"kept": 665
+							"short": 65,
+							"kept": 663
 						},
 						"after_the_water": {
-							"broken": 128,
-							"short": 61,
-							"kept": 666
+							"broken": 127,
+							"short": 62,
+							"kept": 665
 						},
 						"at_the_end": {
-							"broken": 132,
-							"short": 61,
-							"kept": 662
+							"broken": 131,
+							"short": 62,
+							"kept": 661
 						}
 					},
 					"rounds": [
@@ -52809,14 +53029,14 @@
 						}
 					],
 					"moved": {
-						"rooms": 1574,
+						"rooms": 1572,
 						"median": 0.414,
 						"p90": 1.995,
 						"max": 6.9,
 						"at_the_cap": 14,
 						"landform_rooms": 540
 					},
-					"held_rooms": 62
+					"held_rooms": 66
 				},
 				"2,-2": {
 					"what": "The room readings' heights in the first map-wide solve (TODO Y.1 option A): their rises on the exits and their orders as near-hard bounds, solved as a change from the first solve's heights.",
@@ -52840,23 +53060,23 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
 						"applied": {
-							"order (implied)": 1310,
-							"order (stated)": 3518,
-							"rise (implied)": 1442,
-							"rise (stated)": 5259
+							"order (implied)": 1308,
+							"order (stated)": 3517,
+							"rise (implied)": 1440,
+							"rise (stated)": 5257
 						},
 						"dropped": {
 							"an order whose rise lost the sign rule": 1,
-							"order: a held room (the river channel)": 536,
+							"order: a held room (the river channel)": 539,
 							"order: a room that is not on the land": 5408,
 							"order: a way up or down (the client raises it)": 83,
 							"order: water over a dry room it joins": 13,
-							"rise: a held room (the river channel)": 557,
+							"rise: a held room (the river channel)": 561,
 							"rise: a room that is not on the land": 7090,
 							"rise: a way up or down (the client raises it)": 83,
 							"rise: water over a dry room it joins": 13,
@@ -52864,37 +53084,37 @@
 						}
 					},
 					"exits": {
-						"with_a_reading": 6702,
-						"wires_changed": 6688,
+						"with_a_reading": 6698,
+						"wires_changed": 6684,
 						"sign_conflicts": 134
 					},
 					"orders": {
-						"taken": 4828,
+						"taken": 4825,
 						"made_edges": 1001,
 						"after_the_solve": {
 							"broken": 97,
 							"short": 325,
-							"kept": 4406
+							"kept": 4403
 						},
 						"after_the_rivers": {
 							"broken": 91,
-							"short": 337,
-							"kept": 4400
+							"short": 338,
+							"kept": 4396
 						},
 						"after_the_lifts_and_the_clamps": {
-							"broken": 718,
-							"short": 362,
-							"kept": 3748
+							"broken": 719,
+							"short": 365,
+							"kept": 3741
 						},
 						"after_the_water": {
 							"broken": 732,
-							"short": 359,
-							"kept": 3737
+							"short": 362,
+							"kept": 3731
 						},
 						"at_the_end": {
 							"broken": 724,
-							"short": 361,
-							"kept": 3743
+							"short": 364,
+							"kept": 3737
 						}
 					},
 					"rounds": [
@@ -52924,14 +53144,14 @@
 						}
 					],
 					"moved": {
-						"rooms": 8541,
+						"rooms": 8525,
 						"median": 0.439,
-						"p90": 1.963,
+						"p90": 1.965,
 						"max": 6.9,
 						"at_the_cap": 90,
-						"landform_rooms": 3139
+						"landform_rooms": 3134
 					},
-					"held_rooms": 526
+					"held_rooms": 534
 				},
 				"2,-1": {
 					"what": "The room readings' heights in the first map-wide solve (TODO Y.1 option A): their rises on the exits and their orders as near-hard bounds, solved as a change from the first solve's heights.",
@@ -52955,59 +53175,59 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
 						"applied": {
-							"order (implied)": 1201,
+							"order (implied)": 1198,
 							"order (stated)": 3297,
-							"rise (implied)": 1330,
-							"rise (stated)": 4921
+							"rise (implied)": 1327,
+							"rise (stated)": 4920
 						},
 						"dropped": {
-							"order: a held room (the river channel)": 496,
-							"order: a room that is not on the land": 5779,
+							"order: a held room (the river channel)": 498,
+							"order: a room that is not on the land": 5780,
 							"order: a way up or down (the client raises it)": 85,
 							"order: water over a dry room it joins": 11,
-							"rise: a held room (the river channel)": 513,
-							"rise: a room that is not on the land": 7585,
+							"rise: a held room (the river channel)": 516,
+							"rise: a room that is not on the land": 7586,
 							"rise: a way up or down (the client raises it)": 85,
 							"rise: water over a dry room it joins": 11
 						}
 					},
 					"exits": {
-						"with_a_reading": 6251,
-						"wires_changed": 6241,
+						"with_a_reading": 6247,
+						"wires_changed": 6237,
 						"sign_conflicts": 114
 					},
 					"orders": {
-						"taken": 4498,
+						"taken": 4495,
 						"made_edges": 984,
 						"after_the_solve": {
 							"broken": 118,
 							"short": 295,
-							"kept": 4085
+							"kept": 4082
 						},
 						"after_the_rivers": {
 							"broken": 118,
 							"short": 301,
-							"kept": 4079
+							"kept": 4076
 						},
 						"after_the_lifts_and_the_clamps": {
-							"broken": 708,
-							"short": 335,
-							"kept": 3455
+							"broken": 709,
+							"short": 337,
+							"kept": 3449
 						},
 						"after_the_water": {
-							"broken": 718,
-							"short": 335,
-							"kept": 3445
+							"broken": 719,
+							"short": 337,
+							"kept": 3439
 						},
 						"at_the_end": {
-							"broken": 678,
-							"short": 333,
-							"kept": 3487
+							"broken": 679,
+							"short": 335,
+							"kept": 3481
 						}
 					},
 					"rounds": [
@@ -53037,14 +53257,14 @@
 						}
 					],
 					"moved": {
-						"rooms": 8083,
+						"rooms": 8066,
 						"median": 0.463,
-						"p90": 2.193,
+						"p90": 2.194,
 						"max": 6.9,
 						"at_the_cap": 107,
-						"landform_rooms": 2976
+						"landform_rooms": 2969
 					},
-					"held_rooms": 554
+					"held_rooms": 558
 				},
 				"3,-2": {
 					"what": "The room readings' heights in the first map-wide solve (TODO Y.1 option A): their rises on the exits and their orders as near-hard bounds, solved as a change from the first solve's heights.",
@@ -53068,23 +53288,23 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
 						"applied": {
-							"order (implied)": 1216,
+							"order (implied)": 1215,
 							"order (stated)": 3336,
-							"rise (implied)": 1316,
+							"rise (implied)": 1315,
 							"rise (stated)": 4745
 						},
 						"dropped": {
 							"an order whose rise lost the sign rule": 1,
-							"order: a held room (the river channel)": 482,
+							"order: a held room (the river channel)": 483,
 							"order: a room that is not on the land": 5733,
 							"order: a way up or down (the client raises it)": 88,
 							"order: water over a dry room it joins": 13,
-							"rise: a held room (the river channel)": 508,
+							"rise: a held room (the river channel)": 509,
 							"rise: a room that is not on the land": 7774,
 							"rise: a way up or down (the client raises it)": 88,
 							"rise: water over a dry room it joins": 13,
@@ -53092,37 +53312,37 @@
 						}
 					},
 					"exits": {
-						"with_a_reading": 6062,
-						"wires_changed": 6050,
+						"with_a_reading": 6061,
+						"wires_changed": 6049,
 						"sign_conflicts": 123
 					},
 					"orders": {
-						"taken": 4552,
-						"made_edges": 876,
+						"taken": 4551,
+						"made_edges": 875,
 						"after_the_solve": {
 							"broken": 93,
 							"short": 276,
-							"kept": 4183
+							"kept": 4182
 						},
 						"after_the_rivers": {
 							"broken": 87,
-							"short": 298,
-							"kept": 4167
+							"short": 299,
+							"kept": 4165
 						},
 						"after_the_lifts_and_the_clamps": {
-							"broken": 635,
-							"short": 307,
-							"kept": 3610
+							"broken": 636,
+							"short": 310,
+							"kept": 3605
 						},
 						"after_the_water": {
 							"broken": 637,
-							"short": 301,
-							"kept": 3614
+							"short": 304,
+							"kept": 3610
 						},
 						"at_the_end": {
 							"broken": 628,
-							"short": 304,
-							"kept": 3620
+							"short": 307,
+							"kept": 3616
 						}
 					},
 					"rounds": [
@@ -53136,30 +53356,30 @@
 							"sweeps": 116,
 							"edges": 793,
 							"unsettled": 0,
-							"orders_short_or_broken_outside": 76
+							"orders_short_or_broken_outside": 75
 						},
 						{
 							"sweeps": 81,
-							"edges": 869,
+							"edges": 868,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 7
 						},
 						{
 							"sweeps": 61,
-							"edges": 876,
+							"edges": 875,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 0
 						}
 					],
 					"moved": {
-						"rooms": 7964,
+						"rooms": 7960,
 						"median": 0.439,
-						"p90": 1.969,
+						"p90": 1.973,
 						"max": 6.9,
 						"at_the_cap": 89,
-						"landform_rooms": 3042
+						"landform_rooms": 3039
 					},
-					"held_rooms": 494
+					"held_rooms": 499
 				},
 				"3,-1": {
 					"what": "The room readings' heights in the first map-wide solve (TODO Y.1 option A): their rises on the exits and their orders as near-hard bounds, solved as a change from the first solve's heights.",
@@ -53183,61 +53403,61 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
 						"applied": {
-							"order (implied)": 1206,
-							"order (stated)": 3285,
-							"rise (implied)": 1316,
-							"rise (stated)": 4723
+							"order (implied)": 1204,
+							"order (stated)": 3286,
+							"rise (implied)": 1314,
+							"rise (stated)": 4724
 						},
 						"dropped": {
 							"order: a held room (the river channel)": 494,
-							"order: a room that is not on the land": 5765,
+							"order: a room that is not on the land": 5766,
 							"order: a way up or down (the client raises it)": 104,
 							"order: no exit on the land between the rooms": 1,
 							"order: water over a dry room it joins": 12,
 							"rise: a held room (the river channel)": 516,
-							"rise: a room that is not on the land": 7771,
+							"rise: a room that is not on the land": 7772,
 							"rise: a way up or down (the client raises it)": 104,
 							"rise: no exit on the land between the rooms": 1,
 							"rise: water over a dry room it joins": 12
 						}
 					},
 					"exits": {
-						"with_a_reading": 6039,
-						"wires_changed": 6028,
+						"with_a_reading": 6038,
+						"wires_changed": 6027,
 						"sign_conflicts": 108
 					},
 					"orders": {
-						"taken": 4491,
-						"made_edges": 907,
+						"taken": 4490,
+						"made_edges": 906,
 						"after_the_solve": {
 							"broken": 119,
 							"short": 273,
-							"kept": 4099
+							"kept": 4098
 						},
 						"after_the_rivers": {
 							"broken": 122,
 							"short": 290,
-							"kept": 4079
+							"kept": 4078
 						},
 						"after_the_lifts_and_the_clamps": {
-							"broken": 650,
-							"short": 291,
-							"kept": 3550
+							"broken": 651,
+							"short": 293,
+							"kept": 3546
 						},
 						"after_the_water": {
-							"broken": 650,
-							"short": 289,
-							"kept": 3552
+							"broken": 651,
+							"short": 291,
+							"kept": 3548
 						},
 						"at_the_end": {
-							"broken": 606,
-							"short": 291,
-							"kept": 3594
+							"broken": 607,
+							"short": 293,
+							"kept": 3590
 						}
 					},
 					"rounds": [
@@ -53251,30 +53471,30 @@
 							"sweeps": 109,
 							"edges": 824,
 							"unsettled": 0,
-							"orders_short_or_broken_outside": 77
+							"orders_short_or_broken_outside": 76
 						},
 						{
 							"sweeps": 103,
-							"edges": 901,
+							"edges": 900,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 6
 						},
 						{
 							"sweeps": 61,
-							"edges": 907,
+							"edges": 906,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 0
 						}
 					],
 					"moved": {
-						"rooms": 8095,
+						"rooms": 8090,
 						"median": 0.447,
-						"p90": 2.21,
+						"p90": 2.211,
 						"max": 6.9,
 						"at_the_cap": 107,
-						"landform_rooms": 3014
+						"landform_rooms": 3009
 					},
-					"held_rooms": 571
+					"held_rooms": 572
 				},
 				"4,-2": {
 					"what": "The room readings' heights in the first map-wide solve (TODO Y.1 option A): their rises on the exits and their orders as near-hard bounds, solved as a change from the first solve's heights.",
@@ -53298,7 +53518,7 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
@@ -53411,7 +53631,7 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
@@ -53506,24 +53726,24 @@
 				}
 			}
 		},
-		"rooms": 20619,
-		"exits": 32539,
+		"rooms": 20613,
+		"exits": 32528,
 		"steps": {
 			"median": 0.66,
 			"p90": 2.4,
 			"p99": 6.65,
-			"over_limit": 1374
+			"over_limit": 1372
 		},
 		"table": {
 			"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
-			"rooms": 20619,
-			"md5": "c1508886a750950bea47b63757ce9aa5",
+			"rooms": 20613,
+			"md5": "1b6124bf4c2bede3abdd2a7e8a426f59",
 			"outside": {
-				"rooms": 18976,
-				"md5": "af4fe057c9996bb237e302d7a049f00e"
+				"rooms": 18971,
+				"md5": "9c26e13a57b02e653a7fb35d8f0fddbe"
 			}
 		},
-		"detached_rooms": 6995,
+		"detached_rooms": 7001,
 		"evidence": {
 			"words": 1995,
 			"climb": 537,
@@ -53550,7 +53770,7 @@
 					"fall": 0,
 					"flow": 196,
 					"raised_pairs_left_to_the_client": 204,
-					"water_let_below_its_banks": 563,
+					"water_let_below_its_banks": 564,
 					"water_lowered_by": {
 						"median": 1.02,
 						"p90": 2.29,
@@ -53563,9 +53783,9 @@
 					"fall": 0,
 					"flow": 212,
 					"raised_pairs_left_to_the_client": 211,
-					"water_let_below_its_banks": 576,
+					"water_let_below_its_banks": 577,
 					"water_lowered_by": {
-						"median": 1.02,
+						"median": 1.01,
 						"p90": 2.29,
 						"capped": 0
 					}
@@ -53589,9 +53809,9 @@
 					"fall": 3,
 					"flow": 35,
 					"raised_pairs_left_to_the_client": 106,
-					"water_let_below_its_banks": 134,
+					"water_let_below_its_banks": 135,
 					"water_lowered_by": {
-						"median": 2.11,
+						"median": 2.09,
 						"p90": 5.4,
 						"capped": 3
 					}
@@ -53602,7 +53822,7 @@
 					"fall": 3,
 					"flow": 307,
 					"raised_pairs_left_to_the_client": 630,
-					"water_let_below_its_banks": 1061,
+					"water_let_below_its_banks": 1063,
 					"water_lowered_by": {
 						"median": 1.34,
 						"p90": 5.01,
@@ -53615,7 +53835,7 @@
 					"fall": 0,
 					"flow": 333,
 					"raised_pairs_left_to_the_client": 610,
-					"water_let_below_its_banks": 999,
+					"water_let_below_its_banks": 1000,
 					"water_lowered_by": {
 						"median": 1.36,
 						"p90": 5.4,
@@ -53628,7 +53848,7 @@
 					"fall": 6,
 					"flow": 340,
 					"raised_pairs_left_to_the_client": 737,
-					"water_let_below_its_banks": 830,
+					"water_let_below_its_banks": 831,
 					"water_lowered_by": {
 						"median": 1.49,
 						"p90": 5.4,
@@ -53677,11 +53897,11 @@
 			}
 		},
 		"rooms_of_local_space_areas": 2152,
-		"groups": 251,
+		"groups": 249,
 		"hills": {
-			"bodies": 1344,
-			"rooms": 4019,
-			"lifted": 1711,
+			"bodies": 1343,
+			"rooms": 4020,
+			"lifted": 1716,
 			"faces_short": 326,
 			"short": [
 				[
@@ -54367,7 +54587,7 @@
 				[
 					"18732",
 					"18731",
-					1.12
+					1.35
 				],
 				[
 					"20473",
@@ -54572,7 +54792,7 @@
 				[
 					"6407",
 					"6406",
-					4.1
+					4.11
 				],
 				[
 					"6416",
@@ -54867,7 +55087,7 @@
 				[
 					"120218",
 					"6978",
-					1.59
+					1.62
 				],
 				[
 					"17982",
@@ -54882,7 +55102,7 @@
 				[
 					"6961",
 					"6964",
-					-0.22
+					-0.21
 				],
 				[
 					"7020",
@@ -54932,7 +55152,7 @@
 				[
 					"7062",
 					"6980",
-					2.12
+					2.13
 				],
 				[
 					"7072",
@@ -55440,7 +55660,7 @@
 				[
 					"8330",
 					"8775",
-					14.69
+					14.68
 				],
 				[
 					"8416",
@@ -57104,13 +57324,13 @@
 						[
 							"18662",
 							"18576",
-							6.11,
+							6.12,
 							2.4
 						],
 						[
 							"18662",
 							"18675",
-							6.53,
+							6.54,
 							2.4
 						],
 						[
@@ -57173,7 +57393,7 @@
 					},
 					"in_the_channel": 56,
 					"by_water": 86,
-					"walls_short": 125,
+					"walls_short": 122,
 					"short": [
 						[
 							null,
@@ -57317,19 +57537,19 @@
 							"7487",
 							"6945",
 							7.8,
-							2.19
+							3.25
 						],
 						[
 							"6943",
 							"6945",
 							7.8,
-							1.96
+							3.25
 						],
 						[
 							"6977",
 							"6969",
 							6,
-							2.04
+							2
 						],
 						[
 							"6968",
@@ -57341,7 +57561,7 @@
 							"6961",
 							"6964",
 							2.3,
-							-0.22
+							-0.21
 						],
 						[
 							"6988",
@@ -57384,24 +57604,6 @@
 							"7135",
 							7.8,
 							6.85
-						],
-						[
-							"7058",
-							"7136",
-							13.8,
-							4.7
-						],
-						[
-							"7488",
-							"7136",
-							13.8,
-							2.86
-						],
-						[
-							null,
-							"7136",
-							13.8,
-							2.54
 						],
 						[
 							null,
@@ -57991,7 +58193,7 @@
 						[
 							"6556",
 							"6418",
-							4.41,
+							4.4,
 							2.4
 						],
 						[
@@ -58021,7 +58223,7 @@
 						[
 							"6979",
 							"6978",
-							5.99,
+							5.98,
 							2.4
 						],
 						[
@@ -58039,13 +58241,13 @@
 						[
 							"7061",
 							"7056",
-							6.72,
+							6.75,
 							4.6
 						],
 						[
 							"7061",
 							"7062",
-							6.29,
+							6.3,
 							4.6
 						],
 						[
@@ -58243,13 +58445,13 @@
 						[
 							"18662",
 							"18576",
-							6.11,
+							6.12,
 							2.4
 						],
 						[
 							"18662",
 							"18675",
-							6.53,
+							6.54,
 							2.4
 						],
 						[
@@ -58516,7 +58718,7 @@
 					},
 					"in_the_channel": 66,
 					"by_water": 98,
-					"walls_short": 141,
+					"walls_short": 138,
 					"short": [
 						[
 							null,
@@ -58702,19 +58904,19 @@
 							"7487",
 							"6945",
 							7.8,
-							2.19
+							3.25
 						],
 						[
 							"6943",
 							"6945",
 							7.8,
-							1.96
+							3.25
 						],
 						[
 							"6977",
 							"6969",
 							6,
-							2.04
+							2
 						],
 						[
 							"6968",
@@ -58726,7 +58928,7 @@
 							"6961",
 							"6964",
 							2.3,
-							-0.22
+							-0.21
 						],
 						[
 							"6988",
@@ -58769,24 +58971,6 @@
 							"7135",
 							7.8,
 							6.85
-						],
-						[
-							"7058",
-							"7136",
-							13.8,
-							4.7
-						],
-						[
-							"7488",
-							"7136",
-							13.8,
-							2.86
-						],
-						[
-							null,
-							"7136",
-							13.8,
-							2.53
 						],
 						[
 							null,
@@ -59490,7 +59674,7 @@
 						[
 							"6979",
 							"6978",
-							5.99,
+							5.98,
 							2.4
 						],
 						[
@@ -59508,13 +59692,13 @@
 						[
 							"7061",
 							"7056",
-							6.72,
+							6.75,
 							4.6
 						],
 						[
 							"7061",
 							"7062",
-							6.29,
+							6.3,
 							4.6
 						],
 						[
@@ -59991,7 +60175,7 @@
 					},
 					"in_the_channel": 31,
 					"by_water": 55,
-					"walls_short": 122,
+					"walls_short": 119,
 					"short": [
 						[
 							"6360",
@@ -60057,19 +60241,19 @@
 							"7487",
 							"6945",
 							7.8,
-							2.19
+							3.25
 						],
 						[
 							"6943",
 							"6945",
 							7.8,
-							1.96
+							3.25
 						],
 						[
 							"6977",
 							"6969",
 							6,
-							2.04
+							2
 						],
 						[
 							"6968",
@@ -60081,7 +60265,7 @@
 							"6961",
 							"6964",
 							2.3,
-							-0.22
+							-0.21
 						],
 						[
 							"6988",
@@ -60124,24 +60308,6 @@
 							"7135",
 							7.8,
 							6.85
-						],
-						[
-							"7058",
-							"7136",
-							13.8,
-							4.7
-						],
-						[
-							"7488",
-							"7136",
-							13.8,
-							2.86
-						],
-						[
-							null,
-							"7136",
-							13.8,
-							2.54
 						],
 						[
 							null,
@@ -60399,7 +60565,7 @@
 							"21726",
 							"21438",
 							6,
-							2.35
+							2.34
 						],
 						[
 							"21609",
@@ -60773,7 +60939,7 @@
 						[
 							"6556",
 							"6418",
-							4.41,
+							4.4,
 							2.4
 						],
 						[
@@ -60803,7 +60969,7 @@
 						[
 							"6979",
 							"6978",
-							5.99,
+							5.98,
 							2.4
 						],
 						[
@@ -60821,13 +60987,13 @@
 						[
 							"7061",
 							"7056",
-							6.72,
+							6.75,
 							4.6
 						],
 						[
 							"7061",
 							"7062",
-							6.29,
+							6.3,
 							4.6
 						],
 						[
@@ -60977,13 +61143,13 @@
 						[
 							"18662",
 							"18576",
-							6.11,
+							6.12,
 							2.4
 						],
 						[
 							"18662",
 							"18675",
-							6.53,
+							6.54,
 							2.4
 						],
 						[
@@ -61322,7 +61488,7 @@
 					},
 					"in_the_channel": 41,
 					"by_water": 68,
-					"walls_short": 140,
+					"walls_short": 137,
 					"short": [
 						[
 							"6050",
@@ -61430,19 +61596,19 @@
 							"7487",
 							"6945",
 							7.8,
-							2.19
+							3.25
 						],
 						[
 							"6943",
 							"6945",
 							7.8,
-							1.96
+							3.25
 						],
 						[
 							"6977",
 							"6969",
 							6,
-							2.04
+							2
 						],
 						[
 							"6968",
@@ -61454,7 +61620,7 @@
 							"6961",
 							"6964",
 							2.3,
-							-0.22
+							-0.21
 						],
 						[
 							"6988",
@@ -61497,24 +61663,6 @@
 							"7135",
 							7.8,
 							6.85
-						],
-						[
-							"7058",
-							"7136",
-							13.8,
-							4.7
-						],
-						[
-							"7488",
-							"7136",
-							13.8,
-							2.86
-						],
-						[
-							null,
-							"7136",
-							13.8,
-							2.53
 						],
 						[
 							null,
@@ -61838,7 +61986,7 @@
 							"21726",
 							"21438",
 							6,
-							2.35
+							2.34
 						],
 						[
 							"21609",
@@ -62260,7 +62408,7 @@
 						[
 							"6979",
 							"6978",
-							5.99,
+							5.98,
 							2.4
 						],
 						[
@@ -62278,13 +62426,13 @@
 						[
 							"7061",
 							"7056",
-							6.72,
+							6.75,
 							4.6
 						],
 						[
 							"7061",
 							"7062",
-							6.29,
+							6.3,
 							4.6
 						],
 						[
@@ -64528,10 +64676,10 @@
 					}
 				},
 				"1,-2": {
-					"nodes": 6377,
+					"nodes": 6372,
 					"unions": 4,
-					"springs": 9776,
-					"inequalities": 2218,
+					"springs": 9767,
+					"inequalities": 2224,
 					"sweeps": 21000,
 					"rounds": 6,
 					"weight": 163840,
@@ -64539,11 +64687,11 @@
 					"conflicts": [
 						"u3"
 					],
-					"moved": 2459,
+					"moved": 2457,
 					"capped": [
 						{
 							"room": "3250",
-							"wanted": 9.204,
+							"wanted": 9.203,
 							"got": 9.2
 						}
 					],
@@ -64823,7 +64971,7 @@
 					},
 					"dips_filled": 0,
 					"summits_kept": 30,
-					"short_after_the_solve": 15,
+					"short_after_the_solve": 16,
 					"shortest": [
 						[
 							"12354",
@@ -64839,6 +64987,11 @@
 							"4332",
 							"17750",
 							4.25
+						],
+						[
+							"11251",
+							"11252",
+							3.6
 						],
 						[
 							"12354",
@@ -64879,30 +65032,25 @@
 							"4950",
 							"4979",
 							1.25
-						],
-						[
-							"4296",
-							"4297",
-							0.93
 						]
 					],
 					"sea_cliffs": [],
 					"held": 844,
-					"moved_over_0.05": 2463,
+					"moved_over_0.05": 2460,
 					"median_move": 0.051,
 					"p90_move": 0.779,
 					"max_move": 14.442,
 					"steps_over_their_limit": {
-						"before": 151,
-						"after": 240
+						"before": 149,
+						"after": 238
 					}
 				},
 				"1,-1": {
-					"nodes": 6924,
+					"nodes": 6919,
 					"unions": 7,
-					"springs": 10443,
-					"inequalities": 2566,
-					"sweeps": 8128,
+					"springs": 10434,
+					"inequalities": 2572,
+					"sweeps": 8169,
 					"rounds": 6,
 					"weight": 163840,
 					"kernel": "c",
@@ -64910,11 +65058,11 @@
 						"u1",
 						"u6"
 					],
-					"moved": 2737,
+					"moved": 2735,
 					"capped": [
 						{
 							"room": "3250",
-							"wanted": 9.204,
+							"wanted": 9.203,
 							"got": 9.2
 						},
 						{
@@ -65204,7 +65352,7 @@
 					},
 					"dips_filled": 0,
 					"summits_kept": 36,
-					"short_after_the_solve": 18,
+					"short_after_the_solve": 19,
 					"shortest": [
 						[
 							"12354",
@@ -65220,6 +65368,11 @@
 							"4332",
 							"17750",
 							4.25
+						],
+						[
+							"11251",
+							"11252",
+							3.6
 						],
 						[
 							"12354",
@@ -65260,22 +65413,17 @@
 							"113704",
 							"113703",
 							2
-						],
-						[
-							"4302",
-							"117839",
-							1.49
 						]
 					],
 					"sea_cliffs": [],
 					"held": 888,
-					"moved_over_0.05": 2739,
-					"median_move": 0.051,
-					"p90_move": 0.754,
+					"moved_over_0.05": 2736,
+					"median_move": 0.05,
+					"p90_move": 0.755,
 					"max_move": 13.139,
 					"steps_over_their_limit": {
-						"before": 155,
-						"after": 246
+						"before": 153,
+						"after": 244
 					}
 				},
 				"1,0": {
@@ -65584,13 +65732,13 @@
 					"nodes": 1961,
 					"unions": 0,
 					"springs": 3253,
-					"inequalities": 1448,
-					"sweeps": 6119,
+					"inequalities": 1456,
+					"sweeps": 6134,
 					"rounds": 6,
 					"weight": 163840,
 					"kernel": "c",
 					"conflicts": [],
-					"moved": 1078,
+					"moved": 1082,
 					"capped": [
 						{
 							"room": "20810",
@@ -65603,10 +65751,10 @@
 							"got": 9.2
 						}
 					],
-					"step_limit_inequalities": 1276,
+					"step_limit_inequalities": 1280,
 					"near_ties": {
 						"band": 0.0029296875,
-						"steps": 695,
+						"steps": 693,
 						"first": [
 							[
 								"113414",
@@ -65878,7 +66026,7 @@
 						"largest_move": 1
 					},
 					"dips_filled": 0,
-					"summits_kept": 5,
+					"summits_kept": 4,
 					"short_after_the_solve": 9,
 					"shortest": [
 						[
@@ -65929,9 +66077,9 @@
 					],
 					"sea_cliffs": [],
 					"held": 159,
-					"moved_over_0.05": 1078,
-					"median_move": 0.149,
-					"p90_move": 2.158,
+					"moved_over_0.05": 1082,
+					"median_move": 0.148,
+					"p90_move": 2.173,
 					"max_move": 10.2,
 					"steps_over_their_limit": {
 						"before": 116,
@@ -65939,10 +66087,10 @@
 					}
 				},
 				"2,-2": {
-					"nodes": 11184,
+					"nodes": 11179,
 					"unions": 7,
-					"springs": 17919,
-					"inequalities": 5789,
+					"springs": 17909,
+					"inequalities": 5825,
 					"sweeps": 21000,
 					"rounds": 6,
 					"weight": 163840,
@@ -65951,11 +66099,11 @@
 						"u0",
 						"u6"
 					],
-					"moved": 5271,
+					"moved": 5279,
 					"capped": [
 						{
 							"room": "3250",
-							"wanted": 9.204,
+							"wanted": 9.203,
 							"got": 9.2
 						},
 						{
@@ -66029,10 +66177,10 @@
 							"got": 9.2
 						}
 					],
-					"step_limit_inequalities": 4270,
+					"step_limit_inequalities": 4292,
 					"near_ties": {
 						"band": 0.0029296875,
-						"steps": 2270,
+						"steps": 2279,
 						"first": [
 							[
 								"-461642944",
@@ -66304,8 +66452,8 @@
 						"largest_move": 7.334
 					},
 					"dips_filled": 0,
-					"summits_kept": 32,
-					"short_after_the_solve": 51,
+					"summits_kept": 31,
+					"short_after_the_solve": 54,
 					"shortest": [
 						[
 							"15666",
@@ -66326,6 +66474,11 @@
 							"22360",
 							"22339",
 							6
+						],
+						[
+							"21858",
+							"21857",
+							5.25
 						],
 						[
 							"12354",
@@ -66361,11 +66514,6 @@
 							"4332",
 							"17750",
 							4.25
-						],
-						[
-							"16426",
-							"16444",
-							3.6
 						]
 					],
 					"sea_cliffs": [
@@ -66377,20 +66525,20 @@
 						]
 					],
 					"held": 1389,
-					"moved_over_0.05": 5271,
-					"median_move": 0.089,
-					"p90_move": 1.324,
+					"moved_over_0.05": 5278,
+					"median_move": 0.09,
+					"p90_move": 1.322,
 					"max_move": 14.442,
 					"steps_over_their_limit": {
-						"before": 784,
-						"after": 1081
+						"before": 782,
+						"after": 1079
 					}
 				},
 				"2,-1": {
-					"nodes": 10563,
+					"nodes": 10557,
 					"unions": 10,
-					"springs": 16450,
-					"inequalities": 5196,
+					"springs": 16439,
+					"inequalities": 5224,
 					"sweeps": 21000,
 					"rounds": 6,
 					"weight": 163840,
@@ -66400,11 +66548,11 @@
 						"u2",
 						"u9"
 					],
-					"moved": 4892,
+					"moved": 4896,
 					"capped": [
 						{
 							"room": "3250",
-							"wanted": 9.204,
+							"wanted": 9.203,
 							"got": 9.2
 						},
 						{
@@ -66488,10 +66636,10 @@
 							"got": 9.2
 						}
 					],
-					"step_limit_inequalities": 3558,
+					"step_limit_inequalities": 3576,
 					"near_ties": {
 						"band": 0.0029296875,
-						"steps": 1963,
+						"steps": 1972,
 						"first": [
 							[
 								"-461642944",
@@ -66764,7 +66912,7 @@
 					},
 					"dips_filled": 0,
 					"summits_kept": 31,
-					"short_after_the_solve": 44,
+					"short_after_the_solve": 47,
 					"shortest": [
 						[
 							"15666",
@@ -66780,6 +66928,11 @@
 							"21858",
 							"21857",
 							6.25
+						],
+						[
+							"21858",
+							"21857",
+							5.25
 						],
 						[
 							"12354",
@@ -66817,14 +66970,9 @@
 							4.25
 						],
 						[
-							"16426",
-							"16444",
+							"21474",
+							"21473",
 							3.6
-						],
-						[
-							"12354",
-							"12353",
-							3.33
 						]
 					],
 					"sea_cliffs": [
@@ -66836,20 +66984,20 @@
 						]
 					],
 					"held": 1343,
-					"moved_over_0.05": 4894,
-					"median_move": 0.08,
-					"p90_move": 1.161,
+					"moved_over_0.05": 4897,
+					"median_move": 0.081,
+					"p90_move": 1.162,
 					"max_move": 15.77,
 					"steps_over_their_limit": {
-						"before": 851,
-						"after": 1115
+						"before": 849,
+						"after": 1113
 					}
 				},
 				"3,-2": {
 					"nodes": 10096,
 					"unions": 2,
-					"springs": 16109,
-					"inequalities": 5513,
+					"springs": 16108,
+					"inequalities": 5543,
 					"sweeps": 21000,
 					"rounds": 6,
 					"weight": 163840,
@@ -66857,7 +67005,7 @@
 					"conflicts": [
 						"u0"
 					],
-					"moved": 5185,
+					"moved": 5196,
 					"capped": [
 						{
 							"room": "7014",
@@ -66935,10 +67083,10 @@
 							"got": 9.2
 						}
 					],
-					"step_limit_inequalities": 4058,
+					"step_limit_inequalities": 4080,
 					"near_ties": {
 						"band": 0.0029296875,
-						"steps": 2004,
+						"steps": 2014,
 						"first": [
 							[
 								"-461642944",
@@ -67210,8 +67358,8 @@
 						"largest_move": 3.332
 					},
 					"dips_filled": 0,
-					"summits_kept": 21,
-					"short_after_the_solve": 42,
+					"summits_kept": 20,
+					"short_after_the_solve": 44,
 					"shortest": [
 						[
 							"15666",
@@ -67234,6 +67382,11 @@
 							6
 						],
 						[
+							"21858",
+							"21857",
+							5.25
+						],
+						[
 							"21474",
 							"21473",
 							4.6
@@ -67254,6 +67407,11 @@
 							4.6
 						],
 						[
+							"21474",
+							"21473",
+							3.6
+						],
+						[
 							"16426",
 							"16444",
 							3.6
@@ -67262,16 +67420,6 @@
 							"6600",
 							"6606",
 							3.1
-						],
-						[
-							"16476",
-							"16477",
-							2.75
-						],
-						[
-							"6786",
-							"18161",
-							2.51
 						]
 					],
 					"sea_cliffs": [
@@ -67283,9 +67431,9 @@
 						]
 					],
 					"held": 1048,
-					"moved_over_0.05": 5184,
+					"moved_over_0.05": 5195,
 					"median_move": 0.104,
-					"p90_move": 1.511,
+					"p90_move": 1.506,
 					"max_move": 11.191,
 					"steps_over_their_limit": {
 						"before": 841,
@@ -67293,10 +67441,10 @@
 					}
 				},
 				"3,-1": {
-					"nodes": 10446,
+					"nodes": 10445,
 					"unions": 2,
-					"springs": 16447,
-					"inequalities": 5250,
+					"springs": 16445,
+					"inequalities": 5272,
 					"sweeps": 21000,
 					"rounds": 6,
 					"weight": 163840,
@@ -67304,7 +67452,7 @@
 					"conflicts": [
 						"u0"
 					],
-					"moved": 5107,
+					"moved": 5114,
 					"capped": [
 						{
 							"room": "7014",
@@ -67387,10 +67535,10 @@
 							"got": 9.2
 						}
 					],
-					"step_limit_inequalities": 3606,
+					"step_limit_inequalities": 3624,
 					"near_ties": {
 						"band": 0.0029296875,
-						"steps": 1798,
+						"steps": 1808,
 						"first": [
 							[
 								"-461642944",
@@ -67663,7 +67811,7 @@
 					},
 					"dips_filled": 0,
 					"summits_kept": 19,
-					"short_after_the_solve": 36,
+					"short_after_the_solve": 38,
 					"shortest": [
 						[
 							"15666",
@@ -67679,6 +67827,11 @@
 							"21858",
 							"21857",
 							6.25
+						],
+						[
+							"21858",
+							"21857",
+							5.25
 						],
 						[
 							"21474",
@@ -67701,6 +67854,11 @@
 							4.6
 						],
 						[
+							"21474",
+							"21473",
+							3.6
+						],
+						[
 							"16426",
 							"16444",
 							3.6
@@ -67714,16 +67872,6 @@
 							"16476",
 							"16477",
 							2.75
-						],
-						[
-							"6786",
-							"18161",
-							2.5
-						],
-						[
-							"15609",
-							"15610",
-							2.24
 						]
 					],
 					"sea_cliffs": [
@@ -67735,9 +67883,9 @@
 						]
 					],
 					"held": 1100,
-					"moved_over_0.05": 5111,
+					"moved_over_0.05": 5118,
 					"median_move": 0.097,
-					"p90_move": 1.368,
+					"p90_move": 1.369,
 					"max_move": 15.77,
 					"steps_over_their_limit": {
 						"before": 1028,
@@ -67748,13 +67896,13 @@
 					"nodes": 3744,
 					"unions": 0,
 					"springs": 5578,
-					"inequalities": 1839,
-					"sweeps": 5430,
+					"inequalities": 1844,
+					"sweeps": 6158,
 					"rounds": 6,
 					"weight": 163840,
 					"kernel": "c",
 					"conflicts": [],
-					"moved": 2045,
+					"moved": 2046,
 					"capped": [
 						{
 							"room": "98334",
@@ -67767,7 +67915,7 @@
 							"got": 9.2
 						}
 					],
-					"step_limit_inequalities": 1196,
+					"step_limit_inequalities": 1200,
 					"near_ties": {
 						"band": 0.0029296875,
 						"steps": 404,
@@ -68091,13 +68239,13 @@
 					"nodes": 4993,
 					"unions": 0,
 					"springs": 7610,
-					"inequalities": 2314,
-					"sweeps": 5430,
+					"inequalities": 2317,
+					"sweeps": 6346,
 					"rounds": 6,
 					"weight": 163840,
 					"kernel": "c",
 					"conflicts": [],
-					"moved": 2502,
+					"moved": 2499,
 					"capped": [
 						{
 							"room": "8563",
@@ -68111,11 +68259,11 @@
 						},
 						{
 							"room": "111423",
-							"wanted": 9.201,
+							"wanted": 9.203,
 							"got": 9.2
 						}
 					],
-					"step_limit_inequalities": 1494,
+					"step_limit_inequalities": 1496,
 					"near_ties": {
 						"band": 0.0029296875,
 						"steps": 533,
@@ -68431,9 +68579,9 @@
 					],
 					"sea_cliffs": [],
 					"held": 360,
-					"moved_over_0.05": 2503,
+					"moved_over_0.05": 2500,
 					"median_move": 0.096,
-					"p90_move": 1.418,
+					"p90_move": 1.419,
 					"max_move": 10.2,
 					"steps_over_their_limit": {
 						"before": 305,
@@ -68469,7 +68617,7 @@
 				},
 				{
 					"room": "3250",
-					"wanted": 9.204,
+					"wanted": 9.203,
 					"got": 9.2
 				},
 				{
@@ -68574,7 +68722,7 @@
 				},
 				{
 					"room": "111423",
-					"wanted": 9.201,
+					"wanted": 9.203,
 					"got": 9.2
 				}
 			],
@@ -68582,13 +68730,13 @@
 				"links": 745,
 				"enforced": 641,
 				"stacked_links": 96,
-				"unmet": 39,
+				"unmet": 34,
 				"unmet_by_why": {
 					"cycle": 2,
 					"flat_group": 6,
-					"held": 6,
+					"held": 5,
 					"rounds": 14,
-					"water": 11
+					"water": 7
 				},
 				"storeys": 89,
 				"storeys_dropped": 11,
@@ -70334,6 +70482,24 @@
 						3.6
 					],
 					[
+						"fall",
+						"11251",
+						"11252",
+						3.6
+					],
+					[
+						"fall",
+						"21474",
+						"21473",
+						3.6
+					],
+					[
+						"fall",
+						"21858",
+						"21857",
+						3.6
+					],
+					[
 						"flow",
 						"100983",
 						"15669",
@@ -71613,6 +71779,12 @@
 					],
 					[
 						"flow",
+						"116451",
+						"11857",
+						0
+					],
+					[
+						"flow",
 						"116471",
 						"11380",
 						0
@@ -71991,6 +72163,12 @@
 					],
 					[
 						"flow",
+						"11856",
+						"116451",
+						0
+					],
+					[
+						"flow",
 						"11857",
 						"11858",
 						0
@@ -71999,6 +72177,12 @@
 						"flow",
 						"11858",
 						"11861",
+						0
+					],
+					[
+						"flow",
+						"11861",
+						"11862",
 						0
 					],
 					[
@@ -72603,6 +72787,12 @@
 					],
 					[
 						"flow",
+						"12835",
+						"12806",
+						0
+					],
+					[
+						"flow",
 						"12860",
 						"12753",
 						0
@@ -72887,6 +73077,12 @@
 						"flow",
 						"15617",
 						"15701",
+						0
+					],
+					[
+						"flow",
+						"15657",
+						"15658",
 						0
 					],
 					[
@@ -73419,6 +73615,18 @@
 					],
 					[
 						"flow",
+						"18641",
+						"18654",
+						0
+					],
+					[
+						"flow",
+						"18642",
+						"18641",
+						0
+					],
+					[
+						"flow",
 						"18643",
 						"18642",
 						0
@@ -73439,6 +73647,18 @@
 						"flow",
 						"18652",
 						"18643",
+						0
+					],
+					[
+						"flow",
+						"18654",
+						"18655",
+						0
+					],
+					[
+						"flow",
+						"18655",
+						"18583",
 						0
 					],
 					[
@@ -76233,6 +76453,12 @@
 					],
 					[
 						"hand_face_line",
+						"111518",
+						"111657",
+						7
+					],
+					[
+						"hand_face_line",
 						"112028",
 						"112027",
 						6
@@ -76299,6 +76525,12 @@
 					],
 					[
 						"hand_face_line",
+						"120302",
+						"120416",
+						6
+					],
+					[
+						"hand_face_line",
 						"120306",
 						"120423",
 						6
@@ -76349,6 +76581,12 @@
 						"hand_face_line",
 						"5245",
 						"5257",
+						6
+					],
+					[
+						"hand_face_line",
+						"5278",
+						"5274",
 						6
 					],
 					[
@@ -80181,12 +80419,6 @@
 					],
 					[
 						"hill_face",
-						"17454",
-						"17334",
-						4.6
-					],
-					[
-						"hill_face",
 						"17460",
 						"3268",
 						4.6
@@ -81407,6 +81639,12 @@
 						"hill_face",
 						"7104",
 						"7106",
+						4.6
+					],
+					[
+						"hill_face",
+						"7147",
+						"7496",
 						4.6
 					],
 					[
@@ -101236,12 +101474,6 @@
 					[
 						"kept_step",
 						"3204",
-						"3275",
-						2.4
-					],
-					[
-						"kept_step",
-						"3204",
 						"3205",
 						2.4
 					],
@@ -101679,12 +101911,6 @@
 					],
 					[
 						"kept_step",
-						"3268",
-						"3274",
-						2.4
-					],
-					[
-						"kept_step",
 						"3269",
 						"3271",
 						2.4
@@ -101705,24 +101931,6 @@
 						"kept_step",
 						"3271",
 						"3272",
-						2.4
-					],
-					[
-						"kept_step",
-						"3273",
-						"3274",
-						2.4
-					],
-					[
-						"kept_step",
-						"17334",
-						"3274",
-						2.4
-					],
-					[
-						"kept_step",
-						"17334",
-						"3275",
 						2.4
 					],
 					[
@@ -101931,12 +102139,6 @@
 					],
 					[
 						"kept_step",
-						"17333",
-						"3300",
-						2.4
-					],
-					[
-						"kept_step",
 						"3300",
 						"3301",
 						2.4
@@ -101951,17 +102153,17 @@
 						"kept_step",
 						"17381",
 						"3301",
+						2.4
+					],
+					[
+						"kept_step",
+						"3276",
+						"3302",
 						2.4
 					],
 					[
 						"kept_step",
 						"3302",
-						"3303",
-						2.4
-					],
-					[
-						"kept_step",
-						"17333",
 						"3303",
 						2.4
 					],
@@ -124390,6 +124592,12 @@
 					[
 						"kept_step",
 						"7146",
+						"7490",
+						2.4
+					],
+					[
+						"kept_step",
+						"7146",
 						"7495",
 						2.4
 					],
@@ -126443,12 +126651,6 @@
 						"kept_step",
 						"7489",
 						"7490",
-						2.4
-					],
-					[
-						"kept_step",
-						"7490",
-						"7491",
 						2.4
 					],
 					[
@@ -128891,12 +129093,6 @@
 						"kept_step",
 						"7939",
 						"7971",
-						2.4
-					],
-					[
-						"kept_step",
-						"17782",
-						"7972",
 						2.4
 					],
 					[
@@ -188363,12 +188559,6 @@
 						"kept_step",
 						"17332",
 						"3196",
-						2.4
-					],
-					[
-						"kept_step",
-						"17333",
-						"17334",
 						2.4
 					],
 					[
@@ -267675,12 +267865,6 @@
 					],
 					[
 						"kept_step",
-						"-353451427",
-						"7488",
-						2.4
-					],
-					[
-						"kept_step",
 						"-143389222",
 						"111338",
 						2.4
@@ -267714,11 +267898,11 @@
 					"elevation": {
 						"moved": 3,
 						"taken": 4,
-						"waiting": 602
+						"waiting": 701
 					},
 					"face_line": {
-						"taken": 24,
-						"waiting": 16
+						"taken": 27,
+						"waiting": 23
 					},
 					"set_in": {
 						"taken": 11,
@@ -267730,12 +267914,12 @@
 				}
 			}
 		},
-		"left_out_rooms": 9332,
-		"moved_rooms": 1021,
+		"left_out_rooms": 9340,
+		"moved_rooms": 1016,
 		"spaces": 978,
-		"sized_rooms": 225,
-		"flat_clusters": 174,
-		"footprints_laid_level": 255,
+		"sized_rooms": 229,
+		"flat_clusters": 170,
+		"footprints_laid_level": 256,
 		"footprints_seated_on_the_land": {
 			"what": "footprints whose level (the rooms round, or the anchor) stood more than SEAT_LIMIT off the land the rooms shape without them: seated on that land; the level's offset from it, each",
 			"limit": 4.6,
@@ -267783,9 +267967,9 @@
 				]
 			]
 		},
-		"corridor_cells": 123,
+		"corridor_cells": 119,
 		"corridor_water_cells": 11,
-		"vacated_cells_laid": 567,
+		"vacated_cells_laid": 557,
 		"footprint_classes_cleared": {
 			"forest": 273,
 			"water": 11
@@ -267861,7 +268045,7 @@
 			}
 		],
 		"river_texels_carved": 90376,
-		"river_sides_let_down": 148010,
+		"river_sides_let_down": 148002,
 		"hand_rivers": {
 			"courses": [
 				"RV.1",
@@ -267986,7 +268170,6 @@
 				"level": 190
 			}
 		],
-		"consumed_exits": [],
 		"layer": {
 			"applied": [
 				"noc",
@@ -268018,3874 +268201,7 @@
 				"veto me:mume:7900035>mume:2780839 names no fact of an applied area"
 			],
 			"hand_ignored": [],
-			"what": "The knowledge layer (docs/terrain-facts.md) as this bake applied it, per area of data/world/pandora_areas.json. height_src: per room of a surface area, by overlay key, [height, the source that weighs most on its exits (hand, exit_desc, pandora, room_desc, or dem where no fact speaks), that source's residual].",
-			"areas": {
-				"angmar-mound": {
-					"kind": "local_space",
-					"draft": false,
-					"rooms": {
-						"mask": 9,
-						"left_out_of_the_land": 9,
-						"already_in_a_space_of_the_clients": 9,
-						"of_the_main_body": 9
-					},
-					"facts": {
-						"applied": {},
-						"not_the_lands": {
-							"storey": 0
-						},
-						"dropped": {
-							"a room of the space, which has no height on the land": 0
-						},
-						"vetoed": []
-					},
-					"cells_given_back_to_the_land": {
-						"cells": 9,
-						"box": [
-							395,
-							398,
-							-53,
-							-50
-						],
-						"laid_by_a_room_or_a_footprint": 3
-					},
-					"sign_conflicts": [],
-					"height_src": {}
-				},
-				"blizzard": {
-					"kind": "local_space",
-					"draft": false,
-					"rooms": {
-						"mask": 9,
-						"left_out_of_the_land": 9,
-						"already_in_a_space_of_the_clients": 9,
-						"of_the_main_body": 0
-					},
-					"facts": {
-						"applied": {},
-						"not_the_lands": {
-							"storey": 0
-						},
-						"dropped": {
-							"a room of the space, which has no height on the land": 0
-						},
-						"vetoed": []
-					},
-					"cells_given_back_to_the_land": {
-						"cells": 9,
-						"box": [
-							460,
-							464,
-							-39,
-							-37
-						],
-						"laid_by_a_room_or_a_footprint": 0
-					},
-					"sign_conflicts": [],
-					"height_src": {}
-				},
-				"burned-forest-4862538": {
-					"kind": "local_space",
-					"draft": false,
-					"rooms": {
-						"mask": 9,
-						"left_out_of_the_land": 9,
-						"already_in_a_space_of_the_clients": 0,
-						"of_the_main_body": 9
-					},
-					"facts": {
-						"applied": {},
-						"not_the_lands": {
-							"storey": 0
-						},
-						"dropped": {
-							"a room of the space, which has no height on the land": 0
-						},
-						"vetoed": []
-					},
-					"cells_given_back_to_the_land": {
-						"cells": 9,
-						"box": [
-							423,
-							425,
-							-61,
-							-59
-						],
-						"laid_by_a_room_or_a_footprint": 0
-					},
-					"sign_conflicts": [],
-					"height_src": {}
-				},
-				"catacombs-valley": {
-					"kind": "local_space",
-					"draft": false,
-					"rooms": {
-						"mask": 30,
-						"left_out_of_the_land": 30,
-						"already_in_a_space_of_the_clients": 30,
-						"of_the_main_body": 30
-					},
-					"facts": {
-						"applied": {},
-						"not_the_lands": {
-							"storey": 0
-						},
-						"dropped": {
-							"a room of the space, which has no height on the land": 0
-						},
-						"vetoed": []
-					},
-					"cells_given_back_to_the_land": {
-						"cells": 30,
-						"box": [
-							422,
-							429,
-							-50,
-							-40
-						],
-						"laid_by_a_room_or_a_footprint": 7
-					},
-					"sign_conflicts": [],
-					"height_src": {}
-				},
-				"glacier-caves": {
-					"kind": "local_space",
-					"draft": false,
-					"rooms": {
-						"mask": 28,
-						"left_out_of_the_land": 28,
-						"already_in_a_space_of_the_clients": 28,
-						"of_the_main_body": 28
-					},
-					"facts": {
-						"applied": {},
-						"not_the_lands": {
-							"storey": 0
-						},
-						"dropped": {
-							"a room of the space, which has no height on the land": 0
-						},
-						"vetoed": []
-					},
-					"cells_given_back_to_the_land": {
-						"cells": 28,
-						"box": [
-							446,
-							452,
-							-42,
-							-33
-						],
-						"laid_by_a_room_or_a_footprint": 0
-					},
-					"sign_conflicts": [],
-					"height_src": {}
-				},
-				"goblin-slopes": {
-					"kind": "local_space",
-					"draft": false,
-					"rooms": {
-						"mask": 22,
-						"left_out_of_the_land": 22,
-						"already_in_a_space_of_the_clients": 21,
-						"of_the_main_body": 0
-					},
-					"facts": {
-						"applied": {},
-						"not_the_lands": {
-							"storey": 0
-						},
-						"dropped": {
-							"a room of the space, which has no height on the land": 0
-						},
-						"vetoed": []
-					},
-					"cells_given_back_to_the_land": {
-						"cells": 22,
-						"box": [
-							434,
-							443,
-							-69,
-							-54
-						],
-						"laid_by_a_room_or_a_footprint": 0
-					},
-					"sign_conflicts": [],
-					"height_src": {}
-				},
-				"mine-entrance-6255226": {
-					"kind": "local_space",
-					"draft": false,
-					"rooms": {
-						"mask": 10,
-						"left_out_of_the_land": 10,
-						"already_in_a_space_of_the_clients": 10,
-						"of_the_main_body": 10
-					},
-					"facts": {
-						"applied": {},
-						"not_the_lands": {
-							"storey": 0
-						},
-						"dropped": {
-							"a room of the space, which has no height on the land": 0
-						},
-						"vetoed": []
-					},
-					"cells_given_back_to_the_land": {
-						"cells": 10,
-						"box": [
-							439,
-							443,
-							-60,
-							-57
-						],
-						"laid_by_a_room_or_a_footprint": 5
-					},
-					"sign_conflicts": [],
-					"height_src": {}
-				},
-				"misty-block": {
-					"kind": "surface",
-					"draft": false,
-					"rooms": {
-						"mask": 1248,
-						"on_the_land": 0,
-						"off_the_land": 1248
-					},
-					"facts": {
-						"applied": {},
-						"not_the_lands": {},
-						"dropped": {},
-						"vetoed": []
-					},
-					"sign_conflicts": [],
-					"kind_conflicts": [],
-					"flag_floors": 0,
-					"hand": {
-						"pins": 0,
-						"ties": 0,
-						"residual": 0
-					},
-					"residual": {},
-					"residual_at_the_seam": {
-						"facts": 0
-					},
-					"inequalities": {
-						"pairs": {},
-						"rounds": [],
-						"activated": 0,
-						"released": 0,
-						"violated_after_the_rounds": 0,
-						"broken": {}
-					},
-					"steps": {
-						"exits": 0,
-						"given_at_a_held_room": 0,
-						"pinched_rooms": 0,
-						"water_sweeps": 0,
-						"over_limit_in_the_first_solve": 0,
-						"over_limit": []
-					},
-					"water": {
-						"let_down": 0,
-						"banks_raised_over_outside_water": 0
-					},
-					"moved": {
-						"rooms": 0,
-						"median": 0,
-						"p90": 0,
-						"max": 0
-					},
-					"height_src_counts": {},
-					"range": {},
-					"climbs": {
-						"given": 0,
-						"ended_over_the_walk_limit": 0,
-						"exits": []
-					},
-					"ways_left_to_the_client": 0,
-					"consumed_exits": 0,
-					"height_src": {},
-					"land": {
-						"texels": 54267,
-						"last_change": 0.0019,
-						"cells": 15612,
-						"box": [
-							28,
-							505,
-							-151,
-							-26
-						],
-						"rows": {
-							"-26": [
-								[
-									202,
-									224
-								]
-							],
-							"-27": [
-								[
-									202,
-									233
-								]
-							],
-							"-28": [
-								[
-									202,
-									233
-								],
-								[
-									405,
-									430
-								]
-							],
-							"-29": [
-								[
-									202,
-									233
-								],
-								[
-									404,
-									433
-								]
-							],
-							"-30": [
-								[
-									202,
-									233
-								],
-								[
-									404,
-									468
-								]
-							],
-							"-31": [
-								[
-									202,
-									233
-								],
-								[
-									395,
-									474
-								]
-							],
-							"-32": [
-								[
-									202,
-									233
-								],
-								[
-									395,
-									474
-								]
-							],
-							"-33": [
-								[
-									202,
-									233
-								],
-								[
-									395,
-									474
-								]
-							],
-							"-34": [
-								[
-									28,
-									50
-								],
-								[
-									202,
-									233
-								],
-								[
-									392,
-									474
-								]
-							],
-							"-35": [
-								[
-									28,
-									50
-								],
-								[
-									202,
-									233
-								],
-								[
-									392,
-									474
-								]
-							],
-							"-36": [
-								[
-									28,
-									65
-								],
-								[
-									202,
-									233
-								],
-								[
-									392,
-									474
-								]
-							],
-							"-37": [
-								[
-									28,
-									65
-								],
-								[
-									202,
-									233
-								],
-								[
-									392,
-									474
-								]
-							],
-							"-38": [
-								[
-									28,
-									65
-								],
-								[
-									202,
-									233
-								],
-								[
-									392,
-									474
-								]
-							],
-							"-39": [
-								[
-									28,
-									65
-								],
-								[
-									202,
-									233
-								],
-								[
-									380,
-									474
-								]
-							],
-							"-40": [
-								[
-									28,
-									65
-								],
-								[
-									202,
-									233
-								],
-								[
-									379,
-									475
-								],
-								[
-									482,
-									504
-								]
-							],
-							"-41": [
-								[
-									28,
-									65
-								],
-								[
-									202,
-									233
-								],
-								[
-									379,
-									475
-								],
-								[
-									482,
-									504
-								]
-							],
-							"-42": [
-								[
-									28,
-									65
-								],
-								[
-									202,
-									233
-								],
-								[
-									379,
-									475
-								],
-								[
-									482,
-									504
-								]
-							],
-							"-43": [
-								[
-									28,
-									65
-								],
-								[
-									202,
-									233
-								],
-								[
-									379,
-									475
-								],
-								[
-									482,
-									504
-								]
-							],
-							"-44": [
-								[
-									28,
-									65
-								],
-								[
-									202,
-									233
-								],
-								[
-									379,
-									504
-								]
-							],
-							"-45": [
-								[
-									28,
-									65
-								],
-								[
-									202,
-									233
-								],
-								[
-									379,
-									505
-								]
-							],
-							"-46": [
-								[
-									28,
-									65
-								],
-								[
-									202,
-									233
-								],
-								[
-									379,
-									505
-								]
-							],
-							"-47": [
-								[
-									28,
-									65
-								],
-								[
-									202,
-									233
-								],
-								[
-									379,
-									505
-								]
-							],
-							"-48": [
-								[
-									28,
-									65
-								],
-								[
-									202,
-									233
-								],
-								[
-									379,
-									505
-								]
-							],
-							"-49": [
-								[
-									28,
-									75
-								],
-								[
-									203,
-									233
-								],
-								[
-									379,
-									505
-								]
-							],
-							"-50": [
-								[
-									28,
-									75
-								],
-								[
-									204,
-									233
-								],
-								[
-									379,
-									505
-								]
-							],
-							"-51": [
-								[
-									28,
-									75
-								],
-								[
-									376,
-									505
-								]
-							],
-							"-52": [
-								[
-									28,
-									75
-								],
-								[
-									376,
-									505
-								]
-							],
-							"-53": [
-								[
-									28,
-									75
-								],
-								[
-									178,
-									200
-								],
-								[
-									376,
-									505
-								]
-							],
-							"-54": [
-								[
-									28,
-									75
-								],
-								[
-									178,
-									201
-								],
-								[
-									376,
-									505
-								]
-							],
-							"-55": [
-								[
-									28,
-									75
-								],
-								[
-									178,
-									201
-								],
-								[
-									376,
-									505
-								]
-							],
-							"-56": [
-								[
-									28,
-									75
-								],
-								[
-									178,
-									201
-								],
-								[
-									376,
-									505
-								]
-							],
-							"-57": [
-								[
-									28,
-									75
-								],
-								[
-									178,
-									203
-								],
-								[
-									375,
-									505
-								]
-							],
-							"-58": [
-								[
-									42,
-									75
-								],
-								[
-									178,
-									203
-								],
-								[
-									375,
-									505
-								]
-							],
-							"-59": [
-								[
-									53,
-									75
-								],
-								[
-									176,
-									203
-								],
-								[
-									374,
-									505
-								]
-							],
-							"-60": [
-								[
-									53,
-									75
-								],
-								[
-									176,
-									203
-								],
-								[
-									373,
-									505
-								]
-							],
-							"-61": [
-								[
-									53,
-									75
-								],
-								[
-									144,
-									166
-								],
-								[
-									176,
-									203
-								],
-								[
-									373,
-									505
-								]
-							],
-							"-62": [
-								[
-									53,
-									75
-								],
-								[
-									144,
-									166
-								],
-								[
-									176,
-									203
-								],
-								[
-									372,
-									505
-								]
-							],
-							"-63": [
-								[
-									53,
-									87
-								],
-								[
-									144,
-									173
-								],
-								[
-									176,
-									203
-								],
-								[
-									370,
-									505
-								]
-							],
-							"-64": [
-								[
-									53,
-									87
-								],
-								[
-									144,
-									203
-								],
-								[
-									247,
-									269
-								],
-								[
-									369,
-									505
-								]
-							],
-							"-65": [
-								[
-									53,
-									87
-								],
-								[
-									144,
-									203
-								],
-								[
-									247,
-									270
-								],
-								[
-									369,
-									505
-								]
-							],
-							"-66": [
-								[
-									53,
-									87
-								],
-								[
-									144,
-									203
-								],
-								[
-									247,
-									270
-								],
-								[
-									369,
-									505
-								]
-							],
-							"-67": [
-								[
-									53,
-									87
-								],
-								[
-									144,
-									203
-								],
-								[
-									247,
-									270
-								],
-								[
-									369,
-									505
-								]
-							],
-							"-68": [
-								[
-									53,
-									87
-								],
-								[
-									144,
-									203
-								],
-								[
-									247,
-									272
-								],
-								[
-									369,
-									503
-								]
-							],
-							"-69": [
-								[
-									53,
-									87
-								],
-								[
-									144,
-									203
-								],
-								[
-									247,
-									272
-								],
-								[
-									369,
-									503
-								]
-							],
-							"-70": [
-								[
-									53,
-									87
-								],
-								[
-									144,
-									203
-								],
-								[
-									247,
-									277
-								],
-								[
-									369,
-									503
-								]
-							],
-							"-71": [
-								[
-									53,
-									87
-								],
-								[
-									144,
-									203
-								],
-								[
-									247,
-									277
-								],
-								[
-									369,
-									503
-								]
-							],
-							"-72": [
-								[
-									62,
-									87
-								],
-								[
-									144,
-									203
-								],
-								[
-									247,
-									277
-								],
-								[
-									369,
-									503
-								]
-							],
-							"-73": [
-								[
-									62,
-									87
-								],
-								[
-									144,
-									203
-								],
-								[
-									247,
-									277
-								],
-								[
-									369,
-									503
-								]
-							],
-							"-74": [
-								[
-									62,
-									87
-								],
-								[
-									144,
-									203
-								],
-								[
-									247,
-									277
-								],
-								[
-									369,
-									503
-								]
-							],
-							"-75": [
-								[
-									62,
-									87
-								],
-								[
-									144,
-									203
-								],
-								[
-									247,
-									277
-								],
-								[
-									356,
-									441
-								],
-								[
-									454,
-									502
-								]
-							],
-							"-76": [
-								[
-									62,
-									87
-								],
-								[
-									144,
-									203
-								],
-								[
-									247,
-									277
-								],
-								[
-									356,
-									440
-								],
-								[
-									458,
-									501
-								]
-							],
-							"-77": [
-								[
-									41,
-									87
-								],
-								[
-									144,
-									203
-								],
-								[
-									247,
-									277
-								],
-								[
-									356,
-									440
-								],
-								[
-									460,
-									501
-								]
-							],
-							"-78": [
-								[
-									41,
-									87
-								],
-								[
-									144,
-									203
-								],
-								[
-									247,
-									277
-								],
-								[
-									356,
-									439
-								],
-								[
-									462,
-									500
-								]
-							],
-							"-79": [
-								[
-									41,
-									87
-								],
-								[
-									144,
-									203
-								],
-								[
-									247,
-									277
-								],
-								[
-									356,
-									439
-								],
-								[
-									462,
-									500
-								]
-							],
-							"-80": [
-								[
-									41,
-									87
-								],
-								[
-									144,
-									203
-								],
-								[
-									247,
-									277
-								],
-								[
-									356,
-									423
-								],
-								[
-									462,
-									499
-								]
-							],
-							"-81": [
-								[
-									41,
-									87
-								],
-								[
-									144,
-									203
-								],
-								[
-									247,
-									277
-								],
-								[
-									356,
-									423
-								],
-								[
-									465,
-									499
-								]
-							],
-							"-82": [
-								[
-									41,
-									87
-								],
-								[
-									144,
-									202
-								],
-								[
-									247,
-									277
-								],
-								[
-									356,
-									423
-								],
-								[
-									465,
-									499
-								]
-							],
-							"-83": [
-								[
-									41,
-									87
-								],
-								[
-									144,
-									198
-								],
-								[
-									247,
-									277
-								],
-								[
-									356,
-									423
-								],
-								[
-									465,
-									498
-								]
-							],
-							"-84": [
-								[
-									41,
-									87
-								],
-								[
-									144,
-									198
-								],
-								[
-									247,
-									277
-								],
-								[
-									356,
-									423
-								],
-								[
-									465,
-									498
-								]
-							],
-							"-85": [
-								[
-									41,
-									87
-								],
-								[
-									144,
-									198
-								],
-								[
-									247,
-									277
-								],
-								[
-									356,
-									423
-								],
-								[
-									465,
-									498
-								]
-							],
-							"-86": [
-								[
-									41,
-									85
-								],
-								[
-									144,
-									198
-								],
-								[
-									247,
-									277
-								],
-								[
-									356,
-									423
-								],
-								[
-									464,
-									498
-								]
-							],
-							"-87": [
-								[
-									41,
-									71
-								],
-								[
-									153,
-									198
-								],
-								[
-									247,
-									277
-								],
-								[
-									356,
-									423
-								],
-								[
-									464,
-									497
-								]
-							],
-							"-88": [
-								[
-									41,
-									71
-								],
-								[
-									153,
-									189
-								],
-								[
-									249,
-									277
-								],
-								[
-									356,
-									423
-								],
-								[
-									463,
-									496
-								]
-							],
-							"-89": [
-								[
-									41,
-									71
-								],
-								[
-									163,
-									189
-								],
-								[
-									249,
-									277
-								],
-								[
-									356,
-									423
-								],
-								[
-									463,
-									496
-								]
-							],
-							"-90": [
-								[
-									41,
-									71
-								],
-								[
-									163,
-									189
-								],
-								[
-									249,
-									277
-								],
-								[
-									356,
-									423
-								],
-								[
-									463,
-									495
-								]
-							],
-							"-91": [
-								[
-									41,
-									71
-								],
-								[
-									163,
-									189
-								],
-								[
-									250,
-									277
-								],
-								[
-									356,
-									423
-								],
-								[
-									463,
-									494
-								]
-							],
-							"-92": [
-								[
-									41,
-									71
-								],
-								[
-									163,
-									189
-								],
-								[
-									250,
-									277
-								],
-								[
-									356,
-									423
-								],
-								[
-									463,
-									493
-								]
-							],
-							"-93": [
-								[
-									41,
-									71
-								],
-								[
-									163,
-									189
-								],
-								[
-									250,
-									277
-								],
-								[
-									356,
-									381
-								],
-								[
-									388,
-									421
-								],
-								[
-									463,
-									493
-								]
-							],
-							"-94": [
-								[
-									41,
-									71
-								],
-								[
-									163,
-									189
-								],
-								[
-									252,
-									277
-								],
-								[
-									356,
-									381
-								],
-								[
-									463,
-									492
-								]
-							],
-							"-95": [
-								[
-									41,
-									71
-								],
-								[
-									163,
-									189
-								],
-								[
-									252,
-									277
-								],
-								[
-									356,
-									381
-								],
-								[
-									463,
-									492
-								]
-							],
-							"-96": [
-								[
-									41,
-									71
-								],
-								[
-									163,
-									187
-								],
-								[
-									252,
-									277
-								],
-								[
-									356,
-									381
-								],
-								[
-									463,
-									492
-								]
-							],
-							"-97": [
-								[
-									41,
-									71
-								],
-								[
-									252,
-									277
-								],
-								[
-									356,
-									381
-								],
-								[
-									463,
-									491
-								]
-							],
-							"-98": [
-								[
-									41,
-									71
-								],
-								[
-									358,
-									381
-								],
-								[
-									463,
-									491
-								]
-							],
-							"-99": [
-								[
-									41,
-									71
-								],
-								[
-									358,
-									381
-								],
-								[
-									463,
-									490
-								]
-							],
-							"-100": [
-								[
-									46,
-									71
-								],
-								[
-									463,
-									489
-								]
-							],
-							"-101": [
-								[
-									46,
-									71
-								],
-								[
-									463,
-									489
-								]
-							],
-							"-102": [
-								[
-									46,
-									71
-								],
-								[
-									463,
-									488
-								]
-							],
-							"-103": [
-								[
-									463,
-									486
-								]
-							],
-							"-104": [
-								[
-									462,
-									486
-								]
-							],
-							"-105": [
-								[
-									458,
-									486
-								]
-							],
-							"-106": [
-								[
-									458,
-									486
-								]
-							],
-							"-107": [
-								[
-									458,
-									486
-								]
-							],
-							"-108": [
-								[
-									458,
-									486
-								]
-							],
-							"-109": [
-								[
-									458,
-									486
-								]
-							],
-							"-110": [
-								[
-									458,
-									486
-								]
-							],
-							"-111": [
-								[
-									458,
-									486
-								]
-							],
-							"-112": [
-								[
-									457,
-									486
-								]
-							],
-							"-113": [
-								[
-									456,
-									486
-								]
-							],
-							"-114": [
-								[
-									454,
-									486
-								]
-							],
-							"-115": [
-								[
-									453,
-									486
-								]
-							],
-							"-116": [
-								[
-									453,
-									486
-								]
-							],
-							"-117": [
-								[
-									452,
-									486
-								]
-							],
-							"-118": [
-								[
-									452,
-									486
-								]
-							],
-							"-119": [
-								[
-									452,
-									486
-								]
-							],
-							"-120": [
-								[
-									452,
-									486
-								]
-							],
-							"-121": [
-								[
-									452,
-									486
-								]
-							],
-							"-122": [
-								[
-									452,
-									486
-								]
-							],
-							"-123": [
-								[
-									452,
-									485
-								]
-							],
-							"-124": [
-								[
-									452,
-									484
-								]
-							],
-							"-125": [
-								[
-									452,
-									484
-								]
-							],
-							"-126": [
-								[
-									452,
-									484
-								]
-							],
-							"-127": [
-								[
-									452,
-									484
-								]
-							],
-							"-128": [
-								[
-									452,
-									483
-								]
-							],
-							"-129": [
-								[
-									452,
-									483
-								]
-							],
-							"-130": [
-								[
-									452,
-									483
-								]
-							],
-							"-131": [
-								[
-									452,
-									482
-								]
-							],
-							"-132": [
-								[
-									452,
-									481
-								]
-							],
-							"-133": [
-								[
-									452,
-									481
-								]
-							],
-							"-134": [
-								[
-									452,
-									480
-								]
-							],
-							"-135": [
-								[
-									452,
-									479
-								]
-							],
-							"-136": [
-								[
-									452,
-									478
-								]
-							],
-							"-137": [
-								[
-									452,
-									476
-								]
-							],
-							"-138": [
-								[
-									452,
-									476
-								]
-							],
-							"-139": [
-								[
-									452,
-									476
-								]
-							],
-							"-140": [
-								[
-									452,
-									476
-								]
-							],
-							"-141": [
-								[
-									452,
-									476
-								]
-							],
-							"-142": [
-								[
-									452,
-									476
-								]
-							],
-							"-143": [
-								[
-									452,
-									476
-								]
-							],
-							"-144": [
-								[
-									452,
-									476
-								]
-							],
-							"-145": [
-								[
-									453,
-									476
-								]
-							],
-							"-146": [
-								[
-									453,
-									476
-								]
-							],
-							"-147": [
-								[
-									453,
-									476
-								]
-							],
-							"-148": [
-								[
-									453,
-									476
-								]
-							],
-							"-149": [
-								[
-									453,
-									476
-								]
-							],
-							"-150": [
-								[
-									453,
-									476
-								]
-							],
-							"-151": [
-								[
-									453,
-									475
-								]
-							]
-						},
-						"scarps": {
-							"least": 16,
-							"power": 4,
-							"texels": 372,
-							"cells_left_to_the_membrane": 4,
-							"cells": 95,
-							"tallest": 60.3
-						},
-						"summits": {
-							"texels": 54267,
-							"free": 27246,
-							"sweeps_last_change": 0.0019,
-							"clamped_to_a_rooms_face": 520,
-							"clamped_share": 0.0191,
-							"between_two_rooms_a_climb_apart": 39,
-							"slope_per_cell_two_cells_from_rooms": {
-								"p50": 1.3,
-								"p90": 30.4,
-								"flatter_than_2": 0.557
-							},
-							"slope_per_cell_in_the_mountains": {
-								"two_cells_from_rooms": {
-									"texels": 3837,
-									"p50": 23.2,
-									"p90": 45.2,
-									"p99": 66.2,
-									"flatter_than_2": 0.018
-								},
-								"beside_rooms": {
-									"texels": 1111,
-									"p50": 11.6,
-									"p90": 27.2,
-									"p99": 47.3,
-									"flatter_than_2": 0.032
-								}
-							},
-							"tops_over_16_above_the_ring_a_cell_out": 0,
-							"steepest_top": 14,
-							"fins": {
-								"gain": 3.5,
-								"texels": 7636,
-								"largest_up": 20.9,
-								"largest_down": -19.8,
-								"needles_cut": 5
-							},
-							"cues": {
-								"asked": 110,
-								"sited": 30,
-								"merged": 18,
-								"said_by_the_rooms": 15,
-								"crag_only": 17,
-								"outside_the_land": 4,
-								"nothing_to_add": 0,
-								"hollows": 26,
-								"ridges": 11,
-								"ridges_dropped": 0
-							},
-							"high_cues_towering": {
-								"asked": 66,
-								"ratio_at_least_0.5": 37,
-								"ratio_0.25_to_0.5": 20,
-								"under_0.25": 9,
-								"median": 0.52
-							},
-							"summits": [
-								{
-									"at": [
-										394,
-										-61
-									],
-									"height": 38.5,
-									"lift": 14.2
-								},
-								{
-									"at": [
-										399,
-										-49
-									],
-									"height": 45.4,
-									"lift": 16.5
-								},
-								{
-									"at": [
-										405,
-										-64
-									],
-									"height": 48.2,
-									"lift": 26.1
-								},
-								{
-									"at": [
-										409,
-										-50
-									],
-									"height": 73.9,
-									"lift": 0
-								},
-								{
-									"at": [
-										408,
-										-39
-									],
-									"height": 100.3,
-									"lift": 3.5
-								},
-								{
-									"at": [
-										415,
-										-68
-									],
-									"height": 72.1,
-									"lift": 9.2
-								},
-								{
-									"at": [
-										415,
-										-73
-									],
-									"height": 64.8,
-									"lift": 4.5
-								},
-								{
-									"at": [
-										413,
-										-50
-									],
-									"height": 115.2,
-									"lift": 30.6
-								},
-								{
-									"at": [
-										417,
-										-51
-									],
-									"height": 117.1,
-									"lift": 52
-								},
-								{
-									"at": [
-										420,
-										-36
-									],
-									"height": 138.2,
-									"lift": 26
-								},
-								{
-									"at": [
-										419,
-										-68
-									],
-									"height": 151.3,
-									"lift": 28.3
-								},
-								{
-									"at": [
-										424,
-										-60
-									],
-									"height": 153.3,
-									"lift": 46
-								},
-								{
-									"at": [
-										426,
-										-71
-									],
-									"height": 175.9,
-									"lift": 10.4
-								},
-								{
-									"at": [
-										429,
-										-43
-									],
-									"height": 168.3,
-									"lift": 24
-								},
-								{
-									"at": [
-										428,
-										-46
-									],
-									"height": 163.4,
-									"lift": 35.3
-								},
-								{
-									"at": [
-										435,
-										-64
-									],
-									"height": 173.9,
-									"lift": 44.6
-								},
-								{
-									"at": [
-										434,
-										-56
-									],
-									"height": 161.8,
-									"lift": 26.5
-								},
-								{
-									"at": [
-										439,
-										-36
-									],
-									"height": 159.6,
-									"lift": 34.3
-								},
-								{
-									"at": [
-										441,
-										-56
-									],
-									"height": 167.6,
-									"lift": 59.6
-								},
-								{
-									"at": [
-										438,
-										-64
-									],
-									"height": 174.6,
-									"lift": 30.8
-								},
-								{
-									"at": [
-										443,
-										-38
-									],
-									"height": 180.7,
-									"lift": 33
-								},
-								{
-									"at": [
-										442,
-										-64
-									],
-									"height": 175.2,
-									"lift": 21.2
-								},
-								{
-									"at": [
-										450,
-										-60
-									],
-									"height": 172.4,
-									"lift": 23.1
-								},
-								{
-									"at": [
-										453,
-										-63
-									],
-									"height": 140.8,
-									"lift": 37.2
-								},
-								{
-									"at": [
-										455,
-										-38
-									],
-									"height": 109.4,
-									"lift": 20.8
-								},
-								{
-									"at": [
-										461,
-										-65
-									],
-									"height": 72.3,
-									"lift": 13.9
-								},
-								{
-									"at": [
-										459,
-										-38
-									],
-									"height": 94.7,
-									"lift": 0
-								},
-								{
-									"at": [
-										464,
-										-48
-									],
-									"height": 78.3,
-									"lift": 25
-								},
-								{
-									"at": [
-										467,
-										-52
-									],
-									"height": 53.9,
-									"lift": 23.1
-								},
-								{
-									"at": [
-										469,
-										-69
-									],
-									"height": 39.5,
-									"lift": 24.8
-								}
-							]
-						}
-					}
-				},
-				"moria": {
-					"kind": "local_space",
-					"draft": false,
-					"rooms": {
-						"mask": 1371,
-						"left_out_of_the_land": 1371,
-						"already_in_a_space_of_the_clients": 1366,
-						"of_the_main_body": 0
-					},
-					"facts": {
-						"applied": {},
-						"not_the_lands": {
-							"storey": 0
-						},
-						"dropped": {
-							"a room of the space, which has no height on the land": 138
-						},
-						"vetoed": []
-					},
-					"cells_given_back_to_the_land": {
-						"cells": 1371,
-						"box": [
-							84,
-							378,
-							-262,
-							-152
-						],
-						"laid_by_a_room_or_a_footprint": 0
-					},
-					"sign_conflicts": [],
-					"height_src": {}
-				},
-				"natural-cavern-2486918": {
-					"kind": "local_space",
-					"draft": false,
-					"rooms": {
-						"mask": 9,
-						"left_out_of_the_land": 9,
-						"already_in_a_space_of_the_clients": 9,
-						"of_the_main_body": 0
-					},
-					"facts": {
-						"applied": {},
-						"not_the_lands": {
-							"storey": 0
-						},
-						"dropped": {
-							"a room of the space, which has no height on the land": 1
-						},
-						"vetoed": []
-					},
-					"cells_given_back_to_the_land": {
-						"cells": 9,
-						"box": [
-							336,
-							338,
-							-194,
-							-190
-						],
-						"laid_by_a_room_or_a_footprint": 0
-					},
-					"sign_conflicts": [],
-					"height_src": {}
-				},
-				"noc": {
-					"kind": "local_space",
-					"draft": false,
-					"rooms": {
-						"mask": 279,
-						"left_out_of_the_land": 279,
-						"already_in_a_space_of_the_clients": 278,
-						"of_the_main_body": 0
-					},
-					"facts": {
-						"applied": {},
-						"not_the_lands": {
-							"storey": 1
-						},
-						"dropped": {
-							"a room of the space, which has no height on the land": 18
-						},
-						"vetoed": []
-					},
-					"cells_given_back_to_the_land": {
-						"cells": 279,
-						"box": [
-							431,
-							468,
-							-100,
-							-81
-						],
-						"laid_by_a_room_or_a_footprint": 0
-					},
-					"sign_conflicts": [],
-					"height_src": {}
-				},
-				"ooc": {
-					"kind": "local_space",
-					"draft": false,
-					"rooms": {
-						"mask": 51,
-						"left_out_of_the_land": 51,
-						"already_in_a_space_of_the_clients": 51,
-						"of_the_main_body": 51
-					},
-					"facts": {
-						"applied": {},
-						"not_the_lands": {
-							"storey": 0
-						},
-						"dropped": {
-							"a room of the space, which has no height on the land": 5
-						},
-						"vetoed": []
-					},
-					"cells_given_back_to_the_land": {
-						"cells": 51,
-						"box": [
-							374,
-							383,
-							-155,
-							-143
-						],
-						"laid_by_a_room_or_a_footprint": 35
-					},
-					"sign_conflicts": [],
-					"height_src": {}
-				},
-				"path-on-the-slope-of-the-misty-mountains-471018": {
-					"kind": "local_space",
-					"draft": false,
-					"rooms": {
-						"mask": 5,
-						"left_out_of_the_land": 5,
-						"already_in_a_space_of_the_clients": 5,
-						"of_the_main_body": 5
-					},
-					"facts": {
-						"applied": {},
-						"not_the_lands": {
-							"storey": 0
-						},
-						"dropped": {
-							"a room of the space, which has no height on the land": 3
-						},
-						"vetoed": []
-					},
-					"cells_given_back_to_the_land": {
-						"cells": 5,
-						"box": [
-							329,
-							331,
-							-217,
-							-216
-						],
-						"laid_by_a_room_or_a_footprint": 4
-					},
-					"sign_conflicts": [],
-					"height_src": {}
-				},
-				"redhorn": {
-					"kind": "surface",
-					"draft": false,
-					"rooms": {
-						"mask": 251,
-						"on_the_land": 0,
-						"off_the_land": 251
-					},
-					"facts": {
-						"applied": {},
-						"not_the_lands": {},
-						"dropped": {},
-						"vetoed": []
-					},
-					"sign_conflicts": [],
-					"kind_conflicts": [],
-					"flag_floors": 0,
-					"hand": {
-						"pins": 0,
-						"ties": 0,
-						"residual": 0
-					},
-					"residual": {},
-					"residual_at_the_seam": {
-						"facts": 0
-					},
-					"inequalities": {
-						"pairs": {},
-						"rounds": [],
-						"activated": 0,
-						"released": 0,
-						"violated_after_the_rounds": 0,
-						"broken": {}
-					},
-					"steps": {
-						"exits": 0,
-						"given_at_a_held_room": 0,
-						"pinched_rooms": 0,
-						"water_sweeps": 0,
-						"over_limit_in_the_first_solve": 0,
-						"over_limit": []
-					},
-					"water": {
-						"let_down": 0,
-						"banks_raised_over_outside_water": 0
-					},
-					"moved": {
-						"rooms": 0,
-						"median": 0,
-						"p90": 0,
-						"max": 0
-					},
-					"height_src_counts": {},
-					"range": {},
-					"climbs": {
-						"given": 0,
-						"ended_over_the_walk_limit": 0,
-						"exits": []
-					},
-					"ways_left_to_the_client": 0,
-					"consumed_exits": 0,
-					"height_src": {},
-					"drops": [
-						{
-							"room": "15164",
-							"name": "The Redhorn Pass",
-							"side": "south",
-							"level": 93,
-							"lowest": 75,
-							"texels": 15
-						},
-						{
-							"room": "116221",
-							"name": "The Redhorn Pass",
-							"side": "south",
-							"level": 108.2,
-							"lowest": 96.2,
-							"texels": 19
-						},
-						{
-							"room": "15260",
-							"name": "The Redhorn Pass",
-							"side": "south",
-							"level": 108.6,
-							"lowest": 96.6,
-							"texels": 16
-						},
-						{
-							"room": "15261",
-							"name": "The Redhorn Pass",
-							"side": "south",
-							"level": 112.3,
-							"lowest": 100.3,
-							"texels": 8
-						},
-						{
-							"room": "15261",
-							"name": "The Redhorn Pass",
-							"side": "east",
-							"level": 112.3,
-							"lowest": 112.3,
-							"texels": 0
-						},
-						{
-							"room": "15262",
-							"name": "The Redhorn Pass",
-							"side": "north",
-							"level": 116.3,
-							"lowest": 116.3,
-							"texels": 0
-						},
-						{
-							"room": "15262",
-							"name": "The Redhorn Pass",
-							"side": "east",
-							"level": 116.3,
-							"lowest": 116.3,
-							"texels": 0
-						},
-						{
-							"room": "15268",
-							"name": "The Redhorn Pass",
-							"side": "east",
-							"level": 112.7,
-							"lowest": 102.7,
-							"texels": 1
-						},
-						{
-							"room": "15269",
-							"name": "The Redhorn Pass",
-							"side": "west",
-							"level": 121.6,
-							"lowest": 121.6,
-							"texels": 0
-						},
-						{
-							"room": "15270",
-							"name": "The Redhorn Pass",
-							"side": "south",
-							"level": 121.7,
-							"lowest": 109.7,
-							"texels": 2
-						},
-						{
-							"room": "15270",
-							"name": "The Redhorn Pass",
-							"side": "west",
-							"level": 121.7,
-							"lowest": 121.7,
-							"texels": 0
-						},
-						{
-							"room": "15275",
-							"name": "The Redhorn Pass",
-							"side": "east",
-							"level": 103.7,
-							"lowest": 103.7,
-							"texels": 0
-						},
-						{
-							"room": "15161",
-							"name": "The Redhorn Pass",
-							"side": "south",
-							"level": 80.1,
-							"lowest": 70.1,
-							"texels": 16
-						},
-						{
-							"room": "15166",
-							"name": "The Redhorn Pass",
-							"side": "north",
-							"level": 100.5,
-							"lowest": 86.5,
-							"texels": 7
-						},
-						{
-							"room": "15166",
-							"name": "The Redhorn Pass",
-							"side": "south",
-							"level": 100.5,
-							"lowest": 86.5,
-							"texels": 13
-						},
-						{
-							"room": "15256",
-							"name": "The Redhorn Pass",
-							"side": "south",
-							"level": 120,
-							"lowest": 108,
-							"texels": 14
-						},
-						{
-							"room": "15259",
-							"name": "The Redhorn Pass",
-							"side": "south",
-							"level": 112.6,
-							"lowest": 98.6,
-							"texels": 12
-						}
-					],
-					"raises": [
-						{
-							"room": "15279",
-							"name": "Mountain Trail",
-							"side": "north",
-							"level": 119,
-							"highest": 126.5,
-							"texels": 4
-						},
-						{
-							"room": "15279",
-							"name": "Mountain Trail",
-							"side": "west",
-							"level": 119,
-							"highest": 119,
-							"texels": 0
-						},
-						{
-							"room": "15254",
-							"name": "The Redhorn Pass",
-							"side": "north",
-							"level": 122.1,
-							"highest": 122.1,
-							"texels": 0
-						}
-					],
-					"land": {
-						"texels": 32189,
-						"last_change": 0.0019,
-						"cells": 9735,
-						"box": [
-							206,
-							472,
-							-264,
-							-103
-						],
-						"rows": {
-							"-103": [
-								[
-									352,
-									375
-								]
-							],
-							"-104": [
-								[
-									345,
-									375
-								]
-							],
-							"-105": [
-								[
-									345,
-									375
-								]
-							],
-							"-106": [
-								[
-									345,
-									375
-								]
-							],
-							"-107": [
-								[
-									345,
-									375
-								]
-							],
-							"-108": [
-								[
-									345,
-									375
-								]
-							],
-							"-109": [
-								[
-									345,
-									375
-								]
-							],
-							"-110": [
-								[
-									345,
-									375
-								]
-							],
-							"-111": [
-								[
-									345,
-									375
-								]
-							],
-							"-112": [
-								[
-									345,
-									375
-								]
-							],
-							"-113": [
-								[
-									345,
-									375
-								]
-							],
-							"-114": [
-								[
-									345,
-									375
-								]
-							],
-							"-115": [
-								[
-									345,
-									375
-								]
-							],
-							"-116": [
-								[
-									345,
-									375
-								]
-							],
-							"-117": [
-								[
-									345,
-									375
-								]
-							],
-							"-118": [
-								[
-									345,
-									375
-								]
-							],
-							"-119": [
-								[
-									345,
-									375
-								]
-							],
-							"-120": [
-								[
-									345,
-									375
-								]
-							],
-							"-121": [
-								[
-									345,
-									375
-								]
-							],
-							"-122": [
-								[
-									345,
-									372
-								]
-							],
-							"-123": [
-								[
-									349,
-									367
-								]
-							],
-							"-131": [
-								[
-									454,
-									471
-								]
-							],
-							"-132": [
-								[
-									453,
-									472
-								]
-							],
-							"-133": [
-								[
-									453,
-									472
-								]
-							],
-							"-134": [
-								[
-									354,
-									386
-								],
-								[
-									452,
-									472
-								]
-							],
-							"-135": [
-								[
-									354,
-									392
-								],
-								[
-									451,
-									472
-								]
-							],
-							"-136": [
-								[
-									354,
-									392
-								],
-								[
-									447,
-									472
-								]
-							],
-							"-137": [
-								[
-									354,
-									401
-								],
-								[
-									447,
-									472
-								]
-							],
-							"-138": [
-								[
-									354,
-									401
-								],
-								[
-									446,
-									472
-								]
-							],
-							"-139": [
-								[
-									354,
-									401
-								],
-								[
-									436,
-									472
-								]
-							],
-							"-140": [
-								[
-									354,
-									401
-								],
-								[
-									436,
-									472
-								]
-							],
-							"-141": [
-								[
-									354,
-									401
-								],
-								[
-									436,
-									472
-								]
-							],
-							"-142": [
-								[
-									354,
-									401
-								],
-								[
-									436,
-									472
-								]
-							],
-							"-143": [
-								[
-									354,
-									401
-								],
-								[
-									436,
-									472
-								]
-							],
-							"-144": [
-								[
-									354,
-									401
-								],
-								[
-									436,
-									472
-								]
-							],
-							"-145": [
-								[
-									354,
-									401
-								],
-								[
-									436,
-									472
-								]
-							],
-							"-146": [
-								[
-									354,
-									401
-								],
-								[
-									436,
-									472
-								]
-							],
-							"-147": [
-								[
-									206,
-									234
-								],
-								[
-									354,
-									401
-								],
-								[
-									436,
-									472
-								]
-							],
-							"-148": [
-								[
-									206,
-									236
-								],
-								[
-									354,
-									402
-								],
-								[
-									408,
-									426
-								],
-								[
-									436,
-									472
-								]
-							],
-							"-149": [
-								[
-									206,
-									236
-								],
-								[
-									354,
-									404
-								],
-								[
-									408,
-									426
-								],
-								[
-									436,
-									472
-								]
-							],
-							"-150": [
-								[
-									206,
-									242
-								],
-								[
-									354,
-									406
-								],
-								[
-									408,
-									426
-								],
-								[
-									436,
-									472
-								]
-							],
-							"-151": [
-								[
-									206,
-									242
-								],
-								[
-									354,
-									406
-								],
-								[
-									408,
-									426
-								],
-								[
-									436,
-									471
-								]
-							],
-							"-152": [
-								[
-									206,
-									243
-								],
-								[
-									354,
-									406
-								],
-								[
-									408,
-									426
-								],
-								[
-									435,
-									471
-								]
-							],
-							"-153": [
-								[
-									206,
-									244
-								],
-								[
-									354,
-									426
-								],
-								[
-									430,
-									470
-								]
-							],
-							"-154": [
-								[
-									206,
-									244
-								],
-								[
-									354,
-									469
-								]
-							],
-							"-155": [
-								[
-									206,
-									245
-								],
-								[
-									354,
-									468
-								]
-							],
-							"-156": [
-								[
-									206,
-									245
-								],
-								[
-									354,
-									465
-								]
-							],
-							"-157": [
-								[
-									206,
-									246
-								],
-								[
-									354,
-									464
-								]
-							],
-							"-158": [
-								[
-									206,
-									246
-								],
-								[
-									354,
-									464
-								]
-							],
-							"-159": [
-								[
-									206,
-									248
-								],
-								[
-									354,
-									463
-								]
-							],
-							"-160": [
-								[
-									206,
-									249
-								],
-								[
-									256,
-									275
-								],
-								[
-									354,
-									462
-								]
-							],
-							"-161": [
-								[
-									206,
-									249
-								],
-								[
-									256,
-									275
-								],
-								[
-									354,
-									463
-								]
-							],
-							"-162": [
-								[
-									206,
-									249
-								],
-								[
-									255,
-									285
-								],
-								[
-									370,
-									463
-								]
-							],
-							"-163": [
-								[
-									206,
-									287
-								],
-								[
-									374,
-									464
-								]
-							],
-							"-164": [
-								[
-									206,
-									288
-								],
-								[
-									318,
-									336
-								],
-								[
-									375,
-									464
-								]
-							],
-							"-165": [
-								[
-									206,
-									291
-								],
-								[
-									315,
-									336
-								],
-								[
-									375,
-									464
-								]
-							],
-							"-166": [
-								[
-									216,
-									292
-								],
-								[
-									313,
-									336
-								],
-								[
-									384,
-									464
-								]
-							],
-							"-167": [
-								[
-									221,
-									305
-								],
-								[
-									311,
-									336
-								],
-								[
-									385,
-									465
-								]
-							],
-							"-168": [
-								[
-									221,
-									307
-								],
-								[
-									310,
-									336
-								],
-								[
-									387,
-									465
-								]
-							],
-							"-169": [
-								[
-									224,
-									336
-								],
-								[
-									387,
-									465
-								]
-							],
-							"-170": [
-								[
-									224,
-									336
-								],
-								[
-									387,
-									465
-								]
-							],
-							"-171": [
-								[
-									225,
-									336
-								],
-								[
-									387,
-									465
-								]
-							],
-							"-172": [
-								[
-									226,
-									336
-								],
-								[
-									392,
-									465
-								]
-							],
-							"-173": [
-								[
-									226,
-									336
-								],
-								[
-									400,
-									465
-								]
-							],
-							"-174": [
-								[
-									228,
-									336
-								],
-								[
-									400,
-									465
-								]
-							],
-							"-175": [
-								[
-									228,
-									336
-								],
-								[
-									400,
-									423
-								],
-								[
-									439,
-									465
-								]
-							],
-							"-176": [
-								[
-									229,
-									336
-								],
-								[
-									400,
-									423
-								],
-								[
-									440,
-									465
-								]
-							],
-							"-177": [
-								[
-									229,
-									336
-								],
-								[
-									442,
-									465
-								]
-							],
-							"-178": [
-								[
-									230,
-									336
-								],
-								[
-									442,
-									465
-								]
-							],
-							"-179": [
-								[
-									231,
-									336
-								],
-								[
-									442,
-									465
-								]
-							],
-							"-180": [
-								[
-									234,
-									336
-								],
-								[
-									443,
-									465
-								]
-							],
-							"-181": [
-								[
-									234,
-									336
-								],
-								[
-									444,
-									465
-								]
-							],
-							"-182": [
-								[
-									234,
-									336
-								],
-								[
-									445,
-									465
-								]
-							],
-							"-183": [
-								[
-									234,
-									255
-								],
-								[
-									270,
-									336
-								],
-								[
-									445,
-									465
-								]
-							],
-							"-184": [
-								[
-									234,
-									255
-								],
-								[
-									273,
-									331
-								],
-								[
-									446,
-									465
-								]
-							],
-							"-185": [
-								[
-									234,
-									255
-								],
-								[
-									274,
-									329
-								],
-								[
-									447,
-									465
-								]
-							],
-							"-186": [
-								[
-									234,
-									255
-								],
-								[
-									275,
-									328
-								]
-							],
-							"-187": [
-								[
-									234,
-									255
-								],
-								[
-									278,
-									327
-								]
-							],
-							"-188": [
-								[
-									234,
-									254
-								],
-								[
-									278,
-									317
-								],
-								[
-									374,
-									396
-								]
-							],
-							"-189": [
-								[
-									234,
-									253
-								],
-								[
-									374,
-									396
-								]
-							],
-							"-190": [
-								[
-									374,
-									396
-								]
-							],
-							"-191": [
-								[
-									374,
-									396
-								]
-							],
-							"-192": [
-								[
-									374,
-									396
-								]
-							],
-							"-193": [
-								[
-									374,
-									396
-								]
-							],
-							"-194": [
-								[
-									374,
-									396
-								]
-							],
-							"-195": [
-								[
-									374,
-									396
-								]
-							],
-							"-196": [
-								[
-									374,
-									396
-								]
-							],
-							"-197": [
-								[
-									374,
-									396
-								]
-							],
-							"-198": [
-								[
-									374,
-									396
-								]
-							],
-							"-199": [
-								[
-									374,
-									396
-								]
-							],
-							"-200": [
-								[
-									374,
-									396
-								]
-							],
-							"-201": [
-								[
-									374,
-									396
-								]
-							],
-							"-202": [
-								[
-									374,
-									396
-								]
-							],
-							"-203": [
-								[
-									374,
-									396
-								]
-							],
-							"-204": [
-								[
-									374,
-									396
-								]
-							],
-							"-205": [
-								[
-									374,
-									396
-								]
-							],
-							"-206": [
-								[
-									374,
-									396
-								]
-							],
-							"-223": [
-								[
-									333,
-									351
-								]
-							],
-							"-224": [
-								[
-									333,
-									352
-								]
-							],
-							"-225": [
-								[
-									332,
-									352
-								]
-							],
-							"-226": [
-								[
-									332,
-									352
-								]
-							],
-							"-227": [
-								[
-									331,
-									352
-								]
-							],
-							"-228": [
-								[
-									331,
-									352
-								]
-							],
-							"-229": [
-								[
-									331,
-									352
-								]
-							],
-							"-230": [
-								[
-									331,
-									365
-								]
-							],
-							"-231": [
-								[
-									330,
-									365
-								]
-							],
-							"-232": [
-								[
-									330,
-									365
-								]
-							],
-							"-233": [
-								[
-									330,
-									367
-								]
-							],
-							"-234": [
-								[
-									330,
-									367
-								]
-							],
-							"-235": [
-								[
-									330,
-									367
-								]
-							],
-							"-236": [
-								[
-									330,
-									367
-								]
-							],
-							"-237": [
-								[
-									329,
-									367
-								]
-							],
-							"-238": [
-								[
-									329,
-									367
-								]
-							],
-							"-239": [
-								[
-									329,
-									367
-								]
-							],
-							"-240": [
-								[
-									329,
-									367
-								]
-							],
-							"-241": [
-								[
-									328,
-									367
-								]
-							],
-							"-242": [
-								[
-									328,
-									367
-								]
-							],
-							"-243": [
-								[
-									328,
-									367
-								]
-							],
-							"-244": [
-								[
-									328,
-									367
-								]
-							],
-							"-245": [
-								[
-									328,
-									367
-								]
-							],
-							"-246": [
-								[
-									324,
-									367
-								]
-							],
-							"-247": [
-								[
-									324,
-									367
-								]
-							],
-							"-248": [
-								[
-									324,
-									367
-								]
-							],
-							"-249": [
-								[
-									324,
-									367
-								]
-							],
-							"-250": [
-								[
-									324,
-									367
-								]
-							],
-							"-251": [
-								[
-									324,
-									367
-								]
-							],
-							"-252": [
-								[
-									324,
-									348
-								]
-							],
-							"-253": [
-								[
-									324,
-									348
-								]
-							],
-							"-254": [
-								[
-									324,
-									347
-								]
-							],
-							"-255": [
-								[
-									324,
-									347
-								]
-							],
-							"-256": [
-								[
-									324,
-									347
-								]
-							],
-							"-257": [
-								[
-									324,
-									347
-								]
-							],
-							"-258": [
-								[
-									324,
-									347
-								]
-							],
-							"-259": [
-								[
-									324,
-									347
-								]
-							],
-							"-260": [
-								[
-									324,
-									346
-								]
-							],
-							"-261": [
-								[
-									324,
-									346
-								]
-							],
-							"-262": [
-								[
-									324,
-									342
-								]
-							],
-							"-263": [
-								[
-									324,
-									342
-								]
-							],
-							"-264": [
-								[
-									324,
-									342
-								]
-							]
-						}
-					}
-				},
-				"sloping-corridor-11747211": {
-					"kind": "local_space",
-					"draft": false,
-					"rooms": {
-						"mask": 32,
-						"left_out_of_the_land": 32,
-						"already_in_a_space_of_the_clients": 32,
-						"of_the_main_body": 32
-					},
-					"facts": {
-						"applied": {},
-						"not_the_lands": {
-							"storey": 0
-						},
-						"dropped": {
-							"a room of the space, which has no height on the land": 0
-						},
-						"vetoed": []
-					},
-					"cells_given_back_to_the_land": {
-						"cells": 32,
-						"box": [
-							444,
-							453,
-							-73,
-							-66
-						],
-						"laid_by_a_room_or_a_footprint": 0
-					},
-					"sign_conflicts": [],
-					"height_src": {}
-				},
-				"tharbad": {
-					"kind": "local_space",
-					"draft": false,
-					"rooms": {
-						"mask": 114,
-						"left_out_of_the_land": 114,
-						"already_in_a_space_of_the_clients": 114,
-						"of_the_main_body": 0
-					},
-					"facts": {
-						"applied": {},
-						"not_the_lands": {
-							"storey": 0
-						},
-						"dropped": {
-							"a room of the space, which has no height on the land": 2
-						},
-						"vetoed": []
-					},
-					"cells_given_back_to_the_land": {
-						"cells": 114,
-						"box": [
-							219,
-							236,
-							-198,
-							-182
-						],
-						"laid_by_a_room_or_a_footprint": 0
-					},
-					"sign_conflicts": [],
-					"height_src": {}
-				},
-				"the-grey-tiled-tunnel-1003782": {
-					"kind": "local_space",
-					"draft": false,
-					"rooms": {
-						"mask": 16,
-						"left_out_of_the_land": 16,
-						"already_in_a_space_of_the_clients": 16,
-						"of_the_main_body": 0
-					},
-					"facts": {
-						"applied": {},
-						"not_the_lands": {
-							"storey": 0
-						},
-						"dropped": {
-							"a room of the space, which has no height on the land": 3
-						},
-						"vetoed": []
-					},
-					"cells_given_back_to_the_land": {
-						"cells": 16,
-						"box": [
-							335,
-							339,
-							-221,
-							-216
-						],
-						"laid_by_a_room_or_a_footprint": 0
-					},
-					"sign_conflicts": [],
-					"height_src": {}
-				},
-				"warrens": {
-					"kind": "local_space",
-					"draft": false,
-					"rooms": {
-						"mask": 158,
-						"left_out_of_the_land": 158,
-						"already_in_a_space_of_the_clients": 158,
-						"of_the_main_body": 0
-					},
-					"facts": {
-						"applied": {},
-						"not_the_lands": {
-							"storey": 0
-						},
-						"dropped": {
-							"a room of the space, which has no height on the land": 9
-						},
-						"vetoed": []
-					},
-					"cells_given_back_to_the_land": {
-						"cells": 158,
-						"box": [
-							345,
-							364,
-							-52,
-							-27
-						],
-						"laid_by_a_room_or_a_footprint": 0
-					},
-					"sign_conflicts": [],
-					"height_src": {}
-				}
-			}
+			"what": "The knowledge layer as this bake applied it: the facts, areas and hand lines it took."
 		},
 		"named": {
 			"The Crown of Weathertop": 15.8,
@@ -272341,7 +268657,7 @@
 		"file": "land_cells.bin",
 		"width": 1322,
 		"height": 622,
-		"sha256": "a602fd9fc189c10380f1ea38eca19cfd21b24e299013173a525f2b3d81e1136a",
-		"bytes": 10439
+		"sha256": "85a2b591d37e24cf301b0e5c6a0a2644a6d937359ff6b82ae6fcf3a56d158c68",
+		"bytes": 10449
 	}
 }

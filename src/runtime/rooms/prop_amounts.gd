@@ -2,6 +2,7 @@ class_name PropAmounts
 extends RefCounted
 
 const DIAL_END: String = "dial_end"
+const KEEPS_WAYS: String = "keeps_ways"
 const HASH_STEPS: float = 16777215.0
 const HASH_INDEX_BITS: int = 24
 const HASH_INDEX_MASK: int = (1 << HASH_INDEX_BITS) - 1
@@ -20,6 +21,12 @@ static func strews(spec: Dictionary) -> bool:
 static func spare(item: Dictionary) -> bool:
 	return item.has("amount_copy") and not bool(item.get("counted", false))
 
+static func arranged(spec: Dictionary) -> bool:
+	return spec.has("arranged") and (spec["arranged"] is Dictionary or bool(spec["arranged"]))
+
+static func further(item: Dictionary) -> bool:
+	return item.has("amount_copy") and bool(item.get("counted", false)) and arranged(PropNames.kind_row(PropNames.kind_of(str(item["prop"]))))
+
 static func expand(items: Array[Dictionary], key: String, cells: float) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for item: Dictionary in items:
@@ -27,15 +34,17 @@ static func expand(items: Array[Dictionary], key: String, cells: float) -> Array
 		if item["origin"] == "seeded" or item.has("at"):
 			continue
 		var spec: Dictionary = PropNames.kind_row(PropNames.kind_of(str(item["prop"])))
-		if spec.has("arranged") and (spec["arranged"] is Dictionary or bool(spec["arranged"])):
-			continue
 		var how: Dictionary = of(item)
+		if how["class"] != PiecePlacer.COUNTED and arranged(spec):
+			continue
 		var strewn: bool = how["class"] == PiecePlacer.LITTERED and strews(spec)
 		if how["class"] == PiecePlacer.LITTERED and not strewn:
 			how = PiecePlacer.amount(PiecePlacer.MANY)
 		if item.has("stand"):
 			how = PiecePlacer.amount(PiecePlacer.FEW)
 		var pieces: int = int(item["stand"]) if item.has("stand") else PiecePlacer.pieces(how, int(spec.get("scatter_max", 1)), cells, seed_of(key, item))
+		if how["class"] == PiecePlacer.COUNTED and arranged(spec):
+			pieces = mini(pieces, PropArrangement.MOST)
 		var ends: PackedFloat32Array = PiecePlacer.thinning(how, pieces)
 		var voiced: bool = pieces > 1 and TreeWords.is_one(item)
 		for copy: int in range(1, pieces):
@@ -104,17 +113,33 @@ static func room_for(room: MapRoomView, sides: Array[Dictionary], spec: Dictiona
 	var slot: Dictionary = PropSlots.find_slot(room, sides, spec, firm, rng, side, toward)
 	var cave_floor: bool = CaveRoomField.of(room) != null and strews(spec)
 	if slot.is_empty() and (item.has("counted") or bool(of(item)["stated"]) or cave_floor) and str(spec.get("place", "edge")) != "water":
-		slot = strewn_slot(room, spec, firm, item, key, memo)
-		while PropSlots.hangs(spec) and not slot.is_empty():
-			var walled: Dictionary = on_nearest_wall(room, slot)
-			if not walled.is_empty() and MapProps.walled_slot(room, walled) \
-					and PropSlots.clear_of_opening(room, sides, walled, float(spec.get("footprint", 0.5))) \
-					and PropSlots.usable(room, walled, spec, firm):
-				return walled
-			slot = strewn_slot(room, spec, firm, item, key, memo)
+		if PropSlots.hangs(spec) and not bool(spec.get("holds", false)):
+			slot = strewn_to_wall(room, sides, spec, firm, item, key, memo, CaveRoomField.WALL_KEEP, float(spec.get("footprint", 0.5)))
+		else:
+			slot = strewn_on_holds(room, sides, spec, firm, item, key, memo)
 	return slot
 
-static func on_nearest_wall(room: MapRoomView, slot: Dictionary) -> Dictionary:
+static func strewn_on_holds(room: MapRoomView, sides: Array[Dictionary], spec: Dictionary, taken: Array[Vector3], item: Dictionary,
+		key: String, memo: Dictionary, ceiling: Array = []) -> Dictionary:
+	if not bool(spec.get("holds", false)):
+		return strewn_slot(room, spec, taken, item, key, memo)
+	var walled: Dictionary = strewn_to_wall(room, sides, spec, taken, item, key, memo, float(spec.get("footprint", 0.5)) + 0.05, MapProps.HELD_ENDS)
+	if not walled.is_empty() and not ceiling.is_empty() and PropSlots.held_top(room, ceiling[0], ceiling[1], walled) - PropSlots.HEAD_HEIGHT >= PropSlots.HUNG_LEAST:
+		walled["hang_clear"] = PropSlots.HEAD_HEIGHT
+	return walled
+
+static func strewn_to_wall(room: MapRoomView, sides: Array[Dictionary], spec: Dictionary, taken: Array[Vector3], item: Dictionary,
+		key: String, memo: Dictionary, keep: float, clearance: float) -> Dictionary:
+	var slot: Dictionary = strewn_slot(room, spec, taken, item, key, memo)
+	while not slot.is_empty():
+		var walled: Dictionary = on_nearest_wall(room, slot, keep)
+		if not walled.is_empty() and MapProps.walled_slot(room, walled) and PropSlots.clear_of_opening(room, sides, walled, clearance) \
+				and PropSlots.usable(room, walled, spec, taken):
+			return walled
+		slot = strewn_slot(room, spec, taken, item, key, memo)
+	return slot
+
+static func on_nearest_wall(room: MapRoomView, slot: Dictionary, keep: float = CaveRoomField.WALL_KEEP) -> Dictionary:
 	var at: Vector3 = slot["position"]
 	var side: int = 0
 	for i: int in range(room.normals.size()):
@@ -122,7 +147,7 @@ static func on_nearest_wall(room: MapRoomView, slot: Dictionary) -> Dictionary:
 	var normal: Vector3 = room.normals[side]
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
 	var inset: float = PropSlots.ROUGH_INSET if room.cave else PropSlots.WALL_INSET
-	return PropSlots.wall_slot(room, normal, at.dot(tangent), inset, {"side": side})
+	return PropSlots.wall_slot(room, normal, at.dot(tangent), inset, {"side": side}, keep)
 
 static func unplaced(item: Dictionary, name: String, names: Array[String], fates: Dictionary, why: String) -> void:
 	if not spare(item):

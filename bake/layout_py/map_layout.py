@@ -8,6 +8,7 @@ from bake.layout_py import godot_math as gm
 from bake.layout_py import ground_choice as choice
 from bake.layout_py import rect_index
 from bake.layout_py import rect_index as rx
+from bake.layout_py import town_hill
 from bake.layout_py.godot_values import NULL_CALLABLE, GodotObject, Vector2, Vector3i, native
 from bake.room_rules.room_facts import death_kind
 from bake.shared import exit_rule, keys, vocab
@@ -59,10 +60,18 @@ def deathtrap(layout, rid):
     return "DEATHTRAP" in layout.rooms[rid]["fields"].get("loadflag", [])
 
 
-def death_words(layout, rid):
+def _name_and_description(layout, rid):
     room = layout.rooms[rid]
     said = room.get("fields", {}).get("description", [])
-    return death_kind.death_words(str(room.get("name", "")), str(said[0]) if said else "")
+    return str(room.get("name", "")), str(said[0]) if said else ""
+
+
+def death_words(layout, rid):
+    return death_kind.death_words(*_name_and_description(layout, rid))
+
+
+def undrawn(layout, rid):
+    return deathtrap(layout, rid) and death_kind.undrawn(True, *_name_and_description(layout, rid))
 
 
 def build_incoming(layout):
@@ -515,7 +524,7 @@ def beside(layout, id, side):
             if room != id and room not in found and rect_index.stands_across(rect, other, side) \
                     and (not banded or choice.same_band(layout, id, room)) and (not banded or not rect_index.rects_overlap(rect, other)):
                 found.append(room)
-    return found
+    return town_hill.beside(layout, id, side, found)
 
 def _object(cls, *pairs):
     return GodotObject(cls, dict(pairs))
@@ -543,7 +552,7 @@ def room_lifts():
 
 def land_state():
     return _object("LandState", ("under", {}), ("sampler", NULL_CALLABLE), ("decks", {}), ("bridges", {}), ("elevation", {}),
-                   ("elevation_records", {}), ("border_ways", {}), ("ledge_rooms", {}), ("under_paths", {}), ("river_cells", {}),
+                   ("elevation_records", {}), ("border_ways", {}), ("ledge_rooms", {}), ("hand_stands", {}), ("under_paths", {}), ("river_cells", {}),
                    ("bank_words", None), ("way_words", None))
 
 
@@ -557,7 +566,7 @@ def ground_land():
 
 
 def ground_choice(land):
-    return _object("GroundChoice", ("overlay", None), ("land", land), ("_layout", native("WeakRef")), ("ring0_tiled", False),
+    return _object("GroundChoice", ("overlay", None), ("land", land), ("_layout", native("WeakRef")), ("ring0_tiled", False), ("ring0_step", 0.5),
                    ("_land_rooms", {}), ("_land_rooms_of", None), ("_surface_mutex", native("Mutex")), ("_surface_known", {}),
                    ("_surface_version", -1), ("_unbaked_told", False))
 
@@ -568,7 +577,7 @@ def room_rows_file():
 
 def space_doors():
     return _object("SpaceDoors", ("side_doors", {}), ("side_cells", {}), ("way_doors", {}), ("door_only", {}), ("portals", {}),
-                   ("portals_from", {}), ("front_ways", {}))
+                   ("portals_from", {}), ("front_ways", {}), ("way_fronts", {}))
 
 
 def new(catalogue):
@@ -584,7 +593,7 @@ def new(catalogue):
         ("ground_rows", None), ("space_grounds", {}), ("room_rows", room_rows_file()), ("storeys", {}), ("storey_rule", {}),
         ("buildings", {}), ("space_facts", {}), ("forest", {}), ("sea_levels", {}), ("edge_ways", None), ("surface_version", 0),
         ("elevation_groups", []), ("elevation_counts", {}), ("elevation_version", 0), ("settings", None), ("paths", {}),
-        ("paths_drawn", True), ("_path_rooms", {}), ("_catalogue_ref", native("WeakRef")), ("doors", space_doors()),
+        ("paths_drawn", True), ("framed_sides", {}), ("_path_rooms", {}), ("_catalogue_ref", native("WeakRef")), ("doors", space_doors()),
         ("repointed_positions", []))
 
 

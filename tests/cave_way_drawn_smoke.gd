@@ -1,0 +1,127 @@
+# tier: fast
+extends "res://tests/closed_bays_smoke.gd"
+
+const CAVE_ROCK: String = "6b5a48"
+
+class CaveSides extends RoofedSides:
+	func _init(taken: int) -> void:
+		super()
+		kit_edges = PackedByteArray([1, 1])
+		_taken = PackedByteArray([taken, 0])
+
+func cave_town(inside: String, street: String, built: Dictionary = {}, taken: int = SidePieces.TAKEN_ROCK_WALL) -> MapCatalogue:
+	var map := elven_town(inside, street)
+	var sides := CaveSides.new(taken)
+	sides.kit_meshes = facts()
+	BakedEdges.of(map).bake_pieces = sides
+	var shells := TileStore.new()
+	shells.owned["lane"] = true
+	shells.rock_of["lane"] = CAVE_ROCK
+	map.set_meta(&"cave_shells", shells)
+	if not built.is_empty():
+		BakedFixture.room_rows(map, {"home": built, "lane": {"sky": BakedRooms.OPEN}, "yard": {"sky": BakedRooms.OPEN}})
+	return map
+
+func drawn_gate(map: MapCatalogue) -> bool:
+	return names_drawn(map).any(func(named: String) -> bool: return named.contains("gate"))
+
+func drawn_wall(map: MapCatalogue) -> bool:
+	return names_drawn(map).any(func(named: String) -> bool: return named.contains("wall"))
+
+func says(map: MapCatalogue, whole: bool, said: String) -> void:
+	check_eq(drawn_gate(map), not whole, said + ": the drawn side %s" % ("has no frame or doorway piece" if whole else "has its doorway"))
+	check(drawn_wall(map), said + ": walls are drawn")
+	check_eq(halved(map), not whole, said + ": the wall %s" % ("is whole" if whole else "has its doorway"))
+	for f: String in ["a", "b"]:
+		var way := hung(map, f)
+		check_eq(way.shown == WayObject.WALLED, whole, "%s, face %s: %s" % [said, f, way.shown])
+		check(not whole or bare(way), "%s, face %s: no frame, leaf, cover or label" % [said, f])
+		check_eq(way.is_found(), not whole, "%s, face %s: the way %s found" % [said, f, "is" if not whole else "is not"])
+		way.get_parent().free()
+
+func unseen_sighted_found() -> void:
+	var map := cave_town("covered", "")
+	var policy := DiscoveryPolicy.of(map)
+	check(HouseDoor.rock_wall_on(map, "home", Grid.SIDES.find("north")), "the side between a built room and a cave room is a rock wall")
+	policy.configure(map, {}, false)
+	says(map, false, "a hidden way into a cave, Discovery off")
+	policy.configure(map, {}, true)
+	says(map, true, "a hidden way into a cave, nothing visited")
+	policy.visit("home")
+	says(map, true, "a hidden way into a cave, only the secret side's room visited")
+	policy.visit("yard")
+	says(map, true, "a hidden way into a cave, a room that tells nothing of it visited")
+	policy.visit("lane")
+	says(map, false, "a hidden way into a cave, the room that names it visited")
+	policy.configure(map, {}, true)
+	policy.learn("home", "north")
+	says(map, false, "a hidden way into a cave, found")
+
+func built_room_in_water() -> void:
+	var map := cave_town("covered", "", {"sky": BakedRooms.ROOFED, "watery": true}, SidePieces.TAKEN_SHELL)
+	DiscoveryPolicy.of(map).configure(map, {}, true)
+	check(not HouseDoor.rock_wall_on(map, "home", Grid.SIDES.find("north")), "a watery room's side beside a cave is no hewn wall")
+	check(halved(map), "its side keeps what the shell leaves")
+
+func open_sky_way() -> void:
+	var map := cave_town("covered", "", {"sky": BakedRooms.OPEN}, SidePieces.TAKEN_SHELL)
+	DiscoveryPolicy.of(map).configure(map, {}, true)
+	check(not HouseDoor.rock_wall_on(map, "home", Grid.SIDES.find("north")), "a way into a room under the open sky stays the shell's mouth")
+
+func rock_worn() -> void:
+	var own: Array = ["afab98", 0.2, "", [1.06, 1.06, 1.04]]
+	var cut: Dictionary = {"path": WallKits.path_of("cut_rock", "wall")}
+	check(not TypedRead.text(cut, "path").is_empty(), "the cut rock kit has a wall")
+	var worn: Array = SideKitDraw.cave_look(own, CAVE_ROCK, cut)
+	check_eq(worn[0], CAVE_ROCK, "a wall of a stone kit beside a cave wears the cave's rock")
+	check_eq(worn[3], [1.0, 1.0, 1.0], "and keeps no tone of its own")
+	check_eq(SideKitDraw.cave_look(own, CAVE_ROCK, {"path": WallKits.path_of("dwarven", "wall")}), own, "a kit of worked stone keeps its look")
+	check_eq(SideKitDraw.cave_look(own, "", cut), own, "a wall of no cave keeps its look")
+	var map := cave_town("covered", "")
+	var pieces := BakedEdges.of(map).bake_pieces as SidePieces
+	check_eq(pieces.cave_rock(TileStore.of(map), 0), CAVE_ROCK, "the rock is the cave room's own")
+	check_eq(pieces.cave_rock(TileStore.of(map), 1), "", "a side between two built rooms has no cave rock")
+
+func cave_kit_faces() -> void:
+	var wall: String = "kit:cavekit/template-wall-half"
+	var spur: String = "kit:cavekit/template-detail"
+	var gate: String = "kit:cavekit/gate"
+	var meshes: Dictionary = {gate: {"path": CaveKit.path_of("gate", WallKits.DEFAULT_FAMILY)}, wall: {"path": CaveKit.path_of("wall_half", WallKits.DEFAULT_FAMILY)},
+		spur: {"path": CaveKit.path_of("pillar", WallKits.DEFAULT_FAMILY)}}
+	var shells := TileStore.new()
+	shells.owned["lane"] = true
+	var out: Vector3 = RectIndex.side_normal(Grid.SIDES.find("south"))
+	var edge: String = "home:north|lane:south"
+	var own: Array = ["afab98", 0.2, "", [1.06, 1.06, 1.04]]
+	var cave_face := Transform3D(Basis.looking_at(-out), Vector3.ZERO)
+	var home_face := Transform3D(Basis.looking_at(out), Vector3.ZERO)
+	var groups: Dictionary = {
+		"cave": ClosedBays.laid([wall, own, 1, 0, PackedFloat32Array(), 1.0, Rect2(), false], wall, [cave_face]),
+		"home": ClosedBays.laid([wall, own, 1, 0, PackedFloat32Array(), 1.0, Rect2(), false], wall, [home_face]),
+		"spur": ClosedBays.laid([spur, own, 1, 0, PackedFloat32Array(), 1.0, Rect2(), false], spur, [Transform3D(Basis.IDENTITY, -out), Transform3D(Basis.IDENTITY, out)])}
+	groups["gate"] = ClosedBays.laid([gate, own, 1, 0, PackedFloat32Array(), 1.0, Rect2(), false], gate, [home_face])
+	var worn: Dictionary = SideKitDraw.cave_faces(groups, meshes, edge, shells, CAVE_ROCK, Vector3.ZERO)
+	check(worn.has("gate|cave") and not worn.has("gate"), "a gate turned to the built room wears the cave's rock, as the cave sees it too")
+	var along: Vector3 = out * 20.0
+	var alone: Dictionary = {"spur": ClosedBays.laid([spur, own, 1, 0, PackedFloat32Array(), 1.0, Rect2(), false], spur,
+		[Transform3D(Basis.IDENTITY, along - out), Transform3D(Basis.IDENTITY, along + out)])}
+	var lone: Dictionary = SideKitDraw.cave_faces(alone, meshes, edge, shells, CAVE_ROCK, along)
+	check_eq(SideKitDraw.poses_of(lone["spur|cave"][4]).size() if lone.has("spur|cave") else 0, 1, "spurs alone in a tile are judged against the side's line")
+	check(worn.has("cave|cave") and not worn.has("cave"), "a cave kit wall towards the cave wears its rock")
+	check(worn.has("home") and not worn.has("home|cave") and worn["home"][1] == own, "towards the built room it keeps its look")
+	check_eq(SideKitDraw.poses_of(worn["spur|cave"][4])[0].origin, -out, "a spur on the cave's side of the line wears it")
+	check_eq(SideKitDraw.poses_of(worn["spur"][4])[0].origin, out, "and a spur on the other side does not")
+	if worn.has("cave|cave"):
+		check_eq(worn["cave|cave"][1][0], CAVE_ROCK, "the rock is the cave's")
+	check_eq(SideKitDraw.cave_faces(groups, meshes, edge, shells, "", Vector3.ZERO), groups, "a side of no cave rock is left")
+
+func run() -> void:
+	own_plans()
+	unseen_sighted_found()
+	built_room_in_water()
+	open_sky_way()
+	rock_worn()
+	cave_kit_faces()
+	JsonFile.forget()
+	print("cave_way_drawn_smoke: %s" % ("FAILED" if failed else "ok"))
+	end_test(1 if failed else 0)

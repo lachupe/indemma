@@ -184,17 +184,21 @@ class State:
 	extends RefCounted
 
 	var history := History.new()
+	var shadow_meshes := ShadowMeshes.new()
 	var flight: Dictionary[String, int] = {}
 	var held: Dictionary[String, Resource] = {}
 	var wanted_msec: Dictionary[String, int] = {}
 	var failed: Dictionary[String, bool] = {}
 	var kept: Dictionary[String, bool] = {}
+	var kept_done: int = 0
+	var releasable: Dictionary[String, bool] = {}
 	var urgent: Dictionary[String, bool] = {}
 	var ready: bool = false
 	var read_late: Dictionary[String, bool] = {}
 	var watched: PackedStringArray = []
 	var in_at_ready: Dictionary[String, bool] = {}
 	var next_watch: int = 0
+	var watched_msec: int = 0
 	var told_late: Callable = Callable()
 	var refused: bool = false
 	var retried: Dictionary[String, bool] = {}
@@ -214,12 +218,16 @@ class State:
 	var hooked: bool = false
 	var misses: int = 0
 	var counts: Dictionary[String, float] = {"real": 0.0, "stand_ins": 0.0, "read": 0.0, "asked": 0.0,
-		"loaded": 0.0, "failed": 0.0, "retried": 0.0, "swapped": 0.0, "late_ms": 0.0, "late_worst_ms": 0.0, "released": 0.0, "after_ready": 0.0}
+		"loaded": 0.0, "failed": 0.0, "retried": 0.0, "swapped": 0.0, "late_ms": 0.0, "late_worst_ms": 0.0, "released": 0.0, "after_ready": 0.0,
+		"swept": 0.0, "watched": 0.0}
 
 static var _s: State = State.new()
 
 static var mode: Mode = Mode.OFFLINE
 static var reader: Reader = Reader.new()
+
+static func shadow_meshes() -> ShadowMeshes:
+	return _s.shadow_meshes
 
 static func history() -> History:
 	return _s.history
@@ -271,13 +279,17 @@ static func keep(path: String) -> bool:
 	if path.is_empty() or not playing():
 		return false
 	var resolved: String = ModelTextures.resolve(path)
-	_s.kept[resolved] = true
+	if not _s.kept.has(resolved):
+		_s.kept[resolved] = false
+		if _s.held.has(resolved) or _s.failed.has(resolved):
+			_finish_kept(resolved)
+	_s.releasable.erase(resolved)
 	_s.wanted_msec[resolved] = Time.get_ticks_msec()
 	if _s.held.has(resolved) or _s.flight.has(resolved):
 		return true
 	var cached: Resource = ResourceLoader.get_cached_ref(resolved)
 	if cached != null:
-		_s.held[resolved] = cached
+		_hold(resolved, cached)
 		return true
 	if _s.failed.has(resolved):
 		return false
@@ -289,22 +301,35 @@ static func keep(path: String) -> bool:
 	_s.counts["asked"] += 1
 	return true
 
+static func kept_ready(resolved: String) -> Resource:
+	if not playing() or not _s.kept.has(resolved) or _s.arrived.has(resolved):
+		return null
+	return _s.held.get(resolved)
+
 static func kept_in() -> Vector2i:
-	var held: int = 0
-	for resolved: String in _s.kept:
-		if _s.held.has(resolved) or _s.failed.has(resolved):
-			held += 1
-	return Vector2i(held, _s.kept.size())
+	return Vector2i(_s.kept_done, _s.kept.size())
+
+static func _finish_kept(resolved: String) -> void:
+	if _s.kept.has(resolved) and not _s.kept[resolved]:
+		_s.kept[resolved] = true
+		_s.kept_done += 1
 
 static func _refuse(resolved: String) -> void:
 	_s.failed[resolved] = true
+	_finish_kept(resolved)
 	_s.counts["failed"] += 1
 	if reader.closed() and not _s.refused:
 		_s.refused = true
 		push_error("KitLoad: %s asked for while the model reader is closed: KitLoad.open() starts a session's reading" % resolved)
 
 static func open() -> void:
+	if playing():
+		_s.shadow_meshes.configure(RenderPath.method(), GraphicsSettings.live_shadows())
 	reader.open()
+	for resolved: String in _s.failed:
+		if _s.kept.has(resolved) and not _s.held.has(resolved):
+			_s.kept[resolved] = false
+			_s.kept_done -= 1
 	_s.failed.clear()
 	_s.retried.clear()
 	_s.refused = false
@@ -314,6 +339,7 @@ static func models_ready(watched: PackedStringArray = PackedStringArray(), told:
 	_s.watched = watched
 	_s.told_late = told
 	_s.next_watch = 0
+	_s.watched_msec = Time.get_ticks_msec()
 	_s.in_at_ready.clear()
 	for path: String in watched:
 		if ResourceLoader.has_cached(path):
@@ -334,13 +360,20 @@ static func read_after_ready(resolved: String) -> void:
 static func watch_reads(most: int = WATCH_SLICE) -> void:
 	if not _s.ready or _s.watched.is_empty():
 		return
-	for _i: int in range(mini(most, _s.watched.size())):
+	var looked: int = mini(most, _s.watched.size())
+	_s.counts["watched"] += looked
+	for _i: int in range(looked):
 		_s.next_watch %= _s.watched.size()
 		var path: String = _s.watched[_s.next_watch]
 		_s.next_watch += 1
 		if not _s.in_at_ready.has(path) and ResourceLoader.has_cached(path):
 			_s.in_at_ready[path] = true
 			read_after_ready(path)
+
+static func _watch(now: int) -> void:
+	var due: int = mini(WATCH_SLICE, ceili(float(now - _s.watched_msec) * WATCH_SLICE / SWEEP_MSEC))
+	_s.watched_msec = now
+	watch_reads(due)
 
 static func loaded(path: String) -> Resource:
 	if not playing():
@@ -471,7 +504,14 @@ static func _auto_poll() -> void:
 		poll()
 
 static func poll() -> void:
-	if mode != Mode.PLAY or (_s.flight.is_empty() and _s.arrived.is_empty() and _s.held.is_empty()):
+	if mode != Mode.PLAY:
+		return
+	_s.shadow_meshes.poll()
+	if _s.ready and not _s.watched.is_empty():
+		FrameBudget.begin(&"kit.poll")
+		_watch(Time.get_ticks_msec())
+		FrameBudget.end(&"kit.poll")
+	if _s.flight.is_empty() and _s.arrived.is_empty() and _s.releasable.is_empty():
 		return
 	var budget: FrameBudget = FrameBudget.shared()
 	var paced: bool = budget != null and budget.pacing.online
@@ -515,7 +555,6 @@ static func _read_completed(now: int, until: int) -> void:
 	if now - _s.swept_msec >= SWEEP_MSEC and (until < 0 or Time.get_ticks_usec() < until):
 		_s.swept_msec = now
 		sweep(now)
-		watch_reads()
 
 static func settle(deliver: bool = true) -> void:
 	if deliver:
@@ -536,19 +575,22 @@ static func settle(deliver: bool = true) -> void:
 	_s.late_since.clear()
 	for resolved: String in _s.held.keys():
 		if not _s.kept.has(resolved):
-			_s.held.erase(resolved)
+			_let_go(resolved)
 	_s.fitted.clear()
 
 static func close() -> bool:
+	_s.shadow_meshes.configure("", false)
 	var joined: bool = reader.stop()
 	_s.flight.clear()
 	_s.urgent.clear()
 	_s.kept.clear()
+	_s.kept_done = 0
 	_s.ready = false
 	_s.watched = PackedStringArray()
 	_s.in_at_ready.clear()
 	_s.told_late = Callable()
-	_s.held.clear()
+	for resolved: String in _s.held.keys():
+		_let_go(resolved)
 	_s.arrived.clear()
 	_s.late.clear()
 	_s.late_since.clear()
@@ -562,7 +604,7 @@ static func reading() -> bool:
 static func release(path: String) -> void:
 	var resolved: String = ModelTextures.resolve(path)
 	if not _s.kept.has(resolved):
-		_s.held.erase(resolved)
+		_let_go(resolved)
 
 static func pending() -> int:
 	var count: int = 0
@@ -668,20 +710,26 @@ static func paths_of(resource: Resource) -> PackedStringArray:
 	var path: String = str(value)
 	return PackedStringArray([path]) if path.begins_with("res://") else PackedStringArray()
 
-static func when_in(paths: PackedStringArray, call: Callable) -> void:
+static func when_in(paths: PackedStringArray, call: Callable, failed: Callable = Callable()) -> void:
 	var waited: PackedStringArray = PackedStringArray()
 	for path: String in paths:
 		if not path in waited and ResourceLoader.exists(path):
 			waited.append(path)
 	if waited.is_empty():
+		if failed.is_valid():
+			failed.call()
 		return
 	var left: Array[int] = [waited.size(), 0]
 	for path: String in waited:
 		late(path, func(got: Resource) -> void:
 			left[0] -= 1
 			left[1] += int(got != null)
-			if left[0] == 0 and left[1] > 0 and call.is_valid():
-				call.call())
+			if left[0] != 0:
+				return
+			if left[1] > 0 and call.is_valid():
+				call.call()
+			elif left[1] == 0 and failed.is_valid():
+				failed.call())
 
 static func fitted_mesh(shape: String, low: Vector3, size: Vector3) -> Mesh:
 	var source: Mesh = StandIns.shape_mesh(shape)
@@ -745,7 +793,21 @@ static func _in_memory(resolved: String) -> Resource:
 		return _s.held[resolved]
 	if _s.flight.has(resolved):
 		return null
-	return ResourceLoader.get_cached_ref(resolved)
+	var cached: Resource = ResourceLoader.get_cached_ref(resolved)
+	if cached != null:
+		_s.shadow_meshes.prepare(cached)
+	return cached
+
+static func _hold(resolved: String, resource: Resource) -> void:
+	_s.shadow_meshes.prepare(resource)
+	_s.held[resolved] = resource
+	_finish_kept(resolved)
+	if not _s.kept.has(resolved):
+		_s.releasable[resolved] = true
+
+static func _let_go(resolved: String) -> void:
+	_s.held.erase(resolved)
+	_s.releasable.erase(resolved)
 
 static func _arrive(resolved: String, got: Resource, now: int) -> void:
 	_s.flight.erase(resolved)
@@ -760,7 +822,7 @@ static func _arrive(resolved: String, got: Resource, now: int) -> void:
 				return
 		_give_up(resolved)
 		return
-	_s.held[resolved] = got
+	_hold(resolved, got)
 	_s.wanted_msec[resolved] = now
 	_s.counts["loaded"] += 1
 	if _s.late.has(resolved):
@@ -768,6 +830,7 @@ static func _arrive(resolved: String, got: Resource, now: int) -> void:
 
 static func _give_up(resolved: String) -> void:
 	_s.failed[resolved] = true
+	_finish_kept(resolved)
 	_s.counts["failed"] += 1
 	push_error("KitLoad: %s could not be read twice; its record's stand-in shape stays" % resolved)
 	if _s.late.has(resolved):
@@ -798,11 +861,12 @@ static func _deliver(until: int) -> void:
 		_s.counts["late_worst_ms"] = maxf(_s.counts["late_worst_ms"], waited)
 
 static func sweep(now: int) -> void:
-	for resolved: String in _s.held.keys():
-		if _s.late.has(resolved) or resolved in _s.arrived or _s.kept.has(resolved):
+	_s.counts["swept"] += _s.releasable.size()
+	for resolved: String in _s.releasable.keys():
+		if _s.late.has(resolved) or resolved in _s.arrived:
 			continue
 		if now - int(_s.wanted_msec.get(resolved, 0)) > HOLD_MSEC:
-			_s.held.erase(resolved)
+			_let_go(resolved)
 			_s.wanted_msec.erase(resolved)
 			_s.counts["released"] += 1
 

@@ -1,13 +1,15 @@
+import json
 import os
 import sys
 import types
 import unittest
+from typing import ClassVar
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake.room_rules import wall_kits  # noqa: E402
-from bake.room_rules.room_facts import look, wear  # noqa: E402
+from bake.room_rules.room_facts import look, reads, wear  # noqa: E402
 from bake.room_rules.room_facts.layout import WORLD  # noqa: E402
 
 
@@ -57,6 +59,9 @@ class Layout:
     def space_rooms(self, space):
         return list(self.spaces.get(space, ()))
 
+    def frame_of(self, rid):
+        return self.space_of(rid)
+
     def spaces_round(self, rid):
         return [self.space_of(rid)] + list(self.around.get(self.space_of(rid), ()))
 
@@ -72,7 +77,7 @@ class World:
         self.sky = Sky(skies or {r: "roofed" for r in patches})
         self.people = People()
         self.layout = Layout(houses, spaces or {})
-        self._wears = {}
+        self.facts = reads.Poured()
 
     def resolve(self, rid):
         return self.patches[rid]
@@ -95,6 +100,15 @@ def worn(w):
 
 
 class OneBuildingOneWear(unittest.TestCase):
+    def test_a_hand_side_kit_wears_only_its_face_without_voting_for_other_rooms(self):
+        hand = {"1": {"wall_kit": "finish_yellow_board", "wall_kits_by_side": {"north": "bree_stone_blind"}}}
+        w = World({**hand, "2": {}}, houses=[("1", "2")], hand=hand)
+        north = wear.of(w, "1", w.resolve("1"), "worked", side="north")
+        east = wear.of(w, "1", w.resolve("1"), "worked", side="east")
+        self.assertEqual((north["kit"], north["hand"], north["from"]), ("bree_stone_blind", True, "1"))
+        self.assertEqual(east["kit"], "finish_yellow_board")
+        self.assertEqual(wear.of(w, "2", w.resolve("2"), "worked", side="north")["kit"], "finish_yellow_board")
+
     def test_every_room_of_a_building_wears_one_kit_and_one_look(self):
         w = World({"1": timber(), "2": {}, "3": stone(), "4": timber()}, houses=[("1", "2", "3", "4")])
         got = worn(w)
@@ -126,6 +140,79 @@ class OneBuildingOneWear(unittest.TestCase):
                   terrains={"1": "INDOORS", "2": "TUNNEL"}, skies={"1": "roofed", "2": "roofed"})
         self.assertEqual(wear.family_of(w, "2", w.resolve("2")), "natural")
         self.assertEqual(worn(w)["2"], ("", "", "2"))
+
+
+def orcs(patches, skies=None, spaces=None):
+    w = World(patches, skies=skies, spaces=spaces)
+    w.people = People("orcish")
+    return worn(w)
+
+
+class OrcsBuildNoMensWalls(unittest.TestCase):
+    def test_an_orc_room_that_names_no_stuff_is_timber_above_the_ground_and_cut_rock_under_it(self):
+        got = orcs({"1": {}, "2": {}, "3": {}}, skies={"1": "open", "2": "roofed", "3": "underground"})
+        self.assertEqual((got["1"][:2], got["2"][:2]), (("", "timber"), ("", "timber")))
+        self.assertEqual(got["3"][:2], (look.under_roof("orcish_hewn"), ""))
+
+    def test_walls_the_words_call_stone_stay_stone(self):
+        said = {"materials": {"walls": "marble", "how": {"walls": "stated"}}}
+        got = orcs({"1": said, "2": said}, skies={"1": "roofed", "2": "underground"})
+        self.assertEqual({got["1"][0], got["2"][0]}, {look.under_roof(look.INDOOR_KIT)})
+
+    def test_a_place_mostly_roofed_in_stone_keeps_stone_walls_above_the_ground(self):
+        rooms = {"1": {"materials": {"roof": "stone"}}, "2": {"materials": {"roof": "stone"}}, "3": {"materials": {"roof": "timber"}}}
+        got = orcs(rooms, spaces={"space:keep": ("1", "2", "3")})
+        self.assertEqual({kit for kit, _, _ in got.values()}, {look.under_roof(look.INDOOR_KIT)})
+
+
+class SaidStoneStays(unittest.TestCase):
+    def test_dressed_stone_in_a_rooms_own_words_is_not_outvoted_by_timber_neighbours(self):
+        stone = {"materials": {"walls": "dressed_stone", "how": {"walls": "stated"}}}
+        got = orcs({"1": timber(), "2": timber(), "3": stone, "4": {}}, spaces={"space:camp": ("1", "2", "3", "4")},
+                   skies=dict.fromkeys("1234", "roofed"))
+        self.assertEqual(got["3"], (look.under_roof(look.INDOOR_KIT), "", "3"))
+        self.assertEqual(got["4"][1:], ("timber", "1"))
+
+
+def said(walls, how="stated"):
+    return {"materials": {"walls": walls, "how": {"walls": how}}}
+
+
+class OwnWordsNameTheWalls(unittest.TestCase):
+    def test_wood_a_rooms_words_call_its_walls_is_not_outvoted_by_a_stone_building(self):
+        w = World({"1": stone(), "2": stone(), "3": said("timber", "desc")}, houses=[("1", "2", "3")],
+                  words={"3": "Floor, walls and ceiling are all made of well polished, creaking,\nwooden boards."})
+        got = worn(w)
+        self.assertEqual(got["3"], ("", "timber", "3"))
+        self.assertEqual(got["1"][:2], ("mannish", ""))
+
+    def test_earth_a_rooms_words_call_its_walls_is_not_outvoted_by_timber_neighbours(self):
+        w = World({"1": timber(), "2": timber(), "3": said("earth")}, houses=[("1", "2", "3")],
+                  words={"3": "The earthen walls are rubbed completely smooth."})
+        self.assertEqual(worn(w)["3"][1:], ("earth", "3"))
+
+    def test_rough_stone_a_rooms_words_call_its_walls_is_not_outvoted_by_timber_neighbours(self):
+        w = World({"1": timber(), "2": timber(), "3": said("rough_stone")}, houses=[("1", "2", "3")],
+                  words={"3": "Thick slabs of stone make up the walls of this chamber."})
+        self.assertEqual(worn(w)["3"][1:], ("rough", "3"))
+
+    def test_a_reading_the_words_do_not_bear_out_still_follows_its_building(self):
+        w = World({"1": stone(), "2": stone(), "3": said("timber")}, houses=[("1", "2", "3")],
+                  words={"3": "Thick wooden beams hold the ceiling."})
+        self.assertEqual(worn(w)["3"][:2], ("mannish", ""))
+
+    def test_a_peoples_kit_stays_whatever_wood_the_words_name(self):
+        elven = {"wall_kit": "elven", "materials": {"walls": "stone"}}
+        w = World({"1": elven, "2": elven, "3": said("timber")}, houses=[("1", "2", "3")],
+                  words={"3": "The walls are made of wood."})
+        self.assertEqual(wear.open_kit(worn(w)["3"][0]), "elven")
+
+    def test_a_peoples_timber_is_not_drawn_where_the_words_say_stone(self):
+        for culture, walls in (("silvan", "dressed_stone"), ("hobbit", "marble")):
+            w = World({"1": said(walls), "2": {}})
+            w.people = People(culture)
+            got = worn(w)
+            self.assertEqual((got["1"][:2], got["2"][1]), ((look.under_roof(look.INDOOR_KIT), ""), "timber"), culture)
 
 
 class OneSpaceOneWear(unittest.TestCase):
@@ -250,12 +337,196 @@ class APlaceWearsItsOwnKit(unittest.TestCase):
         self.assertEqual(self.kits({"1": {"wall_kit": "elven", "hewn": True}})["1"][0], "elven_house")
 
 
+class AStandInSetServesManyPlaces(unittest.TestCase):
+    def kits(self, patches, opened, **more):
+        table = dict(PLACES, places={"space:fort": "stones"}, stand_ins={"stones": {"open": opened, "kits": {"elven": "white", "elven_house": "white"}}},
+                     kits=dict(PLACES["kits"], white={"base": "worked", "rough": True}))
+        w = World(patches, spaces={"space:fort": tuple(patches)}, **more)
+        w.people = People("elven")
+        with mock.patch.object(wall_kits, "table", return_value=table):
+            return {rid: got[:2] for rid, got in worn(w).items()}
+
+    def test_a_named_set_stands_in_as_a_row_of_its_own_does(self):
+        self.assertEqual(self.kits({"1": {"wall_kit": "elven"}}, False)["1"], ("white", ""))
+
+    def test_only_an_open_set_stands_under_the_open_sky(self):
+        under = {"skies": {"1": "open"}, "terrains": {"1": "CITY"}}
+        self.assertEqual(self.kits({"1": {"wall_kit": "elven"}}, True, **under)["1"][0], "white")
+        self.assertEqual(self.kits({"1": {"wall_kit": "elven"}}, False, **under)["1"][0], "elven")
+
+    def test_a_rough_kit_takes_a_room_of_rough_stone_but_no_other_material(self):
+        self.assertEqual(self.kits({"1": says("rough_stone")}, True)["1"][0], "white")
+        self.assertNotEqual(self.kits({"1": says("brick")}, True)["1"][0], "white")
+
+    def test_every_named_set_is_written_and_every_kit_of_it_is_one(self):
+        held = wall_kits.table()
+        named = {row for row in held["places"].values() if isinstance(row, str)}
+        self.assertEqual(named, set(held["stand_ins"]))
+        for row in held["stand_ins"].values():
+            self.assertLessEqual(set(row["kits"].values()), set(held["kits"]))
+
+
+class AStreetsWallWearsTheTownsKit(unittest.TestCase):
+    TABLE: ClassVar[dict] = dict(PLACES, streets={"space:town": {"kits": {"elven": {"house": "street_white", "wall": "plain_street"}}, "houses": ["7"]}})
+
+    def worn(self, patches, space="space:town", round_it=(), street="house", **more):
+        w = World(patches, spaces={space: tuple(patches)}, **more)
+        w.layout.around = {space: round_it}
+        w.people = People("elven")
+        with mock.patch.object(wall_kits, "table", return_value=self.TABLE):
+            return {rid: wear.of(w, rid, w.resolve(rid), "worked", street=street)["kit"] for rid in patches}
+
+    def open_room(self, **more):
+        return dict(terrains={"1": "CITY"}, skies={"1": "open"}, **more)
+
+    def test_an_open_room_takes_the_row_of_its_town_by_what_stands_behind_the_wall(self):
+        patches = {"1": {"wall_kit": "elven"}}
+        self.assertEqual(self.worn(patches, street="house", **self.open_room())["1"], "street_white")
+        self.assertEqual(self.worn(patches, street="wall", **self.open_room())["1"], "plain_street")
+        self.assertEqual(self.worn(patches, street="", **self.open_room())["1"], "elven")
+
+    def test_a_town_without_a_row_and_a_space_inside_one_with_a_row_keep_the_peoples_kit(self):
+        patches = {"1": {"wall_kit": "elven"}}
+        self.assertEqual(self.worn(patches, "space:elsewhere", **self.open_room())["1"], "elven")
+        self.assertEqual(self.worn(patches, "space:home", ("space:town",), **self.open_room())["1"], "elven")
+
+    def test_another_peoples_kit_a_hand_and_hewn_rock_stay(self):
+        for street in ("house", "wall"):
+            self.assertEqual(self.worn({"1": {"wall_kit": "mannish"}}, street=street, **self.open_room())["1"], "mannish")
+            self.assertEqual(self.worn({"1": {"wall_kit": "elven"}}, street=street, hand={"1": {"wall_kit": "elven"}}, **self.open_room())["1"], "elven")
+            self.assertEqual(self.worn({"1": {"wall_kit": "elven", "hewn": True}}, street=street, **self.open_room())["1"], "elven")
+
+    def test_the_rows_name_the_rooms_whose_houses_may_have_windows(self):
+        with mock.patch.object(wall_kits, "table", return_value=self.TABLE):
+            self.assertEqual(wall_kits.street_houses(["space:home", "space:town"]), {"7"})
+            self.assertEqual(wall_kits.street_houses(["space:home"]), frozenset())
+            self.assertEqual(wall_kits.street_kits(["space:town"], "wall"), {"elven": "plain_street"})
+            self.assertEqual(wall_kits.street_kits(["space:town"], "other"), {})
+            self.assertEqual(wall_kits.people_kit("plain_street"), "elven")
+            self.assertEqual(wall_kits.people_kit("street_white"), "elven")
+
+    def test_every_shipped_row_names_kits_whose_pieces_exist_and_only_its_house_kit_has_windows(self):
+        table = wall_kits.table()
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        for space, row in table["streets"].items():
+            self.assertTrue(row["houses"], space)
+            for people, kits in row["kits"].items():
+                self.assertIn(people, table["kits"])
+                self.assertEqual(sorted(kits), ["house", "wall"])
+                for street, instead in kits.items():
+                    files = table["kits"][instead]["files"]
+                    for piece in ("wall", "wall_half", "wall_detail", "corner"):
+                        path = wall_kits.kit_path(files[piece]).replace("res://", "")
+                        self.assertTrue(os.path.exists(os.path.join(root, path)), path)
+                    self.assertEqual(wall_kits.windowed(instead), street == "house", (space, instead))
+                    self.assertEqual(float(table["kits"][instead].get("detail_share", 0)) > 0, street == "house", (space, instead))
+                    self.assertEqual(wall_kits.people_kit(instead), people)
+
+
+class TheTownKits(unittest.TestCase):
+    ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+    def test_every_gate_of_the_towns_kits_is_the_square_stone_street_gate(self):
+        kits = wall_kits.kits()
+        with open(os.path.join(self.ROOT, "data", "doorway_openings.json"), encoding="utf-8") as handle:
+            opening = json.load(handle)["openings"]["house_parts/tharbad/street-gate"]
+        self.assertEqual((opening["shape"], opening["width"], opening["height"]), ("square", 2.0, 3.0))
+        for kit in ("tharbad_town", "tharbad_house"):
+            gate = kits[kit]["files"]["gate"]
+            self.assertEqual(gate, "../house_parts/tharbad/street-gate", kit)
+            self.assertTrue(os.path.exists(os.path.join(self.ROOT, wall_kits.kit_path(gate).replace("res://", ""))), kit)
+
+    def test_the_bree_kits_hang_their_own_pair_of_leaves_in_their_own_doorway(self):
+        with open(os.path.join(self.ROOT, "data", "doorway_openings.json"), encoding="utf-8") as handle:
+            measured = json.load(handle)
+        for kit in [kit for kit in wall_kits.kits() if kit.startswith(("bree_", "finish_"))]:
+            row = wall_kits.kits()[kit]
+            opening = measured["openings"][wall_kits.kit_file(row["files"]["gate"])]
+            leaf = measured["leaves"][wall_kits.kit_file(row["own_leaf"]["file"])]
+            self.assertEqual((opening["shape"], leaf["shape"], row["own_leaf"]["pair"]), ("square", "square", True), kit)
+            self.assertLess(0.0, opening["width"] - 2 * leaf["width"], kit)
+            self.assertLess(opening["width"] - 2 * leaf["width"], 0.1, kit)
+            self.assertLess(0.0, opening["height"] - leaf["height"], kit)
+            self.assertLess(opening["height"] - leaf["height"], 0.1, kit)
+
+    def test_only_the_fornost_kit_of_houses_with_windows_shows_a_window(self):
+        self.assertEqual([kit for kit in wall_kits.kits() if kit.startswith("fornost_") and wall_kits.windowed(kit)], ["fornost_house"])
+
+    def test_a_smooth_fornost_wall_is_never_patched_and_a_ruin_is_never_whole(self):
+        kits = wall_kits.kits()
+        smooth, ruined = kits["fornost_blind"], kits["fornost_ruined"]
+        self.assertEqual((smooth["files"]["wall"], smooth["detail_share"], smooth.get("variants")), (smooth["files"]["wall_detail"], 0, None))
+        for piece in ("wall", "wall_detail"):
+            self.assertNotIn(ruined["files"][piece], smooth["files"].values(), piece)
+        self.assertGreater(ruined["detail_share"], 0)
+        self.assertGreater(kits["fornost_mended"]["detail_share"], 0)
+
+    def test_a_finish_of_the_inside_stands_behind_an_outside_of_its_own(self):
+        kits = wall_kits.kits()
+        for kit in [kit for kit in kits if kit.startswith("finish_") and kit.endswith("_inside")]:
+            outer = kit.removesuffix("_inside")
+            self.assertEqual(wall_kits.inside_kit(outer), kit)
+            self.assertNotEqual(kits[outer]["files"]["wall"], kits[kit]["files"]["wall"])
+
+    def test_only_the_bree_kit_with_windows_shows_a_window(self):
+        self.assertEqual([kit for kit in wall_kits.kits() if kit.startswith("bree_") and wall_kits.windowed(kit)], ["bree_house", "bree_board", "bree_stone", "bree_brick"])
+
+    def test_a_hand_kit_names_a_kit_the_table_has(self):
+        with open(os.path.join(self.ROOT, "data", "overlays", "layout_hand.json"), encoding="utf-8") as handle:
+            rooms = json.load(handle)["rooms"]
+        for key, row in rooms.items():
+            if "wall_kit" in row:
+                self.assertIn(row["wall_kit"], wall_kits.kits(), key)
+            for kit in (row.get("wall_kits_by_side") or {}).values():
+                self.assertIn(kit, wall_kits.kits(), key)
+
+    def test_a_hand_kit_on_a_house_room_is_worn_by_every_room_of_its_house_and_no_room_outside_it(self):
+        w = World({"1": {"wall_kit": "tharbad_town"}, "2": {}, "3": {}}, houses=[("1", "2")], terrains={"1": "CITY", "2": "CITY", "3": "CITY"})
+        got = worn(w)
+        self.assertEqual((got["1"][0], got["2"][0]), ("tharbad_town", "tharbad_town"))
+        self.assertNotEqual(got["3"][0], "tharbad_town")
+
+    def test_a_hand_kit_on_a_room_without_a_house_is_worn_by_every_such_room_of_its_space(self):
+        hand = {"1": {"wall_kit": "tharbad_town"}}
+        rooms = {**hand, "2": {}, "3": {}, "4": {}}
+        w = World(rooms, houses=[("3",)], spaces={"space:town": ("1", "2", "3")}, hand=hand,
+                  terrains=dict.fromkeys(rooms, "CITY"), skies=dict.fromkeys(rooms, "open"))
+        got = worn(w)
+        self.assertEqual((got["1"][0], got["2"][0]), ("tharbad_town", "tharbad_town"))
+        self.assertNotEqual(got["3"][0], "tharbad_town")
+        self.assertNotEqual(got["4"][0], "tharbad_town")
+
+
 class EachRoomKeepsItsRoof(unittest.TestCase):
     def test_the_chosen_kit_stands_under_each_rooms_own_roof(self):
         w = World({"1": {"wall_kit": "elven"}, "2": {"wall_kit": "elven"}, "3": {}}, houses=[("1", "2", "3")],
                   skies={"1": "open", "2": "open", "3": "roofed"}, terrains={"1": "CITY", "2": "CITY", "3": "INDOORS"})
         got = worn(w)
         self.assertEqual((got["1"][0], got["3"][0]), ("elven", "elven_house"))
+
+
+class UndergroundWaterIsAHollow(unittest.TestCase):
+    def world(self, words, sky="underground", hand=None, terrain="WATER"):
+        w = World({"1": {}}, terrains={"1": terrain}, skies={"1": sky}, words={"1": words}, hand=hand)
+        w.catalogue.name = lambda rid: "A Dark Pool"
+        return w
+
+    def test_water_under_the_ground_that_no_words_call_built_is_natural_rock(self):
+        for terrain in look.WATER_AND_UNDER:
+            w = self.world("Black water fills the darkness.", terrain=terrain)
+            self.assertTrue(look.hollow_room(w, "1"), terrain)
+            self.assertEqual(wear.family_of(w, "1", w.resolve("1")), "natural", terrain)
+
+    def test_water_its_words_call_built_is_not_a_hollow(self):
+        for words in ("An old cistern of the city.", "The water laps at a flight of stairs.", "The hull of a sunken ship lies here.", "Bones lie against the marble walls."):
+            self.assertFalse(look.hollow_room(self.world(words), "1"), words)
+        self.assertTrue(look.hollow_room(self.world("The river runs under a rough marble cliff."), "1"))
+
+    def test_water_a_hand_calls_worked_is_not_a_hollow(self):
+        self.assertFalse(look.hollow_room(self.world("Black water.", hand={"1": {"masonry": "worked"}}), "1"))
+
+    def test_water_under_the_sky_is_not_a_hollow(self):
+        self.assertFalse(look.hollow_room(self.world("Black water.", sky="open"), "1"))
 
 
 if __name__ == "__main__":

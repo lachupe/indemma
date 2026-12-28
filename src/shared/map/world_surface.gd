@@ -78,8 +78,6 @@ var heights: Image
 ## The heights as baked (height.bin), which the layout stands its rooms on (height_at()); null on a surface made up
 ## in a test, which sets `heights` alone.
 var baked: Image
-## Counts the times show_classes() handed the shaders a new image of the classes.
-var shown_version: int = 0
 ## ground.bin's picture (the bake's ground colour), read only with `preview_ground` set before load_file(); null otherwise.
 var ground: Image
 var preview_ground: bool = false
@@ -125,10 +123,6 @@ var massif_rooms: Dictionary[String, String] = {}
 ## What the land is: forest in red, marsh in green, water in blue (the sea and lakes 1, rivers
 ## about 0.78), roads in alpha.
 var classes: Image
-## The classes as drawn: `classes` until WorldTerrain shows the land of its layout with the footprints of the miniatures
-## standing on it laid with their own ground (show_classes(), SettledLand.drawn_classes()). What the land's shader and LandHeight
-## read; class_at() and the layout keep the baked `classes`.
-var shown_classes: Image
 var height_texture: ImageTexture
 var ground_texture: ImageTexture
 var classes_texture: ImageTexture
@@ -325,13 +319,18 @@ func socket_of(id: String) -> Dictionary:
 func failed_socket_of(id: String) -> Dictionary:
 	return _failed_rooms.get(id, {})
 
-## The drawn gem that is local space `space`'s outside (its row's `space` or one of its `also`: an instance front, a miniature; one model may
-## be the outside of two places, Fornost's town and its Old Castle), {} for none.
 func socket_of_space(space: String) -> Dictionary:
 	for row: Dictionary in sockets:
 		if str(row.get("space", "")) == space or space in (row.get("also", []) as Array):
 			return row
 	return {}
+
+func sockets_of_space(space: String) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	for row: Dictionary in sockets:
+		if str(row.get("space", "")) == space or space in (row.get("also", []) as Array):
+			found.append(row)
+	return found
 
 ## The floor of a room ATOP a drawn gem (its `floors`: the bed and the gem's floor over its sunk base, the bake's); NAN for any other room.
 func atop_floor(id: String) -> float:
@@ -743,7 +742,7 @@ func textures() -> void:
 		# Mipmaps, so the land's shader can ask how near the water is (a bank rises from it).
 		if not classes.has_mipmaps():
 			classes.generate_mipmaps()
-		classes_texture = ImageTexture.create_from_image(shown_classes if shown_classes != null else classes)
+		classes_texture = ImageTexture.create_from_image(classes)
 	if sea_mask != null:
 		# Mipmaps, so the land's shader can ask how near the sea is (the low shore's sand by height needs it).
 		if not sea_mask.has_mipmaps():
@@ -756,31 +755,6 @@ func textures() -> void:
 ## The heights as baked, which the layout's rooms stand on: `baked`, or `heights` on a surface a test made up.
 func baked_heights() -> Image:
 	return baked if baked != null else heights
-
-## The images shown were changed in place (SettledLand.hide(): a miniature discovered): their textures are handed them
-## again. Main thread.
-func refresh() -> void:
-	if height_texture != null and heights != null:
-		height_texture.update(heights)
-	if classes_texture != null and shown_classes != null:
-		classes_texture.update(shown_classes)
-	shown_version += 1
-
-## The classes as drawn (SettledLand.drawn_classes()) become `shown_classes` and the shaders' texture, where they are
-## another image of the baked one's size, format and mipmaps. Whether they changed.
-func show_classes(drawn_classes: Image) -> bool:
-	if not loaded or drawn_classes == null or classes == null or drawn_classes == shown_classes:
-		return false
-	if drawn_classes.get_width() != classes.get_width() or drawn_classes.get_height() != classes.get_height() \
-			or drawn_classes.get_format() != classes.get_format() or drawn_classes.has_mipmaps() != classes.has_mipmaps():
-		return false
-	if shown_classes == null and drawn_classes == classes:
-		return false
-	shown_classes = drawn_classes
-	if classes_texture != null:
-		classes_texture.update(shown_classes)
-	shown_version += 1
-	return true
 
 func contains(x: int, y: int) -> bool:
 	return x >= west and x <= east and y >= south and y <= north

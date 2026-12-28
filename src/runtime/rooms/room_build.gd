@@ -33,7 +33,7 @@ func shell_door(id: String, side: int) -> String:
 
 ## The cave's own rock for a rock door in room `id`, so that the boulder is a piece of its wall.
 func shell_rock(id: String) -> Material:
-	return RockMass.shared_material(Color.html(TileStore.of(catalogue).rock_of[id]))
+	return RockSkin.shared(Color.html(TileStore.of(catalogue).rock_of[id]))
 
 ## The opening a rock door fills in room `id`'s shell: half its width, its top, half its depth.
 func shell_door_clear(id: String, side: int) -> Vector3:
@@ -71,10 +71,21 @@ func wall_top_by_bake(id: String, side: int) -> float:
 		return 0.0
 	return pieces.wall_top(pieces.wall_layout(pieces.key_of(ways, id, side)), SpaceRead.floor_in_frame(layout, id, layout.frame_of(id)))
 
+func own_top_by_bake(id: String, side: int) -> float:
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
+	return pieces.own_wall_top(id, pieces.key_of(ways, id, side), SpaceRead.floor_in_frame(layout, id, layout.frame_of(id))) if pieces != null else 0.0
+
 static func begin(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> RoomBuild:
 	var made: RoomBuild = RoomBuild.new(catalogue, overlay) if catalogue != null else null
-	if made != null and made.in_shell(view.id):   # FEAT.212 POC: what stands here reads the shell's real walls and floor
-		CaveRoomField.attach(view, CaveRoomField.in_shell(TileStore.of(catalogue), view.id))
+	if made != null and made.in_shell(view.id):
+		var file: TileStore = TileStore.of(catalogue)
+		var field: CaveRoomField = CaveRoomField.of_room(catalogue, view.id)
+		CaveRoomField.attach(view, field)
+		if field != null:
+			var storey: int = catalogue.layout.cell_of(view.id).z
+			field.rock = CaveDrawnRock.hit.bind(weakref(file), str(file.frame_of[view.id]), storey)
+			field.to_rock = RectIndex.room_transform(catalogue.layout, view.id, catalogue.layout.frame_of(view.id), Vector3i(0, 0, storey))
 	view.bake_sides = made.bake_sides(view.id) if made != null and overlay != null and catalogue.room_table.has(view.id) else ([] as Array[Dictionary])
 	return made
 
@@ -90,6 +101,10 @@ func bake_sides(id: String) -> Array[Dictionary]:
 		kept = catalogue.derived_keep(BuildingIndex.PLANS, id, facts)
 	var sides: Array[Dictionary] = kept
 	return sides
+
+static func runs_of(catalogue: MapCatalogue, facts: Dictionary) -> Array:
+	var shut: bool = facts.has("shut_runs") and catalogue != null and catalogue.side_concealed(TypedRead.dict(facts, "way"))
+	return TypedRead.arr(facts, "shut_runs" if shut else "runs")
 
 static func located_spans(spans: Array, face: Dictionary) -> Array:
 	if face.is_empty() or spans.size() != 3 or spans[1]["kind"] not in ["gate", "gap"]:
@@ -113,6 +128,7 @@ func read_sides(id: String) -> Array[Dictionary]:
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	var socket: Vector2 = BuildingIndex.resolved(catalogue, "sockets").get(id, Vector2.ZERO)
 	var courses := BuildingIndex.resolved(catalogue, "courses")
+	var kinds := TypedRead.dict(overlay.resolve(catalogue, id), "side_kinds") if overlay != null else {}
 	var floor: float = NAN
 	var found: Array[Dictionary] = []
 	for side: int in range(4):
@@ -121,9 +137,18 @@ func read_sides(id: String) -> Array[Dictionary]:
 		if not wall.is_empty() and is_nan(floor):
 			floor = SpaceRead.floor_in_frame(layout, id, layout.frame_of(id))
 		found.append({"drawn": drawn_by_bake(id, side), "walled": not wall.is_empty(),
-			"top": pieces.wall_top(wall, floor) if pieces != null else 0.0, "foot": pieces.wall_foot(wall, floor) if pieces != null else INF,
+			"heights": pieces.wall_heights(wall, floor) if pieces != null else [] as Array[Vector2],
+			"top": pieces.wall_top(wall, floor) if pieces != null else 0.0,
+			"own_top": pieces.own_wall_top(id, key, floor) if pieces != null and not wall.is_empty() else 0.0, "foot": pieces.wall_foot(wall, floor) if pieces != null else INF,
+			"runs": pieces.own_wall_runs(layout, id, key, floor) if pieces != null and not wall.is_empty() else [],
 			"stretches": pieces.room_spans(layout, key, id, side, pieces.wall_spans(wall)) if not wall.is_empty() else [],
 			"outside_model": pieces != null and not pieces.covered_rooms(catalogue, key).is_empty()})
+		if not kinds.is_empty() and TypedRead.text(TypedRead.dict(kinds, Grid.SIDES[side]), "kind") == "railing":
+			found.back()["railing"] = true
+		var way := TypedRead.dict(WayRecords.sides(catalogue), key)
+		if pieces != null and not wall.is_empty() and DiscoveryPolicy.row_conceals(way) and HouseDoor.in_whole_wall(catalogue, way, id):
+			found.back()["way"] = way
+			found.back()["shut_runs"] = pieces.own_wall_runs(layout, id, key, floor, true)
 		var course := TypedRead.dict(courses, key)
 		if not course.is_empty():
 			found.back()["walled"] = true
@@ -167,10 +192,17 @@ static func wall_top(view: MapRoomView, side_index: int) -> float:
 	var normal := view.normals[side_index] if side_index >= 0 and side_index < view.normals.size() else Vector3.ZERO
 	return raised_top(side(view, side_index), normal, view.ground_facts.relief)
 
-static func raised_top(facts: Dictionary, normal: Vector3, relief: PackedFloat32Array) -> float:
+static func own_top(view: MapRoomView, side_index: int) -> float:
+	var facts := side(view, side_index)
+	if float(facts.get("own_top", 0.0)) <= 0.0:
+		return wall_top(view, side_index)
+	var normal := view.normals[side_index] if side_index >= 0 and side_index < view.normals.size() else Vector3.ZERO
+	return raised_top(facts, normal, view.ground_facts.relief, "own_top")
+
+static func raised_top(facts: Dictionary, normal: Vector3, relief: PackedFloat32Array, field: String = "top") -> float:
 	if facts.has("storey_top"):
 		return float(facts["storey_top"])
-	var top: float = float(facts.get("top", 0.0))
+	var top: float = float(facts.get(field, 0.0))
 	if top <= 0.0 or normal == Vector3.ZERO:
 		return top
 	var middle := normal * Grid.SIZE * 0.5

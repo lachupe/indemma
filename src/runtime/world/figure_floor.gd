@@ -19,17 +19,45 @@ const KEEPER_ANCHORS: Dictionary = {
 	"innkeeper": ["counter"],
 	"guildmaster": ["altar", "shelf", "weapon_rack", "table", "guild_banner", "banner_small", "target"],
 }
-## How high over its foot a piece along a room's side must stand to keep a figure off, and how wide: lower or narrower
-## pieces -- a cobble, a tuft -- are stepped among; and the widest it keeps one off (a tree's crown spreads far wider than
-## its trunk).
-const BAND_PIECE_HEIGHT: float = 0.35
-const BAND_PIECE_RADIUS: float = 0.2
-const BAND_PIECE_WIDEST: float = 1.5
+const SIDE_PIECE_SKIP: PackedStringArray = ["crown", "limb", "tuft", "reed", "step", "cobble", "mouth", "lintel"]
 ## How far a figure's middle keeps from the middle of a way in (FIX.364: the armourer of the King's Armoury stood in
 ## the only doorway, where the player came in).
 const DOOR_CLEARANCE: float = 1.5
 
 const HALF_SHARE: float = 0.5
+const DECKS: Array[NodePath] = [^"Props/bridge", ^"Props/drawbridge"]
+const EDGE_SLACK: float = 0.001
+
+static func deck_of(view: MapRoomView) -> Node3D:
+	if view == null or not is_instance_valid(view):
+		return null
+	for path: NodePath in DECKS:
+		var deck := view.get_node_or_null(path) as Node3D
+		if deck == null or not deck.is_inside_tree():
+			continue
+		for child: Node in deck.get_children():
+			if child is RoomObjectView:
+				return child as Node3D
+		return deck
+	return null
+
+static func on_deck(deck: Node3D, point: Vector3, margin: float) -> bool:
+	var rect: Rect2 = ObjectBridges.deck_rect(deck)
+	var across: Vector3 = deck.global_transform.affine_inverse() * point
+	var off: Vector2 = (Vector2(across.x, across.z) - rect.get_center()).abs()
+	var most: Vector2 = (rect.size * 0.5 - Vector2.ONE * margin / deck.global_basis.get_scale().x).max(Vector2.ZERO)
+	return off.x <= most.x + EDGE_SLACK and off.y <= most.y + EDGE_SLACK
+
+static func on_floor(view: MapRoomView, local: Vector3, radius: float, room_radius: float) -> bool:
+	var area: ActiveArea = RoomArea.of(view)
+	if not area.zone.is_empty():
+		return area.takes(local, room_radius * HALF_SHARE)
+	var deck: Node3D = deck_of(view)
+	return on_deck(deck, view.global_transform * local, radius * HALF_SHARE) if deck != null else PeopleFloor.takes(view, local)
+
+static func in_middle(view: MapRoomView, local: Vector3) -> bool:
+	var area: ActiveArea = RoomArea.of(view)
+	return on_floor(view, local, 0.0, 0.0) and (area.holds(local) or (area.zone.is_empty() and deck_of(view) != null))
 
 static func allows(view: MapRoomView, point: Vector3, radius: float, taken: Array[Vector3], doors: Array[Vector3],
 		to_view: Transform3D = Transform3D.IDENTITY, on_area: bool = true, scale: float = 1.0) -> bool:
@@ -43,9 +71,8 @@ static func allows(view: MapRoomView, point: Vector3, radius: float, taken: Arra
 		return true
 	var local: Vector3 = to_view * point
 	if on_area and view.is_inside_tree():
-		var area: ActiveArea = RoomArea.of(view)
-		var half_width: float = 0.0 if area.zone.is_empty() else radius * HALF_SHARE * to_view.basis.get_scale().x
-		if not area.takes(local, half_width):
+		var room_radius: float = radius * to_view.basis.get_scale().x
+		if not on_floor(view, local, room_radius * view.global_basis.get_scale().x, room_radius):
 			return false
 	return not RoomExits.in_stairwell(view, local, radius)
 
@@ -69,7 +96,7 @@ static func taken(view: MapRoomView, frame: Node3D = null) -> Array[Vector3]:
 	var room: Transform3D = relative(view, frame)
 	for spot: Vector3 in PropSlots.occupied(view):
 		result.append(circle(room, spot))
-	result.append_array(band_pieces(view, frame))
+	result.append_array(side_obstacles(view, frame))
 	var props := view.get_node_or_null("Props") as Node3D
 	if props == null:
 		return result
@@ -81,40 +108,30 @@ static func taken(view: MapRoomView, frame: Node3D = null) -> Array[Vector3]:
 		var spec: Dictionary = PropNames.kind_row(str(placed.get_meta("kind", "")))
 		if spec.is_empty() or str(spec.get("place", "")) == "span":
 			continue
-		if placed.has_meta(TreeStand.FOOT):
-			for spot: Vector3 in placed.get_meta(TreeStand.FOOT):
-				result.append(circle(through, spot))
-			continue
-		for spot: Vector3 in PropSlots.footprints(spec, {"position": placed.position, "yaw": placed.rotation.y}):
+		for spot: Vector3 in placed_footprints(placed):
 			result.append(circle(through, spot))
 	return result
 
-## The pieces RoomBands lays along a room's sides -- rocks, boulders, hedges, trees -- as (x, z, radius) in `frame`'s
-## own (the world with none), each its own mesh's footprint as it is placed. PropSlots.occupied() reads the room's own
-## scatter only, and 15 of 160 places of a crowd in steep and field rooms stood in a band's piece. Nothing while the
-## room is out of the tree: the pieces are laid in the window's edge layer (EdgeLayer.held_by(), FEAT.132).
-static func band_pieces(view: MapRoomView, frame: Node3D = null) -> Array[Vector3]:
+static func placed_footprints(holder: Node3D) -> Array[Vector3]:
 	var result: Array[Vector3] = []
-	if view == null or not view.is_inside_tree():
+	if holder.has_meta(TreeStand.FOOT):
+		result.assign(holder.get_meta(TreeStand.FOOT))
 		return result
-	var inverse: Transform3D = frame.global_transform.affine_inverse() if frame != null else Transform3D.IDENTITY
-	var found_all: Array[Node] = []
-	for root: Node in EdgeLayer.held_by(view):
-		found_all.append_array(root.find_children("Band*", "MultiMeshInstance3D", true, false))
-	for found: Node in found_all:
-		var batch := found as MultiMeshInstance3D
-		if not batch.has_meta("band") or batch.multimesh == null or batch.multimesh.mesh == null:
+	var spec: Dictionary = PropNames.kind_row(str(holder.get_meta("kind", ""))).duplicate()
+	if holder.has_meta("footprint"):
+		spec["footprint"] = holder.get_meta("footprint")
+	return PropSlots.footprints(spec, {"position": holder.position, "yaw": holder.rotation.y})
+
+static func side_obstacles(view: MapRoomView, frame: Node3D = null) -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	if view == null:
+		return result
+	var room: Transform3D = relative(view, frame)
+	for mesh_name: String in view.side_standing:
+		if mesh_name.begins_with("kit:") or mesh_name in SIDE_PIECE_SKIP or SideDraw.linear(mesh_name):
 			continue
-		var box: AABB = batch.multimesh.mesh.get_aabb()
-		var local: Transform3D = inverse * batch.global_transform
-		for pose: Transform3D in BatchPoses.of(batch):
-			var placed: AABB = (local * pose) * box
-			var foot: Vector3 = local * pose.origin
-			var radius: float = minf(maxf(placed.size.x, placed.size.z) * 0.5, BAND_PIECE_WIDEST)
-			if placed.end.y - foot.y < BAND_PIECE_HEIGHT or radius < BAND_PIECE_RADIUS:
-				continue
-			var middle: Vector3 = placed.get_center()
-			result.append(Vector3(middle.x, middle.z, radius))
+		for spot: Vector3 in view.side_standing[mesh_name]:
+			result.append(circle(room, spot))
 	return result
 
 ## The room's pieces a role belongs at (KEEPER_ANCHORS), best first, as RoomSpots.counter_spot() and keeper_spot() take

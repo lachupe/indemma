@@ -3,6 +3,7 @@ extends "res://tests/test_support.gd"
 
 const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
+const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const NORMAL_NEAR: float = 0.03
 const SHADE_NEAR: float = 1.0 / TileStore.UV2_STEPS
 const POINT_NEAR: float = 0.5 / TileStore.QUANTUM + 1e-4
@@ -17,6 +18,9 @@ var overlay: MapOverlay
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
+	tile_priority_and_families()
+	nearby_preparation()
+	sparse_ground_batches()
 	catalogue = MapCatalogue.new()
 	var x: int = 0
 	for id: String in ROOMS:
@@ -39,12 +43,123 @@ func run() -> void:
 		return (looks.get(id, {}) as Dictionary).duplicate(true)
 	columns_hold_changed_rooms()
 	finds_change_the_facts()
+	looks["4"]["props"] = ["house:shire@north", "bridge:stone", "torch"]
+	looks["4"]["remove"] = ["list:torch#0"]
+	looks["4"]["add"] = ["bridge_cross:rope"]
+	looks["4"]["hand"] = ["cauldron:fire@west", "cauldron:fire@east"]
 	round_trip(chosen, "room_tiles")
 	own_data_moves_its_room_only(chosen.keys())
 	local_dressing_keeps_its_stamp_between_storeys("7")
+	land_bump_between_samples_moves_kept_tree("7", "8")
+	land_reach_and_edge_cases("7", "8")
+	appearance_edit("7")
 	print("room_tiles_smoke: %s" % [chosen])
 	print("room_tiles_smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+func nearby_preparation() -> void:
+	var offsets := PackedInt32Array([0, 0, 2, 4, 4, 5, 7])
+	var rows := PackedInt32Array([10, 11, 12, 13, 20, 21, 22])
+	check_eq(RoomFill.nearest_groups(offsets, rows, 3, 0.4), 2, "retain a populated neighbour after an empty tile")
+	check_eq(offsets, PackedInt32Array([0, 0, 2, 2, 2, 3, 3]), "both tile ranges exclude the distant rows")
+	check_eq(rows, PackedInt32Array([10, 11, 20]), "floor and dressing stay together")
+	var record: Dictionary[String, Dictionary] = {"models": {DressingStore.OWN: {}, DressingStore.FEATURES: {}}}
+	var bare := ReadyDressing.of(record, [], [], "light", {}, false, false)
+	var restored := ReadyDressing.of(record, [], [], "light", {}, false, true)
+	check(bare != null and bare.features == null and restored != null and restored.features != null, "features can return from the same record")
+
+func tile_priority_and_families() -> void:
+	var fill := RoomFill.new()
+	var store := TileStore.new()
+	fill.store = store
+	var count: int = 41
+	store.tile_rows.resize(count * TileStore.TILE_ROW)
+	for tile: int in count:
+		var at: int = TileStore.TILE_ROW * tile
+		store.tile_rows.encode_u16(at, 65535 if tile % 7 == 0 else 0)
+		store.tile_rows.encode_s16(at + 2, tile % 3 - 1)
+		store.tile_rows.encode_s32(at + 4, tile % 5 - 2)
+		store.tile_rows.encode_s32(at + 8, 2 - tile % 5)
+	store.tile_rows.encode_s32(4, -2147483648)
+	store.tile_rows.encode_s32(8, -2147483648)
+	store.tile_rows.encode_s32(TileStore.TILE_ROW + 4, 2147483647)
+	store.tile_rows.encode_s32(TileStore.TILE_ROW + 8, 2147483647)
+	var ground: int = RoomTileKeys.GROUND
+	var full: int = RoomTileKeys.TREES["full"]
+	var light: int = RoomTileKeys.TREES["light"]
+	var tiles: Array[int] = [3, 0, count, 3, 0xffffffff, 7, 40, 0, 3]
+	var masks: Array[int] = [ground | full, 0, ground, ground | light, full | light, light, ground, full, ground | full | light]
+	store.room_rows.resize(tiles.size() * TileStore.ROOM_ROW)
+	for row: int in tiles.size():
+		var at: int = TileStore.ROOM_ROW * row
+		store.room_rows.encode_u32(at + 4, tiles[row])
+		store.room_rows.encode_u16(at + 10, masks[row])
+	var body: Object = BandBodies.native_if_wanted()
+	if body != null:
+		check(body.has_method(&"tile_order") and body.has_method(&"tile_groups"), "native tile preparation is present")
+		if not body.has_method(&"tile_order") or not body.has_method(&"tile_groups"):
+			return
+	for home: int in [-1, count, 0, 1, 7, 3, 3]:
+		var expected: Array[int] = []
+		expected.assign(range(count))
+		if home >= 0 and home < count:
+			var place: Vector4i = fill.tile_place(home)
+			expected.sort_custom(func(a: int, b: int) -> bool: return fill.tile_distance(a, place) < fill.tile_distance(b, place))
+		var order := PackedInt32Array(expected)
+		check_eq(fill.tile_order(home, null), order, "cached distances retain ties and signed extremes")
+		if body != null:
+			check_eq(Callable(body, &"tile_order").call(store.tile_rows, home), order, "native priority matches the engine including ties")
+		for trees: int in [0, full, light]:
+			var offsets := PackedInt32Array([0])
+			var rows := PackedInt32Array()
+			for family: int in [ground, trees]:
+				for tile: int in order:
+					for row: int in tiles.size():
+						if tiles[row] == tile and masks[row] & family:
+							rows.append(row)
+					offsets.append(rows.size())
+			check_eq(fill.tile_groups(order, trees, null), [offsets, rows], "script groups preserve room order and kit")
+			if body != null:
+				check_eq(Callable(body, &"tile_groups").call(store.room_rows, order, ground, trees), [offsets, rows], "native groups preserve every span and row")
+		if home == 3:
+			store.tile_rows.encode_s16(3 * TileStore.TILE_ROW + 2, -32768)
+			tiles[0] = 9
+			store.room_rows.encode_u32(4, tiles[0])
+	if body != null:
+		var group := Callable(body, &"tile_groups")
+		var one := PackedInt32Array([0])
+		check_eq(Callable(body, &"tile_order").call(store.tile_rows.slice(1), 0), PackedInt32Array(), "partial tile rejected")
+		check_eq(group.call(store.room_rows.slice(1), one, ground, full), [], "partial room rejected")
+		check_eq(group.call(store.room_rows, PackedInt32Array([0, 0]), ground, full), [], "repeated tile rejected")
+		check_eq(group.call(store.room_rows, PackedInt32Array([-1]), ground, full), [], "invalid tile rejected")
+		check_eq(group.call(PackedByteArray(), one, ground, full), [PackedInt32Array([0, 0, 0]), PackedInt32Array()], "tile with no rooms")
+
+func sparse_ground_batches() -> void:
+	var store := TileStore.new()
+	var first: Dictionary[String, Variant] = {"part": "ground", "record": {"n": 1}}
+	var second: Dictionary[String, Variant] = {"part": "ground", "record": {"n": 2}}
+	var records: Dictionary[int, Array] = {60000: [var_to_bytes({"batches": [first, second]})], 1: [var_to_bytes({"batches": [first]})]}
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	var batches: Array[Array] = [[60000, 0, arrays], [60000, 1, arrays], [1, 0, arrays]]
+	var whole: Dictionary[int, Variant] = {TileStore.KEYS: [["land", "water"], []], TileStore.GEOMETRY: {"records": records, "batches": batches}}
+	var ranges: Dictionary[int, Vector2i] = RoomSink.batch_ranges(whole)
+	check_eq(ranges.get(60000), Vector2i(0, 2), "a sparse slot spans both materials")
+	for slot: int in [1, 60000, 2]:
+		var indexed := RoomSink.from_tile(whole, slot, store, "", ranges)
+		check_eq(indexed.batches, RoomSink.from_tile(whole, slot, store, "").batches, "indexed batches match full scan including missing slot")
+	var other: Array = batches.pop_back()
+	batches.insert(1, other)
+	ranges = RoomSink.batch_ranges(whole)
+	check(ranges.is_empty(), "separate runs require a full scan")
+	var split := RoomSink.from_tile(whole, 60000, store, "", ranges)
+	check_eq(split.batches.size(), 2, "both separate runs retained")
+	if split.batches.size() == 2:
+		check_eq(split.batches[0]["key"], "land", "first split material stays first")
+		check_eq(split.batches[1]["record"], {"n": 2}, "second split record follows the first")
+	batches.clear()
+	check(RoomSink.from_tile(whole, 1, store, "", RoomSink.batch_ranges(whole)).batches.is_empty(), "room without any geometry")
+	check_eq(store.faults, 0, "valid sparse records")
 
 func local_dressing_keeps_its_stamp_between_storeys(id: String) -> void:
 	var layout: MapLayout = catalogue.layout
@@ -60,11 +175,280 @@ func local_dressing_keeps_its_stamp_between_storeys(id: String) -> void:
 		var key: String = id + "|trees." + kit
 		check(before.has(key) and after.get(key) == before.get(key), "local dressing keeps its inputs when the room moves: " + kit)
 
+func land_bump_between_samples_moves_kept_tree(edited: String, sibling: String) -> void:
+	var layout: MapLayout = catalogue.layout
+	var old_land: GroundLand = layout.ground.land
+	var old_rows: WorldRows = layout.ground_rows
+	var old_grounds: Dictionary = layout.grounds
+	var copy_grounds: Dictionary = {}
+	for rid: String in ROOMS:
+		var rec: Dictionary = layout.ground_record(rid).duplicate(true)
+		if rid == edited or rid == sibling:
+			rec["S"] = true
+		copy_grounds[rid] = rec
+	var surf := WorldSurfaceScript.new()
+	surf.west = -2
+	surf.east = 18
+	surf.south = -2
+	surf.north = 2
+	surf.width = surf.east - surf.west + 1
+	surf.height = surf.north - surf.south + 1
+	surf.owned = PackedByteArray()
+	surf.owned.resize(surf.width * surf.height)
+	surf.owned.fill(1)
+	surf.owned_cells = surf.width * surf.height
+	surf.loaded = true
+	var per: int = WorldSurfaceScript.FINE_PER_CELL
+	surf.fine = Image.create(surf.width * per, surf.height * per, false, Image.FORMAT_RF)
+	surf.cuts = Image.create(surf.width * per, surf.height * per, false, Image.FORMAT_R8)
+	layout.ground_rows = null
+	layout.grounds = copy_grounds
+	layout.ground.hold(GroundLand.of_surface(surf))
+	var knowledge := RecordingKnowledge.new()
+	var first_e: Dictionary = RoomEmit.entry(catalogue, overlay, edited, knowledge, {}, {})
+	var first_s: Dictionary = RoomEmit.entry(catalogue, overlay, sibling, knowledge, {}, {})
+	var stored: Dictionary = {}
+	for kit: String in DressingStore.TREE_KITS:
+		stored[edited + "|trees." + kit] = first_e["families"]["trees." + kit]["stamp"]
+		stored[sibling + "|trees." + kit] = first_s["families"]["trees." + kit]["stamp"]
+	var flat_emit: PackedByteArray = first_e["families"]["trees.full"]["emit"]
+	var kept_e: Dictionary = RoomEmit.entry(catalogue, overlay, edited, knowledge, stored, {})
+	var kept_s: Dictionary = RoomEmit.entry(catalogue, overlay, sibling, knowledge, stored, {})
+	for kit: String in DressingStore.TREE_KITS:
+		check(not (kept_e["families"]["trees." + kit] as Dictionary).has("emit"), "unchanged land keeps %s trees.%s" % [edited, kit])
+		check(not (kept_s["families"]["trees." + kit] as Dictionary).has("emit"), "unchanged land keeps %s trees.%s" % [sibling, kit])
+	var cell: Vector3i = layout.cell_of(edited)
+	var ox: int = (cell.x - surf.west) * per
+	var oy: int = (surf.north - cell.y) * per
+	for py: int in range(2, per - 2):
+		for px: int in range(2, per - 2):
+			if ((px + py) & 1) == 1:
+				surf.fine.set_pixel(ox + px, oy + py, Color(2.5, 0.0, 0.0, 1.0))
+	for k: int in [1, 3, 5]:
+		surf.fine.set_pixel(ox, oy + k, Color(2.5, 0.0, 0.0, 1.0))
+		surf.fine.set_pixel(ox + k, oy, Color(2.5, 0.0, 0.0, 1.0))
+	for k: int in [2, 4, 6]:
+		surf.fine.set_pixel(ox + per - 1, oy + k, Color(2.5, 0.0, 0.0, 1.0))
+		surf.fine.set_pixel(ox + k, oy + per - 1, Color(2.5, 0.0, 0.0, 1.0))
+	var moved_e: Dictionary = RoomEmit.entry(catalogue, overlay, edited, knowledge, stored, {})
+	var moved_s: Dictionary = RoomEmit.entry(catalogue, overlay, sibling, knowledge, stored, {})
+	var cold_e: Dictionary = RoomEmit.entry(catalogue, overlay, edited, knowledge, {}, {})
+	for kit: String in DressingStore.TREE_KITS:
+		var fam: Dictionary = moved_e["families"]["trees." + kit]
+		check(fam.has("emit"), "a land bump between 5x5 samples remakes %s trees.%s" % [edited, kit])
+		if fam.has("emit"):
+			check_eq(fam["emit"], cold_e["families"]["trees." + kit]["emit"], "remade %s trees.%s matches cold run" % [edited, kit])
+		check(not (moved_s["families"]["trees." + kit] as Dictionary).has("emit"), "a bump in %s keeps %s trees.%s" % [edited, sibling, kit])
+	check(cold_e["families"]["trees.full"]["emit"] != flat_emit, "the land bump between 5x5 samples actually moves %s trees" % edited)
+	var after_bump: Dictionary = {}
+	for kit: String in DressingStore.TREE_KITS:
+		after_bump[edited + "|trees." + kit] = cold_e["families"]["trees." + kit]["stamp"]
+		after_bump[sibling + "|trees." + kit] = first_s["families"]["trees." + kit]["stamp"]
+	surf.cuts.set_pixel(ox + 2, oy + 2, Color(float(LandCodecs.CUT_EAST) / 255.0, 0.0, 0.0, 1.0))
+	var cut_e: Dictionary = RoomEmit.entry(catalogue, overlay, edited, knowledge, after_bump, {})
+	var cut_s: Dictionary = RoomEmit.entry(catalogue, overlay, sibling, knowledge, after_bump, {})
+	for kit: String in DressingStore.TREE_KITS:
+		check((cut_e["families"]["trees." + kit] as Dictionary).has("emit"), "a cut bit change remakes %s trees.%s" % [edited, kit])
+		check(not (cut_s["families"]["trees." + kit] as Dictionary).has("emit"), "a cut bit change in %s keeps %s trees.%s" % [edited, sibling, kit])
+	layout.ground_rows = old_rows
+	layout.grounds = old_grounds
+	layout.ground.hold(old_land)
+
+func check_recorded_reach_case(label: String, site: DressingSite, own: PackedByteArray, fine: Image,
+		west: int, north: int, per: int, must_move: bool) -> void:
+	var placed: Transform3D = site.land_placed
+	var frozen: GroundHeight = site.land_frozen
+	var cold_before: Dictionary = RoomEmit.dressing_family(site, own, "")
+	var stored_stamp: String = str(cold_before["stamp"])
+	var flat_emit: PackedByteArray = cold_before["emit"]
+	var rec_mm: Variant = DressingSite.stored_reach(stored_stamp)
+	check(rec_mm != null and int(rec_mm) > 0, "%s: stored stamp carries recorded reach (%s)" % [label, stored_stamp])
+	if rec_mm == null:
+		return
+	var rec_reach: float = float(int(rec_mm)) / 1000.0
+	var spy: Dictionary = {"reach": -1.0, "pt": Vector3.ZERO}
+	var orig_ground: Callable = site.ground
+	var orig_heights: Callable = site.heights
+	site.ground = func(local: Vector3) -> float:
+		var d: float = maxf(absf(local.x), absf(local.z))
+		if d > float(spy["reach"]):
+			spy["reach"] = d
+			spy["pt"] = local
+		return float(orig_ground.call(local))
+	site.heights = func(points: PackedVector3Array) -> PackedFloat64Array:
+		for pt: Vector3 in points:
+			var d: float = maxf(absf(pt.x), absf(pt.z))
+			if d > float(spy["reach"]):
+				spy["reach"] = d
+				spy["pt"] = pt
+		return orig_heights.call(points)
+	site.place()
+	site.ground = orig_ground
+	site.heights = orig_heights
+	var true_reach: float = float(spy["reach"])
+	var furthest_pt: Vector3 = spy["pt"]
+	check(rec_reach >= true_reach and rec_reach <= true_reach + 0.002,
+		"%s: recorded reach (%.4f) matches actual furthest land read (%.4f)" % [label, rec_reach, true_reach])
+	var kept_flat: Dictionary = RoomEmit.dressing_family(site, own, stored_stamp)
+	check(not kept_flat.has("emit"), "%s: unchanged land keeps row" % label)
+	for bad_stamp: String in ["", "noreachhex0123456789abcd", "bad:0123456789abcdef", "-1:0123456789abcdef", "1.5:0123456789abcdef"]:
+		var redone_bad: Dictionary = RoomEmit.dressing_family(site, own, bad_stamp)
+		check(redone_bad.has("emit"), "%s: unreadable stored reach (%s) redoes row" % [label, bad_stamp])
+	var fp_world: Vector3 = placed * furthest_pt
+	var fp_e: float = fp_world.x / Grid.SIZE
+	var fp_n: float = -fp_world.z / Grid.SIZE
+	var px_f: float = (fp_e - (float(west) - 0.5)) * float(per) - 0.5
+	var py_f: float = ((float(north) + 0.5) - fp_n) * float(per) - 0.5
+	var fp_px: int = clampi(floori(px_f) + (1 if px_f - floor(px_f) > 1e-4 else 0), 0, fine.get_width() - 1)
+	var fp_py: int = clampi(floori(py_f), 0, fine.get_height() - 1)
+	fine.set_pixel(fp_px, fp_py, Color(-5.0, 0.0, 0.0, 1.0))
+	var in_kept: Dictionary = RoomEmit.dressing_family(site, own, stored_stamp)
+	var in_cold: Dictionary = RoomEmit.dressing_family(site, own, "")
+	check(in_kept.has("emit"), "%s: changing furthest real-read pixel (%d,%d) redoes row" % [label, fp_px, fp_py])
+	if in_kept.has("emit"):
+		check_eq(in_kept["emit"], in_cold["emit"], "%s: redone row equals cold run" % label)
+	if must_move:
+		check(in_cold["emit"] != flat_emit, "%s: changing furthest real-read pixel really changes the row" % label)
+	fine.set_pixel(fp_px, fp_py, Color(0.0, 0.0, 0.0, 1.0))
+	var win: Rect2i = DressingSite.land_window(frozen, placed, rec_reach)
+	var out_x: int = mini(win.end.x, fine.get_width() - 1)
+	var out_y: int = clampi(win.position.y + win.size.y / 2, 0, fine.get_height() - 1)
+	if out_x >= win.end.x:
+		fine.set_pixel(out_x, out_y, Color(-5.0, 0.0, 0.0, 1.0))
+		var out_kept: Dictionary = RoomEmit.dressing_family(site, own, stored_stamp)
+		check(not out_kept.has("emit"), "%s: changing pixel just outside recorded window keeps row" % label)
+		fine.set_pixel(out_x, out_y, Color(0.0, 0.0, 0.0, 1.0))
+
+func land_reach_and_edge_cases(edited: String, sibling: String) -> void:
+	var layout: MapLayout = catalogue.layout
+	var old_land: GroundLand = layout.ground.land
+	var old_rows: WorldRows = layout.ground_rows
+	var old_grounds: Dictionary = layout.grounds
+	var old_rule: Callable = overlay.look_rule
+	var copy_grounds: Dictionary = {}
+	for rid: String in ROOMS:
+		var rec: Dictionary = layout.ground_record(rid).duplicate(true)
+		if rid == edited or rid == sibling:
+			rec["S"] = true
+		copy_grounds[rid] = rec
+	var surf := WorldSurfaceScript.new()
+	surf.west = -4
+	surf.east = 22
+	surf.south = -4
+	surf.north = 4
+	surf.width = surf.east - surf.west + 1
+	surf.height = surf.north - surf.south + 1
+	surf.owned = PackedByteArray()
+	surf.owned.resize(surf.width * surf.height)
+	surf.owned.fill(1)
+	surf.owned_cells = surf.width * surf.height
+	surf.loaded = true
+	var per: int = WorldSurfaceScript.FINE_PER_CELL
+	surf.fine = Image.create(surf.width * per, surf.height * per, false, Image.FORMAT_RF)
+	surf.cuts = Image.create(surf.width * per, surf.height * per, false, Image.FORMAT_R8)
+	layout.ground_rows = null
+	layout.grounds = copy_grounds
+	layout.ground.hold(GroundLand.of_surface(surf))
+	overlay.look_rule = func(ov: MapOverlay, map: MapCatalogue, id: String) -> Dictionary:
+		var res: Dictionary = old_rule.call(ov, map, id)
+		if id == edited:
+			res["canopy"] = 1.0
+			res["tree_height"] = [16.0, 20.0]
+		elif id == sibling:
+			res["variant"] = 1
+		return res
+	var knowledge := RecordingKnowledge.new()
+	var rf_e: RoomFloor = RoomFloor.of(catalogue, overlay, edited, knowledge)
+	var own_e: PackedByteArray = RoomTileKeys.overlay_digest(catalogue, overlay, edited)
+	var deep_site: DressingSite = DressingSite.of(catalogue, overlay, edited, rf_e.facts, false)
+	check_recorded_reach_case("deep_forest", deep_site, own_e, surf.fine, surf.west, surf.north, per, true)
+	var light_site: DressingSite = DressingSite.of(catalogue, overlay, edited, rf_e.facts, true)
+	check_recorded_reach_case("light_kit", light_site, own_e, surf.fine, surf.west, surf.north, per, false)
+	var wood_site: DressingSite = DressingSite.of(catalogue, overlay, edited, rf_e.facts, false)
+	wood_site.deep = false
+	wood_site.canopy_tier = Canopy.CLOSED
+	wood_site.wood = true
+	check_recorded_reach_case("closed_wood", wood_site, own_e, surf.fine, surf.west, surf.north, per, false)
+	var lone_site: DressingSite = DressingSite.of(catalogue, overlay, edited, rf_e.facts, false)
+	lone_site.deep = false
+	lone_site.wood = false
+	lone_site.stand = "none"
+	lone_site.canopy_tier = Canopy.LONE
+	lone_site.one_tree = true
+	check_recorded_reach_case("lone_tree", lone_site, own_e, surf.fine, surf.west, surf.north, per, false)
+	var dial_site: DressingSite = DressingSite.of(catalogue, overlay, edited, rf_e.facts, false)
+	dial_site.on_dial = true
+	check(DistanceDial.on(dial_site.dial), "dial_extras case has DistanceDial enabled")
+	check_recorded_reach_case("dial_extras", dial_site, own_e, surf.fine, surf.west, surf.north, per, false)
+	var rf_s: RoomFloor = RoomFloor.of(catalogue, overlay, sibling, knowledge)
+	var own_s: PackedByteArray = RoomTileKeys.overlay_digest(catalogue, overlay, sibling)
+	var boulder_site: DressingSite = DressingSite.of(catalogue, overlay, sibling, rf_s.facts, false)
+	boulder_site.massif = false
+	boulder_site.terrain = "MOUNTAINS"
+	check_recorded_reach_case("boulder_group", boulder_site, own_s, surf.fine, surf.west, surf.north, per, false)
+	var frozen: GroundHeight = layout.ground.frozen()
+	var placed: Transform3D = RectIndex.room_transform(layout, edited)
+	var reach: float = maxf(deep_site.read_box[0], 14.0)
+	var win: Rect2i = DressingSite.land_window(frozen, placed, reach)
+	var mid_y: int = win.position.y + win.size.y / 2
+	var rotated: Transform3D = Transform3D(Basis(Vector3.UP, PI * 0.25), placed.origin)
+	var rot_win: Rect2i = DressingSite.land_window(frozen, rotated, reach)
+	check(rot_win.size.x > win.size.x and rot_win.size.y > win.size.y, "a 45-degree turned room widens its land window")
+	var rot_before: PackedByteArray = DressingSite.land_digest(frozen, rotated, reach)
+	surf.fine.set_pixel(rot_win.end.x - 1, mid_y, Color(1.5, 0.0, 0.0, 1.0))
+	var rot_after: PackedByteArray = DressingSite.land_digest(frozen, rotated, reach)
+	check(rot_after != rot_before, "a pixel inside a turned room's corner changes its digest")
+	surf.fine.set_pixel(rot_win.end.x - 1, mid_y, Color(0.0, 0.0, 0.0, 1.0))
+	surf.cuts = Image.create(surf.width * per - 4, surf.height * per - 4, false, Image.FORMAT_R8)
+	layout.ground.hold(GroundLand.of_surface(surf))
+	var cut_frozen: GroundHeight = layout.ground.frozen()
+	var cut_before: PackedByteArray = DressingSite.land_digest(cut_frozen, placed, reach)
+	var cut_pt := Vector2i(mini(win.position.x + 2, surf.cuts.get_width() - 1), mini(win.position.y + 2, surf.cuts.get_height() - 1))
+	surf.cuts.set_pixel(cut_pt.x, cut_pt.y, Color(float(LandCodecs.CUT_SOUTH) / 255.0, 0.0, 0.0, 1.0))
+	var cut_after: PackedByteArray = DressingSite.land_digest(cut_frozen, placed, reach)
+	check(cut_after != cut_before, "a cut change in a smaller cuts image still changes land_digest")
+	var edge_surf := WorldSurfaceScript.new()
+	var cell: Vector3i = layout.cell_of(edited)
+	edge_surf.west = cell.x
+	edge_surf.east = cell.x + 1
+	edge_surf.south = cell.y
+	edge_surf.north = cell.y + 1
+	edge_surf.width = 2
+	edge_surf.height = 2
+	edge_surf.owned = PackedByteArray([1, 1, 1, 1])
+	edge_surf.owned_cells = 4
+	edge_surf.loaded = true
+	edge_surf.fine = Image.create(2 * per, 2 * per, false, Image.FORMAT_RF)
+	edge_surf.cuts = Image.create(2 * per, 2 * per, false, Image.FORMAT_R8)
+	layout.ground.hold(GroundLand.of_surface(edge_surf))
+	var edge_frozen: GroundHeight = layout.ground.frozen()
+	var edge_win: Rect2i = DressingSite.land_window(edge_frozen, placed, reach)
+	check(edge_win.size.x == 2 * per and edge_win.size.y == 2 * per, "room at the land edge clamps window instead of shrinking (%s)" % [edge_win])
+	var edge_before: PackedByteArray = DressingSite.land_digest(edge_frozen, placed, reach)
+	edge_surf.fine.set_pixel(per / 2, per / 2, Color(3.0, 0.0, 0.0, 1.0))
+	var edge_after: PackedByteArray = DressingSite.land_digest(edge_frozen, placed, reach)
+	check(edge_after != edge_before, "pixel change inside an edge room's clamped window changes land_digest")
+	var bump: Dictionary = {"hit": 0.0}
+	var sampler_land := GroundLand.new()
+	sampler_land.source = GroundHeight.Source.SAMPLER
+	sampler_land.sampler = func(i: int, j: int) -> float:
+		return float(bump["hit"]) if i == cell.x + 1 and j == cell.y else 0.0
+	layout.ground.hold(sampler_land)
+	var samp_frozen: GroundHeight = layout.ground.frozen()
+	var samp_before: PackedByteArray = DressingSite.land_digest(samp_frozen, placed, reach)
+	bump["hit"] = 2.0
+	var samp_after: PackedByteArray = DressingSite.land_digest(samp_frozen, placed, reach)
+	check(samp_after != samp_before, "SAMPLER cell change inside reach changes land_digest")
+	overlay.look_rule = old_rule
+	layout.ground_rows = old_rows
+	layout.grounds = old_grounds
+	layout.ground.hold(old_land)
+
 func stamps_of(ids: Array) -> Dictionary:
 	var knowledge := RecordingKnowledge.new()
 	var out: Dictionary = {}
 	for id: String in ids:
-		var room: Dictionary = RoomEmit.entry(catalogue, overlay, id, knowledge, {})
+		var room: Dictionary = RoomEmit.entry(catalogue, overlay, id, knowledge, {}, {})
 		for family: String in room.get("families", {}):
 			out[id + "|" + family] = room["families"][family]["stamp"]
 	return out
@@ -135,7 +519,7 @@ func round_trip(chosen: Dictionary, name: String) -> void:
 	var knowledge := RecordingKnowledge.new()
 	for id: String in chosen:
 		made[id] = ground_of(id)
-		var room: Dictionary = RoomEmit.entry(catalogue, overlay, id, knowledge, {})
+		var room: Dictionary = RoomEmit.entry(catalogue, overlay, id, knowledge, {}, {})
 		check(not room.is_empty() and (room["families"] as Dictionary).has(RoomEmit.GROUND), "%s (%s): the bake's producer emits the room" % [id, chosen[id]])
 		if STOOD.has(id):
 			stand_otherwise(made[id], room["families"][RoomEmit.GROUND], STOOD[id])
@@ -146,13 +530,31 @@ func round_trip(chosen: Dictionary, name: String) -> void:
 	var dial: FileAccess = FileAccess.open(folder.path_join("shard_0.dial"), FileAccess.WRITE)
 	dial.store_string(RoomTileKeys.dial_digest(catalogue))
 	dial.close()
+	var order_file: FileAccess = FileAccess.open(folder.path_join("shard_0.order"), FileAccess.WRITE)
+	order_file.store_buffer(catalogue.room_table.order_bytes())
+	order_file.close()
 	var output: Array = []
-	var code: int = OS.execute("python3", [ProjectSettings.globalize_path("res://tests/room_tiles_sample.py"), folder], output, true)
+	var looks: Dictionary = {}
+	for id: String in catalogue.room_table.ids():
+		looks[id] = {"look": overlay.resolve(catalogue, id)}
+	var rows_path: String = BakedFixture.rows_file(BakedRooms.NAME, {"rooms": looks})
+	var code: int = OS.execute("python3", [ProjectSettings.globalize_path("res://tests/room_tiles_sample.py"), folder, rows_path], output, true)
 	check_eq(code, 0, "the room tiles steps put, pack and export the producer's rooms: %s" % str(output))
 	var store: TileStore = TileStore.read(folder.path_join("room_tiles.bin"))
 	catalogue.set_meta(RoomTiles.META, store)
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	fill_keeps_every_tile(store, chosen, policy)
+	check_prop_demand(RoomFill.of(catalogue), rows_path)
+	var damaged: PackedByteArray = FileAccess.get_file_as_bytes(store.path)
+	if not damaged.is_empty():
+		damaged[damaged.size() - 1] ^= 1
+		var copy_path: String = folder.path_join("corrupt.bin")
+		var copy: FileAccess = FileAccess.open(copy_path, FileAccess.WRITE)
+		copy.store_buffer(damaged)
+		copy.close()
+		var fallback: TileStore = TileStore.read(copy_path)
+		check(fallback.prop_preload.is_empty() and fallback.room_count() == store.room_count(),
+			"damaged preload bytes leave the room index usable")
 	for id: String in chosen:
 		check(RoomTiles.sink_of(catalogue, id, overlay, policy) != null, "%s (%s) is read from the room tiles store" % [id, chosen[id]])
 		var row: int = store.room_row(id)
@@ -165,6 +567,109 @@ func round_trip(chosen: Dictionary, name: String) -> void:
 		if name == "room_tiles" and id == "2":
 			check_slots(sink.prop_plan, id)
 	catalogue.set_meta(RoomTiles.META, TileStore.new())
+
+class DemandProbe:
+	extends PropsAhead
+
+	func houses() -> Array:
+		return _houses.keys()
+
+	func bridges() -> Array:
+		return _arched.keys()
+
+	func wants(name: String) -> bool:
+		return _wanted.has(name)
+
+	func prefabs() -> Array:
+		return _to_make
+
+	func models() -> PackedStringArray:
+		return _to_model
+
+func check_prop_demand(fill: RoomFill, rows_path: String) -> void:
+	var ahead := DemandProbe.new()
+	ahead.plan(catalogue, overlay)
+	check(not ahead.collect_some(0, fill), "demand collection yields between rooms")
+	check(ahead.collect_some(-1, fill), "the remaining demand is collected")
+	check_eq(ahead.live_rooms, 0, "an unchanged room reads only packed demand")
+	var row: int = fill.store.room_row("4")
+	var geometry: Dictionary = TypedRead.dict(fill.tile_of_room(row), TileStore.GEOMETRY)
+	var slots: Array = TypedRead.arr(TypedRead.dict(geometry, &"records"), fill.store.room_index(row))
+	check_eq(slots[RoomTileKeys.DEMAND_SLOT], PackedStringArray(["house:shire", "bridge_cross:rope", "cauldron:fire", "cauldron:fire"]),
+		"removed and replaced props stay out, sides drop out of demand and repeated requirements keep their order")
+	var poses: PackedByteArray = slots[RoomTileKeys.PROPS_SLOT]
+	check(poses.is_empty(), "a room without static poses can still demand props")
+	check(ahead.houses().has("town|cauldron") and ahead.houses().has("smial|hobbit_dome_hole"), "town and smial models remain live")
+	check(ahead.wants("bridge_cross|rope"), "the bridge is resolved at its room")
+	var direct := DemandProbe.new()
+	direct.plan(catalogue, overlay)
+	direct.collect_some(-1)
+	compare_demand(ahead, direct)
+	var changed := MapOverlay.new()
+	changed.look_rule = func(_overlay: MapOverlay, map: MapCatalogue, id: String) -> Dictionary:
+		if id == "4":
+			return {"props": ["torch"]}
+		if id == "6":
+			return {"props": ["cauldron"]}
+		return overlay.resolve(map, id)
+	var edited := DemandProbe.new()
+	edited.plan(catalogue, changed)
+	edited.collect_some(-1, fill)
+	check_eq(edited.live_rooms, 2, "only changed rooms, including the first prop in an empty room, resolve live")
+	check(not edited.wants("bridge_cross|rope") and not edited.houses().has("smial|hobbit_dome_hole"), "removed bridge and house leave the plan")
+	var current := DemandProbe.new()
+	current.plan(catalogue, changed)
+	current.collect_some(-1)
+	compare_demand(edited, current)
+	var original: BakedRooms = BakedRooms.of(catalogue)
+	var paired := BakedRooms.new()
+	paired.read(rows_path)
+	BakedRooms.hold(catalogue, paired)
+	var standard := MapOverlay.new()
+	standard.looks = BakedRooms.looks(catalogue)
+	check(RoomTiles.matching_looks(catalogue, standard, fill.store), "the file read by Godot matches the exported room digest")
+	var fast := DemandProbe.new()
+	fast.plan(catalogue, standard)
+	fast.collect_some(-1, fill)
+	check(fast.used_manifest, "the paired table uses the aggregate prop manifest")
+	check_eq(fast.live_rooms, 0, "the paired table supplies demand for every room")
+	compare_demand(fast, direct)
+	var manifest: Dictionary = fill.store.prop_preload
+	fill.store.prop_preload = {"order": "changed", "events": []}
+	var reordered := DemandProbe.new()
+	reordered.plan(catalogue, standard)
+	reordered.collect_some(-1, fill)
+	check(not reordered.used_manifest, "a different catalogue order uses per-room demand")
+	compare_demand(reordered, direct)
+	fill.store.prop_preload = manifest
+	var rooms: Dictionary = {}
+	for id: String in catalogue.room_table.ids():
+		rooms[id] = {"look": changed.resolve(catalogue, id)}
+	var replacement := BakedRooms.new()
+	replacement.read(BakedFixture.rows_file(BakedRooms.NAME, {"rooms": rooms}))
+	BakedRooms.hold(catalogue, replacement)
+	var folder: String = catalogue.bake_folder
+	var old_path: String = fill.store.path
+	catalogue.bake_folder = test_path("room_tile_pair")
+	fill.store.path = MapBake.in_map(catalogue, BakeFolder.ROOM_TILES)
+	replacement.rows.path = WorldPack.twin_of(MapBake.in_map(catalogue, BakedRooms.NAME))
+	var swapped := MapOverlay.new()
+	swapped.looks = BakedRooms.looks(catalogue)
+	var stale := DemandProbe.new()
+	stale.plan(catalogue, swapped)
+	stale.collect_some(-1, fill)
+	compare_demand(stale, current)
+	check(stale.live_rooms >= 2, "a different table invalidates stale demand including empty slots")
+	fill.store.path = old_path
+	catalogue.bake_folder = folder
+	BakedRooms.hold(catalogue, original)
+
+func compare_demand(actual: DemandProbe, direct: DemandProbe) -> void:
+	check_eq(actual.prefabs(), direct.prefabs(), "prefab order and named models match the overlay")
+	check_eq(actual.models(), direct.models(), "model order matches the overlay")
+	check_eq(actual.bridges(), direct.bridges(), "bridge profiles match the overlay")
+	check_eq(actual.houses(), direct.houses(), "house order matches the overlay")
+	check_eq(actual.instances, direct.instances, "repeated requirements count every instance")
 
 func stand_otherwise(made: Dictionary, family: Dictionary, stood: Dictionary) -> void:
 	var emitted: Dictionary = bytes_to_var(family["emit"])
@@ -223,6 +728,7 @@ func fill_keeps_every_tile(store: TileStore, chosen: Dictionary, policy: Discove
 	check(faces.ready() and faces.prepare_faces and faces.floors_made > 0, "the rock faces are made with the whole world, by their own switch")
 	check_eq(faces.face_misses, 0, "nothing asked the faces' rows before a room was built")
 	var id_built: String = str(chosen.keys()[0])
+	fill_changes_tree_kit(store, id_built)
 	var produced: int = floors_only.closures_produced
 	floors_only.shell_facts(catalogue, overlay, id_built, null)
 	floors_only.shell_facts(catalogue, overlay, id_built, null)
@@ -406,7 +912,169 @@ func columns_hold_changed_rooms() -> void:
 	columns.forget_all()
 	check(not columns.has("4"), "new knowledge leaves no room's facts")
 
+func appearance_edit(id: String) -> void:
+	var before: Dictionary = stamps_of([id])
+	var rule: Callable = overlay.look_rule
+	overlay.look_rule = func(own: MapOverlay, map: MapCatalogue, room: String) -> Dictionary:
+		var patch: Dictionary = rule.call(own, map, room)
+		patch["palette"] = "308499"
+		patch["ground_color"] = "239697"
+		patch["saturation"] = 0.28000000000001
+		patch["canopy"] = 1.0
+		return patch
+	var warm: Dictionary = RoomEmit.entry(catalogue, overlay, id, RecordingKnowledge.new(), before, {})
+	var cold: Dictionary = RoomEmit.entry(catalogue, overlay, id, RecordingKnowledge.new(), {}, {})
+	overlay.look_rule = rule
+	for kit: String in DressingStore.TREE_KITS:
+		var family: String = RoomEmit.TREES + kit
+		var emitted: PackedByteArray = warm["families"][family].get("emit", PackedByteArray())
+		check(emitted == cold["families"][family]["emit"], "%s: a look edit emits the cold dressing" % kit)
+		if emitted.is_empty():
+			continue
+		var record: Dictionary = bytes_to_var(emitted)
+		var appearance: Array = bytes_to_var(record["appearance"])
+		check_eq(appearance[DressingStore.Look.GROUND], Color("239697"), "%s: the edited ground colour reaches the dressing" % kit)
+		check_eq(appearance[DressingStore.Look.TINT], Color("308499"), "%s: the edited palette reaches the dressing" % kit)
+		check_eq(appearance[DressingStore.Look.SATURATION], 0.28000000000001, "%s: saturation keeps its full precision" % kit)
+		check_eq(appearance[DressingStore.Look.ABOVE], true, "%s: a deep forest is seen from above" % kit)
+
+func check_appearance(fill: RoomFill, row: int, id: String) -> void:
+	var tile: Dictionary = fill.tile_of_room(row)
+	var geometry: Dictionary = tile[TileStore.GEOMETRY]
+	var index: int = fill.store.room_index(row)
+	var stored: Array = DressingStore.appearance_at(geometry, index)
+	var live: Array = fill.appearance_of(row, catalogue, overlay, id)
+	check_eq(var_to_bytes(stored), var_to_bytes(live), "%s: the packed appearance equals the live one" % id)
+	var baked := MapOverlay.new()
+	baked.data = overlay.data.duplicate(true)
+	baked.looks = BakedRooms.looks(catalogue)
+	var original: BakedRooms = BakedRooms.of(catalogue)
+	var previous: String = original.rows.digest
+	original.rows.digest = fill.store.code["rooms.var"]
+	var count: int = fill.look_times.get("baked", 0)
+	check(is_same(fill.appearance_of(row, catalogue, baked, id), stored), "%s: the baked reader uses the shared descriptor" % id)
+	check_eq(fill.look_times.get("baked", 0), count + 1, "%s: the baked reader skipped live resolution" % id)
+	var raised: bool = stored[DressingStore.Look.RAISED]
+	stored[DressingStore.Look.RAISED] = not raised
+	fill.appearance_of(row, catalogue, baked, id)
+	stored[DressingStore.Look.RAISED] = raised
+	var stand: String = stored[DressingStore.Look.STAND]
+	stored[DressingStore.Look.STAND] = "changed"
+	fill.appearance_of(row, catalogue, baked, id)
+	stored[DressingStore.Look.STAND] = stand
+	check_eq(fill.look_times.get("baked", 0), count + 1, "%s: changed elevation or stand forces live resolution" % id)
+	baked.data["rooms"][id] = {"region": "changed"}
+	var changed: Array = fill.appearance_of(row, catalogue, baked, id)
+	check_eq(changed[DressingStore.Look.REGION], "changed", "%s: a live region takes precedence" % id)
+	baked.data = overlay.data
+	original.rows.digest = previous
+	var replacement: BakedRooms = BakedFixture.room_rows(catalogue, {id: {"look": {"saturation": 0.437}}})
+	replacement.rows.digest = "cd".repeat(32)
+	baked.looks = BakedRooms.looks(catalogue)
+	var stale: Array = fill.appearance_of(row, catalogue, baked, id)
+	check_eq(stale[DressingStore.Look.SATURATION], 0.437, "%s: changed appearance in the same region wins" % id)
+	BakedRooms.hold(catalogue, original)
+	baked.looks = func(_room: String) -> Dictionary: return {"saturation": 0.3719}
+	var custom: Array = fill.appearance_of(row, catalogue, baked, id)
+	check_eq(custom[DressingStore.Look.SATURATION], 0.3719, "%s: a custom look takes precedence" % id)
+	check(DressingStore.appearance_at({}, index).is_empty(), "%s: an old tile asks for live resolution" % id)
+
+class DressingProbe:
+	extends RoomFill
+
+	func rows_released() -> bool:
+		return _grouped.is_empty()
+
+	func prime(above: Dictionary[String, Array], below: Dictionary[String, Array]) -> void:
+		_fill_key = ["full"]
+		_looks["base||floor|full|true"] = above
+		_looks["base||floor|full|false"] = below
+
+	func apply_sequence(ready: ReadyDressing, id: String, descriptor: Array) -> void:
+		_bind_looks(ready, id, descriptor, "", Time.get_ticks_usec())
+
+func fill_changes_tree_kit(store: TileStore, near: String) -> void:
+	var before: Variant = ProjectSettings.get_setting(GraphicsWords.KIT_SETTING, null)
+	var fill := DressingProbe.new()
+	fill.store = store
+	GraphicsSettings.set_live_tree_kit("full")
+	fill.start(catalogue, overlay, near)
+	fill.step(0, true)
+	for _slice: int in fill.progress().y:
+		if fill.looks_made > 0 or fill.ready():
+			break
+		fill.step(0, true)
+	check(fill.looks_made == 1 and fill.dressings_made > 1 and fill.progress().x < fill.progress().y, "one full look is bound while more tree rows wait")
+	GraphicsSettings.set_live_tree_kit("light")
+	var light := RoomFill.dressing_key(catalogue)
+	for _slice: int in fill.progress().y + 1:
+		if fill.ready():
+			break
+		fill.step(0, true)
+	ProjectSettings.set_setting(GraphicsWords.KIT_SETTING, before)
+	check(fill.stage == RoomFill.READY and fill.rows_released(), "the sliced fill finishes and releases the grouped rows")
+	check(light[0] == "light" and fill.same_key(light) and fill.looks_made == 1, "the remaining rows stop binding looks for the old kit")
+	var grounds: int = 0
+	var made: int = fill.floors_made
+	for row: int in store.room_count():
+		check(not fill.dressing_ready(row, light), "row %d does not offer a full dressing under the light key" % row)
+		if store.room_families(row) & RoomTileKeys.GROUND:
+			grounds += 1
+			var sink: RoomSink = fill.ground_sink(row)
+			check_eq(sink.floors.size(), sink.of_part(RoomSink.GROUND).size(), "row %d keeps one floor per ground batch" % row)
+	check_eq(made, grounds, "every ground row was prepared once")
+	check_eq(fill.floors_made, made, "reading the prepared floors makes none on demand")
+
+func sequence_fixture(appearance: Array, kit: String = "full", kinds: String = "abaa", split: int = 3) -> ReadyDressing:
+	var ready := ReadyDressing.new()
+	ready.own = DressingPlan.new()
+	if split >= 0:
+		ready.features = DressingPlan.new()
+	for i: int in kinds.length():
+		var plan: DressingPlan = ready.own if split < 0 or i < split else ready.features
+		var rows := DressingRows.new(kinds[i])
+		rows.count = i + 1
+		plan.rows.append(rows)
+	var count: int = ready.prepare_rows(kit, appearance)
+	check(count == 10, "preparing the ordered look key still counts every instance")
+	return ready
+
+func check_dressing_sequences() -> void:
+	var fill := DressingProbe.new()
+	var above: Dictionary[String, Array] = {"a": [ArrayMesh.new()], "b": [ArrayMesh.new()]}
+	var below: Dictionary[String, Array] = {"a": [ArrayMesh.new()]}
+	fill.prime(above, below)
+	var descriptor: Array = ["", Color.WHITE, 0.28000000000001, Color.WHITE, true, "base|", "|floor|", false, ""]
+	var first := sequence_fixture(descriptor)
+	fill.apply_sequence(first, "one", descriptor)
+	var second_descriptor: Array = descriptor.duplicate()
+	var second := sequence_fixture(second_descriptor)
+	fill.apply_sequence(second, "two", second_descriptor)
+	check(is_same(first.looks, second.looks) and first.looks.is_read_only(), "identical baked sequences share one frozen result across tiles")
+	var own: Array = first.looks[DressingStore.OWN]
+	var features: Array = first.looks[DressingStore.FEATURES]
+	check(own.is_read_only() and features.is_read_only() and own.size() == 3 and features.size() == 1
+		and is_same(own[0], above["a"]) and is_same(own[1], above["b"]) and is_same(own[2], above["a"]) and is_same(features[0], below["a"]),
+		"own order and repetitions survive and features always use the lower look")
+	var key: PackedByteArray = sequence_fixture(descriptor).take_sequence(descriptor, "")
+	check(not key.is_empty() and key != sequence_fixture(descriptor, "light").take_sequence(descriptor, ""), "different kits do not share")
+	check(key != sequence_fixture(descriptor, "full", "baaa").take_sequence(descriptor, ""), "a different row order does not share")
+	check(key != sequence_fixture(descriptor, "full", "abaa", 2).take_sequence(descriptor, ""), "the same kinds split across different plans do not share")
+	check(sequence_fixture(descriptor, "full", "abaa", 4).take_sequence(descriptor, "") != sequence_fixture(descriptor, "full", "abaa", -1).take_sequence(descriptor, ""),
+		"an empty feature plan differs from an absent plan")
+	second_descriptor[DressingStore.Look.SATURATION] = 0.28
+	check(key != sequence_fixture(second_descriptor).take_sequence(second_descriptor, ""), "the rounded resource prefix cannot merge different exact saturation values")
+	check(sequence_fixture(descriptor).take_sequence(descriptor.duplicate(), "").is_empty(), "a live descriptor bypasses sharing even if the values match")
+	check(sequence_fixture(descriptor).take_sequence(descriptor, "trial").is_empty(), "a room's trial wood bypasses sharing")
+	var blocked := sequence_fixture(second_descriptor)
+	var placeholder := ArrayMesh.new()
+	ModelMeshes.mark(placeholder, PackedStringArray(["pending"]))
+	below["a"] = [placeholder]
+	fill.apply_sequence(blocked, "three", second_descriptor)
+	check(blocked.looks.is_empty() and fill.looks_made == 2 and fill.look_times.get("sequences", 0) == 1, "one stand-in prevents publication of the whole new sequence")
+
 func fill_makes_every_dressing(fill: RoomFill, chosen: Dictionary, policy: DiscoveryPolicy) -> void:
+	check_dressing_sequences()
 	var key: Array = RoomFill.dressing_key(catalogue)
 	var dressed: int = 0
 	var rows_of: Dictionary[int, ReadyDressing] = {}
@@ -415,6 +1083,7 @@ func fill_makes_every_dressing(fill: RoomFill, chosen: Dictionary, policy: Disco
 		if row < 0:
 			continue
 		dressed += 1
+		check_appearance(fill, row, id)
 		check(fill.dressing_ready(row, key), "%s: the fill made the room's dressing while it read the tiles" % id)
 		var ready: ReadyDressing = fill.dressing(row, key, catalogue)
 		check(ready != null and ready == fill.dressing(row, key, catalogue), "%s: the dressing is made once and kept" % id)
@@ -428,7 +1097,10 @@ func fill_makes_every_dressing(fill: RoomFill, chosen: Dictionary, policy: Disco
 	if not rows_of.is_empty():
 		var row: int = rows_of.keys()[0]
 		var ready: ReadyDressing = rows_of[row]
-		var other: Array = [key[0], key[1], (key[2] as Dictionary).duplicate(true), key[3]]
+		var toggled: Array = key.duplicate()
+		toggled[4] = not bool(key[4])
+		check(not fill.dressing_ready(row, toggled), "a live feature change invalidates the prepared plan")
+		var other: Array = [key[0], key[1], (key[2] as Dictionary).duplicate(true), key[3], key[4]]
 		check(not fill.dressing_ready(row, other), "another dial is not taken for this one")
 		var again: ReadyDressing = fill.dressing(row, other, catalogue)
 		check(again != null and again != ready and again.own.rows.size() == ready.own.rows.size(), "another dial's dressing is made again from the kept tile")

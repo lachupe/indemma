@@ -61,12 +61,13 @@ const LIP_BACK: float = 9.0
 const SHADE_FOOT: float = 0.0
 const ROCK := Color(0.42, 0.39, 0.35)
 
-## The storey drawn for, and what it was drawn from; the tower's sections and the walls' mesh, for the checks.
 var level: Dictionary = {}
 var tower: Node3D
 var walls: MeshInstance3D
 var depths: Node3D
 var _key: String = ""
+var _asked: Array = []
+var _stands: bool = false
 
 func _init() -> void:
 	name = "ChimneyShaft"
@@ -89,16 +90,23 @@ func follow(window: MapWindow) -> void:
 		visible = false
 		return
 	var layout: MapLayout = catalogue.layout
+	var asked: Array = [catalogue.get_instance_id(), layout.get_instance_id(), layout.version, layout.places.version,
+		window.current, window.active_frame, window.origin]
+	if asked != _asked:
+		_asked = asked
+		_stands = ask(window, catalogue, layout)
+	visible = _stands and window.details_shown
+
+func ask(window: MapWindow, catalogue: MapCatalogue, layout: MapLayout) -> bool:
 	var storey: int = layout.storey_of(window.current)
 	var found: Array[Dictionary] = ChimneyLevels.on_storey(catalogue, window.active_frame, storey)
 	if found.is_empty() or layout.frame_of(window.current) != window.active_frame or BakedRooms.flag(catalogue, window.current, "spiral"):
-		visible = false
-		return
+		return false
 	var key: String = "%s|%d|%s|%d" % [window.active_frame, storey, window.origin, layout.version]
 	if key != _key:
 		_key = key
 		build(catalogue, found, window.origin)
-	visible = window.details_shown
+	return true
 
 ## A point of the frame (x, y in cells, `height` the frame's height) in the window, from its origin.
 static func in_window(at: Vector2, height: float, origin: Vector3i) -> Vector3:

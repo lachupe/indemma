@@ -50,7 +50,7 @@ func run() -> void:
 			count[str(entry["masonry"])] += 1
 			var terrain: String = str(map.field(id, "terrain", ""))
 			var patch: Dictionary = overlay.resolve(map, id)
-			var drawn: String = str(patch.get("masonry", CaveRule.default_family(terrain)))
+			var drawn: String = CaveRule.family_of(patch, terrain, RoomFacts.up_a_tree(map, overlay, id))
 			var wanted: String = MasonryRule.of_words(str(entry["masonry"]), patch.get("materials"), str(map.field(id, "description", "")))
 			if wanted == "hewn":
 				drawn = "hewn" if bool(patch.get("hewn", false)) and (drawn == "natural" or not str(patch.get("wall_kit", "")).is_empty()) else drawn

@@ -11,7 +11,7 @@ from bake.shared import way_shape as ws
 
 def wall_depths(ctx, rid):
     w = ctx.w
-    masonry = str(w.resolve(rid).get("masonry", look.default_family(w.catalogue.field(rid, "terrain", ""))))
+    masonry = look.family_of(w.resolve(rid), w.catalogue.field(rid, "terrain", ""), w.up_a_tree(rid))
     aloft = presentation.stands_aloft(w, rid)
     result = []
     for side in range(4):

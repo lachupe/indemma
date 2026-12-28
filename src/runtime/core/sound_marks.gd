@@ -12,7 +12,7 @@ const ROOM: StringName = &"sound_room"
 const ALL: Array[StringName] = [FIRE, TORCH, LAVA, WATERFALL, DRIPS, SPRAY, LEAVES]
 
 const FIRES: Dictionary[String, StringName] = {"torch": TORCH, "hearth": FIRE, "campfire": FIRE, "brazier": FIRE}
-const LAMPS: Dictionary[String, StringName] = {"torch": TORCH, "fire": FIRE, "campfire": FIRE, "lava": LAVA}
+const LAMPS: Dictionary[String, StringName] = {"torch": TORCH, "fire": FIRE, "campfire": FIRE, "great_fire": FIRE, "lava": LAVA}
 const PARTICLES: Dictionary[String, StringName] = {"drips": DRIPS, "spray": SPRAY, "leaves": LEAVES, "embers": FIRE}
 
 static func mark(node: Node, group: StringName, room: String) -> void:

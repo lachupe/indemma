@@ -231,7 +231,7 @@ func level_rooms(catalogue: MapCatalogue, in_frame: StringName, in_level: int) -
 static func space_rooms(layout: MapLayout, in_frame: StringName, in_level: int) -> PackedStringArray:
 	var found: PackedStringArray = []
 	for id: String in SpaceRead.members_at(layout, in_frame, in_level):
-		if not layout.deathtrap(id):
+		if not layout.undrawn(id):
 			found.append(id)
 	return found
 
@@ -439,7 +439,7 @@ func make_rooms(job: Dictionary, until_usec: int) -> bool:
 		var widths: Color = ground[2]
 		batch.set_instance_color(i, tint)
 		colours.append(tint)
-		kinds.append(int(ground[1]))
+		kinds.append(GroundTable.kind_code(key, int(ground[1]), layout.ground.marshiness))
 		batch.set_instance_custom_data(i, widths)
 		roads.append(widths)
 		if ground[3]:
@@ -771,7 +771,7 @@ static func level_rooms_of(catalogue: MapCatalogue) -> Dictionary[int, PackedStr
 	var layout: MapLayout = catalogue.layout
 	var sorted: Dictionary[int, Array] = {}
 	for candidate: String in catalogue.room_table.ids():
-		if layout.frame_of(candidate) != MapLayout.WORLD or layout.deathtrap(candidate):
+		if layout.frame_of(candidate) != MapLayout.WORLD or layout.undrawn(candidate):
 			continue
 		if layout.storey_in_space(candidate) != 0:
 			continue

@@ -2,6 +2,7 @@ class_name TileStore
 extends RefCounted
 
 const NAME: String = BakeFolder.CAVE_SHELL
+const SHELL_META: StringName = &"cave_shells"
 const HEADER: int = 8
 const MAGIC: String = "TIL1"
 const RECORDS_ONLY: int = -1
@@ -48,13 +49,17 @@ var start: int = 0
 var tile: float = 128.0
 var materials: Array = []
 var doors: Dictionary = {}
+var seams: Dictionary = {}
 var frame_of: Dictionary[String, String] = {}
+var surface_of: Dictionary[String, String] = {}
 var rock_of: Dictionary[String, String] = {}
 var formation_kinds: Array = []
 var layers: Array = [""]
 var opened: FileAccess = null
+var faults: int = 0
 var variant: bool = false
 var strings: PackedStringArray = []
+var prop_preload: Dictionary = {}
 var tile_rows := PackedByteArray()
 var room_rows := PackedByteArray()
 var ask_rows := PackedByteArray()
@@ -64,10 +69,17 @@ var _fields_lock := Mutex.new()
 var _fields: Dictionary[String, Dictionary] = {}
 var _tiles_lock := Mutex.new()
 var _tiles: Dictionary[String, Dictionary] = {}
+var _faces_lock := Mutex.new()
+var _faces: Dictionary[String, TriangleMesh] = {}
+var _faces_alive: Dictionary[String, WeakRef] = {}
+var faces_made_on_main: int = 0
 var _tile_order: PackedStringArray = []
 
 static func of(catalogue: Object) -> TileStore:
-	return held(catalogue, &"cave_shells", NAME)
+	return held(catalogue, SHELL_META, NAME)
+
+static func kept_on(catalogue: Object) -> TileStore:
+	return catalogue.get_meta(SHELL_META) as TileStore if catalogue != null and catalogue.has_meta(SHELL_META) else null
 
 static func held(catalogue: Object, meta: StringName, file: String) -> TileStore:
 	if catalogue == null:
@@ -106,7 +118,10 @@ static func read(named: String) -> TileStore:
 			store.owned[str(room)] = true
 			store.rock_of[str(room)] = str(store.frames[frame].get("rock", ""))
 			store.frame_of[str(room)] = frame
+		store.surface_of.merge(store.frames[frame].get("surfaces", {}) as Dictionary)
 		store.doors.merge(store.frames[frame].get("doors", {}) as Dictionary)
+		for room: Variant in store.frames[frame].get("seams", {}):
+			(store.seams.get_or_add(str(room), {}) as Dictionary).merge(store.frames[frame]["seams"][room] as Dictionary, true)
 	return store
 
 func read_rooms(handle: FileAccess, named: String) -> bool:
@@ -134,8 +149,30 @@ func read_rooms(handle: FileAccess, named: String) -> bool:
 	variant = true
 	path = named
 	start = handle.get_position()
+	if code.has("prop_preload_v1"):
+		prop_preload = _read_preload(handle)
 	opened = handle
 	return true
+
+func _read_preload(handle: FileAccess) -> Dictionary:
+	var offset: int = start
+	if not tile_rows.is_empty():
+		var last: int = tile_rows.size() - TILE_ROW
+		offset += tile_rows.decode_u64(last + 12) + tile_rows.decode_u32(last + 20)
+	var length: int = handle.get_length() - offset
+	if offset < start or length <= 0 or length > 16 * 1024 * 1024:
+		return {}
+	handle.seek(offset)
+	var raw: PackedByteArray = handle.get_buffer(length)
+	handle.seek(start)
+	if raw.size() != length:
+		return {}
+	var hash := HashingContext.new()
+	hash.start(HashingContext.HASH_SHA256)
+	hash.update(raw)
+	if hash.finish().hex_encode() != code["prop_preload_v1"]:
+		return {}
+	return TypedRead.dict_of(bytes_to_var(raw))
 
 func room_count() -> int:
 	return room_rows.size() / ROOM_ROW
@@ -192,6 +229,10 @@ static func room_record(geometry: Dictionary, index: int, slot: int) -> Dictiona
 static func parsed(text: PackedByteArray) -> Variant:
 	return JSON.parse_string(text.get_string_from_utf8())
 
+func seam_of(id: String, side: int) -> Vector2:
+	var held: Array = (seams.get(id, {}) as Dictionary).get(str(side), [])
+	return Vector2(float(held[0]), float(held[1])) if held.size() == 2 else Vector2.ZERO
+
 func look_of(frame: String) -> String:
 	return str((frames.get(frame, {}) as Dictionary).get("rock", "6a6058"))
 
@@ -215,6 +256,7 @@ func material_key(index: int) -> String:
 
 func fault(why: String) -> void:
 	_read_lock.lock()
+	faults += 1
 	var first: bool = not _warned.has(why)
 	_warned[why] = true
 	_read_lock.unlock()
@@ -230,7 +272,7 @@ func fields_of(frame: String, read: Callable) -> Dictionary:
 	return held
 
 func section(row: Array) -> PackedByteArray:
-	if opened == null or row.size() < 3:
+	if not is_instance_valid(opened) or row.size() < 3:
 		return PackedByteArray()
 	var packed: int = int(row[1])
 	var size: int = int(row[2])
@@ -270,6 +312,34 @@ func kept_tile(key: String, row: Array, most: int, tags: Array[int] = EVERY_SECT
 		_tile_order.remove_at(0)
 	_tiles_lock.unlock()
 	return found
+
+func held_faces(key: String) -> TriangleMesh:
+	_faces_lock.lock()
+	var held: TriangleMesh = _faces.get(key)
+	if held == null and _faces_alive.has(key):
+		held = _faces_alive[key].get_ref()
+	_faces_lock.unlock()
+	return held
+
+## Every tile's triangles let go, as in a fresh run; a test starts its measure from here.
+func forget_faces() -> void:
+	_faces_lock.lock()
+	_faces.clear()
+	_faces_alive.clear()
+	_faces_lock.unlock()
+
+func kept_faces(key: String, most: int, make: Callable) -> TriangleMesh:
+	var held: TriangleMesh = held_faces(key)
+	if held != null:
+		return held
+	held = make.call()
+	_faces_lock.lock()
+	_faces[key] = held
+	_faces_alive[key] = weakref(held)
+	while _faces.size() > most:
+		_faces.erase(_faces.keys()[0])
+	_faces_lock.unlock()
+	return held
 
 static func decode_tile(raw: PackedByteArray, store: TileStore = null, tags: Array[int] = EVERY_SECTION,
 		unpack: Callable = Callable()) -> Dictionary:
@@ -360,7 +430,7 @@ static func geometry(raw: PackedByteArray, at: int, end: int, store: TileStore, 
 			return {"records": records, "batches": batches}
 		var length: int = raw.decode_u32(at + 2)
 		var text: PackedByteArray = raw.slice(at + RECORD_HEAD, at + RECORD_HEAD + length)
-		records[raw.decode_u16(at)] = bytes_to_var(text) if store != null and store.variant else parsed(text)
+		records[raw.decode_u16(at)] = bytes_to_var(text) if is_instance_valid(store) and store.variant else parsed(text)
 		at += RECORD_HEAD + length
 	if records_only:
 		return {"records": records, "batches": batches}

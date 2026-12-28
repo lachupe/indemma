@@ -28,7 +28,9 @@ func run() -> void:
 	var waiting: Dictionary = share.queue_request(request(first))
 	check(share.outbox().is_empty() and share.held.size() == 1 and str(waiting["message"]).contains("join"),
 		"out of the program a request is held, nothing is queued, and the player is asked to join")
+	share.dialog.contact.text = "typed, then Not now"
 	share.dialog.canceled.emit()
+	check(share.contact.is_empty(), "Not now keeps no contact")
 	check(share.held.is_empty() and share.outbox().is_empty() and share.asked and not share.should_offer(),
 		"Not now: nothing is sent, the held request is dropped, the banner is not offered again")
 	var later := FindsShare.new()
@@ -38,19 +40,44 @@ func run() -> void:
 	later.free()
 	share.queue_request(request(first))
 	share.dialog.open(share.enabled)
-	check(share.dialog.ok_button_text == "Join" and share.dialog.dialog_text.contains(DataProgramDialog.ASK), "out: the dialog asks to join")
-	check(share.dialog.dialog_text.begins_with(DataProgramDialog.OUT) and share.dialog.dialog_text.find("What is sent") < share.dialog.dialog_text.find("When\n")
-		and share.dialog.dialog_text.find("When\n") < share.dialog.dialog_text.find("What stays private"),
+	check(share.dialog.ok_button_text == "Join" and share.dialog.words.text.contains(DataProgramDialog.ASK), "out: the dialog asks to join")
+	check(share.dialog.words.text.begins_with(DataProgramDialog.OUT) and share.dialog.words.text.find("What is sent") < share.dialog.words.text.find("When\n")
+		and share.dialog.words.text.find("When\n") < share.dialog.words.text.find("What stays private"),
 		"out: the state first, then What is sent, When, What stays private (FEAT.438)")
+	share.dialog.contact.text = " frodo@shire.example "
 	share.dialog.confirmed.emit()
 	check(share.enabled and share.held.is_empty() and share.outbox().size() == 1, "Join turns sharing on and sends the held request")
-	share.dialog.open(share.enabled)
-	check(share.dialog.ok_button_text == "Opt out" and share.dialog.dialog_text.begins_with(DataProgramDialog.IN)
-		and share.dialog.dialog_text.ends_with(DataProgramDialog.OPT_OUT_LINE), "in: the state first, and the dialog offers Opt out and says what it does")
+	var reachable: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(share.outbox()[0]))
+	check_eq(str(reachable["payload"]["contact"]), "frodo@shire.example", "the contact given with Join goes with the request that waited for it")
+	share.open_program()
+	check_eq(share.dialog.contact.text, "frodo@shire.example", "the form shows the contact it keeps")
+	share.dialog.contact.text = "Frodo"
+	share.dialog.canceled.emit()
+	var kept := FindsShare.new()
+	kept.root = root
+	kept.load_config()
+	check(share.enabled and kept.contact == "Frodo", "staying in keeps the changed contact over a restart")
+	kept.free()
+	share.open_program()
+	check(share.dialog.ok_button_text == "Opt out" and share.dialog.words.text.begins_with(DataProgramDialog.IN)
+		and share.dialog.words.text.ends_with(DataProgramDialog.OPT_OUT_LINE), "in: the state first, and the dialog offers Opt out and says what it does")
+	var consents: Array[bool] = []
+	share.consent_changed.connect(func(given: bool) -> void: consents.append(given))
 	share.dialog.confirmed.emit()
-	check(not share.enabled, "Leave turns sharing off")
+	check(not share.enabled and share.contact.is_empty(), "Leave turns sharing off and forgets the contact")
+	check(share.outbox().is_empty(), "Leave deletes what waited to be sent: %s" % str(share.outbox()))
 	share.set_joined(true)
-	DirAccess.remove_absolute(share.outbox()[0])
+	check(consents == ([false, true] as Array[bool]), "Leave and Join each say so to the capture and the auto-examine: %s" % str(consents))
+	var agreed := FileAccess.get_file_as_string(root.path_join("install.cfg"))
+	var older := FindsShare.new()
+	older.root = root + "-older"
+	DirAccess.make_dir_recursive_absolute(older.root)
+	var written := FileAccess.open(older.root.path_join("install.cfg"), FileAccess.WRITE)
+	written.store_string(agreed.replace("terms=%d" % FindsShare.TERMS, "terms=1"))
+	written.close()
+	older.load_config()
+	check(agreed.contains("terms=%d" % FindsShare.TERMS) and not older.enabled and older.should_offer(), "who agreed to older words is out, and is asked again")
+	older.free()
 	var queued: Dictionary = share.queue_request(request(first))
 	share.queue_request(request(second))
 	check(bool(queued["ok"]) and str(queued["message"]).contains("queued"), "in the program a request is queued, and said so")
@@ -158,9 +185,12 @@ func answers(folder: String) -> void:
 	records_answer(share, 200, json, '["%s"]' % ids[0])
 	check(share.outbox().size() == 2, "a JSON list, not an object: nothing taken")
 	# AUDIT C1: fields of the wrong type are no script error, and a 200 naming none of the records is no "send at once".
-	records_answer(share, 200, json, '{"accepted":{"x":1},"duplicate":"no","rejected":7}')
+	records_answer(share, 200, json, '{"ok":true,"accepted":{"x":1},"duplicate":"no","rejected":7}')
 	check(share.outbox().size() == 2 and share.said[-1].contains("no word on the records sent") and share.wait >= FindsShare.BACKOFF[0],
 		"fields of the wrong type: the batch waits with a back-off, never re-sent at once: %s" % share.said[-1])
+	records_answer(share, 200, json, '{"accepted":["%s"],"duplicate":["%s"]}' % ids)
+	check(share.outbox().size() == 2 and share.said[-1].contains("not ok") and share.wait >= FindsShare.BACKOFF[0],
+		"a 2xx answer that does not say ok takes nothing: %s" % share.said[-1])
 	# Success, JSON.
 	records_answer(share, 200, json, '{"ok":true,"accepted":["%s"],"duplicate":["%s"],"rejected":[]}' % ids)
 	check(share.outbox().is_empty() and share.said[-1] == "the Indemma project answers again: 2 find(s) sent.",

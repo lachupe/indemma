@@ -35,11 +35,6 @@ const UNKNOWN: String = "not known yet"
 const UNANSWERED: String = "command unanswered"
 const TOO_SOON: String = "too soon"
 
-## FIX.714, the user 2026-11-29: "In fight, even with mobs, every command in the queue matters. You should not interfere.
-## Only maybe a few seconds after the last commands went in and the fight was left behind, you can for example start
-## automatically issuing the stat command." The seconds of quiet an automatic command waits for, after the latest of:
-## the player's last command, the prompt that answered it, the fight's end, a room change, the waiting or bashed flag
-## clearing. Above MMapper's own idle wait (3 s), never below MIN_QUIET_SECONDS.
 const QUIET_SECONDS: float = 5.0
 const MIN_QUIET_SECONDS: float = 4.0
 
@@ -70,6 +65,7 @@ var in_game: bool = false
 var chars_known: bool = false
 ## When the quiet began: the latest stir seen (stir(), sample()); -1 for none yet.
 var quiet_from: float = -1.0
+var _input_from: float = -1.0
 
 ## A gate that knows only the character's vitals, for a bar a test or tool binds without the explorer's contexts.
 static func over_vitals(source: Callable) -> SessionGate:
@@ -87,14 +83,19 @@ static func playing_when(source: Callable) -> SessionGate:
 ## told, and the character coming into or leaving the game.
 func listen(link: MumeLink) -> void:
 	var router: PackageRouter = PackageRouter.of(link)
-	router.on_each([Protocol.ROOM_INFO, Protocol.ROOM_CHARS_SET], receive)
+	router.on_each([Protocol.ROOM_INFO, Protocol.ROOM_CHARS_SET, Protocol.MMAPPER_INPUT_ECHO], receive)
 	router.on_session_state(on_session_state)
 	router.on_link_state(func(state: String) -> void:
 		if state == "disconnected":
 			in_game = false
 			chars_known = false)
 
-func receive(package: String, _payload: Variant) -> void:
+func receive(package: String, payload: Variant) -> void:
+	if package == Protocol.MMAPPER_INPUT_ECHO:
+		var fields: Dictionary = payload if payload is Dictionary else {}
+		if str(fields.get("source", "")) == "telnet":
+			player_sent(str(fields.get("text", "")))
+		return
 	if package == Protocol.ROOM_CHARS_SET and in_game:
 		chars_known = true
 	stir()
@@ -120,6 +121,7 @@ func now() -> float:
 ## or the room changed.
 func stir() -> void:
 	quiet_from = now()
+	_input_from = quiet_from
 
 ## The player sent a command: the quiet starts again.
 func player_sent(_text: String = "") -> void:
@@ -129,8 +131,10 @@ func player_sent(_text: String = "") -> void:
 ## not yet answered, a delayed action or a bash. Asked by every auto_wait(), and each frame by QuietRead, so that the
 ## seconds count from when it ended.
 func sample() -> void:
-	if fight_in_room() or not answered() or held_by_flags():
+	if not answered() or held_by_flags():
 		stir()
+	elif fight_in_room():
+		quiet_from = now()
 
 func answered() -> bool:
 	return not answered_source.is_valid() or bool(answered_source.call())
@@ -159,10 +163,11 @@ func auto_wait() -> String:
 func reading() -> bool:
 	return reading_source.is_valid() and bool(reading_source.call())
 
-func read_wait() -> String:
+func read_wait(instant: bool = false) -> String:
 	if in_game:
 		sample()
-	var why: String = why_not(ASK)
+	var combat_read: bool = instant and in_game and fight_in_room()
+	var why: String = why_not(SEND if combat_read else ASK)
 	if not why.is_empty():
 		return why
 	if not in_game:
@@ -171,7 +176,8 @@ func read_wait() -> String:
 		return UNKNOWN
 	if not answered():
 		return UNANSWERED
-	if quiet_from >= 0.0 and now() - quiet_from < quiet_seconds:
+	var since: float = _input_from if combat_read else quiet_from
+	if since >= 0.0 and now() - since < quiet_seconds:
 		return TOO_SOON
 	return ""
 

@@ -24,6 +24,13 @@ const WORDS: String = "The innkeeper tells you 'It will cost you 26 copper penni
 var failed: bool = false
 
 func run() -> void:
+	var prefix: String = ESC + "[38;5;196;48;2;1;31;0m"
+	var expected: String = "[bgcolor=#011f00][color=#ff0000]X[/color][/bgcolor]"
+	for split_at: int in range(1, prefix.length() + 1):
+		var stream := AnsiText.new()
+		check(stream.to_bbcode(prefix.left(split_at)).is_empty()
+			and stream.to_bbcode(prefix.substr(split_at) + "X") == expected
+			and stream.to_bbcode(ESC + "[0m[2]") == "[lb]2]", "split extended SGR at %d" % split_at)
 	var tell: String = ESC + "[32mThe " + ESC + "[1minnkeeper" + ESC + "[0;32m tells you 'It will cost you 26 copper pennies per day.'" + ESC + "[0m"
 	var bare: String = tell.replace(ESC, "")
 
@@ -51,6 +58,13 @@ func run() -> void:
 	check(AnsiText.plain("a" + ESC + "b" + ESC) == "ab", "a lone ESC goes, the text after it stays")
 	check(AnsiText.plain(ESC + "(Bword") == "word", "a character set goes")
 	check(AnsiText.plain("two\nlines " + ESC + "[33mhere") == "two\nlines here", "line breaks stay")
+	var bs: String = char(8)
+	check(AnsiText.plain("-" + bs + "\\" + bs + "|" + bs + "/" + bs) == "", "plain() strips spinner backspaces")
+	check(AnsiText.plain("abc" + bs + "d") == "abd", "plain() applies backspace")
+	check(AnsiText.plain(bs + bs + "hi") == "hi", "plain() ignores leading backspaces")
+	check(AnsiText.plain("a\n" + bs + "b") == "a\nb", "plain() does not erase across newlines")
+	check(AnsiText.coloured(ESC + "[32mabc" + bs + "d" + ESC + "[0m") == "[color=%s]abd[/color]" % GREEN, "coloured() applies backspace inside sgr")
+	check(not AnsiText.coloured(ESC + "[32ma" + ESC + "[0m" + bs + "d").contains(bs), "coloured() handles backspace after sgr reset")
 
 	# -- coloured() and dominant(): the terminal's palette --
 	var console := AnsiText.new()

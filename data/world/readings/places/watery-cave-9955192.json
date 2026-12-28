@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "watery-cave-9955192",
  "space": "space:watery-cave",
- "bundle_hash": "497ad4e5a406",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A broad natural cavern eroded into a ridge in the Tower Hills, entered from the hills to the south and sloping quickly down northward over a slick floor until it vanishes into a dark pool. Diving into the pool leads down into a small flooded cave of stale water whose muddy bottom holds rotting cloth or leather and a half-buried skeleton.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A broad cavern has been eroded"
+   "quote": "A broad cavern has been eroded",
+   "text_hash": "49fb89f6fce6"
   },
   {
    "key": "mume:6299171",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "Dark, still water fills this small cave."
+   "quote": "Dark, still water fills this small cave.",
+   "text_hash": "279e114821da"
   }
  ],
  "ways": [

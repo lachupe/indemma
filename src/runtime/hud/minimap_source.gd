@@ -9,6 +9,12 @@ var overlay: MapOverlay
 var _marks_ready: bool = false
 var _marks_of: Dictionary[int, Array] = {}
 var _places: Array[Dictionary] = []
+## What lies near a point, so that a step asks only for its own window of the map and not for every name and mark of the world:
+## level -> square of NEAR cells -> places in the list, in the list's order (the first written keeps its spot). Made at the first ask.
+const NEAR: int = 32
+var _marks_near: Dictionary[int, Dictionary] = {}
+var _places_near: Dictionary[int, Dictionary] = {}
+var _places_filed: bool = false
 
 func _init(seed_map: MapCatalogue, visual_data: MapOverlay = null, candidates: Array[Dictionary] = []) -> void:
 	_seed = seed_map
@@ -73,9 +79,7 @@ func shown(id: String, everything: bool = false) -> bool:
 
 ## Whether the exit of room `id` across `side` is a secret the player has not found (drawn as a wall).
 func way_unknown(id: String, side: String) -> bool:
-	if not has(id):
-		return false
-	return DiscoveryPolicy.of(_seed).way_unknown(_seed, id, side)
+	return _seed == null or DiscoveryPolicy.of(_seed).way_unknown(_seed, id, side)
 
 ## Whether a local space's name may be written: its way in drawn (every space with `everything`).
 func space_shown(space: StringName, everything: bool = false) -> bool:
@@ -84,13 +88,11 @@ func space_shown(space: StringName, everything: bool = false) -> bool:
 func exit_shown(id: String, side: String) -> bool:
 	return has(id) and KnownWays.shown(_seed, id, side, DiscoveryPolicy.of(_seed))
 
-func outgoing(id: String, side: String) -> Array[String]:
-	return _seed.known_outgoing(id, side) if has(id) else ([] as Array[String])
+func shown_outgoing(id: String, side: String) -> Array[String]:
+	return _seed.room_table.outgoing(id, side)
 
-func exits_of(id: String) -> Dictionary:
-	if not has(id):
-		return {}
-	return _seed.exits_of(id)
+func shown_exit(id: String, side: String) -> Dictionary:
+	return _seed.room_table.exit_of(id, side)
 
 func step_target(id: String, side: String) -> String:
 	if not has(id):
@@ -138,30 +140,51 @@ func entrances() -> Array[Dictionary]:
 		return none
 	return PlaceLabels.entrances(_seed)
 
-## Where a step through each way lands when it is a plain step: the cell beside, or the one above or below.
-const STEPS: Dictionary[String, Vector3i] = {"west": Vector3i(-1, 0, 0), "north": Vector3i(0, 1, 0), "east": Vector3i(1, 0, 0),
-	"south": Vector3i(0, -1, 0), "up": Vector3i(0, 0, 1), "down": Vector3i(0, 0, -1)}
+class ShownWays:
+	var shown_sides: int = 0
+	var unknown_sides: int = 0
+	var one_way: Array[bool] = [false, false, false, false]
+	var links: Array[Dictionary] = []
+	var up: bool = false
+	var down: bool = false
 
-func links(id: String) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
+func room_ways(id: String) -> ShownWays:
+	var ways := ShownWays.new()
 	if not has(id):
-		return result
+		return ways
 	var here: Vector3i = cell(id)
-	var exits: Dictionary = exits_of(id)
-	for side: String in STEPS:
-		if not exit_shown(id, side):
+	for index: int in BakedRooms.SIDES.size():
+		var side: String = BakedRooms.SIDES[index]
+		var visible: bool = exit_shown(id, side)
+		if not visible and way_unknown(id, side):
+			ways.unknown_sides |= 1 << index
 			continue
 		var target: String = step_target(id, side)
-		if target.is_empty() or not has(target):
-			continue
-		var there: Vector3i = cell(target)
-		if there == here + STEPS[side]:
-			continue
-		var back: String = BakedRooms.opposite(side)
-		result.append({"side": side, "to": target, "back": back,
-			"two_way": exit_shown(target, back) and id in outgoing(target, back),
-			"one_way": one_way(id, side, target), "level": there.z != here.z})
-	return result
+		ways.one_way[index] = not target.is_empty() and one_way(id, side, target)
+		if visible:
+			ways.shown_sides |= 1 << index
+			_append_link(ways, id, here, side, BakedRooms.OFFSETS[index], target, index)
+	ways.up = exit_shown(id, "up")
+	ways.down = exit_shown(id, "down")
+	if ways.up:
+		_append_link(ways, id, here, "up", Vector3i(0, 0, 1), step_target(id, "up"))
+	if ways.down:
+		_append_link(ways, id, here, "down", Vector3i(0, 0, -1), step_target(id, "down"))
+	return ways
+
+func _append_link(ways: ShownWays, id: String, here: Vector3i, side: String, offset: Vector3i, target: String, horizontal: int = -1) -> void:
+	if not has(target):
+		return
+	var there: Vector3i = cell(target)
+	if there == here + offset:
+		return
+	var back: String = BakedRooms.opposite(side)
+	ways.links.append({"side": side, "to": target, "back": back,
+		"two_way": exit_shown(target, back) and id in shown_outgoing(target, back),
+		"one_way": ways.one_way[horizontal] if horizontal >= 0 else one_way(id, side, target), "level": there.z != here.z})
+
+func links(id: String) -> Array[Dictionary]:
+	return room_ways(id).links
 
 func prepare_marks() -> void:
 	if _marks_ready or _seed == null:
@@ -192,3 +215,54 @@ func seed_room(view_id: String) -> String:
 ## The minimap's room for a seed room; "" where the minimap has none. The identity until slice 1.
 func view_room(seed_id: String) -> String:
 	return seed_id if has(seed_id) else ""
+
+## The marks of `level` that touch `area` (cells), in marks()' order; some just outside it may come along.
+func marks_near(level: int, area: Rect2) -> Array[Dictionary]:
+	var all: Array[Dictionary] = marks(level)
+	if not _marks_near.has(level):
+		var squares: Dictionary = {}
+		for index: int in all.size():
+			file_near(squares, index, Rect2(all[index]["at"], Vector2.ZERO).expand(all[index]["to"]))
+		_marks_near[level] = squares
+	return listed_near(all, _marks_near[level], area)
+
+## The places of `level` whose middle lies in `area` (cells), in places()' order; some just outside it may come along.
+func places_near(level: int, area: Rect2) -> Array[Dictionary]:
+	var all: Array[Dictionary] = places()
+	if not _places_filed:
+		_places_filed = true
+		for index: int in all.size():
+			var on: int = TypedRead.int_of(all[index], "level")
+			if not _places_near.has(on):
+				_places_near[on] = {}
+			file_near(_places_near[on], index, Rect2(all[index]["cell"], Vector2.ZERO))
+	return listed_near(all, _places_near.get(level, {}), area)
+
+static func squares_of(area: Rect2) -> Rect2i:
+	var low := Vector2i((area.position / NEAR).floor())
+	return Rect2i(low, Vector2i((area.end / NEAR).floor()) - low + Vector2i.ONE)
+
+static func file_near(squares: Dictionary, index: int, area: Rect2) -> void:
+	var over: Rect2i = squares_of(area)
+	for y: int in range(over.position.y, over.end.y):
+		for x: int in range(over.position.x, over.end.x):
+			var square := Vector2i(x, y)
+			if not squares.has(square):
+				squares[square] = PackedInt32Array()
+			var held: PackedInt32Array = squares[square]
+			held.append(index)
+			squares[square] = held
+
+static func listed_near(all: Array[Dictionary], squares: Dictionary, area: Rect2) -> Array[Dictionary]:
+	var found: Dictionary[int, bool] = {}
+	var over: Rect2i = squares_of(area)
+	for y: int in range(over.position.y, over.end.y):
+		for x: int in range(over.position.x, over.end.x):
+			for index: int in squares.get(Vector2i(x, y), PackedInt32Array()):
+				found[index] = true
+	var order: Array[int] = found.keys()
+	order.sort()
+	var near: Array[Dictionary] = []
+	for index: int in order:
+		near.append(all[index])
+	return near

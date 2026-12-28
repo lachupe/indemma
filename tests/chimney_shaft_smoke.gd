@@ -23,6 +23,13 @@ var failed: bool = false
 var app: MapExplorer
 var layout: MapLayout
 
+class CountingTable extends RoomTable:
+	var asked: int = 0
+
+	func by_server(server: String) -> String:
+		asked += 1
+		return super(server)
+
 func _initialize() -> void:
 	call_deferred("run")
 
@@ -51,6 +58,7 @@ func run() -> void:
 	await check_drawn("37771")
 	await check_drawn("37216")
 	await check_drawn("37958")
+	check_asks("37959")
 	await check_stair()
 	app.navigator.confirm_room("38942", true)
 	await settle_scene()
@@ -145,6 +153,60 @@ func check_levels() -> void:
 	check(ChimneyLevels.holes_for(app.catalogue, layout.frame_of("37771"), 3, Vector3i.ZERO).is_empty()
 		and ChimneyLevels.holes_for(app.catalogue, MapLayout.WORLD, 8, Vector3i.ZERO).is_empty(),
 		"No holes on a storey of no level, nor in the world")
+
+func check_asks(neighbour: String) -> void:
+	var window: MapWindow = app.window
+	var shaft: ChimneyShaft = window.chimney_shaft as ChimneyShaft
+	var real: MapCatalogue = window.catalogue
+	var table: RoomTable = real.room_table
+	var counting: CountingTable = copy_into(table, CountingTable.new()) as CountingTable
+	real.room_table = counting
+	shaft.follow(window)
+	counting.asked = 0
+	for i: int in range(50):
+		shaft.follow(window)
+	check(counting.asked == 0 and shaft.visible, "A settled frame does not ask for the storey's levels: %d lookups in 50" % counting.asked)
+	window.details_shown = false
+	shaft.follow(window)
+	var hidden: bool = not shaft.visible
+	window.details_shown = true
+	shaft.follow(window)
+	check(hidden and shaft.visible and counting.asked == 0, "The details toggle hides and shows the shaft with nothing asked: %d" % counting.asked)
+	var asks := func(change: String) -> void:
+		counting.asked = 0
+		shaft.follow(window)
+		var first: int = counting.asked
+		shaft.follow(window)
+		check(first > 0 and counting.asked == first and shaft.visible, "%s asks once again: %d then %d" % [change, first, counting.asked - first])
+	var origin: Vector3i = window.origin
+	window.origin = origin + Vector3i(1, 0, 0)
+	asks.call("A moved origin")
+	window.origin = origin
+	layout.version += 1
+	asks.call("A new layout version")
+	layout.places.version += 1
+	asks.call("A new places version")
+	var room: String = window.current
+	window.current = neighbour
+	asks.call("Another current room")
+	window.current = room
+	window.catalogue = copy_into(real, MapCatalogue.new()) as MapCatalogue
+	asks.call("Another catalogue")
+	window.catalogue = real
+	var frame: StringName = window.active_frame
+	window.active_frame = MapLayout.WORLD
+	shaft.follow(window)
+	check(not shaft.visible, "Another active frame: no shaft")
+	window.active_frame = frame
+	asks.call("The frame back")
+	real.room_table = table
+	shaft.follow(window)
+
+func copy_into(from: Object, to: Object) -> Object:
+	for property: Dictionary in from.get_property_list():
+		if int(property["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			to.set(str(property["name"]), from.get(str(property["name"])))
+	return to
 
 func check_stair() -> void:
 	var shares: Array[String] = []

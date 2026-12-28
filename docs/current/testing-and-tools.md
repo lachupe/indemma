@@ -252,8 +252,9 @@ broader plan.
    `ERROR`, `SCRIPT ERROR`, `test_support: FAIL`, `FAILED CHECK` or `  at:` are printed as
    `quick_gate:   NAME: ...`. A pass with `errors=N` prints `WARN NAME: N error lines (first: ...)`.
 
-The last line is `quick_gate: PASSED|NO SLOT|NOT READY|FAILED in N s; logs in DIR`. Exit codes: 0 passed, 1 failed, 75 no slot
-(run again; not a failure), 5 usage or the worktree is not ready. The broad tiers are the verifier's, not the gate's.
+The last line is `quick_gate: PASSED|PARTIAL|NO SLOT|NOT READY|FAILED in N s; logs in DIR`. `PARTIAL` means nothing failed,
+but sandbox-dependent modules could not run on that machine and must pass on arch before landing. Exit codes: 0 passed or partial,
+1 failed, 75 no slot (run again; not a failure), 5 usage or the worktree is not ready. The broad tiers are the verifier's, not the gate's.
 `tests/test_quick_gate_cache.py`, `tests/test_quick_gate_gate.py`, `tests/test_quick_gate_verifier.py` (one scratch repository, `tests/quick_gate_support.py`) and `tests/test_gate_syntax.py` check the gate without Godot.
 
 ## The verifier
@@ -297,14 +298,17 @@ They inform and do not lock; land.sh names a clash.
 ## The result cache
 
 `tools/test_cache.py` (`lookup`, `store`, `explain NAME`, `kinds`) is asked by run_all.sh before a test runs. Passes
-are stored afterwards in `<git common dir>/test-results/<key>`, shared by every worktree. Only passes are stored,
-and results older than 30 days are dropped.
+are stored afterwards in `<git common dir>/test-results/<key>`, shared by every worktree. A skipped smoke has its own result
+and never supplies a pass, whether run alone or in a shared process. Cleanup drops results older than 30 days.
+Both key types account for native and service sources and the installed native binaries.
 - **Fine key**, for a test with a trusted recorded list: its tiers and leaks lines, the map, the engine, the global
   files, and the state now of every file, folder and path it touched. A list is trusted only while nothing it names
   has changed since it was sealed.
 - **Coarse key**, for any other test: the blob hashes of every tracked file under `src/`, `scenes/`, `data/`,
-  `assets/`, `tools/`, `tests/`, plus `project.godot`, `run.sh`, `map.conf` and `export_presets.cfg`. A dirty tree is
+  `assets/`, `bake/`, `native/`, `services/`, `tools/`, `tests/`, plus `project.godot`, `run.sh`, `map.conf` and `export_presets.cfg`. A dirty tree is
   hashed from disk.
+- Python results are reusable per module with recorded dependencies (`TEST_RECORD=1` and `strace`).
+  The full `python_unittests` result cannot stand in for individual modules.
 - Never cached: serial and idle tests, the capture, live and nightly tiers, variants, `--cold` runs.
 - `--no-cache` (or `TEST_CACHE=0`) runs everything and stores again. `--coarse` (or `TEST_CACHE_COARSE=1`) uses the
   coarse key only.
@@ -388,6 +392,9 @@ requested, and is named as off-screen in the report.
   - `#fine on|off`: Graphics > Fine ground (off as the laptop preset has it). `#water plain|low|high`: Graphics >
     Water. `#grid off|full|soft`: the room grid's mode (FEAT.385).
   - `#accent NAME`: the look every accent takes (PropLooks.ACCENT_LOOKS), to picture each.
+  - `#shell SPACE RES_PATH [ROOM ...]|off`: a shell plan drawn by the game's own shell reader over the space (its `model`
+    set for the run, no bake), the space's old body (masses, lids, cap, the side walls of its rooms) hidden from every
+    picture; the reply measures the shell and the named rooms in the world. Stand in a room beside the space first.
   - `#stats [FRAMES]`: draw calls, primitives and ms a frame over FRAMES (10), resident memory, the dressing.
   - `#dump sides ID,...|near X0 Z0 X1 Z1`: what stands on a room's sides (SideNodes), or every drawn node in a box.
 - `tools/verify_capture.sh VIEWS OUT` runs a view list on the GPU: a view a line (`name:room:...`, as `#view` takes
@@ -403,7 +410,7 @@ requested, and is named as off-screen in the report.
   `tools/capture_diff.py` compares two sets, and `tools/render_capture_set.sh` takes a renderer set.
 - `#wait` and `#shot` read tools/lib/capture_events.gd, never a clock: `settled` is every part at once: the body in
   the room asked for; the window building nothing (`MapWindow.building()`: settled, the surround, the distant map, the
-  window's hooks), no plan, view or mob body waiting; no kit read, barrier or land bake pending; the shader warm-up
+  window's hooks), no plan, view or mob body waiting; no kit read, barrier or near land tile pending; the shader warm-up
   through, FeatureWarm idle and no Graphics choice held at its old word (`features_idle()`, named in the reply's `busy` as
   `feature_warm` and `held`); the camera, the words over the world, the exit lines' strength and the land's cut at rest; one laid-out
   frame of the interface.
@@ -435,7 +442,7 @@ test can see into a smoke-test check of its area. The standing checks, by area (
 - **D** buildings: hobbit holes in the Shire only, doors are what they are named, lids above walls, Bree walled;
 - **E** ground, light and sky: **E1** no grid lines or straight seams in the ground, muted palette, zooming out never
   darkens, a sky above, hedgerows not trimmed lines;
-- **F** exits and marks: deathtraps not drawn, climbs marked, discovery hides the undiscovered, **F8** roads always
+- **F** exits and marks: fall deathtraps not drawn, climbs marked, discovery hides the undiscovered, **F8** roads always
   connect and wander;
 - **G** figures and camera: everyone in view, no name over the player, the Alt ghost;
 - **H** minimap and panel (in game only);

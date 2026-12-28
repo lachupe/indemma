@@ -184,6 +184,42 @@ class OneOwner(unittest.TestCase):
         self.assertNotIn("1", self.record["frames"][""]["storeys"])
 
 
+def tree_fixture():
+    rooms = {
+        "1": ("", 0, cell_rect(1, 0)),
+        "2": ("", 0, (1.5, -0.5, 2.5, 0.0)),
+        "3": ("", 0, cell_rect(3, 0)),
+        "4": ("", 0, cell_rect(4, 0)),
+        "5": ("", 0, cell_rect(5, 0)),
+        "6": ("space:bare", 0, cell_rect(6, 0)),
+    }
+    spaces = {"space:bare": {"display": "portal", "parent": "", "inside": False}}
+    return owners.Inputs(rooms, {"6": "space:bare"}, spaces, {}, fixed=["1", "2", "3", "4", "6"], aloft=["1", "2", "3", "6"],
+                         owned=lambda cell: tuple(cell) == (3, 0))
+
+
+class UpATree(unittest.TestCase):
+    def setUp(self):
+        self.inputs = tree_fixture()
+        self.record = owners.compose(self.inputs)
+
+    def test_the_land_draws_under_a_room_up_a_tree_whether_or_not_it_owns_the_cell(self):
+        for point in ((1.0, 0.0), (2.0, -0.25), (3.0, 0.0)):
+            self.assertEqual(owners.chain_at(self.record, "", 0, point), [["land", ""]], point)
+
+    def test_a_bridge_and_a_floor_on_a_cell_the_land_does_not_own_keep_their_plates(self):
+        for rid in ("4", "5"):
+            self.assertEqual(owners.owner(owners.chain_at(self.record, "", 0, (float(rid), 0.0)), {"seen:" + rid}), "room:" + rid)
+
+    def test_a_room_up_a_tree_in_a_frame_is_not_the_worlds_land(self):
+        self.assertEqual(owners.owner(owners.chain_at(self.record, "space:bare", 0, (6.0, 0.0)), {"seen:6"}), "room:6")
+
+    def test_a_room_up_a_tree_cuts_nothing_from_the_land(self):
+        from bake.land_inputs import land_inputs
+        plates, held = land_inputs.plates_of(self.inputs)
+        self.assertEqual((sorted(plates), held), (["4", "5"], {}))
+
+
 class TheLandFollowsTheOwners(unittest.TestCase):
     """The land as the game draws it, from the exported land inputs alone: the permanent cuts (whole cells, partial plates) and a
     held room's rect cut while the window draws its floor (GroundTextures.left_to_land()); the window's floors from its own rule
@@ -310,7 +346,7 @@ class StepFolders(unittest.TestCase):
         edges = gzip.compress(b'{"world": {"1": [-0.5, -0.5, 1, 1, 0]}}')
         files = {
             "frame_land.bin": b"z" + zlib.compress(b"FLND" + struct.pack("<I", len(frame_header)) + frame_header),
-            "heights.json": b'{"fixed": {}}',
+            "heights.json": b'{"fixed": {"1": {"kind": "aloft"}, "2": {"arch": 0.5}}}',
             "surface_mask.bin": zlib.compress(b"\x01"),
             "world.json": json.dumps(world).encode(),
         }
@@ -344,6 +380,12 @@ class StepFolders(unittest.TestCase):
             with chdir(root), patch.object(owners.paths, "ROOT", str(root)), redirect_stdout(StringIO()):
                 self.assertEqual(owners.main(args), 0)
                 self.assertEqual([path.name for path in output.iterdir()], ["ground_owners.json.gz"])
+                store = Store(store_path)
+                try:
+                    read = owners.read(str(inputs), store)
+                finally:
+                    store.close()
+                self.assertEqual((read.fixed, read.aloft), ({"1", "2"}, {"1"}))
                 (output / "ground_owners.json.gz").unlink()
                 for name in files:
                     with self.subTest(input=name):

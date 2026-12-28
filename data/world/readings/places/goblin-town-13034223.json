@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "goblin-town-13034223",
  "space": "space:goblin-town-2",
- "bundle_hash": "4afc853ff732",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
  "summary": "A dry cave off a cliff trail, entered through a narrow arch, with a hidden crack in its north wall stopped by a wedged boulder. Behind the crack a second small cave leads by a narrow tunnel down into the guard room of an orc lair.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "this dry cave really looks like"
+   "quote": "this dry cave really looks like",
+   "text_hash": "0a6dfd3bfb43"
   },
   {
    "key": "mume:12154033",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the rock is marred by a large crack"
+   "quote": "the rock is marred by a large crack",
+   "text_hash": "b722e1efc91f"
   }
  ],
  "ways": [],

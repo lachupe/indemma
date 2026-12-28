@@ -335,6 +335,8 @@ static func cliff_rows(input: FaceInput, side: int, plane: Vector3, step: Dictio
 	var toes := PackedVector3Array()
 	var normal: Vector3 = input.normals[side]
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
+	var opened: Array[Vector3] = RoomFaces.face_openings(step, plane, tangent)
+	var footed: Array[Vector3] = RoomFaces.face_openings(step, plane, tangent, "footing", 0.0)
 	var run: float = tangent.x + tangent.z
 	var key: String = input.edge_key(side)
 	var height: float = absf(RoomFaces.face_gap(step, rise, grounds))
@@ -356,6 +358,9 @@ static func cliff_rows(input: FaceInput, side: int, plane: Vector3, step: Dictio
 	if not cliffed:
 		runs_on = Vector2(maxf(runs_on.x, meets.x), maxf(runs_on.y, meets.y))
 	var toned: bool = height > CLIFF_TONE.x
+	var dresses: bool = rise < 0.0 and input.catalogue != null and not input.id.is_empty() \
+		and input.catalogue.layout.terrain_of(input.id) in ["CITY", "ROAD"]
+	var downs: Array[bool] = []
 	var row: Array = RoomFaces.face_row(input, side)
 	var middle: float = row[1]
 	var waves := RandomNumberGenerator.new()
@@ -385,6 +390,9 @@ static func cliff_rows(input: FaceInput, side: int, plane: Vector3, step: Dictio
 		var line_at: Vector3 = plane + tangent * lines[index] if cliffed else at
 		var map_at: float = (line_at - plane).dot(tangent) * run
 		var on_line: float = middle + map_at
+		var jamb: float = RoomFaces.face_jamb(opened, (at - plane).dot(tangent))
+		if not is_nan(jamb):
+			map_along = roundi(jamb * run)
 		var own: float = owns[index]
 		var theirs: float = theirses[index]
 		var low: float = minf(own, theirs)
@@ -394,6 +402,7 @@ static func cliff_rows(input: FaceInput, side: int, plane: Vector3, step: Dictio
 		var toward: Vector3 = -normal if theirs > own else normal
 		looks.append(toward)
 		gaps.append(gap)
+		downs.append(theirs <= own)
 		tones.append(clampf((maxf(gap, CLIFF_TONE_WHOLE * height) - CLIFF_TONE.x) / (CLIFF_TONE.y - CLIFF_TONE.x), 0.0, 1.0) if toned else -1.0)
 		lights.append(row_light(on_line, phases[13], streak_seed))
 		if cliffed:
@@ -495,21 +504,26 @@ static func cliff_rows(input: FaceInput, side: int, plane: Vector3, step: Dictio
 							out = maxf(out, minf(to_line + 0.15, lean_run))
 				var slide: float = rng.randf_range(-CLIFF_SLIDE, CLIFF_SLIDE)
 				if column.is_empty():
+					var shut: bool = RoomFaces.face_in_opening(opened, (at - plane).dot(tangent))
+					var stood: bool = RoomFaces.face_on_wall(footed, (at - plane).dot(tangent))
 					var toe: float = out + scree_run * full * (1.0 if joint else rng.randf_range(0.8, 1.15))
 					var lump: float = out + scree_run * full * (0.5 if joint else rng.randf_range(0.3, 0.7))
-					if cliffed:
+					if shut or stood:
+						toe = 0.0
+						lump = 0.0
+					if cliffed and not stood:
 						lump = out + (lean_run - out) * (lump - out) / maxf(toe - out, 0.001)
 						toe = lean_run
 					var toe_at: Vector3 = at + way_out * toe
 					var toe_ground: float = RoomFaces.face_ground_near(input, side, step, rise, toe_at, gone) if spreads.is_empty() or cliffed \
 						else (input.floor_at(toe_at) if toward.dot(normal) < 0.0 else RoomFaces.face_land(input, toe_at))
-					column.append(Vector3(toe_at.x, minf(toe_ground, rock_foot) - 0.25, toe_at.z))
+					column.append(Vector3(toe_at.x, rock_foot if shut else (low if stood else minf(toe_ground, rock_foot)) - 0.25, toe_at.z))
 					toes.append(toe_at)
 					column.append(Vector3(at.x, lerpf(low, rock_foot, 0.55 if joint else rng.randf_range(0.35, 0.75)), at.z) + way_out * lump)
 					if first:
 						shades.append_array([CLIFF_FOOT_SHADE * 0.94, CLIFF_FOOT_SHADE * 0.97])
 				column.append(Vector3(at.x, lerpf(rock_foot, high, t), at.z) + way_out * out
-					+ tangent * run * slide * full * (0.0 if from_end < 0.5 or absf(map_at - roundf(map_at)) > 0.01 else 1.0))
+					+ tangent * run * slide * full * (0.0 if from_end < 0.5 or absf(map_at - roundf(map_at)) > 0.01 or not is_nan(jamb) else 1.0))
 				if first:
 					shades.append(lerpf(CLIFF_FOOT_SHADE, 1.0, t))
 		var ripple: float = 0.5 + 0.5 * sin(on_line * 0.33 + phases[7])
@@ -563,8 +577,11 @@ static func cliff_rows(input: FaceInput, side: int, plane: Vector3, step: Dictio
 		columns.append(FaceDressing.held_back(column, plane, toward, side, step["gate_hold"]) if step.has("gate_hold") else column)
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var dressed := SurfaceTool.new()
+	dressed.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var last: int = columns[0].size() - 1
 	var counted: Array[int] = [0]
+	var worn: Array[int] = [0]
 	var emit := func(left: Array, right: Array, toward: Vector3, seed_text: String, c_left: int, c_right: int) -> void:
 		var turned: bool = (tangent * run).cross(Vector3.UP).dot(toward) > 0.0
 		var facets := RandomNumberGenerator.new()
@@ -587,9 +604,17 @@ static func cliff_rows(input: FaceInput, side: int, plane: Vector3, step: Dictio
 					p1 = p2
 					p2 = swap
 					of = [of[0], of[2], of[1]]
-				var lit: Vector3 = RoomWaysBuilder.lit_normal((p2 - p0).cross(p1 - p0).normalized())
-				tool.set_normal(lit)
+				var faced: Vector3 = (p2 - p0).cross(p1 - p0).normalized()
+				var lit: Vector3 = RoomWaysBuilder.lit_normal(faced)
 				var corners: Array[Vector3] = [p0, p1, p2]
+				if dresses and downs[c_left] and downs[c_right] and (row_index >= last - 2 or (row_index == last - 3 and faced.y > 0.7)):
+					dressed.set_normal(lit)
+					dressed.set_color(Color(0.9, 0.9, 0.9))
+					for at: Vector3 in corners:
+						dressed.add_vertex(at)
+					worn[0] += 1
+					continue
+				tool.set_normal(lit)
 				for corner: int in range(3):
 					tool.set_color(cliff_colour(shade, relief_normal((p2 - p0).cross(p1 - p0).normalized(), leans[of[corner]]), lights[of[corner]], tones[of[corner]]))
 					tool.add_vertex(corners[corner])
@@ -605,6 +630,10 @@ static func cliff_rows(input: FaceInput, side: int, plane: Vector3, step: Dictio
 		if gaps[c] < FACE_LEAST and gaps[c + 1] < FACE_LEAST:
 			continue
 		if c in broken_at:
+			var at_here: float = (points[c if run > 0.0 else 16 - c] - plane).dot(tangent)
+			var at_next: float = (points[c + 1 if run > 0.0 else 15 - c] - plane).dot(tangent)
+			if RoomFaces.face_opening_edge(opened, at_here, at_next):
+				continue
 			var taller: int = c if gaps[c] >= gaps[c + 1] else c + 1
 			var here: Vector3 = (points[c if run > 0.0 else 16 - c] + points[c + 1 if run > 0.0 else 15 - c]) * 0.5
 			var made: int = build_rib(input, tool, side, step, rise, here, maxf(rims[c], rims[c + 1]), looks[taller], gone, "%s:rib:%d" % [key, c],
@@ -743,6 +772,8 @@ static func cliff_rows(input: FaceInput, side: int, plane: Vector3, step: Dictio
 		made.hips = hips
 	if counted[0] > 0:
 		made.arrays = tool.commit_to_arrays()
+		if worn[0] > 0:
+			made.crest = dressed.commit_to_arrays()
 	return made
 
 static func cliff_toe(input: FaceInput, side: int, line_at: Vector3, foot: Vector2) -> float:
@@ -901,7 +932,11 @@ static func build_rib(input: FaceInput, tool: SurfaceTool, side: int, step: Dict
 		var along: float = point.dot(tangent) if at_end else clampf(point.dot(tangent), -half + 0.05, half - 0.05)
 		var across: float = clampf((point - axis).dot(toward), -1.0, CLIFF_REACH.z)
 		return tangent * along + normal * axis.dot(normal) + toward * across
+	var footed: Array[Vector3] = RoomFaces.face_openings(step, normal * half, tangent, "footing", 0.0)
+	var stood: float = footed[0].z if RoomFaces.face_on_wall(footed, clampf(axis.dot(tangent), -half, half)) else -INF
 	var ground := func(point: Vector3) -> float:
+		if stood > -INF:
+			return maxf(RoomFaces.face_ground_near(input, side, step, rise, point, gone), minf(stood, top))
 		if on_seam:
 			var inside := Vector3(clampf(point.x, -half + 0.01, half - 0.01), 0.0, clampf(point.z, -half + 0.01, half - 0.01))
 			return minf(input.floor_at(inside), RoomFaces.face_land(input, point))

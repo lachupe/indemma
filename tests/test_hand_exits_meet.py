@@ -3,7 +3,9 @@ rule; the shipped hand layer stays under tests/hand_exits_meet_ratchet.json (onl
 import json
 import os
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -67,6 +69,21 @@ class Rule(unittest.TestCase):
         both = layer(r1=line((12, 10, 0), (10, 10, 0)), r2=line((12, 10, 1), (10, 10, 1)))
         self.assertEqual(meet.separated(stair, both, MEMBERS), [])
 
+    def test_on_a_hillside_rooms_meet_where_their_floors_do(self):
+        hill = {"storey": 0, "area": [9.0, 8.0, 13.0, 16.0], "lines": [{"x": 10.0, "points": [[10.5, 0.0], [13.5, 9.2]]}], "rooms": ["mm:2"],
+                "evidence": "made"}
+        climb = rooms(room(1, 10, 10, 0, up=2), room(2, 10, 10, 1, down=1))
+        foot = layer(r1=line((10, 10, 0), (10, 10, 0)), r2=line((10, 12, 0), (10, 10, 1), size=(1, 3)))
+        self.assertEqual(meet.separated(climb, foot, MEMBERS), [("1", "2", "up")])
+        foot["spaces"] = {SPACE: {"hillside": hill}}
+        self.assertEqual(meet.separated(climb, foot, MEMBERS), [])
+        beside_the_top = dict(foot, rooms=layer(r1=line((11, 13, 0), (10, 10, 0)), r2=line((10, 12, 0), (10, 10, 1), size=(1, 3)))["rooms"])
+        self.assertEqual(meet.separated(climb, beside_the_top, MEMBERS), [("1", "2", "up")])
+        beside_the_foot = dict(foot, rooms=layer(r1=line((11, 11, 0), (10, 10, 0)), r2=line((10, 12, 0), (10, 10, 1), size=(1, 3)))["rooms"])
+        self.assertEqual(meet.separated(climb, beside_the_foot, MEMBERS), [])
+        falls = rooms(room(1, 10, 10, 0, down=2), room(2, 10, 10, -1, up=1))
+        self.assertEqual(meet.separated(falls, beside_the_foot, MEMBERS), [("1", "2", "down")])
+
     def test_rooms_of_two_frames_are_not_judged(self):
         members = {"mm:1": {SPACE}, "mm:2": {"space:other"}}
         self.assertEqual(meet.separated(PAIR, layer(r1=line((7, 14, 0), (10, 10, 0))), members), [])
@@ -80,6 +97,29 @@ class Rule(unittest.TestCase):
         after = layer(r1=line((7, 14, 0), (10, 10, 0)), r3=line((12, 5, 0), (12, 10, 0)))
         self.assertEqual(meet.newly_separated(before, before, {"1"}, trio, MEMBERS), [])
         self.assertEqual(meet.newly_separated(before, after, {"3"}, trio, MEMBERS), [("2", "3", "east")])
+
+
+class Seeded(unittest.TestCase):
+    def newly(self, seed, after):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "seed.json")
+            with open(path, "w") as handle:
+                json.dump(dict(seed, schema=4), handle)
+            with mock.patch.object(meet, "SEED", path):
+                return meet.newly_separated(layer(), after, {"1"}, PAIR, MEMBERS)
+
+    def test_a_hand_room_apart_from_a_seeded_neighbour_is_reported(self):
+        hand = layer(r1=line((10, 10, 0), (10, 10, 0)))
+        far = layer(r2=line((13, 10, 0), (13, 10, 0), origin="pandora"))
+        self.assertEqual(self.newly(far, hand), [("1", "2", "east")])
+        near = layer(r2=line((11, 10, 0), (11, 10, 0), origin="pandora"))
+        self.assertEqual(self.newly(near, hand), [])
+
+    def test_a_seed_line_in_a_space_the_hand_rejected_is_dead(self):
+        seed = layer(r2=line((13, 10, 0), (13, 10, 0), origin="pandora"))
+        hand = dict(layer(r1=line((20, 10, 0), (10, 10, 0), frame=""), r2=line((25, 10, 0), (11, 10, 0), frame="")),
+                    spaces={SPACE: {"state": "rejected"}})
+        self.assertEqual(self.newly(seed, hand), [("1", "2", "east")])
 
 
 class Shipped(unittest.TestCase):

@@ -52,12 +52,11 @@ const FIRE_WINDOW_S: float = 2.0
 const READ_ONLY_ROOTS: PackedStringArray = ["gmcp", "map", EventNames.ROOT]
 const TELLER: String = "tell"
 const TELLERS: String = "tellers"
-const READ_ONLY_NAMES: PackedStringArray = [TELLER, TELLERS]
 const RAW: Array[String] = ["alias", "bind", "list", "prompt", "send", "unalias", "unbind", "gag", "ungag", "button", "unbutton", "slot",
 	"action", "unaction", "level", "unlevel", "mark", "unmark", "reaction", "unreaction", "event", "unevent", "gd", "in", "at"]
 const TIMERS: Array[String] = ["in", "at"]
 const BRANCHES: Array[String] = ["if", "else"]
-const NEVER_SENDS: Array[String] = ["show", "audio", "quick", "unquick", "in", "at"]
+const NEVER_SENDS: Array[String] = ["notice", "banner", "status", "tells", "fight", "gauge", "audio", "quick", "unquick", "in", "at"]
 enum Branch { NONE, TAKEN, OPEN }
 const KEEPS_COMMANDS: Dictionary[String, bool] = {"quick": true, "aim": false}
 const KEPT: String = "@kept"
@@ -80,9 +79,9 @@ const BUILT_INS: Dictionary[String, String] = {
 	"unbind": "#unbind [-char] [context:]input",
 	"list": "#list [-char] name=option, option ...: the options a key's #cycle NAME steps through (view, mood, cast,"
 		+ " alert belong to their settings) · #list lists them",
-	"button": "#button [-char] [-icon NAME] label=command: a button, moved onto the action bar's free cells once (-icon none: no icon) · #button |name: a section · #button lists them",
+	"button": "#button [-char] [-slot N] [-icon NAME] label=command: a button, moved onto the action bar once (-slot N: into slot N; -icon none: no icon) · #button |name: a section · #button lists them",
 	"unbutton": "#unbutton [-char] label",
-	"print": "#print TEXT: a line for the player alone, its variables filled in (#print --[ Cloak: $cloak); never sent",
+	"print": "#print [-to TAB] [COLOUR] [bold] [TEXT]: print TEXT (in an action, the matched line) to the Log or TAB (log, comms, combat, group, info); never sent",
 	"action": "#action [-char] [>label] PATTERN={COMMANDS}: run COMMANDS when a line of MUME's matches"
 		+ " ($1..$9 one word, &1..&9 any text, ^ at the start; $0 the line) · #action +label / -label: on, off, !label: the other way · #action lists them",
 	"unaction": "#unaction [-char] label|PATTERN",
@@ -94,7 +93,8 @@ const BUILT_INS: Dictionary[String, String] = {
 	"unmark": "#unmark [-char] label|PATTERN",
 	"reaction": "#reaction [-char] ID [level=N] [zone=ZONE] [colour=C] [bold] [pulse|notice] [sound=ID|off]: what the client"
 		+ " does by itself on a kind of event, changed in the fields named · #reaction ID off|on: shown and sounded nowhere, or again"
-		+ " · zones: log, comms, info, toast, change, banner, line, float, card, none · #reaction lists them, #reaction GROUP one group, #unreaction ID takes yours away",
+		+ " · zones: log, comms, info, toast, change, banner, line, float, card, transcript, combat, group, system (the play log file only), none"
+		+ " · #reaction lists them, #reaction GROUP one group, #unreaction ID takes yours away",
 	"unreaction": "#unreaction [-char] label|KIND",
 	"event": "#event [-char] [>label] NAME={COMMANDS}: run COMMANDS when NAME happens, its fields read as $event.FIELD"
 		+ " · #help events: the names and fields · #event +label / -label: on, off · #event lists them",
@@ -347,7 +347,7 @@ func effective_buttons() -> Array[Array]:
 		var owner: String = layer.under if not layer.under.is_empty() else layer.name
 		var group: Dictionary = groups[0] if owner == character.name and not character.character.is_empty() else groups[1] if owner == core.name else groups[2]
 		for label: String in layer.buttons:
-			group[label] = [label, layer.buttons[label], layer.name, layer.button_icons.get(label, "")]
+			group[label] = [label, layer.buttons[label], layer.name, layer.button_icons.get(label, ""), layer.button_slots.get(label, 0)]
 	var out: Array[Array] = []
 	for group: Dictionary in groups:
 		for label: String in group:
@@ -847,10 +847,7 @@ static func _word_end(text: String, from: int) -> int:
 		end += 1
 	return end
 
-## Whether `name` is read-only game data ($gmcp.…, $map.…, $tell, $tellers): never set by #var, empty with a notice where unknown.
 static func read_only(name: String) -> bool:
-	if name in READ_ONLY_NAMES:
-		return true
 	for root: String in READ_ONLY_ROOTS:
 		if name == root or name.begins_with(root + "."):
 			return true
@@ -948,7 +945,11 @@ func client_command(name: String, args: String, context: Dictionary) -> void:
 		"list": _list(args)
 		"button": _button(args)
 		"unbutton": _unbutton(args)
-		"print": said.emit(args, false)
+		"print":
+			if handlers.has("print"):
+				handlers["print"].call(args, context)
+			else:
+				said.emit(args, false)
 		"help": _help(args)
 		"include": _include(args, true)
 		"uninclude": _include(args, false)
@@ -1164,11 +1165,25 @@ func _unbind(args: String) -> void:
 	changed.emit("bindings", layer)
 
 func reset_binding(key: String) -> void:
+	var dropped: bool = false
 	for layer: InputProfile in [core, character]:
 		if layer.bindings.has(key):
 			drop(layer, "bind|" + key)
-			said.emit("%s back to %s (%s)." % [InputBindings.shown_key(key), "shipped", layer.name], false)
+			dropped = true
 			changed.emit("bindings", layer)
+	if dropped:
+		said.emit(reset_words(key), false)
+
+func reset_words(key: String, naming: Callable = func(layer: String) -> String: return layer) -> String:
+	var bound: Array = effective_bindings().get(key, ["", ""])
+	var now: String = str(bound[0])
+	var from: String = str(bound[1])
+	var input: String = InputBindings.shown_key(key)
+	if from == "system" and not now.is_empty():
+		return "%s is built-in again: %s." % [input, now]
+	if from.is_empty() or from == "system":
+		return "%s has no built-in command: it does nothing." % input
+	return "%s %s, as %s says." % [input, "does: " + now if not now.is_empty() else "does nothing", naming.call(from)]
 
 ## A Client command run with its arguments as given, not split at `;` and not substituted: a Prompted field's text
 ## for a definition (`#prompt button: #button $0`, the alias row's "Add a button…").
@@ -1183,10 +1198,13 @@ func _button(args: String) -> void:
 	if _stopped:
 		return
 	var layer: InputProfile = picked[0]
-	# An icon before the label (`-icon flee`); none given keeps the button's, "none" takes it away.
-	var split: Array[String] = InputProfile.split_icon(picked[1])
-	var icon: String = split[0]
-	var parts: Array[String] = split_assignment(split[1])
+	var split: Array = InputProfile.split_button_options(picked[1])
+	if not str(split[3]).is_empty():
+		_fail(str(split[3]))
+		return
+	var icon: String = str(split[0])
+	var slot: int = int(split[1])
+	var parts: Array[String] = split_assignment(str(split[2]))
 	if parts[0].is_empty():
 		var lines: PackedStringArray = []
 		for button: Array in effective_buttons():
@@ -1205,6 +1223,10 @@ func _button(args: String) -> void:
 		layer.button_icons.erase(parts[0])
 	elif not icon.is_empty():
 		layer.button_icons[parts[0]] = icon
+	if InputProfile.is_section(parts[0]):
+		layer.button_slots.erase(parts[0])
+	elif slot > 0:
+		layer.button_slots[parts[0]] = slot
 	hold(layer, "button|" + parts[0], parts[1])
 	said.emit("Button %s=%s (%s%s)." % [parts[0], parts[1], layer.name,
 		", icon " + layer.button_icons[parts[0]] if layer.button_icons.has(parts[0]) else ""], false)

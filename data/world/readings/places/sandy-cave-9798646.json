@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "sandy-cave-9798646",
  "space": "space:sandy-cave",
- "bundle_hash": "3414063679c4",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A natural cave entered by a door from the north side of a curving, banded valley. A twisting, sand-floored passage with rounded walls runs north and slopes down into a large damp cavern worn out by dripping water, where spiders crawl.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "arching until they join seamlessly overhead"
+   "quote": "arching until they join seamlessly overhead",
+   "text_hash": "40c51b18f526"
   },
   {
    "key": "mume:8197506",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "water\ndripping through the ceiling"
+   "quote": "water\ndripping through the ceiling",
+   "text_hash": "9299362be337"
   }
  ],
  "ways": [],

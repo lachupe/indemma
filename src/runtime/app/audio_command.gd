@@ -17,7 +17,7 @@ const PAGES: Dictionary[String, String] = {
 	"loop": "#audio {loop} {ID}: the sound ID looping until #audio {stop} {ID} (up to %d loops at once)" % CommandVoices.LOOPS,
 	"stop": "#audio {stop} {ID|all}: the sound ID stopped, or every sound a command started",
 	"list": "#audio {list} [{TEXT}]: the catalogue's ids (those holding TEXT), with what each is, whether it has a file, whether the file is yours and whether it sounds now",
-	"reload": "#audio {reload}: your sounds folder read again (Settings › Sound & Alerts › Open my sounds folder); a file named after an id plays instead of the game's",
+	"reload": "#audio {reload}: your sounds folder read again (Settings › Sound & Alerts › Copy my sounds folder path); a file named after an id plays instead of the game's",
 	"volume": "#audio {volume} {master|music|ambience|effects|notify} {0-100}: a volume, as Settings › Sound & Alerts sets it",
 	"mute": "#audio {mute} {all|music|ambience|effects|notify|occasional|ID}: every sound, the music, the ambience, the effects, the notifications, the occasional sounds or one occasional sound ID off, as Settings › Sound & Alerts does",
 	"unmute": "#audio {unmute} {all|music|ambience|effects|notify|occasional|ID}: on again",

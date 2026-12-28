@@ -26,6 +26,7 @@ POOL = {"cabin_a": {"path": "res://made-up/cabin_a.glb", "entrance": {"looks": [
 
 EVERY_FACE = ["back", "front", "left", "right"]
 ONE_DOOR = "res://made-up/cabin_a.glb"
+MILL = "res://made-up/mill_a.glb"
 THROUGH = "res://made-up/cabin_b.glb"
 DOORWAYS = {ONE_DOOR: ["front"], THROUGH: ["back", "front"], "res://made-up/cabin_c.glb": ["front"]}
 
@@ -256,14 +257,14 @@ class AModelThatDoesNotStand(Made):
 
 
 class WhichRoomsStandAsOneBuilding(Made):
-    def index(self, step):
+    def index(self, step, shelled=()):
         rooms = {rid: {**room, "map_position_enu": [at * 5, 0, 0]} for at, (rid, room) in enumerate(step.catalogue.rooms.items())}
         frames = SimpleNamespace(frame_of={}, group_of={}, spaces={})
         rects = SimpleNamespace(sizes={}, centres={}, scales={}, realised={}, authored={})
         layout = SimpleNamespace(rooms=rooms, frames=frames, rects=rects, places=SimpleNamespace(local={}), cells={}, _world_cells={}, props={},
                                  ground=SimpleNamespace(land=SimpleNamespace(source=map_buildings.choice.NONE)), lifted=SimpleNamespace(lifts={}, subs={}),
                                  land=SimpleNamespace(elevation={}))
-        index = map_buildings.MapBuildings(step, layout)
+        index = map_buildings.MapBuildings(step, layout, shelled)
         settings = mock.patch.object(map_buildings.rule_settings, "of", return_value=SimpleNamespace(house_max_rooms=6))
         settings.start()
         self.addCleanup(settings.stop)
@@ -298,6 +299,13 @@ class WhichRoomsStandAsOneBuilding(Made):
                 step = town(2, hand={"1": {"sky": "roofed", "up_a_tree": True, **said}}, names={"1": "Dark-grey Tunnels"})
                 step.catalogue.rooms["1"]["fields"]["terrain"] = ["TUNNEL"]
                 self.assertEqual(self.index(step).key_of("1"), key)
+
+    def test_a_room_the_cave_shell_hollows_is_no_building_and_one_a_person_calls_a_building_is(self):
+        for said, shelled, keys in (({}, (), ["1", "1"]), ({}, ("1",), ["", "2"]), ({}, ("1", "2"), ["", ""]), ({"building": True}, ("1", "2"), ["1", "1"])):
+            with self.subTest(said=said, shelled=shelled):
+                step = town(2, hand={rid: {"sky": "roofed", **said} for rid in ("1", "2")})
+                index = self.index(step, shelled)
+                self.assertEqual([index.key_of(rid) for rid in ("1", "2")], keys)
 
     def test_a_cellar_cave_on_the_ground_is_asked_as_before(self):
         step = town(2, hand={"1": {"sky": "underground"}}, names={"1": "A Cave under the House"})
@@ -441,6 +449,18 @@ class AModelOffersADoorwayOnEveryExit(Made):
         step = town(3, hand={"2": {"house_model": ONE_DOOR}})
         stood(step, ["2", "3"], "2", {"room": "2", "dir": "west", "to": "1", "door": True})
         self.assertEqual(door_models.standing(step, "2")["model"], ONE_DOOR)
+
+    def test_a_way_into_another_building_of_an_instance_asks_for_no_doorway_when_nothing_has_them_all(self):
+        front = {"room": "2", "dir": "west", "to": "1", "door": True}
+        for space, terrain, model in (("space:made-up", "INDOORS", MILL), ("space:made-up", "FIELD", ""), (map_buildings.ml.WORLD, "INDOORS", "")):
+            with self.subTest(space=space, terrain=terrain):
+                step = town(3, hand={"2": {"house_model": MILL}})
+                stood(step, ["2"], "2", front)
+                step.catalogue.rooms["3"]["fields"]["terrain"] = [terrain]
+                for rid in ("2", "3"):
+                    piece(step, rid)["space"] = space
+                with mock.patch.object(door_models.model_doors, "doorways", return_value=["front"]):
+                    self.assertEqual(door_models.standing(step, "2")["model"], model)
 
 
 if __name__ == "__main__":

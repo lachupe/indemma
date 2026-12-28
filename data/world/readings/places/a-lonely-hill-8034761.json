@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "a-lonely-hill-8034761",
  "space": "space:a-lonely-hill",
- "bundle_hash": "a9c27721c5e3",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "From the vast plains by a small lodge a walker finds a very dark, narrow tunnel and crawls east through it, unable to turn back. It comes out on a small lonely hill under the sky, shut in by thick bushes and rocks, where a small stone stands and a feeling warns to leave the place undisturbed; a hidden rock to the south lets one out into a dense grove.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "You have found a small hill"
+   "quote": "You have found a small hill",
+   "text_hash": "792435ca0c8c"
   },
   {
    "key": "mume:14447451",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "a very dark and narrow tunnel"
+   "quote": "a very dark and narrow tunnel",
+   "text_hash": "41eb3a929c8a"
   }
  ],
  "ways": [],

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "ancient-cellar-11762504",
  "space": "space:ancient-cellar",
- "bundle_hash": "3ce8e4abc025",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "The cellar of a ruined Dunadan waystation: a trapdoor leads down from the ruin into a crumbling stone cellar where fallen blocks lie about and a few rays of light come through cracks in the ceiling, and west of it a lightless deeper part of the basement holds rotting shelves and barrels.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "Cracks and openings in the"
+   "quote": "Cracks and openings in the",
+   "text_hash": "d7ce961b3cef"
   },
   {
    "key": "mume:9308660",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The deeper part of the basement"
+   "quote": "The deeper part of the basement",
+   "text_hash": "82a068b1dc90"
   }
  ],
  "ways": [],

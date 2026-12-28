@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "crumbling-passage-5097184",
  "space": "space:crumbling-passage",
- "bundle_hash": "e5c816fe0acf",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
  "summary": "A hollow granite hill under a ring of standing stones, perhaps an old watchtower of Angmar or a king's tomb. The walker comes down into the hollow and finds a square of passages lined with ancient crumbling masonry, with faint carvings high on one wall.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "This entire hill seems to be hollow"
+   "quote": "This entire hill seems to be hollow",
+   "text_hash": "eae112b41859"
   },
   {
    "key": "mume:13167446",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The walls are lined with ancient masonry"
+   "quote": "The walls are lined with ancient masonry",
+   "text_hash": "1dbc323f5d26"
   },
   {
    "key": "mume:2398406",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "the exit from this underground chamber"
+   "quote": "the exit from this underground chamber",
+   "text_hash": "409925fe0633"
   },
   {
    "key": "mume:5496393",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The walls here are in better shape"
+   "quote": "The walls here are in better shape",
+   "text_hash": "fadf4e323d04"
   }
  ],
  "ways": [],

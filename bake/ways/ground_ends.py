@@ -186,9 +186,8 @@ def aside_of_mouth(laid, lo, hi):
 def aside_of(laid, lo, hi, fall_aside=0.0):
     if fall_aside == 0.0:
         return aside_of_mouth(laid, lo, hi)
-    sign = 1.0 if fall_aside > 0.0 else -1.0
     side = side_toward(laid, lo, hi)
-    return (FALL_ASIDE * sign, 0.0, 0.0) if side in (1, 3) else (0.0, 0.0, -FALL_ASIDE * sign)
+    return (FALL_ASIDE * fall_aside, 0.0, 0.0) if side in (1, 3) else (0.0, 0.0, -FALL_ASIDE * fall_aside)
 
 
 def shifted_end(laid, rid, end, aside):

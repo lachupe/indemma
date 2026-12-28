@@ -456,6 +456,11 @@ func press_mood(step: int) -> void:
 	if dispatch("change mood " + to):
 		expect("mood")
 
+func swap_mood() -> void:
+	var said: String = mood_now()
+	if not said.is_empty():
+		choose_mood(CAREFUL_MOOD if said == BOLD_MOOD else BOLD_MOOD)
+
 func press_alertness() -> void:
 	var to: String = alertness_after()
 	if to.is_empty() or waiting("alertness") or not allowed("alertness", alertness):
@@ -466,9 +471,6 @@ func press_alertness() -> void:
 func press_wimpy() -> void:
 	ask_wimpy(wimpy_after())
 
-## `change wimpy N`, the one place it is written (facts row char.wimpy.ask): the pill's click, the hero's wimpy line
-## clicked or dragged on the hit-point bar (UnitFrame), `#change wimpy N` and the flee-at-once button; asked of the
-## action model and waited for. Says whether it went.
 func ask_wimpy(to: int) -> bool:
 	if to < 0 or waiting("wimpy") or not allowed("wimpy", wimpy):
 		return false

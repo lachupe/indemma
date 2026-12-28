@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "crack-in-the-mountain-wall-5358887",
  "space": "space:crack-in-the-mountain-wall",
- "bundle_hash": "cf3ae24d4d41",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
  "summary": "A hidden crack in the rock face at the top of the mountains that leads into an ice cave. The walker squeezes sideways into the crack, goes on east to where ice forms on walls and ceiling, climbs down into a large freezing cave that runs south, and behind a hidden icicle finds the lair of an ice-demon.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the crack in the mountain face"
+   "quote": "the crack in the mountain face",
+   "text_hash": "2d56cbab1983"
   },
   {
    "key": "mume:928337",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "on the walls and ceiling"
+   "quote": "on the walls and ceiling",
+   "text_hash": "35ef4ab7cef7"
   },
   {
    "key": "mume:6239600",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "the beginning of a large cave"
+   "quote": "the beginning of a large cave",
+   "text_hash": "633179e31f47"
   },
   {
    "key": "mume:3933654",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "Deep inside the Frozen Cave"
+   "quote": "Deep inside the Frozen Cave",
+   "text_hash": "e07e0d27b02e"
   },
   {
    "key": "mume:13904722",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "As you step into this large cave"
+   "quote": "As you step into this large cave",
+   "text_hash": "d2208264c8ee"
   }
  ],
  "ways": [

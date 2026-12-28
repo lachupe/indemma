@@ -1,0 +1,12 @@
+{
+ "about": "The columns a shaft leaves open on a storey: rooms.Place.open_over() (bake) and StoreyRead.open_columns() (game). A cell is [x, y, storey].",
+ "cases": [
+  {"name": "a fall is open on its own storey and under it", "falls": [[[0, 0, 0]]], "floors": [], "open": {"1": [], "0": [[0, 0]], "-3": [[0, 0]]}},
+  {"name": "the room one falls onto closes its own storey and those below", "falls": [[[0, 0, 0]]], "floors": [[0, 0, -2]],
+   "open": {"0": [[0, 0]], "-1": [[0, 0]], "-2": [], "-3": []}},
+  {"name": "a wide fall is caught whole by a room under one of its cells", "falls": [[[0, 0, 0], [0, 1, 0]]], "floors": [[0, 0, -1]],
+   "open": {"0": [[0, 0], [0, 1]], "-1": []}},
+  {"name": "a room over a fall or beside it stops nothing", "falls": [[[0, 0, 0]]], "floors": [[0, 0, 1], [1, 0, 0], [1, 0, -1]], "open": {"0": [[0, 0]], "-1": [[0, 0]]}},
+  {"name": "a fall under a fall goes on through it", "falls": [[[0, 0, 0]], [[0, 0, -1]]], "floors": [[0, 0, -2]], "open": {"0": [[0, 0]], "-1": [[0, 0]], "-2": []}}
+ ]
+}

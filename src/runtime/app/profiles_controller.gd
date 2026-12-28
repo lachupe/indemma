@@ -47,10 +47,13 @@ func start_profiles() -> void:
 	ports.session.set_profiles(ProfileStoreScript.new(ProfileStoreScript.DEFAULT_ROOT, ports.persist()))
 	ports.ui.bind_profile_store(ports.session.profiles())
 	ports.session.set_race_table(ProfileRacesScript.new())
+	if ports.ui.account_screen() != null:
+		ports.ui.account_screen().race_table = ports.session.race_table()
 	var learnt: ProfileKnowledgeScript = ProfileKnowledgeScript.new()
 	learnt.name = "ProfileKnowledge"
 	learnt.persist = false
 	ports.session.set_knowledge(learnt)
+	ports.session.profiles().live_knowledge = learnt
 	ports.ui.add_node(learnt)
 	xp_floors = ProfileXpFloorsScript.new()
 	xp_floors.name = "ProfileXpFloors"
@@ -159,8 +162,10 @@ func mume_facts(race_word: String, subrace_word: String, class_id: String, kept_
 		facts["race"] = race_id
 		facts["side"] = str(table.race(race_id).get("side", ""))
 		facts["subrace"] = ""
+		var wanted_sub: String = ProfileRacesScript.plain(subrace_word)
 		for sub: Dictionary in table.subraces(race_id):
-			if str(sub.get("mume", "")).to_lower() == subrace_word.to_lower():
+			if not wanted_sub.is_empty() and (ProfileRacesScript.plain(str(sub.get("mume", ""))) == wanted_sub
+					or ProfileRacesScript.plain(str(sub.get("name", ""))) == wanted_sub):
 				facts["subrace"] = str(sub.get("id", ""))
 	if not class_id.is_empty():
 		facts["class"] = class_id
@@ -252,8 +257,12 @@ func before_account_play(character: String, row: Dictionary) -> bool:
 	if ports.session.profiles() == null or ports.session.race_table() == null or ports.session.race_table().races.is_empty():
 		return true
 	var race_word: String = str(ROW_RACES.get(str(row.get("race", "")), ""))
+	var subrace_word: String = str(row.get("subrace", ""))
+	if subrace_word.is_empty():
+		subrace_word = str(Contexts.AccountScreenScript.SUBRACES.get(str(row.get("sub", "")), ""))
 	var class_id: String = str(ROW_CLASSES.get(str(row.get("class", "")), ""))
-	var account_facts: Dictionary = {"name": character, "race": race_word, "class": class_id, "level": row.get("level")}
+	var account_facts: Dictionary = {"name": character, "race": race_word, "subrace": subrace_word, "class": class_id, "level": row.get("level")}
+	var facts: Dictionary = mume_facts(race_word, subrace_word, class_id)
 	var found: Dictionary = ports.session.profiles().find_character(character)
 	if not found.is_empty():
 		var active: Dictionary = ports.session.profile()
@@ -261,18 +270,47 @@ func before_account_play(character: String, row: Dictionary) -> bool:
 		if not switching:
 			found = active
 		record_observed(found, account_facts)
-		var changed: bool = take_mume_facts(found, mume_facts(race_word, "", class_id, str(found.get("race", ""))))
+		var changed: bool = take_mume_facts(found, mume_facts(race_word, subrace_word, class_id, str(found.get("race", ""))))
 		if switching or changed:
 			apply_profile(found)
 		return true
 	_pending_play = account_facts
 	open_profiles()
-	var race_id: String = ports.session.race_table().race_for_mume(race_word) if not race_word.is_empty() else ""
-	ports.ui.profile_screen().show_creation_for(character, race_id, class_id)
+	var race_id: String = str(facts.get("race", ""))
+	var subrace_id: String = str(facts.get("subrace", ""))
+	var sex_id: String = str(row.get("sex", "")).to_lower()
+	ports.ui.profile_screen().show_creation_for(character, race_id, class_id, subrace_id, sex_id)
 	return false
+
+func setup_created_character(created: Dictionary) -> void:
+	var character: String = str(created.get("name", "")).strip_edges()
+	if character.is_empty() or ports.session.profiles() == null or ports.session.race_table() == null or ports.session.race_table().races.is_empty():
+		return
+	var race_word: String = str(created.get("race", ""))
+	var subrace_word: String = str(created.get("subrace", ""))
+	var sex_word: String = str(created.get("sex", "")).to_lower()
+	var found: Dictionary = ports.session.profiles().find_character(character)
+	if not found.is_empty():
+		var active: Dictionary = ports.session.profile()
+		var switching: bool = found.get("slug", "") != active.get("slug", "")
+		if not switching:
+			found = active
+		record_observed(found, {"name": character, "race": race_word, "subrace": subrace_word, "class": "", "level": 0})
+		var changed: bool = take_mume_facts(found, mume_facts(race_word, subrace_word, "", str(found.get("race", "")), sex_word))
+		if switching or changed:
+			apply_profile(found)
+		if ports.ui.account_screen() != null:
+			ports.ui.account_screen().play_now(character)
+		return
+	var resolved: Dictionary = mume_facts(race_word, subrace_word, "", "", sex_word)
+	_pending_play = {"name": character, "race": race_word, "subrace": subrace_word, "class": "", "level": 0}
+	open_profiles()
+	ports.ui.profile_screen().show_creation_for(character, str(resolved.get("race", "")), "", str(resolved.get("subrace", "")), str(resolved.get("sex", "")))
 
 func on_profile_chosen(chosen: Dictionary) -> void:
 	if _pending_play.is_empty():
+		if ports.ui.account_screen() != null:
+			ports.ui.account_screen().drop_held_play()
 		return
 	var account_facts: Dictionary = _pending_play
 	_pending_play = {}
@@ -304,7 +342,10 @@ func apply_profile(chosen: Dictionary) -> void:
 	ports.session.set_profile(chosen)
 	ports.session.profiles().touch(ports.session.profile())
 	apply_appearance()
-	ports.session.knowledge().open(ports.session.profiles().folder(str(ports.session.profile().get("slug", ""))), ports.persist())
+	var knowledge: ProfileKnowledgeScript = ports.session.knowledge()
+	knowledge.open(ports.session.profiles().folder(str(ports.session.profile().get("slug", ""))), ports.persist())
+	if not knowledge.error.is_empty():
+		ports.ui.console.write_notice(knowledge.error, "#c4a000")
 	xp_floors.open(ports.session.profiles(), ports.session.profile())
 	follow_profiles()
 	ports.session.profiles().open_profile(ports.session.profile())
@@ -370,7 +411,7 @@ func set_spiders_as_ladybirds(on: bool) -> void:
 
 static func switch_spiders(on: bool, tree: SceneTree, occupants: RoomOccupants) -> void:
 	SpiderComfort.ladybirds = on
-	WayObject.web_material().albedo_color = WayObject.web_colour()
+	WayObject.dress_web()
 	if tree != null:
 		for node: Node in tree.get_nodes_in_group(SpiderComfort.GROUP):
 			if node is MultiMeshInstance3D:

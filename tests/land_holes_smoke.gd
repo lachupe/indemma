@@ -73,7 +73,7 @@ func run() -> void:
 	land.set_cuts(&"plates", [] as Array[Rect2])
 	check(land.cuts_for_shader().count == 1 and land.cuts_of(&"plates").is_empty(), "an empty set drops that key's cuts alone")
 	land.set_cuts(&"ways", [] as Array[Rect2])
-	check(land.cuts_for_shader().count == 0 and land.cuts_for_shader().stream.is_empty(), "no cuts: no grid")
+	check(land.cuts_for_shader().count == 0 and land.cuts_for_shader().buckets.is_empty(), "no cuts: no grid")
 	check_window(full)
 
 	var hidden := MapRoomView.new()
@@ -170,10 +170,14 @@ func check_window(grid: LandCutGrid) -> void:
 			differ += 0 if window.image.get_pixel(x, y).r == mask.get_pixel(x, y).r else 1
 	check(differ == 0, "the land's window holds the detail mask texel for texel as its own R8 texture had it (%d differ)" % differ)
 	var cut_differ: int = 0
-	for at: int in range(grid.stream.size()):
-		cut_differ += 0 if window.image.get_pixel(at % side, side + at / side).r == grid.stream[at] else 1
+	for at: int in range(grid.buckets.size()):
+		cut_differ += 0 if window.image.get_pixel(at % LandCutGrid.ROW, side + at / LandCutGrid.ROW).r == grid.buckets[at] else 1
+	var below: int = side + grid.bucket_rows()
+	for at: int in range(grid.records.size()):
+		var record: int = at / LandCutGrid.ENTRY
+		cut_differ += 0 if window.image.get_pixel(record % LandCutGrid.RECORDS_A_ROW * LandCutGrid.ENTRY + at % LandCutGrid.ENTRY, below + record / LandCutGrid.RECORDS_A_ROW).r == grid.records[at] else 1
 	check(window.image.get_height() == side + grid.rows_at(side) and cut_differ == 0,
-		"below the mask, its rows hold the cut grid float for float (%d differ)" % cut_differ)
+		"below the mask, its rows hold the cut buckets and records float for float (%d differ)" % cut_differ)
 	window.forget_detail()
 	check(window.image.get_pixel(0, 0).r == 0.0 and window.image.get_height() == side + grid.rows_at(side), "a forgotten mask leaves the cuts")
 

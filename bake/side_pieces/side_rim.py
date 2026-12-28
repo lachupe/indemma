@@ -4,7 +4,8 @@ import re
 import numpy as np
 
 from bake.coarse_plan import plan_world as pw
-from bake.shared import vocab
+from bake.inputs import side_words
+from bake.shared import side_key, vocab
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import gap_rule, piece_footing
 from bake.side_pieces import side_compose as sc
@@ -28,6 +29,7 @@ SINK = 0.03
 LIE = 0.3
 AREA = 4.0
 AREA_KEEP = 0.4
+OPEN_BY = "drop"
 WET = frozenset(vocab.table("terrain_kinds")["water_and_under"])
 CLIFF_STANDS = {"up": "crag", "down": "boulder_field"}
 MOVED = "a cliff's rim"
@@ -66,7 +68,7 @@ def says(kind, text, side):
     for clause in re.split(r"(?<=[.!?;])\s+", " ".join(sc.sentences_for({"text": text}, side).split())):
         if not named.search(clause) or AWAY.search(clause) or SINKS.search(clause) or EACH.search(clause):
             continue
-        sides = [s for s in pw.SIDES if any(re.search(r"\b%s\b" % n, clause) for n in pw.DIRECTION_WORDS[s])]
+        sides = [s for s in pw.SIDES if any(re.search(r"\b%s\b" % n, clause) for n in side_words.DIRECTION_WORDS[s])]
         if sides and side not in sides:
             continue
         if SHUTS.search(clause) or round_it.search(clause):
@@ -75,6 +77,8 @@ def says(kind, text, side):
 
 
 def kind_of(world, rec, room, side):
+    if rec.get("rest"):
+        return rec["blocker"]
     if rec.get("by") == sc.HAND_BY:
         line = (world.get("hand_sides") or {}).get((room, side))
         if line is None:
@@ -139,6 +143,120 @@ def upper(world, e):
     faces = [(rid, side, sign) for rid, side, sign in ((e.get("a"), e.get("dir_a"), 1.0), (e.get("b"), e.get("dir_b") or pw.OPPOSITE.get(e.get("dir_a")), -1.0))
              if rid in rooms and side in pw.SIDES and rooms[rid].get("floor") is not None]
     return max(faces, key=lambda f: (rooms[f[0]]["floor"], f[2])) if faces else (None, "", 1.0)
+
+
+def open_sides(P, world, edges, doc, ground):
+    if world.get("framed"):
+        return []
+    from bake.side_pieces import side_frames
+    rooms, off, lines = world["rooms"], world.get("off") or (), climbs(world, edges)
+    own, along = {}, {}
+    for e in edges:
+        stretch = pw.stretch_of(rooms, e) if e.get("dir_a") in pw.SIDES else None
+        if stretch is None:
+            continue
+        k = 1 if e["dir_a"] in ("north", "south") else 0
+        span = (stretch[0][1 - k], stretch[1][1 - k])
+        high = max((rooms[r]["floor"] for r, _ in side_frames.faces(e) if r in rooms and rooms[r].get("floor") is not None), default=None)
+        along.setdefault((k, round(stretch[0][k], 4)), []).append((span, high))
+        for room, side in side_frames.faces(e):
+            if room in rooms and side in pw.SIDES:
+                own.setdefault((room, side), []).append((span, e))
+    rects = {rid: pw.drawn_rect(room) for rid, room in rooms.items()}
+    near = {}
+    for rid, rect in rects.items():
+        if rect:
+            for side, edge in zip(("east", "south", "west", "north"), (rect[0], rect[3], rect[2], rect[1]), strict=True):
+                near.setdefault((side, round(edge, 4)), []).append(rid)
+    out = []
+    for (rid, side), found in sorted(own.items()):
+        room = rooms[rid]
+        if rid in off or room.get("floor") is None or room.get("scale", 1.0) < pw.FULL or room.get("terrain") in WET | set(sc.KITS):
+            continue
+        if any(e.get("kind") not in ("closed", "void") or e.get("exit_a") or e.get("exit_b") for _, e in found):
+            continue
+        p, q = sorted(pw.corners_of(room, side))
+        k = 1 if side in ("north", "south") else 0
+        beside = along.get((k, round(p[k], 4)), ())
+        covered = [span for span, _ in found] + [span for span, high in beside if high is None or room["floor"] - high < gap_rule.CLOSE_H]
+        for low, high in gap_rule.gaps(covered, p[1 - k], q[1 - k]):
+            if (high - low) * CELL < gap_rule.GAP_MOST:
+                continue
+            across = [rooms[o] for o in near.get((side, round(p[k], 4)), ())
+                      if o != rid and rooms[o].get("z") == room.get("z") and min(rects[o][3 - k], high) - max(rects[o][1 - k], low) > 0.1]
+            if any(o.get("terrain") in WET for o in across) or not any(_under(o, room) for o in across):
+                continue
+            first = [e for _, e in sorted(found, key=lambda f: f[0][0] - f[0][1])]
+            kind = material(world, doc["sides"], rid, side, first)
+            key = side_key.rest_key(rid, side, sum(1 for e, _ in out if (e["a"], e["dir_a"]) == (rid, side)))
+            e = dict(side_frames.rest_edge(key, (k, p[k]), low, high, [(rid, side, first[0])]), rim_only=True)
+            rec = open_record(key, kind, (high - low) * CELL)
+            if wanted(P, world, e, rec, P.geo_of(world, e, rec, {}), ground, lines):
+                out.append((e, rec))
+    return out
+
+
+def _under(low, room):
+    return low.get("floor") is not None and room["floor"] - low["floor"] >= gap_rule.CLOSE_H
+
+
+def material(world, sides, room, side, edges):
+    for e in edges:
+        rec = sides.get(e["key"]) or {}
+        kind = kind_of(world, rec, room, side) if "blocker" in rec else None
+        if kind is None and rec.get("blocker") in STANDING:
+            kind = rec["blocker"]
+        if kind in STANDING:
+            return kind
+    terrain = world["rooms"][room].get("terrain")
+    table = {k: w for k, w in sc.TERRAIN_KINDS.get(terrain, sc.OTHER_TERRAIN).items() if k in STANDING}
+    return max(sorted(table or sc.OTHER_TERRAIN), key=lambda k: ((table or sc.OTHER_TERRAIN)[k], k != "boulder_field"))
+
+
+def open_record(key, kind, length):
+    family, _, land, closing = sc.CATALOGUE[kind]
+    return {"at": [0.0, round(length, 3)], "blocker": kind, "by": OPEN_BY, "closing": closing, "family": family, "land": land, "rest": True,
+            "depth": {"a": BAND, "b": BAND, "beyond": 0.0, "total": 2.0 * BAND}, "run": "", "forward": True, "plate": False,
+            "seed": sc.seed_of(key, kind), "secondary": [], "i": 0, "fallback": False}
+
+
+class Standing:
+    def __init__(self, hidden, pieces):
+        self.hidden, self.cells = hidden, {}
+        for key, ps in pieces.items():
+            self.add(key, ps)
+
+    def add(self, key, ps):
+        for p in ps:
+            if p.role not in self.hidden and p.role != "small":
+                self.cells.setdefault((math.floor(p.x / CELL), math.floor(p.y / CELL)), []).append((key, p))
+
+    def spans(self, key, g, floor):
+        ends = [g.xy(0.0, 0.0), g.xy(g.L, 0.0)]
+        west, south = (math.floor((min(float(e[k]) for e in ends) - CELL) / CELL) for k in (0, 1))
+        east, north = (math.floor((max(float(e[k]) for e in ends) + CELL) / CELL) for k in (0, 1))
+        found = []
+        for i in range(west, east + 1):
+            for j in range(south, north + 1):
+                for other, p in self.cells.get((i, j), ()):
+                    if other == key or p.z + p.h < floor - RIM:
+                        continue
+                    u, v = (float(t) for t in g.uv(p.x, p.y))
+                    if abs(v) <= DEEPEST and -p.wr < u < g.L + p.wr:
+                        found.append((max(u - p.wr, 0.0), min(u + p.wr, g.L)))
+        return gap_rule.merge(found)
+
+
+def lay_open(P, c, key, first, standing, given):
+    g = c.geos[key]
+    taken = standing.spans(key, g, c.rims[key]["floor"]) if key in c.rims else []
+    if taken and gap_rule.widest(gap_rule.gaps(taken, 0.0, g.L)) < gap_rule.GAP_MOST:
+        c.pieces[key], c.held[key] = [], "wall"
+        del c.rims[key]
+        c.counts["open_sides_shut_already"] += 1
+        return
+    P.commit(c, key, P.candidates(c, key, list(given) + taken) if taken else first)
+    standing.add(key, c.pieces.get(key) or ())
 
 
 def wanted(P, world, e, rec, g, ground, lines):
@@ -243,14 +361,10 @@ def grown(P, g, ps, ground):
         if spec is None or p.role in ("small", "join") or p.mesh in P.sparse.MESHES:
             continue
         tall = tallest(P, p.kind)
-        if p.mesh == "block" and p.cap > 0.0:
-            here, low = under(ground, p)
-            top = min(max(g.floor, here) + P.FILL_H, here + tall)
-            p.cap = max(p.cap, top - p.h - min(here - p.blo * p.h, low + SINK))
         round_ = p.mesh in P.ROUND_MESHES
         need = 0.0
-        for _ in range(2 if p.mesh != "block" else 0):
-            here, low = under(ground, p)
+        for _ in range(2):
+            here, low = under(P, ground, p)
             top = min(max(g.floor, here) + P.FILL_H, max(here + tall, here + (1.0 - p.blo) * p.h), here + p.most)
             need = max((top - here) / (1.0 - p.blo), top - low - SINK)
             p.h = max(p.h, need)
@@ -265,8 +379,11 @@ def grown(P, g, ps, ground):
     return ps
 
 
-def under(ground, p):
-    land = np.asarray(ground.at(p.x + p.r * piece_footing.RING_X, p.y + p.r * piece_footing.RING_Y), float)
+def under(P, ground, p):
+    if p.mesh in P.ALONG_MESHES:
+        land = np.asarray(ground.at(p.x + p.r * piece_footing.RING_X * math.cos(p.yaw), p.y + p.r * piece_footing.RING_X * math.sin(p.yaw)), float)
+    else:
+        land = np.asarray(ground.at(p.x + p.r * piece_footing.RING_X, p.y + p.r * piece_footing.RING_Y), float)
     return float(land[0]), float(land.min())
 
 

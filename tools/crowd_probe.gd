@@ -409,7 +409,6 @@ func rendered(counts: Array[int] = [0, 12, 30]) -> void:
 		return
 	app.auto_load = false
 	app.persist_settings = false
-	app.set_meta("demo_studio", true)
 	root.add_child(app)
 	current_scene = app
 	var studio: DemoStudio = DemoStudioScript.new()
@@ -949,7 +948,6 @@ func stage() -> Array:
 		return []
 	app.auto_load = false
 	app.persist_settings = false
-	app.set_meta("demo_studio", true)
 	root.add_child(app)
 	current_scene = app
 	if _own_zone:

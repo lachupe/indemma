@@ -4,7 +4,7 @@ The user (2026-11-12, at End of the Worn Trail 87, whose east exit IS the Dwarve
 exit, so its entrance must stand at the room's east side line, facing this room". It stood a thin tower 12 units past that line, past the
 gorge, on a spike of rock 19 high raised just for it (the game's ModelFooting foot under a model seated at the room's floor over a gorge).
 
-The class rule, decided here and only here (the game draws what it is given):
+The land under the fronts selected by front_rules (the game draws what it is given):
 - every front way into a building drawn as a model (the edge's portal `piece` in PIECES: a tower, a dark tower, a house, a hut, a chapel, a
   gate) stands with the model's FRONT ON the side line of the room it is entered from, at the side's middle, facing that room; its
   footprint lies beyond the line, WIDTH x DEPTH units (SIZES; a tower is as deep as it is wide); a hand's size and place of the way
@@ -31,6 +31,8 @@ The class rule, decided here and only here (the game draws what it is given):
   STEP_MOST (bake.json heights `step_max`) of the front room's, the land under the house is levelled to the front room's floor over that
   door's threshold too, and that door takes the step (the row's `steps`, step_of(); the release's door check allows it, doors.faults():
   the user, 2026-11-28, of Green Street 1855 S and 1856 N 0.8 under it: "Full size, level to 1855"); further apart, its threshold is held;
+- a hand's width of a cell or more is drawn at that size, over the cells beside the front room's side (`along` says which way); a narrower
+  front stays within the side;
 - the land is laid for the samples under the model, not only its fit: the footprint carries SIDE_PAD either side and BACK_PAD behind (the pads
   may lie on another's land, which is never moved); the game draws no model larger than its row (BuildingFront.stand() scales it down), so the
   row's size is the box;
@@ -64,6 +66,7 @@ from __future__ import annotations
 import functools
 import json
 import math
+import os
 import re
 
 import numpy as np
@@ -73,14 +76,11 @@ from bake.inputs import folk
 from bake.shared import vocab
 from bake.shared.grid import STEP_MAX, east_cells, north_cells
 from bake.edges.door_sites import PAD_IN, approach, level_of
-from bake.layout_py import overlay_check
 from bake.planes import building_size
+from bake.planes.front_rules import CITY, CLIFF_SET, PIECES, ROCK_DOOR, fronts_of, size_of
 
-PIECES = ("tower", "dark_tower", "house", "hut", "chapel", "gate")
 TOWERS = ("tower", "dark_tower")
-COURSE = "course"
 COURSE_GAP = 5.0
-SIZES = {"tower": (8.0, 8.0), "dark_tower": (10.0, 10.0), "house": (10.0, 8.0), "hut": (7.0, 6.0), "chapel": (9.0, 9.0), "gate": (12.0, 6.0)}
 SHRINK = (1.0, 0.875, 0.75, 0.625)
 STEP_MOST = STEP_MAX
 LEAST = 4.0
@@ -93,6 +93,7 @@ POINT = 2.0
 AIR_KEEP = 0.5
 CLASS_WET_LARGEST = 12.0
 CLASS_WATER = 127
+OUTER_PLANS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "house_kit", "outer", "forts.json")
 WATER_UNDER = "water under the model"
 NO_SPOT = "no spot outside its doorway along the side"
 AT_ITS_SIDE = "stood at its side in its room's own frame, no land laid"
@@ -122,110 +123,12 @@ HOUSE_LOOK = {"mannish": {"ruined": "front_ruined_house", "": ""}, "dunland": {"
 BURNED_LOOK = "front_burned_house"
 BURNED_TALL = 3.73
 STATE_OF = {"razed": "ruined"}
-CITY = "town"
 CITY_SIZE = (8.0, 3.0)
 CITY_LAND = "a city stands on its own land, its gate in its own wall"
 GATE_TALL = 8.0
 GATE_LOOK = {"elven": "city_gate_elven", "dunedain": "city_gate_dunedain", "mannish": "city_gate_mannish", "": "city_gate_mannish"}
-LETTER = vocab.letters(4)
 NORMAL = {"n": (0, 1), "s": (0, -1), "e": (1, 0), "w": (-1, 0)}
-HAND_KEYS = ("along", "width", "depth", "over_line", "drop")
-OLD_KEYS = ("inside",)
-CLIFF_SET = ("cliff",)
-ROCK_DOOR = "rockdoor"
-ROCK_LOOKS = ("inlay", "rockdoor")
-ROCK_FACE = (9.0, 4.0)
 ROCK_LIP = 1.0
-
-
-def fronts_of(edges):
-    """The front ways into buildings of an edge table: [{key, room, side (letter), dir (name), piece}], one per (room, side). A hand's
-    gate (a great gate a hand sized: Moria's, the Last Bridge's fort) keeps its hand's place."""
-    out, seen = [], set()
-    for e in edges:
-        p = e.get("portal") or {}
-        face = p.get("face")
-        city = p.get("piece") == CITY and bool(p.get("model"))
-        course = p.get("piece") == COURSE
-        if e.get("way_kind") != "portal" or p.get("look") != "model" or (p.get("piece") not in PIECES and not city and not course) or face not in ("a", "b"):
-            continue
-        if p.get("by") not in ("front", "hand") or (p.get("by") == "hand" and p.get("piece") == "gate"):
-            continue
-        name = str(e.get("dir_" + face, "")).lower()
-        room = str(e.get(face, ""))
-        if name not in LETTER or not room or (room, name) in seen:
-            continue
-        seen.add((room, name))
-        front = {"key": e.get("key", ""), "room": room, "side": LETTER[name], "dir": name, "piece": "hut" if course else p["piece"],
-                 "look": str(p.get("entrance_model") or ""), "into": str(e.get("b" if face == "a" else "a") or "")}
-        if course:
-            front["course"] = True
-        elif hand_model_of(p):
-            front["model_file"] = hand_model_of(p)
-        hand = hand_of(e, p.get("hand_front"))
-        space = str(p.get("space") or "")
-        if space:
-            front["space"], front["by"] = space, p.get("by")
-        if hand:
-            front["hand"] = hand
-        out.append(front)
-    for e in edges:
-        d = e.get("door") or {}
-        face = d.get("face")
-        if e.get("way_kind") != "door" or d.get("look") not in ROCK_LOOKS or face not in ("a", "b"):
-            continue
-        name = str(e.get("dir_" + face, "")).lower()
-        room = str(e.get(face, ""))
-        if name not in LETTER or not room or (room, name) in seen:
-            continue
-        seen.add((room, name))
-        size = float(d.get("size") or 1.0)
-        out.append({"key": e.get("key", ""), "room": room, "side": LETTER[name], "dir": name, "piece": ROCK_DOOR, "look": "",
-                    "set_into": CLIFF_SET[0], "hand": {"width": round(ROCK_FACE[0] * size, 2), "depth": ROCK_FACE[1]}})
-    return out
-
-
-def hand_of(e, said):
-    """What a hand stated of the front of way `e` (its portal's `hand_front`): its HAND_KEYS. A hand that still stands the front inside its
-    room (`inside` true: the old seat, deleted with ADR 0163) is refused: ValueError naming the way. Pure."""
-    said = said or {}
-    if any(said.get(k) for k in OLD_KEYS):
-        raise ValueError("building front %s: a hand's `inside` front is no longer a seat (ADR 0163: every house stands outside its doorway); "
-                         "take its place off the hand line (tools/place_by_hand.py)" % e.get("key", ""))
-    return {k: v for k, v in said.items() if k in HAND_KEYS}
-
-
-def beyond(e, room):
-    """The front (fronts_of()) of way `e` from `room` when its building is drawn as a model whose footprint lies beyond the side (every
-    building's, ADR 0163), else None: that model is the side (side_compose: no wall either side of its way; city_ring.front_of(): the
-    town's ring goes round it; the user, 2026-11-16, at the Dunland camp's hide hut 12858: "cut off the village like twice")."""
-    fronts = fronts_of([e])
-    if not fronts or fronts[0]["room"] != room or fronts[0].get("course"):
-        return None
-    return fronts[0]
-
-
-def size_of(m):
-    """(width, depth) units of a front `m` before the land has its say: the hand's (fronts_of() `hand`, both or neither), else its kind's
-    (SIZES). A hand's size always wins over the kind's (MAPEDIT.623: the user's smaller tower never showed)."""
-    hand = m.get("hand") or {}
-    if "width" in hand and "depth" in hand:
-        return float(hand["width"]), float(hand["depth"])
-    if m.get("size"):
-        return float(m["size"][0]), float(m["size"][1])
-    piece = m["piece"]
-    return SIZES[piece]
-
-
-def hand_model_of(portal):
-    """The model file a portal way (an edge row's `portal`) is given by its place or a hand, stood by the game at that way (PortalIcon.build()),
-    "" for none: a course gate, a city's own model and side_small's built shape are no model of the way's own. A front with one stands it,
-    never a door of another front's house (one_house(), ADR 0216: "We should never drop hand crafted models, unless hand-dropped"; FIX.707,
-    the stables model at Jasper's Tavern 11964 W stood nowhere, a `with` door of the tavern at 11969 E). Pure."""
-    model = str(portal.get("model") or "")
-    if not model or portal.get("piece") in (CITY, COURSE) or model == overlay_check.MODEL_BUILT:
-        return ""
-    return model
 
 
 def house_of(space, model_file="", main_model=""):
@@ -296,21 +199,32 @@ def smial_paths(path=None):
     return frozenset(str(m.get("path", "")) for m in models.values() if m.get("path") and "pool_only" not in m)
 
 
-def fit_models(fronts, caps=None, measure=None, smials=None, plates=None, culture_of=None):
+def plan_boxes(path=OUTER_PLANS):
+    with open(path, encoding="utf-8") as handle:
+        spaces = json.load(handle)["spaces"]
+    return {space: (row["size"][0], row["size"][2]) for space, row in spaces.items() if row.get("door_foot")}
+
+
+def fit_models(fronts, caps=None, measure=None, smials=None, plates=None, culture_of=None, plans=None):
     """`fronts` (fronts_of()) with the box of each front a hand's model stands at (`model_file`) cut to that model's own fit (model_fit()) inside
     the box it stood in (size_of()): the one place the drawn box of a front's model is decided. The land is levelled under it (seat()), the side
     pass's spans are its (side_takers.boxes_of(): the row), and the game's fit of the model into the row draws it at the row
     (PortalIcon.place_model(), BuildingFront.placed_of()). 30 of 141 rows stood wider or deeper than their model by over half a unit
     (the watermill at 9686 E by six), the side pass counting open land beside it closed (FEAT.271 plot). Written to the hand's width and depth,
     as entrance_fronts.fit_fronts() writes a piece's fit. A course gate's hut (no model), a hand that grows its model, a hobbit's house
-    (smial_paths(): stood at its own size), a house kit plan (model_doors.SHELLS: the same) and a model with no geometry keep their box. Pure but
-    for reading the files (`measure`: building_size.model_size)."""
+    (smial_paths(): stood at its own size), a house kit plan (model_doors.SHELLS: the same) and a model with no geometry keep their box. A place built
+    outside as a house kit plan (`plans`, plan_boxes()) takes that plan's own box. Pure but for reading the files (`measure`: building_size.model_size)."""
     from bake.planes import entrance_fronts
     caps = hand_caps() if caps is None else caps
     measure = building_size.model_size if measure is None else measure
     smials = smial_paths() if smials is None else smials
+    plans = plan_boxes() if plans is None else plans
     out = []
     for f in fronts:
+        if f.get("space") in plans:
+            w, d = plans[f["space"]]
+            out.append(dict(f, hand=dict(f.get("hand") or {}, width=w, depth=d)))
+            continue
         path, space = f.get("model_file"), f.get("space") or ""
         fitted = path and path not in smials and not path.startswith(model_doors.SHELLS) and not f.get("course") and caps.get(space, math.inf) is not None
         size = measure(path) if fitted else None
@@ -328,10 +242,10 @@ def fit_models(fronts, caps=None, measure=None, smials=None, plates=None, cultur
 
 def along_of(m, run, width):
     """Units along the side a front `m` stands off its middle: the hand's `along` (fronts_of() `hand`), kept within the side's half
-    length `run` for a footprint `width` across; where no hand said, a model narrower than LEAN_UNDER against the end its plot is closed at
+    length `run` for a footprint `width` across, a footprint wider than the side kept over the whole of it; where no hand said, a model narrower than LEAN_UNDER against the end its plot is closed at
     (`lean`, lean_of(): -1 the lower end, 1 the higher, 0 the middle); a wider one stays in the middle, its walls within ACROSS of both
     flanks already (Fable's houses review, 2026-12-02). Pure."""
-    room = max(run - width / 2.0, 0.0)
+    room = abs(run - width / 2.0)
     hand = m.get("hand") or {}
     lean = float(m.get("lean", 0)) if width < LEAN_UNDER else 0.0
     said = float(hand["along"]) if "along" in hand else lean * room
@@ -501,13 +415,26 @@ def seat(before, out, along, floor, held, width, depth, at=0.0, shares=SHRINK, p
     return None, worst or "no footprint"
 
 
+def window(plate, m, box):
+    """The window (mouth_land.window_of()) front `m` is laid on; for a hand's box of a cell or more, grown to hold it at any spot along the side."""
+    from bake.planes import mouth_land as ml
+    foot = (0.0, 0.0)
+    hand = m.get("hand") or {}
+    if max(float(hand.get("width", 0.0)), float(hand.get("depth", 0.0))) >= ml.CELL:
+        width, depth = size_of(m)
+        half = (plate.get("part") or [ml.CELL, ml.CELL])[0 if m["side"] in "ns" else 1] / 2.0
+        foot = (max(half, abs(float(hand.get("along", 0.0)))) + width / 2.0 + SIDE_PAD + MARGIN, depth + GAPS[-1] + MARGIN)
+    return ml.window_of(plate, m["side"], box, WINDOW_IN, foot)
+
+
 def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None, houses=(), class_water=None, rise=0.0):
     """One front `m` on its window of the land `h` (float32): (new land or None, row, footprint mask or None). The footprint at the side's
     middle, on the line, sized by seat(); the terrace (mouth_land.terrace()) at the door's floor over it and MARGIN round it, no face
     behind; its fill capped at FILL_MOST over the land as it was outside the footprint (so its outline never stands a cliff of its own).
     A door off a bridge (the plate's kind "bridge"): the water the planes stage later lets in under the deck (bake/water/dock_wet.py) reaches the
     whole classes.bin texel (CLASS_K fine points square) of the deck's edge, and the game sees it (ModelFooting.wet_at(); it moves no
-    stood front off water): the footprint keeps off every texel the bridge's own cell touches, the front standing GAPS past the line.
+    stood front off water): the footprint and the game's samples of the box (box_wet()) keep off
+    every texel the bridge's own cell touches, the front standing GAPS past the line.
     Where the doorway's spot holds no seat the front slides along the side (slides_of(), ADR 0163); where none holds anywhere along it, the
     last resort stands it inside against the wall, clear of the room's walkable core `core` (bool on the window, rim_seat()). `wet`: the
     window's water (bool, or None): no seat takes a point of it under the model's box (it is `held`); a seat whose box the game would
@@ -528,7 +455,8 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
     hd = h.astype(np.float64)
     width, depth = size_of(m)
     ground = approach(floor - rise, floor, out, (plate.get("part") or [ml.CELL, ml.CELL])[0 if m["side"] in "ew" else 1] / 2.0)
-    width = min(width, max(run * 2.0, LEAST))
+    if width < ml.CELL:
+        width = min(width, max(run * 2.0, LEAST))
 
     def grounded(new, row, laid):
         """The result, the row's `no_ground` said where its model would stand on none (ground_of())."""
@@ -557,12 +485,14 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
     if m.get("set_into") in CLIFF_SET:
         row["set_into"] = m["set_into"]
     seen = deck_texels(out, jj, ii) if plate.get("kind") == "bridge" else None
+    if seen is not None and class_water is not None:
+        class_water = class_water | seen
     why = None
     rock_door = m["piece"] == ROCK_DOOR
     if rock_door and not rock_at(hd, out, along, floor, at0, width):
         return None, None, None
     up_most, down_most = rim_of(m.get("set_into"), 0.0)
-    gaps = (COURSE_GAP,) if m.get("course") else GAPS[1:] if seen is not None else GAPS[:1]
+    gaps = (COURSE_GAP,) if m.get("course") else (COURSE_GAP,) + GAPS[3:] if m.get("gated") else GAPS[1:] if seen is not None else GAPS[:1]
     if m.get("course"):
         row["course"] = True
     spots = (at0,) if m.get("course") else slides_of(at0, run)
@@ -645,12 +575,11 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
         row.update(width=round(w, 2), depth=round(d, 2), moved="%s: %s" % (NO_SPOT, outside), outside=outside, unlaid=outside)
         if at0:
             row["along"] = round(at0, 2)
-        if wet is not None and wet.any():
+        back = before_face(hd, out, along, floor, w, d, at0, core, over)
+        if back is not None:
+            row.update(inside=True, back=back, moved="%s: %s; inside before the face beyond the line" % (NO_SPOT, outside))
+        if ground_of(hd, wet, out, along, floor, row):
             row["on_water"] = True
-        else:
-            back = before_face(hd, out, along, floor, w, d, at0, core, over)
-            if back is not None:
-                row.update(inside=True, back=back, moved="%s: %s; inside before the face beyond the line" % (NO_SPOT, outside))
         return None, row, None
     row.update(width=round(width, 2), depth=round(depth, 2), unlaid=outside)
     return None, row, None
@@ -678,26 +607,35 @@ def from_water(m, row, hd, out, along, floor, held, width, depth, at):
     return new.astype(np.float32), row, high
 
 
-def face_rise(hd, box, floor):
-    """How far the land under the mask `box` rises over `floor` at the most (0 where it does not, or the box is empty). Pure."""
-    return max(float(hd[box].max()) - floor, 0.0) if box.any() else 0.0
+def face_rise(hd, out, along, floor, width, depth):
+    box = (out >= 0.0) & (out <= depth) & (np.abs(along) <= width / 2.0)
+    _, high = box_heights(hd, out, along, depth, width, np.linspace(0.1, 0.9, 5))
+    if box.any():
+        high = max(high, float(hd[box].max()))
+    return max(high - floor, 0.0)
 
 
 def before_face(hd, out, along, floor, width, depth, at, core, over=None):
     """Where a MOVED front (no seat laid anywhere, lay()) stands where its doorway faces a face: None where the land beyond the line under its
     box rises no more than FACE_KEEP over the floor (it stands on the line, as moved), else the `back` (units short of the side line, its
-    row `inside`) of the nearest spot inside its room, BACK_IN first in steps of POINT / 2, whose box the land rises least over -- the first
+    row `inside`) of the nearest spot inside its room, also where the box on the line would lie over another house, BACK_IN first in steps of POINT / 2, whose box the land rises least over -- the first
     at FACE_KEEP or under -- its box clear of the room's walkable core and of another house (`over`); None where no such spot is. Pure."""
     across = np.abs(along - at) <= width / 2.0
-    if face_rise(hd, (out >= 0.0) & (out <= depth) & across, floor) <= FACE_KEEP:
+    crowded = over is not None and over({"width": width, "depth": depth, "along": at, "inside": False}) is not None
+    if not crowded and face_rise(hd, out, along - at, floor, width, depth) <= FACE_KEEP:
         return None
     reach = float(max(-out[core].max(), 0.0)) if core is not None and core.any() else -float(out.min())
+    def free(back):
+        box = (out >= -depth - back) & (out <= -back) & across
+        return (back + depth + CORE_CLEAR <= reach + 1e-9 and not (core is not None and (box & core).any())
+                and not (over and over({"width": width, "depth": depth, "along": at, "inside": True, "back": back})))
+    if crowded:
+        return next((back for back in BACKS if free(back)), None)
     best, least = None, np.inf
     back = BACK_IN
     while back + depth + CORE_CLEAR <= reach + 1e-9:
-        box = (out >= -depth - back) & (out <= -back) & across
-        if not (core is not None and (box & core).any()) and not (over and over({"width": width, "depth": depth, "along": at, "inside": True, "back": back})):
-            rise = face_rise(hd, box, floor)
+        if free(back):
+            rise = face_rise(hd, -out - back, along - at, floor, width, depth)
             if rise < least:
                 best, least = round(back, 2), rise
             if rise <= FACE_KEEP:
@@ -815,22 +753,28 @@ def box_air(land, out, along, floor, depth, width):
     `depth` out (the one seat there is, ADR 0163), `width` across its middle, `land` read
     at each sample on the triangles of the fine points round it, the worse of the two ways a quad may be cut (the checkerboard's parity is the
     window's, not known here). The window's axes lie on the grid: `out` and `along` are linear in the points' rows and columns. Pure."""
+    low, _ = box_heights(land, out, along, depth, width, np.linspace(0.0, 1.0, 5))
+    return max(floor - low, 0.0)
+
+
+def box_heights(land, out, along, depth, width, shares):
     a = np.array([[out[0, 0], out[0, 1] - out[0, 0], out[1, 0] - out[0, 0]], [along[0, 0], along[0, 1] - along[0, 0], along[1, 0] - along[0, 0]]], np.float64)
     ux = np.array([[a[0, 1], a[0, 2]], [a[1, 1], a[1, 2]]])
     inv = np.linalg.inv(ux)
-    low = np.inf
-    for o in np.linspace(0.0, depth, 5):
-        for al in np.linspace(-width / 2.0, width / 2.0, 5):
+    low, high = np.inf, -np.inf
+    for o in shares * depth:
+        for al in (shares - 0.5) * width:
             col, row = inv @ np.array([o - a[0, 0], al - a[1, 0]])
             i0, j0 = int(np.floor(col + 1e-9)), int(np.floor(row + 1e-9))
             if i0 < 0 or j0 < 0 or i0 + 1 >= land.shape[1] or j0 + 1 >= land.shape[0]:
-                return np.inf
+                return -np.inf, np.inf
             x, y = col - i0, row - j0
             h00, h10, h01, h11 = land[j0, i0], land[j0, i0 + 1], land[j0 + 1, i0], land[j0 + 1, i0 + 1]
             even = h00 + x * (h10 - h00) + y * (h11 - h10) if x >= y else h00 + y * (h01 - h00) + x * (h11 - h01)
             odd = h00 + x * (h10 - h00) + y * (h01 - h00) if x + y <= 1.0 else h11 + (1.0 - x) * (h01 - h11) + (1.0 - y) * (h10 - h11)
             low = min(low, float(even), float(odd))
-    return max(floor - low, 0.0)
+            high = max(high, float(even), float(odd))
+    return low, high
 
 
 def box_wet(water, out, along, depth, width, origin):
@@ -913,7 +857,7 @@ def aside(row):
 
 
 def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, front_doors=(), states=None, classes_wet=None, decks=None, houses=(),
-            people=None):
+            people=None, aloft=None):
     """Every front on the land `fine` (in place): rows. `held`: bool over the grid of land no front moves (the mouths' laid land, kept
     growing with each front laid); `wet`, `cores`, `corridors` as mouth_land.lay_all(). Each row: key, room, side, piece, along, width,
     depth, and `footprint` (fine-grid runs) where laid, else `unlaid` (why); a tower's `model` and `tall` where TOWER_LOOK gives one.
@@ -923,13 +867,11 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
     a neighbour's door stands on (verify's doors check, 116167 S beside 14379 N), and one house stands over both its doorways (ADR 0163).
     `classes_wet`: class_wet() of the world's classes.bin (None: none), the water the game reads under a model no wider than CLASS_WET_LARGEST;
     `decks`: water.json `decks`, the floor of a dock's or a pier's room (deck_plate()); `houses`: house_faults.house_rects() (the laid house pads, the miniatures' built plates);
-    each front's laid box joins it, so no front is laid over another house or an earlier front (lay())."""
-    from bake.planes import mouth_land as ml
-    from bake.planes import house_faults
-    houses = list(houses)
-    rows = []
-    names = vocab.names(4)
-    drawn_at = {}
+    each front's laid box joins it, so no front is laid over another house or an earlier front (lay()).
+    `aloft`: aloft_fronts.frames() of the rooms up a tree: their fronts stand by aloft_fronts.stand(), no land laid."""
+    from bake.planes import aloft_fronts, house_faults, mouth_land as ml
+    houses, aloft, rows, drawn_at = list(houses), aloft or {}, [], {}
+    plates, names = {**plates, **aloft}, vocab.names(4)
     mains = main_models(fronts)
     boxes = ml.corridor_boxes(corridors)
     for m in one_house(fronts):
@@ -954,7 +896,7 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
             rows.append(aside(dict(m, along=float((m.get("hand") or {}).get("along", 0.0)), width=w, depth=d, unlaid=ml.UNLAID["land"])))
             continue
         plate, rise = standing_plate(m, plates, decks)
-        win = ml.window_of(plate, m["side"], box, WINDOW_IN)
+        win = window(plate, m, box)
         j0, j1, i0, i1 = win
         if j0 < 0 or i0 < 0 or j1 > fine.shape[0] or i1 > fine.shape[1]:
             w, d = size_of(m)
@@ -991,12 +933,14 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
                         continue
                     house_doors[y0 - j0:y1 - j0, x0 - i0:x1 - i0] |= part
                 keep[y0 - j0:y1 - j0, x0 - i0:x1 - i0] |= part
-        new, row, laid = lay(dict(m, set_into=m.get("set_into") or set_into_of(sites, m["key"])), plate, fine[j0:j1, i0:i1], win, box, keep, m["key"],
-                             wet_here, house_doors, own_core, houses, class_here, rise)
-        if row is not None and texels is not None and max(size_of(m)) > CLASS_WET_LARGEST and reads_class_water(row):
+        asked, land = dict(m, set_into=m.get("set_into") or set_into_of(sites, m["key"])), fine[j0:j1, i0:i1]
+        if m["room"] in aloft:
+            new, row, laid = aloft_fronts.stand(asked, plate, land, win, box, keep, wet_here, house_doors, held[j0:j1, i0:i1], houses, class_here)
+        else:
+            new, row, laid = lay(asked, plate, land, win, box, keep, m["key"], wet_here, house_doors, own_core, houses, class_here, rise)
+        if row is not None and m["room"] not in aloft and texels is not None and max(size_of(m)) > CLASS_WET_LARGEST and reads_class_water(row):
             drawn_wet = texels[j0:j1, i0:i1]
-            new, row, laid = lay(dict(m, set_into=m.get("set_into") or set_into_of(sites, m["key"])), plate, fine[j0:j1, i0:i1], win, box,
-                                 keep | drawn_wet, m["key"], wet_here | drawn_wet, house_doors, own_core, houses, drawn_wet, rise)
+            new, row, laid = lay(asked, plate, land, win, box, keep | drawn_wet, m["key"], wet_here | drawn_wet, house_doors, own_core, houses, drawn_wet, rise)
         if row is None:
             continue
         if rise:
@@ -1028,7 +972,7 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
             row["footprint"] = ml.runs_of(laid, j0, i0)
         if space and not row.get("no_ground"):
             drawn_at[space] = "%s:%s" % (m["room"], names[m["side"]])
-        if new is not None and house_faults.drawn(row) and not row.get("no_ground"):
+        if (new is not None or m["room"] in aloft) and house_faults.drawn(row) and not row.get("no_ground"):
             houses.append((None, "%s:%s's box" % (m["room"], names[m["side"]]), house_faults.box_cells(row, m["side"], plate)))
         rows.append(row)
     return rows
@@ -1101,12 +1045,12 @@ def write(doc, rows):
 
 def hand_ignored(row, hand):
     """Whether a front's row drops what its hand said (`hand`, fronts_of() HAND_KEYS): a size that is no share of the hand's (SHRINK: the land
-    may only shrink it), or a place along the side off the hand's by more than the row says it slid (`slid`, slides_of()). The census counts
-    these: 0 (MAPEDIT.623: 23 fronts with a hand's size or place, every one drawn at its kind's size). A door of one house (`with`) keeps
-    nothing of its own. Pure."""
+    may only shrink it; a front up a tree, `rise` under 0: any size up to the hand's), or a place along the side off the hand's by more than the
+    row says it slid (`slid`, slides_of()). The census counts these: 0 (MAPEDIT.623: 23 fronts with a hand's size or place, every one drawn at
+    its kind's size). A door of one house (`with`) keeps nothing of its own. Pure."""
     if not hand or row.get("with"):
         return False
-    if row.get("inside") and "width" in hand and "depth" in hand:
+    if (row.get("inside") or float(row.get("rise", 0.0)) < 0.0) and "width" in hand and "depth" in hand:
         if float(row.get("width", 0.0)) > float(hand["width"]) + 0.02 or float(row.get("depth", 0.0)) > float(hand["depth"]) + 0.02:
             return True
     elif "width" in hand and "depth" in hand:
@@ -1167,7 +1111,7 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
     if people is None:
         raise ValueError("building fronts: no people (the people step's file, the bake's --people)")
     from bake.planes import mouth_land as ml
-    from bake.planes import entrance_fronts
+    from bake.planes import entrance_fronts, small_seats
     culture = functools.partial(people_of_front, people)
     frames = world.parsed("edges.json.gz").get("frames") if world.exists("edges.json.gz") else {}
     storeys = entrance_fronts.levels(frames)
@@ -1215,7 +1159,7 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
                 held[win[0]:win[1], win[2]:win[3]] |= mask
     from bake.surface import desolation
     from bake.shared.world_io import read_raster
-    from bake.planes import house_faults
+    from bake.planes import aloft_fronts, house_faults
     spec = world.load("world.json").get("classes")
     classes = read_raster(world, spec, depth=4) if spec and world.exists(spec["file"]) else None
     water = world.load("water.json") if world.exists("water.json") else {}
@@ -1223,9 +1167,15 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
     built = house_faults.built_houses(world.parsed("edges.json.gz").get("models") or {}, plates)
     houses = house_faults.house_rects((surface.get("house_pads") or {}).get("list") or (), built)
     rows = lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites, front_doors, desolation.states(desolation.record()[0]),
-                   class_wet(classes, fine.shape), water.get("decks") or {}, houses, people)
+                   class_wet(classes, fine.shape), water.get("decks") or {}, houses, people, aloft_fronts.frames(heights.get("fixed")))
+    for r in rows:
+        for j, a, b in r.get("footprint") or ():
+            held[j, a:b] = True
+    markers = small_seats.lay(edges, plates, fine, box, wet, cores, corridors, held)
     rows, unseated = entrance_fronts.split_unseated(rows)
     doc = write(world.load(ml.SEATS), rows)
+    doc["markers"] = markers
+    doc["laid"] = dict(sorted({**doc["laid"], **{k: r.pop("laid") for k, r in markers.items() if r.get("laid")}}.items()))
     doc["entrances"] = entrance_fronts.table(edges)
     doc["entrance_unseated"] = unseated
     world.dump(ml.SEATS, doc, end="\n", indent="\t", ensure_ascii=False)

@@ -6,9 +6,12 @@ uniform vec3 tint : source_color = vec3(1.0);
 uniform float rough = 0.9;
 uniform float bump = 1.0;
 uniform float painted_coat = 0.0;
+uniform float even = 0.0;
 
 float hs_hash(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+	vec3 q = fract(p.xyx * 0.1031);
+	q += dot(q, q.yzx + 33.33);
+	return fract((q.x + q.y) * q.z);
 }
 
 float hs_noise(vec2 p) {

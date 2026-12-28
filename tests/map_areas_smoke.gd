@@ -55,11 +55,12 @@ func check_sheet_tint() -> void:
 		var sheet: Shader = load(path)
 		var names: Array = sheet.get_shader_uniform_list().map(func(u: Dictionary) -> String: return str(u["name"]))
 		check("atlas_amount" in names, "%s compiles with the atlas blend" % path.get_file())
-		check("#include \"res://src/runtime/world/shaders/water_reach_body.gdshaderinc\"" in sheet.code, "%s draws the shared sheet body" % path.get_file())
-	var body: String = FileAccess.get_file_as_string("res://src/runtime/world/shaders/water_reach_body.gdshaderinc")
-	var live := RegEx.create_from_string("(?s)/\\*.*?\\*/|//[^\n]*").sub(body, "", true)
-	var blend: int = live.find("\tcolor = mix(color, atlas_sheet(color, marsh), atlas_amount);")
-	check(blend >= 0 and blend < live.find("\tALBEDO = to_output(color);"), "the sheet's colour takes the atlas blend before it is drawn")
+		var water := ShaderMaterial.new()
+		water.shader = sheet
+		for amount: float in [0.0, 0.5, 1.0, 0.0]:
+			water.set_shader_parameter("atlas_amount", amount)
+			check(is_equal_approx(float(water.get_shader_parameter("atlas_amount")), amount),
+				"%s takes the atlas strength %.2f" % [path.get_file(), amount])
 
 func run() -> void:
 	check_atlas()
@@ -71,7 +72,7 @@ func run() -> void:
 	check(is_zero_approx(CameraController.amount_at(500.0, -1.0)), "nothing while the whole map is not known")
 	var terrain: Node3D = preload("res://src/runtime/world/world_terrain.gd").new()
 	var material := ShaderMaterial.new()
-	material.shader = load("res://src/runtime/world/shaders/world_terrain_sampled.gdshader")
+	material.shader = load("res://src/runtime/world/shaders/land.gdshader")
 	terrain.materials.append(material)
 	terrain.set_area_amount(0.5)
 	check(is_equal_approx(float(material.get_shader_parameter("area_amount")), 0.5), "the rings are given the strength")

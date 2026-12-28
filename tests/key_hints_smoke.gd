@@ -352,7 +352,7 @@ func corner() -> void:
 		if (node as Button).visible:
 			var figure: String = node.name.to_lower()
 			row.append(stats.figure_text(figure) if stats.figure_cells.has(figure) else (node as Button).text)
-	check(" · ".join(row) == "OB — · DB — · PB — · Mood — · Cast — · Alert —", "the corner is one row, in the user's order: %s" % " · ".join(row))
+	check(" · ".join(row) == "OB — · DB — · PB — · Arm — · Mood — · Cast — · Alert —", "the corner is one row, in the user's order: %s" % " · ".join(row))
 	check(stats.tooltip_text.is_empty() and stats.badges.labelled and not stats.badges.show_wimpy and not stats.badges.wimpy.visible,
 		"no tooltip, the names before the words, no wimpy pill")
 	check(stats.badges.get_children().find(stats.badges.dot) == stats.badges.mood.get_index() + 1
@@ -555,6 +555,14 @@ func hints_are_clear(hud: Hud, about: String) -> void:
 		var key: String = hud.bindings.hint(entry.key) if entry != null and not entry.key.is_empty() else ""
 		if button.is_visible_in_tree() and not KeyHints.worded(key, called) in texts:
 			unnamed.append(called)
+	for group: Array in SideColumn.GROUPS:
+		for pair: Array in group:
+			var column_button: Button = hud.toolbox.get_node(str(pair[0]))
+			var column_entry: MenuRegistry.Entry = hud.menu.registry.find(pair[1])
+			var column_key: String = hud.bindings.hint(column_entry.key) if column_entry != null and not column_entry.key.is_empty() else ""
+			var column_name: String = hud.toolbox.words_of(column_button)
+			if column_button.is_visible_in_tree() and not KeyHints.worded(column_key, column_name) in texts:
+				unnamed.append(column_name)
 	no_key_twice(hud, about)
 	check(unnamed.is_empty(), "%s: every icon at the lower right shows its name and its key: missing %s in %s" % [about, unnamed, texts])
 

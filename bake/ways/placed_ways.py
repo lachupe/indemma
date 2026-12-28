@@ -62,6 +62,15 @@ def run_toward(anchor, direction, laid, rid, far):
     return float((head[0] - foot[0]) * toward[0] + (-(head[2] - foot[2])) * toward[1])
 
 
+def rising(laid, rid, fars):
+    def rise(direction, placed):
+        far = fars.get(direction, "")
+        if not far or far not in laid.rooms or laid.frame_of(far) != laid.frame_of(rid):
+            return 0.0
+        return run_toward(placed, direction, laid, rid, far)
+    return rise
+
+
 def check_records(records, catalogue, label, allow_empty=False):
     if not isinstance(records, dict) or (not allow_empty and not records):
         raise WrongRecords("%s do not fit this map" % label)
@@ -88,7 +97,7 @@ WrongRecords = way_records.WrongRecords
 class Ways:
     def __init__(self, w, land, laid, shell, ground, front=None, ends=None):
         self.w, self.land, self.laid, self.ground = w, land, laid, ground
-        self.shell = reads.Keyed(SHELL, {rid: True for rid in shell})
+        self.shell = reads.Keyed(SHELL, shell)
         if front is not None:
             check_records(front, w.catalogue, "front stair records", allow_empty=True)
         self.front = front or {}
@@ -118,12 +127,20 @@ class Ways:
     def hand_stairwell(self, rid, direction):
         return stand.hand_stairwell(self.w, self.laid, rid, direction)
 
+    def frame(self, rid):
+        return way_records.RoomFrame.of(self.laid, rid)
+
     def depths(self, rid):
         return list(reads.memo(self._depths, rid, lambda: wall_depths.wall_depths(self, rid)))
 
     def plate_fitted(self, rid, placed):
         finish = room_finish.finish_of_room(self.w, rid) if rid in self.rooms() else ws.FINISHED
-        return plate_fit.fit_on_plate(self.laid, rid, placed, finish, None if self.laid.land_holds(rid) else self.depths(rid))
+        walls = None if self.laid.land_holds(rid) else self.depths(rid)
+        fitted = plate_fit.fit_on_plate(self.laid, rid, placed, finish, walls)
+        if fitted.get("plate_fit") != "moved" or not self.on_doorway(rid, "down", fitted):
+            return fitted
+        free = plate_fit.fit_on_plate(self.laid, rid, placed, finish, walls, lambda at: not self.on_doorway(rid, "down", at))
+        return free if (free.get("way"), free.get("plate_fit")) == (fitted.get("way"), "moved") else fitted
 
     def leads_back(self, far, direction, rid):
         return rid in self.w.catalogue.targets(far, direction)
@@ -176,7 +193,7 @@ class Ways:
         return reads.memo(self._own, (rid, tuple(directions)), lambda: self._placed_own(rid, directions, exits))
 
     def open_deathtrap(self, rid, far):
-        return bool(far) and far in self.rooms() and self.w.catalogue.deathtrap(far) and not presentation.is_indoor(self.w, rid)
+        return bool(far) and far in self.rooms() and self.w.catalogue.undrawn(far) and not presentation.is_indoor(self.w, rid)
 
     def told(self, rid, direction):
         w, laid = self.w, self.laid
@@ -216,8 +233,20 @@ class Ways:
             way = self.passage(room, onward)
             if way:
                 box = tuple(F(part * grid.CELL_UNITS) for part in room_clear.piece_rect(self.laid, rid, direction, anchor))
-                if ground_passage.climbs_through(way, box, self.laid.stand_height(room)):
+                if ground_passage.climbs_through(way, box, self.laid.stand_height(room), self.shell[room]):
                     return room
+        return ""
+
+    def on_doorway(self, rid, direction, anchor):
+        far, stands = self.far(rid, direction), [(rid, anchor)]
+        if far in self.laid.rooms and (columns.stacked(self.laid, rid, far, direction) or shell_ways.shell_stacked(self.laid, rid, far, direction)):
+            stands.append((far, columns.column_under(self.laid, far, rid, dict(anchor))))
+        for room, stood in stands:
+            doorways, frame = shell_ways.doorways_of(self.w, room), self.frame(room)
+            depths = shell_ways.shell_depths(doorways) if shell_ways.shell_owns(self, room) else self.depths(room)
+            rect = ws.stairwell_rect(direction, stood, frame=frame)
+            if any(ws.rect_intersects(rect, lane) for lane in well_ways.lanes(depths, doorways, frame, F(rs.PERSON))):
+                return room
         return ""
 
     def _placed_own(self, rid, directions, exits):
@@ -264,15 +293,21 @@ class Ways:
                     side = columns.toward_side(laid, rid, far)
                     by = "toward" if side >= 0 else "default"
                 if side >= 0:
-                    placed = rs.place_against(kind, direction, side, rs.corner_of(direction, side), doorways[side], room_depths)
+                    placed = rs.place_against(kind, direction, side, rs.corner_of(direction, side), doorways[side], room_depths, self.frame(rid))
                 else:
-                    placed = rs.place_in_slot(kind, direction, "nw" if direction == "down" else "ne", room_depths, doorways)
+                    placed = rs.place_in_slot(kind, direction, "nw" if direction == "down" else "ne", room_depths, doorways,
+                                            self.frame(rid))
+                placed = shell_ways.off_doorway(self, rid, direction, kind, side, room_depths, doorways, placed, by == "described")
             held = laid.land_holds(rid) or (direction == "up" and over and laid.land_holds(far))
             if by in ("described", "toward", "default") and held and not (modelled or self.hand_stairwell(rid, direction)):
                 who = rid if laid.land_holds(rid) else far
                 lean_side = said_side if by == "described" else columns.toward_side(laid, rid, far) if by == "toward" else -1
                 spot = stand.inside_stand(self, who, direction, placed, lean_side)
-                placed = spot if stand.feature_way(w, who) else stand.shorter_walk([spot, placed], stand.walk_ends(doorways, result))
+                if stand.feature_way(w, who):
+                    placed = spot
+                else:
+                    choices = shell_ways.clear_of_doorways(self, rid, direction, kind, [spot, placed])
+                    placed = stand.shorter_walk(choices, stand.walk_ends(doorways, result))
                 fit_pending = direction == "down" and not handed and not death_open
             if direction == "down" and not (handed or modelled or death_open) and by in ("described", "toward", "default"):
                 fit_pending = fit_pending or bool(plate_fit.channel_of(laid, rid))
@@ -286,7 +321,7 @@ class Ways:
                 anchor["way_door"] = way["door"]
                 anchor = self.plate_fitted(rid, anchor)
                 kind = str(anchor["way"])
-                if far and far in self.rooms() and self.w.catalogue.deathtrap(far) and str(anchor.get("plate_fit", "")) == plate_fit.NOWHERE:
+                if far and far in self.rooms() and self.w.catalogue.undrawn(far) and str(anchor.get("plate_fit", "")) == plate_fit.NOWHERE:
                     anchor.pop("fit_plate", None)
                     anchor.pop("plate_fit", None)
                     anchor["facing_way"] = "arrow"
@@ -306,10 +341,13 @@ class Ways:
             result[direction] = anchor
         if "up" in result and "down" in result:
             shell_pair = shell_ways.shelled(result["up"]) or shell_ways.shelled(result["down"])
-            if not shell_pair or ws.rect_intersects(ws.rect_grow(ws.stairwell_rect("up", result["up"]), rs.WAY_CLEARANCE),
-                                                    ws.stairwell_rect("down", result["down"])):
-                well_ways.arrange(result, depths_of, doorways, lambda direction, placed: not self.in_passage(rid, direction, placed),
-                                  (KEEP, KEEP) if laid.land_holds(rid) else None)
+            frame = self.frame(rid)
+            if not shell_pair or ws.rect_intersects(ws.rect_grow(ws.stairwell_rect("up", result["up"], frame=frame), rs.WAY_CLEARANCE),
+                                                    ws.stairwell_rect("down", result["down"], frame=frame)):
+                well_ways.arrange(result, depths_of, doorways, lambda direction, placed: not (self.in_passage(rid, direction, placed)
+                                                                                           or self.on_doorway(rid, direction, placed)),
+                                  (KEEP, KEEP) if laid.land_holds(rid) else None, frame,
+                                  rising(laid, rid, fars))
         room_clear.clear_of_rooms(laid, rid, result, depths_of, doorways, fars)
         way_lean.lean(self, rid, result, depths_of, doorways)
         down = result.get("down")

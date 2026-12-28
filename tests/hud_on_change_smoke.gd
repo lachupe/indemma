@@ -77,7 +77,7 @@ func run() -> void:
 	say("Room.Chars.Set", ROOM)
 	director.targets.select(13)
 	await settle(4)
-	check(not hud.target.visible and hud.variables.target_value.text == "Tgt: Orc", "Stats shows the picked orc once its inputs changed")
+	check(not hud.target.visible and hud.variables.target_value.text == "target: Orc", "Stats shows the picked orc once its inputs changed")
 	var before: Array[int] = counts()
 	await settle(IDLE_FRAMES)
 	var after: Array[int] = counts()

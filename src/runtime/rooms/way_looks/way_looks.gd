@@ -22,7 +22,6 @@ const BOX_REBATE: float = 0.06
 const WALL_LEAVES: Array[String] = ["slab", "furniture", "cloth", "inlay", "rockdoor"]
 ## The leaves WayObject draws itself (a field's and a palisade's gate): no look here.
 const OWN_LEAVES: Array[String] = ["field_gate", "palisade_gate"]
-## How deep a plug boulder stands where no cave shell carves its arch (hang_clump_leaf()).
 const PLUG_DEPTH: float = 0.8
 const PLANNED_WALL_HALF: float = 0.5
 const HUNG_BY_THE_JAMB: Array[String] = ["plank", "kit", "timber_gate", "iron_gate", "portcullis"]
@@ -38,19 +37,15 @@ class Slab extends MeshInstance3D:
 	## Half its width: where the hinge stands.
 	var half: float = 0.0
 
-## Builds the look of leaf `kind` (the row's leaf.kind, or a found secret's found leaf) in `holder`, which stands in the tree under its
-## WayObject (the ground is read through it): `size` the row's leaf.size, `material` its material, `family` the kit family the side's wall
-## is built of ("" for none), `secret` a secret's leaf (greyed, or the barrier's screen while not found). True where it drew; false where
-## the look's pack is not installed here or WayObject draws the kind itself (OWN_LEAVES): the caller draws its plain leaf.
 static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary, kind: String, material: String, size: Vector2,
-		family: String, secret: bool, catalogue: MapCatalogue = null) -> bool:
+		family: String, secret: bool, catalogue: MapCatalogue = null, found: bool = false) -> bool:
 	var turn := Transform3D.IDENTITY
 	var entry: Dictionary = view.door_entries[side] if side < view.door_entries.size() else {}
 	var carved: Dictionary = leaf.get("carved", {}) as Dictionary if leaf.get("carved") is Dictionary else {}
 	match kind:
 		"plank":
 			build_box_doorway(view, holder, turn, family.is_empty() and material != "stone", size.x + BOX_REBATE, size.y, seat_depth(leaf),
-				not secret and not material in STONY and not material in ["iron", "metal"])
+				(not secret or found) and not material in STONY and not material in ["iron", "metal"])
 		"kit", "timber_gate", "iron_gate", "portcullis":
 			return hang_model(view, leaf.get("model", {}) as Dictionary if leaf.get("model") is Dictionary else {}, holder, turn, secret, size,
 				kind, material, seat_depth(leaf))
@@ -80,25 +75,27 @@ static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary
 			if not NatureKit.available():
 				return false
 			WayGrowthLook.hang_branch_leaves(view, holder, turn, side, size.y / WayGrowthLook.BRANCH_HEIGHT, size.x)
-		"plug":
-			# A vast place's boulder door: the cave shell's rubble in the arch its rock carves, else a boulder of the banks filling the gap.
-			var shell: TileStore = TileStore.of(catalogue) if catalogue != null else null
+		"plug", "boulder", "heap":
 			if not NatureKit.available():
 				return false
-			if shell != null and not shell.door_leaf(view.id, Grid.SIDES[side]).is_empty():
-				return WayRubbleLook.hang(view, holder, turn, side, shell.door_clear(view.id, Grid.SIDES[side]),
-					Color.html(shell.rock_of[view.id]), CaveSecretFaces.face_of(view, side, catalogue))
-			WayLid.hang_clump_leaf(view, holder, turn, "rock", size.x, size.y, PLUG_DEPTH, PLUG_DEPTH * 0.9, side)
-		"boulder", "heap":
-			if not NatureKit.available():
-				return false
-			hang_boulder_leaf(view, holder, turn, side, size, kind == "heap")
+			var shell: TileStore = TileStore.of(catalogue)
+			var arch: Vector3 = Vector3.ZERO
+			if not shell.door_leaf(view.id, Grid.SIDES[side]).is_empty():
+				arch = shell.door_clear(view.id, Grid.SIDES[side])
+			if arch.x > 0.0:
+				return WayRubbleLook.hang(view, holder, turn, side, arch, Color.html(shell.rock_of[view.id]),
+					CaveSecretFaces.face_of(view, side, catalogue))
+			if kind == "plug":
+				WayLid.hang_clump_leaf(view, holder, turn, "rock", size.x, size.y, PLUG_DEPTH, PLUG_DEPTH * 0.9, side)
+			else:
+				hang_boulder_leaf(view, holder, turn, side, size, kind == "heap", TypedRead.arr(leaf, "covering"))
 		"burrow":
 			if not NatureKit.available():
 				return false
 			WayBurrowLook.build(view, holder, turn, side, size)
 		"inlay", "rockdoor":
-			WayInlayLook.build(view, catalogue, holder, turn, side, size, float(leaf.get("scale", 1.0)), kind == WayInlayLook.LOOK and bool(leaf.get("pictured", false)))
+			WayInlayLook.build(view, catalogue, holder, turn, side, size, float(leaf.get("scale", 1.0)), kind == WayInlayLook.LOOK and bool(leaf.get("pictured", false)),
+				bool(leaf.get("turned", false)))
 		_:
 			return false
 	return holder.get_child_count() > 0
@@ -117,7 +114,7 @@ static func cover(view: MapRoomView, holder: Node3D, side: int, word: String) ->
 	return holder.get_child_count() > 0
 
 ## The materials of a stone leaf (a kit leaf of them is hung in the grey of stone).
-const STONY: Array[String] = ["stone", "marble", "granite"]
+const STONY: Array[String] = ["stone", "rock", "marble", "granite"]
 
 static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, turn: Transform3D, secret: bool, size: Vector2, leaf: String,
 		material: String, depth: float) -> bool:
@@ -151,7 +148,9 @@ static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, tur
 				mesh = CaveKit.loaded("look/leaf/%s" % own.path.get_file(), own.path)
 		_:
 			own = WallKits.leaf_of(kit, "", TypedRead.text(model, "gate")) if secret and not kit.is_empty() else leaf_of_row(model)
-			mesh = CaveKit.loaded("%s/leaf/%s" % [kit, own.path.get_file()], own.path) if own != null else null
+			if own != null:
+				var cache_key: String = "%s/leaf/%s" % [kit, own.path.get_file()] if not kit.is_empty() else "leaf/%s" % own.path.trim_prefix("res://assets/")
+				mesh = CaveKit.loaded(cache_key, own.path)
 	if own != null and mesh != null:
 		WayLid.hang_own_leaf(view, holder, turn, secret, clear, own, mesh, TypedRead.arr(model, "finish"))
 		return true
@@ -174,8 +173,16 @@ static func leaf_of_row(model: Dictionary) -> WallKits.Leaf:
 ## The rocks a door of rock is (hang_boulder_leaf()): the bank's broad boulders, those of them present.
 const DOOR_BOULDERS: Array[String] = ["boulder", "boulder_round_a", "boulder_round_b", "grey_boulder"]
 const BOULDER_SINK: float = 0.14
+const MOSS_TONE := Color(0.66, 0.8, 0.5)
+const IVY_CLUMPS: Array[String] = ["temple_ivy_hanging_a", "temple_ivy_hanging_b"]
+const IVY_LEVELS: Array[float] = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3]
+const IVY_PLACES: int = 13
+const IVY_FACING: float = 0.3
+const IVY_LEAN: float = 0.8
+const IVY_BEARING: float = 0.6
+const IVY_PROUD: float = 0.04
 
-static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, size: Vector2, heap: bool = false) -> void:
+static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, size: Vector2, heap: bool = false, covering: Array = []) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (view.edge_key(side) + ":leaf").hash()
 	var pool: Array[String] = NatureKit.present(DOOR_BOULDERS)
@@ -198,7 +205,7 @@ static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform
 	var leaf := MeshInstance3D.new()
 	leaf.name = PIECE
 	leaf.mesh = mesh
-	var material: ShaderMaterial = view.shaded_material(mesh, rng.randi() % view.SHADES.size())
+	var material: ShaderMaterial = view.shaded_material(mesh, rng.randi() % view.SHADES.size(), MOSS_TONE if "moss" in covering else Color.WHITE)
 	leaf.material_override = material
 	leaf.set_meta("opaque_material", material)
 	leaf.set_meta("made", "rock")
@@ -211,6 +218,8 @@ static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform
 	var pivot: Vector3 = WayLid.aside_hinge(size.x * 0.5, whole.position.z, whole.end.z)
 	var offset: Transform3D = Transform3D(Basis(), Vector3(-pivot.x / stretch.x, ground / stretch.y, -pivot.z / stretch.z) - foot)
 	WayLid.hang_leaf(view, leaf, turn, Vector3.DOWN, pivot, stretch, offset, WayLid.ASIDE)
+	if "vines" in covering:
+		hang_vines(view, leaf, side, bounds, stretch)
 	var stones: Array[String] = NatureKit.present(NatureKit.BANK_ROCKS)
 	if stones.is_empty():
 		return
@@ -237,6 +246,69 @@ static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform
 		shoulder.transform = turn * Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)) * Basis.from_scale(stone_stretch),
 			Vector3(at.x, sunk, at.z)) * Transform3D(Basis(), -stone_foot)
 		holder.add_child(shoulder, true)
+
+static func hang_vines(view: MapRoomView, leaf: MeshInstance3D, side: int, bounds: AABB, stretch: Vector3) -> void:
+	var clumps: Array[String] = NatureKit.present(IVY_CLUMPS)
+	if clumps.is_empty():
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = (view.edge_key(side) + ":vines").hash()
+	var shape: TriangleMesh = GpuReadback.triangles(leaf.mesh)
+	var unstretch := Basis.from_scale(Vector3(1.0 / stretch.x, 1.0 / stretch.y, 1.0 / stretch.z))
+	for face: float in [-1.0, 1.0]:
+		var walls: Array[Dictionary] = brow_hits(shape, bounds, face)
+		var count: int = mini(rng.randi_range(2, 3), walls.size())
+		for n: int in range(count):
+			var mesh: Mesh = NatureMeshes.mesh(clumps[rng.randi() % clumps.size()])
+			if mesh == null:
+				continue
+			var wall: Dictionary = walls[int((n + rng.randf_range(0.2, 0.8)) / count * walls.size())]
+			var own: AABB = mesh.get_aabb()
+			var scale: float = bounds.size.y * stretch.y * rng.randf_range(0.5, 0.75) / maxf(own.size.y, 0.01)
+			var facing: Vector3 = wall["normal"]
+			var normal: Vector3 = (facing if facing.z * face > 0.0 else -facing) * unstretch
+			var proud: Vector3 = (facing if facing.z * face > 0.0 else -facing) * bounds.size.z * IVY_PROUD
+			var yaw: float = atan2(normal.x, normal.z) + rng.randf_range(-0.2, 0.2)
+			var lean: float = slope_below(shape, bounds, wall["position"], face, own.size.y * scale * IVY_BEARING, stretch)
+			var turn := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -lean) * Basis.from_scale(Vector3.ONE * scale)
+			var top := Vector3(own.get_center().x, own.end.y, own.get_center().z)
+			var clump := MeshInstance3D.new()
+			clump.name = "DoorVines"
+			clump.mesh = mesh
+			var source := mesh.surface_get_material(0) as StandardMaterial3D
+			var look: Array = Palette.own_look(source)
+			var material: ShaderMaterial = Palette.shade(source, look[0] as Color, float(look[1]))
+			clump.material_override = material
+			clump.set_meta("opaque_material", material)
+			clump.set_meta(WayLid.OUTSIDE_BOUNDS, true)
+			clump.transform = Transform3D(unstretch * turn, (wall["position"] as Vector3) + proud - unstretch * (turn * top))
+			leaf.add_child(clump, true)
+
+static func slope_below(shape: TriangleMesh, bounds: AABB, top: Vector3, face: float, length: float, stretch: Vector3) -> float:
+	var level: float = maxf(top.y - length / stretch.y, bounds.position.y + bounds.size.y * 0.1)
+	var foot: Dictionary = shape.intersect_ray(Vector3(top.x, level, bounds.get_center().z + face * (bounds.size.z + 1.0)), Vector3(0.0, 0.0, -face))
+	if foot.is_empty():
+		return 0.0
+	var out: float = ((foot["position"] as Vector3).z - top.z) * face * stretch.z
+	return clampf(atan2(out, (top.y - level) * stretch.y), 0.0, IVY_LEAN)
+
+static func brow_hits(shape: TriangleMesh, bounds: AABB, face: float) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	if shape == null:
+		return found
+	var centre: Vector3 = bounds.get_center()
+	for place: int in range(IVY_PLACES):
+		var x: float = centre.x + lerpf(-0.32, 0.32, place / float(IVY_PLACES - 1)) * bounds.size.x
+		var crest: Dictionary = shape.intersect_ray(Vector3(x, bounds.end.y + 1.0, centre.z), Vector3.DOWN)
+		if crest.is_empty():
+			continue
+		for down: float in IVY_LEVELS:
+			var level: float = (crest["position"] as Vector3).y - bounds.size.y * down
+			var wall: Dictionary = shape.intersect_ray(Vector3(x, level, centre.z + face * (bounds.size.z + 1.0)), Vector3(0.0, 0.0, -face))
+			if not wall.is_empty() and absf((wall["normal"] as Vector3).z) >= IVY_FACING:
+				found.append(wall)
+				break
+	return found
 
 ## How many smaller stones lie against a heap's boulder, and how big they are across.
 const HEAP_STONES: int = 6
@@ -477,6 +549,51 @@ static func cloth_wall_faces(view: MapRoomView, side: int, kit_family: String, o
 		return Vector2(opening_depth * 0.5, opening_depth * 0.5)
 	return Vector2(0.1, 0.1)
 
+const WEB_PIXELS := 512
+const WEB_SPOKES := 13
+const WEB_RINGS := 8
+
+static func web_strands() -> ImageTexture:
+	var image: Image = web_strands_image()
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
+
+static func web_strands_image() -> Image:
+	var image := Image.create(WEB_PIXELS, WEB_PIXELS, false, Image.FORMAT_RGBA8)
+	image.fill(Color(1.0, 1.0, 1.0, 0.0))
+	var hub := Vector2(WEB_PIXELS, WEB_PIXELS) * Vector2(0.46, 0.42)
+	var ends: Array[Vector2] = []
+	for i: int in range(WEB_SPOKES):
+		var way := Vector2.from_angle(TAU * i / WEB_SPOKES + 0.17 * sin(i * 1.7))
+		var across: float = ((WEB_PIXELS - 1 if way.x > 0.0 else 0) - hub.x) / way.x if way.x != 0.0 else INF
+		var down: float = ((WEB_PIXELS - 1 if way.y > 0.0 else 0) - hub.y) / way.y if way.y != 0.0 else INF
+		ends.append(hub + way * minf(across, down))
+		spin_thread(image, hub, ends[i], 1.8)
+	for ring: int in range(1, WEB_RINGS + 1):
+		var reach: float = float(ring) / (WEB_RINGS + 0.5)
+		for i: int in range(WEB_SPOKES):
+			var from: Vector2 = hub.lerp(ends[i], reach + 0.02 * sin(i * 2.3 + ring))
+			var next: int = (i + 1) % WEB_SPOKES
+			var to: Vector2 = hub.lerp(ends[next], reach + 0.02 * sin(next * 2.3 + ring))
+			var sag: Vector2 = (from + to) * 0.5
+			sag = sag.lerp(hub, 0.08)
+			spin_thread(image, from, sag, 1.3)
+			spin_thread(image, sag, to, 1.3)
+	return image
+
+static func spin_thread(image: Image, from: Vector2, to: Vector2, radius: float) -> void:
+	var steps: int = maxi(ceili(from.distance_to(to)), 1)
+	var reach: int = ceili(radius)
+	for step: int in range(steps + 1):
+		var at: Vector2 = from.lerp(to, float(step) / steps)
+		for y: int in range(floori(at.y) - reach, ceili(at.y) + reach + 1):
+			for x: int in range(floori(at.x) - reach, ceili(at.x) + reach + 1):
+				if x < 0 or y < 0 or x >= image.get_width() or y >= image.get_height():
+					continue
+				var cover: float = clampf(radius + 0.5 - at.distance_to(Vector2(x, y)), 0.0, 1.0)
+				if cover > image.get_pixel(x, y).a:
+					image.set_pixel(x, y, Color(1.0, 1.0, 1.0, cover))
+
 static func hang_cloth_leaf(view: MapRoomView, holder: Node3D, frame: Node3D, turn: Transform3D, side: int, kit_family: String, size: Vector2,
 		make: String = "folded", carved: Dictionary = {}, opening_depth: float = 0.0, catalogue: MapCatalogue = null) -> void:
 	var near_faces: Vector2 = cloth_wall_faces(view, side, kit_family, opening_depth, catalogue)
@@ -550,8 +667,8 @@ static func plank_detail(leaf: MeshInstance3D, width: float, height: float, left
 		var grip := Vector3(0.038 * scale, 0.14 * scale, 0.007)
 		pins.append(AABB(latch + Vector3(hinge * 0.041 * scale, 0, face * 0.009) - grip * 0.5, grip))
 	leaf.mesh = MaterialLibrary.shapes().box(Vector3(width, height, 0.066))
-	leaf.material_override = HouseKitCrown.material_for("oak", "382a22")
-	HouseKitCrown.add_course(leaf, "Planks", boards, HouseKitCrown.material_for("oak", "a37048"))
+	leaf.material_override = HouseScans.material_for("oak", "382a22")
+	HouseKitCrown.add_course(leaf, "Planks", boards, HouseScans.material_for("oak", "a37048"))
 	HouseKitCrown.add_course(leaf, "Straps", hardware, MaterialLibrary.standard(Color("211f20"), 0.54, 0, 0.55))
 	HouseKitCrown.add_course(leaf, "Rivets", pins, MaterialLibrary.standard(Color("c6a575"), 0.39, 0, 0.48))
 

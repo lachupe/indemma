@@ -4,6 +4,7 @@ const ScriptKeeper = preload("res://src/runtime/core/script_keeper.gd")
 
 
 const LIVE_OVERLAY: String = OverlaySchema.GAME_OVERLAY
+const LOWER_LEVEL_SHARE: float = 0.1
 
 var checks_run: int = 0
 var deadline_seconds: float = _default_deadline()
@@ -44,6 +45,7 @@ class ScriptErrors extends Logger:
 	var count: int = 0
 	var signal_errors: int = 0
 	var unbaked_reads: int = 0
+	var built_catalogue_reads: int = 0
 
 	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String,
 			_editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
@@ -51,6 +53,8 @@ class ScriptErrors extends Logger:
 			count += 1
 		elif rationale.begins_with(MapBake.UNBAKED_READ) or code.begins_with(MapBake.UNBAKED_READ):
 			unbaked_reads += 1
+		elif rationale.begins_with(MapRoomView.BUILT_CATALOGUE_READ) or code.begins_with(MapRoomView.BUILT_CATALOGUE_READ):
+			built_catalogue_reads += 1
 		elif code.begins_with("Error calling from signal") or rationale.begins_with("Error calling from signal"):
 			signal_errors += 1
 		for text: String in [rationale, code]:
@@ -60,6 +64,7 @@ class ScriptErrors extends Logger:
 
 var _unbaked_refused: bool = _refuse_unbaked_reads()
 var _unbaked_forgiven: int = 0
+var _built_catalogue_forgiven: int = 0
 
 func _refuse_unbaked_reads() -> bool:
 	OS.set_environment(MapBake.UNBAKED_ENV, BakedFixture.unbaked_folder())
@@ -84,6 +89,13 @@ func unbaked_reads_of(body: Callable) -> int:
 	body.call()
 	var read: int = _script_errors.unbaked_reads - before
 	_unbaked_forgiven += read
+	return read
+
+func built_catalogue_reads_of(body: Callable) -> int:
+	var before: int = _script_errors.built_catalogue_reads
+	body.call()
+	var read: int = _script_errors.built_catalogue_reads - before
+	_built_catalogue_forgiven += read
 	return read
 
 func _watch_script_errors() -> ScriptErrors:
@@ -165,6 +177,87 @@ func await_frames_until(condition: Callable, seconds: float = 120.0) -> bool:
 		await process_frame
 	return true
 
+const WINDOW_STALL_FRAMES: int = 120
+const WINDOW_CAP_SECONDS: float = 480.0
+
+static func window_work_stamp(window: MapWindow) -> Array[int]:
+	var space_lids: int = 0
+	for space_root: LocalSpaceRoot in window.local_spaces.space_roots.values():
+		space_lids += space_root.lids_waiting.size()
+	return [
+		window.created_count,
+		window.views_serial,
+		window.revision,
+		window.pending.size(),
+		window.ladder.shells_waiting(),
+		window.ladder.props_waiting(),
+		window.ladder.props_replaced,
+		window.resting_pool.waking.size(),
+		window.local_spaces.spaces_waiting.size(),
+		window.local_spaces.spaces_built,
+		window.local_spaces.spaces_ahead_built,
+		window.local_spaces.space_roots.size(),
+		window.roofing.roofs_dirty.size(),
+		window.roofing.ceilings_pending.size(),
+		window.roofing.roofs.size(),
+		space_lids,
+		window.retiring.size(),
+		window.sides.built.size(),
+		1 if window.sides.building() else 0,
+		window.plans.pending(),
+		KitLoad.pending(),
+		KitLoad.in_flight(),
+	]
+
+static func window_busy_async(window: MapWindow) -> bool:
+	return window.plans.pending() > 0 or window.roofing.draft != null \
+		or window.surround.building or window.surround.preparing() \
+		or window.horizon.building or window.horizon.making_any() \
+		or window.sides.building() or KitLoad.reading()
+
+static func window_unsettled_summary(window: MapWindow) -> String:
+	return "pending=%d shells=%d props=%d waking=%d spaces=%d lids_missing=%s lids_waiting=%s ceilings=%d retiring=%d sides_building=%s surround=%s horizon=%s plans=%d kit_pending=%d kit_flight=%d" % [
+		window.pending.size(), window.ladder.shells_waiting(), window.ladder.props_waiting(),
+		window.resting_pool.waking.size(), window.local_spaces.spaces_waiting.size(),
+		str(window.roofing.lids_missing()), str(window.roofing.lids_waiting()),
+		window.roofing.ceilings_pending.size(), window.retiring.size(),
+		str(window.sides.building()), str(window.surround.building),
+		str(window.horizon.building or window.horizon.making_any()),
+		window.plans.pending(), KitLoad.pending(), KitLoad.in_flight(),
+	]
+
+func await_window(window: MapWindow, ready: Callable = Callable(), cap_seconds: float = WINDOW_CAP_SECONDS) -> bool:
+	var done: Callable = ready if ready.is_valid() else window.drawn_whole
+	var started: int = Time.get_ticks_msec()
+	var cap_ms: int = int(cap_seconds * 1000.0)
+	var last_stamp: Array[int] = []
+	var stalled: int = 0
+	while not done.call():
+		if not is_instance_valid(window):
+			check(false, "The window stayed valid while waiting")
+			return false
+		if Time.get_ticks_msec() - started >= cap_ms:
+			check(false, "The window settled before %.0f s (%s)" % [cap_seconds, window_unsettled_summary(window)])
+			return false
+		var stamp: Array[int] = window_work_stamp(window)
+		if stamp != last_stamp or window_busy_async(window):
+			last_stamp = stamp
+			stalled = 0
+		else:
+			stalled += 1
+			if stalled >= WINDOW_STALL_FRAMES:
+				check(false, "The window made progress (stalled %d frames: %s)" % [stalled, window_unsettled_summary(window)])
+				return false
+		await process_frame
+	return true
+
+func settle_window(window: MapWindow, ready: Callable = Callable(), cap_seconds: float = WINDOW_CAP_SECONDS) -> bool:
+	var done: Callable = ready if ready.is_valid() else window.drawn_whole
+	if not done.call():
+		window.settle_now()
+		await process_frame
+	return await await_window(window, done, cap_seconds)
+
 static func detached_link() -> OfflineLink:
 	var link := OfflineLink.new()
 	link.attached = false
@@ -201,6 +294,12 @@ func check(condition: bool, message: String) -> void:
 
 func check_eq(actual: Variant, expected: Variant, message: String) -> void:
 	check(actual == expected, "%s (got %s, expected %s)" % [message, var_to_str(actual), var_to_str(expected)])
+
+static func after_the_hold(occupants: RoomOccupants, msec: int = RoomOccupantsLine.HOLD_MSEC + 1000) -> void:
+	var was: Callable = occupants.line.clock
+	occupants.line.clock = func() -> int: return int(was.call()) + msec
+	if occupants.line.refresh(occupants):
+		occupants.relayout(true)
 
 func settle(frames: int = 3) -> void:
 	for i: int in range(frames):
@@ -345,7 +444,7 @@ var _fast_rooms_before: Variant = null
 
 func skip(reason: String) -> void:
 	_skipped = true
-	print("skipped: " + reason)
+	print("test_support: SKIPPED " + reason)
 	end_test(0)
 
 static func fixture_layer(path: String) -> InputProfile:
@@ -363,6 +462,14 @@ func test_path(name: String) -> String:
 	return path
 
 var _test_paths: PackedStringArray = []
+
+static func block_writes(path: String, shut: bool) -> void:
+	var staged: Callable = AtomicFile.staging_path.bind(path)
+	for staging: String in [staged.call(), IoQueue.run(staged).wait_to_finish()]:
+		if shut:
+			DirAccess.make_dir_recursive_absolute(staging.path_join("in the way"))
+		else:
+			_remove_path(staging)
 
 static func _remove_path(path: String) -> void:
 	if DirAccess.dir_exists_absolute(path):
@@ -396,6 +503,9 @@ func _finalize() -> void:
 	if fail_on_signal_errors and _script_errors.signal_errors > 0:
 		reasons.append("%d error(s) calling from a signal" % _script_errors.signal_errors)
 	reasons.append_array(_unbaked_reasons())
+	var built_reads: int = _script_errors.built_catalogue_reads - _built_catalogue_forgiven
+	if built_reads > 0:
+		reasons.append("%d built view catalogue read(s) (%s)" % [built_reads, MapRoomView.BUILT_CATALOGUE_READ])
 	reasons.append_array(_support_failures)
 	if world_readonly:
 		var answer: Variant = _world_call(&"held_change")
@@ -408,5 +518,14 @@ func _finalize() -> void:
 	if not reasons.is_empty():
 		printerr("test_support: FAIL, exit 1 (%s; %d checks ran)" % [", ".join(reasons), checks_run])
 		end_test(1)
-	else:
+	elif not _skipped:
 		print("test_support: ok, %d checks ran" % checks_run)
+
+static func first_level_box(mesh: Mesh) -> AABB:
+	var box := AABB()
+	var started: bool = false
+	for surface: int in range(mesh.get_surface_count()):
+		for point: Vector3 in NatureMeshes.full_points(GpuReadback.arrays(mesh, surface)):
+			box = box.expand(point) if started else AABB(point, Vector3.ZERO)
+			started = true
+	return box

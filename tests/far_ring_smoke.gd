@@ -260,9 +260,12 @@ func check_discovery(window: MapWindow, map: MapCatalogue, far_key: String) -> v
 	for key: String in window.roofing.roofs:
 		var drawn: bool = false
 		for room: Variant in window.buildings.building(key).get("rooms", []):
-			drawn = drawn or map.drawn(str(room))
+			drawn = drawn or map.drawn(str(room)) or BuildingIndex.outside_stands(map, str(room))
 		if not drawn:
 			undrawn.append(key)
-	check(undrawn.is_empty(), "Discovery on: no lid over a building none of whose rooms is drawn: %s" % [undrawn])
-	check(not map.drawn(at(FAR_HOUSE[0])) and not window.roofing.roofs.has(far_key), "and the house not entered stands without one")
+	check(undrawn.is_empty(), "Discovery on: no lid over a building none of whose rooms is drawn or stands seen from a drawn room: %s" % [undrawn])
+	check(not map.drawn(at(FAR_HOUSE[0])) and BuildingIndex.outside_stands(map, at(FAR_HOUSE[0])) and window.roofing.roofs.has(far_key),
+		"and the house across the street from a drawn room, not entered, stands under its lid")
+	check(not map.drawn(at(PAST_HOUSE[0])) and not BuildingIndex.outside_stands(map, at(PAST_HOUSE[0])) and not window.roofing.roofs.has(window.buildings.key_held(at(PAST_HOUSE[0]))),
+		"and the house beside no drawn room stands without one")
 	DiscoveryPolicy.of(map).configure(map, knowledge.data, false)

@@ -10,13 +10,12 @@ var _holes_for: Array = []
 var _materials: Dictionary[String, Material] = {}
 var _tops: Dictionary[String, ShaderMaterial] = {}
 var _inside: bool = false
-var _regime: StringName = ViewRegime.MAP
+var regime: StringName = ViewRegime.MAP
 var _formations := CaveFormationDraw.new()
 var _secrets := CaveSecretDraw.new()
 var _cells := CaveShellCells.new()
 var _cells_for: int = -1
 
-const TOP_SHADER: Shader = preload("res://src/runtime/world/shaders/cave_shell_top.gdshader")
 const BED_SHARE: float = 0.6
 const LOAD_REACH: float = 208.0
 const ASKED_MOST: int = 4
@@ -25,9 +24,6 @@ const TAKEN_A_FRAME: int = 2
 const GROUND_DUST: Color = Color(0.56, 0.52, 0.47)
 const GROUND_SHARE: float = 0.5
 const GROUND_LIFT: float = 0.05
-const CUT_RADIUS: float = 4.0
-const THIRD_CUT_SHARE: float = 0.2
-const CUT_RADIUS_MOST: float = 9.0
 
 func _init() -> void:
 	name = "CaveShellDraw"
@@ -36,8 +32,8 @@ func _init() -> void:
 
 func follow(shells: TileStore, frame: String, storeys: Array[int], origin: Vector3i, here: Vector3, window: MapWindow) -> void:
 	FrameBudget.begin(&"cave_shell")
-	_regime = window.view_regime() if window != null else ViewRegime.MAP
-	var inside: bool = _regime != ViewRegime.MAP
+	regime = window.view_regime() if window != null else ViewRegime.MAP
+	var inside: bool = regime != ViewRegime.MAP
 	_jobs.poll(TAKEN_A_FRAME)
 	var changed: bool = shells != file
 	if changed:
@@ -130,7 +126,7 @@ static func warm_piece(one: Array) -> MeshInstance3D:
 	if int(one[0]) == CaveShellMeshes.DARK:
 		piece.material_override = CaveLight.lost_ceiling()
 	else:
-		piece.material_override = MaterialLibrary.shaded(TOP_SHADER)
+		piece.material_override = MaterialLibrary.shaded(RockMass.SHELL_SHADER)
 	return piece
 
 func dress(meshes: Array, colour: String) -> void:
@@ -155,6 +151,7 @@ func attach(meshes: Array, key: String) -> void:
 		var part := MeshInstance3D.new()
 		part.name = layer[0]
 		part.mesh = layer[1]
+		part.layers |= RenderLayers.PAINTED_ROCK_LAYER
 		DrawReach.none(part)
 		part.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		part.set_instance_shader_parameter(&"shell_storey", float(key.get_slice("|", 1)))
@@ -176,7 +173,15 @@ func follow_cells(catalogue: MapCatalogue) -> void:
 func bed_of(colour: String) -> Material:
 	var key: String = "#bed " + colour
 	if not _materials.has(key):
-		_materials[key] = shell_rock(colour_of(colour) * BED_SHARE)
+		_materials[key] = RockMass.shell_rock(colour_of(colour) * BED_SHARE, stone_layers())
+	return _materials[key]
+
+func end_dark_of(colour: String) -> Material:
+	var key: String = colour + " end"
+	if not _materials.has(key):
+		var end: ShaderMaterial = (material_of(colour) as ShaderMaterial).duplicate() as ShaderMaterial
+		CaveLight.lose_face(end)
+		_materials[key] = end
 	return _materials[key]
 
 func material_for(batch: int, colour: String) -> Material:
@@ -189,6 +194,8 @@ func material_for(batch: int, colour: String) -> Material:
 			return dark_material()
 		CaveShellMeshes.BED:
 			return bed_of(colour)
+		CaveShellMeshes.END, CaveShellMeshes.END_HIGH:
+			return end_dark_of(colour)
 	return material_of(colour)
 
 func forget(frame: String) -> void:
@@ -210,8 +217,10 @@ func show_inside(node: Node3D) -> void:
 	if layer != null:
 		layer.visible = _inside
 
-func cut_holes(views: Dictionary, here: Vector3) -> void:
-	var seen: Array = [views.size(), _shown, _materials.size()]
+func cut_holes(views: Dictionary, here: Vector3, map: MapCatalogue, views_serial: int) -> void:
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
+	var asked: Array = [map.get_instance_id(), policy.enabled, policy.map_revision] if policy != null else []
+	var seen: Array = [views_serial, views.size(), _shown, _materials.size(), asked]
 	if seen == _holes_for:
 		return
 	_holes_for = seen.duplicate(true)
@@ -220,7 +229,7 @@ func cut_holes(views: Dictionary, here: Vector3) -> void:
 		var view: MapRoomView = views[key] as MapRoomView
 		if view == null or not view.is_inside_tree() or file == null or not file.owns(view.id) or not view.anchors.has("exit:down"):
 			continue
-		if view.room_build != null and DiscoveryPolicy.of(view.room_build.catalogue).way_unknown(view.room_build.catalogue, view.id, "down"):
+		if policy == null or not map.room_table.has(view.id) or policy.way_unknown(map, view.id, "down"):
 			continue
 		var anchor: Dictionary = view.anchors["exit:down"]
 		if not WayShape.has_down_opening(anchor):
@@ -247,54 +256,22 @@ func cut_holes(views: Dictionary, here: Vector3) -> void:
 func ground_of(colour: String) -> Material:
 	var key: String = "#ground " + colour
 	if not _materials.has(key):
-		var ground: ShaderMaterial = shell_rock(colour_of(colour).lerp(GROUND_DUST, GROUND_SHARE))
+		var ground: ShaderMaterial = RockMass.shell_rock(colour_of(colour).lerp(GROUND_DUST, GROUND_SHARE), stone_layers())
 		ground.set_shader_parameter("lift", GROUND_LIFT)
 		_materials[key] = ground
 	return _materials[key]
 
-func shell_rock(base: Color) -> ShaderMaterial:
-	var made: ShaderMaterial = RockMass.rock_material(base).duplicate() as ShaderMaterial
-	made.shader = TOP_SHADER
-	var arrays: Dictionary = stone_arrays(file.layers if file != null else [""])
-	made.set_shader_parameter("rock_textured", not arrays.is_empty())
-	for parameter: String in arrays:
-		made.set_shader_parameter(parameter, arrays[parameter])
-	return made
+func stone_layers() -> Array:
+	return file.layers if file != null else [""]
 
-const CAVE_STONES: Dictionary[String, String] = {
-	"stone_maps": "res://assets/mountain/cave_stones_albedo_height.png",
-	"stone_normals": "res://assets/mountain/cave_stones_normals.png",
-}
-const CAVE_STONE_LAYERS: Array[String] = ["", "ice", "hewn", "earth", "mud", "wood", "bark", "web", "granite", "marble", "basalt",
-	"limestone", "chalk", "sandstone", "slate", "obsidian"]
-
-static func stone_arrays(layers: Array) -> Dictionary:
-	if layers.size() > CAVE_STONE_LAYERS.size():
-		return _flat("the cave file names %d surfaces, the game knows %d" % [layers.size(), CAVE_STONE_LAYERS.size()])
-	for i: int in layers.size():
-		if str(layers[i]) != CAVE_STONE_LAYERS[i]:
-			return _flat("the cave file's surface %d is \"%s\", the game's \"%s\"" % [i, layers[i], CAVE_STONE_LAYERS[i]])
-	var made: Dictionary = {}
-	for parameter: String in CAVE_STONES:
-		var path: String = CAVE_STONES[parameter]
-		var array: TextureLayered = load(path) as TextureLayered if ResourceLoader.exists(path) else null
-		if array == null:
-			return _flat("%s is not imported (tools/store.sh pull, then an import)" % path)
-		if array.get_layers() < layers.size():
-			return _flat("%s holds %d surfaces, the cave file names %d (pull and import again)" % [path, array.get_layers(), layers.size()])
-		made[parameter] = array
-	return made
-
-
-static func _flat(why: String) -> Dictionary:
-	push_warning("CaveShellDraw: the caves are drawn in flat colour: " + why)
-	return {}
+static func pictures() -> PackedStringArray:
+	return PackedStringArray(RockMass.CAVE_STONES.values())
 
 func set_secret_cuts(cuts: PackedVector4Array) -> void:
 	var held := PackedVector4Array(cuts)
 	held.resize(CaveSecretDraw.MOST)
 	for material: Material in _materials.values() + _tops.values():
-		if material is ShaderMaterial and (material as ShaderMaterial).shader == TOP_SHADER:
+		if material is ShaderMaterial and (material as ShaderMaterial).shader == RockMass.SHELL_SHADER:
 			(material as ShaderMaterial).set_shader_parameter("secret_cuts", held)
 			(material as ShaderMaterial).set_shader_parameter("secret_cut_count", cuts.size())
 
@@ -307,30 +284,32 @@ func clear_to(focus: Vector3) -> void:
 	for colour: String in _tops:
 		_tops[colour].set_shader_parameter("cut_focus", focus)
 	var camera: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
-	var radius: float = third_cut(camera.global_position.distance_to(focus)) if camera != null and _regime == ViewRegime.THIRD else 0.0
+	var radius: float = SightCone.Cave.third_radius(camera.global_position.distance_to(focus)) if camera != null and regime == ViewRegime.THIRD else 0.0
+	var on_map: bool = regime == ViewRegime.MAP
 	for key: String in _materials:
 		if key.begins_with("#"):
 			continue
 		var wall := _materials[key] as ShaderMaterial
 		if wall != null:
 			wall.set_shader_parameter("cut_focus", focus)
-			wall.set_shader_parameter("cut_radius", radius)
-
-static func third_cut(distance: float) -> float:
-	return clampf(distance * THIRD_CUT_SHARE, CUT_RADIUS, CUT_RADIUS_MOST)
+			wall.set_shader_parameter("cut_radius", SightCone.Cave.RADIUS if on_map else radius)
+			wall.set_shader_parameter("cut_near_only", on_map)
+	RenderingServer.global_shader_parameter_set("held_cut_focus", focus)
+	RenderingServer.global_shader_parameter_set("held_cut_radius", radius if regime == ViewRegime.THIRD else SightCone.Cave.RADIUS)
 
 func top_of(colour: String) -> ShaderMaterial:
 	if not _tops.has(colour):
 		var top: ShaderMaterial = (material_of(colour) as ShaderMaterial).duplicate() as ShaderMaterial
-		top.shader = TOP_SHADER
+		top.shader = RockMass.SHELL_SHADER
 		top.set_shader_parameter("lift", 0.06)
-		top.set_shader_parameter("cut_radius", CUT_RADIUS)
+		top.set_shader_parameter("cut_radius", SightCone.Cave.RADIUS)
+		top.set_shader_parameter("cut_near_only", false)
 		_tops[colour] = top
 	return _tops[colour]
 
 func material_of(colour: String) -> Material:
 	if not _materials.has(colour):
-		_materials[colour] = shell_rock(colour_of(colour))
+		_materials[colour] = RockMass.shell_rock(colour_of(colour), stone_layers())
 	return _materials[colour]
 
 static func colour_of(look: String) -> Color:

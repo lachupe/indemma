@@ -23,6 +23,7 @@ const TELL: StringName = &"title"
 
 ## The line -> seconds it has been shown.
 var ages: Dictionary = {}
+var holds: Dictionary = {}
 var reactions: Reactions = ReactionRules.shipped()
 
 func _init() -> void:
@@ -31,13 +32,16 @@ func _init() -> void:
 	add_theme_constant_override("separation", 2)
 	alignment = BoxContainer.ALIGNMENT_END
 
-## Shows `text` as the newest line, in `colour`.
-func add(text: String, colour: Color = HudStyle.CLEAR) -> void:
-	add_marked(AnsiText.escape(AnsiText.plain(text).strip_edges()), colour)
+func add(text: String, colour: Color = HudStyle.CLEAR, hold: float = HOLD_SECONDS, bold: bool = false) -> void:
+	var clean: String = AnsiText.plain(text).strip_edges()
+	if clean.is_empty():
+		return
+	var markup: String = AnsiText.escape(clean)
+	if bold:
+		markup = "[b]%s[/b]" % markup
+	add_marked(markup, colour, hold)
 
-## Shows a line of BBCode as the newest: `colour` is that of whatever the markup leaves uncoloured, TELL where none
-## is given (HudStyle.CLEAR).
-func add_marked(markup: String, colour: Color = HudStyle.CLEAR) -> void:
+func add_marked(markup: String, colour: Color = HudStyle.CLEAR, hold: float = HOLD_SECONDS) -> void:
 	if colour.a <= 0.0:
 		colour = HudStyle.ink(self, TELL)
 	var line := RichTextLabel.new()
@@ -47,6 +51,7 @@ func add_marked(markup: String, colour: Color = HudStyle.CLEAR) -> void:
 	line.selection_enabled = false
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	line.add_theme_font_override("bold_font", ShippedFonts.UI_BOLD)
 	for size_name: String in ["normal_font_size", "bold_font_size"]:
 		line.add_theme_font_size_override(size_name, HudStyle.BODY_SIZE)
 	line.add_theme_color_override("default_color", colour)
@@ -57,22 +62,21 @@ func add_marked(markup: String, colour: Color = HudStyle.CLEAR) -> void:
 	add_child(line)
 	told.emit(line.get_parsed_text(), colour.to_html(false))
 	ages[line] = 0.0
+	holds[line] = hold
 	while get_child_count() > MAX_LINES:
 		drop(get_child(0) as RichTextLabel)
 
-## A MUME XML element: shown when it is a tell the player received, in the colours it has in the terminal
-## (AnsiText.coloured(): the same palette, bold picking the bright colour) and never with the codes themselves.
 func speech(element: Dictionary) -> void:
 	if XmlStream.tag(element) != "tell":
 		return
-	var text: String = AnsiText.plain(XmlStream.text(element)).strip_edges()
+	var text: String = AnsiText.plain(AnsiText.one_line(XmlStream.text(element))).strip_edges()
 	if text.is_empty() or text.begins_with("You "):
 		return
 	var answer: Reactions.Answer = reactions.answer(Reactions.GROUP_TELL_FLOATING if LastTeller.is_group_tell(text) else Reactions.TELL_FLOATING)
 	if answer.zone != Reactions.FLOAT:
 		return
 	if answer.colour.is_empty():
-		add_marked(AnsiText.coloured(AnsiText.trim(XmlStream.text(element).replace("\r", ""))))
+		add_marked(AnsiText.coloured(AnsiText.one_line(XmlStream.text(element))))
 	else:
 		add(text, HudStyle.told(answer.colour, HudStyle.CLEAR))
 
@@ -100,15 +104,19 @@ func _process(delta: float) -> void:
 
 func process_frame_work(delta: float) -> void:
 	for line: RichTextLabel in ages.keys():
+		var hold: float = float(holds.get(line, HOLD_SECONDS))
+		if hold <= 0.0:
+			continue
 		var age: float = float(ages[line]) + delta
 		ages[line] = age
-		if age >= HOLD_SECONDS + FADE_SECONDS:
+		if age >= hold + FADE_SECONDS:
 			drop(line)
-		elif age > HOLD_SECONDS:
-			line.modulate.a = 1.0 - (age - HOLD_SECONDS) / FADE_SECONDS
+		elif age > hold:
+			line.modulate.a = 1.0 - (age - hold) / FADE_SECONDS
 
 func drop(line: RichTextLabel) -> void:
 	ages.erase(line)
+	holds.erase(line)
 	remove_child(line)
 	line.queue_free()
 

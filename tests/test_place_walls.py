@@ -13,6 +13,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.tools import place_walls_census as census  # noqa: E402
+from tests.old_bake_support import needs_bake  # noqa: E402
 
 
 def closed(a, side, b="", **more):
@@ -90,6 +91,7 @@ class Buildings(unittest.TestCase):
 
 
 class Ratchet(unittest.TestCase):
+    @needs_bake
     def test_the_shipped_places_hold_the_ratchet(self):
         world = os.environ.get("MUME_WORLD_FINE") or os.path.join(ROOT, "data", "world")
         if not (os.path.exists(os.path.join(world, "side_pieces.bin")) and os.path.exists(os.path.join(world, "edges.json.gz"))):
@@ -108,6 +110,7 @@ class Ratchet(unittest.TestCase):
             if name not in most or n > most[name]:
                 print("place walls: %s %d sides > %d (report only); e.g. %s" % (name, n, most.get(name, 0), worst), file=sys.stderr)
 
+    @needs_bake
     def test_the_shipped_rings_hold_the_ratchet(self):
         """FIX.535: every side of a town's outline carries its ring or a stated exception, no ring's piece stands off the outline or on an
         excepted side, and every way out of a walled town or a miniature is drawn."""

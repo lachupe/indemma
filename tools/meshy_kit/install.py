@@ -496,8 +496,10 @@ def main():
         if item.get('picture_normals', cat.get('picture_normals')):
             picture_normals.give(pathlib.Path(ROOT, out), int(item.get('picture_normals', cat.get('picture_normals'))))
         w, h, d = bounds(os.path.join(ROOT, out))
+        before = reg['pieces'].get(piece, {})
         reg['pieces'][piece] = {'path': f'res://{out}', 'width': max(w, d), 'depth': min(w, d), 'height': h,
                                 'centre': True, 'kit': cat['kit'], 'item': n, 'what': item['what']}
+        reg['pieces'][piece].update({key: before[key] for key in ('drawn', 'plant', 'base') if key in before})
         if 'footprint_of' in item:
             # A second model of a piece already installed (a lighter set of a kit's trees): it takes that piece's
             # measured footprint, so whatever plants either by its width and height plants both alike. Refused when
@@ -514,11 +516,12 @@ def main():
             reg['pieces'][piece]['entrance'] = dict(item['entrance'])
         # A model that hangs from its top (PropSlots.model_hangs(): a piece with a `hang` height hangs it there), and the
         # fire one holds (MapProps.kit_piece(), as FIRE_PIECES: kind, width, height, at).
+        # `painted_light`: whether a flame or glow is painted into the model; such a model never stands for an unlit thing.
         # `tree`: a tree, whose trunk and not its whole crown keeps the ways clear where it is scattered (NatureKit.is_kit_tree()).
         # `ground_line`: the share of its height over its lowest point where the land meets it (WayModel.ground_line()).
         # `sink`: metres a scattered piece is sunk so its thin base disc lies under the land (the maker measures it).
         # `earthen`: a doorway set in turf, sunk into the land and drawn in a mound (PortalIcon's earthen, HillDoor).
-        for key in ('lod', 'hangs', 'fire', 'tree', 'far_copy', 'ground_line', 'earthen', 'sink', 'mouth'):
+        for key in ('lod', 'hangs', 'fire', 'tree', 'far_copy', 'ground_line', 'earthen', 'sink', 'mouth', 'painted_light'):
             if key in item: reg['pieces'][piece][key] = item[key]
         if 'spec' in item:
             # A gem model made to a spec (tools/gem_spec.py spec ROW): measured and checked before any row is written. A FAIL stops the

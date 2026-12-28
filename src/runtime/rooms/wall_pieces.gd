@@ -29,6 +29,8 @@ extends RefCounted
 
 const HEIGHT: float = 4.15
 const HALF: float = 2.0
+const LOG_THICK: float = 0.42
+const LOG_SIDES: int = 8
 ## The kit arch's span and depth (CaveKit's gate piece, measured): a doorway here stands where it stood.
 const GATE_HALF: float = 2.2
 const GATE_DEPTH: float = 0.7
@@ -38,12 +40,24 @@ const PIECES: Array[String] = ["wall", "wall_half", "wall_detail", "gate"]
 ## stone, and a brown earth. Muted, close to the palette's own wood, stone and dirt (Palette.TONES).
 const WOOD := Color("6c5a47")
 const WOOD_DARK := Color("58493b")
+const CUT_WOOD := Color("a08a68")
 const STONE := Color("74726b")
 const EARTH := Color("6e624f")
 const ROOT := Color("5a4c3c")
 ## A tent's cloth (BakedRooms.CANVAS, LEATHER; wire what's read package 5): undyed canvas and tanned leather, muted.
 const CANVAS := Color("958a73")
 const LEATHER := Color("78624b")
+const CLOTH_FOLD: float = 0.08
+const LEATHER_FOLD: float = 0.05
+const CLOTH_TONE: float = 0.94
+const CLOTH_STRIPE: float = 0.05
+const CLOTH_SEAM: float = 0.86
+const CLOTH_POST: float = 0.11
+const LID_ROWS: int = 4
+const LID_SWELL: float = 3.0
+const LID_SAG: float = 0.35
+const LID_RIDGE_SAG: float = 0.2
+const LID_DIPS: Array[float] = [0.0, 0.0, 1.0, 0.45, 1.0, 0.0, 0.0]
 
 ## Models that stand for the built pieces where they are installed (docs/current/assets-and-models.md, "Semantic kits", made
 ## 2026-10-08 with Meshy): look -> piece -> file. Each is fitted to the built piece's own module, the doorway's
@@ -133,7 +147,7 @@ static func is_piece(mesh: Mesh) -> bool:
 ## The palette material a piece of `look` is drawn in, in the room's colours `tint` (the room's kit tint, a shade and a
 ## tone multiplied) and `saturation`: rock grain on stone and earth, none on boards.
 static func material(look: String, tint: Color, saturation: float) -> ShaderMaterial:
-	var detail: int = Palette.DETAIL_NONE if look in [BakedRooms.TIMBER, BakedRooms.CANVAS, BakedRooms.LEATHER] else Palette.DETAIL_ROCK
+	var detail: int = Palette.DETAIL_NONE if look in [BakedRooms.TIMBER, BakedRooms.LOGS, BakedRooms.CANVAS, BakedRooms.LEATHER] else Palette.DETAIL_ROCK
 	return Palette.shade(MaterialLibrary.standard(Color.WHITE), tint, saturation, 0.0, detail)
 
 static func build(piece: String, look: String) -> ArrayMesh:
@@ -146,6 +160,8 @@ static func build(piece: String, look: String) -> ArrayMesh:
 		build_gate(st, rng, look)
 	elif look == BakedRooms.TIMBER:
 		build_boards(st, rng, -half, half, 0.0, HEIGHT, -1.0, piece == "wall_detail")
+	elif look == BakedRooms.LOGS:
+		build_logs(st, rng, -half, half, 0.0, HEIGHT, -1.0)
 	elif look == BakedRooms.ROUGH:
 		build_courses(st, rng, -half, half, 0.0, HEIGHT, -1.0)
 	elif look in [BakedRooms.CANVAS, BakedRooms.LEATHER]:
@@ -189,6 +205,36 @@ static func build_boards(st: SurfaceTool, rng: RandomNumberGenerator, from: floa
 		var length: float = sqrt(rise * rise + run * run)
 		box(st, Vector3((from + to) * 0.5, low + 0.95 + rise * 0.5, facing * 0.4), Vector3(length, 0.18, 0.18 * deep),
 			toned(WOOD_DARK, 0.97), atan2(rise, run))
+
+static func build_logs(st: SurfaceTool, rng: RandomNumberGenerator, from: float, to: float, low: float, high: float,
+		facing: float) -> void:
+	var deep: float = absf(facing)
+	var side: float = signf(facing)
+	box(st, Vector3((from + to) * 0.5, (low + high) * 0.5, side * 0.12 * deep), Vector3(to - from, high - low, 0.24 * deep),
+		toned(WOOD_DARK, 0.55))
+	var count: int = maxi(1, roundi((high - low) / LOG_THICK))
+	var thick: float = (high - low) / count
+	for i: int in range(count):
+		var radius: float = thick * 0.5 * rng.randf_range(0.97, 1.07)
+		trunk(st, Vector2(low + thick * (i + 0.5), side * 0.27 * deep), Vector2(minf(radius, thick * 0.53), radius * deep),
+			Vector2(from, to), toned(WOOD, rng.randf_range(0.82, 1.06)), toned(CUT_WOOD, rng.randf_range(0.9, 1.05)))
+
+static func trunk(st: SurfaceTool, centre: Vector2, radius: Vector2, ends: Vector2, bark: Color, cut: Color) -> void:
+	for k: int in range(LOG_SIDES):
+		var corners: Array[Vector3] = []
+		var normals: Array[Vector3] = []
+		for step: int in [k, k + 1]:
+			var angle: float = TAU * step / LOG_SIDES
+			corners.append(Vector3(ends.x, centre.x + sin(angle) * radius.x, centre.y + cos(angle) * radius.y))
+			normals.append(Vector3(0.0, sin(angle) / radius.x, cos(angle) / radius.y).normalized())
+		var along := Vector3(ends.y - ends.x, 0.0, 0.0)
+		facet(st, [corners[0], corners[1], corners[1] + along, corners[0] + along], [bark, bark, bark, bark],
+			[normals[0], normals[1], normals[1], normals[0]])
+		for end: Vector2 in [Vector2(ends.x, -1.0), Vector2(ends.y, 1.0)]:
+			var a := Vector3(end.x, corners[0].y, corners[0].z)
+			var b := Vector3(end.x, corners[1].y, corners[1].z)
+			var middle := Vector3(end.x, centre.x, centre.y)
+			quad(st, middle, a, b, middle, cut, Vector3(end.y, 0.0, 0.0))
 
 ## Stones laid dry in uneven courses from `from` to `to`, `low` to `high`, on the face towards `facing` z: each its own
 ## width, height, reach and tone, a little askew, the joints open between them, the top course broken off unevenly.
@@ -276,7 +322,7 @@ static func build_cloth(st: SurfaceTool, rng: RandomNumberGenerator, look: Strin
 	var base: Color = LEATHER if leather else CANVAS
 	var columns: int = maxi(4, roundi((to - from) * 6.0))
 	var rows: int = 8
-	var fold: float = (0.05 if leather else 0.08) * deep
+	var fold: float = (LEATHER_FOLD if leather else CLOTH_FOLD) * deep
 	var pitch: float = rng.randf_range(0.55, 0.7)
 	var phase: float = rng.randf_range(0.0, TAU)
 	var points: Array[PackedVector3Array] = []
@@ -299,14 +345,14 @@ static func build_cloth(st: SurfaceTool, rng: RandomNumberGenerator, look: Strin
 		var backs := PackedColorArray()
 		for i: int in range(columns + 1):
 			var seam: bool = leather and i % maxi(1, columns / 4) == 0
-			tones.append(toned(base, 0.86 if seam else 0.94 + 0.05 * sin(line[i].x * TAU / pitch + phase)))
+			tones.append(toned(base, CLOTH_SEAM if seam else CLOTH_TONE + CLOTH_STRIPE * sin(line[i].x * TAU / pitch + phase)))
 			backs.append(toned(base, 0.8))
 		colours.append(tones)
 		behind.append(backs)
 	sheet(st, points, colours, sheet_normals(points, facing))
 	sheet(st, points, behind, sheet_normals(points, -facing))
 	for end: float in [from + 0.06, to - 0.06]:
-		box(st, Vector3(end, (low + high) * 0.5, facing * 0.16), Vector3(0.11, high - low, 0.11 * deep), toned(WOOD_DARK, 0.95))
+		box(st, Vector3(end, (low + high) * 0.5, facing * 0.16), Vector3(CLOTH_POST, high - low, CLOTH_POST * deep), toned(WOOD_DARK, 0.95))
 	box(st, Vector3((from + to) * 0.5, high - 0.04, facing * 0.16), Vector3(to - from, 0.05, 0.05 * deep), toned(WOOD_DARK, 0.9))
 	if flap and to - from > 2.5:
 		var at: float = to - 0.55
@@ -314,6 +360,79 @@ static func build_cloth(st: SurfaceTool, rng: RandomNumberGenerator, look: Strin
 			toned(base, 0.88), 0.08)
 		box(st, Vector3(at + 0.2, low + (high - low) * 0.5, facing * 0.36), Vector3(0.04, 0.12, 0.08 * deep), toned(WOOD_DARK, 0.9))
 		box(st, Vector3(from + 1.1, low + 1.6, facing * 0.3), Vector3(0.6, 0.5, 0.03 * deep), toned(base, 1.05), 0.05)
+
+static func build_cloth_lid(slopes: SurfaceTool, gables: SurfaceTool, look: String, at: Vector3, cell: Vector3i,
+		ridge_x: bool, rise: float, ends: Array[float]) -> void:
+	var leather: bool = look == BakedRooms.LEATHER
+	var base: Color = LEATHER if leather else CANVAS
+	var swell: float = (LEATHER_FOLD if leather else CLOTH_FOLD) * LID_SWELL
+	var half: float = Grid.SIZE / 2.0
+	var width: float = HALF * 2.0
+	var along := Vector3.RIGHT if ridge_x else Vector3.FORWARD
+	var across := Vector3.FORWARD if ridge_x else Vector3.RIGHT
+	var seam: float = CLOTH_POST / width
+	var places: Array[float] = [0.0, seam, 0.25, 0.5, 0.75, 1.0 - seam, 1.0]
+	var panels: int = roundi(Grid.SIZE / width)
+	var rng := RandomNumberGenerator.new()
+	for side: float in [-1.0, 1.0]:
+		rng.seed = ("cloth:%d:%d:%d:%d" % [cell.x, cell.y, cell.z, int(side)]).hash()
+		for panel: int in range(panels):
+			var deep: Array[float] = [1.0, 1.0, rng.randf_range(0.6, 1.0), 1.0, rng.randf_range(0.6, 1.0), 1.0, 1.0]
+			var points: Array[PackedVector3Array] = []
+			for j: int in range(LID_ROWS + 1):
+				var v: float = float(j) / LID_ROWS
+				var line := PackedVector3Array()
+				for i: int in range(places.size()):
+					var run: float = (panel + places[i]) * width
+					var height: float = lid_height(v, rise) - swell * LID_DIPS[i] * deep[i] * sin(v * PI) \
+						- LID_RIDGE_SAG * sin(run / Grid.SIZE * PI) * v
+					line.append(at + along * (run - half) + across * side * half * (1.0 - v) + Vector3.UP * height)
+				points.append(line)
+			var normals: Array[PackedVector3Array] = []
+			for j: int in range(LID_ROWS + 1):
+				var line := PackedVector3Array()
+				for i: int in range(places.size()):
+					var run: Vector3 = points[j][mini(i + 1, places.size() - 1)] - points[j][maxi(i - 1, 0)]
+					var climb: Vector3 = points[mini(j + 1, LID_ROWS)][i] - points[maxi(j - 1, 0)][i]
+					var normal: Vector3 = run.cross(climb).normalized()
+					line.append(normal if normal.y >= 0.0 else -normal)
+				normals.append(line)
+			for i: int in range(places.size() - 1):
+				var edge: bool = i == 0 or i == places.size() - 2
+				var left: Color = toned(base, CLOTH_SEAM if edge else lid_shade(i, deep))
+				var right: Color = toned(base, CLOTH_SEAM if edge else lid_shade(i + 1, deep))
+				for j: int in range(LID_ROWS):
+					facet(slopes, [points[j][i], points[j][i + 1], points[j + 1][i + 1], points[j + 1][i]],
+						[left, right, right, left], [normals[j][i], normals[j][i + 1], normals[j + 1][i + 1], normals[j + 1][i]])
+	var marks: Array[float] = []
+	for k: int in range(-LID_ROWS, LID_ROWS + 1):
+		marks.append(half * k / LID_ROWS)
+	for panel: int in range(1, panels):
+		marks.append_array([panel * width - half - CLOTH_POST, panel * width - half + CLOTH_POST])
+	marks.sort()
+	for end: float in ends:
+		var face: Vector3 = at + along * end * half
+		for i: int in range(marks.size() - 1):
+			var middle: float = (marks[i] + marks[i + 1]) * 0.5 + half
+			var tone: Color = toned(base, CLOTH_SEAM if absf(middle - snappedf(middle, width)) < CLOTH_POST else CLOTH_TONE)
+			var low_left: Vector3 = face + across * marks[i]
+			var low_right: Vector3 = face + across * marks[i + 1]
+			var out: Vector3 = along * end
+			facet(gables, [low_left, low_right, low_right + Vector3.UP * lid_edge(1.0 - absf(marks[i + 1]) / half, rise),
+				low_left + Vector3.UP * lid_edge(1.0 - absf(marks[i]) / half, rise)],
+				[tone, tone, tone, tone], [out, out, out, out])
+
+static func lid_height(v: float, rise: float) -> float:
+	return rise * v - LID_SAG * sin(v * PI)
+
+static func lid_edge(v: float, rise: float) -> float:
+	var row: int = mini(floori(v * LID_ROWS), LID_ROWS - 1)
+	return lerpf(lid_height(float(row) / LID_ROWS, rise), lid_height(float(row + 1) / LID_ROWS, rise), v * LID_ROWS - row)
+
+static func lid_shade(column: int, deep: Array[float]) -> float:
+	if LID_DIPS[column] >= 1.0:
+		return CLOTH_TONE - CLOTH_STRIPE * deep[column]
+	return CLOTH_TONE + (CLOTH_STRIPE if LID_DIPS[column] > 0.0 else 0.0)
 
 static func build_gate(st: SurfaceTool, rng: RandomNumberGenerator, look: String) -> void:
 	var clear: float = DoorwayOpenings.look_clear_half()
@@ -324,7 +443,7 @@ static func build_gate(st: SurfaceTool, rng: RandomNumberGenerator, look: String
 		for x: Vector2 in [Vector2(-GATE_HALF, -clear - frame), Vector2(clear + frame, GATE_HALF)]:
 			fill(st, rng, look, x.x, x.y, 0.0, HEIGHT, facing)
 		fill(st, rng, look, -clear - frame, clear + frame, top + frame, HEIGHT, facing)
-	var post: Color = toned(WOOD_DARK, 0.95) if look in [BakedRooms.TIMBER, BakedRooms.CANVAS, BakedRooms.LEATHER] else toned(STONE, 1.0)
+	var post: Color = toned(WOOD_DARK, 0.95) if look in [BakedRooms.TIMBER, BakedRooms.LOGS, BakedRooms.CANVAS, BakedRooms.LEATHER] else toned(STONE, 1.0)
 	for side: float in [-1.0, 1.0]:
 		box(st, Vector3(side * (clear + frame * 0.5), (top + frame) * 0.5, 0.0), Vector3(frame, top + frame, depth), post)
 	box(st, Vector3(0.0, top + frame * 0.5, 0.0), Vector3((clear + frame) * 2.0 + 0.1, frame, depth), post)
@@ -337,6 +456,8 @@ static func fill(st: SurfaceTool, rng: RandomNumberGenerator, look: String, from
 		return
 	if look == BakedRooms.TIMBER:
 		build_boards(st, rng, from, to, low, high, facing, false)
+	elif look == BakedRooms.LOGS:
+		build_logs(st, rng, from, to, low, high, facing)
 	elif look == BakedRooms.ROUGH:
 		build_courses(st, rng, from, to, low, high, facing)
 	elif look in [BakedRooms.CANVAS, BakedRooms.LEATHER]:

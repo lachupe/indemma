@@ -386,7 +386,7 @@ func request_examine(command: String, id: int) -> bool:
 	var mob_db: MobDatabase = ctx.session.mob_db
 	var target: Dictionary = mob_db.resolve_look(command) if mob_db != null else {}
 	_quiet_examines += 1
-	if ctx.session.quiet.ask(command, on_quiet_examine.bind(asked, target)) == QuietRead.Way.QUIET:
+	if ctx.session.quiet.ask_dialog(command, on_quiet_examine.bind(asked, target)) == QuietRead.Way.QUIET:
 		_latest = asked
 		return true
 	_quiet_examines -= 1
@@ -664,11 +664,11 @@ func build_actions() -> void:
 	for verb: Dictionary in thing_card.figure_verbs(figure):
 		if verb["id"] == &"examine":
 			continue
-		var own: bool = verb["kind"] == SubjectVerbs.MARK or str(verb["id"]) in ["ask", "tell", "say", "follow", "protect", "group"]
+		var own: bool = verb["kind"] == SubjectVerbs.MARK or str(verb["id"]) in ["ask", "tell", "say", "follow", "protect", "abandon", "group"]
 		if own and not consider_added:
 			consider_added = true
 			actions.add_child(special_button("consider", "Consider", "asks MUME how the fight would go; the verdict stands under the health", consider))
-		if (verb["kind"] == SubjectVerbs.MARK or str(verb["id"]) in ["say", "tell", "follow", "protect", "group"]) and not give_added:
+		if (verb["kind"] == SubjectVerbs.MARK or str(verb["id"]) in ["say", "tell", "follow", "protect", "abandon", "group"]) and not give_added:
 			give_added = true
 			actions.add_child(special_button("give", "Give", "opens your inventory to give something to them", give))
 		var button := Button.new()

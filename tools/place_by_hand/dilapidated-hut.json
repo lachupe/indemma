@@ -1,0 +1,76 @@
+{
+ "name": "dilapidated-hut-scale",
+ "who": "the user, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:105775",
+   "frame": "space:dilapidated-hut",
+   "at": [
+    462.5,
+    -122.5,
+    -1
+   ],
+   "size": [
+    2,
+    2
+   ],
+   "evidence": "FEAT.776 dilapidated-hut layout (Morbid Throne Hall, 105775): the next room, 105776, calls it \"the vast hall to the south\". today x 461.5 y -123.5 1x1 storey -1; after x 461.5 y -123.5 2x2 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:105776",
+   "frame": "space:dilapidated-hut",
+   "at": [
+    462.0,
+    -121.0,
+    -1
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "FEAT.776 dilapidated-hut layout (Warchief's Quarters, 105776): its words: \"This chamber connects to the vast hall to the south and entry is blocked only by a curtain that stands to give a little privacy to the owner.\". today x 461.5 y -122.5 1x1 storey -1; after x 461.5 y -121.5 1x1 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:105772",
+   "frame": "space:dilapidated-hut",
+   "at": [
+    461.75,
+    -123.75,
+    -1
+   ],
+   "size": [
+    0.5,
+    0.5
+   ],
+   "evidence": "FEAT.776 dilapidated-hut layout (Hidden Entrance, 105772): its words: \"Built with defence in mind, the cavern is like a small bottleneck, with a low floor and close walls, giving an obvious disadvantage to anyone who happens to find themselves here.\". today x 461.5 y -124.5 1x1 storey -1; after x 461.5 y -124 0.5x0.5 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:105773",
+   "frame": "space:dilapidated-hut",
+   "at": [
+    461.25,
+    -123.75,
+    -1
+   ],
+   "size": [
+    0.5,
+    0.5
+   ],
+   "evidence": "FEAT.776 dilapidated-hut layout (Warg Kennels, 105773): its words: \"Many crudely built iron cages with tied gates line the far wall of this tiny, filthy cavern.\". today x 460.5 y -124.5 1x1 storey -1; after x 461 y -124 0.5x0.5 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:105774",
+   "frame": "space:dilapidated-hut",
+   "at": [
+    462.5,
+    -124.0,
+    -1
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "FEAT.776 dilapidated-hut layout (Barracks, 105774): moved so its ways still meet. today x 462.5 y -124.5 1x1 storey -1; after x 462 y -124.5 1x1 (low corner, cells, north larger y). Undo: drop this line"
+  }
+ ]
+}

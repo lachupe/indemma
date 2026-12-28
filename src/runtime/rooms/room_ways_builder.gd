@@ -63,8 +63,10 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	var reach: float = WayShape.reach(direction) if arrow_only else WayShape.reach_of(anchor, direction)
 	var door: bool = bool(anchor.get("way_door", false))
 	var model: String = "" if arrow_only else chosen_model(view, model_kind(kind, material), direction, model_material(kind, material), anchor)
-	var of_kit: bool = not arrow_only and hand_model(view, direction).is_empty() and not asked_for(model, room_words(view)) \
-		and KitStair.draws(view.wall_kit, kind, material, WayMouth.finish_of(anchor), reach, size, direction == "up")
+	var ledge := KitStair.ledge_kit(view.catalogue_of(), view.id, direction, view.wall_kit, size) if kind == "stairs" and material == "stone" and not arrow_only else ""
+	var stair_kit := view.wall_kit if ledge.is_empty() else ledge
+	var of_kit: bool = not arrow_only and hand_model(view, direction).is_empty() and not (KitStair.words_keep_model(stair_kit) and asked_for(model, room_words(view))) \
+		and KitStair.draws(stair_kit, kind, material, WayMouth.finish_of(anchor), reach, size, direction == "up")
 	if of_kit:
 		anchor = anchor.duplicate()
 		anchor[KitStair.KIT] = view.wall_kit
@@ -72,20 +74,20 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	if not model.is_empty():
 		anchor = anchor.duplicate()
 		anchor["way_model"] = model
-	var walled: bool = kit and view.in_rock()
+	var walled: bool = kit and view.in_rock() and not of_kit
 	var walls: String = view.masonry if WallKits.packs().has(view.masonry) else family
 	var key: String = "%s|%s|%s|%s|%s|%s|%s|%.2f,%.2f|%.2f|%s|%s|%s|%s|%s" % [kind, direction, material, lining, family, kit, door, size.x, size.y,
 		reach, model, walled, arrow_only, anchor.get(WayMouth.DECK, false), anchor.has("column")] \
 		+ ("|%s" % [anchor["lining_tops"]] if anchor.has("lining_tops") else "") \
 		+ ("|%s" % [anchor["lining_skirt_tops"]] if anchor.has("lining_skirt_tops") else "") \
 		+ "|%s|%d|%s|%s|%s|%s" % [anchor[WayMouth.FINISH], anchor[WayMouth.SEED], WayShape.shell_cut(anchor), anchor.get(WayMouth.TOPS, ""),
-			anchor.get(WayMouth.SKIRT_TOPS, ""), anchor.get(WayMouth.OPEN_AIR, false)] + "|%s" % [anchor.get(WayMouth.INTO_TREE, false)] + "|%s" % [anchor.get(KitStair.KIT, "")]
+			anchor.get(WayMouth.SKIRT_TOPS, ""), anchor.get(WayMouth.OPEN_AIR, false)] + "|%s" % [anchor.get(WayMouth.INTO_TREE, false)] + "|%s|%s" % [anchor.get(KitStair.KIT, ""), ledge]
 	var meshes: Array = ModelMeshes.keep(_meshes, key, func() -> Array:
-		var mesher := Mesher.new(kit, RoomCeiling.swatch(family) if kit else Vector2.ZERO)
+		var mesher := Mesher.new(kit, RoomCeiling.swatch(family, view.wall_kit if of_kit else "") if kit else Vector2.ZERO)
 		mesher.own_normals = walled
 		shape(mesher, kind, direction, size, material, lining, door, anchor)
 		return [mesher.solid_mesh(), mesher.plain_mesh(), mesher.rough_mesh(), mesher.model, mesher.timber_mesh(), mesher.dark_mesh(), mesher.shaft_mesh(),
-			mesher.colour_of(mesher.shaft_stuff), KitStair.laid(view.wall_kit, direction == "up", reach, size) if of_kit else null])
+			mesher.colour_of(mesher.shaft_stuff), KitStair.laid(stair_kit, direction == "up", reach, size, true, not ledge.is_empty()) if of_kit else null])
 	if meshes[2] != null:
 		var rock := MeshInstance3D.new()
 		rock.name = "Rock"
@@ -102,7 +104,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		var stone: Color = view.wall_rock(walls)
 		solid.material_override = WayMaterial.over(Palette.shade(null, Color(minf(stone.r * STONE_LIFT, 1.0), minf(stone.g * STONE_LIFT, 1.0),
 			minf(stone.b * STONE_LIFT, 1.0), stone.a), 0.0, 0.0, Palette.DETAIL_ROCK), WayMaterial.STONE) if walled \
-			else view.kit_material(CaveKit.mesh("wall", family))
+			else view.kit_material(CaveKit.mesh("wall", family, view.wall_kit if of_kit else ""))
 		parent.add_child(solid)
 	for part: Array in [[meshes[1], "Plain", WayMaterial.STONE], [meshes[4], "Timber", WayMaterial.TIMBER]]:
 		if part[0] == null:
@@ -128,7 +130,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		var laid := MeshInstance3D.new()
 		laid.name = "StairParts"
 		laid.mesh = meshes[8]
-		laid.material_override = view.kit_material(KitStair.parts_of(view.wall_kit)[0])
+		laid.material_override = view.kit_material(KitStair.parts_of(stair_kit)[0])
 		parent.add_child(laid)
 	if not str(meshes[3]).is_empty():
 		var stair: MeshInstance3D = way_model(str(meshes[3]), direction == "up", reach, size)
@@ -184,9 +186,7 @@ static func climb_fits(way: Dictionary, kind: String, h: float, size: Vector2) -
 	return steep > 0.0 and steep <= wanted * 2.0 and wanted <= steep * 2.0
 
 static func hand_model(view: MapRoomView, direction: String) -> String:
-	if view._overlay == null or view._catalogue == null or not view._catalogue.room_table.has(view.id):
-		return ""
-	return str((view._overlay.resolve(view._catalogue, view.id).get("way_models", {}) as Dictionary).get(direction, ""))
+	return str(view.built_facts.way_models.get(direction, "")) if view != null else ""
 
 static func way_head(view: MapRoomView, direction: String) -> String:
 	var piece: String = hand_model(view, direction)
@@ -252,13 +252,16 @@ static func head_model(view: MapRoomView, piece: String, direction: String, anch
 	return node
 
 static func space_head(view: MapRoomView, direction: String) -> bool:
-	if view._catalogue == null or view._catalogue.layout == null:
+	return view != null and bool(view.built_facts.space_heads.get(direction, false))
+
+static func space_head_of(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	if catalogue == null or catalogue.layout == null:
 		return false
-	var layout: MapLayout = view._catalogue.layout
-	for target: Variant in view._catalogue.known_outgoing(view.id, direction):
+	var layout: MapLayout = catalogue.layout
+	for target: Variant in catalogue.known_outgoing(id, direction):
 		var space: StringName = layout.space_of(str(target))
 		var front: Dictionary = layout.front_way(space)
-		if not str(layout.space(space).get("stairwell_model", "")).is_empty() and str(front.get("room", "")) == view.id \
+		if not str(layout.space(space).get("stairwell_model", "")).is_empty() and str(front.get("room", "")) == id \
 				and str(front.get("dir", "")) == direction:
 			return true
 	return false
@@ -321,9 +324,9 @@ static func way_model(piece: String, up: bool, h: float, size: Vector2) -> MeshI
 		var turn: float = (-90.0 if toward > 0.0 else 90.0) if along_x else (0.0 if toward > 0.0 else 180.0)
 		var run: float = float(way.get("run", 1.0))
 		var across: float = float(way.get("across", 1.0))
-		node.mesh = NatureMeshes.mesh(piece)
-		node.basis = Basis.from_scale(Vector3((size.x - 0.2) / across, tall, size.y / run * (1.0 if up else -1.0))) \
-			* Basis(Vector3.UP, deg_to_rad(turn))
+		var key: String = "model|%s|flight|%s" % [piece, NatureMeshes.made_for()]
+		node.mesh = NatureMeshes.mesh(piece) if up else ModelMeshes.keep(_meshes, key, func() -> Mesh: return ModelMeshes.mirrored(NatureMeshes.mesh(piece)))
+		node.basis = Basis.from_scale(Vector3((size.x - 0.2) / across, tall, size.y / run)) * Basis(Vector3.UP, deg_to_rad(turn if up else -(turn + 180.0)))
 		return node
 	var bottom: float = float(way.get("bottom_angle", -90.0))
 	var turn_by: float = float(way.get("turn", 360.0))
@@ -344,29 +347,29 @@ static func spiral_mesh(whole: Mesh, angle: float, mirror: bool) -> Mesh:
 	return turned(ModelMeshes.mirrored(whole), angle + PI)
 
 static func turned(whole: Mesh, angle: float) -> ArrayMesh:
-	var turn := Basis(Vector3.UP, angle)
+	var turn := Transform3D(Basis(Vector3.UP, angle), Vector3.ZERO)
 	var result := ArrayMesh.new()
 	for surface: int in range(whole.get_surface_count()):
 		var arrays: Array = GpuReadback.arrays(whole, surface)
-		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		for i: int in range(vertices.size()):
-			vertices[i] = turn * vertices[i]
-		arrays[Mesh.ARRAY_VERTEX] = vertices
+		arrays[Mesh.ARRAY_VERTEX] = turn * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array)
 		if arrays[Mesh.ARRAY_NORMAL] != null:
-			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-			for i: int in range(normals.size()):
-				normals[i] = turn * normals[i]
-			arrays[Mesh.ARRAY_NORMAL] = normals
+			arrays[Mesh.ARRAY_NORMAL] = turn * (arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array)
 		if arrays[Mesh.ARRAY_TANGENT] != null:
 			var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
 			for i: int in range(0, tangents.size(), 4):
-				var t: Vector3 = turn * Vector3(tangents[i], tangents[i + 1], tangents[i + 2])
+				var t: Vector3 = turn.basis * Vector3(tangents[i], tangents[i + 1], tangents[i + 2])
 				tangents[i] = t.x
 				tangents[i + 1] = t.y
 				tangents[i + 2] = t.z
 			arrays[Mesh.ARRAY_TANGENT] = tangents
-		GpuReadback.add_held(result, whole.surface_get_primitive_type(surface), arrays)
+		var lods: Dictionary = FarLevels.own_levels(whole, surface)
+		if lods.is_empty():
+			GpuReadback.add_held(result, whole.surface_get_primitive_type(surface), arrays)
+		else:
+			GpuReadback.add_surface(result, whole.surface_get_primitive_type(surface), arrays, [], lods)
 		result.surface_set_material(surface, whole.surface_get_material(surface))
+	if whole.has_meta(FarLevels.MADE):
+		result.set_meta(FarLevels.MADE, whole.get_meta(FarLevels.MADE))
 	return result
 
 static func lit_normal(normal: Vector3, lean: float = LIT_LEAN) -> Vector3:

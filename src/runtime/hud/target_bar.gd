@@ -5,6 +5,8 @@ extends PanelContainer
 signal shown_changed(on: bool)
 
 const FLEE_TEXT: String = "Flee"
+const LOOK_TEXT: String = "Look"
+const LOOK: StringName = &"look"
 const ASSIST_TEXT: String = "Assist"
 const SAVE_TEXT: String = "Rescue"
 const SAVE_HOLD: float = 1.0
@@ -17,13 +19,14 @@ var targets: TargetState
 var send: Callable
 var gate: SessionGate
 var group: GroupState
+var pk_switch: PkSwitch = null
 var bindings: InputBindings:
 	set(value):
 		bindings = value
 		if inputs != null:
 			inputs.touch()
 const COMMANDS: Dictionary[StringName, String] = {
-	&"flee": "flee", &"attack": "kill $target", &"assist": "#assist", &"save": "#rescue worst", &"rescue": "#rescue",
+	&"flee": "flee", LOOK: "look", &"attack": "kill $target", &"assist": "#assist", &"save": "#rescue worst", &"rescue": "#rescue",
 	&"label.target": "#target label", &"target.label.a": "#target a", &"target.label.b": "#target b",
 	&"target.label.c": "#target c", &"mood.aggressive": "#change mood aggressive", &"mood.wimpy": "#change mood wimpy",
 }
@@ -31,8 +34,10 @@ var model: ActionModel
 
 var row := HFlowContainer.new()
 var flee := Button.new()
+var look := Button.new()
 var held_words: String = ""
 var save := Button.new()
+var assist := Button.new()
 var saving: Dictionary = {}
 var _saving_since: float = 0.0
 var _hud: Hud
@@ -85,15 +90,23 @@ func _init() -> void:
 	inputs.fact(func() -> int: return model.revision if model != null else -1)
 	inputs.fact(func() -> int: return bindings.laid if bindings != null else -1)
 	inputs.fact(func() -> Variant: return [targets.target_id(), targets.state_words()] if targets != null else null)
+	inputs.fact(pk_active)
 	inputs.fact(target_view_state)
 	HudStyle.soft_button(flee, FLEE_TEXT)
 	flee.name = "Flee"
 	flee.pressed.connect(press_flee)
+	HudStyle.soft_button(look, LOOK_TEXT)
+	look.name = "Look"
+	look.pressed.connect(press_look)
 	HudStyle.soft_button(save, SAVE_TEXT)
 	save.name = "Save"
 	save.visible = false
 	HudStyle.tint(save, &"danger")
 	save.pressed.connect(press_save)
+	HudStyle.soft_button(assist, ASSIST_TEXT)
+	assist.name = "Assist"
+	assist.visible = false
+	assist.pressed.connect(press_offer)
 	HudStyle.soft_button(buffer, "")
 	buffer.name = "Buffer"
 	buffer.visible = false
@@ -116,7 +129,7 @@ func _init() -> void:
 	own_health.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	own_health.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	own_health.visible = false
-	for part: Control in [flee, save, own_health, target, health, buffer]:
+	for part: Control in [flee, save, assist, own_health, target, health, buffer, look]:
 		row.add_child(part)
 	visible = false
 
@@ -154,6 +167,18 @@ func bind_actions(source: ActionModel) -> void:
 		model.noticed.connect(on_noticed)
 	_shown = ""
 
+func bind_pk(switch: PkSwitch) -> void:
+	pk_switch = switch
+	if pk_switch != null:
+		pk_switch.register(&"save_pick", _on_pk_changed)
+	refresh()
+
+func pk_active() -> bool:
+	return pk_switch != null and pk_switch.active()
+
+func _on_pk_changed(_on: bool) -> void:
+	refresh()
+
 func allowed(action: StringName, facts: Dictionary = {}) -> bool:
 	return model == null or model.press(action, facts)
 
@@ -185,11 +210,16 @@ func on_noticed(action: StringName, answer: Dictionary) -> void:
 	match String(action):
 		"attack", "kill", "hit", "assist": ActionNotice.flash(target)
 		"flee": ActionNotice.flash(flee)
+		"look": ActionNotice.flash(look)
 		"rescue", "save": ActionNotice.flash(save if save.visible and not buffer.visible else buffer)
 
 func press_flee() -> void:
 	if allowed(&"flee"):
 		dispatch("flee")
+
+func press_look() -> void:
+	if allowed(LOOK):
+		dispatch(COMMANDS[LOOK])
 
 func press_hit() -> void:
 	if targets == null or targets.aim_held() or targets.target_word().is_empty():
@@ -242,20 +272,11 @@ func _enter_tree() -> void:
 func key_of(action: StringName) -> String:
 	if bindings == null:
 		return ""
-	if action == &"flee.hold":
-		for entry: Dictionary in bindings.entries():
-			if entry["context"] == InputBindings.PLAY and InputBindings.first_word(str(entry["command"])) == "#aim":
-				var spec: InputBindings.Spec = InputBindings.parse(str(entry["input"]))
-				if spec != null and spec.chord != null and spec.event != "release":
-					return spec.chord.shown()
-		return ""
+	if action == &"flee":
+		var aim: String = bindings.aim_hint()
+		if not aim.is_empty():
+			return aim
 	return bindings.hint(COMMANDS.get(action, ""))
-
-func with_key(_action: StringName, words: String) -> String:
-	return words
-
-func flee_action() -> StringName:
-	return &"flee.hold" if not key_of(&"flee.hold").is_empty() else &"flee"
 
 func dispatch(command: String) -> bool:
 	if not send.is_valid():
@@ -266,6 +287,9 @@ func dispatch(command: String) -> bool:
 
 func press_assist() -> void:
 	request_assist(str(assist_ally().get("word", "")))
+
+func press_offer() -> void:
+	request_assist(str(assist_offer().get("word", "")))
 
 func request_assist(word: String) -> void:
 	var playing: bool = gate != null and gate.playing()
@@ -299,7 +323,7 @@ func request_rescue(word: String, member: int = -1, facts: Dictionary = {}) -> v
 
 
 func save_candidate() -> Dictionary:
-	if group == null or targets == null or targets.chars == null:
+	if pk_active() or group == null or targets == null or targets.chars == null:
 		saving = {}
 		return saving
 	var all: Array[Dictionary] = group.endangered(targets.chars, buffer_name())
@@ -319,7 +343,15 @@ func save_candidate() -> Dictionary:
 
 func press_save() -> void:
 	var playing: bool = gate != null and gate.playing()
-	var one: Dictionary = save_candidate() if playing else {}
+	if not playing:
+		return
+	if pk_active():
+		if not waiting("rescue") and allowed(&"rescue", rescue_about()):
+			if dispatch("rescue"):
+				pending["rescue"] = {"at": now(), "buffer": buffer_name(), "member": -1}
+				refresh()
+		return
+	var one: Dictionary = save_candidate()
 	request_rescue(str(one.get("word", "")), int(one.get("id", -1)), rescue_about(int(one.get("occupant", -1))))
 
 func has_company() -> bool:
@@ -426,6 +458,58 @@ func ally_fighting(ally: Dictionary) -> bool:
 	return id >= 0 and targets.chars != null and targets.chars.occupants.has(id) \
 		and RoomChars.in_combat(targets.chars.occupants[id])
 
+func assist_whom() -> Dictionary:
+	var named: Dictionary = assist_ally()
+	if not named.is_empty() and ally_fighting(named):
+		return named
+	var chars: RoomChars = targets.chars if targets != null else null
+	if chars == null:
+		return named
+	var stranger: Dictionary = {}
+	for id: int in chars.order:
+		if not chars.occupants.has(id) or not is_ally(chars.occupants[id]) or not RoomChars.in_combat(chars.occupants[id]):
+			continue
+		var found: Dictionary = {"word": chars.target_for(id), "title": RoomChars.title(chars.occupants[id]), "id": id}
+		if in_group(id):
+			return found
+		if stranger.is_empty():
+			stranger = found
+	return stranger if not stranger.is_empty() else named
+
+func in_group(id: int) -> bool:
+	return group != null and targets.chars != null and targets.chars.occupants.has(id) \
+		and group.member_called(str(targets.chars.occupants[id].get("name", ""))) != 0
+
+func opponent_of(id: int) -> Array:
+	var chars: RoomChars = targets.chars if targets != null else null
+	if chars == null or not chars.occupants.has(id):
+		return ["", false]
+	var aim: Variant = chars.occupants[id].get("fighting")
+	if (aim is float or aim is int) and chars.occupants.has(int(aim)):
+		return [RoomChars.title(chars.occupants[int(aim)]), RoomChars.is_player(chars.occupants[int(aim)])]
+	for other: int in chars.occupants:
+		var theirs: Variant = chars.occupants[other].get("fighting")
+		if other != id and (theirs is float or theirs is int) and int(theirs) == id:
+			return [RoomChars.title(chars.occupants[other]), RoomChars.is_player(chars.occupants[other])]
+	if not aim is String or CombatFeed.is_you(aim as String):
+		return ["", false]
+	var named: int = occupant_named(chars, aim as String)
+	if named >= 0:
+		return [RoomChars.title(chars.occupants[named]), RoomChars.is_player(chars.occupants[named])]
+	var member: bool = group != null and group.member_called(aim as String) != 0
+	return [RoomChars.title({"name": aim}), member or RoomChars.is_player({"name": aim})]
+
+func assist_offer() -> Dictionary:
+	if gate == null or not gate.playing() or in_fight():
+		return {}
+	var whom: Dictionary = assist_whom()
+	if whom.is_empty() or not ally_fighting(whom):
+		return {}
+	var id: int = int(whom.get("id", -1))
+	if not in_group(id) and str(assist_ally().get("word", "")) != str(whom["word"]):
+		return {}
+	return {} if bool(opponent_of(id)[1]) else whom
+
 func rescue_word() -> String:
 	var name: String = buffer_name()
 	if name.is_empty() or is_self(name):
@@ -485,15 +569,22 @@ func refresh() -> void:
 	var spared: String = FriendRules.words_of(verdict_of(id)) if playing else ""
 	if not spared.is_empty():
 		name_text = spared
-	var flee_text: String = with_key(flee_action(), FLEE_TEXT)
+	var offer: Dictionary = assist_offer()
+	var assist_text: String = "%s %s" % [ASSIST_TEXT, offer["title"]] if not offer.is_empty() else ""
+	var assist_key: String = key_of(&"assist") if not offer.is_empty() and offer["word"] == ally.get("word") else ""
+	var assist_alpha: float = ActionNotice.alpha_of(answer_of(&"assist", about(int(offer["id"])))) if not offer.is_empty() else 1.0
+	var flee_key: String = key_of(&"flee")
+	var save_key: String = key_of(&"save")
+	var look_key: String = key_of(LOOK)
 	var dying: Dictionary = save_candidate() if playing else {}
-	var save_text: String = with_key(&"save", "%s %s" % [SAVE_TEXT, dying["title"]]) if not dying.is_empty() else ""
+	var save_text: String = "%s %s" % [SAVE_TEXT, dying["title"]] if not dying.is_empty() else ""
 	var flee_answer: Dictionary = answer_of(&"flee") if playing else {}
 	var flee_alpha: float = 1.0 if bool(flee_answer.get("held", false)) else minf(1.0, maxf(ActionNotice.alpha_of(flee_answer), ActionNotice.USELESS_ALPHA))
+	var look_alpha: float = maxf(ActionNotice.alpha_of(answer_of(LOOK)), ActionNotice.USELESS_ALPHA) if playing else 1.0
 	var rescue_alpha: float = ActionNotice.alpha_of(answer_of(&"rescue", rescue_about())) if rescuable else 1.0
 	var save_alpha: float = ActionNotice.alpha_of(answer_of(&"rescue", rescue_about(int(dying.get("occupant", -1))))) if not dying.is_empty() else 1.0
 	var seen: String = "|".join(PackedStringArray([str(playing), name_text, spared, condition, str(engaged), held_text, str(rescuable),
-		str(helping), str(waiting("rescue")), flee_text, save_text, key_of(flee_action()), key_of(&"save"), rescue_key,
+		str(helping), str(waiting("rescue")), save_text, assist_text, assist_key, str(assist_alpha), str(waiting("assist")), flee_key, save_key, rescue_key, look_key, str(look_alpha),
 		str(flee_alpha), str(rescue_alpha), str(save_alpha), str(own_shown), own_figures, own_word, own_graded, str(own_share),
 		str(vitals.estimated("hp") if own_shown else false)]))
 	if timed():
@@ -501,11 +592,18 @@ func refresh() -> void:
 	if seen == _shown:
 		return
 	_shown = seen
-	KeyHints.set_hint(flee, key_of(flee_action()))
-	KeyHints.set_hint(save, key_of(&"save"))
+	KeyHints.set_hint(flee, flee_key)
+	KeyHints.set_hint(save, save_key)
+	KeyHints.set_hint(look, look_key)
+	KeyHints.set_hint(assist, assist_key)
+	assist.text = assist_text
+	assist.visible = not assist_text.is_empty()
+	assist.disabled = waiting("assist")
+	assist.modulate.a = WAITING_ALPHA if waiting("assist") else assist_alpha
 	KeyHints.set_hint(buffer, KeyHints.worded(rescue_key, "rescue") if not rescue_key.is_empty() else "")
-	flee.text = flee_text
+	flee.text = FLEE_TEXT
 	flee.modulate.a = flee_alpha
+	look.modulate.a = look_alpha
 	save.text = save_text
 	save.visible = not save_text.is_empty()
 	save.disabled = waiting("rescue")
@@ -532,7 +630,7 @@ func refresh() -> void:
 	own_health.set_state(own_share, own_word, own_figures, own_shown and vitals.estimated("hp"), "")
 	own_health.grade(own_graded, CharVitals.number(vitals.vitals.get("hp"), 1.0) if own_shown else 1.0)
 	add_theme_stylebox_override("panel", _fight_ground if playing and engaged else _ground)
-	var show: bool = playing and (engaged or helping or not dying.is_empty())
+	var show: bool = playing and (engaged or helping or not offer.is_empty() or not dying.is_empty())
 	if show != visible:
 		visible = show
 		shown_changed.emit(show)

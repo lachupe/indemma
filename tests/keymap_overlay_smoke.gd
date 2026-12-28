@@ -67,6 +67,17 @@ func run() -> void:
 		"hovering F5 says its binding, its command and its layer: %s" % said)
 	overlay.hover(null)
 	check(overlay.bar_label.text == KeymapOverlay.IDLE, "with nothing hovered the bar says what to do")
+	var meant: Dictionary[String, String] = {"T": "tell", "R": "reply", "G": "gtell", "N": "narr", "Y": "tgt", "X": "door",
+		"F": "look"}
+	for id: String in meant:
+		var cap: KeymapOverlay.Cap = cap_of(overlay, id)
+		check_eq(cap.short if cap != null else "", meant[id], "the %s key says what it is for" % id)
+	check(not overlay.rows_of_cap("Space").is_empty(), "Space is bound")
+	check_eq(KeymapOverlay.short_of("#prompt wimpy: wimpy $0"), "wimpy", "Ctrl+W's prompt says wimpy")
+	for cap: KeymapOverlay.Cap in overlay.caps:
+		check(cap.short != "ask", "no key says ask: %s" % cap.id)
+	check(overlay.rows_of_cap("L").all(func(row: Dictionary) -> bool: return not bool(row["plain"])), "L alone binds nothing")
+	check_eq(KeymapOverlay.short_of("#prompt -value=$x whisper: whisper $0"), "whisp", "a player's own prompt says its label")
 	var empty_id: String = ""
 	for cap: KeymapOverlay.Cap in overlay.caps:
 		if not cap.bound and not cap.held and cap.id.length() == 1 and cap.id != "Z":
@@ -116,16 +127,16 @@ func run() -> void:
 	check(legend_lines(overlay) == before and not other.dim, "clearing the filter brings everything back")
 
 	var f9: KeymapOverlay.Cap = cap_of(overlay, "F9")
-	check(not f9.bound and f9.held and f9.short.is_empty(), "F9 alone is free as shipped; with a modifier it is not, and says no command: '%s'" % f9.short)
+	check(f9.bound and f9.short == "#9", "F9 ships bound to slot 9: '%s'" % f9.short)
 	var one: KeymapOverlay.Cap = cap_of(overlay, "1")
 	check(not one.bound and one.held and one.short.is_empty(), "Alt+1 does not make 1 look bound: '%s'" % one.short)
 	var later := InputProfile.new()
 	later.name = "core"
-	later.bindings["play|F9"] = "#slot 9"
+	later.bindings["play|1"] = "#slot 9"
 	later.bindings["play|F1"] = ""
 	bindings.lay_one(later)
 	await settle(2)
-	check(f9.bound and f9.short == "#9", "a key bound while the window is open shows at once: '%s'" % f9.short)
+	check(one.bound and one.short == "#9", "a key bound while the window is open shows at once: '%s'" % one.short)
 	check(not cap_of(overlay, "F1").bound, "and one unbound goes dark")
 
 	var asked: Array = [0]

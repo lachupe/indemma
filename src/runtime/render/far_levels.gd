@@ -56,7 +56,10 @@ static func with_levels(mesh: Mesh) -> Mesh:
 		result.surface_set_name(surface, source.surface_get_name(surface))
 	result.resource_name = source.resource_name
 	result.custom_aabb = source.custom_aabb
-	result.shadow_mesh = source.shadow_mesh
+	var drawn := PackedInt32Array()
+	for lods: Dictionary in levels:
+		drawn.append(lods.size())
+	ShadowMeshes.carry(source, result, GpuReadback.shadow_for(source, drawn))
 	for key: StringName in source.get_meta_list():
 		if key in [GpuReadback.KEPT, GpuReadback.WHOLE, GpuReadback.SURFACES]:
 			continue
@@ -116,16 +119,26 @@ static func has_own(mesh: Mesh, surface: int) -> bool:
 	var whole: Array = mesh.get_meta(GpuReadback.WHOLE)
 	return surface < whole.size() and whole[surface] is Dictionary and not (whole[surface] as Dictionary).is_empty()
 
+## The levels surface `surface` of `mesh` carries (cell size -> index array), a copy; empty where it carries none.
+static func own_levels(mesh: Mesh, surface: int) -> Dictionary:
+	if not has_own(mesh, surface):
+		return {}
+	var whole: Array = mesh.get_meta(GpuReadback.WHOLE)
+	var levels: Dictionary = whole[surface]
+	return levels.duplicate(true)
+
 ## The levels of a triangle surface's `arrays` (indexed) in a mesh whose longest side is `size`: cell size -> the level's
 ## index array, coarser with each; empty for a surface under TRIANGLES_LEAST.
 static func levels_of(arrays: Array, size: float) -> Dictionary:
-	var levels: Dictionary = clustered(arrays, size, true)
+	if (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3 < TRIANGLES_LEAST:
+		return {}
+	var islands: PackedInt32Array = islands_of(arrays)
+	var levels: Dictionary = clustered(arrays, size, true, islands)
 	# A surface whose vertices face every way (a field of blades, a hanging vine) wins nothing kept by facing: its cells are shared
 	# whatever way they face, the light of a leaf being no surface's to keep.
-	return levels if not levels.is_empty() else clustered(arrays, size, false)
+	return levels if not levels.is_empty() else clustered(arrays, size, false, islands)
 
-## levels_of()'s clustering, by facing too where `by_facing`.
-static func clustered(arrays: Array, size: float, by_facing: bool) -> Dictionary:
+static func clustered(arrays: Array, size: float, by_facing: bool, islands: PackedInt32Array = PackedInt32Array()) -> Dictionary:
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 	var levels: Dictionary = {}
@@ -134,7 +147,6 @@ static func clustered(arrays: Array, size: float, by_facing: bool) -> Dictionary
 	var low: Vector3 = points[0]
 	for point: Vector3 in points:
 		low = low.min(point)
-	# Each vertex's cell at the finest level, as whole numbers; a coarser level's cell is a shift of it.
 	var cell: float = size * CELLS_FIRST
 	var cells := PackedInt32Array()
 	cells.resize(points.size() * 3)
@@ -143,20 +155,24 @@ static func clustered(arrays: Array, size: float, by_facing: bool) -> Dictionary
 		cells[i * 3] = floori(at.x)
 		cells[i * 3 + 1] = floori(at.y)
 		cells[i * 3 + 2] = floori(at.z)
-	# Which way each vertex faces (facing()): only vertices facing alike share a cell's vertex, so a far wall keeps its faces' light.
 	var faces := PackedInt32Array()
 	faces.resize(points.size())
 	var normals: Variant = arrays[Mesh.ARRAY_NORMAL]
 	if by_facing and normals is PackedVector3Array and (normals as PackedVector3Array).size() == points.size():
 		for i: int in range(points.size()):
 			faces[i] = facing((normals as PackedVector3Array)[i])
-	var last: int = index.size()
+	if islands.is_empty():
+		islands = islands_of(arrays)
+	var lengths: Dictionary[int, float] = lengths_of(points, islands)
+	var has := PackedByteArray()
+	has.resize(points.size())
+	var drawn: PackedInt32Array = index
 	var remap := PackedInt32Array()
 	remap.resize(points.size())
 	for level: int in range(LEVELS_MOST):
-		var first: Dictionary[int, int] = {}
+		var first: Dictionary[Vector4i, int] = {}
 		for i: int in range(points.size()):
-			var key: int = (faces[i] << 60) | ((cells[i * 3] >> level) << 40) | ((cells[i * 3 + 1] >> level) << 20) | (cells[i * 3 + 2] >> level)
+			var key := Vector4i(cells[i * 3] >> level, cells[i * 3 + 1] >> level, cells[i * 3 + 2] >> level, islands[i] * 6 + faces[i])
 			var got: int = first.get(key, -1)
 			if got < 0:
 				first[key] = i
@@ -164,6 +180,7 @@ static func clustered(arrays: Array, size: float, by_facing: bool) -> Dictionary
 			else:
 				remap[i] = got
 		var coarse := PackedInt32Array()
+		has.fill(0)
 		for t: int in range(0, index.size(), 3):
 			var a: int = remap[index[t]]
 			var b: int = remap[index[t + 1]]
@@ -172,12 +189,78 @@ static func clustered(arrays: Array, size: float, by_facing: bool) -> Dictionary
 				coarse.append(a)
 				coarse.append(b)
 				coarse.append(c)
+				has[islands[a]] = 1
+		var reach: float = cell * float(1 << level)
+		var lost: Dictionary[int, bool] = {}
+		for island: int in lengths:
+			if has[island] == 0 and lengths[island] > reach:
+				lost[island] = true
+		if not lost.is_empty():
+			for t: int in range(0, drawn.size(), 3):
+				if lost.has(islands[drawn[t]]):
+					coarse.append(drawn[t])
+					coarse.append(drawn[t + 1])
+					coarse.append(drawn[t + 2])
 		if coarse.size() < 3:
 			break
-		if coarse.size() <= last * KEEP_SHARE:
-			levels[cell * float(1 << level)] = coarse
-			last = coarse.size()
+		if coarse.size() <= drawn.size() * KEEP_SHARE:
+			levels[reach] = coarse
+			drawn = coarse
 	return levels
+
+static func lengths_of(points: PackedVector3Array, islands: PackedInt32Array) -> Dictionary[int, float]:
+	var least := PackedVector3Array()
+	var most := PackedVector3Array()
+	least.resize(points.size())
+	least.fill(Vector3.INF)
+	most.resize(points.size())
+	most.fill(-Vector3.INF)
+	for i: int in range(points.size()):
+		var island: int = islands[i]
+		least[island] = least[island].min(points[i])
+		most[island] = most[island].max(points[i])
+	var lengths: Dictionary[int, float] = {}
+	for island: int in range(points.size()):
+		if most[island].x >= least[island].x:
+			var extent: Vector3 = most[island] - least[island]
+			lengths[island] = extent[extent.max_axis_index()]
+	return lengths
+
+static func islands_of(arrays: Array) -> PackedInt32Array:
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var islands := PackedInt32Array()
+	islands.resize(points.size())
+	var uvs: Variant = arrays[Mesh.ARRAY_TEX_UV]
+	if not uvs is PackedVector2Array or (uvs as PackedVector2Array).size() != points.size():
+		return islands
+	var bare: Array = []
+	bare.resize(Mesh.ARRAY_MAX)
+	bare[Mesh.ARRAY_VERTEX] = points
+	bare[Mesh.ARRAY_TEX_UV] = uvs
+	var tool := SurfaceTool.new()
+	tool.create_from_arrays(bare)
+	tool.index()
+	var welded: PackedInt32Array = tool.commit_to_arrays()[Mesh.ARRAY_INDEX]
+	var parent := PackedInt32Array(range(points.size()))
+	for t: int in range(0, index.size(), 3):
+		var root: int = welded[index[t]]
+		while parent[root] != root:
+			parent[root] = parent[parent[root]]
+			root = parent[root]
+		for corner: int in range(t + 1, t + 3):
+			var other: int = welded[index[corner]]
+			while parent[other] != other:
+				parent[other] = parent[parent[other]]
+				other = parent[other]
+			parent[other] = root
+	for i: int in range(points.size()):
+		var root: int = welded[i]
+		while parent[root] != root:
+			parent[root] = parent[parent[root]]
+			root = parent[root]
+		islands[i] = root
+	return islands
 
 ## The way `normal` faces, 0 to 5: its largest axis and that axis's sign.
 static func facing(normal: Vector3) -> int:

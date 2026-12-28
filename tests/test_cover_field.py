@@ -8,7 +8,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 import numpy as np  # noqa: E402
-from bake.surface import cover_field as cf, land_table
+from bake.surface import cover_field as cf, cover_stage as cs, land_table
 from bake.shared import cover_codecs as cc  # noqa: E402
 
 NEAR = land_table.NEAR_FADE
@@ -95,7 +95,41 @@ class WhatAPointHolds(unittest.TestCase):
         self.assertTrue(np.all(w[..., :-1] + 1 >= w[..., 1:]))
 
 
+class ACellWithNoGround(unittest.TestCase):
+    def test_a_cell_with_no_ground_keeps_the_accents_written_in_it(self):
+        base = np.zeros((8, 8, 4), np.uint8)
+        accent = np.zeros((8, 8, 4), np.uint8)
+        accent[3, 4, 0] = cc.accent_byte(cc.A["fallen_trees"], cc.S["few"], True)
+        window = cf.Window(base, accent, base.copy(), 0, 0)
+        tiles = cf.tiles_of(window)
+        self.assertIn((4 // cf.TILE_CELLS, 3 // cf.TILE_CELLS), tiles)
+        points = cf.split(cf.at_points(window, [4 * cf.CELL], [3 * cf.CELL], NEAR))
+        held = points["accents"][0] == cc.A["fallen_trees"]
+        self.assertTrue(held.any())
+        self.assertGreater(float(points["accent_shares"][0][held].max()), 0.0)
+
+
 class TheGrass(unittest.TestCase):
+    def test_lush_natural_ground_keeps_its_tint_in_the_region_and_patch(self):
+        for kind in ("tall_grass", "heath", "moss"):
+            for patch in ("none", "whole"):
+                window = uniform(cc.B[kind], patch=patch)
+                window.base[..., 3] |= cc.VARIANT_WILD << cc.VARIANT_SHIFT
+                point = cf.split(cf.at_points(window, [64.0], [64.0], NEAR))
+                self.assertEqual(point["kinds"][0, 0], cc.B[kind])
+                self.assertEqual(point["variants"][0, 0], cc.VARIANT_WILD)
+                self.assertAlmostEqual(point["weights"][0, 0], 1.0)
+
+    def test_lush_grass_does_not_colour_gravel_mixed_into_its_region(self):
+        window = uniform(cc.B["tall_grass"], patch="none")
+        window.base[..., 3] |= cc.VARIANT_WILD << cc.VARIANT_SHIFT
+        window.region[..., 1] = cc.B["gravel"]
+        window.region[..., 2] = 160
+        point = cf.split(cf.at_points(window, [64.0], [64.0], NEAR))
+        self.assertEqual(list(point["kinds"][0, :2]), [cc.B["tall_grass"], cc.B["gravel"]])
+        self.assertEqual(list(point["variants"][0, :2]), [cc.VARIANT_WILD, cc.VARIANT_PLAIN])
+
+
     def setUp(self):
         self.window = made_up(11, 24, 24)
         pe, ps = np.meshgrid(np.arange(16.0, 360.0, 3.0), np.arange(16.0, 360.0, 3.0))
@@ -223,6 +257,54 @@ class Sides(unittest.TestCase):
 
 
 class Fields(unittest.TestCase):
+    def test_split_crop_bounds_follow_disjoint_core_sides_and_box_origin(self):
+        cell = (682, 420)
+        records = {"crop": {"base": [("crop_grain", 1.0)]}, "west": {"base": [("grass", 1.0)]},
+                   "north": {"base": [("grass", 1.0)]}}
+        rooms = {"crop": {"core": [5461, 5463, 3365, 3367]},
+                 "west": {"core": [5457, 5459, 3365, 3367]},
+                 "north": {"core": [5461, 5463, 3361, 3363]}}
+        placed = [(rid, cell, 0) for rid in records]
+        plots = cs.split_crop_plots({cell: "crop"}, rooms, records, placed, {"west": -360, "north": 181})
+        self.assertEqual(plots, [{"cell": [322, 239], "bounds": [8.0, 8.0, 16.0, 16.0]}])
+
+    def test_touching_core_endpoints_define_a_split_without_shrinking_the_other_axis(self):
+        cell = (519, 266)
+        records = {"crop": {"base": [("crop_grain", 1.0)]}, "grass": {"base": [("grass", 1.0)]}}
+        rooms = {"crop": {"core": [4150, 4156, 2126, 2136]}, "grass": {"core": [4156, 4160, 2128, 2136]}}
+        placed = [(rid, cell, 0) for rid in records]
+        plots = cs.split_crop_plots({cell: "crop"}, rooms, records, placed, {"west": 0, "north": 0})
+        self.assertEqual(plots, [{"cell": [519, 266], "bounds": [0.0, 0.0, 8.0, 16.0]}])
+
+    def test_overlapping_cores_do_not_write_a_full_cell_plot(self):
+        cell = (5, 6)
+        records = {"crop": {"base": [("crop_grain", 1.0)]}, "grass": {"base": [("grass", 1.0)]}}
+        rooms = {"crop": {"core": [40, 44, 48, 52]}, "grass": {"core": [42, 46, 50, 54]}}
+        placed = [(rid, cell, 0) for rid in records]
+        self.assertEqual(cs.split_crop_plots({cell: "crop"}, rooms, records, placed, {"west": 0, "north": 0}), [])
+
+    def test_a_split_crop_cell_keeps_rows_only_inside_its_midpoint_bounds(self):
+        crop = cc.B["crop_grain"]
+        grass = cc.B["grass"]
+        window = uniform(crop, 8, 8)
+        window.region[...] = cc.pack_region(grass, grass, 1.0, 0)
+        window.plots[(4, 4)] = (8.0, 0.0, 16.0, 16.0)
+        pe = np.array([60.0, 64.0, 68.0])
+        ps = np.full(pe.shape, 64.0)
+        read = cf.split(cf.at_points(window, pe, ps, NEAR))
+        crop_weight = np.where(read["kinds"] == crop, read["weights"], 0.0).sum(axis=1)
+        self.assertEqual(float(crop_weight[0]), 0.0)
+        self.assertGreater(float(crop_weight[2]), 0.95)
+        self.assertGreater(float(read["grass"][0]), 0.95)
+
+    def test_plot_bounds_survive_only_their_own_cut(self):
+        window = uniform(cc.B["crop_grain"], 16, 16)
+        window.plots[(5, 6)] = (8.0, 0.0, 16.0, 16.0)
+        inside = window.cut(4, 5, 4, 4)
+        outside = window.cut(8, 8, 4, 4)
+        self.assertEqual(inside.plots, {(5, 6): (8.0, 0.0, 16.0, 16.0)})
+        self.assertEqual(outside.plots, {})
+
     def test_a_planted_rooms_core_is_all_its_crop(self):
         window = made_up(21, 12, 12, crops=0.0)
         crop = cc.B["crop_grain"]
@@ -268,6 +350,25 @@ class InBlocks(unittest.TestCase):
             for size in (cf.BLOCK, other):
                 with self.subTest(fade=fade, block=size), mock.patch.object(cf, "BLOCK", size):
                     self.assertEqual(cf.at_points(window, pe, ps, fade).tobytes(), whole.tobytes())
+
+
+class ManyPointsAtOnce(unittest.TestCase):
+    def test_crop_and_wild_points_of_one_block_are_what_each_is_alone(self):
+        window = cf.tile_window(made_up(17, 24, 24, -4, -4, crops=0.5), 0, 0)
+        pe, ps = (at.ravel()[::97] for at in cf.tile_points(0, 0))
+        home = np.floor(np.stack([pe, ps], -1) / cf.CELL + 0.5).astype(np.int64)
+        crop = cf.is_crop(window.read(window.base, home[:, 0], home[:, 1]))
+        self.assertTrue(crop.any() and not crop.all())
+        alone = np.concatenate([cf.block_at(window, pe[n:n + 1], ps[n:n + 1], NEAR) for n in range(len(pe))])
+        self.assertTrue(np.array_equal(cf.block_at(window, pe, ps, NEAR), alone))
+
+    def test_cracked_earth_elsewhere_in_the_window_changes_no_point(self):
+        plain = uniform(NATURAL[0], 16, 16)
+        cracked = uniform(NATURAL[0], 16, 16)
+        cracked.base[15, 15, 3] |= cc.VARIANT_CRACKED << cc.VARIANT_SHIFT
+        along = (np.arange(64) + 0.5) / 64 * 4 * cf.CELL + 4 * cf.CELL
+        pe, ps = (at.ravel() for at in np.meshgrid(along, along))
+        self.assertTrue(np.array_equal(cf.block_at(plain, pe, ps, NEAR), cf.block_at(cracked, pe, ps, NEAR)))
 
 
 class TheFile(unittest.TestCase):
@@ -349,6 +450,16 @@ class TilesInTheStore(unittest.TestCase):
             self.assertEqual(set(made), reach)
             self.assertEqual(data, cf.build(changed))
             self.build(self.window)
+
+    def test_one_plot_changed_solves_only_the_tiles_that_read_it(self):
+        row, col = 5 - self.window.top, 5 - self.window.left
+        self.window.base[row, col] = cc.pack_base(cc.B["crop_grain"], cc.B["crop_grain"], 1.0, 0)
+        self.window.region[row, col] = cc.pack_region(cc.B["grass"], cc.B["grass"], 1.0, 0)
+        self.build(self.window)
+        changed = cf.Window(self.window.base.copy(), self.window.accent.copy(), self.window.region.copy(),
+                            self.window.left, self.window.top, [{"cell": [5, 5], "bounds": [8.0, 0.0, 16.0, 16.0]}])
+        _data, made = self.solved(changed)
+        self.assertEqual(set(made), {(0, 0)})
 
     def test_the_map_moved_whole_solves_nothing_where_tiles_keep_their_cells(self):
         first = self.build(self.window)

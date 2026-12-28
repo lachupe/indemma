@@ -21,14 +21,14 @@ static var player_tree: PackedStringArray = [
 	"Settings › Interface & HUD › Window ornaments › Free Peoples",
 	"Settings › Interface & HUD › Window ornaments › Dark Side",
 	"Settings › Interface & HUD › Window ornaments › Off",
+	"Settings › Interface & HUD › Log & command line",
 	"Settings › Interface & HUD › HUD panels",
+	"Settings › Interface & HUD › Toolbox column",
 	"Settings › Interface & HUD › Quick actions",
 	"Settings › Interface & HUD › Group frames",
 	"Settings › Interface & HUD › Group…",
 	"Settings › Interface & HUD › Room description",
 	"Settings › Interface & HUD › Large map",
-	"Settings › Interface & HUD › Large transcript",
-	"Settings › Interface & HUD › Transcript mode",
 	"Settings › Interface & HUD › Full screen",
 	"Settings › Interface & HUD › Key hints › Hold Alt for 1 s",
 	"Settings › Interface & HUD › Key hints › Hold Alt for 3 s",
@@ -111,10 +111,10 @@ static var player_tree: PackedStringArray = [
 	"Settings › Gameplay & Discovery › Offline doors stop steps",
 	"Settings › Mouse & Controls › Letters follow the camera",
 	"Settings › Mouse & Controls › Mouse turns the camera in third person",
-	"Settings › Connection & Proxy › Proxy › MMapper",
-	"Settings › Connection & Proxy › Proxy › Integrated MMapper core",
+	"Settings › Connection & Proxy › Proxy › Separate MMapper",
+	"Settings › Connection & Proxy › Proxy › Built-in core",
 	"Settings › Profiles & Data › Capture everything MUME sends",
-	"Settings › Profiles & Data › Open session logs",
+	"Settings › Profiles & Data › Copy session logs path",
 	"Settings › Profiles & Data › Picture with map requests › Ask each time",
 	"Settings › Profiles & Data › Picture with map requests › Always add a picture of the screen",
 	"Settings › Profiles & Data › Picture with map requests › Never add a picture",
@@ -123,6 +123,7 @@ static var player_tree: PackedStringArray = [
 	"Settings › Profiles & Data › How map requests work…",
 	"Settings › Profiles & Data › Player scripts",
 	"Settings › Developer › Developer options",
+	"Settings › Log & Transcript › Full screen transcript",
 	"Settings › Log & Transcript › Room descriptions in the transcript",
 	"Settings › Log & Transcript › Boards and viewed texts in the transcript",
 	"Settings › Log & Transcript › Stat in the transcript",
@@ -154,7 +155,18 @@ static var player_tree: PackedStringArray = [
 	"HUD › News & global boards",
 	"HUD › Room board & reader",
 	"HUD › Communications",
-	"HUD › Track, locate & scout",
+	"HUD › Who, where, track & scout",
+	"HUD › Toolbox › Who",
+	"HUD › Toolbox › Where",
+	"HUD › Toolbox › Quests",
+	"HUD › Toolbox › Achievements",
+	"HUD › Toolbox › Track",
+	"HUD › Toolbox › Whois…",
+	"HUD › Toolbox › Locate",
+	"HUD › Toolbox › Scout",
+	"HUD › Toolbox › Maps",
+	"HUD › Toolbox › Weather",
+	"HUD › Toolbox › Group",
 	"HUD › Report a map problem…",
 	"World › Time of day › Dawn",
 	"World › Time of day › Morning",
@@ -219,7 +231,7 @@ const DEVELOPER_TREE: PackedStringArray = [
 	"Settings › Developer › Ground › Frozen water",
 	"Settings › Developer › Ground › Wet ground",
 	"Settings › Developer › Mobs",
-	"Settings › Developer › Demo studio…",
+	"Settings › Developer › Shift steps about in the room",
 ]
 
 const BAR_TREE: PackedStringArray = [
@@ -310,7 +322,7 @@ static var moves: Array = [
 	["Developer › Collect descriptions", "Settings › Gameplay & Discovery › Examine automatically › Careful"],
 	["Game › Capture everything MUME sends", "Settings › Profiles & Data › Capture everything MUME sends"],
 	["Game › Mobs where they belong", "Settings › Gameplay & Discovery › Mobs where they belong"],
-	["Game › Open session logs", "Settings › Profiles & Data › Open session logs"],
+	["Game › Open session logs", "Settings › Profiles & Data › Copy session logs path"],
 	["Game › Developer menu", "Settings › Developer › Developer options"],
 	["Developer › Overlay › ", "Settings › Developer › "],
 	["Developer › Sky › Weather › No fog", "Settings › Developer › Fog › No fog"],
@@ -329,6 +341,7 @@ static var moves: Array = [
 	["View › Face north", "Minimap › View › Face north"],
 	["View › Room descriptions in the transcript", "Settings › Log & Transcript › Room descriptions in the transcript"],
 	["View › Automatic commands in the Log", "Settings › Log & Transcript › Automatic commands in the Log"],
+	["View › Large transcript", "#mode"],
 	["View › ", "Settings › Interface & HUD › "],
 	["Map › Load map XML…", "#loadmap"],
 	["Map › In Discovery mode: hidden doors only once found", DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.SECRETS_EARLY]],
@@ -376,7 +389,6 @@ const OLD_TO_NEW: Dictionary[String, String] = {
 	"Game › Inventory": "Character › Inventory",
 	"Game › Trophies": "Character › Trophies",
 	"Game › Character sheet": "Character › Character sheet",
-	"Game › Demo studio…": "Developer › Demo studio…",
 	"Sky › Follow the game": "Developer › Sky › Follow the game",
 	"Sky › Dawn": "Developer › Sky › Time of day › Dawn",
 	"Sky › Morning": "Developer › Sky › Time of day › Morning",
@@ -478,7 +490,7 @@ func tree_checks(registry: MenuRegistry) -> void:
 	check(BAR_TREE.size() == 60, "the bar before FEAT.59 is all accounted for: %d" % BAR_TREE.size())
 	for old: String in BAR_TREE:
 		check(still_there(registry, all, moved(old)), "%s is now %s" % [old, moved(old)])
-	check(OLD_TO_NEW.size() == 67, "the older bar's entries are all accounted for: %d" % OLD_TO_NEW.size())
+	check(OLD_TO_NEW.size() == 66, "the older bar's entries are all accounted for: %d" % OLD_TO_NEW.size())
 	for old: String in OLD_TO_NEW:
 		check(still_there(registry, all, moved(OLD_TO_NEW[old])), "%s is now %s" % [old, moved(OLD_TO_NEW[old])])
 	for line: String in all:
@@ -704,6 +716,35 @@ func control_checks(registry: MenuRegistry) -> void:
 	check(runs(registry, &"game.characters", func() -> void: (hud.system.get_node("Account") as Button).pressed.emit()), "Account is Characters…")
 	check(runs(registry, &"character.skills", func() -> void: (hud.system.get_node("Skills") as Button).pressed.emit()),
 		"Skills and spells has its system button")
+	hud.system.refresh()
+	for group: Array in SideColumn.GROUPS:
+		for pair: Array in group:
+			var tool: Button = hud.toolbox.button_of(pair[1])
+			check(registry.find(pair[1]) != null and tool != null and tool.icon != null and tool.tooltip_text.begins_with(str(pair[0])),
+				"Toolbox %s has its menu entry, icon and name even when disabled" % pair[0])
+	var group_opener: Button = hud.group.group_button
+	var group_open: bool = hud.menu.windows.is_open("group")
+	check(registry.find(GroupButton.ENTRY) != null and group_opener.icon != null and not group_opener.disabled and group_opener.tooltip_text.begins_with("Group")
+		and hud.toolbox.get_node_or_null("Group") == null, "Group has its button by the player's cards, not in the toolbox, and its menu entry")
+	group_opener.pressed.emit()
+	check(hud.menu.windows.is_open("group") != group_open, "the Group button opens or closes the Group window")
+	group_opener.pressed.emit()
+	check(hud.menu.windows.is_open("group") == group_open, "and a second press puts it back")
+	var column: MenuRegistry.Entry = registry.find(&"view.toolbox")
+	check(hud.toolbox.visible and column.is_ticked(), "the toolbox column starts shown and ticked")
+	registry.run(&"view.toolbox")
+	check(not hud.toolbox.visible and not column.is_ticked() and hud.strip_reserve() == 0.0
+		and not bool(app.settings.saved().get("toolbox", true)), "Toolbox column hides it, unticked, and that is kept")
+	registry.run(&"view.toolbox")
+	check(hud.toolbox.visible and column.is_ticked() and hud.strip_reserve() > 0.0
+		and bool(app.settings.saved().get("toolbox", false)), "a second time shows it, ticked, and that is kept")
+	registry.run(&"view.toolbox")
+	var hidden_settings: Dictionary = hud.settings()
+	hud.set_toolbox_shown(true)
+	hud.restore_settings(hidden_settings)
+	check(not hud.toolbox.visible and hud.toolbox_hidden, "restoring the saved settings hides the toolbox")
+	hud.set_toolbox_shown(true)
+	check(hud.toolbox.visible and hud.strip_reserve() > 0.0, "and shows again")
 	var reached: Array[StringName] = []
 	for pair: Array in SystemButtons.ENTRIES:
 		reached.append(pair[1])

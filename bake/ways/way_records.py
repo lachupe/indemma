@@ -23,7 +23,7 @@ import math
 import os
 
 from bake.room_rules import model_doors
-from bake.shared import vec32 as v32, walk_opening
+from bake.shared import grid, vec32 as v32, walk_opening
 from bake.side_pieces.leaf_frame import FIELD_GATE_H, FRAME_POST_H, UNFRAMED_LEAVES
 from bake.side_pieces.yard_kinds import YARD_KINDS
 
@@ -112,16 +112,44 @@ def side_rows(doc, rooms=None, index=None):
 def framed_windows(doc, rooms, index=None):
     """[(room, its side, window, far room)] of the faces in `rooms` of the side rows (sides()) that stand an object in their opening: a frame
     or a leaf (the side stage's window: {"at", "width", "height", "depth"} in the room's own frame). What the cave shell closes its rock
-    round (bake/cave_shell/field.py necks()): the object fills the window, the rock the rest of the side."""
+    round (bake/cave_shell/field.py necks()): the object fills the window, the rock the rest of the side. A door's square opening is marked
+    `upright` in its window: the rock round it never leans in to a crown (field.throats())."""
     members, out = {str(k) for k in rooms}, []
     for _key, row in rows_of(doc, members, index):
         if not is_framed(row):
             continue
+        upright = row.get("kind") == "door" and (row.get("opening") or {}).get("shape") == "square"
         for face in (row.get("faces") or {}).values():
             window = face.get("window")
             if str(face.get("room")) in members and isinstance(window, dict) and window.get("width"):
+                window = {**window, "upright": True} if upright else window
                 out.append((str(face["room"]), str(face.get("dir", "")), window, str(face.get("far", ""))))
     return out
+
+
+def framed_faces(doc, rooms, index=None):
+    """[(row key, row, face name, face row)] of the framed faces of `rooms`, in row and face order."""
+    members, out = {str(k) for k in rooms}, []
+    for key, row in rows_of(doc, members, index):
+        if not is_framed(row):
+            continue
+        for name, face in sorted((row.get("faces") or {}).items()):
+            window = face.get("window")
+            if str(face.get("room")) in members and isinstance(window, dict) and window.get("width") and window.get("height"):
+                out.append((key, row, name, face))
+    return out
+
+
+def set_shell_supports(doc, supports):
+    """The support of each side row the cave shell holds up: {row key: {post, beam, face}}; every other row has none."""
+    for key, row in sides(doc).items():
+        row.pop("support", None)
+        held = supports.get(key)
+        if held is None:
+            continue
+        if not held.get("post") or not held.get("beam") or held.get("face") not in row.get("faces", {}):
+            raise ValueError("%s: support %r names no post, beam or face of its row" % (key, held))
+        row["support"] = {"post": held["post"], "beam": held["beam"], "face": held["face"]}
 
 
 def plain_windows(doc, rooms, index=None):
@@ -217,6 +245,12 @@ class RoomFrame:
         self.dims = (float(dims[0]), float(dims[1]))
         self.scale = float(scale)
 
+    @classmethod
+    def of(cls, laid, rid):
+        """The frame of room `rid` as the layout `laid` lays it: its centre in plan units, its width and depth in cells, its scale."""
+        centre = laid.centre_of(rid)
+        return cls((centre[0] * grid.CELL_UNITS, centre[1] * grid.CELL_UNITS), laid.dims_of(rid), laid.scale_of(rid))
+
     def in_plan(self, at):
         """The plan point (east, north) of `at` [east, north] in the room's frame."""
         return (self.centre[0] + float(at[0]) * self.dims[0], self.centre[1] + float(at[1]) * self.dims[1])
@@ -228,6 +262,19 @@ class RoomFrame:
     def shape(self, length):
         """A length of a way's own shape (an offset, a half size) in plan units."""
         return float(length) * self.scale
+
+    def to_shape(self, at):
+        """`at` [east, north] in the room's frame as a point of the way's own shape space: plan units about the room's centre over the scale,
+        the space a way's offsets, size and wall reach are in (stretch and scale undone by one factor each axis)."""
+        return (float(at[0]) * self.dims[0] / self.scale, float(at[1]) * self.dims[1] / self.scale)
+
+    def from_shape(self, point):
+        """The inverse of to_shape(): a point of the way's shape space as [east, north] in the room's frame."""
+        return (float(point[0]) * self.scale / self.dims[0], float(point[1]) * self.scale / self.dims[1])
+
+    def along(self, axis, length):
+        """A length of the room's frame along `axis` (0 east, 1 north) in the way's shape space."""
+        return float(length) * self.dims[axis] / self.scale
 
     def normal(self, normal):
         """A direction normal to a face in the room's frame (a support's `normal`) as a unit direction in plan: a normal is carried by the
@@ -272,14 +319,20 @@ def stand_box(record, direction, dims, scale):
 
 def set_arrow(anchor, frame, point):
     """The way's arrow (its mouth) set on plan point `point` (east, north), its spot kept: the record's `arrow_off` from the spot, in the
-    spot's units (RoomFrame.from_plan()), what the game reads as its mouth (WayRecords.decode(), RoomWays.mouth())."""
+    way's shape units (RoomFrame.to_shape()), what arrow_spot() and the game read as its mouth (WayRecords.decode(), RoomWays.mouth())."""
     local, at = frame.from_plan(point), anchor["at"]
-    anchor["arrow_off"] = (round(local[0] - float(at[0]), 2), round(local[1] - float(at[1]), 2))
+    off = frame.to_shape((local[0] - float(at[0]), local[1] - float(at[1])))
+    anchor["arrow_off"] = (round(off[0], 2), round(off[1], 2))
 
 
 def arrow_of(anchor):
     """{"arrow_off": ...} of a way whose arrow the shell set (set_arrow()), for set_shell(); {} for one that keeps the rules' own."""
     return {"arrow_off": anchor["arrow_off"]} if anchor.get("arrow_off") is not None else {}
+
+
+def print_off(anchor, frame):
+    """The way's footprint (x0, y0, x1, y1) about its spot, in plan units (its own shape, `frame`.shape()); all 0 where the end has none."""
+    return tuple(frame.shape(float(v)) for v in anchor.get("footprint_off") or (0.0, 0.0, 0.0, 0.0))
 
 
 def arrow_spot(anchor, frame):
@@ -290,7 +343,7 @@ def arrow_spot(anchor, frame):
 
 
 GEM_DRAWER = "model:gem:"
-GEM_BY = "bake/sockets/socket_bed.py gates_of() and leaves_of(): the gem's palisade ring or model hangs its own leaf on this way (GemStand)"
+GEM_BY = "bake/sockets/socket_bed.py gates_of(), leaves_of() and part_leaves(): the gem's palisade ring, model or part hangs its own leaf on this way (GemStand)"
 
 
 def sockets_of(surface):
@@ -354,11 +407,13 @@ WALLS = ("kit", "land", "none")
 DEPTHS = {"worked": 0.6, "natural": 1.2}
 HINGES = ("a", "b")
 CUT_SHAPES = ("square", "open")
-COVERS = {"shell": (), "leaf": (), "kit": ("family", "kit", "reach"), "course": ("kind", "mesh", "piece", "colour", "stones"),
+HUNG_CUT_SHAPE = "arch"
+COVERS = {"shell": (), "leaf": ("word",), "kit": ("family", "kit", "reach"), "course": ("kind", "mesh", "piece", "colour", "stones"),
           "ring": ("path", "scale", "width", "height", "foot", "span", "turned", "shade")}
 MODEL_LEAF_BY = "bake/room_rules/model_doors.py: the model's own leaf on the face the way meets (data/model_doors.json, FIX.934); HouseDoor hangs it"
 YARD_COURSES = YARD_KINDS
 YARD_BOARDS = ("plank", "kit", "pair", "timber_gate", "slab", "field_gate")
+MADE_LEAVES = YARD_BOARDS + ("iron_gate", "portcullis", "palisade_gate", "furniture")
 STONE_YARDS = ("drystone_wall", "broken_wall", "ruined_wall")
 YARD_GATE_W = 1.2
 YARD_GATE_SHAPE = CUT_SHAPES[1]
@@ -387,9 +442,13 @@ def cover_ok(cover, wall):
     reach = cover.get("reach", [0.0, 0.0])
     if not (isinstance(reach, list) and len(reach) == 2 and all(isinstance(x, (int, float)) and x >= 0.0 for x in reach)):
         return False
-    if cover["of"] == "ring" and not (all(cover[field] > 0.0 for field in ("scale", "width", "height")) and cover["span"][0] < cover["span"][1]
+    if cover["of"] == "ring" and not (all(cover[field] > 0.0 for field in ("scale", "width", "height")) and cover.get("stretch", 1.0) > 0.0 and isinstance(cover.get("rise", 0.0), (int, float)) and cover["span"][0] < cover["span"][1]
                                       and bay_ok(cover.get("bay"))):
         return False
+    if "behind" in cover:
+        run = cover["behind"]
+        if not (cover["of"] == "course" and isinstance(run, dict) and run.get("of") == "ring" and cover_ok(run, wall)):
+            return False
     return {"kit": wall == "kit", "course": wall == "course:%s" % cover.get("kind")}.get(cover["of"], True)
 
 
@@ -446,6 +505,10 @@ def yard_gate(row, leaf):
         row.setdefault("by", {})["leaf"] = said + "; " + YARD_GATE_BY
 
 
+def drawn_by_house(row, faces, f):
+    return str(row.get("drawer", "")).startswith("model:") and any(str(face.get("wall", "")) == "kit" for other, face in faces.items() if other != f)
+
+
 def yard_face_gates(row, faces, leaf):
     if leaf.get("kind", "none") not in YARD_BOARDS:
         return
@@ -454,7 +517,7 @@ def yard_face_gates(row, faces, leaf):
     changed = False
     for f, face in faces.items():
         course = face_yard(face)
-        if not course or keeps_leaves(leaf, course):
+        if not course or keeps_leaves(leaf, course) or drawn_by_house(row, faces, f):
             continue
         tall = min(base_tall, FIELD_GATE_H)
         flank_h = face_flank_height(face)
@@ -497,19 +560,23 @@ def hung_ok(hung, faces):
 
 def set_walls(doc, answers):
     """FIX.907 (Fable, 2026-12-04; fact face.wall, owner bake/side_pieces/side_pieces.py:face_walls()): the ONE writer of what stands on a way's faces in the
-    carried rows. `answers` {row key: {"faces": {"a"|"b": {"wall", "depth", "cover"}}, "hinge": "a" | "b" | None}} as face_walls() gave them; for every
+    carried rows. `answers` {row key: {"faces": {"a"|"b": {"wall", "depth", "cover"}}, "hinge": "a" | "b" | None, "shell": bool}} as face_walls() gave them; for every
     row it names, each face's `wall`, `cover` (the unfound secret's look, of the face's own wall: fact face.cover), `window.depth`, in a kit wall `window.near` (how far into the room a leaf shut in it stands) and, for a row with a leaf, `leaf.hinge` are written over the edge step's guesses;
     a "model:" face's `model` {file, face} (FIX.934), and where the answer says the model's own leaf is the way's door (bake/room_rules/model_doors.py,
-    the table tools/model_doors.py measured) a leaf row WayObject drew gets that face's wall as its `drawer` (MODEL_LEAF_BY). Nothing else of a row changes (tests/test_way_sides_carried.py). No leaf thickness is written: the leaf keeps its own. A ValueError on an
+    the table tools/model_doors.py measured) a leaf row WayObject drew gets that face's wall as its `drawer` (MODEL_LEAF_BY). Where the answer says the cave shell takes the edge (fact side.shell_take) the leaf's `square` candidate of the edge step (way_sides.square_leaf()) is
+    the row's opening, leaf model and size; no row keeps the candidate. Nothing else of a row changes (tests/test_way_sides_carried.py). No leaf thickness is written: the leaf keeps its own. A ValueError on an
     answer outside the row shape (wall_ok(), a depth under 0, a hinge not a face of the row). The number of rows changed."""
     rows = sides(doc)
-    changed = 0
+    squares = {key: row["leaf"].pop("square") for key, row in rows.items() if isinstance(row.get("leaf"), dict) and "square" in row["leaf"]}
+    changed = len(set(squares) - set(answers))
     for key, ans in sorted(answers.items()):
         row = rows.get(key)
         if row is None:
             continue
         faces = row.get("faces") or {}
         before = json.dumps(row, sort_keys=True)
+        square = squares.get(key)
+        taken = square is not None and bool(ans.get("shell")) and not ans.get("hung")
         own = ""
         conceals = any(face.get("secret") and face.get("covered") for face in faces.values())
         for f, got in (ans.get("faces") or {}).items():
@@ -548,8 +615,16 @@ def set_walls(doc, answers):
             row.setdefault("by", {})["drawer"] = MODEL_LEAF_BY
         cut = next((c for face in faces.values() if face.get("model") and (c := model_doors.standing_opening(face["model"]))), None) \
             or ans.get("opening")
+        if taken:
+            cut = square["opening"]
+            leaf.pop("plain", None)
+            leaf["per_face"] = {f: {"model": dict(square["model"])} for f in leaf["per_face"]}
+            row.setdefault("by", {})["leaf_model"] = square["by"]
         if cut:
-            if not (float(cut["width"]) > 0.0 and float(cut["height"]) > 0.0 and cut.get("shape") in CUT_SHAPES):
+            if cut.get("shape") == HUNG_CUT_SHAPE and not ans.get("hung"):
+                cut = dict(cut, shape=CUT_SHAPES[1])
+            shapes = CUT_SHAPES + (HUNG_CUT_SHAPE,) if ans.get("hung") else CUT_SHAPES
+            if not (float(cut["width"]) > 0.0 and float(cut["height"]) > 0.0 and cut.get("shape") in shapes):
                 raise ValueError("%s: opening %r is not way.side_opening's shape" % (key, cut))
             row["opening"] = dict(cut)
             for face in (faces[f] for f in faces if not ans.get("hung") or f in ans["hung"]["stands"]):
@@ -576,7 +651,7 @@ def set_walls(doc, answers):
                 if not hung_ok(ans["hung"], faces):
                     raise ValueError("%s: hung %r is not leaf.hung's shape" % (key, ans["hung"]))
                 leaf["hung"] = ans["hung"]
-        changed += json.dumps(row, sort_keys=True) != before
+        changed += json.dumps(row, sort_keys=True) != before or square is not None
     return changed
 
 
@@ -805,6 +880,18 @@ def shell_passages(doc, rooms, hidden):
 
 
 SEATED_BY = "seated_by"
+NO_SUPPORT = {"kind": "none"}
+FREE = "free"
+
+
+def lay_support(end, support):
+    """`support`, as the cave shell left it, on the record `end` that has one; with nothing to lean on (NO_SUPPORT) the climb stands free (ADR 0408),
+    a way down over one by its column."""
+    if not support or not end.get("support"):
+        return
+    end["support"] = support
+    if support.get("kind") == NO_SUPPORT["kind"] and not support.get("column"):
+        end["branch"] = FREE
 FLOOR_RISE = "floor_rise"
 
 
@@ -824,8 +911,7 @@ def set_shell(doc, seated):
             if d == "up" and at != [float(v) for v in end["at"][:2]]:
                 moved[k] = at
             end["at"] = at + list(end["at"][2:])
-            if a.get("support") and end.get("support"):
-                end["support"] = a["support"]
+            lay_support(end, a.get("support"))
         if a.get("arrow_off") is not None:
             arrow = [round(float(a["arrow_off"][0]), 2), round(float(a["arrow_off"][1]), 2)]
             end["arrow_off"] = arrow
@@ -840,6 +926,6 @@ def set_shell(doc, seated):
         if d == "down" and follows_up(end) and end.get("far") in moved:
             end["at"] = list(moved[end["far"]]) + list(end["at"][2:])
             column = (doc["ends"].get(end["far"]) or {}).get("up") or {}
-            if column.get("support") and end.get("support"):
-                end["support"] = dict(column["support"], column=True)
+            if column.get("support"):
+                lay_support(end, dict(column["support"], column=True))
             end[SEATED_BY] = "shell"

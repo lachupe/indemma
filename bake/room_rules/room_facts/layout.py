@@ -34,6 +34,7 @@ class Layout:
         self.paths_drawn = paths_drawn
         self.has_elevation = has_elevation
         self.spaces = spaces or {}
+        self.framed_sides = {}
         self._spaces = None
         self._frames = None
 
@@ -115,8 +116,14 @@ class Layout:
     def realised(self, rid):
         return bool(self.of(rid).get("realised", False))
 
+    def never_raised(self, rid):
+        return self.frame_of(rid) == WORLD and self.storey_of(rid) == 0 and not self.realised(rid)
+
     def floor(self, rid):
         return float(self.of(rid).get("floor", 0.0))
+
+    def framed(self, rid, side):
+        return bool(self.framed_sides.get(rid, 0) >> side & 1)
 
     def side_door(self, rid, side):
         found = self.of(rid).get("side_door")

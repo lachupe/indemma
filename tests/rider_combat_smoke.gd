@@ -365,6 +365,7 @@ func pair_checks() -> void:
 	# The fight over, the mount goes back and the rider looks ahead again.
 	link.receive('Room.Chars.Update {"id":2,"fighting":null}')
 	link.receive('Room.Chars.Update {"id":3,"fighting":null}')
+	after_the_hold(occupants)
 	await settled()
 	await create_timer(EntityView.AIM_HOLD + 0.6).timeout
 	check(absf(rider.saddle.lock.aim) < 0.02, "the fight over, the rider looks ahead again: %.2f" % rider.saddle.lock.aim)
@@ -435,7 +436,7 @@ func player_checks() -> void:
 	print("player riding: attacker %.2f from the saddle, bearing %.2f, off the flank %.2f" % [apart, side,
 		off_flank(horse, orc.global_position)])
 	check(in_view(orc.global_position), "the attacker of the player in the saddle stands in view")
-	check(absf(apart - RoomOccupants.SADDLE_ROW) < 0.25, "at the saddle's reach: %.2f" % apart)
+	check(absf(apart - RoomOccupantsFight.SADDLE_ROW) < 0.25, "at the saddle's reach: %.2f" % apart)
 	check(off_flank(horse, orc.global_position) > FLANK, "not inside the player's mount: %.2f" % off_flank(horse, orc.global_position))
 	check(absf(side + EntityView.MOUNT_BEARING) < 0.45, "the player's mount turns its weapon side to the fight: %.2f" % side)
 	check(absf(bearing(orc, orc.global_position, actor.global_position)) < 0.2, "and the attacker faces the player in the saddle")

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "broken-hilltop-14165364",
  "space": "space:broken-hilltop",
- "bundle_hash": "61f31f57ba5f",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A flat, grassy hilltop with cliffs falling away on its sides, held by a band of brigands. From the north a faint path leads onto the hilltop and south into a trampled camp of crossing paths, with a tall oak and a large canvas tent to the east, a crude patched tent and a rotting log hut to the west, and at the southern end a field of jumbled rocks above a near-vertical cliff, where a hidden rock slab opens down into a storage cavern.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "This hilltop is almost entirely flat"
+   "quote": "This hilltop is almost entirely flat",
+   "text_hash": "41c8f73e3796"
   },
   {
    "key": "mume:837465",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "This portion of the hilltop is largely flat"
+   "quote": "This portion of the hilltop is largely flat",
+   "text_hash": "c3cc00a22e0c"
   },
   {
    "key": "mume:10999198",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "this mostly flat area"
+   "quote": "this mostly flat area",
+   "text_hash": "6a0c73d108e2"
   },
   {
    "key": "mume:14792432",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "This is the southern end of the hilltop"
+   "quote": "This is the southern end of the hilltop",
+   "text_hash": "e087a9955648"
   },
   {
    "key": "mume:11568642",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the grass has\nbeen heavily trampled"
+   "quote": "the grass has\nbeen heavily trampled",
+   "text_hash": "b511f23befb9"
   },
   {
    "key": "mume:12827154",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "a thick canvas roof and\nsides"
+   "quote": "a thick canvas roof and\nsides",
+   "text_hash": "f50064ea7a6f"
   },
   {
    "key": "mume:15467805",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This one-room hut"
+   "quote": "This one-room hut",
+   "text_hash": "b6b197dd5b8a"
   },
   {
    "key": "mume:11075181",
@@ -78,7 +84,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This tent is large but crudely fashioned"
+   "quote": "This tent is large but crudely fashioned",
+   "text_hash": "236125e2c79f"
   }
  ],
  "ways": [],

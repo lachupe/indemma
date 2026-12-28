@@ -12,9 +12,11 @@ import os
 import re
 from dataclasses import dataclass, field, replace
 
+from bake.room_rules.room_facts import death_kind
 from bake.shared import vocab
+from bake.shared.cave_way_size import way_radius
 from bake.cave_shell.frame_rule import WET_TERRAINS
-from bake.cave_shell import space, tone, ways
+from bake.cave_shell import space, tight_ways, tone, trunk_hollow, ways
 from bake.side_pieces import shell_rock
 from bake.edges.edge_index import edges_by_room, edges_of_rows
 from bake.shared.mapxml import default_map, read_map
@@ -141,18 +143,18 @@ def side_index(edges_path, ways=None):
 
 
 def spot_ways(place, doc, hidden, index=None):
-    """place.way_spots: the ways of the frame's shell rooms as the way records stand them (bake/ways/way_records.py shell_spots(): the bake's rules,
-    bake/steps/bake_ways.gd, decided them; the shell cuts and seats them, never places one). No records: none."""
+    """Set way_spots, passages, windows, plain and framed from the way records."""
     if doc is None:
-        place.way_spots, place.passages, place.windows, place.plain = {}, [], [], []
+        place.way_spots, place.passages, place.windows, place.plain, place.framed = {}, [], [], [], []
         return
     from bake.ways import way_records as records
     shell = [k for k, r in place.rooms.items() if r.shell]
     place.way_spots = records.shell_spots(doc, shell, hidden)
     place.windows = records.framed_windows(doc, shell, index)
+    place.framed = records.framed_faces(doc, shell, index)
     place.plain = records.plain_windows(doc, shell, index)
     place.passages = []
-    for k, far, foot, head in records.shell_passages(doc, shell, hidden):     # FIX.795 step 3: in plan units and heights
+    for k, far, foot, head in records.shell_passages(doc, shell, hidden):
         (cx, cy), floor = place.rooms[k].centre, place.rooms[k].floor
         place.passages.append((k, far, (cx + foot[0], cy + foot[1], floor + foot[2]), (cx + head[0], cy + head[1], floor + head[2])))
 
@@ -175,16 +177,21 @@ class Room:
     shape: str = "rect"      # "rect" or "circle"
     ceiling: float = 0.0     # units over the floor; 0: by its kind (mesh.HEIGHT)
     unseen: bool = False     # the ceiling is lost in darkness
+    bore: float = 0.0
+    bowl: float = 0.0
     reach: dict = field(default_factory=dict)   # side letter -> units the hollow runs on past the room: seen, not walked
     hall: str = ""           # the vast place it is one with
     tone: str = ""           # what its text says of its rock (tone.TONES)
     stone: str = ""          # what its text makes its walls: "ice" or "" (tone.stone_of_text(); the frame's stone, tone.stone_of())
     named_growth: tuple = ()
     big: bool = False              # its words call it big (big_of()): a hall in a hold for big folk
+    tight: bool = False
+    small: bool = False
     folk: str = ""                 # who it was dug for, by the area's or its own name (folk_of(), folk_size()): "troll" or ""
     ground: tuple = ("", "")       # (walls, floor) its words dig through earth or mud (tone.ground_of_text(), FEAT.453 B)
     rock: str = ""
     wear: str = ""
+    trunk: tuple = ()
     tree: tuple = ("", "")         # (walls, floor) of a tree's hollow: wood inside a trunk, web walls on bark boughs (tone.trees_of_frame(), step 7)
     overlays: dict = field(default_factory=dict)   # {overlay: 0..1} its words lay over its rock (tone.overlays_of_text(), FEAT.453)
     tint: tuple = (1.0, 1.0, 1.0)  # its surface's colour over the frame's rock, in linear light (tone.tint_of(); set by step.py)
@@ -193,6 +200,7 @@ class Room:
     scale: float = 1.0           # its frame row's scale (MapLayout.scale_of()): what its contents, its ways' shapes, are drawn at
     crossings: dict = field(default_factory=dict)
     framed: set = field(default_factory=set)
+    desc: str = ""
 
     @property
     def centre(self):
@@ -234,6 +242,11 @@ class Room:
         return replace(size, plan=size.plan * HALL_PLAN) if self.big and self.folk else size
 
     @property
+    def way(self):
+        """The radius of its ways (cave_way_size.way_radius(), for who lives there): of its own hollow too where it is a tight passage."""
+        return way_radius(self.tight) * self.size.way
+
+    @property
     def wet(self):
         return self.terrain in WET_TERRAINS
 
@@ -265,7 +278,11 @@ class Place:
     outside: dict = field(default_factory=dict)
     windows: list = field(default_factory=list)
     plain: list = field(default_factory=list)
+    framed: list = field(default_factory=list)
+    supports: dict = field(default_factory=dict)
     floor_models: list = field(default_factory=list)
+    domes: list = field(default_factory=list)
+    drawn: set = field(default_factory=set)
 
     def open_over(self, storey):
         """The rectangles (x0, y0, x1, y1, in units) where a void on `storey` or above it opens the column down through `storey`: down to the
@@ -316,6 +333,36 @@ def end_of(place, k, other, step):
     if side is None or step_to(r, side) != (int(step[0]), int(step[1])):
         return OUT_END
     return ROOM_END if o.covered else OPEN_END
+
+
+def natural_mouth(place, k, other, step):
+    """Whether the way out of shell room `k` across its side `step` to `other` ends in a natural mouth (mouths.opened()): it opens onto land
+    under the open sky (OPEN_END) from a room that is neither a tree nor a trunk, wood or earth underfoot, and does not stand under the open sky
+    itself, and no edge drawn on the world grid carries it."""
+    from bake.inputs import sky
+    r = place.rooms[k]
+    return (r.shell and end_of(place, k, other, step) == OPEN_END and r.form != "tree" and not r.trunk and (r.sky or sky.terrain_sky(r.terrain)) != sky.OPEN
+            and (k, (int(step[0]), int(step[1]))) not in place.drawn)
+
+
+def supports_of(place):
+    """{row key: (face, room)} the face that carries the support of each framed row whose rock band the shell closes and nobody else frames."""
+    out = {}
+    for key, row, name, face in sorted(place.framed, key=lambda item: (item[0], item[2])):
+        if key in out or face.get("falls"):
+            continue
+        if str(row.get("drawer", "")) not in ("", "way_object"):
+            continue
+        if str((row.get("frame") or {}).get("kind") or "none") in ("posts", "gate_tower", "gate_towers"):
+            continue
+        room, direction = str(face.get("room", "")), str(face.get("dir", ""))
+        if room not in place.rooms or direction not in STEP:
+            continue
+        other = place.rooms.get(str(face.get("far", "")))
+        if other is not None and end_of(place, room, other.id, STEP[direction]) == ROOM_END:
+            continue
+        out[key] = (name, room)
+    return out
 
 
 def across(place, k, other, step):
@@ -466,7 +513,7 @@ def set_crossings(rooms, doc, index=None):
     on the side it crosses, the same for the rooms either side of it, for every way that touches a shell room. A way out of the frame or to a room not beside it crosses at its own
     face's window. A way between two rooms that share a side crosses on the shared stretch: at the built room's window where one of them is
     built (its kit wall is cut there), else at the face's window nearer the stretch's middle (two faces of one row may stand apart: each
-    is set at a cell of its own room). Always CROSS_IN off the ends of the stretch. `framed`: the steps of each room whose way stands a
+    is set on its own room's side). Always CROSS_IN off the ends of the stretch. `framed`: the steps of each room whose way stands a
     frame or a leaf in its window."""
     from bake.ways import way_records as records
     for _key, faces, framed in records.side_rows(doc, rooms, index):
@@ -539,9 +586,11 @@ def sources(edges_path, map_path):
 
 def owners(table: dict, names: dict, pilot: dict) -> dict:
     """{room id: (frame, Room)} of the first frame that owns each room (frame_rooms())."""
+    from bake.cave_shell import masonry
     owned = {}
+    forms, chambers = masonry.forms(table), masonry.chambers(table)
     for frame, body in table["frames"].items():
-        for k, room in frame_rooms(table, body["rooms"], names, pilot).items():
+        for k, room in frame_rooms(table, body["rooms"], names, pilot, forms, chambers).items():
             owned.setdefault(k, (frame, room))
     return owned
 
@@ -589,8 +638,8 @@ def frame_rooms(table, rows, names, pilot, forms=None, chambers=None, mine=None)
     caller has them (edges_of_rows())."""
     if forms is None or chambers is None:
         from bake.cave_shell import masonry
-        forms = forms or masonry.forms()
-        chambers = chambers or masonry.chambers()
+        forms = forms or masonry.forms(table)
+        chambers = chambers or masonry.chambers(table)
     finish = {k: f for f in FINISHES for k in pilot.get("finish", {}).get(f, [])}
     shapes = pilot.get("shape", {})
     if mine is None:      # the table's edges of these rows, in the table's order (edges_of_rows() with the caller's index, else ours)
@@ -642,7 +691,8 @@ def room_across(rooms, room, side, at):
 def surround_gives_way(rows, shell, storey):
     """`at` (cells, the row's own frame) -> whether the runtime surround draws no rock there on `storey`. The surround's mesh draws no face
     with a corner on the shell plane's rock of its storey (SurroundMesh, SurroundField.shell_at(); the plane is shell_rock.shell_rock() over
-    the storey's rooms: points nearer a room the shell draws than any other room of that storey, frame_land.shell_plane()), its faces
+    the storey's rooms: points nearer a room the shell draws than any other room of that storey, on a surface storey or beside such a room only as far as the shell
+    draws, frame_land.shell_plane()), its faces
     SURROUND_FACE cells across: so it gives way where a corner of the face round `at` is the shell's, and only the shell's own mesh can close
     it there. `shell`: the rooms the shell draws; a room of another storey neither owns nor keeps the rock here."""
     import numpy as np
@@ -656,7 +706,7 @@ def surround_gives_way(rows, shell, storey):
             return False
         px = np.array([at[0] - h, at[0] + h]) + 0.5     # the lattice's half-cell offset (lattice_rect())
         py = np.array([at[1] - h, at[1] + h]) + 0.5
-        return bool(shell_rock.shell_rock(rects, mine, order, px, py).any())
+        return bool(shell_rock.shell_rock(rows, rects, mine, order, px, py).any())
     return gives_way
 
 
@@ -727,7 +777,9 @@ def place_voids(frame, rooms, names, shown=None):
     a fall stays closed rock (752's pit, FIX.639's check)."""
     if not (frame in open_shafts() if shown is None else shown):
         return []
-    return [r for k, r in rooms.items() if not r.shell and "DEATHTRAP" in str((names.get(k) or {}).get("loadflags", ""))]
+    said = {k: names.get(k) or {} for k in rooms}
+    return [r for k, r in rooms.items() if not r.shell
+            and death_kind.undrawn("DEATHTRAP" in str(said[k].get("loadflags", "")), said[k].get("name", ""), said[k].get("desc", ""))]
 
 
 def floor_rows(names):
@@ -771,7 +823,7 @@ def run_sources(edges_path, map_path, pilot_path, ways):
     table, names = sources(edges_path, map_path)
     with open(pilot_path) as handle:
         pilot = json.load(handle)
-    return {"table": table, "names": names, "pilot": pilot, "art": wall_art(), "forms": masonry.forms(), "chambers": masonry.chambers(),
+    return {"table": table, "names": names, "pilot": pilot, "art": wall_art(), "forms": masonry.forms(table), "chambers": masonry.chambers(table), "tight": tight_ways.tight_rooms(map_path),
             "shafts": open_shafts(), "ceilings": space.read_ceilings(), "envelopes": space.read_envelopes(),
             "floor_rows": floor_rows(names), "records": way_records(edges_path, ways), "index": side_index(edges_path, ways),
             "files": {name: call_cache.file_sha(os.path.join(ROOT, name)) for name in LOAD_FILES}}
@@ -792,6 +844,8 @@ def frame_inputs(frame: str, edges_path, map_path=None, pilot_path="data/cave_sh
            "doors": Strict("doors", table.get("doors") or {}, ["%s:%s" % (k, d) for k in keys for d in STEP]),
            "names": Strict("names", names, keys), "art": Strict("wall art", run["art"], keys),
            "forms": Strict("forms", {k: run["forms"](k) for k in keys}, keys), "chambers": Strict("chambers", {k: run["chambers"](k) for k in keys}, keys),
+           "trunks": table["frames"][frame].get("trunks") or {},
+           "tight": {k: run["tight"][k] for k in keys if k in run["tight"]},
            "shown": frame in run["shafts"], "ceilings": Strict("ceilings", run["ceilings"], servers),
            "envelopes": Strict("envelopes", run["envelopes"], servers),
            "floor_rows": [row for row in run["floor_rows"] if floor_room(row) in rows], "records": None, "index": None,
@@ -816,6 +870,7 @@ def load_from(inputs) -> Place:
     art = inputs["art"]
     for k, room in rooms.items():
         room.tone = pilot.get("tone", {}).get(k, tone.of_text(names[k].get("desc", "") if k in names else ""))
+        room.desc = names[k].get("desc", "") if k in names else ""
         room.named_growth = growth_of_text(names.get(k, {}).get("desc", ""))
         room.stone = tone.stone_of_text(names[k].get("desc", "") if k in names else "")
         room.overlays = tone.overlays_of_text(names[k].get("desc", "") if k in names else "", names[k].get("name", "") if k in names else "")
@@ -825,9 +880,15 @@ def load_from(inputs) -> Place:
         room.rock = tone.rock_of_text(names[k].get("name", "") if k in names else "", names[k].get("desc", "") if k in names else "")
         room.wear = tone.wear_of_text(names[k].get("name", "") if k in names else "", names[k].get("desc", "") if k in names else "")
         room.art_sides = art.get(k, ())
+        room.tight, room.small = k in inputs["tight"], inputs["tight"].get(k, False)
     trees = tone.trees_of_frame({k: (names[k].get("name", ""), names[k].get("desc", "")) for k, r in rooms.items() if r.shell and k in names})
     for k, tree in trees.items():
         rooms[k].tree = tree
+    for k, said in inputs["trunks"].items():
+        if rooms[k].shell:
+            rooms[k].trunk = (said["lying"], tuple(said["axis"]))
+            if not rooms[k].ground[0]:
+                rooms[k].tree = ("wood", "wood")
     for k, rock in tone.rocks_of_frame(rooms, mine).items():
         rooms[k].rock = rock
     place = Place(frame, rooms, top=float(pilot.get("top", 2.6)))
@@ -871,6 +932,10 @@ def load_from(inputs) -> Place:
             if k in rooms and rooms[k].shell and d in STEP:
                 other = b if s == "a" else a
                 place.stubs.append((k, STEP[d], way, other))
+                if e.get("kind") == "drawn":
+                    place.drawn.add((k, STEP[d]))
+    trunk_hollow.dig(place)
+    place.domes = space.domes_of(rooms, place.links, pilot.get("domes", {}))
     spot_ways(place, records, hidden, index)
     joined.update(frozenset((k, far)) for k, far, _foot, _head in place.passages)
     place.floor_models = floor_models(rooms, names, inputs["floor_rows"])
@@ -882,4 +947,5 @@ def load_from(inputs) -> Place:
                 if side:
                     place.ribs.append((a.id, b.id, side))
     stand_outside(place, rows, mine)
+    place.supports = supports_of(place)
     return place

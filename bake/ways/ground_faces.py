@@ -2,8 +2,9 @@
 gentle gaps of a few samples bridged, rising at least a face's least."""
 from __future__ import annotations
 
+from bake.shared.common import CLIMB_RISE_LEAST
+
 FACE_GRADE = 1.6
-CLIMB_RISE_LEAST = 1.2
 FLAT = 0.3
 SAMPLE = 0.5
 FACE_GAP = 3

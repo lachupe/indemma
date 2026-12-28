@@ -82,6 +82,19 @@ func blocked(meshes: Array[PackedVector3Array], from: Vector3, to: Vector3) -> b
 				return true
 	return false
 
+func rock_over(frame: StringName, storey: int, over: Rect2) -> int:
+	var state: Dictionary = InstanceSurround.gather_begin(app.catalogue, app.overlay, app.window, frame, storey, "shaft check")
+	InstanceSurround.gather_some(state, -1)
+	var known: Dictionary = InstanceSurround.gather_end(state)
+	var made: Dictionary = SurroundMesh.make(known["holes"], known["look"], int(known["seed"]))
+	var inside: Rect2 = SurroundMesh.window_rect(over, state["origin"]).grow(-1.0)
+	var points: int = 0
+	for arrays: Array in [made["rock_arrays"], made["ground_arrays"]]:
+		if not arrays.is_empty():
+			for vertex: Vector3 in arrays[Mesh.ARRAY_VERTEX]:
+				points += 1 if inside.has_point(Vector2(vertex.x, vertex.z)) else 0
+	return points
+
 func run() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
@@ -128,6 +141,7 @@ func run() -> void:
 	check(window.views.has("60842") and window.views.has("60220") and window.views.has("60221"), "From the first turn the turns below and the floor are drawn")
 	for i: int in range(4):
 		app.lighting.advance(30.0)
+	check(app.lighting.closed_behind == MapRoomView.closed_behind, "The light asks the rooms what closes a way")
 	check(app.lighting.over_void and app.lighting.environment.background_color.v < 0.08,
 		"The backdrop is the void's, near black: %s" % app.lighting.environment.background_color)
 	check(app.lighting.environment.fog_height_density > 0.0
@@ -161,7 +175,22 @@ func run() -> void:
 	var from_west := Vector3(place("60220").x, west_band, place("60220").z)
 	check(blocked(meshes, from_west, from_west + Vector3(-14.0, 0.0, 0.0)), "and the west side under the second turn at %.1f" % west_band)
 
-	# From the floor, through the eyes.
+	var lid: int = 0
+	for id: String in ["60835", "60836", "60840"]:
+		lid += rock_over(frame, layout.storey_of("60816"), layout.rect_of(id))
+	check(lid == 0, "The rock round the first turn's storey leaves the shaft's falls open: %d points over them" % lid)
+
+	await go("60190")
+	var below_rim: Array[PackedVector3Array] = triangles()
+	var ice: float = place("60220").y
+	var ends: Dictionary[Vector2i, Vector2] = StoreyRead.shaft_ends(layout, frame)
+	check(ends.size() == 3, "Three cells of the shaft have no room under them: %s" % ends)
+	for cell: Vector2i in ends:
+		var over: Vector3 = ChimneyShaft.in_window(Vector2(cell), 0.0, window.origin)
+		check(not blocked(below_rim, Vector3(over.x, place("60842").y - 1.0, over.z), Vector3(over.x, ice + 1.0, over.z)),
+			"From the rim the shaft is open over %s" % cell)
+		check(blocked(below_rim, Vector3(over.x, ice + 1.0, over.z), Vector3(over.x, ice - 1.0, over.z)), "and ends on the ice at %.1f" % ice)
+
 	await go("60221")
 	app.camera_controller.set_first_person(true)
 	await settle_scene()

@@ -1,5 +1,8 @@
 """A room's look: the layers' patches of its terrain, region and room merged, and the decided half of the resolve (RoomLook.resolve():
-masonry by MasonryRule and ComplexRule, the street floor by MaterialRule, the builders' culture, the wall kit by WallKitRule)."""
+masonry by MasonryRule and ComplexRule, the street floor by MaterialRule, the builders' culture, the wall kit by WallKitRule).
+
+A house's inside whose own words say nothing of its walls takes them from its read row (the room field `house_words`: the outside room
+that says it and the quote), outside_walls(); its roof the same way, kit_house.roof_state()."""
 from __future__ import annotations
 
 import copy
@@ -13,8 +16,10 @@ FAMILY_OF_WALLS = {"dressed_stone": "worked", "rough_stone": "worked", "hewn_roc
                    "brick": "worked"}
 UNCUT_SAID_WALLS = {"earth": "natural", "living_rock": "natural", "rough_stone": "worked"}
 OWN_WORDS = ("stated", "desc")
+DENIES_WALLS = {"timber": ("stone", "earth"), "dressed_stone": ("wood", "earth"), "brick": ("wood", "earth")}
 CULTURE_MASONRY = {"dwarven": "worked", "numenorean": "worked", "elven": "worked", "orcish": "natural", "trollish": "natural"}
 TIMBER, ROUGH, EARTH, CANVAS, LEATHER = "timber", "rough", "earth", "canvas", "leather"
+LOGS = "logs"
 LOOK_OF_WALLS = {"timber": TIMBER, "living_wood": TIMBER, "rough_stone": ROUGH, "earth": EARTH}
 TONE_TINTS = {"pale": (1.12, 1.10, 1.06), "dark": (0.98, 1.0, 1.05), "grey": (0.98, 1.0, 1.03), "green": (0.95, 1.04, 0.97),
               "red": (1.10, 0.99, 0.94), "warm": (1.06, 1.01, 0.94)}
@@ -53,19 +58,45 @@ WATER_AND_UNDER = tuple(vocab.terrain("water_and_under"))
 ENCLOSED = tuple(vocab.terrain("enclosed"))
 
 
+def night_lamp_shown(w, rid, patch, look_sky):
+    """Refuses a night light in a roofed room: such a room has a lamp of its own, which burns by day too (src/runtime/rooms/room_lamps.gd)."""
+    if look_sky == sky_mod.ROOFED and bool((patch.get("lamp") or {}).get("night", False)):
+        raise ValueError("room %s (%s): its lamp says `night`, but it stands under a roof, where the room's own lamp burns by day too" % (rid, w.catalogue.name(rid)))
+
+
 def cave(terrain):
     return terrain in ("TUNNEL", "CAVERN")
 
 
-def hollow(terrain, sky, up_a_tree):
-    return cave(terrain) and (up_a_tree or sky != "roofed")
+def said_a_building(patch):
+    return bool(patch.get("building", False))
+
+
+def hollow(terrain, sky, up_a_tree, building):
+    return cave(terrain) and not building and (up_a_tree or sky != "roofed")
+
+
+def said_built_water(catalogue, overlay, rid):
+    entry = overlay.data["rooms"].get(rid)
+    if isinstance(entry, dict) and str(entry.get("masonry", "")) == "worked":
+        return True
+    return bool(words.rx("cave_rule.BUILT_WATER").search(catalogue.name(rid) + ". " + catalogue.field(rid, "description", "").replace("\n", " ")))
+
+
+def water_hollow(catalogue, overlay, sky, rid):
+    terrain = catalogue.field(rid, "terrain", "FIELD")
+    if terrain not in WATER_AND_UNDER:
+        return False
+    return sky.look_sky(rid) == sky_mod.UNDERGROUND and not said_built_water(catalogue, overlay, rid)
 
 
 def hollow_room(w, rid):
     terrain = w.catalogue.field(rid, "terrain", "FIELD")
+    if terrain in WATER_AND_UNDER:
+        return water_hollow(w.catalogue, w.overlay, w.sky, rid)
     if not cave(terrain) or cellar_house(w.catalogue, w.overlay, w.sky, rid):
         return False
-    return hollow(terrain, w.sky.look_sky(rid), w.up_a_tree(rid))
+    return hollow(terrain, w.sky.look_sky(rid), w.up_a_tree(rid), said_a_building(w.resolve(rid)))
 
 
 def said_a_cave(catalogue, overlay, rid):
@@ -106,8 +137,13 @@ def cellar_house(catalogue, overlay, sky, rid):
     return above
 
 
-def default_family(terrain, sky="", up_a_tree=False):
-    return "natural" if hollow(terrain, sky, up_a_tree) else "worked"
+def default_family(terrain, sky, up_a_tree, building):
+    return "natural" if hollow(terrain, sky, up_a_tree, building) else "worked"
+
+
+def family_of(patch, terrain, up_a_tree):
+    sky = str(patch.get("look_sky", patch.get("sky", "")))
+    return str(patch.get("masonry", default_family(terrain, sky, up_a_tree, said_a_building(patch))))
 
 
 def kit_base(kit):
@@ -122,10 +158,18 @@ INDOOR_LOOKS = {"hobbit": "timber", "silvan": "timber", "trollish": "rough"}
 INDOOR_KIT = "mannish"
 
 
-def built_of(culture, roofed, stated=""):
+ORC_LOOK = "timber"
+ORC_ROCK_KIT = "orcish_hewn"
+
+
+def built_of(culture, roofed, stated="", under=False, stone=False):
     if stated == "dungeon":
         return ["", ""]
-    if culture in INDOOR_LOOKS:
+    if culture == "orcish" and not stone:
+        if under:
+            return [under_roof(ORC_ROCK_KIT) if roofed else ORC_ROCK_KIT, ""]
+        return ["", ORC_LOOK]
+    if culture in INDOOR_LOOKS and not (stone and INDOOR_LOOKS[culture] == TIMBER):
         return ["", INDOOR_LOOKS[culture]]
     return [under_roof(INDOOR_KIT) if roofed else INDOOR_KIT, ""]
 
@@ -171,21 +215,50 @@ def named_walls(materials, name, terrain):
     return dict(said, walls=walls, how=how)
 
 
+def outside_walls(materials, row, description):
+    walls = str(row.get("walls", "")) if isinstance(row, dict) else ""
+    if not walls:
+        return materials
+    said = materials if isinstance(materials, dict) else {}
+    how = said.get("how") if isinstance(said.get("how"), dict) else {}
+    own = bool(said.get("walls")) and str(how.get("walls", "")) in OWN_WORDS + ("name",)
+    if own or any(words.walls_said(material, description) for material in DENIES_WALLS[walls]):
+        return materials
+    evidence = 'walls %s (stated) "%s"; %s' % (walls, row["walls_quote"], said.get("evidence", ""))
+    kept = {part: value for part, value in said.items() if part != "tone"}
+    return dict(kept, walls=walls, how=dict(how, walls="stated"), evidence=evidence)
+
+
+def log_built(materials, people):
+    said = materials if isinstance(materials, dict) else {}
+    if people != "beorning" or str(said.get("walls", "")):
+        return materials
+    how = dict(said.get("how")) if isinstance(said.get("how"), dict) else {}
+    how["walls"] = "people"
+    evidence = "; ".join(part for part in (str(said.get("evidence", "")), "walls timber: logs, as the Beornings build") if part)
+    return dict(said, walls="timber", how=how, evidence=evidence)
+
+
 def wall_look(materials):
     if not isinstance(materials, dict):
         return ""
     if str(materials.get("walls", "")) == "hide":
         return tent_look(str(materials.get("evidence", "")))
-    return LOOK_OF_WALLS.get(str(materials.get("walls", "")), "")
+    walls = str(materials.get("walls", ""))
+    if walls == "timber" and words.rx("material_rule.LOG_WORDS").search(walls_part(str(materials.get("evidence", "")), walls)):
+        return LOGS
+    return LOOK_OF_WALLS.get(walls, "")
+
+
+def walls_part(evidence, walls):
+    said = evidence.lower()
+    head = "walls " + walls
+    at = said.find(head)
+    return said[at + len(head):].split(";")[0] if at >= 0 else ""
 
 
 def tent_look(evidence):
-    said = evidence.lower()
-    at = said.find("walls hide")
-    if at >= 0:
-        said = said[at + len("walls hide"):]
-    if ";" in said:
-        said = said[:said.find(";")]
+    said = walls_part(evidence, "hide") or evidence.lower().split(";")[0]
     if "padded" in said or "upholster" in said:
         return ""
     for word in ("canvas", "cloth", "linen", "sailcloth"):
@@ -470,6 +543,8 @@ def resolve(catalogue, overlay, people, floors, sky, rid):
                              in_rock(terrain, bool(complex_) or region_states, name))
     if house and found.get("wears") != COMPLEX:
         masonry = {"masonry": "worked", "hewn": False, "cut_kit": "", "stated": "worked"}
+    if not stated and water_hollow(catalogue, overlay, sky, rid):
+        masonry = {"masonry": "natural", "hewn": False, "cut_kit": "", "stated": "natural"}
     if not masonry["masonry"]:
         result.pop("masonry", None)
     else:
@@ -489,11 +564,11 @@ def resolve(catalogue, overlay, people, floors, sky, rid):
     else:
         result["culture"] = builders
     said = named_walls(result.get("materials"), name, terrain)
+    said = outside_walls(said, room_patch.get("house_words") if isinstance(room_patch, dict) else None, description)
     if said is not result.get("materials"):
         result["materials"] = said
     kit = kit_for(str(result.get("culture", "")), str(said.get("state", "")) if isinstance(said, dict) else "",
-                  str(result.get("masonry", default_family(terrain, str(result.get("look_sky", result.get("sky", ""))),
-                                                           cave(terrain) and trees.up_a_tree(catalogue, overlay, rid)))),
+                  family_of(result, terrain, trees.up_a_tree(catalogue, overlay, rid)),
                   roofed(terrain, result), wall_look(said),
                   str(said.get("walls", "")) if isinstance(said, dict) else "")
     if cut_kit:
@@ -501,6 +576,11 @@ def resolve(catalogue, overlay, people, floors, sky, rid):
     kit = rural_kit(kit, name, terrain)
     if not kit and result.get("hewn", False):
         kit = hewn_kit(str(result.get("culture", "")))
+    if kit and not hand_kit(room_patch):
+        logs = log_built(said, own_or_house(people.of, catalogue, overlay, sky, rid))
+        if logs is not said and wall_look(logs):
+            result["materials"] = logs
+            kit = ""
     kit = hand_kit(room_patch) or kit
     if kit:
         result["wall_kit"] = kit

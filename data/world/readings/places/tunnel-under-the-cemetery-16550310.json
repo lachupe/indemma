@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "tunnel-under-the-cemetery-16550310",
  "space": "space:tunnel-under-the-cemetery",
- "bundle_hash": "6caffba9e23d",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A sealed old tomb under the Old Cemetery of Eregion, entered through a door down from the weed-grown graves. Its floor slopes south into a wet marble corridor with human bones, which drops on into a flooded marble tunnel running south under the cemetery to a dead end of piled bones haunted by a spirit and a shade.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "In an Old Tomb"
+   "quote": "In an Old Tomb",
+   "text_hash": "d1629c9d3f8f"
   },
   {
    "key": "mume:709750",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "the marble walls in this corridor"
+   "quote": "the marble walls in this corridor",
+   "text_hash": "202dfcdc9f14"
   },
   {
    "key": "mume:16550310",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "Tunnel under the Cemetery"
+   "quote": "Tunnel under the Cemetery",
+   "text_hash": "92bd677e0b75"
   },
   {
    "key": "mume:11979929",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "The marble tunnel ends here."
+   "quote": "The marble tunnel ends here.",
+   "text_hash": "138a728d0087"
   }
  ],
  "ways": [

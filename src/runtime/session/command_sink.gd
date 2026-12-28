@@ -72,6 +72,8 @@ func _send(given: String, echo_line: bool) -> bool:
 	if not guard():
 		return false
 	var text: String = one_line(given)
+	if not link().send_command(text):
+		return false
 	var echoing: bool = remote_echo.is_valid() and bool(remote_echo.call())
 	if echoing and echo_line and echo.is_valid():
 		var source: String = sending_rule()
@@ -81,9 +83,8 @@ func _send(given: String, echo_line: bool) -> bool:
 			tap.call(text)
 	elif on_unechoed.is_valid():
 		on_unechoed.call("")
-	var went: bool = link().send_command(text)
 	DelayMeter.note_sent()
-	return went
+	return true
 
 func entry_refusal() -> String:
 	return str(world_wait.call()) if world_wait.is_valid() else ""
@@ -102,19 +103,20 @@ func send_typed_login(text: String) -> bool:
 	return _send_login(text, true)
 
 func _send_login(text: String, secret: bool) -> bool:
-	if not guard():
+	if text != one_line(text) or not guard():
+		return false
+	if on_private.is_valid():
+		on_private.call(text, secret)
+	if not link().send_command(text):
 		return false
 	if not secret and echo.is_valid():
 		echo.call("> " + text)
 	if on_unechoed.is_valid():
 		on_unechoed.call("" if secret else text)
-	if on_private.is_valid():
-		on_private.call(text, secret)
-	var went: bool = link().send_command(text)
 	DelayMeter.note_sent()
-	if went and player_sent.is_valid():
+	if player_sent.is_valid():
 		player_sent.call("")
-	return went
+	return true
 
 func send_auto(text: String, source: String, said: String = "", echo_line: bool = false) -> bool:
 	return send_auto_by(said if not said.is_empty() else text, source, func() -> bool: return _send(text, echo_line))
@@ -122,9 +124,10 @@ func send_auto(text: String, source: String, said: String = "", echo_line: bool 
 func send_auto_by(said: String, source: String, sender: Callable) -> bool:
 	if not auto_refusal().is_empty():
 		return false
+	var outer: bool = _sending_auto
 	_sending_auto = true
 	var went: bool = bool(sender.call())
-	_sending_auto = false
+	_sending_auto = outer
 	if went:
 		note_auto(said, source)
 	return went
@@ -137,9 +140,8 @@ func note_auto(said: String, source: String) -> bool:
 
 func send_package(package: String, payload: Variant = null) -> bool:
 	var current: MumeLink = link()
-	if current == null or not current.is_open():
+	if current == null or not current.is_open() or not current.send_package(package, payload):
 		return false
-	current.send_package(package, payload)
 	DelayMeter.note_sent()
 	return true
 

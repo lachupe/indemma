@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "inside-the-watchtower-3893421",
  "space": "space:inside-the-watchtower",
- "bundle_hash": "6f21e8bb5221",
  "reader": "claude-opus-5-5, a cloud session, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A small Isengard guard post at the mouth of Nan Curunir: a crude brick ground floor entered by a wooden door from the trail to the south, with a later timber meeting room to the east and a boarded storage closet behind a door north of that. Stairs lead up from the brick room into the wooden tower above, whose top floor looks out through arrow slits over the valley's mouth.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This brick building is of fairly crude design"
+   "quote": "This brick building is of fairly crude design",
+   "text_hash": "b219b21e9b51"
   },
   {
    "key": "mume:9761161",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "the wood is significantly younger"
+   "quote": "the wood is significantly younger",
+   "text_hash": "64c72c1c1731"
   },
   {
    "key": "mume:12564833",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "The small tower watches over the entrance"
+   "quote": "The small tower watches over the entrance",
+   "text_hash": "21110b60cbcb"
   },
   {
    "key": "mume:9949632",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The wooden boards underfoot are neat"
+   "quote": "The wooden boards underfoot are neat",
+   "text_hash": "47787056fdbe"
   }
  ],
  "ways": [

@@ -15,6 +15,9 @@ var _saved: Array = []
 var _hover_marks: BodyMarks = null
 var _cursor_active: bool = false
 var zone: String = ""
+var picks: int = 0
+var _resting := RestingPick.new()
+var _picked_under_card: bool = false
 
 static func warm_drawn() -> Array[Dictionary]:
 	return [{"material": rim(), "on": [ShaderWarmup.ON_FIGURES, ShaderWarmup.ON_KITS]}]
@@ -66,7 +69,9 @@ func update(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, gro
 	if ports.ui.pickers_open() or ports.ui.profile_open():
 		clear()
 		return
-	if DialogStack.top(viewport.get_tree()) != null or CommandRunner.over_gui(viewport):
+	if DialogStack.top(viewport.get_tree()) == null and light_row(ports, hud):
+		return
+	if DialogStack.top(viewport.get_tree()) != null or WorldPointer.covered(viewport):
 		clear()
 		return
 	if (room_context != null and room_context.visible) or hud.menu.any_popup_open():
@@ -76,6 +81,41 @@ func update(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, gro
 	if not viewport.get_visible_rect().has_point(pos):
 		clear()
 		return
+	var room: String = ""
+	if ports.body_view != null:
+		room = ports.body_view.body_room if not ports.body_view.body_room.is_empty() else ports.body_view.current
+	var under_card: bool = _hover_card_visible(hud)
+	if under_card != _picked_under_card:
+		_resting.drop()
+	if _resting.stands(pos, viewport, room):
+		return
+	pick(ports, commands, thing_card, ground_loot, hud, viewport, pos)
+	_resting.keep()
+	_picked_under_card = under_card
+
+func light_row(ports: Contexts, hud: Hud) -> bool:
+	var id: int = hud.info.hovered_person()
+	if id < 0:
+		return false
+	var context: Dictionary = {"figure": id}
+	var marks: BodyMarks = collect_marks(ports, "mob", context)
+	if marks == null:
+		return false
+	var row_signature: String = "row:%d" % id
+	if _signature != row_signature:
+		restore_meshes()
+		_signature = row_signature
+		_hover_marks = marks
+		marks.set_hover(material)
+	material.set_shader_parameter("rim_color", color_for(ports, hud, "mob", context))
+	_resting.drop()
+	zone = ""
+	_set_hand_cursor(false)
+	pill.visible = false
+	return true
+
+func pick(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, ground_loot: GroundLoot, hud: Hud, viewport: Viewport, pos: Vector2) -> void:
+	picks += 1
 	var context: Dictionary = {"point": pos}
 	var kind: String = commands.object_at(pos, false, context)
 	if kind not in ["mob", "player", "door", "item"]:
@@ -120,6 +160,7 @@ func update(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, gro
 
 func highlight_meshes(nodes: Array[MeshInstance3D], colour: Color, text: String = "", point: Vector2 = Vector2.ZERO) -> void:
 	restore_meshes()
+	_resting.drop()
 	_signature = "custom"
 	material.set_shader_parameter("rim_color", colour)
 	apply_meshes(nodes)
@@ -131,6 +172,7 @@ func highlight_meshes(nodes: Array[MeshInstance3D], colour: Color, text: String 
 		pill.visible = false
 
 func clear() -> void:
+	_resting.drop()
 	zone = ""
 	restore_meshes()
 	_signature = ""
@@ -215,10 +257,7 @@ static func collect_meshes(ports: Contexts, thing_card: ThingCard, ground_loot: 
 			var map_win: MapWindow = ports.map.window() if ports.map != null else null
 			var room_view: MapRoomView = map_win.view_of(room) if map_win != null and not room.is_empty() else null
 			if room_view != null:
-				for leaf: MeshInstance3D in WayLid.door_leaves(room_view, dir):
-					out.append(leaf)
-				for frame_mesh: MeshInstance3D in WayObject.meshes_at(room_view, dir):
-					out.append(frame_mesh)
+				out.append_array(WayLid.door_parts(room_view, dir))
 		"item":
 			if context.has("thing") and thing_card != null and thing_card.containers != null:
 				var cview: Node = thing_card.containers
@@ -265,12 +304,14 @@ static func describe(ports: Contexts, hud: Hud, thing_card: ThingCard, kind: Str
 			return "%s (%s · %s) · 2×L toggle · R menu" % [door_word, dir, state]
 		"item":
 			var named: String = TypedRead.text(context, "item")
+			var note: String = ""
 			if context.has("loot"):
 				var row: Dictionary = TypedRead.dict(context, "loot")
 				if not TypedRead.text(row, "name").is_empty():
 					named = TypedRead.text(row, "name")
 				elif named.is_empty():
 					named = "On the ground"
+				note = ItemNotes.note_for(named)
 			elif context.has("thing") and thing_card != null and thing_card.containers != null and thing_card.containers.contents != null:
 				var idx: int = TypedRead.int_of(context, "thing", -1)
 				var raw_obj: Variant = thing_card.containers.contents.call("object_at", idx)
@@ -278,5 +319,11 @@ static func describe(ports: Contexts, hud: Hud, thing_card: ThingCard, kind: Str
 				var raw_name: String = GroundItems.shown_name(obj)
 				if not raw_name.is_empty():
 					named = raw_name
-			return "%s · L card · 2×L take · R examine" % named if not named.is_empty() else ""
+				note = ItemNotes.note_for_object(obj)
+			else:
+				note = ItemNotes.note_for(named)
+			if named.is_empty():
+				return ""
+			var head: String = "%s (%s)" % [named, note] if not note.is_empty() else named
+			return "%s · L card · 2×L take · R examine" % head
 	return ""

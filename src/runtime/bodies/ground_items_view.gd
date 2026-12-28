@@ -142,9 +142,17 @@ func bind(source: GroundItems) -> void:
 const MARKER_RADIUS: float = 0.6
 const ROW_SHADOW_REACH: float = 2.0
 const ROW_SHADOW_RADIUS: float = 1.1
+signal lying_changed
+
 func taken() -> Array[Vector3]:
+	return circles_of([pile, herbs])
+
+func lying() -> Array[Vector3]:
+	return circles_of([pile, herbs].filter(func(marker: Node3D) -> bool: return marker.visible))
+
+func circles_of(markers: Array) -> Array[Vector3]:
 	var circles: Array[Vector3] = []
-	for node: Node3D in [pile, herbs]:
+	for node: Node3D in markers:
 		var at: Vector3 = node.global_position if node.is_inside_tree() else node.position
 		circles.append(Vector3(at.x, at.z, MARKER_RADIUS * _room_scale))
 		var before: Vector3 = at - _look * ROW_SHADOW_REACH * _room_scale
@@ -265,20 +273,29 @@ func keep_off(player: Vector3, look: Vector3) -> void:
 
 func show_items(new_items: PackedStringArray) -> void:
 	items = new_items
+	var shown: Array[bool] = [pile.visible, herbs.visible]
 	rows = _source.loot_rows(rows_maker()) if _source != null else rows_maker().from_names(new_items)
 	for child: Node in pile.get_children() + herbs.get_children() + heap_icons.get_children() + herb_icons.get_children():
 		child.queue_free()
 	var lying: PackedStringArray = []
 	var growing: PackedStringArray = []
+	var heaped: PackedStringArray = []
 	for row: Dictionary in rows:
 		for copy: int in range(clampi(TypedRead.int_of(row, "count", 1), 1, MAX_SHAPES)):
-			(growing if TypedRead.flag(row, "herb") else lying).append(str(row["name"]))
+			if TypedRead.flag(row, "herb"):
+				growing.append(str(row["name"]))
+				continue
+			lying.append(str(row["name"]))
+			if not TypedRead.flag(row, "own_model"):
+				heaped.append(str(row["name"]))
 	# Nothing known to be a herb or a row (a name the rows dropped): the old pile of what the source named.
 	if rows.is_empty():
 		lying = items
-	for marker: Array in [[pile, lying, "On the ground"], [herbs, growing, "Herbs here"]]:
+		heaped = items
+	for marker: Array in [[pile, lying, "On the ground", heaped], [herbs, growing, "Herbs here", growing]]:
 		var node: Node3D = marker[0]
 		var named: PackedStringArray = marker[1]
+		var shapes: PackedStringArray = marker[3]
 		node.visible = not named.is_empty()
 		if named.is_empty():
 			# The tooltip picks by the extent and reads the words, hidden or not; left behind, they
@@ -287,13 +304,15 @@ func show_items(new_items: PackedStringArray) -> void:
 			node.remove_meta("tooltip")
 			continue
 		if node == pile:
-			build(named)
+			build(shapes)
 		else:
-			build_herbs(named)
+			build_herbs(shapes)
 		node.set_meta("tooltip", describe(named, str(marker[2])))
 	place_icons(heap_icons, LootRows.shown(rows, false, MAX_ICONS))
 	place_icons(herb_icons, LootRows.shown(rows, true, MAX_ICONS))
 	LabelKinds.words_changed()
+	if shown != ([pile.visible, herbs.visible] as Array[bool]):
+		lying_changed.emit()
 
 ## The rows' maker: GroundLoot hands it in with bind().
 func rows_maker() -> LootRows:
@@ -394,31 +413,40 @@ func place_icons(row_node: Node3D, picked: Array[Dictionary]) -> void:
 		icon.name = "Icon%d" % place
 		icon.position = Vector3(centres[place], 0.0, 0.0)
 		icon.set_meta("loot_row", row)
-		var sprite := Sprite3D.new()
-		sprite.texture = rows_maker().picture(row)
-		sprite.shaded = false
-		sprite.double_sided = true
-		sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-		sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		if sprite.texture != null:
-			sprite.pixel_size = 1.0 / float(maxi(sprite.texture.get_height(), 1))
-		# The picture's bottom over the name, the name's bottom at the row's foot.
-		sprite.position = Vector3(0.0, NAME_PIXELS / ICON_PIXELS + 0.6, 0.0)
-		icon.add_child(sprite)
-		var label := Label3D.new()
-		label.text = str(row.get("short", ""))
-		label.font_size = NAME_FONT
-		label.pixel_size = (NAME_PIXELS / ICON_PIXELS) / float(NAME_FONT)
-		label.outline_size = 8
-		label.outline_modulate = Color(0.04, 0.05, 0.07, 0.85)
-		label.modulate = NAME_COLOUR
-		label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-		label.position = Vector3(0.0, 0.0, 0.0)
-		label.shaded = false
-		label.double_sided = true
-		icon.add_child(label)
+		icon.add_child(picture_sprite(rows_maker().picture(row)))
+		icon.add_child(name_label(str(row.get("short", ""))))
 		row_node.add_child(icon)
 	row_node.visible = not picked.is_empty()
+
+static func picture_sprite(texture: Texture2D) -> Sprite3D:
+	var sprite := Sprite3D.new()
+	sprite.texture = texture
+	sprite.shaded = false
+	sprite.double_sided = true
+	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if sprite.texture != null:
+		sprite.pixel_size = 1.0 / float(maxi(sprite.texture.get_height(), 1))
+	# The picture's bottom over the name, the name's bottom at the row's foot.
+	sprite.position = Vector3(0.0, NAME_PIXELS / ICON_PIXELS + 0.6, 0.0)
+	return sprite
+
+static func name_label(short: String) -> Label3D:
+	var label := Label3D.new()
+	label.text = short
+	label.font_size = NAME_FONT
+	label.pixel_size = (NAME_PIXELS / ICON_PIXELS) / float(NAME_FONT)
+	label.outline_size = 8
+	label.outline_modulate = Color(0.04, 0.05, 0.07, 0.85)
+	label.modulate = NAME_COLOUR
+	label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	label.position = Vector3(0.0, 0.0, 0.0)
+	label.shaded = false
+	label.double_sided = true
+	return label
+
+static func warm_drawn() -> Array[Dictionary]:
+	return [{"piece": picture_sprite(null)}, {"piece": name_label("A")}]
 
 ## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
@@ -456,7 +484,7 @@ func describe(named: PackedStringArray = items, heading: String = "On the ground
 
 ## The node the tooltip should test the mouse against, or null while nothing is lying here.
 func tooltip_target() -> Node3D:
-	return pile if pile.visible and not items.is_empty() else null
+	return pile if pile.visible and pile.has_meta("tooltip") else null
 
 ## The pictures shown now, over both markers.
 func icons() -> Array[Node3D]:

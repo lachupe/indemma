@@ -89,6 +89,7 @@ const VERBS: Array[String] = [" is ", " are ", " stands ", " stand ", " sits ", 
 ## Words of a line that is not a creature of the room: a mount under a rider, a player, a fight caught in passing.
 const LINE_LEFT: Array[String] = ["ridden by", "fighting", "(", "*", "has been", "have been", "grows", "growing", "grow ", "hung",
 	"hanging", "mounted", "blooming", "burns", "burning", "was put", "set here", "left here", "lying here", "lies here", "lie here"]
+const PLAYER_EXTRA_TITLES: Array[String] = ["woman"]
 ## The people of an area, for a keeper or a guard a flag or a name asks for and no line names: the word put before
 ## the trade ("a hobbit shopkeeper"), which the catalogue reads. An area not here keeps plain townsfolk.
 const PEOPLE: Dictionary[String, String] = {"the Shire": "hobbit", "Rivendell": "elven", "Lorien": "elven", "the Grey Havens": "elven",
@@ -196,10 +197,11 @@ func _initialize() -> void:
 	print("room_mobs: reading the stored room readings ...")
 	var readings: Dictionary = read_readings()
 	print("room_mobs: %d readings say who lives in their room" % readings.size())
-	var data: Dictionary = build(catalogue, (parsed as Dictionary)["mobs"], occupants.catalogue, resolve, notable, readings)
+	var player_races := ProfileRaces.new()
+	var notable_names: Dictionary[String, bool] = exact_notable_names(TypedRead.dict_of(_notables.get("notables")))
+	var data: Dictionary = build(catalogue, (parsed as Dictionary)["mobs"], occupants.catalogue, resolve, notable, readings, player_races, notable_names)
 	var made: Dictionary = data["generated"]
 	made["map"] = map_path.get_file()
-	made["map_sha256"] = catalogue.source_hash
 	made["mobs_file"] = mobs_path.trim_prefix("res://")
 	made["on"] = Time.get_date_string_from_system(true)
 	for key: String in ["rooms", "rooms_with_mobs", "mobs", "entries", "by_source", "by_role", "flags_unanswered", "flags_guessed", "kind_from", "dropped_in_water",
@@ -353,10 +355,73 @@ static func with_article(who: String) -> String:
 		return who
 	return ("an " if lower.left(1) in ["a", "e", "i", "o", "u"] else "a ") + who
 
-static func build(catalogue: MapCatalogue, mobs: Dictionary, looks: CreatureCatalogue, resolve: Callable,
-		notable: Callable = Callable(), readings: Dictionary = {}) -> Dictionary:
-	var by_line: Dictionary[String, String] = {}
+static func known_mob_names(mobs: Dictionary) -> Dictionary[String, String]:
 	var by_name: Dictionary[String, String] = {}
+	for key: Variant in mobs:
+		var mob: Dictionary = mobs[key] if mobs[key] is Dictionary else {}
+		var filed: String = str(key)
+		var shown: Array = (mob.get("names", []) as Array).duplicate()
+		var sources: Dictionary = mob.get("sources", {})
+		var seen: Variant = sources.get("seen", [])
+		for entry: Variant in (seen as Array if seen is Array else [seen]):
+			if entry is Dictionary:
+				shown.append_array((entry as Dictionary).get("names", []))
+		if not MobDatabase.is_line(filed):
+			by_name[filed] = filed
+			if shown.is_empty():
+				shown = [filed]
+		for name: Variant in shown:
+			var reduced: String = MobDatabase.key_of(str(name))
+			if not reduced.is_empty() and not by_name.has(reduced):
+				by_name[reduced] = filed
+	return by_name
+
+static func exact_notable_names(table: Dictionary) -> Dictionary[String, bool]:
+	var found: Dictionary[String, bool] = {}
+	for key: Variant in table:
+		var entry: Variant = table[key]
+		if not entry is Dictionary:
+			continue
+		for phrase: Variant in (entry as Dictionary).get("names", []):
+			var reduced: String = MobDatabase.key_of(str(phrase))
+			if not reduced.is_empty():
+				found[reduced] = true
+	return found
+
+static func player_race_title(title: String, looks: CreatureCatalogue, player_races: ProfileRaces) -> bool:
+	var plain: String = ProfileRaces.plain(title)
+	if plain.is_empty():
+		return false
+	if plain in PLAYER_EXTRA_TITLES:
+		return true
+	if player_races != null and not player_races.race_for_mume(plain).is_empty():
+		return true
+	return looks != null and plain in looks.player_races
+
+static func is_player_name(name: String, looks: CreatureCatalogue, player_races: ProfileRaces) -> bool:
+	var text: String = " ".join(name.strip_edges().split(" ", false))
+	var at: int = text.to_lower().find(" the ")
+	if at <= 0:
+		return false
+	var before: String = text.substr(0, at)
+	var after: String = text.substr(at + 5)
+	if before.contains(" ") or before.ends_with(",") or before.to_lower() + " " in MobDatabase.ARTICLES:
+		return false
+	var first: String = before.left(1)
+	if first != first.to_upper() or first == first.to_lower():
+		return false
+	return player_race_title(after, looks, player_races)
+
+static func is_known_named(name: String, by_name: Dictionary[String, String], notable_names: Dictionary[String, bool]) -> bool:
+	var reduced: String = MobDatabase.key_of(name)
+	return by_name.has(reduced) or notable_names.has(reduced)
+
+static func build(catalogue: MapCatalogue, mobs: Dictionary, looks: CreatureCatalogue, resolve: Callable,
+		notable: Callable = Callable(), readings: Dictionary = {}, player_races: ProfileRaces = null,
+		notable_names: Dictionary[String, bool] = {}) -> Dictionary:
+	var race_table: ProfileRaces = player_races if player_races != null else ProfileRaces.new()
+	var by_line: Dictionary[String, String] = {}
+	var by_name: Dictionary[String, String] = known_mob_names(mobs)
 	var names: Dictionary[String, String] = {}
 	var mob_flags: Dictionary[String, Array] = {}
 	var races: Dictionary[String, String] = {}
@@ -379,15 +444,9 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, looks: CreatureCata
 				flags.append_array((entry as Dictionary).get("flags", []))
 		mob_flags[filed] = flags
 		races[filed] = str(mob.get("race", ""))
-		if not MobDatabase.is_line(filed):
-			by_name[filed] = filed
-			if shown.is_empty():
-				shown = [filed]
+		if not MobDatabase.is_line(filed) and shown.is_empty():
+			shown = [filed]
 		names[filed] = chars_name(shown)
-		for name: Variant in shown:
-			var reduced: String = MobDatabase.key_of(str(name))
-			if not reduced.is_empty() and not by_name.has(reduced):
-				by_name[reduced] = filed
 		for line: Variant in lines:
 			var reduced: String = MobDatabase.line_key(str(line))
 			if not reduced.is_empty() and not by_line.has(reduced):
@@ -400,8 +459,8 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, looks: CreatureCata
 				continue
 			for room: Variant in (entry as Dictionary).get("rooms", []):
 				var id: String = str(room)
-				if id.begins_with("mume:"):
-					id = catalogue.room_table.by_server(id.trim_prefix("mume:"))
+				if id.begins_with(RoomKey.SERVER_PREFIX):
+					id = catalogue.room_table.by_server(RoomKey.server_id_of(id))
 				if catalogue.room_table.has(id):
 					(seen_rooms.get_or_add(id, []) as Array).append(str(key))
 	var appearances: Dictionary[String, Dictionary] = {}
@@ -425,7 +484,7 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, looks: CreatureCata
 	ids.sort()
 	for id: String in ids:
 		var server: String = catalogue.room_table.server_of(id)
-		var room_key: String = "mume:" + server if not server.is_empty() else id
+		var room_key: String = RoomKey.memory(server, id)
 		var area: String = catalogue.field(id, "area").strip_edges()
 		var room_name: String = catalogue.room_table.name_of(id)
 		var flags: Array = catalogue.room_table.values(id, "mobflag")
@@ -493,6 +552,8 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, looks: CreatureCata
 				var subject: String = subject_of(line)
 				if subject.is_empty() or names_object(subject):
 					continue
+				if is_player_name(subject, looks, race_table) and not is_known_named(subject, by_name, notable_names):
+					continue
 				var kind: String = looks.match_archetype(subject)
 				if kind.is_empty() or kind in LINE_KINDS_LEFT:
 					continue
@@ -515,6 +576,8 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, looks: CreatureCata
 				var who: String = str(seen[0])
 				var kind: String = looks.match_archetype(who)
 				if kind.is_empty() or kind in LINE_KINDS_LEFT or names_object(who):
+					continue
+				if is_player_name(who, looks, race_table) and not is_known_named(who, by_name, notable_names):
 					continue
 				var role: String = str(seen[1])
 				add.call(with_article(who), "", "reading", "%sthe room's reading (life.mobs_seen, %s): \"%s\"" % [

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "burnt-trees-4960280",
  "space": "space:burnt-trees",
- "bundle_hash": "c35046a660b3",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A clearing at the eaves of the forest between two tall lightning-charred trees, open to the grasslands on the west and the woods on the other sides, with the traces of an old camp. From the clearing one climbs up the trunks into the merged, dead crown of the two trees, a lookout of strong charred branches.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "this clearing near the"
+   "quote": "this clearing near the",
+   "text_hash": "e144f9cf4c02"
   },
   {
    "key": "mume:7875242",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "two great trees merge into one crown"
+   "quote": "two great trees merge into one crown",
+   "text_hash": "bfdcacb74329"
   }
  ],
  "ways": [

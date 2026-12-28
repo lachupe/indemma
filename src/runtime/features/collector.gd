@@ -37,6 +37,8 @@ extends Node
 # - only once the room has been quiet for a moment after anyone came or went or the body moved;
 # - one look at a time, and only once MUME has answered everything sent before it;
 # - a few seconds between looks;
+# - never while a player of the other side stands in the room (enemy_near());
+# - only while the player agreed to the data collection program (`allowed`, FEAT.865);
 # - each target at most once a session, answered or not; a look MUME did not see ("You do not see
 #   that here.") is not filed, and the object's next word is tried, up to NOUNS_PER_LINE; a look in
 #   the dark is not counted, and is asked again on a later visit;
@@ -105,6 +107,10 @@ var player_quiet_ms: int = 2000
 var mode: String = CAREFUL
 ## The mode a click on Disabled brings back: never DISABLED.
 var last_mode: String = CAREFUL
+## Whether the player agreed to the data collection program (FindsShare.consent_changed): without it no look goes out.
+var allowed: bool = true
+## Opens the program's page; what a click does while `allowed` is false.
+var ask_consent: Callable = Callable()
 ## The per-kind switches, by KINDS.
 var kinds: Dictionary[String, bool] = {"exits": true, "doors": true, "mobs": true, "items_objects": true}
 ## The clock every wait reads, in milliseconds (Time.get_ticks_msec()); a test drives its own.
@@ -222,6 +228,7 @@ func listen(room_chars: RoomChars, mob_db: MobDatabase, link: Object = null) -> 
 			_player_ms = now_ms())
 	if link != null:
 		var router: PackageRouter = PackageRouter.of(link)
+		router.on_each(ExamineCapture.NAMED_BY, capture.line_named)
 		router.on_each([Protocol.ROOM_INFO, Protocol.ROOM_UPDATE_EXITS, Protocol.MMAPPER_ROOM_CONTENTS,
 			Protocol.MMAPPER_CHAR_EQUIPMENT, Protocol.MMAPPER_CHAR_INVENTORY], on_package)
 		router.on_session_state(on_session_state)
@@ -247,11 +254,23 @@ func now_ms() -> int:
 
 ## Whether any look may go out at all by the player's choice: any mode but disabled.
 func active() -> bool:
-	return mode != DISABLED
+	return allowed and mode != DISABLED
 
 ## The pill's and the menu's click: an active mode gives Disabled, Disabled the last mode.
 func toggle() -> void:
+	if not allowed:
+		if ask_consent.is_valid():
+			ask_consent.call()
+		return
 	set_mode(DISABLED if active() else last_mode)
+
+func set_allowed(on: bool) -> void:
+	if on == allowed:
+		return
+	allowed = on
+	stir()
+	queue.clear()
+	update_status()
 
 ## Sets the mode; `announce` says so in the transcript (ctx.ui.collecting_changed()).
 func set_mode(chosen: String, announce: bool = true) -> void:
@@ -332,6 +351,8 @@ func watch_fight() -> void:
 
 ## The pill's words: Developer, Careful, Shunned m:ss, Disabled.
 func pill_text() -> String:
+	if not allowed:
+		return "off, needs your consent"
 	if shunned():
 		var seconds: int = ceili(shun_left_ms() / 1000.0)
 		return "Shunned %d:%02d" % [seconds / 60, seconds % 60]
@@ -399,6 +420,8 @@ func blocked() -> String:
 		return "asleep"
 	if fighting():
 		return "fighting"
+	if enemy_near():
+		return "enemy player here"
 	if shunned():
 		return "shunned"
 	return ""
@@ -416,6 +439,11 @@ func ready_to_speak() -> bool:
 	if ctx.ui.command_pending():
 		return false
 	return capture.idle()
+
+## Whether a player of the other side stands in the room: MUME's rules allow no automatic command then, fight or none.
+func enemy_near() -> bool:
+	return chars != null and chars.occupants.values().any(func(mob: Dictionary) -> bool:
+		return RoomChars.is_player(mob) and RoomChars.kind(mob) == RoomChars.TYPE_ENEMY)
 
 ## Whether anyone in the room is in a fight, the character included.
 func fighting() -> bool:
@@ -1021,6 +1049,8 @@ func on_given_up(target: Dictionary, command: String, why: String) -> void:
 ## blocked() holds it (an empty queue looked the same, and hid a whole evening of nothing asked), or
 ## "collecting: off".
 func status_text() -> String:
+	if not allowed:
+		return "collecting: off (needs your consent)"
 	if not active():
 		return "collecting: off"
 	if not _paused.is_empty():
@@ -1055,5 +1085,7 @@ func command(text: String) -> String:
 
 func report() -> String:
 	var state: String = "on (%s), %d waiting" % [pill_text(), queue.size()] if active() else "off"
+	if not allowed:
+		state = "off until you join the data collection program (Settings, Profiles & Data)"
 	return "Collecting is %s: %d looks sent this session; filed %d exits, %d objects, %d items, %d mobs." % [
 		state, sent, filed["exit"], filed["object"], filed["item"], filed["mob"]]
