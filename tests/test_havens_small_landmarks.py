@@ -13,8 +13,7 @@ from tools import gem_fit
 from tools.blender import glb_share_picture
 from tools.house_lab import havens_halls as halls
 from tools.house_lab import havens_small as small
-from tools.house_lab import small_ruts
-from tools.house_lab import rivendell_landmarks
+from tools.house_lab import rivendell_landmarks, small_ruts
 
 WORLD = small.ROOT / "data/world"
 OUT = small.ROOT / "assets/house_parts/small_towns"
