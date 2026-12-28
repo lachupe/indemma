@@ -10,12 +10,13 @@ verification: {"scenario": "hung_ways_smoke green on main"}
 topic_plan: "self"
 fast_check: "hung_ways_smoke"
 deep_check: "landing gate"
-stage: "handed-over"
-branch: "fix/2137-web-past-stones-1228"
-worktree: "bugfix-lead-1227"
-assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/2137-web-past-stones-1228", "started": "2026-12-28T01:29:07Z"}
-implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 review: {"reviewer": "Opus reviewer a724ad09cffbd17aa (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "ccb48476a567", "verdict": "land", "check": ["hung_ways_smoke"], "source": "storage/bugfixing-ten-1227/review-2137.md; its flowstone point taken after it in 20a9306d9d and 030ad06836", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
+implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+stage: "handed-over"
+branch: "fix/bugfixing-ten-nobake-1228@782faabb88"
+worktree: "bugfix-lead-1227"
+stage_note: "ready for the coordinator, no bake"
+assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/bugfixing-ten-nobake-1228@782faabb88", "started": "2026-12-28T04:05:50Z"}
 ---
 
 # FIX.2137 — Room 14861 draws no cobweb: hung_ways_smoke red on main
