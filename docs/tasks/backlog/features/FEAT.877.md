@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "UX & UI track"
 ---
 
 # FEAT.877 — Lower right tools and their windows: questions wait their turn, plain names, no dead buttons
