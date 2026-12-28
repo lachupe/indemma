@@ -76,3 +76,7 @@ Plan and study: <storage>/topics/feat-842/.
 ## Decisions 2026-12-28 (House kit worker session; the user has not seen them)
 
 1. Houses of pale light wood under weathered shingles, not plaster like Rivendell: 'sturdy but amazingly light material', 'A Wooden House', the inn's 'natural wooden colour'. 2. The temple 1596 keeps its fine stone. 3. The hut 1962 is a poor stone hut without an elven roof. 4. No change to the shared join rule (plot_house.py takes only towns and two cells): rooms that belong together share one planned roof block instead; judged by picture. 5. A hand materials row replaces the reading below it whole, so every hand row repeats the fields it keeps. 6. Reported, not changed: 1959 sees fields to the west where the hut's cell stands; 1605 has trees to the north where 1604 stands. Study and plan: <storage>/topics/feat-842/.
+
+## Round 2, 2026-12-28
+
+Tone pale has no effect on timber walls (textured pieces), so the houses get a pale board wall kit of their own, made by tools/house_lab/town_finish_parts.py; the barn keeps plain timber. Commits so far, not pushed: a29e1942df, a535e9d809, 42aa642907. Before landing: bake, then elven_roofs.json planned anew in the same landing.
