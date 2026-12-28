@@ -1,0 +1,83 @@
+extends "res://tools/capture_console.gd"
+
+const _Place = preload("res://tools/great_way_stage/place.gd")
+const PLACES: Array[String] = ["fork", "scary"]
+const EYE_FOV := 75.0
+const WIDE_FOV := 95.0
+const GAME_ORBIT := "#cam orbit %f 0.8 20"
+
+
+func serve(map_path: String, plan: Dictionary, out: String, fixed: bool, _booted: int, _script_path: String, _inbox: String, reload: bool) -> void:
+	if reload:
+		app.startup_watch.begin_load(map_path, str(plan["load"]))
+		while app.loading:
+			await process_frame
+	console = CaptureConsole.new(app, self, out)
+	console.watchdog_seconds = 180.0
+	console.fixed_step = fixed
+	await console.run("#hud hide")
+	await console.run("#hour 12.5")
+	await console.run("#weather clear")
+	await console.run("#mobs off")
+	var only := OS.get_environment("GREAT_WAY_PLACES")
+	for name: String in PLACES:
+		if only.is_empty() or name in only.split(","):
+			await _place(name, out)
+	print("Capture console: done, pictures in " + out + " from " + map_path)
+	quit(0)
+
+
+func _place(name: String, out: String) -> void:
+	var data := _Place.read(name)
+	var built: _Place.Built = null
+	var shown := ""
+	for entry: Variant in TypedRead.arr(data, "pictures"):
+		var picture := TypedRead.dict_of(entry)
+		var versions := TypedRead.dict(picture, "versions")
+		if built == null or JSON.stringify(versions) != shown:
+			if built != null:
+				built.root.queue_free()
+			else:
+				await console.run("#goto %d" % TypedRead.int_of(data, "room"))
+			var seat := app.actor.global_position if built == null else built.root.position + built.origin()
+			built = _Place.build(data, versions)
+			built.root.position = seat - built.origin()
+			shown = JSON.stringify(versions)
+			root.add_child(built.root)
+			app.window.visible = false
+			print("%s %s: %d triangles" % [name, shown, built.triangles()])
+		await _shot(built, picture, out.path_join("%s-%s.png" % [name, TypedRead.text(picture, "name")]))
+	if built != null:
+		built.root.queue_free()
+		app.window.visible = true
+
+
+func _shot(built: _Place.Built, picture: Dictionary, path: String) -> void:
+	var shift := built.root.position
+	var stand := shift + built.point(TypedRead.arr(picture, "stand"))
+	var look := shift + built.point(TypedRead.arr(picture, "look"))
+	app.actor.global_position = stand
+	var toward := look - stand
+	app.actor.rotation.y = atan2(toward.x, toward.z)
+	var kind := TypedRead.text(picture, "kind", "eye")
+	var before := root.get_camera_3d()
+	var camera: Camera3D = null
+	if kind == "game":
+		await console.run(GAME_ORBIT % rad_to_deg(atan2(toward.x, -toward.z)))
+		app.rig.follow(app.actor, true)
+	else:
+		camera = Camera3D.new()
+		camera.fov = WIDE_FOV if kind == "wide" else EYE_FOV
+		camera.near = 0.05
+		camera.far = 400.0
+		root.add_child(camera)
+		camera.position = shift + built.point(TypedRead.arr(picture, "eye"))
+		camera.look_at(look, Vector3.UP)
+		camera.make_current()
+	for i: int in 24:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(path)
+	if camera != null:
+		before.make_current()
+		camera.queue_free()
