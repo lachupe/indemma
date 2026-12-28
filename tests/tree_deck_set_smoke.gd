@@ -45,6 +45,7 @@ func check_outer_landmarks() -> void:
 		LayoutOrder.add_room(map, str(i + 1), Vector3i(i * 4, 0, 0), "FIELD", {}, {"area": "the Lorien Surroundings"})
 		map.room_table.set_server(str(i + 1), RoomKey.server_id_of(keys[i]))
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
+	with_shrine_props(overlay, "4")
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up woodland's layout is baked")
 	check_eq(BakedFixture.ways(map, overlay), "", "the made-up woodland's edges are baked")
 
@@ -68,8 +69,14 @@ func check_outer_landmarks() -> void:
 	whole.build_map_room(map, overlay, "4")
 	check(whole.has_node(^"Shrine"), "the built room stands the shrine")
 	check_eq(whole.find_children("Shrine*", "", true, false).size(), 26, "with its floor, panes, columns and rail spans apart")
-	with_shrine_props(overlay, "4")
+	var listed: Array[String] = []
+	for item: Dictionary in overlay.room_items(map, "4"):
+		listed.append(PropNames.kind_of(str(item["prop"])))
+	for prop: String in ["column", "fence_run", "altar"]:
+		check(listed.has(prop), "the shrine's room lists its %s" % prop)
 	MapProps.build(whole, map, overlay)
+	var fates: Dictionary = whole.get_meta(PropFates.META)
+	check_eq(fates.values().count("the standing parts of the room draw this"), 2, "the room's column and fence run give way to the shrine's: %s" % fates)
 	var altars: int = 0
 	for node: Node in whole.find_children("*", "Node3D", true, false):
 		var kind: String = str(node.get_meta("kind", ""))
