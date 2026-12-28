@@ -268,6 +268,13 @@ id | status | used by | note. "UNPLACED" = recorded as installed, placed by noth
 - Named looks and new kinds, by hand lines in data/overlays/readings.json (Blue Mountains rooms): throne obsidian/ebony, column obsidian, chair fur, table feast, table mushroom, trough quench, shelf boots, shelf books, counter marble, tool_rack smith, fountain grey_stone / white_carved (kept town fountains, reused); wall_lantern, drafting_desk, ore_bin, iron_stacks, coal_bin, grinding_wheel, armour_display, gem_chandelier, crimson_drapery, stone_jewel_tree, stone_bowl_lamp, gem_stalactite, travel_gear_wall.
 - Open: a words facet so the neutral pieces (feast table, drafting desk, drapes, high seat, fur chair, boot shelf, travel gear, wall lantern) reach rooms elsewhere whose words name them. Find them: `python3 tools/asset_find.py WORDS --culture dwarven` (skill indemma-curate-rooms).
 
+#### Grey Havens furnishings (FEAT.851)
+
+The hand entries in `data/overlays/readings.json` pick the `havens-furnishings` kit for these rooms.
+
+- Harlond has a tower standard (1649), auction table with scales (1654), fish counter (1663), cloth samples (1687), canopy bed (17870) and draped windows (101443).
+- Forlond has a clothes rail and scissors counter (1737), marble relief (1761), crystal instrument (1762), redwood benches and table (1764), pipe cabinet and velvet settle (1776).
+
 #### Tally of "installed but placed by nothing" (things records with an installed model, no non-registry hit)
 About 60 of ~234 installed model rows (23 buildings, ~12 modules, ~25 props) incl. all 5 eaves kits, the Numenorean set (arch-open, stair, wall-door, end-half, column, paving), the three m1123 battlement pieces, mapedit_models battlement/mansion. The asset list generated after each release bake (`tools/asset_list.py`) is the per-piece room count.
 
