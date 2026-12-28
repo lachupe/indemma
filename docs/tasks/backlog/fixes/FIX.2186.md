@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Hardening"
 verification: {"scenario": "no porch lamp and no lit window marks a hidden way before it is found; both show once it is"}
 topic_plan: "self"
 fast_check: "a smoke red before the cure"
 deep_check: "landing gate and night pictures"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2186-secret-lamp-1228"
+worktree: "mume3d-bf-2186"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2186", "branch": "fix/2186-secret-lamp-1228", "started": "2026-12-28T18:15:35Z"}
 ---
 
 # FIX.2186 — A porch lamp and lit windows show where a secret way is
