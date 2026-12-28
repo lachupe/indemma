@@ -45,8 +45,7 @@ const PAVILION_LOOK: String = "dark_wood"
 
 const CLOTH_COVERING: String = "cloth"
 const CLOTH_LOOKS: Array[String] = [BakedRooms.CANVAS, BakedRooms.LEATHER]
-const CLOTH_RISE := Vector2(2.4, 3.0)
-const CLOTH_SHADE: float = 0.94
+const CLOTH_RISE: float = 2.7
 
 const ELVEN_LOOKS_PATH: String = "res://data/house_kit/elven_looks.json"
 
@@ -994,15 +993,15 @@ func cover_from_walls() -> void:
 	var looks: Array[String] = []
 	for room: String in rooms:
 		looks.append(BakedRooms.word(map_catalogue, room, "wall_look") if map_catalogue.room_table.has(room) else "")
-	var rng := RandomNumberGenerator.new()
-	rng.seed = ("roof:" + anchor_id).hash()
 	if looks.all(func(word: String) -> bool: return word in CLOTH_LOOKS):
 		covering = CLOTH_COVERING
 		cloth_look = looks[maxi(rooms.find(anchor_id), 0)]
-		rise = snappedf(rng.randf_range(CLOTH_RISE.x, CLOTH_RISE.y), 0.05)
+		rise = CLOTH_RISE
 	elif covering == "elven" and str(roof_facts.get("elven_roof", "")).is_empty() \
 			and looks.all(func(word: String) -> bool: return word == BakedRooms.LOGS):
 		covering = "thatch"
+		var rng := RandomNumberGenerator.new()
+		rng.seed = ("roof:" + anchor_id).hash()
 		var span: Vector2 = COVERINGS[covering]["rise"]
 		rise = snappedf(rng.randf_range(span.x, span.y), 0.05)
 	else:
@@ -1411,14 +1410,18 @@ func build_cloth_roof(cells: Array, present: Dictionary[Vector3i, bool], anchor:
 		look: Dictionary) -> void:
 	var slopes := SurfaceTool.new()
 	var gables := SurfaceTool.new()
-	var hide: Color = WallPieces.LEATHER if cloth_look == BakedRooms.LEATHER else WallPieces.CANVAS
 	for surface: SurfaceTool in [slopes, gables]:
 		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-		surface.set_color(WallPieces.toned(hide, CLOTH_SHADE))
+	var along_step := Vector3i(1, 0, 0) if ridge_x else Vector3i(0, 1, 0)
 	var any_gable: bool = false
 	for cell: Vector3i in cells:
-		any_gable = add_cell(slopes, gables, offset(cell - anchor), cell, present, ridge_x,
-			[false, false, false, false]) or any_gable
+		var ends: Array[float] = []
+		for end: float in [-1.0, 1.0]:
+			if not present.has(cell + along_step * int(end)):
+				ends.append(end)
+		any_gable = any_gable or not ends.is_empty()
+		WallPieces.build_cloth_lid(slopes, gables, cloth_look, offset(cell - anchor) + Vector3.UP * base, cell, ridge_x,
+			rise, ends)
 	var cloth: ShaderMaterial = Palette.both(WallPieces.material(cloth_look,
 		look.get("tint", Palette.COUNTRY) as Color, float(look.get("saturation", 1.0))))
 	add_surface(slopes, cloth, "Slopes")
