@@ -242,10 +242,11 @@ static func ruins(across: float, deep: float, look: Dictionary, seed: String, cl
 	return [[GpuReadback.made(stone), Palette.shade(null, tint * WALL_STONE, 1.0, 0.0, Palette.DETAIL_ROCK), "Ruins"]]
 
 static func rubble(stone: SurfaceTool, at: Vector3, length: float, rng: RandomNumberGenerator) -> void:
+	var unit: Array = Smial.unit_box()
 	for i: int in range(maxi(1, int(length * 1.5))):
 		var block := Vector3(rng.randf_range(0.25, 0.6), rng.randf_range(0.15, 0.4), rng.randf_range(0.25, 0.6))
 		var spot: Vector3 = at + Vector3(rng.randf_range(-length * 0.5, length * 0.5), 0.1, rng.randf_range(-0.5, 0.5))
-		Smial.add_box(stone, block, Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)), spot), Color.WHITE * rng.randf_range(0.8, 0.98))
+		Smial.add_box(stone, unit, block, Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)), spot), Color.WHITE * rng.randf_range(0.8, 0.98))
 
 ## Where the houses of one quarter of the town stand: lots along the two streets bounding it, turned to
 ## face them, in rows filling the quarter from the square outwards. Each {"at", "size", "yaw"}.

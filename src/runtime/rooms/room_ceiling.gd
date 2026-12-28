@@ -1543,6 +1543,7 @@ static func fallen_stones(plan: Dictionary) -> ArrayMesh:
 	rng.seed = int(plan["variant"]) * 31 + 7
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var unit: Array = Smial.unit_box()
 	for spot: Vector2 in spots:
 		for k: int in range(HEAP_STONES):
 			var size := Vector3(rng.randf_range(BrokenVault.STONE.x, BrokenVault.STONE.y), rng.randf_range(0.3, 0.45), rng.randf_range(0.32, 0.48))
@@ -1552,7 +1553,7 @@ static func fallen_stones(plan: Dictionary) -> ArrayMesh:
 				spot.y + rng.randf_range(-spread, spread))
 			var lean := Basis(Vector3.UP, rng.randf_range(0.0, TAU)) * Basis(Vector3.RIGHT, rng.randf_range(-0.45, 0.45)) * \
 				Basis(Vector3.BACK, rng.randf_range(-0.45, 0.45))
-			Smial.add_box(surface, size, Transform3D(lean, at), Color.WHITE * rng.randf_range(0.8, 0.98))
+			Smial.add_box(surface, unit, size, Transform3D(lean, at), Color.WHITE * rng.randf_range(0.8, 0.98))
 		TownModel.rubble(surface, Vector3(spot.x, 0.0, spot.y), 2.2, rng)
 	return GpuReadback.made(surface)
 

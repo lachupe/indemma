@@ -534,14 +534,13 @@ static func add_part(surface: SurfaceTool, mesh: Mesh, place: Transform3D, colou
 			surface.set_normal((place.basis * (normals as PackedVector3Array)[i]).normalized())
 		surface.add_vertex(place * points[i])
 
-static var _unit_box: Array = []
+static func unit_box() -> Array:
+	return GpuReadback.arrays(ShapeLibrary.make_box(Vector3.ONE), 0)
 
-static func add_box(surface: SurfaceTool, size: Vector3, place: Transform3D, colour: Color) -> void:
-	if _unit_box.is_empty():
-		_unit_box = GpuReadback.arrays(ShapeLibrary.make_box(Vector3.ONE), 0)
-	var points: PackedVector3Array = _unit_box[Mesh.ARRAY_VERTEX]
-	var normals: PackedVector3Array = _unit_box[Mesh.ARRAY_NORMAL]
-	for i: int in _unit_box[Mesh.ARRAY_INDEX] as PackedInt32Array:
+static func add_box(surface: SurfaceTool, unit: Array, size: Vector3, place: Transform3D, colour: Color) -> void:
+	var points: PackedVector3Array = unit[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = unit[Mesh.ARRAY_NORMAL]
+	for i: int in unit[Mesh.ARRAY_INDEX] as PackedInt32Array:
 		surface.set_color(colour)
 		surface.set_normal((place.basis * normals[i]).normalized())
 		surface.add_vertex(place * (points[i] * size))
