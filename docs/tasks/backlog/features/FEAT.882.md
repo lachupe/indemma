@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "chimney_smoke_smoke: pending"}
+topic_plan: "self"
+fast_check: "chimney_smoke_smoke"
+deep_check: "warm_kinds_smoke, plain_roof_smoke and pictures by day and night"
 ---
 
 # FEAT.882 — Smoke from the chimneys of houses, and over the weaponsmiths' and armourers' workshops
