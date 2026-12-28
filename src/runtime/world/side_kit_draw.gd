@@ -7,6 +7,7 @@ const FADE_REACH: float = 48.0
 const EDGE_PREFIX: String = "Kit_"
 const EDGE_META: StringName = &"side_kit_edge"
 const FIELD: float = 0.92
+const MODULE_END: float = 0.1
 const INNER_FRONT: float = 0.44
 const GLASS_BACK: float = 0.15
 const CORNER_WALL: float = 0.7
@@ -127,12 +128,19 @@ static func cut_box(mesh_name: String, facts: Dictionary, size: Vector3) -> Mesh
 	var plain: Dictionary = facts.duplicate()
 	plain.erase("box")
 	plain.erase("cut")
-	var module: Mesh = make_mesh(mesh_name, plain)
+	var module: Mesh = ended_square(make_mesh(mesh_name, plain))
 	if module == null:
 		return null
 	var depth: float = minf(size.z, module.get_aabb().size.z)
 	var made: ArrayMesh = WayObject.cut_to_window(module, Vector2(size.x, size.y), Vector2(-depth * 0.5, depth * 0.5), 0.0, 1, true)
 	return ModelMeshes.named_as(module, made) if made != null else null
+
+static func ended_square(module: Mesh) -> Mesh:
+	if module == null:
+		return null
+	var box := module.get_aabb()
+	var core := WayObject.cut_to_window(module, Vector2(box.size.x - MODULE_END * 2.0, box.size.y), Vector2(box.position.z, box.end.z), 0.0, 1, true)
+	return ModelMeshes.named_as(module, core) if core != null else null
 
 static func plain_box(file: Mesh) -> Mesh:
 	if file == null:

@@ -4,6 +4,11 @@ extends "res://tests/test_support.gd"
 const EDGE: String = "lane:north|"
 const MODULE := {"box": true, "look": "earth", "piece": "wall", "width": 1.0, "height": 1.0, "depth": 0.6}
 const SIZES: Array[Vector3] = [Vector3(10.0, 1.65, 0.6), Vector3(16.0, 0.55, 0.6)]
+const RAGGED_ENDS: Array[String] = ["res://assets/wallkits/numenorean/wall.glb",
+	"res://assets/props/meshy-desolation-models/Ruin_Wall_Numenorean_Run.glb"]
+const HEIGHT_ROWS: int = 40
+const FOOT: float = 0.03
+const CRACK: float = 0.004
 
 var failed: bool = false
 
@@ -20,6 +25,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	box_piece_keeps_the_wall_module()
+	neighbouring_pieces_of_a_box_leave_no_gap()
 	print("Kit box piece smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
 
@@ -64,3 +70,41 @@ func box_piece_keeps_the_wall_module() -> void:
 	check_eq(stretched, 0, "The wall's module is cut to the box, not stretched over it")
 	check(triangles > 12 * SIZES.size(), "A box shows the wall's module, not six flat faces: %d triangles" % triangles)
 	tile.free()
+
+func neighbouring_pieces_of_a_box_leave_no_gap() -> void:
+	for path: String in RAGGED_ENDS:
+		for size: Vector3 in SIZES:
+			var facts := {"box": true, "path": path, "width": 1.0, "height": 1.0, "depth": 0.6}
+			var box := SideKitDraw.cut_box("kit:%s:box" % path.get_file().get_basename(), facts, size)
+			var bounds := box.get_aabb()
+			check(absf(bounds.size.x - size.x) < 0.05 and absf(bounds.size.y - size.y) < 0.05,
+				"A box of %s keeps its length and height %s, drawn %s" % [path.get_file(), size, bounds.size])
+			var faces := box.get_faces()
+			var open := PackedStringArray()
+			for row: int in HEIGHT_ROWS:
+				var height := FOOT + (row + 0.5) * (size.y - 2.0 * FOOT) / HEIGHT_ROWS
+				var gap := widest_gap(faces, height, size.x * 0.5 - 0.2)
+				if gap > CRACK:
+					open.append("%.2f m up: %.3f" % [height, gap])
+			check(open.is_empty(), "No gap between neighbouring pieces of %s in a box %s: %s" % [path.get_file(), size, open])
+
+func widest_gap(faces: PackedVector3Array, height: float, half: float) -> float:
+	var spans: Array[Vector2] = []
+	for at: int in range(0, faces.size(), 3):
+		var span := Vector2(INF, -INF)
+		for side: int in 3:
+			var from := faces[at + side]
+			var to := faces[at + (side + 1) % 3]
+			if (from.y - height) * (to.y - height) < 0.0:
+				var x := lerpf(from.x, to.x, (height - from.y) / (to.y - from.y))
+				span = Vector2(minf(span.x, x), maxf(span.y, x))
+		if span.x <= span.y:
+			spans.append(span)
+	spans.sort()
+	var reach := -half
+	var widest: float = 0.0
+	for span: Vector2 in spans:
+		if span.x > reach and reach < half:
+			widest = maxf(widest, minf(span.x, half) - reach)
+		reach = maxf(reach, span.y)
+	return maxf(widest, half - reach)
