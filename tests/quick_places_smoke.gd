@@ -406,7 +406,7 @@ func a_button_under_a_local_key() -> void:
 	engine.core.define("#quick -room local:7 Old=pull old lever")
 	app.commands.places.read()
 	app.commands.places.sync()
-	check(clicked("Old") == ["pull old lever"], "a button saved under a local: key is found in its room: %s" % [quick.labels()])
+	check(await clicked("Old") == ["pull old lever"], "a button saved under a local: key is found in its room: %s" % [quick.labels()])
 	typed("#unquick -room Old")
 	app.commands.places.sync()
 	check(not "Old" in quick.labels(), "and #unquick takes it away by the room stood in: %s %s" % [quick.labels(), said])
