@@ -240,7 +240,7 @@ which can do anything on this computer. MMapper uses the same number, so choose 
 
 Press **Shift+/** to see the keymap. To change a key, open **Client Settings…** from the game menu or press
 **Ctrl+Shift+Esc**. Select a binding and choose **Press…** to record a key or mouse button. Save it for all characters or the current one. **Unbind** disables a shortcut
-and **Reset to shipped** restores the default. The command line has its own context so a history key can have
+and **Reset to built-in** restores the default. The command line has its own context so a history key can have
 a different job in play. Search for `#edit` to find these shortcuts or `#camera` to change zoom and drag controls.
 You can reopen the editor from the game menu if you change its shortcut.
 
@@ -296,7 +296,8 @@ You can send reports only as a member of the **data collection program**. The ga
 To join or opt out later, open **Settings › Profiles & Data › Data collection program…**. Nothing in this list is sent
 unless you are a member.
 
-- While you are a member, the game also sends what it **learns as you play** about items, exits and mobs. These records
+- While you are a member, the game also sends what it **learns as you play** about items, exits, mobs and
+  rooms that differ from the map. These records
   do not carry your character's name.
 - When you join you may say **how to reach you** with questions or feedback: a Discord name, an email address or a MUME
   character name. It is optional. It goes with your reports, only the project sees it, and it is never published. Change or

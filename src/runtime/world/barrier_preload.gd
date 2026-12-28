@@ -1,6 +1,8 @@
 class_name BarrierPreload
 extends RefCounted
 
+const ThornMeshes = preload("res://src/runtime/rooms/thorn_meshes.gd")
+
 const ENV: String = "INDEMMA_BARRIER_PRELOAD"
 var enabled: bool = OS.get_environment(ENV) == "1" or (OS.get_environment(ENV) != "0" and DisplayServer.get_name() != "headless")
 var threaded: bool = DisplayServer.get_name() != "headless"
@@ -49,6 +51,8 @@ func start() -> void:
 	var have: Dictionary = {}
 	var crowns_have: Dictionary = {}
 	for piece: String in NatureMeshes.all_pieces():
+		if ThornMeshes.supports(piece) and ThornMeshes.available():
+			continue
 		if NatureMeshes.cached(piece):
 			have[piece] = NatureMeshes.mesh(piece)
 			continue
@@ -86,8 +90,9 @@ func start() -> void:
 			cave_jobs.append([str(entry[0]), str(entry[1]), str(entry[2])])
 	TownKit.source_material()
 	var bark: Material = MaterialLibrary.standard(GrowthStems.BARK)
+	var woods: Dictionary = NatureMeshes.woodland_entry()
 	main_usec += Time.get_ticks_usec() - at
-	_work = [jobs, lod_paths, have, crowns_have, clumps, stems, bark, town_jobs, cave_jobs]
+	_work = [jobs, lod_paths, have, crowns_have, clumps, stems, bark, town_jobs, cave_jobs, woods]
 	if not threaded:
 		for job: Array in jobs:
 			job[1] = KitLoad.scene(job[1], &"kit.load.barrier")
@@ -111,17 +116,23 @@ func start() -> void:
 		_queue_path(str(job[1]), queued)
 	for job: Array in cave_jobs:
 		_queue_path(str(job[1]), queued)
+	_to_read.reverse()
 	_reading_on = true
 	read()
 
 func _queue_path(path: String, queued: Dictionary[String, bool]) -> void:
-	if not path.is_empty() and not queued.has(path):
-		queued[path] = true
+	if path.is_empty() or queued.has(path):
+		return
+	queued[path] = true
+	var kept: Resource = KitLoad.kept_ready(ModelTextures.resolve(path))
+	if kept != null:
+		_read[path] = kept
+	else:
 		_to_read.append(path)
 
 func read() -> void:
 	while _reading.size() < READ_MOST and not _to_read.is_empty():
-		var next: String = _to_read.pop_front()
+		var next: String = _to_read.pop_back()
 		_reading[next] = true
 		KitLoad.late(next, _took.bind(next, _generation))
 	if not _reading.is_empty() or not _to_read.is_empty():
@@ -156,7 +167,7 @@ func _cancelled() -> bool:
 	return stopped
 
 func _run(jobs: Array, lod_scenes: Dictionary, have: Dictionary, crowns_have: Dictionary, clumps: Array[String],
-		stems: Array[String], bark: Material, town_jobs: Array, cave_jobs: Array) -> void:
+		stems: Array[String], bark: Material, town_jobs: Array, cave_jobs: Array, woods: Dictionary) -> void:
 	var at: int = Time.get_ticks_usec()
 	var meshes: Dictionary = {}
 	for job: Array in jobs:
@@ -184,7 +195,7 @@ func _run(jobs: Array, lod_scenes: Dictionary, have: Dictionary, crowns_have: Di
 		for part: Array in NatureKit.HEDGE_MASSES[name]:
 			var piece: String = part[0]
 			leaves_of[piece] = every_crown.get(piece) if piece in NatureKit.HEDGE_CROWNS else all.get(piece)
-		var mass: Mesh = ModelMeshes.leveled(NatureMeshes.clump_of(name, leaves_of))
+		var mass: Mesh = ModelMeshes.leveled(NatureMeshes.prepared_clump(name, leaves_of, woods))
 		if mass != null:
 			masses[name] = mass
 	var generated: Dictionary = {}

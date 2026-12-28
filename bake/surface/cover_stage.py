@@ -139,12 +139,14 @@ def growth_hands(rows, rooms, ids):
         rid = str(ids.get(key))
         if rid not in rooms or rooms[rid]["terrain"] not in OPEN or rooms[rid]["terrain"] == "SHALLOW":
             raise ValueError(f"growth needs a dry land room: {key}")
-        if (not isinstance(row, dict) or set(row) - {"trees", "under", "bare", "ground", "reason", "request"}
+        if (not isinstance(row, dict) or set(row) - {"trees", "under", "bare", "ground", "lush", "saplings", "reason", "request"}
                 or not all(isinstance(row.get(k), str) and row[k].strip() for k in ("reason", "request"))
-                or not {"trees", "under", "bare", "ground"}.intersection(row)
+                or not {"trees", "under", "bare", "ground", "saplings"}.intersection(row)
                 or ("ground" in row and row["ground"] not in cc.BASE_KINDS)
+                or ("lush" in row and (row["lush"] is not True or row.get("ground") not in ("tall_grass", "heath", "moss") or "bare" in row))
                 or ("trees" in row and row["trees"] not in tuple(TREE_STANDS))
                 or ("under" in row and row["under"] not in cc.SIZES)
+                or ("saplings" in row and (row["saplings"] is not True or "bare" in row))
                 or ("bare" in row and (row["bare"] is not True or "trees" in row or "under" in row))):
             raise ValueError(f"invalid growth request for room {key}")
         out[rid] = row
@@ -185,6 +187,8 @@ def growth_of(reading, terrain, cover, hand=None):
             growth.update(under=hand.get("under", "none"), under_basis="hand")
         if hand.get("bare"):
             growth["bare"] = True
+        if hand.get("saplings"):
+            growth["saplings"] = True
     return growth or None
 
 
@@ -522,7 +526,9 @@ def _grass_as_one(kind):
 
 
 def vote_weight(rec):
-    """How strongly a room's ground votes for its region: its reading's confidence, or cc.REGION_FILLED by its basis."""
+    """A lush stand outweighs two full readings. Other ground uses reading confidence or the fill weight."""
+    if rec.get("lush"):
+        return 2.5
     if rec.get("basis", "reading") == "reading":
         return float(rec.get("conf", PATCH_DEFAULT_CONF))
     return cc.REGION_FILLED.get(rec.get("basis"), 0.0)
@@ -746,6 +752,9 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
         ground = hands.get(rid, {}).get("ground")
         if ground:
             rec["base"] = [(ground, 1.0)]
+            if hands[rid].get("lush"):
+                rec["lush"] = True
+                rec["variant"] = cc.VARIANT_WILD
         if rec["base"] and rec["base"][0][0] in CROPS and rid in cell_of:
             rec["row"] = row_step(cell_of[rid], rooms[rid].get("lines", ()), rooms[rid].get("core"), rid)
     census["fields_by_line"] = sum(1 for rid, r in records.items() if "row" in r and rooms[rid].get("lines"))
@@ -763,6 +772,7 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
     census["soft_edge_cells"] = len(edges)
     census["soft_edge_pairs"] = dict(sorted(pairs.items()))
     tex, owner = cells(placed, records, shape, bloom, sharp=sharp, meta=rooms, regions_out=regions, edges=edges, edge_kinds=edge_kinds)
+    plots = split_crop_plots(owner, rooms, records, placed, box)
     banks = bank_pieces(shores, desol, drawn)
     bank_cells = lay_banks(tex, owner, shores, banks)
     census["banks"] = {"rooms": len(banks), "laid": len(bank_cells)}
@@ -806,10 +816,11 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
             paint_files.merge_entry(meta, paint)
         meta["surface"]["cover"] = {"file": "cover.bin", "width": int(tex.shape[1]), "height": int(tex.shape[0]), "per_cell": T,
                                     "layout": "RGBA8, three texels a cell across (base, accent, region), rows north to south, deflated (bake/shared/cover_codecs.py)",
-                                    "growth": {rid: {k: v for k, v in profile.items() if k in ("stand", "under", "bare")}
+                                    "plots": plots,
+                                    "growth": {rid: {k: v for k, v in profile.items() if k in ("stand", "under", "bare", "saplings")}
                                                for rid, profile in profiles.items()},
                                     **cc.specs()["cover"], "road": cc.specs()["road"]}
-        meta["surface"]["ground_field"] = ground_field(world, tex, box, field_step, workers, say)
+        meta["surface"]["ground_field"] = ground_field(world, tex, box, plots, field_step, workers, say)
         world.dump("world.json", meta, indent="\t", ensure_ascii=False)
         world.flush()
     say("cover: %d open rooms (%s), %d cells of rooms, %d drawn; dropped: %d snow rows, %d unsure crops, %d crops on roads or built ground" % (
@@ -820,13 +831,43 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
 
 
 def field_window(tex, box):
-    T = cc.TEXELS_PER_CELL
-    return cover_field.Window(tex[:, 0::T], tex[:, 1::T], tex[:, cc.REGION_TEXEL::T], box["west"], -box["north"])
+    return cover_field.Window.from_cover(tex, box)
 
 
-def ground_field(world, tex, box, step, workers, say):
+def split_crop_plots(owner, rooms, records, placed, box):
+    by_cell = collections.defaultdict(list)
+    for rid, cell, _priority in placed:
+        if rid in records:
+            by_cell[cell].append(rid)
+    plots = []
+    for cell, rid in sorted(owner.items()):
+        if not any(kind in CROPS for kind, _share in records[rid]["base"]):
+            continue
+        siblings = [other for other in by_cell[cell] if other != rid
+                    and not any(kind in CROPS for kind, _share in records[other]["base"])]
+        if not siblings:
+            continue
+        own = rooms[rid]["core"]
+        others = [rooms[other]["core"] for other in siblings]
+        bounds = [0.0, 0.0, cover_field.CELL, cover_field.CELL]
+        for axis in range(2):
+            own_low, own_high = own[axis * 2], own[axis * 2 + 1]
+            below = [(other[axis * 2 + 1] + own_low) * 0.5 for other in others if other[axis * 2 + 1] <= own_low]
+            above = [(own_high + other[axis * 2]) * 0.5 for other in others if other[axis * 2] >= own_high]
+            origin = cell[axis] * FINE
+            if below:
+                bounds[axis] = (max(below) - origin) * cover_field.CELL / FINE
+            if above:
+                bounds[axis + 2] = (min(above) - origin) * cover_field.CELL / FINE
+        if bounds != [0.0, 0.0, cover_field.CELL, cover_field.CELL] and bounds[2] > bounds[0] and bounds[3] > bounds[1]:
+            plots.append({"cell": [cell[0] + box["west"], cell[1] - box["north"]],
+                          "bounds": [round(v, 6) for v in bounds]})
+    return plots
+
+
+def ground_field(world, tex, box, plots, step, workers, say):
     from bake.shared import ctx
-    data = cover_field.build(field_window(tex, box), step, workers or ctx.machine_workers(), say)
+    data = cover_field.build(cover_field.Window.from_cover(tex, box, plots), step, workers or ctx.machine_workers(), say)
     world.write_bytes(cover_field.FILE, data)
     return cover_field.spec()
 

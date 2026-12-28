@@ -27,6 +27,7 @@ var map_picker: FileDialog
 
 func _init(explorer_ports: Contexts) -> void:
 	ports = explorer_ports
+	steps = RoomSteps.new(explorer_ports, presses)
 
 var _context_button: MouseButton = MOUSE_BUTTON_NONE
 
@@ -38,6 +39,7 @@ var _aim_clicked: bool = false
 
 ## When each key's command runs and the one release each press gets (FEAT.478): every key event goes through it.
 var presses := KeyPresses.new()
+var steps: RoomSteps
 
 func door_word() -> String:
 	var picked: Dictionary = ports.ui.hud.doors.door() if ports.ui.hud != null and ports.ui.hud.doors != null else {}
@@ -192,6 +194,10 @@ func watch_holds() -> void:
 		return
 	if keyboard_owner() != presses.owner:
 		cancel_holds()
+
+func frame(delta: float) -> void:
+	watch_holds()
+	steps.frame(delta)
 
 ## #aim COMMAND, from a held key: while it is down a left click escapes towards the room clicked; at its end COMMAND
 ## runs, unless a click came or the hold was cut off. Says what was wrong, "" when it aims.
@@ -457,6 +463,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	# This handler only runs for events the GUI did not consume, so a field that is taking a keystroke has already
 	# stopped it from arriving. Function keys and Ctrl chords a field refuses reach here even while the command line
 	# is being typed into.
+	if steps.on and not before_play() and steps.takes(key, keyboard_owner()):
+		ports.ui.viewport().set_input_as_handled()
+		return
 	press_in(key, InputBindings.PLAY, true)
 
 const ANSWER_BEFORE_PLAY: Array[String] = ["Sound", "Developer", "Project"]

@@ -63,6 +63,7 @@ var looks: Dictionary = {}
 var known: Dictionary = {}
 var roofs: Array[Rect2] = []
 var way_lines: Array[WayLine] = []
+var beds: Array[Rect2] = []
 var _cells: Dictionary[Vector2i, Array] = {}
 
 class WayLine:
@@ -226,6 +227,7 @@ func _init(layer_name: String, map: MapLayout, claimed: Dictionary, surface: Obj
 	dial_on = dialled
 	looks = table
 	known = made
+	beds = bare_beds(layout)
 
 func all(rows: Array) -> Array:
 	var out: Array = []
@@ -331,6 +333,8 @@ func off_ways(p: Vector2, reach: float, trail: String) -> Vector2:
 	return Vector2(NAN, NAN)
 
 func spot_open(p: Vector2, reach: float, trail: String) -> bool:
+	if beds.any(func(bed: Rect2) -> bool: return bed.grow(reach).has_point(p)):
+		return false
 	return clear_of_ways(p, reach) and dry_round(p, reach) \
 		and not is_nan(ground_at(p, PATH_CLEAR, path_distance(p, west, north, paint, paint_origin, trail), true))
 
@@ -417,7 +421,22 @@ static func scale_basis(piece: String, row: Array, yaw: float, stand: float, hei
 	var foot: float = float(row[CoverPlan.ROW_FOOT]) if piece == "stalks" and row.size() > CoverPlan.ROW_FOOT else height
 	return Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(stand * foot, stand * height, stand * foot))
 
+static func bare_beds(layout: MapLayout) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if layout == null or layout.ground == null or layout.ground.land.surface == null:
+		return out
+	for row: Dictionary in layout.ground.land.surface.sockets:
+		if not TypedRead.flag(TypedRead.dict(NatureKit.entry_of(GemStand.piece_of(row)), "gem"), "bare"):
+			continue
+		var centre := Vector2(float(row["centre"][0]), -float(row["centre"][1])) * Grid.SIZE
+		var turned: Rect2 = Transform2D(-deg_to_rad(float(row.get("turn", 0.0))), centre) \
+			* Rect2(-float(row["half"][0]), -float(row["half"][1]), 2.0 * float(row["half"][0]), 2.0 * float(row["half"][1]))
+		out.append(turned)
+	return out
+
 func ground_at(p: Vector2, path_clear: float, path_margin: float, large: bool = false) -> float:
+	if beds.any(func(bed: Rect2) -> bool: return bed.has_point(p)):
+		return NAN
 	var cell_at: Vector2i = CoverPlan.cell_of(p)
 	if not _cells.has(cell_at):
 		_cells[cell_at] = open_cell(layout, claims, cell_at)
@@ -769,9 +788,13 @@ static func clump_arrays(spec: Dictionary, tint: Color, variant: int = 0) -> Arr
 		if b < roundi(heads * share + 0.49):
 			var colour: Color = PlantColours.calmed(head_colours[posmod(b + variant, head_colours.size())] as Color) * tint
 			var r: float = float(spec.get("head_r", 0.05))
-			var up := Vector3.UP
-			_quad(buf, top - side * r - out * r * 0.5 + up * 0.01, top + side * r - out * r * 0.5 + up * 0.01,
-				top - side * r + out * r + up * 0.03, top + side * r + out * r + up * 0.03, (out * 0.3 + up).normalized(), colour, colour)
+			if bool(spec.get("petals", false)):
+				_flower_head(buf, top + Vector3.UP * 0.02, r, colour, out, side)
+			else:
+				var up := Vector3.UP
+				_quad(buf, top - side * r - out * r * 0.5 + up * 0.01, top + side * r - out * r * 0.5 + up * 0.01,
+					top - side * r + out * r + up * 0.03, top + side * r + out * r + up * 0.03,
+					(out * 0.3 + up).normalized(), colour, colour)
 	for l: int in range(roundi(int(spec.get("leaves", 0)) * share + 0.49)):
 		var angle: float = ValueHash.cell(l, variant, 68) * TAU
 		var at_l: Vector3 = Vector3(cos(angle), 0.0, sin(angle)) * spread * 0.4 * ValueHash.cell(l, variant, 69) + Vector3.UP * lerpf(0.4, 0.9, ValueHash.cell(l, variant, 70))
@@ -790,6 +813,17 @@ static func clump_arrays(spec: Dictionary, tint: Color, variant: int = 0) -> Arr
 	arrays[Mesh.ARRAY_COLOR] = PackedColorArray(buf[2])
 	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array(buf[3])
 	return arrays
+
+static func _flower_head(buf: Array, centre: Vector3, radius: float, colour: Color, out: Vector3, side: Vector3) -> void:
+	var petal_up: Vector3 = Vector3.UP * 0.5 - out * 0.866
+	var normal: Vector3 = petal_up.cross(side).normalized()
+	for petal: int in range(5):
+		var angle: float = float(petal) * TAU / 5.0
+		var radial: Vector3 = side * cos(angle) + petal_up * sin(angle)
+		var tangent: Vector3 = side * -sin(angle) + petal_up * cos(angle)
+		var left: Vector3 = centre + radial * radius * 0.78 - tangent * radius * 0.52
+		var right: Vector3 = centre + radial * radius * 0.78 + tangent * radius * 0.52
+		_blade(buf, centre, right, left, normal, colour, colour)
 
 static func wheat_counts(spec: Dictionary, variant: int) -> Dictionary:
 	var raw_share: float = CoverPlan.VARIANTS[clampi(variant, 0, CoverPlan.VARIANTS.size() - 1)]
@@ -992,7 +1026,7 @@ static func _lush_arrays(spec: Dictionary, tint: Color, variant: int) -> Array:
 		var tall: float = lerpf(low, 1.0, sqrt(ValueHash.cell(b, tall_count + salt, 63)))
 		var vary: float = lerpf(lean_vary, 1.0, ValueHash.cell(b, tall_count + salt, 64))
 		var bend: float = lean * vary * tall
-		var bow: float = (ValueHash.cell(b, tall_count + salt, 65) - 0.5) * 0.18 * tall
+		var bow: float = (ValueHash.cell(b, tall_count + salt, 65) - 0.5) * 0.3 * tall
 		var paired: Array[Color] = _lush_colours(blade_colours, hue, dry, b, tall_count + salt, 66)
 		var shade: float = lerpf(0.78, 0.98, ValueHash.cell(b, tall_count + salt, 88))
 		var c_foot: Color = paired[0]
@@ -1020,7 +1054,7 @@ static func _lush_arrays(spec: Dictionary, tint: Color, variant: int) -> Array:
 		var tall: float = lerpf(under_low, under_high, ValueHash.cell(u, under + salt, 63))
 		var vary: float = lerpf(lean_vary, 1.0, ValueHash.cell(u, under + salt, 64))
 		var bend: float = lean * 0.85 * vary * tall
-		var bow: float = (ValueHash.cell(u, under + salt, 65) - 0.5) * 0.2 * tall
+		var bow: float = (ValueHash.cell(u, under + salt, 65) - 0.5) * 0.32 * tall
 		var paired: Array[Color] = _lush_colours(blade_colours, hue, dry * 0.75, u, under + salt, 84)
 		var shade: float = lerpf(0.78, 0.98, ValueHash.cell(u, under + salt, 88))
 		var c_foot: Color = paired[0].lerp(paired[1], 0.14)

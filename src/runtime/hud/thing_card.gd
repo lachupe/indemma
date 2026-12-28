@@ -754,7 +754,9 @@ func lines() -> Array[Dictionary]:
 		HoverCard.add(said, HoverCard.first_up(GroundItems.state_words(object.get("state", {})).trim_prefix(" (").trim_suffix(")")),
 			HudStyle.SMALL_SIZE, &"text")
 		var looked: Dictionary = contents().looked_into(key)
-		if looked.has("items"):
+		if looked.get("complete") == false:
+			HoverCard.add(said, "Contents incomplete", HudStyle.SMALL_SIZE, &"warning")
+		elif looked.has("items"):
 			var holds: PackedStringArray = []
 			for item: Variant in looked["items"]:
 				holds.append(str((item as Dictionary).get("text", "")))

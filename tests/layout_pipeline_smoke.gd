@@ -227,7 +227,7 @@ func loaded_bytes(result: LayoutPipeline.LayoutResult) -> Dictionary:
 		"rooms": var_to_bytes(map.room_table.records()),
 		"markers": var_to_bytes(map.markers), "mob_marks": var_to_bytes(map.mob_marks), "warnings": var_to_bytes(map.warnings),
 		"xml_version": var_to_bytes(map.xml_version), "source_hash": var_to_bytes(map.source_hash),
-		"fingerprints_carried": var_to_bytes(map.fingerprints_carried), "census": var_to_bytes(map.fingerprint_census),
+		"fingerprints_carried": var_to_bytes(map.fingerprints_carried()), "census": var_to_bytes(map.fingerprint_census),
 		"keys": var_to_bytes(keys_of(map)),
 		"layout_versions": var_to_bytes([layout.version, layout.elevation_version, layout.surface_version]),
 		"elevation_groups": var_to_bytes(layout.elevation_groups), "water": var_to_bytes(water.get("flows", {})),

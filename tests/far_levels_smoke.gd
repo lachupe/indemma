@@ -10,6 +10,8 @@ var props: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.PROPS_
 
 func run() -> void:
 	check_levels_rule()
+	check_shadow_levels()
+	check_imported_level_counts()
 	check_seam_rule()
 	check_long_parts()
 	check_bias()
@@ -199,8 +201,14 @@ func check_light_tree(piece: String, own: Dictionary, levels: Array[String]) -> 
 	var started: bool = false
 	var coarse: int = 0
 	var placed: float = NatureKit.height_of(piece, true)
-	var modelled: float = placed + NatureKit.base_of(piece, true)
-	var size: float = NatureMeshes.level_measure(Vector3(NatureMeshes.drawn_width_of(piece), modelled, NatureMeshes.drawn_depth_of(piece)), NatureMeshes.making_entry(piece))
+	var whole: Dictionary = TypedRead.dict(own, "whole")
+	var modelled: float = TypedRead.num(whole, "height", placed + NatureKit.base_of(piece, true))
+	var width: float = TypedRead.num(whole, "width", NatureMeshes.drawn_width_of(piece))
+	var depth: float = TypedRead.num(whole, "depth", NatureMeshes.drawn_depth_of(piece))
+	var size: float = NatureMeshes.level_measure(Vector3(width, modelled, depth), NatureMeshes.making_entry(piece))
+	if not whole.is_empty():
+		check((full.get_aabb().size - Vector3(width, modelled, depth)).length() < 0.01, "%s: its entry holds the whole model's size, roads and all" % piece)
+		check(NatureMeshes.drawn_width_of(piece) <= maxf(width, depth) and placed <= modelled, "%s: the body it is placed by lies within the whole model" % piece)
 	for surface: int in range(made.get_surface_count()):
 		for point: Vector3 in NatureMeshes.full_points(GpuReadback.arrays(made, surface)):
 			box = box.expand(point) if started else AABB(point, Vector3.ZERO)
@@ -223,11 +231,10 @@ func check_light_tree(piece: String, own: Dictionary, levels: Array[String]) -> 
 	check(absf(box.size.y - stands) < placed * 0.05 and absf(box.position.y - foot) < placed * 0.03,
 		"%s: its first level stands as the light kit places the model (%.3f of %.3f tall, foot at %.3f of %.3f)"
 		% [piece, box.size.y, stands, box.position.y, foot])
-	var width: float = NatureMeshes.drawn_width_of(piece)
-	var depth: float = NatureMeshes.drawn_depth_of(piece)
+	var radius: float = NatureMeshes.drawn_radius_of(piece) if whole.is_empty() else (width if depth > width else maxf(width, depth)) * 0.5
 	var wide: float = (box.size.x if depth > width else maxf(box.size.x, box.size.z)) * 0.5
-	check(absf(wide - NatureMeshes.drawn_radius_of(piece)) < wide * 0.1, "%s: what is kept clear is as wide as what is drawn (%.2f, %.2f)"
-		% [piece, NatureMeshes.drawn_radius_of(piece), wide])
+	check(absf(wide - radius) < wide * 0.1, "%s: what is kept clear is as wide as what is drawn (%.2f, %.2f)"
+		% [piece, radius, wide])
 	if depth > width:
 		check(absf(box.size.z - depth) < box.size.z * 0.1, "%s: its drawn depth matches its length (%.2f, %.2f)" % [piece, depth, box.size.z])
 	check(coarse > 0 and coarse < near[0], "%s: and ends at its far level (%d triangles)" % [piece, coarse])
@@ -297,6 +304,56 @@ func check_levels_rule() -> void:
 	check(FarLevels.with_levels(made) == made, "a mesh with levels is kept as it is")
 	var small := BoxMesh.new()
 	check(FarLevels.with_levels(small) == small, "a light mesh (a box) is kept as it is")
+
+func check_shadow_levels() -> void:
+	var points := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var index := PackedInt32Array()
+	add_sheet(points, uvs, index, Vector3.ZERO, Vector2(4.0, 4.0), Vector2i(20, 20), 0.0)
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = index
+	var source := ArrayMesh.new()
+	source.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var bare: Array = []
+	bare.resize(Mesh.ARRAY_MAX)
+	bare[Mesh.ARRAY_VERTEX] = points
+	bare[Mesh.ARRAY_INDEX] = index
+	var shadow := ArrayMesh.new()
+	shadow.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, bare)
+	source.shadow_mesh = shadow
+	var as_deep := ArrayMesh.new()
+	var deep: Dictionary = {}
+	for level: int in range(FarLevels.LEVELS_MOST):
+		deep[float(level + 1)] = index.slice(0, index.size() - 3 * (level + 1))
+	GpuReadback.add_surface(as_deep, Mesh.PRIMITIVE_TRIANGLES, bare, [], deep)
+	var matching := source.duplicate() as ArrayMesh
+	matching.shadow_mesh = as_deep
+	var kept := FarLevels.with_levels(matching) as ArrayMesh
+	check(kept != matching and kept.shadow_mesh == as_deep and (GpuReadback.copy(kept) as ArrayMesh).shadow_mesh == as_deep, "a shadow mesh with as many levels as the drawn mesh stays on it and on its copy")
+	var made := FarLevels.with_levels(source) as ArrayMesh
+	for pair: Array in [["made", made], ["copied", GpuReadback.copy(made) as ArrayMesh]]:
+		var mesh: ArrayMesh = pair[1]
+		check(FarLevels.has_own(mesh, 0), "the %s mesh with a shadow mesh has far levels" % pair[0])
+		if mesh.shadow_mesh == null:
+			continue
+		var drawn: int = lods_of(mesh, 0)
+		var cast: int = lods_of(mesh.shadow_mesh, 0)
+		check(cast >= drawn, "the %s mesh's shadow surface has every level the drawn one has, or the shadow pass reads past its levels (%d of %d)" % [pair[0], cast, drawn])
+
+func check_imported_level_counts() -> void:
+	var scene := load("res://assets/house_parts/elven/gate-wide.glb") as PackedScene
+	var root: Node = scene.instantiate()
+	var mesh := (root.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh as ArrayMesh
+	for read: ArrayMesh in [mesh, mesh.shadow_mesh]:
+		var counts: PackedInt32Array = GpuReadback.level_counts(read)
+		check(counts.size() == read.get_surface_count() and range(counts.size()).all(func(at: int) -> bool: return counts[at] == lods_of(read, at)) and counts[0] > 0, "an imported mesh's levels are counted from its file as the renderer holds them (%s)" % [counts])
+	root.free()
+
+func lods_of(mesh: Mesh, surface: int) -> int:
+	return (RenderingServer.mesh_get_surface(mesh.get_rid(), surface).get("lods", []) as Array).size()
 
 func check_seam_rule() -> void:
 	var points := PackedVector3Array()

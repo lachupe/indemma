@@ -101,7 +101,7 @@ func make_formation_field(view: MapRoomView) -> void:
 	field.pieces.encode_s16(2, 128)
 	field.pieces.encode_s16(4, 64)
 	field.pieces[8] = 128
-	CaveRoomField.attach(view, field, Vector2.ONE)
+	CaveRoomField.attach(view, field)
 
 func run() -> void:
 	var map := MapCatalogue.new()

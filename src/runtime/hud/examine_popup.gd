@@ -391,7 +391,7 @@ func request_examine(command: String, id: int) -> bool:
 	var mob_db: MobDatabase = ctx.session.mob_db
 	var target: Dictionary = mob_db.resolve_look(command) if mob_db != null else {}
 	_quiet_examines += 1
-	if ctx.session.quiet.ask(command, on_quiet_examine.bind(asked, target)) == QuietRead.Way.QUIET:
+	if ctx.session.quiet.ask_dialog(command, on_quiet_examine.bind(asked, target)) == QuietRead.Way.QUIET:
 		_latest = asked
 		return true
 	_quiet_examines -= 1

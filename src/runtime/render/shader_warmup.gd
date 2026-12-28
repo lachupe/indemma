@@ -74,7 +74,6 @@ const STAMP: String = "user://warm_up_stamp.json"
 const TEXT_UNREAD: String = "shaders_unread"
 const FEATURES_NEW: String = "features_new"
 const RECIPE: int = 1
-const COLD_ROUNDS_ENV: String = "INDEMMA_COLD_ROUNDS"
 ## Where the engine keeps its pipeline cache (one file a renderer and device: pipelines.*.cache).
 const PIPELINE_CACHE: String = "user://vulkan"
 const PIPELINE_CACHE_SETTING: String = "rendering/rendering_device/pipeline_cache/enable"
@@ -218,7 +217,7 @@ var hold: Hold = Hold.BLIND
 var pass_mode: Pass = Pass.BACKGROUND
 ## `--warm-free-view=early`.
 var free_early: bool = false
-var cold_rounds: bool = OS.get_environment(COLD_ROUNDS_ENV) == "1"
+var cold_rounds: bool = false
 var chunk_mb: float = -1.0
 ## `--warm-up=on|off`, "" where the command line says nothing.
 var forced: String = ""
@@ -264,7 +263,7 @@ var tail_done: bool = false
 ## "marker" the wait for the marker; "quiet" the wait after it (the settle and WorkerClock.compiled()); "paused" the
 ## waits after a long frame of showing; "least" the batches at BATCH_LEAST.
 var pace: Dictionary[String, Dictionary] = {"set": pace_zero(), "tail": pace_zero()}
-var _tail_started_ms: int = 0
+var replay_time := ReplayTime.new()
 var _tail_pipelines0: int = 0
 ## The files of the engine's shader cache when the pass began, -1 where it cannot be read.
 var _cache_files0: int = -1
@@ -341,6 +340,7 @@ var step_lines: PackedStringArray = []
 var _plain_piece: Node3D = null
 var _unfade: Array[Node3D] = []
 var _retire_after_draw: Array[Node3D] = []
+var _on_demand: bool = false
 var _released_frames: int = -1
 var _released_ms: int = 0
 var _counted: Dictionary[String, int] = {}
@@ -451,7 +451,7 @@ static func number(value: float) -> String:
 ## Whether every mode is this adapter's default: the log then says nothing of them.
 func modes_default() -> bool:
 	return hold == hold_default and pass_mode == Pass.BACKGROUND and not free_early \
-		and not cold_rounds and chunk_mb <= 0.0
+		and chunk_mb <= 0.0
 
 func graphics_extra() -> Dictionary:
 	var extra: Dictionary = {"cache_check": cache_evidence} if not cache_evidence.is_empty() else {}
@@ -550,6 +550,7 @@ func adopt(method: String, vendor: String, adapter: String, arguments: PackedStr
 	var modes: Dictionary = modes_by(arguments, hold_default)
 	hold = modes["hold"]
 	pass_mode = modes["pass"]
+	cold_rounds = method == "mobile" and is_intel(vendor, adapter) and hold == Hold.HIDDEN and pass_mode == Pass.BACKGROUND
 	chunk_mb = modes["chunk_mb"]
 	if hold_default != Hold.BLIND:
 		print("Shader warm-up: on this adapter (%s, %s) the default is hold=%s; in force: %s." % [vendor, adapter,
@@ -1095,11 +1096,12 @@ func _judge() -> void:
 	if pass_mode != Pass.BACKGROUND:
 		return
 	var proven: Dictionary[String, bool] = _proven_by_stamp()
+	var stamped_count := proven.size()
 	if note_reason == "match":
 		for id: String in TypedRead.strings(_noted, "sealed"):
 			proven[id] = true
 	if not proven.is_empty():
-		_resume(proven)
+		_resume(proven, proven.size() > stamped_count)
 
 static func reusable(saved: Dictionary, now: Dictionary) -> bool:
 	var then: PackedStringArray = TypedRead.strings(saved, "features")
@@ -1143,7 +1145,7 @@ func _proven_now() -> Dictionary:
 			found[id] = _hash_of(id)
 	return found
 
-func _resume(proven: Dictionary[String, bool]) -> void:
+func _resume(proven: Dictionary[String, bool], needs_note: bool) -> void:
 	var rest: Array[Dictionary] = []
 	for kind: Dictionary in _queue:
 		var id: String = kind_id(kind)
@@ -1157,23 +1159,29 @@ func _resume(proven: Dictionary[String, bool]) -> void:
 	resumed = true
 	_resumed_whole = rest.is_empty()
 	pass_note.sealed = PackedStringArray(_trusted.keys())
+	if not needs_note:
+		_select_replay()
 	_queue = rest
 	var trusted_materials: Array[String] = materials_of(_later, needs)
 	_kick = materials_of(_queue, needs)
 	_kick.append_array(unlisted(_kick + trusted_materials))
-	print("Shader warm-up: %d kinds were compiled here before and are unchanged, and come after the view; %d are held for." % [
+	print("Shader warm-up: %d unchanged draws after the view, %d held for." % [
 		_later.size(), _queue.size()])
+
+func _select_replay() -> void:
+	var count: int = _later.size()
+	_later = WarmMaterials.replay(_later, RenderPath.method(), RenderingServer.get_current_rendering_driver_name())
+	var shared: int = count - _later.size()
+	if shared > 0:
+		report_shader("replay", "selected=%d shared=%d" % [_later.size(), shared])
+		total -= shared
 
 func _begin_warm() -> void:
 	warm_start = true
-	var all_later: Array[Dictionary] = []
-	all_later.append_array(_queue)
-	all_later.append_array(_later)
-	_later = WarmMaterials.replay(all_later, RenderPath.method(), RenderingServer.get_current_rendering_driver_name())
-	if _later.size() != all_later.size():
-		report_shader("replay", "selected=%d shared=%d" % [_later.size(), all_later.size() - _later.size()])
-		total = _later.size()
+	_queue.append_array(_later)
+	_later = _queue
 	_queue = []
+	_select_replay()
 	_kick = []
 	cold = false
 	set_done = true
@@ -1257,7 +1265,8 @@ func _make_view() -> void:
 	_view = SubViewport.new()
 	_view.name = "WarmView"
 	_view.size = GraphicsSettings.glow_fit(Vector2i(128, 128), _view.scaling_3d_scale)
-	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_on_demand = tail and _trusting() and WarmMaterials.shares_layouts(RenderPath.method(), RenderingServer.get_current_rendering_driver_name())
+	_view.render_target_update_mode = SubViewport.UPDATE_ONCE if _on_demand else SubViewport.UPDATE_ALWAYS
 	add_child(_view)
 	var camera := Camera3D.new()
 	camera.far = 60.0
@@ -1510,11 +1519,16 @@ func _count_drawn() -> bool:
 		_shown_ids.append(kind_id(kind))
 		_drawn_ids[kind_id(kind)] = true
 		shown += 1
-	return WarmMaterials.unfade(_unfade)
+	var restored := WarmMaterials.unfade(_unfade)
+	if restored and _on_demand:
+		_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	return restored
 
 func _reveal(piece: Node3D) -> void:
 	var kind: Dictionary = piece.get_meta(&"warm_kind")
 	report_kind("show", kind, shown + _unfade.size() + 1)
+	if _on_demand and _unfade.is_empty():
+		_view.render_target_update_mode = SubViewport.UPDATE_ONCE
 	piece.visible = true
 	_unfade.append(piece)
 
@@ -1550,10 +1564,27 @@ func process_frame_work(_delta: float) -> void:
 			_traced = _step_name
 		_step_name = STAGE_NAMES[stage] if stage != Stage.MARK else "waiting for the compiler, before %s" % STAGE_NAMES[_after_mark]
 		_building = true
+		if tail:
+			replay_time.split(Time.get_ticks_usec(), _replay_work())
 		_advance(frame_ms)
+		if tail:
+			var marking := stage == Stage.MARK and _wait.begun() and not _overlaps()
+			var pause := maxi(0, _pause_until_ms - int(clock_ms.call())) if stage == Stage.REVEAL else 0
+			var ended := Time.get_ticks_usec()
+			replay_time.split(ended, "marker" if marking else "frame", ended + pause * 1000)
 		_building = false
 		_mask()
 		worst_script_usec = maxi(worst_script_usec, Time.get_ticks_usec() - began)
+
+func _replay_work() -> String:
+	match stage:
+		Stage.ATTACH: return "bind"
+		Stage.REVEAL: return "show"
+		Stage.MARK:
+			if _marker_wait > 0:
+				return "frame"
+			return "show" if _overlaps() else "marker"
+	return "pump"
 
 func _give_up(before: String) -> void:
 	capped = true
@@ -1568,6 +1599,13 @@ func _advance(frame_ms: float) -> void:
 	var again: bool = _drawn_now and _count_drawn()
 	if not _drawing and stage in UNDRAWN_HELD:
 		return
+	if stage == Stage.MARK and _after_mark == Stage.REVEAL:
+		if _drawn_now:
+			_bind_ms = maxf(_bind_ms, frame_ms)
+			if _marker_wait > 0:
+				_paced("bound", int(frame_ms))
+		if _marker_wait == 0 and _overlaps():
+			stage = Stage.REVEAL
 	match stage:
 		Stage.JUDGE:
 			if _text_known():
@@ -1593,15 +1631,9 @@ func _advance(frame_ms: float) -> void:
 			if let_in_pressed and _after_mark == Stage.OPEN:
 				stage = Stage.OPEN
 				return
-			if _after_mark == Stage.REVEAL and _drawn_now:
-				_bind_ms = maxf(_bind_ms, frame_ms)
-				if _marker_wait > 0:
-					_paced("bound", int(frame_ms))
 			if _marker_wait > 0:
 				if _drawn_now:
 					_marker_wait -= 1
-			elif _overlaps():
-				stage = _after_mark
 			elif not _wait.begun():
 				_paced("marks", 1)
 				_wait.begin(_since_ms, _asked_since, _wait_since_ms, _settle, _after_mark == Stage.ATTACH, _proof())
@@ -1994,7 +2026,9 @@ func _begin_tail() -> void:
 	_step = 2
 	if resumed and not let_in_pressed:
 		_cache_files0 = int(cache_files.call())
-	_tail_started_ms = Time.get_ticks_msec()
+	replay_time = ReplayTime.new()
+	replay_time.began = Time.get_ticks_usec()
+	replay_time.last = replay_time.began
 	_tail_pipelines0 = pipelines_all()
 	_wait_frames = 0
 	stage = Stage.PUMP
@@ -2013,7 +2047,9 @@ func unlisted(kicked: Array[String]) -> Array[String]:
 func _end_tail() -> void:
 	if _trusting():
 		_tail_compiled()
-	tail_ms = Time.get_ticks_msec() - _tail_started_ms
+	replay_time.split(Time.get_ticks_usec(), "frame")
+	tail_ms = (replay_time.last - replay_time.began) / 1000
+	say_now("SHADER_REPLAY " + replay_time.words())
 	tail_pipelines = pipelines_all() - _tail_pipelines0
 	tail = false
 	tail_done = true
@@ -2434,3 +2470,25 @@ static func make_mesh(format: int, primitive: int, blended: bool = false) -> Arr
 	if mesh.get_surface_count() != 1 or (mesh.surface_get_format(0) & FORMAT_BITS) != format:
 		return null
 	return mesh
+
+
+class ReplayTime:
+	var usec: Dictionary[String, int] = {"pump": 0, "bind": 0, "show": 0, "marker": 0, "pause": 0, "frame": 0}
+	var began := 0
+	var last := 0
+	var bucket := "frame"
+	var pause_end := 0
+
+	func split(now: int, following: String, until: int = 0) -> void:
+		var paused := clampi(pause_end - last, 0, now - last)
+		usec["pause"] += paused
+		usec[bucket] += now - last - paused
+		last = now
+		bucket = following
+		pause_end = until
+
+	func words() -> String:
+		var detail := "elapsed_us=%d" % (last - began)
+		for key: String in usec:
+			detail += " %s_us=%d" % [key, usec[key]]
+		return detail

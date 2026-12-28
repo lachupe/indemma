@@ -85,9 +85,67 @@ func run() -> void:
 	check_eq(marked.size(), 0, "no exit mark of the other room shows in a walled room, %d, first: %s" % [marked.size(), str(marked.slice(0, 8))])
 	print("hidden_way_other_room_smoke: %d walled sides with the other room's exit mark showing, %d seen from a third room" % [marked.size(), third_marked])
 	covered_sides(policy)
-	draw.free()
+	each_far_room_draws_its_own(policy)
 	policy.configure(map, {}, false)
+	guild_backing()
+	draw.free()
 	end_test(0)
+
+func guild_backing() -> void:
+	var edge := "8047:south|"
+	var backing := holder_of(edge) + SideKitDraw.WALLED_READING
+	var spans: Array[Vector2] = []
+	var drawn := 0
+	var expected := 0
+	draw.follow_discovery()
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.course_stones = draw.course_stones
+	view.build_map_room(map, overlay, "8047")
+	draw.follow_inside("8006")
+	for tile: Vector4i in pieces.tiles_of_room("8047"):
+		var prepared := draw.kit_prepared(draw.posed_of(tile))
+		var groups := TypedRead.dict(TypedRead.dict(prepared, "groups"), edge)
+		if groups.is_empty():
+			continue
+		draw.follow_frame(tile.x, [tile.y])
+		if not draw.built.has(tile):
+			draw.upload(tile)
+		draw.remask([tile])
+		var node := draw.built.get(tile) as Node3D
+		if node == null:
+			continue
+		var holder := node.get_node_or_null(backing) as Node3D
+		check(holder != null and holder.is_visible_in_tree(), "The guild wall faces the fountain")
+		if holder == null:
+			continue
+		var bays := ClosedBays.of_side(pieces, map, edge, tile)
+		var exterior: Array[Mesh] = []
+		for row: Array in bays.over(groups).values():
+			var mesh_name := str(row[0])
+			if mesh_name.ends_with(":lining"):
+				continue
+			check(mesh_name != bays.door, "The guild gate is absent outside")
+			exterior.append(draw.kit_mesh(mesh_name))
+			for pose: Transform3D in SideKitDraw.poses_of(row[4]):
+				var at := (pose.origin - bays.middle).dot(bays.tangent)
+				var radius := bays.width_of(mesh_name) * pose.basis.x.length() * 0.5
+				spans.append(Vector2(at - radius, at + radius))
+				expected += 1
+		for child: Node in holder.get_children():
+			var batch := child as MultiMeshInstance3D
+			if batch == null or not batch.is_visible_in_tree() or batch.multimesh == null:
+				continue
+			var mesh := batch.multimesh.mesh
+			if mesh != null and mesh in exterior and mesh.get_surface_count() > 0 and batch.has_meta("opaque_material"):
+				drawn += batch.multimesh.instance_count
+	view.free()
+	spans.sort()
+	var reach := -1.0
+	for span: Vector2 in spans:
+		if span.x <= reach:
+			reach = maxf(reach, span.y)
+	check(reach >= 1.0 and drawn > 0 and drawn == expected, "The opaque backing crosses the guild doorway without a gap: %s (%d/%d)" % [str(spans), drawn, expected])
 
 func covered_sides(policy: DiscoveryPolicy) -> void:
 	var cases: Array = faces_told_openly_on_one_side()
@@ -229,6 +287,81 @@ func kerbs(cases: Array) -> Array:
 		var side: int = Grid.SIDES.find(one[1])
 		return StreetDressing.pavement_runs(one[0], map)[side] if side >= 0 and StreetDressing.is_street(map, one[0]) else [])
 
+func each_far_room_draws_its_own(policy: DiscoveryPolicy) -> void:
+	var cases: Array = faces_whose_far_room_is_not_beside()
+	check(cases.size() > 0, "the map has ways whose two rooms do not stand beside each other")
+	policy.configure(map, {}, true)
+	var told_early: Array[String] = []
+	for one: Dictionary in cases:
+		if one["undrawn_before"] and not drawn_by(one).is_empty():
+			told_early.append(one["said"])
+	for one: Dictionary in cases:
+		policy.learn(one["room"], one["dir"])
+	var unseen: Array[String] = []
+	var free: Array[String] = []
+	var tally: Dictionary = {}
+	var built := 0
+	for one: Dictionary in cases:
+		var leaf := drawn_by(one).has(WayObject.LEAF)
+		built += 1 if one["built"] else 0
+		tally[one["kind"]] = int(tally.get(one["kind"], 0)) + 1
+		if one["built"] and not leaf:
+			unseen.append(one["said"])
+		elif not one["built"] and not one["seated_anyway"] and leaf:
+			free.append(one["said"])
+	print("hidden_way_other_room_smoke: %d hidden faces whose far room is not beside, %d drawn by us in a built wall, of them %d show no leaf once found; %d of the others stand free; by kind %s" % [cases.size(), built, unseen.size(), free.size(), tally])
+	check_eq(unseen.size(), 0, "a found hidden way whose far room is not beside shows its leaf in this room's built wall, first: %s" % str(unseen.slice(0, 12)))
+	check_eq(free.size(), 0, "no leaf is added where no built wall of ours holds it: a bare edge, or a way whose door a model draws, first: %s" % str(free.slice(0, 12)))
+	check_eq(told_early.size(), 0, "an unfound way shows nothing where only the far room drew it, first: %s" % str(told_early.slice(0, 8)))
+
+func faces_whose_far_room_is_not_beside() -> Array:
+	var cases: Array = []
+	var sides := WayRecords.sides(map)
+	for key: String in sides:
+		var row := TypedRead.dict(sides, key)
+		var faces := TypedRead.dict(row, "faces")
+		var leaf := TypedRead.text(TypedRead.dict(row, "leaf"), "kind")
+		var drawer := TypedRead.text(row, "drawer")
+		if not WayRecords.shuts(row) or leaf in ["", "none"] or drawer.begins_with("model:kit:") or drawer.is_empty():
+			continue
+		for f: String in faces:
+			var face := TypedRead.dict(faces, f)
+			var room := TypedRead.text(face, "room")
+			var side := Grid.SIDES.find(TypedRead.text(face, "dir"))
+			if side < 0 or not map.room_table.has(room) or TypedRead.flag(face, "falls") or TypedRead.flag(face, "leafless"):
+				continue
+			if face.has("model") or TypedRead.text(face, "wall").begins_with("model:") or not DiscoveryPolicy.face_conceals(face):
+				continue
+			var far: Array = faces.keys().filter(func(other: String) -> bool: return other != f).map(func(other: String) -> String: return TypedRead.text(TypedRead.dict(faces, other), "room"))
+			var beside: Array = map.layout.beside(room, side)
+			if far.is_empty() or far.any(func(id: String) -> bool: return beside.has(id)):
+				continue
+			var crosses: bool = faces.values().any(func(end: Dictionary) -> bool: return TypedRead.text(end, "frame") != TypedRead.text(face, "frame"))
+			var model_outside: bool = drawer.begins_with("model:") and crosses and TypedRead.text(face, "frame") != drawer.trim_prefix("model:gem:").trim_prefix("model:")
+			var wall := TypedRead.text(face, "wall")
+			var kind := "%s cover=%s wall=%s" % ["way_object" if drawer == "way_object" else "model", TypedRead.text(TypedRead.dict(face, "cover"), "of"),
+				TypedRead.text(face, "wall").get_slice(":", 0)]
+			cases.append({"room": room, "dir": TypedRead.text(face, "dir"), "said": "%s %s" % [room, TypedRead.text(face, "dir")],
+				"undrawn_before": model_outside and TypedRead.text(TypedRead.dict(face, "cover"), "of") == "leaf", "kind": kind,
+				"built": drawer == "way_object" and (wall == "kit" or wall.begins_with("course:")), "seated_anyway": WayObject.seats(row).has(f)})
+	return cases
+
+func drawn_by(one: Dictionary) -> Array[String]:
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.course_stones = draw.course_stones
+	view.build_map_room(map, overlay, one["room"])
+	var shown: Array[String] = []
+	for way: WayObject in WayObject.of_view(view):
+		if way.direction() != one["dir"] or not way.visible:
+			continue
+		for mesh: Node in way.find_children("*", "GeometryInstance3D", true, false):
+			if (mesh as Node3D).is_visible_in_tree():
+				shown.append(way.shown)
+				break
+	view.free()
+	return shown
+
 func faces_walled_until_the_way_is_seen() -> Array:
 	var cases: Array = []
 	var sides := WayRecords.sides(map)
@@ -288,6 +421,7 @@ func picture(room: String, direction: String, edge: String, standing: String, wh
 	var seen: Array = []
 	var view := MapRoomView.new()
 	root.add_child(view)
+	view.course_stones = draw.course_stones
 	view.build_map_room(map, overlay, room)
 	draw.follow_inside(standing)
 	if not edge.is_empty():
@@ -354,6 +488,7 @@ func behind(cases: Array, standing: String = "") -> Array:
 	for one: Array in cases:
 		var view := MapRoomView.new()
 		root.add_child(view)
+		view.course_stones = draw.course_stones
 		view.build_map_room(map, overlay, one[3])
 		draw.follow_inside(one[0] if standing.is_empty() else standing)
 		var seen: Array = []

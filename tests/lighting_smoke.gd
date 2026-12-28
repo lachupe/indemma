@@ -708,7 +708,11 @@ func unfound_way_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay:
 		"unfound: a roofed room is not lit by the open sky beyond a way not found: %s %.2f" % [lighting.outside_seen, lighting.outside_gloom])
 	check(is_zero_approx(MapLighting.mouth_share(catalogue, "34")), "unfound: nor a cave by the mouth beyond one")
 	own_daylight_checks(lighting, catalogue, overlay, policy)
+	var unfound_window: Array = window_fill(lighting, catalogue, overlay, "24")
 	policy.learn("24", "east")
+	var found_window: Array = window_fill(lighting, catalogue, overlay, "24")
+	check(unfound_window == found_window, "window light: a way not found changes nothing: %s then %s" % [unfound_window, found_window])
+	lighting.enter(catalogue, overlay, "24", true)
 	check(lighting.outside_seen and is_equal_approx(lighting.outside_gloom, 0.7),
 		"unfound: found where one stands, the room is lit as it is: %s %.2f" % [lighting.outside_seen, lighting.outside_gloom])
 	policy.learn("34", "east")
@@ -730,7 +734,77 @@ func own_daylight_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay
 	check(before == [lighting.outside_seen, lighting.outside_gloom],
 		"own light: finding a way changes nothing in a room lit by its own words: %s then %s" % [before,
 			[lighting.outside_seen, lighting.outside_gloom]])
+	window_light_checks(lighting, catalogue, overlay)
 	lighting.enter(catalogue, overlay, "24", true)
+
+
+func window_light(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay, id: String, instanced: bool = true, seen: bool = true) -> Dictionary:
+	if seen:
+		lighting.set("window_seen", func(_map: MapCatalogue, _said: MapOverlay, _id: String) -> bool: return true)
+	lighting.enter(catalogue, overlay, id, true)
+	lighting.in_instance = instanced
+	lighting.snap(lighting.sky)
+	var lit: Dictionary = {"ambient": lighting.current["ambient"], "colour": lighting.current["ambient_color"],
+		"sun": lighting.current["sun"], "backdrop": lighting.current["background"], "seen": lighting.outside_seen}
+	lighting.set("window_seen", Callable())
+	return lit
+
+func window_fill(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Array:
+	var lit: Dictionary = window_light(lighting, catalogue, overlay, id)
+	return [lit["ambient"], lit["colour"]]
+
+func window_light_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var day: float = lighting.hours["daylight"]
+	lighting.hours["daylight"] = 1.0
+	var bare: Dictionary = window_light(lighting, catalogue, overlay, "3", true, false)
+	var windowed: Dictionary = window_light(lighting, catalogue, overlay, "3")
+	var open_ambient: float = MapLighting.SKIES[BakedRooms.OPEN]["ambient"]
+	check(float(windowed["ambient"]) > float(bare["ambient"]) + 0.01 and float(windowed["ambient"]) < open_ambient,
+		"window light: a silent roofed room with a window is lit softly by day: %s against %s" % [windowed["ambient"], bare["ambient"]])
+	check(windowed["sun"] == bare["sun"] and windowed["backdrop"] == bare["backdrop"] and windowed["seen"] == bare["seen"],
+		"window light: it is not a sight of the outside: %s against %s" % [windowed, bare])
+	for said: Array in [["64", "the game's DARK"], ["65", "words that call it dim"]]:
+		var lit: Dictionary = window_light(lighting, catalogue, overlay, said[0])
+		var without: Dictionary = window_light(lighting, catalogue, overlay, said[0], true, false)
+		check(is_equal_approx(float(lit["ambient"]), float(without["ambient"])),
+			"window light: none in a room with %s: %s against %s" % [said[1], lit["ambient"], without["ambient"]])
+	for instanced: bool in [false, true]:
+		var closed: Dictionary = window_light(lighting, catalogue, overlay, "3", instanced, false)
+		var soft: Dictionary = window_light(lighting, catalogue, overlay, "3", instanced)
+		var sunlit: Dictionary = window_light(lighting, catalogue, overlay, "61", instanced, false)
+		var sky: float = maxf(float(lighting.outdoor()["ambient"]), float(closed["ambient"]))
+		var expected: float = lerpf(float(closed["ambient"]), sky, MapLighting.WINDOW_SHARE) if instanced else float(closed["ambient"])
+		check(is_equal_approx(float(soft["ambient"]), expected),
+			"window light: its share of the way from the roofed fill to the open sky's, instanced frames alone (instanced %s): %s against %s" % [
+				instanced, soft["ambient"], expected])
+		check(float(soft["sun"]) <= float(sunlit["sun"]) and bool(sunlit["seen"]) and not bool(soft["seen"]),
+			"window light: no more sun than a sunlit room, and the sight of the outside stays the sunlit room's (instanced %s): %s against %s" % [
+				instanced, soft, sunlit])
+	stated_daylight_checks(lighting, catalogue, overlay, windowed)
+	lighting.hours["daylight"] = 0.0
+	var night: Dictionary = window_light(lighting, catalogue, overlay, "3")
+	var dusk: Dictionary = window_light(lighting, catalogue, overlay, "3", true, false)
+	check(is_equal_approx(float(night["ambient"]), float(dusk["ambient"])) and night["colour"] == dusk["colour"],
+		"window light: none by night: %s against %s" % [night["ambient"], dusk["ambient"]])
+	for room: String in ["61", "63"]:
+		var stated: Dictionary = window_light(lighting, catalogue, overlay, room)
+		check(is_equal_approx(float(stated["ambient"]), float(dusk["ambient"])) and stated["colour"] == dusk["colour"],
+			"stated daylight: nothing by night in room %s: %s against %s" % [room, stated["ambient"], dusk["ambient"]])
+	lighting.hours["daylight"] = day
+
+
+func stated_daylight_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay, windowed: Dictionary) -> void:
+	var shared_closed: Dictionary = window_light(lighting, catalogue, overlay, "3", false, false)
+	for stated_by: Array in [["61", "words that tell of daylight"], ["63", "no roof"]]:
+		for seen: bool in [false, true]:
+			var stated: Dictionary = window_light(lighting, catalogue, overlay, stated_by[0], true, seen)
+			check(float(stated["ambient"]) >= float(windowed["ambient"]) - 0.0001,
+				"stated daylight: a room with %s is no darker than a silent room with a window (window %s): %s against %s" % [
+					stated_by[1], seen, stated["ambient"], windowed["ambient"]])
+		var shared: Dictionary = window_light(lighting, catalogue, overlay, stated_by[0], false, false)
+		check(is_equal_approx(float(shared["ambient"]), float(shared_closed["ambient"])),
+			"stated daylight: the shared world keeps the roofed fill in a room with %s: %s against %s" % [
+				stated_by[1], shared["ambient"], shared_closed["ambient"]])
 
 
 func house_walk_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:

@@ -100,11 +100,12 @@ func receive(package: String, payload: Variant) -> void:
 			apply_item_event(payload)
 
 func on_contents(payload: Dictionary) -> void:
+	var previous: Array[Dictionary] = objects.duplicate()
+	var old_id: int = server_id
 	server_id = MumeLink.server_id(payload)
 	seen = bool(payload.get("seen", true))
 	entered = bool(payload.get("entered", true))
-	if entered:
-		# A new room display: MMapper forgets its container listings here too.
+	if entered or server_id != old_id:
 		looked.clear()
 	objects.clear()
 	var listed: Variant = payload.get("objects", [])
@@ -112,14 +113,38 @@ func on_contents(payload: Dictionary) -> void:
 		for entry: Variant in listed:
 			if entry is Dictionary:
 				objects.append(_object(entry))
+	for index: int in looked.keys():
+		var current: Dictionary = object_at(index)
+		if current.is_empty() or index >= previous.size() or not same_container(previous[index], current, previous):
+			looked.erase(index)
 	for object: Dictionary in objects if entered else []:
 		var holds: Array[Dictionary] = _listed(object.get("holds"))
 		if bool(object.get("container", false)) and not holds.is_empty():
-			looked[int(object["index"])] = {"items": holds, "listingMode": "separate",
+			looked[int(object["index"])] = {"items": holds, "listingMode": "separate", "complete": not Protocol.cut_short(payload),
 				"target": "" if object.get("target") == null else str(object["target"])}
 	contents_received += 1
 	contents_changed.emit(server_id, objects)
 	show_containers()
+
+func same_container(previous: Dictionary, current: Dictionary, prior: Array[Dictionary]) -> bool:
+	for field: String in ["index", "name", "target", "keyword", "count", "handle", "container"]:
+		if previous.get(field) != current.get(field):
+			return false
+	for other: Dictionary in prior + objects:
+		if other.container and other.index != current.index and other.keyword == current.keyword and other.name == current.name:
+			return false
+	return true
+
+func record_look(index: int, payload: Dictionary) -> void:
+	var complete: bool = not Protocol.cut_short(payload) and payload.get("contentsKnown") != false
+	var before: Dictionary = looked.get(index, {})
+	if not complete and before.has("items"):
+		before["complete"] = false
+		return
+	var items: Array[Dictionary] = _listed(payload.get("items"))
+	var mode: String = str(before.get("listingMode", "unknown")) if before.get("items") == items else "unknown"
+	var target: String = "" if payload.get("target") == null else str(payload.target)
+	looked[index] = {"items": items, "listingMode": str(payload.get("listingMode", mode)), "target": target, "complete": complete}
 
 func on_container(event: Dictionary) -> void:
 	last_event = event
@@ -127,22 +152,18 @@ func on_container(event: Dictionary) -> void:
 	var index: int = _id(event.get("index"))
 	var action: String = str(event.get("action", ""))
 	var result: String = str(event.get("result", ""))
-	var held: bool = Protocol.cut_short(event) and looked.has(index)
-	if index >= 0 and not (held and action == "look"):
+	if index >= 0:
 		if action == "look" and result in ["contents", "empty"]:
-			var items: Array[Dictionary] = _listed(event.get("items"))
-			# The same look may have come as MMapper.Char.Container first, which says how MUME laid it out.
-			var before: Dictionary = looked.get(index, {})
-			var mode: String = str(before.get("listingMode", "unknown")) if before.get("items") == items else "unknown"
-			looked[index] = {"items": items, "listingMode": mode, "target": str(event.get("target", ""))}
+			var target: String = target_for(index)
+			if not object_at(index).get("container", false) or (not target.is_empty() and event.get("target") != null and str(event.target) != target):
+				looked.erase(index)
+			else:
+				record_look(index, event)
 		elif action in ["get", "put"] or result in ["closed", "not-found"]:
 			looked.erase(index)
 	container_event.emit(event)
 	react_to_container(event)
 
-## MMapper.Char.Container: a look into a container. One here (where "here", or no place but a
-## target naming a container of this room, as a closed one comes) is kept in `looked` under the
-## object it names; the player's own are the inventory's.
 func on_char_container(payload: Dictionary) -> void:
 	var where: String = "" if payload.get("where") == null else str(payload.get("where"))
 	if where != "here" and not where.is_empty():
@@ -151,13 +172,10 @@ func on_char_container(payload: Dictionary) -> void:
 	var index: int = index_for(target, "" if payload.get("keyword") == null else str(payload.get("keyword")))
 	if index < 0:
 		return
-	if bool(payload.get("closed", false)) or payload.get("contentsKnown") == false:
+	if bool(payload.get("closed", false)):
 		looked.erase(index)
-		return
-	if where.is_empty() or (Protocol.cut_short(payload) and looked.has(index)):
-		return
-	looked[index] = {"items": _listed(payload.get("items")),
-		"listingMode": str(payload.get("listingMode", "unknown")), "target": target}
+	elif not where.is_empty():
+		record_look(index, payload)
 
 ## MUME's reply to a get off the ground or a drop (MMapper.Char.Item), applied to `objects` at once (FIX.819, FIX.845):
 ## a thing picked up leaves it (one of a stack counts down), one dropped lies first, as MUME lists the newest first.
@@ -282,10 +300,14 @@ static func _named(object: Dictionary) -> String:
 ## of *an Elf*"). -1 when none or several could be.
 func index_for(target: String, keyword: String) -> int:
 	if not target.is_empty():
+		var derived: int = -1
 		for object: Dictionary in containers():
-			if object.get("target") != null and str(object["target"]) == target:
-				return int(object["index"])
-		return -1
+			var index: int = int(object["index"])
+			if target_for(index) == target:
+				return index
+			if target_for(index).is_empty() and LootRows.plain_target(objects, index, classifier) == target:
+				derived = index if derived == -1 else -2
+		return maxi(-1, derived)
 	var found: int = -1
 	var word: String = keyword.to_lower()
 	for object: Dictionary in containers():
@@ -367,6 +389,14 @@ func show_containers() -> void:
 ## under way, a failed pick. Nothing reacts yet.
 func react_to_container(_event: Dictionary) -> void:
 	pass
+
+func with_looked(object: Dictionary) -> Dictionary:
+	var known: Dictionary = looked.get(object["index"], {})
+	if known.is_empty():
+		return object
+	var shown: Dictionary = object.duplicate()
+	shown["holds"] = known["items"]
+	return shown
 
 func _object(entry: Dictionary) -> Dictionary:
 	var state: Variant = entry.get("state", {})

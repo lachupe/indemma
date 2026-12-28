@@ -236,6 +236,63 @@ static func knob_frame(seed: int, free: bool = false, hand: String = "") -> Dict
 	var frame: Dictionary = {"model": picked, "scale": [fit, fit, fit if closed else minf(fit, most.z / size.z)]}
 	return frame
 
+const KNOB_MOUTHS: StringName = &"knob_mouths"
+const KNOB_LEAF_IN: float = 1.1
+const KNOB_LEAF_SUNK: float = 0.14
+
+static func knob_stood(icon: PortalIcon) -> void:
+	if icon == null or not icon.has_meta(KNOB) or not icon.has_meta(MouthFrame.FRAME_OPENING) or not icon.is_inside_tree():
+		return
+	icon.add_to_group(KNOB_MOUTHS)
+	for node: Node in icon.get_tree().get_nodes_in_group(WayObject.GROUP):
+		var way := node as WayObject
+		if way != null:
+			way.meet_knob.call_deferred()
+
+static func knob_of(way: Node, face: Dictionary) -> PortalIcon:
+	if not way.is_inside_tree():
+		return null
+	for node: Node in way.get_tree().get_nodes_in_group(KNOB_MOUTHS):
+		var icon := node as PortalIcon
+		if icon != null and not icon.is_queued_for_deletion() and TypedRead.text(icon.way_in(), "room") == TypedRead.text(face, "room") \
+				and TypedRead.text(icon.way_in(), "dir") == TypedRead.text(face, "dir"):
+			return icon
+	return null
+
+static func knob_leaf_place(icon: PortalIcon) -> Transform3D:
+	var stood: Transform3D = icon.global_transform
+	return Transform3D(stood.basis.orthonormalized(), stood * Vector3(0.0, TypedRead.num_of(icon.get_meta(BankMouth.SILL, 0.0)), MouthFrame.FRAME_FRONT + KNOB_LEAF_IN))
+
+static func knob_leaf_size(icon: PortalIcon) -> Vector2:
+	var opening: Vector2 = icon.get_meta(MouthFrame.FRAME_OPENING)
+	var scale: Vector3 = icon.global_transform.basis.get_scale()
+	return Vector2(opening.x * scale.x, opening.y * scale.y)
+
+static func knob_seat_leaves(node: Node3D, mouth: Vector2) -> void:
+	var leaves: Array[MeshInstance3D] = WayObject.hung_leaves(node)
+	if leaves.is_empty():
+		return
+	var shut := AABB()
+	for leaf: MeshInstance3D in leaves:
+		var here: AABB = Door.of(leaf).transform_at(0.0) * leaf.mesh.get_aabb()
+		shut = here if shut.size == Vector3.ZERO else shut.merge(here)
+	var foot: float = clampf(shut.position.y, -mouth.y * KNOB_LEAF_SUNK, 0.0)
+	var grow: float = (maxf(shut.end.y, mouth.y) - foot) / maxf(shut.size.y, 0.01)
+	var seat := Transform3D(Basis.from_scale(Vector3(1.0, grow, 1.0)), Vector3(0.0, foot - shut.position.y * grow, 0.0))
+	for leaf: MeshInstance3D in leaves:
+		var door: Door = Door.of(leaf)
+		door.frame = seat * door.frame
+		door.aside = knob_aside(WayLid.leaf_bounds(leaf, door.transform_at(door.open_angle)), mouth.x * 0.5)
+		leaf.transform = door.transform_at(door.angle)
+
+static func knob_aside(open: AABB, half: float) -> Vector3:
+	var push := Vector3.ZERO
+	if open.position.x < half and open.end.x > -half:
+		push.x = half - open.position.x if open.get_center().x >= 0.0 else -half - open.end.x
+	if open.get_center().z > -KNOB_LEAF_IN:
+		push.z = -KNOB_LEAF_IN - open.get_center().z
+	return push
+
 static func knob_opening(word: String) -> Vector2:
 	if not str(LOOK_OF_WORD.get(word, NONE)) in [KNOB_LOOK, BANK]:
 		return Vector2.ZERO

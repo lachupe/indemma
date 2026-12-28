@@ -23,6 +23,7 @@ LOG, FOOT, STRAW, STONE = "vale_log", "home_foot", "home_thatch", "home_stone"
 LOG_MATERIAL, TIMBER = "home_log", "home_timber"
 THICK, EAVE_LIFT, LEAST = 0.42, 0.62, 0.9
 LONGEST, JOINT = 7.4, 1.1
+COURSE_JITTER, THINNEST, THICKEST = 0.012, 0.95, 1.08
 DOOR_FREE, WINDOW_FREE = 0.02, 0.01
 SHUTTER = (0.76, 1.8, 0.05)
 LOFT_WINDOW = (2.1, 1.3, 0.4)
@@ -296,9 +297,9 @@ class Build:
         return made
 
     def lay(self, key: str, wall: Wall, a: float, b: float, y: float, out: float = 0.02) -> dict:
-        thick = 2 * self.log["radius"] * self.rng.uniform(0.95, 1.08)
+        thick = 2 * self.log["radius"] * self.rng.uniform(THINNEST, THICKEST)
         yaw = SIDES[wall.side][2] + (180.0 if self.rng.random() < 0.5 else 0.0)
-        return self.row(key, LOG, wall.spot((a + b) / 2, y + self.rng.uniform(-0.012, 0.012), out), (b - a, thick, thick), yaw % 360.0, LOG_MATERIAL, self.colour)
+        return self.row(key, LOG, wall.spot((a + b) / 2, y + self.rng.uniform(-COURSE_JITTER, COURSE_JITTER), out), (b - a, thick, thick), yaw % 360.0, LOG_MATERIAL, self.colour)
 
     def footing(self, wall: Wall, key: str) -> list[dict]:
         doors = [(a - 0.05, b + 0.05) for a, b, y0, _y1 in wall.holes if y0 < 0.0]

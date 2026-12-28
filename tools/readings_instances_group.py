@@ -12,7 +12,7 @@ the grid cannot draw, span, storeys) and fixed `questions` (type, sites, parts, 
       OUT (JSON): the groups of world rooms drawn smaller than their cell (the edge table's `world` rows), gathered as
       readings_instances.py gathers a space (id small:<lowest room id>).
   python3 tools/readings_instances_group.py prepare GATHERED RUN --spaces=FILE [--rules=FILE] [--prompt=FILE]
-                                                    [--model=claude-sonnet-5-5] [--effort=medium] [--group=2]
+                                                    [--model=claude-sonnet-5-6] [--effort=medium] [--group=2]
       a run folder for tools/claude_batch.py. GATHERED may be several files joined by commas (spaces and small groups).
   python3 tools/readings_instances_group.py check GATHERED RUN --out=TABLE
       checks every answer (closed lists, every way answered, quotes verbatim in the named room's own words, no cave

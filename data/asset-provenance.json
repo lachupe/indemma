@@ -33657,7 +33657,7 @@
 		},
 		{
 			"id": "house-parts-town-finish",
-			"name": "Finishes of single houses in Bree, Fornost and Tharbad: painted plaster and boards, stalls, log posts, wool, hangings, mahogany, oak panels, soot, old brick, rusted plates, mould, silver and marble",
+			"name": "Finishes of single houses in Bree, Fornost, Tharbad and the elven village: painted plaster and boards, pale unpainted boards, stalls, log posts, wool, hangings, mahogany, oak panels, soot, old brick, rusted plates, mould, silver and marble",
 			"author": "modelled by the project with tools/house_lab/town_finish_parts.py and town_room_parts.py (Python), in the scans of the house kit: worn_mossy_plasterwall, rough_wood, weathered_brown_planks and medieval_red_brick (Poly Haven, CC0 1.0)",
 			"url": "https://polyhaven.com/a/worn_mossy_plasterwall",
 			"license": "CC0 1.0",
@@ -33670,7 +33670,7 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"96 pieces, 72,908 triangles, 54 to 2,976 each. Remake: python3 -m tools.house_lab.town_finish_parts --out assets/house_parts/town_finish.",
+				"101 pieces, 79,206 triangles, 54 to 2,976 each. Remake: python3 -m tools.house_lab.town_finish_parts --out assets/house_parts/town_finish.",
 				"Thirty-five single pieces of rooms (marble curve, canvas corner, red pattern, hammock stand; for Tharbad a coach shed, pigeon holes, a wall of knives, a pipe, a window, a dock, a canoe, two gobelins, a withered and a blue tapestry, blood streaks, a heap of weapons, a wall of armour, a padlocked back door, four door leaves, ten sheets of sewage and a plank landing), 16,566 triangles, colours baked into an embedded palette picture; no picture of another pack. Remake: python3 -m tools.house_lab.town_room_parts."
 			]
 		},
@@ -34033,7 +34033,7 @@
 			],
 			"added": "2026-12-25",
 			"notes": [
-				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from frame_land.bin, height_fine.bin, ground.bin, edges.json.gz, bree_crowns.json and the layout’s Bree ring courses. Remake: python3 -m tools.house_lab.bree_small --out assets/house_parts/small_towns --name bree --grow 1.5"
+				"Vertex-coloured GLBs of two surfaces (town, and ground painted like the land) with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from frame_land.bin, height_fine.bin, the land_place files, edges.json.gz, bree_crowns.json and the layout’s Bree ring courses. Remake: python3 -m tools.house_lab.bree_small --out assets/house_parts/small_towns --name bree --grow 1.5"
 			]
 		},
 		{
@@ -34050,7 +34050,7 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"Single-draw vertex-coloured GLBs with three authored LOD levels. Built from the town frame and plots in edges.json.gz, rooms.json.gz, the house kit crowns and plot designs, and the hand ring course. Remake: python3 -m tools.house_lab.fornost_small --world data/world"
+				"Vertex-coloured GLBs of two surfaces, the town and its ground, with three authored LOD levels. Built from the baked land's colours and heights, the town frame and plots in edges.json.gz, rooms.json.gz, the house kit crowns and plot designs, and the hand ring course. Remake: python3 -m tools.house_lab.fornost_small --world data/world"
 			]
 		},
 		{
@@ -34084,7 +34084,7 @@
 			],
 			"added": "2026-12-25",
 			"notes": [
-				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from frame_land.bin, ground.bin and edges.json.gz. Remake: python3 -m tools.house_lab.vale_small --out assets/house_parts/small_towns"
+				"Vertex-coloured GLBs of two surfaces (town, and ground painted like the land) with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from frame_land.bin, the land_place files and edges.json.gz. Remake: python3 -m tools.house_lab.vale_small --out assets/house_parts/small_towns"
 			]
 		},
 		{
@@ -34101,7 +34101,7 @@
 			],
 			"added": "2026-12-25",
 			"notes": [
-				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from the city's own design (wall, trees, grove, stair and lamps of data/house_kit/lorien_city.json, flets of data/house_kit/mallorn_frames.json), frame_land.bin, ground.bin and edges.json.gz. Remake: python3 -m tools.house_lab.lorien_small --out assets/house_parts/small_towns"
+				"Vertex-coloured GLBs of two surfaces (town, and ground painted like the land) with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from the city's own design (wall, trees, grove, stair and lamps of data/house_kit/lorien_city.json, flets of data/house_kit/mallorn_frames.json), frame_land.bin, the land_place files and edges.json.gz. Remake: python3 -m tools.house_lab.lorien_small --out assets/house_parts/small_towns"
 			]
 		},
 		{
@@ -34118,7 +34118,7 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"Single-draw vertex-coloured GLBs built from the Tharbad frame of edges.json.gz and existing hand gem's MAPEDIT.1505 footprint and river. Three authored LODs. Both water arches and live waterway remain the game's. Remake: python3 -m tools.house_lab.tharbad_small"
+				"Vertex-coloured GLBs of two surfaces, the town and its ground, built from the baked land's colours, the Tharbad frame of edges.json.gz and existing hand gem's MAPEDIT.1505 footprint and river. Three authored LODs. Both water arches and live waterway remain the game's. Remake: python3 -m tools.house_lab.tharbad_small"
 			]
 		},
 		{
@@ -34135,7 +34135,7 @@
 			],
 			"added": "2026-12-25",
 			"notes": [
-				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from frame_land.bin, ground.bin, edges.json.gz and elven_roofs.json. Remake: python3 -m tools.house_lab.havens_small --out assets/house_parts/small_towns"
+				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from frame_land.bin, edges.json.gz and elven_roofs.json; no ground plate and no water. Each hall is the small form of its own kit roof and of the havens_house walls under it (tools/house_lab/havens_halls.py). Remake: python3 -m tools.house_lab.havens_small --out assets/house_parts/small_towns"
 			]
 		},
 		{
@@ -36977,8 +36977,8 @@
 		},
 		{
 			"id": "rivendell-landmarks-1226",
-			"name": "Rivendell landmark structures (shelter, archways, banister, pavilion, marble harp, bridge hedge, vineyard railing)",
-			"author": "modelled by the project with tools/house_lab/rivendell_shelter.py, rivendell_archway.py, rivendell_overgrown_arch.py, rivendell_northern_open.py, and rivendell_entrance_vineyard.py",
+			"name": "Rivendell landmark structures (shelter, archways, banister, pavilion, marble harp, bridge hedge, vineyard railing and cottage)",
+			"author": "modelled by the project with tools/house_lab/rivendell_shelter.py, rivendell_archway.py, rivendell_overgrown_arch.py, rivendell_northern_open.py, rivendell_entrance_vineyard.py and rivendell_vineyard_cottage.py",
 			"url": "",
 			"license": "Indemma: the user's own work",
 			"attribution_required": false,
@@ -36989,7 +36989,7 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/rivendell_shelter.py, rivendell_archway.py, rivendell_overgrown_arch.py, rivendell_northern_open.py, and rivendell_entrance_vineyard.py."
+				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/rivendell_shelter.py, rivendell_archway.py, rivendell_overgrown_arch.py, rivendell_northern_open.py, rivendell_entrance_vineyard.py and rivendell_vineyard_cottage.py."
 			]
 		},
 		{
@@ -37139,7 +37139,7 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"Watertight vertex-coloured GLBs built deterministically from the six rooms’ own descriptions."
+				"Watertight vertex-coloured GLBs built from the room descriptions. The river posts use the carvings and climbing vines in 18141, 18143 and 18146."
 			]
 		},
 		{
@@ -37370,6 +37370,111 @@
 			"added": "2026-12-26",
 			"notes": [
 				"Watertight vertex-coloured GLBs built deterministically with tools/house_lab/harlond_h2.py for Harlond 17877, 1690, 1691, 1672, 1675 and 1679. Fountain Square (17219) keeps its existing ks2_fountain_grey_stone_town owner."
+			]
+		},
+		{
+			"id": "dwarven-hall-place-art",
+			"name": "Dwarven King's Hall",
+			"author": "Indemma, generated via Tripo Studio",
+			"license": "Redistribution pending review",
+			"redistribution_allowed": false,
+			"attribution_required": true,
+			"imported_formats": [
+				"webp"
+			],
+			"added": "2026-12-27",
+			"notes": [
+				"GPT Image 2.5, version 2. Original and prompt in Indemma Knowledge readings/blue-mountains-halls-2026-12-27/pictures."
+			],
+			"imported": "assets/zones/places/rooms",
+			"files": [
+				{
+					"path": "assets/zones/places/rooms/bm-kings-hall.webp",
+					"bytes": 102050,
+					"sha256": "5896cca2db8bc1bc1ca8089a8e6fd89cb53fdc91c2db5073120922a8e7f080c4"
+				}
+			]
+		},
+		{
+			"id": "white-tower-place-art",
+			"name": "White Tower place and room illustrations",
+			"author": "Indemma (AI-generated, separate from Freyja's zone paintings)",
+			"license": "Generated for Indemma from room descriptions; user checks terms before public release.",
+			"redistribution_allowed": false,
+			"attribution_required": true,
+			"imported_formats": [
+				"webp"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Converted from mume3d-knowledge/readings/white-tower-2026-12-26/pictures/{hall,exterior}.png (prompts archived beside sources).",
+				"Wired in data/places/room_art.json (113019 / server 5857329) and data/places/places.json (approach 112849, space:stone-walled-corridor-2); non-spoiler, credited separately from Freyja."
+			],
+			"imported": "assets/zones/places/rooms",
+			"files": [
+				{
+					"path": "assets/zones/places/rooms/white-tower-main-hall.webp",
+					"bytes": 83798,
+					"sha256": "c27156a9d7c8c567ca6d3d3631c5c907e6f3fa99346513a1e567ab768ac598a6"
+				},
+				{
+					"path": "assets/zones/places/rooms/white-tower-exterior.webp",
+					"bytes": 135078,
+					"sha256": "bd2c7801a15264888397bd0f75f98d99c75f58b303a5503b6cce166107114512"
+				}
+			]
+		},
+		{
+			"id": "seven-towns-place-art",
+			"name": "Seven towns",
+			"author": "Indemma, generated via Tripo Studio",
+			"license": "Rights holder confirmed redistribution in the public game on 2026-12-28 (FEAT.633)",
+			"redistribution_allowed": true,
+			"attribution_required": true,
+			"imported_formats": [
+				"webp"
+			],
+			"added": "2026-12-27",
+			"notes": [
+				"GPT Image 2.5 via Tripo Studio. Uncropped 960 × 720 cards. Originals, prompts and selection notes in Indemma Knowledge readings/seven-towns-2026-12-27."
+			],
+			"imported": "assets/zones/places/towns",
+			"files": [
+				{
+					"path": "assets/zones/places/towns/bree.webp",
+					"bytes": 185074,
+					"sha256": "6eb2d1b46e24f6023e3150316bd6081858d791990860d80299614fe43b6c1449"
+				},
+				{
+					"path": "assets/zones/places/towns/fornost.webp",
+					"bytes": 190298,
+					"sha256": "37cdde068a3a9a67ad45b3fee33e110ac21d50cd0e4ca3205f9e9fd2532f0f45"
+				},
+				{
+					"path": "assets/zones/places/towns/tharbad.webp",
+					"bytes": 131178,
+					"sha256": "9e3e681e44cabf169fafad54f014606807a5d5e22480ed37a21b58e7ebdfe3f9"
+				},
+				{
+					"path": "assets/zones/places/towns/grey-havens.webp",
+					"bytes": 127030,
+					"sha256": "4542970eff02ee9fab96519be83cde5cc4b2afa1c8d67602d590afc0e7988f51"
+				},
+				{
+					"path": "assets/zones/places/towns/lorien.webp",
+					"bytes": 216718,
+					"sha256": "0319f85421d188db64c4cf71d9379349ad8cf69edf7866d042aedc7d71607059"
+				},
+				{
+					"path": "assets/zones/places/towns/rivendell.webp",
+					"bytes": 189672,
+					"sha256": "943d9b98abb8b95fb0ff7eeae8436aefe3203650527df9bf3bc46c31296c8c13"
+				},
+				{
+					"path": "assets/zones/places/towns/ingrove.webp",
+					"bytes": 184390,
+					"sha256": "4d1e2e93aae971d2f5bdabdfcc36c4a624c744800adf45096b16ede862bbab12"
+				}
 			]
 		}
 	],

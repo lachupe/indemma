@@ -240,13 +240,117 @@ func check_open_corners() -> void:
 	heights[3] = 4.6
 	FrameLand.join_soil(corners, heights, kinds, water, 2, 2, 2.0)
 	check(is_nan(corners[4]), "A storey drop retains its vertical face")
+	var slope := PackedByteArray([1, 1, 1, 0])
+	FrameLand.join_soil(corners, heights, kinds, water, 2, 2, 2.0, slope)
+	check(is_nan(corners[4]), "A hillside ends at a separate ledge")
+	slope[3] = 1
+	water[3] = 1
+	FrameLand.join_soil(corners, heights, kinds, water, 2, 2, 2.0, slope)
+	check(is_nan(corners[4]), "A steep hillside cannot drag up the river bed")
+	water[3] = 0
 	heights[3] = 1.0
 	FrameLand.under_floors(heights, {"west":0, "north":0, "wide":1, "deep":1}, 2, Vector3i.ZERO,
 		[{"rect": Rect2(0, 0, 8, 8), "floor": 1.0}], kinds)
 	FrameLand.join_soil(corners, heights, kinds, water, 2, 2, 2.0)
 	check(is_nan(corners[4]), "A floor over open land also reserves its ground")
 
-func land_of(wide: int, deep: int, per: int, base: float, height_at: Callable, kind_at: Callable, turned: bool) -> PackedByteArray:
+func check_steep_hillside() -> void:
+	var land := FrameLandFile.new()
+	var raw := land_of(1, 1, 8, 0.0, func(column: int, row: int) -> float: return 3.0 * column + row,
+		func(_column: int, _row: int) -> int: return FrameLand.OPEN, false)
+	check(land.from_raw(raw), "Read a steep dry slope")
+	check(land.slope_on(&"f", 0).is_empty(), "Land without a hillside keeps step faces")
+	var entry := land.entry(&"f")
+	entry["slope_offset"] = land.body.size()
+	var slope := PackedByteArray()
+	slope.resize(land.point_count(&"f"))
+	slope.fill(1)
+	land.body.append_array(slope)
+	check_eq(land.slope_on(&"f", -1).count(1), 0, "A lower cut hides even steep hillside points")
+	check_eq(land.slope_on(&"f", 0), slope, "The surface still has its own slope after the cut")
+	entry["trees"] = [[36, "pine", 12.0, 0.5]]
+	var made := FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], 0)
+	var roots := TypedRead.arr(TypedRead.dict(made, "trees"), "pine")
+	check_eq(roots.size(), 1, "One hillside pine belongs to the drawn surface")
+	if not roots.is_empty():
+		var pose: Transform3D = roots[0]
+		check(pose.origin.is_equal_approx(Vector3(0, 14.0 - ForestBand.SINK, 0)), "The trunk starts at the shared corner on the steep slope")
+		check(is_equal_approx(pose.basis.y.length(), 12.0), "Tree height stays independent of the slope")
+	var cut := FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], -1)
+	check(TypedRead.dict(cut, "trees").is_empty(), "A hidden slope has no floating pines")
+	var ground := TypedRead.arr(made, "ground")
+	var verts: PackedVector3Array = ground[0]
+	var norms: PackedVector3Array = ground[1]
+	var shared := 0
+	for i: int in verts.size():
+		if is_zero_approx(verts[i].x) and is_zero_approx(verts[i].z):
+			shared += 1
+			check(is_equal_approx(verts[i].y, 14.0), "All faces on the steep slope share one corner")
+			check(norms[i].is_equal_approx(Vector3(-6, 4, -2).normalized()), "Lighting follows the steep ground")
+	check_eq(shared, 6, "Four adjacent quads share the point with no vertical fins")
+
+func soil_levels(ground: Array, at: Vector2) -> int:
+	var verts: PackedVector3Array = ground[0]
+	var norms: PackedVector3Array = ground[1]
+	var levels := {}
+	for i: int in range(verts.size()):
+		if absf(norms[i].y) > 0.5 and Vector2(verts[i].x, verts[i].z).distance_to(at) < 0.01:
+			levels[snappedf(verts[i].y, 0.01)] = true
+	return levels.size()
+
+func check_cliff_along_slope() -> void:
+	var spacing: float = Grid.SIZE / 8.0
+	var open := func(_column: int, _row: int) -> int: return FrameLand.OPEN
+	for turned: bool in [false, true]:
+		var land := FrameLandFile.new()
+		check(land.from_raw(land_of(4, 8, 8, -100.0,
+				func(column: int, row: int) -> float: return (8.0 if column < 16 else 0.0) - 1.5 * row, open, turned)), "the cliff decodes (%s)" % land.reason)
+		var ground: Array = drawn(land, [], turned)
+		var line: float = 16.0 * spacing - Grid.SIZE * 0.5
+		var toothed: int = 0
+		for row: int in range(12, 53):
+			toothed += int(soil_levels(ground, Vector2(line, row * spacing - Grid.SIZE * 0.5)) != 2)
+		check_eq(toothed, 0, "A cliff running along a slope has one unbroken top edge and one foot")
+		var face := Rect2(line - 0.5, 12.0 * spacing - Grid.SIZE * 0.5, 1.0, 40.0 * spacing)
+		check_eq(hanging(ground, face), [] as Array[Vector3], "Its face meets the ground above and below")
+		var ending := FrameLandFile.new()
+		check(ending.from_raw(land_of(4, 4, 8, -100.0,
+				func(column: int, row: int) -> float: return 0.0 if row < 16 else (1.5 if column < 16 else 3.0), open, turned)), "the end decodes (%s)" % ending.reason)
+		var middle: float = 16.0 * spacing - Grid.SIZE * 0.5
+		check_eq(soil_levels(drawn(ending, [], turned), Vector2(middle, middle)), 1, "Where a drop can be walked round, the ground is one surface")
+
+func check_bank_beside_water() -> void:
+	var spacing: float = Grid.SIZE / 8.0
+	var open := func(_column: int, _row: int) -> int: return FrameLand.OPEN
+	for turned: bool in [false, true]:
+		var land := FrameLandFile.new()
+		check(land.from_raw(land_of(2, 2, 8, -100.0,
+				func(column: int, row: int) -> float: return -2.0 if column < 8 else 2.0 - 0.3 * row, open, turned,
+				func(column: int, _row: int) -> int: return int(column < 8))), "the shore decodes (%s)" % land.reason)
+		var ground: Array = drawn(land, [], turned)
+		var line: float = 8.0 * spacing - Grid.SIZE * 0.5
+		var toothed: int = 0
+		for row: int in range(4, 13):
+			toothed += int(soil_levels(ground, Vector2(line, row * spacing - Grid.SIZE * 0.5)) != 2)
+		check_eq(toothed, 0, "A bank sloping along the water has one unbroken top edge over its bed (turned %s)" % turned)
+		var face := Rect2(line - 0.5, spacing - Grid.SIZE * 0.5, 1.0, 14.0 * spacing)
+		check_eq(hanging(ground, face), [] as Array[Vector3], "The bank's face meets the ground above and the bed below")
+
+func check_wall_foot_beside_water() -> void:
+	var spacing: float = Grid.SIZE / 8.0
+	for turned: bool in [false, true]:
+		var land := FrameLandFile.new()
+		check(land.from_raw(land_of(2, 2, 8, -100.0,
+				func(column: int, row: int) -> float: return 0.4 * column if row < 8 else -4.0,
+				func(column: int, row: int) -> int: return FrameLand.OPEN if row < 8 else (FrameLand.ROOM if column < 8 else FrameLandFile.WATER),
+				turned, func(column: int, row: int) -> int: return int(row >= 8 and column >= 8))), "the wet wall decodes (%s)" % land.reason)
+		var ground: Array = drawn(land, [], turned)
+		var line: float = 8.0 * spacing - Grid.SIZE * 0.5
+		var face := Rect2(line - 3.0 * spacing, line - 0.1, 3.0 * spacing + 0.1, 0.2)
+		check_eq(hanging(ground, face), [] as Array[Vector3], "A wall's foot follows the ground to the water's corner (turned %s)" % turned)
+
+func land_of(wide: int, deep: int, per: int, base: float, height_at: Callable, kind_at: Callable, turned: bool,
+		water_at: Callable = func(_column: int, _row: int) -> int: return 0) -> PackedByteArray:
 	var size_of := Vector2i(deep, wide) if turned else Vector2i(wide, deep)
 	var across: int = size_of.x * per
 	var down: int = size_of.y * per
@@ -264,15 +368,19 @@ func land_of(wide: int, deep: int, per: int, base: float, height_at: Callable, k
 	var heights := PackedByteArray()
 	heights.resize(2 * across * down)
 	var kinds := PackedByteArray()
+	var waters := PackedByteArray()
 	for row: int in range(down):
 		for column: int in range(across):
 			var at := Vector2i(row, column) if turned else Vector2i(column, row)
 			heights.encode_s16(2 * (row * across + column), roundi(float(height_at.call(at.x, at.y)) * 100.0))
 			kinds.append(int(kind_at.call(at.x, at.y)))
+			waters.append(int(water_at.call(at.x, at.y)))
 	raw.append_array(heights)
 	raw.append_array(kinds)
 	var none := PackedByteArray()
-	none.resize(across * down * 3)
+	none.resize(across * down)
+	raw.append_array(none)
+	raw.append_array(waters)
 	raw.append_array(none)
 	return raw
 
@@ -498,7 +606,7 @@ func concurrent_caps_and_shells() -> void:
 	check(is_same(plane, land.shell_plane(&"f", 0)), "computing a cap reuses the same shell plane")
 	var answers: Array[Dictionary] = []
 	answers.resize(FrameLandFile.CAPS_MOST * 2)
-	var group: int = FanOut.start(func(i: int) -> void: answers[i] = land.shell_plane(&"f", i), answers.size(), "shell planes")
+	var group: int = Workers.start_fan_out(func(i: int) -> void: answers[i] = land.shell_plane(&"f", i), answers.size(), "shell planes")
 	for i: int in answers.size():
 		land.cap_of(&"f", i)
 	FanOut.wait(group)
@@ -542,6 +650,10 @@ func run() -> void:
 	check_dry_profile()
 	check_socket()
 	check_open_corners()
+	check_steep_hillside()
+	check_cliff_along_slope()
+	check_bank_beside_water()
+	check_wall_foot_beside_water()
 	check_ground_under_walls()
 	check_wall_foot_at_joined_soil()
 	check_ground_beside_socket()

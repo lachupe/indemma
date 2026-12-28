@@ -340,6 +340,8 @@ static func entrances(catalogue: MapCatalogue) -> Array[Dictionary]:
 		var to: String = str(front.get("to", ""))
 		if not way in ENTRANCE_WAYS or not catalogue.room_table.has(room) or not catalogue.room_table.has(to):
 			continue
+		if not to in catalogue.room_table.leads(room, way):
+			continue
 		if hidden_place(catalogue, PackedStringArray([to])) or seen.has(room + " " + way):
 			continue
 		seen[room + " " + way] = true

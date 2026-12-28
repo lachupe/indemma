@@ -78,6 +78,7 @@ static func cave_terrain(terrain: String) -> bool:
 const SHELL: String = "shell"
 const BUILDER: String = "builder"
 const BUILT_LOOKS: Array[String] = [MaterialRule.TIMBER, MaterialRule.CANVAS, MaterialRule.LEATHER]
+const HOUSE_FINISH: String = "finish_"
 
 static func _has(key: String, text: String) -> bool:
 	return WordLists.rx(key).search(text) != null
@@ -99,7 +100,7 @@ static func said_built(patch: Dictionary, terrain: String, name: String, descrip
 static func drawer(answer: Dictionary, terrain: String, name: String, description: String, under_rock: bool, up_a_tree: bool, kit: String,
 		family: String, look: String = "", said_a_building: bool = false) -> Dictionary:
 	var built: Dictionary = {"drawer": BUILDER, "finish": ""}
-	if said_a_building:
+	if said_a_building or kit.begins_with(HOUSE_FINISH):
 		return built
 	var woven: bool = up_a_tree and CaveRule.applies_to(terrain)
 	var has_walls: bool = not kit.is_empty() or look in BUILT_LOOKS

@@ -12,6 +12,7 @@ signal held_connect_cancelled
 var ports: Contexts
 var step_cautions: StepCautions
 var map_match: MapMatch
+var changed_rooms: ChangedRooms = null
 var readers: SessionReaders
 var console: ConsolePanel
 var hud: Hud
@@ -56,6 +57,7 @@ func _init(session_readers: SessionReaders, session_ports: Contexts) -> void:
 	ports = session_ports
 	step_cautions = StepCautions.new(session_ports)
 	readers = session_readers
+	changed_rooms = readers.make_changed_rooms()
 	auto_commands.clock = func() -> int: return readers.clock.msec()
 	skills = readers.skills
 	quiet = readers.quiet
@@ -144,6 +146,12 @@ func setup_link() -> void:
 	occupants.bind(room_chars)
 	occupants.races.persist = ports.persist()
 	occupants.races.load_file()
+	occupants.looks.persist = ports.persist()
+	occupants.looks.load_file()
+	hud.group.looks = occupants.looks
+	occupants.looks.own_name = func() -> String: return ports.session.vitals.character if ports.session.vitals != null else ""
+	occupants.looks.changed.connect(func(_key: String) -> void: hud.group.refresh())
+	occupants.looks.shared_changed.connect(func(_names: Dictionary) -> void: hud.group.refresh())
 	mob_db.listen(room_chars)
 	mob_db.noted.connect(hud.reaction_places.tell)
 	collector.bind_contexts(ports)
@@ -155,6 +163,10 @@ func setup_link() -> void:
 	unknown_rooms.load_file()
 	ports.ui.add_node(unknown_rooms)
 	map_match.unknown_rooms = unknown_rooms
+	changed_rooms.persist = ports.persist()
+	changed_rooms.load_file()
+	ports.ui.add_node(changed_rooms)
+	changed_rooms.listen(ports.session.link_now(), func() -> MapCatalogue: return null if ports.map.loading() else ports.map.catalogue())
 	ports.ui.add_node(collector)
 	collector.listen(room_chars, mob_db, ports.session.link_now())
 	collector.status_changed.connect(console.set_side_status)
@@ -221,6 +233,7 @@ func setup_link() -> void:
 		ports.ui.add_node(readers.comms_feed)
 	if readers.skill_intel != null:
 		ports.ui.add_node(readers.skill_intel)
+		readers.skill_intel.listen(ports.session.link_now())
 		important_log.held_for_info = readers.skill_intel.holds
 		readers.skill_intel.people_read.connect(func(list: PlayerList, _source: String) -> void:
 			commands.note_people(list.names()))
@@ -313,6 +326,7 @@ func setup_link() -> void:
 	weather.listen(ports.session.link_now(), xml_stream)
 	lighting.bind(world_clock, weather)
 	lighting.door_open = way_door_open
+	lighting.closed_behind = MapRoomView.closed_behind
 	ports.ui.add_node(WindowLight.Night.new(world_clock))
 	ports.ui.add_node(weather_view)
 	weather_view.bind(lighting)
@@ -560,6 +574,8 @@ func setup_group_window() -> void:
 	group_window.frames_shown = func() -> bool: return hud.group_shown
 	group_window.set_frames_shown = hud.set_group_shown
 	group_window.put_cards_back = hud.group.put_back
+	group_window.greeting = own_greeting
+	group_window.introduce = introduce_myself
 	hud.mount(group_window, Hud.Mount.OVERLAY, group_window.close)
 	hud.laid_out.connect(func() -> void:
 		if group_window.visible:
@@ -849,6 +865,7 @@ func on_speech_heard(element: Dictionary) -> void:
 	if commands != null:
 		commands.note_candidate(LastTeller.sent_from_speech(element), LastTeller.Tier.TELL)
 		commands.note_candidate(LastTeller.speaker_from_speech(element), LastTeller.Tier.SEEN)
+		commands.input_controller.steps.heard(RoomSteps.spoken_with(element))
 	hud.group_calls().speech(element)
 	if readers != null and readers.comms_feed != null:
 		readers.comms_feed.on_speech(element)
@@ -898,6 +915,23 @@ func on_group_tell(_package: String, payload: Variant) -> void:
 	if commands != null:
 		commands.note_candidate(LastTeller.teller(speaker), LastTeller.Tier.SEEN)
 	notify_tell(LastTeller.GROUP, LastTeller.teller(speaker), TypedRead.text(fields, "text"), LastTeller.Source.GROUP)
+	occupants.looks.hear(LastTeller.teller(speaker), TypedRead.text(fields, "text"))
+
+func own_greeting() -> String:
+	return occupants.looks.greeting(occupants.looks.avatars.avatar_for(ports.session.profile())) if group.has_players() else ""
+
+func own_look() -> Dictionary:
+	var profile: Dictionary = ports.session.profile()
+	var named: String = PlayerRaces.key_of(ports.session.vitals.character) if ports.session.vitals != null else ""
+	if named.is_empty() or not ports.session.gate.in_game or PlayerRaces.key_of(str(profile.get("name", ""))) != named:
+		return {}
+	var avatar: String = occupants.looks.avatars.avatar_for(profile)
+	return {"name": named, "avatar": avatar} if not avatar.is_empty() else {}
+
+func introduce_myself() -> void:
+	var words: String = own_greeting()
+	if not words.is_empty():
+		sink.send("gtell " + words)
 
 func hear_tell(kind: String, named: String, text: String, source: LastTeller.Source) -> void:
 	if named.is_empty():

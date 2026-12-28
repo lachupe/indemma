@@ -139,7 +139,10 @@ func run() -> void:
 	check_model_keeps_cover()
 	check_kit_fronts()
 	check_ring_covers()
+	await check_run_behind_a_course()
 	check_own_bay()
+	check_stretched_ring_cover()
+	check_leaning_ring_cover()
 	check_cuts_of_stand_ins()
 	check_own_gate()
 	check_town_face_gate()
@@ -466,6 +469,21 @@ func check_ring_covers() -> void:
 	var closed_cut: ArrayMesh = WayObject.cut_to_window(wall, Vector2(1.0, low), across, 0.0, 1, true)
 	check(closed_cut.get_faces().size() > open_cut.get_faces().size() and closed_cut.get_aabb().is_equal_approx(open_cut.get_aabb()), "a closed cut has caps inside the same box")
 
+func check_run_behind_a_course() -> void:
+	const PATH: String = "res://assets/props/meshy-p1/Wall_Ashlar_Straight.glb"
+	var row: Dictionary = ring_row(true, 5.4, 2.4, [[-0.44, 0.0], [0.0, 0.44]], 1.0, PATH)
+	var run: Dictionary = row["faces"]["b"]["cover"]
+	row["faces"]["b"]["cover"] = {"of": "course", "kind": "fence", "mesh": "fence", "piece": "", "colour": "", "stones": [], "behind": run}
+	var way: WayObject = WayObject.make(row, "b")
+	root.add_child(way)
+	way.draw_state(false, false)
+	var behind: Node = way.find_child("Behind", true, false)
+	check(behind != null and behind.find_child("CoverPiece", false, false) != null, "unfound, the ring's run stands behind the face's own course")
+	way.draw_state(false, true)
+	await process_frame
+	check(way.find_child("Behind", true, false) == null, "found, the run behind the course is gone")
+	way.free()
+
 func check_own_bay() -> void:
 	const PATH: String = "res://assets/props/meshy-p1/Wall_Ashlar_Straight.glb"
 	const DEEP: float = 3.1
@@ -489,6 +507,46 @@ func check_own_bay() -> void:
 		way.draw_state(false, true)
 		check(way.find_child("OwnBay", true, false) == null or way.shown != WayObject.COVER, "face %s: once found the bay is gone" % f)
 		way.free()
+
+func check_leaning_ring_cover() -> void:
+	const PATH: String = "res://assets/props/meshy-urgent/Palisade_Run_Village.glb"
+	var mesh: Mesh = CaveKit.loaded(CaveKit.DRAWN_KEY + PATH.trim_prefix("res://assets/").trim_suffix(".glb"), PATH)
+	var wide: float = mesh.get_aabb().size.x
+	var cover: Dictionary = {"of": "ring", "path": PATH, "scale": 1.0, "width": wide, "height": 2.4, "foot": 0.0, "rise": 0.3, "span": [2.0, 2.44],
+		"turned": true, "shade": 2}
+	var way := WayObject.new()
+	var node := Node3D.new()
+	way.ring_cover(node, cover)
+	var piece := node.get_node_or_null("CoverPiece") as MeshInstance3D
+	var feet := Vector2(INF, INF)
+	if piece != null:
+		for surface: int in range(piece.mesh.get_surface_count()):
+			for vertex: Vector3 in piece.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+				var at: Vector3 = piece.transform * vertex
+				if at.x < -wide * 0.45:
+					feet.x = minf(feet.x, at.y)
+				elif at.x > wide * 0.45:
+					feet.y = minf(feet.y, at.y)
+	check(absf(feet.y - feet.x - 0.3 * 0.95) < 0.08, "a leaning ring cover's foot rises from one neighbour's to the other's: %s" % feet)
+	node.free()
+	way.free()
+
+func check_stretched_ring_cover() -> void:
+	const PATH: String = "res://assets/props/meshy-urgent/Palisade_Run_Village.glb"
+	const STRETCH: float = 1.36
+	var mesh: Mesh = CaveKit.loaded(CaveKit.DRAWN_KEY + PATH.trim_prefix("res://assets/").trim_suffix(".glb"), PATH)
+	var wide: float = mesh.get_aabb().size.x * STRETCH
+	var cover: Dictionary = {"of": "ring", "path": PATH, "scale": 1.0, "stretch": STRETCH, "width": wide, "height": 2.4, "foot": 0.0, "span": [2.0, 2.44],
+		"turned": false, "shade": 2}
+	var way := WayObject.new()
+	var node := Node3D.new()
+	way.ring_cover(node, cover)
+	var piece := node.get_node_or_null("CoverPiece") as MeshInstance3D
+	var box: AABB = piece.transform * piece.mesh.get_aabb() if piece != null else AABB()
+	check(piece != null and is_equal_approx(piece.transform.basis.get_scale().x, STRETCH), "a stretched ring cover is stretched along the wall as its neighbours are")
+	check(absf(box.size.x - wide) < 0.02 and absf(box.size.y - 2.4) < 0.02, "a stretched ring cover is as wide and as high as it says: %s" % box)
+	node.free()
+	way.free()
 
 func check_cuts_of_stand_ins() -> void:
 	const PATH: String = "res://assets/props/meshy-p1/Wall_Ashlar_Straight.glb"
@@ -813,7 +871,7 @@ func entered_house(outside: Dictionary, inside: Dictionary, secret: bool = true)
 func check_model_keeps_cover() -> void:
 	var wood: Dictionary = wall_cover("forest_edge", "thicket", "3f6232")
 	var kit: Dictionary = {"of": "kit", "family": "worked", "kit": "", "reach": [0.35, 0.35]}
-	var houses: Array[Array] = [["a gap in a wood", wood, {}], ["an open line", {"of": "leaf"}, kit], ["a gap in a wood, secret from both", wood, kit]]
+	var houses: Array[Array] = [["a gap in a wood", wood, {}], ["an open line", {"of": "leaf", "word": ""}, kit], ["a gap in a wood, secret from both", wood, kit]]
 	for each: Array in houses:
 		check_hidden_house(str(each[0]), entered_house(each[1], each[2]))
 	var plain: Dictionary = entered_house(wood, {}, false)
@@ -822,7 +880,7 @@ func check_model_keeps_cover() -> void:
 	falls["faces"]["a"]["falls"] = true
 	check(not WayObject.draws_face(falls, "a"), "a covered face behind a waterfall gets no WayObject, a model's too")
 	var standing: Dictionary = house_way("model:space:hut", "kit", "a")
-	standing["faces"]["a"].merge({"secret": true, "covered": true, "cover": {"of": "leaf"}}, true)
+	standing["faces"]["a"].merge({"secret": true, "covered": true, "cover": {"of": "leaf", "word": ""}}, true)
 	check(WayObject.make(standing, "a") == null, "a house that stands in place before the find keeps its own front")
 
 func check_hidden_house(said: String, row: Dictionary) -> void:
@@ -1059,7 +1117,7 @@ func check_found_secret_plank() -> void:
 	view.id = "71"
 	view.door_entries.assign([{}, {}, {}, {}])
 	var row: Dictionary = WayFixture.row_between("71", 2, "72", {"kind": "plank", "material": "timber", "hinge": "a"}, true, 2.95, 3.5, 0.6, true)
-	row["faces"]["a"]["cover"] = {"of": "leaf"}
+	row["faces"]["a"]["cover"] = {"of": "leaf", "word": ""}
 	var way: WayObject = WayObject.make(row, "a")
 	holder.add_child(way)
 	way.draw_state(false, false)
@@ -1092,7 +1150,7 @@ func check_found_secret_plank() -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	policy.configure(catalogue, {}, true)
 	var tracked_row: Dictionary = WayFixture.row_between("71", 2, "72", {"kind": "plank", "material": "timber", "hinge": "a"}, true, 2.95, 3.5, 0.6, true)
-	tracked_row["faces"]["a"]["cover"] = {"of": "leaf"}
+	tracked_row["faces"]["a"]["cover"] = {"of": "leaf", "word": ""}
 	var tracked: WayObject = WayObject.make(tracked_row, "a")
 	holder.add_child(tracked)
 	tracked.follow(catalogue, doors, policy)

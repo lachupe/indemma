@@ -7,6 +7,7 @@
 uniform vec3 backlight : source_color = vec3(0.30, 0.32, 0.20);
 #ifdef PALETTE_LEAF_CARDS
 uniform float alpha_cut = 0.5;
+uniform float veil = 0.0;
 uniform float cut_y = 1.0e6;
 uniform bool from_above = false;
 #else
@@ -53,7 +54,7 @@ void fragment() {
 	float opening_pixel = pixel_width(opening);
 	float lens_pixel = pixel_width(lens);
 #ifdef PALETTE_LEAF_CARDS
-	if (world.y > cut_y) {
+	if (world.y > cut_y || leaves_out(veil, lens, lens_pixel)) {
 		discard;
 	}
 #endif
