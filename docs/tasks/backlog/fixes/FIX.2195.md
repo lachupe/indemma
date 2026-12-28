@@ -52,3 +52,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+28 Dec, cause confirmed by a red test; aa3446b in indemma-libs cures the fame without a number and hides a closed unreadable answer. Added on a report of the session Cockpit tickets: a marker answer that arrives after the read ended still shows; hidden by sent token for about 60 s, on the same branch.
