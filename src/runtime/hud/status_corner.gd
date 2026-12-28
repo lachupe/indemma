@@ -27,7 +27,7 @@ var stat := StatPeek.new()
 var progress_row := Control.new()
 var xp_bar := XpBar.new()
 var tp_bar := XpBar.new()
-var xp_gain := HudStyle.text("", HudStyle.SMALL_SIZE, &"xp")
+var xp_gain := HudStyle.text("", HudStyle.SMALL_SIZE)
 var moments: CharMoments
 var _gain: int = 0
 var _gain_at: float = -INF
@@ -58,6 +58,7 @@ func _init() -> void:
 	xp_gain.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	xp_gain.clip_text = true
 	xp_gain.visible = false
+	HudStyle.follow(xp_gain, [&"font_color"], func(c: Control) -> Color: return HudStyle.ink(c, &"xp"))
 	HudStyle.shadowed(xp_gain)
 	purse_money.name = "PurseMoney"
 	purse_money.font_px = HudStyle.TINY_SIZE

@@ -250,6 +250,7 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func check_gain(hud: Hud, vitals: CharVitals) -> void:
+	var original_clock: Callable = vitals.clock
 	var clock := SessionClock.frozen_at(100.0)
 	vitals.clock = clock.seconds
 	var source := CharMoments.new()
@@ -299,3 +300,5 @@ func check_gain(hud: Hud, vitals: CharVitals) -> void:
 	vitals.receive(Protocol.CHAR_VITALS, {"xp": 132456})
 	check(gain.text == "+123,456 xp" and gain.size.x >= gain.get_theme_font(&"font").get_string_size(gain.text, HORIZONTAL_ALIGNMENT_LEFT, -1, gain.get_theme_font_size(&"font_size")).x,
 		"a six-digit XP gain fits beside a wide purse on a 1024px display")
+	corner.follow_moments(null)
+	vitals.clock = original_clock
