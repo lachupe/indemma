@@ -10,11 +10,12 @@ verification: {"scenario": "8036 eyes 90 pitch 0.11 clear 12.5 shows supported g
 topic_plan: "self"
 fast_check: "geometry and material checks"
 deep_check: "matched views after bake"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 stage: "in-progress"
 branch: "fix/rv-light-28"
 worktree: "mume3d-rv-light-28"
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-light-28", "branch": "fix/rv-light-28", "started": "2026-12-28T17:11:42Z"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+review: {"reviewer": "entry_review and entry_fresh", "model": "Codex", "day": "2026-12-28", "sha": "032d87e020ea", "verdict": "land", "check": ["lighting_smoke"], "remaining": "Verify matched post-bake view and check supports on descent.", "source": "storage/topics/rivendell-final-1228/entry-review.md and entry-fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # FIX.2196 — Rivendell entrance gallery ceiling, carved stone, stair and shadow under the observatory
@@ -44,3 +45,15 @@ Previous camera in storage/topics/rivendell-final-1228/paint.views on the test m
 ## Handoff / resume
 
 House kit Rivendell, following integration/rv-stairs-1228.
+
+## Independent review 2026-12-28 · 032d87e020ea · entry_review and entry_fresh
+
+- reviewer: entry_review and entry_fresh
+- model: Codex
+- day: 2026-12-28
+- sha: 032d87e020ea
+- verdict: land
+- check: lighting_smoke
+- remaining: Verify matched post-bake view and check supports on descent.
+- source: storage/topics/rivendell-final-1228/entry-review.md and entry-fresh.md
+- recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
