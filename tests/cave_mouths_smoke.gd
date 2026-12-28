@@ -294,7 +294,13 @@ func a_natural_leg_leaves_the_way_in_sight() -> void:
 	room(map, "5", Vector3i(1, -1, 0), "WATER", {"west": "4"})
 	room(map, "8", Vector3i(-1, -1, 0), "WATER", {"east": "4"})
 	bake_made_up(map, MapOverlay.new())
+	# Which water a bridge spans is the bake's; the legs only read it, so the made-up map states it.
+	map.layout.land.under["4"] = ["2", "8", "5"]
 	check_eq(MapLayout.river_under(map.layout, "2"), "4", "The made-up river runs under the made-up bridge")
+	print("made-up bridge: frame %s, whole cell %s, drop %.2f, banks %s" % [map.layout.frame_of("2"),
+		map.layout.rect_of("2").is_equal_approx(RectIndex.cell_rect(map.layout.cell_of("2"))),
+		map.layout.ground.room_floor("2") - map.layout.ground.room_floor("4"),
+		range(4).map(func(side: int) -> String: return BridgeAbutment.bank_across(map, "2", side))])
 	var seats_path: String = map.bake_folder.path_join(BakeFolder.MOUTH_SEATS)
 	var seats_file := FileAccess.open(seats_path, FileAccess.WRITE)
 	seats_file.store_string(JSON.stringify({"drawn": {"4:north": {"drawn": "abutment_opening"}, "4:south": {"drawn": "abutment_opening"}}}))
