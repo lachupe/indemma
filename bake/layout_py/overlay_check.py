@@ -958,8 +958,10 @@ def valid_waterfall(value):
         return False
     if "hole" in value and (partner != "wall" or not finite_number(value["hole"]) or not 1.0 <= float(value["hole"]) <= grid.CELL_UNITS):
         return False
+    if "hole_high" in value and ("hole" not in value or not finite_number(value["hole_high"]) or not 1.0 <= float(value["hole_high"]) <= grid.CELL_UNITS):
+        return False
     for part, said in value.items():
-        if part == "hole":
+        if part in ("hole", "hole_high"):
             continue
         if part in ("width", "along"):
             if not finite_number(said) or (part == "width" and not 0.0 < float(said) <= grid.CELL_UNITS) \

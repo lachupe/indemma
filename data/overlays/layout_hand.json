@@ -10864,6 +10864,9 @@
 		"mume:15222853": {
 			"water_pace": {"evidence": "MAPEDIT.1565 (the user, 2026-12-28, of the Within a Rocky Passage 100528 where the whole river runs through): \"Also, i thiugh the water would be moving\"; its words, via its neighbours: \"Rushing water\". The reading gave 1.52; the fastest water, rapids, runs at 1.8. Undo: drop this line", "origin": "hand", "pace": 1.8}
 		},
+		"mume:13587293": {
+			"waterfall": {"evidence": "The user, 2026-12-28, of the river out of the Within a Rocky Passage 100528: \"This is not a city-walls tunnel, this is a natural passage for the river\" and \"It goes from south to the west. And the passage should be bigger it think. The whole river flows through it\" (MAPEDIT.1580). Its words: \"A continuous stream of water gushes out of a hole halfway up the eastern rockwall.\" The hole is 8 wide as the passage; the cliff stands about 5 over the water, so its lip is at 2.4 and it is 2.4 high, not the passage's 6.5. Undo: drop this line", "hole": 2.4, "hole_high": 2.4, "origin": "hand", "partner": "wall", "side": "east", "width": 6.67}
+		},
 		"mume:640209": {
 			"waterfall": {"evidence": "The user, 2026-12-24, of the sewer over Fornost's pond: \"how can they push though sewer ABOVE? If thats the western part, the sewer should be sort of west and above from the buildings. I.e. the city is below and to the east of the old castle\"; then: \"you are allowed to fix such things, report though\" (FIX.1614). Its words: \"A small, decorative stream of water flows through a hole in the side of the cliff a dozen or so feet above the surface, and gently plunges down into the pond\"; the hole at the tunnel's floor, a storey up (hand-20261224-fornost-cliff). Undo: drop this line", "hole": 4.6, "origin": "hand", "partner": "wall", "side": "west", "width": 1.6},
 			"ways": {"up": "climb"}

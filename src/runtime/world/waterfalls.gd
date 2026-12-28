@@ -50,6 +50,7 @@ const WALL_HIGH: float = 2.6
 const HOLE_HIGH: float = 1.5
 const HOLE_SPAN: float = 0.6
 const HOLE_SEEK: float = 0.375
+const SLOPE_STEP: float = 1.0 / 64.0
 const HOLE_TINT := Color(0.16, 0.155, 0.15)
 const WALL_SINK: float = 0.6
 const WALL_SEEK: float = 0.4
@@ -199,7 +200,8 @@ func rebuild() -> void:
 
 static func shape_key(fall: Dictionary, spray: bool) -> String:
 	return var_to_str([fall["top"], fall["foot"], fall["side"], fall["profile"], fall["width"], fall["scale"],
-		fall.get("hanging", false), fall["tint"], spray, fall.get("behind", ""), fall.get("reaches", false), fall.get("hole", false)])
+		fall.get("hanging", false), fall["tint"], spray, fall.get("behind", ""), fall.get("reaches", false), fall.get("hole", false),
+		fall.get("hole_high", HOLE_HIGH), fall.get("lean", 0.0)])
 
 func placed(window: MapWindow, field: GroundField, id: String) -> Dictionary:
 	var before: Dictionary = _placed.get(id, {})
@@ -464,27 +466,51 @@ func wall_fall(window: MapWindow, field: GroundField, id: String, side: int, ent
 		from -= WALL_SEEK
 	if is_nan(foot.y):
 		return {"why": "no drawn ground found"}
-	var rock: float = rock_past(window.catalogue, id, side, float(entry.get("along", 0.0)), float(entry["hole"]) + HOLE_HIGH) if entry.has("hole") else NAN
-	var bored: bool = not is_nan(rock)
+	var hole_high: float = TypedRead.num(entry, "hole_high", HOLE_HIGH)
+	var rock := Vector2(NAN, NAN)
+	if entry.has("hole"):
+		rock = rock_past(window.catalogue, id, side, TypedRead.num(entry, "along", 0.0), TypedRead.num(entry, "hole", 0.0), hole_high)
+	var bored: bool = not is_nan(rock.x)
 	var high: float = (float(entry["hole"]) if bored else WALL_HIGH) * scale
 	if bored:
-		var face: Vector3 = placed * (normal * (half + rock) + shift)
+		var face: Vector3 = placed * (normal * (half + rock.x) + shift)
 		foot = Vector3(face.x, foot.y, face.z)
 	var lip: Vector3 = foot + Vector3.UP * high
 	var side_length: float = (placed * (normal * half + along * half) - placed * (normal * half - along * half)).length()
 	var width: float = minf(float(entry.get("width", WIDTH_LAND)) * scale, side_length * SIDE_SHARE)
 	return {"top": id, "foot": id, "side": side, "lip": lip, "out": out, "drop": high, "width": width,
-		"hole": bored, "scale": scale, "profile": PackedVector3Array([lip, foot]), "hanging": true, "wall": true, "reaches": false,
+		"hole": bored, "hole_high": hole_high, "lean": (rock.y - rock.x) / hole_high if bored else 0.0,
+		"scale": scale, "profile": PackedVector3Array([lip, foot]), "hanging": true, "wall": true, "reaches": false,
 		"reach_lip": Vector3(NAN, NAN, NAN), "reach_out": Vector3.ZERO, "foot_unseen": false, "unseen": false,
 		"tint": STREAM_TINT}
 
-static func rock_past(catalogue: MapCatalogue, id: String, side: int, along: float, high: float) -> float:
+static func rock_past(catalogue: MapCatalogue, id: String, side: int, along: float, hole: float, hole_high: float) -> Vector2:
 	var layout: MapLayout = catalogue.layout
 	var frame: StringName = layout.frame_of(id)
 	var rect: Rect2 = layout.rect_of(id)
 	var toward := Vector2(NORMALS[side].x, -NORMALS[side].z)
 	var middle: Vector2 = rect.get_center() + toward * rect.size * 0.5 + toward.orthogonal().abs() * along
-	return rock_beyond(FrameLandFile.of(catalogue), frame, middle, toward, SpaceRead.floor_in_frame(layout, id, frame) + high)
+	var lip: float = SpaceRead.floor_in_frame(layout, id, frame) + hole
+	var land: FrameLandFile = FrameLandFile.of(catalogue)
+	if frame == MapLayout.WORLD and not land.has_frame(frame):
+		var height := func(cell: Vector2) -> float: return layout.ground.land_at_point(cell.x * Grid.SIZE, -cell.y * Grid.SIZE)
+		return slope_face(height, middle, toward, lip, lip + hole_high)
+	var rock: float = rock_beyond(land, frame, middle, toward, lip + hole_high)
+	return Vector2(rock, rock)
+
+static func slope_face(height: Callable, middle: Vector2, toward: Vector2, lip: float, top: float) -> Vector2:
+	var none := Vector2(NAN, NAN)
+	var face: float = NAN
+	for k: int in range(int(ceilf(HOLE_SEEK * 2.0 / SLOPE_STEP)) + 1):
+		var past: float = k * SLOPE_STEP - HOLE_SEEK
+		var high: float = height.call(middle + toward * past)
+		if is_nan(face) and high >= lip:
+			if k == 0:
+				return none
+			face = past
+		if high >= top:
+			return Vector2(face, past) * Grid.SIZE
+	return none
 
 static func rock_beyond(land: FrameLandFile, frame: StringName, middle: Vector2, toward: Vector2, level: float) -> float:
 	if not land.has_frame(frame):
@@ -628,12 +654,19 @@ func draw_fall(window: MapWindow, fall: Dictionary, spray: bool) -> Node3D:
 		DrawReach.camera_end(pool, SHEET_REACH)
 		node.add_child(pool)
 	if bored:
-		node.add_child(hole_of(hole_mesh(fall), HOLE_TINT))
+		var dark: MeshInstance3D = hole_of(hole_mesh(fall), HOLE_TINT)
+		dark.transform = leaning(fall)
+		node.add_child(dark)
 	if str(fall.get("behind", "")) == "opening":
 		node.add_child(hole_of(opening_mesh(fall)))
 		if not own:
 			node.add_child(face_of(fall))
 	return node
+
+static func leaning(fall: Dictionary) -> Transform3D:
+	var back: Vector3 = -(fall["out"] as Vector3) * float(fall["lean"])
+	var lip: Vector3 = fall["lip"]
+	return Transform3D(Basis(Vector3.RIGHT, Vector3.UP + back, Vector3.BACK), -back * lip.y)
 
 static func hole_of(mesh: ArrayMesh, tint: Color = OpeningDark.ROCK) -> MeshInstance3D:
 	var hole := MeshInstance3D.new()
@@ -734,7 +767,7 @@ static func hole_mesh(fall: Dictionary) -> ArrayMesh:
 	var out: Vector3 = fall["out"]
 	var scale: float = float(fall["scale"])
 	var base: Vector3 = (fall["lip"] as Vector3) + out * OPENING_OFF * scale + Vector3.DOWN * 0.1 * scale
-	return OpeningDark.arch_fan(base, out, float(fall["width"]) * HOLE_SPAN, HOLE_HIGH * scale)
+	return OpeningDark.arch_fan(base, out, float(fall["width"]) * HOLE_SPAN, float(fall["hole_high"]) * scale)
 
 static func face_mesh(fall: Dictionary) -> ArrayMesh:
 	var placed: Array = opening_at(fall)

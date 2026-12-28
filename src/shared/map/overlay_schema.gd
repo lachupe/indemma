@@ -780,8 +780,11 @@ static func valid_value(kind: String, value: Variant) -> bool:
 			if value.has("hole") and (value.get("partner", "across") != "wall" or not finite_number(value["hole"])
 					or float(value["hole"]) < 1.0 or float(value["hole"]) > Grid.SIZE):
 				return false
+			if value.has("hole_high") and (not value.has("hole") or not finite_number(value["hole_high"])
+					or float(value["hole_high"]) < 1.0 or float(value["hole_high"]) > Grid.SIZE):
+				return false
 			for part: Variant in value:
-				if part == "hole":
+				if part == "hole" or part == "hole_high":
 					continue
 				if part in ["width", "along"]:
 					if not finite_number(value[part]) or (part == "width" and (float(value[part]) <= 0.0 or float(value[part]) > Grid.SIZE)) \

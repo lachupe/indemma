@@ -100,6 +100,10 @@ func rock_past_a_side() -> void:
 	check(is_nan(Waterfalls.rock_beyond(land, &"f", side, Vector2.LEFT, 95.0)), "no rock where the land stays under the hole")
 	check(is_nan(Waterfalls.rock_beyond(land, &"f", side, Vector2.RIGHT, 6.1)), "nor on the open side")
 	check(is_nan(Waterfalls.rock_beyond(land, &"g", side, Vector2.LEFT, 6.1)), "nor in a frame with no land")
+	var cliff := func(cell: Vector2) -> float: return clampf((cell.x - 0.25) * 40.0, 0.0, 5.0)
+	var face: Vector2 = Waterfalls.slope_face(cliff, Vector2(0.5, 0.0), Vector2.RIGHT, 2.0, 4.0)
+	check(face.x < 0.0 and face.y > face.x, "A cliff inside the room takes the hole on its slope, leaning back with it: %s" % str(face))
+	check(is_nan(Waterfalls.slope_face(cliff, Vector2(0.5, 0.0), Vector2.RIGHT, 2.0, 6.0).x), "none where the cliff is lower than the hole")
 
 func synthetic() -> void:
 	check(OverlaySchema.valid_value("waterfall", {"side": "", "partner": "across", "role": "", "basis": "drop", "origin": "reading", "evidence": "x"}),
