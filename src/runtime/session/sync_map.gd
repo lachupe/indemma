@@ -15,7 +15,7 @@ const HEADER: int = 8 + COUNTS * 4
 const TEXT_COLUMNS: int = 4
 const STALE_S: int = 7 * 24 * 60 * 60
 const OWN_JSON: String = "^map-v1-([0-9a-f]{16}|unhashed)\\.json$"
-const OWN_PACKED: String = "^map-v[0-9]+-([0-9a-f]{16}|" + UNSTAMPED + ")\\.sync$"
+const OWN_PACKED: String = "^map-v[0-9]+-([0-9a-f]{16}|" + UNSTAMPED + "(-[0-9]+)?)\\.sync(\\.-?[0-9]+\\.-?[0-9]+\\.tmp)?$"
 
 
 class Texts:
@@ -45,11 +45,17 @@ static func path_for(map: MapCatalogue) -> String:
 	var stamp: String = UNSTAMPED
 	if not map.source_hash.is_empty():
 		stamp = stamp_of(map.source_hash, MapBake.in_map(map, BakedRooms.NAME).get_base_dir().path_join(RoomTable.MANIFEST))
+	if stamp == UNSTAMPED:
+		stamp = "%s-%d" % [UNSTAMPED, OS.get_process_id()]
 	return "%s/%s" % [FOLDER, name_of(stamp)]
 
 
 static func name_of(stamp: String) -> String:
 	return "map-v%d-%s.sync" % [VERSION, stamp]
+
+
+static func is_unstamped(path: String) -> bool:
+	return path.get_file().begins_with(name_of(UNSTAMPED).get_basename())
 
 
 static func bytes_of(map: MapCatalogue, maze: Callable = Callable()) -> PackedByteArray:
@@ -134,7 +140,7 @@ static func store(path: String, bytes: PackedByteArray) -> Error:
 
 
 static func ensure(map: MapCatalogue, path: String, maze: Callable = Callable()) -> String:
-	if path.get_file() != name_of(UNSTAMPED) and is_whole(path) and touch(path):
+	if not is_unstamped(path) and is_whole(path) and touch(path):
 		return ""
 	return write(map, path, maze)
 

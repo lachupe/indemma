@@ -101,7 +101,9 @@ func kept_only_whole(map: MapCatalogue, path: String) -> void:
 func named_and_pruned(map: MapCatalogue, whole: PackedByteArray) -> void:
 	var folder: String = test_path("position_sync_%s" % SyncMap.UNSTAMPED)
 	DirAccess.make_dir_recursive_absolute(folder)
-	var unstamped: String = folder.path_join(SyncMap.name_of(SyncMap.UNSTAMPED))
+	var unstamped: String = folder.path_join(SyncMap.path_for(map).get_file())
+	check(SyncMap.is_unstamped(unstamped) and unstamped.get_file().contains(str(OS.get_process_id())),
+		"a map with no stamp gets a file of this game alone: %s" % unstamped.get_file())
 	check(_put(unstamped, whole) and SyncMap.ensure(map, unstamped).is_empty()
 		and FileAccess.get_file_as_bytes(unstamped) == SyncMap.bytes_of(map), "a map with no stamp is written every time")
 	var current: String = folder.path_join(SyncMap.name_of("0123456789abcdef"))
@@ -116,12 +118,16 @@ func named_and_pruned(map: MapCatalogue, whole: PackedByteArray) -> void:
 	var foreign: Array[String] = [folder.path_join("notes.sync"), folder.path_join("map-v1-mine.json")]
 	for path: String in [other] + json + foreign:
 		check(_put(path, whole), "%s is there" % path.get_file())
+	var left: String = AtomicFile.staging_path(other)
+	check(_put(left, whole), "a killed write left its file")
 	var now: int = int(Time.get_unix_time_from_system())
 	SyncMap.prune(current, now)
 	check(FileAccess.file_exists(current) and FileAccess.file_exists(other), "a recent file of another map is kept")
+	check(FileAccess.file_exists(left), "a write that may still run is kept")
 	check(json.all(func(path: String) -> bool: return not FileAccess.file_exists(path)), "the old JSON files are deleted")
 	SyncMap.prune(current, now + SyncMap.STALE_S + 60)
 	check(not FileAccess.file_exists(other) and not FileAccess.file_exists(unstamped), "old packed files are deleted")
+	check(not FileAccess.file_exists(left), "and what a killed write left")
 	check(FileAccess.file_exists(current), "the current file stays, however old")
 	check(foreign.all(func(path: String) -> bool: return FileAccess.file_exists(path)), "a file the game does not name is left alone")
 	for name: String in DirAccess.get_files_at(folder):
