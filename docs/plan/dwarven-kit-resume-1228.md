@@ -1,6 +1,13 @@
 # Dwarven kit and Blue Mountains follow-up
 
-Snapshot taken on 28 December 2026 at 21:19 CET, before the proposed 22:00 package. Start with [FEAT.844, Blue Mountains visual acceptance](../tasks/backlog/features/FEAT.844.md). The first task on return is to establish which world actually shipped. No job is running for this session. No decision is waiting on the user.
+## Current handover · 28 December 2026, 21:35 CET
+
+The user reopened Moria alongside the Blue Mountains work. This supersedes the earlier hold on Moria. Start with [FEAT.844, Blue Mountains visual acceptance](../tasks/backlog/features/FEAT.844.md) and [the Moria junction plan](moria-junctions.md). Claude confirmed the division on the board in da971fde608d. The fork uses the same bearing rule as Dum Khazdul. Centre ribs on the gate piers. Keep the three road profiles legible.
+
+- Claude session 8d4accec leads FEAT.879, western fork assembly, placement, ways, piece_floor and lighting. Its branch feat/moria-western-fork-1228 included both pending kit tips by 8dd69a6265. The branch is a development build. Its presence does not establish a release. Coordinate dwarven_hall.gd and kit_stair.gd edits before writing. Use ADR 0583. Keep the hall continuous and leave site selection local to the junction work.
+- The dwarf kit session owns the shared kit, Blue Mountains and smaller sites. Arch storage/ered1228/fork-kit/index.html is an independent walkable variant of Claude's study. Original unchanged. See supports.js, approach.png and shots/roof.png. The two inner piers at local north 6.25 and −4.6 carry the ribs. The outer ribs follow the cant and the north wall takes a bracket above the guard approach. All 23 offline checks passed and plan.json matched the original byte for byte. The carved lozenge is optional. Study lights remain illustrative. Validate the real return arrow and the multi-storey descent with Claude in the client.
+- On Arch, in the assigned client checkout, run `PYTHONPATH=. python3 ../storage/ered1228/verify-installed.py` before scheduling captures. The nb5 baseline flags the absent 97313 relief and room 23's missing authored rows. Compare storage/ered1228/nb5-preflight.txt. The sample grade passed 123 points and the memorial branch has four facing pairs. Neither substitutes for the installed world. The red peak approach is 119449 looking west to 64.
+- Check the actual package status. The 22:00 window was unconfirmed. Follow the coordinator's reply to 1a9e333f394a. Do not start a parallel bake.
 
 ## First ten minutes after a pause
 
@@ -71,7 +78,7 @@ The user's mnemonic was “S U E S W W N”. The graph has additional repeated s
 
 - Bugfixing was working on MAPEDIT.1583, pond and painted hall front at 81 seen from 17652 and 84, MAPEDIT.1584, drying rack, and MAPEDIT.1585, Kizdin west arch from 69 to 68. Board reply e03fa375419b confirms they own the front and closing the open right side. Keep the fitted gate on the built side and preserve the opening width. Check the combined result when available. Do not take over a live assignment.
 - FIX.2213 concerns black corners between a square door leaf and a stepped gate head. It was unassigned at the snapshot. Check its current owner and whether the defect survives the arch work before assigning anything. Keep desktop UI issues with UX.
-- No Moria rollout, including shared-kit selection changes. Leave Blue Mountains mines alone. Reuse the kit in other places only with evidence of worked dwarven stone. Preserve painted ceilings, genuinely low occupied storeys and archaeological ruins. Read ADRs 0087, 0186, 0190, 0210 and 0456. For further art changes recover the House kit and Tripo references through the board and compare them alongside actual eye-height views.
+- Coordinate Moria with Claude as above. No automatic whole-region rollout. Leave Blue Mountains mines alone. Reuse the kit in other places only with evidence of worked dwarven stone. Preserve painted ceilings, genuinely low occupied storeys and archaeological ruins. Read ADRs 0087, 0186, 0190, 0210 and 0456. For further art changes recover the House kit and Tripo references through the board and compare them alongside actual eye-height views.
 
 ## Evidence and how to finish
 
