@@ -45,3 +45,7 @@ Performance confirmed no overlapping zoom sweep on 2026-12-28. Existing PERF.178
 ## Handoff / resume
 
 2026-12-28 CET. Probe 34ac0b420e under review. Measurements pending.
+
+## Note 2026-12-28
+
+Laptop 2026-12-28, probe 1ff575cbe5: no primitive change at sizes 90 and 165, no time difference beyond spread; size 40 was still loading batches, scale_mismatch not zero, for the author to judge. storage/topics/laptop-1228/RESULTS.md
