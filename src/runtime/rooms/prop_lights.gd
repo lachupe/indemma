@@ -14,6 +14,8 @@ const COLOR_COLD := Color(0.62, 0.82, 1.0)
 const COLOR_CANDLE := Color(1.0, 0.78, 0.44)
 const COLOR_PALE_ROCK := Color(1.0, 0.93, 0.80)
 const COLOR_PORCH := Color(1.0, 0.72, 0.34)
+const PORCH_LAMP: StringName = &"porch_lamp"
+const PORCH_ENERGY: float = 1.8
 
 const KIND_SPECS: Dictionary[String, Dictionary] = {
 	"street": {"color": COLOR_STREET, "energy": 2.1, "range": 10.5, "attenuation": 1.65, "at": 0.86, "orb": 0.14, "night": true},
@@ -160,8 +162,17 @@ static func attach_porch(parent: Node3D, at: Vector3) -> MeshInstance3D:
 	if parent == null:
 		return null
 	var orb := add_glow_orb(parent, at, 0.11, COLOR_PORCH, true, 1.0)
-	add_prop_lamp(parent, at + Vector3.DOWN * 0.1, COLOR_PORCH, 1.8, 9.5, 1.65, true)
+	orb.set_meta(PORCH_LAMP, add_prop_lamp(parent, at + Vector3.DOWN * 0.1, COLOR_PORCH, PORCH_ENERGY, 9.5, 1.65, true))
 	return orb
+
+static func put_porch_out(orb: GeometryInstance3D, out: bool) -> void:
+	orb.set_instance_shader_parameter("glow_strength", 0.0 if out else 1.0)
+	var lamp: OmniLight3D = orb.get_meta(PORCH_LAMP)
+	lamp.set_meta("energy", 0.0 if out else PORCH_ENERGY)
+	if out:
+		lamp.light_energy = 0.0
+		lamp.visible = false
+	MapLighting.lamp_built()
 
 static func warm_drawn() -> Array[Dictionary]:
 	var holder := Node3D.new()
