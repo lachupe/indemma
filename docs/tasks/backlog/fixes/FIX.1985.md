@@ -16,7 +16,7 @@ branch: "fix/1985-passage-shadow-1228"
 worktree: "mume3d-bf-2035"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2035", "branch": "fix/1985-passage-shadow-1228", "started": "2026-12-28T13:31:05Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "5a71b7ab4ec7", "verdict": "hold", "check": ["face_opening_smoke"], "remaining": "the panel's side and top faces are pulled through the wall: black line beside the arch, black bars over the doors from above", "source": "storage/topics/bugfixing-1224b/review-independent-115.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "624f8b7cfbc6", "verdict": "land", "check": ["face_opening_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-132.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1985 — Rivendell 111187 north: a stone wall stands behind the open double door
@@ -94,3 +94,15 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 28 Dec, 2b7dc64941 judged by Bugfixing on 1985-sheet-3.png: the black line beside the arch is gone, the black bars above the doors seen from above remain. Goes on: the panel draws only inside the opening.
+
+## Independent review 2026-12-28 · 624f8b7cfbc6 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 624f8b7cfbc6
+- verdict: land
+- check: face_opening_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-132.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
