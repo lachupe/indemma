@@ -16,6 +16,7 @@ landed_work: "6aa9cc258063"
 review: {"reviewer": "corpse-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "6aa9cc258063", "verdict": "land", "check": ["containers_smoke"], "source": "<storage>/readings/hardening-five-1227/review-513.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "landed": "6aa9cc258063 2026-12-28"}
 stage: "live"
 stage_note: "Missing to close: camera unclear: the text of FEAT.513 names request 8fedfda870c5f69bf0cdce734dda007f; say whose request it is with task_index.py set FEAT.513 --request=ID, or --drop-request=ID --note=WHY where it is only quoted \u00b7 planned: scenario \u00b7 a killed animal lies in its own body, also after leaving and coming back"
+requests: ["8fedfda870c5f69bf0cdce734dda007f"]
 ---
 
 # FEAT.513 — Corpse models: most creatures have no corpse model
