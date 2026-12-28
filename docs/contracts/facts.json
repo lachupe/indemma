@@ -20958,7 +20958,7 @@
    "sees": "whether the rock of a cave opens round a hidden way up or down: never in the tiles; in its patch, drawn once the way is found (ADR 0504). The ground alone lies level where the way will stand, found or not, as at a hidden door (FIX.725, mesh.level_boxes()): the game reads its floors from the tiles",
    "stage": "cave shell",
    "owner": "bake/cave_shell/field.py:unfound",
-   "record": "a row of the shell's `secrets`, a joint one (`ways`) where the patches of a room's ways overlap",
+   "record": "a row of the shell's `secrets`, a joint one (`ways`) where the patches of ways overlap, of one room or of two across a side (a way back not found stays shut in it)",
    "readers": [
     "bake/cave_shell/field.py:kept_seats",
     "bake/cave_shell/field.py:approaches",
