@@ -72,7 +72,7 @@ func start() -> void:
 	about = true
 	_room = ports.body_view.body_room
 	_strayed = _room
-	_doors = ways_out(_room)
+	_doors = doors_to_leave_by(_room)
 	_first_off.clear()
 	for way: String in _doors:
 		_first_off[way] = RoomOccupants.flat_distance(_doors[way], feet())
@@ -192,7 +192,7 @@ func clear_of_people(from: Vector3, to: Vector3) -> bool:
 func feet() -> Vector3:
 	return ports.body.actor.global_position
 
-func ways_out(id: String) -> Dictionary[String, Vector3]:
+func doors_to_leave_by(id: String) -> Dictionary[String, Vector3]:
 	var found: Dictionary[String, Vector3] = {}
 	var catalogue: MapCatalogue = ports.map.catalogue()
 	var doors: Dictionary = walker.doors_of(id)

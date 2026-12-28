@@ -9261,7 +9261,7 @@
    "sees": "a figure's gait while it moves (sneak, walk, jog, run clip and its pace) and its pose again once the walk ends, a rider's mount walking for it",
    "stage": "6 game",
    "owner": "src/runtime/bodies/entity_view.gd:move_path",
-   "record": "EntityView.motion, _gait, gait_scale; ended only by EntityView.stop_moving()",
+   "record": "EntityView.motion, strolling, _gait, gait_scale; set by move_path() and stroll(), ended only by EntityView.stop_moving()",
    "readers": [
     "src/runtime/bodies/body_actions.gd",
     "src/runtime/app/walker.gd",
