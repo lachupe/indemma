@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The guard reports a hand placement too close to a seeded place"}
+topic_plan: "self"
+fast_check: "the guard's own test"
+deep_check: "landing gate"
 ---
 
 # FIX.1950 — The separation guard of hand placements does not read the seed layer
