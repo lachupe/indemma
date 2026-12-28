@@ -12,23 +12,19 @@ verification: {}
 # FIX.2228 — Beorn's stable and granary (9702, 9704) are logs outside and planks inside
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 28 Dec, on the houses of Ingrove (FIX.2167): "Logs inside too / Inside walls become logs like the outside". Found by the worker on FIX.2167: 9702 and 9704 come from another generator (tools/house_lab/beorn_outbuildings.py), so that cure does not reach them.
+Outcome: the inside walls of both rooms are round logs like the outside.
+Measured: all four sides of both rooms are 100% board inside (rented run 1228-212534-3809680).
+Constraints: the granary's way stays concealed until found (ADR 0504).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The inside walls of 9702 and 9704 are logs, with doors, windows and furniture free.
+- The two rooms are no longer excepted by name in log_house_inside_smoke.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+log_house_inside_smoke without the exception, and one picture of each room.
 
 ## Decisions and evidence
 
