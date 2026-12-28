@@ -10,11 +10,12 @@ verification: {"scenario": "The crash's cause is named, or the runs tried are li
 topic_plan: "self"
 fast_check: "chosen with the cause"
 deep_check: "landing gate"
-implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 stage: "in-progress"
 branch: "fix/bugfixing-ten-all-1228"
 worktree: "bugfix-lead-1227"
 assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/bugfixing-ten-all-1228", "started": "2026-12-28T02:07:37Z"}
+implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+review: {"reviewer": "Opus reviewer (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "084584f5c239", "verdict": "land", "check": ["fan_out_smoke"], "source": "storage/bugfixing-ten-1227/review-2129.md (judged as 5320798175, the same change)", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
 ---
 
 # FIX.2129 — Signal 11 in a picture run while land builds: tile_store.gd section() read from a pool thread (seen once, memory low)
@@ -57,3 +58,14 @@ Blockers / unverified: <explicit, or none>
 ## Crash seen 2026-12-27
 
 seen once, memory low (available_mb=540 at view_shown). Cause unproven; not fixed; unassigned. Log: /home/aza/mume/storage/rented/results/probe-2011-models-1227-1227-145404-2352915/run.log Run: picture run on the rented machine, branch probe/2011-models-1227 @ e4475aa12c179e13c7844183a0526b27690aa76f (a print-only probe), during #view while "Building the land: 172 rooms". ``` ERROR: /root: The caller thread can't call the function `propagate_notification()` on this node. Use `call_deferred()` or `call_deferred_thread_group()` instead. at: propagate_notification (scene/main/node.cpp:2578) handle_crash: Program crashed with signal 11 Engine version: Godot Engine v4.7.2.stable.official (ed1daf0bf001b61586d9930840f2f1394092c079) GDScript backtrace (most recent call first): [0] section (res://src/shared/map/tile_store.gd:248) [1] _whole_tile (res://src/runtime/rooms/room_fill.gd:658) [2] _read_at (res://src/runtime/rooms/room_fill.gd:818) ``` FIX.855 is another crash; its record says the propagate_notification ERROR line is the crash handler printing from a pool thread, so that line is not the cause.
+
+## Independent review 2026-12-28 · 084584f5c239 · Opus reviewer (independent, read only)
+
+- reviewer: Opus reviewer (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 084584f5c239
+- verdict: land
+- check: fan_out_smoke
+- source: storage/bugfixing-ten-1227/review-2129.md (judged as 5320798175, the same change)
+- recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
