@@ -33410,6 +33410,23 @@
 			]
 		},
 		{
+			"id": "house-parts-home-broken",
+			"name": "House kit parts of broken homes of Men",
+			"author": "modelled by the project with tools/house_lab/broken_parts.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/homestead",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-28",
+			"notes": [
+				"Broken boards, fallen boards, snapped timbers and torn thatch; the torn thatch is cut from the project's own thatch of tools/blender/home_parts.py. Geometry, coordinates along the grain and vertex shade only, no picture; the pictures are the house kit's own scans. Remake: python3 -m tools.house_lab.broken_parts"
+			]
+		},
+		{
 			"id": "house-parts-dwarven",
 			"name": "House kit parts of the dwarven family",
 			"author": "modelled by the project with tools/blender/dwarven_gates.py, dwarven_stairs.py, dwarven_causeway.py and white_rock.py (Blender 5.2.2), in the pictures of the project's own Meshy walls assets/wallkits/dwarven",

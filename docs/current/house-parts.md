@@ -631,6 +631,8 @@ the door on the side of the way, windows on the front and on the sides that `bak
 - `tools/house_lab/home_site.py` chooses the size: the picked look first, then the type's other lengths and shifts. It refuses a look where the land falls more than 1.2 m under the 1.4 m foot
   or stands over the floor, or where the roof meets a road, a fence, a wall, a tree or a neighbour's house; the route to the door itself is allowed. A porch that would stand in a road or fence is left off.
   Where no look fits, the generator stops with the reasons and the place keeps its old model.
+- A long side of a barn can have fallen in (`fallen` in `outer_homes.py`, a side with no way): stumps of boards, a heap of them, the rafters and wall plate that came down, the thatch torn past the ridge
+  and boards closing the dark halls now seen from within. `python3 -m tools.house_lab.broken_parts` makes those parts.
 - Behind the door stands a dark hall a little deeper than the leaf is wide, so an open leaf turns inside it.
 - The door is as large as the type says (2.1 m for a home, 2.7 by 2.6 for a barn). The way keeps its own opening, held as `way_opening`, which `portal_fits()` compares with the way's record.
 - The stone foot goes 1.4 m below the floor. It is drawn with the ground stones, so it does not lift the house.

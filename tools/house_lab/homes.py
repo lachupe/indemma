@@ -131,6 +131,11 @@ def _wear_of(low: str) -> tuple[str, ...]:
     return tuple(tags)
 
 
+def fallen_of(look: Look) -> str:
+    words = [tag.partition(":")[2] for tag in look.wear if tag.startswith("fallen:")]
+    return next((side for side, word in sides_of(look).items() if words and word == words[0]), "")
+
+
 def _round_window_spec(wear: tuple[str, ...]) -> dict[str, int]:
     out: dict[str, int] = {}
     for tag in wear:
@@ -272,6 +277,9 @@ class Build:
         self.scale = self.look.depth / table()["spans"][self.span]
         self.rise = self.look.depth / 2 * PITCH
         self.front = front_of(self.look)
+        self.fallen = fallen_of(self.look)
+        if self.fallen and (self.fallen[0] != "z" or self.span != "wide"):
+            raise ValueError(f"{self.seed}: only a long side of a wide house can fall")
 
     def lay(self, key: str, part: str, at: tuple[float, float, float], yaw: float = 0.0, size: tuple[float, float, float] = (0.0, 0.0, 0.0), material: str = "home_timber",
             colour: str = "", roll: float = 0.0, pitch: float = 0.0, role: str = "exterior", shape: str = "anchor") -> None:
@@ -434,6 +442,49 @@ class Build:
         for name, ((x, y, out), size) in spots.items():
             self.lay(f"{key}/hall/{name}", "home_dark", self.on(side, x, y, out), SIDES[side], size, "home_paint", "2a211a", shape="box")
         self.lay(f"{key}/hall/floor", "home_dark", self.on(side, at, 0.02, -0.06 - deep / 2), SIDES[side], (across, 0.04, deep), "home_board", "6b5138", shape="box")
+        if self.fallen:
+            self.line_hall(side, at, high, deep, across, key)
+
+    def line_hall(self, side: str, at: float, high: float, deep: float, across: float, key: str) -> None:
+        """Where a side has fallen the dark box behind a door is seen from within, so boards close it."""
+        middle, yaw, paint = -0.12 - deep / 2, SIDES[side], self.look.paint
+        faces = {"back": ((at, high / 2, -0.24 - deep), yaw + 180.0, across + 0.1, 0.0), "left": ((at - across / 2 - 0.12, high / 2, middle), yaw - 90.0, deep + 0.1, 0.0),
+                 "right": ((at + across / 2 + 0.12, high / 2, middle), yaw + 90.0, deep + 0.1, 0.0), "top": ((at, high + 0.18, middle), yaw, across + 0.1, -90.0)}
+        for name, ((x, y, out), turn, wide, pitch) in faces.items():
+            self.lay(f"{key}/hall/boards/{name}", "home_board_wall", self.on(side, x, y, out), turn % 360.0, (wide, max(deep, 1.6) if pitch else high, 0.2), "home_board", paint, pitch=pitch)
+
+    def collapsed(self, side: str) -> None:
+        """A long side that has fallen in: stumps of its boards, what lies before them, and the timbers that came down with the roof."""
+        look, half, wide = self.look, self.look.depth / 2, self.wide[side]
+        hand = 1.0 if side == "zp" else -1.0
+        base_y = (FOOT - 0.08) if look.footing else 0.0
+        high = look.high - base_y
+        count = max(1, round(wide / RUN))
+        step = wide / count
+        for i in range(count):
+            self.lay(f"wall/{side}/broken/{i}", "home_board_wall_broken", self.on(side, -wide / 2 + (i + 0.5) * step, base_y + high / 2), SIDES[side], (step, high, 0.0),
+                     "home_board", look.paint)
+        self.footing(side, -wide / 2, wide / 2)
+        heaps = max(2, round(wide / 2.8))
+        for i in range(heaps):
+            along = -wide / 2 + (i + 0.5) * wide / heaps + pick([-0.3, 0.0, 0.3], self.seed, "heap", i)
+            self.lay(f"fallen/{side}/{i}", "home_fallen_boards", self.on(side, along, 0.0, 0.85), SIDES[side], material="home_board", colour=look.paint)
+        top, ground, length = look.high + self.rise - 0.2, -0.2, look.length
+        for name, x in (("a", -length / 2), ("b", length / 2)):
+            self.lay(f"fallen/ridge/{name}", "home_timber", (x / 2 * 0.96, top, 0.0), 0.0, (length / 2 * 0.96 + 0.15, 0.22, 0.18), "home_timber", look.trim)
+        for i, (x, lean) in enumerate(((-0.3, 0.25), (-0.04, -0.3), (0.26, 0.15))):
+            self.spar(f"fallen/rafter/{i}", "home_timber_broken", (x * length, top, 0.0), ((x * length) + lean, ground, hand * (half + 1.5)), 0.18, 0.15)
+        slope = math.atan2(self.rise, half)
+        for i, (x, long) in enumerate(((-0.42, 1.5), (-0.18, 0.8), (0.12, 2.1), (0.4, 1.1))):
+            end = (x * length, top - long * math.sin(slope), hand * long * math.cos(slope))
+            self.spar(f"fallen/stub/{i}", "home_timber_broken", (x * length, top, 0.0), end, 0.17, 0.14)
+        self.spar("fallen/plate", "home_timber_broken", (length / 2 - 0.1, look.high - 0.05, hand * half), (0.4, ground, hand * (half + 1.3)), 0.24, 0.2)
+
+    def spar(self, key: str, part: str, a: tuple[float, float, float], b: tuple[float, float, float], wide: float, deep: float) -> None:
+        dx, dy, dz = (to - at for at, to in zip(a, b, strict=True))
+        flat = math.hypot(dx, dz)
+        self.lay(key, part, tuple((at + to) / 2 for at, to in zip(a, b, strict=True)), math.degrees(math.atan2(-dz, dx)) % 360.0, (math.hypot(flat, dy), wide, deep),
+                 "home_timber", self.look.trim, math.degrees(math.atan2(dy, flat)))
 
     def walls(self) -> None:
         look, spec = self.look, table()["types"][self.look.kind]
@@ -450,6 +501,11 @@ class Build:
                 for i, (lo, hi) in enumerate(spare):
                     share = math.ceil(left / 2) if i == 0 else left - math.ceil(left / 2)
                     self.windows(side, lo, hi, share)
+                continue
+            if side == self.fallen:
+                if word in further or word in look.extra_doors:
+                    raise ValueError(f"{self.seed}: the {word} side has a way, it cannot fall")
+                self.collapsed(side)
                 continue
             if word in further:
                 wide, high = table()["doors"][look.door]
@@ -548,7 +604,7 @@ class Build:
         if (not table()["types"][look.kind].get("frame") and look.wall != "mud") or look.wall == "log":
             return
         for side in ("zp", "zn"):
-            if side == self.front:
+            if side in (self.front, self.fallen):
                 continue
             count = max(2, round(look.length / 2.6))
             step = look.length / count
@@ -564,10 +620,13 @@ class Build:
         lo, hi = -look.length / 2 + INNER, look.length / 2 - INNER
         count = max(1, round((hi - lo) / 2.3))
         step = (hi - lo) / count
+        sign = {"zp": 1, "zn": -1}.get(self.fallen, 0)
         for i in range(count):
-            self.lay(f"roof/run{i}", f"home_thatch_run_{span}", (lo + (i + 0.5) * step, look.high, 0.0), pick([0.0, 180.0], self.seed, "run", i), (step, tall, deep), "home_thatch", look.straw)
+            turn = (0.0 if sign > 0 else 180.0) if sign else pick([0.0, 180.0], self.seed, "run", i)
+            self.lay(f"roof/run{i}", f"home_thatch_run_{span}{'_torn' if sign else ''}", (lo + (i + 0.5) * step, look.high, 0.0), turn, (step, tall, deep), "home_thatch", look.straw)
         for hand, end in ((-1, look.ends[0]), (1, look.ends[1])):
-            self.lay(f"roof/end{hand}", f"home_thatch_{end}_{span}", (hand * look.length / 2, look.high, 0.0), 0.0 if hand > 0 else 180.0, (0.0, tall, deep), "home_thatch", look.straw)
+            torn = "" if not sign else "_torn" if sign * hand > 0 else "_torn_far"
+            self.lay(f"roof/end{hand}", f"home_thatch_{end}_{span}{torn}", (hand * look.length / 2, look.high, 0.0), 0.0 if hand > 0 else 180.0, (0.0, tall, deep), "home_thatch", look.straw)
         if "roof_patch" in look.wear:
             for idx, (px, pz_sign, share, pw, ph, tone) in enumerate((
                 (-look.length * 0.22, 1, 0.42, 1.35, 0.95, "5c4e40"),

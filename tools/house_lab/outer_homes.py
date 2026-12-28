@@ -43,6 +43,7 @@ OPEN_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:house-112678", "cabin", {"depth": 6.8, "chimney": "left", "note": "its fireplace is east; as deep as that is our choice, so the west way leaves by its side"}),
     ("space:house-108540", "barn", {}),
     ("space:house-113683", "barn", {}),
+    ("space:house-11106", "barn", {"fallen": "west", "note": "one side has collapsed, as its words say; that it is the west side, which has no way, is our choice"}),
 )
 
 OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
@@ -207,6 +208,8 @@ def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = fro
                     look = replace(look, paint=homes.said(homes.table()["said_paint"], overrides["paint"]))
                 if "window_sides" in overrides:
                     look = replace(look, window_sides=overrides["window_sides"], dormer=False)
+                if "fallen" in overrides:
+                    look = replace(look, wear=look.wear + (f"fallen:{homes.compass_to_local(overrides['fallen'], face['dir'])}",))
                 if overrides.get("sag"):
                     look = replace(look, wear=look.wear + ("sag",))
                 look = replace(look, wear=tuple(dict.fromkeys(look.wear + overrides.get("wear", ()))))
