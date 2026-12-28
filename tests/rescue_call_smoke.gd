@@ -293,7 +293,9 @@ func alone() -> void:
 
 func places() -> void:
 	var narrow: Vector2i = root.size
+	var narrow_scale: float = root.content_scale_factor
 	root.size = Vector2i(1920, 1080)
+	UiScale.refresh(root)
 	await alone()
 	say("Room.Chars.Update", {"id": SAM, "fighting": ORC})
 	await settle(2)
@@ -366,6 +368,8 @@ func places() -> void:
 		check(await click(quick.labels()[index]) == [lines[index].trim_prefix("#")], "button %d sends its own member: %s of %s" % [index, sent, lines])
 	say("Group.Remove", 4)
 	root.size = narrow
+	root.content_scale_factor = narrow_scale
+	await settle(4)
 
 func crowded() -> void:
 	await alone()
