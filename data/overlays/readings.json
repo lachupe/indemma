@@ -1601,8 +1601,8 @@
 			"curated": true,
 			"suppress": ["produce", "herbs", "bush"],
 			"hand": [
-				{"prop": "bush", "pieces": ["lcplants_bramble_mound_b"], "anchor": "floor", "at": [-5.6, 4.4], "facing": 90.0, "height": 2.4, "tint": "none", "evidence": "by hand: MAPEDIT.1209 (the user, 2026-11-25: \"this shop like batch of bags with vegetables is not whast the props say here\"); the words: \"A huge blackberry bush sits on the western edge of the forest here\""},
-				{"prop": "bush", "pieces": ["lcplants_bramble_mound_a"], "anchor": "floor", "at": [-6.0, -4.4], "facing": 60.0, "height": 1.7, "tint": "none", "evidence": "by hand: MAPEDIT.1209 (the user, 2026-11-25: \"this shop like batch of bags with vegetables is not whast the props say here\"); the words: \"A huge blackberry bush sits on the western edge of the forest here\""}
+				{"prop": "bush", "pieces": ["blackberry"], "anchor": "floor", "at": [-5.6, 4.4], "facing": 90.0, "height": 2.4, "tint": "none", "evidence": "by hand: MAPEDIT.1209 (the user, 2026-11-25: \"this shop like batch of bags with vegetables is not whast the props say here\"); the words: \"A huge blackberry bush sits on the western edge of the forest here\""},
+				{"prop": "bush", "pieces": ["blackberry"], "anchor": "floor", "at": [-6.0, -4.4], "facing": 60.0, "height": 1.7, "tint": "none", "evidence": "by hand: MAPEDIT.1209 (the user, 2026-11-25: \"this shop like batch of bags with vegetables is not whast the props say here\"); the words: \"A huge blackberry bush sits on the western edge of the forest here\""}
 			],
 			"note": "hand entry, 2026-12-21: Dreary Forest (6075): MAPEDIT.1209 (the user, 2026-11-25: \"this shop like batch of bags with vegetables is not whast the props say here\"); the words: \"A huge blackberry bush sits on the western edge of the forest here\". The grocer's crates and baskets are gone; the blackberry stands as two bramble thickets on the west edge, either side of the way west (\"It is certainly possible to manuever around the bush\"). Undo: drop this entry"
 		},
@@ -8746,7 +8746,96 @@
 				{"prop": "chair", "pieces": ["harlond_starlight_plaza_bench"], "anchor": "floor", "at": [-4.4, -4.4], "facing": 45.0, "height": 0.56, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1679 Starlight Square, 2026-12-26): \"Many people relax here after a hard day's work and listen to the music\""}
 			],
 			"note": "Harlond H2: Starlight Square (1679) ornate marble bard dais and listening benches along the west edge keeping the street-lamp, north-south road and east garden vista open."
-		}
+		},
+		"mume:12533864": {
+			"curated": true,
+			"hand": [
+				{"prop": "bush", "pieces": ["wild_rose"], "anchor": "floor", "at": [-3.0, -4.8], "facing": 354.0, "height": 1.16, "tint": "none", "evidence": "A Rose Garden (116170): \"There are rows of rose bushes, mostly grouped by colour\"; east-west row along the south side, leaving the central path and well clear"},
+				{"prop": "bush", "pieces": ["wild_rose"], "anchor": "floor", "at": [-1.5, -4.8], "facing": 6.0, "height": 1.22, "tint": "none", "evidence": "A Rose Garden (116170): \"There are rows of rose bushes, mostly grouped by colour\"; east-west row along the south side, leaving the central path and well clear"},
+				{"prop": "bush", "pieces": ["wild_rose"], "anchor": "floor", "at": [0.0, -4.8], "facing": 354.0, "height": 1.19, "tint": "none", "evidence": "A Rose Garden (116170): \"There are rows of rose bushes, mostly grouped by colour\"; east-west row along the south side, leaving the central path and well clear"},
+				{"prop": "bush", "pieces": ["wild_rose"], "anchor": "floor", "at": [1.5, -4.8], "facing": 6.0, "height": 1.25, "tint": "none", "evidence": "A Rose Garden (116170): \"There are rows of rose bushes, mostly grouped by colour\"; east-west row along the south side, leaving the central path and well clear"},
+				{"prop": "bush", "pieces": ["wild_rose"], "anchor": "floor", "at": [3.0, -4.8], "facing": 354.0, "height": 1.18, "tint": "none", "evidence": "A Rose Garden (116170): \"There are rows of rose bushes, mostly grouped by colour\"; east-west row along the south side, leaving the central path and well clear"},
+				{"prop": "bush", "pieces": ["wild_rose"], "anchor": "floor", "at": [-3.0, 4.8], "facing": 6.0, "height": 1.23, "tint": "none", "evidence": "A Rose Garden (116170): \"There are rows of rose bushes, mostly grouped by colour\"; east-west row along the north side, leaving the central path and well clear"},
+				{"prop": "bush", "pieces": ["wild_rose"], "anchor": "floor", "at": [-1.5, 4.8], "facing": 354.0, "height": 1.17, "tint": "none", "evidence": "A Rose Garden (116170): \"There are rows of rose bushes, mostly grouped by colour\"; east-west row along the north side, leaving the central path and well clear"},
+				{"prop": "bush", "pieces": ["wild_rose"], "anchor": "floor", "at": [0.0, 4.8], "facing": 6.0, "height": 1.24, "tint": "none", "evidence": "A Rose Garden (116170): \"There are rows of rose bushes, mostly grouped by colour\"; east-west row along the north side, leaving the central path and well clear"},
+				{"prop": "bush", "pieces": ["wild_rose"], "anchor": "floor", "at": [1.5, 4.8], "facing": 354.0, "height": 1.2, "tint": "none", "evidence": "A Rose Garden (116170): \"There are rows of rose bushes, mostly grouped by colour\"; east-west row along the north side, leaving the central path and well clear"},
+				{"prop": "bush", "pieces": ["wild_rose"], "anchor": "floor", "at": [3.0, 4.8], "facing": 6.0, "height": 1.21, "tint": "none", "evidence": "A Rose Garden (116170): \"There are rows of rose bushes, mostly grouped by colour\"; east-west row along the north side, leaving the central path and well clear"}
+			],
+			"note": "hand entry: A Rose Garden (116170), using the wild rose model for the described planted rows. Two rows of five sit along the north and south sides of the west-half room; the central east-west path stays open for the west way and the bird bath and well stay clear."
+		},
+		"mume:13403756": {
+			"curated": true,
+			"suppress": ["bush"],
+			"hand": [
+				{"prop": "bush", "pieces": ["raspberry"], "anchor": "floor", "at": [-3.85, 3.55], "facing": 126.0, "height": 1.16, "tint": "none", "evidence": "A Berry Field (2412): \"Gooseberries, currants and raspberries grow here in abundance.\""},
+				{"prop": "bush", "pieces": ["raspberry"], "anchor": "floor", "at": [-2.27, 3.71], "facing": 345.0, "height": 1.24, "tint": "none", "evidence": "A Berry Field (2412): \"Gooseberries, currants and raspberries grow here in abundance.\""},
+				{"prop": "bush", "pieces": ["currant"], "anchor": "floor", "at": [3.3, 2.38], "facing": 29.0, "height": 1.08, "tint": "none", "evidence": "A Berry Field (2412): \"Gooseberries, currants and raspberries grow here in abundance.\""},
+				{"prop": "bush", "pieces": ["currant"], "anchor": "floor", "at": [3.55, 4.27], "facing": 137.0, "height": 0.99, "tint": "none", "evidence": "A Berry Field (2412): \"Gooseberries, currants and raspberries grow here in abundance.\""},
+				{"prop": "bush", "pieces": ["gooseberry"], "anchor": "floor", "at": [-3.6, -3.14], "facing": 342.0, "height": 0.84, "tint": "none", "evidence": "A Berry Field (2412): \"Gooseberries, currants and raspberries grow here in abundance.\""},
+				{"prop": "bush", "pieces": ["gooseberry"], "anchor": "floor", "at": [2.92, -3.62], "facing": 45.0, "height": 0.91, "tint": "none", "evidence": "A Berry Field (2412): \"Gooseberries, currants and raspberries grow here in abundance.\""}
+			],
+			"note": "FEAT.845: A Berry Field (2412). Keep a clear crossing between the groups of small berry bushes and leave the fence and its west gate clear. The room description names three crops. The blackberry occurs only in the contents."
+		},
+		"mume:12780032": {
+			"curated": true,
+			"suppress": ["bush"],
+			"note": "FEAT.845: Rugged Transition (12195). The description says the elements keep the rise bare of growth. The two generic bushes derive solely from holly in the room contents, which may be living entities."
+		},
+		"mume:12829924": {
+			"curated": true,
+			"hand": [
+				{"prop": "bush", "pieces": ["blackthorn"], "anchor": "floor", "at": [-4.5, 5.6], "facing": 0.0, "height": 1.45, "tint": "none", "evidence": "Scrubland near a Road (120909): \"blackthorn dominates the northern landscape, hindering passage in that direction\"; two bushes flank the north way"},
+				{"prop": "bush", "pieces": ["blackthorn"], "anchor": "floor", "at": [4.5, 5.6], "facing": 0.0, "height": 1.45, "tint": "none", "evidence": "Scrubland near a Road (120909): \"blackthorn dominates the northern landscape, hindering passage in that direction\"; two bushes flank the north way"},
+				{"prop": "bush", "pieces": ["hawthorn"], "anchor": "floor", "at": [-5.6, -2.8], "facing": 90.0, "height": 1.9, "tint": "none", "evidence": "Scrubland near a Road (120909): \"hawthorn is more abundant towards the west\"; two bushes on the west side leave the west way open"},
+				{"prop": "bush", "pieces": ["hawthorn"], "anchor": "floor", "at": [-5.6, 2.8], "facing": 90.0, "height": 1.9, "tint": "none", "evidence": "Scrubland near a Road (120909): \"hawthorn is more abundant towards the west\"; two bushes on the west side leave the west way open"}
+			],
+			"note": "hand entry: Scrubland near a Road (120909). Two blackthorn bushes make the north edge denser while flanking the north way; two hawthorn bushes sit toward the west while leaving its way open. Existing room cover remains."
+		},
+		"mume:9266956": {"add": [{"prop": "bush", "n": 4, "evidence": "A Small Pond (1202): \"Large bushes grow around the pond making it a quiet, isolated\"", "scale": 1.15}]},
+		"mume:1197948": {"add": [{"prop": "bush", "n": 2, "evidence": "Small River (1212): \"banks are filled with lush, green grass and small bushes\"", "scale": 0.69}]},
+		"mume:15850642": {"add": [{"prop": "bush", "n": 2, "evidence": "In Front of a Giant Beehive (1485): \"Like the bushes, the flowers grow in straight rows and different\""}]},
+		"mume:2636163": {"add": [{"prop": "bush", "n": 3, "evidence": "Grassy Park (1683): \"The grass is well kept as are the bushes and trees that are scattered here and there\""}]},
+		"mume:10309700": {"add": [{"prop": "bush", "n": 2, "evidence": "Small Cove (1714): \"Many trees and small bushes grow here just a bit away from the shore where\"", "scale": 0.69}]},
+		"mume:14241667": {"add": [{"prop": "bush", "n": 3, "evidence": "Elven Homes (1767): \"A number of trees and bushes grow along the streets and the elves have\""}]},
+		"mume:7230324": {"add": [{"prop": "bush", "n": 3, "evidence": "Old, Wild-grown Park (3861): \"You walk among the trees and bushes, just below the high cliff harbouring the\""}]},
+		"mume:745166": {"add": [{"prop": "bush", "n": 3, "evidence": "Ruined King's Road (3940): \"Grass, bushes and small trees stand everywhere around you\"", "scale": 0.69}]},
+		"mume:16295876": {"add": [{"prop": "bush", "n": 4, "evidence": "Midgewater Marshes (4305): \"above the waterline is home to chaotic tangles of shrubs and reeds that intertwine in thick knots\""}]},
+		"mume:11441924": {"add": [{"prop": "bush", "n": 2, "evidence": "Skull-shaped Boulder in a Dreary Pine Forest (5848): \"Small webs can be seen on some of the bushes, and between twigs on the ground\"", "scale": 0.69}]},
+		"mume:5682447": {"add": [{"prop": "bush", "n": 2, "evidence": "Amid a Dark, Dense Forest (6321): \"trees has rotted badly upon the ground, and few bushes and weeds manage to grow\""}]},
+		"mume:5284900": {"add": [{"prop": "bush", "n": 4, "evidence": "High Grass (10157): \"The grasslands continue here, with shrubs growing high, high enough to hide a large\"", "scale": 1.23}]},
+		"mume:5427742": {"add": [{"prop": "bush", "n": 3, "evidence": "Brush (11085): \"Small, intertwined trees and bushes makes the passage very tiresome\"", "scale": 0.69}]},
+		"mume:12581255": {"add": [{"prop": "bush", "n": 3, "evidence": "Glanduin River (12359): \"in the shallows and oaks, willows, and leafy shrubs line the banks\""}]},
+		"mume:13666400": {"add": [{"prop": "bush", "n": 3, "evidence": "Glanduin River (12360): \"Along its banks are willow trees, thick bushes, and reeds in which wading birds look for\""}]},
+		"mume:13925033": {"add": [{"prop": "bush", "n": 3, "evidence": "Light Forest (12381): \"fades, and turn into small, dense and thorny bushes\"", "scale": 0.69}]},
+		"mume:14233505": {"add": [{"prop": "bush", "n": 3, "evidence": "Dark Forest (12385): \"forest the area is open, covered by small, thorny bushes\"", "scale": 0.69}]},
+		"mume:3163218": {"add": [{"prop": "bush", "n": 3, "evidence": "Overgrown River Banks (12588): \"mudholes is overgrown by dense grass and small bushes\"", "scale": 0.69}]},
+		"mume:14633401": {"add": [{"prop": "bush", "n": 2, "evidence": "Plains of Hollin (13219): \"with a low coarse grass with a weed or small bush embedded from spot to spot among the grass\"", "scale": 0.69}]},
+		"mume:4073233": {"add": [{"prop": "bush", "n": 3, "evidence": "Eroding Bluff (13258): \"Bushes and trees alike make futile attempts to dig\""}]},
+		"mume:6761365": {"add": [{"prop": "bush", "n": 3, "evidence": "Sky Lit Courtyard (13274): \"old stone marker are strewn among a variety of bushes and wild flowering weeds\""}]},
+		"mume:8790386": {"add": [{"prop": "bush", "n": 2, "evidence": "Secret Trail (17751): \"pieces of dark cloth tied at regular intervals to bushes mark its course, but it would be almost impossible\""}]},
+		"mume:4331278": {"add": [{"prop": "bush", "n": 3, "evidence": "Sparse Grassland (18618): \"Some scattered low trees and shrubs grow on the wind-beaten grassland\"", "scale": 0.69}]},
+		"mume:14044807": {"add": [{"prop": "bush", "n": 4, "evidence": "Surrounded by Vigorous Growth (20391): \"The shrubs and trees soar to the skies with abundant\""}]},
+		"mume:6367766": {"add": [{"prop": "bush", "n": 3, "evidence": "A Tree-dotted Trail (21406): \"closer to the coppice, meandering between trees, bushes and foliage\""}]},
+		"mume:10400848": {"add": [{"prop": "bush", "n": 3, "evidence": "Humid Fields (101632): \"Mixed weeds, medium shrubs and many flax plants have formed the vegetation\""}]},
+		"mume:8881800": {"add": [{"prop": "bush", "n": 3, "evidence": "Mixed Forest (101867): \"For some reason, the trees and bushes appear as though they want to give the old\""}]},
+		"mume:6837400": {"add": [{"prop": "bush", "n": 4, "evidence": "A Decorative Garden (102594): \"rather large garden full of flowering plants and shrubs\""}]},
+		"mume:12062765": {"add": [{"prop": "bush", "n": 2, "evidence": "Old Forest Road (104563): \"surrounding the road, some solitary trees and low bushes grow here and there\"", "scale": 0.69}]},
+		"mume:3097224": {"add": [{"prop": "bush", "n": 3, "evidence": "Deep within a Thick Forest (108017): \"entangled to gnarled old trunks and dense dark bushes growing all around the trees\""}]},
+		"mume:10925868": {"add": [{"prop": "bush", "n": 3, "evidence": "Pasture (110415): \"pastures cover these fields, and the grass and bushes show clear signs of grazing livestock\""}]},
+		"mume:2574658": {"add": [{"prop": "bush", "n": 2, "evidence": "Twisting Silverlode (110841): \"Some small trees and shrubs line Silverlode's banks; all in all this seems\"", "scale": 0.69}]},
+		"mume:6179709": {"add": [{"prop": "bush", "n": 3, "evidence": "Lichenous Boulder Field (111457): \"Small shrubs and frail saplings try to grow in the gaps\"", "scale": 0.69}]},
+		"mume:2853441": {"add": [{"prop": "bush", "n": 2, "evidence": "Shadows of a Ridge (111753): \"from the heights; stunted saplings and scrawny shrubs are all that persist here\"", "scale": 0.69}]},
+		"mume:448377": {"add": [{"prop": "bush", "n": 4, "evidence": "Overgrown Pass (112104): \"A wide variety of trees and bushes grows here, all crowded along the bottom of\""}]},
+		"mume:14032171": {"add": [{"prop": "bush", "n": 3, "evidence": "Winding Wagon Trail (112707): \"Various flowers, shrubs, and other plants also thrive wherever the\""}]},
+		"mume:3000686": {"add": [{"prop": "bush", "n": 3, "evidence": "Rolling Hills (112920): \"Weeds and shrubs have taken root in the lower reaches of the\""}]},
+		"mume:3009579": {"add": [{"prop": "bush", "n": 3, "evidence": "Arnor Park (113504): \"Many plants, from grass to bushes and even trees, have been able to take root\""}]},
+		"mume:2041810": {"add": [{"prop": "bush", "n": 3, "evidence": "Road to Fornost (116791): \"south and lined on both sides by trees and low bushes\"", "scale": 0.69}]},
+		"mume:9580316": {"add": [{"prop": "bush", "n": 2, "evidence": "Depositioned Pasture (117255): \"rocks and boulders, rare patches of grass and bushes between them\""}]},
+		"mume:15118570": {"add": [{"prop": "bush", "n": 3, "evidence": "Rolling Hills above a Ruined Camp (117804): \"Scattered about the peak are small shrubs and stunted deciduous trees\"", "scale": 0.69}]},
+		"mume:4610036": {"add": [{"prop": "bush", "n": 2, "evidence": "Decaying Ruins Amongst Rolling Hills (117926): \"Within it a cluster of flower patches and shrubs have taken residence\""}]},
+		"mume:3286064": {"add": [{"prop": "bush", "n": 3, "evidence": "Trail through a Valley (118531): \"Patches of short grasses and short, scraggly shrubs borders the trail on either side\"", "scale": 0.69}]},
+		"mume:16693773": {"add": [{"prop": "bush", "n": 2, "evidence": "Foggy Hills (123236): \"navigates itself smartly among the boulders and shrubs with a westward decline and eastward rise\""}]},
+		"mume:5732718": {"add": [{"prop": "bush", "n": 2, "evidence": "Foggy Hills (123238): \"other game can be seen splitting off into the shrubs and brush\""}]}
 	},
 	"schema": 2,
 	"terrain": {},

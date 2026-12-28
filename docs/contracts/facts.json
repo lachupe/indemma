@@ -1871,7 +1871,7 @@
   },
   {
    "id": "side.variant",
-   "sees": "which model of its mesh's family (data/props/side_families.json) a side piece draws: a fence by its rooms' desolation, then their people, then its course kind; a hand line's model wins (ADR 0331)",
+   "sees": "which model of its mesh's family (data/props/side_families.json) a side piece draws: a fence by its rooms' desolation, then their people, then its course kind. Closed forest edges use one profile per edge key. Thorn styles select the thorn profile for closed forest and bramble courses. A hand line's model wins (ADR 0331)",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/side_variants.py:choose",
    "record": "data/world/side_pieces.bin#variant",
@@ -3233,6 +3233,7 @@
    "owner": "bake/edges/runs.py:side_facts",
    "record": "data/world/edges.json.gz (a record's `runs_a` / `runs_b`: per run `side` {place, accent, lip, style, growth, named_wall, openings} and the run's closures `way`, `still`; the closures while a secret is not found are side.unfound)",
    "readers": [
+    "bake/side_pieces/side_variants.py:with_edge_styles",
     "src/shared/map/baked_edges.gd",
     "src/runtime/rooms/room_bands.gd",
     "src/runtime/rooms/room_borders.gd"
@@ -5946,6 +5947,42 @@
    "state": "settled"
   },
   {
+   "id": "scenery.rock_detail",
+   "sees": "how edge rocks and stone clusters retain a distinct profile and surface relief at each quality setting",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/rock_detail.gd:refine",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/nature_meshes.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/cover_plan_smoke.gd"
+   ],
+   "drawn_check": "tests/cover_plan_smoke.gd",
+   "ticket": "FEAT.833",
+   "state": "settled"
+  },
+  {
+   "id": "plant.shrub_detail",
+   "sees": "how flowering scrub and fruiting shrubs retain their spread and grounding at distance",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/shrub_detail.gd:authored_levels",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/nature_meshes.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/cover_plan_smoke.gd"
+   ],
+   "drawn_check": "tests/cover_plan_smoke.gd",
+   "ticket": "FEAT.833",
+   "state": "settled"
+  },
+  {
    "id": "plant.bush_sprays",
    "sees": "how generated bushes and thickets keep their original twigs and leaf groups through zoom",
    "stage": "game runtime",
@@ -6019,6 +6056,28 @@
    ],
    "drawn_check": "tests/cover_plan_smoke.gd",
    "ticket": "FEAT.113",
+   "state": "settled"
+  },
+  {
+   "id": "cover.crop_plot",
+   "sees": "where planted rows, stubble and sheaves end in a cell shared with uncultivated ground",
+   "stage": "7c",
+   "owner": "bake/surface/cover_stage.py:split_crop_plots",
+   "record": "world.json surface.cover.plots",
+   "readers": [
+    "bake/surface/cover_field.py:planted",
+    "bake/far/far_levels.py",
+    "src/runtime/world/cover_clutter.gd",
+    "src/runtime/world/cover_plan.gd:plan_field"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cover_field.py",
+    "tests/cover_plan_smoke.gd"
+   ],
+   "drawn_check": "tests/cover_plan_smoke.gd",
+   "ticket": "FIX.2051",
    "state": "settled"
   },
   {

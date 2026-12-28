@@ -11,7 +11,8 @@ const FIELD = NatureMeshes.FieldFoliage
 const FOLIAGE_TONE_SPREAD: float = 0.2
 const FOLIAGE_HUED: float = 0.02
 const FOLIAGE_WOOD_SPREAD: float = 0.5
-const FOLIAGE_WOODLESS: PackedStringArray = ["m1121_thicket_dense", "urgent_forest_edge_thicket_dark"]
+const FOLIAGE_WOODLESS: PackedStringArray = ["m1121_thicket_dense", "urgent_forest_edge_thicket_dark", "m1121_barrier_thorn_hedge",
+	"wood_edge_fir", "wood_edge_mixed", "wood_edge_dark", "wood_edge_thorn"]
 
 func base(kind: String, kind_b: String, share: float, state: String, variant: int, row: int) -> PackedByteArray:
 	var a: int = CoverCodecs.BASE_KINDS.find(kind)
@@ -38,7 +39,7 @@ func put(image: Image, c: Vector2i, tx: PackedByteArray, accents: Array = [], re
 			else PackedByteArray([tx[0] & CoverCodecs.KIND_MASK, tx[1] & CoverCodecs.KIND_MASK, tx[2], 0])
 	image.set_pixel(c.x * T + CoverCodecs.REGION_TEXEL, c.y, Color8(reg[0], reg[1], reg[2], reg[3]))
 
-func source(cover: Image, noise: Image, name: String) -> CoverPlan.Source:
+func source(cover: Image, noise: Image, name: String, plots: Array = [], west: int = WEST, north: int = NORTH) -> CoverPlan.Source:
 	var wide: int = cover.get_width() / CoverCodecs.TEXELS_PER_CELL
 	var folder: String = ProjectSettings.globalize_path(test_path("cover_plan_" + name))
 	DirAccess.make_dir_recursive_absolute(folder)
@@ -47,11 +48,11 @@ func source(cover: Image, noise: Image, name: String) -> CoverPlan.Source:
 	raw.close()
 	var printed: Array = []
 	var code: int = OS.execute("python3", [ProjectSettings.globalize_path("res://tests/cover_field_sample.py"), folder.path_join("cover.raw"),
-		str(wide), str(cover.get_height()), str(WEST), str(NORTH), folder], printed, true)
+		str(wide), str(cover.get_height()), str(west), str(north), folder], printed, true)
 	check(code == 0, "tests/cover_field_sample.py baked the ground field of %s (exit %d) %s" % [name, code, printed])
 	var field: GroundFieldFile = GroundFieldFile.open(folder, JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field.json"))))
 	check(field != null, "the ground field of %s opens" % name)
-	return CoverPlan.Source.new(CoverCells.of(cover, wide, cover.get_height()), field, noise, WEST, NORTH)
+	return CoverPlan.Source.new(CoverCells.of(cover, wide, cover.get_height()), field, noise, west, north, plots)
 
 func run() -> void:
 	var cover := Image.create(6 * CoverCodecs.TEXELS_PER_CELL, 3, false, Image.FORMAT_RGBA8)
@@ -112,6 +113,29 @@ func run() -> void:
 	var harvested: Array = plans[Vector2i(1, 0)].map(func(r: Array) -> String: return r[0])
 	check("stubble" in harvested and ("stook" in harvested or "haycock" in harvested), "a harvested field stands stubble and stooks")
 	check(not "stalks" in harvested, "a harvested field stands no growing stalks")
+	var split_west: int = 7
+	var split_north: int = -10
+	var split_src: CoverPlan.Source = source(cover, noise, "split", [
+		{"cell": [split_west, -split_north], "bounds": [8.0, 0.0, 16.0, 16.0]},
+		{"cell": [split_west + 1, -split_north], "bounds": [8.0, 0.0, 16.0, 16.0]},
+	], split_west, split_north)
+	var growing_split: Array = CoverPlan.plan_cell(split_src, Vector2i(0, 0), detail)
+	var growing_box: Rect2 = CoverPlan.cell_box(split_src, Vector2i(0, 0))
+	var growing_plot := Rect2(growing_box.position + Vector2(8.0, 0.0), Vector2(8.0, 16.0)).grow(
+		-CoverPlan.SIZE * (CoverCodecs.FIELD_MARGIN + CoverCodecs.FIELD_EDGE_BAND))
+	for row: Array in growing_split:
+		if row[0] == "stalks":
+			check(growing_plot.has_point(row[1]), "growing grain stays inside the split field bounds at %s" % [row[1]])
+	check(growing_split.any(func(r: Array) -> bool: return r[0] == "stalks"), "a split growing plot keeps wheat rows")
+	var split_plan: Array = CoverPlan.plan_cell(split_src, Vector2i(1, 0), detail)
+	var split_box: Rect2 = CoverPlan.cell_box(split_src, Vector2i(1, 0))
+	var split_plot := Rect2(split_box.position + Vector2(8.0, 0.0), Vector2(8.0, 16.0)).grow(
+		-CoverPlan.SIZE * (CoverCodecs.FIELD_MARGIN + CoverCodecs.FIELD_EDGE_BAND))
+	for row: Array in split_plan:
+		if row[0] in ["stubble", "stook", "haycock"]:
+			check(split_plot.has_point(row[1]), "harvested %s stays inside the split field bounds at %s" % [row[0], row[1]])
+	check(split_plan.any(func(r: Array) -> bool: return r[0] == "stubble"), "a split harvested plot keeps stubble")
+	check(split_plan.any(func(r: Array) -> bool: return r[0] == "stook" or r[0] == "haycock"), "a split harvested plot keeps its sheaves")
 	var vines: int = plans[Vector2i(2, 0)].filter(func(r: Array) -> bool: return r[0] == "vine_row").size()
 	check(vines >= 10, "a vineyard stands its vine rows (%d)" % vines)
 	var trees: Array = plans[Vector2i(3, 0)].filter(func(r: Array) -> bool: return r[0] == "apple_tree")
@@ -219,6 +243,8 @@ func run() -> void:
 	check_water_edge_reeds()
 	check_bare_beds()
 	check_bushes()
+	check_thorn_species()
+	check_scenery()
 	check_budget()
 	check_tables_texture()
 	print("Cover plan smoke: %d checks" % checks_run)
@@ -1889,7 +1915,7 @@ func foliage_material_ok(mesh: Mesh, entry: Dictionary) -> bool:
 	if material.roughness < 0.9 or material.metallic > 0.001 or material.specular_mode != BaseMaterial3D.SPECULAR_DISABLED:
 		return false
 	var file := TypedRead.text(entry, "path").get_file()
-	var cards := (file in FIELD.BUSH_FILES or file in FIELD.THICKET_FILES) and ResourceLoader.exists(FIELD.LEAF_ATLAS)
+	var cards := FIELD.uses_sprays(file) and ResourceLoader.exists(FIELD.LEAF_ATLAS)
 	if cards:
 		if material.cull_mode != BaseMaterial3D.CULL_DISABLED or material.albedo_texture == null or material.albedo_texture.resource_path != FIELD.LEAF_ATLAS:
 			return false
@@ -2311,6 +2337,116 @@ func check_thicket_opacity(dense: Array[Mesh], airy: Array[Mesh], dense_box: AAB
 	check(dense_low >= 0.95 and dense_total / divisor - airy_total / divisor >= 0.05,
 		"dense thicket is substantially more opaque than the open thicket across normal and light levels")
 
+func check_scenery() -> void:
+	var single: Dictionary = (CoverPlan.CLUMPS["flowers"] as Dictionary).duplicate()
+	single["blades"] = 1
+	single["heads"] = 1
+	var flower: Array = CoverSettle.clump_arrays(single, Color.WHITE)
+	single["heads"] = 0
+	var stem: Array = CoverSettle.clump_arrays(single, Color.WHITE)
+	var stem_size: int = (stem[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
+	var order: PackedInt32Array = flower[Mesh.ARRAY_INDEX]
+	var points: PackedVector3Array = flower[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = flower[Mesh.ARRAY_NORMAL]
+	check(order.size() == stem_size + 15, "each flower has five petals")
+	for offset: int in range(stem_size, order.size(), 3):
+		var a: Vector3 = points[order[offset]]
+		var b: Vector3 = points[order[offset + 1]]
+		var c: Vector3 = points[order[offset + 2]]
+		var normal: Vector3 = normals[order[offset]]
+		check(normal.y > 0.0 and (c - a).cross(b - a).dot(normal) > 0.0, "the petal faces the sky with its lit side")
+	for name: String in ["flowers", "fine_flowers"]:
+		var spec: Dictionary = CoverPlan.CLUMPS[name]
+		var plain: Dictionary = spec.duplicate()
+		plain["heads"] = 0
+		for variant: int in CoverPlan.VARIANTS.size():
+			var whole: Array = CoverSettle.clump_arrays(spec, Color.WHITE, variant)
+			var stems: Array = CoverSettle.clump_arrays(plain, Color.WHITE, variant)
+			var indices: PackedInt32Array = whole[Mesh.ARRAY_INDEX]
+			var petals: int = (indices.size() - (stems[Mesh.ARRAY_INDEX] as PackedInt32Array).size()) / 3
+			check(petals > 2 and petals <= (int(spec["heads"]) + 1) * 5, "%s keeps petalled flowers within the head budget" % name)
+			check(foliage_triangles_ok(whole, indices), "%s has complete flower triangles" % name)
+	if not NatureKit.available():
+		return
+	for piece: String in ["m1121_boulder", "m1121_rock_angular", "m1121_rock_slab", "m1121_stones",
+			"lcplants_gorse_bush_a", "lcplants_gorse_bush_b", "lcplants_bramble_mound_a", "lcplants_bramble_mound_b", "lcplants_bramble_mound_c",
+			"tevy_juniper_shrub", "tevy_heather_carpet", "tevy_bilberry_bush", "tevy_hazel_shrub"]:
+		var entry: Dictionary = NatureKit.entry_of(piece, false)
+		var path: String = ModelTextures.resolve(str(entry.get("path", "")))
+		check(ResourceLoader.exists(path), "%s has an installed source" % piece)
+		if not ResourceLoader.exists(path):
+			continue
+		var scene := load(path) as PackedScene
+		var mesh: Mesh = NatureMeshes.from_scene(scene, entry)
+		check(mesh != null and mesh.get_surface_count() > 0, "%s builds its full mesh" % piece)
+		if mesh == null:
+			continue
+		var box: AABB = mesh.get_aabb()
+		check(box.size.is_finite() and box.size.y > 0.0, "%s retains a finite silhouette" % piece)
+		if piece.begins_with("m1121_"):
+			var original: Mesh = NatureMeshes.geometry_of_scene(scene)
+			check(original != null and mesh.get_surface_count() == original.get_surface_count(), "%s preserves surface count" % piece)
+			if original != null:
+				check(box.size.is_equal_approx(original.get_aabb().size) or box.size.distance_to(original.get_aabb().size) < box.size.length() * 0.02,
+					"%s retains its placement footprint" % piece)
+				var finish := mesh.surface_get_material(0) as StandardMaterial3D
+				check(finish != null and finish.vertex_color_use_as_albedo, "%s shows the weathered surface" % piece)
+				var stone: Array = GpuReadback.arrays(mesh, 0)
+				check(stone[Mesh.ARRAY_COLOR] is PackedColorArray and (stone[Mesh.ARRAY_COLOR] as PackedColorArray).size() == (stone[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(),
+					"%s keeps a surface shade per vertex" % piece)
+		var levels: int = NatureMeshes.lod_paths_of(entry).size()
+		if levels > 0:
+			check(foliage_lod_table(mesh).size() == levels, "%s keeps the authored distance switches" % piece)
+		var count: int = 0
+		for surface: int in mesh.get_surface_count():
+			var arrays: Array = GpuReadback.arrays(mesh, surface)
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var indices: PackedInt32Array = foliage_indices_of(arrays, vertices.size())
+			count += indices.size() / 3
+			check(indices.size() > 0 and indices.size() % 3 == 0, "%s has complete triangles" % piece)
+		print("Scenery ", piece, " near ", count, " bounds ", box.size, " levels ", levels)
+
+func check_thorn_species() -> void:
+	var pool: Array = PropNames.kind_row("bush")["pieces"][0]["any"]
+	check(pool.slice(-3) == ["wild_rose", "blackthorn", "hawthorn"], "named shrubs occupy the three replacement slots")
+	check(NatureKit.entry_of("bush_flowering").get("thorn_species") == "wild_rose", "flowering bush resolves to the rose")
+	if not ResourceLoader.exists(FIELD.LEAF_ATLAS):
+		return
+	for piece: String in ["wild_rose", "blackthorn", "hawthorn", "blackberry", "bush_flowering", "raspberry", "gooseberry", "currant"]:
+		if piece in ["raspberry", "gooseberry", "currant"]:
+			check(NatureMeshes.ThornMeshes.species_of(piece) == piece and not pool.has(piece), "%s uses its own canes only where the words support it" % piece)
+		check(NatureKit.is_plant(piece), "%s is living foliage" % piece)
+		for reduced: bool in [false, true]:
+			var mesh: Mesh = NatureMeshes.mesh(piece, reduced)
+			var label := "%s %s" % [piece, "reduced" if reduced else "full"]
+			check(mesh != null and mesh.get_surface_count() == 2, "%s has canes and leaf sprays" % label)
+			if mesh == null or mesh.get_surface_count() != 2:
+				continue
+			check(mesh == NatureMeshes.mesh(piece, reduced), "%s reuses its mesh" % label)
+			var box := mesh.get_aabb()
+			check(absf(box.position.y) < 0.001 and is_equal_approx(box.size.y, NatureKit.height_of(piece)), "%s keeps its height and roots" % label)
+			if piece in NatureMeshes.ThornMeshes.FIELD_BERRIES:
+				check(is_equal_approx(box.size.x, NatureKit.width_of(piece)) and is_equal_approx(box.size.z, NatureKit.depth_of(piece)), "%s keeps its planting footprint" % label)
+			var leaves := mesh.surface_get_material(1) as StandardMaterial3D
+			check(leaves != null and bush_shader_ok(Palette.shade(leaves, Palette.COUNTRY), false), "%s draws cutout leaves" % label)
+			var whole: Array = mesh.get_meta(GpuReadback.WHOLE, [])
+			check(whole.size() == 2, "%s records levels for each surface" % label)
+			if whole.size() != 2:
+				continue
+			var counts: Array[int] = [0, 0, 0]
+			for surface: int in 2:
+				var lods: Dictionary = whole[surface]
+				var keys: Array = lods.keys()
+				keys.sort()
+				check(keys.size() == (1 if reduced else 2), "%s keeps the expected switches" % label)
+				var arrays: Array = GpuReadback.arrays(mesh, surface)
+				counts[1 if reduced else 0] += (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+				for i: int in keys.size():
+					counts[3 - keys.size() + i] += (lods[keys[i]] as PackedInt32Array).size() / 3
+			check(reduced or counts[0] > counts[1], "%s simplifies after close range" % label)
+			check(counts[1] > counts[2] and counts[1] <= 2000 and counts[2] > 0 and counts[2] <= 300, "%s fits the distance budgets %s" % [label, counts])
+			print("Shrub ", label, " ", counts, " ", box.size)
+
 func check_bushes() -> void:
 	if not NatureKit.available():
 		return
@@ -2327,6 +2463,9 @@ func check_bushes() -> void:
 		{"piece": "m1121_thicket_dense", "family": "thicket", "light": true},
 		{"piece": "urgent_forest_edge_thicket_dark", "family": "thicket", "light": true},
 		{"piece": "m1121_thicket_open", "family": "thicket", "light": true},
+		{"piece": "m1121_barrier_thorn_hedge", "family": "thicket", "light": true},
+		{"piece": "m1121_barrier_undergrowth", "family": "bush", "light": true},
+		{"piece": "m1121_barrier_bramble", "family": "bush", "light": true},
 		{"piece": "bush", "family": "bush", "light": true},
 		{"piece": "bush_small", "family": "bush"},
 		{"piece": "bush_c", "family": "bush"},
@@ -2391,6 +2530,10 @@ func check_bushes() -> void:
 		var limits: Array = budgets[family] as Array
 		var made: Mesh = NatureMeshes.from_scene(scene, entry)
 		foliage_check(made, piece, entry, source_box, bool(entry.get("reduced", false)), limits)
+		if piece in ModelGrowth.GROWTH_STEMS or piece == ModelGrowth.GROWTH_BRAMBLE:
+			var prepared := NatureMeshes.making_entry(piece)
+			var material := prepared[FIELD.MATERIAL] as StandardMaterial3D
+			check(is_equal_approx(float(prepared[FIELD.SHARE]), PlantColours.share_of(material)), "%s prepares its own leaf tint for twig compensation" % piece)
 		if piece == "urgent_forest_edge_thicket_dark":
 			check(FIELD.is_field_source(path.get_file()), "the rounded dark thicket uses shared field foliage levels")
 			check(FIELD.leaf_colour(entry).get_luminance() < FIELD.LEAF_COLOUR.get_luminance(),

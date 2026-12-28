@@ -1,6 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const ThornMeshes = preload("res://src/runtime/rooms/thorn_meshes.gd")
 
 var failed: bool = false
 
@@ -23,7 +24,7 @@ class HeldPreload extends BarrierPreload:
 
 	func launch() -> void:
 		var empty: Array[String] = []
-		_task = Workers.start(_run.bind([], {}, {}, {}, empty, empty, null, [], []))
+		_task = Workers.start(_run.bind([], {}, {}, {}, empty, empty, null, [], [], {}))
 
 	func finished() -> bool:
 		return WorkerThreadPool.is_task_completed(_task)
@@ -102,6 +103,85 @@ func cached_count() -> int:
 			count += 1
 	return count
 
+func check_woodland(name: String, leaves: Dictionary) -> void:
+	var original := NatureMeshes.prepared_clump(name, leaves, NatureMeshes.woodland_entry(true))
+	var full := NatureMeshes.prepared_clump(name, leaves, NatureMeshes.woodland_entry(false, false))
+	var reduced := NatureMeshes.prepared_clump(name, leaves, NatureMeshes.woodland_entry(false, true))
+	check_woodland_levels(name, original, full, reduced, true)
+
+func check_woodland_levels(name: String, original: Mesh, full: Mesh, reduced: Mesh, stacked: bool) -> void:
+	if original == null or full == null or reduced == null:
+		check(false, "%s has all woodland variants" % name)
+		return
+	var reference := original.get_aabb()
+	var counts: Array[int] = []
+	for mesh: Mesh in [full, reduced]:
+		check(mesh.get_surface_count() == 1, "%s uses one woodland material" % name)
+		var arrays := GpuReadback.arrays(mesh, 0)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		var tables: Array = mesh.get_meta(GpuReadback.WHOLE, [])
+		if tables.is_empty() or not tables[0] is Dictionary:
+			check(false, "%s has authored woodland levels" % name)
+			return
+		var levels: Dictionary = tables[0]
+		var keys: Array = levels.keys()
+		keys.sort()
+		var base: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var draws: Array[PackedInt32Array] = [base]
+		for key: float in keys:
+			var indices: PackedInt32Array = levels[key]
+			draws.append(indices)
+		check_eq(draws.size(), 3 if mesh == full else 2, "%s has a full and reduced ladder" % name)
+		var previous := 0
+		for i: int in draws.size():
+			var order := draws[i]
+			var bounds := AABB(points[order[0]], Vector3.ZERO)
+			var solid := 0
+			for index: int in order:
+				bounds = bounds.expand(points[index])
+				if uv[index].x < -1.5:
+					solid += 1
+			check(solid > 0 and solid < order.size(), "%s level %d keeps the solid core and leaf sprays" % [name, i])
+			check(bounds.position.distance_to(reference.position) < 0.001 and bounds.size.distance_to(reference.size) < 0.001,
+				"%s level %d keeps the original composite footprint and height" % [name, i])
+			check(i == 0 or order.size() < previous, "%s level %d has a smaller draw" % [name, i])
+			previous = order.size()
+			if mesh == full:
+				counts.append(previous / 3)
+			elif counts.size() > i + 1:
+				check_eq(previous / 3, counts[i + 1], "%s reduced starts one level down" % name)
+	var old: PackedInt32Array = GpuReadback.arrays(original, 0)[Mesh.ARRAY_INDEX]
+	if stacked and not GraphicsWords.light():
+		check(counts[0] * 3 < old.size(), "%s full costs less than its original stacked crowns" % name)
+	print("%s triangles: %d -> %s" % [name, old.size() / 3, counts])
+
+func check_edges() -> void:
+	var dense := "m1121_thicket_dense"
+	var path := NatureKit.path_of(dense, false)
+	var scene := load(ModelTextures.resolve(path)) as PackedScene
+	var original := NatureMeshes.from_scene(scene, NatureKit.entry_of(dense, false))
+	var shapes: Array[PackedVector3Array] = []
+	for piece: String in ["wood_edge_fir", "wood_edge_mixed", "wood_edge_dark", "wood_edge_thorn"]:
+		check(NatureKit.path_of(piece, false) == path, "%s uses the dense envelope" % piece)
+		check(NatureKit.path_of(piece, true) == NatureKit.path_of("m1121l_thicket", false), "%s keeps the light thicket" % piece)
+		var entry := NatureKit.entry_of(piece, false).duplicate()
+		var full := NatureMeshes.from_scene(scene, entry)
+		entry["reduced"] = true
+		var reduced := NatureMeshes.from_scene(scene, entry)
+		check_woodland_levels(piece, original, full, reduced, false)
+		if full == null or reduced == null:
+			continue
+		check(full.has_meta(NatureMeshes.FAR) and reduced.has_meta(NatureMeshes.FAR), "%s keeps the far copy" % piece)
+		var points: PackedVector3Array = GpuReadback.arrays(full, 0)[Mesh.ARRAY_VERTEX]
+		check(not shapes.has(points), "%s has its own outline" % piece)
+		shapes.append(points)
+		if not GraphicsWords.light():
+			check(NatureMeshes.cached(piece), "%s prepared with the shared dense source" % piece)
+			var cached := NatureMeshes.mesh(piece)
+			var expected := reduced if GraphicsSettings.live_barrier_detail() == "light" else full
+			check(GpuReadback.arrays(cached, 0)[Mesh.ARRAY_VERTEX] == GpuReadback.arrays(expected, 0)[Mesh.ARRAY_VERTEX], "%s keeps the profile in the cache" % piece)
+
 func run() -> void:
 	kept_pieces()
 	await cancellation()
@@ -119,6 +199,17 @@ func run() -> void:
 	check_eq(int(counts["made"]), after - before, "the preload made exactly those not made before: %s" % counts)
 	check_eq(int(counts["adopted"]), int(counts["made"]), "each mesh made was taken (no room made it meanwhile): %s" % counts)
 	check(is_same(NatureMeshes.mesh("bush"), first), "a mesh made before the preload is kept")
+	check_edges()
+	if ThornMeshes.available():
+		for piece: String in NatureMeshes.all_pieces():
+			if ThornMeshes.supports(piece):
+				var species: String = ThornMeshes.species_of(piece)
+				var mesh: Mesh = NatureMeshes.mesh(piece)
+				check(is_same(mesh, NatureMeshes.mesh(species)), "%s: preload keeps the generated thorn mesh" % piece)
+				check(mesh != null and mesh.get_surface_count() == 2, "%s: generated thorn mesh has canes and sprays" % piece)
+				if mesh != null and mesh.get_surface_count() == 2:
+					check(mesh.surface_get_name(0) == "canes" and mesh.surface_get_name(1) == "sprays",
+						"%s: generated thorn mesh names its cane and spray surfaces" % piece)
 	for piece: String in NatureMeshes.barrier_pieces():
 		var path: String = NatureKit.path_of(piece)
 		if path.is_empty() or not ResourceLoader.exists(path):
@@ -137,6 +228,8 @@ func run() -> void:
 			var piece: String = part[0]
 			leaves[piece] = NatureMeshes.crown(piece) if piece in NatureKit.HEDGE_CROWNS else NatureMeshes.mesh(piece)
 		check_eq(shape_of(NatureMeshes.clump(name)), shape_of(NatureMeshes.clump_of(name, leaves)), "mass %s: the same" % name)
+		if name in NatureMeshes.WOODLAND:
+			check_woodland(name, leaves)
 	for kind: String in GrowthStems.KINDS:
 		for variant: int in range(GrowthStems.VARIANTS):
 			var key: String = GrowthStems.key_of(kind, variant)

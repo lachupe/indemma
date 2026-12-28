@@ -7589,6 +7589,49 @@
 			"what": "an old neglected vine row segment on leaning stakes, wild and tangled",
 			"sink": 0.2
 		},
+		"raspberry": {
+			"path": "res://assets/props/tevy-shrubs/Tevy_Hazel_Shrub.glb",
+			"thorn_species": "raspberry",
+			"width": 1.22,
+			"depth": 1.14,
+			"height": 1.25,
+			"plant": true,
+			"centre": true,
+			"what": "Tall raspberry canes with nodding crimson fruit. The file supplies fallback foliage when the leaf atlas is unavailable.",
+			"drawn": 1.25
+		},
+		"gooseberry": {
+			"path": "res://assets/props/tevy-shrubs/Tevy_Bilberry_Bush.glb",
+			"thorn_species": "gooseberry",
+			"width": 1.55,
+			"depth": 1.41,
+			"height": 0.88,
+			"plant": true,
+			"centre": true,
+			"what": "A spreading thorny gooseberry bush with pale green fruit. The file supplies fallback foliage when the leaf atlas is unavailable.",
+			"drawn": 0.88
+		},
+		"currant": {
+			"path": "res://assets/props/tevy-shrubs/Tevy_Hazel_Shrub.glb",
+			"thorn_species": "currant",
+			"width": 1.42,
+			"depth": 1.33,
+			"height": 1.12,
+			"plant": true,
+			"centre": true,
+			"what": "A fan of smooth currant stems with dangling strings of red berries. The file supplies fallback foliage when the leaf atlas is unavailable.",
+			"drawn": 1.12
+		},
+		"blackberry": {
+			"path": "res://assets/props/meshy-lcplants/Bramble_Mound_A.glb",
+			"thorn_species": "blackberry",
+			"width": 2.1098,
+			"depth": 2.1396,
+			"height": 1.05,
+			"plant": true,
+			"centre": true,
+			"what": "Spreading blackberry canes with clusters of ripe fruit. The file supplies fallback foliage when the leaf atlas is unavailable."
+		},
 		"lcplants_bramble_mound_a": {
 			"path": "res://assets/props/meshy-lcplants/Bramble_Mound_A.glb",
 			"width": 1.6234,
@@ -8911,6 +8954,50 @@
 			"kit": "models-1121",
 			"item": 1,
 			"what": "a low dense forest-edge thicket, 3 m long, 1.4 m high: hazel, blackthorn and bramble grown together"
+		},
+		"wood_edge_fir": {
+			"path": "res://assets/props/meshy-models-1121/Thicket_Forest_Edge_Dense.glb",
+			"width": 3.8559,
+			"depth": 2.7567,
+			"height": 1.4,
+			"centre": true,
+			"kit": "models-1121",
+			"item": 1,
+			"wood_profile": "wood_fir",
+			"what": "a tapered fir edge on the dense thicket footprint"
+		},
+		"wood_edge_mixed": {
+			"path": "res://assets/props/meshy-models-1121/Thicket_Forest_Edge_Dense.glb",
+			"width": 3.8559,
+			"depth": 2.7567,
+			"height": 1.4,
+			"centre": true,
+			"kit": "models-1121",
+			"item": 1,
+			"wood_profile": "wood_mixed",
+			"what": "a two-lobed mixed woodland edge on the dense thicket footprint"
+		},
+		"wood_edge_dark": {
+			"path": "res://assets/props/meshy-models-1121/Thicket_Forest_Edge_Dense.glb",
+			"width": 3.8559,
+			"depth": 2.7567,
+			"height": 1.4,
+			"centre": true,
+			"kit": "models-1121",
+			"item": 1,
+			"wood_profile": "wood_dark",
+			"what": "a low dark woodland edge on the dense thicket footprint"
+		},
+		"wood_edge_thorn": {
+			"path": "res://assets/props/meshy-models-1121/Thicket_Forest_Edge_Dense.glb",
+			"width": 3.8559,
+			"depth": 2.7567,
+			"height": 1.4,
+			"centre": true,
+			"kit": "models-1121",
+			"item": 1,
+			"wood_profile": "wood_thorn",
+			"what": "a ragged thorn wall on the dense thicket footprint"
 		},
 		"m1121_thicket_open": {
 			"path": "res://assets/props/meshy-models-1121/Thicket_Forest_Edge_Open.glb",
@@ -12700,6 +12787,17 @@
 			"item": 1,
 			"what": "an old broad Eriador oak about 15 m tall, crown about 14 m across, a plain square plank platform with a pole rail laid across its lower boughs near half its height, a ladder down; no house, no door, no hole in the trunk"
 		},
+		"hawthorn": {
+			"path": "res://assets/props/tevy-shrubs/Tevy_Hazel_Shrub.glb",
+			"thorn_species": "hawthorn",
+			"width": 1.8766,
+			"depth": 1.8077,
+			"height": 1.9,
+			"plant": true,
+			"centre": true,
+			"what": "A tall branching thorn bush with ivory blossom. The file supplies fallback foliage when the leaf atlas is unavailable.",
+			"drawn": 1.9
+		},
 		"tevy_hazel_shrub": {
 			"path": "res://assets/props/tevy-shrubs/Tevy_Hazel_Shrub.glb",
 			"lod": [
@@ -12715,6 +12813,17 @@
 			"item": 1,
 			"what": "multi-stemmed hazel shrub about 4.5 m tall with an open crown of round toothed leaves, catkins and nuts"
 		},
+		"blackthorn": {
+			"path": "res://assets/props/tevy-shrubs/Tevy_Juniper_Shrub.glb",
+			"thorn_species": "blackthorn",
+			"width": 2.0603,
+			"depth": 2.0988,
+			"height": 1.45,
+			"plant": true,
+			"centre": true,
+			"what": "An angular thorn bush with blue sloes. The file supplies fallback foliage when the leaf atlas is unavailable.",
+			"drawn": 1.45
+		},
 		"tevy_juniper_shrub": {
 			"path": "res://assets/props/tevy-shrubs/Tevy_Juniper_Shrub.glb",
 			"lod": [
@@ -12729,6 +12838,17 @@
 			"kit": "tevy-shrubs",
 			"item": 2,
 			"what": "dense column of prickly blue-green juniper needles on peeling red-brown stems with blue-black berries"
+		},
+		"wild_rose": {
+			"path": "res://assets/props/tevy-shrubs/Tevy_Bilberry_Bush.glb",
+			"thorn_species": "wild_rose",
+			"width": 2.0482,
+			"depth": 1.9807,
+			"height": 1.2,
+			"plant": true,
+			"centre": true,
+			"what": "An arching wild rose with pale pink flowers. The file supplies fallback foliage when the leaf atlas is unavailable.",
+			"drawn": 1.2
 		},
 		"tevy_bilberry_bush": {
 			"path": "res://assets/props/tevy-shrubs/Tevy_Bilberry_Bush.glb",
@@ -15477,8 +15597,8 @@
 				"res://assets/house_parts/small_towns/bree_LOD2.glb"
 			],
 			"width": 10.7,
-			"depth": 16.1308,
-			"height": 3.8753,
+			"depth": 17.85,
+			"height": 5.0011,
 			"centre": false,
 			"kit": "small-towns-bree-1225",
 			"item": 1,
