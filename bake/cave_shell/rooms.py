@@ -6,6 +6,7 @@ are. A room whose walls were really built keeps its kit (the user, strong origin
 from __future__ import annotations
 
 import collections
+import copy
 import gzip
 import json
 import math
@@ -327,6 +328,12 @@ class Place:
             if not caught:
                 out.append(own)
         return out
+
+    def found(self, ways):
+        """This place with its hidden ways up and down `ways` ((room, direction)) found: they stand in it as any way that shows."""
+        shown = copy.copy(self)
+        shown.way_spots = {key: dict(anchor, hidden=False) if key in ways else anchor for key, anchor in self.way_spots.items()}
+        return shown
 
     def storeys(self):
         return sorted({r.storey for r in self.rooms.values() if r.shell})

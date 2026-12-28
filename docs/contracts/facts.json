@@ -20955,21 +20955,24 @@
   },
   {
    "id": "cave.hidden_way_rock",
-   "sees": "whether the rock of a passage opens round a hidden way up or down: only where the way could not stand in the passage's own hollow or its spot is fixed (ADR 0504)",
+   "sees": "whether the rock of a cave opens round a hidden way up or down: never in the tiles; in its patch, drawn once the way is found (ADR 0504)",
    "stage": "cave shell",
-   "owner": "bake/cave_shell/ways.py:stands_open",
-   "record": "the seated way's `fits`, inside the cave shell step",
+   "owner": "bake/cave_shell/field.py:unfound",
+   "record": "a row of the shell's `secrets`, a joint one (`ways`) where the patches of a room's ways overlap",
    "readers": [
     "bake/cave_shell/field.py:kept_seats",
-    "bake/cave_shell/field.py:approaches"
+    "bake/cave_shell/field.py:approaches",
+    "bake/cave_shell/secrets.py:patches",
+    "src/runtime/world/cave_secret_draw.gd:drawn"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_cave_way_widths.py"
+    "tests/test_cave_shell_ways.py",
+    "tests/cave_secret_patches_smoke.gd"
    ],
-   "drawn_check": "tests/test_cave_way_widths.py test_a_hidden_way_that_stands_in_the_passage_opens_no_rock_and_one_that_does_not_fit_does (the built roof, rim and rock are the same as with no way there, the floor only levelled under the way by at most a quarter of a unit)",
-   "ticket": "FEAT.776",
+   "drawn_check": "tests/test_cave_shell_ways.py Found (the tiles read as with no way there; the patch holds the way's hollow and hole and meets the tiles all round)",
+   "ticket": "FIX.1938",
    "state": "settled"
   },
   {

@@ -384,6 +384,8 @@ func _gather(layout: MapLayout, id: String) -> void:
 	var tiles: Dictionary = TypedRead.dict(storeys, str(cell.z))
 	var ways: Dictionary = TypedRead.dict(TypedRead.dict_of(_store.frames[frame]), "secrets")
 	for way: String in ways:
+		if TypedRead.dict(ways, way).has("ways"):
+			continue   # a joint patch: its ways' own rects say where they open
 		_openings.append(_opening(TypedRead.arr(TypedRead.dict(ways, way), "rect")))
 	for tx: int in range(ceili(_low.x / _store.tile) - 1, floori(_high.x / _store.tile) + 1):
 		for tz: int in range(ceili(_low.y / _store.tile) - 1, floori(_high.y / _store.tile) + 1):
