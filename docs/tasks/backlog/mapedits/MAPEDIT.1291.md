@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1291"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -13,8 +13,8 @@ implementers: ["12 map-edit re-fixes: check and finish", "98eadd96-ad25-5797-802
 landed: "f5fb731ccb28 2026-12-28"
 landed_work: "fc6e82554135"
 review: {"reviewer": "indemma-reviewer subagent", "model": "opus", "day": "2026-12-27", "sha": "448a7147b0", "verdict": "land", "check": ["readable_size_smoke", "catacomb_entrance_smoke"], "source": "review subagent hand-back", "topic": {}, "recorded_by": "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "landed": "f5fb731ccb28 2026-12-28"}
-stage: "shots"
-stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: a review of what landed (2 commit(s) with changes after the judged 448a7147b0); the picture check (the request stores a camera)"
+user_word: {"quote": "That foliage leading down - accepten on the spot, looks great", "day": "2026-12-27", "source": "the user in session Mapedit tickets from Cloudflare, before the landing; f88dbccdc5 landed with nb4 in main 6bd69ee953", "recorded_by": "d6fe6351-f916-4e1f-be8e-329aebfdbd7a"}
+closed: "2026-12-28"
 ---
 
 # MAPEDIT.1291 — we need to learn to place exit down and the ruin over each other. There should be dark opening in th
@@ -182,3 +182,9 @@ Branch mapedit/refix-c-1224 @0bc5fe5862. Cause (read from code, not rendered): t
 ## Accepted by the user 2026-12-27
 
 > That foliage leading down - accepten on the spot, looks great Said before the landing. Once claude/mapedit-refix-check-1227-326b7a is on main, close with tools/task_index.py close MAPEDIT.1291 and this quote.
+
+## Closed by the user, 2026-12-27
+
+> That foliage leading down - accepten on the spot, looks great
+
+Source: the user in session Mapedit tickets from Cloudflare, before the landing; f88dbccdc5 landed with nb4 in main 6bd69ee953. Recorded by d6fe6351-f916-4e1f-be8e-329aebfdbd7a.
