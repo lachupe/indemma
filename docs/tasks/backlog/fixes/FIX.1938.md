@@ -11,11 +11,12 @@ verification: {"scenario": "A hidden way up or down in a cave room shows no open
 topic_plan: "self"
 fast_check: "test_cave_shell_ways.py"
 deep_check: "count over every hidden way of the map; pictures of 123225 after the bake"
-implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 stage: "in-progress"
 branch: "fix/1938-hidden-cave-ways-1228"
 worktree: "mume3d-bugfix-1226"
 assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bugfix-1226", "branch": "fix/1938-hidden-cave-ways-1228", "started": "2026-12-28T11:03:55Z"}
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+review: {"reviewer": "fresh Opus subagent", "model": "claude-opus", "day": "2026-12-28", "sha": "93302c085ef0", "verdict": "land", "check": ["test_cave_shell_ways.py", "test_cave_brows.py", "cave_secret_patches_smoke"], "remaining": "pictures after the bake", "source": "storage/bugfix-1226/1938-review-2.md", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33"}
 ---
 
 # FIX.1938 — Rock round a hidden way up or down in a cave passage opens only once the way is found
@@ -65,3 +66,15 @@ First review: FIX FIRST, all five findings answered. A hidden end's record now s
 ## Decisions and evidence
 
 Checked over all 458 patches of the map (370 hidden ways up and down): no rock left at a way's foot, over its opening or on its walk, no patch over another. 33 of 510 low mouths lose the rock edge between their two roofs, found or not, because a hidden way opens the rock that edge stands on. Ways at the side of their room have a joint patch with the neighbour's, in which a way back not found stays shut. Left: three seams under 0.8 (101156, 10335, 118907 up) and one shared edge without a hole (9445 up). Second review: FIX FIRST twice, both answered, then LAND. After the bake, pictures of 123225 up found and unfound, and of 119485 south.
+
+## Independent review 2026-12-28 · 93302c085ef0 · fresh Opus subagent
+
+- reviewer: fresh Opus subagent
+- model: claude-opus
+- day: 2026-12-28
+- sha: 93302c085ef0
+- verdict: land
+- check: test_cave_shell_ways.py, test_cave_brows.py, cave_secret_patches_smoke
+- remaining: pictures after the bake
+- source: storage/bugfix-1226/1938-review-2.md
+- recorded_by: 9a7686a1-03f3-4834-8fb2-e72fd2753a33
