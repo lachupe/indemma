@@ -2188,6 +2188,7 @@ func log_laid(view: MapRoomView, map: MapCatalogue, item: Dictionary, slot: Dict
 func check_log_ashore() -> void:
 	var map := MapCatalogue.new()
 	add_room(map, "1", Vector3i.ZERO, "WATER")
+	BakedFixture.room_rows(map, {"1": {}})
 	var ground := Slope.new()
 	var sheet := Sheet.new()
 	sheet.water_levels = PackedFloat32Array([0.0, 1.0])
@@ -2252,7 +2253,7 @@ func check_drawn_level_on_mesh() -> void:
 	var drawn := holder.get_node_or_null("Sheets") as MeshInstance3D
 	check(drawn != null, "The shore chunk builds its water")
 	if drawn != null:
-		var arrays: Array = GpuReadback.arrays(drawn.mesh as ArrayMesh, 0)
+		var arrays: Array = (drawn.mesh as ArrayMesh).surface_get_arrays(0)
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 		var group: PackedInt32Array = WaterSheet.groups(sheet.water_levels.size() - 1, sheet.water_steps)
