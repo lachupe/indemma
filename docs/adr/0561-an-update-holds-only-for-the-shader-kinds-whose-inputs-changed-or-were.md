@@ -1,5 +1,5 @@
 # 0561 — An update holds only for the shader kinds whose inputs changed or were never compiled here
-Status: accepted
+Status: accepted, revised in part by 0576
 Date: 2026-12-26   Decided by: the user (the goal, chosen from offered lines); the rule for 0478 items 7 to 9 by the Performance session
 Tags: start-up, render, shaders, perf   Tickets: PERF.225, PERF.226
 
