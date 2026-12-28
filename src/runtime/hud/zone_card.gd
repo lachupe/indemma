@@ -52,6 +52,8 @@ var scroll := ScrollContainer.new()
 var paragraphs := VBoxContainer.new()
 ## The painting's width over its height (the paintings are 768 x 1152).
 var aspect: float = 768.0 / 1152.0
+var _last_panel := Rect2()
+var _last_screen := Vector2.ZERO
 
 func _init() -> void:
 	name = "ZoneCard"
@@ -99,30 +101,50 @@ func _init() -> void:
 	scroll.add_child(paragraphs)
 	DialogStack.join(self, dismiss)
 
-## Shows Zone `key` from `book`: its painting where there is one, its words.
 func show_zone(book: ZoneBook, key: String) -> void:
+	show_entry(key, book.title_of(key), book.painting(key), book.credit, book.text_of(key))
+
+func show_place(book: PlaceBook, slug: String) -> void:
+	show_entry(slug, book.title_of(slug), null, book.credit_of(slug), book.text_of(slug),
+		"Nothing is written of this place yet.")
+	book.load_image(slug, func(tex: Texture2D) -> void:
+		if zone == slug:
+			set_painting(slug, tex))
+
+func show_entry(key: String, heading: String, painting: Texture2D, credit_text: String, words: PackedStringArray,
+		empty_text: String = "Nothing is written of this land yet.") -> void:
 	zone = key
-	title.text = book.title_of(key)
-	var painting: Texture2D = book.painting(key)
+	title.text = heading
 	picture.texture = painting
 	painting_column.visible = painting != null
-	credit.text = book.credit
+	credit.text = credit_text
 	if painting != null:
 		aspect = float(painting.get_width()) / maxf(float(painting.get_height()), 1.0)
 	fit_painting(PAINTING_MOST)
 	for old: Node in paragraphs.get_children():
 		paragraphs.remove_child(old)
 		old.queue_free()
-	var words: PackedStringArray = book.text_of(key)
-	if words.is_empty():
-		words = PackedStringArray(["Nothing is written of this land yet."])
-	for paragraph: String in words:
+	var shown_words: PackedStringArray = words
+	if shown_words.is_empty():
+		shown_words = PackedStringArray([empty_text])
+	for paragraph: String in shown_words:
 		var line := HudStyle.label(paragraph, HudStyle.BODY_SIZE, &"text")
 		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		# Short of the column by the scroll bar's width, so a long text's bar never covers the words.
 		line.custom_minimum_size.x = TEXT_WIDTH - 14.0
 		paragraphs.add_child(line)
 	visible = true
+
+func set_painting(key: String, painting: Texture2D) -> void:
+	if zone != key:
+		return
+	picture.texture = painting
+	painting_column.visible = painting != null
+	if painting != null:
+		aspect = float(painting.get_width()) / maxf(float(painting.get_height()), 1.0)
+	if _last_screen != Vector2.ZERO:
+		place_beside(_last_panel, _last_screen)
+	else:
+		fit_painting(PAINTING_MOST)
 
 ## Side by side or the painting over the text.
 func stack(on: bool) -> void:
@@ -168,6 +190,8 @@ func text() -> String:
 ## Beside `panel` (the room info panel's global rectangle; empty where it is not up): at its right, else its left,
 ## never over it; the painting made smaller where the screen (`screen` in size) or the room beside the panel is short.
 func place_beside(panel: Rect2, screen: Vector2) -> void:
+	_last_panel = panel
+	_last_screen = screen
 	var room_right: float = screen.x - (panel.end.x if panel.has_area() else MARGIN.x) - GAP * 2.0
 	var room_left: float = panel.position.x - GAP * 2.0 if panel.has_area() else 0.0
 	var room_wide: float = maxf(room_right, room_left)

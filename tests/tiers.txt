@@ -19,6 +19,7 @@ creatures_smoke fast
 meshy_looks_smoke fast
 door_leaf_kits_smoke fast
 way_kit_smoke fast
+crest_ground_smoke map
 crowd_smoke fast
 figure_pool_smoke fast
 zone_models_smoke fast
@@ -34,6 +35,7 @@ fornost_crowns_smoke fast
 unknown_house_smoke fast
 house_ways_smoke fast
 closed_bays_smoke fast
+room_skirt_runs_smoke fast
 cave_way_drawn_smoke fast
 painted_arch_smoke fast
 joined_walls_smoke fast
@@ -969,3 +971,5 @@ comms_look_smoke fast
 comms_pin_smoke fast
 way_stands_smoke fast
 set_numbers_smoke fast
+room_steps_smoke fast
+place_card_smoke fast

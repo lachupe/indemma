@@ -101,10 +101,21 @@ func decoder_checks() -> void:
 		Protocol.ROOM_CHARS_SET + ' [{"id": 5, "labels": [{}]}]',
 		Protocol.ROOM_CHARS_SET + ' [{"id": 5, "name": "%s"}]' % "n".repeat(LinkLimits.SHORT_TEXT + 1),
 		Protocol.ROOM_CHARS_SET + " " + JSON.stringify(range(LinkLimits.PEOPLE_MOST + 1).map(func(i: int) -> Dictionary: return {"id": i + 1})),
+		Protocol.MMAPPER_CHAR_SCORE + ' {"reply":{}}',
+		Protocol.MMAPPER_CHAR_SCORE + ' {"reply":false}',
 		Protocol.GROUP_UPDATE + ' {"id": 3, "sanctuary": "yes"}',
 		Protocol.GROUP_ADD + ' {"id": 3, "label": {}}',
 		Protocol.MMAPPER_CHAR_INVENTORY + ' {"items": [{"count": {}}]}',
+		Protocol.MMAPPER_CHAR_CONTAINER + ' {"contentsKnown":"false"}',
+		Protocol.MMAPPER_CHAR_CONTAINER + ' {"contentsKnown":1}',
+		Protocol.MMAPPER_ROOM_CONTAINER + ' {"contentsKnown":{}}',
+		Protocol.MMAPPER_ROOM_CONTENTS + ' {"complete":1}',
+		Protocol.MMAPPER_ROOM_CONTENTS + ' {"objects":[{"target":1}]}',
+		Protocol.MMAPPER_COMBAT_EVENT + ' {"detail":false}',
+		Protocol.MMAPPER_INPUT_REPLY + ' {"processed":1}',
+		Protocol.MMAPPER_INPUT_REPLY + ' {"complete":"false"}',
 		Protocol.MMAPPER_TIME_STATE + ' {"moon": {"waxing": "yes"}}',
+		Protocol.MMAPPER_CHAR_SCORE + ' {"reply": ["info"]}',
 	]
 	for frame: String in bad:
 		link.receive(frame)

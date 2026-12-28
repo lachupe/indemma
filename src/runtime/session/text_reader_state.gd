@@ -22,6 +22,7 @@ const SCOPE_GLOBAL: String = "global"
 const SCOPE_ROOM: String = "room"
 const MAX_GLOBAL_DOCS: int = 80
 const MAX_ROOM_DOCS: int = 40
+const REPLY_WAIT: float = 5.0
 const BOARD_KEYWORDS: PackedStringArray = ["board", "bulletin", "notice", "message"]
 const SIGN_KEYWORDS: PackedStringArray = ["sign", "signpost", "plaque", "slate"]
 const MAIL_KEYWORDS: PackedStringArray = ["mailbox", "letterbox", "mail"]
@@ -62,6 +63,7 @@ var _pending_list_label: String = "Unread"
 var _pending_force_mono: bool = false
 var _pending_was_next: bool = false
 var _capturing_mode: String = ""
+var _doc_asked_at: float = 0.0
 var _capture_lines: PackedStringArray = []
 var _capture_raw_lines: PackedStringArray = []
 var _list_stream_started: bool = false
@@ -151,6 +153,7 @@ func refresh_command_for_room() -> String:
 	return "look " + (target if not target.is_empty() else "board")
 
 func awaiting_reply() -> bool:
+	_drop_unanswered_doc()
 	return not _capturing_mode.is_empty() or pager_active
 
 func dismiss_request(scope: String) -> void:
@@ -230,7 +233,7 @@ func note_command(raw_command: String) -> void:
 				_pending_was_next = true
 			_pending_post_number = int(post_ref) if post_ref.is_valid_int() else -1
 			_pending_title = _resolve_post_title(SCOPE_GLOBAL, head, post_ref)
-			_capturing_mode = "doc"
+			_await_doc()
 		return
 	if head == "help" or head == "?":
 		if pager_active:
@@ -251,7 +254,7 @@ func note_command(raw_command: String) -> void:
 			_capturing_mode = "help_subjects"
 		else:
 			_pending_title = "Help: " + topic_clean if not topic_clean.is_empty() else "Help"
-			_capturing_mode = "doc"
+			_await_doc()
 		return
 	if head == "rules":
 		if pager_active:
@@ -261,7 +264,7 @@ func note_command(raw_command: String) -> void:
 		_pending_title = "Rules: " + rest if not rest.is_empty() else "Rules"
 		_pending_post_number = -1
 		_active_doc_id = ""
-		_capturing_mode = "doc"
+		_await_doc()
 		_list_stream_started = false
 		_clear_captures()
 		return
@@ -274,7 +277,7 @@ func note_command(raw_command: String) -> void:
 		_pending_post_number = -1
 		_pending_force_mono = true
 		_active_doc_id = ""
-		_capturing_mode = "doc"
+		_await_doc()
 		_list_stream_started = false
 		_clear_captures()
 		return
@@ -287,7 +290,7 @@ func note_command(raw_command: String) -> void:
 		_pending_post_number = -1
 		_pending_force_mono = true
 		_active_doc_id = ""
-		_capturing_mode = "doc"
+		_await_doc()
 		_list_stream_started = false
 		_clear_captures()
 		return
@@ -336,7 +339,7 @@ func note_command(raw_command: String) -> void:
 			_pending_title = "Library Books"
 			_pending_post_number = -1
 			_active_doc_id = ""
-			_capturing_mode = "doc"
+			_await_doc()
 			_list_stream_started = false
 			_clear_captures()
 		elif _matches_any(words, SIGN_KEYWORDS):
@@ -347,7 +350,7 @@ func note_command(raw_command: String) -> void:
 			_pending_title = rest.capitalize()
 			_pending_post_number = -1
 			_active_doc_id = ""
-			_capturing_mode = "doc"
+			_await_doc()
 			_list_stream_started = false
 			_clear_captures()
 		elif _matches_any(words, MAIL_KEYWORDS):
@@ -362,7 +365,7 @@ func note_command(raw_command: String) -> void:
 		_pending_post_number = int(rest)
 		_pending_title = _resolve_post_title(SCOPE_ROOM, _pending_section, rest)
 		_active_doc_id = ""
-		_capturing_mode = "doc"
+		_await_doc()
 		_list_stream_started = false
 		_clear_captures()
 		return
@@ -389,7 +392,7 @@ func note_command(raw_command: String) -> void:
 			_pending_section = "viewed"
 			_pending_title = rest.capitalize() if not rest.is_empty() else "Reading"
 		_active_doc_id = ""
-		_capturing_mode = "doc"
+		_await_doc()
 		_list_stream_started = false
 		_clear_captures()
 		return
@@ -401,7 +404,7 @@ func note_command(raw_command: String) -> void:
 		_pending_post_number = -1
 		_pending_title = rest.capitalize()
 		_pending_force_mono = lower.contains("war") or lower.contains("conquer") or lower.contains("wiz") or lower.contains("explor")
-		_capturing_mode = "doc"
+		_await_doc()
 		_clear_captures()
 		return
 	if head == "locate" or (head == "cast" or head == "c") and lower.contains("locate"):
@@ -520,6 +523,21 @@ func _toggle_room_mark(post_num: int, mark_on: bool) -> void:
 			board_list_updated.emit(SCOPE_ROOM, _pending_section, posts_for(SCOPE_ROOM), room_board_title)
 			break
 
+func _await_doc() -> void:
+	_capturing_mode = "doc"
+	_doc_asked_at = float(clock.call())
+
+func _drop_unanswered_doc() -> void:
+	if _capturing_mode != "doc" or pager_active or float(clock.call()) - _doc_asked_at <= REPLY_WAIT:
+		return
+	if not _trimmed_capture_pair()[0].is_empty():
+		return
+	_capturing_mode = ""
+	_pending_post_number = -1
+	_pending_was_next = false
+	_pending_force_mono = false
+	_clear_captures()
+
 func _clear_captures() -> void:
 	_capture_lines.clear()
 	_capture_raw_lines.clear()
@@ -592,6 +610,7 @@ func update_room_fixtures(objects: GroundItems) -> void:
 		room_board_changed.emit(bool(next["available"]), str(next["label"]), str(next["target"]), str(next["kind"]))
 
 func feed_terminal(text: String, go_ahead: bool = false) -> void:
+	_drop_unanswered_doc()
 	var raw_text: String = text.replace("\r", "")
 	if AnsiText.plain(raw_text).is_empty() and not go_ahead:
 		return
@@ -757,6 +776,8 @@ func _finish_capture_on_prompt() -> void:
 		var pair: PackedStringArray = _trimmed_capture_pair()
 		var body: String = pair[0]
 		var raw_ansi: String = pair[1]
+		if body.is_empty():
+			return
 		_clear_captures()
 		_capturing_mode = ""
 		var post_num: int = _pending_post_number
@@ -765,8 +786,6 @@ func _finish_capture_on_prompt() -> void:
 		_pending_post_number = -1
 		_pending_was_next = false
 		_pending_force_mono = false
-		if body.is_empty():
-			return
 		var doc: Dictionary = _make_doc(_pending_scope, _pending_section,
 			_pending_title if not _pending_title.is_empty() else "Captured Reading", body, "terminal", false, post_num, raw_ansi, force_mono)
 		_store_doc(_pending_scope, doc)

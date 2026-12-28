@@ -21,8 +21,7 @@ static func of_room(map: MapCatalogue, overlay: MapOverlay, room: String, steps:
 	var knowledge: DiscoveryPolicy = DiscoveryPolicy.of(map)
 	var ground: RoomFloor = RoomFloor.of(map, overlay, room, knowledge)
 	made.ground_facts = ground.facts
-	var shells: TileStore = TileStore.of(map)
-	made.field = CaveRoomField.in_shell(shells, room) if shells != null and shells.owns(room) else null
+	made.field = CaveRoomField.of_room(map, room)
 	if ground.laid and not BakedRooms.flag(map, room, "aloft"):
 		made.floor_mesh = tile_floor if RoomTiles.ground_row(map, room, overlay, knowledge) >= 0 else grid_of(ground.produce())
 	made.segment = RoomGroundFrame.whole_ground(map.layout.ground.relief_scale(room))

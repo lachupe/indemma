@@ -221,6 +221,7 @@ func setup_link() -> void:
 		ports.ui.add_node(readers.comms_feed)
 	if readers.skill_intel != null:
 		ports.ui.add_node(readers.skill_intel)
+		readers.skill_intel.listen(ports.session.link_now())
 		important_log.held_for_info = readers.skill_intel.holds
 		readers.skill_intel.people_read.connect(func(list: PlayerList, _source: String) -> void:
 			commands.note_people(list.names()))
@@ -313,6 +314,7 @@ func setup_link() -> void:
 	weather.listen(ports.session.link_now(), xml_stream)
 	lighting.bind(world_clock, weather)
 	lighting.door_open = way_door_open
+	lighting.closed_behind = MapRoomView.closed_behind
 	ports.ui.add_node(WindowLight.Night.new(world_clock))
 	ports.ui.add_node(weather_view)
 	weather_view.bind(lighting)
@@ -849,6 +851,7 @@ func on_speech_heard(element: Dictionary) -> void:
 	if commands != null:
 		commands.note_candidate(LastTeller.sent_from_speech(element), LastTeller.Tier.TELL)
 		commands.note_candidate(LastTeller.speaker_from_speech(element), LastTeller.Tier.SEEN)
+		commands.input_controller.steps.heard(RoomSteps.spoken_with(element))
 	hud.group_calls().speech(element)
 	if readers != null and readers.comms_feed != null:
 		readers.comms_feed.on_speech(element)

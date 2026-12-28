@@ -3,6 +3,7 @@ extends ResourceFormatLoader
 const DETAIL: StringName = &"indemma_texture_detail"
 const LIMITS: Dictionary[String, int] = {"minimum": 128, "low": 256, "medium": 512, "high": 0}
 const BASES: Dictionary[String, int] = {"minimum": 32, "low": 64, "medium": 128, "high": 256}
+const PAINTING_BASE: int = 256
 const FOLDERS: PackedStringArray = ["creatures", "texture_variants", "props", "house_parts", "wallkits", "weapons", "town", "murals"]
 const Budget = preload("res://src/runtime/render/texture_budget.gd")
 const DeviceHeap = preload("res://src/runtime/render/device_heap.gd")
@@ -98,8 +99,7 @@ func _load(path: String, original_path: String, _use_sub_threads: bool, _cache_m
 	var image: Image = ImportedSource.image_file(path)
 	if image == null or not image.has_mipmaps():
 		return ERR_FILE_NOT_FOUND
-	var character: bool = original_path.contains("/creatures/")
-	return create_picture(image, character)
+	return create_picture(image, original_path.contains("/creatures/"), original_path.contains("/murals/"))
 
 static func mip_level(image: Image, limit: int) -> int:
 	var width: int = image.get_width()
@@ -120,11 +120,11 @@ static func limited(image: Image, limit: int) -> Image:
 	return Image.create_from_data(maxi(1, image.get_width() >> level), maxi(1, image.get_height() >> level), level < image.get_mipmap_count(),
 		image.get_format(), image.get_data().slice(image.get_mipmap_offset(level)))
 
-func create_picture(image: Image, character: bool) -> ImageTexture:
+func create_picture(image: Image, character: bool, painting: bool = false) -> ImageTexture:
 	var detail := Detail.new()
 	detail.character = character
-	detail.near = image if character else limited(image, LIMITS[quality])
-	detail.small = limited(detail.near, BASES[quality])
+	detail.near = image if character or painting else limited(image, LIMITS[quality])
+	detail.small = limited(detail.near, PAINTING_BASE if painting else BASES[quality])
 	memory.loaded(detail.near.get_data_size() + (detail.small.get_data_size() if detail.near != detail.small else 0))
 	if not character and quality == "high":
 		detail.above_medium = image.get_mipmap_offset(mip_level(image, LIMITS["medium"]))

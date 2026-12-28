@@ -31,6 +31,7 @@ The ground they stand on is in [ground-and-ways.md](ground-and-ways.md).
 | `bake/props/` (`transform_props.py`, `decide.py`, `word_rules.py`), `tools/props_census.py` | Release step `props`: decides every room's props from its reading and the word rules into the store as pieces (FEAT.126, FEAT.606); no props layer is written or committed; counts of props over a map |
 | `tools/figures_ground_probe.gd`, `tools/figures_ground_capture.gd` | Where the room's people stand against the drawn ground |
 | `tools/battle_line_capture.gd` | Pictures of staged fights in lines: 13 against 13 with the player behind, hit and rescued, and three sides |
+| `tools/corpse_capture.gd` | Pictures of a wolf, an orc, a magpie, a troll and a bear alive, killed, listed as corpses, and after leaving and coming back |
 
 **Variants (`any`).** A kind's piece may name several models (`any`), one standing per room, slot and piece by a stable hash.
 An entry is a name or `{"piece": NAME, "culture": [...], "state": [...]}`; the item's culture (its own, else its room's things'

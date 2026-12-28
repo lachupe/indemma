@@ -87,6 +87,8 @@ static func away_hinge(_view: MapRoomView, leaf: MeshInstance3D) -> Vector3:
 	var bounds: AABB = shut * leaf_bounds(leaf, Transform3D.IDENTITY)
 	return Vector3(hinge.x, hinge.y, bounds.position.z + bounds.end.z - hinge.z)
 
+const OUTSIDE_BOUNDS: StringName = &"outside_leaf_bounds"
+
 ## The bounds of a leaf and everything standing on it, in the frame `local` carries the leaf's own into.
 static func leaf_bounds(node: Node3D, local: Transform3D) -> AABB:
 	var bounds := AABB()
@@ -95,7 +97,7 @@ static func leaf_bounds(node: Node3D, local: Transform3D) -> AABB:
 		bounds = local * (node as MeshInstance3D).mesh.get_aabb()
 		started = true
 	for child: Node in node.get_children():
-		if child is Node3D:
+		if child is Node3D and not child.has_meta(OUTSIDE_BOUNDS):
 			var inner: AABB = leaf_bounds(child as Node3D, local * (child as Node3D).transform)
 			if inner.has_volume():
 				bounds = inner if not started else bounds.merge(inner)

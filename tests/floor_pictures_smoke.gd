@@ -439,8 +439,8 @@ func numbers_cost() -> void:
 		x += 2
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
-	BakedFixture.layout(map, overlay)
-	BakedFixture.ways(map, overlay)
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's ways are baked")
 	var grounds: Array[RoomFloor] = []
 	for id: String in rooms:
 		grounds.append(RoomFloor.of(map, overlay, id, RecordingKnowledge.new()))

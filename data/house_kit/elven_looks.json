@@ -1,7 +1,24 @@
 {
   "schema": "house-kit-elven-2",
   "places": {
-    "space:the-grey-havens": {"clear_ceilings": ["mm:1704"]},
+    "space:the-grey-havens": {
+      "clear_ceilings": ["mm:1704"],
+      "ornament": {
+        "from": "weathered_shingle",
+        "trim": {"material": "carved_wood", "colour": "e2ebec"},
+        "patina": {"material": "patina_wood", "colour": "528082"},
+        "dress": {
+          "crest": ["crest_wave"],
+          "finial": ["finial_knot"],
+          "tracery": ["gable_tracery_star", "gable_tracery_lancet"],
+          "arcade": {"walls": ["havens_house"]},
+          "own_parts": {"eave_run": "look_eave"},
+          "root": 0.32,
+          "verge_seat": 0.0,
+          "stop": {"verge": 0.06, "diagonal": 0.25}
+        }
+      }
+    },
     "space:rivendell-2": {"shape": "broad", "wears": {"white_tile": "weathered_shingle"}, "own": {"mume:10213067": "", "mume:13771928": "", "mume:15871453": "white_tile", "mume:11934536": "white_tile", "mume:6656530": "white_tile"}}
   },
   "shape": "gentle",

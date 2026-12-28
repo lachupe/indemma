@@ -168,15 +168,15 @@ class ElvenDress(unittest.TestCase):
         self.assertEqual(D.reach_of({"1": row(0.0), "2": row(1.0)}, cells, PROFILE, narrow), PROFILE)
 
     def test_every_dressed_part_fits_its_model(self):
-        for room, plan in places(RIVENDELL):
+        for room, plan in places(RIVENDELL) + places(HAVENS):
             for row in plan["placements"]:
                 if row["part"] in SPEC and row["shape"] == "profile":
                     low, high = SPEC[row["part"]]["size"]
                     self.assertTrue(all(a - 1e-3 <= v <= b + 1e-3 for a, v, b in zip(low, row["size"], high, strict=True)), (room, row["key"], row["size"]))
 
-    def test_the_houses_of_rivendell_keep_to_their_triangles(self):
-        plain = {"roof_plane", "gable", "hip_run", "valley_run", "look_eave", "eave_corner", "verge_board", "look_window"}
-        for room, plan in places(RIVENDELL):
+    def test_dressed_houses_keep_to_their_triangles(self):
+        plain = {"roof_plane", "gable", "hip_run", "valley_run", "look_eave", "eave_corner", "verge_board", "look_window", "eave_run", "gable_light", "glass_frame", "glass_pane"}
+        for room, plan in places(RIVENDELL) + places(HAVENS):
             near, middle, _ = cost(plan["placements"])
             self.assertLessEqual(near, NEAR_MOST, room)
             self.assertLessEqual(middle, MIDDLE_MOST, room)
@@ -194,11 +194,32 @@ class ElvenDress(unittest.TestCase):
         self.assertLess(max(kinds.values()), sum(kinds.values()) / 4)
 
     def test_the_grey_havens_keep_their_own_look(self):
-        dress = {row["part"] for row in dressed(("north", "south"), [D.Front("south", 0.0)])} - {row["part"] for row in B.rows_of(
-            B.Cover(B.Cell("1", 0, 0), (), ("north", "south"), tuple(B.SIDES), ()), PROFILE, elven_roofs.finish_of(LOOKS, SHAPE, "white_tile"))}
+        place = elven_roofs.place_of(LOOKS, HAVENS)
+        local = elven_roofs.looks_for(LOOKS, place)
+        shape = elven_roofs.shape_for(local, place, "", "")
+        self.assertEqual(shape, LOOKS["shapes"]["gentle"])
+        profile = B.Profile(**shape["profile"])
+        cover = B.Cover(B.Cell("1", 0, 0), (), ("north", "south"), tuple(B.SIDES), ())
+        wall = wall_kits.placed_kits([HAVENS])["elven_house"]
+        front = (D.Front("south", 0.0),)
+        for covering in ("", "white_tile"):
+            finish = elven_roofs.finish_of(local, shape, covering)
+            self.assertEqual(finish["covering"], LOOKS["looks"][covering]["covering"])
+            for kit in (wall, "rivendell_house", "wood"):
+                wearer = D.Wearer("harbour", front, frozenset({("south", kit)}))
+                rows = D.rows_of(cover, profile, finish, wearer=wearer)
+                parts = {row["part"] for row in rows}
+                self.assertEqual(opened(rows), {"south"})
+                self.assertTrue({"crest_wave", "finial_knot", "gable_light", "look_eave", "gable_lantern"} <= parts)
+                self.assertEqual("front_arch" in parts, kit == wall)
+                self.assertEqual("leaf_column" in parts, kit == wall)
+                for row in rows:
+                    self.assertLessEqual(reach_of(row), profile.eave + 1e-6, row["key"])
+
+    def test_havens_use_the_coastal_parts_under_their_own_roofs(self):
         worn = {row["part"] for _room, plan in places(HAVENS) for row in plan["placements"]}
-        self.assertTrue(worn)
-        self.assertEqual(worn & dress, set())
+        self.assertTrue({"crest_wave", "finial_knot", "gable_light", "look_eave"} <= worn)
+        self.assertFalse(worn & {"look_window", "eave_run", "crest_bud", "finial_bud"})
 
     @unittest.skipUnless(EDGES.exists(), "no baked world")
     def test_no_open_gable_of_the_map_tells_of_a_hidden_way(self):
@@ -206,7 +227,7 @@ class ElvenDress(unittest.TestCase):
             ways = list(json.load(handle)["sides"]["rows"].values())
         seen = D.fronts_of(ways)
         found = 0
-        for room, plan in places(RIVENDELL):
+        for room, plan in places(RIVENDELL) + places(HAVENS):
             for rows in (plan["placements"], *(other["placements"] for other in plan.get("alone", []) if "placements" in other)):
                 for side in opened(rows):
                     found += 1
