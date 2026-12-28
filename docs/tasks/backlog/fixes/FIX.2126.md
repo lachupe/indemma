@@ -56,3 +56,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+28 Dec: pictures accepted by the Bugfixing session (storage/topics/bugfixing-1224b/2126-sheet.png): 2430, 1835 and 9168 a little lighter and cooler at noon, night and the control rooms unchanged. The user has not seen them yet. Branch fix/2126-stated-daylight-1228 @ 20fe481bb6 on FIX.1949; gate and review 98 next. If the user says no, the 28 Dec section of ADR 0563 is withdrawn.
