@@ -188,7 +188,8 @@ func upright_at(verts: PackedVector3Array, plane: float, from: float, to: float)
 
 func check_step_beside_doorway() -> void:
 	var walled := beside_doorway({"behind": true, "rect": Rect2(0.0, -4.0, 4.0, 4.0)})
-	check_eq(upright_at(walled, 0.0, 0.0, 4.0), 0, "No step stands on the side of an underground room beside its doorway")
+	check_eq(upright_at(walled, 0.0, 0.0, 1.2) + upright_at(walled, 0.0, 2.8, 4.0), 0, "No step stands on the side of an underground room beside its doorway")
+	check(upright_at(walled, 0.0, 1.2, 2.8) > 0, "Above the doorway the step stays on the side")
 	check(upright_at(walled, -STOOD_BACK, 0.0, 1.2) > 0 and upright_at(walled, -STOOD_BACK, 2.8, 4.0) > 0,
 		"The step beside the doorway stands behind what closes the side")
 	check(upright_at(walled, 0.0, -2.0, 0.0) > 0 and upright_at(walled, 0.0, 4.0, 6.0) > 0, "The step beyond the room's side stays where it was")
