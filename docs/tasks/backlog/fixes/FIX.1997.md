@@ -12,6 +12,7 @@ fast_check: "a test red before the cure"
 deep_check: "landing gate"
 review: {"reviewer": "fresh Opus subagent (join review)", "model": "opus", "day": "2026-12-28", "sha": "3f25bb513667", "verdict": "land", "check": ["outdoor_ways_rule_smoke", "face_opening_smoke"], "remaining": "Part: 37498 east, 111354 west", "source": "storage/bugfix-1226/1909-join-review.md", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33"}
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing", "Bugfixing laptop", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+track: "Bugfixing"
 ---
 
 # FIX.1997 — Underground rooms beside open land show a sky mixed with rock, or a black one
