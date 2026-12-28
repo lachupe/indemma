@@ -10,12 +10,13 @@ verification: {"scenario": "Compare both ends of Marble Staircase 18058 and Fort
 topic_plan: "self"
 fast_check: "kit_stair_smoke"
 deep_check: "Inspect both landings"
-stage: "in-progress"
+review: {"reviewer": "railcheck and bluefresh", "model": "Codex", "day": "2026-12-28", "sha": "259ba8389f31", "verdict": "land", "check": ["kit_stair_smoke"], "remaining": "Check guards, sign, clearance on landing and shadowed turn after package bake. Existing offset preserved per MAPEDIT.798.", "source": "storage/topics/elven-stairs-28/bluefirst.md and bluefresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "handed-over"
 branch: "fix/blue-marble-28"
 worktree: "mume3d-blue-marble-28"
+stage_note: "Marble stair and landing. 54 Python tests and gate passed. No placement drift. Standalone placement check reports the two pre-existing directions of the offset between 18058 and 44 per MAPEDIT.798. Both positions retained and transition screened. Visual verification after package."
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-blue-marble-28", "branch": "fix/blue-marble-28", "started": "2026-12-28T19:50:31Z"}
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
-review: {"reviewer": "railcheck and bluefresh", "model": "Codex", "day": "2026-12-28", "sha": "259ba8389f31", "verdict": "land", "check": ["kit_stair_smoke"], "remaining": "Check guards, sign, clearance on landing and shadowed turn after package bake. Existing offset preserved per MAPEDIT.798.", "source": "storage/topics/elven-stairs-28/bluefirst.md and bluefresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # FIX.2217 — Blue Mountains — broad engraved Marble Staircase and Fortune’s Delving landing
