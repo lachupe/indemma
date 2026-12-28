@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "a dialog dragged by its title stops beside the right button column"}
 topic_plan: "self"
 fast_check: "window_move_resize_smoke"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2183-dialogs-off-column-1228"
+worktree: "mume3d-bf-2035"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2035", "branch": "fix/2183-dialogs-off-column-1228", "started": "2026-12-28T21:48:44Z"}
 ---
 
 # FIX.2183 — Two system dialogs (data program, request picture) can be dragged over the tool column while they are open
