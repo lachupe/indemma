@@ -12,23 +12,22 @@ verification: {}
 # FIX.2214 — The check for unchanged rooms reopens cured tickets: it does not see a changed model, texture or neighbour, nor a cure that landed one package earlier
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+After a package, tools/room_changes.py says "its rooms printed the same before and after" and the ticket is opened again. By reading (28 Dec, storage/topics/bugfixing-1224b/1572-1574-findings.md) this is wrong in three cases:
+1. The cure had landed one package earlier, so the base already held it: MAPEDIT.1573 and 1574 (in nb4-1228, 6bd69ee953; judged against nb5-1228).
+2. A model or texture changed under the same file name: tools/room_fingerprint.gd prints the path, not the content.
+3. The change stands in a neighbouring cell: MAPEDIT.1572, room 9545, whose Ingrove is a landmark next door.
+30 tickets carry the note, six of them from 28 Dec (also FIX.1734, 1994, 2034; that these have the same cause is a guess).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A ticket whose cure is already in the base gets no word instead of a failure.
+- A changed model or texture under the same name counts as a change; so does a changed landmark beside the room. Or the check gives no word for such a cure.
+- A ticket that truly changed nothing is still sent back.
+- The 30 tickets are listed with which of them were reopened wrongly; none is closed by the tool alone.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A Python test for each of the three cases and for the true failure, red before the cure.
 
 ## Decisions and evidence
 
