@@ -24,7 +24,8 @@ func add(part: StringName, key: String, arrays: Array, record: Dictionary) -> Di
 func of_part(part: StringName) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	for batch: Dictionary in batches:
-		if batch["part"] == part:
+		var held: StringName = batch["part"]
+		if held == part:
 			found.append(batch)
 	return found
 

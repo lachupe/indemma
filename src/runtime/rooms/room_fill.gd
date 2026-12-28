@@ -798,7 +798,7 @@ func dressing_counts() -> Dictionary:
 	return {"made": dressings_made, "looks": looks_made, "shells": shells_made, "instances": dressing_instances, "used": dressings_used, "produced": dressings_produced}
 
 func _make_dressings(whole: Dictionary, placed: PackedByteArray, rows: PackedInt32Array, key: Array, catalogue: MapCatalogue) -> void:
-	if rows.is_empty() or catalogue == null:
+	if rows.is_empty() or not is_instance_valid(catalogue):
 		return
 	var kit: String = key[0]
 	var dial: Dictionary = key[2]
@@ -818,7 +818,7 @@ func _make_dressings(whole: Dictionary, placed: PackedByteArray, rows: PackedInt
 		var id: String = str(store.room_rows.decode_u32(TileStore.ROOM_ROW * row))
 		var dialled: bool = DressingSite.dialled(catalogue, id, dial, catalogue.layout.realised(id), BakedRooms.word(catalogue, id, "floor_terrain"))
 		var ready: ReadyDressing = ReadyDressing.of(TileStore.room_record(geometry, index, slot), by_room.get(index, []), kinds, kit, dial, dialled)
-		if ready != null:
+		if is_instance_valid(ready):
 			made[row] = ready
 			instances += ready.instances()
 	_lock.lock()

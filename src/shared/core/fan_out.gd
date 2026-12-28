@@ -25,7 +25,10 @@ static func start(task: Callable, count: int, label: String) -> int:
 		for index: int in range(count):
 			task.call(index)
 		return -1
-	return WorkerThreadPool.add_group_task(task, count, -1, false, label)
+	if count == 1 or not Workers.first_fan_out(label):
+		return WorkerThreadPool.add_group_task(task, count, -1, false, label)
+	var first_done := Semaphore.new()
+	return WorkerThreadPool.add_group_task(FanOut._behind_first.bind(count, task, first_done), count, -1, false, label)
 
 static func finished(group: int) -> bool:
 	return group < 0 or WorkerThreadPool.is_group_task_completed(group)
@@ -33,6 +36,14 @@ static func finished(group: int) -> bool:
 static func wait(group: int) -> void:
 	if group >= 0:
 		WorkerThreadPool.wait_for_group_task_completion(group)
+
+static func _behind_first(index: int, count: int, task: Callable, first_done: Semaphore) -> void:
+	if index > 0:
+		first_done.wait()
+		task.call(index)
+		return
+	FanOut._item(0, 0, task)
+	first_done.post(count - 1)
 
 static func _item(index: int, offset: int, task: Callable) -> void:
 	task.call(index + offset)
