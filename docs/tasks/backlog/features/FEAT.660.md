@@ -121,3 +121,7 @@ Release 0.5.1. Verified bake/nb5-1228 e141d91df1 contains woodland 82aa181aa2, g
 ## Note 2026-12-28
 
 User requests landing and post-bake gate, beam and palisade shots. Investigate different walls by oak 1950. Prefers walls where supported. Do not delay approved landing waiting on pictures.
+
+## Note 2026-12-28
+
+Laptop 2026-12-28, 57462a6cf2 against 5f3914b2da and 7deadaa2fa, three views, tree kit light: under 0.1 % more primitives, no time difference shown above up to 40 % noise. The new conifers are in none of the views. storage/topics/laptop-1228/RESULTS.md
