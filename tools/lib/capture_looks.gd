@@ -351,7 +351,64 @@ func scale_probe(tree: SceneTree, mode: int) -> Dictionary:
 		"loaded_batches": seen + skipped, "loaded_ranks": ranks + skipped_ranks, "loaded_below_one": loaded_small, "loaded_scale_mismatch": scale_mismatch + skipped_mismatch,
 		"skipped_batches": skipped, "inactive_batches": inactive, "hidden_or_empty": skipped - inactive, "skipped_scale_mismatch": skipped_mismatch}
 
+func motion_frame(tree: SceneTree, step: int, side: String) -> Dictionary:
+	var primitives := roundi(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
+	var objects := roundi(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME))
+	var picture := tree.root.get_texture().get_image()
+	var path := "user://zoom/%03d_%s.png" % [step, side]
+	var saved := picture != null and not picture.is_empty() and picture.save_png(path) == OK
+	return {"primitives": primitives, "objects": objects, "saved": saved}
+
+func motion_probe(tree: SceneTree, reply: Dictionary) -> void:
+	if DisplayServer.get_name() == "headless" or app.first_person or tree.root.get_camera_3d() != app.rig.camera:
+		reply["motion_error"] = "Requires a rendered orbit view"
+		return
+	if DirAccess.make_dir_recursive_absolute("user://zoom") != OK:
+		reply["motion_error"] = "Cannot create user://zoom"
+		return
+	var invalid := 0
+	var written := 0
+	var steps := 50
+	for step: int in range(steps * 2 + 1):
+		var fraction := float(steps - absi(steps - step)) / float(steps)
+		var size := 40.0 * pow(90.0 / 40.0, fraction)
+		app.rig.camera.size = size
+		app.rig.settle_keep()
+		for tick: int in range(2):
+			await RenderingServer.frame_post_draw
+		var first := scale_probe(tree, 41)
+		await RenderingServer.frame_post_draw
+		var candidate := motion_frame(tree, step, "candidate")
+		var swap := scale_probe(tree, 42)
+		for tick: int in range(3):
+			await RenderingServer.frame_post_draw
+		var legacy := motion_frame(tree, step, "legacy")
+		var restored := scale_probe(tree, 43)
+		var final_check := scale_probe(tree, 44)
+		var mismatch := 0
+		var scale_mismatch := 0
+		var fixed := is_equal_approx(app.rig.camera.size, size)
+		for sample: Dictionary in [first, swap, restored, final_check]:
+			mismatch += int(sample["mismatch"])
+			scale_mismatch += int(sample["scale_mismatch"])
+			fixed = fixed and bool(sample["fixed"])
+		var changed: int = swap["changed"]
+		var saved := bool(candidate["saved"]) and bool(legacy["saved"])
+		var valid := fixed and mismatch == 0 and scale_mismatch == 0 and saved and changed == int(first["below_one"]) and changed == int(restored["changed"])
+		print("ZoomPair: " + JSON.stringify({"step": step, "size": size, "zoom": first["zoom"], "fixed": fixed, "mismatch": mismatch,
+			"scale_mismatch": scale_mismatch, "batches": first["batches"], "active_ranks": first["active_ranks"], "changed": changed,
+			"candidate": candidate, "legacy": legacy, "valid": valid}))
+		invalid += int(not valid)
+		if not saved:
+			reply["motion_error"] = "Could not save frame pair %d" % step
+			break
+		written += 1
+	reply["motion"] = {"pairs": written, "invalid": invalid, "folder": ProjectSettings.globalize_path("user://zoom")}
+
 func stats(tree: SceneTree, frames: int, reply: Dictionary) -> void:
+	if frames == 45:
+		await motion_probe(tree, reply)
+		return
 	if frames >= 41 and frames <= 44:
 		var reading: Dictionary = scale_probe(tree, frames)
 		if frames == 41:
