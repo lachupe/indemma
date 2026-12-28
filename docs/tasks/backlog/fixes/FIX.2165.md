@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "room_rows_smoke, room_card_smoke"
 deep_check: "landing gate"
 implementers: ["45f2d195-5477-5db1-b3c6-75aed81989e2", "Room card"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "feat/room-rows-1228"
 worktree: "mume3d-roomcard"
+stage_note: "PLEASE LAND e49bab88fb021883e93de875c0186fe5e9a58371; reviewed 2026-12-28 (LAND at 6131372fb2, small follow-ups after)"
 assignment: {"session": "45f2d195-5477-5db1-b3c6-75aed81989e2", "name": "Room card", "machine": "archalpha", "worktree": "mume3d-roomcard", "branch": "feat/room-rows-1228", "started": "2026-12-28T10:49:56Z"}
 ---
 
