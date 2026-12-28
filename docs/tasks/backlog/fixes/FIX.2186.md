@@ -13,17 +13,14 @@ track: "Hardening"
 # FIX.2186 — A porch lamp and lit windows show where a secret way is
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: filed with the title only; rooms and author not named. Case and count to be found first.
+Outcome: no porch lamp, lit window or other light points at a hidden way before it is found (ADR 0504); ways the rooms describe openly keep theirs.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Unfound: no porch lamp and no lit window that marks the hidden way. Found, or discovery off: both show.
+- An openly described way (covered: false) keeps its lamp and window.
+- The places are counted over the whole map; the cure is a rule with a test red before it.
 
 ## Validation
 
