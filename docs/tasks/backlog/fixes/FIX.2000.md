@@ -101,3 +101,7 @@ Count over the map (review 109, computed): 2326 of 19031 rooms have tall grass i
 - check: cover_plan_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-122.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+28 Dec: needs a bake after all (piece_kinds.json is an input of step 8t in the manifest), so it joins fix/bugfixing-joint-1228b, not the no-bake batch.
