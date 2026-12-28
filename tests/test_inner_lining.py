@@ -9,6 +9,8 @@ import os
 import unittest
 
 from bake.coarse_plan import plan_world as pw
+from bake.room_rules import wall_kits
+from bake.side_pieces import inner_lining
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_pieces as sp
@@ -104,6 +106,15 @@ class InnerLining(unittest.TestCase):
         ps = laid(*housed_map())["pieces"].get("h:west|") or []
         self.assertTrue(ps)
         self.assertEqual({p.role for p in ps}, {sk.LINING})
+
+    def test_a_lining_hangs_no_window(self):
+        hung = {wall_kits.kit_file(own) for own in wall_kits.windows()}
+        for name in sorted(wall_kits.kits()):
+            row = wall_kits.row(name)
+            details = [row.get("files", {}).get("wall_detail"), *row.get("variants", {}).get("wall_detail", [])]
+            for own in (d for d in details if d in wall_kits.windows()):
+                self.assertNotIn(inner_lining.windowless(wall_kits.kit_file(own)), hung, name)
+        self.assertEqual(inner_lining.windowless(GATE), GATE)
 
     def test_a_room_the_cave_shell_draws_keeps_its_side(self):
         self.assertFalse(laid(*gate_map(), shell={"h"})["counts"]["inner_linings"])

@@ -2,7 +2,8 @@
 
 A room with no way on a side may lose the whole line to the way of the room beside it that does not lead to it: that room's doorway, its leaf
 and its jambs would be the only thing on this side, so the room would show a door it has no exit through. Its own wall is laid flat instead, the module its own candidate turns to the room
-(a wall, or the lining behind another face's wall; side_kits.lining_name()), over the stretches such a way holds, on its own side of the line: each module set back to what the holder's stones
+(a wall, or the lining behind another face's wall; side_kits.lining_name()), a window module as its kit's plain wall because the other room
+stands behind it (windowless()), over the stretches such a way holds, on its own side of the line: each module set back to what the holder's stones
 beside it reach into the room. The leaf, the frame and the stone stay the holder's and are seen from its way's rooms. The side stays held
 `stretch`: the line is still the holder's.
 
@@ -13,6 +14,7 @@ import copy
 import math
 
 from bake.coarse_plan import plan_world as pw
+from bake.room_rules import wall_kits
 from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_small as sm
 from bake.side_pieces import side_stretches as stretches
@@ -98,13 +100,28 @@ def across(p):
     return [z * flat * p.deep for z in sk.across_box(file_of(p))]
 
 
+def windowless(file):
+    """Module `file`, or where it is a kit's window module that kit's plain wall."""
+    windows = wall_kits.windows()
+    if file not in {wall_kits.kit_file(own) for own in windows}:
+        return file
+    for name in sorted(wall_kits.kits()):
+        files, variants = wall_kits.row(name).get("files") or {}, wall_kits.row(name).get("variants") or {}
+        hung = [*files.values(), *(own for those in variants.values() for own in those)]
+        solid = files.get("wall", "")
+        if solid and solid not in windows and any(own in windows and wall_kits.kit_file(own) == file for own in hung):
+            return wall_kits.kit_file(solid)
+    return file
+
+
 def lining(g, wall, others):
     """Wall module `wall` laid flat on the first face of side frame `g`, its back where the stones `others` beside it end inside that room."""
     p = copy.copy(wall)
-    p.mesh, p.role, p.deep = sk.lining_name(file_of(wall)), sk.LINING, 1.0
+    file = windowless(file_of(wall))
+    p.mesh, p.role, p.deep = sk.lining_name(file), sk.LINING, 1.0
     if wall.mesh.endswith(":m"):
-        left, right = sk.stone_short(file_of(wall))
-        p.u = wall.u + (right - left) * 2.0 * wall.ar / sk.bounds(file_of(wall))[0] * sk.along_of(g, wall.yaw)
+        left, right = sk.stone_short(file)
+        p.u = wall.u + (right - left) * 2.0 * wall.ar / sk.bounds(file)[0] * sk.along_of(g, wall.yaw)
     origin, t, n = inward(g)
     s = p.u
     back = 0.0

@@ -116,7 +116,7 @@ starts at its own floor across the mouth, unless the exit is hidden.
 **A side whose line another room's way holds** (FIX.2070; `bake/side_pieces/inner_lining.py`). A way, with a leaf or without,
 can take the line before a roofed room's own wall (ADR 0234, ADR 0531). Where that way does not lead to the room across the line,
 that room lays its own wall flat on its own side (the kit's lining module, set back to what the owner's stones beside it reach into
-the room); the side stays held `stretch`, and the leaf, the frame and the stone are seen from the way's rooms. A way that leads
+the room, and a window module as the kit's plain wall, because the other room stands behind it); the side stays held `stretch`, and the leaf, the frame and the stone are seen from the way's rooms. A way that leads
 into the room, one-way included, a twin's way on the same spot, a way a storey over the room, a room drawn as a shell and a
 room a face step or more over the room across the line keep what they had. A way a storey over is above the room's walls, not in
 them: a lining under it would stand in place of the foot course that carries it (`foot_course`, FIX.1778).
