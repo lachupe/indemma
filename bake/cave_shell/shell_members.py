@@ -40,7 +40,8 @@ def reads_change(tx, kind, key):
 def frame_walk(table, map_path=None):
     """(the map's rooms, [the frames the shell bakes (step.wave_frames()), in the waves' order], an iterator of (frame, {id: Room}) of
     those with rows, rooms.frame_rooms()) from this bake's edge table."""
-    from bake.cave_shell import masonry, rooms as room_data, step, tight_ways
+    from bake.cave_shell import masonry, step
+    from bake.cave_shell import rooms as room_data
     resolved_map = map_path or room_data.default_map()
     names = room_data.read_map(resolved_map)
     with open(step.PILOT) as handle:
@@ -59,7 +60,8 @@ def frame_walk(table, map_path=None):
 
 def members(table, map_path=None):
     """({room: {"frame", "way"}} of every room the cave shell draws, [the frames it bakes]) of frame_walk()."""
-    from bake.cave_shell import rooms as room_data, tight_ways
+    from bake.cave_shell import rooms as room_data
+    from bake.cave_shell import tight_ways
     from bake.shared.cave_way_size import way_radius
     tight = tight_ways.tight_rooms(map_path or room_data.default_map())
     _names, frames, walked = frame_walk(table, map_path)

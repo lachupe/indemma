@@ -98,12 +98,14 @@ class IceFloor(unittest.TestCase):
         self.assertEqual(self.cover('ice', set())['family'], 'frost')
 
 
-class ShellIceFloors(unittest.TestCase):
-    WORDS = {'1': 'The walls of this cave are solid ice.', '2': 'A dry cave of grey rock.', '3': 'The walls of this cave are solid ice.'}
+ICE_FLOOR_WORDS = {'1': 'The walls of this cave are solid ice.', '2': 'A dry cave of grey rock.',
+                   '3': 'The walls of this cave are solid ice.'}
 
+
+class ShellIceFloors(unittest.TestCase):
     def test_the_floor_is_ice_where_the_shell_draws_the_room_and_its_words_make_it_ice(self):
-        rows = {k: [int(k) * 4, 0, 0, 1, 1, 0, 1.0, 0, 'underground', 'CAVERN'] for k in self.WORDS}
-        names = {k: {'name': 'A Cave', 'desc': desc} for k, desc in self.WORDS.items()}
+        rows = {k: [int(k) * 4, 0, 0, 1, 1, 0, 1.0, 0, 'underground', 'CAVERN'] for k in ICE_FLOOR_WORDS}
+        names = {k: {'name': 'A Cave', 'desc': desc} for k, desc in ICE_FLOOR_WORDS.items()}
         forms = {'1': 'natural', '2': 'natural', '3': 'built'}
         rooms = room_data.frame_rooms({'edges': {}}, rows, names, {}, forms.__getitem__, lambda k: False, [])
         self.assertEqual(room_data.ice_floor_rooms(rooms, names), {'1'})
