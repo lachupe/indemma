@@ -60,3 +60,7 @@ Next action: Run both checks and inspect the two approaches after the next share
 - check: town_hillside_smoke, instance_surround_smoke
 - source: storage/ered1228/ramp-review.md, changes carried unchanged on dc537ab62a. 30 hillside tests passed.
 - recorded_by: 01a2ba4d-b192-75e2-bff2-b749acf4a276
+
+## Visual follow-up
+
+A 97313 grade trial at dc537ab62a measured both landings correctly. An obstruction remains in 97325 and shows up in the player's opposite view too. Track that obstruction with 61 and 69 under FIX.2197. Do not mark the visual check passed from floor heights alone.
