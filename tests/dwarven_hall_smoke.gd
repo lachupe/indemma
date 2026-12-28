@@ -61,6 +61,12 @@ func check_placement() -> void:
 		var normal: Vector3 = room.normals[2]
 		var seat := {"side": 2, "position": normal * (Grid.SIZE * 0.5 - PropPlan.WALL_INSET) + Vector3(-normal.z, 0.0, normal.x) * along}
 		check(PropSlots.clear_of_opening(room, [], seat, 0.15) == pair[1], "Hang nothing across a pier, only between")
+	for hand: float in [-1.0, 1.0]:
+		var shelf := PropSlots.beside_pier(room, 2, hand * 4.8, 0.9)
+		var torch := PropSlots.beside_pier(room, 2, hand * 3.6, 0.2)
+		check(shelf * hand > 1.8 and absf(shelf) + 0.9 < 3.475, "Keep shelf clear of the pier and central seat")
+		check(torch * hand > 1.8 and absf(torch) + 0.2 < 3.475, "Keep torch beside the central relief")
+		check(PropSlots.beside_pier(room, 0, hand * 4.8, 0.9) == hand * 4.8, "An ordinary wall keeps its shelf")
 	for offset: float in [0.0, 5.0]:
 		var holder := Node3D.new()
 		holder.position = Vector3(offset, 0.1, 0.0)
