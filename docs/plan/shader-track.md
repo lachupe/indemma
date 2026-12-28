@@ -1,9 +1,11 @@
 ---
 status: current
-checked: 2026-12-27
+checked: 2026-12-28
 ---
 # Shaders: looks, cost, compiling and old hardware
-PERF.288 (2026-12-27) traces land and terrain floor reads and measures shader compilation. Palette integrated in nonbake 6349ddc28b.
+PERF.288 (2026-12-28) landed in 98484c730e. The 65 static land texture instructions remain. Fully covered far terrain now takes 3 samples instead of 10, or 4 with the atlas. Mobile GPU comparisons 86/86 within 0.000002608. Godot draws passed on all three renderers. Twelve Forward+ views were within repeat noise. Compatibility pictures stalled on both revisions. Gate 2/2 and 6 Python modules. Intel 5806 of 6000. Palette 166db69165 also reached main.
+
+Terrain compiler CPU showed no reliable gain. Paired changes on RTX 3060 Ti Vulkan were +0.54% for four terrain variants and -3.38% for two palette variants. An isolated saved pipeline hit 18/18 times in new processes, land 307.85 to 1.02 ms. See storage/perf/land-reads-1227/results.md for scope and driver comparisons. Next measure actual startup misses and replay cost. Isolate the older cave top compile regression on NVIDIA GL (+13.6% paired) before attributing it to a particular change.
 
 PERF.281 and PERF.279 (2026-12-27) handed to the coordinator in c7b1b12ece72 at 166db69165 with PERF.276 included. Palette shares exposure and hashes four noise corners at once. Converted optimized palette fragment 5754 to 3152 operations. GPU 216 exact comparisons. Vulkan Mobile and Forward+ gave 24/24 active controls for the final 31, no extra requests, 514 to 393 replay draws and 562 to 438 on the unfiltered checkout set. Compatibility unchanged. GPU draws passed all three, gate 7/7 plus 12 modules. Evidence and next candidates in storage/perf/palette-noise-1227/results.md and size.md. Offered PERF.183 walls and PERF.203 rock floor to Performance. Earlier PERF.272 and PERF.273 branches landed with da3e28cd31.
 
