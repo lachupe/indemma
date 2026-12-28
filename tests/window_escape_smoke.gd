@@ -294,6 +294,20 @@ func picker_closes() -> String:
 	check(not picker.visible and top_dialog() != picker, "the emote picker: Escape closes it from its search")
 	return String(picker.name)
 
+func place_card_closes() -> String:
+	var zones: ZoneController = app.zones
+	var slug: String = zones.places.places.keys()[0]
+	var room: String = TypedRead.strings(zones.places.entry_of(slug), "rooms")[0]
+	app.show_mume_room({"id": int(room.get_slice(":", 1)), "name": "A room with a place card"})
+	check(app.hud.place_button.visible and app.hud.place_slug == slug, "the room offers its place card: %s" % app.hud.place_slug)
+	app.hud.place_button.pressed.emit()
+	await settle()
+	var card: ZoneCard = zones.place_card
+	check(card.is_visible_in_tree() and card.zone == slug and top_dialog() == card, "the Place button opens the place card as the top dialog: %s, top %s" % [card.zone, top_dialog()])
+	await key(KEY_ESCAPE)
+	check(not card.visible and card.zone.is_empty() and top_dialog() != card, "the place card: Escape closes it")
+	return String(card.name)
+
 func run() -> void:
 	root.size = Vector2i(1600, 900)
 	app = await start_app()
@@ -369,6 +383,7 @@ func run() -> void:
 	await mobs_grip_and_bounds()
 	await order_of_escapes(made)
 	shown[await picker_closes()] = true
+	shown[await place_card_closes()] = true
 
 	var loose: Array[String] = []
 	for node: Node in app.get_tree().get_nodes_in_group(DialogStack.GROUP):

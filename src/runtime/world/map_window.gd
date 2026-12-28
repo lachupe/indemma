@@ -152,6 +152,7 @@ var place_particles: WindowHook = preload("res://src/runtime/world/place_particl
 var place_envelope := PlaceEnvelope.new()
 
 var chimney_shaft: WindowHook = preload("res://src/runtime/world/chimney_shaft.gd").new()
+var shaft_bottom: WindowHook = preload("res://src/runtime/world/shaft_bottom.gd").new()
 
 var sides := SideDraw.new()
 var house_fronts := HouseFronts.new()
@@ -168,7 +169,7 @@ func _init() -> void:
 	horizon.name = "DistantMap"
 	add_child(horizon)
 	add_child(surround)
-	for hook: WindowHook in [exit_lines, maze_mist, waterfalls, place_cover, place_particles, place_envelope, map_filler, chimney_shaft]:
+	for hook: WindowHook in [exit_lines, maze_mist, waterfalls, place_cover, place_particles, place_envelope, map_filler, chimney_shaft, shaft_bottom]:
 		hook.attach(self)
 	cache.released.connect(surround.forget)
 	cache.released.connect(reach_preload.on_cache_released)
@@ -188,6 +189,7 @@ func _init() -> void:
 	edges.name = "Edges"; add_child(edges)
 	for layer: String in ["cover", "grass"]: var cover: WindowHook = preload("res://src/runtime/world/cover_clutter.gd").new(); cover.set("layer", layer); cover.attach(self); add_child(cover)
 	add_child(chimney_shaft)
+	add_child(shaft_bottom)
 	_marks = FrameMarks.pair(budget)
 	for mark: FrameMarks in _marks:
 		add_child(mark)
@@ -236,6 +238,7 @@ func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -
 	resting_pool.flush_resting()
 	reach_preload.restart()
 	if follow_memory:
+		_previous_pool = 0
 		MemoryBudget.apply(cache, MemoryBudget.read())
 		_budget_wait = MemoryBudget.REFRESH_SECONDS
 	refresh(first)
@@ -514,7 +517,10 @@ func follow_fill(until: int) -> void:
 	if tiles.ready():
 		return
 	FrameBudget.begin(FILL_ROOMS)
-	tiles.start(catalogue, overlay, current, buildings)
+	if tiles.stage == RoomFill.IDLE:
+		var available: int = TypedRead.int_of(MemoryBudget.available_bytes(), "bytes", -1)
+		var shared: bool = MemoryBudget.shares_memory(RenderingServer.get_video_adapter_type())
+		tiles.start(catalogue, overlay, current, buildings, available >> 20, shared)
 	tiles.rooms_waiting = not drawn_whole()
 	tiles.step(until)
 	FrameBudget.end(FILL_ROOMS)
@@ -1133,6 +1139,7 @@ func take_down() -> void:
 	local_spaces.spaces_waiting.clear()
 
 var follow_memory: bool = true
+var _previous_pool: int = 0
 var _budget_wait: float = 0.0
 var _budget_told: int = -1
 var _free_fast: bool = false
@@ -1152,7 +1159,8 @@ func follow_budget() -> void:
 func follow_budget_now() -> void:
 	_budget_wait = MemoryBudget.REFRESH_SECONDS
 	var held_now: int = cache.rooms_held + cache.reserved_rooms
-	var facts: Dictionary = MemoryBudget.read(held_now)
+	var facts: Dictionary = MemoryBudget.read(held_now, {}, _previous_pool)
+	_previous_pool = TypedRead.int_of(facts, "pool")
 	var done: Dictionary = MemoryBudget.apply(cache, facts)
 	_free_fast = bool(done["low"])
 	reach_preload.note_memory(facts, done)

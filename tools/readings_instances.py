@@ -16,7 +16,7 @@ this tool keeps the reading's prepare, check and show.
   python3 tools/readings_instances.py rules GATHERED OUT
       OUT (JSON): the rule pass, a row per space, with `doubt` where a reading must decide. Prints the census.
   python3 tools/readings_instances.py prepare GATHERED RUN [--rules=FILE] [--spaces=FILE] [--prompt=FILE]
-                                              [--model=claude-sonnet-5-5] [--effort=low] [--group=4]
+                                              [--model=claude-sonnet-5-6] [--effort=low] [--group=4]
       a run folder for tools/claude_batch.py: the doubtful spaces (or those --spaces lists), --group a request.
   python3 tools/readings_instances.py check GATHERED RUN [--rules=FILE] --out=TABLE
       checks every answer (closed vocabularies, quotes verbatim in the place's own words, a row per entrance, no cave
@@ -49,7 +49,7 @@ from bake.inputs.instance_types import TYPES  # noqa: E402
 
 DEFAULT_PROMPT = os.path.join(store_paths.sibling_checkout('indemma-knowledge'), 'prompts', 'instances-in1-2026-11-10.md')
 PROMPT_NAME = 'in-1'
-MODEL = 'claude-sonnet-5-5'
+MODEL = 'claude-sonnet-5-6'
 OUT_PER_SPACE = 260          # an answer line, measured on the pilot
 
 # --- prepare, check, show -------------------------------------------------------------------------------------------

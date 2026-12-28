@@ -6,6 +6,8 @@ const ContainerView = preload("res://src/runtime/features/container_view.gd")
 
 const CHEST_LINE: String = SmallWorld.CHEST_LINE
 const TORCH_LINE: String = "A large torch lies here among the dust."
+const ZOOMED_IN: float = 20.0
+const ZOOMED_OUT: float = 200.0
 const STONE_LINE: String = "A large stone chest is here."
 
 class FakeRoom extends Node3D:
@@ -69,6 +71,7 @@ func run() -> void:
 	await spawned_checks()
 	await fallen_checks()
 	await kill_unlisted_checks()
+	await zoom_checks()
 	await return_checks()
 	await unseen_checks()
 	await rider_checks()
@@ -504,6 +507,59 @@ func kill_unlisted_checks() -> void:
 	check(not app.occupants.corpses.place_of(line).is_finite(), "in another room no badger's corpse is known")
 	app.occupants.enter_room(room)
 	check(flat_away(app.occupants.corpses.place_of(line), where) < 0.05, "back in the room, the badger's corpse is known where it fell")
+
+func zoom_checks() -> void:
+	var before: String = app.body_view.body_room
+	var street: String = "5"
+	await go(street)
+	var shown_size: float = app.rig.camera.size
+	app.set_process(false)
+	await zoom_to(ZOOMED_OUT)
+	var wolf: EntityView = await kill(41, "a wild wolf")
+	if wolf == null:
+		app.set_process(true)
+		return
+	await rested(wolf)
+	check(wolf.sizing.held > 1.0 and held_right(wolf), "killed far out, the wolf at rest is held at a readable size: %.2f" % wolf.sizing.held)
+	var large: float = wolf.model.scale.x
+	await zoom_to(ZOOMED_IN)
+	check(app.occupants.corpses.of_view(wolf) != null and not wolf.can_process() and view.shown.is_empty(), "no listing came and it rests still")
+	check(is_equal_approx(wolf.sizing.held, 1.0) and wolf.model.scale.x < large, "zoomed in it is as large as it was alive: %.2f" % wolf.sizing.held)
+	await zoom_to(ZOOMED_OUT)
+	check(wolf.sizing.held > 1.0 and held_right(wolf), "zoomed out again it is held again: %.2f" % wolf.sizing.held)
+	wolf.sizing.held = 7.0
+	await settle()
+	check(wolf.sizing.held == 7.0, "while the view stands still a body at rest is not sized again")
+	await zoom_to(ZOOMED_IN)
+	feed(street, [chest(0, "The corpse of a wild wolf is lying here.", "corpse", {})])
+	await settle()
+	check(shown_as("The corpse of a wild wolf is lying here.").get("node") == wolf, "the listing finds the same body")
+	await rested(wolf)
+	var near: AABB = wolf.get_meta("extent")
+	await zoom_to(ZOOMED_OUT)
+	var far: AABB = wolf.get_meta("extent")
+	check(wolf.sizing.held > 1.0 and held_right(wolf) and far.size.is_equal_approx(near.size * wolf.sizing.held),
+		"a listed body follows the zoom, and its reach for the pointer with it: %s, %s" % [near.size, far.size])
+	await zoom_to(ZOOMED_IN)
+	check(is_equal_approx(wolf.sizing.held, 1.0), "and is its true size near")
+	feed(street, [])
+	link.receive("Room.Chars.Set []")
+	await create_timer(RoomOccupants.UNSEEN_FADE_SECONDS + 0.3).timeout
+	LabelKinds.end_frame()
+	app.rig.camera.size = shown_size
+	app.rig.update_camera()
+	app.set_process(true)
+	await go(before)
+
+func zoom_to(size: float) -> void:
+	app.rig.camera.size = size
+	app.rig.update_camera()
+	var dial: Dictionary = DistanceDial.numbers(app.catalogue)
+	LabelKinds.dial_frame(DialFollow.held_rule(dial, app.actor.global_position, DistanceDial.zoom_of(dial, size, false)))
+	await settle(6)
+
+func held_right(figure: EntityView) -> bool:
+	return absf(figure.sizing.held - ReadableSize.factor(app.rig.camera, figure.global_position)) < 0.01
 
 func shown_as(line: String) -> Dictionary:
 	for record: Dictionary in view.shown:

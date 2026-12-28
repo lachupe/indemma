@@ -124,6 +124,13 @@ func check_shaft_rows() -> void:
 			check(got.size() == wanted.size() and wanted.all(func(c: Vector2i) -> bool: return got.has(c)),
 				"%s, storey %s: %s" % [case["name"], storey, got])
 
+func check_joined_bottoms() -> void:
+	var falls: Array = [[Vector3i(0, 0, 0), Vector3i(1, 0, 0)], [Vector3i(1, 1, 0)], [Vector3i(9, 9, 0)], [Vector3i(5, 5, 0)]]
+	var heights: Dictionary[Vector3i, float] = {Vector3i(1, 1, -3): -14.0, Vector3i(1, 1, -4): -20.0, Vector3i(9, 9, -2): -8.0, Vector3i(4, 5, -1): -5.0}
+	var got: Dictionary[Vector2i, float] = StoreyRead.joined_bottoms(falls, heights)
+	check(got == ({Vector2i(0, 0): -14.0, Vector2i(1, 0): -14.0} as Dictionary[Vector2i, float]),
+		"Falls that touch share the floor one of them falls onto; a fall with its own floor, or joined to none, gets no other: %s" % got)
+
 func rock_over(frame: StringName, storey: int, over: Rect2) -> int:
 	var state: Dictionary = InstanceSurround.gather_begin(app.catalogue, app.overlay, app.window, frame, storey, "shaft check")
 	InstanceSurround.gather_some(state, -1)
@@ -168,6 +175,7 @@ func run() -> void:
 	app.overlay = overlay
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	check_shaft_rows()
+	check_joined_bottoms()
 	var fall: Vector3i = layout.cell_of("s-TD")
 	var well: Vector3i = layout.cell_of("s-TE")
 	var on_top: Array[Vector2i] = StoreyRead.shaft_cells(layout, &"shaft", top)

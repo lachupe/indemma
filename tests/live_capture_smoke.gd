@@ -152,11 +152,11 @@ func run() -> void:
 	profile["slug"] = "seeker-2"
 	await process_frame
 	await process_frame
-	check(capture.enabled and not capture.mark.visible, "a profile that says nothing has the mode on; the small mark is a developer's only (no HUD here)")
+	check(capture.enabled and not capture.mark.visible, "a profile that says nothing has the mode on; no icon without a HUD")
 	# FEAT.463: the mark's tooltip says what capture is and what a click does.
-	check(capture.mark.lit and capture.mark.text.is_empty() and capture.mark.tooltip_text.begins_with("Developer capture:")
-		and capture.mark.tooltip_text.contains("nothing is sent anywhere") and capture.mark.tooltip_text.ends_with("Click to stop."),
-		"the mark keeps its name and has its tooltip: %s" % capture.mark.tooltip_text)
+	check(capture.mark.lit and capture.mark.text.is_empty() and capture.mark.tooltip_text.begins_with("Capture is on:")
+		and capture.mark.tooltip_text.contains("not sent anywhere") and capture.mark.tooltip_text.ends_with("what to keep"),
+		"the icon says what capture does and what a click opens: %s" % capture.mark.tooltip_text)
 	check(capture.status_words() == "capturing: all" and LiveCapture.MENU_WORDS == "Capture everything MUME sends",
 		"with its words for the console's header, and the menu's")
 	var panel := ConsolePanel.new()
@@ -378,6 +378,33 @@ func run() -> void:
 		"switched off, the profile keeps the choice: %s" % [saved])
 	mud(link, "You begin to search the terrain to the west.\nA door!\nx\ny\n")
 	check(records(capture).size() == 3 + LiveCapture.GMCP_PER_RUN, "and nothing more is taken")
+	# The kinds and the consent (FEAT.865).
+	capture.menu.id_pressed.emit(LiveCapture.MENU_ON)
+	capture.fill_menu()
+	check(capture.enabled and capture.menu.item_count == 2 + LiveCapture.KINDS.size() and capture.menu.is_item_separator(1) and capture.menu.is_item_checked(0),
+		"the menu: On, a line, the kinds; On is ticked")
+	capture.menu.id_pressed.emit(LiveCapture.MENU_KIND_BASE + LiveCapture.KINDS.find(LiveCapture.TEXT))
+	capture.menu.id_pressed.emit(LiveCapture.MENU_KIND_BASE + LiveCapture.KINDS.find(LiveCapture.WORDINGS))
+	var choice: Dictionary = (saved[-1]["prefs"] as Dictionary)["capture_kinds"]
+	check(choice["text"] == false and choice["commands"] == true, "the kinds are kept in the profile: %s" % str(choice))
+	mud(link, "a line nobody wants kept\nPassword: ")
+	capture.on_command("a pass phrase typed at the prompt")
+	capture.on_command("a command wanted")
+	capture.write_all(true)
+	var partly: String = FileAccess.get_file_as_string(capture.all_file())
+	check(partly.contains("> a command wanted") and not partly.contains("nobody wants"), "text off: the commands are written, MUME's lines are not")
+	check(not partly.contains("typed at the prompt"), "and with text off a pass phrase is still never written")
+	var asked: Array[int] = [0]
+	capture.ask_consent = func() -> void: asked[0] += 1
+	capture.set_allowed(false)
+	check(not capture.enabled and capture.mark.tooltip_text == LiveCapture.CONSENT_TIP, "without consent the capture is off and says so")
+	profile["slug"] = "seeker-3"
+	await process_frame
+	await process_frame
+	capture.mark.pressed.emit()
+	check(asked[0] == 1 and not capture.enabled, "another profile does not turn it on, and a click opens the consent page")
+	capture.set_allowed(true)
+	check(capture.enabled, "consent turns it on, as the profile says")
 	# A later run reads what was captured here.
 	var again := LiveCapture.new()
 	again.root = ROOT

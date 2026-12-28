@@ -7,6 +7,7 @@ const vec3 COVER_LUMA = vec3(0.2126, 0.7152, 0.0722);
 #include "res://src/runtime/world/shaders/land_light.gdshaderinc"
 #include "res://src/runtime/world/shaders/land_shell.gdshaderinc"
 #include "res://src/runtime/world/shaders/land_near.gdshaderinc"
+#include "res://src/runtime/world/shaders/land_grain.gdshaderinc"
 
 void fragment() {
 	vec2 uv = world_uv(world_xz);
@@ -33,7 +34,8 @@ void fragment() {
 	}
 	vec3 color = far.colour;
 	vec3 bump = normalize(far.bump);
-	vec2 bend = (texture(noise_map, world_xz / 29.0).ra - 0.5) * 8.0;
+	vec2 broad = texture(noise_map, world_xz / 29.0).ra;
+	vec2 bend = (broad - 0.5) * 8.0;
 	float pool = max(far.sea * smoothstep(0.4, 0.8, far.road), water * use);
 	float open_water = max(max(far.sea, far.river), pool);
 	if (atlas_amount > 0.0) {
@@ -47,6 +49,7 @@ void fragment() {
 		discard;
 	}
 	LandWeather weather;
+	color *= land_grain(pixel, broad.x, open_water, far.road, atlas_amount);
 	color = shell_marks(color, cell, bend, marks, open_water, far.hold, far.road, weather) * shell_grain;
 	LandLook look = land_light(color, bump, max(far.sea, pool), pool, far.marsh, weather, cut_rim, CAMERA_POSITION_WORLD, pixel);
 	ALBEDO = to_output(look.colour);

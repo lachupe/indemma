@@ -376,7 +376,7 @@ func press_figures(cell: Button) -> void:
 ## held for the session's gate), where MMapper has the quiet command; typed where it has none.
 func ask_stat() -> bool:
 	if quiet != null and quiet.quiet >= 1:
-		return quiet.ask(STAT_COMMAND, Callable(), "", "", true) != QuietRead.Way.NONE or quiet.waiting_for(STAT_COMMAND)
+		return quiet.ask_dialog(STAT_COMMAND, Callable(), "", true) != QuietRead.Way.NONE or quiet.waiting_for(STAT_COMMAND)
 	return dispatch(STAT_COMMAND)
 
 ## `#stat` (a key or a button, FEAT.409): the same as a click on the figures.

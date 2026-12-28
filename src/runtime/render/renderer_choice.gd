@@ -416,7 +416,7 @@ static func settle_start(choice: String, target: Viewport, machine: Dictionary, 
 	AntiAliasing.lay(target, AntiAliasing.for_run(arguments, cfg), str(seen["method"]))
 	return safe
 
-static func check_at_start(host: Node, settings: Variant) -> bool:
+static func check_at_start(host: Node, settings: Variant, heap: RefCounted = null) -> bool:
 	var choice: String = normal((settings as Dictionary).get("renderer", "auto") if settings is Dictionary else "auto")
 	host.set("renderer_choice", choice)
 	var flagged: float = scale_from(OS.get_cmdline_user_args())
@@ -426,7 +426,12 @@ static func check_at_start(host: Node, settings: Variant) -> bool:
 		return false
 	var saved: String = choice
 	var seen: Dictionary = StartLadder.here()
-	var safe: Dictionary = settle_start(choice, host.get_viewport(), StartPick.this_machine(), seen, OS.get_cmdline_user_args())
+	var machine: Dictionary = StartPick.for_device(heap)
+	var preview: String = OS.get_environment(StartPick.PREVIEW_ENV)
+	OS.unset_environment(StartPick.PREVIEW_ENV)
+	if choice == "auto" and not restarted() and not preview.is_empty():
+		StartPick.refine_preview(machine, preview, CFG, StartPick.table())
+	var safe: Dictionary = settle_start(choice, host.get_viewport(), machine, seen, OS.get_cmdline_user_args())
 	choice = str(safe["choice"])
 	var safe_words: String = str(safe["note"])
 	if not safe_words.is_empty():
