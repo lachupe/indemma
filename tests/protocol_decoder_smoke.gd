@@ -104,6 +104,14 @@ func decoder_checks() -> void:
 		Protocol.GROUP_UPDATE + ' {"id": 3, "sanctuary": "yes"}',
 		Protocol.GROUP_ADD + ' {"id": 3, "label": {}}',
 		Protocol.MMAPPER_CHAR_INVENTORY + ' {"items": [{"count": {}}]}',
+		Protocol.MMAPPER_CHAR_CONTAINER + ' {"contentsKnown":"false"}',
+		Protocol.MMAPPER_CHAR_CONTAINER + ' {"contentsKnown":1}',
+		Protocol.MMAPPER_ROOM_CONTAINER + ' {"contentsKnown":{}}',
+		Protocol.MMAPPER_ROOM_CONTENTS + ' {"complete":1}',
+		Protocol.MMAPPER_ROOM_CONTENTS + ' {"objects":[{"target":1}]}',
+		Protocol.MMAPPER_COMBAT_EVENT + ' {"detail":false}',
+		Protocol.MMAPPER_INPUT_REPLY + ' {"processed":1}',
+		Protocol.MMAPPER_INPUT_REPLY + ' {"complete":"false"}',
 		Protocol.MMAPPER_TIME_STATE + ' {"moon": {"waxing": "yes"}}',
 	]
 	for frame: String in bad:

@@ -157,9 +157,9 @@ func listing(fields: Dictionary) -> void:
 		cancel()
 		return
 	var item: Dictionary = targets[0]
-	if _loose and item.get("target") == "coins" and item.get("container") == false:
+	if _loose and item.get("target") == "coins" and not TypedRead.flag(item, "container", true):
 		command = "get coins"
-	elif not _loose and item.get("target") == "corpse" and item.get("container") == true:
+	elif not _loose and item.get("target") == "corpse" and TypedRead.flag(item, "container"):
 		var label: String = str(item.get("line", "")).to_lower()
 		var owner: String = label.trim_prefix("the corpse of ").trim_suffix(" is lying here.")
 		if not label.contains("*") and RoomChars.bare_name({"name": owner}).to_lower() == victim:
