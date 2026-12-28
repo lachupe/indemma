@@ -205,6 +205,11 @@
 			"under": "whole",
 			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): Flat Bruinen Moor: \"covered with wildly sprawling vegetation in earthen colours\"; the brown heather stays, the thick growth of its twin rooms stands on it. Undo: delete this row.",
 			"request": "FEAT.691"
+		},
+		"mume:9588948": {
+			"trees": "none",
+			"reason": "111657 Burned Valley: \"The western side is scorched and blanketed in grey ash, and charred trees stretch down the valley in that direction.\" The slab above hangs over a charred valley, so no living trees stand here; the burned trunks stay. Undo: drop this row.",
+			"request": "MAPEDIT.1342"
 		}
 	}
 }

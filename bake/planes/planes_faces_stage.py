@@ -579,6 +579,8 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     hold_decks(pc, hdoc.get("fixed") or {}, aloft_deck.exits_of(mapxml.rooms_of(map_path)))
     # the hand's edges of word-rocks (land_hand.json `rock_edges`: 101929's south sheer, north climbable)
     pc.rock_edges.update(pf.load_rock_edges(hand_layer_files.path_of("land")))
+    from bake.inputs.hand_readers import read_land_extras
+    pc.level_floor.update(read_land_extras()["level_floor"])
     # the walls and drops the rooms' words state on a side (tools/side_facts.py): PF_SIDE_FACTS=off leaves them out
     if env("PF_SIDE_FACTS", "on") != "off":
         from bake.side_plan import side_facts
@@ -649,7 +651,8 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
                                                       pc.side_facts, say, water_levels=water_today,
                                                       orders=room_planes.story_orders(map_path, readings),
                                                       hill_faces=hill_faces, canyon_walls=canyon_walls,
-                                                      bounds=(hdoc.get("story") or {}).get("guarantees") or ()))
+                                                      bounds=(hdoc.get("story") or {}).get("guarantees") or (),
+                                                      level_floor=pc.level_floor))
     planes_rep = solved["report"]
     surface_now = json.load(open(os.path.join(world, "surface.json")))      # a `level: "way"` pad takes its way's solved floor (socket_fit.pads_follow_ways())
     followed = socket_fit.pads_follow_ways(inputs.get("sockets") or [], (surface_now.get("sockets") or {}).get("list") or [],

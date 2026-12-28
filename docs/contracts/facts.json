@@ -12774,6 +12774,27 @@
    "state": "open"
   },
   {
+   "id": "room.floor_level",
+   "sees": "which rooms' floors the hand holds level where their ground may tilt: an animal pen on a mountain shelf has an even floor",
+   "stage": "3 bake Python",
+   "owner": "bake/planes/room_planes.py:steepest",
+   "record": "data/overlays/land_hand.json level_floor (LF.n), read by bake/inputs/hand_readers.py read_land_extras(); the solved tilt is surface.json plates[].tilt",
+   "readers": [
+    "bake/planes/planes_faces_stage.py:run_in",
+    "bake/planes/planes_region.py:level_core"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_front_stair_plates.py",
+    "tests/test_height_grid.py",
+    "tests/test_land_reading_first.py"
+   ],
+   "drawn_check": "tests/test_height_grid.py checks the solved plane. After baking look at 8343 from the south: the floor is even from side to side.",
+   "ticket": "MAPEDIT.941",
+   "state": "settled"
+  },
+  {
    "id": "land.hill_member",
    "sees": "which rooms are the hill itself and are lifted with it: a room whose name says it is on a hill, ridge or slope, or whose own words read as one; a name that puts the room beside a hill (foot of, below, between, along some hills) leaves the hill out of its name, so only its own words can still put it on one (or on the top of a cliff or a plateau, where the name's hill counts), and the hand can take a room out",
    "stage": "3 bake Python",

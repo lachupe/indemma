@@ -548,8 +548,8 @@ def exact_hand_error(line):
             return "`along` is 0..1"
         if not finite_number(line["off"]) or not 0.0 <= float(line["off"]) <= ROOM_HALF * 2.0:
             return "`off` is metres into the room, 0..%.0f" % (ROOM_HALF * 2.0)
-        if not finite_number(line["up"]) or not 0.0 <= float(line["up"]) <= EXACT_HAND_TALLEST:
-            return "`up` is metres over the floor"
+        if not finite_number(line["up"]) or not -float(line["height"]) <= float(line["up"]) <= EXACT_HAND_TALLEST:
+            return "`up` is metres over the floor, or under it by the item's height at the most"
         return ""
     at = line["at"]
     if not isinstance(at, list) or len(at) != 2:
