@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Old sync files go, a refused one is written once more"}
+topic_plan: "self"
+fast_check: "position_sync_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2116 — Sync map files pile up in user://sync, and a damaged one of the right length is never rewritten
