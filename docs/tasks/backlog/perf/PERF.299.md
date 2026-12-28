@@ -6,42 +6,31 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "Offscreen replay update frames and requests with equivalent coverage"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "shader_warmup_smoke"
+deep_check: "Compare real Mobile and Forward+ replays and a first-use challenge against the same catalogue."
 ---
 
 # PERF.299 — Stop idle background warm-up renders and share verified layouts on update replay
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request from the user on 28 December 2026
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> Keep going. Do we really need to replay all 1726 pipelines if we have zero shader cache misses? See how much of that background replay we can eliminate. And measure cache retention across releases. Build, test, land.
+
+> We had 1200 something pipelines, then we apparently reduced all of that a lot, but now its 1726?
+
+Outcome: Drop idle warm viewport work and reuse tested layout groups for trusted kinds on an update. Measure the risk of skipping coverage on first use. PERF.231 covers release retention. PERF.230 retains the wider scheduling and room comparison.
+Constraints: ADR 0478, 0536, 0539, 0561 and 0576. Keep compile waits, note recovery, cold draw coverage and stale checks.
+Fact and owner: start.batch_through, src/runtime/render/compile_wait.gd:through unchanged.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Render the trusted offscreen viewport on demand, including restored opacity on Forward+. Keep first-use coverage. Confirm counts on the same input IDs.
+- Coalesce only trusted update draws with verified equivalent layouts. Preserve individual proofs, interruptions, changed kinds, other drivers and the final wait.
+- Explain request counts separately from layouts and actual cache misses.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Godot draws with request counters, simulated update and warm startup.
