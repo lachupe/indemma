@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Modern room view keeps MUME's order, folds calm neighbours and marks attacker, target and selection"}
+topic_plan: "self"
+fast_check: "room_rows_smoke, room_card_smoke"
+deep_check: "landing gate"
 ---
 
 # FEAT.862 — Modern room view: MUME's lines as highlighted syntax, in MUME's order
