@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Nested actions are offered only for selectors proven to address the correct parent and child"}
+topic_plan: "docs/plan/dialog-reads.md"
+fast_check: "inventory_model_smoke with two identical outer bags"
+deep_check: "inventory_actions_smoke replay of MUME success and refusal messages"
 ---
 
 # FEAT.870 — Establish which nested container operations MUME supports
