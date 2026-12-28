@@ -76,3 +76,7 @@ Built 2026-12-25: fix/1690-rack-cover-1225b (gate PASSED on the same content as 
 - remaining: picture of 15290 north
 - source: storage/topics/bugfixing-1224b/review-independent-66.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+- 2026-12-28, pictures of main 6bd69ee953 (baked), looked at by the Bugfixing main session: holds. 15290 north, unfound: plain rock, no bookcase; found: the opening (storage/rented/results/probe-look-nb4-1228-1228-083508-3888879/pics/15290n_u.png, 15290n_f.png).
