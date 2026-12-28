@@ -140,7 +140,7 @@ func begin_wave() -> void:
 	_decoded.resize(_wave.size())
 	_made.resize(_wave.size())
 	stage = NAMING
-	_task = FanOut.start(_name_one, _wave.size(), "SideFill.name")
+	_task = Workers.start_fan_out(_name_one, _wave.size(), "SideFill.name")
 
 func _sort_tiles() -> void:
 	var frame: int = _aim_frame
@@ -242,7 +242,7 @@ func learn_some(draw: SideDraw, until: int) -> void:
 	_facts = draw.shared_facts()
 	_facts_gen = draw.facts_gen
 	stage = POSING
-	_task = FanOut.start(_pose_one, _wave.size(), "SideFill.pose")
+	_task = Workers.start_fan_out(_pose_one, _wave.size(), "SideFill.pose")
 
 func fill_now(draw: SideDraw) -> void:
 	while filling():

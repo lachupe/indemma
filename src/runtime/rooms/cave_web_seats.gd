@@ -358,7 +358,7 @@ func launch(field: CaveRoomField, store: TileStore, layout: MapLayout, id: Strin
 	_desk = desk
 	_reap(desk)
 	_gather(layout, id)
-	group = FanOut.start(_run, 1, "web seats")
+	group = Workers.start_fan_out(_run, 1, "web seats")
 	if group >= 0:
 		desk.running.append(self)
 

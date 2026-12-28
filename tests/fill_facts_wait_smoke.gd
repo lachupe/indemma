@@ -103,7 +103,7 @@ func hold_pool() -> Dictionary:
 	var gate := Semaphore.new()
 	var threads: int = Workers.pool_threads()
 	var released: Array[bool] = [false]
-	var group: int = FanOut.start(func(_k: int) -> void: gate.wait(), threads, "held pool")
+	var group: int = Workers.start_fan_out(func(_k: int) -> void: gate.wait(), threads, "held pool")
 	var releaser: Thread = Workers.thread(func() -> void:
 		var deadline: int = Time.get_ticks_msec() + HELD_MOST_MS
 		while not released[0] and Time.get_ticks_msec() < deadline:
@@ -165,7 +165,7 @@ func concurrent_kit_presence() -> void:
 	pieces.append_array(NatureKit.FOOT_STONES)
 	var answers: Array[Array] = []
 	answers.resize(8)
-	var group: int = FanOut.start(func(i: int) -> void: answers[i] = NatureKit.present(pieces), answers.size(), "kit presence")
+	var group: int = Workers.start_fan_out(func(i: int) -> void: answers[i] = NatureKit.present(pieces), answers.size(), "kit presence")
 	var main: Array[String] = NatureKit.present(pieces)
 	FanOut.wait(group)
 	check(main.is_read_only(), "the shared piece list cannot be modified")
