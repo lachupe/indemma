@@ -50,3 +50,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+28 Dec: looked at from four sides and from inside (2208-sheet.png): no gap; the great house stands on its own walls and the smoke measures a general eave height instead (2208-findings.md). Proposal to the user: measure a named house by its own walls and eaves. Seen beside it: torn stone trim inside 2217 and 110143, see FIX.1469.
