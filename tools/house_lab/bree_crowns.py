@@ -40,7 +40,7 @@ WIDEST_RANGE = P.CELL + 2 * (WALL_FACE + P.TIMBER_HOUSE.jetty[0])
 ON_THE_LINE = q(0)
 BESIDE_NEIGHBOUR = WALL_FACE + P.TIMBER_HOUSE.jetty[0]
 BESIDE_DOOR = 4 + P.TIMBER_HOUSE.surround_gap
-DAINTY_WINDOWS = (("north", -1), ("north", 12), ("east", 8), ("west", 8))
+DAINTY_WINDOWS = (("north", -1), ("north", 17), ("east", 8), ("west", 8))
 
 
 def _multi_room_fixture(key: str, cells: list[tuple[int, int]], storeys: int, roof: str, covering: str,

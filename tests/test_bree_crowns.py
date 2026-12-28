@@ -21,6 +21,30 @@ def plot_of(row):
     return row[0] * size, -(row[1] + row[3]) * size, (row[0] + row[2]) * size, -row[1] * size
 
 
+def windows_not_drawn(row, room, rooms):
+    """A wall side is drawn in stretches, split where the neighbour across it changes, and a window shows only when its whole frame stands in one of them, clear of a door."""
+    frame = 0.13
+    space = plot_of(rooms[room])
+    middle = (space[0] + space[2]) / 2, (space[1] + space[3]) / 2
+    pieces = row["miniature_ground"]
+    doors = [p for p in pieces if p["part"] == "door" and p["size"][0]]
+    for glass in (p for p in pieces if p["part"] == "blind_glass"):
+        axis = 0 if round(glass["yaw"] / 90.0) % 2 == 0 else 1
+        out = glass["origin"][2 - 2 * axis]
+        line = space[((3, 1) if axis == 0 else (2, 0))[out < 0]]
+        at = glass["origin"][2 * axis] + middle[axis]
+        low, high = at - glass["size"][0] / 2 - frame, at + glass["size"][0] / 2 + frame
+        cuts = {space[axis], space[axis + 2]}
+        for other, plot in rooms.items():
+            near = plot_of(plot)
+            if other != room and line in (near[1 - axis], near[3 - axis]):
+                cuts.update((near[axis], near[axis + 2]))
+        in_door = any(abs(d["origin"][2 - 2 * axis] - out) < 1.0 and abs(d["origin"][2 * axis] + middle[axis] - at) < (d["size"][0] + high - low) / 2
+                      for d in doors)
+        if low < space[axis] or high > space[axis + 2] or any(low < cut < high for cut in cuts) or in_door:
+            yield glass["key"]
+
+
 def walls_of(crown, row):
     space = plot_of(row)
     middle = (space[0] + space[2]) / 2, (space[1] + space[3]) / 2
@@ -72,6 +96,9 @@ class BreeCrownsTest(unittest.TestCase):
             row = json.load(handle)["crowns"]["117660"]
         pieces = row["miniature_ground"] + row["placements"]
         self.assertEqual(4, sum(piece.get("part") == "blind_glass" for piece in pieces))
+        towns = laid_town.baked("edges.json.gz")["frames"].values()
+        rooms = next(town["rooms"] for town in towns if "117660" in town["rooms"])
+        self.assertEqual([], list(windows_not_drawn(row, "117660", rooms)))
 
     def test_no_wall_enters_another_houses_space(self):
         with open(CROWNS_PATH, encoding="utf-8") as handle:
