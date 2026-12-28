@@ -113,7 +113,9 @@ static func lay(view: MapRoomView, holder: Node3D, turn: Transform3D, leaf: Mesh
 		var radius: float = 0.0
 		while across >= PILE_LEAST and spot == Vector3.INF:
 			radius = across * 0.5 * Vector2(own.size.x, own.size.z).length() / widest
-			spot = free_spot(spots[index % 2], radius, taken)
+			spot = free_spot(spots[index % 2], radius, taken, PILE_TOUCH)
+			if spot == Vector3.INF:
+				spot = free_spot(spots[index % 2], radius, taken, INF)
 			if spot == Vector3.INF:
 				across *= 0.8
 		if spot == Vector3.INF:
@@ -175,16 +177,16 @@ static func pile_spots(view: MapRoomView, catalogue: MapCatalogue, field: CaveRo
 		back += PILE_SPOT
 	return spots
 
-## The spot nearest the way's mouth where a stone of `radius` lies against the wall, clear of the way and of the stones `taken` (across, back,
-## radius); INF where there is none.
-static func free_spot(spots: PackedVector3Array, radius: float, taken: PackedVector3Array) -> Vector3:
+## The spot nearest the way's mouth where a stone of `radius` lies, clear of the wall, of the way and of the stones `taken` (across, back, radius)
+## and at most `off` out from the wall; INF where there is none.
+static func free_spot(spots: PackedVector3Array, radius: float, taken: PackedVector3Array, off: float) -> Vector3:
 	var best: Vector3 = Vector3.INF
 	var nearest: float = INF
 	for spot: Vector3 in spots:
 		var from_mouth: float = spot.x * spot.x + spot.y * spot.y
 		if from_mouth >= nearest or absf(spot.x) < LANE + radius:
 			continue
-		if spot.z >= 0.0 and (spot.z < radius * 0.85 or spot.z > radius + PILE_TOUCH):
+		if spot.z >= 0.0 and (spot.z < radius * 0.85 or spot.z > radius + off):
 			continue
 		var clear: bool = true
 		for other: Vector3 in taken:
