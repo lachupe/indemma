@@ -48,3 +48,7 @@ Use live demand and headroom for categories, with measured peaks to verify. No c
 ## Handoff / resume
 
 Separate follow-up to perf/278-texture-land.
+
+## Auto settings
+
+User 2026-12-28 on the Auto rule: “up to you. I do not think i properly understand the question. Preset for 4gb? Depends on the card a bit, right? dedicated 1070 with 4 (if it had 4) likely is better then some 10 yo mobile radeon with weak processor and low ram.” Delegated choice. Extend the existing heuristic table with verified dedicated capacity and CPU threads. Keep family exceptions, RAM checks and manual choices. Keep changing readings for live budgets. Disk type and capacity do not predict frame cost.
