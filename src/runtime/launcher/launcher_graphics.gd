@@ -59,7 +59,7 @@ static func load_state(settings: String, seen: Dictionary = StartPick.this_machi
 	if FileAccess.file_exists(cfg):
 		limits.load(cfg)
 	state.performance = GraphicsSettings.recommend_performance(TypedRead.int_of(seen, "available_mb", -1), read_performance(cfg), limits,
-		seen.get("kind", "") == "integrated")
+		str(seen.get("kind", "")) == "integrated")
 	if not state.unclean and not state.first_start:
 		state.selection = read_current(cfg)
 		return state
