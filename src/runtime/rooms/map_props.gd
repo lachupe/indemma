@@ -13,6 +13,8 @@ const AfloatBob = preload("res://src/runtime/bodies/afloat_bob.gd")
 static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> Array[Dictionary]:
 	FrameBudget.begin(&"props.items", room.id)
 	var records: Array[Dictionary] = []
+	var had_columns := not room.loose_hall_columns.is_empty()
+	room.loose_hall_columns.clear()
 	var fates: Dictionary = {}
 	room.set_meta(PropFates.META, fates)
 	room.remove_meta(DialRanks.THINNED)
@@ -57,6 +59,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var furnishing := HouseFurniture.purpose(room, catalogue)
 	var stable := furnishing == "stable"
 	if items.is_empty() and exact.is_empty() and furnishing not in ["dining", "stable"]:
+		if had_columns:
+			RoomCeiling.refresh_columns(room, catalogue, overlay)
 		return records
 	var firm: Array[Vector3] = []
 	var taken := PropSlots.placement_taken(room, firm)
@@ -322,8 +326,6 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			slot = PropSlots.on_face(room, slot)
 			if not fixed:
 				lift_over_way(room, spec, slot, side if side >= 0 else Grid.SIDES.find(PropNames.side_of(name)))
-		if kind == "column" and not fixed and not item.has("pieces") and DwarvenHall.fitted(room, catalogue):
-			DwarvenHall.align_columns(room, RoomCeiling.plan_for(room, catalogue, overlay), spec, [slot], taken)
 		var holder: Node3D = place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
 		if kind in PropLooks.BRIDGE_KINDS:
 			LandRock.clothe(holder, LandRock.skin_of(LandRock.at(catalogue, room)))
@@ -410,7 +412,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			holder.set_meta("on", str(item["on"]))
 			HungOnRock.set_on(holder, hosts[str(item["on"])])
 		holder.set_meta("scenery", seeded)
-		holder.set_meta("movable", place_kind != "span" and not bool(slot.get("portal", false)))
+		holder.set_meta("movable", not fitted_column and place_kind != "span" and not bool(slot.get("portal", false)))
 		taken.append_array(PropSlots.footprints(spec, slot))
 		if measured:
 			webbed.append_array(PropSlots.footprints(spec, slot))
@@ -424,6 +426,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			DialRanks.thin(room, holder, float(item[PropAmounts.DIAL_END]))
 		stood.append(PropAmounts.stood(holder, item))
 	HouseFurniture.build(room, group, furnishing, taken, catalogue, overlay)
+	if had_columns or not room.loose_hall_columns.is_empty():
+		RoomCeiling.refresh_columns(room, catalogue, overlay)
 	DialRanks.mark_landmark(room, DialRanks.landmark_of(DistanceDial.numbers(catalogue), stood) if DialRanks.on_dial(room, catalogue) else null)
 	HungOnRock.hang_all(group, room, catalogue)
 	group.set_meta("records", records)
@@ -675,12 +679,12 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 			standing = more
 			radius = narrow
 			held_as = slender
-	if not piled and kind == "column" and DwarvenHall.fitted(room, catalogue):
-		DwarvenHall.align_columns(room, RoomCeiling.plan_for(room, catalogue, overlay), held_as, standing, taken)
 	var stood: int = 0
 	for slot: Dictionary in standing:
 		var holder: Node3D = place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
 		var column := own_pillar(holder, room, catalogue, text) if not piled else null
+		if column != null:
+			room.loose_hall_columns.append(holder.position)
 		if not piled:
 			reach_ceiling(holder, room, catalogue, overlay, column)
 		if column == null:
@@ -872,6 +876,8 @@ static func fit_standing(holder: Node3D, room: MapRoomView, catalogue: MapCatalo
 		if catalogue.room_table.has(room.id):
 			words = str(RoomWords.room_texts(catalogue, room.id)["description"]) + ". " + words
 		column = own_pillar(holder, room, catalogue, words)
+		if not item.has("at"):
+			room.loose_hall_columns.append(holder.position)
 	reach_ceiling(holder, room, catalogue, overlay, column)
 	return column != null
 
@@ -950,6 +956,8 @@ static func reach_ceiling(holder: Node3D, room: MapRoomView, catalogue: MapCatal
 	if extent.size.y <= 0.0:
 		return
 	var top := RoomCeiling.height_over(room, catalogue, overlay, holder.position, column != null) - holder.position.y
+	if column != null:
+		top /= RoomCeiling.scale_of_view(room, catalogue)
 	if top < 1.5:
 		return
 	if holder.has_meta("pillar_parts") or column != null:

@@ -130,6 +130,16 @@ static func build(view: MapRoomView, catalogue: MapCatalogue = null, overlay: Ma
 		node.add_child(hung)
 	return node
 
+static func refresh_columns(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var node := view.ceiling
+	if node == null or node.mesh == null:
+		return
+	var plan := plan_for(view, catalogue, overlay)
+	if not ribbed(plan):
+		return
+	node.mesh = lifted(mesh_for(plan), view.ground_facts.relief, TypedRead.int_of(plan, "turn"), TypedRead.num(plan, "scale"))
+	node.set_meta("ceiling_plan", plan)
+
 static func height_over(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, point: Vector3, column: bool = false) -> float:
 	var plan: Dictionary = plan_for(view, catalogue, overlay)
 	var own: Vector3 = Basis(Vector3.UP, -float(plan["turn"]) * PI / 2.0) * point
@@ -143,7 +153,7 @@ static func height_over(view: MapRoomView, catalogue: MapCatalogue, overlay: Map
 	var top := height * TypedRead.num(plan, "scale")
 	if column and ribbed(plan):
 		for station: float in DwarvenHall.interior_ribs(plan):
-			if is_equal_approx(own.x, station):
+			if absf(own.x - station) < 0.0001:
 				top -= (rib_depth(plan) + RIB_RECESS) * TypedRead.num(plan, "scale")
 				break
 		top += GroundHeight.room_lift_at(view.ground_facts.relief, Vector2(point.x, point.z))
@@ -256,9 +266,13 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 	var through: Array[bool] = []
 	var fitted := vaulted and DwarvenHall.fitted(view, catalogue)
 	var ruby := fitted and mapped and TypedRead.text(TypedRead.dict(overlay.resolve(catalogue, view.id), "materials"), "floor_look") == "ruby"
-	var stations: Array[float] = []
+	var columns: Array[Dictionary] = []
 	if fitted and mapped:
-		stations = DwarvenHall.column_stations(overlay.room_items(catalogue, view.id, false), turn)
+		columns = overlay.room_items(catalogue, view.id, false)
+	var stations: Array[float] = []
+	if fitted:
+		stations = DwarvenHall.column_stations(columns, turn, view.loose_hall_columns)
+	var loose := fitted and (not view.loose_hall_columns.is_empty() or columns.any(DwarvenHall.loose_column))
 	var openings := 0
 	for m: int in range(4):
 		sides.append(str(room_sides[posmod(m - turn, 4)]))
@@ -272,7 +286,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 	return {"skirts": skirts, "run_skirts": run_skirts, "seam_skirts": seam_skirts, "seam_roofs": roofs, "seam_across": outline.get("across", []), "scale": scale,
 		"dwarven": fitted, "dwarven_openings": openings, "ruby": ruby, "brackets_only": view.ground_facts.on_slope,
 		"kind": kind, "edge": snappedf(edge, 0.01), "rise": snappedf(rise, 0.05),
-		"column_stations": stations,
+		"column_stations": stations, "loose_columns": loose,
 		"variant": seed % (VARIANTS if kind == ROCK or kind == CUT else BUILT_VARIANTS), "turn": turn,
 		"family": family, "look": look, "picture": "" if bool(outline.get("unseen", false)) else stone_picture(view, catalogue, overlay, kind, look, bool(outline.get("domed", false))), "board": look_colour(look, "board", BOARD), "beam": look_colour(look, "beam", BEAM),
 		"hole": turn_rect(room_hole, -turn), "room_hole": room_hole,
@@ -1203,7 +1217,7 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 		+ ("|domed" if bool(plan.get("domed", false)) else "") \
 		+ ("|painted" if bool(plan.get("painted", false)) else "") + "|" + str(plan.get("roof", "")) + (str(runs) if skirted else "")
 	if bool(plan.get("dwarven", false)):
-		key += "|" + str(DwarvenHall.interior_ribs(plan))
+		key += "|%s|%s" % [DwarvenHall.interior_ribs(plan), DwarvenHall.full_piers(plan)]
 		key += "|dwarven|%s|%s|%s" % [plan.get("dwarven_openings", 0), plan.get("ruby", false), plan.get("brackets_only", false)]
 	if not hole.has_area() and _meshes.has(key):
 		return _meshes[key]

@@ -152,7 +152,7 @@ static func jambs(plan: Dictionary, side: int) -> bool:
 
 
 static func full_piers(plan: Dictionary) -> bool:
-	return not bool(plan.get("brackets_only", false)) and not bool(plan.get("painted", false))
+	return not TypedRead.flag(plan, "brackets_only") and not TypedRead.flag(plan, "painted") and not TypedRead.flag(plan, "loose_columns")
 
 
 static func ruby(tool: SurfaceTool, at: Vector3, normal: Vector3, width: float) -> void:
@@ -166,22 +166,24 @@ static func ruby(tool: SurfaceTool, at: Vector3, normal: Vector3, width: float) 
 	HouseKitCrown.append_box(tool, Vector3(width * 0.42, width * 0.42, 0.04), Transform3D(basis, core + normal * 0.08))
 
 
-static func column_stations(items: Array[Dictionary], turn: int) -> Array[float]:
+static func loose_column(item: Dictionary) -> bool:
+	return not item.has("pieces") and not item.has("at") and PropNames.kind_of(TypedRead.text(item, "prop")) == "column"
+
+
+static func column_stations(items: Array[Dictionary], turn: int, placed: Array[Vector3] = []) -> Array[float]:
 	var stations: Array[float] = []
-	var loose := false
+	var seats := placed.duplicate()
 	for item: Dictionary in items:
 		if item.has("pieces") or PropNames.kind_of(TypedRead.text(item, "prop")) != "column":
 			continue
 		var at := TypedRead.arr(item, "at")
-		if at.size() < 2:
-			loose = true
-			continue
-		var station := TypedRead.num_of(at[turn % 2]) * (-1.0 if turn >= 2 else 1.0)
+		if at.size() >= 2:
+			seats.append(Vector3(TypedRead.num_of(at[0]), 0.0, -TypedRead.num_of(at[1])))
+	for seat: Vector3 in seats:
+		var along := seat.x if turn % 2 == 0 else -seat.z
+		var station := snappedf(along if turn < 2 else -along, 0.0001)
 		if station not in stations:
 			stations.append(station)
-	if loose and stations.is_empty():
-		stations.append_array(STATIONS)
-		stations.append(0.0)
 	stations.sort()
 	return stations
 
@@ -193,35 +195,6 @@ static func interior_ribs(plan: Dictionary) -> Array[float]:
 	if not stations.is_empty() or TypedRead.flag(plan, "painted"):
 		return stations
 	return STATIONS
-
-
-static func align_columns(room: MapRoomView, plan: Dictionary, spec: Dictionary, slots: Array[Dictionary], taken: Array[Vector3]) -> void:
-	if not RoomCeiling.ribbed(plan):
-		return
-	var turn := TypedRead.int_of(plan, "turn")
-	var axis := Basis(Vector3.UP, turn * PI * 0.5) * Vector3.RIGHT
-	var radius := TypedRead.num(spec, "footprint")
-	var clear := spec.merged({PropAmounts.KEEPS_WAYS: true}, true)
-	for slot: Dictionary in slots:
-		var point: Vector3 = slot["position"]
-		var along := point.dot(axis)
-		var distance := INF
-		var candidate := point
-		for station: float in interior_ribs(plan):
-			if absf(station - along) < distance:
-				distance = absf(station - along)
-				candidate = point + axis * (station - along)
-		if distance < 0.001 or distance == INF:
-			continue
-		var held := taken.duplicate()
-		for other: Dictionary in slots:
-			if other != slot:
-				held.append_array(PropSlots.footprints(spec, other))
-		var across := candidate.dot(Vector3(-axis.z, 0.0, axis.x))
-		if absf(across) + radius > PIER_FACE:
-			continue
-		if PropSlots.usable(room, slot.merged({"position": candidate, "lane_ok": false}, true), clear, held):
-			slot["position"] = candidate
 
 
 static func piers(plan: Dictionary, side: int) -> Array[Dictionary]:
