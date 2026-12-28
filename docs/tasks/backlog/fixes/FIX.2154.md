@@ -1,20 +1,18 @@
 ---
 id: "FIX.2154"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "Every known way up of a shell room has its steps inside the shell and an opening above; 13415 in pictures"}
 topic_plan: "self"
 fast_check: "a smoke that counts the ways up of shell rooms"
 deep_check: "pictures of 13415 found and unfound"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/bugfixing-joint-1228a"
-worktree: "mume3d-bf-2017"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2017", "branch": "fix/bugfixing-joint-1228a", "started": "2026-12-28T08:41:12Z"}
+closed: "2026-12-28"
+superseded_by: "FIX.1938"
 ---
 
 # FIX.2154 — Cave 13415: once the way up is found its steps stand outside the rock and the cave ceiling stays closed over it
@@ -48,3 +46,7 @@ Blockers / unverified: whether it is older than FIX.2148
 ## Decisions and evidence
 
 28 Dec, the user: "Concentrate on bugfixes, which require no bake. Until the next bake is planned that is". This one needs a bake: it waits for the next planned one.
+
+## Superseded 2026-12-28 by FIX.1938
+
+the same fault; the laptop session cures it as FIX.1938, our count, cause and plan are noted there
