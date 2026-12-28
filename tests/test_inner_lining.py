@@ -39,13 +39,21 @@ def twin_map():
     return rooms, [twin, lined]
 
 
-def laid(rooms, edges, over=None):
+def housed_map():
+    """gate_map() with a room whose kit has an outside face: its own candidate faces the room with a lining, its wall faces out."""
+    rooms, (way, lined) = gate_map()
+    kit = dict(tk.dressed("bree_house"), roofed=True)
+    return rooms, [way, tk.closed("h", "west", kit_a=kit, side_kit="bree_house", outside_kit="bree_house", outside_bare=False, beside="g")]
+
+
+def laid(rooms, edges, over=None, shell=(), leaf=True):
     world = pw.make_world(rooms)
     world["plates"] = {}
     if over:
         world["over"] = over
+    world["shell_rooms"] = frozenset(shell)
     composed = sc.compose(world, edges)
-    world["way_sides"] = {edges[0]["key"]: {"drawer": "way_object", "leaf": {"kind": "door"}}}
+    world["way_sides"] = {edges[0]["key"]: {"drawer": "way_object", "leaf": {"kind": "door"}}} if leaf else {}
     doc = {"sides": composed["sides"], "runs": composed["runs"]}
     ground = tk.ground_of(lambda x, y: tk.np.full(x.shape, FLOOR))
     return sp.verify(sp.run(world, edges, doc, ground), world, edges, doc, ground)
@@ -79,6 +87,26 @@ class InnerLining(unittest.TestCase):
         self.assertGreater(sum(2.0 * p.ar for p in ground), 0.9 * tk.CELL)
         for tag in ("T0", "T1", "T3", "T9", "T10"):
             self.assertEqual([f for f in result["failures"].get(tag, []) if f[0] in (way, lined)], [], tag)
+
+    def test_a_doorway_with_no_leaf_is_shut_out_as_a_door_is(self):
+        result = laid(*gate_map(), leaf=False)
+        self.assertEqual({p.role for p in result["pieces"].get("h:west|") or []}, {sk.LINING})
+
+    def test_a_wall_laid_as_an_inward_lining_is_shown_over_the_other_rooms_door(self):
+        ps = laid(*housed_map())["pieces"].get("h:west|") or []
+        self.assertTrue(ps)
+        self.assertEqual({p.role for p in ps}, {sk.LINING})
+
+    def test_a_room_the_cave_shell_draws_keeps_its_side(self):
+        self.assertFalse(laid(*gate_map(), shell={"h"})["counts"]["inner_linings"])
+
+    def test_half_size_rooms_side_by_side_are_not_one_place(self):
+        rooms = {"a": tk.room(391.0, -30), "b": tk.room(390.5, -30), "c": tk.room(391.0, -30)}
+        world = pw.make_world(rooms)
+        world["plates"], world["scales"] = {}, {rid: 0.5 for rid in rooms}
+        side = tk.closed("a", "west")
+        self.assertFalse(sm.same_place(world, side, tk.closed("b", "west")))
+        self.assertTrue(sm.same_place(world, side, tk.closed("c", "west")))
 
     def test_a_one_way_into_the_room_keeps_the_doorway(self):
         result = laid(*gate_map(leads_in=True))
