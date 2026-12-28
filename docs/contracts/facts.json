@@ -510,6 +510,44 @@
    "state": "settled"
   },
   {
+   "id": "room.daylight",
+   "sees": "whether a roofed room has daylight of its own, whatever ways are known: its words' verdict on its light (daylight, or dim, dappled, dark), where they say nothing its open roof (gone, half, holed), else the soft daylight of a visible window (room.visible_window), never in a DARK room",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/map_lighting.gd:own_daylight",
+   "record": "data/overlays/readings_light.json rooms.daylight, baked into data/world/rooms.json.gz look.daylight",
+   "readers": [
+    "tools/readings_light.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/lighting_smoke.gd",
+    "tests/test_readings_light.py"
+   ],
+   "drawn_check": "tests/lighting_smoke.gd: a roofed room with daylight of its own is lit with its only way hidden, and finding that way changes nothing",
+   "ticket": "FIX.1929",
+   "state": "settled"
+  },
+  {
+   "id": "room.visible_window",
+   "sees": "whether a player sees a window onto the open in a wall of this room: a building plan's glazing or a kit wall's window piece (a RoomWindows window, drawn on the outer face alone, is none, and none is drawn on a wall whose kit pieces hold windows of their own); never a window into another room, never read from the ways a player has found",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/room_glazing.gd:seen",
+   "record": "",
+   "readers": [
+    "src/runtime/render/map_lighting.gd:own_daylight"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/lighting_smoke.gd",
+    "tests/room_windows_smoke.gd"
+   ],
+   "drawn_check": "tests/room_windows_smoke.gd: a house-part bay window counts and an outer-face window lights nothing",
+   "ticket": "FIX.1949",
+   "state": "settled"
+  },
+  {
    "id": "room.under_rock",
    "sees": "whether a room or space is under rock (a cap, not a lid)",
    "stage": "2 found layer",
@@ -1882,6 +1920,25 @@
    ],
    "drawn_check": "bake/tools/place_walls_census.py (ring_keys(): a palisaded place's outline holds a drawn piece of a palisade run, by the model's name)",
    "ticket": "FEAT.776",
+   "state": "settled"
+  },
+  {
+   "id": "kit.stands_on",
+   "sees": "which floors a kit wall of a side stands on: each face's built floor, and a room's wall with nobody across its own room's floor, however high the land outside it (FIX.1920)",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/side_kits.py:stands_on",
+   "record": "data/world/side_pieces.bin",
+   "readers": [
+    "bake/side_pieces/side_kits.py:modules",
+    "bake/side_pieces/side_kits.py:lay_posts"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_side_kits.py"
+   ],
+   "drawn_check": "tests/test_side_kits.py (the pieces laid on made ground)",
+   "ticket": "FIX.1920",
    "state": "settled"
   },
   {
@@ -20926,44 +20983,6 @@
    ],
    "drawn_check": "tests/outdoor_ways_smoke.gd (a made-up map: the sky the room is lit with at an open way, a shut and an opened door, a deathtrap)",
    "ticket": "FIX.1909",
-   "state": "settled"
-  },
-  {
-   "id": "room.daylight",
-   "sees": "whether a roofed room has daylight of its own, whatever ways are known: its words' verdict on its light (daylight, or dim, dappled, dark), where they say nothing its open roof (gone, half, holed), never in a DARK room",
-   "stage": "game runtime",
-   "owner": "src/runtime/render/map_lighting.gd:own_daylight",
-   "record": "data/overlays/readings_light.json rooms.daylight, baked into data/world/rooms.json.gz look.daylight",
-   "readers": [
-    "tools/readings_light.py"
-   ],
-   "mirrors": [],
-   "forbid": [],
-   "guards": [
-    "tests/lighting_smoke.gd",
-    "tests/test_readings_light.py"
-   ],
-   "drawn_check": "tests/lighting_smoke.gd: a roofed room with daylight of its own is lit with its only way hidden, and finding that way changes nothing",
-   "ticket": "FIX.1929",
-   "state": "settled"
-  },
-  {
-   "id": "kit.stands_on",
-   "sees": "which floors a kit wall of a side stands on: each face's built floor, and a room's wall with nobody across its own room's floor, however high the land outside it (FIX.1920)",
-   "stage": "3 bake Python",
-   "owner": "bake/side_pieces/side_kits.py:stands_on",
-   "record": "data/world/side_pieces.bin",
-   "readers": [
-    "bake/side_pieces/side_kits.py:modules",
-    "bake/side_pieces/side_kits.py:lay_posts"
-   ],
-   "mirrors": [],
-   "forbid": [],
-   "guards": [
-    "tests/test_side_kits.py"
-   ],
-   "drawn_check": "tests/test_side_kits.py (the pieces laid on made ground)",
-   "ticket": "FIX.1920",
    "state": "settled"
   },
   {
