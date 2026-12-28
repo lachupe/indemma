@@ -12,36 +12,25 @@ verification: {}
 # FIX.2159 — The room details window names a hidden way up or down before it is found
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the review of FIX.2148, 2026-12-28.
+Outcome: the room details window (RoomDossier, src/runtime/features/room_dossier.gd ways()) says nothing about a way the player has not found.
+Constraints: ADR 0504.
+Fact and owner: way.shut_floor's question, KnownWays.hidden_way
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No row of the window (Way, Arrow, Road, Door, and the other sections) names or hints at an unfound hidden way; once found, the row is there.
+- Every section of the dossier is read for the same leak, counted over the map's hidden ways, all six directions.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A smoke over the hidden ways of the map with Discovery on, found and unfound.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-28: ways() asks BakedRooms.visible only for "Way up" and "Way down"; the window is opened from map_explorer.gd.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: red smoke, then ask KnownWays.
+Blockers / unverified: none
