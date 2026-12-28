@@ -104,3 +104,7 @@ The trial (laptop, House Kit session) found bake step 3 stopping with NoPlot: th
 ## Pictures of the trial, 2026-12-28 10:45
 
 Trial bake passed; exactly 16 rooms change. Pictures in <storage>/topics/feat-842/trial/. Good: inn 1592 with pale board walls, plank floor and one roof over 1592+1593; pale fronts along the street. Fault: the tents 1585-1588 and 1590 carry slate tile roofs (roof 'timber, implied' in their reading; same data as on main), so 'tents of cloth' is not met. Shown to the user, answer awaited.
+
+## Small flaw for later
+
+Thin dark posts (roof finials) stand alone in the middle of the ridges of the two half-deep roofs 1601 and 1602 beside 1598 (1598-play.png, 1602-play.png): probably a joint's end finial kept where the two roofs run on. Seen by the laptop's House Kit session; no reason to hold the village.
