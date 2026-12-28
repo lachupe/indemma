@@ -99,3 +99,7 @@ Before and after the runtime changes, use identical camera and preset.
 - check: cover_plan_smoke, barrier_preload_smoke, warm_kinds_smoke, architecture_smoke
 - source: <storage>/trees794/next/merge2.md
 - recorded_by: 01a2af97-804c-7922-99be-aa7a1a71ddcc
+
+## Note 2026-12-28
+
+Laptop 2026-12-28, warm Mobile, 95fa617f8b against a9043ba618, two runs each: room 13860 49.5 and 52.2 against 53.2 and 52.6 fps, room 97570 25.3 and 25.4 against 25.6 and 25.5 fps. No measurable cost. 97570 draws the same primitives in both, so it may hold few changed models. storage/topics/laptop-1228/RESULTS.md
