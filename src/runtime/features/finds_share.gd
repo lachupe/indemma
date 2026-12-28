@@ -288,6 +288,11 @@ func keep_look_given(scrambled: String, avatar: String) -> void:
 	looks_given[scrambled] = avatar
 	save_config()
 
+func doubt_looks_given() -> void:
+	for scrambled: String in looks_given:
+		looks_given[scrambled] = ""
+	save_config()
+
 func forget_looks_given() -> void:
 	looks_given = {}
 	save_config()

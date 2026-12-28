@@ -49,6 +49,39 @@ func answer(code: int, fields: Dictionary) -> void:
 	exchange.sending(exchange.next_job())
 	share.took_answer(HTTPRequest.RESULT_SUCCESS, code, JSON_TYPE, JSON.stringify(fields).to_utf8_buffer())
 
+func lost() -> void:
+	exchange.sending(exchange.next_job())
+	share.busy = "look"
+	share.took_answer(HTTPRequest.RESULT_TIMEOUT, 0, PackedStringArray(), PackedByteArray())
+	time[0] += LookExchange.REFUSED_MS
+
+func lost_answers() -> void:
+	share.set_joined(true)
+	played = {"name": "tester", "avatar": MINE}
+	answer(200, {"ok": true, "looks": {}})
+	lost()
+	share.set_joined(false)
+	check_eq(method(), HTTPClient.METHOD_DELETE, "a first avatar whose answer was lost may be on the server: Opt out takes it back")
+	lost()
+	share.set_joined(true)
+	answer(200, {"ok": true, "looks": {}})
+	check_eq(method(), HTTPClient.METHOD_PUT, "taken back, the answer lost, joined again: the avatar is given again")
+	answer(200, {"ok": true})
+	played = {"name": "tester", "avatar": other_avatar()}
+	lost()
+	played = {"name": "tester", "avatar": MINE}
+	check_eq(method(), HTTPClient.METHOD_PUT, "a change whose answer was lost, then changed back: the server is told")
+	answer(200, {"ok": true})
+	time[0] += LookExchange.FETCH_MS
+	exchange.sending(exchange.next_job())
+	share.set_joined(false)
+	share.busy = "look"
+	share.took_answer(HTTPRequest.RESULT_SUCCESS, 200, JSON_TYPE,
+		JSON.stringify({"ok": true, "looks": {PlayerLooks.scrambled("Mirel"): "elf--cleric--male--01"}}).to_utf8_buffer())
+	check(looks.shared.is_empty(), "a list that arrives after Opt out is not taken")
+	answer(200, {"ok": true})
+	check(method() == -1, "and nothing is left to take back")
+
 func other_avatar() -> String:
 	for item: Dictionary in looks.avatars.entries:
 		if item["race"] == "dwarf" and item["id"] != MINE:
@@ -133,6 +166,7 @@ func jobs() -> void:
 	time[0] += LookExchange.REFUSED_MS
 	answer(200, {"ok": true, "deleted": 1})
 	check(share.looks_given.is_empty() and method() == -1, "taken back once")
+	lost_answers()
 	share.set_joined(true)
 	played = {"name": "tester", "avatar": MINE}
 	answer(401, {"ok": false, "error": "unknown install"})

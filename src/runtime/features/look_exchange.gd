@@ -54,8 +54,9 @@ func sending(job: Dictionary) -> void:
 	_told = job
 	if job["method"] == HTTPClient.METHOD_PUT:
 		var body: Dictionary = job["body"]
-		if not share.looks_given.has(body["name"]):
-			share.keep_look_given(str(body["name"]), "")
+		share.keep_look_given(str(body["name"]), "")
+	elif job["method"] == HTTPClient.METHOD_DELETE:
+		share.doubt_looks_given()
 
 func took(code: int, fields: Dictionary) -> void:
 	var method: int = _told.get("method", HTTPClient.METHOD_GET)
