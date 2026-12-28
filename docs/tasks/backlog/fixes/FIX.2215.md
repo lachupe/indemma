@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"visual": "The west-facing aisle in 97325 shows a continuous vault, with no gaps or lowered straight slab."}
+verification: {"visual": "The vaulted aisle has no plank or sky gap."}
+topic_plan: "self"
+fast_check: "ceiling_halls_smoke"
+deep_check: "Inspect 97325 eyes west and 97326 eyes east for a continuous vault."
 ---
 
 # FIX.2215 — Let the vault continue over the open Dum Khazdul aisle without a straight panel across it
