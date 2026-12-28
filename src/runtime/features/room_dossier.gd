@@ -468,6 +468,15 @@ static func unfound_rooms(catalogue: MapCatalogue, id: String) -> PackedStringAr
 			only.append(far)
 	return only
 
+static func names_any(text: String, ids: PackedStringArray) -> bool:
+	for id: String in ids:
+		var at: int = text.find(id)
+		while at >= 0:
+			if not text.substr(maxi(at - 1, 0), mini(at, 1)).is_valid_int() and not text.substr(at + id.length(), 1).is_valid_int():
+				return true
+			at = text.find(id, at + 1)
+	return false
+
 static func placement(sources: Sources, id: String) -> Dictionary:
 	var layout: MapLayout = layout_of(sources)
 	var found: Dictionary = section("Placement", true)
@@ -548,9 +557,8 @@ static func height(sources: Sources, id: String) -> Dictionary:
 	story_rows(found, layout, id, sources.story)
 	var behind: PackedStringArray = unfound_rooms(sources.catalogue, id)
 	if not behind.is_empty():
-		var naming: RegEx = RegEx.create_from_string("(?<![0-9.])(%s)(?![0-9]|\\.[0-9])" % "|".join(behind))
 		found["rows"] = (found["rows"] as Array).filter(func(row: Dictionary) -> bool:
-			return naming.search("%s | %s" % [row["value"], row.get("why", "")]) == null)
+			return not names_any("%s | %s" % [row["value"], row.get("why", "")], behind))
 	return found
 
 ## The bake's story for a room (HeightStory, SPEC sections 4 and 5), the developer's Height section: the floor it baked and where the
