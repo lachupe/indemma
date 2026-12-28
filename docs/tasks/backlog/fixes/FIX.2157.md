@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The 10353 tree and other sampled trees fit their declared classes after decoding. Preserve the authored class limits and unrelated decorations."}
+topic_plan: "self"
+fast_check: "feature_dressing_smoke"
+deep_check: "Check against the shipped map with feature_dressing_smoke and compare the affected rooms against deb2541994."
 ---
 
 # FIX.2157 — Lone tree in 10353 exceeds its height class in feature_dressing_smoke
