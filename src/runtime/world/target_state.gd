@@ -9,7 +9,7 @@ const ATTACK_VERB: String = "kill"
 const NO_TARGET_WORDS: String = "No target: Tab or right click"
 const CHANGED_WORDS: String = "The room just changed · press again"
 const TARGET_LABELS: PackedStringArray = ["a", "b", "c"]
-const LABEL_WORDS_PATH: String = "res://data/combat/label_words.json"
+const LABEL_WORDS_PATH: String = "res://data/ui/label_words.json"
 
 signal aim_refused(words: String)
 signal picked(old: int, id: int)

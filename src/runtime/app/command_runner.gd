@@ -1000,13 +1000,15 @@ var _first_click: Dictionary[String, Variant] = {}
 ## A mouse press on the view: the play context's Binding for it run, true; false where none binds it (the view's own
 ## handling goes on: the camera, the room menu, the minimap) or a window is under the pointer (plain UI).
 func mouse(button: InputEventMouseButton) -> bool:
-	if not button.pressed or ports.ui.pickers_open() or ports.ui.profile_open():
+	if not button.pressed:
 		return false
 	var first: Dictionary[String, Variant] = {}
 	if button.button_index == MOUSE_BUTTON_LEFT:
 		if button.double_click:
 			first = _first_click
 		_first_click = {}
+	if ports.ui.pickers_open() or ports.ui.profile_open():
+		return false
 	if (first.is_empty() and WorldPointer.covered(ports.ui.viewport())) or input_controller.before_play():
 		return false
 	if button.button_index == MOUSE_BUTTON_LEFT and input_controller.flee_held():
@@ -1144,8 +1146,8 @@ func label_figure(args: String, context: Dictionary) -> void:
 		return
 	if targets.aim_held(id):
 		return
-	session_controller.sink.send(line)
-	targets.label_asked(line, id)
+	if session_controller.sink.send(line):
+		targets.label_asked(line, id)
 
 ## #card [WORD]: the card of the clicked thing, or of the figure WORD names.
 func card(args: String, context: Dictionary) -> void:

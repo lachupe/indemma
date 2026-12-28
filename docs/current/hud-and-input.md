@@ -403,7 +403,7 @@ lists them). `bubble` (over the speaker) has no place yet. A zone only shows.
 
 | Group | Commands |
 |---|---|
-| Things | `#select [X]` (what cards and dialogs show), `#target X\|next\|prev\|ally\|friend\|kind\|label\|a\|b\|c\|clear` (whom fight commands hit), `#assist`, `#rescue [worst]`, `#card [X]`, `#take`, `#examine [X]` (a figure opens its details dialog, a thing is examined as typed) |
+| Things | `#select [X]` (what cards and dialogs show), `#target X\|next\|prev\|ally\|friend\|kind\|label\|a\|b\|c\|clear` (whom fight commands hit), `#assist`, `#rescue [worst]`, `#card [X]`, `#label [X]`, `#take`, `#examine [X]` (a figure opens its details dialog, a thing is examined as typed) |
 | Moving | `#walk forward\|back\|left\|right\|up\|down` (camera words; compass words never turn), `#ghost DIR`, `#goto ROOM` |
 | Camera | `#view next\|prev\|first\|third\|high`, `#turn left\|right` |
 | Windows | `#mode log\|transcript`, `#peek NAME`, `#window [NAME [on\|off]]` (alone, the list of names; also `grid` and `line`), `#comms [CHANNEL\|all\|only CHANNEL\|pin\|transparent\|border\|title\|ornament\|times WHEN\|settings]`, `#dismiss`, `#leave`, `#back`, `#menu` |
@@ -466,7 +466,7 @@ marks and tethers, the fight line). Shipped: `Left on mob=#select $mob`, `Double
 `Right on mob=#target $mob` (same for players), `Left on item=#select $item`, `Double Left on item=#take $item`,
 `Tab=#target next`. No click on a figure, in the world or on its room card row, attacks. On a figure `#select` examines it and opens the details dialog; the second press
 of a double click keeps the first press's figure and is not taken by the dialog it opened. `#label` sends
-`label <target> <word>`, the word drawn from `data/combat/label_words.json`, never the last one drawn, one a figure in
+`label <target> <word>`, the word drawn from `data/ui/label_words.json`, never the last one drawn, one a figure in
 the room answers to, or a label there or pending; it sends nothing while a label is pending or while the figure's words have just changed.
 A double click on a room card row labels the figure of its first press, as in the world. The ground shows the selection as a thin dashed blue ring and the target
 as a thick solid red one, both when one figure is both; the blue ring stays after the dialog closes, until another figure is

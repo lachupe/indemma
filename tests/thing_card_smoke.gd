@@ -138,6 +138,8 @@ func the_clicks(at: Vector2, what: String) -> void:
 	await click_at(at, MOUSE_BUTTON_RIGHT)
 	check(targets.selected == ORC2 and link.sent.is_empty() and not app.examine_popup.up() and not card.up(),
 		"a right click %s targets the figure and sends nothing: %s %s" % [what, targets.selected, link.sent])
+	var marks: BodyMarks = app.occupants.view_of(ORC2).marks
+	check(marks.target_ring != null and marks.target_ring.visible, "and the figure wears the target's ring")
 	check(attacks_sent().is_empty(), "no click attacks: %s" % [link.sent])
 	targets.select(selected)
 	targets.label_pending = {}

@@ -223,10 +223,8 @@ func note_command(raw_command: String) -> void:
 		elif words[1] in ["catchup", "reset"]:
 			_pending_post_number = -1
 			_capturing_mode = ""
-			if words[1] == "catchup" and words.size() == 2 and int(global_unread.get(head, 0)) > 0:
-				global_unread[head] = 0
-				_unread_numbers.erase(head)
-				global_unread_changed.emit(global_unread.duplicate())
+			if words[1] == "catchup" and words.size() == 2:
+				_catch_up(head)
 		else:
 			var post_ref: String = rest
 			if words[1] in ["read", "view"] and words.size() >= 3:
@@ -489,6 +487,20 @@ func _listed_unread(section: String, row: Dictionary) -> bool:
 	if bool(row.get("seen", false)) or bool(row.get("archived", false)):
 		return false
 	return _pending_list_mode == "unread" or int(row.get("number", -1)) in _unread_numbers.get(section, PackedInt32Array())
+
+func _catch_up(section: String) -> void:
+	_unread_numbers.erase(section)
+	var rows: Array[Dictionary] = []
+	for row: Dictionary in posts_for(SCOPE_GLOBAL, section):
+		var read: Dictionary = row.duplicate()
+		if bool(read.get("unread", false)):
+			read["unread"] = false
+			read["marked"] = false
+			read["seen"] = true
+		rows.append(read)
+	global_posts[section] = rows
+	global_unread[section] = 0
+	global_unread_changed.emit(global_unread.duplicate())
 
 func _forget_unread_number(section: String, post_num: int) -> bool:
 	var numbers: PackedInt32Array = _unread_numbers.get(section, PackedInt32Array())
@@ -898,13 +910,14 @@ func _commit_board_list(streaming: bool = false) -> void:
 	if _pending_scope == SCOPE_GLOBAL and _pending_section in GLOBAL_BOARDS:
 		global_posts[_pending_section] = merged
 		global_list_meta[_pending_section] = meta
-		if _pending_list_mode == "unread" and not streaming:
-			var numbers: PackedInt32Array = []
+		if _pending_list_mode == "unread":
+			var numbers: PackedInt32Array = _unread_numbers.get(_pending_section, PackedInt32Array()).duplicate() if streaming else PackedInt32Array()
 			for row: Dictionary in merged:
-				if bool(row.get("unread", false)):
-					numbers.append(int(row.get("number", -1)))
+				var number: int = int(row.get("number", -1))
+				if bool(row.get("unread", false)) and not number in numbers:
+					numbers.append(number)
 			_unread_numbers[_pending_section] = numbers
-			if int(global_unread.get(_pending_section, 0)) != numbers.size():
+			if not streaming and int(global_unread.get(_pending_section, 0)) != numbers.size():
 				global_unread[_pending_section] = numbers.size()
 				global_unread_changed.emit(global_unread.duplicate())
 		board_list_updated.emit(SCOPE_GLOBAL, _pending_section, merged, header_title)

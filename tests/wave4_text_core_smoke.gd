@@ -194,6 +194,14 @@ func check_reader_state() -> void:
 	reader.feed_terminal("News of Arda\n503 : Made-up one (Elrond)\n502 : Made-up two (Manwe)\n*** Return: continue, b: back, r: redisplay, q: quit (50%) ***\n", true)
 	check(reader.pager_active and int(reader.global_unread["news"]) == 5, "half an unread list does not lower the count")
 	reader.note_command("q")
+	reader.note_command("news tail 20")
+	reader.feed_terminal("News of Arda\n503 : Made-up one (Elrond)\n450 : Made-up old one (Varda)\no HP:Fine>", true)
+	check(bool(reader.posts_for("global", "news")[0]["unread"]) and not bool(reader.posts_for("global", "news")[1]["unread"]),
+		"what half an unread list showed is still known to be unread in the recent list")
+	reader.note_command("news catchup")
+	reader.feed_terminal("All news messages marked read.\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 0 and not reader.posts_for("global", "news").any(func(row: Dictionary) -> bool: return bool(row["unread"])),
+		"catching up leaves no listed post unread")
 
 	reader.global_unread["news"] = 1
 	reader.note_command("news next")
