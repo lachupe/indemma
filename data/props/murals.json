@@ -67,6 +67,24 @@
 			"room": "81 Trader's Way (Blue Mountains)",
 			"evidence": "a bright blue sky dotted with puffy white clouds (FEAT.420, ADR 0186)"
 		},
+		"mume:11340929": {
+			"picture": "res://assets/murals/bm-ceiling-tracery.jpg",
+			"repeat": true,
+			"room": "5 Kizdin Crafts (Blue Mountains)",
+			"evidence": "FEAT.844, ADR 0190. The tracery of room 1 vanishes down the hall. The patterns end east of room 11."
+		},
+		"mume:5416544": {
+			"picture": "res://assets/murals/bm-ceiling-tracery.jpg",
+			"repeat": true,
+			"room": "8 Kizdin Crafts (Blue Mountains)",
+			"evidence": "FEAT.844, ADR 0190. The tracery of room 1 vanishes down the hall. The patterns end east of room 11."
+		},
+		"mume:10055788": {
+			"picture": "res://assets/murals/bm-ceiling-tracery.jpg",
+			"repeat": true,
+			"room": "11 Kizdin Crafts (Blue Mountains)",
+			"evidence": "FEAT.844, ADR 0190. The tracery of room 1 vanishes down the hall. The patterns end east of room 11."
+		},
 		"mume:9982930": {
 			"picture": "res://assets/murals/bm-ceiling-tracery.jpg",
 			"repeat": true,

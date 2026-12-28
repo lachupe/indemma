@@ -4,6 +4,11 @@
 #include <godot_cpp/core/defs.hpp>
 #include <godot_cpp/godot.hpp>
 
+#if defined(__linux__) || defined(_WIN32)
+#include "graphics_heap.h"
+using godot::heap_driver::GraphicsHeap;
+#endif
+
 using namespace godot;
 
 static void initialize_band_body(ModuleInitializationLevel level) {
@@ -11,6 +16,9 @@ static void initialize_band_body(ModuleInitializationLevel level) {
 		return;
 	}
 	GDREGISTER_CLASS(NativeBands);
+#if defined(__linux__) || defined(_WIN32)
+	GDREGISTER_CLASS(GraphicsHeap);
+#endif
 }
 
 static void uninitialize_band_body(ModuleInitializationLevel level) {

@@ -1,0 +1,436 @@
+{
+	"name": "havens-streets",
+	"who": "House Kit Grey Havens, MAPEDIT.1579, 2026-12-28",
+	"rooms": [
+		{
+			"room": "map:1662",
+			"frame": "space:the-grey-havens",
+			"at": [
+				38.25,
+				-84.0,
+				0
+			],
+			"size": [
+				1.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Herb Quay takes the strip behind the Herbalist. Keep the water edge and the way east into the shop. Undo: drop this line."
+		},
+		{
+			"room": "map:1655",
+			"frame": "space:the-grey-havens",
+			"at": [
+				38.25,
+				-85.0,
+				0
+			],
+			"size": [
+				1.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Grand Quay reaches east to the moved Sailmaker’s Workshop. Keep its western edge and the north and south quay approaches. Undo: drop this line."
+		},
+		{
+			"room": "map:1654",
+			"frame": "space:the-grey-havens",
+			"at": [
+				38.25,
+				-86.0,
+				0
+			],
+			"size": [
+				1.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Grand Market takes the strip behind the Ropeworks. Leave the auction floor and the quays north and west open. Undo: drop this line."
+		},
+		{
+			"room": "map:1659",
+			"frame": "space:the-grey-havens",
+			"at": [
+				39.5,
+				-84.0,
+				0
+			],
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Move the Herbalist east with the workshop row, with its quay door west and the narrow street east. Undo: drop this line."
+		},
+		{
+			"room": "map:1656",
+			"frame": "space:the-grey-havens",
+			"at": [
+				39.5,
+				-85.0,
+				0
+			],
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Move the Sailmaker’s Workshop east with its neighbours, preserving the west door to Grand Quay and the bench positions within the workshop. Undo: drop this line."
+		},
+		{
+			"room": "map:1673",
+			"frame": "space:the-grey-havens",
+			"at": [
+				39.5,
+				-86.0,
+				0
+			],
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Move the Ropeworks east with the Sailmaker’s Workshop, keeping the shop’s public way onto Old Ropemaker’s Street. Undo: drop this line."
+		},
+		{
+			"room": "map:1658",
+			"frame": "space:the-grey-havens",
+			"at": [
+				40.25,
+				-84.0,
+				0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"fields": {
+				"scale": 1
+			},
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Old Ropemaker’s Street is narrow enough for a cat to leap between balconies. Bring the western shops closer and keep the shop sign east. Undo: drop this line."
+		},
+		{
+			"room": "map:1657",
+			"frame": "space:the-grey-havens",
+			"at": [
+				40.25,
+				-85.0,
+				0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"fields": {
+				"scale": 1
+			},
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Maintain the narrow north–south run between the workshops and storage buildings. Undo: drop this line."
+		},
+		{
+			"room": "map:1668",
+			"frame": "space:the-grey-havens",
+			"at": [
+				40.25,
+				-86.0,
+				0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"fields": {
+				"scale": 1
+			},
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Continue the workshop frontage south to Ossë’s Well and retain the west entrance to the Ropeworks. Undo: drop this line."
+		},
+		{
+			"room": "map:1650",
+			"frame": "space:the-grey-havens",
+			"at": [
+				37.25,
+				-88.0,
+				0
+			],
+			"size": [
+				1.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Extend Pelargir Quay inland behind the stable, leaving the western water edge and north–south quay route in place. Undo: drop this line."
+		},
+		{
+			"room": "map:1670",
+			"frame": "space:the-grey-havens",
+			"at": [
+				40.15625,
+				-88.0,
+				0
+			],
+			"size": [
+				0.3125,
+				1.0
+			],
+			"fields": {
+				"scale": 1
+			},
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Draw the east flank in toward the Pet Shop, leaving five metres for the arm-span pinch in the paving and the old lamp beside it. Undo: drop this line."
+		},
+		{
+			"room": "map:1684",
+			"frame": "space:the-grey-havens",
+			"at": [
+				40.75,
+				-87.0,
+				0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"fields": {
+				"scale": 1
+			},
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Narrow the tree-lined lane on its east side. Keep the west way to Ossë’s Well and let two people pass under the trees. Undo: drop this line."
+		},
+		{
+			"room": "map:1685",
+			"frame": "space:the-grey-havens",
+			"at": [
+				40.75,
+				-86.0,
+				0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"fields": {
+				"scale": 1
+			},
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Continue the narrower lane to the bend, keeping the small arch to the north and the east turn into Crab Alley. Undo: drop this line."
+		},
+		{
+			"room": "map:1688",
+			"frame": "space:the-grey-havens",
+			"at": [
+				41.75,
+				-86.3125,
+				0
+			],
+			"size": [
+				1.5,
+				0.375
+			],
+			"fields": {
+				"scale": 1
+			},
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Crab Alley is narrow enough to talk between windows. Bring the north edge toward the Tailor’s Shop and continue west to the Crab Lane bend. Undo: drop this line."
+		},
+		{
+			"room": "map:1687",
+			"frame": "space:the-grey-havens",
+			"at": [
+				41.5,
+				-87.0,
+				0
+			],
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Move the Tailor’s Shop west with its street and the armourer. Keep the full gable over its east door, with Crab Lane along its back. Undo: drop this line."
+		},
+		{
+			"room": "map:1681",
+			"frame": "space:the-grey-havens",
+			"at": [
+				42.5,
+				-87.0,
+				0
+			],
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Bend Central Street west between the tailor and armourer. Keep the two shops opposite each other with eight metres of shared edge at each end of the bend. Undo: drop this line."
+		},
+		{
+			"room": "map:1634",
+			"frame": "space:the-grey-havens",
+			"at": [
+				43.5,
+				-87.0,
+				0
+			],
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Move the armourer west with the tailor. Keep the display room full-sized and its west door opposite the tailor’s. Undo: drop this line."
+		},
+		{
+			"room": "map:1628",
+			"frame": "space:the-grey-havens",
+			"at": [
+				44.75,
+				-87.0,
+				0
+			],
+			"size": [
+				1.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Let broad Main Road take the strip behind the armourer, between Fountain Square and the busy road to the south. Undo: drop this line."
+		},
+		{
+			"room": "map:1614",
+			"frame": "space:the-grey-havens",
+			"at": [
+				45.75,
+				-84.0,
+				0
+			],
+			"size": [
+				1.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Bring the large fruit orchard west to Small Cobblestone Street, keeping the east way to Rampart Road. Undo: drop this line."
+		},
+		{
+			"room": "map:1615",
+			"frame": "space:the-grey-havens",
+			"at": [
+				44.75,
+				-84.0,
+				0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"fields": {
+				"scale": 1
+			},
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Small Cobblestone Street is lightly travelled. Keep the western home and its sign on the lane, with a way east into the orchard. Undo: drop this line."
+		},
+		{
+			"room": "map:1760",
+			"frame": "space:the-grey-havens",
+			"at": [
+				23.0,
+				-76.25,
+				0
+			],
+			"size": [
+				1.0,
+				1.5
+			],
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Let the orchard’s trees reach south to shade the bend in Shaded Lane. Keep the way through to the elven homes. Undo: drop this line."
+		},
+		{
+			"room": "map:1758",
+			"frame": "space:the-grey-havens",
+			"at": [
+				24.0,
+				-76.25,
+				0
+			],
+			"size": [
+				1.0,
+				1.5
+			],
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Carry the Evergreen Park tree line south along Shaded Lane, level with the orchard beside it. Undo: drop this line."
+		},
+		{
+			"room": "map:1775",
+			"frame": "space:the-grey-havens",
+			"at": [
+				23.0,
+				-77.25,
+				0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"fields": {
+				"scale": 1
+			},
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Narrow the quiet bend of Shaded Lane between the orchard and the elven homes. Retain the north and south ways and the lane east. Undo: drop this line."
+		},
+		{
+			"room": "map:1759",
+			"frame": "space:the-grey-havens",
+			"at": [
+				24.0,
+				-77.25,
+				0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"fields": {
+				"scale": 1
+			},
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Give the trees lining Shaded Lane room to the north, leaving the lane beside the homes to the south and open to Lhun Street east. Undo: drop this line."
+		},
+		{
+			"room": "map:1774",
+			"frame": "space:the-grey-havens",
+			"at": [
+				27.875,
+				-77.0,
+				0
+			],
+			"size": [
+				1.25,
+				1.0
+			],
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Elm Garden extends west to Salmon Run Road. Keep its east way and leave Fountain Court on the far side of the road unchanged. Undo: drop this line."
+		},
+		{
+			"room": "map:1746",
+			"frame": "space:the-grey-havens",
+			"at": [
+				26.875,
+				-77.0,
+				0
+			],
+			"size": [
+				0.75,
+				1.0
+			],
+			"fields": {
+				"scale": 1
+			},
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Give the garden a strip on the east side of Salmon Run Road, preserving all four ways between the market and library. Undo: drop this line."
+		}
+	],
+	"spaces": {
+		"space:pet-shop": {
+			"front": "map:1643 north",
+			"portals": {
+				"map:1643 north": {
+					"at": [
+						39.0,
+						-88.0
+					],
+					"size": [
+						2.0,
+						1.0
+					]
+				}
+			},
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Shift the Pet Shop and Harlond’s Stable together half a cell east to meet Well Passage. Keep the paired roof and Valinor Street entrance. Undo: drop this footprint."
+		}
+	},
+	"watch": [
+		1616,
+		1617,
+		1621,
+		1627,
+		1630,
+		1633,
+		1635,
+		1637,
+		1639,
+		1642,
+		1643,
+		1644,
+		1645,
+		1651,
+		1653,
+		1660,
+		1661,
+		1663,
+		1669,
+		1671,
+		1672,
+		1674,
+		1676,
+		1680,
+		1682,
+		1683,
+		1686,
+		17219,
+		18862,
+		1745,
+		1747,
+		1756,
+		1757,
+		1761,
+		1767,
+		104477,
+		104478
+	]
+}

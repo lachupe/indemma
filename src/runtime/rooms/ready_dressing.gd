@@ -9,9 +9,12 @@ var looks: Dictionary[String, Array] = {}
 var _appearance: Variant = null
 var _sequence := PackedByteArray()
 
-static func of(record: Dictionary, groups: Array, kinds: Array, kit: String, dial: Dictionary, dialled: bool) -> ReadyDressing:
+static func of(record: Dictionary, groups: Array, kinds: Array, kit: String, dial: Dictionary, dialled: bool, features_on: bool = true) -> ReadyDressing:
 	if record.is_empty():
 		return null
+	if not features_on:
+		var models: Dictionary = record.get("models", {})
+		record = {"models": {DressingStore.OWN: models[DressingStore.OWN]} if models.has(DressingStore.OWN) else {}, "marks": record.get("marks", {})}
 	var made: Dictionary = DressingStore.read(record, groups, kinds, kit)
 	if made.is_empty():
 		return null

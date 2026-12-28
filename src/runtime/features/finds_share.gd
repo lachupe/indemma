@@ -12,7 +12,8 @@ extends Node
 # records taken or already there; a record the Worker refuses moves to <root>/rejected/ with its reason; a 429 or no
 # network keeps them and waits longer (1, 5, 30 minutes), so play offline just grows the outbox.
 # A record carries the request as saved, the character's name, the client version and the map's hash
-# (docs/tasks/backlog/features/FEAT.125.md, Stage 2 plan). INDEMMA_FINDS_URL names another Worker (test/local_server.js).
+# (docs/tasks/backlog/features/FEAT.125.md, Stage 2 plan). Opt out deletes the outbox, and stops the capture and the
+# auto-examine with it (consent_changed, FEAT.865). INDEMMA_FINDS_URL names another Worker (test/local_server.js).
 # FEAT.363, FEAT.686: a request may carry a picture of the whole screen at the moment #createticket was typed
 # (RequestPicture: HUD windows, chat and log text included). The player's choice is kept in install.cfg: ask (RequestPictureDialog: Yes, No, Always, Never), always or
 # never, changeable in Settings › Data and logs › Picture with map requests. The picture waits beside its record as
@@ -46,6 +47,13 @@ const PICTURE_MENU: String = "Picture with map requests"
 const PICTURE_CHOICES: Array[Array] = [["Ask each time", PICTURE_ASK], ["Always add a picture of the screen", PICTURE_ALWAYS],
 	["Never add a picture", PICTURE_NEVER]]
 
+## Whether the player is in the program now: at the start once install.cfg is read, and at each Join and Opt out. The
+## capture and the auto-examine work only while it is true (FEAT.865).
+signal consent_changed(given: bool)
+
+## The version of the program's words a player agreed to (`terms` in install.cfg); an older one is asked again, once.
+const TERMS: int = 4
+
 var ctx: Contexts
 var root: String = ROOT
 var base_url: String = ServiceAddresses.url("uploads")
@@ -66,6 +74,8 @@ var offer_on_start: bool = DisplayServer.get_name() != "headless" and not script
 var offer_waiting: bool = false
 ## #createticket requests filed while out of the program, waiting for the player's answer to the offer.
 var held: Array[Dictionary] = []
+var exchange: LookExchange = null
+var looks_given: Dictionary = {}
 var dialog := DataProgramDialog.new()
 ## Whether a request carries a picture of the screen: PICTURE_ASK, PICTURE_ALWAYS or PICTURE_NEVER (kept in install.cfg).
 var picture_mode: String = PICTURE_ASK
@@ -111,6 +121,7 @@ func _ready() -> void:
 	if not given.is_empty():
 		base_url = given
 	load_config()
+	consent_changed.emit(enabled)
 	IoQueue.ask(FindsShare.world_key, "", keep_world_key)
 	_http.timeout = 30.0
 	_http.body_size_limit = ANSWER_LIMIT
@@ -210,7 +221,14 @@ func set_joined(join: bool) -> void:
 	asked = true
 	wait = SOON
 	save_config()
-	tell("Data collection program: %s." % ("joined, thank you; your tickets go to the Indemma project" if join else "left; only separately confirmed performance reports can be sent"))
+	if not join:
+		asking.clear()
+		picture_dialog.hide()
+		IoQueue.flush_shared()
+		leave(PackedStringArray(outbox()), {})
+		leave(PackedStringArray(pictures()), {})
+	consent_changed.emit(join)
+	tell("Data collection program: %s." % ("joined, thank you; your tickets go to the Indemma project" if join else "left; capture and auto-examine are off, what waited to be sent is deleted, and only a performance report you confirm can be sent"))
 	var waiting: Array[Dictionary] = held.duplicate()
 	held.clear()
 	if join:
@@ -240,23 +258,44 @@ func load_config() -> void:
 	var config := ConfigFile.new()
 	if config.load(root.path_join("install.cfg")) != OK:
 		return
-	enabled = bool(config.get_value("share", "enabled", false))
-	asked = bool(config.get_value("share", "asked", false))
+	var agreed: bool = int(config.get_value("share", "terms", 1)) >= TERMS
+	enabled = agreed and bool(config.get_value("share", "enabled", false))
+	asked = agreed and bool(config.get_value("share", "asked", false))
 	install_id = str(config.get_value("share", "install_id", ""))
 	token = str(config.get_value("share", "token", ""))
+	var given: Variant = config.get_value("share", "looks_given", {})
+	looks_given = given if given is Dictionary else {}
 	contact = str(config.get_value("share", "contact", "")).left(DataProgramDialog.CONTACT_LIMIT)
 	var mode: String = str(config.get_value("share", "picture", PICTURE_ASK))
 	picture_mode = mode if mode in [PICTURE_ASK, PICTURE_ALWAYS, PICTURE_NEVER] else PICTURE_ASK
 
 func save_config() -> void:
 	var config := ConfigFile.new()
+	config.set_value("share", "terms", TERMS)
 	config.set_value("share", "enabled", enabled)
 	config.set_value("share", "asked", asked)
 	config.set_value("share", "install_id", install_id)
 	config.set_value("share", "token", token)
 	config.set_value("share", "contact", contact)
+	config.set_value("share", "looks_given", looks_given)
 	config.set_value("share", "picture", picture_mode)
 	IoQueue.replace(root.path_join("install.cfg"), config.encode_to_text())
+
+func registered() -> bool:
+	return not install_id.is_empty() and not token.is_empty()
+
+func keep_look_given(scrambled: String, avatar: String) -> void:
+	looks_given[scrambled] = avatar
+	save_config()
+
+func doubt_looks_given() -> void:
+	for scrambled: String in looks_given:
+		looks_given[scrambled] = ""
+	save_config()
+
+func forget_looks_given() -> void:
+	looks_given = {}
+	save_config()
 
 ## MapeditRequest.send: one request into the outbox while in the program; out of it, held while the program is offered.
 ## Either way the view is taken now, as the command is typed. What to tell the player: {ok, message}.
@@ -343,6 +382,9 @@ func finish_entry(entry: Dictionary) -> void:
 		picture = RequestPicture.encode(entry["image"]) if entry["image"] != null else {}
 	entry["done"] = true
 	entry["image"] = null
+	if not enabled:
+		entry["message"] = "mapedit request %s not sent: you left the data collection program." % str(entry["request"]["request_id"])
+		return
 	if not picture.is_empty() and not (entry.get("camera", {}) as Dictionary).is_empty():
 		picture["camera"] = entry["camera"]
 	var answer: Dictionary = file_request(entry["request"], picture)
@@ -544,7 +586,7 @@ func process_frame_work(delta: float) -> void:
 func send_next() -> void:
 	var files: Array[String] = outbox("reports").slice(0, 1)
 	if files.is_empty():
-		if not enabled:
+		if send_look() or not enabled:
 			return
 		files = outbox()
 	if files.is_empty():
@@ -566,6 +608,38 @@ func send_next() -> void:
 		return
 	_post("records", "/v1/records", {"records": records}, PackedStringArray(["authorization: Bearer %s.%s" % [install_id, token]]))
 
+func send_look() -> bool:
+	var job: Dictionary = exchange.next_job() if exchange != null else {}
+	if job.is_empty():
+		return false
+	if not registered():
+		_post("register", "/v1/register", {"client_version": client_version()}, PackedStringArray())
+		return true
+	exchange.sending(job)
+	batch.clear()
+	busy = "look"
+	var method: HTTPClient.Method = job["method"]
+	var headers := PackedStringArray(["authorization: Bearer %s.%s" % [install_id, token], "content-type: application/json"])
+	_request(base_url.path_join(LookExchange.PATH), headers, method,
+		PackedByteArray() if method == HTTPClient.METHOD_GET else JSON.stringify(job["body"]).to_utf8_buffer(), "the avatar could not be sent from this computer")
+	return true
+
+func took_look(code: int, fields: Dictionary) -> void:
+	if code == 401:
+		forget_install()
+		return
+	exchange.took(code, fields)
+	if code == 200:
+		sending_works("")
+	wait = SOON
+
+func forget_install() -> void:
+	install_id = ""
+	token = ""
+	looks_given = {}
+	save_config()
+	back_off("")
+
 ## One picture to the Worker, after its record (PUT /v1/pictures/<id>, the raw WebP bytes).
 func send_picture(path: String) -> void:
 	batch = [path]
@@ -583,11 +657,16 @@ func _post(kind: String, path: String, body: Dictionary, headers: PackedStringAr
 		"the request could not be started on this computer")
 
 func _request(url: String, headers: PackedStringArray, method: HTTPClient.Method, bytes: PackedByteArray, failure: String) -> void:
+	var reporting: bool = not outbox("reports").is_empty()
 	var parts: PackedStringArray = HttpsDialer.split_url(url)
 	var error: Error = ERR_INVALID_PARAMETER
 	if not parts.is_empty():
 		var route: HttpsDialer.Route = await dialer.dial(parts[0], parts[1], parts[2].to_int(), Time.get_ticks_msec() + DIAL_MS)
 		if not is_inside_tree():
+			return
+		if not enabled and not reporting and method != HTTPClient.METHOD_DELETE:
+			busy = ""
+			batch.clear()
 			return
 		headers.append(route.host_header())
 		if route.tls != null:
@@ -607,6 +686,8 @@ func took_answer(result: int, code: int, headers: PackedStringArray, body: Packe
 	var answer: Dictionary = read_answer(result, code, headers, body)
 	if answer.has("problem"):
 		batch.clear()
+		if kind == "look":
+			exchange.took(0, {})
 		back_off(str(answer["problem"]))
 		return
 	var fields: Dictionary = answer["fields"]
@@ -614,6 +695,8 @@ func took_answer(result: int, code: int, headers: PackedStringArray, body: Packe
 		took_registration(code, fields)
 	elif kind == "picture":
 		took_picture(code)
+	elif kind == "look":
+		took_look(code, fields)
 	else:
 		took_records(code, fields)
 
@@ -702,10 +785,7 @@ func took_registration(code: int, answer: Dictionary) -> void:
 
 func took_records(code: int, answer: Dictionary) -> void:
 	if code == 401:
-		install_id = ""
-		token = ""
-		save_config()
-		back_off("")
+		forget_install()
 		return
 	if not (code == 200 or code == 429):
 		batch.clear()
@@ -764,10 +844,7 @@ func took_picture(code: int) -> void:
 			went = "1 picture"
 			tell("picture of mapedit request %s sent to the Indemma project." % id)
 		401:
-			install_id = ""
-			token = ""
-			save_config()
-			back_off("")
+			forget_install()
 			return
 		404:
 			leave(PackedStringArray([path]), {})

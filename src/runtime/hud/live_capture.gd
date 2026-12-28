@@ -48,9 +48,10 @@ extends Node
 # They stay in this machine's user folder, in a release and a checkout alike (ADR 0183: no build writes the checkout).
 # Sending them to the project's Worker is a later step (FEAT ticket under ADR 0183).
 #
-# On by default, and the profile's own choice (Settings › Data and logs › Capture everything MUME sends; "capture" in its
-# preferences: a profile that said false stays off). A small mark at the top of the window shows the state while the
-# developer options are on, and a click on it switches capture (round 4; mark_wanted(), look_mark()).
+# Only with the player's consent (`allowed`, the data collection program; the user, 2026-12-28: "No consent given, no
+# capture"). With it on by default, and the profile's own choice (Settings › Data and logs › Capture everything MUME sends;
+# "capture" in its preferences: a profile that said false stays off). The icon in the top strip shows the state; a click
+# opens its menu: On, then what is kept (KINDS; FEAT.865).
 # tools/capture_review.py reads what was captured (`--all` for the all-log).
 #
 # Session logs (FEAT.39; the user, 2026-10-15, after Powwow's dated logs: "logging might be interesting, also for
@@ -88,6 +89,16 @@ const NOT_RECORDED: String = "[not recorded]"
 const MENU_WORDS: String = "Capture everything MUME sends"
 const LOGS_WORDS: String = "Copy session logs path"
 ## The words beside the collector's line in the console's header while the mode is on.
+const TEXT: String = "text"
+const COMMANDS: String = "commands"
+const DATA: String = "data"
+const WORDINGS: String = "wordings"
+const KINDS: PackedStringArray = [TEXT, COMMANDS, DATA, WORDINGS]
+const KIND_NAMES: Dictionary[String, String] = {TEXT: "MUME's text", COMMANDS: "Commands you send (never the password)",
+	DATA: "Game data (health, group, room)", WORDINGS: "Wordings the project still looks for"}
+const ON_WORDS: String = "Capture on"
+const MENU_ON: int = 1
+const MENU_KIND_BASE: int = 10
 const STATUS_WORDS: String = "capturing: all"
 const STATUS_WANTED: String = "wanted"
 const STATUS_CAPTURED: String = "captured"
@@ -97,6 +108,13 @@ signal captured(id: String, record: Dictionary)
 
 var ctx: Contexts = null
 var enabled: bool = false
+## Whether the player agreed to the data collection program (FindsShare.consent_changed): without it nothing is captured.
+var allowed: bool = true
+## Opens the program's page; what a click does while `allowed` is false.
+var ask_consent: Callable = Callable()
+## What is captured while the mode is on, by KINDS; the profile's own choice ("capture_kinds" in its preferences).
+var kinds: Dictionary[String, bool] = {TEXT: true, COMMANDS: true, DATA: true, WORDINGS: true}
+var menu := PopupMenu.new()
 ## user://captures; a test sets its own.
 var root: String = DEFAULT_ROOT
 ## The wishlist's entries, each with its regexes made: {id, entry, sent, line, known: [RegEx], before, after}.
@@ -165,7 +183,12 @@ func _ready() -> void:
 	mark_layer.layer = 2
 	add_child(mark_layer)
 	mark.name = "CaptureMark"
-	mark.pressed.connect(toggle)
+	mark.pressed.connect(open_menu)
+	menu.name = "CaptureMenu"
+	menu.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	menu.hide_on_checkable_item_selection = false
+	menu.id_pressed.connect(_on_menu_id)
+	mark.add_child(menu)
 	mark.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 2)
 	look_mark()
 	mark.visible = false
@@ -276,7 +299,57 @@ func wanted() -> Array[Dictionary]:
 
 ## Settings › Data and logs › Capture: the profile's own choice, kept in its preferences.
 func toggle() -> void:
+	if not allowed:
+		if ask_consent.is_valid():
+			ask_consent.call()
+		return
 	set_enabled(not enabled)
+	keep_choice()
+
+func set_kind(kind: String, on: bool) -> void:
+	kinds[kind] = on
+	if not on:
+		windows.clear()
+	keep_choice()
+
+func set_allowed(on: bool) -> void:
+	if on == allowed:
+		return
+	allowed = on
+	follow_profile(ctx.session.profile() if ctx != null else {})
+	look_mark()
+
+## The menu under the icon (On, a line, the kinds); without consent the data collection program's page instead.
+func open_menu() -> void:
+	if not allowed:
+		toggle()
+		return
+	fill_menu()
+	mark.open_under(menu)
+
+func fill_menu() -> void:
+	menu.clear()
+	menu.add_check_item(ON_WORDS, MENU_ON)
+	menu.add_separator()
+	for index: int in KINDS.size():
+		menu.add_check_item(KIND_NAMES[KINDS[index]], MENU_KIND_BASE + index)
+	tick_menu()
+
+func tick_menu() -> void:
+	menu.set_item_checked(menu.get_item_index(MENU_ON), enabled)
+	for index: int in KINDS.size():
+		menu.set_item_checked(menu.get_item_index(MENU_KIND_BASE + index), kinds[KINDS[index]])
+
+func _on_menu_id(id: int) -> void:
+	if id == MENU_ON:
+		toggle()
+	elif id >= MENU_KIND_BASE and id < MENU_KIND_BASE + KINDS.size():
+		var kind: String = KINDS[id - MENU_KIND_BASE]
+		set_kind(kind, not kinds[kind])
+	tick_menu()
+
+## The mode and the kinds into the profile's preferences.
+func keep_choice() -> void:
 	if ctx == null:
 		return
 	var profile: Dictionary = ctx.session.profile()
@@ -284,6 +357,7 @@ func toggle() -> void:
 		return
 	var prefs: Dictionary = profile.get("prefs", {}) if profile.get("prefs") is Dictionary else {}
 	prefs["capture"] = enabled
+	prefs["capture_kinds"] = kinds.duplicate()
 	if save_profile.is_valid():
 		save_profile.call(profile, "prefs", prefs)
 	else:
@@ -313,23 +387,24 @@ func set_enabled(on: bool) -> void:
 
 ## The profile played says whether the mode is on: on, unless it said no.
 func follow_profile(profile: Dictionary) -> void:
-	var prefs: Variant = profile.get("prefs", {})
-	set_enabled(not prefs is Dictionary or bool((prefs as Dictionary).get("capture", true)))
+	var prefs: Dictionary = TypedRead.dict(profile, "prefs")
+	var chosen: Dictionary = TypedRead.dict(prefs, "capture_kinds")
+	for kind: String in KINDS:
+		kinds[kind] = TypedRead.flag(chosen, kind, true)
+	set_enabled(allowed and TypedRead.flag(prefs, "capture", true))
 
-## Whether the small "● capture" mark at the top of the window shows: while capture is on and the developer options are
-## (the user's screenshot, 2026-10-10: a red mark over the HUD in play; HUD v1 §9: capture and debug controls are
-## a developer's). The console's header says "capturing: all" for a developer too (ConsolePanel.side_status).
+## Whether the icon stands in the top strip: for every player since FEAT.865, so that what is captured is seen and
+## chosen there; green, not the red of 2026-10-10. The console's header says "capturing: all" for a developer.
 func mark_wanted() -> bool:
-	return ctx != null and ctx.ui.hud != null and ctx.ui.hud.menu.registry.developer
+	return ctx != null and ctx.ui.hud != null
 
-const ON_TIP: String = ("Developer capture: MUME's text is saved to a file on this computer for debugging; " +
-	"nothing is sent anywhere. Click to stop.")
-const OFF_TIP: String = ("Developer capture is off. Click to start: MUME's text is then saved to a file on this computer " +
-	"for debugging; nothing is sent anywhere.")
+const ON_TIP: String = "Capture is on: a log of your play is kept on this computer. It is not sent anywhere.\nClick for on, off and what to keep"
+const OFF_TIP: String = "Capture is off: no log of your play is kept.\nClick for on, off and what to keep"
+const CONSENT_TIP: String = "Capture is off, needs your consent.\nClick to read what is collected"
 
 func look_mark() -> void:
-	mark.tooltip_text = ON_TIP if enabled else OFF_TIP
-	mark.look(&"danger" if enabled else &"text_dim", enabled)
+	mark.tooltip_text = ON_TIP if enabled else (OFF_TIP if allowed else CONSENT_TIP)
+	mark.look(&"good" if enabled else &"text_dim", enabled)
 
 func say(text: String) -> void:
 	if ctx != null and ctx.ui.hud != null and ctx.ui.hud.console != null:
@@ -375,6 +450,8 @@ func on_command(command: String) -> void:
 		return
 	var typed: String = command.strip_edges()
 	note(">", typed)
+	if not kinds[WORDINGS]:
+		return
 	for item: Dictionary in command_triggers:
 		var sent: RegEx = item["sent"]
 		if sent.search(typed) != null:
@@ -392,6 +469,8 @@ func on_output(text: String, source: String, go_ahead: bool) -> void:
 		on_line(AnsiText.strip(pieces[index]).strip_edges(false, true).trim_suffix("\r"))
 
 func on_line(line: String) -> void:
+	if not kinds[WORDINGS]:
+		return
 	# The lines after a trigger, for every window open; then the triggers this line is itself.
 	for window: Dictionary in windows.duplicate():
 		(window["lines"] as Array).append(line)
@@ -411,6 +490,8 @@ func on_package(package: String, payload: Variant) -> void:
 	if not enabled:
 		return
 	note_package(package, payload)
+	if not kinds[WORDINGS]:
+		return
 	_last_payloads[package] = payload
 	# Into the windows open for an entry about this package: what MUME sent in the situation asked for.
 	for window: Dictionary in windows:
@@ -545,7 +626,7 @@ func note_line(kind: String, raw: String) -> void:
 		note("~", came.replace("\u001b", "\\e"))
 
 func on_vital_request(id: String, verb: String, marked: bool, automatic: bool) -> void:
-	if not enabled or _echo_off or _secret_prompt:
+	if not enabled or not kinds[COMMANDS] or _echo_off or _secret_prompt:
 		return
 	note("#", "vital-request " + JSON.stringify({"id": id, "verb": verb, "marked": marked, "auto": automatic}))
 
@@ -577,9 +658,12 @@ func all_file(part: int = -1) -> String:
 	var number: int = _all_part if part < 0 else part
 	return root.path_join("live").path_join("all-%s%s.log" % [_all_stamp, "" if number <= 1 else "-%d" % number])
 
+## The kind each of the all-log's marks belongs to; the capture's own notes ("#") have none.
+const MARK_KINDS: Dictionary[String, String] = {"<": TEXT, "~": TEXT, "?": TEXT, ">": COMMANDS, "gmcp": DATA}
+
 ## One line into the all-log's buffer; the run's file is named at its first.
 func note(kind: String, text: String) -> void:
-	if not enabled:
+	if not enabled or not kinds.get(MARK_KINDS.get(kind, ""), true):
 		return
 	var stamp: String = stamp_now()
 	if _all_stamp.is_empty():

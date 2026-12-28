@@ -7,6 +7,7 @@ const ROCK: String = "res://assets/props/meshy-models-1121/Boulder"
 const OWN: Color = Color(0.6, 0.62, 0.26)
 const NEAR: float = 0.002
 const OAK: String = "trees_1119_broad_oak"
+const MALLORN: String = "trees_1119_mallorn"
 const OAK_OWN: Color = Color8(109, 116, 51)
 const OAK_IN_MIRKWOOD: Color = Color8(54, 71, 46)
 const OAK_TOLERANCE: float = 5.0 / 255.0
@@ -37,7 +38,9 @@ func run() -> void:
 	check_lean()
 	check_side_lean()
 	check_leans_by_region()
+	check_side_conifers()
 	check_pieces_are_named_right()
+	check_scattered_mallorn()
 	print("Plant colour smoke: %s" % ["FAILED" if failed else "OK"])
 	end_test(1 if failed else 0)
 
@@ -154,6 +157,28 @@ func check_light() -> void:
 	check(same(tint, Color(light, light, light)), "a plant's light is laid into its tint in ordinary country")
 	check(is_equal_approx(PlantColours.light_of(pictured(ROCK)), 1.0), "a piece that is no plant is not dimmed")
 	check(Palette.foliage(near).get_shader_parameter("tint") == tint, "a far copy keeps the plant's light")
+
+func check_scattered_mallorn() -> void:
+	var tone := RoomTone.new()
+	tone.region = "lorien"
+	var source: Mesh = TerrainDressing.mesh_for(MALLORN)
+	for deep: bool in [false, true]:
+		var look: Array = DressingLook.of(tone, MALLORN, deep, Color.WHITE)
+		check(look[DressingLook.MATERIAL] == null, "no single material covers a mallorn's bark and leaves")
+		var shown: Mesh = look[DressingLook.SHOWN]
+		check_eq(shown.get_surface_count(), source.get_surface_count(), "a scattered mallorn keeps its surfaces")
+		for surface: int in range(source.get_surface_count()):
+			var own := source.surface_get_material(surface) as StandardMaterial3D
+			var worn := shown.surface_get_material(surface) as ShaderMaterial
+			check(worn != null and worn.get_shader_parameter("source_texture") == own.albedo_texture, "%s of a scattered mallorn wears its own picture" % own.resource_name)
+			if not Palette.is_leaves(source, surface):
+				continue
+			check(Palette.is_canopy(worn.shader), "a scattered mallorn's leaves open for the camera")
+			check(is_equal_approx(TypedRead.num_of(worn.get_shader_parameter("alpha_cut")), own.alpha_scissor_threshold), "a scattered mallorn's leaves keep their cut-out")
+	var ahead: Mesh = ModelMeshes.leveled(NatureMeshes.from_scene(KitLoad.scene(NatureMeshes.model_path(MALLORN)), NatureMeshes.making_entry(MALLORN)))
+	check(ahead.has_meta(Palette.CANOPY_CUTOUT), "a mallorn made ahead of its room is marked as leaves too")
+	var crown: Mesh = TreeLeaves.cut(source, true)
+	check(crown != null and Palette.is_leaves(crown, 0), "a crown cut from a mallorn is made of its leaves")
 
 func oak_in(region: String, patch: Dictionary) -> Color:
 	var tone := RoomTone.new()
@@ -299,6 +324,9 @@ func tint_of(layer: Dictionary) -> Color:
 func instance_colour(layer: Dictionary) -> Color:
 	for part: Vector2i in layer["parts"]:
 		var row: PackedFloat32Array = (layer["parts"][part] as Array)[0]
+		if TypedRead.flag(layer, "own") or row.size() < 16:
+			check(false, "expected instance colour after the side transform")
+			return Color.BLACK
 		return Color(row[12], row[13], row[14], row[15])
 	failed = true
 	return Color.BLACK
@@ -331,7 +359,7 @@ func check_side_lean() -> void:
 			modelled = name
 			break
 	check(not modelled.is_empty(), "a modelled tuft or thicket is drawn by the side")
-	draw.learn(PackedStringArray([SideDraw.FACT_TREE + tree, tree, modelled, "crown", "post"]))
+	draw.learn(PackedStringArray([SideDraw.FACT_TREE + tree, tree, modelled, "crown", "post", "cobble"]))
 	var facts: Dictionary = draw.shared_facts()
 	check(bool((facts[tree] as Dictionary)["plant"]) and bool((facts[modelled] as Dictionary)["plant"]) and bool((facts["crown"] as Dictionary)["plant"]), "a side tree, tuft and crown are learnt as plants")
 	check(bool((facts["post"] as Dictionary)["shape"]) and not bool((facts["post"] as Dictionary)["plant"]), "a side post is a drawn piece and no plant")
@@ -362,14 +390,44 @@ func check_side_lean() -> void:
 	var crown_mirkwood: Color = instance_colour(layer_in(side_posed(draw, "crown", "crown", false, 0), false))
 	var crown_home: Color = instance_colour(layer_in(side_posed(draw, "crown", "crown", false, 1), false))
 	check(leans_like(crown_mirkwood, crown_home, RegionTint.factor(patch, "mirkwood")), "a side crown on a Mirkwood edge carries the region's palette and tint: %s against %s" % [crown_mirkwood, crown_home])
-	var post_mirkwood: Color = instance_colour(layer_in(side_posed(draw, "post", "post", false, 0), false))
-	var post_home: Color = instance_colour(layer_in(side_posed(draw, "post", "post", false, 1), false))
-	check(post_home != Color.BLACK and post_mirkwood == post_home, "a side post on a Mirkwood edge takes none: %s against %s" % [post_mirkwood, post_home])
+	var timber := HouseScans.shared_for("timber")
+	for edge: int in [0, 1]:
+		var post := layer_in(side_posed(draw, "post", "post", false, edge), false)
+		var post_mesh := post.get("mesh") as Mesh
+		check(TypedRead.flag(post, "own") and post.get("material") == null, "the post uses its own material without a region override on edge %d" % edge)
+		check(post_mesh != null and post_mesh.get_surface_count() > 0 and post_mesh.surface_get_material(0) == timber, "the post keeps the house timber finish on edge %d" % edge)
+	var cobble_mirkwood := instance_colour(layer_in(side_posed(draw, "cobble", "cobble", false, 0), false))
+	var cobble_home := instance_colour(layer_in(side_posed(draw, "cobble", "cobble", false, 1), false))
+	check(cobble_mirkwood == cobble_home, "a side cobble takes no regional tint: %s against %s" % [cobble_mirkwood, cobble_home])
 	check(wood != Color.WHITE and RegionTint.sameness(patch, "mirkwood") != "" and RegionTint.sameness({}, "") == "", "a region of its own look is told from ordinary country")
 	var lorien_patch: Dictionary = LORIEN
 	check(RegionTint.sameness(lorien_patch, "lorien") != "", "Lorien, with no tint but a palette, is a look of its own")
-	check(same(post_home, Color8(100, 120, 60)), "a side post keeps its original colour")
+	check(same(cobble_home, Color8(100, 120, 60)), "a side cobble keeps its original instance colour")
 	draw.free()
+
+func check_side_conifers() -> void:
+	var map := MapCatalogue.new()
+	map.room_table.add({"room_id": "7", "server_id": "321", "map_position_enu": [0, 0, 0]})
+	var table := SidePieces.new()
+	table.edge_index = {"7:north|": 0, "7:south|8:north": 1, "7:west|": 2, "321:north|": 3, "7:east|": 4}
+	var stands: Array[Dictionary] = [
+		{"server": "321", "side": "north", "model": "pine"},
+		{"server": "321", "side": "south", "model": "fir"},
+		{"server": "321", "side": "east", "model": "fir"},
+		{"server": "321", "side": "west", "model": "missing"},
+		{"server": "7", "side": "north", "model": "pine"},
+	]
+	var looks: Dictionary[String, Array] = {"0": ["oak", "elm"], "2": ["pine", "fir"]}
+	var selected := SideDraw.conifers_of(map.room_table, table, looks, stands)
+	check(selected.size() == 2 and selected.get(0) == "pine" and selected.get(4) == "fir", "only known single-room sides with available models get their conifers")
+	check(SideDraw.conifers_of(map.room_table, table, {}, stands).is_empty(), "disabled tree swaps leave sides unchanged")
+	for slot: int in SideDraw.TREES.size():
+		var kind := SideDraw.TREES[slot]
+		for pick: int in [-1, 0, 1]:
+			var normal := NatureKit.trial_swap(looks, kind, pick)
+			check(SideFill.tree_for(looks, selected, 1, slot, pick) == normal, "the shared side keeps its deterministic species")
+			var expected := "pine" if kind.begins_with("tree_pine") else normal
+			check(SideFill.tree_for(looks, selected, 0, slot, pick) == expected, "only conifer slots change on a named side")
 
 func check_leans_by_region() -> void:
 	var map := MapCatalogue.new()

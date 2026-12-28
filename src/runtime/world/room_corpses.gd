@@ -35,6 +35,8 @@ var here: Array[Corpse] = []
 var room: String = ""
 var _left: Dictionary[String, Array] = {}
 var _awake: Array[Corpse] = []
+var _resting: Array[Corpse] = []
+var _seen: Array = []
 var _kept_off: Array[Vector3] = []
 var _entered: bool = false
 
@@ -225,8 +227,7 @@ func leave_unlisted() -> void:
 
 func _drop_body(corpse: Corpse) -> void:
 	var view: EntityView = corpse.body()
-	if view != null:
-		wake(corpse)
+	wake(corpse)
 	corpse.view = null
 	_awake.erase(corpse)
 	if view != null and occ.id_of(view) < 0:
@@ -259,6 +260,7 @@ func redress(wanted: Callable) -> void:
 		body_came(view)
 
 func tick() -> void:
+	hold_resting()
 	for at: int in range(_awake.size() - 1, -1, -1):
 		var corpse: Corpse = _awake[at]
 		var view: EntityView = corpse.body()
@@ -277,6 +279,21 @@ func tick() -> void:
 			_awake.remove_at(at)
 			_rest(corpse)
 
+func hold_resting() -> void:
+	if _resting.is_empty() or not occ.is_inside_tree():
+		return
+	var camera: Camera3D = occ.get_viewport().get_camera_3d()
+	var seen: Array = [LabelKinds.live.held_at] + LabelKinds.view_of(camera)
+	if seen == _seen:
+		return
+	_seen = seen
+	for corpse: Corpse in _resting:
+		if corpse.body() == null:
+			continue
+		var held: float = ReadableSize.factor(camera, corpse.view.global_position)
+		if not is_equal_approx(corpse.view.sizing.held, held):
+			corpse.view.sizing.to(held)
+
 func _measure(corpse: Corpse) -> void:
 	if corpse.body() != null:
 		corpse.box = corpse.view.fader.lying_box()
@@ -286,9 +303,12 @@ func _rest(corpse: Corpse) -> void:
 		_measure(corpse)
 	corpse.view.plate.process_mode = Node.PROCESS_MODE_PAUSABLE
 	corpse.view.process_mode = Node.PROCESS_MODE_DISABLED
+	_resting.append(corpse)
+	_seen.clear()
 	changed.emit(corpse)
 
 func wake(corpse: Corpse) -> void:
+	_resting.erase(corpse)
 	if corpse.body() != null:
 		corpse.view.process_mode = Node.PROCESS_MODE_INHERIT
 		corpse.view.plate.process_mode = Node.PROCESS_MODE_INHERIT

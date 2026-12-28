@@ -6,7 +6,7 @@ import numpy as np
 
 from bake.inputs import hand_layers
 from bake.sockets import socket_bed, waterway
-from tools.blender import glb_share_picture
+from tools.house_lab import small_ground
 from tools.house_lab import tharbad_small as small
 
 
@@ -82,11 +82,9 @@ class TharbadSmall(unittest.TestCase):
         designs = json.loads((small.KIT / "ring_houses.json").read_text())
         expected = {key: plot["design"] for key, plot in plots.items() if plot["frame"] == small.FRAME}
         for lod, path in enumerate(small.targets(small.OUT)):
-            document, binary = glb_share_picture.read(path.read_bytes())
+            document, _, _, colours, _ = small_ground.read_glb(path.read_bytes())
+            colours = colours[:, :3]
             self.assertEqual(document["asset"]["extras"]["street_plots"], expected)
-            view = document["bufferViews"][2]
-            colours = np.frombuffer(binary, "<f4", count=document["accessors"][2]["count"] * 4,
-                                    offset=view["byteOffset"]).reshape(-1, 4)[:, :3]
             for design in expected.values():
                 parts = ("gable", "roof_plane", "shutter") if lod < 2 else ("gable", "roof_plane")
                 for part in parts:
@@ -98,23 +96,18 @@ class TharbadSmall(unittest.TestCase):
         gems = hand_layers.gems()
         expected = {row["id"] for row in gems if row.get("piece") in ("tharbad_river_wide_front", "tharbad_river_narrow_front")}
         for lod, path in enumerate(small.targets(small.OUT)):
-            document, binary = glb_share_picture.read(path.read_bytes())
+            document, _, _, colours, _ = small_ground.read_glb(path.read_bytes())
+            colours = colours[:, :3]
             self.assertEqual(set(document["asset"]["extras"]["river_buildings"]), expected if lod < 2 else set())
             if lod < 2:
-                view = document["bufferViews"][2]
-                colours = np.frombuffer(binary, "<f4", count=document["accessors"][2]["count"] * 4,
-                                        offset=view["byteOffset"]).reshape(-1, 4)[:, :3]
                 for appearance in (small.river.ROOF, small.river.TIMBER, small.river.RUST, small.river.IRON):
                     self.assertTrue(np.any(np.all(np.isclose(colours, small.srgb_hex(appearance)), axis=1)),
                                     (path.name, appearance))
 
     def test_gate_fixtures_are_recessed_and_land_leaves_are_open(self):
         for lod, path in enumerate(small.targets(small.OUT)):
-            document, binary = glb_share_picture.read(path.read_bytes())
-            pos = np.frombuffer(binary, "<f4", count=document["accessors"][0]["count"] * 3).reshape(-1, 3)
-            view = document["bufferViews"][2]
-            colours = np.frombuffer(binary, "<f4", count=document["accessors"][2]["count"] * 4,
-                                    offset=view["byteOffset"]).reshape(-1, 4)[:, :3]
+            _, pos, _, colours, _ = small_ground.read_glb(path.read_bytes())
+            colours = colours[:, :3]
             for entry in self.gem["exits"]:
                 x = -entry["at"]
                 y = small.GATE_NORTH if entry["side"] == "N" else small.GATE_SOUTH
@@ -148,14 +141,11 @@ class TharbadSmall(unittest.TestCase):
                 np.testing.assert_allclose(centres, centre + np.linspace(-wall["half"] + .22, wall["half"] - .22, count), atol=.0001)
                 self.assertTrue(np.all(np.abs(across[section] - plane) < .06), path.name)
 
-    def test_single_surface_lods_keep_both_land_entrances_open(self):
+    def test_lods_keep_both_land_entrances_open(self):
         old = float("inf")
         for lod, path in enumerate(small.targets(small.OUT)):
-            document, binary = glb_share_picture.read(path.read_bytes())
-            self.assertEqual(len(document["meshes"][0]["primitives"]), 1)
-            pos = np.frombuffer(binary, "<f4", count=document["accessors"][0]["count"] * 3).reshape(-1, 3)
-            view = document["bufferViews"][3]
-            indices = np.frombuffer(binary, "<u4", count=document["accessors"][3]["count"], offset=view["byteOffset"]).reshape(-1, 3)
+            document, pos, _, _, indices = small_ground.read_glb(path.read_bytes())
+            self.assertEqual([m["name"] for m in document["materials"]], ["TharbadStone", small_ground.MATERIAL])
             self.assertLess(len(indices), old)
             self.assertLessEqual(len(indices), small.LOD_LIMITS[lod])
             old = len(indices)

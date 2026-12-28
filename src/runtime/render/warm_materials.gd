@@ -65,8 +65,11 @@ static func replay_layout(kind: Dictionary) -> int:
 		return 1
 	return 0
 
+static func shares_layouts(renderer: String, driver: String) -> bool:
+	return driver == "vulkan" and renderer in ["mobile", "forward_plus"]
+
 static func replay(kinds: Array[Dictionary], renderer: String, driver: String) -> Array[Dictionary]:
-	if driver != "vulkan" or renderer not in ["mobile", "forward_plus"]:
+	if not shares_layouts(renderer, driver):
 		return kinds
 	var seen: Dictionary[String, bool] = {}
 	var selected: Array[Dictionary] = []

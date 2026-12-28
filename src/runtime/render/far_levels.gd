@@ -59,7 +59,7 @@ static func with_levels(mesh: Mesh) -> Mesh:
 	var drawn := PackedInt32Array()
 	for lods: Dictionary in levels:
 		drawn.append(lods.size())
-	result.shadow_mesh = GpuReadback.shadow_for(source, drawn)
+	ShadowMeshes.carry(source, result, GpuReadback.shadow_for(source, drawn))
 	for key: StringName in source.get_meta_list():
 		if key in [GpuReadback.KEPT, GpuReadback.WHOLE, GpuReadback.SURFACES]:
 			continue

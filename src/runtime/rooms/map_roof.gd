@@ -69,7 +69,7 @@ const LID_KITS: Dictionary = {
 		"own_colour": true, "saturation": 0.7,
 		"span": {"piece": "rv1129_pavilion_roof_span", "lean": 0.165, "alternate": true},
 		"end": {"piece": "rv1129_pavilion_roof_span", "lean": 0.165, "alternate": true},
-		"single": {"piece": "rv1129_pavilion_roof_square", "ridge_share": 0.73},
+		"single": {"piece": "rv1129_pavilion_roof_square", "ridge_share": 0.73, "eave_y": 0.093},
 	},
 }
 const KIT_SHADE: float = 0.2
@@ -707,6 +707,9 @@ func seat_on_plan(building: RoomBuild) -> void:
 		var relief := building.layout.ground.relief(room)
 		var heights := PackedFloat32Array()
 		for side: int in facts.size():
+			if TypedRead.flag(facts[side], "railing"):
+				heights.append(0.0)
+				continue
 			var top := RoomBuild.raised_top(facts[side], RectIndex.side_normal(side), relief)
 			var post: float = maxf(TypedRead.num(facts[side], "top") - building.own_top_by_bake(room, side), 0.0) if not facts[side].has("storey_top") else 0.0
 			heights.append((top - post) / own_tall if RoomFaces.full_wall(facts[side], true) else 0.0)
@@ -924,12 +927,13 @@ static func slate_tone(look_name: String) -> Color:
 
 static func kit_frame(entry: Dictionary, mesh: Mesh) -> Dictionary:
 	var piece: String = str(entry["piece"])
-	var frame: Dictionary = {"fix": Transform3D.IDENTITY,
-		"size": Vector3(NatureKit.width_of(piece), NatureKit.height_of(piece), NatureKit.depth_of(piece))}
+	var shape := Basis.IDENTITY
+	var size := Vector3(NatureKit.width_of(piece), NatureKit.height_of(piece), NatureKit.depth_of(piece))
+	var foot := Vector3.ZERO
 	var lean: float = float(entry.get("lean", 0.0))
 	if str(entry.get("ridge", "x")) != "x" or lean != 0.0:
 		var turn := Basis(Vector3.UP, PI / 2.0) if str(entry.get("ridge", "x")) == "z" else Basis.IDENTITY
-		var shape := Basis(Vector3(1.0, -lean, 0.0), Vector3.UP, Vector3.BACK) * turn
+		shape = Basis(Vector3(1.0, -lean, 0.0), Vector3.UP, Vector3.BACK) * turn
 		var low := Vector3(INF, INF, INF)
 		var high := -low
 		for surface: int in range(mesh.get_surface_count()):
@@ -937,8 +941,10 @@ static func kit_frame(entry: Dictionary, mesh: Mesh) -> Dictionary:
 				var at: Vector3 = shape * vertex
 				low = low.min(at)
 				high = high.max(at)
-		frame = {"fix": Transform3D(shape, -Vector3((low.x + high.x) * 0.5, low.y, (low.z + high.z) * 0.5)), "size": high - low}
-	return frame
+		size = high - low
+		foot = Vector3((low.x + high.x) * 0.5, low.y, (low.z + high.z) * 0.5)
+	var bearing_plane := foot + Vector3.UP * TypedRead.num(entry, "eave_y")
+	return {"fix": Transform3D(shape, -bearing_plane), "size": size}
 
 func choose_covering(cluster: Dictionary, catalogue: MapCatalogue, overlay: MapOverlay = null) -> void:
 	var rng := RandomNumberGenerator.new()

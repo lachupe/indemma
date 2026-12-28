@@ -175,11 +175,20 @@ func check_held(base: String) -> void:
 	check(share.outbox().size() == 1 and FileAccess.file_exists(outbox.path_join(id + FindsShare.PICTURE_SUFFIX)),
 		"Attach: the held request goes with the picture of the screen as it was when typed")
 	share.set_joined(false)
+	check(share.outbox().is_empty() and share.pictures().is_empty(), "opting out deletes the request and its picture")
+	share.set_joined(true)
+	share.queue_request(request("8".repeat(32)))
+	share.set_joined(false)
+	share.answer_picture(RequestPictureDialog.YES)
+	share.set_joined(true)
+	check(share.outbox().is_empty() and share.asking.is_empty(), "a request waiting for its picture answer goes with the program")
+	share.set_joined(false)
+	grabs[0] = 1
 	share.set_picture_mode(FindsShare.PICTURE_NEVER)
 	var never: String = "7".repeat(32)
 	share.queue_request(request(never))
 	share.set_joined(true)
-	check(grabs[0] == 1 and share.asking.is_empty() and share.outbox().size() == 2
+	check(grabs[0] == 1 and share.asking.is_empty() and share.outbox().size() == 1
 		and not FileAccess.file_exists(outbox.path_join(never + FindsShare.PICTURE_SUFFIX)),
 		"never: a held request goes on Join with no grab and no question")
 	share.free()

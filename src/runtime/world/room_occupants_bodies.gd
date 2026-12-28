@@ -190,7 +190,9 @@ static func own_appearance(occ: RoomOccupants, mob: Dictionary) -> Dictionary:
 					looks.erase("side")
 				return looks
 		if RoomChars.is_player(mob):
-			return occ.catalogue.resolve_player(str(mob.get("name", "")), occ.races.race_of(mob))
+			var player: String = str(mob.get("name", ""))
+			var race: String = occ.races.race_of(mob)
+			return CreatureCatalogue.with_model(occ.catalogue.resolve_player(player, race), occ.looks.body_of(player, race))
 		return occ.catalogue.resolve(identity, race_of(occ, mob))
 	var archetype: String = str(choice.get("archetype", ""))
 	var appearance: Dictionary = occ.catalogue.appearance_of(archetype, identity) if not archetype.is_empty() \
@@ -214,6 +216,10 @@ static func refresh_appearance(occ: RoomOccupants, key: String) -> void:
 static func refresh_player(occ: RoomOccupants, key: String) -> void:
 	redraw_all(occ, func(mob: Dictionary) -> bool:
 		return RoomChars.is_player(mob) and PlayerRaces.key_of(str(mob.get("name", ""))) == key)
+
+static func refresh_looks(occ: RoomOccupants, names: Dictionary) -> void:
+	redraw_all(occ, func(mob: Dictionary) -> bool:
+		return RoomChars.is_player(mob) and names.has(PlayerLooks.scrambled(str(mob.get("name", "")))))
 
 static func refresh_spiders(occ: RoomOccupants) -> void:
 	redraw_all(occ, func(mob: Dictionary) -> bool: return SpiderComfort.is_spider(occ.database, mob))

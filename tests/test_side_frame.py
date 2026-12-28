@@ -5,6 +5,7 @@ import unittest
 
 from bake.side_pieces import side_frame as fr
 from bake.side_pieces import side_pieces as sp
+from bake.side_pieces import side_small
 
 
 class Geo:
@@ -263,6 +264,27 @@ class NothingUnheld(unittest.TestCase):
                 self.assertEqual(p.mesh, "lintel", (case, p.mesh, p.role))
                 under = [q for q in posts if abs(q.u - p.u) <= p.ar and abs(q.v - p.v) <= p.r + q.r and q.lift <= p.lift and q.lift + q.h >= p.lift - 0.01]
                 self.assertEqual(len(under), 2, (case, "a lintel over no posts"))
+
+    def test_buried_posts_meet_the_seated_lintel_even_after_miniature_rounding(self):
+        for slope, scale in ((0.0, 1.0), (0.1, 1.0), (0.0, 0.5)):
+            with self.subTest(slope=slope, scale=scale):
+                ground = types.SimpleNamespace(cuts=None, closed=None, at=lambda x, y, rise=slope: (x - 5.0) * rise)
+                held = fr.stand_frame(sp, ground, laid("front", "doorway", "closed"))
+                side_small.shrink(Geo(), held, scale, 0.0)
+                beam, = [p for p in held if p.role == "lintel"]
+                posts = [p for p in held if p.mesh == "post"]
+                self.assertEqual(len(posts), 2)
+                self.assertAlmostEqual(beam.z, (fr.LINTEL_LIFT + 1.5 * slope) * scale)
+                for post in posts:
+                    self.assertLess(post.z, 0.0)
+                    top = round(post.z * 100) + round(post.h * 100)
+                    self.assertGreater(top, round(beam.z * 100))
+                    self.assertLess(top, round((beam.z + beam.h) * 100))
+
+    def test_a_field_gate_keeps_its_unextended_posts(self):
+        ground = types.SimpleNamespace(cuts=None, closed=None, at=lambda x, y: x * 0.0)
+        posts = fr.stand_frame(sp, ground, laid("hedge", "gate", "closed"))
+        self.assertEqual([p.h for p in posts], [fr.FIELD_GATE_H, fr.FIELD_GATE_H])
 
     def test_no_recess_mesh_can_be_written_or_drawn(self):
         import os

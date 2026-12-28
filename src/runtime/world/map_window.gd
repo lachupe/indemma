@@ -12,6 +12,7 @@ var buildings := BuildingIndex.new()
 var stand_in_renew: StandInRenew = StandInRenew.new(self)
 var ladder: RoomLadder = RoomLadder.new(self)
 var desired: Array[String] = []
+var grade_doors: Array[String] = []
 var pending: Array[String] = []
 var far_rooms: Dictionary[String, bool] = {}
 var far_houses: Dictionary[String, bool] = {}
@@ -38,9 +39,14 @@ var masses: Dictionary[Vector3i, Node3D] = {}
 var cache := FrameCache.new()
 var drawn_storey: int = 0
 var lowest_storey: int = 0
+var hillside_top: int = Vector3i.MIN.z
+
+func house_top() -> int:
+	return maxi(horizon.level, hillside_top)
+
 func storeys_drawn() -> Array[int]:
 	var out: Array[int] = []
-	out.assign(range(mini(lowest_storey, horizon.level), horizon.level + 1))
+	out.assign(range(mini(lowest_storey, horizon.level), house_top() + 1))
 	return out
 var surround_level: int = 0
 var body_pin: String = ""
@@ -146,6 +152,7 @@ var place_particles: WindowHook = preload("res://src/runtime/world/place_particl
 var place_envelope := PlaceEnvelope.new()
 
 var chimney_shaft: WindowHook = preload("res://src/runtime/world/chimney_shaft.gd").new()
+var shaft_bottom: WindowHook = preload("res://src/runtime/world/shaft_bottom.gd").new()
 
 var sides := SideDraw.new()
 var house_fronts := HouseFronts.new()
@@ -162,7 +169,7 @@ func _init() -> void:
 	horizon.name = "DistantMap"
 	add_child(horizon)
 	add_child(surround)
-	for hook: WindowHook in [exit_lines, maze_mist, waterfalls, place_cover, place_particles, place_envelope, map_filler, chimney_shaft]:
+	for hook: WindowHook in [exit_lines, maze_mist, waterfalls, place_cover, place_particles, place_envelope, map_filler, chimney_shaft, shaft_bottom]:
 		hook.attach(self)
 	cache.released.connect(surround.forget)
 	cache.released.connect(reach_preload.on_cache_released)
@@ -182,6 +189,7 @@ func _init() -> void:
 	edges.name = "Edges"; add_child(edges)
 	for layer: String in ["cover", "grass"]: var cover: WindowHook = preload("res://src/runtime/world/cover_clutter.gd").new(); cover.set("layer", layer); cover.attach(self); add_child(cover)
 	add_child(chimney_shaft)
+	add_child(shaft_bottom)
 	_marks = FrameMarks.pair(budget)
 	for mark: FrameMarks in _marks:
 		add_child(mark)
@@ -230,6 +238,7 @@ func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -
 	resting_pool.flush_resting()
 	reach_preload.restart()
 	if follow_memory:
+		_previous_pool = 0
 		MemoryBudget.apply(cache, MemoryBudget.read())
 		_budget_wait = MemoryBudget.REFRESH_SECONDS
 	refresh(first)
@@ -314,11 +323,18 @@ func refresh(id: String) -> void:
 	if id != current:
 		reach_preload.note_step(current, id, now_msec)
 	current = id
+	hillside_top = hillside_above(id)
 	if warmer.enabled:
 		KitLoad.history().visit(catalogue.field(current, "area", ""))
 	var around: String = id
 	desired = window_rooms(around, reach_for(id) * Grid.SIZE)
 	desired = desired.filter(func(room: String) -> bool: return catalogue.drawn(room) and StoreyRead.drawn_with(layout, room, id))
+	grade_doors.clear()
+	if layout.frame_of(id) != MapLayout.WORLD and layout.ground_record(id).has("hb"):
+		var levels := levels_drawn(id)
+		for room: String in desired:
+			if layout.storey_of(room) not in levels:
+				grade_doors.append(room)
 	_radius_seen = radius
 	pending.clear()
 	var wanted: Dictionary[String, bool] = {}
@@ -501,7 +517,10 @@ func follow_fill(until: int) -> void:
 	if tiles.ready():
 		return
 	FrameBudget.begin(FILL_ROOMS)
-	tiles.start(catalogue, overlay, current, buildings)
+	if tiles.stage == RoomFill.IDLE:
+		var available: int = TypedRead.int_of(MemoryBudget.available_bytes(), "bytes", -1)
+		var shared: bool = MemoryBudget.shares_memory(RenderingServer.get_video_adapter_type())
+		tiles.start(catalogue, overlay, current, buildings, available >> 20, shared)
 	tiles.rooms_waiting = not drawn_whole()
 	tiles.step(until)
 	FrameBudget.end(FILL_ROOMS)
@@ -1120,6 +1139,7 @@ func take_down() -> void:
 	local_spaces.spaces_waiting.clear()
 
 var follow_memory: bool = true
+var _previous_pool: int = 0
 var _budget_wait: float = 0.0
 var _budget_told: int = -1
 var _free_fast: bool = false
@@ -1139,7 +1159,8 @@ func follow_budget() -> void:
 func follow_budget_now() -> void:
 	_budget_wait = MemoryBudget.REFRESH_SECONDS
 	var held_now: int = cache.rooms_held + cache.reserved_rooms
-	var facts: Dictionary = MemoryBudget.read(held_now)
+	var facts: Dictionary = MemoryBudget.read(held_now, {}, _previous_pool)
+	_previous_pool = TypedRead.int_of(facts, "pool")
 	var done: Dictionary = MemoryBudget.apply(cache, facts)
 	_free_fast = bool(done["low"])
 	reach_preload.note_memory(facts, done)
@@ -1452,7 +1473,15 @@ func window_rooms(around: String, reach: float) -> Array[String]:
 	var layout: MapLayout = catalogue.layout
 	var result: Array[String] = [around]
 	var most: int = maxi(limit, WHOLE_STOREY_MOST) if reach > EYES_REACH * Grid.SIZE and storey_reach(around) > 0 else limit
-	for level: int in levels_drawn(around):
+	var levels := levels_drawn(around)
+	if layout.frame_of(around) != MapLayout.WORLD and layout.ground_record(around).has("hb"):
+		for side: int in 4:
+			for to: String in catalogue.known_outgoing(around, Grid.SIDES[side]):
+				if result.size() >= most:
+					return result
+				if to in layout.beside(around, side) and layout.storey_of(to) not in levels and to not in result and not layout.deathtrap(to):
+					result.append(to)
+	for level: int in levels:
 		for candidate: String in RectIndex.near_point(layout, layout.centre_of(around), reach / Grid.SIZE, layout.frame_of(around), level):
 			if result.size() >= most:
 				break
@@ -1460,15 +1489,32 @@ func window_rooms(around: String, reach: float) -> Array[String]:
 				result.append(candidate)
 	return result
 
+func hillside_above(id: String) -> int:
+	if regime != ViewRegime.EYES:
+		return Vector3i.MIN.z
+	var layout := catalogue.layout
+	var frame := layout.frame_of(id)
+	if frame == MapLayout.WORLD:
+		return Vector3i.MIN.z
+	var hill := TypedRead.dict(TypedRead.dict(layout.space(frame), "entry"), "hillside")
+	if hill.has("storey") and layout.storey_of(id) >= TypedRead.int_of(hill, "storey"):
+		return StoreyRead.highest_storey(layout, frame)
+	return Vector3i.MIN.z
+
 func levels_drawn(around: String) -> Array[int]:
 	var layout: MapLayout = catalogue.layout
 	var storey: int = layout.storey_of(around)
 	var levels: Array[int] = []
-	levels.assign(range(shown_storey(around), floor_storey(around) - 1, -1))
+	var shown := shown_storey(around)
+	levels.assign(range(shown, floor_storey(around) - 1, -1))
 	if regime == ViewRegime.EYES and StoreyRead.below_shown(layout, layout.frame_of(around)):
 		var above: Array[int] = []
 		above.assign(range(storey + 1, StoreyRead.highest_storey(layout, layout.frame_of(around)) + 1))
 		levels = levels.slice(0, 1) + above + levels.slice(1)
+	elif regime == ViewRegime.EYES:
+		var top := hillside_top if around == current else hillside_above(around)
+		for level: int in range(shown + 1, top + 1):
+			levels.append(level)
 	return levels
 
 func over_head(id: String) -> bool:
@@ -1526,6 +1572,10 @@ func surround_storey(id: String) -> int:
 	var own := catalogue.layout.storey_of(id)
 	if base == own:
 		return shown_storey(id)
+	var entry := TypedRead.dict(catalogue.layout.space(frame), "entry")
+	var surface := TypedRead.int_of(TypedRead.dict(entry, "hillside"), "storey", base)
+	if base < surface and surface <= own:
+		return surface
 	while base < own and not StoreyRead.bank_rooms(catalogue.layout, frame, base).is_empty():
 		base += 1
 	return base
@@ -1833,7 +1883,30 @@ func renew_house_ground() -> void:
 const ALL: StringName = &"*"
 const ALL_FRAMES: Array[StringName] = [ALL]
 
+func sync_hillside_stairs() -> void:
+	if active_frame == MapLayout.WORLD or catalogue == null:
+		return
+	var layout := catalogue.layout
+	if not TypedRead.dict(layout.space(active_frame), "entry").has("hillside"):
+		return
+	for id: String in views:
+		var upper: MapRoomView = views[id]
+		if not upper.stair_frames.has("down"):
+			continue
+		var down := TypedRead.dict(upper.anchors, "exit:down")
+		if not down.has("column") or TypedRead.text(down, "way") != "stairs" or not WayShape.drawn_room_end(down):
+			continue
+		var descent := upper.stair_frames["down"].get_node_or_null("Way") as Node3D
+		if descent == null:
+			continue
+		var lower: MapRoomView = views.get(TypedRead.text(down, "column"))
+		var paired := lower != null and lower.stair_frames.has("up") and TypedRead.text(TypedRead.dict(lower.anchors, "exit:up"), "way") == "stairs" \
+			and lower.stair_frames["up"].has_node("Way") \
+			and (lower.stair_frames["up"].get_parent() as Node3D).visible
+		descent.visible = not (paired and hillside_top != Vector3i.MIN.z and layout.storey_of(upper.id) > horizon.level)
+
 func update_boundaries() -> void:
+	sync_hillside_stairs()
 	roofing.roofs_dirty.clear()
 	roofing.sync_roofs()
 	distant_made()
@@ -1880,6 +1953,7 @@ func resume_boundaries(changed: Array[String], fresh: bool = false) -> void:
 	update_boundaries_near(changed, true)
 
 func update_boundaries_near(changed: Array[String], deferred: bool = false) -> void:
+	sync_hillside_stairs()
 	var touched: Dictionary[String, bool] = {}
 	var layout: MapLayout = catalogue.layout
 	for id: String in changed:
