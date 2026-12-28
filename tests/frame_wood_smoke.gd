@@ -5,14 +5,18 @@ extends "res://tests/test_support.gd"
 const FrameFillerScript = preload("res://src/runtime/world/frame_filler.gd")
 const BUILD_MS_MOST: float = 1500.0
 const PLANTED_LEAST: float = 0.5
+const HAND_LAYER: String = "res://data/overlays/layout_hand.json"
+const OWN_WOOD: Dictionary = {"clear": 1, "band": 4, "evidence": "the smoke's own wood"}
 
 var failed: bool = false
 var catalogue: MapCatalogue
 var overlay: MapOverlay
 var layout: MapLayout
+var own_before: Dictionary = {}
 
 func run() -> void:
 	check_schema()
+	var shipped: Array[StringName] = check_shipped()
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
 		return
@@ -23,6 +27,8 @@ func run() -> void:
 	catalogue = loaded.catalogue
 	overlay = loaded.overlay
 	layout = loaded.layout
+	var own: StringName = state_own_wood(shipped)
+	check(not own.is_empty(), "A space takes the smoke's own wood")
 	var stated: Array[StringName] = []
 	var bare: StringName = &""
 	for space: StringName in SpaceRead.space_ids(layout):
@@ -30,12 +36,13 @@ func run() -> void:
 			stated.append(space)
 		elif bare.is_empty() and layout.drawn_frame(space) == space and not SpaceRead.members_of(layout, space).is_empty():
 			bare = space
-	check(not stated.is_empty(), "A space states a wood round it")
 	for space: StringName in stated:
 		check_ring(space)
 		await check_drawn(space)
 	check(FrameBand.for_frame(catalogue, overlay, bare).seeds.is_empty(), "%s states none and gets none" % bare)
 	check(FrameBand.for_frame(catalogue, overlay, MapLayout.WORLD).seeds.is_empty(), "The world's own forest is MapFiller's")
+	if not own.is_empty():
+		overlay.set_space_entry(str(own), own_before)
 	print("Frame wood smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -43,6 +50,41 @@ func check_schema() -> void:
 	check(OverlaySchema.valid_space_value("wood_round", {"clear": 1, "band": 4, "evidence": "quoted"}), "a stated wood is taken")
 	for wrong: Dictionary in [{"clear": 2, "band": 4, "evidence": "quoted"}, {"clear": 1, "band": 0, "evidence": "quoted"}, {"clear": 1, "band": 4}, {"clear": 0.5, "band": 2, "evidence": "quoted"}]:
 		check(not OverlaySchema.valid_space_value("wood_round", wrong), "refused: %s" % [wrong])
+
+func check_shipped() -> Array[StringName]:
+	var hand: Dictionary = TypedRead.dict_of(JSON.parse_string(FileAccess.get_file_as_string(HAND_LAYER)))
+	var spaces: Dictionary = TypedRead.dict(hand, "spaces")
+	var found: Array[StringName] = []
+	for id: String in spaces:
+		var entry: Dictionary = TypedRead.dict(spaces, id)
+		if entry.has(FrameBand.FIELD):
+			check(OverlaySchema.valid_wood_round(TypedRead.dict(entry, FrameBand.FIELD)), "%s: the shipped wood is one the schema takes" % id)
+			found.append(StringName(id))
+	check(not found.is_empty(), "The shipped hand layer states a wood round a space")
+	return found
+
+func state_own_wood(first: Array[StringName]) -> StringName:
+	var candidates: Array[StringName] = first.duplicate()
+	candidates.append_array(SpaceRead.space_ids(layout))
+	for space: StringName in candidates:
+		if layout.drawn_frame(space) != space or ground_room(space).is_empty():
+			continue
+		own_before = overlay.space_entry(str(space))
+		var entry: Dictionary = own_before.duplicate()
+		entry[FrameBand.FIELD] = OWN_WOOD.duplicate()
+		overlay.set_space_entry(str(space), entry)
+		var band: FrameBand = FrameBand.for_frame(catalogue, overlay, space)
+		band.light_all()
+		if not band.cells.is_empty():
+			return space
+		overlay.set_space_entry(str(space), own_before)
+	return &""
+
+func ground_room(space: StringName) -> String:
+	for id: String in SpaceRead.members_of(layout, space):
+		if layout.cell_of(id).z == 0:
+			return id
+	return ""
 
 func check_ring(space: StringName) -> void:
 	var said: Dictionary = FrameBand.stated(overlay, space)
@@ -62,11 +104,7 @@ func check_ring(space: StringName) -> void:
 	check(near.is_empty(), "%s: the cleared strip and the way in stay open: %s" % [space, near.slice(0, 5)])
 
 func check_drawn(space: StringName) -> void:
-	var here: String = ""
-	for id: String in SpaceRead.members_of(layout, space):
-		if layout.cell_of(id).z == 0:
-			here = id
-			break
+	var here: String = ground_room(space)
 	var window := MapWindow.new()
 	root.add_child(window)
 	window.configure(catalogue, overlay, here)

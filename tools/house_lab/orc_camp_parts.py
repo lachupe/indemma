@@ -18,6 +18,7 @@ CRIB = 1.2
 POST_IN = 2.24
 BAY_HIGH = 4.15
 BAY_DEEP = 0.6
+DOORWAY_HIGH = 4.4
 GATE_HALF, GATE_TOP, GATE_DEEP = 1.4, 3.42, 0.42
 LID = 18.6
 LID_RISE = 3.9
@@ -295,7 +296,7 @@ def watch_bay(made, half):
         x = edge + radius - 0.03
         op.log(made, (x, 0.0, -0.28), (x + rng.uniform(-0.04, 0.04), 1.4 + rng.uniform(-0.3, 0.35), -0.28), radius, op.timber(rng), rng.uniform(0.3, 0.6), 7, 1.0)
         edge = x + radius
-    for z in (-0.12, -0.46):
+    for z in (-0.07, -0.46):
         op.log(made, (-half, 0.85, z), (half, 0.9, z), 0.07, op.timber(rng), 0.05, 7, 0.0, blunt=True)
     for x in (-half, half):
         op.log(made, (x, 0.0, -0.28), (x, BAY_HIGH, -0.28), 0.15, op.timber(rng), 0.05, 8, 0.0, blunt=True)
@@ -347,16 +348,17 @@ def doorway(name, stone=False):
                 a, b = (GATE_HALF, 2.2) if way > 0 else (-2.2, -GATE_HALF)
                 made.box((a, y + 0.01, -deep), (b, y + high - 0.01 + 0.06 * (y + high > GATE_TOP - 0.01), deep), shade(BRICK, rng.uniform(0.85, 1.05)), BASE, rng.uniform(0, 8), 0.03)
                 y, k = y + high, k + 1
+            made.box((min(1.72 * way, 2.2 * way), 4.12, -deep), (max(1.72 * way, 2.2 * way), DOORWAY_HIGH, deep), shade(BRICK, 0.8), BASE, 2.0 + way, 0.03)
         else:
             op.hewn(made, ((GATE_HALF + 0.24) * way, 0.0, 0.0), ((GATE_HALF + 0.24) * way, GATE_TOP, 0.0), EAST, OUT, 0.24, deep, op.browned(rng), BASE, 5, 0.05, 0.0, 0.08)
             for z in (-0.18, 0.18):
-                op.log(made, (2.03 * way, 0.0, z), (2.03 * way, 3.9, z), 0.17, op.timber(rng), 0.1, 8, 0.0, blunt=True)
+                op.log(made, (2.03 * way, 0.0, z), (2.03 * way, DOORWAY_HIGH, z), 0.17, op.timber(rng), 0.1, 8, 0.0, blunt=True)
             for y in (0.7, 2.7):
                 for z in (-deep - 0.03, deep + 0.03):
                     made.box((1.4 if way > 0 else -2.15, y, min(z, z - 0.02)), (2.15 if way > 0 else -1.4, y + 0.1, max(z, z + 0.02)), (0.33, 0.26, 0.18), FRAME, y, 0.01)
     op.hewn(made, (-2.2, GATE_TOP + 0.24, 0.0), (2.2, GATE_TOP + 0.24, 0.0), OUT, UP, deep + 0.03, 0.24, op.weathered(rng), TURNED, 5, 0.05, 0.0)
     op.hewn(made, (-2.2, 4.02, 0.0), (2.2, 4.02, 0.0), OUT, UP, deep - 0.08, 0.13, op.browned(rng), TURNED, 4, 0.05, 0.02)
-    return clipped(made, (-2.2, 0.0, -0.5), (2.2, BAY_HIGH, 0.5))
+    return clipped(made, (-2.2, 0.0, -0.5), (2.2, DOORWAY_HIGH, 0.5))
 
 
 def door_leaf(name):

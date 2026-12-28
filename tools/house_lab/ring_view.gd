@@ -331,9 +331,7 @@ func stand_trees(rows: Array) -> void:
 
 
 func lay_decks(rows: Array) -> void:
-	var boards := StandardMaterial3D.new()
-	boards.albedo_color = Color(0.2, 0.15, 0.11)
-	boards.roughness = 1.0
+	var boards: StandardMaterial3D = MaterialLibrary.standard(Color(0.2, 0.15, 0.11))
 	var slab := BoxMesh.new()
 	slab.size = Vector3(Grid.SIZE, 0.3, Grid.SIZE)
 	slab.material = boards
