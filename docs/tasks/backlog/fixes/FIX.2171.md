@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2171 — An opened heap of stones leaves one stone hanging in the air and cuts into the cave wall (111069)
