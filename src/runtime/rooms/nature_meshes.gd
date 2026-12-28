@@ -36,6 +36,22 @@ static func installed(piece: String) -> Mesh:
 		KitLoad.missing(piece)
 	return found
 
+static func crown_of(piece: String, sparing: bool) -> ArrayMesh:
+	if not sparing:
+		return mesh(piece) as ArrayMesh
+	var entry: Dictionary = TreeFoliage.for_full(entry_of(piece, false))
+	if not entry.has(TreeFoliage.PATH):
+		return null
+	return ModelMeshes.of(MESH_KEY + "crown:" + piece, _make_sparing_crown.bind(entry)) as ArrayMesh
+
+static func _make_sparing_crown(entry: Dictionary) -> Mesh:
+	var path: String = TypedRead.text(entry, TreeFoliage.PATH)
+	var scene: PackedScene = KitLoad.scene(TypedRead.text(entry, "path"), &"kit.load")
+	var whole := from_scene(scene, entry, {path: level_resource(path, &"kit.load")}) as ArrayMesh
+	if whole == null or not whole.has_meta(Palette.CANOPY_CUTOUT):
+		return whole
+	return TreeFoliage.sparing(whole)
+
 static func _make_mesh(piece: String, path: String, reduced: bool) -> Mesh:
 	var barrier: bool = barrier_piece(piece)
 	var load_label: StringName = &"kit.load.barrier" if barrier else &"kit.load"

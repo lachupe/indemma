@@ -273,9 +273,9 @@ static func crown_shell(path: String, scene: PackedScene, found: Array[Array]) -
 	if not path.get_file().get_basename() in TreeFoliage.MODELS or KitLoad.is_stand_in(scene):
 		return
 	for piece: String in ImportedPieces.rows():
-		if NatureMeshes.model_path(piece) != path:
+		if NatureMeshes.path_of(piece, false) != path:
 			continue
-		var crown := NatureMeshes.mesh(piece) as ArrayMesh
+		var crown := NatureMeshes.crown_of(piece, GraphicsSettings.room_build()["trees"] == "light")
 		if crown == null or not crown.has_meta(Palette.CANOPY_CUTOUT):
 			return
 		var parts := PlatformOak.parts(crown)
