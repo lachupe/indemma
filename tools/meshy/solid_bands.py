@@ -1,6 +1,3 @@
-import os as _guard_os, sys as _guard_sys
-_guard_sys.path.insert(0, _guard_os.path.join(_guard_os.path.dirname(_guard_os.path.abspath(__file__)), ".."))
-import write_guard  # noqa: E402
 import argparse
 import io
 import json
@@ -8,8 +5,13 @@ import math
 import os
 import statistics
 import struct
+import sys
+from itertools import pairwise
 
 from PIL import Image, ImageStat
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import write_guard
 
 STONE_TALL = 0.35
 COURSE = 0.04
@@ -110,7 +112,7 @@ def courses(stones):
         low = [min(s["low"][d] for s in course) for d in range(3)]
         high = [max(s["high"][d] for s in course) for d in range(3)]
         spans.append({"low": low, "high": high, "stones": course})
-    for under, over in zip(spans, spans[1:], strict=False):
+    for under, over in pairwise(spans):
         if 0.0 < over["low"][1] - under["high"][1] <= COURSE:
             under["high"][1] = over["low"][1]
     return spans
@@ -121,7 +123,7 @@ def joints(course, start, end):
     front = sorted((s for s in course["stones"] if s["low"][2] + s["high"][2] < middle * 2.0),
                    key=lambda s: s["low"][0])
     cuts = [start]
-    for a, b in zip(front, front[1:], strict=False):
+    for a, b in pairwise(front):
         x = (a["high"][0] + b["low"][0]) * 0.5
         if x - cuts[-1] >= BLOCK_SHORTEST and end - x >= BLOCK_SHORTEST:
             cuts.append(x)
@@ -143,11 +145,11 @@ def band(course, start, end, patches, first):
 
     outs = ((0.0, 0.0, -1.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0), (0.0, -1.0, 0.0))
     cuts = joints(course, start, end)
-    for n, (left, right) in enumerate(zip(cuts, cuts[1:], strict=False)):
+    for n, (left, right) in enumerate(pairwise(cuts)):
         patch = patches[(first + n) % len(patches)]
         sections = [ring(left, GROOVE_DEEP), ring(left + GROOVE_HALF, 0.0),
                     ring(right - GROOVE_HALF, 0.0), ring(right, GROOVE_DEEP)]
-        for a, b in zip(sections, sections[1:], strict=False):
+        for a, b in pairwise(sections):
             s, t = ((p[0][0] - left) / (right - left) for p in (a, b))
             for side, out in enumerate(outs):
                 other = (side + 1) % 4
