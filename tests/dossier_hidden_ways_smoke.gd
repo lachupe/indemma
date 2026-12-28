@@ -138,6 +138,15 @@ func run() -> void:
 				ways[direction] = ways.get(direction, 0) + 1
 	print("Hidden ways not found: %s in %d rooms" % [ways, rooms.size()])
 	check(not rooms.is_empty(), "There are hidden ways to count")
+	var cost: Dictionary = {}
+	for id: String in rooms.keys().slice(0, 20):
+		var sources: RoomDossier.Sources = app.dossier_sources()
+		for part: String in ["identity", "nature", "features", "exits", "where", "who", "discovery", "look", "overlay_section",
+				"placement", "height", "props", "ways", "edges", "provenance", "live"]:
+			var from: int = Time.get_ticks_usec()
+			Callable(RoomDossier, part).call(sources, id)
+			cost[part] = cost.get(part, 0) + (Time.get_ticks_usec() - from) / 1000
+	print("Cost over 20 rooms in ms: ", cost)
 	var began: int = Time.get_ticks_msec()
 	var done: int = 0
 	for id: String in rooms:
@@ -145,6 +154,7 @@ func run() -> void:
 		done += 1
 		if done % 200 == 0:
 			print("  %d rooms read in %d ms" % [done, Time.get_ticks_msec() - began])
+			said("So far:", leaks)
 	said("Named to a player who has not found them:", leaks)
 	said("Rows that speak of the direction or the far room, to read:", mentions)
 	check(leaks.is_empty(), "No row names a hidden way not found: %d kinds do" % leaks.size())
