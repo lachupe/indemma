@@ -83,11 +83,11 @@ static func specs_for(path: String) -> Array:
 	var file: String = path.get_file().to_lower()
 	return SPECS.get(file, [])
 
-static func attach(icon: Node3D, path: String, seat: Transform3D, record: Dictionary, lit: bool = true) -> MultiMeshInstance3D:
+static func attach(icon: Node3D, path: String, seat: Transform3D, record: Dictionary) -> MultiMeshInstance3D:
 	if icon == null or path.is_empty():
 		return null
 	return dress(icon, path, seat * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO), str(record.get("id", path.get_file())),
-		WindowLight.use_told(PackedStringArray(), "%s %s" % [record.get("name", ""), path.get_file()]), lit)
+		WindowLight.use_told(PackedStringArray(), "%s %s" % [record.get("name", ""), path.get_file()]))
 
 static func placements(path: String, to_local: Transform3D) -> Array[Transform3D]:
 	var found: Array[Transform3D] = []
@@ -111,7 +111,7 @@ static func lights_of(file: String, house: String, use: WindowLight.Use) -> Arra
 		lights.append(WindowLight.pane(house, use, storey, room, str(i)))
 	return lights
 
-static func dress(holder: Node3D, path: String, to_local: Transform3D, house: String, use: WindowLight.Use, lit: bool = true) -> MultiMeshInstance3D:
+static func dress(holder: Node3D, path: String, to_local: Transform3D, house: String, use: WindowLight.Use) -> MultiMeshInstance3D:
 	var file: String = path.get_file().to_lower()
 	var panes: Array[Transform3D] = placements(path, to_local)
 	if holder == null or panes.is_empty():
@@ -124,8 +124,6 @@ static func dress(holder: Node3D, path: String, to_local: Transform3D, house: St
 	batch.mesh = ShapeLibrary.make_quad(Vector2.ONE)
 	for i: int in range(panes.size()):
 		lights[i].b = round_flag
-		if not lit:
-			lights[i].r = 0.0
 	var laid: PackedFloat32Array = WindowLight.lay(batch, panes, lights)
 	var view: MultiMeshInstance3D = DrawReach.batch(batch, FarLevels.bias_of(panes))
 	view.name = "ModelWindowPanes"

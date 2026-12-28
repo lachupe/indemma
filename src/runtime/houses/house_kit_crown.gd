@@ -797,7 +797,6 @@ class Panes:
 	var data: Array[Color] = []
 	var rng := RandomNumberGenerator.new()
 	var all_lit: bool = false
-	var dark: bool = false
 	var house: String
 	var use := WindowLight.Use.HOME
 
@@ -809,8 +808,6 @@ class Panes:
 	func add(pose: Transform3D, row: Dictionary) -> void:
 		poses.append(pose)
 		var light: Color = Color(1.0, rng.randf(), 0.0, 0.0) if all_lit else WindowLight.kit_pane(house, use, row)
-		if dark:
-			light.r = 0.0
 		data.append(light)
 
 	func node() -> MultiMeshInstance3D:
@@ -1578,7 +1575,6 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 	var body := Pour.new()
 	var foot := Pour.new()
 	var panes := Panes.new(space_id, true)
-	panes.dark = not icon.lit_at_way({"id": space_id})
 	append_plan(src, Vector3.ZERO, body, foot, panes, icon)
 	if body.kinds.is_empty():
 		return false
