@@ -986,3 +986,4 @@ changed_rooms_smoke fast
 look_exchange_smoke fast
 secret_lamp_smoke fast
 wall_look_roof_smoke fast
+mound_smoke fast

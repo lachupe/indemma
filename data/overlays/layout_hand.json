@@ -1788,6 +1788,10 @@
 		"mume:10789884": {
 			"local": {"at": [355.0, -27.5, -4.0], "evidence": "MAPEDIT.1213 (the user, 2026-11-25, at Unfinished Troll Burrow 109749: \"place this rooms above the down exit\"): the unfinished burrow runs north from 109749, which stands over its way down 109685, to 109754 beside the shaft 109755; 109750 and 109751 are half a cell deep each so that both ends of the strip stack. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [362.0, -15.0, -4.0]}
 		},
+		"mume:10802578": {
+			"hand": [{"anchor": "floor", "at": [4.6, -4.6], "evidence": "\"A large stone cairn stands in front of you, crudely constructed with stones from the surrounding moorlands\": a tall steep pile of rough stones in courses. The height and the courses are ours.", "facing": 315, "height": 3.2, "pieces": ["rustic_cairn"], "prop": "laid_mound:crude", "tint": "none"}],
+			"suppress": ["cairn"]
+		},
 		"mume:10803936": {
 			"side_kinds": {"west": {"evidence": "FEAT.633 (our reading, not decided by the user): Outdoor Meeting Grounds (1757), its words: \"bounded on the north by the city wall and the imposing mountains of Ered Luin and on the south by Evergreen Park\": no wall is named on the west, so that side is the low wall of its neighbour 1760, not a wall of full height. Undo: drop this side (rows house-kit-join-1223)", "height": "low", "kind": "parapet"}},
 			"wall_kit": "havens_wall"
@@ -4874,6 +4878,10 @@
 		"mume:13987116": {
 			"wall_kit": "bree_board"
 		},
+		"mume:13987258": {
+			"hand": [{"anchor": "floor", "at": [4.6, -4.6], "evidence": "\"a huge stone was set to block the way in\", \"The grass grows green and fresh over the hillock\": a green hillock with one great stone against it, facing the middle of the room. Which way the stone faces is ours.", "facing": 315, "height": 2.4, "pieces": ["rustic_cairn"], "prop": "laid_mound:great_stone", "tint": "none"}],
+			"suppress": ["cairn", "standing_stone"]
+		},
 		"mume:13990576": {
 			"position": {"at": [210.0, -94.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [188.0, -123.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
@@ -6189,6 +6197,10 @@
 		"mume:15287054": {
 			"elevation": 4.6,
 			"local": {"at": [357.0, -191.0, -3.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: An Air Pocket (MMapper 60846): An Air Pocket: three cells south of the corridor it is surfaced from and a storey over it, and under the Dark Cavern's rear, a cell north-east of straight under", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:15291777": {
+			"hand": [{"anchor": "floor", "at": [4.6, -4.6], "evidence": "\"Stones and boulders of different shapes and sizes have been piled into a large stone mound here\", those bare of \"greyish moss\" well weathered: a broad heap of boulders, mossed and weathered. Its size is ours.", "facing": 315, "height": 2.1, "pieces": ["rustic_cairn"], "prop": "laid_mound:boulders", "tint": "none"}],
+			"suppress": ["cairn"]
 		},
 		"mume:15299102": {
 			"elevation": 0.9
@@ -8841,6 +8853,9 @@
 		},
 		"mume:3165025": {
 			"elevation": 0.0
+		},
+		"mume:3167628": {
+			"suppress": ["cairn"]
 		},
 		"mume:3176509": {
 			"position": {"at": [200.0, -82.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) A loosely connected Old Forest room that makes way for the bank and the hills of the block, or keeps its neighbour in reach. Every pair of rooms whose exit met on the map still meets. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [200.0, -80.0, 0.0]},
@@ -12845,6 +12860,9 @@
 		"mume:7491368": {
 			"position": {"at": [580.0, -86.0, 0.0], "evidence": "MAPEDIT.1084 (as above): 111773 two cells north (580,-86). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-east)", "origin": "hand", "was": [580.0, -88.0, 0.0]}
 		},
+		"mume:7497834": {
+			"hand": [{"anchor": "floor", "at": [4.6, -4.6], "evidence": "\"a mound rises here out of the earth. Covered with grass\", \"rusted relics of a hard-fought battle\" \"scattered here and there\": a grass mound with rusted helms and blades lying over it. The arms are our own shapes.", "facing": 315, "height": 1.55, "pieces": ["rustic_cairn"], "prop": "laid_mound:relics", "tint": "none"}]
+		},
 		"mume:7498886": {
 			"position": {"at": [82.25, -70.0, 0.0], "evidence": "MAPEDIT.48 (the user, 2026-10-17): High, Flat ledge (113727) is a ledged room squeezed into Ridge Overlooking the Tower Hills (112996), in the east half of its cell (its west exit leads to 112996), raised as a ledge (heights_hand.json HS.1: above 112996 by at least 2.5); MMapper drew it at 79,-70 storey -1 (the user, 2026-10-17 (MAPEDIT.48) and 2026-10-31 (MAPEDIT.226, 227)) (tools/place_by_hand.py, tower-hills-chimney)", "origin": "hand", "was": [79.0, -70.0, -1.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.48 (the user, 2026-10-17); the size its position's evidence gives (tools/place_by_hand.py, tower-hills-chimney)", "origin": "hand"}
@@ -13872,6 +13890,10 @@
 		"mume:8570066": {
 			"local": {"at": [462.0, -87.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"this narrow and scarred tunnel\". today x 461.5 y -87.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [462.0, -87.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, goblin-town)", "in": "local", "origin": "hand"}
+		},
+		"mume:857193": {
+			"hand": [{"anchor": "floor", "at": [4.6, -4.6], "evidence": "\"A recently disturbed mound of earth, topped by a ring of twelve, broken spears\", \"largely covered by flat heavy stones\": a low earth mound under flat stones with twelve broken spears on it, their bright heads beside them. The spears are our own shapes.", "facing": 315, "height": 1.1, "pieces": ["rustic_cairn"], "prop": "laid_mound:spears", "tint": "none"}],
+			"suppress": ["cairn"]
 		},
 		"mume:8582754": {
 			"elevation": 0.0,
@@ -14918,6 +14940,9 @@
 			"local": {"at": [240.875, -107.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its east edge moves in 4 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [241.0, -107.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [0.75, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
+		},
+		"mume:9659304": {
+			"hand": [{"anchor": "floor", "at": [4.6, -4.6], "evidence": "\"A lonely grave mound\" \"large enough to contain a few man-sized bodies, or perhaps that of one large beast\": a long low grass mound. The long shape is ours.", "facing": 135, "height": 1.3, "pieces": ["rustic_cairn"], "prop": "laid_mound:grave", "tint": "none"}]
 		},
 		"mume:9663280": {
 			"wall_kit": "bree_stone"
