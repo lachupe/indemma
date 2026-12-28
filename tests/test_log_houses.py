@@ -1,3 +1,4 @@
+import itertools
 import json
 import re
 import tempfile
@@ -262,6 +263,19 @@ class LogHouses(unittest.TestCase):
                 if row["part"] == log_houses.LOG and "/inside/" in row["key"]:
                     across, along = sorted(row["size"][:2])
                     self.assertTrue(all(a - 1e-4 <= v <= b + 1e-4 for v, a, b in zip((along, across, row["size"][2]), low, high, strict=True)), (design, row["key"], row["size"]))
+
+    def test_no_inside_log_reaches_from_one_room_into_the_next(self):
+        crossing = []
+        for design in shipped_log_designs():
+            crown = made(design)
+            for side in log_houses.SIDES:
+                axis, at = (0, 0) if side in ("north", "south") else (2, 1)
+                way = 1.0 if axis == 0 else -1.0
+                middles = sorted({cell[at] * 16.0 * crown["size"][at] * way for cell in crown["offsets"]})
+                seams = [(a + b) / 2 for a, b in itertools.pairwise(middles)]
+                crossing += [(design[:40], row["key"]) for row in crown["miniature_ground"] if row["key"].startswith(f"{side}/inside/")
+                             and any(row["origin"][axis] - row["size"][0] / 2 < seam - 0.01 and row["origin"][axis] + row["size"][0] / 2 > seam + 0.01 for seam in seams)]
+        self.assertEqual(crossing, [])
 
     def test_no_log_runs_through_a_door_or_a_window(self):
         for design in DESIGNS:

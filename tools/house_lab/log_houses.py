@@ -208,6 +208,12 @@ class Build:
         middles = [cell[axis] * 2.0 * half * way for cell in self.cells]
         return min(middles) - half, max(middles) + half
 
+    def seams(self, side: str) -> list[float]:
+        axis = 0 if SIDES[side][0] == 2 else 1
+        way = 1.0 if axis == 0 else -1.0
+        middles = sorted({cell[axis] * 16.0 * self.size[axis] * way for cell in self.cells})
+        return [(a + b) / 2 for a, b in itertools.pairwise(middles)]
+
     def ends_of(self, side: str) -> tuple[tuple[str, bool], tuple[str, bool]]:
         low, high = ("west", "east") if SIDES[side][0] == 2 else ("north", "south")
         return tuple((other, not self.around[other]["held"]) for other in (low, high))
@@ -352,7 +358,8 @@ class Build:
                     spans.append((at, min(a, stop)))
                     at = max(at, b)
                 spans.append((at, stop))
-                for low, high in spans:
+                seams = self.seams(wall.side)
+                for low, high in [part for first, last in spans for part in itertools.pairwise([first, *(mark for mark in seams if first < mark < last), last])]:
                     if high - low >= SHORTEST:
                         made += [self.lay(f"{key}/inside/{course}-{face:.2f}-{low:.2f}/{i}", wall, a, b, y, face + reach - INSET - sunk - wall.face, self.within) for i, (a, b) in enumerate(self.cut(low, high, self.within))]
             laid.append(y)
