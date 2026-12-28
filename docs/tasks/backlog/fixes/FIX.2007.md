@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "face_rows_smoke green"}
+topic_plan: "self"
+fast_check: "face_rows_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2007 — face_rows_smoke red on main: the prepared faces of room 15333 differ from the faces worked out live
