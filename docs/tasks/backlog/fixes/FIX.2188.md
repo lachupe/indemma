@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2bd48-df4b-7fb3-8eb3-564aab5d3bcb"
 verification: {"visual": "The path between sarcophagi in 23 stays free and the six skeletons in 119194 remain"}
 topic_plan: "self"
 fast_check: "overlay_source_smoke"
 deep_check: "Inspect 23 and 119194 on the new world"
+implementers: ["01a2bd48-df4b-7fb3-8eb3-564aab5d3bcb"]
+stage: "in-progress"
+branch: "fix/dwarf-tombs-1228"
+worktree: "mume3d-dwarf-tombs-1228"
+assignment: {"session": "01a2bd48-df4b-7fb3-8eb3-564aab5d3bcb", "name": "01a2bd48-df4b-7fb3-8eb3-564aab5d3bcb", "machine": "archalpha", "worktree": "mume3d-dwarf-tombs-1228", "branch": "fix/dwarf-tombs-1228", "started": "2026-12-28T15:36:12Z"}
 ---
 
 # FIX.2188 — Clear the living dwarven burial aisles and place sealed sarcophagi with votive lamps
