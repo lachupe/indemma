@@ -744,6 +744,17 @@ place of its rows, each effect line with the effects column's icon at its left. 
 release, and at most after 8 s (also for a typed `#peek stat`, which has no key to let go of). The rows are hidden as
 one holder and come back where they stood.
 
+### Spell timers
+
+Hold keypad Enter for the stat text with estimated time left beside each timed effect. Use `#peek timers` for
+a local view without a command to MUME. It also shows stored spells, blind targets, elapsed charm time
+and sanctuary on group members. A timer starts only on evidence of the effect. A late snapshot can show
+an active effect with unknown time. The group's S badge carries an estimate when there is room.
+
+A dashed ring under the avatar bars uses community timing. A solid ring uses the character's own observations.
+The final thirty seconds use the warning colour. A dot after that or an overdue estimate means the usual time
+has passed. MUME's removal or renewal message decides what happens next. Timers never cast spells.
+
 ## Discovery mode
 
 With Discovery mode on, every map draws only what the profile's character has entered (`DiscoveryPolicy`):
