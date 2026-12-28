@@ -718,6 +718,8 @@ def wall_gates(record, wall):
 def from_its_wall(record, way):
     faces = {"a": record.get("kit_a") or {}, "b": record.get("kit_b") or {}}
     wall = faces[wall_kits.standing_face(faces)]
+    if not built_face(wall):
+        wall = next((face for face in faces.values() if face.get("inner") and face.get("kit") and built_face(face)), wall)
     if not of_rock(way.get("file", "")) or not built_face(wall):
         return way
     for stands in wall_gates(record, wall):

@@ -148,14 +148,14 @@ class AGateInABuiltWallIsItsWalls(unittest.TestCase):
         record = towards_rock(rock)
         self.assertEqual(kit_face.doorway(record), kit_face.doorway_in(record, "natural"))
 
-    def test_the_gate_is_that_of_the_wall_that_stands_in_the_side(self):
+    def test_a_kit_wall_lining_the_room_frames_the_way_through_rock_from_either_side(self):
         rock = hall("dwarven_cut", family="natural", cause="cave", built=False)
         cut = hall("dwarven", cause="cave", inner=True)
-        for faces, takes_own in (((cut, rock), True), ((rock, cut), False)):
+        for faces in ((cut, rock), (rock, cut)):
             record = towards_rock(faces[0], b="2", dir_b="west", kit_b=faces[1], narrows=True, owned_by={"room": "1" if faces[0] is rock else "2", "by": "cave"})
-            with self.subTest(standing=faces[0]["kit"]):
+            with self.subTest(first=faces[0]["kit"]):
                 got = kit_face.doorway(record)
-                self.assertEqual(got["file"] in own_files("dwarven"), takes_own, got["file"])
+                self.assertIn(got["file"], own_files("dwarven"), got["file"])
                 self.assertGreaterEqual(kit_face.width_of(got), kit_face.width_of(kit_face.doorway_in(record, "natural")))
 
     def test_the_standing_walls_own_kit_is_asked_not_the_sides(self):
