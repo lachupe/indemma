@@ -437,7 +437,7 @@ func check_containers_and_feedback() -> void:
 	check(titles[1] == "Sable pouch (5)", "a tab counts items, not rows: %s" % [titles])
 	feed("MMapper.Char.Item", {"action": "get", "item": "a loaf of bread", "container": "a sable pouch", "text": "Ok."})
 	feed("MMapper.Char.Container", {"keyword": "pouch", "where": "used", "closed": false, "complete": false, "items": [thing("a loaf of bread", 3)]})
-	check(window.tab_bar.get_tab_title(1) == "Sable pouch (3)", "after a change a cut look shows what it listed: %s" % window.tab_bar.get_tab_title(1))
+	check(window.tab_bar.get_tab_title(1) == "Sable pouch (partial)", "a cut look cannot claim an item count: %s" % window.tab_bar.get_tab_title(1))
 	feed("MMapper.Char.Container", {"keyword": "pouch", "where": "used", "closed": false, "items": [thing("a loaf of bread", 5)]})
 	state(7)
 	mark = link.sent.size()

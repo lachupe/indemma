@@ -163,9 +163,11 @@ func cut_checks() -> void:
 	link.receive(cut_worn)
 	link.receive(cut_carried)
 	link.receive(cut_pack)
-	check(changes.is_empty() and items.equipment.size() == 3 and items.inventory.size() == 2
+	check(changes == ["container"] and items.container("backpack", "used").get("complete") == false
+		and items.equipment.size() == 3 and items.inventory.size() == 2
 		and (items.container("backpack", "used")["items"] as Array).size() == 2,
-		"and takes nothing away from a whole one")
+		"and marks the retained contents partial")
+	changes.clear()
 	items.classifier = ItemClassifier.new()
 	var put: String = 'MMapper.Char.Item {"action":"%s","item":"a lembas wafer","container":"%s","text":"Ok."}'
 	link.receive(put % ["put", "a sable pouch"])
