@@ -12,6 +12,7 @@ topic_plan: "self"
 fast_check: "a rule smoke for the raised camera's background, to be written"
 deep_check: "pictures of 100528 from above and looking out"
 requests: ["FIX.1909"]
+track: "Bugfixing"
 ---
 
 # FIX.2176 — A cave with a way out stands in sky blue and on flat square tiles when seen from above (100528)
