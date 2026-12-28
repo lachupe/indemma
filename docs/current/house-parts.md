@@ -296,7 +296,27 @@ The four elven kits (`elven`, `elven_house`, `elven_ruined`, `elven_house_ruined
 A room of an elven kit keeps no modelled look its words ask for (`words_keep_model`): "ancient" there is the people, not moss.
 The flight's width is still the way's record (1.8 m unless the bake states more): a wider flight needs the bake's way size rule.
 
+## Alkarambar and the outlying elven homes
+
+The northern exit from 12343 meets the south face of Alkarambar. The hall and the sanctuary share one instance.
+`tools/house_lab/alkarambar.py` supplies its exterior to `outer_crowns.py`. The two marble leaves each span 1.4 m
+of the 2.8 m opening. Keep the portico clear of that opening and the pillars on either side of the way.
+`python3 -m tools.house_lab.alkarambar_parts` builds the two leaves, column, pedestal, inscription and glazed panel.
+The west lancet is a relief. Check both door positions and the passage to the sanctuary after a world bake.
+
+Rural exteriors in `outer_homes.py` keep their site measurements, thatch and local timber. The elven finish adds
+carved ridge pieces clear of the chimney. A hall can specify its depth before the terrain and obstacle checks.
+The store of outer homes is rebuilt with `python3 -m tools.house_lab.outer_homes` and the selected space keys.
+
 ## Elven roofs
+
+The ridge span limit includes the overlap between pieces. A shape can supply `dress_fit` values for the eave root
+and verge seat. Check the dimensions of each ornament against `parts.json`, including joined roofs and the variants
+for undiscovered neighbours. Out-of-range parts lose the carved mesh and fall back to their simple shape.
+
+Outlying buildings use the same roof planner. A place can borrow only the metalwork and tracery with `ornament_of`, naming a place with its own `ornament`. Its tiles, shape and special ceilings remain local. The stable room keys under `keep` leave a whole cluster to its existing cover. This keeps house gables off the earthen tunnels on the coastal path and the stronghold parapet.
+
+An elven house drawn small on open land can instead stand as one fitted plan. Its `walls` entry in `plain_houses.json` names the source place for the elven roof and the frame and shutter colours. `tools/house_lab/elven_fitted.py` seats the roof on the measured wall top and retains the fitted plan's openings, plinth and chimney. A `window_side` uses the house's local sides with its main door facing south. An `unglazed` window keeps its frame and shutters. Regenerate these plans with `python3 -m tools.house_lab.plain_houses` and update their measured doors with `python3 tools/model_doors.py` when their dimensions change.
 
 Elven houses that touch share a roof. `data/house_kit/elven_looks.json` defines grey slate, white tile and weathered shingles. A room's stable key in `own` takes precedence over the town's `wears` mapping for planned roofs, smaller rooms and older lids. Rivendell's shingled houses take the `broad` profile. The bridge keeps its white tile and the cottage its grey slate, both with the default shape. A shape is a profile (rise per metre of half width, sag, lift at
 the eave, overhangs), its parts, sizes and gable windows. `shape` names the one in use: `gentle`, steep with a slight
@@ -371,6 +391,13 @@ both corners inward and begun again when the list ends; a wall between two roofe
 A windowed bay left beside a way stays a half panel, and a room under the rock keeps its solid wall. A wall the room's words
 fill whole with art (`solid_for_art`) is solid inside and shows blind windows outside; any smaller picture hangs between two windows (`windows`). Any kit can state both. They need a bake. The plain bay (`wall-plain`) wears the plaster of the windowed
 bay (`wall`), laid by `tools/meshy/shared_plaster.py`, so the joint between the two falls on one tone.
+
+**Ost-in-Edhil.** The surface shops and citadel use the ruined elven kits on individual faces
+(`tools/place_by_hand/feat860_edhil_ruins.json`). Their carved stone bays, piers and pointed arches survive among
+cracked walls and empty window openings. The market keeps more broken stone than the rotunda and gallery.
+The battered rotunda entrance and the breached west face of the emporium have a 2.8 m opening.
+Shared walls and the windowless council chamber have solid bays. Applying these choices by side keeps them
+out of the vote for the halls below and leaves the existing white tile and open ruins alone.
 
 ## Ceilings
 

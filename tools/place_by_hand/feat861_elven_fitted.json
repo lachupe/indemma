@@ -1,0 +1,80 @@
+{
+ "name": "feat861-elven-fitted",
+ "who": "the user, 2026-12-28 (FEAT.861: \"Have workers go through all the remaining elven places and adapt them to the new kit.\")",
+ "rooms": [
+  {
+   "room": "map:110453",
+   "frame": "space:airy-house",
+   "evidence": "FEAT.861 (the user, 2026-12-28): Airy House, open unglazed windows and shutters above the flower garden. Undo: drop this room’s house_model and note.",
+   "fields": {
+    "house_model": "res://data/house_kit/plain/cottage-elven_breeze-kept-0.0.front.json",
+    "note": "FEAT.861 (the user, 2026-12-28): Airy House, open unglazed windows and shutters above the flower garden. Undo: drop this room’s house_model and note."
+   }
+  },
+  {
+   "room": "map:110528",
+   "frame": "space:shepherd-s-home",
+   "evidence": "FEAT.861 (the user, 2026-12-28): Shepherd’s Home, old wood and its only window to the west when the doorway faces north. Undo: drop this room’s house_model and note.",
+   "fields": {
+    "house_model": "res://data/house_kit/plain/hut-elven_timber-old-0.0.front.json",
+    "note": "FEAT.861 (the user, 2026-12-28): Shepherd’s Home, old wood and its only window to the west when the doorway faces north. Undo: drop this room’s house_model and note."
+   }
+  },
+  {
+   "room": "map:110566",
+   "frame": "space:cobblestone-street",
+   "evidence": "FEAT.861 (the user, 2026-12-28): Wavecrest Tavern, hearth under a slate roof by the sea. Undo: drop this room’s house_model and note.",
+   "fields": {
+    "house_model": "res://data/house_kit/plain/farmhouse-elven_ash-kept-0.0.front.json",
+    "note": "FEAT.861 (the user, 2026-12-28): Wavecrest Tavern, hearth under a slate roof by the sea. Undo: drop this room’s house_model and note."
+   }
+  },
+  {
+   "room": "map:110630",
+   "frame": "space:cobblestone-street",
+   "evidence": "FEAT.861 (the user, 2026-12-28): Well-kept House, contrasting light and dark wood and one door. Undo: drop this room’s house_model and note.",
+   "fields": {
+    "house_model": "res://data/house_kit/plain/cottage-elven_wood-kept-0.0.front.json",
+    "note": "FEAT.861 (the user, 2026-12-28): Well-kept House, contrasting light and dark wood and one door. Undo: drop this room’s house_model and note."
+   }
+  },
+  {
+   "room": "map:110638",
+   "frame": "space:cobblestone-street",
+   "evidence": "FEAT.861 (the user, 2026-12-28): Fish Shop, open passage to the north, timber and slate like the ships of the Gulf. Undo: drop this room’s house_model and note.",
+   "fields": {
+    "house_model": "res://data/house_kit/plain/farmhouse-elven_ship-kept-0.0.front_open.json",
+    "note": "FEAT.861 (the user, 2026-12-28): Fish Shop, open passage to the north, timber and slate like the ships of the Gulf. Undo: drop this room’s house_model and note."
+   }
+  },
+  {
+   "room": "map:110627",
+   "frame": "space:inside-a-farmhouse",
+   "evidence": "FEAT.861 (the user, 2026-12-28): farmhouse on the pasture, oven and windowed rooms, cellar below. Undo: drop this room’s house_model and note.",
+   "fields": {
+    "house_model": "res://data/house_kit/plain/farmhouse-elven_wood-kept-0.0.front.json",
+    "note": "FEAT.861 (the user, 2026-12-28): farmhouse on the pasture, oven and windowed rooms, cellar below. Undo: drop this room’s house_model and note."
+   }
+  },
+  {
+   "room": "map:110583",
+   "frame": "space:isolated-house",
+   "evidence": "FEAT.861 (the user, 2026-12-28): Isolated House, maintained farmhouse with doors opposite one another and a stone hearth. Undo: drop this room’s house_model and note.",
+   "fields": {
+    "house_model": "res://data/house_kit/plain/farmhouse-elven_ash-kept-0.0.front.back.json",
+    "note": "FEAT.861 (the user, 2026-12-28): Isolated House, maintained farmhouse with doors opposite one another and a stone hearth. Undo: drop this room’s house_model and note."
+   }
+  }
+ ],
+ "watch": [
+  110412,
+  110492,
+  110560,
+  110561,
+  110562,
+  110465,
+  110582,
+  110430,
+  110628
+ ]
+}

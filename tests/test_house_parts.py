@@ -13,7 +13,7 @@ TABLE = json.loads((ROOT / "data" / "house_kit" / "parts.json").read_text(encodi
 MATERIALS = json.loads((ROOT / "data" / "house_kit" / "materials.json").read_text(encoding="utf-8"))["materials"]
 FOLDER = ROOT / TABLE["folder"].removeprefix("res://")
 NAMES = {"body", "trim", "accent"}
-CAPS = {"beam": 48, "post": 150, "window": 900, "shutter_left": 200, "shutter_right": 200, "door": 600, "door_leaf": 600, "door_leaf_ruined": 600, "door_leaf_wide": 600,
+CAPS = {"beam": 48, "post": 150, "window": 900, "shutter_left": 200, "shutter_right": 200, "door": 600, "door_leaf": 600, "door_leaf_marble": 600, "door_leaf_peephole": 760, "door_leaf_ruined": 600, "door_leaf_wide": 600,
         "chimney": 700, "inn_sign": 850, "eave_run": 500, "eave_corner": 250, "ridge_run": 300, "hip_run": 200, "valley_run": 200, "verge_run": 250,
         "verge_foot_left": 250, "verge_foot_right": 250, "spire": 200, "gable_light": 500, "crest_bud": 240, "crest_wave": 240, "finial_bud": 240, "finial_knot": 240,
         "strut": 160, "gable_rail": 340, "gable_post": 180, "gable_arch": 340, "gable_tracery_tree": 580, "gable_tracery_star": 580, "gable_tracery_lancet": 580,
@@ -64,7 +64,8 @@ class HouseParts(unittest.TestCase):
                 found = {each["surface"] for each in self.meshes[file]}
                 self.assertLessEqual(found, NAMES, file)
                 if "surfaces" in spec:
-                    self.assertLessEqual(found - ({"accent"} if name in TABLE["pieces"] else set()), set(spec["surfaces"]), file)
+                    own = ({"accent"} if name in TABLE["pieces"] else set()) | ({"body"} if spec.get("hung") else set())
+                    self.assertLessEqual(found - own, set(spec["surfaces"]), file)
                 else:
                     self.assertEqual(found, {"body"}, file)
             for finish in spec.get("surfaces", {}).values():
@@ -89,7 +90,7 @@ class HouseParts(unittest.TestCase):
                     self.assertTrue(all(np.isfinite(each[held]).all() for held in ("vertices", "normals", "coords")), file)
 
     def test_bars_and_leaves_fill_the_box_they_are_stretched_from(self):
-        for name in ("beam", "post", "door_leaf", "door_leaf_ruined", "door_leaf_wide"):
+        for name in ("beam", "post", "door_leaf", "door_leaf_marble", "door_leaf_ruined", "door_leaf_wide"):
             spec = TABLE["pieces"][name]
             for file in spec["files"]:
                 low, high = part_mesh.bounds(self.meshes[file])

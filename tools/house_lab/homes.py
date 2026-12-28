@@ -81,6 +81,7 @@ class Look:
     wear: tuple[str, ...] = ()
     extra_doors: tuple[str, ...] = ()
     window_groups: tuple[WindowGroup, ...] = ()
+    elven: bool = False
 
     @classmethod
     def from_saved(cls, saved: dict) -> Look:
@@ -376,7 +377,7 @@ class Build:
         self.footing(side, at + half + 0.08, self.wide[side] / 2)
         self.footing(side, at - half - 0.08, at + half + 0.08, -0.47)
         hinge = turned((at - wide / 2, high / 2, self.half[side]), SIDES[side])
-        self.lay("door/leaf", "door_leaf", self.on(side, at, high / 2), SIDES[side], (wide, high, 0.09), "oak", look.shutter if look.door == "home" and look.paint else "6b5138", shape="box")
+        self.lay("door/leaf", "door_leaf", self.on(side, at, high / 2), SIDES[side], (wide, high, 0.09), "oak", look.shutter if look.door == "home" and (look.paint or look.elven) else "6b5138", shape="box")
         self.rows[-1] |= {"pivot": list(hinge), "axis": 1}
         if "broken_door" in look.wear:
             self.lay("door/broken", "home_broken_door", self.on(side, at - 0.14, high / 2 - 0.08, 0.18), (SIDES[side] + 24.0) % 360.0, (wide * 0.92, high * 0.88, 0.09), "oak", "584534", roll=12.0, shape="box")
@@ -478,7 +479,10 @@ class Build:
                 up = round(look.high + min(self.rise * 0.36, 0.85), 3)
                 self.lay(f"gable_window/{side}", "home_window", self.on(side, 0.0, up, out), SIDES[side], material="home_paint", colour=look.shutter)
                 self.lay(f"gable_pane/{side}", "window_pane", self.on(side, 0.0, up, out + 0.005), SIDES[side], (0.88, 0.98, 0.08), "glass", shape="box")
-        if table()["types"][look.kind].get("hatch"):
+        if table()["types"][look.kind].get("hatch") and look.elven:
+            self.lay("arch", "gable_arch", self.on(self.front, 0.0, look.high + 0.85, SKIN[look.wall] + 0.04),
+                     SIDES[self.front], (2.6, 1.4, 0.12), "carved_wood", look.trim)
+        elif table()["types"][look.kind].get("hatch"):
             if "hanging_hatch" in look.wear:
                 self.lay("hatch", "home_hatch", self.on(self.front, 0.08, look.high + 0.82, 0.08), SIDES[self.front], material="home_board", colour=look.paint, roll=18.0)
             else:
@@ -513,6 +517,24 @@ class Build:
             for hand in (-1, 1):
                 self.beam(f"brace{hand}", side, (hand * (look.length / 2 - 0.1), 1.2), (hand * (look.length / 2 - step + 0.2), look.high - 0.15), 0.15, 0.13)
 
+    def leaf_crest(self, lo: float, hi: float) -> None:
+        seat = self.look.high + self.rise + 0.45 * self.scale
+        runs = [(lo, hi)]
+        if self.look.chimney == "ridge":
+            stack = self.stack_position()
+            runs = [(lo, stack - 0.65), (stack + 0.65, hi)]
+        for band, (start, end) in enumerate(runs):
+            if end - start < 0.2:
+                continue
+            count = math.ceil((end - start) / 3.0)
+            step = (end - start) / count
+            for i in range(count):
+                self.lay(f"crest/{band}/{i}", "crest_bud", (start + (i + 0.5) * step, seat + 0.38, 0.0),
+                         size=(step, 0.9, 0.34), material="carved_wood", colour=self.look.trim)
+
+    def stack_position(self) -> float:
+        return pick([-1, 1], self.seed, "stack") * self.look.length * 0.22
+
     def roof(self) -> None:
         look, span = self.look, self.span
         tall, deep = 8.0 * self.scale, 8.0 * self.scale
@@ -523,6 +545,8 @@ class Build:
             self.lay(f"roof/run{i}", f"home_thatch_run_{span}", (lo + (i + 0.5) * step, look.high, 0.0), pick([0.0, 180.0], self.seed, "run", i), (step, tall, deep), "home_thatch", look.straw)
         for hand, end in ((-1, look.ends[0]), (1, look.ends[1])):
             self.lay(f"roof/end{hand}", f"home_thatch_{end}_{span}", (hand * look.length / 2, look.high, 0.0), 0.0 if hand > 0 else 180.0, (0.0, tall, deep), "home_thatch", look.straw)
+        if look.elven:
+            self.leaf_crest(lo, hi)
         if "roof_patch" in look.wear:
             for idx, (px, pz_sign, share, pw, ph, tone) in enumerate((
                 (-look.length * 0.22, 1, 0.42, 1.35, 0.95, "5c4e40"),
@@ -536,7 +560,7 @@ class Build:
         if look.chimney:
             tall_stack = crest + 0.75
             hand = {"left": -1, "right": 1}.get(look.chimney, 0)
-            at = (hand * (look.length / 2 + 0.3), 0.0, 0.0) if hand else (pick([-1, 1], self.seed, "stack") * look.length * 0.22, 0.0, -0.15)
+            at = (hand * (look.length / 2 + 0.3), 0.0, 0.0) if hand else (self.stack_position(), 0.0, -0.15)
             self.lay("chimney", "home_chimney", at, 90.0, (0.0, 12.3 * tall_stack / 6.1, 0.0), "home_stone")
         if look.dormer:
             x = round(-look.shift * 0.9, 2) if abs(look.shift) > 0.5 else pick([-1.9, 1.9], self.seed, "dormer")
@@ -710,6 +734,8 @@ def laid(look: Look, seed: str, side: str) -> dict:
                 row[name] = round(row[name], 2)
     foot = turned(build.on(build.front, look.shift, 0.0), yaw)
     look_data = look.__dict__ | {"seed": seed}
+    if not look.elven:
+        del look_data["elven"]
     if not look.window_groups:
         del look_data["window_groups"]
     return {"key": f"home-{look.kind}", "family": FAMILY, "placements": rows, "door_foot": [round(v, 4) for v in foot], "door_side": side, "look": look_data}

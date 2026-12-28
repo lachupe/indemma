@@ -2,6 +2,18 @@
 	"schema": 1,
 	"roofed": {"elven": "elven_house", "elven_ruined": "elven_house_ruined"},
 	"places": {
+		"space:airy-house": {"elven_house": "havens_house"},
+		"space:centre-of-a-village": {"elven_house": "rivendell_house"},
+		"space:cobblestone-street": {"elven_house": "havens_house"},
+		"space:corridor-through-dense-trees-by-a-wooden-gate": {"elven_house": "havens_house"},
+		"space:elostirion": {"elven_house": "havens_house"},
+		"space:entranceway-inside-a-farmhouse": {"elven_house": "rivendell_house"},
+		"space:hidden-passage": {"elven_house": "rivendell_house"},
+		"space:house-1483": {"elven_house": "rivendell_house"},
+		"space:hythe-on-the-celebrant": {"elven_house": "havens_house"},
+		"space:inside-the-mindon": {"elven_house": "havens_house"},
+		"space:isolated-house": {"elven_house": "havens_house"},
+		"space:tower-overlooking-the-plains": {"elven_house": "havens_house"},
 		"space:rivendell-2": {"elven_house": "rivendell_house"},
 		"space:the-path-over-the-bruinen": {},
 		"space:northern-entrance-of-the-last-homely-home": {},
@@ -938,6 +950,38 @@
 			"variants": {"wall_detail": ["elven_house_ruined/wall-window-empty"]},
 			"own_leaf": {"file": "elven/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true},
 			"pillar_parts": {"foot": "elven/pillar-foot", "shaft": "elven/pillar-shaft", "head": "elven/pillar-head"}
+		},
+		"elven_edhil_ruined": {
+			"dir": "elven_house_ruined",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "none",
+			"files": {"wall": "elven_house_ruined/wall-ruined", "wall_half": "../house_parts/rivendell/bay-half", "wall_detail": "elven_house_ruined/wall-window-empty", "corner": "../house_parts/rivendell/corner", "gate": "../house_parts/rivendell/gate", "gate_open": "../house_parts/rivendell/gate"},
+			"variants": {"wall_detail": ["elven_house_ruined/wall-window-empty", "../house_parts/rivendell/bay-plain"]},
+			"front": ["wall_detail", "wall"],
+			"own_leaf": {"file": "../house_parts/rivendell/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true},
+			"pillar_parts": {"foot": "../house_parts/rivendell/pillar-foot", "shaft": "../house_parts/rivendell/pillar-shaft", "head": "../house_parts/rivendell/pillar-head"}
+		},
+		"elven_edhil_hall_ruined": {
+			"dir": "elven_house_ruined",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "none",
+			"files": {"wall": "../house_parts/rivendell/bay-plain", "wall_half": "../house_parts/rivendell/bay-half", "wall_detail": "elven_house_ruined/wall-window-empty", "corner": "../house_parts/rivendell/corner", "gate": "../house_parts/rivendell/gate", "gate_open": "../house_parts/elven/gate-wide"},
+			"variants": {"wall_detail": ["elven_house_ruined/wall-window-empty", "elven_house_ruined/wall-ruined"]},
+			"front": ["wall_detail", "wall"],
+			"own_leaf": {"file": "../house_parts/rivendell/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true},
+			"pillar_parts": {"foot": "../house_parts/rivendell/pillar-foot", "shaft": "../house_parts/rivendell/pillar-shaft", "head": "../house_parts/rivendell/pillar-head"}
+		},
+		"elven_edhil_blind_ruined": {
+			"dir": "elven_house_ruined",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "none",
+			"files": {"wall": "elven_house_ruined/wall-ruined", "wall_half": "../house_parts/rivendell/bay-half", "wall_detail": "../house_parts/rivendell/bay-plain", "corner": "../house_parts/rivendell/corner", "gate": "../house_parts/rivendell/gate", "gate_open": "../house_parts/rivendell/gate"},
+			"front": ["wall_detail", "wall"],
+			"own_leaf": {"file": "../house_parts/rivendell/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true},
+			"pillar_parts": {"foot": "../house_parts/rivendell/pillar-foot", "shaft": "../house_parts/rivendell/pillar-shaft", "head": "../house_parts/rivendell/pillar-head"}
 		},
 		"numenorean_ruined": {
 			"dir": "numenorean",

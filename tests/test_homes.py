@@ -54,6 +54,41 @@ class HomesTest(unittest.TestCase):
                     want = [size or made for size, made in zip(row["size"], piece_of(row)["made"], strict=True)]
                     self.assertTrue(all(a <= b <= c for a, b, c in zip(low, want, high, strict=True)), (kind, seed, row["part"], want))
 
+    def test_elven_crest_follows_the_ridge_and_clears_the_stack(self):
+        for kind in ("hut", "cabin", "farmhouse"):
+            for seed in SEEDS:
+                look = replace(homes.look_of(kind, seed), chimney="ridge")
+                plain = homes.laid(look, seed, "south")
+                self.assertNotIn("elven", plain["look"])
+                self.assertFalse(any(row["part"] == "crest_bud" for row in plain["placements"]))
+                made = homes.laid(replace(look, elven=True), seed, "south")
+                self.assertEqual(plain["door_foot"], made["door_foot"])
+                self.assertEqual(made, homes.laid(homes.Look.from_saved(made["look"]), seed, "south"))
+                stack, = [row for row in made["placements"] if row["part"] == "home_chimney"]
+                crest = [row for row in made["placements"] if row["part"] == "crest_bud"]
+                self.assertTrue(crest)
+                for row in crest:
+                    low, high = piece_of(row)["size"]
+                    for a, b, c in zip(low, row["size"], high, strict=True):
+                        self.assertLessEqual(a, b)
+                        self.assertLessEqual(b, c)
+                    x, y, z = row["origin"]
+                    self.assertEqual(z, 0)
+                    self.assertLessEqual(abs(x) + row["size"][0] / 2, look.length / 2)
+                    self.assertGreater(abs(x - stack["origin"][0]) - row["size"][0] / 2, 0.6)
+                    top = look.high + look.depth * homes.PITCH / 2 + 0.45 * homes.Build(look, seed).scale
+                    self.assertLess(y - row["size"][1] / 2, top)
+                    self.assertGreater(y, top)
+
+    def test_log_hall_has_carved_arch_instead_of_farm_hatch(self):
+        look = replace(homes.look_of("barn", "hall"), wall="log", depth=5.6, elven=True)
+        for side in homes.COMPASS:
+            made = homes.laid(look, "hall", side)
+            parts = [row["part"] for row in made["placements"]]
+            self.assertNotIn("home_hatch", parts)
+            self.assertEqual(parts.count("gable_arch"), 1)
+            self.assertEqual(parts.count("door_leaf"), 1)
+
     def test_the_door_and_its_leaf_face_the_way(self):
         for kind in homes.table()["types"]:
             for side, (x, z) in OUT.items():
