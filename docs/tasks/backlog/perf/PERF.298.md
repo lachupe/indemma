@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Shaders track"
 verification: {"measurement": "Intel Mobile paired cold and warm runs with peak memory and DRAW counts"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "no_early_open_smoke, shader_warmup_smoke, warmup_default_smoke"
 deep_check: "Inspect laptop timing, quiet barriers and memory after short waits"
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Shaders track"]
+stage: "in-progress"
+branch: "perf/cold-mobile-1228"
+worktree: "mume3d-cold-mobile-1228"
+assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-cold-mobile-1228", "branch": "perf/cold-mobile-1228", "started": "2026-12-28T03:03:46Z"}
 ---
 
 # PERF.298 — Enable measured two-round waits between Intel Mobile cold shader batches
