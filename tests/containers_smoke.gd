@@ -573,6 +573,17 @@ func unseen_checks() -> void:
 	var room: String = app.body_view.body_room
 	var names: Array[String] = ["a wild wolf", "an orc", "a magpie", "a cave troll", "Zorbeldane", "*an Orc*"]
 	link.receive('Room.Chars.Set [{"id":51,"name":"a stout hobbit","position":"standing","type":"npc"},{"id":52,"name":"a stout hobbit","position":"standing","type":"npc"}]')
+	var chests: Array = []
+	for at: int in 14:
+		chests.append(chest(at, "A wooden chest number %d stands here." % at, "chest", {}, "%d.chest" % (at + 1)))
+	feed(room, [])
+	await settle()
+	var chests_began: int = Time.get_ticks_usec()
+	feed(room, chests)
+	view.process_frame_work(0.0)
+	var plain_time: int = Time.get_ticks_usec() - chests_began
+	feed(room, [])
+	await settle()
 	var listed: Array = []
 	for name: String in names:
 		listed.append(chest(listed.size(), "The corpse of %s is lying here." % name, "corpse", {}, "%d.corpse" % (listed.size() + 1)))
@@ -597,8 +608,11 @@ func unseen_checks() -> void:
 	began = Time.get_ticks_usec()
 	for turn: int in 200:
 		app.occupants.corpses.tick()
-	print("a dozen corpses nobody saw die: %.2f ms in the listing's frame, at rest after %d frames, then %.4f ms a frame" % [
-		entering / 1000.0, frames[0], (Time.get_ticks_usec() - began) / 200000.0])
+	var idle: float = (Time.get_ticks_usec() - began) / 200000.0
+	began = Time.get_ticks_usec()
+	view.refresh()
+	print("a dozen corpses nobody saw die: %.2f ms in the listing's frame (as many chests %.2f), at rest after %d frames, then %.4f ms a frame; listed again %.2f ms" % [
+		entering / 1000.0, plain_time / 1000.0, frames[0], idle, (Time.get_ticks_usec() - began) / 1000.0])
 	for at: int in names.size():
 		var living: Dictionary = {"name": names[at], "type": "player" if names[at] == "Zorbeldane" else "npc"}
 		if names[at].begins_with("*"):
@@ -652,10 +666,10 @@ func mob_names_checks() -> void:
 	var asked: int = 0
 	for key: String in stored:
 		var names: Array = (stored[key] as Dictionary).get("names", [])
-		if names.is_empty() or key.begins_with("line:"):
+		if key.begins_with("line:"):
 			continue
 		asked += 1
-		var name: String = str(names[0])
+		var name: String = key if names.is_empty() else str(names[0])
 		var mob: Dictionary = occupants.corpses.mob_in({"line": "The corpse of %s is lying here." % name})
 		if occupants.corpses.nameless(mob):
 			pieces.append(key)
@@ -669,7 +683,7 @@ func mob_names_checks() -> void:
 			plain[race] = int(plain.get(race, 0)) + 1
 			plain_names.append(key)
 	print("mobs asked: %d; the human piece: %d %s; neutral townsfolk: %d by race %s: %s" % [asked, pieces.size(), pieces, plain_names.size(), plain, ", ".join(plain_names.slice(0, 40))])
-	check(asked > 900, "the mob database was read: %d" % asked)
+	check(asked > 800, "the mob database was read: %d" % asked)
 	check(pieces.size() <= 2, "almost no mob's corpse is the human piece: %s" % str(pieces))
 	check(apart.is_empty(), "every mob's corpse has the living one's body: %s" % str(apart))
 

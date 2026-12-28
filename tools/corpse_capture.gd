@@ -49,8 +49,8 @@ func run() -> void:
 	await create_timer(1.5).timeout
 	await picture(out + "/1-living")
 	for at: int in DEAD.size():
-		link.receive("Room.Chars.Remove %d" % (101 + at))
-		link.receive('MMapper.Combat.Event {"actor":"%s","kind":"death","text":"%s is dead! R.I.P."}' % [DEAD[at], DEAD[at]])
+		link.feed([[Protocol.ROOM_CHARS_REMOVE, 101 + at]])
+		link.feed([[Protocol.MMAPPER_COMBAT_EVENT, {"kind": Protocol.COMBAT_KIND_DEATH, "actor": DEAD[at], "text": "%s is dead! R.I.P." % DEAD[at]}]])
 	await create_timer(5.0).timeout
 	await picture(out + "/2-killed")
 	list(link, room, DEAD)
@@ -81,7 +81,7 @@ func list(link: OfflineLink, room: String, names: PackedStringArray) -> void:
 	var server: String = app.catalogue.room_table.server_of(room)
 	if server.is_valid_int():
 		said["serverId"] = int(server)
-	link.receive("MMapper.Room.Contents " + JSON.stringify(said))
+	link.feed([[Protocol.MMAPPER_ROOM_CONTENTS, said]])
 
 func picture(named: String) -> void:
 	app.rig.pitch = 0.8
