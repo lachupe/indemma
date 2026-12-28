@@ -15,6 +15,7 @@ from tools.house_lab import forts, part_mesh
 FINE, MIDDLE, CORE = 0.0, 0.7, 1.0
 SURFACES = ("body", "trim", "accent")
 HEXA = ((0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7))
+BURIED = (HEXA[0], HEXA[3], HEXA[5])
 WEDGE = ((0, 1, 2), (3, 4, 5), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5))
 DARK = (0.05, 0.05, 0.06)
 SIDES = 40
@@ -40,7 +41,7 @@ class Mesh:
                 p = points[k]
                 self.rows[surface].append((*p, *(way if bent is None else bent[k]), p[across[0]], p[across[1]], *tone, level))
 
-    def solid(self, points, tone, surface="body", level=MIDDLE, faces=HEXA, round_face=None):
+    def solid(self, points, tone, surface="body", level=MIDDLE, faces=HEXA, round_face=None, near=()):
         points = np.asarray(points, float)
         heart = points.mean(axis=0)
         for face in faces:
@@ -48,16 +49,16 @@ class Mesh:
             way = np.cross(ring[1] - ring[0], ring[2] - ring[0])
             ring = ring if way @ (ring.mean(axis=0) - heart) > 0 else ring[::-1]
             bent = [(x / math.hypot(x, z), 0.0, z / math.hypot(x, z)) for x, _, z in ring] if face == round_face else None
-            self.face(ring, tone, surface, level, bent)
+            self.face(ring, tone, surface, FINE if face in near else level, bent)
 
     def box(self, low, high, tone, surface="body", level=MIDDLE):
         (a, b, c), (d, e, f) = low, high
         self.solid([(a, b, c), (d, b, c), (d, b, f), (a, b, f), (a, e, c), (d, e, c), (d, e, f), (a, e, f)], tone, surface, level)
 
-    def block(self, frame, s, y, d, tone, surface="body", level=MIDDLE, worn=0.0):
-        near = [frame(a, b, d[0]) for a, b in ((s[0], y[0]), (s[1], y[0]), (s[1], y[1]), (s[0], y[1]))]
-        far = [frame(a, b, d[1]) for a, b in ((s[0] + worn, y[0] + worn), (s[1] - worn, y[0] + worn), (s[1] - worn, y[1] - worn), (s[0] + worn, y[1] - worn))]
-        self.solid(near + far, tone, surface, level, round_face=HEXA[1] if getattr(frame, "round", False) else None)
+    def block(self, frame, s, y, d, tone, surface="body", level=MIDDLE, worn=0.0, near=()):
+        back = [frame(a, b, d[0]) for a, b in ((s[0], y[0]), (s[1], y[0]), (s[1], y[1]), (s[0], y[1]))]
+        front = [frame(a, b, d[1]) for a, b in ((s[0] + worn, y[0] + worn), (s[1] - worn, y[0] + worn), (s[1] - worn, y[1] - worn), (s[0] + worn, y[1] - worn))]
+        self.solid(back + front, tone, surface, level, near=near, round_face=HEXA[1] if getattr(frame, "round", False) else None)
 
     def turned(self, outline, tone, surface="body", level=CORE):
         rings = [[(math.sin(math.tau * i / SIDES) * r, y, -math.cos(math.tau * i / SIDES) * r) for i in range(SIDES)] for r, y in outline]
@@ -166,7 +167,7 @@ def courses(mesh, frame, start, end, low, high, rise, long, tone, holes=(), clos
             for p, q in spans:
                 fallen = (top is not None and y + step * 0.6 > top((p + q) / 2)) or (lost > 0.0 and rng.random() < lost)
                 if (q - p) * unit > 0.14 and not fallen:
-                    mesh.block(frame, (p + joint / unit, q - joint / unit), (y + joint, y + step - joint), (-deep, proud * rng.uniform(0.6, 1.2)), tone(rng), surface, MIDDLE, 0.012 / unit if unit == 1.0 else 0.006)
+                    mesh.block(frame, (p + joint / unit, q - joint / unit), (y + joint, y + step - joint), (-deep, proud * rng.uniform(0.6, 1.2)), tone(rng), surface, MIDDLE, 0.012 / unit if unit == 1.0 else 0.006, BURIED)
         y += step
 
 
