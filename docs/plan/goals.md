@@ -66,6 +66,7 @@ Follow each ticket for current work and the board for pending answers.
 |---|---|
 | Orga (session workflow, status board, board topics, agent efficiency and evaluations) | FEAT.583, FEAT.713; closed: FIX.1155, FEAT.608, FEAT.620, FEAT.621, FEAT.622, FEAT.623, FEAT.627, FEAT.685, FEAT.688, FIX.1167, FIX.1169 |
 | Readings (gr-1) | FEAT.582 |
+| Dialog reads (MUME replies, inventory and player panels) | FEAT.816, FEAT.817, FEAT.819, FEAT.820, FEAT.821, FEAT.836, FEAT.838, FEAT.840, FEAT.841, FEAT.850, FEAT.853, FEAT.868, FEAT.869, FEAT.870, FEAT.871, FIX.2091, FIX.2092, FIX.2093, FIX.2094, FIX.2095, FIX.2107, FIX.2134, FIX.2135, FIX.2136 |
 
 One name per goal, plus **Orga** and **coordinator**. Use the goal's full name for board notes, topic reports and briefs.
 Merged 2026-12-22:

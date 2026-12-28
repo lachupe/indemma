@@ -10,38 +10,23 @@ verification: {}
 ---
 
 # FEAT.870 — Establish which nested container operations MUME supports
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User, 2026-12-28 — “Nested containers. Investigate what MUME permits and expose it where supported.”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Determine what MUME can name and inspect at each depth before extending the inventory window.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Record supported and refused combinations for carried, worn and room containers. Distinguish storing a bag from addressing its contents while nested.
+- Test two identical outer bags, a closed inner bag and a changed parent. Never substitute a top-level selector or reuse a listing from another parent.
+- If direct addressing is unsupported, document the limitation and keep ordinary manual actions. Otherwise require exact path evidence before offering nested commands and verify both ends after a move.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Start with MUME help and existing captures. Replay anonymized responses in inventory_model_smoke and inventory_actions_smoke. Use an attended session only for unresolved cases.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+FIX.2135 and FIX.2136 cover direct container identity and reconciliation. Neither establishes nested addressing.

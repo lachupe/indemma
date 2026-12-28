@@ -10,38 +10,23 @@ verification: {}
 ---
 
 # FEAT.871 — Use exact XML context in line rules where identical text has different meanings
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User, 2026-12-28 — “Lets just make sure we produce gmcp for everything in xml?”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Follow FEAT.820 by using the existing XML ranges in a concrete rule where the same text can be speech or game output. Keep the existing protocol.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Identify a real false positive and reproduce it. Match the precise occurrence inside speech, a room description or movement, preserving the other occurrences on that line.
+- Exercise Unicode, split chunks, watched rooms and missing ranges. Keep older senders usable and never infer XML positions by searching repeated text.
+- Record which frontend supplies context. Do not assume the MMapper GUI supplies the same ranges as the embedded core.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Use TestXmlElements and TestLineEngine with a repeated phrase, then TestMumeCore replay through the affected rule. Compare with a legacy capture.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+The FEAT.820 review found range production in the shared core and no rule consumer. Start by identifying a rule that benefits before changing behaviour.

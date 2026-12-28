@@ -10,38 +10,24 @@ verification: {}
 ---
 
 # FEAT.869 — Verify marked dialog reads and shop inventory in a live MUME session
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User, 2026-12-28 — “Especially containers and shops.” “But still, cap it with a timeout as before”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Verify FEAT.868 on a build containing both halves. Capture redacted request IDs, capability, target, elapsed time, processed and complete flags, and observed panel state.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Open a shop with unknown carried items. Verify Sell fills after inventory arrives, then confirm stock, a numbered lot, show and value. Compare post-trade carried state with a normal listing.
+- Check duplicate pouches and a corpse after picking up a nearby object. Verify both ends of a transfer, including the visible tab.
+- Check chat, paging, a missing close and a changed target using replay where live interruption would be unsafe. Verify the five-second core deadline, no unconfirmed purchase targets and no repeated mutations.
+- Check guild skills and spells, inn offers, trophies, item details and the legacy fallback. Confirm the shared three instant commands per five seconds limit.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Run quiet_read_smoke, trade_windows_smoke and inventory_actions_smoke. Compare sanitized live results against TestCommandRunner and TestCommandFlow. Follow the live-character notice rules. Do not initiate purchases or transfers for testing.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+The offline gate passed on 4ea5278cce and core bc18ea7. Live behaviour is unverified. First confirm quiet 5 on the release build.
