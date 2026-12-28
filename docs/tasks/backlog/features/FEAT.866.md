@@ -10,12 +10,13 @@ verification: {"live": "With consent on both sides, a groupmate's figure and por
 topic_plan: "self"
 fast_check: "avatar and group frame smokes with a shared, a missing and a damaged value"
 deep_check: "two clients in one group, with and without consent"
-stage: "in-progress"
+review: {"reviewer": "indemma-reviewer (sharing-1228)", "model": "opus", "day": "2026-12-28", "sha": "e9f0661b6aed", "verdict": "land", "check": ["player_looks_smoke"], "source": "<storage>/topics/sharing-1228/review-865-866-867.md", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e"}
+implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
+stage: "handed-over"
 branch: "feat/866-introduce"
 worktree: "mume3d-introduce"
+stage_note: "PLEASE LAND feat/866-introduce @ e9f0661b6a: gate and review green, 2026-12-28."
 assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "machine": "archalpha", "worktree": "mume3d-introduce", "branch": "feat/866-introduce", "started": "2026-12-28T12:49:18Z"}
-implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
-review: {"reviewer": "indemma-reviewer (sharing-1228)", "model": "opus", "day": "2026-12-28", "sha": "e9f0661b6aed", "verdict": "land", "check": ["player_looks_smoke"], "source": "<storage>/topics/sharing-1228/review-865-866-867.md", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e"}
 ---
 
 # FEAT.866 — Players who use Indemma see each other's chosen avatar and body, if both agreed
