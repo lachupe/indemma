@@ -52,3 +52,7 @@ User requested “Go on with prebaking the rock faces as well, align with the ba
 ## Startup polling, 28 December
 
 At f06e58b422 LoadingPanel.gone only needs a live error flag while the Ready message lingers. Use a locked status read instead of copying all 17 stage dictionaries. WindowRoofs.lids_missing can stop at the first missing roof without constructing the full eligible map. Preserve dirty and local-space semantics. See storage/topics/crowd-native-1227/prod/alpha-polling.md. These observations do not explain the earlier long waits.
+
+## Alpha follow-up
+
+User approved the loading linger optimization in parallel on perf/alpha-270-1228. Keep timings open and existing measurements separate. No tests or bakes on Arch.
