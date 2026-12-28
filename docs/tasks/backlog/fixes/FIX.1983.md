@@ -106,3 +106,7 @@ Decided (Bugfixing, 27 Dec): 12862 north keeps its gate, its own words name the 
 ## Decisions and evidence
 
 - 2026-12-28, pictures of main 6bd69ee953 (baked), looked at by the Bugfixing main session: does NOT hold at 13228 north and 18799 east: the palisade has an open gap before the way is found (storage/rented/results/probe-look-nb4-1228-1228-083508-3888879/pics/1983_13228n_u.png, 1983_18799e_u.png). Holds at 9191 south, 13964 west; 105467 north as the user decided. Back in work.
+
+## Decisions and evidence
+
+- 2026-12-28, the Bugfixing main session: a hidden face that cuts a gap in a ring always gets something that closes it; 12862 north, the far face of 12855 south, follows the same rule: the miniature's ring stands closed until the way is found (ADR 0504).
