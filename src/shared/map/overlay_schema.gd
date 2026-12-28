@@ -139,6 +139,7 @@ const FIELDS: Dictionary = {
 	"ceiling_unseen": "flag",
 	"dome": "flag",
 	"roof_state": "roof_state",
+	"roof_open_side": "roof_side",
 	"daylight": "flag",
 	"house_words": "house_words",
 	"envelope": "envelope",
@@ -167,6 +168,7 @@ const BOUNDARY_KINDS: Array[String] = ["stone", "rock", "hedge", "none"]
 const TOWN_EDGE_KINDS: Array[String] = ["stone", "rock", "hedge", "none", "fence", "low_wall", "town_wall"]
 const ELVEN_ROOFS: Array[String] = ["white_tile", "weathered_shingle"]
 const ROOF_STATES: Array[String] = ["whole", "holed", "half", "gone", "unknown"]
+const ROOF_SIDES: Array[String] = ["west", "north", "east", "south"]
 const SIDE_KINDS: Array[String] = ["sea_edge", "open_water", "cliff", "crag", "scree", "ruin_wall", "thorns", "wood_edge", "brush", "fence",
 	"bank", "hedge", "parapet", "low_wall", "earth_wall", "palisade", "town_wall", "railing"]
 const RAIL_MAKES: Array[String] = ["rivendell_rail", "havens_rail", "havens_barricade", "rivendell_wood_rail", "rivendell_dark_rail", "lorien_rail", "lorien_screen"]
@@ -527,6 +529,8 @@ static func valid_value(kind: String, value: Variant) -> bool:
 			return value is String and value in ELVEN_ROOFS
 		"roof_state":
 			return value is String and value in ROOF_STATES
+		"roof_side":
+			return value is String and value in ROOF_SIDES
 		"culture":
 			return value is String and value in MATERIAL_CULTURES
 		"road_style":

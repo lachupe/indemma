@@ -11091,6 +11091,26 @@
    "state": "open"
   },
   {
+   "id": "model.inside",
+   "sees": "whether a building model has an inside to stand in: it has places to stand and fewer than half of them lie inside its solid (the first surface above seen from behind); a model without one is taken off like any house the player enters; a model or plan with no measured row keeps its inside",
+   "stage": "bake (layout: the buildings' roof facts) and the edge step's twin",
+   "owner": "tools/model_doors.py:inside_of",
+   "record": "data/model_doors.json inside {places, solid} per GLB model, measured on its mesh",
+   "readers": [
+    "bake/room_rules/model_doors.py:has_inside",
+    "bake/layout_py/map_buildings.py:keeps_inside",
+    "tools/found_gd/rooms/map_buildings.gd:has_inside"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_model_inside.py"
+   ],
+   "drawn_check": "tests/test_model_inside.py (measured on the meshes); looked at in pictures",
+   "ticket": "FIX.2011",
+   "state": "open"
+  },
+  {
    "id": "house.model_stands",
    "sees": "whether a building model (DoorLook.building_model(): a hand's house_model, a building in place, a hut) stands over a room at all: only where the run time stands a lid over it, or over a ruin (MapBuildings.ruined()) one of whose rooms has a chosen model (MapBuildings.chosen(): a hand's house_model, a building in place or a hut, the one reading of those lines; DoorLook.building_model() resolves its file), which stands as the building in place of a lid (the user, 2026-12-05: \"ruin models - i guess let ruins stand chosen models\", FIX.934 slice 4) (FIX.934 slice 1c; the bake gave the ways of a ruined cottage, 2227, and an open camp, 15690, to models the game never stood; the user: \"I esp. did not like the conclusion, that we do the same things at multiple plaes and only fix one when something breaks\")",
    "stage": "shared rule (the edge step and the window read it alike)",
@@ -11481,6 +11501,28 @@
    ],
    "drawn_check": "tests/test_broken_roofs.py (a hole over the room with rafters through it, one gable left of a half roof, no two faces in one plane)",
    "ticket": "FEAT.633",
+   "state": "open"
+  },
+  {
+   "id": "house.roof_open_side",
+   "sees": "which side of a half-roofed room, or which slope of a plain ruin, has lost its roof: the one side its own words say is gone (data/vocab/room_words.json kit_house.ROOF_SIDE), never the roof of another building and never two sides at once; a hand row `roof_open_side` stands before the words; nothing said leaves the drawn gap as before (FIX.2011: a farmhouse whose words name the walls that still carry the ceiling is open to the west)",
+   "stage": "bake (the buildings' roof facts and the plain house designs) and the client's room ceiling",
+   "owner": "bake/room_rules/side_records/kit_house.py:roof_open_side",
+   "record": "data/world/rooms.json.gz rooms.*.roof_open_side (twin rooms.var; bake/room_rules/room_facts/facts.py), and in a plain house's design name the words no_<face> (tools/house_lab/plain_houses.py leaves that slope out)",
+   "readers": [
+    "bake/room_rules/room_facts/facts.py",
+    "src/runtime/rooms/room_ceiling.gd:left_out",
+    "tools/house_lab/plain_houses.py:fallen_of"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_kit_house.py",
+    "tests/test_hand_roofs.py",
+    "tests/roofless_ceiling_smoke.gd"
+   ],
+   "drawn_check": "tests/roofless_ceiling_smoke.gd (the planks left out lie on the named side)",
+   "ticket": "FIX.2011",
    "state": "open"
   },
   {
