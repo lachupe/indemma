@@ -109,6 +109,20 @@ class Chasms(unittest.TestCase):
         self.assertEqual(holes_under_the_rock(self.field, self.parts), [])
         self.assertGreater(lowest_open_edge(self.parts["bed"]), -DEPTH / 2.0)
 
+    def test_the_bed_stays_under_the_rock_it_opens(self):
+        plain = beside([])
+        before = StoreyField(plain, 0)
+        bed = step.storey_parts(before, plain, 0)["bed"]
+        gone = []
+        for x0, y0, x1, y1 in chasms.joins(self.field):
+            for x in np.arange(x0 + 0.137, x1, 0.45):
+                for y in np.arange(y0 + 0.091, y1, 0.45):
+                    at = np.array([x]), np.array([y])
+                    opened = float(before(*at)[0]) > 0.0 and float(self.field(*at)[0]) <= 0.0
+                    if opened and heights_over(bed, x, y) and not heights_over(self.parts["bed"], x, y):
+                        gone.append((round(float(x), 1), round(float(y), 1)))
+        self.assertEqual(gone, [])
+
     def test_no_face_of_the_floor_is_turned_at_its_lip(self):
         p = beside()
         self.assertEqual(turned_faces(step.storey_parts(StoreyField(p, 0), p, 0)["floor"]), 0)

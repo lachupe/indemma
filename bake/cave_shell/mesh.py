@@ -1941,11 +1941,15 @@ def bed_mesh(f, CX, CY, CF, M, top, floor, built, rim):
     corner more than BED_PAST past the cap's end is drawn back to there (onto_line()), as the cap's are: kept where the grid has it, the bed
     stood out in steps over the void. It stays where drawing it back would bare the rim (drawn_back()). Over a built room the cave passes over
     it keeps to that room's ceiling (over_passed()), one cell of the grid further than the rest of the rock: its own cells are two wide.
+    Where a chasm's joins opened the rock beside a room it lies on as under that rock: it stopped short there, and a look on the slant passed.
     Under a pit or a chasm it is one basin closed all round (pits.under()): with an open edge down there, a look on the slant ran out under it."""
     deep, floor = pits.under(f, CX, CY, CF, floor)
     jx, ix = (np.unique(np.append(np.arange(0, n, 2), n - 1)) for n in CF.shape)
     at = np.ix_(jx, ix)
-    rock = (CF > 0.0) & (M < EDGE_OUT)
+    rock = CF > 0.0
+    for x0, y0, x1, y1 in chasms.joins(f):
+        rock |= (CX >= x0) & (CX <= x1) & (CY >= y0) & (CY <= y1)
+    rock &= M < EDGE_OUT
     rock = rock[:-1, :-1] | rock[1:, :-1] | rock[:-1, 1:] | rock[1:, 1:]
     under = ((CF > -BED_INTO) & (M < -GRID))[at]
     need = np.logical_or.reduceat(np.logical_or.reduceat(rock, jx[:-1], axis=0), ix[:-1], axis=1)
