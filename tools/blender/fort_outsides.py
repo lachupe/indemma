@@ -1101,7 +1101,6 @@ def portcullis(part, frame, hole, depth):
 
 
 def keep_gate(part, spec):
-    rng = part.rng
     box, high, gate = spec["box"], spec["high"], spec["portcullis"]
     x0, x1, z0, z1 = box
     thick = 0.45
