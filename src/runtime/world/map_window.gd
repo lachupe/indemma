@@ -12,6 +12,7 @@ var buildings := BuildingIndex.new()
 var stand_in_renew: StandInRenew = StandInRenew.new(self)
 var ladder: RoomLadder = RoomLadder.new(self)
 var desired: Array[String] = []
+var grade_doors: Array[String] = []
 var pending: Array[String] = []
 var far_rooms: Dictionary[String, bool] = {}
 var far_houses: Dictionary[String, bool] = {}
@@ -325,6 +326,12 @@ func refresh(id: String) -> void:
 	var around: String = id
 	desired = window_rooms(around, reach_for(id) * Grid.SIZE)
 	desired = desired.filter(func(room: String) -> bool: return catalogue.drawn(room) and StoreyRead.drawn_with(layout, room, id))
+	grade_doors.clear()
+	if layout.frame_of(id) != MapLayout.WORLD and layout.ground_record(id).has("hb"):
+		var levels := levels_drawn(id)
+		for room: String in desired:
+			if layout.storey_of(room) not in levels:
+				grade_doors.append(room)
 	_radius_seen = radius
 	pending.clear()
 	var wanted: Dictionary[String, bool] = {}
@@ -1458,7 +1465,15 @@ func window_rooms(around: String, reach: float) -> Array[String]:
 	var layout: MapLayout = catalogue.layout
 	var result: Array[String] = [around]
 	var most: int = maxi(limit, WHOLE_STOREY_MOST) if reach > EYES_REACH * Grid.SIZE and storey_reach(around) > 0 else limit
-	for level: int in levels_drawn(around):
+	var levels := levels_drawn(around)
+	if layout.frame_of(around) != MapLayout.WORLD and layout.ground_record(around).has("hb"):
+		for side: int in 4:
+			for to: String in catalogue.known_outgoing(around, Grid.SIDES[side]):
+				if result.size() >= most:
+					return result
+				if to in layout.beside(around, side) and layout.storey_of(to) not in levels and to not in result and not layout.deathtrap(to):
+					result.append(to)
+	for level: int in levels:
 		for candidate: String in RectIndex.near_point(layout, layout.centre_of(around), reach / Grid.SIZE, layout.frame_of(around), level):
 			if result.size() >= most:
 				break

@@ -4,9 +4,11 @@
   "desc_phrases": ["great hall", "throne", "thorin", "erebor", "dwarrowdelf", "khazad-d", "royal", "king under the mountain"],
   "kinds": [
     {"look": "shrine", "name_words": ["shrine", "temple", "tomb", "tombs", "crypt", "mausoleum", "sepulchre"], "desc_phrases": ["shrine to", "the shrine", "an altar", "the altar", "sarcophagi", "sarcophagus"]},
-    {"look": "work", "floor": "rock", "name_words": ["smithy", "smithies", "forge", "forges", "ironworks", "foundry", "smelter", "smeltery", "mine", "mines", "quarry", "excavation", "excavations"], "desc_phrases": ["smelting pots", "great anvil", "a large anvil", "blast furnace", "iron ore", "excavation tools", "still being excavated"]},
+    {"look": "work", "floor": "rock", "name_words": ["smithy", "smithies", "forge", "forges", "ironworks", "foundry", "smelter", "smeltery", "mine", "mines", "quarry", "excavation", "excavations"], "desc_phrases": ["smelting pots", "great anvil", "a large anvil", "blast furnace", "iron ore", "excavation tools", "still being excavated", "scarred by the picks of dwarven miners", "a recent excavation, and is as yet unused"]},
     {"look": "market", "name_words": ["trader", "traders", "bazaar", "marketplace"], "desc_phrases": ["modelled as an avenue", "marketplace", "market square"]},
-    {"look": "ruby", "name_words": ["barazinkheled", "rubies"], "desc_phrases": ["lined by bright rubies", "hall of rubies"]},
-    {"look": "homes", "name_words": ["home", "homes", "dwelling", "dwellings", "apartment", "apartments", "residence", "residences", "quarters"], "desc_phrases": ["residential area", "solitary dwarf resides", "dwarven homes", "network of dwarven homes", "neither is there any ornamentation"]}
+    {"look": "ruby", "name_words": ["rubies"], "desc_phrases": ["lined by bright rubies", "hall of rubies"]},
+    {"look": "grand", "name_words": [], "desc_phrases": ["a great curved ceiling encloses a hall", "grand hall with a curved ceiling", "all along this passage hang axes", "the walls are covered in tapestries of semi-precious stones"]},
+    {"look": "common", "name_words": [], "desc_phrases": ["claim lodging for the night"]},
+    {"look": "homes", "name_words": ["home", "homes", "dwelling", "dwellings", "apartment", "apartments", "residence", "residences", "quarters"], "desc_phrases": ["residential area", "solitary dwarf resides", "dwarven homes", "network of dwarven homes", "neither is there any ornamentation", "dwarven-homes", "simple homes", "a small line of houses", "this housing section", "the marble walkway takes yet another turn", "a marble hall, though its construction is kept very simple"]}
   ]
 }
