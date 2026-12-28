@@ -211,6 +211,7 @@ func setup_link() -> void:
 	avatar_state.listen(ports.session.link_now())
 	hud.bind_avatar(avatar_state)
 	hud.notices.follow_moments(readers.char_moments)
+	hud.status_corner.follow_moments(readers.char_moments)
 	ports.ui.add_node(quiet)
 	quiet.may_send = func() -> bool: return sink.driving() and not ports.ui.trade_running()
 	quiet.send_package = sink.send_package

@@ -165,16 +165,7 @@ func place_between(cell: Control) -> void:
 	add_child(after)
 	move_child(after, alertness.get_index())
 
-## HUD v1's settings row (round 3; the user, 2026-10-10: "No need to write 'mood', 'alert', 'cast'. Just write wimpy,
-## aggressive. Let it be clickable and selectable." and "Hide alertness unless it is not normal"): bare words, no names
-## ever; a click (left or right) on the mood opens every mood to pick from, as the owner's effort cell does; a bold
-## mood (brave, aggressive, berserk) is drawn warm on a faint warm ground; the alertness stands first, at the row's
-## left, showing "paranoid" in grey while inactive and red while active; each cell keeps its measured width.
-## StatsBar.split_modes() puts the row in this way. Set before the row is shown.
 var bare: bool = false
-## Whether the bare row stands the alertness ("paranoid") at all. The user's first live play-test (2026-10-16):
-## "remove the paranoid alertness badge for now"; its cell, menu and click stay for when it comes back.
-var show_alertness: bool = false
 
 func use_bare() -> void:
 	if bare:
@@ -195,10 +186,8 @@ func use_bare() -> void:
 		alert_menu.add_item(ALERT_WORDS[index].capitalize(), index)
 	alert_menu.id_pressed.connect(func(id: int) -> void: choose_alertness(ALERT_WORDS[id]))
 	add_child(alert_menu)
-	# The alertness first, then its "·", then the mood; the "·" only while the alertness stands.
 	move_child(alertness, 0)
 	move_child(dot, 1)
-	dot.visible = show_alertness
 	fit()
 	_looks.clear()
 	refresh()
@@ -521,9 +510,13 @@ func refresh() -> void:
 	show_pill(mood, "mood", worded(MOOD_LABEL, MOOD_NAME, mood_word),
 		HudStyle.ink(self, mode_token(mood_word) if bare else mood_token(mood_word)))
 	var alert_word: String = alertness_now()
-	show_pill(alertness, "alertness", (ALERT_HIGH if show_alertness else "") if bare else worded(ALERT_LABEL, ALERT_NAME, alert_word),
-		HudStyle.ink(self, (&"danger" if alert_word == ALERT_HIGH else &"text_dim") if bare else
-		UNSAID if alert_word.is_empty() else &"text" if alert_word == ALERT_NORMAL else &"title"))
+	if bare:
+		var shown: String = "" if alert_word == ALERT_NORMAL else alert_word
+		show_pill(alertness, "alertness", shown, HudStyle.ink(self, &"danger" if alert_word == ALERT_HIGH else &"title"))
+		dot.visible = alertness.visible
+	else:
+		show_pill(alertness, "alertness", worded(ALERT_LABEL, ALERT_NAME, alert_word),
+			HudStyle.ink(self, UNSAID if alert_word.is_empty() else &"text" if alert_word == ALERT_NORMAL else &"title"))
 	show_pill(wimpy, "wimpy", wimpy_text() if show_wimpy else "", HudStyle.ink(self, &"warning" if would_flee() else &"text"))
 	if bare:
 		var bold: bool = bold_mood(mood_word)

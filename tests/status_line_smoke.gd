@@ -1,38 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The status rows in the lower right (docs/current/hud-and-input.md, "Lower right: effects, modes and figures"; HUD v1, docs/specs/hud-v1.md §2: no line
-# across the bottom any more), synthetic: the world scene with no map and a link that says it is attached and
-# driving and records what would have been sent, fed MUME's GMCP and MMapper's packages by hand. That the log
-# stands on the bottom inset, in the game or not, and the rows stand right-aligned in the lower right, bottom up:
-# the system strip on the bottom inset, the settings (Mood, Alert, Cast) over it, the figures over those, the
-# effects over them, while the switches are the prompt's flags at the left of the console's command row (HUD v1
-# slice 5); each cell its row's full height, so that a click on a row's last line of pixels still hits; that the
-# lower right's rows stand clear of the log and the bars; that a switch is its bare word and its state its colour (on, off,
-# blocked and unknown all different), a setting "—" while MUME has not said it; that every cell keeps its
-# width, so a state that changes moves no neighbour, a figure's cell holding three digits or a minus and two
-# with its number at its right; that Hidden stands last and only while hidden;
-# what a click on each cell sends (lead and ride, climb, swim, sneak, stat, change mood, change spellcasting,
-# change alertness), that it flips nothing and the cell waits, faded and deaf, for MUME's answer or
-# AWAIT_SECONDS; that the three figures wait together, are drawn old at once when in doubt, and ask the
-# action model before `stat` goes; that only the cells take a click; that the names "Mood", "Cast" and
-# "Alert" are written wherever the settings' row fits right of the cells' narrowest block (1800 down to 1067
-# logical) and dropped, all three, only where it does not (800), each name then in its cell's hint; and that the
-# hints stand clear of one another and of every cell at 1280.
-#
-# HUD v1 round 3 (2026-10-10): the settings are bare words, never named, a click opens every value and a pick sends
-# it, a bold mood is highlighted, paranoid stays grey while inactive and red while active; the figures read
-# "OB 60"; the equipment buttons and a rule stand between the settings and the system strip.
-# The user's first live play-test (2026-10-16): the alias row stands where the equipment buttons stood (they are gone),
-# the alertness ("paranoid") is not drawn for now, and the mood's and the spellcasting's cells are each as wide as
-# their word, so the row's words end flush at its right (the spellcasting's always at the right edge) and a bold
-# mood's ground hugs its word; the other cells keep their widths.
-#
-#   ./run.sh --headless --script tests/status_line_smoke.gd
-
-## Loaded before Hud is named. hud.gd loaded as the root of a load leaves the scripts of its class_name cycle alive
-## at exit (tests/leaks.txt, on unit_frame_smoke), which the leak check counts; one of the scripts that name Hud,
-## loaded first, leaves nothing.
 const FIRST := preload("res://src/runtime/hud/target_bar.gd")
 
 var failed: bool = false
@@ -129,7 +97,7 @@ func cells() -> Array[Button]:
 		all.append(modes.buttons[letter])
 	for figure: String in StatsBar.FIGURES:
 		all.append(stats.figure_cells[figure])
-	all.append_array([badges.mood, stats.effort, badges.alertness])
+	all.append_array([badges.alertness, badges.mood, stats.effort])
 	return all
 
 ## Where every cell but Hidden and the settings' word-wide ones stands, and how wide it is.
@@ -154,7 +122,6 @@ func words() -> String:
 func named(name: String, word: String) -> String:
 	return (name if app.hud.mode_row.labelled else "") + word
 
-## The settings' cells as words() gives them (the alertness not drawn since the play-test, 2026-10-16).
 func settings(mood: String, effort: String) -> String:
 	return "%s | %s" % [named(ModeBadges.MOOD_NAME, mood), named(StatsBar.EFFORT_NAME, effort)]
 
@@ -193,8 +160,6 @@ func run() -> void:
 	await settle(5)
 	check(stats.visible and modes.visible and hud.get("status_strip") == null, "both groups show once the character is in the game, with no strip across the bottom")
 	check(console.get_rect() == dock and hud.info.get_rect() == room, "and the bottom window does not move: %s" % console.get_rect())
-	# HUD v1: the switches are the prompt's flags in the console's command row (slice 5); the settings (Mood, Alert,
-	# Cast) are their own row (Hud.mode_row, StatsBar.split_modes()) under the figures, over the system strip.
 	var mode_row: ModeBadges = hud.mode_row
 	check(console.is_ancestor_of(modes) and stats.get_parent() == hud.status_corner.rows and mode_row == badges and mode_row.get_parent() == hud.status_corner.rows
 		and mode_row.is_ancestor_of(stats.effort) and hud.effects.get_parent() == hud.status_corner.rows and hud.get("corner") == null,
@@ -209,15 +174,16 @@ func run() -> void:
 	var system_at: Rect2 = hud.system.get_global_rect()
 	var right_edge: float = hud.right_edge(screen)
 	check(hud.system.visible and absf(system_at.end.x - right_edge - hud.strip_reserve()) < 0.01 and absf(system_at.end.y - (screen.y - Hud.EDGE_PAD * 0.5)) < 0.01
-		and absf(purse_at.end.x - right_edge) < 0.01 and settings_at.end.x <= purse_at.position.x + 0.01
+		and absf(purse_at.end.x - right_edge) < 0.01 and absf(settings_at.end.x - right_edge) < 0.01
 		and badges.alertness.get_index() < badges.mood.get_index() and badges.mood.get_index() < stats.effort.get_index()
-		and settings_at.end.y <= system_at.position.y - StatusCorner.GROUP_GAP
-		and absf(right.end.x - right_edge) < 0.01 and absf(right.end.y - (settings_at.position.y - Hud.STATUS_GUTTER * 2.0 - StatusCorner.PROGRESS_ROW)) < 0.01
-		and hud.status_corner.progress_row.visible and progress_at.position.y >= right.end.y and progress_at.end.y <= settings_at.position.y
+		and settings_at.end.y + StatusCorner.ROW_GAP <= right.position.y
+		and absf(right.end.x - right_edge) < 0.01 and absf(right.end.y - (progress_at.position.y - Hud.STATUS_GUTTER)) < 0.01
+		and hud.status_corner.progress_row.visible and progress_at.position.y >= right.end.y and progress_at.end.y + StatusCorner.ROW_GAP <= purse_at.position.y
+		and purse_at.end.y <= system_at.position.y - StatusCorner.GROUP_GAP
 		and is_equal_approx(xp_at.position.x, tp_at.position.x) and is_equal_approx(xp_at.size.x, tp_at.size.x)
-		and is_equal_approx(tp_at.position.y - xp_at.end.y, StatusCorner.PROGRESS_GAP) and tp_at.end.y <= settings_at.position.y
+		and is_equal_approx(tp_at.position.y - xp_at.end.y, StatusCorner.PROGRESS_GAP) and tp_at.end.y <= progress_at.end.y
 		and is_equal_approx(xp_at.size.y, StatusCorner.PROGRESS_HEIGHT) and is_equal_approx(tp_at.size.y, StatusCorner.PROGRESS_HEIGHT),
-		"right-aligned bottom up: system strip, modes + small purse money, thin XP line over the TP line, figures: %s, %s, %s, %s on %s"
+		"right-aligned bottom up: system strip, gain and purse, XP and TP bars, figures, modes: %s, %s, %s, %s on %s"
 		% [system_at, settings_at, purse_at, right, screen])
 	var console_at: Rect2 = console.get_global_rect()
 	check(console_at.encloses(left) and left.end.x <= console.input.get_global_rect().position.x + 0.5,
@@ -235,7 +201,7 @@ func run() -> void:
 	check(flush and is_equal_approx(right.size.y, Hud.STATUS_HEIGHT) and is_equal_approx(settings_at.size.y, Hud.STATUS_HEIGHT),
 		"every cell its row's full height and no wider than it needs")
 	check(not badges.alertness.visible and not badges.dot.visible and is_zero_approx(badges.mood.custom_minimum_size.x) and is_zero_approx(stats.effort.custom_minimum_size.x),
-		"no alertness and no dot before the mood (the play-test, 2026-10-16); the mood's and the effort's cells as wide as their words")
+		"no unknown alertness or dot before the mood; the mood's and the effort's cells as wide as their words")
 	for rect: Rect2 in [right, settings_at, system_at]:
 		check(not rect.intersects(console.get_rect()) and rect.position.x >= console.get_rect().end.x and not rect.intersects(hud.bars.get_rect()),
 			"the lower right's rows clear of the log and the bars: %s by %s and %s" % [rect, console.get_rect(), hud.bars.get_rect()])
@@ -305,11 +271,12 @@ func run() -> void:
 	say("Char.Vitals", {"ride": true, "mount-moves": "tired", "climb": "c", "swim": true, "sneak": "s", "mood": "aggressive",
 		"spell-effort": "thorough", "alertness": "paranoid"})
 	say("MMapper.Char.Stat", {"ob": 215, "db": -24, "pb": 108, "armour": 100, "affects": [], "wounds": []})
-	check(words() == "C | R | S | W | OB 215 | DB -24 | PB 108 | Arm 100% | " + settings("aggressive", "thorough"),
+	check(words() == "C | R | S | W | OB 215 | DB -24 | PB 108 | Arm 100% | paranoid | " + settings("aggressive", "thorough"),
 		"on, blocked and the longest values: %s" % words())
 	check(colour(modes.buttons["R"]) == ModeLetters.colour(null, "on") and colour(modes.buttons["C"]) == ModeLetters.colour(null, "on") and colour(modes.buttons["W"]) == ModeLetters.colour(null, "on")
 		and colour(modes.buttons["S"]) == ModeLetters.colour(null, "partial") and colour(badges.mood) == HudStyle.ink(null, &"danger")
-		and not badges.alertness.visible and colour(stats.effort) == HudStyle.ink(null, &"mood_cool"), "aggressive red, paranoid not drawn, thorough casting cool, switches show their states")
+		and badges.alertness.visible and colour(badges.alertness) == HudStyle.ink(null, &"danger") and colour(stats.effort) == HudStyle.ink(null, &"mood_cool"),
+		"aggressive and paranoid red, thorough casting cool, switches show their states")
 	var roomy: bool = true
 	for figure: String in StatsBar.FIGURES:
 		var cell: Button = stats.figure_cells[figure]
@@ -355,6 +322,11 @@ func run() -> void:
 		and "80 tp to the next level" in hud.status_corner.tp_bar.tooltip_text,
 		"XP and TP bars reflect CharVitals progress and hover tooltips: xp=%s tp=%s (%.2f)" % [
 			hud.status_corner.xp_bar.tooltip_text, hud.status_corner.tp_bar.tooltip_text, hud.status_corner.tp_bar.progress])
+	check(not hud.status_corner.xp_gain.visible, "first vitals and matching level reply are a baseline")
+	var before_gain: int = link.sent.size()
+	say("Char.Vitals", {"xp": 1745})
+	check(hud.status_corner.xp_gain.visible and hud.status_corner.xp_gain.text == "+245 xp" and link.sent.size() == before_gain,
+		"the live reader feeds the gain row without sending a command")
 	await drag_wimpy(hud)
 	say("Char.Vitals", {"sneak": "S", "mood": "berserk", "hidden": true})
 	await settle(3)
@@ -497,8 +469,11 @@ func run() -> void:
 	check(sent_since(mark) == ["change spellcasting normal"] and stats.waiting("spell-effort") and stats.effort.disabled and stats.effort.text == named(StatsBar.EFFORT_NAME, "quick")
 		and stats.effort.modulate.a < 0.5, "picking normal sends it, and the effort waits: %s" % [sent_since(mark)])
 	say("Char.Vitals", {"spell-effort": "normal"})
-	check(not badges.alertness.visible and not badges.dot.visible, "paranoid: the alertness is still not drawn (the play-test, 2026-10-16)")
+	check(badges.alertness.visible and badges.alertness.text == "paranoid" and badges.dot.visible, "paranoid alertness stays visible until MUME changes it")
+	say("Char.Vitals", {"alertness": "careful"})
+	check(badges.alertness.visible and badges.alertness.text == "careful", "other alertness words appear as received")
 	say("Char.Vitals", {"alertness": "normal"})
+	check(not badges.alertness.visible and not badges.dot.visible, "normal alertness leaves no cell or separator")
 	check(words() == "C | R | S | W | OB 61 | DB 43 | PB 56 | Arm 45% | " + settings("aggressive", "normal"),
 		"and each follows MUME's answer: %s" % words())
 
@@ -545,17 +520,26 @@ func run() -> void:
 	check(sent_since(mark).is_empty(), "a click just over the row sends no switch: %s" % [sent_since(mark)])
 
 	# -- No names (HUD v1 round 3; the user: "No need to write 'mood', 'alert', 'cast'") --
-	for width: float in [1800.0, 1422.0, 1280.0, 1067.0, 800.0]:
+	say("Char.Vitals", {"alertness": "paranoid"})
+	await settle(2)
+	for width: float in [1800.0, 1422.0, 1280.0, 1067.0, 1024.0, 800.0]:
 		hud.layout(Vector2(width, 800.0))
 		var rect: Rect2 = badges.get_rect()
 		var purse: Rect2 = hud.status_corner.purse_money.get_rect()
 		var figures: Rect2 = stats.get_rect()
-		check(not badges.labelled and badges.mood.text == "aggressive" and stats.effort.text == "normal"
-			and is_equal_approx(purse.end.x, hud.right_edge(Vector2(width, 800.0))) and rect.end.x <= purse.position.x + 0.01
+		var gain: Rect2 = hud.status_corner.xp_gain.get_global_rect()
+		check((not hud.variables.visible or hud.variables.get_global_rect().end.y + StatusCorner.GROUP_GAP <= rect.position.y)
+			and rect.end.y + StatusCorner.ROW_GAP <= figures.position.y
+			and hud.status_corner.tp_bar.get_global_rect().end.y + StatusCorner.ROW_GAP <= gain.position.y
+			and gain.end.x + StatusCorner.GROUP_GAP <= purse.position.x and gain.end.y + StatusCorner.GROUP_GAP <= hud.system.position.y,
+			"at %d wide variables, settings, figures, bars, gain and buttons stay spaced" % int(width))
+		check(not badges.labelled and badges.mood.text == "aggressive" and stats.effort.text == "normal" and badges.alertness.visible
+			and is_equal_approx(purse.end.x, hud.right_edge(Vector2(width, 800.0))) and is_equal_approx(rect.end.x, purse.end.x)
 			and is_equal_approx(figures.end.x, hud.right_edge(Vector2(width, 800.0)))
 			and rect.position.x >= console.get_rect().end.x and figures.position.x >= console.get_rect().end.x,
 			"at %d wide the settings and purse money are right-aligned, clear of the log: %s, %s; %s, %s" % [int(width),
 				badges.mood.text, stats.effort.text, rect, figures])
+	say("Char.Vitals", {"alertness": "normal"})
 	hud.layout()
 	await settle(3)
 	check(not badges.labelled and places() == before, "back at 1280 every cell is where it was")

@@ -674,7 +674,7 @@ func _process(delta: float) -> void:
 	FrameBudget.end()
 
 func process_frame_work(delta: float) -> void:
-	status_corner.stat.process_frame_work(delta)
+	status_corner.process_frame_work(delta)
 	notice_left = maxf(notice_left - delta, 0.0)
 	refresh_console()
 	step_room(delta)
