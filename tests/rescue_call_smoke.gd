@@ -292,6 +292,8 @@ func alone() -> void:
 	await settle(2)
 
 func places() -> void:
+	var narrow: Vector2i = root.size
+	root.size = Vector2i(1920, 1080)
 	await alone()
 	say("Room.Chars.Update", {"id": SAM, "fighting": ORC})
 	await settle(2)
@@ -320,6 +322,7 @@ func places() -> void:
 	check((await tap(second)).is_empty() and quick.buttons[1].modulate.a < 1.0, "a button just appeared takes no click and looks at rest: %s" % [sent])
 	await rest()
 	check(quick.buttons[1].modulate.a == 1.0, "and then looks as any other")
+	check(quick.buttons.all(func(button: Button) -> bool: return button.visible), "both offers are drawn: %s" % [quick.labels()])
 	var places_of: Array[float] = [quick.buttons[0].get_global_rect().position.x]
 	var word: String = "rescue " + second.get_slice(" ", 1).to_lower()
 	say("Room.Chars.Update", {"id": SAM if first == "Rescue Sam" else GANDALF, "fighting": null})
@@ -362,6 +365,7 @@ func places() -> void:
 		bar.pending.clear()
 		check(await click(quick.labels()[index]) == [lines[index].trim_prefix("#")], "button %d sends its own member: %s of %s" % [index, sent, lines])
 	say("Group.Remove", 4)
+	root.size = narrow
 
 func crowded() -> void:
 	await alone()
