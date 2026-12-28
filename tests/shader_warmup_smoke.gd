@@ -1307,7 +1307,7 @@ func batch_timed_out(make: Callable, stamp: String) -> void:
 	stuck.queue_free()
 	await process_frame
 
-func cold_start(make: Callable, stamp: String, list: String, clock: RoundClock) -> ShaderWarmup:
+func cold_start(make: Callable, stamp: String, list: String, clock: RoundClock, rounds: bool = false) -> ShaderWarmup:
 	ShaderWarmup.remove_stamp(stamp, "test|device")
 	IoQueue.settle(WarmNote.path_of(stamp))
 	DirAccess.remove_absolute(WarmNote.path_of(stamp))
@@ -1316,6 +1316,7 @@ func cold_start(make: Callable, stamp: String, list: String, clock: RoundClock) 
 		cold.shipped_path = list
 	cold.hold = ShaderWarmup.Hold.BLIND
 	cold.threads = clock
+	cold.cold_rounds = rounds
 	cold.begin(true)
 	return cold
 
@@ -1343,10 +1344,10 @@ func proofs_in(waits: PackedStringArray, heavy: String) -> String:
 	said.sort()
 	return ", ".join(said)
 
-func proofs_of(make: Callable, stamp: String, list: String) -> String:
+func proofs_of(make: Callable, stamp: String, list: String, rounds: bool) -> String:
 	var journal := ShaderLines.new()
 	OS.add_logger(journal)
-	var cold: ShaderWarmup = cold_start(make, stamp, list, RoundClock.new())
+	var cold: ShaderWarmup = cold_start(make, stamp, list, RoundClock.new(), rounds)
 	var frames: int = 0
 	while cold.holding_load() and frames < 6000:
 		await process_frame
@@ -1370,22 +1371,15 @@ func cold_proofs(make: Callable, stamp: String, list: String, folder: String) ->
 	var file := FileAccess.open(heavy_list(folder), FileAccess.WRITE)
 	file.store_string(FileAccess.get_file_as_string(list).trim_suffix("}") + ", \"needs\": {\"%s\": {\"heavy\": true}}}" % HEAVY)
 	file.close()
-	var before: String = OS.get_environment(ShaderWarmup.COLD_ROUNDS_ENV)
-	OS.unset_environment(ShaderWarmup.COLD_ROUNDS_ENV)
-	var off: String = await proofs_of(make, stamp, heavy_list(folder))
+	var off: String = await proofs_of(make, stamp, heavy_list(folder), false)
 	check_eq(off, "between still, bind still, heavy still, open still",
-		"with the trial off every wait of a cold start is the fixed quiet one")
-	OS.set_environment(ShaderWarmup.COLD_ROUNDS_ENV, "1")
-	var heavy: String = await proofs_of(make, stamp, heavy_list(folder))
+		"without two rounds every cold wait checks for quiet")
+	var heavy: String = await proofs_of(make, stamp, heavy_list(folder), true)
 	check_eq(heavy, "between two_rounds, bind still, heavy still, open still",
-		"with it on two rounds stand between light batches only: not before a bind, after a heavy kind or before the world opens")
-	var light: String = await proofs_of(make, stamp, "")
+		"two rounds pace light batches only")
+	var light: String = await proofs_of(make, stamp, "", true)
 	check_eq(light, "between two_rounds, bind still, last still, open still",
-		"nor after the last batch")
-	if before.is_empty():
-		OS.unset_environment(ShaderWarmup.COLD_ROUNDS_ENV)
-	else:
-		OS.set_environment(ShaderWarmup.COLD_ROUNDS_ENV, before)
+		"the last batch waits for quiet")
 
 func frames_until(cold: ShaderWarmup, done: Callable) -> bool:
 	var frames: int = 0

@@ -74,7 +74,6 @@ const STAMP: String = "user://warm_up_stamp.json"
 const TEXT_UNREAD: String = "shaders_unread"
 const FEATURES_NEW: String = "features_new"
 const RECIPE: int = 1
-const COLD_ROUNDS_ENV: String = "INDEMMA_COLD_ROUNDS"
 ## Where the engine keeps its pipeline cache (one file a renderer and device: pipelines.*.cache).
 const PIPELINE_CACHE: String = "user://vulkan"
 const PIPELINE_CACHE_SETTING: String = "rendering/rendering_device/pipeline_cache/enable"
@@ -218,7 +217,7 @@ var hold: Hold = Hold.BLIND
 var pass_mode: Pass = Pass.BACKGROUND
 ## `--warm-free-view=early`.
 var free_early: bool = false
-var cold_rounds: bool = OS.get_environment(COLD_ROUNDS_ENV) == "1"
+var cold_rounds: bool = false
 var chunk_mb: float = -1.0
 ## `--warm-up=on|off`, "" where the command line says nothing.
 var forced: String = ""
@@ -451,7 +450,7 @@ static func number(value: float) -> String:
 ## Whether every mode is this adapter's default: the log then says nothing of them.
 func modes_default() -> bool:
 	return hold == hold_default and pass_mode == Pass.BACKGROUND and not free_early \
-		and not cold_rounds and chunk_mb <= 0.0
+		and chunk_mb <= 0.0
 
 func graphics_extra() -> Dictionary:
 	var extra: Dictionary = {"cache_check": cache_evidence} if not cache_evidence.is_empty() else {}
@@ -550,6 +549,7 @@ func adopt(method: String, vendor: String, adapter: String, arguments: PackedStr
 	var modes: Dictionary = modes_by(arguments, hold_default)
 	hold = modes["hold"]
 	pass_mode = modes["pass"]
+	cold_rounds = method == "mobile" and is_intel(vendor, adapter) and hold == Hold.HIDDEN and pass_mode == Pass.BACKGROUND
 	chunk_mb = modes["chunk_mb"]
 	if hold_default != Hold.BLIND:
 		print("Shader warm-up: on this adapter (%s, %s) the default is hold=%s; in force: %s." % [vendor, adapter,
