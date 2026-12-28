@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Dwarven sites"
 verification: {"visual": "Worked dwarven rooms outside the Blue Mountains halls use fitted walls, preserving natural, mixed and Moria interiors"}
 topic_plan: "self"
 fast_check: "dwarven_hall_smoke"
 deep_check: "wall_kits_smoke, ceilings_smoke and western and distant room views"
+implementers: ["01a2bbc1-04f9-7e62-a1d6-fc883b73d72b", "Dwarven sites", "dwarf-sites-1228"]
+stage: "in-progress"
+branch: "feat/dwarf-sites-1228"
+worktree: "mume3d-dwarf-sites-1228"
+assignment: {"session": "dwarf-sites-1228", "name": "Dwarven sites", "machine": "archalpha", "worktree": "mume3d-dwarf-sites-1228", "branch": "feat/dwarf-sites-1228", "started": "2026-12-28T08:28:31Z"}
 ---
 
 # FEAT.849 — Fit the dwarven kit to smaller dwarven sites beyond the Blue Mountains halls, excluding Moria
