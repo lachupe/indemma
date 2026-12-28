@@ -4,6 +4,15 @@ checked: 2026-12-28
 ---
 # Shaders: looks, cost, compiling and old hardware
 
+2026-12-28 · User: “Keep going. Investigate those 14 Mobile specialization requests and see how much faster we can make background replay without slowing down terrain loading. Measure it on the laptop. Build, test, land.
+
+What is background replay?
+How do you eliminate hidden viewport renders?
+
+This sounds like very important improvement.”
+
+PERF.301 checks the Mobile specialization deltas. PERF.230 compares trusted replay with terrain on the laptop. Prior PERF.299 queued after Bake.
+
 2026-12-28 · User: “Keep going. Do we really need to replay all 1726 pipelines if we have zero shader cache misses? See how much of that background replay we can eliminate. And measure cache retention across releases. Build, test, land.
 
 We had 1200 something pipelines, then we apparently reduced all of that a lot, but now its 1726?”
