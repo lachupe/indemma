@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "8033 is shown unfound and found without a crash"}
 topic_plan: "self"
 fast_check: "a repeatable run, red first"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2145-crash-8033-1228"
+worktree: "mume3d-bf-2035"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2035", "branch": "fix/2145-crash-8033-1228", "started": "2026-12-28T04:48:45Z"}
 ---
 
 # FIX.2145 — The game crashes (signal 11, main thread) when room 8033 is shown with its hidden way south unfound
