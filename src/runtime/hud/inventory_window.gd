@@ -743,8 +743,12 @@ func refresh_tabs() -> void:
 	tab_bar.add_tab("Inventory (%d)" % count_of(model.inventory) if model.inventory_known else "Inventory")
 	for tab: Dictionary in model.tabs:
 		var known: Dictionary = model.contents_of(str(tab.id))
-		var counted: bool = known.has("items") and not bool(known.get("closed", false))
-		tab_bar.add_tab(tab_title(tab) + (" (%d)" % count_of(known["items"]) if counted else ""))
+		var suffix: String = ""
+		if model.contents_complete(str(tab.id)):
+			suffix = " (%d)" % count_of(known["items"])
+		elif known.get("complete") == false and known.get("closed") != true:
+			suffix = " (partial)"
+		tab_bar.add_tab(tab_title(tab) + suffix)
 		_tab_ids.append(str(tab.id))
 	_tab_ids.append(GROUND_TAB)
 	tab_bar.add_tab("Ground")
@@ -823,10 +827,9 @@ func filter_storage() -> void:
 func update_storage_note() -> void:
 	var listing: Dictionary = model.contents_of(shown_tab)
 	bulk_button.visible = not shown_tab.is_empty() and not ground_maximized and controller != null and controller.has_method("get_all") and bool(controller.get("confirmed_mode"))
-	bulk_button.disabled = bool(listing.get("closed", false))
-	# Get all names what it takes and from where before it is chosen (FEAT.434): "Get all 5 from Pouch".
+	bulk_button.disabled = bool(listing.get("closed", false)) or listing.get("complete") == false
 	var from: String = tab_title(model.tab_of(shown_tab)) if not shown_tab.is_empty() and not model.tab_of(shown_tab).is_empty() else ""
-	bulk_button.get_popup().set_item_text(0, get_all_words(from, count_of(listing.get("items", [])) if listing.has("items") else -1))
+	bulk_button.get_popup().set_item_text(0, get_all_words(from, count_of(listing.get("items", [])) if model.contents_complete(shown_tab) else -1))
 	bulk_button.get_popup().set_item_text(1, "Get all matching a keyword from %s…" % from if not from.is_empty() else "Get all matching a keyword…")
 	look_button.text = "Open" if bool(listing.get("closed", false)) and controller != null and controller.has_method("open_container") and bool(controller.get("confirmed_mode")) else "Examine" if controller != null and controller.has_method("get_all") and bool(controller.get("confirmed_mode")) else "Look in"
 	if ground_maximized:
@@ -841,6 +844,8 @@ func update_storage_note() -> void:
 		container_note.text = "Contents not loaded"
 	elif bool(listing.get("closed", false)) and not shown_tab.is_empty():
 		container_note.text = "Container is closed"
+	elif listing.get("complete") == false:
+		container_note.text = "Partial listing · Examine again"
 	elif listing.get("listingMode") == "grouped":
 		container_note.text = "Grouped listing · Examine for item order"
 	elif storage.entries.is_empty():

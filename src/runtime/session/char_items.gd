@@ -163,6 +163,7 @@ func on_equipment(payload: Dictionary) -> void:
 		return
 	if Protocol.cut_short(payload):
 		return
+	forget_renumbered(equipment, items, "used", "equipment.")
 	equipment = items
 	equipment_known = true
 	equipment_received += 1
@@ -183,6 +184,7 @@ func on_inventory(payload: Dictionary) -> void:
 	_ask_in = ASK_RETRY_S
 	if behind and inventory_known:
 		return
+	forget_renumbered(inventory, items, "carried", "inventory.")
 	inventory = items
 	inventory_known = true
 	inventory_received += 1
@@ -204,6 +206,40 @@ func on_carried_cut() -> void:
 		_wanted = false
 		carried_doubt_changed.emit()
 
+static func uncertain_containers(before: Array, after: Array, sorter: ItemClassifier) -> Dictionary[String, bool]:
+	var uncertain: Dictionary[String, bool] = {}
+	var signatures: Array[Array] = []
+	for listing: Array in [before, after]:
+		var signature: Array[Array] = []
+		var seen: Dictionary[String, bool] = {}
+		for entry: Variant in listing:
+			if not entry is Dictionary:
+				continue
+			var item_name: String = str(entry.get("name", ""))
+			if not sorter.classify(item_name).container:
+				continue
+			var count: int = int(entry.get("count", 1))
+			if seen.has(item_name) or count > 1:
+				uncertain[sorter.keyword(item_name)] = true
+			seen[item_name] = true
+			signature.append([item_name, count, entry.get("slot")])
+		signatures.append(signature)
+	if signatures[0] != signatures[1]:
+		uncertain["*"] = true
+	return uncertain
+
+func forget_renumbered(before: Array, after: Array, where: String, prefix: String) -> void:
+	if classifier == null or containers.is_empty():
+		return
+	var uncertain: Dictionary[String, bool] = uncertain_containers(before, after, classifier)
+	for key: String in containers.keys():
+		var listing: Dictionary = containers[key]
+		if listing.get("where") != where and not key.begins_with(prefix):
+			continue
+		if uncertain.has("*") or uncertain.has(str(listing.keyword)) or uncertain.has(key.rsplit(".", true, 1)[-1]):
+			containers.erase(key)
+			_doubted.erase(key)
+
 func on_container(payload: Dictionary) -> void:
 	var keyword: String = _text(payload.get("keyword"))
 	var where: String = _text(payload.get("where"))
@@ -216,9 +252,17 @@ func on_container(payload: Dictionary) -> void:
 	for field: String in ["target", "snapshotId", "contentsKnown", "text", "listingMode"]:
 		if payload.has(field):
 			listing[field] = payload[field]
-	var key: String = str(payload.target) if payload.has("target") else container_key(keyword, where)
-	if Protocol.cut_short(payload) and containers.has(key) and not _doubted.has(key):
-		return
+	var key: String = _text(payload.get("target"))
+	if key.is_empty():
+		key = container_key(keyword, where)
+	listing["complete"] = not Protocol.cut_short(payload) and payload.get("contentsKnown") != false
+	if not listing.complete and not listing.closed and containers.has(key) and not _doubted.has(key):
+		var previous: Dictionary = containers[key]
+		if previous.get("complete") == true and not previous.closed:
+			listing["items"] = previous.items
+			listing["listingMode"] = previous.get("listingMode", "unknown")
+		elif previous.get("complete") == false and not previous.closed:
+			return
 	_doubted.erase(key)
 	_keep(containers, key, listing, CONTAINERS_KEPT)
 	containers_received += 1

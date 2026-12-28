@@ -173,7 +173,8 @@ func looked_checks() -> void:
 		+ '"items":[{"name":"a gold ring","count":1,"text":"a gold ring"}]}')
 	link.receive('MMapper.Room.Container {"complete":false,"action":"look","index":0,"result":"contents","target":"chest",'
 		+ '"items":[{"name":"a gold ring","count":1,"text":"a gold ring"}],"text":"chest (here) :"}')
-	check((contents.looked_into(0)["items"] as Array).size() == 2, "a look cut at the pager takes nothing out of the chest")
+	check((contents.looked_into(0)["items"] as Array).size() == 2 and contents.looked_into(0).get("complete") == false
+		and SubjectVerbs.item_target(contents.looked_into(0), 0, sorter).is_empty(), "a cut look retains the chest rows without actionable positions")
 	link.receive('MMapper.Char.Container {"keyword":"chest","where":null,"closed":true,"target":"chest","contentsKnown":false,"items":[]}')
 	check(contents.looked.is_empty(), "a closed reply forgets what was inside")
 	link.receive('MMapper.Char.Container {"keyword":"chest","where":"here","closed":false,"items":[]}')
@@ -189,6 +190,11 @@ func looked_checks() -> void:
 	link.receive(CONTAINER_FRAME)
 	link.receive(CONTENTS_FRAME)
 	check(contents.looked.is_empty(), "and a new room display")
+	link.receive('MMapper.Room.Container {"complete":false,"action":"look","index":0,"result":"empty","target":"chest","items":[]}')
+	check(contents.looked_into(0).get("complete") == false, "a cut first look does not prove a chest empty")
+	contents.on_contents({"serverId": 4321, "entered": false, "objects": [
+		{"index": 0, "name": "an iron chest", "container": true, "keyword": "chest", "target": "chest"}]})
+	check(contents.looked.is_empty(), "a different chest at the old index starts unknown")
 	link.receive('MMapper.Room.Contents {"serverId":123251,"seen":true,"entered":true,"objects":['
 		+ '{"index":0,"line":"The throne of Mandos can be seen in the largest cavern.","name":"throne of Mandos","count":1,'
 		+ '"container":true,"keyword":"throne","target":"throne","holds":[{"name":"piece of cheese","count":1,"text":"piece of cheese"},'
