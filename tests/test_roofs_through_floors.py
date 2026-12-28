@@ -19,7 +19,7 @@ def drawn(rows: dict[str, list], capped: bool = False, people: str = "mannish", 
     for room, row in rows.items():
         made.put("space:made-up", room, row)
     roof = {"smial": False, "house": {}, "culture_around": people}
-    made.world = SimpleNamespace(clusters={"1": {"rooms": ["1"], "capped": [capped], "roof": roof}}, words=lambda room: (room, ""), rooms={"2": {"deathtrap": deadly}})
+    made.world = SimpleNamespace(clusters={"1": {"rooms": ["1"], "capped": [capped], "roof": roof}}, words=lambda room: (room, ""), rooms={"2": {"undrawn": deadly}})
     return made
 
 
@@ -73,7 +73,7 @@ class RoofsThroughFloors(unittest.TestCase):
         self.assertEqual(self.beside(at(0.5, 0, 4 * LEVEL_HEIGHT), aloft=False), [])
         self.assertEqual(self.beside(at(3.0, 0, LEVEL_HEIGHT), aloft=False), [])
 
-    def test_a_deathtrap_over_a_house_is_never_drawn_and_not_named(self):
+    def test_an_undrawn_deathtrap_over_a_house_is_never_drawn_and_not_named(self):
         self.assertEqual(self.over(at(0, 0, LEVEL_HEIGHT), deadly=True), [])
 
     def test_a_plan_is_measured_only_where_the_other_room_lies(self):

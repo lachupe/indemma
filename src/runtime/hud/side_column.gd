@@ -2,8 +2,8 @@ class_name SideColumn
 extends VBoxContainer
 
 const GROUPS: Array[Array] = [
-	[["Who", &"toolbox.who"], ["Where", &"toolbox.where"], ["Whois", &"toolbox.whois"], ["Comms", &"game.comms"]],
-	[["Quests", &"toolbox.quests"], ["Achievements", &"toolbox.achievements"], ["News", &"game.news"]],
+	[["Who", &"toolbox.who"], ["Where", &"toolbox.where"], ["Whois", &"toolbox.whois"], ["Comms", &"game.comms"], ["Group", &"toolbox.group"]],
+	[["Quests", &"toolbox.quests"], ["Achievements", &"toolbox.achievements"], ["News", &"game.news"], ["Maps", &"toolbox.maps"], ["Weather", &"toolbox.weather"]],
 	[["Track", &"toolbox.track"], ["Locate", &"toolbox.locate"], ["Scout", &"toolbox.scout"]],
 ]
 const NAMES: Dictionary[String, String] = {"News": "News & Help"}
@@ -19,9 +19,7 @@ func _init() -> void:
 	add_theme_constant_override("separation", HudStyle.GAP_LIST_ROW)
 	for index: int in range(GROUPS.size() - 1, -1, -1):
 		if index < GROUPS.size() - 1:
-			var divider := HudStyle.rule()
-			divider.name = "Divider%d" % (index + 1)
-			add_child(divider)
+			add_child(SystemButtons.group_divider(index + 1, true))
 		for pair: Array in GROUPS[index]:
 			add_child(_button(str(pair[0]), pair[1]))
 

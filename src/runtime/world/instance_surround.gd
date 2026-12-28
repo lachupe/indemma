@@ -2,6 +2,8 @@ class_name InstanceSurround
 extends Node3D
 
 
+const Filler = preload("res://src/runtime/world/map_filler.gd")
+const GROVE_MODELS: Dictionary[String, String] = {"pine": "trees_1119_pine", "oak": "trees_1119_broad_oak", "beech": "trees_1119_beech"}
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 
 const TILE: float = 16.0
@@ -344,8 +346,11 @@ func build(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, spac
 	if building:
 		stats = {"rooms_ms": job["gathered"], "rooms": kinds.size(), "skies": counts.duplicate(), "building": true}
 
+static func land_level(window: MapWindow, space: StringName, storey: int) -> int:
+	return maxi(storey, window.hillside_top) if window.active_frame == space else storey
+
 static func key_of(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int) -> String:
-	return "%s|%d|%d|%s|%d|%d|%s|%s|%s" % [space, storey, catalogue.layout.version, window.origin,
+	return "%s|%d|%d|%d|%s|%d|%d|%s|%s|%s" % [space, storey, land_level(window, space, storey), catalogue.layout.version, window.origin,
 		DiscoveryPolicy.of(catalogue).map_revision if DiscoveryPolicy.of(catalogue).enabled else -1, catalogue.get_instance_id(),
 		body_place(catalogue.layout, space, window.current), ",".join(left_to_land(window, space).keys()), ways_in_sight(catalogue, window, space, storey)]
 
@@ -407,6 +412,7 @@ static func gather_begin(catalogue: MapCatalogue, overlay: MapOverlay, window: M
 	var state: Dictionary = gather_state(catalogue, overlay, space, storey, window.origin, name, body_place(catalogue.layout, space, window.current),
 		left_to_land(window, space))
 	state["window"] = window
+	state["land_level"] = land_level(window, space, storey)
 	return state
 
 static func gather_state(catalogue: MapCatalogue, overlay: MapOverlay, space: StringName, storey: int, origin: Vector3i, name: String,
@@ -588,7 +594,35 @@ static func footprint_cut(cell: Vector3i, plates: Array[Rect2]) -> Array[Rect2]:
 static func land_of(state: Dictionary, grounds: Array, floors: Array) -> Dictionary:
 	if not bool(state["land"]):
 		return {}
-	return SurroundMesh.land_values(state["catalogue"], state["space"], state["origin"], grounds, int(state["storey"]), floors, state["wells"])
+	var shown := TypedRead.int_of(state, "land_level", TypedRead.int_of(state, "storey"))
+	return SurroundMesh.land_values(state["catalogue"], state["space"], state["origin"], grounds, shown, floors, state["wells"], state.get("overlay") as MapOverlay)
+
+static func job_floors(state: Dictionary, holes: Array[Dictionary]) -> Array:
+	if not bool(state["land"]):
+		return []
+	var floors := FrameLand.floors_of(holes)
+	var catalogue: MapCatalogue = state["catalogue"]
+	var layout := catalogue.layout
+	var space: StringName = state["space"]
+	var storey: int = state["storey"]
+	var hill := TypedRead.dict(TypedRead.dict(layout.space(space), "entry"), "hillside")
+	if not hill.has("storey") or TypedRead.int_of(hill, "storey") != storey:
+		return floors
+	var origin: Vector3i = state["origin"]
+	var left: Dictionary[String, bool] = state["left"]
+	for id: String in SpaceRead.members_of(layout, space):
+		if RectIndex.authored_cell(layout, id).z == storey or left.has(id) or not catalogue.drawn(id):
+			continue
+		if layout.frame_of(id) != space or StoreyRead.standing_hill(layout, id).is_empty():
+			continue
+		var drawn := RoomFloor.drawn_relief(catalogue, id)
+		if drawn.is_empty():
+			continue
+		var plot := {"rect": SurroundMesh.window_rect(layout.rect_of(id), origin),
+			"floor": RectIndex.room_transform(layout, id, space, origin).origin.y, "drawn_relief": drawn}
+		if FrameLand.slopes(plot):
+			floors.append(plot)
+	return floors
 
 static func gather_end(state: Dictionary) -> Dictionary:
 	var catalogue: MapCatalogue = state["catalogue"]
@@ -638,7 +672,8 @@ static func gather_end(state: Dictionary) -> Dictionary:
 					holes.append(seed)
 			look["sea_y"] = level - RectIndex.units(origin).y
 	var seed: int = hash(str(space))
-	var job: Dictionary = {"cache": "%d|%s|%s" % [seed, look, holes.hash()], "views": views_of(catalogue, window, space, state["wedges"]), "frame_land": state["land"], "grounds": land["grounds"], "storey": int(state["storey"]), "floors": FrameLand.floors_of(holes) if bool(state["land"]) else []}
+	var job := {"cache": "%d|%s|%s" % [seed, look, holes.hash()], "views": views_of(catalogue, window, space, state["wedges"]),
+		"frame_land": state["land"], "grounds": land["grounds"], "storey": storey, "floors": job_floors(state, holes)}
 	if SpaceRead.is_wreck(layout, space):
 		look["green"] = 0.0
 		var level: float = SeaRead.sea_level(catalogue.layout, space, storey)
@@ -974,10 +1009,11 @@ func take(made: Dictionary, job: Dictionary) -> void:
 		rock.mesh = kept["rock"]
 		rock.material_override = looks["rock"]
 		DrawReach.none(rock)
-		rock.layers = RenderLayers.ROCK_LAYER
+		rock.layers = RenderLayers.OUTSIDE_LAYER
 		body.add_child(rock)
 	if bool(job.get("frame_land", false)):
 		FrameLand.add_to(body, kept.get("land", {}), FrameLandFile.of(_catalogue), frame, frame_material(looks["ground"]))
+		plant_groves(TypedRead.dict(TypedRead.dict(kept, "land"), "trees"))
 	elif kept["ground"] != null:
 		ground = MeshInstance3D.new()
 		ground.name = "Ground"
@@ -997,6 +1033,35 @@ func take(made: Dictionary, job: Dictionary) -> void:
 		"take_ms": (Time.get_ticks_usec() - taking) / 1000.0,
 		"kept": made.is_empty(), "vertices": kept["vertices"], "tiles": kept["tiles"], "rooms": kinds.size(), "tufts": tufts.tuft_count,
 		"skies": counts.duplicate(), "rock": kept["rock_points"], "ground": kept["ground_points"]}
+
+func plant_groves(trees: Dictionary) -> void:
+	for species: String in trees:
+		var piece: String = GROVE_MODELS[species]
+		var mesh := Filler.dressed(piece, "", {}, false)
+		var chunks: Dictionary[Vector2i, Array] = {}
+		var scale_by := NatureKit.scale_for(piece, 1.0)
+		for tree: Transform3D in TypedRead.arr(trees, species):
+			var chunk := Vector2i((Vector2(tree.origin.x, tree.origin.z) / (Grid.SIZE * 5.0)).floor())
+			if not chunks.has(chunk):
+				chunks[chunk] = []
+			chunks[chunk].append(Transform3D(tree.basis.scaled(Vector3.ONE * scale_by), tree.origin))
+		for chunk: Vector2i in chunks:
+			var poses: Array[Transform3D] = []
+			poses.assign(chunks[chunk])
+			var batch := MultiMesh.new()
+			batch.transform_format = MultiMesh.TRANSFORM_3D
+			batch.mesh = mesh
+			batch.instance_count = poses.size()
+			var largest := 0.0
+			for index: int in poses.size():
+				largest = maxf(largest, poses[index].basis.y.length())
+				batch.set_instance_transform(index, poses[index])
+			var layer := DrawReach.batch(batch, largest)
+			layer.name = "Grove_%s_%d_%d" % [species, chunk.x, chunk.y]
+			layer.layers = RenderLayers.OUTSIDE_LAYER
+			layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+			DrawReach.tree(layer)
+			body.add_child(layer)
 
 func frame_material(fallback: ShaderMaterial) -> ShaderMaterial:
 	if _catalogue == null or RenderPath.method() == "gl_compatibility":

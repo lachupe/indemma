@@ -27,6 +27,7 @@ var map_picker: FileDialog
 
 func _init(explorer_ports: Contexts) -> void:
 	ports = explorer_ports
+	steps = RoomSteps.new(explorer_ports, presses)
 
 var _context_button: MouseButton = MOUSE_BUTTON_NONE
 
@@ -38,6 +39,7 @@ var _aim_clicked: bool = false
 
 ## When each key's command runs and the one release each press gets (FEAT.478): every key event goes through it.
 var presses := KeyPresses.new()
+var steps: RoomSteps
 
 func door_word() -> String:
 	var picked: Dictionary = ports.ui.hud.doors.door() if ports.ui.hud != null and ports.ui.hud.doors != null else {}
@@ -192,6 +194,10 @@ func watch_holds() -> void:
 		return
 	if keyboard_owner() != presses.owner:
 		cancel_holds()
+
+func frame(delta: float) -> void:
+	watch_holds()
+	steps.frame(delta)
 
 ## #aim COMMAND, from a held key: while it is down a left click escapes towards the room clicked; at its end COMMAND
 ## runs, unless a click came or the hold was cut off. Says what was wrong, "" when it aims.
@@ -390,11 +396,6 @@ func select_figure(id: int) -> void:
 	ports.ui.combat.targets.show(id)
 	thing_card.select_figure(id)
 
-## A press on a row of the room card (InfoBar.row_pressed). FIX.239 (the user, 2026-10-17: "Left click in room info and
-## left click in the world (right click, middle click etc) is the same as in the world"): on a figure's row every button
-## runs the figure's mouse Binding as a click on it in the world does (CommandRunner.figure_press(): Left the selection
-## and its card, Right the details dialog, a player's own rebinding included); a thing's row answers its left click as
-## before (row_clicked()).
 func row_pressed(kind: StringName, key: Variant, press: InputEventMouseButton) -> void:
 	ports.ui.viewport().gui_release_focus()
 	if kind == InfoBar.PERSON and key is int and ports.session.room_chars.occupants.has(key):
@@ -408,9 +409,6 @@ func row_pressed(kind: StringName, key: Variant, press: InputEventMouseButton) -
 	elif press.button_index == MOUSE_BUTTON_LEFT:
 		row_clicked(kind, key)
 
-## A click on a row of the room card (InfoBar.row_clicked): the command line lets go of the keys, as at a click on
-## the world. A person's row picks the figure and opens its card, as a click on it in the scene does; a thing's
-## row opens the thing's card, in a fight too. Nothing is sent, but for the inn's price (select_figure()).
 func row_clicked(kind: StringName, key: Variant) -> void:
 	ports.ui.viewport().gui_release_focus()
 	if kind == InfoBar.PERSON and key is int and ports.session.room_chars.occupants.has(key):
@@ -465,6 +463,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	# This handler only runs for events the GUI did not consume, so a field that is taking a keystroke has already
 	# stopped it from arriving. Function keys and Ctrl chords a field refuses reach here even while the command line
 	# is being typed into.
+	if steps.on and not before_play() and steps.takes(key, keyboard_owner()):
+		ports.ui.viewport().set_input_as_handled()
+		return
 	press_in(key, InputBindings.PLAY, true)
 
 const ANSWER_BEFORE_PLAY: Array[String] = ["Sound", "Developer", "Project"]

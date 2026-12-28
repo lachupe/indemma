@@ -160,6 +160,7 @@ var _fired: Dictionary[String, PackedFloat64Array] = {}
 var _tripped: Dictionary[String, bool] = {}
 ## A line of MUME's in progress (hear_output(): text after its last newline).
 var _partial: String = ""
+var _partial_places: Array[Dictionary] = []
 var fates := LineFates.new()
 var reactions := Reactions.new()
 var _by_key: Dictionary[String, Dictionary] = {}
@@ -1165,11 +1166,25 @@ func _unbind(args: String) -> void:
 	changed.emit("bindings", layer)
 
 func reset_binding(key: String) -> void:
+	var dropped: bool = false
 	for layer: InputProfile in [core, character]:
 		if layer.bindings.has(key):
 			drop(layer, "bind|" + key)
-			said.emit("%s back to %s (%s)." % [InputBindings.shown_key(key), "shipped", layer.name], false)
+			dropped = true
 			changed.emit("bindings", layer)
+	if dropped:
+		said.emit(reset_words(key), false)
+
+func reset_words(key: String, naming: Callable = func(layer: String) -> String: return layer) -> String:
+	var bound: Array = effective_bindings().get(key, ["", ""])
+	var now: String = str(bound[0])
+	var from: String = str(bound[1])
+	var input: String = InputBindings.shown_key(key)
+	if from == "system" and not now.is_empty():
+		return "%s is built-in again: %s." % [input, now]
+	if from.is_empty() or from == "system":
+		return "%s has no built-in command: it does nothing." % input
+	return "%s %s, as %s says." % [input, "does: " + now if not now.is_empty() else "does nothing", naming.call(from)]
 
 ## A Client command run with its arguments as given, not split at `;` and not substituted: a Prompted field's text
 ## for a definition (`#prompt button: #button $0`, the alias row's "Add a button…").
@@ -1709,29 +1724,43 @@ func _listing(rule: String) -> String:
 
 func forget_partial() -> void:
 	_partial = ""
+	_partial_places.clear()
 
 ## Terminal output of MUME's as it arrives (a chunk; `go_ahead` where it ends at a prompt): each whole line heard
 ## (hear()). What follows the last newline waits for the next chunk; at a go-ahead it is the prompt, which no action
 ## hears (powwow's #prompt is not here).
-func hear_output(text: String, go_ahead: bool = false) -> void:
-	var lines: PackedStringArray = (_partial + text.replace("\r", "")).split("\n")
+func hear_output(text: String, go_ahead: bool = false, places: Array = []) -> void:
+	var whole: String = _partial + text
+	var held: Array[Dictionary] = _partial_places
+	if not places.is_empty():
+		var before: int = LineFates.width_of(AnsiText.strip(whole)) - LineFates.width_of(AnsiText.strip(text))
+		held = held + LineFates.places_within(places, -before, before + LineFates.width_of(AnsiText.strip(text)))
+	var lines: PackedStringArray = whole.split("\n")
 	_partial = "" if go_ahead else lines[-1]
 	lines.remove_at(lines.size() - 1)
+	var heard: Array[Array] = []
+	var at: int = 0
 	for line: String in lines:
 		var plain: String = AnsiText.strip(line)
+		var width: int = 0 if held.is_empty() else LineFates.width_of(plain)
+		heard.append([plain, LineFates.places_within(held, at, width)])
+		at += width + 1
+	_partial_places = LineFates.places_within(held, at, 0 if held.is_empty() else LineFates.width_of(AnsiText.strip(_partial)))
+	for one: Array in heard:
+		var plain: String = one[0]
 		if listening.call():
 			line_heard.emit(fates.clean(plain))
-		hear(plain)
+		hear(plain, one[1])
 
 ## One line of MUME's: every action that is on and matches runs its commands, each run bounded as a typed line is.
 ## Not while a command runs (the line is what it produced), and not a Gag
 ## (those act on the Log: fate_of_entry()). Returns how many actions fired.
-func hear(raw: String) -> int:
+func hear(raw: String, places: Array = []) -> int:
 	var line: String = fates.clean(raw)
 	if line.is_empty() or _running > 0 or not listening.call():
 		return 0
 	_actions_built()
-	var fate: Dictionary = fates.evaluate_line(raw, "", false, {}, PackedStringArray(), false, true)
+	var fate: Dictionary = fates.evaluate_line(raw, "", false, {}, PackedStringArray(), false, true, places)
 	var fired: int = 0
 	var known: Dictionary = _by_key.duplicate()
 	for heard: Dictionary in fate.get("actions", []):

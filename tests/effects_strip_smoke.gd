@@ -313,6 +313,13 @@ func run() -> void:
 	line("shield", "up")
 	strip.refresh()
 	var shield_mark: EffectsStrip.Mark = strip.marks["shield"]
+	var hero_icons := CharacterEffects.new()
+	hero_icons.source = strip
+	hero_icons.size = Vector2(640, 32)
+	root.add_child(hero_icons)
+	hero_icons.refresh()
+	var ring: CharacterEffects.StateMark = hero_icons.cell_for("shield", false).get_node("StateMark")
+	check(not ring.timer.is_empty() and not ring.timer.measured, "the avatar shows a community ring")
 	check(is_equal_approx(shield_mark.left, 1.0) and not shield_mark.measured and not shield_mark.overrun,
 		"a spell just up: a full ring, community-observed (dashed): %.3f" % shield_mark.left)
 	pass_time(780.0)
@@ -328,6 +335,9 @@ func run() -> void:
 	pass_time(550.0)
 	check(shield_mark.measured and absf(shield_mark.left - 0.5) < 0.01 and strip.countdown_words("shield").ends_with("(measured)"),
 		"this character's own lengths (1000 and 1200 s) win over the cited one: a solid ring, half gone: %s" % strip.countdown_words("shield"))
+	hero_icons.refresh()
+	check(ring.timer.measured and absf(ring.timer.left - 0.5) < 0.01, "avatar uses the same measured duration")
+	hero_icons.free()
 	strip.profile = {}
 	vitals.character = ""
 	stat(["armour", "shield", "strength"])
@@ -596,7 +606,7 @@ func run() -> void:
 	var named: Array = hud.base.get_children().map(func(child: Node) -> String: return str(child.name))
 	check(hud.get("corner") == null and not "AffectsRow" in named and not "EffectBubbles" in named,
 		"the band has no right corner of its own (StatusCorner holds the lower right); no affects row, no bubbles")
-	var group_at := func() -> Vector2: return Vector2(maxf(hud.frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP + GroupButton.ROOM, hud.below_line(hud.top_strip.get_rect().end.y + Hud.EDGE_PAD))
+	var group_at := func() -> Vector2: return Vector2(maxf(hud.frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP, hud.below_line(hud.top_strip.get_rect().end.y + Hud.EDGE_PAD))
 	check(hud.group.position == group_at.call(),
 		"the group right of the player's frame, under the top status row, with an effect on the character: %s beside %s" % [hud.group.position, hud.frame.get_rect()])
 

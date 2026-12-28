@@ -1,6 +1,8 @@
 class_name SideKitDraw
 extends RefCounted
 
+const DwarvenHall = preload("res://src/runtime/rooms/dwarven_hall.gd")
+
 const FADE_REACH: float = 48.0
 const EDGE_PREFIX: String = "Kit_"
 const EDGE_META: StringName = &"side_kit_edge"
@@ -12,6 +14,7 @@ const POST_SHORT: float = 0.05
 const WALL_DEEP: float = 1.0
 const CLOSED_META: StringName = &"side_kit_closed"
 const MASKED_META: StringName = &"side_kit_masked"
+const NATURAL_STONE: String = "natural"
 
 const BUILT_META: StringName = &"side_kit_built_meshes"
 var _built: Dictionary = {}
@@ -54,7 +57,7 @@ func build_looks(pieces: SidePieces, until: int) -> void:
 				return
 	_looks_done = true
 
-static func make_mesh(mesh_name: String, facts: Dictionary) -> Mesh:
+static func make_mesh(mesh_name: String, facts: Dictionary, panel: String = "") -> Mesh:
 	var base_name: String = mesh_name.trim_suffix(":m")
 	var base: Mesh
 	if bool(facts.get("box", false)) and facts.has("look"):
@@ -65,6 +68,8 @@ static func make_mesh(mesh_name: String, facts: Dictionary) -> Mesh:
 		base = plain_box(CaveKit.loaded(CaveKit.DRAWN_KEY + base_name.get_slice(":", 1), str(facts.get("path", ""))))
 	else:
 		base = CaveKit.loaded(CaveKit.DRAWN_KEY + base_name.get_slice(":", 1), str(facts.get("path", "")))
+	if base != null and not panel.is_empty():
+		base = DwarvenHall.panel(base.get_aabb(), panel == "wall-half-column")
 	if base != null and facts.has("cut"):
 		base = cut_piece(base, facts)
 	if base != null and facts.has("flat"):
@@ -191,6 +196,8 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 			tint = Color(float(rgb[0]), float(rgb[1]), float(rgb[2]))
 			saturation = 1.0
 		var stone: String = WallKits.stone_of_file(TypedRead.text(facts, "path"))
+		if look.size() > 4:
+			stone = str(look[4])
 		if not stone.is_empty():
 			return RockSkin.shared(Palette.drawn(Palette.mean_colour(mesh), tint * step * tone, saturation), stone)
 		var source := mesh.surface_get_material(0) as StandardMaterial3D
@@ -199,12 +206,22 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 			if candidate != null and candidate.resource_name in Palette.ROCK_MATERIALS:
 				source = candidate
 				break
-		made = WallSurfaces.dressed(Palette.shade(source, tint * step * tone, saturation))
+		made = WallSurfaces.dressed(Palette.shade(source, tint * step * tone, saturation, 0.0, _bay_detail(path)))
 	return made
+
+static func _bay_detail(path: String) -> int:
+	if path.get_base_dir() == "res://assets/house_parts/rivendell":
+		match path.get_file():
+			"bay-plain.glb", "bay-window.glb", "bay-half.glb":
+				return Palette.DETAIL_ASHLAR
+	return -1
 
 static func cave_look(look: Array, rock: String, facts: Dictionary) -> Array:
 	if rock.is_empty() or WallKits.stone_of_file(TypedRead.text(facts, "path")).is_empty():
 		return look
+	return worn_look(look, rock)
+
+static func worn_look(look: Array, rock: String) -> Array:
 	var worn: Array = look.duplicate()
 	worn.resize(4)
 	worn[0] = rock
@@ -212,6 +229,42 @@ static func cave_look(look: Array, rock: String, facts: Dictionary) -> Array:
 	worn[2] = look[2] if look.size() > 2 else ""
 	worn[3] = [1.0, 1.0, 1.0]
 	return worn
+
+static func cave_faces(groups: Dictionary, meshes: Dictionary, edge: String, shells: TileStore, rock: String, line: Vector3) -> Dictionary:
+	var outward := Vector3.ZERO
+	for face: Array in SidePieces.sides_of(edge):
+		if shells.owns(str(face[0])):
+			outward = RectIndex.side_normal(int(face[1]))
+	if rock.is_empty() or outward == Vector3.ZERO:
+		return groups
+	var cave_folder: String = CaveKit.path_of("wall", WallKits.DEFAULT_FAMILY).get_base_dir()
+	var spur: String = CaveKit.path_of("pillar", WallKits.DEFAULT_FAMILY)
+	var ways: Array = WallKits.way_files().values()
+	var out: Dictionary = {}
+	for group: String in groups:
+		var row: Array = groups[group]
+		var path: String = TypedRead.text(row_facts(row, meshes), "path")
+		if path.get_base_dir() != cave_folder:
+			out[group] = row
+			continue
+		var way: bool = ways.has(path.get_file().get_basename())
+		var towards: Array = []
+		var away: Array = []
+		for pose: Transform3D in poses_of(row[4]):
+			var into: float = (line - pose.origin).dot(outward) if path == spur else pose.basis.z.dot(outward)
+			(towards if way or into > 0.0 else away).append(pose)
+		if not away.is_empty():
+			out[group] = ClosedBays.laid(row, str(row[0]), away)
+		if not towards.is_empty():
+			var made: Array = ClosedBays.laid(row, str(row[0]), towards)
+			var worn: Array = worn_look(made[1], rock)
+			worn.append(NATURAL_STONE)
+			made[1] = worn
+			out[group + "|cave"] = made
+	return out
+
+static func row_facts(row: Array, meshes: Dictionary) -> Dictionary:
+	return row[8] if row.size() > 8 else meshes.get(str(row[0]), {})
 
 static func lining_of(finish: Dictionary, side: String) -> Dictionary:
 	return TypedRead.dict(finish, "faces").get(side, finish)
@@ -723,12 +776,25 @@ static func any_stands(pieces: SidePieces, catalogue: MapCatalogue, keys: Packed
 			return true
 	return false
 
+static func low_side(catalogue: MapCatalogue, edge: String) -> bool:
+	if catalogue == null or not BakedEdges.stands(catalogue):
+		return false
+	var ways := BakedEdges.of(catalogue)
+	for face: Array in SidePieces.sides_of(edge):
+		var way := ways.record_at(str(face[0]), int(face[1]))
+		if way == null or way.key != edge:
+			continue
+		for field: String in ["kit_a", "kit_b"]:
+			if TypedRead.num(TypedRead.dict(way.kit_facts, field), "low") > 0.0:
+				return true
+	return false
+
 static func lays_baked(pieces: SidePieces, catalogue: MapCatalogue, edge: String) -> bool:
 	if not pieces.draws(edge) or not pieces.seen_outside(pieces.edge_index[edge], catalogue) or not pieces.inside_rooms(catalogue, edge).is_empty():
 		return false
 	if TypedRead.dict_of(JsonFile.fixed(StreetDressing.FENCES)).has(edge) and StreetDressing.fence_side(catalogue, edge, edge.get_slice(":", 0)) >= 0:
 		return false
-	return wall_seats(edge, BuildingIndex.resolved(catalogue, "sockets"), 0).is_empty() or edge_spans(catalogue, pieces, edge).is_empty()
+	return wall_seats(edge, BuildingIndex.resolved(catalogue, "sockets"), 0).is_empty() or low_side(catalogue, edge) or edge_spans(catalogue, pieces, edge).is_empty()
 
 static func corner_edge(pieces: SidePieces, catalogue: MapCatalogue, id: String, side: int, next: int) -> String:
 	var line := RectIndex.side_line(catalogue.layout.rect_of(id), side)
@@ -1174,6 +1240,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			holder.set_meta(SideDraw.FRAME_EDGE_META, str(pieces.frame_ways[edge]))
 			holder.set_meta(InsideOnly.STANDING, true)
 		var edge_rooms := PackedStringArray(SidePieces.sides_of(edge).map(func(face: Array) -> String: return str(face[0])))
+		var hall := DwarvenHall.fitted_edge(catalogue, edge_rooms)
 		holder.set_meta("rooms", edge_rooms)
 		var kit_rooms := pieces.inside_rooms(catalogue, edge)
 		if not kit_rooms.is_empty():
@@ -1191,8 +1258,10 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		var fence_entry := TypedRead.dict(fences, edge) if fences.has(edge) else {}
 		var fence_height := TypedRead.num(fence_entry, "height") if fences.has(edge) else -1.0
 		var fence_open := TypedRead.flag(fence_entry, "open") if fences.has(edge) else false
+		InsideOnly.blind(holder, reading[1], walled, reading[3])
 		if fences.has(edge) and stand_fence(holder, pieces, edge, tile, catalogue, fence_height, fence_open):
 			if fence_height > 0.0:
+				holder.visible = inside_shows(holder, here, standing)
 				node.add_child(holder)
 				made += Vector2i(2, 2)
 			else:
@@ -1204,6 +1273,8 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			holder.set_meta(InsideOnly.META, upper_rooms)
 			holder.visible = inside_shows(holder, here)
 		var finish: ShaderMaterial = wall_finish(edge, finishes) if kit_rooms.is_empty() else null
+		if finish != null and low_side(catalogue, edge):
+			finish = null
 		var paired := false
 		var seats: Array[Vector3] = []
 		if finish != null:
@@ -1215,7 +1286,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		var timbers: Array = []
 		var course := TypedRead.dict(BuildingIndex.resolved(catalogue, "courses"), edge)
 		var spans := edge_spans(catalogue, pieces, edge, walled) if not seats.is_empty() else []
-		var hides_way := seats.is_empty() and pieces.entrances.has(edge) and not hidden_ways(catalogue, edge).is_empty()
+		var hides_way := seats.is_empty() and pieces.entrances.has(edge) and (walled or not hidden_ways(catalogue, edge).is_empty())
 		var paints := seats.is_empty() and not holder.has_meta(InsideOnly.META) and not PaintedArch.face_on(catalogue, edge).is_empty()
 		var joins := seats.is_empty() and JoinedWalls.joined_on(edge)
 		if not seats.is_empty() or hides_way or paints or joins:
@@ -1294,14 +1365,25 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 				var apron := pave_wall(catalogue, edge, tile, run, holder, TypedRead.text(pieces.ring_houses, edge), ring, pieces)
 				if apron.has_volume():
 					bases.append(apron)
+		if not cave_rock.is_empty():
+			var shells := TileStore.of(catalogue)
+			var run := wall_line(pieces, edge, shells.owned, catalogue.layout, tile)
+			groups = cave_faces(groups, pieces.kit_meshes, edge, shells, cave_rock, Vector3(run.x, run.y, run.z))
 		for group: String in groups:
 			var row: Array = groups[group]
-			var facts: Dictionary = row[8] if row.size() > 8 else pieces.kit_meshes.get(str(row[0]), {})
+			var facts: Dictionary = row_facts(row, pieces.kit_meshes)
 			if not spans.is_empty():
 				continue
 			if paired and str(row[0]).ends_with(":lining"):
 				continue
-			var shape: Mesh = wall_panel(facts) if paired and panel_facts(facts) else mesh_of(str(row[0]), facts)
+			var part := ""
+			if hall and not paired and finish == null and not facts.has("cut") and not bool(facts.get("box", false)):
+				part = DwarvenHall.panel_kind(TypedRead.text(facts, "path"))
+			var shape: Mesh
+			if not part.is_empty():
+				shape = ModelMeshes.keep(_meshes, "hall|" + str(row[0]), make_mesh.bind(str(row[0]), facts, part))
+			else:
+				shape = wall_panel(facts) if paired and panel_facts(facts) else mesh_of(str(row[0]), facts)
 			if shape == null:
 				continue
 			var rows: PackedFloat32Array = row[4]
@@ -1314,7 +1396,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			var layer: MultiMeshInstance3D = DrawReach.batch(multi, TypedRead.num_of(row[5]))
 			layer.name = "Side_" + str(row[0]).replace(":", "_").replace("/", "_")
 			DrawReach.far(layer, float(row[5]), row[6])
-			var material := piece_finish(finish, str(row[0]))
+			var material := DwarvenHall.stone() if not part.is_empty() else piece_finish(finish, str(row[0]))
 			if material == null:
 				material = material_of(shape, str(row[0]), cave_look(row[1], cave_rock, facts), int(row[2]), facts)
 			layer.material_override = material
@@ -1331,7 +1413,6 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			HouseKitCrown.add_course(holder, "Foundation", bases, HouseScans.material_for("stone"))
 		if not headers.is_empty():
 			HouseKitCrown.add_course(holder, "HouseFrame", headers, frame_material() if timbers.is_empty() else finish)
-		InsideOnly.blind(holder, reading[1], walled)
 		holder.visible = inside_shows(holder, here, standing)
 		node.add_child(holder)
 	return made
@@ -1342,9 +1423,12 @@ static func readings(catalogue: MapCatalogue, edges: Array) -> Array:
 	var out: Array = []
 	for edge: String in edges:
 		var rooms := blind_rooms(catalogue, edge)
-		out.append([edge, rooms, false])
-		if not rooms.is_empty():
-			out.append([edge, rooms, true])
+		var facing: InsideOnly = null
+		if edge.ends_with("|") and not SidePieces.pseudo(edge):
+			facing = InsideOnly.of_exit(catalogue, edge.get_slice(":", 0), edge.trim_suffix("|").get_slice(":", 1))
+		out.append([edge, rooms, false, facing])
+		if facing != null or not rooms.is_empty():
+			out.append([edge, rooms, true, facing])
 	return out
 
 static func blind_rooms(catalogue: MapCatalogue, edge: String) -> PackedStringArray:

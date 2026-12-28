@@ -63,6 +63,9 @@ var item_classifier: ItemClassifier = null
 ## own forget hooks stay theirs.
 var doors: Object = null
 var trade: TradeState = null
+var coin_loot: CoinLoot = CoinLoot.new()
+## The session controller's, made when it asks: a Node it adds to the UI.
+var changed_rooms: ChangedRooms = null
 ## The room a position's MUME id names in the loaded map (MapMatch, ADR 0169).
 var map_match: MapMatch = MapMatch.new()
 ## The clock they share (use_clock()).
@@ -84,6 +87,11 @@ func _init() -> void:
 	HeldNodes.own(self)
 
 ## The whole set, each made here once: the session's composition root.
+func make_changed_rooms() -> ChangedRooms:
+	if changed_rooms == null:
+		changed_rooms = ChangedRooms.new()
+	return changed_rooms
+
 static func build(reactions: Reactions) -> SessionReaders:
 	var readers := SessionReaders.new()
 	readers.room_chars = RoomChars.new()
@@ -117,6 +125,7 @@ static func build(reactions: Reactions) -> SessionReaders:
 	readers.actions = ActionModel.new()
 	readers.mob_db = MobDatabase.new()
 	readers.combat_feed = CombatFeed.new()
+	readers.char_sheet.timers.watch(readers.combat_feed, readers.group, readers.room_chars)
 	readers.char_moments = CharMoments.new()
 	readers.char_moments.watch(vitals, readers.combat_feed)
 	readers.room_event_feed = RoomEventFeed.new()
@@ -148,6 +157,7 @@ func forget(reason: String) -> void:
 		if track != null:
 			track.forget(reason)
 		room_contents.forget()
+		coin_loot.change_room("")
 		return
 	_terminal_tail = ""
 	if actions != null:
@@ -182,6 +192,7 @@ func forget(reason: String) -> void:
 		weather.clear()
 	char_items.forget()
 	room_contents.forget()
+	coin_loot.reset()
 
 ## Puts `items` where the registry's own stood (a host that built its own, a test's).
 func use_char_items(items: CharItemsScript) -> void:
@@ -225,6 +236,7 @@ func use_clock(shared: SessionClock = null) -> void:
 		char_moments.clock = clock.wall
 	if char_sheet != null:
 		char_sheet.clock = clock.seconds
+		char_sheet.timers.clock = clock
 		char_sheet.affects.clock = clock.wall
 	if char_modes != null:
 		char_modes.clock = clock.seconds
@@ -234,6 +246,7 @@ func use_clock(shared: SessionClock = null) -> void:
 		doors.set("clock", clock.msec)
 	if trade != null:
 		trade.clock = clock.seconds
+	coin_loot.clock = clock
 	if char_sheet != null:
 		char_sheet.needs.clock = clock.seconds
 	if quiet != null:

@@ -1,6 +1,6 @@
 {
  "store": "storage/images",
- "count": 1894,
+ "count": 1908,
  "images": [
   {
    "id": "angmar/buildings/dark-fortress-tower",
@@ -35856,6 +35856,338 @@
      "at": "2026-11-05 16:16"
     }
    ]
+  },
+  {
+   "id": "things/prop/havens-arcane-inlay",
+   "file": "havens-arcane-inlay.png",
+   "sha256": "24fd54d95a683d9ea1fc9badafe2bb185dcadabe3aafaa1cd367e78a5b65d802",
+   "made": "2026-12-28",
+   "provider": "tripo",
+   "model": "GPT Image 2.5 (Tripo Studio page, free)",
+   "how": "text",
+   "prompt": "Single realistic textured 3D game asset for reconstruction. A single horizontal white marble wall relief panel 3.24m wide with shallow carved interlocking diamond forms, dark silver geometric inlay and fine arcane incisions, squared edges, no door or handles. Grey Havens coastal Elven craftsmanship, restrained leaf detailing, natural muted materials, subtle use and wear, realistic human scale. Slightly elevated near frontal three quarter view, whole object sharp with empty margins on plain light grey. No people, readable text, floor, scenery, display base or flat shading, no low-poly facets, no toy styling.",
+   "settings": {
+    "aspect_ratio": "16:9"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "kept_at": [
+    "keep/tripo-studio/havens-furnishings-1228/havens-arcane-inlay.png"
+   ],
+   "credits": 0
+  },
+  {
+   "id": "things/prop/havens-armazacs-sorter",
+   "file": "havens-armazacs-sorter.png",
+   "sha256": "043e36dbf7fea6d323dabd9335000d47ee8beb8b29ff8117babb62fefcefa263",
+   "made": "2026-12-28",
+   "provider": "tripo",
+   "model": "GPT Image 2.5 (Tripo Studio page, free)",
+   "how": "text",
+   "prompt": "Single realistic textured 3D game asset for reconstruction. Tall 2.78m antique magical sorting instrument. Single luminous polished smoky quartz prism held upright in thick curved silver prongs on a broad patinated bronze pear shaped housing with graduated metal bands and a stepped integral foot. Medieval craft, no electronics or glow effects. Grey Havens coastal Elven craftsmanship, restrained leaf detailing, natural muted materials, subtle use and wear, realistic human scale. Slightly elevated near frontal three quarter view, whole object sharp with empty margins on plain light grey. No people, readable text, floor, scenery, display base or flat shading, no low-poly facets, no toy styling.",
+   "settings": {
+    "aspect_ratio": "3:4"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "kept_at": [
+    "keep/tripo-studio/havens-furnishings-1228/havens-armazacs-sorter.png"
+   ],
+   "credits": 0
+  },
+  {
+   "id": "things/prop/havens-auction-balance",
+   "file": "havens-auction-balance.png",
+   "sha256": "acddf7ec0610565469e9becd938504de51c8777b11681b654a1d9ee3129d05c7",
+   "made": "2026-12-28",
+   "provider": "tripo",
+   "model": "GPT Image 2.5 (Tripo Studio page, free)",
+   "how": "text",
+   "prompt": "Single realistic textured 3D game asset for reconstruction. Solid 2.5m oak auction desk with heavy central brass beam balance on stout vertical stand, two level weighing dishes on thick rigid hangers, open ledger with indistinct marks to one side and canvas parcels on lower shelf. Grey Havens coastal Elven craftsmanship, restrained leaf detailing, natural muted materials, subtle use and wear, realistic human scale. Slightly elevated near frontal three quarter view, whole object sharp with empty margins on plain light grey. No people, readable text, floor, scenery, display base or flat shading, no low-poly facets, no toy styling.",
+   "settings": {
+    "aspect_ratio": "4:3"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "kept_at": [
+    "keep/tripo-studio/havens-furnishings-1228/havens-auction-balance.png"
+   ],
+   "credits": 0
+  },
+  {
+   "id": "things/prop/havens-clothiers-counter",
+   "file": "havens-clothiers-counter.png",
+   "sha256": "6272e19ff561f145f0abf8649f02c2f3bc3d559cb70bd9d3b7af89ec024acef6",
+   "made": "2026-12-28",
+   "provider": "tripo",
+   "model": "GPT Image 2.5 (Tripo Studio page, free)",
+   "how": "text",
+   "prompt": "Single realistic textured 3D game asset for reconstruction. One 2.44m wide solid oak clothier shop counter with a small inset oval plaque bearing a raised brass tailoring scissors emblem on front centre and one folded length of blue cloth on top. Grey Havens coastal Elven craftsmanship, restrained leaf detailing, natural muted materials, subtle use and wear, realistic human scale. Slightly elevated near frontal three quarter view, whole object sharp with empty margins on plain light grey. No people, readable text, floor, scenery, display base or flat shading, no low-poly facets, no toy styling.",
+   "settings": {
+    "aspect_ratio": "16:9"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "kept_at": [
+    "keep/tripo-studio/havens-furnishings-1228/havens-clothiers-counter.png"
+   ],
+   "credits": 0
+  },
+  {
+   "id": "things/prop/havens-clothiers-rail",
+   "file": "havens-clothiers-rail.png",
+   "sha256": "3300e2fca41aa38e8e42bdf41d6c1835bcaac7fb4977c3f4395fb50233948a79",
+   "made": "2026-12-28",
+   "provider": "tripo",
+   "model": "GPT Image 2.5 (Tripo Studio page, free)",
+   "how": "text",
+   "prompt": "Single realistic textured 3D game asset for reconstruction. One 3m wide freestanding solid oak wardrobe rail on broad feet with bottom shelf, densely hung long medieval tailored coats and cloaks of slate blue, moss and russet wool. Simple strong folds, distinct hems, no mannequins. Grey Havens coastal Elven craftsmanship, restrained leaf detailing, natural muted materials, subtle use and wear, realistic human scale. Slightly elevated near frontal three quarter view, whole object sharp with empty margins on plain light grey. No people, readable text, floor, scenery, display base or flat shading, no low-poly facets, no toy styling.",
+   "settings": {
+    "aspect_ratio": "4:3"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "kept_at": [
+    "keep/tripo-studio/havens-furnishings-1228/havens-clothiers-rail.png"
+   ],
+   "credits": 0
+  },
+  {
+   "id": "things/prop/havens-fish-counter",
+   "file": "havens-fish-counter.png",
+   "sha256": "4eb2f5d1b9ae166fb5921291a89178804206de55188de75139d4e6516ed35a52",
+   "made": "2026-12-28",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "A single detailed realistic 3D game asset isolated on uniform light grey, full object centred with clear margins, slight high three-quarter view from the front. A low fishmonger's counter at an old western Elven seaport, long and broad, 3.2 metres wide, 1.25 deep, 1.1 high. Four stout salt-bleached oak legs joined by lower rails and a pegged apron with a shallow carved curling wave along its worn edge. Two deep wooden trays set into the sloped top, a row of six whole silver mackerel on damp dark bladderwrack and a smaller group of closed oysters and two russet crabs. Visible grain, silvery scales, weathered dovetails, dark damp patches, quiet skilled craftsmanship. Natural real proportions, subdued grey greens, brown timber, restrained highlights, physically convincing worn surfaces, soft diffuse daylight. No people, text, scenery, ground plane, pedestal, canopy, dangling parts, bright colours, toy shapes, flat shading, and no low-poly facets.",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-fish-counter",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2bc3a-aaac-7790-92cc-59ee5b8a3765",
+     "credits": 15,
+     "at": "2026-12-28 11:38"
+    }
+   ],
+   "task": "70f19e31-4d81-4e5b-9e76-1d1bd708dfb6",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/havens-fish-counter/picture.png"
+   ]
+  },
+  {
+   "id": "things/prop/havens-pipe-cabinet",
+   "file": "havens-pipe-cabinet.png",
+   "sha256": "5dfc52f3ae16280d22267a4c9b5f657e4f7b794e66e79746c71fae5ab1db6ebe",
+   "made": "2026-12-28",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "One realistic 3D game asset, isolated on plain light grey with clear margins, slightly elevated front three-quarter view, whole object visible. A fine old sea-Elven pipeweed lounge cabinet, 3.9 metres wide, 2.35 high, 0.75 deep, substantial joined walnut with warm rubbed edges and deep brown patina. Broad closed paneled base cupboards on short feet, recessed upper display with three gently arched bays under a shallow, hand-carved crown. Display a legible row of gracefully curved long wooden smoking pipes with distinct bowls in fitted rests against a dark worn backing, above a shelf of lidded earthenware tobacco jars in muted moss and umber. Slender leaf carving cut into the stiles, small tarnished brass pulls, real timber grain, faded wax finish, traces of use. No front glass glare. Understated close-to-life craftsmanship and natural proportions. Soft even daylight. No surrounding room, floor, base plate, smoke, people, text, bright colour, toy shapes, flat shading, and no low-poly facets.",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-pipe-cabinet",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2bc3c-885f-72a7-91c4-7114dc8af070",
+     "credits": 15,
+     "at": "2026-12-28 11:40"
+    }
+   ],
+   "task": "0306c9cc-1ece-482a-8d61-6d4d654a436a",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/havens-pipe-cabinet/picture.png"
+   ]
+  },
+  {
+   "id": "things/prop/havens-pipe-cabinet-v2",
+   "file": "havens-pipe-cabinet-v2.png",
+   "sha256": "dd6adae0c9c6e1f28fcab70a621d4c087369f776454a5355cb61be5202fcbb76",
+   "made": "2026-12-28",
+   "provider": "tripo",
+   "model": "GPT Image 2.5 (Tripo Studio page, free)",
+   "how": "text",
+   "prompt": "Single realistic textured 3D game asset for reconstruction. Wide shallow walnut pipe cabinet 3.9m by 2.3m high. Straight continuous cornice and plinth, two square recessed bays with three large distinct carved briar smoking pipes per bay, bowls down and straight stems upright secured flat against dark oak backing by one brass band. Lower row of lidded ceramic tobacco jars in a shelf above flush doors. Solid plain sides, straight symmetry, no swirls or loose parts. Grey Havens coastal Elven craftsmanship, restrained leaf detailing, natural muted materials, subtle use and wear, realistic human scale. Slightly elevated near frontal three quarter view, whole object sharp with empty margins on plain light grey. No people, readable text, floor, scenery, display base or flat shading, no low-poly facets, no toy styling.",
+   "settings": {
+    "aspect_ratio": "16:9"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "kept_at": [
+    "keep/tripo-studio/havens-furnishings-1228/havens-pipe-cabinet-v2.png"
+   ],
+   "credits": 0
+  },
+  {
+   "id": "things/prop/havens-redwood-rest",
+   "file": "havens-redwood-rest.png",
+   "sha256": "4578e01b7dee06ef3ee42198b4db5dd99672de3cad236a2c313116b19bffaed2",
+   "made": "2026-12-28",
+   "provider": "tripo",
+   "model": "GPT Image 2.5 (Tripo Studio page, free)",
+   "how": "text",
+   "prompt": "Single realistic textured 3D game asset for reconstruction. A connected group of outdoor furniture in beautifully weathered redwood, two short backless benches facing each other at opposite short ends of a narrow rectangular table on shared sturdy timber runners, 2.75m total length. Long side toward viewer. Clear knee space. No bridge or decking. Grey Havens coastal Elven craftsmanship, restrained leaf detailing, natural muted materials, subtle use and wear, realistic human scale. Slightly elevated near frontal three quarter view, whole object sharp with empty margins on plain light grey. No people, readable text, floor, scenery, display base or flat shading, no low-poly facets, no toy styling.",
+   "settings": {
+    "aspect_ratio": "16:9"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "kept_at": [
+    "keep/tripo-studio/havens-furnishings-1228/havens-redwood-rest.png"
+   ],
+   "credits": 0
+  },
+  {
+   "id": "things/prop/havens-remembrance-drapes",
+   "file": "havens-remembrance-drapes.png",
+   "sha256": "71b3aeaff88cc3ca0641934d78a10d46f3b0fd53432c45bb989d9dc7888be0d0",
+   "made": "2026-12-28",
+   "provider": "tripo",
+   "model": "GPT Image 2.5 (Tripo Studio page, free)",
+   "how": "text",
+   "prompt": "Single realistic textured 3D game asset for reconstruction. One entire 4m wide tall arched window furnishing in pale carved ash with dark leaded glass inset, heavy green curtains gathered both sides woven with delicate faded silver silhouettes of distant elven cities. Complete sill. No surrounding wall. Grey Havens coastal Elven craftsmanship, restrained leaf detailing, natural muted materials, subtle use and wear, realistic human scale. Slightly elevated near frontal three quarter view, whole object sharp with empty margins on plain light grey. No people, readable text, floor, scenery, display base or flat shading, no low-poly facets, no toy styling.",
+   "settings": {
+    "aspect_ratio": "1:1"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "kept_at": [
+    "keep/tripo-studio/havens-furnishings-1228/havens-remembrance-drapes.png"
+   ],
+   "credits": 0
+  },
+  {
+   "id": "things/prop/havens-silks-and-pegs",
+   "file": "havens-silks-and-pegs.png",
+   "sha256": "ae69802ef4d594c404219bc5524746a6c9672ad717fbfff9782d3cd492f7fbd6",
+   "made": "2026-12-28",
+   "provider": "tripo",
+   "model": "GPT Image 2.5 (Tripo Studio page, free)",
+   "how": "text",
+   "prompt": "Single realistic textured 3D game asset for reconstruction. A 3m ash draper's table with integrated tall backboard. Wide silk cloth samples hanging from wooden pegs in sea green, ochre and faded wine above folded fabrics. Clearly separate folds and visible table edge. Grey Havens coastal Elven craftsmanship, restrained leaf detailing, natural muted materials, subtle use and wear, realistic human scale. Slightly elevated near frontal three quarter view, whole object sharp with empty margins on plain light grey. No people, readable text, floor, scenery, display base or flat shading, no low-poly facets, no toy styling.",
+   "settings": {
+    "aspect_ratio": "4:3"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "kept_at": [
+    "keep/tripo-studio/havens-furnishings-1228/havens-silks-and-pegs.png"
+   ],
+   "credits": 0
+  },
+  {
+   "id": "things/prop/havens-tower-standard",
+   "file": "havens-tower-standard.png",
+   "sha256": "5a13a75e711ba233f3222fc2a74b68e7ae6e76c93ec068123b86832151375308",
+   "made": "2026-12-28",
+   "provider": "tripo",
+   "model": "GPT Image 2.5 (Tripo Studio page, free)",
+   "how": "text",
+   "prompt": "Single realistic textured 3D game asset for reconstruction. A suspended square deep red linen tower standard 2.5m across on a thick straight carved horizontal wooden crossbar, central embroidered eight pointed slender silver star and fine faded border, weighted straight hem with shallow vertical folds. No pole. Grey Havens coastal Elven craftsmanship, restrained leaf detailing, natural muted materials, subtle use and wear, realistic human scale. Slightly elevated near frontal three quarter view, whole object sharp with empty margins on plain light grey. No people, readable text, floor, scenery, display base or flat shading, no low-poly facets, no toy styling.",
+   "settings": {
+    "aspect_ratio": "1:1"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "kept_at": [
+    "keep/tripo-studio/havens-furnishings-1228/havens-tower-standard.png"
+   ],
+   "credits": 0
+  },
+  {
+   "id": "things/prop/havens-vaulted-canopy",
+   "file": "havens-vaulted-canopy.png",
+   "sha256": "705262406ad47617b6f7ad2a7a34be91de6a76a977a09346536e91980bd142bd",
+   "made": "2026-12-28",
+   "provider": "tripo",
+   "model": "GPT Image 2.5 (Tripo Studio page, free)",
+   "how": "text",
+   "prompt": "Single realistic textured 3D game asset for reconstruction. Grand 2.45m wide four poster bed with vaulted closed canopy, substantial carved oak posts, rich blue silk coverlet edged in old gold, two pillows, gathered blue corner curtains tied back leaving bed clearly visible. Grey Havens coastal Elven craftsmanship, restrained leaf detailing, natural muted materials, subtle use and wear, realistic human scale. Slightly elevated near frontal three quarter view, whole object sharp with empty margins on plain light grey. No people, readable text, floor, scenery, display base or flat shading, no low-poly facets, no toy styling.",
+   "settings": {
+    "aspect_ratio": "1:1"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "kept_at": [
+    "keep/tripo-studio/havens-furnishings-1228/havens-vaulted-canopy.png"
+   ],
+   "credits": 0
+  },
+  {
+   "id": "things/prop/havens-velvet-settle",
+   "file": "havens-velvet-settle.png",
+   "sha256": "166711b073588df62eaaaac3a4abaed6a7af92a7e95ff17b29bf62b47967fe64",
+   "made": "2026-12-28",
+   "provider": "tripo",
+   "model": "GPT Image 2.5 (Tripo Studio page, free)",
+   "how": "text",
+   "prompt": "Single realistic textured 3D game asset for reconstruction. A long low 2.47m carved walnut settle with a continuous padded deep wine velvet back and seat, rounded wood arms, small worn brass upholstery studs and stout feet. Soft fabric nap, modest creases. Grey Havens coastal Elven craftsmanship, restrained leaf detailing, natural muted materials, subtle use and wear, realistic human scale. Slightly elevated near frontal three quarter view, whole object sharp with empty margins on plain light grey. No people, readable text, floor, scenery, display base or flat shading, no low-poly facets, no toy styling.",
+   "settings": {
+    "aspect_ratio": "16:9"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "kept_at": [
+    "keep/tripo-studio/havens-furnishings-1228/havens-velvet-settle.png"
+   ],
+   "credits": 0
   },
   {
    "id": "things/prop/hitching-rail-timber",

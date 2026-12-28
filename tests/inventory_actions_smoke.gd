@@ -100,6 +100,8 @@ func run() -> void:
 	check_action_bar()
 	check_oil()
 	check_shop()
+	check_shop_left()
+	check_next_shop()
 	check_more_actions()
 	check_counted_anew()
 	await check_put_on_unasked()
@@ -136,6 +138,8 @@ func build() -> void:
 	catalogue.room_table.add(room_record("smithy", {"fields": {"mobflag": ["SHOP", "WEAPON_SHOP"]}}))
 	catalogue.room_table.add(room_record("street", {"fields": {"mobflag": []}}))
 	catalogue.room_table.add(room_record("market", {"fields": {"mobflag": ["SHOP"]}}))
+	catalogue.room_table.add(room_record("armoury", {"fields": {"mobflag": ["SHOP", "ARMOUR_SHOP"]}}))
+	catalogue.room_table.add(room_record("inn", {"fields": {"mobflag": ["RENT"]}}))
 	var features: Array[Node] = [items]
 	var contexts := Contexts.new()
 	contexts.session.readers.use_char_items(items)
@@ -259,6 +263,9 @@ func check_give() -> void:
 	window.enter_give({"id": 7, "name": "Bob", "word": "bob"})
 	window.give_item.connect(inventory.give_item)
 	var mark: int = link.sent.size()
+	window.select_item(window.cell_for("inventory", 0), true)
+	check(window.amount_asked() and since(mark).is_empty(), "a Shift click asks for the gift amount without sending")
+	window.cancel_amount()
 	window.select_item(window.cell_for("inventory", 0))
 	check(since(mark) == ["give bread bob", "give bread bob"], "a click in give mode gives the whole stack: %s" % [since(mark)])
 	mark = link.sent.size()
@@ -437,7 +444,7 @@ func check_containers_and_feedback() -> void:
 	check(titles[1] == "Sable pouch (5)", "a tab counts items, not rows: %s" % [titles])
 	feed("MMapper.Char.Item", {"action": "get", "item": "a loaf of bread", "container": "a sable pouch", "text": "Ok."})
 	feed("MMapper.Char.Container", {"keyword": "pouch", "where": "used", "closed": false, "complete": false, "items": [thing("a loaf of bread", 3)]})
-	check(window.tab_bar.get_tab_title(1) == "Sable pouch (3)", "after a change a cut look shows what it listed: %s" % window.tab_bar.get_tab_title(1))
+	check(window.tab_bar.get_tab_title(1) == "Sable pouch (partial)", "a cut look cannot claim an item count: %s" % window.tab_bar.get_tab_title(1))
 	feed("MMapper.Char.Container", {"keyword": "pouch", "where": "used", "closed": false, "items": [thing("a loaf of bread", 5)]})
 	state(7)
 	mark = link.sent.size()
@@ -603,6 +610,68 @@ func check_shop() -> void:
 		"its words stand whole in the status line, the money as coins in the row: %s" % trade.shop.words.text)
 	trade.close_all()
 	body_room = "street"
+
+func press_bar(label: String) -> void:
+	for child: Node in inventory.window.action_bar.get_children():
+		var button := child as Button
+		if button != null and button.text == label:
+			button.pressed.emit()
+			return
+	check(false, "the bar has %s: %s" % [label, bar_labels()])
+
+func walk_to(room: String) -> void:
+	body_room = room
+	inventory.process_frame_work(0.0)
+
+func check_trading_buttons(here: bool, where: String) -> void:
+	var labels: Array[String] = bar_labels()
+	check(("Offer" in labels) == here and ("Sell" in labels) == here, "%s: Offer and Sell %s: %s" % [where, "shown" if here else "gone", labels])
+
+func check_shop_left() -> void:
+	var window: Variant = inventory.window
+	inventory.open()
+	carry([thing("a great helm"), thing("a loaf of bread", 3)])
+	walk_to("smithy")
+	window.select_item(window.cell_for("inventory", 0))
+	check_trading_buttons(true, "in the shop")
+	press_bar("Sell")
+	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.sell", "status": "done"})
+	carry([thing("a loaf of bread", 3)])
+	walk_to("street")
+	check_trading_buttons(false, "after selling and leaving the shop")
+	walk_to("smithy")
+	check_trading_buttons(true, "back in the shop")
+	window.select_item(window.cell_for("inventory", 0))
+	var asked: int = trade_requests().size()
+	press_bar("Offer")
+	check(trade_requests().size() == asked + 1 and (trade_requests().back()[1] as Dictionary).get("action") == "shop.value",
+		"Offer on the bar asks for shop.value: %s" % [trade_requests().slice(asked)])
+	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.value", "status": "done"})
+	walk_to("inn")
+	check_trading_buttons(false, "after an offer, in the inn")
+	walk_to("smithy")
+	window.select_item(window.cell_for("inventory", 0))
+	window.transfer(drag_of("inventory", 0), window.sell_cell.target())
+	check(not window.action_bar.visible, "a thing dropped on Sell leaves no bar for it")
+	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.sell", "status": "done"})
+	inventory.operations.cancel()
+	walk_to("street")
+
+func check_next_shop() -> void:
+	var window: Variant = inventory.window
+	var sword: Dictionary = thing("a long sword")
+	sword["condition"] = "dented"
+	carry([sword, thing("a metal shield")])
+	for round: Array in [[0, {"smithy": ["Mend"], "market": [], "armoury": []}], [1, {"smithy": [], "armoury": ["Resize"], "market": []}]]:
+		walk_to("street")
+		window.select_item(window.cell_for("inventory", round[0]))
+		for shop: String in round[1]:
+			walk_to(shop)
+			check_trading_buttons(true, shop)
+			var verbs: Array = bar_labels().filter(func(label: String) -> bool: return label in ["Mend", "Resize"])
+			check(verbs == round[1][shop], "row %d in the %s: %s, wanted %s" % [round[0], shop, bar_labels(), round[1][shop]])
+	walk_to("street")
+	check_trading_buttons(false, "after the shops")
 
 # -- The rest of 9.2's actions ---------------------------------------------------------------------
 
@@ -881,6 +950,7 @@ var fighting: bool = false
 var said: int = 0
 
 func check_loot() -> void:
+	inventory.ctx.session.readers.room_contents.classifier = inventory.classifier
 	inventory.ctx.session.readers.room_contents.listen(link)
 	inventory.ctx.session.gate.room_fight_source = func() -> bool: return fighting
 	state(7)
@@ -895,7 +965,61 @@ func check_loot() -> void:
 	check_figure()
 	check_get_all()
 	check_ground_in_fight()
+	check_bounded_containers()
 	state(0)
+
+func check_bounded_containers() -> void:
+	var clock := SessionClock.frozen_at(100000.0)
+	var original: Callable = quiet.clock
+	quiet.clock = clock.seconds
+	quiet.quiet = 5
+	quiet.playing = true
+	quiet.set_process(false)
+	var before: int = link.sent.size()
+	var results: Array[String] = []
+	inventory.operations.completed.connect(func(status: String, _message: String) -> void: results.append(status))
+	check(inventory.look_in(CORPSE_TAB) and quiet.out.get("text") == "examine corpse", "corpse is a bounded examination")
+	var payload: Dictionary = link.frames.back()[1]
+	check(payload.get("container") == true and payload.get("bracket") == true and not payload.has("auto"),
+		"an explicit examination matches a container without becoming a background poll")
+	corpse_listing()
+	check(inventory.operations.active, "the middle listing alone does not release the command")
+	quiet.receive(Protocol.MMAPPER_INPUT_REPLY, {"id": quiet.out.get("id"), "text": "examine corpse",
+		"processed": true, "complete": true, "status": "done"})
+	check(results == ["observed"] and inventory.model.contents_complete(CORPSE_TAB), "confirmed corpse and final marker end the read")
+	clock.advance(6.0)
+	check(inventory.look_in(CORPSE_TAB, AutoCommands.SOURCE_INVENTORY), "automatic check starts")
+	quiet.receive(Protocol.MMAPPER_INPUT_REPLY, {"id": quiet.out.get("id"), "text": "examine corpse",
+		"processed": true, "complete": false, "status": "failed"})
+	check(results == ["observed", "unknown"] and not inventory.operations.active and not inventory.model.contents_complete(CORPSE_TAB),
+		"processed without another listing leaves the old rows unconfirmed")
+	check(link.sent.size() == before, "neither read also sent a plain command")
+	clock.advance(6.0)
+	carry([thing("a small pouch"), thing("a small pouch")])
+	check(inventory.look_in("carried|pouch|2") and quiet.out.get("text") == "examine inventory.2.pouch", "second carried pouch")
+	feed("MMapper.Char.Container", {"keyword": "pouch", "where": "carried", "target": "inventory.2.pouch",
+		"listingMode": "separate", "items": [thing("a rope")]})
+	quiet.receive(Protocol.MMAPPER_INPUT_REPLY, {"id": quiet.out.get("id"), "text": "examine inventory.2.pouch",
+		"processed": true, "complete": true, "status": "done"})
+	check(inventory.model.contents_complete("carried|pouch|2") and results.back() == "observed", "second pouch confirmed")
+	var saved: Dictionary = inventory.model.contents_of("carried|pouch|2").duplicate(true)
+	for outcome: String in ["cancelled", "wrong", "timeout"]:
+		clock.advance(6.0)
+		check(inventory.look_in("carried|pouch|2"), "repeat pouch check")
+		var target: String = "inventory.pouch" if outcome == "wrong" else "inventory.2.pouch"
+		feed("MMapper.Char.Container", {"keyword": "pouch", "where": "carried", "target": target,
+			"listingMode": "separate", "items": [thing("a dagger")]})
+		if outcome == "cancelled":
+			inventory.cancel_operation()
+		quiet.receive(Protocol.MMAPPER_INPUT_REPLY, {"id": quiet.out.get("id"), "text": "examine inventory.2.pouch",
+			"processed": true, "complete": true, "status": "failed" if outcome == "timeout" else "done"})
+		check(inventory.model.contents_of("carried|pouch|2").get("items") == saved.get("items")
+			and not inventory.model.contents_complete("carried|pouch|1"), "failed listing cannot replace either pouch: " + outcome)
+	quiet.stop()
+	quiet.playing = true
+	quiet.quiet = 1
+	quiet.clock = original
+	quiet.set_process(true)
 
 ## FIX.921: with nothing worn (MUME's "You are using: Nothing.", an empty Char.Equipment) the window works as with
 ## anything worn: opened where MMapper confirms commands, its refresh asks the equipment, then the inventory, and ends;

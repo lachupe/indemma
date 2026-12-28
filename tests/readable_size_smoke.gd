@@ -108,9 +108,9 @@ func figure_rule() -> void:
 		"zoomed out the figure is drawn larger, at least the floor: x%.2f, %.1f px" % [figure.sizing.held, tall])
 	check(figure.scale == Vector3.ONE and is_equal_approx(figure.figure_height(), EntityView.HEIGHT), "its own size stays: %s" % str(figure.scale))
 	check(ring == null or is_equal_approx(ring.scale.x, ring_size * figure.sizing.held), "the ring at its feet follows the drawn size")
-	figure.marks.set_selected(true)
+	figure.marks.set_targeted(true)
 	figure.sizing.to(factor)
-	check(is_equal_approx(figure.marks.selection.scale.x, figure.sizing.held), "a selection ring made while held is drawn at the factor: %.2f" % figure.marks.selection.scale.x)
+	check(is_equal_approx(figure.marks.target_ring.scale.x, figure.sizing.held), "a selection ring made while held is drawn at the factor: %.2f" % figure.marks.target_ring.scale.x)
 	figure.plate.position.y = EntityView.HEIGHT + 0.32
 	figure.sizing.to(factor)
 	check(is_equal_approx(figure.plate.position.y, (EntityView.HEIGHT + 0.32) * figure.sizing.held), "a plate placed afresh stands over the drawn head: %.2f" % figure.plate.position.y)
@@ -211,6 +211,24 @@ func crowding_rule() -> void:
 	check(near_box.has_area() and far_box.has_area() and not near_box.intersects(far_box) and far_box.end.y <= near_box.position.y + 0.5,
 		"drawn, the stacked name stands above the other and they do not meet: %s, %s" % [near_box, far_box])
 	check(other_plate.word_box(camera).intersects(near_box), "its box for the crowding is its own place, not the lifted one")
+	var arrow: SteadyLabel = MapRoomView.way_arrow("down") as SteadyLabel
+	root.add_child(arrow)
+	arrow.global_position = Vector3(12.0, 1.0, 0.0)
+	var hatch := Node3D.new()
+	root.add_child(hatch)
+	var door_name: SteadyLabel = RoomExits.door_name_label("trapdoor", Vector3.ZERO, Color.WHITE, hatch, arrow)
+	door_name.global_position = arrow.global_position
+	for frame_index: int in range(30):
+		arrow.steady()
+		door_name.steady()
+		LabelKinds.declutter(camera, 0.05)
+	var arrow_box: Rect2 = LabelKinds.screen_box(camera, arrow)
+	var named_box: Rect2 = LabelKinds.screen_box(camera, door_name)
+	check(arrow.no_depth_test and LabelKinds.room(arrow) == 1.0 and LabelKinds.room(door_name) == 1.0
+		and named_box.end.y <= arrow_box.position.y + 0.5,
+		"a way's arrow and its door's name both stay, the name above, the arrow over the lid: %s, %s" % [arrow_box, named_box])
+	arrow.queue_free()
+	hatch.queue_free()
 	other_plate.queue_free()
 	name_plate.queue_free()
 	exit_word.queue_free()

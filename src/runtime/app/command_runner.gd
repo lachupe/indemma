@@ -75,6 +75,7 @@ var _bound_run: bool = false
 var _bound_about: Dictionary = {}
 var _way_menu: PopupMenu = null
 var _way_commands: Array[String] = []
+var _way_place: Dictionary[String, String] = {}
 
 func _init(explorer_ports: Contexts) -> void:
 	HeldNodes.own(self)
@@ -165,7 +166,7 @@ func _init(explorer_ports: Contexts) -> void:
 		var why: String = input_controller.turn(args)
 		if not why.is_empty():
 			engine.said.emit("#turn: " + why, true), "Camera", "Turn")
-	add("select", "#select [WORD]: what cards and dialogs show: the figure WORD names (the clicked one), its card up; the target stays", select, "Things", "Select")
+	add("select", "#select [WORD]: what cards and dialogs show: the figure WORD names (the clicked one), examined, its details up; the target stays", select, "Things", "Select")
 	add("target", "#target WORD|next|prev|ally|friend|kind|label|a|b|c|clear: whom fight commands hit, and $target (Tab: next); a, b, c: the figure with that label", target, "Things", "Target")
 	add("assist", "#assist: assist the ally picked", func(_a: String, _c: Dictionary) -> void: input_controller.assist(), "Things", "Assist")
 	add("change", "#change mood|cast|alert|wimpy VALUE|next|prev|swap: a mode through the HUD (its word waits, faded, for MUME;"
@@ -191,10 +192,14 @@ func _init(explorer_ports: Contexts) -> void:
 		+ " typed as $0, $1 ... -value: what the field holds as it opens ($target, $tell); -pick: a box first, its options"
 		+ " the variable's list (tellers: who to tell, those you traded tells with first), its word leading $0", ask, "Text", "Prompt")
 	add("send", "#send TEXT: to MUME as it is, no alias or variable", func(args: String, _c: Dictionary) -> void: session_controller.sink.send(args), "Text", "Send")
+	add("label", "#label [WORD]: gives the figure WORD names (the clicked one) a new random label", label_figure, "Things", "Label")
 	add("card", "#card [WORD]: the card of the clicked thing, or of the figure WORD names", card, "Things", "Card")
+	add("coinloot", "#coinloot on|off|status: collect coins from confirmed mob kills this session", func(args: String, _context: Dictionary) -> void:
+		ports.ui.console.write_notice(session_controller.readers.coin_loot.configure(args)), "Things", "Coin looting")
 	add("take", "#take [WORD]: get the clicked loot picture's thing from the ground (`get 2.sword`), or WORD's; with no sure word, `get` on the command line", func(args: String, context: Dictionary) -> void:
 		ground_loot.take(args, context), "Things", "Take")
 	add("examine", "#examine [WORD]: a figure (the clicked one or WORD's) opens its details dialog; a thing of the room is examined as typed", examine, "Things", "Examine")
+	add("place", "#place: open the current place picture and lore", show_place, "Windows", "Place")
 	add("way", "#way toggle|menu [DIR]: open or close a door, or open its actions menu", way, "Things", "Door")
 	add("menu", "#menu: the room menu at the pointer", func(_a: String, context: Dictionary) -> void:
 		var point: Vector2 = context.get("point", ports.ui.viewport().get_mouse_position())
@@ -557,7 +562,7 @@ func setup() -> void:
 	ports.ui.hud.action_bar.engine = engine
 	ports.ui.hud.quick.run = func(command: String, values: Dictionary) -> void: run(command, values)
 	start_places()
-	ports.ui.hud.frame.run = func(command: String) -> void: run(command)
+	ports.ui.console.posture.run = func(command: String) -> void: run(command)
 	ports.ui.console.dismiss_foreground = escape_contexts
 	_poll.name = "RulesPoll"
 	_poll.wait_time = POLL_S
@@ -990,12 +995,21 @@ func input_contexts() -> Array[String]:
 func bindings() -> InputBindings:
 	return ports.ui.hud.bindings
 
+var _first_click: Dictionary[String, Variant] = {}
+
 ## A mouse press on the view: the play context's Binding for it run, true; false where none binds it (the view's own
 ## handling goes on: the camera, the room menu, the minimap) or a window is under the pointer (plain UI).
 func mouse(button: InputEventMouseButton) -> bool:
-	if not button.pressed or ports.ui.pickers_open() or ports.ui.profile_open():
+	if not button.pressed:
 		return false
-	if WorldPointer.covered(ports.ui.viewport()) or input_controller.before_play():
+	var first: Dictionary[String, Variant] = {}
+	if button.button_index == MOUSE_BUTTON_LEFT:
+		if button.double_click:
+			first = _first_click
+		_first_click = {}
+	if ports.ui.pickers_open() or ports.ui.profile_open():
+		return false
+	if (first.is_empty() and WorldPointer.covered(ports.ui.viewport())) or input_controller.before_play():
 		return false
 	if button.button_index == MOUSE_BUTTON_LEFT and input_controller.flee_held():
 		return false
@@ -1004,7 +1018,11 @@ func mouse(button: InputEventMouseButton) -> bool:
 	var looking: bool = ports.body.look.looking
 	var point: Vector2 = ports.ui.viewport().get_visible_rect().get_center() if looking else button.position
 	var context: Dictionary = {"point": point}
-	var on: String = thing_at(point, looking, context)
+	var on: String = str(first["on"]) if not first.is_empty() else thing_at(point, looking, context)
+	if not first.is_empty():
+		context = first["context"]
+	elif button.button_index == MOUSE_BUTTON_LEFT and context.has("figure"):
+		_first_click = {"on": on, "context": context}
 	if on == "zone" and button.button_index == MOUSE_BUTTON_LEFT and not (button.shift_pressed or button.alt_pressed or button.ctrl_pressed):
 		land_zones.open_card(TypedRead.text(context, "zone"))
 		return true
@@ -1043,8 +1061,6 @@ func figure_of(args: String, context: Dictionary) -> int:
 		return -1
 	return ports.session.room_chars.nth_answering(str(target["word"]), TypedRead.int_of(target, "index"))
 
-## #select [WORD]: the figure becomes what the cards and dialogs show (a click's, or WORD's), its card up; a clicked thing
-## or loot picture opens its card. The target stays as it is.
 func select(args: String, context: Dictionary) -> void:
 	var id: int = figure_of(args, context)
 	if id >= 0:
@@ -1054,7 +1070,6 @@ func select(args: String, context: Dictionary) -> void:
 	else:
 		engine.said.emit("#select: no such figure here.", true)
 
-## #target WORD|next|prev|...|clear: whom fight commands hit; `$target` follows (_begin()). The card stays as it is.
 ## #cycle LIST typed or run from a button (a key's press is KeyPresses' own): the toggle, to the list's partner.
 func cycle(args: String, _context: Dictionary) -> void:
 	var cycles: KeyCycles = bindings().cycles
@@ -1117,6 +1132,23 @@ func target(args: String, context: Dictionary) -> void:
 
 const TARGET_WORDS: Array[String] = ["next", "prev", "previous", "ally", "friend", "kind", "label", "a", "b", "c", "clear"]
 
+func label_figure(args: String, context: Dictionary) -> void:
+	var id: int = figure_of(args, context)
+	if id < 0 or ports.ui.combat == null:
+		engine.said.emit("#label: no such figure here.", true)
+		return
+	var targets: TargetState = ports.ui.combat.targets
+	if targets.label_waiting():
+		return
+	var line: String = targets.label_line(id, targets.fresh_word())
+	if line.is_empty():
+		engine.said.emit("#label: nothing to label it by.", true)
+		return
+	if targets.aim_held(id):
+		return
+	if session_controller.sink.send(line):
+		targets.label_asked(line, id)
+
 ## #card [WORD]: the card of the clicked thing, or of the figure WORD names.
 func card(args: String, context: Dictionary) -> void:
 	var id: int = figure_of(args, context) if not args.strip_edges().is_empty() or context.has("figure") else -1
@@ -1144,10 +1176,34 @@ func examine(args: String, context: Dictionary) -> void:
 		return
 	session_controller.sink.send("examine " + word)
 
-## The right button let go at `point` without a drag, on a figure or a thing of the room: the play context's Binding for
-## "Right on mob", "Right on player" or "Right on item" run (shipped: #examine). Says whether one
-## ran; false where nothing is there or the player unbound it, and the room menu follows. A Binding of the player's own
-## is taken at the press (mouse()).
+func show_place(args: String, context: Dictionary) -> void:
+	if not args.strip_edges().is_empty():
+		engine.said.emit("#place takes no arguments.", true)
+		return
+	if land_zones == null or ports.ui.hud == null:
+		return
+	var slug: String = ports.ui.hud.place_slug
+	if context.has("place_room"):
+		var catalogue: MapCatalogue = ports.map.catalogue()
+		var room: String = TypedRead.text(context, "place_room")
+		var dir: String = TypedRead.text(context, "place_dir")
+		slug = land_zones.place_for_context_room(catalogue, room) if dir.is_empty() else land_zones.place_for_entrance(catalogue, room, dir)
+		if slug != TypedRead.text(context, "place_slug"):
+			return
+	if slug.is_empty():
+		engine.said.emit("No place card here.", true)
+		return
+	land_zones.open_place_card(slug)
+
+func clear_place_context() -> void:
+	land_zones.place_card.dismiss()
+	ports.ui.hud.show_place_art({})
+	if _way_menu != null:
+		_way_menu.hide()
+		_way_menu.clear()
+		_way_commands.clear()
+		_way_place.clear()
+
 func door_menu() -> PopupMenu:
 	return _way_menu
 
@@ -1179,13 +1235,14 @@ func way(args: String, context: Dictionary) -> void:
 	if sub == "menu":
 		var raw_point: Variant = context.get("point")
 		var menu_point: Vector2 = raw_point if raw_point is Vector2 else ports.ui.viewport().get_mouse_position()
-		_open_way_menu(one, word, dir, state, menu_point)
+		var body: String = ports.body_view.body_room if not ports.body_view.body_room.is_empty() else ports.body_view.current
+		_open_way_menu(one, word, dir, state, menu_point, TypedRead.text(context, "place_room", body))
 		return
 	var verb: String = "close" if state == "open" else "open"
 	var line: String = ("%s %s %s" % [verb, word, dir]).strip_edges()
 	send_line(line)
 
-func _open_way_menu(one: Dictionary, word: String, dir: String, state: String, point: Vector2) -> void:
+func _open_way_menu(one: Dictionary, word: String, dir: String, state: String, point: Vector2, here: String) -> void:
 	if ports.ui.hud == null:
 		return
 	if _way_menu == null or not is_instance_valid(_way_menu):
@@ -1195,6 +1252,7 @@ func _open_way_menu(one: Dictionary, word: String, dir: String, state: String, p
 		ports.ui.hud.mount(_way_menu, Hud.Mount.ROOT)
 	_way_menu.clear()
 	_way_commands.clear()
+	_way_place.clear()
 	_way_menu.add_separator("%s (%s)" % [word, dir] if not dir.is_empty() else word)
 	var door_row_ui: DoorRow = ports.ui.hud.doors
 	for action: Dictionary in DoorRow.ACTIONS:
@@ -1213,6 +1271,13 @@ func _open_way_menu(one: Dictionary, word: String, dir: String, state: String, p
 	var full_door: String = ("%s %s" % [word, dir]).strip_edges()
 	_way_commands.append("#var door=" + full_door)
 	_way_menu.add_item("Set as current door", set_id)
+	var catalogue: MapCatalogue = ports.map.catalogue() if ports.map != null else null
+	if land_zones != null and catalogue != null and not here.is_empty() and not dir.is_empty():
+		var slug: String = land_zones.place_for_entrance(catalogue, here, dir)
+		if not slug.is_empty():
+			_way_place = {"place_room": here, "place_dir": dir, "place_slug": slug}
+			_way_menu.add_item("Place: %s" % land_zones.places.title_of(slug), _way_commands.size())
+			_way_commands.append("#place")
 	WindowPlace.menu_at(_way_menu, point)
 
 func _on_way_menu_item(id: int) -> void:
@@ -1223,7 +1288,7 @@ func _on_way_menu_item(id: int) -> void:
 	var cmd: String = _way_commands[id]
 	if cmd.is_empty():
 		return
-	run_bound(cmd)
+	run_bound(cmd, _way_place if cmd == "#place" else {})
 
 func right_click(point: Vector2) -> bool:
 	var context: Dictionary = {"point": point}
@@ -1271,6 +1336,10 @@ func figure_press(id: int, press: InputEventMouseButton) -> bool:
 	var kind: String = "player" if RoomChars.is_player(ports.session.room_chars.occupants[id]) else "mob"
 	var context: Dictionary = {"point": ports.ui.viewport().get_mouse_position(), "figure": id}
 	context[kind] = ports.session.room_chars.exact_for(id)
+	if press.button_index == MOUSE_BUTTON_LEFT:
+		if press.double_click:
+			return true
+		_first_click = {"on": kind, "context": context}
 	for input: String in [InputBindings.of_mouse(press, kind), InputBindings.of_mouse(press)]:
 		if input.is_empty():
 			continue

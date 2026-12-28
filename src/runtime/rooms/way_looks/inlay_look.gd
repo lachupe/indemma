@@ -112,16 +112,17 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D, tu
 	face.set_meta("made", "inlay")
 	holder.add_child(face)
 	face.transform = turn * Transform3D(Basis(Vector3.UP, 0.0 if room_way > 0.0 else PI), Vector3(0.0, foot, 0.0))
-	var dark := MeshInstance3D.new()
-	dark.name = "InlayRecess"
-	var hole := BoxMesh.new()
-	hole.size = Vector3(opening.x, opening.y, RECESS)
-	dark.mesh = hole
-	var black: Material = OpeningDark.volume(hole, Vector3.BACK)
-	dark.material_override = black
-	dark.set_meta("opaque_material", black)
-	holder.add_child(dark)
-	dark.transform = turn * Transform3D(Basis(), Vector3(0.0, bottom + opening.y / 2.0, -room_way * (LEAF_IN + LEAF_THICK + RECESS / 2.0)))
+	if not MapRoomView.looks_out(catalogue, view.id, side):
+		var dark := MeshInstance3D.new()
+		dark.name = "InlayRecess"
+		var hole := BoxMesh.new()
+		hole.size = Vector3(opening.x, opening.y, RECESS)
+		dark.mesh = hole
+		var black: Material = OpeningDark.volume(hole, Vector3.BACK)
+		dark.material_override = black
+		dark.set_meta("opaque_material", black)
+		holder.add_child(dark)
+		dark.transform = turn * Transform3D(Basis(), Vector3(0.0, bottom + opening.y / 2.0, -room_way * (LEAF_IN + LEAF_THICK + RECESS / 2.0)))
 	var halves: Array = split_strokes(strokes())
 	var leaf_wide: float = opening.x / 2.0 - SEAM / 2.0
 	for index: int in range(2):

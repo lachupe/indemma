@@ -25,7 +25,7 @@ was written: a room may leave that set and never join it, unless it is new to th
 | `roof_model`, `icon_model`, `row_model` | whole named models | a house, a way in, a row beside the way | nothing until the parts beat the model side by side |
 | `roof_stays`, `icon_stays` | as above | orcish and troll places, forts, crypts, tree homes, tents, hives | nothing: not houses |
 
-The rows of `kit_portal` stand in `data/house_kit/outer_crowns.json` and in one file per batch under `data/house_kit/outer/`; a place stands in one of them only. The ratchet needs no line for a batch: rooms that leave an old drawer change nothing in it.
+The rows of `kit_portal` stand in `data/house_kit/outer_crowns.json` and in one file per batch under `data/house_kit/outer/`; a place stands in one of them only. `python3 tools/house_lab/outer_homes.py space:NAME ...` builds the named places of `outer/homes.json` and leaves the others as stored; `--world CHECKOUT` reads another checkout's `data/world`. The ratchet needs no line for a batch: rooms that leave an old drawer change nothing in it.
 
 Caves, mines and ships are in no row. The wall kits under the older lids keep their dwarven, elven, Numenorean and orcish meshes. Their
 placement moves to the plan. `--json=FILE` writes every place with its rooms, people, building type and frame.
@@ -196,6 +196,7 @@ A bay's end tucks in behind its front edge (`TUCK`): neighbours overlap by 2 %, 
 | `finish_hedge_board`, `finish_ochre_board`, `finish_grimy_board` | Mayor's Front Office 117701 with its painted trees and hedge, Mayor's Office 117702, Bill Ferny's House 117649 |
 | `finish_stall`, `finish_log_post`, `finish_wool` | the stable 117613, the sawmill 117706, the marquee 117693 |
 | `finish_drape`, `finish_mahogany`, `finish_sooty_brick` | the guards' kitchen 117642, the Grand Hall of Eriador 119463/119464, the forge 117653 |
+| `finish_pale_wood`, `finish_pale_wood_blind` | the elven village's houses 1592, 1593, 1598 to 1604 and 1956: slim unpainted silvery-honey boards inside and out in the `carved_wood` scan (`town_pale_wood`), a window now and then or none |
 | `finish_red_plaster` | the red rooms under Tharbad 11702, 11703, 11704, 11705, 11707. The rooms of a space with no walls of their own words wear the kit of its lowest room with a hand line, so 11614 states the sewers' own `numenorean`. A wall between two rooms is one piece: 11701 sees its north wall red too. The leaf is red plaster and so is the frame of the doorway, flush with the wall, for the hidden door of 11704 |
 | `finish_gapped_board`, `finish_silver_stone` | Fornost's animal market 3859, Arvedui's Memoir Chamber 119654 |
 | `finish_oak_panel` | the Waiting Room 11568 in Tharbad: panels in frames from floor to ceiling, its `outside` the street wall of the town |
@@ -308,6 +309,7 @@ Each strip's row says where it lies in its whole slope (`fall`: the heights of e
 The white tile is a pale, weathered silver-grey with courses of 0.2 m (`white_tile` in `data/house_kit/materials.json`).
 Where the next room belongs to another house, each house closes its own half with a wall under the tiles: whoever enters one house never sees the attic of the next.
 Only rooms with nothing above them get a roof; a room under another storey has none, whatever place that storey belongs to: the baked buildings say so (`capped`, `over`).
+A room whose baked walls are cloth or leather gets none either: a tent is its own cover (`roofed_rooms`).
 A lower roof whose gable would stand in an upper storey's wall ends there. An eave or a gable ends on the wall where its tiles would come up through the floor of a higher room beside it.
 Where that room only meets the house at a corner, the eaves run on and end at the house's corner (`clear_of_floors` in `tools/house_lab/elven_roofs.py`).
 The rule is one for every people, `tools/house_lab/past_walls.py`: tiles, gable boards and timbers may pass their wall unless they come between the floor and the walls' top of a higher room beside the house. An eave
@@ -315,6 +317,8 @@ that hangs high over a hill path stays. The houses of men (`bree_crowns.py`, `ci
 face meets such a room stands plain, without its window or timber frame. A plot house carries the higher floor of each side in its design name (`bake/edges/plots.py`, `bake/edges/plots_beside.py:higher_sides`),
 so `tools/house_lab/plot_houses.py` builds the roof that respects it. The name knows the side, not the stretch: a room that meets a part of that side, or its corner alone, counts for all of it. A room over the house itself is no matter of this rule but of `capped`.
 `tools/roofs_through_floors.py` names every house of the baked map, of any people, whose roof still stands over such a floor.
+What the older lid is made of follows the walls where they say so (`MapRoof.cover_from_walls()`); a planned roof, a kit crown, a house model and a stone roof come first.
+A group whose rooms are all walled in cloth or leather gets a tent: a ridged lid in the walls' own cloth (`WallPieces`), flush with the walls, with seams at the walls' spacing, folds and a sag between them, one rise for all cloth and the same profile at every cell border, and no boards, chimney or spires. An elven group walled all in logs that states no elven roof look is thatched. A mixed group is left as its people or chance roof it.
 A house the plans leave out (a half-size one, or any room without a plan) gets the older lid, whose eaves and gable ends reach 1.3 m past a free side. The bake writes each cluster's `eaves` (`eave_reaches`: a joined side, a room beside that stops the eave, or a room on the cell above shuts a side);
 the game redraws them for rooms drawn in a place (`MapRoof.drawn_eaves()`, rooms beside on the same storey) and then, for every room of every older lid, shuts a side again where a room whose floor stands 0.5 to 2.5 storeys over its own floor meets the strip the overhang would cover
 (`MapRoof.shut_over()`, `MapLayout.stands_over_reach()`, floors from `MapLayout.floor_height()`, so a bridge raised on the same storey counts as well as a room one storey up). The strip is the side's overhang, widened along an end only where the side at that end is open too, since only there does the roof run past the wall;
@@ -338,6 +342,9 @@ An open gable has a wall set back 1.6 m, a deck with a branch rail, slim posts, 
 A gable facing a neighbour has no window. Its plaster carries flush verge boards, a tie beam and tracery (`blind_gable`, `gable.blind`) unless another gable backs onto it (`backed_by`). Rivendell's eave and gable window use slimmer models through `own_parts`. Where a way opens in the middle of Rivendell's stone wall (`arcade.walls`), leaf columns and pointed arches flank the doorway and leave it free.
 The block's stable key selects the crest, finial, tracery, post spacing and one of four shingle tones. Eaves reach 1.88 m or 1.3 m (`narrow`) where houses stand close together.
 Each finish in `made_of` adds a surface. A dressed house has a limit of 20,000 triangles nearby and a third of that at middle distance. From afar the ornament alone is limited to 1,500 triangles (`tests/test_elven_dress.py`).
+
+**Grey Havens.** The place's `ornament` borrows the same dress and material assignments while leaving each covering, stone gable and window in place. The roofs keep the `gentle` profile. Crests follow the wave band in the walls. Knotted finials, blue-green patina, silver trim and star or lancet tracery distinguish the harbour. The arcade fits only a centred public way through `havens_house`. The observatory keeps its glass.
+The slim elven eave uses 36 triangles at middle distance per run. Its 1.56 m section starts 0.32 m inside the wall so its lip stops 0.06 m short of the 1.30 m overhang. Verge struts start at the wall centre to fit the 1 m verge.
 
 **Players' homes.** `tools/house_lab/elven_homes.py` plans them with the place whose street they stand on: each home is a cell of that place at its own stand (`front_fit`), so its roof
 joins its neighbours', closes at a shared wall, and stops at higher rooms by the rules above. A home whose ridge meets no other takes one of the `homes.forms` of `elven_looks.json` (ridge along the street, gable to the
@@ -482,7 +489,7 @@ The rule acts in every place. `data/house_kit/plot_houses.json` holds the looks 
 of their own, each with its reason. A house such a plan leaves out stands in its `leaves`, by the room's stable key, and takes a plot like any other. `towns` says how a
 town builds where nothing was read of a house: its wall, its state, its least number of storeys, with the words that say so. A new place needs only the designs the step asks for. No house: an inner room, a road, a tent, a tower, a room of a castle or
 fort, a room narrower than half a cell, a house with a platform on its roof or a walked roof over it, a house the parts cannot show yet (`waits`: open sides), and a place of a people whose parts are not made yet. A room nobody is known to have
-built is of the people of its place. The release check `standing_houses` holds each plot house to its rooms' rectangles, floors and ways, and each room to one house.
+built is of the people of its place. Inside, a Beorning room whose words name no walls wears log walls, not the Mannish stone kit (ADR 0568). The release check `standing_houses` holds each plot house to its rooms' rectangles, floors and ways, and each room to one house.
 
 **Broken roofs.** A house whose words say holes in its roof, or half of it gone, wears that roof (bake rule 5.13): the mark `holed0` to `holed3` or `half0` to `half3` after the size in the design's name, the number drawn from the house's own key. `tools/house_lab/broken_roof.py` cuts
 the holes out of the planes of the longest range in steps, one course high, a metre clear of walls and other holes and off the chimney, and lays rafters and broken battens under them; thatch thins out to a lip and shows rafters only. A roof half gone keeps one gable, its ridge beam sticks out.

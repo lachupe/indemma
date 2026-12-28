@@ -358,7 +358,6 @@ func check_set_container() -> void:
 	var model := Model.new(sorter)
 	model.set_equipment(worn())
 	model.set_inventory(carried())
-	# By MMapper's target.
 	check(model.set_container(backpack({"target": "equipment.2.pouch", "snapshotId": "p2", "closed": true})) == "used|pouch|2",
 		"a listing goes to the container its target names, whatever its keyword says")
 	var kept: Dictionary = model.contents_of("used|pouch|2")
@@ -369,26 +368,17 @@ func check_set_container() -> void:
 	(listing["items"] as Array)[0]["name"] = "changed"
 	check(model.contents_of("carried|sack|1").items[0].name == "azure scrolls" and model.contents_of("carried|sack|1").closed == false,
 		"the items are copied")
-	# A snapshot whose target is nobody's is dropped: the current protocol never guesses.
 	var tabs_before: Array = tab_ids(model)
 	check(model.set_container(backpack({"target": "equipment.3.pouch", "snapshotId": "x"})) == "" and model.set_container(backpack({"snapshotId": "y"})) == ""
 		and tab_ids(model) == tabs_before and not model.contents.has("used|backpack|1"), "a snapshot for no container known is not kept")
-	# A container in the room is the room's.
 	check(model.set_container({"keyword": "corpse", "where": "here", "items": [item("a gold coin")]}) == "" and tab_ids(model) == tabs_before,
 		"a corpse here is not the character's")
-	# The older bridges, without target or snapshot: the one container that answers.
 	check(model.set_container(backpack()) == BACKPACK_TAB, "without a target, the one worn backpack answers")
 	check(model.set_container({"keyword": "sack", "where": "carried", "items": []}) == "carried|sack|1" and model.contents_of("carried|sack|1").items.is_empty(),
 		"and the one carried sack; an empty listing empties it")
 	check(model.set_container({"keyword": "sack", "where": "", "items": [item("a wafer")]}) == "carried|sack|1", "a place not said fits any")
-	# Two pouches: nothing tells them apart, so the listing gets a tab of its own...
-	check(model.set_container({"keyword": "pouch", "where": "used", "items": [item("a gold coin")]}) == "listing|pouch|used",
-		"`pouch (used)` with two pouches worn goes to neither")
-	check(tab_ids(model).back() == "listing|pouch|used" and model.tab_of("listing|pouch|used").source == "listing"
-		and model.container_target("listing|pouch|used") == "pouch", "but to a tab only the listing named")
-	check(model.set_container({"keyword": "pouch", "where": "used", "items": []}) == "listing|pouch|used" and tab_ids(model).size() == 7,
-		"which a second such listing reuses")
-	# ...unless this window sent the look: then the listing is the answer to it, the oldest first.
+	check(model.set_container({"keyword": "pouch", "where": "used", "items": [item("a gold coin")]}) == ""
+		and tab_ids(model) == tabs_before, "an ambiguous reply cannot create an actionable pouch")
 	model.expect_look("used|pouch|2")
 	model.expect_look("used|pouch|1")
 	model.expect_look("no|such|1")
@@ -397,17 +387,14 @@ func check_set_container() -> void:
 		and model.set_container({"keyword": "pouch", "where": "used", "items": [item("a pearl")]}) == "used|pouch|1" and model.pending_looks.is_empty(),
 		"listings answer the looks sent, in the order sent")
 	check(model.contents_of("used|pouch|2").items[0].name == "a ruby" and model.contents_of("used|pouch|1").items[0].name == "a pearl", "each in its own pouch")
-	# A look into something carried is not answered by a listing of something worn.
 	model.expect_look("carried|sack|1")
-	check(model.set_container({"keyword": "pouch", "where": "used", "items": []}) == "listing|pouch|used" and model.pending_looks.size() == 1,
+	check(model.set_container({"keyword": "pouch", "where": "used", "items": []}) == "" and model.pending_looks.size() == 1,
 		"a look into the sack is not answered by a worn pouch's listing")
 	check(model.set_container({"keyword": "sack", "where": "carried", "items": []}) == "carried|sack|1" and model.pending_looks.is_empty(), "but by the sack's")
-	# A look too old is no longer waited for.
 	model.expect_look("used|pouch|1")
 	model.pending_looks[0]["ms"] = Time.get_ticks_msec() - Model.LOOK_WAIT_MS - 1
-	check(model.set_container({"keyword": "pouch", "where": "used", "items": [item("late")]}) == "listing|pouch|used" and model.pending_looks.is_empty()
+	check(model.set_container({"keyword": "pouch", "where": "used", "items": [item("late")]}) == "" and model.pending_looks.is_empty()
 		and model.contents_of("used|pouch|1").items[0].name == "a pearl", "a listing long after the look is not taken for its answer")
-	# A listing-only container that turns out to be carried gives the carried one what it held.
 	var late := Model.new(sorter)
 	check(late.set_container({"keyword": "satchel", "where": "carried", "items": [item("a map")]}) == "listing|satchel|carried",
 		"a satchel listed before the inventory is known gets a tab of its own")
@@ -417,6 +404,27 @@ func check_set_container() -> void:
 	late.set_container({"keyword": "chest", "where": "", "items": []})
 	late.set_inventory(carried(["a lembas wafer", "a leather satchel"]))
 	check(tab_ids(late) == ["carried|satchel|1", "listing|chest|"], "a listing-only tab nobody answers for stays, after the others: %s" % str(tab_ids(late)))
+
+	var twins: Model = Model.new(sorter)
+	twins.set_container({"keyword": "pouch", "where": "carried", "items": [item("a ruby")]})
+	var pair: Array = carried(["a sable pouch", "a sable pouch"])
+	twins.set_inventory(pair)
+	check(twins.contents.is_empty() and twins.tabs.size() == 2, "an early listing cannot select the first identical pouch")
+	twins.set_container({"target": "inventory.pouch", "items": [item("a ruby")]})
+	twins.set_container({"target": "inventory.2.pouch", "items": [item("a pearl")]})
+	twins.expect_look("carried|pouch|2")
+	twins.set_inventory(pair)
+	check(twins.contents.is_empty() and twins.pending_looks.is_empty(), "a fresh pair of indistinguishable pouches needs fresh looks")
+	twins.set_container({"target": "inventory.2.pouch", "complete": false, "items": [item("a pearl")]})
+	var pearl: Dictionary = held_at(0, "carried|pouch|2")
+	check(not twins.contents_complete("carried|pouch|2") and twins.selector_of(pearl).is_empty()
+		and twins.command_for(pearl, {"role": "inventory"}, "pearl").is_empty(), "a partial listing cannot select an item")
+	twins.set_room_containers([{"target": "corpse", "looked": {"items": [], "complete": false}}])
+	check(twins.contents_unsure("room|corpse") and not twins.contents_complete("room|corpse"), "a cut corpse listing is not empty")
+	twins.set_room_containers([{"target": "corpse", "looked": {"items": []}}])
+	check(twins.contents_complete("room|corpse"), "a complete empty look resolves the doubt")
+	twins.set_room_containers([{"target": "corpse"}])
+	check(twins.contents_of("room|corpse").is_empty(), "a reused room target does not keep a previous corpse listing")
 
 func check_kept_contents() -> void:
 	var model: Model = full()
@@ -717,8 +725,7 @@ func check_unsure_places() -> void:
 	for target: String in ["equipment.pouch", "equipment.2.pouch"]:
 		pouches.set_container({"keyword": "pouch", "where": "used", "target": target, "listingMode": "separate", "items": [item("an iron ring")]})
 	pouches.apply_event({"action": "put", "item": "a ruby ring", "container": "a sable pouch"})
-	check(contained_words(pouches, "used|pouch|1") == ["", ""] and contained_words(pouches, "used|pouch|2") == [""],
-		"put into one of two pouches of one name, the ring has no word in either")
+	check(pouches.contents.is_empty(), "a put into one of two identical pouches invalidates both counts")
 
 	var body := Model.new(sorter)
 	var fingers: Array = [{"slot": "finger", "label": "worn on finger", "name": "a ruby ring", "count": 1},

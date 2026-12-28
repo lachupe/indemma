@@ -96,6 +96,7 @@ func _ready() -> void:
 	if link != null:
 		# A context built without a host sink (a test's) gets one over its link.
 		state.sink = ctx.commands.sink if ctx.commands.sink != null else CommandSink.over(link)
+		state.reads = ctx.session.quiet
 		state.listen(link)
 		ctx.session.router().on_position(on_position)
 	sheet = ctx.session.char_sheet
@@ -392,6 +393,12 @@ func in_shop() -> bool:
 			return true
 	return false
 
+func keeper_here() -> String:
+	if not in_shop():
+		return ""
+	var trade: String = trade_of(room_flags())
+	return "general" if trade.is_empty() else trade
+
 ## Offer (FEAT.32): MMapper's shop.value, `value <item>`, the keeper's price without selling. MMapper reads the reply and
 ## matches it to this request (FIX.351): one Shop.Deal of kind value with the item, the keeper's words as said and the
 ## money it read (FIX.363). `on_line` hears the keeper's words, or why nothing was asked. False where nothing went.
@@ -446,7 +453,7 @@ func show_item(number: int, on_text: Callable) -> bool:
 		if went:
 			on_text.call("Asked; the keeper's answer is in the Log.")
 		return went
-	var way: QuietRead.Way = reader.ask(text, func(reply: Dictionary) -> void:
+	var way: QuietRead.Way = reader.ask_dialog(text, func(reply: Dictionary) -> void:
 		var lines: PackedStringArray = []
 		for line: Variant in reply.get("lines", []):
 			if not str(line).strip_edges().is_empty():
@@ -455,7 +462,7 @@ func show_item(number: int, on_text: Callable) -> bool:
 			on_text.call("Show: %s." % str(reply.get("reason", reply.get("status", "no answer"))))
 		else:
 			on_text.call("\n".join(lines)),
-		AutoCommands.SOURCE_SHOP, text, true, shop)
+		AutoCommands.SOURCE_SHOP, true, shop)
 	return way != QuietRead.Way.NONE
 
 func on_answer_ended(op: Dictionary) -> void:

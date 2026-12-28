@@ -1,20 +1,5 @@
 extends "res://tools/lib/tool_base.gd"
 
-# Where the wall art stands, room by room (TODO FEAT.17; the user, 2026-10-17: "Check all props in rooms where murals
-# landed, they likely need to be replaced and need to take proper, prominent place"). Builds every room of the map that
-# draws a mural as the game does (walls, their dressing and raising, then the props) and reports each mural that
-#   window   lies over a window or a way through in its wall (PropWallArt.opening_stretch())
-#   hidden   has something standing between it and the middle of the room (a column, a statue: PropWallArt.hidden_fresco())
-#   painting shares the room with a small framed painting (`wall_painting`)
-#   off      is not on its wall's face (more than OFF_WALL in front of it or behind it)
-#   missing  is named by the words or a hand but not drawn, on a wall or the ceiling, in a room with a kit wall
-# and notes, not faults: `detail` (over a kit's niche, buttress or band, where no plain wall took it), `nowall` (the
-# room has no wall to hang it on: a street, a field, a water room; not drawn, as before).
-#
-#   ./run.sh --headless --script tools/murals/check_places.gd -- --map=/path/to/arda.xml [--out=FILE] [--rooms=a,b]
-#
-# Exit 0 when no room is reported, 1 otherwise.
-
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 
 const OFF_WALL: float = 0.1
@@ -55,7 +40,7 @@ func run() -> void:
 		view.build_map_room(catalogue, overlay, id)
 		RoomMaterials.dress(view, catalogue, overlay)
 		MapProps.build(view, catalogue, overlay)
-		var faults: PackedStringArray = report(view, PropWallArt.wall_art(key))
+		var faults: PackedStringArray = report(view, PropWallArt.wall_art(key), items)
 		if view.has_meta("ceiling_mural"):
 			counts["ceiling"] += 1
 		elif not faults.has("missing") and not faults.has("nowall"):
@@ -83,15 +68,10 @@ func run() -> void:
 	var faulty: int = counts["window"] + counts["hidden"] + counts["painting"] + counts["off"] + counts["missing"] + counts["unread"] + counts["side"]
 	end_test(0 if faulty == 0 else 1)
 
-## The faults of the room's mural ("window", "hidden", "painting", "off", "missing"), with a word on each.
-##
-## A room with a reading of its words (data/props/murals.json `walls`, PropWallArt.wall_art()) is checked against it: no
-## art where it reads `none`; framed paintings where it names them; each side it names carrying art where that side has
-## a wall ("side <name>"); "missing" only where it names art for a wall and nothing is drawn.
-static func report(view: MapRoomView, reading: Dictionary = {}) -> PackedStringArray:
+static func report(view: MapRoomView, reading: Dictionary, items: Array[Dictionary]) -> PackedStringArray:
 	var faults: PackedStringArray = []
 	if not reading.is_empty():
-		return read_report(view, reading)
+		return read_report(view, reading, items)
 	var props: Node = view.get_node_or_null("Props")
 	var mural: Node3D = null
 	var taken: Array[Vector3] = PropSlots.occupied(view)
@@ -116,11 +96,7 @@ static func report(view: MapRoomView, reading: Dictionary = {}) -> PackedStringA
 				walled = walled or not PropWallArt.wall_stretches(view, index).is_empty()
 			faults.append("missing" if walled else "nowall")
 		return faults
-	# The side it hangs on: the one whose normal it lies furthest along.
-	var side: int = 0
-	for index: int in range(4):
-		if mural.position.dot(view.normals[index]) > mural.position.dot(view.normals[side]):
-			side = index
+	var side := PropSlots.nearest_side(view, mural.position)
 	var normal: Vector3 = view.normals[side]
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
 	var width: float = 0.0
@@ -147,13 +123,23 @@ static func report(view: MapRoomView, reading: Dictionary = {}) -> PackedStringA
 		faults.append("hidden")
 	return faults
 
-## report() for a room with a reading of its words: every mural, relief and framed painting checked for windows, being
-## over a window or a way through as report() does, and against what the reading names (a wall's whole length of art
-## stands behind the columns the words line it with: not "hidden").
-static func read_report(view: MapRoomView, reading: Dictionary) -> PackedStringArray:
+static func matches_hand_panel(view: MapRoomView, holder: Node3D, line: Dictionary) -> bool:
+	if not TypedRead.flag_of(holder.get_meta("exact", false)) or holder.get_meta("origin", "") != "hand" or holder.get_meta(MapProps.ANCHOR_META, "") != "wall":
+		return false
+	var pieces := TypedRead.arr(line, "pieces")
+	if pieces.is_empty() or holder.get_meta("pieces", []) != pieces:
+		return false
+	var side := PropSlots.nearest_side(view, holder.position)
+	return MapPresentation.SIDES[side] == TypedRead.text(line, "side") and MapProps.extent_of(holder).size.y > 0.0
+
+static func read_report(view: MapRoomView, reading: Dictionary, items: Array[Dictionary]) -> PackedStringArray:
 	var faults: PackedStringArray = []
 	var props: Node = view.get_node_or_null("Props")
 	var drawn: Array[Node3D] = []
+	var expected: Dictionary[String, Dictionary] = {}
+	for item: Dictionary in items:
+		if item.get("origin") == "hand" and item.get("anchor") == "wall" and PropNames.kind_of(TypedRead.text(item, "prop")) == "wall_painting":
+			expected[TypedRead.text(item, "id")] = item
 	var framed: int = 0
 	if props != null:
 		for child: Node in props.get_children():
@@ -164,7 +150,13 @@ static func read_report(view: MapRoomView, reading: Dictionary) -> PackedStringA
 			if kind == PropWallArt.MURAL or kind == "wall_relief":
 				drawn.append(holder)
 			elif kind == "wall_painting":
-				framed += 1
+				var id := str(holder.get_meta("item", ""))
+				if not id.is_empty() and expected.has(id) and not TypedRead.flag(reading, "none") and matches_hand_panel(view, holder, expected[id]):
+					expected.erase(id)
+				else:
+					framed += 1
+	for id: String in expected:
+		faults.append("missing hand painting %s" % id)
 	var walled: bool = false
 	for index: int in range(4):
 		walled = walled or not PropWallArt.wall_stretches(view, index).is_empty()
@@ -192,10 +184,7 @@ static func read_report(view: MapRoomView, reading: Dictionary) -> PackedStringA
 		faults.append("missing")
 	var on: Dictionary = {}
 	for holder: Node3D in drawn:
-		var side: int = 0
-		for index: int in range(4):
-			if holder.position.dot(view.normals[index]) > holder.position.dot(view.normals[side]):
-				side = index
+		var side := PropSlots.nearest_side(view, holder.position)
 		on[MapPresentation.SIDES[side]] = true
 		var normal: Vector3 = view.normals[side]
 		var tangent := Vector3(-normal.z, 0.0, normal.x)

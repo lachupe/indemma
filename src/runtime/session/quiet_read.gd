@@ -1,20 +1,6 @@
 class_name QuietRead
 extends Node
 
-# The one way the client sends a command of its own that only reads (docs/current/session-and-protocol.md, "Transcript filter and quiet reads"; the spec's section
-# 36): KnownSkills' `prac` and CharLevelRequest's `info MMXP ...`. Where the last MMapper.Session.State says
-# `quiet` >= 1 the line goes as MMapper.Input.Quiet {id, text}: MMapper sends it when MUME is idle, answers MUME's
-# pager, keeps the reply out of the terminal, and ends it with one MMapper.Input.Reply. Its readers still publish
-# their packages of the reply (MMapper.Char.Skills, MMapper.Char.Level), before the reply, and those are what the
-# client reads: the reply's `lines` are not read and not kept.
-#
-# docs/current/session-and-protocol.md, "Quiet reads", says when a waiting read goes and which refusals are tried again.
-#
-# FIX.714: a read the client asks for by itself (a `source`, not the player's own) also waits for the session's gate
-# (SessionGate.read_wait(): no fight in the room, the character and the room known, quiet since the player's last
-# command), here and again when its turn comes. The reads owed once (HELD_SOURCES: the login's stat and prac, the
-# level check, the character sheet's info) wait in `held` until the gate opens; any other is dropped (Way.NONE).
-
 ## A request is over, however it ended: the reply as MMapper sent it {id, text, status, reason, lines, paged,
 ## complete}, or one made here for a request that never left or was never answered (`local` true).
 signal ended(reply: Dictionary)
@@ -28,6 +14,7 @@ const QUEUE_LIMIT: int = 4
 ## How long a reply is waited for before the request is given up here. MMapper answers every request, after at most
 ## eight seconds of waiting for MUME to be idle and four for each page; this is for an answer that never comes.
 const ANSWER_SECONDS: float = 60.0
+const CONTAINER_ANSWER_SECONDS: float = 7.0
 const LEVEL_REQUEST: String = "info MMXP %l %x %X %t %T"
 const BURST_SECONDS: float = 5.0
 const BURST_LIMIT: int = 3
@@ -46,10 +33,8 @@ const HELD_LIMIT: int = 4
 var send_package: Callable
 ## () -> bool: whether this client may send now (it drives, and no trade operation runs).
 var may_send: Callable
-## (said: String, source: String): a read of the client's own went (AutoCommands.note()): one muted line in the Log,
-## "· prac (auto: skills)". Called only for a request that names its `source`; the player's own ("Refresh skills")
-## names none and writes nothing.
 var note: Callable
+var answer: Callable
 ## Seconds, from a clock that only goes forward; the tests give their own.
 var clock: Callable
 ## The session's gate (FIX.714): what an automatic read waits for; null lets every read go as before (a bare test).
@@ -72,7 +57,10 @@ var _settled_at: float = -INF
 func _init() -> void:
 	name = "QuietRead"
 
+var _dialog_link: MumeLink
+
 func listen(link: MumeLink) -> void:
+	_dialog_link = link
 	var router: PackageRouter = PackageRouter.of(link)
 	router.on(Protocol.MMAPPER_INPUT_REPLY, receive)
 	router.on_session_state(on_session_state)
@@ -88,14 +76,14 @@ func listen(link: MumeLink) -> void:
 ## for this very read, so it is the player's command (the gate does not hold it) though its source is named.
 ## Way.HELD: an automatic read of HELD_SOURCES that waits for the gate and goes when it opens.
 func ask(text: String, on_reply: Callable = Callable(), source: String = "", said: String = "", by_player: bool = false,
-		window: Node = null, mark_sheet: Callable = Callable()) -> Way:
+		window: Node = null, mark_sheet: Callable = Callable(), bracket: bool = false) -> Way:
 	if text != CommandSink.one_line(text) or not playing or not allowed():
 		return Way.NONE
 	if quiet < 1 or not send_package.is_valid():
 		return Way.NONE
 	if mark_sheet.is_valid() and (quiet < 2 or text != "info" or by_player or source != AutoCommands.SOURCE_CHARACTER_SHEET):
 		return Way.NONE
-	var request: Dictionary = {"mark_sheet": mark_sheet, "window": window, "text": text, "on_reply": on_reply, "source": source,
+	var request: Dictionary = {"want_bracket": bracket, "mark_sheet": mark_sheet, "window": window, "text": text, "on_reply": on_reply, "source": source,
 		"said": said if not said.is_empty() else text, "auto": not source.is_empty() and not by_player}
 	var taken: bool = not bool(request["auto"]) and take_over(request)
 	if waiting_for(text, not mark_sheet.is_valid() and not bool(request["auto"])):
@@ -122,7 +110,7 @@ func cancel_pending(window: Node) -> void:
 		return
 	var cancelled: Array[Dictionary] = []
 	var sent: Dictionary = out.get("request", {})
-	if sent.get("window") == window:
+	if sent.get("window") == window and not sent.get("container", false):
 		cancelled.append(sent.duplicate())
 		sent["window"] = null
 		sent["auto"] = false
@@ -206,6 +194,48 @@ func waiting_for(text: String, plain_only: bool = false) -> bool:
 			return true
 	return false
 
+func can_bracket() -> bool:
+	return quiet >= 4 and (_recent_reads.size() < 2 or now() - _recent_reads[-2] >= BURST_SECONDS)
+
+func note_slots(count: int) -> void:
+	for _slot: int in count:
+		_recent_reads.append(now())
+		if _recent_reads.size() > BURST_LIMIT:
+			_recent_reads.pop_front()
+
+func ask_dialog(text: String, on_reply: Callable, source: String = "", by_player: bool = false, window: Node = null) -> Way:
+	return ask(text, on_reply, source, "", by_player, window, Callable(), true)
+
+func ask_container(text: String, on_reply: Callable, window: Node, by_player: bool) -> bool:
+	if quiet < 5 or not can_bracket() or not playing or not allowed() or not send_package.is_valid():
+		return false
+	if not text.begins_with("examine ") or text != CommandSink.one_line(text) or not gate_open(text):
+		return false
+	if reading() or not queue.is_empty() or not settled() or waiting_for(text):
+		return false
+	var request: Dictionary = {"text": text, "window": window, "on_reply": on_reply,
+		"source": "" if by_player else AutoCommands.SOURCE_INVENTORY, "said": text,
+		"auto": not by_player, "want_bracket": true, "container": true}
+	if not dispatch(request, false):
+		return false
+	if by_player and gate != null:
+		gate.player_sent(text)
+	return true
+
+func marker_slots(request: Dictionary) -> int:
+	if not request.get("want_bracket", false) or not can_bracket():
+		return 0
+	var text: String = request["text"]
+	if text in ["inventory", "equipment"]:
+		return 2 if request["auto"] and request["source"] == AutoCommands.SOURCE_INVENTORY else 0
+	if quiet < 5 or not gate_open():
+		return 0
+	if text == "stat":
+		return 3 if _recent_reads.is_empty() or now() - _recent_reads.back() >= BURST_SECONDS else 0
+	if text in ["score", "prac"] or text.begins_with("show ") or text.begins_with("examine "):
+		return 2
+	return 0
+
 func dispatch(request: Dictionary, already_accepted: bool) -> bool:
 	var text: String = request["text"]
 	var mark_sheet: Callable = request.get("mark_sheet", Callable())
@@ -215,6 +245,15 @@ func dispatch(request: Dictionary, already_accepted: bool) -> bool:
 	var limited: bool = bool(request["auto"]) and instant_read(text)
 	if quiet >= 3 and bool(request["auto"]):
 		payload["auto"] = true
+	request.erase("bracket")
+	var slots: int = marker_slots(request)
+	if slots > 0:
+		payload["bracket"] = true
+		request["bracket"] = true
+	if request.get("container", false):
+		if slots == 0:
+			return false
+		payload["container"] = true
 	out = {"id": id, "text": text, "on_reply": request["on_reply"], "at": now(), "request": request, "sending": true}
 	if marked:
 		payload["sheet"] = true
@@ -231,16 +270,15 @@ func dispatch(request: Dictionary, already_accepted: bool) -> bool:
 			_settled_at = now() + SETTLE_SECONDS
 			end_unsent(request, "refused", "not sent", true)
 		return false
-	if limited:
-		_recent_reads.append(now())
-		if _recent_reads.size() > BURST_LIMIT:
-			_recent_reads.pop_front()
+	note_slots(slots if slots > 0 else (1 if limited else 0))
+	if _dialog_link != null and slots > 0 and text == "prac":
+		_dialog_link.hold_dialog(id, text)
 	sent_quiet += 1
 	if text in ["info", "stat", "score"]:
 		vital_request.emit(id, text, marked, bool(request["auto"]))
 	var source: String = request.get("source", "")
 	if not source.is_empty() and note.is_valid():
-		note.call(str(request["said"]), source)
+		request["named"] = note.call(str(request["said"]), source) == true and text.begins_with(str(request["said"]))
 	if out.get("id") != id:
 		return false
 	out.erase("sending")
@@ -265,10 +303,22 @@ static func unsent_for(reply: Dictionary) -> String:
 func finish(reply: Dictionary) -> void:
 	var on_reply: Callable = out.get("on_reply", Callable())
 	var request: Dictionary = out.get("request", {})
+	var processed: bool = request.get("bracket", false) and reply.get("processed") == true and reply.get("text") == request.get("text")
+	var mismatched: bool = reply.get("text") != request.get("text")
+	var incomplete: bool = reply.get("status") == "done" and reply.get("complete", not processed) != true
+	if request.get("bracket", false) and (mismatched or incomplete):
+		reply = {"id": out["id"], "status": "failed", "reason": "unconfirmed reply", "lines": [],
+			"text": request["text"], "processed": processed, "complete": false}
+	if request.get("bracket", false) and reply.get("status") != "done":
+		reply = reply.duplicate()
+		reply["lines"] = []
+	if _dialog_link != null and request.get("text") == "prac":
+		_dialog_link.finish_dialog(out.id, reply.get("status") == "done")
 	out = {}
-	_settled_at = now() + SETTLE_SECONDS
+	_settled_at = now() if processed else now() + SETTLE_SECONDS
 	var sheet_poll: bool = request.get("source") == AutoCommands.SOURCE_CHARACTER_SHEET and request.get("window") != null
-	var passing: bool = unsent_for(reply) in PASSING_REFUSALS
+	var passing: bool = not processed and unsent_for(reply) in PASSING_REFUSALS
+	tell_answer(request, reply)
 	if not sheet_poll and passing and bool(request.get("auto", false)) \
 			and str(request.get("source", "")) in HELD_SOURCES and held.size() < HELD_LIMIT:
 		held.append(request)
@@ -282,6 +332,13 @@ func finish(reply: Dictionary) -> void:
 	if on_reply.is_valid():
 		on_reply.call(reply)
 	ended.emit(reply)
+
+func tell_answer(request: Dictionary, reply: Dictionary) -> void:
+	if str(request.get("source", "")).is_empty() or not answer.is_valid():
+		return
+	var said: String = request["said"]
+	var text: String = request["text"]
+	answer.call(said if text.begins_with(said) else text, reply, bool(request.get("named", false)))
 
 func send_next() -> void:
 	while out.is_empty() and settled() and not queue.is_empty():
@@ -298,6 +355,8 @@ func send_next() -> void:
 
 ## Ends a request here, with a reply of the client's own making.
 func end_unsent(request: Dictionary, status: String, reason: String, tell: bool) -> void:
+	if _dialog_link != null and request.has("id"):
+		_dialog_link.finish_dialog(request.id, false)
 	var reply: Dictionary = {"id": str(request.get("id", "")), "text": str(request["text"]), "status": status, "reason": reason,
 		"lines": [], "paged": false, "complete": false, "local": true}
 	var on_reply: Callable = request.get("on_reply", Callable())
@@ -331,6 +390,7 @@ func drop(reason: String) -> void:
 	queue.clear()
 	held.clear()
 	if not out.is_empty():
+		tell_answer(out.get("request", {}), {"status": "stopped", "reason": reason})
 		waiting.push_front(out)
 		out = {}
 	for request: Dictionary in waiting:
@@ -365,8 +425,11 @@ func tick() -> void:
 			if gate_open(held[index]["text"]):
 				dispatch(held.pop_at(index), true)
 				break
-	if not out.is_empty() and now() - float(out["at"]) >= ANSWER_SECONDS:
+	var pending: Dictionary = out.get("request", {})
+	var timeout: float = CONTAINER_ANSWER_SECONDS if pending.get("container", false) else ANSWER_SECONDS
+	if not out.is_empty() and now() - float(out["at"]) >= timeout:
 		var lost: Dictionary = out
 		out = {}
+		tell_answer(pending, {"status": "failed", "reason": "no answer"})
 		end_unsent(lost, "failed", "no answer", true)
 		send_next()

@@ -214,6 +214,7 @@ func run() -> void:
 
 	# -- I opens it, and it asks for what is stale --
 	var sent_before: int = link.sent.size()
+	app.console.auto_filter.set_transcript_shown(true)
 	var lines_before: int = app.console.all_lines().size()
 	await key(KEY_I, "i".unicode_at(0))
 	check(window.visible, "I opens the window")
@@ -600,6 +601,33 @@ func run() -> void:
 	frame("MMapper.Char.Command", {"id": "rinv", "status": "observed"})
 	check(not inventory.request_recovery() and inventory._recovery_commands.is_empty(), "recovery stops without unrelated room or container scans")
 	frame("MMapper.Char.Equipment", equipment_payload())
+	frame("MMapper.Char.Container", {"keyword": "bag", "where": "used", "target": "equipment.bag", "items": [helmet]})
+	frame("MMapper.Char.Container", {"keyword": "backpack", "where": "used", "target": "equipment.backpack", "items": []})
+	var from_bag := {"role": "container", "tab": "used|bag|1", "index": 0}
+	var to_pack := {"role": "container", "tab": "used|backpack|1"}
+	var move_command: String = inventory.command_for(from_bag, to_pack)
+	check(inventory.perform(move_command, from_bag, to_pack), "start a bag to backpack move")
+	frame("MMapper.Char.Command", {"id": "uncertain", "command": move_command, "status": "pending"})
+	frame("MMapper.Char.Command", {"id": "uncertain", "status": "ambiguous"})
+	check(inventory.model.contents_of(from_bag.tab).is_empty() and inventory.model.contents_of(to_pack.tab).is_empty(),
+		"an ambiguous move invalidates both endpoints")
+	inventory._recovery_retry_ms = 0
+	check(inventory.request_recovery() and link.sent.back() == "inventory", "recover carried state before checking either endpoint")
+	frame("MMapper.Char.Command", {"id": "checkinv", "command": "inventory", "status": "pending"})
+	frame("MMapper.Char.Inventory", {"owner": "you", "items": []})
+	frame("MMapper.Char.Command", {"id": "checkinv", "status": "observed"})
+	window.show_tab(to_pack.tab)
+	check(inventory.look_in(to_pack.tab, AutoCommands.SOURCE_INVENTORY), "opening a recovering tab preserves both endpoint checks")
+	check(inventory.request_recovery() and link.sent.back() == "examine equipment.backpack", "visible endpoint checked first")
+	frame("MMapper.Char.Command", {"id": "first", "command": "examine equipment.backpack", "status": "pending"})
+	frame("MMapper.Char.Container", {"keyword": "backpack", "where": "used", "target": "equipment.backpack", "complete": false, "items": []})
+	frame("MMapper.Char.Command", {"id": "first", "status": "observed"})
+	check(not inventory.get_all("used|backpack|1"), "partial contents cannot authorize bulk moves")
+	check(inventory.request_recovery() and link.sent.back() == "examine equipment.bag", "second endpoint checked even after a cut listing")
+	frame("MMapper.Char.Command", {"id": "second", "command": "examine equipment.bag", "status": "pending"})
+	frame("MMapper.Char.Container", {"keyword": "bag", "where": "used", "target": "equipment.bag", "complete": true, "items": []})
+	frame("MMapper.Char.Command", {"id": "second", "status": "observed"})
+	check(not inventory.request_recovery() and "unconfirmed" in window.status.text, "partial endpoint leaves an explicit warning")
 	# Examine preserves server order while the browser stacks identical rows.
 	check(inventory.look_in("used|backpack|1") and link.sent.back() == "examine equipment.backpack", "container refresh uses examine")
 	frame("MMapper.Char.Command", {"id": "exa", "command": "examine equipment.backpack", "status": "pending"})

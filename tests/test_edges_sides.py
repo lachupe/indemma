@@ -254,6 +254,13 @@ class WhereTheWindowStands(MadeUpSides):
         apart = self.row(portal={"face": "b", "hand_front": {"along": 5.25}})["faces"]
         self.assertEqual((apart["a"]["window"]["at"], apart["b"]["window"]["at"]), ([8.0, 0.0], [-8.0, 5.25]))
 
+    def test_a_hand_front_off_the_shared_stretch_never_moves_the_window_out_of_a_built_walls_opening(self):
+        self.piece("1").update(centre=[0.0, 0.0], size=[1.0, 1.0])
+        self.piece("2").update(centre=[1.0, 0.5], size=[1.0, 1.0])
+        for along, built, at in ((0.0, "hall", 4.0), (4.5, "hall", 4.5), (0.0, "", 0.0)):
+            faces = self.row(portal={"face": "a", "hand_front": {"along": along}}, **({"side_kit": built} if built else {}))["faces"]
+            self.assertEqual((faces["a"]["window"]["at"], faces["b"]["window"]["at"]), ([8.0, at], [-8.0, -4.0]), (along, built))
+
     def test_a_gated_portals_hand_front_places_its_house_and_never_the_window(self):
         front = {"face": "b", "hand_front": {"along": -8.0}}
         self.assertEqual(self.row(portal=dict(front, gated=True))["faces"], self.row()["faces"])
@@ -397,6 +404,27 @@ class TheLeaf(MadeUpSides):
         self.assertEqual(self.row(way_kind="door", door=door(size=1.5))["leaf"]["scale"], 1.5)
         self.assertEqual(self.row(way_kind="door", door={"leaf": "plank"})["leaf"]["scale"], 1.0)
         self.assertNotIn("scale", self.row()["leaf"])
+
+
+class TheCoveringTheWordsName(MadeUpSides):
+    def covering(self, look, leaf="boulder", called="boulder", **door_more):
+        said = {("1", "east"): look}
+        found = lambda step, rid, direction: {"kind": "door", "look": said.get((rid, direction), ""), "material": "rock", "said": "context"}
+        with mock.patch.object(way_sides.doors, "door_read", found):
+            return self.row(way_kind="door", door=door(leaf=leaf, material="rock", named=called, called=called, **door_more))["leaf"].get("covering")
+
+    def test_a_boulder_the_read_words_cover_carries_what_covers_it(self):
+        self.assertEqual(self.covering("a vine- and moss-covered round boulder"), ["moss", "vines"])
+        self.assertEqual(self.covering("moss-covered rock"), ["moss"])
+        self.assertEqual(self.covering("an ivy-grown boulder"), ["vines"])
+
+    def test_the_door_own_name_counts_as_much_as_the_read_words(self):
+        self.assertEqual(self.covering("", called="mossyrocks", leaf="heap"), ["moss"])
+
+    def test_a_bare_boulder_or_a_leaf_that_is_no_boulder_carries_none(self):
+        self.assertIsNone(self.covering("a round boulder"))
+        self.assertIsNone(self.covering("a tunnel mouth under the brambles of the mound"))
+        self.assertIsNone(self.covering("a vine- and moss-covered door", leaf="plank"))
 
 
 class TheFinishTheWordsName(MadeUpSides):

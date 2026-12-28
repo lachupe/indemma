@@ -14,6 +14,18 @@ const STAT: Dictionary = {"affects": ["armour", "shield", "bless"], "alert": "no
 	"mood": "wimpy", "neededTp": 0, "neededXp": 1108995, "ob": 131, "pb": 0, "wimpy": 111, "wounds": [],
 	"text": "OB: 131%, DB: 24%, PB: 0%, Armour: 0%. Wimpy: 111. Mood: wimpy.\nNeeded: 1,108,995 xp, 0 tp. Gold: 0. Alert: normal.\nAffected by:\n- armour\n- shield\n- bless"}
 
+## Every warning of HudStyle.tint() while the peek is used.
+class TintWarnings extends Logger:
+	var said: PackedStringArray = []
+
+	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String,
+			_editor_notify: bool, _error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		for text: String in [rationale, code]:
+			if text.begins_with("HudStyle.tint"):
+				said.append(text)
+				break
+
+var warnings := TintWarnings.new()
 var failed: bool = false
 var held := HeldKeys.new()
 var clock: float = 1000.0
@@ -44,6 +56,7 @@ func corner_rects(corner: StatusCorner) -> Dictionary:
 	return out
 
 func run() -> void:
+	OS.add_logger(warnings)
 	var hud := Hud.new()
 	root.add_child(hud)
 	await process_frame
@@ -132,6 +145,11 @@ func run() -> void:
 	place(corner, Rect2(800.0, 300.0, 400.0, 500.0))
 	check(corner_rects(corner) == before, "the corner's rows stand where they stood, again")
 
+	timer_checks(hud, sheet, stat)
+	check(asked[0] == 4, "the timer peek never sends a stat request")
+	colour_checks(hud, sheet, stat)
+	check(warnings.said.is_empty(), "the peek warns of no colour, with and without spells: %s" % [warnings.said.slice(0, 3)])
+	OS.remove_logger(warnings)
 	for hold: HeldKeys.Hold in held.take_all():
 		hold.finish(true)
 	# The rows shown again queue the HUD's layout (their visibility changed): let it run before the grip goes.
@@ -144,3 +162,98 @@ func run() -> void:
 		print("PASS: the stat peek asks once, shows MUME's stat with the effects' icons, keeps 3 s, goes on the release or"
 			+ " the timeout, and gives the corner its rows back where they stood")
 	end_test(1 if failed else 0)
+
+func timer_checks(hud: Hud, sheet: CharSheet, stat: StatPeek) -> void:
+	var feed := CombatFeed.new()
+	var group := GroupState.new()
+	var room := RoomChars.new()
+	var timers: SpellTimers = sheet.timers
+	timers.clock = SessionClock.frozen_at(100.0)
+	timers.watch(feed, group, room)
+	sheet.affects.clock = timers.clock.seconds
+	hud.effects.bind(sheet.affects, null, Callable(), null)
+	sheet.affects.take_package({"affects": [{"name": "shield", "source": "line", "since": 100.0}]})
+	group.apply_add({"id": 9, "name": "Khadir", "type": "pc", "sanctuary": true})
+	check(timers.sanctuary(9, 270) == "active", "a flag alone cannot date sanctuary")
+	feed.receive(Protocol.MMAPPER_COMBAT_EVENT, {"kind": "affect", "phase": "up", "detail": "sanctuary", "actor": "Khadir"})
+	feed.receive(Protocol.MMAPPER_COMBAT_EVENT, {"kind": "condition", "detail": "blind", "actor": "an orc"})
+	feed.receive(Protocol.MMAPPER_COMBAT_EVENT, {"kind": "affect", "detail": "charm", "phase": "up", "actor": "a wolf"})
+	feed.receive(Protocol.MMAPPER_COMBAT_EVENT, {"kind": "stored", "phase": "up", "actor": "you", "detail": "fireball"})
+	check(hud.peeks.watch("timers", null).is_empty() and stat.showing, "timers open locally")
+	timers.clock.advance(15.0)
+	stat.update_timers()
+	check("Shield  ~25:45" in stat.extra.text and "Khadir  ~4:15" in stat.extra.text and "orc  ~1:15" in stat.extra.text,
+		"personal and other estimates move together: " + stat.extra.text)
+	check("fireball  ~89:45" in stat.extra.text and "wolf  0:15 elapsed" in stat.extra.text, "store decays and charm counts up")
+	group.apply_update({"id": 9, "sanctuary": false})
+	check(timers.sanctuary(9, 270).is_empty(), "group evidence ends the timer")
+	timers.clock.advance(76)
+	stat.update_timers()
+	check("orc" not in stat.extra.text, "blind estimate expires")
+	sheet.receive(Protocol.MMAPPER_CHAR_STAT, {"complete": false, "affects": []})
+	check(timers.stored.size() == 1, "cut stat cannot discard a stored spell")
+	timers.on_store("up", "fireball")
+	timers.on_store("up", "shield")
+	feed.receive(Protocol.MMAPPER_COMBAT_EVENT, {"kind": "cast", "phase": "started", "effect": "stored", "actor": "you", "detail": "fireball"})
+	check(timers.stored.size() == 2 and timers.stored[0].at == 100.0, "recall consumes the newest matching copy")
+	timers.on_store("down", "")
+	check(timers.stored.size() == 1 and timers.stored[0].name == "shield", "decay takes the oldest")
+	sheet.receive(Protocol.MMAPPER_CHAR_STAT, {"affects": ["stored spell armour"]})
+	check(timers.stored.size() == 1 and timers.stored[0].at < 0, "late stat restores the spell without inventing a start")
+	timers.on_store("up", "shield")
+	timers.on_store("up", "")
+	var recall := {"kind": "cast", "phase": "started", "effect": "stored", "actor": "you", "detail": "magic missile"}
+	timers.on_cast(recall)
+	check(timers.stored.size() == 2 and timers.stored.back().name == "shield" and timers.stored.back().at > 0,
+		"a named recall without a match consumes one unidentified spell")
+	recall.detail = "stored"
+	timers.on_cast(recall)
+	check(timers.stored.size() == 1 and timers.stored[0].name == "" and timers.stored[0].at < 0,
+		"an unidentified recall leaves the surviving count without guessing")
+	for i: int in range(12):
+		timers.on_store("up", "spell%d" % i)
+	stat.update_timers()
+	check("spell11" in stat.extra.text and stat.extra.get_parent() is ScrollContainer, "long timer views retain the last spell")
+	hud.peeks.tick(StatPeek.TIMEOUT_SHOW + 1)
+	check(not stat.showing, "timer view closes at timeout")
+	sheet.clear()
+	check(timers.others(270).is_empty(), "character reset clears spell history")
+	feed.free()
+	group.free()
+	room.free()
+
+func shown_in(label: Label, palette: HudPalette, token: StringName) -> bool:
+	return label.get_theme_color("font_color").is_equal_approx(palette.colour(token))
+
+## The timers beside the effects and the list under them, in every palette.
+func colour_checks(hud: Hud, sheet: CharSheet, stat: StatPeek) -> void:
+	var clock_of: SessionClock = sheet.timers.clock
+	sheet.affects.take_package({"affects": [{"name": "shield", "source": "line", "since": clock_of.seconds()}]})
+	sheet.receive(Protocol.MMAPPER_CHAR_STAT, STAT.duplicate(true))
+	check(hud.peeks.watch("stat", null).is_empty() and stat.showing and stat.timer_labels.size() == 3, "stat opens with a timer beside each effect")
+	var beside: Label = null
+	for label: Label in stat.timer_labels:
+		if stat.timer_labels[label] == "shield":
+			beside = label
+	check(beside != null and beside.visible, "the shield has a countdown")
+	if beside == null:
+		return
+	var left: float = float(hud.effects.countdown("shield")["seconds_left"])
+	var presets: Array[StringName] = [UiTheme.DEFAULT]
+	for which: StringName in UiTheme.names():
+		if not UiTheme.colour(which, &"effect_gained").is_equal_approx(UiTheme.colour(UiTheme.DEFAULT, &"effect_gained")):
+			presets.append(which)
+	check(presets.size() > 1, "some palette draws a gained effect differently")
+	var palette := HudPalette.new()
+	for running_out: bool in [false, true]:
+		if running_out:
+			clock_of.advance(left - 20.0)
+			stat.update_timers()
+		var token: StringName = &"warning" if running_out else &"effect_gained"
+		for which: StringName in presets + ([UiTheme.DEFAULT] as Array[StringName]):
+			palette.set_preset(which)
+			palette.apply(root)
+			check(shown_in(beside, palette, token), "%s: the timer beside the effect is %s: %s" % [which, token, beside.get_theme_color("font_color")])
+			check(shown_in(stat.extra, palette, &"effect_gained"), "%s: the list under the effects has the gained colour: %s" % [which, stat.extra.get_theme_color("font_color")])
+	hud.peeks.tick(StatPeek.TIMEOUT_SHOW + 1)
+	sheet.clear()

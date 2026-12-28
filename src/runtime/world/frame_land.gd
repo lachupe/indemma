@@ -31,6 +31,8 @@ const FAMILY_COLOURS: Dictionary[String, Color] = {
 const FAMILY_DEFAULT: String = "clay"
 const DRY_RETAINING: int = -1
 const SLIVER: float = 0.01
+const BEHIND_SIDE: float = 0.3
+const WALL_FACE: float = 0.15
 ## Points a ground quad spans at most along a row (half a cell), so that the land's colour changes over it (soil_at()) unstreaked.
 const RUN_MOST: int = 4
 ## The open land's dry earth (InstanceSurround.DRY_EARTH) and how much of it shows in patches.
@@ -96,7 +98,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var band: int = edge_band(per, wide, deep)
 	var far := far_levels(heights, kinds, waters, wide, deep, band)
 	var corners: PackedFloat32Array = edge_corners(heights, kinds, wide, deep, far, band, e, per, origin)
-	var gradients := join_soil(corners, heights, kinds, waters, wide, deep, Grid.SIZE / per)
+	var gradients := join_soil(corners, heights, kinds, waters, wide, deep, Grid.SIZE / per, land.slope_on(frame, shown))
 	for cut_floor: Dictionary in floors:
 		if slopes(cut_floor):
 			join_slope(corners, heights, kinds, waters, cut_floor, e, per, origin, floors)
@@ -117,6 +119,8 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 		if sockets[k] != 0 and kinds[k] == OPEN:
 			kinds[k] = ROOM
 	var beside := join_walled(corners, gradients, heights, kinds, waters, wide, deep, Grid.SIZE / per, start, doorways)
+	var splits := join_cliffs(corners, beside, gradients, heights, kinds, waters, Vector2i(wide, deep), Grid.SIZE / per, start, doorways)
+	join_shores(splits, corners, beside, heights, kinds, waters, Vector2i(wide, deep), Grid.SIZE / per, start, doorways)
 	for j: int in range(deep):
 		var i: int = 0
 		var z0: float = window_z(e, per, origin, j)
@@ -133,7 +137,8 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			var h: float = heights[k]
 			var w: int = waters[k]
 			var edges: PackedFloat32Array = beside if kind == OPEN else corners
-			if tapered(edges, wide, j, i):
+			if tapered(edges, splits, wide, j, i):
+				var rises := quad_corners(edges, splits, wide, j, i)
 				var xa: float = window_x(e, per, origin, i)
 				var xb: float = window_x(e, per, origin, i + 1)
 				var top: int = j * (wide + 1) + i
@@ -145,8 +150,8 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 					var center := (points[0] + points[2]) * 0.5
 					for m: int in 4:
 						var idx := indices[m]
-						if not is_nan(edges[idx]):
-							points[m].y = edges[idx]
+						if not is_nan(rises[m]):
+							points[m].y = rises[m]
 						if shore.has(idx):
 							points[m] += shore[idx] as Vector3
 						shades.append(bed if w != 0 else soil_at(points[m], grounds, origin, noise))
@@ -157,15 +162,15 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 						sheet_patch(sheets, w, points[0], points[1], points[2], points[3])
 					i += 1
 					continue
-				slope_quad(verts, norms, cols, Vector3(xa, edges[top], z0), Vector3(xb, edges[top + 1], z0), Vector3(xb, edges[low + 1], z1),
-					Vector3(xa, edges[low], z1), h, bed if w != 0 else Color.TRANSPARENT, grounds, origin, noise, gradients, top, low)
+				slope_quad(verts, norms, cols, Vector3(xa, rises[0], z0), Vector3(xb, rises[1], z0), Vector3(xb, rises[2], z1),
+					Vector3(xa, rises[3], z1), h, bed if w != 0 else Color.TRANSPARENT, grounds, origin, noise, gradients, top, low)
 				if w != 0 and sheet_shown(e, w, shown, cut + lift):
 					sheet_quad(sheets, w, water_level(e, w) - lift, xa, xb, z0, z1)
 				i += 1
 				continue
 			var run: int = i + 1
 			while run < wide and run - i < RUN_MOST and kinds[j * wide + run] == kind and waters[j * wide + run] == w and heights[j * wide + run] == h \
-					and not tapered(edges, wide, j, run) and (blocked.is_empty() or blocked[j * wide + run] == 0):
+					and not tapered(edges, splits, wide, j, run) and (blocked.is_empty() or blocked[j * wide + run] == 0):
 				run += 1
 			var x0: float = window_x(e, per, origin, i)
 			var x1: float = window_x(e, per, origin, run)
@@ -202,11 +207,15 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 				var open: int = k if kinds[k] == OPEN else k + 1
 				var level: float = heights[k + k + 1 - open]
 				foot_face(verts, norms, cols, Vector3(x, joined(corners, first, level), za), Vector3(x, joined(corners, second, level), zb),
-					joined(beside, first, heights[open]), joined(beside, second, heights[open]), normal, colour)
+					end_of(beside, splits, first, 2 + open - k, heights[open]), end_of(beside, splits, second, open - k, heights[open]), normal, colour)
+			elif splits.has(first) or splits.has(second):
+				split_face(verts, norms, cols, Vector3(x, 0.0, za) + shore.get(first, Vector3.ZERO), Vector3(x, 0.0, zb) + shore.get(second, Vector3.ZERO), PackedFloat32Array([
+					end_of(beside, splits, first, 2, heights[k]), end_of(beside, splits, first, 3, heights[k + 1]),
+					end_of(beside, splits, second, 0, heights[k]), end_of(beside, splits, second, 1, heights[k + 1])]), normal, colour)
 			else:
 				var sides: PackedFloat32Array = beside if kinds[k] == OPEN and kinds[k + 1] == OPEN else corners
 				open_face(verts, norms, cols, Vector3(x, lo, za) + shore.get(first, Vector3.ZERO), Vector3(x, lo, zb) + shore.get(second, Vector3.ZERO),
-					hi, sides[first], sides[second], normal, colour, doorways.get(Vector2i(0, i + 1), []))
+					hi, sides[first], sides[second], normal, colour, faces_of(doorways, 0, i + 1))
 			if retaining != 0:
 				mark_masonry(masonry, verts, cols, begun, retaining, levels.get(retaining, lo))
 	for j: int in range(deep - 1):
@@ -224,7 +233,9 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			var run: int = i + 1
 			var retaining := retaining_body(k, k + wide, step, unmarked, waters, cover, levels, sockets)
 			var begun := verts.size()
-			while run < wide and not edge_tapered(beside, first, first + 1) and kinds[j * wide + run] != ROCK and kinds[j * wide + run + wide] != ROCK \
+			var cut_end := splits.has(first) or splits.has(first + 1)
+			while run < wide and not cut_end and not splits.has((j + 1) * (wide + 1) + run + 1) and not edge_tapered(beside, first, first + 1) \
+					and kinds[j * wide + run] != ROCK and kinds[j * wide + run + wide] != ROCK \
 					and not edge_tapered(beside, (j + 1) * (wide + 1) + run, (j + 1) * (wide + 1) + run + 1) \
 					and (blocked.is_empty() or blocked[(j if step > 0.0 else j + 1) * wide + run] == 0) \
 					and heights[j * wide + run] == heights[k] and heights[j * wide + run + wide] == heights[k + wide] \
@@ -241,12 +252,17 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			if foot:
 				var open: int = k if kinds[k] == OPEN else k + wide
 				var level: float = heights[k + k + wide - open]
+				var half: int = 0 if open == k else 2
 				foot_face(verts, norms, cols, Vector3(xa, joined(corners, first, level), z), Vector3(xb, joined(corners, first + 1, level), z),
-					joined(beside, first, heights[open]), joined(beside, first + 1, heights[open]), normal, colour)
+					end_of(beside, splits, first, 1 + half, heights[open]), end_of(beside, splits, first + 1, half, heights[open]), normal, colour)
+			elif cut_end:
+				split_face(verts, norms, cols, Vector3(xa, 0.0, z) + shore.get(first, Vector3.ZERO), Vector3(xb, 0.0, z) + shore.get(first + 1, Vector3.ZERO), PackedFloat32Array([
+					end_of(beside, splits, first, 1, heights[k]), end_of(beside, splits, first, 3, heights[k + wide]),
+					end_of(beside, splits, first + 1, 0, heights[k]), end_of(beside, splits, first + 1, 2, heights[k + wide])]), normal, colour)
 			else:
 				var sides: PackedFloat32Array = beside if kinds[k] == OPEN and kinds[k + wide] == OPEN else corners
 				open_face(verts, norms, cols, Vector3(xa, lo, z) + shore.get(first, Vector3.ZERO), Vector3(xb, lo, z) + shore.get(first + run - i, Vector3.ZERO),
-					hi, sides[first], sides[first + run - i], normal, colour, doorways.get(Vector2i(1, j + 1), []))
+					hi, sides[first], sides[first + run - i], normal, colour, faces_of(doorways, 1, j + 1))
 			if retaining != 0:
 				mark_masonry(masonry, verts, cols, begun, retaining, levels.get(retaining, lo))
 			i = run
@@ -255,10 +271,30 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var water: Dictionary = {}
 	for id: Variant in sheets:
 		water[id] = [(sheets[id] as Dictionary)["verts"], (sheets[id] as Dictionary)["norms"], (sheets[id] as Dictionary)["cols"]]
-	return {"ground": [verts, norms, cols], "masonry": masonry, "water": water, "map_origin": Vector2(origin.x, -origin.y) * Grid.SIZE}
+	var trees := grove_roots(e, per, origin, shown, land, frame, kinds, heights, beside)
+	return {"ground": [verts, norms, cols], "masonry": masonry, "water": water, "map_origin": Vector2(origin.x, -origin.y) * Grid.SIZE, "trees": trees}
+
+static func grove_roots(e: Dictionary, per: int, origin: Vector3i, shown: int, land: FrameLandFile, frame: StringName,
+		kinds: PackedByteArray, heights: PackedFloat32Array, corners: PackedFloat32Array) -> Dictionary[String, Array]:
+	var trees: Dictionary[String, Array] = {}
+	var wide := int(e["wide"]) * per
+	for row: Array in TypedRead.arr(e, "trees"):
+		var at := int(row[0])
+		if kinds[at] != OPEN or land.storey_at_index(frame, at) > shown:
+			continue
+		var i := at % wide
+		var j := at / wide
+		var top := corners[at + j]
+		var y := heights[at] if is_nan(top) else top
+		var root := Vector3(window_x(e, per, origin, i), y - ForestBand.SINK, window_z(e, per, origin, j))
+		var kind: String = row[1]
+		if not trees.has(kind):
+			trees[kind] = []
+		trees[kind].append(Transform3D(Basis(Vector3.UP, float(row[3])).scaled(Vector3.ONE * float(row[2])), root))
+	return trees
 
 static func join_soil(corners: PackedFloat32Array, heights: PackedFloat32Array, kinds: PackedByteArray, waters: PackedByteArray,
-		wide: int, deep: int, spacing: float) -> PackedVector3Array:
+		wide: int, deep: int, spacing: float, slope := PackedByteArray()) -> PackedVector3Array:
 	var gradients := PackedVector3Array()
 	gradients.resize(corners.size())
 	for j: int in range(1, deep):
@@ -277,16 +313,121 @@ static func join_soil(corners: PackedFloat32Array, heights: PackedFloat32Array, 
 			var low := minf(minf(heights[a], heights[b]), minf(heights[c], heights[k]))
 			if high == low:
 				continue
-			join_corner(corners, gradients, k + j, heights[a], heights[b], heights[c], heights[k], spacing)
+			var hillside := slope.size() == heights.size() and slope[a] != 0 and slope[b] != 0 and slope[c] != 0 and slope[k] != 0
+			join_corner(corners, gradients, k + j, heights[a], heights[b], heights[c], heights[k], spacing, hillside)
 	return gradients
 
 static func join_corner(corners: PackedFloat32Array, gradients: PackedVector3Array, at: int, a: float, b: float, c: float, d: float,
-		spacing: float) -> void:
+		spacing: float, hillside: bool = false) -> void:
 	var across := maxf(absf(a - b), absf(c - d))
 	var along := maxf(absf(a - c), absf(b - d))
-	if maxf(across, along) <= minf(spacing, 2.0):
+	if hillside or maxf(across, along) <= minf(spacing, 2.0):
 		corners[at] = (a + b + c + d) * 0.25
-		gradients[at] = Vector3(a + c - b - d, 2.0 * spacing, a + b - c - d).normalized()
+		gradients[at] = gradient_of(a, b, c, d, spacing)
+
+static func gradient_of(a: float, b: float, c: float, d: float, spacing: float) -> Vector3:
+	return Vector3(a + c - b - d, 2.0 * spacing, a + b - c - d).normalized()
+
+static func join_cliffs(corners: PackedFloat32Array, beside: PackedFloat32Array, gradients: PackedVector3Array, heights: PackedFloat32Array,
+		kinds: PackedByteArray, waters: PackedByteArray, size: Vector2i, spacing: float, start: Vector2,
+		doorways: Dictionary[Vector2i, Array]) -> Dictionary[int, PackedFloat32Array]:
+	var splits: Dictionary[int, PackedFloat32Array] = {}
+	var wide := size.x
+	for j: int in range(1, size.y):
+		for i: int in range(1, wide):
+			var k := j * wide + i
+			var nw := heights[k - wide - 1]
+			var ne := heights[k - wide]
+			var sw := heights[k - 1]
+			var se := heights[k]
+			if nw == ne and nw == sw and nw == se:
+				continue
+			if kinds[k - wide - 1] != OPEN or kinds[k - wide] != OPEN or kinds[k - 1] != OPEN or kinds[k] != OPEN:
+				continue
+			if waters[k - wide - 1] != 0 or waters[k - wide] != 0 or waters[k - 1] != 0 or waters[k] != 0:
+				continue
+			var at := k + j
+			if not is_nan(corners[at]) or not is_nan(beside[at]) or in_doorway(doorways, Vector2i(i, j), start + Vector2(i, j) * spacing, spacing):
+				continue
+			var own := PackedFloat32Array([nw, ne, sw, se])
+			var reached := reached_by_grade(own, minf(spacing, 2.0))
+			if reached.count(reached[0]) == 4:
+				corners[at] = (own[0] + own[1] + own[2] + own[3]) * 0.25
+				beside[at] = corners[at]
+				gradients[at] = gradient_of(own[0], own[1], own[2], own[3], spacing)
+				continue
+			var shared := own.duplicate()
+			for m: int in 4:
+				var sum := 0.0
+				for other: int in 4:
+					if reached[other] == reached[m]:
+						sum += own[other]
+				shared[m] = sum / reached.count(reached[m])
+			if shared != own:
+				splits[at] = shared
+	return splits
+
+static func join_shores(splits: Dictionary[int, PackedFloat32Array], corners: PackedFloat32Array, beside: PackedFloat32Array,
+		heights: PackedFloat32Array, kinds: PackedByteArray, waters: PackedByteArray, size: Vector2i, spacing: float, start: Vector2,
+		doorways: Dictionary[Vector2i, Array]) -> void:
+	if waters.count(0) == waters.size():
+		return
+	var wide := size.x
+	for j: int in range(1, size.y):
+		for i: int in range(1, wide):
+			var k := j * wide + i
+			if waters[k - wide - 1] == 0 and waters[k - wide] == 0 and waters[k - 1] == 0 and waters[k] == 0:
+				continue
+			var at := k + j
+			if not is_nan(corners[at]) or not is_nan(beside[at]):
+				continue
+			var points: Array[int] = [k - wide - 1, k - wide, k - 1, k]
+			var own := PackedFloat32Array()
+			var bank: Array[bool] = []
+			for point: int in points:
+				own.append(heights[point])
+				bank.append(kinds[point] == OPEN and waters[point] == 0)
+			var reached := reached_by_grade(own, minf(spacing, 2.0), bank)
+			var shared := own.duplicate()
+			for m: int in 4:
+				var sum := 0.0
+				for other: int in 4:
+					if reached[other] == reached[m]:
+						sum += own[other]
+				shared[m] = sum / reached.count(reached[m])
+			if shared != own and not in_doorway(doorways, Vector2i(i, j), start + Vector2(i, j) * spacing, spacing):
+				splits[at] = shared
+
+static func reached_by_grade(own: PackedFloat32Array, most: float, among: Array[bool] = [true, true, true, true]) -> PackedInt32Array:
+	var reached := PackedInt32Array([0, 1, 2, 3])
+	for pair: Vector2i in [Vector2i(0, 1), Vector2i(2, 3), Vector2i(0, 2), Vector2i(1, 3)]:
+		if not among[pair.x] or not among[pair.y] or absf(own[pair.x] - own[pair.y]) > most:
+			continue
+		var gone := reached[pair.y]
+		for m: int in 4:
+			if reached[m] == gone:
+				reached[m] = reached[pair.x]
+	return reached
+
+static func quad_corners(edges: PackedFloat32Array, splits: Dictionary[int, PackedFloat32Array], wide: int, j: int, i: int) -> PackedFloat32Array:
+	var top: int = j * (wide + 1) + i
+	var low: int = top + wide + 1
+	return PackedFloat32Array([end_of(edges, splits, top, 3, NAN), end_of(edges, splits, top + 1, 2, NAN),
+		end_of(edges, splits, low + 1, 0, NAN), end_of(edges, splits, low, 1, NAN)])
+
+static func end_of(edges: PackedFloat32Array, splits: Dictionary[int, PackedFloat32Array], at: int, quadrant: int, own: float) -> float:
+	return splits[at][quadrant] if splits.has(at) else joined(edges, at, own)
+
+static func split_face(verts: PackedVector3Array, norms: PackedVector3Array, cols: PackedColorArray, a: Vector3, b: Vector3,
+		ends: PackedFloat32Array, normal: Vector3, colour: Color) -> void:
+	if is_equal_approx(ends[0], ends[1]) and is_equal_approx(ends[2], ends[3]):
+		return
+	var from := Vector3(a.x, ends[0], a.z)
+	var to := Vector3(b.x, ends[2], b.z)
+	var over := Vector3(b.x, ends[3], b.z)
+	var under := Vector3(a.x, ends[1], a.z)
+	quad(verts, norms, cols, from, to, over, under, normal, colour)
+	quad(verts, norms, cols, from, under, over, to, normal, colour)
 
 static func join_walled(corners: PackedFloat32Array, gradients: PackedVector3Array, heights: PackedFloat32Array, kinds: PackedByteArray,
 		waters: PackedByteArray, wide: int, deep: int, spacing: float, start: Vector2, doorways: Dictionary[Vector2i, Array]) -> PackedFloat32Array:
@@ -681,12 +822,12 @@ static func edge_corners(heights: PackedFloat32Array, kinds: PackedByteArray, wi
 			out[j * (wide + 1) + i] = minf(own, lerpf(level, own, smoothstep(0.0, 1.0, float(edge) / reach)))
 	return out
 
-## Whether the point at row j, column i is drawn as the taper's slope: one of its corners is the taper's (edge_corners()); its other corners
-## stand at its own height (slope_quad()).
-static func tapered(corners: PackedFloat32Array, wide: int, j: int, i: int) -> bool:
+static func tapered(corners: PackedFloat32Array, splits: Dictionary[int, PackedFloat32Array], wide: int, j: int, i: int) -> bool:
 	var top: int = j * (wide + 1) + i
 	var low: int = top + wide + 1
-	return not (is_nan(corners[top]) and is_nan(corners[top + 1]) and is_nan(corners[low]) and is_nan(corners[low + 1]))
+	if not (is_nan(corners[top]) and is_nan(corners[top + 1]) and is_nan(corners[low]) and is_nan(corners[low + 1])):
+		return true
+	return not splits.is_empty() and (splits.has(top) or splits.has(top + 1) or splits.has(low) or splits.has(low + 1))
 
 static func edge_tapered(corners: PackedFloat32Array, a: int, b: int) -> bool:
 	return not (is_nan(corners[a]) and is_nan(corners[b]))
@@ -746,11 +887,10 @@ static func border_profile(heights: PackedFloat32Array, kinds: PackedByteArray, 
 			var edges: PackedFloat32Array = beside if kinds[k] == OPEN else corners
 			var first: int = j * (wide + 1) + i + [0, wide + 1, 0, 1][side]
 			var second: int = first + (1 if side < 2 else wide + 1)
-			var shaped: bool = tapered(edges, wide, j, i)
 			var w: int = waters[k]
 			var ends: Array = [w]
 			for m: int in 2:
-				var y: float = joined(edges, [first, second][m], heights[k]) if shaped else heights[k]
+				var y: float = joined(edges, [first, second][m], heights[k])
 				ends.append(y if w != 0 else minf(y, levels[m]))
 			var settled: Array = [ends[1], ends[2]] if w != 0 else levels
 			line.append(ends + settled + settled)
@@ -911,7 +1051,7 @@ static func body_look(e: Dictionary, id: int, map_origin: Vector2) -> Dictionary
 			continue
 		var flow: Array = info["current"]
 		var corners := Vector4(flow[0], flow[1], flow[0], flow[1])
-		return look.merged({"flow_north": corners, "flow_south": corners})
+		return look.merged({"flow_north": corners, "flow_south": corners, "foam_gain": 1.0})
 	return look
 
 static func water_kind(e: Dictionary, id: int) -> String:
@@ -982,16 +1122,44 @@ static func step_face(verts: PackedVector3Array, norms: PackedVector3Array, cols
 static func doorway_lines(floors: Array, start: Vector2, spacing: float) -> Dictionary[Vector2i, Array]:
 	var lines: Dictionary[Vector2i, Array] = {}
 	for record: Dictionary in floors:
-		for way: Dictionary in record.get("doorways", []):
+		for door: Dictionary in record.get("doorways", []):
+			var way: Dictionary = door
+			if record.has("behind"):
+				var rect: Rect2 = record["rect"]
+				var side: int = 1 - int(door["axis"])
+				var out: float = -1.0 if absf(float(door["plane"]) - rect.position[int(door["axis"])]) < SLIVER else 1.0
+				way = door.merged({"behind": Vector2(rect.position[side], rect.end[side]), "out": out})
+				for line: int in range(floori((rect.position[side] - WALL_FACE - start[side]) / spacing),
+						ceili((rect.end[side] + WALL_FACE - start[side]) / spacing) + 1):
+					(lines.get_or_add(Vector2i(2 + side, line), []) as Array).append(way)
 			var axis: int = way["axis"]
 			var at: float = (float(way["plane"]) - start[axis]) / spacing
 			for line: int in range(ceili(at - 1.001), floori(at + 1.001) + 1):
 				(lines.get_or_add(Vector2i(axis, line), []) as Array).append(way)
 	return lines
 
+static func faces_of(lines: Dictionary[Vector2i, Array], axis: int, line: int) -> Array:
+	if lines.is_empty():
+		return []
+	return lines.get(Vector2i(axis, line), []) + lines.get(Vector2i(2 + axis, line), [])
+
 static func open_face(verts: PackedVector3Array, norms: PackedVector3Array, cols: PackedColorArray, a: Vector3, b: Vector3,
 		hi: float, left: float, right: float, normal: Vector3, colour: Color, doorways: Array) -> void:
 	var along: int = 2 if normal.z == 0.0 else 0
+	var own: int = 0 if along == 2 else 1
+	for way: Dictionary in doorways:
+		if int(way["axis"]) == own or not way.has("behind"):
+			continue
+		var room := way["behind"] as Vector2
+		var aside: float = a[2 - along]
+		if aside < room.x - WALL_FACE - SLIVER or aside > room.y + WALL_FACE + SLIVER or absf(a.y - float(way["low"])) >= BEHIND_SIDE:
+			continue
+		var out: float = way["out"]
+		if absf(a[along] - float(way["plane"])) < SLIVER and (b[along] - a[along]) * out > 0.0:
+			a[along] += out * BEHIND_SIDE
+		elif absf(b[along] - float(way["plane"])) < SLIVER and (a[along] - b[along]) * out > 0.0:
+			b[along] += out * BEHIND_SIDE
+	doorways = doorways.filter(func(way: Dictionary) -> bool: return int(way["axis"]) == own)
 	var parts: Array[Rect2] = [Rect2(a[along], a.y, b[along] - a[along], hi - a.y)]
 	var whole := parts[0]
 	if is_nan(left) and is_nan(right):
@@ -1010,15 +1178,61 @@ static func open_face(verts: PackedVector3Array, norms: PackedVector3Array, cols
 					if rest.size.x > SLIVER and rest.size.y > SLIVER:
 						kept.append(rest)
 			parts = kept
-	if parts.size() == 1 and parts[0] == whole:
+	var stood: Array = []
+	if is_nan(left) and is_nan(right):
+		stood = doorways.filter(func(way: Dictionary) -> bool:
+			return way.has("behind") and absf(a[2 - along] - float(way["plane"])) < SLIVER \
+					and absf(a.y - float(way["low"])) < BEHIND_SIDE)
+	if parts.size() == 1 and parts[0] == whole and stood.is_empty():
 		step_face(verts, norms, cols, a, b, hi, left, right, normal, colour)
 		return
+	for way: Dictionary in stood:
+		var room := way["behind"] as Vector2
+		parts = split_along(parts, [room.x - WALL_FACE, room.y + WALL_FACE, float(way["from"]), float(way["to"])])
+	var back := -normal * BEHIND_SIDE
 	for part: Rect2 in parts:
 		var from := a.lerp(b, (part.position.x - whole.position.x) / whole.size.x)
 		var to := a.lerp(b, (part.end.x - whole.position.x) / whole.size.x)
 		from.y = part.position.y
 		to.y = part.position.y
-		step_face(verts, norms, cols, from, to, part.end.y, NAN, NAN, normal, colour)
+		var behind: bool = stood.any(func(way: Dictionary) -> bool:
+			return part.get_center().x > (way["behind"] as Vector2).x - WALL_FACE and part.get_center().x < (way["behind"] as Vector2).y + WALL_FACE) \
+				and not stood.any(func(way: Dictionary) -> bool:
+					return part.get_center().x > float(way["from"]) and part.get_center().x < float(way["to"]))
+		if behind and is_equal_approx(part.position.y, whole.position.y):
+			quad(verts, norms, cols, from, to, to + back, from + back, Vector3.UP, colour)
+		step_face(verts, norms, cols, from + back if behind else from, to + back if behind else to, part.end.y, NAN, NAN, normal, colour)
+	for way: Dictionary in stood:
+		var room := way["behind"] as Vector2
+		var side := Vector3(absf(normal.z), 0.0, absf(normal.x))
+		for edge: float in [room.x - WALL_FACE, room.y + WALL_FACE]:
+			if edge >= whole.position.x - SLIVER and edge <= whole.end.x + SLIVER:
+				var foot := a.lerp(b, (edge - whole.position.x) / whole.size.x)
+				foot.y = a.y
+				step_face(verts, norms, cols, foot - normal * WALL_FACE, foot + back, hi, NAN, NAN, side, colour)
+		var head: float = minf(float(way["high"]), hi)
+		for edge: float in [float(way["from"]), float(way["to"])]:
+			if edge < whole.position.x - SLIVER or edge > whole.end.x + SLIVER:
+				continue
+			var foot := a.lerp(b, (edge - whole.position.x) / whole.size.x)
+			foot.y = a.y
+			step_face(verts, norms, cols, foot - normal * WALL_FACE, foot + back, head, NAN, NAN, side, colour)
+			if hi > head:
+				foot.y = head
+				step_face(verts, norms, cols, foot - normal * WALL_FACE, foot + back, hi, NAN, NAN, side, colour)
+
+static func split_along(parts: Array[Rect2], cuts: Array[float]) -> Array[Rect2]:
+	var out: Array[Rect2] = parts
+	for at: float in cuts:
+		var next: Array[Rect2] = []
+		for part: Rect2 in out:
+			if at > part.position.x + SLIVER and at < part.end.x - SLIVER:
+				next.append(Rect2(part.position.x, part.position.y, at - part.position.x, part.size.y))
+				next.append(Rect2(at, part.position.y, part.end.x - at, part.size.y))
+			else:
+				next.append(part)
+		out = next
+	return out
 
 static func retaining_body(a: int, b: int, step: float, kinds: PackedByteArray, waters: PackedByteArray,
 		cover: PackedByteArray, levels: Dictionary, sockets: PackedByteArray) -> int:
@@ -1051,7 +1265,20 @@ static func warm_drawn() -> Array[Dictionary]:
 	sheet.material_override = MaterialLibrary.shaded(WaterShaders.SURFACE_PLAIN)
 	return [{"piece": sheet, "needs": {"feature": FeatureGroups.WATER_PLAIN}}]
 
-static func mesh_of(arrays: Array, masonry: Dictionary = {}) -> ArrayMesh:
+static func current_at(point: Vector2, river: Dictionary[Rect2, Vector2]) -> Vector2:
+	var closest := INF
+	var result := Vector2(1.0, 0.0)
+	for rect: Rect2 in river:
+		var offset := (point - rect.get_center()).abs() - rect.size * 0.5
+		var distance := maxf(offset.x, 0.0) + maxf(offset.y, 0.0)
+		if distance < closest:
+			result = river[rect]
+			closest = distance
+		if distance == 0.0:
+			break
+	return result
+
+static func mesh_of(arrays: Array, masonry: Dictionary[int, Vector2] = {}, river: Dictionary[Rect2, Vector2] = {}) -> ArrayMesh:
 	if (arrays[0] as PackedVector3Array).is_empty():
 		return null
 	var mesh := ArrayMesh.new()
@@ -1064,6 +1291,14 @@ static func mesh_of(arrays: Array, masonry: Dictionary = {}) -> ArrayMesh:
 	uvs.resize((arrays[0] as PackedVector3Array).size())
 	for index: int in masonry:
 		uvs[index] = masonry[index]
+	if not river.is_empty():
+		var points: PackedVector3Array = arrays[0]
+		var samples: Dictionary[Vector2, Vector2] = {}
+		for k: int in points.size():
+			var point := Vector2(points[k].x, points[k].z)
+			if not samples.has(point):
+				samples[point] = current_at(point, river)
+			uvs[k] = samples[point] - Vector2.RIGHT
 	surface[Mesh.ARRAY_TEX_UV] = uvs
 	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, surface)
 	return mesh
@@ -1080,13 +1315,16 @@ static func build(file: FrameLandFile, frame: StringName, origin: Vector3i, grou
 	return build_from(meshes_of(made), file, frame, ground_material)
 
 ## make()'s arrays as meshes: {"ground": mesh or null, "water": {body id: mesh or null}}. Main thread (the meshes go to the GPU).
-static func meshes_of(made: Dictionary) -> Dictionary:
+static func meshes_of(made: Dictionary, reaches: Dictionary[int, Dictionary] = {}) -> Dictionary:
 	if made.is_empty():
 		return {}
 	var meshes: Dictionary = {}
-	for id: Variant in made["water"]:
-		meshes[id] = mesh_of(made["water"][id])
-	return {"ground": mesh_of(made["ground"], made["masonry"]), "water": meshes, "map_origin": made["map_origin"]}
+	for id: int in made["water"]:
+		var river: Dictionary[Rect2, Vector2] = {}
+		if reaches.has(id):
+			river.assign(reaches[id])
+		meshes[id] = mesh_of(made["water"][id], {}, river)
+	return {"ground": mesh_of(made["ground"], made["masonry"]), "water": meshes, "map_origin": made["map_origin"], "trees": TypedRead.dict(made, "trees")}
 
 ## build_from()'s node under `parent`, where there is a land.
 static func add_to(parent: Node3D, made: Dictionary, file: FrameLandFile, frame: StringName, ground_material: Material) -> void:

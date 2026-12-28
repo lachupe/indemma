@@ -13,6 +13,10 @@ const RANDOM: int = 8
 const COUNTS: int = 5
 const HEADER: int = 8 + COUNTS * 4
 const TEXT_COLUMNS: int = 4
+const STALE_S: int = 7 * 24 * 60 * 60
+const USED: String = ".used"
+const HEX: String = "0123456789abcdef"
+const DIGITS: String = "0123456789"
 
 
 class Texts:
@@ -42,7 +46,17 @@ static func path_for(map: MapCatalogue) -> String:
 	var stamp: String = UNSTAMPED
 	if not map.source_hash.is_empty():
 		stamp = stamp_of(map.source_hash, MapBake.in_map(map, BakedRooms.NAME).get_base_dir().path_join(RoomTable.MANIFEST))
-	return "%s/map-v%d-%s.sync" % [FOLDER, VERSION, stamp]
+	if stamp == UNSTAMPED:
+		stamp = "%s-%d" % [UNSTAMPED, OS.get_process_id()]
+	return "%s/%s" % [FOLDER, name_of(stamp)]
+
+
+static func name_of(stamp: String) -> String:
+	return "map-v%d-%s.sync" % [VERSION, stamp]
+
+
+static func is_unstamped(path: String) -> bool:
+	return path.get_file().begins_with(name_of(UNSTAMPED).get_basename())
 
 
 static func bytes_of(map: MapCatalogue, maze: Callable = Callable()) -> PackedByteArray:
@@ -127,9 +141,79 @@ static func store(path: String, bytes: PackedByteArray) -> Error:
 
 
 static func ensure(map: MapCatalogue, path: String, maze: Callable = Callable()) -> String:
-	if not path.contains(UNSTAMPED) and is_whole(path):
+	if not is_unstamped(path) and is_whole(path):
+		mark_used(path)
 		return ""
 	return write(map, path, maze)
+
+
+static func used_mark(path: String) -> String:
+	return path + USED
+
+
+static func mark_used(path: String) -> void:
+	IoQueue.write_replace(used_mark(path), "used\n", false)
+
+
+static func loaded(path: String, now: int) -> void:
+	if is_unstamped(path):
+		DirAccess.remove_absolute(path)
+	IoQueue.in_order(prune.bind(path, now))
+
+
+static func prune(current: String, now: int) -> void:
+	var folder: String = current.get_base_dir()
+	var oldest: int = now - STALE_S
+	var kept: PackedStringArray = [current.get_file(), used_mark(current).get_file()]
+	for name: String in DirAccess.get_files_at(folder):
+		var path: String = folder.path_join(name)
+		if is_own_json(name) or (is_own_packed(name) and not kept.has(name) and last_used(path) < oldest):
+			DirAccess.remove_absolute(path)
+
+
+static func last_used(path: String) -> int:
+	var file: String = path.trim_suffix(USED)
+	var times: int = 0
+	for part: String in [path, file, used_mark(file)] as Array[String]:
+		if FileAccess.file_exists(part):
+			times = maxi(times, FileAccess.get_modified_time(part))
+	return times
+
+
+static func is_own_json(name: String) -> bool:
+	if not name.begins_with("map-v1-") or not name.ends_with(".json"):
+		return false
+	var stamp: String = name.trim_prefix("map-v1-").trim_suffix(".json")
+	return stamp == "unhashed" or is_hash(stamp)
+
+
+static func is_own_packed(name: String) -> bool:
+	var parts: PackedStringArray = name.split(".")
+	if parts.size() < 2 or parts[1] != "sync":
+		return false
+	var head: PackedStringArray = parts[0].split("-")
+	if head.size() < 3 or head[0] != "map" or not head[1].begins_with("v") or not is_made_of(head[1].substr(1), DIGITS):
+		return false
+	var stamped_file: bool = head.size() == 3 and is_hash(head[2])
+	var unstamped_file: bool = head[2] == UNSTAMPED and (head.size() == 3 or (head.size() == 4 and is_made_of(head[3], DIGITS)))
+	if not stamped_file and not unstamped_file:
+		return false
+	var rest: PackedStringArray = parts.slice(2)
+	if not rest.is_empty() and rest[0] == USED.trim_prefix("."):
+		rest = rest.slice(1)
+	return rest.is_empty() or (rest.size() == 3 and rest[2] == "tmp"
+		and is_made_of(rest[0].trim_prefix("-"), DIGITS) and is_made_of(rest[1].trim_prefix("-"), DIGITS))
+
+
+static func is_hash(text: String) -> bool:
+	return text.length() == 16 and is_made_of(text, HEX)
+
+
+static func is_made_of(text: String, letters: String) -> bool:
+	for letter: String in text:
+		if not letters.contains(letter):
+			return false
+	return not text.is_empty()
 
 
 class Job:

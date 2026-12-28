@@ -5,7 +5,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 from bake.layout_py import godot_math as gm
-from bake.layout_py import ground_choice, layout_land, layout_seat, map_presentation, relief_scale, space_elevation
+from bake.layout_py import ground_choice, layout_land, layout_seat, map_elevation, map_presentation, relief_scale, space_elevation
 from bake.layout_py.godot_values import GodotObject, Vector3i
 
 
@@ -97,6 +97,28 @@ class NoRiseOnTheWorldsGround(unittest.TestCase):
         self.assertEqual(raised, {"2", "3", "4", "5"}, "words, ridge, decks and hand do not all raise their room in a space: the map tests nothing")
         self.assertTrue(faced)
         self.assertEqual(self.laid_out(""), (set(), set()))
+
+
+class StepOntoALiftedHouse(unittest.TestCase):
+    """117725 east (FIX.1978): the street stands 2.7 over the world's level, the house beyond 0.3 over its own drawn ground at 5.3."""
+
+    def test_the_step_is_the_difference_of_the_floors(self):
+        rooms = {"1": room("1", 0, "CITY", "A Street", {}), "2": room("2", 1, "INDOORS", "A House", {})}
+        catalogue, overlay, layout = made(rooms, frame="space:t")
+        layout.land.elevation["1"] = 2.7
+        layout.rects.realised["2"] = "space:t"
+        layout.lifted.lifts["2"] = 0.3
+        layout.frames.spaces["space:t"] = {"drawn": {"ground": 5.3}}
+        layout.frames.cells["space:t"] = layout.cells
+        layout.props["paths_drawn"] = False
+        layout.props["doors"] = GodotObject("MapDoors", {"front_ways": {}})
+        layout.ground.land.props["surface"] = None
+        view = space_elevation.Solver(catalogue, overlay, layout).reads.catalogue
+        east = map_elevation.across(view, layout, "1", 2)
+        west = map_elevation.across(view, layout, "2", 0)
+        self.assertAlmostEqual(east["ground"], 2.9)
+        self.assertAlmostEqual(east["rise"], 2.9)
+        self.assertAlmostEqual(west["rise"], -2.9)
 
 
 class Linear(unittest.TestCase):

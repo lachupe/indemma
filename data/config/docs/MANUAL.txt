@@ -192,7 +192,7 @@ look in backpack
 
 `#var -core NAME=VALUE` and `#var -char NAME=VALUE` also write the starting value into core.txt or the character's
 file; a plain `#var` is for this session. `$target` is the word your fight commands use: the game sets it from Tab,
-a click on a figure and `#target`. The game's read-only values are all under `$gmcp.<Package>.<field>` and
+a right click on a figure and `#target`. The game's read-only values are all under `$gmcp.<Package>.<field>` and
 `$map.*`; every other name is yours to set. `$tell` is who told you something last: `#alias te=tell $tell $0`.
 `$tellers` lists the players the client has read of this session, those you traded private tells with first and then
 the rest, each latest first (`Ellara, Kili, Aldor`). You may set either with `#var`; the next private tell you get
@@ -216,9 +216,9 @@ to a command; the shipped ones are in `config/system/keys.txt` and yours win ove
 - Open Settings › Client Settings › Bindings. Pick a row, choose **Press…**, press the new key or mouse button
   and save. You can always get back here with the mouse.
 - A key the client ships reads **built-in** under From. A press of one saves your command over it at once and names
-  the built-in command it covers; your row then reads **over built-in**, and **Reset to shipped** brings the built-in
+  the built-in command it covers; your row then reads **over built-in**, and **Reset to built-in** brings the built-in
   command back. A key one of your own lines holds asks **Move it here** first. When you move a command to another key,
-  its old key does nothing until you reset it.
+  its old key does nothing until you pick its row and press Reset.
 - Write a key as `F5`, `Ctrl+Keypad 8`, `Escape`, `Left` or `Right`. The two arrows are distinct from
   `Mouse Left` and `Mouse Right`. Use `Middle`, `Wheel Up`, `Double Left` or `Left on mob` for other mouse inputs.
   A click can name a player, item, door or room too. Its command can read `$mob`, `$player` and similar variables.
@@ -230,7 +230,7 @@ to a command; the shipped ones are in `config/system/keys.txt` and yours win ove
   You can bind `#camera zoom-in` and `#camera zoom-out` to keys as well as the wheel.
 - `press:KEY`, `release:KEY` and `hold:KEY` say when it runs. Without a prefix, a key runs on press, or on release
   when a combo such as `W+E` names it.
-- `#unbind INPUT` silences the input even if it has a shipped default, in the character's file where the character
+- `#unbind INPUT` silences the input even if it has a built-in command, in the character's file where the character
   binds it, else in core.txt. An empty binding does the same.
 
 ## 8. Actions and gags
@@ -391,7 +391,7 @@ The client has these natively, so a converted setup leaves them out:
 - Walking keys (keypad by compass, W A S D by the camera), run/sneak toggles, flee, look and score keys, F1 to kill
   the target, F5 to F8 for the current door, F11 to report a bug, the map and its automatic doors (`oe n`, `ce n` and the
   Ctrl+keypad door keys; `$map.door.*` names the doors by the Discovery setting).
-- Targeting: Tab, a click on a figure and `#target` set `$target`; the figures, group, health and mood bars, the
+- Targeting: Tab, a right click on a figure and `#target` set `$target`; the figures, group, health and mood bars, the
   prompt's numbers and the character sheet are read from MUME's own data and shown by windows.
 - The Log and the Transcript, the Log levels of the shipped messages, highlight colours of the shipped messages,
   spell and ill timers, affect icons, sounds and the shipped notices.
@@ -484,10 +484,11 @@ Nothing: every form this manual names runs. Loops and text substitution are not 
   `#gag` `#ungag` `#level` `#unlevel` `#mark` `#unmark` `#reaction` `#unreaction` `#event` `#unevent` `#include`
   `#uninclude` `#import` `#export` `#reload` `#rules` `#help` `#if` `#else` `#in` `#at`
 - **Text:** `#print` `#notice` `#banner` `#status` `#tells` `#fight` `#gauge` `#prompt` `#send` `#edit` `#complete` `#socials`
-- **Things:** `#select` `#target` `#card` `#examine` `#take` `#way` `#assist` `#rescue` `#change` `#cycle` `#stat` `#pk`
+- **Things:** `#select` `#target` `#card` `#examine` `#label` `#take` `#way` `#assist` `#rescue` `#change` `#cycle` `#stat` `#pk`
 - **Moving:** `#walk` `#ghost` `#aim` `#goto` `#travel`
 - **Camera:** `#view` `#turn` `#camera` `#pointer`
-- **Windows:** `#window` `#mode` `#comms` `#peek` `#menu` `#dismiss` `#leave` `#back`
+- **Windows:** `#window` `#mode` `#comms` `#peek` `#menu` `#place` `#dismiss` `#leave` `#back`
+  - `#place` opens the picture and lore of the place shown in the room panel. Right-click a room or entrance to choose a place from its menu.
   - `#window NAME` opens or closes a window, `#window NAME on` and `#window NAME off` do one of the two; `#window` alone
     lists every name and which are open. Tab completes the name. `#window line` and `#window grid` are not windows:
     they go to the command line and step the room grid.

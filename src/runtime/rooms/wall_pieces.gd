@@ -47,6 +47,17 @@ const ROOT := Color("5a4c3c")
 ## A tent's cloth (BakedRooms.CANVAS, LEATHER; wire what's read package 5): undyed canvas and tanned leather, muted.
 const CANVAS := Color("958a73")
 const LEATHER := Color("78624b")
+const CLOTH_FOLD: float = 0.08
+const LEATHER_FOLD: float = 0.05
+const CLOTH_TONE: float = 0.94
+const CLOTH_STRIPE: float = 0.05
+const CLOTH_SEAM: float = 0.86
+const CLOTH_POST: float = 0.11
+const LID_ROWS: int = 4
+const LID_SWELL: float = 3.0
+const LID_SAG: float = 0.35
+const LID_RIDGE_SAG: float = 0.2
+const LID_DIPS: Array[float] = [0.0, 0.0, 1.0, 0.45, 1.0, 0.0, 0.0]
 
 ## Models that stand for the built pieces where they are installed (docs/current/assets-and-models.md, "Semantic kits", made
 ## 2026-10-08 with Meshy): look -> piece -> file. Each is fitted to the built piece's own module, the doorway's
@@ -311,7 +322,7 @@ static func build_cloth(st: SurfaceTool, rng: RandomNumberGenerator, look: Strin
 	var base: Color = LEATHER if leather else CANVAS
 	var columns: int = maxi(4, roundi((to - from) * 6.0))
 	var rows: int = 8
-	var fold: float = (0.05 if leather else 0.08) * deep
+	var fold: float = (LEATHER_FOLD if leather else CLOTH_FOLD) * deep
 	var pitch: float = rng.randf_range(0.55, 0.7)
 	var phase: float = rng.randf_range(0.0, TAU)
 	var points: Array[PackedVector3Array] = []
@@ -334,14 +345,14 @@ static func build_cloth(st: SurfaceTool, rng: RandomNumberGenerator, look: Strin
 		var backs := PackedColorArray()
 		for i: int in range(columns + 1):
 			var seam: bool = leather and i % maxi(1, columns / 4) == 0
-			tones.append(toned(base, 0.86 if seam else 0.94 + 0.05 * sin(line[i].x * TAU / pitch + phase)))
+			tones.append(toned(base, CLOTH_SEAM if seam else CLOTH_TONE + CLOTH_STRIPE * sin(line[i].x * TAU / pitch + phase)))
 			backs.append(toned(base, 0.8))
 		colours.append(tones)
 		behind.append(backs)
 	sheet(st, points, colours, sheet_normals(points, facing))
 	sheet(st, points, behind, sheet_normals(points, -facing))
 	for end: float in [from + 0.06, to - 0.06]:
-		box(st, Vector3(end, (low + high) * 0.5, facing * 0.16), Vector3(0.11, high - low, 0.11 * deep), toned(WOOD_DARK, 0.95))
+		box(st, Vector3(end, (low + high) * 0.5, facing * 0.16), Vector3(CLOTH_POST, high - low, CLOTH_POST * deep), toned(WOOD_DARK, 0.95))
 	box(st, Vector3((from + to) * 0.5, high - 0.04, facing * 0.16), Vector3(to - from, 0.05, 0.05 * deep), toned(WOOD_DARK, 0.9))
 	if flap and to - from > 2.5:
 		var at: float = to - 0.55
@@ -349,6 +360,79 @@ static func build_cloth(st: SurfaceTool, rng: RandomNumberGenerator, look: Strin
 			toned(base, 0.88), 0.08)
 		box(st, Vector3(at + 0.2, low + (high - low) * 0.5, facing * 0.36), Vector3(0.04, 0.12, 0.08 * deep), toned(WOOD_DARK, 0.9))
 		box(st, Vector3(from + 1.1, low + 1.6, facing * 0.3), Vector3(0.6, 0.5, 0.03 * deep), toned(base, 1.05), 0.05)
+
+static func build_cloth_lid(slopes: SurfaceTool, gables: SurfaceTool, look: String, at: Vector3, cell: Vector3i,
+		ridge_x: bool, rise: float, ends: Array[float]) -> void:
+	var leather: bool = look == BakedRooms.LEATHER
+	var base: Color = LEATHER if leather else CANVAS
+	var swell: float = (LEATHER_FOLD if leather else CLOTH_FOLD) * LID_SWELL
+	var half: float = Grid.SIZE / 2.0
+	var width: float = HALF * 2.0
+	var along := Vector3.RIGHT if ridge_x else Vector3.FORWARD
+	var across := Vector3.FORWARD if ridge_x else Vector3.RIGHT
+	var seam: float = CLOTH_POST / width
+	var places: Array[float] = [0.0, seam, 0.25, 0.5, 0.75, 1.0 - seam, 1.0]
+	var panels: int = roundi(Grid.SIZE / width)
+	var rng := RandomNumberGenerator.new()
+	for side: float in [-1.0, 1.0]:
+		rng.seed = ("cloth:%d:%d:%d:%d" % [cell.x, cell.y, cell.z, int(side)]).hash()
+		for panel: int in range(panels):
+			var deep: Array[float] = [1.0, 1.0, rng.randf_range(0.6, 1.0), 1.0, rng.randf_range(0.6, 1.0), 1.0, 1.0]
+			var points: Array[PackedVector3Array] = []
+			for j: int in range(LID_ROWS + 1):
+				var v: float = float(j) / LID_ROWS
+				var line := PackedVector3Array()
+				for i: int in range(places.size()):
+					var run: float = (panel + places[i]) * width
+					var height: float = lid_height(v, rise) - swell * LID_DIPS[i] * deep[i] * sin(v * PI) \
+						- LID_RIDGE_SAG * sin(run / Grid.SIZE * PI) * v
+					line.append(at + along * (run - half) + across * side * half * (1.0 - v) + Vector3.UP * height)
+				points.append(line)
+			var normals: Array[PackedVector3Array] = []
+			for j: int in range(LID_ROWS + 1):
+				var line := PackedVector3Array()
+				for i: int in range(places.size()):
+					var run: Vector3 = points[j][mini(i + 1, places.size() - 1)] - points[j][maxi(i - 1, 0)]
+					var climb: Vector3 = points[mini(j + 1, LID_ROWS)][i] - points[maxi(j - 1, 0)][i]
+					var normal: Vector3 = run.cross(climb).normalized()
+					line.append(normal if normal.y >= 0.0 else -normal)
+				normals.append(line)
+			for i: int in range(places.size() - 1):
+				var edge: bool = i == 0 or i == places.size() - 2
+				var left: Color = toned(base, CLOTH_SEAM if edge else lid_shade(i, deep))
+				var right: Color = toned(base, CLOTH_SEAM if edge else lid_shade(i + 1, deep))
+				for j: int in range(LID_ROWS):
+					facet(slopes, [points[j][i], points[j][i + 1], points[j + 1][i + 1], points[j + 1][i]],
+						[left, right, right, left], [normals[j][i], normals[j][i + 1], normals[j + 1][i + 1], normals[j + 1][i]])
+	var marks: Array[float] = []
+	for k: int in range(-LID_ROWS, LID_ROWS + 1):
+		marks.append(half * k / LID_ROWS)
+	for panel: int in range(1, panels):
+		marks.append_array([panel * width - half - CLOTH_POST, panel * width - half + CLOTH_POST])
+	marks.sort()
+	for end: float in ends:
+		var face: Vector3 = at + along * end * half
+		for i: int in range(marks.size() - 1):
+			var middle: float = (marks[i] + marks[i + 1]) * 0.5 + half
+			var tone: Color = toned(base, CLOTH_SEAM if absf(middle - snappedf(middle, width)) < CLOTH_POST else CLOTH_TONE)
+			var low_left: Vector3 = face + across * marks[i]
+			var low_right: Vector3 = face + across * marks[i + 1]
+			var out: Vector3 = along * end
+			facet(gables, [low_left, low_right, low_right + Vector3.UP * lid_edge(1.0 - absf(marks[i + 1]) / half, rise),
+				low_left + Vector3.UP * lid_edge(1.0 - absf(marks[i]) / half, rise)],
+				[tone, tone, tone, tone], [out, out, out, out])
+
+static func lid_height(v: float, rise: float) -> float:
+	return rise * v - LID_SAG * sin(v * PI)
+
+static func lid_edge(v: float, rise: float) -> float:
+	var row: int = mini(floori(v * LID_ROWS), LID_ROWS - 1)
+	return lerpf(lid_height(float(row) / LID_ROWS, rise), lid_height(float(row + 1) / LID_ROWS, rise), v * LID_ROWS - row)
+
+static func lid_shade(column: int, deep: Array[float]) -> float:
+	if LID_DIPS[column] >= 1.0:
+		return CLOTH_TONE - CLOTH_STRIPE * deep[column]
+	return CLOTH_TONE + (CLOTH_STRIPE if LID_DIPS[column] > 0.0 else 0.0)
 
 static func build_gate(st: SurfaceTool, rng: RandomNumberGenerator, look: String) -> void:
 	var clear: float = DoorwayOpenings.look_clear_half()

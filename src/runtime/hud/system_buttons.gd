@@ -15,10 +15,13 @@ const ENTRIES: Array = [
 	["Profile", &"game.profile"],
 ]
 const GROUP_STARTS: Array[int] = [4, 7]
+const DIVIDER_WIDTH: float = 2.0
+const DIVIDER_INSET: int = 3
 const GLYPHS: Dictionary = {"Account": "account", "Profile": "profile", "Inventory": "inventory", "Info": "info", "Skills": "skills",
 	"Trophies": "trophies", "News": "news", "Comms": "comms", "Trading": "trading", "Inn": "inn", "Guild": "guild",
 	"Who": "who", "Where": "where", "Whois": "whois", "Group": "group", "Quests": "quests", "Achievements": "achievements",
-	"Track": "track", "Locate": "locate", "Scout": "scout"}
+	"Track": "track", "Locate": "locate", "Scout": "scout",
+	"Maps": "maps", "Weather": "weather"}
 const GLYPH_PATH: String = "res://assets/ui/icons/system/%s.svg"
 const OFF_REASONS: Dictionary = {"Trading": "Not connected to MUME", "Inn": "Not connected to MUME",
 	"Guild": "Not connected to MUME"}
@@ -59,9 +62,7 @@ func _init() -> void:
 	alignment = BoxContainer.ALIGNMENT_END
 	for index: int in ENTRIES.size():
 		if index in GROUP_STARTS:
-			var divider := HudStyle.rule(true)
-			divider.name = "Divider%d" % (GROUP_STARTS.find(index) + 1)
-			add_child(divider)
+			add_child(group_divider(GROUP_STARTS.find(index) + 1))
 		var pair: Array = ENTRIES[index]
 		var button := Button.new()
 		HudStyle.framed_button(button, str(pair[0]), HudStyle.SMALL_SIZE)
@@ -86,6 +87,23 @@ func _init() -> void:
 		if index >= 0 and index < _more_ids.size():
 			run(_more_ids[index]))
 	add_child(menu)
+
+static func group_divider(number: int, lying: bool = false) -> MarginContainer:
+	var holder := MarginContainer.new()
+	holder.name = "Divider%d" % number
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side: String in ["margin_left", "margin_right"]:
+		holder.add_theme_constant_override(side, DIVIDER_INSET if lying else HudStyle.GAP_ROW)
+	for side: String in ["margin_top", "margin_bottom"]:
+		holder.add_theme_constant_override(side, HudStyle.GAP_ROW if lying else DIVIDER_INSET)
+	var line := ColorRect.new()
+	line.name = "Line"
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.custom_minimum_size = Vector2(0.0, DIVIDER_WIDTH) if lying else Vector2(DIVIDER_WIDTH, 0.0)
+	line.color = HudStyle.ink(null, &"text")
+	HudStyle.on_theme(line, func() -> void: line.color = HudStyle.ink(line, &"text"))
+	holder.add_child(line)
+	return holder
 
 static func pictured(button: Button, words: String) -> void:
 	button.tooltip_text = words

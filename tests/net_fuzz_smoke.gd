@@ -151,6 +151,7 @@ func build() -> void:
 	readers.char_modes.listen(link)
 	readers.char_items.listen(link)
 	readers.room_contents.listen(link)
+	readers.skill_intel.listen(link)
 	trade.listen(link)
 	var router: PackageRouter = PackageRouter.of(link)
 	router.on_each([Protocol.ROOM_INFO, Protocol.ROOM_UPDATE_EXITS, Protocol.MMAPPER_ROOM_DOOR], doors.on_package)

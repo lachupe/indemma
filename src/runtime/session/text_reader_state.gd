@@ -22,6 +22,7 @@ const SCOPE_GLOBAL: String = "global"
 const SCOPE_ROOM: String = "room"
 const MAX_GLOBAL_DOCS: int = 80
 const MAX_ROOM_DOCS: int = 40
+const REPLY_WAIT: float = 5.0
 const BOARD_KEYWORDS: PackedStringArray = ["board", "bulletin", "notice", "message"]
 const SIGN_KEYWORDS: PackedStringArray = ["sign", "signpost", "plaque", "slate"]
 const MAIL_KEYWORDS: PackedStringArray = ["mailbox", "letterbox", "mail"]
@@ -51,6 +52,7 @@ var room_list_meta: Dictionary = _default_list_meta("unread", "Unread")
 var help_subjects: PackedStringArray = []
 
 var _login_noticed: bool = false
+var _unread_numbers: Dictionary[String, PackedInt32Array] = {}
 var _in_unread_block: bool = false
 var _unread_dirty: bool = false
 var _pending_scope: String = SCOPE_GLOBAL
@@ -62,6 +64,7 @@ var _pending_list_label: String = "Unread"
 var _pending_force_mono: bool = false
 var _pending_was_next: bool = false
 var _capturing_mode: String = ""
+var _doc_asked_at: float = 0.0
 var _capture_lines: PackedStringArray = []
 var _capture_raw_lines: PackedStringArray = []
 var _list_stream_started: bool = false
@@ -79,6 +82,7 @@ func forget() -> void:
 	var had_room: bool = bool(room_fixture.get("available", false))
 	var had_subjects: bool = not help_subjects.is_empty()
 	global_unread = {"news": 0, "justice": 0, "faq": 0}
+	_unread_numbers.clear()
 	global_posts = {"news": [], "justice": [], "faq": []}
 	global_docs.clear()
 	room_posts.clear()
@@ -151,6 +155,7 @@ func refresh_command_for_room() -> String:
 	return "look " + (target if not target.is_empty() else "board")
 
 func awaiting_reply() -> bool:
+	_drop_unanswered_doc()
 	return not _capturing_mode.is_empty() or pager_active
 
 func dismiss_request(scope: String) -> void:
@@ -218,9 +223,8 @@ func note_command(raw_command: String) -> void:
 		elif words[1] in ["catchup", "reset"]:
 			_pending_post_number = -1
 			_capturing_mode = ""
-			if words[1] == "catchup" and words.size() == 2 and int(global_unread.get(head, 0)) > 0:
-				global_unread[head] = 0
-				global_unread_changed.emit(global_unread.duplicate())
+			if words[1] == "catchup" and words.size() == 2:
+				_catch_up(head)
 		else:
 			var post_ref: String = rest
 			if words[1] in ["read", "view"] and words.size() >= 3:
@@ -230,7 +234,7 @@ func note_command(raw_command: String) -> void:
 				_pending_was_next = true
 			_pending_post_number = int(post_ref) if post_ref.is_valid_int() else -1
 			_pending_title = _resolve_post_title(SCOPE_GLOBAL, head, post_ref)
-			_capturing_mode = "doc"
+			_await_doc()
 		return
 	if head == "help" or head == "?":
 		if pager_active:
@@ -251,7 +255,7 @@ func note_command(raw_command: String) -> void:
 			_capturing_mode = "help_subjects"
 		else:
 			_pending_title = "Help: " + topic_clean if not topic_clean.is_empty() else "Help"
-			_capturing_mode = "doc"
+			_await_doc()
 		return
 	if head == "rules":
 		if pager_active:
@@ -261,7 +265,7 @@ func note_command(raw_command: String) -> void:
 		_pending_title = "Rules: " + rest if not rest.is_empty() else "Rules"
 		_pending_post_number = -1
 		_active_doc_id = ""
-		_capturing_mode = "doc"
+		_await_doc()
 		_list_stream_started = false
 		_clear_captures()
 		return
@@ -274,7 +278,7 @@ func note_command(raw_command: String) -> void:
 		_pending_post_number = -1
 		_pending_force_mono = true
 		_active_doc_id = ""
-		_capturing_mode = "doc"
+		_await_doc()
 		_list_stream_started = false
 		_clear_captures()
 		return
@@ -287,7 +291,7 @@ func note_command(raw_command: String) -> void:
 		_pending_post_number = -1
 		_pending_force_mono = true
 		_active_doc_id = ""
-		_capturing_mode = "doc"
+		_await_doc()
 		_list_stream_started = false
 		_clear_captures()
 		return
@@ -336,7 +340,7 @@ func note_command(raw_command: String) -> void:
 			_pending_title = "Library Books"
 			_pending_post_number = -1
 			_active_doc_id = ""
-			_capturing_mode = "doc"
+			_await_doc()
 			_list_stream_started = false
 			_clear_captures()
 		elif _matches_any(words, SIGN_KEYWORDS):
@@ -347,7 +351,7 @@ func note_command(raw_command: String) -> void:
 			_pending_title = rest.capitalize()
 			_pending_post_number = -1
 			_active_doc_id = ""
-			_capturing_mode = "doc"
+			_await_doc()
 			_list_stream_started = false
 			_clear_captures()
 		elif _matches_any(words, MAIL_KEYWORDS):
@@ -362,7 +366,7 @@ func note_command(raw_command: String) -> void:
 		_pending_post_number = int(rest)
 		_pending_title = _resolve_post_title(SCOPE_ROOM, _pending_section, rest)
 		_active_doc_id = ""
-		_capturing_mode = "doc"
+		_await_doc()
 		_list_stream_started = false
 		_clear_captures()
 		return
@@ -389,7 +393,7 @@ func note_command(raw_command: String) -> void:
 			_pending_section = "viewed"
 			_pending_title = rest.capitalize() if not rest.is_empty() else "Reading"
 		_active_doc_id = ""
-		_capturing_mode = "doc"
+		_await_doc()
 		_list_stream_started = false
 		_clear_captures()
 		return
@@ -401,7 +405,7 @@ func note_command(raw_command: String) -> void:
 		_pending_post_number = -1
 		_pending_title = rest.capitalize()
 		_pending_force_mono = lower.contains("war") or lower.contains("conquer") or lower.contains("wiz") or lower.contains("explor")
-		_capturing_mode = "doc"
+		_await_doc()
 		_clear_captures()
 		return
 	if head == "locate" or (head == "cast" or head == "c") and lower.contains("locate"):
@@ -466,10 +470,49 @@ func add_map_disc(title: String, disc_text: String) -> Dictionary:
 	document_opened.emit(SCOPE_GLOBAL, doc)
 	return doc
 
+func next_unread(section: String) -> int:
+	var numbers: PackedInt32Array = _unread_numbers.get(section, PackedInt32Array()).duplicate()
+	if numbers.is_empty() or numbers.size() != int(global_unread.get(section, 0)):
+		return -1
+	numbers.sort()
+	return numbers[0]
+
+func _listed_unread(section: String, row: Dictionary) -> bool:
+	if bool(row.get("unread", false)):
+		return true
+	if bool(row.get("seen", false)) or bool(row.get("archived", false)):
+		return false
+	return _pending_list_mode == "unread" or int(row.get("number", -1)) in _unread_numbers.get(section, PackedInt32Array())
+
+func _catch_up(section: String) -> void:
+	_unread_numbers.erase(section)
+	var rows: Array[Dictionary] = []
+	for row: Dictionary in posts_for(SCOPE_GLOBAL, section):
+		var read: Dictionary = row.duplicate()
+		if bool(read.get("unread", false)):
+			read["unread"] = false
+			read["marked"] = false
+			read["seen"] = true
+		rows.append(read)
+	global_posts[section] = rows
+	global_unread[section] = 0
+	global_unread_changed.emit(global_unread.duplicate())
+
+func _forget_unread_number(section: String, post_num: int) -> bool:
+	var numbers: PackedInt32Array = _unread_numbers.get(section, PackedInt32Array())
+	var at: int = numbers.find(post_num)
+	if at < 0:
+		return false
+	numbers.remove_at(at)
+	_unread_numbers[section] = numbers
+	return true
+
 func mark_post_seen(scope: String, section: String, post_num: int, was_next: bool = false) -> void:
 	if scope == SCOPE_GLOBAL and section in GLOBAL_BOARDS:
 		var list_changed: bool = false
 		var unread_changed: bool = false
+		var already_counted: bool = _unread_numbers.get(section, PackedInt32Array()).size() > int(global_unread.get(section, 0))
+		var was_unread: bool = _forget_unread_number(section, post_num)
 		if post_num > 0:
 			var list: Variant = global_posts.get(section, [])
 			if list is Array:
@@ -478,16 +521,14 @@ func mark_post_seen(scope: String, section: String, post_num: int, was_next: boo
 					if arr[i] is Dictionary and int((arr[i] as Dictionary).get("number", -1)) == post_num:
 						var row: Dictionary = (arr[i] as Dictionary).duplicate()
 						if bool(row.get("unread", false)) or not bool(row.get("seen", false)):
-							if bool(row.get("unread", false)) and int(global_unread.get(section, 0)) > 0:
-								global_unread[section] = int(global_unread[section]) - 1
-								unread_changed = true
+							was_unread = was_unread or bool(row.get("unread", false))
 							row["unread"] = false
 							row["marked"] = false
 							row["seen"] = true
 							arr[i] = row
 							list_changed = true
 						break
-		elif was_next and int(global_unread.get(section, 0)) > 0:
+		if ((was_unread and not already_counted) or was_next) and int(global_unread.get(section, 0)) > 0:
 			global_unread[section] = int(global_unread[section]) - 1
 			unread_changed = true
 		if unread_changed:
@@ -519,6 +560,21 @@ func _toggle_room_mark(post_num: int, mark_on: bool) -> void:
 			room_posts[i] = row
 			board_list_updated.emit(SCOPE_ROOM, _pending_section, posts_for(SCOPE_ROOM), room_board_title)
 			break
+
+func _await_doc() -> void:
+	_capturing_mode = "doc"
+	_doc_asked_at = float(clock.call())
+
+func _drop_unanswered_doc() -> void:
+	if _capturing_mode != "doc" or pager_active or float(clock.call()) - _doc_asked_at <= REPLY_WAIT:
+		return
+	if not _trimmed_capture_pair()[0].is_empty():
+		return
+	_capturing_mode = ""
+	_pending_post_number = -1
+	_pending_was_next = false
+	_pending_force_mono = false
+	_clear_captures()
 
 func _clear_captures() -> void:
 	_capture_lines.clear()
@@ -592,6 +648,7 @@ func update_room_fixtures(objects: GroundItems) -> void:
 		room_board_changed.emit(bool(next["available"]), str(next["label"]), str(next["target"]), str(next["kind"]))
 
 func feed_terminal(text: String, go_ahead: bool = false) -> void:
+	_drop_unanswered_doc()
 	var raw_text: String = text.replace("\r", "")
 	if AnsiText.plain(raw_text).is_empty() and not go_ahead:
 		return
@@ -757,6 +814,8 @@ func _finish_capture_on_prompt() -> void:
 		var pair: PackedStringArray = _trimmed_capture_pair()
 		var body: String = pair[0]
 		var raw_ansi: String = pair[1]
+		if body.is_empty():
+			return
 		_clear_captures()
 		_capturing_mode = ""
 		var post_num: int = _pending_post_number
@@ -765,8 +824,6 @@ func _finish_capture_on_prompt() -> void:
 		_pending_post_number = -1
 		_pending_was_next = false
 		_pending_force_mono = false
-		if body.is_empty():
-			return
 		var doc: Dictionary = _make_doc(_pending_scope, _pending_section,
 			_pending_title if not _pending_title.is_empty() else "Captured Reading", body, "terminal", false, post_num, raw_ansi, force_mono)
 		_store_doc(_pending_scope, doc)
@@ -809,6 +866,8 @@ func _commit_board_list(streaming: bool = false) -> void:
 			var num: int = int(parsed.get("number", -1))
 			if not seen_chunk.has(num):
 				seen_chunk[num] = true
+				if _pending_scope == SCOPE_GLOBAL and _pending_section in GLOBAL_BOARDS:
+					parsed["unread"] = _listed_unread(_pending_section, parsed)
 				parsed_rows.append(parsed)
 		else:
 			info_lines.append(clean_h)
@@ -849,16 +908,14 @@ func _commit_board_list(streaming: bool = false) -> void:
 		global_posts[_pending_section] = merged
 		global_list_meta[_pending_section] = meta
 		if _pending_list_mode == "unread":
-			var unread_count: int = 0
+			var numbers: PackedInt32Array = _unread_numbers.get(_pending_section, PackedInt32Array()).duplicate() if streaming else PackedInt32Array()
 			for row: Dictionary in merged:
-				if bool(row.get("unread", false)):
-					unread_count += 1
-			if unread_count > 0:
-				if int(global_unread.get(_pending_section, 0)) != unread_count:
-					global_unread[_pending_section] = unread_count
-					global_unread_changed.emit(global_unread.duplicate())
-			elif not streaming and merged.is_empty() and int(global_unread.get(_pending_section, 0)) != 0:
-				global_unread[_pending_section] = 0
+				var number: int = int(row.get("number", -1))
+				if bool(row.get("unread", false)) and not number in numbers:
+					numbers.append(number)
+			_unread_numbers[_pending_section] = numbers
+			if not streaming and int(global_unread.get(_pending_section, 0)) != numbers.size():
+				global_unread[_pending_section] = numbers.size()
 				global_unread_changed.emit(global_unread.duplicate())
 		board_list_updated.emit(SCOPE_GLOBAL, _pending_section, merged, header_title)
 	else:

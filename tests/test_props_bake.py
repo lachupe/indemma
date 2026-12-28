@@ -14,6 +14,7 @@ from bake.props import decide as pb  # noqa: E402
 from bake.props import registry as pr  # noqa: E402
 from bake.props import flag_sets as pfs  # noqa: E402
 import props_reread as rr7  # noqa: E402
+from bake.props.reread_match import asked_of  # noqa: E402
 
 REG = pr.load()
 SETS = pr.flag_sets()
@@ -41,6 +42,9 @@ def bake(props=(), features=(), exits=None, words=(), doors=(), open_=('east',),
     mm = {1: dict({'name': 'Room', 'desc': desc, 'contents': '', 'terrain': terrain}, **(room or {}))}
     reading = {'props': list(props), 'features': list(features), 'exits': exits or {}}
     dump = {1: {'words': list(words), 'tally': {}, 'variant': variant, 'today': [], 'doors': list(doors), 'open': list(open_)}}
+    if rr7_items:
+        asked = asked_of(reading)
+        rr7_items = {i: dict({'asked': asked[i]} if i in asked else {}, **said) for i, said in rr7_items.items()}
     rooms, report, baked = pb.plan(mm, {1: 'mume:1'}, {'mume:1': reading} if read else {}, dump, reg or REG, rules or RULES, hand,
                                    sets=SETS if sets is None else sets,
                                    rr7={'mume:1': rr7_items} if rr7_items else None, contents=contents)
@@ -568,7 +572,8 @@ class RereadAnswerTests(unittest.TestCase):
                 f.write('not json\n{"k": broken\n')
             out = os.path.join(tmp, 'rr7.jsonl.gz')
             miss = os.path.join(tmp, 'missing.txt')
-            rep = rr7.merge([os.path.join(tmp, 'run')], scope, 'm', 'd', out, miss)
+            read = {'mume:1': {'props': [prop('table', 'a table')], 'exits': {'west': {'kind': ['doorway', 'stated', 'a door']}}}}
+            rep = rr7.merge([os.path.join(tmp, 'run')], scope, 'm', 'd', out, miss, readings=read)
             self.assertEqual((rep['rooms'], rep['items'], rep['rooms_incomplete'], rep['bad_lines']), (1, 2, 1, 1))
             self.assertEqual(open(miss).read().split(), ['mume:2'])
             self.assertEqual(rr7.check(out), [])
@@ -606,7 +611,7 @@ class Houses(unittest.TestCase):
         reading = {'props': [prop('house', 'lies a small farmhouse', what=what, where='to the north')], 'features': [],
                    'exits': {}}
         dump = {1: {'words': [], 'tally': {}, 'variant': -1, 'today': [], 'doors': [], 'open': []}}
-        said = {'p0': {'kind': 'house', 'n': 1, 'place': place, 'verdict': 'right'}}
+        said = {'p0': {'kind': 'house', 'n': 1, 'place': place, 'verdict': 'right', 'asked': asked_of(reading)['p0']}}
         rooms, report, _ = pb.plan(mm, {1: key}, {key: reading}, dump, REG, RULES, regions={1: region}, sets=SETS,
                                    rr7={key: said}, people=people)
         return names(rooms[key]), report
@@ -725,7 +730,7 @@ class Amounts(unittest.TestCase):
             with open(os.path.join(tmp, 'run', 'out', 'a.txt'), 'w') as f:
                 f.write('mume:1 p0 many\nmume:1 p1 few\n')
             good = {'kind': 'bones', 'material': 'bone', 'make': 'natural', 'size': 'small', 'state': 'broken', 'n': 0,
-                    'place': 'around', 'fixed': 'loose', 'verdict': 'right', 'note': ''}
+                    'place': 'around', 'fixed': 'loose', 'verdict': 'right', 'note': '', 'asked': ['bones', 'bones lie']}
             out = os.path.join(tmp, 'rr7.jsonl.gz')
             with gzip.open(out, 'wt') as f:
                 f.write(json.dumps({'key': 'mume:1', 'reader': {}, 'items': {'p0': good, 'p1': dict(good, n=2)}}) + '\n')
@@ -1156,7 +1161,7 @@ class RowsReread(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = os.path.join(tmp, 'rr7.jsonl.gz')
             old = {'key': 'mume:1', 'reader': {'model': 'm', 'prompt': 'rr-7', 'date': 'd'},
-                   'items': {'p0': dict(zip(rr7.FIELDS, ['statue'] + good[1:]))}}
+                   'items': {'p0': dict(zip(rr7.FIELDS, ['statue'] + good[1:]), asked=['statue', 'a statue'])}}
             with gzip.open(out, 'wt') as f:
                 f.write(json.dumps(old) + '\n')
             os.makedirs(os.path.join(tmp, 'run', 'out'))
@@ -1164,7 +1169,9 @@ class RowsReread(unittest.TestCase):
                 f.write(json.dumps({'k': 'mume:1', 'i': {'f3': good, 'p0': ['bush'] + good[1:]}}) + '\n')
                 f.write(json.dumps({'k': 'mume:2', 'i': {'f1': good}}) + '\n')
             scope = {'room_items': {'mume:1': [{'id': 'f3'}], 'mume:2': [{'id': 'f1'}, {'id': 'f2'}]}}
-            rep = rr7.add([os.path.join(tmp, 'run')], scope, 'm2', 'd2', out, None)
+            rows = [['vegetation', 'trees', 'oaks', 'stated', 'oaks stand %d' % n] for n in range(4)]
+            read = {key: {'features': rows} for key in ('mume:1', 'mume:2')}
+            rep = rr7.add([os.path.join(tmp, 'run')], scope, 'm2', 'd2', out, None, readings=read)
             self.assertEqual((rep['rooms_added_to'], rep['rooms_new'], rep['rooms_incomplete']), (1, 1, 1))
             got = {d['key']: d for d in map(json.loads, gzip.open(out, 'rt'))}
             self.assertEqual(got['mume:1']['items']['p0']['kind'], 'statue')

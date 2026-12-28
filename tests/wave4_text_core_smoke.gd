@@ -6,6 +6,7 @@ var failed: bool = false
 func run() -> void:
 	check_text_feed()
 	check_reader_state()
+	check_unanswered_read()
 	check_comms_feed()
 	check_comms_copies()
 	check_group_tell_evening()
@@ -161,6 +162,57 @@ func check_reader_state() -> void:
 	check(str(green_doc.get("ansi", "")).contains("\u001b[32m") and str(green_doc.get("body", "")) == "Green patrol report\nSecond line.",
 		"reader preserves raw ANSI escapes while keeping plain body text clean")
 
+	reader.global_unread["news"] = 3
+	reader.note_command("news")
+	reader.feed_terminal("News of Arda\n403 : Made-up roads (Elrond)\n402 : Made-up bridges (Manwe)\n401 : Made-up rivers (Varda)\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 3 and reader.posts_for("global", "news").all(func(row: Dictionary) -> bool: return bool(row["unread"])),
+		"every post of MUME's own unread list is unread, without a star too: %s" % [reader.posts_for("global", "news")])
+	reader.note_command("news 402")
+	reader.feed_terminal("Message 402 : Made-up bridges (Manwe)\nBody.\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 2 and bool(reader.posts_for("global", "news")[1]["seen"])
+		and bool(reader.posts_for("global", "news")[0]["unread"]) and bool(reader.posts_for("global", "news")[2]["unread"]),
+		"reading a post without a star takes it, and only it, off the unread count")
+	reader.note_command("news 402")
+	reader.feed_terminal("Message 402 : Made-up bridges (Manwe)\nBody.\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 2, "reading the same post again does not count twice")
+	check(reader.next_unread("news") == 401, "the next unread post is the oldest one not read yet: %d" % reader.next_unread("news"))
+	reader.note_command("news 401")
+	reader.feed_terminal("Message 401 : Made-up rivers (Varda)\nBody.\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 1 and bool(reader.posts_for("global", "news")[2]["seen"]) and reader.next_unread("news") == 403,
+		"once read, the next one is the one left")
+	reader.note_command("news tail 20")
+	reader.feed_terminal("News of Arda\n403 : Made-up roads (Elrond)\n402 : Made-up bridges (Manwe)\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 1 and bool(reader.posts_for("global", "news")[0]["unread"])
+		and not bool(reader.posts_for("global", "news")[1]["unread"]),
+		"the recent list still knows which posts are unread")
+	reader.note_command("news 403")
+	reader.feed_terminal("Message 403 : Made-up roads (Elrond)\nBody.\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 0, "a post read from the recent list leaves the unread count")
+
+	reader.global_unread["news"] = 5
+	reader.note_command("news")
+	reader.feed_terminal("News of Arda\n503 : Made-up one (Elrond)\n502 : Made-up two (Manwe)\n*** Return: continue, b: back, r: redisplay, q: quit (50%) ***\n", true)
+	check(reader.pager_active and int(reader.global_unread["news"]) == 5, "half an unread list does not lower the count")
+	check(reader.next_unread("news") == -1, "half an unread list does not say which post is next")
+	reader.note_command("q")
+	reader.note_command("news tail 20")
+	reader.feed_terminal("News of Arda\n503 : Made-up one (Elrond)\n450 : Made-up old one (Varda)\no HP:Fine>", true)
+	check(bool(reader.posts_for("global", "news")[0]["unread"]) and not bool(reader.posts_for("global", "news")[1]["unread"]),
+		"what half an unread list showed is still known to be unread in the recent list")
+	reader.note_command("news catchup")
+	reader.feed_terminal("All news messages marked read.\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 0 and not reader.posts_for("global", "news").any(func(row: Dictionary) -> bool: return bool(row["unread"])),
+		"catching up leaves no listed post unread")
+
+	reader.note_command("news")
+	reader.feed_terminal("News of Arda\n602 : Made-up north (Elrond)\n601 : Made-up south (Manwe)\no HP:Fine>", true)
+	reader.note_command("news next")
+	reader.feed_terminal("Made-up body.\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 1 and reader.next_unread("news") == -1, "after a typed next, MUME says which post is next")
+	reader.note_command("news 601")
+	reader.feed_terminal("Made-up body.\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 1 and reader.next_unread("news") == 602, "the post read that way is not counted twice")
+
 	reader.global_unread["news"] = 1
 	reader.note_command("news next")
 	reader.feed_terminal("Next post body.\no HP:Fine>", true)
@@ -227,6 +279,42 @@ func check_reader_state() -> void:
 	check(bool(reader.room_fixture["available"]) and reader.refresh_command_for_room() == "check",
 		"room fixture mailbox prepares check command")
 	ground.free()
+	reader.free()
+
+func check_unanswered_read() -> void:
+	var reader := TextReaderState.new()
+	var t: Array[float] = [1000.0]
+	reader.clock = func() -> float: return t[0]
+	var opened: Array = []
+	reader.document_opened.connect(func(_scope: String, doc: Dictionary) -> void:
+		opened.append(doc))
+	reader.note_command("map")
+	reader.feed_terminal("o HP:Fine>", true)
+	t[0] += 1.0
+	reader.feed_terminal("   ###\n\n  #\no HP:Fine>", true)
+	check(opened.size() == 1 and str(opened[0]["body"]) == "   ###\n\n  #",
+		"a reply after an empty prompt is kept whole: %s" % [opened])
+
+	reader.note_command("map global")
+	reader.feed_terminal("o HP:Fine>", true)
+	check(reader.awaiting_reply(), "a read just asked is still waited for after an empty prompt")
+	t[0] += TextReaderState.REPLY_WAIT + 1.0
+	check(not reader.awaiting_reply(), "a read with no reply frees the next command in a quiet room")
+	reader.note_command("map global")
+	reader.feed_terminal("o HP:Fine>", true)
+	t[0] += TextReaderState.REPLY_WAIT + 1.0
+	reader.feed_terminal("Alder tells you 'hello'\no HP:Fine>", true)
+	check(not reader.awaiting_reply() and opened.size() == 1 and reader.docs_for("global", "viewed").size() == 1,
+		"a read with no reply takes no later text: %s" % [opened])
+
+	var readers := SessionReaders.new()
+	readers.text_reader = reader
+	for reason: String in [SessionReaders.LINK_DOWN, SessionReaders.LEFT_GAME]:
+		reader.note_command("map")
+		readers.forget(reason)
+		check(not reader.awaiting_reply(), "%s ends a read at once" % reason)
+		reader.feed_terminal("Alder tells you 'hello'\no HP:Fine>", true)
+		check(opened.size() == 1 and reader.docs_for("global", "viewed").is_empty(), "nothing is stored after %s" % reason)
 	reader.free()
 
 func check_comms_feed() -> void:

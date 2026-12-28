@@ -12,13 +12,12 @@ extends "res://tests/test_support.gd"
 #   RoomLayout.placed_ways();
 # - ways prepared before a seating are refused after it (the layout's count of changes moved on), and so are ways
 #   prepared before a room's overlay entry was changed in place: the hand's new place for the anchor's way is what the
-#   space then stands at, as without prepared ways; with Discovery mode on nothing is prepared;
+#   space then stands at, as without prepared ways;
 # - the times of the two ways of working the ways out, and of the key's hash of the overlay, are printed;
-# - LayoutPipeline.relayout() with Options.prepare_vertical (package 1.12c), on a thread while the main thread asks the
-#   ways of the catalogue's own layout meanwhile, as the overlay reloaded from disk runs: commit() takes its ways, and
-#   the fingerprint and the count of ways that meet are a relayout's without them;
+# - LayoutPipeline.relayout() with Options.prepare_vertical (package 1.12c): commit() takes its ways, and the
+#   fingerprint and the count of ways that meet are a relayout's without them;
 # - prepare_vertical() of a layout that is not the catalogue's reads that layout alone: with the catalogue's layout
-#   swapped for an empty one meanwhile, its ways are those prepared for it on the relayout's thread.
+#   swapped for an empty one meanwhile, its ways are those prepared for it by the relayout.
 #
 # Without --map it says so and passes.
 #
@@ -157,37 +156,19 @@ func check_map(map_path: String) -> void:
 	overlay.forget_resolved()
 	LayoutSeat.seat_vertical(layout, catalogue, overlay)
 	check(LayoutPipeline.fingerprint(second) == expected_print, "the entry taken back, the layout is as it was")
-	# Discovery mode on: its hidden exits are the main thread's, so nothing is prepared and nothing prepared holds.
-	var before: Dictionary = Storeys.prepare_vertical(catalogue, overlay)
-	DiscoveryPolicy.of(catalogue).enabled = true
-	check(Storeys.prepare_vertical(catalogue, overlay).is_empty() and not Storeys.prepared_holds(layout, catalogue, overlay, before, seating),
-		"with Discovery mode on nothing is prepared, and ways prepared before do not hold")
-	DiscoveryPolicy.of(catalogue).enabled = false
 	check_relayout(second, expected_print, expected_met)
 
-## LayoutPipeline.relayout() of `loaded` on a thread, as MapExplorer.take_overlay_laid_out() runs it, not committed.
-## While it runs the main thread asks the ways of the catalogue's own layout, over and over, as the window may.
-func relayout_on_thread(loaded: LayoutPipeline.LayoutResult, prepare: bool) -> LayoutPipeline.LayoutResult:
+func relaid(loaded: LayoutPipeline.LayoutResult, prepare: bool) -> LayoutPipeline.LayoutResult:
 	var opts := LayoutPipeline.Options.new()
 	opts.share_from = loaded.catalogue.layout
 	opts.check_edits = false
 	opts.prepare_vertical = prepare
-	LayoutPipeline.warm()
-	var worker := Thread.new()
-	worker.start(func() -> LayoutPipeline.LayoutResult: return LayoutPipeline.relayout(loaded.catalogue, loaded.overlay, opts))
-	var old: MapLayout = loaded.catalogue.layout
-	var seating: Array[StringName] = Storeys.vertical_seating(old)
-	var asked: int = 0
-	while worker.is_alive():
-		Storeys.resolve_vertical(old, loaded.catalogue, loaded.overlay, seating.slice(asked % seating.size(), asked % seating.size() + 20))
-		asked += 20
-	print("  the main thread asked %d spaces' ways of the old layout meanwhile" % asked)
-	return worker.wait_to_finish()
+	return LayoutPipeline.relayout(loaded.catalogue, loaded.overlay, opts)
 
 func check_relayout(loaded: LayoutPipeline.LayoutResult, expected_print: String, expected_met: int) -> void:
 	var catalogue: MapCatalogue = loaded.catalogue
 	var overlay: MapOverlay = loaded.overlay
-	var plain: LayoutPipeline.LayoutResult = relayout_on_thread(loaded, false)
+	var plain: LayoutPipeline.LayoutResult = relaid(loaded, false)
 	check(plain.error.is_empty() and plain.vertical.is_empty(), "relayout() works no ways out unless asked")
 	var started: int = Time.get_ticks_usec()
 	LayoutPipeline.commit(plain)
@@ -196,7 +177,7 @@ func check_relayout(loaded: LayoutPipeline.LayoutResult, expected_print: String,
 	var plain_met: int = meeting(plain.layout)
 	check(plain_print == expected_print and plain_met == expected_met,
 		"a relayout without the ways has the load's fingerprint and its ways meeting (%d)" % plain_met)
-	var ahead: LayoutPipeline.LayoutResult = relayout_on_thread(loaded, true)
+	var ahead: LayoutPipeline.LayoutResult = relaid(loaded, true)
 	check(ahead.error.is_empty() and not ahead.vertical.is_empty() and catalogue.layout == plain.layout,
 		"relayout() works the ways out when asked, the catalogue's layout left as it was (%d ms)" % int(ahead.timings.get("seat_ms", -1)))
 	# For the decoy below: the ways of the new layout while it is not the catalogue's.

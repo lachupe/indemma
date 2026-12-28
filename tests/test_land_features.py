@@ -91,6 +91,13 @@ class Synthetic(unittest.TestCase):
         # a cleft on a walked side: a trench either side of the walk, the path on a natural bridge (FEAT.91 package 9); no ledge
         self.assertEqual([(x['shape'], x['side'], x['bridge']) for x in sh['5']], [('trench', 'e', True)])
 
+    def test_a_climb_down_into_a_cleft_leaves_the_trench(self):
+        es = [entry('cleft', 'west', source='sides', size={'d': 9.6}), entry('cliff', 'west', source='exit', way='down', size={'h': 4.0},
+                                                                               quote='a gully to the west')]
+        out = self.build({1: ({'w': [2]}, es, 'The ground drops to a gully to the west, below.')})
+        self.assertEqual([(x['shape'], x['height']) for x in out['shapes']['1']], [('trench', 9.6)])
+        self.assertNotIn('1', out['walls'])
+
     def test_no_way_and_here(self):
         out = self.build({1: ({'n': [2]}, [entry('cliff', 'east'), entry('cliff', 'here', way='down', source='exit')], '')})
         self.assertEqual((out['walls'], out['shapes']), ({}, {}))

@@ -380,13 +380,10 @@ static func bar_words(shot: Dictionary, id: String) -> String:
 		return words
 	return ""
 
-## Whether the last line has stood its time since the run settled: `linger`, longer where the load failed; never
-## while the details are open.
 func gone() -> bool:
 	if _since_settled < 0.0 or monitor == null or details.visible:
 		return false
-	var failed: bool = not str(monitor.snapshot().get("error", "")).is_empty()
-	return _since_settled >= (maxf(linger, LINGER_FAILED) if failed else linger)
+	return _since_settled >= (maxf(linger, LINGER_FAILED) if monitor.has_error() else linger)
 
 ## Whether a character is in: the gate says so.
 func in_play() -> bool:

@@ -66,14 +66,40 @@ class OwnCover(unittest.TestCase):
             return cs.growth_hands({"mume:" + rid: entry}, land, {"mume:1": 1, "mume:2": 2})[rid]
         trees = cs.growth_of(row, "FIELD", None, hand(trees="none"))
         self.assertEqual((trees["stand"], trees["under"], trees["basis"]), ("none", "whole", "hand"))
+        young = cs.growth_of(row, "FIELD", None, hand(saplings=True))
+        self.assertEqual((young["stand"], young["saplings"]), ("deep", True))
         shrubs = cs.growth_of(row, "FIELD", None, hand(under="patches"))
         self.assertEqual((shrubs["stand"], shrubs["under"], shrubs["under_basis"]), ("deep", "patches", "hand"))
         bare = cs.growth_of(None, "FIELD", None, hand(bare=True))
         self.assertEqual((bare["stand"], bare["under"], bare["bare"]), ("none", "none", True))
-        for bad in ({}, {"trees": "lots"}, {"under": "high"}, {"bare": True, "trees": "open"},
+        self.assertTrue(hand(ground="heath", lush=True)["lush"])
+        for bad in ({"lush": True}, {"ground": "gravel", "lush": True}, {"ground": "heath", "lush": 1}, {}, {"trees": "lots"}, {"under": "high"}, {"bare": True, "trees": "open"},
                     {"bare": True, "request": ""}, {"under": "whole", "rid": "2"}, {"trees": "none", "rid": "99"}):
             with self.assertRaises(ValueError):
                 hand(**bad)
+
+    def test_every_shipped_growth_request_is_taken_by_the_map(self):
+        from bake.inputs import hand_layers
+        from bake.inputs import room_reading as rr
+        from bake.shared import paths
+        if not os.path.exists(paths.map_path()):
+            self.skipTest("no map")
+        mm = rr.load(paths.map_path())
+        shipped = hand_layers.read("growth")["rooms"]
+        taken = cs.growth_hands(shipped, {str(i): m for i, m in mm.items()}, rr.by_key(mm)[1])
+        self.assertEqual(len(taken), len(shipped))
+
+    def test_green_rooms_in_a_heath_green_the_land_round_them_and_ease_out(self):
+        size, middle = 21, 10
+        owner = {(x, y): "%d_%d" % (x, y) for x in range(size) for y in range(size)}
+        records = {rid: {"base": [("tall_grass" if max(abs(x - middle), abs(y - middle)) <= 2 else "heath", 1.0)], "basis": "reading", "conf": 0.9}
+                   for (x, y), rid in owner.items()}
+        region = cs.regional(owner, records, (size, size))
+        green = [dict(region[(x, middle)]).get("tall_grass", 0.0) for x in range(middle, size)]
+        self.assertEqual(region[(middle, middle)][0][0], "tall_grass")
+        self.assertEqual(green, sorted(green, reverse=True))
+        self.assertTrue(any(0.0 < share < 1.0 for share in green))
+        self.assertEqual(region[(size - 1, middle)], [("heath", 1.0)])
 
     def test_base_shares_and_accents_as_read(self):
         c = cs.own_cover(reading([("grass", 0.5, 0.9, "grass"), ("heath", 0.5, 0.9, "heather")], [("gorse", None, "patches", 0.7, "gorse")]),
@@ -256,6 +282,17 @@ class Regional(unittest.TestCase):
                 owner[(x, y)] = rid
                 records[rid] = odd.get(rid, rec(kind))
         return owner, records
+
+    def test_lush_ground_overrides_a_weak_fill_but_stops_at_the_area_line(self):
+        owner = {(0, 0): "a", (1, 0): "b", (2, 0): "c"}
+        records = {"a": rec("tall_grass", basis="neighbours"), "b": rec("gravel"), "c": rec("gravel")}
+        meta = {r: {"area": "moor" if r != "c" else "quarry"} for r in records}
+        before = cs.regional(owner, records, (1, 3), meta)
+        records["a"]["lush"] = True
+        after = cs.regional(owner, records, (1, 3), meta)
+        self.assertEqual(before[0, 0][0][0], "gravel")
+        self.assertEqual(after[0, 0][0][0], "tall_grass")
+        self.assertEqual(before[2, 0], after[2, 0])
 
     def test_a_lone_room_lies_in_its_neighbours_region(self):
         owner, records = self.field_of("heath", **{"3,3": rec("sand")})

@@ -66,7 +66,7 @@ static func wanted(view: MapRoomView, catalogue: MapCatalogue) -> bool:
 	if view.bridge or view.aloft or view.has_meta("aloft") or view.id.is_empty():
 		return false
 	var layout: MapLayout = catalogue.layout
-	if layout.deathtrap(view.id):
+	if layout.undrawn(view.id):
 		return false
 	var kind: String = str(layout.elevation_record(view.id).get("kind", ""))
 	if kind == "tree":
@@ -377,11 +377,11 @@ static func room_facts(ctx: Dictionary, other: String, place: Transform3D) -> Di
 	var catalogue: MapCatalogue = ctx["catalogue"]
 	var overlay: MapOverlay = ctx["overlay"]
 	var layout: MapLayout = ctx["layout"]
-	if not catalogue.drawn(other) or layout.deathtrap(other) or bridge(catalogue, overlay, other):
+	if not catalogue.drawn(other) or bridge(catalogue, overlay, other):
 		return {"none": true}
 	if layout.frame_of(other) != ctx["frame"] and layout.storey_of(other) != 0:
 		return {"none": true}
-	var realised: bool = layout.realised(other)
+	var realised: bool = layout.realised(other) and not layout.ground.on_slope(other)
 	var indoors: bool = BakedRooms.indoor(catalogue, other)
 	var relief: PackedFloat32Array = PackedFloat32Array() if realised else catalogue.layout.ground.relief(other)
 	var edge: PackedFloat32Array = PackedFloat32Array() if realised or indoors else catalogue.layout.ground.edge(other)

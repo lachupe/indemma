@@ -389,7 +389,7 @@ func watch_startup() -> void:
 				if minimap.preparing():
 					startup.count("minimap", progress.x, progress.y)
 				else:
-					startup.end("minimap", {"done": progress.x, "total": progress.y})
+					startup.end("minimap", {"done": progress.x, "total": progress.y}.merged(minimap.preparation_times))
 			if startup.state_of("rooms") == "running":
 				var made: int = ports.map.window().created_count
 				if ports.map.window().drawn_whole():
@@ -401,6 +401,7 @@ func watch_startup() -> void:
 				if tiles.ready():
 					startup.end("tiles", {"done": tiles.floors_made, "total": tiles.floors_made,
 						"main_usec_by_stage": tiles.spent_usec.duplicate(), "read_ms": tiles.read_ms,
+						"props": tiles.props_ahead.counts() if tiles.props_ahead != null else {}, "look_times": tiles.look_times.duplicate(),
 						"elapsed_ms": tiles.took_ms, "slices": tiles.slices, "kit_waits": tiles.kit_waits,
 						"facts_ms": tiles.facts_ms, "facts_batches": tiles.facts_batches, "processors": OS.get_processor_count(),
 						"note": "%d tiles in %d ms%s" % [tiles.tile_count(), tiles.took_ms, tiles.props_ahead.said() if tiles.props_ahead != null else ""]})

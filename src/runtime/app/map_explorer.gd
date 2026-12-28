@@ -1,6 +1,9 @@
 class_name MapExplorer
 extends Node3D
 
+const TextureStream = preload("res://src/runtime/render/texture_stream.gd")
+var texture_stream := TextureStream.new()
+
 var catalogue: MapCatalogue
 var layout: MapLayout:
 	get:
@@ -186,6 +189,8 @@ func prioritize_play(budget: FrameBudget) -> void:
 
 func render_snapshot() -> Dictionary:
 	var context: Dictionary = startup.memory_now()
+	if texture_stream.attached:
+		context["graphics_memory_bytes"] = texture_stream.memory.snapshot()
 	if world_terrain != null and world_terrain.place != null:
 		var land := world_terrain.place as LandPlace
 		context["terrain"] = {"idle": land.settled(), "layers": land.tiles.pushed_total, "detail": GraphicsSettings.live_land_detail()}
@@ -233,6 +238,11 @@ func _ready() -> void:
 			KitLoad.history().open(FindsShare.world_key)
 		io.quiet_source = func() -> bool:
 			return not link.is_open() or vitals.position() in ["resting", "sleeping"]
+	texture_stream.memory.shared = MemoryBudget.shares_memory(RenderingServer.get_video_adapter_type())
+	texture_stream.memory.physical = TypedRead.int_of(OS.get_memory_info(), "physical", -1)
+	texture_stream.memory.low_water = MemoryBudget.low_water(texture_stream.memory.physical)
+	texture_stream.memory.host_available = MemoryBudget.available_bytes
+	texture_stream.start(get_tree())
 	AntiAliasing.lay(get_viewport(), AntiAliasing.for_run(OS.get_cmdline_user_args()))
 	render_scale.gpu_source = _gpu_usec
 	render_scale.watch(get_tree(), func() -> bool: return not contexts.map.starting())
@@ -301,6 +311,7 @@ func _ready() -> void:
 	ui.results = results
 	ui.search = search
 	ui.map_picker = map_picker
+	lighting.window_seen = RoomGlazing.seen
 	ui.lighting = lighting
 	ui.ground_cover = ground_cover
 	ui.host_remember_settings = remember_settings
@@ -429,7 +440,9 @@ func _ready() -> void:
 			elif argument.begins_with("--overlay="): overlay_path = argument.trim_prefix("--overlay=")
 			elif argument.begins_with("--room="): initial_reference = argument.trim_prefix("--room=")
 		print(MemoryBudget.words(MemoryBudget.read()))
-		restarting = RendererChoice.check_at_start(self, kept)
+		restarting = RendererChoice.check_at_start(self, kept, texture_stream.memory.heap)
+		if texture_stream.attached:
+			texture_stream.quality = GraphicsSettings.live_model_textures()
 		if restarting:
 			pass
 		elif MapSeed.is_seed(map_path):
@@ -553,11 +566,10 @@ func flash(text: String) -> void:
 	hud.info.show_notice(text)
 
 func _art_for_room(id: String) -> Dictionary:
-	if catalogue == null or id.is_empty():
+	if catalogue == null or not catalogue.mapped(id):
 		return {}
-	var server_id: String = catalogue.room_table.server_of(id)
 	var area_key: String = ZoneBook.key_of(catalogue.field(id, "area", ""))
-	return hud.info.place_art.for_room(id, server_id, zones.book if zones != null else null, area_key)
+	return hud.info.place_art.for_room(id, zones.book, area_key)
 
 func _attach_art(dossier: Dictionary, id: String) -> Dictionary:
 	var art: Dictionary = _art_for_room(id)
@@ -571,14 +583,17 @@ func open_room_details_for(id: String) -> void:
 	var dossier: Dictionary = _attach_art(RoomDossier.build(dossier_sources(), id), id)
 	hud.info.open_details_for(dossier)
 
+func _on_place_button_pressed() -> void:
+	commands.run_bound("#place")
+
 func _on_info_exit_clicked(direction: String, _door_name: String, is_door: bool, is_open: bool, button_index: int) -> void:
 	if direction.is_empty():
 		return
 	if button_index == MOUSE_BUTTON_RIGHT and is_door:
-		commands.run_bound("#way menu " + direction)
+		commands.run_bound("#way menu " + direction, {"place_room": hud.info.room_id_copied()})
 	elif is_door and not is_open:
 		commands.run_bound("#way toggle " + direction)
-	elif button_index == MOUSE_BUTTON_LEFT:
+	elif button_index == MOUSE_BUTTON_LEFT and hud.info.confirm_way(direction):
 		commands.run_bound(direction)
 
 func update_room_details(away_first: bool = false) -> void:
@@ -598,7 +613,7 @@ func update_room_details(away_first: bool = false) -> void:
 		hud.info.show_room("Undiscovered", "Not discovered yet.", "", "")
 		hud.info.show_flags(PackedStringArray())
 		hud.info.show_exits([])
-		hud.info.show_place_art({})
+		hud.show_place_art({})
 		main_menu.exit_entries = []
 		return
 	var room_exits: Dictionary = catalogue.room_table.exits(body_view.current)
@@ -676,7 +691,8 @@ func update_room_details(away_first: bool = false) -> void:
 	var place_space: String = place[4]
 	hud.info.show_place(place_kind, place_mmapper, place_ours, place_inside, place_space)
 	hud.info.show_flags(room_flags(body_view.current))
-	hud.info.show_place_art(_art_for_room(body_view.current))
+	var place_slug: String = zones.place_for_room(catalogue, body_view.current)
+	hud.show_place_art(_art_for_room(body_view.current) if place_slug.is_empty() else {}, place_slug, zones.places)
 	hud.info.show_exits(exits, RoomNotes.of(catalogue, OverlayKeys.stable_key(catalogue, body_view.current)))
 	main_menu.exit_entries = entries
 	contexts.ui.refresh_present()
@@ -706,7 +722,10 @@ func show_mume_room(told: Dictionary) -> void:
 	exits.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return (order.find(a["direction"]) if a["direction"] in order else 99) < (order.find(b["direction"]) if b["direction"] in order else 99))
 	var server: int = MumeLink.id_number(told.get("id"))
-	hud.info.show_room(str(told.get("name", "")), str(told.get("desc", "")), "", str(server) if server >= 0 else "")
+	var server_text: String = str(server) if server >= 0 else ""
+	hud.info.show_room(str(told.get("name", "")), str(told.get("desc", "")), "", server_text)
+	var mume_place: String = zones.places.for_room(RoomKey.server(server_text)) if not server_text.is_empty() else ""
+	hud.show_place_art({}, mume_place, zones.places)
 	var kinds: PackedStringArray = []
 	for field: String in ["terrain", "area"]:
 		var said: String = str(told.get(field, "")) if told.get(field) is String else ""
@@ -720,7 +739,7 @@ func show_mume_room(told: Dictionary) -> void:
 func show_card(title: String, line: String) -> void:
 	hud.info.show_room(title, "", "", "")
 	hud.info.show_flags(PackedStringArray())
-	hud.info.show_place_art({})
+	hud.show_place_art({})
 	hud.info.show_exits([])
 	hud.info.exits.text = "" if line.is_empty() else "[color=#%s]%s[/color]" % [HudStyle.ink(hud.info, &"text_dim").to_html(false), line]
 	main_menu.exit_entries = []
@@ -784,7 +803,7 @@ func refresh_present() -> void:
 	var objects: Array[Dictionary] = []
 	var contents: RoomContentsScript = room_contents() as RoomContentsScript
 	if room_objects.from_contents and contents != null:
-		objects.assign(contents.objects)
+		objects.assign(contents.objects.map(contents.with_looked))
 	else:
 		for name: String in room_objects.items:
 			objects.append({"name": name})
@@ -833,7 +852,7 @@ func process_frame_work(delta: float) -> void:
 	session_controller.watch_held_connect()
 	walker.fit_to_room(delta)
 	FrameBudget.begin(&"explorer.camera")
-	input_controller.watch_holds()
+	input_controller.frame(delta)
 	if not first_person:
 		camera_controller.pace_zoom(delta)
 		camera_controller.frame_view()
@@ -853,6 +872,7 @@ func process_frame_work(delta: float) -> void:
 		input_controller._context_button = MOUSE_BUTTON_NONE
 	hud.minimap.look_towards(fps.bearing() if first_person else NAN)
 	var eye: Camera3D = get_viewport().get_camera_3d()
+	texture_stream.tick(eye)
 	if eye != null:
 		var ahead: Vector3 = -eye.global_transform.basis.z
 		if Vector2(ahead.x, ahead.z).length_squared() > 0.0001:
@@ -913,6 +933,7 @@ func _exit_tree() -> void:
 	if worker != null: worker.wait_to_finish()
 	if not KitLoad.close():
 		push_warning("KitLoad: the model reader was still in a read at exit; it is left to end with the process")
+	texture_stream.stop(get_tree())
 	zones.finish()
 	if not QuitExit.planned():
 		Workers.end_all()
@@ -962,6 +983,8 @@ func setup_ui() -> void:
 	hud.info.room_props_toggled.connect(func(_on: bool) -> void: remember_settings())
 	hud.info.mode_toggled.connect(func(_on: bool) -> void: remember_settings())
 	hud.info.exit_clicked.connect(_on_info_exit_clicked)
+	hud.place_button.pressed.connect(_on_place_button_pressed)
+	hud.info.place_card_requested.connect(_on_place_button_pressed)
 	hud.exits_peek_changed.connect(func(on: bool) -> void:
 		if on:
 			session_controller.run_line("exits"))
@@ -984,13 +1007,16 @@ func setup_ui() -> void:
 	thing_card.changed.connect(func(kind: StringName, key: int) -> void:
 		hud.info.things_list.set_picked(key if kind == ThingCard.THING else null))
 	hud.info.selection = func() -> int: return combat.targets.shown_id()
+	hud.info.target = func() -> int: return combat.targets.selected
 	hud.info.set_developer(hud.menu.registry.developer)
 	hud.menu.registry.developer_changed.connect(hud.info.set_developer)
 	add_child(inspector)
 	commands.use_inspector(inspector)
 	add_child(client_port)
 	add_child(game_hands)
-	hud.info.dossier_source = func() -> Dictionary: return _attach_art(RoomDossier.build(dossier_sources(), body_view.current), body_view.current)
+	hud.info.dossier_source = func() -> Dictionary:
+		var id: String = hud.info.room_id_copied()
+		return _attach_art(RoomDossier.build(dossier_sources(), id), id) if not id.is_empty() else {}
 	session_controller.friends.changed.connect(contexts.ui.refresh_present)
 	session_controller.friends.changed.connect(func() -> void:
 		hud.palette.set_side(session_controller.friends.side))

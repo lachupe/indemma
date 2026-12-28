@@ -359,6 +359,58 @@ class Closed(unittest.TestCase):
         self.assertGreater(counts["filler_clusters"], 0)
         self.assertLess(left, gap_rule.GAP_MOST)
 
+    def test_t0_closes_sub_gap_most_slots_in_a_drystone_wall(self):
+        g = sp.Geo("k", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -2.0, 2.0, {"amp": 0.0, "wave": 10.0, "swell": 40.0, "phase": 1.0}, 0.0, 16.0, True)
+        g.seen({"open": False, "shut": True, "named": ["drystone_wall"]})
+        ground = flat_ground()
+        rng = random.Random(2)
+        ps = [sp.Piece(g, "field_wall", "core", 3.36, 0.0, 3.2, 3.2, 1.9, g.dir, 0x9a9486, 0.1, 0.6, "drystone_wall", wr=3.2),
+              sp.Piece(g, "field_wall", "core", 11.36, 0.0, 4.0, 4.0, 1.9, g.dir, 0x9a9486, 0.1, 0.6, "drystone_wall", wr=4.0),
+              sp.Piece(g, "field_wall_short", "core", 15.68, 0.0, 0.32, 0.32, 1.9, g.dir, 0x9a9486, 0.1, 0.6, "drystone_wall", wr=0.32)]
+        ps, _ = sp.stand(ground, ps)
+        out, left = sp.close_side(g, rng, "drystone_wall", ps, ground, [], __import__("collections").Counter())
+        self.assertLess(gap_rule.widest(gap_rule.gaps(sp.blocking_spans(out), 0.0, g.L)), 0.1)
+        self.assertLess(left, gap_rule.GAP_MOST)
+        self.assertTrue(all(p.mesh in ("field_wall", "field_wall_short") for p in out))
+
+    def test_t0_a_drystone_filler_on_a_slope_leaves_no_slot(self):
+        g = sp.Geo("k", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -2.0, 2.0, {"amp": 0.0, "wave": 10.0, "swell": 40.0, "phase": 1.0}, 0.0, 16.0, True)
+        g.seen({"open": False, "shut": True, "named": ["drystone_wall"]})
+        ground = sloped(0.9)
+        for seed in range(6):
+            ps = [sp.Piece(g, "field_wall_short", "core", 0.8, 0.0, 0.8, 0.8, 2.2, g.dir, 0x9a9486, 0.1, 0.6, "drystone_wall", wr=0.8),
+                  sp.Piece(g, "field_wall_short", "core", 3.13, 0.0, 0.8, 0.8, 2.2, g.dir, 0x9a9486, 0.1, 0.6, "drystone_wall", wr=0.8),
+                  sp.Piece(g, "field_wall_short", "core", 9.965, 0.0, 6.035, 6.035, 2.2, g.dir, 0x9a9486, 0.1, 0.6, "drystone_wall", wr=6.035)]
+            ps, _ = sp.stand_across(g, ground, ps, steep=True)
+            out, _ = sp.close_side(g, random.Random(seed), "drystone_wall", ps, ground, [], __import__("collections").Counter())
+            self.assertLess(gap_rule.widest(gap_rule.gaps(sp.blocking_spans(out), 0.0, g.L)), 0.1, seed)
+            self.assertTrue(all(p.mesh in ("field_wall", "field_wall_short") for p in out), seed)
+
+    def test_t0_keeps_gap_most_for_ruined_wall_and_never_rubbles_a_narrow_slot(self):
+        g = sp.Geo("k", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -2.0, 2.0, {"amp": 0.0, "wave": 10.0, "swell": 40.0, "phase": 1.0}, 0.0, 16.0, True)
+        g.seen({"open": False, "shut": True, "named": ["drystone_wall"]})
+        ground = flat_ground()
+        ruined = [sp.Piece(g, "wall_broken", "core", 4.0, 0.0, 4.0, 4.0, 2.0, g.dir, 0x8c8679, 0.1, 0.3, "ruined_wall", wr=4.0),
+                  sp.Piece(g, "wall_broken", "core", 12.35, 0.0, 3.65, 3.65, 2.0, g.dir, 0x8c8679, 0.1, 0.3, "ruined_wall", wr=3.65)]
+        ruined, _ = sp.stand(ground, ruined)
+        out_ruined, _ = sp.close_side(g, random.Random(1), "ruined_wall", ruined, ground, [], __import__("collections").Counter())
+        self.assertEqual(len(out_ruined), len(ruined))
+        heaps = [sp.Piece(g, "rubble", "core", 3.0, 0.0, 3.0, 3.0, 2.0, g.dir, 0x8c8679, 0.1, 0.5, "drystone_wall", wr=3.0),
+                 sp.Piece(g, "rubble", "core", 11.15, 0.0, 4.85, 4.85, 2.0, g.dir, 0x8c8679, 0.1, 0.5, "drystone_wall", wr=4.85)]
+        heaps, _ = sp.stand(ground, heaps)
+        out_heaps, _ = sp.close_side(g, random.Random(1), "drystone_wall", heaps, ground, [], __import__("collections").Counter())
+        self.assertEqual(len(out_heaps), len(heaps))
+        fence = [sp.Piece(g, "fence", "core", 4.0, 0.0, 4.0, 4.0, 2.0, g.dir, 0x8b6b45, 0.2, 0.4, "field_fence", wr=4.0)]
+        fence, _ = sp.stand(ground, fence)
+        out_fence, _ = sp.close_side(g, random.Random(1), "drystone_wall", fence, ground, [], __import__("collections").Counter(), extra=[(8.2, 16.0)])
+        self.assertEqual(len(out_fence), len(fence))
+        wall = [sp.Piece(g, "field_wall", "core", 4.0, 0.0, 4.0, 4.0, 1.9, g.dir, 0x9a9486, 0.1, 0.6, "drystone_wall", wr=4.0),
+                sp.Piece(g, "field_wall", "core", 12.1, 0.0, 3.9, 3.9, 1.9, g.dir, 0x9a9486, 0.1, 0.6, "drystone_wall", wr=3.9)]
+        wall, _ = sp.stand(ground, wall)
+        with mock.patch.object(sp, "stand_across", return_value=([], 0)):
+            out_wall, _ = sp.close_side(g, random.Random(1), "drystone_wall", wall, ground, [], __import__("collections").Counter())
+        self.assertEqual(len(out_wall), len(wall))
+
     def test_t0_leaves_the_gap_of_a_plates_entrance_and_of_a_secrets_shown_leaf(self):
         # batch D4 (FIX.597): a plate's entrance the bake lays and a secret whose leaf shows (FIX.512, `whole` false) are ways like any
         # (corridor_of()): with none, T0 filled the gap (a fence's filler across its own field gate, a hedge's thicket before Beorn's gate) and a
@@ -1296,6 +1348,30 @@ class SecondLook(unittest.TestCase):
             result = sp.run(world, edges, {"sides": composed["sides"], "runs": composed["runs"]}, flat_ground())
             kinds[diked] = {p.kind for ps in result["pieces"].values() for p in ps}
         self.assertEqual(kinds, {False: {"hedgerow", "bank", "ditch"}, True: {"hedgerow"}})
+
+    def test_a_hedge_the_words_call_great_or_tall_stands_solid_as_a_towns(self):
+        from bake.side_pieces import side_bodies as sb
+        def laid(text, **facts):
+            rooms = {"c%d" % x: dict(room(x, 0, text=text), **facts) for x in range(4)}
+            edges = [dict(closed(r, "north"), closure_a={"kind": "hedge"}) for r in rooms]
+            world = pw.make_world(rooms)
+            world["plates"] = {}
+            composed = sc.compose(world, edges)
+            self.assertEqual({rec["blocker"] for rec in composed["sides"].values()}, {"hedgerow"}, text)
+            result = sp.run(world, edges, {"sides": composed["sides"], "runs": composed["runs"]}, flat_ground())
+            return [p for ps in result["pieces"].values() for p in ps]
+        for text in ("The great hedge to the north blocks the road.", "A hedge to the north looms as much as nine feet."):
+            solid = laid(text)
+            self.assertEqual({(p.kind, p.role) for p in solid}, {("hedgerow", "core")}, text)
+            self.assertGreaterEqual(min(p.h for p in solid), sb.HEDGE_H - 1e-6, text)
+        self.assertEqual({(p.kind, p.role) for p in laid("A thick hedge to the north blocks the way.")}, {("hedgerow", "core")})
+        said = "A thick hedge to the north blocks the way. Bushes grow to the north."
+        self.assertEqual({(p.kind, p.role) for p in laid(said)}, {("hedgerow", "core")})
+        for text in ("A hedge runs along the north.", "A thick hedge of bushes stops travel to the north.", "Scattered privet grows thick by the north hedge."):
+            self.assertLess(min(p.h for p in laid(text)), sb.HEDGE_H, text)
+        said = "The great hedge to the north blocks the road."
+        self.assertLess(min(p.h for p in laid(said, town_edge="hedge")), sb.HEDGE_H)
+        self.assertGreaterEqual(min(p.h for p in laid(said, town_edge="fence")), sb.HEDGE_H - 1e-6)
 
     def test_a_hedge_between_two_rooms_of_a_settlement_is_laid_as_the_lands(self):
         # S4b B6: a hedge or a row of rocks between two of a town's rooms (Bree's lanes) is the bake's course, as on the open land

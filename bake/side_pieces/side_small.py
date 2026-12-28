@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import math
 import os
+from types import SimpleNamespace
 import random
 from collections import defaultdict
 
@@ -587,6 +588,17 @@ def off_rows(pieces, rows, ground, counts=None):
     return kept
 
 
+def row_spans(g, rows, ground):
+    if not rows:
+        return []
+    out = []
+    for n in range(int(g.L / 0.5)):
+        x, y = g.xy(n * 0.5 + 0.25, 0.0)
+        if not off_rows([SimpleNamespace(x=x, y=y, wr=0.5, h=0.0, mesh="", lift=0.0)], rows, ground):
+            out.append((n * 0.5, n * 0.5 + 0.5))
+    return out
+
+
 def mouth_ends(world, e):
     """The two ends of edge `e`'s line in world units (coarse_bodies.stretch_of(), plan to world as side_pieces.plan_to_world()), None for none."""
     from bake.coarse_plan import plan_world as pw
@@ -897,6 +909,8 @@ def room_units_side(P, world, e, g, rec, ground, near):
     slabs = {k: dict(f, slab=land.mid + (f["slab"] - land.mid) / s) for k, f in (rv.get("faces") or {}).items() if "slab" in f}
     if slabs:
         rv = dict(rv, faces=dict(rv["faces"], **slabs))
+    if rv.get("walk"):
+        rv = dict(rv, walk=dict(rv["walk"], height=land.z0 + (rv["walk"]["height"] - land.mid) / s))
     mine = [w for w in [P.corridor_of(gv, rv, leaf=P.leaf_way(world, e)) if "entrance" in rv else None] if w]
     if is_front(e):
         mine = [dict(w, hw=max(w["hw"], w["w"] / 2.0)) for w in mine]
@@ -970,7 +984,7 @@ def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset
         counts["frames_unstood"] += 1
     elif framing:
         fp, tags = fr.frame_pieces(P, gv, rng, fr.as_laid(rv, e.get("door"), main), main)
-        fp, _ = P.stand(land, fp)
+        fp = fr.stand_frame(P, land, fp)
         fp, _ = P.clear_ways(fp, [w for w in own if w["key"] != g.key], land)
         fp, _ = sw.out_of_water(fp, land)
         ps = ps + fp

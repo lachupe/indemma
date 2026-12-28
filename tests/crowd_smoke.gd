@@ -30,6 +30,7 @@ func run() -> void:
 	await small_floor()
 	await tight_floors()
 	floor_passes()
+	clearance_batches()
 	await whole_deck()
 	await measured_floors()
 	await side_rock_obstacles()
@@ -336,7 +337,10 @@ func fallen_after_a_look() -> void:
 	var troll: EntityView = occupants.view_of(22)
 	chars.receive("Room.Info", info)
 	chars.receive("Room.Chars.Set", [{"id": 22, "name": "a troll"}])
-	check(occupants.corpse_points().is_empty(), "a look has the room's own corpses drawn, and the fallen figures go")
+	check(occupants.corpse_points().size() == 2, "a look leaves the dead to the listing that comes with it")
+	occupants.corpses.listed([{"index": 0, "line": "The corpse of a warg is lying here.", "keyword": "corpse"}], true)
+	await create_timer(RoomOccupants.DEAD_LINGER_SECONDS + 0.2).timeout
+	check(occupants.corpse_points().size() == 1 and occupants.corpses.here[0].name == "warg", "and the one it leaves out goes")
 	check(occupants.view_of(22) == troll, "and nobody else is drawn anew")
 	await close(occupants)
 
@@ -703,6 +707,33 @@ func tight_floors() -> void:
 	view.queue_free()
 	await process_frame
 
+func clearance_batches() -> void:
+	var occ := RoomOccupants.new()
+	var door := Vector3(8, 2, 0)
+	occ.doors = {"west": door, "up": null}
+	occ.obstacles.append(Vector3(0, 0, 0.75))
+	var edge: float = RoomOccupantsFloor.body_radius(occ) + 0.75 + PropSlots.MARGIN
+	var points: Array[Vector3] = [door, Vector3.ZERO, Vector3(edge, 1, 0), Vector3(edge - 0.001, 0, 0),
+		Vector3(edge + 0.001, 0, 0), Vector3(6.5, 0, 0), Vector3(6.501, 0, 0), Vector3(6.5, 0, 0)]
+	var original: Array[Vector3] = points.duplicate()
+	for step: int in range(3):
+		var expected: Array[Vector3] = []
+		for point: Vector3 in original:
+			if RoomOccupantsFloor.clear_floor(occ, point):
+				expected.append(point)
+		var floor_pass := RoomOccupantsFloor.FloorPass.new(occ, points)
+		var actual: Array[Vector3] = []
+		for point: Vector3 in floor_pass.points:
+			if RoomOccupantsFloor.clear_floor(occ, point, floor_pass):
+				actual.append(point)
+		check(actual == expected and points == original, "preserve order, duplicates, boundary and inputs")
+		if step == 0:
+			print("Native crowd clearance active: ", floor_pass.filtered)
+			occ.obstacles.clear()
+		else:
+			occ.doors.clear()
+	occ.free()
+
 func floor_passes() -> void:
 	var occ := RoomOccupants.new()
 	occ.crowd_level = RoomOccupantsCrowd.TIGHT_LEVEL
@@ -746,13 +777,24 @@ func floor_passes() -> void:
 	var middle := Vector3(0, 0, -8)
 	var approach := Vector3(0, 0, -3)
 	occ.doors.clear()
-	check(RoomOccupantsFloor.seen_spots(occ, [approach, middle]) == PackedVector3Array([middle, approach]), "the transformed middle precedes the nearer approach")
+	check(RoomOccupantsFloor.seen_spots(occ, RoomOccupantsFloor.FloorPass.new(occ, [approach, middle])) == PackedVector3Array([middle, approach]), "the transformed middle precedes the nearer approach")
 	occ.free()
 	view.free()
 
 func check_floor_passes(occ: RoomOccupants, lattice: Array[Vector3]) -> void:
-	var visible: PackedVector3Array = RoomOccupantsFloor.seen_spots(occ, lattice)
-	var spare: PackedVector3Array = RoomOccupantsFloor.spare_spots(occ, lattice)
+	var floor_pass := RoomOccupantsFloor.FloorPass.new(occ, lattice)
+	var visible: PackedVector3Array = RoomOccupantsFloor.seen_spots(occ, floor_pass)
+	var spare: PackedVector3Array = RoomOccupantsFloor.spare_spots(occ, floor_pass)
+	var reference := RoomOccupantsFloor.FloorPass.new(occ)
+	reference.points = lattice
+	check(visible == RoomOccupantsFloor.seen_spots(occ, reference), "visible floor order matches the script pass")
+	check(spare == RoomOccupantsFloor.spare_spots(occ, reference), "spare floor order matches the script pass")
+	occ.take_spots()
+	var expected_grid: Array[Vector3] = []
+	for candidate: Vector3 in RoomOccupantsFloor.floor_grid(occ):
+		if RoomOccupantsFloor.clear_floor(occ, candidate):
+			expected_grid.append(candidate)
+	check(occ.legal_places() == expected_grid, "combat grid matches ordered individual checks on each floor")
 	check(not visible.is_empty() and not spare.is_empty(), "both floor passes have candidates")
 	for point: Vector3 in lattice:
 		var allowed: bool = point.distance_to(occ.viewer) >= RoomSpots.KEEPER_NEAREST * occ.unit() and RoomOccupantsFloor.clear_floor(occ, point)

@@ -5,12 +5,12 @@
 	"map": {
 		"file": "map",
 		"rooms": 30057,
-		"sha1": "6a7035139bf5dfdd390602d41efac55252d74f09",
-		"sha256": "a18af65b1c3118b7b787d27e4e2457e9be69e5e8836b2d1061e8b2a0a9c12dd9",
-		"bytes": 20151872
+		"sha1": "cfc0bf026669a56fcf2c9395bee23eeb318ab292",
+		"sha256": "2ce0d86bd89aed314f58b4daefacedd6ca566a24c02fe7d4e439c91b64acb8f1",
+		"bytes": 20151870
 	},
 	"found": {
-		"data": "read:2a17467eb13f154f014e56d0a4bd4432d5f49ff035e201ea38b6052ad7cd5c3f"
+		"data": "read:7f14b4c0e46276f619aa0e76f2fb02294e30204154eb8b08f0e3c1915272d50a"
 	},
 	"spaces_from": "found",
 	"sources": {
@@ -73,8 +73,8 @@
 		"units": "world units above the sea",
 		"min": -14.195,
 		"max": 314.5,
-		"sha256": "136f5c6dda7f9c9e555075f6daaa1621dda8ffab43de23333e648d24fc881261",
-		"bytes": 52348669
+		"sha256": "6f7bb04a5dc2e209d7c0b3f5652318fed94680b49199bf777e75af8b7a64d7ed",
+		"bytes": 52351706
 	},
 	"doors": {
 		"what": "the portals' doors (bake/edges/door_sites.py doors_of()): each threshold lies at its room's floor (doors.hold()), which bake/tools/verify.py reads back (doors.faults())",
@@ -492,6 +492,10 @@
 				"cx": 344,
 				"cy": -157,
 				"cells": [
+					[
+						344,
+						-157
+					],
 					[
 						345,
 						-157
@@ -5692,27 +5696,6 @@
 			},
 			{
 				"space": "space:rivendell-2",
-				"room": "7492",
-				"side": "north",
-				"icon": "gate",
-				"x": 386.5,
-				"y": -77.5,
-				"cx": 386,
-				"cy": -78,
-				"cells": [
-					[
-						386,
-						-76
-					],
-					[
-						387,
-						-76
-					]
-				],
-				"gem": "gem.rivendell-house"
-			},
-			{
-				"space": "space:rivendell-2",
 				"room": "120216",
 				"side": "south",
 				"icon": "waymark",
@@ -5764,28 +5747,6 @@
 				"y": -74.5,
 				"cx": 385,
 				"cy": -74,
-				"cells": []
-			},
-			{
-				"space": "space:rivendell-2",
-				"room": "7488",
-				"side": "west",
-				"icon": "waymark",
-				"x": 386.5,
-				"y": -77,
-				"cx": 387,
-				"cy": -77,
-				"cells": []
-			},
-			{
-				"space": "space:rivendell-2",
-				"room": "7491",
-				"side": "north",
-				"icon": "waymark",
-				"x": 387,
-				"y": -77.5,
-				"cx": 387,
-				"cy": -78,
 				"cells": []
 			},
 			{
@@ -7820,9 +7781,9 @@
 			}
 		],
 		"held": {
-			"doors": 539,
-			"held": 451,
-			"points_moved": 6909,
+			"doors": 536,
+			"held": 446,
+			"points_moved": 6870,
 			"most": 45.5
 		}
 	},
@@ -7842,7 +7803,7 @@
 			"width": 1322,
 			"height": 622,
 			"format": "1 bit a cell, least significant bit first, rows north to south, deflated",
-			"owned_cells": 20992
+			"owned_cells": 20991
 		},
 		"cuts": {
 			"file": "cuts.bin",
@@ -7894,8 +7855,8 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated: R the plate (the room's floor share), G the walked path's distance from its centre line over its half width / 4 (0.25 its edge, 1 four half widths and more), B the path's kind and wear (a trail 0..0.5, a road 0.65, cobbles 0.9), A wet ground",
-				"sha256": "73185ebef61fd8791dd30e9d36c4b07c6caa8fbe27daeb987ad624a2dd8beeda",
-				"bytes": 2710571
+				"sha256": "1f44f26578c4791bce3a9e4207459df525b061393391ac1f26156fc9093be495",
+				"bytes": 2710375
 			},
 			"ways": {
 				"file": "paint_ways.bin",
@@ -7903,14 +7864,14 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated, the same points as paint.bin: RG the offset from the point to the nearest walked route's centre line in units (east, south; 128 + 16 a unit), B that route's half width (32 a unit), A 255 where a route is that near (0: none)",
-				"sha256": "164740fb06c1decc6f51edf4055269c6868a9555c7e4377584fda4bd8302ed5a",
-				"bytes": 4315452
+				"sha256": "48d6df7afbec9c70e597d74875cb84f0e51618065db8aa67b35742f850daf311",
+				"bytes": 4318316
 			},
 			"stats": {
 				"plate_affinity": 0.231,
-				"plate_edges": 356369,
+				"plate_edges": 356396,
 				"path_affinity": 0.679,
-				"path_edges": 416414
+				"path_edges": 416378
 			},
 			"site_roads": [
 				{
@@ -7943,26 +7904,26 @@
 			"file": "water.json",
 			"runs": "water.bin",
 			"format": "deflated int32 little-endian runs [row, first column, length, reach id] of height_fine's points",
-			"reaches": 3821,
-			"runs_count": 14652,
-			"steps": 1231
+			"reaches": 3822,
+			"runs_count": 14651,
+			"steps": 1233
 		},
 		"document": "surface.json",
 		"corridors": "corridors.bin",
 		"tiles": 877,
 		"plates": 20935,
-		"corridor_count": 32076,
-		"steep_walks": 656,
+		"corridor_count": 32075,
+		"steep_walks": 658,
 		"cuts_made": {
-			"side": 2097,
+			"side": 2102,
 			"portal": 40,
-			"join": 468,
-			"lip": 157
+			"join": 464,
+			"lip": 210
 		},
 		"water_sheet": {
 			"file": "water_sheet.bin",
-			"runs_count": 37156,
-			"points": 144659,
+			"runs_count": 37148,
+			"points": 144646,
 			"falls": 124,
 			"codec": "deflate",
 			"readers": [
@@ -8004,6 +7965,56 @@
 			"height": 622,
 			"per_cell": 3,
 			"layout": "RGBA8, three texels a cell across (base, accent, region), rows north to south, deflated (bake/shared/cover_codecs.py)",
+			"plots": [
+				{
+					"cell": [
+						67,
+						84
+					],
+					"bounds": [
+						0.0,
+						0.0,
+						8.0,
+						16
+					]
+				},
+				{
+					"cell": [
+						159,
+						85
+					],
+					"bounds": [
+						0.0,
+						0.0,
+						8.0,
+						16
+					]
+				},
+				{
+					"cell": [
+						322,
+						239
+					],
+					"bounds": [
+						8.0,
+						0.0,
+						16,
+						16
+					]
+				},
+				{
+					"cell": [
+						354,
+						239
+					],
+					"bounds": [
+						0.0,
+						0.0,
+						7.0,
+						16
+					]
+				}
+			],
 			"growth": {
 				"90": {
 					"stand": "light"
@@ -14141,6 +14152,9 @@
 				"6808": {
 					"under": "patches"
 				},
+				"6809": {
+					"under": "whole"
+				},
 				"6810": {
 					"stand": "scattered",
 					"under": "patches"
@@ -14177,16 +14191,20 @@
 					"under": "patches"
 				},
 				"6931": {
-					"under": "patches"
+					"under": "whole"
 				},
 				"6932": {
-					"under": "patches"
+					"under": "whole"
 				},
 				"6933": {
 					"under": "patches"
 				},
+				"6935": {},
+				"6936": {
+					"under": "whole"
+				},
 				"6942": {
-					"under": "patches"
+					"under": "whole"
 				},
 				"6943": {
 					"under": "whole"
@@ -14224,17 +14242,18 @@
 				"6967": {
 					"stand": "scattered"
 				},
+				"6968": {},
 				"6972": {
-					"under": "patches"
+					"under": "whole"
 				},
 				"6976": {
 					"under": "patches"
 				},
 				"6977": {
-					"under": "patches"
+					"under": "whole"
 				},
 				"6978": {
-					"under": "patches"
+					"under": "whole"
 				},
 				"6979": {
 					"under": "patches"
@@ -14254,6 +14273,9 @@
 				"7027": {
 					"under": "patches"
 				},
+				"7028": {
+					"under": "whole"
+				},
 				"7029": {
 					"under": "whole"
 				},
@@ -14264,7 +14286,8 @@
 					"under": "patches"
 				},
 				"7034": {
-					"stand": "light"
+					"stand": "light",
+					"under": "patches"
 				},
 				"7035": {
 					"under": "patches"
@@ -14274,6 +14297,9 @@
 				},
 				"7037": {
 					"under": "patches"
+				},
+				"7042": {
+					"under": "whole"
 				},
 				"7043": {
 					"stand": "scattered",
@@ -14307,6 +14333,12 @@
 				"7054": {
 					"under": "whole"
 				},
+				"7055": {
+					"under": "whole"
+				},
+				"7056": {
+					"under": "whole"
+				},
 				"7062": {
 					"under": "patches"
 				},
@@ -14318,6 +14350,12 @@
 				},
 				"7070": {
 					"stand": "deep"
+				},
+				"7071": {
+					"under": "patches"
+				},
+				"7072": {
+					"under": "whole"
 				},
 				"7081": {
 					"stand": "ordinary"
@@ -14378,13 +14416,20 @@
 				},
 				"7142": {
 					"stand": "ordinary",
-					"under": "patches"
+					"under": "whole"
 				},
+				"7143": {},
 				"7144": {
 					"stand": "light"
 				},
-				"7148": {
+				"7146": {
 					"under": "patches"
+				},
+				"7147": {
+					"under": "patches"
+				},
+				"7148": {
+					"under": "whole"
 				},
 				"7168": {
 					"under": "patches"
@@ -14596,11 +14641,12 @@
 					"under": "patches"
 				},
 				"7341": {
-					"under": "few"
+					"under": "patches"
 				},
+				"7342": {},
 				"7343": {
 					"stand": "deep",
-					"under": "patches"
+					"under": "whole"
 				},
 				"7344": {
 					"under": "patches"
@@ -14789,13 +14835,13 @@
 				},
 				"7490": {
 					"stand": "light",
-					"under": "patches"
+					"under": "whole"
 				},
 				"7491": {
-					"under": "few"
+					"under": "whole"
 				},
 				"7492": {
-					"under": "patches"
+					"under": "whole"
 				},
 				"7493": {
 					"stand": "deep"
@@ -14803,12 +14849,18 @@
 				"7494": {
 					"stand": "scattered"
 				},
+				"7496": {
+					"under": "few"
+				},
+				"7497": {
+					"under": "whole"
+				},
 				"7498": {
 					"stand": "scattered",
 					"under": "few"
 				},
 				"7501": {
-					"under": "patches"
+					"under": "whole"
 				},
 				"7506": {
 					"under": "whole"
@@ -19880,7 +19932,8 @@
 					"stand": "deep"
 				},
 				"14630": {
-					"stand": "deep"
+					"stand": "deep",
+					"saplings": true
 				},
 				"14631": {
 					"stand": "scattered"
@@ -32027,7 +32080,7 @@
 					"stand": "deep"
 				},
 				"111657": {
-					"stand": "scattered"
+					"stand": "none"
 				},
 				"111658": {
 					"stand": "deep",
@@ -34849,7 +34902,7 @@
 					"under": "patches"
 				},
 				"115023": {
-					"under": "patches"
+					"under": "whole"
 				},
 				"115024": {
 					"stand": "light"
@@ -37986,7 +38039,7 @@
 					"stand": "light"
 				},
 				"119699": {
-					"under": "patches"
+					"under": "whole"
 				},
 				"119704": {
 					"stand": "deep",
@@ -38068,6 +38121,9 @@
 				},
 				"120205": {
 					"stand": "ordinary"
+				},
+				"120216": {
+					"under": "patches"
 				},
 				"120218": {
 					"under": "few"
@@ -41877,7 +41933,7 @@
 			"2,-2": {
 				"rooms": 11198,
 				"detached_rooms": 16412,
-				"exits": 18251,
+				"exits": 18250,
 				"evidence": {
 					"words": 1179,
 					"climb": 358,
@@ -42850,10 +42906,10 @@
 					},
 					"facts": {
 						"applied": {
-							"order (implied)": 1309,
-							"order (stated)": 3516,
-							"rise (implied)": 1441,
-							"rise (stated)": 5256
+							"order (implied)": 1308,
+							"order (stated)": 3517,
+							"rise (implied)": 1440,
+							"rise (stated)": 5257
 						},
 						"dropped": {
 							"an order whose rise lost the sign rule": 1,
@@ -42934,7 +42990,7 @@
 						"p90": 1.965,
 						"max": 6.9,
 						"at_the_cap": 90,
-						"landform_rooms": 3136
+						"landform_rooms": 3134
 					},
 					"held_rooms": 534
 				},
@@ -42942,17 +42998,17 @@
 				"table": {
 					"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
 					"rooms": 11198,
-					"md5": "a13df429779b2a5009a4b3dfd55cf764",
+					"md5": "9106ca6004b90541b22a335c93dbdfe7",
 					"outside": {
 						"rooms": 10551,
-						"md5": "e715574eea1742b3d935756431901e90"
+						"md5": "3719ac0af02a6e414bc5435b2e6d3144"
 					}
 				}
 			},
 			"2,-1": {
 				"rooms": 10582,
 				"detached_rooms": 17028,
-				"exits": 16771,
+				"exits": 16770,
 				"evidence": {
 					"words": 1096,
 					"climb": 286,
@@ -42968,7 +43024,7 @@
 				},
 				"steps": {
 					"median": 0.72,
-					"p90": 2.5,
+					"p90": 2.51,
 					"p99": 6.94,
 					"over_limit": 849
 				},
@@ -44189,10 +44245,10 @@
 					},
 					"facts": {
 						"applied": {
-							"order (implied)": 1199,
-							"order (stated)": 3296,
-							"rise (implied)": 1328,
-							"rise (stated)": 4919
+							"order (implied)": 1198,
+							"order (stated)": 3297,
+							"rise (implied)": 1327,
+							"rise (stated)": 4920
 						},
 						"dropped": {
 							"order: a held room (the river channel)": 498,
@@ -44271,7 +44327,7 @@
 						"p90": 2.194,
 						"max": 6.9,
 						"at_the_cap": 107,
-						"landform_rooms": 2971
+						"landform_rooms": 2969
 					},
 					"held_rooms": 558
 				},
@@ -44279,17 +44335,17 @@
 				"table": {
 					"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
 					"rooms": 10582,
-					"md5": "1b65397ecc9d9f117b2efe5baec30b5c",
+					"md5": "e4756a4b0e44b49c65f1c8cbf8ea6e1d",
 					"outside": {
 						"rooms": 9301,
-						"md5": "421c5775dbbfe2f2fc8fb5f118df6192"
+						"md5": "2cd3866de5427b1614742302229091e9"
 					}
 				}
 			},
 			"3,-2": {
 				"rooms": 10099,
 				"detached_rooms": 17509,
-				"exits": 16503,
+				"exits": 16502,
 				"evidence": {
 					"words": 1121,
 					"climb": 347,
@@ -45069,10 +45125,10 @@
 					},
 					"facts": {
 						"applied": {
-							"order (implied)": 1216,
-							"order (stated)": 3335,
-							"rise (implied)": 1316,
-							"rise (stated)": 4744
+							"order (implied)": 1215,
+							"order (stated)": 3336,
+							"rise (implied)": 1315,
+							"rise (stated)": 4745
 						},
 						"dropped": {
 							"an order whose rise lost the sign rule": 1,
@@ -45153,7 +45209,7 @@
 						"p90": 1.973,
 						"max": 6.9,
 						"at_the_cap": 89,
-						"landform_rooms": 3041
+						"landform_rooms": 3039
 					},
 					"held_rooms": 499
 				},
@@ -45161,17 +45217,17 @@
 				"table": {
 					"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
 					"rooms": 10099,
-					"md5": "08d7bc8671dce400f1691668d6dcd291",
+					"md5": "89715c01ccf326403c517e315a806fc9",
 					"outside": {
 						"rooms": 9426,
-						"md5": "2eb22ca9b9ef808da1f1d7297dfc235c"
+						"md5": "7c65b7dd1b6d17ca983692681b33c5cd"
 					}
 				}
 			},
 			"3,-1": {
 				"rooms": 10448,
 				"detached_rooms": 17161,
-				"exits": 16885,
+				"exits": 16884,
 				"evidence": {
 					"words": 1110,
 					"climb": 293,
@@ -46254,10 +46310,10 @@
 					},
 					"facts": {
 						"applied": {
-							"order (implied)": 1205,
-							"order (stated)": 3285,
-							"rise (implied)": 1315,
-							"rise (stated)": 4723
+							"order (implied)": 1204,
+							"order (stated)": 3286,
+							"rise (implied)": 1314,
+							"rise (stated)": 4724
 						},
 						"dropped": {
 							"order: a held room (the river channel)": 494,
@@ -46338,7 +46394,7 @@
 						"p90": 2.211,
 						"max": 6.9,
 						"at_the_cap": 107,
-						"landform_rooms": 3011
+						"landform_rooms": 3009
 					},
 					"held_rooms": 572
 				},
@@ -46346,10 +46402,10 @@
 				"table": {
 					"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
 					"rooms": 10448,
-					"md5": "a9fc59e630b68264ba4851380fb7167a",
+					"md5": "1eb2f2826a0907f17813acd704405c25",
 					"outside": {
 						"rooms": 8806,
-						"md5": "a32debb496150a6d9224b3d8ff09b4ef"
+						"md5": "7ada2d826834b97f273194ecd14ff886"
 					}
 				}
 			},
@@ -46878,10 +46934,10 @@
 				"table": {
 					"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
 					"rooms": 4993,
-					"md5": "b254324e0529ae52eb0419bdaa2d08b9",
+					"md5": "647db3bc8ef076c92a9b98b39f91a47d",
 					"outside": {
 						"rooms": 4632,
-						"md5": "f6cecc8ece29cdcfcc12891cbe56d6e4"
+						"md5": "9047195568606df605a58da260ade0d5"
 					}
 				}
 			}
@@ -53009,10 +53065,10 @@
 					},
 					"facts": {
 						"applied": {
-							"order (implied)": 1309,
-							"order (stated)": 3516,
-							"rise (implied)": 1441,
-							"rise (stated)": 5256
+							"order (implied)": 1308,
+							"order (stated)": 3517,
+							"rise (implied)": 1440,
+							"rise (stated)": 5257
 						},
 						"dropped": {
 							"an order whose rise lost the sign rule": 1,
@@ -53093,7 +53149,7 @@
 						"p90": 1.965,
 						"max": 6.9,
 						"at_the_cap": 90,
-						"landform_rooms": 3136
+						"landform_rooms": 3134
 					},
 					"held_rooms": 534
 				},
@@ -53124,10 +53180,10 @@
 					},
 					"facts": {
 						"applied": {
-							"order (implied)": 1199,
-							"order (stated)": 3296,
-							"rise (implied)": 1328,
-							"rise (stated)": 4919
+							"order (implied)": 1198,
+							"order (stated)": 3297,
+							"rise (implied)": 1327,
+							"rise (stated)": 4920
 						},
 						"dropped": {
 							"order: a held room (the river channel)": 498,
@@ -53206,7 +53262,7 @@
 						"p90": 2.194,
 						"max": 6.9,
 						"at_the_cap": 107,
-						"landform_rooms": 2971
+						"landform_rooms": 2969
 					},
 					"held_rooms": 558
 				},
@@ -53237,10 +53293,10 @@
 					},
 					"facts": {
 						"applied": {
-							"order (implied)": 1216,
-							"order (stated)": 3335,
-							"rise (implied)": 1316,
-							"rise (stated)": 4744
+							"order (implied)": 1215,
+							"order (stated)": 3336,
+							"rise (implied)": 1315,
+							"rise (stated)": 4745
 						},
 						"dropped": {
 							"an order whose rise lost the sign rule": 1,
@@ -53321,7 +53377,7 @@
 						"p90": 1.973,
 						"max": 6.9,
 						"at_the_cap": 89,
-						"landform_rooms": 3041
+						"landform_rooms": 3039
 					},
 					"held_rooms": 499
 				},
@@ -53352,10 +53408,10 @@
 					},
 					"facts": {
 						"applied": {
-							"order (implied)": 1205,
-							"order (stated)": 3285,
-							"rise (implied)": 1315,
-							"rise (stated)": 4723
+							"order (implied)": 1204,
+							"order (stated)": 3286,
+							"rise (implied)": 1314,
+							"rise (stated)": 4724
 						},
 						"dropped": {
 							"order: a held room (the river channel)": 494,
@@ -53436,7 +53492,7 @@
 						"p90": 2.211,
 						"max": 6.9,
 						"at_the_cap": 107,
-						"landform_rooms": 3011
+						"landform_rooms": 3009
 					},
 					"held_rooms": 572
 				},
@@ -53671,7 +53727,7 @@
 			}
 		},
 		"rooms": 20613,
-		"exits": 32529,
+		"exits": 32528,
 		"steps": {
 			"median": 0.66,
 			"p90": 2.4,
@@ -53681,10 +53737,10 @@
 		"table": {
 			"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
 			"rooms": 20613,
-			"md5": "e21d5fd5d41a32cd0c2ff896c2190397",
+			"md5": "1b6124bf4c2bede3abdd2a7e8a426f59",
 			"outside": {
 				"rooms": 18971,
-				"md5": "3a3838aeac3a45f25e4667bdecc57b51"
+				"md5": "9c26e13a57b02e653a7fb35d8f0fddbe"
 			}
 		},
 		"detached_rooms": 7001,
@@ -55031,7 +55087,7 @@
 				[
 					"120218",
 					"6978",
-					1.6
+					1.62
 				],
 				[
 					"17982",
@@ -55096,7 +55152,7 @@
 				[
 					"7062",
 					"6980",
-					2.12
+					2.13
 				],
 				[
 					"7072",
@@ -55604,7 +55660,7 @@
 				[
 					"8330",
 					"8775",
-					14.69
+					14.68
 				],
 				[
 					"8416",
@@ -57481,19 +57537,19 @@
 							"7487",
 							"6945",
 							7.8,
-							3.24
+							3.25
 						],
 						[
 							"6943",
 							"6945",
 							7.8,
-							3.24
+							3.25
 						],
 						[
 							"6977",
 							"6969",
 							6,
-							2.06
+							2
 						],
 						[
 							"6968",
@@ -57529,7 +57585,7 @@
 							"7058",
 							"7064",
 							7.8,
-							3.34
+							3.33
 						],
 						[
 							"7505",
@@ -58167,7 +58223,7 @@
 						[
 							"6979",
 							"6978",
-							6,
+							5.98,
 							2.4
 						],
 						[
@@ -58185,13 +58241,13 @@
 						[
 							"7061",
 							"7056",
-							6.72,
+							6.75,
 							4.6
 						],
 						[
 							"7061",
 							"7062",
-							6.29,
+							6.3,
 							4.6
 						],
 						[
@@ -58848,19 +58904,19 @@
 							"7487",
 							"6945",
 							7.8,
-							3.24
+							3.25
 						],
 						[
 							"6943",
 							"6945",
 							7.8,
-							3.24
+							3.25
 						],
 						[
 							"6977",
 							"6969",
 							6,
-							2.06
+							2
 						],
 						[
 							"6968",
@@ -58902,7 +58958,7 @@
 							"7505",
 							"7065",
 							7.8,
-							3.05
+							3.04
 						],
 						[
 							"7494",
@@ -59618,7 +59674,7 @@
 						[
 							"6979",
 							"6978",
-							5.99,
+							5.98,
 							2.4
 						],
 						[
@@ -59636,13 +59692,13 @@
 						[
 							"7061",
 							"7056",
-							6.72,
+							6.75,
 							4.6
 						],
 						[
 							"7061",
 							"7062",
-							6.28,
+							6.3,
 							4.6
 						],
 						[
@@ -59660,7 +59716,7 @@
 						[
 							"7065",
 							"7505",
-							3.05,
+							3.04,
 							2.4
 						],
 						[
@@ -60185,19 +60241,19 @@
 							"7487",
 							"6945",
 							7.8,
-							3.24
+							3.25
 						],
 						[
 							"6943",
 							"6945",
 							7.8,
-							3.24
+							3.25
 						],
 						[
 							"6977",
 							"6969",
 							6,
-							2.06
+							2
 						],
 						[
 							"6968",
@@ -60233,7 +60289,7 @@
 							"7058",
 							"7064",
 							7.8,
-							3.34
+							3.33
 						],
 						[
 							"7505",
@@ -60913,7 +60969,7 @@
 						[
 							"6979",
 							"6978",
-							6,
+							5.98,
 							2.4
 						],
 						[
@@ -60931,13 +60987,13 @@
 						[
 							"7061",
 							"7056",
-							6.72,
+							6.75,
 							4.6
 						],
 						[
 							"7061",
 							"7062",
-							6.29,
+							6.3,
 							4.6
 						],
 						[
@@ -61540,19 +61596,19 @@
 							"7487",
 							"6945",
 							7.8,
-							3.24
+							3.25
 						],
 						[
 							"6943",
 							"6945",
 							7.8,
-							3.24
+							3.25
 						],
 						[
 							"6977",
 							"6969",
 							6,
-							2.06
+							2
 						],
 						[
 							"6968",
@@ -61594,7 +61650,7 @@
 							"7505",
 							"7065",
 							7.8,
-							3.05
+							3.04
 						],
 						[
 							"7494",
@@ -62352,7 +62408,7 @@
 						[
 							"6979",
 							"6978",
-							5.99,
+							5.98,
 							2.4
 						],
 						[
@@ -62370,13 +62426,13 @@
 						[
 							"7061",
 							"7056",
-							6.72,
+							6.75,
 							4.6
 						],
 						[
 							"7061",
 							"7062",
-							6.28,
+							6.3,
 							4.6
 						],
 						[
@@ -62394,7 +62450,7 @@
 						[
 							"7065",
 							"7505",
-							3.05,
+							3.04,
 							2.4
 						],
 						[
@@ -66033,8 +66089,8 @@
 				"2,-2": {
 					"nodes": 11179,
 					"unions": 7,
-					"springs": 17910,
-					"inequalities": 5827,
+					"springs": 17909,
+					"inequalities": 5825,
 					"sweeps": 21000,
 					"rounds": 6,
 					"weight": 163840,
@@ -66043,7 +66099,7 @@
 						"u0",
 						"u6"
 					],
-					"moved": 5280,
+					"moved": 5279,
 					"capped": [
 						{
 							"room": "3250",
@@ -66121,15 +66177,11 @@
 							"got": 9.2
 						}
 					],
-					"step_limit_inequalities": 4294,
+					"step_limit_inequalities": 4292,
 					"near_ties": {
 						"band": 0.0029296875,
 						"steps": 2279,
 						"first": [
-							[
-								"-353451427",
-								"7488"
-							],
 							[
 								"-461642944",
 								"119109"
@@ -66325,6 +66377,10 @@
 							[
 								"110245",
 								"110264"
+							],
+							[
+								"110248",
+								"110249"
 							]
 						]
 					},
@@ -66469,7 +66525,7 @@
 						]
 					],
 					"held": 1389,
-					"moved_over_0.05": 5279,
+					"moved_over_0.05": 5278,
 					"median_move": 0.09,
 					"p90_move": 1.322,
 					"max_move": 14.442,
@@ -66481,8 +66537,8 @@
 				"2,-1": {
 					"nodes": 10557,
 					"unions": 10,
-					"springs": 16440,
-					"inequalities": 5226,
+					"springs": 16439,
+					"inequalities": 5224,
 					"sweeps": 21000,
 					"rounds": 6,
 					"weight": 163840,
@@ -66492,7 +66548,7 @@
 						"u2",
 						"u9"
 					],
-					"moved": 4897,
+					"moved": 4896,
 					"capped": [
 						{
 							"room": "3250",
@@ -66580,15 +66636,11 @@
 							"got": 9.2
 						}
 					],
-					"step_limit_inequalities": 3578,
+					"step_limit_inequalities": 3576,
 					"near_ties": {
 						"band": 0.0029296875,
-						"steps": 1973,
+						"steps": 1972,
 						"first": [
-							[
-								"-353451427",
-								"7488"
-							],
 							[
 								"-461642944",
 								"119109"
@@ -66784,6 +66836,10 @@
 							[
 								"110243",
 								"110245"
+							],
+							[
+								"110243",
+								"110265"
 							]
 						]
 					},
@@ -66928,8 +66984,8 @@
 						]
 					],
 					"held": 1343,
-					"moved_over_0.05": 4898,
-					"median_move": 0.082,
+					"moved_over_0.05": 4897,
+					"median_move": 0.081,
 					"p90_move": 1.162,
 					"max_move": 15.77,
 					"steps_over_their_limit": {
@@ -66940,8 +66996,8 @@
 				"3,-2": {
 					"nodes": 10096,
 					"unions": 2,
-					"springs": 16109,
-					"inequalities": 5545,
+					"springs": 16108,
+					"inequalities": 5543,
 					"sweeps": 21000,
 					"rounds": 6,
 					"weight": 163840,
@@ -66949,7 +67005,7 @@
 					"conflicts": [
 						"u0"
 					],
-					"moved": 5197,
+					"moved": 5196,
 					"capped": [
 						{
 							"room": "7014",
@@ -67027,15 +67083,11 @@
 							"got": 9.2
 						}
 					],
-					"step_limit_inequalities": 4082,
+					"step_limit_inequalities": 4080,
 					"near_ties": {
 						"band": 0.0029296875,
 						"steps": 2014,
 						"first": [
-							[
-								"-353451427",
-								"7488"
-							],
 							[
 								"-461642944",
 								"119109"
@@ -67231,6 +67283,10 @@
 							[
 								"101753",
 								"101759"
+							],
+							[
+								"101754",
+								"101757"
 							]
 						]
 					},
@@ -67375,8 +67431,8 @@
 						]
 					],
 					"held": 1048,
-					"moved_over_0.05": 5196,
-					"median_move": 0.105,
+					"moved_over_0.05": 5195,
+					"median_move": 0.104,
 					"p90_move": 1.506,
 					"max_move": 11.191,
 					"steps_over_their_limit": {
@@ -67387,8 +67443,8 @@
 				"3,-1": {
 					"nodes": 10445,
 					"unions": 2,
-					"springs": 16446,
-					"inequalities": 5274,
+					"springs": 16445,
+					"inequalities": 5272,
 					"sweeps": 21000,
 					"rounds": 6,
 					"weight": 163840,
@@ -67396,7 +67452,7 @@
 					"conflicts": [
 						"u0"
 					],
-					"moved": 5115,
+					"moved": 5114,
 					"capped": [
 						{
 							"room": "7014",
@@ -67479,15 +67535,11 @@
 							"got": 9.2
 						}
 					],
-					"step_limit_inequalities": 3626,
+					"step_limit_inequalities": 3624,
 					"near_ties": {
 						"band": 0.0029296875,
-						"steps": 1809,
+						"steps": 1808,
 						"first": [
-							[
-								"-353451427",
-								"7488"
-							],
 							[
 								"-461642944",
 								"119109"
@@ -67683,6 +67735,10 @@
 							[
 								"10174",
 								"10213"
+							],
+							[
+								"101749",
+								"101750"
 							]
 						]
 					},
@@ -67827,9 +67883,9 @@
 						]
 					],
 					"held": 1100,
-					"moved_over_0.05": 5119,
+					"moved_over_0.05": 5118,
 					"median_move": 0.097,
-					"p90_move": 1.368,
+					"p90_move": 1.369,
 					"max_move": 15.77,
 					"steps_over_their_limit": {
 						"before": 1028,
@@ -67840,13 +67896,13 @@
 					"nodes": 3744,
 					"unions": 0,
 					"springs": 5578,
-					"inequalities": 1839,
-					"sweeps": 5430,
+					"inequalities": 1844,
+					"sweeps": 6158,
 					"rounds": 6,
 					"weight": 163840,
 					"kernel": "c",
 					"conflicts": [],
-					"moved": 2043,
+					"moved": 2046,
 					"capped": [
 						{
 							"room": "98334",
@@ -67859,7 +67915,7 @@
 							"got": 9.2
 						}
 					],
-					"step_limit_inequalities": 1196,
+					"step_limit_inequalities": 1200,
 					"near_ties": {
 						"band": 0.0029296875,
 						"steps": 404,
@@ -68170,7 +68226,7 @@
 					],
 					"sea_cliffs": [],
 					"held": 286,
-					"moved_over_0.05": 2039,
+					"moved_over_0.05": 2041,
 					"median_move": 0.101,
 					"p90_move": 1.454,
 					"max_move": 9.993,
@@ -68183,8 +68239,8 @@
 					"nodes": 4993,
 					"unions": 0,
 					"springs": 7610,
-					"inequalities": 2320,
-					"sweeps": 5430,
+					"inequalities": 2317,
+					"sweeps": 6346,
 					"rounds": 6,
 					"weight": 163840,
 					"kernel": "c",
@@ -68207,7 +68263,7 @@
 							"got": 9.2
 						}
 					],
-					"step_limit_inequalities": 1500,
+					"step_limit_inequalities": 1496,
 					"near_ties": {
 						"band": 0.0029296875,
 						"steps": 533,
@@ -68525,7 +68581,7 @@
 					"held": 360,
 					"moved_over_0.05": 2500,
 					"median_move": 0.096,
-					"p90_move": 1.418,
+					"p90_move": 1.419,
 					"max_move": 10.2,
 					"steps_over_their_limit": {
 						"before": 305,
@@ -68674,12 +68730,12 @@
 				"links": 745,
 				"enforced": 641,
 				"stacked_links": 96,
-				"unmet": 35,
+				"unmet": 34,
 				"unmet_by_why": {
 					"cycle": 2,
 					"flat_group": 6,
 					"held": 5,
-					"rounds": 15,
+					"rounds": 14,
 					"water": 7
 				},
 				"storeys": 89,
@@ -76394,6 +76450,12 @@
 						"111407",
 						"112026",
 						6
+					],
+					[
+						"hand_face_line",
+						"111518",
+						"111657",
+						7
 					],
 					[
 						"hand_face_line",
@@ -267803,12 +267865,6 @@
 					],
 					[
 						"kept_step",
-						"-353451427",
-						"7488",
-						2.4
-					],
-					[
-						"kept_step",
 						"-143389222",
 						"111338",
 						2.4
@@ -267845,7 +267901,7 @@
 						"waiting": 701
 					},
 					"face_line": {
-						"taken": 26,
+						"taken": 27,
 						"waiting": 23
 					},
 					"set_in": {
@@ -267861,7 +267917,7 @@
 		"left_out_rooms": 9340,
 		"moved_rooms": 1016,
 		"spaces": 978,
-		"sized_rooms": 228,
+		"sized_rooms": 229,
 		"flat_clusters": 170,
 		"footprints_laid_level": 256,
 		"footprints_seated_on_the_land": {
@@ -268601,7 +268657,7 @@
 		"file": "land_cells.bin",
 		"width": 1322,
 		"height": 622,
-		"sha256": "f191735157ddf4248aa3bcd96590f290ce6bb07ee1860b1c39eb86414f75bb22",
-		"bytes": 10447
+		"sha256": "85a2b591d37e24cf301b0e5c6a0a2644a6d937359ff6b82ae6fcf3a56d158c68",
+		"bytes": 10449
 	}
 }

@@ -2,6 +2,7 @@ class_name TileStore
 extends RefCounted
 
 const NAME: String = BakeFolder.CAVE_SHELL
+const SHELL_META: StringName = &"cave_shells"
 const HEADER: int = 8
 const MAGIC: String = "TIL1"
 const RECORDS_ONLY: int = -1
@@ -58,6 +59,7 @@ var opened: FileAccess = null
 var faults: int = 0
 var variant: bool = false
 var strings: PackedStringArray = []
+var prop_preload: Dictionary = {}
 var tile_rows := PackedByteArray()
 var room_rows := PackedByteArray()
 var ask_rows := PackedByteArray()
@@ -74,7 +76,10 @@ var faces_made_on_main: int = 0
 var _tile_order: PackedStringArray = []
 
 static func of(catalogue: Object) -> TileStore:
-	return held(catalogue, &"cave_shells", NAME)
+	return held(catalogue, SHELL_META, NAME)
+
+static func kept_on(catalogue: Object) -> TileStore:
+	return catalogue.get_meta(SHELL_META) as TileStore if catalogue != null and catalogue.has_meta(SHELL_META) else null
 
 static func held(catalogue: Object, meta: StringName, file: String) -> TileStore:
 	if catalogue == null:
@@ -144,8 +149,30 @@ func read_rooms(handle: FileAccess, named: String) -> bool:
 	variant = true
 	path = named
 	start = handle.get_position()
+	if code.has("prop_preload_v1"):
+		prop_preload = _read_preload(handle)
 	opened = handle
 	return true
+
+func _read_preload(handle: FileAccess) -> Dictionary:
+	var offset: int = start
+	if not tile_rows.is_empty():
+		var last: int = tile_rows.size() - TILE_ROW
+		offset += tile_rows.decode_u64(last + 12) + tile_rows.decode_u32(last + 20)
+	var length: int = handle.get_length() - offset
+	if offset < start or length <= 0 or length > 16 * 1024 * 1024:
+		return {}
+	handle.seek(offset)
+	var raw: PackedByteArray = handle.get_buffer(length)
+	handle.seek(start)
+	if raw.size() != length:
+		return {}
+	var hash := HashingContext.new()
+	hash.start(HashingContext.HASH_SHA256)
+	hash.update(raw)
+	if hash.finish().hex_encode() != code["prop_preload_v1"]:
+		return {}
+	return TypedRead.dict_of(bytes_to_var(raw))
 
 func room_count() -> int:
 	return room_rows.size() / ROOM_ROW
@@ -245,7 +272,7 @@ func fields_of(frame: String, read: Callable) -> Dictionary:
 	return held
 
 func section(row: Array) -> PackedByteArray:
-	if opened == null or row.size() < 3:
+	if not is_instance_valid(opened) or row.size() < 3:
 		return PackedByteArray()
 	var packed: int = int(row[1])
 	var size: int = int(row[2])
@@ -403,7 +430,7 @@ static func geometry(raw: PackedByteArray, at: int, end: int, store: TileStore, 
 			return {"records": records, "batches": batches}
 		var length: int = raw.decode_u32(at + 2)
 		var text: PackedByteArray = raw.slice(at + RECORD_HEAD, at + RECORD_HEAD + length)
-		records[raw.decode_u16(at)] = bytes_to_var(text) if store != null and store.variant else parsed(text)
+		records[raw.decode_u16(at)] = bytes_to_var(text) if is_instance_valid(store) and store.variant else parsed(text)
 		at += RECORD_HEAD + length
 	if records_only:
 		return {"records": records, "batches": batches}

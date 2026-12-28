@@ -18,6 +18,7 @@ const VERTICAL_MARGIN: float = 24.0
 const VIEWED_QUICK_ACTIONS: Array = [
 	["Map", "map", "Show nearby room ASCII map"],
 	["World map", "map global", "Show global Arda ASCII map"],
+	["Darkness", "map global darkness", "Show the world map with the Darkness (map global darkness)"],
 	["Weather", "weather local", "Show local weather report"],
 	["World weather", "weather global", "Show global weather map"],
 	["War", "view war", "Show current War of the Ring page"],
@@ -76,7 +77,8 @@ func _init() -> void:
 	next_unread_button.tooltip_text = "Read next unread post on current board"
 	next_unread_button.pressed.connect(func() -> void:
 		if active_section in TextReaderState.GLOBAL_BOARDS:
-			command_requested.emit("%s next" % active_section))
+			var number: int = state.next_unread(active_section) if state != null else -1
+			command_requested.emit("%s %s" % [active_section, str(number) if number > 0 else "next"]))
 
 	HudStyle.window_button(catchup_button, "Catch up")
 	catchup_button.tooltip_text = "Mark unread posts on current board caught up"
@@ -528,7 +530,8 @@ func _update_index_status(posts: Array[Dictionary], docs: Array[Dictionary], lis
 				index_status.text = "0 posts · %s" % mode_label
 		else:
 			var suffix: String = " · loading…" if paging else ""
-			index_status.text = "%d posts · %s%s" % [posts.size(), mode_label, suffix]
+			var amount: String = "%d of %d" % [unread_count, posts.size()] if str(list_meta.get("mode", "unread")) == "unread" and not paging else "%d posts" % posts.size()
+			index_status.text = "%s · %s%s" % [amount, mode_label, suffix]
 		index_status.visible = true
 	elif active_section == "help":
 		var subj_count: int = state.help_subjects.size()
