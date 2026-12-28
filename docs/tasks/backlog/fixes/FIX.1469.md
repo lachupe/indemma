@@ -59,3 +59,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-24
 
 Cause: the mannish wall, wall-half and wall-buttress models held plinth and coping as about 130 loose stones with open joints (comb teeth at top, mid-height, foot). Change: tools/meshy/solid_bands.py rebuilds them as unbroken bands; wallkits pack published (store c4796f4a); branch fix/1469-torn-wall-edges-1224 @ 0234602299. Not handed over: unrun are covering tests, gate, Godot import, in-game look and screenshots. Still to do when Godot is open: regenerate data/render/model_stand_ins.json (tools/model_stand_ins.gd; its test fails until then), rebuild the Low texture variants of the three models (tools/meshy/texture_variants.py; Low still shows the comb), world manifest hashes follow at the next bake.
+
+## Decisions and evidence
+
+28 Dec, Bugfixing: seen in 0.5.1 inside the Mayor's Office 2217 and 110143 too (2208-sheet.png). The repair of 24 Dec (0234602299) was never handed over and its worktree is gone; House kit asked whether it touches these models, else Bugfixing takes it over.
