@@ -1979,7 +1979,7 @@
   },
   {
    "id": "kit.doorway_foot",
-   "sees": "how high the doorway of a kit wall stands: where the walk crosses the side's line, the higher of the two rooms' floors with their relief at the middle of the side (fact floor.joined_side, read from step 6w's ground record); the wall is laid whole under it and over it up to the wall beside it, a doorway on the open land too. A side with only one of the way's rooms in the frame's storey keeps the foot of the wall beside it where that is higher; two rooms whose reliefs do not meet at the line (more than side_stand.FLOOR_AGREE apart) give no height and the doorway keeps the foot of the wall; a way with no doorway piece stays open",
+   "sees": "how high the doorway of a kit wall stands: where the walk crosses the side's line, the higher of the two rooms' floors with their relief at the middle of the side (fact floor.joined_side, read from step 6w's ground record); a room on a town's stated hillside has the slope's floor at the line, not its record's height, which is that of its middle (frame_hill.floor_at()); the wall is laid whole under it and over it up to the wall beside it, a doorway on the open land too. A side with only one of the way's rooms in the frame's storey keeps the foot of the wall beside it where that is higher; two rooms whose reliefs do not meet at the line (more than side_stand.FLOOR_AGREE apart) give no height and the doorway keeps the foot of the wall; a way with no doorway piece stays open",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/walk_line.py:crossing",
    "record": "data/world/side_pieces.bin",
@@ -11002,7 +11002,11 @@
     "src/shared/map/height/ground_height.gd:on_slope",
     "src/shared/map/storey_read.gd:standing_hill",
     "src/shared/map/map_layout.gd:beside",
-    "tools/hand_exits_meet.py:drawn_meet"
+    "tools/hand_exits_meet.py:drawn_meet",
+    "bake/side_pieces/walk_line.py:floor_at",
+    "src/runtime/rooms/room_faces.gd:face_facts",
+    "src/runtime/rooms/soil_skirt.gd:room_facts",
+    "src/shared/rooms/room_floor.gd:own_ground"
    ],
    "mirrors": [],
    "forbid": [],

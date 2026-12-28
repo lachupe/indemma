@@ -47,6 +47,7 @@ func run() -> void:
 	check_moor_paths(made_up_map())
 	check_shown_storey(map)
 	check_walked_floor(map)
+	check_drawn_floor(map)
 	check_rooms_beside(map)
 	check_doorways(map)
 	check_descent()
@@ -385,6 +386,17 @@ func check_walked_floor(map: MapCatalogue) -> void:
 	room.ground_facts.on_slope = map.layout.ground.on_slope(LOW)
 	check(ShapedRooms.beside_floor(room, Vector3(0.0, 5.25, -7.0)) > Grid.LEVEL_HEIGHT, "a room of no slope is measured from its own level")
 	room.free()
+
+func check_drawn_floor(map: MapCatalogue) -> void:
+	map.layout.grounds[HIGH] = {"f": FLOOR, "rl": flat_relief(), "ed": slope_edge(6.0)}
+	map.layout.grounds[LOW] = {"f": FLOOR, "rl": flat_relief()}
+	map.layout.rects.realised[HIGH] = &"elsewhere"
+	map.layout.rects.realised[LOW] = &"elsewhere"
+	check(RoomFloor.own_ground(map.layout, HIGH), "a room of the slope draws its sloping floor where a town takes it in from another place too")
+	check(not RoomFloor.own_ground(map.layout, LOW), "a room taken in off the slope keeps the town's level")
+	map.layout.rects.realised.erase(HIGH)
+	map.layout.rects.realised.erase(LOW)
+	map.layout.grounds.erase(LOW)
 
 func check_rooms_beside(map: MapCatalogue) -> void:
 	map.layout.grounds.erase(LOW)
