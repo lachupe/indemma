@@ -1,7 +1,7 @@
 ---
 id: "FEAT.828"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "feature"
@@ -11,12 +11,11 @@ verification: {"scenario": "Pinned Communications stays through Escape and a res
 topic_plan: "self"
 fast_check: "comms_window_move_smoke"
 deep_check: "landing gate"
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "92ee9db9-4e55-42f1-beaa-d2be05120150", "Communications window", "Communications window can be moved"]
 landed: "9cd71a745277 2026-12-27"
 landed_work: "5f599df9d1ac"
-review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "a293b43d11e6", "verdict": "land", "check": ["comms_pin_smoke", "comms_look_smoke", "comms_window_move_smoke"], "source": "side-session-notes/review-feat-828-a293b43d11.md", "topic": {}, "recorded_by": "92ee9db9-4e55-42f1-beaa-d2be05120150", "landed": "9cd71a745277 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (2 commit(s) with changes after the judged a293b43d11e6) \u00b7 planned: scenario \u00b7 Pinned Communications stays through Escape and a restart, half transparent at its place"
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "92ee9db9-4e55-42f1-beaa-d2be05120150", "Communications window", "Communications window can be moved"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "1b3a1ecfb6bd", "verdict": "land", "check": ["comms_pin_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-112.md", "landed": "9cd71a745277 2026-12-27", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FEAT.828 — Communications can stay on screen, half transparent, where the player puts it
@@ -92,3 +91,14 @@ Blockers / unverified: none
 - check: comms_pin_smoke, comms_look_smoke, comms_window_move_smoke
 - source: side-session-notes/review-feat-828-a293b43d11.md
 - recorded_by: 92ee9db9-4e55-42f1-beaa-d2be05120150
+
+## Independent review 2026-12-28 · 1b3a1ecfb6bd · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 1b3a1ecfb6bd
+- verdict: land
+- check: comms_pin_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-112.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
