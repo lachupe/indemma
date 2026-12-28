@@ -20973,13 +20973,13 @@
   },
   {
    "id": "way.leads_outdoors",
-   "sees": "whether a way out of a room under rock leads outdoors: a room behind it is drawn open, is not an undrawn deathtrap (room.undrawn) and is not under water, and stands in another frame or beside this one, and the way is not down and not an unfound hidden one; a room whose one sky would also show behind another way into something not beside it keeps its own sky; so does a room over a drop the view shows; at such a way the sky above the horizon is the sky outside unmixed and below it follows the light outside, and a door on it shows that only while MUME says it is open",
+   "sees": "whether a way out of a room under rock leads outdoors: a room behind it is drawn open, is not an undrawn deathtrap (room.undrawn) and is not under water, and stands in another frame, or in this one with no room under rock or roof drawn across the opening (up: over this one), and the way is not down and not an unfound hidden one; a room whose one sky would also show behind another way keeps its own sky, unless a room stands beside that way or MapRoomView.closed_behind() says rock, dark or a higher room closes it (the dark stands behind every other opening with nobody drawn across, kit wall or cave shell); so does a room from which the open shaft of a drop is in sight (drop_in_sight()); at such a way the sky above the horizon is the sky outside unmixed and below it follows the light outside, a door on it shows that only while MUME says it is open, and a door in the rock (WayInlayLook) stands no dark behind its leaves",
    "stage": "game runtime",
    "owner": "src/runtime/render/outdoor_ways.gd:leads_outdoors",
    "record": "",
    "readers": [
     "src/runtime/render/map_lighting.gd:ways_outdoors",
-    "src/runtime/rooms/map_room_view.gd:dark_behind"
+    "src/runtime/rooms/map_room_view.gd:looks_out"
    ],
    "mirrors": [],
    "forbid": [],
