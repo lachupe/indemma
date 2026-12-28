@@ -64,3 +64,7 @@ Resume plan landed on indemma-knowledge main @ 0d413a5 studies/grey-havens-2026-
 ## Note 2026-12-28
 
 Merged 53af619a02 and house-kit-bake-1228e in c4252dcf98. Both stair smoke suites retained and reviewed twice. Gate passed 713 s with test_havens_small_landmarks needing bake. Sent a48cae2afb18 at 23:11:54, before 23:15 cutoff. Check this revision instead of old f644639eb4.
+
+## Note 2026-12-28
+
+Final handoff 9b82fa0c6d5f at 23:42 replaces a48cae2afb18. Tip 29522c7dcd includes 114d9c226d and acb377a72b, clean merge with 748e698f84. Gate passed 525 s, test_havens_small_landmarks awaits bake.
