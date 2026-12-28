@@ -5,17 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "The named sides read right in a picture and the same case is counted over the map"}
 topic_plan: "self"
 fast_check: "a unit test on the rule"
 deep_check: "views after the bake"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "1d677f42229a 2026-12-28"
-landed_work: "d67747a9cbe6"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "8c66f2b6859f", "verdict": "land", "check": ["unfound_bare_ground_smoke"], "remaining": "after the bake: each hidden gap whose run does not fit explained, removed gates counted, pictures unfound and found of 105467 n, 18799 e, 13964 w, 9191 s, 13228 n", "source": "storage/topics/bugfixing-1224b/review-independent-76.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "1d677f42229a 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: after the bake: each hidden gap whose run does not fit explained, removed gates counted, pictures unfound and found of 105467 n, 18799 e, 13964 w, 9191 s, 13228 n; a review of what landed (8 commit(s) with changes after the judged 8c66f2b6859f) \u00b7 planned: scenario \u00b7 The named sides read right in a picture and the same case is counted over the map"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/bugfixing-joint-1228a"
+worktree: "mume3d-bf-1787"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/bugfixing-joint-1228a", "started": "2026-12-28T08:21:49Z"}
 ---
 
 # FIX.1983 — Hidden ways into rooms of no building are covered by planks or gates that may give them away
