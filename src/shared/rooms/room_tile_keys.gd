@@ -4,9 +4,16 @@ extends RefCounted
 const GROUND: int = 1
 const PROPS: int = 8
 const PROPS_SLOT: int = 3
+const DEMAND_SLOT: int = PROPS_SLOT + 1
 const TREES: Dictionary[String, int] = {"full": 2, "light": 4}
 const OVERLAY_BYTES: int = 8
 const DIAL: String = "dial"
+
+static func prop_demand(items: Array[Dictionary]) -> PackedStringArray:
+	var demand := PackedStringArray()
+	for item: Dictionary in items:
+		demand.append(str(item.get("prop", "")).get_slice("@", 0))
+	return demand
 
 static func overlay_digest(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> PackedByteArray:
 	var context := HashingContext.new()

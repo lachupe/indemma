@@ -54,6 +54,7 @@ from bake.shared.gzip_io import gzip_writer  # noqa: E402
 from bake.props import released as props_released  # noqa: E402
 from bake.inputs.side_readings import load_sides
 from bake.side_pieces import tree_heights  # noqa: E402
+from bake.side_plan import side_facts  # noqa: E402
 ROOT = store_paths.ROOT
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
@@ -134,10 +135,6 @@ BUILT = re.compile(r"\b(town|city|castle|fort\w*|keep|garden|house|building|pali
                    r"temple|church|hall|chamber|room|mansion|courtyard|tavern|inn|shop|street)\b", re.I)
 NATURAL = re.compile(r"\b(rock|rocky|stone|cliffs?|mountains?|mountainside|granite|sheer|crags?|natural|cave|cliffside|valley|"
                      r"gorge|ravine|hill|hillside|slope)\b", re.I)
-SAYS_DOWN = re.compile(r"\b(drops?|dropping|falls? away|below|beneath|plunges?|depths?|overlooks?|abyss|down(?:wards?|hill)?|deep|"
-                       r"descends?|bottom|edge|brink|chasm)\b", re.I)
-SAYS_UP = re.compile(r"\b(rises?|rising|towers?|towering|looms?|above|up(?:wards?|hill)?|overhead|upper|tall|high|soars?|soaring|"
-                     r"impassable|impenetrable|blocks?|bars?)\b", re.I)
 SIDE_WORD = re.compile(r"\b(north|south|east|west)(?:[- ]?(east|west))?(?:ern|erly|wards?)?\b", re.I)
 NUMBER = re.compile(r"\b((?:a|one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|forty|fifty|sixty|"
                     r"seventy|eighty|ninety|hundred|a hundred|a few|several|some|\d+)(?:[- ](?:one|two|three|four|five|hundred))?)"
@@ -166,6 +163,13 @@ H_MAX = 40.0
 AT_BOTTOM = re.compile(r"(?<!down )\b(?:at|along|on|near) the (?:very )?(?:bottom|floor|foot|base) of (?:the|a|an|this|some) (?:\w+ )?"
                        r"(?:cliffs?|valley|canyon|ravine|gorge|gully|crevice|chasm|gulch|cleft|rock ?face|wall|precipice|escarpment)\b|"
                        r"\bpile at the bottom of the cliff|\b(?:valley|canyon|ravine|gorge|gully|crevice) floor\b", re.I)
+
+
+ALL_BUT = re.compile(r"\b(?:all|every) (?:other )?(?:directions?|sides?) (?:save|but|except|apart from)\b", re.I)
+
+
+def speaks_of(sentence, side):
+    return bool(re.search(r"\b%s" % side, sentence, re.I) or ALL_BUT.search(sentence))
 
 
 def sentences(text):
@@ -267,18 +271,6 @@ def _nearest(sentence, start, end, lo, hi, reach):
     return best[1] if best and best[0] <= reach else None
 
 
-STRONG_DOWN = re.compile(r"\b(drops?(?: off| away)?|falls? away|plunges?|brink|abyss|precipitous|edge of|"
-                         r"(?:ends?|stops?|halts?|end) (?:abruptly )?at the top of|(?:you are|you stand|standing) (?:at|on) (?:the )?top of|"
-                         r"on (?:the )?top of (?:this|the|some|a) (?:\w+ )?cliffs?|(?:sharply |steeply |suddenly )?falling (?:terrain|ground|land|away))\b", re.I)
-
-
-def way_in(text):
-    if STRONG_DOWN.search(text or ""):                 # "a steep drop off from the high ground": the drop, not the height
-        return "down"
-    down, up = bool(SAYS_DOWN.search(text or "")), bool(SAYS_UP.search(text or ""))
-    return "down" if down and not up else "up" if up and not down else None
-
-
 def shapes(sentence, extra=()):
     out = []
     for w in list(extra) + [m.group(0).lower() for m in SHAPE.finditer(sentence)]:
@@ -335,7 +327,11 @@ class Catalogue:
         self.terrain_of = {}
         self.confirm_only = False
         self.sides_read = set()
+        self.sides = {}
         self.unconfirmed = collections.defaultdict(list)    # key -> description hits no other source backs
+
+    def way(self, key, side, sentence="", quote="", kind_way=None, rise_row=None):
+        return side_facts.way_at(self.sides.get(key), side, sentence, quote, kind_way, rise_row)
 
     def offer(self, key, kind, side, source, basis, confidence, quote, sentence="", way=None, size=None, size_why=None,
               shape=(), **extra):
@@ -360,7 +356,7 @@ class Catalogue:
             way = "down"
         if kind == "drop" and source in ("reading", "description") and re.search(
                 r"\b(slightly|gently|gentle|mild\w*|gradual\w*|a little) (?:\w+ )?(?:lower|down|descend\w*|slop\w*)|\bslightly lower\b",
-                (quote or "") + " " + (sentence or ""), re.I) and not STRONG_DOWN.search(quote or ""):
+                (quote or "") + " " + (sentence or ""), re.I) and not side_facts.STRONG_DOWN.search(quote or ""):
             self.counts["drop that is a gentle descent (left out)"] += 1
             return
         if kind in ("drop", "cliff") and source == "reading" and self.terrain_of.get(key) in ("INDOORS", "CITY"):
@@ -431,6 +427,8 @@ def build(map_path, readings_dir=None, hand_path=None, features_hand=None, props
         return mm[i]["terrain"] in UNDER or (isinstance(v.get("sky"), list) and v["sky"][0] == "under_rock") or \
             (isinstance(v.get("stance"), list) and v["stance"][0] in ("underground", "cellar"))
 
+    sides_read = load_sides(mm, os.path.join(readings_dir, "sides"), map_path)
+    cat.sides = {keys[i]: v for i, v in sides_read.items()}
     at = {(r["x"], r["y"], r["z"]): i for i, r in mm.items()}
     step = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
 
@@ -446,7 +444,7 @@ def build(map_path, readings_dir=None, hand_path=None, features_hand=None, props
             ev = str(sk.get("evidence", ""))
             quote = (re.findall(r'"([^"]+)"', ev) or [ev])[-1]
             sentence = sentence_of(desc, quote)
-            cat.offer(key, "cliff", side, "hand", "curated", 1.0, quote, sentence, way=way_in(sentence) or "up", side_fact=True)
+            cat.offer(key, "cliff", side, "hand", "curated", 1.0, quote, sentence, way=cat.way(key, side, sentence, quote) or "up", side_fact=True)
     fh = json.load(open(features_hand)) if os.path.exists(features_hand) else {}
     suppress = collections.defaultdict(set)
     for key, entry in (fh.get("rooms") or {}).items():
@@ -483,9 +481,10 @@ def build(map_path, readings_dir=None, hand_path=None, features_hand=None, props
                     dz = mm[targets[0]]["z"] - r["z"]
                     way = "up" if dz > 0 else "down" if dz < 0 else None
                 if way is None:
-                    way = way_in(rquote) or way_in(sentence_of(r["desc"], rquote) if rquote else "")
-                if way is None and side in step:           # the sentence naming that side ("the land rises sharply to the south")
-                    way = next((w for w in (way_in(t) for t in sentences(r["desc"]) if re.search(r"\b%s" % side, t, re.I)) if w), None)
+                    way = cat.way(key, side, sentence_of(r["desc"], rquote) if rquote else "", rquote)
+                if way is None and side in step:
+                    way = next((w for w in (side_facts.way_of(t, "", None, None, side) for t in sentences(r["desc"])
+                                            if speaks_of(t, side)) if w), None)
                 cat.offer(key, "cliff", side if side in step else "here", "exit", "flag", 0.85, rquote or "exit flag CLIMB " + side,
                           sentence_of(r["desc"], rquote) if rquote else "", way=way, climb=side, size={"h": 4.0},
                           size_why="a climbed face: about a storey")
@@ -544,11 +543,10 @@ def build(map_path, readings_dir=None, hand_path=None, features_hand=None, props
                     c["zone pass"] += 1
 
     # 2b. the sides reading (sd-2): one careful reader per room, a side's kind, its sense (up/down) and how near
-    sides_read = load_sides(mm, os.path.join(readings_dir, "sides"), map_path)
     for i, sr in sides_read.items():
         key = keys[i]
         for row in sr.get("sides") or []:
-            kind = SIDES_KIND.get(row.get("kind"))
+            kind = "cliff" if row.get("kind") == "steep_slope" and row.get("way") == "blocked" else SIDES_KIND.get(row.get("kind"))
             if kind is None or row.get("where") != "here":
                 c["sides row not a feature here (%s, %s)" % (row.get("kind"), row.get("where"))] += 1
                 continue
@@ -597,6 +595,7 @@ def build(map_path, readings_dir=None, hand_path=None, features_hand=None, props
         v = rd.get("verdicts") or {}
         aloft = (isinstance(v.get("up_a_tree"), list) and v["up_a_tree"][0] is True) or terrain in ("INDOORS", "CITY") or \
             (isinstance(v.get("stance"), list) and v["stance"][0] in ("aloft_built", "aloft_tree", "aloft", "up_a_tree", "upper_storey"))
+        rises = {row[0]: row[1] for row in rd.get("rises") or [] if isinstance(row, list) and len(row) >= 3}
         cliff_h = next((row for row in rows if row[0] == "relief" and row[1] == "cliff_height"), None)
         cliff_m = next((row[2] for row in rows if row[0] == "relief" and row[1] == "cliff_material" and isinstance(row[2], str)), None)
         for row in rows:
@@ -624,7 +623,7 @@ def build(map_path, readings_dir=None, hand_path=None, features_hand=None, props
                     c["reading blocked wall, built (left out)"] += 1
                     continue
                 side = sub if sub in COMPASS or sub in ("up", "down") else "here"
-                way = ("down" if STRONG_DOWN.search(sentence) else None) or way_in(quote) or way_in(sentence) or \
+                way = cat.way(key, side, sentence, quote, side_facts.KINDS.get(str(val), (None,))[0], rises.get(side)) or \
                     ("down" if kind in ("cleft", "drop") else "up" if kind == "cliff" else None)
                 extra = {"side_fact": True} if str(val) in side_fact_kinds and basis == "stated" and sub in OPPOSITE else {}
                 shape = [str(val)] + ([cliff_m] if kind == "cliff" and cliff_m else [])
@@ -636,8 +635,7 @@ def build(map_path, readings_dir=None, hand_path=None, features_hand=None, props
                 if kind == "cliff" and cliff_h:
                     sz, why = size_of(kind, sentence_of(desc, quote_of(cliff_h)) + " " + str(cliff_h[2]))
                 for side in sides:
-                    way = ("down" if STRONG_DOWN.search(sentence) else None) or way_in(quote) or way_in(sentence) or \
-                        ("down" if kind in ("drop", "cleft") else None)
+                    way = cat.way(key, side, sentence, quote) or ("down" if kind in ("drop", "cleft") else None)
                     cat.offer(key, kind, side, "reading", basis, conf - 0.05, quote, sentence, way=way, size=sz,
                               size_why=why if sz else None,
                               shape=shapes(sentence, [cliff_m] if kind == "cliff" and cliff_m else []))
@@ -810,9 +808,9 @@ def build(map_path, readings_dir=None, hand_path=None, features_hand=None, props
                         continue
                     side = side_in(s, m.start(), m.end()) or "here"
                     guessed = side_in.guessed
-                    way = kway or (way_in(s) if kind in ("cliff", "ledge") else None)
+                    way = kway or (cat.way(key, side, s) if kind in ("cliff", "ledge") else None)
                     if kind == "cliff" and re.search(r"\b(bottom|floor|foot|base) of\b", s, re.I):
-                        way = "up"
+                        way = side_facts.sense_of(cat.sides.get(key), side) or "up"
                     stated = side != "here" or kind not in ("cliff", "drop", "cleft")
                     lo = max(0, min(m.start() - 50, len(s) - 140))
                     conf = (0.6 if stated else 0.45) - (0.15 if guessed else 0.0)
@@ -845,7 +843,8 @@ def build(map_path, readings_dir=None, hand_path=None, features_hand=None, props
                 for a, b in (("north", "south"), ("east", "west")):
                     if a in cliffs and b in cliffs:
                         e["rims"] = [a, b]
-            if kind == "cliff" and at_bottom and e["source"] != "exit" and e.get("way") != "up":
+            if kind == "cliff" and at_bottom and e["source"] != "exit" and e.get("way") != "up" and \
+                    side_facts.sense_of(cat.sides.get(key), side) is None:
                 e["way"] = "up"
                 e["way_why"] = "the room is at the bottom: " + at_bottom.group(0)
                 c["cliff way up: the room at the bottom"] += 1

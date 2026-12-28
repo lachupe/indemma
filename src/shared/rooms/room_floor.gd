@@ -451,6 +451,7 @@ static func land_cells(catalogue: MapCatalogue, id: String) -> int:
 	var layout: MapLayout = catalogue.layout
 	if not ElevationRead.by_cell(layout, id):
 		return 0
+	var in_rock: bool = layout.frame_of(id) != MapLayout.WORLD and BakedRooms.look_sky(catalogue, id) == BakedRooms.UNDERGROUND
 	var bits: int = 0
 	for south: int in range(-1, 2):
 		for east: int in range(-1, 2):
@@ -459,7 +460,7 @@ static func land_cells(catalogue: MapCatalogue, id: String) -> int:
 			var other: String = layout.ground.cell_room(id, east, south)
 			var natural: bool = not other.is_empty() and BakedRooms.water_terrain(catalogue, other, "FIELD") in NATURAL_LAND \
 				and not layout.built_or_dug(other)
-			if other.is_empty():
+			if other.is_empty() and not in_rock:
 				natural = layout.frame_of(id) != MapLayout.WORLD or LandClasses.is_land(LandRead.land_kind(layout, layout.around_cell(id, east, -south)))
 			if natural:
 				bits |= 1 << ((south + 1) * 3 + east + 1)

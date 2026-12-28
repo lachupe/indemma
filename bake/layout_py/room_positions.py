@@ -313,7 +313,7 @@ def stored_detached_holds(layout, stored):
         seen[room] = True
         cells[move[1]] = True
         if ml.frame_of(layout, room) != ml.WORLD or ml.frame_of(layout, anchor) != ml.WORLD or room in layout.places.moved \
-                or ml.kept(layout, room) or ml.deathtrap(layout, room) or ml.cell_of(layout, room) != why["from"]:
+                or ml.kept(layout, room) or ml.undrawn(layout, room) or ml.cell_of(layout, room) != why["from"]:
             return False
     return True
 
@@ -346,7 +346,7 @@ def place_detached(layout):
                 continue
         elif step == ml.OFFSETS[side]:
             continue
-        if target in layout.places.moved or ml.kept(layout, target) or ml.deathtrap(layout, target) or ml.deathtrap(layout, anchor):
+        if target in layout.places.moved or ml.kept(layout, target) or ml.undrawn(layout, target) or ml.undrawn(layout, anchor):
             continue
         wanted = belongs_at(layout, anchor, direction, target)
         if not wanted:
@@ -442,7 +442,7 @@ def treetop_words(layout, room, pattern):
 
 
 def only_way_anchor(layout, room):
-    if ml.frame_of(layout, room) != ml.WORLD or room in layout.places.moved or ml.kept(layout, room) or ml.deathtrap(layout, room):
+    if ml.frame_of(layout, room) != ml.WORLD or room in layout.places.moved or ml.kept(layout, room) or ml.undrawn(layout, room):
         return ""
     exits = layout.rooms[room]["exits"]
     anchor = ""
@@ -459,7 +459,7 @@ def only_way_anchor(layout, room):
             if anchor != "" and anchor != target:
                 return ""
             anchor = target
-    if anchor == "" or ways != 1 or ml.frame_of(layout, anchor) != ml.WORLD or ml.deathtrap(layout, anchor):
+    if anchor == "" or ways != 1 or ml.frame_of(layout, anchor) != ml.WORLD or ml.undrawn(layout, anchor):
         return ""
     ml.build_incoming(layout)
     for other in layout.frames.incoming.get(room, ()):
@@ -565,7 +565,7 @@ def detached_group(layout, start, anchor, most=-1):
             if other in seen or ml.frame_of(layout, other) != ml.WORLD:
                 continue
             seen[other] = True
-            if ml.deathtrap(layout, other):
+            if ml.undrawn(layout, other):
                 continue
             group.append(other)
             if len(group) > most:

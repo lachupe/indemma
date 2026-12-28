@@ -77,7 +77,7 @@ def kind_of(e, by):
 
 
 def far_of(e, f):
-    if not bool(e.get("exit_" + f, False)):
+    if not (bool(e.get("exit_" + f, False)) or e.get("flight_" + f)):
         return ""
     return str(e.get("b" if f == "a" else "a", "")) or str(e.get("far", ""))
 
@@ -161,10 +161,12 @@ def face_of(step, e, f, rid, door, size, scale):
         east, south = (east, -along) if direction in ("east", "west") else (along, south)
     frame = step.layout.frame_of(rid) if step.layout.of(rid) else WORLD
     secret = secret_on(e, f)
-    made = {"room": rid, "frame": "world" if frame == WORLD else str(frame), "dir": direction, "exit": bool(e.get("exit_" + f, False)),
+    made = {"room": rid, "frame": "world" if frame == WORLD else str(frame), "dir": direction, "exit": bool(e.get("exit_" + f, False) or e.get("flight_" + f)),
             "far": far_of(e, f), "secret": secret,
             "window": {"at": [snapped(east), snapped(-south)], "width": kit_face.written(float(size[0]) * scale), "height": float(size[1])},
             "covered": covered_on(e, f)}
+    if e.get("flight_" + f):
+        made["stands"] = str(e["flight_" + f])
     if door and doors.leafless(step, e, f):
         made["leafless"] = True
     if behind_falls(step, rid, direction):
@@ -209,7 +211,7 @@ def gate_of(e):
 
 
 def finish_of(step, e, leaf):
-    said = [str(doors.door_read(step, str(e.get(f, "")), str(e.get("dir_" + f, ""))).get("material", "")) for f in FACES]
+    said = [str(doors.door_read(step, str(e.get(f, "")), str(e.get("flight_" + f) or e.get("dir_" + f, ""))).get("material", "")) for f in FACES]
     return next((leaf["finishes"][metal] for metal in said if metal in leaf.get("finishes", {})), None)
 
 
@@ -486,7 +488,7 @@ def window_by(e, door, kind, opening, shared, placed):
 
 
 def row(step, e):
-    if not (bool(e.get("exit_a", False)) or bool(e.get("exit_b", False))):
+    if not any(e.get(field) for field in ("exit_a", "exit_b", "flight_a", "flight_b")):
         return {}
     if str(e.get("dir_a", "")) not in SIDES:
         return {}

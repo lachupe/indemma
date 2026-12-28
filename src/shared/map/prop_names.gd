@@ -1,6 +1,7 @@
 class_name PropNames
 extends RefCounted
 
+const BRIDGE_KINDS: Array[String] = ["bridge", "bridge_cross"]
 const DOORWAY_KINDS: Array[String] = ["archway", "portcullis"]
 
 const WAY_ONLY_KINDS: Array[String] = ["portcullis"]

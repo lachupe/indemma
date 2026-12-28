@@ -6,8 +6,10 @@ laid pieces are only checked (owners(): T10), never taken away. Rules over synth
 """
 import types
 import unittest
+from unittest import mock
 
 from bake.shared.grid import CELL_UNITS as CELL
+from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_pieces as sp
 from bake.side_pieces import side_stretches as st
 
@@ -395,8 +397,8 @@ class ThinRooms(unittest.TestCase):
 
 class Module:
     """A structural module (role kit_wall) as side_kits lays it: place, yaw, half length along, foot and height."""
-    def __init__(self, x, y, yaw=0.0, ar=2.0, z=0.0, h=4.15, role="kit_wall"):
-        self.x, self.y, self.yaw, self.ar, self.z, self.h, self.role = x, y, yaw, ar, z, h, role
+    def __init__(self, x, y, yaw=0.0, ar=2.0, z=0.0, h=4.15, role="kit_wall", mesh=""):
+        self.x, self.y, self.yaw, self.ar, self.z, self.h, self.role, self.mesh = x, y, yaw, ar, z, h, role, mesh
 
 
 class OneModuleASlot(unittest.TestCase):
@@ -434,6 +436,18 @@ class OneModuleASlot(unittest.TestCase):
         pieces = {self.E["key"]: [Module(0.0, 0.0)], self.F["key"]: [Module(0.2, 0.1)]}
         self.assertEqual(set(self.doubles(pieces)), {self.E["key"], self.F["key"]})
         self.assertEqual(self.doubles(pieces, together=lambda a, b: False), {})
+
+    def test_the_slot_is_the_stone_and_not_the_models_box(self):
+        import math
+        def laid(u, stone, yaw=0.0, mirror=False):
+            ar, shift = stone / 1.2, stone / (-6.0 if mirror else 6.0)
+            return Module(u + shift * math.cos(yaw), shift * math.sin(yaw), yaw, ar=ar, mesh="kit:kit/wall" + (":m" if mirror else ""))
+        with mock.patch.object(sk, "stone_short", return_value=(0.5, 1.5)), mock.patch.object(sk, "bounds", return_value=(5.0, 4.15, 0.0, 0.0)):
+            for yaw, mirror in ((0.0, False), (math.pi, False), (0.0, True), (math.pi, True)):
+                beside = [laid(0.0, 4.0, yaw, mirror), laid(3.0, 2.0, yaw, mirror)]
+                self.assertEqual(self.doubles({self.E["key"]: beside}), {}, (yaw, mirror))
+                within = [laid(0.0, 4.0, yaw, mirror), laid(1.0, 2.0, yaw, mirror)]
+                self.assertIn(self.E["key"], self.doubles({self.E["key"]: within}), (yaw, mirror))
 
 
 if __name__ == "__main__":
