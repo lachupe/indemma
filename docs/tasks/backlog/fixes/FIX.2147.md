@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "774 unfound has a whole floor, found an open well"}
+topic_plan: "self"
+fast_check: "a smoke unfound and found, red first"
+deep_check: "landing gate"
 ---
 
 # FIX.2147 — A hidden way down leaves an open hole in the room's floor before it is found (774 down)
