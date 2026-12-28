@@ -9,7 +9,7 @@ import numpy as np
 
 from bake.sockets import socket_bed, socket_fit
 from tools.house_lab import fornost_small as f
-from tools.house_lab import small_ground
+from tools.house_lab import small_ground, small_ways
 
 ROOT = Path(__file__).resolve().parents[1]
 WORLD = ROOT / "data/world"
@@ -126,7 +126,7 @@ class FornostSmallTests(unittest.TestCase):
             _, verts, _, indices = geometry(ROOT / path.removeprefix("res://"))
             corners = verts[indices] * np.array([-1.0, 1.0, -1.0])
             corners = corners[np.all(corners[:, :, 2] > f.SOUTH + 0.01, axis=1)]
-            spots = f.small_ways.curved(f.APPROACH, 0.2)
+            spots = small_ways.curved(f.APPROACH, 0.2)
             for i, share in ((i, share) for i in range(len(spots)) for share in (-0.8, -0.45, 0.0, 0.45, 0.8)):
                 x, z = spots[i][:2] + f.small_approach.side_of(spots, i) * spots[i][2] * share
                 if z < f.BED + 0.1 or z > f.APPROACH[0][1] - 0.4:

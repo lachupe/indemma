@@ -18,7 +18,7 @@ if not __package__:
 
 from bake.inputs import ring_course
 from bake.shared.grid import CELL_UNITS
-from tools.house_lab import small_approach, small_ground, small_streets, small_ways
+from tools.house_lab import small_approach, small_ground, small_streets
 from tools.house_lab.havens_small import MeshBuilder, srgb_hex
 from tools.house_lab.small_form import small_form
 
