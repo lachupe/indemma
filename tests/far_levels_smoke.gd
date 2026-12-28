@@ -10,6 +10,7 @@ var props: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.PROPS_
 
 func run() -> void:
 	check_levels_rule()
+	check_shadow_levels()
 	check_seam_rule()
 	check_long_parts()
 	check_bias()
@@ -297,6 +298,38 @@ func check_levels_rule() -> void:
 	check(FarLevels.with_levels(made) == made, "a mesh with levels is kept as it is")
 	var small := BoxMesh.new()
 	check(FarLevels.with_levels(small) == small, "a light mesh (a box) is kept as it is")
+
+func check_shadow_levels() -> void:
+	var points := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var index := PackedInt32Array()
+	add_sheet(points, uvs, index, Vector3.ZERO, Vector2(4.0, 4.0), Vector2i(20, 20), 0.0)
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = index
+	var source := ArrayMesh.new()
+	source.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var bare: Array = []
+	bare.resize(Mesh.ARRAY_MAX)
+	bare[Mesh.ARRAY_VERTEX] = points
+	bare[Mesh.ARRAY_INDEX] = index
+	var shadow := ArrayMesh.new()
+	shadow.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, bare)
+	source.shadow_mesh = shadow
+	var made := FarLevels.with_levels(source) as ArrayMesh
+	for pair: Array in [["made", made], ["copied", GpuReadback.copy(made) as ArrayMesh]]:
+		var mesh: ArrayMesh = pair[1]
+		check(FarLevels.has_own(mesh, 0), "the %s mesh with a shadow mesh has far levels" % pair[0])
+		if mesh.shadow_mesh == null:
+			continue
+		var drawn: int = lods_of(mesh, 0)
+		var cast: int = lods_of(mesh.shadow_mesh, 0)
+		check(cast >= drawn, "the %s mesh's shadow surface has every level the drawn one has, or the shadow pass reads past its levels (%d of %d)" % [pair[0], cast, drawn])
+
+func lods_of(mesh: Mesh, surface: int) -> int:
+	return (RenderingServer.mesh_get_surface(mesh.get_rid(), surface).get("lods", []) as Array).size()
 
 func check_seam_rule() -> void:
 	var points := PackedVector3Array()
