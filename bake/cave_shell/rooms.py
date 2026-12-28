@@ -187,6 +187,7 @@ class Room:
     named_growth: tuple = ()
     big: bool = False              # its words call it big (big_of()): a hall in a hold for big folk
     tight: bool = False
+    broad: bool = False
     small: bool = False
     folk: str = ""                 # who it was dug for, by the area's or its own name (folk_of(), folk_size()): "troll" or ""
     ground: tuple = ("", "")       # (walls, floor) its words dig through earth or mud (tone.ground_of_text(), FEAT.453 B)
@@ -825,7 +826,7 @@ def run_sources(edges_path, map_path, pilot_path, ways):
     table, names = sources(edges_path, map_path)
     with open(pilot_path) as handle:
         pilot = json.load(handle)
-    return {"table": table, "names": names, "pilot": pilot, "art": wall_art(), "forms": masonry.forms(table), "chambers": masonry.chambers(table), "tight": tight_ways.tight_rooms(map_path),
+    return {"table": table, "names": names, "pilot": pilot, "art": wall_art(), "forms": masonry.forms(table), "chambers": masonry.chambers(table), "tight": tight_ways.tight_rooms(map_path), "spans": tight_ways.spans(map_path),
             "shafts": open_shafts(), "ceilings": space.read_ceilings(), "envelopes": space.read_envelopes(),
             "floor_rows": floor_rows(names), "records": way_records(edges_path, ways), "index": side_index(edges_path, ways),
             "files": {name: call_cache.file_sha(os.path.join(ROOT, name)) for name in LOAD_FILES}}
@@ -847,7 +848,7 @@ def frame_inputs(frame: str, edges_path, map_path=None, pilot_path="data/cave_sh
            "names": Strict("names", names, keys), "art": Strict("wall art", run["art"], keys),
            "forms": Strict("forms", {k: run["forms"](k) for k in keys}, keys), "chambers": Strict("chambers", {k: run["chambers"](k) for k in keys}, keys),
            "trunks": table["frames"][frame].get("trunks") or {},
-           "tight": {k: run["tight"][k] for k in keys if k in run["tight"]},
+           "tight": {k: run["tight"][k] for k in keys if k in run["tight"]}, "spans": {k: run["spans"][k] for k in keys if k in run["spans"]},
            "shown": frame in run["shafts"], "ceilings": Strict("ceilings", run["ceilings"], servers),
            "envelopes": Strict("envelopes", run["envelopes"], servers),
            "floor_rows": [row for row in run["floor_rows"] if floor_room(row) in rows], "records": None, "index": None,
@@ -894,7 +895,9 @@ def load_from(inputs) -> Place:
         room.rock = tone.rock_of_text(names[k].get("name", "") if k in names else "", names[k].get("desc", "") if k in names else "")
         room.wear = tone.wear_of_text(names[k].get("name", "") if k in names else "", names[k].get("desc", "") if k in names else "")
         room.art_sides = art.get(k, ())
-        room.tight, room.small = k in inputs["tight"], inputs["tight"].get(k, False)
+        said = inputs["spans"].get(k)
+        room.tight, room.small = k in inputs["tight"], inputs["tight"].get(k, False) or (room.chamber and said == tight_ways.SMALL)
+        room.broad = said == tight_ways.BROAD and not (room.tight or room.chamber)
     trees = tone.trees_of_frame({k: (names[k].get("name", ""), names[k].get("desc", "")) for k, r in rooms.items() if r.shell and k in names})
     for k, tree in trees.items():
         rooms[k].tree = tree
