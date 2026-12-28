@@ -899,3 +899,7 @@ User authorisation 2026-12-28 for the seven Tripo town paintings only: “Yes, I
 ## House walls outside the towns handed over, 28 Dec
 
 feat/small-places-walls-1228 @ 210b1f979952021c0260ccc0a9d52684b2f68d3d, landing asked on the board (3f9841b50e90) for a later shared bake, not 28 Dec 13:00. 279 rooms with new walls and five earth cellars; gate passed on the rented machine; three reviews, must-fix points done. No layout laid and no picture taken yet: look at 116944, 116945, 5995, 9190, 115112, 117253, 12032 after the bake. Open after it: rooms wanting new wall parts (new-parts-3.json), castle rooms cut in rock (rock-rooms.json), Weathertop, the Fornost tower 113505-113520, old outsides and roofs. Lists in storage/topics/feat-633/small-rest-1227/.
+
+## New outsides for small places, 28 Dec
+
+feat/small-places-outsides-1228 @ e3dd3d952f560ab3993f18c96135cb4353cb6485, landing asked on the board for a later shared bake: eight lone places from the house kit and the full door height for house fronts in a fenced yard (29 ways, 27 places). Waiting for that bake: 11289, 11935, 9174, 113693, 110814 (rows ready in BUILD-OUTSIDES-REPORT.md part 3; 11289 is told as a red barn, the kit paints it brown). Still open: 117459/117467, a house front that stays low because both faces stand in a yard course; two doorways per outer home; missing pieces: windmill, watermill, burnt timber ruin, shed open on one side, hobbit surface house with a round door. Lists: storage/topics/feat-633/small-rest-1227/outsides-1.json, outsides-2.json, OUTSIDES-DECISIONS.md.
