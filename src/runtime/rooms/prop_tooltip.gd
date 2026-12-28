@@ -115,11 +115,12 @@ static func pick(camera: Camera3D, views: Dictionary, point: Vector2, extras: Ar
 				continue
 			if bool(holder.get_meta("scenery", false)):
 				continue
-			var rect: Rect2 = screen_rect(camera, holder.global_transform, holder.get_meta("extent"))
+			var extent: AABB = holder.get_meta("extent")
+			var rect: Rect2 = screen_rect(camera, holder.global_transform, extent)
 			if rect.size == Vector2.ZERO or not rect.grow(SLACK).has_point(point):
 				continue
 			var distance: float = rect.get_center().distance_to(point)
-			if distance < best_distance and not walled_off(catalogue, home, views, eye, holder.global_transform * (holder.get_meta("extent") as AABB).get_center()):
+			if distance < best_distance and not walled_off(catalogue, home, views, eye, holder.global_transform * extent.get_center()):
 				best = holder
 				best_room = id
 				best_distance = distance
