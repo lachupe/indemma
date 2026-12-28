@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "door_leaf_kits_smoke green"}
+topic_plan: "self"
+fast_check: "door_leaf_kits_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2127 — door_leaf_kits_smoke does not know a kit that hangs its base's leaf (tall_board_opening)
