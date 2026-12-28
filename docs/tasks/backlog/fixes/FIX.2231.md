@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Hardening"
 ---
 
 # FIX.2231 — A large square dark panel stands above the cave at some ways into another space (797, 3146, 18774, 113335)
