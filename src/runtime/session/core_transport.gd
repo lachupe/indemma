@@ -25,6 +25,7 @@ var _sync_job: SyncMap.Job = null
 var _sync_path: String = ""
 var _sync_map: MapCatalogue = null
 var _sync_asked: String = ""
+var _sync_number: int = 0
 var _sync_rewritten: bool = false
 
 func _init() -> void:
@@ -90,15 +91,17 @@ func _write_sync() -> void:
 	_sync_job = SyncMap.Job.new(_sync_map) if _sync_map != null else null
 	_sync_path = ""
 	_sync_asked = ""
+	_sync_number += 1
 	sync_state = "writing" if _sync_map != null else ""
 
-func _sync_answered(state: String, path: String) -> void:
-	if path != _sync_asked:
+func _sync_answered(state: String, number: int) -> void:
+	if number != _sync_number or _sync_asked.is_empty():
 		return
+	var path: String = _sync_asked
 	_sync_asked = ""
 	sync_state = state
 	if state == "loaded":
-		SyncMap.prune(path, int(Time.get_unix_time_from_system()))
+		SyncMap.loaded(path, int(Time.get_unix_time_from_system()))
 	elif not _sync_rewritten:
 		_sync_rewritten = true
 		DirAccess.remove_absolute(path)
@@ -174,7 +177,7 @@ func _poll_sync() -> void:
 		_sync_job = null
 	if _sync_path.is_empty() or _link_thread == null:
 		return
-	_link_thread.ask(LinkThread.Ask.SYNC, [_sync_path])
+	_link_thread.ask(LinkThread.Ask.SYNC, [_sync_path, _sync_number])
 	_sync_asked = _sync_path
 	_sync_path = ""
 
@@ -203,7 +206,7 @@ func _deliver(budget: bool) -> void:
 					_active = false
 					link.transport_closed(str(told[2]))
 			LinkThread.Told.SYNC:
-				_sync_answered(str(told[2]), str(told[3]))
+				_sync_answered(str(told[2]), int(told[3]))
 			LinkThread.Told.READ:
 				if _active and link != null:
 					link.wire_read.emit(int(told[2]), int(told[3]), int(told[4]), float(told[5]))

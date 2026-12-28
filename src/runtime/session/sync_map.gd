@@ -140,20 +140,26 @@ static func store(path: String, bytes: PackedByteArray) -> Error:
 
 
 static func ensure(map: MapCatalogue, path: String, maze: Callable = Callable()) -> String:
-	if not is_unstamped(path) and is_whole(path) and touch(path):
+	if not is_unstamped(path) and is_whole(path):
+		touch(path)
 		return ""
 	return write(map, path, maze)
 
 
-static func touch(path: String) -> bool:
+static func touch(path: String) -> void:
 	var file := FileAccess.open(path, FileAccess.READ_WRITE)
 	if file == null:
-		return false
+		return
 	var first: int = file.get_8()
 	file.seek(0)
-	var stored: bool = file.store_8(first)
+	file.store_8(first)
 	file.close()
-	return stored
+
+
+static func loaded(path: String, now: int) -> void:
+	if is_unstamped(path):
+		DirAccess.remove_absolute(path)
+	IoQueue.in_order(prune.bind(path, now))
 
 
 static func prune(current: String, now: int) -> void:

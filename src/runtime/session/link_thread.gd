@@ -33,6 +33,7 @@ var _mud_open: bool = false
 var _write_error: Error = OK
 var _reports_faults: bool = false
 var _sync_path: String = ""
+var _sync_number: int = 0
 var _keeps_wire: bool = false
 var _knows_places: bool = false
 var _passed: Dictionary[String, int] = {}
@@ -180,6 +181,7 @@ func _handle(entry: Array) -> void:
 			_keep_wire(bool(entry[1]))
 		Ask.SYNC:
 			_sync_path = str(entry[1])
+			_sync_number = int(entry[2])
 			_load_sync()
 		Ask.FEED:
 			if _core != null and _active:
@@ -240,7 +242,7 @@ func _load_sync() -> void:
 	if _sync_path.is_empty() or _core == null:
 		return
 	var why: String = str(_core.call(&"load_sync_map", ProjectSettings.globalize_path(_sync_path)))
-	_tell([Told.SYNC, -1, "loaded" if why.is_empty() else why, _sync_path])
+	_tell([Told.SYNC, -1, "loaded" if why.is_empty() else why, _sync_number])
 	_sync_path = ""
 
 func _discard() -> void:

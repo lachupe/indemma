@@ -15,6 +15,7 @@ func run() -> void:
 	body_rules()
 	var missing: String = CoreTransport.library_missing()
 	if not missing.is_empty():
+		print("position_sync_smoke: SKIPPED, no native core: the refused-file case and the core's walk did NOT run")
 		print("position_sync_smoke: %d checks, %s; skipped the core's walk: %s" % [checks_run, "FAILED" if failed else "passed", missing])
 		end_test(1 if failed else 0)
 		return
@@ -95,7 +96,18 @@ func kept_only_whole(map: MapCatalogue, path: String) -> void:
 	check(SyncMap.store(path, whole.slice(0, whole.size() - 1)) != OK and FileAccess.get_file_as_bytes(path) == SyncMap.bytes_of(map)
 		and not FileAccess.file_exists(AtomicFile.staging_path(path)), "a file that is not whole never replaces the old one and leaves nothing behind")
 	DirAccess.remove_absolute(path)
+	unchangeable_time(map, whole)
 	named_and_pruned(map, whole)
+
+
+func unchangeable_time(map: MapCatalogue, whole: PackedByteArray) -> void:
+	var path: String = test_path("position_sync_read_only.sync")
+	check(_put(path, whole), "a whole file is there")
+	FileAccess.set_unix_permissions(path, FileAccess.UNIX_READ_OWNER)
+	check(SyncMap.ensure(map, path).is_empty() and FileAccess.get_file_as_bytes(path) == whole,
+		"a whole file whose time cannot be changed is used as it is")
+	FileAccess.set_unix_permissions(path, FileAccess.UNIX_READ_OWNER | FileAccess.UNIX_WRITE_OWNER)
+	DirAccess.remove_absolute(path)
 
 
 func named_and_pruned(map: MapCatalogue, whole: PackedByteArray) -> void:
@@ -298,6 +310,8 @@ func walk(map: MapCatalogue) -> void:
 			return transport.sync_state != "writing", 10.0, "the sync map's write"):
 		return
 	check(transport.sync_state == "loaded", "and loads it: %s" % transport.sync_state)
+	var own: String = SyncMap.path_for(map)
+	check(SyncMap.is_unstamped(own) and not FileAccess.file_exists(own), "this game's unstamped file is deleted once the core holds the map")
 	transport.feed_from_mud(Bytes.will_gmcp())
 	transport.flush()
 	var match := MapMatch.new()
