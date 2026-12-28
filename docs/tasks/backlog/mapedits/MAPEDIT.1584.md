@@ -10,6 +10,7 @@ request_id: "3d28aaec9006b690bbf64160539c085a"
 requested_at: "2026-12-28T17:02:44Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1584 — this model has to go
