@@ -12,23 +12,26 @@ verification: {}
 # PERF.304 — A running game holds 3.5 GB more memory since midday of 28 December
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the Bugfixing session, 2026-12-28, after the rented machine killed two picture runs for memory.
+Outcome: name what raised the memory of a running game by about 3.5 GB between main 57462a6cf2 and 1b3a1ecfb6 (28 Dec), and take it back.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Measured, the highest `peak_mb` in the session.log of picture runs on the rented machine (storage/rented/results):
+
+- runs based on main up to 57462a6cf2 (28 Dec 10:35): 11.3 to 11.8 GB, in every sampled run since 27 Dec, whatever they showed;
+- runs based on 1b3a1ecfb6 (15:34) or later: 14.4 to 15.2 GB, in every one.
+- At the start of the shader warm-up (frame 57 or so) it is 3.8 to 4.8 GB before and 5.7 GB after.
+
+Between the two lie the land bake nb5 and integration/nonbake-1228c. Suspects by name only, none checked: perf/adaptive-vram-1228,
+perf/shared-start-1228, the new town and valley models of nb5. The measure is a capture run, not a player's session.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The commit or data that raised it is named, with a run on each side of it.
+- A capture run's peak is back near 11.5 GB, or the rise is explained and accepted by the user.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+The same view captured on both commits, `peak_mb` of session.log compared.
 
 ## Decisions and evidence
 
