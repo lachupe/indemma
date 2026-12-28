@@ -80,3 +80,7 @@ HANDED TO BUGFIXING (arch) on the user's word. This note corrects the Handoff se
 ## Decisions and evidence
 
 28 Dec, 20c68e7db4 judged by Bugfixing on 2167-sheet-after.png: not accepted. 9553 n, 9554 n, 9561 n, 9549 e read as round logs; 9549 w and s, 9553 s, 9554 s are still wholly or partly board, 22 checks red. Goes on: every inside wall gets logs, the partition too (the user's words: 'Inside walls become logs like the outside'). No bake needed so far.
+
+## Decisions and evidence
+
+28 Dec, judged on sheets 9549 and 9553 (f2d79c8308): the outer walls read as logs, the shared wall 9553/9554 does not: short log stacks stand in front of the door, 2.7 m into the room. Not accepted. Next: cause of the shared wall, board strips at windows, jambs and the foot, 9557 north.
