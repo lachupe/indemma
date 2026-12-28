@@ -5,16 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Tickets Verification"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-stage: "in-progress"
-branch: "fix/1469-torn-wall-edges-1224"
-worktree: "mume3d-refix-d"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-d", "branch": "fix/1469-torn-wall-edges-1224", "started": "2026-12-24T18:11:16Z"}
+owner: "Bugfixing"
 verification: {"scenario": "wall plinths, courses and tops at 5616, 119746, 103155, 2217 and 110143 run unbroken, on Low too"}
 topic_plan: "self"
 fast_check: "a check of open joints in the wall models"
 deep_check: "landing gate and pictures"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1469-wall-bands-1228"
+worktree: "mume3d-bf-2208"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2208", "branch": "fix/1469-wall-bands-1228", "started": "2026-12-28T19:58:01Z"}
 ---
 
 # FIX.1469 — Comb-like torn edges on stone wall tops and courses (5616, 119746, 103155)
