@@ -10,13 +10,13 @@ verification: {"test": "Gate room 3902 is found built on every repeated run, by 
 topic_plan: "self"
 fast_check: "town_sides_smoke"
 deep_check: "quick_gate.sh --landing"
-stage: "in-progress"
-branch: "fix/2028-town-gate-built-1227"
-worktree: "fix-2028-1227"
-stage_note: "Sonnet worker, led by session Bugfixing Ten 1227"
-assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-2028-1227", "branch": "fix/2028-town-gate-built-1227", "started": "2026-12-27T22:59:32Z"}
-implementers: ["Bugfixing Ten 1227", "Sonnet worker fix-2028", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 review: {"reviewer": "Opus reviewer ae327460290f42766 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "6aa5af2f2b91", "verdict": "land", "check": ["town_sides_smoke"], "source": "storage/bugfixing-ten-1227/review.md, Round 3", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
+implementers: ["Bugfixing Ten 1227", "Sonnet worker fix-2028", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+stage: "handed-over"
+branch: "fix/bugfixing-ten-joint-1228@d0814097f36cfacd79a7787b7036e87e8f177b77"
+worktree: "bugfix-lead-1227"
+stage_note: "reviewed and gated on the joint branch of eight fixes; no bake"
+assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/bugfixing-ten-joint-1228@d0814097f36cfacd79a7787b7036e87e8f177b77", "started": "2026-12-28T00:39:06Z"}
 ---
 
 # FIX.2028 — town_sides_smoke now and then finds the gate room 3902 not built
