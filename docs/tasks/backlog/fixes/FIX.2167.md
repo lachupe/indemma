@@ -10,11 +10,12 @@ verification: {"scenario": "logs inside at the doorways seen from 9548 and 9569,
 topic_plan: "self"
 fast_check: "test_log_houses.py"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "claude/log-houses-inside-1228"
 worktree: "mume3d-bf-1776"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "claude/log-houses-inside-1228", "started": "2026-12-28T13:01:50Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "af62f33f4d9a", "verdict": "hold", "check": ["test_log_houses.py"], "remaining": "vale_ingrove goes stale: small_log_house._log_runs() must skip /inside/ and the 3 far models be rebuilt in the same change; test_gem_fronts in the next gate; pictures must show round logs, add 9561", "source": "storage/topics/bugfixing-1224b/review-independent-109.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2167 — Beorning houses show plank insides through their doorways; make the insides logs
@@ -54,3 +55,16 @@ Blockers / unverified: the Vale miniature's fingerprint hashes log_houses.py, so
 ## Note 2026-12-28
 
 HANDED TO BUGFIXING (arch) on the user's word. This note corrects the Handoff section above: 'log house tests passed' is NOT true of this commit. The user's words: 'Yes, make them logs' and 'Logs inside too / Inside walls become logs like the outside; goes into a later bake' (that timing was the asker's wording; no bake is needed). Seen: at eye level from 9548 and 9569 (and through Ingrove's doorways) the 11 Homestead log houses show plain boards inside. Cause: the generator put log courses on the outer face of each plank panel only. Built: claude/log-houses-inside-1228 @ f433243486b90fef8f6b1fad1e106a4f119997c5, on main 57462a6cf2, pushed. Inner courses in tools/house_lab/log_houses.py, 11 plot files, a size test. Proven: nothing on this commit. A run of the version before the last test change failed only on two outer log stubs already on main; the size test was then narrowed to inside logs and NOT run again. No review of this commit (the review saw f97e802c9f and found the logs too shallow, which this commit answers), no gate, no pictures. Left: tests (test_log_houses, test_ingrove_i3_i4), pictures (doorway from outside at 9548 and 9569, one from inside a house), a review, quick_gate --landing, PLEASE LAND. Risks: the logs stand 4 cm or less proud of the panel and may still read flat; then thin or set back the panels. The 0.08 furniture limit in test_ingrove_i3_i4 (stove in 9554) bounds it. vale_small.py --check will call vale_ingrove stale, since it hashes log_houses.py: agree with House kit (board 48eb270d0529) before landing. Outer stubs under 0.45 long draw as plain boxes on main already. Earlier pictures of the boards: with the Homestead session's checks of 1573/1574/FIX.1994.
+
+## Independent review 2026-12-28 · af62f33f4d9a · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: af62f33f4d9a
+- verdict: hold
+- check: test_log_houses.py
+- remaining: vale_ingrove goes stale: small_log_house._log_runs() must skip /inside/ and the 3 far models be rebuilt in the same change; test_gem_fronts in the next gate; pictures must show round logs, add 9561
+- source: storage/topics/bugfixing-1224b/review-independent-109.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
