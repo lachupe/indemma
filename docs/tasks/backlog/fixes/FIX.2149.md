@@ -26,22 +26,15 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+The renamed smoke, structure_dial_smoke, test_socket_bed.py, test_overlay_check.py; one picture pair at 117097 east.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-28: found by the laptop's bugfix session: the second half of small_town_smoke always skips with "the bake at hand draws no
+  settlement". Traced here: data/overlays/gems_hand.json holds no `settlement` row on main 6bd69ee953; only tests/fixtures do.
+- Before the work: ask House kit whether any planned town still wants this drawing (FEAT.739 is theirs).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: ask House kit, then delete.
+Blockers / unverified: none
