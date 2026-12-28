@@ -61,7 +61,7 @@ func run() -> void:
 	check_growth_gives_way()
 	end_test(0)
 
-func growth_of(pieces: Array) -> Dictionary:
+func growth_of(pieces: Array) -> PackedByteArray:
 	var rows := PackedByteArray()
 	rows.resize(pieces.size() * SideChunks.ROW_SIZE)
 	for n: int in pieces.size():
@@ -72,35 +72,88 @@ func growth_of(pieces: Array) -> Dictionary:
 		rows.encode_float(start + 16, -float(piece[2]))
 		rows.encode_u16(start + 24, roundi(float(piece[3]) * 100.0))
 		rows.encode_u16(start + 26, 200)
-	return {"names": PackedStringArray(["thicket", "field_wall"]), "edges": PackedStringArray(["garden:south|"]),
-		"rows": rows, "count": pieces.size()}
+	return rows
+
+func named_tile(made: Array, hand: Array) -> PackedByteArray:
+	var rows: PackedByteArray = growth_of(made)
+	var raw: PackedByteArray = SideChunks.TILE_MAGIC.to_ascii_buffer()
+	for strings: Array in [["thicket", "field_wall"], ["garden:south|"]]:
+		raw.append_array(u32(strings.size()))
+		for text: String in strings:
+			raw.append_array(counted(text))
+	raw.resize(raw.size() + SideChunks.EDGE_SIZE)
+	raw.append_array(u32(made.size()))
+	raw.append_array(rows)
+	raw.resize(raw.size() + 12)
+	var packed: PackedByteArray = raw.compress(FileAccess.COMPRESSION_ZSTD)
+	var file: PackedByteArray = SideChunks.MAGIC.to_ascii_buffer()
+	for number: int in [SideChunks.VERSION, 1]:
+		file.append_array(u32(number))
+	file.append_array(counted("ground"))
+	file.append_array(u32(1))
+	var index := PackedByteArray()
+	index.resize(SideChunks.INDEX_SIZE)
+	index.encode_u64(16, file.size() + SideChunks.INDEX_SIZE)
+	index.encode_u32(24, packed.size())
+	file.append_array(index)
+	file.append_array(packed)
+	var map := MapCatalogue.new()
+	map.bake_folder = test_path("side_growth")
+	DirAccess.make_dir_recursive_absolute(map.bake_folder)
+	FileAccess.open(map.bake_folder.path_join(SideChunks.FILE), FileAccess.WRITE).store_buffer(file)
+	map.room_table.add({"room_id": "garden", "map_position_enu": [2, 1, 0]})
+	map.layout = MapLayout.new(map)
+	var overlay := MapOverlay.new()
+	overlay.data["rooms"]["garden"] = {"hand": hand}
+	var window := MapWindow.new()
+	window.overlay = overlay
+	var pieces := SidePieces.new()
+	pieces.frames = PackedStringArray(["ground"])
+	var draw := SideDraw.new()
+	draw.catalogue = map
+	draw.attached = window
+	draw.take_pieces(pieces)
+	draw.start_fill(Vector2.ZERO, 0)
+	draw.fill().step(draw, true)
+	var named: PackedByteArray = draw.fill()._decoded[0]["rows"]
+	draw.fill().reset()
+	draw.catalogue = null
+	draw.free()
+	window.free()
+	return named
+
+static func u32(number: int) -> PackedByteArray:
+	return PackedInt32Array([number]).to_byte_array()
+
+static func counted(text: String) -> PackedByteArray:
+	var out := PackedByteArray([0, 0])
+	out.encode_u16(0, text.to_utf8_buffer().size())
+	out.append_array(text.to_utf8_buffer())
+	return out
 
 func check_growth_gives_way() -> void:
-	var side: int = Grid.SIDES.find("south")
-	var items: Array = [{"prop": "bush", "anchor": "floor", "at": [0.0, -4.8]}, {"prop": "bush"},
+	var hand: Array = [{"prop": "bush", "anchor": "floor", "at": [0.0, -4.8]}, {"prop": "bush"},
 		{"prop": "lantern", "anchor": "floor", "at": [2.0, -4.8]}]
-	var spots: PackedVector3Array = SideFill.planted_at(items, Vector2(32.0, 16.0))
-	check(spots.size() == 1, "only what is planted at a stated spot is kept clear: %d" % spots.size())
-	var planted: Dictionary = {"garden": {"centre": Vector2(32.0, 16.0), "half": Vector2(8.0, 8.0), "spots": spots}}
 	var line: float = 8.0
-	var reach: float = 3.2 - float(PropNames.kind_row("bush")["footprint"])
+	var footprint: float = float(PropNames.kind_row("bush")["footprint"])
+	var reach: float = 3.2 - footprint
+	var corner: float = (footprint + 1.0) * 0.9
 	var made: Array = [[0, 32.0, line + 2.5, 2.0], [0, 44.0, line + 2.5, 2.0], [0, 32.0, line - 2.5, 2.0],
-		[1, 32.0, line + 2.5, 2.0], [0, 32.0, line + 1.0, 6.0]]
-	var decoded: Dictionary = growth_of(made)
-	var before: PackedByteArray = (decoded["rows"] as PackedByteArray).duplicate()
-	SideFill.give_way(decoded, Vector4i(0, 0, 0, 0), planted)
-	var after: PackedByteArray = decoded["rows"]
-	check(side >= 0 and after.size() == before.size(), "no piece of a side's growth is dropped")
+		[1, 32.0, line + 2.5, 2.0], [0, 32.0, line + 1.0, 6.0],
+		[0, 32.0, line + 8.0, 2.0], [0, 32.0 + corner, line + 3.2 - corner, 2.0]]
+	var before: PackedByteArray = growth_of(made)
+	var after: PackedByteArray = named_tile(made, hand)
+	check(after.size() == before.size(), "no piece of a side's growth is dropped")
 	for n: int in [0, 4]:
 		var row: Dictionary = SideChunks.row(after, n)
 		var deep: float = -(row["position"] as Vector3).z - line
 		check(deep + float(row["w"]) * 0.5 <= reach + 0.01 and deep >= -0.001,
 			"growth gives way to a planted bush toward its own line: piece %d reaches %.2f of %.2f" % [n, deep + float(row["w"]) * 0.5, reach])
 		check(float(row["w"]) >= float(made[n][3]) * SideFill.GIVES_AT_MOST - 0.01, "a piece keeps at least half its size: %.2f" % float(row["w"]))
-	for n: int in [1, 2, 3]:
+	for n: int in [1, 2, 3, 5, 6]:
 		var at: int = n * SideChunks.ROW_SIZE
 		check(after.slice(at, at + SideChunks.ROW_SIZE) == before.slice(at, at + SideChunks.ROW_SIZE),
-			"growth clear of the bush, beyond the line, or no growth at all stays: piece %d" % n)
+			"growth that touches no planted bush, or is no growth at all, stays: piece %d" % n)
 
 func check_fill() -> void:
 	var folder: String = BakeFolder.folder()
