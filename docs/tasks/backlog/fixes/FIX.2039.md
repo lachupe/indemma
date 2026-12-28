@@ -92,3 +92,7 @@ fix/side-heights-1227 @ 0c31dec11a: review LAND. Open: 101673 north, 5521 west, 
 - remaining: 101673 north, 5521 west, 14150 west and 117822 north; terrain_facts.py and landform_facts.py keep their own word lists
 - source: fresh subagent review a28d96fe1749b8276, 2026-12-27
 - recorded_by: a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0
+
+## Checked after bake nb4 (2026-12-28)
+
+Pictures e118277 and s16413 in bugfix-1226/after-nb4-pics: the ground rises east and south as the words say. 101673 north and 5521 west stay named as read by the word rule.
