@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Hardening"
 ---
 
 # FIX.2228 — Beorn's stable and granary (9702, 9704) are logs outside and planks inside
