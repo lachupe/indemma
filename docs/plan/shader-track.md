@@ -11,7 +11,9 @@ How do you eliminate hidden viewport renders?
 
 This sounds like very important improvement.”
 
-PERF.301 checks the Mobile specialization deltas. PERF.230 compares trusted replay with terrain on the laptop. Prior PERF.299 queued after Bake.
+PERF.301 Mobile attribution handed over as docs/mobile-specializations-1228 b9af4e796c (a0f325bcf475). Keep 448. The extra 14 were neighbours of the plain river. Isolating it eliminates the dry residual but raises wet first use from 412 to 442 and combined specializations from 871 to 885. Do not land perf/replay-depth-1228. Prior PERF.299 queued after Bake.
+
+PERF.230 pacing candidate perf/replay-pace-1228 6cd430b908 passed the landing gate and both review corrections, pending paired laptop measurements. Performance owns tonight's ABBA (5cbedc52e2e1) against meter-only ef36c52485. Same cache, same room tour. Hold landing until replay, room readiness and terrain timings checked. Local evidence and scripts in storage/perf/replay-pace-1228/.
 
 2026-12-28 · User: “Keep going. Do we really need to replay all 1726 pipelines if we have zero shader cache misses? See how much of that background replay we can eliminate. And measure cache retention across releases. Build, test, land.
 
