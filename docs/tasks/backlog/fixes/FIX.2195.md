@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "a character unknown at war plays two minutes and the Transcript shows no marked info answer"}
+topic_plan: "self"
+fast_check: "indemma-libs TestCommandRunner, character_sheet_smoke"
+deep_check: "library ctest and landing gate"
 ---
 
 # FIX.2195 — The Transcript shows the whole answer of the client's own info read when the war fame has no number (unknown at war)
