@@ -85,7 +85,7 @@ class LogHouses(unittest.TestCase):
             for row in doc["miniature_ground"] + doc["placements"]:
                 if row["part"] == log_houses.LOG and "/inside/" in row["key"]:
                     across, along = sorted(row["size"][:2])
-                    self.assertTrue(all(a - 1e-4 <= v <= b + 1e-4 for v, a, b in zip((along, across, row["size"][2]), low, high)), (design, row["key"], row["size"]))
+                    self.assertTrue(all(a - 1e-4 <= v <= b + 1e-4 for v, a, b in zip((along, across, row["size"][2]), low, high, strict=True)), (design, row["key"], row["size"]))
 
     def test_no_log_runs_through_a_door_or_a_window(self):
         for design in DESIGNS:
