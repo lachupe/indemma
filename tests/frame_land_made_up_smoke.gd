@@ -563,7 +563,7 @@ func concurrent_caps_and_shells() -> void:
 	check(is_same(plane, land.shell_plane(&"f", 0)), "computing a cap reuses the same shell plane")
 	var answers: Array[Dictionary] = []
 	answers.resize(FrameLandFile.CAPS_MOST * 2)
-	var group: int = FanOut.start(func(i: int) -> void: answers[i] = land.shell_plane(&"f", i), answers.size(), "shell planes")
+	var group: int = Workers.start_fan_out(func(i: int) -> void: answers[i] = land.shell_plane(&"f", i), answers.size(), "shell planes")
 	for i: int in answers.size():
 		land.cap_of(&"f", i)
 	FanOut.wait(group)
