@@ -1529,7 +1529,7 @@ class Rules(unittest.TestCase):
                     if other != "9":
                         continue
                     f, box, far, _meets = secrets.field_of(p, "1", R.STEP["south"], other)     # the rock's top: the cap, not the rim of the way's walls
-                    v = secrets.crop(mesh.build(f), box, far)["cap"][0]
+                    v = secrets.crop(mesh.build(f), box, (far,))["cap"][0]
                     end = box[far]
                     mine = v[np.abs(-v[:, 2] - end) < 1.0]
                     w = built["cap"][0]
