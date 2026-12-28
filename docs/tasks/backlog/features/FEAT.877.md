@@ -11,11 +11,12 @@ verification: {"scenario": "Where pressed while Who is awaited is asked once Who
 topic_plan: "self"
 fast_check: "wave4_dialogs_smoke, info_window_smoke"
 deep_check: "landing gate"
-implementers: ["005b2e50-c771-5afe-acc0-00004e09fa6d", "UX & UI"]
 stage: "in-progress"
 branch: "feat/corner-tools-1228"
 worktree: "mume3d-uxui"
 assignment: {"session": "005b2e50-c771-5afe-acc0-00004e09fa6d", "name": "UX & UI", "machine": "archalpha", "worktree": "mume3d-uxui", "branch": "feat/corner-tools-1228", "started": "2026-12-28T19:20:33Z"}
+implementers: ["005b2e50-c771-5afe-acc0-00004e09fa6d", "UX & UI", "session of the topic lead"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-29", "sha": "e09b6b9665e0", "verdict": "land", "check": ["wave4_dialogs_smoke", "last_teller_smoke", "test_static_lambda_connect.py"], "remaining": "Not tried live. The news window can still say it asks when Weather is closed unanswered and News opened; a bare prompt then closing the window lets the next question go at once; a key bound to the Whois entry does not wait. The commit after the judged one adds one await in the smoke.", "source": "storage/topics/ux-ui/review-corner-1228.md", "topic": {}, "recorded_by": "005b2e50-c771-5afe-acc0-00004e09fa6d"}
 ---
 
 # FEAT.877 — Lower right tools and their windows: questions wait their turn, plain names, no dead buttons
@@ -42,3 +43,15 @@ The user, 2026-12-28: "Second priority, help out with tools in the right lower c
 ## Note 2026-12-28
 
 Slice 2 on feat/corner-tools-1228 @ 3b37738b6f: own group's tabs only, one name box for Whois, Comms holds the reader's place on wheel and scroll bar, unread notice below the group frames and gone when News opens, dots on cut rows, plainer words. Ten affected smokes passed (nine at 787824fee6, comms_look_smoke at 3b37738b6f). Open: new-look pictures (probe/uxui-corner-after-1228 queued), landing gate, independent review, and the user's answer on the lookup window's place (ADR 0433): beside the column like Comms, or between Log and stats.
+
+## Independent review 2026-12-29 · e09b6b9665e0 · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-29
+- sha: e09b6b9665e0
+- verdict: land
+- check: wave4_dialogs_smoke, last_teller_smoke, test_static_lambda_connect.py
+- remaining: Not tried live. The news window can still say it asks when Weather is closed unanswered and News opened; a bare prompt then closing the window lets the next question go at once; a key bound to the Whois entry does not wait. The commit after the judged one adds one await in the smoke.
+- source: storage/topics/ux-ui/review-corner-1228.md
+- recorded_by: 005b2e50-c771-5afe-acc0-00004e09fa6d
