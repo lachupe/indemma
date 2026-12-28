@@ -109,12 +109,12 @@ func check_mip_reads() -> void:
 		check_eq(read.skipped, offset, "skip exact block-aligned mip bytes")
 		check(near != null and near.get_data() == data.slice(offset), "the tail of an odd-sized chain stays intact")
 		check_eq(read.original, source.get_size(), "keep the unscaled dimensions")
-	var limited: ImageTexture = stream._load(path, PICTURE, false, 0) as ImageTexture
+	var limited: ImageTexture = stream.read_picture(path, PICTURE)
 	check(limited != null and limited.get_size() == Vector2(516, 36) and detail_of(limited).near.get_width() == 64, "read only nearby levels and keep the layout")
 	var saved: int = stream.memory.skipped_bytes
 	check(saved > 0, "count bypassed texture bytes")
 	for folder: String in ["texture_variants/characters/medium/creatures", "murals"]:
-		var kept := stream._load(path, "res://assets/%s/file.png" % folder, false, 0) as ImageTexture
+		var kept := stream.read_picture(path, "res://assets/%s/file.png" % folder)
 		check(kept != null and detail_of(kept).near.get_width() == 516, "retain all source levels for %s" % folder)
 	check_eq(stream.memory.skipped_bytes, saved, "full reads skip no bytes")
 	for kind: int in [1, 2]:

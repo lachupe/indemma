@@ -101,13 +101,19 @@ func _exists(_path: String) -> bool:
 func _load(path: String, original_path: String, _use_sub_threads: bool, _cache_mode: int) -> Variant:
 	if not original_path.begins_with("res://assets/") or original_path.get_slice("/", 3) not in FOLDERS:
 		return ERR_FILE_NOT_FOUND
+	var picture: ImageTexture = read_picture(path, original_path)
+	if picture == null:
+		return ERR_FILE_NOT_FOUND
+	return picture
+
+func read_picture(path: String, original_path: String) -> ImageTexture:
 	var character: bool = original_path.contains("/creatures/")
 	var painting: bool = original_path.contains("/murals/")
 	var read := ImportedSource.PictureRead.new()
 	var limit: int = 0 if character or painting else LIMITS[quality]
 	var image: Image = ImportedSource.image_file(path, limit, read)
 	if image == null or not image.has_mipmaps():
-		return ERR_FILE_NOT_FOUND
+		return null
 	return create_picture(image, character, painting, read)
 
 static func limited(image: Image, limit: int) -> Image:
