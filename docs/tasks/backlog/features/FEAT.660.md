@@ -88,3 +88,7 @@ Part 1 (gate posts, gate beams, BarrierOpening posts, no-box guard) handed over 
 ## Note 2026-12-28
 
 Graphics 28 Dec. User: “I think I also saw one huge oak,may be with a platform, which now stands out through smeared leaves. Can you check?” Confirmed Old East Road 1950 looking south to 118029, 118067. Storage trees794/zoom/oakcheck/shots/platform.png and south.png, Full. Preserve trunk, platform, deck height, ladder and fade. Replace opaque crown across exterior Shell and room/rim paths, judge near and moving LOD. Gate branch 12e5f34620 is missing from main deb2541994. Reconcile side_families, warm_kinds and side_draw before re-gating. See storage/trees794/zoom/plan1228.md.
+
+## Note 2026-12-28
+
+User, 28 Dec: Yes, let's do all 7. Start with the oak, gates and beams and tree platform branches in parallel with workers. Show me the before and after in the actual game. And keep an eye on LOD and laptop performance! Then stakes/fences, side trees, ground and distant landscape, Bree day/dusk. Preserve earlier branch 82aa181aa2 awaiting bake.
