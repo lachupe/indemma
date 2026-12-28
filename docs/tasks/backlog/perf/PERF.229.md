@@ -81,3 +81,7 @@ Laptop 2026-12-28, main ed06893ce5, one cold pair: set 388.2 to 214.9 s, loading
 ## Note 2026-12-28
 
 2026-12-28: the shader lead (01a2b4c5) owns the follow-up: second-round hang test, ADR, then the default. Performance started no code.
+
+## Note 2026-12-28
+
+Trial evaluated by PERF.298 on 2026-12-28. One Intel Mobile pair saw 388.2 to 214.9 s held, +33 MiB peak RSS, unequal free memory. Matched restart and zero DRAW requests. ADR 0576 accepts hidden Intel Mobile only. Independent review of 6623b22fb0 passed subject to gate.
