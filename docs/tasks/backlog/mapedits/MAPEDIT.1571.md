@@ -3,7 +3,6 @@ id: "MAPEDIT.1571"
 kind: "mapedit"
 status: "open"
 priority: "P1"
-track: "Hardening"
 area: "geometry/presentation"
 renamed_from: []
 owner: "Mapedit tickets from Cloudflare"
@@ -19,6 +18,7 @@ branch: "main"
 worktree: "mume3d"
 stage_note: "Taken over on Orga Small's word (board 3c7edf8eba28): only the ground-level pictures on main are left."
 assignment: {"session": "d6fe6351-f916-4e1f-be8e-329aebfdbd7a", "name": "Mapedit tickets from Cloudflare", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "main", "started": "2026-12-27T22:38:19Z"}
+track: "House kit"
 ---
 
 # MAPEDIT.1571 — Are we sure that mage and cleric guild are ABOVE the courtyard?
