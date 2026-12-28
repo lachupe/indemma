@@ -188,6 +188,7 @@ func _init() -> void:
 	add_child(looks)
 	races.changed.connect(func(key: String) -> void: RoomOccupantsBodies.refresh_player(self, key))
 	looks.changed.connect(func(key: String) -> void: RoomOccupantsBodies.refresh_player(self, key))
+	looks.shared_changed.connect(func(names: Dictionary) -> void: RoomOccupantsBodies.refresh_looks(self, names))
 
 ## The bodies the pool keeps are in no tree: they go with the room's figures.
 func _notification(what: int) -> void:

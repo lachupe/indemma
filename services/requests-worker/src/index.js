@@ -30,12 +30,15 @@ export const MAX_PAYLOAD = 16 * 1024;    // bytes of one record's payload JSON
 export const MAX_LINKS = 3;              // more web links than this in one record reads as spam
 export const EXPORT_LIMIT = 500;
 export const DONE_LIMIT = 100;           // ids per done call (D1 binds at most 100 values)
+export const MAX_LOOKS = 3000;
+export const MAX_LOOKS_PER_INSTALL = 40;
 export const MAX_PICTURE = 1100 * 1024;  // bytes of one picture (the client's hard cap is 1 MB)
 
 const HEX32 = /^[0-9a-f]{32}$/;
 const HEX64 = /^[0-9a-f]{64}$/;
 const CHARACTER = /^[A-Za-z]{0,20}$/;    // a MUME character name; "" when the client knows none
 const SHORT = /^[\w.+:-]{0,128}$/;       // client version, world key
+const AVATAR = /^[a-z0-9-]{5,40}$/;
 const LINK = /https?:\/\//gi;
 
 // FIX.822 (ADR 0223): every answer is one JSON shape, application/json: {"ok": bool, ...the route's fields, "error"?: "..."};
@@ -221,6 +224,40 @@ async function upload(request, env) {
   return json({ accepted, duplicate, rejected }, rejected.some((r) => r.retry) ? 429 : 200);
 }
 
+async function listLooks(request, env) {
+  const auth = await authInstall(request, env);
+  if (auth.error) return auth.error;
+  const { results } = await env.DB.prepare("SELECT name, avatar FROM looks JOIN installs USING (install_id) " +
+    "WHERE installs.blocked = 0 ORDER BY looks.rowid DESC LIMIT ?").bind(MAX_LOOKS).all();
+  return json({ looks: Object.fromEntries(results.map((row) => [row.name, row.avatar]).sort(([a], [b]) => (a < b ? -1 : 1))) });
+}
+
+async function putLook(request, env) {
+  const auth = await authInstall(request, env);
+  if (auth.error) return auth.error;
+  const body = await readBody(request);
+  if (body.error) return fail(400, body.error);
+  const { name, avatar } = body.value;
+  if (typeof name !== "string" || !HEX32.test(name)) return fail(400, "name must be 32 lowercase hex characters");
+  if (typeof avatar !== "string" || !AVATAR.test(avatar)) return fail(400, "avatar must be an avatar's id");
+  const today = now().slice(0, 10);
+  const counter = await env.DB.prepare("INSERT INTO registrations (ip_hash, day, count) VALUES (?, ?, 1) " +
+    "ON CONFLICT (ip_hash, day) DO UPDATE SET count = count + 1 WHERE count < ?")
+    .bind(`look:${auth.installId}`, today, limit(env, "MAX_LOOK_CHANGES_PER_DAY", 60)).run();
+  if (!counter.meta.changes) return fail(429, "too many looks today");
+  const held = await env.DB.prepare("SELECT COUNT(*) AS count FROM looks WHERE install_id = ? AND name <> ?").bind(auth.installId, name).first();
+  if (held.count >= MAX_LOOKS_PER_INSTALL) return fail(413, `at most ${MAX_LOOKS_PER_INSTALL} characters per install`);
+  await env.DB.prepare("INSERT OR REPLACE INTO looks (name, avatar, install_id) VALUES (?, ?, ?)").bind(name, avatar, auth.installId).run();
+  return json({});
+}
+
+async function dropLooks(request, env) {
+  const auth = await authInstall(request, env);
+  if (auth.error) return auth.error;
+  const result = await env.DB.prepare("DELETE FROM looks WHERE install_id = ?").bind(auth.installId).run();
+  return json({ deleted: result.meta.changes });
+}
+
 async function sweepPictures(env) {
   if (!env.PICTURES) return;
   await env.DB.prepare("UPDATE picture_cleanup SET due = 0 WHERE due > 0 AND due <= unixepoch()").run();
@@ -353,6 +390,9 @@ async function answer(request, env) {
   if (route === "GET /v1/health") return json({ ok: true });
   if (route === "POST /v1/register") return register(request, env);
   if (route === "POST /v1/records") return upload(request, env);
+  if (route === "GET /v1/looks") return listLooks(request, env);
+  if (route === "PUT /v1/looks") return putLook(request, env);
+  if (route === "DELETE /v1/looks") return dropLooks(request, env);
   const picture = url.pathname.match(/^\/v1\/pictures\/([^/]+)$/);
   if (picture && request.method === "PUT") return putPicture(request, env, picture[1]);
   const adminPicture = url.pathname.match(/^\/v1\/admin\/pictures\/([^/]+)$/);
