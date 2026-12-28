@@ -1,7 +1,7 @@
 ---
 id: "FIX.1815"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ landed: "81c2c18ad1a1 2026-12-27"
 landed_work: "8d8984495c88"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "81c2c18ad1", "verdict": "land", "check": ["house_marks_smoke"], "remaining": "picture of 121458 north", "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "81c2c18ad1a1 2026-12-27", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: picture of 121458 north; a review of what landed (27 commit(s) with changes after the judged 81c2c18ad1) \u00b7 planned: scenario \u00b7 the whole-map count is 0 or named"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1815 — Exit markers and labels stand inside a house that fills part of its cell
@@ -83,3 +83,9 @@ Exit markers and labels stand 6.5 from the room's middle (src/runtime/rooms/map_
 - remaining: picture of 121458 north
 - source: storage/topics/bugfixing-1224b/review-independent-66.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

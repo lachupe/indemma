@@ -1,7 +1,7 @@
 ---
 id: "BAKE.178"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "bake"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "quick gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "8d8984495c88 2026-12-27"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "b32136880b8d", "verdict": "land", "check": ["way_object_rows_smoke"], "remaining": "none", "source": "storage/topics/bugfixing-1224b/review-independent-1742.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "8d8984495c88 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: none; a review of what landed (275 commit(s) with changes after the judged b32136880b8d) \u00b7 planned: scenario \u00b7 way_object_rows_smoke visits every gate_models key without sampling and asserts the row made"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # BAKE.178 — way_object_rows_smoke samples rows; gate_models may go untested
@@ -70,3 +70,9 @@ Cause: tests/way_object_rows_smoke.gd walks SAMPLE 200 rows (step floor(n/200), 
 - remaining: none
 - source: storage/topics/bugfixing-1224b/review-independent-1742.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

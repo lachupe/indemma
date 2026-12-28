@@ -1,7 +1,7 @@
 ---
 id: "FIX.1711"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "landing gate and the picture or count named in the verification"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "57018b20d81e 2026-12-28"
 landed_work: "d67747a9cbe6"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 The entrances at 8464 north, 101335 and 8020 stand at their ways after the bake"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1711 — way_placement_smoke red after nb1225: 93651's way down off its plate, 101335 down / 8020 wrong builder or rise
@@ -67,3 +67,9 @@ Blockers / unverified: <explicit, or none>
 ## Seen in the new world
 
 8464 north, 101335 and 8020 looked at in the world of nb1226 (storage/rented/results/tmp-bf-nobake-on-main-1226-1226-163609-247617/pics/f8464_0.png and storage/rented/results/tmp-bf-nobake-on-main-1226-1226-161929-4133904/pics/c*.png): the ways stand at their places.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1749"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,9 +13,9 @@ deep_check: "pictures of 8020 and 105226 after bake"
 landed: "4c67d7dd58e9 2026-12-26"
 landed_work: "c3415e17a2b6"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "71e682b28a9b", "verdict": "land", "check": ["test_hillside.py"], "remaining": "bake, then the doors of 8020 and 105226 north in pictures", "source": "storage/topics/bugfixing-1224b/review-independent-1748c.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "4c67d7dd58e9 2026-12-26"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: bake, then the doors of 8020 and 105226 north in pictures; a review of what landed (12 commit(s) with changes after the judged 71e682b28a9b)"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1748"]
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1749 — The fronts at 8020 and 105226 (Rivendell) stand 14 units beside their way
@@ -85,3 +85,9 @@ Source: storage/topics/bugfixing-1224b/review-independent-1740b.md and 1740-find
 - remaining: bake, then the doors of 8020 and 105226 north in pictures
 - source: storage/topics/bugfixing-1224b/review-independent-1748c.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

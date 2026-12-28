@@ -1,7 +1,7 @@
 ---
 id: "FIX.1678"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ landed: "b1a71bf21135 2026-12-25"
 landed_work: "3147217ec4eb"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "b1a71bf211", "verdict": "land", "check": ["named_house_lid_smoke"], "remaining": "pictures of 38004 and 105510", "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "b1a71bf21135 2026-12-25", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: pictures of 38004 and 105510"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1678 — Ruined Farmhouse 113746: the near half of the ruin's floor is black, with grass growing out of it
@@ -108,3 +108,9 @@ Capture rooms: 113746
 ## Decisions and evidence
 
 - 2026-12-28, pictures of main deb2541994, looked at by the Bugfixing main session: holds. 113746 opened: the floor is one even dark tone, no black half, no grass (storage/rented/results/probe-look-nb4c-1228-1228-095540-670942/pics/1678_113746.png).
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

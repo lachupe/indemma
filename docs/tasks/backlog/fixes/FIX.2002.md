@@ -1,7 +1,7 @@
 ---
 id: "FIX.2002"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ requests: []
 dropped_requests: ["FIX.1989"]
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "e98516c1f13c 2026-12-28"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 8466 north and 3157 north: the mouth stands where the way leaves"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2002 — Cave mouths beside water are moved off the side their way leaves by (8466 north by 6, 3157 north by 1)
@@ -78,3 +78,9 @@ off_water in src/runtime/world/model_footing.gd moves side-stood cave mouths off
 ## Request link 2026-12-27
 
 only quoted: the red test's commit carried that id by mistake (requests none. dropped FIX.1989, which held camera in room 1384 at 593.65:16.41:668.48:352:55.9)
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

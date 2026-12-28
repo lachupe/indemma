@@ -1,7 +1,7 @@
 ---
 id: "FIX.2012"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ landed: "aa6f7ab4b59f 2026-12-28"
 landed_work: "aa6f7ab4b59f"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "57462a6cf268", "verdict": "land", "check": ["frame_land_made_up_smoke"], "remaining": "a look at the landed wet corners", "source": "storage/topics/bugfixing-1224b/review-independent-105.md", "landed": "aa6f7ab4b59f 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: a look at the landed wet corners \u00b7 planned: scenario \u00b7 the acceptance lines hold in the count and in pictures of the named rooms"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2012 — 176 toothed corners of cliff edges remain where the land touches a room, water or a shell
@@ -105,3 +105,9 @@ Left over from FIX.1953 (e79073ca00), whose join_cliffs() covers corners with fo
 - remaining: a look at the landed wet corners
 - source: storage/topics/bugfixing-1224b/review-independent-105.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

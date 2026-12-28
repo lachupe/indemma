@@ -1,7 +1,7 @@
 ---
 id: "FIX.840"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "801e316c5f78 2026-12-25"
 landed_work: "b6d2e23d3220"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "b6d2e23d32", "verdict": "land", "check": ["net_fuzz_smoke", "finds_share_smoke"], "remaining": "the link-probe half, waits for FEAT.466", "source": "storage/topics/bugfixing-1224b/review-independent-840.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "801e316c5f78 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: the link-probe half, waits for FEAT.466 \u00b7 planned: scenario \u00b7 a wrong answer leaves no stuck outbox"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.840 — Link edge: finds-upload and link-probe answers behind a decoder (audit C and E4)
@@ -73,3 +73,9 @@ Bugfixing read the whole diff of b6d2e23d32 and would land it. Upload half only:
 - remaining: the link-probe half, waits for FEAT.466
 - source: storage/topics/bugfixing-1224b/review-independent-840.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

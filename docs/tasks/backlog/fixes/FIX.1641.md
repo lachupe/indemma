@@ -1,7 +1,7 @@
 ---
 id: "FIX.1641"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ landed: "a07fda0a1914 2026-12-25"
 landed_work: "d2efcd3de754"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "10db8eed05", "verdict": "land", "check": ["cave_formation_loose_smoke"], "remaining": "picture of 5614", "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "a07fda0a1914 2026-12-25", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: picture of 5614; a review of what landed (1 commit(s) with changes after the judged 10db8eed05)"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1641 — Dark slits in the rock at the rim of a cave shell's way down (105603)
@@ -68,3 +68,9 @@ Bugfixing read the diff and compared the pictures (storage/topics/bugfixing-1224
 - remaining: picture of 5614
 - source: storage/topics/bugfixing-1224b/review-independent-66.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

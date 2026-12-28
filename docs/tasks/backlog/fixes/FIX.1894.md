@@ -1,7 +1,7 @@
 ---
 id: "FIX.1894"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "57018b20d81e 2026-12-28"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "dedea56489c1", "verdict": "land", "check": ["test_edges_sides.py"], "remaining": "a part only: 52 faces are model work (FIX.1933); 7 gem and 111 one-frame ways not examined; after the bake pictures of 2136 11288 113066", "source": "storage/topics/bugfixing-1224b/review-independent-30.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "57018b20d81e 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: a part only: 52 faces are model work (FIX.1933); 7 gem and 111 one-frame ways not examined; after the bake pictures of 2136 11288 113066; a review of what landed (53 commit(s) with changes after the judged dedea56489c1) \u00b7 planned: scenario \u00b7 whole-map count before and after, red test first"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1894 — A way drawn by a model without a leaf looks open when it is shut
@@ -77,3 +77,9 @@ Findings: storage/topics/bugfixing-1224b/1782-findings.md.
 ## Audit against git 2026-12-27
 
 Checked against git: 601f7ec112 (fix/bugfixing-joint-1227s) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with Bugfixing, who can pick it up again for what is left. Its last stage note was: Second bake batch, in Bake maintenance's combined bake.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

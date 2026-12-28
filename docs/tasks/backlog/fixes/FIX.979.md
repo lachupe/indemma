@@ -1,7 +1,7 @@
 ---
 id: "FIX.979"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,9 +13,9 @@ deep_check: "landing gate; pictures where a room is named"
 landed: "3326ff937fae 2026-12-26"
 landed_work: "c3415e17a2b6"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "1d3cf08ac788", "verdict": "land", "check": ["way_object_rows_smoke"], "remaining": "pictures of 10991 and 10995; the shut door painted outside against the houses decision of 2026-11-23", "source": "storage/topics/bugfixing-1224b/review-independent-979.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "3326ff937fae 2026-12-26"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: pictures of 10991 and 10995; the shut door painted outside against the houses decision of 2026-11-23; a review of what landed (39 commit(s) with changes after the judged 1d3cf08ac788); camera unclear: the text of FIX.979 names a kept request picture whose request is not named; say whose request it is with task_index.py set FIX.979 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.979 — 10991 A Dirty Cabin: the secret exit east to 10995 A Small Footpath shows an open gap with sky in both states
@@ -90,3 +90,9 @@ r10991-east.png and r10995-west.png in storage/rented/results/tmp-shots-bugfix-m
 - remaining: pictures of 10991 and 10995; the shut door painted outside against the houses decision of 2026-11-23
 - source: storage/topics/bugfixing-1224b/review-independent-979.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

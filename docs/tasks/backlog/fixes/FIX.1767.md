@@ -1,7 +1,7 @@
 ---
 id: "FIX.1767"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,9 +13,9 @@ deep_check: "instance_cache_smoke"
 landed: "f7f3b51ea64d 2026-12-26"
 landed_work: "c3415e17a2b6"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "f7f3b51ea64d", "verdict": "land", "check": ["pk_switch_smoke", "instance_cache_smoke"], "remaining": "the joint branch's landing gate", "source": "storage/topics/bugfixing-1224b/review-independent-1767.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "f7f3b51ea64d 2026-12-26"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: the joint branch's landing gate; a review of what landed (18 commit(s) with changes after the judged f7f3b51ea64d) \u00b7 planned: scenario \u00b7 instance_cache_smoke passes with the objects left at exit back near 19"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1767 — The PK switch and its callbacks hold each other alive, so the session's readers leak at exit
@@ -75,3 +75,9 @@ pk_switch_smoke (red at de4853aa87, green at f7f3b51ea6) and instance_cache_smok
 - remaining: the joint branch's landing gate
 - source: storage/topics/bugfixing-1224b/review-independent-1767.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

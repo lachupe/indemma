@@ -1,7 +1,7 @@
 ---
 id: "FIX.1784"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "props_smoke"
 deep_check: "prop_prefabs_smoke"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "b7046d233edb 2026-12-27"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1784 — The flame of a wall torch burns beside the torch, not on it: cave rooms 14190 and 118520
@@ -125,3 +125,9 @@ Blockers / unverified: <explicit, or none>
 ## room_lamps_smoke 103155
 
 Green on main, red on the second batch, and expected until the bake: FIX.1929 (af8832b891) writes a torch lamp for 103155 into readings_light.json (its words: 'A few torches flare in the brackets'), and the game reads the baked look, which does not hold it yet. Must be green after the bake (steps that write rooms.json.gz).
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

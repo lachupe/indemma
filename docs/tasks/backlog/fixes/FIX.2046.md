@@ -1,7 +1,7 @@
 ---
 id: "FIX.2046"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ landed: "d67747a9cbe6 2026-12-28"
 landed_work: "d67747a9cbe6"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "6bd69ee95379", "verdict": "land", "check": ["fall_rule_smoke"], "remaining": "a lit picture of 109137; a run that shows find_enclosed's result unchanged over the map", "source": "storage/topics/bugfixing-1224b/review-independent-102.md", "landed": "d67747a9cbe6 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: a lit picture of 109137; a run that shows find_enclosed's result unchanged over the map \u00b7 planned: scenario \u00b7 the acceptance lines hold in pictures of the named rooms"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2046 — House of Mirdain 13343: from inside the floor and the ceiling of the room are black
@@ -105,3 +105,9 @@ Decided within ADR 0492 (Bugfixing, 27 Dec): 70 death traps, 43 falls today. Fal
 ## Decisions and evidence
 
 - 2026-12-28, pictures of main deb2541994, looked at by the Bugfixing main session: 109137 is a platform in a tree and shows its boards (storage/rented/results/probe-look-nb4c-1228-1228-095540-670942/pics/2046_109137.png).
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

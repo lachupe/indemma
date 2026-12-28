@@ -1,7 +1,7 @@
 ---
 id: "FIX.2022"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "60b245105de8 2026-12-27"
 landed_work: "60b245105de8"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "1277dedc020b", "verdict": "land", "check": ["cave_floor_holes_smoke"], "remaining": "the smoke does not cover an ordinary way, a storey change or a rebuild after the find; gather time not measured", "source": "storage/topics/bugfixing-1224b/review-independent-59.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "60b245105de8 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: the smoke does not cover an ordinary way, a storey change or a rebuild after the find; gather time not measured \u00b7 planned: scenario \u00b7 the answer is the same during and after a room's build"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2022 — A cave wall's opening may be cut for a way the player has not found, when the room is drawn again after its build (cave_shell_draw.cut_holes skips the unknown-way check)
@@ -74,3 +74,9 @@ The leak was real: every built room skipped the question, so an unfound secret w
 - remaining: the smoke does not cover an ordinary way, a storey change or a rebuild after the find; gather time not measured
 - source: storage/topics/bugfixing-1224b/review-independent-59.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

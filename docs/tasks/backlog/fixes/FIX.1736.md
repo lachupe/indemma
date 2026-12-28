@@ -1,7 +1,7 @@
 ---
 id: "FIX.1736"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,9 +14,9 @@ deep_check: "landing gate and the picture or count named in the verification"
 landed: "16890b9a9932 2026-12-25"
 landed_work: "9848fd8bfc68"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "e9192d0f409c", "verdict": "land", "check": ["cover_house_floor_smoke"], "remaining": "pictures of 113746 and 38004: the figure's head stays under the lintel", "source": "storage/topics/bugfixing-1224b/review-independent-1736.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "16890b9a9932 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: pictures of 113746 and 38004: the figure's head stays under the lintel"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1736 — In an opened house the model's own floor ends in a straight line at the figure's feet and grass shows in front of it (113746 Ruined Farmhouse)
@@ -90,3 +90,9 @@ Pictures: the floor of 113746 is whole on both sides of the figure. Left: grass 
 - remaining: pictures of 113746 and 38004: the figure's head stays under the lintel
 - source: storage/topics/bugfixing-1224b/review-independent-1736.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

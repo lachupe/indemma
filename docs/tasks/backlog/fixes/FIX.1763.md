@@ -1,7 +1,7 @@
 ---
 id: "FIX.1763"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -13,9 +13,9 @@ deep_check: "rented pictures of 110 and 16749, cold then warm"
 landed: "57897a5a93fb 2026-12-26"
 landed_work: "57897a5a93fb"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "57897a5a93fb", "verdict": "land", "check": ["kit_load_smoke"], "remaining": "landing; the short white moment at the start and the second map load are tickets of their own", "source": "storage/topics/bugfixing-1224b/review-independent-1763.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "57897a5a93fb 2026-12-26"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: landing; the short white moment at the start and the second map load are tickets of their own \u00b7 planned: scenario \u00b7 The same view of rooms 110 and 16749 is drawn alike on a cold and on a proven warm start"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1763 — Land drawn pale and without its ground pattern when the game starts with a warm shader cache
@@ -79,3 +79,9 @@ Same commit, same room, both starts (50fd103c86, room 8344, rented): run fix-174
 ## Decisions and evidence
 
 2026-12-26: landed on main 3b83385ff3 (04:57), changelog line in. In v0.4.0 and v0.4.1 the fault is still there; a patch release was proposed to the user, no answer yet. A start by hand was not recorded, the proof is scripted warm starts.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

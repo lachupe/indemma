@@ -1,7 +1,7 @@
 ---
 id: "FIX.1754"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1754"
 landed: "f236545866e1 2026-12-27"
 landed_work: "81368e9a0b32"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "1505776fbba3", "verdict": "land", "check": ["face_rows_smoke"], "remaining": "116587 west and 96979 east after the 7s bake; 14 rests() sides.", "source": "storage/topics/bugfixing-1224b/review-independent-33.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "f236545866e1 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: 116587 west and 96979 east after the 7s bake; 14 rests() sides.; a review of what landed (25 commit(s) with changes after the judged 1505776fbba3) \u00b7 planned: scenario \u00b7 Underground hall closed sides show own wall or rock with zero orange earth through walls"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1754 — Orange earth shows in patches through closed walls of underground halls beside a higher neighbour
@@ -67,3 +67,9 @@ Source: storage/topics/bugfixing-1224b/1725-findings.md, "Second look".
 - remaining: 116587 west and 96979 east after the 7s bake; 14 rests() sides.
 - source: storage/topics/bugfixing-1224b/review-independent-33.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

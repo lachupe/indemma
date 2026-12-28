@@ -1,7 +1,7 @@
 ---
 id: "FIX.2003"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ landed: "d4b49337e0e3 2026-12-28"
 landed_work: "aa6f7ab4b59f"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "57462a6cf268", "verdict": "land", "check": ["instance_surround_smoke"], "remaining": "a look by day at a great cavern with a mouth, and at a roofed room that sees outside", "source": "storage/topics/bugfixing-1224b/review-independent-105.md", "landed": "d4b49337e0e3 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: a look by day at a great cavern with a mouth, and at a roofed room that sees outside \u00b7 planned: scenario \u00b7 774 north shows no black wedge"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2003 — Room 774 north: a black wedge stands between the sky and the valley seen through the doorway
@@ -91,3 +91,9 @@ From room 774 (mine gate room), looking north through the doorway: a near-black 
 - remaining: a look by day at a great cavern with a mouth, and at a roofed room that sees outside
 - source: storage/topics/bugfixing-1224b/review-independent-105.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

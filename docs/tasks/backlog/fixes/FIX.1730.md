@@ -1,7 +1,7 @@
 ---
 id: "FIX.1730"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,9 +14,9 @@ deep_check: "landing gate and the picture or count named in the verification"
 landed: "bf6cdabed49b 2026-12-25"
 landed_work: "9848fd8bfc68"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "bf6cdabed49b", "verdict": "land", "check": ["house_parts_smoke"], "remaining": "pictures of 93651 right after the start and settled", "source": "storage/topics/bugfixing-1224b/review-independent-1730.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "bf6cdabed49b 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: pictures of 93651 right after the start and settled; a review of what landed (3 commit(s) with changes after the judged bf6cdabed49b)"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1730 — A hobbit front with a round green door stands alone on the ground beside the stone sentry house at Tharbad's north gate (93651, by 11214 east)
@@ -82,3 +82,9 @@ Capture rooms: 93651
 ## Pictures 2026-12-25
 
 93651 from three sides on fix/1730-stray-front-1225: no hobbit front stands beside the sentry house (storage/rented/results/fix-1730-stray-front-1225-1225-135004-1893899/pics). A first picture right after the start is still wanted; it is in the laptop's run on ready-1225i.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

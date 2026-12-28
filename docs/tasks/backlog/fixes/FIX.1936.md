@@ -1,7 +1,7 @@
 ---
 id: "FIX.1936"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "a2bc41d15cf7 2026-12-27"
 landed_work: "601f7ec112cc"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "b8ca68a568af", "verdict": "land", "check": ["hidden_way_other_room_smoke"], "remaining": "none blocking; a test that the exit mark returns once found", "source": "storage/topics/bugfixing-1224b/review-independent-47.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "a2bc41d15cf7 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: none blocking; a test that the exit mark returns once found; a review of what landed (6 commit(s) with changes after the judged b8ca68a568af) \u00b7 planned: scenario \u00b7 no doorway of an unfound covered way is drawn for the room that covers it, counted over all such ways by a smoke"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1936 — A hidden way gives itself away: its doorway arch shows through the faded near wall before it is found (1590 south, 1691 north)
@@ -101,3 +101,9 @@ fix/1922-wall-gaps-1226 @ c71329bbe3: 178 faces in a whole wall no longer show t
 - source: storage/topics/bugfixing-1224b/review-independent-47.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

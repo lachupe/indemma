@@ -1,7 +1,7 @@
 ---
 id: "FIX.1747"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1747"
 landed: "3ccc3d399bd3 2026-12-27"
 landed_work: "60b245105de8"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "b7efeb82e577", "verdict": "land", "check": ["bridge_deck_crowd_smoke"], "remaining": "stairs_smoke, room_ladder_smoke, map_smoke, one_building_map_smoke to be compared with main; rooms left with no free place not counted", "source": "storage/topics/bugfixing-1224b/review-independent-56.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "3ccc3d399bd3 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: stairs_smoke, room_ladder_smoke, map_smoke, one_building_map_smoke to be compared with main; rooms left with no free place not counted; a review of what landed (4 commit(s) with changes after the judged b7efeb82e577) \u00b7 planned: scenario \u00b7 Full-map stand-place census against side pieces has 0 hits or obstacle list includes side rocks"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1747 — People in a room may stand in the rocks at its sides: the list of obstacles holds no side pieces
@@ -109,3 +109,9 @@ Found by the worker of FIX.1709 and confirmed by the Opus reviewer by reading (s
 ## Compared with main
 
 stairs_smoke (107215, 108615), map_smoke (three spaces) and one_building_map_smoke (7988 over 8035) fail on main c7a5ea6b09 with the same rooms and numbers; room_ladder_smoke and room_mobs_smoke pass on b7efeb82e5. Nothing of this change.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

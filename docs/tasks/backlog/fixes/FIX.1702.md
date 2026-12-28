@@ -1,7 +1,7 @@
 ---
 id: "FIX.1702"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -13,9 +13,9 @@ deep_check: "landing gate; pictures where a room is named"
 landed: "7fe23dc9ffbc 2026-12-26"
 landed_work: "c3415e17a2b6"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "bc9ee2dd69b9", "verdict": "land", "check": ["test_readings_materials.py", "ceilings_smoke"], "remaining": "the bake; pictures of 8071 111187 111188 119779 119800 and outside 17480; lay_roof_record removed after the bake", "source": "storage/topics/bugfixing-1224b/review-independent-1702.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "7fe23dc9ffbc 2026-12-26"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: the bake; pictures of 8071 111187 111188 119779 119800 and outside 17480; lay_roof_record removed after the bake; a review of what landed (41 commit(s) with changes after the judged bc9ee2dd69b9)"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1702 — Seven elven rooms whose words name stone overhead get the plaster ceiling; they should have pale dressed stone
@@ -85,3 +85,9 @@ Found while curing FIX.1688. Seven elven rooms whose own words name stone overhe
 ## Seen in the new world
 
 2026-12-26, world of nb1226, looking up, pictures storage/rented/results/tmp-bf-nobake-on-main-1226-1226-165913-934763/pics/u*.png. 8071, 111187, 111188: pale dressed stone overhead. 119778, 119779, 119800 and 102075: a dark blotched stone, right for their words (black slate). 17480 from outside: no fault seen (storage/rented/results/tmp-bf-nobake-on-main-1226-1226-161929-4133904/pics/b17480.png). Left: remove lay_roof_record from ceilings_smoke.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

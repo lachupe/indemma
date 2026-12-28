@@ -1,7 +1,7 @@
 ---
 id: "FIX.1978"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "e98516c1f13c 2026-12-28"
 landed_work: "d67747a9cbe6"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "e0ad16023f21", "verdict": "land", "check": ["test_layout_elevation.py"], "remaining": "needs the bake (3l, 6e, 6w, 8s, 8); then look at 117725 east, 117714 south, 117699 east, 117669 north, 118068 east", "source": "storage/topics/bugfixing-1224b/review-independent-58.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "e98516c1f13c 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: needs the bake (3l, 6e, 6w, 8s, 8); then look at 117725 east, 117714 south, 117699 east, 117669 north, 118068 east; a review of what landed (51 commit(s) with changes after the judged e0ad16023f21) \u00b7 planned: scenario \u00b7 117725 east and 117726 east: the recorded step equals the ground gap"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1978 — The step between a street and a house with a fine floor is computed with the wrong sign
@@ -74,3 +74,9 @@ across() in bake/layout_py/map_elevation.py: where either room is a lifted house
 - remaining: needs the bake (3l, 6e, 6w, 8s, 8); then look at 117725 east, 117714 south, 117699 east, 117669 north, 118068 east
 - source: storage/topics/bugfixing-1224b/review-independent-58.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

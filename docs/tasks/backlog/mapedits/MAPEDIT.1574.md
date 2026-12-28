@@ -1,12 +1,12 @@
 ---
 id: "MAPEDIT.1574"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 request_id: "7ea1801e6ced241ebe4ba50f3ebf51a9"
 requested_at: "2026-12-27T00:30:28Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
@@ -15,10 +15,8 @@ fast_check: "headless rule tests for the changed rule"
 deep_check: "quick_gate landing on the tip; pictures of the room after the bake"
 landed: "b2cabe26bd3d 2026-12-28"
 implementers: ["Bugfixing", "Homestead map edits: Ingrove, log walls, floors", "Homestead mapedits", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "d0b81525-ae09-41a5-8f2f-9af3ea661568"]
-stage: "in-progress"
-branch: "probe/homestead-1228"
-worktree: "mume3d-bf-1776"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "probe/homestead-1228", "started": "2026-12-28T18:40:44Z"}
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # MAPEDIT.1574 — This textures are real plain, esp on low level of graphics
@@ -192,3 +190,9 @@ The landing a3dc2e22eecb names it in a `Fixes:` trailer, but its rooms (9560) pr
 ## Decisions and evidence
 
 28 Dec, Bugfixing: 9560 in 0.5.1 shows single straw stalks on a darker floor (storage/topics/bugfixing-1224b/1572-1574-sheet.png), high graphics. Low graphics still to be seen.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1764"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,9 +13,9 @@ deep_check: "a whole-map count of wall props in ways"
 landed: "4e36e18bcb68 2026-12-26"
 landed_work: "c3415e17a2b6"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "2f27e4f23e89", "verdict": "land", "check": ["hung_ways_smoke", "props_smoke"], "remaining": "test measures for itself again; merge on the joint branch; landing", "source": "storage/topics/bugfixing-1224b/review-independent-1764.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "4e36e18bcb68 2026-12-26"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: test measures for itself again; merge on the joint branch; landing; a review of what landed (3 commit(s) with changes after the judged 2f27e4f23e89) \u00b7 planned: scenario \u00b7 props_smoke passes for 9420 with the limit unchanged"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1764 — Torch of room 9420 (At a Checkpoint) hangs into the way through its side since nb2256
@@ -70,3 +70,9 @@ props_smoke is red on main 4b0e4589f3 (rented run probe-bugfixing-main-1226-1226
 - remaining: test measures for itself again; merge on the joint branch; landing
 - source: storage/topics/bugfixing-1224b/review-independent-1764.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

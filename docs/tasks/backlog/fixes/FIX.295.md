@@ -1,7 +1,7 @@
 ---
 id: "FIX.295"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.295"
@@ -10,8 +10,8 @@ implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec", "Bugfixing", "aa55e664-a0
 landed: "7609da826a3a 2026-12-26"
 landed_work: "0d16753efe5a"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "0d16753efe5a", "verdict": "land", "check": ["test_shores.py"], "remaining": "bake from step 5; ShippedOutline green on it; baked dry specks not over 147; pictures 6757 99833 101579 104365 110836 16465 16466 15265 875 17243 114593 11916 12584 7424 8199 256 116797 16450 and steep water 7006 14680 16426 15142 110843", "source": "storage/topics/bugfixing-1224b/review-independent-295.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "7609da826a3a 2026-12-26"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: bake from step 5; ShippedOutline green on it; baked dry specks not over 147; pictures 6757 99833 101579 104365 110836 16465 16466 15265 875 17243 114593 11916 12584 7424 8199 256 116797 16450 and steep water 7006 14680 16426 15142 110843"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.295 — Curve in the River 110836: the water's outlines wander like a shore, no cell corners or stacked flat rectangles
@@ -135,3 +135,9 @@ Cause: planes_faces.carve_and_fill measured each channel from the straight line 
 ## Decisions and evidence
 
 2026-12-26, Bugfixing, pictures on main d8e79d7a0e (storage/rented/results/main-1226-024332-727952/pics): natural shores with a pale rim at 6757, 16465, 16466, 7006, 104366. NOT reached at 110836 (the pool west of the room ends in a straight edge, the falls south drop from a straight lip), 110843, 15142, 14680, 11916 and 17243 (square pool corners), 104365 (straight island edges). Stays open.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

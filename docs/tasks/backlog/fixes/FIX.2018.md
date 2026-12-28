@@ -1,7 +1,7 @@
 ---
 id: "FIX.2018"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ landed: "71279686b128 2026-12-28"
 landed_work: "71279686b128"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "57462a6cf268", "verdict": "land", "check": ["crest_ground_smoke"], "remaining": "pictures of the landed state", "source": "storage/topics/bugfixing-1224b/review-independent-105.md", "landed": "71279686b128 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: pictures of the landed state \u00b7 planned: scenario \u00b7 the acceptance lines hold in a test and in pictures of the named rooms"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2018 — Flat grey facets without a ground texture between the street and a house front (117664 east)
@@ -89,3 +89,9 @@ Variant C approved from pictures on 27 Dec (storage/topics/bugfixing-1224b/2018-
 - remaining: pictures of the landed state
 - source: storage/topics/bugfixing-1224b/review-independent-105.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

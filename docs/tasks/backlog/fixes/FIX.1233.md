@@ -1,7 +1,7 @@
 ---
 id: "FIX.1233"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ dropped_requests: ["FIX.1008"]
 landed: "a64dadc7a9e5 2026-12-25"
 track: "Bugfixing"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "agy-ca702afd", "refix-1233"]
-stage: "live"
-stage_note: "landed (9848fd8bfc); not checked in the game yet"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1233 — A way down whose climb is drawn in the room below shows no opening in its own floor (118101 Top of an Enormous Yew, MAPEDIT.1407)
@@ -133,3 +133,9 @@ The landing 103a4ca85370 names it in a `Fixes:` trailer, but its rooms (118101) 
 ## Bugfixing 2026-12-25
 
 Cured in main by a64dadc7a9 (in the shipped cave shell of 10:15): 104838's way down is an open pit in the picture (57 per cent covered before, 0 now). Known cave ways down covered over 90 per cent: 16 before, 0 now. Left: 116245 a 16 per cent sliver; 60847 and 120026 are water ways. A rule test (tests/test_way_records_shipped.py) follows on fix/1233-yew-way-down-1225 @ 58914f21f1.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

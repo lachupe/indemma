@@ -1,7 +1,7 @@
 ---
 id: "FIX.1691"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,9 +14,9 @@ deep_check: "plain_houses.py --check and post-bake look"
 landed: "6b830da952fe 2026-12-26"
 landed_work: "c3415e17a2b6"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "b315b7d9a1a8", "verdict": "land", "check": ["test_kit_house.py"], "remaining": "Its bake, then pictures of 117590 and 117589; model_doors.py --check on the merged head.", "source": "storage/topics/bugfixing-1224b/review-independent-1691.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "6b830da952fe 2026-12-26"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Its bake, then pictures of 117590 and 117589; model_doors.py --check on the merged head.; a review of what landed (24 commit(s) with changes after the judged b315b7d9a1a8) \u00b7 planned: scenario \u00b7 Rickety Residence 117590 is drawn as type house (intact) while 117589 keeps its broken roof"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1691"]
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1691 — 117590, whose text says the room is intact, is drawn as a ruin like the rest of the Rickety Residence
@@ -87,3 +87,9 @@ Updated: 2026-12-25 CET. Open; does not hold the housekit package.
 - source: storage/topics/bugfixing-1224b/review-independent-1691.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

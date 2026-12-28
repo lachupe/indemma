@@ -1,7 +1,7 @@
 ---
 id: "FIX.1697"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,9 +14,9 @@ deep_check: "rented picture of 93651 from user camera"
 landed: "d2a5fd5b6dd5 2026-12-26"
 landed_work: "c3415e17a2b6"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "3c50e5ac8308", "verdict": "land", "check": ["test_side_kits.py"], "remaining": "Needs its bake (5, 7, 7s and followers), then pictures of 93651.", "source": "storage/topics/bugfixing-1224b/review-independent-1697.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "d2a5fd5b6dd5 2026-12-26"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Needs its bake (5, 7, 7s and followers), then pictures of 93651.; a review of what landed (24 commit(s) with changes after the judged 3c50e5ac8308); camera unclear: the text of FIX.1697 names FIX.1685; say whose request it is with task_index.py set FIX.1697 --request=ID, or --drop-request=ID --note=WHY where it is only quoted \u00b7 planned: scenario \u00b7 Every wall bay foot of sentry house 93651 reaches the ground with no water or sky showing under south wall west end"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1697"]
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1697 — Sentry house 93651: the south wall's west bay has a short foot and water shows under it
@@ -62,3 +62,9 @@ Blockers / unverified: cause unproved
 - remaining: Needs its bake (5, 7, 7s and followers), then pictures of 93651.
 - source: storage/topics/bugfixing-1224b/review-independent-1697.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

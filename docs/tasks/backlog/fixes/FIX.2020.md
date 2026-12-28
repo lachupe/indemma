@@ -1,7 +1,7 @@
 ---
 id: "FIX.2020"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "fe8bb962aa82 2026-12-28"
 landed_work: "d67747a9cbe6"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "320e2edaaf47", "verdict": "land", "check": ["test_building_fronts.py"], "remaining": "the bake: rules_build_smoke green on 118836 east, no other front moved", "source": "storage/topics/bugfixing-1224b/review-independent-68.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "fe8bb962aa82 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: the bake: rules_build_smoke green on 118836 east, no other front moved; a review of what landed (28 commit(s) with changes after the judged 320e2edaaf47) \u00b7 planned: scenario \u00b7 the acceptance lines hold in a test and at the named rooms"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2020 — rules_build_smoke is red: two portal models float with no foot (Circle under the Black Trees 8.5, Tree Village 4.2) and one stands on water (Guardroom by the Covered Bridge)
@@ -73,3 +73,9 @@ The same reds were seen on a774a1a1a7 (second bake batch, before the FIX.2002 ch
 - remaining: the bake: rules_build_smoke green on 118836 east, no other front moved
 - source: storage/topics/bugfixing-1224b/review-independent-68.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

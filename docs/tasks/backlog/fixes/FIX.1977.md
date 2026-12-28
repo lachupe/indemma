@@ -1,7 +1,7 @@
 ---
 id: "FIX.1977"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "81368e9a0b32 2026-12-27"
 landed_work: "81368e9a0b32"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "b8b3e6bdfae9", "verdict": "land", "check": ["test_side_kits.py"], "remaining": "after the bake: 60192 beside its arch, 37210 north's corner", "source": "storage/topics/bugfixing-1224b/review-independent-45.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "81368e9a0b32 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: after the bake: 60192 beside its arch, 37210 north's corner \u00b7 planned: scenario \u00b7 No lower course on a shared side ends below the foot of its upper course, counted over the map; 60217 south and 117690 north read closed"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1977 — A lower wall under a higher floor stops at one module height and leaves a gap on taller drops
@@ -99,3 +99,9 @@ Stacked lower courses are built with FIX.1908 on fix/1907-walls-and-doors-1226 @
 - source: storage/topics/bugfixing-1224b/review-independent-45.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

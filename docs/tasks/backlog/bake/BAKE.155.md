@@ -1,7 +1,7 @@
 ---
 id: "BAKE.155"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bake"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "room_table_smoke with the placed file after its bake"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "8d8984495c88 2026-12-27"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "4e084c3ac590", "verdict": "land", "check": ["test_map_table.py", "room_table_parts_smoke"], "remaining": "bake 8g 8m 8t 9", "source": "storage/topics/bugfixing-1224b/review-independent-1727.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "8d8984495c88 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: bake 8g 8m 8t 9; a review of what landed (274 commit(s) with changes after the judged 4e084c3ac590)"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # BAKE.155 — map.var of 8m holds the hash of the map: compare with the map's sum in manifest.json instead
@@ -58,3 +58,9 @@ Blockers / unverified: to check: every way a world reaches a player's machine (s
 - remaining: bake 8g 8m 8t 9
 - source: storage/topics/bugfixing-1224b/review-independent-1727.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

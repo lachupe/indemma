@@ -1,7 +1,7 @@
 ---
 id: "FIX.386"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -9,10 +9,10 @@ owner: "unassigned"
 landed: "9ca4ac6b3dd4 2026-12-26"
 landed_work: "c3415e17a2b6"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "9ca4ac6b3dd4", "verdict": "land", "check": ["test_side_land.py"], "remaining": "A saved run of test_side_land.py.", "source": "storage/topics/bugfixing-1224b/review-independent-386.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "9ca4ac6b3dd4 2026-12-26"}
-stage: "shots"
-stage_note: "test-only: python3 tools/verify_tickets.py prove FIX.386 \u00b7 Missing to close: the rest of the work: A saved run of test_side_land.py.; a review of what landed (24 commit(s) with changes after the judged 9ca4ac6b3dd4)"
 prove_by: "fall_rule_smoke,protocol_frames_contract_smoke,test_cache.py,test_quick_gate_cache.py,test_quick_gate_gate.py,test_quick_gate_verifier.py,test_separator_audit.py,test_side_land.py,test_surface_native.py,water_flume_smoke,water_sheet_smoke"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-386"]
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.386 — Tests: fix or delete the cases that are always skipped or cannot fail (quick_gate strace cases, surface_native, water_flume/water_sheet SKIP passes, side_land, separator_audit)
@@ -70,3 +70,9 @@ The six strace tests run on arch today without a skip (28 and 11 OK); strace on 
 - remaining: A saved run of test_side_land.py.
 - source: storage/topics/bugfixing-1224b/review-independent-386.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1497"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfi
 landed: "f031a292e2f8 2026-12-25"
 landed_work: "b75823a24294"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "b75823a242", "verdict": "land", "check": ["reach_preload_smoke"], "remaining": "a third green run in the final wording; one green run on main", "source": "storage/topics/bugfixing-1224b/review-independent-1497.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "f031a292e2f8 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: a third green run in the final wording; one green run on main \u00b7 planned: scenario \u00b7 reach_preload_smoke green three times"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1497 — reach_preload_smoke is red on main: plans, frame switch, rooms built in steps
@@ -84,3 +84,9 @@ The smoke's outdated expectations are repaired on fix/1497-reach-preload-red-122
 ## Note 2026-12-25
 
 2026-12-25 (Bugfixing): third uncached green run of reach_preload_smoke at b75823a242 (fix-1497-green-1225-1225-082601-1950473, 196 s), after 081147 and 082002. Handed over for landing (63670661d62a). Left: one green run on main.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1513"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "pictures of the eight ways"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "8d8984495c88 2026-12-27"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "399e9cb7b0be", "verdict": "land", "check": ["covered_side_leaf_smoke"], "remaining": "four own-room views; five house-model doors on the covered face; a leaf found while open has no test", "source": "storage/topics/bugfixing-1224b/review-independent-546b.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "8d8984495c88 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: four own-room views; five house-model doors on the covered face; a leaf found while open has no test; a review of what landed (243 commit(s) with changes after the judged 399e9cb7b0be) \u00b7 planned: scenario \u00b7 with Discovery on and the way not found nothing of the leaf passes into the covered room"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1513 — A hidden door's leaf comes through into the room it is secret from
@@ -90,3 +90,9 @@ Checked 2026-12-24 (refix): no new code. The fix 73aa92bafe (with ddb47d543a, e6
 - remaining: four own-room views; five house-model doors on the covered face; a leaf found while open has no test
 - source: storage/topics/bugfixing-1224b/review-independent-546b.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.641"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -9,8 +9,8 @@ owner: "unassigned"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "8d8984495c88 2026-12-27"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "c3415e17a2b6", "verdict": "land", "check": ["test_shell_rock.py"], "remaining": "pictures of the freed storeys after the bake", "source": "storage/topics/bugfixing-1224b/review-independent-1741.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "8d8984495c88 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: pictures of the freed storeys after the bake; a review of what landed (218 commit(s) with changes after the judged c3415e17a2b6)"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.641 — Built rooms beside cave 5114 (weathertop-2) read as flat floating slabs
@@ -121,3 +121,9 @@ Not decided by the pictures of the 10:15 bake: see storage/topics/bugfixing-1224
 ## Seen in the new world
 
 5113 looked at (storage/rented/results/tmp-bf-nobake-on-main-1226-1226-164928-549136/pics/h5113.png): it lies in its rock, not floating. Left: along its north wall jagged pieces of the floor stick out over the rock's edge.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

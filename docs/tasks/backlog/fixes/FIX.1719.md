@@ -1,7 +1,7 @@
 ---
 id: "FIX.1719"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ landed: "f6876fb22aa8 2026-12-26"
 landed_work: "cae9b2db9549"
 implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "f6876fb22a", "verdict": "land", "check": ["test_edges_sides.py"], "remaining": "test_way_window_gates.py run without a skip on the new bake; pictures of 101335 east and 37392 north", "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "f6876fb22aa8 2026-12-26", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: test_way_window_gates.py run without a skip on the new bake; pictures of 101335 east and 37392 north; a review of what landed (27 commit(s) with changes after the judged f6876fb22a) \u00b7 planned: scenario \u00b7 Row 37391:south and 37392:north has both faces' window middle on the drawn gate"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1719 — Bake: a way window's middle is up to 4 m off where the two rooms' rects do not touch
@@ -102,3 +102,9 @@ Session 945cc9a8 gave this ticket to Bugfixing (its answers 9de172808ca6 and da2
 - remaining: test_way_window_gates.py run without a skip on the new bake; pictures of 101335 east and 37392 north
 - source: storage/topics/bugfixing-1224b/review-independent-66.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

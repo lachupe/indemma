@@ -1,7 +1,7 @@
 ---
 id: "FIX.1987"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "pictures near and far"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "c408b8ab6822 2026-12-28"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "eba62df529aa", "verdict": "land", "check": ["far_levels_smoke"], "remaining": "picture after the landing", "source": "storage/topics/bugfixing-1224b/review-independent-50.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "c408b8ab6822 2026-12-28"}
-stage: "shots"
-stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: picture after the landing; a review of what landed (it judged eba62df529aa, the work is c408b8ab6822); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 The facade at 104477 looks the same near and far"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1987 — Forlond wall textures break at distance on Lhun Street
@@ -166,3 +166,9 @@ Main 049c22b380, room 104477 from the player's own camera (pose -29.02:5.9:671.6
 ## Audit against git 2026-12-27
 
 Checked against git: 5f5ed88d93 (fix/far-models-1227b) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with Bugfixing, who can pick it up again for what is left. Its last stage note was: Queued at Orga Small, gate passed.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

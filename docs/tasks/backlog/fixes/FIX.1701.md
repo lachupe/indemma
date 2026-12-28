@@ -1,7 +1,7 @@
 ---
 id: "FIX.1701"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "landing gate and the picture or count named in the verification"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "57018b20d81e 2026-12-28"
 landed_work: "d67747a9cbe6"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1701 — Lake 115892: black gap between ceiling edge and rock wall at the upper right (also on main)
@@ -105,3 +105,9 @@ Capture rooms: 115892
 ## Decisions and evidence
 
 2026-12-26, Bugfixing, pictures on main d8e79d7a0e (storage/rented/results/main-1226-024312-726413/pics): 115892 north and east, 115893 west, 115894 south: no gap between ceiling and rock. 34381 east is NOT closed (black over a torn wall top): FIX.1768. 96469 east: a band of rock in the opening, FIX.1769.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

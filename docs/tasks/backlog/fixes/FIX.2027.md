@@ -1,7 +1,7 @@
 ---
 id: "FIX.2027"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "5bb0c9a786a4 2026-12-28"
 landed_work: "d67747a9cbe6"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "6c146792429f", "verdict": "land", "check": ["elevation_frames_smoke"], "remaining": "none", "source": "storage/topics/bugfixing-1224b/review-independent-70.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "5bb0c9a786a4 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: none; a review of what landed (28 commit(s) with changes after the judged 6c146792429f) \u00b7 planned: scenario \u00b7 the acceptance lines hold in a test and at the named rooms"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2027 — Other places subtract the raises of two rooms that stand on different grounds (a lifted house beside a street), as FIX.1978 did
@@ -70,3 +70,9 @@ Review 58 of FIX.1978 names places alike in kind, their effect not counted: map_
 - remaining: none
 - source: storage/topics/bugfixing-1224b/review-independent-70.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

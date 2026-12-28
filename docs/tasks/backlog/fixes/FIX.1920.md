@@ -1,7 +1,7 @@
 ---
 id: "FIX.1920"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "f236545866e1 2026-12-27"
 landed_work: "81368e9a0b32"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "0ed13f4a91d9", "verdict": "land", "check": ["test_side_kits.py"], "remaining": "on the merge with fix/1754-rest-1226: recount the changed sides, rerun test_side_kits and test_side_frames", "source": "storage/topics/bugfixing-1224b/review-independent-28.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "f236545866e1 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: on the merge with fix/1754-rest-1226: recount the changed sides, rerun test_side_kits and test_side_frames; a review of what landed (58 commit(s) with changes after the judged 0ed13f4a91d9) \u00b7 planned: scenario \u00b7 house, leaf and ground of a front meet, counted over all fronts"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "chat with the session Bugfixing, on the count of landed tickets not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1920 — 105226 north (Rivendell): the house hangs in the air above its own door leaf, with sky and far land under its walls
@@ -85,3 +85,9 @@ Blockers / unverified: <explicit, or none>
 - source: storage/topics/bugfixing-1224b/review-independent-28.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: chat with the session Bugfixing, on the count of landed tickets not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
