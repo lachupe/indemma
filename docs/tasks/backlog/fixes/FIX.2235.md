@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "the street face of a covered, unfound way stays plain wall after a visit indoors"}
 topic_plan: "self"
 fast_check: "hidden_house_side_smoke"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/drawn-face-kept-1228"
+worktree: "mume3d-bf-drawnface"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-drawnface", "branch": "fix/drawn-face-kept-1228", "started": "2026-12-28T22:59:29Z"}
 ---
 
 # FIX.2235 — A house front shows a secret way from the street once the room behind it was visited
