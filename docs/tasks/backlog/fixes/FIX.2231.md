@@ -12,23 +12,19 @@ verification: {}
 # FIX.2231 — A large square dark panel stands above the cave at some ways into another space (797, 3146, 18774, 113335)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: seen by the Bugfixing session, 2026-12-28, on pictures of FIX.1985.
+Outcome: the dark panel behind a cave shell's way into another space never shows past the shell from the map camera.
+Seen from a high orbit at 797, 3146, 18774 and 113335. By the code 11 underground rooms have such a panel on main: 797, 3146, 3167, 11696, 14675,
+17658, 18157, 18381, 18774, 111353, 113335 (`shell_blind`, neither pulled nor cut). No picture of main itself.
+FIX.1985 cuts the panels of built rooms to their opening in opening_dark.gdshader (`cut`); the same cut may serve here.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At the 11 rooms no panel stands past the shell from the map camera, and the way still looks dark from inside.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A smoke that counts panel corners outside the shell's outline, red before.
 
 ## Decisions and evidence
 
