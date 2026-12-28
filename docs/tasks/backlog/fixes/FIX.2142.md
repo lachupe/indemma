@@ -1,7 +1,7 @@
 ---
 id: "FIX.2142"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -10,6 +10,8 @@ verification: {"scenario": "117032 west shows a gate as high as its wall"}
 topic_plan: "self"
 fast_check: "a test on the height rule, red first"
 deep_check: "landing gate"
+closed: "2026-12-28"
+superseded_by: "FIX.1945"
 ---
 
 # FIX.2142 — A tall timber gate stands in a wall that reaches only to the waist
@@ -47,3 +49,7 @@ Implemented: nothing
 Validation: none
 Next action: pick up
 Blockers / unverified: none
+
+## Superseded 2026-12-28 by FIX.1945
+
+the same gates; FIX.1945 is older and names the cause
