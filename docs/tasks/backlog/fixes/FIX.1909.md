@@ -220,3 +220,7 @@ Proposed, waiting for the user: sky and plain show only through the opening; rou
 Asked "should the blue around caves go away when seen from above?" (recommended: yes), the user answered, 2026-12-28: "yes, improve terrain. Also squares are not so nice".
 Read as: no sky-blue round the rock seen from above; and the land outside a way must not lie there as flat, hard-edged square tiles (the green
 squares left and below in the picture above) but read as terrain, or not be seen from above at all. Look out through the opening: unchanged.
+
+## Note 2026-12-28
+
+Handed over for landing with FIX.1938 (fix/1938-hidden-cave-ways-1228 @ 93302c085e, later bake). 'Seen from above' is now FIX.2176. After the bake, pictures at 13h, clear: up of 111353, 123219, 111942, 108047, 7314; 112397 east, 100838 east, 17874 west; then close. Bugfixing laptop ends 2026-12-28; notes: storage/bugfix-1226 on arch (HANDOVER-2026-12-28.md).
