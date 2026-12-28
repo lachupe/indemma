@@ -155,6 +155,11 @@ def growth_hands(rows, rooms, ids):
     return out
 
 
+def refuse_accents(rec, hand):
+    refused = (hand or {}).get("without", ())
+    rec["accents"] = [a for a in rec["accents"] if a[0] not in refused]
+
+
 def room_growth(mm, keys, readings, hands):
     out = {}
     for i, room in mm.items():
@@ -754,8 +759,7 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
             rec["growth"] = growth
             if growth.get("under") == "none":
                 rec["accents"] = [a for a in rec["accents"] if a[0] not in UNDERGROWTH]
-        refused = hands.get(rid, {}).get("without", ())
-        rec["accents"] = [a for a in rec["accents"] if a[0] not in refused]
+        refuse_accents(rec, hands.get(rid))
         ground = hands.get(rid, {}).get("ground")
         if ground:
             rec["base"] = [(ground, 1.0)]

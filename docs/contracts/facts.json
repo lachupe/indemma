@@ -6830,7 +6830,7 @@
   },
   {
    "id": "land.growth",
-   "sees": "tree density, standing undergrowth and a hand's word for saplings on dry land, from a hand request over the room’s own words, with tree name facts only absent described cover and growth",
+   "sees": "tree density, standing undergrowth, a hand's word for saplings and the accent pieces a hand row keeps out of a room (`without`) on dry land, from a hand request over the room’s own words, with tree name facts only absent described cover and growth",
    "stage": "7c cover",
    "owner": "bake/surface/cover_stage.py:growth_of",
    "record": "cover.json rooms[].growth and local_growth outside the raster, projected to world.json surface.cover.growth for the game",

@@ -57,6 +57,15 @@ class OwnCover(unittest.TestCase):
         self.assertEqual(list(profiles), ["1"])
         self.assertEqual(profiles["1"]["stand"], "scattered")
 
+    def test_a_refused_accent_kind_leaves_the_rooms_cover_record(self):
+        records = cs.fill(rooms((1, "FIELD", "a", [])),
+                          {1: {"base": [("grass", 1.0)], "accents": [("ruined_barn", "few"), ("bushes", "few")],
+                                 "state": "unknown", "variant": cc.VARIANT_PLAIN, "conf": 1.0}})
+        cs.refuse_accents(records[1], {"without": ["ruined_barn"]})
+        self.assertEqual([kind for kind, _size in records[1]["accents"]], ["bushes"])
+        cs.refuse_accents(records[1], None)
+        self.assertEqual([kind for kind, _size in records[1]["accents"]], ["bushes"])
+
     def test_growth_request_controls_only_the_named_layer_unless_bare(self):
         row = reading(accents=[("thicket", None, "whole", 0.9, "thicket")])
         row["trees"] = ["thick", [], "old", "closed", {}, 0.9, "trees"]

@@ -95,6 +95,11 @@ class CampRoomTest(unittest.TestCase):
                         if key not in WAYS_EAST_AND_WEST_ONLY:
                             self.assertTrue(west >= HALF_ARM or east <= -HALF_ARM, "across the way north or south")
 
+    def test_a_camp_hides_nothing_its_words_name_and_it_does_not_replace(self) -> None:
+        entry = read_json("data", "overlays", "layout_hand.json")["rooms"]["mume:7116218"]
+        self.assertIn("tent", entry["suppress"])
+        self.assertFalse({"barrel", "clothesline"} & set(entry["suppress"]))
+
     def test_no_two_camps_are_alike(self) -> None:
         sets = [tuple(sorted(item["prop"] for item in items)) for items in self.rooms.values()]
         self.assertEqual(len(set(sets)), len(sets))
@@ -127,6 +132,12 @@ class CampOutsideTest(unittest.TestCase):
                                                           math.radians(piece["turn"]))
                     self.assertGreaterEqual(min(west, south), -half - 0.01)
                     self.assertLessEqual(max(east, north), half + 0.01)
+
+    def test_no_outpost_is_drawn_twice(self) -> None:
+        gems = read_json("data", "overlays", "gems_hand.json")["gems"]
+        fronted = {gem["space"] for gem in gems if gem.get("gem") == "instance_front"}
+        self.assertIn("space:blackened-outpost", fronted)
+        self.assertFalse(fronted & set(self.rows))
 
     def test_no_two_outposts_are_alike(self) -> None:
         layouts = [json.dumps(row["pieces"]) for row in self.rows.values()]
