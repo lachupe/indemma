@@ -10,12 +10,13 @@ verification: {"scenario": "774 north shows no black wedge"}
 topic_plan: "self"
 fast_check: "a red test at the cause"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/2003-black-wedge-1227"
-worktree: "mume3d-bf-1997"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1997", "branch": "fix/2003-black-wedge-1227", "started": "2026-12-27T18:02:58Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "aa7b07fcffd1", "verdict": "land", "check": ["instance_surround_smoke"], "remaining": "By day, one great cavern with a mouth: the apron may show a seam beside the now lit hill. 774 at night, and one roofed room that sees outside.", "source": "storage/topics/bugfixing-1224b/review-independent-92.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-nobake-1228d@aa6f7ab4b59f7ad8b84d6cd4138fad8060a0af29"
+worktree: "mume3d-bf-1997"
+stage_note: "Landing gate PASSED in 240 s on the rented machine, 28 Dec, on main 6bd69ee953. No bake. Independent review: land."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1997", "branch": "fix/bugfixing-nobake-1228d@aa6f7ab4b59f7ad8b84d6cd4138fad8060a0af29", "started": "2026-12-28T07:13:38Z"}
 ---
 
 # FIX.2003 — Room 774 north: a black wedge stands between the sky and the valley seen through the doorway
