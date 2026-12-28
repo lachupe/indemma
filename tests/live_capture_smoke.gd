@@ -379,12 +379,12 @@ func run() -> void:
 	mud(link, "You begin to search the terrain to the west.\nA door!\nx\ny\n")
 	check(records(capture).size() == 3 + LiveCapture.GMCP_PER_RUN, "and nothing more is taken")
 	# The kinds and the consent (FEAT.865).
-	capture._on_menu_id(LiveCapture.MENU_ON)
+	capture.menu.id_pressed.emit(LiveCapture.MENU_ON)
 	capture.fill_menu()
 	check(capture.enabled and capture.menu.item_count == 2 + LiveCapture.KINDS.size() and capture.menu.is_item_separator(1) and capture.menu.is_item_checked(0),
 		"the menu: On, a line, the kinds; On is ticked")
-	capture._on_menu_id(LiveCapture.MENU_KIND_BASE + LiveCapture.KINDS.find(LiveCapture.TEXT))
-	capture._on_menu_id(LiveCapture.MENU_KIND_BASE + LiveCapture.KINDS.find(LiveCapture.WORDINGS))
+	capture.menu.id_pressed.emit(LiveCapture.MENU_KIND_BASE + LiveCapture.KINDS.find(LiveCapture.TEXT))
+	capture.menu.id_pressed.emit(LiveCapture.MENU_KIND_BASE + LiveCapture.KINDS.find(LiveCapture.WORDINGS))
 	var choice: Dictionary = (saved[-1]["prefs"] as Dictionary)["capture_kinds"]
 	check(choice["text"] == false and choice["commands"] == true, "the kinds are kept in the profile: %s" % str(choice))
 	mud(link, "a line nobody wants kept\nPassword: ")
