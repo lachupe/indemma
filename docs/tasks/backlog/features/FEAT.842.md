@@ -84,3 +84,7 @@ Tone pale has no effect on timber walls (textured pieces), so the houses get a p
 ## Review 1 and answers, 2026-12-28
 
 Review 1 (Sonnet, on 6bd3ea41c5): hold, <storage>/topics/feat-842/review-1.md. Answers: the kit does not spread, only the ten houses change (real baked layout, wall_groups.txt beside it); no outside key means the same boards on both faces, as bree_board; the Bree leaf fits this doorway, the elven one is 3.6 high. 116627 Stairs belongs to the hut's house and turns to rough stone with it: accepted, its words say stone. Open for the pictures: street face, 1959 west window, 1600 north window. Tip now 884400a692, merges cleanly with integration/rivendell-valley-1228.
+
+## Review 2 and answers, 2026-12-28
+
+Review 2 (Sonnet, high effort, on 884400a692): no design fault; hold until baked and tested, <storage>/topics/feat-842/review-2.md with the landing order. test_model_stand_ins is red until the five new wall models have rows in data/render/model_stand_ins.json: import and tool run on the rented machine now (arch is frozen for nb4-1228). test_house_drawers_ratchet is red until elven_roofs.json is planned anew after the bake. Rivendell's arcade columns and front arches are left out on purpose: these are simple wooden houses. Open for the pictures as well: 1602's painted shut door is the elven stone arch in a board wall. Not run so far: Godot, bake, gate, pictures.
