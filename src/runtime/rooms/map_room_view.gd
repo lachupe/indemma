@@ -758,8 +758,9 @@ static func built_passage(catalogue: MapCatalogue, room: String, far: String) ->
 	return other_space(catalogue, room, far) and not BakedRooms.flag(catalogue, room, "cave") and not BakedRooms.flag(catalogue, far, "cave")
 
 static func dark_behind(catalogue: MapCatalogue, room: String, side: int, far: String, high: float, flight: bool = false) -> bool:
-	if other_space(catalogue, room, far):
-		return true
+	return other_space(catalogue, room, far) or dark_underground(catalogue, room, side, far, high, flight)
+
+static func dark_underground(catalogue: MapCatalogue, room: String, side: int, far: String, high: float, flight: bool = false) -> bool:
 	return BakedRooms.sky(catalogue, room) == BakedRooms.UNDERGROUND and not looks_out(catalogue, room, side) \
 		and (flight or leads_elsewhere(catalogue.layout, room, side, far) or not catalogue.drawn(far) \
 		or absf(gap_at_line(catalogue.layout, room, side, far)) >= high)
@@ -898,7 +899,7 @@ static func shell_blind(catalogue: MapCatalogue, id: String, side: int) -> Array
 				or not window.has("at") or not window.has("width") or not layout.room_table.has(far) or not shell_ends_open(catalogue, id, side, far):
 			continue
 		var opening := Vector3(opening_centre(layout, pieces, ways, id, id, side, window), float(window["width"]) * 0.5 + SHELL_MOUTH, float(window.get("height", 0.0)) + SHELL_MOUTH)
-		if dark_behind(catalogue, id, side, far, opening.z):
+		if dark_underground(catalogue, id, side, far, opening.z):
 			blind.append(opening)
 	return blind
 
