@@ -170,12 +170,9 @@ def way_spot(layout, id, place):
     return gm.v2(float(at[0]) * dims[0], float(at[1]) * dims[1])
 
 
-def entrance_reach(layout, entrance, place):
+def entrance_middle(layout, entrance):
     cell = ml.cell_of(layout, entrance)
-    middle = gm.mul2(gm.sub2(ml.centre_of(layout, entrance), gm.v2_of(cell)), grid.CELL_UNITS)
-    if not place:
-        return middle
-    return gm.add2(middle, way_spot(layout, entrance, place))
+    return gm.mul2(gm.sub2(ml.centre_of(layout, entrance), gm.v2_of(cell)), grid.CELL_UNITS)
 
 
 def storey_fit(layout, parent, stairwell, reach, low, high, entrance, level):
@@ -247,13 +244,14 @@ def place_vertical(layout, record, ways=None):
         low = gm.min2i(low, Vector2i(cell[0], cell[1]))
         high = gm.max2i(high, Vector2i(cell[0], cell[1]))
     stairwell = gm.v2(origin[0] + at[0] / grid.CELL_UNITS, origin[1] + at[1] / grid.CELL_UNITS)
-    reach = entrance_reach(layout, entrance, ways.get("inside", {})) if seated else gm.ZERO2
+    middle = entrance_middle(layout, entrance)
+    reach = way_spot(layout, entrance, ways.get("inside", {})) if seated else gm.ZERO2
     meet = seated and bool(ways.get("inside", {}))
-    best = storey_fit(layout, parent, stairwell, reach, low, high, entrance_cell, level)
+    best = storey_fit(layout, parent, stairwell, gm.add2(middle, reach), low, high, entrance_cell, level)
     if meet and best <= 0.0 and not gm.zero_approx2(reach):
-        middle_fit = storey_fit(layout, parent, stairwell, gm.ZERO2, low, high, entrance_cell, level)
-        if middle_fit > 0.0:
-            best = middle_fit
+        unmet = storey_fit(layout, parent, stairwell, middle, low, high, entrance_cell, level)
+        if unmet > 0.0:
+            best = unmet
             reach = gm.ZERO2
             meet = False
     record["seated"] = seated
@@ -276,7 +274,7 @@ def place_vertical(layout, record, ways=None):
         if record["display"] == "miniature" and placement.stacked(layout, record):
             record["display"] = "portal"
             record["display_by"] = placement.STACKED
-    over = gm.sub2(stairwell, gm.div2(gm.mul2(reach, scale), grid.CELL_UNITS))
+    over = gm.sub2(stairwell, gm.div2(gm.mul2(gm.add2(middle, reach), scale), grid.CELL_UNITS))
     if record["display"] == "miniature":
         vertical = layout.claimed.vertical
         if parent not in vertical:
@@ -286,7 +284,7 @@ def place_vertical(layout, record, ways=None):
             for x in range(gm.floori(over[0] + (low[0] - entrance_cell[0] - 0.5) * scale + 0.501),
                            gm.ceili(over[0] + (high[0] - entrance_cell[0] + 0.5) * scale - 0.501) + 1):
                 vertical[parent][Vector3i(x, y, level)] = record["id"]
-    target = gm.v3(centre[0] - reach[0] * scale, level * grid.LEVEL_HEIGHT, centre[2] + reach[1] * scale)
+    target = gm.v3(centre[0] - (middle[0] + reach[0]) * scale, level * grid.LEVEL_HEIGHT, centre[2] + (middle[1] + reach[1]) * scale)
     basis = gm.basis_scale(gm.mul3(Vector3(1.0, 1.0, 1.0), scale))
     record["level"] = {"floor": "room" if parent == ml.WORLD else "none", "land": 0.0, "on_ground": False,
                        "transform": gm.transform(basis, gm.sub3(target, gm.basis_xform(basis, rect_index.units(entrance_cell)))),

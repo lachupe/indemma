@@ -1,0 +1,17 @@
+{
+ "name": "mapedit-20261227-1273",
+ "who": "the user's words of MAPEDIT.1273",
+ "spaces": {
+  "space:a-large-foyer-3": {
+   "model": "res://assets/props/meshy-houses/Barn.glb",
+   "portals": {
+    "front": {
+     "at": [344.5, -157.0],
+     "size": [0.875, 0.5],
+     "evidence": "MAPEDIT.1273 (the user: \"the building to the east is long, rectangular, stretches to the east\"): 8 units across, 14 deep, gable and doors to 14881. Undo: drop this line"
+    }
+   },
+   "evidence": "MAPEDIT.1273 (the user: \"the building to the east is long, rectangular, stretches to the east\"): a timber barn under thatch, its long axis running east from its door. Undo: drop this line"
+  }
+ }
+}

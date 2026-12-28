@@ -75,7 +75,7 @@ func prompt() -> void:
 		"Close dialog dismisses Log & Transcript")
 	app.commands.engine.set_var("door", "iron gate north")
 	await settle(2)
-	check(hud.variables.door_value.text == "Door: n · iron gate", "Stats shows the explicit door selected by the player's bindings")
+	check(hud.variables.door_value.text == "door: n · iron gate", "Stats shows the explicit door selected by the player's bindings")
 	app.commands.engine.vars.erase("door")
 
 func safe_layout() -> void:

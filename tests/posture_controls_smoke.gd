@@ -51,22 +51,26 @@ func run() -> void:
 	var middle: Vector2 = frame.posture.get_global_rect().get_center()
 	for button: MouseButton in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		await click(middle, button)
-		check(frame.posture_menu.visible and offered(frame.posture_menu) == PackedStringArray(["Stand", "Rest", "Sleep"]),
-			"a click offers stand, rest and sleep: %s" % offered(frame.posture_menu))
+		check(frame.posture_menu.visible and offered(frame.posture_menu) == PackedStringArray(["Stand", "Rest", "Sit", "Sleep"]),
+			"a click offers stand, rest, sit and sleep: %s" % offered(frame.posture_menu))
 		frame.posture_menu.hide()
 		await process_frame
 	check(sent.is_empty(), "opening the menu sends nothing: %s" % sent)
-	for label: String in ["Stand", "Rest", "Sleep"]:
+	for label: String in ["Stand", "Rest", "Sit", "Sleep"]:
 		await click(middle, MOUSE_BUTTON_LEFT)
 		await choose(frame, label)
-	check(sent == PackedStringArray(["stand", "rest", "sleep"]), "each entry runs its command: %s" % sent)
+	check(sent == PackedStringArray(["stand", "rest", "sit", "sleep"]), "each entry runs its command: %s" % sent)
 
 	sent.clear()
 	frame.set_state(AvatarState.SLEEPING)
 	await click(frame.posture.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
-	check(offered(frame.posture_menu) == PackedStringArray(["Wake"]), "asleep, only waking is offered")
+	check(offered(frame.posture_menu) == PackedStringArray(["Wake", "Stand"]), "asleep, waking and standing are offered")
 	await choose(frame, "Wake")
 	check(sent == PackedStringArray(["wake"]), "and it runs wake: %s" % sent)
+	sent.clear()
+	await click(frame.posture.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	await choose(frame, "Stand")
+	check(sent == PackedStringArray(["wake", "stand"]), "Stand from sleep runs wake, then stand: %s" % sent)
 
 	sent.clear()
 	frame.set_state(AvatarState.RIDING)
