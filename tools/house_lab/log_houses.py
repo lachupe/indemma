@@ -29,6 +29,8 @@ SHUTTER = (0.76, 1.8, 0.05)
 LOFT_WINDOW = (2.1, 1.3, 0.4)
 STACK_OVER = 1.1
 BESIDE = -0.16
+PANELS = ("wall", "wall_half", "plain_end")
+INSET = 0.015
 
 
 @functools.lru_cache(maxsize=1)
@@ -175,6 +177,7 @@ class Build:
         self.log = table()["log"]
         self.worn = self.look["wear"] >= 0.8
         self.rng = random.Random("logs|" + design)
+        self.within = random.Random("inside|" + design)
         colours = table()["colours"]
         self.colour = pick(colours["worn_log" if self.worn else "log"], design, "log")
         self.straw = pick(colours["worn_straw" if self.worn else "straw"], design, "straw")
@@ -202,7 +205,7 @@ class Build:
 
     def face_of(self, rows: list[dict], side: str) -> float:
         axis, way, _yaw = SIDES[side]
-        found = [way * row["origin"][axis] + (row["size"][2] / 2 if row["shape"] == "box" else 0.0) for row in rows if side_of(row) == side and row["part"] in ("wall", "wall_half", "plain_end")]
+        found = [way * row["origin"][axis] + (row["size"][2] / 2 if row["shape"] == "box" else 0.0) for row in rows if side_of(row) == side and row["part"] in PANELS]
         return max(found) if found else 0.0
 
     def wall(self, rows: list[dict], side: str, foot: float, top: float, ground: bool) -> Wall | None:
@@ -261,9 +264,9 @@ class Build:
         clear = (self.roof.top + EAVE_LIFT - THICK - 0.08 - y - self.log["radius"]) / self.roof.rise
         return max(0.06, min(out, clear))
 
-    def cut(self, low: float, high: float) -> list[tuple[float, float]]:
+    def cut(self, low: float, high: float, rng: random.Random | None = None) -> list[tuple[float, float]]:
         count = max(1, math.ceil((high - low) / LONGEST))
-        marks = [low, *(low + (high - low) * i / count + self.rng.uniform(-JOINT, JOINT) for i in range(1, count)), high]
+        marks = [low, *(low + (high - low) * i / count + (rng or self.rng).uniform(-JOINT, JOINT) for i in range(1, count)), high]
         return list(itertools.pairwise(marks))
 
     def logs(self, wall: Wall, key: str) -> list[dict]:
@@ -296,10 +299,34 @@ class Build:
                     made.append(self.row(f"{key}/bar/{a:.1f}/{low:.2f}", TIMBER, wall.spot((a + b) / 2, (low + high) / 2, 0.14), (b - a + 0.16, max(0.1, high - low), 0.34), SIDES[wall.side][2], "timber", shape="box"))
         return made
 
-    def lay(self, key: str, wall: Wall, a: float, b: float, y: float, out: float = 0.02) -> dict:
-        thick = 2 * self.log["radius"] * self.rng.uniform(THINNEST, THICKEST)
-        yaw = SIDES[wall.side][2] + (180.0 if self.rng.random() < 0.5 else 0.0)
-        return self.row(key, LOG, wall.spot((a + b) / 2, y + self.rng.uniform(-COURSE_JITTER, COURSE_JITTER), out), (b - a, thick, thick), yaw % 360.0, LOG_MATERIAL, self.colour)
+    def inside(self, rows: list[dict], wall: Wall, key: str) -> list[dict]:
+        reach, step, axis, way = self.log["radius"], self.log["step"], SIDES[wall.side][0], SIDES[wall.side][1]
+        along = 0 if axis == 2 else 2
+        panels = [row for row in rows if row["part"] in PANELS and side_of(row) == wall.side and "post/" not in row["key"]]
+        y = wall.foot + reach * 0.86 - (step / 2 if axis == 0 else 0.0)
+        made, course = [], 0
+        while y < wall.top - reach / 2:
+            runs: dict[float, list[list[float]]] = {}
+            for row in sorted(panels, key=lambda row: row["origin"][along] - row["size"][0] / 2):
+                if abs(row["origin"][1] - y) > row["size"][1] / 2:
+                    continue
+                found = runs.setdefault(round(way * row["origin"][axis] - row["size"][2] / 2, 3), [])
+                low, high = row["origin"][along] - row["size"][0] / 2, row["origin"][along] + row["size"][0] / 2
+                if found and low <= found[-1][1] + 0.02:
+                    found[-1][1] = max(found[-1][1], high)
+                else:
+                    found.append([low, high])
+            for face, spans in sorted(runs.items()):
+                for low, high in spans:
+                    made += [self.lay(f"{key}/inside/{course}-{face:.2f}-{low:.2f}/{i}", wall, a, b, y, face + self.log["radius"] - INSET - wall.face, self.within) for i, (a, b) in enumerate(self.cut(low, high, self.within))]
+            y, course = y + step, course + 1
+        return made
+
+    def lay(self, key: str, wall: Wall, a: float, b: float, y: float, out: float = 0.02, rng: random.Random | None = None) -> dict:
+        rng = rng or self.rng
+        thick = 2 * self.log["radius"] * rng.uniform(THINNEST, THICKEST)
+        yaw = SIDES[wall.side][2] + (180.0 if rng.random() < 0.5 else 0.0)
+        return self.row(key, LOG, wall.spot((a + b) / 2, y + rng.uniform(-COURSE_JITTER, COURSE_JITTER), out), (b - a, thick, thick), yaw % 360.0, LOG_MATERIAL, self.colour)
 
     def footing(self, wall: Wall, key: str) -> list[dict]:
         doors = [(a - 0.05, b + 0.05) for a, b, y0, _y1 in wall.holes if y0 < 0.0]
@@ -352,7 +379,7 @@ class Build:
                 continue
             seen = {row["key"].rpartition("/")[0] for row in kept if row["part"] == "window"}
             wall.holes = [hole for hole in wall.holes if hole[2] < 0.0 or any(row["key"].rpartition("/")[0] in seen and side_of(row) == side for row in kept if row["key"].endswith("/lintel"))]
-            laid[side] = self.logs(wall, prefix + side) + (self.footing(wall, prefix + side) if ground else [])
+            laid[side] = self.logs(wall, prefix + side) + (self.footing(wall, prefix + side) if ground else []) + self.inside(kept, wall, prefix + side)
         for row in self.shutters(kept):
             laid[side_of(row)].append(row)
         return kept, laid

@@ -64,6 +64,29 @@ class LogHouses(unittest.TestCase):
                 at = row["origin"][2 - log_houses.SIDES[side][0]] - low[side]
                 self.assertFalse(any(a - 1.0 < at < b + 1.0 for a, b in plot.around[side]["held"]), (design, row["key"]))
 
+    def test_the_inside_of_every_log_wall_is_logs_too(self):
+        for design in DESIGNS:
+            doc = made(design)
+            for rows in (doc["miniature_ground"], [row for row in doc["placements"] if row["key"].startswith("s1/")]):
+                logs = [row for row in rows if row["part"] == log_houses.LOG]
+                for panel in (row for row in rows if row["part"] in log_houses.PANELS and log_houses.side_of(row) and "post/" not in row["key"]):
+                    axis, way, _yaw = log_houses.SIDES[log_houses.side_of(panel)]
+                    along, foot = panel["origin"][2 - axis], panel["origin"][1] - panel["size"][1] / 2
+                    inner = [log for log in logs if log_houses.side_of({**log, "yaw": log["yaw"] % 180.0}) == log_houses.side_of({**panel, "yaw": panel["yaw"] % 180.0})
+                             and -0.3 < (way * log["origin"][axis] - log["size"][2] / 2) - (way * panel["origin"][axis] - panel["size"][2] / 2) < 0.0
+                             and abs(log["origin"][2 - axis] - along) <= log["size"][0] / 2]
+                    for height in (h for h in (0.8, 1.7, 2.6) if h < panel["size"][1]):
+                        self.assertTrue(any(abs(log["origin"][1] - foot - height) < 0.5 for log in inner), (design, panel["key"], height))
+
+    def test_every_inside_log_is_a_size_the_kit_has_a_log_for(self):
+        low, high = json.loads((Path(__file__).resolve().parents[1] / "data/house_kit/parts.json").read_text(encoding="utf-8"))["pieces"][log_houses.LOG]["size"]
+        for design in DESIGNS:
+            doc = made(design)
+            for row in doc["miniature_ground"] + doc["placements"]:
+                if row["part"] == log_houses.LOG and "/inside/" in row["key"]:
+                    across, along = sorted(row["size"][:2])
+                    self.assertTrue(all(a - 1e-4 <= v <= b + 1e-4 for v, a, b in zip((along, across, row["size"][2]), low, high)), (design, row["key"], row["size"]))
+
     def test_no_log_runs_through_a_door_or_a_window(self):
         for design in DESIGNS:
             doc = made(design)
