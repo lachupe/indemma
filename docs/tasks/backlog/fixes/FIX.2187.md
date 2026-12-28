@@ -12,7 +12,7 @@ verification: {}
 # FIX.2187 — Rivendell 8037 painted arch and silver plaque look flat and dark under the gallery
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
+Request: “What is this archway? Is it really in the text? in the books? The look is a bit plain, texture, surface” See storage/topics/rivendell-final-1228/walk/06-house.png.
 Outcome: <goal, change and exclusions>
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From 8036 east and the courtyard side, painted relief and the silver plaque above the arch stand out in gallery shade. Preserve aperture, upper floor and stair clearance.
+- Preserve the three piece identifiers, existing stand and shape bounds. Keep unrelated buildings and lighting unchanged.
 
 ## Validation
 
