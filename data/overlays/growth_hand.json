@@ -92,18 +92,18 @@
 			"request": "FEAT.691"
 		},
 		"mume:7711490": {
-			"under": "patches",
-			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): High Moors: \"heather and thick vegetation covering the undulating ground\"; the heather stays, bushes stand in it. Undo: delete this row.",
+			"under": "whole",
+			"reason": "7491 High Moors (2026-12-28, greener High Moors and valley). \"heather and thick vegetation covering the undulating ground\" Keep the heather and fill it with low shrubs.",
 			"request": "FEAT.691"
 		},
 		"mume:14970558": {
-			"under": "patches",
-			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): High Moor: \"thick heather growing on them ... their branches sway gently in the breeze\"; the heather stays, shrubs stand in it. Undo: delete this row.",
+			"under": "whole",
+			"reason": "7497 High Moor (2026-12-28, greener High Moors and valley). \"thick heather growing on them\" Keep the heath and carry its low branches over the hillocks.",
 			"request": "FEAT.691"
 		},
 		"mume:13120657": {
-			"under": "patches",
-			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): High Moors: \"Thick heather covers the low, rocky hills\"; the heather stays, shrubs stand in it. Undo: delete this row.",
+			"under": "whole",
+			"reason": "7056 High Moors (2026-12-28, greener High Moors and valley). \"Thick heather covers the low, rocky hills\" Give the heath continuous low shrubs.",
 			"request": "FEAT.691"
 		},
 		"mume:16573786": {
@@ -117,8 +117,9 @@
 			"request": "FEAT.691"
 		},
 		"mume:2491083": {
+			"under": "patches",
 			"ground": "tall_grass",
-			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): Valley of the Bruinen: \"covered by tall green and brown clumps of grass\", mud only at the shoreline. Undo: delete this row.",
+			"reason": "7341 Valley of the Bruinen (2026-12-28, greener High Moors and valley). \"grass prevails over the brush and brambles\" Scatter brambles among the tall clumps on the bank.",
 			"request": "FEAT.691"
 		},
 		"mume:14703023": {
@@ -149,20 +150,21 @@
 			"request": "FEAT.691"
 		},
 		"mume:1936393": {
-			"under": "patches",
+			"under": "whole",
 			"ground": "tall_grass",
-			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): Path to the Misty Mountains: \"wild and tangled vegetation is all that covers the slightly undulating ground\". Undo: delete this row.",
+			"reason": "6936 Path to the Misty Mountains (2026-12-28, greener High Moors and valley). \"wild and tangled vegetation is all that covers the slightly undulating ground\" Keep the tall grass and carry the scrub across it.",
 			"request": "FEAT.691"
 		},
 		"mume:2510630": {
-			"under": "patches",
+			"under": "whole",
 			"ground": "tall_grass",
-			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): Path to the Misty Mountains: \"tangled vegetation and small ivy-clad hillocks\"; the heather was lent by its neighbours, not read here. Undo: delete this row.",
+			"reason": "7148 Path to the Misty Mountains (2026-12-28, greener High Moors and valley). \"tangled vegetation and small ivy-clad hillocks\" Carry the tangle across the grassy hollow.",
 			"request": "FEAT.691"
 		},
 		"mume:4526016": {
+			"under": "patches",
 			"ground": "tall_grass",
-			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): Path to the Misty Mountains: \"An easy track passes through the moors\", \"North of here the vegetation grows thicker\"; the gravel was lent by its neighbours, not read here. Undo: delete this row.",
+			"reason": "7146 Path to the Misty Mountains (2026-12-28, greener High Moors and valley). \"North of here the vegetation grows thicker\" Scatter scrub where the little paths begin in the grass.",
 			"request": "FEAT.691"
 		},
 		"mume:12950092": {
@@ -210,6 +212,53 @@
 			"trees": "none",
 			"reason": "111657 Burned Valley: \"The western side is scorched and blanketed in grey ash, and charred trees stretch down the valley in that direction.\" The slab above hangs over a charred valley, so no living trees stand here; the burned trunks stay. Undo: drop this row.",
 			"request": "MAPEDIT.1342"
+		},
+		"mume:4956631": {
+			"under": "whole",
+			"reason": "6931 Path to the Misty Mountains (2026-12-28, greener High Moors and valley). \"endless, bushy incline\" Carry the scrub up the approach beneath the bare bluffs.",
+			"request": "FEAT.691"
+		},
+		"mume:3361016": {
+			"under": "whole",
+			"reason": "6932 Bend in the Path to the Misty Mountains (2026-12-28, greener High Moors and valley). \"deep brakes and prickly heather, and through fields of high grass\" Continue the bushy incline through the high grass.",
+			"request": "FEAT.691"
+		},
+		"mume:10036760": {
+			"under": "whole",
+			"reason": "6978 Dip in the Moors (2026-12-28, greener High Moors and valley). \"filled with roots, bushes, and rocks hidden among the high grass\" Fill the hollow around the boulders.",
+			"request": "FEAT.691"
+		},
+		"mume:10819748": {
+			"under": "patches",
+			"reason": "120216 High Moors (2026-12-28, greener High Moors and valley). \"rocky heather covered hills\" Break up the heather on the ridge with low shrubs.",
+			"request": "FEAT.691"
+		},
+		"mume:4500831": {
+			"under": "whole",
+			"reason": "7142 A Wooded Dell of Silvery Firs (2026-12-28, greener High Moors and valley). \"dense underbrush\" Fill the dell beneath the firs with the brambles described on the slope.",
+			"request": "FEAT.691"
+		},
+		"mume:14568988": {
+			"under": "patches",
+			"ground": "tall_grass",
+			"reason": "7147 Path to the Misty Mountains (2026-12-28, greener High Moors and valley). \"lesser tracks leave the main path and lead into the vegetation\" Continue the tall cover of the adjoining tracks across the verges. The rocky trail keeps its own surface.",
+			"request": "FEAT.691"
+		},
+		"mume:6305810": {
+			"under": "whole",
+			"reason": "7343 Tangled Fir Forest (2026-12-28, greener High Moors and valley). \"The undergrowth is thick and matted\" Fill the fir wood with its thorns and creepers.",
+			"request": "FEAT.691"
+		},
+		"mume:15046147": {
+			"under": "few",
+			"ground": "grass",
+			"reason": "7496 High Moor (2026-12-28, greener High Moors and valley). \"heather gives way to grass and flowers\" Use grass under the fallen boulders on the slope into the valley. Keep the tiny shrubs sparse.",
+			"request": "FEAT.691"
+		},
+		"mume:3532737": {
+			"under": "whole",
+			"reason": "7501 An Overgrown Ruined Wall (2026-12-28, greener High Moors and valley). \"partly hidden by thick vegetation\" Thicken the scrub around the low ruined wall.",
+			"request": "FEAT.691"
 		}
 	}
 }
