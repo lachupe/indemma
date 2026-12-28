@@ -12,36 +12,28 @@ verification: {}
 # FIX.2235 — A house front shows a secret way from the street once the room behind it was visited
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the FIX.2186 worker, 2026-12-28, while checking who asks `side_concealed`.
+Outcome: a way covered from the street and not found shows nothing on the street face, also after a visit to the open side indoors. A planned frame with no way in it keeps standing on the street wall.
+Constraints: ADR 0504 (hidden ways are never given away).
+Count (committed data): 613 side rows have one covered and one showing face; 1 Fornost crown side (116181 west) and 13 house sides with a planned frame are among them.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- After a visit indoors the street face of a covered, unfound way is plain wall, without doorway or frame.
+- Once the way is found it shows from both sides.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+hidden_house_side_smoke, fornost_crowns_smoke.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Cause: `HouseDoor.drawn_face` and `shut_bays` asked only `side_concealed`, which a visit to the open side ends for both sides.
+Cure: `HouseDoor.kept_from_outside()` asks for the room beyond the face. Both smokes red before (2ecdeff4dd, 3347c58daa).
+Findings: storage/topics/bugfixing-1224b/2186-findings.md. Built on fix/2186-open-ways-1228.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-29 00:05 CET
+Commit: fix/drawn-face-kept-1228 @ af65dd8630
+Next action: review 136, then the next no-bake batch.
