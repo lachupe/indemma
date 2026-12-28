@@ -10,12 +10,12 @@ verification: {"scenario": "Fornost's cliff reads as rock by day with an even sl
 topic_plan: "self"
 fast_check: "the new test of the cure"
 deep_check: "pictures"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "e98516c1f13c 2026-12-28"
 landed_work: "d67747a9cbe6"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "e79073ca0097", "verdict": "land", "check": ["frame_land_made_up_smoke"], "remaining": "Picture of the Fornost cliff on the second bake of 27 Dec: no field of separate squares, no hard facets at split corners", "source": "storage/topics/bugfixing-1224b/review-independent-52.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "e98516c1f13c 2026-12-28"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "6bd69ee95379", "verdict": "land", "check": ["cliff_face_smoke"], "remaining": "the picture of Fornost's cliff by day", "source": "storage/topics/bugfixing-1224b/review-independent-102.md", "landed": "e98516c1f13c 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 stage: "live"
-stage_note: "Missing to close: the rest of the work: Picture of the Fornost cliff on the second bake of 27 Dec: no field of separate squares, no hard facets at split corners; a review of what landed (51 commit(s) with changes after the judged e79073ca0097) \u00b7 planned: scenario \u00b7 Fornost's cliff reads as rock by day with an even slope edge, by picture"
+stage_note: "Missing to close: the rest of the work: the picture of Fornost's cliff by day \u00b7 planned: scenario \u00b7 Fornost's cliff reads as rock by day with an even slope edge, by picture"
 ---
 
 # FIX.1953 — Fornost's high cliff is nearly black and its slope has a saw-toothed edge
@@ -73,4 +73,16 @@ Nearly black is only shade: the face is rock with the right ground average; the 
 - check: frame_land_made_up_smoke
 - remaining: Picture of the Fornost cliff on the second bake of 27 Dec: no field of separate squares, no hard facets at split corners
 - source: storage/topics/bugfixing-1224b/review-independent-52.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-28 · 6bd69ee95379 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 6bd69ee95379
+- verdict: land
+- check: cliff_face_smoke
+- remaining: the picture of Fornost's cliff by day
+- source: storage/topics/bugfixing-1224b/review-independent-102.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
