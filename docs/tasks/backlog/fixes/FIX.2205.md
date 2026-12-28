@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Hardening"
+verification: {"scenario": "Rock Face stands outside where the user put it"}
+topic_plan: "self"
+fast_check: "hand_lines_fresh_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2205 — Rock Face 7972 is drawn as part of the Stone Hallway; the place the user gave it no longer applies
