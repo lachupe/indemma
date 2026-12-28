@@ -21,8 +21,11 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Off as shipped: Shift with a walking letter does nothing.
+- On, Shift with the walking letters moves the figure on the room's own floor and never off it, round people and furniture.
+- Letting Shift go close to a way out sends that one step; anywhere else the figure stays.
+- A deathtrap or a fall is never offered, and losing the keyboard sends nothing.
+- The others keep their places; one turns to the player only when they speak with each other or fight.
 
 ## Validation
 
