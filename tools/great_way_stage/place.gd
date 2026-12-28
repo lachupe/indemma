@@ -253,19 +253,20 @@ static func _cut_steps(built: Built, way: GreatWay.Way) -> void:
 	if part == null:
 		return
 	for flight: GreatWay.Flight in way.flights:
-		var first := way.at(flight.from)
-		var last := way.at(flight.top(), false)
-		if first.ahead().dot(last.ahead()) < 0.999 or flight.high <= flight.low:
+		if flight.high <= flight.low:
 			continue
-		var tool := SurfaceTool.new()
-		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-		KitStair.lay_steps(tool, part, true, flight.high - flight.low, Vector2(2.0 * first.hw + 0.2, flight.count * flight.going))
-		var made := GpuReadback.made(tool)
-		if made.get_surface_count() == 0:
-			continue
-		var middle := way.at(flight.from + flight.count * flight.going * 0.5).centre
-		var ahead := first.ahead()
-		built.add_prop(made, Transform3D(Basis(Vector3.UP, atan2(ahead.x, ahead.z)), Vector3(middle.x, flight.low + 0.012, middle.z)))
+		var rise := (flight.high - flight.low) / flight.count
+		for i: int in flight.count:
+			var middle := way.at(flight.from + flight.going * (i + 0.5))
+			var tool := SurfaceTool.new()
+			tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+			KitStair.lay_steps(tool, part, true, rise, Vector2(2.0 * middle.hw + 0.2, flight.going))
+			var made := GpuReadback.made(tool)
+			if made.get_surface_count() == 0:
+				continue
+			var ahead := middle.ahead()
+			var foot := Vector3(middle.centre.x, flight.low + rise * i + 0.012, middle.centre.z)
+			built.add_prop(made, Transform3D(Basis(Vector3.UP, atan2(ahead.x, ahead.z)), foot))
 
 
 static func _helix(built: Built) -> void:

@@ -237,7 +237,7 @@ class Way extends RefCounted:
 			across -= signf(u) * style.broken * noise(section.point(across, 0.0), s * 0.37)
 		var spot := section.centre + section.side * across
 		var dip := style.wear * exp(-u * u * 6.0)
-		var bump := 0.0 if style.trim != "mean" else (noise(spot.snappedf(0.01), 3.1) - 0.5) * 0.06
+		var bump := 0.0 if style.trim != "mean" else (noise(spot.snappedf(0.01), 3.1) - 0.5) * (0.008 if style.stepped else 0.06)
 		return Vector3(spot.x, level - dip + bump, spot.z)
 
 	func build() -> void:
