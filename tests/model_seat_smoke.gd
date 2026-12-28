@@ -99,16 +99,17 @@ func _check_shape(key: String, worn: String, wanted: String) -> void:
 	_free(way)
 
 func _check_unframed() -> void:
-	var map := MapCatalogue.new()
-	for id: String in ["1", "2"]:
-		map.index_room({"room_id": id, "server_id": str(500 + int(id)), "name": "Room " + id,
-				"map_position_enu": [int(id), 0, 0], "fields": {"terrain": ["FIELD"]}, "exits": {}})
-	var doors := WayFixture.FakeDoors.new()
-	root.add_child(doors)
 	var way := _way("front")
-	way.follow(map, doors, DiscoveryPolicy.of(map))
-	var drawn := way.find_child("LeafPiece", true, false) as MeshInstance3D
-	check(drawn != null, "the arched leaf is drawn in the doorway")
+	var model := TypedRead.dict(WayObject.seated_leaf(way.row, "b"), "model")
+	var view := MapRoomView.new()
+	view.id = "1"
+	root.add_child(view)
+	var holder := Node3D.new()
+	view.add_child(holder)
+	check(WayLooks.hang_model(view, model, holder, Transform3D.IDENTITY, false, Vector2(1.6, 2.4), "kit", "timber", 0.2),
+		"the arched leaf is hung in the doorway")
+	var drawn := holder.find_child("DoorLeaf", true, false) as MeshInstance3D
+	check(drawn != null, "and drawn")
 	if drawn != null:
 		var record := TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed("res://data/leaf_skins.json")), "models"),
 				ARCHED_LEAF.trim_prefix("res://assets/").get_basename())
@@ -116,8 +117,8 @@ func _check_unframed() -> void:
 		var kept: int = TypedRead.arr(record, "faces").size() / 3
 		check_eq(_triangles(drawn.mesh), kept, "with no surround of its own: the building brings its frame")
 		check(drawn.mesh.surface_get_material(0) != null, "in the leaf model's own material")
+	_free(view)
 	_free(way)
-	_free(doors)
 
 func _triangles(mesh: Mesh) -> int:
 	var indices: PackedInt32Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX]
@@ -141,6 +142,7 @@ func _check_follows() -> void:
 	for id: String in ["1", "2", "3"]:
 		map.index_room({"room_id": id, "server_id": str(500 + int(id)), "name": "Room " + id,
 				"map_position_enu": [int(id), 0, 0], "fields": {"terrain": ["FIELD"]}, "exits": {}})
+	bake_made_up(map)
 	var doors := WayFixture.FakeDoors.new()
 	root.add_child(doors)
 	var way: WayObject = WayObject.make(row, "b")
