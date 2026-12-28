@@ -316,7 +316,8 @@ func add_roof(key: String, made: HouseDraft = null) -> void:
 func lid_cluster(key: String) -> Dictionary:
 	var level: int = roof_level(key)
 	var cluster: Dictionary = BuildingIndex.on_level(window.buildings.building(key), level, top_storey(), window.catalogue.layout, window.lids_seen())
-	if cluster.is_empty() or BuildingIndex.unwalled(window.catalogue, TypedRead.text(cluster, "anchor")) or walked_over(key, cluster, level):
+	if cluster.is_empty() or BuildingIndex.unwalled(window.catalogue, TypedRead.text(cluster, "anchor")) \
+			or BridgeCatalogue.roofs_itself(window.catalogue, TypedRead.arr(cluster, "rooms")) or walked_over(key, cluster, level):
 		return {}
 	return cluster
 
