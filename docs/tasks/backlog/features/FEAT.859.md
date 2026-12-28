@@ -48,3 +48,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Player statistics track
+
+Later feasibility work. Explore routes, kill and death locations, XP by area and group, combat duration, XP per fighting minute, spell coverage and money gained or spent. Show unknowns for missing evidence. Keep location history local. Deferred under FEAT.852. User “Write this down as track and tickets, this is not our main profile at the moment.”
