@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 verification: {"visual": "Check the target label and action recipient after right-clicking either carp in 84, including two identical names."}
 requests: ["89d36e00b0d7d42bbfeeac566b3a147e"]
+track: "UX & UI track"
 ---
 
 # FIX.2198 — Right-click on a carp highlights it but leaves the player with No target at A Big Pond
