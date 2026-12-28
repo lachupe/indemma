@@ -147,8 +147,8 @@ static func fitted_basis(ops: GeometryOps, record: Dictionary, size: Vector2, fa
 	var quarter: bool = posmod(roundi(rotation / 90.0), 2) == 1
 	var east_span: float = float(span.y if quarter else span.x)
 	var north_span: float = float(span.x if quarter else span.y)
-	var east: float = minf(size.x / Grid.SIZE / east_span, 1.0)
-	var north: float = minf(size.y / Grid.SIZE / north_span, 1.0)
+	var east: float = minf(size.x / east_span, 1.0)
+	var north: float = minf(size.y / north_span, 1.0)
 	var scale: float = minf(east, north)
 	if not miniature:
 		return Vector3.ONE * scale

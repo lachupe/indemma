@@ -107,6 +107,7 @@ func decoder_checks() -> void:
 		Protocol.GROUP_ADD + ' {"id": 3, "label": {}}',
 		Protocol.MMAPPER_CHAR_INVENTORY + ' {"items": [{"count": {}}]}',
 		Protocol.MMAPPER_TIME_STATE + ' {"moon": {"waxing": "yes"}}',
+		Protocol.MMAPPER_CHAR_SCORE + ' {"reply": ["info"]}',
 	]
 	for frame: String in bad:
 		link.receive(frame)

@@ -294,6 +294,9 @@ func run() -> void:
 	check(RockMass.stone_arrays(["", "granite"]).is_empty(), "a surface the arrays lack: no arrays, the flat colour")
 	var walls := MapCatalogue.new()
 	walls.set_meta(&"cave_shells", file)
+	check_eq(CaveRoomField.of_room(walls, "7").stretch, Vector2.ONE, "a shell room of a cell's size has its field at size one")
+	walls.layout.rects.sizes["7"] = Vector2(0.75, 1.5)
+	check_eq(CaveRoomField.of_room(walls, "7").stretch, Vector2(0.75, 1.5), "a resized room's field has its own size")
 	check(RockMass.shell_face(walls, "8") == null, "a room outside the shell has no shell face")
 	file.surface_of["7"] = "hewn"
 	var walled: ShaderMaterial = RockMass.shell_face(walls, "7")

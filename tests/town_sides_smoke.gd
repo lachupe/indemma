@@ -469,8 +469,7 @@ func shown_style(id: String, side: int, other: String, back: int) -> String:
 func show(id: String) -> void:
 	app.navigator.confirm_room(id, true)
 	app.window.reload_visuals(true)
-	for i: int in range(20):
-		await process_frame
+	await settle_window(app.window, app.window.settled)
 
 func wall_cover(view: MapRoomView, side: int) -> Array[Vector2]:
 	var spans: Array[Vector2] = []
