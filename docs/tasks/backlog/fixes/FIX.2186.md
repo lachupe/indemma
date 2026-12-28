@@ -6,8 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"test": "No lamp is hung and no window lit at a secret way", "visual": "By night a building at a secret way is dark"}
 track: "Hardening"
+verification: {"scenario": "no porch lamp and no lit window marks a hidden way before it is found; both show once it is"}
+topic_plan: "self"
+fast_check: "a smoke red before the cure"
+deep_check: "landing gate and night pictures"
 ---
 
 # FIX.2186 — A porch lamp and lit windows show where a secret way is
