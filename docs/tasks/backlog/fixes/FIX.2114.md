@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The menu entry hides and shows the toolbox column"}
+topic_plan: "self"
+fast_check: "menu_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2114 — The Toolbox column switch in Settings does nothing
