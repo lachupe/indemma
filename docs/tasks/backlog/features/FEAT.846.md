@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "room_steps_smoke"
 deep_check: "landing gate"
 implementers: ["Caves check", "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "feat/room-steps-1228"
 worktree: "mume3d-room-steps"
 assignment: {"session": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a", "name": "Caves check", "machine": "archalpha", "worktree": "mume3d-room-steps", "branch": "feat/room-steps-1228", "started": "2026-12-28T02:01:58Z"}
