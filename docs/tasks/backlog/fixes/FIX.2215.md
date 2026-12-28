@@ -12,36 +12,17 @@ verification: {"visual": "The west-facing aisle in 97325 shows a continuous vaul
 # FIX.2215 — Let the vault continue over the open Dum Khazdul aisle without a straight panel across it
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-28, on the west-facing capture of 97325
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> Dum khazdul has this straigh plain "mountain" plank in upper part if the screen. Does nit fit well
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Carry a matching stone vault through the open aisle without a straight slab at the room boundary.
+- Keep end faces at closed walls, differing heights and partial openings. Preserve the existing pillars, graded floor and the canopy clearance from FIX.2197.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 97325, 97326
 
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Compare the west view at eye height with <storage>/ered1228/headroom/checked/descent-west.png. Check looking back through the same join.
