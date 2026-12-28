@@ -10,11 +10,12 @@ verification: {"live": "The consent page names every kind sent (requests, pictur
 topic_plan: "self"
 fast_check: "data_program, finds_share, collector, live_capture and top strip smokes"
 deep_check: "the pages and both menus looked at in pictures, before and after consent"
-implementers: ["Improvement", "f4f9633d-52e8-5090-b45b-3bb6686d665e"]
 stage: "in-progress"
 branch: "feat/865-consent-icons"
 worktree: "mume3d-consent"
 assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "Improvement", "machine": "archalpha", "worktree": "mume3d-consent", "branch": "feat/865-consent-icons", "started": "2026-12-28T12:44:47Z"}
+implementers: ["Improvement", "f4f9633d-52e8-5090-b45b-3bb6686d665e"]
+review: {"reviewer": "indemma-reviewer (sharing-1228)", "model": "opus", "day": "2026-12-28", "sha": "26eec82746e0", "verdict": "land", "check": ["finds_share_smoke", "collector_smoke", "live_capture_smoke", "client_effects_smoke"], "source": "<storage>/topics/sharing-1228/review-865-866-867.md", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e"}
 ---
 
 # FEAT.865 — Data consent: one page that says what is collected, how, where it goes and who can read it, with examples; no consent, no capture and no auto-examine; both icons open a menu
@@ -56,3 +57,14 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-28 · 26eec82746e0 · indemma-reviewer (sharing-1228)
+
+- reviewer: indemma-reviewer (sharing-1228)
+- model: opus
+- day: 2026-12-28
+- sha: 26eec82746e0
+- verdict: land
+- check: finds_share_smoke, collector_smoke, live_capture_smoke, client_effects_smoke
+- source: <storage>/topics/sharing-1228/review-865-866-867.md
+- recorded_by: f4f9633d-52e8-5090-b45b-3bb6686d665e
