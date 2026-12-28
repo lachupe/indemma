@@ -34156,6 +34156,23 @@
 			]
 		},
 		{
+			"id": "small-towns-track-earth-1228",
+			"name": "Earth of the two ruts of the cart track on a town miniature",
+			"author": "ambientCG (Lennart Demes) for the earth; cut to two ragged ruts by the project with tools/house_lab/small_ruts.py",
+			"url": "https://ambientcg.com/view?id=Ground103",
+			"license": "CC0 1.0 Universal (https://docs.ambientcg.com/license/)",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/small_towns/track_earth.png",
+			"imported_formats": [
+				"png"
+			],
+			"added": "2026-12-28",
+			"notes": [
+				"A slice of the packed earth layer of assets/ground/ground_albedo_height.webp (entry ambientcg-ground-2026-10-22); its displacement cuts the ragged edges into the alpha. Remake: python3 tools/house_lab/small_ruts.py"
+			]
+		},
+		{
 			"id": "house-parts-elven",
 			"name": "House kit parts of the elven family",
 			"author": "modelled by the project with tools/blender/elven_parts.py (Blender 5.2.2)",
