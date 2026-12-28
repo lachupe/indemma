@@ -133,3 +133,7 @@ Built in the branch (object_bridges.gd build_log_bridge; cause and evidence as i
 ## Note 2026-12-27
 
 Havens 2026-12-27, pictures at c9760ad949 (main e741f3eda2 world, rented machine), from room 1375 so the bridge draws opaque, seen from the river below: the log span rests on the rock banks at both ends and its posts run into the right bank; no part floats. There is no mid-river pier. Gate tools/quick_gate.sh --landing and waterfront_smoke, bridge_placeholders_smoke, bridge_deck_crowd_smoke, deck_one_walk_smoke, bridge_air_rules_smoke passed on that commit. Left: the look after the next bake, seen by someone other than the author.
+
+## Pictures after the bake, 2026-12-28
+
+Good: from 1122 and from the river at 1375 the span and trestles rest on the banks, no floating part seen. bridge1988e, bridge1988r. arch storage/rented/results/main-1228-083721-3955778 (main deb2541994)
