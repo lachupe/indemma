@@ -2550,6 +2550,25 @@
    "state": "settled"
   },
   {
+   "id": "cave.shaft_bottom",
+   "sees": "where a shaft with no room under it ends: on the floor the shafts joined to it fall onto, ice lit from beneath, its rock lighter towards it",
+   "stage": "6 game",
+   "owner": "src/shared/map/storey_read.gd:joined_bottoms",
+   "record": "StoreyRead.shaft_ends(): cell to its top and its floor",
+   "readers": [
+    "src/runtime/world/shaft_bottom.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/storeys_below_smoke.gd",
+    "tests/chasm_smoke.gd"
+   ],
+   "drawn_check": "tests/chasm_smoke.gd (from the rim a line down each open cell meets the ice)",
+   "ticket": "FIX.639",
+   "state": "settled"
+  },
+  {
    "id": "cave.blind_end_dark",
    "sees": "a cave way that ends blind, with nothing drawn across its side, ends in the shell's unlit dark, seen from inside the way only; an unfound hidden way shows nothing, since only its own patch holds its end",
    "stage": "cave shell",

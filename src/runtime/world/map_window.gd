@@ -146,6 +146,7 @@ var place_particles: WindowHook = preload("res://src/runtime/world/place_particl
 var place_envelope := PlaceEnvelope.new()
 
 var chimney_shaft: WindowHook = preload("res://src/runtime/world/chimney_shaft.gd").new()
+var shaft_bottom: WindowHook = preload("res://src/runtime/world/shaft_bottom.gd").new()
 
 var sides := SideDraw.new()
 var house_fronts := HouseFronts.new()
@@ -162,7 +163,7 @@ func _init() -> void:
 	horizon.name = "DistantMap"
 	add_child(horizon)
 	add_child(surround)
-	for hook: WindowHook in [exit_lines, maze_mist, waterfalls, place_cover, place_particles, place_envelope, map_filler, chimney_shaft]:
+	for hook: WindowHook in [exit_lines, maze_mist, waterfalls, place_cover, place_particles, place_envelope, map_filler, chimney_shaft, shaft_bottom]:
 		hook.attach(self)
 	cache.released.connect(surround.forget)
 	cache.released.connect(reach_preload.on_cache_released)
@@ -182,6 +183,7 @@ func _init() -> void:
 	edges.name = "Edges"; add_child(edges)
 	for layer: String in ["cover", "grass"]: var cover: WindowHook = preload("res://src/runtime/world/cover_clutter.gd").new(); cover.set("layer", layer); cover.attach(self); add_child(cover)
 	add_child(chimney_shaft)
+	add_child(shaft_bottom)
 	_marks = FrameMarks.pair(budget)
 	for mark: FrameMarks in _marks:
 		add_child(mark)
