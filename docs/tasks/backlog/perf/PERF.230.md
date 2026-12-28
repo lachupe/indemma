@@ -51,3 +51,7 @@ Current Intel Mobile matched repeat on ed06893ce5 in storage/topics/laptop-1228/
 ## Note 2026-12-28
 
 PERF.299 on f3fd6bb4b2 has controller handoff 8f8fc72e7e34. On a copied cache with zero shader misses, skipping warm replay moved 1,140 surface plus 443 specialization requests to first use on Mobile, 1,224 plus 970 on Forward+. Matched 575-case synthetic route on RTX 5070 Ti. Keep unique draws. Device-wide tail delta 1,726 in all three Intel Mobile runs includes 133–141 requests before the first mesh bind. 14 Mobile specializations after the controlled first replay in both continuous and on-demand arms remain to attribute. Still needs the full room, frame and tile timeline. See storage/perf/replay-1228/results.md.
+
+## Note 2026-12-28
+
+Laptop 2026-12-28, A ef36c52485 against 6cd430b908 (overlap), A B B A: replay 143.7, 137.7 s against 150.3, 155.6 s; settled 325, 291 against 351, 323 s. No gain shown; another app disturbed both B runs. Open: no start wrote warm_up_stamp.json, given to the shader lead. storage/topics/laptop-1228/RESULTS.md
