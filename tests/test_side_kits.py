@@ -410,6 +410,31 @@ class LoneWallBesideHigherLand(unittest.TestCase):
                 self.assertGreaterEqual(max(p.v + p.ar for p in closing), max(a.v, b.v))
         self.assertTrue(steps)
 
+    def test_a_step_that_seating_opens_between_two_segments_is_closed(self):
+        rooms = {"h": room(0, 0, "INDOORS")}
+        face = stone("building", "dwarven", built=False)
+        _, result = laid(rooms, [closed("h", "north", kit_a=face, side_kit="dwarven", outside_kit="dwarven")], ground_of(lambda X, Y: np.full(X.shape, 10.0)))
+        g = result["geos"]["h:north|"]
+        file = next(p.mesh for p in result["pieces"]["h:north|"] if p.role == sk.KIT)[len("kit:"):].removesuffix(":m")
+
+        def module(u, v, foot, tall, lifted):
+            p = sk.piece(sp, g, sk.mesh_name(file), sk.KIT, u, v, 4.0, tall, 0.0, 0, 1, foot, lifted, 1.0)
+            p.held_up = lifted
+            return p
+
+        class Flat:
+            def of(self, key):
+                return self
+
+            def at(self, X, Y):
+                return np.zeros(np.shape(X))
+        left = [module(2.0, 0.0, 0.0, 4.0, False), module(2.0, -1.0, 1.1, 5.0, True)]
+        right = [module(6.0, 0.0, 0.0, 4.0, False), module(6.0, -1.0, 1.95, 5.0, True)]
+        pieces = {"k": left + right + sk.returns(sp, g, [(0.0, 4.0, left, file), (4.0, 8.0, right, file)])}
+        sk.seat(pieces, Flat())
+        made = [p for p in pieces["k"] if p not in left + right]
+        self.assertEqual([(round(p.u, 2), round(p.z, 2), round(p.z + p.h, 2)) for p in made], [(4.0, 1.45, 1.95)])
+
     def test_beside_a_higher_room_with_no_wall_of_its_own_it_stands_on_both_floors(self):
         rooms = {"h": room(0, 0, "INDOORS"), "n": room(0, 1)}
         face = stone("building", "dwarven", built=True)
