@@ -96,6 +96,7 @@ func last_request() -> Dictionary:
 	return found[-1] if not found.is_empty() else {}
 
 func check_dialog_boundaries() -> void:
+	finish("stopped")
 	var original: QuietRead = trade.reads
 	var clock := SessionClock.frozen_at(100000.0)
 	trade.reads = QuietRead.new()
@@ -109,6 +110,13 @@ func check_dialog_boundaries() -> void:
 		check(not id.is_empty() and last_request().get("bracket") == true, "bounded read: " + action)
 		finish("done", {"processed": true, "complete": false})
 		check(not trade.busy() and trade.operation(id).get("status") == "failed", "incomplete is not success: " + action)
+	clock.advance(6.0)
+	trade.request("guild.list")
+	for kind: String in ["skills", "spells"]:
+		feed("MMapper.Guild.Teacher", {"teacher": "A scout", "kind": kind, "rows": [{"name": kind}]})
+	check(not trade.teachers.has("A scout"), "both tables wait for the same closing marker")
+	finish("done", {"processed": true, "complete": true})
+	check(trade.teachers.get("A scout", {}).get("rows", []).size() == 2, "one marked guild reply can contain two tables")
 	for outcome: String in ["partial", "timeout", "confirmed"]:
 		clock.advance(6.0)
 		trade.request("shop.pieces", {"number": 921})

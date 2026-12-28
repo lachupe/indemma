@@ -147,9 +147,13 @@ func stage_dialog(package: String, fields: Dictionary) -> bool:
 					pending.valid = false
 			elif fields.has("pieces"):
 				pending.valid = false
-		if Protocol.cut_short(fields) or pending.answers.has(package):
+		var key: Array = [package]
+		if package == Protocol.MMAPPER_GUILD_TEACHER:
+			key.append(fields.get("teacher"))
+			key.append(fields.get("kind"))
+		if Protocol.cut_short(fields) or pending.answers.has(key):
 			pending.valid = false
-		pending.answers[package] = fields
+		pending.answers[key] = fields
 		return true
 	return false
 
@@ -160,8 +164,8 @@ func finish_dialog(id: String, success: bool) -> bool:
 		return success
 	if not success or not pending.valid:
 		return false
-	for package: String in pending.answers:
-		package_received.emit(package, pending.answers[package])
+	for key: Array in pending.answers:
+		package_received.emit(key[0], pending.answers[key])
 	return true
 
 func _init() -> void:
