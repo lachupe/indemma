@@ -10,11 +10,12 @@ verification: {"test": "hud_palette_smoke: an unticked menu entry shows a light 
 topic_plan: "self"
 fast_check: "hud_palette_smoke"
 deep_check: "picture of the eye menu"
-implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
 stage: "in-progress"
 branch: "fix/menu-unticked-1228"
 worktree: "mume3d-menu-tick"
 assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "machine": "archalpha", "worktree": "mume3d-menu-tick", "branch": "fix/menu-unticked-1228", "started": "2026-12-28T13:42:44Z"}
+implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
+review: {"reviewer": "indemma-reviewer (sharing-1228)", "model": "opus", "day": "2026-12-28", "sha": "bbb61a8d0125", "verdict": "land", "check": ["hud_palette_smoke"], "source": "<storage>/topics/sharing-1228/review-fix-2180.md", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e"}
 ---
 
 # FIX.2180 — An unticked box or ring in a dropdown menu cannot be seen
@@ -35,3 +36,14 @@ Seen on the pictures of FEAT.865 (Improvement session, 2026-12-28): in a dropdow
 ## Handoff / resume
 
 Implemented: `UiTheme` and `assets/ui/hud_theme.tres`, branch fix/menu-unticked-1228.
+
+## Independent review 2026-12-28 · bbb61a8d0125 · indemma-reviewer (sharing-1228)
+
+- reviewer: indemma-reviewer (sharing-1228)
+- model: opus
+- day: 2026-12-28
+- sha: bbb61a8d0125
+- verdict: land
+- check: hud_palette_smoke
+- source: <storage>/topics/sharing-1228/review-fix-2180.md
+- recorded_by: f4f9633d-52e8-5090-b45b-3bb6686d665e
