@@ -234,9 +234,9 @@ func run() -> void:
 		var drawn: Rect2 = lying.get_global_rect()
 		check(lying.color.is_equal_approx(HudStyle.ink(lying, &"text")) and drawn.size.x > drawn.size.y and drawn.position.y - above.end.y >= HudStyle.GAP_ROW
 			and below.position.y - drawn.end.y >= HudStyle.GAP_ROW, "the column's divider lies clear between %s and %s: %s" % [pair[1], pair[2], drawn])
-	check(hud.system.position.y > hud.mode_row.position.y and hud.mode_row.position.y > progress_rect.position.y
-		and progress_rect.position.y > hud.stats.position.y,
-		"bottom up: system strip, modes+purse, XP/TP bars, OB/DB/PB/Arm")
+	check(hud.system.position.y > purse_rect.end.y and purse_rect.position.y > progress_rect.end.y and progress_rect.position.y > hud.stats.get_rect().end.y
+		and hud.stats.position.y > hud.mode_row.get_rect().end.y,
+		"bottom up: system strip, XP gain and purse, bars, OB/DB/PB/Arm, modes")
 	check(hud.mode_row.get_parent() == hud.status_corner.rows and hud.mode_row.visible, "the modes stand on their own row, shown with the figures")
 	# ADR 0191: the troubles' column reaches from the minimap's foot down to the figures, its used rows at the foot; the
 	# notices stand over those rows (FIX.750).

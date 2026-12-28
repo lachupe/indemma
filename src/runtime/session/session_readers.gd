@@ -86,14 +86,15 @@ func feed_terminal(text: String, go_ahead: bool) -> void:
 func _init() -> void:
 	HeldNodes.own(self)
 
-## The whole set, each made here once: the session's composition root.
 func make_changed_rooms() -> ChangedRooms:
 	if changed_rooms == null:
 		changed_rooms = ChangedRooms.new()
 	return changed_rooms
 
+## The whole set, each made here once: the session's composition root.
 static func build(reactions: Reactions) -> SessionReaders:
 	var readers := SessionReaders.new()
+	readers.make_changed_rooms()
 	readers.room_chars = RoomChars.new()
 	readers.room_objects = GroundItems.new()
 	readers.room_objects.fixed = FixedObjects.new()
