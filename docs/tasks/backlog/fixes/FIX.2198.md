@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Covers
+
+Blue Mountains, 2026-12-28. Reporter 86c4c606. | Room | Request | Picture | | --- | --- | --- | | A Big Pond (84) | right mouse button does not set target | <keep>/finds/request-pictures/89d36e00b0d7d42bbfeeac566b3a147e.webp | The first of two carp has a yellow ring and the HUD says target Carp. Chat has two No target messages. Reproduce in isolation and check world and text clicks against FEAT.797 before changing behavior. The still cannot establish the order of the clicks.
