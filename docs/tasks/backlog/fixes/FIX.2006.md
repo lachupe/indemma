@@ -53,3 +53,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+28 Dec, sheets judged by the bug fixing session (2006-sheet.png, 2006-sheet-wooded.png, fix/2006-trunk-gap-1228 @ 9a80aea493): accepted. In the ticket's view the trunk stands whole with its shadow. Cause: the leaves' see-through cone (radius 6) cut the trunk too; wood now takes the props' cone (1.6). Side effect: near the figure a trunk stays standing where its crown is cut away (17328 from above); the figure stays in sight. Next: merge main, review, batch 1228h.
