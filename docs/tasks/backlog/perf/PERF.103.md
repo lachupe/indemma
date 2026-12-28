@@ -5,7 +5,13 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance neighbours"
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "in-progress"
+branch: "perf/alpha-103-1228"
+worktree: "mume3d-alpha-103-1228"
+stage_note: "Only duplicate blocker work and stable ordering, identical placements required by user. No new threads. Base 759a56293c agreed with Bake."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-alpha-103-1228", "branch": "perf/alpha-103-1228", "started": "2026-12-28T01:42:08Z"}
 ---
 
 # PERF.103 — Prop placement computed off the main thread: slots and wall art as data on the plan workers, the main thread only makes nodes
