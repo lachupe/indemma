@@ -1,7 +1,7 @@
 """A hollow sunk in a cave's floor, and all the shell makes of it: a pit in one room (one hand row a room, data/cave_shell_pilot.json `pits`: at,
-units east and north of the room's middle, radius and depth) or a chasm beside several (chasms.py). The hollow opens over it, the floor
-falls to its own over steep broken sides, and nothing grows in it or on its rim. What stands in the room reads the drawn floor, so it
-follows a pit by itself."""
+units east and north of the room's middle, radius or an oval's two half-axes and its turn, and depth) or a chasm beside several
+(chasms.py). The hollow opens over it, the floor falls to its own over steep broken sides, and nothing grows in it or on its rim. What
+stands in the room reads the drawn floor, so it follows a pit by itself."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -20,6 +20,8 @@ EDGED = 0.2
 EDGE_NEAR = 0.6
 SLOPE = 0.05
 SLACK = 1e-6
+ON_AXIS = 1e-6
+NEWTON_MOST, NEWTON_LEAST = 60, 1e-10
 
 
 @dataclass(frozen=True)
@@ -73,18 +75,63 @@ class Sunk:
 
 @dataclass(frozen=True)
 class Pit(Sunk):
-    """One round pit in a room's floor."""
+    """One pit in a room's floor: an oval of two half-axes, the first turned `turn` radians from east to north; round where they are equal."""
     room: str
-    radius: float
+    radii: tuple
+    turn: float = 0.0
+
+    @property
+    def round(self):
+        return self.radii[0] == self.radii[1]
+
+    @property
+    def reach(self):
+        """How far it reaches east and north of its middle."""
+        if self.round:
+            return self.radii
+        (a, b), east, north = self.radii, np.cos(self.turn), np.sin(self.turn)
+        return float(np.hypot(a * east, b * north)), float(np.hypot(a * north, b * east))
 
     def off(self, x, y):
         """The distance to the pit's rim, negative over the pit."""
-        return np.hypot(x - self.x, y - self.y) - self.radius
+        dx, dy = x - self.x, y - self.y
+        if self.round:
+            return np.hypot(dx, dy) - self.radii[0]
+        east, north = np.cos(self.turn), np.sin(self.turn)
+        return oval_off(dx * east + dy * north, dy * east - dx * north, *self.radii)
+
+    def hollow(self, x, y):
+        """The field of the hollow over it: the pit and the walk round it."""
+        return self.off(x, y) - WALK_CLEAR
+
+
+def oval_off(along, across, a, b):
+    """The distance from points to an oval with half-axes `a` along and `b` across, negative inside it. The nearest point of the oval is
+    (r * u / (t + r - 1), v / t) for the root t of a falling, hollow curve (r: the axes' squared ratio), found by Newton's steps from below."""
+    u, v = np.broadcast_arrays(np.abs(np.asarray(along, float)), np.abs(np.asarray(across, float)))
+    if a < b:
+        u, v, a, b = v, u, b, a
+    shape = u.shape
+    u, v = u.ravel(), np.maximum(v.ravel(), ON_AXIS)
+    ratio = (a / b) ** 2
+    p, q = ratio * u / a, v / b
+    t = np.maximum(q, p - ratio + 1.0)
+    todo = np.arange(len(t))
+    for _ in range(NEWTON_MOST):
+        far, near = p[todo] / (t[todo] + ratio - 1.0), q[todo] / t[todo]
+        step = (far * far + near * near - 1.0) / (2.0 * (far * far / (t[todo] + ratio - 1.0) + near * near / t[todo]))
+        t[todo] += step
+        todo = todo[step > NEWTON_LEAST * t[todo]]
+        if not len(todo):
+            break
+    away = np.hypot(ratio * u / (t + ratio - 1.0) - u, v / t - v)
+    return np.where((u / a) ** 2 + (v / b) ** 2 < 1.0, -away, away).reshape(shape)
 
 
 def pits_of(rooms, lines, climbs, told):
-    """The pits of the frame's `rooms` as `told` (room -> {at, radius, depth}). A pit and the walk round it lie inside its room's hollow and off
-    every walking line (`lines`: room -> its straight pieces), in a cave room without a way up or down (`climbs`) and with no room under it."""
+    """The pits of the frame's `rooms` as `told` (room -> {at, radius, turn, depth}: `radius` one number, or an oval's two half-axes and
+    its `turn` in degrees). A pit and the walk round it lie inside its room's hollow and off every walking line
+    (`lines`: room -> its straight pieces), in a cave room without a way up or down (`climbs`) and with no room under it."""
     out = []
     for key, row in sorted(told.items()):
         room = rooms.get(key)
@@ -92,17 +139,17 @@ def pits_of(rooms, lines, climbs, told):
             continue
         if not room.shell or room.wet or key in climbs:
             raise ValueError("pit in %s: it wants a dry cave room without a way up or down" % key)
-        (east, north), radius, depth = row["at"], float(row["radius"]), float(row["depth"])
-        pit = Pit(room.storey, room.centre[0] + east, room.centre[1] + north, room.floor, depth, key, radius)
-        if depth <= 0.0 or radius <= pit.run + pit.rough:
-            raise ValueError("pit in %s: radius %.2f, depth %.2f leave no floor in it" % (key, radius, depth))
-        reach = radius + WALK_CLEAR
-        if any(abs(at) + reach > half * PLAN_MOST + SLACK for at, half in zip((east, north), room.half, strict=True)):
+        (east, north), depth = row["at"], float(row["depth"])
+        radii = tuple(float(size) for size in np.broadcast_to(row["radius"], 2))
+        pit = Pit(room.storey, room.centre[0] + east, room.centre[1] + north, room.floor, depth, key, radii, float(np.radians(row.get("turn", 0.0))))
+        if depth <= 0.0 or min(radii) <= pit.run + pit.rough:
+            raise ValueError("pit in %s: radius %.2f, depth %.2f leave no floor in it" % (key, min(radii), depth))
+        if any(abs(at) + reach + WALK_CLEAR > half * PLAN_MOST + SLACK for at, reach, half in zip((east, north), pit.reach, room.half, strict=True)):
             raise ValueError("pit in %s: with the walk round it, it leaves the room" % key)
         if any(pit.line_off(line) < WALK_CLEAR - SLACK for line in lines.get(key, ())):
             raise ValueError("pit in %s: it cuts the walk to a way" % key)
         for other in rooms.values():
-            near = all(abs(at - to) < radius + half - SLACK for at, to, half in zip((pit.x, pit.y), other.centre, other.half, strict=True))
+            near = all(abs(at - to) < reach + half - SLACK for at, to, reach, half in zip((pit.x, pit.y), other.centre, pit.reach, other.half, strict=True))
             if near and -depth - pit.rough - LEVEL_HEIGHT < (other.storey - room.storey) * LEVEL_HEIGHT < 0.0:
                 raise ValueError("pit in %s: room %s lies under it" % (key, other.id))
         out.append(pit)
@@ -116,7 +163,12 @@ def on(f):
 
 def rings(f):
     """(x, y, radius) of the hollow over each round pit: the pit and the walk round it."""
-    return [(pit.x, pit.y, pit.radius + WALK_CLEAR) for pit in on(f) if isinstance(pit, Pit)]
+    return [(pit.x, pit.y, pit.radii[0] + WALK_CLEAR) for pit in on(f) if isinstance(pit, Pit) and pit.round]
+
+
+def ovals(f):
+    """The fields of the hollow over each pit that is not round."""
+    return [pit.hollow for pit in on(f) if isinstance(pit, Pit) and not pit.round]
 
 
 def off(f, x, y):

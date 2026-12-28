@@ -1,3 +1,5 @@
+import itertools
+import json
 import os
 import sys
 import unittest
@@ -7,11 +9,15 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.cave_shell import formations, mesh, pits, rooms, space, step, zones  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
+from bake.shared.cave_way_size import WAY_NARROW  # noqa: E402
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
 from tests.test_cave_shell import heights_over, place, room  # noqa: E402
 
 AT, RADIUS, DEPTH = (0.0, -3.9), 2.4, 3.0
 TOLD = {"1": {"at": AT, "radius": RADIUS, "depth": DEPTH}}
+OVAL = {"1": {"at": (0.0, -4.45), "radius": (6.3, 1.85), "depth": DEPTH}}
+TURNED = {"1": {"at": (-3.2, -3.4), "radius": (3.2, 1.7), "turn": 30.0, "depth": DEPTH}}
+KINDS = {"round": TOLD, "oval": OVAL, "turned": TURNED}
 
 
 def dug(told=TOLD, climbs=(), chamber=False):
@@ -23,6 +29,15 @@ def dug(told=TOLD, climbs=(), chamber=False):
 def ring(pit, radius):
     turn = np.linspace(0.0, 2.0 * np.pi, 96, endpoint=False)
     return pit.x + radius * np.cos(turn), pit.y + radius * np.sin(turn)
+
+
+def round_it(pit, out, points=96):
+    """Plan points `out` units off a pit's rim, all round it."""
+    at = np.linspace(0.0, 2.0 * np.pi, points, endpoint=False)
+    (a, b), east, north = pit.radii, np.cos(pit.turn), np.sin(pit.turn)
+    away = np.hypot(np.cos(at) / a, np.sin(at) / b)
+    along, across = np.cos(at) * (a + out / a / away), np.sin(at) * (b + out / b / away)
+    return pit.x + along * east - across * north, pit.y + along * north + across * east
 
 
 def ground(f, x, y):
@@ -96,6 +111,62 @@ class Pits(unittest.TestCase):
         before, _stand = zones.floor_mask(StoreyField(plain, 0), r)
         self.assertGreater("".join(before).count("1"), "".join(rows).count("1"))
 
+    def test_an_ovals_rim_lies_as_far_off_as_it_is(self):
+        for name, told in KINDS.items():
+            pit = dug(told).pits[0]
+            for out in (-0.4, 0.0, 0.7, space.WALK_CLEAR, 9.0):
+                with self.subTest(name, out=out):
+                    np.testing.assert_allclose(pit.off(*round_it(pit, out)), out, atol=1e-5)
+            rim = round_it(pit, 0.0, 20000)
+            for east, north in ((0.0, 0.0), (1.1, 0.0), (0.0, 0.9), (-2.3, 0.4), (3.0, -2.0), (7.0, 0.0)):
+                with self.subTest(name, at=(east, north)):
+                    nearest = float(np.hypot(rim[0] - pit.x - east, rim[1] - pit.y - north).min())
+                    self.assertAlmostEqual(abs(float(pit.off(pit.x + east, pit.y + north))), nearest, 4)
+            self.assertLess(float(pit.off(pit.x, pit.y)), 0.0)
+
+    def test_equal_axes_are_the_round_pit_whatever_the_turn(self):
+        x, y = np.meshgrid(np.arange(150.0, 170.0, 0.37), np.arange(150.0, 170.0, 0.41))
+        plain, equal = dug(), dug({"1": {**TOLD["1"], "radius": (RADIUS, RADIUS), "turn": 30.0}})
+        np.testing.assert_array_equal(plain.pits[0].off(x, y), np.hypot(x - plain.pits[0].x, y - plain.pits[0].y) - RADIUS)
+        np.testing.assert_array_equal(plain.pits[0].off(x, y), equal.pits[0].off(x, y))
+        np.testing.assert_array_equal(StoreyField(plain, 0)(x, y), StoreyField(equal, 0)(x, y))
+
+    def test_a_pit_of_every_shape_is_whole_and_leaves_the_walk(self):
+        for name, told in KINDS.items():
+            with self.subTest(name):
+                p = dug(told)
+                f, pit, r = StoreyField(p, 0), p.pits[0], p.rooms["1"]
+                self.assertLess(abs(float(ground(f, np.array([pit.x]), np.array([pit.y]))[0]) + DEPTH), pit.rough)
+                for out in (0.0, 0.6, space.WALK_CLEAR - 0.05):
+                    x, y = round_it(pit, out)
+                    self.assertTrue((f(x, y) < 0.0).all(), out)
+                    self.assertGreater(float(ground(f, x, y).min()), -0.05)
+                self.assertGreaterEqual(min(pit.line_off(line) for line in rooms.lines_by_room(p)["1"]), space.WALK_CLEAR - pits.SLACK)
+                rows, stand = zones.floor_mask(f, r)
+                cells = [(r.centre[0] - r.half[0] + i + 0.5, r.centre[1] + r.half[1] - j - 0.5)
+                         for j, row in enumerate(rows) for i, cell in enumerate(row) if cell == "1"]
+                self.assertGreaterEqual(min(float(pit.off(x, y)) for x, y in [*cells, (r.centre[0] + stand[0], r.centre[1] - stand[1])]), zones.CLEAR)
+                parts = step.storey_parts(f, p, 0)
+                self.assertEqual([len(edges) for edges in mesh.loose_edges(f, parts)], [0, 0])
+                self.assertLess(float(parts["floor"][0][:, 1].min()), pit.rough - DEPTH)
+                self.assertEqual(bed_over_the_floor(parts), [])
+                self.assertEqual(holes_under_the_rock(f, parts), [])
+                self.assertGreater(lowest_open_edge(parts["bed"]), -DEPTH / 2.0)
+
+    def test_the_slave_pit_leaves_its_ways_whole_and_holds_its_mats(self):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(root, "data", "cave_shell_pilot.json"), encoding="utf-8") as told, \
+                open(os.path.join(root, "data", "overlays", "readings.json"), encoding="utf-8") as read:
+            row, props = json.load(told)["pits"]["9427"], json.load(read)["rooms"]["mume:12069394"]["hand"]
+        r = room(9427, 10, 10)
+        (x, y), pit = r.centre, pits.pits_of({r.id: r}, {}, (), {r.id: row})[0]
+        for line in (((x - r.half[0], y), (x + r.half[0], y)), ((x, y), (x, y + r.half[1]))):
+            self.assertGreaterEqual(pit.line_off(line), WAY_NARROW - pits.SLACK)
+        offs = {kind: [float(pit.off(x + p["at"][0], y + p["at"][1])) for p in props if p["prop"] == kind] for kind in ("bedroll:orcish", "barricade")}
+        self.assertEqual([len(found) for found in offs.values()], [4, 2])
+        self.assertLess(max(offs["bedroll:orcish"]), -pit.run - pit.rough)
+        self.assertGreater(min(offs["barricade"]), 0.0)
+
     def test_the_rim_is_broken(self):
         p = dug()
         f, pit = StoreyField(p, 0), p.pits[0]
@@ -143,19 +214,22 @@ class Pits(unittest.TestCase):
     def test_a_pit_that_breaks_its_room_or_the_walk_is_refused(self):
         for changed in ({"at": (0.0, 0.0)}, {"at": (3.0, 0.0)}, {"at": (0.0, -5.0)}, {"radius": 1.0}, {"depth": 0.0}):
             self.assertRaises(ValueError, dug, {"1": {**TOLD["1"], **changed}})
+        for changed in ({"at": (0.0, -3.0)}, {"radius": (6.3, 2.5)}, {"radius": (6.3, 1.2)}, {"turn": 90.0}):
+            self.assertRaises(ValueError, dug, {"1": {**OVAL["1"], **changed}})
         self.assertRaises(ValueError, dug, TOLD, {"1"})
         self.assertEqual(dug({"77": TOLD["1"]}).pits, [])
 
     def test_a_pit_over_another_room_is_refused(self):
-        p = dug()
-        for east, storeys, refused in ((10, 1, True), (10, 2, False), (12, 1, False)):
+        for (name, pit), (east, storeys, refused) in itertools.product(KINDS.items(), ((10, 1, True), (10, 2, False), (12, 1, False))):
+            p = dug(pit)
             low = room(4, east, 10)
             low.storey, low.floor = -storeys, -storeys * LEVEL_HEIGHT
-            told = {**p.rooms, "4": low}, rooms.lines_by_room(p), (), TOLD
-            if refused:
-                self.assertRaisesRegex(ValueError, "room 4 lies under it", pits.pits_of, *told)
-            else:
-                self.assertEqual(pits.pits_of(*told), p.pits)
+            told = {**p.rooms, "4": low}, rooms.lines_by_room(p), (), pit
+            with self.subTest(name, east=east, storeys=storeys):
+                if refused:
+                    self.assertRaisesRegex(ValueError, "room 4 lies under it", pits.pits_of, *told)
+                else:
+                    self.assertEqual(pits.pits_of(*told), p.pits)
 
 
 if __name__ == "__main__":
