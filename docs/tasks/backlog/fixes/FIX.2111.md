@@ -5,16 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing Ten 1227"
+owner: "unassigned"
 verification: {"scenario": "both smokes green on main"}
 topic_plan: "self"
 fast_check: "tests/room_moves_smoke.gd"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "Bugfixing Ten 1227", "Sonnet worker fix-2111", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-stage: "in-progress"
-branch: "fix/bugfixing-ten-joint-1228"
-worktree: "bugfix-lead-1227"
-assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/bugfixing-ten-joint-1228", "started": "2026-12-28T00:41:11Z"}
 ---
 
 # FIX.2111 — room_moves_smoke red and found_equivalence_smoke over its time on main after the second bake

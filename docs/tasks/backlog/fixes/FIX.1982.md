@@ -5,13 +5,8 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing Ten 1227"
+owner: "unassigned"
 implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-stage: "in-progress"
-branch: "fix/1982-tree-rooms-land-hole-1227"
-worktree: "fix-1982-1227"
-stage_note: "Sonnet worker, led by session Bugfixing Ten 1227"
-assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1982-1227", "branch": "fix/1982-tree-rooms-land-hole-1227", "started": "2026-12-27T22:56:31Z"}
 verification: {"scenario": "The land of a miniature draws whole under its rooms up a tree, proven by a headless probe and held by a rule test"}
 topic_plan: "self"
 fast_check: "a headless probe of such a room"
