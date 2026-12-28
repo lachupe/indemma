@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Shaders track"
 verification: {"measurement": "Remove only the idle transition after both confirmed trusted replay draws"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_warmup_smoke"
 deep_check: "Controlled marker steps, compare observed restart traces"
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Shaders track"]
+stage: "in-progress"
+branch: "perf/cache-cave-1228"
+worktree: "mume3d-cache-cave-1228"
+assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-cache-cave-1228", "branch": "perf/cache-cave-1228", "started": "2026-12-28T01:07:12Z"}
 ---
 
 # PERF.295 — Leave the trusted replay marker on its last required draw
