@@ -10,11 +10,12 @@ verification: {"scenario": "From the cave side at a seam, the wall beside the do
 topic_plan: "self"
 fast_check: "a rule test over the seams with a baked wall"
 deep_check: "picture at 34382 south"
-implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 stage: "in-progress"
 branch: "fix/1911-half-wall-rock-1228"
 worktree: "bugfix-lead-1227"
 assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/1911-half-wall-rock-1228", "started": "2026-12-28T10:00:54Z"}
+implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+review: {"reviewer": "independent Opus reviewer (fresh, read only); its four corrections checked by the lead", "model": "opus", "day": "2026-12-28", "sha": "ddcfd1466b58", "verdict": "land", "check": ["side_one_drawer_smoke", "cave_way_drawn_smoke"], "remaining": "the rock on these pieces is darker than the cave around it, its own ticket", "source": "storage/bugfixing-ten-1227/review-1911.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
 ---
 
 # FIX.1911 — A cave-kit half wall beside a gate stays flat-coloured towards the cave
@@ -56,3 +57,15 @@ Blockers / unverified: the count.
 ## Note 2026-12-26
 
 Second example: the gate 8137 west / 8138 east reads as a flat tan panel with an arched opening from 8137. Its piece is SideDraw .../Kit_8137_west__8138_east/Side_kit_cavekit_gate-rock (mesh gate-rock_gate-rock), between hewn wall halves. Picture: <storage>/bugfix-1226/1802-pics/c8137.png; the same on b80818b535 (before-c8137-b80818b535.png). That it is flat for the same reason as the half wall is not shown.
+
+## Independent review 2026-12-28 · ddcfd1466b58 · independent Opus reviewer (fresh, read only); its four corrections checked by the lead
+
+- reviewer: independent Opus reviewer (fresh, read only); its four corrections checked by the lead
+- model: opus
+- day: 2026-12-28
+- sha: ddcfd1466b58
+- verdict: land
+- check: side_one_drawer_smoke, cave_way_drawn_smoke
+- remaining: the rock on these pieces is darker than the cave around it, its own ticket
+- source: storage/bugfixing-ten-1227/review-1911.md
+- recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
