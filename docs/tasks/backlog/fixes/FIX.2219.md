@@ -46,3 +46,7 @@ Capture rooms: 97325, 97326
 - check: dwarven_hall_smoke, ceiling_halls_smoke
 - source: storage/ered1228/rib-review2.md and rib-review1.md. Final 45f4cf83b6 covers generated seats, play scales and interrupted vaults.
 - recorded_by: 01a2ba4d-b192-75e2-bff2-b749acf4a276
+
+## View check and validation
+
+At 45f4cf83b6, 10/10 gate passed, 263 dwarven_hall_smoke checks. Verified 97325 west and up and 97326 east. Each pair meets its rib at stepped capitals. Ribs follow final column seats to keep the aisles and fixed items in place. See storage/ered1228/ribs and vault2 for comparison. Check separate east ramp opening after shared bake.
