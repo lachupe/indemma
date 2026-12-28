@@ -50,3 +50,7 @@ Blockers / unverified: <explicit, or none>
 ## Where it stands
 
 ADR 0504: a hidden way shows nothing until it is found. Of 155 hidden ways up or down in cave passages on the map, 41 now open no rock (bake/cave_shell/ways.py stands_open()); 38 do not stand in their passage without opened rock and 76 have a fixed spot (stays), so the passage still bulges there before the way is found. Their opening belongs in a patch drawn on discovery, as hidden side ways have (bake/cave_shell/secrets.py). Then kept_seats() and approaches() skip every hidden way of a passage.
+
+## Started 2026-12-28
+
+The user said yes to starting it (12-28), after 123225 up stayed closed in FIX.1909. Built on fix/1909-cave-ends-1228; needs a later bake. Built rooms and the room window are FIX.2147, FIX.2148 and FIX.2159 (Bugfixing), not here.
