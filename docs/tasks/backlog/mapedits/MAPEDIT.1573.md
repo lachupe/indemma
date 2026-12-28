@@ -17,8 +17,9 @@ implementers: ["Homestead map edits: Ingrove, log walls, floors", "Homestead map
 landed: "0b24be15bec7 2026-12-28"
 landed_work: "34ae7a205118"
 review: {"reviewer": "indemma-reviewer subagent", "model": "claude-sonnet-5-6", "day": "2026-12-27", "sha": "34ae7a2051", "verdict": "land", "check": ["test_log_houses.py"], "remaining": "View the wall from outside 9548 in game after the bake", "source": "subagent split review at 22877bd8df; 34ae7a2051 adds only the tool-written stand-in rows", "topic": {}, "recorded_by": "d0b81525-ae09-41a5-8f2f-9af3ea661568", "landed": "0b24be15bec7 2026-12-28"}
-stage: "shots"
-stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: View the wall from outside 9548 in game after the bake; the picture check (the request stores a camera)"
+visual_proof: {"landed": "0b24be15bec7 2026-12-28", "scope": "3dc990c0851aa7e8b119e3fdbc9c9010a13a5e79a0b8eea10bb9620db64b2082", "cameras": ["9548|7808:1.55:480:21.3:1.1"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1573/9d6f1d4d6c340176e9d554197562394eb6142dc4e286cc4053cd22d617c86d08-2026-12-28-9548-player.png", "<keep>/finds/after-pictures/MAPEDIT.1573/5c5ddd5c9b7176a9caedbb46296578e76b2cd25d043cbf2d0c54c30d70f8b0b4-2026-12-28-9548-overview.png"], "condition": "Check every requested change in the reported room and inspect the whole room", "head": "57462a6cf268de779e7cb60a8628f6d981dcc3eb", "reason": "yes: in cap3 9548-player both houses in view (gable end at left, long house at right) show log courses sitting tight on each other from stone footing to thatch, corner notches included; no sky or ground shows through a wall, and both doorways and the window stay open. 9548-overview shows roofs and hedge only. No earlier picture relied on."}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: View the wall from outside 9548 in game after the bake"
 ---
 
 # MAPEDIT.1573 — There are too few logs, can see through them from the outside
@@ -168,3 +169,9 @@ Cause: every log house drew logs thinner than its courses at the far (0.41 m) an
 ## Hand-over 2026-12-27
 
 claude/mapedit-homestead-logs-floors-1227 @ 34ae7a205118ec87f5c598cae18a35523a65f646 (split from the Ingrove work). Landing gate on the rented machine PASSED (3 of 3 Godot parts, 39 python modules); needs a bake.
+
+## Verification 2026-12-28: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1573/9d6f1d4d6c340176e9d554197562394eb6142dc4e286cc4053cd22d617c86d08-2026-12-28-9548-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1573/5c5ddd5c9b7176a9caedbb46296578e76b2cd25d043cbf2d0c54c30d70f8b0b4-2026-12-28-9548-overview.png

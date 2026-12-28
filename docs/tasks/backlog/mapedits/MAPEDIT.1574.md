@@ -17,8 +17,9 @@ implementers: ["Homestead map edits: Ingrove, log walls, floors", "Homestead map
 landed: "6966dba7191f 2026-12-28"
 landed_work: "34ae7a205118"
 review: {"reviewer": "indemma-reviewer subagent", "model": "claude-sonnet-5-6", "day": "2026-12-27", "sha": "34ae7a2051", "verdict": "land", "check": ["test_floor_tiles.py"], "remaining": "Look at 9560 after the bake, also on low graphics", "source": "subagent split review at 22877bd8df; 34ae7a2051 adds only the tool-written stand-in rows", "topic": {}, "recorded_by": "d0b81525-ae09-41a5-8f2f-9af3ea661568", "landed": "6966dba7191f 2026-12-28"}
-stage: "shots"
-stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: Look at 9560 after the bake, also on low graphics; the picture check (the request stores a camera)"
+visual_proof: {"landed": "6966dba7191f 2026-12-28", "scope": "385a5cf4423b99695bf87c3c209c2422abc4eba71771ff2950d38dbf5b30db2f", "cameras": ["9560|7885:1.55:496:66.9:47.8"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1574/39700b144e2cc4ec487c752a134a9b40d01e332221f85dff752d7dd068acdbb1-2026-12-28-9560-player.png", "<keep>/finds/after-pictures/MAPEDIT.1574/4f29a17f279ca130c972195e0bbfa3b4cb3ef33a9accc5a16283fcc1460a7322-2026-12-28-9560-overview.png"], "condition": "Check every requested change in the reported room and inspect the whole room", "head": "57462a6cf268de779e7cb60a8628f6d981dcc3eb", "reason": "yes: cap3 9560-player shows the floor as separate straw stalks with light and shade over a darker trodden base, with grain on the plank walls and boards and rails on the stall fronts (default graphics). For the low-graphics words, relied on the earlier ../plan/MAPEDIT.1574/9560-low (minimum preset, asking camera): the stalks, wall grain and stall boards read there too."}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Look at 9560 after the bake, also on low graphics"
 ---
 
 # MAPEDIT.1574 — This textures are real plain, esp on low level of graphics
@@ -174,3 +175,9 @@ Landing gate of 79b03fa24b on the rented machine: all 33 Godot parts passed; 16 
 ## Hand-over 2026-12-27
 
 claude/mapedit-homestead-logs-floors-1227 @ 34ae7a205118ec87f5c598cae18a35523a65f646 (split from the Ingrove work). Landing gate on the rented machine PASSED (3 of 3 Godot parts, 39 python modules); needs a bake.
+
+## Verification 2026-12-28: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1574/39700b144e2cc4ec487c752a134a9b40d01e332221f85dff752d7dd068acdbb1-2026-12-28-9560-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1574/4f29a17f279ca130c972195e0bbfa3b4cb3ef33a9accc5a16283fcc1460a7322-2026-12-28-9560-overview.png

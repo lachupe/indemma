@@ -15,8 +15,9 @@ implementers: ["Homestead map edits: Ingrove, log walls, floors", "Homestead map
 landed: "0b24be15bec7 2026-12-28"
 landed_work: "34ae7a205118"
 review: {"reviewer": "indemma-reviewer subagent", "model": "claude-sonnet-5-6", "day": "2026-12-27", "sha": "34ae7a2051", "verdict": "land", "check": ["test_beorning_walls.py", "test_folk_people.py"], "remaining": "The bake, then the walls inside 9547 and 9569", "source": "subagent split review at 22877bd8df; 34ae7a2051 adds only the tool-written stand-in rows", "topic": {}, "recorded_by": "d0b81525-ae09-41a5-8f2f-9af3ea661568", "landed": "0b24be15bec7 2026-12-28"}
-stage: "shots"
-stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: The bake, then the walls inside 9547 and 9569; the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Check both sides at 9547 and 9569 against the intended timber kit. Verify solid coverage without hiding doors or windows."
+visual_proof: {"landed": "0b24be15bec7 2026-12-28", "scope": "e83ec36c8c88da83579f1031b191e514be57538b869772af3ed1bcce5478e3fb", "cameras": ["9547|7565.26:10.7:610.49:85.5:24.6", "9569|7856:1.55:464:255.4:-2"], "pictures": ["<keep>/finds/after-pictures/FIX.1994/4f6b11600fca697f6d1b16feef4418b95a8cb67fa2cb240e68b54d10de7ddf28-2026-12-28-9547-player.png", "<keep>/finds/after-pictures/FIX.1994/db2b3706c89f4bac8b3c0a2187ecfec6b2855a4bb5c8c44536fcd547faf9f622-2026-12-28-9569-player.png", "<keep>/finds/after-pictures/FIX.1994/cfc194d41553de5b22cc64741d98ebc3adb3ff1546179bf173f5c330a7e3484f-2026-12-28-9547-overview.png"], "condition": null, "head": "57462a6cf268de779e7cb60a8628f6d981dcc3eb", "reason": "yes: cap3 9547-player and 9547-overview show the 9547 house walled in timber logs on every side, the braced stone kit gone, no gaps (dark lines between courses are the backing behind each log panel); 9569-player shows log houses left and ahead with no stone kit and no holes, partly through the camera fade. Relied also on the earlier ../plan/FIX.1994/9569-east and 9569-south (log walls on the houses around 9569) and 9547-wall."}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: The bake, then the walls inside 9547 and 9569; camera unknown: request 200f2cfabd452897a4d94eda4211ecd9 cannot be read on this machine; camera unknown: request 640ce74567a73f2df7a863bfb1918d5f cannot be read on this machine \u00b7 planned: scenario \u00b7 Check both sides at 9547 and 9569 against the intended timber kit. Verify solid coverage without hiding doors or windows."
 ---
 
 # FIX.1994 — Ingrove house panels show old surfaces and gaps
@@ -243,3 +244,10 @@ House kit (Rivendell) lead: no collision, keep the general ADR 0568 rule. After 
 ## Hand-over 2026-12-27
 
 claude/mapedit-homestead-logs-floors-1227 @ 34ae7a205118ec87f5c598cae18a35523a65f646 (split from the Ingrove work). Landing gate on the rented machine PASSED (3 of 3 Godot parts, 39 python modules); needs a bake.
+
+## Verification 2026-12-28: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.1994/4f6b11600fca697f6d1b16feef4418b95a8cb67fa2cb240e68b54d10de7ddf28-2026-12-28-9547-player.png
+- <keep>/finds/after-pictures/FIX.1994/db2b3706c89f4bac8b3c0a2187ecfec6b2855a4bb5c8c44536fcd547faf9f622-2026-12-28-9569-player.png
+- <keep>/finds/after-pictures/FIX.1994/cfc194d41553de5b22cc64741d98ebc3adb3ff1546179bf173f5c330a7e3484f-2026-12-28-9547-overview.png
