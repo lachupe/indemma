@@ -42,10 +42,39 @@ func check_fence_depth() -> void:
 	check(is_equal_approx(fence.x, plain.x) and is_equal_approx(fence.y, plain.y), "a fence panel keeps the length and the height the bake gives it")
 	check(is_equal_approx(fence.z, plain.z * SideDraw.DEEPER["fence"]) and fence.z > plain.z, "a fence panel is drawn thicker across its line")
 
+func check_gate_posts_and_beams() -> void:
+	check(SideDraw.modelled("post") and SideDraw.modelled("lintel"), "gate posts and beams are modelled, not box stand-ins")
+	var post_mesh: Mesh = SideDraw.piece_mesh("post")
+	check(post_mesh != null and post_mesh.get_surface_count() > 0 and post_mesh.surface_get_material(0) is ShaderMaterial, "the default gate post wears the house timber shader")
+	var stone_post: Mesh = SideDraw.piece_mesh(SideDraw.drawn_of("post", 1))
+	check(stone_post != null and stone_post.get_surface_count() > 0, "the Grey Havens stone post variant loads")
+	var draw := SideDraw.new()
+	for at: int in SideDraw.models_of("lintel").size():
+		var drawn: String = SideDraw.drawn_of("lintel", at)
+		draw.learn(PackedStringArray([drawn]))
+		var beam_mesh: Mesh = draw.mesh_of(drawn)
+		check(beam_mesh != null and beam_mesh.get_surface_count() > 0 and beam_mesh.surface_get_material(0) is ShaderMaterial, drawn + " wears the house timber shader")
+		if beam_mesh == null:
+			continue
+		var beam_box: AABB = beam_mesh.get_aabb()
+		var posed: Transform3D = SideDraw.piece_pose("lintel", drawn, 3.6, 0.35, 0.0, Vector3.ZERO, draw.shared_facts()[drawn] as Dictionary)
+		var world_box: AABB = posed * beam_box
+		check(is_equal_approx(world_box.size.x, 3.6) and is_equal_approx(world_box.size.y, 0.35) and is_equal_approx(world_box.size.z, 0.35),
+			drawn + " keeps its length, height and 0.35 m depth: " + str(world_box.size))
+		check(absf(world_box.position.y) < 0.01, drawn + " sits on its bottom edge: " + str(world_box.position.y))
+	draw.free()
+	var open_post: Mesh = BarrierOpening.made_mesh("post")
+	check(open_post != null and open_post.get_surface_count() > 0 and open_post.surface_get_material(0) is ShaderMaterial, "BarrierOpening post wears the house timber shader")
+	if open_post != null:
+		var open_box: AABB = open_post.get_aabb()
+		check(absf(open_box.position.y) < 0.01 and is_equal_approx(open_box.size.y, 1.0) and is_equal_approx(open_box.size.x, 0.26),
+			"BarrierOpening post keeps its 0.26 x 1.0 unit footprint on y 0: " + str(open_box))
+
 func run() -> void:
 	check_near_lookup()
 	check_families()
 	check_fence_depth()
+	check_gate_posts_and_beams()
 	for wide: float in [0.14, 4.035, 7.9305]:
 		check_kit_mesh("kit:house_parts/bree_line/palisade-b:cut:%.3f:0.000" % wide,
 			{"path": "res://assets/house_parts/bree_line/palisade-b.glb", "width": wide, "height": 5.0, "depth": 1.0, "mirror": false, "cut": 0.0})
@@ -60,11 +89,19 @@ func run() -> void:
 		return
 	check(pieces.count > 0 and pieces.tiles.size() > 0, "it holds pieces by tile")
 	check_kit_mesh("kit:look/timber/wall:box", {"path": "", "width": 1.0, "height": 1.0, "depth": 0.6, "mirror": false, "box": true, "look": "timber", "piece": "wall"})
-	for mesh_name: String in pieces.meshes:
+	var used_meshes := PackedByteArray()
+	used_meshes.resize(pieces.meshes.size())
+	for at: int in range(pieces.count):
+		used_meshes[pieces.data.decode_u16(at * SidePieces.RECORD + SidePieces.MESH_AT)] = 1
+	for i: int in range(pieces.meshes.size()):
+		var mesh_name: String = pieces.meshes[i]
 		if SideKitDraw.is_kit(mesh_name):
 			check_kit_mesh(mesh_name, pieces.kit_meshes.get(mesh_name, {}))
 			continue
 		check(SideDraw.KIND_OF.has(mesh_name), "the file's mesh %s has a stand-in in SideDraw.KIND_OF" % mesh_name)
+		if used_meshes[i] == 1:
+			check(mesh_name in ["tree", "crown", "limb", "bank"] or not SideDraw.KIND_OF[mesh_name].is_empty() or SideDraw.modelled(mesh_name),
+				"no baked side piece falls through to box(): " + mesh_name)
 		if not SideDraw.model_of(mesh_name).is_empty():
 			check(SideDraw.modelled(mesh_name), "%s draws its model %s, installed, not a fallback" % [mesh_name, SideDraw.model_of(mesh_name)])
 	var total: int = 0

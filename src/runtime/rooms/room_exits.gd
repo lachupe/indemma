@@ -120,6 +120,7 @@ static func build_way_out_label(view: MapRoomView, catalogue: MapCatalogue, dire
 	holder.name = WAY_OUT + direction
 	var arrow := view.find_child(WAY_ARROW + direction, true, false) as SteadyLabel
 	view.add_child(holder)
+	InsideOnly.face_exit(holder, catalogue, view.id, direction)
 	var at: Vector3 = point + Vector3.UP * WAY_OUT_LIFT if arrow == null else place_in(view, arrow)
 	var label: Label3D = way_marker(view, catalogue, far, at, holder, direction)
 	if arrow != null:
@@ -169,6 +170,7 @@ static func build_exit_marker(view: MapRoomView, catalogue: MapCatalogue, direct
 	marker.set_meta("signs", signs)
 	marker.set_meta("point", point)
 	view.add_child(marker)
+	InsideOnly.face_exit(marker, catalogue, view.id, direction)
 	InsideOnly.blind(marker, HouseDoor.mark_unseen_from(catalogue, view.id, direction), false)
 	var color: Color = mark_color(warning if warning in ["DEATH", "NOT MAPPED"] else manner)
 	var words: PackedStringArray = []
@@ -447,6 +449,7 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 	var hatch := Node3D.new()
 	hatch.name = HATCH + direction
 	view.add_child(hatch)
+	InsideOnly.face_exit(hatch, catalogue, view.id, direction)
 	if border:
 		var text: String = KnownExits.label(catalogue, view.id, direction) if direction == "up" else ""
 		if not text.is_empty():

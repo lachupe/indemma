@@ -483,7 +483,7 @@ func framed(view: MapRoomView, side: int) -> bool:
 
 func check_named_doors(map: MapCatalogue, overlay: MapOverlay) -> String:
 	var words: Dictionary = {"wall": "wall", "panel": "wall", "plank": "wall", "brickwall": "wall", "stonewall": "rock",
-		"bushwall": "growth", "stonedoor": "", "irongate": "", "tapestry": "cloth", "curtain": "cloth", "carpet": "cloth",
+		"bushwall": "growth", "stonedoor": "", "stonestair": "", "stairtop": "", "irongate": "", "tapestry": "cloth", "curtain": "cloth", "carpet": "cloth",
 		"cobwebs": "cloth", "bookcase": "furniture", "shelf": "furniture", "barrel": "furniture", "sarcophagus": "furniture",
 		"coffin": "furniture", "crack": "rock", "ruggedfloor": "", "trapdoor": ""}
 	for name: String in words:

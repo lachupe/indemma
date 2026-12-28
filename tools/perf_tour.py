@@ -68,7 +68,7 @@ Columns:
 
 """
 TABLE = "docs/perf/tour-results.md"
-KINDS = ("TOUR_PLAN", "TOUR_STEP", "TOUR_FAIL", "TOUR_NOTE", "ENV", "START", "PRESET", "STAMP", "TOUR", "TOUR_LAND", "TOUR_WARM", "MODELS_LATE", "RISES_START", "SURFACE_RISE", "DRAW_RISE",
+KINDS = ("GRAPHICS_BYTES", "TOUR_PLAN", "TOUR_STEP", "TOUR_FAIL", "TOUR_NOTE", "ENV", "START", "PRESET", "STAMP", "TOUR", "TOUR_LAND", "TOUR_WARM", "MODELS_LATE", "RISES_START", "SURFACE_RISE", "DRAW_RISE",
          "PROOF_LEG", "PROOF_UNREACHED", "TOUR_STATE", "PROOF_FAIL", "OTHER_RISE", "SCRIPT")
 PLAY_COMPILE = "SHADER phase=play_compile "
 SOURCES = ("canvas", "mesh", "surface", "draw", "specialization")

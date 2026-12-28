@@ -207,8 +207,8 @@ catalogue's match is worked out afresh each time. The player's character bodies 
 `EntityView.MODELS` under `assets/creatures/meshy/`.
 
 `ModelTextures.resolve()` swaps a model for its low-texture variant (`data/meshy_texture_variants.json`, built by
-`tools/meshy/texture_variants.py`) when the graphics setting asks for low live textures; catalogues keep the
-canonical path.
+`tools/meshy/texture_variants.py`) for Minimum and Low model detail.
+See [texture streaming](../renderer-choice.md#model-texture-detail-2026-12-27) for GPU detail and preset limits. The catalogues keep the canonical path.
 
 Character bodies have their own tiers (FEAT.102): Graphics > Character textures, Low 1024 px (the canonical body),
 Medium 2048 (the default), High 4096. `data/character_texture_tiers.json` names each tiered body, its class (`player`:

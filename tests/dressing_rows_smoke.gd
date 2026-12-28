@@ -26,7 +26,7 @@ func run() -> void:
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	DistanceDial.use(map, DistanceDial.with("tier", DistanceDial.RICHEST))
 	var kinds: Array[String] = []
-	var groups: Array = []
+	var groups: Array[Dictionary] = []
 	var made: Array[DressingRows] = []
 	var extras: int = 0
 	for id: String in map.room_table.ids():
@@ -90,7 +90,34 @@ func check_order(rows: DressingRows, id: String) -> void:
 		own_first = own_first and rows.rank[i] == 0
 	check(own_first and rows.count >= rows.own and rows.count <= rows.size(), "%s %s: own rows first, a prefix of the extras laid" % [id, rows.kind])
 
-func round_trip(kinds: Array[String], groups: Array, made: Array[DressingRows]) -> void:
+func lone_tree_rows(kinds: Array[String], groups: Array[Dictionary], made: Array[DressingRows]) -> Dictionary[int, Vector2]:
+	var trees: Dictionary[int, Vector2] = {}
+	var site: DressingSite = DressingSite.warm()
+	site.terrain = "HILLS"
+	var span: Vector2 = TreeHeights.span("lone_in_words")
+	for light: bool in [false, true]:
+		site.relight(light)
+		for height: float in [span.x, span.y]:
+			var placed: Dictionary[String, Array] = {}
+			var rng := RandomNumberGenerator.new()
+			rng.seed = 1
+			for _draw: int in range(16):
+				FeatureDressing.draw_entry(placed, site, rng, {"count": "one", "size": {"h": height}}, "lone_tree", "northwest")
+			check(not placed.is_empty(), "lone trees stand at the class boundary %.2f in %s" % [height, site.kit_word()])
+			for piece: String in placed:
+				var rows := DressingRows.new(piece)
+				for pose: Transform3D in placed[piece]:
+					rows.append(pose, Color.WHITE, DistanceDial.OFF, 0, 0.0)
+				rows.own = rows.size()
+				if not piece in kinds:
+					kinds.append(piece)
+				trees[made.size()] = Vector2(NatureKit.height_of(piece, light), height)
+				groups.append(rows.to_p(0, kinds.find(piece)))
+				made.append(rows)
+	return trees
+
+func round_trip(kinds: Array[String], groups: Array[Dictionary], made: Array[DressingRows]) -> void:
+	var trees: Dictionary[int, Vector2] = lone_tree_rows(kinds, groups, made)
 	var folder: String = ProjectSettings.globalize_path(test_path("dressing_rows"))
 	DirAccess.make_dir_recursive_absolute(folder)
 	var rows_path: String = folder.path_join("rows.json")
@@ -112,6 +139,13 @@ func round_trip(kinds: Array[String], groups: Array, made: Array[DressingRows]) 
 		check(got.kind == want.kind and got.own == want.own and got.size() == want.size(), "group %d: kind and counts" % k)
 		if got.size() != want.size():
 			continue
+		if trees.has(k):
+			var span: Vector2 = TreeHeights.span("lone_in_words")
+			for rise: float in got.rise:
+				var tall: float = trees[k].x * rise
+				var steps: float = absf(log(tall / trees[k].y) / log(2.0)) * TileStore.ROW_SCALE_STEPS
+				check(tall >= span.x - 0.0001 and tall <= span.y + 0.0001 and steps < 1.0,
+					"%s packed at %.4f must be the closest height inside %s to %.2f" % [got.kind, tall, span, trees[k].y])
 		var close: bool = true
 		var why: String = ""
 		for i: int in range(want.size()):

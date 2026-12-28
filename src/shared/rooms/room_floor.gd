@@ -120,7 +120,7 @@ static func dry_span(map: MapCatalogue, room: String) -> Vector2:
 	return straight_span(sides)
 
 static func own_ground(layout: MapLayout, room: String) -> bool:
-	return not layout.realised(room) or layout.ground.building_approaches.has(room)
+	return not layout.realised(room) or layout.ground.building_approaches.has(room) or layout.ground.on_slope(room)
 
 static func land_edge(map: MapCatalogue, room: String) -> PackedFloat32Array:
 	return PackedFloat32Array() if BakedRooms.indoor(map, room) else map.layout.ground.edge(room)

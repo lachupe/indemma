@@ -56,6 +56,197 @@ func own_lids() -> Dictionary[String, String]:
 			found[room] = "slate" if kind.is_empty() else kind
 	return found
 
+func courtyard_roofline(map_data: MapCatalogue, index: BuildingIndex) -> void:
+	var window := MapWindow.new()
+	window.catalogue = map_data
+	window.buildings = index
+	var layout := map_data.layout
+	for body: String in ["7998", "8035", "8036", "8007"]:
+		window.current = body
+		window.active_frame = layout.frame_of(body)
+		window.horizon.level = window.shown_storey(body)
+		window.lowest_storey = window.floor_storey(body)
+		window.regime = ViewRegime.EYES
+		window.hillside_top = window.hillside_above(body)
+		var levels := window.levels_drawn(body)
+		for upper: String in ["8047", "8058"]:
+			var floor_level := layout.storey_of(upper)
+			check(levels.has(floor_level) and window.storeys_drawn().has(floor_level), "Rooms and walls of %s stand together from %s" % [upper, body])
+			var key := index.key_of(upper)
+			var cluster := window.roofing.lid_cluster(key)
+			check(TypedRead.arr(cluster, "rooms").has(upper) and not BuildingIndex.under_rooms(cluster), "The upper roof at %s stays visible from %s" % [upper, body])
+		check(levels.min() == window.lowest_storey, "The hillside adds no lower floors from " + body)
+		window.regime = ViewRegime.MAP
+		window.hillside_top = window.hillside_above(body)
+		check(window.house_top() == window.horizon.level and window.levels_drawn(body).max() == window.horizon.level, "The map still cuts at the player's floor from " + body)
+	window.free()
+
+func entrance_stairs(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
+	var window := MapWindow.new()
+	window.catalogue = laid.catalogue
+	window.active_frame = laid.catalogue.layout.frame_of("8036")
+	window.current = "8036"
+	window.regime = ViewRegime.EYES
+	window.horizon.level = window.shown_storey(window.current)
+	window.hillside_top = window.hillside_above(window.current)
+	for room: String in ["8037", "8050", "8058"]:
+		var view := MapRoomView.new()
+		view.begin_build(laid.catalogue, laid.overlay, room, index)
+		for direction: String in view.vertical_exits:
+			view.build_vertical_exit(direction)
+		window.views[room] = view
+		window.add_child(view)
+	window.sync_hillside_stairs()
+	for upper: String in ["8050", "8058"]:
+		var lower := "8037" if upper == "8050" else "8050"
+		var descent := window.views[upper].stair_frames["down"].get_node_or_null("Way") as Node3D
+		var ascent := window.views[lower].stair_frames["up"].get_node_or_null("Way") as Node3D
+		check(descent != null and ascent != null, "Both flights to %s have a way" % upper)
+		if descent == null or ascent == null:
+			continue
+		check(descent.has_node("Well") and not descent.visible and ascent.visible, "The flight to %s stands clear of its descent liner" % upper)
+		var below := window.views[lower]
+		window.views.erase(lower)
+		window.sync_hillside_stairs()
+		check(descent.visible, "The descent in %s stands alone when its lower room leaves the window" % upper)
+		window.views[lower] = below
+		window.sync_hillside_stairs()
+	window.horizon.level = laid.catalogue.layout.storey_of("8050")
+	window.sync_hillside_stairs()
+	var landing := window.views["8050"].stair_frames["down"].get_node_or_null("Way") as Node3D
+	check(landing != null and landing.visible, "From the landing the descent is visible")
+	window.free()
+
+func courtyard_galleries(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
+	var map_data := laid.catalogue
+	var layout := map_data.layout
+	var places := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(MapRoof.ELVEN_LOOKS_PATH)), "places")
+	var covered := 0
+	for frame: String in places:
+		var gallery := TypedRead.dict(TypedRead.dict(places, frame), "gallery")
+		for key: String in TypedRead.arr(gallery, "courts"):
+			var court := map_data.room_of_key(key)
+			var posts := 0
+			for upper: String in layout.taken_by(layout.rect_of(court), StringName(frame), layout.storey_of(court) + 1):
+				if not RoomPlinths.walled_storey(map_data, upper):
+					continue
+				var under: Array[String] = []
+				var depth := RoomPlinths.terrace_gap(map_data, upper, under)
+				check(under == [court] and depth > 0.0, "The upper room %s stands on the gallery at %s" % [upper, court])
+				var view := MapRoomView.new()
+				view.begin_build(map_data, laid.overlay, upper, index)
+				RoomPlinths.build_terrace(view, map_data, laid.overlay)
+				var slabs := view.find_children("Terrace", "MeshInstance3D", true, false)
+				check(slabs.size() == 1, "The gallery at %s has a slab" % upper)
+				if slabs.size() == 1:
+					var slab := slabs[0] as MeshInstance3D
+					var box := slab.transform * slab.get_aabb()
+					check(is_equal_approx(box.end.y, RoomPlinths.TERRACE_TOP) and is_equal_approx(box.position.y, -depth), "The slab meets the gallery floor at " + upper)
+				var rise := SpaceRead.floor_in_frame(layout, upper, StringName(frame)) - SpaceRead.floor_in_frame(layout, court, StringName(frame))
+				var columns := view.find_children("GalleryColumn*", "Node3D", true, false)
+				for column: Node in columns:
+					var post := column as Node3D
+					var bounds := post.transform * MapProps.extent_of(post)
+					check(absf(bounds.position.y + rise) < 0.01 and absf(bounds.end.y + depth) < 0.01, "The support joins the paving and the slab under " + upper)
+					posts += 1
+				if gallery.has("brace") and not columns.is_empty():
+					gallery_braces(view, columns, layout.rect_of(upper).size * Grid.SIZE, depth, rise)
+				view.end_build()
+				view.free()
+			check(posts == 4, "One post per corner of %s, including split galleries, got %d" % [court, posts])
+			covered += 1
+	check(covered > 0, "Covered courts have upper rooms")
+	check(RoomPlinths.gallery_at(map_data, "8047", "8006").is_empty(), "The fountain remains open to the sky")
+
+func gallery_braces(view: MapRoomView, columns: Array[Node], span: Vector2, depth: float, rise: float) -> void:
+	var batches := view.find_children("GalleryBraces", "MultiMeshInstance3D", true, false)
+	check(batches.size() == 1, "The gallery at %s has one batch of carved brackets" % view.id)
+	if batches.size() != 1:
+		return
+	var node := batches[0] as MultiMeshInstance3D
+	var poses := BatchPoses.of(node)
+	check(poses.size() == columns.size() * Grid.SIDES.size() and poses.size() == node.multimesh.instance_count, "Four branches per capital at " + view.id)
+	var slab := Rect2(-span * 0.5, span)
+	for child: Node in columns:
+		var column := child as Node3D
+		var capital := column.transform * MapProps.extent_of(column)
+		var joined := 0
+		for pose: Transform3D in poses:
+			if capital.intersects(pose * node.multimesh.mesh.get_aabb()):
+				joined += 1
+		check(joined == Grid.SIDES.size(), "Each branch meets its column at " + view.id)
+	for pose: Transform3D in poses:
+		var box := pose * node.multimesh.mesh.get_aabb()
+		var footprint := Rect2(Vector2(box.position.x, box.position.z), Vector2(box.size.x, box.size.z))
+		check(slab.encloses(footprint), "Branches stay inside the slab at " + view.id)
+		check(is_equal_approx(box.end.y, -depth) and box.position.y + rise > 2.49, "Branches meet the slab and leave headroom at " + view.id)
+
+func open_railings(laid: BakedMapLoad.Loaded, index: BuildingIndex, room: String) -> int:
+	var kinds := TypedRead.dict(laid.overlay.resolve(laid.catalogue, room), "side_kinds")
+	var checked := 0
+	for side: int in Grid.SIDES.size():
+		if TypedRead.text(TypedRead.dict(kinds, Grid.SIDES[side]), "kind") != "railing":
+			continue
+		var view := MapRoomView.new()
+		view.begin_build(laid.catalogue, laid.overlay, room, index)
+		var plan := MapRoomView.CeilingScript.plan_for(view, laid.catalogue, laid.overlay)
+		check(RoomSides.side_top(view, side, true) == -INF, "A rail cannot pull the fascia down at %s %s" % [room, Grid.SIDES[side]])
+		check(float(plan["skirts"][side]) < 0.0, "The ceiling leaves the rail open at %s %s" % [room, Grid.SIDES[side]])
+		view.end_build()
+		view.free()
+		checked += 1
+	return checked
+
+func check_seat(roof: MapRoof, building: Dictionary) -> void:
+	var room := roof.anchor_id
+	var layout := roof.map_catalogue.layout
+	var place := LidPlacement.of_house(roof.map_catalogue, building, layout.frame_of(room), Vector3i.ZERO)
+	var eave := roof.base * place.basis.get_scale().y
+	var walls := RoomBuild.new(roof.map_catalogue, roof.map_overlay).bake_sides(room)
+	var highest := 0.0
+	for side: int in walls.size():
+		var wall := RoomBuild.raised_top(walls[side], RectIndex.side_normal(side), layout.ground.relief(room))
+		highest = maxf(highest, wall)
+	check(roof.fits_wall_top and highest > 0.0 and absf(highest - eave) < 0.01, "Placed eaves at %s meet the walls, %.3f vs %.3f" % [room, eave, highest])
+
+func square_pavilion_seat() -> void:
+	var entry := TypedRead.dict(TypedRead.dict(MapRoof.LID_KITS, MapRoof.PAVILION_LOOK), "single")
+	var mesh := NatureMeshes.mesh(TypedRead.text(entry, "piece"))
+	check(mesh != null, "A square pavilion has a roof")
+	if mesh == null:
+		return
+	var frame := MapRoof.kit_frame(entry, mesh)
+	var fix: Transform3D = frame["fix"]
+	var size: Vector3 = frame["size"]
+	var vertices: PackedVector3Array = GpuReadback.arrays(mesh, 0)[Mesh.ARRAY_VERTEX]
+	for side: int in Grid.SIDES.size():
+		var normal := RectIndex.side_normal(side)
+		var tangent := Vector3(-normal.z, 0.0, normal.x)
+		var edge := INF
+		for point: Vector3 in vertices:
+			var at := fix * point
+			if normal.dot(at) >= 0.42 * absf(normal.dot(size)) and absf(tangent.dot(at)) < 0.2 * absf(tangent.dot(size)):
+				edge = minf(edge, at.y)
+		check(absf(edge) < size.y * 0.01, "The central run of the %s eave rests on the wall" % Grid.SIDES[side])
+
+func legend_thresholds(map: MapCatalogue) -> void:
+	for pair: Array in [["8047", "south", "8007"], ["8047", "up", "17943"], ["8015", "down", "17892"]]:
+		var leaf := Node3D.new()
+		InsideOnly.face_exit(leaf, map, pair[0], pair[1])
+		check(leaf.has_meta(InsideOnly.FACING) and InsideOnly.shows(leaf, pair[0]), "The real exit is visible from %s %s" % [pair[0], pair[1]])
+		check(not InsideOnly.shows(leaf, pair[0], pair[2]), "The back of the door is hidden from %s" % pair[2])
+		leaf.free()
+
+func wall_covering(catalogue: MapCatalogue, building: Dictionary) -> String:
+	var looks: Array = (building["rooms"] as Array).map(
+		func(room: Variant) -> String: return BakedRooms.word(catalogue, str(room), "wall_look"))
+	if looks.all(func(look: String) -> bool: return look in [BakedRooms.CANVAS, BakedRooms.LEATHER]):
+		return "cloth"
+	if looks.all(func(look: String) -> bool: return look == BakedRooms.LOGS) \
+			and str((building.get("roof", {}) as Dictionary).get("elven_roof", "")).is_empty():
+		return "thatch"
+	return ""
+
 func run() -> void:
 	var probe := MapRoof.new()
 	var glass := HouseScans.material_for("clear_glass") as BaseMaterial3D
@@ -70,8 +261,14 @@ func run() -> void:
 	if not laid.error.is_empty():
 		end_test(1)
 		return
+	legend_thresholds(laid.catalogue)
+	square_pavilion_seat()
 	var index := BuildingIndex.new()
 	index.configure(laid.catalogue)
+	courtyard_roofline(laid.catalogue, index)
+	var railings := 0
+	entrance_stairs(laid, index)
+	courtyard_galleries(laid, index)
 	var holder := MapHolder.new()
 	holder.catalogue = laid.catalogue
 	holder.overlay = laid.overlay
@@ -100,16 +297,23 @@ func run() -> void:
 		if not in_elven_place:
 			continue
 		elven_buildings += 1
+		for member: Variant in building["rooms"]:
+			railings += open_railings(laid, index, str(member))
 		var roof := MapRoof.new()
 		roof.map_catalogue = holder.catalogue
 		roof.map_overlay = holder.overlay
 		holder.add_child(roof)
 		roof.build(building, {"tint": Palette.COUNTRY, "saturation": Palette.SATURATION, "roof": Color.GRAY, "gable": Color.GRAY})
-		if roof.covering != "elven" and roof.covering != "turf":
+		if roof.anchor_id in ["8047", "8058", "105252"]:
+			check_seat(roof, building)
+		var walled := wall_covering(laid.catalogue, building)
+		var slated: bool = roof.covering == "elven" and not walled.is_empty() and not roof.covered_cells.is_empty() \
+				and HouseKitRoofs.over(roof).is_empty()
+		if slated or roof.covering not in ["elven", "turf", walled]:
 			wrong.append("%s (anchor %s %s, area %s): %s" % [key, building["anchor"],
 				laid.catalogue.room_table.name_of(str(building["anchor"])), laid.catalogue.field(str(building["anchor"]), "area", ""), roof.covering])
 		var stable := RoomKey.of(laid.catalogue, MapRoof.place_of(building, laid.catalogue), RoomKey.Purpose.PORTABLE)
-		if specific.has(stable) and not roof.covered_cells.is_empty() and not plans.has(roof.anchor_id):
+		if specific.has(stable) and roof.covering != walled and not roof.covered_cells.is_empty() and not plans.has(roof.anchor_id):
 			check_eq(roof.kit, specific[stable], "An unplanned roof keeps its room's own kit at " + stable)
 		if roof.elven_look in ["weathered_shingle", "slate"] and not roof.kit.is_empty():
 			old_lids += 1
@@ -127,6 +331,7 @@ func run() -> void:
 	print("elven buildings: %d; not elven: %d" % [elven_buildings, wrong.size()])
 	for line: String in wrong:
 		print("  " + line)
+	check(railings > 0, "Elven buildings have open railings")
 	check(elven_buildings > 0, "the map has buildings in elven places")
 	check(wrong.is_empty(), "every lid over a building in an elven place is elven: %d are not" % wrong.size())
 	var missed: Array = plans.keys().filter(func(room: String) -> bool: return not drawn.has(room))

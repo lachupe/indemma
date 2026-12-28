@@ -80,6 +80,13 @@ func check_parts_left_out(window: MapWindow) -> void:
 	for id: String in ["11", "12", "13"]:
 		check(window.views[id].ceiling.get_node_or_null("FallenStones") == null, "Room %s, timber, has no fallen stones" % id)
 
+	var named: Array[String] = ["west", "east", "north", "south"]
+	for side: int in range(named.size()):
+		var view: MapRoomView = window.views[str(16 + side)]
+		var gone: float = open_share(view, halves[side])
+		var kept: float = open_share(view, halves[side ^ 1])
+		check(gone > 0.7 and kept < 0.05, "A timber roof half gone on its %s side is open there and roofed opposite: %.3f %.3f" % [named[side], gone, kept])
+
 func check_toothed(gone: Array[PackedVector2Array]) -> void:
 	var line := PackedVector2Array()
 	var tallest: float = 0.0
@@ -180,13 +187,6 @@ func torn_points(faces: PackedVector3Array, plan: Dictionary) -> int:
 				raised = raised or (y > roof + 0.005 and y < roof + 0.2)
 			count += int(raised or not flush)
 	return count
-
-	var named: Array[String] = ["west", "east", "north", "south"]
-	for side: int in range(named.size()):
-		var view: MapRoomView = window.views[str(16 + side)]
-		var gone: float = open_share(view, halves[side])
-		var kept: float = open_share(view, halves[side ^ 1])
-		check(gone > 0.7 and kept < 0.05, "A timber roof half gone on its %s side is open there and roofed opposite: %.3f %.3f" % [named[side], gone, kept])
 
 func run() -> void:
 	var map := MapCatalogue.new()

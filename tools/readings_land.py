@@ -4,7 +4,7 @@ cut sides, trees, enclosure, floor (material and builder), road and ways in per 
 folder; this tool builds the folder, checks every answer and merges the checked answers into
 data/overlays/readings_land.json.gz (a generated layer, a bake input; nothing in the game reads it).
 
-  python3 tools/readings_land.py prepare RUN [--map=M] [--prompt=FILE] [--group=20] [--model=claude-sonnet-5-5]
+  python3 tools/readings_land.py prepare RUN [--map=M] [--prompt=FILE] [--group=20] [--model=claude-sonnet-5-6]
                                          [--effort=low] [--keys=FILE] [--areas=A,B] [--no-earlier] [--max-dollars=D]
       writes RUN/system.txt (the prompt from its first `---` line on), RUN/in/land-NNNN.txt, requests.jsonl, manifest.json
       and job.json. Scope (lc-2): z 0 rooms of terrain FIELD HILLS MOUNTAINS BRUSH ROAD FOREST WATER SHALLOW RAPIDS, every INDOORS
@@ -45,7 +45,7 @@ from bake.shared import vocab  # noqa: E402
 OUT = os.path.join(rr.ROOT, 'data', 'overlays', 'readings_land.json.gz')
 DEFAULT_PROMPT = os.path.join(store_paths.sibling_checkout('indemma-knowledge'), 'prompts', 'land-canyons-lc3-2026-11-15.md')
 PROMPT_NAME = 'lc-3'
-MODEL = 'claude-sonnet-5-5'
+MODEL = 'claude-sonnet-5-6'
 
 # --- The scope ---------------------------------------------------------------------------------------------------
 SCOPE_TERRAIN = ('FIELD', 'HILLS', 'MOUNTAINS', 'BRUSH', 'ROAD', 'FOREST', 'WATER', 'SHALLOW', 'RAPIDS')

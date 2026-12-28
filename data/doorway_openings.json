@@ -459,6 +459,12 @@
    "shape": "square",
    "width": 1.1
   },
+  "house_parts/town_finish/pale-wood-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
   "house_parts/town_finish/red-plaster-gate": {
    "depth": 1.18,
    "height": 2.7,

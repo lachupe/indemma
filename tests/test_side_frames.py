@@ -18,10 +18,10 @@ from bake.coarse_plan import plan_world as pw
 from bake.shared import relief_height, side_key
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import side_compose as sc
-from bake.side_pieces import side_frames as sf
+from bake.side_pieces import frame_land, side_frames as sf
 from bake.side_pieces import side_kits as sk
-from bake.side_pieces import side_pieces as sp
-from bake.inputs import gate_assembly, spaces
+from bake.side_pieces import side_pieces as sp, walk_line
+from bake.inputs import gate_assembly, hillside_spec, spaces
 from bake.side_pieces.support import SLACK
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 from tests import test_side_kits as tk
@@ -533,6 +533,33 @@ class WayAcrossALine(unittest.TestCase):
         self.assertEqual(sk.with_crossing(rec, [0.0, 5.0, 0.0]), ([0.0, 5.0, 0.0], False))
         self.assertEqual(sk.with_crossing(rec, [-4.6, -4.6, -4.6]), ([0.001, -4.6, -4.6], True))
         self.assertEqual(sk.with_crossing({"walk": {"height": 0.001, "joined": True}}, [-4.6, -4.6, -4.6]), ([-4.6, -4.6, -4.6], False))
+
+    def test_a_doorway_on_a_towns_hillside_stands_on_the_slope_and_not_at_its_rooms_middle_height(self):
+        line = {"x": -0.5, "points": [[-20.0, -30.0], [20.0, 30.0]]}
+        hill = hillside_spec.Hillside({"storey": 0, "area": [-20, -20, 20, 20], "lines": [line], "rooms": ["lane", "yard"]})
+        rect = lambda south, deep: (0.0, south, 1.0, south + deep)
+        slope = lambda y: 1.5 * (y - 0.5)
+        for name, storey in (("on its own storey", 0), ("a storey up", 1)):
+            rooms = {"lane": {"rect": rect(0.0, 6.0), "floor": slope(3.0)}, "yard": {"rect": rect(-1.0, 1.0), "floor": slope(-0.5)}}
+            world = {"rooms": rooms, "reliefs": {rid: [0.0] * relief_height.LIFT_AT for rid in rooms}, "slope": (hill, storey)}
+            alone, met = {"a": "lane", "dir_a": "south"}, {"a": "lane", "dir_a": "south", "b": "yard", "dir_b": "north"}
+            with self.subTest(name):
+                for e, joined in ((alone, False), (met, True)):
+                    crossed = walk_line.crossing(world, e)
+                    self.assertAlmostEqual(crossed["height"], slope(0.0) - storey * 4.6, places=4)
+                    self.assertEqual(crossed["joined"], joined)
+        self.assertAlmostEqual(walk_line.crossing(dict(world, slope=None), alone)["height"], slope(3.0), places=4)
+
+    def test_a_storey_is_laid_knowing_the_hillside_of_its_land(self):
+        seen = []
+        stated = {"storey": 0, "area": [199.0, 79.0, 203.0, 82.0], "lines": [{"x": 200.0, "points": [[79.0, 0.0], [82.0, 0.0]]}], "rooms": ["h0r0"]}
+        table, facts = house_frame(n=2)
+        land = frame_land.make(table["frames"][HOUSE]["rooms"], hill=hillside_spec.Hillside(stated))
+        real = walk_line.crossing
+        with unittest.mock.patch.object(walk_line, "crossing", side_effect=lambda world, e: seen.append(world["slope"]) or real(world, e)):
+            sf.lay_frames(pw.make_world(facts), table, lands={HOUSE: land}, reliefs={"h0r0": level_relief(), "h0r1": level_relief()})
+        self.assertTrue(seen)
+        self.assertTrue(all(slope and slope[0].holds("h0r0") and slope[1] == 0 for slope in seen), seen)
 
     def test_two_reliefs_that_do_not_meet_give_no_height(self):
         floors = {"h0r1": -self.LOW}

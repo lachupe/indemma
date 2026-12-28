@@ -118,7 +118,8 @@ queue it normally with `--bake`.
 - Land a branch only from its final hand-over, while its session is idle. Never merge, commit or run a landing inside a
   worker's worktree while it works there (2026-10-16 a landing committed a worker's uncommitted edits); on a conflict
   stage only the conflicted paths.
-- After a session's track has landed: remove its worktree and branch (local and on GitHub), give the user a 3-line summary,
+- After a session's track has landed: the landing has swept idle worktrees (`tools/worktree_sweep.py`, lines "sweep:" in its
+  log); ask the owners of those named as holding work once to push or clear them. Give the user a 3-line summary,
   and archive the session (the user, 2026-10-21). Keep it while it is the parent of a working session, or while follow-up
   tickets it filed have no other owner (2026-11-07: 36 Dunland models were left without an owner).
 

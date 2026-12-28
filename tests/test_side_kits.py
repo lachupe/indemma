@@ -757,6 +757,35 @@ class Buildings(unittest.TestCase):
         self.assertEqual(one, two)
 
 
+class RailSeat(unittest.TestCase):
+    def test_lower_rail_does_not_claim_the_higher_unrailed_floor(self):
+        from bake.side_pieces import side_frames as sf
+
+        side = sp.Geo("upper:south|lower:north", (0.0, 0.0), (CELL, 0.0), (0, -1), -0.5, 0.5, {})
+        ground = sf.flat_ground({"upper": {"rect": [0.5, 0.5, 1.5, 1.5], "floor": 2.4},
+                                 "lower": {"rect": [0.5, -0.5, 1.5, 0.5], "floor": 0.0}})
+        rails = sk.parapet(sp, side, {"a": {}, "b": {"crest": "rivendell_rail"}}, 0, 0.0, 1.0, ground)
+        self.assertTrue(rails)
+        self.assertFalse(any(rail.held_up for rail in rails))
+
+
+    def test_a_rail_on_the_floor_edge_keeps_its_height_across_a_drop(self):
+        from bake.side_pieces import side_frames as sf
+
+        side = sp.Geo("upper:south|", (0.0, 0.0), (CELL, 0.0), (0, -1), -0.5, 0.5, {})
+        for crest in ("rivendell_rail", "rivendell_wood_rail"):
+            for floor, drop in ((1.2, 8.0), (-0.683, 2.4)):
+                ground = sf.flat_ground({"upper": {"rect": [0.5, 0.5, 1.5, 1.5], "floor": floor},
+                                         "lower": {"rect": [0.5, -0.5, 1.5, 0.5], "floor": floor - drop}})
+                faces = {"a": {"crest": crest}}
+                rails = sk.parapet(sp, side, faces, 0, 0.0, 1.0, ground)
+                self.assertTrue(rails)
+                sk.seat({side.key: rails}, ground)
+                for rail in rails:
+                    self.assertAlmostEqual(rail.h, sk.CRESTS[crest][1])
+                    self.assertAlmostEqual(rail.z, floor - sk.PARAPET_SINK)
+
+
 class Drops(unittest.TestCase):
     def test_a_small_drop_stretches_the_wall_from_the_lower_floor(self):
         lows = [10.0, 11.0, 10.0]

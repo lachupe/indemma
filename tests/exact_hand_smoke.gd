@@ -146,6 +146,15 @@ func check_overhang() -> void:
 	check(ledge != null and ledge.get_surface_count() == shared.get_surface_count() and ledge.get_aabb().is_equal_approx(shared.get_aabb()),
 		"the overhanging ledge is the pack's one detailed model, not all its detail levels together")
 	check(ledge != null and (ledge.surface_get_material(0) as StandardMaterial3D).albedo_texture != null, "the overhanging ledge has its rock texture")
+	var view := MapRoomView.new()
+	for rock: Color in [Color.TRANSPARENT, Color8(93, 96, 100)]:
+		view.built_facts.land_rock = rock
+		var drawn: MeshInstance3D = MapProps.kit_piece({"piece": "overhang_rock_ledge"}, view)
+		check(drawn != null and drawn.get_surface_override_material(0) == LandRock.skin_of(rock),
+			"the overhanging ledge is drawn in the land's own rock, colour %s" % rock)
+		if drawn != null:
+			drawn.free()
+	view.free()
 
 func check_resolver() -> void:
 	var half: float = Grid.SIZE / 2.0

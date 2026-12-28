@@ -128,6 +128,7 @@ func read_sides(id: String) -> Array[Dictionary]:
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	var socket: Vector2 = BuildingIndex.resolved(catalogue, "sockets").get(id, Vector2.ZERO)
 	var courses := BuildingIndex.resolved(catalogue, "courses")
+	var kinds := TypedRead.dict(overlay.resolve(catalogue, id), "side_kinds") if overlay != null else {}
 	var floor: float = NAN
 	var found: Array[Dictionary] = []
 	for side: int in range(4):
@@ -143,6 +144,8 @@ func read_sides(id: String) -> Array[Dictionary]:
 			"runs": pieces.own_wall_runs(layout, id, key, floor) if pieces != null and not wall.is_empty() else [],
 			"stretches": pieces.room_spans(layout, key, id, side, pieces.wall_spans(wall)) if not wall.is_empty() else [],
 			"outside_model": pieces != null and not pieces.covered_rooms(catalogue, key).is_empty()})
+		if not kinds.is_empty() and TypedRead.text(TypedRead.dict(kinds, Grid.SIDES[side]), "kind") == "railing":
+			found.back()["railing"] = true
 		var way := TypedRead.dict(WayRecords.sides(catalogue), key)
 		if pieces != null and not wall.is_empty() and DiscoveryPolicy.row_conceals(way) and HouseDoor.in_whole_wall(catalogue, way, id):
 			found.back()["way"] = way
