@@ -166,3 +166,7 @@ o100528, w100528: walls are natural rock on main now; NOT met: the floor is dry 
 ## Note 2026-12-27
 
 Cause of the dry floor: the empty cells round a room in its own space counted as open land, so a lone water room's shore level stayed at 0.5625, under the 0.6 that draws water. Round an underground room they now count as rock (needs a bake). About 35 other underground water rooms had the same fault. About 10 lone water rooms under the open sky in their own space (such as 119686, 104402, 102845) stay dry: not covered by this change.
+
+## Picture 2026-12-28, main 6bd69ee953 (nb4 bake)
+
+100528: rock walls, and the water now covers the floor from wall to wall (the light mirrors in it, the pebbles show through). The water is very clear, so from above it can still be taken for a wet pebble floor: for the user's look. Pictures: <storage>/rented/results/mapedit-1132-1227-1228-074907-3181020/pics/passage.png and passagein.png.
