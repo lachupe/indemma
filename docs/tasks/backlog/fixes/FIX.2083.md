@@ -1,20 +1,18 @@
 ---
 id: "FIX.2083"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "the acceptance lines hold in pictures of the named rooms"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/2084-dragon-gap-1227"
-worktree: "mume3d-bf-2035"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2035", "branch": "fix/2084-dragon-gap-1227", "started": "2026-12-27T14:16:28Z"}
+closed: "2026-12-28"
+superseded_by: "FIX.2084"
 ---
 
 # FIX.2083 — Covered secret ways: the kit's own gate piece still stands round the closed wall (8031 north, 8033 south; up to 550 covered ways)
@@ -66,3 +64,7 @@ Clear case from the laptop session (27 Dec, pictures there: /home/db/mume/storag
 ## Decisions and evidence
 
 28 Dec: no code of its own. FIX.2084 (in main 57462a6cf2) restored the kit cover in HouseDoor.in_whole_wall, which closes the wall whoever draws the door. Counted before it: a gate piece on 247 of 374 closed kit edges before closing, 0 after; 29 more close under the restored line by reading the code, not probed again. Pictures: 8031 north and 8033 south unfound a whole wall, found gate and door; 34061 west a whole wall. Not covered: 11492 east (no wall laid from that room, not pictured); 174 shell-covered faces, rock stands before the gate in the five pictured. Source: storage/topics/bugfixing-1224b/2083-findings.md
+
+## Superseded 2026-12-28 by FIX.2084
+
+FIX.2084, on main, restored the line that closes a kit-covered way whoever draws its door; counts and pictures in the note
