@@ -170,3 +170,16 @@ Cause of the dry floor: the empty cells round a room in its own space counted as
 ## Picture 2026-12-28, main 6bd69ee953 (nb4 bake)
 
 100528: rock walls, and the water now covers the floor from wall to wall (the light mirrors in it, the pebbles show through). The water is very clear, so from above it can still be taken for a wet pebble floor: for the user's look. Pictures: <storage>/rented/results/mapedit-1132-1227-1228-074907-3181020/pics/passage.png and passagein.png.
+
+## The user's look, 2026-12-28
+
+> It goes from south to the west. And the passage should be bigger it think. The whole river flows through it
+
+Read as: the river enters 100528 from the south (1384, where it "plummets towards the north into darkness") and leaves west down the
+drop to 104381 ("gushes out of a hole halfway up the eastern rockwall"). The hollow, its ways and both openings are to be sized for the
+whole river. Today: one 16 m room, ways 5.2 wide (cave_way_size.WAY_NARROW), ceiling 3.5 to 4.3, openings 4.0 (south) and 5.4 | 4.0 (west).
+
+Added acceptance:
+- The water runs as one bend from the south opening to the west opening, moving that way.
+- The passage and both openings are about as wide as the river under the bridge at 1384, with a clearly higher roof.
+- The water leaves through the west opening and falls to 104381.
