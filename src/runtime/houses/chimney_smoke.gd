@@ -41,12 +41,18 @@ static func lived_in(catalogue: MapCatalogue, room: String) -> bool:
 	var title := WindowLight.words_of(RoomWords.name_of(catalogue, room))
 	if smithy_told(BakedRooms.ids(catalogue, room, "services"), ""):
 		return true
-	if BakedRooms.look_sky(catalogue, room) != BakedRooms.ROOFED \
-			and not (BakedRooms.flag(catalogue, room, "home") and BakedRooms.sky(catalogue, room) == BakedRooms.ROOFED):
+	if BakedRooms.look_sky(catalogue, room) != BakedRooms.ROOFED and not dug_home(catalogue, room):
 		return false
 	var said := WindowLight.words_of(RoomWords.joined(catalogue, room))
 	return not EMPTY_WORDS.any(func(word: String) -> bool: return said.has(word)) \
 		and not UNHEATED_NAMES.any(func(word: String) -> bool: return title.has(word))
+
+
+static func dug_home(catalogue: MapCatalogue, room: String) -> bool:
+	if BakedRooms.flag(catalogue, room, "home"):
+		return true
+	return BakedRooms.word(catalogue, room, "culture") == "hobbit" and BakedRooms.flag(catalogue, room, "indoor") \
+		and not BakedRooms.flag(catalogue, room, "cave")
 
 
 static func smithy_told(services: PackedStringArray, title: String) -> bool:

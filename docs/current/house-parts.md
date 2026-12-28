@@ -625,7 +625,7 @@ See the lab views with `tools/house_lab/ring_view.gd` and
 
 `ChimneySmoke` (FEAT.882) stands a plume on every chimney the client draws: the kit's `chimney` and `home_chimney` rows, the plain roofs' stacks,
 the smials' pots, and the chimneys and smoke holes of the whole house models, listed in `data/props/chimney_mouths.json` by the model's file, in its own
-units. Of a house no room is lived in, none smokes: a room is lived in under a roof (or as a hill's home), unless its words call it ruined, abandoned or
+units. Of a house no room is lived in, none smokes: a room is lived in under a roof (or in a hobbit's hole dug under a hill), unless its words call it ruined, abandoned or
 the like, or its name a crypt, a shed, a barn or a cellar. A smithy, by its service (weapon shop, armour shop, but no tailor) or its name (forge, smithy),
 smokes thicker and darker, always has a chimney where its roof can carry one, and else smokes from the ridge. The plume is one shared mesh of soft puffs
 moved by its shader, one draw call and no script work per house. It goes with the roof when the roof is opened, and ends at 150 units from the camera.

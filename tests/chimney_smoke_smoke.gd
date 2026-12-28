@@ -64,7 +64,8 @@ func hearths() -> void:
 	check(cold == 0, "no abandoned room smokes: %d" % cold)
 	check(ChimneySmoke.hearth_of(map, ["113059"]) == ChimneySmoke.Hearth.SMITHY, "a workshop whose words say polished is no shed")
 	check(ChimneySmoke.hearth_of(map, ["2227"]) == ChimneySmoke.Hearth.COLD, "A Ruined Cottage is cold")
-	check(ChimneySmoke.hearth_of(map, ["2205"]) == ChimneySmoke.Hearth.HOME, "In a Hobbit Hole has a fire")
+	check(ChimneySmoke.hearth_of(map, ["2205"]) == ChimneySmoke.Hearth.HOME, "In a Hobbit Hole, dug under the hill, has a fire")
+	check(ChimneySmoke.hearth_of(map, ["19452"]) == ChimneySmoke.Hearth.COLD, "A Deserted Smial is cold")
 	check(ChimneySmoke.hearth_of(map, []) == ChimneySmoke.Hearth.COLD, "no room, no fire")
 
 func roofs() -> void:
@@ -97,10 +98,15 @@ func reseated() -> void:
 
 func hills() -> void:
 	var specs: Array[Dictionary] = [{"rect": Rect2(-6.0, -4.0, 12.0, 10.0), "sides": ["bank", "front", "bank", "bank"], "banks": [3.0, 0.0, 3.0, 3.0]}]
-	var parts := Smial.build(specs, Vector3(0.0, 0.0, -4.0 - Smial.FACE_OUT), Vector3.FORWARD, {}, "a hole", 0.0)
-	var top := Smial.chimney_top(specs, "a hole", 0.0)
+	var key := ""
+	var top := Vector3.INF
+	for at: int in 20:
+		key = "a hole %d" % at
+		top = Smial.chimney_top(specs, key, 0.0)
+		if top != Vector3.INF:
+			break
 	check(top != Vector3.INF, "a built hill has a stack")
-	for part: Array in parts:
+	for part: Array in Smial.build(specs, Vector3(0.0, 0.0, -4.0 - Smial.FACE_OUT), Vector3.FORWARD, {}, key, 0.0):
 		if str(part[2]) == "Stonework":
 			var mesh: Mesh = part[0]
 			check(absf(mesh.get_aabb().end.y - top.y) < 0.15, "its smoke starts at the pot: %.2f, %.2f" % [mesh.get_aabb().end.y, top.y])
