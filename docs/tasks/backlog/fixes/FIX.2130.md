@@ -10,11 +10,12 @@ verification: {"scenario": "A two-target exit in a made-up map reads"}
 topic_plan: "self"
 fast_check: "a fixture case in a smoke"
 deep_check: "landing gate"
-implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 stage: "in-progress"
 branch: "fix/bugfixing-ten-all-1228"
 worktree: "bugfix-lead-1227"
 assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/bugfixing-ten-all-1228", "started": "2026-12-28T02:04:08Z"}
+implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+review: {"reviewer": "Opus reviewer (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "24dbc05b1cb5", "verdict": "land", "check": ["baked_fixture_smoke"], "source": "storage/bugfixing-ten-1227/review-2130.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
 ---
 
 # FIX.2130 — Test maps with a two-target exit fail with an unreadable edge table
@@ -44,3 +45,14 @@ Fault found by reading: _edge_folder() settles the folder of a failed edge run i
 ## Handoff / resume
 
 Not started. Next action: reproduce with the smallest two-target map.
+
+## Independent review 2026-12-28 · 24dbc05b1cb5 · Opus reviewer (independent, read only)
+
+- reviewer: Opus reviewer (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 24dbc05b1cb5
+- verdict: land
+- check: baked_fixture_smoke
+- source: storage/bugfixing-ten-1227/review-2130.md
+- recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
