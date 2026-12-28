@@ -99,9 +99,6 @@ func update(camera: Camera3D, views: Dictionary, catalogue: MapCatalogue, overla
 		at.y = mouse.y - size.y - OFFSET.y
 	panel.position = at
 
-## The prop drawn nearest a point on screen, as {"holder": node, "room": id}, or nothing. The
-## room is "" for one of `extras`. Scenery -- a region's accents, which are nothing in the game
-## (PropLooks.ACCENT_LOOKS) -- is passed over, as grass is.
 static func pick(camera: Camera3D, views: Dictionary, point: Vector2, extras: Array[Node3D] = [], catalogue: MapCatalogue = null) -> Dictionary:
 	var best: Node3D = null
 	var best_room: String = ""

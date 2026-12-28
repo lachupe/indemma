@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 var failed: bool = false
 
 func _initialize() -> void:
@@ -59,7 +61,50 @@ func run() -> void:
 	cover.visible = true
 	root.update_mouse_cursor_state()
 	check(not await rest(tooltip, camera, catalogue, extras), "a cover shown under the resting pointer puts the label away")
+	cover.visible = false
+	root.update_mouse_cursor_state()
+	await walls(tooltip, camera, world)
 	world.queue_free()
 	tooltip.queue_free()
 	layer.queue_free()
 	end_test(1 if failed else 0)
+
+func walls(tooltip: PropTooltip, camera: Camera3D, world: Node3D) -> void:
+	var path: String = test_path("tooltip_walls")
+	SeedMaps.write(path, SeedMaps.join([
+		SeedMaps.room("1", "", "Hall", Vector3i(0, 0, 0), "CITY", {"east": "2"}),
+		SeedMaps.room("2", "", "Shop", Vector3i(1, 0, 0), "CITY", {"west": "1"}),
+		SeedMaps.room("3", "", "Store", Vector3i(0, 1, 0), "CITY")]))
+	var catalogue := MapCatalogue.new()
+	check(catalogue.load_map(path), "the three rooms load: %s" % catalogue.error)
+	var views: Dictionary = {}
+	for spot: Array in [["1", Vector3.ZERO], ["2", Vector3(Grid.SIZE, 0.0, 0.0)], ["3", Vector3(0.0, 0.0, -Grid.SIZE)]]:
+		var view := MapRoomView.new()
+		view.id = spot[0]
+		view.indoor = true
+		view.boundary_styles.assign(["wall", "wall", "wall", "wall"])
+		view.open_sides.assign([false, false, false, false])
+		view.wide_sides.assign([false, false, false, false])
+		view.position = spot[1]
+		world.add_child(view)
+		var props := Node3D.new()
+		props.name = "Props"
+		view.add_child(props)
+		views[spot[0]] = view
+	camera.position = Vector3(0.0, 2.0, 0.0)
+	for case: Array in [["1", Vector3(0.0, 2.0, -5.0), true, "a thing in front of the wall is named"],
+			["3", Vector3(0.0, 2.0, -Grid.SIZE), false, "a thing behind a wall is not named"],
+			["2", Vector3(Grid.SIZE, 2.0, 0.0), true, "a thing seen through an open doorway is named"]]:
+		var thing := Node3D.new()
+		thing.set_meta("extent", AABB(Vector3(-0.5, -0.5, -0.5), Vector3.ONE))
+		thing.set_meta("tooltip", "Barrel")
+		(views[case[0]] as Node3D).get_node("Props").add_child(thing)
+		thing.global_position = case[1]
+		camera.look_at(case[1])
+		tooltip.panel.visible = false
+		for i: int in range(3):
+			await process_frame
+			tooltip.update(camera, views, catalogue, null)
+		check(tooltip.panel.visible == case[2], case[3])
+		thing.free()
+	SeedMaps.remove(path)
