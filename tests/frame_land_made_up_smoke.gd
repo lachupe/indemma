@@ -166,6 +166,8 @@ func check_step_seam() -> void:
 					check(triangle.has(foot) and triangle.has(foot + Vector3.UP * 2.0) and triangle.has(tip), "The step closes exactly at the shared corner")
 
 const STOOD_BACK: float = 0.3
+## How far behind the side's plane the face of the wall that closes it stands.
+const WALL_PLANE: float = 0.12
 
 func beside_doorway(plot: Dictionary) -> PackedVector3Array:
 	var way: Dictionary = {"axis": 1, "plane": 0.0, "from": 1.2, "to": 2.8, "low": 0.0, "high": 2.2}
@@ -184,6 +186,17 @@ func upright_at(verts: PackedVector3Array, plane: float, from: float, to: float)
 		var middle: float = (verts[k].x + verts[k + 1].x + verts[k + 2].x) / 3.0
 		if flat and middle > from and middle < to:
 			found += 1
+	return found
+
+## Upright corners in the room below the door's head that stand in front of the wall's plane.
+func before_the_wall(verts: PackedVector3Array) -> int:
+	var found: int = 0
+	for k: int in range(0, verts.size(), 3):
+		if absf(verts[k].y - verts[k + 1].y) < 0.001 and absf(verts[k].y - verts[k + 2].y) < 0.001:
+			continue
+		for point: Vector3 in verts.slice(k, k + 3):
+			if point.x > -0.001 and point.x < 4.001 and point.y < 2.199 and point.z > -WALL_PLANE + 0.001:
+				found += 1
 	return found
 
 func check_step_beside_doorway() -> void:
@@ -205,6 +218,7 @@ func check_step_beside_doorway() -> void:
 				jambs += 1
 	check(floored > 0, "The floor reaches the step that stands behind the side")
 	check(jambs > 0, "The doorway's jambs close the depth behind the side")
+	check_eq(before_the_wall(walled), 0, "Nothing beside the doorway stands in front of the wall that closes the side")
 	check(upright_at(beside_doorway({}), 0.0, 0.0, 1.2) > 0, "Under the sky the step beside a doorway is the room's side")
 
 func check_plot_datum() -> void:
