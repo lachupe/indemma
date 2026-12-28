@@ -45,11 +45,11 @@ Fact and owner: none; the look of the strip, src/runtime/hud/system_buttons.gd:g
 ## Handoff / resume
 
 Updated: 2026-12-28
-Commit: fdd730b83f87fd808557017a48ff3b68248a644c
+Commit: 048d7525ac0888ce9a777126027603a73c357f86
 Implemented: the two lines in the icons' ink, 2 px wide, with a gap either side
-Validation: landing gate and picture running
-Next action: read both, then hand over
-Blockers / unverified: the picture
+Validation: landing gate PASSED at that commit (4 smokes, 11 Python modules); picture at 1920x1080 seen, the three groups stand apart
+Next action: land
+Blockers / unverified: none
 
 ## Independent review 2026-12-28 · 048d7525ac08 · Review FIX.2123 release buttons
 
