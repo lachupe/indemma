@@ -10,11 +10,12 @@ verification: {"live": "With consent on both sides, a groupmate's figure and por
 topic_plan: "self"
 fast_check: "avatar and group frame smokes with a shared, a missing and a damaged value"
 deep_check: "two clients in one group, with and without consent"
-implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
 stage: "in-progress"
 branch: "feat/866-introduce"
 worktree: "mume3d-introduce"
 assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "machine": "archalpha", "worktree": "mume3d-introduce", "branch": "feat/866-introduce", "started": "2026-12-28T12:49:18Z"}
+implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
+review: {"reviewer": "indemma-reviewer (sharing-1228)", "model": "opus", "day": "2026-12-28", "sha": "e9f0661b6aed", "verdict": "land", "check": ["player_looks_smoke"], "source": "<storage>/topics/sharing-1228/review-865-866-867.md", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e"}
 ---
 
 # FEAT.866 — Players who use Indemma see each other's chosen avatar and body, if both agreed
@@ -58,3 +59,14 @@ Blockers / unverified: <explicit, or none>
 ## Decision of the user 2026-12-28
 
 Asked which way avatars should travel (server, group greeting, description note), the user: "Ok, lets to an introduce myself button and gtell recognition. This way, btw, everyone can use it to mess with you recon. But it will be fun at least". So: a button the player clicks sends one group tell; other clients read it. No server, no note in the description, nothing sent by itself. That anybody can type such a greeting and choose a look is accepted.
+
+## Independent review 2026-12-28 · e9f0661b6aed · indemma-reviewer (sharing-1228)
+
+- reviewer: indemma-reviewer (sharing-1228)
+- model: opus
+- day: 2026-12-28
+- sha: e9f0661b6aed
+- verdict: land
+- check: player_looks_smoke
+- source: <storage>/topics/sharing-1228/review-865-866-867.md
+- recorded_by: f4f9633d-52e8-5090-b45b-3bb6686d665e
