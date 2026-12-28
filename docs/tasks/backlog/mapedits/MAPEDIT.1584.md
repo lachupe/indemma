@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3d28aaec9006b690bbf64160539c085a"
 requested_at: "2026-12-28T17:02:44Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "the user's view, before and after, shows the acceptance"}
+topic_plan: "self"
+fast_check: "map-edit checks"
+deep_check: "landing gate and pictures"
 ---
 
 # MAPEDIT.1584 — this model has to go
