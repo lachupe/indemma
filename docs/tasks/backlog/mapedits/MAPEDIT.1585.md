@@ -113,3 +113,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1585.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Blue Mountains assessment
+
+The west opening joins 69 to 68. Fit the angular dwarven surround to the cut and close the corner gaps. Recheck from both sides after FIX.2197, the black geometry over the adjoining halls.
