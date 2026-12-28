@@ -15,14 +15,17 @@ indemma server. If possible do it already".
 1. With the data collection program's consent a client gives the avatar of the character being played to the project's server
    and fetches the list of all given avatars, in the game, once an hour.
 2. The client takes the whole list and never asks about one name, so the server does not learn whom a player met.
-3. A character's name is stored only as a hash of its lower case form. Who knows a name can check it. No time is stored.
+3. A character's name is stored only as a hash of its lower case form. Who knows or guesses a name can check it. No time is stored,
+   and the list comes in the order of the names. A client gives an avatar only when the player's own choice changed, never
+   because the list names another: such an answer would show who is playing.
 4. The newest word on a name wins, whoever gives it. A group tell heard later wins over the server, a later change on the
    server over the tell. The own character follows neither. An avatar the player's known race cannot have is not drawn.
 5. Opt out takes the avatars this installation gave off the server.
 
 ## Why
 A list by hashed name needs no account and tells nobody who is online or where, which MUME's rules forbid. Proof of who owns a
-name would need MUME's help; the user accepts jokes with other people's looks.
+name would need MUME's help; the user accepts jokes with other people's looks. Somebody who already knows a name and
+watches the list can see the moment its avatar is first given or changed; this is accepted, once for each choice.
 
 ## Consequences
 Replaces 0580 point 3's "no server"; the tell stays for players outside the program. The page's words changed
