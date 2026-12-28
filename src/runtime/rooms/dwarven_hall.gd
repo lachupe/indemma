@@ -155,15 +155,35 @@ static func full_piers(plan: Dictionary) -> bool:
 	return not TypedRead.flag(plan, "brackets_only") and not TypedRead.flag(plan, "painted") and not TypedRead.flag(plan, "loose_columns")
 
 
-static func ruby(tool: SurfaceTool, at: Vector3, normal: Vector3, width: float) -> void:
-	var basis := Basis(normal, PI * 0.25) * Basis(Vector3.UP.cross(normal), Vector3.UP, normal)
-	tool.set_color(Color(0.94, 0.62, 0.28))
-	HouseKitCrown.append_box(tool, Vector3(width, width, 0.07), Transform3D(basis, at))
-	var core := at + normal * 0.09
-	tool.set_color(Color(0.82, 0.035, 0.045))
-	HouseKitCrown.append_box(tool, Vector3(width * 0.73, width * 0.73, 0.13), Transform3D(basis, core))
-	tool.set_color(Color(1.0, 0.12, 0.09))
-	HouseKitCrown.append_box(tool, Vector3(width * 0.42, width * 0.42, 0.04), Transform3D(basis, core + normal * 0.08))
+static func seam(tool: SurfaceTool, start: Vector3, finish: Vector3, normal: Vector3, width: float) -> void:
+	var along := finish - start
+	var across := along.normalized().cross(normal) * width * 0.5
+	var rim := normal * 0.005
+	tool.set_color(Color(0.94, 0.59, 0.26))
+	HouseKitCrown.emit_quad(tool, start - across + rim, start + across + rim, finish + across + rim, finish - across + rim, normal)
+	var count := clampi(roundi(along.length() / (width * 1.65)), 1, 24)
+	var step := along / count
+	for i: int in count:
+		var low := start + step * i + normal * 0.009
+		var high := low + step
+		var ridge := normal * 0.007
+		var edge := across * 0.72
+		tool.set_color(Color(0.54, 0.075, 0.13) if i % 2 == 0 else Color(0.37, 0.048, 0.094))
+		HouseKitCrown.emit_quad(tool, low - edge, low + ridge, high + ridge, high - edge, normal)
+		tool.set_color(Color(0.28, 0.032, 0.066) if i % 2 == 0 else Color(0.48, 0.06, 0.105))
+		HouseKitCrown.emit_quad(tool, low + ridge, low + edge, high + edge, high + ridge, normal)
+
+
+static func ruby(tool: SurfaceTool, at: Vector3, normal: Vector3, height: float, width: float) -> void:
+	var across := Vector3.UP.cross(normal)
+	var band := width * 0.19
+	seam(tool, at, at + Vector3.UP * height, normal, band)
+	var count := clampi(roundi(height / 1.2), 1, 6)
+	for i: int in count:
+		var base := at + Vector3.UP * (height * (i + 0.44) / count - width * 0.15)
+		for hand: float in [-1.0, 1.0]:
+			var arm := across * hand
+			seam(tool, base + arm * (band * 0.61), base + arm * (width * 0.46) + Vector3.UP * width * 0.34, normal, band * 0.56)
 
 
 static func loose_column(item: Dictionary) -> bool:
