@@ -12,36 +12,21 @@ verification: {}
 # FIX.2218 — Rivendell observatory capture triggers a mesh readback during roof visibility checks
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
-
-## Acceptance
-
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
-
-## Validation
-
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Request: Identify the roof mesh whose CPU arrays are missing at the observatory. Keep its arrays through GpuReadback when the mesh is made.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Reproduced once with integration/elven-stairs-28 at 7e06bd631f on NB5. See storage/topics/elven-stairs-28/preview/run2/godot.log:1482, after the camera moved from Stairway 8050 to Observatory 8058. SightCone.Model.covers at sight_cone.gd:42 asks for the triangles of a roof piece in MapRoof.front_blocks at map_roof.gd:1593. The camera settled and all captures completed. No specific mesh identified yet.
+
+## Acceptance
+
+- Identify which roof piece has no CPU copy. Retain the arrays without disabling the warning.
+- Confirm roof fading and view into the stair remain correct.
+
+## Validation
+
+Replay the transition in storage/topics/elven-stairs-28/shot.txt in the next relevant capture batch and check the log for READBACK shown mesh.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Open. Distinct from the room stair meshes. Do not start a parallel capture.
