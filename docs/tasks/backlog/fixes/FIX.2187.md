@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 verification: {"scenario": "Painted relief and silver distinct from stone in shade, entrance and stairs clear"}
 topic_plan: "self"
 fast_check: "tests/test_rivendell_entrance_vineyard.py"
 deep_check: "Compare 8036 and 8037 with NB5 at noon"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "in-progress"
+branch: "fix/rv-painted-1228"
+worktree: "mume3d-rv-painted-1228"
+stage_note: "Refine archway paint, carved relief and silver plaque using MUME room 8037."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-painted-1228", "branch": "fix/rv-painted-1228", "started": "2026-12-28T15:28:01Z"}
 ---
 
 # FIX.2187 — Rivendell 8037 painted arch and silver plaque look flat and dark under the gallery
