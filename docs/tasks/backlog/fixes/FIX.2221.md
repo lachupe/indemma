@@ -12,23 +12,16 @@ verification: {}
 # FIX.2221 — Outer kit homes lose their model when a bake changes their way: nothing keeps homes.json in step
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+data/house_kit/outer/homes.json holds a copy of each home's way (opening, leaf kind). tools/house_lab/outer_homes.py writes it by hand; no bake or landing step calls it. When a bake changes the way, the kit home is refused and the old model stands: twice so far (8b424b02c5, FIX.2209). Found by review 119.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A drift between homes.json and the baked ways turns a fast Python test red, with leaf_kind and opening compared for all 21 homes (today the compare sits in a test skipped until FIX.2105).
+- Better: the bake writes the two values itself, or the client reads them from the way.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_outer_crowns.py, entrance_models_smoke.
 
 ## Decisions and evidence
 
