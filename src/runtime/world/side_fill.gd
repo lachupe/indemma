@@ -302,7 +302,7 @@ func _name_one(at: int) -> void:
 			needs[SideDraw.FACT_TREE + tree] = true
 			needs[tree] = true
 			continue
-		var name: String = SideDraw.drawn_of(mesh_name, int(row["pick"]))
+		var name: String = SideDraw.drawn_of(mesh_name, int(row["pick"]), float(row["w"]))
 		drawn.append(name)
 		needs[name] = true
 	decoded["game_edges"] = game_edges

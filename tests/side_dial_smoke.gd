@@ -106,9 +106,47 @@ func run() -> void:
 		check(SideDial.custom_of(dial, mesh_name, "core", base, land).g == DistanceDial.OFF, "a %s is off the dial" % mesh_name)
 	check(SideDial.custom_of(dial, "field_wall", "core", base, NAN).g == DistanceDial.OFF, "a piece with no land under it is off the dial")
 	check(SideDial.custom_of(DistanceDial.with("on", false), "field_wall", "core", base, land).g == DistanceDial.OFF, "the dial off: no class")
+	check_limbs()
 	check_tile()
 	print("Side dial: %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
+
+func check_limbs() -> void:
+	var long_key := SideDraw.drawn_of("limb", 0, 16.0)
+	check(long_key != SideDraw.drawn_of("limb", 0, 6.57), "the opening and full side use distinct branch models")
+	for span: float in [6.57, 8.0, 16.0]:
+		var key := SideDraw.drawn_of("limb", 0, span)
+		var shape := SideDraw.piece_mesh(key)
+		var bark := shape.surface_get_material(0) as StandardMaterial3D
+		check(bark != null and bark.albedo_texture != null, "a limb wears bark")
+		var pose := SideDraw.piece_pose("limb", key, span, 0.38, 0.0, Vector3.ZERO, {"fit": SideDraw.fit_of("limb", shape), "own": false})
+		var arrays := GpuReadback.arrays(shape, 0)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var full: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var coords: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		check(coords.size() == points.size(), "each limb vertex has a bark or end grain coordinate")
+		var levels := FarLevels.own_levels(shape, 0)
+		check(levels.size() == 2, "branches have middle and distant levels")
+		var previous := full.size() + 1
+		var tiers: Array[PackedInt32Array] = [full]
+		for level: PackedInt32Array in levels.values():
+			tiers.append(level)
+		for indices: PackedInt32Array in tiers:
+			check(indices.size() > 0 and indices.size() < previous, "each limb level removes triangles")
+			previous = indices.size()
+			var joins := Vector2i.ZERO
+			var fits := true
+			var seated := true
+			for index: int in indices:
+				var p := pose * points[index]
+				fits = fits and absf(p.x) <= span * 0.5 + 0.001
+				if absf(absf(p.x) - span * 0.5) < 0.001:
+					seated = seated and absf(Vector2(p.y, p.z).length() - 0.19) < 0.001
+					joins.x += int(p.x < 0.0)
+					joins.y += int(p.x > 0.0)
+			check(fits, "a shoot stays clear of the opening")
+			check(seated, "limb ends keep their radius around the baked centre")
+			check(joins.x >= 3 and joins.y >= 3, "the limb meets both ends of its span")
 
 func check_tile() -> void:
 	var pieces := SidePieces.new()

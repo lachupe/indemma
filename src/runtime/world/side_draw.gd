@@ -19,6 +19,10 @@ const UNDERGROWTH: PackedStringArray = ["tuft", "thicket"]
 const UNDERGROWTH_VALUE: float = 0.46
 const UNDERGROWTH_SATURATION: float = 0.32
 const THIN: Dictionary[String, float] = {"lintel": 0.35, "limb": 0.38}
+const LIMB_LONG: Resource = preload("res://src/runtime/world/limb_long.tres")
+const LIMB_SHORT: Resource = preload("res://src/runtime/world/limb_short.tres")
+const LIMB_BARK_MEAN: Color = Color(0.3489, 0.2900, 0.2333)
+const LIMB_PIXELS: Array[float] = [9.0, 3.5]
 const CANOPY_PIECES: PackedStringArray = ["crown", "limb"]
 const LEAF_PLANTS: PackedStringArray = ["crown", "tuft", "thicket"]
 const DEEPER: Dictionary[String, float] = {"ruin_run": 1.6, "ruin_breach": 1.6, "ruin_run_numenorean": 1.4, "ice": 0.6, "fence": 1.6}
@@ -975,7 +979,9 @@ static func pose_chunk(decoded: Dictionary, table: SidePieces, facts: Dictionary
 			var posed: Transform3D = piece_pose(mesh_name, drawn, float(one["w"]), float(one["h"]), float(one["yaw"]), local, layer)
 			basis = posed.basis
 			local = posed.origin
-			if not bool(layer["own"]) and mesh_name in UNDERGROWTH:
+			if mesh_name == "limb":
+				colour /= LIMB_BARK_MEAN
+			elif not bool(layer["own"]) and mesh_name in UNDERGROWTH:
 				colour = lifted_colour(colour)
 		if bool(fact.get("baked_leaf", false)):
 			colour = PlantColours.calmed(colour)
@@ -1076,7 +1082,7 @@ func course_stones(stones: Array) -> Node3D:
 			continue
 		var row: Array = stone
 		var mesh_name: String = str(row[0])
-		var drawn: String = drawn_of(mesh_name, int(row[1]))
+		var drawn: String = drawn_of(mesh_name, int(row[1]), float(row[5]))
 		learn(PackedStringArray([drawn]))
 		var layer: Dictionary = _facts.get(drawn, {})
 		if layer.is_empty() or not bool(layer["shape"]):
@@ -1166,7 +1172,9 @@ static func ranged(key: String) -> bool:
 static func base_of(key: String) -> String:
 	return key.trim_suffix(CLOSING).get_slice(WAY_FRAME, 0).get_slice(REGION, 0).get_slice(VARIANT, 0)
 
-static func drawn_of(mesh_name: String, variant: int) -> String:
+static func drawn_of(mesh_name: String, variant: int, span: float = 0.0) -> String:
+	if mesh_name == "limb" and span > 0.0 and span < 12.0:
+		return mesh_name + VARIANT + "1"
 	return mesh_name + VARIANT + str(variant) if models_of(mesh_name).size() > 1 else mesh_name
 
 func material() -> Material:
@@ -1228,8 +1236,8 @@ static func piece_mesh(key: String, patches: Dictionary = {}) -> Mesh:
 			made = in_palette(made, low_tone(mesh_name), region, patch)
 	elif mesh_name == "crown":
 		made = TreeLeaves.crown(0)
-	elif mesh_name == "limb":
-		made = limb()
+	elif base_of(mesh_name) == "limb":
+		made = limb(LIMB_SHORT if variant_in(mesh_name) == 1 else LIMB_LONG)
 	elif KIND_OF.has(mesh_name):
 		var kind: String = KIND_OF[mesh_name]
 		made = StandIns.mesh(kind, 0) if not kind.is_empty() else box()
@@ -1272,6 +1280,8 @@ static func models_of(mesh_name: String) -> Array:
 	return family(mesh_name).get("models", []) as Array
 
 static func deep_of(mesh_name: String, drawn: String, across: float, fit_x: float) -> float:
+	if mesh_name == "limb":
+		return 1.0
 	var deep: float = float(THIN.get(mesh_name, 0.0)) * fit_x
 	if low_tone(drawn).is_empty() and DEEPER.has(mesh_name):
 		deep = across * float(DEEPER[mesh_name])
@@ -1283,6 +1293,8 @@ static func low_tone(drawn: String) -> Array:
 	return [looks[at]] if looks.has(at) else []
 
 static func fit_of(mesh_name: String, shape: Mesh) -> Vector2:
+	if mesh_name == "limb":
+		return Vector2(1.0 / shape.get_aabb().size.x, 1.0 / THIN[mesh_name])
 	var facts: Dictionary = (shape as StandInMesh.Shape).facts if shape is StandInMesh.Shape else {}
 	if facts.is_empty():
 		var box: AABB = shape.get_aabb() if shape != null else AABB(Vector3.ZERO, Vector3.ONE)
@@ -1333,19 +1345,22 @@ static func tree_of(x: float, y: float) -> String:
 static func lifted_colour(colour: Color) -> Color:
 	return Color.from_hsv(colour.h, minf(colour.s, UNDERGROWTH_SATURATION), maxf(colour.v, UNDERGROWTH_VALUE), colour.a)
 
-static func limb() -> Mesh:
-	var shape := ShapeLibrary.make_cylinder(0.5, 0.5, 1.0, 6, 1)
-	var arrays: Array = shape.get_mesh_arrays()
-	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-	var turn := Basis(Vector3.FORWARD, PI / 2.0)
-	for i: int in range(vertices.size()):
-		vertices[i] = turn * vertices[i]
-		normals[i] = turn * normals[i]
-	arrays[Mesh.ARRAY_VERTEX] = vertices
-	arrays[Mesh.ARRAY_NORMAL] = normals
+static func limb(model: Resource) -> ArrayMesh:
+	var arrays := Array()
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = model.get_meta(&"points")
+	arrays[Mesh.ARRAY_NORMAL] = model.get_meta(&"normals")
+	arrays[Mesh.ARRAY_TEX_UV] = model.get_meta(&"uv")
+	arrays[Mesh.ARRAY_INDEX] = model.get_meta(&"near")
+	var keys := NatureMeshes.lod_keys(THIN["limb"], LIMB_PIXELS.size(), LIMB_PIXELS)
+	var levels: Dictionary[float, PackedInt32Array] = {}
+	levels[keys[0]] = model.get_meta(&"middle")
+	levels[keys[1]] = model.get_meta(&"far")
+	var bark := StandardMaterial3D.new()
+	bark.albedo_texture = HouseScans.BOARDS["oak_bark"]
 	var made := ArrayMesh.new()
-	GpuReadback.add_held(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_surface(made, Mesh.PRIMITIVE_TRIANGLES, arrays, [], levels)
+	made.surface_set_material(0, bark)
 	return made
 
 static func box() -> Mesh:
