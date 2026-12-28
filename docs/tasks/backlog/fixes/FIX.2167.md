@@ -76,3 +76,7 @@ HANDED TO BUGFIXING (arch) on the user's word. This note corrects the Handoff se
 ## Decisions and evidence
 
 28 Dec, 12 pictures of f433243486 judged by the bug fixing session (storage/rented/results/claude-log-houses-inside-1228-1228-142230-528062/pics): NOT cured. 9549 n and s, 9553 e and w show flat boards on every wall, no log anywhere; the doorways seen from 9548 n and 9569 e show boards too. The rows are in the 11 designs, so either the game does not draw them or something stands before them; cause not known. Next: name by a probe what draws the inside wall and what becomes of the /inside/ rows at 9549, a test on the DRAWN room red first, then the far model in the agreed order. Look also at 9569 n and w: bare board end with a ragged orange edge at the corner of the log house on the near side; and at the small black squares on the paving in 9548 n s w and 9569 e.
+
+## Decisions and evidence
+
+28 Dec, 20c68e7db4 judged by Bugfixing on 2167-sheet-after.png: not accepted. 9553 n, 9554 n, 9561 n, 9549 e read as round logs; 9549 w and s, 9553 s, 9554 s are still wholly or partly board, 22 checks red. Goes on: every inside wall gets logs, the partition too (the user's words: 'Inside walls become logs like the outside'). No bake needed so far.
