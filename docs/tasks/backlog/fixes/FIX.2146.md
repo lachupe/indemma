@@ -6,7 +6,6 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "Bugfixing"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2146-corpse-size-1228"
 worktree: "mume3d-bf-2017"
@@ -15,6 +14,8 @@ verification: {"test": "containers_smoke"}
 topic_plan: "self"
 fast_check: "containers_smoke"
 deep_check: "none: the smoke drives the zoom"
+implementers: ["Bugfixing", "Live session bugs", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "small-fixes-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "3adf3481da88", "verdict": "land", "check": ["containers_smoke"], "source": "<storage>/readings/hardening-five-1227/review-2115-2146.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
 ---
 
 # FIX.2146 — A kill seen from far out leaves the corpse too large after zooming in, until the ground is listed again
@@ -50,3 +51,14 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-28 · 3adf3481da88 · small-fixes-review
+
+- reviewer: small-fixes-review
+- model: claude-opus-5-6
+- day: 2026-12-28
+- sha: 3adf3481da88
+- verdict: land
+- check: containers_smoke
+- source: <storage>/readings/hardening-five-1227/review-2115-2146.md
+- recorded_by: 1d3cc1f5-008d-4257-be83-b46dd4ebb562
