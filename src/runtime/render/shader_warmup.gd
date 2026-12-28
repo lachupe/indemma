@@ -340,6 +340,7 @@ var step_lines: PackedStringArray = []
 var _plain_piece: Node3D = null
 var _unfade: Array[Node3D] = []
 var _retire_after_draw: Array[Node3D] = []
+var _separate_depth := false
 var _on_demand: bool = false
 var _released_frames: int = -1
 var _released_ms: int = 0
@@ -1265,6 +1266,7 @@ func _make_view() -> void:
 	_view.name = "WarmView"
 	_view.size = GraphicsSettings.glow_fit(Vector2i(128, 128), _view.scaling_3d_scale)
 	_on_demand = tail and _trusting() and WarmMaterials.shares_layouts(RenderPath.method(), RenderingServer.get_current_rendering_driver_name())
+	_separate_depth = _on_demand and RenderPath.method() == "mobile"
 	_view.render_target_update_mode = SubViewport.UPDATE_ONCE if _on_demand else SubViewport.UPDATE_ALWAYS
 	add_child(_view)
 	var camera := Camera3D.new()
@@ -1497,8 +1499,25 @@ func _process(_delta: float) -> void:
 	process_frame_work(_delta)
 	FrameBudget.end(&"render.shader_warmup")
 
+static func _uses_scene_depth(piece: Node3D) -> bool:
+	var kind: Dictionary = piece.get_meta(&"warm_kind")
+	return kind["m"] == WarmMaterials.WORLD_SHADERS + "water_reach.gdshader"
+
+static func replay_slice(ready: Array[Node3D], retiring: Array[Node3D], limit: int) -> int:
+	if ready.is_empty():
+		return 0
+	var depth := _uses_scene_depth(ready[0])
+	if not retiring.is_empty() and _uses_scene_depth(retiring[0]) != depth:
+		return 0
+	var count := mini(limit, ready.size())
+	for index: int in range(1, count):
+		if _uses_scene_depth(ready[index]) != depth:
+			return index
+	return count
+
 func _wants_drawn() -> bool:
-	return not _unfade.is_empty() or _plain_piece != null or (stage == Stage.MARK and _marker_wait > 0)
+	return (_separate_depth and not _retire_after_draw.is_empty()) or not _unfade.is_empty() \
+		or _plain_piece != null or (stage == Stage.MARK and _marker_wait > 0)
 
 func _see_drawn() -> void:
 	var count: int = draw_count.call()
@@ -1686,11 +1705,12 @@ func _advance(frame_ms: float) -> void:
 			_showed = false
 			if now < _pause_until_ms:
 				return
-			for index: int in range(mini(_show, _showing.size())):
+			var count := replay_slice(_showing, _retire_after_draw, _show) if _separate_depth else mini(_show, _showing.size())
+			for index: int in range(count):
 				_reveal(_showing.pop_front() as Node3D)
 				_showed = true
 			if _showed:
-				_step_name = "showing %d of a batch" % mini(_show, STEP_MOST)
+				_step_name = "showing %d of a batch" % count
 		Stage.PLAIN:
 			if _plain_piece != null:
 				if _drawn_now and not again:

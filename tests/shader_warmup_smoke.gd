@@ -279,6 +279,18 @@ func shipped_list() -> void:
 		print("  ok: every shipped kind can be made again: its material and a mesh of its %d vertex formats" % meshes.size())
 
 func replay_layouts() -> void:
+	var land := Node3D.new()
+	var river := Node3D.new()
+	land.set_meta(&"warm_kind", {"m": WarmMaterials.WORLD_SHADERS + "terrain_floor.gdshader"})
+	river.set_meta(&"warm_kind", {"m": WarmMaterials.WORLD_SHADERS + "water_reach.gdshader"})
+	check(ShaderWarmup.replay_slice([land, land, river], [], 8) == 2 and ShaderWarmup.replay_slice([river, land], [], 8) == 1,
+		"Mobile replay keeps the depth-reading river in its own draw")
+	check(ShaderWarmup.replay_slice([land], [river], 8) == 0 and ShaderWarmup.replay_slice([river], [land], 8) == 0,
+		"wait for the preceding samples to retire on both sides of a depth change")
+	check(ShaderWarmup.replay_slice([land, land], [land], 1) == 1 and ShaderWarmup.replay_slice([], [], 8) == 0,
+		"ordinary replay still obeys its budget")
+	land.free()
+	river.free()
 	var all: Array[Dictionary] = []
 	var expected: Array[Dictionary] = []
 	for shader: String in ["hover_rim", "ice_coat", "ice_coat_held", "palette_scan", "future"]:
