@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-28
+
+Seen at 1882 looking at the Pawn Shop (space:house-110144, front 1881 south), Full preset, orbit 90 0.25 36. Same code and world, one start apart: main 98a5503365 drew the old model (Hobbit_Stone_Cottage.glb) in one start and the kit cottage in two; fix/2191-level-error drew the old model in three starts and the kit cottage in one. So it is chance at load, not a data difference; once wrong it stays wrong for the whole run (21 pictures). Suspect: HouseKitCrown.build_portal returns false (portal_fits, WayRecords.side_row or mouth_seats not ready when PortalIcon builds) and PortalIcon then falls through to the model without a message. Not proven. Pictures: <storage>/trees794/eight/again.jpg, runs in <storage>/trees794/eight/arch/. Views: cottage.views beside them.
