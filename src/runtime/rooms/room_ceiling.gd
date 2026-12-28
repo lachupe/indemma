@@ -130,7 +130,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue = null, overlay: Ma
 		node.add_child(hung)
 	return node
 
-static func height_over(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, point: Vector3) -> float:
+static func height_over(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, point: Vector3, column: bool = false) -> float:
 	var plan: Dictionary = plan_for(view, catalogue, overlay)
 	var own: Vector3 = Basis(Vector3.UP, -float(plan["turn"]) * PI / 2.0) * point
 	var height: float = float(plan["edge"])
@@ -140,7 +140,14 @@ static func height_over(view: MapRoomView, catalogue: MapCatalogue, overlay: Map
 				height = rock_height(plan, own.x, own.z)
 			HEWN, VAULT:
 				height = dome_height(plan, own.x, own.z) if bool(plan.get("domed", false)) else course_height(plan, own.z)
-	return height * float(plan["scale"])
+	var top := height * TypedRead.num(plan, "scale")
+	if column and ribbed(plan):
+		for station: float in DwarvenHall.interior_ribs(plan):
+			if is_equal_approx(own.x, station):
+				top -= (rib_depth(plan) + RIB_RECESS) * TypedRead.num(plan, "scale")
+				break
+		top += GroundHeight.room_lift_at(view.ground_facts.relief, Vector2(point.x, point.z))
+	return top
 
 static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	var mapped: bool = catalogue != null and overlay != null and catalogue.room_table.has(view.id)
@@ -249,6 +256,9 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 	var through: Array[bool] = []
 	var fitted := vaulted and DwarvenHall.fitted(view, catalogue)
 	var ruby := fitted and mapped and TypedRead.text(TypedRead.dict(overlay.resolve(catalogue, view.id), "materials"), "floor_look") == "ruby"
+	var stations: Array[float] = []
+	if fitted and mapped:
+		stations = DwarvenHall.column_stations(overlay.room_items(catalogue, view.id, false), turn)
 	var openings := 0
 	for m: int in range(4):
 		sides.append(str(room_sides[posmod(m - turn, 4)]))
@@ -262,6 +272,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 	return {"skirts": skirts, "run_skirts": run_skirts, "seam_skirts": seam_skirts, "seam_roofs": roofs, "seam_across": outline.get("across", []), "scale": scale,
 		"dwarven": fitted, "dwarven_openings": openings, "ruby": ruby, "brackets_only": view.ground_facts.on_slope,
 		"kind": kind, "edge": snappedf(edge, 0.01), "rise": snappedf(rise, 0.05),
+		"column_stations": stations,
 		"variant": seed % (VARIANTS if kind == ROCK or kind == CUT else BUILT_VARIANTS), "turn": turn,
 		"family": family, "look": look, "picture": "" if bool(outline.get("unseen", false)) else stone_picture(view, catalogue, overlay, kind, look, bool(outline.get("domed", false))), "board": look_colour(look, "board", BOARD), "beam": look_colour(look, "beam", BEAM),
 		"hole": turn_rect(room_hole, -turn), "room_hole": room_hole,
@@ -1192,6 +1203,7 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 		+ ("|domed" if bool(plan.get("domed", false)) else "") \
 		+ ("|painted" if bool(plan.get("painted", false)) else "") + "|" + str(plan.get("roof", "")) + (str(runs) if skirted else "")
 	if bool(plan.get("dwarven", false)):
+		key += "|" + str(DwarvenHall.interior_ribs(plan))
 		key += "|dwarven|%s|%s|%s" % [plan.get("dwarven_openings", 0), plan.get("ruby", false), plan.get("brackets_only", false)]
 	if not hole.has_area() and _meshes.has(key):
 		return _meshes[key]
@@ -2161,6 +2173,17 @@ static func vault_height(plan: Dictionary, across: float) -> float:
 	return profile(float(plan["edge"]), float(plan["rise"]), plan.get("hall", Rect2()), 0, 0.0, across)
 
 const COURSES: int = 12
+const RIB_RECESS := 0.02
+
+static func rib_depth(plan: Dictionary) -> float:
+	if TypedRead.flag(plan, "painted"):
+		return 0.35
+	return 0.4 if TypedRead.flag(plan, "large") else 0.26
+
+static func ribbed(plan: Dictionary) -> bool:
+	return TypedRead.flag(plan, "dwarven") and not TypedRead.flag(plan, "unseen") and not TypedRead.flag(plan, "domed") \
+		and not TypedRead.flag(look_row(TypedRead.text(plan, "look")), "plain") and not broken_stone(plan) and not (plan["hole"] as Rect2).has_area()
+
 
 static func course_height(plan: Dictionary, across: float) -> float:
 	var half: float = Grid.SIZE / 2.0
@@ -2272,18 +2295,17 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 		return
 	var large: bool = bool(plan["large"])
 	var width: float = 0.8 if large else 0.55
-	var depth: float = 0.4 if large else 0.26
+	var depth := rib_depth(plan)
 	var rib_colour := Color(0.97, 0.97, 0.97)
-	var ribs: Array[float] = [-half + width / 2.0, half - width / 2.0]
-	ribs.append_array(DwarvenHall.STATIONS)
 	if stone != null:
 		width = 0.9
-		depth = 0.35
-		ribs = [-half + width / 2.0, half - width / 2.0]
+	var ribs: Array[float] = [-half + width / 2.0, half - width / 2.0]
+	var interior := DwarvenHall.interior_ribs(plan)
+	ribs.append_array(interior)
 	for rib_x: float in ribs:
 		if carved:
-			if bool(plan.get("ruby", false)) and not hole.has_area() and rib_x in DwarvenHall.STATIONS:
-				var apex := Vector3(rib_x, vault_height(plan, 0.0) - depth - 0.02, 0.0)
+			if bool(plan.get("ruby", false)) and not hole.has_area() and rib_x in interior:
+				var apex := Vector3(rib_x, vault_height(plan, 0.0) - depth - RIB_RECESS, 0.0)
 				surface.set_uv(uv)
 				DwarvenHall.block(surface, apex, Vector3(width + 0.2, 0.62, 0.72), 0.74)
 				for normal: Vector3 in [Vector3.LEFT, Vector3.RIGHT]:
@@ -2292,7 +2314,7 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 				if not DwarvenHall.jambs(plan, side):
 					continue
 				var hand := -1.0 if side == 1 else 1.0
-				var y := vault_height(plan, hand * half) - depth - 0.02
+				var y := vault_height(plan, hand * half) - depth - RIB_RECESS
 				var inner := hand * (half - 1.25)
 				var lift := course_height(plan, inner) - vault_height(plan, hand * half)
 				if lift > 0.001:
@@ -2303,7 +2325,7 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 					quad(surface, left, right, right + up, left + up, -back, rib_colour, uv)
 					triangle(surface, left, left + up, left + back, Vector3.LEFT, rib_colour * 0.9, uv)
 					triangle(surface, right, right + up, right + back, Vector3.RIGHT, rib_colour * 0.9, uv)
-				if rib_x in DwarvenHall.STATIONS and DwarvenHall.full_piers(plan):
+				if rib_x in interior and DwarvenHall.full_piers(plan):
 					var projection := half - DwarvenHall.PIER_FACE
 					var foot := Vector3(rib_x, 0.0, hand * (half - projection * 0.5))
 					surface.set_uv(uv)
@@ -2341,8 +2363,8 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 				var run := Vector2(maxf(z0, span.x), minf(z1, span.y))
 				if run.y - run.x < 0.01:
 					continue
-				var h0: float = vault_height(plan, run.x) - 0.02
-				var h1: float = vault_height(plan, run.y) - 0.02
+				var h0: float = vault_height(plan, run.x) - RIB_RECESS
+				var h1: float = vault_height(plan, run.y) - RIB_RECESS
 				quad(surface, Vector3(l, h0 - depth, run.x), Vector3(r, h0 - depth, run.x),
 					Vector3(r, h1 - depth, run.y), Vector3(l, h1 - depth, run.y), Vector3.DOWN, rib_colour, uv)
 				quad(surface, Vector3(l, h0, run.x), Vector3(l, h0 - depth, run.x),
@@ -2352,7 +2374,7 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 				for end: int in range(2):
 					var at: float = run[end]
 					if absf(at) < half - 0.01 and is_equal_approx(at, span[end]):
-						var h: float = vault_height(plan, at) - 0.02
+						var h: float = vault_height(plan, at) - RIB_RECESS
 						quad(surface, Vector3(l, h, at), Vector3(r, h, at), Vector3(r, h - depth, at),
 							Vector3(l, h - depth, at), Vector3.BACK if end == 1 else Vector3.FORWARD, rib_colour * 0.85, uv)
 	add_springing_ribs(surface, plan, uv, width, depth, rib_colour, gone)
