@@ -159,7 +159,7 @@ class DoorLeafFitTest(unittest.TestCase):
             "by": {"leaf": "EdgeWays.door()"},
         }
         doc = {"sides": {"schema": 1, "rows": {row["key"]: row}}}
-        way_records.set_walls(doc, {row["key"]: {"faces": {f: {"wall": wall, "depth": 0.6} for f, wall in zip(("a", "b"), walls)},
+        way_records.set_walls(doc, {row["key"]: {"faces": {f: {"wall": wall, "depth": 0.6} for f, wall in zip(("a", "b"), walls, strict=True)},
                                                  "opening": {"width": 2.4, "height": 1.6, "shape": "open"}, "hinge": "a"}})
         heights = {row["opening"]["height"], row["leaf"]["size"][1], row["faces"]["a"]["window"]["height"], row["faces"]["b"]["window"]["height"]}
         return row["leaf"]["kind"], heights

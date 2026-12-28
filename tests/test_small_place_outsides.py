@@ -13,10 +13,10 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
+from bake.planes import building_size
 from bake.room_rules import model_doors
 from bake.room_rules.room_facts import words as room_words
 from bake.room_rules.side_records import house_type, kit_house
-from bake.planes import building_size
 from bake.shared import map_seed, paths
 from tools.house_lab import burnt, homes, outer_homes, plain_houses
 
