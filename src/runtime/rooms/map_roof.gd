@@ -927,12 +927,13 @@ static func slate_tone(look_name: String) -> Color:
 
 static func kit_frame(entry: Dictionary, mesh: Mesh) -> Dictionary:
 	var piece: String = str(entry["piece"])
-	var frame: Dictionary = {"fix": Transform3D.IDENTITY,
-		"size": Vector3(NatureKit.width_of(piece), NatureKit.height_of(piece), NatureKit.depth_of(piece))}
+	var shape := Basis.IDENTITY
+	var size := Vector3(NatureKit.width_of(piece), NatureKit.height_of(piece), NatureKit.depth_of(piece))
+	var foot := Vector3.ZERO
 	var lean: float = float(entry.get("lean", 0.0))
 	if str(entry.get("ridge", "x")) != "x" or lean != 0.0:
 		var turn := Basis(Vector3.UP, PI / 2.0) if str(entry.get("ridge", "x")) == "z" else Basis.IDENTITY
-		var shape := Basis(Vector3(1.0, -lean, 0.0), Vector3.UP, Vector3.BACK) * turn
+		shape = Basis(Vector3(1.0, -lean, 0.0), Vector3.UP, Vector3.BACK) * turn
 		var low := Vector3(INF, INF, INF)
 		var high := -low
 		for surface: int in range(mesh.get_surface_count()):
@@ -940,12 +941,10 @@ static func kit_frame(entry: Dictionary, mesh: Mesh) -> Dictionary:
 				var at: Vector3 = shape * vertex
 				low = low.min(at)
 				high = high.max(at)
-		frame = {"fix": Transform3D(shape, -Vector3((low.x + high.x) * 0.5, low.y, (low.z + high.z) * 0.5)), "size": high - low}
-	if entry.has("eave_y"):
-		var correction: Transform3D = frame["fix"]
-		correction.origin.y -= TypedRead.num(entry, "eave_y")
-		frame["fix"] = correction
-	return frame
+		size = high - low
+		foot = Vector3((low.x + high.x) * 0.5, low.y, (low.z + high.z) * 0.5)
+	var bearing_plane := foot + Vector3.UP * TypedRead.num(entry, "eave_y")
+	return {"fix": Transform3D(shape, -bearing_plane), "size": size}
 
 func choose_covering(cluster: Dictionary, catalogue: MapCatalogue, overlay: MapOverlay = null) -> void:
 	var rng := RandomNumberGenerator.new()
