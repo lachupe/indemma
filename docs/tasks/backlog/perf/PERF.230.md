@@ -10,11 +10,12 @@ verification: {"measurement": "Every replay interval attributed once, signed gra
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_warmup_smoke and deterministic simulated frame, contention and timeout traces"
 deep_check: "Match initial caches, room and tile settings on repeated Mobile starts. Report exclusive stage times and time to usable ring zero."
-implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Shaders track"]
 stage: "in-progress"
 branch: "perf/replay-note-1228"
 worktree: "mume3d-replay-note-1228"
 assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-replay-note-1228", "branch": "perf/replay-note-1228", "started": "2026-12-28T12:47:33Z"}
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Shaders track"]
+review: {"reviewer": "Codex GPT-6 /root/review230", "model": "Codex GPT-6 high", "day": "2026-12-28", "sha": "ebfeca045059", "verdict": "land", "check": ["no_early_open_smoke"], "measured": "Intel Mobile replay-1403 A vs B note recovery, 571 to 446 tail draws, 143.831 to 138.241 s. Tiles finish 310.668 to 287.958 s. Same 5 held, zero misses and DRAW. New stamp accepted on next launch. Gate 6/6 and 12 Python modules.", "source": "storage/perf/replay-pace-1228/review230.md", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
 ---
 
 # PERF.230 — Account for and shorten cached shader replay without delaying nearby rooms
@@ -59,3 +60,15 @@ Laptop 2026-12-28, A ef36c52485 against 6cd430b908 (overlap), A B B A: replay 14
 ## Note 2026-12-28
 
 Laptop follow-up 2026-12-28, b728ae8b30, ebfeca0450: tail 571 to 446 on a note, stamp written at a normal close, next start matches. Open: the matching start settles at 285 s against 205-212 s on 6bd69ee953 (one start, cause not placed); the close blocks 8-19 s while the pipeline cache is saved. storage/topics/laptop-1228/RESULTS.md
+
+## Independent review 2026-12-28 · ebfeca045059 · Codex GPT-6 /root/review230
+
+- reviewer: Codex GPT-6 /root/review230
+- model: Codex GPT-6 high
+- day: 2026-12-28
+- sha: ebfeca045059
+- verdict: land
+- check: no_early_open_smoke
+- measured: Intel Mobile replay-1403 A vs B note recovery, 571 to 446 tail draws, 143.831 to 138.241 s. Tiles finish 310.668 to 287.958 s. Same 5 held, zero misses and DRAW. New stamp accepted on next launch. Gate 6/6 and 12 Python modules.
+- source: storage/perf/replay-pace-1228/review230.md
+- recorded_by: 01a2b4c5-aa10-7630-bc22-aa529cc8c9ac
