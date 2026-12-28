@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Exercise TestCombatLines and loot_dialog_smoke against the acceptance cases"}
+topic_plan: "self"
+fast_check: "TestCombatLines"
+deep_check: "loot_dialog_smoke"
 ---
 
 # FEAT.840 — Optional coin looting after verified mob kills
