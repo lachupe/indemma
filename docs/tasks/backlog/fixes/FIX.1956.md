@@ -71,10 +71,6 @@ Rest of FIX.1947 (1947-findings.md has the ids: 14 holed, 9 half). The cuts of t
 - source: storage/topics/bugfixing-1224b/review-independent-61.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
 
-## Question for the user
-
-- Do the holed and half-gone roofs look right in seen-1956-sheet.png?
-
 ## Decisions and evidence
 
 The user, 2026-12-27, on seen-1956-sheet.png: "The plans look right. The stone covered plans do not". Read as planks: the broken timber roofs (119035, 108324, 825, 121511, 3858) are accepted; the stone vault (116457) is not, it breaks in straight rows like boards. The timber part lands; until the stone breaks like masonry a vault keeps its whole ceiling, and new pictures of it go to the user.
@@ -121,3 +117,12 @@ The user, 2026-12-27, on seen-1956-sheet.png: "The plans look right. The stone c
 - check: roofless_ceiling_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-106.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+
+## Answer 2026-12-28
+
+The question: Do the holed and half-gone roofs look right in seen-1956-sheet.png?
+
+The user's words (tools/accept.py, chat):
+
+> The plans look right. The stone covered plans do not (27 Dec). On the redone stone vaults, 28 Dec: Looks ok now. Even though it is now quite clear how this ceiling bricks hold in the first place, but ok
