@@ -6,9 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"visual": "Check the target label and action recipient after right-clicking either carp in 84, including two identical names."}
 requests: ["89d36e00b0d7d42bbfeeac566b3a147e"]
 track: "UX & UI track"
+verification: {"scenario": "see acceptance"}
+topic_plan: "self"
+fast_check: "wave4_text_core_smoke, wave4_dialogs_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2198 — Right-click on a carp highlights it but leaves the player with No target at A Big Pond
