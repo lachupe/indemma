@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "Full, scrub 120909, memory short: no texture swap over 20 ms"}
+topic_plan: "docs/plan/performance-track.md"
+fast_check: "texture_stream_smoke"
+deep_check: "look-278/part.sh numbers run on Full, quiet and with memory short"
 ---
 
 # FIX.2168 — Swapping in a sharp texture holds one frame 250-480 ms when the machine is short of memory: its picture data is read back from swap on the main thread
