@@ -6,10 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"scenario": "A made-up map with a two-target exit gives a readable edge table"}
+verification: {"scenario": "A two-target exit in a made-up map reads"}
 topic_plan: "self"
-fast_check: "a BakedFixture smoke case with a two-target exit"
-deep_check: "none; test helper only unless the reader is at fault"
+fast_check: "a fixture case in a smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2130 — Test maps with a two-target exit fail with an unreadable edge table
