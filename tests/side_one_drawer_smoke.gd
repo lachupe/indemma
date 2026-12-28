@@ -223,7 +223,7 @@ func cave_kit_seams(map: MapCatalogue, pieces: SidePieces) -> void:
 	var seams: Dictionary[String, bool] = {}
 	var flat: Array[String] = []
 	var spilt: Array[String] = []
-	for tile: Vector4i in pieces.tiles:
+	for tile: Vector4i in chunks.where:
 		var posed: Dictionary = SideDraw.pose_chunk(SideChunks.decode(chunks.blob(tile)), pieces, {}, {})
 		var prepared: Dictionary = draw.kit_prepared(posed)
 		for edge: String in prepared["groups"]:
