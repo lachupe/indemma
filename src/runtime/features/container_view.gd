@@ -94,6 +94,8 @@ const RING_STRENGTH: float = 0.75
 const EMPTY_STRENGTH: float = 0.28
 const RING_WIDTH: float = 0.06
 const RING_MARGIN: float = 0.3
+const LABEL_HEIGHT: float = 0.85
+const LABEL_OVER: float = 0.35
 const RING_LIFT: float = 0.05
 const FADE_NEAR: float = Nameplate.FADE_NEAR
 const FADE_FAR: float = Nameplate.FADE_FAR
@@ -296,6 +298,7 @@ func refresh() -> void:
 				record["footing_extent"] = extent
 				if corpse != null and not corpse.title.is_empty():
 					record["label"] = RoomCorpses.words_over(node, corpse.title)
+					seat_words(record, 0.0)
 		shown.append(record)
 		show_state(record, view)
 	shown.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["index"]) < int(b["index"]))
@@ -404,8 +407,12 @@ func fit_figure(record: Dictionary) -> void:
 	record["footing_extent"] = box
 	record["held"] = figure.sizing.held
 	figure.set_meta("extent", AABB(box.position * figure.sizing.held, box.size * figure.sizing.held))
-	RoomCorpses.show_as_thing(figure, corpse.title, box.end.y)
+	RoomCorpses.show_as_thing(figure, corpse.title)
 	record["label"] = figure.plate
+	seat_words(record, box.end.y)
+
+static func seat_words(record: Dictionary, top: float) -> void:
+	(record["label"] as Nameplate).position.y = maxf(LABEL_HEIGHT, top + LABEL_OVER)
 
 func refit(corpse: RoomCorpses.Corpse) -> void:
 	for record: Dictionary in shown:

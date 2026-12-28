@@ -434,7 +434,7 @@ func fallen_checks() -> void:
 	check(drawn == fowl, "and is the rooster itself: nothing takes its place")
 	check(flat_away(drawn.global_position, where) < 0.05,
 		"and lies where the rooster fell, %.2f units away" % flat_away(drawn.global_position, where))
-	check(not fowl in app.occupants.views.values() and app.occupants.figure_at(aim(fowl)) < 0, "and is nobody to be targeted")
+	check(not fowl in app.occupants.views.values() and app.occupants.figure_at(aim(fowl), app.rig.camera) < 0, "and is nobody to be targeted")
 	var plate: Nameplate = view.shown[0].get("label")
 	check(plate != null and plate.title == "corpse of Rooster",
 		"and says whose it is: %s" % (plate.title if plate != null else "nothing"))

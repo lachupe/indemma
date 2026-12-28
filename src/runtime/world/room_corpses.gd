@@ -9,8 +9,6 @@ const OF: String = "corpse of "
 const AFTER_NAME: PackedStringArray = [" is ", " lies ", " lays ", " hangs ", " has been "]
 const GUESSED_WIDTH: float = 0.4
 const LABEL_COLOUR := Color(0.76, 0.73, 0.65)
-const LABEL_HEIGHT: float = 0.85
-const LABEL_OVER: float = 0.35
 const WORD_LETTERS: String = "abcdefghijklmnopqrstuvwxyz0123456789'"
 
 class Corpse extends RefCounted:
@@ -301,22 +299,21 @@ static func box_of(corpse: Corpse) -> AABB:
 	var tall: float = corpse.view.figure_height()
 	return AABB(Vector3(-tall * 0.5, 0.0, -tall * 0.5), Vector3(tall, corpse.view.body_width() * GUESSED_WIDTH, tall))
 
-static func name_plate(plate: Nameplate, title: String, top: float) -> void:
+static func name_plate(plate: Nameplate, title: String) -> void:
 	plate.wrap_names(LabelKinds.THINGS)
 	plate.set_colour(LABEL_COLOUR)
 	plate.set_title("corpse of %s" % title)
-	plate.position.y = maxf(LABEL_HEIGHT, top + LABEL_OVER)
 
 static func words_over(node: Node3D, title: String) -> Nameplate:
 	var plate := Nameplate.new()
 	node.add_child(plate)
-	name_plate(plate, title, 0.0)
+	name_plate(plate, title)
 	return plate
 
-static func show_as_thing(view: EntityView, title: String, top: float) -> void:
+static func show_as_thing(view: EntityView, title: String) -> void:
 	view.marks.set_ring_shown(false)
 	view.marks.set_selected(false)
-	name_plate(view.plate, title, top)
+	name_plate(view.plate, title)
 
 static func name_in(object: Dictionary) -> String:
 	for field: String in ["name", "line"]:

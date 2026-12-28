@@ -46,6 +46,7 @@ func run() -> void:
 	ctx.body.bind_ports(func() -> String: return room.id, func() -> Vector3: return Vector3.FORWARD)
 	var occupants := RoomOccupants.new()
 	occupants.ground = GroundField.new(null, null, window.views, Callable(), window.shaped)
+	root.add_child(occupants)
 	ctx.session.occupants = occupants
 	var items := GroundItems.new()
 	ctx.session.readers.room_objects = items
