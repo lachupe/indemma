@@ -10,12 +10,13 @@ verification: {"live": "The same text in another character set, with accents or 
 topic_plan: "self"
 fast_check: "a smoke with an equal, an accented, a rewrapped, a dark and a changed room"
 deep_check: "storage/topics/sharing-1228/roomdiff.py over the recorded play, then one live walk"
-stage: "in-progress"
+review: {"reviewer": "indemma-reviewer (sharing-1228)", "model": "opus", "day": "2026-12-28", "sha": "26eec82746e0", "verdict": "land", "check": ["changed_rooms_smoke"], "source": "<storage>/topics/sharing-1228/review-865-866-867.md", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e"}
+implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
+stage: "handed-over"
 branch: "feat/867-changed-rooms"
 worktree: "mume3d-changed-rooms"
+stage_note: "PLEASE LAND feat/867-changed-rooms @ 26eec82746: gate and review green, 2026-12-28."
 assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "machine": "archalpha", "worktree": "mume3d-changed-rooms", "branch": "feat/867-changed-rooms", "started": "2026-12-28T12:51:56Z"}
-implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
-review: {"reviewer": "indemma-reviewer (sharing-1228)", "model": "opus", "day": "2026-12-28", "sha": "26eec82746e0", "verdict": "land", "check": ["changed_rooms_smoke"], "source": "<storage>/topics/sharing-1228/review-865-866-867.md", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e"}
 ---
 
 # FEAT.867 — Rooms MUME describes differently from our map are recorded and sent for review, under consent
