@@ -311,6 +311,10 @@ func a_natural_leg_leaves_the_way_in_sight() -> void:
 	props.add_child(holder)
 	view.add_child(props)
 	root.add_child(view)
+	var lay: MapLayout = map.layout
+	print("PROBE river=", MapLayout.river_under(lay, "2"), " rect=", lay.rect_of("2"), " cell=", RectIndex.cell_rect(lay.cell_of("2")), " floors=", lay.ground.room_floor("2"), "/", lay.ground.room_floor("4"), " storeys=", lay.storey_of("2"), "/", lay.storey_of("4"), " frames=", lay.frame_of("2"), "/", lay.frame_of("4"))
+	for side: int in range(4):
+		print("PROBE side=", side, " beside=", lay.beside("2", side), " ab=", lay.ground.abutting("2", side), " bank=", BridgeAbutment.bank_across(map, "2", side))
 	BridgeAbutment.build(view, map)
 	var legs := view.find_child(BridgeAbutment.NODE_NAME, true, false) as MeshInstance3D
 	check(legs != null, "A natural bridge over a river has its rock legs")
