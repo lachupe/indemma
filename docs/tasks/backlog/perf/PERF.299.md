@@ -10,11 +10,12 @@ verification: {"measurement": "Offscreen replay update frames and requests with 
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_warmup_smoke"
 deep_check: "Compare real Mobile and Forward+ replays and a first-use challenge against the same catalogue."
-implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Shaders track"]
 stage: "in-progress"
 branch: "perf/replay-1228"
 worktree: "mume3d-replay-1228"
 assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-replay-1228", "branch": "perf/replay-1228", "started": "2026-12-28T08:29:54Z"}
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Shaders track"]
+review: {"reviewer": "Codex GPT-6 /root/review299", "model": "Codex GPT-6 high", "day": "2026-12-28", "sha": "f3fd6bb4b2fa", "verdict": "land", "check": ["shader_warmup_smoke"], "measured": "575-case challenge, exact 448 replay IDs. Mobile continuous 221/221 frames vs on demand 34/211. Forward+ 201/201 vs 52/202. Both matched per-arm first-use requests. Three edited held and 446 of 572 trusted update inputs selected. Gate 5/5 plus 12 Python modules.", "source": "storage/perf/replay-1228/review299.md, probe.log, probe-first.log, gate.log", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
 ---
 
 # PERF.299 — Stop idle background warm-up renders and share verified layouts on update replay
@@ -39,3 +40,15 @@ Fact and owner: start.batch_through, src/runtime/render/compile_wait.gd:through 
 ## Validation
 
 Godot draws with request counters, simulated update and warm startup.
+
+## Independent review 2026-12-28 · f3fd6bb4b2fa · Codex GPT-6 /root/review299
+
+- reviewer: Codex GPT-6 /root/review299
+- model: Codex GPT-6 high
+- day: 2026-12-28
+- sha: f3fd6bb4b2fa
+- verdict: land
+- check: shader_warmup_smoke
+- measured: 575-case challenge, exact 448 replay IDs. Mobile continuous 221/221 frames vs on demand 34/211. Forward+ 201/201 vs 52/202. Both matched per-arm first-use requests. Three edited held and 446 of 572 trusted update inputs selected. Gate 5/5 plus 12 Python modules.
+- source: storage/perf/replay-1228/review299.md, probe.log, probe-first.log, gate.log
+- recorded_by: 01a2b4c5-aa10-7630-bc22-aa529cc8c9ac
