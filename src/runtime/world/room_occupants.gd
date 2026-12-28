@@ -387,9 +387,9 @@ func bind(source: RoomChars) -> void:
 		RoomOccupantsDeparture.remove_occupant(self, id, mob)
 		RoomOccupantsDrawn.settle(self)
 		FrameBudget.end(&"crowd"))
-	chars.occupants_restated.connect(func(looked: bool) -> void:
+	chars.occupants_restated.connect(func() -> void:
 		FrameBudget.begin(&"crowd")
-		RoomOccupantsDrawn.restated(self, looked)
+		RoomOccupantsDrawn.restated(self)
 		FrameBudget.end(&"crowd"))
 	chars.occupants_reset.connect(func() -> void:
 		FrameBudget.begin(&"crowd")

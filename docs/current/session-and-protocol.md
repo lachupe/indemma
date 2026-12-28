@@ -668,7 +668,7 @@ sender: a control asks `ActionModel.press(action, target)`, then sends its own c
 restated (`apply_restated()`). It is another room's when a `Room.Info` since the last Set had another `id`, or none,
 when that id is 0, when it is the first Set, or after the link was lost; names and people do not count, so a like room is still another. In every
 other case, a `look` included, whoever is no longer listed leaves, whoever is new arrives, whoever changed is updated,
-and nobody else moves or is rebuilt; `order` becomes the Set's and `occupants_restated(looked)` closes it, `looked` where a `Room.Info` came with it.
+and nobody else moves or is rebuilt; `order` becomes the Set's and `occupants_restated` closes it.
 The dead stay: `RoomCorpses` keeps each fallen figure as its own corpse until MUME's list of the room leaves it out, and lays the
 same body again on a return; a corpse nobody saw die gets the body of the living one its line names. `people_changed` is said once after each Set, arrival, change or
 departure, when all of it is known, and also where only the order changed: a reader that shows or counts the whole room

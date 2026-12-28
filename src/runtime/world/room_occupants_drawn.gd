@@ -134,7 +134,7 @@ static func take_off(occ: RoomOccupants, id: int, wanted: Dictionary[int, bool])
 		occ.views[partner].saddle.set_mounted(null)
 	RoomOccupantsDeparture.fade_away(view, RoomOccupants.UNSEEN_FADE_SECONDS)
 
-static func restated(occ: RoomOccupants, looked: bool) -> void:
+static func restated(occ: RoomOccupants) -> void:
 	for id: int in occ.views.keys():
 		if not occ.chars.occupants.has(id):
 			continue
