@@ -207,3 +207,7 @@ Left: the water falling from the west opening to 104381 is not built, and there 
 - recorded_by: 7c9c9544-631c-59f0-8b4a-404938212f80
 
 The fall to 104381 is its own ticket now, MAPEDIT.1580. Tip 9fccad7c4f: gate passed, second review LAND.
+
+## Note 2026-12-29
+
+Missed the night bake nb10 (2026-12-28): the hand-over went to the session Bake instead of the coordinator. Goes in the 13:00 bake of 2026-12-29: after nb10 lands, merge main and send PLEASE LAND to the coordinator. Not baked or pictured yet.
