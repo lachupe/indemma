@@ -1395,9 +1395,13 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 		var of_walls: bool = bool(piece.get("of_walls", false)) and room.in_rock() and WallKits.packs().has(room.masonry) \
 			and CaveKit.mesh("wall", room.masonry, room.wall_kit) != null
 		var keep_emission: bool = TypedRead.flag(NatureKit.entry_of(name), "keep_emission")
+		var land_skin: ShaderMaterial = LandRock.skin_of(LandRock.under(room)) if TypedRead.flag(NatureKit.entry_of(name), "land_rock") else null
 		for surface: int in range(mesh.get_surface_count()):
 			var source := mesh.surface_get_material(surface) as StandardMaterial3D
 			if keep_emission and source != null and source.emission_enabled:
+				continue
+			if land_skin != null:
+				node.set_surface_override_material(surface, land_skin)
 				continue
 			if of_walls:
 				node.set_surface_override_material(surface, room.wall_rock_material(mesh, surface, room.masonry))

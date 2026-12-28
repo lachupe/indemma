@@ -21032,6 +21032,24 @@
    "state": "settled"
   },
   {
+   "id": "prop.land_rock",
+   "sees": "which prop models stand in the land's own rock (its colour at the room, with the mountain's grain and relief) instead of their pack's flat colours: declared on the model's record (land_rock)",
+   "stage": "game runtime",
+   "owner": "data/props/imported_pieces.json",
+   "record": "data/props/imported_pieces.json pieces.land_rock",
+   "readers": [
+    "src/runtime/rooms/map_props.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/exact_hand_smoke.gd"
+   ],
+   "drawn_check": "tests/exact_hand_smoke.gd check_overhang() (the surface of the drawn ledge is the land's rock skin)",
+   "ticket": "MAPEDIT.1342",
+   "state": "settled"
+  },
+  {
    "id": "prop.painted_light",
    "sees": "whether a model carries a flame or glow painted into it, so that it never stands for an unlit thing: declared on the model's record (painted_light), asked of every model of a lit kind",
    "stage": "game runtime",

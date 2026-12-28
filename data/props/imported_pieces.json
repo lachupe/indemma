@@ -6660,6 +6660,7 @@
 			"height": 6.31,
 			"centre": true,
 			"rock": true,
+			"land_rock": true,
 			"kit": "emaceart",
 			"what": "a rugged layered rock ledge (the town pack's flat rock, NatureKit rock_ledge): its long thin lip juts at the back over an undercut belly, for a slab that overhangs a drop"
 		},
