@@ -11,6 +11,8 @@ How do you eliminate hidden viewport renders?
 
 This sounds like very important improvement.”
 
+Verified on main 1b3a1ecfb6. PERF.299 on-demand viewport and shared update replay merged at 3f8e16f234. PERF.230 recovery grouping, timing and tour save merged at 19d2aa875a. Both tickets done. Neither rejected experiment merged. Mobile report requested again via b77988486db0.
+
 PERF.301 Mobile attribution handed over as docs/mobile-specializations-1228 b9af4e796c (a0f325bcf475). Keep 448. The extra 14 were neighbours of the plain river. Isolating it eliminates the dry residual but raises wet first use from 412 to 442 and combined specializations from 871 to 885. Do not land perf/replay-depth-1228. Prior PERF.299 queued after Bake.
 
 PERF.230 rejected overlap 6cd430b908. Laptop ABBA mean 140.700 to 152.954 s and later tiles, with competing GPU work in both B runs. Do not land perf/replay-pace-1228.
