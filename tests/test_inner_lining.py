@@ -3,7 +3,9 @@ rules any correct map satisfies.
 
     python3 -m unittest tests.test_inner_lining
 """
+import json
 import math
+import os
 import unittest
 
 from bake.coarse_plan import plan_world as pw
@@ -93,11 +95,11 @@ class InnerLining(unittest.TestCase):
         self.assertEqual({p.role for p in result["pieces"].get("h:west|") or []}, {sk.LINING})
 
     def test_a_wall_laid_as_an_inward_lining_is_shown_over_the_other_rooms_door(self):
-        table = dict(tk.KIT_TABLE)
-        for kit, installed in tk.installed_kits():
-            if kit in ("finish_mahogany", "finish_mahogany_inside"):
-                table.update(installed["kit_table"])
-        sk.use({"edges": [], "kit_table": table})
+        with open(os.path.join(tk.HERE, "data", "props", "wall_kits.json"), encoding="utf-8") as handle:
+            kits = json.load(handle)["kits"]
+        rows = {kit: {"base": "worked", "files": kits[kit]["files"], "variants": {}, "share": 1.0, "own": [1.0, 1.0, 1.0]}
+                for kit in ("finish_mahogany", "finish_mahogany_inside")}
+        sk.use({"edges": [], "kit_table": dict(tk.KIT_TABLE, **rows)})
         self.addCleanup(sk.use, {"edges": []})
         ps = laid(*housed_map())["pieces"].get("h:west|") or []
         self.assertTrue(ps)
