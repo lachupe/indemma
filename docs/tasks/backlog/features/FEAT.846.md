@@ -15,7 +15,7 @@ branch: "feat/room-steps-1228"
 worktree: "mume3d-room-steps"
 assignment: {"session": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a", "name": "Caves check", "machine": "archalpha", "worktree": "mume3d-room-steps", "branch": "feat/room-steps-1228", "started": "2026-12-28T02:01:58Z"}
 implementers: ["Caves check", "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"]
-review: {"reviewer": "indemma-reviewer (fresh, Opus)", "day": "2026-12-28", "sha": "bc74bca87012", "verdict": "land", "check": ["room_steps_smoke"], "source": "storage/topics/chasm-light/walk-review.md", "topic": {}, "recorded_by": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"}
+review: {"reviewer": "indemma-reviewer (fresh, Opus)", "day": "2026-12-28", "sha": "a58d5336c3cc", "verdict": "land", "check": ["room_steps_smoke"], "source": "storage/topics/chasm-light/walk-review.md", "topic": {}, "recorded_by": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"}
 ---
 
 # FEAT.846 — Step about inside the room (experiment, off by default)
@@ -56,6 +56,16 @@ The user, 2026-12-27: "Check one totally crazy idea - free walking in the room. 
 - reviewer: indemma-reviewer (fresh, Opus)
 - day: 2026-12-28
 - sha: bc74bca87012
+- verdict: land
+- check: room_steps_smoke
+- source: storage/topics/chasm-light/walk-review.md
+- recorded_by: ecfab2e5-2453-5c19-84f4-d6d3b7ae532a
+
+## Independent review 2026-12-28 · a58d5336c3cc · indemma-reviewer (fresh, Opus)
+
+- reviewer: indemma-reviewer (fresh, Opus)
+- day: 2026-12-28
+- sha: a58d5336c3cc
 - verdict: land
 - check: room_steps_smoke
 - source: storage/topics/chasm-light/walk-review.md
