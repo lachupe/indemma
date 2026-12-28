@@ -38,6 +38,11 @@ class Doorway(unittest.TestCase):
         arch = house(lambda y: 0.6 if y < 1.4 else 0.6 * max(0.0, 1.0 - ((y - 1.4) / 0.6) ** 2) ** 0.5)
         self.assertEqual([model_doors.hollow(tris)[0]["shape"] for tris in (square, arch)], ["square", "arch"])
 
+    def test_the_doorway_stands_where_the_edge_of_its_mouth_stands_and_not_out_at_what_flares_before_it(self):
+        jambs = quad(-1.0, -0.6, 0.0, 1.5, 1.8) + quad(0.6, 1.0, 0.0, 1.5, 1.8)
+        found = model_doors.hollow(np.concatenate([house(lambda y: 0.6), np.array(jambs, dtype=float)]))[0]
+        self.assertEqual((found["width"], found["z"]), (1.2, 1.0))
+
     def test_every_doorway_of_the_table_has_its_shape(self):
         openings = {key: entry.get("doorway") or entry.get("bare", {}).get("opening") for key, entry in table().items()}
         shapes = {key: opening.get("shape") for key, opening in openings.items() if opening}
