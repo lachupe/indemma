@@ -1,5 +1,5 @@
-from types import SimpleNamespace
 import unittest
+from types import SimpleNamespace
 
 from tools.house_lab import block_roof, elven_dress, elven_roofs
 
@@ -72,8 +72,8 @@ class OutlyingElven(unittest.TestCase):
 
 class FittedElven(unittest.TestCase):
     def test_curved_gables_seat_on_the_walls_and_use_one_covering(self):
-        from tools.house_lab import plain_houses
         from bake.room_rules.side_records import kit_house
+        from tools.house_lab import plain_houses
 
         for path in plain_houses.OUT.glob("*.json"):
             design = kit_house.Design.read(path.stem)
