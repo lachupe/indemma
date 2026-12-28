@@ -23,13 +23,14 @@ assignment: {"session": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "name": "Standal
 
 User on 2026-12-28 — “Write this down as track and tickets, this is not our main profile at the moment.”
 
-Independent HUD proposal. Read CharVitals through the existing session path. Combine positive deltas within 500 ms, then replace the last label for a new burst. Hold two seconds and fade over three. Use the actual XP delta without inferring a kill. No new commands, storage or protocol layer. Check narrow layouts, open stat peek and held inputs. Deferred under FEAT.852. User proposal “Shall we may be add showing latest xp gain in the stat panel right below xp and tp panel? Small number +X xp and slowly fading away? Using their trick”
+Standalone HUD improvement. Read CharVitals through the existing session path. Combine positive deltas within 500 ms, then replace the last label for a new burst. Hold two seconds and fade over three. Use the actual XP delta without inferring a kill. No new commands, storage or protocol layer. Check narrow layouts, open stat peek and held inputs. Approved separately from FEAT.852. User proposal “Shall we may be add showing latest xp gain in the stat panel right below xp and tp panel? Small number +X xp and slowly fading away? Using their trick”
 
-Depends on Independent.
+Uses the existing session readers. No dependency on session recording.
 
 ## Acceptance
 
 - A confirmed increase shows +X xp once and fades without shifting or covering controls. Login, reconnect, character changes, repeated snapshots, TP alone and losses produce no gain.
+- Place the settings directly under variables and above the combat figures. Hide normal or unknown alertness. Separate the visible settings and keep the purse clear of the gain at narrow widths.
 
 ## Validation
 
@@ -41,7 +42,7 @@ Replay the scenario above with captured or synthetic events. Verify repeated upd
 
 ## Handoff / resume
 
-Deferred 2026-12-28. No implementation or live verification yet.
+Approved separately on 2026-12-28. See stage and review records for the current build.
 
 ## Approved standalone HUD change
 

@@ -1,6 +1,6 @@
 # Player statistics
 
-Deferred on 2026-12-28. The user wrote “Write this down as track and tickets, this is not our main profile at the moment.” Existing goals retain their order. No implementation is active.
+Deferred on 2026-12-28. The user wrote “Write this down as track and tickets, this is not our main profile at the moment.” Existing goals retain their order. The user subsequently approved only FEAT.853 as a standalone HUD improvement.
 
 ## Topic acceptance
 
@@ -10,7 +10,7 @@ Deferred on 2026-12-28. The user wrote “Write this down as track and tickets, 
 
 ## Sequence
 
-FEAT.852 tracks the outcome. FEAT.853 can ship independently if prioritised. For the larger project start with FEAT.854, then FEAT.855. Build the views and history from the same events. Defer ratings and exploration until attribution is reliable.
+FEAT.852 tracks the outcome. FEAT.853 ships independently. Mood, non-normal alertness and spellcasting belong directly below variables (ADR 0577). For the larger project start with FEAT.854, then FEAT.855. Build the views and history from the same events. Defer ratings and exploration until attribution is reliable.
 
 - [FEAT.853](../tasks/backlog/features/FEAT.853.md) — Show the latest XP gain below the XP and TP bars
 - [FEAT.854](../tasks/backlog/features/FEAT.854.md) — Record per-character sessions and XP and TP rates
