@@ -72,3 +72,7 @@ User review: “First is ok, second looks twisted and smeared.” Fish counter a
 ## Note 2026-12-28
 
 User: ‘Lets add props as next step. Land what you have sofar. Just check for consistency and stylistic fit’. Props deferred. Reviewed pilot records at 40239b5e10 passed gate in 50s, sent for non-bake package. Do not reinstate the old furnishings branch. Reviewed Harlond and Forlond architecture views and 44 roof records, 26 rooms and shop space matched in nb5.
+
+## Note 2026-12-28
+
+User: Approve up to 180 Meshy credits, zero paid Tripo credits. 12 props, reuse approved fish counter. Show models before placement.
