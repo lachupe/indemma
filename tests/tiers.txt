@@ -958,6 +958,7 @@ first_view_trace_smoke fast
 outdoor_ways_rule_smoke fast
 outdoor_ways_smoke fast
 cave_floor_holes_smoke fast
+texture_stream_smoke fast
 log_blank_lines_smoke fast own
 tell_echo_smoke fast
 posture_controls_smoke fast

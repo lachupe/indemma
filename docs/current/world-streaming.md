@@ -194,22 +194,20 @@ holds none, so what stays does not depend on whether the reach fills the place a
 
 ## The memory budget
 
-`MemoryBudget.read()` sets the room budget at `configure()`, and `follow_budget()` reads it again every
-`REFRESH_SECONDS` = 5 s. `MemoryBudget.caches()` sizes the constructed-rooms cache from the memory free at start
-(MemAvailable plus what the game itself holds, so the size stays put as the game grows): a quarter of it, clamped to
-4-8 GB (ADR 0404; the models cache, below, has no size). A machine with less than 14 GB of RAM is under the requirement
-and says so on the start line; it runs with the floor. The room budget is the
-least of three amounts:
+Every five seconds `MemoryBudget.read()` budgets half of available RAM plus the estimated memory
+of retained rooms after reserving the larger of 1.5 GiB and 5% of physical RAM. It adds back only
+retained rooms. Other allocations, including shared GPU memory, already affect available RAM.
+At or below that reserve the cache releases unpinned entries. Heavy swap near the reserve also triggers release.
+As rooms fill, they can borrow up to a further quarter of the smaller surplus seen over two
+samples. The loan is bounded by half the existing room estimate and leaves another reserve
+above low water. A large swap footprint suspends borrowing. Swap never adds to capacity.
 
-- **the rooms cache**, as above. `INDEMMA_ROOM_BUDGET_GB` (`run.sh --room-budget-gb=N`) replaces it by hand. The Graphics
-  presets' `cache_max` row (`indemma/memory/cache_max_mb`, `--cache-max=MB`) may lower it, never under 4 GB (ADR 0404
-  revises ADR 0316: Minimum and Laptop carry 4096 MB); a value set lower is raised and the start line says so;
-- **the share**, half the physical RAM: `indemma/memory/cache_ram_mb` (megabytes or `"50%"`, also in
-  `user://renderer.cfg`) or `--cache-ram=`. What the game holds beside its rooms no longer comes off it (ADR 0404 revises
-  ADR 0244 item 1);
-- **half of what is available**, read from `/proc/meminfo` MemAvailable on Linux, counting what the kept rooms hold.
-
-The start line names the rooms cache the plan applies; where a limit below lowers it, it adds the size and the limit.
+The RAM share defaults to half of physical RAM. Set it in `indemma/memory/cache_ram_mb` or with
+`--cache-ram=` in MiB or as a percentage. The smallest applicable limit wins, including
+`INDEMMA_ROOM_BUDGET_GB`, `indemma/memory/cache_max_mb` and the command-line overrides.
+Graphics presets leave cache limits alone. Existing saved limits, including older preset values,
+continue to apply until cleared. Without an availability reading the fallback ceiling is 4 GiB.
+A machine below the 14 GiB RAM recommendation still starts.
 
 The models cache holds every model the world can use, with no size limit (ADR 0404 as amended): `ModelPreload.listed()`
 takes the placed models of the release first (`data/render/placed_models.json`, the read order only, refreshed by hand
@@ -235,14 +233,8 @@ rings); `close()` stops the reader and joins it only once it is idle, and the qu
 one frame late. The game's own pool work (JobQueue, the tile rings) runs at high priority, at most `Workers.queued_most()` jobs at
 once (half the pool, at least two threads left to the engine); a job over the bound waits for the next `poll()`.
 
-One more bound keeps the plan above the mark it reacts to: the bytes planned never exceed what the kept rooms hold plus
-what is available above the low-water mark (`BY_LOW_WATER`, "low water"), so a full cache does not push the machine
-under the mark and get evicted whole. It does not apply where available RAM is unknown. The game's own pages in swap over
-the low-water mark count as low water too (MemAvailable does not see them; ADR 0244).
-
-Rooms follow at `ROOM_BYTES` (1.1 MiB a room, static and video memory together). Entries follow at one per 58 rooms,
-between 12 and 48. With no RAM figure (the web) the budget is `ROOMS_UNKNOWN` = 450 rooms. Under the low-water mark
-(1.5 GB, or 5 % of RAM if more) everything not pinned is dropped and nothing is built ahead. No OS limit is used.
+Rooms use an estimate of 1.1 MiB each. The entry budget grows by one per 58 rooms with a minimum
+of 12 entries. The room count still applies. Without RAM figures the default is 450 rooms.
 
 ## The reach preload
 

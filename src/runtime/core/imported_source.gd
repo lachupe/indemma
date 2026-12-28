@@ -301,7 +301,9 @@ static func _offsets(format: int, count: int, index_count: int) -> Dictionary:
 static func image(texture: Texture2D) -> Image:
 	if not texture is CompressedTexture2D:
 		return null
-	var path: String = (texture as CompressedTexture2D).load_path
+	return image_file((texture as CompressedTexture2D).load_path)
+
+static func image_file(path: String) -> Image:
 	if path.is_empty() or not FileAccess.file_exists(path):
 		return null
 	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(path)

@@ -187,24 +187,21 @@ func trim() -> void:
 		return
 	var held_fast: int = reserved_rooms
 	var newest: Entry = null
+	var candidates: Array[Entry] = []
 	for entry: Entry in entries.values():
 		if is_pinned(entry):
 			held_fast += entry.rooms
-		elif newest == null or entry.used > newest.used:
+			continue
+		candidates.append(entry)
+		if newest == null or entry.used > newest.used:
 			newest = entry
 	var low: int = low_rooms()
 	if newest != null and held_fast + newest.rooms > low:
 		low = mini(rooms_most, held_fast + newest.rooms)
 	var wave: int = 0
-	while entries.size() > entries_most or (rooms_held + reserved_rooms > low and not entries.is_empty()):
-		var victim: Entry = null
-		for entry: Entry in entries.values():
-			if is_pinned(entry):
-				continue
-			if victim == null or (entry.speculative and not victim.speculative) \
-					or (entry.speculative == victim.speculative and entry.used < victim.used):
-				victim = entry
-		if victim == null:
+	candidates.sort_custom(func(a: Entry, b: Entry) -> bool: return a.speculative if a.speculative != b.speculative else a.used < b.used)
+	for victim: Entry in candidates:
+		if entries.size() <= entries_most and rooms_held + reserved_rooms <= low:
 			break
 		wave += victim.rooms
 		_release(victim)

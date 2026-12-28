@@ -1195,7 +1195,7 @@
   },
   {
    "id": "performance.switches",
-   "sees": "which parts of the world are prepared at start rather than when a room is built: one [performance] section of the renderer file, one key per switch (prepare_world: every room's floors, dressing and cave shells; prepare_wall_facts: every drawn room's walls' facts), each with its name, words and default in one table so a settings tab can list them; an environment word or a user argument (--prepare-world=on) overrides the file for one run",
+   "sees": "which parts of the world are prepared at start rather than when a room is built: one [performance] section of the renderer file, one key per switch (prepare_world: every room's floors, dressing and cave shells; prepare_wall_facts: every drawn room's walls' facts), each with its name, estimated cost or unknown marker, dependency and default in one table so a settings tab can list them; an environment word or a user argument (--prepare-world=on) overrides the file for one run",
    "stage": "game runtime",
    "owner": "src/runtime/render/performance_switches.gd:PerformanceSwitches",
    "record": "",
@@ -10200,7 +10200,7 @@
   },
   {
    "id": "memory.room_budget",
-   "sees": "how many rooms the game keeps built: the constructed-rooms cache, 4-8 GB sized from the memory free at start (MemoryBudget.caches(), ADR 0404), lowered by a by-hand INDEMMA_ROOM_BUDGET_GB or a preset's cache_max_mb but never under 4 GB by a preset (a lower value is raised and the start line says so), under the available-memory rules; the game's own swap counts as low water (ADR 0244 item 2); the models cache has no size: every model is kept (ADR 0404 as amended)",
+   "sees": "The room cache follows available RAM above low water and explicit limits. Room capacity grows with free RAM. Model sources stay preloaded.",
    "stage": "game runtime",
    "owner": "src/runtime/world/memory_budget.gd:plan",
    "record": "",
@@ -10215,7 +10215,7 @@
     "tests/frame_cache_smoke.gd",
     "tests/launcher_graphics_smoke.gd"
    ],
-   "drawn_check": "tests/frame_cache_smoke.gd (the rooms cache between 4 and 8 GB and at most a quarter of what is free; under 14 GB of RAM is under the requirement; the start line names the rooms cache and that every model is kept; own swap over the mark gives low)",
+   "drawn_check": "tests/frame_cache_smoke.gd covers host pressure, growth above 8 GiB, explicit limits and unpinned eviction.",
    "ticket": "PERF.127",
    "state": "settled"
   },
@@ -10258,6 +10258,56 @@
    ],
    "drawn_check": "tests/kit_load_smoke.gd models_listed_and_loaded() (the list holds the placed models first, every stand-in row's model, every shipped model file but a texture variant, and every body made_for, notables, mobs, zone_models and races name; an animated model loads through the Loading step without a hang) and tests/test_asset_list.py Placed (kits first then pieces by rooms)",
    "ticket": "PERF.127",
+   "state": "settled"
+  },
+  {
+   "id": "model.texture_stream",
+   "sees": "Which mip levels stay on the GPU, how the device and host budgets govern admission, and when visible characters can reclaim scenery memory.",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/texture_stream.gd:advance",
+   "record": "",
+   "readers": [
+    "src/runtime/app/map_explorer.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/texture_stream_smoke.gd",
+    "tests/graphics_settings_smoke.gd"
+   ],
+   "drawn_check": "tests/texture_stream_smoke.gd Check preset tier, first frame and movement counters, character promotion and no file reads after Play.",
+   "ticket": "PERF.278",
+   "state": "settled"
+  },
+  {
+   "id": "model.shadow_mesh",
+   "sees": "Mobile drops dedicated shadow geometry when sun shadows are off. Re-enabling shadows uses the ordinary model without another read. Other renderers keep their imported depth geometry.",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/shadow_meshes.gd:configure",
+   "record": "",
+   "readers": [
+    "src/runtime/render/kit_load.gd",
+    "src/runtime/render/map_lighting.gd",
+    "src/runtime/core/gpu_readback.gd",
+    "src/runtime/render/far_levels.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\.shadow_mesh\\s*=(?!=)",
+     "paths": [
+      "src/runtime/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/core/shadow_meshes.gd"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/kit_load_smoke.gd"
+   ],
+   "drawn_check": "tests/kit_load_smoke.gd mobile_shadow_meshes() checks cached scenes by renderer, live release including copies and re-enabling with the original surface and no model read",
+   "ticket": "PERF.277",
    "state": "settled"
   },
   {
@@ -15007,7 +15057,7 @@
   },
   {
    "id": "start.pick",
-   "sees": "the renderer and the graphics preset a machine's first start comes up on, and the renderer Auto means afterwards: one rough table (data/render/adapter_rules.json) over what can be asked of the machine (the adapter's name and kind, the memory, the OS), fragile rows first, then careful ones, then strong ones (the top preset), Forward+ with the middle preset where no row matches; picked by the launcher before the first start, or by the game where it starts without the launcher, written once and marked with the row, never over a player's choice; the launcher's Graphics panel names the pick and its row in one line; [indemma] adapter_rule = \"off\" in the renderer file turns it off",
+   "sees": "the renderer and the graphics preset a machine's first start comes up on, and the renderer Auto means afterwards: one rough table (data/render/adapter_rules.json) over what can be asked of the machine (the adapter family, type and dedicated capacity, CPU threads, host RAM and OS), fragile rows first, then careful ones, then strong ones (the top preset), Forward+ with the middle preset where no row matches; picked by the launcher before the first start, with one hardware check for an untouched Auto preview in the game and a mark for later starts, never over a player's choice; the launcher's Graphics panel names the pick and its row in one line; [indemma] adapter_rule = \"off\" in the renderer file turns it off",
    "stage": "game runtime",
    "owner": "src/runtime/render/start_pick.gd:pick",
    "record": "data/render/adapter_rules.json",

@@ -1,6 +1,9 @@
 class_name MapExplorer
 extends Node3D
 
+const TextureStream = preload("res://src/runtime/render/texture_stream.gd")
+var texture_stream := TextureStream.new()
+
 var catalogue: MapCatalogue
 var layout: MapLayout:
 	get:
@@ -186,6 +189,8 @@ func prioritize_play(budget: FrameBudget) -> void:
 
 func render_snapshot() -> Dictionary:
 	var context: Dictionary = startup.memory_now()
+	if texture_stream.attached:
+		context["graphics_memory_bytes"] = texture_stream.memory.snapshot()
 	if world_terrain != null and world_terrain.place != null:
 		var land := world_terrain.place as LandPlace
 		context["terrain"] = {"idle": land.settled(), "layers": land.tiles.pushed_total, "detail": GraphicsSettings.live_land_detail()}
@@ -233,6 +238,11 @@ func _ready() -> void:
 			KitLoad.history().open(FindsShare.world_key)
 		io.quiet_source = func() -> bool:
 			return not link.is_open() or vitals.position() in ["resting", "sleeping"]
+	texture_stream.memory.shared = MemoryBudget.shares_memory(RenderingServer.get_video_adapter_type())
+	texture_stream.memory.physical = TypedRead.int_of(OS.get_memory_info(), "physical", -1)
+	texture_stream.memory.low_water = MemoryBudget.low_water(texture_stream.memory.physical)
+	texture_stream.memory.host_available = MemoryBudget.available_bytes
+	texture_stream.start(get_tree())
 	AntiAliasing.lay(get_viewport(), AntiAliasing.for_run(OS.get_cmdline_user_args()))
 	render_scale.gpu_source = _gpu_usec
 	render_scale.watch(get_tree(), func() -> bool: return not contexts.map.starting())
@@ -430,7 +440,9 @@ func _ready() -> void:
 			elif argument.begins_with("--overlay="): overlay_path = argument.trim_prefix("--overlay=")
 			elif argument.begins_with("--room="): initial_reference = argument.trim_prefix("--room=")
 		print(MemoryBudget.words(MemoryBudget.read()))
-		restarting = RendererChoice.check_at_start(self, kept)
+		restarting = RendererChoice.check_at_start(self, kept, texture_stream.memory.heap)
+		if texture_stream.attached:
+			texture_stream.quality = GraphicsSettings.live_model_textures()
 		if restarting:
 			pass
 		elif MapSeed.is_seed(map_path):
@@ -860,6 +872,7 @@ func process_frame_work(delta: float) -> void:
 		input_controller._context_button = MOUSE_BUTTON_NONE
 	hud.minimap.look_towards(fps.bearing() if first_person else NAN)
 	var eye: Camera3D = get_viewport().get_camera_3d()
+	texture_stream.tick(eye)
 	if eye != null:
 		var ahead: Vector3 = -eye.global_transform.basis.z
 		if Vector2(ahead.x, ahead.z).length_squared() > 0.0001:
@@ -920,6 +933,7 @@ func _exit_tree() -> void:
 	if worker != null: worker.wait_to_finish()
 	if not KitLoad.close():
 		push_warning("KitLoad: the model reader was still in a read at exit; it is left to end with the process")
+	texture_stream.stop(get_tree())
 	zones.finish()
 	if not QuitExit.planned():
 		Workers.end_all()
