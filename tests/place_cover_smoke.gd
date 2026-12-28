@@ -80,8 +80,18 @@ func frost_lies_in_flecks() -> void:
 		for side: int in range(3):
 			widest = maxf(widest, points[indices[k + side]].distance_to(points[indices[k + (side + 1) % 3]]))
 	widest *= float(PlaceCover.FAMILIES["frost"]["size"][1])
+	var leaf: Array = PlaceCover.bit_mesh("leaf").surface_get_arrays(0)
+	var front: float = signf(turning(leaf[Mesh.ARRAY_VERTEX], leaf[Mesh.ARRAY_INDEX], 0))
+	var away: int = 0
+	for k: int in range(0, indices.size(), 3):
+		if signf(turning(points, indices, k)) != front:
+			away += 1
+	check(away == 0, "A fleck faces the sky as a leaf does, or it is lit from under and drawn black: %d face down" % away)
 	check(widest <= 0.3, "Frost is small flecks, never a disc the ground's facets cut: a piece %.2f units across" % widest)
 	layer.free()
+
+func turning(points: PackedVector3Array, indices: PackedInt32Array, k: int) -> float:
+	return (points[indices[k + 1]] - points[indices[k]]).cross(points[indices[k + 2]] - points[indices[k]]).y
 
 ## Whether a kind's words name a family of the vocabulary (tools/readings_ground.py family_in(), the one sorting): a kind that
 ## does and has no family in its entry was withheld, one that names none is a word the vocabulary does not know.
