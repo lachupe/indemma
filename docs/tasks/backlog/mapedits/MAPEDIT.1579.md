@@ -10,12 +10,13 @@ verification: {"visual": "The street narrows while doors and paths remain clear"
 topic_plan: "self"
 fast_check: "Compare room rectangles and connected exits, check profiles"
 deep_check: "Inspect streets and harbour models on the shared bake"
-stage: "in-progress"
+review: {"reviewer": "Codex streetreview", "model": "Codex", "day": "2026-12-28", "sha": "94aa2675deed", "verdict": "land", "check": ["test_hand_exits_meet.py", "test_havens_open_walls.py", "test_havens_quays.py"], "remaining": "Check applied child shop placement against reviewed geometry. Confirm views after shared bake.", "source": "Two static layout reviews in storage/readings/havens1579/review.md and second.md", "topic": {}, "recorded_by": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f"}
+implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "House Kit Grey Havens"]
+stage: "handed-over"
 branch: "feat/havens-streets-1228"
 worktree: "mume3d-havens-streets-1228"
+stage_note: "feat/havens-streets-1228 @ a692b7dac8 passed landing gate in 954s, 3 Godot and 26 Python modules. Sent to Bake 8c163f6c2321. Verify regenerated roofs and views after shared bake."
 assignment: {"session": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "name": "House Kit Grey Havens", "machine": "archalpha", "worktree": "mume3d-havens-streets-1228", "branch": "feat/havens-streets-1228", "started": "2026-12-28T08:24:50Z"}
-implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "House Kit Grey Havens"]
-review: {"reviewer": "Codex streetreview", "model": "Codex", "day": "2026-12-28", "sha": "94aa2675deed", "verdict": "land", "check": ["test_hand_exits_meet.py", "test_havens_open_walls.py", "test_havens_quays.py"], "remaining": "Check applied child shop placement against reviewed geometry. Confirm views after shared bake.", "source": "Two static layout reviews in storage/readings/havens1579/review.md and second.md", "topic": {}, "recorded_by": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f"}
 ---
 
 # MAPEDIT.1579 — Grey Havens street widths, building layout and special place study
