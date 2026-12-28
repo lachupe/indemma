@@ -13,7 +13,6 @@ static func of(record: Dictionary, groups: Array, kinds: Array, kit: String, dia
 	if record.is_empty():
 		return null
 	if not features_on:
-		# Do not unpack, lay out or prepare the optional plan. The original record stays intact for live changes.
 		var models: Dictionary = record.get("models", {})
 		record = {"models": {DressingStore.OWN: models[DressingStore.OWN]} if models.has(DressingStore.OWN) else {}, "marks": record.get("marks", {})}
 	var made: Dictionary = DressingStore.read(record, groups, kinds, kit)

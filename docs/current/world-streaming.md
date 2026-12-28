@@ -166,6 +166,19 @@ over `LONG_FRAME_USEC` = 25 ms, or the whole frame is over that (or the paced fr
 (`open()`/`close()`, static `begin()`/`end()`) name main-thread work outside the budget, so a long frame names its
 owner.
 
+## Preparing nearby rooms
+
+At startup Auto checks available memory again on the active adapter. When the estimated whole-world
+preparation exceeds the allowance, it prepares floors and dressing in distance order from the starting
+room. The fraction uses row counts as a cost estimate. Distant tiles keep their source bytes in RAM so
+travel can build them without reading the file again. A manual whole-world setting takes precedence.
+Optional landscape features join the dressing cache key so switching them on can rebuild the plan from
+its retained record. The selected character models stay ready before Play.
+
+When swap or low available RAM suggests a texture may have been paged out, the game first reads
+its pages on a worker. The render loop can continue showing the current texture until the worker
+finishes and the requested detail still fits.
+
 ## The frame cache
 
 Nothing is freed when the window switches frame or storey. `switch_frame()` calls `put_away()`: `hide_frame()` hides

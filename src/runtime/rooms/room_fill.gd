@@ -12,6 +12,7 @@ const START_USEC: int = 90000
 const CLOSE_LEAST: int = 8
 const CLOSE_MOST: int = 512
 const CLOSE_FRAMED: int = 128
+const RECORD_TAGS: Array[int] = [TileStore.RECORDS_ONLY]
 const TAGS: Array[int] = [TileStore.GEOMETRY]
 const PLACED: StringName = &"placed"
 
@@ -67,7 +68,7 @@ var _grouped := PackedInt32Array()
 var _next_row: int = 0
 var _ground_end: int = 0
 var prepared_tiles: int = 0
-var _packed: Array[PackedByteArray] = []
+var _deferred_tiles: Array[PackedByteArray] = []
 var _sinks: Array = []
 var _rooms: Dictionary[int, RoomSink] = {}
 var _order := PackedInt32Array()
@@ -215,7 +216,7 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings
 		prepared_tiles = nearest_groups(_offsets, _grouped, count, share)
 		_ground_end = _offsets[count]
 		if prepared_tiles < count:
-			_packed.resize(count)
+			_deferred_tiles.resize(count)
 	stage = READING
 	_task = FanOut.start(_read_at, count, "RoomFill.read")
 	if PropPrefabs.on():
@@ -236,8 +237,6 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings
 		settle_knowledge(catalogue)
 		_queue_facts(catalogue)
 
-## Both halves are ordered by distance. Keep their original index space for the workers.
-## Budget by floor and dressing rows, so empty tiles never displace a populated neighbour.
 static func nearest_groups(offsets: PackedInt32Array, rows: PackedInt32Array, count: int, share: float) -> int:
 	if share >= 1.0:
 		return count
@@ -760,20 +759,18 @@ func _whole_tile(at: int, retain: bool = false) -> Dictionary:
 		var body: Object = BandBodies.native_if_wanted()
 		if body != null and body.has_method(&"tile_arrays"):
 			unpack = Callable(body, &"tile_arrays")
-	var section: Array = _section_row(at)
-	var packed := PackedByteArray()
-	if not _packed.is_empty():
+	var raw := PackedByteArray()
+	if not _deferred_tiles.is_empty():
 		_lock.lock()
-		packed = _packed[at]
+		raw = _deferred_tiles[at]
 		_lock.unlock()
-	if packed.is_empty():
-		packed = store.packed_section(section)
+	if raw.is_empty():
+		raw = store.section(_section_row(at))
 		if retain:
 			_lock.lock()
-			_packed[at] = packed
+			_deferred_tiles[at] = raw
 			_lock.unlock()
-	var raw: PackedByteArray = store.unpack_section(section, packed)
-	var whole: Dictionary = TileStore.decode_tile(raw, store, TAGS, unpack)
+	var whole: Dictionary = TileStore.decode_tile(raw, store, RECORD_TAGS if retain else TAGS, unpack)
 	whole[PLACED] = placed_bytes(raw)
 	return whole
 
@@ -1010,7 +1007,7 @@ func _waiting_sink(row: int) -> RoomSink:
 func _read_at(index: int) -> void:
 	var at: int = _order[index]
 	var deferred: bool = index >= prepared_tiles
-	var whole: Dictionary = _whole_tile(at, deferred and not _packed.is_empty())
+	var whole: Dictionary = _whole_tile(at, deferred and not _deferred_tiles.is_empty())
 	_keep_light(at, whole)
 	if deferred:
 		return

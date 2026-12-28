@@ -95,8 +95,6 @@ static func forget(key: String, path: String = CFG) -> void:
 		else:
 			file.save(path)
 
-## The launcher estimates before loading. RoomFill checks the active device and remaining RAM again.
-## An integrated GPU shares the optional preparation allowance with the CPU.
 static func allowance_mb(available_mb: int, shared: bool) -> int:
 	return maxi(0, available_mb) >> (4 if shared else 3)
 
@@ -104,7 +102,6 @@ static func world_share(available_mb: int, shared: bool, whole: bool, manual: bo
 	if manual or available_mb < 0:
 		return 1.0 if whole else 0.0
 	var share: float = clampf(float(allowance_mb(available_mb, shared)) / WORLD_MB, 0.01, 1.0)
-	# If the launcher already declined the full preparation, leave the spare for other enabled work.
 	return share if whole else minf(0.5, share)
 
 static func world_manual() -> bool:

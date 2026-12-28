@@ -257,6 +257,10 @@ func scan(ids: Array[int], at: int, planes: Array[Plane], now: int, until: int) 
 	return at
 
 func tick(eye: Camera3D) -> void:
+	if page_task >= 0 and actors.is_empty() and wanted.is_empty() and resident.is_empty() and Workers.is_done(page_task):
+		Workers.wait_and_forget(page_task)
+		page_task = -1
+		paging = null
 	if not attached or eye == null:
 		return
 	var budget: FrameBudget = FrameBudget.shared()

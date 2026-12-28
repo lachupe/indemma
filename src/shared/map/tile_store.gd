@@ -272,12 +272,10 @@ func fields_of(frame: String, read: Callable) -> Dictionary:
 	return held
 
 func section(row: Array) -> PackedByteArray:
-	return unpack_section(row, packed_section(row))
-
-func packed_section(row: Array) -> PackedByteArray:
 	if opened == null or row.size() < 3:
 		return PackedByteArray()
 	var packed: int = int(row[1])
+	var size: int = int(row[2])
 	_read_lock.lock()
 	var held: int = opened.get_length()
 	var bytes := PackedByteArray()
@@ -288,12 +286,6 @@ func packed_section(row: Array) -> PackedByteArray:
 	if bytes.size() != packed:
 		fault("a section past the file's end")
 		return PackedByteArray()
-	return bytes
-
-func unpack_section(row: Array, bytes: PackedByteArray) -> PackedByteArray:
-	if bytes.is_empty() or row.size() < 3:
-		return PackedByteArray()
-	var size: int = int(row[2])
 	var raw: PackedByteArray = bytes.decompress(size, FileAccess.COMPRESSION_ZSTD) if size > 0 else PackedByteArray()
 	if raw.size() != size:
 		fault("a section that does not unpack to the size its header gives")
