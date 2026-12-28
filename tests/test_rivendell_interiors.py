@@ -11,7 +11,7 @@ import numpy as np
 
 from bake.layout_py import overlay_check
 from bake.shared import game_file
-from bake.side_pieces import side_pieces_file
+from bake.side_pieces import side_kits, side_pieces_file
 from tools.blender import glb_share_picture
 from tools.house_lab import part_mesh
 from tools.house_lab import rivendell_interiors as art
@@ -95,8 +95,7 @@ def placed_wall_points(item, room, points, rise, height):
     width, depth = room[2] * 16, room[3] * 16
     centre = np.array([(room[0] + room[2] / 2) * 16, room[5], -(room[1] + room[3] / 2) * 16])
     side = item["side"]
-    normal = {"north": [0., 0., 1.], "south": [0., 0., -1.], "east": [-1., 0., 0.], "west": [1., 0., 0.]}[side]
-    normal = np.asarray(normal)
+    normal = np.asarray(INTO_ROOM[side])
     across = np.cross([0., 1., 0.], normal)
     wall_span, wall_deep = (width, depth) if side in ("north", "south") else (depth, width)
     sign = -1.0 if side in ("south", "west") else 1.0
@@ -122,6 +121,36 @@ def canonical_mesh(blob):
                                      strides=(view.get("byteStride", 12), 4))
                 vectors[np.abs(vectors) < 1e-12] = 0.
     return result
+
+
+INTO_ROOM = {"north": [0., 0., 1.], "south": [0., 0., -1.], "east": [-1., 0., 0.], "west": [1., 0., 0.]}
+
+
+def wall_axes(side):
+    normal = np.asarray(INTO_ROOM[side])
+    return np.array([np.cross([0., 1., 0.], normal), [0., 1., 0.], normal]).T
+
+
+def into_room(side, points):
+    return (points @ wall_axes(side))[:, 2]
+
+
+def wall_face_depths(side, parts, points):
+    axes = wall_axes(side)
+    depth = np.full(len(points), -np.inf)
+    for role, transform, origin, triangles in parts:
+        if role in ("kit_wall", "kit_lining"):
+            placed = ((triangles @ transform.T + origin).reshape(-1, 3) @ axes).reshape(-1, 3, 3)
+            depth = np.maximum(depth, plane_depths(placed, points @ axes)[1])
+    return depth
+
+
+def stone_face_depth(piece):
+    triangles = np.concatenate([surface["vertices"][surface["triangles"]] for surface in part_mesh.read(ROOT / (piece + ".glb"))])
+    lo, hi = triangles.reshape(-1, 3).min(axis=0), triangles.reshape(-1, 3).max(axis=0)
+    xs, ys = np.meshgrid(np.linspace(lo[0], hi[0], 82)[1:-1], np.linspace(lo[1], hi[1], 122)[1:-1])
+    low, _high = plane_depths(triangles, np.stack([xs.ravel(), ys.ravel(), np.zeros(xs.size)], axis=1))
+    return float(np.median(-low[np.isfinite(low)]))
 
 
 class RivendellInteriors(unittest.TestCase):
@@ -309,7 +338,6 @@ class RivendellInteriors(unittest.TestCase):
         names = data("data/vocab/room_words.json")["map_roof.PAVILION_NAMES"]
         self.assertIsNotNone(re.search(names, room["text"].split(" . ")[0]))
 
-    @unittest.skip("parked for FIX.2113, 2026-12-27: red on main since the nb3 bake, the pavilion ivy does not mount")
     def test_pavilion_ivy_mounts_on_existing_white_structure_and_clears_ways(self):
         authored = data("data/overlays/readings.json")["rooms"]["mume:2953510"]
         self.assertEqual(authored["suppress"], ["vine"])
@@ -345,16 +373,21 @@ class RivendellInteriors(unittest.TestCase):
             front = backs.copy()
             front[:, 2] = hi[2]
             front_points = placed_wall_points(item, room, front, lo[1], row["height"])
-            mounted = np.zeros(len(backs), dtype=bool)
-            for role, transform, origin, triangles in parts["104156:" + item["side"]]:
-                if role != ("kit_wall" if rail else "kit_lining"):
-                    continue
-                inverse = np.linalg.inv(transform)
-                rear = (rear_points - origin) @ inverse.T
-                face = (front_points - origin) @ inverse.T
-                low, high = plane_depths(triangles, rear)
-                mounted |= (rear[:, 2] >= low) & (rear[:, 2] <= high) & ((face[:, 2] < low) | (face[:, 2] > high))
-            self.assertTrue(len(backs) > 0 and mounted.all())
+            side_parts = parts["104156:" + item["side"]]
+            if rail:
+                mounted = np.zeros(len(backs), dtype=bool)
+                for role, transform, origin, triangles in side_parts:
+                    if role != "kit_wall":
+                        continue
+                    inverse = np.linalg.inv(transform)
+                    rear = (rear_points - origin) @ inverse.T
+                    face = (front_points - origin) @ inverse.T
+                    low, high = plane_depths(triangles, rear)
+                    mounted |= (rear[:, 2] >= low) & (rear[:, 2] <= high) & ((face[:, 2] < low) | (face[:, 2] > high))
+            else:
+                wall = wall_face_depths(item["side"], side_parts, rear_points)
+                mounted = (into_room(item["side"], rear_points) <= wall) & (into_room(item["side"], front_points) > wall)
+            self.assertTrue(len(backs) > 0 and mounted.all(), (item["side"], item["along"], int(mounted.sum()), len(mounted)))
             points = placed_wall_points(item, room, vertices, lo[1], row["height"])
             local = points - centre
             self.assertTrue(local[:, 0].max() < hole[0] or local[:, 0].min() > hole[2] or local[:, 2].max() < hole[1] or local[:, 2].min() > hole[3])
@@ -393,6 +426,28 @@ class RivendellInteriors(unittest.TestCase):
             gap = (8 + north) * depth if side == "south" else (8 - x) * width
             self.assertTrue(0 < gap < .25)
             self.assertAlmostEqual(post["height"] * min(1., (width * depth) ** .5), 1.45, delta=.01)
+
+    def test_pavilion_ivy_is_backed_by_either_face_a_bake_may_lay(self):
+        hand = data("data/overlays/readings.json")["rooms"]["mume:2953510"]["hand"]
+        width, depth = data("data/overlays/layout_hand.json")["rooms"]["mume:2953510"]["size"]["cells"]
+        room = [0., 0., width, depth, 0, 0., 1.]
+        files = data("data/props/wall_kits.json")["kits"]["rivendell_panel"]["files"]
+        standing = min(stone_face_depth("assets/" + files[piece].removeprefix("../")) for piece in ("wall", "wall_half"))
+        standing *= side_kits.FACE_DEPTH
+        ivy = [item for item in hand if item["pieces"] == ["rivendell_last_pavilion_ivy"]]
+        self.assertTrue(ivy)
+        for item in ivy:
+            row, path = installed(item["pieces"][0])
+            mesh = part_mesh.read(path)
+            lo, hi = part_mesh.bounds(mesh)
+            vertices = np.unique(np.concatenate([surface["vertices"] for surface in mesh]), axis=0)
+            points = placed_wall_points(item, room, vertices, lo[1], row["height"])
+            deep = depth if item["side"] in ("north", "south") else width
+            side_line = np.array([width * 8, 0., -depth * 8]) - np.asarray(INTO_ROOM[item["side"]]) * deep * 8
+            off_line = into_room(item["side"], points - side_line)
+            backs = off_line[vertices[:, 2] < -.06]
+            self.assertLess(backs.max(), standing, (item["side"], item["along"]))
+            self.assertGreater(off_line.max(), side_kits.LINING_DEPTH, (item["side"], item["along"]))
 
     def test_balcony_retains_rail_and_lid_and_seats_bench_away_from_stair(self):
         room_reading = data("data/overlays/readings.json")["rooms"]["mume:16182123"]
