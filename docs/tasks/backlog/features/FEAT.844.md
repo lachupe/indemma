@@ -12,36 +12,25 @@ verification: {}
 # FEAT.844 — Blue Mountains second pass on dwarven hall supports, cavern height, routes and furnishing
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: User, 28 December 2026, Dwarven Kit. “Use images more. Take the results of the POC and apply them properly.” “Proper halls, proper columns, side columns etc.” “Then apply more and better placed props.” “S U E S W W N” returns to the original level west of the start. “So this should be some kind of ramp going down slowly to a lower level. Or stairs for the exit east.” “Images, descs suggest high, spacious caverns.” The kit is the base for Moria. Later steering, same night “I am off to sleep, make decisions yourself. Push this topic”.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: Apply the kit prototype in the Blue Mountains. Keep natural rock, art, doors and sightlines. Preserve the mines and Moria map. House Kit and TripoAI replies 1c660c23a6e4 and 304583600e1a.
+Constraints: ADR 0087, 0186, 0190, 0456. Room masonry remains with room.masonry.
+
+## Topic acceptance
+
+- Full and half inner panels, stepped pillars and rib-bearing side supports share stonework. Keep exits and stair holes clear.
+- Grand halls carry height and furnishings through connected rooms. Inspect the vast roof, darkness and carved figures of Mahal and the peaks of Gabil Felak. Preserve painted art and low occupied storeys.
+- The westward descent from 97313 to the apartment hall reads in both directions. Preserve exits and storeys.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Compare room words and reference images against whole-room views. Inspect the Hall of Rubies, Felak Mahal and the descent. Check no columns stand across openings or reliefs.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+dwarven_hall_smoke, ceilings_smoke, ceiling_halls_smoke and layout checks. Review and gate before handoff. Confirm views after shared bake.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Working on feat/ered-luin-1228 from ed06893ce5 with room and route branches. Arch freeze during nb4-1228.
