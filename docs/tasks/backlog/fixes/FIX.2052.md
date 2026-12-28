@@ -55,3 +55,7 @@ Blockers / unverified: none beyond the above.
 ## Finding
 
 2026-12-27, from FIX.1919. bake/props/decide.py:745 matches a reread answer (readings_rr7, p0, p1 ...) to a reading's props by list position, without checking what the answer was about. 11601: the desks' number goes to the shelf, the crates' to the table. At least mume:13315265, 2719631, 7975270, 11668488, 2401953, 3617596, mm:105919; 26 rooms have answers past the end of their list. Root cure: key the answer on the item's quote, or refuse an answer whose reading changed. Details storage/bugfix-1226/1919-findings.md.
+
+## Checked after bake nb4 (2026-12-28)
+
+Picture in bugfix-1226/after-nb4-pics: 11601 has desks, a shelf and crates of their own; 14417 has no stone blocks. Open: an independent review.
