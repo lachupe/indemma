@@ -823,7 +823,7 @@ func planned_panels(holder: Node3D, spans: Array, seats: Array[Vector3], line: V
 	var poses := panel_runs(spans, seats, line, bed, bases)
 	var groups := {}
 	for pose: Transform3D in poses:
-		var glass := bay_glass(pose, line, windows, spans + more)
+		var glass := bay_glass(pose, line, windows, spans)
 		if not groups.has(glass):
 			groups[glass] = [] as Array[Transform3D]
 		(groups[glass] as Array[Transform3D]).append(pose)
