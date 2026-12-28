@@ -77,7 +77,8 @@ func _init() -> void:
 	next_unread_button.tooltip_text = "Read next unread post on current board"
 	next_unread_button.pressed.connect(func() -> void:
 		if active_section in TextReaderState.GLOBAL_BOARDS:
-			command_requested.emit("%s next" % active_section))
+			var number: int = state.next_unread(active_section) if state != null else -1
+			command_requested.emit("%s %s" % [active_section, str(number) if number > 0 else "next"]))
 
 	HudStyle.window_button(catchup_button, "Catch up")
 	catchup_button.tooltip_text = "Mark unread posts on current board caught up"

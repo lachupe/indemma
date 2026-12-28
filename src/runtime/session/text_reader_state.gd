@@ -444,7 +444,7 @@ func on_viewed(title: String, text: String) -> void:
 	var body: String = AnsiText.plain(raw_ansi)
 	var scope: String = _infer_viewed_scope(clean_title)
 	var section: String = _infer_viewed_section(clean_title, scope)
-	var post_num: int = _answered_post_number(section, body)
+	var post_num: int = _pending_post_number
 	var was_next: bool = _pending_was_next
 	var force_mono: bool = _pending_force_mono
 	_pending_post_number = -1
@@ -470,16 +470,10 @@ func add_map_disc(title: String, disc_text: String) -> Dictionary:
 	document_opened.emit(SCOPE_GLOBAL, doc)
 	return doc
 
-func _answered_post_number(section: String, body: String) -> int:
-	if _pending_post_number > 0 or not _pending_was_next or not section in GLOBAL_BOARDS:
-		return _pending_post_number
-	return post_number_in(body)
-
-static func post_number_in(body: String) -> int:
-	var words: PackedStringArray = body.get_slice("\n", 0).strip_edges().split(" ", false)
-	if words.size() >= 3 and words[0] == "Message" and words[1].is_valid_int() and words[2].begins_with(":"):
-		return int(words[1])
-	return -1
+func next_unread(section: String) -> int:
+	var numbers: PackedInt32Array = _unread_numbers.get(section, PackedInt32Array()).duplicate()
+	numbers.sort()
+	return numbers[0] if not numbers.is_empty() else -1
 
 func _listed_unread(section: String, row: Dictionary) -> bool:
 	if bool(row.get("unread", false)):
@@ -752,7 +746,7 @@ func _on_pager_prompt(info: Dictionary) -> void:
 		_clear_captures()
 		if not chunk.is_empty():
 			if _active_doc_id.is_empty():
-				var post_num: int = _answered_post_number(_pending_section, chunk)
+				var post_num: int = _pending_post_number
 				var was_next: bool = _pending_was_next
 				var force_mono: bool = _pending_force_mono
 				_pending_post_number = -1
@@ -821,7 +815,7 @@ func _finish_capture_on_prompt() -> void:
 			return
 		_clear_captures()
 		_capturing_mode = ""
-		var post_num: int = _answered_post_number(_pending_section, body)
+		var post_num: int = _pending_post_number
 		var was_next: bool = _pending_was_next
 		var force_mono: bool = _pending_force_mono
 		_pending_post_number = -1

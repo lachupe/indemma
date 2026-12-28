@@ -175,11 +175,11 @@ func check_reader_state() -> void:
 	reader.note_command("news 402")
 	reader.feed_terminal("Message 402 : Made-up bridges (Manwe)\nBody.\no HP:Fine>", true)
 	check(int(reader.global_unread["news"]) == 2, "reading the same post again does not count twice")
-	reader.note_command("news next")
+	check(reader.next_unread("news") == 401, "the next unread post is the oldest one not read yet: %d" % reader.next_unread("news"))
+	reader.note_command("news 401")
 	reader.feed_terminal("Message 401 : Made-up rivers (Varda)\nBody.\no HP:Fine>", true)
-	check(int(reader.global_unread["news"]) == 1 and bool(reader.posts_for("global", "news")[2]["seen"])
-		and int(reader.docs_for("global", "news")[0]["post_number"]) == 401,
-		"Next unread marks the post MUME answered with")
+	check(int(reader.global_unread["news"]) == 1 and bool(reader.posts_for("global", "news")[2]["seen"]) and reader.next_unread("news") == 403,
+		"once read, the next one is the one left")
 	reader.note_command("news tail 20")
 	reader.feed_terminal("News of Arda\n403 : Made-up roads (Elrond)\n402 : Made-up bridges (Manwe)\no HP:Fine>", true)
 	check(int(reader.global_unread["news"]) == 1 and bool(reader.posts_for("global", "news")[0]["unread"])
