@@ -35,6 +35,7 @@ gorge    a memberless body (gorges()): a deck spanning no member whose words nam
 import collections
 import re
 
+from bake.room_rules.room_facts import death_kind
 from bake.surface.land_world import LETTER_OF, feature_value, features, form as land_form, is_outdoor, rock as land_rock, verdict
 from bake.surface import canyon_gorge
 from bake.shared import lexicon, vocab
@@ -97,8 +98,8 @@ def _outdoor(room):
     return not room_sky.covered(room_sky.of_room({'sky': room.sky, 'terrain': room.terrain or ''}))
 
 
-def _deathtrap(room):
-    return bool(verdict(room, 'deathtrap'))
+def _undrawn(room):
+    return death_kind.undrawn(verdict(room, 'deathtrap'), room.name, room.desc)
 
 
 def _down_targets(room):
@@ -252,16 +253,16 @@ def trenches(rooms, facts, h_rel, bridges=(), surface=None, open_sides=None, not
     beside = {i for i, r in rooms.items() if i not in named and _outdoor(r) and land_form(r) in BESIDE_LANDFORMS
               and adjacent[i] & named}
     members = {i for i in named | by_verdict | beside if str(i) not in never}
-    floors = {i for i in members if _deathtrap(rooms[i])}
+    floors = {i for i in members if _undrawn(rooms[i])}
     for i in sorted(members | rim_kind):
-        floors |= {b for b in _down_targets(rooms[i]) if b in rooms and _deathtrap(rooms[b]) and str(b) not in never}
+        floors |= {b for b in _down_targets(rooms[i]) if b in rooms and _undrawn(rooms[b]) and str(b) not in never}
 
     def cells_round(i):
         r = rooms[i]
         return [j for dx, dy in AROUND for j in at.get((r.x + dx, r.y + dy, r.z), ())] if r.x is not None else []
     grown = True
     while grown:                                  # a fall cell's touching deathtraps are the same chasm's cells
-        more = {j for i in floors for j in cells_round(i) if j not in floors and _deathtrap(rooms[j]) and _outdoor(rooms[j]) and str(j) not in never}
+        more = {j for i in floors for j in cells_round(i) if j not in floors and _undrawn(rooms[j]) and _outdoor(rooms[j]) and str(j) not in never}
         floors |= more
         grown = bool(more)
     chain_nodes = members | floors
@@ -274,7 +275,7 @@ def trenches(rooms, facts, h_rel, bridges=(), surface=None, open_sides=None, not
                     joined[a].add(j)
                     joined[j].add(a)
     # A chain of deathtraps alone is no body: a deathtrap is an exit, never a room drawn behind it (FIX.493).
-    chains = [c for c in _components(chain_nodes, joined) if not all(_deathtrap(rooms[i]) for i in c)]
+    chains = [c for c in _components(chain_nodes, joined) if not all(_undrawn(rooms[i]) for i in c)]
     owner = {i: n for n, c in enumerate(chains) for i in c}
     touch = {}
     for i in rim_kind:

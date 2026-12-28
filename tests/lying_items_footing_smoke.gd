@@ -46,6 +46,7 @@ func run() -> void:
 	ctx.body.bind_ports(func() -> String: return room.id, func() -> Vector3: return Vector3.FORWARD)
 	var occupants := RoomOccupants.new()
 	occupants.ground = GroundField.new(null, null, window.views, Callable(), window.shaped)
+	root.add_child(occupants)
 	ctx.session.occupants = occupants
 	var items := GroundItems.new()
 	ctx.session.readers.room_objects = items
@@ -104,6 +105,9 @@ func run() -> void:
 func check_bottoms(floor_mesh: MeshInstance3D, items: Array[Node3D]) -> void:
 	var drawn_y: float = (floor_mesh.global_transform * floor_mesh.get_aabb()).position.y
 	for item: Node3D in items:
+		if item is EntityView:
+			check(absf(item.global_position.y - drawn_y) < GAP, "%s lies at %.3f on the drawn floor %.3f" % [item.name, item.global_position.y, drawn_y])
+			continue
 		var bottom: float = INF
 		for child: Node in item.find_children("*", "MeshInstance3D", true, false):
 			var mesh := child as MeshInstance3D

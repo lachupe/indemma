@@ -339,6 +339,9 @@ A gable facing a neighbour has no window. Its plaster carries flush verge boards
 The block's stable key selects the crest, finial, tracery, post spacing and one of four shingle tones. Eaves reach 1.88 m or 1.3 m (`narrow`) where houses stand close together.
 Each finish in `made_of` adds a surface. A dressed house has a limit of 20,000 triangles nearby and a third of that at middle distance. From afar the ornament alone is limited to 1,500 triangles (`tests/test_elven_dress.py`).
 
+**Grey Havens.** The place's `ornament` borrows the same dress and material assignments while leaving each covering, stone gable and window in place. The roofs keep the `gentle` profile. Crests follow the wave band in the walls. Knotted finials, blue-green patina, silver trim and star or lancet tracery distinguish the harbour. The arcade fits only a centred public way through `havens_house`. The observatory keeps its glass.
+The slim elven eave uses 36 triangles at middle distance per run. Its 1.56 m section starts 0.32 m inside the wall so its lip stops 0.06 m short of the 1.30 m overhang. Verge struts start at the wall centre to fit the 1 m verge.
+
 **Players' homes.** `tools/house_lab/elven_homes.py` plans them with the place whose street they stand on: each home is a cell of that place at its own stand (`front_fit`), so its roof
 joins its neighbours', closes at a shared wall, and stops at higher rooms by the rules above. A home whose ridge meets no other takes one of the `homes.forms` of `elven_looks.json` (ridge along the street, gable to the
 street, a wing over the door, hipped) and one of its `rises`; the room's stable key orders them and the one least like the homes beside it wins, so a row never repeats a form and a new bake moves none. A home that
@@ -482,7 +485,7 @@ The rule acts in every place. `data/house_kit/plot_houses.json` holds the looks 
 of their own, each with its reason. A house such a plan leaves out stands in its `leaves`, by the room's stable key, and takes a plot like any other. `towns` says how a
 town builds where nothing was read of a house: its wall, its state, its least number of storeys, with the words that say so. A new place needs only the designs the step asks for. No house: an inner room, a road, a tent, a tower, a room of a castle or
 fort, a room narrower than half a cell, a house with a platform on its roof or a walked roof over it, a house the parts cannot show yet (`waits`: open sides), and a place of a people whose parts are not made yet. A room nobody is known to have
-built is of the people of its place. The release check `standing_houses` holds each plot house to its rooms' rectangles, floors and ways, and each room to one house.
+built is of the people of its place. Inside, a Beorning room whose words name no walls wears log walls, not the Mannish stone kit (ADR 0568). The release check `standing_houses` holds each plot house to its rooms' rectangles, floors and ways, and each room to one house.
 
 **Broken roofs.** A house whose words say holes in its roof, or half of it gone, wears that roof (bake rule 5.13): the mark `holed0` to `holed3` or `half0` to `half3` after the size in the design's name, the number drawn from the house's own key. `tools/house_lab/broken_roof.py` cuts
 the holes out of the planes of the longest range in steps, one course high, a metre clear of walls and other holes and off the chimney, and lays rafters and broken battens under them; thatch thins out to a lip and shows rafters only. A roof half gone keeps one gable, its ridge beam sticks out.

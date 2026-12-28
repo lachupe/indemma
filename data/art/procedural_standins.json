@@ -40,6 +40,7 @@
     "src/runtime/bodies/object_bridges.gd::build_stone_deck",
     "src/runtime/bodies/object_bridges.gd::build_pilings",
     "src/runtime/bodies/object_bridges.gd::build_log_deck",
+    "src/runtime/bodies/object_bridges.gd::build_log_bridge",
     "src/runtime/bodies/object_bridges.gd::build_ruined_planks",
     "src/runtime/bodies/object_bridges.gd::build_wharf_floor",
     "src/runtime/bodies/object_bridges.gd::build_wharf_edge",

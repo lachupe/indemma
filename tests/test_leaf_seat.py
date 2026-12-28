@@ -166,6 +166,14 @@ class SeatOfAHalfHiddenDoor(unittest.TestCase):
     def test_two_frames_seat_a_leaf_each_and_keep_the_word(self):
         self.assertEqual(self.hinge("a", frame="space:den"), "a")
 
+    def test_a_covered_face_of_bare_land_is_covered_as_the_leaf_it_shows_asks(self):
+        row = leaf_row(leaf="boulder")
+        row["leaf"]["per_face"] = {"a": {"kind": "plank"}, "b": {}}
+        for f in "ab":
+            row["faces"][f].update(covered=True, secret=True)
+        answers, _, _ = walls(passes(land=("a:east|", "b:west|")), {KEY: row})
+        self.assertEqual({f: (face["wall"], face["cover"]["word"]) for f, face in answers[KEY]["faces"].items()}, {"a": ("land", "rocks"), "b": ("land", "")})
+
     def test_a_face_that_can_show_no_leaf_is_no_seat(self):
         self.assertEqual(self.hinge("a", exit=False), "a")
         self.assertEqual(self.hinge("a", leafless=True), "a")

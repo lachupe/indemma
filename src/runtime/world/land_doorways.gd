@@ -20,7 +20,7 @@ static func gaps_of(catalogue: MapCatalogue, id: String) -> Array:
 		WayRecords.of(catalogue).get_instance_id(), BakedEdges.of(catalogue).get_instance_id()]
 	var held: Variant = catalogue.derived_get(KEPT, id)
 	if held is Dictionary and held["stamp"] == stamp and (held["asked"] as Array).all(
-			func(answer: Array) -> bool: return WayRecords.side_concealed(catalogue, answer[0], answer[1]) == answer[2]):
+			func(answer: Array) -> bool: return kept(catalogue, answer[0], answer[1]) == answer[2]):
 		return held["gaps"]
 	var gaps: Array = []
 	var asked: Array = []
@@ -31,12 +31,15 @@ static func gaps_of(catalogue: MapCatalogue, id: String) -> Array:
 		var step: Dictionary = steps[side]
 		if not bool(step.get("face", false)):
 			continue
-		var facing: String = Grid.SIDES[(side + 2) % 4]
-		for across: Variant in MapRoomView.step_neighbours(catalogue, id, side, step):
-			if DiscoveryPolicy.row_conceals(WayRecords.side_row(catalogue, str(across), facing)):
-				asked.append([str(across), facing, WayRecords.side_concealed(catalogue, str(across), facing)])
+		for owner: Variant in MapRoomView.step_neighbours(catalogue, id, side, step) + [id]:
+			var facing: String = Grid.SIDES[side if owner == id else (side + 2) % 4]
+			if DiscoveryPolicy.row_conceals(WayRecords.side_row(catalogue, str(owner), facing)):
+				asked.append([str(owner), facing, kept(catalogue, str(owner), facing)])
 		for opening: Vector3 in MapRoomView.step_openings(catalogue, id, side, step):
 			if opening.z > 0.0:
 				gaps.append([side, opening])
 	catalogue.derived_set(KEPT, id, {"stamp": stamp, "asked": asked, "gaps": gaps})
 	return gaps
+
+static func kept(catalogue: MapCatalogue, room: String, facing: String) -> bool:
+	return HouseDoor.kept_from(catalogue, WayRecords.side_row(catalogue, room, facing), room)

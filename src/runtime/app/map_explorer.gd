@@ -833,7 +833,7 @@ func process_frame_work(delta: float) -> void:
 	session_controller.watch_held_connect()
 	walker.fit_to_room(delta)
 	FrameBudget.begin(&"explorer.camera")
-	input_controller.watch_holds()
+	input_controller.frame(delta)
 	if not first_person:
 		camera_controller.pace_zoom(delta)
 		camera_controller.frame_view()
