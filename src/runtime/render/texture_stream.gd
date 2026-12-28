@@ -96,40 +96,32 @@ func _exists(_path: String) -> bool:
 func _load(path: String, original_path: String, _use_sub_threads: bool, _cache_mode: int) -> Variant:
 	if not original_path.begins_with("res://assets/") or original_path.get_slice("/", 3) not in FOLDERS:
 		return ERR_FILE_NOT_FOUND
-	var image: Image = ImportedSource.image_file(path)
+	var character: bool = original_path.contains("/creatures/")
+	var painting: bool = original_path.contains("/murals/")
+	var read := ImportedSource.PictureRead.new()
+	var limit: int = 0 if character or painting else LIMITS[quality]
+	var image: Image = ImportedSource.image_file(path, limit, read)
 	if image == null or not image.has_mipmaps():
 		return ERR_FILE_NOT_FOUND
-	return create_picture(image, original_path.contains("/creatures/"), original_path.contains("/murals/"))
-
-static func mip_level(image: Image, limit: int) -> int:
-	var width: int = image.get_width()
-	var height: int = image.get_height()
-	if limit <= 0 or maxi(width, height) <= limit or not image.has_mipmaps():
-		return 0
-	var level: int = 0
-	while maxi(width, height) > limit:
-		width = maxi(1, width >> 1)
-		height = maxi(1, height >> 1)
-		level += 1
-	return level
+	return create_picture(image, character, painting, read)
 
 static func limited(image: Image, limit: int) -> Image:
-	var level: int = mip_level(image, limit)
+	var level: int = ImportedSource.mip_level(image.get_size(), limit) if image.has_mipmaps() else 0
 	if level == 0:
 		return image
 	return Image.create_from_data(maxi(1, image.get_width() >> level), maxi(1, image.get_height() >> level), level < image.get_mipmap_count(),
 		image.get_format(), image.get_data().slice(image.get_mipmap_offset(level)))
 
-func create_picture(image: Image, character: bool, painting: bool = false) -> ImageTexture:
+func create_picture(image: Image, character: bool, painting: bool = false, read: ImportedSource.PictureRead = null) -> ImageTexture:
 	var detail := Detail.new()
 	detail.character = character
 	detail.near = image if character or painting else limited(image, LIMITS[quality])
 	detail.small = limited(detail.near, PAINTING_BASE if painting else BASES[quality])
-	memory.loaded(detail.near.get_data_size() + (detail.small.get_data_size() if detail.near != detail.small else 0))
-	if not character and quality == "high":
-		detail.above_medium = image.get_mipmap_offset(mip_level(image, LIMITS["medium"]))
+	memory.loaded(detail.near.get_data_size() + (detail.small.get_data_size() if detail.near != detail.small else 0), read.skipped if read != null else 0)
+	if not character and quality == "high" and image.has_mipmaps():
+		detail.above_medium = image.get_mipmap_offset(ImportedSource.mip_level(image.get_size(), LIMITS["medium"]))
 	var picture: ImageTexture = ImageTexture.create_from_image(detail.small)
-	picture.set_size_override(image.get_size())
+	picture.set_size_override(read.original if read != null else image.get_size())
 	picture.set_meta(GpuReadback.HELD_IMAGE, detail.near)
 	if detail.small != detail.near:
 		picture.set_meta(DETAIL, detail)

@@ -18,6 +18,7 @@ var other: int = 0
 var high_extra: int = 0
 var loaded_images: int = 0
 var loaded_bytes: int = 0
+var skipped_bytes: int = 0
 var lock := Mutex.new()
 var next_sample: int = 0
 var shared: bool = false
@@ -69,9 +70,10 @@ func refresh(now: int, used: int) -> void:
 	update(used, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED),
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED), reading, free_ram)
 
-func loaded(bytes: int) -> void:
+func loaded(bytes: int, skipped: int = 0) -> void:
 	lock.lock()
 	loaded_bytes += bytes
+	skipped_bytes += skipped
 	loaded_images += 1
 	lock.unlock()
 
@@ -85,8 +87,9 @@ func charge(character: bool, delta: int, above_medium: int = 0) -> void:
 func snapshot() -> Dictionary:
 	lock.lock()
 	var cpu: int = loaded_bytes
+	var skipped: int = skipped_bytes
 	var count: int = loaded_images
 	lock.unlock()
-	return {"loaded_image_bytes_total": cpu, "images_loaded": count, "resident_above_512": high_extra, "physical": physical, "low_water": low_water,
+	return {"skipped_mip_bytes_total": skipped, "loaded_image_bytes_total": cpu, "images_loaded": count, "resident_above_512": high_extra, "physical": physical, "low_water": low_water,
 		"target": target, "capacity": capacity, "driver_budget": driver_budget, "driver_used": driver_used, "shared": shared,
 		"available": available, "characters": characters, "scenery": scenery, "buffers": buffers, "base_textures": base_textures, "other": other}
