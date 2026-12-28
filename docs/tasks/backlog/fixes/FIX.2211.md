@@ -11,11 +11,12 @@ verification: {"scenario": "a wholly hidden set of exit lines logs no engine err
 topic_plan: "self"
 fast_check: "exit_lines_smoke"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2211-map-tests-1228"
 worktree: "mume3d-bf-2211"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2211", "branch": "fix/2211-map-tests-1228", "started": "2026-12-28T18:33:43Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "ba60ed5c717a", "verdict": "land", "check": ["exit_lines_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-120.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2211 — Exit lines: an engine error when every line of a set is hidden, and one late rebuild in the test
@@ -53,3 +54,14 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 28 Dec: fix/2211-map-tests-1228 @ ba60ed5c71, 8 of 8 green without cache (rented run 1228-212508-3762523, read by the worker); src change read by Bugfixing; with the independent reviewer (review 120). The older leak of 60 objects is FIX.2223.
+
+## Independent review 2026-12-28 · ba60ed5c717a · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: ba60ed5c717a
+- verdict: land
+- check: exit_lines_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-120.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
