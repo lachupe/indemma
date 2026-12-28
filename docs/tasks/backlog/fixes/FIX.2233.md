@@ -1,13 +1,15 @@
 ---
 id: "FIX.2233"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "Hardening"
+closed: "2026-12-28"
+superseded_by: "FIX.1935"
 ---
 
 # FIX.2233 — A fifth of the orc gate model's faces are wound inside out
@@ -43,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Superseded 2026-12-28 by FIX.1935
+
+the same fault of the orc gate model, filed twice
