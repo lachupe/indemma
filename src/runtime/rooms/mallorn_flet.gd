@@ -62,6 +62,29 @@ static func build(view: MapRoomView, row: Dictionary, holes: Array[PackedVector3
 		build_dividers(view)
 
 
+static func ground_row(key: String) -> Dictionary:
+	return TypedRead.dict(TypedRead.dict(RoomTrees.ALOFT.data, "ground_stands"), key)
+
+
+static func build_ground(view: MapRoomView, catalogue: MapCatalogue) -> void:
+	for stand: Variant in TypedRead.arr(ground_row(OverlayKeys.stable_key(catalogue, view.id)), "stands"):
+		var piece := TreeDeck.piece(str(stand), TreeDeck.mesh_of(FOLDER + str(stand)), Vector3.ZERO)
+		if piece != null:
+			piece.name = str(stand).to_pascal_case()
+			view.add_child(piece)
+
+
+static func undrawn(items: Array[Dictionary], fates: Dictionary, key: String) -> Array[Dictionary]:
+	var gone := TypedRead.arr(ground_row(key), "replaces")
+	if gone.is_empty():
+		return items
+	return PropFates.lose(items, fates, "the standing parts of the room draw this", func(item: Dictionary) -> bool: return gone.has(PropNames.kind_of(str(item["prop"]))))
+
+
+static func placed_spec(spec: Dictionary, kind: String, key: String) -> Dictionary:
+	return spec.merged({"place": "center"}, true) if TypedRead.arr(ground_row(key), "middle").has(kind) else spec
+
+
 static func build_chimes(view: MapRoomView, side_name: String) -> void:
 	var side_idx: int = ["west", "north", "east", "south"].find(side_name)
 	if side_idx < 0:

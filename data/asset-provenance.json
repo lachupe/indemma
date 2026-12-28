@@ -33741,7 +33741,7 @@
 			],
 			"added": "2026-12-24",
 			"notes": [
-				"The wood wears the scans of assets/house_materials (data/house_kit/materials.json, pieces); the crown names the tree's own picture. Remake: python3 -m tools.house_lab.lorien_parts --out assets/house_parts/lorien, and the same with lorien_pictures"
+				"The wood wears the scans of assets/house_materials (data/house_kit/materials.json, pieces); the crown names the tree's own picture. Remake: python3 -m tools.house_lab.lorien_parts --out assets/house_parts/lorien, and the same with lorien_pictures and lorien_shrine (the woodland shrine, its glass, the reed curtain and the crown ring)"
 			]
 		},
 		{

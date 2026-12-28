@@ -95,6 +95,12 @@ static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	tree.position = at
 	tree.set_meta(TreeStand.TRUNK, radius)
 	view.add_child(tree)
+	var around := TypedRead.text(TypedRead.dict(ALOFT.data, "tree_rings"), OverlayKeys.stable_key(catalogue, view.id))
+	if not around.is_empty():
+		var ring := TreeDeck.piece(around, TreeDeck.mesh_of(MallornFlet.FOLDER + around), Vector3.UP * (TreeDeck.TOP + 0.04))
+		if ring != null:
+			ring.name = "Ring"
+			tree.add_child(ring)
 	var stands: float = maxf(foot, HEAD_ROOM - float(row["crown"]) * size)
 	var middle := Vector3(float(said[0]), 0.0, float(said[1]))
 	var turn := Basis(Vector3.UP, atan2(-at.z, at.x) - atan2(-middle.z, middle.x))

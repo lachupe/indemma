@@ -50,6 +50,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	items = ZoneDressing.kept(catalogue, room.id, items, fates)
 	if MallornFrames.laid(room.id):
 		items = PropFates.lose(items, fates, "the parts of the city draw this room", func(_item: Dictionary) -> bool: return true)
+	items = MallornFlet.undrawn(items, fates, key)
 	if TerrainPlacing.words_rock_is_a_top(catalogue, room.id):
 		items = PropFates.lose(items, fates, "the top of a single boulder or rock carries no stone", func(item: Dictionary) -> bool: return item["origin"] != "hand" and rock_item(item))
 	items = DeckShape.one_deck(PropFates.lose(items, fates, "a settlement's ring prop, or the room's gem draws it (GemSchema.replaces_props)", func(item: Dictionary) -> bool: return item["origin"] != "hand" and ((str(item["prop"]).get_slice("@", 0) == "palisade" and catalogue.layout.ground.faces_ring(room.id, Grid.SIDES.find(str(item["prop"]).get_slice("@", 1)))) or GemSchema.replaces_props(catalogue.layout, room.id))), fates)
@@ -190,6 +191,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 				spec = on_top_spec(spec)
 		if PropAmounts.further(item):
 			spec = spec.merged({PropAmounts.KEEPS_WAYS: true})
+		spec = MallornFlet.placed_spec(spec, kind, key)
 		var place_kind: String = str(spec.get("place", "edge"))
 		var way: bool = place_kind == "span" or bool(spec.get("sided", false))
 		var side: int = BakedRooms.SIDES.find(PropNames.side_of(name)) if way else -1
