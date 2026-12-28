@@ -32,8 +32,12 @@ float sight_amount(vec3 world) {
 	return cone_amount(sight_line.xyz, sight_figure, sight_line.w, world, PROP_CORE, PROP_SPARE);
 }
 
+float foliage_share_amount(vec3 world, float share) {
+	return cone_amount(foliage_line.xyz, sight_figure, foliage_line.w * share, world, FOLIAGE_CORE, 0.0);
+}
+
 float foliage_amount(vec3 world) {
-	return cone_amount(foliage_line.xyz, sight_figure, foliage_line.w, world, FOLIAGE_CORE, 0.0);
+	return foliage_share_amount(world, 1.0);
 }
 
 float house_amount(vec3 world) {

@@ -94,10 +94,15 @@ static func planned_house(root: Node3D, catalogue: MapCatalogue, overlay: MapOve
 		root.remove_child(house)
 		house.free()
 		return null
+	darken_secret_front(house, catalogue, record)
 	house.refresh_extent()
 	house.set_meta("lid", house)
 	MaterialLibrary.keep_under(house)
 	return house
+
+static func darken_secret_front(drawn: Node3D, catalogue: MapCatalogue, record: Dictionary) -> void:
+	var front: Dictionary = TypedRead.dict(record, "front")
+	SecretDark.hang(drawn, catalogue, SpaceSchema.front_room(record), str(front.get("dir", "")))
 
 static func garden_home(record: Dictionary) -> bool:
 	return bool(record.get("legend_garden", false))
@@ -190,6 +195,7 @@ static func wall_kit_house(root: Node3D, catalogue: MapCatalogue, overlay: MapOv
 		"culture": data["culture"], "roof": (data["baked"] as Dictionary).get("roof", {}),
 		"capped": [false], "eaves": [[true, true, true, true]]}, {"tint": tint, "saturation": saturation,
 		"roof": Color(0.63, 0.47, 0.33) * light, "gable": Color(0.58, 0.53, 0.45) * light})
+	darken_secret_front(roof, catalogue, record)
 	var modelled: bool = roof.has_meta("turf_model")
 	wall_kit_body(house, entrance, data, modelled)
 	house.set_meta("lid", roof)

@@ -567,16 +567,23 @@ func in_the_game() -> void:
 	var by_row: Array = picked_state()
 	app.combat.targets.show(-1)
 	app.thing_card.close()
+	app.examine_popup.close()
+	var quiet: QuietRead = app.session_controller.quiet
+	quiet.on_session_state({"role": "driving", "upstream": "connected", "game": "playing", "quiet": 1})
+	link.sent.clear()
 	await click_figure(14)
 	check(picked_state() == by_row and by_row[0] == 14 and clicked == [12, 12, 14, 14],
 		"a group member's row picks his figure, as a click on him does: %s against %s" % [by_row, picked_state()])
-	check(link.sent.is_empty() and not app.examine_popup.up(),
-		"selecting a figure sends nothing and does not open the examine dialog: %s" % [link.sent])
+	check(app.examine_popup.up() and str(quiet.out.get("text", "")).begins_with("examine ") and link.sent.is_empty(),
+		"a left click on a figure examines it quietly and opens its dialog, and sends nothing else: %s %s" % [quiet.out.get("text", ""), link.sent])
+	app.examine_popup.close()
+	quiet.stop()
 	# Tab, by the key's own action, steps on from the group's member to the innkeeper (the user, 2026-10-03: "let tab
 	# iterate everyone, for now"). He is picked and his row marked, and that is all: a card is a click's, and nothing
 	# is asked of him.
 	app.thing_card.close()
 	link.sent.clear()
+	app.combat.targets.select(14)
 	app.commands.run_bound("#target next")
 	await settle(2)
 	check(app.combat.targets.selected == 15 and app.combat.targets.shown == 14, "a pick by Tab lands on the keeper too, and the selection stays: %d" % app.combat.targets.shown)

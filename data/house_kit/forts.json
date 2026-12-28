@@ -236,6 +236,63 @@
 				{"file": "middle-of-a-camp", "kind": "fenced_camp", "plinth": [{"box": [-5.2, 5.2, -4.6, 4.6], "material": "earth", "colour": "6f624d", "top": -0.04}], "across": 9.8, "deep": 8.6}
 			]
 		},
+		"space:inside-the-mindon": {
+			"rooms": ["1835", "1838"],
+			"old": false,
+			"door_foot": [0, 0, -6.1],
+			"lamp": false,
+			"from": [
+				"Tallest and most high of the towers that stands upon Tuna",
+				"Raised above the Great Square upon a dais, stands the lofty tower of the Eldalie.",
+				"The colour of untrodden snow, this pinnacle contains the mighty lamp of Tirion",
+				"Large arched windows surround the lower level of the tower, while similarly styled windows dot the upper floors."
+			],
+			"shapes": [
+				{"file": "elven-mindon", "kind": "mindon", "base": 4.4, "across": 10.8, "high": 39.65, "light": {"sill": 32.4, "wide": 1.7, "tall": 2.2, "across": 2.3}, "lights": [0.0], "plinth": [{"at": [0, 0], "across": 14.2, "sides": 32, "top": 0.2, "low": -0.35, "colour": "e4e2da"}, {"box": [-3.5, 3.5, -8.2, -3.0], "top": 0.18, "low": -0.35, "colour": "e4e2da"}, {"at": [0, 0], "across": 13.6, "sides": 32, "top": -0.35, "low": -12, "colour": "d8d6ce"}, {"box": [-3.25, 3.25, -7.95, -3.0], "top": -0.35, "low": -12, "colour": "d8d6ce"}, {"at": [0, 0], "across": 14.2, "sides": 32, "top": -2.0, "low": -2.35, "colour": "e4e2da"}, {"at": [0, 0], "across": 14.8, "sides": 32, "top": -4.6, "low": -12, "colour": "cfcdc5"}]}
+			]
+		},
+		"space:elostirion": {
+			"rooms": ["1494", "1191"],
+			"old": false,
+			"door_foot": [0, 0, -4.25],
+			"from": [
+				"On the top of this hill stands a high, white tower completely made of stone.",
+				"It rises several hundred feet toward the sky",
+				"A large window, facing south",
+				"There is a large arched window facing west",
+				"A small ladder leads up to the roof of the tower."
+			],
+			"shapes": [
+				{"file": "elven-elostirion", "kind": "elostirion", "base": 3.6, "across": 8.3, "high": 36.0, "plinth": [{"at": [0, 0], "across": 8.5, "colour": "e4e2da"}]}
+			]
+		},
+		"space:black-stone-corridor": {
+			"rooms": ["119775", "119773"],
+			"old": true,
+			"door_foot": [0, 0, -3.3],
+			"from": [
+				"An aged looking tower is camouflaged by the forest to the north.",
+				"Vines have scaled their path up the tower walls as well and small strands of ivy are draped over the top of the door frame.",
+				"black stone",
+				"white mortar",
+				"a white-speckled stone",
+				"Four circular openings were carved into the tower walls and lined with an iron frame"
+			],
+			"shapes": [
+				{"file": "elven-black-tower", "kind": "black_tower", "base": 2.8, "across": 6.5, "high": 11.0, "roof": 3.2, "door": {"wide": 1.25, "tall": 2.3, "leaf": true}, "plinth": [{"at": [0, 0], "across": 6.0, "colour": "6e6c66"}]}
+			]
+		},
+		"space:wooden-foyer-home": {
+			"rooms": ["17697", "2016"],
+			"old": false,
+			"from": [
+				"Although this gigantic tree is still alive, the centre was hollowed long ago.",
+				"The elegance of this place makes it clear that someone, or something, lives here."
+			],
+			"shapes": [
+				{"file": "elven-tree-stones", "kind": "root_stones", "stones": [[-5.6, -2.6, 0.75, 0], [-3.1, -3.7, 0.45, 1], [1.9, -3.9, 0.55, 2], [5.2, -1.9, 0.9, 3], [4.1, 2.8, 0.6, 4], [-4.6, 2.9, 0.5, 5]], "plinth": [{"at": [0, 0], "across": 5.0, "colour": "5a5246"}], "props": [{"model": "res://assets/props/meshy-trees-1119/Tree_Ancient_Giant.glb", "at": [0, 0], "across": 16.0, "deep": 9.0, "tall": 15.1}]}
+			]
+		},
 		"space:stone-walled-corridor-2": {
 			"rooms": ["113019", "113020", "113021", "113022", "113030", "113031", "113760"],
 			"old": false,
