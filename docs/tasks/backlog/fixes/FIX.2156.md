@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Reproduction and acceptance
+
+Rented host, baked main deb2541994, 28 December. Logs in storage/rented/results/main-1228-091543-134399/tests. User asked “What about those 3 failing checks, have they been addressed?” Coordinator fbddba362437 requested separate tracking after nb4. Confirm against room evidence before changing behaviour. murals_smoke fails four checks. Restore or account for the painting in 1773, other-tall-crude-carved-figures in 12916 and east-temple-blue-veins in 5608. Paint on rock must leave objects in front uncoloured. Same failures on 4f55149a15. Check room readings and actual surfaces, rerun murals_smoke. The separate duplicate in 38244 is under FIX.2008.
