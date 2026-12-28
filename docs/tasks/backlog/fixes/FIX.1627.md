@@ -65,3 +65,7 @@ Built 5425322803 on fix/1627-dainty-home-1228: four wide ground-floor windows (t
 ## Note 2026-12-28
 
 Pictures of 2aeb2886a5 (storage/topics/fix-1627/shots/): windows east, west and north-west drawn; the planned second north window (x +4) is missing in the game, back to the builder. The roof is not judged yet: the views stood inside the room.
+
+## Note 2026-12-28
+
+North window moved from x=+4 to x=+9 (a918d687ef): x=+4 sat on the seam between two baked wall edges (117088 / 117078 stretches), so neither drew its glass. Cause and views: storage/topics/fix-1627/build.md.
