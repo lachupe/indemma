@@ -125,3 +125,7 @@ NOT CURED: from 105228 looking west a full wall still hangs over the bridge with
 - remaining: after the third batch's bake: pictures of 105228, 105229 and 117068
 - source: storage/topics/bugfixing-1224b/review-independent-74.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+- 2026-12-28, pictures of main 6bd69ee953 (baked), looked at by the Bugfixing main session: holds. 105228, 105229 and 117068: no wall foot in the air beside the bridges (storage/rented/results/probe-look-nb4-1228-1228-075758-3343818/pics/1700_*.png).
