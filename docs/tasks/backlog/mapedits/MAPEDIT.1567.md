@@ -186,3 +186,7 @@ Interior feat/rivendell-stone-1227 @ 41986e43cd landing gate passed in 293s, 19/
 ## Note 2026-12-28
 
 integration/rivendell-valley-1228 @ 142d4566d7 resolves nb4 and combines the outdoor wall heights, routes, cottage, beech, deep terrain, river, galleries, pavilion and trail rock. Gate at 723bf8cb61 48 Python modules green, 21/22 Godot green, structure_dial_smoke fixture updated at 83f9a207ec then green at 142d4566d7. Bake asks remerge once nb4 lands, followed by final gate. Capture gallery valley-59bdebd4fd is a partial preview, side_chunks still previous geometry. Seven-town lore 6207cf929d separate.
+
+## Note 2026-12-28
+
+User decision, 2026-12-28 on the western hillside left of the bridge: “Stagger the paths uphill and keep the existing exits”. Preserve the bridge, pavilion, doors and all exit directions. Five-room preview at storage/topics/rivendell-final-1228/groves.md.
