@@ -12,23 +12,19 @@ verification: {}
 # FIX.2129 — Signal 11 in a picture run while land builds: tile_store.gd section() read from a pool thread (seen once, memory low)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found during FIX.2011 on 27 Dec 2026: a picture run on the rented machine died with signal 11 while the land was building.
+Outcome: find why a pool thread's read of tile_store.gd section() (from room_fill.gd _whole_tile / _read_at) can crash, and cure it where it arises. Not FIX.855 (another crash; its propagate_notification line is the crash handler's own print). Seen once, with low memory (available_mb=540); cause unproven.
+Constraints: prove the cause or reproduce it before changing code; no retry, delay or memory limit that only hides the crash.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The cause is named with its proof: which shared state the pool thread reads and who else writes or frees it, or evidence that memory ran out.
+- A test or repeatable run fails before the cure and passes after it. If it cannot be reproduced, the ticket says so with the runs tried.
+- Rooms still fill from the land tiles off the main thread, with no new hitch while the land builds.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Chosen with the cause; at least a repeat of the failing picture run (#view during "Building the land") and the landing gate. Log: storage/rented/results/probe-2011-models-1227-1227-145404-2352915/run.log
 
 ## Decisions and evidence
 
