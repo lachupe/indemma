@@ -285,7 +285,7 @@ func place_model(path: String, across: float, deep: float, tallest: float, aside
 	for each: Array in found:
 		var solid: Material = model_material(each[2])
 		var source: Material = each[2]
-		var cards: bool = path == RoomTrees.PlatformOak.PATH and source.has_meta(Palette.CANOPY_CUTOUT)
+		var cards: bool = (each[0] as Mesh).has_meta(Palette.CANOPY_CUTOUT)
 		if cards:
 			var leaf := Palette.shade(source as StandardMaterial3D, model_look.get("tint", Palette.COUNTRY), float(model_look.get("saturation", Palette.SATURATION)))
 			solid = TreeStand.crown_material(leaf, "", each[0], 0)
