@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The column's lines have the icons' colour and stand clear of the buttons"}
+topic_plan: "self"
+fast_check: "hud_lower_right_smoke"
+deep_check: "landing gate and a picture"
 ---
 
 # FIX.2163 — The lines between the sections of the vertical button column are hardly visible
