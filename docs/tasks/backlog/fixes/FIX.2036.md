@@ -90,3 +90,7 @@ Bark covers of hollow trees and the leaf covers at 1191 and 11446 accepted from 
 ## Decisions and evidence
 
 27 Dec: in fix/bugfixing-joint-1227v @ dd3de27944 for tonight's bake, by way of the laptop's joint branch. Landing gate there: one red, small_town_smoke (117690), expected until the found refresh and the bake.
+
+## Decisions and evidence
+
+28 Dec: door seats are reworked to three values (front, line, open); see storage/topics/bugfixing-1224b/2036-findings.md.
