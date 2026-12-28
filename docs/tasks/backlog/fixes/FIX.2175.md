@@ -10,11 +10,12 @@ verification: {"scenario": "the three smokes end at or under the limit"}
 topic_plan: "self"
 fast_check: "the three named smokes"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/bugfixing-nobake-1228h"
 worktree: "mume3d-bf-1776"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-nobake-1228h", "started": "2026-12-28T15:43:44Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "1f62bf01ac0c", "verdict": "land", "check": ["containers_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-114.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2175 — Three tests leave more objects behind than allowed on main: containers_smoke 77, placement_contract_smoke 63, portal_icons_smoke 130 (limit 50)
@@ -53,3 +54,14 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-28 · 1f62bf01ac0c · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 1f62bf01ac0c
+- verdict: land
+- check: containers_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-114.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
