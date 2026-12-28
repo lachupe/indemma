@@ -10,6 +10,8 @@ verification: {"scenario": "Exercise TestCombatLines and loot_dialog_smoke again
 topic_plan: "self"
 fast_check: "TestCombatLines"
 deep_check: "loot_dialog_smoke"
+implementers: ["codex-inventory"]
+review: {"reviewer": "reviewhighbags", "model": "Codex high", "day": "2026-12-28", "sha": "ad2488b70e", "verdict": "land", "check": ["loot_dialog_smoke", "indemma-libs:TestSpeech", "indemma-libs:TestCombatLines"], "source": "storage/readings/indemma-info/bags2.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 ---
 
 # FEAT.840 — Optional coin looting after verified mob kills
@@ -34,3 +36,14 @@ Use existing MMapper packages and Indemma session readers. Evidence in storage/r
 ## Handoff / resume
 
 Review and gate the combined client and core branches before landing.
+
+## Independent review 2026-12-28 · ad2488b70e · reviewhighbags
+
+- reviewer: reviewhighbags
+- model: Codex high
+- day: 2026-12-28
+- sha: ad2488b70e
+- verdict: land
+- check: loot_dialog_smoke, indemma-libs:TestSpeech, indemma-libs:TestCombatLines
+- source: storage/readings/indemma-info/bags2.md
+- recorded_by: 01a2b54e-b36a-7660-93ef-dec2dde4b5f0
