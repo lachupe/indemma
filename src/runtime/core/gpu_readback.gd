@@ -661,6 +661,7 @@ static func copy(mesh: Mesh) -> Mesh:
 	result.resource_name = source.resource_name
 	result.custom_aabb = source.custom_aabb
 	result.shadow_mesh = source.shadow_mesh
+	FarLevels.probe(result, "copy " + source.resource_path + " " + source.resource_name)
 	result.lightmap_size_hint = source.lightmap_size_hint
 	return result
 

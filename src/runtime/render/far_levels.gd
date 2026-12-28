@@ -57,6 +57,7 @@ static func with_levels(mesh: Mesh) -> Mesh:
 	result.resource_name = source.resource_name
 	result.custom_aabb = source.custom_aabb
 	result.shadow_mesh = source.shadow_mesh
+	probe(result, source.resource_path + " " + source.resource_name)
 	for key: StringName in source.get_meta_list():
 		if key in [GpuReadback.KEPT, GpuReadback.WHOLE, GpuReadback.SURFACES]:
 			continue
@@ -64,6 +65,18 @@ static func with_levels(mesh: Mesh) -> Mesh:
 		result.set_meta(key, (value as Array).duplicate() if value is Array else (value as Dictionary).duplicate() if value is Dictionary else value)
 	result.set_meta(MADE, true)
 	return result
+
+static func probe(result: ArrayMesh, label: String) -> void:
+	var shadow: ArrayMesh = result.shadow_mesh
+	if shadow == null:
+		return
+	for surface: int in range(mini(result.get_surface_count(), shadow.get_surface_count())):
+		var main_lods: int = (RenderingServer.mesh_get_surface(result.get_rid(), surface).get("lods", []) as Array).size()
+		var shadow_lods: int = (RenderingServer.mesh_get_surface(shadow.get_rid(), surface).get("lods", []) as Array).size()
+		if shadow_lods < main_lods:
+			print("PROBE2145 short ", label, " surface ", surface, " main ", main_lods, " shadow ", shadow_lods)
+	if OS.get_environment("PROBE_2145") == "noshadow":
+		result.shadow_mesh = null
 
 static func heavy(mesh: ArrayMesh) -> bool:
 	for surface: int in range(mesh.get_surface_count()):
