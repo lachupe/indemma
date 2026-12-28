@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House Kit Grey Havens"
 verification: {"visual": "The street narrows while doors and paths remain clear"}
 topic_plan: "self"
 fast_check: "Compare room rectangles and connected exits, check profiles"
 deep_check: "Inspect streets and harbour models on the shared bake"
+implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "House Kit Grey Havens"]
+stage: "in-progress"
+branch: "feat/havens-streets-1228"
+worktree: "mume3d-havens-streets-1228"
+assignment: {"session": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "name": "House Kit Grey Havens", "machine": "archalpha", "worktree": "mume3d-havens-streets-1228", "branch": "feat/havens-streets-1228", "started": "2026-12-28T08:24:50Z"}
 ---
 
 # MAPEDIT.1579 — Grey Havens street widths, building layout and special place study
