@@ -78,3 +78,7 @@ The three named ways (11312 east, 11319 north, 2237 south) are drawn by the hous
 - remaining: the third batch's gate and landing
 - source: storage/topics/bugfixing-1224b/review-independent-64.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+- 2026-12-28, pictures of main deb2541994, looked at by the Bugfixing main session: holds. Found: 11312 east and 11319 north show the tree house their way leads to, 2237 south the barn (storage/rented/results/probe-look-nb4c-1228-1228-095540-670942/pics/1957_*.png).
