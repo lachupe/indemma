@@ -9,20 +9,21 @@ owner: "unassigned"
 verification: {}
 ---
 
-# FIX.2161 — The foot of a post of the room above shows as a block under the ceiling of the room below (111188 north, 111186 north)
+# FIX.2161 — What a room of the storey above lays shows inside the room below it (111188 east and north, 111186 north)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-28, on pictures of 111188 and 111186: "This is still broken though?". Found while judging FIX.1986.
+Outcome: nothing a room of the storey above lays shows inside the room below it.
+Measured (side_pieces.bin of fix/1986 @ 4b403580e4), Rivendell, where the storey above starts inside the height of the room below:
+- 111188 east: the hedge of 7989:west (storey -2, `filler` thicket) hangs as green bundles before the door of the room below.
+- 111186 north: the lattice railing of 104156:south (storey -2) hangs before the wall.
+- 111188 north, 111186 north: the foot of the posts of 7991:south shows as a block under the ceiling.
+FIX.1986 cures posts that reach below their own floor; courses, railings and the last bit of a post are left.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The three places show nothing of the room above from inside, and the room above keeps its own hedge and railing from its own side.
+- The same case is counted over the map; the cure is a rule, with a test red before it.
 
 ## Validation
 

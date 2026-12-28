@@ -12,17 +12,18 @@ verification: {}
 # FIX.2162 — Outdoor stone walls and wooden palisades stand inside rooms built of a people's own pieces (111188 west, 111186 north)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-28, on pictures of 111188 and 111186: "What is this city wall doing in the building?" and "And this wood in the walls? What is it? Seems broken too".
+Outcome: a side of a room built of a people's own pieces (kit) never lays the general outdoor course (battlement wall, palisade, hedge).
+Measured (side_pieces.bin of fix/1986 @ 4b403580e4, edges.json.gz of main):
+- 111187:east|111188:west, an open way between two roofed ledge rooms of Rivendell: `enclosure` pieces of the general kind "wall" and two `frame` posts, though the edge record names the kit doorway (house_parts/rivendell/gate). 111188 south, the same kind of record, gets the kit doorway.
+- 111186:north, the closed side of the marble bridge: `core` pieces of the general kind "fence" (broken palisade, logs) behind the bridge's own railing. Its words: "white marble railings", "a slight recess in the cliff wall".
+- Ways with a general wall and gate posts: 26 on the map; in 6 both rooms have kit walls: 113223:south|113254:north, 113223:west|113227:east, 3856:north|3857:south, 111187:east|111188:west, 123229:north|123230:south, 1766:east|1767:west. Open-air courts among them may be right (3856, 1766). Closed sides are not counted yet.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 111188 west shows the Rivendell doorway or an open passage, no battlement; 111186 north shows no palisade behind the marble railing.
+- Every way and every closed side of a kit room that lays a general course is counted over the map and named as wanted (an open yard whose words say so) or cured by the rule.
+- Red test before the cure.
 
 ## Validation
 
