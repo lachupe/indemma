@@ -1,0 +1,126 @@
+{
+	"name": "smooth-rock-1228",
+	"who": "House kit, 2026-12-28",
+	"rooms": [
+		{
+			"room": "map:119134",
+			"frame": "space:the-troll-caves",
+			"fields": {
+				"wall_kit": "finish_smooth_rock"
+			},
+			"evidence": "Smoothly cut natural rock: The rock of this chamber \"is oddly smooth\"; the tunnel north is \"remarkably straight and level\". Undo: drop this line (spec smooth-rock-1228)."
+		},
+		{
+			"room": "map:8135",
+			"frame": "space:sloping-corridor",
+			"fields": {
+				"wall_kit": "finish_smooth_rock"
+			},
+			"evidence": "Smoothly cut natural rock: \"The floors and walls here are unadorned, but smooth and well-proportioned\". Undo: drop this line (spec smooth-rock-1228)."
+		},
+		{
+			"room": "map:60224",
+			"frame": "space:back-corridor",
+			"fields": {
+				"wall_kit": "finish_black_rock"
+			},
+			"evidence": "Smoothly cut natural rock: The walls \"are masked by an eerie black which extends from the ceiling\" to the floor; smooth cut rock under it is our choice. Undo: drop this line (spec smooth-rock-1228)."
+		},
+		{
+			"room": "map:60225",
+			"frame": "space:back-corridor",
+			"fields": {
+				"wall_kit": "finish_black_rock"
+			},
+			"evidence": "Smoothly cut natural rock: \"The corridor seems endless in the pitch black surroundings\"; the black rock of the corridor is our choice. Undo: drop this line (spec smooth-rock-1228)."
+		},
+		{
+			"room": "map:60226",
+			"frame": "space:back-corridor",
+			"fields": {
+				"wall_kit": "finish_black_rock"
+			},
+			"evidence": "Smoothly cut natural rock: \"An eerie black extends from the floor to the ceiling\"; smooth cut rock under it is our choice. Undo: drop this line (spec smooth-rock-1228)."
+		},
+		{
+			"room": "map:60227",
+			"frame": "space:back-corridor",
+			"fields": {
+				"wall_kit": "finish_black_rock"
+			},
+			"evidence": "Smoothly cut natural rock: \"Scrape marks line the walls\"; the black rock of the corridor beside it is our choice. Undo: drop this line (spec smooth-rock-1228)."
+		},
+		{
+			"room": "map:60229",
+			"frame": "space:back-corridor",
+			"fields": {
+				"wall_kit": "finish_black_rock"
+			},
+			"evidence": "Smoothly cut natural rock: \"The black walls of the chamber\"; smooth cut rock is our choice. Undo: drop this line (spec smooth-rock-1228)."
+		},
+		{
+			"room": "map:60230",
+			"frame": "space:back-corridor",
+			"fields": {
+				"wall_kit": "finish_black_rock"
+			},
+			"evidence": "Smoothly cut natural rock: The walls are \"an eerie black\"; smooth cut rock is our choice. Undo: drop this line (spec smooth-rock-1228)."
+		},
+		{
+			"room": "map:60231",
+			"frame": "space:back-corridor",
+			"fields": {
+				"wall_kit": "finish_black_rock"
+			},
+			"evidence": "Smoothly cut natural rock: No wall colour in the words, \"Along the walls there are shackles\"; the black rock of the corridor is our choice. Undo: drop this line (spec smooth-rock-1228)."
+		},
+		{
+			"room": "map:60232",
+			"frame": "space:back-corridor",
+			"fields": {
+				"wall_kit": "finish_black_rock"
+			},
+			"evidence": "Smoothly cut natural rock: No wall words; the black rock of the corridor is our choice. Undo: drop this line (spec smooth-rock-1228)."
+		},
+		{
+			"room": "map:60233",
+			"frame": "space:back-corridor",
+			"fields": {
+				"wall_kit": "finish_black_rock"
+			},
+			"evidence": "Smoothly cut natural rock: No wall words; the black rock of the corridor is our choice. Undo: drop this line (spec smooth-rock-1228)."
+		},
+		{
+			"room": "map:60832",
+			"frame": "space:back-corridor",
+			"fields": {
+				"wall_kit": "finish_black_rock"
+			},
+			"evidence": "Smoothly cut natural rock: A closet of relics, no wall words; the black rock of the corridor is our choice. Undo: drop this line (spec smooth-rock-1228)."
+		},
+		{
+			"room": "map:118957",
+			"frame": "space:the-troll-caves",
+			"fields": {
+				"wall_kit": "dwarven"
+			},
+			"evidence": "This chamber keeps the wall it wears today, so that the new finish in the same space does not move it. Undo: drop this line (spec smooth-rock-1228)."
+		},
+		{
+			"room": "map:8132",
+			"frame": "space:sloping-corridor",
+			"fields": {
+				"wall_kit": "dwarven_cut"
+			},
+			"evidence": "This passage keeps the wall it wears today, so that the new finish in the same space does not move it. Undo: drop this line (spec smooth-rock-1228)."
+		},
+		{
+			"room": "map:60223",
+			"frame": "space:back-corridor",
+			"fields": {
+				"wall_kit": "dwarven"
+			},
+			"evidence": "The marble archway: it keeps the wall it wears today, so that the new finish in the same space does not move it. Undo: drop this line (spec smooth-rock-1228)."
+		}
+	]
+}
