@@ -7,7 +7,7 @@ const FOLDER := "res://tools/great_way_stage"
 
 class Built extends RefCounted:
 	var root := Node3D.new()
-	var data: Dictionary = {}
+	var data: Dictionary
 	var ways: Dictionary[String, GreatWay.Way] = {}
 	var stone := GreatWay.Sheet.new()
 	var props := SurfaceTool.new()
@@ -54,7 +54,7 @@ static func read(name: String) -> Dictionary:
 	return TypedRead.dict_of(JSON.parse_string(FileAccess.get_file_as_string("%s/%s.json" % [FOLDER, name])))
 
 
-static func build(data: Dictionary, versions: Dictionary = {}) -> Built:
+static func build(data: Dictionary, versions: Dictionary) -> Built:
 	var built := Built.new()
 	built.data = data
 	for entry: Variant in TypedRead.arr(data, "roads"):
@@ -166,11 +166,35 @@ static func _block(built: Built, centre: Vector3, size: Vector3, shade: float) -
 	built.add_prop(GpuReadback.made(tool), Transform3D.IDENTITY)
 
 
+static func _canted(built: Built, centre: Vector3, size: Vector3, shade: float, cant: float, top_only: bool) -> void:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	DwarvenHall.block(tool, centre, size, shade)
+	var faces := GpuReadback.made(tool).surface_get_arrays(0)
+	var points: PackedVector3Array = faces[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = faces[Mesh.ARRAY_NORMAL]
+	for i: int in points.size():
+		if not top_only or points[i].y > centre.y:
+			points[i].y -= cant * (points[i].z - centre.z)
+		if not top_only or normals[i].y > 0.5:
+			normals[i] = Vector3(normals[i].x, normals[i].y, normals[i].z + cant * normals[i].y).normalized()
+	faces[Mesh.ARRAY_VERTEX] = points
+	faces[Mesh.ARRAY_NORMAL] = normals
+	var shaped := SurfaceTool.new()
+	shaped.begin(Mesh.PRIMITIVE_TRIANGLES)
+	GpuReadback.append_arrays(shaped, faces, Transform3D.IDENTITY)
+	built.add_prop(GpuReadback.made(shaped), Transform3D.IDENTITY)
+
+
 static func _blocks(built: Built) -> void:
 	for entry: Variant in TypedRead.arr(built.data, "blocks"):
 		var v: Array[float] = []
 		v.assign(TypedRead.arr_of(entry))
-		_block(built, Vector3(v[0], v[2], -v[1]), Vector3(v[3], v[5], v[4]), v[6])
+		var centre := Vector3(v[0], v[2], -v[1])
+		if v.size() == 7:
+			_block(built, centre, Vector3(v[3], v[5], v[4]), v[6])
+		else:
+			_canted(built, centre, Vector3(v[3], v[5], v[4]), v[6], v[7], v.size() > 8)
 	for entry: Variant in TypedRead.arr(built.data, "gilt"):
 		var v: Array[float] = []
 		v.assign(TypedRead.arr_of(entry))
@@ -229,9 +253,7 @@ static func _bracket(built: Built, at: Vector3, face: Vector3, lit: bool, lights
 	_block(built, at + face * 0.55 + Vector3.UP * 0.305, Vector3(0.52, 0.11, 0.52), 0.62)
 	if not lit:
 		return
-	var glow := StandardMaterial3D.new()
-	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	glow.albedo_color = Color(1.0, 0.66, 0.3)
+	var glow := MaterialLibrary.standard(Color(1.0, 0.66, 0.3), 1.0, MaterialLibrary.UNSHADED)
 	var box := BoxMesh.new()
 	box.size = Vector3(0.36, 0.3, 0.36)
 	var instance := MeshInstance3D.new()

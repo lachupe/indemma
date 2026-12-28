@@ -50,7 +50,7 @@ func run() -> void:
 	var fork := _Place.read("fork")
 	_check_place("fork slope", _Place.build(fork, {"right": "slope"}))
 	_check_place("fork steps", _Place.build(fork, {"right": "steps"}))
-	_check_place("scary", _Place.build(_Place.read("scary")))
+	_check_place("scary", _Place.build(_Place.read("scary"), {}))
 	print("great_way_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "ok"])
 	end_test(1 if failed else 0)
 

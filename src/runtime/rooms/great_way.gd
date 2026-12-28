@@ -535,7 +535,7 @@ class Way extends RefCounted:
 	func _prop(tool: SurfaceTool) -> void:
 		var made := GpuReadback.made(tool)
 		prop_count += triangles_of(made)
-		props.append_from(made, 0, Transform3D.IDENTITY)
+		GpuReadback.append(props, made, 0, Transform3D.IDENTITY)
 
 	static func triangles_of(mesh: ArrayMesh) -> int:
 		var indices := mesh.surface_get_array_index_len(0)
