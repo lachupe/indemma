@@ -74,3 +74,7 @@ From MAPEDIT.662 (115023): cover_plan.gd gives tall_grass half the short blades 
 ## Decisions and evidence
 
 Count over the map (review 109, computed): 2326 of 19031 rooms have tall grass in their ground, 1112 of them wholly.
+
+## Decisions and evidence
+
+28 Dec: 2000-sheet.png is out of date. FEAT.837 (on main since nb5) changed lean, colours and least height of the same tall grass; merge main and take the pictures again before anyone judges.
