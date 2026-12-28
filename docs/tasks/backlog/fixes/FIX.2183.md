@@ -7,22 +7,19 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2183 — Two system dialogs (data program, request picture) can be dragged over the tool column while they are open
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: left over by the review of FIX.2115 on 2026-12-28; no words of the user.
+Outcome: the two dialogs behave at the tool column as every other window does since FIX.2115, or the ticket says why a system dialog cannot.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The dialog that picks the data program and the one that picks a request's picture cannot be left lying over the tool column, or it is shown that the operating system owns their place.
+- window_move_resize_smoke covers both, or names why it cannot.
 
 ## Validation
 
