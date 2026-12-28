@@ -73,6 +73,7 @@
 	"kits": {
 		"dwarven": {
 			"dir": "dwarven",
+			"fitted_halls": ["space:the-dwarven-halls-of-the-blue-mountains"],
 			"base": "worked",
 			"own_colour": true,
 			"leaf": "stone",

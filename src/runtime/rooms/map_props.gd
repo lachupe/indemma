@@ -1,6 +1,8 @@
 class_name MapProps
 extends RefCounted
 
+const DwarvenHall = preload("res://src/runtime/rooms/dwarven_hall.gd")
+
 const HouseFurniture = preload("res://src/runtime/houses/house_furniture.gd")
 const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
@@ -647,7 +649,7 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 			continue
 		var holder: Node3D = place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
 		if not piled:
-			own_pillar(holder, room, catalogue)
+			own_pillar(holder, room, catalogue, text)
 			reach_ceiling(holder, room, catalogue, overlay)
 		PropArrangement.slim(holder)
 		holder.name = kind
@@ -773,8 +775,22 @@ static func mark(holder: Node3D, kind: String, name: String, appearance: String,
 	holder.set_meta("movable", false)
 	holder.set_meta("arranged", arranged)
 
-static func own_pillar(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> void:
+static func own_pillar(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue, text: String = "") -> void:
 	if room == null:
+		return
+	if room.wall_kit == "dwarven" and room.masonry == "worked" and DwarvenHall.applies(catalogue, room.id):
+		for child: Node in holder.get_children():
+			holder.remove_child(child)
+			child.free()
+		var column := DwarvenHall.Column.new()
+		column.name = "HallColumn"
+		var finish := DwarvenHall.finish_of(text)
+		column.mesh = DwarvenHall.column(RoomCeiling.standard_edge(), finish)
+		column.finish = finish
+		column.scale = Vector3(0.85, 1, 0.85)
+		holder.add_child(column)
+		holder.set_meta("extent", extent_of(holder))
+		holder.set_meta("bed", BED_STONE)
 		return
 	var parts: Array[Mesh] = pillar_parts_of(room, catalogue)
 	if not parts.is_empty():
@@ -831,12 +847,17 @@ static func reach_ceiling(holder: Node3D, room: MapRoomView, catalogue: MapCatal
 	var top: float = RoomCeiling.height_over(room, catalogue, overlay, Vector3(holder.position.x, 0.0, holder.position.z)) - holder.position.y
 	if top < 1.5:
 		return
-	if holder.has_meta("pillar_parts"):
-		var parts: Array[Mesh] = []
-		parts.assign(holder.get_meta("pillar_parts"))
+	var column := holder.get_node_or_null("HallColumn") as DwarvenHall.Column
+	if holder.has_meta("pillar_parts") or column != null:
 		var tall: float = (top + CEILING_INTO) / holder.scale.y
 		if room.sky == BakedRooms.ROOFED and BakedRooms.flag(catalogue, room.id, "encloses"):
 			tall = minf(tall, extent.end.y)
+		if column != null:
+			column.mesh = DwarvenHall.column(tall, column.finish)
+			holder.set_meta("extent", extent_of(holder))
+			return
+		var parts: Array[Mesh] = []
+		parts.assign(holder.get_meta("pillar_parts"))
 		stand_parts(holder, room, parts, tall)
 		return
 	var ratio: float = (top + CEILING_INTO) / (extent.end.y * holder.scale.y)

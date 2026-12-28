@@ -119,6 +119,9 @@ static func wall_parts(room: MapRoomView, side: int) -> Array[Dictionary]:
 		return none
 	var out: Array[Dictionary] = []
 	out.assign(room.built_facts.wall_parts[side])
+	if room.wall_kit == "dwarven" and RoomCeiling.DwarvenHall.applies(room._catalogue, room.id):
+		var plan := RoomCeiling.plan_for(room, room._catalogue, room._overlay)
+		out.append_array(RoomCeiling.DwarvenHall.piers(plan, side))
 	return out
 
 static func wall_parts_for(room: MapRoomView, catalogue: MapCatalogue, side: int) -> Array[Dictionary]:
