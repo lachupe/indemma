@@ -12,36 +12,27 @@ verification: {}
 # FIX.2196 — Rivendell entrance gallery ceiling, carved stone, stair and shadow under the observatory
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User on Dec 28, “Keep going, please. Have the workers improve the ceiling, the stairs and the stonework around the arch. It is still very dark under there. Show me the same view after the next bake.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Also is the dome sort of flying without the basement?”
+
+Follow ADR 0548 and building.storey_slot. Preserve painted entry, access, walk surfaces and cutaway.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Give the gallery a finished underside and a pale carved stone edge. Keep open stair holes.
+- Make the stair side and painted arch legible under the gallery without changing world exposure or time.
+- Check whether the glass dome has support and explain the view from below.
+- Compare 8036 east at pitch 0.11 in clear weather at 12.5 after the next bake.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Test the geometry and light rules, then inspect the same approach and the observatory externally.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Previous camera in storage/topics/rivendell-final-1228/paint.views on the test machine.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+House kit Rivendell, following integration/rv-stairs-1228.
