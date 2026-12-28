@@ -127,3 +127,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Blue Mountains assessment
 
 Room 84 is SHALLOW with water, a boat flag and two canoes. Room 17652 west is a promontory overlooking the plains. Preserve the open park and pond. Looking west at 272.1 degrees, check the pond surface beneath the carp and give the painted vault a finished outside face where room 81 meets the park. Keep the sky painting inside.
+
+## Decisions and evidence
+
+28 Dec, the user on the sheet of 1583-1585: "On the screenshot we can still see the hall opening to the right" (read as: right of the right pier, under the painted ceiling, seen from 84). The hall front waits for an answer of the Blue Mountains session 01a2ba4d (who builds it; clash in dwarven_hall.gd with feat/dwarf-inlay-1228 and feat/dwarf-memorial-1228).
