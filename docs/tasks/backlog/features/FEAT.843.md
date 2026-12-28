@@ -10,11 +10,12 @@ verification: {"visual": "Havens gables and trim fit their roofs and leave doors
 topic_plan: "self"
 fast_check: "tests/test_elven_dress.py"
 deep_check: "Regenerate roofs and check miniature inputs and street views"
-implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "House Kit Grey Havens"]
 stage: "in-progress"
 branch: "feat/havens-elven-detail-1228"
 worktree: "mume3d-havens-detail-1228"
 assignment: {"session": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "name": "House Kit Grey Havens", "machine": "archalpha", "worktree": "mume3d-havens-detail-1228", "branch": "feat/havens-elven-detail-1228", "started": "2026-12-28T01:38:13Z"}
+implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "House Kit Grey Havens"]
+review: {"reviewer": "Codex review", "model": "Codex", "day": "2026-12-28", "sha": "270d8b31de01", "verdict": "land", "check": ["test_elven_dress.py", "test_havens_small_landmarks.py"], "remaining": "Tests and two views. Later changes include slim eaves, glazed roof cost classification, gallery checks and stand-ins.", "source": "Independent review and second pre-Godot review, storage/readings/havens843/review.md and second.md", "topic": {}, "recorded_by": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f"}
 ---
 
 # FEAT.843 — Grey Havens houses wear a coastal version of Rivendell's elven ornament
@@ -51,3 +52,15 @@ Implementation in progress. Test machine reserved for nb4.
 ## Note 2026-12-28
 
 User, 28 December: I am off to sleep, make decisions yourself. Push this topic. Proceed through verification and handoff autonomously. No live play.
+
+## Independent review 2026-12-28 · 270d8b31de01 · Codex review
+
+- reviewer: Codex review
+- model: Codex
+- day: 2026-12-28
+- sha: 270d8b31de01
+- verdict: land
+- check: test_elven_dress.py, test_havens_small_landmarks.py
+- remaining: Tests and two views. Later changes include slim eaves, glazed roof cost classification, gallery checks and stand-ins.
+- source: Independent review and second pre-Godot review, storage/readings/havens843/review.md and second.md
+- recorded_by: 01a2ba48-15a0-7892-b09f-ea0ded9eaa7f
