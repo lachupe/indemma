@@ -7,6 +7,7 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Hardening"
 ---
 
 # PERF.304 — A running game holds 3.5 GB more memory since midday of 28 December
