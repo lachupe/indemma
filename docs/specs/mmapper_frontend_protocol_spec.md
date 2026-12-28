@@ -9,8 +9,8 @@ The shared mumeproto library now publishes MMapper.Log, Char.Abilities, Char.Con
 and Room.HandRaised. See FrontendPublishers, FrontendMessagesChar and ImportantLog.
 Check the session's advertised itemCommands version before sending commands. The
 Indemma session fixture advertises version 8.
-`MMapper.Char.Track` (FEAT.486) is written below as built, but is not implemented in MMapper;
-Indemma's constants and handlers for it wait.
+`MMapper.Char.Track` (FEAT.486) and `MMapper.Char.Whois` (FEAT.801) are published by the shared
+libraries (indemma-libs) and read by Indemma.
 
 **Date:** 2026-09-20  
 **Changes:** 2026-09-28: a map identity in `MMapper.Session.State` (`mapName`, `mapRooms`,
@@ -3094,7 +3094,7 @@ MMapper.Char.Track {"kind":"follow","dir":"north","pursued":true}
 MMapper.Char.Track {"kind":"end","why":"found","who":"*Elrond*","enemy":true}
 ```
 
-Listed in `Session.State` `packages` as `Char.Track` once the backend ships it. Directions are full lowercase English
+Listed in `Session.State` `packages` as `Char.Track`. Directions are full lowercase English
 words: `north`, `east`, `south`, `west`, `up`, `down`.
 
 | `kind` | Fields | Meaning |
