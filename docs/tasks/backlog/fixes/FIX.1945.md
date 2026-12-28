@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Cause
 
 way_records.keeps_leaves() lets a timber gate on a stone yard wall keep its full height leaves (exception of MAPEDIT.1385, so ask before changing it). 9 gates over 2 m beside such a wall, only this one looked at: storage/topics/bugfixing-1224b/t1894/pair3.jpg, second row. After FIX.1894's bake 113066 gets one too. Choice: a gate as high as the wall, or posts and lintel that carry a tall gate.
+
+## Cause
+
+28 Dec: the list is 15 rows, not 9 (drawn by the way object, open land on one face in a low course, a separately drawn space on the other): 104517 w, 119764 e, 104714 w, 108301 w, 110312 e, 113066 w, 113719 w, 114131 w, 118228 e (seen from 117032 west), 1485 n, 18826 s, 2125 n, 5490 n, 7325 s, 99028 w. Picture: storage/topics/bugfixing-1224b/2036-seat-before-after.png, 117032. Goal, acceptance and checks are written out in FIX.2142, folded in here; its height rule is a proposal and waits for the user's word on the exception of MAPEDIT.1385.
