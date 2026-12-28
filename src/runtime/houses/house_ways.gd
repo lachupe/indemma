@@ -138,6 +138,9 @@ static func hang_front(holder: Node3D, finish: Dictionary, room: String, centre:
 static func lined(pose: Transform3D, framing: Array) -> Transform3D:
 	var near := float("recessed" in framing)
 	var far := float("behind" in framing)
+	if "halved" in framing:
+		near = 2.0
+		far = 0.0
 	if near + far == 0.0:
 		return pose
 	return pose.translated(pose.basis.z * RECESS * 0.5 * (near - far)).scaled_local(Vector3(1.0, 1.0, 1.0 - RECESS * (near + far)))
@@ -235,7 +238,8 @@ static func log_wall(holder: Node3D, pieces: SidePieces, catalogue: MapCatalogue
 			rows = clear_of_way(rows, (line - shift)[axis], axis, width, TypedRead.num(window, "height", seats[0].y))
 		HouseKitCrown.stand_frame(holder, finish, rows, centre)
 	var kept := TypedRead.arr(TypedRead.dict(finishes, str(faces[0][0])), "framing")
-	return kept + ["planned"] + (["recessed"] if near > 0.0 else []) + (["behind"] if far > 0.0 else [])
+	var halved: Array = ["halved"] if seats.size() > 1 and faces.size() > 1 else []
+	return kept + ["planned"] + (["recessed"] if near > 0.0 else []) + (["behind"] if far > 0.0 else []) + halved
 
 static func planned_framing(framing: Array, finish: Dictionary) -> Array:
 	return framing + (["planned", "recessed"] if finish.get("recess", false) else ["planned"])
