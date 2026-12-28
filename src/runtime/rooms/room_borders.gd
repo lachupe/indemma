@@ -366,6 +366,8 @@ static func lay_border(view: MapRoomView, holder: Node3D, site: BorderSite, at: 
 	# user 2026-10-25: "Something is off in the way miniatures draw some models").
 	var carry: Basis = site.to_view.basis if site.linked else Basis.IDENTITY
 	var back: Basis = carry.inverse() * view.shape_back * carry
+	var post: Mesh = site.mesh("opening:post")
+	var timber := post.surface_get_material(0) as ShaderMaterial if post != null and post.get_surface_count() > 0 else null
 	for piece: Array in site.out:
 		var mesh: Mesh = piece[0]
 		var shade: int = piece[2]
@@ -373,7 +375,7 @@ static func lay_border(view: MapRoomView, holder: Node3D, site: BorderSite, at: 
 		place.basis = back * place.basis
 		if shade >= 0:
 			var colour: Color = view.SHADES[clampi(shade, 0, view.SHADES.size() - 1)] * (piece[3] as Color)
-			batch.add(mesh, place, view.shaded_material(mesh, WHITE_SHADE), colour, piece[4], piece[5], piece[6], piece[7], piece[8])
+			batch.add(mesh, place, timber if mesh == post and timber != null else view.shaded_material(mesh, WHITE_SHADE), colour, piece[4], piece[5], piece[6], piece[7], piece[8])
 		else:
 			batch.add(mesh, place, RoomHedges.hedge_material(view, mesh, GROWTH_SHADE), piece[3], piece[4], piece[5], piece[6], piece[7],
 				piece[8])
