@@ -38,6 +38,9 @@ The message comes from `tools/lib/baked_fixture.gd` (`_ways`), so the helper is 
 
 storage/topics/room-data-1227/235.md and review-235.md (finding 3).
 
+2026-12-28: edge_kinds_smoke bakes a two-target exit (92 east to 93 and 94) through BakedFixture.ways and is green on the rented machine at 98b4477fac, so such exits work and real maps are not affected. PERF.235's failing map and its log are gone; what made its first edge run fail is not known.
+Fault found by reading: _edge_folder() settles the folder of a failed edge run into the cache under its key; a later good run cannot rename over it and is thrown away, so the message repeats without the Python error. That is what this ticket now fixes.
+
 ## Handoff / resume
 
 Not started. Next action: reproduce with the smallest two-target map.
