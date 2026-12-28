@@ -161,10 +161,15 @@ func replay_marker() -> void:
 		check(warm.stage == ShaderWarmup.Stage.MARK and warm._marker_wait == 1, "%s still needs a second draw" % mode)
 		warm._drawn_now = true
 		warm._advance(16.0)
-		var overlap: bool = mode in ["warm", "resumed"]
-		var expected: int = ShaderWarmup.Stage.REVEAL if overlap else ShaderWarmup.Stage.MARK
-		check(warm.stage == expected and warm._marker_wait == 0 and not warm._wait.begun(),
-			"%s leaves on the second draw only between trusted batches" % mode)
+		check(warm.stage == ShaderWarmup.Stage.MARK and warm._marker_wait == 0 and not warm._wait.begun(),
+			"%s takes two draws before the next stage" % mode)
+		if mode in ["warm", "resumed"]:
+			warm._queue.append({})
+			warm._advance(120.0)
+			check(warm.stage == ShaderWarmup.Stage.ATTACH and warm._bind_ms == 120.0 and not warm._wait.begun(),
+				"%s uses the next frame to advance the batch and still measures a late slowdown" % mode)
+		else:
+			check(not warm._overlaps(), "%s preserves the compiler check" % mode)
 		warm.free()
 
 func shader_text() -> void:
