@@ -16,7 +16,7 @@ worktree: "mume3d-woodland-1228"
 stage_note: "User: Do all 4, please. Also study LOD."
 assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "Improving visuals track", "machine": "archalpha", "worktree": "mume3d-woodland-1228", "branch": "feat/woodland-1228", "started": "2026-12-28T01:44:04Z"}
 implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc", "Improving visuals track"]
-review: {"reviewer": "forestfinal", "model": "gpt-6-luna", "day": "2026-12-28", "sha": "5c74387b08f5", "verdict": "land", "check": ["scrub_levels_smoke", "barrier_preload_smoke", "cover_plan_smoke"], "source": "<storage>/trees794/zoom/forest2.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
+review: {"reviewer": "forestfinal", "model": "gpt-6-luna", "day": "2026-12-28", "sha": "48f978abc735", "verdict": "land", "check": ["scrub_levels_smoke", "far_levels_smoke", "barrier_preload_smoke", "cover_plan_smoke"], "source": "<storage>/trees794/zoom/forest2.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
 ---
 
 # FEAT.845 — Woodland hedge silhouettes, barrier foliage, scrub distance levels and scenery-backed berry shrubs
@@ -56,5 +56,16 @@ Work started 2026-12-28 CET on 8cb3b87a6c. Implementation and measurements pendi
 - sha: 5c74387b08f5
 - verdict: land
 - check: scrub_levels_smoke, barrier_preload_smoke, cover_plan_smoke
+- source: <storage>/trees794/zoom/forest2.md
+- recorded_by: 01a2af97-804c-7922-99be-aa7a1a71ddcc
+
+## Independent review 2026-12-28 · 48f978abc735 · forestfinal
+
+- reviewer: forestfinal
+- model: gpt-6-luna
+- day: 2026-12-28
+- sha: 48f978abc735
+- verdict: land
+- check: scrub_levels_smoke, far_levels_smoke, barrier_preload_smoke, cover_plan_smoke
 - source: <storage>/trees794/zoom/forest2.md
 - recorded_by: 01a2af97-804c-7922-99be-aa7a1a71ddcc
