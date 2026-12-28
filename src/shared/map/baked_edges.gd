@@ -8,6 +8,9 @@ const VERTICAL: Array[String] = ["up", "down"]
 const PIECE_COURSE: String = "course"
 const PIECE_SIDE: String = "side"
 const WHOLE_SIDE: String = "*"
+const UNFOUND_OPEN: String = "open"
+const UNFOUND_CLOSED: String = "closed"
+const UNFOUND_UNNAMED: String = "unnamed"
 
 const EDGES: String = "edges"
 const EXIT_DOORS: String = "exit_doors"
@@ -37,6 +40,11 @@ static func of(catalogue: MapCatalogue) -> BakedEdges:
 
 static func stands(catalogue: MapCatalogue) -> bool:
 	return catalogue.has_meta(HELD) or WorldPack.exists(MapBake.in_map(catalogue, NAME))
+
+static func unfound_word(catalogue: MapCatalogue, id: String, direction: String) -> String:
+	if direction.is_empty() or not stands(catalogue):
+		return ""
+	return TypedRead.text(of(catalogue).door(id, direction), "unfound")
 
 static func install(catalogue: MapCatalogue, table: WorldRows) -> BakedEdges:
 	var made := BakedEdges.new()

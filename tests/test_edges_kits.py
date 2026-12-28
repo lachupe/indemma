@@ -126,9 +126,9 @@ class OneWallASide(MadeUpKits):
         well = face(kit="hall", **stands(walled=True, says=True))
         record = side()
         kit_face.one_wall(record, tunnel, well)
-        self.assertEqual(record["owned_by"]["room"], "2")
-        self.assertTrue(tunnel["inner"])
-        self.assertEqual(tunnel["family"], "natural")
+        self.assertEqual((tunnel["family"], tunnel["look"]), ("natural", "earth"))
+        self.assertEqual(record["owned_by"], {"room": "1", "by": "first"})
+        self.assertEqual((well["inner"], well["kit"]), (True, "hall"))
 
     def railed_side(self, words, places, beside=(), hand=None, terrain="CITY", at="east"):
         table = dict(KITS, places=places, kits=dict(KITS["kits"], white={"base": "worked", "files": {}, "rail": "vines"}))

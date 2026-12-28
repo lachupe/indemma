@@ -68,8 +68,12 @@ func synthetic_checks() -> void:
 		"closet": {"rooms": ["12"], "front": "11 east", "origin": "hand"},
 		"cellar": {"rooms": ["20"], "front": "2 down", "origin": "hand"},
 		"shed": {"rooms": ["30"], "front": "3 east", "origin": "hand"},
-		"loft": {"rooms": ["40"], "front": "3 up", "origin": "hand", "portals": {"3 up": {"at": [11.875, -0.1875]}}}}))
+		"loft": {"rooms": ["40"], "front": "3 up", "origin": "hand", "portals": {"3 up": {"at": [11.875, -0.1875]}}}}), null,
+		{"10": {"size": {"cells": [0.75, 0.75], "in": "local", "grow": "ne"}, "local": {"space": "tower"}},
+		"20": {"size": {"cells": [0.5, 1.5], "in": "local", "grow": "ne"}, "local": {"space": "cellar"}}})
 	check(layout.warnings.is_empty(), "The made-up spaces apply without warnings: %s" % [layout.warnings])
+	check(not RectIndex.size_offset(layout, "10").is_zero_approx() and not RectIndex.size_offset(layout, "20").is_zero_approx(),
+		"Both entrances stand off their cells' middles, sized by hand")
 	var tower: Dictionary = layout.space(&"tower")
 	var cellar: Dictionary = layout.space(&"cellar")
 	check(SpaceSchema.front_stair(tower) == "up" and SpaceSchema.front_stair(cellar) == "down" and layout.space(&"closet").get("parent", "") == &"tower",

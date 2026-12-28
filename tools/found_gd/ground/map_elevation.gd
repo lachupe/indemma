@@ -41,6 +41,8 @@ static func _across_body(catalogue: MapCatalogue, id: String, side: int, on: Map
 	var other: String = LandRead.facing_in(layout, id, beyond)
 	var rise: float = layout.ground.raise_of(other) - layout.ground.raise_of(id)
 	var ground: float = layout.ground.room_floor(other) - layout.ground.room_floor(id)
+	if layout.lifted.lifts.has(id) or layout.lifted.lifts.has(other):
+		rise = ground
 	var joined: bool = ElevationRead.joined_across(catalogue, id, side, other) or ElevationRead.eased_between(layout, id, other) \
 		or squeezed(catalogue, id, other, layout)
 	var ledge: bool = ElevationRead.ledge_between(layout, id, other)
