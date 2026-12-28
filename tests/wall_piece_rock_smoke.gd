@@ -26,6 +26,7 @@ func run() -> void:
 	check_books_its_whole_length()
 	check_leaves_the_rest_alone()
 	check_carries_what_is_set_on_it()
+	check_own_guest_is_no_neighbour()
 	check_notes_only_wall_seats()
 	end_test(1 if failed else 0)
 
@@ -208,6 +209,37 @@ func check_carries_what_is_set_on_it() -> void:
 		check((record["position"] as Vector3).is_equal_approx(thing.position), "Its record follows it")
 		bulge_half = INF
 		room.free()
+
+func check_own_guest_is_no_neighbour() -> void:
+	for by_hand: bool in [false, true]:
+		for stranger: bool in [false, true]:
+			var room: MapRoomView = made_up_room()
+			var host: Node3D = made_up_piece(room)
+			host.position.x = 3.0
+			var guest := Node3D.new()
+			guest.position = Vector3(3.0, 2.0, WALL_Z + BULGE + 0.1)
+			room.add_child(guest)
+			var taken: Array[Vector3] = PropSlots.footprints(LAID, laid_at(host))
+			taken.append_array(PropSlots.footprints(LAID, laid_at(guest)))
+			HungSeat.keep(host, {"name": "table", "pinned": false, "position": host.position, "yaw": 0.0}, LAID, laid_at(host), closed_sides(), taken)
+			var lamp: Dictionary = {"name": "lamp", "pinned": by_hand, "position": guest.position, "yaw": 0.0}
+			HungSeat.keep(guest, lamp, LAID, laid_at(guest), closed_sides(), taken)
+			if not stranger:
+				HungOnRock.set_on(guest, host)
+			HungOnRock.note(host, laid_at(host))
+			var guest_from: Vector3 = guest.position
+			HungOnRock.hang(host, room, null)
+			var words: String = "by hand %s, at %s" % [by_hand, host.position]
+			if stranger:
+				check(absf(host.position.x - 3.0) > TOLERANCE, "A thing of its own in the place sends the piece along the wall: %s" % words)
+				check(guest.position.is_equal_approx(guest_from), "and stays where it is: %s" % words)
+			else:
+				check(absf(host.position.x - 3.0) < TOLERANCE and absf(host.position.z - (WALL_Z + BULGE)) < TOLERANCE,
+					"What stands on the piece does not keep it from its place: %s" % words)
+				check(absf(guest.position.z - guest_from.z - BULGE) < TOLERANCE and (lamp["position"] as Vector3).is_equal_approx(guest.position),
+					"and goes with it, its record too: %s, %s" % [guest.position, lamp["position"]])
+				check(taken.size() == 2, "Each keeps one circle: %s" % [taken])
+			room.free()
 
 func check_notes_only_wall_seats() -> void:
 	for slot: Dictionary in [{}, {"off_wall": 0.0, "fresco": 0.1}, {"off_wall": 0.0, "wall_art": {}}]:

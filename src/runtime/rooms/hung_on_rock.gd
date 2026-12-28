@@ -43,16 +43,21 @@ static func hang(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> 
 
 static func _carry(host: Node3D, from: Transform3D) -> void:
 	var by: Transform3D = host.transform * from.affine_inverse()
-	for thing: Node in host.get_parent().get_children():
-		if not thing.has_meta(HOST) or thing.get_meta(HOST) != host:
-			continue
-		var carried := thing as Node3D
-		var was: Transform3D = carried.transform
-		carried.transform = by * was
-		var held: HungSeat = HungSeat.of(carried)
+	for carried: Node3D in riding(host):
+		carried.transform = by * carried.transform
+		var held: HungSeat = HungSeat.kept(carried)
 		if held != null:
 			held.moved(carried)
-		_carry(carried, was)
+
+static func riding(host: Node3D) -> Array[Node3D]:
+	var all: Array[Node3D] = []
+	if host.get_parent() == null:
+		return all
+	for thing: Node in host.get_parent().get_children():
+		if thing.has_meta(HOST) and thing.get_meta(HOST) == host:
+			all.append(thing as Node3D)
+			all.append_array(riding(thing as Node3D))
+	return all
 
 static func _seat(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> void:
 	var hung: Array[Node] = holder.find_children("*", "MeshInstance3D", true, false).filter(
