@@ -271,6 +271,7 @@ class Build:
     look: Look
     seed: str
     rows: list[dict] = field(default_factory=list)
+    opened: bool = False
 
     def __post_init__(self) -> None:
         self.half = halves(self.look)
@@ -367,7 +368,7 @@ class Build:
     def window(self, side: str, along: float) -> None:
         look = self.look
         out = SKIN[look.wall]
-        if "shut_windows" in look.wear:
+        if "shut_windows" in look.wear and not self.stands_open(side):
             self.shut_window(side, along)
             return
         if "boarded_windows" in look.wear:
@@ -394,6 +395,13 @@ class Build:
             return
         self.lay(f"window/{side}/{along:.1f}", "home_window", self.on(side, along, WINDOW_AT, out), SIDES[side], material="home_paint", colour=look.shutter)
         self.lay(f"pane/{side}/{along:.1f}", "window_pane", self.on(side, along, WINDOW_AT, out + 0.005), SIDES[side], (0.88, 0.98, 0.08), "glass", shape="box")
+
+    def stands_open(self, side: str) -> bool:
+        tag = f"open_window:{sides_of(self.look)[side]}"
+        if tag not in self.look.wear or self.opened:
+            return False
+        self.opened = True
+        return True
 
     def shut_window(self, side: str, along: float) -> None:
         look = self.look

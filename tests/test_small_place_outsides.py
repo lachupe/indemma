@@ -234,8 +234,8 @@ class NamedOuterHomes(unittest.TestCase):
 class SeveralWays(unittest.TestCase):
     def rows(self, *ways: tuple[str, str, bool, str]) -> dict:
         return {key: {"drawer": "model:space:x", "leaf": {"kind": leaf},
-                      "faces": {"in": {"room": "1", "exit": "out", "far": far, **({"secret": True} if secret else {})}, "out": {"room": far}}}
-                for key, far, secret, leaf in ways}
+                      "faces": {"in": {"room": "1", "exit": "out", "dir": way, "far": far, **({"secret": True} if secret else {})}, "out": {"room": far, "dir": way}}}
+                for way, (key, far, secret, leaf) in zip(("north", "south"), ways)}
 
     def entries(self, rows: dict, front: str) -> tuple[str, int]:
         (key, _, _), further = outer_homes._entries("space:x", ["1"], rows, front)
@@ -251,11 +251,13 @@ class SeveralWays(unittest.TestCase):
     def test_a_hidden_way_gets_no_doorway(self) -> None:
         self.assertEqual(self.entries(self.rows(("a", "2", False, "none"), ("b", "3", True, "none")), "2"), ("a", 0))
 
-    def test_a_front_way_hidden_and_covered_outside_is_still_the_front(self) -> None:
+    def test_a_front_way_that_gets_no_door_is_still_the_front(self) -> None:
         rows = self.rows(("a", "2", False, "none"), ("b", "3", False, "none"))
-        rows["a"]["faces"]["out"] |= {"secret": True, "covered": True}
-        self.assertEqual(self.entries(rows, "2"), ("a", 1))
-        self.assertEqual(self.entries(rows, "3"), ("b", 0))
+        rows["a"]["faces"]["in"] |= {"secret": True, "covered": True}
+        with self.assertRaises(ValueError):
+            outer_homes._entries("space:x", ["1"], rows, "2")
+        (key, _, _), further = outer_homes._entries("space:x", ["1"], rows, "2", ("north",))
+        self.assertEqual((key, len(further)), ("a", 1))
 
     def test_a_further_way_with_a_door_of_its_own_is_refused(self) -> None:
         with self.assertRaises(ValueError):
@@ -288,6 +290,15 @@ class SeveralWays(unittest.TestCase):
         for way in ({"doorways": (("back", 0.4),)}, {"extra_doors": ("back",)}):
             with self.subTest(way=way), self.assertRaisesRegex(ValueError, "cannot fall"):
                 homes.laid(replace(whole, **way), "space:x", "south")
+
+
+def hidden_covered_outside(row: dict, inner: dict) -> bool:
+    outer = next(face for face in row["faces"].values() if face["room"] == inner["far"])
+    return bool(outer.get("secret") and outer.get("covered"))
+
+
+def listed_outer_homes() -> dict:
+    return {space: overrides for space, _, overrides in outer_homes.OPEN_HOMES + outer_homes.OPERABLE_HOMES}
 
 
 class PlacesSeenFromOutside(unittest.TestCase):
@@ -341,7 +352,7 @@ class PlacesSeenFromOutside(unittest.TestCase):
                 for row in sides.values():
                     for face in row["faces"].values():
                         if face["room"] in members and face.get("far") not in members and face.get("exit") and face["dir"] in homes.COMPASS:
-                            ways[face["dir"]] = outer_homes.hidden_covered(outer_homes.outer_face(row, face))
+                            ways[face["dir"]] = hidden_covered_outside(row, face)
                 if room in DRAWN_BY_ITS_CENSUS_ROW:
                     self.assertNotIn(True, ways.values())
                     continue
@@ -357,9 +368,31 @@ class PlacesSeenFromOutside(unittest.TestCase):
                 if ways.get(front):
                     hidden_places += 1
                     self.assertNotIn("door_leaf", parts)
-                    self.assertNotIn("window_pane", parts)
+                    panes = [piece["key"] for piece in plan["placements"] if piece["part"] == "window_pane"]
+                    lit = {tag.partition(":")[2] for tag in look.wear if tag.startswith("open_window:")}
+                    self.assertEqual(len(panes), len(lit))
+                    self.assertFalse(lit & {homes.compass_to_local(d, front) for d, hidden in ways.items() if hidden})
                     self.assertEqual(parts.count("home_door_frame"), len(doorways))
         self.assertGreater(hidden_places, 0)
+
+    def test_a_stored_outer_home_is_blind_only_where_its_own_row_gives_the_front_no_door(self) -> None:
+        stored = read_json("data", "house_kit", "outer", "homes.json")["spaces"]
+        for space, overrides in listed_outer_homes().items():
+            if space in stored:
+                with self.subTest(space):
+                    self.assertEqual(stored[space]["look"].get("blind", False), stored[space]["door_side"] in overrides.get("no_door", ()))
+
+    def test_a_home_whose_row_says_nothing_of_doors_is_built_as_stored_whatever_its_ways_hide(self) -> None:
+        sides = way_records.read_sides(self.baked(way_records.NAME))
+        stored = read_json("data", "house_kit", "outer", "homes.json")["spaces"]
+        hiding = {row["drawer"].removeprefix("model:") for row in sides.values() if str(row.get("drawer", "")).startswith("model:")
+                  for face in row["faces"].values() if face.get("secret") and face.get("covered")}
+        unsaid = frozenset(space for space, overrides in listed_outer_homes().items() if space in hiding and "no_door" not in overrides)
+        self.assertTrue(unsaid)
+        built = outer_homes.build_outer_homes(Path(ROOT), unsaid)["spaces"]
+        for space in sorted(unsaid):
+            with self.subTest(space):
+                self.assertEqual(json.dumps(built[space]["placements"]), json.dumps(stored[space]["placements"]))
 
 
 class OpenShedTest(unittest.TestCase):
