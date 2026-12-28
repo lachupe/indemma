@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {"test": "No lamp is hung and no window lit at a secret way", "visual": "By night a building at a secret way is dark"}
+track: "Hardening"
 ---
 
 # FIX.2186 — A porch lamp and lit windows show where a secret way is
