@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 
 import place_by_hand as hand  # noqa: E402
+from house_drawers import dict_rows  # noqa: E402
 
 from bake.room_rules import wall_kits  # noqa: E402
 from bake.room_rules.room_facts import wear  # noqa: E402
@@ -19,7 +20,6 @@ from bake.room_rules.room_facts.overlay import Overlay  # noqa: E402
 from bake.room_rules.room_facts.people import People  # noqa: E402
 from bake.room_rules.room_facts.world import World  # noqa: E402
 from bake.shared import game_file  # noqa: E402
-from house_drawers import dict_rows  # noqa: E402
 
 SPEC = ROOT / "tools" / "place_by_hand" / "elven-old-kit-1228.json"
 BAKED_ROOMS = ROOT / "data" / "world" / "rooms.json.gz"
