@@ -152,10 +152,9 @@ def wet_under_decks(fine, final, box, plates, levels, per_cell=8, held=None, she
         lab = final[j0:j1, i0:i1]
         holds = bool((lab > 0).any())
         under = [] if holds else _rooms_below(lands, b, floors or {})
-        if holds:
-            reach = int(np.bincount(lab[lab > 0]).argmax())
-        else:
-            reach = _water_beside(fine, final, levels, j0, j1, i0, i1) if under else 0
+        if not holds and not under:
+            continue
+        reach = int(np.bincount(lab[lab > 0]).argmax()) if holds else _water_beside(fine, final, levels, j0, j1, i0, i1)
         if not 0 < reach < len(levels) or not np.isfinite(levels[reach]):
             continue
         if not holds and min(floor for _r, floor in under) >= float(levels[reach]):

@@ -6439,9 +6439,9 @@
 			"id": "HS.1109",
 			"kind": "at",
 			"rooms": ["12132"],
-			"height": 5.125,
+			"height": 5.0625,
 			"request": "MAPEDIT.1582",
-			"reason": "MAPEDIT.1582 (the user, 2026-12-28: \"the waterline at the Great Causeway is very straight\"): On the Great Causeway 12132 (\"The great elevated structure marches north and south\") stands 4.77 over the river (0.36), so that the water stands under its arches over a floor just below it and the 5.0 of HS.161-164 stays over the rooms under it. Undo: drop this statement and bake again.",
+			"reason": "MAPEDIT.1582 (the user, 2026-12-28: \"the waterline at the Great Causeway is very straight\"): On the Great Causeway 12132 (\"The great elevated structure marches north and south\") stands 4.7 over the river (0.36), so that the water stands under its arches over a floor just below it and the 5.0 of HS.161-164 stays over the rooms under it. Undo: drop this statement and bake again.",
 			"author": "mapedit-1582 session (2026-12-28)",
 			"made": "2026-12-28"
 		},
@@ -6449,9 +6449,9 @@
 			"id": "HS.1110",
 			"kind": "at",
 			"rooms": ["12133"],
-			"height": 5.125,
+			"height": 5.0625,
 			"request": "MAPEDIT.1582",
-			"reason": "MAPEDIT.1582 (the user, 2026-12-28: \"the waterline at the Great Causeway is very straight\"): On the Great Causeway 12133 (\"a great causeway elevated upon columns of black marble\") stands 4.77 over the river (0.36), so that the water stands under its arches over a floor just below it and the 5.0 of HS.161-164 stays over the rooms under it. Undo: drop this statement and bake again.",
+			"reason": "MAPEDIT.1582 (the user, 2026-12-28: \"the waterline at the Great Causeway is very straight\"): On the Great Causeway 12133 (\"a great causeway elevated upon columns of black marble\") stands 4.7 over the river (0.36), so that the water stands under its arches over a floor just below it and the 5.0 of HS.161-164 stays over the rooms under it. Undo: drop this statement and bake again.",
 			"author": "mapedit-1582 session (2026-12-28)",
 			"made": "2026-12-28"
 		},
@@ -6459,9 +6459,9 @@
 			"id": "HS.1111",
 			"kind": "at",
 			"rooms": ["12138"],
-			"height": 5.125,
+			"height": 5.0625,
 			"request": "MAPEDIT.1582",
-			"reason": "MAPEDIT.1582 (the user, 2026-12-28: \"the waterline at the Great Causeway is very straight\"): the Ruined Bridge on the Causeway 12138 (\"great piers carry the ancient Road of the Smiths over the main channel\") stands 4.77 over the river (0.36), so that the water stands under its arches over a floor just below it and the 5.0 of HS.161-164 stays over the rooms under it. Undo: drop this statement and bake again.",
+			"reason": "MAPEDIT.1582 (the user, 2026-12-28: \"the waterline at the Great Causeway is very straight\"): the Ruined Bridge on the Causeway 12138 (\"great piers carry the ancient Road of the Smiths over the main channel\") stands 4.7 over the river (0.36), so that the water stands under its arches over a floor just below it and the 5.0 of HS.161-164 stays over the rooms under it. Undo: drop this statement and bake again.",
 			"author": "mapedit-1582 session (2026-12-28)",
 			"made": "2026-12-28"
 		},
@@ -6469,9 +6469,9 @@
 			"id": "HS.1112",
 			"kind": "at",
 			"rooms": ["12139"],
-			"height": 5.125,
+			"height": 5.0625,
 			"request": "MAPEDIT.1582",
-			"reason": "MAPEDIT.1582 (the user, 2026-12-28: \"the waterline at the Great Causeway is very straight\"): The Great Causeway 12139 (\"Sixty feet above the mud flats of the Forglanduin the great old dwarven road marches on columns of stone\") stands 4.77 over the river (0.36), so that the water stands under its arches over a floor just below it and the 5.0 of HS.161-164 stays over the rooms under it. Undo: drop this statement and bake again.",
+			"reason": "MAPEDIT.1582 (the user, 2026-12-28: \"the waterline at the Great Causeway is very straight\"): The Great Causeway 12139 (\"Sixty feet above the mud flats of the Forglanduin the great old dwarven road marches on columns of stone\") stands 4.7 over the river (0.36), so that the water stands under its arches over a floor just below it and the 5.0 of HS.161-164 stays over the rooms under it. Undo: drop this statement and bake again.",
 			"author": "mapedit-1582 session (2026-12-28)",
 			"made": "2026-12-28"
 		}
