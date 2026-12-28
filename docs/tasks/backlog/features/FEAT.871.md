@@ -52,3 +52,7 @@ The FEAT.820 review found range production in the shared core and no rule consum
 - remaining: speech only, no room or movement rule; a separate MMapper sends no ranges; a tell wrapped before its quote silences its rule
 - source: <storage>/readings/feat-871/review.md
 - recorded_by: 8c932278-6290-5937-8caa-55442753f239
+
+## Note 2026-12-28
+
+Context comes from the embedded core only (Terminal.Output xml); the MMapper GUI sends none and keeps the old behaviour. Decision: ADR 0582. Core-to-rule replay cut at every byte: <storage>/readings/feat-871/end_to_end.txt.
