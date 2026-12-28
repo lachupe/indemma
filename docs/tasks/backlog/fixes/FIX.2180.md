@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "f4f9633d-52e8-5090-b45b-3bb6686d665e"
 verification: {"test": "hud_palette_smoke: an unticked menu entry shows a light box or ring"}
 topic_plan: "self"
 fast_check: "hud_palette_smoke"
 deep_check: "picture of the eye menu"
+implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
+stage: "in-progress"
+branch: "fix/menu-unticked-1228"
+worktree: "mume3d-menu-tick"
+assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "machine": "archalpha", "worktree": "mume3d-menu-tick", "branch": "fix/menu-unticked-1228", "started": "2026-12-28T13:42:44Z"}
 ---
 
 # FIX.2180 — An unticked box or ring in a dropdown menu cannot be seen
