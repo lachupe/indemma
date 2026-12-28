@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-29
+
+Split from FIX.2191 acceptance ticket-2 (one rule, no exceptions): the hobbit great house, hall and cottage and the near-to-middle wood of the 18 detailed trees now switch at their measured error. Left for this ticket: every other house kit part keeps the fallback 0.02/0.045 m (HouseKitParts.LEVEL_ERRORS; tools/level_error.py measures), and the distant wood of the trees still comes at 66 px, where it is 0.6 to 13 px off (holly and broad oak worst, <storage>/trees794/eight/review.md S2). Neither shows as a jump in the zoom at 1882 and 1950.
