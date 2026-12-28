@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing Ten 1227"
 verification: {"scenario": "Logs in 12356 lie on dry land"}
 topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "landing gate"
+implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+stage: "in-progress"
+branch: "fix/bugfixing-ten-all-1228"
+worktree: "bugfix-lead-1227"
+assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/bugfixing-ten-all-1228", "started": "2026-12-28T02:06:40Z"}
 ---
 
 # FIX.1900 — Logs drawn as props stand under the water in 12356: the log kind has no rule to lie on dry land
