@@ -12,36 +12,50 @@ verification: {}
 # FEAT.842 — The elven village and hunting camp by the road to the Havens (1582-1605, 1956-1962) on the house kit: tents of cloth, houses of light wood, a stone hut
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-28, to the House kit worker: "As[k] codex house kit session to distribute some work. Small elven places, for example."
+Assigned by the Codex House kit lead the same night (board 38b865b2f267): "own the small elven village at 1585 first and elven-only part of
+FEAT.652 there, verify layout from room readings", "Reuse shared House kit mechanics with elven parts. Leave seven towns, castle/tower work to us."
+Outcome: the instance `space:elven-village-2` (30 rooms) looks as its room texts say, on the house kit's shared mechanics.
+Depends on: FIX.1948 (tents of cloth, landed, its look after the bake is unchecked), FEAT.652 (mechanics shared by the families).
+Constraints: MAPEDIT.264 and MAPEDIT.268 (the user, 2026-10-31: one instance; ways in at 1594, 1582 and 1962; the Smoking Chamber a storey below
+1590), MAPEDIT.1449 (the fenced camp's icon at 1581), FIX.834 (1601 over 1602), ADR 0174, 0530, 0548. Nothing may hint at a hidden way that is
+not found: 1581 north, 1583 north and west, 1590 down, 1591 north, 1595 north, 1959 down, 1962 down.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none new intended; a room's walls and roof keep their owner (`tools/facts.py who`).
+
+## What the rooms say (data/map/rooms, read 2026-12-28)
+
+| Rooms | Words | So |
+|---|---|---|
+| 1585 1586 1587 1588 1590 | "Inside this large tent"; 1587 "a couple of wooden poles and a thick canopy made out of water-repellent cloth" | tents of cloth, no built wall |
+| 1584 | smoking chamber, flue, reached by a trapdoor | dug chamber below 1590, stays |
+| 1582 1583 1589 | fireplace, pond, paddock; "surrounded by a wood-made fence" | open ground inside a wooden fence |
+| 1591 1594 1595 1605 | "built of a sturdy but amazingly light material which blends in with the local flora"; "You can barely pick out the Elven houses" | street of light houses among trees; no stone front |
+| 1592 1593 | "tables appear to have been cut out of trees, parts of which still form the walls of this bar"; "natural wooden colour" | the inn: wood, living trunks in the wall |
+| 1596 | "grand temple", "altar of fine marble", "in the walls ancient paintings" | the one fine building, may be stone |
+| 1598 1599 1600 1601 | "Steel doors and hard-wood furniture"; kitchen "directly under the chimney", "A window opens to the north" | guards' house, one building; chimney over 1600, window 1600 north |
+| 1602 | "large hall", round table | council hall, plain outside |
+| 1603 1604 | name "A Wooden House"; tapestries | wooden house; no hint at its door from 1595 |
+| 1956 | "simple structure", "barely furnished" | small simple house |
+| 1958 1959 | barn, "roof looks sturdy", "walls of this room are thick and strong", "see the fields in the west through a small window" | wooden barn, window 1959 west |
+| 1960 116627 | "Thick stone columns support the roof", stone stairs | underground stone, stays |
+| 1962 | "walls of solid but bare stone", "low ceiling", fungus, roof "has cracks" | poor stone hut, not a fine elven house |
+
+Data on ed06893ce5 gives `elven_house` (worked elven stone) to 1596, 1598-1604, 1956, 1959, 1960, 1962 and 116627, and `closed: stone` to the tents,
+the inn and the barn. Read from data/world/rooms.json.gz, not from pictures.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Each row of the table above holds in the baked data and in one picture of the room; no roofed room of the village is without walls or roof.
+- Houses that belong together are one building with one roof (1592+1593, 1598-1601, 1603+1604, 1958+1959).
+- The unfound sides listed under Constraints look like the sides beside them.
+- No position, exit or way in of the instance changes; no room outside the 30 changes; the seven towns' files give the same output.
+- No ratchet or allowance rises.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+To be named by the plan (stage 1): the shared mechanics' own tests, one rule test over the village's rooms, pictures after the package's bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Plan and study: <storage>/topics/feat-842/.
