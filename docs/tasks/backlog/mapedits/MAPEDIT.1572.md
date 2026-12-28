@@ -195,3 +195,7 @@ Left: the houses stay small in the middle of a bare yard (the user looks at the 
 ## The user's yard decision 2026-12-27
 
 Relayed by the session "Mapedit tickets from Cloudflare"; the user's choice: "Spread the houses / Houses move out to fill the yard; House kit agrees first, since the model is theirs". Houses move, not scaled; each keeps its side of the crossing; paths extend; hedge and place unchanged; a hedge opening only if House kit agrees.
+
+## Note 2026-12-28
+
+In bake nb5-1228 (claude/mapedit-homestead-ingrove-1227 is in it). LEFT after it lands: House kit takes the picture from 9545 looking south and measures the gap between Ingrove and the room's south edge; the user's report was that it looked 'like 1 full room away'. The insides of the log houses are FIX.2167. (note from the session 'Mapedit tickets from Cloudflare', which the user archives today; no session follows this up)
