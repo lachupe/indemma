@@ -1,7 +1,7 @@
 ---
 id: "PERF.288"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -10,12 +10,11 @@ verification: {"measurement": "Equivalent terrain within float tolerance and few
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_compile_smoke"
 deep_check: "Compare GPU outputs, run Intel instruction gate and time cold shader compilation before and after"
-implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Performance neighbours"]
 landed: "a820698e925e 2026-12-28"
 landed_work: "a820698e925e"
-review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-27", "sha": "a820698e925e", "verdict": "land", "check": ["test_land_shader.py", "shader_compile_smoke"], "remaining": "Paired compile timings; the Compatibility pictures", "source": "<storage>/topics/performance-split-1227/review-small-four.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "landed": "a820698e925e 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Paired compile timings; the Compatibility pictures; the measured number \u00b7 planned: measurement \u00b7 Equivalent terrain within float tolerance and fewer redundant samples, with paired compile timings"
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Performance neighbours"]
+review: {"reviewer": "Codex GPT-6 /root/review288", "model": "Codex GPT-6 high", "day": "2026-12-28", "sha": "a820698e925e", "verdict": "land", "check": ["shader_compile_smoke"], "measured": "Full far coverage 10 to 3 samples, 4 with atlas. 86 GPU comparisons max delta 0.000002608. Intel Mobile 5806/6000. Terrain paired compiler CPU +2.9% Mesa, +0.1% NVIDIA GL, +0.54% NVIDIA Vulkan. Saved Vulkan cache 18/18 hits. All three renderer draw tests passed.", "source": "storage/perf/land-reads-1227/review.md and results.md, preflight 2026-12-27, evidence hold lifted 2026-12-28. Forward+ 12 views reported within noise. Compatibility scene capture blocked on both revisions.", "landed": "a820698e925e 2026-12-28", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
+closed: "2026-12-28"
 ---
 
 # PERF.288 — Skip hidden land texture work and measure terrain shader compilation
@@ -54,3 +53,15 @@ Intel instruction ceiling, shader_compile_smoke across renderers, paired GPU cal
 ## Note 2026-12-27
 
 Checks at a820698e92, 2026-12-27. Pictures on Forward+: 12 views (Bree 21 m, 150 m and eyes, Misty Mountains, meadow 13860, far 97570; dry and rain), all within the noise of two runs of main da3e28cd31. Instruction gate, run on arch because the rented machine has Mesa 25.2.8 and skips it: land Mobile 5806, land_lit Mobile 5606, land Compatibility 5626, limit 6000, Mesa 26.2.7, passed. Not compared: Compatibility pictures; the capture gets stuck at rooms_ready with the hook SideDraw on main as well as on the branch. Open: paired compile timings.
+
+## Independent review 2026-12-28 · a820698e925e · Codex GPT-6 /root/review288
+
+- reviewer: Codex GPT-6 /root/review288
+- model: Codex GPT-6 high
+- day: 2026-12-28
+- sha: a820698e925e
+- verdict: land
+- check: shader_compile_smoke
+- measured: Full far coverage 10 to 3 samples, 4 with atlas. 86 GPU comparisons max delta 0.000002608. Intel Mobile 5806/6000. Terrain paired compiler CPU +2.9% Mesa, +0.1% NVIDIA GL, +0.54% NVIDIA Vulkan. Saved Vulkan cache 18/18 hits. All three renderer draw tests passed.
+- source: storage/perf/land-reads-1227/review.md and results.md, preflight 2026-12-27, evidence hold lifted 2026-12-28. Forward+ 12 views reported within noise. Compatibility scene capture blocked on both revisions.
+- recorded_by: 01a2b4c5-aa10-7630-bc22-aa529cc8c9ac
