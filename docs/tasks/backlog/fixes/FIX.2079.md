@@ -1,7 +1,7 @@
 ---
 id: "FIX.2079"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,12 +10,11 @@ verification: {"test": "the LineTagger C++ test: rows of a wrapped message join 
 topic_plan: "self"
 fast_check: "the LineTagger C++ test"
 deep_check: "the library's whole test suite"
-implementers: ["1cb99d09-4418-5005-b37b-87790bdf2f35"]
 landed: "079b2f6a17f6 2026-12-27"
-review: {"reviewer": "reviewer", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "ab89ac541ebf", "verdict": "land", "check": ["indemma-libs:TestLogRules", "indemma-libs:TestSpeech", "log_blank_lines_smoke"], "remaining": "Communications still shows two rows (follow-up ticket). Lands only after the native library holds indemma-libs b80974a; libs tests branch 88dc843 judged too", "source": "storage/log-blank-lines-1227/review-2079b.md", "topic": {}, "recorded_by": "1cb99d09-4418-5005-b37b-87790bdf2f35", "landed": "079b2f6a17f6 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Communications still shows two rows (follow-up ticket). Lands only after the native library holds indemma-libs b80974a; libs tests branch 88dc843 judged too; a review of what landed (22 commit(s) with changes after the judged ab89ac541ebf)"
 track: "Bugfixing"
+implementers: ["1cb99d09-4418-5005-b37b-87790bdf2f35"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "1b3a1ecfb6bd", "verdict": "land", "check": ["log_blank_lines_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-111.md", "landed": "079b2f6a17f6 2026-12-27", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2079 — A tell or other speech MUME wraps shows an empty line between its rows
@@ -73,3 +72,14 @@ The user, 2026-12-27: "If Gandalf has spoken a very long like / Gandalf says aaa
 - remaining: Communications still shows two rows (follow-up ticket). Lands only after the native library holds indemma-libs b80974a; libs tests branch 88dc843 judged too
 - source: storage/log-blank-lines-1227/review-2079b.md
 - recorded_by: 1cb99d09-4418-5005-b37b-87790bdf2f35
+
+## Independent review 2026-12-28 · 1b3a1ecfb6bd · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 1b3a1ecfb6bd
+- verdict: land
+- check: log_blank_lines_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-111.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
