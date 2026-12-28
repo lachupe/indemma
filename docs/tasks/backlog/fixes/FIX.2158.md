@@ -72,3 +72,7 @@ Pictures of 1fbbaa8baf (storage/topics/fix-2158/shots/): cloth roofs on the tent
 ## Note 2026-12-28
 
 Handed over to Bake 2026-12-28: fix/2158-tent-roofs-1228 @ 0735e9644c, after nb5. Tests 5 of 5, landing gate 37 of 37 (1 waits for the bake). Pictures of the second version looked at: canvas with seams and folds, no crack between cells. Open: look at the thatch of 581 and 582 after nb5's bake.
+
+## Note 2026-12-28
+
+581/582 looked at after nb5 (2026-12-28, b2fca0e28d): thatch over both rooms. storage/topics/fix-2158/shots/v3. Village seen whole at 1592-wide: tents canvas, houses green.
