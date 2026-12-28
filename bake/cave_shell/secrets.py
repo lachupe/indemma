@@ -289,7 +289,8 @@ def field_of(place, room, direction, other, main=None):
 
 def level_row(place, f, room, word, row, main=None):
     """A single hidden level way's own part of its patch's header row `row`: the way's other end, the dark back it shows while that end is not
-    known, and its door's clear width. The dark back stands BACK_IN before the side where a joint patch has the tiles' rock there (field_with())."""
+    known, and its door's clear width. The dark back stands BACK_IN before the side where a joint patch has the tiles' rock there (field_with()), but at
+    the side where a door's rubble stands before that rock."""
     r = place.rooms[room]
     _room, direction, _word, other = way = next(way for way in place.secrets if way[0] == room and way[2] == word)
     o, meets = place.rooms.get(other), level_box(place, way)[2]
@@ -303,7 +304,7 @@ def level_row(place, f, room, word, row, main=None):
     x0, y0, x1, y1 = R.shared_side(r, o)
     mx, my = R.crossing_of(r, (x0, y0, x1, y1))
     wide = clear[0] + 0.6
-    if any((room, word) in some and any(one[0] == other for one in some) and unmet(place, way, some) for some in wanted(place, r.storey, main)):
+    if door is None and any((room, word) in some and any(one[0] == other for one in some) and unmet(place, way, some) for some in wanted(place, r.storey, main)):
         mx, my = mx - direction[0] * BACK_IN, my - direction[1] * BACK_IN
     a = (mx, my - wide) if x0 == x1 else (mx - wide, my)
     b = (mx, my + wide) if x0 == x1 else (mx + wide, my)

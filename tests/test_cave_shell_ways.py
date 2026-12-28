@@ -370,6 +370,9 @@ class Found(unittest.TestCase):
         self.assertLess(float(at(held, 0.5)[12]), 0.0, "the way west is open as far as the side")
         rows = {key: row for key, (row, _parts) in patches_of(p, main).items()}
         self.assertGreaterEqual(rows["2:west"]["end"][0], side[0] + secrets.BACK_IN - 1e-3, "its dark back stands before the rock")
+        p.doors["2:west"] = {"leaf": "plug", "other": "1"}
+        row = next(row for key, row, _raw in secrets.patches(p, 0, main=main, which=[(("2", "west"),)]))
+        self.assertAlmostEqual(row["end"][0], side[0], places=3, msg="behind a door's rubble it stays at the side")
 
 
 class Cut(unittest.TestCase):
