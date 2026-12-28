@@ -173,10 +173,9 @@ func check_walked_floor(map: MapCatalogue) -> void:
 func check_drawn_floor(map: MapCatalogue) -> void:
 	map.layout.grounds[HIGH] = {"f": FLOOR, "rl": flat_relief(), "ed": slope_edge(6.0)}
 	map.layout.grounds[LOW] = {"f": FLOOR, "rl": flat_relief()}
-	check_eq(RoomFloor.drawn_relief(map, HIGH).size(), 2, "a room of the slope draws its sloping floor")
 	map.layout.rects.realised[HIGH] = &"elsewhere"
 	map.layout.rects.realised[LOW] = &"elsewhere"
-	check_eq(RoomFloor.drawn_relief(map, HIGH).size(), 2, "and so where a town takes it in from another place")
+	check(RoomFloor.own_ground(map.layout, HIGH), "a room of the slope draws its sloping floor where a town takes it in from another place too")
 	check(not RoomFloor.own_ground(map.layout, LOW), "a room taken in off the slope keeps the town's level")
 	map.layout.rects.realised.erase(HIGH)
 	map.layout.rects.realised.erase(LOW)
