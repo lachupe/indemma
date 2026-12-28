@@ -783,9 +783,9 @@ def lots(town: dict, gem: dict) -> list[tuple]:
     found = []
     for half, lines in ((MAIN_HALF, main_lines(town, gem)), (ALLEY_HALF, ALLEYS)):
         turned = [((a[0], -a[1]), (b[0], -b[1])) for a, b in lines]
-        rows = small_streets.rows_along(turned, half + 0.05, lambda rect: free(rect) and not any(small_streets.overlap(rect, other) for other, _ in found),
-                                        size, f"tharbad-{half}", 0.2)
+        rows = small_streets.rows_along(turned, half + 0.05, free, size, f"tharbad-{half}", 0.2)
         found += [(rect, toward) for rect, toward, _ in rows]
+        held += [rect for rect, _, _ in rows]
     return found
 
 
