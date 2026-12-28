@@ -89,6 +89,20 @@ func check_placement() -> void:
 func check_vault_span() -> void:
 	var west := Rect2(-2.5, 0, 2.5, 2)
 	var east := Rect2(0, 0, 2, 2)
+	var catalogue := MapCatalogue.new()
+	var frame := StringName(TypedRead.arr(WallKits.row("dwarven"), "fitted_halls")[0])
+	for id: String in ["1", "2"]:
+		var bay := west if id == "1" else east
+		catalogue.index_room({"room_id": id, "server_id": "", "map_position_enu": [int(id), 0, 0]})
+		catalogue.layout.frames.frame_of[id] = frame
+		catalogue.layout.places.local[id] = Vector3i(int(id), 0, 0)
+		catalogue.layout.rects.centres[id] = bay.get_center()
+		catalogue.layout.rects.sizes[id] = bay.size
+	check(Ceiling.drawn_alike(catalogue, "1", "2", 2, true) and Ceiling.drawn_alike(catalogue, "2", "1", 0, true),
+		"Both bays omit their end panels inside a shared dwarven vault")
+	check(not Ceiling.drawn_alike(catalogue, "1", "2", 2), "Unequal bays outside the shared vault keep their caps")
+	catalogue.layout.rects.scales["2"] = 0.8
+	check(not Ceiling.drawn_alike(catalogue, "1", "2", 2, true), "Do not join different scales")
 	check(Ceiling.same_span(west, east, 2) and Ceiling.same_span(east, west, 0), "Unequal bay lengths meet across a full arch")
 	check(Ceiling.same_span(east, Rect2(0, 2, 2, 3), 1), "North-facing bays compare their width")
 	check(not Ceiling.same_span(west, Rect2(0, 0, 2, 3), 2), "Keep the panel over a partial opening")
