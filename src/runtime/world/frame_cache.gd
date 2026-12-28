@@ -293,6 +293,9 @@ func _retire(entry: Entry) -> void:
 	for node: Node in entry.state.nodes():
 		if node is Node3D:
 			(node as Node3D).visible = false
+		var place := node as LocalSpaceRoot
+		if place != null and place.icon != null and place.icon.is_in_group(CaveMouth.KNOB_MOUTHS):
+			place.icon.remove_from_group(CaveMouth.KNOB_MOUTHS)
 		node.name = EVICTED_PREFIX + node.name
 		evicting.append(node)
 	entry.state = FrameState.new(entry.frame)
