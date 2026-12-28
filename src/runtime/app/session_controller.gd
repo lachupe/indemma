@@ -12,6 +12,7 @@ signal held_connect_cancelled
 var ports: Contexts
 var step_cautions: StepCautions
 var map_match: MapMatch
+var changed_rooms := ChangedRooms.new()
 var readers: SessionReaders
 var console: ConsolePanel
 var hud: Hud
@@ -155,6 +156,10 @@ func setup_link() -> void:
 	unknown_rooms.load_file()
 	ports.ui.add_node(unknown_rooms)
 	map_match.unknown_rooms = unknown_rooms
+	changed_rooms.persist = ports.persist()
+	changed_rooms.load_file()
+	ports.ui.add_node(changed_rooms)
+	changed_rooms.listen(ports.session.link_now(), func() -> MapCatalogue: return null if ports.map.loading() else ports.map.catalogue())
 	ports.ui.add_node(collector)
 	collector.listen(room_chars, mob_db, ports.session.link_now())
 	collector.status_changed.connect(console.set_side_status)

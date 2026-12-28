@@ -13,6 +13,8 @@ const ICONS: String = ("The two icons\n" +
 const SENT: String = ("What is sent\n" +
 	"  • What you learn as you play: descriptions of creatures, items and exits, with the number of the room and the day, " +
 	"without your character's name. Example: \"A little dog is less than two feet in length…\", seen in room 643920.\n" +
+	"  • Rooms you walk through whose name, description, area or terrain differ from our map, or that our map lacks, with " +
+	"the exits you saw there. Example: room 643920 is now called \"A Burnt Yard\".\n" +
 	"  • Requests you write with #createticket: your words, the rooms, your character's name, Indemma's version and your " +
 	"contact if you gave one. Example: \"The bridge should be north of the inn.\"\n" +
 	"  • A picture of your whole screen with a request, only if you allow it. Your chat can be read in it.\n" +
@@ -27,7 +29,7 @@ const WHERE: String = ("Where it goes, and who can read it\n" +
 	"random number and a written description of your picture. The picture itself, your character's name and your contact " +
 	"are not added, but a name you write or show in the picture can appear.\n" +
 	"  • An AI service reads your request and picture to help with the work.\n" +
-	"  • What you learned about creatures, items and exits is checked and can become part of the game for everyone.")
+	"  • What you learned about creatures, items, exits and rooms is checked and can become part of the game for everyone.")
 const WHEN: String = ("When\n" +
 	"Nothing in this list is sent before you join, except a performance report you confirm yourself. You can leave at any time " +
 	"in Settings › Data and logs: both icons stop, and what still waits to be sent is deleted. What was sent stays with the " +
