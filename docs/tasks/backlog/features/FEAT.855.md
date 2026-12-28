@@ -6,10 +6,10 @@ priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {"scenario": "A replay with simultaneous kills, delayed XP, witnessed deaths and noncombat awards preserves the exact session total."}
-topic_plan: "FEAT.852"
 fast_check: "Replay the acceptance example"
 deep_check: "Check reconnects, missing events and character changes"
+verification: {"scenario": "A replay with simultaneous kills, delayed XP, witnessed deaths and noncombat awards preserves the exact session total."}
+topic_plan: "docs/plan/player-statistics.md"
 ---
 
 # FEAT.855 — Attribute XP to mob and player deaths
