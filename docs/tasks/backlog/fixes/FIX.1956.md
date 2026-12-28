@@ -1,7 +1,7 @@
 ---
 id: "FIX.1956"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,9 +13,8 @@ deep_check: "views before and after"
 landed: "9af70f2a067b 2026-12-28"
 landed_work: "e4b5771269a6"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "9af70f2a067b", "verdict": "land", "check": ["roofless_ceiling_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-106.md", "landed": "9af70f2a067b 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (6 commit(s) with changes after the judged 9af70f2a067b) \u00b7 planned: scenario \u00b7 A holed or half gone roof shows the sky inside"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "1b3a1ecfb6bd", "verdict": "land", "check": ["roofless_ceiling_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-111.md", "landed": "9af70f2a067b 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1956 — Seen from inside, a roof with holes or half gone still has a whole ceiling (23 rooms)
@@ -137,4 +136,15 @@ The user's words (tools/accept.py, chat):
 - verdict: land
 - check: roofless_ceiling_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-106.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-28 · 1b3a1ecfb6bd · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 1b3a1ecfb6bd
+- verdict: land
+- check: roofless_ceiling_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-111.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
