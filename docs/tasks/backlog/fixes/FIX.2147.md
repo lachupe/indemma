@@ -12,36 +12,36 @@ verification: {}
 # FIX.2147 — A hidden way down leaves an open hole in the room's floor before it is found (774 down)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found on 28 Dec in the pictures for FIX.2003: a flat pale rectangle in the floor of 774, sky seen through the floor.
+Outcome: a floor whose way down is hidden and not found is whole; it opens when the way is found. By rule, for every built room.
+Depends on: none
+Constraints: ADR 0504 (hidden ways are never given away); one owner decides whether a way is known.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: RoomExits.hidden_down() (src/runtime/rooms/room_exits.gd) knows whether the way is found; RoomFloor.down_hole_anchor() (src/shared/rooms/room_floor.gd) cuts the hole.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 774 unfound: the floor is whole, nothing marks the place; found: the well is open with its climb.
+- The floor changes when the way is found while the player stands in the room.
+- A count over the map of rooms with a hidden way down whose floor is cut today; each is whole unfound.
+- What stands on or walks over the floor (figures, props, the marker) treats the closed floor as floor.
+- Cave floors are checked too, or named as FIX.2022's.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A smoke, red first, for unfound and found; pictures of 774 and two more rooms both ways; the landing gate.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Read from data and code, not run: the hole is cut from down_hole_anchor(), which asks only BakedRooms.visible; the view draws the well but makes it invisible while hidden_down() holds, so the sky shows through. Notes: storage/topics/bugfixing-1224b/2003-findings.md, last heading. Picture: storage/rented/results/fix-2003-black-wedge-1227-1228-002101-529441/pics/i774.png.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
+Updated: 2026-12-28 (CET)
+Commit: none
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: nothing
+Validation: none
+Next action: pick up
+Blockers / unverified: none
