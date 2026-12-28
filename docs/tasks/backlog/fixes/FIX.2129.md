@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The crash's cause is named, or the runs tried are listed"}
+topic_plan: "self"
+fast_check: "chosen with the cause"
+deep_check: "landing gate"
 ---
 
 # FIX.2129 — Signal 11 in a picture run while land builds: tile_store.gd section() read from a pool thread (seen once, memory low)
