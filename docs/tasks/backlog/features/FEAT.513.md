@@ -18,10 +18,18 @@ A corpse in the room is drawn as a generic object or not at all for most creatur
 
 Picture: keep/finds/request-pictures/8fedfda870c5f69bf0cdce734dda007f.webp
 
+The user, 2026-12-28, recalled from the live session: "We have a mechanic to place a corpse, and right now its a human corpse. Or rather, when something dies, we let it show fall animation and keep the body for a while as a corpse. But when we leave the room and reenter, the corpse is read and replaced by a generic corpse or a man. This should be fixed. Use the same lying models as corpses for about everything."
+
+Cause (read in main ed06893ce5): `ContainerView.STAND_INS["corpse"]` is one fixed piece, `corpse_lying_human`, for every corpse line; `RoomOccupants._corpses` keeps a dead figure's name, title, place and yaw, but not its body.
+
 ## Acceptance
 
-- Every "The corpse of X is lying here" line draws a corpse fitting X's kind.
-- A check lists corpse lines with no corpse body (fails above zero).
+- A mob or player killed in sight lies on in its own dead body as its corpse: no swap when the ground listing arrives.
+- Leaving the room and coming back shows the same body, in the same place and direction.
+- A corpse nobody saw die gets the body its living creature would have here, lying dead, chosen by the name in the corpse line through the same chooser as the living.
+- A creature without a death clip or rig lies on its side, as the living one falls today.
+- The human stand-in is left only where the name tells nothing; a check counts those over the mob database.
+- The corpse stays a container: click, loot, butcher, label and ring work as before. No figure of a corpse counts as somebody in the room.
 
 ## Validation
 
