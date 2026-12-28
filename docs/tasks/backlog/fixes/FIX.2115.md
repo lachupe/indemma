@@ -84,3 +84,7 @@ Blockers / unverified: whether the user wants windows kept off the column
 - remaining: two native dialogs (data program, request picture) can be dragged over the column while open
 - source: <storage>/readings/hardening-five-1227/review-2115-2146.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+28 Dec: Bugfixing built the same fix by mistake (fix/2115-window-toolbox-1228, dropped, never to land). What lands is fix/window-corpse-1228 @ 3adf3481da of Live session bugs. Bugfixing's pickup of 13:10 had overwritten their hand-over; this puts their review and hand-over back as they were.
