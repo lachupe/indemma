@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"live": "The consent page names every kind sent (requests, pictures, bug tickets, learned items, exits and mobs, run reports), what stays on the machine, where"}
+topic_plan: "self"
+fast_check: "data_program, finds_share, collector, live_capture and top strip smokes"
+deep_check: "the pages and both menus looked at in pictures, before and after consent"
 ---
 
 # FEAT.865 — Data consent: one page that says what is collected, how, where it goes and who can read it, with examples; no consent, no capture and no auto-examine; both icons open a menu
