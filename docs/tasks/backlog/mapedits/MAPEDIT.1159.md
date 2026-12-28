@@ -189,3 +189,7 @@ Seen on main da3e28cd31: more trees and shrubs, but from the top one looks up at
 - remaining: pictures after the bake: 112047 east and south-east, 16333, 18523, 119105, 16513, lakes at 8248 and 8260
 - source: <storage>/mapedits-1227/ten/review-1159.md
 - recorded_by: 7c9c9544-631c-59f0-8b4a-404938212f80
+
+## Note 2026-12-29
+
+Missed the night bake nb10 (2026-12-28): the hand-over went to the session Bake instead of the coordinator. Goes in the 13:00 bake of 2026-12-29: after nb10 lands, merge main and send PLEASE LAND to the coordinator. Not baked or pictured yet.
