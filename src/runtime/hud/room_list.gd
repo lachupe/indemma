@@ -525,7 +525,7 @@ func _draw() -> void:
 		elif marked and hovered >= 0 and same_key(rows[hovered].get("foe"), key):
 			draw_rect(Rect2(0.0, top, size.x, tall), HudStyle.fade(HOVER_ALPHA))
 		if marked:
-			draw_marks(face, row, top, baseline)
+			draw_marks(row, top, baseline)
 		if key != null and pulses.has(key):
 			draw_rect(Rect2(0.0, top, size.x, tall), Color(ATTACKER_PULSE, ATTACKER_PULSE.a * float(pulses[key])))
 		var shown: Dictionary = _laid[index]
@@ -567,7 +567,7 @@ static func plain_colour(row: Dictionary) -> Color:
 		return HudStyle.ink(null, &"danger")
 	return HudStyle.ink(null, &"text_dim") if row.get("kind") == &"thing" else HudStyle.ink(null, &"text")
 
-func draw_marks(face: Font, row: Dictionary, top: float, baseline: float) -> void:
+func draw_marks(row: Dictionary, top: float, baseline: float) -> void:
 	var left: float = PAD + bar_width()
 	if TypedRead.flag(row, "attacker"):
 		write(HudStyle.monospace(true), Vector2(left, top + baseline), ATTACK_MARK, HudStyle.ink(null, &"danger"))
