@@ -52,3 +52,7 @@ Separate follow-up to perf/278-texture-land.
 ## Auto settings
 
 User 2026-12-28 on the Auto rule: “up to you. I do not think i properly understand the question. Preset for 4gb? Depends on the card a bit, right? dedicated 1070 with 4 (if it had 4) likely is better then some 10 yo mobile radeon with weak processor and low ram.” Delegated choice. Extend the existing heuristic table with verified dedicated capacity and CPU threads. Keep family exceptions, RAM checks and manual choices. Keep changing readings for live budgets. Disk type and capacity do not predict frame cost.
+
+## Limits and evidence
+
+User 2026-12-28: “I guess I would always start with full everything, no limit caches and narrow down by throwing in facts” and “Yes, let available RAM and explicit user limits decide” for room caches exceeding 8 GB. Supersedes ADR 0469 fixed cache ceiling. “Each feature, each toggle should have its requirements and limitations known. Like high textures, requires 100Mb VRAM extra.” Track verified costs and formulas, avoid assuming illustrative numbers.
