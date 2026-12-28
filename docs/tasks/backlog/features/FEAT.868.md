@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Dialog reads"
 verification: {"scenario": "Exercise successful, unknown, paged, changed-target and interrupted reads without repeating an action"}
 topic_plan: "self"
 fast_check: "TestCommandRunner"
 deep_check: "Trade and inventory integration with paging and unknown answers"
+implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "Dialog reads"]
+stage: "in-progress"
+branch: "feat/dialog-markers-1228"
+worktree: "mume3d-markers"
+assignment: {"session": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "name": "Dialog reads", "machine": "archalpha", "worktree": "mume3d-markers", "branch": "feat/dialog-markers-1228", "started": "2026-12-28T11:26:11Z"}
 ---
 
 # FEAT.868 — Bound read-only dialog replies with paired info markers
