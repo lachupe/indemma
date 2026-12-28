@@ -18,7 +18,7 @@ from bake.edges import plots, plots_beside
 from bake.edges.plots_beside import SIDES, standing, surroundings
 from bake.inputs import hand_gatehouse, open_air
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
-from tools.house_lab import bree, bree_dome, broken_roof, framing, gate_tower, laid_town
+from tools.house_lab import bree, bree_dome, broken_roof, framing, gate_tower, laid_town, sorcerer_tower
 from tools.house_lab import parts as P
 from tools.house_lab import plan
 from tools.house_lab.past_walls import Higher, higher_rooms
@@ -90,10 +90,11 @@ def _multi_room_fixture(key: str, cells: list[tuple[int, int]], storeys: int, ro
 
 def _dainty_full() -> plan.Fixture:
     base = bree._westhill_house("dainty-home", "Dainty Home (117660)", 1, "plaster", "warm_cream", "kopfband", "shuttered")
-    return replace(base, roof="x", roof_ends="gable", look=plan.Look(pitch=52.0, covering="thatch"))
+    return replace(base, roof="x", roof_ends="gable", roof_form="mono", roof_high="north", look=plan.Look(pitch=20.0, covering="shingle"))
 
 
 NAMED_ANCHORS = {
+    sorcerer_tower.BASE: (sorcerer_tower.fixture, (8.0, 8.0)),
     "117079": (bree._prancing_pony, (40.0, 24.0)),
     "117613": (bree._towering_stable, (8.0, 8.0)),
     "117691": (bree._harrys_manor, (7.0, 5.0)),
@@ -174,7 +175,7 @@ HIGHBLUFF_UNDER_ROCK = frozenset(("119725", "119726", "119727", "119728", "11972
 
 SKIP_ANCHORS = HIGHBLUFF_UNDER_ROCK | frozenset((
     "117645", "117646", "117647",
-    "117694", "117695", "119731", "117687",
+    sorcerer_tower.BALCONY, "119731", "117687",
     "120172", "117701",
 ))
 
@@ -198,6 +199,12 @@ def with_own_look(fixture: plan.Fixture, room: str) -> plan.Fixture:
         covering, pitch, ends = own["roofs"]
         fixture = replace(fixture, roof_ends=ends, look=replace(fixture.look, covering=covering, pitch=pitch))
     return fixture
+
+
+def with_set_windows(fixture: plan.Fixture, room: str) -> plan.Fixture:
+    home = fixture.rooms[0].key
+    windows = tuple(bree._w(home, side, at, source=f"window:{home}-{side}-{at}") for side, at in LOOKS["own"].get(room, {}).get("window_places", ()))
+    return replace(fixture, openings=(*(o for o in fixture.openings if o.kind == "door"), *windows)) if windows else fixture
 
 
 def with_accent(fixture: plan.Fixture, room: str) -> plan.Fixture:
@@ -758,7 +765,7 @@ def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], member
     rooms = body.rooms if body else grounds(offsets or [], size)
     if rows is not None:
         around = around or surroundings(rows, member_rooms)
-        fixture, anchor_xz = stood_out(fixture, anchor_xz, around, size)
+        fixture, anchor_xz = stood_out(with_set_windows(fixture, member_rooms[0]), anchor_xz, around, size)
         if body:
             anchor_xz = (q(round(anchor_xz[0], 4)) - body.middle[0], q(round(anchor_xz[1], 4)) + body.middle[1])
         fixture = replace(fixture, higher=higher(fixture) if higher else higher_rooms(rows, member_rooms[0], member_rooms, float(P.STOREY), anchor_xz))
@@ -949,6 +956,8 @@ def build_crowns() -> dict:
 
     for crown in crowns.values():
         dressed(crown, plot_cells(bree_rows, crown["rooms"]))
+        if crown["rooms"][0] == sorcerer_tower.BASE:
+            sorcerer_tower.finish(crown, bree_rows)
         linings = {room: LININGS[room] for room in crown["rooms"] if room in LININGS}
         if linings:
             crown["linings"] = linings
