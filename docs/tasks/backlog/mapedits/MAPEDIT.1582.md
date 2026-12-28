@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Ten map edits 1227"
+owner: "7c9c9544-631c-59f0-8b4a-404938212f80"
 verification: {"visual": "Picture of 12132 with the reported camera after the bake"}
 topic_plan: "self"
 fast_check: "focused test of the changed rule"
@@ -14,7 +14,7 @@ implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
 stage: "in-progress"
 branch: "mapedit/1582-causeway-shore-1228"
 worktree: "mume3d-mapedit-1582-causeway-1228"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-mapedit-1582-causeway-1228", "branch": "mapedit/1582-causeway-shore-1228", "started": "2026-12-28T16:21:48Z"}
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "7c9c9544-631c-59f0-8b4a-404938212f80", "machine": "archalpha", "worktree": "mume3d-mapedit-1582-causeway-1228", "branch": "mapedit/1582-causeway-shore-1228", "started": "2026-12-28T16:21:48Z"}
 ---
 
 # MAPEDIT.1582 — The waterline at the Great Causeway is a ruled straight line
