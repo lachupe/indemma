@@ -31,6 +31,7 @@ const FAMILY_COLOURS: Dictionary[String, Color] = {
 const FAMILY_DEFAULT: String = "clay"
 const DRY_RETAINING: int = -1
 const SLIVER: float = 0.01
+const BEHIND_SIDE: float = 0.3
 ## Points a ground quad spans at most along a row (half a cell), so that the land's colour changes over it (soil_at()) unstreaked.
 const RUN_MOST: int = 4
 ## The open land's dry earth (InstanceSurround.DRY_EARTH) and how much of it shows in patches.
@@ -1099,7 +1100,8 @@ static func step_face(verts: PackedVector3Array, norms: PackedVector3Array, cols
 static func doorway_lines(floors: Array, start: Vector2, spacing: float) -> Dictionary[Vector2i, Array]:
 	var lines: Dictionary[Vector2i, Array] = {}
 	for record: Dictionary in floors:
-		for way: Dictionary in record.get("doorways", []):
+		for door: Dictionary in record.get("doorways", []):
+			var way: Dictionary = door.merged({"behind": true}) if record.has("behind") else door
 			var axis: int = way["axis"]
 			var at: float = (float(way["plane"]) - start[axis]) / spacing
 			for line: int in range(ceili(at - 1.001), floori(at + 1.001) + 1):
@@ -1127,15 +1129,48 @@ static func open_face(verts: PackedVector3Array, norms: PackedVector3Array, cols
 					if rest.size.x > SLIVER and rest.size.y > SLIVER:
 						kept.append(rest)
 			parts = kept
-	if parts.size() == 1 and parts[0] == whole:
+	var stood: Array = []
+	if is_nan(left) and is_nan(right):
+		stood = doorways.filter(func(way: Dictionary) -> bool:
+			return way.has("behind") and int(way["axis"]) == (0 if along == 2 else 1) and absf(a[2 - along] - float(way["plane"])) < SLIVER \
+					and absf(a.y - float(way["low"])) < BEHIND_SIDE)
+	if parts.size() == 1 and parts[0] == whole and stood.is_empty():
 		step_face(verts, norms, cols, a, b, hi, left, right, normal, colour)
 		return
+	for way: Dictionary in stood:
+		parts = split_along(parts, [(way["span"] as Vector2).x, (way["span"] as Vector2).y])
+	var back := -normal * BEHIND_SIDE
 	for part: Rect2 in parts:
 		var from := a.lerp(b, (part.position.x - whole.position.x) / whole.size.x)
 		var to := a.lerp(b, (part.end.x - whole.position.x) / whole.size.x)
 		from.y = part.position.y
 		to.y = part.position.y
-		step_face(verts, norms, cols, from, to, part.end.y, NAN, NAN, normal, colour)
+		var behind: bool = stood.any(func(way: Dictionary) -> bool:
+			return part.get_center().x > (way["span"] as Vector2).x and part.get_center().x < (way["span"] as Vector2).y)
+		if behind and is_equal_approx(part.position.y, whole.position.y):
+			quad(verts, norms, cols, from, to, to + back, from + back, Vector3.UP, colour)
+		step_face(verts, norms, cols, from + back if behind else from, to + back if behind else to, part.end.y, NAN, NAN, normal, colour)
+	for way: Dictionary in stood:
+		var span: Vector2 = way["span"]
+		for edge: Vector2 in [Vector2(way["from"], way["high"]), Vector2(way["to"], way["high"]), Vector2(span.x, hi), Vector2(span.y, hi)]:
+			if edge.x < whole.position.x - SLIVER or edge.x > whole.end.x + SLIVER:
+				continue
+			var foot := a.lerp(b, (edge.x - whole.position.x) / whole.size.x)
+			foot.y = a.y
+			step_face(verts, norms, cols, foot, foot + back, minf(edge.y, hi), NAN, NAN, Vector3(absf(normal.z), 0.0, absf(normal.x)), colour)
+
+static func split_along(parts: Array[Rect2], cuts: Array[float]) -> Array[Rect2]:
+	var out: Array[Rect2] = parts
+	for at: float in cuts:
+		var next: Array[Rect2] = []
+		for part: Rect2 in out:
+			if at > part.position.x + SLIVER and at < part.end.x - SLIVER:
+				next.append(Rect2(part.position.x, part.position.y, at - part.position.x, part.size.y))
+				next.append(Rect2(at, part.position.y, part.end.x - at, part.size.y))
+			else:
+				next.append(part)
+		out = next
+	return out
 
 static func retaining_body(a: int, b: int, step: float, kinds: PackedByteArray, waters: PackedByteArray,
 		cover: PackedByteArray, levels: Dictionary, sockets: PackedByteArray) -> int:

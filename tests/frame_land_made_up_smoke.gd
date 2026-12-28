@@ -165,6 +165,47 @@ func check_step_seam() -> void:
 					var triangle := verts.slice(start, start + 3)
 					check(triangle.has(foot) and triangle.has(foot + Vector3.UP * 2.0) and triangle.has(tip), "The step closes exactly at the shared corner")
 
+const STOOD_BACK: float = 0.3
+
+func beside_doorway(plot: Dictionary) -> PackedVector3Array:
+	var way: Dictionary = {"axis": 1, "plane": 0.0, "from": 1.2, "to": 2.8, "low": 0.0, "high": 2.2, "span": Vector2(0.0, 4.0)}
+	var lines := FrameLand.doorway_lines([plot.merged({"doorways": [way]})], Vector2.ZERO, 2.0)
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var cols := PackedColorArray()
+	FrameLand.open_face(verts, norms, cols, Vector3(-2.0, 0.0, 0.0), Vector3(6.0, 0.0, 0.0), 3.0, NAN, NAN, Vector3.BACK, Color.WHITE,
+		lines.get(Vector2i(1, 0), []))
+	return verts
+
+func upright_at(verts: PackedVector3Array, plane: float, from: float, to: float) -> int:
+	var found: int = 0
+	for k: int in range(0, verts.size(), 3):
+		var flat: bool = absf(verts[k].z - plane) < 0.001 and absf(verts[k + 1].z - plane) < 0.001 and absf(verts[k + 2].z - plane) < 0.001
+		var middle: float = (verts[k].x + verts[k + 1].x + verts[k + 2].x) / 3.0
+		if flat and middle > from and middle < to:
+			found += 1
+	return found
+
+func check_step_beside_doorway() -> void:
+	var walled := beside_doorway({"behind": true})
+	check_eq(upright_at(walled, 0.0, 0.0, 4.0), 0, "No step stands on the side of an underground room beside its doorway")
+	check(upright_at(walled, -STOOD_BACK, 0.0, 1.2) > 0 and upright_at(walled, -STOOD_BACK, 2.8, 4.0) > 0,
+		"The step beside the doorway stands behind what closes the side")
+	check(upright_at(walled, 0.0, -2.0, 0.0) > 0 and upright_at(walled, 0.0, 4.0, 6.0) > 0, "The step beyond the room's side stays where it was")
+	check_eq(upright_at(walled, -STOOD_BACK, 1.2, 2.8), 0, "The doorway stays open")
+	var floored: int = 0
+	var jambs: int = 0
+	for k: int in range(0, walled.size(), 3):
+		var points := walled.slice(k, k + 3)
+		if absf(points[0].y) < 0.001 and absf(points[1].y) < 0.001 and absf(points[2].y) < 0.001:
+			floored += 1
+		for x: float in [1.2, 2.8]:
+			if absf(points[0].x - x) < 0.001 and absf(points[1].x - x) < 0.001 and absf(points[2].x - x) < 0.001:
+				jambs += 1
+	check(floored > 0, "The floor reaches the step that stands behind the side")
+	check(jambs > 0, "The doorway's jambs close the depth behind the side")
+	check(upright_at(beside_doorway({}), 0.0, 0.0, 1.2) > 0, "Under the sky the step beside a doorway is the room's side")
+
 func check_plot_datum() -> void:
 	var land := FrameLandFile.new()
 	check(land.from_raw(made_up()), "Read a room and adjacent open land")
@@ -616,6 +657,7 @@ func run() -> void:
 	check_plot_datum()
 	check_dry_shore()
 	check_step_seam()
+	check_step_beside_doorway()
 	check_dry_dike()
 	check_over_dike()
 	check_cut_into_hill()
