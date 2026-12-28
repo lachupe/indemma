@@ -6553,7 +6553,7 @@
    ],
    "guards": [
     "tests/crowd_smoke.gd",
-    "tests/bridge_deck_crowd_smoke.gd",
+    "tests/bridge_deck_rooms_smoke.gd",
     "tests/test_people_floor.py"
    ],
    "drawn_check": "tests/crowd_smoke.gd measured_floors() (standing and fighting, nobody off a measured ledge; few on a flat measured floor stand as without it; many use it before anyone is drawn smaller; a record that misses the stand point is not used; a half-size indoor room keeps people inside)",
@@ -16902,9 +16902,9 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/bridge_deck_crowd_smoke.gd"
+    "tests/bridge_deck_rooms_smoke.gd"
    ],
-   "drawn_check": "tests/bridge_deck_crowd_smoke.gd (in the game: a full room sent onto six bridge decks, every figure, the player and the pile measured from behind and through the eyes inside the deck as it was built)",
+   "drawn_check": "tests/bridge_deck_rooms_smoke.gd (in the game: a full room sent onto six bridge decks, every figure, the player and the pile measured from behind and through the eyes inside the deck as it was built)",
    "ticket": "FIX.600",
    "state": "settled"
   },
@@ -20366,7 +20366,7 @@
      ]
     }
    ],
-   "drawn_check": "tests/bridge_deck_crowd_smoke.gd (a full room on narrow model decks: every figure drawn stands inside the roadway's rectangle)",
+   "drawn_check": "tests/bridge_deck_rooms_smoke.gd (a full room on narrow model decks: every figure drawn stands inside the roadway's rectangle)",
    "ticket": "FEAT.672",
    "state": "open"
   },
