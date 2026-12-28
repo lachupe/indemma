@@ -33896,7 +33896,8 @@
 			"notes": [
 				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_isengard_guardtower). Remake: python3 -m tools.house_lab.watchtowers"
 			]
-		},		{
+		},
+		{
 			"id": "house-parts-fort-dark-tower",
 			"name": "Dark Tower of the Ettenmoors (7870-7876)",
 			"author": "modelled by the project with tools/house_lab/watchtowers.py",
