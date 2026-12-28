@@ -3,13 +3,14 @@ from __future__ import annotations
 import gzip
 import json
 import unittest
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
 
 from bake.planes import building_size
 from bake.shared import grid, keyed_table
-from tools.house_lab import hobbit_parts, hobbit_plans, part_mesh
+from tools.house_lab import hobbit_parts, hobbit_plans, level_error, part_mesh
 
 ROOT = Path(__file__).resolve().parents[1]
 ROWS = json.loads((ROOT / "tools" / "house_lab" / "hobbit_rows.json").read_text(encoding="utf-8"))
@@ -50,6 +51,28 @@ class HobbitPlans(unittest.TestCase):
             self.assertEqual([row["key"] for row in leaves], plan_of(house)["faces"]["front"]["leaves"], house)
             panes = sum(1 for name, _, _ in hobbit_parts.openings_of(TABLE["houses"][house]) if name.startswith("window"))
             self.assertEqual(sum(row["part"] == "window_pane" for row in rows), panes, house)
+
+    def test_a_part_records_how_far_each_level_lies_from_the_one_before(self):
+        for house in hobbit_plans.SPANS:
+            rows = {row["key"]: row for row in plan_of(house)["placements"] if "only" in row}
+            self.assertEqual({key for key, row in rows.items() if "errors" in row}, {"walls/near", "roof/near"}, house)
+            held = {key: part_mesh.read(ROOT / "assets" / "house_parts" / f"{row['part']}.glb") for key, row in rows.items()}
+            for kind in hobbit_plans.KINDS:
+                errors = rows[f"{kind}/near"]["errors"]
+                self.assertLess(0.0, errors[0])
+                self.assertLess(errors[0], errors[1])
+                for error, (fine, coarse) in zip(errors, pairwise(hobbit_parts.LEVELS), strict=True):
+                    wholes = ([each for part in hobbit_plans.KINDS for each in held[f"{part}/{level}"]] for level in (fine, coarse))
+                    self.assertGreaterEqual(error, level_error.of_part(held[f"{kind}/{fine}"], held[f"{kind}/{coarse}"], *wholes), (house, kind, coarse))
+                    self.assertLessEqual({each["surface"] for each in held[f"{kind}/{coarse}"]}, {each["surface"] for each in held[f"{kind}/near"]})
+
+    def test_the_error_of_a_level_is_the_distance_between_the_surfaces(self):
+        def square(high, half=4.0, name="body"):
+            spots = np.array([[-half, high, -half], [half, high, -half], [half, high, half], [-half, high, half]])
+            return {"surface": name, "vertices": spots, "triangles": np.array([[0, 1, 2], [0, 2, 3]])}
+
+        for fine, coarse, error in (([square(0.0)], [square(0.0)], 0.0), ([square(0.0)], [square(0.3)], 0.3), ([square(0.0), square(0.5, 0.2, "trim")], [square(0.0)], 0.5), ([square(0.0)], [square(0.0), square(0.5, 0.2, "trim")], 0.5)):
+            self.assertAlmostEqual(level_error.of_part(fine, coarse, fine, coarse), error, places=6)
 
     def test_a_house_stands_within_its_rooms_at_its_own_size(self):
         for house in hobbit_plans.SPANS:

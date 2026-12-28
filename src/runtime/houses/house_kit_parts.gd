@@ -10,6 +10,8 @@ const CORE_ALPHA: float = 0.9
 
 enum Level { BOTH, FAR, RELIEF, FORM }
 
+const LEVEL_ERRORS: Array[float] = [0.02, 0.045]
+
 
 class Laid:
 	extends RefCounted
@@ -27,6 +29,7 @@ class Laid:
 	var rows := PackedInt32Array()
 	var alone: bool = false
 	var only: String = ""
+	var errors: Array[float] = LEVEL_ERRORS
 
 
 class Fill:
@@ -490,6 +493,9 @@ static func _fill_file(out: Fill, at: int, row: Dictionary, stock: Stock) -> voi
 		_finish(laid, TypedRead.dict_of(surfaces.get(shape["surface"], row)))
 		laid.alone = true
 		laid.only = TypedRead.text(row, "only")
+		if row.has("errors"):
+			laid.errors = [] as Array[float]
+			laid.errors.assign(TypedRead.arr(row, "errors"))
 		out.keep(laid, given)
 
 

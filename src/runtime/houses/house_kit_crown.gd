@@ -678,9 +678,6 @@ class Pour:
 class Sheet:
 	extends RefCounted
 
-	const MIDDLE_ERROR: float = 0.02
-	const FAR_ERROR: float = 0.045
-
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var coords := PackedVector2Array()
@@ -689,6 +686,8 @@ class Sheet:
 	var arrays: Array = []
 	var levels: Dictionary = {}
 	var lod: float = 1.0
+	var middle_error: float = 0.0
+	var far_error: float = 0.0
 
 	func _init(pour: Pour, key: String) -> void:
 		if pour.tools.has(key) and not (pour.parts.has(key) or pour.plain.has(key) or pour.middle.has(key) or pour.far.has(key) or pour.only_near.has(key) or pour.near_middle.has(key)):
@@ -708,6 +707,10 @@ class Sheet:
 			GpuReadback.add_surface(made, Mesh.PRIMITIVE_TRIANGLES, arrays, [], levels)
 		return made
 
+	func reach(errors: Array[float]) -> void:
+		middle_error = maxf(middle_error, errors[0])
+		far_error = maxf(far_error, errors[1])
+
 	func boxes(held: Dictionary[String, SurfaceTool], key: String) -> PackedInt32Array:
 		var from := vertices.size()
 		if held.has(key):
@@ -723,6 +726,7 @@ class Sheet:
 				marks.append_array(courses)
 				coords.append_array(slides)
 				tones.append_array(painted)
+				reach(HouseKitParts.LEVEL_ERRORS)
 		return PackedInt32Array(range(from, vertices.size()))
 
 	static func drawable(index: PackedInt32Array) -> PackedInt32Array:
@@ -748,6 +752,7 @@ class Sheet:
 			tones.append_array(laid.tones)
 			match laid.only:
 				"near":
+					reach(laid.errors)
 					for at: int in laid.index:
 						near.append(from + at)
 					continue
@@ -759,6 +764,7 @@ class Sheet:
 					for at: int in laid.index:
 						far.append(from + at)
 					continue
+			reach(laid.errors)
 			for at: int in laid.index:
 				near.append(from + at)
 			for at: int in laid.bold:
@@ -783,7 +789,7 @@ class Sheet:
 		arrays[Mesh.ARRAY_COLOR] = tones
 		arrays[Mesh.ARRAY_INDEX] = drawable(near)
 		var under := drawable(near).size()
-		for level: Array in [[MIDDLE_ERROR * lod, drawable(middle)], [FAR_ERROR * lod, drawable(far)]]:
+		for level: Array in [[middle_error * lod, drawable(middle)], [far_error * lod, drawable(far)]]:
 			var index: PackedInt32Array = level[1]
 			if index.size() < under:
 				levels[level[0]] = index

@@ -610,6 +610,10 @@ turf. A doorway is always a frame with its door in a wall; the family has no fre
 | `<house>-leaf` | the door, one surface with its paint, iron and brass in the vertex tones |
 | `<house>-glass` | the panes the lab shows; a plan lays its own `window_pane` rows |
 
+The middle thatch keeps every course of the near one with the dark line under it, on a coarser outline; the far roof and the middle and far turf are plain.
+
+A level is drawn once its error is under a pixel. `hobbit_plans.errors_of` measures it from the files with `level_error.py`: the distance between the surfaces of two levels, both ways, that 95 percent of the area stays within, for the worst surface of the part. The near row of a part records it as `errors` [middle, far], in metres, and `HouseKitCrown.Sheet` takes the largest among the parts it draws as one. A part without `errors`, that is every other kit, counts with `HouseKitParts.LEVEL_ERRORS`.
+
 The gardens' hedge is not of this family's stone and straw: `bree_line/low-hedge-a` and `-b`, two metres of the great hedge's leaf cards on a waist-high body with a broken top.
 
 The covering's coordinates run down the slope and along the eave, so its material carries `own_grain`.

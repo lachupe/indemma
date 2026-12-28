@@ -23,6 +23,7 @@ func run() -> void:
 	check_wall_faces()
 	levels()
 	gable_light()
+	recorded_errors()
 	detail_rows()
 	leaf_surfaces()
 	floor_line()
@@ -223,6 +224,55 @@ func levels() -> void:
 	check_eq(level_keys(6, true), [6], "A further level no smaller than the one before is left out")
 
 
+func level_errors(house: Array[HouseKitParts.Laid], lod: float = 1.0) -> Array:
+	var pour := HouseKitCrown.Pour.new()
+	pour.lod_scale = lod
+	for laid: HouseKitParts.Laid in house:
+		pour.lay(laid)
+	var held: Array = pour.mesh_of(pour.key_of(house[0].material, house[0].colour)).get_meta(GpuReadback.WHOLE, [{}])
+	var own: Dictionary = held[0]
+	var keys := own.keys()
+	keys.sort()
+	return keys
+
+
+func levelled(errors: Array) -> Array[HouseKitParts.Laid]:
+	var made: Array[HouseKitParts.Laid] = []
+	var sizes: Dictionary[String, int] = {"near": 12, "middle": 6, "far": 3}
+	for level: String in sizes:
+		var laid := squares()
+		laid.only = level
+		laid.index = laid.index.slice(0, sizes[level])
+		if laid.only == "near" and not errors.is_empty():
+			laid.errors = [] as Array[float]
+			laid.errors.assign(errors)
+		made.append(laid)
+	return made
+
+
+func recorded_errors() -> void:
+	var plain: Array = HouseKitParts.LEVEL_ERRORS
+	check_eq(level_errors(levelled([])), plain, "Parts without a recorded error keep the common ones")
+	check_eq(level_errors(levelled([0.1, 0.3])), [0.1, 0.3], "A level takes over at the error recorded for its parts")
+	check_eq(level_errors(levelled([0.1, 0.3]), 0.5), [0.05, 0.15], "A house drawn at another scale takes its recorded errors along")
+	check_eq(level_errors(levelled([0.1, 0.3]) + levelled([0.2, 0.25])), [0.2, 0.3], "Parts drawn as one take the largest error among them")
+	check_eq(level_errors(levelled([0.01, 0.3]) + levelled([])), [plain[0], 0.3], "A part without a recorded error counts with the common one")
+	var plan := TypedRead.dict_of(JsonFile.fixed("res://data/house_kit/hobbit/great-house.json"))
+	var recorded: Array = []
+	for each: Dictionary in TypedRead.arr(plan, "placements"):
+		if each.has("errors"):
+			recorded.append(TypedRead.arr(each, "errors"))
+	check(recorded.size() > 1, "The parts of a hobbit house carry their errors")
+	for node: MeshInstance3D in poured(plan):
+		if node.mesh.has_meta(GpuReadback.WHOLE):
+			var held: Array = node.mesh.get_meta(GpuReadback.WHOLE)
+			var own: Dictionary = held[0]
+			for key: float in own:
+				var known := recorded.any(func(errors: Array) -> bool: return key in errors)
+				check(known, "A hobbit house changes level at an error its parts record, not at %s" % key)
+		node.free()
+
+
 func gable_light() -> void:
 	var plan := {"placements": [row("light/south-0", "gable_light", Vector3(0, 6.85, 8.0), Vector3(1.56, 4.2, 0.35),
 		{"role": "cutaway", "layer": "roof", "material": "carved_wood", "colour": "e4dfd2"})]}
@@ -299,7 +349,7 @@ func leaf_surfaces() -> void:
 	check(gilded.size() > drawn.size(), "A leaf with a metal handle is drawn as one mesh per surface")
 
 
-func level_keys(bold: int, alone: bool) -> Array:
+func squares() -> HouseKitParts.Laid:
 	var laid := HouseKitParts.Laid.new()
 	for x: float in [0.0, 2.0]:
 		for corner: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2.ONE, Vector2(0, 1)]:
@@ -308,10 +358,15 @@ func level_keys(bold: int, alone: bool) -> Array:
 			laid.coords.append(corner)
 			laid.tones.append(Color.WHITE)
 	laid.index = PackedInt32Array([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7])
+	laid.material = "timber"
+	return laid
+
+
+func level_keys(bold: int, alone: bool) -> Array:
+	var laid := squares()
 	laid.bold = laid.index.slice(0, bold)
 	laid.core = laid.bold
 	laid.alone = alone
-	laid.material = "timber"
 	var pour := HouseKitCrown.Pour.new()
 	pour.lay(laid)
 	var made := pour.mesh_of(pour.key_of(laid.material, laid.colour))
