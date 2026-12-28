@@ -525,6 +525,9 @@ where nothing is bound. (`tests/key_hints_smoke.gd`.)
 
 ## Dialogs and the dialog stack
 
+In Give mode, click a carried stack to give it all or Shift-click to choose an amount. The modifier comes
+from that click so an earlier movement key cannot change the amount.
+
 `DialogStack` keeps the open dialogs in opening order; a dialog joins once with how it closes (`join(node, close,
 is_open)`), and `raise()` moves one shown again to the top. Close dialog closes only the top-most. Joined by
 `CommandRunner` (`join_known()` and its window openers): the Prompted field, the room Details window, the thing card,
