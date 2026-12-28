@@ -235,13 +235,17 @@ func reader_reopened_for_a_session() -> void:
 	var failed_before: float = KitLoad.counts()["failed"]
 	check(not KitLoad.ask(path), "a closed reader takes no ask")
 	check_eq(KitLoad.counts()["failed"] - failed_before, 1.0, "the refused ask is counted as a failure")
+	check(not KitLoad.keep(path), "a refused resource stays failed when added to the preload list")
+	check_eq(KitLoad.kept_in(), Vector2i.ONE, "a prior failure completes its kept path")
 	KitLoad.open()
+	check_eq(KitLoad.kept_in(), Vector2i(0, 1), "reopening the reader removes the failure from progress")
 	check(not KitLoad.failed(path), "a new session forgets the last session's failures")
 	check(KitLoad.ask(path), "a new session's open() lets the reader read again (re-review N3)")
 	check(await await_frames_until(func() -> bool:
 		KitLoad.poll()
 		return KitLoad.has(path), FRAMES_MOST_S), "the file asked in the new session arrives (%s)" % path)
 	check(not KitLoad.failed(path), "and is no failure")
+	check_eq(KitLoad.kept_in(), Vector2i.ONE, "a successful retry completes the same entry")
 	KitLoad.close()
 	check(await await_frames_until(func() -> bool: return not KitLoad.reading(), FRAMES_MOST_S), "the reader ends")
 	check(reader.join(), "the idle reader is joined")
@@ -668,6 +672,8 @@ func kept_models_never_released() -> void:
 	var kept: String = paths[0]
 	var other: String = paths[1]
 	check(KitLoad.keep(kept), "a placed model is asked for at start")
+	check(KitLoad.keep(kept), "another request for the same queued model is accepted")
+	check_eq(KitLoad.kept_in(), Vector2i(0, 1), "a queued model has one unfinished entry")
 	check(reader.later.has(ModelTextures.resolve(kept)), "a kept model is read after what the rooms ask for")
 	KitLoad.ask(kept)
 	check(reader.hurried.has(ModelTextures.resolve(kept)), "a room asking for a kept model still queued moves it to the front")
@@ -677,6 +683,8 @@ func kept_models_never_released() -> void:
 		KitLoad.poll()
 		polls += 1
 	check_eq(KitLoad.kept_in(), Vector2i(1, 1), "the kept model counts as in once it arrived")
+	check(KitLoad.keep(kept), "a held model can be requested again")
+	check_eq(KitLoad.kept_in(), Vector2i.ONE, "repeated completion cannot advance the count")
 	var released: float = KitLoad.counts()["released"]
 	var held: float = KitLoad.counts()["held"]
 	KitLoad.sweep(Time.get_ticks_msec() + KitLoad.HOLD_MSEC + 1)
@@ -714,6 +722,7 @@ func idle_polls_repeat_no_work() -> void:
 	poll_after(KitLoad.SWEEP_MSEC + 20)
 	check_eq(KitLoad.counts().get("swept", 0.0) - swept, 1.0, "a sweep walks only the model that can be released")
 	KitLoad.keep(paths[1])
+	check_eq(KitLoad.kept_in(), Vector2i(2, 2), "keeping a resource after delivery counts it immediately")
 	swept = KitLoad.counts().get("swept", 0.0)
 	poll_after(KitLoad.SWEEP_MSEC + 20)
 	check(KitLoad.counts().has("swept") and KitLoad.counts()["swept"] == swept, "a model kept after it was read leaves the sweep")
