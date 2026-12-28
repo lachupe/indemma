@@ -298,6 +298,10 @@ The flight's width is still the way's record (1.8 m unless the bake states more)
 
 ## Elven roofs
 
+Outlying buildings use the same roof planner. A place can borrow only the metalwork and tracery with `ornament_of`, naming a place with its own `ornament`. Its tiles, shape and special ceilings remain local. The stable room keys under `keep` leave a whole cluster to its existing cover. This keeps house gables off the earthen tunnels on the coastal path and the stronghold parapet.
+
+An elven house drawn small on open land can instead stand as one fitted plan. Its `walls` entry in `plain_houses.json` names the source place for the elven roof and the frame and shutter colours. `tools/house_lab/elven_fitted.py` seats the roof on the measured wall top and retains the fitted plan's openings, plinth and chimney. A `window_side` uses the house's local sides with its main door facing south. An `unglazed` window keeps its frame and shutters. Regenerate these plans with `python3 -m tools.house_lab.plain_houses` and update their measured doors with `python3 tools/model_doors.py` when their dimensions change.
+
 Elven houses that touch share a roof. `data/house_kit/elven_looks.json` defines grey slate, white tile and weathered shingles. A room's stable key in `own` takes precedence over the town's `wears` mapping for planned roofs, smaller rooms and older lids. Rivendell's shingled houses take the `broad` profile. The bridge keeps its white tile and the cottage its grey slate, both with the default shape. A shape is a profile (rise per metre of half width, sag, lift at
 the eave, overhangs), its parts, sizes and gable windows. `shape` names the one in use: `gentle`, steep with a slight
 sweep that eases towards the eave (ADR 0530), with plain verge boards, a triple window in the gable and a spire on the ridge's end. Beside it stand `slender` (as steep, but straight) and `curved` (low and

@@ -14,7 +14,7 @@ if not __package__:
     sys.path.insert(0, str(ROOT))
 
 from bake.room_rules.side_records import kit_house
-from tools.house_lab import bree_crowns, plan, rough, rough_houses, ruins
+from tools.house_lab import bree_crowns, elven_fitted, plan, rough, rough_houses, ruins
 from tools.house_lab import parts as P
 from tools.house_lab.plan import Face, Look, Opening, Shared, room
 
@@ -110,9 +110,13 @@ def fixture_of(design: kit_house.Design) -> plan.Fixture:
     covering, pitch, ends = kind["roof"] or ("shingle", 46.0, "gable")
     along = size[0] if ridge == "x" else size[1]
     chimney = (along - q("2.2"), size[1 if ridge == "x" else 0] / 2 - q("1.6"))
+    bays = openings(design, kind, rooms)
+    only = dress.get("elven", {}).get("window_side")
+    if only:
+        bays = tuple(bay for bay in bays if bay.kind != "window" or bay.side == only)
     return plan.Fixture(
         design.name, f"plain {design.kind}", (), (*rooms.values(), *upper), shared,
-        (*openings(design, kind, rooms), *lookouts(tuple(r for r in upper if r.key not in blind))), size, ridge,
+        (*bays, *lookouts(tuple(r for r in upper if r.key not in blind))), size, ridge,
         chimney=(chimney if ridge == "x" else chimney[::-1]) if kind["chimney"] else None,
         family=P.COUNTRY_FAMILY, roof_ends=ends, look=Look(pitch=pitch, covering=covering),
         face=Face(pattern="" if dress["infill"] == "stone" else kind["pattern"], infill=dress["infill"], paint=dress["paint"],
@@ -236,6 +240,9 @@ def built(name: str) -> dict:
     doc["placements"] = [dict(p, part=p["part"].replace("_country", "")) for p in doc["placements"]]
     leaves = leaf_rows(doc, middle, "ruined" if design.state == COTTAGE else "")
     rows = hand_built(design, kind, fixture, middle, leaves) or framed(design, doc, fixture, middle, leaves)
+    elven = kit_house.kinds()["walls"][design.wall].get("elven")
+    if elven:
+        rows = elven_fitted.dress(name, fixture.size, elven, rows)
     leaves = [leaf for leaf in leaves if (leaf_cell(leaf), leaf["face"]) not in design.gaps]
     solid = [row for row in rows + leaves if row["shape"] != "anchor"]
     held = [at for row in solid if row["part"] not in OVERHANG for at in corners_of(row)]
