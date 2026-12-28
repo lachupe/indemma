@@ -170,7 +170,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0501 — Inside an instance touching rooms are separate buildings unless a hand says one_roof, and indoor rooms meet](0501-inside-an-instance-touching-rooms-are-separate-buildings-unless-a-hand.md) · accepted · rooms, roofs, instances, layout
 - [0171 — Rivendell is shaped from the lore: the trial valley model retired, a deep gorge with falls, parts first, the instance kept](0171-rivendell-valley-from-the-lore-parts-first-instance-kept.md) · accepted · cities, icons, water, land, instances, special-places
 - [0167 — Bree sits at the foot of a gentle Bree-hill with a steep back, ringed by its dike and hedge](0167-bree-on-its-hill-gentle-town-side-steep-back-dike-and-hedge.md) · accepted · cities, icons, land, instances
-- [0502 — Instance, miniature or in place, and which rooms belong to one place](0502-instance-miniature-or-in-place-and-which-rooms-belong-to-one-place.md) · accepted · instances, miniatures, layout, cities, spaces, map-edits
+- [0502 — Instance, miniature or in place, and which rooms belong to one place](0502-instance-miniature-or-in-place-and-which-rooms-belong-to-one-place.md) · accepted, revised in part by 0583 · instances, miniatures, layout, cities, spaces, map-edits
+- [0583 — Moria starts with monumental junctions and uses inner instances selectively](0583-moria-starts-with-monumental-junctions-and-uses-inner-instances-select.md) · accepted · caves, instances, layout
 - [0505 — Who owns a side: one wall a stretch, buildings and special rooms first, one ring round a town](0505-who-owns-a-side-one-wall-a-stretch-buildings-and-special-rooms-first-o.md) · accepted · sides, walls, bake, kits, cities, miniatures, special-places, houses
 - [0493 — A doorway: the bake decides its look, the room's look before a fallback kit, and no arch without a wall on both sides](0493-a-doorway-the-bake-decides-its-look-the-room-s-look-before-a-fallback.md) · accepted · doors, openings, entrances, bake, edges
 - [0504 — How a secret door or way is drawn, with Discovery off and on](0504-how-a-secret-door-or-way-is-drawn-with-discovery-off-and-on.md) · accepted · doors, secrets, discovery, ways
@@ -339,7 +340,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **caches**: 0289, 0291
 - **camera**: 0069, 0092, 0113, 0114, 0311, 0373, 0376, 0377, 0381
 - **canyons**: 0168, 0451, 0499
-- **caves**: 0083, 0091, 0095, 0106, 0136, 0150, 0456, 0479, 0490, 0492, 0494, 0506, 0558, 0559
+- **caves**: 0083, 0091, 0095, 0106, 0136, 0150, 0456, 0479, 0490, 0492, 0494, 0506, 0558, 0559, 0583
 - **ceilings**: 0186, 0190
 - **channel**: 0201
 - **cities**: 0128, 0135, 0154, 0167, 0171, 0174, 0375, 0382, 0384, 0385, 0386, 0502, 0505, 0530, 0548
@@ -385,7 +386,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **hud**: 0116, 0125, 0184, 0191, 0227, 0246, 0276, 0347, 0381, 0393, 0433, 0469, 0470, 0483, 0488, 0489, 0491, 0520, 0554, 0556, 0564, 0565, 0569, 0571, 0574, 0577, 0579, 0580, 0581
 - **icons**: 0158, 0167, 0171
 - **input**: 0165, 0213, 0272, 0347, 0463, 0480, 0481, 0483, 0520, 0534, 0554, 0556, 0564, 0574, 0579, 0582
-- **instances**: 0085, 0087, 0093, 0154, 0158, 0167, 0171, 0439, 0494, 0496, 0501, 0502, 0541
+- **instances**: 0085, 0087, 0093, 0154, 0158, 0167, 0171, 0439, 0494, 0496, 0501, 0502, 0541, 0583
 - **interface**: 0546, 0577
 - **keys**: 0255
 - **kits**: 0095, 0150, 0174, 0208, 0384, 0386, 0456, 0490, 0505, 0530, 0531, 0548
@@ -396,7 +397,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **landing**: 0051, 0139, 0200, 0485, 0512, 0513, 0515, 0517, 0518, 0519, 0524, 0550
 - **language**: 0582
 - **launcher**: 0209, 0221, 0296, 0465, 0468, 0537, 0572
-- **layout**: 0002, 0018, 0095, 0108, 0180, 0187, 0203, 0266, 0281, 0300, 0471, 0479, 0491, 0500, 0501, 0502, 0506, 0543, 0559, 0567
+- **layout**: 0002, 0018, 0095, 0108, 0180, 0187, 0203, 0266, 0281, 0300, 0471, 0479, 0491, 0500, 0501, 0502, 0506, 0543, 0559, 0567, 0583
 - **link**: 0463
 - **log**: 0125, 0213, 0433, 0481, 0554, 0565, 0571
 - **lore**: 0124

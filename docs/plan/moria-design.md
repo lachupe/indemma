@@ -6,7 +6,7 @@ Moria should feel like a vast darkness with dwarven work standing in it. You car
 sight, and at a few places the floor simply ends. What you see beyond your own light is rare and always means something: a fire, lava, or the sky.
 
 This page collects the proposals on layout, chasms, stairs, light and air. It builds on the plan of 24 December
-(`indemma-knowledge/readings/moria-hall-or-cavern-2026-12-24/plan/moria-plan-1224.md`), whose six stages stand. The evidence is in
+(`indemma-knowledge/readings/moria-hall-or-cavern-2026-12-24/plan/moria-plan-1224.md`), whose tasks remain, reordered below. The evidence is in
 `indemma-knowledge/readings/moria-voids-2026-12-28/`: room lists, the reading, the pictures of the layout.
 
 ## What we know
@@ -201,7 +201,7 @@ seen, west of Roin's Scar. A pebble that falls and is not heard to land. Distant
 
 ## Order of work
 
-These steps fit into the six stages of 24 December. Each ends with pictures for the user before anything lands.
+**Start with the [monumental junctions](moria-junctions.md)** under decision 0583. The western fork comes first, then Hwain’s Way and the Crossroads. The following trials follow that work. Each ends with pictures for the user before anything lands.
 
 1. **Trial:** Durin's Bridge for the drop, and a stretch of the Endless Stair for the open shaft, both with the depth dark and the light rules.
 2. **Light pass:** the missing fires, dead lamps, daylight shafts, darkness in the open places.
@@ -217,4 +217,3 @@ Walls by the December reading (FIX.1407) run beside this and change more of what
 1. **Daylight in rooms the game calls dark.** The Hall of the Eastern Gate (34061), the First Hall (34062), the Chamber of the Eastern Guard (34066), the Rising Hall
    (37464) and the Wide Path (37293) have shafts of daylight in their words, but carry the dark flag. The rule so far: the flag wins. Recommended: make an
    exception for these five, by day only.
-2. **The trial.** May step 1 start?

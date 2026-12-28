@@ -1,5 +1,7 @@
 # 0502 — Instance, miniature or in place, and which rooms belong to one place
-Status: accepted
+Status: accepted, revised in part by 0583
+
+[0583](0583-moria-starts-with-monumental-junctions-and-uses-inner-instances-select.md) allows a hand to split a place inside Moria only, revising point 5 below.
 Date: 2026-12-21; decisions of 2026-09-26 to 2026-12-16   Decided by: the user (0044, 0138 and 0406 via the coordinator)
 Tags: instances, miniatures, layout, cities, spaces, map-edits   Tickets: FEAT.76, FEAT.224, FIX.380, FIX.660
 

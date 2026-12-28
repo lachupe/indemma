@@ -94,7 +94,7 @@ Check the ticket and later decisions before reopening an old item.
   a hand overrides where it looks wrong (0502).
   Every underground place is an instance (0502). Research each entrance; it gets a fitting
   entrance, model and surroundings (0494).
-- A squeezed space with exits up or down, or over storeys, is an instance. A space inside an instance stays in it. Full-size
+- A squeezed space with exits up or down, or over storeys, is an instance. A space inside an instance stays in it, except for selected places in Moria (0583). Full-size
   miniatures wait for the user, place by place (0502).
 - Buildings inside an instance are separate unless a hand's `one_roof` joins them (0501).
 - A side-entered miniature is walked in the parent world and its doors are walked through (0502). Its
