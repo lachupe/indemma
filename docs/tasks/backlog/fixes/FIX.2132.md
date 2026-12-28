@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A wall piece with a thing on it stands off the rock straight out and takes the thing along"}
+topic_plan: "self"
+fast_check: "wall_piece_rock_smoke"
+deep_check: "quick gate landing"
 ---
 
 # FIX.2132 — A table with a lamp on it slides along the cave wall or stays in the rock: the lamp's own circle takes its host's place
