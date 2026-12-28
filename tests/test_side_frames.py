@@ -552,7 +552,7 @@ class WayAcrossALine(unittest.TestCase):
 
     def test_a_storey_is_laid_knowing_the_hillside_of_its_land(self):
         seen = []
-        stated = {"storey": 0, "area": [-20, -20, 20, 20], "lines": [{"x": 0.0, "points": [[-20.0, 0.0], [20.0, 0.0]]}], "rooms": ["h0r0"]}
+        stated = {"storey": 0, "area": [199.0, 79.0, 203.0, 82.0], "lines": [{"x": 200.0, "points": [[79.0, 0.0], [82.0, 0.0]]}], "rooms": ["h0r0"]}
         table, facts = house_frame(n=2)
         land = frame_land.make(table["frames"][HOUSE]["rooms"], hill=hillside_spec.Hillside(stated))
         real = walk_line.crossing
