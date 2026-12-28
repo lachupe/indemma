@@ -109,3 +109,7 @@ User, 28 Dec: Yes, let's do all 7. Start with the oak, gates and beams and tree 
 ## Note 2026-12-28
 
 Stockade slice 172f1e2b5c reviewed LAND by stockfinal independent reviewer after first review fix. test_side_variants.py FenceRule, side_draw_smoke. 112256 E and 114113 S for shared 7s.
+
+## Note 2026-12-28
+
+User decision December 28: ‘Advanced lighting and environmental detail / All but this one should go in the new release.’ Include platform oak and limbs, gates and beams, palisades, documented roadside conifers, distant terrain. Leave advanced lighting and environmental detail out. Combined 349a4fdbf3. Two independent integration reviews and follow-up checks, test_platform coverage via platform_oak_smoke, side_dial_smoke, side_draw_smoke. FEAT.845 woodland included in bake/nb5-1228 at 0ffeff9d87.
