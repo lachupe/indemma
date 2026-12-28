@@ -161,13 +161,6 @@ func timer_label() -> Label:
 	HudStyle.shadowed(label)
 	return label
 
-func _process(delta: float) -> void:
-	if not showing:
-		return
-	FrameBudget.begin(&"hud.stat_peek")
-	process_frame_work(delta)
-	FrameBudget.end(&"hud.stat_peek")
-
 func process_frame_work(delta: float) -> void:
 	if not showing:
 		return
