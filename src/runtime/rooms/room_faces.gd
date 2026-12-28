@@ -81,8 +81,6 @@ static func blind_rock(normal: Vector3, plane: Vector3, opening: Vector3, rise: 
 		node.material_override = OpeningDark.passage(into, gate, floor_in, OpeningDark.ROCK * tint, lift, cut)
 	else:
 		node.material_override = OpeningDark.volume(mesh, into, OpeningDark.ROCK * tint, lift, cut)
-	if lift > 0.0:
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	SightLand.mark(node)
 	DrawReach.none(node)
 	return node
