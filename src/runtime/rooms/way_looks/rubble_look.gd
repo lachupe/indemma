@@ -35,7 +35,8 @@ const LANE: float = 0.7
 ## Hangs the rubble in the opening `clear` (half its width, its top, half its depth) of `view`'s side, in the frame `turn`. False where the model is not
 ## installed. `face` 1 or -1: a door hidden from the other room, on this face of the side only (+Z or -Z), so that the rock of the other stays whole;
 ## a mirrored heap fills its other shoulder (FIX.432).
-static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, clear: Vector3, colour: Color, face: int = 0) -> bool:
+static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, clear: Vector3, colour: Color, face: int = 0,
+		catalogue: MapCatalogue = null) -> bool:
 	var mesh: Mesh = model()
 	if mesh == null:
 		return false
@@ -79,11 +80,11 @@ static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int
 	var pivot: Vector3 = WayLid.aside_hinge(clear.x, whole.position.z, whole.end.z)
 	var offset := Transform3D(rot, Vector3(-pivot.x / stretch.x, ground / stretch.y, -pivot.z / stretch.z)) * Transform3D(Basis(), -foot)
 	WayLid.hang_leaf(view, leaf, turn, Vector3.DOWN, pivot, stretch, offset, WayLid.ASIDE)
-	lay(view, holder, turn, leaf, side, clear.x, tall, colour)
+	lay(view, holder, turn, leaf, side, clear.x, tall, colour, catalogue)
 	return true
 
 static func lay(view: MapRoomView, holder: Node3D, turn: Transform3D, leaf: MeshInstance3D, side: int, half: float, tall: float,
-		colour: Variant = null) -> void:
+		colour: Variant = null, catalogue: MapCatalogue = null) -> void:
 	var stones: Array[String] = NatureKit.present(NatureKit.BANK_ROCKS)
 	if stones.is_empty():
 		return
@@ -95,7 +96,8 @@ static func lay(view: MapRoomView, holder: Node3D, turn: Transform3D, leaf: Mesh
 	holder.add_child(pile, true)
 	var field: CaveRoomField = CaveRoomField.of(view)
 	var whole: Transform3D = to_view(view, holder) * turn
-	var spots: Array[PackedVector3Array] = [pile_spots(view, field, whole, side, half, -1.0), pile_spots(view, field, whole, side, half, 1.0)]
+	var spots: Array[PackedVector3Array] = [
+			pile_spots(view, catalogue, field, whole, side, half, -1.0), pile_spots(view, catalogue, field, whole, side, half, 1.0)]
 	var taken := PackedVector3Array()
 	var below: Array[Array] = [[], []]
 	for index: int in range(PILE_GROUND * 2):
@@ -147,11 +149,12 @@ static func lay(view: MapRoomView, holder: Node3D, turn: Transform3D, leaf: Mesh
 
 ## Where a stone of an opened heap may lie at the `hand` side of the way, as (across, back into the room, distance from the wall) in the side's frame
 ## `whole`: the free ground reached sideways from the way's middle, outside the ways to the room's other exits. No distance (-1) without a cave's field.
-static func pile_spots(view: MapRoomView, field: CaveRoomField, whole: Transform3D, side: int, half: float, hand: float) -> PackedVector3Array:
+static func pile_spots(view: MapRoomView, catalogue: MapCatalogue, field: CaveRoomField, whole: Transform3D, side: int, half: float,
+		hand: float) -> PackedVector3Array:
 	var spots := PackedVector3Array()
 	var reach: float = Vector2(whole.origin.x, whole.origin.z).length()
 	var ways: Array[Vector3] = []
-	for named: String in view.room_build.catalogue.exits_of(view.id):
+	for named: String in (catalogue.exits_of(view.id) if catalogue != null else {}):
 		var other: int = Grid.SIDES.find(named)
 		if other >= 0 and other != side:
 			ways.append(Vector3(Grid.OFFSETS[other].x, 0.0, -Grid.OFFSETS[other].y))
