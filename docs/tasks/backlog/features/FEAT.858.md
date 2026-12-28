@@ -48,3 +48,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Player statistics track
+
+Optional extension after attribution. Compare against the last 30 positive mob awards. Exclude ambiguous awards. Show the most recent kill and relative quality without replacing exact XP. Deferred under FEAT.852. User “Write this down as track and tickets, this is not our main profile at the moment.”
