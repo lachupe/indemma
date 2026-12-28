@@ -6,71 +6,43 @@
 			"room": "map:97313",
 			"frame": "space:the-dwarven-halls-of-the-blue-mountains",
 			"at": [
-				22.0,
+				22.25,
 				-43.5,
 				-1.0
 			],
 			"size": [
-				3.0,
+				2.5,
 				2.0
 			],
-			"evidence": "FEAT.844 97313: Dum Khazdul says “The hall descends slightly as it continues to the west”. Extend west from 50 and south to the east door of 97325. The eastern cell stays level for the turn to 51. Undo: drop this line with the Dum Khazdul ramp and its other moves."
+			"evidence": "FEAT.844 97313: Dum Khazdul says “The hall descends slightly as it continues to the west”. Extend west from 50 and south to the east door of 97325. The eastern landing stays level for the turn to 51. Undo: drop this line with the Dum Khazdul ramp and its other moves."
 		},
 		{
 			"room": "map:97325",
 			"frame": "space:the-dwarven-halls-of-the-blue-mountains",
 			"at": [
-				19.25,
+				20.0,
 				-44.5,
 				-2.0
 			],
 			"size": [
-				2.5,
+				2.0,
 				2.0
 			],
-			"evidence": "FEAT.844 97325: Shift the entire grand apartment hall one cell west for the run of the slope. Keep its curved ceiling over the same five by four cells, the north exit to 97368 and the east exit to 97313. Undo: drop this line with the Dum Khazdul ramp and its other moves."
-		},
-		{
-			"room": "map:97326",
-			"frame": "space:the-dwarven-halls-of-the-blue-mountains",
-			"at": [
-				16.75,
-				-44.5,
-				-2.0
-			],
-			"size": [
-				2.5,
-				2.0
-			],
-			"evidence": "FEAT.844 97326: Shift the entire grand apartment hall one cell west for the run of the slope. Keep its curved ceiling over the same five by four cells, the north exit to 97368 and the east exit to 97313. Undo: drop this line with the Dum Khazdul ramp and its other moves."
+			"evidence": "FEAT.844 97325: Recess the grand apartment hall’s east wall half a cell for the descent, keeping a two by two room. Keep the four rooms together and the west home door and north connection in place. Undo: drop this line with the Dum Khazdul ramp and its other moves."
 		},
 		{
 			"room": "map:97327",
 			"frame": "space:the-dwarven-halls-of-the-blue-mountains",
 			"at": [
-				19.25,
+				20.0,
 				-42.5,
 				-2.0
 			],
 			"size": [
-				2.5,
+				2.0,
 				2.0
 			],
-			"evidence": "FEAT.844 97327: Shift the entire grand apartment hall one cell west for the run of the slope. Keep its curved ceiling over the same five by four cells, the north exit to 97368 and the east exit to 97313. Undo: drop this line with the Dum Khazdul ramp and its other moves."
-		},
-		{
-			"room": "map:97328",
-			"frame": "space:the-dwarven-halls-of-the-blue-mountains",
-			"at": [
-				16.75,
-				-42.5,
-				-2.0
-			],
-			"size": [
-				2.5,
-				2.0
-			],
-			"evidence": "FEAT.844 97328: Shift the entire grand apartment hall one cell west for the run of the slope. Keep its curved ceiling over the same five by four cells, the north exit to 97368 and the east exit to 97313. Undo: drop this line with the Dum Khazdul ramp and its other moves."
+			"evidence": "FEAT.844 97327: Recess the grand apartment hall’s east wall half a cell for the descent, keeping a two by two room. Keep the four rooms together and the west home door and north connection in place. Undo: drop this line with the Dum Khazdul ramp and its other moves."
 		},
 		{
 			"room": "map:51",
@@ -108,14 +80,14 @@
 			"hillside": {
 				"storey": -1,
 				"area": [
-					20.5,
+					21.0,
 					-44.5,
 					23.5,
 					-42.5
 				],
 				"lines": [
 					{
-						"x": 20.5,
+						"x": 21.0,
 						"points": [
 							[
 								-44.5,
@@ -128,7 +100,7 @@
 						]
 					},
 					{
-						"x": 22.5,
+						"x": 22.875,
 						"points": [
 							[
 								-44.5,
@@ -157,9 +129,9 @@
 				"rooms": [
 					"map:97313"
 				],
-				"evidence": "FEAT.844, the user, 2026-12-28, “some kind of ramp going down slowly to a lower level”. The homes street floor drops 4.6 m west over 32 m to the grand hall. Its eastern 16 m stay level at the doors to 50 and 51. Undo: drop this hillside with the eight moves."
+				"evidence": "FEAT.844, the user, 2026-12-28, “some kind of ramp going down slowly to a lower level”. The homes street floor drops 4.6 m west over 30 m to the grand hall. Its eastern 10 m stay level at the doors to 50 and 51. Undo: drop this hillside with the six moves."
 			},
-			"evidence": "FEAT.844, 2026-12-28. Grade the westbound homes street to the lower apartment hall. Undo: drop hillside with the eight moves."
+			"evidence": "FEAT.844, 2026-12-28. Grade the westbound homes street to the lower apartment hall. Undo: drop hillside with the six moves."
 		}
 	},
 	"watch": [
