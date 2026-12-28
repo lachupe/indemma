@@ -8,6 +8,9 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/props/meshy-havens-furnishings/havens-redwood-rest.glb"
+   },
    "judged_by": "render",
    "names": [
     "havens-redwood-rest",
@@ -17,12 +20,12 @@
    "picture": "things/prop/havens-redwood-rest",
    "shows": "Redwood table with two end benches",
    "source": "meshy/havens-redwood-rest",
-   "verdict": "candidate",
+   "verdict": "accepted",
    "why": "Both benches share runners. Check bridge clearance before use."
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

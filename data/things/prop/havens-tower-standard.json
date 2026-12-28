@@ -8,6 +8,9 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/props/meshy-havens-furnishings/havens-tower-standard.glb"
+   },
    "judged_by": "render",
    "names": [
     "havens-tower-standard",
@@ -17,12 +20,12 @@
    "picture": "things/prop/havens-tower-standard",
    "shows": "Red hanging banner with silver eight-point star",
    "source": "meshy/havens-tower-standard",
-   "verdict": "candidate",
+   "verdict": "accepted",
    "why": "Clean silhouette and straight bar. Star repeats on reverse."
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

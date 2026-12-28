@@ -8,6 +8,9 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/props/meshy-havens-furnishings/havens-arcane-inlay.glb"
+   },
    "judged_by": "render",
    "names": [
     "havens-arcane-inlay",
@@ -17,12 +20,12 @@
    "picture": "things/prop/havens-arcane-inlay",
    "shows": "White marble diamond relief",
    "source": "meshy/havens-arcane-inlay",
-   "verdict": "candidate",
+   "verdict": "accepted",
    "why": "Shallow relief with dark patch near lower corner in clay view. Check against wall."
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

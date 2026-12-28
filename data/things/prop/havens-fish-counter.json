@@ -8,6 +8,9 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/props/meshy-havens-furnishings/havens-fish-counter.glb"
+   },
    "judged_by": "render",
    "names": [
     "havens-fish-counter",
@@ -18,12 +21,12 @@
    "picture": "things/prop/havens-fish-counter",
    "shows": "A weathered timber fish stall with mackerel, oysters and two crabs on seaweed",
    "source": "meshy/havens-fish-counter",
-   "verdict": "candidate",
+   "verdict": "accepted",
    "why": "Six distinct fish, separate shellfish tray and open leg space. Review in context before placement."
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

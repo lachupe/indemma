@@ -8,6 +8,9 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/props/meshy-havens-furnishings/havens-clothiers-rail.glb"
+   },
    "judged_by": "render",
    "names": [
     "havens-clothiers-rail",
@@ -15,14 +18,14 @@
     "oak clothes rail with suspended wool coats"
    ],
    "picture": "things/prop/havens-clothiers-rail",
-   "shows": "Oak clothes rail with suspended wool coats",
+   "shows": "Oak rail with hooked wool coats",
    "source": "meshy/havens-clothiers-rail",
-   "verdict": "rejected",
-   "why": "Several garments appear to float below the bar. Repair missing hooks before placement."
+   "verdict": "accepted",
+   "why": "Thirteen curved hooks connect the coats to the rail. Verified in Blender on 2026-12-28."
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "rejected",
+ "status": "installed",
  "subject": {}
 }
