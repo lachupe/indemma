@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the button beside the smileys opens stand, rest and sleep; the avatar no longer does"}
+topic_plan: "self"
+fast_check: "unit frame and console smokes"
+deep_check: "landing gate and pictures"
 ---
 
 # FEAT.875 — Posture menu (stand, rest, sleep) moves from the avatar to a button beside the smileys on the command line
