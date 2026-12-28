@@ -46,3 +46,7 @@ Implemented: nothing
 Validation: none
 Next action: the census (FEAT.507's table, low-poly marked)
 Blockers / unverified: none
+
+## Green Fields Light kit study, 28 December 2026
+
+User asked to continue improving model quality, LODs and performance and queried the laptop set at Green Fields 3017. Prioritize this illustrative edge within the low-poly work. The current 3017:east|3021:west side rows give six wattle panels, seven dense thickets and two trees (oak, beech). Both trees use Light broadleaf. Compare the fence at near and oblique views and through distance changes, retaining the footprint, contacts, opaque single surface and Light texture budget. Check both kits and actual laptop frame time before changing presets. Scratch in storage/models3017. Related tree work FEAT.794.
