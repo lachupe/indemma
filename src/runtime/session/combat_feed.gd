@@ -214,6 +214,8 @@ func receive(_package: String, payload: Variant) -> void:
 				"blind", "poisoned", "bleeding", "entangled":
 					afflicted.emit(actor if not actor.is_empty() else "you", str(event.get("detail", "")), event)
 				_: unrouted += 1
+		Protocol.COMBAT_KIND_EXPERIENCE:
+			return
 		Protocol.COMBAT_KIND_DEATH:
 			death.emit(event)
 			if is_you(actor):

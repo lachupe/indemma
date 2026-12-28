@@ -54,11 +54,73 @@ static func names_of(rows: Array[Dictionary]) -> PackedStringArray:
 	return names
 
 func run() -> void:
+	coin_checks()
 	rows_alone()
 	get_all_takes()
 	dialog_alone()
 	await in_the_game()
 	end_test(1 if failed else 0)
+
+func coin_checks() -> void:
+	var coins := CoinLoot.new()
+	coins.clock = SessionClock.frozen_at(100.0)
+	var before: Dictionary = {"serverId": 1, "snapshotId": "before", "seen": true, "entered": true, "objects": []}
+	var xp: Dictionary = {"kind": Protocol.COMBAT_KIND_EXPERIENCE}
+	var death: Dictionary = {"kind": Protocol.COMBAT_KIND_DEATH, "actor": "A rooster"}
+	var mob: Dictionary = {"name": "rooster", "type": "npc"}
+	var corpse: Dictionary = thing(0, "The corpse of a rooster is lying here.", null, 1, "corpse")
+	coins.receive(Protocol.ROOM_INFO, {"id": 1})
+	coins.receive(Protocol.MMAPPER_ROOM_CONTENTS, before)
+	check(not coins.enabled, "coin looting starts off")
+	coins.configure("on")
+	coins.combat(xp)
+	coins.removed(7, mob)
+	coins.combat(death)
+	coins.combat(death)
+	check(coins.eligible(), "duplicate kill leaves one request")
+	coins.begin_look()
+	coins.listing(before.merged({"snapshotId": "after", "objects": [corpse]}, true))
+	check(coins.command == "get coins corpse", "fresh matching corpse")
+	coins.cancel()
+	check(not coins.command.is_empty(), "consumed kill cannot loot twice")
+	coins.listing(before)
+	coins.combat(xp)
+	coins.removed(7, {"name": "rooster", "type": "pc"})
+	coins.combat(death)
+	check(not coins.eligible(), "player removal never authorizes loot")
+	coins.combat(xp)
+	coins.clock.set_to(105.0)
+	coins.removed(7, mob)
+	coins.combat(death)
+	check(not coins.eligible(), "old XP ignored")
+	coins.combat(xp)
+	coins.combat(death)
+	coins.removed(7, mob)
+	coins.begin_look()
+	coins.listing(before.merged({"snapshotId": "two", "objects": [corpse, corpse]}, true))
+	check(not coins.eligible() and coins.command.is_empty(), "ambiguous corpses")
+	coins.listing(before)
+	coins.combat(xp)
+	coins.combat({"kind": Protocol.COMBAT_KIND_DEATH, "actor": "A wight", "detail": "disappeared"})
+	coins.removed(8, {"name": "wight", "type": "npc"})
+	coins.begin_look()
+	var pile: Dictionary = thing(0, "Some coins lie here.", "some coins", 1, "coins")
+	pile.container = false
+	coins.listing(before.merged({"snapshotId": "loose", "objects": [pile]}, true))
+	check(coins.command == "get coins", "disappearing mob leaves loose coins")
+	coins.receive(Protocol.ROOM_INFO, {"id": 2})
+	check(not coins.eligible() and coins.command.is_empty(), "moving cancels loot")
+	coins.receive(Protocol.ROOM_INFO, {"id": 1})
+	coins.listing(before)
+	coins.combat(xp)
+	coins.combat(death)
+	coins.removed(7, mob)
+	coins.begin_look()
+	coins.clock.set_to(111.0)
+	coins.listing(before.merged({"snapshotId": "late", "objects": [corpse]}, true))
+	check(not coins.eligible() and coins.command.is_empty(), "ignore a delayed look")
+	coins.reset()
+	check(not coins.enabled, "disconnect forgets opt-in")
 
 ## The rows from what is handed in alone.
 func rows_alone() -> void:
