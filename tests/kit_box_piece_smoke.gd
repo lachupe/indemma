@@ -5,6 +5,8 @@ const EDGE: String = "lane:north|"
 const MODULE := {"box": true, "look": "earth", "piece": "wall", "width": 1.0, "height": 1.0, "depth": 0.6}
 const SIZES: Array[Vector3] = [Vector3(10.0, 1.65, 0.6), Vector3(16.0, 0.55, 0.6)]
 
+var failed: bool = false
+
 class BoxSide extends SidePieces:
 	func _init() -> void:
 		loaded = true
