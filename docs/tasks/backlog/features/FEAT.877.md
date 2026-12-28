@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Scope
+
+The user, 2026-12-28: "Second priority, help out with tools in the right lower corner. Help with dialogs there. Review UI and UX". First slice, found by reading the code: (1) a question pressed while another reply is awaited was refused and its window stood empty; it now waits its turn; (2) the page says that it asks; (3) the window is titled for its tab, not Field Intel, and the reader News, help & maps; (4) scout directions in words, no scroll buttons beside text that scrolls, -v named; (5) an unanswered tab asks when pressed. Open: the review with pictures.
