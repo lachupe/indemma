@@ -83,3 +83,7 @@ Cause (2026-12-27): not the stored reading (rr-6 says only 'blocked south cliff'
 ## Checked by the lead
 
 2026-12-27, Bugfixing laptop: diff and all 64 sides read, gate PASSED on dcee646f1d (35 passed, 0 red), review LAND, merges without conflict with main c7a5ea6b09 and with 1227b. Waits for the bake after the second one, in one branch with the wall gaps. After that bake look at 8197 S, 8085 S, 117843 N, 98748 N. Follow-up: FIX.2039.
+
+## Checked after bake nb4 (2026-12-28)
+
+heights.json on main 6bd69ee953: 8197 side_facts s = up 16, no fact down. Picture bugfix-1226/after-nb4-pics/s8197.png: the cliff goes up. 8085 south, 98748 north, 117843 north show no wrong rise or drop.
