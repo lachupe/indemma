@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"visual": "From 97325 both ways the hall is visible, 61 shows the mountain peak and 69 has clear headroom to its ceiling."}
 requests: ["0e6f48e96803042646f82c7808a8ca6e", "49979c07402739c6f64b1da9ab6f440d", "f906e676f24ae959f016b79aa4054b1e"]
+verification: {"visual": "The columns, peak and ceiling remain visible."}
+topic_plan: "self"
+fast_check: "instance_surround_smoke"
+deep_check: "Inspect 97325 both ways, 61 north and 69 up in first person"
 ---
 
 # FIX.2197 — Black geometry obscures Dum Khazdul, the mountain in Gabil Felak and the ceiling in Kizdin Crafts
