@@ -13,10 +13,10 @@ fast_check: "wave4_dialogs_smoke, menu_smoke"
 deep_check: "landing gate"
 review: {"reviewer": "hardening-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "47e3b9612a46", "verdict": "land", "check": ["info_window_smoke", "protocol_decoder_smoke", "net_fuzz_smoke", "indemma-libs:TestCommandFlow"], "remaining": "lands with the library pin; weather and maps buttons by Hardening tickets; the user's look at the card", "source": "<storage>/readings/hardening-five-1227/review-801.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs", "Live-session-bugs"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/whois-card-801b-1228@47e3b9612a"
 worktree: "whois-801"
-stage_note: "Lands together with the pin of indemma-libs land/libs-hardening-1228 @ 2c52108e6f"
+stage_note: "package nb4a-1228"
 assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live session bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "whois-801", "branch": "feat/whois-card-801b-1228@47e3b9612a", "started": "2026-12-28T00:18:03Z"}
 ---
 

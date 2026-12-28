@@ -12,10 +12,10 @@ fast_check: "Evaluate the foam falloff on both sides of 0.35 and at its peak"
 deep_check: "Compile both water_surface variants including Compatibility and compare the edge profile"
 review: {"reviewer": "Opus reviewer ae327460290f42766 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "6aa5af2f2b91", "verdict": "land", "check": ["test_water_sheet_look.py"], "source": "storage/bugfixing-ten-1227/review.md, Round 3", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
 implementers: ["Bugfixing Ten 1227", "Sonnet worker fix-1998", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/bugfixing-ten-nobake-1228@782faabb88"
 worktree: "bugfix-lead-1227"
-stage_note: "ready for the coordinator, no bake"
+stage_note: "package nb4a-1228"
 assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/bugfixing-ten-nobake-1228@782faabb88", "started": "2026-12-28T04:04:05Z"}
 ---
 

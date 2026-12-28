@@ -12,10 +12,10 @@ fast_check: "a test red before the cure"
 deep_check: "landing gate"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "aa77b4583273", "verdict": "land", "check": ["crest_ground_smoke"], "remaining": "Landing. Minor: tools/face_report.gd misses the crest rows; terrain_floor_cut has no f=15 warm line.", "source": "storage/topics/bugfixing-1224b/review-independent-91.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/bugfixing-nobake-1228b@71279686b1"
 worktree: "mume3d-bf-2017"
-stage_note: "Own commits squashed onto main; gate red only on face_rows_smoke 15333 (red on main, FIX.2007); review 91 LAND; handed to the coordinator."
+stage_note: "package nb4a-1228"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2017", "branch": "fix/bugfixing-nobake-1228b@71279686b1", "started": "2026-12-28T00:24:13Z"}
 ---
 

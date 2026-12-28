@@ -10,12 +10,13 @@ verification: {"scenario": "room_steps_smoke passes"}
 topic_plan: "self"
 fast_check: "room_steps_smoke"
 deep_check: "landing gate"
-stage: "handed-over"
-branch: "feat/room-steps-1228"
-worktree: "mume3d-room-steps"
-assignment: {"session": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a", "name": "Caves check", "machine": "archalpha", "worktree": "mume3d-room-steps", "branch": "feat/room-steps-1228", "started": "2026-12-28T02:01:58Z"}
 implementers: ["Caves check", "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"]
 review: {"reviewer": "indemma-reviewer (fresh, Opus)", "day": "2026-12-28", "sha": "a58d5336c3cc", "verdict": "land", "check": ["room_steps_smoke"], "source": "storage/topics/chasm-light/walk-review.md", "topic": {}, "recorded_by": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"}
+stage: "baking"
+branch: "feat/room-steps-1228"
+worktree: "mume3d-room-steps"
+stage_note: "package nb4a-1228"
+assignment: {"session": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a", "name": "Caves check", "machine": "archalpha", "worktree": "mume3d-room-steps", "branch": "feat/room-steps-1228", "started": "2026-12-28T02:01:58Z"}
 ---
 
 # FEAT.846 — Step about inside the room (experiment, off by default)
