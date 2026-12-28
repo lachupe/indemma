@@ -1,7 +1,7 @@
 ---
 id: "FIX.1942"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "fix"
@@ -14,6 +14,8 @@ fast_check: "crowd_smoke"
 deep_check: "long_frames_probe --live --crowd=4 through the halls"
 review: {"reviewer": "indemma-fixer review aafd8a31", "model": "sonnet-5.5", "day": "2026-12-26", "sha": "3871dfdc1d65", "verdict": "land", "check": ["crowd_smoke"], "remaining": "Live walk in the Blue Mountains halls online; the full 50-size search still runs where a floor truly cannot hold its people", "source": "<storage>/perf/online-bm-1226/review-fix-1942.md", "topic": {}, "recorded_by": "870c8649-0c73-5a63-b5e2-79e2cf91247b"}
 implementers: ["870c8649-0c73-5a63-b5e2-79e2cf91247b", "Online game performance", "Online game performance session"]
+user_word: {"quote": "1. Can FIX.1942 be closed? It needs your word. close", "day": "2026-12-28", "source": "session Improvement, answering its question", "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e"}
+closed: "2026-12-28"
 ---
 
 # FIX.1942 — Every step into a room with people in it freezes the game 1-3 s in the Blue Mountains halls: the crowd is laid out on the last room's floor first
@@ -77,3 +79,9 @@ By session Mume lag in Blue Mountain, laptop, the user walking the Blue Mountain
 ## Audit against git 2026-12-27
 
 Checked against git: 3871dfdc1d (fix/step-crowd-layout-1226) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with Online game performance, who can pick it up again for what is left. Its last stage note was: Reviewed (land), landing gate passed on the tip, no bake; live walk in the halls still due
+
+## Closed by the user, 2026-12-28
+
+> 1. Can FIX.1942 be closed? It needs your word. close
+
+Source: session Improvement, answering its question. Recorded by f4f9633d-52e8-5090-b45b-3bb6686d665e.
