@@ -460,6 +460,15 @@ func stamp_across_scales(make: Callable) -> void:
 	probe.queue_free()
 
 func warm_stamp(list: String, folder: String, wanted: int) -> void:
+	var meter := ShaderWarmup.ReplayTime.new()
+	meter.split(10, "show")
+	meter.split(12, "frame", 32)
+	meter.split(40, "marker")
+	meter.split(45, "bind")
+	meter.split(48, "pump")
+	meter.split(52, "frame")
+	check(meter.usec == {"pump": 4, "bind": 3, "show": 2, "marker": 5, "pause": 20, "frame": 18},
+		"charge only the deliberate portion of a frame crossing the pause deadline")
 	var now: Dictionary = {"engine": "e1", "build": "b1", "device": "d1", "view": "msaa=0", "shader_cache_files": 50,
 		"pipeline_cache": "present", "pipeline_cache_bytes": 4096, "shaders": "t1", "features": []}
 	check(ShaderWarmup.warm_by(now.duplicate(), now), "a stamp equal to now proves the start warm")
@@ -625,6 +634,10 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	var anew: Dictionary = ShaderWarmup.read_stamps(stamp).get("test|device", {})
 	check(int(anew.get("shader_cache_files", -1)) == 51 and int(anew.get("pipeline_cache_bytes", -1)) == int(PipelineCacheSeal.state_of(cache)[0]),
 		"and writes a true one with the quit's save: %s" % [anew])
+	var measured := 0
+	for duration: int in warm.replay_time.usec.values():
+		measured += duration
+	check(measured > 0 and measured / 1000 == warm.tail_ms, "all replay time counted exactly once")
 	var tail_pace: Dictionary = warm.pace["tail"]
 	check(int(tail_pace["batches"]) > 2 and int(tail_pace["marks"]) == 2,
 		"a warm tail of %d batches waits on two markers, its materials' and its last batch's (%d)" % [int(tail_pace["batches"]), int(tail_pace["marks"])])

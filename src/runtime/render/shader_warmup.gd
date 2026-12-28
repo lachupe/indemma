@@ -263,7 +263,7 @@ var tail_done: bool = false
 ## "marker" the wait for the marker; "quiet" the wait after it (the settle and WorkerClock.compiled()); "paused" the
 ## waits after a long frame of showing; "least" the batches at BATCH_LEAST.
 var pace: Dictionary[String, Dictionary] = {"set": pace_zero(), "tail": pace_zero()}
-var _tail_started_ms: int = 0
+var replay_time := ReplayTime.new()
 var _tail_pipelines0: int = 0
 ## The files of the engine's shader cache when the pass began, -1 where it cannot be read.
 var _cache_files0: int = -1
@@ -1563,10 +1563,27 @@ func process_frame_work(_delta: float) -> void:
 			_traced = _step_name
 		_step_name = STAGE_NAMES[stage] if stage != Stage.MARK else "waiting for the compiler, before %s" % STAGE_NAMES[_after_mark]
 		_building = true
+		if tail:
+			replay_time.split(Time.get_ticks_usec(), _replay_work())
 		_advance(frame_ms)
+		if tail:
+			var marking := stage == Stage.MARK and _wait.begun() and not _overlaps()
+			var pause := maxi(0, _pause_until_ms - int(clock_ms.call())) if stage == Stage.REVEAL else 0
+			var ended := Time.get_ticks_usec()
+			replay_time.split(ended, "marker" if marking else "frame", ended + pause * 1000)
 		_building = false
 		_mask()
 		worst_script_usec = maxi(worst_script_usec, Time.get_ticks_usec() - began)
+
+func _replay_work() -> String:
+	match stage:
+		Stage.ATTACH: return "bind"
+		Stage.REVEAL: return "show"
+		Stage.MARK:
+			if _marker_wait > 0:
+				return "frame"
+			return "show" if _overlaps() else "marker"
+	return "pump"
 
 func _give_up(before: String) -> void:
 	capped = true
@@ -2008,7 +2025,9 @@ func _begin_tail() -> void:
 	_step = 2
 	if resumed and not let_in_pressed:
 		_cache_files0 = int(cache_files.call())
-	_tail_started_ms = Time.get_ticks_msec()
+	replay_time = ReplayTime.new()
+	replay_time.began = Time.get_ticks_usec()
+	replay_time.last = replay_time.began
 	_tail_pipelines0 = pipelines_all()
 	_wait_frames = 0
 	stage = Stage.PUMP
@@ -2027,7 +2046,9 @@ func unlisted(kicked: Array[String]) -> Array[String]:
 func _end_tail() -> void:
 	if _trusting():
 		_tail_compiled()
-	tail_ms = Time.get_ticks_msec() - _tail_started_ms
+	replay_time.split(Time.get_ticks_usec(), "frame")
+	tail_ms = (replay_time.last - replay_time.began) / 1000
+	say_now("SHADER_REPLAY " + replay_time.words())
 	tail_pipelines = pipelines_all() - _tail_pipelines0
 	tail = false
 	tail_done = true
@@ -2448,3 +2469,25 @@ static func make_mesh(format: int, primitive: int, blended: bool = false) -> Arr
 	if mesh.get_surface_count() != 1 or (mesh.surface_get_format(0) & FORMAT_BITS) != format:
 		return null
 	return mesh
+
+
+class ReplayTime:
+	var usec: Dictionary[String, int] = {"pump": 0, "bind": 0, "show": 0, "marker": 0, "pause": 0, "frame": 0}
+	var began := 0
+	var last := 0
+	var bucket := "frame"
+	var pause_end := 0
+
+	func split(now: int, following: String, until: int = 0) -> void:
+		var paused := clampi(pause_end - last, 0, now - last)
+		usec["pause"] += paused
+		usec[bucket] += now - last - paused
+		last = now
+		bucket = following
+		pause_end = until
+
+	func words() -> String:
+		var detail := "elapsed_us=%d" % (last - began)
+		for key: String in usec:
+			detail += " %s_us=%d" % [key, usec[key]]
+		return detail
