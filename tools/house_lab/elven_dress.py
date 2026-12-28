@@ -15,6 +15,7 @@ NEAR = 0.01
 WALKED = 0.5
 CENTRED = 0.5
 LIP = 0.06
+CREST_SPAN = 3.4
 
 
 class Front(NamedTuple):
@@ -169,9 +170,8 @@ class Dress:
         long, high, deep = self.said["sizes"]["crest"]
         for side in (side for side in B.SIDES if side in self.plain.run):
             reach = self.plain.end(side)
-            # The crest models take at most 3.4 m, including the overlap at each joint.
             overlap = 0.05
-            count = max(1, round(reach / long), math.ceil(reach / (3.4 - overlap)))
+            count = max(1, round(reach / long), math.ceil(reach / (CREST_SPAN - overlap)))
             step = reach / count
             for i in range(count):
                 size = (step + overlap, high, deep)
