@@ -6,6 +6,12 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-28 — The Hall of Rubies has bronze-edged garnet seams and the tall natural chambers of the Blue Mountains have fractured stone walls.
+
+## 2026-12-28 — Dwarven hall torches and shelves stand clear of wall piers and the central relief.
+
+## 2026-12-28 — Torches and hangings in dwarven halls no longer stand across the stone piers.
+
 ## 2026-12-28 — Tent roofs now look like stretched canvas and hide, and neighbouring tents join without steps.
 
 ## 2026-12-28 — Tents now have cloth or leather roofs instead of house roofs, and elven log cabins are thatched.
@@ -291,9 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-28 — Caves that open onto the land around them now show a ragged rock mouth instead of a flat upright wall.
 
 ## 2026-12-28 — A wall of a raised room no longer hangs across a passage that runs beneath it.
-
-## 2026-12-28 — More houses have inside them the walls their own words, or the words outside, speak of.
-
-## 2026-12-28 — Deadly places that can be described are now there to look into.
-
-## 2026-12-28 — A door between two rooms now stands in an open doorway seen from either side.

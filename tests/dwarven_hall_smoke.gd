@@ -3,6 +3,7 @@ extends "res://tests/test_support.gd"
 
 const Hall = preload("res://src/runtime/rooms/dwarven_hall.gd")
 const Ceiling = preload("res://src/runtime/rooms/room_ceiling.gd")
+const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 
 
 var failed: bool = false
@@ -55,6 +56,17 @@ func check_placement() -> void:
 	room.built_facts.wall_parts.assign([[], [], [], []])
 	room.reserve_piers(catalogue, overlay)
 	check(PropWallArt.wall_parts(room, 0).is_empty() and PropWallArt.wall_parts(room, 2).size() == 2, "Reserve solid piers when dressing the completed shell")
+	for pair: Array in [[Hall.STATIONS[0], false], [Hall.STATIONS[1], false], [0.0, true]]:
+		var along: float = pair[0]
+		var normal: Vector3 = room.normals[2]
+		var seat := {"side": 2, "position": normal * (Grid.SIZE * 0.5 - PropPlan.WALL_INSET) + Vector3(-normal.z, 0.0, normal.x) * along}
+		check(PropSlots.clear_of_opening(room, [], seat, 0.15) == pair[1], "Hang nothing across a pier, only between")
+	for hand: float in [-1.0, 1.0]:
+		var shelf := PropSlots.beside_pier(room, 2, hand * 4.8, 0.9)
+		var torch := PropSlots.beside_pier(room, 2, hand * 3.6, 0.2)
+		check(shelf * hand > 1.8 and absf(shelf) + 0.9 < 3.475, "Keep shelf clear of the pier and central seat")
+		check(torch * hand > 1.8 and absf(torch) + 0.2 < 3.475, "Keep torch beside the central relief")
+		check(PropSlots.beside_pier(room, 0, hand * 4.8, 0.9) == hand * 4.8, "An ordinary wall keeps its shelf")
 	for offset: float in [0.0, 5.0]:
 		var holder := Node3D.new()
 		holder.position = Vector3(offset, 0.1, 0.0)
@@ -74,7 +86,24 @@ func check_placement() -> void:
 	room.free()
 
 
+func check_finishes() -> void:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	Hall.ruby(tool, Vector3.ZERO, Vector3.BACK, 4.0, 0.45)
+	var bounds := GpuReadback.made(tool).get_aabb()
+	check(bounds.size.z < 0.02 and is_equal_approx(bounds.size.y, 4.0), "Run the inlay flush up the shaft")
+	var rock := {"kind": Ceiling.ROCK, "family": "natural", "variant": 1, "edge": 8.0, "rise": 2.0,
+		"large": true, "turn": 0, "hole": Rect2(), "sides": ["wall", "open", "open", "open"],
+		"skirts": [3.0, -1.0, -1.0, -1.0], "crags": false}
+	var original := Ceiling.mesh_for(rock)
+	rock["crags"] = true
+	var cut := Ceiling.mesh_for(rock)
+	check(cut != original and cut == Ceiling.mesh_for(rock), "Share only matching cliff profiles")
+	check(cut.surface_get_array_len(0) > original.surface_get_array_len(0), "Facet the high solid wall")
+
+
 func run() -> void:
+	check_finishes()
 	check_mixed_site()
 	check_placement()
 	for name: String in ["gate", "door-leaf", "wall-niche", "wall-band", "corner", "wall-ruined", "wall-ruined-b", "gate-ruined", "corner-broken"]:
