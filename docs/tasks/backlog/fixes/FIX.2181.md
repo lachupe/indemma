@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Both ends of a sloping underground hall are visible at eye height without a dark cut across the entrance."}
+topic_plan: "self"
+fast_check: "town_hillside_smoke"
+deep_check: "Inspect 97313 eyes west and 97325 eyes east after a bake"
 ---
 
 # FIX.2181 — Keep the sloping hall to Dum Khazdul visible from both floors
