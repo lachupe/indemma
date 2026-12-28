@@ -347,6 +347,8 @@ static func join_cliffs(corners: PackedFloat32Array, beside: PackedFloat32Array,
 static func join_shores(splits: Dictionary[int, PackedFloat32Array], corners: PackedFloat32Array, beside: PackedFloat32Array,
 		heights: PackedFloat32Array, kinds: PackedByteArray, waters: PackedByteArray, size: Vector2i, spacing: float, start: Vector2,
 		doorways: Dictionary[Vector2i, Array]) -> void:
+	if waters.count(0) == waters.size():
+		return
 	var wide := size.x
 	for j: int in range(1, size.y):
 		for i: int in range(1, wide):
