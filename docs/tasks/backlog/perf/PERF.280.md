@@ -74,3 +74,7 @@ Local perf/dress-share-1227 at 627e713d8e. Compare against 17005ee0a6, which alr
 ## Rented machine comparison, 28 December
 
 Preparing and binding 3,000 identical four-row look sequences took 40.581 ms without sharing and 22.828 ms with sharing. Key preparation alone grew by 5.428 ms. Verify real hit rates and memory. The added mid-fill full-to-light kit switch in local perf/kit-slices-1228 at 7ae398bbd7 passed in the temporary measured smoke. It remains separate from the gated bake package. Alternating headless trials on c91f3b692b, warmed medians. These are isolated costs. Full startup and gameplay remain unverified. Method and logs in storage/topics/crowd-native-1227/prod/paired-results-1228.md.
+
+## Note 2026-12-28
+
+Laptop 2026-12-28, main 6bd69ee953, 3 warm Mobile starts, no errors: 16,411 sequences, 5,551 hits, 181 skipped; key_usec 0.35-0.55 s over the fill. Open: fill.room_tiles in the first-view frame rose from 1.5-1.9 to 2.0-2.7 s with this package, cause unknown, given to Performance neighbours. storage/topics/laptop-1228/RESULTS.md
