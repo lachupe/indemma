@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The barn takes no material from the hut; cellars of the same house still borrow"}
+topic_plan: "self"
+fast_check: "the new regression test"
+deep_check: "landing gate"
 ---
 
 # FIX.2139 — A building's walls and floor are borrowed through a trapdoor from another building: the barn 1958/1959 takes the stone of the hut 1962 and the stairs 116627
