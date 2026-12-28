@@ -824,7 +824,7 @@ func set_engaged(on: bool) -> void:
 		actions.resume()
 
 func moving() -> bool:
-	return motion != null and motion.is_running()
+	return strolling or (motion != null and motion.is_running())
 
 func bound_for() -> Vector3:
 	var walker: EntityView = saddle.mount if saddle.mount != null and is_instance_valid(saddle.mount) else self
@@ -1019,6 +1019,31 @@ func _travel(point: Vector3) -> void:
 	position = point
 	_carry()
 
+const STROLL_TURN: float = 12.0
+var strolling: bool = false
+
+func stroll(to: Vector3, speed: float, delta: float) -> void:
+	if saddle.mount != null and is_instance_valid(saddle.mount):
+		saddle.mount.stroll(to, speed, delta)
+		target_position = to
+		return
+	var way: Vector3 = to - position
+	if not strolling:
+		stop_moving(false)
+		strolling = true
+		actions.yield_to_walk()
+	var gait: String = gait_for(speed)
+	_ground_speed = speed
+	if gait != _gait:
+		_gait = gait
+		gait_scale = clampf(speed / natural_speed(gait), GAIT_SCALE.x, GAIT_SCALE.y)
+		actions.play(gait)
+	if Vector2(way.x, way.z).length_squared() > 0.0:
+		rotation.y = lerp_angle(rotation.y, atan2(way.x, way.z), 1.0 - exp(-STROLL_TURN * delta))
+	target_position = to
+	position = to
+	_carry()
+
 ## Where the ground stands under a point of the parent's space the figure walks over (move_path()), as a height in
 ## that space, the point's own height telling a level from the one above or below; unset, the walk keeps the straight
 ## line between its points. RoomOccupants sets it to its grounded() for the room's people: their places stand on the
@@ -1058,6 +1083,7 @@ func stop_moving(resume_pose: bool = true) -> void:
 	if motion != null and motion.is_valid():
 		motion.kill()
 	motion = null
+	strolling = false
 	_gait = ""
 	gait_scale = 1.0
 	if resume_pose:
