@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Shaders track"
 verification: {"measurement": "Offscreen replay update frames and requests with equivalent coverage"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_warmup_smoke"
 deep_check: "Compare real Mobile and Forward+ replays and a first-use challenge against the same catalogue."
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Shaders track"]
+stage: "in-progress"
+branch: "perf/replay-1228"
+worktree: "mume3d-replay-1228"
+assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-replay-1228", "branch": "perf/replay-1228", "started": "2026-12-28T08:29:54Z"}
 ---
 
 # PERF.299 — Stop idle background warm-up renders and share verified layouts on update replay
