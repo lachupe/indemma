@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Improvement"
 verification: {"live": "The consent page names every kind sent (requests, pictures, bug tickets, learned items, exits and mobs, run reports), what stays on the machine, where"}
 topic_plan: "self"
 fast_check: "data_program, finds_share, collector, live_capture and top strip smokes"
 deep_check: "the pages and both menus looked at in pictures, before and after consent"
+implementers: ["Improvement", "f4f9633d-52e8-5090-b45b-3bb6686d665e"]
+stage: "in-progress"
+branch: "feat/865-consent-icons"
+worktree: "mume3d-consent"
+assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "Improvement", "machine": "archalpha", "worktree": "mume3d-consent", "branch": "feat/865-consent-icons", "started": "2026-12-28T12:44:47Z"}
 ---
 
 # FEAT.865 — Data consent: one page that says what is collected, how, where it goes and who can read it, with examples; no consent, no capture and no auto-examine; both icons open a menu
