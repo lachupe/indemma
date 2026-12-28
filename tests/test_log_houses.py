@@ -143,6 +143,39 @@ class LogHouses(unittest.TestCase):
                             x += 0.25
         self.assertEqual(bare[:8], [], len(bare))
 
+    def test_the_inside_logs_reach_the_floor(self):
+        short = []
+        for design in shipped_log_designs():
+            rows = made(design)["miniature_ground"]
+            lowest = {}
+            for row in rows:
+                if row["part"] == log_houses.LOG and "/inside/" in row["key"]:
+                    wall = row["key"].partition("/inside/")[0]
+                    lowest[wall] = min(lowest.get(wall, 9.0), row["origin"][1] - row["size"][1] / 2)
+            short += [(design.split("-")[4], wall, round(foot, 2)) for wall, foot in lowest.items() if foot > 0.02]
+        self.assertEqual(short[:8], [], len(short))
+
+    def test_the_inside_logs_end_against_a_casing_round_each_door_and_window(self):
+        bare = []
+        for design in shipped_log_designs():
+            rows = made(design)["miniature_ground"]
+            for lintel in (row for row in rows if row["part"] in ("window", "door") and row["key"].endswith("/lintel")):
+                side, home = log_houses.side_of(lintel), lintel["key"].rpartition("/")[0]
+                axis, way, _yaw = log_houses.SIDES[side]
+                jambs = [row for row in rows if row["key"] in (home + "/jamb-left", home + "/jamb-right")]
+                at = lintel["origin"][2 - axis]
+                half = max(abs(row["origin"][2 - axis] - at) + row["size"][0] / 2 for row in jambs)
+                head = lintel["origin"][1] + lintel["size"][1] / 2
+                inner = [row for row in rows if "/inside/" in row["key"] and row["key"].startswith(side + "/") and abs(row["origin"][2 - axis] - at) < half + 4.0]
+                if not inner:
+                    continue
+                front = min(way * row["origin"][axis] - row["size"][2] / 2 for row in inner)
+                proud = [row for row in rows if "/casing/" in row["key"] and log_houses.side_of(row) == side and way * row["origin"][axis] - row["size"][2] / 2 < front + 0.08]
+                for x, y in ((at - half + 0.05, head - 0.8), (at + half - 0.05, head - 0.8), (at, head - 0.15), (at, head + 0.1)):
+                    if not any(abs(row["origin"][2 - axis] - x) <= row["size"][0] / 2 and abs(row["origin"][1] - y) <= row["size"][1] / 2 for row in proud):
+                        bare.append((design.split("-")[4], side, round(x, 2), round(y, 2)))
+        self.assertEqual(bare[:8], [], len(bare))
+
     def test_a_wall_between_two_rooms_of_a_log_house_is_logs_on_both_faces(self):
         bare = []
         for design in shipped_log_designs():

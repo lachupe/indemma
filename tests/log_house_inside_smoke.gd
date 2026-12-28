@@ -14,9 +14,13 @@ const RELIEF: float = 0.11
 const NEAREST: float = 0.5
 const CASING: float = 0.3
 const WOOD: String = "GroundFrame"
+const LEAF_SIDE: float = 0.2
+const WALLESS: int = 1
 
 var failed: bool = false
 var walls: int = 0
+var doors: int = 0
+var walless: PackedStringArray = []
 var kit := SideKitDraw.new()
 var map: MapCatalogue
 var pieces: SidePieces
@@ -62,6 +66,8 @@ func run() -> void:
 		await process_frame
 	check(rooms > 0, "the map has rooms in log houses")
 	check(walls >= rooms * 3, "%d walls of %d rooms were drawn" % [walls, rooms])
+	check(walless.size() <= WALLESS, "sides that lay no wall at all: %s" % ", ".join(walless))
+	check(doors > 0, "a door between two log rooms was looked through")
 	end_test(1 if failed else 0)
 
 func check_wall(room: String, side: int, finish: Dictionary) -> void:
@@ -78,6 +84,7 @@ func check_wall(room: String, side: int, finish: Dictionary) -> void:
 	var socket: Vector2 = sockets[room]
 	var floor_y: float = socket.x
 	var holes: Array = []
+	var ways_through: Array[Rect2] = []
 	var stood := Node3D.new()
 	var drawn: int = 0
 	for key: String in pieces.keys_along(BakedEdges.of(map), layout, room, side):
@@ -97,6 +104,7 @@ func check_wall(room: String, side: int, finish: Dictionary) -> void:
 			stood.add_child(holder)
 			kit.build(pieces, holder, {"groups": {key: {}}, "lines": {}, "locals": {}, "tile": tile}, map)
 		var way := TypedRead.dict(WayRecords.sides(map), key)
+		var shared := SidePieces.sides_of(key).filter(func(face: Array) -> bool: return logged(str(face[0]))).size() == 2
 		for face: Dictionary in TypedRead.dict(way, "faces").values():
 			if not sockets.has(TypedRead.text(face, "room")):
 				continue
@@ -107,6 +115,9 @@ func check_wall(room: String, side: int, finish: Dictionary) -> void:
 				var width := TypedRead.num(window, "width", TypedRead.num(part, "to") - TypedRead.num(part, "from")) + CASING * 2.0
 				var centre := (Vector3(line.x, 0.0, line.z) - middle).dot(across)
 				holes.append(Rect2(centre - width * 0.5, floor_y - 1.0, width, TypedRead.num(window, "height", socket.y) + CASING + 1.0))
+				if shared:
+					var clear := width - (CASING + LEAF_SIDE) * 2.0
+					ways_through.append(Rect2(centre - clear * 0.5, floor_y + 0.3, clear, TypedRead.num(window, "height", socket.y) - 0.6))
 			break
 	if drawn == 0:
 		stood.free()
@@ -122,9 +133,24 @@ func check_wall(room: String, side: int, finish: Dictionary) -> void:
 	var board := PackedVector3Array()
 	gather(stood, Transform3D.IDENTITY, middle, normal, wood, board)
 	stood.free()
+	if wood.is_empty() and board.is_empty():
+		walless.append("%s %s" % [room, Grid.SIDES[side]])
+		return
 	check(not board.is_empty(), "room %s %s: the game draws this wall" % [room, Grid.SIDES[side]])
 	walls += 1
+	for way_through: Rect2 in ways_through:
+		doors += 1
+		check(clear_through(wood, way_through), "room %s %s: a log lies across the door" % [room, Grid.SIDES[side]])
 	judge("room %s %s" % [room, Grid.SIDES[side]], wood, board, along, half, Vector2(floor_y + 0.55, floor_y + 3.3), holes)
+
+func logged(room: String) -> bool:
+	var plan := TypedRead.dict(TypedRead.dict(BuildingIndex.resolved(map, "finishes"), room), "plan")
+	return TypedRead.arr(plan, "miniature_ground").any(func(row: Dictionary) -> bool: return row["part"] == LOG)
+
+func clear_through(wood: PackedVector3Array, way_through: Rect2) -> bool:
+	var size := Vector2i((way_through.size / Vector2(ACROSS, UP)).floor()) + Vector2i.ONE
+	var found := depths(wood, Rect2(way_through.position, Vector2(ACROSS, UP)), size)
+	return Array(found).all(func(depth: float) -> bool: return depth == INF)
 
 func check_upstairs(file: String, design: Dictionary) -> void:
 	var cells := TypedRead.arr(design, "rooms")

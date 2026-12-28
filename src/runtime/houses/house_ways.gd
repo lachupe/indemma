@@ -230,7 +230,7 @@ static func log_wall(holder: Node3D, pieces: SidePieces, catalogue: MapCatalogue
 				continue
 			var offset := TypedRead.arr(finish, "offset")
 			var shift := centre - Vector3(TypedRead.num_of(offset[0]), 0.0, -TypedRead.num_of(offset[1])) * Grid.SIZE
-			var axis := 0 if side % 2 == 0 else 2
+			var axis := 2 if side % 2 == 0 else 0
 			var width := TypedRead.num(window, "width", TypedRead.num(span, "to") - TypedRead.num(span, "from"))
 			rows = clear_of_way(rows, (line - shift)[axis], axis, width, TypedRead.num(window, "height", seats[0].y))
 		HouseKitCrown.stand_frame(holder, finish, rows, centre)

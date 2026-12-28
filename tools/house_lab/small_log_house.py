@@ -283,6 +283,8 @@ class SmallLogHouse:
             if fine:
                 self.block("timber", side, (at - 0.07, at + 0.07), (y - high, y + high), (0.0, BAR_OUT), timber * 1.1, "front")
         for row in self.rows:
+            if "/casing/" in row["key"]:
+                continue
             side = side_of(row)
             across = 2 - SIDES[side][0] if side else 0
             span = (row["origin"][across] - row["size"][0] / 2, row["origin"][across] + row["size"][0] / 2)

@@ -33,6 +33,7 @@ PANELS = ("wall", "wall_half", "plain_end")
 INSET = 0.015
 SUNK, UPPER_SUNK = 0.6, 0.145
 SHORTEST = 0.2
+CASING = 0.3
 
 
 @functools.lru_cache(maxsize=1)
@@ -338,8 +339,10 @@ class Build:
         reach, step, axis = self.log["radius"], self.log["step"], SIDES[wall.side][0]
         y = wall.foot + reach * 0.86 - (step / 2 if axis == 0 else 0.0)
         made, course = [], 0
+        while wall.ground and y - reach > 0.0:
+            y -= step
         while y < wall.top - reach / 2:
-            for start, stop, face in runs or self.faced(rows, wall.side, y, wall.ground):
+            for start, stop, face in runs or self.faced(rows, wall.side, max(y, wall.foot), wall.ground):
                 spans, at = [], start
                 for a, b in sorted((a, b) for a, b, y0, y1 in wall.holes if y0 < y < y1):
                     spans.append((at, min(a, stop)))
@@ -349,6 +352,30 @@ class Build:
                     if high - low >= SHORTEST:
                         made += [self.lay(f"{key}/inside/{course}-{face:.2f}-{low:.2f}/{i}", wall, a, b, y, face + reach - INSET - sunk - wall.face, self.within) for i, (a, b) in enumerate(self.cut(low, high, self.within))]
             y, course = y + step, course + 1
+        return made
+
+    def casings(self, rows: list[dict], wall: Wall, key: str, sunk: float) -> list[dict]:
+        reach, step = self.log["radius"], self.log["step"]
+        courses = [wall.foot + reach * 0.86 + i * step for i in range(-2, 40)]
+        deep = sunk + INSET + reach * (THICKEST - 1.0)
+        yaw, made = SIDES[wall.side][2], []
+        if SIDES[wall.side][0] == 0:
+            courses = [y - step / 2 for y in courses]
+        for a, b, y0, y1 in wall.holes:
+            faces = [face for low, high, face in self.faced(rows, wall.side, y1 - CASING, wall.ground) if low <= (a + b) / 2 <= high]
+            if not faces:
+                continue
+            over = min((y for y in courses if y - reach >= y1), default=wall.top + reach)
+            head = min(over - reach + 0.06, wall.top)
+            foot, parts = 0.0, []
+            if y0 > 0.0:
+                foot = y0 + CASING
+                under = max((y + reach for y in courses if y + reach <= y0), default=wall.foot)
+                parts.append(("sill", (a + b) / 2, b - a, max(0.0, min(y0, under - 0.06)), foot))
+            parts.append(("lintel", (a + b) / 2, b - a, y1 - CASING, max(y1, head)))
+            parts += [("jamb-left", a + CASING / 2, CASING, foot, y1 - CASING), ("jamb-right", b - CASING / 2, CASING, foot, y1 - CASING)]
+            for name, along, width, low, high in parts:
+                made.append(self.row(f"{key}/casing/{a:.2f}/{name}", TIMBER, wall.spot(along, (low + high) / 2, faces[0] - deep / 2 - wall.face), (width, high - low, deep), yaw, "timber", shape="box"))
         return made
 
     def lay(self, key: str, wall: Wall, a: float, b: float, y: float, out: float = 0.02, rng: random.Random | None = None) -> dict:
@@ -407,7 +434,8 @@ class Build:
                 continue
             seen = {row["key"].rpartition("/")[0] for row in kept if row["part"] == "window"}
             wall.holes = [hole for hole in wall.holes if hole[2] < 0.0 or any(row["key"].rpartition("/")[0] in seen and side_of(row) == side for row in kept if row["key"].endswith("/lintel"))]
-            laid[side] = self.logs(wall, prefix + side) + (self.footing(wall, prefix + side) if ground else []) + self.inside(kept, wall, prefix + side, SUNK if ground else UPPER_SUNK)
+            laid[side] = self.logs(wall, prefix + side) + (self.footing(wall, prefix + side) if ground else []) + self.inside(kept, wall, prefix + side, SUNK if ground else UPPER_SUNK) \
+                + self.casings(kept, wall, prefix + side, SUNK if ground else UPPER_SUNK)
         for row in self.shutters(kept):
             laid[side_of(row)].append(row)
         return kept, laid
