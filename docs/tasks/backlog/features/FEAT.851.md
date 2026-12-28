@@ -84,3 +84,7 @@ User: Looks good. Fix the clothing rail, place the props in both towns and show 
 ## Note 2026-12-28
 
 Approved models installed, 13 hooks physically verified on the clothing rail. Branch feat/havens-prop-review-1228 @ 748e698f84, store 0968158534cf. Reviews and capture plan in storage/readings/havens-batch. 72 focused tests, gate passed 139 s with warm_kinds_smoke deferred for bake. Sent to Bake 03504254bf5a. Await baked revision and capture views.txt. Check backing on 1761.
+
+## Note 2026-12-28
+
+Resume plan landed on indemma-knowledge main @ 0d413a5 studies/grey-havens-2026-12-28/follow-up.md and post-bake.views (23 cameras). Coordinator accepted both branches via 770b517e04aa / 2bd1c7efc942. Disk space may delay. Check baked main includes f644639eb4 and 748e698f84, warm_kinds_smoke green, then take one street-level series and show the user. No new spend or duplicate bake.
