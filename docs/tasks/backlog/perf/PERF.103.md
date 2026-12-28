@@ -42,3 +42,7 @@ Blockers / unverified: the bake split (docs/plan/bake-track.md)
 ## Refresh 2026-12-22
 
 The bake split no longer blocks this. FEAT.664 (the world prepared at start) has landed, and its switch `prepare_props`, on by default, makes each prop's meshes in Loading. The numbers here are from before that. Next: measure what is left on the main thread, then keep or close.
+
+## Single room build, 28 December
+
+At f06e58b422 MapProps.build calls PropSlots.occupied twice successively. Take cave and scatter blockers first, compute solid geometry once and append that ordered array to the mixed result. Preserve independent mutable taken and firm arrays. Classify spacing once, retaining exact pinned, spaced, ordinary and mural order. Check RNG state, mixed blockers, visibility and placements. See storage/topics/crowd-native-1227/prod/alpha-walking.md. Static only.
