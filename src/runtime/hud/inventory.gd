@@ -861,7 +861,7 @@ func request_inventory_poll() -> bool:
 	if now - maxi(model.inventory_ms, _asked_inventory_ms) < STALE_MS or char_items.carried_asked() or char_items.carried_given_up():
 		return false
 	_asked_inventory_ms = now
-	return char_items.ask_carried(self)
+	return char_items.ask_carried(self, false)
 
 ## Sends one command a drag asked for. False, with the window saying why, when it cannot go.
 func perform(command: String, source: Dictionary = {}, target: Dictionary = {}) -> bool:
@@ -1080,7 +1080,10 @@ func request_recovery() -> bool:
 		return recover_carried()
 	_recovery_command = _recovery_commands[0]
 	window.say("Refreshing state: " + _recovery_command + "…")
-	return read(_recovery_command)
+	if read(_recovery_command):
+		return true
+	_recovery_command = ""
+	return false
 
 func recover_carried() -> bool:
 	if not _carried_sought:
@@ -1117,7 +1120,38 @@ func say_unnamed(otherwise: String, source: Dictionary, target: Dictionary = {})
 
 ## A listing the window asks for by itself (stale, the poll, a refresh after a move, a gift): not echoed, and said in
 ## the Log, "· inventory (auto: inventory window)" (FIX.213). Whether it went.
+func read_equipment() -> bool:
+	var reader: QuietRead = ctx.session.quiet
+	if reader.waiting_for("equipment") or reader.reading() or not reader.settled():
+		return false
+	var prior: int = char_items.equipment_received
+	if reader.ask("equipment", equipment_reply.bind(prior), AutoCommands.SOURCE_INVENTORY, "", false, self, Callable(), true) != QuietRead.Way.QUIET:
+		return false
+	_asked_equipment_ms = Time.get_ticks_msec()
+	return true
+
+func equipment_reply(reply: Dictionary, prior: int) -> void:
+	if not window.visible or reply.get("status") == "stopped":
+		return
+	var recovery: bool = _recovery_command == "equipment"
+	if recovery:
+		_recovery_command = ""
+	if reply.get("status") != "done" or reply.get("complete") != true or char_items.equipment_received <= prior:
+		_equipment_dirty = true
+		if reply.get("status") == "refused" and reply.get("processed") != true:
+			read_again("equipment", str(reply.get("reason", "Busy.")))
+			return
+		_recovery_commands.clear()
+		_automatic_refresh_failed = true
+		window.say("Equipment unconfirmed. Reopen Inventory to refresh.", HudStyle.ink(null, &"warning"))
+		return
+	if recovery and not _recovery_commands.is_empty() and _recovery_commands[0] == "equipment":
+		_recovery_commands.pop_front()
+		_recovery_retry_ms = Time.get_ticks_msec()
+
 func read(command: String) -> bool:
+	if command == "equipment" and ctx != null and ctx.session.quiet != null and ctx.session.quiet.quiet >= 4:
+		return read_equipment()
 	if ctx == null:
 		return dispatch(command, false)
 	return ctx.sink().send_auto_by(command, AutoCommands.SOURCE_INVENTORY, func() -> bool: return dispatch(command, false))

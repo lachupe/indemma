@@ -68,6 +68,7 @@ func run() -> void:
 	doubt_checks()
 	word_checks()
 	asking_checks()
+	marker_checks()
 	await feature_checks()
 	if failed:
 		print("char items smoke FAILED")
@@ -531,3 +532,27 @@ func feature_checks() -> void:
 	check(items.inventory.is_empty(), "and forgets on disconnect")
 	app.queue_free()
 	await process_frame
+
+
+func marker_checks() -> void:
+	var items: CharItems = carrying(["a long sword"])
+	var reader := QuietRead.new()
+	var writes: Array[Dictionary] = []
+	reader.quiet = 4
+	reader.playing = true
+	reader.clock = func() -> float: return 100.0
+	reader.send_package = func(_package: String, payload: Dictionary) -> bool:
+		writes.append(payload)
+		return true
+	items.ask_through(reader, null)
+	check(items.ask_carried() and writes[0].get("bracket") == true, "an important inventory read requests boundaries")
+	reader.receive(Protocol.MMAPPER_INPUT_REPLY, {"id": writes[0].id, "text": "inventory", "processed": true,
+		"status": "failed", "complete": false, "reason": "unrecognised listing"})
+	items.process_frame_work(70.0)
+	check(not items.carried_asked() and items.carried_given_up() and items.carried_unclear and names_of(items) == ["a long sword"],
+		"a closed interval ends the wait, keeps the old list and leaves its selectors in doubt")
+	check(writes.size() == 1 and reader.settled(), "no retry or settle delay after a verified closing marker")
+	check(reader.ask("equipment", Callable(), AutoCommands.SOURCE_INVENTORY, "", false, null, Callable(), true) == QuietRead.Way.QUIET
+		and not writes.back().has("bracket"), "the next listing can go at once without spending two more instant slots")
+	items.free()
+	reader.free()

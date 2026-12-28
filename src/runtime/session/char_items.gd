@@ -112,6 +112,7 @@ var _asking: bool = false
 var _ask_in: float = 0.0
 var _cuts: int = 0
 var _misses: int = 0
+var _unrecognised: bool = false
 var _doubts: int = 0
 var _asked_at: int = -1
 var _commands: Dictionary[String, Dictionary] = {}
@@ -364,6 +365,8 @@ func under_way(actions: PackedStringArray) -> bool:
 	return _commands.values().any(func(asked: Dictionary) -> bool: return _text(asked.get("action")) in actions)
 
 func carried_note() -> String:
+	if _unrecognised:
+		return "Inventory reply not recognised. Reopen Inventory or type inventory to refresh."
 	if _misses >= MISSES_ALLOWED:
 		return "Inventory unanswered. Reopen Inventory or type inventory to try again."
 	if carried_given_up():
@@ -388,17 +391,18 @@ func carried_asked() -> bool:
 	return _asking
 
 func resume_carried() -> void:
+	_unrecognised = false
 	_cuts = 0
 	_misses = 0
 
 func carried_given_up() -> bool:
-	return _cuts >= CUTS_ALLOWED or _misses >= MISSES_ALLOWED
+	return _unrecognised or _cuts >= CUTS_ALLOWED or _misses >= MISSES_ALLOWED
 
-func ask_carried(window: Node = null) -> bool:
+func ask_carried(window: Node = null, bracket: bool = true) -> bool:
 	if _asking or carried_given_up():
 		return false
 	if quiet != null and quiet.quiet >= 1:
-		_asking = quiet.ask("inventory", on_carried_reply, AutoCommands.SOURCE_INVENTORY, "", false, window) != QuietRead.Way.NONE
+		_asking = quiet.ask("inventory", on_carried_reply, AutoCommands.SOURCE_INVENTORY, "", false, window, Callable(), bracket) != QuietRead.Way.NONE
 	elif sink != null and _commands.is_empty():
 		_asking = sink.send_auto("inventory", AutoCommands.SOURCE_INVENTORY)
 	if _asking:
@@ -407,7 +411,17 @@ func ask_carried(window: Node = null) -> bool:
 	return _asking
 
 func on_carried_reply(reply: Dictionary) -> void:
-	if not _asking or _text(reply.get("status")) == "done":
+	if not _asking:
+		return
+	if reply.get("processed") == true and reply.get("text") == "inventory":
+		_unrecognised = true
+		carried_unclear = inventory_known
+		carried_doubted = inventory_known
+		_wanted = false
+		end_missing_read(false)
+		carried_doubt_changed.emit()
+		return
+	if _text(reply.get("status")) == "done":
 		return
 	var sent: bool = not _text(reply.get("id")).is_empty()
 	end_missing_read(sent and _text(reply.get("status")) != "stopped")
