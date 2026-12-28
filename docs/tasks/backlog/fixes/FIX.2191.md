@@ -43,7 +43,7 @@ house_parts_smoke, tree_foliage_smoke, far_levels_smoke, distance_dial_smoke. On
 
 Notes, detector and view lists: <storage>/trees794/eight/ (FINDINGS.md, pops.py, crownerr.py, sweep.views).
 - Old sweep of 2026-12-28 (probe 253c19ad39, 1882): the two strongest jumps, the same going out and coming back, are the thatched roof at size 48.6 (276 and 254) and the orchard apple's trunk at 40.7 to 41.3 (118 and 115). The elm of PERF.297 measures 4 to 22.
-- Roof: house_kit_crown.gd FAR_ERROR = 0.045 is one pixel at size 48.6 with 1080 lines. The far shape drops the courses. Their real depth is not measured yet.
+- Roof: the near to middle switch. house_kit_crown.gd MIDDLE_ERROR = 0.02, but the middle roof of tools/house_lab/hobbit_parts.py drops every course and is 0.11 to 0.13 m off at the 95th percentile (rooferr.py). Middle to far 0.07 to 0.11, declared 0.045.
 - Trunks: NatureMeshes.LEVEL_PIXELS[0] = 200. At 200 px the middle wood matches the near wood's outline by 0.60 (Slender Poplar), 0.66 (Broad Oak, Holly), 0.71 to 0.75 (Young Broadleaf, Birch, Beech, Elm), 0.94 (Fir), wood alone, four directions.
 
 ## Handoff / resume
