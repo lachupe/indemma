@@ -6,7 +6,7 @@ import unittest
 import numpy as np
 
 from bake.inputs import hand_layers
-from tools.house_lab import forts, part_mesh
+from tools.house_lab import forts, part_mesh, watchtowers
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -70,6 +70,12 @@ class Forts(unittest.TestCase):
                 self.assertEqual(piece["files"], ["fort/" + shape["file"]], space)
                 for made, a, b in zip(piece["made"], low, high, strict=True):
                     self.assertAlmostEqual(made, float(b - a), delta=0.002, msg=shape["file"])
+
+    def test_a_tower_without_blender_is_stored_as_its_generator_makes_it(self):
+        shapes = watchtowers.shapes()
+        self.assertGreater(len(shapes), 0)
+        for shape in shapes:
+            self.assertEqual((forts.FOLDER / (shape["file"] + ".glb")).read_bytes(), watchtowers.made(shape), shape["file"])
 
     def test_a_farther_level_never_holds_more(self):
         for space, plan in self.made["spaces"].items():

@@ -182,6 +182,14 @@
    "files": ["fort/rohan-watchtower-door-left", "fort/rohan-watchtower-door-right"], "made": [1.6, 2.5, 0.16], "hold": [0.05, 0.3, 0.04], "size": [[1.55, 2.4, 0.08], [1.65, 2.6, 0.2]],
    "hung": true, "tail": "rohan-watchtower", "takes": ["door_leaf"]
   },
+  "fort_white_tower": {
+   "files": ["fort/white-tower"], "made": [7.355, 13.2, 7.81], "hold": [0.0, 0.0, 0.0], "size": [[7.355, 13.2, 7.81], [7.355, 13.2, 7.81]], "takes": ["fort_white_tower"],
+   "surfaces": {"body": {"material": "white_stone", "colour": "f8f7f2"}, "trim": {"material": "rock", "colour": "84878c"}, "accent": {"material": "oak", "colour": "8f6d4c"}}
+  },
+  "fort_isengard_guardtower": {
+   "files": ["fort/isengard-guardtower"], "made": [5.461, 11.6, 5.449], "hold": [0.0, 0.0, 0.0], "size": [[5.461, 11.6, 5.449], [5.461, 11.6, 5.449]], "takes": ["fort_isengard_guardtower"],
+   "surfaces": {"body": {"material": "dark_slate", "colour": "6a7079"}, "trim": {"material": "cut_stone", "colour": "80858d"}, "accent": {"material": "iron", "colour": "34363c"}}
+  },
   "door_leaf_ruined": {
    "files": ["door-leaf-ruined-left", "door-leaf-ruined-right"], "made": [1.2, 2.6, 0.1], "hold": [0.05, 0.3, 0.04], "size": [[0.7, 1.7, 0.08], [1.8, 4.0, 0.2]],
    "hung": true, "takes": ["door_leaf"], "roles": ["ruined"],
