@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Hall of Rubies, Felak Mahal and west descent have height, supports and clear ways"}
+topic_plan: "self"
+fast_check: "dwarven_hall_smoke"
+deep_check: "ceilings_smoke, ceiling_halls_smoke and post-bake hall and route views"
 ---
 
 # FEAT.844 — Blue Mountains second pass on dwarven hall supports, cavern height, routes and furnishing
