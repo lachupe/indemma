@@ -919,3 +919,7 @@ Place button, room/portal menu, seven user-approved Tripo paintings and lore han
 ## Walls and outsides handed over, 28 Dec
 
 PLEASE LAND feat/small-places-walls-homes-1228 @ a7b452a106 for the 13:00 bake; replaces small-places-walls-1228 and small-places-outsides-1228. 273 rooms with new walls, 15 more left to main's own timber or logs. Gate and fresh review passed. Later: 113693 has seven panes but its words name one window; 57 old plot designs unused after the bake (list in BUILD-OUTSIDES-REPORT.md part 7); rows for 11289, 11935, 9174, 110814.
+
+## Handover, 28 Dec
+
+House Kit (laptop) hands over: storage/topics/feat-633/HANDOVER-HOUSE-KIT-1228.md lists every open branch with SHA, gate, review and the steps left.
