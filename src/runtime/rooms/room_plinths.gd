@@ -76,18 +76,21 @@ static func storey_slot(catalogue: MapCatalogue, id: String, under: Array[String
 	under.append(below)
 	return slot
 
-static func gallery_at(catalogue: MapCatalogue, upper: String, court: String) -> Dictionary:
+static func gallery_at(catalogue: MapCatalogue, upper: String, court: String, stair: bool = false) -> Dictionary:
 	var layout := catalogue.layout
 	var frame := layout.frame_of(upper)
 	if frame == MapLayout.WORLD or layout.storey_of(upper) != layout.storey_of(court) + 1 or BakedRooms.sky(catalogue, court) != BakedRooms.OPEN:
 		return {}
 	var places := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(MapRoof.ELVEN_LOOKS_PATH)), "places")
 	var gallery := TypedRead.dict(TypedRead.dict(places, str(frame)), "gallery")
-	if gallery.is_empty() or not TypedRead.arr(gallery, "courts").has(OverlayKeys.stable_key(catalogue, court)):
+	if TypedRead.text(gallery, "kit").is_empty():
 		return {}
-	if not layout.rect_of(court).encloses(layout.rect_of(upper)):
-		return {}
-	return {} if TypedRead.text(gallery, "kit").is_empty() else gallery
+	var key := OverlayKeys.stable_key(catalogue, court)
+	if stair:
+		return gallery if TypedRead.arr(gallery, "stair_bays").has(key) and layout.rect_of(upper).encloses(layout.rect_of(court)) else {}
+	if TypedRead.arr(gallery, "courts").has(key) and layout.rect_of(court).encloses(layout.rect_of(upper)):
+		return gallery
+	return {}
 
 static func walled_storey(catalogue: MapCatalogue, id: String) -> bool:
 	return BakedRooms.flag(catalogue, id, "encloses") and BakedRooms.flag(catalogue, id, "built") and BakedRooms.sky(catalogue, id) == BakedRooms.ROOFED
@@ -127,9 +130,16 @@ static func build_terrace(view: MapRoomView, catalogue: MapCatalogue, overlay: M
 	if not gallery.is_empty():
 		var box := slab.mesh as BoxMesh
 		box.size = Vector3(Grid.SIZE, box.size.y, Grid.SIZE)
-		build_gallery(view, catalogue, under[0], gallery, gap)
+		build_gallery(view, catalogue, under[0], gallery, gap, box.size)
 	if "down" in view.vertical_exits:
-		open_over(slab, RoomExits.stair_hole(view))
+		var hole := RoomExits.stair_hole(view)
+		open_over(slab, hole)
+		var down := TypedRead.dict(view.anchors, "exit:down")
+		var lower := TypedRead.text(down, "column")
+		if hole.has_area() and not lower.is_empty() and catalogue.layout.frame_of(lower) == catalogue.layout.frame_of(view.id):
+			var supports := gallery_at(catalogue, view.id, lower, true)
+			if not supports.is_empty():
+				build_gallery(view, catalogue, lower, supports, gap, slab.mesh.get_aabb().size, WayShape.stairwell_rect("down", down))
 	RoomGroundFrame.ground_node(view).add_child(slab)
 
 static func shelf_path(view: MapRoomView, catalogue: MapCatalogue) -> String:
@@ -296,7 +306,7 @@ static func shelf_mesh(hole: Rect2, banks: Array[Vector2], rise: float, wing := 
 					RoomCeiling.quad(tool, tops[p], tops[q], feet[q], feet[p], -normal, shade, Vector2.ZERO)
 	return GpuReadback.commit(tool)
 
-static func build_gallery(view: MapRoomView, catalogue: MapCatalogue, court: String, gallery: Dictionary, gap: float) -> void:
+static func build_gallery(view: MapRoomView, catalogue: MapCatalogue, court: String, gallery: Dictionary, gap: float, size: Vector3, stair := Rect2()) -> void:
 	var layout := catalogue.layout
 	var frame := layout.frame_of(view.id)
 	var rise := SpaceRead.floor_in_frame(layout, view.id, frame) - SpaceRead.floor_in_frame(layout, court, frame)
@@ -308,6 +318,10 @@ static func build_gallery(view: MapRoomView, catalogue: MapCatalogue, court: Str
 	var holder := RoomGroundFrame.land_frame(view)
 	var heads: Array[Vector3] = []
 	var inset := below.size * 0.40
+	var well := Rect2()
+	if stair.has_area():
+		inset = below.size * 0.5 - Vector2.ONE * (1.25 / Grid.SIZE)
+		well = Rect2(stair.position * above.size, stair.size * above.size)
 	for east: float in [-inset.x, inset.x]:
 		for north: float in [-inset.y, inset.y]:
 			var foot := below.get_center() + Vector2(east, north)
@@ -320,9 +334,9 @@ static func build_gallery(view: MapRoomView, catalogue: MapCatalogue, court: Str
 			MapProps.stand_parts(column, view, parts, rise - gap)
 			holder.add_child(column, true)
 			heads.append(Vector3(offset.x, -gap, -offset.y))
-	brace_gallery(holder, TypedRead.dict(gallery, "brace"), heads, above.size * Grid.SIZE, rise - gap)
+	brace_gallery(holder, TypedRead.dict(gallery, "brace"), heads, above.size * Vector2(size.x, size.z), rise - gap, well)
 
-static func brace_gallery(holder: Node3D, brace: Dictionary, heads: Array[Vector3], span: Vector2, height: float) -> void:
+static func brace_gallery(holder: Node3D, brace: Dictionary, heads: Array[Vector3], span: Vector2, height: float, well: Rect2) -> void:
 	if brace.is_empty() or heads.is_empty():
 		return
 	var spec := TypedRead.dict(TypedRead.dict(HouseKitParts.table(), "pieces"), TypedRead.text(brace, "slot"))
@@ -346,7 +360,12 @@ static func brace_gallery(holder: Node3D, brace: Dictionary, heads: Array[Vector
 				continue
 			var scale := Vector3(1.0, drop / bounds.size.y, reach / bounds.size.z)
 			var axes := Basis(Vector3.UP, CaveKit.facing(normal)) * Basis.from_scale(scale)
-			poses.append(Transform3D(axes, head + normal * stem_offset - axes * root))
+			var pose := Transform3D(axes, head + normal * stem_offset - axes * root)
+			if well.has_area():
+				var box := pose * bounds
+				if well.intersects(Rect2(Vector2(box.position.x, box.position.z), Vector2(box.size.x, box.size.z))):
+					continue
+			poses.append(pose)
 	if poses.is_empty():
 		return
 	var batch := MultiMesh.new()

@@ -99,6 +99,7 @@ func entrance_stairs(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
 	window.sync_hillside_stairs()
 	for upper: String in ["8050", "8058"]:
 		var lower := "8037" if upper == "8050" else "8050"
+		stair_gallery(laid, window.views[upper], lower)
 		var descent := window.views[upper].stair_frames["down"].get_node_or_null("Way") as Node3D
 		var ascent := window.views[lower].stair_frames["up"].get_node_or_null("Way") as Node3D
 		check(descent != null and ascent != null, "Both flights to %s have a way" % upper)
@@ -116,6 +117,28 @@ func entrance_stairs(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
 	var landing := window.views["8050"].stair_frames["down"].get_node_or_null("Way") as Node3D
 	check(landing != null and landing.visible, "From the landing the descent is visible")
 	window.free()
+
+func stair_gallery(laid: BakedMapLoad.Loaded, view: MapRoomView, lower: String) -> void:
+	var layout := laid.catalogue.layout
+	RoomPlinths.build_terrace(view, laid.catalogue, laid.overlay)
+	var columns := view.find_children("GalleryColumn*", "Node3D", true, false)
+	var slabs := view.find_children("Terrace", "MeshInstance3D", true, false)
+	check(columns.size() == 4 and slabs.size() == 1, "Each open stair bay carries the landing on four posts at " + lower)
+	if slabs.size() != 1:
+		return
+	var slab := slabs[0] as MeshInstance3D
+	var box := slab.transform * slab.get_aabb()
+	var frame := layout.frame_of(lower)
+	var rise := SpaceRead.floor_in_frame(layout, view.id, frame) - SpaceRead.floor_in_frame(layout, lower, frame)
+	var size := layout.rect_of(view.id).size
+	var down := WayShape.stairwell_rect("down", TypedRead.dict(view.anchors, "exit:down"))
+	var well := Rect2(down.position * size, down.size * size)
+	for child: Node in columns:
+		var post := child as Node3D
+		var bounds := post.transform * MapProps.extent_of(post)
+		check(absf(bounds.position.y + rise) < 0.01 and absf(bounds.end.y - box.position.y) < 0.01, "Stair post meets the paving and the underside at " + lower)
+		check(not well.intersects(Rect2(Vector2(bounds.position.x, bounds.position.z), Vector2(bounds.size.x, bounds.size.z))), "Post clears the stair at " + lower)
+	gallery_braces(view, columns, Vector2(box.size.x, box.size.z) * size, -box.position.y, rise, well)
 
 func courtyard_galleries(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
 	var map_data := laid.catalogue
@@ -158,14 +181,16 @@ func courtyard_galleries(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> voi
 	check(covered > 0, "Covered courts have upper rooms")
 	check(RoomPlinths.gallery_at(map_data, "8047", "8006").is_empty(), "The fountain remains open to the sky")
 
-func gallery_braces(view: MapRoomView, columns: Array[Node], span: Vector2, depth: float, rise: float) -> void:
+func gallery_braces(view: MapRoomView, columns: Array[Node], span: Vector2, depth: float, rise: float, well := Rect2()) -> void:
 	var batches := view.find_children("GalleryBraces", "MultiMeshInstance3D", true, false)
 	check(batches.size() == 1, "The gallery at %s has one batch of carved brackets" % view.id)
 	if batches.size() != 1:
 		return
 	var node := batches[0] as MultiMeshInstance3D
 	var poses := BatchPoses.of(node)
-	check(poses.size() == columns.size() * Grid.SIDES.size() and poses.size() == node.multimesh.instance_count, "Four branches per capital at " + view.id)
+	check(poses.size() == node.multimesh.instance_count, "All gallery branches are drawn at " + view.id)
+	if not well.has_area():
+		check(poses.size() == columns.size() * Grid.SIDES.size(), "Four branches per capital at " + view.id)
 	var slab := Rect2(-span * 0.5, span)
 	for child: Node in columns:
 		var column := child as Node3D
@@ -174,10 +199,14 @@ func gallery_braces(view: MapRoomView, columns: Array[Node], span: Vector2, dept
 		for pose: Transform3D in poses:
 			if capital.intersects(pose * node.multimesh.mesh.get_aabb()):
 				joined += 1
-		check(joined == Grid.SIDES.size(), "Each branch meets its column at " + view.id)
+		if well.has_area():
+			check(joined >= Grid.SIDES.size() - 1, "The stair capital branches on at least three sides at " + view.id)
+		else:
+			check(joined == Grid.SIDES.size(), "Four branches meet each courtyard capital at " + view.id)
 	for pose: Transform3D in poses:
 		var box := pose * node.multimesh.mesh.get_aabb()
 		var footprint := Rect2(Vector2(box.position.x, box.position.z), Vector2(box.size.x, box.size.z))
+		check(not well.has_area() or not well.intersects(footprint), "Branches leave the stair clear at " + view.id)
 		check(slab.encloses(footprint), "Branches stay inside the slab at " + view.id)
 		check(is_equal_approx(box.end.y, -depth) and box.position.y + rise > 2.49, "Branches meet the slab and leave headroom at " + view.id)
 
