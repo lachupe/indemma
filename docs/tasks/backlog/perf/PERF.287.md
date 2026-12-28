@@ -20,7 +20,9 @@ BakedRooms keeps 4,096 decoded rows. WorldRows checks the cache under a lock, de
 
 ## Acceptance
 
-Count hits, evictions, duplicate in-flight decodes, bytes and lock wait by caller. Reduce redundant work where measured, testing scan bypass or coalescing misses without serializing unrelated readers. Preserve immutability, replacement and cache limits.
+- Count hits, evictions, duplicate in-flight decodes, bytes and lock wait by caller.
+- Reduce redundant work where measured, testing scan bypass or coalescing misses without serializing unrelated readers.
+- Preserve immutability, replacement and cache limits.
 
 ## Validation
 
