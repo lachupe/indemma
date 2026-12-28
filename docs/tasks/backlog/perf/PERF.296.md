@@ -27,3 +27,7 @@ ConsoleLines owns console.line. Keep the change local to ConsolePanel formatting
 - All plain and tagged text without a link starter returns unchanged. Compare mixed paragraphs with existing links, Justice both in and outside board context, FAQ, news, viewed text, speaker names and emotes. Confirm echoes remain intact.
 - Exercise wave5_ux_smoke, emote_picker_smoke and tell_echo_smoke. Time long unlinked lines and bursts separately from paint and network delivery.
 - Keep this independent of the reviewed resource preload branch. Findings at storage/topics/crowd-native-1227/prod/alpha-hud.md.
+
+## Validation
+
+Run tests/wave5_ux_smoke.gd, tests/emote_picker_smoke.gd and tests/tell_echo_smoke.gd for identical tagged and untagged output. User approved implementation on 28 December. Measure long lines separately. No tests or bakes on Arch.
