@@ -1383,6 +1383,10 @@
 		},
 		"mume:10782474": {
 			"hand": [
+				{"prop": "hanging_roots", "pieces": ["trw_hanging_roots"], "anchor": "ceiling", "at": [-4.2, 3.4], "facing": 15.0, "height": 1.2, "drop": 0.0, "tint": "none", "evidence": "FEAT.753: Ruined Prison (115546): \"Large roots stick out of the ceiling and walls\": roots through the ceiling. Undo: drop this line"},
+				{"prop": "hanging_roots", "pieces": ["trw_hanging_roots"], "anchor": "ceiling", "at": [3.9, -3.6], "facing": 195.0, "height": 0.9, "drop": 0.0, "tint": "none", "evidence": "FEAT.753: Ruined Prison (115546): \"Large roots stick out of the ceiling and walls\": roots through the ceiling. Undo: drop this line"},
+				{"prop": "hanging_roots", "pieces": ["trw_hanging_roots"], "anchor": "ceiling", "at": [-3.4, -4.4], "facing": 240.0, "height": 1.1, "drop": 0.0, "tint": "none", "evidence": "FEAT.753: Ruined Prison (115546): \"Large roots stick out of the ceiling and walls\": roots through the ceiling. Undo: drop this line"},
+				{"prop": "hanging_roots", "pieces": ["trw_hanging_roots"], "anchor": "ceiling", "at": [4.4, 3.0], "facing": 210.0, "height": 0.8, "drop": 0.0, "tint": "none", "evidence": "FEAT.753: Ruined Prison (115546): \"Large roots stick out of the ceiling and walls\": roots through the ceiling. Undo: drop this line"},
 				{"prop": "shackles", "pieces": ["arcane_chain_hanging_a"], "anchor": "wall", "side": "west", "along": 0.3, "off": 0.3, "up": 1.3, "facing": 0.0, "height": 0.95, "tint": "none", "evidence": "FEAT.776: Ruined Prison (115546): \"Rusted chains are still attached to the walls\": a chain on the west wall. Undo: drop this line"},
 				{"prop": "shackles", "pieces": ["arcane_chain_hanging_c"], "anchor": "wall", "side": "west", "along": 0.72, "off": 0.3, "up": 1.3, "facing": 0.0, "height": 0.95, "tint": "none", "evidence": "FEAT.776: Ruined Prison (115546): \"Rusted chains are still attached to the walls\": a chain on the west wall. Undo: drop this line"},
 				{"prop": "shackles", "pieces": ["arcane_chain_hanging_a"], "anchor": "wall", "side": "east", "along": 0.68, "off": 0.3, "up": 1.3, "facing": 0.0, "height": 0.95, "tint": "none", "evidence": "FEAT.776: Ruined Prison (115546): \"Rusted chains are still attached to the walls\": a chain on the east wall. Undo: drop this line"},
@@ -8751,6 +8755,369 @@
 				{"prop": "chair", "pieces": ["harlond_starlight_plaza_bench"], "anchor": "floor", "at": [-4.4, -4.4], "facing": 45.0, "height": 0.56, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1679 Starlight Square, 2026-12-26): \"Many people relax here after a hard day's work and listen to the music\""}
 			],
 			"note": "Harlond H2: Starlight Square (1679) ornate marble bard dais and listening benches along the west edge keeping the street-lamp, north-south road and east garden vista open."
+		},
+		"mume:3730992": {
+			"hand": [
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [0.0, 3.6], "facing": 275.0, "height": 1.1, "tint": "none", "evidence": "FEAT.753: Burning Knoll (115250): \"a mixture of ash, bones, gravel, and plain junk\": the junk the knoll is made of. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [0.0, -3.6], "facing": 40.0, "height": 0.8, "tint": "none", "evidence": "FEAT.753: Burning Knoll (115250): \"a mixture of ash, bones, gravel, and plain junk\": the junk the knoll is made of. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [-4.4, 0.0], "facing": 180.0, "height": 0.7, "tint": "none", "evidence": "FEAT.753: Burning Knoll (115250): \"a mixture of ash, bones, gravel, and plain junk\": bones in the knoll. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [4.0, 2.0], "facing": 15.0, "height": 0.8, "tint": "none", "evidence": "FEAT.753: Burning Knoll (115250): \"a large pile of rotting flesh, trash and refuse\": trash waiting for the fire. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [4.0, -2.4], "facing": 280.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Burning Knoll (115250): \"a large pile of rotting flesh, trash and refuse\": trash waiting for the fire. Undo: drop this line"}
+			]
+		},
+		"mume:15320792": {
+			"hand": [
+				{"prop": "bones:skulls", "pieces": ["outpost_totem_skull_horns"], "anchor": "floor", "at": [3.6, -0.4], "facing": 60.0, "height": 2.4, "tint": "none", "evidence": "FEAT.753: Trail before a Bloody Gate (115251): \"A skull is here, spiked to the end of a pole.\": the skull on its pole beside the trail. Undo: drop this line"}
+			],
+			"suppress": ["bones"]
+		},
+		"mume:15899885": {
+			"hand": [
+				{"prop": "roots", "pieces": ["made_roots_tangled"], "anchor": "floor", "at": [-1.2, -7.2], "facing": 0.0, "height": 0.5, "tint": "none", "evidence": "FEAT.753: At a Scarred Palisade (115481): \"Broken branches, roots and stumps litter the ground at the base of the wall\": roots at the foot of the wall. Undo: drop this line"},
+				{"prop": "roots", "pieces": ["made_roots_tangled"], "anchor": "floor", "at": [4.8, -7.2], "facing": 0.0, "height": 0.4, "tint": "none", "evidence": "FEAT.753: At a Scarred Palisade (115481): \"Broken branches, roots and stumps litter the ground at the base of the wall\": roots at the foot of the wall. Undo: drop this line"},
+				{"prop": "stumps", "pieces": ["m1121_stump_cut"], "anchor": "floor", "at": [-6.8, -6.8], "facing": 0.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: At a Scarred Palisade (115481): \"Broken branches, roots and stumps litter the ground at the base of the wall\": stumps at the foot of the wall. Undo: drop this line"},
+				{"prop": "stumps", "pieces": ["m1121_stump_cut"], "anchor": "floor", "at": [-4.0, -6.8], "facing": 0.0, "height": 0.5, "tint": "none", "evidence": "FEAT.753: At a Scarred Palisade (115481): \"Broken branches, roots and stumps litter the ground at the base of the wall\": stumps at the foot of the wall. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["single_driftwood_bough"], "anchor": "floor", "at": [2.0, -7.2], "facing": 0.0, "height": 0.5, "tint": "none", "evidence": "FEAT.753: At a Scarred Palisade (115481): \"Broken branches, roots and stumps litter the ground at the base of the wall\": a broken branch. Undo: drop this line"}
+			]
+		},
+		"mume:1455405": {
+			"hand": [
+				{"prop": "wall_relief", "pieces": ["vale_stable_saddle_row"], "anchor": "wall", "side": "south", "along": 0.5, "off": 0.72, "up": 1.1, "facing": 0.0, "height": 1.11, "tint": "none", "evidence": "FEAT.753: Back of the Stable (115490): \"saddles and tack are hung from the southern wall\": saddles and tack on the south wall. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-6.4, -6.4], "facing": 225.0, "height": 0.35, "tint": "none", "evidence": "FEAT.753: Back of the Stable (115490): \"A few piles of manure\": a pile of manure. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [6.4, 6.4], "facing": 95.0, "height": 0.3, "tint": "none", "evidence": "FEAT.753: Back of the Stable (115490): \"A few piles of manure\": a pile of manure. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [6.4, -6.4], "facing": 130.0, "height": 0.3, "tint": "none", "evidence": "FEAT.753: Back of the Stable (115490): \"A few piles of manure\": a pile of manure. Undo: drop this line"}
+			]
+		},
+		"mume:3667675": {
+			"hand": [
+				{"prop": "boulder", "pieces": ["m1121_rock_angular"], "anchor": "floor", "at": [3.6, 0.0], "facing": 345.0, "height": 0.45, "tint": "none", "evidence": "FEAT.753: Trail in the Camp (115497): \"There are some rocks on the trail here\": a rock beside the trail. Undo: drop this line"},
+				{"prop": "boulder", "pieces": ["m1121_rock_angular"], "anchor": "floor", "at": [-1.6, 3.2], "facing": 290.0, "height": 0.35, "tint": "none", "evidence": "FEAT.753: Trail in the Camp (115497): \"There are some rocks on the trail here\": a rock beside the trail. Undo: drop this line"},
+				{"prop": "boulder", "pieces": ["m1121_rock_angular"], "anchor": "floor", "at": [-1.2, -3.6], "facing": 260.0, "height": 0.3, "tint": "none", "evidence": "FEAT.753: Trail in the Camp (115497): \"There are some rocks on the trail here\": a rock beside the trail. Undo: drop this line"}
+			]
+		},
+		"mume:8246345": {
+			"hand": [
+				{"prop": "fence_run", "pieces": ["dungeon_iron_fence_spiked_short"], "anchor": "floor", "at": [-1.9, 2.9], "facing": 90.0, "height": 0.9, "tint": "none", "evidence": "FEAT.753: Guarded Courtyard (115501): \"A gravel path, lined with vicious metal spikes\": metal spikes along the path to the stone house. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["dungeon_iron_fence_spiked_short"], "anchor": "floor", "at": [-1.9, 4.6], "facing": 90.0, "height": 0.9, "tint": "none", "evidence": "FEAT.753: Guarded Courtyard (115501): \"A gravel path, lined with vicious metal spikes\": metal spikes along the path to the stone house. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["dungeon_iron_fence_spiked_short"], "anchor": "floor", "at": [-1.9, 6.3], "facing": 90.0, "height": 0.9, "tint": "none", "evidence": "FEAT.753: Guarded Courtyard (115501): \"A gravel path, lined with vicious metal spikes\": metal spikes along the path to the stone house. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["dungeon_iron_fence_spiked_short"], "anchor": "floor", "at": [1.9, 2.9], "facing": 270.0, "height": 0.9, "tint": "none", "evidence": "FEAT.753: Guarded Courtyard (115501): \"A gravel path, lined with vicious metal spikes\": metal spikes along the path to the stone house. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["dungeon_iron_fence_spiked_short"], "anchor": "floor", "at": [1.9, 4.6], "facing": 270.0, "height": 0.9, "tint": "none", "evidence": "FEAT.753: Guarded Courtyard (115501): \"A gravel path, lined with vicious metal spikes\": metal spikes along the path to the stone house. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["dungeon_iron_fence_spiked_short"], "anchor": "floor", "at": [1.9, 6.3], "facing": 270.0, "height": 0.9, "tint": "none", "evidence": "FEAT.753: Guarded Courtyard (115501): \"A gravel path, lined with vicious metal spikes\": metal spikes along the path to the stone house. Undo: drop this line"}
+			]
+		},
+		"mume:3143924": {
+			"hand": [
+				{"prop": "stumps", "pieces": ["m1121_stump_cut"], "anchor": "floor", "at": [2.0, 2.8], "facing": 120.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Trail by the Barracks (115504): \"A few cut stumps\": a stump beside the trail. Undo: drop this line"},
+				{"prop": "stumps", "pieces": ["m1121_stump_cut"], "anchor": "floor", "at": [-3.6, 0.4], "facing": 125.0, "height": 0.5, "tint": "none", "evidence": "FEAT.753: Trail by the Barracks (115504): \"A few cut stumps\": a stump beside the trail. Undo: drop this line"},
+				{"prop": "stumps", "pieces": ["m1121_stump_cut"], "anchor": "floor", "at": [1.6, -3.2], "facing": 355.0, "height": 0.55, "tint": "none", "evidence": "FEAT.753: Trail by the Barracks (115504): \"A few cut stumps\": a stump beside the trail. Undo: drop this line"}
+			]
+		},
+		"mume:3080492": {
+			"hand": [
+				{"prop": "corpse:animal", "pieces": ["carcass_animal"], "anchor": "floor", "at": [3.6, 0.0], "facing": 130.0, "height": 0.65, "tint": "none", "evidence": "FEAT.753: Pile of Burning Carcasses (115507): \"a burning pile of animal carcasses\": a carcass by the fire. Undo: drop this line"},
+				{"prop": "corpse:animal", "pieces": ["carcass_animal"], "anchor": "floor", "at": [-3.2, 1.6], "facing": 55.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Pile of Burning Carcasses (115507): \"a burning pile of animal carcasses\": a carcass by the fire. Undo: drop this line"},
+				{"prop": "corpse:animal", "pieces": ["carcass_animal"], "anchor": "floor", "at": [-1.6, -4.0], "facing": 140.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Pile of Burning Carcasses (115507): \"a burning pile of animal carcasses\": a carcass by the fire. Undo: drop this line"},
+				{"prop": "corpse:animal", "pieces": ["carcass_animal"], "anchor": "floor", "at": [1.2, 4.4], "facing": 275.0, "height": 0.55, "tint": "none", "evidence": "FEAT.753: Pile of Burning Carcasses (115507): \"a burning pile of animal carcasses\": a carcass by the fire. Undo: drop this line"}
+			]
+		},
+		"mume:1585473": {
+			"hand": [
+				{"prop": "corpse", "pieces": ["mapedit_hanged_corpse"], "anchor": "ceiling", "at": [-4.6, -3.4], "facing": 210.0, "height": 1.7, "drop": 0.0, "tint": "none", "evidence": "FEAT.753: Butchery (115509): \"Rows of partially butchered corpses hang from sharp meat hooks\": a corpse in the hanging rows. Undo: drop this line"},
+				{"prop": "corpse", "pieces": ["mapedit_hanged_corpse"], "anchor": "ceiling", "at": [-2.6, -3.4], "facing": 90.0, "height": 1.7, "drop": 0.0, "tint": "none", "evidence": "FEAT.753: Butchery (115509): \"Rows of partially butchered corpses hang from sharp meat hooks\": a corpse in the hanging rows. Undo: drop this line"},
+				{"prop": "corpse", "pieces": ["mapedit_hanged_corpse"], "anchor": "ceiling", "at": [2.8, -3.4], "facing": 150.0, "height": 1.7, "drop": 0.0, "tint": "none", "evidence": "FEAT.753: Butchery (115509): \"Rows of partially butchered corpses hang from sharp meat hooks\": a corpse in the hanging rows. Undo: drop this line"},
+				{"prop": "corpse", "pieces": ["mapedit_hanged_corpse"], "anchor": "ceiling", "at": [-4.6, -5.2], "facing": 180.0, "height": 1.7, "drop": 0.0, "tint": "none", "evidence": "FEAT.753: Butchery (115509): \"Rows of partially butchered corpses hang from sharp meat hooks\": a corpse in the hanging rows. Undo: drop this line"},
+				{"prop": "corpse", "pieces": ["mapedit_hanged_corpse"], "anchor": "ceiling", "at": [-2.6, -5.2], "facing": 150.0, "height": 1.7, "drop": 0.0, "tint": "none", "evidence": "FEAT.753: Butchery (115509): \"Rows of partially butchered corpses hang from sharp meat hooks\": a corpse in the hanging rows. Undo: drop this line"},
+				{"prop": "corpse", "pieces": ["mapedit_hanged_corpse"], "anchor": "ceiling", "at": [2.8, -5.2], "facing": 30.0, "height": 1.7, "drop": 0.0, "tint": "none", "evidence": "FEAT.753: Butchery (115509): \"Rows of partially butchered corpses hang from sharp meat hooks\": a corpse in the hanging rows. Undo: drop this line"},
+				{"prop": "crate", "pieces": ["chest_crate"], "anchor": "floor", "at": [5.6, 6.0], "facing": 180.0, "height": 1.15, "tint": "none", "evidence": "FEAT.753: Butchery (115509): \"other cadavers are thrown into large crates\": a large crate. Undo: drop this line"},
+				{"prop": "crate", "pieces": ["chest_crate"], "anchor": "floor", "at": [-4.8, 6.0], "facing": 180.0, "height": 1.0, "tint": "none", "evidence": "FEAT.753: Butchery (115509): \"other cadavers are thrown into large crates\": a large crate. Undo: drop this line"},
+				{"prop": "butcher_block", "pieces": ["vis612_butcher_block_cleaver"], "anchor": "floor", "at": [-0.4, -3.6], "facing": 320.0, "height": 0.95, "tint": "none", "evidence": "FEAT.753: Butchery (115509): \"butchers hectically to prepare meals for the camp\": the block and cleaver of the butchery. Undo: drop this line"}
+			],
+			"suppress": ["counter", "shelf", "produce", "crate"]
+		},
+		"mume:5159842": {
+			"hand": [
+				{"prop": "table", "pieces": ["single_table_plank_stools"], "anchor": "floor", "at": [3.2, 1.6], "facing": 135.0, "height": 0.8, "tint": "none", "evidence": "FEAT.753: Backroom (115510): \"a few tables lined with simple wooden chairs\": a table with its seats. Undo: drop this line"},
+				{"prop": "table", "pieces": ["single_table_plank_stools"], "anchor": "floor", "at": [-2.8, 2.4], "facing": 65.0, "height": 0.8, "tint": "none", "evidence": "FEAT.753: Backroom (115510): \"a few tables lined with simple wooden chairs\": a table with its seats. Undo: drop this line"}
+			],
+			"suppress": ["table"]
+		},
+		"mume:1197413": {
+			"hand": [
+				{"prop": "lumber:broken", "pieces": ["rustic_logs_fallen"], "anchor": "floor", "at": [-2.4, 7.2], "facing": 180.0, "height": 1.0, "tint": "none", "evidence": "FEAT.753: Along a Palisade (115511): \"causing several of the wooden logs to snap and splinter\": snapped logs before the breach. Undo: drop this line"},
+				{"prop": "lumber:broken", "pieces": ["rustic_frame_broken"], "anchor": "floor", "at": [4.4, 6.8], "facing": 180.0, "height": 0.7, "tint": "none", "evidence": "FEAT.753: Along a Palisade (115511): \"causing several of the wooden logs to snap and splinter\": splintered timber before the breach. Undo: drop this line"},
+				{"prop": "roots", "pieces": ["made_roots_tangled"], "anchor": "floor", "at": [3.6, -0.8], "facing": 0.0, "height": 0.4, "tint": "none", "evidence": "FEAT.753: Along a Palisade (115511): \"a few burnt stumps and chopped up roots\": chopped up roots. Undo: drop this line"},
+				{"prop": "roots", "pieces": ["made_roots_tangled"], "anchor": "floor", "at": [-3.2, -1.6], "facing": 345.0, "height": 0.4, "tint": "none", "evidence": "FEAT.753: Along a Palisade (115511): \"a few burnt stumps and chopped up roots\": chopped up roots. Undo: drop this line"}
+			]
+		},
+		"mume:10820456": {
+			"hand": [
+				{"prop": "weapon_rack:orcish", "pieces": ["orc_weapon_rack"], "anchor": "floor", "at": [-4.8, 6.8], "facing": 180.0, "height": 1.8, "tint": "none", "evidence": "FEAT.753: Fenced Duelling Yard (115513): \"weapon racks line the fences\": a weapon rack along the fence. Undo: drop this line"},
+				{"prop": "weapon_rack:orcish", "pieces": ["orc_weapon_rack"], "anchor": "floor", "at": [6.8, 0.4], "facing": 270.0, "height": 1.8, "tint": "none", "evidence": "FEAT.753: Fenced Duelling Yard (115513): \"weapon racks line the fences\": a weapon rack along the fence. Undo: drop this line"},
+				{"prop": "weapon_rack:orcish", "pieces": ["outpost_spear_rack"], "anchor": "floor", "at": [-6.4, -4.0], "facing": 90.0, "height": 1.7, "tint": "none", "evidence": "FEAT.753: Fenced Duelling Yard (115513): \"weapon racks line the fences\": a spear rack along the fence. Undo: drop this line"}
+			]
+		},
+		"mume:505520": {
+			"hand": [
+				{"prop": "tool_rack:orcish", "pieces": ["vis612_tool_rack_workshop"], "anchor": "floor", "at": [-4.8, -6.4], "facing": 0.0, "height": 1.5, "tint": "none", "evidence": "FEAT.753: Ground Floor of a Guard Tower (115517): \"Building tools and cruel weapons are scattered around\": the building tools. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["town_weapon_heap"], "anchor": "floor", "at": [5.6, -6.4], "facing": 270.0, "height": 0.5, "tint": "none", "evidence": "FEAT.753: Ground Floor of a Guard Tower (115517): \"Building tools and cruel weapons are scattered around\": cruel weapons in a heap. Undo: drop this line"},
+				{"prop": "hide_screen", "pieces": ["orc_hide_partition"], "anchor": "floor", "at": [-6.4, 2.0], "facing": 90.0, "height": 1.7, "tint": "none", "evidence": "FEAT.753: Ground Floor of a Guard Tower (115517): \"Hides were used to shield the area between the poles\": hides between the poles. Undo: drop this line"},
+				{"prop": "hide_screen", "pieces": ["orc_hide_partition"], "anchor": "floor", "at": [-6.4, -2.0], "facing": 90.0, "height": 1.7, "tint": "none", "evidence": "FEAT.753: Ground Floor of a Guard Tower (115517): \"Hides were used to shield the area between the poles\": hides between the poles. Undo: drop this line"}
+			]
+		},
+		"mume:9549724": {
+			"hand": [
+				{"prop": "shackles", "pieces": ["arcane_chain_hanging_a"], "anchor": "wall", "side": "south", "along": 0.3, "off": 0.72, "up": 0.9, "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "FEAT.753: Warg Kennels (115527): \"they hold rusted shackles, with sizes varying from that of a man to that of a troll\": shackles on the south wall of the pit. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["arcane_chain_hanging_a"], "anchor": "wall", "side": "south", "along": 0.7, "off": 0.72, "up": 0.9, "facing": 0.0, "height": 1.6, "tint": "none", "evidence": "FEAT.753: Warg Kennels (115527): \"they hold rusted shackles, with sizes varying from that of a man to that of a troll\": shackles on the south wall of the pit. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["arcane_chain_hanging_c"], "anchor": "wall", "side": "east", "along": 0.3, "off": 0.72, "up": 0.9, "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.753: Warg Kennels (115527): \"they hold rusted shackles, with sizes varying from that of a man to that of a troll\": shackles on the east wall of the pit. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["arcane_chain_hanging_c"], "anchor": "wall", "side": "east", "along": 0.7, "off": 0.72, "up": 0.9, "facing": 0.0, "height": 1.7, "tint": "none", "evidence": "FEAT.753: Warg Kennels (115527): \"they hold rusted shackles, with sizes varying from that of a man to that of a troll\": shackles on the east wall of the pit. Undo: drop this line"}
+			],
+			"suppress": ["shackles"]
+		},
+		"mume:1823052": {
+			"hand": [
+				{"prop": "weapon_rack:orcish", "pieces": ["orc_weapon_rack"], "anchor": "floor", "at": [6.8, -4.8], "facing": 270.0, "height": 1.8, "tint": "none", "evidence": "FEAT.753: Armoury (115529): \"Wide racks and tables line the walls\": a wide rack along the wall. Undo: drop this line"},
+				{"prop": "weapon_rack:orcish", "pieces": ["orc_weapon_rack"], "anchor": "floor", "at": [-6.8, 3.2], "facing": 90.0, "height": 1.8, "tint": "none", "evidence": "FEAT.753: Armoury (115529): \"Wide racks and tables line the walls\": a wide rack along the wall. Undo: drop this line"},
+				{"prop": "weapon_rack:orcish", "pieces": ["outpost_sword_rack"], "anchor": "floor", "at": [-5.2, -6.4], "facing": 0.0, "height": 1.6, "tint": "none", "evidence": "FEAT.753: Armoury (115529): \"Wide racks and tables line the walls\": a sword rack along the wall. Undo: drop this line"},
+				{"prop": "table:orcish", "pieces": ["orc_table"], "anchor": "floor", "at": [6.4, 2.0], "facing": 270.0, "height": 0.85, "tint": "none", "evidence": "FEAT.753: Armoury (115529): \"Wide racks and tables line the walls\": a table along the wall. Undo: drop this line"}
+			]
+		},
+		"mume:13396045": {
+			"hand": [
+				{"prop": "tool_rack:orcish", "pieces": ["vis612_tool_rack_workshop"], "anchor": "floor", "at": [0.0, 6.4], "facing": 180.0, "height": 1.5, "tint": "none", "evidence": "FEAT.753: Scorching Forge (115530): \"surrounded by tongs, hammers, and half-finished weapons\": tongs and hammers by the anvil. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["town_weapon_heap"], "anchor": "floor", "at": [-3.6, 1.2], "facing": 340.0, "height": 0.5, "tint": "none", "evidence": "FEAT.753: Scorching Forge (115530): \"surrounded by tongs, hammers, and half-finished weapons\": half-finished weapons by the anvil. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["rustic_log_heap"], "anchor": "floor", "at": [-2.4, -6.4], "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "FEAT.753: Scorching Forge (115530): \"blocks of hardwood to fuel the kiln\": wood for the kiln. Undo: drop this line"}
+			]
+		},
+		"mume:6619344": {
+			"hand": [
+				{"prop": "workbench", "pieces": ["alchemy_bench_laboratory"], "anchor": "floor", "at": [2.0, -6.0], "facing": 0.0, "height": 1.2, "tint": "none", "evidence": "FEAT.753: Smoky Overhang (115531): \"tools and materials for the production of various potions and vials\": the potion maker's bench. Undo: drop this line"}
+			]
+		},
+		"mume:3899858": {
+			"hand": [
+				{"prop": "bench", "pieces": ["made_bench_plank"], "anchor": "floor", "at": [0.2, 3.6], "facing": 260.0, "height": 0.45, "tint": "none", "evidence": "FEAT.753: Inside the Orc Barracks (115537): \"Tables and benches are loosely scattered around this large room\": a bench. Undo: drop this line"},
+				{"prop": "bench", "pieces": ["made_bench_plank"], "anchor": "floor", "at": [1.6, -1.6], "facing": 150.0, "height": 0.45, "tint": "none", "evidence": "FEAT.753: Inside the Orc Barracks (115537): \"Tables and benches are loosely scattered around this large room\": a bench. Undo: drop this line"},
+				{"prop": "bench", "pieces": ["made_bench_plank"], "anchor": "floor", "at": [-2.2, 0.8], "facing": 240.0, "height": 0.45, "tint": "none", "evidence": "FEAT.753: Inside the Orc Barracks (115537): \"Tables and benches are loosely scattered around this large room\": a bench. Undo: drop this line"},
+				{"prop": "bench", "pieces": ["made_bench_plank"], "anchor": "floor", "at": [1.4, 1.6], "facing": 340.0, "height": 0.45, "tint": "none", "evidence": "FEAT.753: Inside the Orc Barracks (115537): \"Tables and benches are loosely scattered around this large room\": a bench. Undo: drop this line"},
+				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [-7.0, -6.4], "facing": 280.0, "height": 1.1, "tint": "none", "evidence": "FEAT.753: Inside the Orc Barracks (115537): \"A beer barrel has been left here.\": the beer barrel. Undo: drop this line"}
+			]
+		},
+		"mume:907534": {
+			"hand": [
+				{"prop": "bed", "pieces": ["next_hut_sleeping_bed_furs"], "anchor": "floor", "at": [7.2, 4.2], "facing": 270.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Orc Sleeping Chambers (115538): \"Rows of crude slabs covered in furs line the walls of this massive hall\": a slab covered in furs. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["next_hut_sleeping_bed_furs"], "anchor": "floor", "at": [7.2, -4.0], "facing": 270.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Orc Sleeping Chambers (115538): \"Rows of crude slabs covered in furs line the walls of this massive hall\": a slab covered in furs. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["next_hut_sleeping_bed_furs"], "anchor": "floor", "at": [-7.2, -2.4], "facing": 90.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Orc Sleeping Chambers (115538): \"Rows of crude slabs covered in furs line the walls of this massive hall\": a slab covered in furs. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["next_hut_sleeping_bed_furs"], "anchor": "floor", "at": [-7.2, 2.2], "facing": 90.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Orc Sleeping Chambers (115538): \"Rows of crude slabs covered in furs line the walls of this massive hall\": a slab covered in furs. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["next_hut_sleeping_bed_furs"], "anchor": "floor", "at": [5.4, 7.2], "facing": 180.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Orc Sleeping Chambers (115538): \"Rows of crude slabs covered in furs line the walls of this massive hall\": a slab covered in furs. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["next_hut_sleeping_bed_furs"], "anchor": "floor", "at": [1.0, -7.2], "facing": 0.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Orc Sleeping Chambers (115538): \"Rows of crude slabs covered in furs line the walls of this massive hall\": a slab covered in furs. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["next_hut_sleeping_bed_furs"], "anchor": "floor", "at": [-4.0, -7.2], "facing": 0.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Orc Sleeping Chambers (115538): \"Rows of crude slabs covered in furs line the walls of this massive hall\": a slab covered in furs. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["next_hut_sleeping_bed_furs"], "anchor": "floor", "at": [-1.6, 7.2], "facing": 180.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Orc Sleeping Chambers (115538): \"Rows of crude slabs covered in furs line the walls of this massive hall\": a slab covered in furs. Undo: drop this line"}
+			],
+			"suppress": ["bed"]
+		},
+		"mume:6326339": {
+			"hand": [
+				{"prop": "lumber:broken", "pieces": ["rustic_frame_broken"], "anchor": "floor", "at": [-2.0, 4.4], "facing": 85.0, "height": 0.7, "tint": "none", "evidence": "FEAT.753: In a Ruined Passage (115540): \"The remains of some stairs lie here in a useless pile.\": the fallen stairs. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["rustic_plank_flat"], "anchor": "floor", "at": [2.4, 2.4], "facing": 240.0, "height": 0.08, "tint": "none", "evidence": "FEAT.753: In a Ruined Passage (115540): \"The remains of some stairs lie here in a useless pile.\": a loose tread. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["rustic_plank_flat"], "anchor": "floor", "at": [-1.6, -2.8], "facing": 270.0, "height": 0.07, "tint": "none", "evidence": "FEAT.753: In a Ruined Passage (115540): \"The remains of some stairs lie here in a useless pile.\": a loose tread. Undo: drop this line"}
+			]
+		},
+		"mume:5283408": {
+			"hand": [
+				{"prop": "lumber:broken", "pieces": ["rustic_frame_broken"], "anchor": "floor", "at": [-2.8, 4.4], "facing": 117.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Collapsing Passage (115541): \"Several ceiling planks have already broken\": a broken ceiling plank. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["rustic_plank_flat"], "anchor": "floor", "at": [3.2, 1.2], "facing": 345.0, "height": 0.08, "tint": "none", "evidence": "FEAT.753: Collapsing Passage (115541): \"Several ceiling planks have already broken\": a fallen plank. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["rustic_plank_flat"], "anchor": "floor", "at": [-3.2, -0.8], "facing": 130.0, "height": 0.07, "tint": "none", "evidence": "FEAT.753: Collapsing Passage (115541): \"Several ceiling planks have already broken\": a fallen plank. Undo: drop this line"}
+			]
+		},
+		"mume:4787375": {
+			"hand": [
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [6.4, -6.4], "facing": 85.0, "height": 0.3, "tint": "none", "evidence": "FEAT.753: Guardhouse (115557): \"the filth and garbage laying about\": garbage on the floor. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-6.4, -6.4], "facing": 220.0, "height": 0.35, "tint": "none", "evidence": "FEAT.753: Guardhouse (115557): \"the filth and garbage laying about\": garbage on the floor. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [-6.4, 6.4], "facing": 10.0, "height": 0.45, "tint": "none", "evidence": "FEAT.753: Guardhouse (115557): \"the filth and garbage laying about\": junk in a corner. Undo: drop this line"}
+			]
+		},
+		"mume:11551010": {
+			"hand": [
+				{"prop": "weapon_rack:orcish", "pieces": ["orc_weapon_rack"], "anchor": "floor", "at": [-4.8, -6.8], "facing": 0.0, "height": 1.8, "tint": "none", "evidence": "FEAT.753: Entrance to a Guardhouse (115558): \"Against the southern wall a couple of weapon racks\": the second rack on the south wall. Undo: drop this line"}
+			]
+		},
+		"mume:8714246": {
+			"hand": [
+				{"prop": "weapon_rack:orcish", "pieces": ["orc_weapon_rack"], "anchor": "floor", "at": [5.2, 3.2], "facing": 270.0, "height": 1.8, "tint": "none", "evidence": "FEAT.753: Musty Storage (115560): \"The walls are lined with dozens of weapon racks and armour stands\": a weapon rack along the wall. Undo: drop this line"},
+				{"prop": "weapon_rack:orcish", "pieces": ["orc_weapon_rack"], "anchor": "floor", "at": [-2.8, -4.8], "facing": 1.0, "height": 1.8, "tint": "none", "evidence": "FEAT.753: Musty Storage (115560): \"The walls are lined with dozens of weapon racks and armour stands\": a weapon rack along the wall. Undo: drop this line"},
+				{"prop": "weapon_rack:orcish", "pieces": ["outpost_spear_rack"], "anchor": "floor", "at": [-3.6, 4.4], "facing": 165.0, "height": 1.7, "tint": "none", "evidence": "FEAT.753: Musty Storage (115560): \"The walls are lined with dozens of weapon racks and armour stands\": a spear rack along the wall. Undo: drop this line"},
+				{"prop": "weapon_rack:orcish", "pieces": ["outpost_sword_rack"], "anchor": "floor", "at": [3.2, -4.4], "facing": 359.0, "height": 1.6, "tint": "none", "evidence": "FEAT.753: Musty Storage (115560): \"The walls are lined with dozens of weapon racks and armour stands\": a sword rack along the wall. Undo: drop this line"}
+			]
+		},
+		"mume:12568613": {
+			"hand": [
+				{"prop": "weapon_rack:orcish", "pieces": ["vis612_bow_rack_fletcher"], "anchor": "floor", "at": [6.4, -4.0], "facing": 270.0, "height": 1.8, "tint": "none", "evidence": "FEAT.753: In a Broad Guard Tower (116615): \"Racks for bows and arrows stand along the eastern wall\": a bow rack on the east wall. Undo: drop this line"},
+				{"prop": "weapon_rack:orcish", "pieces": ["vis612_bow_rack_fletcher"], "anchor": "floor", "at": [6.4, 3.2], "facing": 270.0, "height": 1.8, "tint": "none", "evidence": "FEAT.753: In a Broad Guard Tower (116615): \"Racks for bows and arrows stand along the eastern wall\": a bow rack on the east wall. Undo: drop this line"}
+			]
+		},
+		"mume:2029425": {
+			"hand": [
+				{"prop": "refuse_mound", "pieces": ["town_weapon_heap"], "anchor": "floor", "at": [5.6, 6.0], "facing": 185.0, "height": 0.55, "tint": "none", "evidence": "FEAT.753: The Crypt (17930): \"broken pieces of weapons and armour strewn about\": broken weapons and armour. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["town_weapon_heap"], "anchor": "floor", "at": [-6.0, 6.0], "facing": 115.0, "height": 0.45, "tint": "none", "evidence": "FEAT.753: The Crypt (17930): \"broken pieces of weapons and armour strewn about\": broken weapons and armour. Undo: drop this line"}
+			]
+		},
+		"mume:7538964": {
+			"hand": [
+				{"prop": "boulder", "pieces": ["m1121_boulder"], "anchor": "floor", "at": [2.8, -0.8], "facing": 288.0, "height": 1.2, "tint": "#5b5d60", "evidence": "FEAT.753: Stone above a Winding Passage (115671): \"Large chunks of dark grey basalt stone\": a chunk of basalt. Undo: drop this line"},
+				{"prop": "boulder", "pieces": ["m1121_boulder"], "anchor": "floor", "at": [-3.2, 2.4], "facing": 133.0, "height": 0.9, "tint": "#5b5d60", "evidence": "FEAT.753: Stone above a Winding Passage (115671): \"Large chunks of dark grey basalt stone\": a chunk of basalt. Undo: drop this line"},
+				{"prop": "boulder", "pieces": ["m1121_boulder"], "anchor": "floor", "at": [-8.0, -2.0], "facing": 355.0, "height": 0.7, "tint": "#5b5d60", "evidence": "FEAT.753: Stone above a Winding Passage (115671): \"Large chunks of dark grey basalt stone\": a chunk of basalt. Undo: drop this line"}
+			]
+		},
+		"mume:4792675": {
+			"hand": [
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [3.6, -0.8], "facing": 330.0, "height": 0.5, "tint": "none", "evidence": "FEAT.753: Feeding Room (115705): \"piles of bones\": a pile of bones. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-2.4, 2.4], "facing": 260.0, "height": 0.45, "tint": "none", "evidence": "FEAT.753: Feeding Room (115705): \"piles of bones\": a pile of bones. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-2.0, -3.2], "facing": 335.0, "height": 0.4, "tint": "none", "evidence": "FEAT.753: Feeding Room (115705): \"piles of bones\": a pile of bones. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["town_weapon_heap"], "anchor": "floor", "at": [2.4, 7.6], "facing": 216.0, "height": 0.45, "tint": "none", "evidence": "FEAT.753: Feeding Room (115705): \"broken and rusted weapons\": rusted weapons. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [7.2, 4.8], "facing": 250.0, "height": 0.45, "tint": "none", "evidence": "FEAT.753: Feeding Room (115705): \"other inedible trash lie in piles all over the floor\": inedible trash. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-6.8, 6.0], "facing": 92.0, "height": 0.35, "tint": "none", "evidence": "FEAT.753: Feeding Room (115705): \"other inedible trash lie in piles all over the floor\": inedible trash. Undo: drop this line"}
+			]
+		},
+		"mume:249266": {
+			"hand": [
+				{"prop": "lumber:broken", "pieces": ["rustic_frame_broken"], "anchor": "floor", "at": [-2.8, -1.6], "facing": 10.0, "height": 0.7, "tint": "none", "evidence": "FEAT.753: Rubbish Pile (115706): \"Broken crates and barrels\": a broken crate. Undo: drop this line"},
+				{"prop": "crate", "pieces": ["chest_crate"], "anchor": "floor", "at": [1.6, 2.8], "facing": 145.0, "height": 0.8, "tint": "none", "evidence": "FEAT.753: Rubbish Pile (115706): \"Broken crates and barrels\": an old crate. Undo: drop this line"},
+				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [2.8, -2.4], "facing": 105.0, "height": 1.0, "tint": "none", "evidence": "FEAT.753: Rubbish Pile (115706): \"Broken crates and barrels\": an old barrel. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["town_weapon_heap"], "anchor": "floor", "at": [-2.8, 2.8], "facing": 265.0, "height": 0.55, "tint": "none", "evidence": "FEAT.753: Rubbish Pile (115706): \"broken weapons, and other rubbish\": broken weapons. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [-2.0, -3.6], "facing": 50.0, "height": 0.8, "tint": "none", "evidence": "FEAT.753: Rubbish Pile (115706): \"lie in haphazard heaps on the floor of this cave\": a heap of rubbish. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [2.8, 0.4], "facing": 75.0, "height": 0.65, "tint": "none", "evidence": "FEAT.753: Rubbish Pile (115706): \"lie in haphazard heaps on the floor of this cave\": a heap of rubbish. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-3.2, 0.0], "facing": 0.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Rubbish Pile (115706): \"lie in haphazard heaps on the floor of this cave\": a heap of rubbish. Undo: drop this line"}
+			]
+		},
+		"mume:7792235": {
+			"hand": [
+				{"prop": "lumber:broken", "pieces": ["rustic_frame_broken"], "anchor": "floor", "at": [-3.6, 0.0], "facing": 305.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Abandoned Storage Area (115721): \"Broken crates, chests, and boxes are scattered around here\": a broken box. Undo: drop this line"},
+				{"prop": "chest", "pieces": ["chest_rickety"], "anchor": "floor", "at": [3.6, -0.4], "facing": 100.0, "height": 0.65, "tint": "none", "evidence": "FEAT.753: Abandoned Storage Area (115721): \"Broken crates, chests, and boxes are scattered around here\": an old chest. Undo: drop this line"}
+			]
+		},
+		"mume:15474241": {
+			"hand": [
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [2.4, -2.0], "facing": 284.0, "height": 1.0, "tint": "none", "evidence": "FEAT.753: Refuse Pit (115724): \"other detritus are piled in rotting mounds all around this chamber\": a rotting mound. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-2.8, 2.4], "facing": 132.0, "height": 0.8, "tint": "none", "evidence": "FEAT.753: Refuse Pit (115724): \"other detritus are piled in rotting mounds all around this chamber\": a rotting mound. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-1.6, -6.8], "facing": 90.0, "height": 0.7, "tint": "none", "evidence": "FEAT.753: Refuse Pit (115724): \"other detritus are piled in rotting mounds all around this chamber\": a rotting mound. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [2.0, 6.4], "facing": 264.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Refuse Pit (115724): \"other detritus are piled in rotting mounds all around this chamber\": a rotting mound. Undo: drop this line"},
+				{"prop": "corpse:animal", "pieces": ["carcass_animal"], "anchor": "floor", "at": [-3.6, -2.4], "facing": 240.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Refuse Pit (115724): \"carcasses in various states of decay\": a carcass. Undo: drop this line"},
+				{"prop": "digging_tools", "pieces": ["trw_digging_tools"], "anchor": "floor", "at": [2.8, 2.0], "facing": 230.0, "height": 0.4, "tint": "none", "evidence": "FEAT.753: Refuse Pit (115724): \"broken tools\": broken tools. Undo: drop this line"}
+			]
+		},
+		"mume:14625336": {
+			"hand": [
+				{"prop": "boulder", "pieces": ["m1121_boulder"], "anchor": "floor", "at": [-1.6, 4.4], "facing": 168.0, "height": 1.0, "tint": "#5b5d60", "evidence": "FEAT.753: Rock-filled Passage (115758): \"All about the tunnel here are grey and black rocks and boulders of various sizes.\": a boulder. Undo: drop this line"},
+				{"prop": "boulder", "pieces": ["m1121_boulder"], "anchor": "floor", "at": [4.4, 0.8], "facing": 283.0, "height": 0.7, "tint": "#5b5d60", "evidence": "FEAT.753: Rock-filled Passage (115758): \"All about the tunnel here are grey and black rocks and boulders of various sizes.\": a boulder. Undo: drop this line"},
+				{"prop": "boulder", "pieces": ["m1121_boulder"], "anchor": "floor", "at": [-2.4, -2.8], "facing": 36.0, "height": 0.6, "tint": "#5b5d60", "evidence": "FEAT.753: Rock-filled Passage (115758): \"All about the tunnel here are grey and black rocks and boulders of various sizes.\": a boulder. Undo: drop this line"}
+			]
+		},
+		"mume:16272086": {
+			"hand": [
+				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [-7.6, 4.0], "facing": 89.0, "height": 0.5, "tint": "none", "evidence": "FEAT.753: Wide Cavern (115810): \"The floor of the cavern is covered in rocks and gravel\": rocks and gravel. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [7.2, -0.8], "facing": 261.0, "height": 0.4, "tint": "none", "evidence": "FEAT.753: Wide Cavern (115810): \"The floor of the cavern is covered in rocks and gravel\": rocks and gravel. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["m1121_scree"], "anchor": "floor", "at": [-6.0, -6.4], "facing": 15.0, "height": 0.4, "tint": "#6f7072", "evidence": "FEAT.753: Wide Cavern (115810): \"The floor of the cavern is covered in rocks and gravel\": loose gravel. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["m1121_scree"], "anchor": "floor", "at": [4.4, -7.2], "facing": 4.0, "height": 0.35, "tint": "#6f7072", "evidence": "FEAT.753: Wide Cavern (115810): \"The floor of the cavern is covered in rocks and gravel\": loose gravel. Undo: drop this line"}
+			]
+		},
+		"mume:2972769": {
+			"hand": [
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [3.0, -3.2], "facing": 40.0, "height": 1.0, "tint": "#c9c3b4", "evidence": "FEAT.753: Piles of Guano (115845): \"A large pile of guano sits in the centre of the cavern.\": the large pile near the centre. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [0.4, 3.6], "facing": 265.0, "height": 0.6, "tint": "#c9c3b4", "evidence": "FEAT.753: Piles of Guano (115845): \"Guano, both old and fresh, has been left here in heaping mounds as well.\": a heap of guano. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-2.8, -2.0], "facing": 90.0, "height": 0.5, "tint": "#c9c3b4", "evidence": "FEAT.753: Piles of Guano (115845): \"Guano, both old and fresh, has been left here in heaping mounds as well.\": a heap of guano. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-3.2, 2.0], "facing": 335.0, "height": 0.4, "tint": "#c9c3b4", "evidence": "FEAT.753: Piles of Guano (115845): \"Guano, both old and fresh, has been left here in heaping mounds as well.\": a heap of guano. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["ruins1219_rubble_heap"], "anchor": "floor", "at": [7.2, 3.2], "facing": 142.0, "height": 0.5, "tint": "none", "evidence": "FEAT.753: Piles of Guano (115845): \"Piles of debris lie here and there, in the centre of the cave and against the walls.\": debris by the wall. Undo: drop this line"}
+			]
+		},
+		"mume:13929367": {
+			"hand": [
+				{"prop": "bedroll:orcish", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [3.2, 7.2], "facing": 261.0, "height": 0.45, "tint": "none", "evidence": "FEAT.753: Basalt Lair (115852): \"between large and small piles of bedding where the creatures sleep\": a pile of bedding. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [-4.4, -4.8], "facing": 29.0, "height": 0.4, "tint": "none", "evidence": "FEAT.753: Basalt Lair (115852): \"between large and small piles of bedding where the creatures sleep\": a pile of bedding. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [4.8, -3.2], "facing": 290.0, "height": 0.35, "tint": "none", "evidence": "FEAT.753: Basalt Lair (115852): \"between large and small piles of bedding where the creatures sleep\": a pile of bedding. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [5.2, 2.0], "facing": 268.0, "height": 0.35, "tint": "none", "evidence": "FEAT.753: Basalt Lair (115852): \"between large and small piles of bedding where the creatures sleep\": a pile of bedding. Undo: drop this line"}
+			]
+		},
+		"mume:16330799": {
+			"hand": [
+				{"prop": "boulder", "pieces": ["m1121_boulder"], "anchor": "floor", "at": [0.8, -2.8], "facing": 359.0, "height": 1.1, "tint": "#5b5d60", "evidence": "FEAT.753: Steep Tunnel (115861): \"Boulders and large rocks partially fill the tunnel\": a boulder. Undo: drop this line"},
+				{"prop": "boulder", "pieces": ["m1121_boulder"], "anchor": "floor", "at": [3.2, 3.6], "facing": 206.0, "height": 0.8, "tint": "#5b5d60", "evidence": "FEAT.753: Steep Tunnel (115861): \"Boulders and large rocks partially fill the tunnel\": a boulder. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [-3.2, 2.8], "facing": 105.0, "height": 0.4, "tint": "none", "evidence": "FEAT.753: Steep Tunnel (115861): \"smaller piles of rubble and pebbles line the floor along the walls\": rubble along the wall. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [4.4, -0.8], "facing": 283.0, "height": 0.35, "tint": "none", "evidence": "FEAT.753: Steep Tunnel (115861): \"smaller piles of rubble and pebbles line the floor along the walls\": rubble along the wall. Undo: drop this line"}
+			]
+		},
+		"mume:5578562": {
+			"hand": [
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [1.6, 3.2], "facing": 75.0, "height": 0.25, "tint": "none", "evidence": "FEAT.753: Dark Open Cavern (115890): \"tiny bones and fish skulls can be found scattered about the cavern floor\": tiny bones. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [2.0, -2.8], "facing": 255.0, "height": 0.2, "tint": "none", "evidence": "FEAT.753: Dark Open Cavern (115890): \"tiny bones and fish skulls can be found scattered about the cavern floor\": tiny bones. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-4.0, -1.2], "facing": 150.0, "height": 0.2, "tint": "none", "evidence": "FEAT.753: Dark Open Cavern (115890): \"tiny bones and fish skulls can be found scattered about the cavern floor\": tiny bones. Undo: drop this line"}
+			]
+		},
+		"mume:1220910": {
+			"hand": [
+				{"prop": "digging_tools", "pieces": ["trw_digging_tools"], "anchor": "floor", "at": [-3.2, 1.6], "facing": 265.0, "height": 0.4, "tint": "none", "evidence": "FEAT.753: Roughly Hewn Chamber (115904): \"mining tools litter the ground\": mining tools. Undo: drop this line"},
+				{"prop": "digging_tools", "pieces": ["trw_digging_tools"], "anchor": "floor", "at": [3.2, -1.6], "facing": 355.0, "height": 0.35, "tint": "none", "evidence": "FEAT.753: Roughly Hewn Chamber (115904): \"mining tools litter the ground\": mining tools. Undo: drop this line"},
+				{"prop": "digging_tools", "pieces": ["single_pickaxe_stone"], "anchor": "floor", "at": [-5.6, -4.4], "facing": 64.0, "height": 1.0, "tint": "none", "evidence": "FEAT.753: Roughly Hewn Chamber (115904): \"mining tools litter the ground\": a pick by the wall. Undo: drop this line"}
+			]
+		},
+		"mume:5392114": {
+			"hand": [
+				{"prop": "crystals", "pieces": ["ruins1219_ore_vein_rock"], "anchor": "floor", "at": [2.0, -3.6], "facing": 287.0, "height": 0.9, "tint": "none", "evidence": "FEAT.753: Glittering Tunnel (115907): \"Veins of glittering ore run through the stone\": rock shot through with ore. Undo: drop this line"},
+				{"prop": "crystals", "pieces": ["ruins1219_ore_vein_rock"], "anchor": "floor", "at": [2.0, 7.2], "facing": 270.0, "height": 0.7, "tint": "none", "evidence": "FEAT.753: Glittering Tunnel (115907): \"Veins of glittering ore run through the stone\": rock shot through with ore. Undo: drop this line"},
+				{"prop": "crystals", "pieces": ["ruins1219_ore_vein_rock"], "anchor": "floor", "at": [-2.8, -0.4], "facing": 84.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Glittering Tunnel (115907): \"Veins of glittering ore run through the stone\": rock shot through with ore. Undo: drop this line"},
+				{"prop": "crystals", "pieces": ["ruins1219_ore_vein_rock"], "anchor": "floor", "at": [-2.0, -8.0], "facing": 90.0, "height": 0.5, "tint": "none", "evidence": "FEAT.753: Glittering Tunnel (115907): \"Veins of glittering ore run through the stone\": rock shot through with ore. Undo: drop this line"}
+			]
+		},
+		"mume:1360661": {
+			"hand": [
+				{"prop": "crystals", "pieces": ["ruins1219_crystal_cluster"], "anchor": "floor", "at": [6.0, 2.0], "facing": 180.0, "height": 1.0, "tint": "none", "evidence": "FEAT.753: Transition (115910): \"glistening crystal formations to the east\": a crystal formation. Undo: drop this line"},
+				{"prop": "crystals", "pieces": ["ruins1219_crystal_cluster"], "anchor": "floor", "at": [4.4, -2.4], "facing": 358.0, "height": 0.7, "tint": "none", "evidence": "FEAT.753: Transition (115910): \"glistening crystal formations to the east\": a crystal formation. Undo: drop this line"},
+				{"prop": "crystals", "pieces": ["ruins1219_crystal_cluster"], "anchor": "floor", "at": [8.0, -2.4], "facing": 0.0, "height": 0.5, "tint": "none", "evidence": "FEAT.753: Transition (115910): \"glistening crystal formations to the east\": a crystal formation. Undo: drop this line"}
+			]
+		},
+		"mume:10552122": {
+			"hand": [
+				{"prop": "digging_tools", "pieces": ["trw_digging_tools"], "anchor": "floor", "at": [7.6, 2.0], "facing": 186.0, "height": 0.4, "tint": "none", "evidence": "FEAT.753: Mined Tunnel (115914): \"Debris and broken mining equipment lie discarded in neat piles\": broken mining equipment. Undo: drop this line"},
+				{"prop": "digging_tools", "pieces": ["trw_digging_tools"], "anchor": "floor", "at": [2.0, -5.6], "facing": 270.0, "height": 0.35, "tint": "none", "evidence": "FEAT.753: Mined Tunnel (115914): \"Debris and broken mining equipment lie discarded in neat piles\": broken mining equipment. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["ruins1219_rubble_heap"], "anchor": "floor", "at": [-3.6, -2.0], "facing": 7.0, "height": 0.45, "tint": "none", "evidence": "FEAT.753: Mined Tunnel (115914): \"Debris and broken mining equipment lie discarded in neat piles\": a neat pile of debris. Undo: drop this line"}
+			]
+		},
+		"mume:15801597": {
+			"hand": [
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [0.0, -3.6], "facing": 80.0, "height": 0.5, "tint": "none", "evidence": "FEAT.753: Lair (115952): \"Bones of all shapes and sizes litter the ground\": bones on the ground. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-2.8, 2.4], "facing": 290.0, "height": 0.4, "tint": "none", "evidence": "FEAT.753: Lair (115952): \"Bones of all shapes and sizes litter the ground\": bones on the ground. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [3.2, 1.6], "facing": 25.0, "height": 0.35, "tint": "none", "evidence": "FEAT.753: Lair (115952): \"Bones of all shapes and sizes litter the ground\": bones on the ground. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_skeleton_heap"], "anchor": "floor", "at": [-3.6, -1.6], "facing": 0.0, "height": 0.45, "tint": "none", "evidence": "FEAT.753: Lair (115952): \"Bones of all shapes and sizes litter the ground\": bones on the ground. Undo: drop this line"}
+			]
+		},
+		"mume:11504354": {
+			"hand": [
+				{"prop": "hanging_roots", "pieces": ["trw_hanging_roots"], "anchor": "ceiling", "at": [-2.6, 2.4], "facing": 210.0, "height": 1.2, "drop": 0.0, "tint": "none", "evidence": "FEAT.753: Corner of the Cave (115995): \"roots cover the ceiling, dripping with a black liquid\": roots over the ceiling. Undo: drop this line"},
+				{"prop": "hanging_roots", "pieces": ["trw_hanging_roots"], "anchor": "ceiling", "at": [2.4, 2.2], "facing": 345.0, "height": 1.0, "drop": 0.0, "tint": "none", "evidence": "FEAT.753: Corner of the Cave (115995): \"roots cover the ceiling, dripping with a black liquid\": roots over the ceiling. Undo: drop this line"},
+				{"prop": "hanging_roots", "pieces": ["trw_hanging_roots"], "anchor": "ceiling", "at": [-2.2, -2.4], "facing": 345.0, "height": 0.9, "drop": 0.0, "tint": "none", "evidence": "FEAT.753: Corner of the Cave (115995): \"roots cover the ceiling, dripping with a black liquid\": roots over the ceiling. Undo: drop this line"},
+				{"prop": "hanging_roots", "pieces": ["trw_hanging_roots"], "anchor": "ceiling", "at": [2.8, -2.0], "facing": 180.0, "height": 0.8, "drop": 0.0, "tint": "none", "evidence": "FEAT.753: Corner of the Cave (115995): \"roots cover the ceiling, dripping with a black liquid\": roots over the ceiling. Undo: drop this line"}
+			]
+		},
+		"mume:4213041": {
+			"hand": [
+				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [6.4, -5.6], "facing": 289.0, "height": 0.9, "tint": "none", "evidence": "FEAT.753: Dead End Cave (116021): \"large piles of grey, damp gravel\": a pile of damp gravel. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [6.4, 6.4], "facing": 215.0, "height": 0.7, "tint": "none", "evidence": "FEAT.753: Dead End Cave (116021): \"large piles of grey, damp gravel\": a pile of damp gravel. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [-7.2, -6.0], "facing": 77.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Dead End Cave (116021): \"large piles of grey, damp gravel\": a pile of damp gravel. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [-7.2, 4.8], "facing": 90.0, "height": 0.5, "tint": "none", "evidence": "FEAT.753: Dead End Cave (116021): \"large piles of grey, damp gravel\": a pile of damp gravel. Undo: drop this line"}
+			]
+		},
+		"mume:8340956": {
+			"hand": [
+				{"prop": "rubble", "pieces": ["m1121_scree"], "anchor": "floor", "at": [0.0, -2.8], "facing": 175.0, "height": 0.5, "tint": "#7a7974", "evidence": "FEAT.753: Unstable Rock Formation (116241): \"The floor is littered with scree\": loose scree. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["m1121_scree"], "anchor": "floor", "at": [-2.4, 2.4], "facing": 40.0, "height": 0.4, "tint": "#7a7974", "evidence": "FEAT.753: Unstable Rock Formation (116241): \"The floor is littered with scree\": loose scree. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["m1121_scree"], "anchor": "floor", "at": [3.6, -2.0], "facing": 335.0, "height": 0.35, "tint": "#7a7974", "evidence": "FEAT.753: Unstable Rock Formation (116241): \"The floor is littered with scree\": loose scree. Undo: drop this line"}
+			]
+		},
+		"mume:3064377": {
+			"hand": [
+				{"prop": "rubble", "pieces": ["m1121_scree"], "anchor": "floor", "at": [2.8, -4.4], "facing": 270.0, "height": 0.45, "tint": "#7a7974", "evidence": "FEAT.753: Long, Narrow Tunnel (116243): \"Piles of fine rubble and shale line the floor\": fine rubble and shale. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["m1121_scree"], "anchor": "floor", "at": [-1.6, 3.2], "facing": 90.0, "height": 0.4, "tint": "#7a7974", "evidence": "FEAT.753: Long, Narrow Tunnel (116243): \"Piles of fine rubble and shale line the floor\": fine rubble and shale. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["m1121_scree"], "anchor": "floor", "at": [3.2, 1.2], "facing": 241.0, "height": 0.35, "tint": "#7a7974", "evidence": "FEAT.753: Long, Narrow Tunnel (116243): \"Piles of fine rubble and shale line the floor\": fine rubble and shale. Undo: drop this line"}
+			]
 		}
 	},
 	"schema": 2,
