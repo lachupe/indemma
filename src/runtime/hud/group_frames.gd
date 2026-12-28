@@ -1377,12 +1377,9 @@ func occupant_of(id: int) -> int:
 
 func click_figure(occupant: int) -> bool:
 	var id: int = state.whose_figure(targets.chars, occupant) if state != null and targets != null and targets.chars != null else 0
-	if id == 0:
+	if id == 0 or followers == null or not FollowersState.bound(followers.entry(id)):
 		return false
-	if followers != null and not followers.entry(id).is_empty():
-		click_follower(id)
-	else:
-		pick_member(id)
+	set_picked(0 if picked == id else id)
 	return true
 
 func party_figures() -> Dictionary:
