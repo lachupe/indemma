@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "581 and 582 share wooden walls, plank floor and timber roof, read elven; the outer door follows 580's words or the ticket says what is missing"}
+topic_plan: "self"
+fast_check: "overlay check, place_by_hand check, wear and house tests"
+deep_check: "bake, then pictures of 580 581 582"
 ---
 
 # FEAT.848 — The elven shepherdess' cabin (581, 582): one wooden inside to match the log cabin outside
