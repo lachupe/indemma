@@ -20,6 +20,7 @@ const LABEL_VARIATIONS: Dictionary[StringName, StringName] = {
 	&"HudPartial": &"partial",
 	&"HudOff": &"off",
 	&"HudUnknown": &"unknown",
+	&"HudEffectGained": &"effect_gained",
 }
 const BUTTON_VARIATION: StringName = &"HudButton"
 const PRIMARY_VARIATION: StringName = &"WindowPrimary"

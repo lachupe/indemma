@@ -118,8 +118,28 @@ func set_rows(specs: Array) -> PackedStringArray:
 		sounds_changed.emit(sound_ids)
 	return problems
 
+static func width_of(text: String) -> int:
+	if text.to_utf8_buffer().size() == text.length():
+		return text.length()
+	var width: int = text.length()
+	for index: int in text.length():
+		if text.unicode_at(index) > 0xFFFF:
+			width += 1
+	return width
+
+static func places_within(places: Array, from: int, width: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for value: Variant in places:
+		var place: Dictionary = TypedRead.dict_of(value)
+		var start: int = TypedRead.int_of(place, "start") - from
+		var end: int = TypedRead.int_of(place, "end") - from
+		if start < width and end > 0:
+			out.append({"tag": TypedRead.text(place, "tag"), "start": maxi(start, 0), "end": mini(end, width),
+				"continued": start < 0 or TypedRead.flag(place, "continued")})
+	return out
+
 func evaluate_line(plain: String, ansi: String = "", own: bool = false, given: Dictionary = {}, tags: PackedStringArray = [],
-		want_fate: bool = true, want_actions: bool = true) -> Dictionary:
+		want_fate: bool = true, want_actions: bool = true, places: Array = []) -> Dictionary:
 	if engine == null:
 		return {}
 	var input: Dictionary = {"plain": plain, "ansi": ansi, "own": own, "want_fate": want_fate, "want_actions": want_actions}
@@ -127,6 +147,8 @@ func evaluate_line(plain: String, ansi: String = "", own: bool = false, given: D
 		input["given"] = given
 	if not tags.is_empty():
 		input["tags"] = tags
+	if not places.is_empty():
+		input["xml"] = places
 	return engine.call(&"evaluate", input)
 
 func explain_line(plain: String, ansi: String = "", own: bool = false, given: Dictionary = {}, tags: PackedStringArray = []) -> Dictionary:

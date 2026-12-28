@@ -462,8 +462,9 @@ func draw() -> void:
 	var any: bool = false
 	for line: Dictionary in lines:
 		var points: PackedVector3Array = line["points"]
+		var alphas: PackedFloat32Array = line["alphas"]
 		for index: int in range(1, points.size()):
-			any = any or points[index].distance_to(points[index - 1]) >= 0.001
+			any = any or shows(points, alphas, index)
 	if not any:
 		return
 	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -472,14 +473,16 @@ func draw() -> void:
 		var alphas: PackedFloat32Array = line["alphas"]
 		var last := Vector3.ZERO
 		for index: int in range(1, points.size()):
-			var run: Vector3 = points[index] - points[index - 1]
-			if run.length() < 0.001 or (alphas[index - 1] <= 0.0 and alphas[index] <= 0.0):
+			if not shows(points, alphas, index):
 				continue
-			last = run.normalized()
+			last = (points[index] - points[index - 1]).normalized()
 			quad(points[index - 1], points[index], last, alphas[index - 1], alphas[index])
 		if bool(line.get("arrow", false)) and last != Vector3.ZERO and alphas[alphas.size() - 1] > 0.0:
 			arrowhead(points[points.size() - 1], last, alphas[alphas.size() - 1])
 	_mesh.surface_end()
+
+static func shows(points: PackedVector3Array, alphas: PackedFloat32Array, index: int) -> bool:
+	return points[index].distance_to(points[index - 1]) >= 0.001 and (alphas[index - 1] > 0.0 or alphas[index] > 0.0)
 
 func quad(from: Vector3, to: Vector3, along: Vector3, from_alpha: float, to_alpha: float) -> void:
 	var half: float = CORE * 0.5 + EDGE

@@ -241,6 +241,7 @@ var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 
 func _init() -> void:
 	targets.picked.connect(on_picked)
+	targets.shown_changed.connect(on_shown)
 	targets.player_words = state_words
 	var strip := ShapeLibrary.make_box(Vector3(0.06, 0.012, 1.0))
 	_tether.mesh = strip
@@ -337,20 +338,30 @@ func forget_sides() -> void:
 func on_picked(old: int, id: int) -> void:
 	var was: EntityView = occupants.view_of(old) if occupants != null else null
 	if was != null:
-		was.marks.set_selected(false)
+		was.marks.set_targeted(false)
 	_pairs_stale = true
 	if occupants != null:
 		RoomOccupantsDrawn.settle(occupants)
 	var fresh: EntityView = occupants.view_of(id) if occupants != null else null
 	if fresh != null:
-		fresh.marks.set_selected(true)
+		fresh.marks.set_targeted(true)
+
+func on_shown(old: int, id: int) -> void:
+	var was: EntityView = occupants.view_of(old) if occupants != null else null
+	if was != null:
+		was.marks.set_chosen(false)
+	var fresh: EntityView = occupants.view_of(id) if occupants != null else null
+	if fresh != null:
+		fresh.marks.set_chosen(true)
 
 func on_figure_drawn(id: int) -> void:
 	_pairs_stale = true
 	_plates.erase(id)
 	_plates_stale = true
 	if id == targets.selected:
-		occupants.views[id].marks.set_selected(true)
+		occupants.views[id].marks.set_targeted(true)
+	if id == targets.shown:
+		occupants.views[id].marks.set_chosen(true)
 
 func on_room_reset() -> void:
 	_pairs_stale = true
@@ -359,12 +370,14 @@ func on_room_reset() -> void:
 	if targets.selected >= 0 and chars.occupants.has(targets.selected):
 		var view: EntityView = occupants.view_of(targets.selected) if occupants != null else null
 		if view != null:
-			view.marks.set_selected(true)
+			view.marks.set_targeted(true)
 	elif targets.selected >= 0:
 		targets.drop_pick()
 		# Out of a fight this is another room, not a death: nothing was lost here.
 		if vitals == null or not vitals.engaged():
 			targets.lost = false
+	if occupants != null:
+		on_shown(-1, targets.shown_id())
 	targets.track_aim()
 
 func pick_opponent() -> void:
