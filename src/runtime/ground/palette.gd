@@ -113,7 +113,6 @@ static var _faded: Dictionary[String, ShaderMaterial] = {}
 const FADE_OPACITY: float = 0.24
 static var _canopies: Dictionary[String, ShaderMaterial] = {}
 static var _both: Dictionary[int, ShaderMaterial] = {}
-static var _woodies: Dictionary[int, ShaderMaterial] = {}
 
 ## A material that draws `source`'s texture in `tint`, at `saturation`.
 ##
@@ -458,12 +457,12 @@ static func crowned(material: Material, mesh: Mesh, surface: int) -> Material:
 	return copy
 
 static func _woody(leaves: ShaderMaterial) -> ShaderMaterial:
-	var key: int = leaves.get_instance_id()
-	if _woodies.has(key):
-		return _woodies[key]
+	var key: String = "%d|wood" % leaves.get_instance_id()
+	if _canopies.has(key):
+		return _canopies[key]
 	var copy := leaves.duplicate() as ShaderMaterial
 	copy.set_shader_parameter("cone_share", SightCone.Props.RADIUS / SightCone.RADIUS)
-	_woodies[key] = copy
+	_canopies[key] = copy
 	return copy
 
 static func both(material: ShaderMaterial) -> ShaderMaterial:

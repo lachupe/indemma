@@ -114,8 +114,11 @@ class UnfoundGate extends Node:
 		watch.shown = node
 		watch.instead = shut
 		node.get_parent().add_child(watch)
-		watch.policy.secrets_changed.connect(watch._on_secrets)
-		watch.update()
+		watch.listen()
+
+	func listen() -> void:
+		policy.secrets_changed.connect(_on_secrets)
+		update()
 
 	func _on_secrets(_id: String, _direction: String) -> void:
 		update()
