@@ -48,3 +48,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## User steering after vault verification
+
+One general remark, last screenshot - we should align the columns and this ceiling blocks, columns should should be placed under the ceiling supports, this lines from left to right on the screenshot. Massive to massive, like your rendered images show Capture rooms: 97325, 97326 Continue FIX.2215 in the shared fitted kit outside Moria. Preserve exits, prop clearance and vault continuity. Check both axes and differing bay lengths. Before image storage/ered1228/vault2/vault-up.png.
