@@ -571,8 +571,7 @@
 			"res://src/runtime/profile/profile_knowledge.gd": 1,
 			"res://src/runtime/profile/profile_store.gd": 1,
 			"res://src/runtime/render/shader_warmup.gd": 2,
-			"res://src/runtime/session/json_store.gd": 1,
-			"res://src/runtime/session/sync_map.gd": 1
+			"res://src/runtime/session/json_store.gd": 1
 		}
 	},
 	"reasons": {
@@ -887,8 +886,7 @@
 			"res://src/runtime/profile/profile_knowledge.gd": "write_out(): inside IoQueue.run(), on the writer's thread.",
 			"res://src/runtime/profile/profile_store.gd": "write_json(): only where no IoQueue is installed (tests, tools); the game's go through IoQueue.replace.",
 			"res://src/runtime/render/shader_warmup.gd": "write_stamp(): the warm-up's stamps at its end and at the seal, on the loading screen; PERF.66 moves them.",
-			"res://src/runtime/session/json_store.gd": "write_out(): inside IoQueue.run(), on the writer's thread.",
-			"res://src/runtime/session/sync_map.gd": "On a worker (SyncMap.Job runs through Workers.start), never the main thread."
+			"res://src/runtime/session/json_store.gd": "write_out(): inside IoQueue.run(), on the writer's thread."
 		}
 	},
 	"typing": {

@@ -848,7 +848,7 @@ MMapper.Session.State {
 ```
 
 - `quiet` is the version of the quiet command MMapper runs for `MMapper.Input.Quiet`
-  (section 36). Version 2 adds the marked character read. It is absent from an MMapper without it, which also answers the
+  (section 36). Version 2 adds the marked character read. Version 3 permits limited automatic combat reads. The key is absent from an MMapper without it, which also answers the
   request with the `unsupported` error (section 23): a frontend that finds no `quiet` sends its
   command through `MMapper.Input.Command`, as before.
 - `hidden` is the version of `MMapper.Terminal.Filter` and `MMapper.Terminal.Hidden` (section
@@ -4646,7 +4646,22 @@ The optional text keys are `citizen` and `warFame`. Numeric keys are `playedHour
 Unavailable fields are absent. Keep citizenship separate from the list of welcoming towns.
 Only apply a vital together with its maximum when neither has been updated by GMCP since
 the request went out. Ordinary `info` remains the source of the full sheet and works on version 1.
-Automatic reads still wait for safe input, including the end of combat.
+With `quiet >= 3`, an automatic read (`auto: true`) may run during combat for an exact
+`info`, the marked sheet, `stat` or the existing level query `info MMXP %l %x %X %t %T`.
+The core allows at most three such reads in any five seconds, one at a time.
+Player input, delayed actions, paging and trades still take priority. Older clients keep
+their existing gate. The character sheet gets HP, mana, movement and bonuses from one
+marked reply. No automatic `score` or alias dump is needed for these figures.
+[MUME news 2693](https://mume.org/news/game/2693.php) lists the instant commands and
+warns that a stat read immediately after a mood change can show the previous bonuses.
+
+A verified, complete, unpaged marked reply may include two positive integers.
+`checkpoint` is the marker's own departure number. `wireThrough` is the latest tracked
+departure at validation. Their difference counts later sends, including core commands.
+MUME may already have processed some of them. Neither number establishes command
+success, the number still queued, or whether an interrupted action took effect.
+Compare only within the same connection. Never retry an action on this evidence.
+Run `python3 tools/queue_checkpoints.py all-log-file` on a capture to see these observations.
 
 
 ```text
@@ -4689,6 +4704,8 @@ Reply:
 | `refused` | `busy` | a trade operation or another quiet command is running or waiting: one thing at a time |
 | `refused` | `pager open` | MUME's pager is showing a reply of the player's: the command would answer it |
 | `refused` | `not idle` | MUME was not idle (36.2); refused at once, nothing was sent |
+| `refused` | `fight` | `quiet` 3: an automatic read without `hold` that cannot go at once while anyone in the room fights; nothing was sent |
+| `stopped` | `fight` | `quiet` 3: a fight began while an automatic read without `hold` waited in the queue; nothing was sent |
 | `failed` | `timeout` | no reply within five seconds of the command reaching MUME, or of the last pager answer; or the line never reached MUME (MMapper kept or rewrote it on the way) |
 | `failed` | `no reply` | the window closed with no line of a reply (another line went to MUME, and the next prompt came bare) |
 | `failed` | `overlapping command` | another line reached MUME between MMapper's sending the command and its reaching MUME; nothing was hidden, MUME's answer is in the terminal |
@@ -4716,7 +4733,7 @@ command is the command's:
   prompt, and half a second has passed since the last line was sent; or nothing was sent and nothing came for five
   seconds.
 
-Nothing waits inside MMapper: a request that cannot go is refused at once, and the frontend asks again when it likes.
+A queued read is checked again before dispatch. During combat the core refuses an automatic read that cannot go unless the caller explicitly requests a hold.
 
 ### 36.3 What is hidden
 
@@ -5019,6 +5036,7 @@ It subscribes with `MMapper.Command 1`; `MMapper.Session.State` says `commandSta
 | `answer` | the lines taken as its answer, without colour, at most 32 of at most 1024 characters. Words heard before stay: a price after `rent`, unknown words before the real answer |
 | `answerCut` | true, only when the answer had more lines than that |
 | `ageMs` | how long ago it was asked for, when this was sent |
+| `wireSequence` | Optional departure number assigned when a tracked line leaves the core, starting at one for a new command list. Absent for lines that never left. |
 | `sentMs`, `answeredMs` | time from asking to leaving, and to the answer; absent until then |
 | `operation` | only for a line of a trade request: `{"id", "action", "step", "steps", "done", "refused", "unclear"}`. `id` is the request's, the line's own id is `<request id>#<step>`; `steps` is 0 when practising up to the limit. The three counts are lines of this request by state now |
 

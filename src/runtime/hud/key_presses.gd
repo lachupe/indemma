@@ -94,6 +94,9 @@ func release(event: InputEventKey) -> Array[Dictionary]:
 		run.append({"command": line, "context": InputBindings.PLAY, "hold": null})
 	return run
 
+static func ctrl_held() -> bool:
+	return Input.is_key_pressed(KEY_CTRL)
+
 ## The list a `#cycle NAME` command names, "" for any other command.
 static func cycle_of(command: String) -> String:
 	var words: PackedStringArray = command.strip_edges().split(" ", false)

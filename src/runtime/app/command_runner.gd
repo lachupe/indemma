@@ -29,6 +29,7 @@ var main_menu: MainMenu
 var room_menu: RoomMenu
 var start_controller: StartController
 var thing_card: ThingCard
+var own_card: OwnCard
 var ground_loot: GroundLoot
 var examine_popup: ExaminePopup
 var camera_pointer := CameraPointer.new()
@@ -93,8 +94,10 @@ func _init(explorer_ports: Contexts) -> void:
 	add("leave", "#leave: Leave field, the text field typed into (the command line keeps its text)", func(_a: String, _c: Dictionary) -> void: leave_field(), "Windows", "Leave field")
 	add("back", "#back: Play escape: the large map, then the first-person look, then the camera", func(_a: String, _c: Dictionary) -> void: input_controller.escape(), "Windows", "Play escape")
 	add("window", "#window NAME [on|off]: opens or closes a window", window, "Windows", "Window")
-	add("comms", "#comms [CHANNEL|all|only CHANNEL]: bare, open or close Communications; CHANNEL (tell, group, room, tales, songs,"
-		+ " yells, prayers, watched) shows or hides its lines, all shows every channel, only CHANNEL that one alone",
+	add("comms", "#comms [CHANNEL|all|only CHANNEL|pin|transparent|border|title|ornament|times WHEN|settings]: bare, open or close Communications; CHANNEL (tell, group, room, tales, songs,"
+		+ " yells, prayers, watched) shows or hides its lines, all shows every channel, only CHANNEL that one alone;"
+		+ " pin [on|off] keeps it on screen; transparent, border, title or ornament [on|off] is how it looks pinned;"
+		+ " times always|ctrl|never is when the lines show their time (ctrl: while Ctrl is held); settings opens its settings bar",
 		func(args: String, _c: Dictionary) -> void:
 			var why: String = comms(args)
 			if not why.is_empty():
@@ -1005,6 +1008,10 @@ func mouse(button: InputEventMouseButton) -> bool:
 	if on == "zone" and button.button_index == MOUSE_BUTTON_LEFT and not (button.shift_pressed or button.alt_pressed or button.ctrl_pressed):
 		land_zones.open_card(TypedRead.text(context, "zone"))
 		return true
+	if on.is_empty() and button.button_index == MOUSE_BUTTON_LEFT and not looking and own_card != null \
+			and not (button.shift_pressed or button.alt_pressed or button.ctrl_pressed) \
+			and object_at(point, false, {}) == OWN_FIGURE:
+		own_card.press(point)
 	var command: String = ""
 	var found: bool = false
 	for input: String in [InputBindings.of_mouse(button, on), InputBindings.of_mouse(button)] if not on.is_empty() else [InputBindings.of_mouse(button)]:
@@ -1308,6 +1315,8 @@ func zone_at(point: Vector2, looking: bool) -> String:
 func object_at(point: Vector2, looking: bool, context: Dictionary) -> String:
 	var camera: Camera3D = ports.ui.viewport().get_camera_3d()
 	var figure: int = ports.session.occupants.figure_at(point, camera) if camera != null else -1
+	if figure >= 0 and not looking and own_figure_nearer(figure, point, camera):
+		return OWN_FIGURE
 	if figure >= 0:
 		var who: Dictionary = ports.session.room_chars.occupants.get(figure, {})
 		var kind: String = "player" if RoomChars.is_player(who) else "mob"
@@ -1368,6 +1377,11 @@ const OWN_REACH: float = 16.0
 func own_figure_at(point: Vector2, camera: Camera3D) -> bool:
 	var own: Node3D = ports.body.actor
 	return own != null and FigurePick.score(own, point, camera, OWN_REACH) < 1.0
+
+func own_figure_nearer(other: int, point: Vector2, camera: Camera3D) -> bool:
+	if ports.session.gate.in_fight_self() or not own_figure_at(point, camera):
+		return false
+	return FigurePick.score(ports.body.actor, point, camera) < FigurePick.score(ports.session.occupants.view_of(other), point, camera)
 
 # -- Profiles ------------------------------------------------------------------------------------------------------
 
@@ -1639,10 +1653,37 @@ func refresh_window_help() -> void:
 	engine.help["window"] = ports.ui.hud.menu.windows.help_text()
 
 func comms(args: String) -> String:
-	if args.strip_edges().is_empty():
-		return ports.ui.hud.menu.windows.toggle("comms")
+	var hud: Hud = ports.ui.hud
+	var words: PackedStringArray = args.strip_edges().to_lower().split(" ", false)
+	if words.is_empty():
+		return hud.menu.windows.toggle("comms")
+	if words[0] == "settings" and words.size() == 1:
+		return comms_settings()
+	if words[0] == "pin":
+		var wanted: String = CommsLook.asked(words, hud.comms_pinned)
+		if wanted.is_empty():
+			return "pin, pin on or pin off"
+		hud.set_comms_pinned(wanted == "on")
+		ports.ui.remember_settings()
+		return ""
+	if CommsLook.names(words[0]):
+		var why: String = hud.comms_look.run(words)
+		if why.is_empty():
+			ports.ui.remember_settings()
+		return why
 	var feed: CommsFeed = ports.session.readers.comms_feed
 	return feed.show_command(args) if feed != null else "no Communications feed"
+
+func comms_settings() -> String:
+	var windows: WindowRegistry = ports.ui.hud.menu.windows
+	if not windows.is_open("comms"):
+		var why: String = windows.toggle("comms")
+		if not why.is_empty():
+			return why
+	var drawer := ports.ui.hud.comms_drawer as CommsDrawer
+	if drawer != null:
+		drawer.settings_bar.visible = not drawer.settings_bar.visible
+	return ""
 
 func open_dialog() -> void:
 	if open_keys.is_valid():

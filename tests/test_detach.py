@@ -17,6 +17,7 @@ HELPER = os.path.join(ROOT, "tools", "lib", "detach.sh")
 # Not detached jobs: a foreground process group the caller waits on and kills (headless_gpu_run.sh), the verifier's own
 # runner (it closes its lock, 8>&-, and is waited on), and comments.
 ALLOWED = {"tools/headless_gpu_run.sh", "tools/verifier.sh", "tools/lib/detach.sh"}
+WAITED_ON = {("tools/land.sh", """setsid bash -c 'tools/store.sh upload-world' > "$store_upload_log" 2>&1 < /dev/null 8>&- 9>&- &""")}
 
 
 class Detach(unittest.TestCase):
@@ -65,7 +66,7 @@ class Detach(unittest.TestCase):
                 with open(path, encoding="utf-8") as handle:
                     for number, line in enumerate(handle, 1):
                         code = line.split("#", 1)[0]
-                        if re.search(r"\b(setsid|nohup)\b", code):
+                        if re.search(r"\b(setsid|nohup)\b", code) and (rel, code.strip()) not in WAITED_ON:
                             found.append("%s:%d" % (rel, number))
         self.assertEqual(found, [], "start a detached job with tools/lib/detach.sh's detach()")
 

@@ -19,8 +19,8 @@ func run() -> void:
 	var first: Array = []
 	var second: Array = []
 	var every: Array = []
-	router.on(Protocol.CHAR_VITALS, func(package: String, payload: Variant) -> void: first.append([package, payload]))
-	router.on_each([Protocol.CHAR_VITALS, Protocol.GROUP_SET], func(package: String, payload: Variant) -> void: second.append([package, payload]))
+	router.on_each([Protocol.CHAR_VITALS, Protocol.EVENT_MOVED], func(package: String, payload: Variant) -> void: first.append([package, payload]))
+	router.on_each([Protocol.CHAR_VITALS, Protocol.EVENT_MOVED, Protocol.GROUP_SET], func(package: String, payload: Variant) -> void: second.append([package, payload]))
 	router.on_every(func(package: String, payload: Variant) -> void: every.append([package, payload]))
 
 	link.feed([[Protocol.CHAR_VITALS, {"hp": 94, "maxhp": 120, "hp-string": "hurt", "ratio": 0.5}]])
@@ -31,11 +31,14 @@ func run() -> void:
 	check(payload["hp-string"] == "hurt" and is_equal_approx(float(payload["ratio"]), 0.5), "words and fractions arrive as sent")
 	check(second[0][1] == payload, "every subscriber is handed the same payload")
 
-	link.feed([Protocol.GROUP_SET + " [{\"id\": 3, \"name\": \"Frodo\"}]", Protocol.CHAR_VITALS])
+	link.feed([Protocol.GROUP_SET + " [{\"id\": 3, \"name\": \"Frodo\"}]", Protocol.EVENT_MOVED])
 	check(first.size() == 2 and first[1][1] == null, "a frame without a payload arrives with none")
 	check(second.size() == 3 and every.size() == 3, "a package nobody but the wide readers read reaches them: %d %d" % [second.size(), every.size()])
 	var members: Array = second[1][1]
 	check(members.size() == 1 and typeof((members[0] as Dictionary)["id"]) == TYPE_FLOAT, "a text frame is parsed as the wire's is: ids are floats")
+
+	link.feed([Protocol.CHAR_VITALS])
+	check(first.size() == 2 and link.decoder.drops.get(ProtocolDecoder.DROP_BAD_SHAPE, 0) == 1, "a package with a shape and no body reaches nobody")
 
 	link.feed([[Protocol.CHAR_VITALS, {"hp": 1}], [Protocol.CHAR_VITALS, {"hp": 2}]])
 	check(first.size() == 4 and int((first[3][1] as Dictionary)["hp"]) == 2, "frames arrive in the order fed")

@@ -117,7 +117,7 @@ func process_frame_work() -> void:
 		return
 	_frames += 1
 	if _frames == MARK_AFTER_FRAMES:
-		_wait.begin(_started_ms, _asked_since, Time.get_ticks_msec(), true, false, false)
+		_wait.begin(_started_ms, _asked_since, Time.get_ticks_msec(), true, false, CompileWait.Proof.STILL)
 		return
 	if _frames < MARK_AFTER_FRAMES or not _wait.through():
 		return

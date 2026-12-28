@@ -9,6 +9,7 @@ from typing import NamedTuple
 
 import landing_kind
 import status_messages
+import status_packages
 import status_store
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -49,6 +50,7 @@ class Unlanded:
         self.graph = board.get("unlanded") or {}
         self.order = {sha: at for at, sha in enumerate(self.graph)}
         self.reached: dict[str, list[str]] = {}
+        self.contents = board.get("contents") or {}
         names = "|".join(re.escape(name) for name in sorted(self.tips, key=len, reverse=True))
         self.named = re.compile(rf"(?<![\w/.-])(?:origin/)?({names})(?![\w/-]|\.\w)") if names else None
         self.paired = re.compile(rf"(?<![\w/.-]){MARK}(?:origin/)?(?P<name>{names}){MARK}\s*(?:@|,|:|\(|\bat\b)?\s*(?:(?:SHA|commit|tip)\b\W*)?{MARK}"
@@ -66,6 +68,9 @@ class Unlanded:
                         pending.append(parent)
             self.reached[sha] = sorted(seen, key=self.order.__getitem__)
         return self.reached[sha]
+
+    def holds(self, tip: str, sha: str) -> bool:
+        return sha in self.commits(tip) or tip in self.contents.get(sha, ())
 
     def commit(self, name: str, sha: str) -> str:
         if name not in self.tips:
@@ -174,6 +179,8 @@ def requests(entries: list[dict], routes: set[str], unlanded: Unlanded, landed) 
         for name, said, condition in handed:
             now, sha = asked.get(name), unlanded.commit(name, said) or said.lower()
             if landed(sha):
+                if now and not (unlanded.commit(name, now["sha"]) and (sha not in unlanded.graph or sha in unlanded.commits(now["sha"]))):
+                    del asked[name]
                 continue
             if now and not now["withdrawn"] and now["sha"] == sha:
                 now["entries"].append(entry)
@@ -213,10 +220,16 @@ def commits_to_check(board: dict) -> list[str]:
 
 
 def running(events: list[dict], now: datetime.datetime) -> dict[str, dict]:
-    last = {event.get("package", ""): event for event in events if event["kind"] == "package"}
+    last: dict[str, dict] = {}
+    landed: dict[str, bool] = {}
+    for event in events:
+        if event["kind"] == "package":
+            name, step = event.get("package", ""), event.get("step", "")
+            last[name] = event
+            landed[name] = step.startswith("LANDED") or (landed.get(name, False) and not step.startswith("STARTED"))
     horizon = now - datetime.timedelta(hours=PACKAGE_HOURS)
     return {name: event for name, event in last.items()
-            if not event.get("step", "").startswith(ENDED) and status_store.moment(event["at"]) >= horizon}
+            if not landed[name] and not event.get("step", "").startswith(ENDED) and status_store.moment(event["at"]) >= horizon}
 
 
 def owner(board: dict, name: str, history: dict, request: dict | None) -> dict:
@@ -251,20 +264,20 @@ class Packages:
         done = {event.get("package") for event in board["events"] if event["kind"] == "package"
                 and event.get("step", "").startswith("LANDED")} - set(self.active)
         self.done = [self.landing[name] for name in done if name in self.landing]
-        self.known = set(board.get("landed", ()))
+        self.known = {sha for landed in board.get("landed", ()) for sha in unlanded.commits(landed)}
 
     def landed(self, sha: str) -> bool:
-        return sha in self.known or any(sha in self.unlanded.commits(tip) for tip in self.done)
+        return sha in self.known or any(self.unlanded.holds(tip, sha) for tip in self.done)
 
     def of(self, name: str, sha: str, at: str) -> str:
         for package, event in self.active.items():
             tip = self.landing.get(package)
-            if tip and sha in self.unlanded.commits(tip):
+            if tip and self.unlanded.holds(tip, sha):
                 return package
             if tip and not event.get("step", "").startswith(MERGING):
                 continue
             for carrier in (one.removeprefix("origin/") for one in event.get("branches", [])):
-                held = carrier in self.unlanded.tips and sha in self.unlanded.commits(self.unlanded.tips[carrier]["sha"])
+                held = carrier in self.unlanded.tips and self.unlanded.holds(self.unlanded.tips[carrier]["sha"], sha)
                 if at <= self.started[package] and (carrier == name or held):
                     return package or "without a name"
         return ""
@@ -335,6 +348,21 @@ def where(board: dict, found: dict[str, dict], now: datetime.datetime) -> dict:
         if name not in places and (package := packages.of(name, tip["sha"], status_store.stamp(
                 datetime.datetime.fromtimestamp(tip["committed"], datetime.UTC)))):
             places[name] = place(name, "in a package", tip["sha"], package=package)
+    joined = joined_tips(unlanded, places, now)
+    within = status_packages.group([
+        *(status_packages.Carrier("planned", package["package"], tuple(one["sha"] for one in package["rows"])) for package in planned),
+        *(status_packages.Carrier("handed over", name, (one["sha"],)) for name, one in places.items() if one["state"] == "handed over"),
+        *(status_packages.Carrier("assembling", name, (sha,)) for name, sha in joined.items())],
+        unlanded.holds, lambda sha: len(unlanded.commits(sha)))
+    for name in joined.keys() & set(within.values()):
+        places[name] = place(name, "assembling", joined[name])
+    for name, root in within.items():
+        if name in places:
+            places[name]["within"] = root
+    riding = [one for one in places.values() if one.get("within") and one["state"] == "handed over"]
+    members = lambda root: [one for one in riding if one["within"] == root]
+    for package in planned:
+        package["members"] = members(package["package"])
     carriers = [(name, set(unlanded.commits(one["sha"]))) for name, one in places.items()]
     to_read = []
     for name, said in named.items():
@@ -349,12 +377,15 @@ def where(board: dict, found: dict[str, dict], now: datetime.datetime) -> dict:
         condition = (asked.get(name) or {}).get("condition")
         row["marks"] = [f"{words}, read {entry['id']}" for words, entry in
                         (("has a condition", condition), ("later message names it", warned.get(name))) if entry]
-    left, older = [], 0
+    left, older, on_main = [], 0, []
     unpushed = {branch["name"]: branch for branch in board.get("local_branches", []) if branch["name"] not in unlanded.tips}
     for name, tip in {**unlanded.tips, **unpushed}.items():
         if name in places:
             continue
-        if inside := next((carrier for carrier, commits in carriers if tip["sha"] in commits), ""):
+        if packages.landed(tip["sha"]):
+            places[name] = place(name, "on main", tip["sha"])
+            on_main.append(name)
+        elif inside := next((carrier for carrier, commits in carriers if tip["sha"] in commits), ""):
             places[name] = place(name, "inside", tip["sha"], inside=inside)
         elif (now.timestamp() - tip["committed"]) / 3600 <= RECENT_HOURS:
             places[name] = place(name, "not handed over", tip["sha"], committed=tip["committed"], ended=ended_request(asked.get(name)),
@@ -362,9 +393,45 @@ def where(board: dict, found: dict[str, dict], now: datetime.datetime) -> dict:
             left.append(places[name])
         else:
             older += 1
-    return {"places": places, "plan": planned, "named": to_read, "older": older,
-            "handed over": [one for one in places.values() if one["state"] == "handed over"],
+    leading = [one for one in places.values() if one["state"] in ("handed over", "assembling") and not one.get("within")]
+    for one in leading:
+        one["members"] = members(one["branch"])
+    return {"places": places, "plan": planned, "named": to_read, "older": older, "on main": on_main,
+            "landing now": landing_now(board["events"], packages.active, places),
+            "handed over": [one for one in leading if one["state"] == "handed over"],
+            "assembling": [one for one in leading if one["state"] == "assembling"],
             "not handed over": sorted(left, key=lambda one: -one["committed"])}
+
+
+def joined_tips(unlanded: Unlanded, places: dict[str, dict], now: datetime.datetime) -> dict[str, str]:
+    return {name: tip["sha"] for name, tip in unlanded.tips.items() if name not in places and status_packages.joining(name)
+            and (now.timestamp() - tip["committed"]) / 3600 <= RECENT_HOURS}
+
+
+def landing_now(events: list[dict], active: dict[str, dict], places: dict[str, dict]) -> list[dict]:
+    found = []
+    for name, last in sorted(active.items()):
+        steps = [event for event in events if event["kind"] == "package" and event.get("package", "") == name]
+        start = max((at for at, event in enumerate(steps) if event.get("step", "").startswith("STARTED")), default=0)
+        merged = [branch.removeprefix("origin/") for branch in last.get("branches", [])]
+        riding = [one["branch"] for one in places.values() if name and name in (one.get("package"), one.get("running"))
+                  and (one["state"] == "in a package" or one.get("running") == name)]
+        found.append({"package": name or "without a name", "step": last.get("step", ""), "at": steps[start]["at"],
+                      "bake": any("--bake" in event.get("step", "") for event in steps[start:]),
+                      "branches": list(dict.fromkeys([*merged, *riding]))})
+    return found
+
+
+def commits_to_compare(board: dict, places: dict, now: datetime.datetime) -> tuple[list[str], list[str]]:
+    """The commits that wait or are planned, and those that could carry them: these, joining branches and the packages' own tips."""
+    unlanded = Unlanded(board)
+    waiting = [one["sha"] for one in places["places"].values() if one["state"] in ("handed over", "planned", "in a package")]
+    waiting += [one["sha"] for package in places["plan"] for one in package["rows"]]
+    joined = [tip["sha"] for name, tip in unlanded.tips.items() if status_packages.joining(name)
+              and (now.timestamp() - tip["committed"]) / 3600 <= RECENT_HOURS]
+    landing = Packages(board, unlanded, now)
+    own = [landing.landing[name] for name in landing.active if name in landing.landing]
+    return list(dict.fromkeys(waiting)), list(dict.fromkeys([*waiting, *joined, *landing.done, *own]))
 
 
 def moved(one: dict) -> str:

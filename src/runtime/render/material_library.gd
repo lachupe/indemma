@@ -133,6 +133,14 @@ static func standard(albedo: Color, roughness: float = 1.0, flags: int = 0, meta
 	keep(made)
 	return made
 
+static func _texture_key(texture: Texture2D) -> String:
+	if texture == null:
+		return "-"
+	if texture.resource_path.is_empty():
+		return str(texture.get_instance_id())
+	return texture.resource_path
+
+
 static func bush_cutout(source: StandardMaterial3D, atlas: Texture2D) -> StandardMaterial3D:
 	assert(Threads.main(), "MaterialLibrary is main-thread only")
 	var bush := source.duplicate() as StandardMaterial3D
@@ -147,13 +155,6 @@ static func vertex_coloured(source: StandardMaterial3D, roughness: float) -> Sta
 	made.vertex_color_use_as_albedo = true
 	made.roughness = roughness
 	return made
-
-static func _texture_key(texture: Texture2D) -> String:
-	if texture == null:
-		return "-"
-	if texture.resource_path.is_empty():
-		return str(texture.get_instance_id())
-	return texture.resource_path
 
 static func textured(name: String, albedo: Texture2D, normal: Texture2D = null) -> StandardMaterial3D:
 	assert(Threads.main(), "MaterialLibrary is main-thread only")

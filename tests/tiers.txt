@@ -890,6 +890,7 @@ compressed_file_smoke fast
 map_info_glyphs_smoke fast
 fill_facts_wait_smoke fast
 built_floor_smoke fast
+house_approaches_smoke fast
 dry_bridge_floor_smoke fast
 figure_states_smoke fast
 drag_release_smoke fast
@@ -963,3 +964,5 @@ wood_crowns_smoke fast
 https_dialer_smoke fast
 built_room_readers_smoke fast
 wall_piece_rock_smoke fast
+comms_look_smoke fast
+comms_pin_smoke fast

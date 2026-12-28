@@ -118,6 +118,10 @@ void lay(int slot, float share, float hidden, float fade, vec2 p, vec2 shift, ve
 	if (share <= 0.0 || hidden >= 1.0) {
 		return;
 	}
+	float over = settle(share, ground.height, ground.level);
+	if (over == 0.0) {
+		return;
+	}
 	vec4 tile = slot_tile[slot];
 	vec4 more = slot_more[slot];
 	vec4 base = slot_base[slot];
@@ -137,17 +141,12 @@ void lay(int slot, float share, float hidden, float fade, vec2 p, vec2 shift, ve
 	vec3 colour = (base.rgb * (1.0 - lean.b) + tint.rgb * look.rgb * LOOK_SPAN) * stain.rgb * 2.0;
 	float moss = stain.a * (1.0 - smoothstep(0.28, 0.58, look.a)) * 0.42;
 	colour = mix(colour, colour * vec3(0.76, 0.88, 0.68), moss);
-	float over = settle(share, ground.height, ground.level);
 	ground.colour = mix(ground.colour, colour, over);
 	ground.slope = mix(ground.slope, (lean.rg - 0.5) * SLOPE_SPAN * tint.a, over);
 	ground.height = mix(ground.height, look.a, over);
 	ground.level = mix(ground.level, base.a, over);
 	ground.rocky = mix(ground.rocky, more.y, over);
 	ground.wetting = mix(ground.wetting, slot_wet[slot], over);
-}
-
-float side_of(vec4 v, int side) {
-	return side == 0 ? v.x : side == 1 ? v.y : side == 2 ? v.z : v.w;
 }
 
 vec2 street_line(float along, float extent) {
@@ -160,7 +159,7 @@ vec2 street_line(float along, float extent) {
 }
 
 float kerb_foot(int side, float along, vec2 extent) {
-	float foot = side_of(wall_feet, side);
+	float foot = wall_feet[side];
 	if (foot <= 0.0 || street_widths.y <= 0.0 || side % 2 != int(street_widths.w)) {
 		return foot;
 	}
@@ -172,7 +171,7 @@ float kerb_foot(int side, float along, vec2 extent) {
 	vec2 bent = street_line(along, upright ? extent.y : extent.x);
 	float shifted = edge * bent.y + (side < 2 ? -bent.x : bent.x);
 	float base = street_widths.y * 0.5;
-	if (side_of(kept_sides, side) > 0.5) {
+	if (kept_sides[side] > 0.5) {
 		float ordinary = (upright ? extent.x : extent.y) - 1.79;
 		shifted = max(shifted, ordinary);
 		base = max(base, ordinary);
@@ -192,8 +191,8 @@ vec3 trodden(vec2 real, vec4 feet) {
 	float apron = 0.0;
 	for (int side = 0; side < 4; side++) {
 		vec4 runs = wall_runs[side];
-		float depth = side_of(depths, side);
-		float width = side_of(entry_half_widths, side);
+		float depth = depths[side];
+		float width = entry_half_widths[side];
 		bool stands = runs.y > runs.x;
 		if (depth > 8.5 || !(stands || width > 0.0)) {
 			continue;
@@ -207,7 +206,7 @@ vec3 trodden(vec2 real, vec4 feet) {
 			apron = max(apron, beside * (1.0 - smoothstep(0.0, 1.0, (depth - kerb + fine * 1.6) / apron_reach)));
 		}
 		if (width != 0.0) {
-			float across = abs(along - side_of(entry_centres, side));
+			float across = abs(along - entry_centres[side]);
 			foot *= smoothstep(abs(width) - 0.2, abs(width) + 0.5, across + drift * 0.8);
 			if (width > 0.0) {
 				float inside = (side % 2 == 0 ? extent.y : extent.x) - abs(along);
@@ -241,8 +240,8 @@ vec3 street_soil(vec2 real, vec2 p) {
 	float wobble = cover_noise_at(p * 0.39);
 	float verge = across - 0.5 * width * bent.y - opening * 3.0 + (wobble - 0.5) * 0.6;
 	int side = east_west ? (from_street < 0.0 ? 1 : 3) : (from_street < 0.0 ? 0 : 2);
-	float gap = max(side_of(entry_half_widths, side), 0.85 * (1.0 - side_of(wall_grime_sides, side)));
-	float access = gap > 0.0 ? smoothstep(gap, gap + 0.85, abs(line.x - side_of(entry_centres, side))) : 1.0;
+	float gap = max(entry_half_widths[side], 0.85 * (1.0 - wall_grime_sides[side]));
+	float access = gap > 0.0 ? smoothstep(gap, gap + 0.85, abs(line.x - entry_centres[side])) : 1.0;
 	float margin = smoothstep(-0.15, 0.25, verge) * (1.0 - opening) * access * smoothstep(0.0, 0.8, extent.y - abs(line.y));
 	float growth = smoothstep(0.55, 2.8, verge) * smoothstep(0.27, 0.8, wobble);
 	return mix(vec3(1.0), mix(vec3(0.68, 0.56, 0.42), vec3(0.48, 0.58, 0.34), growth), margin);
@@ -298,7 +297,7 @@ void fragment() {
 	vec4 shares = vec4(1.0, where.r, main_road, partner);
 	vec4 hidden = vec4(max(grown, where.r), grown, partner, 0.0);
 	for (int slot = 0; slot < 4; slot++) {
-		lay(slot, side_of(shares, slot), side_of(hidden, slot), wear, p, shift, dx, dy, ground);
+		lay(slot, shares[slot], hidden[slot], wear, p, shift, dx, dy, ground);
 	}
 	vec3 albedo = ground.colour;
 	vec2 slope = ground.slope;
@@ -363,7 +362,10 @@ void fragment() {
 	}
 	float puddle = 0.0;
 	float lying = 0.0;
-	float standing = rut * smoothstep(0.3, 0.8, wet) * smoothstep(0.45, 0.7, cover_noise_at(p * 0.4 + 40.0));
+	float standing = rut * smoothstep(0.3, 0.8, wet);
+	if (standing > 0.0) {
+		standing *= smoothstep(0.45, 0.7, cover_noise_at(p * 0.4 + 40.0));
+	}
 #ifdef FLOOR_GRAIN
 	vec2 grain_slope = vec2(0.0);
 	if (ground_fine && floor_grain_on) {

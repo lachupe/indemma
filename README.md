@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/brand/indemma-emblem.png" alt="Indemma in Tengwar" width="160"></p>
+
 # Indemma
 
 Indemma is a 3D client for [MUME](https://mume.org/), a text-based multiplayer game set in Middle-earth.
