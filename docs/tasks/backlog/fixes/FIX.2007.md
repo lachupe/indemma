@@ -12,23 +12,16 @@ verification: {}
 # FIX.2007 — face_rows_smoke red on main: the prepared faces of room 15333 differ from the faces worked out live
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: the faces prepared for room 15333 are the faces worked out when the room is built, on all four sides.
+Evidence: "a prepared face is the face worked out as the room is built: 4 differ" on main, still so on 2026-12-27 21:44 after the second bake.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- face_rows_smoke is green; the cause of the difference is named with file and line, and no other room is exempted.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+face_rows_smoke
 
 ## Decisions and evidence
 

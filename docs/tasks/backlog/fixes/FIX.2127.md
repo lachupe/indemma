@@ -12,23 +12,16 @@ verification: {}
 # FIX.2127 — door_leaf_kits_smoke does not know a kit that hangs its base's leaf (tall_board_opening)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: door_leaf_kits_smoke knows a kit that hangs the leaf of the kit it is made from, or the kit tall_board_opening gets the leaf it lacks; whichever the data shows to be the fault.
+Evidence: "tall_board_opening has a leaf of its own, installed, or hangs the stone slab" fails on main 2026-12-27 23:45 (storage/rented/results/main-1227-234558-3965315 on arch); green on 2026-12-27 19:31.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- door_leaf_kits_smoke is green, and still fails for a kit that really has no leaf.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+door_leaf_kits_smoke
 
 ## Decisions and evidence
 
