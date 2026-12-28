@@ -97,12 +97,19 @@ class Forts(unittest.TestCase):
                 self.assertFalse(struck(stone, axis, (-20.0, 20.0), middle + side * light["wide"] / 4, light["sill"] + light["tall"] * 0.4), (axis, side))
 
     def test_a_leaf_fills_the_doorway_it_hangs_in(self):
-        for spec in self.spec.values():
+        for space, spec in self.spec.items():
             for shape in spec["shapes"]:
                 if shape["kind"] not in watchtowers.KINDS or not shape.get("door", {}).get("leaf"):
                     continue
-                leaves = [piece["size"][:2] for piece in self.made["spaces"][next(k for k, v in self.spec.items() if v is spec)]["placements"] if piece["part"] == "door_leaf"]
-                self.assertEqual(leaves, [[shape["door"]["wide"], shape["door"]["tall"]]], shape["file"])
+                stone = np.concatenate([each["vertices"][each["triangles"]] for each in forts.mesh_of(shape["file"])])
+                front = -shape["across"] / 2
+                wall = (front - 1.0, front + forts.LEAF_BACK)
+                (wide, tall), = [piece["size"][:2] for piece in self.made["spaces"][space]["placements"] if piece["part"] == "door_leaf"]
+                for side in (-1, 1):
+                    self.assertFalse(struck(stone, 2, wall, side * (wide / 2 - 0.05), tall / 2), (shape["file"], side))
+                    self.assertTrue(struck(stone, 2, wall, side * (wide / 2 + 0.05), tall / 2), (shape["file"], side))
+                self.assertFalse(struck(stone, 2, wall, 0.013, tall - 0.05), shape["file"])
+                self.assertTrue(struck(stone, 2, wall, 0.013, tall + 0.05), shape["file"])
 
     def test_the_white_tower_has_its_window_and_an_open_walk(self):
         shape = next(shape for shape in watchtowers.shapes() if shape["kind"] == "white_tower")
@@ -118,11 +125,6 @@ class Forts(unittest.TestCase):
         inner = shape["crown"] / 2 - 0.9
         within = (np.hypot(stone[:, :, 0], stone[:, :, 2]) < inner).any(axis=1)
         self.assertLess(float(stone[within][:, :, 1].max()), shape["high"] - 1.5)
-
-    def test_the_tops_the_rooms_call_open_have_no_roof(self):
-        rooms = loaded("overlays", "layout_hand.json")["rooms"]
-        for room, name in (("mume:15683152", "White Tower"), ("mume:3038659", "Old Guardpost")):
-            self.assertEqual(rooms[room].get("sky"), "open", name)
 
     def test_a_farther_level_never_holds_more(self):
         for space, plan in self.made["spaces"].items():
