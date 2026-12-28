@@ -1419,6 +1419,30 @@ class Rules(unittest.TestCase):
         pieces = formations.plan_room(StoreyField(place([fallen]), 0), fallen)
         self.assertLessEqual({p["kind"] for p in pieces}, {"rubble", "stalagmite_broken", "stones"})
 
+    def test_named_stalactites_hang_in_every_natural_rock(self):
+        kinds = {k.name: k for k in formations.KINDS}
+        names = R.growth_of_text("Large stalactites hang over a single stalagmite.")
+        for shape in ({"rock": "basalt"}, {"wear": "water-worn"}):
+            for seed in range(12):
+                with self.subTest(shape=shape, seed=seed):
+                    named, bare = room(seed, 10, 10, named_growth=names, **shape), room(seed, 10, 10, **shape)
+                    self.assertIn(named.form, formations.NAMED_ONLY)
+                    f = StoreyField(place([named]), 0)
+                    pieces = formations.plan_room(f, named)
+                    self.assertGreaterEqual(len(pieces), 3)
+                    self.assertEqual({p["kind"].split("_")[0] for p in pieces}, {"stalactite"})
+                    cx, cy = named.centre
+                    for one in pieces:
+                        x, y = np.array([cx + one["x"]]), np.array([cy - one["z"]])
+                        tip = one["y"] - kinds[one["kind"]].size * one["scale"]
+                        if np.hypot(one["x"], one["z"]) < STAND:
+                            self.assertGreaterEqual(tip, formations.HEAD - 0.2)
+                        self.assertGreater(-float(f(x, y)[0]), 0.0)
+                    self.assertEqual(formations.plan_room(StoreyField(place([bare]), 0), bare), [])
+        dug = room(1, 10, 10, named_growth=names, rock="basalt", owner="rough")
+        self.assertEqual(dug.form, "columnar")
+        self.assertEqual(formations.plan_room(StoreyField(place([dug]), 0), dug), [])
+
     def test_formations_leave_the_walked_part_free_and_end_above_a_head(self):
         p = place([room(1, 10, 10)])
         f = StoreyField(p, 0)
