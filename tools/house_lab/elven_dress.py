@@ -169,10 +169,12 @@ class Dress:
         long, high, deep = self.said["sizes"]["crest"]
         for side in (side for side in B.SIDES if side in self.plain.run):
             reach = self.plain.end(side)
-            count = max(1, round(reach / long))
+            # The crest models take at most 3.4 m, including the overlap at each joint.
+            overlap = 0.05
+            count = max(1, round(reach / long), math.ceil(reach / (3.4 - overlap)))
             step = reach / count
             for i in range(count):
-                size = (step + 0.05, high, deep)
+                size = (step + overlap, high, deep)
                 self.put(f"ridge/{side}-{i}", self.choice("crest"), side, 0.0, self.height(0.0) + high / 2 - 0.11, (i + 0.5) * step, size, (size[0], 0.45, 0.16), (0.0, -0.2, 0.0), 90.0)
 
     def finial(self, side: str) -> None:
@@ -302,8 +304,8 @@ def seen(size: tuple[float, float, float], at: tuple[float, float, float] = (0.0
 def rows_of(cover: B.Cover, profile: B.Profile, look: dict, inner: set[tuple[str, str]] = frozenset(), wearer: Wearer = Wearer()) -> list[dict]:
     if "dress" not in look:
         return B.rows_of(cover, profile, look, inner)
-    dress = look["dress"]
-    look = {**look, **{key: dress[key] for key in ("root", "stop") if key in dress}}
+    dress = {**look.get("dress_fit", {}), **look["dress"]}
+    look = {**look, "dress": dress, **{key: dress[key] for key in ("root", "stop") if key in dress}}
     deep = round(profile.eave + look["root"] - LIP, B.ROUND)
     sizes = {**look["sizes"], "eave_run": [*look["sizes"]["eave_run"][:2], deep], "eave_corner": [deep, look["sizes"]["eave_corner"][1], deep]}
     own = {**coloured(look, wearer.name), "sizes": sizes}
