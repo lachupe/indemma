@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The size sdraw group foresees equals the size the new layout draws"}
+topic_plan: "self"
+fast_check: "room_moves_smoke"
+deep_check: "quick gate landing"
 ---
 
 # FIX.2133 — sdraw group says a nested miniature's footprint does not hold it when it does (tools/edit/ops_groups.gd)
