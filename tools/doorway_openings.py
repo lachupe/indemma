@@ -256,6 +256,64 @@ def leaf_outline(tris):
             "shape": leaf_form(runs, ys, lo[1], hi[1], width)}
 
 
+def surround(tris):
+    ids = np.unique(np.round(tris.reshape(-1, 3), 4), axis=0, return_inverse=True)[1].reshape(-1, 3)
+    parent = list(range(int(ids.max()) + 1))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for a, b, c in ids.tolist():
+        parent[find(a)] = find(b)
+        parent[find(b)] = find(c)
+    part = np.array([find(a) for a in ids[:, 0].tolist()])
+    lo, hi = tris.reshape(-1, 3).min(0), tris.reshape(-1, 3).max(0)
+    xs = np.linspace(lo[0] + 0.25 * (hi - lo)[0], hi[0] - 0.25 * (hi - lo)[0], 9)
+    ys = np.linspace(lo[1] + 0.1 * (hi - lo)[1], lo[1] + 0.7 * (hi - lo)[1], 9)
+    out = np.zeros(len(tris), bool)
+    for one in np.unique(part):
+        mine = part == one
+        own = tris[mine].reshape(-1, 3)
+        if mine.all() or ((own.max(0) - own.min(0)) < 0.95 * (hi - lo)).any():
+            continue
+        if covered(tris[mine], xs, ys).mean() < 0.5 < covered(tris[~mine], xs, ys).mean():
+            out |= mine
+    return out
+
+
+def unframed(path):
+    doc, accessor, local = reader(path)
+    nodes = [n for n in doc["nodes"] if "mesh" in n]
+    if len(nodes) != 1 or len(doc["meshes"][nodes[0]["mesh"]]["primitives"]) != 1:
+        return None
+    [prim] = doc["meshes"][nodes[0]["mesh"]]["primitives"]
+    world = local(nodes[0])
+    points = accessor(prim["attributes"]["POSITION"], 3).astype(float)
+    points = (np.c_[points, np.ones(len(points))] @ world.T)[:, :3]
+    faces = accessor(prim["indices"], 1).ravel().reshape(-1, 3).astype(int)
+    drop = surround(points[faces])
+    if not drop.any():
+        return None
+    normals = accessor(prim["attributes"]["NORMAL"], 3).astype(float) @ np.linalg.inv(world[:3, :3])
+    normals /= np.linalg.norm(normals, axis=1)[:, None]
+    uv = accessor(prim["attributes"]["TEXCOORD_0"], 2).astype(float)
+    used, faces = np.unique(faces[~drop], return_inverse=True)
+
+    def rounded(values, places):
+        return [round(float(v), places) for v in values.ravel()]
+
+    return {"points": rounded(points[used], 4), "normals": rounded(normals[used], 3), "uv": rounded(uv[used], 5),
+            "faces": [int(v) for v in faces.ravel()]}
+
+
+def skins(root=HERE):
+    made = {name: unframed(os.path.join(root, "assets", name + ".glb")) for name in leaves(root) if name not in LEAF_NODES}
+    return {name: record for name, record in made.items() if record}
+
+
 def leaf(path, only=""):
     return leaf_outline(triangles(path, only))
 
@@ -306,6 +364,8 @@ def main(argv=None):
     made = table()
     forms = leaves()
     trodden = floors()
+    bare = skins()
+    skin_path = os.path.join(HERE, SKINS)
     path = os.path.join(HERE, OUT)
     doc = {"by": "tools/doorway_openings.py: measured on each doorway piece's model and each leaf model (FIX.922)", "openings": made,
            "leaves": forms, "floors": trodden}
@@ -319,9 +379,19 @@ def main(argv=None):
                 if kept.get(k) != got.get(k):
                     wrong.append(k)
                     print("%s %s: table %s, model %s" % (part, k, kept.get(k), got.get(k)))
+        with open(skin_path) as handle:
+            kept = json.load(handle)["models"]
+        for k in sorted(set(kept) | set(bare)):
+            if kept.get(k) != bare.get(k):
+                wrong.append(k)
+                print("leaf %s: its record in %s is not what the mesh gives" % (k, SKINS))
         return 1 if wrong else 0
     with open(path, "w") as handle:
         json.dump(doc, handle, indent=1, sort_keys=True)
+        handle.write("\n")
+    with open(skin_path, "w") as handle:
+        json.dump({"by": "tools/doorway_openings.py: a leaf model without the surround built round it (FIX.2036)", "models": bare}, handle,
+                  separators=(",", ":"), sort_keys=True)
         handle.write("\n")
     for k, v in sorted(made.items()) + sorted(forms.items()) + sorted(trodden.items()):
         print(k, v)

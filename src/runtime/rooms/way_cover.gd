@@ -84,9 +84,9 @@ func _grow_over() -> void:
 	var key: String = _icon.model_path.trim_prefix("res://assets/").get_basename()
 	var record: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(SKINS)), "models"), key)
 	if not record.is_empty():
-		_icon.add_skin(_skin_mesh(record), _icon.model_seat * Transform3D(Basis(Vector3.UP, PI)), "Cover")
+		_icon.add_skin(skin_mesh(record), _icon.model_seat * Transform3D(Basis(Vector3.UP, PI)), "Cover")
 
-static func _skin_mesh(record: Dictionary) -> ArrayMesh:
+static func skin_mesh(record: Dictionary) -> ArrayMesh:
 	var points: Array = TypedRead.arr(record, "points")
 	var normals: Array = TypedRead.arr(record, "normals")
 	var uv: Array = TypedRead.arr(record, "uv")

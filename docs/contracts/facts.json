@@ -20733,6 +20733,25 @@
    "drawn_check": "tests/way_stands_smoke.gd (a made-up map: whether the house stands and its opening is covered, before and after the way is found)",
    "ticket": "FIX.2036",
    "state": "settled"
+  },
+  {
+   "id": "way.leaf_surround",
+   "sees": "a door leaf seated in a building's own doorway is drawn without the surround its model has round the boards",
+   "stage": "assets",
+   "owner": "tools/doorway_openings.py:surround",
+   "record": "data/leaf_skins.json",
+   "readers": [
+    "src/runtime/rooms/way_seat.gd:unframed"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_leaf_skins.py",
+    "tests/model_seat_smoke.gd"
+   ],
+   "drawn_check": "tests/model_seat_smoke.gd (the hung leaf has the triangles of its record)",
+   "ticket": "FIX.2036",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

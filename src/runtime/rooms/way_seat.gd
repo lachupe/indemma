@@ -6,6 +6,8 @@ const LINE: String = "line"
 const FRONT: String = "front"
 const SEATED: String = "seated"
 const MODELS: StringName = &"way_models"
+const UNFRAMED: String = "unframed"
+const LEAF_SKINS: String = "res://data/leaf_skins.json"
 const LEAF_OF: Dictionary = {
 	DoorwayOpenings.ARCH: "wallkits/mannish/door-leaf",
 	DoorwayOpenings.SQUARE: "props/meshy-openings/Door_Leaf_Planks",
@@ -74,11 +76,23 @@ static func seated(row: Dictionary, f: String, width: float, height: float, shap
 	window.merge({"width": width, "height": height, "depth": WayObject.LEAF_DEPTH}, true)
 	var leaf: Dictionary = local["leaf"]
 	var per_face := TypedRead.dict(leaf, "per_face")
-	per_face[f] = {"kind": "kit", "model": leaf_model(row, f, shape), "size": [width, height]}
+	var model := leaf_model(row, f, shape).duplicate()
+	model[UNFRAMED] = true
+	per_face[f] = {"kind": "kit", "model": model, "size": [width, height]}
 	leaf["per_face"] = per_face
 	local["frame"] = {"kind": "none"}
 	face[SEATED] = true
 	return local
+
+static func unframed(file: String, whole: Mesh) -> Mesh:
+	var record := TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(LEAF_SKINS)), "models"),
+			file.trim_prefix("res://assets/").get_basename())
+	if record.is_empty():
+		return whole
+	return WayObject.cut_of(whole, "unframed", func() -> Mesh:
+		var made := WayCover.skin_mesh(record)
+		made.surface_set_material(0, whole.surface_get_material(0))
+		return made)
 
 static func sill_point(icon: PortalIcon, opening: Dictionary) -> Vector3:
 	var foot: float = icon.model_seat.affine_inverse().origin.y
