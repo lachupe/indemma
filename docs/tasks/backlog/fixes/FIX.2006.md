@@ -10,11 +10,12 @@ verification: {"scenario": "before and after pictures of the named rooms"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2006-trunk-gap-1228"
 worktree: "mume3d-bf-1770"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/2006-trunk-gap-1228", "started": "2026-12-28T11:00:31Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "9a80aea49379", "verdict": "hold", "check": ["foliage_clear_rules_smoke"], "remaining": "dead trees count as leaves and keep the wide cone; no count over the map", "source": "storage/topics/bugfixing-1224b/review-independent-113.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2006 — A tree trunk shows a gap from afar at Lhun Street (104477)
@@ -57,3 +58,16 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 28 Dec, sheets judged by the bug fixing session (2006-sheet.png, 2006-sheet-wooded.png, fix/2006-trunk-gap-1228 @ 9a80aea493): accepted. In the ticket's view the trunk stands whole with its shadow. Cause: the leaves' see-through cone (radius 6) cut the trunk too; wood now takes the props' cone (1.6). Side effect: near the figure a trunk stays standing where its crown is cut away (17328 from above); the figure stays in sight. Next: merge main, review, batch 1228h.
+
+## Independent review 2026-12-28 · 9a80aea49379 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 9a80aea49379
+- verdict: hold
+- check: foliage_clear_rules_smoke
+- remaining: dead trees count as leaves and keep the wide cone; no count over the map
+- source: storage/topics/bugfixing-1224b/review-independent-113.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
