@@ -199,9 +199,9 @@ class Carried(unittest.TestCase):
         out = {"room": "118836", "dir": "east"}
         self.assertTrue(faces.has_own_door("k", "119163", "space:the-guardroom-by-the-covered-bridge", out))
         self.assertFalse(faces.has_own_door("k", "1", "space:broken-hilltop", out), "a kit house with no leaf")
-        planned = {"room": "1151", "dir": "east"}
-        self.assertTrue(faces.has_own_door("1151:east|1152:west", "1152", "space:house-1152", planned))
-        self.assertFalse(faces.has_own_door("k", "1152", "space:house-1152", out), "the plan hangs one way's leaf, not this one's")
+        planned, hut = {"room": "101788", "dir": "south"}, "space:a-farmer-s-hut"
+        self.assertTrue(faces.has_own_door("101788:south|101801:north", "101801", hut, planned))
+        self.assertFalse(faces.has_own_door("k", "101801", hut, planned), "the plan hangs one way's leaf, not this one's")
 
     def test_the_square_candidate_is_the_row_only_where_the_shell_takes_the_edge(self):
         arch, square = {"width": 2.7, "height": 3.4, "shape": "arch", "depth": 0.6}, {"width": 1.9, "height": 3.4, "shape": "square", "depth": 0.6}
