@@ -190,3 +190,7 @@ The user: 'Leave that ticket to house kit session on codex. Rivendell is its wor
 ## Note 2026-12-28
 
 User asked for explanation of outer face above fountain. Illustrated courtyard view 05-courtyard from wood-preview, explained private interior exit versus unsupported door from below. No new layout choice made yet.
+
+## Note 2026-12-28
+
+User decision, 2026-12-28: “Legendhome doors should be visible only on the side where they have the exit. This door is in the cleric guild. It should not be visible from the outside. The same applies to all legendhome doors.” Apply globally by room-facing exit, keep both directions of travel.
