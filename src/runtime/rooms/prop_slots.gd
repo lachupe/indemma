@@ -888,6 +888,15 @@ class FloatingGrid:
 			body_id = int(body["id"])
 			level = float(body["level"]) - placed.origin.y
 
+	func wet_at(point: Vector3) -> bool:
+		if world != null:
+			var at: Vector3 = placed * point
+			return not is_nan(world.water_over(at.x, at.z))
+		if lands != null:
+			var across: Vector3 = placed.basis * point
+			return lands.wet_at(frame, origin + Vector2(across.x, -across.z) / Grid.SIZE, body_id)
+		return PropLand.on_water(room, catalogue, {"position": point})
+
 static func floating_slot(grid: FloatingGrid, sides: Array[Dictionary], spec: Dictionary, taken: Array[Vector3],
 		rng: RandomNumberGenerator, toward: String, pinned: Array) -> Dictionary:
 	if not pinned.is_empty():
@@ -940,8 +949,7 @@ static func float_on_water(grid: FloatingGrid, spec: Dictionary, candidate: Dict
 		for circle: Vector3 in circles:
 			for rim: Vector2 in FLOAT_RIM:
 				var point := Vector3(circle.x + rim.x * circle.z, 0.0, circle.y + rim.y * circle.z)
-				var across := grid.placed.basis * point
-				if not grid.lands.wet_at(grid.frame, grid.origin + Vector2(across.x, -across.z) / Grid.SIZE, grid.body_id):
+				if not grid.wet_at(point):
 					return {}
 	else:
 		level = painted_water_level(grid.room, grid.catalogue, spec, candidate)
