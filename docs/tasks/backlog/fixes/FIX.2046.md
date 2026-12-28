@@ -10,12 +10,12 @@ verification: {"scenario": "the acceptance lines hold in pictures of the named r
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "d67747a9cbe6 2026-12-28"
 landed_work: "d67747a9cbe6"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "50ced57ad742", "verdict": "land", "check": ["rules_hash_smoke"], "remaining": "bake; pictures 13343, 109137, 112322; whether the found result changes (then RULES_VERSION up)", "source": "storage/topics/bugfixing-1224b/review-independent-83.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "d67747a9cbe6 2026-12-28"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "6bd69ee95379", "verdict": "land", "check": ["fall_rule_smoke"], "remaining": "a lit picture of 109137; a run that shows find_enclosed's result unchanged over the map", "source": "storage/topics/bugfixing-1224b/review-independent-102.md", "landed": "d67747a9cbe6 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 stage: "live"
-stage_note: "Missing to close: the rest of the work: bake; pictures 13343, 109137, 112322; whether the found result changes (then RULES_VERSION up); a review of what landed (1 commit(s) with changes after the judged 50ced57ad742) \u00b7 planned: scenario \u00b7 the acceptance lines hold in pictures of the named rooms"
+stage_note: "Missing to close: the rest of the work: a lit picture of 109137; a run that shows find_enclosed's result unchanged over the map \u00b7 planned: scenario \u00b7 the acceptance lines hold in pictures of the named rooms"
 ---
 
 # FIX.2046 — House of Mirdain 13343: from inside the floor and the ceiling of the room are black
@@ -89,3 +89,15 @@ Decided within ADR 0492 (Bugfixing, 27 Dec): 70 death traps, 43 falls today. Fal
 ## Decisions and evidence
 
 - 2026-12-28, pictures of main 6bd69ee953 (baked), looked at by the Bugfixing main session: holds at 13343 (floor and ceiling drawn) and 112322; 109137 is too dark to judge at hour 13 from the eyes view (storage/rented/results/probe-look-nb4-1228-1228-075758-3343818/pics/2046_*.png).
+
+## Independent review 2026-12-28 · 6bd69ee95379 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 6bd69ee95379
+- verdict: land
+- check: fall_rule_smoke
+- remaining: a lit picture of 109137; a run that shows find_enclosed's result unchanged over the map
+- source: storage/topics/bugfixing-1224b/review-independent-102.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
