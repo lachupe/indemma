@@ -230,8 +230,14 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 			else:
 				build_plain_roof(covered, present, eaves, anchor, ridge_x, look)
 			add_domes(covered, anchor, look)
+	darken_secret_front(covered, catalogue)
 	refresh_extent()
 	draft = null
+
+func darken_secret_front(covered: Array[Vector3i], catalogue: MapCatalogue) -> void:
+	var front: Array = BuildingIndex.front_of(roof_facts, covered)
+	if not front.is_empty():
+		SecretDark.hang(self, catalogue, str(front[2]), Grid.SIDES[(TypedRead.int_val(front[1]) + 2) % 4])
 
 func lid_kit() -> String:
 	if covering == "elven":

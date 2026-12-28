@@ -19,6 +19,7 @@ const PLOT_FOLDER: String = "res://data/house_kit/plots/"
 const SHELL_FOLDER: String = "res://data/house_kit/shells/"
 const DOOR_SIDE_META: StringName = &"house_kit_door_side"
 const DOOR_FOOT_META: StringName = &"house_kit_door_foot"
+const NO_LAMP_META: StringName = &"house_kit_no_lamp"
 const PLAN_FOOT_META: StringName = &"house_kit_plan_foot"
 const TURF_SHADER: Shader = preload("res://src/runtime/houses/shaders/house_turf.gdshader")
 const TURF_FALLBACK: Color = Color("6f8a4a")
@@ -808,7 +809,8 @@ class Panes:
 
 	func add(pose: Transform3D, row: Dictionary) -> void:
 		poses.append(pose)
-		data.append(Color(1.0, rng.randf(), 0.0, 0.0) if all_lit else WindowLight.kit_pane(house, use, row))
+		var light: Color = Color(1.0, rng.randf(), 0.0, 0.0) if all_lit else WindowLight.kit_pane(house, use, row)
+		data.append(light)
 
 	func node() -> MultiMeshInstance3D:
 		var batch := MultiMesh.new()
@@ -1608,6 +1610,8 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 	if not panes.poses.is_empty():
 		icon.add_child(panes.node())
 	_place_props(icon, src)
+	if src.get("lamp", true) == false:
+		icon.set_meta(NO_LAMP_META, true)
 	if src.has("door_foot"):
 		icon.set_meta(DOOR_SIDE_META, TypedRead.text(src, "door_side"))
 		icon.set_meta(DOOR_FOOT_META, _as_vec3(src.get("door_foot")))
