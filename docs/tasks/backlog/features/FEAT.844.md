@@ -10,11 +10,12 @@ verification: {"visual": "Hall of Rubies, Felak Mahal and west descent have heig
 topic_plan: "self"
 fast_check: "dwarven_hall_smoke"
 deep_check: "ceilings_smoke, ceiling_halls_smoke and post-bake hall and route views"
-implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276"]
 stage: "handed-over"
 branch: "feat/ered-luin-1228"
 worktree: "mume3d-ered-1228"
 assignment: {"session": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "name": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "machine": "archalpha", "worktree": "mume3d-ered-1228", "branch": "feat/ered-luin-1228", "started": "2026-12-28T01:46:34Z"}
+implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276"]
+review: {"reviewer": "codex-fresh-ered-1228", "model": "Codex high", "day": "2026-12-28", "sha": "bcf6951be7ae", "verdict": "land", "check": ["dwarven_hall_smoke", "town_hillside_smoke", "ceilings_smoke", "ceiling_halls_smoke"], "source": "storage/ered1228/fresh-review.md, cleared for ramp application and verification. Six-room revision preserved the western home door, place_by_hand check clean and test_specs_apply.py passed. Whole-room visual acceptance after bake.", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276"}
 ---
 
 # FEAT.844 — Blue Mountains second pass on dwarven hall supports, cavern height, routes and furnishing
@@ -44,3 +45,14 @@ dwarven_hall_smoke, ceilings_smoke, ceiling_halls_smoke and layout checks. Revie
 ## Handoff / resume
 
 Working on feat/ered-luin-1228 from ed06893ce5 with room and route branches. Arch freeze during nb4-1228.
+
+## Independent review 2026-12-28 · bcf6951be7ae · codex-fresh-ered-1228
+
+- reviewer: codex-fresh-ered-1228
+- model: Codex high
+- day: 2026-12-28
+- sha: bcf6951be7ae
+- verdict: land
+- check: dwarven_hall_smoke, town_hillside_smoke, ceilings_smoke, ceiling_halls_smoke
+- source: storage/ered1228/fresh-review.md, cleared for ramp application and verification. Six-room revision preserved the western home door, place_by_hand check clean and test_specs_apply.py passed. Whole-room visual acceptance after bake.
+- recorded_by: 01a2ba4d-b192-75e2-bff2-b749acf4a276
