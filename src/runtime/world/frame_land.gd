@@ -1101,7 +1101,11 @@ static func doorway_lines(floors: Array, start: Vector2, spacing: float) -> Dict
 	var lines: Dictionary[Vector2i, Array] = {}
 	for record: Dictionary in floors:
 		for door: Dictionary in record.get("doorways", []):
-			var way: Dictionary = door.merged({"behind": true}) if record.has("behind") else door
+			var way: Dictionary = door
+			if record.has("behind"):
+				var rect: Rect2 = record["rect"]
+				var side: int = 1 - int(door["axis"])
+				way = door.merged({"behind": Vector2(rect.position[side], rect.end[side])})
 			var axis: int = way["axis"]
 			var at: float = (float(way["plane"]) - start[axis]) / spacing
 			for line: int in range(ceili(at - 1.001), floori(at + 1.001) + 1):
@@ -1138,7 +1142,8 @@ static func open_face(verts: PackedVector3Array, norms: PackedVector3Array, cols
 		step_face(verts, norms, cols, a, b, hi, left, right, normal, colour)
 		return
 	for way: Dictionary in stood:
-		parts = split_along(parts, [(way["span"] as Vector2).x, (way["span"] as Vector2).y])
+		var room := way["behind"] as Vector2
+		parts = split_along(parts, [room.x, room.y, float(way["from"]), float(way["to"])])
 	var back := -normal * BEHIND_SIDE
 	for part: Rect2 in parts:
 		var from := a.lerp(b, (part.position.x - whole.position.x) / whole.size.x)
@@ -1146,18 +1151,20 @@ static func open_face(verts: PackedVector3Array, norms: PackedVector3Array, cols
 		from.y = part.position.y
 		to.y = part.position.y
 		var behind: bool = stood.any(func(way: Dictionary) -> bool:
-			return part.get_center().x > (way["span"] as Vector2).x and part.get_center().x < (way["span"] as Vector2).y)
+			return part.get_center().x > (way["behind"] as Vector2).x and part.get_center().x < (way["behind"] as Vector2).y) \
+				and not stood.any(func(way: Dictionary) -> bool:
+					return part.get_center().x > float(way["from"]) and part.get_center().x < float(way["to"]))
 		if behind and is_equal_approx(part.position.y, whole.position.y):
 			quad(verts, norms, cols, from, to, to + back, from + back, Vector3.UP, colour)
 		step_face(verts, norms, cols, from + back if behind else from, to + back if behind else to, part.end.y, NAN, NAN, normal, colour)
 	for way: Dictionary in stood:
-		var span: Vector2 = way["span"]
-		for edge: Vector2 in [Vector2(way["from"], way["high"]), Vector2(way["to"], way["high"]), Vector2(span.x, hi), Vector2(span.y, hi)]:
-			if edge.x < whole.position.x - SLIVER or edge.x > whole.end.x + SLIVER:
+		var room := way["behind"] as Vector2
+		for edge: float in [float(way["from"]), float(way["to"]), room.x, room.y]:
+			if edge < whole.position.x - SLIVER or edge > whole.end.x + SLIVER:
 				continue
-			var foot := a.lerp(b, (edge.x - whole.position.x) / whole.size.x)
+			var foot := a.lerp(b, (edge - whole.position.x) / whole.size.x)
 			foot.y = a.y
-			step_face(verts, norms, cols, foot, foot + back, minf(edge.y, hi), NAN, NAN, Vector3(absf(normal.z), 0.0, absf(normal.x)), colour)
+			step_face(verts, norms, cols, foot, foot + back, hi, NAN, NAN, Vector3(absf(normal.z), 0.0, absf(normal.x)), colour)
 
 static func split_along(parts: Array[Rect2], cuts: Array[float]) -> Array[Rect2]:
 	var out: Array[Rect2] = parts
