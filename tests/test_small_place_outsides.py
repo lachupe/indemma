@@ -12,6 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake.room_rules import model_doors
+from bake.room_rules.room_facts import words as room_words
 from bake.room_rules.side_records import house_type, kit_house
 from bake.shared import map_seed, paths
 from tools.house_lab import outer_homes
@@ -25,20 +26,30 @@ def read_json(*parts: str) -> dict:
 DWELLINGS = {"farmhouse", "cottage", "cabin", "hut"}
 
 
+def is_worn(words: list[tuple[str, str]], read: list[str]) -> bool:
+    return bool(set(read) & set(kit_house.kinds()["old_states"])) or any(kit_house.old_named(name) or kit_house.falling_named(name, text) for name, text in words)
+
+
+def hobbit_misfits(words: list[tuple[str, str]], read: list[str], areas: set[str]) -> list[str]:
+    hole = room_words.rx("smial.HOLE_WORDS")
+    found = {"a hobbit house outside the Shire": areas != {"the Shire"}, "a built house where the words say a hole": any(hole.search(part.lower()) for each in words for part in each),
+             "a kept house where the words say it is not": is_worn(words, read)}
+    return [why for why, wrong in found.items() if wrong]
+
+
 def misfits(design: kit_house.Design, keys: list[str], words: list[tuple[str, str]], read: list[str]) -> list[str]:
     said = house_type.type_of(words, keys=keys)
     fitting = DWELLINGS if said.type == "house" else {house_type.kind_of(said)}
     if "ruined" in read:
         fitting = fitting | {"ruin"}
     wrong = [] if design.kind in fitting else [f"a {design.kind} where the words say {said.word}"]
-    worn = set(read) & set(kit_house.kinds()["old_states"]) or any(kit_house.old_named(name) or kit_house.falling_named(name, text) for name, text in words)
-    return [*wrong, "a kept house where the words say it is not"] if worn and design.state == "kept" else wrong
+    return [*wrong, "a kept house where the words say it is not"] if design.state == "kept" and is_worn(words, read) else wrong
 
 
 class CensusKitHouses(unittest.TestCase):
     def setUp(self) -> None:
         self.rooms = read_json("data", "overlays", "house_census.json")["rooms"]
-        self.named = {key: row["house_model"] for key, row in self.rooms.items() if str(row.get("house_model", "")).startswith(kit_house.FOLDER)}
+        self.named = {key: row["house_model"] for key, row in self.rooms.items() if str(row.get("house_model", "")).startswith(model_doors.PLANS)}
         self.assertTrue(self.named)
 
     def test_every_kit_house_the_census_names_is_built_measured_and_declared(self) -> None:
@@ -67,8 +78,8 @@ class CensusKitHouses(unittest.TestCase):
             sizes[(row.get("house_in_place") or {}).get("with", "")] += 1
         for key, model in self.named.items():
             with self.subTest(room=key):
-                design = kit_house.Design.read(os.path.basename(model).removesuffix(".json"))
-                self.assertEqual(len(design.cells), sizes[self.rooms[key]["house_in_place"]["with"]])
+                parts = 1 if model.startswith(model_doors.HOBBIT) else len(kit_house.Design.read(os.path.basename(model).removesuffix(".json")).cells)
+                self.assertEqual(parts, sizes[self.rooms[key]["house_in_place"]["with"]])
 
 
 class KitHousesByTheirWords(unittest.TestCase):
@@ -77,10 +88,12 @@ class KitHousesByTheirWords(unittest.TestCase):
         cls.map = {room.key: room for room in map_seed.read_cached(paths.map_path()).rooms}
         cls.readings = read_json("data", "overlays", "readings_materials.json")["rooms"]
 
-    def misfits(self, design: str, keys: list[str]) -> list[str]:
+    def misfits(self, model: str, keys: list[str]) -> list[str]:
         words = [(self.map[key].first("name", ""), self.map[key].first("description", "")) for key in keys]
         read = [((self.readings.get(key) or {}).get("materials") or {}).get("state", "") for key in keys]
-        return misfits(kit_house.Design.read(design), keys, words, read)
+        if model.startswith(model_doors.HOBBIT):
+            return hobbit_misfits(words, read, {self.map[key].first("area", "") for key in keys})
+        return misfits(kit_house.Design.read(os.path.basename(model).removesuffix(".json")), keys, words, read)
 
     def test_every_kit_house_the_census_names_fits_its_rooms_words(self) -> None:
         buildings = defaultdict(lambda: ([], set()))
@@ -88,11 +101,11 @@ class KitHousesByTheirWords(unittest.TestCase):
             keys, models = buildings[(row.get("house_in_place") or {}).get("with", key)]
             keys.append(key)
             models.add(str(row.get("house_model", "")))
-        named = [(keys, model) for keys, models in buildings.values() for model in models if model.startswith(kit_house.FOLDER)]
+        named = [(keys, model) for keys, models in buildings.values() for model in models if model.startswith(model_doors.PLANS)]
         self.assertTrue(named)
         for keys, model in named:
             with self.subTest(rooms=keys):
-                self.assertEqual(self.misfits(os.path.basename(model).removesuffix(".json"), keys), [])
+                self.assertEqual(self.misfits(model, keys), [])
 
     def test_a_house_of_another_kind_or_a_kept_house_for_a_ruined_word_is_named(self) -> None:
         stables, old_barn, hut, stone_farmhouse = "mume:14232660", "mume:7752983", "mume:10073935", "mume:9587575"
@@ -100,7 +113,13 @@ class KitHousesByTheirWords(unittest.TestCase):
                                    ("barn-plank-kept-0.0.front", old_barn, 1), ("barn-plank-ramshackle-0.0.front", old_barn, 0),
                                    ("barn-plank-old-0.0.front", hut, 1), ("farmhouse-stone-kept-0.0.front", stone_farmhouse, 0)):
             with self.subTest(design=design, room=key):
-                self.assertEqual(len(self.misfits(design, [key])), count)
+                self.assertEqual(len(self.misfits(f"{kit_house.FOLDER}{design}.json", [key])), count)
+
+    def test_a_hobbit_house_stands_in_the_shire_where_no_word_says_a_hole_or_a_ruin(self) -> None:
+        shop, large_smial, old_barn = "mume:2606476", "mume:6081244", "mume:7752983"
+        for key, count in ((shop, 0), (large_smial, 1), (old_barn, 2)):
+            with self.subTest(room=key):
+                self.assertEqual(len(self.misfits(f"{model_doors.HOBBIT}stone-cottage.json", [key])), count)
 
 
 class NamedOuterHomes(unittest.TestCase):
