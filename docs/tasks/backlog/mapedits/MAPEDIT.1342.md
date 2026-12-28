@@ -10,9 +10,10 @@ request_id: "79fcc15fe831818972d9b2548692f6ed"
 requested_at: "2026-12-01T21:59:00Z"
 landed: "a1ceafcf52c4 2026-12-28"
 implementers: ["6403b04e-c62a-49a2-ae8c-4093629084d1", "98eadd96-ad25-5797-8023-ee0843e66119", "Map edits: rock overhang 111518, Animal Pen 8343", "Mapedit tickets from Cloudflare", "Mapedits", "Tickets Verification", "d6fe6351-f916-4e1f-be8e-329aebfdbd7a", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/slab-and-stairdoor-1228@b9995f74a5"
 worktree: "slab-door-1228"
+stage_note: "package nb5-1228"
 assignment: {"session": "d6fe6351-f916-4e1f-be8e-329aebfdbd7a", "name": "Mapedit tickets from Cloudflare", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "slab-door-1228", "branch": "fix/slab-and-stairdoor-1228@b9995f74a5", "started": "2026-12-28T12:27:04Z"}
 ---
 

@@ -9,9 +9,10 @@ owner: "Mapedit tickets from Cloudflare"
 request_id: "c89ab0c8abe6907f32c5789de5ca752d"
 requested_at: "2026-11-14T16:17:20Z"
 implementers: ["17 orphaned map edits from Mapedits", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedit tickets from Cloudflare", "Mapedits", "aa82079d-2d62-4806-aa7d-f30a19e14972", "d6fe6351-f916-4e1f-be8e-329aebfdbd7a"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/slab-and-stairdoor-1228@b9995f74a5"
 worktree: "slab-door-1228"
+stage_note: "package nb5-1228"
 assignment: {"session": "d6fe6351-f916-4e1f-be8e-329aebfdbd7a", "name": "Mapedit tickets from Cloudflare", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "slab-door-1228", "branch": "fix/slab-and-stairdoor-1228@b9995f74a5", "started": "2026-12-28T12:27:04Z"}
 ---
 
