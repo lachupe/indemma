@@ -318,6 +318,17 @@ class NaturalMouth(unittest.TestCase):
                 near, far = (np.maximum(mouths.crossing_heights(plan, tri, axis, at + by, over), 0.0) for by in (-0.004, 0.004))
                 self.assertLess(float(np.abs(near - far).max()), SEAM, (said, axis, at))
 
+    def test_the_hollow_stays_closed_where_the_mouths_cut_lines_run_on_through_the_cave(self):
+        for x, y in SPOTS:
+            for side in SIDES:
+                back = [room(k + 2, x - side[0] * k + 0.5 * abs(side[1]), y - side[1] * k + 0.5 * abs(side[0]), ceiling=HIGH) for k in (1, 2)]
+                lake = R.Room("2", "Lake", "SHALLOW", x + side[0] - 0.5, y + side[1] - 0.5, 1.0, 1.0, 0, 0.0, "", "built", False, sky="open")
+                p = place([room(1, x, y, ceiling=HIGH), *back, lake], [("1", "3"), ("3", "4")])
+                p.stubs.append(("1", side, "open", "2"))
+                f = StoreyField(p, 0)
+                self.assertTrue(mouths.mouths_of(f), (x, y, side))
+                self.assertEqual([len(edges) for edges in mesh.loose_edges(f, mesh.build(f))], [0, 0], (x, y, side))
+
     def test_two_openings_on_one_side_keep_the_rock_between_them(self):
         f = mouth(10, 10)
         line = mouths.mouths_of(f)[0].line
