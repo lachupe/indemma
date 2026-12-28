@@ -10,11 +10,12 @@ verification: {"measurement": "Step 7k wall time and the tiles task's seconds be
 topic_plan: "self"
 fast_check: "tests/test_cave_shell_blocks.py"
 deep_check: "replay of the largest spaces old against new, then the next bake"
-implementers: ["29a42101-26b3-5da6-908d-7615aaec9d97", "Bake"]
 stage: "in-progress"
 branch: "perf/7k-tiles-1227"
 worktree: "mume3d-7ktiles"
 assignment: {"session": "29a42101-26b3-5da6-908d-7615aaec9d97", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-7ktiles", "branch": "perf/7k-tiles-1227", "started": "2026-12-27T22:39:15Z"}
+implementers: ["29a42101-26b3-5da6-908d-7615aaec9d97", "Bake"]
+review: {"reviewer": "fresh reviewer", "model": "Claude Sonnet", "day": "2026-12-28", "sha": "f2ccfe4aca", "verdict": "land", "check": ["test_cave_shell_blocks.py"], "measured": "CPU s: Goblin-town 218.3 to 161.2, Moria 166.5 to 137.4", "remaining": "step 7k wall time in the next cave bake", "source": "<storage>/topics/bake-236-1227/review.md", "topic": {}, "recorded_by": "29a42101-26b3-5da6-908d-7615aaec9d97"}
 ---
 
 # BAKE.236 — Step 7k: the Goblin-town tiles task takes 112 s and sets the step's length; split or speed it
@@ -53,3 +54,16 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-28 · f2ccfe4aca · fresh reviewer
+
+- reviewer: fresh reviewer
+- model: Claude Sonnet
+- day: 2026-12-28
+- sha: f2ccfe4aca
+- verdict: land
+- check: test_cave_shell_blocks.py
+- measured: CPU s: Goblin-town 218.3 to 161.2, Moria 166.5 to 137.4
+- remaining: step 7k wall time in the next cave bake
+- source: <storage>/topics/bake-236-1227/review.md
+- recorded_by: 29a42101-26b3-5da6-908d-7615aaec9d97
