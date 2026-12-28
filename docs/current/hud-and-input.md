@@ -89,7 +89,8 @@ going moves the others, and a click on one that has just appeared or moved sends
 (`QuickButtons.click_rests()`). A button that takes no click or no key is dimmed. Fixed slots are not used: six of them,
 each as wide as the longest label, do not fit the band at 1280x720. A button may have an owner apart from its label
 (`put()`'s key): the same owner put again changes label, command and priority and keeps its number. No button takes a
-number another owner (a button with another label and command) left while another number is free. The fight line keeps its place. A band too narrow leaves the lowest
+number that a rescue or Escape button left while another number is free; one left by a door's or a `#quick` button may be
+taken again once it has rested. The fight line keeps its place. A band too narrow leaves the lowest
 priorities undrawn (`QuickButtons.fit()`, asked by `Hud.fit_fight_row()`); nothing wraps. The session buttons are kept in no file and
 go when the link drops or the character leaves the game (`SessionController.forget_features()`); the node counts their
 time itself, so nothing fires afterwards (`tests/quick_buttons_smoke.gd`).
