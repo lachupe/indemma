@@ -63,3 +63,7 @@ The machine was busy before launch. Await controlled measurements before proposi
 ## Character quality 27 Dec
 
 User: “This is fine, I’d say. You see chars all the time. WOuld be nice to have them in a better quality”. Preserve Medium characters with Low model textures. Measure ownership separately.
+
+## Note 2026-12-28
+
+Laptop 2026-12-28: Low characters save 601 MB of textures against Medium (3,033 against 3,634 MB peak, same in 5 starts), no difference in process memory, swap or fps beyond spread. Medium peaks 2,104 MB over a 3 GiB budget, Low 1,505 MB, by the engine's count on a shared-memory Intel GPU. The owner probe was not run. storage/topics/laptop-1228/RESULTS.md
