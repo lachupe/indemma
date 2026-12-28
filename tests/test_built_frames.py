@@ -13,7 +13,7 @@ from bake.edges import edge_pieces
 from bake.inputs import earthworks_spec, hillside_spec
 from bake.land import landform_field
 from bake.side_pieces import battlements as bl
-from bake.side_pieces import frame_land, side_open, side_rise
+from bake.side_pieces import frame_land, side_open, side_pieces, side_rise
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_frames as sf
 from bake.side_pieces import side_kits as sk
@@ -72,6 +72,37 @@ class BuiltRoomOfAFrame(unittest.TestCase):
         for mark in ("tree", {"stands_on": "tree"}):
             for key, record in laid({"top": mark}, ground=True, whole=True).items():
                 self.assertEqual((record.get("blocker"), record["faces"]["a"].get("crest")), (sk.KIT, "wood_rail"), key)
+
+
+class EdgeOfAPlaceWithItsOwnCrest(unittest.TestCase):
+
+    def edge(self, facts, text="", **room):
+        what, sentence = bl.edge_named(text, "north")
+        return bl.edge_facts(dict(bl.PLAIN_FACTS, **facts), what, sentence, dict({"name": "Northern Wall", "text": text, "stands_on": "building"}, **room))
+
+    def test_an_earth_wall_top_keeps_its_turf_crest_on_every_upper_edge(self):
+        mark = side_pieces.room_mark({"built": True, "earth_wall_top": True})
+        for key, record in laid({"top": mark}, ground=True, whole=True).items():
+            self.assertEqual((record.get("blocker"), record["faces"]["a"].get("crest")), (sk.KIT, bl.EARTH_CREST), key)
+
+    def test_a_wall_the_words_only_speak_of_keeps_the_crest(self):
+        edge = self.edge({}, "Broad and high, the impressive wall surrounding the city allows a few elves to walk abreast.", earth_wall_top=True)
+        self.assertEqual((edge.get("crest"), edge.get("low")), (bl.EARTH_CREST, sk.CRESTS[bl.EARTH_CREST][1]))
+
+    def test_a_face_keeps_the_crest_it_came_with(self):
+        self.assertEqual(self.edge({"crest": "rivendell_rail", "low": 1.0}).get("crest"), "rivendell_rail")
+
+    def test_an_edge_the_words_name_wins_over_the_place(self):
+        self.assertIsNone(self.edge({}, "Battlements line the north side.", earth_wall_top=True).get("crest"))
+        self.assertIsNone(self.edge({}, "A low stone wall runs along the walk.", earth_wall_top=True).get("crest"))
+
+    def test_a_place_that_gives_no_crest_takes_the_plain_edge(self):
+        edge = self.edge({})
+        self.assertEqual((edge.get("crest"), edge.get("low")), (None, bl.PARAPET_LOW))
+
+    def test_another_sides_crest_does_not_travel_with_the_rooms_material(self):
+        world = {"storey_edges": [{"key": "k", "a": "top", "kit_a": dict(bl.PLAIN_FACTS, crest="wood_rail", low=1.0)}]}
+        self.assertNotIn("crest", bl.material(world, "top"))
 
 
 class TimberEdge(unittest.TestCase):
