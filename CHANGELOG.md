@@ -6,6 +6,22 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-28 — The Group button now stands with Who, Where, Whois and Comms in the lower right column.
+
+## 2026-12-28 — The stand, rest, sit and sleep menu is now a button beside the smileys on the command line.
+
+## 2026-12-28 — Automatic commands and their answers no longer fill the Transcript; a new setting in Log & Transcript shows them.
+
+## 2026-12-28 — The Shepherdess' cabin shows its own log cabin outside again.
+
+## 2026-12-28 — The spell timers in the stat view now have their gained-effect colour and keep up with a change of theme.
+
+## 2026-12-28 — Underground doorways no longer show lines of earth beside them.
+
+## 2026-12-28 — A small camp's palisade no longer shows a gate where its way is hidden and not yet found.
+
+## 2026-12-28 — Some tree trunks near your character no longer show a gap when seen from afar.
+
 ## 2026-12-28 — News you have read no longer counts as unread, and posts you have read are dimmed in the list.
 
 ## 2026-12-28 — Left click examines a figure and shows what you can do (blue ring), right click makes it your target (red ring), double click gives it a new random label, and the fight line has a Label ff button. No click attacks.
@@ -281,19 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-28 — more cliffs beside a room where its description says the way is blocked
 
 ## 2026-12-28 — cliffs beside a room go up or down as its description says
-
-## 2026-12-28 — Where a cave opens onto open land it now shows broken rock round an opening as large as the way through it, instead of a flat upright panel.
-
-## 2026-12-28 — Where a cave opens onto open land it now shows broken rock round an opening as large as the way through it, instead of a flat upright panel.
-
-## 2026-12-28 — Things the room texts still name, lost when answers were matched by words, are back.
-
-## 2026-12-28 — Some worn houses and a mill tower now have as much of their roof missing inside as the description at their doors says.
-
-## 2026-12-28 — Seen from inside, a broken timber roof now shows the sky through its holes.
-
-## 2026-12-28 — Grey Havens: quay boats lie in the water, the log bridge has rails and legs, and the vineyard estate is one legend home.
-
-## 2026-12-28 — Where a cave opens onto open land it now shows broken rock round an opening as large as the way through it, instead of a flat upright panel.
-
-## 2026-12-28 — A shaft between two floors now meets the room it starts from.
