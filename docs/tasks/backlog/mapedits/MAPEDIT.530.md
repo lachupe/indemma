@@ -6,7 +6,6 @@ priority: "P2"
 area: "eregion"
 renamed_from: []
 owner: "House kit"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "House kit"]
 stage: "in-progress"
 branch: "feat/alkarambar-1228"
 worktree: "mume3d-alkarambar-1228"
@@ -16,6 +15,8 @@ verification: {"visual": "White marble elven temple aligned to the existing port
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Check model assignment and portal dimensions"
 deep_check: "Inspect exterior and both interior rooms after baking"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "House kit"]
+review: {"reviewer": "elvenfresh", "model": "Codex GPT-6 high", "day": "2026-12-28", "sha": "00fa4749e601", "verdict": "land", "check": ["test_alkarambar.py", "test_house_parts.py"], "remaining": "Visual verification on the next baked world remains pending.", "source": "Independent final comparison by elvenfresh at 00fa4749e6, 25 fields across 16 rooms. See storage/topics/elven-1228/review2.md and review1.md.", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # MAPEDIT.530 — Eregion: Alkarambar 12344 and Sanctuary of the High Daedeltir 12345 become an instance behind a fine elven temple model, entered from 12343 south
@@ -136,3 +137,15 @@ Capture rooms: 12343, 12344, 12345
 ## Note 2026-12-28
 
 Approval from House Kit b37bd60271ea. New 6-column marble portico, paired 2.8 m opening, relief window in the western cell, rune frieze, hall and pedestal. Existing 12343 north to 12344 south and 12344 west to 12345 east unchanged. Geometry previews and checks in storage/topics/elven-1228/marble.md. Need baked visual check of hall, south jamb, both door states and sanctuary.
+
+## Independent review 2026-12-28 · 00fa4749e601 · elvenfresh
+
+- reviewer: elvenfresh
+- model: Codex GPT-6 high
+- day: 2026-12-28
+- sha: 00fa4749e601
+- verdict: land
+- check: test_alkarambar.py, test_house_parts.py
+- remaining: Visual verification on the next baked world remains pending.
+- source: Independent final comparison by elvenfresh at 00fa4749e6, 25 fields across 16 rooms. See storage/topics/elven-1228/review2.md and review1.md.
+- recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
