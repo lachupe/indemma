@@ -540,7 +540,8 @@ func marker_checks() -> void:
 	var writes: Array[Dictionary] = []
 	reader.quiet = 4
 	reader.playing = true
-	reader.clock = func() -> float: return 100.0
+	var seconds := [100.0]
+	reader.clock = func() -> float: return seconds[0]
 	reader.send_package = func(_package: String, payload: Dictionary) -> bool:
 		writes.append(payload)
 		return true
@@ -554,5 +555,13 @@ func marker_checks() -> void:
 	check(writes.size() == 1 and reader.settled(), "no retry or settle delay after a verified closing marker")
 	check(reader.ask("equipment", Callable(), AutoCommands.SOURCE_INVENTORY, "", false, null, Callable(), true) == QuietRead.Way.QUIET
 		and not writes.back().has("bracket"), "the next listing can go at once without spending two more instant slots")
+	seconds[0] += QuietRead.ANSWER_SECONDS + 1
+	reader.tick()
+	check(not reader.reading(), "a lost reply still expires")
+	reader.ask("equipment", Callable(), AutoCommands.SOURCE_INVENTORY, "", false, null, Callable(), true)
+	check(writes.back().get("bracket") == true, "marker budget recovers")
+	seconds[0] += QuietRead.ANSWER_SECONDS + 1
+	reader.tick()
+	check(not reader.reading(), "a missing closing marker cannot hold the next read")
 	items.free()
 	reader.free()
