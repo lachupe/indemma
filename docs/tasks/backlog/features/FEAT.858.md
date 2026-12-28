@@ -6,10 +6,10 @@ priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {"scenario": "Ratings start only after five positive mob kills and a player kill never changes the reference median."}
-topic_plan: "FEAT.852"
 fast_check: "Replay the acceptance example"
 deep_check: "Check reconnects, missing events and character changes"
+verification: {"scenario": "Ratings start only after five positive mob kills and a player kill never changes the reference median."}
+topic_plan: "docs/plan/player-statistics.md"
 ---
 
 # FEAT.858 — Rate recent kills against the character’s hunt
