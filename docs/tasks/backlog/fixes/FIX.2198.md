@@ -12,11 +12,12 @@ verification: {"scenario": "see acceptance"}
 topic_plan: "self"
 fast_check: "wave4_text_core_smoke, wave4_dialogs_smoke"
 deep_check: "landing gate"
-implementers: ["005b2e50-c771-5afe-acc0-00004e09fa6d", "UX & UI"]
 stage: "in-progress"
 branch: "feat/clicks-797b-1228"
 worktree: "mume3d-uxui"
 assignment: {"session": "005b2e50-c771-5afe-acc0-00004e09fa6d", "name": "UX & UI", "machine": "archalpha", "worktree": "mume3d-uxui", "branch": "feat/clicks-797b-1228", "started": "2026-12-28T18:42:19Z"}
+implementers: ["005b2e50-c771-5afe-acc0-00004e09fa6d", "UX & UI"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-28", "sha": "45d88ad5db21", "verdict": "land", "check": ["thing_card_smoke", "examine_popup_smoke"], "remaining": "Not tried live.", "source": "storage/topics/ux-ui/review-ui-reports-1228.md", "topic": {}, "recorded_by": "005b2e50-c771-5afe-acc0-00004e09fa6d"}
 ---
 
 # FIX.2198 — Right-click on a carp highlights it but leaves the player with No target at A Big Pond
@@ -42,3 +43,15 @@ Blue Mountains, 2026-12-28. Reporter 86c4c606.
 | A Big Pond (84) | right mouse button does not set target | <keep>/finds/request-pictures/89d36e00b0d7d42bbfeeac566b3a147e.webp |
 
 The first of two carp has a yellow ring and the HUD says target Carp. Chat has two No target messages. Reproduce in isolation and check world and text clicks against FEAT.797 before changing behavior. The still cannot establish the order of the clicks.
+
+## Independent review 2026-12-28 · 45d88ad5db21 · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-28
+- sha: 45d88ad5db21
+- verdict: land
+- check: thing_card_smoke, examine_popup_smoke
+- remaining: Not tried live.
+- source: storage/topics/ux-ui/review-ui-reports-1228.md
+- recorded_by: 005b2e50-c771-5afe-acc0-00004e09fa6d
