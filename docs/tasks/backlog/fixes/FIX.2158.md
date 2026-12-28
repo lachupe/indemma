@@ -68,3 +68,7 @@ f7bb196960: two reviews found no blocker; 7 of 7 roof smokes passed on the rente
 ## Note 2026-12-28
 
 Pictures of 1fbbaa8baf (storage/topics/fix-2158/shots/): cloth roofs on the tents of 1585 1586 1587 1590, 118491, 113431, 12859; no slate left. Not handed over yet: the lid is a blank flat sheet beside the folded walls, and neighbouring tents' different rises leave a step and a crack. Second round: folds, seams, sag, one rise.
+
+## Note 2026-12-28
+
+Handed over to Bake 2026-12-28: fix/2158-tent-roofs-1228 @ 0735e9644c, after nb5. Tests 5 of 5, landing gate 37 of 37 (1 waits for the bake). Pictures of the second version looked at: canvas with seams and folds, no crack between cells. Open: look at the thatch of 581 and 582 after nb5's bake.
