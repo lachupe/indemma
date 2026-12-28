@@ -386,7 +386,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 				PropAmounts.unplaced(item, name, unplaced, fates, "no free wall clear of a way")
 				continue
 		if not from_roof and ((spec.get("arranged") is bool and bool(spec["arranged"])) or bool(spec.get("to_ceiling", false))):
-			reach_ceiling(holder, room, catalogue, overlay)
+			fit_standing(holder, room, catalogue, overlay, kind, item)
 		if tree:
 			stand.stood(holder, spec, slot)
 			if RoomTrees.is_climbed(item, stand.read) and RoomTrees.under_a_deck(room, catalogue):
@@ -649,8 +649,7 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 			continue
 		var holder: Node3D = place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
 		if not piled:
-			own_pillar(holder, room, catalogue, text)
-			reach_ceiling(holder, room, catalogue, overlay)
+			reach_ceiling(holder, room, catalogue, overlay, own_pillar(holder, room, catalogue, text))
 		PropArrangement.slim(holder)
 		holder.name = kind
 		holder.set_meta("name", name)
@@ -775,10 +774,21 @@ static func mark(holder: Node3D, kind: String, name: String, appearance: String,
 	holder.set_meta("movable", false)
 	holder.set_meta("arranged", arranged)
 
-static func own_pillar(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue, text: String = "") -> void:
+static func fit_standing(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, kind: String, item: Dictionary) -> void:
+	var column: DwarvenHall.Column
+	if kind == "column" and not item.has("pieces") and DwarvenHall.fitted(room, catalogue):
+		var words := RoomWords.normalize(str(item.get("evidence", "")))
+		if catalogue.room_table.has(room.id):
+			words = str(RoomWords.room_texts(catalogue, room.id)["description"]) + ". " + words
+		column = own_pillar(holder, room, catalogue, words)
+	reach_ceiling(holder, room, catalogue, overlay, column)
+	if column != null:
+		PropArrangement.slim(holder)
+
+static func own_pillar(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue, text: String) -> DwarvenHall.Column:
 	if room == null:
-		return
-	if room.wall_kit == "dwarven" and room.masonry == "worked" and DwarvenHall.applies(catalogue, room.id):
+		return null
+	if DwarvenHall.fitted(room, catalogue):
 		for child: Node in holder.get_children():
 			holder.remove_child(child)
 			child.free()
@@ -791,17 +801,17 @@ static func own_pillar(holder: Node3D, room: MapRoomView, catalogue: MapCatalogu
 		holder.add_child(column)
 		holder.set_meta("extent", extent_of(holder))
 		holder.set_meta("bed", BED_STONE)
-		return
+		return column
 	var parts: Array[Mesh] = pillar_parts_of(room, catalogue)
 	if not parts.is_empty():
 		holder.set_meta("pillar_parts", parts)
 		stand_parts(holder, room, parts, parts[0].get_aabb().end.y + parts[1].get_aabb().end.y + parts[2].get_aabb().end.y)
-		return
+		return null
 	if room.wall_kit.is_empty() or WallKits.base(room.wall_kit) != room.masonry or not WallKits.has_piece(room.wall_kit, "pillar"):
-		return
+		return null
 	var mesh: Mesh = CaveKit.mesh("pillar", room.masonry, room.wall_kit, OverlayKeys.stable_key(catalogue, room.id))
 	if mesh == null:
-		return
+		return null
 	for child: Node in holder.get_children():
 		holder.remove_child(child)
 		child.free()
@@ -813,6 +823,7 @@ static func own_pillar(holder: Node3D, room: MapRoomView, catalogue: MapCatalogu
 	holder.add_child(node)
 	holder.set_meta("extent", extent_of(holder))
 	holder.set_meta("bed", BED_STONE)
+	return null
 
 static func pillar_parts_of(room: MapRoomView, catalogue: MapCatalogue) -> Array[Mesh]:
 	if not room.wall_kit.is_empty() and WallKits.base(room.wall_kit) == room.masonry:
@@ -838,7 +849,7 @@ static func stand_parts(holder: Node3D, room: MapRoomView, parts: Array[Mesh], h
 	holder.set_meta("extent", extent_of(holder))
 	holder.set_meta("bed", BED_STONE)
 
-static func reach_ceiling(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+static func reach_ceiling(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, column: DwarvenHall.Column) -> void:
 	if room == null or catalogue == null or overlay == null or room.sky == BakedRooms.OPEN or room.aloft:
 		return
 	var extent: AABB = holder.get_meta("extent", AABB())
@@ -847,7 +858,6 @@ static func reach_ceiling(holder: Node3D, room: MapRoomView, catalogue: MapCatal
 	var top: float = RoomCeiling.height_over(room, catalogue, overlay, Vector3(holder.position.x, 0.0, holder.position.z)) - holder.position.y
 	if top < 1.5:
 		return
-	var column := holder.get_node_or_null("HallColumn") as DwarvenHall.Column
 	if holder.has_meta("pillar_parts") or column != null:
 		var tall: float = (top + CEILING_INTO) / holder.scale.y
 		if room.sky == BakedRooms.ROOFED and BakedRooms.flag(catalogue, room.id, "encloses"):

@@ -56,7 +56,7 @@ func build_looks(pieces: SidePieces, until: int) -> void:
 				return
 	_looks_done = true
 
-static func make_mesh(mesh_name: String, facts: Dictionary) -> Mesh:
+static func make_mesh(mesh_name: String, facts: Dictionary, panel: String = "") -> Mesh:
 	var base_name: String = mesh_name.trim_suffix(":m")
 	var base: Mesh
 	if bool(facts.get("box", false)) and facts.has("look"):
@@ -67,6 +67,8 @@ static func make_mesh(mesh_name: String, facts: Dictionary) -> Mesh:
 		base = plain_box(CaveKit.loaded(CaveKit.DRAWN_KEY + base_name.get_slice(":", 1), str(facts.get("path", ""))))
 	else:
 		base = CaveKit.loaded(CaveKit.DRAWN_KEY + base_name.get_slice(":", 1), str(facts.get("path", "")))
+	if base != null and not panel.is_empty():
+		base = DwarvenHall.panel(base.get_aabb(), panel == "wall-half-column")
 	if base != null and facts.has("cut"):
 		base = cut_piece(base, facts)
 	if base != null and facts.has("flat"):
@@ -1304,15 +1306,16 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 				continue
 			if paired and str(row[0]).ends_with(":lining"):
 				continue
-			var shape: Mesh = wall_panel(facts) if paired and panel_facts(facts) else mesh_of(str(row[0]), facts)
+			var part := ""
+			if hall and not paired and finish == null and not facts.has("cut") and not bool(facts.get("box", false)):
+				part = DwarvenHall.panel_kind(TypedRead.text(facts, "path"))
+			var shape: Mesh
+			if not part.is_empty():
+				shape = ModelMeshes.keep(_meshes, "hall|" + str(row[0]), make_mesh.bind(str(row[0]), facts, part))
+			else:
+				shape = wall_panel(facts) if paired and panel_facts(facts) else mesh_of(str(row[0]), facts)
 			if shape == null:
 				continue
-			var part := DwarvenHall.panel_kind(TypedRead.text(facts, "path")) if hall and finish == null and not facts.has("flat") and not facts.get("box", false) else ""
-			if not part.is_empty():
-				var key := "hall|" + part
-				if not _meshes.has(key):
-					_meshes[key] = DwarvenHall.panel(shape.get_aabb(), part == "wall-half-column")
-				shape = _meshes[key]
 			var rows: PackedFloat32Array = row[4]
 			var count := rows.size() / 12
 			var multi := MultiMesh.new()

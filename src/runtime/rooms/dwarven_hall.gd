@@ -16,6 +16,10 @@ static func applies(catalogue: MapCatalogue, id: String) -> bool:
 	return catalogue != null and catalogue.layout != null and str(catalogue.layout.space_of(id)) in TypedRead.arr(WallKits.row("dwarven"), "fitted_halls")
 
 
+static func fitted(room: MapRoomView, catalogue: MapCatalogue) -> bool:
+	return room != null and room.wall_kit == "dwarven" and room.masonry == "worked" and applies(catalogue, room.id)
+
+
 static func panel_kind(path: String) -> String:
 	if path.get_base_dir() != "res://assets/wallkits/dwarven":
 		return ""

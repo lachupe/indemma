@@ -26,9 +26,12 @@ func check_placement() -> void:
 	for offset: float in [0.0, 5.0]:
 		var holder := Node3D.new()
 		holder.position = Vector3(offset, 0.1, 0.0)
-		MapProps.own_pillar(holder, room, catalogue, "obsidian pillars")
-		MapProps.reach_ceiling(holder, room, catalogue, overlay)
-		PropArrangement.slim(holder)
+		if offset > 0.0:
+			MapProps.fit_standing(holder, room, catalogue, overlay, "column", {"at": [offset, 0.0], "evidence": "obsidian pillars"})
+		else:
+			var column := MapProps.own_pillar(holder, room, catalogue, "obsidian pillars")
+			MapProps.reach_ceiling(holder, room, catalogue, overlay, column)
+			PropArrangement.slim(holder)
 		var placed := holder.transform * MapProps.extent_of(holder)
 		var roof := Ceiling.height_over(room, catalogue, overlay, holder.position)
 		check(is_equal_approx(placed.position.y, holder.position.y), "Keep the column foot on its seat")
@@ -53,6 +56,9 @@ func run() -> void:
 			box.position.z = -0.85
 			box.size.z = 0.62
 		check(Hall.panel(box, depth > 1.0).get_aabb().is_equal_approx(box), "Preserve panel seats and face clearance")
+	var lining := SideKitDraw.make_mesh("kit:wallkits/dwarven/wall:lining",
+		{"path": WallKits.kit_path("dwarven/wall"), "flat": 0.15}, "wall")
+	check(is_equal_approx(lining.get_aabb().size.z, 0.15), "Carve the reverse lining within its own seat")
 	check(Hall.finish_of("a marble floor, an obsidian throne and stone pillars") == Hall.Finish.STONE, "Keep other furnishings separate")
 	check(Hall.finish_of("dotted with marble pillars") == Hall.Finish.MARBLE, "Read pillar stone")
 	check(Hall.finish_of("tall obsidian pillars rise") == Hall.Finish.OBSIDIAN, "Read volcanic glass")
