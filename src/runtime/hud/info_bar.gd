@@ -10,6 +10,7 @@ signal row_pressed(kind: StringName, key: Variant, press: InputEventMouseButton)
 signal place_verb_pressed(role: String)
 signal track_requested
 signal details_requested
+signal place_card_requested
 signal mode_toggled(modern: bool)
 signal exit_clicked(direction: String, door_name: String, is_door: bool, is_open: bool, button_index: int)
 
@@ -185,7 +186,6 @@ func _init() -> void:
 	name_line.add_child(place_mark)
 	HudStyle.framed_button(art_thumb, "", HudStyle.TINY_SIZE)
 	art_thumb.name = "PlaceArtThumb"
-	art_thumb.tooltip_text = "View room artwork"
 	art_thumb.focus_mode = Control.FOCUS_NONE
 	art_thumb.custom_minimum_size = ART_THUMB_SIZE
 	art_thumb.visible = false
@@ -382,17 +382,23 @@ func _build_art_preview() -> void:
 	col.add_child(art_preview_sub)
 	art_thumb.add_child(art_preview)
 
-func show_place_art(entry: Dictionary) -> void:
-	_place_art = entry.duplicate() if entry is Dictionary else {}
+func show_place_art(entry: Dictionary, book: PlaceBook = null) -> void:
+	var previous: String = TypedRead.text(_place_art, "image")
+	_place_art = entry.duplicate()
+	if _place_art.is_empty() or previous != TypedRead.text(_place_art, "image"):
+		_apply_art_texture(null)
 	if _place_art.is_empty():
-		_apply_art_texture(null, "")
 		return
-	var key_path: String = TypedRead.text(_place_art, "image")
-	place_art.load_texture(_place_art, func(tex: Texture2D) -> void:
-		if TypedRead.text(_place_art, "image") == key_path:
-			_apply_art_texture(tex, key_path))
+	var requested := _place_art
+	var ready_image := func(tex: Texture2D) -> void:
+		if is_same(_place_art, requested):
+			_apply_art_texture(tex)
+	if book != null:
+		book.load_image(TypedRead.text(requested, "slug"), ready_image)
+	else:
+		place_art.load_texture(requested, ready_image)
 
-func _apply_art_texture(tex: Texture2D, _key_path: String) -> void:
+func _apply_art_texture(tex: Texture2D) -> void:
 	if tex != null:
 		_place_art["texture"] = tex
 	art_thumb_tex.texture = tex
@@ -423,7 +429,9 @@ func hide_art_preview() -> void:
 	art_preview.visible = false
 
 func open_art() -> void:
-	if RoomDetailsWindow.texture_from(_place_art) != null:
+	if TypedRead.text(_place_art, "source") == "place":
+		place_card_requested.emit()
+	elif RoomDetailsWindow.texture_from(_place_art) != null:
 		details.open_art_lightbox(_place_art)
 	else:
 		open_details()

@@ -1,0 +1,260 @@
+{
+  "schema": 2,
+  "credit": "Indemma Places",
+  "places": [
+    {
+      "slug": "dwarven-kings-hall",
+      "name": "The Dwarven King's Hall",
+      "space": "",
+      "rooms": [
+        "mume:15923562"
+      ],
+      "image": "res://assets/zones/places/rooms/bm-kings-hall.webp",
+      "text": [
+        "Gold runs in narrow veins through the black stone of the hall. Along the walls, light catches on the armour and glimmers from one suit to the next.",
+        "Rich carpets cover the floor before a throne of black rock. Courtiers come and go about their business, but the King Under the Mountain sits deep in thought."
+      ],
+      "credit": "Indemma (Tripo Studio)"
+    },
+    {
+      "slug": "white-tower",
+      "name": "The White Tower",
+      "space": "space:stone-walled-corridor-2",
+      "rooms": [
+        "mume:5857329",
+        "mume:14959297",
+        "mume:12306144",
+        "mume:11882001",
+        "mume:15683152",
+        "mume:4496009",
+        "mume:9342749"
+      ],
+      "image": "res://assets/zones/places/rooms/white-tower-exterior.webp",
+      "text": [
+        "Grass grows thick between the cobbles of the old hill road. Above it, the smooth white and grey stones of the tower catch the light. On a clear day the whole tower seems to glitter.",
+        "A stout oak door faces south. High above it, a parapet of grey rock overlooks the hills. To the east a creek winds like a silver thread through the grass."
+      ],
+      "credit": "Indemma (generated art)",
+      "approaches": [
+        {
+          "room": "mume:3948216",
+          "dir": "north",
+          "to": "mume:5857329"
+        }
+      ]
+    },
+    {
+      "slug": "bree",
+      "name": "Bree",
+      "space": "space:bree",
+      "rooms": [
+        "mume:5449420",
+        "mume:6681408",
+        "mume:15496063",
+        "mume:9545381",
+        "mume:10599315"
+      ],
+      "image": "res://assets/zones/places/towns/bree.webp",
+      "text": [
+        "From the west road the hedge seems to swallow the way into Bree. Deep wheel tracks run through a cutting in the green, between the outstretched wings of a timber wall and up to the wooden gate.",
+        "Inside, the upper storeys of the houses lean out over the street. A painted sign swings from a lamp by the fountain. Music drifts through the doors of the Prancing Pony. Beyond the roofs, the lanes climb Bree-hill."
+      ],
+      "credit": "Indemma (Tripo Studio)",
+      "approaches": [
+        {
+          "room": "mume:15286448",
+          "dir": "west",
+          "to": "mume:5449420"
+        }
+      ]
+    },
+    {
+      "slug": "fornost",
+      "name": "Fornost",
+      "space": "space:fornost-erain",
+      "rooms": [
+        "mume:2205711",
+        "mume:13885543",
+        "mume:2108682",
+        "mume:1621419"
+      ],
+      "image": "res://assets/zones/places/towns/fornost.webp",
+      "text": [
+        "Tall, narrow stone houses line the King’s Road. In Craftsmen’s Alley families live above their workshops. Down in the street the cries of fishmongers and butchers drown out conversation.",
+        "A wooden palisade divides the town. West of it, birches grow among the roofless houses and grass covers the fallen blocks of white stone. Beyond the patched outer wall, the castle and its tower rise together on a sheer granite rock."
+      ],
+      "credit": "Indemma (Tripo Studio)"
+    },
+    {
+      "slug": "tharbad",
+      "name": "Tharbad",
+      "space": "space:tharbad",
+      "rooms": [
+        "mume:3676553",
+        "mume:5147125",
+        "mume:3763182",
+        "mume:7646250",
+        "mume:1529262",
+        "mume:1530585",
+        "mume:12427992"
+      ],
+      "image": "res://assets/zones/places/towns/tharbad.webp",
+      "text": [
+        "Brown pools lie on either side of the northern causeway. Smooth walls funnel travellers towards the great wooden gate. To the east, a stout oak door leads into the guard hut.",
+        "Smoke hangs over shuttered houses and the gutters are choked with rubbish. From the bridge you can see what the city gives the Greyflood. The river runs brown where it leaves the walls."
+      ],
+      "credit": "Indemma (Tripo Studio)",
+      "approaches": [
+        {
+          "room": "mume:1258012",
+          "dir": "south",
+          "to": "mume:3676553"
+        },
+        {
+          "room": "mume:2819588",
+          "dir": "east",
+          "to": "mume:5147125"
+        },
+        {
+          "room": "mume:15428556",
+          "dir": "north",
+          "to": "mume:3763182"
+        },
+        {
+          "room": "mume:1593807",
+          "dir": "west",
+          "to": "mume:7646250"
+        }
+      ]
+    },
+    {
+      "slug": "grey-havens",
+      "name": "The Grey Havens",
+      "space": "space:the-grey-havens",
+      "rooms": [
+        "mume:10673363",
+        "mume:11130152",
+        "mume:8517471",
+        "mume:11548067"
+      ],
+      "image": "res://assets/zones/places/towns/grey-havens.webp",
+      "text": [
+        "In Forlond a broad street of weathered sandstone runs south from the iron-bound oak gate. Water splashes on marble in Fountain Court. A little farther on, the smell of fish comes up from the quays.",
+        "Across the gulf in Harlond, salt winds have stained the façades along Valinor Street. Down by the water, the white flowers of a slender tree light a round court without casting a shadow. Beyond the masts, a stone lighthouse stands on each shore."
+      ],
+      "credit": "Indemma (Tripo Studio)"
+    },
+    {
+      "slug": "lorien",
+      "name": "Caras Galadhon",
+      "space": "space:lorien",
+      "rooms": [
+        "mume:9580728",
+        "mume:6623912",
+        "mume:4637073",
+        "mume:12711706"
+      ],
+      "image": "res://assets/zones/places/towns/lorien.webp",
+      "text": [
+        "From the white road a shining bridge springs across the ravine in a single arch. Far below, a narrow stream runs in the dusk. The green banks close about the lane beyond the bridge, where silver gleams in the carved timbers beside the gates.",
+        "White stones mark the winding climb beneath the mallorns. Crystal lamps hang among the branches, and high overhead are the wooden platforms of the Galadhrim. At the crown of the hill a marble fountain stands before the greatest tree of all."
+      ],
+      "credit": "Indemma (Tripo Studio)",
+      "approaches": [
+        {
+          "room": "mume:10036531",
+          "dir": "north",
+          "to": "mume:9580728"
+        }
+      ]
+    },
+    {
+      "slug": "rivendell",
+      "name": "Rivendell",
+      "space": "space:rivendell-2",
+      "rooms": [
+        "mume:15593793",
+        "mume:3739665",
+        "mume:7268417",
+        "mume:6188398",
+        "mume:13323980",
+        "mume:377071",
+        "mume:4273492",
+        "mume:3036400",
+        "mume:10942769"
+      ],
+      "image": "res://assets/zones/places/towns/rivendell.webp",
+      "text": [
+        "Little piles of white stones mark the track across the moors. A breath of resin comes up from below. Where the ground falls away, a path cut into the rock winds down towards the sound of the Bruinen.",
+        "A pale bridge crosses the white water without rail or kerb. On a shelf of the northern bank, broad grey-green roofs shelter the house of Elrond. In the midst of the house a marble fountain stands open to the sky."
+      ],
+      "credit": "Indemma (Tripo Studio)",
+      "approaches": [
+        {
+          "room": "mume:10085070",
+          "dir": "north",
+          "to": "mume:15593793"
+        },
+        {
+          "room": "mume:10819748",
+          "dir": "south",
+          "to": "mume:3739665"
+        },
+        {
+          "room": "mume:6645645",
+          "dir": "south",
+          "to": "mume:7268417"
+        },
+        {
+          "room": "mume:7571803",
+          "dir": "east",
+          "to": "mume:6188398"
+        },
+        {
+          "room": "mume:11348499",
+          "dir": "east",
+          "to": "mume:7268417"
+        },
+        {
+          "room": "mume:10036760",
+          "dir": "south",
+          "to": "mume:6188398"
+        },
+        {
+          "room": "mume:5590844",
+          "dir": "west",
+          "to": "mume:13323980"
+        },
+        {
+          "room": "mume:7711490",
+          "dir": "north",
+          "to": "mume:13323980"
+        }
+      ]
+    },
+    {
+      "slug": "ingrove",
+      "name": "Ingrove",
+      "space": "space:homestead-road",
+      "rooms": [
+        "mume:4451917",
+        "mume:9019252",
+        "mume:2126015",
+        "mume:3827442"
+      ],
+      "image": "res://assets/zones/places/towns/ingrove.webp",
+      "text": [
+        "The Old Forest Road comes to an end at a tangle of living thorns. By day the woven gates stand open. On the inner face of the hedge, small flowers poke out between the moss and trailing vines.",
+        "Stand at the edge of Bear’s Way and a great black bear takes shape in the cobbles, its head lifted towards the west. Walk over it and the bear dissolves into dark stones. A second bear, carved from granite, stands over the spring in the square."
+      ],
+      "credit": "Indemma (Tripo Studio)",
+      "approaches": [
+        {
+          "room": "mume:4091363",
+          "dir": "east",
+          "to": "mume:4451917"
+        }
+      ]
+    }
+  ]
+}
