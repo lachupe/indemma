@@ -12,36 +12,26 @@ verification: {}
 # FIX.2236 — Other places still take a visit indoors for a found secret way
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: follow-up of FIX.2235, found by review 136 (2026-12-29) by reading the code; no test shows it yet.
+Outcome: every place that draws or lights a face asks whether the way is kept from the side it is seen from, not whether the way is concealed at all.
+Constraints: ADR 0504 (hidden ways are never given away); once found, the way shows from both sides.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Seen from outside: `house_ways.gd:41`, `house_fronts.gd:29`; `local_spaces.gd:480` (redraw key) changes with the first.
+- Seen from the covered room: `outdoor_ways.gd:5` (daylight through a covered way) and `:35`.
+- Judged one by one, cured or named as harmless: `walker.gd:149`, `room_build.gd:106`, `map_room_view.gd:869`, and `shut_bays` on a way without a window.
+- `house_reach.gd:134` and `closes_edge` in `side_kit_draw.gd` stay as they are.
+- A test red before each cure; the affected places counted over the map.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+hidden_house_side_smoke, fornost_crowns_smoke, outdoor_ways_rule_smoke.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+storage/topics/bugfixing-1224b/review-independent-136.md. Builds on fix/drawn-face-kept-1228 @ af65dd8630.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: a red test per place.
