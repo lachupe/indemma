@@ -11,11 +11,12 @@ topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
 landed: "8cd0bd8a97d5 2026-12-28"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/bugfixing-joint-1228a"
 worktree: "mume3d-bf-1787"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/bugfixing-joint-1228a", "started": "2026-12-28T08:22:07Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "c3424cb99478", "verdict": "hold", "check": ["kit_box_piece_smoke"], "remaining": "unseen box shape still prepared; first build of the cut module not measured; turf crest waits for a bake", "source": "storage/topics/bugfixing-1224b/review-independent-117.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1917 — Roof terraces, tower tops and wall walks have bare edges where the words name a railing, parapet or battlements (117647, 117951, 18807, 18813, 120177)
@@ -108,3 +109,16 @@ Cause: lay_all() takes the built rooms from the land pass, which holds no framed
 ## Decisions and evidence
 
 28 Dec, client half c3424cb994 accepted by Bugfixing on 1917-sheet-after.png (22026 n, 22027 e, 4033 without slits); in review 117. The turf crest (fix/1917-walk-crest-1228) waits for a bake.
+
+## Independent review 2026-12-28 · c3424cb99478 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: c3424cb99478
+- verdict: hold
+- check: kit_box_piece_smoke
+- remaining: unseen box shape still prepared; first build of the cut module not measured; turf crest waits for a bake
+- source: storage/topics/bugfixing-1224b/review-independent-117.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
