@@ -126,10 +126,10 @@
 			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Continue the workshop frontage south to Ossë’s Well and retain the west entrance to the Ropeworks. Undo: drop this line."
 		},
 		{
-			"room": "map:1671",
+			"room": "map:1650",
 			"frame": "space:the-grey-havens",
 			"at": [
-				39.25,
+				37.25,
 				-88.0,
 				0
 			],
@@ -137,7 +137,27 @@
 				1.5,
 				1.0
 			],
-			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Extend the Pet Shop east up to Well Passage. Keep its west and south ways where they meet the neighbouring rooms. Undo: drop this line."
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Extend Pelargir Quay inland behind the stable, leaving the western water edge and north–south quay route in place. Undo: drop this line."
+		},
+		{
+			"room": "map:1674",
+			"frame": "space:the-grey-havens",
+			"at": [
+				38.5,
+				-88.0,
+				0
+			],
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Move Harlond’s Stable east with the Pet Shop so that they keep one ridge and their connecting door. Undo: drop this line."
+		},
+		{
+			"room": "map:1671",
+			"frame": "space:the-grey-havens",
+			"at": [
+				39.5,
+				-88.0,
+				0
+			],
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Move the Pet Shop east with the stable to narrow Well Passage. Leave eight metres of frontage on Valinor Street for the south entrance. Undo: drop this line."
 		},
 		{
 			"room": "map:1670",
@@ -337,13 +357,16 @@
 		1637,
 		1639,
 		1642,
+		1643,
+		1644,
+		1645,
+		1651,
 		1653,
 		1660,
 		1661,
 		1663,
 		1669,
 		1672,
-		1674,
 		1676,
 		1680,
 		1681,
