@@ -22,6 +22,7 @@ class HiddenKnowledge extends RecordingKnowledge:
 
 var failed: bool = false
 var app: MapExplorer
+var unlearnt: Array[PackedStringArray] = []
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -49,7 +50,6 @@ func count(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var kept: Dictionary = {"up": PackedStringArray(), "down": PackedStringArray()}
 	var shut_above: PackedStringArray = []
 	var one_way: PackedStringArray = []
-	var unlearnt: PackedStringArray = []
 	var openly: PackedStringArray = []
 	for id: String in catalogue.room_table.ids():
 		for direction: String in ["up", "down"]:
@@ -74,12 +74,12 @@ func count(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 				if not id in catalogue.room_table.leads(far, back):
 					one_way.append("%s %s" % [id, direction])
 				elif catalogue.room_table.leads(far, back).size() != 1 or catalogue.room_table.leads(id, direction).size() != 1:
-					unlearnt.append("%s %s" % [id, direction])
+					unlearnt.append(PackedStringArray([id, direction, far]))
 				elif unfound(catalogue, far, back):
 					shut_above.append("%s %s" % [id, direction])
 	print("Hidden ways not found: %d up, %d down; described openly: %d" % [hidden["up"], hidden["down"], described])
-	print("  hidden at both ends: %d; no way back into it from the far end: %d %s; comes into it from the far end but does not learn it: %d %s" % [
-		shut_above.size(), one_way.size(), one_way.slice(0, 40), unlearnt.size(), unlearnt.slice(0, 40)])
+	print("  hidden at both ends: %d; no way back into it from the far end: %d %s; one of several ways in one direction: %d %s" % [
+		shut_above.size(), one_way.size(), one_way.slice(0, 40), unlearnt.size(), unlearnt])
 	check(hidden["up"] > 0 and hidden["down"] > 0, "There are hidden ways both up and down to count")
 	for direction: String in ["up", "down"]:
 		check(drawn[direction].is_empty(), "No room draws a hidden way %s not found: %d of %d do, %s" % [direction, drawn[direction].size(), hidden[direction], drawn[direction].slice(0, 8)])
@@ -131,6 +131,23 @@ func stands(id: String, direction: String, when: String, shown: bool) -> void:
 		if direction == "up":
 			check(not (plan["room_hole"] as Rect2).has_area(), "%s, %s: the ceiling is whole" % [id, when])
 
+func came_through(catalogue: MapCatalogue) -> void:
+	var knowledge: ProfileKnowledge = app.discovery.ports.session.knowledge()
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	for crossing: PackedStringArray in unlearnt:
+		var id: String = crossing[0]
+		var direction: String = crossing[1]
+		var far: String = crossing[2]
+		knowledge.data["exits"] = {}
+		policy.configure(catalogue, knowledge.data, true)
+		check(unfound(catalogue, id, direction), "%s %s: hidden before the way is walked" % [id, direction])
+		app.discovery.learn_discovery_secret(far, BakedRooms.opposite(direction), "traversed", id)
+		check(not unfound(catalogue, id, direction), "%s %s: found by coming through from %s" % [id, direction, far])
+		await go(id)
+		stands(id, direction, "come through", true)
+	knowledge.data["exits"] = {}
+	policy.configure(catalogue, knowledge.data, true)
+
 func walk(catalogue: MapCatalogue) -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var far: String = catalogue.room_table.leads(HOUSE, "up")[0]
@@ -176,6 +193,7 @@ func run() -> void:
 	policy.enabled = true
 	count(catalogue, app.overlay)
 	rows(catalogue, app.overlay)
+	await came_through(catalogue)
 	await walk(catalogue)
 	policy.enabled = fog
 	print("Ways up and down smoke: " + ("FAILED" if failed else "ok"))
