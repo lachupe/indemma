@@ -13,7 +13,7 @@ from itertools import combinations
 import numpy as np
 
 from bake.cave_shell import mesh, packing, rooms as R, surface, tone, ways
-from bake.cave_shell.field import COLLAR, CUT_BLEND, PASSAGE_PAST, STUB_PAST, StoreyField, walk_to
+from bake.cave_shell.field import COLLAR, CUT_BLEND, PASSAGE_PAST, STUB_PAST, StoreyField, holds_its_ways, walk_to
 
 INWARD = 6.5      # units the patch reaches into the room from its side, at least
 LEAN_CLEAR = 3.5  # units past where the tiles' hollow begins along the way that it reaches, at least: the rock closing the way leans out
@@ -151,14 +151,14 @@ def overlap(a, b, laps=2):
 
 def way_box(place, way):
     """The box of the patch of a hidden way up or down `way` (room, direction): its footprint and its opening, as far round them as the
-    hollow is open there (field.collars()), in a passage the walk to it too (field.walk_to()), and CUT_BLEND more, where the patch eases out. A
-    side passage's (Place.hidden_passages): its foot and head, PASSAGE_ROUND round its hollow."""
+    hollow is open there (field.collars()), in a passage or a small chamber the walk to it too (field.walk_to()), and CUT_BLEND more, where the
+    patch eases out. A side passage's (Place.hidden_passages): its foot and head, PASSAGE_ROUND round its hollow."""
     room = place.rooms[way[0]]
     if way in place.hidden_passages:
         return grown_box([((x, y, x, y), room.way + PASSAGE_ROUND) for x, y, _h in place.hidden_passages[way][2:]])
     anchor = place.way_spots[way]
     held = [(box, ways.OPENING_WOBBLE + COLLAR) for box in (ways.hole_box(anchor, room), ways.piece_box(way[1], anchor, room)) if box is not None]
-    if not room.chamber:
+    if not holds_its_ways(room):
         held += [((x, y, x, y), room.way) for x, y in walk_to(room, anchor)]
     return grown_box(held)
 

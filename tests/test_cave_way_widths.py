@@ -7,7 +7,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.cave_shell import field as fields  # noqa: E402
-from bake.cave_shell import mesh, step, tight_ways, ways  # noqa: E402
+from bake.cave_shell import mesh, secrets, step, tight_ways, ways  # noqa: E402
 from bake.cave_shell import rooms as R  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.shared.cave_way_size import WAY_NARROW, WAY_TIGHT  # noqa: E402
@@ -213,6 +213,9 @@ class WaysUpAndDown(unittest.TestCase):
             p = self.cave(direction, (6.0, 6.0), hidden=True, chamber=True, small=True)
             self.assertEqual((fields.kept_seats(p, 0), fields.approaches(p, 0)), ([], []), direction)
             self.assertEqual([room.id for room, _walk in fields.approaches(p.found({("1", direction)}), 0)], ["1"], direction)
+            x0, y0, x1, y1 = secrets.way_box(p, ("1", direction))
+            for x, y in fields.walk_to(p.rooms["1"], p.way_spots[("1", direction)]):
+                self.assertTrue(x0 < x < x1 and y0 < y < y1, (direction, x, y))
 
     def test_a_chamber_still_holds_its_way_in_its_whole_room(self):
         r = sized(1, 10.0, 1.0, chamber=True)
