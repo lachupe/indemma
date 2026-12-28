@@ -49,3 +49,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+28 Dec: fix/2211-map-tests-1228 @ ba60ed5c71, 8 of 8 green without cache (rented run 1228-212508-3762523, read by the worker); src change read by Bugfixing; with the independent reviewer (review 120). The older leak of 60 objects is FIX.2223.
