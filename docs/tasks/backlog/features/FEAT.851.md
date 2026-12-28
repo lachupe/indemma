@@ -80,3 +80,7 @@ User: Approve up to 180 Meshy credits, zero paid Tripo credits. 12 props, reuse 
 ## Note 2026-12-28
 
 User: Looks good. Fix the clothing rail, place the props in both towns and show me street level screenshots after the bake. Make decisions yourself and push this topic. Supersedes placement hold.
+
+## Note 2026-12-28
+
+Approved models installed, 13 hooks physically verified on the clothing rail. Branch feat/havens-prop-review-1228 @ 748e698f84, store 0968158534cf. Reviews and capture plan in storage/readings/havens-batch. 72 focused tests, gate passed 139 s with warm_kinds_smoke deferred for bake. Sent to Bake 03504254bf5a. Await baked revision and capture views.txt. Check backing on 1761.
