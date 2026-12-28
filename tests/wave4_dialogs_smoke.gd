@@ -622,6 +622,8 @@ func check_toolbox(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) ->
 		tool.pressed.emit()
 		check(not dialogs.is_intel_open() and link.sent == [command], "the second %s press closes without asking again" % command)
 
+	check_viewed_tools(app, dialogs, link)
+
 	link.feed([[Protocol.COMM_CHANNEL_TEXT, {"channel": "tells", "talker": "Alder", "text": "Alder tells you 'hello'"}]])
 	link.sent.clear()
 	var whois: Button = toolbox.button_of(&"toolbox.whois")
@@ -680,12 +682,59 @@ func check_toolbox(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) ->
 		opener.pressed.emit()
 		check(not app.hud.menu.windows.is_open(key) and link.sent.size() == sent, "%s closes without sending" % key)
 
+func check_viewed_tools(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) -> void:
+	var maps: Button = app.hud.toolbox.button_of(&"toolbox.maps")
+	var weather: Button = app.hud.toolbox.button_of(&"toolbox.weather")
+	link.sent.clear()
+	maps.pressed.emit()
+	var window: GlobalReaderWindow = dialogs.global_reader
+	check(window.visible and window.active_section == "viewed" and window.viewed_row.visible and link.sent.is_empty()
+		and dialogs.is_viewed_on(&"toolbox.maps") and not dialogs.is_viewed_on(&"toolbox.weather"), "Maps opens the maps without asking")
+	var asks: Dictionary[String, String] = {"Map": "map", "World map": "map global", "Darkness": "map global darkness"}
+	var titles: Dictionary[String, bool] = {}
+	for label: String in asks:
+		link.sent.clear()
+		for child: Node in window.viewed_row.get_children():
+			if (child as Button).text == label:
+				(child as Button).pressed.emit()
+		var art: String = "   ^ ^ %s\n\n\n      ~~~\n  <>" % label
+		link.terminal_output.emit("o HP:Fine>", "mud", true)
+		link.terminal_output.emit("\u001b[32m" + art + "\u001b[0m\no HP:Fine>", "mud", true)
+		var doc: Dictionary = window.pane.current_doc
+		titles[str(doc.get("title", ""))] = true
+		check(link.sent == [asks[label]] and doc.get("body") == art and str(doc.get("ansi", "")).contains("\u001b[32m") and window.pane.mono_on,
+			"%s asks %s and shows the whole reply in colour: %s %s" % [label, asks[label], link.sent, doc.get("body")])
+		check(not "\n".join(app.console.lines_of("log")).contains("^ ^ " + label), "%s stays out of the Log" % label)
+	check(titles.size() == asks.size(), "each map has its own title: %s" % [titles.keys()])
+	maps.pressed.emit()
+	check(not dialogs.is_news_open(), "the second Maps press closes")
+
+	link.sent.clear()
+	weather.pressed.emit()
+	check(not weather.disabled and link.sent == ["weather"] and dialogs.is_viewed_on(&"toolbox.weather")
+		and not dialogs.is_viewed_on(&"toolbox.maps"), "Weather asks once and opens its reply")
+	var sky: String = "The sky is cloudy.\n\n  A cold wind blows."
+	link.terminal_output.emit(sky + "\no HP:Fine>", "mud", true)
+	check(window.pane.current_doc.get("body") == sky and window.pane.current_doc.get("title") == "Weather",
+		"the weather stands as MUME wrote it: %s" % window.pane.current_doc.get("body"))
+	weather.pressed.emit()
+	check(not dialogs.is_news_open() and link.sent == ["weather"], "the second Weather press closes without asking again")
+
 func check_toolbox_placement(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) -> void:
 	link.feed([ProtocolFrames.session_state(), ProtocolFrames.char_vitals({"hp": 70, "maxhp": 100, "position": "standing"})])
 	var replies: Dictionary[String, String] = {"who": "Players\n-------\n      Birch the Smith", "quests": "Quests:\n\n  Find the bridge."}
 	for screen: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
 		root.size = screen
 		await settle(4)
+		var column: Rect2 = app.hud.toolbox.get_global_rect()
+		check(app.hud.toolbox.is_visible_in_tree() and column.position.y >= 0.0, "the toolbox is on screen at %s: %s" % [screen, column])
+		var areas: Dictionary[String, Rect2] = {"minimap": app.hud.shown_map()}
+		for other: Control in [app.hud.map_clock, app.hud.stats, app.hud.info]:
+			if other.is_visible_in_tree():
+				areas[str(other.name)] = other.get_global_rect()
+		for area: String in areas:
+			check(not column.intersects(areas[area]), "the toolbox stays clear of %s at %s: %s and %s" % [area, screen, column, areas[area]])
+		print("toolbox at %s: %s, clear of %s" % [screen, column, areas])
 		for command: String in replies:
 			var tool: Button = app.hud.toolbox.button_of(StringName("toolbox." + command))
 			tool.pressed.emit()

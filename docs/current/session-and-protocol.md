@@ -169,6 +169,10 @@ shown, a Log line of the reply that MMapper claimed for nothing else (tag `text`
 other claimed line still reaches it. The Transcript keeps the whole reply. With the window closed the reply stays in the
 Log. The replies to who and where are read into people by `PlayerList` alone and listed one a row (`PeoplePage`): Tell opens
 the tell prompt on that name, Whois asks for it and its answer stands under the list (FEAT.801).
+A whois answered by `MMapper.Char.Whois` is shown as a card, there and on the Whois tab: name and title, level and race,
+last seen, age, build, fellowship, resets, then every other line as written (`WhoisCard.read()`, drawn by
+`PeoplePage.whois_text()`). Without that package (an older library, a reply it did not understand) the plain lines stand
+there. MMapper sends no Log line for the reply of a whois it reads, so it stays out of the Log with the window closed too.
 The window is a background window: in the Log's canvas layer, under every pop-up (tells, the group tell, tickets),
 closed by Escape like the other windows (the user, 2026-12-27; before that it was none of Escape's) and never taking the
 keyboard; it stands between the Log and the stat corner, 3/4 of the Log's
@@ -190,6 +194,24 @@ on "Refresh skills"; the level read on entering the game, on a level-up, and at 
 changes, in a fight only as one of the short reads below. `TeleportLook` sends one quiet `look` a second after an
 `Event.Moved` with no `dir` that no `Room.Info` followed (MUME moved the character without showing the room); a
 `Room.Info` or another move withdraws one still waiting (`QuietRead.withdraw()`).
+
+**Inventory boundaries (FEAT.841).** With `quiet` 4 the client can request `auto: true, bracket: true` for
+`inventory` or `equipment`. Two distinct marked `info` replies delimit one listing. Both markers share the
+three-in-five-seconds instant read allowance. Inventory takes priority when both lists are due. Ordinary polls,
+older connections and reads without two free slots use the ordinary request. The core allows five seconds for
+the whole sequence. Only a verified closing marker after the opening marker and command gives `processed: true`.
+That ends the wait immediately. A missing or incomplete listing still leaves the items unconfirmed. Chat,
+combat output and other intervening lines do not count as a listing.
+
+**Container checks (FIX.2135, FIX.2136).** A cut listing cannot establish a count or authorize transfers.
+Identical containers can trade positions across snapshots, so their previous rows lose their association.
+After an uncertain move, refresh the carried state and examine the affected endpoints one at a time, starting
+with the visible endpoint. A failed look leaves a warning. The client never repeats the transfer.
+
+**Coin looting (FEAT.840).** `#coinloot on` enables this for the session. Use `#coinloot status` or
+`#coinloot off` to check or disable it. The client waits for XP, a matching NPC disappearance from the room
+and a death event. Once the automatic command gate opens, it asks for a fresh room view before attempting a
+single pickup. Disappearing undead leave loose coins. An ambiguous target cancels the attempt.
 
 **No automatic command in a fight but three short reads (FIX.714, FEAT.838).** The user, 2026-11-29: "In fight, even with mobs, every command in the
 queue matters. You should not interfere." One gate, `SessionGate.auto_wait()`, decides every command the client sends
@@ -668,8 +690,9 @@ sender: a control asks `ActionModel.press(action, target)`, then sends its own c
 restated (`apply_restated()`). It is another room's when a `Room.Info` since the last Set had another `id`, or none,
 when that id is 0, when it is the first Set, or after the link was lost; names and people do not count, so a like room is still another. In every
 other case, a `look` included, whoever is no longer listed leaves, whoever is new arrives, whoever changed is updated,
-and nobody else moves or is rebuilt; `order` becomes the Set's and `occupants_restated(looked)` closes it, `looked` where a `Room.Info` came with it: the fallen
-figures then go, as the room's own listing draws their corpses. `people_changed` is said once after each Set, arrival, change or
+and nobody else moves or is rebuilt; `order` becomes the Set's and `occupants_restated` closes it.
+The dead stay: `RoomCorpses` keeps each fallen figure as its own corpse until MUME's list of the room leaves it out, and lays the
+same body again on a return; a corpse nobody saw die gets the body of the living one its line names. `people_changed` is said once after each Set, arrival, change or
 departure, when all of it is known, and also where only the order changed: a reader that shows or counts the whole room
 hears that one alone. `mount_pairs()` is worked out once per change of who is there, their names, their order or their mount words.
 

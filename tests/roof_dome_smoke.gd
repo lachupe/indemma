@@ -78,7 +78,7 @@ func run() -> void:
 	catalogue.index_room(make_room("11", [1, 0, 0], "the Old East Road"))
 	catalogue.index_room(make_room("20", [5, 0, 0], "Bree"))
 	catalogue.index_room(make_room("30", [10, 0, 0], "Rivendell"))
-	BakedFixture.ways(catalogue)
+	check_eq(BakedFixture.ways(catalogue), "", "the made-up map's ways are baked")
 	BakedFixture.room_rows(catalogue, {})
 	var overlay: MapOverlay = RoomLook.adopt(MapOverlay.new())
 	overlay.data["rooms"]["10"] = {"materials": {"roof": "stone"}}

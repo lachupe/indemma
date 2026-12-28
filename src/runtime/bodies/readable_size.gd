@@ -26,15 +26,20 @@ static func factor(camera: Camera3D, point: Vector3) -> float:
 		return 1.0
 	return TypedRead.num_of(rule.call(point, pixels_tall(camera, point, EntityView.HEIGHT)))
 
-## Draws a container ContainerView shows (its record: "node", "matched", "label") at the factor where it stands: a stand-in of the
-## view's own (a corpse, a chest no prop draws) keeps a readable size far off and the words over a corpse their pixels
-## (Nameplate.held); a prop of the room's ("matched") is scenery and stays.
 static func hold_stand_in(camera: Camera3D, record: Dictionary) -> void:
 	var node_value: Variant = record.get("node")
 	var node: Node3D = node_value if is_instance_valid(node_value) and node_value is Node3D else null
 	if node == null or TypedRead.flag(record, "matched"):
 		return
 	var held: float = factor(camera, node.global_position)
+	var figure := node as EntityView
+	if figure != null:
+		if not is_equal_approx(TypedRead.num(record, "held", 1.0), held):
+			record["held"] = held
+			figure.sizing.to(held)
+			var box: AABB = record["footing_extent"]
+			figure.set_meta("extent", AABB(box.position * held, box.size * held))
+		return
 	if not is_equal_approx(node.scale.x, held):
 		node.scale = Vector3.ONE * held
 	var words_value: Variant = record.get("label")
