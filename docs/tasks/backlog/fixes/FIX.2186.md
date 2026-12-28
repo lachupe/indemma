@@ -11,11 +11,12 @@ verification: {"scenario": "no porch lamp and no lit window marks a hidden way b
 topic_plan: "self"
 fast_check: "a smoke red before the cure"
 deep_check: "landing gate and night pictures"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2186-secret-lamp-1228"
 worktree: "mume3d-bf-2186"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2186", "branch": "fix/2186-secret-lamp-1228", "started": "2026-12-28T18:15:35Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "2078675274ee", "verdict": "hold", "check": ["secret_lamp_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-121.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2186 — A porch lamp and lit windows show where a secret way is
@@ -59,3 +60,15 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 28 Dec: follow-up fix/2186-open-ways-1228 @ 2078675274 judged on 2186-sheet.png: the openly described house keeps its lamp, the covered one is dark. Test red on 3 new cases before, 4 of 4 green after (worker's runs). Rulings: houses whose picked front is plain stay lit though another side hides a way (26 places); the model's own shut door on a covered house stays (the user accepted painted shut doors). With the reviewer (121). Lands only after House kit's fix/secret-way-lamp-1228 @ 2c5fcbb0b5.
+
+## Independent review 2026-12-28 · 2078675274ee · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 2078675274ee
+- verdict: hold
+- check: secret_lamp_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-121.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
