@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "overlay_source_smoke"
 deep_check: "Inspect 23 and 119194 on the new world"
 implementers: ["01a2bd48-df4b-7fb3-8eb3-564aab5d3bcb"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/dwarf-tombs-1228"
 worktree: "mume3d-dwarf-tombs-1228"
 assignment: {"session": "01a2bd48-df4b-7fb3-8eb3-564aab5d3bcb", "name": "01a2bd48-df4b-7fb3-8eb3-564aab5d3bcb", "machine": "archalpha", "worktree": "mume3d-dwarf-tombs-1228", "branch": "fix/dwarf-tombs-1228", "started": "2026-12-28T15:36:12Z"}
