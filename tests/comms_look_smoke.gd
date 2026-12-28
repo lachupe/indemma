@@ -29,6 +29,11 @@ func wheel(drawer: CommsDrawer, button: MouseButton, times: int) -> void:
 		Input.flush_buffered_events()
 	await settle(4)
 
+func place_of(drawer: CommsDrawer, when: String) -> void:
+	var bar: VScrollBar = drawer.log_view.get_v_scroll_bar()
+	print("PLACE %s: value %s max %s page %s size %s locked %s top %d at %s next %s stamped %s" % [when, bar.value, bar.max_value, bar.page, drawer.log_view.size, drawer.scroll_locked,
+		drawer.top_paragraph(), drawer.log_view.get_paragraph_offset(drawer.top_paragraph()), drawer.log_view.get_paragraph_offset(drawer.top_paragraph() + 1), stamped(drawer)])
+
 func stamped(drawer: CommsDrawer) -> bool:
 	return "[code]" in drawer.log_view.text
 
@@ -135,13 +140,20 @@ func run() -> void:
 	await wheel(drawer, MOUSE_BUTTON_WHEEL_UP, 4)
 	check(drawer.scroll_locked, "the wheel turned up holds the reader's place")
 	var top: int = drawer.top_paragraph()
+	place_of(drawer, "wheeled")
 	await hold_ctrl(true)
 	await settle(4)
 	check(stamped(drawer) and absi(drawer.top_paragraph() - top) <= 1, "Ctrl leaves the reader at their line: %d -> %d" % [top, drawer.top_paragraph()])
+	place_of(drawer, "ctrl held")
 	await hold_ctrl(false)
 	top = drawer.top_paragraph()
+	for turn: int in range(6):
+		place_of(drawer, "let go %d" % turn)
+		await settle(1)
 	feed.on_speech({"tag": "say", "text": "Beren says 'One more line.'"})
-	await settle(4)
+	for turn: int in range(4):
+		await settle(1)
+		place_of(drawer, "new line %d" % turn)
 	check(drawer.top_paragraph() == top and drawer.latest_button.text == "↓ Latest (1)",
 		"a new line leaves the reader there and is counted: %d -> %d, %s" % [top, drawer.top_paragraph(), drawer.latest_button.text])
 	await wheel(drawer, MOUSE_BUTTON_WHEEL_DOWN, 60)
