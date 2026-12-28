@@ -5,16 +5,18 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 requests: ["707fe81b88335bff73a6ae8073b5e286"]
 verification: {"scenario": "The north way of 1384 is seen and labelled, nothing over the deck"}
 topic_plan: "self"
 fast_check: "bake-side mouth tests"
 deep_check: "views before and after"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "57018b20d81e 2026-12-28"
-stage: "shots"
-stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 The north way of 1384 is seen and labelled, nothing over the deck"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/bugfixing-joint-1228a"
+worktree: "mume3d-bf-1787"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/bugfixing-joint-1228a", "started": "2026-12-28T08:21:54Z"}
 ---
 
 # FIX.1989 — North exit missing beneath the large bridge at 1384
