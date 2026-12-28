@@ -271,9 +271,6 @@ static func build_apothecary_shelf(view: RoomObjectView) -> void:
 				view.cylinder(Vector3(x, heights[level] + 0.19, 0.02), 0.022, 0.1, tone)
 				view.cylinder(Vector3(x, heights[level] + 0.25, 0.02), 0.025, 0.03, cork)
 
-## Herbs hung to dry: bunches tied upside down along a rail, and two jars below. Pipe-weed
-## (`pipeweed`) hangs in broad brown leaves. `strings` is pipe-weed on two cords pegged to the
-## wall, with no frame and nothing on the floor.
 static func build_drying_herbs(view: RoomObjectView, variant: String) -> void:
 	if variant == "strings":
 		build_leaf_strings(view)
