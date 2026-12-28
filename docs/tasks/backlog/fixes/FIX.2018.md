@@ -10,11 +10,12 @@ verification: {"scenario": "the acceptance lines hold in a test and in pictures 
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2018-grey-facets-1227"
 worktree: "mume3d-bf-2017"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2017", "branch": "fix/2018-grey-facets-1227", "started": "2026-12-27T08:36:06Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "aa77b4583273", "verdict": "land", "check": ["crest_ground_smoke"], "remaining": "Landing. Minor: tools/face_report.gd misses the crest rows; terrain_floor_cut has no f=15 warm line.", "source": "storage/topics/bugfixing-1224b/review-independent-91.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2018 — Flat grey facets without a ground texture between the street and a house front (117664 east)
@@ -64,3 +65,15 @@ Pictures of 27 Dec (storage/topics/bugfixing-1224b/seen-2018-sheet.png): the ear
 ## Decisions and evidence
 
 Variant C approved from pictures on 27 Dec (storage/topics/bugfixing-1224b/2018-C-e.png, 2018-C-o.png): on a crested drop side of a CITY or ROAD room the crest rows wear that side's ground, the face below stays rock. Census: 236 such sides in 137 rooms.
+
+## Independent review 2026-12-28 · aa77b4583273 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: aa77b4583273
+- verdict: land
+- check: crest_ground_smoke
+- remaining: Landing. Minor: tools/face_report.gd misses the crest rows; terrain_floor_cut has no f=15 warm line.
+- source: storage/topics/bugfixing-1224b/review-independent-91.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
