@@ -12,9 +12,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake.room_rules import model_doors
+from bake.room_rules.room_facts import words as room_words
 from bake.room_rules.side_records import house_type, kit_house
 from bake.shared import map_seed, paths
-from tools.house_lab import outer_homes
+from tools.house_lab import homes, outer_homes
 
 
 def read_json(*parts: str) -> dict:
@@ -23,6 +24,29 @@ def read_json(*parts: str) -> dict:
 
 
 DWELLINGS = {"farmhouse", "cottage", "cabin", "hut"}
+COTTAGE_USES = {"house", "cottage", "shop"}
+OTHER_KINDS = ("mume:10277334", "mume:10332264", "mume:14293873", "mume:11281330", "mume:5070791", "mume:11088531")
+TAKEN_FOR_HOLES = ("mume:14304629", "mume:8349165")
+BUILT_BY_THE_WORDS_OUTSIDE = {"mume:9010334": ("mume:6232148", "hobbits do not live in holes")}
+NEIGHBOURS = (("mume:3476445", "mume:10825691", "mume:1456144"), ("mume:1690896", "mume:9010334"))
+
+
+def is_worn(words: list[tuple[str, str]], read: list[str]) -> bool:
+    return bool(set(read) & set(kit_house.kinds()["old_states"])) or any(kit_house.old_named(name) or kit_house.falling_named(name, text) for name, text in words)
+
+
+def says(vocabulary: str, words: list[tuple[str, str]]) -> bool:
+    return any(room_words.rx(vocabulary).search(part.lower()) for each in words for part in each)
+
+
+def hobbit_misfits(keys: list[str], words: list[tuple[str, str]], read: list[str], areas: set[str], terrains: set[str]) -> list[str]:
+    said, hole = house_type.type_of(words, keys=keys), says("smial.HOLE_WORDS", words)
+    taken_for_a_hole = not hole and not says("smial.HOUSE_WORDS", words) and not set(keys) <= set(BUILT_BY_THE_WORDS_OUTSIDE)
+    found = {"a hobbit house outside the Shire": areas != {"the Shire"}, "a built house where the words say a hole": hole,
+             "a built house where no word keeps the room from being a hole": taken_for_a_hole,
+             f"a cottage where the words say {said.type}": said.type not in COTTAGE_USES, "a house over a room with no roof": terrains != {"INDOORS"},
+             "a kept house where the words say it is not": is_worn(words, read)}
+    return [why for why, wrong in found.items() if wrong]
 
 
 def misfits(design: kit_house.Design, keys: list[str], words: list[tuple[str, str]], read: list[str]) -> list[str]:
@@ -31,14 +55,13 @@ def misfits(design: kit_house.Design, keys: list[str], words: list[tuple[str, st
     if "ruined" in read:
         fitting = fitting | {"ruin"}
     wrong = [] if design.kind in fitting else [f"a {design.kind} where the words say {said.word}"]
-    worn = set(read) & set(kit_house.kinds()["old_states"]) or any(kit_house.old_named(name) or kit_house.falling_named(name, text) for name, text in words)
-    return [*wrong, "a kept house where the words say it is not"] if worn and design.state == "kept" else wrong
+    return [*wrong, "a kept house where the words say it is not"] if design.state == "kept" and is_worn(words, read) else wrong
 
 
 class CensusKitHouses(unittest.TestCase):
     def setUp(self) -> None:
         self.rooms = read_json("data", "overlays", "house_census.json")["rooms"]
-        self.named = {key: row["house_model"] for key, row in self.rooms.items() if str(row.get("house_model", "")).startswith(kit_house.FOLDER)}
+        self.named = {key: row["house_model"] for key, row in self.rooms.items() if str(row.get("house_model", "")).startswith(model_doors.PLANS)}
         self.assertTrue(self.named)
 
     def test_every_kit_house_the_census_names_is_built_measured_and_declared(self) -> None:
@@ -67,8 +90,8 @@ class CensusKitHouses(unittest.TestCase):
             sizes[(row.get("house_in_place") or {}).get("with", "")] += 1
         for key, model in self.named.items():
             with self.subTest(room=key):
-                design = kit_house.Design.read(os.path.basename(model).removesuffix(".json"))
-                self.assertEqual(len(design.cells), sizes[self.rooms[key]["house_in_place"]["with"]])
+                parts = 1 if model.startswith(model_doors.HOBBIT) else len(kit_house.Design.read(os.path.basename(model).removesuffix(".json")).cells)
+                self.assertEqual(parts, sizes[self.rooms[key]["house_in_place"]["with"]])
 
 
 class KitHousesByTheirWords(unittest.TestCase):
@@ -77,10 +100,12 @@ class KitHousesByTheirWords(unittest.TestCase):
         cls.map = {room.key: room for room in map_seed.read_cached(paths.map_path()).rooms}
         cls.readings = read_json("data", "overlays", "readings_materials.json")["rooms"]
 
-    def misfits(self, design: str, keys: list[str]) -> list[str]:
+    def misfits(self, model: str, keys: list[str]) -> list[str]:
         words = [(self.map[key].first("name", ""), self.map[key].first("description", "")) for key in keys]
         read = [((self.readings.get(key) or {}).get("materials") or {}).get("state", "") for key in keys]
-        return misfits(kit_house.Design.read(design), keys, words, read)
+        if model.startswith(model_doors.HOBBIT):
+            return hobbit_misfits(keys, words, read, *({self.map[key].first(field, "") for key in keys} for field in ("area", "terrain")))
+        return misfits(kit_house.Design.read(os.path.basename(model).removesuffix(".json")), keys, words, read)
 
     def test_every_kit_house_the_census_names_fits_its_rooms_words(self) -> None:
         buildings = defaultdict(lambda: ([], set()))
@@ -88,11 +113,11 @@ class KitHousesByTheirWords(unittest.TestCase):
             keys, models = buildings[(row.get("house_in_place") or {}).get("with", key)]
             keys.append(key)
             models.add(str(row.get("house_model", "")))
-        named = [(keys, model) for keys, models in buildings.values() for model in models if model.startswith(kit_house.FOLDER)]
+        named = [(keys, model) for keys, models in buildings.values() for model in models if model.startswith(model_doors.PLANS)]
         self.assertTrue(named)
         for keys, model in named:
             with self.subTest(rooms=keys):
-                self.assertEqual(self.misfits(os.path.basename(model).removesuffix(".json"), keys), [])
+                self.assertEqual(self.misfits(model, keys), [])
 
     def test_a_house_of_another_kind_or_a_kept_house_for_a_ruined_word_is_named(self) -> None:
         stables, old_barn, hut, stone_farmhouse = "mume:14232660", "mume:7752983", "mume:10073935", "mume:9587575"
@@ -100,7 +125,48 @@ class KitHousesByTheirWords(unittest.TestCase):
                                    ("barn-plank-kept-0.0.front", old_barn, 1), ("barn-plank-ramshackle-0.0.front", old_barn, 0),
                                    ("barn-plank-old-0.0.front", hut, 1), ("farmhouse-stone-kept-0.0.front", stone_farmhouse, 0)):
             with self.subTest(design=design, room=key):
-                self.assertEqual(len(self.misfits(design, [key])), count)
+                self.assertEqual(len(self.misfits(f"{kit_house.FOLDER}{design}.json", [key])), count)
+
+    def hobbit_faults(self, key: str) -> list[str]:
+        return self.misfits(f"{model_doors.HOBBIT}stone-cottage.json", [key])
+
+    def test_a_hobbit_house_stands_in_the_shire_where_no_word_says_a_hole_or_a_ruin(self) -> None:
+        shop, large_smial, old_barn = "mume:2606476", "mume:6081244", "mume:7752983"
+        self.assertEqual(self.hobbit_faults(shop), [])
+        self.assertIn("a built house where the words say a hole", self.hobbit_faults(large_smial))
+        self.assertLessEqual({"a hobbit house outside the Shire", "a kept house where the words say it is not"}, set(self.hobbit_faults(old_barn)))
+
+    def test_a_hobbit_cottage_stands_for_no_building_of_another_kind_and_no_open_ground(self) -> None:
+        for room in OTHER_KINDS:
+            with self.subTest(room=room):
+                self.assertTrue([why for why in self.hobbit_faults(room) if why.startswith("a cottage where")])
+        roads = [key for key, room in self.map.items() if room.first("area", "") == "the Shire" and room.first("terrain", "") != "INDOORS"]
+        self.assertTrue(roads)
+        self.assertEqual([key for key in roads if "a house over a room with no roof" not in self.hobbit_faults(key)], [])
+
+    def test_a_room_the_world_takes_for_a_hole_needs_words_outside_that_say_a_built_house(self) -> None:
+        for room in TAKEN_FOR_HOLES:
+            with self.subTest(room=room):
+                self.assertIn("a built house where no word keeps the room from being a hole", self.hobbit_faults(room))
+        for key, (outside, said) in BUILT_BY_THE_WORDS_OUTSIDE.items():
+            with self.subTest(room=key):
+                self.assertEqual(self.hobbit_faults(key), [])
+                self.assertIn(said, " ".join(self.map[outside].first("description", "").lower().split()))
+                self.assertIn(str(self.map[outside].id), [to for way in self.map[key].exits for to in way.to])
+
+    def test_neighbours_in_a_village_of_the_shire_are_not_one_cottage_twice(self) -> None:
+        rooms = read_json("data", "overlays", "house_census.json")["rooms"]
+        for keys in NEIGHBOURS:
+            with self.subTest(rooms=keys):
+                models = [rooms[key]["house_model"] for key in keys]
+                self.assertTrue(all(model.startswith(model_doors.HOBBIT) for model in models))
+                self.assertEqual(len(set(models)), len(keys))
+
+    def test_the_census_names_no_house_whose_rooms_the_hand_sized_to_its_plan(self) -> None:
+        sized = {row["house_model"] for row in read_json("tools", "house_lab", "hobbit_rows.json")["rows"]["rooms"].values()}
+        census = {row.get("house_model", "") for row in read_json("data", "overlays", "house_census.json")["rooms"].values()}
+        self.assertTrue(sized)
+        self.assertEqual(sized & census, set())
 
 
 class NamedOuterHomes(unittest.TestCase):
@@ -121,10 +187,21 @@ class NamedOuterHomes(unittest.TestCase):
         with mock.patch.object(outer_homes, "OPEN_HOMES", ()), self.assertRaises(ValueError):
             outer_homes.build_outer_homes(None, frozenset({outer_homes.OPERABLE_HOMES[0][0], "space:nowhere"}))
 
+    def test_a_wear_a_table_gives_a_place_is_in_its_stored_plan(self) -> None:
+        stored = json.loads(outer_homes.OUT_PATH.read_text(encoding="utf-8"))["spaces"]
+        for space, _, overrides in outer_homes.OPEN_HOMES + outer_homes.OPERABLE_HOMES:
+            self.assertLessEqual(set(overrides.get("wear", ())), set(stored[space]["look"]["wear"]), space)
+
     def test_every_listed_place_has_a_stored_plan_and_stands_in_one_table(self) -> None:
         listed = [space for space, _, _ in outer_homes.OPEN_HOMES + outer_homes.OPERABLE_HOMES]
         self.assertEqual(len(listed), len(set(listed)))
         self.assertEqual(set(read_json("data", "house_kit", "outer", "homes.json")["spaces"]), set(listed))
+
+    def test_the_words_of_a_place_give_its_windows_and_its_paint(self) -> None:
+        spaces = read_json("data", "house_kit", "outer", "homes.json")["spaces"]
+        self.assertEqual([piece["part"] for piece in spaces["space:house-113693"]["placements"]].count("window_pane"), 1)
+        self.assertFalse([piece["key"] for piece in spaces["space:flimsy-hut"]["placements"] if "/window/" in piece["key"]])
+        self.assertEqual(spaces["space:house-11289"]["look"]["paint"], homes.said(homes.table()["said_paint"], "large red barn"))
 
     def test_the_door_leaf_of_every_home_that_shuts_is_no_larger_than_its_doorway(self) -> None:
         spaces = read_json("data", "house_kit", "outer", "homes.json")["spaces"]

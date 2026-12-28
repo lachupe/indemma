@@ -7,6 +7,7 @@ import re
 from bake.shared import keyed_table, vocab
 from bake.shared import words as shared_words
 from bake.shared.grid import LEVEL_HEIGHT
+from bake.room_rules import model_doors
 from bake.room_rules.room_facts import look, sky as sky_mod, words
 from bake.room_rules.room_facts.world import is_span, kind_of, prop_rules
 
@@ -637,13 +638,17 @@ def is_home(w, rooms):
     return named and region_around(w, rooms) not in SMIAL_REGIONS
 
 
+def named_a_built_house(w, rooms):
+    return any(str(w.resolve(rid).get("house_model", "")).startswith(model_doors.PLANS) for rid in rooms)
+
+
 def is_smial(w, rooms):
     if region_around(w, rooms) not in SMIAL_REGIONS:
         return False
     said = "".join(" " + text(w, rid) for rid in rooms if rid in w.catalogue.rooms)
     if words.rx("smial.HOLE_WORDS").search(said):
         return True
-    if words.rx("smial.HOUSE_WORDS").search(said):
+    if words.rx("smial.HOUSE_WORDS").search(said) or named_a_built_house(w, rooms):
         return False
     return len(rooms) <= SMALL_HOUSE
 
