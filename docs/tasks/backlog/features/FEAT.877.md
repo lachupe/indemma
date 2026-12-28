@@ -6,8 +6,11 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "UX & UI track"
+verification: {"scenario": "Where pressed while Who is awaited is asked once Who is answered; no control of these windows is a bare sign"}
+topic_plan: "self"
+fast_check: "wave4_dialogs_smoke, info_window_smoke"
+deep_check: "landing gate"
 ---
 
 # FEAT.877 — Lower right tools and their windows: questions wait their turn, plain names, no dead buttons
