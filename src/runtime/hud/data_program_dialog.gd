@@ -15,6 +15,9 @@ const SENT: String = ("What is sent\n" +
 	"without your character's name, with Indemma's version and the time. Example: \"A little dog is less than two feet in length…\", seen in room 643920.\n" +
 	"  • Rooms you walk through whose name, description, area or terrain differ from our map, or that our map lacks, with " +
 	"the exits you saw there. Example: room 643920 is now called \"A Burnt Yard\".\n" +
+	"  • The avatar you chose for the character you play, with a scrambled form of its name, so that other players who joined " +
+	"see you with it. The name cannot be read from it, but who knows your name can check it. It does not say when or where you " +
+	"play. In return Indemma fetches the whole list, so our server never learns whom you meet.\n" +
 	"  • Requests you write with #createticket: your words, the rooms, your character's name, Indemma's version and your " +
 	"contact if you gave one. Example: \"The bridge should be north of the inn.\"\n" +
 	"  • A picture of your whole screen with a request, only if you allow it. Your chat can be read in it.\n" +
@@ -33,7 +36,7 @@ const WHERE: String = ("Where it goes, and who can read it\n" +
 	"  • What you learned about creatures, items, exits and rooms is checked and can become part of the game for everyone.")
 const WHEN: String = ("When\n" +
 	"Nothing in this list is sent before you join, except a performance report you confirm yourself. You can leave at any time " +
-	"in Settings › Profiles & Data: both icons stop, and what still waits to be sent is deleted. The logs on your computer stay until you delete them. What was sent stays with the " +
+	"in Settings › Profiles & Data: both icons stop, what still waits to be sent is deleted, and your avatar is taken off our server. The logs on your computer stay until you delete them. Everything else that was sent stays with the " +
 	"project; ask us with a request to delete it. A public ticket may stay in the history of the project's pages.")
 const PRIVATE: String = ("What stays private\n" +
 	"Without joining, all of this stays on your computer: what you looked at yourself and rooms our map lacks.\n" +
@@ -49,7 +52,7 @@ const CONTACT_LIMIT: int = 80
 const IN: String = "You are in the program. Thank you!"
 ## While in: how to opt out (the user, 2026-12-02: "why leave? There should be an option to opt-out from the data
 ## capture"): the button says Opt out, and this line says what it does.
-const OPT_OUT_LINE: String = "To opt out of data collection, press Opt out below: both icons stop, and what waits to be sent is deleted."
+const OPT_OUT_LINE: String = "To opt out of data collection, press Opt out below: both icons stop, what waits to be sent is deleted, and your avatar is taken off our server."
 const OPT_OUT_WORD: String = "Opt out"
 const OUT: String = "You are not in the program."
 

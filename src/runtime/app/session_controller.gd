@@ -148,7 +148,9 @@ func setup_link() -> void:
 	occupants.looks.persist = ports.persist()
 	occupants.looks.load_file()
 	hud.group.looks = occupants.looks
+	occupants.looks.own_name = func() -> String: return ports.session.vitals.character if ports.session.vitals != null else ""
 	occupants.looks.changed.connect(func(_key: String) -> void: hud.group.refresh())
+	occupants.looks.shared_changed.connect(func(_names: Dictionary) -> void: hud.group.refresh())
 	mob_db.listen(room_chars)
 	mob_db.noted.connect(hud.reaction_places.tell)
 	collector.bind_contexts(ports)
@@ -916,6 +918,14 @@ func on_group_tell(_package: String, payload: Variant) -> void:
 
 func own_greeting() -> String:
 	return occupants.looks.greeting(occupants.looks.avatars.avatar_for(ports.session.profile())) if group.has_players() else ""
+
+func own_look() -> Dictionary:
+	var profile: Dictionary = ports.session.profile()
+	var named: String = PlayerRaces.key_of(ports.session.vitals.character) if ports.session.vitals != null else ""
+	if named.is_empty() or not ports.session.gate.in_game or PlayerRaces.key_of(str(profile.get("name", ""))) != named:
+		return {}
+	var avatar: String = occupants.looks.avatars.avatar_for(profile)
+	return {"name": named, "avatar": avatar} if not avatar.is_empty() else {}
 
 func introduce_myself() -> void:
 	var words: String = own_greeting()

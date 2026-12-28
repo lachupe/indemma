@@ -52,7 +52,7 @@ const PICTURE_CHOICES: Array[Array] = [["Ask each time", PICTURE_ASK], ["Always 
 signal consent_changed(given: bool)
 
 ## The version of the program's words a player agreed to (`terms` in install.cfg); an older one is asked again, once.
-const TERMS: int = 3
+const TERMS: int = 4
 
 var ctx: Contexts
 var root: String = ROOT
@@ -74,6 +74,8 @@ var offer_on_start: bool = DisplayServer.get_name() != "headless" and not script
 var offer_waiting: bool = false
 ## #createticket requests filed while out of the program, waiting for the player's answer to the offer.
 var held: Array[Dictionary] = []
+var exchange: LookExchange = null
+var look_given: bool = false
 var dialog := DataProgramDialog.new()
 ## Whether a request carries a picture of the screen: PICTURE_ASK, PICTURE_ALWAYS or PICTURE_NEVER (kept in install.cfg).
 var picture_mode: String = PICTURE_ASK
@@ -261,6 +263,7 @@ func load_config() -> void:
 	asked = agreed and bool(config.get_value("share", "asked", false))
 	install_id = str(config.get_value("share", "install_id", ""))
 	token = str(config.get_value("share", "token", ""))
+	look_given = bool(config.get_value("share", "look_given", false))
 	contact = str(config.get_value("share", "contact", "")).left(DataProgramDialog.CONTACT_LIMIT)
 	var mode: String = str(config.get_value("share", "picture", PICTURE_ASK))
 	picture_mode = mode if mode in [PICTURE_ASK, PICTURE_ALWAYS, PICTURE_NEVER] else PICTURE_ASK
@@ -273,8 +276,17 @@ func save_config() -> void:
 	config.set_value("share", "install_id", install_id)
 	config.set_value("share", "token", token)
 	config.set_value("share", "contact", contact)
+	config.set_value("share", "look_given", look_given)
 	config.set_value("share", "picture", picture_mode)
 	IoQueue.replace(root.path_join("install.cfg"), config.encode_to_text())
+
+func registered() -> bool:
+	return not install_id.is_empty() and not token.is_empty()
+
+func keep_look_given(given: bool) -> void:
+	if given != look_given:
+		look_given = given
+		save_config()
 
 ## MapeditRequest.send: one request into the outbox while in the program; out of it, held while the program is offered.
 ## Either way the view is taken now, as the command is typed. What to tell the player: {ok, message}.
@@ -565,7 +577,7 @@ func process_frame_work(delta: float) -> void:
 func send_next() -> void:
 	var files: Array[String] = outbox("reports").slice(0, 1)
 	if files.is_empty():
-		if not enabled:
+		if send_look() or not enabled:
 			return
 		files = outbox()
 	if files.is_empty():
@@ -586,6 +598,38 @@ func send_next() -> void:
 		_post("register", "/v1/register", {"client_version": client_version()}, PackedStringArray())
 		return
 	_post("records", "/v1/records", {"records": records}, PackedStringArray(["authorization: Bearer %s.%s" % [install_id, token]]))
+
+func send_look() -> bool:
+	var job: Dictionary = exchange.next_job() if exchange != null else {}
+	if job.is_empty():
+		return false
+	if not registered():
+		_post("register", "/v1/register", {"client_version": client_version()}, PackedStringArray())
+		return true
+	exchange.sending(job)
+	batch.clear()
+	busy = "look"
+	var method: HTTPClient.Method = job["method"]
+	var headers := PackedStringArray(["authorization: Bearer %s.%s" % [install_id, token], "content-type: application/json"])
+	_request(base_url.path_join(LookExchange.PATH), headers, method,
+		PackedByteArray() if method == HTTPClient.METHOD_GET else JSON.stringify(job["body"]).to_utf8_buffer(), "the avatar could not be sent from this computer")
+	return true
+
+func took_look(code: int, fields: Dictionary) -> void:
+	if code == 401:
+		forget_install()
+		return
+	exchange.took(code, fields)
+	if code == 200:
+		sending_works("")
+	wait = SOON
+
+func forget_install() -> void:
+	install_id = ""
+	token = ""
+	look_given = false
+	save_config()
+	back_off("")
 
 ## One picture to the Worker, after its record (PUT /v1/pictures/<id>, the raw WebP bytes).
 func send_picture(path: String) -> void:
@@ -611,7 +655,7 @@ func _request(url: String, headers: PackedStringArray, method: HTTPClient.Method
 		var route: HttpsDialer.Route = await dialer.dial(parts[0], parts[1], parts[2].to_int(), Time.get_ticks_msec() + DIAL_MS)
 		if not is_inside_tree():
 			return
-		if not enabled and not reporting:
+		if not enabled and not reporting and method != HTTPClient.METHOD_DELETE:
 			busy = ""
 			batch.clear()
 			return
@@ -640,6 +684,8 @@ func took_answer(result: int, code: int, headers: PackedStringArray, body: Packe
 		took_registration(code, fields)
 	elif kind == "picture":
 		took_picture(code)
+	elif kind == "look":
+		took_look(code, fields)
 	else:
 		took_records(code, fields)
 
@@ -728,10 +774,7 @@ func took_registration(code: int, answer: Dictionary) -> void:
 
 func took_records(code: int, answer: Dictionary) -> void:
 	if code == 401:
-		install_id = ""
-		token = ""
-		save_config()
-		back_off("")
+		forget_install()
 		return
 	if not (code == 200 or code == 429):
 		batch.clear()
@@ -790,10 +833,7 @@ func took_picture(code: int) -> void:
 			went = "1 picture"
 			tell("picture of mapedit request %s sent to the Indemma project." % id)
 		401:
-			install_id = ""
-			token = ""
-			save_config()
-			back_off("")
+			forget_install()
 			return
 		404:
 			leave(PackedStringArray([path]), {})

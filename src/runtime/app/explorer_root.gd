@@ -73,6 +73,13 @@ static func add_features(explorer: MapExplorer) -> void:
 	share.listen_store("exits", explorer.collector.exits.learned, func() -> String: return explorer.collector.exits.base_version)
 	share.listen_store("mobs", explorer.mob_db.learned, func() -> String: return explorer.mob_db.base_version)
 	share.listen_store("rooms", explorer.session_controller.changed_rooms.learned, func() -> String: return explorer.session_controller.changed_rooms.base_version)
+	var exchange := LookExchange.new()
+	exchange.share = share
+	exchange.looks = explorer.occupants.looks
+	exchange.own_look = explorer.session_controller.own_look
+	share.exchange = exchange
+	share.consent_changed.connect(exchange.consent)
+	share.add_child(exchange)
 	explorer.add_feature(share)
 	explorer.guide.question_answered = func() -> bool: return not share.should_offer()
 	explorer.guide.answer_question = share.answer_offer

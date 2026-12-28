@@ -493,3 +493,43 @@ test("administrator credentials use fixed-width comparisons for all supplied len
     else delete crypto.subtle.timingSafeEqual;
   }
 });
+
+const LOOK = "ab".repeat(16);
+const putLook = (env, token, name, avatar) => call(env, "PUT", "/v1/looks", { body: { name, avatar }, token });
+const looksOf = async (env, token) => (await call(env, "GET", "/v1/looks", { token })).body.looks;
+
+test("a look is seen by every install, the newest word wins, and leaving takes only one's own away", async () => {
+  const env = freshEnv();
+  const mine = await register(env);
+  const other = await register(env, "10.0.0.2");
+  assert.equal((await putLook(env, mine, LOOK, "dwarf--warrior--male--01")).status, 200);
+  assert.deepEqual(await looksOf(env, other), { [LOOK]: "dwarf--warrior--male--01" });
+  assert.equal((await putLook(env, other, LOOK, "elf--cleric--male--01")).status, 200);
+  assert.equal((await putLook(env, mine, "cd".repeat(16), "dwarf--warrior--male--01")).status, 200);
+  assert.deepEqual(await looksOf(env, mine), { [LOOK]: "elf--cleric--male--01", ["cd".repeat(16)]: "dwarf--warrior--male--01" });
+  assert.equal((await call(env, "DELETE", "/v1/looks", { token: mine })).body.deleted, 1);
+  assert.deepEqual(await looksOf(env, mine), { [LOOK]: "elf--cleric--male--01" });
+});
+
+test("looks need an install, a scrambled name and an avatar's id, and a blocked install's are not shown", async () => {
+  const env = freshEnv();
+  const token = await register(env);
+  for (const method of ["GET", "PUT", "DELETE"])
+    assert.equal((await call(env, method, "/v1/looks", { body: method === "PUT" ? { name: LOOK, avatar: "elf--01" } : undefined })).status, 401);
+  for (const [name, avatar] of [["Idwar", "elf--01"], [LOOK, "../../x"], [LOOK, ""], [LOOK, 7], [[LOOK], "elf--01"], [undefined, undefined]])
+    assert.equal((await putLook(env, token, name, avatar)).status, 400);
+  await putLook(env, token, LOOK, "elf--01");
+  await call(env, "POST", "/v1/admin/block", { body: { install_id: token.split(".")[0] }, token: "admin" });
+  assert.deepEqual(await looksOf(env, await register(env, "10.0.0.3")), {});
+});
+
+test("an install gives a limited number of looks a day and in all", async () => {
+  const env = freshEnv({ MAX_LOOK_CHANGES_PER_DAY: "3" });
+  const token = await register(env);
+  for (const status of [200, 200, 200, 429]) assert.equal((await putLook(env, token, LOOK, "elf--01")).status, status);
+  const wide = freshEnv();
+  const many = await register(wide);
+  for (let at = 0; at < 40; at++) assert.equal((await putLook(wide, many, at.toString(16).padStart(32, "0"), "elf--01")).status, 200);
+  assert.equal((await putLook(wide, many, LOOK, "elf--01")).status, 413);
+  assert.equal((await putLook(wide, many, "0".repeat(32), "elf--02")).status, 200);
+});

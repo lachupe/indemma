@@ -40,7 +40,7 @@ not copy them. See ADRs [0213](../adr/0213-one-line-engine-recognise-the-player-
 | `user://play/items.json`, `exits.json`, `mobs.json` | What this install learned in play, over the shipped files; each saved entry goes as an `update` record in the data program (FEAT.417) |
 | `user://unknown_rooms.json` | The rooms MUME named by id that the loaded map did not hold when met in play (id, name, first day); it stays on this machine, is never sent, and is a history: a row stays after a later map gains the room |
 | `user://play/players.json` | The race of each player MUME has given one for (a title that is the race or house name, alone or followed by one of MUME's default level words such as `Adventurer` or `Warden`, in the room line, a `who` or an `examine` answer, or the race of a `whois` answer) and which of these said it (`whois` outranks `examine`, which outranks a title), by name, so that the player keeps a body of that race after a restart; it stays on this machine and is never sent |
-| `user://play/looks.json` | The avatar each player introduced themselves with (FEAT.866): "Introduce myself" in the Group window sends one group tell, `My pleasure! A dwarf at your service. [dwarf warrior female 01]`, only when the player clicks it; Indemma reads that line from any group member and draws their portrait and body so (`PlayerLooks`), unless the race known of that player cannot have the avatar; it stays on this machine and is never sent |
+| `user://play/looks.json` | The avatar each player introduced themselves with (FEAT.866): "Introduce myself" in the Group window sends one group tell, `My pleasure! A dwarf at your service. [dwarf warrior female 01]`, only when the player clicks it; Indemma reads that line from any group member and draws their portrait and body so (`PlayerLooks`), unless the race known of that player cannot have the avatar; what was heard stays on this machine and is never sent |
 | `*-state.json`, `place_actions.json`, `action_reports.log`, `captures/` | The player's rules, layers, reports and captures |
 
 ## The MUME link
@@ -586,6 +586,12 @@ room's objects (`examine <keyword>`), then carried and worn items once the room 
 - **Consent** (FEAT.865; the user, 2026-12-28: "No consent given, no capture"): `allowed` follows
   `FindsShare.consent_changed`. Without it no look goes out, whatever the mode, and a click opens the data collection
   program's page. The capture has the same rule. `FindsShare.TERMS` is the version of the page's words: who agreed to an older one is asked again.
+- **Looks on the server** (FEAT.872): with consent `LookExchange` fetches the list of all given avatars when the character is
+  in the game and every hour after (`GET /v1/looks`), and gives the played character's own when the list names another or
+  none. A name travels only as `PlayerLooks.scrambled()`. The list lives in memory. The newer of a tell and the server's
+  word is drawn; the player's own character never follows either. Opt out sends `DELETE /v1/looks`, retried after a
+  restart until the server took it (`look_given` in `install.cfg`). A server without the route is asked again after half an
+  hour. `FindsShare` does the sending; a headless or scripted run never asks.
 
 - **When it speaks**: only while driving, echo on, not asleep, nobody fighting (a fight empties the queue), no enemy player in the room, the room
   quiet `settle_ms` 1.5 s, the player silent `player_quiet_ms` 2 s, MUME's pager closed, one look at a time

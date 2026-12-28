@@ -217,6 +217,10 @@ static func refresh_player(occ: RoomOccupants, key: String) -> void:
 	redraw_all(occ, func(mob: Dictionary) -> bool:
 		return RoomChars.is_player(mob) and PlayerRaces.key_of(str(mob.get("name", ""))) == key)
 
+static func refresh_looks(occ: RoomOccupants, names: Dictionary) -> void:
+	redraw_all(occ, func(mob: Dictionary) -> bool:
+		return RoomChars.is_player(mob) and names.has(PlayerLooks.scrambled(str(mob.get("name", "")))))
+
 static func refresh_spiders(occ: RoomOccupants) -> void:
 	redraw_all(occ, func(mob: Dictionary) -> bool: return SpiderComfort.is_spider(occ.database, mob))
 

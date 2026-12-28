@@ -5309,7 +5309,8 @@
    "owner": "src/runtime/features/finds_share.gd:read_answer",
    "record": "services/requests-worker/src/index.js json()/fail(): every answer {ok, ...fields, error?}, application/json, a throw too",
    "readers": [
-    "src/runtime/features/finds_share.gd"
+    "src/runtime/features/finds_share.gd",
+    "src/runtime/features/look_exchange.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -21282,10 +21283,10 @@
   },
   {
    "id": "player.look",
-   "sees": "which avatar and body a player of the group is drawn with: the avatar named in the group tell of the Introduce myself button (kept per name, the newest wins), unless the race known of the player (player.race) cannot have it; without one, the portrait is the catalogue's first match for race, sex and class and the body is player.race's",
+   "sees": "which avatar and body another player is drawn with: the avatar that player's Indemma gave the project's server or named in the group tell of the Introduce myself button (the newer of the two), unless the race known of the player (player.race) cannot have it; without one, the portrait is the catalogue's first match for race, sex and class and the body is player.race's",
    "stage": "game runtime",
    "owner": "src/runtime/session/player_looks.gd:avatar_of",
-   "record": "user://play/looks.json",
+   "record": "user://play/looks.json (told), GET /v1/looks of services/requests-worker (given)",
    "readers": [
     "src/runtime/hud/group_frames.gd:show_member",
     "src/runtime/world/room_occupants_bodies.gd:own_appearance"
@@ -21293,7 +21294,8 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/player_looks_smoke.gd"
+    "tests/player_looks_smoke.gd",
+    "tests/look_exchange_smoke.gd"
    ],
    "drawn_check": "tests/player_looks_smoke.gd (the portrait and the body drawn before and after a greeting, a damaged one and one of the wrong race)",
    "ticket": "FEAT.866",
