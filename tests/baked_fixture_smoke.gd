@@ -38,7 +38,7 @@ func _write_text(path: String, text: String) -> void:
 
 func _check_failed_run() -> void:
 	DirAccess.make_dir_recursive_absolute(test_path("run-cache"))
-	var folder: String = test_path("run-cache/key")
+	var folder: String = test_path("run-cache").path_join("key")
 	var done: Callable = func(at: String) -> bool: return FileAccess.file_exists(at.path_join("table.json"))
 	var failing: Callable = func(making: String) -> String:
 		_write_text(making.path_join("table.json"), "half")

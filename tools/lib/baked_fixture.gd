@@ -165,6 +165,9 @@ static func settle(making: String, folder: String, whole: Callable) -> String:
 		return "the run made for %s left no finished output" % folder
 	if DirAccess.rename_absolute(making, folder) == OK:
 		return ""
+	if whole.call(folder):
+		_remove_tree(making)
+		return ""
 	var stale: String = folder + "-stale-%d" % OS.get_process_id()
 	if DirAccess.rename_absolute(folder, stale) == OK:
 		if not (whole.call(stale) and DirAccess.rename_absolute(stale, folder) == OK):
@@ -359,13 +362,14 @@ static func land(layout: MapLayout, sampler: Callable, sea: Array[Vector2i] = []
 	hashing.start(HashingContext.HASH_SHA256)
 	hashing.update((code_key() + "\n" + text).to_utf8_buffer())
 	var folder: String = OS.get_user_data_dir().path_join(CACHE).path_join("land-" + hashing.finish().hex_encode())
-	var unmade: String = cached(folder, func(at: String) -> bool: return FileAccess.file_exists(at.path_join(LandCellFacts.FILE)),
-		func(making: String) -> String:
-			var input: String = making.path_join("cells.json")
-			var file := FileAccess.open(input, FileAccess.WRITE)
-			file.store_string(text)
-			file.close()
-			return python(LAND_STEP, [ProjectSettings.globalize_path(input), ProjectSettings.globalize_path(making)]))
+	var finished: Callable = func(at: String) -> bool: return FileAccess.file_exists(at.path_join(LandCellFacts.FILE))
+	var make: Callable = func(making: String) -> String:
+		var input: String = making.path_join("cells.json")
+		var file := FileAccess.open(input, FileAccess.WRITE)
+		file.store_string(text)
+		file.close()
+		return python(LAND_STEP, [ProjectSettings.globalize_path(input), ProjectSettings.globalize_path(making)])
+	var unmade: String = cached(folder, finished, make)
 	assert(unmade.is_empty(), unmade)
 	var spec: Dictionary = {"file": LandCellFacts.FILE, "width": box[1] - box[0] + 1, "height": box[3] - box[2] + 1}
 	var read: Dictionary = LandCellFacts.read(folder, spec, {"west": box[0], "east": box[1], "south": box[2], "north": box[3]})
@@ -721,11 +725,12 @@ static func _ways(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 	hashing.start(HashingContext.HASH_SHA256)
 	hashing.update((code_key() + "\n" + ways_key() + "\n" + _land_key(land_dir) + "\n" + edge_folder.get_file() + "\n" + ways_map).to_utf8_buffer())
 	var folder: String = OS.get_user_data_dir().path_join(CACHE).path_join("ways-" + hashing.finish().hex_encode())
-	unmade = cached(folder, func(at: String) -> bool: return FileAccess.file_exists(WorldPack.twin_of(at.path_join(WayRecords.NAME))),
-		func(making: String) -> String:
-			for name: String in DirAccess.get_files_at(edge_folder):
-				DirAccess.copy_absolute(edge_folder.path_join(name), making.path_join(name))
-			return _write_ways(catalogue, ways_map, making))
+	var finished: Callable = func(at: String) -> bool: return FileAccess.file_exists(WorldPack.twin_of(at.path_join(WayRecords.NAME)))
+	var make: Callable = func(making: String) -> String:
+		for name: String in DirAccess.get_files_at(edge_folder):
+			DirAccess.copy_absolute(edge_folder.path_join(name), making.path_join(name))
+		return _write_ways(catalogue, ways_map, making)
+	unmade = cached(folder, finished, make)
 	if not unmade.is_empty():
 		return "the made-up map's ways are not baked: " + unmade
 	WorldPack.forget()
