@@ -6,7 +6,10 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Exercise inventory_model_smoke and inventory_actions_smoke against the acceptance cases"}
+topic_plan: "self"
+fast_check: "inventory_model_smoke"
+deep_check: "inventory_actions_smoke"
 ---
 
 # FIX.2135 — Protect partial container listings and invalidate ambiguous container identities
