@@ -102,3 +102,7 @@ Cause: covers and door pieces stand on the lower ground of the line, the ceiling
 - check: room_skirt_runs_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-111.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+28 Dec, closing pictures on storage/topics/bugfixing-1224b/seen-nb5-closing.png (main 1b3a1ecfb6), judged by the bug fixing session: 2482 east unfound is whole timber wall, nothing tells of the way; 2482 north whole. Found, small slivers of daylight show along the top of the east wall over the panels beside the door. The slivers go to their own ticket; this one closes with the next batch's trailer.
