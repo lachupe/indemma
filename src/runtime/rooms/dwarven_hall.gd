@@ -1,5 +1,6 @@
 extends RefCounted
 
+const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const WALLS := ["wall", "wall-half", "wall-half-column", "wall-course", "wall-half-course"]
 const STATIONS: Array[float] = [-4.0, 4.0]
 const PIER_FACE := Grid.SIZE * 0.5 - 1.18

@@ -210,7 +210,7 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings
 		_grouped = groups[1]
 		_ground_end = _offsets[count]
 	stage = READING
-	_task = FanOut.start(_read_at, count, "RoomFill.read")
+	_task = Workers.start_fan_out(_read_at, count, "RoomFill.read")
 	if PropPrefabs.on():
 		props_ahead = PropsAhead.new()
 		props_ahead.plan(catalogue, overlay)
@@ -252,7 +252,7 @@ func start_shells(store_of_shells: TileStore) -> void:
 				_shell_rows.append(cells[cell])
 	_shell_batches.resize(_shell_keys.size())
 	if not _shell_keys.is_empty():
-		_shell_task = FanOut.start(_read_shell, _shell_keys.size(), "RoomFill.shells")
+		_shell_task = Workers.start_fan_out(_read_shell, _shell_keys.size(), "RoomFill.shells")
 
 func _read_shell(index: int) -> void:
 	_shell_batches[index] = CaveShellMeshes.batches_of(shells, _shell_rows[index])
@@ -384,7 +384,7 @@ func _start_faces(catalogue: MapCatalogue) -> void:
 	var overlay: MapOverlay = _batch_overlay()
 	var floors: Dictionary[String, ArrayMesh] = _face_floors
 	var batch := Batch.new(ids, func(id: String) -> Dictionary: return faces_of(catalogue, overlay, id, floors[id]))
-	batch.group = FanOut.start(func(k: int) -> void: batch.make(k), ids.size(), "RoomFill.faces")
+	batch.group = Workers.start_fan_out(func(k: int) -> void: batch.make(k), ids.size(), "RoomFill.faces")
 	face_batch = batch
 
 func _floor_of(id: String) -> ArrayMesh:
@@ -509,7 +509,7 @@ func _start_facts(catalogue: MapCatalogue, block: bool) -> Batch:
 		facts_from_ms = Time.get_ticks_msec()
 	var batch := Batch.new(ids, func(id: String) -> RoomWalls: return ShellFacts.of(catalogue, overlay, id, buildings))
 	batch.make(0)
-	batch.group = FanOut.start(func(k: int) -> void: batch.make(k + 1), ids.size() - 1, "RoomFill.facts")
+	batch.group = Workers.start_fan_out(func(k: int) -> void: batch.make(k + 1), ids.size() - 1, "RoomFill.facts")
 	return batch
 
 func _facts_left() -> int:
