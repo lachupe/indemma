@@ -6,6 +6,11 @@ const NODE: String = "LegendHouse"
 static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary) -> Node3D:
 	var entrance: String = SpaceSchema.front_into(record)
 	var unturn := Transform3D(root.transform.basis.orthonormalized().inverse(), Vector3.ZERO)
+	var row := HouseKitCrown.outer_row(str(record.get("id", "")))
+	if not row.is_empty():
+		var placed := planned_house(root, catalogue, overlay, record, entrance, row, unturn, "its outer plan %s" % str(row.get("key", "")))
+		if placed != null:
+			return placed
 	var design_name: String = plot_design(catalogue, entrance)
 	if not design_name.is_empty():
 		var made := stored_house(root, catalogue, overlay, record, entrance, design_name, unturn)
@@ -66,11 +71,17 @@ static func stored_house(root: Node3D, catalogue: MapCatalogue, overlay: MapOver
 	var plan := stored_plan(catalogue, design, entrance, home_rooms(record, entrance))
 	if plan.is_empty():
 		return null
+	var house := planned_house(root, catalogue, overlay, record, entrance, plan, unturn, "its stored plot house %s" % design_name)
+	if house != null:
+		house.set_meta("design", design_name)
+	return house
+
+static func planned_house(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary, entrance: String,
+		plan: Dictionary, unturn: Transform3D, source: String) -> MapRoof:
 	var house := MapRoof.new()
 	house.name = NODE
 	house.set_meta("origin", "legend_house")
-	house.set_meta("evidence", "the house of the legend's home %s, its stored plot house %s" % [str(record.get("id", "")), design_name])
-	house.set_meta("design", design_name)
+	house.set_meta("evidence", "the house of the legend's home %s, %s" % [str(record.get("id", "")), source])
 	house.transform = unturn
 	house.map_catalogue = catalogue
 	house.map_overlay = overlay

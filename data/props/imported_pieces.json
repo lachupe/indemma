@@ -1,6 +1,10 @@
 {
 	"_comment": "Pieces brought in by tools/meshy_kit/install.py; NatureKit.entry_of() reads them beside its PIECES. docs/meshy-kits.md.",
 	"pieces": {
+		"alkarambar_column": {"stand_in": "post", "path": "res://assets/house_parts/alkarambar/column.glb", "width": 1.2, "height": 7.6, "depth": 1.2, "centre": false, "kit": "alkarambar", "item": 1, "what": "Fluted white alabaster shaft with eight spiral ribs cradling the marble capital"},
+		"alkarambar_pedestal": {"stand_in": "block", "path": "res://assets/house_parts/alkarambar/pedestal.glb", "width": 2.2, "height": 1.51, "depth": 2.2, "centre": false, "kit": "alkarambar", "item": 2, "what": "Stepped marble pedestal with the eight-pointed star of the sanctuary"},
+		"alkarambar_inscription": {"stand_in": "panel", "path": "res://assets/house_parts/alkarambar/inscription.glb", "width": 4.0, "height": 0.85, "depth": 0.158, "centre": false, "kit": "alkarambar", "item": 3, "what": "Carved marble band of angular elven marks around a star", "wall_fade": true},
+		"alkarambar_lancet": {"stand_in": "panel", "path": "res://assets/house_parts/alkarambar/lancet.glb", "width": 1.18, "height": 2.68, "depth": 0.28, "centre": false, "kit": "alkarambar", "item": 4, "what": "Narrow western lancet with a pale glazed light above the sill", "wall_fade": true},
 		"tharbad_river_wide_front": {"path": "res://assets/house_parts/tharbad_river/wide-front.glb", "width": 7.96, "depth": 3.0, "height": 6.07, "centre": false, "kit": "tharbad-river", "item": 1, "what": "Wide waterfront house façade, dressed-stone foot, shuttered timber upper storey, lean-to roof, two rusted metal sewage outfalls", "gem": {"size": [7.96, 3.0], "floor": 0.0, "sink": 0.0, "doors": [], "measured": "Actual mesh in metres, origin at river surface; negative foundation foot to riverbed."}},
 		"tharbad_river_narrow_front": {"path": "res://assets/house_parts/tharbad_river/narrow-front.glb", "width": 4.6, "depth": 3.0, "height": 6.07, "centre": false, "kit": "tharbad-river", "item": 2, "what": "Narrow waterfront house façade with shutters, stone foundation and one rusted metal sewage outfall", "gem": {"size": [4.6, 3.0], "floor": 0.0, "sink": 0.0, "doors": [], "measured": "Actual mesh in metres, origin at river surface; negative foundation foot to riverbed."}},
 		"tharbad_river_bridge_abutment": {"path": "res://assets/house_parts/tharbad_river/bridge-abutment.glb", "width": 5.0, "depth": 1.6, "height": 6.07, "centre": false, "kit": "tharbad-river", "item": 3, "what": "Dressed masonry retaining flank beside the timber bridge piles", "gem": {"size": [5.0, 1.6], "floor": 0.0, "sink": 0.0, "doors": [], "measured": "Actual mesh in metres, origin at river surface; negative foundation foot to riverbed."}},
@@ -15827,6 +15831,7 @@
 			"depth": 28.878,
 			"height": 8.3,
 			"base": 0.0,
+			"whole": {"width": 24.2851, "height": 8.3, "depth": 40.2865},
 			"centre": false,
 			"kit": "small-towns-havens-1225",
 			"item": 2,

@@ -1,0 +1,23 @@
+{
+	"name": "hand-20261228-tangled-ravine",
+	"who": "the user, 2026-12-28",
+	"rooms": [
+		{
+			"room": "map:106804",
+			"frame": "space:tangled-forest",
+			"at": [553, -88, 0],
+			"fields": {
+				"elevation": -2.4,
+				"climb": {
+					"rise": 2.4,
+					"kind": "slope",
+					"origin": "hand",
+					"evidence": "FIX.2227: \"The ground slopes steeply towards the east\" (106803). Undo: drop this line (spec hand-20261228-tangled-ravine)"
+				}
+			},
+			"evidence": "FIX.2227 (the user, 2026-12-28, of a room hanging over the one below: \"it might be better to place up and down rooms next to each other and connect by a proper stair\"): \"The ground slopes steeply towards the east\" (106803), \"the bottom of the hollow\" (106804), so the hollow lies east, 2.4 m down. The depth is the one the words rule gave the hollow already"
+		}
+	],
+	"spaces": {},
+	"watch": [106803, 106801, 106802]
+}

@@ -44,13 +44,14 @@ class Kind:
     flush: bool = False
     woodless: bool = False
     clear: tuple[float, float] = (B.CLEAR_HALF, B.CLEAR_TOP)
+    soft: float = 0.0
 
 
 class Build(B.Build):
     def __init__(self, name: str, kind: Kind) -> None:
         self.kind, self.made = kind, R.Part(name)
         foul = R.masonry_dirt(B.HIGH)
-        self.made.dirt = lambda p: foul(p) * 0.35
+        self.made.dirt = lambda p: 0.0 if kind.soft else foul(p) * 0.35
 
     def layers(self):
         low, under = 0.0, B.HIGH if self.kind.woodless else B.HIGH - 0.005
@@ -311,6 +312,7 @@ RUST = ((0.29, 0.155, 0.09), (0.36, 0.18, 0.085), (0.17, 0.1, 0.07), (0.22, 0.12
 MOULD = ((0.25, 0.27, 0.22), (0.3, 0.35, 0.25), (0.2, 0.26, 0.17), (0.36, 0.39, 0.32), (0.17, 0.2, 0.15))
 OLD_BRICK = (0.62, 0.55, 0.5)
 MOSS = ((0.22, 0.27, 0.12), (0.3, 0.29, 0.15), (0.17, 0.21, 0.1))
+SMOOTH_ROCK, BLACK_ROCK = (0.92, 0.9, 0.86), (0.1, 0.095, 0.095)
 NATURAL = even(SHADOW, PLANK)
 KINDS = {
     "blue-plaster": Kind("town_paint", even(BLUE), bare, posts=True),
@@ -337,6 +339,8 @@ KINDS = {
     "mould": Kind("town_paint", even(MOULD[0]), mouldy, flush=True, woodless=True, clear=STONE_DOOR),
     "old-brick": Kind("bree_brick", even(OLD_BRICK, BRICK), old_bricks, flush=True, woodless=True, clear=STONE_DOOR),
     "mossy-brick": Kind("bree_brick", even(OLD_BRICK, BRICK), mossy, flush=True, woodless=True, clear=STONE_DOOR),
+    "smooth-rock": Kind("town_rock", even(SMOOTH_ROCK), bare, flush=True, woodless=True, clear=STONE_DOOR, soft=0.07),
+    "black-rock": Kind("town_rock", even(BLACK_ROCK), bare, flush=True, woodless=True, clear=STONE_DOOR, soft=0.07),
 }
 
 
@@ -367,6 +371,10 @@ def corner(name: str, kind: Kind) -> Build:
     if kind.corner:
         build.slab((-out, 0.0, -out), (out, B.HIGH - 0.005, out), tone=(1.0, 1.0, 1.0), slot=MARBLE)
         kind.corner(build, out)
+    elif kind.soft:
+        (_, tone, slot), = kind.layers
+        build.made.box((-out, -kind.soft, -out), (out, B.HIGH, out), tone, slot, build.seed(), kind.soft, skip=("under",))
+        return build
     elif kind.woodless:
         build.core((-out, 0.0, -out), (out, B.HIGH, out))
         for way in (-1, 1):
@@ -401,13 +409,22 @@ def gate(name: str, kind: Kind) -> Build:
     proud = B.GATE_DEEP
     if kind.flush:
         (_, tone, slot), proud = kind.layers[-1], deep + 0.004
+    bevel, rise, sunk, wet, open_ = (kind.soft, kind.soft * 2.0, 0.002, 0.0, ("under",)) if kind.soft else (0.012, 0.004, 0.0, 0.1, ())
     for a, b in ((-jamb, -side), (side, jamb)):
-        build.made.box((a, 0.0, -proud), (b, top + 0.004, proud), tone, slot, build.seed(), 0.012, 0.1)
-    build.made.box((-jamb - 0.1, top, -proud), (jamb + 0.1, top + B.LINTEL, proud), tone, slot, build.seed(), 0.012)
+        build.made.box((a, -bevel if kind.soft else 0.0, sunk - proud), (b, top + rise, proud - sunk), tone, slot, build.seed(), bevel, wet, open_)
+    build.made.box((-jamb - 0.1, top, -proud), (jamb + 0.1, top + B.LINTEL, proud), tone, slot, build.seed(), bevel)
     return build
 
 
-PARTS = {"wall": wall, "wall-half": half_wall, "wall-window": window, "corner": corner, "gate": gate}
+def slab_leaf(name: str, kind: Kind) -> Build:
+    build = Build(name, kind)
+    (_, tone, slot), = kind.layers
+    half, high, deep, bevel = kind.clear[0] / 2 - 0.01, kind.clear[1] - 0.05, 0.06, 0.03
+    build.made.box((-half, -bevel, -deep), (half, high, deep), tone, slot, build.seed(), bevel, skip=("under",))
+    return build
+
+
+PARTS = {"wall": wall, "wall-half": half_wall, "wall-window": window, "corner": corner, "gate": gate, "leaf": slab_leaf}
 
 
 def main() -> None:
@@ -417,7 +434,7 @@ def main() -> None:
     os.makedirs(args.out, exist_ok=True)
     for name, kind in KINDS.items():
         for part, make in PARTS.items():
-            if part == "wall-window" and not kind.window:
+            if (part == "wall-window" and not kind.window) or (part == "leaf" and not kind.soft):
                 continue
             full = "%s-%s" % (name, part)
             rows, order = make(full, kind).rows()

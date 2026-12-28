@@ -1846,7 +1846,7 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     places = json.loads(SOURCE.read_text(encoding="utf-8"))["places"]
     for shape in (shape for place in places.values() for shape in place["shapes"]):
-        if args.only and shape["file"] not in args.only:
+        if shape["kind"] not in KINDS or (args.only and shape["file"] not in args.only):
             continue
         bpy.ops.wm.read_factory_settings(use_empty=True)
         part = Fort(shape["file"])

@@ -1,0 +1,78 @@
+from __future__ import annotations
+
+import json
+import re
+import sys
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+from bake.room_rules.room_facts.catalogue import Catalogue
+from tools.house_lab import town_finish_parts as parts
+from tools.plant_levels import Model
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import place_by_hand as hand  # noqa: E402
+
+FOLDER = ROOT / "assets/house_parts/town_finish"
+KITS = {"finish_smooth_rock": "smooth-rock", "finish_black_rock": "black-rock"}
+PIECES = ("wall", "wall-half", "corner", "gate", "leaf")
+
+
+def read(path: str) -> dict:
+    return json.loads((ROOT / path).read_text(encoding="utf-8"))
+
+
+class SmoothRockTest(unittest.TestCase):
+    def test_the_files_are_what_the_script_models(self):
+        for name in KITS.values():
+            for part in PIECES:
+                full = f"{name}-{part}"
+                rows, order = parts.PARTS[part](full, parts.KINDS[name]).rows()
+                self.assertEqual((FOLDER / f"{full}.glb").read_bytes(), parts.R.glb(full, "town_rock", rows, order), full)
+
+    def test_the_rock_is_a_scan_and_black_rock_is_dark(self):
+        house = read("data/house_kit/materials.json")
+        layer = house["materials"][house["pieces"]["town_rock"]["base"]["material"]]["layer"]
+        self.assertTrue(layer.startswith("Rock"), layer)
+        light = {}
+        for name in KITS.values():
+            model = Model((FOLDER / f"{name}-wall.glb").read_bytes())
+            tones = [model.read(part["attributes"]["COLOR_0"]) for mesh in model.doc["meshes"] for part in mesh["primitives"]]
+            light[name] = np.concatenate(tones)[:, :3].mean()
+        self.assertLess(light["black-rock"], light["smooth-rock"] / 4)
+
+    def test_each_kit_names_its_rock_and_its_doorway_is_measured(self):
+        kits = read("data/props/wall_kits.json")["kits"]
+        openings = json.dumps(read("data/doorway_openings.json"))
+        for kit, name in KITS.items():
+            text = json.dumps(kits[kit])
+            self.assertEqual({found.rsplit("/", 1)[-1] for found in re.findall(r"town_finish/[a-z-]+", text)}, {f"{name}-{part}" for part in PIECES})
+            for part in ("gate", "leaf"):
+                self.assertIn(f"town_finish/{name}-{part}", openings)
+
+    def test_each_row_quotes_its_own_rooms_words(self):
+        catalogue = Catalogue.read(str(ROOT / "data/map"))
+        rows = [row for row in read("tools/place_by_hand/smooth-rock-1228.json")["rooms"] if row["fields"]["wall_kit"] in KITS]
+        self.assertEqual({row["fields"]["wall_kit"] for row in rows}, set(KITS))
+        for row in rows:
+            room = row["room"].removeprefix("map:")
+            words = " ".join(catalogue.field(room, "description").split()).lower()
+            for quote in re.findall(r'"([^"]+)"', row["evidence"]):
+                self.assertIn(quote.lower(), words, row["room"])
+
+    def test_the_hand_layer_holds_every_line(self):
+        rows = {row["room"].removeprefix("map:"): row["fields"] for row in read("tools/place_by_hand/smooth-rock-1228.json")["rooms"]}
+        held_as = hand.stable_keys(set(rows))
+        layer = read("data/overlays/layout_hand.json")["rooms"]
+        for room, fields in rows.items():
+            held = layer.get(held_as[room], {})
+            for key, value in fields.items():
+                self.assertEqual(value, held.get(key), "%s %s" % (room, key))
+
+
+if __name__ == "__main__":
+    unittest.main()

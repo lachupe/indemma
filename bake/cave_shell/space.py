@@ -13,6 +13,7 @@ from bake.shared import keyed_table, keys
 from bake.shared.grid import LEVEL_HEIGHT
 
 PLAN_MOST = 0.95
+WALK_CLEAR = 1.3       # units of hollow always kept either side of a walking line
 UNSEEN = "unseen"
 CEILING_LAYER = "data/overlays/readings_ceilings.json"
 ENVELOPE_LAYER = "data/overlays/places_envelopes.json"
