@@ -93,3 +93,7 @@ Pictures a15310, n15310, a121052, a117975 in bugfix-1226/after-nb4-pics: water i
 - remaining: picture of 100528
 - source: bugfix-1226/landed-five-review.md
 - recorded_by: 9a7686a1-03f3-4834-8fb2-e72fd2753a33
+
+## 100528 looked at (2026-12-28)
+
+Pictures a100528 and n100528 in bugfix-1226/slope-pics: the same water over a pebble bed as 15310, natural rock round it. rooms.json: floor_terrain WATER, water_kind swim.
