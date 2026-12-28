@@ -107,7 +107,7 @@ func check_shape(roof: MapRoof) -> void:
 			highest_mid = maxf(highest_mid, point.y)
 	check(absf(least - roof.base) < 0.001 and edge < 0.001,
 		"The cloth's edge lies on the wall tops: lowest %.3f, edge off by %.3f" % [least, edge])
-	check(highest_mid < roof.base + roof.rise * 0.5 - 0.1 and highest_mid - lowest_mid > 0.1,
+	check(highest_mid < roof.base + roof.rise * 0.5 - 0.1 and highest_mid - lowest_mid > 0.15,
 		"and its slopes sag and fold: %.2f to %.2f halfway up" % [lowest_mid - roof.base, highest_mid - roof.base])
 	var triangles: int = floori((points_of(roof, 0).size() + points_of(roof, 1).size()) / 3.0)
 	check(triangles <= MOST_TRIANGLES * 2, "within %d triangles a cell: %d over two" % [MOST_TRIANGLES, triangles])
