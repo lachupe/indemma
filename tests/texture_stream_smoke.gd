@@ -55,17 +55,85 @@ func run() -> void:
 	stream.request(actor, 10001)
 	stream.advance(10001, 0, Stream.UPLOAD_MOST_USEC)
 	check(character.promoted and actor.get_size() == Vector2(source.get_size()), "return from the CPU image with the same layout")
+	stream.memory.page_in = true
+	stream.request(house, 10002)
+	stream.advance(10002, 0, Stream.UPLOAD_MOST_USEC)
+	check(not scenery.promoted, "under pressure wait for the worker before uploading")
+	for frame: int in 120:
+		await process_frame
+		stream.advance(10003 + frame, 0, Stream.UPLOAD_MOST_USEC)
+		if scenery.promoted:
+			break
+	check(scenery.promoted and stream.page_task < 0 and stream.paging == null, "upload resumes after touching the retained image")
 	stream.stop(self)
 	eye = Camera3D.new()
 	root.add_child(eye)
 	eye.make_current()
 	await process_frame
+	check_mip_reads()
 	check_load()
 	check_painting()
 	await check_drawn()
 	await check_budget()
 	eye.free()
 	end_test()
+
+func ctex_header(path: String, kind: int, image: Image) -> FileAccess:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	var header: PackedByteArray = "GST2".to_ascii_buffer()
+	header.resize(36)
+	header.encode_u32(4, 1)
+	file.store_buffer(header)
+	file.store_32(kind)
+	file.store_16(image.get_width())
+	file.store_16(image.get_height())
+	file.store_32(image.get_mipmap_count())
+	file.store_32(image.get_format())
+	return file
+
+func check_mip_reads() -> void:
+	var path: String = test_path("mips.ctex")
+	stream = Stream.new()
+	stream.quality = "minimum"
+	for format: Image.Format in [Image.FORMAT_DXT1, Image.FORMAT_DXT5, Image.FORMAT_RGBA8]:
+		var source := Image.create_empty(516, 36, true, format)
+		var offset: int = source.get_mipmap_offset(3)
+		var data: PackedByteArray = source.get_data()
+		data.fill(0)
+		data[offset] = 123
+		var file: FileAccess = ctex_header(path, 0, source)
+		file.store_buffer(data)
+		file.close()
+		var read := ImportedSource.PictureRead.new()
+		var near: Image = ImportedSource.image_file(path, 128, read)
+		check_eq(read.skipped, offset, "skip exact block-aligned mip bytes")
+		check(near != null and near.get_data() == data.slice(offset), "the tail of an odd-sized chain stays intact")
+		check_eq(read.original, source.get_size(), "keep the unscaled dimensions")
+	var limited: ImageTexture = stream.read_picture(path, PICTURE)
+	check(limited != null and limited.get_size() == Vector2(516, 36) and detail_of(limited).near.get_width() == 64, "read only nearby levels and keep the layout")
+	var saved: int = stream.memory.skipped_bytes
+	check(saved > 0, "count bypassed texture bytes")
+	for folder: String in ["texture_variants/characters/medium/creatures", "murals"]:
+		var kept := stream.read_picture(path, "res://assets/%s/file.png" % folder)
+		check(kept != null and detail_of(kept).near.get_width() == 516, "retain all source levels for %s" % folder)
+	check_eq(stream.memory.skipped_bytes, saved, "full reads skip no bytes")
+	for kind: int in [1, 2]:
+		var chain := Image.create_empty(256, 8, true, Image.FORMAT_RGBA8)
+		var encoded: FileAccess = ctex_header(path, kind, chain)
+		encoded.store_32(3)
+		encoded.store_buffer(PackedByteArray([0, 1, 2]))
+		for level: int in range(1, chain.get_mipmap_count() + 1):
+			var part := Image.create_empty(256 >> level, maxi(1, 8 >> level), false, Image.FORMAT_RGBA8)
+			part.fill(Color.RED)
+			var payload: PackedByteArray = part.save_png_to_buffer() if kind == 1 else part.save_webp_to_buffer()
+			encoded.store_32(payload.size())
+			encoded.store_buffer(payload)
+		encoded.close()
+		var tail: Image = ImportedSource.image_file(path, 128)
+		check(tail != null and tail.get_size() == Vector2i(128, 4) and tail.get_pixel(0, 0) == Color.RED, "skip decoding the omitted level")
+	var broken: FileAccess = ctex_header(path, 0, Image.create_empty(512, 16, true, Image.FORMAT_RGBA8))
+	broken.close()
+	check(ImportedSource.image_file(path, 128) == null, "truncated input falls back to the engine")
 
 func check_load() -> void:
 	stream = Stream.new()

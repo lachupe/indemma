@@ -312,6 +312,14 @@ func check_temporary_pressure() -> void:
 	check(light.apply().is_empty(), "apply a launch under pressure")
 	ran_clean()
 	seen["available_mb"] = 10240
+	seen["kind"] = "integrated"
+	var shared := LauncherGraphics.load_state(settings, seen, cfg, record, RULES)
+	check(not shared.performance["prepare_world"], "shared graphics reserves RAM for nearby preparation")
+	var part: float = PerformanceSwitches.world_share(10240, true, false, false)
+	check(part > 0.0 and part < 1.0 and PerformanceSwitches.world_share(4096, true, false, false) < part, "fewer nearby rows when free RAM drops")
+	check(PerformanceSwitches.world_share(1024, true, true, true) == 1.0 and PerformanceSwitches.world_share(16384, false, false, true) == 0.0,
+		"manual preparation overrides Auto in either direction")
+	seen["kind"] = ""
 	var recovered := LauncherGraphics.load_state(settings, seen, cfg, record, RULES)
 	check(recovered.performance["prepare_world"], "low memory did not permanently disable preparation")
 	recovered.choose_performance("prepare_world", false)

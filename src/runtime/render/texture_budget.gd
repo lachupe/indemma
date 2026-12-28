@@ -18,6 +18,7 @@ var other: int = 0
 var high_extra: int = 0
 var loaded_images: int = 0
 var loaded_bytes: int = 0
+var skipped_bytes: int = 0
 var lock := Mutex.new()
 var next_sample: int = 0
 var shared: bool = false
@@ -25,6 +26,7 @@ var physical: int = -1
 var low_water: int = 0
 var heap: RefCounted
 var host_available: Callable
+var page_in: bool = false
 var sampled: bool = false
 
 static func card_limit(size: int) -> int:
@@ -63,15 +65,17 @@ func refresh(now: int, used: int) -> void:
 	if heap != null:
 		reading = heap.call(&"sample")
 	var free_ram: int = -1
-	if shared and host_available.is_valid():
+	if host_available.is_valid():
 		var memory: Dictionary = host_available.call()
 		free_ram = TypedRead.int_of(memory, "bytes", -1)
+		page_in = (free_ram >= 0 and free_ram < low_water * 2) or TypedRead.int_of(ProcessMemory.read(), "swap_mb", -1) > 0
 	update(used, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED),
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED), reading, free_ram)
 
-func loaded(bytes: int) -> void:
+func loaded(bytes: int, skipped: int = 0) -> void:
 	lock.lock()
 	loaded_bytes += bytes
+	skipped_bytes += skipped
 	loaded_images += 1
 	lock.unlock()
 
@@ -85,8 +89,9 @@ func charge(character: bool, delta: int, above_medium: int = 0) -> void:
 func snapshot() -> Dictionary:
 	lock.lock()
 	var cpu: int = loaded_bytes
+	var skipped: int = skipped_bytes
 	var count: int = loaded_images
 	lock.unlock()
-	return {"loaded_image_bytes_total": cpu, "images_loaded": count, "resident_above_512": high_extra, "physical": physical, "low_water": low_water,
+	return {"skipped_mip_bytes_total": skipped, "loaded_image_bytes_total": cpu, "images_loaded": count, "resident_above_512": high_extra, "physical": physical, "low_water": low_water,
 		"target": target, "capacity": capacity, "driver_budget": driver_budget, "driver_used": driver_used, "shared": shared,
 		"available": available, "characters": characters, "scenery": scenery, "buffers": buffers, "base_textures": base_textures, "other": other}

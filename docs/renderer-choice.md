@@ -302,14 +302,16 @@ render scale, frame cap and the three texture rows. It is the only place that tu
 The [requirements table](../src/runtime/render/feature_costs.gd) lists the resource and limiting
 condition for each graphics row. [Startup preparation](../src/runtime/render/performance_switches.gd)
 includes approximate RAM estimates for world data, wall facts and props. The launcher offers up to
-one eighth of available RAM to those estimates on each launcher start. An unknown cost is recorded
+one eighth of available RAM to those estimates on each launcher start. Integrated graphics use
+one sixteenth so the GPU has room to grow. An unknown cost is recorded
 as −1. Shared inputs, such as a normal buffer, make a simple sum of independent toggles unreliable.
 
 The render snapshot's `graphics_memory_bytes` records buffer bytes, other allocations, base textures
 and the additional mip data for characters and scenery. `resident_above_512` is the current High
 scenery payload above the Medium mip ceiling for the same images. Changing the preset can also
 change the assets and other features. `loaded_image_bytes_total` counts CPU image payloads created
-since start, including repeated loads. For live host usage use process RSS, swap and available RAM.
+since start, including repeated loads. `skipped_mip_bytes_total` counts scenery bytes skipped
+when reading the selected texture tier. Character and painting textures keep their source detail. For live host usage use process RSS, swap and available RAM.
 For a rendering pass, multiply the scaled pixel count by the format size and sample count per
 attachment. Include other passes and shared buffers only once.
 

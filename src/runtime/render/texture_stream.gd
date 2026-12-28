@@ -41,6 +41,8 @@ var inspected_at: int = -INSPECT_MS
 var shader_pictures: Dictionary[int, Array] = {}
 var wanted: Dictionary[int, Detail] = {}
 var resident: Dictionary[int, Detail] = {}
+var page_task: int = -1
+var paging: Image
 var attached: bool = false
 var upgrades: int = 0
 var downgrades: int = 0
@@ -62,6 +64,9 @@ func stop(tree: SceneTree) -> void:
 		tree.node_added.disconnect(observe)
 		ResourceLoader.remove_resource_format_loader(self)
 		attached = false
+	Workers.let_go(page_task)
+	page_task = -1
+	paging = null
 	memory = Budget.new()
 	watching.clear()
 	figures.clear()
@@ -96,40 +101,38 @@ func _exists(_path: String) -> bool:
 func _load(path: String, original_path: String, _use_sub_threads: bool, _cache_mode: int) -> Variant:
 	if not original_path.begins_with("res://assets/") or original_path.get_slice("/", 3) not in FOLDERS:
 		return ERR_FILE_NOT_FOUND
-	var image: Image = ImportedSource.image_file(path)
-	if image == null or not image.has_mipmaps():
+	var picture: ImageTexture = read_picture(path, original_path)
+	if picture == null:
 		return ERR_FILE_NOT_FOUND
-	return create_picture(image, original_path.contains("/creatures/"), original_path.contains("/murals/"))
+	return picture
 
-static func mip_level(image: Image, limit: int) -> int:
-	var width: int = image.get_width()
-	var height: int = image.get_height()
-	if limit <= 0 or maxi(width, height) <= limit or not image.has_mipmaps():
-		return 0
-	var level: int = 0
-	while maxi(width, height) > limit:
-		width = maxi(1, width >> 1)
-		height = maxi(1, height >> 1)
-		level += 1
-	return level
+func read_picture(path: String, original_path: String) -> ImageTexture:
+	var character: bool = original_path.contains("/creatures/")
+	var painting: bool = original_path.contains("/murals/")
+	var read := ImportedSource.PictureRead.new()
+	var limit: int = 0 if character or painting else LIMITS[quality]
+	var image: Image = ImportedSource.image_file(path, limit, read)
+	if image == null or not image.has_mipmaps():
+		return null
+	return create_picture(image, character, painting, read)
 
 static func limited(image: Image, limit: int) -> Image:
-	var level: int = mip_level(image, limit)
+	var level: int = ImportedSource.mip_level(image.get_size(), limit) if image.has_mipmaps() else 0
 	if level == 0:
 		return image
 	return Image.create_from_data(maxi(1, image.get_width() >> level), maxi(1, image.get_height() >> level), level < image.get_mipmap_count(),
 		image.get_format(), image.get_data().slice(image.get_mipmap_offset(level)))
 
-func create_picture(image: Image, character: bool, painting: bool = false) -> ImageTexture:
+func create_picture(image: Image, character: bool, painting: bool = false, read: ImportedSource.PictureRead = null) -> ImageTexture:
 	var detail := Detail.new()
 	detail.character = character
 	detail.near = image if character or painting else limited(image, LIMITS[quality])
 	detail.small = limited(detail.near, PAINTING_BASE if painting else BASES[quality])
-	memory.loaded(detail.near.get_data_size() + (detail.small.get_data_size() if detail.near != detail.small else 0))
-	if not character and quality == "high":
-		detail.above_medium = image.get_mipmap_offset(mip_level(image, LIMITS["medium"]))
+	memory.loaded(detail.near.get_data_size() + (detail.small.get_data_size() if detail.near != detail.small else 0), read.skipped if read != null else 0)
+	if not character and quality == "high" and image.has_mipmaps():
+		detail.above_medium = image.get_mipmap_offset(ImportedSource.mip_level(image.get_size(), LIMITS["medium"]))
 	var picture: ImageTexture = ImageTexture.create_from_image(detail.small)
-	picture.set_size_override(image.get_size())
+	picture.set_size_override(read.original if read != null else image.get_size())
 	picture.set_meta(GpuReadback.HELD_IMAGE, detail.near)
 	if detail.small != detail.near:
 		picture.set_meta(DETAIL, detail)
@@ -260,6 +263,10 @@ func scan(ids: Array[int], at: int, planes: Array[Plane], now: int, until: int) 
 	return at
 
 func tick(eye: Camera3D) -> void:
+	if page_task >= 0 and actors.is_empty() and wanted.is_empty() and resident.is_empty() and Workers.is_done(page_task):
+		Workers.wait_and_forget(page_task)
+		page_task = -1
+		paging = null
 	if not attached or eye == null:
 		return
 	var budget: FrameBudget = FrameBudget.shared()
@@ -302,12 +309,37 @@ func first_fitting(queue: Dictionary[int, Detail], now: int, free_bytes: int) ->
 		queue[first] = item
 	return 0
 
+static func read_pages(image: Image) -> int:
+	var bytes: PackedByteArray = image.get_data()
+	var sample: int = 0
+	for index: int in range(0, bytes.size(), 4096):
+		sample ^= bytes[index]
+	if not bytes.is_empty():
+		sample ^= bytes[-1]
+	return sample
+
+func pages_ready(image: Image) -> bool:
+	if page_task >= 0:
+		if not Workers.is_done(page_task):
+			return false
+		Workers.wait_and_forget(page_task)
+		page_task = -1
+		var ready: bool = image == paging
+		paging = null
+		if ready:
+			return true
+	if not memory.page_in:
+		return true
+	paging = image
+	page_task = Workers.start(read_pages.bind(image), null, true, "TextureStream.pages", true)
+	return false
+
 func advance(now: int, used: int, room: int) -> bool:
 	var queue: Dictionary[int, Detail] = actors if not actors.is_empty() else wanted
 	var promote: int = first_fitting(queue, now, memory.target - used)
 	if promote != 0:
 		var next: Detail = queue[promote]
-		if upload_cost(next.near) > room:
+		if upload_cost(next.near) > room or not pages_ready(next.near):
 			return true
 		replace(instance_from_id(promote) as ImageTexture, next, true)
 		memory.charge(next.character, next.near.get_data_size() - next.small.get_data_size(), next.above_medium)
@@ -326,7 +358,7 @@ func advance(now: int, used: int, room: int) -> bool:
 		if valid and now - current.seen <= HOLD_MS and (not pressure or current.character):
 			expiry += 1
 			continue
-		if valid and upload_cost(current.small) > room:
+		if valid and (upload_cost(current.small) > room or not pages_ready(current.small)):
 			return true
 		memory.charge(current.character, current.small.get_data_size() - current.near.get_data_size(), -current.above_medium)
 		resident.erase(id)
