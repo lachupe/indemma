@@ -108,9 +108,9 @@ func figure_rule() -> void:
 		"zoomed out the figure is drawn larger, at least the floor: x%.2f, %.1f px" % [figure.sizing.held, tall])
 	check(figure.scale == Vector3.ONE and is_equal_approx(figure.figure_height(), EntityView.HEIGHT), "its own size stays: %s" % str(figure.scale))
 	check(ring == null or is_equal_approx(ring.scale.x, ring_size * figure.sizing.held), "the ring at its feet follows the drawn size")
-	figure.marks.set_selected(true)
+	figure.marks.set_targeted(true)
 	figure.sizing.to(factor)
-	check(is_equal_approx(figure.marks.selection.scale.x, figure.sizing.held), "a selection ring made while held is drawn at the factor: %.2f" % figure.marks.selection.scale.x)
+	check(is_equal_approx(figure.marks.target_ring.scale.x, figure.sizing.held), "a selection ring made while held is drawn at the factor: %.2f" % figure.marks.target_ring.scale.x)
 	figure.plate.position.y = EntityView.HEIGHT + 0.32
 	figure.sizing.to(factor)
 	check(is_equal_approx(figure.plate.position.y, (EntityView.HEIGHT + 0.32) * figure.sizing.held), "a plate placed afresh stands over the drawn head: %.2f" % figure.plate.position.y)

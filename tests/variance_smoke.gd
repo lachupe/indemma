@@ -11,6 +11,7 @@ const BANK_ROOM: String = "12641"
 const CAVE_ROOM: String = "9215"
 const TOWN_AREA: String = "Bree"
 const HEDGE_ROOM: String = "5055"
+const MARQUEE: String = "117693"
 const WEST: int = 0
 const HEDGE_SIDE: int = 1
 const EAST: int = 2
@@ -19,6 +20,12 @@ const OUTLINE_SPREAD: float = 0.4
 const OUTLINE_RANGE: float = 1.6
 const SIDE_REACH_MOST: float = 4.8
 const HEDGE_ROOMS: Array[String] = ["5055", "5056", "5071", "2422", "118801", "105945", "11088", "104653"]
+const HEDGE_KINDS: Dictionary[String, Array] = {
+	"105945:north|106306:south": ["forest_edge"],
+	"105945:south|106132:north": ["steep_hillside", "forest_edge"],
+	"11088:west|": ["forest_edge", "bramble"],
+	"118801:north|118811:south": ["bramble"],
+}
 
 var failed: bool = false
 var catalogue: MapCatalogue
@@ -282,14 +289,51 @@ func check_hedge() -> void:
 				continue
 			checked[hedge] = true
 			var layers: Dictionary = posed if hedge == key else pose_course(draw, hedge, id)
-			check_dense_hedges(layers, hedge)
+			check_dense_hedges(layers, way)
+	for edge: String in HEDGE_KINDS:
+		check(checked.has(edge), "The hedge %s is among the closed hedges looked at" % edge)
 
-func check_dense_hedges(tiles: Dictionary, key: String) -> void:
-	var dense: String = "thicket" + SideDraw.VARIANT + str(int(SideDraw.family("thicket").get("closed", 0))) + SideDraw.CLOSING
+func check_dense_hedges(tiles: Dictionary, way: EdgeWay) -> void:
+	var drawn: Dictionary[int, bool] = {}
 	for tile: Vector4i in tiles:
 		for layer: String in tiles[tile]:
 			if SideDraw.base_of(layer) == "thicket":
-				check(layer == dense, "The closed hedge %s is drawn with dense masses" % key)
+				drawn[SideDraw.variant_in(layer)] = true
+				check(layer.ends_with(SideDraw.CLOSING) and not layer.contains(SideDraw.WAY_FRAME),
+					"The closed hedge %s closes its side: %s" % [way.key, layer])
+	var named: Dictionary[int, bool] = {}
+	for kind: String in HEDGE_KINDS.get(way.key, [""]):
+		named[hedge_variant(way, kind)] = true
+	var found := drawn.keys()
+	var wanted := named.keys()
+	found.sort()
+	wanted.sort()
+	check((drawn.is_empty() and not HEDGE_KINDS.has(way.key)) or found == wanted, "The closed hedge %s draws the models its family names, %s: %s" % [way.key, wanted, found])
+
+func hedge_variant(way: EdgeWay, kind: String) -> int:
+	var row := SideDraw.family("thicket")
+	var profiles := TypedRead.dict(TypedRead.dict(row, "closed_profiles"), kind)
+	if profiles.is_empty():
+		return int(row.get("closed", 0))
+	var names := TypedRead.arr(profiles, "default")
+	for face: Array in [[way.runs_a, way.b], [way.runs_b, way.a]]:
+		var runs := face[0] as Dictionary
+		var run := TypedRead.dict(runs, face[1]) if runs.has(face[1]) else TypedRead.dict(runs, "*")
+		var style: String = str(TypedRead.dict(TypedRead.dict(TypedRead.dict(run, "side"), "style"), "hedge").get("kind", ""))
+		if profiles.has(style):
+			names = profiles[style]
+			break
+	if names.is_empty():
+		return int(row.get("closed", 0))
+	return (row["models"] as Array).find(names[crc32(way.key) % names.size()])
+
+func crc32(text: String) -> int:
+	var crc: int = 0xffffffff
+	for byte: int in text.to_utf8_buffer():
+		crc ^= byte
+		for _bit: int in range(8):
+			crc = (crc >> 1) ^ (0xedb88320 if crc & 1 else 0)
+	return crc ^ 0xffffffff
 
 func check_hedge_shape(pieces: Array[Dictionary]) -> void:
 	var rect: Rect2 = catalogue.layout.rect_of(HEDGE_ROOM)
@@ -710,14 +754,20 @@ func check_lid(key: String, roof: MapRoof) -> bool:
 	check(absf(box.position.y - wall_top) < 0.01 and absf(box.position.y - roof.base) < 0.01,
 		"The lid of %s sits on its walls' top (eave %.2f, wall %.2f)" % [key, box.position.y, wall_top])
 	check(absf(box.end.y - (roof.base + roof.rise)) < 0.01, "The lid of %s reaches its own ridge (%.2f)" % [key, box.end.y])
+	var cloth: bool = MARQUEE in roof.rooms or roof.rooms.all(func(id: String) -> bool:
+		return BakedRooms.word(catalogue, id, "wall_look") in MapRoof.CLOTH_LOOKS)
 	if NatureMeshes.mesh("roof_gable") != null:
 		var material := lid.material_override as ShaderMaterial
-		check(material != null and int(material.get_shader_parameter("detail_kind")) == int(roof.covering_kind()["detail"]),
+		var grain: int = Palette.DETAIL_NONE if cloth else int(roof.covering_kind()["detail"])
+		check(material != null and int(material.get_shader_parameter("detail_kind")) == grain,
 			"The lid is drawn with its covering's grain (%s)" % roof.covering)
 		var parts: Array[String] = []
 		for piece: MeshInstance3D in roof.pieces:
 			parts.append(str(piece.name))
-		if roof.covering == "stone":
+		if cloth:
+			check(roof.covering == MapRoof.CLOTH_COVERING and parts.has("Slopes") and not parts.has("Roof"),
+				"The lid of %s, a room of cloth, is a %s roof of cloth, not the town kit: %s" % [key, roof.covering, parts])
+		elif roof.covering == "stone":
 			check(parts.has("StoneRoof") and parts.has("StoneDeck") and not parts.has("Roof"),
 				"The stone lid of %s is built as stone parapet and deck, not the town kit: %s" % [key, parts])
 		else:

@@ -82,22 +82,21 @@ func board(group: GroupState, profile: Dictionary) -> Hud:
 
 func drag_towards_room_info(hud: Hud) -> void:
 	var cards: GroupFrames = hud.group
-	var lead: float = GroupButton.ROOM
-	var edge: float = hud.room_panel_rect().end.x + lead
+	var edge: float = hud.room_panel_rect().end.x
 	var grab: Vector2 = middle(cards, 10)
 	var target := Vector2(20.0, grab.y + 300.0)
 	await lift(grab, target)
-	check(edge > lead and absf(cards.global_position.x - edge) <= 1.0 and cards.group_button.get_global_rect().position.x >= hud.room_panel_rect().end.x - 1.0,
-		"dragged towards Room Info, the block and its Group button stop at its edge: %s, edge %s" % [cards.global_position, edge])
+	check(edge > 0.0 and absf(cards.global_position.x - edge) <= 1.0,
+		"dragged towards Room Info, the block stops at its edge: %s, edge %s" % [cards.global_position, edge])
 	await button(target, false)
 	check(absf(cards.global_position.x - edge) <= 1.0, "and stands there when let go: %s" % cards.global_position)
 	var place: Vector2 = cards.global_position
 	hud.resize_room(Vector2(edge + 80.0, 0.0), Vector2(1.0, 0.0))
 	await settle()
-	var wider: float = hud.room_panel_rect().end.x + lead
+	var wider: float = hud.room_panel_rect().end.x
 	check(wider > edge + 40.0 and absf(cards.global_position.x - wider) <= 1.0 and absf(cards.global_position.y - place.y) <= 1.0,
 		"a wider Room Info moves the block to its new edge, at the same height: %s, edge %s" % [cards.global_position, wider])
-	hud.resize_room(Vector2(edge - lead, 0.0), Vector2(1.0, 0.0))
+	hud.resize_room(Vector2(edge, 0.0), Vector2(1.0, 0.0))
 	await settle()
 	check(stands(cards, place), "and a narrow one again gives it its place back: %s, was %s" % [cards.global_position, place])
 
@@ -114,12 +113,12 @@ func kept_under_hidden_room_info(hud: Hud, file: Dictionary) -> void:
 		await settle()
 		check(not hud.room_panel_rect().has_area() and stands(cards, under), "with Room Info hidden the block stands where it was left: %s" % cards.global_position)
 		var at_avatar: Vector2 = cards.inside(Vector2(under.x, hud.frame.position.y))
-		check(at_avatar.x - GroupButton.ROOM >= hud.frame.get_rect().end.x - 1.0, "the block and Group button still avoid the avatar at its height")
+		check(at_avatar.x >= hud.frame.get_rect().end.x - 1.0, "the block still avoids the avatar at its height")
 		check(WindowFrame.rect_of(cards).position == under, "temporary obstructions never replace the saved place")
 		hud.set_view_mode("log")
 		hud.layout(SCREEN)
 		await settle()
-		var edge: float = hud.room_panel_rect().end.x + GroupButton.ROOM
+		var edge: float = hud.room_panel_rect().end.x
 		check(edge > under.x and stands(cards, Vector2(edge, under.y)) and inside(cards, SCREEN),
 			"Room Info shown again only moves it aside, whole and at the same height: %s, edge %s" % [cards.global_position, edge])
 
@@ -130,13 +129,6 @@ func run() -> void:
 	var profile: Dictionary = {}
 	var hud: Hud = await board(group, profile)
 	var cards: GroupFrames = hud.group
-	WindowFrame.keep(cards, Rect2(SCREEN, cards.size))
-	hud.layout(SCREEN)
-	await settle()
-	check(cards.shown.is_empty() and Rect2(Vector2.ZERO, SCREEN).encloses(cards.group_button.get_global_rect()),
-		"with no members, a saved place near the bottom keeps the whole Group button on screen")
-	cards.put_back()
-	await settle()
 	var chars := RoomChars.new()
 	root.add_child(chars)
 	var targets := TargetState.new()

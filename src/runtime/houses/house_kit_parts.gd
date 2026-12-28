@@ -69,6 +69,7 @@ class Stock:
 	var solids: Dictionary[Array, Array] = {}
 	var parts_short: Dictionary[String, bool] = {}
 	var solids_short: Dictionary[Array, PrimitiveShape] = {}
+	var in_memory: Dictionary[String, Resource] = {}
 	var waits := PackedStringArray()
 	var fetched_on_main: int = 0
 
@@ -117,7 +118,9 @@ class Stock:
 		for file: String in parts_short:
 			var path := TypedRead.text(HouseKitParts.table(), "folder") + file + ".glb"
 			KitLoad.ask(path)
-			if not KitLoad.has(path):
+			if KitLoad.has(path):
+				in_memory[file] = KitLoad.loaded(path)
+			else:
 				there = false
 		return there
 

@@ -6,6 +6,42 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-28 — The Group button now stands with Who, Where, Whois and Comms in the lower right column.
+
+## 2026-12-28 — The stand, rest, sit and sleep menu is now a button beside the smileys on the command line.
+
+## 2026-12-28 — Automatic commands and their answers no longer fill the Transcript; a new setting in Log & Transcript shows them.
+
+## 2026-12-28 — The Shepherdess' cabin shows its own log cabin outside again.
+
+## 2026-12-28 — The spell timers in the stat view now have their gained-effect colour and keep up with a change of theme.
+
+## 2026-12-28 — Underground doorways no longer show lines of earth beside them.
+
+## 2026-12-28 — A small camp's palisade no longer shows a gate where its way is hidden and not yet found.
+
+## 2026-12-28 — Some tree trunks near your character no longer show a gap when seen from afar.
+
+## 2026-12-28 — News you have read no longer counts as unread, and posts you have read are dimmed in the list.
+
+## 2026-12-28 — Left click examines a figure and shows what you can do (blue ring), right click makes it your target (red ring), double click gives it a new random label, and the fight line has a Label ff button. No click attacks.
+
+## 2026-12-28 — A small lamp and lit windows no longer give away where a secret way is.
+
+## 2026-12-28 — Your actions no longer fire on words another player says; rules written for tells and says still work.
+
+## 2026-12-28 — A small lamp and lit windows no longer give away where a secret way is.
+
+## 2026-12-28 — The Dainty Home in Bree has four wide windows and a roof that slopes down to the south.
+
+## 2026-12-28 — The Sorcerer's Stone Tower rises over western Bree again, with its stone foot, covered balcony and slate spire.
+
+## 2026-12-28 — The Hall of Rubies has bronze-edged garnet seams and the tall natural chambers of the Blue Mountains have fractured stone walls.
+
+## 2026-12-28 — Dwarven hall torches and shelves stand clear of wall piers and the central relief.
+
+## 2026-12-28 — Torches and hangings in dwarven halls no longer stand across the stone piers.
+
 ## 2026-12-28 — Tent roofs now look like stretched canvas and hide, and neighbouring tents join without steps.
 
 ## 2026-12-28 — Tents now have cloth or leather roofs instead of house roofs, and elven log cabins are thatched.
@@ -261,39 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-28 — more cliffs beside a room where its description says the way is blocked
 
 ## 2026-12-28 — cliffs beside a room go up or down as its description says
-
-## 2026-12-28 — Where a cave opens onto open land it now shows broken rock round an opening as large as the way through it, instead of a flat upright panel.
-
-## 2026-12-28 — Where a cave opens onto open land it now shows broken rock round an opening as large as the way through it, instead of a flat upright panel.
-
-## 2026-12-28 — Things the room texts still name, lost when answers were matched by words, are back.
-
-## 2026-12-28 — Some worn houses and a mill tower now have as much of their roof missing inside as the description at their doors says.
-
-## 2026-12-28 — Seen from inside, a broken timber roof now shows the sky through its holes.
-
-## 2026-12-28 — Grey Havens: quay boats lie in the water, the log bridge has rails and legs, and the vineyard estate is one legend home.
-
-## 2026-12-28 — Where a cave opens onto open land it now shows broken rock round an opening as large as the way through it, instead of a flat upright panel.
-
-## 2026-12-28 — A shaft between two floors now meets the room it starts from.
-
-## 2026-12-28 — A house, tower or great tree your room describes stands there from your first visit.
-
-## 2026-12-28 — Furniture in rooms keeps its own numbers, a thing named twice stands once, and statues the words say were pulled down are gone.
-
-## 2026-12-28 — Houses whose stone or brick is only told from outside are now stone or brick inside too.
-
-## 2026-12-28 — A small house no longer stands over the yard in front of it, so its door is not buried in the ground.
-
-## 2026-12-28 — underground lakes and rivers with natural rock walls have their water again
-
-## 2026-12-28 — Caves that open onto the land around them now show a ragged rock mouth instead of a flat upright wall.
-
-## 2026-12-28 — A wall of a raised room no longer hangs across a passage that runs beneath it.
-
-## 2026-12-28 — More houses have inside them the walls their own words, or the words outside, speak of.
-
-## 2026-12-28 — Deadly places that can be described are now there to look into.
-
-## 2026-12-28 — A door between two rooms now stands in an open doorway seen from either side.
