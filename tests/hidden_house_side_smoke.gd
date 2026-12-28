@@ -378,13 +378,14 @@ func inside_callers_after_a_visit_outside() -> void:
 	BakedFixture.room_rows(map, {"home": {"sky": BakedRooms.UNDERGROUND}, "lane": {"sky": BakedRooms.ROOFED}, "yard": {"sky": BakedRooms.ROOFED}})
 	map.layout.frames.frame_of["lane"] = &"valley"
 	var facts := {"room": "home", "way": row, "runs": [1], "shut_runs": [2]}
+	var north := Grid.SIDES.find("north")
 	var policy := DiscoveryPolicy.of(map)
 	policy.configure(map, {}, false)
-	check_eq(MapRoomView.shell_blind(map, "home", 0).size(), 1, "with Discovery off, the dark stands behind the way's opening")
+	check_eq(MapRoomView.shell_blind(map, "home", north).size(), 1, "with Discovery off, the dark stands behind the way's opening")
 	policy.configure(map, {}, true)
 	policy.visit("lane")
-	check_eq(MapRoomView.shell_blind(map, "home", 0).size(), 0, "after a visit outside, the covered room has no dark behind its wall")
+	check_eq(MapRoomView.shell_blind(map, "home", north).size(), 0, "after a visit outside, the covered room has no dark behind its wall")
 	check_eq(RoomBuild.runs_of(map, facts), [2], "and its ceiling's edge runs on past the covered way")
 	policy.learn("home", "north")
-	check_eq(MapRoomView.shell_blind(map, "home", 0).size(), 1, "found, the dark stands behind the opening")
+	check_eq(MapRoomView.shell_blind(map, "home", north).size(), 1, "found, the dark stands behind the opening")
 	check_eq(RoomBuild.runs_of(map, facts), [1], "and the ceiling's edge leaves the way clear")
