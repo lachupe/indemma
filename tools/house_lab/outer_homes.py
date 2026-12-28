@@ -63,7 +63,11 @@ OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:house-973", "hut", {}),
     ("space:house-2890", "barn", {"note": "walls not stated: boards are our choice"}),
     ("space:roadside-alehouse", "farmhouse", {}),
-    ("space:house-113693", "cottage", {}),
+    ("space:house-113693", "cottage", {"window_sides": ("front",), "note": "one window, as its words say; its side is our choice"}),
+    ("space:house-11289", "barn", {"paint": "red barn", "note": "red by its name"}),
+    ("space:house-11935", "barn", {}),
+    ("space:flimsy-hut", "hut", {"wall": "board"}),
+    ("space:rundown-entryway", "cabin", {"wall": "board", "sag": True, "note": "walls not stated: boards are our choice"}),
 )
 
 
@@ -182,6 +186,10 @@ def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = fro
                     look = replace(look, wall="board", paint=homes.pick(homes.table()["paints"]["board"], space, "paint"))
                 if "open_sides" in overrides:
                     look = replace(look, open_sides=overrides["open_sides"])
+                if "paint" in overrides:
+                    look = replace(look, paint=homes.said(homes.table()["said_paint"], overrides["paint"]))
+                if "window_sides" in overrides:
+                    look = replace(look, window_sides=overrides["window_sides"], dormer=False)
                 if overrides.get("sag"):
                     look = replace(look, wear=look.wear + ("sag",))
             old = state != "kept"
