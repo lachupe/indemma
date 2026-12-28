@@ -77,3 +77,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 Cause: _stand in map_lighting.gd gave the window share only to a room lit by its window alone; told daylight and open roof got none. 120 rooms (105 told daylight, 15 with an open roof), all separately drawn. Red run 1228-053627-1647454 (0.38 against 0.524), green 1228-054028-1675913.
+
+## Decisions and evidence
+
+28 Dec: landing gate PASSED on 20fe481bb6 (6 of 6 and 12 Python modules, 252 s, run 1228-065152-2365614).
