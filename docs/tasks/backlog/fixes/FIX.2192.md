@@ -11,11 +11,12 @@ verification: {"scenario": "no paved strip along the palisade of the Orkish Outp
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2192-palisade-strip-1228"
 worktree: "mume3d-bf-2192"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2192", "branch": "fix/2192-palisade-strip-1228", "started": "2026-12-28T18:33:56Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "a80fbdb04458", "verdict": "land", "check": ["structure_dial_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-127.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2192 — Orkish Outpost 112256: a pale paved strip lies along the inside of the palisade on forest ground
@@ -35,3 +36,14 @@ Capture rooms: 112256
 ## Decisions and evidence
 
 <storage>/trees794/eight/post/fence.jpg, c_strip.jpg, and before the bake <storage>/trees794/seven/before/fence.png. View: 112256 orbit 285 0.62 28, hour 13. Cause not found.
+
+## Independent review 2026-12-28 · a80fbdb04458 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: a80fbdb04458
+- verdict: land
+- check: structure_dial_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-127.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
