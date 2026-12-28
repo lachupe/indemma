@@ -10,12 +10,13 @@ verification: {"scenario": "Logs in 12356 lie on dry land"}
 topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/bugfixing-ten-all-1228"
-worktree: "bugfix-lead-1227"
-assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/bugfixing-ten-all-1228", "started": "2026-12-28T02:06:40Z"}
-implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 review: {"reviewer": "Opus reviewer a6bf2aa530808fbf3 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "4c17cdca1aaa", "verdict": "land", "check": ["props_smoke"], "source": "storage/bugfixing-ten-1227/review-1900.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
+implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+stage: "handed-over"
+branch: "fix/bugfixing-ten-nobake-1228@782faabb88"
+worktree: "bugfix-lead-1227"
+stage_note: "ready for the coordinator, no bake"
+assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/bugfixing-ten-nobake-1228@782faabb88", "started": "2026-12-28T04:03:33Z"}
 ---
 
 # FIX.1900 — Logs drawn as props stand under the water in 12356: the log kind has no rule to lie on dry land
