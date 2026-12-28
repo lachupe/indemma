@@ -6,42 +6,31 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "Remove only the idle transition after both confirmed trusted replay draws"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "shader_warmup_smoke"
+deep_check: "Controlled marker steps, compare observed restart traces"
 ---
 
 # PERF.295 — Leave the trusted replay marker on its last required draw
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User, 2026-12-28
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Keep going. Find out why we lose cache reuse on startup and how much we can save there. And investigate that 13.6% cave rock regression. Build, test, land.
+
+Are all the other improvement landed or ready to land?
+
+Outcome: Account for repeated requests, shader misses and time spent in the replay stages. Remove a redundant frame only between trusted batches. Keep previous coverage and cold protection.
+Depends on: the trusted replay path of PERF.272. Narrow step towards PERF.230, which still owns full start comparisons.
+Constraints: Preserve ADRs 0478, 0536 and 0539. No skipping draws, pauses or final proof.
+Fact and owner: start.warm_kinds, WarmKindsCensus. ShaderWarmup owns batch sequencing.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Trace a warm restart and distinguish cache misses from pipeline requests. Report the removed frame count separately from elapsed savings.
+- Never advance on an undrawn marker. Wait for the same two drawings. Leave final, cold and traced checks intact.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+shader_warmup_smoke controlled marker and frame checks. Review against recorded laptop restarts.
