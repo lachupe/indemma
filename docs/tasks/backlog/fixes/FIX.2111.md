@@ -77,3 +77,7 @@ Blockers / unverified: <explicit, or none>
 - remaining: found_equivalence_smoke still over its time limit
 - source: storage/bugfixing-ten-1227/review.md, Round 3
 - recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
+
+## Note 2026-12-28
+
+The room_moves_smoke half is in fix/bugfixing-ten-joint-1228 @ d0814097f3 (sent for landing 2026-12-28, passes). Still open: found_equivalence_smoke runs over its 600 s limit; measure it with INDEMMA_MEM_LEDGER=1 TEST_TIMEOUT=1800, then give it a timeout in tests/tiers.txt or fewer layout loads.
