@@ -6,42 +6,43 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "no hidden exit is without secret in the baked edges"}
+topic_plan: "self"
+fast_check: "a test over the baked edges, red first"
+deep_check: "landing gate"
 ---
 
 # FIX.2143 — Five hidden ways are not marked secret, so Discovery mode shows them openly
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the Bugfixing session on 28 Dec while listing the door seats of FIX.2036.
+Outcome: a way the map flags hidden is concealed like every other secret way, whichever of its two faces carries the door flag. Decide per way whether the hidden flag stands for a secret (the default) or is a map error.
+Depends on: none
+Constraints: ADR 0504 (hidden ways are never given away); exits decide passage, readings the view.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: face.secret, written by the edges step from room_facts/presentation.py secret_door(); the client reads it through KnownWays.secret_of().
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No exit with the HIDDEN flag is without `secret` in the baked edges, over the whole map; a test counts it.
+- The six known: 105442 west, 113385 north, 119251 east, 17342 south, 4599 east and 17860 down show no door, name or opening in Discovery mode until found, and show the way once found.
+- A way whose hidden flag is judged a map error is listed with the room's words.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A test over the baked edges, red first; Discovery pictures unfound and found of two of the rooms.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Cause as read, not proven by a run: the hidden face has DOOR and HIDDEN, the way back has no DOOR; exit_rule.without_door() takes the one-sided DOOR off and leaves HIDDEN; secret_door() asks for both, so `secret` is false, while discovery.hidden stays true. Everything that conceals reads `secret`. `door_kept` (FIX.927) already keeps a one-sided door by a seed line. Notes: storage/topics/bugfixing-1224b/2036-findings.md.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
+Updated: 2026-12-28 (CET)
+Commit: none
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: nothing
+Validation: none
+Next action: pick up
+Blockers / unverified: none
