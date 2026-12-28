@@ -40,7 +40,6 @@ WIDEST_RANGE = P.CELL + 2 * (WALL_FACE + P.TIMBER_HOUSE.jetty[0])
 ON_THE_LINE = q(0)
 BESIDE_NEIGHBOUR = WALL_FACE + P.TIMBER_HOUSE.jetty[0]
 BESIDE_DOOR = 4 + P.TIMBER_HOUSE.surround_gap
-DAINTY_WINDOWS = (("north", -1), ("north", 17), ("east", 8), ("west", 8))
 
 
 def _multi_room_fixture(key: str, cells: list[tuple[int, int]], storeys: int, roof: str, covering: str,
@@ -91,10 +90,7 @@ def _multi_room_fixture(key: str, cells: list[tuple[int, int]], storeys: int, ro
 
 def _dainty_full() -> plan.Fixture:
     base = bree._westhill_house("dainty-home", "Dainty Home (117660)", 1, "plaster", "warm_cream", "kopfband", "shuttered")
-    home = base.rooms[0].key
-    windows = tuple(bree._w(home, side, at, source=f"window:{home}-{side}-{at}") for side, at in DAINTY_WINDOWS)
-    return replace(base, openings=(*(o for o in base.openings if o.kind == "door"), *windows), roof="x", roof_ends="gable",
-                   roof_form="mono", roof_high="north", look=plan.Look(pitch=20.0, covering="shingle"))
+    return replace(base, roof="x", roof_ends="gable", roof_form="mono", roof_high="north", look=plan.Look(pitch=20.0, covering="shingle"))
 
 
 NAMED_ANCHORS = {
@@ -202,6 +198,12 @@ def with_own_look(fixture: plan.Fixture, room: str) -> plan.Fixture:
         covering, pitch, ends = own["roofs"]
         fixture = replace(fixture, roof_ends=ends, look=replace(fixture.look, covering=covering, pitch=pitch))
     return fixture
+
+
+def with_set_windows(fixture: plan.Fixture, room: str) -> plan.Fixture:
+    home = fixture.rooms[0].key
+    windows = tuple(bree._w(home, side, at, source=f"window:{home}-{side}-{at}") for side, at in LOOKS["own"].get(room, {}).get("window_places", ()))
+    return replace(fixture, openings=(*(o for o in fixture.openings if o.kind == "door"), *windows)) if windows else fixture
 
 
 def with_accent(fixture: plan.Fixture, room: str) -> plan.Fixture:
@@ -762,7 +764,7 @@ def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], member
     rooms = body.rooms if body else grounds(offsets or [], size)
     if rows is not None:
         around = around or surroundings(rows, member_rooms)
-        fixture, anchor_xz = stood_out(fixture, anchor_xz, around, size)
+        fixture, anchor_xz = stood_out(with_set_windows(fixture, member_rooms[0]), anchor_xz, around, size)
         if body:
             anchor_xz = (q(round(anchor_xz[0], 4)) - body.middle[0], q(round(anchor_xz[1], 4)) + body.middle[1])
         fixture = replace(fixture, higher=higher(fixture) if higher else higher_rooms(rows, member_rooms[0], member_rooms, float(P.STOREY), anchor_xz))
