@@ -10,12 +10,11 @@ verification: {"scenario": "A holed or half gone roof shows the sky inside"}
 topic_plan: "self"
 fast_check: "roofless_ceiling_smoke"
 deep_check: "views before and after"
-stage: "in-progress"
-branch: "fix/1956-part-roofs-1227b"
-worktree: "mume3d-bf-1997"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1997", "branch": "fix/1956-part-roofs-1227b", "started": "2026-12-27T14:40:38Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "9af70f2a067b", "verdict": "land", "check": ["roofless_ceiling_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-106.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+stage: "in-progress"
+branch: "fix/bugfixing-nobake-1228e"
+worktree: "mume3d-bf-1776"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-nobake-1228e", "started": "2026-12-28T11:12:27Z"}
 ---
 
 # FIX.1956 — Seen from inside, a roof with holes or half gone still has a whole ceiling (23 rooms)
