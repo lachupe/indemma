@@ -330,8 +330,8 @@ class TheGapInTheTownRing(unittest.TestCase):
                     dict(cover["behind"], behind=dict(cover["behind"]))):
             self.assertFalse(way_records.cover_ok(bad, "course:fence"), bad)
 
-    def test_a_hidden_face_in_the_rings_gap_is_closed_whatever_it_would_have_worn(self):
-        words = way_records.MADE_LEAVES + way_records.OWN_STANDING + ("growth", "cloth", "curtain", "none", "")
+    def test_a_hidden_face_in_the_rings_gap_gets_the_run_unless_drawn_rocks_fill_it(self):
+        words = way_records.MADE_LEAVES + way_records.OWN_STANDING + ("rocks", "growth", "cloth", "curtain", "none", "")
         worn = [None, {"of": "kit", "family": "stone", "kit": "city", "reach": [0.0, 0.0]}] + [{"of": "leaf", "word": word} for word in words]
         walls = ("none", "kit", "course:city", "model:inn", "land")
         cases = [(wall, own) for wall in walls for own in worn] + [("course:fence", dict(self.COURSE))]
@@ -341,6 +341,10 @@ class TheGapInTheTownRing(unittest.TestCase):
             answers = {"b": {"wall": wall, "cover": own and dict(own)}}
             side_pieces.gap_covers(faces, answers, {"2:south|": {"row": {"cover_wall": dict(self.RUN)}, "off_middle": 0.0, "geo": self.geo()}})
             cover = answers["b"]["cover"] or {}
+            if wall != "none" and own == {"of": "leaf", "word": "rocks"}:
+                if cover != own:
+                    open_to_sight.append((wall, own))
+                continue
             closing = cover.get("behind") if cover.get("of") == "course" else cover
             if not (closing and closing.get("of") == "ring" and way_records.cover_ok(cover, wall)):
                 open_to_sight.append((wall, own))
