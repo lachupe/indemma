@@ -130,6 +130,18 @@ class PlantLevel:
 			result.append(data)
 		return result
 
+static func warm_drawn() -> Array[Dictionary]:
+	var drawn: Array[Dictionary] = []
+	for species: String in SPECIES:
+		for reduced: bool in [false, true]:
+			var made: ArrayMesh = mesh(species, reduced)
+			if made == null:
+				continue
+			var bush := MeshInstance3D.new()
+			bush.mesh = made
+			drawn.append({"piece": bush})
+	return drawn
+
 static func species_of(piece: String) -> String:
 	var species: String = TypedRead.text(NatureKit.entry_of(piece), "thorn_species")
 	return species if SPECIES.has(species) else ""
