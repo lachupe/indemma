@@ -21,10 +21,16 @@ assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "House k
 # FEAT.842 — The elven village and hunting camp by the road to the Havens (1582-1605, 1956-1962) on the house kit: tents of cloth, houses of light wood, a stone hut
 ## Goal and scope
 
-Request: found 2026-12-28 by the House kit worker in the trial pictures of FEAT.842 and FEAT.848.
-Outcome: rooms whose walls are read as canvas or leather wear a cloth roof, and log rooms whose words state no roof wear thatch. 36 cloth or leather rooms wear house roofs today, five of them elven (1585-1588, 1590).
-Depends on: none; branches from bake/nb5-1228.
-Constraints: a roof the room's words state wins; planned elven roofs, house models and kit crowns win before this rule. FEAT.861 owns the interiors of 15005 and 15006.
+Request: the user, 2026-12-28, to the House kit worker: "As[k] codex house kit session to distribute some work. Small elven places, for example."
+Assigned by the Codex House kit lead the same night (board 38b865b2f267): "own the small elven village at 1585 first and elven-only part of
+FEAT.652 there, verify layout from room readings", "Reuse shared House kit mechanics with elven parts. Leave seven towns, castle/tower work to us."
+Outcome: the instance `space:elven-village-2` (30 rooms) looks as its room texts say, on the house kit's shared mechanics.
+Depends on: FIX.1948 (tents of cloth, landed, its look after the bake is unchecked), FEAT.652 (mechanics shared by the families).
+Constraints: MAPEDIT.264 and MAPEDIT.268 (the user, 2026-10-31: one instance; ways in at 1594, 1582 and 1962; the Smoking Chamber a storey below
+1590), MAPEDIT.1449 (the fenced camp's icon at 1581), FIX.834 (1601 over 1602), ADR 0174, 0530, 0548. Nothing may hint at a hidden way that is
+not found: 1581 north, 1583 north and west, 1590 down, 1591 north, 1595 north, 1959 down, 1962 down.
+
+Fact and owner: none new intended; a room's walls and roof keep their owner (`tools/facts.py who`).
 
 ## What the rooms say (data/map/rooms, read 2026-12-28)
 
@@ -49,13 +55,19 @@ the inn and the barn. Read from data/world/rooms.json.gz, not from pictures.
 
 ## Acceptance
 
-- The 36 canvas and leather rooms wear a cloth roof in the game.
-- Log rooms with no stated roof wear thatch, not the elven slate.
-- A stated roof (113409 and 113486 shingle) and every planned elven roof stay as they are.
+- Each row of the table above holds in the baked data and in one picture of the room; no roofed room of the village is without walls or roof.
+- Houses that touch share their roofs as in the other elven towns; 1592+1593 and 1958+1959 each lie under one ridge. (Changed 2026-12-28 by the
+  session: the first wording asked one roof for 1598-1601 alone, which the planner's rule for elven towns does not give.)
+- Unfound ways follow ADR 0504: no hint, except that a house with only hidden doors (1602) shows its painted shut door, and a door the room's own
+  words describe openly (1595 north, "a heavy wooden door with strange symbols") is drawn as that door and stays closed.
+- No position, exit or way in of the instance changes; no room outside the 30 changes; the seven towns' files give the same output.
+- No ratchet or allowance rises.
 
 ## Validation
 
-Smokes: wall_look_roof_smoke, elven_lids_map_smoke. Pictures of 1585, 1587, 1590, 581, 582 and some tents of other peoples.
+Capture rooms: 1585 1587 1592 1594 1596 1598 1603 1958 1962
+
+To be named by the plan (stage 1): the shared mechanics' own tests, one rule test over the village's rooms, pictures after the package's bake.
 
 ## Decisions and evidence
 
