@@ -11,12 +11,13 @@ verification: {"scenario": "Where pressed while Who is awaited is asked once Who
 topic_plan: "self"
 fast_check: "wave4_dialogs_smoke, info_window_smoke"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "feat/corner-tools-1228"
-worktree: "mume3d-uxui"
-assignment: {"session": "005b2e50-c771-5afe-acc0-00004e09fa6d", "name": "UX & UI", "machine": "archalpha", "worktree": "mume3d-uxui", "branch": "feat/corner-tools-1228", "started": "2026-12-28T19:20:33Z"}
-implementers: ["005b2e50-c771-5afe-acc0-00004e09fa6d", "UX & UI", "session of the topic lead"]
 review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-29", "sha": "e09b6b9665e0", "verdict": "land", "check": ["wave4_dialogs_smoke", "last_teller_smoke", "test_static_lambda_connect.py"], "source": "storage/topics/ux-ui/review-corner-1228.md", "topic": {}, "recorded_by": "005b2e50-c771-5afe-acc0-00004e09fa6d"}
+implementers: ["005b2e50-c771-5afe-acc0-00004e09fa6d", "UX & UI", "session of the topic lead"]
+stage: "handed-over"
+branch: "feat/corner-tools-1228@d591b300a5"
+worktree: "mume3d-uxui"
+stage_note: "Gate --landing PASSED at d591b300a5 (9 of 9 smokes, 12 python modules). Independent review: two HOLDs met, LAND at e09b6b9665; the one commit after it adds an await to wave4_dialogs_smoke. Leftovers: FIX.2237. Pictures of the new look still queued; not tried live."
+assignment: {"session": "005b2e50-c771-5afe-acc0-00004e09fa6d", "name": "UX & UI", "machine": "archalpha", "worktree": "mume3d-uxui", "branch": "feat/corner-tools-1228@d591b300a5", "started": "2026-12-28T23:15:13Z"}
 ---
 
 # FEAT.877 — Lower right tools and their windows: questions wait their turn, plain names, no dead buttons
