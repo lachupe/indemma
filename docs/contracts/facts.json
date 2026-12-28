@@ -20849,6 +20849,24 @@
    "drawn_check": "tests/player_bodies_smoke.gd (the body drawn for each seen player, before and after a restart)",
    "ticket": "FIX.2059",
    "state": "settled"
+  },
+  {
+   "id": "street.side_ground",
+   "sees": "what ground the top of a drop wears on a city or road room's side: the side's pavement where it has one, else the room's floor",
+   "stage": "game runtime",
+   "owner": "src/runtime/houses/street_dressing.gd:side_ground",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/room_faces.gd:attach"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/crest_ground_smoke.gd"
+   ],
+   "drawn_check": "tests/crest_ground_smoke.gd",
+   "ticket": "FIX.2018",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
