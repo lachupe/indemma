@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Painted relief and silver distinct from stone in shade, entrance and stairs clear"}
+topic_plan: "self"
+fast_check: "tests/test_rivendell_entrance_vineyard.py"
+deep_check: "Compare 8036 and 8037 with NB5 at noon"
 ---
 
 # FIX.2187 — Rivendell 8037 painted arch and silver plaque look flat and dark under the gallery
