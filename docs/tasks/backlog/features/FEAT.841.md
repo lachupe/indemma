@@ -10,13 +10,13 @@ verification: {"scenario": "Exercise char_items_smoke and TestCommandRunner agai
 topic_plan: "self"
 fast_check: "char_items_smoke"
 deep_check: "TestCommandRunner"
-stage: "handed-over"
-branch: "feat/coin-loot-1227@78062f1a1f"
-worktree: "mume3d-coin"
-stage_note: "Merged deb2541994. Repaired malformed container and score handling, give click and simulated movement. Landing gate passed including all 20 suites."
-assignment: {"session": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "name": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "machine": "archalpha", "worktree": "mume3d-coin", "branch": "feat/coin-loot-1227@78062f1a1f", "started": "2026-12-28T08:52:35Z"}
-implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "codex-inventory"]
 review: {"reviewer": "hightimers", "model": "Codex high", "day": "2026-12-28", "sha": "4990a64130", "verdict": "land", "check": ["inventory_actions_smoke", "net_fuzz_smoke", "protocol_decoder_smoke", "room_steps_smoke"], "source": "storage/readings/indemma-info/timers2.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
+implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "codex-inventory"]
+stage: "handed-over"
+branch: "feat/coin-loot-1227@4990a64130"
+worktree: "mume3d-coin"
+stage_note: "Merged 6a2070b584. Validated container and score handling, give click and simulated movement. Arch landing gate passed including all 20 suites."
+assignment: {"session": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "name": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "machine": "archalpha", "worktree": "mume3d-coin", "branch": "feat/coin-loot-1227@4990a64130", "started": "2026-12-28T09:28:56Z"}
 ---
 
 # FEAT.841 — Bound an inventory read with two info markers and preserve hard timeout
