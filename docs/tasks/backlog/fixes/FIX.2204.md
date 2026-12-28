@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Hardening"
+verification: {"scenario": "On a Graceful Bridge shows one roof, that of the bridge"}
+topic_plan: "self"
+fast_check: "town_sides_smoke"
+deep_check: "landing gate and pictures"
 ---
 
 # FIX.2204 — On a Graceful Bridge 111186: a second roof floats 3.6 above the railing
