@@ -94,35 +94,8 @@ func partial_pool_updates(group: GroupState, card: GroupFrames.CoreCard) -> void
 	group.receive(Protocol.GROUP_UPDATE, {"id": 10, "mp": 70, "mapid": 100})
 	check(not card.moves.estimated and card.moves.figures == "70/100" and KeyHints.hint_of(card) == "Frodo · fine", "the same count again clears the stale flag and hint")
 
-func button_changes_row() -> void:
-	var hud := Hud.new()
-	root.add_child(hud)
-	var group := GroupState.new()
-	root.add_child(group)
-	await settle()
-	hud.layout(Vector2(1920, 1080))
-	var column: GroupFrames = hud.group
-	column.watch(group)
-	await settle()
-	check(column.view.across() and column.button_in_top_row(), "with no group across the top the Group button stands in the top row")
-	var moves: Array[int] = [0]
-	column.block_moved.connect(func() -> void: moves[0] += 1)
-	group.receive("Group.Set", [{"id": 30, "name": "a brown horse", "type": "npc", "hp": 100, "hp-string": "fine"}])
-	check(column.shown.is_empty() and column.follower_shown == [30] and moves[0] == 1 and not column.button_in_top_row(),
-		"a first follower brings the button down once and asks for a new layout: %d" % moves[0])
-	await settle()
-	check(moves[0] == 1 and hud.window_top() >= column.group_button.get_global_rect().end.y,
-		"that layout moves it no further, and windows start below it")
-	group.clear()
-	await settle()
-	check(moves[0] == 2 and column.button_in_top_row(), "without the follower it goes back up: %d" % moves[0])
-	hud.queue_free()
-	group.queue_free()
-	await settle()
-
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
-	await button_changes_row()
 	var hud := Hud.new()
 	root.add_child(hud)
 	var group := GroupState.new()
@@ -145,13 +118,6 @@ func run() -> void:
 
 	column.watch(group)
 	check(column.view.across() and column.shown.is_empty() and column.size.y == 0.0, "the group across the top; no group, nothing in it")
-	var opener: Button = column.group_button
-	var opener_at: Rect2 = opener.get_global_rect()
-	check(opener.is_visible_in_tree() and opener.icon != null and opener.size.is_equal_approx(Vector2.ONE * SystemButtons.SIDE)
-		and opener_at.position.x >= maxf(frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP - 0.5
-		and opener_at.end.x <= column.global_position.x and hud.window_top() >= opener_at.end.y and hud.window_top() <= column.global_position.y,
-		"with no group the Group button stands by the player's frame, clear of it, and takes no height from the windows: %s, frame %s, windows from %s" % [opener_at, frame.get_rect(), hud.window_top()])
-
 	group.receive("Group.Set", members(2, {1: {"hp": null, "maxhp": null, "hp-string": "wounded", "race": "dwarf"}}))
 	check(column.shown == [10, 11] and all_of(tiers_of(column), GroupView.CORE), "two members, two core cards: %s" % str(tiers_of(column)))
 	var first: GroupFrames.CoreCard = column.item_of(10)
@@ -168,15 +134,11 @@ func run() -> void:
 		"the word stays in the card's key hint: %s, %s" % [KeyHints.hint_of(first), KeyHints.hint_of(worded)])
 	var group_end: float = hud.map_corner.position.x - Hud.REGION_GAP
 	check(near(column.position.y, hud.top_strip.get_rect().end.y + Hud.EDGE_PAD, 0.5)
-		and near(column.position.x, maxf(frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP + GroupButton.ROOM, 0.5)
+		and near(column.position.x, maxf(frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP, 0.5)
 		and near(column.column_width, group_end - column.position.x, 0.5)
 		and worded.get_global_rect().end.x <= group_end + 1.0
 		and not first.get_global_rect().intersects(frame.get_rect()),
 		"right of the player's frame, under the top status row, short of the minimap: %s, %s" % [column.get_rect(), first.get_global_rect()])
-	opener_at = opener.get_global_rect()
-	check(opener.is_visible_in_tree() and not opener_at.intersects(first.get_global_rect()) and not opener_at.intersects(worded.get_global_rect())
-		and not opener_at.intersects(frame.get_rect()) and not opener_at.intersects(hud.room_panel_rect()) and opener_at.end.x <= first.get_global_rect().position.x,
-		"with a group the Group button stands left of the cards and covers none: %s, card %s" % [opener_at, first.get_global_rect()])
 	check(near(first.position.y, worded.position.y, 0.5) and first.get_rect().end.x + GroupFrames.CARD_GAP <= worded.position.x + 0.5, "side by side")
 	var tips: bool = false
 	for item: Control in [first, worded, first.hp, first.mana, first.moves]:
