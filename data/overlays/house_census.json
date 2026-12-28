@@ -127,7 +127,9 @@
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Stone_Cottage here"
 		},
 		"mume:10073935": {
-			"house_in_place": {"icon": "hut", "with": "mume:10073935"}
+			"house_in_place": {"icon": "hut", "with": "mume:10073935"},
+			"house_model": "res://data/house_kit/plain/hut-plank-ramshackle-0.0.front.json",
+			"note": "FEAT.633: poorly constructed small hut at the foot of a cliff; ramshackle hut kit plan (walls not stated: planks are our choice)"
 		},
 		"mume:10074273": {
 			"house_in_place": {"icon": "house", "with": "mume:10074273"},
@@ -249,8 +251,8 @@
 		},
 		"mume:11515534": {
 			"house_in_place": {"icon": "house", "with": "mume:11515534"},
-			"house_model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+			"house_model": "res://data/house_kit/plain/ruin-stone-old-0.0.front.json",
+			"note": "FEAT.633: remnants of a pen, masonry crumbled away and patched; stone ruin kit plan"
 		},
 		"mume:11550240": {
 			"house_in_place": {"icon": "house", "with": "mume:11550240"},
@@ -514,8 +516,8 @@
 		},
 		"mume:15381194": {
 			"house_in_place": {"icon": "house", "with": "mume:15381194"},
-			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+			"house_model": "res://data/house_kit/plain/cabin-plank-ramshackle-0.0.front.json",
+			"note": "FEAT.633: hunter's lop-sided old house with beetle-eaten balks; ramshackle cabin kit plan (walls not stated: planks are our choice)"
 		},
 		"mume:15403720": {
 			"house_in_place": {"icon": "house", "with": "mume:15403720"},
@@ -953,8 +955,8 @@
 		},
 		"mume:683199": {
 			"house_in_place": {"icon": "house", "with": "mume:683199"},
-			"house_model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+			"house_model": "res://data/house_kit/plain/cabin-plank-ramshackle-0.0.front.json",
+			"note": "FEAT.633: decaying building that smells of rotting wood; ramshackle plank cabin kit plan"
 		},
 		"mume:6937174": {
 			"house_in_place": {"icon": "hut", "with": "mume:6937174"},
@@ -988,8 +990,8 @@
 		},
 		"mume:7752983": {
 			"house_in_place": {"icon": "house", "with": "mume:7752983"},
-			"house_model": "res://assets/props/meshy-houses/House_Ruined.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+			"house_model": "res://data/house_kit/plain/barn-plank-ramshackle-0.0.front.json",
+			"note": "FEAT.633: old barn, caved in and rotting; ramshackle barn kit plan (walls not stated: planks are our choice; the fallen part is not shown)"
 		},
 		"mume:7762862": {
 			"house_in_place": {"icon": "house", "with": "mume:7762862"},
@@ -1146,8 +1148,8 @@
 		},
 		"mume:9587575": {
 			"house_in_place": {"icon": "house", "with": "mume:9587575"},
-			"house_model": "res://assets/props/meshy-houses/Farmhouse.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Stone_Cottage here"
+			"house_model": "res://data/house_kit/plain/farmhouse-stone-kept-0.0.front.json",
+			"note": "FEAT.633: the farmer's larger stone building, kept; stone farmhouse kit plan"
 		},
 		"mume:9742238": {
 			"house_in_place": {"icon": "house", "with": "mume:14260689"},

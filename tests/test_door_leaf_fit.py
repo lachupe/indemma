@@ -117,6 +117,32 @@ class DoorLeafFitTest(unittest.TestCase):
             test_way_sides_carried.unstaged(got),
         ))
 
+    def walled(self, drawer, outside, inside):
+        size = [2.75, 3.4]
+        row = {
+            "key": "30:east|31:west",
+            "drawer": drawer,
+            "kind": "portal",
+            "leaf": {"kind": "kit", "material": "timber", "size": size},
+            "faces": {
+                "a": {"room": "30", "dir": "east", "frame": "world", "window": {"at": [8.0, 0.0], "width": size[0], "height": size[1]}},
+                "b": {"room": "31", "dir": "west", "frame": "space:house", "window": {"at": [-8.0, 0.0], "width": size[0], "height": size[1]}},
+            },
+            "by": {"leaf": "EdgeWays.door()"},
+        }
+        doc = {"sides": {"schema": 1, "rows": {row["key"]: row}}}
+        way_records.set_walls(doc, {row["key"]: {"faces": {"a": {"wall": outside, "depth": 0.6}, "b": {"wall": inside, "depth": 0.6}}, "hinge": "a"}})
+        return row["faces"]["a"]["window"]["height"], row["leaf"].get("per_face", {}).get("a", {}).get("kind", "kit")
+
+    def test_a_house_front_keeps_its_door_where_a_gate_in_a_yard_and_a_paddock_stay_low(self):
+        low = (way_records.FIELD_GATE_H, "field_gate")
+        for course in way_records.YARD_COURSES:
+            with self.subTest(course=course):
+                self.assertEqual(self.walled("model:space:house", "course:" + course, "kit"), (3.4, "kit"))
+                self.assertEqual(self.walled("way_object", "course:" + course, "kit"), low)
+                self.assertEqual(self.walled("model:space:paddock", "course:" + course, "land"), low)
+                self.assertEqual(self.walled("model:space:garden", "course:" + course, "none"), low)
+
 
 if __name__ == "__main__":
     unittest.main()
