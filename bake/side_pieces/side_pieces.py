@@ -2491,7 +2491,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     flat = flat_of(out_dir, edges)
     from bake.side_pieces import side_frames as sf
     sf.table_rooms(world, table, map_path, overlays_dir)
-    world["open_world"], world["kit_ways"] = True, sk.named_ways()
+    world["open_world"], world["kit_ways"], world["shell_rooms"] = True, sk.named_ways(), frozenset((shell or {}).get("rooms") or ())
     from bake.side_pieces import side_variants
     world["places"] = side_variants.places_of(world.get("desolation"), people, overlays_dir)
     side_hand.check_housed_rooms(world["places"]["housed"], set(world["rooms"]) | {rid for f in (table.get("frames") or {}).values() for rid in f["rooms"]})

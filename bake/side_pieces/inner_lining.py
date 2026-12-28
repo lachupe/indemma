@@ -1,13 +1,13 @@
 """The inner face of a roofed or underground room's side whose line another key holds (side pieces, after owners_before() and the commit).
 
 A room with no way on a side may lose the whole line to the way of the room beside it that does not lead to it: that room's doorway, its leaf
-and its jambs would be the only thing on this side, so the room would show a door it has no exit through. Its own wall is laid flat instead
+and its jambs would be the only thing on this side, so the room would show a door it has no exit through. Its own wall is laid flat instead, the module its own candidate turns to the room (a wall, or the lining behind another face's wall)
 (side_kits.lining_name()), over the stretches such a way holds, on its own side of the line: each module set back to what the holder's stones
 beside it reach into the room. The leaf, the frame and the stone stay the holder's and are seen from its way's rooms. The side stays held
 `stretch`: the line is still the holder's.
 
-Left as they are: a way that leads into the room, a way of a twin drawn on the same spot (side_small.same_place()), a room the frame draws as a
-shell, and a room that stands over the room across the line by a face step or more, which looks down into it."""
+Left as they are: a way that leads into the room, a way of a twin drawn on the same spot (side_small.same_place()), a room the cave shell draws
+(world["shell_rooms"]) or the frame draws as a shell, and a room that stands over the room across the line by a face step or more, which looks down into it."""
 import copy
 import math
 
@@ -16,7 +16,7 @@ from bake.side_pieces import side_small as sm
 from bake.side_pieces import side_stretches as stretches
 from bake.side_plan import side_stand as sstand
 
-WALLS = (sk.KIT, sk.PLAIN)
+WALLS = (sk.KIT, sk.PLAIN, sk.LINING)
 BESIDE = (sk.KIT, sk.PLAIN, sk.LINING, "kit_seam", "kit_door", "kit_mouth")
 
 
@@ -53,16 +53,16 @@ def walled_room(world, e, rec, over):
         return False
     if not ((e.get("kit_a") or {}).get("roofed") or room in (world.get("underground") or ())):
         return False
-    if over.get(room) in (sm.SHELL, sm.SHELL_STOREY):
+    if room in (world.get("shell_rooms") or ()) or over.get(room) in (sm.SHELL, sm.SHELL_STOREY):
         return False
     here, there = (world["rooms"].get(r) or {} for r in (room, e.get("beside")))
     return here.get("floor") is None or there.get("floor") is None or here["floor"] - there["floor"] < sstand.FACE_STEP
 
 
 def shuts_out(c, e, key):
-    """Whether key `key` holds `e`'s line with a way that has a leaf and does not lead to `e`'s room."""
+    """Whether key `key` holds `e`'s line with a way, with a leaf or without, that does not lead to `e`'s room."""
     way = c.by_key.get(key)
-    return bool(way) and sk.leaf_way(c.world, way) and e["a"] not in sm.rooms_of(way) and way.get("far") != e["a"] and not sm.same_place(c.world, e, way)
+    return bool(way) and way.get("kind") in sk.WAY_KINDS and e["a"] not in sm.rooms_of(way) and way.get("far") != e["a"] and not sm.same_place(c.world, e, way)
 
 
 def inward(g):

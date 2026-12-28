@@ -798,13 +798,16 @@ def storey_apart(world, e, way):
 
 
 def stand_of(world, rid):
-    """(west, south, east, north) in cells of room `rid` where the game draws it (world["stands"], side_city.stands_of()), else its own cell; None
-    for a room the world does not hold."""
+    """(west, south, east, north) in cells of room `rid` where the game draws it (world["stands"], side_city.stands_of()), else its own cell, at
+    its scale where it is drawn smaller (world["scales"]); None for a room the world does not hold."""
     st = (world.get("stands") or {}).get(rid)
     if st is not None:
         return tuple(st[:4])
     r = world["rooms"].get(rid) or (world.get("plates") or {}).get(rid)
-    return None if r is None else (r["x"] - 0.5, r["y"] - 0.5, r["x"] + 0.5, r["y"] + 0.5)
+    if r is None:
+        return None
+    half = 0.5 * (world.get("scales") or {}).get(rid, 1.0)
+    return (r["x"] - half, r["y"] - half, r["x"] + half, r["y"] + half)
 
 
 def same_place(world, e, way):
