@@ -33,7 +33,7 @@ Fact and owner: whether a worktree may go: `tools/worktree_sweep.py` (`verdict`)
 ## Acceptance
 
 - After a landing, an idle, clean worktree whose branch adds nothing to origin/main is gone with its local branch, and `.git/swept-worktrees.log` holds branch and SHA.
-- A worktree with uncommitted files, unlanded commits, unpublished records, a process in it or recent activity stays and is named; locked, detached, `-retain-` and landing worktrees are never touched.
+- A worktree with uncommitted files, commits that are only on this machine, unpublished or kept records, a process in it or recent activity stays and is named; pushed, clean ones waiting to land are counted; locked, detached, `-retain-` and landing worktrees are never touched.
 - A sweep that fails or hangs does not fail the landing.
 - The skills indemma-cleanup and indemma-gate-and-hand-over name the command.
 
