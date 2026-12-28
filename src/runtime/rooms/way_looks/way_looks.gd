@@ -220,6 +220,8 @@ static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform
 	WayLid.hang_leaf(view, leaf, turn, Vector3.DOWN, pivot, stretch, offset, WayLid.ASIDE)
 	if "vines" in covering:
 		hang_vines(view, leaf, side, bounds, stretch)
+	if heap:
+		WayRubbleLook.lay(view, holder, turn, leaf, side, size.x * 0.5, tall + HEAP_SIZE.y)
 	var stones: Array[String] = NatureKit.present(NatureKit.BANK_ROCKS)
 	if stones.is_empty():
 		return
