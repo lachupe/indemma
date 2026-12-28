@@ -10,11 +10,12 @@ verification: {"test": "window_move_resize_smoke"}
 topic_plan: "self"
 fast_check: "window_move_resize_smoke"
 deep_check: "none: the smoke drives three screen sizes"
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Bugfixing", "Live session bugs", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/bugfixing-nobake-1228e"
 worktree: "mume3d-bf-1776"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-nobake-1228e", "started": "2026-12-28T12:10:17Z"}
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Bugfixing", "Live session bugs", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "85b10b337868", "verdict": "land", "check": ["window_move_resize_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-108.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2115 — A dragged window can cover the toolbox column's buttons
@@ -59,3 +60,14 @@ Blockers / unverified: whether the user wants windows kept off the column
 - remaining: two native dialogs (data program, request picture) can be dragged over the column while open
 - source: <storage>/readings/hardening-five-1227/review-2115-2146.md
 - recorded_by: 1d3cc1f5-008d-4257-be83-b46dd4ebb562
+
+## Independent review 2026-12-28 · 85b10b337868 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 85b10b337868
+- verdict: land
+- check: window_move_resize_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-108.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
