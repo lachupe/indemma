@@ -5,7 +5,7 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Live session bugs"
+owner: "Bugfixing"
 verification: {"test": "containers_smoke"}
 topic_plan: "self"
 fast_check: "containers_smoke"
@@ -15,8 +15,8 @@ implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Bugfixing", "Live sessio
 stage: "handed-over"
 branch: "fix/window-corpse-1228@3adf3481da"
 worktree: "mume3d"
-stage_note: "Review LAND, gate passed"
-assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live session bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/window-corpse-1228@3adf3481da", "started": "2026-12-28T12:05:18Z"}
+stage_note: "PLEASE LAND sent; taken over from Live session bugs 12-28"
+assignment: {"session": "Bugfixing", "name": "Bugfixing", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/window-corpse-1228@3adf3481da", "started": "2026-12-28T12:55:46Z"}
 ---
 
 # FIX.2146 — A kill seen from far out leaves the corpse too large after zooming in, until the ground is listed again
