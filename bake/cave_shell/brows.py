@@ -135,11 +135,12 @@ def pierced(f, cut):
 
 
 def opened_by_hidden(f, cut):
-    """Whether the storey's hidden ways, all found (rooms.Place.found()), change the hollow along the line of a `cut`'s mouth."""
+    """Whether the storey's hidden ways, all found (rooms.Place.found()), change the hollow along the line of a `cut`'s mouth or
+    in the rock as far as fields.GRID past its two ends, where the brow stands."""
     known = f.kept("known", lambda: known_field(f))
     if known is None:
         return False
-    line = cut.at(cut.deep, np.arange(cut.lo - 2.0 * SCAN, cut.hi + 2.0 * SCAN, SCAN))
+    line = cut.at(cut.deep, np.arange(cut.lo - fields.GRID, cut.hi + fields.GRID, SCAN))
     return bool(((solid_at(f, *line) < 0.0) != (solid_at(known, *line) < 0.0)).any())
 
 
