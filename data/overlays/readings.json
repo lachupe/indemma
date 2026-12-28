@@ -76,6 +76,19 @@
 		"mume:8490842": {"house_words": {"from": "mume:16682965", "walls": "dressed_stone", "walls_quote": "a whitewashed stone-building"}},
 		"mume:8956755": {"house_words": {"from": "mume:16682965", "walls": "dressed_stone", "walls_quote": "a whitewashed stone-building"}},
 		"mume:4985331": {"house_words": {"from": "mume:4502522", "walls": "brick", "walls_quote": "a large brick building"}},
+		"mume:11583915": {
+			"add": [{"prop": "pottery", "origin": "hand", "evidence": "by hand, MAPEDIT.1584 (the user 2026-12-28: \"this model has to go\"); room text: Jars for herbs and spices line the shelf over a stove."}],
+			"suppress": ["drying_herbs"],
+			"curated": true
+		},
+		"mume:11894622": {
+			"suppress": ["drying_herbs"],
+			"curated": true
+		},
+		"mume:12391595": {
+			"suppress": ["drying_herbs"],
+			"curated": true
+		},
 		"mume:15896248": {
 			"curated": true,
 			"suppress": ["column", "hearth", "torch", "bed", "timber_outlook", "roof_timbers"],
@@ -137,6 +150,23 @@
 		"mume:2004822": {"curated": true, "suppress": ["barn", "hut", "tree"], "hand": [{"prop": "barn", "pieces": ["vale_beorn_barn"], "anchor": "floor", "at": [7.8, 8.0], "facing": 180.0, "height": 7.69, "tint": "none", "evidence": "by hand: FEAT.633 (study of Beorn's farm, 2026-12-25); the barn north-east of the middle of 9703, its gable door to the track; the words: \"There are granaries, sheds and barns\""}, {"prop": "barn", "pieces": ["vale_beorn_byre"], "anchor": "floor", "at": [-8.0, 6.5], "facing": 180.0, "height": 6.0, "tint": "none", "evidence": "by hand: FEAT.633 (study of Beorn's farm, 2026-12-25); the byre north-west of the middle of 9703, its door to the track; the words: \"wooden buildings of different sizes\""}, {"prop": "hut", "pieces": ["vale_beorn_shed"], "anchor": "floor", "at": [-8.0, -5.5], "facing": 0.0, "height": 4.79, "tint": "none", "evidence": "by hand: FEAT.633 (study of Beorn's farm, 2026-12-25); a board-roofed shed south-west of the middle of 9703, its door to the track; the words: \"but some have wooden roofs instead\""}], "note": "hand entry, 2026-12-26: Beorn's farm outbuildings (9703): FEAT.633, the study of 2026-12-25. Undo: drop this entry"},
 		"mume:8548524": {"curated": true, "suppress": ["hut"], "hand": [{"prop": "hut", "pieces": ["vale_beorn_shed"], "anchor": "floor", "at": [6.0, 5.0], "facing": 270.0, "height": 4.79, "tint": "none", "evidence": "by hand: FEAT.633 (study of Beorn's farm, 2026-12-25); a shed east of the track of 9700, its door to the track; the words: \"a group of small wooden buildings\""}], "note": "hand entry, 2026-12-26: Beorn's farm outbuildings (9700): FEAT.633, the study of 2026-12-25. Undo: drop this entry"},
 		"mume:11188952": {"curated": true, "suppress": ["next_dunland_granary_raised"], "note": "FEAT.633 (Beorn farm whole-farm review, 2026-12-26): room 9704 is the building itself, with its fitted log walls and roof. Suppress the generic whole-building floor item.", "ceiling_rise": 1.05},
+		"mume:2499445": {
+			"suppress": ["drying_herbs"],
+			"curated": true
+		},
+		"mume:4296223": {
+			"suppress": ["drying_herbs"],
+			"curated": true
+		},
+		"mume:5014262": {
+			"suppress": ["drying_herbs"],
+			"curated": true
+		},
+		"mume:5141210": {
+			"add": [{"prop": "hay", "origin": "hand", "evidence": "by hand, MAPEDIT.1584 (the user 2026-12-28: \"this model has to go\"); room text: wooden frames with patches of grass drying in the wind"}],
+			"suppress": ["drying_herbs"],
+			"curated": true
+		},
 		"mume:6345230": {
 			"suppress": ["shackles"],
 			"hand": [
@@ -155,6 +185,10 @@
 				{"prop": "skull_niche", "pieces": ["trw_skull_niche"], "anchor": "wall", "side": "south", "along": 0.3, "off": 0.25, "up": 1.3, "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "FEAT.799: Uruk Cave (42150): \"Small niches in the walls hold the skulls of vanquished foes\": a niche of skulls. Undo: drop this line"},
 				{"prop": "skull_niche", "pieces": ["trw_skull_niche"], "anchor": "wall", "side": "south", "along": 0.7, "off": 0.25, "up": 1.3, "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "FEAT.799: Uruk Cave (42150): \"Small niches in the walls hold the skulls of vanquished foes\": a niche of skulls. Undo: drop this line"}
 			]
+		},
+		"mume:9028567": {
+			"suppress": ["drying_herbs"],
+			"curated": true
 		},
 		"mume:9151319": {
 			"hand": [
@@ -1960,7 +1994,10 @@
 				{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: lanterns in the pipeweed shop"},
 				{"prop": "barrel", "at": [-4.6, 5.9], "facing": 180, "scale": 0.8, "evidence": "by hand, FEAT.844: Small barrels along the side walls of the pipeweed shop."},
 				{"prop": "barrel", "at": [-2.5, 5.9], "facing": 180, "scale": 0.8, "evidence": "by hand, FEAT.844: Small barrels along the side walls of the pipeweed shop."},
-				{"prop": "barrel", "at": [2.5, 5.9], "facing": 180, "scale": 0.8, "evidence": "by hand, FEAT.844: Small barrels along the side walls of the pipeweed shop."}
+				{"prop": "barrel", "at": [2.5, 5.9], "facing": 180, "scale": 0.8, "evidence": "by hand, FEAT.844: Small barrels along the side walls of the pipeweed shop."},
+				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [-4.6, 5.9], "facing": 180.0, "height": 0.768, "tint": "none", "evidence": "by hand, MAPEDIT.1584; room text: small barrels are stacked around the side walls; the door is west, so both north and south are side walls"},
+				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [-2.5, 5.9], "facing": 180.0, "height": 0.768, "tint": "none", "evidence": "by hand, MAPEDIT.1584; room text: small barrels are stacked around the side walls"},
+				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [2.5, 5.9], "facing": 180.0, "height": 0.768, "tint": "none", "evidence": "by hand, MAPEDIT.1584; room text: small barrels are stacked around the side walls"}
 			],
 			"curated": true,
 			"suppress": ["barrel"]
@@ -4544,6 +4581,8 @@
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Observation Post (1709, grey-havens), a building: proofreading class A1 (I1), \"small enclosed room has been\"; roofed and indoors."
 		},
 		"mume:13554064": {
+			"add": [{"prop": "apothecary_shelf", "origin": "hand", "evidence": "by hand, MAPEDIT.1584 (the user 2026-12-28: \"this model has to go\"); room text: pots and jars fill the shelves, fresh herbs in water-filled vases"}],
+			"suppress": ["drying_herbs"],
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Herbalist (1659, grey-havens), a building: proofreading class A1 (I1), \"tiny but well stocked shop\"; roofed and indoors."
@@ -5068,6 +5107,7 @@
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Fishnet Reception (1768, grey-havens), a building: proofreading class A1 (I2); roofed and indoors. FEAT.633 (2026-12-26): bar is downstairs, suppress stray ale_barrels."
 		},
 		"mume:2536506": {
+			"suppress": ["drying_herbs"],
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Herb Shop (108515, fornost), a building: proofreading class A1 (I1), \"Behind the counter hangs a\"; roofed and indoors."
@@ -5680,6 +5720,8 @@
 			"suppress": ["bridge", "bridge_cross"]
 		},
 		"mume:7912360": {
+			"add": [{"prop": "crate", "origin": "hand", "evidence": "by hand, MAPEDIT.1584 (the user 2026-12-28: \"this model has to go\"); room text: boxes and bags filled with herbs and dried plants"}],
+			"suppress": ["drying_herbs"],
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Herbalist (8039, rivendell), a building: proofreading class A1 (I1), \"this room is unremarkable\"; roofed and indoors."

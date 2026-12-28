@@ -5567,7 +5567,7 @@
 			]
 		},
 		"drying_herbs": {
-			"_comment": "Herbs hung to dry from a rail; pipe-weed leaves in a pipe-weed shop.",
+			"_comment": "Herbs or pipe-weed leaves hung to dry on strings.",
 			"place": "wall",
 			"footprint": 0.8,
 			"max": 1,
