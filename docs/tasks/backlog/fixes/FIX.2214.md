@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Hardening"
 ---
 
 # FIX.2214 — The check for unchanged rooms reopens cured tickets: it does not see a changed model, texture or neighbour, nor a cure that landed one package earlier
