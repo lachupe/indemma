@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Hardening"
+verification: {"scenario": "the roof of the Mayor's Office meets its walls"}
+topic_plan: "self"
+fast_check: "lid_height_map_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2208 — The Mayor's Office 2217: the roof stands 1.44 above its walls
