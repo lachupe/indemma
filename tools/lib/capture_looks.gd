@@ -7,6 +7,12 @@ const AfloatBob = preload("res://src/runtime/bodies/afloat_bob.gd")
 const CoverClutter = preload("res://src/runtime/world/cover_clutter.gd")
 const LAYERS: Array[String] = ["land", "distant", "horizon", "spaces", "rooms", "bake", "edges", "surround", "water", "figure", "particles", "boats", "cover"]
 
+var _candidate: Dictionary[int, float] = {}
+var _view: Transform3D
+var _zoom: float
+var _eyes: bool
+var _mode: int = 0
+
 var app: MapExplorer
 var hidden: PackedStringArray = []
 var pieces: PackedStringArray = []
@@ -245,8 +251,67 @@ func accent(args: PackedStringArray) -> String:
 	app.window.reload_visuals()
 	return ""
 
-## What a frame costs as it stands, over `frames` drawn frames, into `reply`.
+func scale_probe(tree: SceneTree, mode: int) -> Dictionary:
+	var zoom: float = float(app.window.get_meta(DialFollow.ZOOM_META, 0.0))
+	var view := tree.root.get_camera_3d().global_transform
+	if mode == 41:
+		_candidate.clear()
+		_view = view
+		_zoom = zoom
+		_eyes = app.first_person
+	var fixed := view.is_equal_approx(_view) and is_equal_approx(zoom, _zoom) and _eyes == app.first_person
+	var mismatch := 0 if fixed and (mode == 41 or mode == _mode + 1) else 1
+	var scale_mismatch := 0
+	var small := 0
+	var seen := 0
+	var known := 0
+	var ranks := 0
+	var changed := 0
+	for child: Node in tree.root.find_children("*", "MultiMeshInstance3D", true, false):
+		var batch := child as MultiMeshInstance3D
+		if not batch.has_meta(DialLevels.PLANT_SCALE):
+			continue
+		seen += 1
+		var count := batch.multimesh.visible_instance_count
+		ranks += batch.multimesh.instance_count if count < 0 else count
+		if not batch.has_meta(DrawReach.META_OWN_BIAS):
+			mismatch += 1
+			continue
+		var id := batch.get_instance_id()
+		var own: float = batch.get_meta(DrawReach.META_OWN_BIAS)
+		if mode == 41:
+			_candidate[id] = own
+		if not _candidate.has(id):
+			mismatch += 1
+			continue
+		known += 1
+		var original := _candidate[id]
+		var tagged: float = batch.get_meta(DialLevels.PLANT_SCALE)
+		if not is_equal_approx(original, 1.0 if _eyes else tagged):
+			scale_mismatch += 1
+		var reduced := original < 1.0
+		small += int(reduced)
+		var expected := 1.0 if app.first_person or (mode == 43 and reduced) else original
+		if not is_equal_approx(own, expected):
+			mismatch += 1
+		if reduced and mode == 42 and fixed and _mode == 41 and not app.first_person:
+			DrawReach.levels(batch, 1.0)
+			changed += 1
+		elif reduced and mode == 43:
+			DrawReach.levels(batch, original)
+			changed += 1
+	_mode = mode
+	mismatch += _candidate.size() - known
+	return {"mode": mode, "zoom": zoom, "eyes": app.first_person, "fixed": fixed, "mismatch": mismatch, "scale_mismatch": scale_mismatch,
+		"batches": seen, "below_one": small, "active_ranks": ranks, "changed": changed}
+
 func stats(tree: SceneTree, frames: int, reply: Dictionary) -> void:
+	if frames >= 41 and frames <= 44:
+		reply["probe"] = scale_probe(tree, frames)
+		frames = 36
+		for settle_frame: int in range(8):
+			await RenderingServer.frame_post_draw
+	var objects := 0.0
 	var calls: float = 0.0
 	var primitives: float = 0.0
 	# The GPU's own time for the window's viewport (frame_ms is the wall clock, which an off-screen display may cap).
@@ -259,10 +324,12 @@ func stats(tree: SceneTree, frames: int, reply: Dictionary) -> void:
 	for i: int in range(frames):
 		await RenderingServer.frame_post_draw
 		calls += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+		objects += Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)
 		primitives += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
 		gpu += RenderingServer.viewport_get_measured_render_time_gpu(viewport)
 	reply["frames"] = frames
 	reply["draw_calls"] = roundi(calls / frames)
+	reply["objects"] = roundi(objects / frames)
 	reply["primitives"] = roundi(primitives / frames)
 	reply["frame_ms"] = snappedf((Time.get_ticks_usec() - started) / 1000.0 / frames, 0.01)
 	reply["gpu_ms"] = snappedf(gpu / frames, 0.01)
