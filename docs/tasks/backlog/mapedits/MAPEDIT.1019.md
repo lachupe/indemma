@@ -9,7 +9,6 @@ owner: "unassigned"
 request_id: "acc070f17580a3870d5c908fc4c00aed"
 requested_at: "2026-11-18T23:46:05Z"
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227", "d168e386-1efa-4b99-888d-e750baee4f8e", "mapedit-1019"]
-blocked_on: "user"
 ---
 
 # MAPEDIT.1019 — mmm, landmarks, this needds to be much, much higher and special
