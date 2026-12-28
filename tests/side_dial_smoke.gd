@@ -21,6 +21,25 @@ class HeldReader:
 	func take(resolved: String) -> Resource:
 		return ResourceLoader.load(resolved)
 
+class LateWave:
+	extends SideFill
+
+	func begin_piece(draw: SideDraw, kind: String) -> void:
+		var rows := PackedByteArray()
+		rows.resize(SideChunks.ROW_SIZE)
+		rows.encode_u16(2, 1)
+		rows.encode_u16(24, 20)
+		rows.encode_u16(26, 140)
+		_games.append(Vector4i.ZERO)
+		_wave.append(0)
+		_made.resize(1)
+		_decoded.append({"names": PackedStringArray([kind, "core"]), "edges": PackedStringArray(["a"]), "game_edges": PackedInt32Array([0]),
+			"drawn": PackedStringArray([kind]), "needs": PackedStringArray([kind]), "across": PackedVector3Array([Vector3.RIGHT]),
+			"rows": rows, "count": 1, "banks": [], "kits": [], "lines": []})
+		stage = NAMING
+		step(draw, true)
+		learn_some(draw, 0)
+
 class StaleDraw:
 	extends SideDraw
 
@@ -212,7 +231,9 @@ func late_model_facts() -> void:
 		KitLoad.reader = was
 		return
 	var draw := SideDraw.new()
-	draw.learn(PackedStringArray([kind]))
+	var wave := LateWave.new()
+	wave.begin_piece(draw, kind)
+	check(wave.stage == SideFill.LEARNING, "the learning slice ended before the worker snapshot")
 	var standing: Dictionary = (draw.shared_facts()[kind] as Dictionary).duplicate(true)
 	held.done = true
 	var polls: int = 0
@@ -221,8 +242,11 @@ func late_model_facts() -> void:
 		polls += 1
 	KitLoad.mode = KitLoad.Mode.OFFLINE
 	KitLoad.reader = was
-	draw.learn(PackedStringArray([kind]))
-	var late: Dictionary = (draw.shared_facts()[kind] as Dictionary).duplicate(true)
+	check(not draw.shared_facts().has(kind), "the arriving model invalidated its stand-in between learning slices")
+	wave.fill_now(draw)
+	var layers := TypedRead.dict(wave.posed[Vector4i.ZERO], "layers")
+	check(TypedRead.int_of(TypedRead.dict(layers, kind), "count") == 1, "the first wave still draws the piece after replacement")
+	var late := TypedRead.dict(draw.shared_facts(), kind)
 	var fresh := SideDraw.new()
 	fresh.learn(PackedStringArray([kind]))
 	var early: Dictionary = (fresh.shared_facts()[kind] as Dictionary).duplicate(true)
