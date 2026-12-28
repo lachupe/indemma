@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Use an observed shield and sanctuary cast, a stored duplicate, a blind and a charm, then remove and reset"}
+topic_plan: "self"
+fast_check: "stat_peek_smoke"
+deep_check: "effects_strip_smoke and indemma-libs TestCommandFlow"
 ---
 
 # FEAT.850 — Show spell timers on character effects and the stat peek, track targets and group sanctuary
