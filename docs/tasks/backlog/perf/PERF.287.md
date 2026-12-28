@@ -50,3 +50,7 @@ Counted on main 6bd69ee953 (storage/topics/room-data-1227/287.md): in play no re
 ## Note 2026-12-28
 
 Measured, no change. Keeping every row removes the repeats (73,231 -> 3) but loading without the shader set stays 20.9 against 21.3 s and peak memory rises 10,072 -> 10,955 MB (one pair, busy machine). In play there are no repeats at all. Evidence: storage/topics/room-data-1227/287.md.
+
+## Parked by the user 2026-12-28
+
+The user, 2026-12-28, asked whether PERF.286 and PERF.287 may come off the 0.5.0 list: "Ok, take them off, park and discuss later". Measured, no change made; off the release list.
