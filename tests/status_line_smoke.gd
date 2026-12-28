@@ -207,16 +207,17 @@ func run() -> void:
 	var xp_at: Rect2 = hud.status_corner.xp_bar.get_global_rect()
 	var tp_at: Rect2 = hud.status_corner.tp_bar.get_global_rect()
 	var system_at: Rect2 = hud.system.get_global_rect()
-	var right_edge: float = screen.x - Hud.EDGE_PAD
-	check(hud.system.visible and absf(system_at.end.x - right_edge) < 0.01 and absf(system_at.end.y - (screen.y - Hud.EDGE_PAD * 0.5)) < 0.01
+	var right_edge: float = hud.right_edge(screen)
+	check(hud.system.visible and absf(system_at.end.x - right_edge - hud.strip_reserve()) < 0.01 and absf(system_at.end.y - (screen.y - Hud.EDGE_PAD * 0.5)) < 0.01
 		and absf(purse_at.end.x - right_edge) < 0.01 and settings_at.end.x <= purse_at.position.x + 0.01
 		and badges.alertness.get_index() < badges.mood.get_index() and badges.mood.get_index() < stats.effort.get_index()
 		and settings_at.end.y <= system_at.position.y - StatusCorner.GROUP_GAP
-		and absf(right.end.x - right_edge) < 0.01 and absf(right.end.y - (settings_at.position.y - Hud.STATUS_GUTTER * 2.0 - StatusCorner.PROGRESS_HEIGHT)) < 0.01
+		and absf(right.end.x - right_edge) < 0.01 and absf(right.end.y - (settings_at.position.y - Hud.STATUS_GUTTER * 2.0 - StatusCorner.PROGRESS_ROW)) < 0.01
 		and hud.status_corner.progress_row.visible and progress_at.position.y >= right.end.y and progress_at.end.y <= settings_at.position.y
-		and xp_at.end.x < tp_at.position.x and is_equal_approx(tp_at.position.x - xp_at.end.x, StatusCorner.PROGRESS_GAP)
+		and is_equal_approx(xp_at.position.x, tp_at.position.x) and is_equal_approx(xp_at.size.x, tp_at.size.x)
+		and is_equal_approx(tp_at.position.y - xp_at.end.y, StatusCorner.PROGRESS_GAP) and tp_at.end.y <= settings_at.position.y
 		and is_equal_approx(xp_at.size.y, StatusCorner.PROGRESS_HEIGHT) and is_equal_approx(tp_at.size.y, StatusCorner.PROGRESS_HEIGHT),
-		"right-aligned bottom up: system strip, modes + small purse money, thin XP + TP bars side by side, figures: %s, %s, %s, %s on %s"
+		"right-aligned bottom up: system strip, modes + small purse money, thin XP line over the TP line, figures: %s, %s, %s, %s on %s"
 		% [system_at, settings_at, purse_at, right, screen])
 	var console_at: Rect2 = console.get_global_rect()
 	check(console_at.encloses(left) and left.end.x <= console.input.get_global_rect().position.x + 0.5,
@@ -440,6 +441,14 @@ func run() -> void:
 	await click(arm)
 	peek_over()
 	check(sent_since(mark) == ["stat"], "a click on any of them while they wait sends nothing")
+	say("MMapper.Char.Score", {"reply": "score", "hp": 44, "maxhp": 100})
+	check(stats.waiting(StatsBar.STAT), "pool counts do not answer stat")
+	say("MMapper.Char.Score", {"ob": 60, "db": 42, "pb": 55})
+	app.char_sheet.stated_at["score"]["ob"] = app.char_sheet.now() - 15.0
+	app.char_sheet.stated_at["stat"]["ob"] = app.char_sheet.now() - 20.0
+	say("MMapper.Char.Score", {"hp": 43})
+	check(stats.figure_age("ob") >= 15.0, "a pool count leaves bonus ages untouched")
+	check(stats.waiting(StatsBar.STAT), "a concurrent marked read does not acknowledge stat")
 	say("MMapper.Char.Stat", {"ob": 61, "db": 43, "pb": 56, "armour": 45, "affects": [], "wounds": []})
 	check(not stats.waiting(StatsBar.STAT) and not ob.disabled and stats.figure_text("ob") == "OB 61"
 		and stats.figure_text("armour") == "Arm 45%" and is_equal_approx(ob.modulate.a, StatsBar.ALPHA_FRESH),
@@ -542,8 +551,8 @@ func run() -> void:
 		var purse: Rect2 = hud.status_corner.purse_money.get_rect()
 		var figures: Rect2 = stats.get_rect()
 		check(not badges.labelled and badges.mood.text == "aggressive" and stats.effort.text == "normal"
-			and is_equal_approx(purse.end.x, width - Hud.EDGE_PAD) and rect.end.x <= purse.position.x + 0.01
-			and is_equal_approx(figures.end.x, width - Hud.EDGE_PAD)
+			and is_equal_approx(purse.end.x, hud.right_edge(Vector2(width, 800.0))) and rect.end.x <= purse.position.x + 0.01
+			and is_equal_approx(figures.end.x, hud.right_edge(Vector2(width, 800.0)))
 			and rect.position.x >= console.get_rect().end.x and figures.position.x >= console.get_rect().end.x,
 			"at %d wide the settings and purse money are right-aligned, clear of the log: %s, %s; %s, %s" % [int(width),
 				badges.mood.text, stats.effort.text, rect, figures])
@@ -594,15 +603,15 @@ func run() -> void:
 
 	# -- The action model is asked before `stat` goes --
 	await asked()
-	hud.variables.target_value.text = "Tgt: " + "very long orc chieftain name ".repeat(3)
-	hud.variables.door_value.text = "Door: " + VariablesLine.NONE
+	hud.variables.target_value.text = VariablesLine.TARGET_LABEL + "very long orc chieftain name ".repeat(3)
+	hud.variables.door_value.text = VariablesLine.DOOR_LABEL + VariablesLine.NONE
 	hud.variables.visible = true
 	hud.variables.target_value.visible = true
 	hud.variables.door_value.visible = true
 	var var_w: float = hud.variables.wanted_width(280.0)
 	hud.variables.size = Vector2(var_w, HudStyle.HIT)
 	await settle(2)
-	check(hud.variables.door_value.size.x >= 55.0 and hud.variables.target_value.size.x > hud.variables.door_value.size.x,
+	check(hud.variables.door_value.size.x >= hud.variables.button_span(hud.variables.door_value, "door: " + VariablesLine.NONE) - 1.0 and hud.variables.size.x <= 280.0 + 0.5 and hud.variables.target_value.size.x > hud.variables.door_value.size.x,
 		"long target leaves door placeholder readable: tgt=%.1f door=%.1f" % [
 			hud.variables.target_value.size.x, hud.variables.door_value.size.x])
 	hud.variables.refresh()

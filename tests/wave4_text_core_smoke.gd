@@ -6,6 +6,7 @@ var failed: bool = false
 func run() -> void:
 	check_text_feed()
 	check_reader_state()
+	check_unanswered_read()
 	check_comms_feed()
 	check_comms_copies()
 	check_group_tell_evening()
@@ -227,6 +228,42 @@ func check_reader_state() -> void:
 	check(bool(reader.room_fixture["available"]) and reader.refresh_command_for_room() == "check",
 		"room fixture mailbox prepares check command")
 	ground.free()
+	reader.free()
+
+func check_unanswered_read() -> void:
+	var reader := TextReaderState.new()
+	var t: Array[float] = [1000.0]
+	reader.clock = func() -> float: return t[0]
+	var opened: Array = []
+	reader.document_opened.connect(func(_scope: String, doc: Dictionary) -> void:
+		opened.append(doc))
+	reader.note_command("map")
+	reader.feed_terminal("o HP:Fine>", true)
+	t[0] += 1.0
+	reader.feed_terminal("   ###\n\n  #\no HP:Fine>", true)
+	check(opened.size() == 1 and str(opened[0]["body"]) == "   ###\n\n  #",
+		"a reply after an empty prompt is kept whole: %s" % [opened])
+
+	reader.note_command("map global")
+	reader.feed_terminal("o HP:Fine>", true)
+	check(reader.awaiting_reply(), "a read just asked is still waited for after an empty prompt")
+	t[0] += TextReaderState.REPLY_WAIT + 1.0
+	check(not reader.awaiting_reply(), "a read with no reply frees the next command in a quiet room")
+	reader.note_command("map global")
+	reader.feed_terminal("o HP:Fine>", true)
+	t[0] += TextReaderState.REPLY_WAIT + 1.0
+	reader.feed_terminal("Alder tells you 'hello'\no HP:Fine>", true)
+	check(not reader.awaiting_reply() and opened.size() == 1 and reader.docs_for("global", "viewed").size() == 1,
+		"a read with no reply takes no later text: %s" % [opened])
+
+	var readers := SessionReaders.new()
+	readers.text_reader = reader
+	for reason: String in [SessionReaders.LINK_DOWN, SessionReaders.LEFT_GAME]:
+		reader.note_command("map")
+		readers.forget(reason)
+		check(not reader.awaiting_reply(), "%s ends a read at once" % reason)
+		reader.feed_terminal("Alder tells you 'hello'\no HP:Fine>", true)
+		check(opened.size() == 1 and reader.docs_for("global", "viewed").is_empty(), "nothing is stored after %s" % reason)
 	reader.free()
 
 func check_comms_feed() -> void:
@@ -494,8 +531,8 @@ func check_skill_intel() -> void:
 		hunt_updates.append([active, info]))
 	intel.locate_updated.connect(func(rows: Array[Dictionary], disc: String) -> void:
 		locate_updates.append([rows, disc]))
-	intel.scout_updated.connect(func(dir: String, lines: PackedStringArray, src: String) -> void:
-		scout_updates.append([dir, lines, src]))
+	intel.scout_updated.connect(func(dir: String, lines: PackedStringArray) -> void:
+		scout_updates.append([dir, lines]))
 
 	intel.note_command("track")
 	intel.feed_terminal("You smell some tracks of an Orc leading east (fresh).\nTracks of a wild boar leading west.\no HP:Fine>", true)
@@ -526,7 +563,7 @@ func check_skill_intel() -> void:
 
 	intel.note_command("scout n")
 	intel.feed_terminal("To the north you see two riders.\n", true)
-	check(scout_updates.size() == 1 and scout_updates[0][0] == "north" and scout_updates[0][2] == "scout",
+	check(scout_updates.size() == 1 and scout_updates[0][0] == "north",
 		"scout captures direction output")
 
 	intel.note_command("scout n")

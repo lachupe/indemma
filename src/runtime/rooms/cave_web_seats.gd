@@ -148,17 +148,20 @@ func failed() -> bool:
 	return FanOut.finished(group) and unread
 
 static func finish_all(catalogue: MapCatalogue) -> void:
-	if catalogue == null:
+	var store: TileStore = TileStore.kept_on(catalogue)
+	if store == null or not store.has_meta(DESK):
 		return
-	var desk: Desk = _desk_of(TileStore.of(catalogue))
+	var desk := store.get_meta(DESK) as Desk
 	for job: CaveWebSeats in desk.running:
 		job.wait_done()
 	desk.running.clear()
 
-static func why_none(room: Node) -> String:
+static func why_none(room: MapRoomView, spec: Dictionary, side: int, toward: String, near: Vector3 = Vector3.INF) -> String:
 	var job: CaveWebSeats = of(room)
 	if job != null and job.unread:
 		return "the drawn rock could not be read, so no web was measured"
+	if not take(room, spec, [] as Array[Vector3], side, toward, near).is_empty():
+		return "every seat the drawn rock holds here is taken"
 	return "no drawn rock holds a web here"
 
 static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], side: int, toward: String, near: Vector3 = Vector3.INF) -> Dictionary:
@@ -335,12 +338,13 @@ func launch(field: CaveRoomField, store: TileStore, layout: MapLayout, id: Strin
 	unread = true
 	_field = field
 	_store = store
-	_desk = _desk_of(store)
-	_reap(_desk)
+	var desk: Desk = _desk_of(store)
+	_desk = desk
+	_reap(desk)
 	_gather(layout, id)
 	group = FanOut.start(_run, 1, "web seats")
 	if group >= 0:
-		_desk.running.append(self)
+		desk.running.append(self)
 
 func wait_done() -> void:
 	FanOut.wait(group)

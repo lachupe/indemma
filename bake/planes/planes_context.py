@@ -14,6 +14,7 @@ class PlanesContext:
     hold: set = field(default_factory=set)
     regions: dict = field(default_factory=dict)
     rock_edges: dict = field(default_factory=dict)
+    level_floor: set = field(default_factory=set)
     side_facts: dict = field(default_factory=dict)
     land_shapes: dict = field(default_factory=dict)
     footprint_cells: set = field(default_factory=set)

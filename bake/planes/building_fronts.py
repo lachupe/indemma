@@ -433,7 +433,8 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
     behind; its fill capped at FILL_MOST over the land as it was outside the footprint (so its outline never stands a cliff of its own).
     A door off a bridge (the plate's kind "bridge"): the water the planes stage later lets in under the deck (bake/water/dock_wet.py) reaches the
     whole classes.bin texel (CLASS_K fine points square) of the deck's edge, and the game sees it (ModelFooting.wet_at(); it moves no
-    stood front off water): the footprint keeps off every texel the bridge's own cell touches, the front standing GAPS past the line.
+    stood front off water): the footprint and the game's samples of the box (box_wet()) keep off
+    every texel the bridge's own cell touches, the front standing GAPS past the line.
     Where the doorway's spot holds no seat the front slides along the side (slides_of(), ADR 0163); where none holds anywhere along it, the
     last resort stands it inside against the wall, clear of the room's walkable core `core` (bool on the window, rim_seat()). `wet`: the
     window's water (bool, or None): no seat takes a point of it under the model's box (it is `held`); a seat whose box the game would
@@ -484,6 +485,8 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
     if m.get("set_into") in CLIFF_SET:
         row["set_into"] = m["set_into"]
     seen = deck_texels(out, jj, ii) if plate.get("kind") == "bridge" else None
+    if seen is not None and class_water is not None:
+        class_water = class_water | seen
     why = None
     rock_door = m["piece"] == ROCK_DOOR
     if rock_door and not rock_at(hd, out, along, floor, at0, width):
@@ -615,17 +618,23 @@ def face_rise(hd, out, along, floor, width, depth):
 def before_face(hd, out, along, floor, width, depth, at, core, over=None):
     """Where a MOVED front (no seat laid anywhere, lay()) stands where its doorway faces a face: None where the land beyond the line under its
     box rises no more than FACE_KEEP over the floor (it stands on the line, as moved), else the `back` (units short of the side line, its
-    row `inside`) of the nearest spot inside its room, BACK_IN first in steps of POINT / 2, whose box the land rises least over -- the first
+    row `inside`) of the nearest spot inside its room, also where the box on the line would lie over another house, BACK_IN first in steps of POINT / 2, whose box the land rises least over -- the first
     at FACE_KEEP or under -- its box clear of the room's walkable core and of another house (`over`); None where no such spot is. Pure."""
     across = np.abs(along - at) <= width / 2.0
-    if face_rise(hd, out, along - at, floor, width, depth) <= FACE_KEEP:
+    crowded = over is not None and over({"width": width, "depth": depth, "along": at, "inside": False}) is not None
+    if not crowded and face_rise(hd, out, along - at, floor, width, depth) <= FACE_KEEP:
         return None
     reach = float(max(-out[core].max(), 0.0)) if core is not None and core.any() else -float(out.min())
+    def free(back):
+        box = (out >= -depth - back) & (out <= -back) & across
+        return (back + depth + CORE_CLEAR <= reach + 1e-9 and not (core is not None and (box & core).any())
+                and not (over and over({"width": width, "depth": depth, "along": at, "inside": True, "back": back})))
+    if crowded:
+        return next((back for back in BACKS if free(back)), None)
     best, least = None, np.inf
     back = BACK_IN
     while back + depth + CORE_CLEAR <= reach + 1e-9:
-        box = (out >= -depth - back) & (out <= -back) & across
-        if not (core is not None and (box & core).any()) and not (over and over({"width": width, "depth": depth, "along": at, "inside": True, "back": back})):
+        if free(back):
             rise = face_rise(hd, -out - back, along - at, floor, width, depth)
             if rise < least:
                 best, least = round(back, 2), rise

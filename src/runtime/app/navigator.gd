@@ -130,12 +130,12 @@ func request_room(id: String, relocate: bool = false, walked: String = "") -> bo
 	if BakedRooms.deathtrap(ports.map.catalogue(), id):
 		ports.ui.flash("DEATHTRAP — entry blocked: " + ports.map.catalogue().room_table.name_of(id))
 		return false
-	ports.ui.begin_position()
+	ports.ui.hold_present()
 	if id != ports.body_view.body_room and not ports.body_view.body_how.is_empty():
 		ports.body_view.confirm_body(false)
 		session_controller.update_body_look()
 	var done: bool = confirm_room(id, relocate, -1, walked)
-	ports.ui.end_position()
+	ports.ui.release_present()
 	return done
 
 func room_of_reference(word: String) -> String:
@@ -191,9 +191,9 @@ func follow_exit(direction: String, target: String) -> void:
 ## ghost is out, when only the body moves and the ghost keeps looking where it is.
 func confirm_room(id: String, relocate: bool = false, received_ms: int = -1, walked: String = "") -> bool:
 	FrameBudget.begin(&"step")
-	ports.ui.begin_position()
+	ports.ui.hold_present()
 	var done: bool = take_room(id, relocate, received_ms, walked)
-	ports.ui.end_position()
+	ports.ui.release_present()
 	FrameBudget.end()
 	return done
 
@@ -360,7 +360,7 @@ func room_dressed(id: String) -> void:
 ## in and out are, so that arrivals come through the right one.
 func place_people(id: String) -> void:
 	ports.session.occupants.await_floor()
-	ports.session.occupants.forget_corpses(id)
+	ports.session.occupants.enter_room(id)
 	FrameBudget.begin(&"step.people.doors")
 	ports.session.occupants.doors = walker.doors_of(id)
 	FrameBudget.end(&"step.people.doors")

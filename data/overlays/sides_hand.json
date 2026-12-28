@@ -6,6 +6,78 @@
   "A line of kind wall may state \"held_by\": \"house\" (side_hand.held_sides()): a house of the room fills its sides and closes them, so the bake lays no piece on them (side_pieces holds them as \"house\"); they stay closed for the player and the checks, and a side that is a way (an exit, a door) or a room the map lacks stops the bake (HandLineError), as does any other held_by value (FIX.1632)."
  ],
  "lines": {
+  "fix773-hedge-104163-north": {
+   "kind": "hedge",
+   "sides": [
+    "104163 north"
+   ],
+   "origin": "hand",
+   "evidence": "104163: \"the great hedge blocks access to the old east road which runs on the other side just to the north\"; 3408: \"The great hedge to the south blocks the south downs from view\". Hand line instead of a rule, FIX.773, 2026-12-24, decided by the Mapedit lead. Undo: drop this line."
+  },
+  "fix773-hedge-3406-south": {
+   "kind": "hedge",
+   "sides": [
+    "3406 south"
+   ],
+   "origin": "hand",
+   "evidence": "3406: \"To the south, the road is bounded by a hedge\"; 118011: \"North of here, a long hedge disappears off into the west and east\". Hand line instead of a rule, FIX.773, 2026-12-24, decided by the Mapedit lead. Undo: drop this line."
+  },
+  "fix773-hedge-15742-south": {
+   "kind": "hedge",
+   "sides": [
+    "15742 south"
+   ],
+   "origin": "hand",
+   "evidence": "15742: \"The paths to east and south are both blocked by large hedges\". Hand line instead of a rule, FIX.773, 2026-12-24, decided by the Mapedit lead. Undo: drop this line."
+  },
+  "fix773-hedge-98750-north": {
+   "kind": "hedge",
+   "sides": [
+    "98750 north"
+   ],
+   "origin": "hand",
+   "evidence": "98750: \"A hedge of thorny bushes protects the area to the north\". Hand line instead of a rule, FIX.773, 2026-12-24, decided by the Mapedit lead. Undo: drop this line."
+  },
+  "fix773-hedge-110421-south": {
+   "kind": "hedge",
+   "sides": [
+    "110421 south"
+   ],
+   "origin": "hand",
+   "evidence": "110421: \"A steep embankment topped with a bushy hedge protects the orchard to the south\". Hand line instead of a rule, FIX.773, 2026-12-24, decided by the Mapedit lead. Undo: drop this line."
+  },
+  "fix773-hedge-116832-west": {
+   "kind": "hedge",
+   "sides": [
+    "116832 west"
+   ],
+   "origin": "hand",
+   "evidence": "116832: \"Hedges rise up past the edges of the road, blocking access\"; 117394: \"an overgrown hedgerow\". Hand line instead of a rule, FIX.773, 2026-12-24, decided by the Mapedit lead. Undo: drop this line."
+  },
+  "fix773-hedge-116833-west": {
+   "kind": "hedge",
+   "sides": [
+    "116833 west"
+   ],
+   "origin": "hand",
+   "evidence": "116833: \"tall, tangled hedges rise up, blocking movement far off the road\"; 117398: \"fenced in by a natural hedgerow\". Hand line instead of a rule, FIX.773, 2026-12-24, decided by the Mapedit lead. Undo: drop this line."
+  },
+  "fix773-hedge-116835-north": {
+   "kind": "hedge",
+   "sides": [
+    "116835 north"
+   ],
+   "origin": "hand",
+   "evidence": "116835: \"tall shrubs rise up, tangled and thorny enough to prevent passage\"; 117398: \"a natural hedgerow\". Hand line instead of a rule, FIX.773, 2026-12-24, decided by the Mapedit lead. Undo: drop this line."
+  },
+  "fix773-gully-117336-north": {
+   "kind": "gully",
+   "sides": [
+    "117336 north"
+   ],
+   "origin": "hand",
+   "evidence": "117336: \"paralleled by a gully on the north and a thick, lumpish hedge to the south\"; 117328: \"To the south, a gully forms an abrupt dip\". Hand line instead of a rule, FIX.773, 2026-12-24, decided by the Mapedit lead. Undo: drop this line."
+  },
   "river-1199-steep-slopes": {
    "kind": "cliff",
    "sides": [
@@ -673,6 +745,18 @@
    "origin": "hand",
    "evidence": "98768: \"the strong hedges of thornbushes that protected the fields to the north and east\"; 98784: \"To the south is a hedge of dense bushes\". Hand line instead of a rule, FIX.773, 2026-12-23, decided by the Stabilize lead."
   },
+  "tharbad-greyflood-bank-frontages": {
+   "kind": "wall",
+   "sides": [
+    "11592 south",
+    "11593 south",
+    "11594 north",
+    "11577 south"
+   ],
+   "origin": "hand",
+   "held_by": "house",
+   "evidence": "FEAT.633: the same three closed banks bear a masonry abutment or bank house frontages in the floor sockets of these river rooms. 11593 houses and shops “built right up to the bank”; 11594 buildings “on the north and south banks”. The upper south bank at 11592 has retaining flanks beside the existing timber bridge piles, with the central river bank under the bridge still closed. Both faces of the shared 11577 south|11594 north edge identify that one bank. No exit is held, including the Landing and hidden warehouse way."
+  },
   "tharbad-house-fills-block-a": {
    "kind": "wall",
    "sides": [
@@ -725,13 +809,12 @@
    "sides": [
     "11564 south",
     "11574 north",
-    "11574 east",
     "11602 east",
     "11602 west",
     "119659 west"
    ],
    "origin": "hand",
-   "evidence": "Tharbad's low walls are modelled cut stone, 4 m long with a 1.5 m short beside it (House kit, tharbad-finish, FIX.1632); these six sides stand the model in place of the field wall. No exit or door is on any of them."
+   "evidence": "Tharbad's low walls are modelled cut stone, 4 m long with a 1.5 m short beside it (House kit, tharbad-finish, FIX.1632); these five sides stand the model in place of the field wall. No exit or door is on any of them. 11574 east left the line on 2026-12-26: its words name the massive city wall there, which the town's ring stands (FEAT.633)."
   },
   "fix1660-wall-98679-south": {
    "kind": "wall",
@@ -773,6 +856,24 @@
    "evidence": "MAPEDIT.589, the user: \"this exit east should be more cliffy\"; rework 2026-12-24: a gentle grassy slope with bushes, no cliff. No exit east; the room words: \"a deep dike bars the way to the east\", the Downs rise beyond. Added 2026-12-24. Undo: drop this line.",
    "way": "up"
   },
+  "feat776-blackened-rockslide": {
+   "kind": "rock_slope",
+   "sides": [
+    "111714 north"
+   ],
+   "origin": "hand",
+   "evidence": "FEAT.776 Blackened Outpost, study-outposts section 6 step 5 (the user, 2026-12-26: no arch at 111721, the trophies stand along the cliffs): 111714 \"Large swathes of missing vegetation on the northern and western mountainsides reveal the origin of the rockslide\". Undo: drop this line"
+  },
+  "feat776-blackened-gate-north-cliff": {
+   "kind": "cliff",
+   "sides": [
+    "111721 north"
+   ],
+   "origin": "hand",
+   "evidence": "FEAT.776 Blackened Outpost, study-outposts section 6 step 5 (the user, 2026-12-26: no arch at 111721, the trophies stand along the cliffs): 111721 \"a recess in the northern cliff shelters a stash of food and weapons\". The path above (Eroding Mountainside 111715) stands 2 over the gate, so the face states 2 at the least. Undo: drop this line",
+   "way": "up",
+   "by_at_least": 2.0
+  },
   "feat776-blackened-valley-walls": {
    "kind": "cliff",
    "sides": [
@@ -787,23 +888,23 @@
    "evidence": "FEAT.776 Blackened Outpost, study-outposts section 6 step 5 (the user, 2026-12-26: no arch at 111721, the trophies stand along the cliffs): 111710 \"Steep rock walls close in to either side, making this a natural bottleneck\"; 111711 \"A cascade of water falls from the southern slope of a charred valley\"; 111720 \"Sheer, exposed rock lines the valley walls\"; 111721 \"sheer cliff walls\". Rock, not a built wall. Undo: drop this line",
    "way": "up"
   },
-  "feat776-blackened-gate-north-cliff": {
+  "mapedit1342-overhang-111518-south": {
    "kind": "cliff",
    "sides": [
-    "111721 north"
+    "111518 south"
    ],
    "origin": "hand",
-   "evidence": "FEAT.776 Blackened Outpost, study-outposts section 6 step 5 (the user, 2026-12-26: no arch at 111721, the trophies stand along the cliffs): 111721 \"a recess in the northern cliff shelters a stash of food and weapons\". The path above (Eroding Mountainside 111715) stands 2 over the gate, so the face states 2 at the least. Undo: drop this line",
-   "way": "up",
-   "by_at_least": 2.0
+   "evidence": "MAPEDIT.1342 (the user, 2026-12-01, at Precarious Overhang 111518: \"a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me?\"): the room's words \"hangs above a charred valley far below\": the Burned Valley 111657 lies 7 under it to the south (heights_hand.json HS.1086), but the land went down as a slope one could walk; no way leads south, so it is a sheer drop. The slab over it is a hand prop of the room (readings.json). Undo: drop this line",
+   "way": "down",
+   "by_at_least": 7.0
   },
-  "feat776-blackened-rockslide": {
-   "kind": "rock_slope",
+  "mapedit941-animal-pen-fence": {
+   "kind": "fence",
    "sides": [
-    "111714 north"
+    "8343 north"
    ],
    "origin": "hand",
-   "evidence": "FEAT.776 Blackened Outpost, study-outposts section 6 step 5 (the user, 2026-12-26: no arch at 111721, the trophies stand along the cliffs): 111714 \"Large swathes of missing vegetation on the northern and western mountainsides reveal the origin of the rockslide\". Undo: drop this line"
+   "evidence": "MAPEDIT.941 and MAPEDIT.91 (Animal Pen 8343): \"The only fencing is along the northern edge of the pen - in every other direction natural granite forms the sides\": a fence with its gate on the north side, where the bake laid 13 thickets and the two gate posts. Undo: drop this line"
   }
  }
 }

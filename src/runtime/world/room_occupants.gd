@@ -173,6 +173,7 @@ var chars: RoomChars
 var catalogue: CreatureCatalogue = CreatureCatalogue.load_default()
 ## The built bodies of figures gone, kept for the next of their model, and the models made ready ahead (RigPool).
 var rigs := RigPool.new()
+var races := PlayerRaces.new()
 ## The models of the zones the body is in or near, made ready ahead, and each figure drawn filed under its zone
 ## (ZonePreload). It does nothing until the game opens it (MapExplorer: zones.open()).
 var zones := ZonePreload.new()
@@ -180,6 +181,9 @@ var zones := ZonePreload.new()
 func _init() -> void:
 	rigs.holder = self
 	zones.rigs = rigs
+	races.catalogue = catalogue
+	add_child(races)
+	races.changed.connect(func(key: String) -> void: RoomOccupantsBodies.refresh_player(self, key))
 
 ## The bodies the pool keeps are in no tree: they go with the room's figures.
 func _notification(what: int) -> void:
@@ -276,10 +280,7 @@ var _walk_until: int = 0
 ## living without it; where the living's places come to lie on a corpse, that place is left empty
 ## instead, so that nobody is stood on top of one.
 var _dead: Dictionary[int, bool] = {}
-## Corpses whose Remove has come, lying until MUME lists the room's objects again, and at least DEAD_LINGER_SECONDS
-## (RoomOccupantsDeparture.lie_fallen(), FIX.187). They are no longer anyone in the room, but still nobody is to
-## stand on them.
-var _fallen: Array[EntityView] = []
+var corpses := RoomCorpses.new(self)
 var departing: Array[Dictionary] = []
 ## How near a corpse a place in the rows may come before it is left empty: under half the gap
 ## between neighbours in the back row, where they stand closest, so that a row merely shifting by
@@ -293,17 +294,6 @@ const CORPSE_CLEARANCE: float = 0.4
 ## whole crowd whenever the first of a kind left.
 var _kind_order: Array[String] = []
 const DEAD_LINGER_SECONDS: float = 1.8
-## Where the figures that died in this room lie, in world space, in the order they died: {"name" as
-## match_name() has it, "title" as its nameplate had it, "place", "yaw"}. From the death on MUME counts
-## a corpse among the room's objects and out of Room.Chars, so the corpse drawn for
-## MMapper.Room.Contents -- which carries only MUME's own words for it -- stands where its figure fell
-## (TODO FIX.138). The body itself goes when that listing comes (FIX.187) and a new room display
-## takes the rest, so this is what is left to ask; it is kept while the player stays in the room, and
-## for a few rooms after (forget_corpses()).
-var _corpses: Array[Dictionary] = []
-## The room those corpses lie in, as the explorer last placed the crowd (Navigator.place_people()):
-## what died in one room is nothing to the next, whose corpse of the same name is another's.
-var corpses_room: String = ""
 ## The way in or out on each side of the room, in world space, by direction: a wall's doorway
 ## for the four compass sides and the stairwell for up and down. Set by the explorer with the
 ## room; a direction missing here falls back to the slot's own bearing.
@@ -380,12 +370,14 @@ const STANDING_WORDS: PackedStringArray = ["standing", "fighting"]
 
 func bind(source: RoomChars) -> void:
 	chars = source
-	chars.occupant_added.connect(func(id: int, _mob: Dictionary) -> void:
+	chars.occupant_added.connect(func(id: int, mob: Dictionary) -> void:
 		FrameBudget.begin(&"crowd")
+		races.hear_mob(mob)
 		RoomOccupantsDrawn.settle(self, id)
 		FrameBudget.end(&"crowd"))
 	chars.occupant_updated.connect(func(id: int, mob: Dictionary, changed: PackedStringArray) -> void:
 		FrameBudget.begin(&"crowd")
+		races.hear_mob(mob)
 		RoomOccupantsBodies.update_occupant(self, id, mob, changed)
 		mark_one(id)
 		RoomOccupantsDrawn.settle(self)
@@ -395,12 +387,14 @@ func bind(source: RoomChars) -> void:
 		RoomOccupantsDeparture.remove_occupant(self, id, mob)
 		RoomOccupantsDrawn.settle(self)
 		FrameBudget.end(&"crowd"))
-	chars.occupants_restated.connect(func(looked: bool) -> void:
+	chars.occupants_restated.connect(func() -> void:
 		FrameBudget.begin(&"crowd")
-		RoomOccupantsDrawn.restated(self, looked)
+		RoomOccupantsDrawn.restated(self)
 		FrameBudget.end(&"crowd"))
 	chars.occupants_reset.connect(func() -> void:
 		FrameBudget.begin(&"crowd")
+		for mob: Dictionary in chars.occupants.values():
+			races.hear_mob(mob)
 		rebuild()
 		mark_all()
 		FrameBudget.end(&"crowd"))
@@ -510,12 +504,12 @@ func take_spots() -> void:
 	_grid_known = false
 	_deck_known = false
 	_legal.clear()
-	var lattice: Array[Vector3] = RoomOccupantsFloor.floor_lattice(self)
-	_spots = RoomOccupantsFloor.seen_spots(self, lattice)
+	var floor_pass := RoomOccupantsFloor.FloorPass.new(self, RoomOccupantsFloor.floor_lattice(self))
+	_spots = RoomOccupantsFloor.seen_spots(self, floor_pass)
 	_spot_known.clear()
 	for spot: Vector3 in _spots:
 		_spot_known[Vector2(spot.x, spot.z)] = true
-	_spare = RoomOccupantsFloor.spare_spots(self, lattice)
+	_spare = RoomOccupantsFloor.spare_spots(self, floor_pass)
 	_spare_known.clear()
 	for spot: Vector3 in _spare:
 		_spare_known[Vector2(spot.x, spot.z)] = true
@@ -726,7 +720,11 @@ func nearest_place(near: Vector3) -> Vector3:
 
 func legal_places() -> Array[Vector3]:
 	if not _grid_known:
-		_grid.assign(RoomOccupantsFloor.floor_grid(self).filter(func(at: Vector3) -> bool: return RoomOccupantsFloor.clear_floor(self, at)))
+		var floor_pass := RoomOccupantsFloor.FloorPass.new(self, RoomOccupantsFloor.floor_grid(self))
+		_grid.clear()
+		for point: Vector3 in floor_pass.points:
+			if RoomOccupantsFloor.clear_floor(self, point, floor_pass):
+				_grid.append(point)
 		_grid_known = true
 	return _grid
 
@@ -947,116 +945,34 @@ static func floor_rect_of(placement: Transform3D) -> Rect2:
 func has_place(id: int) -> bool:
 	return _spot_of.has(id) or _fight_at.has(id) or _party_at.has(id) or _overflow.has(id)
 
-## MUME listed this room's objects (MMapper.Room.Contents, ContainerView): the corpses lying out of Room.Chars go
-## once their moment is over, the listing's own corpse drawn where each lay (RoomOccupantsDeparture.listing_came()).
-func contents_listed() -> void: RoomOccupantsDeparture.listing_came(self)
-
-## Where the dead lie: those MUME has said are dead, and those lingering after their Remove.
 func corpse_points() -> Array[Vector3]:
-	var corpses: Array[Vector3] = []
-	for id: int in _dead:
-		if views.has(id):
-			corpses.append(views[id].position)
-	for fallen: Variant in _fallen:
-		if is_instance_valid(fallen):
-			corpses.append((fallen as EntityView).position)
-	return corpses
-
-## The place and the name of the corpse MUME's line for one is about, as {"place", "title", "yaw"} in
-## world space, or an empty Dictionary where no corpse of this room answers to it. MMapper's object
-## list carries only MUME's own words for a corpse ("The corpse of a rooster is lying here.", with
-## `name` null), so the figure a corpse is of is told by its name being a word of that line -- a name,
-## and no reading of the sentence. `used` are the places already given to another corpse of the same
-## listing, so that two corpses do not lie in one place.
-func corpse_of(line: String, used: Array[Vector3]) -> Dictionary:
-	var words: String = line.to_lower()
-	for corpse: Dictionary in _corpses:
-		var place: Vector3 = corpse["place"]
-		if already_taken(place, used):
-			continue
-		if word_in(words, str(corpse["name"])):
-			return corpse
-	return {}
-
-## Whether `place`, to within a hair, is one of `used`.
-static func already_taken(place: Vector3, used: Array[Vector3]) -> bool:
-	for other: Vector3 in used:
-		if place.is_equal_approx(other):
-			return true
-	return false
-
-## Whether `name` is one of the words of `line`: "rooster" is one of the words of "The corpse of a
-## rooster is lying here.". MUME's own line for a corpse is all MMapper's list says of it, so a name
-## is looked for in it as a word, whole, rather than anywhere in it -- "rat" is not in "crate".
-static func word_in(line: String, name: String) -> bool:
-	if name.is_empty() or line.is_empty():
-		return false
-	var from: int = 0
-	while true:
-		var at: int = line.find(name, from)
-		if at < 0:
-			return false
-		var past: int = at + name.length()
-		var whole: bool = (at == 0 or not WORD_LETTERS.contains(line.substr(at - 1, 1))) \
-			and (past >= line.length() or not WORD_LETTERS.contains(line.substr(past, 1)))
-		if whole:
-			return true
-		from = at + 1
-	return false
-
-## What a word of a line may be made of, so that a name in it is not taken for part of a longer one.
-const WORD_LETTERS: String = "abcdefghijklmnopqrstuvwxyz0123456789'"
-
-## A figure has died in this room: its corpse lies where it fell (TODO FIX.138). Said as the figure
-## drops and again when its Remove comes -- the same place both times, so only the first is kept.
-func note_corpse(view: EntityView, mob: Dictionary) -> void:
-	if not is_instance_valid(view):
-		return
-	var name: String = who(mob)
-	if name.is_empty():
-		return
-	var place: Vector3 = world_of(view.position)
-	for corpse: Dictionary in _corpses:
-		if str(corpse["name"]) == name and (corpse["place"] as Vector3).is_equal_approx(place):
-			return
-	_corpses.append({"name": name, "title": RoomChars.plate_title(mob), "place": place,
-		"yaw": view.rotation.y})
+	return corpses.points()
 
 ## Where a point of this node's own space (a figure's, views[id].position) is in the world.
 func world_of(spot: Vector3) -> Vector3:
 	return to_global(spot) if is_inside_tree() else spot
 
-## The player's own figure has died where it stands: its corpse lies there, as anyone's does
-## (note_corpse(), TODO FIX.138). The player is not one of the room's figures, so the figure's name
-## is the character's own (RoomChars.own_name).
 func note_own_corpse() -> void:
-	if player == null or not is_instance_valid(player) or chars == null:
-		return
-	note_corpse(player, {"name": chars.own_name})
+	if player != null and is_instance_valid(player) and chars != null:
+		corpses.player_fell(player, chars.own_name)
 
-func forget_corpses(room: String = "") -> void:
-	if room.is_empty() or room == corpses_room:
-		return
-	if not corpses_room.is_empty() and not _corpses.is_empty():
-		_corpses_left[corpses_room] = _corpses.duplicate()
-		while _corpses_left.size() > CORPSE_ROOMS_KEPT:
-			_corpses_left.erase(_corpses_left.keys()[0])
-	_corpses.clear()
-	_corpses.assign(_corpses_left.get(room, []))
-	_corpses_left.erase(room)
-	corpses_room = room
-	_unlisted = true
+func enter_room(room: String) -> void:
+	if corpses.enter(room):
+		_unlisted = true
 
-## How many rooms left behind keep where their dead lie (forget_corpses()).
-const CORPSE_ROOMS_KEPT: int = 8
-## Where the dead lie in rooms left behind, by room, as _corpses had it there.
-var _corpses_left: Dictionary = {}
+func make_room(at_once: bool) -> void:
+	_at_once = at_once
+	relayout(true)
+	_at_once = false
+
+func await_body(view: EntityView, mob: Dictionary, look: Dictionary) -> void:
+	_unbodied.append({"view": view, "mob": mob, "look": look, "since": 0})
 
 func place_point(place_index: int) -> Vector3:
 	return anchor + slot_offset(place_index) * unit()
 
-func on_corpse(point: Vector3, corpses: Array[Vector3]) -> bool:
-	for corpse: Vector3 in corpses:
+func on_corpse(point: Vector3, lain: Array[Vector3]) -> bool:
+	for corpse: Vector3 in lain:
 		if flat_distance(point, corpse) < CORPSE_CLEARANCE * unit():
 			return true
 	return false
@@ -1067,7 +983,7 @@ func on_corpse(point: Vector3, corpses: Array[Vector3]) -> bool:
 func mark_dead(id: int) -> void:
 	if views.has(id):
 		_dead[id] = true
-		note_corpse(views[id], mob_of(id))
+		corpses.fell(views[id], mob_of(id))
 		# Whoever rode it is on the ground now, the player included, and takes a place of their own.
 		var carried: bool = false
 		for other: int in views:
@@ -1079,9 +995,10 @@ func mark_dead(id: int) -> void:
 		for other: int in _hint_foe.keys():
 			if _hint_foe[other] == id:
 				_hint_foe.erase(other)
-		if views[id] == own_mount_view():
+		var own: bool = views[id] == own_mount_view()
+		if own:
 			seat_player(null)
-		else:
+		if carried or not own:
 			relayout(true)
 
 ## The text has just knocked this figure down: see BASH_HOLD_SECONDS.
@@ -1116,26 +1033,26 @@ func sync_pairs(arriving: int = -1) -> void:
 		return
 	var pairs: Dictionary[int, int] = chars.mount_pairs()
 	var own: int = int(pairs.get(RoomChars.PLAYER, -1))
+	seat_player(views.get(own) if own >= 0 and not _dead.has(own) else null)
 	for id: int in views.keys():
 		var view: EntityView = views[id]
-		if id == own or view == own_mount_view():
+		if id == own or view == own_mount_view() or is_instance_valid(view.saddle.steed):
 			continue
 		var mount: EntityView = null
 		var mount_id: int = int(pairs.get(id, -1))
-		if mount_id >= 0 and mount_id != own and views.has(mount_id) and not _dead.has(id) \
-				and not _dead.has(mount_id):
+		if mount_id >= 0 and views.has(mount_id) and not _dead.has(id) and not _dead.has(mount_id):
 			mount = views[mount_id]
+		view.saddle.take_seat(chars.seat_of(id) if mount != null else 0)
 		if view.saddle.mount == mount:
 			continue
 		if mount == null:
 			if view.saddle.mount != null and is_instance_valid(view.saddle.mount):
 				view.saddle.set_mounted(null)
 			continue
-		if mount_id == arriving:
+		if mount_id == arriving and mount_id != own:
 			mount.snap(view.position)
 			mount.rotation.y = view.rotation.y
 		view.saddle.set_mounted(mount)
-	seat_player(views.get(own) if own >= 0 and not _dead.has(own) else null)
 
 ## Seats the player's figure on the mount Room.Chars pairs them with (sync_pairs()), when MUME's word has them riding
 ## and the figure sits nothing (EntityView.saddle_wanted): up again after a throw, or remounted. One owner for "the
@@ -1150,11 +1067,12 @@ func seat_own() -> void:
 ## Puts the player's own figure on `mount`, or with null back on its feet where the mount stood: the
 ## mount is then one of the crowd, and it is the mount that goes to a place, not the player.
 func seat_player(mount: EntityView) -> void:
-	if player == null or not is_instance_valid(player):
+	if player == null or not is_instance_valid(player) or (mount != null and is_instance_valid(player.saddle.steed)):
 		return
 	var was: EntityView = own_mount_view()
 	if was == mount:
 		if mount != null:
+			player.saddle.take_seat(chars.seat_of(RoomChars.PLAYER))
 			_own_mount_name = who(mob_of(id_of(mount)))
 		return
 	if mount == null:
@@ -1174,6 +1092,7 @@ func seat_player(mount: EntityView) -> void:
 	var standing: Vector3 = player.global_position if player.is_inside_tree() else player.position
 	mount.snap(to_local(standing) if is_inside_tree() and player.is_inside_tree() else standing)
 	mount.rotation.y = player.global_rotation.y if player.is_inside_tree() else player.rotation.y
+	player.saddle.seat = chars.seat_of(RoomChars.PLAYER)
 	player.saddle.set_mounted(mount)
 	_own_mount_name = who(mob_of(id_of(mount)))
 	if walking:
@@ -1277,7 +1196,7 @@ func rebuild() -> void:
 	var carried: EntityView = own_mount_view()
 	var carried_name: String = _own_mount_name
 	for view: EntityView in views.values():
-		if view != carried:
+		if view != carried and corpses.of_view(view) == null:
 			view.retire()
 	views.clear()
 	slots.clear()
@@ -1310,7 +1229,7 @@ func rebuild() -> void:
 	_hint_foe.clear()
 	_kept.clear()
 	_dead.clear()
-	fade_fallen()
+	corpses.leave_unlisted()
 	_kind_order.clear()
 	fought.clear()
 	RoomOccupantsDrawn.remember_fighters(self)
@@ -1322,12 +1241,6 @@ func rebuild() -> void:
 	relayout(false)
 	for id: int in views:
 		place(id)
-
-func fade_fallen() -> void:
-	for fallen: EntityView in _fallen:
-		if is_instance_valid(fallen) and not fallen.is_queued_for_deletion():
-			RoomOccupantsDeparture.fade_away(fallen, UNSEEN_FADE_SECONDS)
-	_fallen.clear()
 
 func make_figure(id: int, mob: Dictionary) -> EntityView:
 	RoomOccupantsDeparture.cancel_departing(self, id, mob)
@@ -1341,7 +1254,7 @@ func add_occupant(id: int, mob: Dictionary) -> void:
 	var view: EntityView = make_figure(id, mob)
 	sync_pairs(id)
 	relayout(true, id)
-	if view == own_mount_view():
+	if view == own_mount_view() or (view.saddle.mount != null and view.saddle.mount == own_mount_view()):
 		return
 	var partner: int = partner_of(id)
 	if partner < 0:
@@ -1382,6 +1295,7 @@ func _process(_delta: float) -> void:
 
 func process_frame_work(_delta: float) -> void:
 	RoomOccupantsBodies.give_bodies(self)
+	corpses.tick()
 	settle_heights()
 	if line.due() and line.refresh(self):
 		relayout(true)
@@ -1577,6 +1491,7 @@ func drop_figure(id: int) -> EntityView:
 	forget(id)
 	_dead.erase(id)
 	_knocked.erase(id)
+	corpses.release(view)
 	return view
 
 ## `id` is no longer in the room: its place, and what the text said it fought, go with it.
@@ -1682,8 +1597,8 @@ func _note_unrouted_arrival(id: int, rider_name: String) -> void:
 		names.append(rider_name)
 	_unrouted.append({"id": id, "names": names, "way": "in", "at": Time.get_ticks_msec()})
 
-## A figure's body has come (RoomOccupantsBodies.give_bodies()): one that came in before it now walks in.
 func body_came(view: EntityView) -> void:
+	corpses.body_came(view)
 	var id: int = id_of(view)
 	if id >= 0 and _entering.has(id):
 		arrive(id, _entering[id])

@@ -1,6 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const LandInputsFixture = preload("res://tests/land_inputs_fixture.gd")
 const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
 
 func run() -> void:
@@ -149,19 +150,13 @@ func cut_land_stands_behind_an_underground_side() -> void:
 	check(not walls_at(land, deep, room.end.x, 1.7, -3.1, [higher]), "No step up to a higher room's floor stands on the underground room's side")
 	check(walls_at(land, deep, room.end.x + 4.0, 1.7, -3.1, [higher]), "The step up to the higher floor stands one point behind the side")
 
-func write_inputs(folder: String, value: Dictionary) -> void:
-	DirAccess.make_dir_recursive_absolute(folder)
-	var file := FileAccess.open_compressed(folder.path_join(LandInputsFile.FILE), FileAccess.WRITE, FileAccess.COMPRESSION_DEFLATE)
-	file.store_var(value)
-	file.close()
-
 func one_cell(version: int) -> Dictionary:
 	return {"format": LandInputsFile.FORMAT, "version": version, "box": Rect2(0, 0, 1, 1), "palette": {}, "plate_cuts": [],
 		"held_rooms": {"": ["7"], "space:yard": ["8"]}, "country": PackedByteArray([0]), "rock": PackedByteArray(), "owned": PackedByteArray([255])}
 
 func land_inputs_of_another_version_refused() -> void:
 	var folder: String = test_path("land_inputs_old")
-	write_inputs(folder, one_cell(LandInputsFile.VERSION - 1))
+	LandInputsFixture.write(folder, one_cell(LandInputsFile.VERSION - 1))
 	var why: String = LandInputsFile.new().read_in(folder)
 	check(not why.is_empty() and why.contains("bake it again"), "A land inputs file of another version is refused with a message: %s" % why)
 	var missing: String = LandInputsFile.new().read_in(test_path("land_inputs_none"))
@@ -169,7 +164,7 @@ func land_inputs_of_another_version_refused() -> void:
 
 func land_inputs_name_the_held_rooms() -> void:
 	var folder: String = test_path("land_inputs_now")
-	write_inputs(folder, one_cell(LandInputsFile.VERSION))
+	LandInputsFixture.write(folder, one_cell(LandInputsFile.VERSION))
 	var inputs := LandInputsFile.new()
 	var why: String = inputs.read_in(folder)
 	check(why.is_empty(), "This version's land inputs open: %s" % why)

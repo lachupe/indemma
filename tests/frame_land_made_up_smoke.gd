@@ -1,17 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# FrameLand (FEAT.231 C), the reader and the drawer, on a made-up frame_land: one frame of 2 by 1 cells (4 by 2 points at 2 a cell), its west half a
-# body of sea (bed -1.5, level 0) and its east half open land standing 3 up, rock never drawn. The file decodes; the land's mesh is built with a face
-# at the drop; the water sheet is at the body's level, as the sea's; a room's middle in the body is a room of the sea, whose water the land's sheet draws alone. FIX.449: the surround's
-# rock round a room under rock a storey up keeps under the land's rooms and water (SurroundField.cap_at()). The land is cut at the storey
-# shown (the east half is storey 1's): with storey 0 shown no point or face stands over storey 0's cut; with the top storey shown it is whole.
-# FIX.504: a room drawn with the storey shown has no land over its floor, whatever the cut or the land's height there.
-# FEAT.261, the frame's edge (check_edge(), a frame of 12 by 10 cells): no skirt; the land falls to the far level at its border, so no
-# vertical step stands there; past the border only the far plane, flat at that level; the taper never raises a point and leaves a
-# room's floor as it is; a sea body on the border goes on over the far plane to the horizon.
-#
-#   ./run.sh --headless --script tests/frame_land_made_up_smoke.gd
 
 func _initialize() -> void: call_deferred("run")
 
@@ -257,7 +246,68 @@ func check_open_corners() -> void:
 	FrameLand.join_soil(corners, heights, kinds, water, 2, 2, 2.0)
 	check(is_nan(corners[4]), "A floor over open land also reserves its ground")
 
-func land_of(wide: int, deep: int, per: int, base: float, height_at: Callable, kind_at: Callable, turned: bool) -> PackedByteArray:
+func soil_levels(ground: Array, at: Vector2) -> int:
+	var verts: PackedVector3Array = ground[0]
+	var norms: PackedVector3Array = ground[1]
+	var levels := {}
+	for i: int in range(verts.size()):
+		if absf(norms[i].y) > 0.5 and Vector2(verts[i].x, verts[i].z).distance_to(at) < 0.01:
+			levels[snappedf(verts[i].y, 0.01)] = true
+	return levels.size()
+
+func check_cliff_along_slope() -> void:
+	var spacing: float = Grid.SIZE / 8.0
+	var open := func(_column: int, _row: int) -> int: return FrameLand.OPEN
+	for turned: bool in [false, true]:
+		var land := FrameLandFile.new()
+		check(land.from_raw(land_of(4, 8, 8, -100.0,
+				func(column: int, row: int) -> float: return (8.0 if column < 16 else 0.0) - 1.5 * row, open, turned)), "the cliff decodes (%s)" % land.reason)
+		var ground: Array = drawn(land, [], turned)
+		var line: float = 16.0 * spacing - Grid.SIZE * 0.5
+		var toothed: int = 0
+		for row: int in range(12, 53):
+			toothed += int(soil_levels(ground, Vector2(line, row * spacing - Grid.SIZE * 0.5)) != 2)
+		check_eq(toothed, 0, "A cliff running along a slope has one unbroken top edge and one foot")
+		var face := Rect2(line - 0.5, 12.0 * spacing - Grid.SIZE * 0.5, 1.0, 40.0 * spacing)
+		check_eq(hanging(ground, face), [] as Array[Vector3], "Its face meets the ground above and below")
+		var ending := FrameLandFile.new()
+		check(ending.from_raw(land_of(4, 4, 8, -100.0,
+				func(column: int, row: int) -> float: return 0.0 if row < 16 else (1.5 if column < 16 else 3.0), open, turned)), "the end decodes (%s)" % ending.reason)
+		var middle: float = 16.0 * spacing - Grid.SIZE * 0.5
+		check_eq(soil_levels(drawn(ending, [], turned), Vector2(middle, middle)), 1, "Where a drop can be walked round, the ground is one surface")
+
+func check_bank_beside_water() -> void:
+	var spacing: float = Grid.SIZE / 8.0
+	var open := func(_column: int, _row: int) -> int: return FrameLand.OPEN
+	for turned: bool in [false, true]:
+		var land := FrameLandFile.new()
+		check(land.from_raw(land_of(2, 2, 8, -100.0,
+				func(column: int, row: int) -> float: return -2.0 if column < 8 else 2.0 - 0.3 * row, open, turned,
+				func(column: int, _row: int) -> int: return int(column < 8))), "the shore decodes (%s)" % land.reason)
+		var ground: Array = drawn(land, [], turned)
+		var line: float = 8.0 * spacing - Grid.SIZE * 0.5
+		var toothed: int = 0
+		for row: int in range(4, 13):
+			toothed += int(soil_levels(ground, Vector2(line, row * spacing - Grid.SIZE * 0.5)) != 2)
+		check_eq(toothed, 0, "A bank sloping along the water has one unbroken top edge over its bed (turned %s)" % turned)
+		var face := Rect2(line - 0.5, spacing - Grid.SIZE * 0.5, 1.0, 14.0 * spacing)
+		check_eq(hanging(ground, face), [] as Array[Vector3], "The bank's face meets the ground above and the bed below")
+
+func check_wall_foot_beside_water() -> void:
+	var spacing: float = Grid.SIZE / 8.0
+	for turned: bool in [false, true]:
+		var land := FrameLandFile.new()
+		check(land.from_raw(land_of(2, 2, 8, -100.0,
+				func(column: int, row: int) -> float: return 0.4 * column if row < 8 else -4.0,
+				func(column: int, row: int) -> int: return FrameLand.OPEN if row < 8 else (FrameLand.ROOM if column < 8 else FrameLandFile.WATER),
+				turned, func(column: int, row: int) -> int: return int(row >= 8 and column >= 8))), "the wet wall decodes (%s)" % land.reason)
+		var ground: Array = drawn(land, [], turned)
+		var line: float = 8.0 * spacing - Grid.SIZE * 0.5
+		var face := Rect2(line - 3.0 * spacing, line - 0.1, 3.0 * spacing + 0.1, 0.2)
+		check_eq(hanging(ground, face), [] as Array[Vector3], "A wall's foot follows the ground to the water's corner (turned %s)" % turned)
+
+func land_of(wide: int, deep: int, per: int, base: float, height_at: Callable, kind_at: Callable, turned: bool,
+		water_at: Callable = func(_column: int, _row: int) -> int: return 0) -> PackedByteArray:
 	var size_of := Vector2i(deep, wide) if turned else Vector2i(wide, deep)
 	var across: int = size_of.x * per
 	var down: int = size_of.y * per
@@ -275,15 +325,19 @@ func land_of(wide: int, deep: int, per: int, base: float, height_at: Callable, k
 	var heights := PackedByteArray()
 	heights.resize(2 * across * down)
 	var kinds := PackedByteArray()
+	var waters := PackedByteArray()
 	for row: int in range(down):
 		for column: int in range(across):
 			var at := Vector2i(row, column) if turned else Vector2i(column, row)
 			heights.encode_s16(2 * (row * across + column), roundi(float(height_at.call(at.x, at.y)) * 100.0))
 			kinds.append(int(kind_at.call(at.x, at.y)))
+			waters.append(int(water_at.call(at.x, at.y)))
 	raw.append_array(heights)
 	raw.append_array(kinds)
 	var none := PackedByteArray()
-	none.resize(across * down * 3)
+	none.resize(across * down)
+	raw.append_array(none)
+	raw.append_array(waters)
 	raw.append_array(none)
 	return raw
 
@@ -478,6 +532,44 @@ func highest_drawn(land: FrameLandFile, shown: int) -> float:
 		highest = maxf(highest, point.y)
 	return highest
 
+class HeldLand:
+	extends FrameLandFile
+	var entered := Semaphore.new()
+	var resume := Semaphore.new()
+
+	func kinds_on(frame: StringName, shown: int) -> PackedByteArray:
+		if not Threads.main():
+			entered.post()
+			var deadline: int = Time.get_ticks_msec() + 3000
+			while not resume.try_wait() and Time.get_ticks_msec() < deadline:
+				OS.delay_msec(1)
+		return super.kinds_on(frame, shown)
+
+func concurrent_caps_and_shells() -> void:
+	var land := HeldLand.new()
+	check(land.from_raw(made_up()), "the shared frame loads")
+	land.header["shells"] = {"f": {"west": 0, "north": 0, "wide": 2, "deep": 1, "count": 8, "storeys": {"0": 48}}}
+	land.body.append(0x33)
+	var worker: Thread = Workers.thread(land.cap_of.bind(&"f", 0))
+	var deadline: int = Time.get_ticks_msec() + 3000
+	while not land.entered.try_wait() and Time.get_ticks_msec() < deadline:
+		OS.delay_msec(1)
+	check(worker.is_alive(), "the worker is still building the missing cap")
+	var first := land.cap_of(&"f", 0)
+	var plane := land.shell_plane(&"f", 0)
+	land.resume.post()
+	var other: Variant = worker.wait_to_finish()
+	check(is_same(first, other) and is_same(first, land.cap_of(&"f", 0)), "a late cap computation keeps the first result")
+	check(is_same(plane, land.shell_plane(&"f", 0)), "computing a cap reuses the same shell plane")
+	var answers: Array[Dictionary] = []
+	answers.resize(FrameLandFile.CAPS_MOST * 2)
+	var group: int = FanOut.start(func(i: int) -> void: answers[i] = land.shell_plane(&"f", i), answers.size(), "shell planes")
+	for i: int in answers.size():
+		land.cap_of(&"f", i)
+	FanOut.wait(group)
+	for i: int in answers.size():
+		check_eq(answers[i], plane if i == 0 else {}, "each storey keeps its own shell under eviction")
+
 func check_hill_over_cave() -> void:
 	var land := FrameLandFile.new()
 	check(land.from_raw(made_up()), "The hill fixture loads")
@@ -501,6 +593,7 @@ func check_hill_over_cave() -> void:
 	check(is_equal_approx(highest_drawn(bare, 1), 40.0), "A hill that holds no cave stays while the storey over the ground is shown")
 
 func run() -> void:
+	concurrent_caps_and_shells()
 	var stacked := FrameLandFile.new()
 	check(stacked.from_raw(made_up()), "Stacked room fixture loads")
 	stacked.body[18] = FrameLand.ROCK
@@ -514,6 +607,9 @@ func run() -> void:
 	check_dry_profile()
 	check_socket()
 	check_open_corners()
+	check_cliff_along_slope()
+	check_bank_beside_water()
+	check_wall_foot_beside_water()
 	check_ground_under_walls()
 	check_wall_foot_at_joined_soil()
 	check_ground_beside_socket()
@@ -553,7 +649,6 @@ func run() -> void:
 	check(land.body_at(&"f", Vector2(1.5, 0.0)).is_empty(), "a room on the land is in no body")
 	check(land.sheet_of(&"f", "a", Rect2(-0.5, -0.5, 1.0, 1.0)) and not land.sheet_of(&"f", "a", Rect2(1.0, -0.5, 1.0, 1.0)),
 		"the land's sheet draws the water of a room in its own body (its own plate is hidden: one surface), not a dry room's")
-	# FIX.519: a room of water over or under another room's body (a flooded room under the pool, "b") is not the body's: it keeps its floor.
 	check(not land.sheet_of(&"f", "b", Rect2(-0.5, -0.5, 1.0, 1.0)), "a room in another room's body keeps its own floor and water")
 	check(land.water_under(&"f", Rect2(-0.5, -0.5, 1.0, 1.0)) and not land.water_under(&"f", Rect2(1.0, -0.5, 1.0, 1.0)),
 		"the land's sheet is the water under a deck in a body, so the deck lays none of its own; a deck on the land is over no body")
@@ -565,14 +660,16 @@ func run() -> void:
 	check_rock_cap(land)
 	check_edge()
 	check_far_runs()
+	check_far_bumps()
+	check_far_river()
 	check_rock_kinds()
 	end_test()
 
-func made_up_wide(rock_east: bool = false, sea_east_band: bool = false) -> PackedByteArray:
+func made_up_wide(rock_east: bool = false, sea_east_band: bool = false, kind: String = "sea", dip: bool = false) -> PackedByteArray:
 	var wide: int = 24
 	var deep: int = 20
 	var count: int = wide * deep
-	var bodies: Array = [{"id": 1, "level": 0.0, "storey": 0, "kind": "sea", "kind_by": "hand", "rooms": [], "opens": "west"}]
+	var bodies: Array = [{"id": 1, "level": 0.0, "storey": 0, "kind": kind, "kind_by": "hand", "rooms": [], "opens": "west"}]
 	var frames: Dictionary = {"w": {"west": 0, "north": 0, "wide": 12, "deep": 10, "offset": 0, "count": count, "base": 3.0, "storeys": [0, 0], "bodies": bodies}}
 	var head: PackedByteArray = JSON.stringify({"schema": FrameLandFile.SCHEMA, "per": 2, "level_height": 4.6, "families": ["rock", "clay"], "frames": frames}).to_utf8_buffer()
 	var raw := PackedByteArray()
@@ -606,6 +703,8 @@ func made_up_wide(rock_east: bool = false, sea_east_band: bool = false) -> Packe
 				h = -1.5
 				kinds[k] = FrameLandFile.WATER
 				water[k] = 1
+			if dip and i >= 6 and i < 9 and j < 4:
+				h = 0.0
 			heights.encode_s16(2 * k, int(round(h * 100.0)))
 	raw.append_array(heights)
 	raw.append_array(kinds)
@@ -630,10 +729,6 @@ func check_edge() -> void:
 	var east: float = FrameLand.window_x(e, 2, Vector3i.ZERO, 24)
 	var north: float = FrameLand.window_z(e, 2, Vector3i.ZERO, 0)
 	var south: float = FrameLand.window_z(e, 2, Vector3i.ZERO, 20)
-	var far: float = -1.5 - FrameLand.FAR_UNDER
-	var on_border: int = 0
-	var border_off: int = 0
-	var outside_off: int = 0
 	var highest: float = -INF
 	var room_floor: bool = false
 	var farthest: float = 0.0
@@ -641,18 +736,25 @@ func check_edge() -> void:
 		highest = maxf(highest, v.y)
 		farthest = maxf(farthest, maxf(maxf(west - v.x, v.x - east), maxf(north - v.z, v.z - south)))
 		var inside: bool = v.x > west + 0.01 and v.x < east - 0.01 and v.z > north + 0.01 and v.z < south - 0.01
-		var border: bool = not inside and v.x >= west - 0.01 and v.x <= east + 0.01 and v.z >= north - 0.01 and v.z <= south + 0.01
-		if border:
-			on_border += 1
-			if absf(v.y - far) > 0.01:
-				border_off += 1
-		elif not inside and absf(v.y - far) > 0.01:
-			outside_off += 1
 		if inside and absf(v.y - (3.0 + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND))) < 0.001 and v.x >= west + 10.0 * Grid.SIZE / 2.0 - 0.01 \
 				and v.x <= west + 14.0 * Grid.SIZE / 2.0 + 0.01:
 			room_floor = true
-	check(on_border > 0 and border_off == 0, "the land meets the far level all along its border: no vertical step there (%d of %d off)" % [border_off, on_border])
-	check_eq(outside_off, 0, "past the border only the far plane, flat at the far level")
+	var loose: int = 0
+	for side: int in range(4):
+		for t: int in range(24 if side < 2 else 20):
+			var along: float = (float(t) + 0.5) * Grid.SIZE / 2.0
+			var at: Vector2 = [Vector2(west + along, north), Vector2(west + along, south), Vector2(west, north + along), Vector2(east, north + along)][side]
+			var out: Vector2 = [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT][side]
+			loose += 1 if absf(height_under(verts, at + out * 0.001) - height_under(verts, at - out * 0.001)) > 0.02 else 0
+	check_eq(loose, 0, "past the border the land starts at its own edge's height: no step or gap there")
+	var mid := Vector2(west + east, north + south) * 0.5
+	var far_out: float = FrameLand.FAR * 0.5
+	var north_y: float = height_under(verts, Vector2(mid.x + 0.1, north - far_out))
+	var east_y: float = height_under(verts, Vector2(east + far_out, mid.y + 0.1))
+	var west_y: float = height_under(verts, Vector2(west - far_out, mid.y + 0.1))
+	check(absf(north_y - 3.5) < 0.05 and absf(east_y - 4.0) < 0.05,
+		"each dry side runs on at its own border's level (north %.2f, east %.2f)" % [north_y, east_y])
+	check(absf(west_y - -1.5) < 0.05, "past the sea's side lies its bed, never a dry sheet over it (%.2f)" % west_y)
 	check(highest <= 4.0 + 0.001, "the taper never raises a point (highest %.3f)" % highest)
 	check(room_floor, "the room's floor stands as it was, the taper never reaches it")
 	check(farthest <= FrameLand.FAR + 0.01 and farthest >= FrameLand.FAR - 0.01, "the far plane reaches FAR, no further (%.1f)" % farthest)
@@ -675,6 +777,22 @@ func check_edge() -> void:
 			if bounds.intersection(hole).has_area():
 				overlaps += 1
 		check(points.size() > 0 and overlaps == 0, "Land and sea leave the opening clear across the frame boundary")
+
+func height_under(verts: PackedVector3Array, at: Vector2) -> float:
+	var out: float = -INF
+	for k: int in range(0, verts.size(), 3):
+		var a := Vector2(verts[k].x, verts[k].z)
+		var b := Vector2(verts[k + 1].x, verts[k + 1].z)
+		var c := Vector2(verts[k + 2].x, verts[k + 2].z)
+		var area: float = (b - a).cross(c - a)
+		if is_zero_approx(area):
+			continue
+		var u: float = (c - b).cross(at - b) / area
+		var v: float = (a - c).cross(at - c) / area
+		var w: float = 1.0 - u - v
+		if u >= -0.0001 and v >= -0.0001 and w >= -0.0001:
+			out = maxf(out, u * verts[k].y + v * verts[k + 1].y + w * verts[k + 2].y)
+	return out
 
 func check_far_runs() -> void:
 	var land := FrameLandFile.new()
@@ -705,6 +823,49 @@ func check_far_runs() -> void:
 	check(east_sea, "the sea on four rows of the east border goes on to the horizon along them")
 	check_eq(outside_band, 0, "past the east border, neither the land stretches nor the land corners carry sea")
 	check(nw_corner_sea and sw_corner_sea, "corners whose border point is sea still carry sea to the horizon")
+
+func check_far_bumps() -> void:
+	var land := FrameLandFile.new()
+	check(land.from_raw(made_up_wide(false, true, "sea", true)), "the made-up file with a dip on the north border decodes (%s)" % land.reason)
+	var verts: PackedVector3Array = (FrameLand.make(land, &"w", Vector3i.ZERO, [Color(0.4, 0.5, 0.3)], 0)["ground"] as Array)[0]
+	var e: Dictionary = land.entry(&"w")
+	var west: float = FrameLand.window_x(e, 2, Vector3i.ZERO, 0)
+	var east: float = FrameLand.window_x(e, 2, Vector3i.ZERO, 24)
+	var north: float = FrameLand.window_z(e, 2, Vector3i.ZERO, 0)
+	var point: float = Grid.SIZE / 2.0
+	var run: float = float(FrameLand.edge_band(2, 24, 20)) * point
+	var dip_x: float = west + 7.5 * point
+	var at_edge: float = height_under(verts, Vector2(dip_x, north - 0.001))
+	check(absf(at_edge) < 0.05, "a dip on the border starts the far land at its own height (%.2f)" % at_edge)
+	for out: float in [run + 0.5, FrameLand.FAR * 0.5, FrameLand.FAR - 1.0]:
+		var found: Array[float] = []
+		for t: int in range(6, 23):
+			var y: float = height_under(verts, Vector2(west + (float(t) + 0.5) * point, north - out))
+			if absf(y - 3.5) > 0.05:
+				found.append(y)
+		check(found.is_empty(), "no bump of the border is carried %.0f out, past its run-out of %.0f: %s" % [out, run, found])
+	var bank: float = height_under(verts, Vector2(east + FrameLand.FAR * 0.5, north + 8.5 * point))
+	var dry: float = height_under(verts, Vector2(east + FrameLand.FAR * 0.5, north + 10.5 * point))
+	check(bank > -1.4 and bank < dry - 0.1, "beside water carried on, the far land comes down to it by a bank (%.2f, the land %.2f)" % [bank, dry])
+	var rise: Array[float] = []
+	for t: int in range(7, 16):
+		rise.append(height_under(verts, Vector2(east + FrameLand.FAR * 0.5, north + (float(t) + 0.5) * point)))
+	var steepest: float = 0.0
+	for t: int in range(1, rise.size()):
+		steepest = maxf(steepest, rise[t] - rise[t - 1])
+	var allowed: float = (rise[-1] + 1.5) / float(FrameLand.edge_band(2, 24, 20))
+	check(steepest <= allowed + 0.05, "the far bank beside water rises over the edge band, not in one point: %s" % [rise])
+
+func check_far_river() -> void:
+	var land := FrameLandFile.new()
+	check(land.from_raw(made_up_wide(false, false, "river")), "the made-up file with a river decodes (%s)" % land.reason)
+	var made: Dictionary = FrameLand.make(land, &"w", Vector3i.ZERO, [Color(0.4, 0.5, 0.3)], 0)
+	var west: float = FrameLand.window_x(land.entry(&"w"), 2, Vector3i.ZERO, 0)
+	var sheet: PackedVector3Array = ((made["water"] as Dictionary).get(1, [PackedVector3Array()]) as Array)[0]
+	var goes: bool = false
+	for v: Vector3 in sheet:
+		goes = goes or v.x < west - FrameLand.FAR + 1.0
+	check(goes, "a river on the border goes on over the far plane: no dry sheet over it")
 
 ## FIX.519: the sheet of a body, whatever its kind, is water people see: the rooms standing in it have no floor and no water of their own
 ## (FrameLandFile.sheet_room()), so a sheet that is see-through and clears round the character (water_surface.gdshader without `body`,

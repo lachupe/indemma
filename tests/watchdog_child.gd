@@ -1,5 +1,10 @@
 extends SceneTree
 
+class HeldQueue extends IoQueue:
+	func hold_writer() -> void:
+		_mutex.lock()
+
+var writer: HeldQueue = null
 var mode: String = "block"
 var marker: String = ""
 var logs: String = ""
@@ -19,7 +24,11 @@ func _initialize() -> void:
 			logs = argument.get_slice("=", 1)
 		elif argument.begins_with("--hold-s="):
 			hold_s = argument.get_slice("=", 1).to_float()
-	if mode == "killed":
+	if mode == "queue_locked":
+		writer = HeldQueue.new()
+		Engine.set_meta(IoQueue.SHARED, writer)
+		root.add_child.call_deferred(writer)
+	elif mode in ["killed", "block"]:
 		IoQueue.install(root)
 	var game_log: GameLog = GameLog.made(logs)
 	OS.add_logger(game_log)
@@ -55,6 +64,12 @@ func _process(_delta: float) -> bool:
 				Watchdog.busy(&"test", "a test's hold", hold_s)
 			FrameBudget.begin(&"test.block", "the loop")
 			print("watchdog_child: blocking the main thread")
+			if mode == "queue_locked":
+				writer.hold_writer()
+				FrameBudget.begin(&"test.writer_locked")
+				OS.delay_msec(15000)
+				DirAccess.remove_absolute(marker)
+				OS.kill(OS.get_process_id())
 			var spins: int = 0
 			while true:
 				spins += 1

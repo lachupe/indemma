@@ -383,7 +383,11 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
 - `bind` names a requested kind as material ID or resource path, mesh format, primitive and
   skinning or blend-shape flag separated by `#`. `show` identifies the next visible piece. Its one-based index
   can differ from the bind index because batches overlap and missing pieces are skipped.
-  A `wait_end` records a wait returning. Pipeline counters cover the whole renderer. Neither
+  A `wait_end` records a wait returning. Its `proof` says what ended the wait: `one_round`, `two_rounds` (every worker
+  thread broke off once since a marker, `rounds` times) or `still` (no long run for 1.5 s). `worker_cpu_ms` is what all
+  worker threads ran since the wait was asked for, `-1` where their clocks cannot be read (Windows, macOS). There
+  `still` does not prove that the threads were still: a wait between batches ends on its two markers alone, the others
+  on the markers and a timed settle. Pipeline counters cover the whole renderer. Neither
   a counter change nor a final submitted kind proves which driver task failed.
 - Memory is sampled at each logged step with shader activity. Values are in MiB, with `-1` for
   missing readings. Compare resident memory (`rss_mb`), its peak, swap and available system RAM.
@@ -429,9 +433,11 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   (`pick()`, ADR 0419). LET ME IN lets the player in early; the rest compile in the background after the view.
 - A pass gone through uncapped writes a stamp (`user://warm_up_stamp.json`, by device: Godot, build and shipped kinds,
   the text of every shipped shader and include with the project settings that enter generated code
-  (`ShaderCatalogue.text_hash()`), the features compiled, device, view settings, shader cache files, pipeline cache size).
+  (`ShaderCatalogue.scan().digest`), the features compiled, device, view settings, shader cache files, pipeline cache size).
   A start whose stamp matches (`warm_by()`) holds nothing: every kind goes to the tail and the world is built at once
-  (ADR 0242). The text is read and hashed on a worker thread at every start; until it is known the start holds
+  (ADR 0242). In that tail on Vulkan Mobile and Forward+, tested layouts with the same shader inputs share the first
+  available draw (WarmMaterials.replay). Cold passes and proof records still use individual kinds.
+  The text is read and hashed on a worker thread at every start; until it is known the start holds
   (`Stage.JUDGE`). A changed shader text or a feature not compiled yet makes the start hold like a first one. A tail that
   grows the shader cache takes the stamp away and writes a true one once its pipelines are saved, so the next start is
   warm; a tail that compiled nothing leaves the stamp as it is (PERF.18). Online Play waits through `MapContext.world_ready()`, which asks `not holds_play()` (ADR 0209 item 3);
@@ -644,6 +650,11 @@ Timing checks skip with "SKIPPED: machine busy" (`test_support.timing_check()`).
 | `INDEMMA_PROP_DETAIL=off` | every prop piece casts a shadow |
 | `--render-scale=S`, `--dynamic-scale=on\|off` | the render scale and Dynamic resolution, for one run |
 | `--warm-up=on\|off`, `--warm-hold=`, `--warm-pass=`, `--pipeline-cache-chunk=` | the shader warm-up |
+
+Intel adapters using Mobile with the hidden background pass wait two rounds between light cold batches (ADR 0576).
+Each round posts fresh high and low priority markers and checks that every worker broke off. Unreadable worker clocks
+keep the previous fallback. Heavy batches, binding, the last batch, opening and the cold tail keep their full waits.
+Only a full wait releases pending kinds for a restart note.
 
 ## History
 

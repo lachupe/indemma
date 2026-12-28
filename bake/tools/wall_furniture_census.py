@@ -49,7 +49,7 @@ def plans_of(path):
         records = records_of(pack.zstd.decompress(held.body[offset:offset + size]))
         for room, index in rooms:
             slots = game_file.decode(records[index]) if index in records else []
-            plan = slots[kinds.FAMILIES.index("props")] if len(slots) == len(kinds.FAMILIES) else b""
+            plan = slots[kinds.FAMILIES.index("props")] if len(slots) >= len(kinds.FAMILIES) else b""
             if plan:
                 yield room, game_file.decode(bytes(plan))
 

@@ -340,12 +340,12 @@ func layout_checks() -> void:
 	check(clear_of(occupants, fell), "nor while the corpse lingers after its Remove")
 	corpse.move_to(fell + Vector3(2.0, 0.0, 0.0), 0.5)
 	check(not corpse.moving(), "a figure that is down does not walk, whoever asks")
-	# It fades where it lies rather than vanishing (FIX.26), and goes then -- once MUME lists the room's objects,
-	# whose corpse takes its place (FIX.187); until then it lies on.
+	# It fades where it lies rather than vanishing (FIX.26), and goes then -- once MUME lists the room's objects
+	# without it; until then it lies on.
 	await create_timer(RoomOccupants.DEAD_LINGER_SECONDS + 0.2).timeout
 	check(is_instance_valid(corpse) and not corpse.is_queued_for_deletion() and is_zero_approx(corpse.fade),
 		"with no listing of the room's objects, the corpse lies on past its moment")
-	occupants.contents_listed()
+	occupants.corpses.listed([], true)
 	await create_timer(RoomOccupants.UNSEEN_FADE_SECONDS + 0.2).timeout
 	check(not is_instance_valid(corpse) or corpse.is_queued_for_deletion(), "then the corpse goes")
 	check(not occupants.views[12].moving(), "and the last orc keeps its place when it goes")

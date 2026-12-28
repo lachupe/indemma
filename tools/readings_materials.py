@@ -39,7 +39,9 @@ INDOORS, CAVERN or TUNNEL has walls; a cave's (CAVERN, TUNNEL) walls are never t
 a cave floor of rock and an outdoor floor of natural ground (grass, dirt, rock) are the terrain's own and not
 written -- but a room of water (WATER, SHALLOW, RAPIDS) keeps a bed of sand or gravel its words name (the water.bed fact: else
 the terrain's own silt), and a town's street (terrain CITY under the sky), whose terrain is paving, keeps earth, sand and gravel, and broken paving where its words say so (FIX.116: MaterialRule.street_floor() reads it). An indoor room with no walls of its own takes the nearest stated walls of its building (rooms joined
-through exits, all with walls, in one area, within three steps; never down into a cellar, basement or room beneath, whose dug walls are not the house's). Culture and state are written only for a room with
+through exits, all with walls, in one area, within three steps; never down into a cellar, basement or room beneath, whose dug walls are not the house's). A room in a tent
+(house_type.in_a_tent()) whose words name no wall material has hide walls, whatever a guess says, borrows none from its building
+and lends none. Culture and state are written only for a room with
 something built (walls or a floor of a built kind, or a `built` row); guesses are dropped.
 
 Each room's `materials` carries its own `evidence` (the quotes behind each field). MapOverlay.DEFAULTS lays the layer
@@ -57,7 +59,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.inputs import room_reading as rr  # noqa: E402
+from bake.room_rules.room_facts import words as word_lists  # noqa: E402
 from bake.inputs import sky as room_sky  # noqa: E402
+from bake.room_rules.side_records.house_type import in_a_tent  # noqa: E402
 from bake.inputs import overlay_layer  # noqa: E402
 from bake.rooms import room_floors  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
@@ -74,6 +78,7 @@ FLOORS = ('flagstones', 'cobbles', 'tiles', 'marble', 'planks', 'earth', 'rushes
           'broken')
 STONE_WALLS = {'dressed_stone': 'worked', 'rough_stone': 'worked', 'hewn_rock': 'worked', 'living_rock': 'natural',
                'marble': 'worked', 'brick': 'worked'}
+MATERIAL_OF_WALLS = {'timber': 'wood', 'earth': 'earth', **{kind: 'stone' for kind in STONE_WALLS if kind != 'brick'}}
 CULTURES = ('dwarven', 'numenorean', 'elven', 'silvan', 'mannish', 'dunlending', 'hobbit', 'orcish', 'trollish')
 STATES = ('ruined', 'forgotten', 'abandoned', 'neglected', 'worn', 'defiled')
 QUOTED = ('stated', 'implied')
@@ -184,6 +189,8 @@ def _rx(pattern, plural=False):
 
 
 MATERIAL_RX = [(k, _rx(p)) for k, p in MATERIAL_WORDS]
+FAMILY_OF_WORD = {**{kind: kind for kind, _ in MATERIAL_WORDS}, 'marble': 'stone', 'brick': 'stone', 'rock': 'stone', 'timber': 'wood', 'living_wood': 'wood'}
+HOUSE_RX = re.compile(r'\b(?:building|house|structure|tower|cottage|hut|cabin|keep)s?\b')
 FLOOR_RX = [(k, _rx(p)) for k, p in FLOOR_WORDS]
 GRAVEL_RX = dict(FLOOR_RX)['gravel']
 TONE_RX = [(k, _rx(p)) for k, p in TONES]
@@ -210,6 +217,15 @@ def first_named(text, table):
         if m and (best is None or m.start() < best[0]):
             best = (m.start(), kind)
     return best[1] if best else None
+
+
+def house_quoted(text, quote):
+    """The quote in the value's stead where it names a house and one material, which the value lists after another."""
+    said = {FAMILY_OF_WORD[kind] for kind, rx in MATERIAL_RX if rx.search(quote)}
+    first = first_named(text, MATERIAL_RX)
+    if len(said) != 1 or first is None or not HOUSE_RX.search(quote) or FAMILY_OF_WORD[first] in said:
+        return text
+    return quote if said <= {FAMILY_OF_WORD[kind] for kind, rx in MATERIAL_RX if rx.search(text)} else text
 
 
 def tone_of(text):
@@ -310,7 +326,11 @@ BUILT_CAVE = re.compile(r'\b(?:hewn|hewed|chisel+ed(?! by water)|masonry|mortar(
                         r'(?:dwarves|dwarfs) (?:used|built|dug|delved|carved|hewed|mined|worked|made)|'
                         r'(?:carved|cut|hewn) from|(?:carved|cut|dug) (?:out )?(?:of|into|in) (?:the )?(?:solid |living )?(?:rock|stone)\b'
                         r'(?! (?:mountain )?wall))', re.I)
+WATER_SHAPED = re.compile(r'\b(?:mou?lded|worn|carved|smoothe?d|shaped|eroded|hollowed|polished|formed)\b[^.]{0,30}?\bby '
+                          r'(?:(?:the|a) )?(?:[a-z]+ )?(?:water|river|sea|stream|flow|current|waves)\b|'
+                          r'\bwater[- ](?:worn|polished|carved|smoothed|mou?lded)\b', re.I)
 CAVE_EVIDENCE = ('name "', 'place ')     # natural_cave()'s evidence: what the rule alone says
+TENT_EVIDENCE = 'a tent: '
 BUILDING_NAME = re.compile(r'\b(?:house|home|hut|cottage|cabin|barn|stables?|inn|tavern|lodge|shed|tent|halls?|towers?|castle|'
                            r'farm\w*|mill|shop|store|smithy|forge|kitchen|bedroom|church|temple|shrine|barracks?|guardhouse|'
                            r'outpost|porch|courtyard|dwelling|building|cellar|basement|rooms?|prison|loft|office|sheepfold|'
@@ -361,6 +381,11 @@ def natural_cave(room, reading=None):
     return None
 
 
+def water_shaped(room):
+    name, desc = room.get('name') or '', ' '.join((room.get('desc') or '').split())
+    return bool(WATER_SHAPED.search(desc)) and not (BUILT_CAVE.search(name) or BUILT_CAVE.search(desc))
+
+
 def rows(reading, group, field):
     for row in reading.get('features') or []:
         if isinstance(row, list) and len(row) >= 4 and row[0] == group and row[1] == field:
@@ -387,6 +412,15 @@ def names_a_floor(context):
     return bool(FLOORISH_RX.search(context)) and not re.search(r'\bwalls?\b', context)
 
 
+def walls_named(room):
+    """(kind material, match) where an indoor room's words name its walls as one of timber, earth or stone, else None."""
+    if room['terrain'] != 'INDOORS':
+        return None
+    hits = [(material, word_lists.walls_said(material, room['desc'])) for material in ('wood', 'earth', 'stone')]
+    named = [(material, m) for material, m in hits if m]
+    return named[0] if len(named) == 1 else None
+
+
 def walls_of(room, reading, count):
     """(kind, basis, evidence, tone) of the room's walls from its reading and words, or None."""
     walled, cave = has_walls(room, reading), in_cave(room, reading)
@@ -394,12 +428,12 @@ def walls_of(room, reading, count):
     under = isinstance(sky, list) and bool(sky) and sky[0] == 'under_rock'
     found = []
     for value, basis, quote in rows(reading, 'built', 'walls_inside'):
-        kind = wall_kind(text_of(value), cave, quote.lower(), under)
+        kind = wall_kind(house_quoted(text_of(value), quote.lower()), cave, quote.lower(), under)
         if kind:
             found.append((kind, basis, said(value, quote), tone_of(text_of(value) + ' ' + quote.lower())))
     for value, basis, quote in rows(reading, 'built', 'material'):
-        text = text_of(value)
         context = quote.lower()
+        text = house_quoted(text_of(value), context)
         if names_a_floor(context):
             count['walls: a material of the floor (taken for the floor)'] += 1
             continue
@@ -423,8 +457,12 @@ def walls_of(room, reading, count):
                 found.append((kind, 'desc', '"%s"' % phrase.strip(), tone_of(phrase)))
                 break
     found.sort(key=lambda f: ORDER.get(f[1], 6))
+    named = walls_named(room)
     cave_said = natural_cave(room, reading)
+    tent = walled and not cave and in_a_tent([(room['name'], room['desc'])])
     for kind, basis, evidence, tone in found:
+        if tent and basis in ('guess', 'context'):
+            continue
         if room['terrain'] in CAVES and kind in NOT_IN_CAVES:
             count['walls: %s in a cave (the terrain says rock)' % kind] += 1
             continue
@@ -436,11 +474,26 @@ def walls_of(room, reading, count):
             # smooth, polished or dug walls of a natural cave whose words name no hand that cut them: its own rock (FIX.482)
             count['walls: hewn rock of a natural cave the map calls INDOORS, no word of cutting: living rock'] += 1
             kind = 'living_rock'
+        if kind == 'hewn_rock' and water_shaped(room):
+            count['walls: hewn rock the words say water shaped: living rock'] += 1
+            kind = 'living_rock'
+        quote = evidence.partition('"')[2].lower()
+        if named and MATERIAL_OF_WALLS.get(kind, named[0]) != named[0] and not re.search(r'\bwalls?\b', quote):
+            phrase = named[1].group(0).lower()
+            count['walls: the words name the walls another material than the reading'] += 1
+            return ('timber' if named[0] == 'wood' else wall_kind(phrase, cave, '', under)), 'desc', '"%s"' % phrase, tone_of(phrase)
         return kind, basis, evidence, tone
     # A natural cave the map calls INDOORS whose words name no walls of their own: the living rock (natural_cave(), FIX.482).
     if cave_said:
         count['walls: living rock of a natural cave the map calls INDOORS'] += 1
         return 'living_rock', cave_said[0], cave_said[1], None
+    if tent:
+        return 'hide', 'implied', '%s"%s"' % (TENT_EVIDENCE, room['name']), None
+    if room['terrain'] == 'INDOORS':
+        for kind, material in (('timber', 'wood'), ('earth', 'earth')):
+            m = word_lists.walls_said(material, room['desc'])
+            if m:
+                return kind, 'desc', '"%s"' % m.group(0).lower(), tone_of(m.group(0).lower())
     return None
 
 
@@ -616,14 +669,19 @@ def plan(mm, index, readings, region_masonry=None, area_region=None, place_mason
     # and no building's walls for a room beside them (rule_made()).
     caves = {i for i in set(walls) | set(floors) if natural_cave(mm[i], current.get(i)) is not None}
 
+    def tent_made(i):
+        return str(walls[i][2]).startswith(TENT_EVIDENCE)
+
     def rule_made(i):
-        return i in caves and str(walls[i][2]).startswith(CAVE_EVIDENCE)
+        return tent_made(i) or (i in caves and str(walls[i][2]).startswith(CAVE_EVIDENCE))
     # The area's quoted majority, for guesses.
     votes = collections.defaultdict(collections.Counter)
     for table, field in ((walls, 'walls'), (floors, 'floor')):
         for i, found in table.items():
             # (what only the rule says, and a cave's rock floor, which was its own before FIX.482, are no votes)
             if i in caves and (str(found[2]).startswith(CAVE_EVIDENCE) or field == 'floor' and found[0] == 'rock'):
+                continue
+            if field == 'walls' and tent_made(i):
                 continue
             if found[1] != 'guess' and not (field == 'floor' and found[0] in STREET_KINDS and street(mm[i], current[i])) \
                     and not (field == 'floor' and found[0] in BED_GROUND and mm[i]['terrain'] in WATER_TERRAINS):

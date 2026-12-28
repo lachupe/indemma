@@ -5,7 +5,7 @@ is a step off an edge), shipped by bake/room_rules/settle_input.py as `fall_cell
   exit_rule.walk_kind()      what an exit is: "walk", "climb", or "death" (into a deathtrap): a step into a fall is no walk (side_facts.py,
                    land_features.py: no face and no order on that side, the fall's lip owns it);
   fall_groups()    the fall cells that touch on the grid, one chasm each: the rooms that step into it (`above`) and the floor below it
-                   (`below`: the rooms beside its cells, not stepping in, whose names share a word with the chasm's: the Canyon Floor
+                   (`below`: the rooms beside its cells, not stepping in, whose names share a word with the chasm's and do not place them above it: the Canyon Floor
                    under the Canyon Trail's Canyon), and its depth by its words (DROP_DEPTH, the lexicon's fall_depths);
   fall_edges()     the story's inequalities: every room that steps into a chasm stands its depth over the floor below it (what the
                    hand said in HS.34 and HS.35 for the Canyon Trail, now the rule's);
@@ -26,6 +26,7 @@ AROUND = [(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
 NAME_WORD = re.compile(r"[a-z]{4,}")
 NOT_A_NAME_WORD = {"with", "from", "into", "over", "under", "near", "along", "beside", "edge", "path", "trail", "road", "side"}
 DROP_DEPTH = lexicon.FALL_DEPTH
+NAMED_ABOVE = re.compile(r"\babove\b", re.I)
 
 
 def name_words(name):
@@ -65,7 +66,8 @@ def fall_groups(rooms, fall_cells):
             r = rooms[c]
             for dx, dy in COMPASS.values():
                 beside.update(j for j in at.get((r["x"] + dx, r["y"] + dy, r["z"]), ()) if j not in falls)
-        below = sorted((j for j in beside if j not in above and words & name_words(rooms[j]["name"])), key=int)
+        below = sorted((j for j in beside if j not in above and words & name_words(rooms[j]["name"])
+                        and not NAMED_ABOVE.search(rooms[j]["name"])), key=int)
         kinds = [drop_kind(rooms[c]["name"] + " " + rooms[c].get("desc", "")) for c in cells]
         kind = max(kinds, key=lambda k: DROP_DEPTH[k])
         groups.append({"cells": cells, "above": above, "below": below, "kind": kind, "depth": DROP_DEPTH[kind]})

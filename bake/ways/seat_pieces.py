@@ -14,9 +14,8 @@ ANCHOR = "end"
 
 
 def inputs():
-    from bake.cave_shell import shell_members
     from bake.ways import land_ways, shell_pieces, way_pieces
-    return land_ways.BASE_INPUTS + (shell_members.FRAME, way_pieces.END, shell_pieces.SEAT)
+    return land_ways.BASE_INPUTS + (way_pieces.END, shell_pieces.SEAT)
 
 
 class Seated:

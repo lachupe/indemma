@@ -317,7 +317,6 @@ func request_checks() -> void:
 	reader.quiet = 1
 	reader.may_send = func() -> bool: return driving[0]
 	settle_reads_at_once(reader)
-	# MMapper answers each quiet command at once.
 	reader.send_package = func(package: String, payload: Variant) -> void:
 		if package == Protocol.MMAPPER_INPUT_QUIET:
 			sent.append(str((payload as Dictionary).get("text", "")))
@@ -342,15 +341,18 @@ func request_checks() -> void:
 	check(request.xp_due and not request.may_ask_for_xp(now), "a change right after a request waits for the throttle")
 	check(request.may_ask_for_xp(request.last_sent_ms + LevelRequest.THROTTLE_MS), "and may go %d s after it" % (LevelRequest.THROTTLE_MS / 1000))
 	check(not request.may_ask_for_xp(request.last_sent_ms + LevelRequest.THROTTLE_MS - 1000), "not a second before")
+	reader.tick()
 	request.last_sent_ms -= LevelRequest.THROTTLE_MS
 	request._process(0.0)
 	check(sent.size() == 2 and not request.xp_due, "after the throttle it goes, once: %d" % sent.size())
 	request._process(0.0)
 	check(sent.size() == 2, "and not again without another change")
+	reader.tick()
 	# A level-up: at once, throttle or not, fight or not.
 	v.receive("Char.Vitals", {"opponent": "a burly orc", "xp": 6000})
 	v.receive("Char.StatusVars", {"level": 11, "next-level-xp": 3000})
 	check(sent.size() == 3 and not request.xp_due, "a level-up asks at once: %d" % sent.size())
+	reader.tick()
 	# Out of the game: nothing more, and a new entry asks again.
 	request.on_session_state(state.merged({"game": "rented"}))
 	v.receive("Char.Vitals", {"xp": 7000})
@@ -359,6 +361,7 @@ func request_checks() -> void:
 	check(sent.size() == 3 and not request.playing, "nothing is asked out of the game")
 	request.on_session_state(state.merged({"game": "playing"}))
 	check(sent.size() == 4, "coming back in asks again")
+	reader.tick()
 	v.receive("Char.Vitals", {"xp": 3000})
 	check(sent.size() == 5 and not request.xp_due, "an experience fall (a death, a drain) asks at once, for the level MUME says now: %d" % sent.size())
 	request.on_session_state({"upstream": "disconnected", "role": "driving", "game": "unknown"})

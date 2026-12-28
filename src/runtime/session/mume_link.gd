@@ -34,6 +34,8 @@ signal protocol_error(code: String, message: String)
 ## link's PackageRouter (PackageRouter.of(link)): the session's readers -- CharVitals, RoomChars, GroupState,
 ## WorldClock, WeatherState, XmlStream, CombatFeed and the rest -- register there for the packages they read.
 signal package_received(package: String, payload: Variant)
+signal delivery_began()
+signal delivery_ended()
 signal package_judged(package: String, body: String, why_dropped: String)
 signal package_read(package: String)
 signal package_sent(package: String, payload: Variant)
@@ -178,10 +180,7 @@ func target() -> String:
 ## Sends one line of player input. MMapper routes it through the same path the built-in
 ## client uses, so mapper commands and movement tracking still apply.
 func send_command(text: String) -> bool:
-	if not is_open():
-		return false
-	send_package(Protocol.MMAPPER_INPUT_COMMAND, {"text": text})
-	return true
+	return send_package(Protocol.MMAPPER_INPUT_COMMAND, {"text": text})
 
 func keep_wire(on: bool) -> void:
 	_keeps_wire = on
@@ -191,11 +190,11 @@ func keep_wire(on: bool) -> void:
 func no_wire() -> String:
 	return current_transport().no_wire()
 
-func send_package(package: String, payload: Variant = null) -> void:
-	if not is_open():
-		return
+func send_package(package: String, payload: Variant = null) -> bool:
+	if not is_open() or not transport.send(package, payload):
+		return false
 	package_sent.emit(package, payload)
-	transport.send(package, payload)
+	return true
 
 func _process(_delta: float) -> void:
 	FrameBudget.begin(&"session")
@@ -205,7 +204,9 @@ func _process(_delta: float) -> void:
 
 func process_frame_work(_delta: float) -> void:
 	if transport != null:
+		delivery_began.emit()
 		transport.poll()
+		delivery_ended.emit()
 
 ## The transport's packages can flow: the link is connected and subscribes.
 func transport_opened() -> void:
@@ -246,8 +247,10 @@ func receive_package(package: String, body: String) -> void:
 	DelayMeter.note_package_ends()
 
 func dispatch(package: String, payload: Variant) -> void:
-	package_received.emit(package, payload)
 	var fields: Dictionary = payload if payload is Dictionary else {}
+	if package == Protocol.MMAPPER_SESSION_STATE:
+		role = str(fields.get("role", "observing"))
+	package_received.emit(package, payload)
 	match package:
 		Protocol.MMAPPER_TERMINAL_OUTPUT:
 			terminal_output.emit(
@@ -258,7 +261,6 @@ func dispatch(package: String, payload: Variant) -> void:
 		Protocol.MMAPPER_MAP_POSITION:
 			position_changed.emit(fields)
 		Protocol.MMAPPER_SESSION_STATE:
-			role = str(fields.get("role", "observing"))
 			session_state_changed.emit(fields)
 		Protocol.MMAPPER_SESSION_ERROR:
 			protocol_error.emit(str(fields.get("code", "error")), str(fields.get("message", "")))

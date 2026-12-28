@@ -172,7 +172,7 @@ func trunks_near(view: MapRoomView, at: Vector3) -> String:
 	var found: Array[String] = []
 	for node: Node in view.find_children("Terrain_*", "MultiMeshInstance3D", true, false):
 		var kind: String = str(node.name).trim_prefix("Terrain_")
-		if not (kind.begins_with("tree_") or NatureKit.is_kit_tree(kind)) or kind == "tree_crown":
+		if not (kind.begins_with("tree_") or NatureKit.is_kit_tree(kind)) or kind.begins_with("tree_crown"):
 			continue
 		for pose: Variant in BatchPoses.of(node):
 			var origin: Vector3 = (pose as Transform3D).origin

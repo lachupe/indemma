@@ -29,8 +29,21 @@ def site_type(row, key):
     return ""
 
 
+def drawn_otherwise(edge):
+    """Whether the way of `edge` is drawn by something of its own: its door's leaf, its doorway piece, or a side's named accent. Pure."""
+    prop = edge.get("doorway_prop") or {}
+    return bool(edge.get("door")) or bool(prop and not prop.get("dropped", False)) \
+        or any((edge.get(side) or {}).get("accent") for side in ("closure_a", "closure_b"))
+
+
 def unmodelled(edge):
-    return bool(edge["portal"]) and str(edge["portal"].get("look", "")) == "none" and edge["passage"] != "vertical"
+    """Whether the way of `edge` into a place is an ordinary way: no model stands at it (the look "none") and nothing is drawn for it as a way
+    in. "none" says no model, not nothing outside: a cave's way draws its mouth without one (fact wayin.drawn), unless something of its own
+    draws the way. Pure."""
+    portal = edge.get("portal") or {}
+    if str(portal.get("look", "")) != "none" or edge.get("passage") == "vertical":
+        return False
+    return str(portal.get("icon", "")) != "cave" or drawn_otherwise(edge)
 
 
 def in_wall_course(doorway):

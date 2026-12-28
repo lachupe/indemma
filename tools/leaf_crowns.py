@@ -5,6 +5,7 @@ import math
 import sys
 from pathlib import Path
 
+import leaf_sheets
 import texture_imports
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -136,6 +137,8 @@ def main():
         if not args.keys or not set(args.keys) <= SPECIES.keys():
             parser.error("choose one or more of " + ", ".join(SPECIES))
         prepare(folder, args.keys)
+        for job in json.loads((folder / "crowns-build.json").read_text()):
+            print(leaf_sheets.told(Path(job["near"])), flush=True)
     elif args.keys:
         parser.error("record uses the prepared build manifest")
     else:

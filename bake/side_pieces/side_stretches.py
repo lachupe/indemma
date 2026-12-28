@@ -25,6 +25,7 @@ from __future__ import annotations
 from bake.coarse_plan import plan_world as pw
 from bake.shared import side_key
 from bake.shared.grid import CELL_UNITS as CELL
+from bake.side_plan import side_stand as sstand
 
 EPS = 1e-6
 WAY_ROLES = frozenset(("frame", "lintel", "ford", "mouth", "kit_door", "kit_mouth"))
@@ -212,10 +213,14 @@ SLOT_CELL = 4.0
 def slot_doubles(by_key, pieces, together=lambda a, b: True):
     """T10's slot assert (FIX.793 C2: one module a slot, the other face a lining): {key: [(x, y)]}: the places where two structural modules (role
     kit_wall) stand at one slot of a line, of one key or of two keys drawn together (`together`, owners()'s rule; a key with no edge in `by_key`
-    pairs with itself only). One slot: parallel, their places within SLOT_ACROSS across the line, overlapping along it by more than SLOT_SHARE of
-    the shorter, and their height ranges overlapping by more than SLOT_STACK (a lifted tier sinks into the one below by less)."""
+    pairs with itself only). One slot: parallel, their places within SLOT_ACROSS across the line, their stone (side_kits.stone_of(): a model's
+    box reaches past its stone, and the panels stand stone to stone) overlapping along it by more than SLOT_SHARE of the shorter, and their height ranges overlapping by more than SLOT_STACK (a lifted tier sinks into the one below by less)."""
     import math
+
+    from bake.side_pieces import side_kits as sk
+
     walls = [(key, p) for key in sorted(pieces) for p in pieces[key] or () if p.role == "kit_wall"]
+    stones = [sk.stone_of(p) for _, p in walls]
     grid = {}
     for i, (_, p) in enumerate(walls):
         grid.setdefault((math.floor(p.x / SLOT_CELL), math.floor(p.y / SLOT_CELL)), []).append(i)
@@ -232,7 +237,8 @@ def slot_doubles(by_key, pieces, together=lambda a, b: True):
             dx, dy = q.x - p.x, q.y - p.y
             if abs(-dx * ay + dy * ax) > SLOT_ACROSS:
                 continue
-            if p.ar + q.ar - abs(dx * ax + dy * ay) <= 2.0 * min(p.ar, q.ar) * SLOT_SHARE:
+            (px, py, ph), (qx, qy, qh) = stones[i], stones[j]
+            if ph + qh - abs((qx - px) * ax + (qy - py) * ay) <= 2.0 * min(ph, qh) * SLOT_SHARE:
                 continue
             if min(p.z + p.h, q.z + q.h) - max(p.z, q.z) <= SLOT_STACK:
                 continue
@@ -495,12 +501,16 @@ def drawn_together(world, inside=None):
     """together() of `world` (a storey of a frame or the land): two edges' rooms are drawn together at one floor unless one stands over the
     other (coarse_bodies.drawn_apart(), the one rule, for the same side of two rooms one over the other: two storeys keep their own walls, FIX.793
     S3: 107784 / 107787, two half-cell rooms side by side, laid two thickets on their cell's line; two rooms back to back, or side by side in
-    one cell, stand on one ground and their courses are one line's) or another storey of one miniature holds them (side_small.twin_unseen()),
+    one cell, stand on one ground and their courses are one line's; indoor rooms FACE_STEP or more apart do not, FIX.1908:
+    the one wall stood on one floor and left the other room's side the cut of the land; under the rock they still do, the drop there is
+    foot_course's) or another storey of one miniature holds them (side_small.twin_unseen()),
     the rule side_small.untwinned() lays a twin's own side by, or one is a building's inside not shown to the other's rooms (`inside`:
     side_pieces.run()'s `inside`, {key: the rooms it is shown to})."""
+    from bake.side_pieces import foot_course as fc
     from bake.side_pieces import side_small as sm
     rooms, storeys, inside = world.get("rooms") or {}, world.get("mini_storeys"), inside or {}
     every = dict(world.get("plates") or {}, **rooms)
+    under = fc.underground(dict(world, rooms=every))
 
     def shown(a, b):
         return b["key"] not in inside or all(r in inside[b["key"]] for r in sm.rooms_of(a))
@@ -509,8 +519,15 @@ def drawn_together(world, inside=None):
         same = bool({(a.get("dir_a"), a.get("dir_b"))} & {(b.get("dir_a"), b.get("dir_b"))}) or a.get("dir_a") == b.get("dir_a")
         return same and any(r != q and pw.drawn_apart(every.get(r), every.get(q)) for r in sm.rooms_of(a) for q in sm.rooms_of(b))
 
+    def a_drop_apart(a, b):
+        ours, theirs = ([every.get(r) or {} for r in sm.rooms_of(e)] for e in (a, b))
+        if all(r in under for e in (a, b) for r in sm.rooms_of(e)):
+            return False
+        return bool(ours and theirs) and all(p.get("terrain") == q.get("terrain") == "INDOORS" and abs(p.get("floor", 0.0) - q.get("floor", 0.0)) >= sstand.FACE_STEP
+                                             for p in ours for q in theirs)
+
     def together(a, b):
-        return not stacked(a, b) and not (sm.twin_unseen(storeys, a, b) or sm.twin_unseen(storeys, b, a)) and shown(a, b) and shown(b, a)
+        return not stacked(a, b) and not a_drop_apart(a, b) and not (sm.twin_unseen(storeys, a, b) or sm.twin_unseen(storeys, b, a)) and shown(a, b) and shown(b, a)
     return together
 
 

@@ -71,9 +71,17 @@ static func side_row(catalogue: Object, id: String, direction: String) -> Dictio
 	for pair: Variant in sides_of(catalogue, id):
 		var row: Dictionary = TypedRead.dict_of(rows.get(str((pair as Array)[0]), {}))
 		var face: Dictionary = TypedRead.dict(TypedRead.dict(row, "faces"), str((pair as Array)[1]))
-		if str(face.get("dir", "")) == direction:
+		if str(face.get("dir", "")) == direction or exit_of(face) == direction:
 			return row
 	return {}
+
+static func exit_of(face: Dictionary) -> String:
+	return TypedRead.text(face, "stands", TypedRead.text(face, "dir"))
+
+static func stood(catalogue: Object, id: String, direction: String) -> bool:
+	return TypedRead.dict(side_row(catalogue, id, direction), "faces").values().any(func(face: Variant) -> bool:
+		var held := TypedRead.dict_of(face)
+		return held.get("room") == id and held.get("stands") == direction)
 
 static func framed(catalogue: Object, kind: String) -> Array:
 	return of(catalogue).rows_framed(kind)

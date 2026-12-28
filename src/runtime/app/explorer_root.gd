@@ -100,6 +100,8 @@ static func register_settings(explorer: MapExplorer) -> void:
 		func(kept: Dictionary) -> void: explorer.collector.restore(kept.get("collect", {}) if explorer.persist_settings else false))
 	store.section(&"camera", Settings.USER, func() -> Dictionary: return explorer.camera_controller.saved_settings(),
 		func(kept: Dictionary) -> void: explorer.camera_controller.load_settings(kept), PackedStringArray(["third_mouse_look"]))
+	store.section(&"room_steps", Settings.USER, func() -> Dictionary: return {"room_steps": explorer.input_controller.steps.on},
+		func(kept: Dictionary) -> void: explorer.input_controller.steps.set_on(TypedRead.flag(kept, "room_steps", false)))
 	store.section(&"developer", Settings.USER, func() -> Dictionary: return {"developer": explorer.hud.menu.registry.developer},
 		func(kept: Dictionary) -> void: explorer.hud.menu.registry.set_developer(TypedRead.flag(kept, "developer", false) or MenuRegistry.machine_developer()))
 	store.section(&"player_scripts", Settings.USER, func() -> Dictionary: return {"player_scripts": explorer.commands.scripts.allowed},
@@ -122,6 +124,8 @@ static func register_settings(explorer: MapExplorer) -> void:
 				explorer.account_screen.restore_pins(kept))
 	store.section(&"room_autoresize", Settings.CHARACTER, func() -> Dictionary: return {"room_autoresize": explorer.hud.info.autoresize},
 		func(kept: Dictionary) -> void: explorer.hud.info.set_autoresize(TypedRead.flag(kept, "room_autoresize", true)))
+	store.section(&"room_props_info", Settings.CHARACTER, func() -> Dictionary: return {"room_props_info": explorer.hud.info.notes_lines.wanted},
+		func(kept: Dictionary) -> void: explorer.hud.info.set_room_props_shown(TypedRead.flag(kept, "room_props_info", false)))
 	store.section(&"room_modern_view", Settings.CHARACTER, func() -> Dictionary: return {"room_modern_view": explorer.hud.info.modern_mode},
 		func(kept: Dictionary) -> void: explorer.hud.info.set_modern_mode(TypedRead.flag(kept, "room_modern_view", false)))
 	store.section(&"minimap", Settings.CHARACTER, explorer.hud.minimap.corner_settings, explorer.hud.minimap.restore_corner_settings)
@@ -307,6 +311,7 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	runner.room_menu = explorer.room_menu
 	runner.start_controller = explorer.start_controller
 	runner.thing_card = explorer.thing_card
+	runner.own_card = explorer.own_card
 	runner.ground_loot = explorer.ground_loot
 	runner.land_zones = explorer.zones
 	runner.examine_popup = explorer.examine_popup
@@ -316,6 +321,8 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	input.session_controller = explorer.session_controller
 	input.camera_controller = explorer.camera_controller
 	input.navigator = explorer.navigator
+	input.steps.walker = explorer.walker
+	input.steps.navigator = explorer.navigator
 	input.room_menu = explorer.room_menu
 	input.thing_card = explorer.thing_card
 	input.profiles_controller = explorer.profiles_controller

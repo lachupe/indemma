@@ -4,7 +4,70 @@ extends "res://tests/test_support.gd"
 
 var failed: bool = false
 
-## A mesh's shape in words, for comparing two makings.
+class HeldPreload extends BarrierPreload:
+	func pending(path: String) -> Callable:
+		_reading[path] = true
+		return _took.bind(path, _generation)
+
+	func waiting_for(path: String) -> bool:
+		return _reading.has(path) and not _read.has(path)
+
+	func received(path: String, resource: Resource) -> bool:
+		return not _reading.has(path) and _read.get(path) == resource
+
+	func queue(paths: Array[String]) -> Array[String]:
+		var queued: Dictionary[String, bool] = {}
+		for path: String in paths:
+			_queue_path(path, queued)
+		return _to_read
+
+	func launch() -> void:
+		var empty: Array[String] = []
+		_task = Workers.start(_run.bind([], {}, {}, {}, empty, empty, null, [], []))
+
+	func finished() -> bool:
+		return WorkerThreadPool.is_task_completed(_task)
+
+	func unpublished() -> bool:
+		return not _result.is_empty()
+
+func kept_pieces() -> void:
+	var previous: KitLoad.Mode = KitLoad.mode
+	var was_closed: bool = KitLoad.reader.closed()
+	KitLoad.close()
+	KitLoad.open()
+	KitLoad.mode = KitLoad.Mode.PLAY
+	var wall: String = CaveKit.path_of("wall", WallKits.DEFAULT_FAMILY)
+	var leaf: String = CaveKit.LEAF_FILE
+	var scene := load(ModelTextures.resolve(wall)) as PackedScene
+	check(scene != null and KitLoad.keep(wall), "the wall scene is held by the model preload")
+	var held := HeldPreload.new()
+	check_eq(held.queue([wall, leaf, wall, leaf]), [leaf], "only an unlisted scene needs a callback, once")
+	check(held.received(wall, scene), "the barrier uses the held scene by its original path")
+	held.drain()
+	check(not held.received(wall, scene), "draining drops the preload's references")
+	KitLoad.close()
+	if not was_closed:
+		KitLoad.open()
+	KitLoad.mode = previous
+
+func cancellation() -> void:
+	var held := HeldPreload.new()
+	var old: Callable = held.pending("one")
+	held.drain()
+	var current: Callable = held.pending("one")
+	old.call(Resource.new())
+	check(held.waiting_for("one"), "an obsolete callback cannot complete a new request for the same path")
+	var latest := Resource.new()
+	current.call(latest)
+	check(held.received("one", latest), "the current callback still arrives")
+	held.launch()
+	while not held.finished():
+		await process_frame
+	check(held.unpublished(), "the worker finished before adoption")
+	held.drain()
+	check(not held.unpublished(), "drain releases the worker result without adoption")
+
 func shape_of(mesh: Mesh) -> String:
 	if mesh == null:
 		return "null"
@@ -40,11 +103,9 @@ func cached_count() -> int:
 	return count
 
 func run() -> void:
-	# One piece made before: the preload keeps it.
+	kept_pieces()
+	await cancellation()
 	var first: Mesh = NatureMeshes.mesh("bush")
-	# In a shared Godot (run_all.sh packs tests into one) the tests before this one may have made some of these meshes
-	# already, so how many the preload makes is not fixed (FIX.319: "made 32" late on a busy run). The rule: it makes
-	# exactly those not made yet, and each is taken.
 	var before: int = cached_count()
 	var ahead := BarrierPreload.new()
 	ahead.enabled = true
@@ -82,8 +143,6 @@ func run() -> void:
 			check(MaterialLibrary.shapes().has_built(key), "%s: made ahead" % key)
 			check_eq(shape_of(GrowthStems.mesh(kind, variant)), shape_of(GrowthStems.make(kind, key, MaterialLibrary.standard(GrowthStems.BARK))),
 				"%s: the same" % key)
-	# Their pipelines are the warm-up's: every surface of them, as a barrier draws it (the palette shader, BarrierBatch), is a
-	# shipped kind (ShaderWarmup.SHIPPED), so no barrier compiles a pipeline in the frame it is first shown.
 	var shipped: Dictionary = {}
 	for kind: Dictionary in ShaderWarmup.read_file(ShaderWarmup.SHIPPED):
 		shipped[ShaderWarmup.kind_id(kind)] = true
@@ -120,6 +179,16 @@ func run() -> void:
 	check_eq(GpuReadback.count()["copies"], copies_before, "claiming preloaded cave wall and gate_open triggers no copies")
 	ahead.poll()
 	check_eq(int(ahead.counters()["made"]), int(counts["made"]), "the preload runs once")
+	var interrupted := BarrierPreload.new()
+	interrupted.enabled = true
+	interrupted.threaded = true
+	interrupted.poll()
+	interrupted.drain()
+	interrupted.drain()
+	check(not interrupted.done and interrupted.adopted == 0, "drain discards unpublished work")
+	interrupted.threaded = false
+	interrupted.poll()
+	check(interrupted.done, "a drained preload can start again")
 	if not failed:
 		print("PASS: barrier preload: every barrier mesh made ahead, the same as made on demand")
 	end_test(1 if failed else 0)

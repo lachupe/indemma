@@ -19,6 +19,7 @@ REAL_FILES = (
     "tools/bake_candidates.py",
     "tools/package_locks.sh",
     "tools/godot_slot.sh",
+    "tools/lib/peak_rss.py",
     "tools/machine.sh",
     "tools/lib/machine.sh",
     "tools/lib/disk_floor.sh",
@@ -47,6 +48,7 @@ STUBS = {
     "tools/status.py": 'import os, sys\nif sys.argv[1] == "notify":\n    open(os.environ["NOTICES"], "a").write(" ".join(sys.argv[2:]) + "\\n")\n',
     "tools/sync_checkout.sh": "#!/usr/bin/env bash\nexit 0\n",
     "tools/place_by_hand.py": "import sys\n",
+    "tools/store.sh": "#!/usr/bin/env bash\nexit 0\n",
     "tools/preflight.sh": "#!/usr/bin/env bash\nexit 0\n",
     "tools/preflight.py": "import sys\n",
     "tools/publish_pending.sh": '#!/usr/bin/env bash\necho "publish: nothing to send"\n',
@@ -408,7 +410,7 @@ class LandQueueOrderTest(LandingScratch):
     def test_a_red_package_starts_the_next_as_before(self):
         for name in "ab":
             self.make_branch("fix/" + name, name + ".txt")
-        (self.storage / "landing-queue.txt").write_text("pb --alone fix/b\n")
+        self.queue_package("add", "--no-start", "pb", "--alone", "--sides-probe=warn:two words * [ab]", "fix/b")
         (self.fail_dir / "land-pa").touch()
         self.ended(self.start_package("pa", "--alone", "fix/a"), 1)
         self.assertIn("FAILED: land.sh exit 1", self.steps("pa"))

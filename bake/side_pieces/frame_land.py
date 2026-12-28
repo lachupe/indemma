@@ -28,9 +28,14 @@ floor, sky, terrain, water kind by the words and the world's water the room open
                  surround lays the way's ground there (FrameLandFile.ways_out(), InstanceSurround.way_tiles()) and the cave shell opens
                  its mouth onto it (MAPEDIT.1417: A Damp Cave 986's way out ended in a flat rock face)
   past the rooms each room's floor spreads SPREAD points past its rectangle (the lower of two wins, as side_frames.flat_ground(); a roofed
-                 room's floor sunk under its storey spreads at the storey's level, spread_of()), then the
-                 land slopes down one storey every TERRACE points, down to the frame's base: the lowest spread, or the highest bank
-                 of a body that opens on the world's water where that is higher (the river's plain: the land beside it is never under it).
+                 room's floor sunk under its storey spreads at the storey's level, spread_of()); where two
+                 spreads of different floors meet, the open land eases from one floor to the other a terrace's grade a point
+                 (between_rooms(), FIX.1910: no wedge stands half way between two rooms; a strip too narrow keeps the step
+                 at the higher room's own side) and the land past the spread starts from the eased rim (past_the_rim()), then the
+                 land slopes down one storey every TERRACE points, down to the ground of the dry room it borders (dry_ground(): at most
+                 the frame's ground storey, so each side of a town runs on at its own field's level) and never under the frame's base,
+                 which water keeps: the lowest spread, or the highest bank of a body that opens on the world's water where that is
+                 higher (the river's plain: the land beside it is never under it).
                  A river's or a lake's rooms spread their bank, BANK_RISE over the level, not the level (R4); bank() lays its shore
   water          a body is the frame's rooms of water (water_members(): open, or underground where the water runs through) at one level
                  whose rectangles touch (a lone pool its own floor draws, the row's water POOL, is no body: is_water()); its kind is the world
@@ -379,14 +384,6 @@ def ground_layer(terrain):
 
 
 def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(), faces=None, works=None, ways=(), town_courses=(), courses_beyond=(), hill=None, aloft=()):
-    """The Land of one frame's rows (FrameGeometry.of()'s `rooms`), None where it gets none (needs_land()). `facts` {room: the map's facts}
-    (terrain, name, text, region, deathtrap: coarse_bodies.load_world()) for the faces' families; `world_kinds` {world room: river, lake or
-    sea} (world_kinds()); `fronts` the sea fronts (sea_fronts()); `shelled` the rooms the cave shell draws (shelled()); `mouths` the
-    frame's ways out (frame_ways_out()); `faces` the hand face lines on its rooms (faces_of_frame(), lay_faces()); `works` its stated earthworks
-    (earthworks_spec.on_map()), laid clear of its `ways` out (ways_out()); `town_courses` the ring courses its space states and `courses_beyond`
-    the walls other towns lay on its side, each a list of segments (bake/inputs/ring_course.py); `hill` its stated Hillside
-    (bake/inputs/hillside_spec.py); `aloft` its rooms walked on a house's roof or falling off it (split_way.walked_roofs()): they stand on
-    the house, so no earth is stood under them."""
     if not needs_land(rows):
         return None
     facts, world_kinds = facts or {}, world_kinds or {}
@@ -532,11 +529,18 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     reach = np.where(source >= 0, spreads_of[np.clip(source, 0, None)], SPREAD)
     grade = np.maximum(ring - reach, 0) / TERRACE
     fall = np.where(reach == 0, np.ceil(grade), grade) * LEVEL_HEIGHT
-    past = np.maximum(base, seed - fall)
+    dry = [order.index(rid) for rid in footing if rid not in body_of]
+    near = ring <= reach
     if shell:
         kind[~held & (kind == OPEN) & inside_rock(rows, order, source) & ~outside(rects, mouths, px, py)] = ROCK
+    spreading = (ring >= 0) & (water == 0) & near
+    spread = between_rooms(np.where(near, seed, base), spreading & ((kind == OPEN) | (kind == ROOM)), spreading & (kind == OPEN) & (ring > 0),
+                           spreading & (kind == ROOM) & (ring == 0) & (reach > 0))
+    level = past_the_rim(np.where(near, spread, seed), ring, reach, source)
+    past = np.maximum(dry_ground(np.array([spreads[r] for r in order] or [base]), np.isin(source, dry) & (kind != WATER),
+                                 source, level, near, base), level - fall)
     open_ = np.isnan(height)
-    height = np.where(open_, np.where(ring <= reach, seed, past) + surface_rank.offset("frame_land"), height)
+    height = np.where(open_, np.where(near, spread, past) + surface_rank.offset("frame_land"), height)
     slope = frame_hill.lay(hill, order, tops, owner, OPEN, kind, water, height, px, py) if hill is not None else None
     for body in described:
         if body["kind"] != "sea":
@@ -693,8 +697,8 @@ def course_cliffs(course, rooms, beyond, x, y):
             free = max(min((stop - end) * sign for stop in stops), 0.0) * cell
             wander = np.minimum((face_line.WANDER + face_line.toward(x * cell, y * cell, low)) / 2.0, free)
             gone = np.maximum((run - end) * sign * cell - wander, 0.0)
-            fall = max(FACE_BACK, seg["rise"] / max(free - face_line.WANDER, 1e-6))
-            by = np.where((gone > 0.0) & (out * cell <= lip), -np.inf, by - gone * fall)
+            sheer = max(seg["rise"] - FACE_BACK * (free - face_line.WANDER), 0.0)
+            by = np.where((gone > 0.0) & (out * cell <= lip), -np.inf, by - gone * FACE_BACK - np.where(gone > 0.0, sheer, 0.0))
         rock = np.where(past > 0.0, by - np.maximum(past - FACE_HOLD, 0.0) * FACE_BACK, np.minimum(by, 0.0))
         lift = np.where(out > foot, np.maximum(lift, rock), lift)
     return lift
@@ -937,6 +941,64 @@ def wall_top(rid, rows, facts, low):
     if not WALL_TOP_WORDS.search(name) or WALL_BESIDE_WORDS.search(name):
         return False
     return spread_of(rows[rid]) > low + 0.5
+
+
+def beside(values, fill):
+    pad = np.pad(values, 1, constant_values=fill)
+    return [pad[:-2, 1:-1], pad[2:, 1:-1], pad[1:-1, :-2], pad[1:-1, 2:]]
+
+
+def between_rooms(levels, ground, open_, floors):
+    step = LEVEL_HEIGHT / TERRACE
+    under, over = np.where(floors, levels, -np.inf), np.where(floors, levels, np.inf)
+    while True:
+        up = np.where(ground, np.maximum(under, np.maximum.reduce(beside(under, -np.inf)) - step), under)
+        down = np.where(ground, np.minimum(over, np.minimum.reduce(beside(over, np.inf)) + step), over)
+        if np.array_equal(up, under) and np.array_equal(down, over):
+            break
+        under, over = up, down
+    ramp = np.minimum(under, over)
+    levels = np.where(open_ & np.isfinite(ramp), np.maximum(levels, ramp), levels)
+    while True:
+        rise = np.minimum.reduce(beside(np.where(ground, levels, np.inf), np.inf)) + step
+        high = open_ & (rise < levels - 1e-6)
+        if not high.any():
+            return levels
+        levels[high] = rise[high]
+
+
+def past_the_rim(levels, ring, reach, source):
+    levels = levels.copy()
+    for k in range(1, int(ring.max()) + 1):
+        here = (ring == k) & (ring > reach)
+        if not here.any():
+            continue
+        inner = [np.where((r == k - 1) & (s == source), v, -np.inf) for v, r, s in zip(beside(levels, np.inf), beside(ring, -9), beside(source, -9), strict=True)]
+        rim = np.maximum.reduce(inner)
+        out = here & np.isfinite(rim)
+        levels[out] = rim[out]
+    return levels
+
+
+def dry_ground(levels, dry, source, seed, spread, base):
+    ground = np.full(source.shape, np.nan)
+    ground[dry] = np.clip(levels[source[dry]], base, max(base, 0.0))
+    if not dry.any():
+        return np.full(source.shape, base)
+    while np.isnan(ground).any():
+        pad = np.pad(ground, 1, constant_values=np.nan)
+        ground = np.where(np.isnan(ground), np.fmin.reduce([pad[:-2, 1:-1], pad[2:, 1:-1], pad[1:-1, :-2], pad[1:-1, 2:]]), ground)
+    ground = np.where(spread, np.minimum(ground, np.maximum(seed, base)), ground)
+    step = LEVEL_HEIGHT / TERRACE
+    while True:
+        pad = np.pad(ground, 1, constant_values=np.inf)
+        sides = [pad[:-2, 1:-1], pad[2:, 1:-1], pad[1:-1, :-2], pad[1:-1, 2:]]
+        corners = [pad[:-2, :-2], pad[:-2, 2:], pad[2:, :-2], pad[2:, 2:]]
+        lower = np.minimum(np.minimum.reduce(sides) + step, np.minimum.reduce(corners) + step * math.sqrt(2.0))
+        lower = np.minimum(lower, ground)
+        if np.array_equal(lower, ground):
+            return ground
+        ground = lower
 
 
 def spread_of(row):
@@ -1242,7 +1304,7 @@ def room_reader(order, facts, rows):
         if k not in rooms:
             rid = order[k]
             f = facts.get(rid) or {}
-            rooms[k] = fk.Room(rid, f.get("terrain") or row_field(rows[rid], "terrain"), f.get("text") or "", bool(f.get("deathtrap")), False, {},
+            rooms[k] = fk.Room(rid, f.get("terrain") or row_field(rows[rid], "terrain"), f.get("text") or "", bool(f.get("undrawn")), False, {},
                                f.get("region") or "", f.get("name") or "")
         return rooms[k]
     return room

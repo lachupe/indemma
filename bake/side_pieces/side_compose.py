@@ -31,6 +31,7 @@ import sys
 import zlib
 from collections import Counter, defaultdict
 
+from bake.room_rules.room_facts import death_kind
 from bake.inputs import side_words
 from bake.shared import vocab
 from bake.ways import way_records
@@ -45,8 +46,10 @@ from bake.side_pieces import side_houses as sh, side_miniature
 from bake.side_pieces.hold_proofs import OPEN_HELD
 from bake.water import fall_cliff as fc
 from bake.rooms import drawn_sides
+from bake.room_rules.room_facts import words as word_lists
 from bake.shared import words
-from bake.side_pieces.side_open import UNSTATED, plate_pair, plate_rooms, roof_side, unstated
+from bake.side_pieces import battlements as bl
+from bake.side_pieces.side_open import UNSTATED, plate_pair, plate_rooms, unstated
 
 WATER_GROUND = vocab.terrain("water")
 
@@ -139,7 +142,7 @@ WORD_KINDS = [
     ("cliff_face", r"cliffs?|precipices?|escarpments?|sheer"),
     ("rockfall", r"landslides?|rockfalls?|rock ?slides?|fallen rocks?|avalanche"),
     ("scree", r"scree|loose stones?|shingle"),
-    ("ice", r"glaciers?|icy|ice|frozen"),
+    ("ice", None),
     ("snow", r"snow\w*|snowdrifts?"),
     ("crag", r"crags?|tors?|outcrops?|pinnacles?"),
     ("boulder_field", r"boulders?"),
@@ -157,7 +160,12 @@ WORD_KINDS = [
     ("dune", r"dunes?"),
     ("gully", r"gullys?|gullies|" + HOLLOW_GROUND),
 ]
-WORD_RES = [(k, re.compile(r"\b(%s)\b" % rx)) for k, rx in WORD_KINDS]
+WORD_RES = [(k, re.compile(r"\b(%s)\b" % rx) if rx else None) for k, rx in WORD_KINDS]
+_WORD_ANY = re.compile("|".join(r"\b(?:%s)\b" % rx for _, rx in WORD_KINDS if rx))
+_NONBUILT_RES = [(i, k, rx) for i, (k, rx) in enumerate(WORD_RES) if k not in BUILT]
+_NONBUILT_ANY = re.compile("|".join(r"\b(?:%s)\b" % rx for k, rx in WORD_KINDS if rx and k not in BUILT))
+_SENTENCE_END = (".", "!", "?")
+_ICE = next(i for i, (k, _) in enumerate(WORD_KINDS) if k == "ice")
 ORNAMENTS = [("keystone", r"keystones?"), ("sign", r"signs?|signboards?"), ("lantern", r"lanterns?|lamps?"), ("skulls", r"skulls?"),
              ("carving", r"carv\w+|carved")]
 ORNAMENT_RES = [(k, re.compile(r"\b(%s)\b" % rx)) for k, rx in ORNAMENTS]
@@ -286,13 +294,13 @@ def built_enclosing(text):
 
 
 def is_place(room):
-    text = (room.get("text") or "").lower()
+    text = side_words.without_clauses(room.get("text"), words.ELSEWHERE)
     return bool(BUILT_PLACE.search(text) or built_enclosing(text))
 
 
 def place_courses(rooms):
     """{room id: (kind, by)} for every room of a built place: neighbouring place rooms (a cell apart, one storey) are one place with one course,
-    the built kind their words name (by "words"), else one seeded pick for the place (by "place")."""
+    the built kind their words name of this place (by "words"; never words.ELSEWHERE), else one seeded pick for the place (by "place")."""
     at = {(r["x"], r["y"], r.get("z", 0)): rid for rid, r in rooms.items() if is_place(r) and not fc.fall_room(r)}
     out = {}
     for start in sorted(at.values()):
@@ -306,18 +314,18 @@ def place_courses(rooms):
             group.append(rid)
             r = rooms[rid]
             todo.extend(at[c] for c in ((r["x"] + dx, r["y"] + dy, r.get("z", 0)) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))) if c in at)
-        text = " ".join((rooms[r].get("text") or "").lower() for r in sorted(group))
+        text = " ".join(side_words.without_clauses(rooms[r].get("text"), words.ELSEWHERE) for r in sorted(group))
         named = next((k for k, rx in WORD_RES if k in BUILT and rx.search(text)), "")
         course = (named, "words") if named else (pick(PLACE_KINDS, min(group), "place"), "place")
         out.update({rid: course for rid in group})
     return out
 
 
-def sentences_for(room, side):
+def sentences_for(room, side, without=None):
     """The room's words about `side`, lower case (cb.side_sentences(): of a sentence naming it, only the clauses that do), and the sentences that
     say what encloses the whole place ("A six feet high stone wall completes the enclosure", 110450's court): they name every side (a farm court
-    is one walled place, not a side of each kind)."""
-    return side_words.side_sentences(room.get("text"), side, ENCLOSING)
+    is one walled place, not a side of each kind). `without` leaves out the clauses it matches."""
+    return side_words.side_sentences(room.get("text"), side, ENCLOSING, without)
 
 
 def opposite(side):
@@ -338,21 +346,62 @@ def faces_of(world, e):
     return out
 
 
+def ice_said(text, here=False):
+    """Whether a sentence of `text` puts ice where it says: not denied, not seen from afar, not the past's; with `here`, on the room's own
+    ground, rock or walls."""
+    there, away, ground = (word_lists.rx("ice." + name) for name in ("THERE", "AWAY", "HERE"))
+    for said in re.split(r"(?<=[.!?])\s+", " ".join(text.lower().split())):
+        if away.search(said) or (here and not ground.search(said)):
+            continue
+        if any(not word_lists.denied(said, m.start(), m.end()) for m in there.finditer(said)):
+            return True
+    return False
+
+
+def _whole_matches(cache, text):
+    found = cache.get(text)
+    if found is None:
+        found = {k: 2.0 - 0.01 * i for i, k, rx in _NONBUILT_RES if rx and rx.search(text)} if text and _NONBUILT_ANY.search(text) else {}
+        if ice_said(text, here=True):
+            found["ice"] = 2.0 - 0.01 * _ICE
+        cache[text] = found
+    return found
+
+
 def words_of(world, e):
     """({kind: weight} of the words, the sentences). Side sentences of either face count strong, the descriptions weak; built kinds only from
-    the side sentences (D4)."""
-    side_text, whole = [], []
+    the side sentences (D4), and never from a clause about something seen elsewhere (words.ELSEWHERE); ice from a description only where it is
+    the room's own."""
+    side_text, near, whole_parts = [], [], []
+    sent_cache = world.setdefault("_side_sents", {})
     for _, room, side in faces_of(world, e):
-        side_text.append(sentences_for(room, side))
-        whole.append((room.get("text") or "").lower())
+        text = room.get("text") or ""
+        skey = (text, side)
+        sent = sent_cache.get(skey)
+        if sent is None:
+            sent = (sentences_for(room, side), sentences_for(room, side, words.ELSEWHERE))
+            sent_cache[skey] = sent
+        side_text.append(sent[0])
+        near.append(sent[1])
+        whole_parts.append(text.lower())
     side_text.append((e.get("portal") or {}).get("told") or "")
-    side_text, whole = " ".join(side_text).strip(), " ".join(whole)
+    near.append((e.get("portal") or {}).get("told") or "")
+    side_text, near = " ".join(side_text).strip(), " ".join(near)
     found = {}
-    for i, (kind, rx) in enumerate(WORD_RES):
-        if rx.search(side_text):
-            found[kind] = 8.0 - 0.1 * i
-        elif kind not in BUILT and rx.search(whole):
-            found[kind] = 2.0 - 0.01 * i
+    if side_text and _WORD_ANY.search(side_text):
+        for i, (kind, rx) in enumerate(WORD_RES):
+            if rx and rx.search(near if kind in BUILT else side_text):
+                found[kind] = 8.0 - 0.1 * i
+    said = world.setdefault("_side_ice", {})
+    if side_text not in said:
+        said[side_text] = ice_said(side_text)
+    if said[side_text]:
+        found["ice"] = 8.0 - 0.1 * _ICE
+    apart = all(not p.strip() or p.rstrip().endswith(_SENTENCE_END) for p in whole_parts[:-1])
+    cache = world.setdefault("_whole_words", {})
+    for part in whole_parts if apart else [" ".join(whole_parts)]:
+        for kind, weight in _whole_matches(cache, part).items():
+            found.setdefault(kind, weight)
     return found, side_text
 
 
@@ -1039,10 +1088,15 @@ def compose(world, edges):
                     sec.append({"kind": st["kind"], "from": round(pair[0], 2), "to": round(pair[1], 2)})
             sec.sort(key=lambda d: d["from"])
             kind = side_fallen.ruined_kind(sys.modules[__name__], world, e, kind, avail, drop, plate)
-            if kind not in BUILT and not aloft and not rock and e["key"] not in town and roof_side(world, e, named):
-                sides[e["key"]] = {"reason": UNSTATED, "open_by": "deck"}
-                reasons[UNSTATED] += 1
-                continue
+            stated = named | {k for k, v in why.items() if v == "closure" and weights.get(k, 0) >= 5}
+            if not aloft and e["key"] not in town and not any(CATALOGUE[k][0] == "rock" for k in stated):
+                roof, said = bl.roof_edge(world, e)
+                if roof and (said or kind not in BUILT or (by != "words" and grassed(kind))):
+                    sides[e["key"]] = sk.record(world, roof)
+                    kits[sk.KIT] += 1
+                    continue
+                if roof:
+                    sec = [st for st in sec if st["kind"] in BUILT]
             fam, least, land, closing = CATALOGUE[kind]
             rec = {"blocker": kind, "family": fam, "closing": closing, "land": land and not plate, "plate": plate, "by": by,
                    "fallback": bool(back), "run": rid, "i": i, "at": [lo, hi], "forward": bool(forward),
@@ -1084,6 +1138,12 @@ def compose(world, edges):
 def _course_open_ground(world, e):
     from bake.side_pieces import city_ring
     return city_ring.course_open_ground(world, e)
+
+
+def grassed(kind):
+    """Whether the course of `kind` is dressed with grass tufts: it stands in the ground, which an upper floor has not."""
+    from bake.side_pieces import side_pieces
+    return side_pieces.SPEC[kind][7] == "tuft"
 
 
 def enclosure_family(world, e, neighbours):
@@ -1386,13 +1446,14 @@ def write_sides(result, path, off=()):
            "counts": result["counts"], "runs": result["runs"], "sides": result["sides"], "off": sorted(str(r) for r in off)}
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "w", encoding="utf-8") as handle:
-        json.dump(doc, handle, separators=(",", ":"), sort_keys=True)
+        handle.write(json.dumps(doc, separators=(",", ":"), sort_keys=True))
 
 
 def load_plates(map_path, world):
     """The map's rooms the world's land does not hold (indoors, tunnels, caves, town buildings, rooms of local spaces): id -> x, y, z, terrain, text."""
     from bake.shared import mapxml
-    return {m.id: {"x": m.x, "y": m.y, "z": m.z, "terrain": m.terrain, "name": m.name, "text": m.desc, "deathtrap": "DEATHTRAP" in m.loadflags} for m in mapxml.rooms_of(map_path) if m.id not in world["rooms"]}
+    return {m.id: {"x": m.x, "y": m.y, "z": m.z, "terrain": m.terrain, "name": m.name, "text": m.desc, "deathtrap": "DEATHTRAP" in m.loadflags,
+                   "undrawn": death_kind.undrawn("DEATHTRAP" in m.loadflags, m.name, m.desc)} for m in mapxml.rooms_of(map_path) if m.id not in world["rooms"]}
 
 
 def land_world(map_path, ground, overlays_dir, table):

@@ -10,6 +10,7 @@ const TOPPLE_ANGLE: float = 1.4
 ## The poses a body with no clip for them falls over in (EntityView.LYING_POSES, less sleep: a creature asleep on
 ## its side reads as dead).
 const FALLEN_POSES: PackedStringArray = ["die", "down", "bashed"]
+const FLESH: float = 0.07
 
 ## The figure this fades and fells.
 var view: EntityView
@@ -23,9 +24,11 @@ var _solid: Dictionary[int, Array] = {}
 var _toppled: float = 0.0
 var _topple_goal: float = 0.0
 var _toppling: Tween
+var side: float = 1.0
 
 func _init(figure: EntityView) -> void:
 	view = figure
+	side = 1.0 if absi(hash(figure.get_instance_id())) % 2 == 0 else -1.0
 
 ## Fades the figure to `gone` (0 drawn whole, 1 not drawn at all) over `seconds`, after `delay`; at once where both
 ## are nothing. A fade under way gives way to the new one, which starts from where it had got to.
@@ -108,7 +111,8 @@ static func look_at_opacity(look: Material, opacity: float, veiled: bool) -> Mat
 	var plain := look as BaseMaterial3D
 	if plain == null:
 		return look
-	return MaterialLibrary.see_through(plain, opacity, false, veiled and plain.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
+	return MaterialLibrary.see_through(plain, opacity,
+		SeeThroughOrder.FIGURE_COLOUR if veiled and plain.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED else 0)
 
 static func veiled_look(look: Material) -> Material:
 	var plain := look as BaseMaterial3D
@@ -146,10 +150,8 @@ func settle() -> bool:
 		view.shown = "die"
 	return fallen
 
-## Rolls the body onto its side (`over`) or back onto its feet, over TOPPLE_SECONDS; a body that is already
-## there is left alone. The side is the figure's own, the same every time.
 func topple(over: bool) -> void:
-	var wanted: float = (TOPPLE_ANGLE if absi(hash(view.get_instance_id())) % 2 == 0 else -TOPPLE_ANGLE) if over else 0.0
+	var wanted: float = TOPPLE_ANGLE * side if over else 0.0
 	if is_equal_approx(_toppled, wanted) and (_toppling == null or not _toppling.is_valid()):
 		place()
 		return
@@ -169,7 +171,42 @@ func _set_toppled(roll: float) -> void:
 	_toppled = roll
 	place()
 
-## Sets the body's roll from the figure's: after a step of the fall, and on a body newly given (rebody()).
+func toppled() -> bool:
+	return not is_zero_approx(_toppled)
+
+func busy() -> bool:
+	return (_toppling != null and _toppling.is_valid()) or (_fading != null and _fading.is_valid())
+
+func lie_still() -> void:
+	if _toppling != null and _toppling.is_valid():
+		_toppling.kill()
+	view.dead = true
+	view.shown = "die"
+	var clip: String = str(view.action_clips.get("die", view.clips.get("die", ""))) if view.animator != null else ""
+	_topple_goal = TOPPLE_ANGLE * side if clip.is_empty() else 0.0
+	_set_toppled(_topple_goal)
+	if not clip.is_empty():
+		view.actions.hold(clip, view.animator.get_animation(clip).length)
+	elif view.animator != null:
+		view.animator.advance(0.0)
+		view.animator.pause()
+
+func lying_box() -> AABB:
+	var box := AABB()
+	if view.model == null or not is_instance_valid(view.model):
+		return box
+	if toppled() or not is_instance_valid(view.skeleton) or view.skeleton.get_bone_count() == 0:
+		box = view.model.transform * BodyModel.measure(view.model)
+	else:
+		var into: Transform3D = EntityView.BodyProps.view_transform(view.skeleton, view)
+		for bone: int in range(view.skeleton.get_bone_count()):
+			var at: Vector3 = into * view.skeleton.get_bone_global_pose(bone).origin
+			box = AABB(at, Vector3.ZERO) if bone == 0 else box.expand(at)
+		box = box.grow(view.figure_height() * view.sizing.held * FLESH)
+	var top: float = maxf(box.end.y, 0.05)
+	return AABB(Vector3(box.position.x, 0.0, box.position.z) / view.sizing.held,
+		Vector3(box.size.x, top, box.size.z) / view.sizing.held)
+
 func place() -> void:
 	if view.model != null and is_instance_valid(view.model):
 		view.model.rotation.z = _toppled

@@ -30,6 +30,7 @@ import pickle
 import signal
 import sys
 import time
+import traceback
 import zlib
 
 # One thread for OpenMP before numpy loads it: a forked child's large sort would wait on its parent's OpenMP team (world_bake.py).
@@ -47,7 +48,7 @@ from bake.side_plan import closed_sides, side_hand, side_record  # noqa: E402
 from bake import shape_checks  # noqa: E402
 from bake.shared import code_ran, mapxml, paths as store_paths
 from bake.shared.dirty import die_with_parent
-from bake.shared.land_samples import load_fine  # noqa: E402
+from bake.shared.land_samples import load_fine, sample_inside  # noqa: E402
 from bake.shared.world_io import as_folder  # noqa: E402
 from bake.shared.common import durations_line, env, is_deck
 
@@ -116,6 +117,7 @@ WINDOWS_STEP = "planes_windows"
 PEAK_FILE = "window-%03d.mb"
 STARTED_FILE = "window-%03d.started"
 ENDED_FILE = "windows.ended"
+WINDOW_ERRORS = "windows.error"
 
 
 def bake_jobs():
@@ -260,7 +262,6 @@ class TilesRun:
         except TileReadError:
             raise
         except Exception as e:
-            import traceback
             return "failed", repr(e), traceback.format_exc()[-1500:]
         self.ground.paste(k, block)
         return "laid", timing, *made
@@ -342,11 +343,23 @@ class WindowsAhead:
     def close(self, wait):
         """The launcher's end: after the tiles it starts no window more and is waited for, when the tiles failed it is killed. Returns the
         most private memory one of its processes took (MB; 0: none was made)."""
-        if wait:
+        try:
+            if not wait:
+                return 0
             _mark(self.folder, ENDED_FILE)
-        else:
-            self.launcher.kill()
-        self.launcher.join()
+            self.launcher.join()
+        finally:
+            if self.launcher.is_alive():
+                self.launcher.kill()
+                self.launcher.join()
+        if self.launcher.exitcode:
+            reason = "window launcher exit %d" % self.launcher.exitcode
+            try:
+                with open(os.path.join(self.folder, WINDOW_ERRORS), encoding="utf-8") as handle:
+                    reason += "\n" + handle.read()
+            except FileNotFoundError:
+                pass
+            raise RuntimeError(reason)
         peaks = [0]
         for k in range(len(self.tiles)):
             path = os.path.join(self.folder, PEAK_FILE % k)
@@ -361,43 +374,78 @@ def _mark(folder, name):
         pass
 
 
-def _windows_ahead(jobs, inputs, tiles, folder, whole, skip, parent, pieces):
-    """The launcher: tile k's window built in a process of its own, forked from this one (untouched), `jobs` at a time, in the tiles' order. A tile
-    that started without its window makes it itself, so none is made for it here; none is started once the tiles are done."""
+def _window_failure(folder, context):
+    detail = "%s\n%s" % (context, traceback.format_exc())
+    try:
+        with open(os.path.join(folder, WINDOW_ERRORS), "a", encoding="utf-8") as handle:
+            handle.write(detail)
+    except OSError:
+        print(detail, file=sys.stderr, flush=True)
+
+
+def _make_window(k, inputs, cells, folder, whole, pieces):
     from bake.shared import pool_size
-    die_with_parent(signal.SIGKILL, parent)
-    launcher = os.getpid()
-    pool_size.note_swapped()
-    alive = 0
-    for k in range(len(tiles)):
-        if k in skip:
-            continue
-        if alive >= jobs:
-            os.wait()
-            alive -= 1
-        if os.path.exists(os.path.join(folder, ENDED_FILE)):
-            break
-        if os.path.exists(os.path.join(folder, STARTED_FILE % k)):
-            continue
-        if os.fork() == 0:
-            code = 1
-            try:
-                die_with_parent(signal.SIGKILL, launcher)
-                C = build_window(inputs, tiles[k][0], whole, pieces)
-                path = os.path.join(folder, "window-%03d.pkl" % k)
-                with open(path + ".part", "wb") as handle:
-                    pickle.dump(sb.window_state(C), handle, protocol=pickle.HIGHEST_PROTOCOL)
-                code_ran.settle()
-                os.replace(path + ".part", path)
-                with open(os.path.join(folder, PEAK_FILE % k), "w", encoding="ascii") as handle:
-                    handle.write("%d" % pool_size.worker_peak_mb())
-                code = 0
-            finally:
-                os._exit(code)
-        alive += 1
-    while alive:
-        os.wait()
-        alive -= 1
+    context = build_window(inputs, cells, whole, pieces)
+    path = os.path.join(folder, "window-%03d.pkl" % k)
+    with open(path + ".part", "wb") as handle:
+        pickle.dump(sb.window_state(context), handle, protocol=pickle.HIGHEST_PROTOCOL)
+    try:
+        code_ran.settle()
+    except OSError:
+        print("window %d left to the tile because its code could not be recorded" % k, file=sys.stderr)
+        traceback.print_exc()
+        sys.stderr.flush()
+        os.remove(path + ".part")
+        return
+    os.replace(path + ".part", path)
+    with open(os.path.join(folder, PEAK_FILE % k), "w", encoding="ascii") as handle:
+        handle.write("%d" % pool_size.worker_peak_mb())
+
+
+def _windows_ahead(jobs, inputs, tiles, folder, whole, skip, parent, pieces):
+    from bake.shared import pool_size
+    alive = {}
+
+    def reap():
+        pid, status = os.wait()
+        k = alive.pop(pid)
+        code = os.waitstatus_to_exitcode(status)
+        if code:
+            raise RuntimeError("window %d worker %d exit %d" % (k, pid, code))
+
+    try:
+        die_with_parent(signal.SIGKILL, parent)
+        launcher = os.getpid()
+        pool_size.note_swapped()
+        for k in range(len(tiles)):
+            if k in skip:
+                continue
+            if len(alive) >= jobs:
+                reap()
+            if os.path.exists(os.path.join(folder, ENDED_FILE)):
+                break
+            if os.path.exists(os.path.join(folder, STARTED_FILE % k)):
+                continue
+            pid = os.fork()
+            if pid == 0:
+                code = 1
+                try:
+                    die_with_parent(signal.SIGKILL, launcher)
+                    _make_window(k, inputs, tiles[k][0], folder, whole, pieces)
+                    code = 0
+                except BaseException:
+                    _window_failure(folder, "window %d worker %d" % (k, os.getpid()))
+                finally:
+                    os._exit(code)
+            alive[pid] = k
+        while alive:
+            reap()
+    except BaseException:
+        _window_failure(folder, "window launcher")
+        for pid in alive:
+            os.kill(pid, signal.SIGKILL)
+            os.waitpid(pid, 0)
+        raise SystemExit(1) from None
 
 
 def write_sea_mask(world, cspec):
@@ -419,11 +467,9 @@ JOIN_ARGS_FILE = "join_args.pkl"
 JOIN_RUN_ARGS = ("store",)
 
 
-def join_args(waded, descs, rooms_seen, reaches_before, door_list, inputs, falls, map_path, held_faces, people, keep=None, levels=None):
-    """What the stage gives planes_join.join_tiles() beside the modules and the held folder, by parameter name: the one definition, for
-    the call and for a join case (write_join_case()). JOIN_RUN_ARGS are this run's store, no part of a case."""
+def join_args(waded, descs, rooms_seen, reaches_before, door_list, inputs, falls, map_path, held_faces, people, keep=None, levels=None, spaces=None):
     return {"waded": waded, "descs": descs, "rooms_seen": rooms_seen, "reaches_before": reaches_before, "door_list": door_list,
-            "inputs": inputs, "falls": falls, "map_path": map_path, "held_faces": held_faces, "people": people, "levels": levels,
+            "inputs": inputs, "falls": falls, "map_path": map_path, "held_faces": held_faces, "people": people, "levels": levels, "spaces": spaces,
             "store": (keep or {}).get("store")}
 
 
@@ -533,6 +579,8 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     hold_decks(pc, hdoc.get("fixed") or {}, aloft_deck.exits_of(mapxml.rooms_of(map_path)))
     # the hand's edges of word-rocks (land_hand.json `rock_edges`: 101929's south sheer, north climbable)
     pc.rock_edges.update(pf.load_rock_edges(hand_layer_files.path_of("land")))
+    from bake.inputs.hand_readers import read_land_extras
+    pc.level_floor.update(read_land_extras()["level_floor"])
     # the walls and drops the rooms' words state on a side (tools/side_facts.py): PF_SIDE_FACTS=off leaves them out
     if env("PF_SIDE_FACTS", "on") != "off":
         from bake.side_plan import side_facts
@@ -603,7 +651,8 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
                                                       pc.side_facts, say, water_levels=water_today,
                                                       orders=room_planes.story_orders(map_path, readings),
                                                       hill_faces=hill_faces, canyon_walls=canyon_walls,
-                                                      bounds=(hdoc.get("story") or {}).get("guarantees") or ()))
+                                                      bounds=(hdoc.get("story") or {}).get("guarantees") or (),
+                                                      level_floor=pc.level_floor))
     planes_rep = solved["report"]
     surface_now = json.load(open(os.path.join(world, "surface.json")))      # a `level: "way"` pad takes its way's solved floor (socket_fit.pads_follow_ways())
     followed = socket_fit.pads_follow_ways(inputs.get("sockets") or [], (surface_now.get("sockets") or {}).get("list") or [],
@@ -682,16 +731,17 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         import gc
         say("planes and faces: the tiles in up to %d processes (BAKE_JOBS and memory), their windows made ahead in %d" % (jobs, windows))
         parse_ahead()
-        gc.freeze()
-        window_peak = 0
         with promise:
-            ahead = WindowsAhead(tile_inputs, tiles, windows, scratch, whole, skip=kept.reuse, pieces=pieces) if windows else None
-            ended = False
+            gc.freeze()
             try:
-                clock = made.run(jobs)
-                ended = True
+                ahead = WindowsAhead(tile_inputs, tiles, windows, scratch, whole, skip=kept.reuse, pieces=pieces) if windows else None
+                ended = False
+                try:
+                    clock = made.run(jobs)
+                    ended = True
+                finally:
+                    window_peak = ahead.close(ended) if ahead is not None else 0
             finally:
-                window_peak = ahead.close(ended) if ahead is not None else 0
                 gc.unfreeze()
         pool_size.note_peak(TILES_STEP, clock["peak_mb"])
         if windows:
@@ -772,10 +822,12 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     from bake.edges.door_sites import doors_of
     from bake.people import people_pieces
     door_list = doors_of(inputs.get("entrances"), {s["id"]: s["rect"] for s in inputs["specs"]})
+    from bake.shared import found_layer
     from bake.sockets import gem_fronts
-    gem_fronts.mark_doors(door_list, gem_fronts.hand_fronts(map_path))      # a gem's ways in: their thresholds stop at the side line
+    gem_fronts.mark_doors(door_list, gem_fronts.hand_fronts(map_path))
+    found_spaces = (found_layer.load().get("bake") or {}).get("spaces") or {}
     joining = join_args(pc.waded, descs, rooms_seen, reaches_before, door_list, inputs, getattr(sb.ctx.fork_context(), "falls", None) or [], map_path,
-                        held_faces, people_pieces.stored_ids(store_paths.bake_store()), keep, solved["levels"])
+                        held_faces, people_pieces.stored_ids(store_paths.bake_store()), keep, solved["levels"], found_spaces)
     if join_case:
         say("planes and faces: join case: %d files in %s" % (len(write_join_case(join_case, folder, joining)), join_case))
     report["joined"] = planes_join.join_tiles(pf, sb, folder, **joining)
@@ -878,16 +930,13 @@ def contract(pf, world, keep=None, say=print):
     0.05); the changed files' sha256 and size in world.json (bake.json is the recipe, input only: BAKE.3 step 3). The paint and
     corridors.bin stand on the plates and the land as they end, so they are made after this stage (bake/paint/paint_stage.py, BAKE.3 step 2b): no
     plate goes back to the bake's middle for a paint made before. `world`: a WorldFolder (the stage's, held) or its path."""
-    import numpy as np
     from bake.edge_land import land_cells_step, side_banks
     from bake.shared import tile_keep
-    FINE = pf.FINE
     world = as_folder(world)
     meta = world.load("world.json")
     surface = world.load("surface.json")
     plates = surface["plates"]
-    fine16 = np.array(load_fine(world))
-    fine = fine16.astype(np.float64)
+    fine = load_fine(world)
     box = meta["box"]
     paint = meta["surface"].get("paint") or {}
     refloored = watered = 0
@@ -902,14 +951,7 @@ def contract(pf, world, keep=None, say=print):
             plates[rid]["water"] = level_of[reach]
 
     def read(c):
-        x = (c[0] - box["west"] + 0.5) * FINE - 0.5
-        y = (box["north"] + 0.5 - c[1]) * FINE - 0.5
-        i, j = int(np.floor(x)), int(np.floor(y))
-        cell = fine[j:j + 2, i:i + 2]
-        if cell.shape != (2, 2):
-            return None
-        tx, ty = x - i, y - j
-        return float((cell[0, 0] * (1 - tx) + cell[0, 1] * tx) * (1 - ty) + (cell[1, 0] * (1 - tx) + cell[1, 1] * tx) * ty)
+        return sample_inside(fine, box, c[0], c[1], pf.FINE)
 
     waterway.slabs(plates)
     for key, plate in plates.items():
@@ -929,23 +971,14 @@ def contract(pf, world, keep=None, say=print):
         world.dump("heights.json", hdoc)
     house_solve.drop_plates(world, surface)     # FEAT.271: the last of the houses' rooms (bake/land/house_solve.py)
     world.dump("surface.json", surface, end="\n", separators=(",", ":"))
-    # every room of water's bed lies under its water at its middle (height_invariants' floors: 98701 A Muddy Sinkhole stood 0.42 over its
-    # lake when the plane solve held it at its plate's floor, not its water's level): listed, not mended here
     dry_over = []
     for rid, reach in wdoc.get("rooms", {}).items():
         plate = plates.get(rid)
         if plate is None or reach not in level_of:
             continue
-        fx = (plate["c"][0] - box["west"] + 0.5) * FINE - 0.5
-        fy = (box["north"] + 0.5 - plate["c"][1]) * FINE - 0.5
-        i0, j0 = int(np.floor(fx)), int(np.floor(fy))
-        blk = fine[j0:j0 + 2, i0:i0 + 2]
-        if blk.shape == (2, 2):
-            tx, ty = fx - i0, fy - j0
-            value = (blk[0, 0] * (1 - tx) + blk[0, 1] * tx) * (1 - ty) + (blk[1, 0] * (1 - tx) + blk[1, 1] * tx) * ty
-            if value > level_of[reach] + 0.05:
-                dry_over.append([rid, round(float(value - level_of[reach]), 3)])
-    # (height.bin, both ranges and the grid's sha256 were written with the grid, by the join's world.put_fine())
+        value = read(plate["c"])
+        if value is not None and value > level_of[reach] + 0.05:
+            dry_over.append([rid, round(float(value - level_of[reach]), 3)])
     for name, spec in (("height_fine.bin", meta["height_fine"]), (paint.get("classes", {}).get("file"), paint.get("classes"))):
         if not name or spec is None or not world.exists(name):
             continue

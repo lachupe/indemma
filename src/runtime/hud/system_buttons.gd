@@ -1,21 +1,27 @@
 class_name SystemButtons
 extends HBoxContainer
 
+signal refreshed
+
 const ENTRIES: Array = [
-	["Account", &"game.characters"],
-	["Profile", &"game.profile"],
-	["Inventory", &"character.inventory"],
 	["Info", &"character.sheet"],
+	["Inventory", &"character.inventory"],
 	["Skills", &"character.skills"],
 	["Trophies", &"character.trophies"],
-	["News", &"game.news"],
-	["Comms", &"game.comms"],
 	["Trading", &"character.shop"],
 	["Inn", &"character.inn"],
 	["Guild", &"character.guild"],
+	["Account", &"game.characters"],
+	["Profile", &"game.profile"],
 ]
+const GROUP_STARTS: Array[int] = [4, 7]
+const DIVIDER_WIDTH: float = 2.0
+const DIVIDER_INSET: int = 3
 const GLYPHS: Dictionary = {"Account": "account", "Profile": "profile", "Inventory": "inventory", "Info": "info", "Skills": "skills",
-	"Trophies": "trophies", "News": "news", "Comms": "comms", "Trading": "trading", "Inn": "inn", "Guild": "guild"}
+	"Trophies": "trophies", "News": "news", "Comms": "comms", "Trading": "trading", "Inn": "inn", "Guild": "guild",
+	"Who": "who", "Where": "where", "Whois": "whois", "Group": "group", "Quests": "quests", "Achievements": "achievements",
+	"Track": "track", "Locate": "locate", "Scout": "scout",
+	"Maps": "maps", "Weather": "weather"}
 const GLYPH_PATH: String = "res://assets/ui/icons/system/%s.svg"
 const OFF_REASONS: Dictionary = {"Trading": "Not connected to MUME", "Inn": "Not connected to MUME",
 	"Guild": "Not connected to MUME"}
@@ -54,7 +60,10 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_theme_constant_override("separation", HudStyle.GAP_LIST_ROW)
 	alignment = BoxContainer.ALIGNMENT_END
-	for pair: Array in ENTRIES:
+	for index: int in ENTRIES.size():
+		if index in GROUP_STARTS:
+			add_child(group_divider(GROUP_STARTS.find(index) + 1))
+		var pair: Array = ENTRIES[index]
 		var button := Button.new()
 		HudStyle.framed_button(button, str(pair[0]), HudStyle.SMALL_SIZE)
 		pictured(button, str(pair[0]))
@@ -78,6 +87,23 @@ func _init() -> void:
 		if index >= 0 and index < _more_ids.size():
 			run(_more_ids[index]))
 	add_child(menu)
+
+static func group_divider(number: int) -> MarginContainer:
+	var holder := MarginContainer.new()
+	holder.name = "Divider%d" % number
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side: String in ["margin_left", "margin_right"]:
+		holder.add_theme_constant_override(side, HudStyle.GAP_ROW)
+	for side: String in ["margin_top", "margin_bottom"]:
+		holder.add_theme_constant_override(side, DIVIDER_INSET)
+	var line := ColorRect.new()
+	line.name = "Line"
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.custom_minimum_size = Vector2(DIVIDER_WIDTH, 0.0)
+	line.color = HudStyle.ink(null, &"text")
+	HudStyle.on_theme(line, func() -> void: line.color = HudStyle.ink(line, &"text"))
+	holder.add_child(line)
+	return holder
 
 static func pictured(button: Button, words: String) -> void:
 	button.tooltip_text = words
@@ -131,25 +157,35 @@ func refresh() -> void:
 	for pair: Array in _entries:
 		var button: Button = pair[0]
 		var entry: MenuRegistry.Entry = registry.find(pair[1]) if registry != null else null
-		button.disabled = entry == null or not entry.is_enabled()
-		var tip: String = tooltip_for(str(button.name), entry, button.disabled)
-		if button.tooltip_text != tip:
-			button.tooltip_text = tip
-		KeyHints.set_hint(button, KeyHints.worded(key_for(entry), str(button.name)))
+		refresh_button(button, entry, str(button.name), key_for(entry))
+	refreshed.emit()
+
+static func refresh_button(button: Button, entry: MenuRegistry.Entry, words: String, key: String) -> void:
+	button.disabled = entry == null or not entry.is_enabled()
+	var tip: String = describe(words, entry, button.disabled, key)
+	if button.tooltip_text != tip:
+		button.tooltip_text = tip
+	KeyHints.set_hint(button, KeyHints.worded(key, words))
 
 func key_for(entry: MenuRegistry.Entry) -> String:
-	return str(key_of.call(entry.key)) if entry != null and key_of.is_valid() and not entry.key.is_empty() else ""
+	return key_in(key_of, entry)
+
+static func key_in(keys: Callable, entry: MenuRegistry.Entry) -> String:
+	return str(keys.call(entry.key)) if entry != null and keys.is_valid() and not entry.key.is_empty() else ""
 
 func tooltip_for(words: String, entry: MenuRegistry.Entry, off: bool) -> String:
+	return describe(words, entry, off, key_for(entry))
+
+static func describe(words: String, entry: MenuRegistry.Entry, off: bool, key: String) -> String:
 	if off:
-		if entry != null and not entry.off_reason.is_empty():
-			return entry.off_reason
-		return str(OFF_REASONS.get(words, OFF_REASON))
-	var key: String = key_for(entry)
+		var reason: String = entry.off_reason if entry != null and not entry.off_reason.is_empty() else str(OFF_REASONS.get(words, OFF_REASON))
+		return "%s · %s" % [words, reason]
 	return words if key.is_empty() else "%s · %s" % [words, key]
 
 func set_badge(button_name: String, count: int) -> void:
-	var button := get_node_or_null(NodePath(button_name)) as Button
+	badge_on(get_node_or_null(NodePath(button_name)) as Button, count)
+
+static func badge_on(button: Button, count: int) -> void:
 	if button == null:
 		return
 	var badge := button.get_node_or_null("Badge") as BadgeOverlay

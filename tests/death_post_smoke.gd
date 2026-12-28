@@ -26,10 +26,11 @@ extends "res://tests/test_support.gd"
 
 const SpaceFixture = preload("res://tests/space_fixture.gd")
 const WARNING_BOARD: String = "ks2_sign_board_wall"
+const FALLS: Dictionary = {"description": "You fall into the dark."}
 var failed: bool = false
 
 func add_room(map: MapCatalogue, id: String, cell: Vector3i, exits: Dictionary = {}, terrain: String = "FIELD", deathtrap: bool = false,
-		flags: Dictionary = {}, ridable: String = "", more: Dictionary = {}) -> void:
+		flags: Dictionary = {}, ridable: String = "", more: Dictionary = {}, name: String = "Room") -> void:
 	var built: Dictionary = {}
 	for direction: String in exits:
 		var way_flags: Array = ["EXIT"]
@@ -40,16 +41,17 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, exits: Dictionary =
 		fields["ridable"] = [ridable]
 	for key: String in more:
 		fields[key] = [more[key]]
-	map.index_room({"room_id": id, "server_id": "", "name": "Room " + id, "attributes": {},
+	map.index_room({"room_id": id, "server_id": "", "name": "" if name.is_empty() else name + " " + id, "attributes": {},
 		"map_position_enu": [cell.x, cell.y, cell.z], "fields": fields, "exits": built})
 
 func made_up_map(overlay: MapOverlay) -> MapCatalogue:
 	var map := MapCatalogue.new()
 	add_room(map, "1", Vector3i(0, 0, 0), {"north": "21", "east": "2", "down": "22"})
-	add_room(map, "21", Vector3i(0, 1, 0), {}, "FIELD", true)
-	add_room(map, "22", Vector3i(0, 0, -1), {}, "CAVERN", true)
+	add_room(map, "21", Vector3i(0, 1, 0), {}, "FIELD", true, {}, "", FALLS)
+	add_room(map, "22", Vector3i(0, 0, -1), {}, "CAVERN", true, {}, "", {}, "")
 	add_room(map, "2", Vector3i(1, 0, 0), {"west": "1", "east": "3", "south": "24"}, "FIELD", false, {"south": ["FALL"]})
-	add_room(map, "24", Vector3i(1, -1, 0), {})
+	add_room(map, "24", Vector3i(1, -1, 0), {"south": "27"})
+	add_room(map, "27", Vector3i(1, -2, 0), {}, "FIELD", true, {}, "", {"description": "The mud has a deadly drag."})
 	add_room(map, "3", Vector3i(2, 0, 0), {"west": "2", "east": "4", "north": "25"}, "FIELD", false, {"north": ["CLIMB"]})
 	add_room(map, "25", Vector3i(2, 1, 0), {"south": "3"}, "FIELD", false, {"south": ["CLIMB"]})
 	add_room(map, "4", Vector3i(3, 0, 0), {"west": "3", "east": "10", "south": "26"}, "FIELD", false, {"west": ["DAMAGE", "NO_FLEE"]},
@@ -57,7 +59,7 @@ func made_up_map(overlay: MapOverlay) -> MapCatalogue:
 	add_room(map, "26", Vector3i(3, -1, 0), {"north": "4"}, "FIELD", false, {}, "NOT_RIDABLE", {"sundeath": "SUNDEATH", "portable": "NOT_PORTABLE"})
 	add_room(map, "10", Vector3i(40, 0, 0), {"west": "4", "east": "11", "north": "23"}, "CAVERN")
 	add_room(map, "11", Vector3i(41, 0, 0), {"west": "10"}, "CAVERN")
-	add_room(map, "23", Vector3i(40, 1, 0), {}, "CAVERN", true)
+	add_room(map, "23", Vector3i(40, 1, 0), {}, "CAVERN", true, {}, "", FALLS)
 	var positions: Dictionary = {}
 	var at: Dictionary = {"10": [0, 0, 0], "11": [1, 0, 0], "23": [0, 1, 0]}
 	for id: String in at:
@@ -241,8 +243,11 @@ func run() -> void:
 	window.configure(map, drawn, "1")
 	window.settle_now()
 	check(window.views.has("1") and window.views.has("2") and not window.views.has("21") and not window.views.has("22")
-		and not window.resting_pool.resting.has("21") and not window.resting_pool.resting.has("22"), "The window builds no deathtrap: no floor, no walls")
+		and not window.resting_pool.resting.has("21") and not window.resting_pool.resting.has("22"), "The window builds no fall and no wordless deathtrap: no floor, no walls")
 	check(not window.horizon.indices.has("21") and not window.horizon.indices.has("22"), "and the level has no tile for one")
+	check(not layout.undrawn("27") and layout.deathtrap("27") and window.views.has("27") and window.horizon.indices.has("27")
+		and layout.room_rows.listed_storey("27") == 0, "A deathtrap with words that say no fall is drawn: its room and its tile")
+	check(ExitSigns.warning(map, "24", "south") == "DEATH" and post_of(window, "24", "south") != null, "and the way into it is still warned of, with its post")
 	var view: MapRoomView = window.views.get("1")
 	var north: Node3D = marker_of(window, "1", "north")
 	var post: Node3D = post_of(window, "1", "north")

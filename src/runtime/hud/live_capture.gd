@@ -181,6 +181,8 @@ func _ready() -> void:
 		router.on_every(on_package)
 		router.on_session_state(on_session_state)
 		router.on_link_state(on_link_state)
+	if ctx.session.quiet != null:
+		ctx.session.quiet.vital_request.connect(on_vital_request)
 	var collector: Collector = ctx.session.collector
 	if collector != null and collector.capture != null:
 		collector.capture.command_noted.connect(on_command)
@@ -542,6 +544,11 @@ func note_line(kind: String, raw: String) -> void:
 	if plain != came:
 		note("~", came.replace("\u001b", "\\e"))
 
+func on_vital_request(id: String, verb: String, marked: bool, automatic: bool) -> void:
+	if not enabled or _echo_off or _secret_prompt:
+		return
+	note("#", "vital-request " + JSON.stringify({"id": id, "verb": verb, "marked": marked, "auto": automatic}))
+
 ## A package into the all-log, but for the terminal's own (its text is there as lines). One named for a login,
 ## or that carries a command while MUME's echo is off, is written without its payload.
 func note_package(package: String, payload: Variant) -> void:
@@ -582,8 +589,8 @@ func note(kind: String, text: String) -> void:
 		# Two runs begun in one second share the file: the later one writes on after the earlier.
 		_all_bytes = size_of(all_file())
 		prune_all()
-		_all_buffer.append_array(("%s # all-log of Indemma %s, profile %s; marks: < line, ~ the line with its colours, ? prompt, > command sent, gmcp package\n" % [
-			stamp, str(ProjectSettings.get_setting("application/config/version", "")), _profile_slug]).to_utf8_buffer())
+		_all_buffer.append_array(("%s # all-log of Indemma %s, profile %s; UTC offset minutes %d; marks: < line, ~ the line with its colours, ? prompt, > command sent, gmcp package\n" % [
+			stamp, str(ProjectSettings.get_setting("application/config/version", "")), _profile_slug, int(Time.get_time_zone_from_system().get("bias", 0))]).to_utf8_buffer())
 	_all_buffer.append_array(("%s %s %s\n" % [stamp, kind, text]).to_utf8_buffer())
 	if _all_due_ms < 0:
 		_all_due_ms = Time.get_ticks_msec() + ALL_FLUSH_MS

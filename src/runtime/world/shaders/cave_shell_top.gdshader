@@ -4,6 +4,7 @@ render_mode cull_back, diffuse_burley;
 #define PALETTE_SURFACES
 #include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://src/runtime/world/shaders/palette.gdshaderinc"
+#include "res://src/runtime/world/shaders/crystal_facets.gdshaderinc"
 #include "res://src/runtime/world/shaders/shell_cells.gdshaderinc"
 #include "res://src/shared/world/shaders/rock_parallax.gdshaderinc"
 
@@ -33,11 +34,12 @@ const float ROCK_BUMP = 0.8;
 const float STONE_RELIEF[16] = {1.0, 0.34, 0.98, 0.62, 1.0, 0.27, 0.14, 0.05, 0.85, 0.12, 1.0, 1.0, 1.0, 1.0, 0.65, 1.0};
 const float STONE_GRAIN[16] = {1.0, 0.37, 0.94, 1.0, 1.0, 0.95, 0.86, 0.63, 1.0, 1.0, 1.0, 0.69, 0.85, 0.8, 1.0, 1.0};
 const float STONE_OWN[16] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.55, 0.5, 0.9, 0.85, 0.9, 0.85, 0.85, 0.85, 0.85, 0.85, 0.85};
+const int ICE_LAYER = 1;
+const vec3 ICE_BODY = vec3(0.44, 0.62, 0.82);
 const float STONE_SMOOTH[16] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.85};
 const float SMOOTH_ROUGH = 0.3;
 const float SMOOTH_SPECULAR = 0.45;
 const vec3 CRYSTAL = vec3(0.46, 0.50, 0.58);
-const float CRYSTAL_SCALE = 3.2;
 const float CRYSTAL_ROUGH = 0.1;
 const float CRYSTAL_SPECULAR = 0.65;
 
@@ -57,11 +59,6 @@ float stone_smooth(float layer) {
 	return STONE_SMOOTH[clamp(int(layer), 0, 15)];
 }
 
-vec3 crystal_facet(vec3 p) {
-	ivec3 c = ivec3(floor(p * CRYSTAL_SCALE));
-	return normalize(vec3(detail_hash(c), detail_hash(c + ivec3(17, 5, 3)), detail_hash(c + ivec3(7, 23, 11))) * 2.0 - 1.0);
-}
-
 vec4 top_two() {
 	if (one_surface >= 0) {
 		return vec4(float(one_surface), float(one_surface), 1.0, 0.0);
@@ -69,19 +66,19 @@ vec4 top_two() {
 	float w[16] = {surface_weights_0.x, surface_weights_0.y, surface_weights_0.z, surface_weights_0.w, surface_weights_1.x, surface_weights_1.y,
 		surface_weights_1.z, surface_weights_1.w, surface_weights_2.x, surface_weights_2.y, surface_weights_2.z, surface_weights_2.w,
 		surface_weights_3.x, surface_weights_3.y, surface_weights_3.z, surface_weights_3.w};
-	int a = 0;
-	for (int i = 1; i < 16; i++) {
-		if (w[i] > w[a]) {
-			a = i;
+	vec4 best = vec4(0.0, 1.0, w[0], w[1]);
+	if (best.w > best.z) {
+		best = best.yxwz;
+	}
+	for (int i = 2; i < 16; i++) {
+		float weight = w[i];
+		if (weight > best.z) {
+			best = vec4(float(i), best.x, weight, best.z);
+		} else if (weight > best.w) {
+			best.yw = vec2(float(i), weight);
 		}
 	}
-	int b = a == 0 ? 1 : 0;
-	for (int i = 0; i < 16; i++) {
-		if (i != a && w[i] > w[b]) {
-			b = i;
-		}
-	}
-	return vec4(float(a), float(b), w[a], w[b]);
+	return best;
 }
 
 vec4 stone_read(vec3 q, vec3 qx, vec3 qy, vec3 w, float layer) {
@@ -122,24 +119,6 @@ void fragment() {
 	vec3 eye = INV_VIEW_MATRIX[3].xyz;
 	vec2 lens = lens_point(VERTEX, (VIEW_MATRIX * vec4(cut_focus, 1.0)).xyz, PROJECTION_MATRIX[3][3] > 0.5);
 	float lens_pixel = pixel_width(lens);
-	if (cut_away(world, face, eye, lens, lens_pixel)) {
-		discard;
-	}
-	if (shell_cell_hidden(world - MODEL_MATRIX[3].xyz)) {
-		discard;
-	}
-	for (int i = 0; i < floor_hole_count; i++) {
-		if (world.x > floor_holes[i].x && world.z > floor_holes[i].y && world.x < floor_holes[i].z && world.z < floor_holes[i].w) {
-			discard;
-		}
-	}
-	if (uncut < 0.5) {
-		for (int i = 0; i < secret_cut_count; i++) {
-			if (world.x > secret_cuts[i].x && world.z > secret_cuts[i].y && world.x < secret_cuts[i].z && world.z < secret_cuts[i].w) {
-				discard;
-			}
-		}
-	}
 	vec3 albedo = palette_albedo(UV).rgb;
 	vec4 overlays = one_surface < 0 ? surface_overlays : vec4(0.0);
 	vec2 dirt_crystal = one_surface < 0 ? surface_dirt_crystal : vec2(0.0);
@@ -162,6 +141,7 @@ void fragment() {
 		vec3 mean = textureLod(stone_maps, vec3(0.5, 0.5, two.x), 12.0).rgb;
 		vec3 tilt = stone_tilt(rock_world, rock_x, rock_y, w, two.x);
 		float own = step(0.001, stone_own(two.x));
+		float icy = float(int(two.x) == ICE_LAYER);
 		if (share < 0.995) {
 			vec4 other = stone_read(rock_world, rock_x, rock_y, w, two.y);
 			float k = smoothstep(-STONE_MEET, STONE_MEET, (other.a + (1.0 - share)) - (read.a + share));
@@ -169,7 +149,9 @@ void fragment() {
 			mean = mix(mean, textureLod(stone_maps, vec3(0.5, 0.5, two.y), 12.0).rgb, k);
 			tilt = mix(tilt, stone_tilt(rock_world, rock_x, rock_y, w, two.y), k);
 			own = mix(own, step(0.001, stone_own(two.y)), k);
+			icy = mix(icy, float(int(two.y) == ICE_LAYER), k);
 		}
+		albedo = mix(albedo, ICE_BODY, icy);
 		float light = dot(read.rgb, vec3(0.2126, 0.7152, 0.0722)) / max(dot(mean, vec3(0.2126, 0.7152, 0.0722)), 0.05);
 		float grain = mix(stone_grain(two.y), stone_grain(two.x), share);
 		albedo *= mix(1.0, light, ROCK_GRAIN * grain) * ROCK_TONE;
@@ -197,10 +179,8 @@ void fragment() {
 			streak = detail_noise(vec3(rock_world.x * 2.3, rock_world.y * 0.25, rock_world.z * 2.3));
 		}
 		float glint = 0.0;
-		vec3 facet = bent;
 		if (dirt_crystal.y != 0.0) {
 			glint = detail_noise(rock_world * CRYSTAL_SCALE * 0.5);
-			facet = crystal_facet(rock_world);
 		}
 		float moss = overlays.y * smoothstep(0.45, 0.8, 0.55 * bent.y + 0.6 * (1.0 - read.a) + 0.25 * light);
 		albedo = mix(albedo, MOSS * (0.7 + 0.6 * light), moss * 0.85);
@@ -217,7 +197,9 @@ void fragment() {
 		albedo = mix(albedo, CRUST * (0.7 + 0.6 * light), crust * 0.75);
 		crystal = dirt_crystal.y * (1.0 - dirt) * smoothstep(0.58, 0.8, glint + 0.3 * hollow);
 		albedo = mix(albedo, CRYSTAL * (0.8 + 0.5 * light), crystal * 0.8);
-		bent = normalize(mix(bent, facet, crystal * 0.7));
+		if (crystal > 0.0) {
+			bent = normalize(mix(bent, crystal_facet(rock_world, bent), crystal * 0.7));
+		}
 		smooth_share = mix(stone_smooth(two.y), stone_smooth(two.x), share);
 		wet = max(wet * (1.0 - dirt * 0.5), slime * 0.7);
 		bent = rock_normal_seen(normalize(mix(bent, rock_normal, dirt * 0.6)), rock_normal, (eye - world) / max(rock_away, 0.001));
@@ -227,6 +209,24 @@ void fragment() {
 	}
 	albedo *= mix(1.0, WET_DARK, wet);
 	ALBEDO = to_output(dusting(albedo, world, face));
+	if (cut_away(world, face, eye, lens, lens_pixel)) {
+		discard;
+	}
+	if (shell_cell_hidden(world - MODEL_MATRIX[3].xyz)) {
+		discard;
+	}
+	for (int i = 0; i < floor_hole_count; i++) {
+		if (world.x > floor_holes[i].x && world.z > floor_holes[i].y && world.x < floor_holes[i].z && world.z < floor_holes[i].w) {
+			discard;
+		}
+	}
+	if (uncut < 0.5) {
+		for (int i = 0; i < secret_cut_count; i++) {
+			if (world.x > secret_cuts[i].x && world.z > secret_cuts[i].y && world.x < secret_cuts[i].z && world.z < secret_cuts[i].w) {
+				discard;
+			}
+		}
+	}
 	ROUGHNESS = mix(mix(mix(0.94, SMOOTH_ROUGH, smooth_share), WET_ROUGH, wet), CRYSTAL_ROUGH, crystal);
 	SPECULAR = mix(mix(mix(0.12, SMOOTH_SPECULAR, smooth_share), 0.35, wet), CRYSTAL_SPECULAR, crystal);
 	if (lost_face) {

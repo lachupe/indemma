@@ -1,4 +1,4 @@
-# tier: fast
+# tier: map
 extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
@@ -46,8 +46,10 @@ func run() -> void:
 		skip("no two catalogue pieces load here")
 		return
 	check_schema(pieces)
+	check_overhang()
 	check_resolver()
 	check_lit_exact()
+	check_lining_fade()
 	check_on_the_rock()
 	var lines: Array[Dictionary] = lines_of(pieces)
 	for terrain: String in ["CAVERN", "INDOORS"]:
@@ -107,6 +109,9 @@ func check_schema(pieces: Array[String]) -> void:
 				continue   # without an anchor it is a legacy line, refused for its own extra fields below
 			check(not OverlaySchema.exact_hand_error(short).is_empty(), "a %s line without `%s` is refused" % [line["anchor"], key])
 	check(OverlaySchema.patch_error({"hand": [lines[0]]}).is_empty(), "a hand list of an exact line passes the schema")
+	var cold: Dictionary = lines[0].duplicate(true)
+	cold["state"] = "out"
+	check(OverlaySchema.patch_error({"hand": [cold]}).is_empty(), "an exact line may say its state as a read row does: " + OverlaySchema.exact_hand_error(cold))
 	check(OverlaySchema.patch_error({"hand": [{"prop": "chest", "at": [1.0, 2.0]}, "barrel"]}).is_empty(), "legacy hand lines stay readable")
 	var bad: Array = [
 		["n with an anchor", {"n": 2}], ["scale", {"scale": 1.2}], ["origin", {"origin": "hand"}], ["a tint name", {"tint": "red"}],
@@ -114,20 +119,33 @@ func check_schema(pieces: Array[String]) -> void:
 		["empty pieces", {"pieces": []}], ["a piece as text", {"pieces": pieces[0]}], ["no height", {"height": 0}],
 		["an unknown kind", {"prop": "no_such_kind"}], ["empty evidence", {"evidence": " "}], ["an anchor word", {"anchor": "roof"}],
 		["`at` with a height", {"at": [1.0, 4.5, 0.5]}], ["`at` outside the room", {"at": [9.0, 0.0]}], ["a wall field on the floor", {"side": "west"}],
+		["a state no read row has", {"state": "cold"}],
 	]
 	for case: Array in bad:
 		var line: Dictionary = lines[0].duplicate(true)
 		line.merge(case[1], true)
 		check(not OverlaySchema.exact_hand_error(line).is_empty(), "an exact line with %s is refused" % case[0])
 		check(not OverlaySchema.patch_error({"hand": [line]}).is_empty(), "a hand list holding an exact line with %s is refused" % case[0])
-	for case: Array in [["along 1.2", {"along": 1.2}], ["a side word", {"side": "up"}], ["negative off", {"off": -0.1}], ["no up", {"up": -1}]]:
+	for case: Array in [["along 1.2", {"along": 1.2}], ["a side word", {"side": "up"}], ["negative off", {"off": -0.1}], ["its top under the floor", {"up": -1}]]:
 		var wall: Dictionary = lines[1].duplicate(true)
 		wall.merge(case[1], true)
 		check(not OverlaySchema.exact_hand_error(wall).is_empty(), "a wall line with %s is refused" % case[0])
+	var sunk: Dictionary = lines[1].duplicate(true)
+	sunk["up"] = -0.6
+	check(OverlaySchema.exact_hand_error(sunk).is_empty(), "a wall line may stand its item in the ground, its top over the floor: " + OverlaySchema.exact_hand_error(sunk))
 	var ceiling: Dictionary = lines[3].duplicate(true)
 	ceiling["drop"] = -0.5
 	check(not OverlaySchema.exact_hand_error(ceiling).is_empty(), "a ceiling line with a negative drop is refused")
 	check(not OverlaySchema.patch_error({"add": [lines[0]]}).is_empty(), "an exact line belongs in `hand`, not `add`")
+
+func check_overhang() -> void:
+	var shared: Mesh = NatureMeshes.mesh("rock_ledge")
+	if shared == null:
+		return
+	var ledge: Mesh = NatureMeshes.mesh("overhang_rock_ledge")
+	check(ledge != null and ledge.get_surface_count() == shared.get_surface_count() and ledge.get_aabb().is_equal_approx(shared.get_aabb()),
+		"the overhanging ledge is the pack's one detailed model, not all its detail levels together")
+	check(ledge != null and (ledge.surface_get_material(0) as StandardMaterial3D).albedo_texture != null, "the overhanging ledge has its rock texture")
 
 func check_resolver() -> void:
 	var half: float = Grid.SIZE / 2.0
@@ -143,9 +161,33 @@ func check_resolver() -> void:
 		"an east wall item at along 1 is at its south end; facing 90 turns it from west to north: %s" % [east])
 	var south: Dictionary = PropAnchor.resolve({"anchor": "wall", "side": "south", "along": 0.5, "off": 2.0, "up": 0.0, "facing": 0})
 	check(near.call(south["position"], Vector3(0.0, 0.0, half - 2.0)), "a south wall item at along 0.5 is at the wall's middle, off into the room")
+	var ledge: Dictionary = PropAnchor.resolve({"anchor": "wall", "side": "south", "along": 0.5, "off": 0.0, "up": -2.0, "facing": 0})
+	check(near.call(ledge["position"], Vector3(0.0, -2.0, half)) and bool(ledge["hung"]), "a south wall item under the floor stands on the side line, held off the ground beyond it")
 	var floor: Dictionary = PropAnchor.resolve({"anchor": "floor", "at": [1.5, 4.5], "facing": 270})
 	check(near.call(floor["position"], PropSlots.pinned_slot([1.5, 4.5])["position"]) and is_equal_approx(float(floor["yaw"]), Compass.yaw_of(270.0))
 		and not bool(floor["hung"]), "a floor item's `at` is a pinned `at`, its facing a compass bearing")
+
+func check_lining_fade() -> void:
+	var view := MapRoomView.new()
+	root.add_child(view)
+	var holder := Node3D.new()
+	view.add_child(holder)
+	var spec := {"place": "wall", "pieces": [{"piece": "rivendell_blue_oak_arc"}]}
+	var slot := {"position": Vector3.ZERO, "side": 1, "exact": true, "hung": true}
+	MapProps.dress(holder, spec, "", slot, view, false)
+	var children: Array[int] = []
+	for child: Node in holder.get_children():
+		children.append(child.get_instance_id())
+	var first: Array = view.side_followers.get(1, [])
+	check(first.size() == 1, "the lining fades with its own wall")
+	var height := MapProps.extent_of(holder).size.y
+	check(MapProps.redress(view, holder.get_instance_id(), children, spec, "", slot, height),
+		"the lining can be replaced when the asset arrives")
+	var next: Array = view.side_followers.get(1, [])
+	check(next.size() == 1 and holder.is_ancestor_of(next[0]) and not first.has(next[0]),
+		"only the replacement lining follows the wall")
+	view.free()
+
 
 func check_lit_exact() -> void:
 	var view := MapRoomView.new()
@@ -175,6 +217,14 @@ func check_lit_exact() -> void:
 			var anchor: Vector3 = NatureMeshes.relative_transform(fire, holder).origin
 			check(fire.has_meta(PropLights.SOURCE_POINT) and absf((lamp.position - anchor).length() - 0.12) < 0.001 and float(lamp.get_meta("energy", 0.0)) > 0.0,
 				"%s lamp follows the model's flame and carries energy" % kind)
+	var out: Dictionary = {"prop": "hearth", "pieces": ["bmc_bloomery_furnace"], "anchor": "floor", "at": [-2.4, 4.48], "facing": 0.0,
+		"height": 1.2, "tint": "none", "evidence": "test", "state": "out", "id": "cold", "origin": "hand", "authored": true}
+	var cold: Node3D = MapProps.lay_exact(group, null, null, null, out)
+	check(cold != null and cold.find_children("*", "FireView", true, false).is_empty()
+		and cold.find_children("*", "OmniLight3D", true, false).is_empty(), "a hand hearth that is out has no flame and no lamp")
+	if cold != null:
+		group.remove_child(cold)
+		cold.free()
 	view.scale = Vector3(1.0, 1.0, 0.625)
 	LocalSpaceRoot.unstretch_by(view, Vector2(1.0, 0.625))
 	for node: Node in group.get_children():

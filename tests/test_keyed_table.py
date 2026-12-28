@@ -571,7 +571,7 @@ LAYER_EDITS = (
     ("readings.json", ("rooms", "k1", "sky"), set()), ("readings_sides.json", (*SIDE, "kind"), {"sea cliffs"}), ("readings_sides.json", (*SIDE, "cliff"), {"sea cliffs"}),
     ("layout_hand.json", (*SIDE[:-1], "east", "kind"), {"sea cliffs"}), ("layout_hand.json", ("spaces", "chasm", "below"), {"shafts"}),
     ("layout_hand.json", ("spaces", "cellar", "below"), {"shafts"}), ("layout_hand.json", ("spaces", "chasm", "note"), set()),
-    ("regions.json", ("areas", "A", "town_edge"), {"town edges"}), ("regions.json", ("areas", "A", "region"), {"coarse plan", "regions"}),
+    ("regions.json", ("areas", "A", "town_edge"), {"town edges", "coarse plan"}), ("regions.json", ("areas", "A", "region"), {"coarse plan", "regions"}),
     ("regions.json", ("areas", "B", "region"), {"coarse plan", "regions"}), ("regions.json", ("areas", "A", "land"), {"regions"}),
     ("regions.json", ("regions", "r", "filler"), {"coarse plan"}), ("regions.json", ("regions", "r", "biome"), {"coarse plan"}),
     ("regions.json", ("regions", "r", "land"), {"regions"}), ("regions.json", ("rooms", "k1", "region"), {"regions"}), ("regions.json", ("rooms", "k1", "land"), {"regions"}),
@@ -596,7 +596,7 @@ class LayerReaders(Folder):
         room = SimpleNamespace(id="1", x=1, y=0, z=0, terrain="FIELD", name="a room", area="A", desc="", loadflags=())
         for owner, name, value in (
                 (mapxml, "rooms_of", lambda *_map: [room]), (room_reading, "load", lambda *_map: {1: {}}), (room_reading, "by_key", lambda _rooms: ({1: "k1"}, {"k1": 1})),
-                (sky, "stamp", lambda _rooms: {}), (plan_world, "massif_rooms", lambda _overlays: []), (plan_world.desolation, "record", lambda _map: ({}, {})),
+                (sky, "skies_for_map", lambda *_map: sky.Skies({}, {}, {})), (plan_world, "massif_rooms", lambda _overlays: []), (plan_world.desolation, "record", lambda _map: ({}, {})),
                 (hand_layers, "read", lambda _layer: {}), (space, "CEILING_LAYER", self.at("readings_ceilings.json")),
                 (space, "ENVELOPE_LAYER", self.at("places_envelopes.json")), (hand_layer_files, "path_of", lambda layer: self.at(layer + "_hand.json"))):
             patch = mock.patch.object(owner, name, value)

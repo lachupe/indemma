@@ -48,7 +48,7 @@ about first and kept as a `.bak` file.
 | Beside your frame | Your group: one frame per member, dimmed when in another room; a right click pins, auto-orders or hides a member |
 | Top right | One strip along the top edge: the sound button; the **capture** dot (lit while what MUME sends is kept) and the auto-examine **eye** (click on or off, right-click for mode and targets); frames per second with the slow-frame time under it; ping with packet loss under it; the link mark (a click connects, or cancels a waiting connection; while you are connected it offers **Disconnect**), the report flag and, in the corner, the gear of the **game menu**. Point at either pair of numbers for what they mean, click to keep that open. The minimap lies under it, with the room grid and the magnifier (find a room) in its upper right corner, right below the gear, MUME's time and moon in its lower right corner, and the place picture under it (offline the time, weather and ground buttons stand left of the picture) |
 | Bottom left | The **Log** and the command line. Ride, climb, swim, sneak and hidden show left of `>`; a click toggles one |
-| Bottom middle | The target's line (in a fight: Flee, Look), the target and door you have selected, twelve slots for skills, spells, commands and aliases (F1 to F12 as shipped), and a commands row; the followers' orders above when you have any |
+| Bottom middle | The target's line (in a fight: Flee, Look), the target and door you have selected, twelve slots for skills, spells, commands and aliases (F1 to F10 and F12 as shipped), and a commands row; the followers' orders above when you have any |
 | Bottom right | System buttons (Account, Inventory, Info, Skills, Trading, Inn, Guild, …), mood, spellcasting effort and alertness, OB/DB/PB, your effects and the notices of them changing |
 
 Holding **Alt** alone for a few seconds shows each control's key and a short note as small bubbles. Buttons carry
@@ -56,9 +56,15 @@ no key labels and play has no tooltips except the creature and item cards.
 
 The **Log** shows recent lines flowing up over the command line; **Ctrl+L** switches between the Log and the transcript.
 Scrolling back splits the view: history above, live lines below; Escape joins them.
-The gear right of the command line opens the Log and Transcript settings; **Full screen transcript** there covers the
-screen with the transcript. A right click on a Log line offers to
+Click the gear beside the command line to switch **Full screen transcript**, room descriptions, boards and viewed texts,
+timestamps, or the Log’s own and automatic commands on or off. Choose **More settings…** for text size, backgrounds
+and scrollback. Gags, levels and marks are at the bottom of that window. A right click on a Log line offers to
 Gag it, Highlight it or rank it in MMapper.
+
+**Communications** (O) lists what is said: tells, group, room, tales and the rest, one button each. **Pin** keeps it on
+screen while you play. Its gear opens the settings: whether the pinned window is transparent and has its border, title and
+ornaments, and when the lines show their time: always, while Ctrl is held, or never. With the title off, point at the
+window to get it back.
 
 ## Moving
 
@@ -104,14 +110,15 @@ the keys still play while it is open.
 | Right click on a figure | Examine it: the details dialog with its condition, equipment and verbs |
 | Tab / Shift+Tab | Next / previous target in MUME's order (1.orc, 2.orc …, then the next kind); anyone in the room, friends too |
 | Ctrl+Tab | Next ally |
-| F1 to F12 | Press action bar slots 1 to 12 (Slot 1 defaults to `kill $target`, Slots 5–8 to `open`/`close`/`unlock`/`lock $door`) |
-| Keypad 0, also while typing or with a menu open; or F | `flee` |
+| F11 | Report a bug: say what went wrong and press Enter |
+| F1 to F10, F12 | Press the action bar slot of the same number (Slot 1 defaults to `kill $target`, Slots 5–8 to `open`/`close`/`unlock`/`lock $door`) |
+| Keypad 0, also while typing or with a menu open | `flee` |
 | Shift+F, Ctrl+Shift + keypad 5 / Ctrl+Shift + keypad direction | Escape / escape that way |
 | Keypad 5, or Z | Peek at exits |
 | Space | A tap flees when let go; held, a click on a neighbouring room escapes that way |
 | Alt+1 to Alt+6 | Press the quick action button that shows that key, in the bar above the slots; `#quick -room Pull lever=pull lever` saves one for the room you stand in |
 | Shift+F9 | Rescue the group member worst off |
-| Keypad 9 / keypad ., or L / C | `look` / `score` |
+| Keypad 9 / keypad ., or F / C | `look` / `score` |
 | Hold keypad Enter or the key left of 1, or press Alt+P | Show MUME's `stat` |
 | H / J | Swap the mood between aggressive and wimpy / the spellcasting between quick and normal |
 | Ctrl+H / Ctrl+J | Step through every mood / spellcasting effort |
@@ -124,7 +131,7 @@ starter file places its class starter attacks in Slots 2 to 4 (F2 to F4); a mage
 The key left of 1 is found by its place, so it is the same key on every keyboard layout. While a text field has the
 keyboard it types its symbol.
 
-F1 to F12 press the twelve main slots of the action bar as shipped (on macOS, hold `Fn` or enable standard F-keys in
+F1 to F10 and F12 press the main slot of the same number as shipped; F11 reports a bug, so slot 11 has no key (on macOS, hold `Fn` or enable standard F-keys in
 System Settings, or bind `1`–`9` in `core.txt`: `#bind 1=#slot 1`). Every slot can be rebound in Settings › Client
 Settings › Bindings. A slot holds a skill, a spell, a command or one of your aliases, and its key stays with the slot
 when you change what it holds. A slot can also be an action's switch (`#slot 2 Idle=#action !idle`): it shows on or off,
@@ -270,7 +277,7 @@ demo studio is started from a checkout with `./demo.sh`.
 
 ### Something in the world or the game
 
-Stand in the room, or look at it. Press the flag in the top strip, left of the gear, or type `#createticket` and what is wrong:
+Stand in the room, or look at it. Press F11, the flag in the top strip left of the gear, or type `#createticket` and what is wrong:
 
 ```text
 #createticket The door north of here is drawn on the wrong side
@@ -287,6 +294,9 @@ unless you are a member.
 
 - While you are a member, the game also sends what it **learns as you play** about items, exits and mobs. These records
   do not carry your character's name.
+- When you join you may say **how to reach you** with questions or feedback: a Discord name, an email address or a MUME
+  character name. It is optional. It goes with your reports, only the project sees it, and it is never published. Change or
+  clear it in the same window: the change goes with your next report. Opting out clears it there too.
 - Each report carries your character's name and the client's version. A bug report also carries the game's recent
   errors and details of your system, such as the graphics card and memory.
 - The game asks whether to **add a picture**. The picture shows your whole screen as you saw it, **including open

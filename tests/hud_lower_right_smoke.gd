@@ -160,13 +160,21 @@ func run() -> void:
 	check((system.get_node("Trading") as Button).disabled and (system.get_node("Inn") as Button).disabled and (system.get_node("Guild") as Button).disabled,
 		"Trading, Inn and Guild follow their menu entry state")
 	var pictured: bool = true
-	for word: String in ["Account", "Profile", "Inventory", "Info", "Trophies", "News", "Comms", "Trading", "Inn", "Guild"]:
+	for word: String in ["Account", "Profile", "Inventory", "Info", "Trophies", "Trading", "Inn", "Guild"]:
 		var button: Button = system.get_node(word)
 		var named: bool = button.tooltip_text.begins_with(word) if not button.disabled else (not button.tooltip_text.is_empty() and button.tooltip_text != word)
 		pictured = pictured and button.icon != null and button.text.is_empty() and named
 		pictured = pictured and button.get_combined_minimum_size().x >= HudStyle.HIT and button.get_combined_minimum_size().y >= HudStyle.HIT
 	check(pictured and system.get_combined_minimum_size().x < 300.0,
 		"glyphs named by their tooltips (the reason where off), 24 px targets, a compact strip: %.0f wide" % system.get_combined_minimum_size().x)
+	var order: Array[String] = []
+	for child: Node in system.get_children():
+		if child is Button and child != system.more:
+			order.append(str(child.name))
+		elif child.name.begins_with("Divider"):
+			order.append("|")
+	check(order == ["Info", "Inventory", "Skills", "Trophies", "|", "Trading", "Inn", "Guild", "|", "Account", "Profile"],
+		"the strip stands in three groups with an upright divider between: %s" % [order])
 	shop_open[0] = true
 	inn_open[0] = true
 	system.refresh()
@@ -197,12 +205,18 @@ func run() -> void:
 		await process_frame
 	hud.layout()
 	await process_frame
-	var edge: float = hud.screen.x - Hud.EDGE_PAD
+	var edge: float = hud.right_edge(hud.screen)
 	var purse_rect: Rect2 = hud.status_corner.purse_money.get_global_rect()
 	var progress_rect: Rect2 = hud.status_corner.progress_row.get_global_rect()
-	check(absf(hud.system.get_rect().end.x - edge) < 0.5 and absf(hud.stats.get_rect().end.x - edge) < 0.5
+	check(absf(hud.system.get_rect().end.x - edge - hud.strip_reserve()) < 0.5 and absf(hud.stats.get_rect().end.x - edge) < 0.5
 		and absf(purse_rect.end.x - edge) < 0.5 and hud.mode_row.get_global_rect().end.x <= purse_rect.position.x + 0.5,
 		"system strip, purse money and figures share the right edge, modes left of purse money")
+	var line := hud.system.get_node("Divider1/Line") as ColorRect
+	var before: Rect2 = (hud.system.get_node("Trophies") as Button).get_global_rect()
+	var after: Rect2 = (hud.system.get_node("Trading") as Button).get_global_rect()
+	check(line.color.is_equal_approx(HudStyle.ink(line, &"text")) and line.get_global_rect().position.x - before.end.x >= HudStyle.GAP_ROW
+		and after.position.x - line.get_global_rect().end.x >= HudStyle.GAP_ROW,
+		"the divider is as light as the icons and stands clear of both groups: %s in %s..%s" % [line.get_global_rect(), before, after])
 	check(hud.system.position.y > hud.mode_row.position.y and hud.mode_row.position.y > progress_rect.position.y
 		and progress_rect.position.y > hud.stats.position.y,
 		"bottom up: system strip, modes+purse, XP/TP bars, OB/DB/PB/Arm")
@@ -214,6 +228,11 @@ func run() -> void:
 	# StatusCorner (guide 13.2): one container owns the rows; the column takes the whole height to the minimap (the notices
 	# lie over its top rather than reserving rows); the corner reports where it begins, and the action block keeps clear.
 	var corner: StatusCorner = hud.status_corner
+	var sheet := parts[0] as CharSheet
+	corner.bind(parts[1] as CharVitals, sheet)
+	sheet.receive(Protocol.MMAPPER_CHAR_STAT, {"gold": 3, "silver": 4, "copper": 5})
+	check(is_equal_approx(hud.system.get_rect().end.x, hud.screen.x - Hud.EDGE_PAD) and is_equal_approx(corner.purse_money.get_rect().end.x, edge),
+		"a sheet update keeps the system buttons on the outer edge and the purse inside the toolbox")
 	check(hud.system.get_parent() == corner.rows and hud.stats.get_parent() == corner.rows and hud.effects.get_parent() == corner.rows
 		and hud.notices.get_parent() == corner.rows
 		and hud.effects.max_rows == maxi(1, int((hud.effects.size.y + EffectsStrip.ROW_GAP) / (HudStyle.HIT + EffectsStrip.ROW_GAP)))

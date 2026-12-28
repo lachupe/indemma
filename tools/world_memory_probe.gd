@@ -71,7 +71,7 @@ func _run() -> void:
 		return
 	print("WORLD_MEMORY_WORLD " + JSON.stringify({"rooms": _loaded.catalogue.room_table.size(),
 		"scope": "BakedMapLoad with startup callbacks and FeatureLayer, before view installation",
-		"map": path, "source_hash": _loaded.catalogue.source_hash, "bake_folder": _loaded.catalogue.bake_folder,
+		"map": path, "bake_folder": _loaded.catalogue.bake_folder,
 		"shared_room_table": is_same(_loaded.layout.room_table, _loaded.catalogue.room_table),
 		"shared_layout": is_same(_loaded.layout, _loaded.catalogue.layout),
 		"overlay": _loaded.overlay.compiled, "timings_ms": _loaded.timings}))
@@ -89,9 +89,9 @@ func _missing_inputs() -> PackedStringArray:
 	var missing: PackedStringArray = []
 	var catalogue: MapCatalogue = _loaded.catalogue
 	var layout: MapLayout = _loaded.layout
-	var ways: BakedEdges = catalogue.get_meta(BakedEdges.HELD, null) as BakedEdges
-	var rooms: BakedRooms = catalogue.get_meta(BakedRooms.HELD, null) as BakedRooms
-	var features: FeatureLayer = catalogue.get_meta(FeatureLayer.HELD, null) as FeatureLayer
+	var ways: BakedEdges = TypedRead.meta(catalogue, BakedEdges.HELD) as BakedEdges
+	var rooms: BakedRooms = TypedRead.meta(catalogue, BakedRooms.HELD) as BakedRooms
+	var features: FeatureLayer = TypedRead.meta(catalogue, FeatureLayer.HELD) as FeatureLayer
 	var ground: GroundInput = _loaded.ground as GroundInput
 	if ways == null or not ways.loaded():
 		missing.append("edge rows")
@@ -167,8 +167,9 @@ func _release() -> void:
 	_record("edge rows and doors")
 	_loaded.catalogue.remove_meta(BakedRooms.HELD)
 	_record("baked room facts")
-	_loaded.layout.ground_rows = null
-	_loaded.layout.grounds = {}
+	_loaded.layout.neighbours = null
+	_record("room neighbours")
+	_loaded.layout.read_grounds_from(null)
 	_record("ground rows")
 	_loaded.layout.room_rows = null
 	_record("room rows")

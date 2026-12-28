@@ -252,6 +252,21 @@
     "south"
    ],
    "evidence": "the room words of 1646 Light Jetty: \"a narrow jetty, no more than six feet across ... Boats lie on both sides and cold waves bounce them slowly up and down.\" (FEAT.258)"
+  },
+  "mume:11253290": {
+   "treatment": "open_sea",
+   "sides": [
+    "west"
+   ],
+   "evidence": "FEAT.633 (1662 Herb Quay): \"From far away, the great ships arrive here, carrying a precious load of herbs and spices\", directly south of Ferry Quay 1661 facing the Gulf of Lhun to the west."
+  },
+  "mume:5862240": {
+   "treatment": "open_sea",
+   "sides": [
+    "north",
+    "south"
+   ],
+   "evidence": "FEAT.633 (1653 The Pier of the Grey Havens): pier jutting west into the Gulf of Lhun beside 1707 At the End of the Pier, open to sea water on both north and south sides."
   }
  }
 }

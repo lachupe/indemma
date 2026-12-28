@@ -164,6 +164,10 @@ func build_developer_entries(menu: EdgeMenu) -> void:
 	SkyPreview.build(menu, ports.session.readers.world_clock, ports.session.readers.weather, ports.ui.lighting, ports.ui.ground_cover)
 	entries.add_separator(page, 300, "Tools")
 	entries.add_check(&"developer.mobs", page, "Mobs", mob_panel.toggle, func() -> bool: return mob_panel.visible, 310, "#dev mobs")
+	entries.add_check(&"developer.room_steps", page, "Shift steps about in the room", func() -> void:
+		input_controller.steps.set_on(not input_controller.steps.on)
+		ports.ui.remember_settings(),
+		func() -> bool: return input_controller.steps.on, 320)
 
 func register_windows(windows: WindowRegistry) -> void:
 	windows.add("map", "Large map", camera_controller.set_large_map.bind(true), camera_controller.set_large_map.bind(false),
@@ -327,6 +331,10 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 		ports.ui.hud.set_panels_shown(not ports.ui.hud.panels_shown)
 		ports.ui.remember_settings(),
 		func() -> bool: return ports.ui.hud.panels_shown, 20)
+	entries.add_check(&"view.toolbox", interface, "Toolbox column", func() -> void:
+		ports.ui.hud.set_toolbox_shown(not ports.ui.hud.toolbox_hidden)
+		ports.ui.remember_settings(),
+		func() -> bool: return not ports.ui.hud.toolbox_hidden, 20)
 	entries.add_check(&"view.quick_actions", interface, "Quick actions", func() -> void:
 		ports.ui.hud.set_quick_actions_shown(not ports.ui.hud.quick_actions_shown())
 		ports.ui.remember_settings(),

@@ -32,7 +32,7 @@ looks like is in [room-rendering.md](room-rendering.md); the ground under it in 
 | `src/runtime/rooms/portal_icon.gd` | `PortalIcon`: the model a space is drawn as from outside |
 | `tools/found_gd/layout/room_layout.gd` | `RoomLayout`: the places in a room that are not props: stairwells, people's spots, prop slots |
 | `src/runtime/world/exit_lines.gd`, `src/runtime/features/far_ways.gd` | Lines for exits that jump across the map; stairs and doorways instead of lines inside places |
-| `src/runtime/world/chimney_shaft.gd`, `src/runtime/map/chimney_levels.gd`, `tools/found_gd/ways/spiral_stair.gd`, `src/runtime/rooms/spiral_stair_steps.gd` | Durin's Chimney and the Endless Stair, built in code |
+| `src/runtime/world/chimney_shaft.gd`, `src/runtime/map/chimney_levels.gd`, `tools/found_gd/ways/spiral_stair.gd`, `src/runtime/rooms/spiral_stair_steps.gd` | Durin's Chimney and the Endless Stair, built in code; `holes_for()` cuts the surround over them and over an open shaft (`StoreyRead.shaft_cells()`) |
 | `tools/found_gd/layout/rule_settings.gd`, `data/world/rule_settings.json` | The tunable numbers: `miniature_floor`, `max_stretch`, `inside_rooms`, `house_max_rooms` ... |
 | `data/overlays/regions.json` | Shipped: 21 regions and the 43 areas assigned to them |
 | `data/overlays/layout_hand.json` | Shipped: hand spaces and corrections of the rules' spaces; hand `way_models` |
@@ -327,8 +327,8 @@ place (`build_cap()`, a door cut where its way in is a door), the closed masses 
 ground, which meets the land along a wandering line. What is over the room the body is in comes off (`update_lids()`).
 A space entered by a way up or down is marked at the anchor's stairwell by the head of a stair or the rim of a shaft,
 by the room's own kind of way. A head that is only its landing, over the room's floor, hangs at that height with
-no rock under it. Deathtraps are never drawn; the room beside one says DEATH at the exit
-(`MapLayout.deathtrap()`). What surrounds an instance is in
+no rock under it. A deathtrap whose words say you fall, or with no words, is not drawn (`MapLayout.undrawn()`); the
+room beside any deathtrap says DEATH at the exit (`MapLayout.deathtrap()`). What surrounds an instance is in
 [world-streaming.md](world-streaming.md#the-instance-surround).
 
 `SpaceEntries.place_side_doors()` stands a model at a portal's other ways in from open ground (in the cell across the
@@ -413,7 +413,8 @@ the ground under its footprint. The rooms of a compact space stand level in thei
 7. Placing is in `placing_order()`, so renaming a space never moves its neighbours (`tests/layout_order_smoke.gd`).
 8. A miniature stands unturned and its rooms are rectangles of the frame round it (`LayoutPlacement.place()`,
    `LayoutSeat.realise()`).
-9. Deathtraps are never drawn (`MapLayout.deathtrap()`).
+9. A deathtrap is drawn unless its words say you fall, or it has no words (`MapLayout.undrawn()`, bake
+   `death_kind.undrawn()`).
 10. The minimap stays MMapper's grid; nothing here changes it.
 
 ## How to verify

@@ -154,11 +154,11 @@ func markers() -> void:
 	for index: int in range(OS.get_processor_count() * 2):
 		blockers.append(Workers.start(hold.bind(gate), null, true, "main_thread_writes_smoke blocker"))
 	var wait := CompileWait.new()
-	wait.begin(Time.get_ticks_msec(), CompileWait.pipelines_asked(), Time.get_ticks_msec(), false, false, true)
+	wait.begin(Time.get_ticks_msec(), CompileWait.pipelines_asked(), Time.get_ticks_msec(), false, false, CompileWait.Proof.ONE_ROUND)
 	check(not wait.through(), "a wait behind a busy pool is not through")
 	wait.finish()
 	check_eq(wait.markers_out(), 2, "a wait dropped while its markers are queued lets them go: it does not wait for them")
-	wait.begin(Time.get_ticks_msec(), CompileWait.pipelines_asked(), Time.get_ticks_msec(), false, false, true)
+	wait.begin(Time.get_ticks_msec(), CompileWait.pipelines_asked(), Time.get_ticks_msec(), false, false, CompileWait.Proof.ONE_ROUND)
 	check_eq(wait.markers_out(), 4, "nor does the next wait")
 	wait.finish()
 	gate.open = true

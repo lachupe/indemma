@@ -97,6 +97,7 @@ from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared import manifest; sys.path.append(HERE); import texture_imports  # noqa: E402,E702
 import release_set  # noqa: E402
 import house_pack  # noqa: E402
+import store_upload  # noqa: E402
 
 REPO_URL = 'https://github.com/lachupe/indemma-store'
 RECORD = os.path.join('data', 'store.json')
@@ -474,22 +475,7 @@ def send_world(repo, root, pk, message):
     """The world branch becomes one commit, no parent, holding this checkout's world pack (packs/world-<id8>/ and its
     manifest), force-pushed to GitHub: the land a release replaces leaves the store's history (the user, 2026-10-29).
     Returns the commit."""
-    index = os.path.join(git(repo, 'rev-parse', '--absolute-git-dir').stdout.strip(), 'world-index')
-    if os.path.exists(index): os.remove(index)
-    env = {**os.environ, 'GIT_INDEX_FILE': index}
-    def hashed(file):
-        return git(repo, 'hash-object', '-w', file).stdout.strip()
-    manifest_file = os.path.join(git(repo, 'rev-parse', '--absolute-git-dir').stdout.strip(), 'world-manifest.json')
-    with open(manifest_file, 'w') as f: f.write(pk.text)
-    entries = [(hashed(manifest_file), pk.store + '.json')]
-    entries += [(hashed(os.path.join(root, pk.folder, p)), f'{pk.store}/{p}') for p in sorted(pk.files)]
-    os.remove(manifest_file)
-    listing = ''.join(f'100644 {blob}\t{path}\n' for blob, path in entries)
-    subprocess.run(['git', '-C', repo, 'update-index', '--add', '--index-info'], input=listing, text=True, env=env,
-                   check=True, capture_output=True)
-    tree = subprocess.run(['git', '-C', repo, 'write-tree'], env=env, capture_output=True, text=True, check=True).stdout.strip()
-    os.remove(index)
-    commit = git(repo, 'commit-tree', tree, '-m', message).stdout.strip()
+    commit = store_upload.build_world_commit(sys.modules[__name__], repo, root, pk, message)
     # The release the branch holds goes to world-prev first, in the same push: never a moment with neither on GitHub.
     # FIX.791 9a: world-prev keeps the world this checkout's record names (main's, in a package) wherever the store has
     # it, not merely the branch's head: on 2026-12-02 two failed packages pushed in turn, the second rotated the first
@@ -1492,7 +1478,7 @@ KEEP_RULE = ('meshy, images, tripo and the run-data folders (readings-runs, read
 
 
 def push(root=ROOT, take_mine=False, keep_store=False, big=False, message=None, only=None, add_maps=None,
-         everything=False, prune=False):
+         everything=False, prune=False, stage_only=False):
     """`only`: of the packs, send these (a first push of a gigabyte goes in parts); the map, grid and Arda inputs are
     looked at each time. `everything` (--all) and a source folder in `only` are refused (KEEP_RULE)."""
     repo = need_repo()
@@ -1567,13 +1553,19 @@ def push(root=ROOT, take_mine=False, keep_store=False, big=False, message=None, 
             print(f'world    {confirmed["store"]} is on branch {WORLD_BRANCH} at {confirmed["commit"][:12]} already (an earlier push '
                   'reached GitHub): recorded, not sent again')
     if world is not None:
-        commit = send_world(repo, root, world, message or f'world: {world.store_name} from {socket.gethostname()} '
-                            f'({len(world.files)} files, {sum(b for _, b in world.files.values()) / 1e6:.1f} MB)')
-        sent['world'] = world.entry(commit)
-        print(f'world    {world.store} -> branch {WORLD_BRANCH} at {commit[:12]} (force-pushed: the one bake the branch holds)')
+        msg = message or f'world: {world.store_name} from {socket.gethostname()} ({len(world.files)} files, {sum(b for _, b in world.files.values()) / 1e6:.1f} MB)'
+        if stage_only:
+            commit, replaced = store_upload.stage_world(sys.modules[__name__], repo, root, world, msg)
+            sent['world'] = world.entry(commit)
+            store_upload.save_staged(sys.modules[__name__], repo, commit, replaced)
+            print(f'world    {world.store} staged locally at {commit[:12]} (ref {store_upload.staged_ref(commit)})')
+        else:
+            commit = send_world(repo, root, world, msg)
+            sent['world'] = world.entry(commit)
+            print(f'world    {world.store} -> branch {WORLD_BRANCH} at {commit[:12]} (force-pushed: the one bake the branch holds)')
     if git(repo, 'rev-parse', '-q', '--verify', 'HEAD', check=False).returncode == 0:
         send(repo)
-    verify_sent(repo, sent)
+    verify_sent(repo, {k: v for k, v in sent.items() if k != 'world'} if stage_only else sent)
     write_record(root, repo, sent)
     return 0
 
@@ -1936,6 +1928,7 @@ def main(argv=None):
         ap.add_argument('--big', action='store_true'); ap.add_argument('-m', '--message')
         ap.add_argument('--all', '--force-all', dest='everything', action='store_true', help=argparse.SUPPRESS)  # refused: keep/
         ap.add_argument('--only', help=f'of the packs, send these ({",".join(PACK_NAMES)})')
+        ap.add_argument('--stage-only', action='store_true')
         ap.add_argument('--add-map', action='append', default=[], metavar='FILE[:NAME]',
                         help='keep this map in maps/ too (as NAME, else <name>-<date>-<sha8>.<ext>); not made current')
     elif command == 'pull':
@@ -1954,11 +1947,14 @@ def main(argv=None):
     elif command == 'verified':
         ap.add_argument('folder', nargs='?', default=os.path.join(ROOT, 'data/world'))
         ap.add_argument('--out', default=None, help='write verified.json into this folder, not FOLDER')
-    elif command not in ('gitignore', 'record', 'world-ready', 'world-pending', 'provenance'):
+    elif command == 'verify-record':
+        ap.add_argument('--strict-world', action='store_true')
+        ap.add_argument('--quiet', action='store_true')
+    elif command not in ('gitignore', 'record', 'world-ready', 'world-pending', 'provenance', 'upload-world'):
         print(__doc__.split('\n\n')[1], file=sys.stderr); return 2
     a = ap.parse_args(argv)
     try:
-        with store_lock(command) if command in ('pull', 'push', 'record') else contextlib.nullcontext():
+        with store_lock(command) if command in ('pull', 'push', 'record', 'upload-world') else contextlib.nullcontext():
             if command == 'check':
                 rep = report()
                 print(json.dumps(rep, indent=1) if a.json else show(rep, a.full))
@@ -1966,7 +1962,9 @@ def main(argv=None):
             if command == 'pull': return pull(fetch=not a.local, kind=a.kind)
             if command == 'push': return push(take_mine=a.take_mine, keep_store=a.keep_store, big=a.big, message=a.message,
                                              everything=a.everything, only=a.only.split(',') if a.only else None,
-                                             add_maps=a.add_map, prune=a.prune)
+                                             add_maps=a.add_map, prune=a.prune, stage_only=a.stage_only)
+            if command == 'upload-world': return store_upload.upload_world(sys.modules[__name__])
+            if command == 'verify-record': return store_upload.verify_record(sys.modules[__name__], strict_world=a.strict_world, quiet=a.quiet)
             if command == 'record': write_record(); return 0
             if command == 'world-ready':
                 line = world_ready()

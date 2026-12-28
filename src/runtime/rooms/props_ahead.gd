@@ -1,11 +1,21 @@
 class_name PropsAhead
 extends RefCounted
 
-var _rooms: PackedStringArray = []
+var used_manifest: bool = false
+var _events: Array[Array] = []
+var _next_room: int = 0
+var _room_count: int = 0
+var _instances_by_name: Dictionary[String, int] = {}
+var baked_rooms: int = 0
+var live_rooms: int = 0
+var demand_usec: int = 0
+var prefab_usec: int = 0
+var model_usec: int = 0
+var house_usec: int = 0
 var _wanted: Dictionary[String, Array] = {}
 var _to_make: Array = []
 var instances: int = 0
-var _kinds_seen: Dictionary[String, bool] = {}
+var _counts_by_kind: Dictionary[String, LookCounts] = {}
 var _models: Dictionary[String, bool] = {}
 var _arched: Dictionary[String, bool] = {}
 var _to_model: PackedStringArray = []
@@ -16,25 +26,103 @@ var _catalogue: WeakRef = null
 var _overlay: MapOverlay = null
 
 func plan(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
-	_rooms = PackedStringArray(catalogue.room_table.ids())
-	_rooms.reverse()
+	_room_count = catalogue.room_table.size()
 	_catalogue = weakref(catalogue)
 	_overlay = overlay
 
 func planning() -> bool:
-	return not _rooms.is_empty() or not _to_make.is_empty() or not _to_model.is_empty() or not _to_house.is_empty()
+	return _next_room < _room_count or not _to_make.is_empty() or not _to_model.is_empty() or not _to_house.is_empty()
 
-func prepare_some(until: int) -> bool:
+func collect_some(until: int, fill: RoomFill = null) -> bool:
+	var began: int = Time.get_ticks_usec()
 	var held: Object = _catalogue.get_ref() if _catalogue != null else null
 	var catalogue: MapCatalogue = held as MapCatalogue
-	while not _rooms.is_empty() and catalogue != null and _overlay != null:
-		_want_room(catalogue, _rooms[_rooms.size() - 1])
-		_rooms.resize(_rooms.size() - 1)
-		if _rooms.is_empty():
+	if catalogue == null or _overlay == null:
+		_next_room = _room_count
+		return true
+	var baked: bool = fill != null and RoomTiles.matching_looks(catalogue, _overlay, fill.store)
+	if baked and _next_room == 0 and _room_count > 0:
+		_use_manifest(catalogue, fill.store.prop_preload)
+		if _room_count == 0:
 			gather()
+	while _next_room < _room_count:
+		if used_manifest:
+			var event: Array = _events[_next_room]
+			var key: String = event[0]
+			if event.size() == 1:
+				_collect_room(catalogue, key, fill, baked)
+			else:
+				_want_name(catalogue, "", key)
+				instances += (int(event[1]) - 1) * int(_instances_by_name.get(key, 0))
+		else:
+			_collect_room(catalogue, catalogue.room_table.id_at(_next_room), fill, baked)
+		_next_room += 1
+		if _next_room == _room_count:
+			gather()
+			_instances_by_name.clear()
 		if until >= 0 and Time.get_ticks_usec() >= until:
+			demand_usec += Time.get_ticks_usec() - began
 			return false
-	_rooms.clear()
+	demand_usec += Time.get_ticks_usec() - began
+	return true
+
+func _use_manifest(catalogue: MapCatalogue, manifest: Dictionary) -> void:
+	if catalogue.layout == null or not manifest.get("events") is Array:
+		return
+	if manifest.get("order") != FloorNumbers.digest_of_bytes(catalogue.room_table.order_bytes()):
+		return
+	var events: Array = manifest["events"]
+	var contextual: Dictionary[String, bool] = {}
+	for item: Variant in events:
+		if not item is Array:
+			return
+		var event: Array = item
+		if event.size() not in [1, 2] or not event[0] is String:
+			return
+		var key: String = event[0]
+		if event.size() == 1:
+			if contextual.has(key) or not catalogue.room_table.has(key):
+				return
+			contextual[key] = true
+		elif not event[1] is int or int(event[1]) < 1 or PropNames.kind_of(key) in PropNames.BRIDGE_KINDS:
+			return
+	for id: String in catalogue.layout.doors.portals_from:
+		if not contextual.has(id) and catalogue.room_table.has(id):
+			return
+	used_manifest = true
+	_events.assign(events)
+	baked_rooms = _room_count - contextual.size()
+	_room_count = events.size()
+
+func _collect_room(catalogue: MapCatalogue, id: String, fill: RoomFill, baked: bool) -> void:
+	var demand: Variant = _demand_of(catalogue, id, fill, baked)
+	if demand is PackedStringArray:
+		baked_rooms += 1
+	else:
+		live_rooms += 1
+		demand = RoomTileKeys.prop_demand(_overlay.room_items(catalogue, id, false))
+	var names: PackedStringArray = demand
+	for name: String in names:
+		_want_name(catalogue, id, name)
+
+func _demand_of(catalogue: MapCatalogue, id: String, fill: RoomFill, baked: bool) -> Variant:
+	if fill == null or fill.store == null or (catalogue.layout != null and not catalogue.layout.portals_from(id).is_empty()):
+		return null
+	var row: int = fill.store.room_row(id)
+	if row < 0:
+		return null
+	var geometry: Dictionary = TypedRead.dict(fill.tile_of_room(row), TileStore.GEOMETRY)
+	var slots: Array = TypedRead.arr(TypedRead.dict(geometry, &"records"), fill.store.room_index(row))
+	if slots.size() <= RoomTileKeys.DEMAND_SLOT:
+		return null
+	if not baked and fill.store.room_overlay(row) != RoomTileKeys.overlay_digest(catalogue, _overlay, id):
+		return null
+	return slots[RoomTileKeys.DEMAND_SLOT]
+
+func prepare_some(until: int, fill: RoomFill = null) -> bool:
+	if _next_room < _room_count and not collect_some(until, fill):
+		return false
+	var began: int = Time.get_ticks_usec()
 	var prefabs: PropPrefabs = PropPrefabs.held()
 	prefabs.preparing = true
 	while not _to_make.is_empty():
@@ -52,7 +140,10 @@ func prepare_some(until: int) -> bool:
 				_to_make.append([wanted[0], wanted[1], other, wanted[3]])
 		if until >= 0 and Time.get_ticks_usec() >= until:
 			prefabs.preparing = false
+			prefab_usec += Time.get_ticks_usec() - began
 			return false
+	prefab_usec += Time.get_ticks_usec() - began
+	began = Time.get_ticks_usec()
 	while not _to_model.is_empty():
 		var model: String = _to_model[_to_model.size() - 1]
 		_to_model.resize(_to_model.size() - 1)
@@ -64,13 +155,18 @@ func prepare_some(until: int) -> bool:
 				BridgeModel.road_profile(mesh)
 		if until >= 0 and Time.get_ticks_usec() >= until:
 			prefabs.preparing = false
+			model_usec += Time.get_ticks_usec() - began
 			return false
+	model_usec += Time.get_ticks_usec() - began
+	began = Time.get_ticks_usec()
 	while not _to_house.is_empty():
 		var house: Callable = _to_house.pop_back()
 		house.call()
 		if until >= 0 and Time.get_ticks_usec() >= until:
 			prefabs.preparing = false
+			house_usec += Time.get_ticks_usec() - began
 			return false
+	house_usec += Time.get_ticks_usec() - began
 	prefabs.preparing = false
 	_overlay = null
 	return true
@@ -79,6 +175,7 @@ func wanted() -> int:
 	return _wanted.size()
 
 func gather() -> void:
+	_counts_by_kind.clear()
 	for look: String in SignKit.warning_looks():
 		_wanted["warning|" + look] = ["warning", look, 0, ""]
 	for key: String in _wanted:
@@ -87,32 +184,50 @@ func gather() -> void:
 	_to_model = PackedStringArray(_models.keys())
 	_to_house = _houses.values()
 
+class LookCounts:
+	var pieces: Dictionary[String, int] = {}
+
 func want(kind: String, spec: Dictionary, looks: Array[String]) -> void:
-	if not _kinds_seen.has(kind):
-		_kinds_seen[kind] = true
+	var by_look: LookCounts = _counts_by_kind.get(kind)
+	if by_look == null:
+		by_look = LookCounts.new()
+		_counts_by_kind[kind] = by_look
 		_name_models(spec)
 		if kind == TreeWords.KIND:
 			_name_models(NamedTrees.pieces_wanted())
-	for look: String in TypedRead.dict_of(spec.get("appearances", {})):
-		if not look in looks:
-			looks.append(look)
+		for look: String in TypedRead.dict_of(spec.get("appearances", {})):
+			if not look in looks:
+				looks.append(look)
 	for look: String in looks:
-		for made: String in procedural_of(spec, look):
-			instances += int(look == looks[0])
-			var key: String = "%s|%s" % [made, look]
-			if not _wanted.has(key):
-				_wanted[key] = [made, look, 0, named_model(spec, made, look)]
+		if not by_look.pieces.has(look):
+			by_look.pieces[look] = _queue_look(spec, look)
+		if look == looks[0]:
+			instances += by_look.pieces[look]
 
-func _want_room(catalogue: MapCatalogue, id: String) -> void:
-	for item: Dictionary in _overlay.room_items(catalogue, id, false):
-		var name: String = str(item.get("prop", ""))
-		var spec: Dictionary = PropNames.kind_row(PropNames.kind_of(name))
-		if spec.is_empty():
-			continue
-		var looks: Array[String] = [PropNames.appearance_of(name)]
-		if PropNames.kind_of(name) in PropLooks.BRIDGE_KINDS:
-			looks[0] = _bridge_look(catalogue, id, PropNames.kind_of(name), looks[0])
-		want(PropNames.kind_of(name), spec, looks)
+func _queue_look(spec: Dictionary, look: String) -> int:
+	var models: Dictionary[String, String] = procedural_models(spec, look)
+	for made: String in models:
+		var key: String = "%s|%s" % [made, look]
+		if not _wanted.has(key):
+			_wanted[key] = [made, look, 0, models[made]]
+	return models.size()
+
+func _want_name(catalogue: MapCatalogue, id: String, name: String) -> void:
+	if _instances_by_name.has(name):
+		instances += _instances_by_name[name]
+		return
+	var kind: String = PropNames.kind_of(name)
+	var spec: Dictionary = PropNames.kind_row(kind)
+	if spec.is_empty():
+		return
+	var looks: Array[String] = [PropNames.appearance_of(name)]
+	if kind in PropLooks.BRIDGE_KINDS:
+		looks[0] = _bridge_look(catalogue, id, kind, looks[0])
+		want(kind, spec, looks)
+		return
+	var before: int = instances
+	want(kind, spec, looks)
+	_instances_by_name[name] = instances - before
 
 func _bridge_look(catalogue: MapCatalogue, id: String, kind: String, said: String) -> String:
 	var look: String = PropLooks.bridge_look(catalogue, id, OverlayKeys.stable_key(catalogue, id), kind, said, {})
@@ -153,9 +268,6 @@ static func _ready_smial(model: String) -> void:
 	for part: Array in SmialModel.parts(model):
 		FloorClear.tops(part[0])
 
-static func named_model(spec: Dictionary, kind: String, look: String) -> String:
-	return procedural_models(spec, look).get(kind, "")
-
 static func procedural_of(spec: Dictionary, appearance: String) -> Array[String]:
 	return procedural_models(spec, appearance).keys()
 
@@ -187,5 +299,7 @@ func said() -> String:
 
 func counts() -> Dictionary:
 	var found: Dictionary = PropPrefabs.held().counts()
-	found.merge({"wanted": _wanted.size(), "instances": instances, "models": _models.size(), "models_made": models_made})
+	found.merge({"wanted": _wanted.size(), "instances": instances, "models": _models.size(), "models_made": models_made,
+		"manifest_used": int(used_manifest), "manifest_events": _events.size(),
+		"baked_rooms": baked_rooms, "live_rooms": live_rooms, "demand_usec": demand_usec, "prefab_usec": prefab_usec, "model_usec": model_usec, "house_usec": house_usec})
 	return found

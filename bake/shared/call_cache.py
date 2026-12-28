@@ -11,6 +11,7 @@ value; a hit writes the same bytes, so the bake's output is byte for byte the ca
 from __future__ import annotations
 
 import builtins
+import contextlib
 import glob
 import hashlib
 import json
@@ -112,6 +113,27 @@ def _names(roots):
     return name_of, lambda name: reads._path_of(name, by_role)
 
 
+@contextlib.contextmanager
+def _machinery():
+    code_ran._MAKING.append(True)
+    try:
+        yield
+    finally:
+        code_ran._MAKING.pop()
+
+
+def _describe_change(path, sha):
+    if sha.startswith("list:"):
+        now = list_sha(path)
+        return "%s (listing %s)" % (path, "missing" if now == "missing" else "changed")
+    now = file_sha(path, viewed=sha.startswith("read:"))
+    if now == "missing":
+        return "%s (missing)" % path
+    if sha == code_ran.CHANGED:
+        return "%s (changed between reads)" % path
+    return "%s (changed)" % path
+
+
 def kept(label, args, outputs, call, roots=None):
     """call()'s return value, its files `outputs` written, from the cache when an entry of `label` for these `args` has every file it
     read still reading the same and every file of the code its making ran with its sum; else call() runs and is kept. `roots` ({role: path}): the call's handed files and folders, which name
@@ -121,19 +143,23 @@ def kept(label, args, outputs, call, roots=None):
         return call()
     base = _base_key(args)
     name_of, path_of = _names(roots)
-    for path in sorted(glob.glob(os.path.join(folder, base + "-*.pkl")), key=os.path.getmtime, reverse=True):
-        try:
-            with open(path, "rb") as handle:
-                entry = pickle.load(handle)
-        except (OSError, pickle.UnpicklingError, EOFError):
-            continue
+    with _machinery():
+        candidates = sorted(glob.glob(os.path.join(folder, base + "-*.pkl")), key=os.path.getmtime, reverse=True)
+    for path in candidates:
+        with _machinery():
+            try:
+                with open(path, "rb") as handle:
+                    entry = pickle.load(handle)
+            except (OSError, pickle.UnpicklingError, EOFError):
+                continue
         if all((p := path_of(n)) is not None and holds(p, sha) for n, sha in entry["files"]) and code_ran.hit(entry.get("code")):
             code_ran._handed({path_of(n): sha for n, sha in entry["files"]})
-            for out, data in zip(outputs, entry["outputs"]):
-                os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
-                with open(out, "wb") as handle:
-                    handle.write(data)
-            os.utime(path)
+            with _machinery():
+                for out, data in zip(outputs, entry["outputs"]):
+                    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+                    with open(out, "wb") as handle:
+                        handle.write(data)
+                os.utime(path)
             log("  %s: read back from the call cache (%s)" % (label, base[:12]))
             return entry["value"]
     with _Record() as record, code_ran.span("call " + label) as ran:
@@ -144,24 +170,27 @@ def kept(label, args, outputs, call, roots=None):
     if set(inputs) & written:
         log("  %s: not kept (the call rewrites a file it reads)" % label)
         return value
-    if not all(holds(p, sha) for p, sha in inputs.items()):
-        log("  %s: not kept (data changed while it ran)" % label)
+    changed = [_describe_change(p, sha) for p, sha in sorted(inputs.items()) if not holds(p, sha)]
+    if changed:
+        shown = ", ".join(changed[:4]) + (" (+%d more)" % (len(changed) - 4) if len(changed) > 4 else "")
+        log("  %s: not kept (data changed while it ran: %s)" % (label, shown))
         return value
     files = sorted((name_of(p), sha) for p, sha in inputs.items())
-    data = []
-    for out in outputs:
-        with open(out, "rb") as handle:
-            data.append(handle.read())
-    path = os.path.join(folder, "%s-%s.pkl" % (base, hashlib.sha256(json.dumps(files).encode()).hexdigest()[:16]))
-    try:
-        partial = "%s.%d.part" % (path, os.getpid())
-        with open(partial, "wb") as handle:
-            pickle.dump({"files": files, "outputs": data, "value": value, "code": ran.code()}, handle, protocol=pickle.HIGHEST_PROTOCOL)
-        os.replace(partial, path)
-        for old in sorted(glob.glob(os.path.join(folder, "*.pkl")), key=os.path.getmtime, reverse=True)[KEEP:]:
-            os.remove(old)
-    except OSError as error:
-        log("  ! the call cache (%s) was not written: %s" % (label, error))
+    with _machinery():
+        data = []
+        for out in outputs:
+            with open(out, "rb") as handle:
+                data.append(handle.read())
+        path = os.path.join(folder, "%s-%s.pkl" % (base, hashlib.sha256(json.dumps(files).encode()).hexdigest()[:16]))
+        try:
+            partial = "%s.%d.part" % (path, os.getpid())
+            with open(partial, "wb") as handle:
+                pickle.dump({"files": files, "outputs": data, "value": value, "code": ran.code()}, handle, protocol=pickle.HIGHEST_PROTOCOL)
+            os.replace(partial, path)
+            for old in sorted(glob.glob(os.path.join(folder, "*.pkl")), key=os.path.getmtime, reverse=True)[KEEP:]:
+                os.remove(old)
+        except OSError as error:
+            log("  ! the call cache (%s) was not written: %s" % (label, error))
     return value
 
 
@@ -235,11 +264,12 @@ class TaskStore:
     def load(self, key):
         """The value kept under `key`, or MISS: no entry, an unreadable one, or a file the task read reads otherwise now."""
         path = self.path(key)
-        try:
-            with open(path, "rb") as handle:
-                entry = pickle.load(handle)
-        except (OSError, pickle.UnpicklingError, EOFError, AttributeError, ValueError):
-            return MISS
+        with _machinery():
+            try:
+                with open(path, "rb") as handle:
+                    entry = pickle.load(handle)
+            except (OSError, pickle.UnpicklingError, EOFError, AttributeError, ValueError):
+                return MISS
         files = {from_checkout(name): sha for name, sha in entry["files"]}
         if not all(holds(p, sha) for p, sha in files.items()) or not code_ran.hit(entry.get("code")):
             return MISS
@@ -252,50 +282,53 @@ class TaskStore:
         if not enabled() or not all(holds(p, sha) for p, sha in files):
             return
         path = self.path(key)
-        try:
-            partial = "%s.%d.part" % (path, os.getpid())
-            with open(partial, "wb") as handle:
-                pickle.dump({"files": [(in_checkout(p), sha) for p, sha in files], "value": value, "code": code}, handle, protocol=pickle.HIGHEST_PROTOCOL)
-            os.replace(partial, path)
-            self.used.add(key)
-        except OSError as error:
-            log("  ! the task store (%s) was not written: %s" % (self.folder, error))
+        with _machinery():
+            try:
+                partial = "%s.%d.part" % (path, os.getpid())
+                with open(partial, "wb") as handle:
+                    pickle.dump({"files": [(in_checkout(p), sha) for p, sha in files], "value": value, "code": code}, handle, protocol=pickle.HIGHEST_PROTOCOL)
+                os.replace(partial, path)
+                self.used.add(key)
+            except OSError as error:
+                log("  ! the task store (%s) was not written: %s" % (self.folder, error))
 
     def prune(self, keep_bytes=None):
         """Remove the entries this run did not use beyond `keep_bytes` (KEEP_BYTES) of them, the oldest first, and the half-written files of the
         processes that are gone (_sweep_partials()); returns how many files went."""
-        room, removed = self.KEEP_BYTES if keep_bytes is None else keep_bytes, self._sweep_partials()
-        rows = []
-        for path in glob.glob(os.path.join(self.folder, "*.pkl")):
-            try:
-                rows.append((os.path.getmtime(path), os.path.getsize(path), path))
-            except OSError:
-                pass
-        for _mtime, size, path in sorted(rows, reverse=True):
-            used = os.path.basename(path)[:-len(".pkl")] in self.used
-            room -= size
-            if room < 0 and not used:
+        with _machinery():
+            room, removed = self.KEEP_BYTES if keep_bytes is None else keep_bytes, self._sweep_partials()
+            rows = []
+            for path in glob.glob(os.path.join(self.folder, "*.pkl")):
+                try:
+                    rows.append((os.path.getmtime(path), os.path.getsize(path), path))
+                except OSError:
+                    pass
+            for _mtime, size, path in sorted(rows, reverse=True):
+                used = os.path.basename(path)[:-len(".pkl")] in self.used
+                room -= size
+                if room < 0 and not used:
+                    try:
+                        os.remove(path)
+                        removed += 1
+                    except OSError:
+                        pass
+            return removed
+
+    def _sweep_partials(self):
+        """Remove each `<entry>.<process>.part` (save()) whose process runs no more, killed while it wrote; returns how many."""
+        from bake.shared import paths
+        with _machinery():
+            removed = 0
+            for path in glob.glob(os.path.join(self.folder, "*.part")):
+                pid = path.split(".")[-2]
+                if not pid.isdigit() or paths._start_time(int(pid)) is not None:
+                    continue
                 try:
                     os.remove(path)
                     removed += 1
                 except OSError:
                     pass
-        return removed
-
-    def _sweep_partials(self):
-        """Remove each `<entry>.<process>.part` (save()) whose process runs no more, killed while it wrote; returns how many."""
-        from bake.shared import paths
-        removed = 0
-        for path in glob.glob(os.path.join(self.folder, "*.part")):
-            pid = path.split(".")[-2]
-            if not pid.isdigit() or paths._start_time(int(pid)) is not None:
-                continue
-            try:
-                os.remove(path)
-                removed += 1
-            except OSError:
-                pass
-        return removed
+            return removed
 
 
 def roots(*, map_path=None, edges_path=None, overlays_dir=None, out_dir=None):

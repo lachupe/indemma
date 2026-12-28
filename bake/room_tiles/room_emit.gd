@@ -12,16 +12,15 @@ static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, know
 	var ground: RoomFloor = RoomFloor.of(catalogue, overlay, id, knowledge)
 	var ground_asks: Array = knowledge.peek()
 	var families: Dictionary = {}
-	var plan: Dictionary = prop_plan(catalogue, overlay, id, ground)
-	if not plan.is_empty():
-		var poses: PackedByteArray = var_to_bytes(plan)
-		var hash_poses := HashingContext.new()
-		hash_poses.start(HashingContext.HASH_SHA256)
-		hash_poses.update(poses)
-		var pose_stamp: String = hash_poses.finish().hex_encode()
-		families[PROPS] = {"stamp": pose_stamp}
-		if str(stored.get(id + "|" + PROPS, "")) != pose_stamp:
-			families[PROPS]["emit"] = poses
+	var payload: PackedByteArray = prop_payload(catalogue, overlay, id, ground)
+	if not payload.is_empty():
+		var hash_props := HashingContext.new()
+		hash_props.start(HashingContext.HASH_SHA256)
+		hash_props.update(payload)
+		var prop_stamp: String = hash_props.finish().hex_encode()
+		families[PROPS] = {"stamp": prop_stamp}
+		if str(stored.get(id + "|" + PROPS, "")) != prop_stamp:
+			families[PROPS]["emit"] = payload
 	if ground.laid:
 		var stamp: String = RoomTileKeys.with_own(ground.stamp(), own)
 		families[GROUND] = {"stamp": stamp}
@@ -30,10 +29,11 @@ static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, know
 			families[GROUND]["emit"] = var_to_bytes(sink.to_emit())
 	if DressingStore.dressed(catalogue, id, ground.dressed):
 		var site: DressingSite = DressingSite.of(catalogue, overlay, id, ground.facts, false)
+		var appearance: PackedByteArray = var_to_bytes(DressingStore.appearance(site))
 		for kit: String in DressingStore.TREE_KITS:
 			var family: String = TREES + kit
 			site.relight(kit == "light")
-			families[family] = dressing_family(site, own, str(stored.get(id + "|" + family, "")))
+			families[family] = dressing_family(site, own, str(stored.get(id + "|" + family, "")), appearance)
 	if families.is_empty():
 		return {}
 	var layout: MapLayout = catalogue.layout
@@ -97,19 +97,48 @@ static func floor_numbers(catalogue: MapCatalogue, overlay: MapOverlay, id: Stri
 	held["asked"] = asked
 	return held
 
-static func dressing_family(site: DressingSite, own: PackedByteArray, stored_stamp: String) -> Dictionary:
-	var site_stamp: String = RoomTileKeys.with_own(site.stamp(), own)
-	var family: Dictionary = {"stamp": site_stamp}
-	if stored_stamp != site_stamp:
-		var dumped: Dictionary = DressingStore.dump(site, site.place())
-		family["emit"] = var_to_bytes({"record": var_to_bytes({"models": dumped["models"], "marks": dumped["marks"]}),
-			"rows": dumped["rows"]})
-	return family
+static func dressing_family(site: DressingSite, own: PackedByteArray, stored_stamp: String, appearance: PackedByteArray = PackedByteArray()) -> Dictionary:
+	var stamp: String = ""
+	if site.land:
+		var prev_reach: Variant = DressingSite.stored_reach(stored_stamp)
+		if prev_reach != null:
+			var kept_stamp: String = RoomTileKeys.with_own(site.stamp_at(int(prev_reach)), own)
+			if stored_stamp == kept_stamp:
+				return {"stamp": kept_stamp}
+	else:
+		stamp = RoomTileKeys.with_own(site.stamp(), own)
+		if stored_stamp == stamp:
+			return {"stamp": stamp}
+	var dumped: Dictionary = DressingStore.dump(site, site.place())
+	if site.land:
+		stamp = RoomTileKeys.with_own(site.stamp(), own)
+	if appearance.is_empty():
+		appearance = var_to_bytes(DressingStore.appearance(site))
+	var record: PackedByteArray = var_to_bytes({"models": dumped["models"], "marks": dumped["marks"]})
+	return {"stamp": stamp,
+		"emit": var_to_bytes({"record": record, "rows": dumped["rows"], "appearance": appearance})}
+
+static func prop_payload(catalogue: MapCatalogue, overlay: MapOverlay, id: String, ground: RoomFloor) -> PackedByteArray:
+	if overlay == null:
+		return PackedByteArray()
+	var items: Array[Dictionary] = overlay.room_items(catalogue, id, false)
+	var portal: bool = not catalogue.layout.portals_from(id).is_empty()
+	if items.is_empty() and not portal:
+		return PackedByteArray()
+	var plan: Dictionary = _poses_of(catalogue, overlay, id, items, ground)
+	var demand: PackedStringArray = RoomTileKeys.prop_demand(items)
+	var by_room: bool = portal
+	for name: String in demand:
+		if PropNames.kind_of(name) in PropNames.BRIDGE_KINDS:
+			by_room = true
+			break
+	return var_to_bytes({"poses": var_to_bytes(plan) if not plan.is_empty() else PackedByteArray(),
+		"demand": null if portal else demand, "by_room": by_room})
 
 static func prop_plan(catalogue: MapCatalogue, overlay: MapOverlay, id: String, ground: RoomFloor = null) -> Dictionary:
-	if overlay == null:
-		return {}
-	var items: Array[Dictionary] = overlay.room_items(catalogue, id, false)
+	return _poses_of(catalogue, overlay, id, overlay.room_items(catalogue, id, false), ground) if overlay != null else {}
+
+static func _poses_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, items: Array[Dictionary], ground: RoomFloor) -> Dictionary:
 	if items.is_empty():
 		return {}
 	var plan: Dictionary = {}

@@ -4,18 +4,23 @@ extends RefCounted
 # How a figure leaves the room: walked out, the pair of a rider and its mount going as one, the corpse left
 # lying a moment. Moved out of room_occupants.gd as a group; the state stays on the RoomOccupants it is handed.
 
+const LEFT_AS: StringName = &"left_as"
+
 ## Leaving is walked rather than cut: someone vanishing where they stood reads as a bug,
 ## and MUME tells us they left before anything else does.
 static func remove_occupant(occ: RoomOccupants, id: int, mob: Dictionary) -> void:
 	var view: EntityView = occ.views.get(id)
 	if view == null:
 		return
+	view.set_meta(LEFT_AS, mob)
 	var direction: String = RoomOccupantsHints.take_hint(occ, "out", mob)
 	var exit_point: Vector3 = occ.way_point(direction) if occ.doors.has(direction) else occ.door_point(id, mob)
 	occ._knocked.erase(id)
 	if view == occ.own_mount_view():
 		# The player's mount going without the player: the player is left standing where it was.
 		occ.seat_player(null)
+	elif view.saddle.mount != null and view.saddle.mount == occ.own_mount_view():
+		view.saddle.set_mounted(null)
 	var partner: int = occ.partner_of(id)
 	if occ._held.has(id):
 		leave_together(occ, id, view, direction, occ._held[id], mob)
@@ -30,62 +35,13 @@ static func remove_occupant(occ: RoomOccupants, id: int, mob: Dictionary) -> voi
 	occ.views.erase(id)
 	occ.forget(id)
 	if occ._dead.has(id):
-		# A corpse is what is left behind. It stays down a moment, then goes; it is MUME's
-		# object list, not its character list, that has it from here.
 		occ._dead.erase(id)
-		occ.note_corpse(view, mob)
-		lie_fallen(occ, view)
+		occ.corpses.fell(view, mob)
 		occ.relayout(true)
 		return
 	occ.relayout(true)
 	var player_leaving: bool = str(mob.get("type", "")) == "player"
 	go_out(occ, view, direction, exit_point, [RoomOccupants.who(mob)], null, [id], player_leaving)
-
-## A corpse out of Room.Chars lies where it fell (FIX.187) until MUME lists the room's objects again
-## (RoomOccupants.contents_listed()): the corpse drawn for that listing takes its place where it lay, and one the
-## listing leaves out has been taken. MUME prints no room listing after a kill, so the fallen figure is the corpse
-## until the next one -- it went after DEAD_LINGER_SECONDS before, and the room had no corpse until it was entered
-## again. A listing that comes sooner leaves it its moment (DEAD_LINGER_SECONDS) all the same. Another
-## room (RoomOccupants.rebuild()) takes it too.
-static func lie_fallen(occ: RoomOccupants, view: EntityView) -> void:
-	occ._fallen.append(view)
-	view.set_meta(&"fell_at", Time.get_ticks_msec())
-	if occ.is_inside_tree():
-		occ.get_tree().create_timer(RoomOccupants.DEAD_LINGER_SECONDS).timeout.connect(linger_over.bind(occ, view))
-
-## The fallen figure's moment is over: it goes if a listing has come since it fell, and lies on otherwise.
-## Untyped as corpse_gone()'s are: either may have been freed.
-static func linger_over(room: Variant, view: Variant) -> void:
-	if not is_instance_valid(room) or not is_instance_valid(view):
-		return
-	var occ: RoomOccupants = room
-	if view in occ._fallen and (view as EntityView).has_meta(&"listed_since_fall"):
-		corpse_gone(occ, view)
-
-## MUME has listed the room's objects (RoomOccupants.contents_listed()): each fallen figure whose moment is over
-## goes, and the rest go when it is.
-static func listing_came(occ: RoomOccupants) -> void:
-	var now: int = Time.get_ticks_msec()
-	for fallen: EntityView in occ._fallen.duplicate():
-		if not is_instance_valid(fallen):
-			continue
-		fallen.set_meta(&"listed_since_fall", true)
-		if now - int(fallen.get_meta(&"fell_at", 0)) >= int(RoomOccupants.DEAD_LINGER_SECONDS * 1000.0):
-			corpse_gone(occ, fallen)
-
-## A corpse's moment is over and it goes, and whoever was kept off the place it lay in closes up.
-## `view` and `room` are untyped because either may have been freed already. It fades where it lies rather than vanishing.
-static func corpse_gone(room: Variant, view: Variant) -> void:
-	# The room's figures may be gone before the corpse's moment is over (the window closed, the map left): the timer
-	# is the tree's, not theirs, and a freed object given to a typed argument is an engine error at the signal
-	# (tests/rooster_death_smoke.gd, 2026-10-08). The corpse went with them.
-	if not is_instance_valid(room):
-		return
-	var occ: RoomOccupants = room
-	occ._fallen = occ._fallen.filter(func(fallen: Variant) -> bool: return is_instance_valid(fallen) and fallen != view)
-	if is_instance_valid(view):
-		fade_away(view as EntityView, RoomOccupants.UNSEEN_FADE_SECONDS)
-	occ.relayout(true)
 
 static func track_departing(occ: RoomOccupants, ids: Array[int], view: EntityView, names: Array[String], player: bool,
 		rider: EntityView = null) -> Dictionary:
@@ -184,11 +140,6 @@ static func fade_away(view: EntityView, seconds: float, rider: EntityView = null
 	else:
 		gone.call()
 
-## MUME's death line names `name`, and a figure of that name was taken out of the room a moment before and not yet
-## sent anywhere: MUME takes the dead out of Room.Chars before it says they died ("Room.Chars.Remove 3" at 11:13:28.828,
-## "A rooster is dead! R.I.P." 3 ms later, in the live test of 2026-10-03), so that is the one that died, not a
-## look-alike still in the room, which the death used to be pinned on (TODO FIX.28). It stays and lies dead as
-## a corpse in the room does (DEAD_LINGER_SECONDS), and is returned; null where nobody of that name is leaving.
 static func die_leaving(occ: RoomOccupants, name: String) -> EntityView:
 	var named: String = RoomOccupants.match_name(name)
 	if named.is_empty():
@@ -204,16 +155,25 @@ static func die_leaving(occ: RoomOccupants, name: String) -> EntityView:
 		occ._unrouted.remove_at(index)
 		walker["routed"] = true
 		drop_departing(occ, figure)
-		figure.stop_moving(false)
-		figure.fader.fade_to(0.0, 0.0)
-		# The words that had it leaving name it as match_name() has it, which is the name MUME's
-		# corpse line will name it by.
-		var leaving: Array = walker["names"]
-		occ.note_corpse(figure, {"name": str(leaving[0]) if not leaving.is_empty() else ""})
-		lie_fallen(occ, figure)
-		occ.relayout(true)
-		return figure
+		return lie_dead(occ, figure)
+	for partner: int in occ._held.keys():
+		var held: Dictionary = occ._held[partner]
+		if not is_instance_valid(held["view"]) or RoomOccupants.who(held["mob"]) != named:
+			continue
+		var figure: EntityView = held["view"]
+		occ._held.erase(partner)
+		if occ.views.has(partner) and occ.views[partner].saddle.mount == figure:
+			occ.views[partner].saddle.set_mounted(null)
+		figure.saddle.set_mounted(null)
+		return lie_dead(occ, figure)
 	return null
+
+static func lie_dead(occ: RoomOccupants, figure: EntityView) -> EntityView:
+	figure.stop_moving(false)
+	figure.fader.fade_to(0.0, 0.0)
+	occ.corpses.fell(figure, figure.get_meta(LEFT_AS, {}))
+	occ.relayout(true)
+	return figure
 
 static func leave_together(occ: RoomOccupants, id: int, view: EntityView, direction: String, held: Dictionary,
 		mob: Dictionary = {}) -> void:

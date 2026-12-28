@@ -30,6 +30,60 @@ def reading(features=(), ground=('boards', 'guess'), indoors=True, sky='roofed',
                          'landform': [landform, 'stated']}}
 
 
+class WallsTheWordsName(unittest.TestCase):
+    def walls(self, desc):
+        got = rm.walls_of(room(desc=desc), reading(), collections.Counter())
+        return got and got[:2]
+
+    def test_wood_said_of_the_walls_or_of_the_building_is_read(self):
+        for desc in ('Floor, walls and ceiling are all made of well polished, creaking,\nwooden boards.',
+                     'This wooden hut must once have been clean.',
+                     'This is a small wooden building.',
+                     'The walls and the roof of this small shack are of a dark wood.',
+                     'The planks that form the walls look like mahogany.'):
+            self.assertEqual(self.walls(desc), ('timber', 'desc'), desc)
+
+    def test_wood_that_is_not_the_walls_is_not_read(self):
+        for desc in ('Thick wooden beams hold the ceiling.', 'A wooden table stands by the wall.',
+                     'The walls are lined with pegs.', 'The bare wooden floor is marked.'):
+            self.assertIsNone(self.walls(desc), desc)
+
+
+class WordsOverAReading(unittest.TestCase):
+    def walls(self, desc, material, quote, terrain='INDOORS'):
+        read = reading([('built', 'material', material, 'stated', quote)])
+        got = rm.walls_of(room(desc=desc, terrain=terrain), read, collections.Counter())
+        return got and got[0]
+
+    def test_walls_named_in_the_words_beat_a_reading_of_something_else(self):
+        for desc, material, quote, kind in (
+                ('Massive oak timbers frame the interior. All along the granite walls are shelves.',
+                 'oak timbers and granite', 'Massive oak timbers frame the', 'dressed_stone'),
+                ('Wooden planks, filled with jars, have been attached to the stone walls.',
+                 'planks with jars', 'Wooden planks, filled with', 'dressed_stone'),
+                ('The ceiling is of thick boards, while the walls are of hard-packed dirt.',
+                 'timber and packed earth', 'hard-packed dirt.', 'earth'),
+                ('All other walls are made from finely cut wooden planks.',
+                 'stone and timber', 'finely cut wooden planks', 'timber')):
+            self.assertEqual(self.walls(desc, material, quote), kind, desc)
+
+    def test_a_reading_its_own_quote_of_the_house_contradicts_gives_way(self):
+        for desc, material, quote, kind in (
+                ('The door leads out to the stone building to the east.',
+                 'timber, stone', 'the stone building to the east', 'dressed_stone'),
+                ('To the north is a small wooden cottage.',
+                 'stone and wood', 'a small wooden cottage', 'timber')):
+            self.assertEqual(self.walls(desc, material, quote), kind, desc)
+
+    def test_a_reading_of_the_walls_or_words_naming_two_materials_stand(self):
+        for desc, material, quote, kind in (
+                ('Propped against a black stone wall, this wooden contraption leans.',
+                 'timber against black stone wall', 'Propped against a black stone wall', 'timber'),
+                ('The walls were made of natural stones, placed into the earthen walls.',
+                 'stone and slate', 'natural stones and pieces of rock', 'rough_stone')):
+            self.assertEqual(self.walls(desc, material, quote), kind, desc)
+
+
 class Words(unittest.TestCase):
     def test_first_material_wins(self):
         self.assertEqual(rm.wall_kind('stone and timber', False), 'dressed_stone')
@@ -93,6 +147,32 @@ class Plan(unittest.TestCase):
         self.assertEqual(m['roof'], 'timber')
         self.assertTrue(m['evidence'].startswith(rm.EVIDENCE))
 
+    def test_a_tent_has_cloth_walls_and_lends_none(self):
+        mm = {1: room(('2',), name='Large Tent', desc='The thick fabric does not allow much light to enter.'),
+              2: room(('1',), name='A Store'),
+              3: room(name='A Stable', desc='Horses stand at the back of the tent.'),
+              4: room(('5',), name='Tent Hall'), 5: room(('4',), name='A Hall'),
+              6: room(name='Under a Hide Roof', desc='This tent shows signs of being well used.'),
+              7: room(name='Before a Large Tent', terrain='FIELD')}
+        mm[1]['exs'], mm[2]['exs'] = {'n': [2]}, {'n': [1]}
+        mm[4]['exs'], mm[5]['exs'] = {'n': [5]}, {'n': [4]}
+        silent = reading()
+        outside = reading(indoors=False, sky='open', landform='plain')
+        stone = reading([('built', 'walls_inside', 'dressed stone', 'stated', 'walls of dressed stone')])
+        rooms, _ = self.run_plan(mm, {1: silent, 2: silent, 3: silent, 4: silent, 5: stone, 6: silent, 7: outside})
+        walls = {key: entry['materials'].get('walls') for key, entry in rooms.items()}
+        for key in ('k:1', 'k:3', 'k:4', 'k:6'):
+            self.assertEqual(walls.get(key), 'hide', key)
+        self.assertIsNone(walls.get('k:2'), 'a tent lends the house beside it no walls')
+        self.assertEqual(walls.get('k:5'), 'dressed_stone', 'words decide first')
+        self.assertIsNone(walls.get('k:7'), 'a room outside a tent is not in it')
+        self.assertIn('Under a Hide Roof', rooms['k:6']['materials']['evidence'])
+
+    def test_a_tent_takes_its_own_stated_walls_over_cloth(self):
+        mm = {1: room(name='A Tent')}
+        rooms, _ = self.run_plan(mm, {1: reading([('built', 'walls_inside', 'timber', 'stated', 'plank walls')])})
+        self.assertEqual(rooms['k:1']['materials']['walls'], 'timber')
+
     def test_rug_where_the_words_name_it(self):
         mm = {1: room(desc='A thick red carpet covers the floor.'), 2: room(desc='The floor is bare.'),
               3: room(desc='A green carpet of moss covers the floor.')}
@@ -107,6 +187,15 @@ class Plan(unittest.TestCase):
     def test_rugged_is_no_rug(self):
         self.assertIsNone(rm.DESC_FLOOR.search('the rugged stone walls rise'))
         self.assertIsNotNone(rm.DESC_FLOOR.search('a rug lies here'))
+
+    def test_rock_the_water_shaped_is_the_living_rock(self):
+        smooth = reading([('built', 'walls_inside', 'smooth rock', 'stated', 'consists of smooth rock')],
+                         indoors=True, sky='under_rock', landform='tunnel_')
+        passage = room(terrain='WATER', desc='The entire passage consists of smooth rock, undoubtedly molded by\nwater.')
+        self.assertEqual(rm.walls_of(passage, smooth, collections.Counter())[0], 'living_rock')
+        for desc in ('The entire passage consists of smooth rock.',
+                     'The smooth rock, polished by the water, was hewn by the dwarves.'):
+            self.assertEqual(rm.walls_of(room(terrain='WATER', desc=desc), smooth, collections.Counter())[0], 'hewn_rock', desc)
 
     def test_not_the_walls(self):
         mm = {1: room(terrain='FIELD'), 2: room()}

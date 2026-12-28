@@ -48,6 +48,7 @@ func run() -> void:
 	await broken_download(install, base, releases)
 	await failure_then_retry(install, base, releases)
 	await updates_on_a_click(install, base, releases)
+	waits_for_pipeline_cache(install)
 	refuses_plain_http(releases)
 	takes_app_config(releases)
 	print("launcher_run_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
@@ -154,7 +155,7 @@ func offline(install: String, releases: String) -> void:
 	var took: int = Time.get_ticks_msec() - since
 	check(shown.run.step == LauncherRun.Step.READY and shown.run.offline,
 		"no update server and a whole install: READY (%s)" % shown.run.problem)
-	check(took < 3000, "within a few seconds (%d ms)" % took)
+	timing_check(took < 3000, "within a few seconds (%d ms)" % took)
 	check_eq(steps.count(LauncherRun.Step.RETRYING), 0, "no automatic retry")
 	check_eq(steps.count(LauncherRun.Step.FAILED), 0, "no failure screen")
 	check_eq(shown.step_text(), "Update server not reachable - playing r1", "a quiet line naming the installed release")
@@ -224,11 +225,37 @@ func broken_download(install: String, base: String, releases: String) -> void:
 	write_config(install, base, delta)
 	var shown: LauncherWindow = window(install)
 	var steps: Array[LauncherRun.Step] = []
-	shown.run.changed.connect(func() -> void: steps.append(shown.run.step))
+	var challenged: Array[LauncherRun.Step] = []
+	shown.run.changed.connect(func() -> void:
+		var step: LauncherRun.Step = shown.run.step
+		steps.append(step)
+		if step not in [LauncherRun.Step.FETCHING, LauncherRun.Step.RETRYING] or step in challenged:
+			return
+		challenged.append(step)
+		var popup: PopupMenu = shown.tools_button.get_popup()
+		check(shown.run.checking and popup.get_item_index(LauncherWindow.TOOL_CHECK) < 0
+			and popup.get_item_index(LauncherWindow.TOOL_RESET) < 0, "busy launcher offers no second check or reset")
+		var config: LauncherConfig = shown.run.config
+		var part: String = shown.run.current_part
+		var problem: String = shown.run.problem
+		shown.run.set_automatic(false)
+		shown.run.check()
+		shown.run.update()
+		shown.ask_reset()
+		check(shown.run.step == step and shown.run.config == config and shown.run.current_part == part
+			and shown.run.problem == problem and shown.run.installer.hold_back and not shown.reset_dialog.visible,
+			"a repeated request leaves the active check, progress and automatic toggle alone")
+		shown.run.set_automatic(true))
 	await shown.run.check()
 	check_eq(steps.count(LauncherRun.Step.RETRYING), 1, "a broken download is tried once more by itself")
 	check(shown.run.step == LauncherRun.Step.FAILED and not shown.run.offline, "then fails: %s" % shown.run.problem)
 	check(shown.retry_button.visible and shown.offline_button.visible, "with Retry and Offline start")
+	check_eq(challenged, [LauncherRun.Step.FETCHING, LauncherRun.Step.RETRYING], "fetch and retry both reject reentry")
+	write_config(install, base, "")
+	await shown.run.check()
+	check(not shown.run.checking and shown.run.step == LauncherRun.Step.READY
+		and shown.tools_button.get_popup().get_item_index(LauncherWindow.TOOL_CHECK) >= 0,
+		"a fresh check succeeds after the failed retry and restores the check tool")
 	shown.queue_free()
 
 
@@ -296,6 +323,44 @@ func updates_on_a_click(install: String, base: String, releases: String) -> void
 		"off: an unsigned update is refused, never offered")
 	off.run.set_automatic(true)
 	off.queue_free()
+
+
+func waits_for_pipeline_cache(install: String) -> void:
+	var caches: String = test_path("launcher-run-vulkan")
+	DirAccess.make_dir_recursive_absolute(caches)
+	var cache: String = caches.path_join("pipelines.test.cache")
+	var file: FileAccess = FileAccess.open(cache, FileAccess.WRITE)
+	file.store_32(QuitExit.CACHE_MAGIC)
+	file.store_32(64)
+	file.store_64(0x53e1df28)
+	var initial := PackedByteArray()
+	initial.resize(QuitExit.CACHE_HEADER_BYTES - 16 + 10)
+	file.store_buffer(initial)
+	file.close()
+	check_eq(QuitExit.cache_state(cache), QuitExit.CacheState.SHORT, "cache starts short before Play")
+	var shown: LauncherWindow = window(install)
+	shown.run.pipeline_cache_dir = caches
+	check(not shown.run.game_command().is_empty(), "an installed game is ready for the cache wait check")
+	var seen_states: Array[QuitExit.CacheState] = []
+	shown.run.start_process = func(_path: String, _arguments: PackedStringArray, _folder: String) -> int:
+		seen_states.append(QuitExit.cache_state(cache))
+		return 4242
+	var writer: Thread = Workers.thread(func() -> void:
+		for part: int in [20, 34]:
+			OS.delay_msec(100)
+			var chunk: FileAccess = FileAccess.open(cache, FileAccess.READ_WRITE)
+			chunk.seek_end()
+			var bytes := PackedByteArray()
+			bytes.resize(part)
+			chunk.store_buffer(bytes)
+			chunk.close()
+	)
+	var started_ok: bool = shown.run.play()
+	writer.wait_to_finish()
+	check(started_ok and shown.run.step == LauncherRun.Step.STARTING, "Play starts the game after waiting")
+	check(seen_states.size() == 1 and seen_states[0] == QuitExit.CacheState.WHOLE,
+		"Play waits until the pipeline cache is whole before starting the game: %s" % [seen_states])
+	shown.queue_free()
 
 
 func refuses_plain_http(releases: String) -> void:

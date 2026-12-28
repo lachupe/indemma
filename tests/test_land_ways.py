@@ -109,7 +109,7 @@ class LaidOut(unittest.TestCase):
         from bake.shared.store import recording
         store, folder = store_of(self)
         before_the_layout(store)
-        for stage, mode, shell in ((baked_layout.LAND, "6w", None), (baked_layout.SEAT, "8s", {"mm:1": 2.6})):
+        for stage, mode, shell in ((baked_layout.LAND, "6w", {"mm:1": 2.6}), (baked_layout.SEAT, "8s", {"mm:1": 2.6})):
             with self.subTest(mode=mode):
                 with recording() as opened:
                     handed = laid(store, folder, stage, mode)

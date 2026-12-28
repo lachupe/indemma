@@ -5,6 +5,8 @@ const LOOK: String = "model:"
 const BOARDWALK := "mud_boardwalk"
 const Boardwalk = preload("res://src/runtime/rooms/mud_boardwalk.gd")
 const HIGH := "high_masonry_span"
+const OPEN_MARBLE := "open_marble_span"
+const BUILT: Array[String] = [HIGH, BOARDWALK, OPEN_MARBLE]
 const HighBridge = preload("res://src/runtime/rooms/high_bridge.gd")
 const SINK: float = 0.03
 const WALK: String = "walk"
@@ -34,7 +36,7 @@ static func stands(appearance: String, slot: Dictionary) -> bool:
 	if piece in JUNCTION_PIECES and arms_of(TypedRead.arr(slot, "openings")).size() != 1:
 		return false
 	if not piece.is_empty():
-		if piece in [HIGH, BOARDWALK]:
+		if piece in BUILT:
 			return true
 		return NatureMeshes.mesh(piece) != null and not walk_of(piece).is_empty()
 	return appearance == "rope" and (slot.get("openings", []) as Array).is_empty() and NatureMeshes.mesh(RopeBridgeModel.PIECE) != null
@@ -58,13 +60,15 @@ static func walk_of(piece: String) -> Dictionary:
 	return walk if walk is Dictionary else {}
 
 static func make(piece: String, grown: float = 1.0, yaw: float = 0.0, arch := false, bed_drop := 0.0, landings: Array = [], openings: Array = []) -> Node3D:
-	if piece in [HIGH, BOARDWALK]:
+	if piece in BUILT:
 		var span := Node3D.new()
 		span.name = NODE
 		span.set_meta(OPENINGS, openings)
 		var drop := maxf(Grid.LEVEL_HEIGHT, bed_drop) + BridgeAbutment.FOOT
 		if piece == BOARDWALK:
 			Boardwalk.build(span, drop, landings)
+		elif piece == OPEN_MARBLE:
+			HighBridge.build_open_marble(span, drop)
 		else:
 			HighBridge.build(span, drop)
 		return span

@@ -52,7 +52,7 @@ func open(_url: String) -> void:
 		_link_thread = LinkThread.new(clock)
 		_link_thread.start()
 		_link_thread.ask(LinkThread.Ask.KEEP_WIRE, [_keeps_wire])
-	_link_thread.clock = clock
+	_link_thread.ask(LinkThread.Ask.CLOCK, [clock])
 	_link_thread.purge()
 	_generation += 1
 	_active = true
@@ -68,6 +68,7 @@ func close() -> void:
 
 func release() -> void:
 	close()
+	use_map(null)
 	if _link_thread != null:
 		_link_thread.stop()
 		_link_thread = null
@@ -82,10 +83,11 @@ func use_map(map: MapCatalogue) -> void:
 	_sync_path = ""
 	sync_state = "writing" if map != null else ""
 
-func send(package: String, payload: Variant) -> void:
+func send(package: String, payload: Variant) -> bool:
 	if _link_thread == null or not _active:
-		return
+		return false
 	_link_thread.ask(LinkThread.Ask.SEND, [package, "" if payload == null else JSON.stringify(payload)])
+	return true
 
 func keep_wire(on: bool) -> void:
 	_keeps_wire = on

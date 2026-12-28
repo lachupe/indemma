@@ -186,8 +186,7 @@ var _stamp_owed: bool = false
 var _stamped: bool = false
 var cache_evidence: Dictionary = {}
 var stamp_stale: bool = false
-var shader_text: Callable = ShaderCatalogue.text_hash
-var shader_hashes: Callable = ShaderCatalogue.kind_hashes
+var shader_scan: Callable = ShaderCatalogue.scan
 var _hashes: Dictionary = {}
 var _drawn_ids: Dictionary[String, bool] = {}
 var _stamp_barred: bool = false
@@ -204,6 +203,7 @@ var _resumed_whole: bool = false
 var _noted: Dictionary = {}
 var _trusted: Dictionary[String, bool] = {}
 var _shown_ids: PackedStringArray = []
+var _unproven_ids: PackedStringArray = []
 var _bound_ids: PackedStringArray = []
 var shipped_path: String = SHIPPED
 var needs: Dictionary = {}
@@ -217,6 +217,7 @@ var hold: Hold = Hold.BLIND
 var pass_mode: Pass = Pass.BACKGROUND
 ## `--warm-free-view=early`.
 var free_early: bool = false
+var cold_rounds: bool = false
 var chunk_mb: float = -1.0
 ## `--warm-up=on|off`, "" where the command line says nothing.
 var forced: String = ""
@@ -291,6 +292,8 @@ var _pause_until_ms: int = 0
 var _since_ms: int = 0
 var _asked_since: int = 0
 var _settle: bool = false
+var _heavy_batch: bool = false
+var _worker_ran_usec: int = -1
 var _wait: CompileWait = null
 var threads: WorkerClock = null
 var draws: Callable = CompileStall.window_draws
@@ -336,6 +339,7 @@ var step_lines: PackedStringArray = []
 ## Pass.PLAIN: the piece shown in the frame just drawn.
 var _plain_piece: Node3D = null
 var _unfade: Array[Node3D] = []
+var _retire_after_draw: Array[Node3D] = []
 var _released_frames: int = -1
 var _released_ms: int = 0
 var _counted: Dictionary[String, int] = {}
@@ -433,6 +437,8 @@ func flags() -> String:
 		"hold=%s" % HOLD_NAMES.find_key(hold), "pass=%s" % PASS_NAMES.find_key(pass_mode)]
 	if free_early:
 		words.append("free-view=early")
+	if cold_rounds:
+		words.append("cold-rounds=on")
 	if chunk_mb > 0.0:
 		words.append("chunk=%s" % number(chunk_mb))
 	return " ".join(words)
@@ -543,6 +549,7 @@ func adopt(method: String, vendor: String, adapter: String, arguments: PackedStr
 	var modes: Dictionary = modes_by(arguments, hold_default)
 	hold = modes["hold"]
 	pass_mode = modes["pass"]
+	cold_rounds = method == "mobile" and is_intel(vendor, adapter) and hold == Hold.HIDDEN and pass_mode == Pass.BACKGROUND
 	chunk_mb = modes["chunk_mb"]
 	if hold_default != Hold.BLIND:
 		print("Shader warm-up: on this adapter (%s, %s) the default is hold=%s; in force: %s." % [vendor, adapter,
@@ -1046,20 +1053,20 @@ func begin(force: bool = false) -> void:
 func _read_text() -> void:
 	var into: Array[String] = []
 	var hashes: Dictionary = {}
-	var read: Callable = shader_text
-	var read_each: Callable = shader_hashes
+	var read: Callable = shader_scan
 	_text = into
 	_hashes = hashes
 	_text_task = Workers.start(func() -> void:
-		into.append(str(read.call()))
-		hashes.merge(TypedRead.dict_of(read_each.call())), null, true, "the shaders' text")
+		var catalogue: ShaderCatalogue = read.call()
+		into.append(catalogue.digest)
+		hashes.merge(catalogue.kinds), null, true, "the shaders' text")
 
 func _text_known() -> bool:
 	if _text_task < 0:
 		return true
 	if not Workers.is_done(_text_task):
 		return false
-	Workers.wait(_text_task)
+	Workers.wait_and_forget(_text_task)
 	_text_task = -1
 	return true
 
@@ -1162,7 +1169,10 @@ func _begin_warm() -> void:
 	var all_later: Array[Dictionary] = []
 	all_later.append_array(_queue)
 	all_later.append_array(_later)
-	_later = all_later
+	_later = WarmMaterials.replay(all_later, RenderPath.method(), RenderingServer.get_current_rendering_driver_name())
+	if _later.size() != all_later.size():
+		report_shader("replay", "selected=%d shared=%d" % [_later.size(), all_later.size() - _later.size()])
+		total = _later.size()
 	_queue = []
 	_kick = []
 	cold = false
@@ -1285,6 +1295,7 @@ func _free_view() -> void:
 	_batch.clear()
 	_showing.clear()
 	_unfade.clear()
+	_retire_after_draw.clear()
 	_plain_piece = null
 	if _view != null:
 		_view.free()
@@ -1488,6 +1499,11 @@ func _see_drawn() -> void:
 	_drawn_seen = count
 
 func _count_drawn() -> bool:
+	for piece: Node3D in _retire_after_draw:
+		piece.visible = false
+	_retire_after_draw.clear()
+	if tail and _trusting() and pass_mode == Pass.BACKGROUND:
+		_retire_after_draw.append_array(_unfade)
 	for piece: Node3D in _unfade:
 		var kind: Dictionary = piece.get_meta(&"warm_kind")
 		_note_shown(kind)
@@ -1542,6 +1558,7 @@ func process_frame_work(_delta: float) -> void:
 func _give_up(before: String) -> void:
 	capped = true
 	_shown_ids.clear()
+	_unproven_ids.clear()
 	say_now("Shader warm-up: gave up before %s: for %d s no worker thread compiled, no pipeline was asked for and none came through; %d kinds left out; waited for: %s." % [
 		before, CompileStall.most_ms(_wait.clock().readable()) / 1000, _queue.size() + _batch.size() + _showing.size(),
 		_waited_ids()])
@@ -1551,6 +1568,13 @@ func _advance(frame_ms: float) -> void:
 	var again: bool = _drawn_now and _count_drawn()
 	if not _drawing and stage in UNDRAWN_HELD:
 		return
+	if stage == Stage.MARK and _after_mark == Stage.REVEAL:
+		if _drawn_now:
+			_bind_ms = maxf(_bind_ms, frame_ms)
+			if _marker_wait > 0:
+				_paced("bound", int(frame_ms))
+		if _marker_wait == 0 and _overlaps():
+			stage = Stage.REVEAL
 	match stage:
 		Stage.JUDGE:
 			if _text_known():
@@ -1576,21 +1600,16 @@ func _advance(frame_ms: float) -> void:
 			if let_in_pressed and _after_mark == Stage.OPEN:
 				stage = Stage.OPEN
 				return
-			if _after_mark == Stage.REVEAL and _drawn_now:
-				_bind_ms = maxf(_bind_ms, frame_ms)
-				if _marker_wait > 0:
-					_paced("bound", int(frame_ms))
 			if _marker_wait > 0:
 				if _drawn_now:
 					_marker_wait -= 1
-			elif _overlaps():
-				stage = _after_mark
 			elif not _wait.begun():
 				_paced("marks", 1)
-				_wait.begin(_since_ms, _asked_since, _wait_since_ms, _settle, _after_mark == Stage.ATTACH, _trusting())
+				_wait.begin(_since_ms, _asked_since, _wait_since_ms, _settle, _after_mark == Stage.ATTACH, _proof())
 			elif _wait.through(now, _drawing):
-				report_shader("wait_timeout" if _wait.timed_out else "wait_end", "next=%s marker_ms=%d quiet_ms=%d shown=%d drawn_since=%d kinds=%s" % [
-					STAGE_NAMES[_after_mark], _wait.marker_ms, _wait.quiet_ms, shown, _shown_ids.size(), _waited_ids()])
+				report_shader("wait_timeout" if _wait.timed_out else "wait_end", "next=%s marker_ms=%d quiet_ms=%d shown=%d drawn_since=%d proof=%s rounds=%d worker_cpu_ms=%d kinds=%s" % [
+					STAGE_NAMES[_after_mark], _wait.marker_ms, _wait.quiet_ms, shown, _shown_ids.size(),
+					str(CompileWait.Proof.find_key(_wait.proof)).to_lower(), _wait.rounds_done, _worker_cpu_ms(), _waited_ids()])
 				if _wait.timed_out:
 					_give_up(STAGE_NAMES[_after_mark])
 					if _after_mark == Stage.OPEN:
@@ -1619,11 +1638,13 @@ func _advance(frame_ms: float) -> void:
 			_paced("batches", 1)
 			if _batch_size == BATCH_LEAST:
 				_paced("least", 1)
+			_heavy_batch = false
 			var taken: int = 0
 			while taken < _batch_size and not _queue.is_empty():
 				var alone: bool = is_heavy(need_of(_queue[0], needs))
 				if alone and taken > 0:
 					break
+				_heavy_batch = alone
 				var piece: Node3D = _make_piece(_queue.pop_front())
 				taken += 1
 				if piece != null:
@@ -1753,7 +1774,19 @@ func _mark(next: Stage, wait: int, settle: bool = false) -> void:
 	_marker_wait = wait
 	_settle = settle
 	_wait_since_ms = clock_ms.call()
+	_worker_ran_usec = -1 if _overlaps() else _wait.clock().ran_usec()
 	stage = Stage.MARK
+
+func _worker_cpu_ms() -> int:
+	var ran: int = _wait.clock().ran_usec()
+	return -1 if ran < 0 or _worker_ran_usec < 0 else (ran - _worker_ran_usec) / 1000
+
+func _proof() -> CompileWait.Proof:
+	if _trusting():
+		return CompileWait.Proof.ONE_ROUND
+	if cold_rounds and not tail and _after_mark == Stage.REVEAL and not _settle and not _heavy_batch:
+		return CompileWait.Proof.TWO_ROUNDS
+	return CompileWait.Proof.STILL
 
 ## Whether a batch goes on to the next without waiting for the marker (FIX.821 P2): on a start proven warm by its
 ## stamp, between batches only (not after the last, not before the materials are bound, and never with `--warm-trace`).
@@ -1768,12 +1801,15 @@ func _notes() -> bool:
 		and str(_observed.get("pipeline_cache", "off")) != "off"
 
 func _note_through() -> void:
-	var ids: PackedStringArray = []
 	if not _trusting():
 		for id: String in _shown_ids:
 			if not _trusted.has(id):
-				ids.append(id)
+				_unproven_ids.append(id)
 	_shown_ids.clear()
+	if _wait.proof == CompileWait.Proof.TWO_ROUNDS:
+		return
+	var ids: PackedStringArray = _unproven_ids
+	_unproven_ids = []
 	if not ids.is_empty() and _notes() and view_words() == str(_observed.get("view", "")):
 		pass_note.add(ids, _note_fields(), cache_file(), cache_files)
 
@@ -1845,6 +1881,7 @@ func _end_set() -> void:
 func _close() -> void:
 	_building = true
 	_unfade.clear()
+	_retire_after_draw.clear()
 	_batch.clear()
 	_showing.clear()
 	if _view != null:
@@ -1996,7 +2033,7 @@ func _watch_growth() -> void:
 	if _growth_task >= 0:
 		if not Workers.is_done(_growth_task):
 			return
-		Workers.wait(_growth_task)
+		Workers.wait_and_forget(_growth_task)
 		_growth_task = -1
 		_judge_growth(_growth[0])
 		if stamp_stale:

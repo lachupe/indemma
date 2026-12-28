@@ -27,35 +27,38 @@ var port: int = CoreTransport.DEFAULT_PORT
 var use_tls: bool = true
 var unavailable: String = ""
 
+static func _port(number: int, fallback: int) -> int:
+	return number if number > 0 and number <= 65535 else fallback
+
 static func mmapper_url_of(mmapper_host: String, mmapper_port: int) -> String:
-	var clean_host: String = mmapper_host.strip_edges()
-	if clean_host.is_empty():
-		clean_host = DEFAULT_MMAPPER_HOST
-	var clean_port: int = clampi(mmapper_port, 1, 65535) if mmapper_port > 0 else DEFAULT_MMAPPER_PORT
-	return "ws://%s:%d" % [clean_host, clean_port]
+	var address: Dictionary = parse_mmapper_url(mmapper_host)
+	var where: String = address["host"]
+	if where.contains(":"):
+		where = "[" + where + "]"
+	return "%s://%s:%d%s" % [address["scheme"], where, _port(mmapper_port, DEFAULT_MMAPPER_PORT), address["suffix"]]
 
 static func parse_mmapper_url(url: String) -> Dictionary:
 	var raw: String = url.strip_edges()
-	for scheme: String in ["ws://", "wss://"]:
-		if raw.begins_with(scheme):
-			raw = raw.substr(scheme.length())
-			break
-	var slash: int = raw.find("/")
-	if slash >= 0:
-		raw = raw.substr(0, slash)
-	var clean_host: String = DEFAULT_MMAPPER_HOST
-	var clean_port: int = DEFAULT_MMAPPER_PORT
+	var scheme: String = "wss" if raw.to_lower().begins_with("wss://") else "ws"
+	var number: int = DEFAULT_MMAPPER_PORT
+	if raw.to_lower().begins_with(scheme + "://"):
+		raw = raw.substr(scheme.length() + 3)
+		number = 443 if scheme == "wss" else 80
+	var end: int = raw.length()
+	for marker: String in ["/", "?", "#"]:
+		var at: int = raw.find(marker)
+		if at >= 0:
+			end = mini(end, at)
+	var suffix: String = raw.substr(end)
+	raw = raw.left(end)
 	var colon: int = raw.rfind(":")
-	if colon > 0:
-		var host_part: String = raw.substr(0, colon).strip_edges()
-		var port_part: String = raw.substr(colon + 1).strip_edges()
-		if not host_part.is_empty():
-			clean_host = host_part
-		if port_part.is_valid_int():
-			clean_port = clampi(port_part.to_int(), 1, 65535)
-	elif not raw.is_empty():
-		clean_host = raw
-	return {"host": clean_host, "port": clean_port}
+	if colon >= 0 and (raw.count(":") == 1 or raw.substr(0, colon).ends_with("]")):
+		var digits: String = raw.substr(colon + 1).strip_edges()
+		number = _port(digits.to_int(), DEFAULT_MMAPPER_PORT) if digits.is_valid_int() else DEFAULT_MMAPPER_PORT
+		raw = raw.left(colon)
+	var where: String = raw.trim_prefix("[").trim_suffix("]").strip_edges()
+	return {"host": where if not where.is_empty() else DEFAULT_MMAPPER_HOST, "port": number,
+		"scheme": scheme, "suffix": suffix}
 
 static func of(arguments: PackedStringArray, setting: String = "", web: bool = OS.has_feature("web"),
 		fallback: String = str(ProjectSettings.get_setting(DEFAULT_SETTING, "websocket")),
@@ -66,7 +69,7 @@ static func of(arguments: PackedStringArray, setting: String = "", web: bool = O
 		choice.host = default_host
 	var default_port: int = TypedRead.int_of(defaults, "mume_port", CoreTransport.DEFAULT_PORT)
 	if default_port > 0:
-		choice.port = clampi(default_port, 1, 65535)
+		choice.port = _port(default_port, CoreTransport.DEFAULT_PORT)
 	choice.use_tls = TypedRead.flag(defaults, "mume_tls", true)
 	var flag: String = ""
 	for argument: String in arguments:
@@ -75,7 +78,7 @@ static func of(arguments: PackedStringArray, setting: String = "", web: bool = O
 		elif argument.begins_with("--mume-host="):
 			choice.host = argument.trim_prefix("--mume-host=").strip_edges()
 		elif argument.begins_with("--mume-port=") and argument.trim_prefix("--mume-port=").is_valid_int():
-			choice.port = int(argument.trim_prefix("--mume-port="))
+			choice.port = _port(int(argument.trim_prefix("--mume-port=")), choice.port)
 		elif argument == "--mume-insecure":
 			choice.use_tls = false
 	if web:

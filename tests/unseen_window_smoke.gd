@@ -94,6 +94,16 @@ func run() -> void:
 	check(not window.drawing() and window.probe_wait_usec == mini(wait_before * 2, UnseenWindow.PROBE_MAX_USEC),
 		"a held probe: stopped again, the next wait twice as long (%d ms)" % (window.probe_wait_usec / 1000))
 
+	var waits: Array[int] = []
+	for free_frames: int in [0, 3, 5]:
+		window.probe_wait_usec = 100_000 << waits.size()
+		await await_until(func() -> bool: return window.drawing(), 3.0, "a probe with %d buffers free" % free_frames)
+		feed(window, QUICK, free_frames)
+		feed(window, HELD, 1)
+		check(not window.drawing(), "%d frames go through into free buffers and the next is held: still not seen" % free_frames)
+		waits.append(window.probe_wait_usec)
+	check(waits == [200_000, 400_000, 800_000], "and each such probe doubles the wait: %s" % str(waits))
+
 	# Stopped, the game's frames (the link's) go on at their rate: with no cap, and at a cap of 30.
 	window.probe_wait_usec = UnseenWindow.PROBE_MAX_USEC
 	var rate: float = await frames_a_second(1.5)

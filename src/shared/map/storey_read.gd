@@ -81,12 +81,40 @@ static func open_above(layout: MapLayout, id: String) -> bool:
 		var falls: int = 0
 		for storey: int in range(cell.z + 1, top + 1):
 			for other: Variant in layout.rooms_at(frame, Vector3i(cell.x, cell.y, storey)):
-				if not layout.deathtrap(str(other)):
+				if not layout.undrawn(str(other)):
 					return false
 				falls += 1
 		if falls == 0:
 			return false
 	return true
+
+static func shaft_cells(layout: MapLayout, frame: StringName, storey: int) -> Array[Vector2i]:
+	if not below_shown(layout, frame):
+		return []
+	var catalogue: MapCatalogue = layout.catalogue()
+	var falls: Dictionary[String, Array] = {}
+	var floors: Dictionary[Vector3i, bool] = {}
+	var index: Dictionary = layout.index_of(frame)
+	for cell: Vector3i in index:
+		for other: Variant in index[cell]:
+			var id: String = str(other)
+			if not layout.deathtrap(id) or TileStore.of(catalogue).owns(id):
+				floors[cell] = true
+			elif BakedRooms.look_sky(catalogue, id) == BakedRooms.UNDERGROUND:
+				falls[id] = layout.cells_under(id)
+	return open_columns(falls.values(), floors, storey)
+
+static func open_columns(falls: Array, floors: Dictionary[Vector3i, bool], storey: int) -> Array[Vector2i]:
+	var open: Dictionary[Vector2i, bool] = {}
+	for cells: Array in falls:
+		var caught: bool = cells.any(func(cell: Vector3i) -> bool:
+			return range(storey, cell.z).any(func(level: int) -> bool: return floors.has(Vector3i(cell.x, cell.y, level))))
+		for cell: Vector3i in cells:
+			if cell.z >= storey and not caught:
+				open[Vector2i(cell.x, cell.y)] = true
+	var columns: Array[Vector2i] = []
+	columns.assign(open.keys())
+	return columns
 
 static func highest_storey(layout: MapLayout, frame: StringName) -> int:
 	var highest: int = 0
@@ -105,14 +133,14 @@ const SHAFT_LEAST: float = 0.75
 
 static func shaft_span(layout: MapLayout, id: String, side: int) -> Vector2:
 	var frame: StringName = layout.frame_of(id)
-	if not below_shown(layout, frame) or layout.deathtrap(id) or not MapLayout.unit_room(layout, id):
+	if not below_shown(layout, frame) or layout.undrawn(id) or not MapLayout.unit_room(layout, id):
 		return Vector2.ZERO
 	var across: Array = layout.beside(id, side)
 	if across.is_empty():
 		return Vector2.ZERO
 	var top: float = -INF
 	for other: Variant in across:
-		if not layout.deathtrap(str(other)):
+		if not layout.undrawn(str(other)):
 			return Vector2.ZERO
 		top = maxf(top, layout.ground.stand_height(str(other)))
 	top = minf(top + SHAFT_OVERLAP, layout.ground.stand_height(id))
@@ -121,7 +149,7 @@ static func shaft_span(layout: MapLayout, id: String, side: int) -> Vector2:
 	for storey: int in range(cell.z - 1, lowest_storey(layout, frame) - 1, -1):
 		var under: String = ""
 		for other: Variant in layout.rooms_at(frame, Vector3i(cell.x, cell.y, storey)):
-			if not layout.deathtrap(str(other)):
+			if not layout.undrawn(str(other)):
 				under = str(other)
 				break
 		if not under.is_empty():
@@ -130,7 +158,7 @@ static func shaft_span(layout: MapLayout, id: String, side: int) -> Vector2:
 	return Vector2(top, foot) if top - foot >= SHAFT_LEAST else Vector2.ZERO
 
 static func fall_across(layout: MapLayout, id: String, other: String) -> bool:
-	if other.is_empty() or not layout.deathtrap(other) or layout.deathtrap(id):
+	if other.is_empty() or not layout.undrawn(other) or layout.undrawn(id):
 		return false
 	return below_shown(layout, layout.frame_of(id))
 
@@ -142,7 +170,7 @@ static func shaft_floor(layout: MapLayout, fall: String) -> float:
 		for storey: int in range(cell.z - 1, lowest - 1, -1):
 			var floor_here: float = INF
 			for other: Variant in layout.rooms_at(frame, Vector3i(cell.x, cell.y, storey)):
-				if not layout.deathtrap(str(other)):
+				if not layout.undrawn(str(other)):
 					floor_here = minf(floor_here, layout.ground.stand_height(str(other)))
 			if floor_here < INF:
 				found = minf(found, floor_here)
@@ -152,7 +180,7 @@ static func shaft_floor(layout: MapLayout, fall: String) -> float:
 	var index: Dictionary = layout.index_of(frame)
 	for cell: Vector3i in index:
 		for other: Variant in index[cell]:
-			if not layout.deathtrap(str(other)):
+			if not layout.undrawn(str(other)):
 				found = minf(found, layout.ground.stand_height(str(other)))
 	return found if found < INF else 0.0
 

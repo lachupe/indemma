@@ -347,7 +347,7 @@ static func wet_at(layout: MapLayout, at: Vector3, origin: Vector3i) -> bool:
 	return LandClasses.is_water(image.get_pixel(int(uv.x * image.get_width()), int(uv.y * image.get_height())))
 
 ## Moves the model off water (the user, 2026-10-17: 8278's portal stood on the new river and hid it): to the nearest spot
-## within MOVE_LIMIT, in eight directions, where none of its points is wet. Returns the distance moved, 0 where it stood dry
+## within MOVE_LIMIT, in ways_off(), where none of its points is wet. Returns the distance moved, 0 where it stood dry
 ## or no dry spot was found.
 static func off_water(root: LocalSpaceRoot, origin: Vector3i) -> float:
 	var icon: PortalIcon = root.icon
@@ -358,16 +358,25 @@ static func off_water(root: LocalSpaceRoot, origin: Vector3i) -> float:
 		return 0.0
 	var turn: Basis = root.transform.basis.inverse()
 	for step: int in range(1, int(MOVE_LIMIT) + 1):
-		for direction: int in range(8):
-			var angle: float = direction * PI * 0.25
-			var shift := Vector3(cos(angle), 0.0, sin(angle)) * float(step)
-			var local: Vector3 = turn * shift
+		for direction: Vector3 in ways_off(root):
+			var local: Vector3 = turn * (direction * float(step))
 			var moved: Transform3D = root.transform * Transform3D(icon.transform.basis, icon.transform.origin + local)
 			if wet_points(layout, box, moved, origin) == 0:
 				icon.position += local
 				icon.set_meta("off_water", float(step))
 				return float(step)
 	return 0.0
+
+## The ways off_water() tries, in the map: a piece to_side() stood on its way's line (AT_SIDE) only along that way, into its room
+## before out of it, never along the side; any other piece the eight round it.
+static func ways_off(root: LocalSpaceRoot) -> Array[Vector3]:
+	if root.icon.has_meta(AT_SIDE):
+		var out: Vector3 = root.transform.basis.z.normalized()
+		return [-out, out]
+	var round_it: Array[Vector3] = []
+	for direction: int in range(8):
+		round_it.append(Vector3(cos(direction * PI * 0.25), 0.0, sin(direction * PI * 0.25)))
+	return round_it
 
 ## How far the land behind a door's front must rise over the floor it is entered from, within FACE_REACH of the front, for the door to
 ## be cut into a rock face (INTO_FACE) rather than stand free on the land (LEVEL).

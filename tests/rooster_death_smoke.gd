@@ -16,7 +16,7 @@ var failed: bool = false
 
 func run() -> void:
 	# A corpse's timer outlived the room's figures and called into the freed node (an engine error at the signal,
-	# which passed): fixed in RoomOccupantsDeparture.corpse_gone(), and held here.
+	# which passed): fixed in RoomCorpses.remove(), and held here.
 	fail_on_signal_errors = true
 	await fallback_checks()
 	await death_order_checks()
@@ -83,16 +83,18 @@ func death_order_checks() -> void:
 	link.receive("Room.Chars.Remove 3")
 	link.receive('Room.Chars.Update {"flags":["opponent"],"id":5}')
 	link.receive('MMapper.Combat.Event {"actor":"A rooster","kind":"death","text":"A rooster is dead! R.I.P."}')
-	check(is_instance_valid(first) and first in occupants._fallen, "the rooster just taken out is the one that died, and lies there")
+	check(is_instance_valid(first) and occupants.corpses.of_view(first) != null, "the rooster just taken out is the one that died, and lies there")
 	check(occupants.views.get(5) == second and not occupants._dead.has(5) and not second.dead,
 		"and the one still standing is not dead")
 	await create_timer(RoomOccupants.LATE_HINT_SECONDS + RoomOccupants.UNSEEN_FADE_SECONDS + 0.2).timeout
 	check(is_instance_valid(first) and not first.is_queued_for_deletion() and first.dead and is_zero_approx(first.fade),
 		"it is not walked out or faded while it lies dead")
-	# It goes, fading, when MUME lists the room's objects with its corpse (FIX.187).
-	occupants.contents_listed()
+	occupants.corpses.listed([{"index": 0, "line": "The corpse of a rooster is lying here.", "keyword": "corpse"}], true)
 	await create_timer(RoomOccupants.DEAD_LINGER_SECONDS + RoomOccupants.UNSEEN_FADE_SECONDS).timeout
-	check(not is_instance_valid(first) or first.is_queued_for_deletion(), "and goes, fading, after its moment")
+	check(is_instance_valid(first) and is_zero_approx(first.fade), "listed, it lies on")
+	occupants.corpses.listed([], false)
+	await create_timer(RoomOccupants.DEAD_LINGER_SECONDS + RoomOccupants.UNSEEN_FADE_SECONDS).timeout
+	check(not is_instance_valid(first) or first.is_queued_for_deletion(), "and goes, fading, once it is listed no more")
 
 	# 11:13:51.327: the last one dies as the room empties: a Set with no room shown before it, then the death.
 	link.receive('Room.Chars.Remove 4')
@@ -100,7 +102,7 @@ func death_order_checks() -> void:
 	link.receive("Room.Chars.Set []")
 	check(is_instance_valid(second) and not second.is_queued_for_deletion(), "a Set emptying the same room takes nobody away at once")
 	link.receive('MMapper.Combat.Event {"actor":"A rooster","kind":"death","text":"A rooster is dead! R.I.P."}')
-	check(is_instance_valid(second) and second in occupants._fallen and second.dead, "and the second rooster dies where it lay")
+	check(is_instance_valid(second) and occupants.corpses.of_view(second) != null and second.dead, "and the second rooster dies where it lay")
 
 	occupants.queue_free()
 	director.queue_free()

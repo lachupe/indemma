@@ -30,7 +30,7 @@ PLATE = {"c": [5.0, 5.0], "f": 15.0, "tilt": [0.0, 0.0], "part": [16.0, 16.0]}
 SHAPE = (100, 100)
 
 
-def lay(letter="e", land_at=None, held_at=None, piece="tower", plate=None, hand=None, set_into="", wet_at=None, core_at=None, houses=(), on_water=False, gated=False):
+def lay(letter="e", land_at=None, held_at=None, piece="tower", plate=None, hand=None, set_into="", wet_at=None, core_at=None, houses=(), on_water=False, gated=False, classes_dry=False):
     m = {"key": "100:%s|2:x" % letter, "room": "100", "side": letter, "piece": piece, "set_into": set_into}
     if on_water:
         m["on_water"] = True
@@ -38,19 +38,20 @@ def lay(letter="e", land_at=None, held_at=None, piece="tower", plate=None, hand=
         m["gated"] = True
     if hand:
         m["hand"] = hand
-    win = bf.window(PLATE, m, BOX)
+    win = bf.window(plate or PLATE, m, BOX)
     j0, j1, i0, i1 = win
     jj, ii = np.mgrid[0:SHAPE[0], 0:SHAPE[1]]
     ex, ny = east_cells(BOX, ii), north_cells(BOX, jj)
     land = np.full(SHAPE, 15.0, np.float32) if land_at is None else land_at(ex, ny).astype(np.float32)
     held = np.zeros((j1 - j0, i1 - i0), bool) if held_at is None else held_at(ex[j0:j1, i0:i1], ny[j0:j1, i0:i1])
-    out, along, _run = ml.frame(PLATE, letter, ex[j0:j1, i0:i1], ny[j0:j1, i0:i1])
+    out, along, _run = ml.frame(plate or PLATE, letter, ex[j0:j1, i0:i1], ny[j0:j1, i0:i1])
     wet = None
     if wet_at is not None:      # the water is held land as well (lay_all(): keep = held | wet)
         wet = wet_at(ex[j0:j1, i0:i1], ny[j0:j1, i0:i1])
         held = held | wet
     core = None if core_at is None else core_at(ex[j0:j1, i0:i1], ny[j0:j1, i0:i1])     # the room's own walkable core (lay_all(): own_core)
-    new, row, laid = bf.lay(m, plate or PLATE, land[j0:j1, i0:i1], win, BOX, held, m["key"], wet, None, core, houses)
+    new, row, laid = bf.lay(m, plate or PLATE, land[j0:j1, i0:i1], win, BOX, held, m["key"], wet, None, core, houses,
+                           np.zeros(held.shape, bool) if classes_dry else None)
     return land[j0:j1, i0:i1], new, row, laid, out, along
 
 
@@ -200,6 +201,16 @@ class Fronts(unittest.TestCase):
         self.assertEqual(doc["buildings"]["100:east"]["gap"], row["gap"], "the gap reaches the game (mouth_seats.json)")
         _b, new, row, laid, out, along = lay("e")
         self.assertNotIn("gap", row, "no gap off a plain room")
+
+    def test_the_games_samples_of_a_bridge_front_read_no_deck_texel(self):
+        bridge = dict(PLATE, kind="bridge", part=[11.0, 16.0], middle=[5.0, 5.0])
+        _b, _new, row, _laid, out, along = lay("e", plate=bridge, classes_dry=True)
+        self.assertNotIn("unlaid", row)
+        win = bf.window(bridge, {"side": "e", "piece": "tower"}, BOX)
+        jj, ii = np.mgrid[win[0]:win[1], win[2]:win[3]]
+        deck = bf.deck_texels(out, jj, ii)
+        at = row.get("along", 0.0)
+        self.assertFalse(bf.box_wet(deck, out - row["gap"], along - at, row["depth"], row["width"], (win[0], win[2])), row)
 
     def test_anothers_land_under_it_is_never_moved(self):
         walk = lambda ex, ny: np.abs(ny - 5.0) < 0.6

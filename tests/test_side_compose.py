@@ -5,10 +5,13 @@
 import random
 import types
 import unittest
+from unittest import mock
 from collections import Counter
 
 from bake.coarse_plan import coarse_bodies as cb
 from bake.coarse_plan import plan_world as pw
+from bake.edges.kit_face import PARAPET_LOW
+from bake.side_pieces.battlements import KERB_LOW
 from bake.inputs import side_words
 from bake.water import fall_cliff as fc
 from bake.side_pieces import side_compose as sc
@@ -555,21 +558,20 @@ class Stacked(unittest.TestCase):
 
 
 class RoofRooms(unittest.TestCase):
-    """A built room on a deck over another room (a terrace, a balcony, a tower's top) is not open country: a side of it with no way out and
-    nothing named gets no course of the land's."""
 
-    def upper(self, built=True, text="", terrain="INDOORS", under=True):
+    def upper(self, built=True, text="", terrain="INDOORS", under=True, name=""):
         rooms = {"low": room(0, 0, "INDOORS", floor=10.0), "top": room(0, 0, terrain, floor=10.0 + pw.DECK_APART + 0.5, text=text)}
         if not under:
             rooms["low"]["x"] = 5
-        rooms["top"]["built"] = built
+        rooms["top"].update(built=built, name=name)
         edges = [closed("top", s) for s in ("north", "south", "west", "east")]
         _, result = run(rooms, edges)
         return [result["sides"][e["key"]] for e in edges]
 
-    def test_a_built_room_over_another_gets_no_course(self):
-        for rec in self.upper():
-            self.assertEqual(rec, {"reason": sc.UNSTATED, "open_by": "deck"})
+    def test_a_built_room_over_another_gets_the_buildings_low_edge(self):
+        for name, low in (("A Room", KERB_LOW), ("A Tower", PARAPET_LOW)):
+            for rec in self.upper(name=name):
+                self.assertEqual((rec["blocker"], rec["low"], rec["secondary"]), ("kit_wall", low, []), name)
 
     def test_a_natural_room_over_another_keeps_its_banks(self):
         self.assertTrue(all("blocker" in rec for rec in self.upper(built=False, terrain="UNDERWATER")))
@@ -580,10 +582,34 @@ class RoofRooms(unittest.TestCase):
     def test_what_the_words_name_still_stands_on_a_roof(self):
         recs = self.upper(text="A neat hedge grows to the north.")
         self.assertEqual(recs[0].get("blocker"), "hedgerow")
-        self.assertTrue(all("blocker" not in rec for rec in recs[1:]))
+        self.assertEqual([rec.get("blocker") for rec in recs[1:]], ["kit_wall"] * 3)
 
     def test_a_built_place_keeps_its_course_on_a_roof(self):
         self.assertTrue(all(rec.get("blocker") in sc.BUILT for rec in self.upper(text="You are standing in a walled garden.")))
+
+    def test_a_course_dressed_with_grass_does_not_stand_on_an_upper_floor(self):
+        with mock.patch.object(sc, "PLACE_KINDS", {"fence": 1.0}):
+            upper = self.upper(text="You are standing in a muddy farmyard.")
+            ground = self.upper(text="You are standing in a muddy farmyard.", under=False)
+        self.assertEqual({rec.get("blocker") for rec in upper}, {"kit_wall"})
+        self.assertEqual({rec.get("blocker") for rec in ground}, {"fence"})
+
+    def test_what_is_seen_elsewhere_is_not_this_rooms_edge(self):
+        for text in ("Below you, the city lies quietly, with the ruined western part and the rebuilt eastern part.",
+                     "To the far south small fences surrounding cultivated fields can be spotted."):
+            self.assertEqual({rec.get("blocker") for rec in self.upper(text=text)}, {"kit_wall"}, text)
+
+    def test_what_runs_far_from_here_still_stands_here(self):
+        recs = self.upper(text="A hedge stretches far to the north.")
+        self.assertEqual(recs[0].get("blocker"), "hedgerow")
+
+    def test_a_place_takes_no_course_from_what_is_seen_elsewhere(self):
+        rooms = {"yard": room(0, 0, text="You are standing in a muddy farmyard. A ruined wall can be seen in the distance.")}
+        self.assertEqual(sc.place_courses(rooms)["yard"][1], "place")
+
+    def test_a_place_is_not_made_by_words_about_elsewhere(self):
+        self.assertFalse(sc.is_place({"text": "To the far south small fences surrounding cultivated fields can be spotted."}))
+        self.assertTrue(sc.is_place({"text": "A heap of bones lies in the far southwest corner and a fence surrounds you."}))
 
 
 class BuiltPlaces(unittest.TestCase):

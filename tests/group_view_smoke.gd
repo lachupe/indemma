@@ -73,6 +73,15 @@ func run() -> void:
 	var tight: Dictionary = tiers(GroupView.arrange(group(7), shipped, 1, 2))
 	check(tight.values().count(GroupView.CORE) == 1 and tight.values().count(GroupView.SMALL) == 2, "what fits cuts the capacity: %s" % tight)
 
+	var dragged: Dictionary = GroupView.clean({"core_places": 2, "most_shown": 3, "order": ["merry", "Sam", "gandalf", "sam", "x"]})
+	check(dragged["order"] == (["merry", "sam", "gandalf"] as Array[String]), "the dragged order keeps each name once: %s" % [dragged["order"]])
+	check(GroupView.shown_keys(GroupView.arrange(group(5), dragged)) == (["merry", "sam", "gandalf"] as Array[String]),
+		"members stand in the dragged order, the others after them")
+	dragged["members"] = [{"name": "Gimli", "as": "core"}]
+	var picked: Array[Dictionary] = GroupView.arrange(group(5), dragged)
+	check(tiers(picked)["Gimli"] == GroupView.CORE and tiers(picked)["Merry"] == GroupView.CORE and tiers(picked)["Sam"] == GroupView.SMALL,
+		"a hand-chosen core member keeps a core place whatever the dragged order: %s" % tiers(picked))
+
 	var asking: Dictionary = GroupView.clean({"new_members": "ask", "members": [{"name": "Sam", "as": "auto"}, {"name": "Merry", "as": "hidden"}]})
 	var asked: Dictionary = tiers(GroupView.arrange(group(4), asking))
 	check(asked["Sam"] == GroupView.CORE, "with new members asked, an enabled member is shown: %s" % asked)

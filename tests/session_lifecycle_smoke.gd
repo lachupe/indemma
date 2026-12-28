@@ -11,16 +11,17 @@ extends "res://tests/test_support.gd"
 
 ## The listeners of the link's state, in the order they are called (file of the object that owns each).
 const LINK_ORDER: Array[String] = [
-	"room_chars.gd", "collector.gd", "quiet_read.gd", "transcript_filter.gd", "important_log.gd", "session_gate.gd", "session_controller.gd",
+	"room_chars.gd", "collector.gd", "quiet_read.gd", "transcript_filter.gd", "important_log.gd", "session_gate.gd", "session_controller.gd", "teleport_look.gd",
 	"account_screen.gd", "session_controller.gd", "live_capture.gd", "profiles_controller.gd", "start_controller.gd",
 	"log_off_controller.gd",
 ]
 ## The same for MMapper's session state.
 const SESSION_ORDER: Array[String] = [
-	"collector.gd", "quiet_read.gd", "transcript_filter.gd", "important_log.gd", "session_gate.gd", "char_level_request.gd",
+	"hold_present", "collector.gd", "quiet_read.gd", "transcript_filter.gd", "important_log.gd", "session_gate.gd", "char_level_request.gd",
 	"known_skills.gd",
-	"char_stat_request.gd", "session_controller.gd", "account_screen.gd", "session_controller.gd", "startup_watch.gd", "client_events.gd", "inventory.gd",
+	"char_stat_request.gd", "teleport_look.gd", "session_controller.gd", "account_screen.gd", "session_controller.gd", "startup_watch.gd", "client_events.gd", "inventory.gd",
 	"trade_state.gd", "door_state.gd", "live_capture.gd", "profiles_controller.gd", "start_controller.gd", "log_off_controller.gd",
+	"release_present",
 ]
 
 var failed: bool = false
@@ -37,7 +38,9 @@ func _initialize() -> void:
 func owner_file(handler: Callable) -> String:
 	var target: Object = handler.get_object()
 	var script: Script = target.get_script() as Script if target != null else null
-	return script.resource_path.get_file() if script != null else "?"
+	if script == null:
+		return "?"
+	return script.resource_path.get_file() if not script.resource_path.is_empty() else String(handler.get_method())
 
 ## Every listener of the link's state and of the session's state notes its owner as it is called: the router says so for its
 ## own and the lifecycle's, and the lifecycle's own hooks (which only pass the notification on) are left out.
@@ -59,7 +62,27 @@ func link_state(state: String) -> Array[String]:
 	link.set_state(state)
 	return trace.duplicate()
 
+func fresh_order() -> void:
+	var wire := MumeLink.new()
+	var lifecycle := SessionLifecycle.new()
+	lifecycle.link = wire
+	var router := PackageRouter.of(wire)
+	var events: Array[String] = []
+	lifecycle.on_link_state(SessionLifecycle.Stage.WATCHERS, func(_s: String) -> void: events.append("watch"))
+	lifecycle.on_session_state(SessionLifecycle.Stage.CONTROL, func(_s: Dictionary) -> void: events.append("control"))
+	router.on_link_state(func(_s: String) -> void: events.append("link"))
+	router.on_session_state(func(_s: Dictionary) -> void: events.append("session"))
+	router.on(Protocol.MMAPPER_SESSION_STATE, func(_p: String, _s: Variant) -> void: events.append(wire.role))
+	lifecycle.on_session_state(SessionLifecycle.Stage.LOGIN, func(_s: Dictionary) -> void: events.append("login"))
+	lifecycle.on_link_state(SessionLifecycle.Stage.REQUESTS, func(_s: String) -> void: events.append("request"))
+	wire.set_state("connected")
+	wire.dispatch(Protocol.MMAPPER_SESSION_STATE, {"role": "driving"})
+	check(events == ["request", "link", "watch", "driving", "login", "session", "control"],
+		"fresh stages run in order with current role and independent listeners in place: %s" % [events])
+	wire.free()
+
 func run() -> void:
+	fresh_order()
 	root.size = Vector2i(1600, 900)
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false

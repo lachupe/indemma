@@ -6,9 +6,9 @@ const SpaceFixture = preload("res://tests/space_fixture.gd")
 var failed: bool = false
 
 func room(id: String, terrain: String, position: Array, ways: Dictionary, door: String = "", flags: Array = []) -> Dictionary:
-	var entry: Dictionary = {"room_id": id, "server_id": "", "name": "Room " + id, "attributes": {},
+	var entry: Dictionary = {"room_id": id, "server_id": "", "name": "" if "DEATHTRAP" in flags else "Room " + id, "attributes": {},
 		"map_position_enu": position,
-		"fields": {"terrain": [terrain], "description": ["A plain place."], "sundeath": ["SUNDEATH" if terrain == "FIELD" else "NO_SUNDEATH"],
+		"fields": {"terrain": [terrain], "description": ["" if "DEATHTRAP" in flags else "A plain place."], "sundeath": ["SUNDEATH" if terrain == "FIELD" else "NO_SUNDEATH"],
 			"loadflag": flags},
 		"exits": {}}
 	for direction: String in ways:
@@ -65,8 +65,7 @@ func run() -> void:
 	check(not shows_sky(lighting), "a deathtrap leaves the sky as a mouth has it")
 
 	lighting.enter(catalogue, overlay, "11", true)
-	var mouth_sky: Dictionary = MapLighting.through_mouth(lighting.outdoor(), lighting.mouth)
-	check((lighting.current["horizon"] as Color).is_equal_approx(mouth_sky["horizon"]), "beside a field drawn right there the sky is left as a mouth has it")
+	check(shows_sky(lighting), "beside a field drawn right there the sky is not mixed with the rock: %s of %s" % [lighting.current["horizon"], lighting.outdoor()["horizon"]])
 
 	end_test(1 if failed else 0)
 

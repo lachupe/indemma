@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import itertools
 import json
 import os
@@ -32,11 +33,14 @@ def ground_emit(cell, key, points, frame="world", storey=0):
     return game_file.encode({"frame": frame, "storey": storey, "cell": list(cell), "batches": [row], "record": record}, native=True)
 
 
-def trees_emit(count):
-    rows = [{"kind": "full|own|tree_oak", "own": count, "extra": 0, "position": [[float(k), 0.0, 1.0] for k in range(count)],
+def trees_emit(count, kit="full", saturation=0.20001):
+    rows = [{"kind": kit + "|own|tree_oak", "own": count, "extra": 0, "position": [[float(k), 0.0, 1.0] for k in range(count)],
              "yaw": [0.5] * count, "scale": [1.0] * count, "rise": [1.0] * count, "colour": [[0.5, 0.5, 0.5]] * count,
              "class": [1] * count, "rank": [k for k in range(count)], "start": [0.0] * count}]
-    return game_file.encode({"record": game_file.encode({"models": {}, "marks": {}}, native=True), "rows": rows}, native=True)
+    tint = game_file.Colour(0.125, 0.25, 0.5, 1.0)
+    appearance = game_file.encode(["region", tint, saturation, tint, False, "prefix", "suffix", False, ""], native=True)
+    return game_file.encode({"record": game_file.encode({"models": {}, "marks": {}}, native=True), "rows": rows,
+                             "appearance": appearance}, native=True)
 
 
 def room(id_, cell, points, stamp, key="ground|land", storey=0, trees=0, asks=()):
@@ -74,6 +78,7 @@ class RoomTilesStore(unittest.TestCase):
         produce.sweep(self.store, seen)
         with self.store.tx() as tx:
             tx.put(kinds.FILE, "code", {"src/x.gd": "ab" * 32}, produce.STEP)
+            tx.put(kinds.FILE, "rooms", "ef" * 32, produce.STEP)
             tx.put(kinds.FILE, "dial", "cd" * 32, produce.STEP)
 
     def bake(self, rooms):
@@ -82,11 +87,45 @@ class RoomTilesStore(unittest.TestCase):
         written = export.run(self.store, self.folder, say=self.said.append)
         return redone, written, pack.read_rooms_file(os.path.join(self.folder, kinds.OUT))
 
+    def test_dressing_table_shares_exact_inputs_and_a_light_only_edit_matches_cold(self):
+        def table(result):
+            tile = result.tile(result.room(10)[1])
+            records, _ = pack.read_tile(tile, variant=True)[pack.GEOMETRY]
+            return game_file.decode(records[pack.NO_ROOM])
+
+        self.rooms[1]["cell"] = [1, 0]
+        self.rooms[1]["families"] = {"trees.light": {"stamp": "light", "emit": trees_emit(1, "light")}}
+        self.rooms[2]["cell"] = [2, 0]
+        _, _, original = self.bake(self.rooms)
+        indexes, looks = table(original)
+        self.assertEqual(list(indexes), [0, 0, -1])
+        self.assertEqual(len(looks), 1)
+        self.assertIsInstance(looks[0][1], game_file.Colour)
+        self.rooms[1]["families"]["trees.light"] = {"stamp": "changed", "emit": trees_emit(1, "light", 0.20002)}
+        redone, written, edited = self.bake(self.rooms)
+        self.assertEqual(redone, 1)
+        self.assertTrue(written)
+        indexes, looks = table(edited)
+        self.assertEqual(list(indexes), [0, 1, -1])
+        self.assertEqual([look[2] for look in looks], [0.20001, 0.20002])
+        warm = (Path(self.folder) / kinds.OUT).read_bytes()
+        cold = Store(os.path.join(self.folder, "cold.sqlite"))
+        self.addCleanup(cold.close)
+        with patch.object(self, "store", cold):
+            self.bake(self.rooms[::-1])
+        self.assertEqual((Path(self.folder) / kinds.OUT).read_bytes(), warm)
+
+    def test_both_dressing_kits_must_agree(self):
+        self.rooms[0]["families"]["trees.light"] = {"stamp": "light", "emit": trees_emit(1, "light", 0.7)}
+        with self.assertRaisesRegex(ValueError, "room 10"):
+            self.bake(self.rooms)
+
     def test_pieces_to_tiles_to_file_read_back(self):
         _, written, made = self.bake(self.rooms)
         self.assertTrue(written)
         self.assertEqual(sorted(r[0] for r in made.rooms), [10, 11, 12, 13])
         self.assertEqual(len(made.tiles), 4)
+        self.assertEqual(made.stamps["rooms.var"], "ef" * 32)
         self.assertEqual(made.stamps["dial"], "cd" * 32)
         for row in made.rooms:
             tile = pack.read_tile(made.tile(row[1]), variant=True)
@@ -130,9 +169,38 @@ class RoomTilesStore(unittest.TestCase):
             tx.put(produce.FACT, "mume:11", dict(fact, terrain="FOREST"), "rooms", fields=True)
             self.assertIsNone(produce.select(tx, produce.STEP, "initial:edit")[0])
 
+    def test_manifest_keeps_first_use_counts_and_room_dependent_work_in_catalogue_order(self):
+        order = {"ids": ["20", "2", "3", "7", "8", "9"], "digest": "paired"}
+        places = {"20": {"preload": ["lamp", "sign", "lamp"]}, "2": {"preload": None},
+                  "3": {"preload": ["sign", "tree"]}, "7": {"preload": []}, "8": {}}
+        made = game_file.decode(export.preload_of(order, places))
+        self.assertEqual(made, {"order": "paired", "events": [["lamp", 2], ["sign", 2], ["2"], ["tree", 1], ["8"], ["9"]]})
+
+    def test_manifest_tracks_tile_edits_and_missing_rows(self):
+        order = {"ids": ["11", "10", "12", "13"], "digest": "paired"}
+        with self.store.tx() as tx:
+            tx.put(kinds.FILE, "order", order, produce.STEP)
+
+        def events(made):
+            end = max(row[4] + row[5] for row in made.tiles)
+            raw = made.body[end:]
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), made.stamps["prop_preload_v1"])
+            return game_file.decode(raw)["events"]
+
+        for name in ("lamp", "sign", "lamp"):
+            payload = {"poses": b"", "demand": game_file.Strings([name, name]), "by_room": False}
+            self.rooms[1]["families"] = {"props": {"stamp": name, "emit": game_file.encode(payload, native=True)}}
+            _, _, made = self.bake(self.rooms)
+            self.assertEqual(events(made), [[name, 2]])
+        del self.rooms[1]
+        _, _, made = self.bake(self.rooms)
+        self.assertEqual(events(made), [["11"]])
+
     def test_props_without_ground_repack_only_the_changed_tile_and_remove_the_last_pose(self):
-        def place(x):
-            return {"props": {"stamp": str(x), "emit": game_file.encode({"lamp": {"x": x}}, native=True)}}
+        def place(x, demand=("lamp",)):
+            poses = game_file.encode({"lamp": {"x": x}}, native=True)
+            blob = game_file.encode({"poses": poses, "demand": game_file.Strings(demand)}, native=True)
+            return {"props": {"stamp": str((x, demand)), "emit": blob}}
 
         self.rooms[1]["families"] = place(2)
         _, _, original = self.bake(self.rooms)
@@ -146,7 +214,20 @@ class RoomTilesStore(unittest.TestCase):
         records, batches = pack.read_tile(result.tile(row[1]), variant=True)[pack.GEOMETRY]
         self.assertFalse(batches)
         slots = game_file.decode(records[row[2]])
-        self.assertEqual(game_file.decode(slots[kinds.FAMILIES.index("props")]), {"lamp": {"x": 4}})
+        pose_slot = kinds.FAMILIES.index("props")
+        self.assertEqual(game_file.decode(slots[pose_slot]), {"lamp": {"x": 4}})
+        self.assertEqual(slots[pose_slot + 1], game_file.Strings(("lamp",)))
+        changed = ("bridge:rope", "house:shire", "bridge:rope")
+        self.rooms[1]["families"] = place(4, changed)
+        redone, written, result = self.bake(self.rooms)
+        self.assertEqual(redone, 1)
+        self.assertTrue(written)
+        row = result.room(11)
+        records, _ = pack.read_tile(result.tile(row[1]), variant=True)[pack.GEOMETRY]
+        edited = game_file.decode(records[row[2]])
+        self.assertEqual(edited[pose_slot], slots[pose_slot])
+        self.assertIsInstance(edited[pose_slot + 1], game_file.Strings)
+        self.assertEqual(edited[pose_slot + 1], changed)
         self.assertEqual(self.bake(self.rooms)[0], 0)
         del self.rooms[1]
         redone, written, result = self.bake(self.rooms)
@@ -287,6 +368,7 @@ class RoomTilesStore(unittest.TestCase):
             rows = [sample[key] for key in (request["rooms"] if request["rooms"] is not None else sorted(sample))]
             (folder / "shard_0_000000.emit").write_bytes(game_file.encode(rows, native=True))
             (folder / produce.FEET).write_bytes(game_file.encode([], native=True))
+            (folder / produce.ORDER).write_bytes(game_file.encode(game_file.Strings(["11", "12"]), native=True))
             (folder / "shard_0.dial").write_text("cd" * 32)
             (folder / produce.FEET).write_bytes(game_file.encode([], native=True))
             (Path(kwargs["env"][keyed_table.PARTS_ENV]) / (keyed_table.PARTS_FILE + "1.txt")).write_text("")
@@ -490,6 +572,7 @@ class RoomTilesTables(unittest.TestCase):
         (folder / "shard_0_000000.emit").write_bytes(game_file.encode(rows, native=True))
         if self.stop_after is not None:
             return Ended(1)
+        (folder / produce.ORDER).write_bytes(game_file.encode(game_file.Strings(["11", "12"]), native=True))
         (folder / "shard_0.dial").write_text("cd" * 32)
         (folder / produce.FEET).write_bytes(game_file.encode([], native=True))
         (Path(kwargs["env"][keyed_table.PARTS_ENV]) / (keyed_table.PARTS_FILE + "1.txt")).write_text("\n".join(sorted(read)))
@@ -709,6 +792,56 @@ class RoomTilesTables(unittest.TestCase):
         self.stop_after = None
         self.assertEqual(self.run_step(), 4)
         self.assertEqual(self.run_step(), 0)
+
+
+class RoomTilesPackedPool(unittest.TestCase):
+    def _put(self, store, rooms):
+        seen = set()
+        produce.put_chunk(store, rooms, CODE, seen, DATA)
+        with store.tx() as tx:
+            tx.put(kinds.FILE, "code", {"src/x.gd": "ab" * 32}, produce.STEP)
+            tx.put(kinds.FILE, "dial", "cd" * 32, produce.STEP)
+
+    def _run_pack(self, store, workers):
+        with patch.dict(os.environ, {"BAKE_PIECE_WORKERS": str(workers)}):
+            return packed.run(store, lambda _line: None)
+
+    def _snapshot(self, store, out_dir):
+        os.makedirs(out_dir, exist_ok=True)
+        export.run(store, out_dir, lambda _line: None)
+        r = store.reader()
+        return r.all_bytes(kinds.TILE), r.all_bytes(kinds.TILE_OF), Path(out_dir, kinds.OUT).read_bytes()
+
+    def test_one_and_four_workers_pack_identical_bytes_full_and_partial(self):
+        from bake.shared import piece_runner
+        pts = np.array([[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]], np.float32)
+        rooms = [room(str(100 + k), (k * kinds.CELLS, 0), pts + float(k), f"s{k}", trees=2 if k % 2 == 0 else 0)
+                 for k in range(12)]
+        with tempfile.TemporaryDirectory() as tmp:
+            s1 = Store(os.path.join(tmp, "s1.sqlite"))
+            s4 = Store(os.path.join(tmp, "s4.sqlite"))
+            try:
+                self._put(s1, rooms)
+                self._put(s4, rooms)
+                n1 = self._run_pack(s1, 1)
+                since = len(piece_runner.RUNS)
+                n4 = self._run_pack(s4, 4)
+                self.assertEqual(n1, 12)
+                self.assertEqual(n4, 12)
+                self.assertTrue(any(w > 1 for name, _c, w, _s, _p in piece_runner.RUNS[since:] if name == packed.STEP))
+                self.assertEqual(self._snapshot(s1, os.path.join(tmp, "o1")),
+                                 self._snapshot(s4, os.path.join(tmp, "o4")))
+                edited = [room(str(100 + k), (k * kinds.CELLS, 0), pts + float(k) + 0.5, f"e{k}", trees=3)
+                          for k in (0, 5)]
+                self._put(s1, edited)
+                self._put(s4, edited)
+                self.assertEqual(self._run_pack(s1, 1), 2)
+                self.assertEqual(self._run_pack(s4, 4), 2)
+                self.assertEqual(self._snapshot(s1, os.path.join(tmp, "o1p")),
+                                 self._snapshot(s4, os.path.join(tmp, "o4p")))
+            finally:
+                s1.close()
+                s4.close()
 
 
 if __name__ == "__main__":

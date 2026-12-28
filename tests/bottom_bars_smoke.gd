@@ -70,7 +70,7 @@ func run() -> void:
 		"the stats block, the mode letters and the skill and spell buttons show once the character is in the game")
 	check(not target.visible, "and the fight line does not, with no fight and no target")
 	var console: ConsolePanel = app.console
-	var right_edge: float = hud.screen.x - Hud.EDGE_PAD
+	var right_edge: float = hud.right_edge(hud.screen)
 	check(absf(hud.bars.get_rect().end.y - (hud.screen.y - Hud.BOTTOM_INSET)) < 0.5 and hud.bars.position.x >= console.get_rect().end.x
 		and hud.bars.get_rect().end.x <= stats.get_global_rect().position.x and not hud.bars.get_rect().intersects(console.get_rect()),
 		"the bars stand on the bottom inset, between the log and the lower right: %s by %s" % [hud.bars.get_rect(), console.get_rect()])
@@ -78,11 +78,11 @@ func run() -> void:
 	var purse_at: Rect2 = hud.status_corner.purse_money.get_global_rect()
 	var progress_at: Rect2 = hud.status_corner.progress_row.get_global_rect()
 	var system_at: Rect2 = hud.system.get_global_rect()
-	check(absf(stats.get_global_rect().end.x - right_edge) < 0.5 and absf(purse_at.end.x - right_edge) < 0.5 and absf(system_at.end.x - right_edge) < 0.5
+	check(absf(stats.get_global_rect().end.x - right_edge) < 0.5 and absf(purse_at.end.x - right_edge) < 0.5 and absf(system_at.end.x - right_edge - hud.strip_reserve()) < 0.5
 		and settings_at.end.x <= purse_at.position.x + 0.5
 		and absf(system_at.end.y - (hud.screen.y - Hud.EDGE_PAD * 0.5)) < 0.5
 		and settings_at.end.y <= system_at.position.y
-		and absf(stats.get_global_rect().end.y - (settings_at.position.y - Hud.STATUS_GUTTER * 2.0 - StatusCorner.PROGRESS_HEIGHT)) < 0.5
+		and absf(stats.get_global_rect().end.y - (settings_at.position.y - Hud.STATUS_GUTTER * 2.0 - StatusCorner.PROGRESS_ROW)) < 0.5
 		and hud.status_corner.progress_row.visible and progress_at.position.y >= stats.get_global_rect().end.y
 		and progress_at.end.y <= settings_at.position.y,
 		"the stats, XP/TP bars, the settings and purse over the system strip on the bottom inset, right-aligned: %s, %s, %s on %s" % [stats.get_global_rect(), settings_at, system_at, hud.screen])
@@ -269,7 +269,9 @@ func run() -> void:
 	check(hud.effects.trouble_words().is_empty(), "no trouble on the status line while nothing troubles the character")
 	link.feed([ProtocolFrames.group_set([{"id": 1, "name": "Tester", "type": "you", "hungry": true, "blind": false}])])
 	link.feed([ProtocolFrames.char_stat({"ob": 60, "db": -5, "pb": 55, "condition": ["thirsty"], "affects": [],
-		"wounds": ["a light wound at the head (clean)", "a deep wound at the leg (clean)"]})])
+		"wounds": ["a light wound at the head (clean)", "a deep wound at the leg (clean)"]}),
+		ProtocolFrames.char_affects([{"name": "wound", "source": "stat", "severity": "light", "location": "head", "state": "clean"},
+			{"name": "wound", "source": "stat", "severity": "deep", "location": "leg", "state": "clean"}])])
 	hud.effects.refresh()
 	await settle(2)
 	var troubles: PackedStringArray = hud.effects.trouble_words()
@@ -277,8 +279,8 @@ func run() -> void:
 	check(hud.effects.visible and "Hungry" in troubles and str(sources.get("hungry", "")).contains("group"), "hungry from the player's own group member")
 	check("Thirsty" in troubles and str(sources.get("thirsty", "")).contains("stat"), "thirsty from the last stat")
 	check(not "Blind" in troubles and not sources.has("blind"), "a false affect has no word")
-	check("Wounds 2" in troubles and str(sources.get("wounds", "")).contains("deep wound at the leg"), "the wounds counted, each listed by the source")
 	var wounds_cell: Button = hud.effects.trouble_cells["wounds"]
+	check("Wounds 2" in troubles and wounds_cell.tooltip_text.contains("Deep wound, leg"), "the wounds counted, each named on hover: %s" % wounds_cell.tooltip_text)
 	check(hud.effects.get_parent() == hud.status_corner.rows
 		and absf(hud.effects.get_global_rect().end.y - (hud.variables.get_global_rect().position.y - StatusCorner.GROUP_GAP)) < 0.5
 		and absf(hud.effects.get_global_rect().end.x - right_edge) < 0.5
@@ -397,8 +399,8 @@ func run() -> void:
 	check(hud.skill_buttons.cell_names() == ["Kill", "bash", "kick", "rescue", "Open", "Close"]
 		and hud.spell_buttons.cell_names() == ["Unlock", "Lock", "chill touch", "magic missile", "cure light", "armour"],
 		"the slots are the default commands and the table's skills and spells, the passive ones left out: %s %s" % [hud.skill_buttons.cell_names(), hud.spell_buttons.cell_names()])
-	check(bash.tooltip_text.is_empty() and KeyHints.hint_of(bash).contains("bash 2.orc") and KeyHints.hint_of(bash).contains("Fair"),
-		"a skill has no tooltip; its hint says what a click sends and MUME's word for how well it is known: %s" % KeyHints.hint_of(bash))
+	check(bash.tooltip_text.is_empty() and KeyHints.hint_of(bash).begins_with("bash 2.orc") and KeyHints.hint_of(bash).contains("Fair"),
+		"a skill has no tooltip; its hint begins with what a click sends, its key standing in the cell's corner, and MUME's word for how well it is known: %s" % KeyHints.hint_of(bash))
 	check(KeyHints.hint_of(hud.spell_buttons.buttons[hud.spell_buttons.place_named("magic missile")]).contains("10 mana"),
 		"a spell's: its mana: %s" % KeyHints.hint_of(hud.spell_buttons.buttons[hud.spell_buttons.place_named("magic missile")]))
 	mark = link.sent.size()
@@ -439,6 +441,78 @@ func run() -> void:
 	hud.messages.ages[line] = FloatingMessages.HOLD_SECONDS + FloatingMessages.FADE_SECONDS + 1.0
 	await settle(2)
 	check(hud.messages.lines().is_empty(), "and goes")
+
+	var prompt: PromptField = app.commands.prompt
+	for window: Vector2i in [Vector2i(1920, 1163), Vector2i(1280, 720)]:
+		root.size = window
+		await settle(4)
+		for index: int in FloatingMessages.MAX_LINES:
+			hud.messages.add("Gandalf tells you 'Fly %d!'" % index)
+		prompt.ask("say:", "say %s")
+		await settle(3)
+		var lifted: float = hud.bars.position.y - Hud.STRIP_GAP - QuickStrip.HEIGHT - Hud.MARGIN - hud.screen.y * 0.075
+		var lowest: Rect2 = (hud.messages.get_child(FloatingMessages.MAX_LINES - 1) as Control).get_global_rect()
+		var highest: Rect2 = (hud.messages.get_child(0) as Control).get_global_rect()
+		check(absf(lowest.end.y - lifted) < 1.0,
+			"%s: the lowest floating line ends 7.5%% of the height above the strip's margin: %.1f for %.1f" % [window, lowest.end.y, lifted])
+		check(prompt.visible and highest.position.y >= prompt.get_global_rect().end.y,
+			"%s: five one-line messages stay clear of the prompt field: %s under %s" % [window, highest, prompt.get_global_rect()])
+		prompt.cancel()
+		hud.messages.clear()
+		await settle(2)
+	for window: Vector2 in [Vector2(1280, 720), Vector2(1920, 1080)]:
+		hud.layout(window / UiScale.total(&"auto", window))
+		var narrow_share: float = maxf(hud.stats_width() - hud.strip_reserve(), 240.0)
+		var corner_width: float = hud.effects.size.x
+		var row: Rect2 = hud.fight_row.get_global_rect()
+		var cell: float = (hud.skill_buttons.buttons[0] as Button).get_combined_minimum_size().x
+		check(not hud.cell_row.vertical and is_equal_approx(cell, ActionButtons.CELL_SIZE)
+			and row.position.x >= console.get_global_rect().end.x and row.end.x <= hud.status_corner.left(),
+			"%s: the action row keeps its full-size cells on one row between the log and the lower right: cell %.0f, %s, the lower right from %.0f"
+			% [window, cell, row, hud.status_corner.left()])
+		check(corner_width > narrow_share + (40.0 if window.x == 1920.0 else 0.0),
+			"%s: the lower right takes the width the log and the cells leave free: %.0f over %.0f" % [window, corner_width, narrow_share])
+		print("%s: the lower right %.0f wide, by its share alone %.0f" % [window, corner_width, narrow_share])
+	root.size = Vector2i(1920, 1080)
+	UiScale.refresh(root)
+	hud.quick.clear()
+	link.feed([ProtocolFrames.char_vitals({"opponent": "", "opponent-hits": "", "position": "resting"})])
+	await settle(4)
+	var resting_width: float = hud.effects.size.x
+	var share_width: float = maxf(hud.stats_width() - hud.strip_reserve(), 240.0)
+	check(not target.visible and not hud.quick.visible and resting_width > share_width + 40.0,
+		"with no fight line and no quick button the lower right is wide: %.0f over %.0f" % [resting_width, share_width])
+	hud.quick.put("Go 1", "look", QuickButtons.PRIORITY_USUAL)
+	await settle(3)
+	check(is_equal_approx(hud.effects.size.x, resting_width), "a quick button that fits beside it leaves the lower right as wide: %.0f" % hud.effects.size.x)
+	link.feed([ProtocolFrames.room_chars_set([{"id": 8, "name": "a big orc", "type": "npc", "fighting": "you"}]),
+		ProtocolFrames.char_vitals({"opponent": "a big orc", "opponent-hits": "hurt", "position": "fighting"})])
+	await settle(4)
+	var widths: Array[float] = [hud.effects.size.x]
+	for number: int in range(2, QuickButtons.MOST + 1):
+		if is_equal_approx(widths[-1], share_width):
+			break
+		hud.quick.put("Go %d" % number, "look %d" % number, QuickButtons.PRIORITY_USUAL)
+		await settle(3)
+		widths.append(hud.effects.size.x)
+	check(target.visible and widths.all(func(width: float) -> bool: return is_equal_approx(width, resting_width) or is_equal_approx(width, share_width))
+		and is_equal_approx(widths[-1], share_width),
+		"the filled fight line and quick buttons take the lower right back to its share in one step: %s" % [widths])
+	check(hud.quick.drawn_labels().size() == hud.quick.entries.size() and hud.fight_row.get_global_rect().end.x <= hud.status_corner.left(),
+		"and every quick button the width by share has room for is drawn, clear of it: %s of %s, %s, the line wants %.0f"
+		% [hud.quick.drawn_labels(), hud.quick.labels(), hud.fight_row.get_global_rect(), hud.action_line_width()])
+	print("(1920, 1080) filled: lower right %s, the line wants %.0f, drawn %s" % [widths, hud.action_line_width(), hud.quick.drawn_labels()])
+	for label: String in hud.quick.labels().slice(1):
+		hud.quick.take(label)
+	await settle(3)
+	check(is_equal_approx(hud.effects.size.x, share_width), "an offer that leaves in the fight does not move the lower right: %.0f" % hud.effects.size.x)
+	hud.quick.clear()
+	link.feed([ProtocolFrames.char_vitals({"opponent": "", "opponent-hits": "", "position": "resting"})])
+	await settle(4)
+	check(not target.visible and is_equal_approx(hud.effects.size.x, resting_width), "with both gone it is wide again: %.0f" % hud.effects.size.x)
+	root.content_scale_factor = 1.0
+	root.size = Vector2i(2200, 800)
+	await settle(4)
 
 	var calls: GroupCalls = hud.group_calls()
 	var long_call := "Gandalf: DISENGAGE west now — trolls and wargs incoming from the bridge, fall back to the crossroads and hold"

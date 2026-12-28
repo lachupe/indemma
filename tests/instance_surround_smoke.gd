@@ -404,6 +404,13 @@ func check_held_floor(window: MapWindow, surround: InstanceSurround) -> void:
 	surround.process_frame_work(0.0)
 	surround.finish()
 
+static func sun_on(lighting: MapLighting, part: VisualInstance3D) -> float:
+	var total: float = 0.0
+	for light: DirectionalLight3D in [lighting.sun, lighting.rock_sun, lighting.open_sun_light]:
+		if part != null and light.light_cull_mask & part.layers:
+			total += light.light_energy
+	return total
+
 static func left_hole(surround: InstanceSurround, id: String) -> bool:
 	return surround.holds_hole_left_to_land(id)
 
@@ -457,11 +464,14 @@ func explore(xml_path: String, overlay_path: String) -> void:
 	var surround: InstanceSurround = window.surround
 	check(surround.visible and surround.body != null and surround.rock != null and surround.ground != null,
 		"A surround stands round the instance's rooms, rock and ground")
-	check(surround.rock != null and surround.rock.layers == RenderLayers.ROCK_LAYER, "the rock on the rock's layer")
 	check(surround.counts.get(SkyRule.UNDERGROUND, 0) == 1 and surround.counts.get(SkyRule.OPEN, 0) == 1,
 		"made from each room's own sky: %s" % [surround.counts])
 	check(int(surround.stats.get("rock", 0)) > 0 and int(surround.stats.get("ground", 0)) > 0, "rock and ground both: %s" % [surround.stats])
 	print("Surround in the explorer: %s" % [surround.stats])
+	lighting.snap(lighting.sky)
+	check(lighting.outside_seen and sun_on(lighting, surround.ground) > 0.5, "The hall sees the ground outside in the sun: %.2f" % sun_on(lighting, surround.ground))
+	check(surround.rock != null and is_equal_approx(sun_on(lighting, surround.rock), sun_on(lighting, surround.ground)),
+		"and the hill's rock beside that ground has the same sun: %.2f against %.2f" % [sun_on(lighting, surround.rock), sun_on(lighting, surround.ground)])
 	timing_check(float(surround.stats.get("rooms_ms", 1e9)) < 50.0, "and the main thread's share made quickly: %.1f ms" % float(surround.stats.get("rooms_ms", -1.0)))
 	var hall: Vector3 = window.center("60")
 	var court: Vector3 = window.center("61")

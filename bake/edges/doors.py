@@ -8,6 +8,7 @@ from bake.shared.common import PROJECT
 from bake.edges import hand_entrances
 from bake.sockets import gem_layout
 from bake.inputs import hand_layers, ring_course
+from bake.room_rules import model_doors
 from bake.room_rules.room_facts import presentation as p
 from bake.room_rules.room_facts import reads, words
 from bake.room_rules.room_facts.catalogue import OPPOSITE, SIDES
@@ -465,8 +466,8 @@ def door_read(step, rid, direction):
 def mume_door(step, edge):
     for face in ("a", "b"):
         room = edge.get(face, "")
-        direction = edge.get("dir_" + face, "")
-        if room in step.catalogue.rooms and direction in SIDES and "DOOR" in step.catalogue.exits_of(room).get(direction, {}).get("flags", ()):
+        direction = edge.get("flight_" + face) or edge.get("dir_" + face, "")
+        if room in step.catalogue.rooms and direction and "DOOR" in step.catalogue.exits_of(room).get(direction, {}).get("flags", ()):
             return True
     return False
 
@@ -520,6 +521,32 @@ class Doors:
         if stated:
             made["leaf_said"] = stated
         return made
+
+    def flight(self, edge):
+        from bake.edges import door_look
+        step = self.step
+        chosen = next((f for f in ("b", "a") if edge["flight_" + f] == "up"), "a" if edge["flight_a"] else "b")
+        other = "b" if chosen == "a" else "a"
+        rid, direction, far = edge[chosen], edge["flight_" + chosen], edge[other]
+        side_way = edge["dir_" + chosen]
+        entry = step.catalogue.exits_of(rid).get(direction, {})
+        names = [door_name(step, edge[f], edge["flight_" + f] or edge["dir_" + f]) for f in ("a", "b")]
+        called = door_name(step, rid, direction)
+        named = door_named(called, names, False)
+        look = boundary.door_look(step, rid, SIDES.index(side_way), named)
+        covered = edge["discovery"]["hidden"]
+        held = {"flags": list(entry.get("door_flags", ())), "names": names, "called": called, "named": named,
+                "family": boundary.door_family(named), "look": look, "secret": p.secret_door(entry),
+                "cover": cover_of(look, named) if covered else "", "face": chosen, "size": 1.0}
+        facts = self.look_facts(rid, side_way, held=held, record=edge, entry=entry, far=far)
+        return dict(held, **door_look.of(facts))
+
+    def flight_door(self, rid, direction):
+        step = self.step
+        if not boundary.doored_flight(step, rid, list(step.layout.beside(rid, SIDES.index(direction)))):
+            return {}
+        edge = self.records.record(rid, direction)
+        return edge["door"] if edge is not None and (edge.get("flight_a") or edge.get("flight_b")) else {}
 
     def unmapped(self, rid, direction):
         own = self.step.catalogue.exits_of(rid).get(direction, {})
@@ -593,19 +620,19 @@ class Doors:
         own = self.step.catalogue.exits_of(rid).get(direction, {}) if rid in self.step.catalogue.rooms else {}
         return p.visible_exit(own) and to in own.get("outgoing", ()) and "DOOR" in own.get("flags", ()) and not self.face_secret(rid, direction)
 
-    def look_facts(self, rid, direction):
+    def look_facts(self, rid, direction, held=None, record=None, entry=None, far=""):
         from bake.edges import door_look, kit_face
         from bake.room_rules.room_facts import look as look_rules
-        held = self.own_door(rid, direction)
+        held = held or self.own_door(rid, direction)
         if not held or direction not in SIDES:
             return {}
         step = self.step
         side = SIDES.index(direction)
-        edge = self.records.record(rid, direction)
+        edge = record if record is not None else self.records.record(rid, direction)
         closure = {} if edge is None else edge["closure_a"] if rid == edge["a"] else edge["closure_b"] if rid == edge["b"] else {}
         kind = str(closure.get("kind", "none"))
         wall = look_rules.wall_look(step.resolve(rid).get("materials"))
-        far = p.far_end(step, rid, direction)
+        far = far or p.far_end(step, rid, direction)
         if not wall and far in step.catalogue.rooms:
             wall = look_rules.wall_look(step.resolve(far).get("materials"))
         beside = step.layout.beside(rid, side)
@@ -617,7 +644,7 @@ class Doors:
         reading = next((row for row in self.door_words(rid, direction, far) if str(row.get("kind", "")) in door_look.KIND_FAMILIES), {})
         kit = kit_face.of(step, rid, side)
         built = kit or (kit_face.of(step, far, SIDES.index(OPPOSITE[direction])) if far in step.catalogue.rooms else {})
-        return {"door": held, "shuts": mume_door(step, edge or {}), "entry": door_entry(step, rid, side), "side_kind": kind, "kit": kit, "built_kit": built, "wall_look": wall,
+        return {"door": held, "shuts": mume_door(step, edge or {}), "entry": entry or door_entry(step, rid, side), "side_kind": kind, "kit": kit, "built_kit": built, "wall_look": wall,
                 "palisade": boundary.palisade_gate(step, rid, side),
                 "hedge_gate": kind == "hedge" and bool(boundary.side_style(step, rid, side, beside, kind, step.land).get("gate", False)),
                 "plug": boundary.boulder_door(step, rid, side, beside), "log_big": log_big(step, rid, beside),
@@ -625,7 +652,7 @@ class Doors:
                 "words": self.door_words(rid, direction, far), "far_door": self.plain_door(far, OPPOSITE[direction], rid), "seen_gate": seen_gate(step.resolve(rid), side),
                 "city_gate": edge is not None and into_city(edge) and rid != edge.get(town_face(edge)) and not inside_fence, "own_gate": own_gate,
                 "inside_fence": inside_fence, "gem_palisade": inside_fence and gem_palisade(step, rid),
-                "hand_open": hand_open(step, rid, side),
+                "hand_open": hand_open(step, rid, side), "in_trunk": p.in_trunk_space(step, rid),
                 "walked": walked_way(step, rid, side),
                 "stated_open": bool(held.get("secret", False)) and str((step.resolve(rid).get("boundaries") or {}).get(direction, "")) == "none"}
 
@@ -652,7 +679,31 @@ class Doors:
         entry = self.entry_of(rid, SIDES.index(direction))
         if entry:
             door["entry"] = entry
+        word = self.unfound_word(rid, direction, door)
+        if word:
+            door["unfound"] = word
         return door
+
+    def unfound_word(self, rid, direction, door):
+        if not door.get("secret", False) or door.get("described", False):
+            return ""
+        row = (self.step.resolve(rid).get("way_stands") or {}).get(direction)
+        if row:
+            if not row["stands"]:
+                return "unnamed"
+            return "open" if row["opening"] else "closed"
+        return "unnamed" if self.leafless_front(rid, direction) else ""
+
+    def leafless_front(self, rid, direction):
+        step = self.step
+        far = p.far_end(step, rid, direction)
+        if far not in step.catalogue.rooms or not step.layout.house_model(far):
+            return False
+        front = step.layout.front_way(far)
+        if (str(front.get("room", "")), str(front.get("dir", ""))) != (rid, direction):
+            return False
+        model = standing_model(step, far) or str(step.resolve(far).get("house_model", ""))
+        return bool(model) and not model_doors.own_leaf(model, "front")
 
     def covers(self, edge):
         if edge["dir_a"] not in SIDES or not edge["discovery"].get("secret", False):

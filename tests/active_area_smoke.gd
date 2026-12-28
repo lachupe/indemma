@@ -249,7 +249,17 @@ func check_growth(views: Dictionary[String, MapRoomView], overlay: MapOverlay) -
 	for kind: String in plan.settled:
 		if NatureKit.is_rock(kind, site.light) and not (plan.settled[kind] as Array).is_empty():
 			has_rock = true
-	check(tree_count(plan, site.light) > 0 and has_rock, "a forested mountain keeps rocks alongside trees")
+	check(site.deep and site.wood and tree_count(plan, site.light) > 0 and has_rock, "a forested mountain enters deep wood and keeps rocks alongside trees")
+	surface.surface_info = {}
+	site.set_growth(map)
+	check(not site.deep, "a mountain without a deep stand stays out of regional canopy")
+	site.terrain = "HILLS"
+	site.set_growth(map)
+	check(not site.deep, "hills without a deep stand stay out of regional canopy")
+	surface.surface_info = {"cover": {"growth": {view.id: {"stand": "deep"}}}}
+	site.set_growth(map)
+	check(site.deep and tree_count(site.place()["own"], site.light) > 0, "deeply forested hills enter deep wood under a canopy")
+	site.terrain = "MOUNTAINS"
 	for amount: String in ["whole", "none"]:
 		var profile := {"stand": "none", "under": amount, "bare": amount == "none"}
 		surface.surface_info = {"cover": {"growth": {view.id: profile}}}
@@ -267,6 +277,17 @@ func check_growth(views: Dictionary[String, MapRoomView], overlay: MapOverlay) -
 	surface.surface_info = {"cover": {"growth": {view.id: {"stand": "deep"}}}}
 	site.set_growth(map)
 	check(plants_on_area(site.place()["own"], site) > 0, "a thick closed wood has low growth where the player stands")
+	surface.surface_info = {"cover": {"growth": {view.id: {"stand": "deep", "saplings": true}}}}
+	site.set_growth(map)
+	var settled: Dictionary = (site.place()["own"] as DressingPlan).settled
+	var young: Array = []
+	for piece: String in NatureKit.trial_swap_pool(NatureKit.trial_looks(), [NatureKit.SAPLING] as Array[String]):
+		young.append_array(settled.get(piece, []))
+	check(not young.is_empty() and young.all(func(pose: Transform3D) -> bool: return not site.area.on_area(pose.origin)),
+		"a room asked for saplings has young trees in its gaps, none where the player stands")
+	check(young.all(func(pose: Transform3D) -> bool: return site.counted.any(func(held: Transform3D) -> bool:
+			return Vector2(held.origin.x, held.origin.z).is_equal_approx(Vector2(pose.origin.x, pose.origin.z)))),
+		"a sapling is a counted piece, so the far trees are drawn from the full ones alone")
 	map.layout.frames.frame_of[view.id] = &"space:camp"
 	surface.surface_info = {"cover": {"growth": {view.id: {"stand": "scattered"}}}}
 	site.set_growth(map)

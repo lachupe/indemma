@@ -518,6 +518,7 @@ var weapons := BodyWeapons.new(self)
 var fader := BodyFade.new(self)
 var sizing := BodyHold.new(self)
 var finish: String = ""
+var look: Dictionary = {}
 ## True while this figure is drawn as a spirit: see BodyMarks.set_spirit().
 var spirit: bool = false
 ## True while a camera looks out through this figure's eyes, and the figure is hidden for it: see
@@ -625,6 +626,7 @@ var affects: Dictionary[String, float] = {}
 ## would otherwise answer (override_clips()); and "accessories", the props it carries or wears,
 ## each a kind or a Dictionary with a "kind" and its params (attach_accessory()).
 func configure_creature(appearance: Dictionary, title: String) -> void:
+	look = appearance
 	var tint: Color = appearance.get("tint", Color(0.55, 0.53, 0.48))
 	var height: float = TypedRead.num(appearance, "height", HEIGHT)
 	_height = height
@@ -737,15 +739,9 @@ func rebody(appearance: Dictionary, title: String) -> void:
 	marks.refresh_overlay()
 	# As faded and as fallen as the old body was.
 	fader.refresh()
-	# The new body shows what the old one was showing, without the way into it: it lies where the
-	# old one fell, rather than falling again.
 	shown = ""
 	if dead or target() == "die":
-		var clip: String = str(action_clips.get("die", clips.get("die", "")))
-		if animator != null and not clip.is_empty():
-			actions.hold(clip, animator.get_animation(clip).length)
-			dead = true
-			shown = "die"
+		fader.lie_still()
 		return
 	if moving():
 		actions.play(_gait if not _gait.is_empty() else "walk")
@@ -824,7 +820,7 @@ func set_engaged(on: bool) -> void:
 		actions.resume()
 
 func moving() -> bool:
-	return motion != null and motion.is_running()
+	return strolling or (motion != null and motion.is_running())
 
 func bound_for() -> Vector3:
 	var walker: EntityView = saddle.mount if saddle.mount != null and is_instance_valid(saddle.mount) else self
@@ -855,6 +851,10 @@ var rigs: RigPool
 ## Takes the figure away for good: its body goes back to the pool, the rest is freed. What RoomOccupants calls
 ## where it used to call queue_free().
 func retire() -> void:
+	stop_moving(false)
+	for tween: Tween in [turning, _floating]:
+		if tween != null and tween.is_valid():
+			tween.kill()
 	BodyModel.surrender(self)
 	queue_free()
 
@@ -955,12 +955,17 @@ func move_to(destination: Vector3, duration: float = 0.18) -> void:
 	move_path(PackedVector3Array([destination]), duration)
 
 func move_path(points: PackedVector3Array, duration: float) -> void:
-	if points.is_empty():
+	if points.is_empty() or is_queued_for_deletion():
 		return
 	if saddle.mount != null and is_instance_valid(saddle.mount):
 		# The mount carries its rider, at the mount's own gait: see set_mounted().
 		target_position = points[-1]
 		saddle.mount.move_path(points, duration)
+		return
+	if not is_inside_tree():
+		stop_moving(false)
+		target_position = points[-1]
+		position = target_position
 		return
 	if is_down():
 		# A figure that is down does not get up to walk. Sent somewhere all the same -- the player's
@@ -1010,6 +1015,31 @@ func _travel(point: Vector3) -> void:
 	position = point
 	_carry()
 
+const STROLL_TURN: float = 12.0
+var strolling: bool = false
+
+func stroll(to: Vector3, speed: float, delta: float) -> void:
+	if saddle.mount != null and is_instance_valid(saddle.mount):
+		saddle.mount.stroll(to, speed, delta)
+		target_position = to
+		return
+	var way: Vector3 = to - position
+	if not strolling:
+		stop_moving(false)
+		strolling = true
+		actions.yield_to_walk()
+	var gait: String = gait_for(speed)
+	_ground_speed = speed
+	if gait != _gait:
+		_gait = gait
+		gait_scale = clampf(speed / natural_speed(gait), GAIT_SCALE.x, GAIT_SCALE.y)
+		actions.play(gait)
+	if Vector2(way.x, way.z).length_squared() > 0.0:
+		rotation.y = lerp_angle(rotation.y, atan2(way.x, way.z), 1.0 - exp(-STROLL_TURN * delta))
+	target_position = to
+	position = to
+	_carry()
+
 ## Where the ground stands under a point of the parent's space the figure walks over (move_path()), as a height in
 ## that space, the point's own height telling a level from the one above or below; unset, the walk keeps the straight
 ## line between its points. RoomOccupants sets it to its grounded() for the room's people: their places stand on the
@@ -1049,6 +1079,7 @@ func stop_moving(resume_pose: bool = true) -> void:
 	if motion != null and motion.is_valid():
 		motion.kill()
 	motion = null
+	strolling = false
 	_gait = ""
 	gait_scale = 1.0
 	if resume_pose:
@@ -1197,7 +1228,7 @@ func hang_accessory(kind: String, params: Dictionary = {}) -> Node3D:
 		return actions.acting.is_empty() and target() == "idle" and not moving() and (animator == null or animator.current_animation_position >= BLEND_SECONDS))
 	if prop != null:
 		_worn.append({"kind": kind, "params": params})
-		fader.refresh()
+		marks.refresh_equipment()
 	return prop
 
 func holds_torch_up() -> bool:
@@ -1233,6 +1264,8 @@ func has_affect(name: String) -> bool:
 ## Turns to face along `towards`, over a moment rather than at once, the short way round. The
 ## figures' models face +Z at no rotation. A rider's mount is turned instead.
 func face_towards(towards: Vector3, seconds: float = TURN_SECONDS) -> void:
+	if is_queued_for_deletion():
+		return
 	if saddle.mount != null and is_instance_valid(saddle.mount):
 		saddle.mount.face_towards(towards, seconds)
 		return
@@ -1241,9 +1274,9 @@ func face_towards(towards: Vector3, seconds: float = TURN_SECONDS) -> void:
 	var goal: float = atan2(towards.x, towards.z)
 	var start: float = rotation.y
 	goal = start + wrapf(goal - start, -PI, PI)
-	if turning != null and turning.is_running():
+	if turning != null and turning.is_valid():
 		turning.kill()
-	if seconds <= 0.0:
+	if seconds <= 0.0 or not is_inside_tree():
 		rotation.y = goal
 		return
 	turning = create_tween()

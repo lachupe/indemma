@@ -44,6 +44,10 @@ def rx(key):
     return found
 
 
+def walls_said(material, desc):
+    return rx("material_rule.WALLS_SAID_%s" % material.upper()).search(" ".join(desc.split()))
+
+
 @code_ran.memo()
 def compiled(text):
     try:
@@ -110,6 +114,11 @@ def normalize(text):
     return _SPACES.sub(" ", text.lower()).strip(" \t\n\r\x0b\x0c")
 
 
+def said_present(pattern, text):
+    """The matches of `pattern` in `text` that name a thing the words do not deny."""
+    return (found for found in pattern.finditer(text) if not denied(text, found.start(), found.end()))
+
+
 def room_words(catalogue, rid):
     from bake.room_rules.room_facts.reads import touch
     touch(rid)
@@ -146,6 +155,37 @@ def way_sentences(text):
     if rest:
         result.append(rest)
     return result
+
+
+DENIAL_BREAKS = re.compile(r"[.;:!?()]|--", re.ASCII)
+DENIAL_WORD = re.compile(r"[a-z'-]+", re.ASCII)
+
+
+def denied(text, start, end):
+    """Whether the words before or after `text[start:end]` (lower case) say the thing named there is not there."""
+    before = text[:start]
+    if rx("denial.NOT_THE_THING").match(text, start) or rx("denial.BUT_SOME").match(text, end):
+        return False
+    gone = rx("denial.GONE_AFTER").match(text, end) or rx("denial.TAKEN_AFTER").match(text, end)
+    if gone and not rx("denial.ONLY_WHILE").search(before):
+        return True
+    if rx("denial.NONE_OF").search(before) and rx("denial.NOT_HERE").match(text, end):
+        return True
+    negators = list(rx("denial.NEGATOR").finditer(before))
+    if not negators:
+        return False
+    said = negators[-1]
+    gap = before[said.end():]
+    if DENIAL_BREAKS.search(gap):
+        return False
+    listing = rx("denial.LIST_AND" if said.group("of") else "denial.LIST")
+    parts = listing.split(rx("denial.OF_A_SIGN").sub(" ", gap))
+    if "," in gap and not rx("denial.LIST_GOES_ON").search(gap + " " + text[end:]):
+        return False
+    stop = rx("denial.STOP_WORD")
+    if rx("denial.OF_A_SORT").search(parts[-1]):
+        return False
+    return all(len(DENIAL_WORD.findall(part)) <= 3 and not stop.search(part) for part in parts)
 
 
 BANK_SIDES = ("west", "north", "east", "south")

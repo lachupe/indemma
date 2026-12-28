@@ -50,9 +50,9 @@ def produce(map_path, tx, project=PROJECT, say=print, made=None):
     if made is None:
         made = prepared(map_path, tx, project)
     catalogue, overlay, layout = made.state.catalogue, made.state.overlay, made.state.layout
+    made.readers.attach(made.world)
     stairs = front_stairs.made(placed_ways.Ways(made.world, land_ask.Asked({}), solve.ways_laid(made), [], ground_placed.Ground(), {}), layout,
                                plate_rim.HOLE_MARGIN)
-    made.readers.attach(made.world)
     views, spaces = made.emit.rooms()
     out = layout_emit.godot_json({"schema": SCHEMA, "paths_drawn": layout.paths_drawn, "has_elevation": ml.has_elevation(layout), "spaces": spaces,
                                   "front_stairs": stairs, "settle": layout_emit.settle_of(catalogue, layout),

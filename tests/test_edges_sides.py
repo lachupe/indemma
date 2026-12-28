@@ -399,6 +399,27 @@ class TheLeaf(MadeUpSides):
         self.assertNotIn("scale", self.row()["leaf"])
 
 
+class TheCoveringTheWordsName(MadeUpSides):
+    def covering(self, look, leaf="boulder", called="boulder", **door_more):
+        said = {("1", "east"): look}
+        found = lambda step, rid, direction: {"kind": "door", "look": said.get((rid, direction), ""), "material": "rock", "said": "context"}
+        with mock.patch.object(way_sides.doors, "door_read", found):
+            return self.row(way_kind="door", door=door(leaf=leaf, material="rock", named=called, called=called, **door_more))["leaf"].get("covering")
+
+    def test_a_boulder_the_read_words_cover_carries_what_covers_it(self):
+        self.assertEqual(self.covering("a vine- and moss-covered round boulder"), ["moss", "vines"])
+        self.assertEqual(self.covering("moss-covered rock"), ["moss"])
+        self.assertEqual(self.covering("an ivy-grown boulder"), ["vines"])
+
+    def test_the_door_own_name_counts_as_much_as_the_read_words(self):
+        self.assertEqual(self.covering("", called="mossyrocks", leaf="heap"), ["moss"])
+
+    def test_a_bare_boulder_or_a_leaf_that_is_no_boulder_carries_none(self):
+        self.assertIsNone(self.covering("a round boulder"))
+        self.assertIsNone(self.covering("a tunnel mouth under the brambles of the mound"))
+        self.assertIsNone(self.covering("a vine- and moss-covered door", leaf="plank"))
+
+
 class TheFinishTheWordsName(MadeUpSides):
     def models(self, a="", b="", stands="gate_hewn", secret=False):
         said = {("1", "east"): a, ("2", "west"): b}
@@ -714,6 +735,15 @@ class TheOneDrawer(MadeUpSides):
         self.assertEqual(self.row(portal={"model": "m.glb", "piece": "house", "space": "space:inn"})["drawer"], "model:space:inn")
         for piece in ("cut", "inset"):
             self.assertEqual(self.row(portal={"model": "m.glb", "piece": piece, "space": "space:inn"})["drawer"], "way_object", piece)
+
+    def test_a_door_at_a_marker_is_way_objects_on_both_faces(self):
+        self.step.catalogue.exits_of("1")["east"]["flags"].append("DOOR")
+        self.step.layout.frame_of = lambda rid: "space:home" if rid == "2" else ""
+        self.piece("2").update(space="space:home", own_space=self.HOME)
+        for piece, model in (("waymark", ""), ("thicket", ""), ("thicket", "arch.glb")):
+            portal = {"model": model, "piece": piece, "space": "space:home"}
+            self.assertEqual(self.row(way_kind="door", door=door(), portal=portal)["drawer"], "way_object", (piece, model))
+        self.assertEqual(self.row(way_kind="door", door=door(), portal={"piece": "house", "space": "space:home"})["drawer"], "model:space:home")
 
     def test_a_house_drawn_as_a_model_hangs_its_own_leaves_from_either_face(self):
         for rid in ("1", "2"):

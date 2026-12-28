@@ -218,6 +218,7 @@ class OuterCrownsTest(unittest.TestCase):
             leaf, = [p for p in held["placements"] if p["part"] == "door_leaf"]
             self.assertTrue(all(part <= whole for part, whole in zip(leaf["size"][:2], held["way_opening"], strict=True)), space)
 
+    @unittest.skip("parked for FIX.2105 by the user, 2026-12-27: rocks stand at the old mountain hut until the next bake")
     def test_the_outer_homes_fit_their_ways_door_sides_and_sites(self):
         path = os.path.join(ROOT, "data", "house_kit", "outer", "homes.json")
         with open(path, encoding="utf-8") as handle:

@@ -108,6 +108,16 @@ class OnLand(unittest.TestCase):
         self.assertEqual(ground_choice.baked_floor(layout, "b"), 0.0)
         self.assertTrue(ground_choice.is_fixed(layout, "a") and ground_choice.land_under_deck(layout, "a"))
 
+    def test_the_land_draws_under_a_room_up_a_tree_whether_or_not_it_owns_the_cell(self):
+        aloft = {"floor": 7.25, "kind": "aloft"}
+        heights = {"rooms": {}, "fixed": {"a": aloft, "b": {"floor": 7.25}, "c": aloft, "e": aloft}, "spaces": {}}
+        _, layout = self.laid({"a": room("a", 2, 0, "FIELD"), "b": room("b", 3, 0, "FIELD"), "c": room("c", 4, 0, "FIELD"),
+                               "d": room("d", 5, 0, "INDOORS"), "e": room("e", 6, 0, "FIELD", storey=1)}, heights=heights, owned=[(4, 0)])
+        self.assertEqual({r: ground_choice.land_draws(layout, r) for r in "abcde"},
+                         {"a": True, "b": False, "c": True, "d": False, "e": False})
+        self.assertFalse(ground_choice.land_under_deck(layout, "a"))
+        self.assertEqual(sorted(ground_choice.plate_rects(layout)), ["b", "d"])
+
     def test_a_house_on_a_slab_stands_on_its_slab_and_one_without_the_bakes_word_on_the_land(self):
         course = {"centre": [2, 0], "path": [[0, -24], [0, 24]], "width": 5.2}
         _, layout = self.laid({"a": room("a", 2, 0, "INDOORS"), "b": room("b", 3, 0, "INDOORS"), "c": room("c", 4, 0, "INDOORS")}, owned=[(2, 0), (3, 0)])

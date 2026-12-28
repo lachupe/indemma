@@ -14,7 +14,7 @@ const TOLD: Dictionary[String, Array] = {
 	"fight.flee.failed": ["", "#e0876a"], "fight.engaged": ["", "#e0876a"], "fight.death.you": ["", "#e0876a"],
 	"fight.death.other": ["", "#e0876a"], "fight.death.cry": ["", "#e0876a"], "fight.line": ["combat", ""],
 	"group.list": ["group", ""], "group.joined": ["group", ""], "group.left": ["group", ""], "group.changed": ["group", ""],
-	"creature.seen": ["", ""], "creature.updated": ["", ""], "creature.saved": ["", ""], "creature.examined": ["", ""], "creature.model": ["", ""],
+	"creature.seen": ["system", ""], "creature.updated": ["system", ""], "creature.saved": ["system", ""], "creature.examined": ["system", ""], "creature.model": ["", ""],
 	"scout.done": ["", "#7f956a"], "scout.left": ["", "#7f956a"], "moment.achievement.record": ["info", "#c4a000"],
 	"moment.secret.record": ["info", "#a8bc92"], "link.connecting": ["", ""], "link.connected": ["", ""], "link.lost": ["", "#ef2929"],
 	"map.unplaced": ["", "#c4a000"], "link.old": ["", "#c4a000"], "link.away": ["", "#888a85"],
@@ -247,7 +247,7 @@ func told_by_id() -> void:
 		var words: String = "News of " + id if place.is_empty() else "\u001b[33mNews\u001b[0m of " + id
 		if place.is_empty():
 			before.write_notice(words, colour)
-		else:
+		elif place != "system":
 			before.write_to(place, words, colour)
 		hud.reaction_places.tell(words, id)
 		for tab: String in ["main", "info", "combat", "group", "comms", "log"]:

@@ -68,6 +68,7 @@
 		"3": {
 			"name": "Dwarven_Wall_Lantern",
 			"piece": "wall_lantern",
+			"painted_light": false,
 			"target": [
 				{
 					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
@@ -327,6 +328,7 @@
 		},
 		"16": {
 			"name": "Dwarven_Anvil",
+			"painted_light": false,
 			"piece": "anvil_on_block",
 			"target": [
 				{
@@ -448,6 +450,7 @@
 		"22": {
 			"name": "Dwarven_Gem_Chandelier",
 			"piece": "gem_chandelier",
+			"painted_light": false,
 			"target": [
 				{
 					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
@@ -549,6 +552,7 @@
 		"27": {
 			"name": "Dwarven_Pedestal_Lamp",
 			"piece": "pedestal_lamp",
+			"painted_light": false,
 			"target": [
 				{
 					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
@@ -609,6 +613,7 @@
 		"30": {
 			"name": "Dwarven_Stone_Bowl_Lamp",
 			"piece": "stone_bowl_lamp",
+			"painted_light": true,
 			"target": [
 				{
 					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
@@ -649,6 +654,7 @@
 		"32": {
 			"name": "Dwarven_Altar",
 			"piece": "dwarven_altar",
+			"painted_light": false,
 			"target": [
 				{
 					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
@@ -669,6 +675,7 @@
 		"33": {
 			"name": "Dwarven_Fireplace",
 			"piece": "dwarven_fireplace",
+			"painted_light": false,
 			"target": [
 				{
 					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
@@ -789,6 +796,7 @@
 		"39": {
 			"name": "Dwarven_Torch_Bracket",
 			"piece": "dwarven_torch_bracket",
+			"painted_light": false,
 			"target": [
 				{
 					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",

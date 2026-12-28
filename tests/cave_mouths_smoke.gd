@@ -18,12 +18,14 @@ func run() -> void:
 	abutment_opening_rule()
 	bridge_leaves_the_way_open()
 	opening_stands_on_its_bridge()
+	a_way_in_without_a_model_is_drawn_as_its_word_says()
 	stair_border_on_slope()
 	if argument("map").is_empty():
 		print("Cave mouths: made-up checks done; no --map, so the real map's are skipped")
 		end_test(1 if failed else 0)
 		return
 	await real_map()
+	mouths_keep_their_side()
 	end_test(1 if failed else 0)
 
 func hand_mouth_model_is_a_mouth() -> void:
@@ -229,7 +231,9 @@ func abutment_opening_rule() -> void:
 
 func bridge_leaves_the_way_open() -> void:
 	var sill: float = -Grid.LEVEL_HEIGHT
-	var looks: Array[String] = ["", "stone", "marble", "log", BridgeModel.LOOK + BridgeModel.HIGH, BridgeModel.LOOK + BridgeModel.BOARDWALK]
+	var looks: Array[String] = ["", "stone", "marble", "log"]
+	for piece: String in BridgeModel.BUILT:
+		looks.append(BridgeModel.LOOK + piece)
 	looks.append_array(ObjectBridges.PLACEHOLDERS)
 	for row: Variant in ((JsonFile.cached(BridgeCatalogue.PATH) as Dictionary)["rooms"] as Dictionary).values():
 		var model: String = str((row as Dictionary).get("model", ""))
@@ -280,6 +284,34 @@ func opening_stands_on_its_bridge() -> void:
 	check(absf(BridgeFace.over(map, "4", CaveMouth.ABUT_OPENING) - 2.0) < 0.05, "The high span's pier stands 2 units in from its bank: %.2f" % BridgeFace.over(map, "4", CaveMouth.ABUT_OPENING))
 	check(is_equal_approx(BridgeFace.over(map, "5", CaveMouth.ABUT_OPENING), BridgeAbutment.DEPTH), "Under no bridge the opening keeps the abutment's depth")
 
+func a_way_in_without_a_model_is_drawn_as_its_word_says() -> void:
+	for word: String in ["abutment_opening", "none"]:
+		var map := MapCatalogue.new()
+		room(map, "1", Vector3i.ZERO, "FIELD", {"north": "10"})
+		room(map, "10", Vector3i(0, 1, 0), "CAVE", {"south": "1"})
+		LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"cave:bare": {"rooms": ["10"], "front": "1 north", "origin": "hand",
+			"display": "instance", "icon": "cave", "portals": {"1 north": {"look": "none"}}}}))
+		var overlay := MapOverlay.new()
+		bake_made_up(map, overlay)
+		var seats_path: String = map.bake_folder.path_join(BakeFolder.MOUTH_SEATS)
+		var seats_file := FileAccess.open(seats_path, FileAccess.WRITE)
+		seats_file.store_string(JSON.stringify({"drawn": {"1:north": {"drawn": word}}}))
+		seats_file.close()
+		BakedFixture.twin(seats_path)
+		WorldPack.forget()
+		check(str(map.layout.space(&"cave:bare").get("outside", "")) == "none", "The test's way has no entrance model")
+		var holder := Node3D.new()
+		root.add_child(holder)
+		var way_in := LocalSpaceRoot.new()
+		holder.add_child(way_in)
+		way_in.configure(map, overlay, &"cave:bare", null, Vector3i.ZERO)
+		if word == "none":
+			check(way_in.icon == null, "A way in that is worded none draws nothing outside")
+		else:
+			check(way_in.icon != null and labelled(way_in.icon, "Opening").size() == 1,
+				"A way in without a model is drawn as its word says: %s on %s" % [word, way_in.record])
+		holder.free()
+
 func hill_is_hump() -> void:
 	var seats: Dictionary = {"hill": ["1:north"]}
 	for got: Array in [[CaveMouth.laid_value("outcrop", seats, "1:north"), "hump"], [CaveMouth.laid_value("rock_face", seats, "1:north"), "hump"],
@@ -313,6 +345,51 @@ func tones_muted() -> void:
 		var made: Color = MouthFrame.muted(Color.html(rock))
 		check(made.s <= MouthFrame.MUTED_MOST + 0.005 and absf(made.get_luminance() - Color.html(rock).get_luminance()) < 0.05,
 			"a region's rock %s is drawn muted at its own brightness: %s" % [rock, made.to_html(false)])
+
+const ALONG_SIDE_MOST: float = 0.5
+
+func mouths_keep_their_side() -> void:
+	var laid: BakedMapLoad.Loaded = ReadonlyWorld.laid(MapSource.require())
+	check(laid.error.is_empty(), "The map is laid out: " + laid.error)
+	if not laid.error.is_empty():
+		return
+	var layout: MapLayout = laid.catalogue.layout
+	var holder := Node3D.new()
+	root.add_child(holder)
+	var sided: int = 0
+	var moved: int = 0
+	var aside: Array[String] = []
+	for id: StringName in SpaceRead.space_ids(layout):
+		if str(layout.space(id).get("display", "")) != "portal":
+			continue
+		var front := LocalSpaceRoot.new()
+		holder.add_child(front)
+		front.configure(laid.catalogue, laid.overlay, id, null, Vector3i.ZERO)
+		var icon: PortalIcon = front.icon
+		if icon != null and icon.kind in ModelFooting.MOUTHS and icon.has_meta(ModelFooting.AT_SIDE):
+			sided += 1
+			if icon.has_meta("off_water"):
+				moved += 1
+				var off: float = off_the_way(layout, laid.catalogue, front)
+				if absf(off) > ALONG_SIDE_MOST:
+					var way: Dictionary = EntranceModels.way_of(laid.catalogue, front.record, icon.way_in())
+					aside.append("%s:%s %.1f" % [way.get("room"), way.get("dir"), off])
+		front.free()
+	holder.free()
+	print("Mouths at their side: %d, moved off water: %d, along the side: %d" % [sided, moved, aside.size()])
+	check(sided > 0 and aside.is_empty(), "A cave's mouth moved off water stays in line with its way: %s" % [aside])
+
+func off_the_way(layout: MapLayout, catalogue: MapCatalogue, front: LocalSpaceRoot) -> float:
+	var icon: PortalIcon = front.icon
+	var way: Dictionary = EntranceModels.way_of(catalogue, front.record, icon.way_in())
+	var room: String = str(way.get("room", ""))
+	var side: int = CaveMouth.SIDES.find(str(way.get("dir", "")))
+	var in_room: Transform3D = RectIndex.room_transform(layout, room, layout.frame_of(room), Vector3i.ZERO)
+	var line: Vector3 = front.transform.affine_inverse() * (in_room * RectIndex.door_local(layout, room, side))
+	var middle: float = (icon.transform * ModelFooting.bounds(icon)).get_center().x
+	if icon.has_meta("mouth_front"):
+		middle = (icon.transform * Vector3(float(icon.get_meta(CaveMouth.MIDDLE, 0.0)), 0.0, float(icon.get_meta("mouth_front")))).x
+	return middle - line.x
 
 func real_map() -> void:
 	var laid: BakedMapLoad.Loaded = ReadonlyWorld.laid(MapSource.require())
