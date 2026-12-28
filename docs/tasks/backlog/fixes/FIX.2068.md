@@ -11,12 +11,12 @@ verification: {"scenario": "A campfire made, seen on entry and burnt out is draw
 topic_plan: "self"
 fast_check: "campfire smoke"
 deep_check: "quick gate landing"
-implementers: ["Campfire and butchering shown", "a8358f32-4336-57b9-99e6-a54794557bfe"]
 landed: "indemma-libs:520ba7a 2026-12-28"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "indemma-libs:060414f8ed", "verdict": "land", "check": ["indemma-libs:TestRoomContents", "indemma-libs:TestMumeCore"], "remaining": "not yet built into a release binary/MMapper bump; not verified live ('flickers and diminishes into ashes' from a player story); no visual capture; LOW two-campfire removeOne() mismatch", "source": "<storage>/reviews-1227/review-campfire-libs.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "indemma-libs:520ba7a 2026-12-28"}
-stage: "shots"
-stage_note: "Missing to close: the rest of the work: not yet built into a release binary/MMapper bump; not verified live ('flickers and diminishes into ashes' from a player story); no visual capture; LOW two-campfire removeOne() mismatch; a review of what landed (it judged indemma-libs:060414f8ed, the work is indemma-libs:520ba7a); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 A campfire made, seen on entry and burnt out is drawn and removed with the room lines"
 track: "Bugfixing"
+implementers: ["Campfire and butchering shown", "a8358f32-4336-57b9-99e6-a54794557bfe"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "1b3a1ecfb6bd", "verdict": "land", "check": ["campfire_smoke"], "remaining": "live look: fire on entry at Marble Staircase; one lit while present at In the High Grass or Foothills", "source": "storage/topics/bugfixing-1224b/review-independent-111.md", "landed": "indemma-libs:520ba7a 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+stage: "shots"
+stage_note: "Missing to close: the rest of the work: live look: fire on entry at Marble Staircase; one lit while present at In the High Grass or Foothills; a review of what landed (it judged 1b3a1ecfb6bd, the work is indemma-libs:520ba7a); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 A campfire made, seen on entry and burnt out is drawn and removed with the room lines"
 ---
 
 # FIX.2068 — A campfire a player makes is not seen in the room
@@ -79,3 +79,15 @@ Blockers / unverified: none
 ## Note 2026-12-28
 
 Reported again by the user on 2026-12-28 for the same play session (all-2026-12-27-125105.log, 12:51 to 13:36, a build older than both halves of the fix). Cases to check live: a fire already burning on entry, 13:09:54 Marble Staircase (MUME 9349375) and 13:19:04 Foothills (6672523); a fire another player lights while one stands there, 13:17:33 In the High Grass (4261432) and 13:18:59 Foothills (6672523), where MUME sent only the two text lines and no new Room.Contents. The first kind is the client half (0f16f6d9c8, 8b6426b634, on main), the second the library half (indemma-libs 520ba7a), which still needs the MMapper build the player runs.
+
+## Independent review 2026-12-28 · 1b3a1ecfb6bd · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 1b3a1ecfb6bd
+- verdict: land
+- check: campfire_smoke
+- remaining: live look: fire on entry at Marble Staircase; one lit while present at In the High Grass or Foothills
+- source: storage/topics/bugfixing-1224b/review-independent-111.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
