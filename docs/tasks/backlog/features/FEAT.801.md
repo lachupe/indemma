@@ -6,17 +6,18 @@ priority: "P1"
 track: "Hardening"
 area: "ui"
 renamed_from: []
-owner: "Live-session-bugs"
-stage: "in-progress"
-branch: "feat/whois-801-1227"
-worktree: "whois-801"
-assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live-session-bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "whois-801", "branch": "feat/whois-801-1227", "started": "2026-12-27T22:40:53Z"}
+owner: "Live session bugs"
 verification: {"scenario": "Maps and Weather in the toolbox column open their view with MUME's reply; whois shown in a structured card"}
 topic_plan: "self"
 fast_check: "wave4_dialogs_smoke, menu_smoke"
 deep_check: "landing gate"
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live-session-bugs"]
 review: {"reviewer": "hardening-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "47e3b9612a46", "verdict": "land", "check": ["info_window_smoke", "protocol_decoder_smoke", "net_fuzz_smoke", "indemma-libs:TestCommandFlow"], "remaining": "lands with the library pin; weather and maps buttons by Hardening tickets; the user's look at the card", "source": "<storage>/readings/hardening-five-1227/review-801.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs", "Live-session-bugs"]
+stage: "handed-over"
+branch: "feat/whois-card-801b-1228@47e3b9612a"
+worktree: "whois-801"
+stage_note: "Lands together with the pin of indemma-libs land/libs-hardening-1228 @ 2c52108e6f"
+assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live session bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "whois-801", "branch": "feat/whois-card-801b-1228@47e3b9612a", "started": "2026-12-28T00:18:03Z"}
 ---
 
 # FEAT.801 — World / Intel dialog (HUD button: Who/Whois, Where, global & darkness maps, Weather, Quests & Achievements, Field Intel)
