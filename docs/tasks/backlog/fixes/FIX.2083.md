@@ -62,3 +62,7 @@ Ten unfound pictures (storage/topics/bugfixing-1224b/seen-2083-sheet.png): only 
 ## Decisions and evidence
 
 Clear case from the laptop session (27 Dec, pictures there: /home/db/mume/storage/bugfix-1226/2040-pics/before/a34061e-unfound.png, a34061e-found.png): 34061 west, unfound, an open dark doorway with its full dwarven frame stands at the lower floor, and the upper room's door hangs free 4.6 up in the vault, found and unfound alike. secret_a and covered_a true, secret_b false. Found is right below. 96001 east unfound is a plain wall.
+
+## Decisions and evidence
+
+28 Dec: no code of its own. FIX.2084 (in main 57462a6cf2) restored the kit cover in HouseDoor.in_whole_wall, which closes the wall whoever draws the door. Counted before it: a gate piece on 247 of 374 closed kit edges before closing, 0 after; 29 more close under the restored line by reading the code, not probed again. Pictures: 8031 north and 8033 south unfound a whole wall, found gate and door; 34061 west a whole wall. Not covered: 11492 east (no wall laid from that room, not pictured); 174 shell-covered faces, rock stands before the gate in the five pictured. Source: storage/topics/bugfixing-1224b/2083-findings.md
