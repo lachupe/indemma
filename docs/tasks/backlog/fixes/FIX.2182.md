@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2ba4d-b192-75e2-bff2-b749acf4a276"
 verification: {"visual": "Hall torches clear reliefs and piers, locksmith keeps seven shelves"}
 topic_plan: "self"
 fast_check: "dwarven_hall_smoke"
 deep_check: "side_draw_smoke"
+implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276"]
+stage: "in-progress"
+branch: "fix/dwarf-overlaps-1228"
+worktree: "mume3d-dwarf-sites-1228"
+assignment: {"session": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "name": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "machine": "archalpha", "worktree": "mume3d-dwarf-sites-1228", "branch": "fix/dwarf-overlaps-1228", "started": "2026-12-28T14:46:37Z"}
 ---
 
 # FIX.2182 — Keep fittings clear of dwarven wall piers and reliefs without dropping shelves
