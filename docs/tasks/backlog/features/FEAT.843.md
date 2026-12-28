@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "House Kit Grey Havens"
 verification: {"visual": "Havens gables and trim fit their roofs and leave doors clear"}
 topic_plan: "self"
 fast_check: "tests/test_elven_dress.py"
 deep_check: "Regenerate roofs and check miniature inputs and street views"
+implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "House Kit Grey Havens"]
+stage: "in-progress"
+branch: "feat/havens-elven-detail-1228"
+worktree: "mume3d-havens-detail-1228"
+assignment: {"session": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "name": "House Kit Grey Havens", "machine": "archalpha", "worktree": "mume3d-havens-detail-1228", "branch": "feat/havens-elven-detail-1228", "started": "2026-12-28T01:38:13Z"}
 ---
 
 # FEAT.843 — Grey Havens houses wear a coastal version of Rivendell's elven ornament
