@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit worker"
 verification: {"visual": "Each roofed room of the village shows the walls and roof its words name, and unfound sides look like their neighbours"}
 topic_plan: "self"
 fast_check: "a rule test over a place's wall words, named by the plan"
 deep_check: "pictures of the capture rooms after the package's bake"
+implementers: ["House kit worker", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
+stage: "in-progress"
+branch: "feat/elven-village-1585-1228"
+worktree: "mume3d-elven-village"
+stage_note: "Assigned by Codex House kit, board 38b865b2f267 and b1ce3b5bd4dc"
+assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "House kit worker", "machine": "archalpha", "worktree": "mume3d-elven-village", "branch": "feat/elven-village-1585-1228", "started": "2026-12-28T01:18:06Z"}
 ---
 
 # FEAT.842 — The elven village and hunting camp by the road to the Havens (1582-1605, 1956-1962) on the house kit: tents of cloth, houses of light wood, a stone hut
