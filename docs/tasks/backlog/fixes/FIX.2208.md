@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Hardening"
 verification: {"scenario": "the roof of the Mayor's Office meets its walls"}
 topic_plan: "self"
 fast_check: "lid_height_map_smoke"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2208-house-lid-1228"
+worktree: "mume3d-bf-2208"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2208", "branch": "fix/2208-house-lid-1228", "started": "2026-12-28T18:33:25Z"}
 ---
 
 # FIX.2208 — The Mayor's Office 2217: the roof stands 1.44 above its walls
