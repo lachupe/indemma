@@ -49,7 +49,7 @@ func spans(kinds: Dictionary[float, String]) -> Array:
 
 func town(row: Dictionary, lane_north: int = 1) -> MapCatalogue:
 	var map := MapCatalogue.new()
-	var plots: Dictionary = {"home": [0, "INDOORS", BakedRooms.ROOFED], "lane": [lane_north, "CITY", BakedRooms.OPEN], "yard": [-1, "CITY", BakedRooms.OPEN]}
+	var plots := {"home": [0, "INDOORS", BakedRooms.ROOFED], "lane": [lane_north, "CITY", BakedRooms.OPEN], "yard": [-1, "CITY", BakedRooms.OPEN]}
 	var ways: Dictionary = {} if row.is_empty() else {"home": ["north", "lane"], "lane": ["south", "home"]}
 	var skies: Dictionary = {}
 	for id: String in plots:
