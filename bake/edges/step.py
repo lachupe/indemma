@@ -161,8 +161,11 @@ class Step(World):
         flights = boundary.doored_flight(self, edge["a"], [edge["b"]]) if edge["b"] else {}
         edge["class_pair"] = "%s>%s/none" % (kinds.group(self.catalogue.field(edge["a"], "terrain", "")), far)
         hand = "none" if boundary.hand_none(self, edge["a"], side, self.layout.beside(edge["a"], side)) else ""
-        pierced = bool(edge["b"]) and edge["closure_a"]["opening"] and edge["closure_b"]["opening"] and boundary.flight_beside(self, edge["a"], [edge["b"]])
-        edge["kind"], edge["kind_by"] = kinds.kind_from(hand=hand, flight=pierced)
+        both_open = bool(edge["b"]) and edge["closure_a"]["opening"] and edge["closure_b"]["opening"]
+        pierced = boundary.open_flight(self, edge["a"], [edge["b"]]) if both_open else {}
+        edge["kind"], edge["kind_by"] = kinds.kind_from(hand=hand, flight=bool(pierced))
+        if edge["kind_by"] == kinds.FLIGHT:
+            edge["flight_a"], edge["flight_b"] = pierced.get(edge["a"], ""), pierced.get(edge["b"], "")
         if flights and edge["closure_a"]["door"] and edge["closure_b"]["door"]:
             self.decide_flight_door(edge, doors, flights)
         edge["doorway_prop"] = doors.doorway_prop(edge)
