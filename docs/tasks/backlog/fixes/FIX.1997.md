@@ -101,3 +101,7 @@ Main da3e28cd31 holds 10ffdaaec3: 9 of the 24 census rooms cured. Left: 15 rooms
 - remaining: Part: 37498 east, 111354 west
 - source: storage/bugfix-1226/1909-join-review.md
 - recorded_by: 9a7686a1-03f3-4834-8fb2-e72fd2753a33
+
+## Note 2026-12-28
+
+The built part has landed (3f25bb5136 is in main). Left: 37498 east (open shaft in sight, keeps the mixed sky) and 111354 west (open land all round, no wall for a dark to stand behind). No code for them yet. Notes: storage/bugfix-1226 on arch (HANDOVER-2026-12-28.md).
