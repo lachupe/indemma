@@ -1239,6 +1239,17 @@ class SidePassage(unittest.TestCase):
     def test_a_hidden_side_passage_leaves_the_rock(self):
         p, foot, head = self.pair(hidden=True)
         self.assertEqual(p.passages, [])
+        x, y, t = self.line(foot, head)
+        for storey, way in ((-1, ("2", "up")), (0, ("1", "down"))):     # and its patch opens it, ramp and all (FIX.1938)
+            main = StoreyField(p, storey)
+            self.assertGreater(float(main(x, y).max()), 0.0, storey)
+            self.assertEqual(secrets.wanted(p, storey), [(way,)])
+            f, box, _far, _sharp = secrets.field_with(p, (way,), main)
+            self.assertLess(float(f(x, y).max()), -0.8, storey)
+            ground = mesh.floor_field(f, x, y, f(x, y), mesh.SEED)
+            self.assertLess(float(np.abs(ground - mesh.FLOOR_OVER - (-self.RISE + self.RISE * t)).max()), 0.05, storey)
+            [(key, row, _raw)] = secrets.patches(p, storey, main=main)
+            self.assertEqual((key, row["other"]), ("%s:%s" % way, p.hidden_passages[way][1]))
 
     def test_the_shell_reads_the_branch_from_the_records_only(self):
         """A way over the ground with no branch opens nothing: the shell has no rule of its own for side by side rooms."""
