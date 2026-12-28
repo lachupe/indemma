@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "UX & UI"
 track: "UX & UI track"
 verification: {"scenario": "Where pressed while Who is awaited is asked once Who is answered; no control of these windows is a bare sign"}
 topic_plan: "self"
 fast_check: "wave4_dialogs_smoke, info_window_smoke"
 deep_check: "landing gate"
+implementers: ["005b2e50-c771-5afe-acc0-00004e09fa6d", "UX & UI"]
+stage: "in-progress"
+branch: "feat/corner-tools-1228"
+worktree: "mume3d-uxui"
+assignment: {"session": "005b2e50-c771-5afe-acc0-00004e09fa6d", "name": "UX & UI", "machine": "archalpha", "worktree": "mume3d-uxui", "branch": "feat/corner-tools-1228", "started": "2026-12-28T19:20:33Z"}
 ---
 
 # FEAT.877 — Lower right tools and their windows: questions wait their turn, plain names, no dead buttons
