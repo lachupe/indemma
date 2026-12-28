@@ -1,12 +1,12 @@
 ---
 id: "MAPEDIT.1572"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Homestead mapedits"
+owner: "unassigned"
 request_id: "998aef6378185f5d4a21ecccf2d7d817"
 requested_at: "2026-12-27T00:27:32Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
@@ -14,12 +14,10 @@ topic_plan: "self"
 fast_check: "headless rule tests for the changed rule"
 deep_check: "quick_gate landing on the tip; pictures of the room after the bake"
 implementers: ["Homestead mapedits", "d0b81525-ae09-41a5-8f2f-9af3ea661568"]
-review: {"reviewer": "indemma-reviewer subagent", "model": "claude-sonnet-5-6", "day": "2026-12-27", "sha": "cd01d76e09", "verdict": "land", "check": ["test_vale_small_landmarks.py"], "remaining": "View Ingrove and the rooms around it in game after the bake, also from the ground; the user's look at the small houses in a bare yard; House kit's hedge model has no gate, the acceptance says gate in place", "source": "subagent review report of MAPEDIT.1572 at cd01d76e09, 2026-12-27", "topic": {}, "recorded_by": "d0b81525-ae09-41a5-8f2f-9af3ea661568"}
-stage: "baking"
-branch: "claude/mapedit-homestead-1227-52a89e"
-worktree: "mapedit-homestead-1227-52a89e"
-stage_note: "package nb5-1228"
-assignment: {"session": "d0b81525-ae09-41a5-8f2f-9af3ea661568", "name": "Homestead mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-homestead-1227-52a89e", "branch": "claude/mapedit-homestead-1227-52a89e", "started": "2026-12-27T08:23:26Z"}
+landed: "1b2e69bb1b65 2026-12-28"
+review: {"reviewer": "indemma-reviewer subagent", "model": "claude-sonnet-5-6", "day": "2026-12-27", "sha": "cd01d76e09", "verdict": "land", "check": ["test_vale_small_landmarks.py"], "remaining": "View Ingrove and the rooms around it in game after the bake, also from the ground; the user's look at the small houses in a bare yard; House kit's hedge model has no gate, the acceptance says gate in place", "source": "subagent review report of MAPEDIT.1572 at cd01d76e09, 2026-12-27", "topic": {}, "recorded_by": "d0b81525-ae09-41a5-8f2f-9af3ea661568", "landed": "1b2e69bb1b65 2026-12-28"}
+stage: "shots"
+stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: View Ingrove and the rooms around it in game after the bake, also from the ground; the user's look at the small houses in a bare yard; House kit's hedge model has no gate, the acceptance says gate in place; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1572 — ingrove is actually 1s of me

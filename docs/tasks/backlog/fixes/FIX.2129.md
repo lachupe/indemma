@@ -1,22 +1,21 @@
 ---
 id: "FIX.2129"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing Ten 1227"
+owner: "unassigned"
 verification: {"scenario": "The crash's cause is named, or the runs tried are listed"}
 topic_plan: "self"
 fast_check: "chosen with the cause"
 deep_check: "landing gate"
-review: {"reviewer": "Opus reviewer (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "084584f5c239", "verdict": "land", "check": ["fan_out_smoke"], "source": "storage/bugfixing-ten-1227/review-2129.md (judged as 5320798175, the same change)", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
 implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-stage: "baking"
-branch: "fix/bugfixing-ten-bake-1228@cdec6e1ef6"
-worktree: "bugfix-lead-1227"
-stage_note: "package nb5-1228"
-assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/bugfixing-ten-bake-1228@cdec6e1ef6", "started": "2026-12-28T04:09:10Z"}
+landed: "084584f5c239 2026-12-28"
+landed_work: "6346a0134b8d"
+review: {"reviewer": "Opus reviewer (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "084584f5c239", "verdict": "land", "check": ["fan_out_smoke"], "source": "storage/bugfixing-ten-1227/review-2129.md (judged as 5320798175, the same change)", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413", "landed": "084584f5c239 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 084584f5c239) \u00b7 planned: scenario \u00b7 The crash's cause is named, or the runs tried are listed"
 ---
 
 # FIX.2129 — Signal 11 in a picture run while land builds: tile_store.gd section() read from a pool thread (seen once, memory low)

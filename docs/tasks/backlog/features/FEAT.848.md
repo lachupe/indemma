@@ -1,21 +1,20 @@
 ---
 id: "FEAT.848"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "House kit worker"
+owner: "unassigned"
 verification: {"scenario": "581 and 582 share wooden walls, plank floor and timber roof, read elven; the outer door follows 580's words or the ticket says what is missing"}
 topic_plan: "self"
 fast_check: "overlay check, place_by_hand check, wear and house tests"
 deep_check: "bake, then pictures of 580 581 582"
 implementers: ["House kit worker", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
-stage: "baking"
-branch: "feat/elven-village-1585-1228@6e33bcf976"
-worktree: "mume3d-shepherdess"
-stage_note: "package nb5-1228"
-assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "House kit worker", "machine": "archalpha", "worktree": "mume3d-shepherdess", "branch": "feat/elven-village-1585-1228@6e33bcf976", "started": "2026-12-28T03:03:40Z"}
+landed: "1351a7c2f521 2026-12-28"
+landed_work: "2261e46e5950"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 581 and 582 share wooden walls, plank floor and timber roof, read elven; the outer door follows 580's words or the ticket says what is missing"
 ---
 
 # FEAT.848 — The elven shepherdess' cabin (581, 582): one wooden inside to match the log cabin outside

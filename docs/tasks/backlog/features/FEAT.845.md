@@ -1,22 +1,20 @@
 ---
 id: "FEAT.845"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Improving visuals track"
+owner: "unassigned"
 verification: {"scenario": "Distinct woodland hedges, closed barriers, cheaper far scrub and scenery-backed species only"}
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "foliage_level_smoke and shrub placement checks"
 deep_check: "Matched wooded barrier, scrub and berry views with primitive counts"
-review: {"reviewer": "sidefinal", "model": "gpt-6-luna", "day": "2026-12-28", "sha": "82aa181aa2d3", "verdict": "land", "check": ["test_side_variants.py", "side_draw_smoke", "barrier_preload_smoke", "cover_plan_smoke", "scrub_levels_smoke"], "source": "<storage>/trees794/zoom/nb42.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
 implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc", "Improving visuals track"]
-stage: "baking"
-branch: "feat/side-woods-nb4-1228"
-worktree: "mume3d-woodnb4-1228"
-stage_note: "package nb5-1228"
-assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "Improving visuals track", "machine": "archalpha", "worktree": "mume3d-woodnb4-1228", "branch": "feat/side-woods-nb4-1228", "started": "2026-12-28T06:45:43Z"}
+landed: "af1f16e5a35c 2026-12-28"
+landed_work: "82aa181aa2d3"
+review: {"reviewer": "sidefinal", "model": "gpt-6-luna", "day": "2026-12-28", "sha": "82aa181aa2d3", "verdict": "land", "check": ["test_side_variants.py", "side_draw_smoke", "barrier_preload_smoke", "cover_plan_smoke", "scrub_levels_smoke"], "source": "<storage>/trees794/zoom/nb42.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "landed": "af1f16e5a35c 2026-12-28"}
+closed: "2026-12-28"
 ---
 
 # FEAT.845 — Woodland hedge silhouettes, barrier foliage, scrub distance levels and scenery-backed berry shrubs

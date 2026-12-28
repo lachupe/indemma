@@ -1,22 +1,21 @@
 ---
 id: "MAPEDIT.1579"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House Kit Grey Havens"
+owner: "unassigned"
 verification: {"visual": "The street narrows while doors and paths remain clear"}
 topic_plan: "self"
 fast_check: "Compare room rectangles and connected exits, check profiles"
 deep_check: "Inspect streets and harbour models on the shared bake"
-review: {"reviewer": "Codex streetreview", "model": "Codex", "day": "2026-12-28", "sha": "94aa2675deed", "verdict": "land", "check": ["test_hand_exits_meet.py", "test_havens_open_walls.py", "test_havens_quays.py"], "remaining": "Check applied child shop placement against reviewed geometry. Confirm views after shared bake.", "source": "Two static layout reviews in storage/readings/havens1579/review.md and second.md", "topic": {}, "recorded_by": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f"}
 implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "House Kit Grey Havens"]
-stage: "baking"
-branch: "feat/havens-streets-1228"
-worktree: "mume3d-havens-streets-1228"
-stage_note: "package nb5-1228"
-assignment: {"session": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "name": "House Kit Grey Havens", "machine": "archalpha", "worktree": "mume3d-havens-streets-1228", "branch": "feat/havens-streets-1228", "started": "2026-12-28T08:24:50Z"}
+landed: "065f082920a7 2026-12-28"
+landed_work: "a692b7dac840"
+review: {"reviewer": "Codex streetreview", "model": "Codex", "day": "2026-12-28", "sha": "94aa2675deed", "verdict": "land", "check": ["test_hand_exits_meet.py", "test_havens_open_walls.py", "test_havens_quays.py"], "remaining": "Check applied child shop placement against reviewed geometry. Confirm views after shared bake.", "source": "Two static layout reviews in storage/readings/havens1579/review.md and second.md", "topic": {}, "recorded_by": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "landed": "065f082920a7 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Check applied child shop placement against reviewed geometry. Confirm views after shared bake.; a review of what landed (3 commit(s) with changes after the judged 94aa2675deed)"
 ---
 
 # MAPEDIT.1579 — Grey Havens street widths, building layout and special place study

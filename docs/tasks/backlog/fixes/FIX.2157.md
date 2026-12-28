@@ -1,22 +1,21 @@
 ---
 id: "FIX.2157"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Performance neighbours"
+owner: "unassigned"
 verification: {"scenario": "The 10353 tree and other sampled trees fit their declared classes after decoding. Preserve the authored class limits and unrelated decorations."}
 topic_plan: "self"
 fast_check: "feature_dressing_smoke"
 deep_check: "Check against the shipped map with feature_dressing_smoke and compare the affected rooms against deb2541994."
-review: {"reviewer": "reviewtree", "model": "gpt-6.3-astra", "day": "2026-12-28", "sha": "541641d3986b", "verdict": "land", "check": ["dressing_rows_smoke", "feature_dressing_smoke"], "remaining": "Rerun feature_dressing_smoke on regenerated room tiles before closing.", "source": "storage/topics/alpha-checks-1228/review2157.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
-stage: "baking"
-branch: "fix/check-2157-1228@541641d3986be72047f11e6ad7a1e33fd08ddaa3"
-worktree: "mume3d-check-2157-1228"
-stage_note: "package nb5-1228"
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-check-2157-1228", "branch": "fix/check-2157-1228@541641d3986be72047f11e6ad7a1e33fd08ddaa3", "started": "2026-12-28T10:10:07Z"}
+landed: "541641d3986b 2026-12-28"
+landed_work: "541641d3986b"
+review: {"reviewer": "reviewtree", "model": "gpt-6.3-astra", "day": "2026-12-28", "sha": "541641d3986b", "verdict": "land", "check": ["dressing_rows_smoke", "feature_dressing_smoke"], "remaining": "Rerun feature_dressing_smoke on regenerated room tiles before closing.", "source": "storage/topics/alpha-checks-1228/review2157.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "landed": "541641d3986b 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Rerun feature_dressing_smoke on regenerated room tiles before closing. \u00b7 planned: scenario \u00b7 The 10353 tree and other sampled trees fit their declared classes after decoding. Preserve the authored class limits and unrelated decorations."
 ---
 
 # FIX.2157 — Lone tree in 10353 exceeds its height class in feature_dressing_smoke

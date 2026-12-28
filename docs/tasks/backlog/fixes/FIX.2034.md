@@ -1,23 +1,21 @@
 ---
 id: "FIX.2034"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing laptop"
+owner: "unassigned"
 verification: {"measurement": "holes in the rock over a door counted over the whole map are 0 or named, 116613 north among the cured"}
 topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate and a picture after the change"
-landed: "2efeab588cca 2026-12-28"
-review: {"reviewer": "indemma-reviewer-ab11bbab", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "0a0751653abd", "verdict": "land", "check": ["test_side_frames.py"], "remaining": "after the bake: pictures of 101335 south and 105227", "source": "bugfix-1226/2034-hillside-review.md", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33"}
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
-stage: "baking"
-branch: "fix/doorway-hillside-1228@e2f29724c9455613c5a7a2032830bb9b84664ce3"
-worktree: "mume3d-bugfix-1226"
-stage_note: "package nb5-1228"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bugfix-1226", "branch": "fix/doorway-hillside-1228@e2f29724c9455613c5a7a2032830bb9b84664ce3", "started": "2026-12-28T08:42:42Z"}
+landed: "0a0751653abd 2026-12-28"
+landed_work: "e2f29724c945"
+review: {"reviewer": "indemma-reviewer-ab11bbab", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "0a0751653abd", "verdict": "land", "check": ["test_side_frames.py"], "remaining": "after the bake: pictures of 101335 south and 105227", "source": "bugfix-1226/2034-hillside-review.md", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "landed": "0a0751653abd 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: after the bake: pictures of 101335 south and 105227; a review of what landed (2 commit(s) with changes after the judged 0a0751653abd) \u00b7 planned: measurement \u00b7 holes in the rock over a door counted over the whole map are 0 or named, 116613 north among the cured"
 ---
 
 # FIX.2034 — 116613 north: a hole in the cave rock above the door shows the ceiling of the built room beyond

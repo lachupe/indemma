@@ -1,22 +1,20 @@
 ---
 id: "FEAT.736"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "01a2af97-804c-7922-99be-aa7a1a71ddcc"
+owner: "unassigned"
 verification: {"judgement": "The user accepts each of the three close up, middle and far"}
 topic_plan: "self"
 fast_check: "tests/test_plant_levels.py"
 deep_check: "far_levels_smoke"
-review: {"reviewer": "preloadsecond", "model": "gpt-6-luna", "day": "2026-12-27", "sha": "08613ed34e53", "verdict": "land", "check": ["barrier_preload_smoke", "cover_plan_smoke", "exact_hand_smoke"], "source": "<storage>/trees794/live/preload2.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
 implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
-stage: "baking"
-branch: "feat/thorn-rose-736"
-worktree: "mume3d-thorns736"
-stage_note: "package nb5-1228"
-assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "machine": "archalpha", "worktree": "mume3d-thorns736", "branch": "feat/thorn-rose-736", "started": "2026-12-27T07:56:35Z"}
+landed: "95d9d92d5660 2026-12-28"
+landed_work: "08613ed34e53"
+review: {"reviewer": "preloadsecond", "model": "gpt-6-luna", "day": "2026-12-27", "sha": "08613ed34e53", "verdict": "land", "check": ["barrier_preload_smoke", "cover_plan_smoke", "exact_hand_smoke"], "source": "<storage>/trees794/live/preload2.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "landed": "95d9d92d5660 2026-12-28"}
+closed: "2026-12-28"
 ---
 
 # FEAT.736 — Find or make good blackthorn, hawthorn and wild rose models, with middle and far versions

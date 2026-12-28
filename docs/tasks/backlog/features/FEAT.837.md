@@ -1,22 +1,20 @@
 ---
 id: "FEAT.837"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "01a2af97-804c-7922-99be-aa7a1a71ddcc"
+owner: "unassigned"
 verification: {"visual": "Recognizable rock shapes and softer varied meadow grass with stable ground contact"}
 topic_plan: "self"
 fast_check: "cover_plan_smoke and foliage_level_smoke"
 deep_check: "Matched game close-ups before and after"
-review: {"reviewer": "stonefinal", "model": "gpt-6-luna", "day": "2026-12-28", "sha": "8cb3b87a6cd2", "verdict": "land", "check": ["cover_plan_smoke", "foliage_level_smoke"], "source": "<storage>/trees794/stone/review2.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
 implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
-stage: "baking"
-branch: "feat/scenery-ready-1227"
-worktree: "mume3d-sceneryready1227"
-stage_note: "package nb5-1228"
-assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "machine": "archalpha", "worktree": "mume3d-sceneryready1227", "branch": "feat/scenery-ready-1227", "started": "2026-12-27T20:54:12Z"}
+landed: "91dd035bc8a5 2026-12-28"
+landed_work: "8cb3b87a6cd2"
+review: {"reviewer": "stonefinal", "model": "gpt-6-luna", "day": "2026-12-28", "sha": "8cb3b87a6cd2", "verdict": "land", "check": ["cover_plan_smoke", "foliage_level_smoke"], "source": "<storage>/trees794/stone/review2.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "landed": "91dd035bc8a5 2026-12-28"}
+closed: "2026-12-28"
 ---
 
 # FEAT.837 — Distinguish rock silhouettes close up and soften meadow grass

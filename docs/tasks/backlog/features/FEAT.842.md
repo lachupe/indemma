@@ -1,21 +1,20 @@
 ---
 id: "FEAT.842"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "House kit worker"
+owner: "unassigned"
 verification: {"visual": "Each roofed room of the village shows the walls and roof its words name, and unfound sides look like their neighbours"}
 topic_plan: "self"
 fast_check: "a rule test over a place's wall words, named by the plan"
 deep_check: "pictures of the capture rooms after the package's bake"
 implementers: ["House kit worker", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
-stage: "baking"
-branch: "feat/elven-village-1585-1228@6e33bcf976"
-worktree: "mume3d-elven-village"
-stage_note: "package nb5-1228"
-assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "House kit worker", "machine": "archalpha", "worktree": "mume3d-elven-village", "branch": "feat/elven-village-1585-1228@6e33bcf976", "started": "2026-12-28T03:03:36Z"}
+landed: "6bd3ea41c5ce 2026-12-28"
+landed_work: "2261e46e5950"
+stage: "live"
+stage_note: "Missing to close: an independent review; camera unclear: the text of FEAT.842 names FEAT.652; say whose request it is with task_index.py set FEAT.842 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FEAT.842 — The elven village and hunting camp by the road to the Havens (1582-1605, 1956-1962) on the house kit: tents of cloth, houses of light wood, a stone hut

@@ -1,25 +1,23 @@
 ---
 id: "FIX.2051"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "fix"
 renamed_from: []
-owner: "01a2af97-804c-7922-99be-aa7a1a71ddcc"
+owner: "unassigned"
 worker_size: "medium"
 requests: ["FEAT.736"]
 verification: {"visual": "Garden grassy inside, soft boundary, intact grain next door"}
 topic_plan: "self"
 fast_check: "shared crop extent regression"
 deep_check: "actual game showing both plots"
-review: {"reviewer": "gardenfinal", "model": "gpt-6-luna", "day": "2026-12-27", "sha": "2e53539cf55b", "verdict": "land", "check": ["cover_plan_smoke", "test_cover_field.py"], "source": "<storage>/trees794/garden/review2.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
 implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
-stage: "baking"
-branch: "fix/garden-2051@95fa617f8b"
-worktree: "mume3d-garden2051"
-stage_note: "package nb5-1228"
-assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "machine": "archalpha", "worktree": "mume3d-garden2051", "branch": "fix/garden-2051@95fa617f8b", "started": "2026-12-27T13:41:53Z"}
+landed: "9ae160b395f2 2026-12-28"
+landed_work: "95fa617f8ba8"
+review: {"reviewer": "gardenfinal", "model": "gpt-6-luna", "day": "2026-12-27", "sha": "2e53539cf55b", "verdict": "land", "check": ["cover_plan_smoke", "test_cover_field.py"], "source": "<storage>/trees794/garden/review2.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "landed": "9ae160b395f2 2026-12-28"}
+closed: "2026-12-28"
 ---
 
 # FIX.2051 — Keep crop rows and sheaves on their own side of a shared land cell in the Rose Garden

@@ -1,12 +1,12 @@
 ---
 id: "MAPEDIT.1567"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
 renamed_from: []
-owner: "01a2b484-7cd8-7d62-942e-dcd483625d8a"
+owner: "unassigned"
 request_id: "7e350c16e17991bdbc76e9ce4865736b"
 requested_at: "2026-12-27T00:16:00Z"
 verification: {"visual": "Compare the southern descent, valley and house sightline from the captured room and reverse from the bridge"}
@@ -14,11 +14,10 @@ topic_plan: "self"
 fast_check: "tests/test_hillside.py"
 deep_check: "Matched views 7994, 7998, 8035, 7996 and 101329 after integration"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "01a2b505-888d-7732-80aa-161049d73ae5", "Rivendell full size woods"]
-stage: "baking"
-branch: "integration/rivendell-valley-1228@3b52d68518"
-worktree: "mume3d-rivendell-relief-1227"
-stage_note: "package nb5-1228"
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-rivendell-relief-1227", "branch": "integration/rivendell-valley-1228@3b52d68518", "started": "2026-12-28T10:11:21Z"}
+landed: "31ad12c30dfe 2026-12-28"
+landed_work: "3b52d6851879"
+stage: "shots"
+stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1567 — This rooms may be placed not above each other, but with a shift 1s each time, so that they build a s

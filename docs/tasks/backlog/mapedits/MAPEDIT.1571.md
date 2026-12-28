@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1571"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "01a2b484-7cd8-7d62-942e-dcd483625d8a"
+owner: "unassigned"
 request_id: "2f0c6816da3f50d31f73d7c448dd3855"
 requested_at: "2026-12-27T00:24:49Z"
 verification: {"visual": "Show the entrance and main house, clear sky and both guild doors. Capture rooms: 7994 8035 8007 8006 8047 8048"}
@@ -14,11 +14,10 @@ fast_check: "Compare all courtyard and upper floor rectangles and preserve all d
 deep_check: "Inspect approach, overhead cover and stair return on the combined build"
 track: "House kit"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "Mapedit tickets from Cloudflare", "d6fe6351-f916-4e1f-be8e-329aebfdbd7a"]
-stage: "baking"
-branch: "integration/rivendell-valley-1228@3b52d68518"
-worktree: "mume3d-rivendell-relief-1227"
-stage_note: "package nb5-1228"
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-rivendell-relief-1227", "branch": "integration/rivendell-valley-1228@3b52d68518", "started": "2026-12-28T10:11:26Z"}
+landed: "15ec0120fd47 2026-12-28"
+landed_work: "3b52d6851879"
+stage: "shots"
+stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1571 — Are we sure that mage and cleric guild are ABOVE the courtyard?
