@@ -89,7 +89,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0561 — An update holds only for the shader kinds whose inputs changed or were never compiled here](0561-an-update-holds-only-for-the-shader-kinds-whose-inputs-changed-or-were.md) · accepted · start-up, render, shaders, perf
 - [0536 — The shader warm-up always runs before play; only the launcher turns it off](0536-the-shader-warm-up-always-runs-before-play-only-the-launcher-turns-it.md) · accepted · start-up, render, shaders, graphics
 - [0527 — Volumetric sky clouds are retired; the sky draws one flat cloud layer](0527-volumetric-sky-clouds-are-retired-the-sky-draws-one-flat-cloud-layer.md) · accepted · render, shaders, sky, graphics, perf
-- [0469 — Models, rooms and the minimap are ready before Play, and stay in memory](0469-models-rooms-and-the-minimap-are-ready-before-play-and-stay-in-memory.md) · accepted · memory, perf, streaming, start-up, hud
+- [0469 — Models, rooms and the minimap are ready before Play, and stay in memory](0469-models-rooms-and-the-minimap-are-ready-before-play-and-stay-in-memory.md) · accepted, revised in part by 0575 · memory, perf, streaming, start-up, hud
 - [0463 — Commands and text come first in every frame; scenery takes what is left, and is judged by both](0463-commands-and-text-come-first-in-every-frame-scenery-takes-what-is-left.md) · accepted · perf, input, streaming, combat, link, architecture
 - [0255 — A room is keyed by its server id, else its MMapper id; never by the map file's hash or the room's words](0255-a-room-is-keyed-by-its-server-id-else-its-mmapper-id-never-by-the-map-hash.md) · accepted · overlays, keys, mmapper, architecture
 - [0461 — The edge step is Python; edges are pieces of the store with one writer](0461-the-edge-step-is-python-edges-are-pieces-of-the-store-with-one-writer.md) · accepted · bake, architecture, store, edges
@@ -199,6 +199,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 ## Models, houses and kits
 
 - [0573 — Stream texture detail and release unused Mobile shadows](0573-stream-model-texture-detail-within-a-graphics-memory-budget-and-releas.md) · accepted · memory, streaming, perf, models
+- [0575 — Adapt GPU detail to the active card and available shared memory](0575-adapt-gpu-detail-to-the-active-card-and-available-shared-memory.md) · accepted · memory, streaming, perf, graphics
 - [0540 — The inventory of generated models is derived from the things database](0540-the-inventory-of-generated-models-is-derived-from-the-things-database.md) · accepted · models, assets
 - [0395 — Prop kinds with a spacing choose their slot before a room's other loose props](0395-prop-kinds-with-a-spacing-choose-their-slot-before-a-room-s-other-loos.md) · accepted · props, lamps, bake
 - [0332 — A hand-chosen bridge model is never swapped out by a fix or a verifier](0332-a-hand-chosen-bridge-model-is-never-swapped-out-by-a-fix-or-a-verifier.md) · accepted · models, bridges, verify, hand
@@ -367,7 +368,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **fonts**: 0489
 - **gems**: 0318
 - **goals**: 0417
-- **graphics**: 0478, 0527, 0536, 0553, 0560
+- **graphics**: 0478, 0527, 0536, 0553, 0560, 0575
 - **ground**: 0498
 - **growth**: 0498
 - **guide**: 0489
@@ -395,7 +396,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **main-thread**: 0546
 - **map**: 0265, 0396
 - **map-edits**: 0010, 0187, 0281, 0500, 0502, 0508, 0529
-- **memory**: 0464, 0469, 0573
+- **memory**: 0464, 0469, 0573, 0575
 - **menus**: 0165
 - **meshy**: 0484, 0485
 - **miniatures**: 0180, 0187, 0440, 0500, 0502, 0505
@@ -411,7 +412,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **overlays**: 0010, 0255, 0471, 0487, 0529
 - **palette**: 0489
 - **pandora**: 0005, 0471
-- **perf**: 0258, 0270, 0271, 0312, 0350, 0360, 0361, 0372, 0415, 0428, 0458, 0459, 0460, 0463, 0464, 0465, 0467, 0469, 0476, 0478, 0503, 0525, 0527, 0532, 0553, 0555, 0561, 0573
+- **perf**: 0258, 0270, 0271, 0312, 0350, 0360, 0361, 0372, 0415, 0428, 0458, 0459, 0460, 0463, 0464, 0465, 0467, 0469, 0476, 0478, 0503, 0525, 0527, 0532, 0553, 0555, 0561, 0573, 0575
 - **performance**: 0031, 0484
 - **placement**: 0133, 0151, 0163, 0210, 0425, 0498, 0542
 - **privacy**: 0250, 0296, 0438
@@ -454,7 +455,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **stabilize**: 0417
 - **start-up**: 0209, 0271, 0465, 0469, 0477, 0478, 0486, 0536, 0539, 0561
 - **store**: 0254, 0265, 0289, 0291, 0312, 0350, 0457, 0458, 0459, 0461, 0464, 0466, 0467, 0472, 0485
-- **streaming**: 0428, 0463, 0469, 0476, 0532, 0573
+- **streaming**: 0428, 0463, 0469, 0476, 0532, 0573, 0575
 - **studies**: 0204
 - **surface**: 0467
 - **terrain**: 0439

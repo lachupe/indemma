@@ -1,5 +1,5 @@
 # 0469 — Models, rooms and the minimap are ready before Play, and stay in memory
-Status: accepted
+Status: accepted, revised in part by 0575
 Date: 2026-12-21   Decided by: the user (source decisions 2026-12-04 to 2026-12-20)
 Tags: memory, perf, streaming, start-up, hud   Tickets: FIX.1196, PERF.2, PERF.127, PERF.128, PERF.145, FEAT.569, FEAT.651
 
@@ -24,7 +24,7 @@ Note: Accepted (merges four accepted decisions; no new rule).
 5. Derived meshes come ready from the bake (PERF.128), so a model swapped out costs a file read, never a rebuild.
 
 **Constructed rooms**
-6. The constructed-rooms cache is 4 to 8 GB, sized once from the memory free at start (MemAvailable plus what the game holds, so the size
+6. Items 6–9 on room sizing and limits revised by [0575](0575-adapt-gpu-detail-to-the-active-card-and-available-shared-memory.md). The constructed-rooms cache is 4 to 8 GB, sized once from the memory free at start (MemAvailable plus what the game holds, so the size
    stays put): a quarter of it, clamped. `MemoryBudget` is the one owner. (from 0404)
 7. The requirement is about 14 GB of RAM. A machine with less runs with the floor, its start line says so, and it is not refused. (from 0404)
 8. A Graphics preset's `cache_max` row (written by `GraphicsSettings.store_preset()` to `[indemma] memory/cache_max_mb`) may lower the
