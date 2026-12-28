@@ -247,7 +247,7 @@ class OuterCrownsTest(unittest.TestCase):
         for space, held in spaces.items():
             record = world.spaces[space]
             members = [str(room) for room in record.get("claimed") or record["members"]]
-            key, face, row = outer_homes._single_entry(space, members, rows)
+            (key, face, row), _ = outer_homes._entries(space, members, rows, record["front"]["room"])
             self.assertEqual(held["door_side"], face["dir"], space)
             if held["leaf_kind"] == "none":
                 self.assertEqual(row["leaf"]["kind"], "none", space)
