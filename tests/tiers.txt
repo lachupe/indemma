@@ -973,4 +973,4 @@ way_stands_smoke fast
 set_numbers_smoke fast
 room_steps_smoke fast
 place_card_smoke fast
-dossier_hidden_ways_smoke map timeout=1800
+dossier_hidden_ways_smoke map

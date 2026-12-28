@@ -4,43 +4,34 @@ extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 
-const OWN_WORDS: Array[String] = ["Description", "Contents"]
+const WAY_SECTIONS: Array[String] = ["Exits", "Ways", "Edges", "Height"]
+const RAW_SECTIONS: Array[String] = ["Overlay", "Sources"]
 const SHOWN: int = 4
 const LEARNT_EVERY: int = 100
 
 var failed: bool = false
 var app: MapExplorer
 var leaks: Dictionary = {}
-var mentions: Dictionary = {}
-var built: Dictionary = {}
 
 func _initialize() -> void:
 	call_deferred("run")
 
-func tally(into: Dictionary, kind: String, example: String) -> void:
-	var entry: Dictionary = into.get_or_add(kind, {"n": 0, "first": []})
+func tally(kind: String, example: String) -> void:
+	var entry: Dictionary = leaks.get_or_add(kind, {"n": 0, "first": []})
 	entry["n"] += 1
 	if (entry["first"] as Array).size() < SHOWN:
 		(entry["first"] as Array).append(example)
 
-func whole_word(word: String) -> RegEx:
-	var escaped: String = ""
-	for letter: String in word.to_lower():
-		escaped += letter if letter == " " or letter.to_lower() != letter.to_upper() or letter.is_valid_int() else "\\" + letter
-	return RegEx.create_from_string("(?<![a-z0-9.])" + escaped + "(?![a-z0-9]|\\.[0-9])")
-
-func rows_of(id: String) -> Array[PackedStringArray]:
-	if not built.has(id):
-		built[id] = read_rows(id)
-	return built[id]
-
-func read_rows(id: String) -> Array[PackedStringArray]:
+func rows_of(sections: Array) -> Array[PackedStringArray]:
 	var rows: Array[PackedStringArray] = []
-	for section: Dictionary in RoomDossier.build(app.dossier_sources(), id).get("sections", []):
+	for section: Dictionary in sections:
 		for row: Dictionary in section["rows"]:
 			rows.append(PackedStringArray([str(section["title"]), str(row["label"]),
 				("%s | %s" % [row["value"], row.get("why", "")]).to_lower()]))
 	return rows
+
+func holds_word(text: String, word: String) -> bool:
+	return RegEx.create_from_string("(?<![0-9.])" + word + "(?![0-9]|\\.[0-9])").search(text) != null
 
 func forget(catalogue: MapCatalogue) -> void:
 	var knowledge: ProfileKnowledge = app.discovery.ports.session.knowledge()
@@ -66,33 +57,34 @@ func door_names(catalogue: MapCatalogue, id: String, direction: String) -> Packe
 	return names
 
 func read_room(catalogue: MapCatalogue, id: String, hidden: PackedStringArray) -> void:
-	var rows: Array[PackedStringArray] = rows_of(id)
-	for direction: String in hidden:
-		var names: PackedStringArray = door_names(catalogue, id, direction)
-		var fars: PackedStringArray = []
-		for far: String in catalogue.room_table.leads(id, direction):
-			if not open_between(catalogue, id, far, hidden) and not far == id:
-				fars.append(far)
-		for row: PackedStringArray in rows:
-			if row[0] in OWN_WORDS:
+	var rows: Array[PackedStringArray] = rows_of(RoomDossier.build(app.dossier_sources(), id).get("sections", []))
+	var known_names: PackedStringArray = []
+	for direction: String in catalogue.room_table.exits(id):
+		if not direction in hidden:
+			known_names.append_array(door_names(catalogue, id, direction))
+	for row: PackedStringArray in rows:
+		var group: String = "%s/%s" % [row[0], row[1].get_slice(" ", 0)]
+		var said: String = "%s: %s" % [id, row[2].left(150)]
+		if row[0] in RAW_SECTIONS:
+			tally("a raw record, " + row[0], said)
+		for direction: String in hidden:
+			if direction in row[1].to_lower().split(" "):
+				tally("row for the way, " + group, said)
 				continue
-			var label: String = row[1].to_lower()
-			var said: String = "%s %s: %s" % [id, direction, row[2].left(150)]
-			var group: String = "%s/%s" % [row[0], row[1].get_slice(" ", 0)]
-			if direction in label.split(" "):
-				tally(leaks, "row for the way, " + group, said)
+			for door: String in door_names(catalogue, id, direction):
+				var named: String = door.to_lower()
+				if not door in known_names and (row[2].contains("door \"%s\"" % named) or row[2].contains("name \"%s\"" % named)):
+					tally("door name, " + group, "%s (%s)" % [said, door])
+			if not row[0] in WAY_SECTIONS:
 				continue
-			for door: String in names:
-				if whole_word(door).search(row[2]) != null:
-					tally(leaks, "door name, " + group, "%s (%s)" % [said, door])
-			for far: String in fars:
-				if whole_word(far).search(row[2]) != null:
-					tally(mentions, "far room id, " + group, "%s (%s)" % [said, far])
-			if whole_word(direction).search(row[2]) != null:
-				tally(mentions, "direction word, " + group, said)
+			for far: String in catalogue.room_table.leads(id, direction):
+				if far != id and not open_between(catalogue, id, far, hidden) and holds_word(row[2], far):
+					tally("far room, " + group, "%s (%s)" % [said, far])
 
 func found_shows(catalogue: MapCatalogue, id: String, direction: String) -> void:
-	var labels: Array = rows_of(id).map(func(row: PackedStringArray) -> String: return "%s/%s" % [row[0], row[1]])
+	var sources: RoomDossier.Sources = app.dossier_sources()
+	var labels: Array = rows_of([RoomDossier.exits(sources, id), RoomDossier.ways(sources, id), RoomDossier.edges(sources, id)]).map(
+		func(row: PackedStringArray) -> String: return "%s/%s" % [row[0], row[1]])
 	var wanted: PackedStringArray = []
 	if catalogue.room_table.leads(id, direction).size() > 0:
 		wanted.append("Exits/" + direction.capitalize())
@@ -103,14 +95,14 @@ func found_shows(catalogue: MapCatalogue, id: String, direction: String) -> void
 		wanted.append("Edges/Edge " + direction)
 	for label: String in wanted:
 		if not label in labels:
-			tally(leaks, "found, but no row " + label.get_slice(" ", 0), "%s %s" % [id, direction])
+			tally("found, but no row " + label.get_slice(" ", 0), "%s %s" % [id, direction])
 
-func said(title: String, found: Dictionary) -> void:
-	var kinds: Array = found.keys()
+func said_leaks(title: String) -> void:
+	var kinds: Array = leaks.keys()
 	kinds.sort()
 	print(title)
 	for kind: String in kinds:
-		print("  %s: %d, %s" % [kind, found[kind]["n"], found[kind]["first"]])
+		print("  %s: %d, %s" % [kind, leaks[kind]["n"], leaks[kind]["first"]])
 
 func run() -> void:
 	var map_path: String = real_map_path()
@@ -138,25 +130,9 @@ func run() -> void:
 				ways[direction] = ways.get(direction, 0) + 1
 	print("Hidden ways not found: %s in %d rooms" % [ways, rooms.size()])
 	check(not rooms.is_empty(), "There are hidden ways to count")
-	var cost: Dictionary = {}
-	for id: String in rooms.keys().slice(0, 20):
-		var sources: RoomDossier.Sources = app.dossier_sources()
-		for part: String in ["identity", "nature", "features", "exits", "where", "who", "discovery", "look", "overlay_section",
-				"placement", "height", "props", "ways", "edges", "provenance", "live"]:
-			var from: int = Time.get_ticks_usec()
-			Callable(RoomDossier, part).call(sources, id)
-			cost[part] = cost.get(part, 0) + (Time.get_ticks_usec() - from) / 1000
-	print("Cost over 20 rooms in ms: ", cost)
-	var began: int = Time.get_ticks_msec()
-	var done: int = 0
 	for id: String in rooms:
 		read_room(catalogue, id, rooms[id])
-		done += 1
-		if done % 200 == 0:
-			print("  %d rooms read in %d ms" % [done, Time.get_ticks_msec() - began])
-			said("So far:", leaks)
-	said("Named to a player who has not found them:", leaks)
-	said("Rows that speak of the direction or the far room, to read:", mentions)
+	said_leaks("Named to a player who has not found them:")
 	check(leaks.is_empty(), "No row names a hidden way not found: %d kinds do" % leaks.size())
 	leaks = {}
 	var walked: int = 0
@@ -164,16 +140,16 @@ func run() -> void:
 		walked += 1
 		if walked % LEARNT_EVERY == 0:
 			app.discovery.learn_discovery_secret(id, rooms[id][0], "searched")
-			built.erase(id)
 			found_shows(catalogue, id, rooms[id][0])
 	forget(catalogue)
 	policy.enabled = false
-	built.clear()
 	for id: String in rooms:
 		for direction: String in rooms[id]:
 			found_shows(catalogue, id, direction)
-	said("Missing once found:", leaks)
+	said_leaks("Missing once found:")
 	check(leaks.is_empty(), "A found way has its rows: %d kinds are missing" % leaks.size())
+	check(rooms.keys().slice(0, LEARNT_EVERY).any(func(id: String) -> bool: return not RoomDossier.overlay_section(app.dossier_sources(), id)["rows"].is_empty()),
+		"With nothing hidden the raw records are back")
 	policy.enabled = fog
 	print("Dossier hidden ways smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)

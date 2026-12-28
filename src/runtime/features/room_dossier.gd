@@ -444,6 +444,30 @@ static func discovery(sources: Sources, id: String) -> Dictionary:
 
 # --- Developer --------------------------------------------------------------------------------------------------------
 
+static func unfound_ways(catalogue: MapCatalogue, id: String) -> PackedStringArray:
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	var unfound: PackedStringArray = []
+	for direction: String in catalogue.room_table.exits(id):
+		if KnownWays.hidden_way(catalogue, id, direction, policy):
+			unfound.append(direction)
+	return unfound
+
+static func unfound_rooms(catalogue: MapCatalogue, id: String) -> PackedStringArray:
+	var unfound: PackedStringArray = unfound_ways(catalogue, id)
+	var behind: PackedStringArray = []
+	var open: PackedStringArray = [id]
+	for direction: String in catalogue.room_table.exits(id):
+		for far: String in catalogue.room_table.leads(id, direction):
+			if direction in unfound:
+				behind.append(far)
+			else:
+				open.append(far)
+	var only: PackedStringArray = []
+	for far: String in behind:
+		if not far in open:
+			only.append(far)
+	return only
+
 static func placement(sources: Sources, id: String) -> Dictionary:
 	var layout: MapLayout = layout_of(sources)
 	var found: Dictionary = section("Placement", true)
@@ -510,7 +534,10 @@ static func height(sources: Sources, id: String) -> Dictionary:
 			add(found, label, float(steps[label]), "MapLayout")
 	if layout.is_bridge(id):
 		add(found, "Bridge", "deck over water at %.2f" % layout.deck_water(id), "MapLayout")
+	var behind: PackedStringArray = unfound_rooms(sources.catalogue, id)
 	for climb: Dictionary in LandRead.climbs_of(layout, id):
+		if str(climb["to"]) in behind:
+			continue
 		add(found, "Climb", "%s to %s, rise %.2f, side %s (%s)" % [str(climb["kind"]), str(climb["to"]), float(climb["rise"]),
 			BakedRooms.SIDES[clampi(int(climb["side"]), 0, 3)], str(climb["lay"])], "RoomFacts.climb_of",
 			("%s: %s" % [str(climb["by"]), str(climb["why"])]).strip_edges())
@@ -521,13 +548,13 @@ static func height(sources: Sources, id: String) -> Dictionary:
 	if entry.has("elevation"):
 		add(found, "Hand override", str(entry["elevation"]), "hand",
 			"the overlay's `elevation`; for a room of the world the bake takes it as a step and the editor shows it read-only: use a height statement")
-	story_rows(found, layout, id, sources.story)
+	story_rows(found, layout, id, sources.story, behind)
 	return found
 
 ## The bake's story for a room (HeightStory, SPEC sections 4 and 5), the developer's Height section: the floor it baked and where the
 ## floor comes from, the four sides, the storey with its reason and origin, every hand statement naming the room (held or not, and why)
 ## and every up or down at the room the bake could not keep.
-static func story_rows(found: Dictionary, layout: MapLayout, id: String, story: HeightStory) -> void:
+static func story_rows(found: Dictionary, layout: MapLayout, id: String, story: HeightStory, behind: PackedStringArray) -> void:
 	if story == null or not story.loaded:
 		add(found, "Source", "none: no heights.json has been baked", "HeightStory")
 		return
@@ -548,6 +575,8 @@ static func story_rows(found: Dictionary, layout: MapLayout, id: String, story: 
 		for room: Variant in statement.get("rooms", []):
 			if str(room) != id:
 				others.append(str(room))
+		if Array(others).any(func(other: String) -> bool: return other in behind):
+			continue
 		var by: String = "" if statement.get("by_at_least") == null else " by at least %s" % str(statement["by_at_least"])
 		var held: String = "held" if bool(statement.get("held", false)) else "NOT held: %s" % str(statement.get("why", ""))
 		add(found, "Statement", "%s %s with %s%s%s, %s" % [str(statement.get("id", "")), str(statement.get("kind", "")), ", ".join(others), by,
@@ -555,6 +584,8 @@ static func story_rows(found: Dictionary, layout: MapLayout, id: String, story: 
 			"%s (%s, %s%s)" % [str(statement.get("reason", "")), str(statement.get("author", "")), str(statement.get("made", "")),
 				", " + str(statement["request"]) if not str(statement.get("request", "")).is_empty() else ""])
 	for row: Dictionary in story.unmet_of(id):
+		if str(row.get("a", "")) in behind or str(row.get("b", "")) in behind:
+			continue
 		add(found, "Unmet", "%s %s to %s: needs %s, got %s (%s)" % [str(row.get("dir", "")), str(row.get("a", "")), str(row.get("b", "")),
 			str(row.get("need", "")), str(row.get("got", "")), str(row.get("why", ""))], "world bake", "heights.json unmet")
 
@@ -678,16 +709,17 @@ static func ways(sources: Sources, id: String) -> Dictionary:
 	var found: Dictionary = section("Ways", true)
 	var catalogue: MapCatalogue = sources.catalogue
 	var room_exits: Dictionary = catalogue.room_table.exits(id)
+	var unfound: PackedStringArray = unfound_ways(catalogue, id)
 	if sources.overlay != null:
 		for direction: String in ["up", "down"]:
-			if not room_exits.has(direction) or not BakedRooms.visible(catalogue, id, direction):
+			if not room_exits.has(direction) or direction in unfound or not BakedRooms.visible(catalogue, id, direction):
 				continue
 			var way: Dictionary = BakedRooms.exit_record(catalogue, id, direction, "way")
 			add(found, "Way " + direction, "%s (%s)" % [str(way.get("kind", "")), str(way.get("material", ""))],
 				str(way.get("origin", "")), str(way.get("evidence", "")))
 	if sources.window != null and sources.window.exit_lines != null:
 		for jump: Variant in sources.window.exit_lines.jumps_of(id):
-			if jump is Dictionary:
+			if jump is Dictionary and not str(jump["direction"]) in unfound:
 				add(found, "Arrow " + str(jump["direction"]), "to %s%s" % [str(jump["to"]), " (fall)" if bool(jump.get("fall", false)) else ""],
 					"ExitLines", "the rooms do not touch where the layout stands them, so the exit is drawn as an arrow")
 	if sources.overlay != null:
@@ -720,8 +752,9 @@ static func edges(sources: Sources, id: String) -> Dictionary:
 	if owner == null:
 		return found
 	var records: Dictionary[String, EdgeWay] = owner.of_room(id)
+	var unfound: PackedStringArray = unfound_ways(sources.catalogue, id)
 	for direction: String in ORDER:
-		if not records.has(direction):
+		if not records.has(direction) or direction in unfound:
 			continue
 		var edge: EdgeWay = records[direction]
 		var mine: Dictionary = edge.closure_of(id)
@@ -759,7 +792,7 @@ static func land_path(layout: MapLayout, id: String) -> String:
 
 static func overlay_section(sources: Sources, id: String) -> Dictionary:
 	var found: Dictionary = section("Overlay", true)
-	if sources.overlay == null:
+	if sources.overlay == null or not unfound_ways(sources.catalogue, id).is_empty():
 		return found
 	var entry: Dictionary = sources.overlay.room_entry(id)
 	var keys: Array = entry.keys()
@@ -772,7 +805,7 @@ static func overlay_section(sources: Sources, id: String) -> Dictionary:
 ## layer and why it won over the others listed.
 static func provenance(sources: Sources, id: String) -> Dictionary:
 	var found: Dictionary = section("Sources", true)
-	if sources.overlay == null or not sources.overlay.has_method("field_sources"):
+	if sources.overlay == null or not sources.overlay.has_method("field_sources") or not unfound_ways(sources.catalogue, id).is_empty():
 		return found
 	var given: Variant = sources.overlay.call("field_sources", id)
 	if not given is Dictionary:
