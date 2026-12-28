@@ -582,6 +582,8 @@ class Water(Rules, unittest.TestCase):
             land = fl.make(self.rows, facts=facts, world_kinds=world)
             return next(b.get("current") for b in land.bodies if "12" in b["rooms"])
         self.assertEqual(current(), [-1, 0])
+        facts["12"]["text"] = "The current begins to\ntug you westward with increasing speed."
+        self.assertEqual(current(), [-1, 0])
         facts["13"]["text"] = "The river flows to the east."
         self.assertIsNone(current())
         facts.clear()

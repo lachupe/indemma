@@ -33,10 +33,10 @@ def glsl_pow(base, exponent):
     return math.nan if base < 0.0 else math.pow(base, exponent)
 
 
-def lap_foam(margin, rapids=0.0, peat=0.0):
+def lap_foam(margin, whitewater=0.0, peat=0.0):
     with open(os.path.join(SHADERS, "water_surface_body.gdshaderinc")) as handle:
         statements = re.findall(r"float (lap\w*) = ([^;]+);", handle.read())
-    names = {"margin": margin, "rapids": rapids, "peat": peat, "exp": math.exp, "pow": glsl_pow}
+    names = {"margin": margin, "whitewater": whitewater, "peat": peat, "exp": math.exp, "pow": glsl_pow}
     for name, expression in statements:
         names[name] = eval(expression, {"__builtins__": {}}, names)
     return names["lap"]
@@ -60,14 +60,14 @@ class Seams(unittest.TestCase):
 
 class Lap(unittest.TestCase):
     def test_the_foam_is_equal_at_equal_distances_from_its_crest(self):
-        for rapids in (0.0, 1.0):
-            below = lap_foam(CREST - FROM_CREST, rapids)
-            self.assertAlmostEqual(below, lap_foam(CREST + FROM_CREST, rapids))
-            self.assertAlmostEqual(below, lap_foam(CREST, rapids) * math.exp(-(FROM_CREST * 3.0) ** 2))
+        for whitewater in (0.0, 1.0):
+            below = lap_foam(CREST - FROM_CREST, whitewater)
+            self.assertAlmostEqual(below, lap_foam(CREST + FROM_CREST, whitewater))
+            self.assertAlmostEqual(below, lap_foam(CREST, whitewater) * math.exp(-(FROM_CREST * 3.0) ** 2))
 
     def test_the_foam_peaks_at_its_crest(self):
         self.assertAlmostEqual(lap_foam(CREST), 0.3)
-        self.assertAlmostEqual(lap_foam(CREST, rapids=1.0), 0.7)
+        self.assertAlmostEqual(lap_foam(CREST, whitewater=1.0), 0.7)
 
 
 if __name__ == "__main__":

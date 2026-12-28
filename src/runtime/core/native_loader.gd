@@ -1,6 +1,9 @@
 class_name NativeLoader
 extends RefCounted
 
+const BANDS: String = "res://native/band_body.gdextension"
+const BANDS_ENV: String = "INDEMMA_NATIVE_LIBRARY"
+
 ## The one way a native (GDExtension) library is loaded (ARCH.6): the platform test, the environment override, the load, the class
 ## check, and the reason when it did not. Both twins use it (BandBodies' NativeBands, LineFates' LineEngineNode), so a
 ## drift between them is not possible. Nothing is printed: where a library is simply not there, the default must not warn; the

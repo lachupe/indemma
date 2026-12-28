@@ -108,17 +108,33 @@ def placed_wall_points(item, room, points, rise, height):
     return oriented @ np.array([across, [0., 1., 0.], normal]) * scale + pos
 
 
+def canonical_mesh(blob):
+    """Treat platform rounding around zero in positions and normals as zero, preserving all other bytes."""
+    doc, buffer = glb_share_picture.read(blob)
+    result = bytearray(blob)
+    for mesh in doc["meshes"]:
+        for primitive in mesh["primitives"]:
+            for attribute in ("POSITION", "NORMAL"):
+                accessor = doc["accessors"][primitive["attributes"][attribute]]
+                view = doc["bufferViews"][accessor["bufferView"]]
+                start = len(blob) - len(buffer) + view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
+                vectors = np.ndarray((accessor["count"], 3), dtype="<f4", buffer=result, offset=start,
+                                     strides=(view.get("byteStride", 12), 4))
+                vectors[np.abs(vectors) < 1e-12] = 0.
+    return result
+
+
 class RivendellInteriors(unittest.TestCase):
     def test_artwork_is_reproducible_closed_and_catalogued(self):
         names = ("rivendell_crystal_inlay", "rivendell_sword_display", "rivendell_silver_tree", "rivendell_gold_tree",
                  "rivendell_carved_alcoves_west", "rivendell_carved_alcoves_east", "rivendell_crystal_inlay_single",
-                 "rivendell_last_pavilion_ivy", "rivendell_last_pavilion_rail_ivy", "rivendell_white_balcony_bench")
+                 "rivendell_last_pavilion_ivy", "rivendell_last_pavilion_rail_ivy", "rivendell_white_balcony_bench", "rivendell_river_post")
         stand_ins = data("data/render/model_stand_ins.json")["models"]
         with tempfile.TemporaryDirectory() as folder:
             art.generate(Path(folder))
             for name in names:
                 row, path = installed(name)
-                self.assertEqual(path.read_bytes(), (Path(folder) / path.name).read_bytes())
+                self.assertEqual(canonical_mesh(path.read_bytes()), canonical_mesh((Path(folder) / path.name).read_bytes()), name)
                 mesh = part_mesh.read(path)
                 self.assertEqual(part_mesh.open_edges(mesh), 0)
                 self.assertEqual(part_mesh.turned_away(mesh), 0)
@@ -354,6 +370,29 @@ class RivendellInteriors(unittest.TestCase):
                     coords = (points - origin) @ np.linalg.inv(transform).T
                     low, high = plane_depths(triangles, coords)
                     self.assertFalse(((coords[:, 2] >= low) & (coords[:, 2] <= high)).any())
+
+    def test_carved_posts_meet_the_low_rail_without_crossing_a_walk(self):
+        requests = data("data/overlays/readings.json")["rooms"]
+        from bake.shared import map_seed, paths
+        world = WORLD / "edges.json.gz"
+        if not world.is_file():
+            self.skipTest("no baked rail geometry")
+        keys = {room.key: str(room.id) for room in map_seed.read_cached(paths.seed_dir()).rooms}
+        edges = json.loads(gzip.decompress(world.read_bytes()))
+        rooms = edges["frames"]["space:rivendell-2"]["rooms"]
+        rails = {(e["a"], e["dir_a"]) for e in edges["edges"] if (e.get("kit_a") or {}).get("crest") == "rivendell_rail"}
+        posts = [(key, item) for key, room in requests.items() for item in room.get("hand", [])
+                 if "rivendell_river_post" in item.get("pieces", [])]
+        self.assertTrue(posts)
+        for key, post in posts:
+            self.assertEqual(overlay_check.exact_hand_error(post), "")
+            x, north = post["at"]
+            side = "south" if -north > abs(x) else "east"
+            self.assertIn((keys[key], side), rails)
+            width, depth = rooms[keys[key]][2:4]
+            gap = (8 + north) * depth if side == "south" else (8 - x) * width
+            self.assertTrue(0 < gap < .25)
+            self.assertAlmostEqual(post["height"] * min(1., (width * depth) ** .5), 1.45, delta=.01)
 
     def test_balcony_retains_rail_and_lid_and_seats_bench_away_from_stair(self):
         room_reading = data("data/overlays/readings.json")["rooms"]["mume:16182123"]

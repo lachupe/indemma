@@ -381,7 +381,7 @@ static func room_facts(ctx: Dictionary, other: String, place: Transform3D) -> Di
 		return {"none": true}
 	if layout.frame_of(other) != ctx["frame"] and layout.storey_of(other) != 0:
 		return {"none": true}
-	var realised: bool = layout.realised(other)
+	var realised: bool = layout.realised(other) and not layout.ground.on_slope(other)
 	var indoors: bool = BakedRooms.indoor(catalogue, other)
 	var relief: PackedFloat32Array = PackedFloat32Array() if realised else catalogue.layout.ground.relief(other)
 	var edge: PackedFloat32Array = PackedFloat32Array() if realised or indoors else catalogue.layout.ground.edge(other)

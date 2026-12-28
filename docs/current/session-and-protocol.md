@@ -36,9 +36,11 @@ not copy them. See ADRs [0213](../adr/0213-one-line-engine-recognise-the-player-
 | `data/ui/action_rules.json`, `smart_panel.json`, `friends.json`, `group_calls.json`, `capture_wishlist.json` | Rules, quick-action ranking, friend words, calls, the wishlist |
 | `data/place_actions.json`, `data/socials/socials.json`, `data/socials/glyphs.json` | Shipped place actions; MUME's 148 socials; their OpenMoji glyphs |
 | `data/world/exits.json`, `data/items/items.json`, `data/items/item_stats.json` | Collector output as reviewed into main (exits, items; read-only to the client, ADR 0175); players' item numbers |
+| `user://play/rooms.json` | The rooms whose name, description, area or terrain MUME gives otherwise than the loaded map (`ChangedRooms`, FEAT.867): only what differs, by server id; accents, typographic marks, white space and line breaks are no difference, a room seen without name or description is not compared, and exits are only kept for a room the map lacks. Only with the player's consent; sent as `rooms` updates, reviewed by `tools/finds.py updates` into the map seed |
 | `user://play/items.json`, `exits.json`, `mobs.json` | What this install learned in play, over the shipped files; each saved entry goes as an `update` record in the data program (FEAT.417) |
 | `user://unknown_rooms.json` | The rooms MUME named by id that the loaded map did not hold when met in play (id, name, first day); it stays on this machine, is never sent, and is a history: a row stays after a later map gains the room |
 | `user://play/players.json` | The race of each player MUME has given one for (a title that is the race or house name, alone or followed by one of MUME's default level words such as `Adventurer` or `Warden`, in the room line, a `who` or an `examine` answer, or the race of a `whois` answer) and which of these said it (`whois` outranks `examine`, which outranks a title), by name, so that the player keeps a body of that race after a restart; it stays on this machine and is never sent |
+| `user://play/looks.json` | The avatar each player introduced themselves with (FEAT.866): "Introduce myself" in the Group window sends one group tell, `My pleasure! A dwarf at your service. [dwarf warrior female 01]`, only when the player clicks it; Indemma reads that line from any group member and draws their portrait and body so (`PlayerLooks`), unless the race known of that player cannot have the avatar; it stays on this machine and is never sent |
 | `*-state.json`, `place_actions.json`, `action_reports.log`, `captures/` | The player's rules, layers, reports and captures |
 
 ## The MUME link
@@ -194,6 +196,34 @@ on "Refresh skills"; the level read on entering the game, on a level-up, and at 
 changes, in a fight only as one of the short reads below. `TeleportLook` sends one quiet `look` a second after an
 `Event.Moved` with no `dir` that no `Room.Info` followed (MUME moved the character without showing the room); a
 `Room.Info` or another move withdraws one still waiting (`QuietRead.withdraw()`).
+
+**Dialog boundaries (FEAT.868).** With `quiet` 5, `bracket: true` also covers quiet `examine <target>`,
+`show <number>`, `prac`, `stat` and `score`. Use `container: true` on a bounded examination to require a
+complete container listing for that exact target. On trade requests the read actions are `shop.list`,
+`shop.pieces`, `shop.value`, `guild.list`, `inn.offer` and `char.trophies`. Each pair has a five-second
+deadline and costs two of three instant slots per five seconds. Count stat itself as a third slot.
+The verified closing marker confirms processing (`processed`). Only a recognized whole answer confirms
+success (`complete`). A failed or interrupted read never authorizes replaying a transfer or purchase.
+Use ordinary reads on older connections and when the pair cannot safely start. A requested bounded
+container read can be refused before sending if the core is busy or its marker allowance is exhausted.
+
+**Inventory boundaries (FEAT.841).** With `quiet` 4 the client can request `auto: true, bracket: true` for
+`inventory` or `equipment`. Two distinct marked `info` replies delimit one listing. Both markers share the
+three-in-five-seconds instant read allowance. Inventory takes priority when both lists are due. Ordinary polls,
+older connections and reads without two free slots use the ordinary request. The core allows five seconds for
+the whole sequence. Only a verified closing marker after the opening marker and command gives `processed: true`.
+That ends the wait immediately. A missing or incomplete listing still leaves the items unconfirmed. Chat,
+combat output and other intervening lines do not count as a listing.
+
+**Container checks (FIX.2135, FIX.2136).** A cut listing cannot establish a count or authorize transfers.
+Identical containers can trade positions across snapshots, so their previous rows lose their association.
+After an uncertain move, refresh the carried state and examine the affected endpoints one at a time, starting
+with the visible endpoint. A failed look leaves a warning. The client never repeats the transfer.
+
+**Coin looting (FEAT.840).** `#coinloot on` enables this for the session. Use `#coinloot status` or
+`#coinloot off` to check or disable it. The client waits for XP, a matching NPC disappearance from the room
+and a death event. Once the automatic command gate opens, it asks for a fresh room view before attempting a
+single pickup. Disappearing undead leave loose coins. An ambiguous target cancels the attempt.
 
 **No automatic command in a fight but three short reads (FIX.714, FEAT.838).** The user, 2026-11-29: "In fight, even with mobs, every command in the
 queue matters. You should not interfere." One gate, `SessionGate.auto_wait()`, decides every command the client sends
@@ -561,10 +591,13 @@ room's objects (`examine <keyword>`), then carried and worn items once the room 
   `fighting()`, it is Shunned and asks nothing until no fight has been seen for `SHUN_SECONDS` 90 s, then resumes by
   itself). One switch each for exits, doors (an exit Room.Info names a door for or flags `door`), mobs, and items and
   objects. Chosen in Game › Examine automatically, or `collect on|off|developer|careful|status` (on is the last mode).
-  The top-bar pill (`CollectorPill`) shows Developer, Careful, Shunned m:ss or Disabled; a click on an active mode gives
-  Disabled, on Disabled the last mode. A test run starts Disabled.
+  The eye in the top strip (`CollectorPill`) tells Developer, Careful, Shunned m:ss or Disabled; a click opens its menu:
+  On (off gives Disabled, on the last mode), a line, the kinds. A test run starts Disabled.
+- **Consent** (FEAT.865; the user, 2026-12-28: "No consent given, no capture"): `allowed` follows
+  `FindsShare.consent_changed`. Without it no look goes out, whatever the mode, and a click opens the data collection
+  program's page. The capture has the same rule. `FindsShare.TERMS` is the version of the page's words: who agreed to an older one is asked again.
 
-- **When it speaks**: only while driving, echo on, not asleep, nobody fighting (a fight empties the queue), the room
+- **When it speaks**: only while driving, echo on, not asleep, nobody fighting (a fight empties the queue), no enemy player in the room, the room
   quiet `settle_ms` 1.5 s, the player silent `player_quiet_ms` 2 s, MUME's pager closed, one look at a time
   `interval_ms` 1.5 s apart, each target at most once a session. A room change drops the queue.
 - **Keywords**: at most `NOUNS_PER_LINE` 3 guesses per target, none a creature or another kind answers to; "You do
@@ -674,7 +707,7 @@ when that id is 0, when it is the first Set, or after the link was lost; names a
 other case, a `look` included, whoever is no longer listed leaves, whoever is new arrives, whoever changed is updated,
 and nobody else moves or is rebuilt; `order` becomes the Set's and `occupants_restated` closes it.
 The dead stay: `RoomCorpses` keeps each fallen figure as its own corpse until MUME's list of the room leaves it out, and lays the
-same body again on a return; a corpse nobody saw die gets the body of the living one its line names. `people_changed` is said once after each Set, arrival, change or
+same body again on a return; a corpse nobody saw die gets the body of the living one its line names. A body at rest no longer processes; `RoomCorpses.hold_resting()` alone sizes it far off (`ReadableSize`), listed or not, and only when the view or the dial changed. `people_changed` is said once after each Set, arrival, change or
 departure, when all of it is known, and also where only the order changed: a reader that shows or counts the whole room
 hears that one alone. `mount_pairs()` is worked out once per change of who is there, their names, their order or their mount words.
 
@@ -728,7 +761,8 @@ the keys and Tab completion all read it.
 
 ## Capture mode and the wishlist
 
-`LiveCapture` (Settings › Profiles & Data › "Capture everything MUME sends"; on unless the profile says no) writes
+`LiveCapture` (Settings › Profiles & Data › "Capture everything MUME sends"; only with the player's
+consent, then on unless the profile says no; the icon's menu chooses text, commands, game data and wordings) writes
 every MUME line, command and package with its time to `user://captures/live/all-<date>-<time>.log` (50 MB a file,
 1 GB in all; a pass phrase as `> [not recorded]`), and windows of lines round the triggers of
 `data/ui/capture_wishlist.json` (`need`, `do`, `trigger`, `known`, `before`/`after`, `package`, `status`) to

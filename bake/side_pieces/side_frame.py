@@ -155,6 +155,7 @@ ARCH_TYPES = ("archway", "gateway")
 ARCH_IN_COURSE = ("wall", "ruin", "front", "rock", "water")
 LOW_POST_H = 1.2
 LINTEL_LIFT = 2.4
+POST_OVERLAP = 0.05
 MOUTH_H = 2.2
 GROWN_FAMILIES = ("hedge", "fence", "wood", "plant")
 FOUND_OF = {"rock": "rock", "bank": "rock", "hedge": "branches", "wood": "branches", "fence": "branches", "plant": "branches"}
@@ -250,6 +251,16 @@ def header_look(ent):
     if ent.get("secret_faces"):
         out["secret_faces"] = ent["secret_faces"]
     return out
+
+
+def stand_frame(sp, ground, pieces):
+    held, _ = sp.stand(ground, pieces)
+    beam = next((p for p in held if p.role == "lintel"), None)
+    if beam is not None:
+        for post in held:
+            if post.mesh == "post" and post.role == "frame":
+                post.h = max(post.h, beam.z + POST_OVERLAP - post.z)
+    return held
 
 
 def frame_pieces(sp, g, rng, rec, fam_kind):

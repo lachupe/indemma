@@ -102,6 +102,10 @@ func bake_sides(id: String) -> Array[Dictionary]:
 	var sides: Array[Dictionary] = kept
 	return sides
 
+static func runs_of(catalogue: MapCatalogue, facts: Dictionary) -> Array:
+	var shut: bool = facts.has("shut_runs") and catalogue != null and catalogue.side_concealed(TypedRead.dict(facts, "way"))
+	return TypedRead.arr(facts, "shut_runs" if shut else "runs")
+
 static func located_spans(spans: Array, face: Dictionary) -> Array:
 	if face.is_empty() or spans.size() != 3 or spans[1]["kind"] not in ["gate", "gap"]:
 		return spans
@@ -124,6 +128,7 @@ func read_sides(id: String) -> Array[Dictionary]:
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	var socket: Vector2 = BuildingIndex.resolved(catalogue, "sockets").get(id, Vector2.ZERO)
 	var courses := BuildingIndex.resolved(catalogue, "courses")
+	var kinds := TypedRead.dict(overlay.resolve(catalogue, id), "side_kinds") if overlay != null else {}
 	var floor: float = NAN
 	var found: Array[Dictionary] = []
 	for side: int in range(4):
@@ -135,8 +140,15 @@ func read_sides(id: String) -> Array[Dictionary]:
 			"heights": pieces.wall_heights(wall, floor) if pieces != null else [] as Array[Vector2],
 			"top": pieces.wall_top(wall, floor) if pieces != null else 0.0,
 			"own_top": pieces.own_wall_top(id, key, floor) if pieces != null and not wall.is_empty() else 0.0, "foot": pieces.wall_foot(wall, floor) if pieces != null else INF,
+			"runs": pieces.own_wall_runs(layout, id, key, floor) if pieces != null and not wall.is_empty() else [],
 			"stretches": pieces.room_spans(layout, key, id, side, pieces.wall_spans(wall)) if not wall.is_empty() else [],
 			"outside_model": pieces != null and not pieces.covered_rooms(catalogue, key).is_empty()})
+		if not kinds.is_empty() and TypedRead.text(TypedRead.dict(kinds, Grid.SIDES[side]), "kind") == "railing":
+			found.back()["railing"] = true
+		var way := TypedRead.dict(WayRecords.sides(catalogue), key)
+		if pieces != null and not wall.is_empty() and DiscoveryPolicy.row_conceals(way) and HouseDoor.in_whole_wall(catalogue, way, id):
+			found.back()["way"] = way
+			found.back()["shut_runs"] = pieces.own_wall_runs(layout, id, key, floor, true)
 		var course := TypedRead.dict(courses, key)
 		if not course.is_empty():
 			found.back()["walled"] = true

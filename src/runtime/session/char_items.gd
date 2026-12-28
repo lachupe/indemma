@@ -112,6 +112,7 @@ var _asking: bool = false
 var _ask_in: float = 0.0
 var _cuts: int = 0
 var _misses: int = 0
+var _unrecognised: bool = false
 var _doubts: int = 0
 var _asked_at: int = -1
 var _commands: Dictionary[String, Dictionary] = {}
@@ -162,6 +163,7 @@ func on_equipment(payload: Dictionary) -> void:
 		return
 	if Protocol.cut_short(payload):
 		return
+	forget_renumbered(equipment, items, "used", "equipment.")
 	equipment = items
 	equipment_known = true
 	equipment_received += 1
@@ -182,6 +184,7 @@ func on_inventory(payload: Dictionary) -> void:
 	_ask_in = ASK_RETRY_S
 	if behind and inventory_known:
 		return
+	forget_renumbered(inventory, items, "carried", "inventory.")
 	inventory = items
 	inventory_known = true
 	inventory_received += 1
@@ -203,6 +206,40 @@ func on_carried_cut() -> void:
 		_wanted = false
 		carried_doubt_changed.emit()
 
+static func uncertain_containers(before: Array, after: Array, sorter: ItemClassifier) -> Dictionary[String, bool]:
+	var uncertain: Dictionary[String, bool] = {}
+	var signatures: Array[Array] = []
+	for listing: Array in [before, after]:
+		var signature: Array[Array] = []
+		var seen: Dictionary[String, bool] = {}
+		for entry: Variant in listing:
+			if not entry is Dictionary:
+				continue
+			var item_name: String = str(entry.get("name", ""))
+			if not sorter.classify(item_name).container:
+				continue
+			var count: int = int(entry.get("count", 1))
+			if seen.has(item_name) or count > 1:
+				uncertain[sorter.keyword(item_name)] = true
+			seen[item_name] = true
+			signature.append([item_name, count, entry.get("slot")])
+		signatures.append(signature)
+	if signatures[0] != signatures[1]:
+		uncertain["*"] = true
+	return uncertain
+
+func forget_renumbered(before: Array, after: Array, where: String, prefix: String) -> void:
+	if classifier == null or containers.is_empty():
+		return
+	var uncertain: Dictionary[String, bool] = uncertain_containers(before, after, classifier)
+	for key: String in containers.keys():
+		var listing: Dictionary = containers[key]
+		if listing.get("where") != where and not key.begins_with(prefix):
+			continue
+		if uncertain.has("*") or uncertain.has(str(listing.keyword)) or uncertain.has(key.rsplit(".", true, 1)[-1]):
+			containers.erase(key)
+			_doubted.erase(key)
+
 func on_container(payload: Dictionary) -> void:
 	var keyword: String = _text(payload.get("keyword"))
 	var where: String = _text(payload.get("where"))
@@ -215,9 +252,17 @@ func on_container(payload: Dictionary) -> void:
 	for field: String in ["target", "snapshotId", "contentsKnown", "text", "listingMode"]:
 		if payload.has(field):
 			listing[field] = payload[field]
-	var key: String = str(payload.target) if payload.has("target") else container_key(keyword, where)
-	if Protocol.cut_short(payload) and containers.has(key) and not _doubted.has(key):
-		return
+	var key: String = _text(payload.get("target"))
+	if key.is_empty():
+		key = container_key(keyword, where)
+	listing["complete"] = not Protocol.cut_short(payload) and payload.get("contentsKnown") != false
+	if not listing.complete and not listing.closed and containers.has(key) and not _doubted.has(key):
+		var previous: Dictionary = containers[key]
+		if previous.get("complete") == true and not previous.closed:
+			listing["items"] = previous.items
+			listing["listingMode"] = previous.get("listingMode", "unknown")
+		elif previous.get("complete") == false and not previous.closed:
+			return
 	_doubted.erase(key)
 	_keep(containers, key, listing, CONTAINERS_KEPT)
 	containers_received += 1
@@ -364,6 +409,8 @@ func under_way(actions: PackedStringArray) -> bool:
 	return _commands.values().any(func(asked: Dictionary) -> bool: return _text(asked.get("action")) in actions)
 
 func carried_note() -> String:
+	if _unrecognised:
+		return "Inventory reply not recognised. Reopen Inventory or type inventory to refresh."
 	if _misses >= MISSES_ALLOWED:
 		return "Inventory unanswered. Reopen Inventory or type inventory to try again."
 	if carried_given_up():
@@ -388,17 +435,18 @@ func carried_asked() -> bool:
 	return _asking
 
 func resume_carried() -> void:
+	_unrecognised = false
 	_cuts = 0
 	_misses = 0
 
 func carried_given_up() -> bool:
-	return _cuts >= CUTS_ALLOWED or _misses >= MISSES_ALLOWED
+	return _unrecognised or _cuts >= CUTS_ALLOWED or _misses >= MISSES_ALLOWED
 
-func ask_carried(window: Node = null) -> bool:
+func ask_carried(window: Node = null, bracket: bool = true) -> bool:
 	if _asking or carried_given_up():
 		return false
 	if quiet != null and quiet.quiet >= 1:
-		_asking = quiet.ask("inventory", on_carried_reply, AutoCommands.SOURCE_INVENTORY, "", false, window) != QuietRead.Way.NONE
+		_asking = quiet.ask("inventory", on_carried_reply, AutoCommands.SOURCE_INVENTORY, "", false, window, Callable(), bracket) != QuietRead.Way.NONE
 	elif sink != null and _commands.is_empty():
 		_asking = sink.send_auto("inventory", AutoCommands.SOURCE_INVENTORY)
 	if _asking:
@@ -407,7 +455,17 @@ func ask_carried(window: Node = null) -> bool:
 	return _asking
 
 func on_carried_reply(reply: Dictionary) -> void:
-	if not _asking or _text(reply.get("status")) == "done":
+	if not _asking:
+		return
+	if reply.get("processed") == true and reply.get("text") == "inventory":
+		_unrecognised = true
+		carried_unclear = inventory_known
+		carried_doubted = inventory_known
+		_wanted = false
+		end_missing_read(false)
+		carried_doubt_changed.emit()
+		return
+	if _text(reply.get("status")) == "done":
 		return
 	var sent: bool = not _text(reply.get("id")).is_empty()
 	end_missing_read(sent and _text(reply.get("status")) != "stopped")

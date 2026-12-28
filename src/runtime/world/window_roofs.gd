@@ -358,22 +358,27 @@ func top_storey() -> int:
 	if window.view_regime() == ViewRegime.EYES and window.catalogue != null and window.catalogue.room_table.has(window.current) \
 			and StoreyRead.below_shown(window.catalogue.layout, window.catalogue.layout.frame_of(window.current)):
 		return maxi(window.horizon.level, StoreyRead.highest_storey(window.catalogue.layout, window.catalogue.layout.frame_of(window.current)))
-	return window.horizon.level
+	return window.house_top()
 
 ## The level a building's lid stands on: the body's (the distant map's level), as a building is cut open at the storey
 ## the body is on; but a building of the town under a wall walk (FIX.71: the window draws the storeys from
 ## `lowest_storey` up to the body's) is roofed on its own highest level among them, so that the town seen from its wall
 ## has its roofs.
 func roof_level(key: String) -> int:
-	var level: int = window.horizon.level
+	var level: int = window.house_top()
 	if window.lowest_storey >= level:
 		return level
 	var highest: int = window.lowest_storey - 1
-	for cell: Variant in window.buildings.building(key).get("cells", []):
-		var z: int = (cell as Vector3i).z
+	var cluster := window.buildings.building(key)
+	var cells := TypedRead.arr(cluster, "cells")
+	var seen: BuildingIndex.Seen = window.lids_seen() if level > window.horizon.level else null
+	for i: int in cells.size():
+		var z: int = (cells[i] as Vector3i).z
 		if z <= level and z >= window.lowest_storey and z > highest:
+			if z > window.horizon.level and seen != null and not seen.shows(window.catalogue.layout, str(cluster["rooms"][i])):
+				continue
 			highest = z
-	return highest if highest >= window.lowest_storey else level
+	return highest if highest >= window.lowest_storey else window.horizon.level
 
 func roof_stale(key: String) -> bool:
 	if not roofs.has(key):

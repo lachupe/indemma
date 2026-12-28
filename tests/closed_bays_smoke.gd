@@ -135,6 +135,44 @@ func closed_in_two_tiles() -> void:
 		parts.sort()
 		check_eq(parts, laid_out(bays.over(groups_of(pieces, bays.middle, bays.tangent)), bays), "a side of %d over the seam of two tiles closes as in one" % int(length))
 
+func scaled_bays() -> void:
+	for unit: float in [0.5, sqrt(0.5), 1.0]:
+		for length: float in [8.0, 12.0, 16.0, 24.0]:
+			var bays := bays_for(length * unit, Vector3.RIGHT)
+			var pieces := side_as_baked(length, true)
+			for piece: Array in pieces:
+				piece[1] *= unit
+				piece[2] *= unit
+			var closed := laid_out(bays.over(groups_of(pieces, bays.middle, bays.tangent)), bays)
+			for lining: bool in [true, false]:
+				var walls := walls_in(closed, lining)
+				var reach := -bays.half
+				var spans := stands_of(walls)
+				for span: Array in spans:
+					check(absf(span[0] - span[1] * 0.5 - reach) < 0.02, "Scaled bays meet without gaps or overlaps")
+					reach = span[0] + span[1] * 0.5
+				check(absf(reach - bays.half) < 0.02, "The scaled wall reaches both ends")
+func shrunk(pieces: Array[Array], by: float) -> Array[Array]:
+	var small: Array[Array] = []
+	for piece: Array in pieces:
+		small.append([piece[0], float(piece[1]) * by, 1.0 if piece[0] == POST else float(piece[2]) * by])
+	return small
+
+func closed_at_any_scale_of_the_house() -> void:
+	for by: float in [0.25, 0.44, 0.75]:
+		for length: float in [16.0, 24.0, 32.0]:
+			var bays := bays_for(length * by, Vector3.RIGHT)
+			var closed := walls_in(laid_out(bays.over(groups_of(shrunk(side_as_baked(length, true), by), bays.middle, bays.tangent)), bays), false)
+			var covered := 0.0
+			var edge := -bays.half
+			closed.sort_custom(func(a: Array, b: Array) -> bool: return a[1] - a[2] * 0.5 < b[1] - b[2] * 0.5)
+			for piece: Array in closed:
+				var from: float = maxf(piece[1] - piece[2] * 0.5, edge)
+				var to: float = minf(piece[1] + piece[2] * 0.5, bays.half)
+				covered += maxf(to - from, 0.0)
+				edge = maxf(edge, to)
+			check(covered >= bays.half * 2.0 - 0.1, "a side of %d at %.2f of its size is wall from end to end: %.2f of %.2f" % [int(length), by, covered, bays.half * 2.0])
+
 func short_side_takes_the_front() -> void:
 	for kit: String in WallKits.kits():
 		var front := TypedRead.arr(WallKits.row(kit), "front")
@@ -271,14 +309,14 @@ func names_drawn(map: MapCatalogue) -> Array:
 	tile.free()
 	return names
 
-func tile_of(map: MapCatalogue) -> Node3D:
+func tile_of(map: MapCatalogue, edge: String = DOOR_EDGE) -> Node3D:
 	var pieces := BakedEdges.of(map).bake_pieces as SidePieces
 	var north := Grid.SIDES.find("north")
-	var line := SideKitDraw.wall_line(pieces, DOOR_EDGE, {"home": true}, map.layout, HOME_TILE)
+	var line := SideKitDraw.wall_line(pieces, edge, {"home": true}, map.layout, HOME_TILE)
 	var groups := groups_of(side_as_baked(line.w * 2.0, true).filter(func(piece: Array) -> bool: return piece[0] != POST), Vector3(line.x, line.y, line.z),
 		Vector3.UP.cross(RectIndex.side_normal(north)))
 	var tile := Node3D.new()
-	SideKitDraw.new().build(pieces, tile, {"groups": {DOOR_EDGE: groups}, "lines": {}, "locals": {}, "tile": HOME_TILE}, map)
+	SideKitDraw.new().build(pieces, tile, {"groups": {edge: groups}, "lines": {}, "locals": {}, "tile": HOME_TILE}, map)
 	return tile
 
 func halved(map: MapCatalogue) -> bool:
@@ -403,10 +441,57 @@ func told_from_another_tile() -> void:
 	draw.free()
 	roofs().erase("home")
 
+func legend_home_faces() -> void:
+	var map := elven_town("", "")
+	var split := "home:north|"
+	map.layout.frames.frame_of["lane"] = &"other"
+	map.layout.frames.spaces[&"other"] = {"display": "portal"}
+	check_eq(SideKitDraw.readings(map, [split]).size(), 1, "an ordinary portal keeps its wall")
+	map.layout.frames.spaces[&"other"] = {"display": SpaceSchema.LEGEND_HOME}
+	var readings := SideKitDraw.readings(map, [split])
+	check_eq(readings.size(), 2, "a legend home has a closed wall behind the doorway")
+	check_eq(SideKitDraw.readings(map, [DOOR_EDGE]).size(), 1, "a shared wall keeps both faces")
+	map.layout.rects.centres["yard"] = map.layout.centre_of("home") + Vector2(0.0, 1.0)
+	var pieces := BakedEdges.of(map).bake_pieces as SidePieces
+	pieces.edge_index[split] = 0
+	pieces.entrances[split] = pieces.entrances[DOOR_EDGE]
+	var tile := tile_of(map, split)
+	check_eq(tile.get_child_count(), 2, "the split wall has a front and a backing")
+	for holder: Node in tile.get_children():
+		var walled := str(holder.name).ends_with(SideKitDraw.WALLED_READING)
+		var has_gate := holder.get_children().any(func(piece: Node) -> bool: return str(piece.name).contains("gate"))
+		check(holder.get_child_count() > 0 and has_gate != walled, "only the front wall carries the gate")
+		check_eq(InsideOnly.shows(holder, "home"), not walled, "the exit side shows the gate")
+		check_eq(InsideOnly.shows(holder, "home", "yard"), walled, "only wall from the far side")
+	tile.free()
+	var gate := hung(map, "a")
+	var returning := hung(map, "b")
+	for open: bool in [true, false]:
+		gate.draw_state(open, true)
+		returning.draw_state(open, true)
+		check(InsideOnly.shows(gate, "home") and not InsideOnly.shows(gate, "yard"), "the gate follows the exit side even while open")
+		check(InsideOnly.shows(returning, "lane") and not InsideOnly.shows(returning, "home"), "the other space keeps its own way back")
+	InsideOnly.blind(gate, PackedStringArray(["home"]), false)
+	check(not InsideOnly.shows(gate, "home"), "discovery still hides an unknown way")
+	InsideOnly.blind(gate, PackedStringArray(), false)
+	check(not InsideOnly.shows(gate, "yard"), "discovery cannot reveal the back")
+	gate.get_parent().free()
+	returning.get_parent().free()
+	map.index_room({"room_id": "loft", "server_id": "", "name": "loft", "attributes": {}, "map_position_enu": [1, 0, 1], "fields": {"terrain": ["INDOORS"]}, "exits": {}})
+	var blank := InsideOnly.between(map.layout, "lane", "south", "home", false)
+	check(blank.behind("lane"), "a one-way portal never draws a return door")
+	var up := InsideOnly.between(map.layout, "home", "up", "lane")
+	var down := InsideOnly.between(map.layout, "loft", "down", "lane")
+	check(up.behind("loft") and not up.behind("home"), "the hatch up is seen from below")
+	check(down.behind("home") and not down.behind("loft"), "the trapdoor is seen from above")
+
 func run() -> void:
 	own_plans()
+	legend_home_faces()
 	closed_like_a_side_without_a_way()
 	closed_in_two_tiles()
+	scaled_bays()
+	closed_at_any_scale_of_the_house()
 	short_side_takes_the_front()
 	filled_as_an_undisturbed_side()
 	short_side_by_the_sky_beyond()

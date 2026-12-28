@@ -444,6 +444,69 @@ func own_wall_top(id: String, key: String, floor: float) -> float:
 				top = maxf(top, tile_key.y * Grid.LEVEL_HEIGHT + top_of_row(row) - floor)
 	return top
 
+func own_wall_runs(layout: MapLayout, id: String, key: String, floor: float, covered: bool = false) -> Array:
+	var stood: Array[Array] = []
+	if not draws(key):
+		return stood
+	var edge: int = edge_index[key]
+	var post: int = roles.find(POST)
+	var door: int = roles.find("kit_door")
+	var doorways: Array[Vector2] = []
+	var side: int = -1
+	for face: Array in sides_of(key):
+		if str(face[0]) == id:
+			side = int(face[1])
+	if side < 0:
+		return stood
+	var normal := RectIndex.side_normal(side)
+	var tangent := Vector3(-normal.z, 0.0, normal.x)
+	var room := RectIndex.room_transform(layout, id, layout.frame_of(id), Vector3i(0, 0, layout.cell_of(id).z))
+	var into := room.affine_inverse()
+	var stretched: float = (room.basis * tangent).length()
+	var rows: Array[Vector4] = []
+	var marks: Array[float] = []
+	var half := Grid.SIZE * 0.5
+	for tile_key: Vector4i in tiles_of_room(id):
+		var span := span_of_tile(tile_key)
+		for row: int in range(first_row(span, edge), span.x + span.y):
+			if data.decode_u32(row * RECORD + 17) != edge:
+				break
+			var role: int = data[row * RECORD + 1] & ROLE_MASK
+			if role == post or (role != door and _role_flags[role] & (KIT | PLAIN) == 0):
+				continue
+			var at := Vector3(tile_key.z * TILE + data.decode_u16(row * RECORD + 2) / 65535.0 * TILE, 0.0,
+				-tile_key.w * TILE - data.decode_u16(row * RECORD + 4) / 65535.0 * TILE)
+			var along: float = (into * at).dot(tangent)
+			var reach: float = width_of_row(row) * 0.5 / stretched
+			var from: float = snappedf(clampf(along - reach, -half, half), 0.05)
+			var to: float = snappedf(clampf(along + reach, -half, half), 0.05)
+			if to > from and role == door and covered:
+				doorways.append(Vector2(from, to))
+			elif to > from:
+				rows.append(Vector4(from, to, tile_key.y * Grid.LEVEL_HEIGHT + foot_of_row(row) - floor, tile_key.y * Grid.LEVEL_HEIGHT + top_of_row(row) - floor))
+				marks.append_array([from, to])
+	rows.sort_custom(func(a: Vector4, b: Vector4) -> bool: return a.z < b.z)
+	marks.sort()
+	for i: int in range(marks.size() - 1):
+		var middle: float = (marks[i] + marks[i + 1]) * 0.5
+		var top: float = 0.0
+		for row: Vector4 in rows:
+			if row.x <= middle and middle <= row.y and row.z <= maxf(top, STANDS_FROM) + STANDS_FROM:
+				top = maxf(top, row.w)
+		if marks[i + 1] <= marks[i] or top <= 0.0:
+			continue
+		if not stood.is_empty() and stood.back()[1] == marks[i] and is_equal_approx(stood.back()[2], top):
+			stood.back()[1] = marks[i + 1]
+		else:
+			stood.append([marks[i], marks[i + 1], top])
+	for i: int in range(stood.size() - 1, 0, -1):
+		var hole := Vector2(stood[i - 1][1], stood[i][0])
+		for doorway: Vector2 in doorways:
+			if hole.y > hole.x and doorway.x < hole.y and doorway.y > hole.x:
+				stood.insert(i, [hole.x, hole.y, minf(stood[i - 1][2], stood[i][2])])
+				break
+	return stood
+
 func first_row(span: Vector2i, edge: int) -> int:
 	var low: int = span.x
 	var high: int = span.x + span.y
@@ -567,7 +630,7 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 			row["path"] = ""
 	kit_looks = kits.get("looks", []) as Array if kits.get("looks", []) is Array else []
 	held = header.get("held", {}) as Dictionary if header.get("held", {}) is Dictionary else {}
-	rests = TypedRead.dict(header, "rests")
+	rests = TypedRead.dict(header, "rests").merged(TypedRead.dict(header, "split_spans"))
 	inside_only = header.get("inside_only", {}) as Dictionary if header.get("inside_only", {}) is Dictionary else {}
 	concealed_frames = header.get("concealed_frames", {}) as Dictionary if header.get("concealed_frames", {}) is Dictionary else {}
 	frame_ways = TypedRead.dict(header, "frame_ways")

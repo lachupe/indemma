@@ -41,6 +41,10 @@ func _draw() -> void:
 		if struck:
 			draw_line(centre + Vector2(-EYE_HIGH, EYE_HIGH + 1.0), centre + Vector2(EYE_HIGH, -EYE_HIGH - 1.0), ink, STROKE, true)
 
+func open_under(menu: PopupMenu) -> void:
+	var rect: Rect2 = get_global_rect()
+	WindowPlace.menu_at(menu, Vector2(rect.position.x, rect.end.y + 4.0))
+
 static func eye_outline(centre: Vector2) -> PackedVector2Array:
 	var points := PackedVector2Array()
 	for side: float in [-1.0, 1.0]:

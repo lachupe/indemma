@@ -45,6 +45,7 @@ var fixed: bool = false
 ## ZERO for a leaf that swings; `open_angle` is then 1, the share of the move.
 var slide: Vector3 = Vector3.ZERO
 var lift_holder: Node3D = null
+var aside: Vector3 = Vector3.ZERO
 ## Where it turns about when it swings away (MapRoomView.away_hinge()); worked out the first time it does.
 var away_hinge: Vector3 = Vector3.ZERO
 ## Whether away_hinge has been worked out yet (it was a meta set only then).
@@ -66,6 +67,11 @@ func shut_transform() -> Transform3D:
 
 ## The leaf's transform turned `at` from shut, about its hinge or, swung away, about `away_hinge` the other way.
 func transform_at(at: float) -> Transform3D:
+	if aside == Vector3.ZERO:
+		return swung_at(at)
+	return Transform3D(Basis(), aside * (at / open_angle)) * swung_at(at)
+
+func swung_at(at: float) -> Transform3D:
 	if slide != Vector3.ZERO:
 		return frame * Transform3D(Basis(), slide * (at / open_angle)) * shut_transform()
 	if away:

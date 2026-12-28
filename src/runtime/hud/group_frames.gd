@@ -68,6 +68,7 @@ const COLOUR_EDGE: float = 3.0
 const CHOICE_WORDS: Dictionary = {&"auto": "Auto", &"core": "Core", &"small": "Small", &"hidden": "Hidden"}
 
 class CoreCard extends Control:
+	var sanctuary: String = ""
 	var state: String = ""
 	var member_id: int = 0
 	var colour := GroupState.NO_COLOUR
@@ -75,6 +76,8 @@ class CoreCard extends Control:
 	var who: String = ""
 	var scale_by: float = 1.0
 	var portrait := UnitFrame.Portrait.new()
+	var looks: PlayerLooks = null
+	var introduced: bool = false
 	var hp := VitalBar.new()
 	var mana := VitalBar.new()
 	var moves := VitalBar.new()
@@ -131,15 +134,23 @@ class CoreCard extends Control:
 		var race: String = str(member.get("race", ""))
 		if race != portrait.race or portrait.texture == null:
 			portrait.set_race(race)
-		portrait.find_avatar(str(member.get("sex", "")), str(member.get("class", "")), who)
+		var chosen: String = looks.avatar_of(str(member.get("name", "")), portrait.race_id(race)) if looks != null else ""
+		if chosen.is_empty():
+			if introduced:
+				portrait.set_race(race)
+			portrait.find_avatar(str(member.get("sex", "")), str(member.get("class", "")), who)
+		elif chosen != portrait.avatar_id:
+			portrait.set_avatar(chosen)
+		introduced = not chosen.is_empty()
 		queue_redraw()
 
 	func _draw() -> void:
 		draw_style_box(HudStyle.panel(Color(HudStyle.ink(self, &"surface_corner"), HudFade.GROUP_ALPHA), UnitFrame.PAD), Rect2(Vector2.ZERO, size))
-		GroupFrames.draw_name_line(self, name_row(), who, state)
+		GroupFrames.draw_name_line(self, name_row(), who, state, sanctuary)
 		GroupFrames.draw_peril(self, peril)
 
 class SmallLine extends Control:
+	var sanctuary: String = ""
 	var state: String = ""
 	var member_id: int = 0
 	var colour := GroupState.NO_COLOUR
@@ -191,7 +202,7 @@ class SmallLine extends Control:
 
 	func _draw() -> void:
 		draw_style_box(HudStyle.panel(Color(HudStyle.ink(self, &"surface_corner"), HudFade.GROUP_ALPHA), UnitFrame.PAD), Rect2(Vector2.ZERO, size))
-		GroupFrames.draw_name_line(self, name_row(), who, state)
+		GroupFrames.draw_name_line(self, name_row(), who, state, sanctuary)
 		GroupFrames.draw_peril(self, peril)
 
 class Chip extends Control:
@@ -346,6 +357,7 @@ class FollowerBlock extends Control:
 			draw_string(font, Vector2(at, baseline), warning, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.TINY_SIZE, HudStyle.ink(self, LOST_TOKEN))
 
 var view := GroupView.new()
+var looks: PlayerLooks = null
 var state: GroupState
 var followers: FollowersState
 var targets: TargetState
@@ -395,6 +407,8 @@ var lifted_by := Vector2.ZERO
 var drop_mark := Panel.new()
 var group_button := GroupButton.new()
 var button_row: float = 0.0
+var timer_sheet: CharSheet
+var next_timer: float = 0.0
 
 func _init() -> void:
 	name = "GroupFrames"
@@ -523,7 +537,21 @@ func _process(_delta: float) -> void:
 	process_frame_work(_delta)
 	FrameBudget.end(&"hud.group_frames")
 
+func update_sanctuary(item: Control, id: int) -> void:
+	var word: String = ""
+	if timer_sheet != null and state != null and TypedRead.flag(state.members.get(id, {}), "sanctuary"):
+		var time_left: String = timer_sheet.timers.sanctuary(id, timer_sheet.affects.places.seconds_of("sanctuary"))
+		if not time_left.is_empty():
+			word = "S" if time_left == "active" else ("S!" if time_left == "overdue" else "S" + time_left)
+	if item.get("sanctuary") != word:
+		item.set("sanctuary", word)
+		item.queue_redraw()
+
 func process_frame_work(_delta: float) -> void:
+	if timer_sheet != null and not items.is_empty() and now() >= next_timer:
+		next_timer = now() + 0.5
+		for id: int in items:
+			update_sanctuary(items[id], id)
 	if _pulsing:
 		for item: Control in items.values() + follower_items.values():
 			if int(item.get("peril")) >= 2:
@@ -588,11 +616,21 @@ static func health_hint(who: String, member: Dictionary) -> String:
 		return "%s · %s" % [who if hint.is_empty() else hint, last]
 	return hint
 
-static func draw_name_line(on: Control, row: Rect2, who: String, state_word: String = "") -> void:
+static func draw_name_line(on: Control, row: Rect2, who: String, state_word: String = "", sanctuary: String = "") -> void:
 	var font: Font = on.get_theme_default_font()
 	var baseline: float = row.position.y + (row.size.y + font.get_ascent(HudStyle.SMALL_SIZE) - font.get_descent(HudStyle.SMALL_SIZE)) * 0.5
 	var lead: float = UnitFrame.state_lead(on, state_word)
-	var shown_name: String = UnitFrame.fitted(font, who, maxf(row.size.x - lead, 0.0))
+	var available: float = maxf(row.size.x - lead, 0.0)
+	if not sanctuary.is_empty():
+		var badge: String = sanctuary
+		if font.get_string_size(badge, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.SMALL_SIZE).x + 38.0 > available:
+			badge = "S"
+		var wide: float = font.get_string_size(badge, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.SMALL_SIZE).x
+		if available >= wide + 28.0:
+			available -= wide + UnitFrame.STATE_GAP
+			on.draw_string(font, Vector2(row.end.x - wide, baseline), badge, HORIZONTAL_ALIGNMENT_LEFT, -1,
+				HudStyle.SMALL_SIZE, HudStyle.ink(on, &"warning" if badge == "S!" else &"effect_gained"))
+	var shown_name: String = UnitFrame.fitted(font, who, available)
 	on.draw_string(font, Vector2(row.position.x, baseline), shown_name, HORIZONTAL_ALIGNMENT_LEFT, row.size.x,
 		HudStyle.SMALL_SIZE, HudStyle.ink(on, &"text"))
 	if lead <= 0.0:
@@ -912,6 +950,7 @@ func refresh() -> void:
 		item.set("colour", state.colour_of(id))
 		item.set("state", avatar_state_of(id))
 		item.call("show_member", member, first)
+		update_sanctuary(item, id)
 		var tint: Color = Color(HudStyle.ink(self, GONE_TOKEN).darkened(0.25), 1.0) if str(member.get("position", "")).to_lower() == "dead" else HudStyle.fade(1.0)
 		item.modulate = Color(tint, 1.0 if in_room(member) else AWAY_ALPHA)
 		item.queue_redraw()
@@ -941,7 +980,9 @@ func refresh() -> void:
 		_pulsing = _pulsing or int(item.get("peril")) >= 2
 	if state != null:
 		_due = minf(_due, state.departures_due())
-	set_process(_due < INF or _pulsing)
+	var sanctuary_shown: bool = timer_sheet != null and items.values().any(func(card_item: Control) -> bool:
+		return not str(card_item.get("sanctuary")).is_empty())
+	set_process(_due < INF or _pulsing or sanctuary_shown)
 	if _hide_due < INF and hide_timer.is_inside_tree():
 		hide_timer.start(maxf(_hide_due - now(), 0.05))
 	else:
@@ -1163,6 +1204,8 @@ func note_of(id: int) -> String:
 func make_item(tier: StringName, id: int) -> Control:
 	var item: Control = CoreCard.new() if tier == GroupView.CORE else SmallLine.new()
 	item.set("member_id", id)
+	if tier == GroupView.CORE:
+		item.set("looks", looks)
 	item.gui_input.connect(on_item_input.bind(id))
 	add_child(item)
 	return item

@@ -302,6 +302,7 @@ func _ready() -> void:
 		queue_layout())
 	status_corner.stat.minimum_size_changed.connect(queue_layout)
 	peeks.add(status_corner.stat.peek())
+	peeks.add(status_corner.stat.timer_peek())
 	status_corner.stat.bind(null, stats.press_stat, effects)
 	for cell: Button in stats.figure_cells.values():
 		cell.button_down.connect(func() -> void: peeks.watch_button("stat", cell))
@@ -397,6 +398,9 @@ func _ready() -> void:
 	info.minimum_size_changed.connect(queue_layout)
 	layout.call_deferred()
 	add_overlay(info.details_host)
+	laid_out.connect(func() -> void:
+		if info.details.visible:
+			info.details.place_beside(info.get_global_rect()))
 	add_overlay(HoverCard.new())
 
 func build_pregame_bar() -> void:
@@ -659,6 +663,9 @@ func strip_reserve() -> float:
 func right_edge(size: Vector2) -> float:
 	return size.x - EDGE_PAD - strip_reserve()
 
+func window_right() -> float:
+	return right_edge(screen) if strip_reserve() > 0.0 else screen.x
+
 func refresh_console() -> void:
 	if console == null:
 		return
@@ -673,6 +680,7 @@ func _process(delta: float) -> void:
 	FrameBudget.end()
 
 func process_frame_work(delta: float) -> void:
+	status_corner.stat.process_frame_work(delta)
 	notice_left = maxf(notice_left - delta, 0.0)
 	refresh_console()
 	step_room(delta)
@@ -845,6 +853,7 @@ func bind_bars(targets: TargetState, vitals: CharVitals, sheet: CharSheet, char_
 		group_state: GroupState, send: Callable, session_gate: SessionGate, quiet: QuietRead = null) -> void:
 	target.bind(targets, send, session_gate, group_state)
 	marker.bind(targets)
+	group.timer_sheet = sheet
 	group.bind_fight(targets)
 	if not group.assist_requested.is_connected(target.request_assist):
 		group.assist_requested.connect(target.request_assist)

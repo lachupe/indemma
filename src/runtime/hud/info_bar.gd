@@ -15,6 +15,7 @@ signal mode_toggled(modern: bool)
 signal exit_clicked(direction: String, door_name: String, is_door: bool, is_open: bool, button_index: int)
 
 const NOTICE_SECONDS: float = 4.0
+const DEATHTRAP_SECONDS: float = 3.0
 const ID_GAP: float = 8.0
 const COPY_GAP: float = 4.0
 const LINE_GAP: int = 1
@@ -106,6 +107,16 @@ var autoresize: bool = true
 var modern_mode: bool = false
 var classical_peek: bool = false
 var selection: Callable = Callable()
+var target: Callable = Callable()
+var _people: Array[Dictionary] = []
+var _things: Array[Dictionary] = []
+var _observed: bool = true
+var _seen: bool = true
+var _rows_modern: bool = false
+var _unfolded: Dictionary[int, bool] = {}
+var _unfolded_things: Dictionary[int, bool] = {}
+var _deadly_way: String = ""
+var _deadly_left: float = 0.0
 var _last_exits: Array[Dictionary] = []
 var _exit_meta_entries: Dictionary[String, Dictionary] = {}
 
@@ -231,6 +242,7 @@ func _init() -> void:
 		list.visible = false
 		list.row_clicked.connect(func(kind: StringName, key: Variant) -> void: row_clicked.emit(kind, key))
 		list.row_pressed.connect(func(kind: StringName, key: Variant, press: InputEventMouseButton) -> void: row_pressed.emit(kind, key, press))
+		list.unfold_pressed.connect(unfold.bind(list))
 		column.add_child(list)
 		if list == people_list:
 			undrawn_label.name = "Undrawn"
@@ -507,6 +519,11 @@ func _apply_room_view_mode() -> void:
 	modern_exits.visible = modern
 	if modern:
 		_rebuild_modern_exits()
+	if modern != _rows_modern:
+		_rows_modern = modern
+		people_list.set_marked(modern)
+		things_list.set_marked(modern)
+		_rebuild_rows()
 	_place_name_line()
 	update_minimum_size()
 
@@ -555,6 +572,23 @@ func set_room_props_shown(on: bool) -> void:
 	room_props_box.set_pressed_no_signal(on)
 	notes_lines.set_wanted(on)
 	update_minimum_size()
+
+func deadly(direction: String) -> bool:
+	for entry: Dictionary in _last_exits:
+		if TypedRead.text(entry, "direction").to_lower() == direction:
+			return "deathtrap" in TypedRead.strings(entry, "flags")
+	return false
+
+func confirm_way(direction: String) -> bool:
+	if not deadly(direction):
+		return true
+	if _deadly_left > 0.0 and _deadly_way == direction:
+		_deadly_left = 0.0
+		return true
+	_deadly_way = direction
+	_deadly_left = DEATHTRAP_SECONDS
+	show_notice("%s is a death trap. Click again to go." % direction.capitalize(), DEATHTRAP_SECONDS, true)
+	return false
 
 func set_autoresize(on: bool) -> void:
 	autoresize = on
@@ -691,6 +725,9 @@ func set_developer(on: bool) -> void:
 
 func show_room(room_name: String, text: String, map_id: String = "", server_id: String = "") -> void:
 	if room_name != title.text or map_id != _map_id:
+		_unfolded.clear()
+		_unfolded_things.clear()
+		_deadly_left = 0.0
 		people_list.scroll_to(0.0)
 		things_list.scroll_to(0.0)
 	title.text = room_name
@@ -863,29 +900,77 @@ func show_present(people: PackedStringArray, items: PackedStringArray, observed:
 	show_present_entries(mobs, objects, observed)
 
 func show_present_entries(people: Array[Dictionary], objects: Array[Dictionary], observed: bool = true, seen: bool = true) -> void:
+	_people = people
+	_things = objects
+	_observed = observed
+	_seen = seen
+	_rebuild_rows()
+	write_details()
+
+func unfold(members: Array, list: RoomList) -> void:
+	for key: int in members:
+		(_unfolded if list == people_list else _unfolded_things)[key] = true
+	_rebuild_rows()
+
+func hovered_person() -> int:
+	return TypedRead.int_val(people_list.key_at(people_list.hovered), -1) if is_modern_active() and people_list.is_visible_in_tree() else -1
+
+func _apart(unfolded: Dictionary[int, bool], keys: Array) -> Dictionary:
+	var apart: Dictionary = unfolded.duplicate()
+	for key: Variant in keys:
+		if key != null:
+			apart[key] = true
+	return apart
+
+func _rebuild_rows() -> void:
 	var folk: Array[Dictionary] = []
 	var things: Array[Dictionary] = []
 	var said: String = ""
-	if not observed:
+	if not _observed:
 		said = NOT_OBSERVED
-	else:
-		for mob: Dictionary in people:
-			if not person_name(mob).is_empty() and not ridden_by_another(mob):
-				folk.append(person_row(mob))
-		var first: Array[Dictionary] = []
-		var rest: Array[Dictionary] = []
-		for row: Dictionary in folk:
-			(first if bool(row.get("attacker", false)) else rest).append(row)
-		folk = first
-		folk.append_array(rest)
-		if not seen and folk.is_empty():
+	elif _rows_modern:
+		folk = RoomRows.people(_people, _apart(_unfolded, [people_list.picked, people_list.target]))
+		if not _seen and folk.is_empty():
 			said = TOO_DARK
 		else:
-			things = thing_rows(objects)
+			things = RoomRows.things(_things, _apart(_unfolded_things, [things_list.picked]))
+	else:
+		folk = _classic_people(_people)
+		if not _seen and folk.is_empty():
+			said = TOO_DARK
+		else:
+			things = thing_rows(_things)
+	var turned: Array[int] = _turned_on_you(folk) if _rows_modern else ([] as Array[int])
 	people_list.set_rows(folk, said)
 	things_list.set_rows(things)
+	for key: int in turned:
+		people_list.pulse(key)
 	_show_lists()
-	write_details()
+
+func _turned_on_you(fresh: Array[Dictionary]) -> Array[int]:
+	var calm: Dictionary[int, bool] = {}
+	for row: Dictionary in people_list.rows:
+		if not TypedRead.flag(row, "attacker"):
+			for key: int in TypedRead.arr(row, "members"):
+				calm[key] = true
+	var turned: Array[int] = []
+	for row: Dictionary in fresh:
+		if TypedRead.flag(row, "attacker") and calm.has(row["key"]):
+			turned.append(TypedRead.int_of(row, "key"))
+	return turned
+
+func _classic_people(people: Array[Dictionary]) -> Array[Dictionary]:
+	var folk: Array[Dictionary] = []
+	for mob: Dictionary in people:
+		if not person_name(mob).is_empty() and not ridden_by_another(mob):
+			folk.append(person_row(mob))
+	var first: Array[Dictionary] = []
+	var rest: Array[Dictionary] = []
+	for row: Dictionary in folk:
+		(first if bool(row.get("attacker", false)) else rest).append(row)
+	folk = first
+	folk.append_array(rest)
+	return folk
 
 func show_undrawn(count: int) -> void:
 	undrawn_label.text = "+%d more" % count if count > 0 else ""
@@ -948,6 +1033,7 @@ static func person_entry(chars: RoomChars, id: int, target: String, friends: Fri
 	var foe: Variant = mob.get("fighting")
 	if (foe is int or foe is float) and chars.occupants.has(int(foe)):
 		entry["fighting_name"] = RoomChars.bare_name(chars.occupants[int(foe)])
+		entry["fighting_said"] = TypedRead.text(chars.occupants[int(foe)], "name")
 	var pairs: Dictionary[int, int] = chars.mount_pairs()
 	if pairs.has(id) and chars.occupants.has(pairs[id]):
 		entry["mount_name"] = RoomChars.bare_name(chars.occupants[pairs[id]])
@@ -969,8 +1055,7 @@ static func person_row(mob: Dictionary) -> Dictionary:
 		"attacker": attacker}
 
 static func person_sentence(mob: Dictionary) -> String:
-	var given: Variant = mob.get("desc")
-	return AnsiText.strip(str(given)).strip_edges() if given is String else ""
+	return RoomRows.live_sentence(mob)
 
 static func person_name(mob: Dictionary) -> String:
 	var bare: String = RoomChars.bare_name(mob)
@@ -1152,8 +1237,8 @@ func exits_text() -> String:
 			shown.append(line.get_parsed_text())
 	return "\n".join(shown)
 
-func show_notice(text: String, seconds: float = NOTICE_SECONDS) -> void:
-	if not show_notices and not text.is_empty():
+func show_notice(text: String, seconds: float = NOTICE_SECONDS, always: bool = false) -> void:
+	if not show_notices and not always and not text.is_empty():
 		return
 	notice.text = text
 	notice.visible = not text.is_empty()
@@ -1175,7 +1260,13 @@ func process_frame_work(delta: float) -> void:
 		wrap_cover()
 	if selection.is_valid():
 		var picked: int = int(selection.call())
+		var aimed: int = TypedRead.int_val(target.call(), -1) if target.is_valid() else -1
+		var before: Array = [people_list.picked, people_list.target]
 		people_list.set_picked(picked if picked >= 0 else null)
+		people_list.set_target(aimed if aimed >= 0 else null)
+		if _rows_modern and before != [people_list.picked, people_list.target]:
+			_rebuild_rows()
+	_deadly_left = maxf(_deadly_left - delta, 0.0)
 	if _notice_left <= 0.0:
 		return
 	_notice_left -= delta
