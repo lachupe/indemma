@@ -133,3 +133,7 @@ Room 1950: 57462a6cf2 actual old build first load and return. 57/145 field-wall 
 ## Note 2026-12-28
 
 Graphics follow-up fix/vis-side-wave-1228 at 7e8fcde95c reviewed independently by firsttrees and finaltrees, both LAND. side_dial_smoke.late_model_facts simulates held model completion before snapshot. side_fill_smoke for queue.
+
+## Note 2026-12-28
+
+Verified actual game 1950. 7deadaa2fa 57/145 field-wall pieces at middle and again on settled return. 7e8fcde95c 145/145 at middle and settled return. Identical SHA256 of side_chunks.bin and side_pieces.bin. storage/trees794/seven/walls.html and wallcounts.py. All 14 gate tests passed. PLEASE LAND to coordinator 7ce3486be233.
