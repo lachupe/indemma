@@ -274,5 +274,18 @@ class OpenShedTest(unittest.TestCase):
         self.assertLessEqual({"gable/east/back", "gable/west/back"}, keys)
         self.assertFalse({key for key in keys if key.startswith(("door/", "leaf/", "inner"))})
 
+class BurntHouseTest(unittest.TestCase):
+    def test_a_burnt_wooden_house_keeps_only_stubs_posts_and_a_clear_door_frame(self) -> None:
+        plan = plain_houses.built("ruin-plank-old-0.0.front_open")
+        rows = {key: [row for row in plan["placements"] if row["key"].startswith(key)] for key in ("stub/", "frame/lintel", "heap/", "cellar/", "door/", "leaf/")}
+        tops = [row["origin"][1] + row["size"][1] / 2 for row in rows["stub/"]]
+        lintel = rows["frame/lintel"][0]
+        self.assertLess(max(tops), lintel["origin"][1] - lintel["size"][1] / 2)
+        self.assertGreater(max(tops) - min(tops), 1.0)
+        self.assertTrue(rows["heap/"] and rows["cellar/"])
+        self.assertFalse(rows["door/"] + rows["leaf/"])
+        way = plan["faces"]["front"]["opening"]["width"] / 2
+        self.assertFalse([row["key"] for row in rows["heap/"] if row["origin"][2] > lintel["origin"][2] - 2.5 and abs(row["origin"][0]) < way])
+
 if __name__ == "__main__":
     unittest.main()

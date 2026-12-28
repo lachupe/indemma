@@ -14,7 +14,7 @@ if not __package__:
     sys.path.insert(0, str(ROOT))
 
 from bake.room_rules.side_records import kit_house
-from tools.house_lab import bree_crowns, plan, rough, rough_houses, ruins
+from tools.house_lab import bree_crowns, burnt, plan, rough, rough_houses, ruins
 from tools.house_lab import parts as P
 from tools.house_lab.plan import Face, Look, Opening, Shared, room
 
@@ -211,6 +211,8 @@ def hand_built(design: kit_house.Design, kind: dict, fixture: plan.Fixture, midd
         wall = design.wall if design.wall in ("sod", "plank") else "daub"
         return rough_houses.ramshackle(design.name, body, wall, rough.SOD if wall == "sod" else colour, infill,
                                        {"sod": "sod", "plank": "boards"}.get(wall, "thatch"), kind["chimney"])
+    if form == "ruin" and design.wall == "plank":
+        return burnt.house(design.name, body)
     if form == "ruin":
         return ruins.ruin(design.name, body, infill, RUIN_TONE, design.state == "roofed", design.state == COTTAGE)
     if form == "hall":
