@@ -12,17 +12,20 @@ verification: {}
 # FEAT.867 — Rooms MUME describes differently from our map are recorded and sent for review, under consent
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: The user, 2026-12-28 (session Improvement): "We need make sure we collect room data, if the server id is the same, but the rest differs (may be not the exits, not sure about portal and troll shovel, which create exits, mazes etc). If name, description etc differs (given latin-1 ascii utf differences?) we have to take the new data and push it."
+Outcome: The client compares MUME's Room.Info with the map's room of the same server id, and sends a real difference in name, description, area or terrain as an update, reviewed before it enters the map seed. Exits are left out. A room whose id the map lacks is sent with its texts too.
+Depends on: the consent ticket of the same day; a deploy of the uploads Worker by the user
+Constraints: ADR 0175 (reviewed updates only), ADR 0255, ADR 0265 (the map seed), ADR 0473. Exits excluded: portals, dug ways, mazes and closed doors change them.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: new: a room's text as MUME sends it now; today UnknownRooms notes only id and name, and never sends
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The same text in another character set, with accents or other line breaks, is no difference.
+- A room seen in the dark, blind, or without a name or description is not compared.
+- A changed name, description, area or terrain makes one record per room and content, holding both texts; exits never do.
+- tools/finds.py reviews the room updates and writes the accepted ones into the map seed.
+- The Worker takes the new store.
 
 ## Validation
 
