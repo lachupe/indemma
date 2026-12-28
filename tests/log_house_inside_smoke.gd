@@ -1,7 +1,9 @@
-# tier: fast
+# tier: map timeout=900
+# world: readonly
 extends "res://tests/test_support.gd"
 
 
+const MapSource = preload("res://tests/map_source.gd")
 const LOG: String = "vale_log"
 const OPENINGS: Array[String] = ["window", "window_sill", "door"]
 const BASE := Vector3(64.0, 0.0, -64.0)
@@ -10,9 +12,13 @@ const UP: float = 0.05
 const BOARD_SHARE: float = 0.12
 const RELIEF: float = 0.11
 const NEAREST: float = 0.5
+const CASING: float = 0.3
+const WOOD: String = "GroundFrame"
 
 var failed: bool = false
 var kit := SideKitDraw.new()
+var map: MapCatalogue
+var pieces: SidePieces
 
 func _initialize() -> void: call_deferred("run")
 
@@ -26,12 +32,85 @@ func run() -> void:
 		if not ground.any(func(row: Dictionary) -> bool: return row["part"] == LOG):
 			continue
 		seen += 1
-		check_house(file, design)
+		check_upstairs(file, design)
 		await process_frame
 	check(seen > 0, "log houses are shipped")
+	var loaded: Dictionary = open_baked_parts(MapSource.require())
+	check(not loaded.has("error"), "the map loads: %s" % str(loaded.get("error", "")))
+	if loaded.has("error"):
+		end_test(1)
+		return
+	map = loaded["catalogue"]
+	var ways: BakedEdges = BakedEdges.of(map)
+	pieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
+	if pieces == null:
+		skip("the checkout has no side_pieces.bin")
+		return
+	var buildings := BuildingIndex.new()
+	buildings.configure(map, HouseKitCrown.wall_plans(map), SideKitDraw.site_facts)
+	DiscoveryPolicy.of(map).configure(map, {}, false)
+	var finishes := BuildingIndex.resolved(map, "finishes")
+	var rooms: int = 0
+	for room: String in finishes:
+		var plan := TypedRead.dict(TypedRead.dict(finishes, room), "plan")
+		if not TypedRead.arr(plan, "miniature_ground").any(func(row: Dictionary) -> bool: return row["part"] == LOG):
+			continue
+		rooms += 1
+		for side: int in 4:
+			check_wall(room, side, TypedRead.dict(finishes, room))
+		await process_frame
+	check(rooms > 0, "the map has rooms in log houses")
 	end_test(1 if failed else 0)
 
-func check_house(file: String, design: Dictionary) -> void:
+func check_wall(room: String, side: int, finish: Dictionary) -> void:
+	var layout := map.layout
+	var rect := layout.rect_of(room)
+	var normal := RectIndex.side_normal(side)
+	var across := Vector3.UP.cross(normal)
+	var half: float = (rect.size.x if side % 2 == 0 else rect.size.y) * Grid.SIZE * 0.5
+	var along: float = (rect.size.y if side % 2 == 0 else rect.size.x) * Grid.SIZE * 0.5
+	var span := RectIndex.side_span(rect, side)
+	var middle := RectIndex.stretch_middle(rect, side, span) - normal * half
+	middle.y = 0.0
+	var sockets := BuildingIndex.resolved(map, "sockets")
+	var holes: Array = []
+	var stood := Node3D.new()
+	var floor_y: float = (sockets[room] as Vector2).x
+	for key: String in pieces.keys_along(BakedEdges.of(map), layout, room, side):
+		if not pieces.draws(key):
+			continue
+		var line := SideKitDraw.wall_line(pieces, key, sockets, layout, Vector4i.ZERO)
+		var tile := Vector4i(floori(line.x / SidePieces.TILE), 0, floori(-line.z / SidePieces.TILE), 0)
+		var holder := Node3D.new()
+		holder.position = Vector3(tile.z * SidePieces.TILE, 0.0, -tile.w * SidePieces.TILE)
+		stood.add_child(holder)
+		kit.build(pieces, holder, {"groups": {key: {}}, "lines": {}, "locals": {}, "tile": tile}, map)
+		var way := TypedRead.dict(WayRecords.sides(map), key)
+		for face: Dictionary in TypedRead.dict(way, "faces").values():
+			if not sockets.has(TypedRead.text(face, "room")):
+				continue
+			var window := TypedRead.dict(face, "window")
+			if SideKitDraw.edge_spans(map, pieces, key).any(func(part: Dictionary) -> bool: return part["kind"] == "gate"):
+				var width := TypedRead.num(window, "width") + CASING * 2.0
+				var centre := (Vector3(line.x, 0.0, line.z) - middle).dot(across)
+				holes.append(Rect2(centre - width * 0.5, floor_y - 1.0, width, TypedRead.num(window, "height") + CASING + 1.0))
+			break
+	var frame := HouseKitCrown.frame_of(finish, room, Grid.SIDES[side])
+	if not frame.is_empty():
+		var ground := TypedRead.arr(TypedRead.dict(finish, "plan"), "miniature_ground")
+		var rows: Array = TypedRead.arr(frame, "rows").map(func(at: Variant) -> Dictionary: return ground[int(float(at))])
+		var centre := SideKitDraw.frame_centre(layout, room, side, Vector4i.ZERO) - normal * HouseKitCrown.frame_out(finish, room, Grid.SIDES[side])
+		centre.y = floor_y
+		holes.append_array(openings(finish, rows, centre, middle, normal))
+	var wood := PackedVector3Array()
+	var board := PackedVector3Array()
+	gather(stood, Transform3D.IDENTITY, middle, normal, wood, board)
+	stood.free()
+	if wood.is_empty() and board.is_empty():
+		return
+	judge("room %s %s" % [room, Grid.SIDES[side]], wood, board, normal, along, half, Vector2(floor_y + 0.55, floor_y + 3.3), holes)
+
+func check_upstairs(file: String, design: Dictionary) -> void:
 	var cells := TypedRead.arr(design, "rooms")
 	var rooms: Array = range(1, cells.size() + 1).map(func(id: int) -> String: return str(id))
 	var plan := HouseKitCrown.stood_on(rooms, design)
@@ -44,33 +123,13 @@ func check_house(file: String, design: Dictionary) -> void:
 		var middle := Vector3(rect.get_center().x, 0.0, -rect.get_center().y) * Grid.SIZE
 		var finish := {"plan": plan, "offset": [rect.get_center().x, rect.get_center().y]}
 		for side: int in 4:
-			var frame := HouseKitCrown.frame_of(finish, room, Grid.SIDES[side])
-			if frame.is_empty():
-				continue
 			var normal := RectIndex.side_normal(side)
-			var half: float = absf(Vector3(rect.size.x, 0.0, rect.size.y).dot(normal)) * Grid.SIZE * 0.5
-			var ground := TypedRead.arr(plan, "miniature_ground")
-			var rows: Array = TypedRead.arr(frame, "rows").map(func(at: Variant) -> Dictionary: return ground[int(float(at))])
-			var centre := BASE + middle + normal * (HouseKitCrown.PROUD - TypedRead.num(frame, "out"))
-			var logs := Node3D.new()
-			var others := Node3D.new()
-			var lining := Node3D.new()
-			HouseKitCrown.stand_frame(logs, finish, rows.filter(func(row: Dictionary) -> bool: return row["part"] == LOG), centre)
-			HouseKitCrown.stand_frame(others, finish, rows.filter(func(row: Dictionary) -> bool: return row["part"] != LOG), centre)
-			var holes := openings(finish, rows, centre, BASE + middle, normal)
-			var seats: Array[Vector3] = [Vector3(0.0, TypedRead.num(plan, "wall_top"), side)]
-			var bases: Array[AABB] = []
-			var shared := TypedRead.dict(plan, "finish")
-			var framing := HouseWays.planned_framing(TypedRead.arr(shared, "framing"), shared)
-			kit.planned_panels(lining, [{"kind": "wall", "from": -half, "to": half}], seats, BASE + middle + normal * half, 0.0,
-				HouseScans.material_for("plank"), bases, framing, [])
-			judge("%s room %s %s" % [file, room, Grid.SIDES[side]], logs, others, lining, BASE + middle, normal, half, Vector2(0.55, 3.3), holes)
-			for holder: Node3D in [logs, others, lining]:
-				holder.free()
-			var above := panels.filter(func(row: Dictionary) -> bool: return str(row["key"]).begins_with("s1/%s/" % Grid.SIDES[side]))
 			var across := Vector3.UP.cross(normal)
+			var half: float = absf(Vector3(rect.size.x, 0.0, rect.size.y).dot(normal)) * Grid.SIZE * 0.5
+			var along: float = absf(Vector3(rect.size.x, 0.0, rect.size.y).dot(across)) * Grid.SIZE * 0.5
+			var above := panels.filter(func(row: Dictionary) -> bool: return str(row["key"]).begins_with("s1/%s/" % Grid.SIDES[side]))
 			var own := above.filter(func(row: Dictionary) -> bool:
-				return absf((HouseKitCrown._as_vec3(row["origin"]) - middle).dot(across)) < half)
+				return absf((HouseKitCrown._as_vec3(row["origin"]) - middle).dot(across)) < along)
 			if own.is_empty():
 				continue
 			var foot: float = own.map(func(row: Dictionary) -> float:
@@ -78,22 +137,25 @@ func check_house(file: String, design: Dictionary) -> void:
 			var high: float = own.map(func(row: Dictionary) -> float:
 				return HouseKitCrown._as_vec3(row["origin"]).y + HouseKitCrown._as_vec3(row["size"]).y * 0.5).max()
 			var up_logs := Node3D.new()
-			var up_others := Node3D.new()
 			var up_board := Node3D.new()
 			HouseKitCrown.stand_rows(up_logs, finish, upper_logs, BASE + middle, "Upper")
 			HouseKitCrown.stand_rows(up_board, finish, panels, BASE + middle, "Upper")
-			judge("%s room %s %s upstairs" % [file, room, Grid.SIDES[side]], up_logs, up_others, up_board, BASE + middle, normal, half,
+			var wood := PackedVector3Array()
+			var board := PackedVector3Array()
+			var unused := PackedVector3Array()
+			gather(up_logs, Transform3D.IDENTITY, BASE + middle, normal, unused, wood)
+			gather(up_board, Transform3D.IDENTITY, BASE + middle, normal, unused, board)
+			judge("%s room %s %s upstairs" % [file, room, Grid.SIDES[side]], wood, board, normal, along, half,
 				Vector2(foot + 0.3, high - 0.3), [])
-			for holder: Node3D in [up_logs, up_others, up_board]:
+			for holder: Node3D in [up_logs, up_board]:
 				holder.free()
 
-func judge(what: String, logs: Node3D, others: Node3D, lining: Node3D, middle: Vector3, normal: Vector3, half: float, heights: Vector2, holes: Array) -> void:
-	var columns := int((half - 1.0) * 2.0 / ACROSS) + 1
+func judge(what: String, logs: PackedVector3Array, lining: PackedVector3Array, normal: Vector3, along: float, half: float, heights: Vector2, holes: Array) -> void:
+	var columns := int((along - 1.0) * 2.0 / ACROSS) + 1
 	var lines := int((heights.y - heights.x) / UP) + 1
-	var grid := Rect2(-(half - 1.0), heights.x, ACROSS, UP)
-	var wood := depths(logs, middle, normal, grid, Vector2i(columns, lines))
-	var rest := depths(others, middle, normal, grid, Vector2i(columns, lines))
-	var board := depths(lining, middle, normal, grid, Vector2i(columns, lines))
+	var grid := Rect2(-(along - 1.0), heights.x, ACROSS, UP)
+	var wood := depths(logs, grid, Vector2i(columns, lines))
+	var board := depths(lining, grid, Vector2i(columns, lines))
 	var bare: int = 0
 	var met: int = 0
 	var nearest: float = INF
@@ -105,7 +167,7 @@ func judge(what: String, logs: Node3D, others: Node3D, lining: Node3D, middle: V
 			var point := grid.position + grid.size * Vector2(column, line)
 			if holes.any(func(hole: Rect2) -> bool: return hole.has_point(point)):
 				continue
-			if rest[at] < minf(wood[at], board[at]) or minf(wood[at], board[at]) == INF:
+			if minf(wood[at], board[at]) == INF:
 				continue
 			met += 1
 			nearest = minf(nearest, minf(wood[at], board[at]))
@@ -138,29 +200,43 @@ func openings(finish: Dictionary, rows: Array, centre: Vector3, middle: Vector3,
 	return found.values()
 
 func corners(holder: Node3D, middle: Vector3, normal: Vector3) -> PackedVector3Array:
-	var flat := PackedVector3Array()
+	var wood := PackedVector3Array()
+	var rest := PackedVector3Array()
+	gather(holder, Transform3D.IDENTITY, middle, normal, wood, rest)
+	wood.append_array(rest)
+	return wood
+
+func gather(node: Node, under: Transform3D, middle: Vector3, normal: Vector3, wood: PackedVector3Array, rest: PackedVector3Array) -> void:
 	var across := Vector3.UP.cross(normal)
-	for node: Node in holder.get_children():
-		var mesh: Mesh
-		var poses: Array = []
-		if node is MeshInstance3D:
-			mesh = (node as MeshInstance3D).mesh
-			poses = [(node as MeshInstance3D).transform]
-		elif node is MultiMeshInstance3D:
-			mesh = (node as MultiMeshInstance3D).multimesh.mesh
-			poses = BatchPoses.of(node)
+	var placed := under * (node as Node3D).transform if node is Node3D else under
+	var mesh: Mesh = null
+	var poses: Array = []
+	var from := under
+	if node is MeshInstance3D:
+		mesh = (node as MeshInstance3D).mesh
+		poses = [(node as MeshInstance3D).transform]
+	elif node is MultiMeshInstance3D:
+		mesh = (node as MultiMeshInstance3D).multimesh.mesh
+		poses = BatchPoses.of(node)
+		from = placed
+	if mesh != null:
 		var faces := mesh.get_faces()
+		var timber := str(node.name).contains(WOOD)
 		for pose: Transform3D in poses:
 			for vertex: Vector3 in faces:
-				var from := pose * vertex - middle
-				flat.append(Vector3(from.dot(across), from.y, from.dot(normal)))
-	return flat
+				var at := from * pose * vertex - middle
+				var flat := Vector3(at.dot(across), at.y, at.dot(normal))
+				if timber:
+					wood.append(flat)
+				else:
+					rest.append(flat)
+	for child: Node in node.get_children():
+		gather(child, placed, middle, normal, wood, rest)
 
-func depths(holder: Node3D, middle: Vector3, normal: Vector3, grid: Rect2, count: Vector2i) -> PackedFloat32Array:
+func depths(flat: PackedVector3Array, grid: Rect2, count: Vector2i) -> PackedFloat32Array:
 	var found := PackedFloat32Array()
 	found.resize(count.x * count.y)
 	found.fill(INF)
-	var flat := corners(holder, middle, normal)
 	for start: int in range(0, flat.size(), 3):
 		press(found, flat[start], flat[start + 1], flat[start + 2], grid, count)
 	return found
