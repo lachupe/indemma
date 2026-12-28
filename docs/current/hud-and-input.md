@@ -450,8 +450,8 @@ marks and tethers, the fight line). Shipped: `Left on mob=#select $mob`, `Double
 `Tab=#target next`. No click attacks. On a figure `#select` examines it and opens the details dialog; the second press
 of a double click keeps the first press's figure and is not taken by the dialog it opened. `#label` sends
 `label <target> <word>`, the word drawn from `data/combat/label_words.json`, never the last one drawn, one a figure in
-the room answers to, or a label there or pending. The ground shows the selection as a thin blue ring and the target as a
-red dashed one, both when one figure is both; the blue ring stays after the dialog closes, until another figure is
+the room answers to, or a label there or pending. The ground shows the selection as a thin dashed blue ring and the target
+as a thick solid red one, both when one figure is both; the blue ring stays after the dialog closes, until another figure is
 selected or it leaves. The fight line's Label ff sends `label <target> ff` and reads as done while the target carries it.
 `Double Left on room=#travel $room` (FEAT.596: the body walks there one step at a time, each sent
 once MMapper puts it in the room before, by `KnownRoute.walk()`: the shortest way over rooms entered and ways known, so
