@@ -10,12 +10,12 @@ verification: {"scenario": "logs inside at the doorways seen from 9548 and 9569,
 topic_plan: "self"
 fast_check: "test_log_houses.py"
 deep_check: "landing gate"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "af62f33f4d9a", "verdict": "hold", "check": ["test_log_houses.py"], "remaining": "vale_ingrove goes stale: small_log_house._log_runs() must skip /inside/ and the 3 far models be rebuilt in the same change; test_gem_fronts in the next gate; pictures must show round logs, add 9561", "source": "storage/topics/bugfixing-1224b/review-independent-109.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "claude/log-houses-inside-1228"
-worktree: "mume3d-bf-1776"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "claude/log-houses-inside-1228", "started": "2026-12-28T13:01:50Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "af62f33f4d9a", "verdict": "hold", "check": ["test_log_houses.py"], "remaining": "vale_ingrove goes stale: small_log_house._log_runs() must skip /inside/ and the 3 far models be rebuilt in the same change; test_gem_fronts in the next gate; pictures must show round logs, add 9561", "source": "storage/topics/bugfixing-1224b/review-independent-109.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+worktree: "mume3d-bf-1770"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "claude/log-houses-inside-1228", "started": "2026-12-28T13:01:50Z"}
 ---
 
 # FIX.2167 — Beorning houses show plank insides through their doorways; make the insides logs
