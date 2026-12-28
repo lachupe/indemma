@@ -80,3 +80,7 @@ Accepted by Bugfixing, in independent review (63).
 ## Open measurement
 
 Review 63: the build time of a wood room where crowns miss was read, not measured (at worst 5 to 10 missing crowns in one main-thread piece). Measure dress.close in a deep ancient-giant room.
+
+## Decisions and evidence
+
+- 2026-12-28, pictures of main 6bd69ee953 (baked), looked at by the Bugfixing main session: holds. 21229, 5862 and 98802 north: whole trees, no smooth green shape (storage/rented/results/probe-look-nb4-1228-1228-075758-3343818/pics/2016_*.png).
