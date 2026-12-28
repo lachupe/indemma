@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A one-step cave shell run refuses finished records"}
+topic_plan: "self"
+fast_check: "tests of the cave shell step"
+deep_check: "landing gate"
 ---
 
 # FIX.2125 — A one-step cave preview shows caves the bake never makes
