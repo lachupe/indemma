@@ -18,10 +18,12 @@ const CLUMPS: Dictionary = {
 	"leafy_tall": {"blades": 7, "spread": 0.6, "lean": 0.35, "foot": Color(0.24, 0.33, 0.15), "tip": Color(0.42, 0.50, 0.24)},
 	"vine": {"blades": 5, "spread": 0.45, "lean": 0.3, "foot": Color(0.30, 0.24, 0.16), "tip": Color(0.30, 0.40, 0.18), "round": true},
 	"vine_leaf": {"blades": 7, "spread": 0.8, "lean": 0.5, "foot": Color(0.18, 0.26, 0.10), "tip": Color(0.30, 0.42, 0.16), "round": true},
-	"flowers": {"blades": 6, "spread": 0.5, "lean": 0.2, "foot": Color(0.30, 0.38, 0.18), "tip": Color(0.86, 0.80, 0.52)},
+	"flowers": {"blades": 6, "spread": 0.5, "lean": 0.2, "heads": 4, "head_r": 0.12, "petals": true,
+		"head_colours": [Color(0.94, 0.90, 0.72), Color(0.92, 0.80, 0.30), Color(0.66, 0.52, 0.80), Color(0.88, 0.56, 0.62)],
+		"foot": Color(0.30, 0.38, 0.18), "tip": Color(0.86, 0.80, 0.52)},
 	"clover": {"blades": 6, "spread": 1.6, "lean": 0.7, "foot": Color(0.22, 0.34, 0.16), "tip": Color(0.30, 0.42, 0.20), "round": true},
 	"bloom": {"blades": 6, "spread": 0.5, "lean": 0.2, "foot": Color(0.30, 0.40, 0.20), "tip": Color(0.92, 0.84, 0.52)},
-	"thorns": {"blades": 9, "spread": 0.8, "lean": 0.45, "foot": Color(0.24, 0.20, 0.14), "tip": Color(0.30, 0.34, 0.20)},
+	"thorns": {"blades": 9, "spread": 0.8, "lean": 0.55, "width": 0.1, "foot": Color(0.24, 0.20, 0.14), "tip": Color(0.30, 0.34, 0.20)},
 	"thistle": {"blades": 6, "spread": 0.4, "lean": 0.2, "foot": Color(0.30, 0.38, 0.22), "tip": Color(0.52, 0.40, 0.56)},
 	"nettle": {"blades": 8, "spread": 0.45, "lean": 0.2, "foot": Color(0.16, 0.26, 0.12), "tip": Color(0.24, 0.36, 0.16)},
 	"bramble": {"blades": 9, "spread": 1.2, "lean": 0.7, "foot": Color(0.18, 0.22, 0.12), "tip": Color(0.24, 0.30, 0.16), "round": true},
@@ -36,14 +38,14 @@ const CLUMPS: Dictionary = {
 	"short_blades": {"blades": 7, "spread": 0.6, "lean": 0.3, "foot": Color(0.28, 0.36, 0.17), "tip": Color(0.42, 0.48, 0.24)},
 	"heath": {"blades": 9, "spread": 0.8, "lean": 0.45, "foot": Color(0.24, 0.24, 0.14), "tip": Color(0.42, 0.30, 0.38), "round": true},
 	"marsh_blades": {"blades": 8, "spread": 0.3, "lean": 0.18, "foot": Color(0.26, 0.34, 0.18), "tip": Color(0.48, 0.52, 0.30)},
-	"fine_grass": {"lush": true, "blades": 48, "undergrowth": 96, "bunches": 18, "radius": 2.0, "lean": 0.58, "width": 0.0165,
-		"low": 0.38, "under_low": 0.2, "under_high": 0.56, "lean_vary": 0.38, "hue": 0.24,
-		"foot": Color(0.3, 0.39, 0.18), "tip": Color(0.47, 0.54, 0.27), "dry": 0.12, "dry_foot": Color(0.43, 0.42, 0.25),
-		"dry_tip": Color(0.72, 0.66, 0.4)},
-	"fine_tall": {"lush": true, "blades": 46, "undergrowth": 92, "bunches": 16, "radius": 1.15, "lean": 0.52, "width": 0.015,
-		"low": 0.42, "under_low": 0.22, "under_high": 0.58, "lean_vary": 0.38, "hue": 0.22,
-		"foot": Color(0.3, 0.39, 0.18), "tip": Color(0.52, 0.5, 0.27), "dry": 0.16, "dry_foot": Color(0.46, 0.42, 0.25),
-		"dry_tip": Color(0.74, 0.67, 0.41), "seed_heads": 3, "seed_r": 0.018, "seed_len": 0.28,
+	"fine_grass": {"lush": true, "blades": 48, "undergrowth": 96, "bunches": 18, "radius": 2.0, "lean": 0.68, "width": 0.0165,
+		"low": 0.38, "under_low": 0.2, "under_high": 0.56, "lean_vary": 0.38, "hue": 0.08,
+		"foot": Color(0.30, 0.37, 0.20), "tip": Color(0.39, 0.45, 0.26), "dry": 0.12, "dry_foot": Color(0.40, 0.40, 0.27),
+		"dry_tip": Color(0.57, 0.55, 0.36)},
+	"fine_tall": {"lush": true, "blades": 46, "undergrowth": 92, "bunches": 16, "radius": 1.15, "lean": 0.58, "width": 0.015,
+		"low": 0.44, "under_low": 0.22, "under_high": 0.58, "lean_vary": 0.38, "hue": 0.08,
+		"foot": Color(0.30, 0.37, 0.20), "tip": Color(0.40, 0.45, 0.26), "dry": 0.16, "dry_foot": Color(0.42, 0.40, 0.27),
+		"dry_tip": Color(0.59, 0.56, 0.37), "seed_heads": 3, "seed_r": 0.018, "seed_len": 0.28,
 		"seed_colours": [Color(0.95, 0.84, 0.46), Color(0.85, 0.73, 0.36), Color(0.97, 0.89, 0.56)]},
 	"fine_dry": {"blades": 24, "spread": 3.4, "lean": 0.42, "width": 0.09, "low": 0.35, "lean_vary": 0.2, "hue": 0.18,
 		"foot": Color(0.36, 0.38, 0.20), "tip": Color(0.62, 0.58, 0.32), "dry": 0.55, "dry_foot": Color(0.48, 0.44, 0.26),
@@ -51,7 +53,7 @@ const CLUMPS: Dictionary = {
 	"fine_worn": {"blades": 12, "spread": 3.5, "lean": 0.35, "width": 0.1, "low": 0.4, "lean_vary": 0.3, "hue": 0.25,
 		"foot": Color(0.30, 0.34, 0.18), "tip": Color(0.50, 0.52, 0.30), "dry": 0.3, "dry_foot": Color(0.46, 0.42, 0.28),
 		"dry_tip": Color(0.66, 0.60, 0.42)},
-	"fine_flowers": {"blades": 22, "spread": 3.4, "lean": 0.34, "width": 0.09, "low": 0.4, "lean_vary": 0.2, "hue": 0.2,
+	"fine_flowers": {"blades": 22, "spread": 3.4, "lean": 0.34, "width": 0.09, "low": 0.4, "lean_vary": 0.35, "hue": 0.2, "petals": true,
 		"foot": Color(0.24, 0.34, 0.14), "tip": Color(0.48, 0.58, 0.26), "heads": 5, "head_r": 0.16,
 		"head_colours": [Color(0.94, 0.90, 0.72), Color(0.92, 0.80, 0.30), Color(0.66, 0.52, 0.80), Color(0.88, 0.56, 0.62)]},
 	"fine_clover": {"blades": 6, "spread": 5.0, "lean": 0.3, "width": 0.3, "low": 0.5, "lean_vary": 0.3, "hue": 0.15,
@@ -95,8 +97,8 @@ const SWATH_ZONE_OFFSET: Vector2 = Vector2(0.19, 0.61)
 const SWATH_SPOT_SCALE: float = 41.0
 const SWATH_SPOT_OFFSET: Vector2 = Vector2(0.83, 0.27)
 const SWATH_SMOOTH: Vector2 = Vector2(0.3, 0.7)
-const MEADOW_COOL_TINT: Color = Color(0.95, 1.02, 0.98)
-const MEADOW_WARM_TINT: Color = Color(1.09, 1.02, 0.86)
+const MEADOW_COOL_TINT: Color = Color(0.98, 1.01, 0.97)
+const MEADOW_WARM_TINT: Color = Color(1.04, 1.01, 0.92)
 const DRY_KINDS: Array[String] = ["dry_grass", "dunes"]
 const WORN_KINDS: Array[String] = ["bare_earth", "loam", "clay", "chalk", "fallow"]
 const GRASS_ACCENT_MASK: float = 0.4
@@ -124,12 +126,14 @@ class Source:
 	var cells_height: int = 0
 	var cells: Array[PackedByteArray] = []
 	var field: GroundFieldFile
+	var plots: Dictionary[Vector2i, Rect2] = {}
 	var noise: PackedByteArray
 	var noise_size: int = 0
 	var west: int = 0
 	var north: int = 0
 
-	func _init(cover_cells: Array[Image], ground_field: GroundFieldFile, noise_image: Image, box_west: int, box_north: int) -> void:
+	func _init(cover_cells: Array[Image], ground_field: GroundFieldFile, noise_image: Image, box_west: int, box_north: int,
+		field_plots: Array = []) -> void:
 		for image: Image in cover_cells:
 			var c: Image = image
 			if c.get_format() != Image.FORMAT_RGBA8:
@@ -139,6 +143,23 @@ class Source:
 			cells_height = c.get_height()
 			cells.append(c.get_data().slice(0, cells_width * cells_height * 4))
 		field = ground_field
+		for item: Variant in field_plots:
+			if not item is Dictionary:
+				continue
+			var entry: Dictionary = item
+			var cell: Variant = entry.get("cell")
+			var bounds: Variant = entry.get("bounds")
+			if not cell is Array or (cell as Array).size() < 2 or not bounds is Array or (bounds as Array).size() < 4:
+				continue
+			var cell_at: Array = cell
+			var box: Array = bounds
+			var x: int = int(cell_at[0])
+			var y: int = int(cell_at[1])
+			var left: float = float(box[0])
+			var top: float = float(box[1])
+			var right: float = float(box[2])
+			var bottom: float = float(box[3])
+			plots[Vector2i(x - box_west, y + box_north)] = Rect2(Vector2(left, top), Vector2(right - left, bottom - top))
 		var n: Image = noise_image
 		if n.get_format() != Image.FORMAT_RGBA8:
 			n = noise_image.duplicate()
@@ -356,12 +377,12 @@ static func hash_at(p: Vector2, salt: int) -> float:
 	return ValueHash.cell(roundi(p.x * 100.0), roundi(p.y * 100.0), salt)
 
 static func source_of(cells: Array[Image], folder: String, field_spec: Variant, west: int, north: int, classes: Image = null,
-		country: Image = null, cells_wide: int = 0) -> Source:
+		country: Image = null, cells_wide: int = 0, field_plots: Array = []) -> Source:
 	var field: GroundFieldFile = GroundFieldFile.open(folder, field_spec) if field_spec is Dictionary else null
 	if field == null:
 		push_error("CoverPlan: %s has no ground field (world.json surface.ground_field): no near cover pieces stand" % folder)
 		return null
-	return Source.new(cells, field, LandBind.noise_image(), west, north).with_land(classes, country, cells_wide)
+	return Source.new(cells, field, LandBind.noise_image(), west, north, field_plots).with_land(classes, country, cells_wide)
 
 static func cover_dial(dial: Dictionary) -> Dictionary:
 	return dial.get("cover", {}) if DistanceDial.on(dial) else {}
@@ -504,6 +525,12 @@ static func plan_field(src: Source, c: Vector2i, tx: PackedByteArray, share: flo
 	var inset: float = SIZE * (0.5 - CoverCodecs.FIELD_MARGIN - CoverCodecs.FIELD_EDGE_BAND)
 	var middle: Vector2 = box.get_center()
 	var plot := Rect2(middle - Vector2(inset, inset), Vector2(inset, inset) * 2.0)
+	if src.plots.has(c):
+		var bounds: Rect2 = src.plots[c]
+		var field_plot := Rect2(box.position + bounds.position, bounds.size).grow(-SIZE * (CoverCodecs.FIELD_MARGIN + CoverCodecs.FIELD_EDGE_BAND))
+		plot = plot.intersection(field_plot)
+	if plot.size.x <= 0.0 or plot.size.y <= 0.0:
+		return
 	var lo_a: float = INF
 	var hi_a: float = -INF
 	var lo_l: float = INF

@@ -1,6 +1,7 @@
 {
   "schema": "house-kit-elven-2",
   "places": {
+    "space:elven-village-2": {"shape": "gentle", "wears": {"": "weathered_shingle"}, "dress": {"root": 0.32, "verge_seat": 0.0}},
     "space:the-grey-havens": {
       "clear_ceilings": ["mm:1704"],
       "ornament": {
@@ -19,7 +20,7 @@
         }
       }
     },
-    "space:rivendell-2": {"shape": "broad", "wears": {"white_tile": "weathered_shingle"}, "own": {"mume:10213067": "", "mume:13771928": "", "mume:15871453": "white_tile", "mume:11934536": "white_tile", "mume:6656530": "white_tile"}}
+    "space:rivendell-2": {"shape": "broad", "gallery": {"kit": "rivendell_house", "brace": {"slot": "strut", "material": "carved_wood", "colour": "efe2c6"}, "courts": ["mume:4273492", "mume:5897439", "mume:16630917", "mume:1457434"]}, "wears": {"white_tile": "weathered_shingle"}, "own": {"mume:10213067": "", "mume:13771928": "", "mume:15871453": "white_tile", "mume:11934536": "white_tile", "mume:6656530": "white_tile"}}
   },
   "shape": "gentle",
   "homes": {"forms": ["street", "front", "wing", "hipped"], "rises": [0.68, 0.8, 0.9]},

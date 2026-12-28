@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
@@ -38,6 +39,7 @@ OPEN_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:house-120206", "barn", {}),
     ("space:house-438", "hut", {}),
     ("space:an-old-decaying-farmhouse", "cabin", {}),
+    ("space:house-113070", "barn", {}),
 )
 
 OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
@@ -59,6 +61,9 @@ OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:house-4644", "hut", {}),
     ("space:house-2176", "farmhouse", {}),
     ("space:house-973", "hut", {}),
+    ("space:house-2890", "barn", {"note": "walls not stated: boards are our choice"}),
+    ("space:roadside-alehouse", "farmhouse", {}),
+    ("space:house-113693", "cottage", {}),
 )
 
 
@@ -129,7 +134,10 @@ def operable_home_plan(look: homes.Look, seed: str, old: bool, members: list[str
     return laid | {"old": old, "rooms": members, "way": key, "way_opening": size, "leaf_kind": row["leaf"]["kind"]}
 
 
-def build_outer_homes(world_root: Path | None = None) -> dict:
+def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = frozenset()) -> dict:
+    unknown = only - {space for space, _, _ in OPEN_HOMES + OPERABLE_HOMES}
+    if unknown:
+        raise ValueError(f"no outer home is listed for {sorted(unknown)}")
     sys.path.insert(0, str(ROOT / "tools"))
     import house_drawers
 
@@ -140,6 +148,8 @@ def build_outer_homes(world_root: Path | None = None) -> dict:
     spaces = {}
     for operable, group in ((False, OPEN_HOMES), (True, OPERABLE_HOMES)):
         for space, kind, overrides in group:
+            if only and space not in only:
+                continue
             record = world.spaces[space]
             members = [str(room) for room in record.get("claimed") or record["members"]]
             key, face, row = _single_entry(space, members, rows)
@@ -168,22 +178,36 @@ def build_outer_homes(world_root: Path | None = None) -> dict:
             if overrides:
                 if overrides.get("wall") == "log":
                     look = replace(look, wall="log", paint="")
+                elif overrides.get("wall") == "board":
+                    look = replace(look, wall="board", paint=homes.pick(homes.table()["paints"]["board"], space, "paint"))
                 if "open_sides" in overrides:
                     look = replace(look, open_sides=overrides["open_sides"])
                 if overrides.get("sag"):
                     look = replace(look, wear=look.wear + ("sag",))
+            old = state != "kept"
             if operable:
-                spaces[space] = operable_home_plan(look, space, state != "kept", members, key, face, row)
+                spaces[space] = operable_home_plan(look, space, old, members, key, face, row)
             else:
                 if row["leaf"]["kind"] != "none":
                     raise ValueError(f"{space}: {key} expected open doorway")
-                spaces[space] = open_home_plan(look, space, state != "kept", members, face["dir"])
+                spaces[space] = open_home_plan(look, space, old, members, face["dir"])
     return {"schema": "house-kit-outer-1", "spaces": spaces}
 
 
-def main() -> None:
-    world_root = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT
-    doc = build_outer_homes(world_root)
+def with_stored(built: dict, stored: dict) -> dict:
+    held = stored["spaces"] | built["spaces"]
+    return built | {"spaces": {space: held[space] for space, _, _ in OPEN_HOMES + OPERABLE_HOMES if space in held}}
+
+
+def main(argv: list[str] | None = None) -> None:
+    ask = argparse.ArgumentParser(description="Builds the outer homes the two tables of this file list")
+    ask.add_argument("places", nargs="*", metavar="space:NAME", help="places to build, every other stored plan stays as it is; none: build all of them")
+    ask.add_argument("--world", type=Path, default=ROOT, metavar="CHECKOUT", help="the checkout whose data/world is read; without it this one")
+    given = ask.parse_args(argv)
+    only = frozenset(given.places)
+    doc = build_outer_homes(given.world, only)
+    if only:
+        doc = with_stored(doc, json.loads(OUT_PATH.read_text(encoding="utf-8")))
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATH.write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
     total_pieces = sum(len(v["placements"]) for v in doc["spaces"].values())

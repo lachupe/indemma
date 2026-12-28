@@ -301,53 +301,93 @@ static func _offsets(format: int, count: int, index_count: int) -> Dictionary:
 static func image(texture: Texture2D) -> Image:
 	if not texture is CompressedTexture2D:
 		return null
-	var path: String = (texture as CompressedTexture2D).load_path
-	if path.is_empty() or not FileAccess.file_exists(path):
+	return image_file((texture as CompressedTexture2D).load_path)
+
+class PictureRead:
+	var original: Vector2i
+	var skipped: int = 0
+
+static func mip_level(size: Vector2i, limit: int) -> int:
+	var longest: int = maxi(size.x, size.y)
+	var level: int = 0
+	while limit > 0 and longest > limit:
+		longest >>= 1
+		level += 1
+	return level
+
+static func image_file(path: String, limit: int = 0, info: PictureRead = null) -> Image:
+	if path.is_empty():
 		return null
-	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(path)
-	if bytes.size() < 52 or bytes.slice(0, 4).get_string_from_ascii() != "GST2" or bytes.decode_u32(4) > 1:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null or file.get_length() < 52:
 		return null
-	# The image: data format, width and height (16 bits), mipmaps, Image format (CompressedTexture2D.load_image_from_file()).
-	# (After the header: magic, version, width, height, flags, mipmap limit, three reserved; 36 bytes.)
-	var kind: int = bytes.decode_u32(36)
-	var width: int = bytes.decode_u16(40)
-	var height: int = bytes.decode_u16(42)
-	var mipmaps: int = bytes.decode_u32(44)
-	var format: int = bytes.decode_u32(48)
-	var at: int = 52
+	var header: PackedByteArray = file.get_buffer(52)
+	if header.size() != 52 or header.slice(0, 4).get_string_from_ascii() != "GST2" or header.decode_u32(4) > 1:
+		return null
+	var kind: int = header.decode_u32(36)
+	var original := Vector2i(header.decode_u16(40), header.decode_u16(42))
+	var mipmaps: int = header.decode_u32(44)
+	var format: int = header.decode_u32(48)
+	if original.x == 0 or original.y == 0 or mipmaps > 15 or format >= Image.FORMAT_MAX:
+		return null
+	var first: int = mini(mipmaps, mip_level(original, limit))
+	var size := Vector2i(maxi(1, original.x >> first), maxi(1, original.y >> first))
+	if info == null:
+		info = PictureRead.new()
+	info.original = original
+	info.skipped = 0
 	var result: Image = null
-	if kind == 1 or kind == 2:  # DATA_FORMAT_PNG, DATA_FORMAT_WEBP
-		var levels: Array[Image] = []
-		var data := PackedByteArray()
-		for level: int in range(mipmaps + 1):
-			if at + 4 > bytes.size():
-				return null
-			var size: int = bytes.decode_u32(at)
-			var picture := Image.new()
-			var error: int = picture.load_png_from_buffer(bytes.slice(at + 4, at + 4 + size)) if kind == 1 else picture.load_webp_from_buffer(bytes.slice(at + 4, at + 4 + size))
-			at += 4 + size
-			if error != OK or picture.is_empty():
-				return null
-			if picture.get_format() != format:
-				picture.convert(format)
-			levels.append(picture)
-			data.append_array(picture.get_data())
-		if levels.size() == 1:
-			result = levels[0]
-		else:
-			result = Image.create_from_data(width, height, true, levels[0].get_format(), data)
-	elif kind == 0:  # DATA_FORMAT_IMAGE: the raw data, every level (Image::get_image_data_size()).
-		if format >= Image.FORMAT_MAX:
+	if kind == 1 or kind == 2:
+		result = _encoded_levels(file, kind, format, mipmaps, first, size, info)
+	elif kind == 0:
+		result = _raw_levels(file, format, mipmaps, first, size, info)
+	return _as_texture(result) if result != null else null
+
+static func _encoded_levels(file: FileAccess, kind: int, format: int, mipmaps: int, first: int, size: Vector2i, info: PictureRead) -> Image:
+	var data := PackedByteArray()
+	var length: int = file.get_length()
+	for level: int in range(mipmaps + 1):
+		if file.get_position() + 4 > length:
 			return null
-		var size: int = Image.create_empty(maxi(width, 1), maxi(height, 1), mipmaps > 0, format).get_data_size()
-		if at + size > bytes.size():
+		var bytes: int = file.get_32()
+		if bytes == 0 or file.get_position() + bytes > length:
 			return null
-		result = Image.create_from_data(width, height, mipmaps > 0, format, bytes.slice(at, at + size))
-	else:
+		if level < first:
+			file.seek(file.get_position() + bytes)
+			info.skipped += bytes
+			continue
+		var picture := Image.new()
+		var encoded: PackedByteArray = file.get_buffer(bytes)
+		var error: int = picture.load_png_from_buffer(encoded) if kind == 1 else picture.load_webp_from_buffer(encoded)
+		if error != OK or picture.is_empty():
+			return null
+		if picture.get_format() != format:
+			picture.convert(format)
+		if first == mipmaps:
+			return picture
+		data.append_array(picture.get_data())
+	return Image.create_from_data(size.x, size.y, true, format, data)
+
+static func _raw_levels(file: FileAccess, format: int, mipmaps: int, first: int, size: Vector2i, info: PictureRead) -> Image:
+	if first > 0:
+		var block: int = 4 if _BLOCKS.has(format) else 1
+		if block == 1 and format not in _PIXELS:
+			return null
+		var stride: int = Image.create_empty(block, block, false, format).get_data_size()
+		for level: int in first:
+			var width: int = maxi(1, info.original.x >> level)
+			var height: int = maxi(1, info.original.y >> level)
+			info.skipped += ceili(float(width) / block) * ceili(float(height) / block) * stride
+	var has_levels: bool = first < mipmaps
+	var count: int = Image.create_empty(size.x, size.y, has_levels, format).get_data_size()
+	if file.get_position() + info.skipped + count > file.get_length():
 		return null
-	if result == null:
+	if info.skipped > 0:
+		file.seek(file.get_position() + info.skipped)
+	var data: PackedByteArray = file.get_buffer(count)
+	if data.size() != count:
 		return null
-	return _as_texture(result)
+	return Image.create_from_data(size.x, size.y, has_levels, format, data)
 
 ## Where this runs: "rd" (Forward+, Mobile: a RenderingDevice), "dummy" (--headless: the dummy renderer keeps what was
 ## loaded) or "" (Compatibility, GL: not read here, its textures and buffers are kept otherwise).
@@ -360,6 +400,7 @@ static func renderer() -> String:
 ## RenderingDevice holds RGB8 as RGBA8 and gives it back as RGB8 (TextureStorage::texture_2d_get()), and decompresses a
 ## VRAM format the GPU cannot sample (_validate_texture_format()), which is not read here; the dummy renderer keeps the
 ## picture as loaded.
+const _PIXELS: Array[int] = [Image.FORMAT_L8, Image.FORMAT_LA8, Image.FORMAT_R8, Image.FORMAT_RG8, Image.FORMAT_RGB8, Image.FORMAT_RGBA8]
 const _BLOCKS: Dictionary[int, int] = {
 	Image.FORMAT_DXT1: RenderingDevice.DATA_FORMAT_BC1_RGB_UNORM_BLOCK,
 	Image.FORMAT_DXT3: RenderingDevice.DATA_FORMAT_BC2_UNORM_BLOCK,
@@ -374,7 +415,7 @@ static func _as_texture(picture: Image) -> Image:
 			return picture
 		"rd":
 			var format: int = picture.get_format()
-			if format in [Image.FORMAT_L8, Image.FORMAT_LA8, Image.FORMAT_R8, Image.FORMAT_RG8, Image.FORMAT_RGB8, Image.FORMAT_RGBA8]:
+			if format in _PIXELS:
 				return picture
 			if _BLOCKS.has(format) and RenderingServer.get_rendering_device().texture_is_format_supported_for_usage(_BLOCKS[format],
 					RenderingDevice.TEXTURE_USAGE_SAMPLING_BIT | RenderingDevice.TEXTURE_USAGE_CAN_UPDATE_BIT):

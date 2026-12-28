@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-fish-counter",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-fish-counter",
+    "fish market",
+    "harlond",
+    "seafood counter"
+   ],
+   "picture": "things/prop/havens-fish-counter",
+   "shows": "A weathered timber fish stall with mackerel, oysters and two crabs on seaweed",
+   "source": "meshy/havens-fish-counter",
+   "verdict": "candidate",
+   "why": "Six distinct fish, separate shellfish tray and open leg space. Review in context before placement."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}
