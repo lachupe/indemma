@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "no built room shows a hidden way up before it is found"}
 topic_plan: "self"
 fast_check: "a smoke over all such rooms, red first"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2148-hidden-way-up-1228"
+worktree: "mume3d-bf-2017"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2017", "branch": "fix/2148-hidden-way-up-1228", "started": "2026-12-28T06:08:17Z"}
 ---
 
 # FIX.2148 — A hidden way up shows its stair or ladder, and the hole in the ceiling, before it is found
