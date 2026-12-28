@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "inside pictures of 111188 and 111186 hold after the bake"}
+topic_plan: "self"
+fast_check: "a test red before the cure"
+deep_check: "landing gate and pictures"
 ---
 
 # FIX.2162 — Outdoor stone walls and wooden palisades stand inside rooms built of a people's own pieces (111188 west, 111186 north)
