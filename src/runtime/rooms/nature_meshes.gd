@@ -56,6 +56,15 @@ static func _make_mesh(piece: String, path: String, reduced: bool) -> Mesh:
 	FrameBudget.end(mesh_label)
 	return found
 
+static func _mark_leaves(tree: Mesh) -> void:
+	if tree.get_surface_count() < 2 or tree.has_meta(Palette.CANOPY_CUTOUT):
+		return
+	for surface: int in range(tree.get_surface_count()):
+		var own := tree.surface_get_material(surface) as StandardMaterial3D
+		if own != null and own.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR and Palette.is_leaves(tree, surface):
+			own.set_meta(Palette.CANOPY_CUTOUT, true)
+			tree.set_meta(Palette.CANOPY_CUTOUT, true)
+
 static func forget_made() -> void:
 	ModelMeshes.forget(MADE_KEY)
 
@@ -100,6 +109,12 @@ static func _scene_mesh(scene: PackedScene, entry: Dictionary) -> Mesh:
 	return found
 
 static func from_scene(scene: PackedScene, entry: Dictionary, lod_scenes: Dictionary = {}) -> Mesh:
+	var made: Mesh = _made_from(scene, entry, lod_scenes)
+	if made != null and TypedRead.flag(entry, "tree"):
+		_mark_leaves(made)
+	return made
+
+static func _made_from(scene: PackedScene, entry: Dictionary, lod_scenes: Dictionary) -> Mesh:
 	if scene == null:
 		return null
 	var full: Mesh = _scene_mesh(scene, entry)
