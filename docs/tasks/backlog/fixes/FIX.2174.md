@@ -50,3 +50,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+Found by the second review of FIX.1938, older than that branch (same numbers at 328b36a925). In a patch with only level ways the ceiling differs from the tiles' at the patch's edge: Moria 102738 south by 4.22, Moria 34282 north by 1.35, the-old-orc-caves 15286 east by 0.44. Causes: lofts are not eased at the edge (bake/cave_shell/mesh.py lofted()) and the brows are worked out again on the patch's own grid (brow_cuts()). Patches with a way up or down read the tiles' brows since FIX.1938; build on that branch. Not seen in a picture.
