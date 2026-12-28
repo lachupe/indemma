@@ -14,9 +14,9 @@ deep_check: "landing gate and a picture after the bake"
 landed: "70cbfd784cc6 2026-12-28"
 landed_work: "70cbfd784cc6"
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
-review: {"reviewer": "fresh Opus subagent", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "6bd69ee95379", "verdict": "land", "check": ["test_rock_floor.py"], "remaining": "picture of 100528", "source": "bugfix-1226/landed-five-review.md", "landed": "70cbfd784cc6 2026-12-28", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33"}
+review: {"reviewer": "fresh Opus subagent", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "6bd69ee95379", "verdict": "land", "check": ["test_rock_floor.py"], "source": "bugfix-1226/landed-five-review.md", "landed": "70cbfd784cc6 2026-12-28", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33"}
 stage: "shots"
-stage_note: "Missing to close: the rest of the work: picture of 100528; the picture check (the request stores a camera) \u00b7 planned: measurement \u00b7 the listed water rooms are laid as water or are named with a reason"
+stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: measurement \u00b7 the listed water rooms are laid as water or are named with a reason"
 ---
 
 # FIX.2082 — Water rooms with natural rock walls are drawn with a dry cave floor, so underground lakes and rivers have no water
@@ -97,3 +97,14 @@ Pictures a15310, n15310, a121052, a117975 in bugfix-1226/after-nb4-pics: water i
 ## 100528 looked at (2026-12-28)
 
 Pictures a100528 and n100528 in bugfix-1226/slope-pics: the same water over a pebble bed as 15310, natural rock round it. rooms.json: floor_terrain WATER, water_kind swim.
+
+## Independent review 2026-12-28 · 6bd69ee95379 · fresh Opus subagent
+
+- reviewer: fresh Opus subagent
+- model: claude-opus-5-6
+- day: 2026-12-28
+- sha: 6bd69ee95379
+- verdict: land
+- check: test_rock_floor.py
+- source: bugfix-1226/landed-five-review.md
+- recorded_by: 9a7686a1-03f3-4834-8fb2-e72fd2753a33
