@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-const TOWNS: Array[String] = ["bree", "vale_ingrove", "lorien"]
+const TOWNS: Array[String] = ["bree", "vale_ingrove", "lorien", "fornost", "tharbad"]
 const DYE := Color(0.5, 0.3, 0.8)
 
 var failed: bool = false

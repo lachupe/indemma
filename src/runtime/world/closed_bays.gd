@@ -38,7 +38,7 @@ static func of_side(pieces: SidePieces, catalogue: MapCatalogue, edge: String, t
 
 func over(groups: Dictionary) -> Dictionary:
 	var closed: Dictionary = {}
-	var scale := minf(unit, scale_of(groups))
+	var scale := scale_of(groups)
 	var narrow := WIDE * scale
 	var near := NEAR * scale
 	for group: String in groups:
