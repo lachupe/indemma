@@ -20,6 +20,7 @@ const RoomContentsScript = preload("res://src/runtime/session/room_contents.gd")
 
 var room_chars: RoomChars = null
 var room_objects: GroundItems = null
+var coin_loot := CoinLoot.new()
 var vitals: CharVitals = null
 ## The game's data as `$gmcp.` reads it (FEAT.369): every package's last payload, the merged ones from their readers.
 var gmcp: GmcpValues = GmcpValues.new()
@@ -99,6 +100,7 @@ static func build(reactions: Reactions) -> SessionReaders:
 	readers.char_modes = CharModes.new()
 	vitals.character_switched.connect(readers.char_sheet.clear)
 	vitals.character_switched.connect(readers.char_modes.clear)
+	vitals.character_switched.connect(readers.coin_loot.reset)
 	readers.skills = KnownSkills.new()
 	readers.group = GroupState.new()
 	readers.pk_switch = PkSwitch.new()
@@ -152,6 +154,7 @@ func forget(reason: String) -> void:
 			track.forget(reason)
 		room_contents.forget()
 		return
+	coin_loot.reset()
 	_terminal_tail = ""
 	if actions != null:
 		actions.forget()
@@ -216,6 +219,7 @@ func stats() -> ItemStats:
 func use_clock(shared: SessionClock = null) -> void:
 	if shared != null:
 		clock = shared
+	coin_loot.clock = clock
 	if room_chars != null:
 		room_chars.clock = clock.seconds
 	if vitals != null:
