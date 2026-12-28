@@ -9,6 +9,12 @@ const NotableMobsScript = preload("res://src/runtime/features/notable_mobs.gd")
 const DoorStateScript = preload("res://src/runtime/features/door_state.gd")
 const CharItemsScript = preload("res://src/runtime/session/char_items.gd")
 
+static func take_consent(explorer: MapExplorer, live_capture: LiveCapture, share: FindsShare) -> void:
+	live_capture.set_allowed(share.enabled)
+	explorer.collector.set_allowed(share.shares[FindsShare.WORLD])
+	explorer.session_controller.changed_rooms.set_allowed(share.shares[FindsShare.WORLD])
+	share.exchange.consent(share.shares[FindsShare.LOOK])
+
 static func add_features(explorer: MapExplorer) -> void:
 	explorer.readers.char_items.listen(explorer.link)
 	explorer.readers.room_contents.listen(explorer.link)
@@ -75,11 +81,7 @@ static func add_features(explorer: MapExplorer) -> void:
 	exchange.looks = explorer.occupants.looks
 	exchange.own_look = explorer.session_controller.own_look
 	share.exchange = exchange
-	share.consent_changed.connect(func() -> void:
-		live_capture.set_allowed(share.enabled)
-		explorer.collector.set_allowed(share.shares[FindsShare.WORLD])
-		explorer.session_controller.changed_rooms.set_allowed(share.shares[FindsShare.WORLD])
-		exchange.consent(share.shares[FindsShare.LOOK]))
+	share.consent_changed.connect(take_consent.bind(explorer, live_capture, share))
 	share.add_child(exchange)
 	explorer.add_feature(share)
 	explorer.guide.question_answered = func() -> bool: return not share.should_offer()

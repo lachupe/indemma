@@ -70,7 +70,7 @@ func _init() -> void:
 		var tick := CheckBox.new()
 		tick.name = part.capitalize()
 		tick.text = choice[1]
-		column.add_child(HSeparator.new())
+		column.add_child(HudStyle.rule())
 		column.add_child(tick)
 		ticks[part] = tick
 		var words: String = choice[2]
@@ -83,7 +83,7 @@ func _init() -> void:
 			column.add_child(contact)
 			_say(column, CONTACT_PROMISE)
 			tick.toggled.connect(func(on: bool) -> void: contact.editable = on)
-	column.add_child(HSeparator.new())
+	column.add_child(HudStyle.rule())
 	for fact: String in FACTS:
 		_say(column, fact)
 	ok_button_text = CHOSEN
