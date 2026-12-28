@@ -211,6 +211,12 @@ func run() -> void:
 	check(absf(hud.system.get_rect().end.x - edge - hud.strip_reserve()) < 0.5 and absf(hud.stats.get_rect().end.x - edge) < 0.5
 		and absf(purse_rect.end.x - edge) < 0.5 and hud.mode_row.get_global_rect().end.x <= purse_rect.position.x + 0.5,
 		"system strip, purse money and figures share the right edge, modes left of purse money")
+	var line := hud.system.get_node("Divider1/Line") as ColorRect
+	var before: Rect2 = (hud.system.get_node("Trophies") as Button).get_global_rect()
+	var after: Rect2 = (hud.system.get_node("Trading") as Button).get_global_rect()
+	check(line.color.is_equal_approx(HudStyle.ink(line, &"text")) and line.get_global_rect().position.x - before.end.x >= HudStyle.GAP_ROW
+		and after.position.x - line.get_global_rect().end.x >= HudStyle.GAP_ROW,
+		"the divider is as light as the icons and stands clear of both groups: %s in %s..%s" % [line.get_global_rect(), before, after])
 	check(hud.system.position.y > hud.mode_row.position.y and hud.mode_row.position.y > progress_rect.position.y
 		and progress_rect.position.y > hud.stats.position.y,
 		"bottom up: system strip, modes+purse, XP/TP bars, OB/DB/PB/Arm")

@@ -48,7 +48,7 @@ func run() -> void:
 					continue
 				compared += 1
 				var made: FaceRows = RoomFaces.face_rows(live, side, FaceInput.NORMALS[side] * Grid.SIZE / 2, call)
-				if made.nothing != stored.nothing or made.arrays != stored.arrays or var_to_str(made.rocks) != var_to_str(stored.rocks):
+				if made.nothing != stored.nothing or made.arrays != stored.arrays or made.crest != stored.crest or var_to_str(made.rocks) != var_to_str(stored.rocks):
 					differ.append("%s:%d" % [id, side])
 					break
 		window.retire(view)

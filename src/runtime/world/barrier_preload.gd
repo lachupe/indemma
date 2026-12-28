@@ -111,17 +111,23 @@ func start() -> void:
 		_queue_path(str(job[1]), queued)
 	for job: Array in cave_jobs:
 		_queue_path(str(job[1]), queued)
+	_to_read.reverse()
 	_reading_on = true
 	read()
 
 func _queue_path(path: String, queued: Dictionary[String, bool]) -> void:
-	if not path.is_empty() and not queued.has(path):
-		queued[path] = true
+	if path.is_empty() or queued.has(path):
+		return
+	queued[path] = true
+	var kept: Resource = KitLoad.kept_ready(ModelTextures.resolve(path))
+	if kept != null:
+		_read[path] = kept
+	else:
 		_to_read.append(path)
 
 func read() -> void:
 	while _reading.size() < READ_MOST and not _to_read.is_empty():
-		var next: String = _to_read.pop_front()
+		var next: String = _to_read.pop_back()
 		_reading[next] = true
 		KitLoad.late(next, _took.bind(next, _generation))
 	if not _reading.is_empty() or not _to_read.is_empty():

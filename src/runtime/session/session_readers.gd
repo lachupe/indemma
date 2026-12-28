@@ -117,6 +117,7 @@ static func build(reactions: Reactions) -> SessionReaders:
 	readers.actions = ActionModel.new()
 	readers.mob_db = MobDatabase.new()
 	readers.combat_feed = CombatFeed.new()
+	readers.char_sheet.timers.watch(readers.combat_feed, readers.group, readers.room_chars)
 	readers.char_moments = CharMoments.new()
 	readers.char_moments.watch(vitals, readers.combat_feed)
 	readers.room_event_feed = RoomEventFeed.new()
@@ -225,6 +226,7 @@ func use_clock(shared: SessionClock = null) -> void:
 		char_moments.clock = clock.wall
 	if char_sheet != null:
 		char_sheet.clock = clock.seconds
+		char_sheet.timers.clock = clock
 		char_sheet.affects.clock = clock.wall
 	if char_modes != null:
 		char_modes.clock = clock.seconds

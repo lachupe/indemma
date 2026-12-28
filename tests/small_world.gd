@@ -62,7 +62,9 @@ static func made(text: String = rooms_text(), hand_layer: Dictionary = layer()) 
 	var folder: String = HOME.path_join("|".join([BakedFixture.code_key(), BakedFixture.ways_key(), text, hand]).sha256_text())
 	var whole: Dictionary = {"map": folder.path_join("map"), "bake": folder.path_join("bake"),
 		"hand": folder.path_join("hand.json")}
-	if DirAccess.dir_exists_absolute(folder):
+	var finished: Callable = func(at: String) -> bool:
+		return FileAccess.file_exists(at.path_join("hand.json")) and BakedFixture.whole_world(at.path_join("bake"))
+	if finished.call(folder):
 		return whole
 	var making: String = folder + "-%d" % OS.get_process_id()
 	var map_path: String = SeedMaps.write(making.path_join("map"), text)
@@ -75,8 +77,8 @@ static func made(text: String = rooms_text(), hand_layer: Dictionary = layer()) 
 	if not why.is_empty():
 		BakedFixture._remove_tree(making)
 		return {"error": why}
-	BakedFixture._settle(making, folder)
-	return whole
+	var unsettled: String = BakedFixture.settle(making, folder, finished)
+	return whole if unsettled.is_empty() else {"error": unsettled}
 
 
 static func _room(id: String, name: String, cell: Vector3i, terrain: String, exits: Dictionary = {}, fields: Array = []) -> String:

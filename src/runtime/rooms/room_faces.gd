@@ -20,7 +20,7 @@ static func stand_blind(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 	for opening: Vector3 in step.get("blind", [] as Array[Vector3]):
 		if view.piece_span == Vector2.ZERO or absf(opening.x) <= Grid.SIZE * 0.5:
 			var held: Node3D = RoomGroundFrame.ground_side(view, surface, side)
-			var dark: MeshInstance3D = blind_rock(view.normals[side], plane, opening, blind_rise(step), view.kit_tint)
+			var dark: MeshInstance3D = blind_rock(view.normals[side], plane, opening, blind_rise(step), view.kit_tint, blind_back(step))
 			if blind_rise(step) > 0.0:
 				hang_on_room(view, held, dark)
 			else:
@@ -37,21 +37,24 @@ static func hang_on_room(view: MapRoomView, held: Node3D, dark: Node3D) -> void:
 static func blind_rise(step: Dictionary) -> float:
 	return float(step.get("ground", step["rise"]))
 
+static func blind_back(step: Dictionary) -> float:
+	return maxf(BLIND_BACK, float(step.get("blind_back", 0.0)))
+
 static func blind_into(normal: Vector3, rise: float) -> Vector3:
 	return -normal if rise < 0.0 else normal
 
-static func blind_box(normal: Vector3, plane: Vector3, opening: Vector3, rise: float) -> AABB:
+static func blind_box(normal: Vector3, plane: Vector3, opening: Vector3, rise: float, back: float = BLIND_BACK) -> AABB:
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
 	var low: float = minf(rise, 0.0) - FACE_TOE
 	var high: float = opening.z + FACE_TOE + BLIND_MARGIN
 	if not is_zero_approx(rise):
 		high = minf(high, maxf(rise, 0.0) + SurfaceRank.offset(SurfaceRank.Layer.FOUNDATION))
-	var middle: Vector3 = plane + tangent * opening.x * (tangent.x + tangent.z) + blind_into(normal, rise) * (BLIND_BACK + BLIND_THICK * 0.5)
+	var middle: Vector3 = plane + tangent * opening.x * (tangent.x + tangent.z) + blind_into(normal, rise) * (back + BLIND_THICK * 0.5)
 	var size: Vector3 = tangent.abs() * (opening.y + BLIND_MARGIN) * 2.0 + normal.abs() * BLIND_THICK + Vector3.UP * (high - low)
 	return AABB(middle + Vector3.UP * (low + high) * 0.5 - size * 0.5, size)
 
-static func blind_rock(normal: Vector3, plane: Vector3, opening: Vector3, rise: float, tint: Color) -> MeshInstance3D:
-	var box: AABB = blind_box(normal, plane, opening, rise)
+static func blind_rock(normal: Vector3, plane: Vector3, opening: Vector3, rise: float, tint: Color, back: float = BLIND_BACK) -> MeshInstance3D:
+	var box: AABB = blind_box(normal, plane, opening, rise, back)
 	var mesh := BoxMesh.new()
 	mesh.size = box.size
 	var node := MeshInstance3D.new()
@@ -208,13 +211,31 @@ static func attach(view: MapRoomView, surface: Node3D, side: int, plane: Vector3
 	RoomGroundFrame.ground_side(view, surface, side).add_child(holder)
 	if rows.drawn():
 		var lining := retaining_material(view, side, rows)
-		var arrays := rows.arrays
+		var ground: Material = StreetDressing.side_ground(view, side) if lining == null and not rows.crest.is_empty() else null
+		var arrays := rows.arrays if ground != null or rows.crest.is_empty() else joined(rows.arrays, rows.crest)
 		if lining != null:
 			var face := retaining_line(RoomBuild.side(view, side), StreetDressing.fenced(view.catalogue_of(), view.id, side))
 			arrays = wall_face(arrays, view.normals[side], float(rows.metas[&"face_rise"]), face)
 		holder.add_child(face_piece(arrays, lining if lining != null else view.face_material(rows.leaves, rows.toned)))
+		if ground != null:
+			var crest := face_piece(rows.crest, ground)
+			crest.name = "Crest"
+			holder.add_child(crest)
 	if not rows.rocks.is_empty():
 		build_face_rocks(view, holder, side, plane, rows.rocks[0], rows.rocks[1], rows.rocks[2], rows.key)
+
+static func joined(arrays: Array, more: Array) -> Array:
+	var copy := arrays.duplicate()
+	var vertices: PackedVector3Array = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
+	var normals: PackedVector3Array = (arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array).duplicate()
+	var colours: PackedColorArray = (arrays[Mesh.ARRAY_COLOR] as PackedColorArray).duplicate()
+	vertices.append_array(more[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+	normals.append_array(more[Mesh.ARRAY_NORMAL] as PackedVector3Array)
+	colours.append_array(more[Mesh.ARRAY_COLOR] as PackedColorArray)
+	copy[Mesh.ARRAY_VERTEX] = vertices
+	copy[Mesh.ARRAY_NORMAL] = normals
+	copy[Mesh.ARRAY_COLOR] = colours
+	return copy
 
 static func face_piece(arrays: Array, material: Material) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
@@ -238,6 +259,8 @@ static func warm_drawn() -> Array[Dictionary]:
 		if not rows.drawn():
 			continue
 		drawn.append({"piece": face_piece(rows.arrays, shell), "bare": true})
+		for worn: Material in [StreetDressing.edge_material("cobbles", false), RoomAttach.ground_material(null, {})]:
+			drawn.append({"piece": face_piece(rows.arrays, worn), "bare": true})
 		for lining: Material in linings:
 			drawn.append({"piece": face_piece(wall_face(rows.arrays, normal, rise, Grid.SIZE * 0.5), lining), "bare": true})
 	return drawn

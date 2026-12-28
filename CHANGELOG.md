@@ -6,6 +6,72 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-28 — Fixed a crash when some buildings came into view, for example in Rivendell.
+
+## 2026-12-28 — Doorways inside timber houses no longer show open sky above the door.
+
+## 2026-12-28 — More cave exits show the real daylight and weather outside, and doorways into unseen depths are dark instead of empty.
+
+## 2026-12-28 — A log the room describes on a river bank now lies on dry ground on that side instead of under the water.
+
+## 2026-12-28 — A log the room describes on a river bank now lies on dry ground on that side instead of under the water.
+
+## 2026-12-28 — A log the room describes on a river bank now lies on dry ground on that side instead of under the water.
+
+## 2026-12-28 — A log the room describes on a river bank now lies on the bank instead of under the water.
+
+## 2026-12-28 — A damaged position file is now rebuilt and old position files no longer pile up on your disk.
+
+## 2026-12-28 — Rock faces in the Redhorn Pass Watchtower and other resized cave rooms now follow the room's real floor.
+
+## 2026-12-28 — The Toolbox column switch in Settings now hides and shows the column.
+
+## 2026-12-28 — A cave room whose web hangs above or behind a low or pointed stalagmite shows its web again.
+
+## 2026-12-28 — A table in a cave no longer slides along the wall or stays in the rock because of the lamp standing on it.
+
+## 2026-12-28 — Walking from one shop straight into another no longer leaves the first shop's Mend and Resize buttons in the inventory.
+
+## 2026-12-28 — Where a street drops away beside a house, the ground now runs to the edge instead of a grey rock hump.
+
+## 2026-12-28 — The far versions of the dwarven causeway junctions and the vale gate leaf now load behind the right placeholder shape.
+
+## 2026-12-28 — The minimap prepares faster while the game loads.
+
+## 2026-12-28 — Rooms with a window you can see are now softly lit by daylight.
+
+## 2026-12-28 — Whois shows a player as a small card: name and title, level and race, and what else the game says.
+
+## 2026-12-28 — When you move a built-in command to another key, the keys window now says the old key does nothing and how to bring it back.
+
+## 2026-12-28 — The inventory window no longer keeps Offer and Sell buttons after you sell something or leave a shop.
+
+## 2026-12-28 — The far versions of the dwarven causeway junctions and the vale gate leaf now load behind the right placeholder shape.
+
+## 2026-12-28 — A lamp or candle standing on a table or cart now stays on it where the cave wall pushes the furniture out.
+
+## 2026-12-28 — Shoreline foam no longer relies on a calculation that some graphics cards may draw wrongly.
+
+## 2026-12-28 — Closed small cracks and steps in the ground along water edges.
+
+## 2026-12-28 — Seen from a cave's mouth, the hill beside the way out is lit by the sun instead of standing black.
+
+## 2026-12-28 — Grey Havens houses now carry wave crests, knotted finials and lantern galleries above the harbour streets.
+
+## 2026-12-28 — A corpse is now the dead body of the creature or player it was, lying where it fell, and stays so when you leave the room and come back.
+
+## 2026-12-28 — Maps and Weather can be asked again a few seconds after MUME gave no answer.
+
+## 2026-12-28 — The lines between the three icon groups at the lower right are brighter and stand clear of the buttons.
+
+## 2026-12-28 — A map, news or help command that brings no answer no longer opens later game text as its page.
+
+## 2026-12-28 — Maps and Weather have their own buttons in the side column.
+
+## 2026-12-28 — New Maps and Weather buttons on the right edge show MUME's maps, the Darkness map and the weather in the news window.
+
+## 2026-12-28 — The lower right uses more of a wide window, and Who, Whois, Achievements, Quests, Track, Scout and Info have clearer icons of their own
+
 ## 2026-12-28 — The animal pen near the slag pit has a proper flat yard, fenced between its granite rocks, with its trough and hay on level ground.
 
 ## 2026-12-28 — Stable and hall floors strewn with rushes now look like straw on trodden earth, also from a distance and on low graphics.
@@ -231,69 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-27 — Every window can be moved, closes on Escape and remembers its place
 
 ## 2026-12-27 — Most beds, chests, shelves and hearths now stand clear of bulging cave walls.
-
-## 2026-12-27 — Map requests, the data program, the picture request and the guide file dialogs remember where you moved them.
-
-## 2026-12-27 — The Mobs panel can be moved and resized by its head and remembers its place; the window smoke checks every window.
-
-## 2026-12-27 — Greyed buttons in the login, new-character and discovery settings say why on hover; the Kill, Open, Close, Lock and Unlock cells no longer show a tooltip that repeats their word.
-
-## 2026-12-27 — The armour name in the status corner takes the new colours when the palette is changed.
-
-## 2026-12-27 — Fixed: asking a running game for its story no longer freezes it for seconds.
-
-## 2026-12-27 — Fixed: a second client or a helper attached to the running game no longer slows every frame.
-
-## 2026-12-27 — Fixed: the game no longer stops for up to half a second when what you met is saved.
-
-## 2026-12-27 — The minute lines about hunger and thirst are no longer kept as what an exit looks like
-
-## 2026-12-27 — A game window on another workspace no longer falls back to one frame a second every few seconds
-
-## 2026-12-27 — The Mobs panel can be moved and resized by its head and remembers its place.
-
-## 2026-12-27 — Resizing a window past the screen's edge stops there instead of pushing the window sideways.
-
-## 2026-12-27 — The Communications window no longer writes "the speaker:" before a line that already starts with the speaker's name.
-
-## 2026-12-27 — Group tells and private tells keep MUME's colour in the Log and in Communications, your own included.
-
-## 2026-12-27 — A creature you backstab stays where it was struck and then turns on you, instead of walking off at once.
-
-## 2026-12-27 — In the keys window your own key now goes on top of a built-in one at once, and the client's own keys are marked "built-in".
-
-## 2026-12-27 — The mouse over the Transcript, a window or a menu no longer shows names and tooltips of things hidden behind it.
-
-## 2026-12-27 — The Log and Transcript gear opens quick options. More settings keeps line rules below display options.
-
-## 2026-12-27 — Entering or standing in a room full of creatures is quicker: the room list and the marks over the figures are worked out once a frame, not once for every creature.
-
-## 2026-12-27 — Butchering is now shown: the figure gets off its mount, bends over the corpse until done, and mounts again.
-
-## 2026-12-27 — Other players with MUME's standard titles, such as "the Dwarf Adventurer" or "the Man Warden", are now drawn as that race.
-
-## 2026-12-27 — Moves you have had no news of for a minute are no longer shown as current, except when full.
-
-## 2026-12-27 — Reports about recorded creatures ("Updated ...", "Mobs saved: ...") go to the client's log file only, no longer to the Transcript.
-
-## 2026-12-27 — A sent tell stands once in the Transcript.
-
-## 2026-12-27 — The Communications window can be dragged by its head and resized, and keeps its place for the next start; a double-click puts it back. No window can be dragged over Room Info.
-
-## 2026-12-27 — No-ride signs no longer stand in front of houses; the exit list still says where you cannot ride.
-
-## 2026-12-27 — The tell prompt offers the players of the last who and where
-
-## 2026-12-27 — The game clock and moon stand under the minimap; hover for the time, click for the date, day and night hours of every month and the moon.
-
-## 2026-12-27 — The tell prompt offers the players of the last who and where
-
-## 2026-12-27 — Other players are drawn as their race: troll kinds are recognised, a whois answer corrects what a title suggested, and titles like "the Orc Hunter" no longer pick a race.
-
-## 2026-12-27 — Group cards can be dragged: drop one on another to change the order, or drag the whole block elsewhere; both are kept, with a reset in the card's menu.
-
-## 2026-12-27 — A sent tell stands once in the Transcript, also when two tells are sent quickly.
-
-## 2026-12-27 — A sent tell stands once in the Transcript, also when two tells are sent quickly.
-
-## 2026-12-27 — Closing a report prompt after clicking the world no longer steals the keyboard.

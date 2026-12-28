@@ -3,7 +3,7 @@ extends VBoxContainer
 
 const GROUPS: Array[Array] = [
 	[["Who", &"toolbox.who"], ["Where", &"toolbox.where"], ["Whois", &"toolbox.whois"], ["Comms", &"game.comms"]],
-	[["Quests", &"toolbox.quests"], ["Achievements", &"toolbox.achievements"], ["News", &"game.news"]],
+	[["Quests", &"toolbox.quests"], ["Achievements", &"toolbox.achievements"], ["News", &"game.news"], ["Maps", &"toolbox.maps"], ["Weather", &"toolbox.weather"]],
 	[["Track", &"toolbox.track"], ["Locate", &"toolbox.locate"], ["Scout", &"toolbox.scout"]],
 ]
 const NAMES: Dictionary[String, String] = {"News": "News & Help"}
