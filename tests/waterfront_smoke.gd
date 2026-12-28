@@ -46,6 +46,7 @@ func run() -> void:
 	await check_water_decks(map)
 	await check_vessels(map, overlay)
 	await check_ships(map)
+	await check_quay_boats(map)
 	await check_inside_landings(map, overlay)
 	end_test(1 if failed else 0)
 
@@ -361,6 +362,43 @@ func vessel_looks(map: MapCatalogue) -> Dictionary[String, Array]:
 		var of_look: Array = found.get_or_add(PropLooks.deck_look(front), [])
 		if of_look.size() < VESSELS_EACH:
 			of_look.append(id)
+	return found
+
+func check_quay_boats(map: MapCatalogue) -> void:
+	var afloat: int = 0
+	for id: String in ["1727", "1723", "1728", "1651", "1664", "1721"]:
+		if not map.room_table.has(id) or not PropSlots.quay(map, id):
+			continue
+		await show(id)
+		var view: MapRoomView = app.window.view_of(id)
+		if view == null:
+			check(false, "%s is built" % id)
+			continue
+		var props: Node = view.get_node_or_null("Props")
+		if props == null:
+			continue
+		for prop: Node in props.get_children():
+			if str(prop.get_meta("kind", "")) in ["boat", "boat_afloat"]:
+				var at: Vector3 = (prop as Node3D).position
+				afloat += 1
+				var under: Array[String] = dry_floors_under(map, id, at)
+				check(under.is_empty(), "%s's boat lies on the water, over no dry floor (%s, over %s)" % [id, at, under])
+	check(afloat > 0, "Some quay's ship lies on the water (%d)" % afloat)
+
+func dry_floors_under(map: MapCatalogue, id: String, at: Vector3) -> Array[String]:
+	var near: Array[String] = [id]
+	for step: int in range(2):
+		for from: String in near.duplicate():
+			for side: int in range(4):
+				for other: String in map.layout.beside(from, side):
+					if not other in near:
+						near.append(other)
+	var found: Array[String] = []
+	var half: float = Grid.SIZE / 2
+	for other: String in near:
+		var from_own: Vector3 = at - RectIndex.units(map.layout.cell_of(other)) + RectIndex.units(map.layout.cell_of(id))
+		if maxf(absf(from_own.x), absf(from_own.z)) < half and not Vocab.has_terrain("water", BakedRooms.water_terrain(map, other)):
+			found.append(other)
 	return found
 
 func check_vessels(map: MapCatalogue, overlay: MapOverlay) -> void:

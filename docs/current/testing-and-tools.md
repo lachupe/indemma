@@ -442,7 +442,7 @@ test can see into a smoke-test check of its area. The standing checks, by area (
 - **D** buildings: hobbit holes in the Shire only, doors are what they are named, lids above walls, Bree walled;
 - **E** ground, light and sky: **E1** no grid lines or straight seams in the ground, muted palette, zooming out never
   darkens, a sky above, hedgerows not trimmed lines;
-- **F** exits and marks: deathtraps not drawn, climbs marked, discovery hides the undiscovered, **F8** roads always
+- **F** exits and marks: fall deathtraps not drawn, climbs marked, discovery hides the undiscovered, **F8** roads always
   connect and wander;
 - **G** figures and camera: everyone in view, no name over the player, the Alt ghost;
 - **H** minimap and panel (in game only);

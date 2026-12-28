@@ -624,7 +624,7 @@ def local_boundary(w, rid, side, ignore_exit=False, land=NO_LAND):
         kind = "hedge" if made in ("growth", "log") and not indoor else "rock" if made == "rock" and not roofed \
             else "fence" if made == "fence" else "stone"
     elif not opening and p.walled_building(w, rid) and not open_span(w, rid):
-        kind = "rock" if t in DUG else "stone"
+        kind = "rock" if t in DUG else p.stated_kind(w, rid)
     elif not opening:
         kind = "rock" if t == "CITY" and p.natural_city(w, rid) else shore_kind(w, rid, side, t, land)
         unstated = kind == "none"
@@ -911,6 +911,53 @@ def open_way_out(w, rid, side, neighbours, result):
     return way_out(w, rid, side, neighbours) and not gate_named(w, rid, side, neighbours)
 
 
+FLIGHTS = ("stairs", "winding", "slope")
+
+
+def flight_ends(w, rid, neighbours):
+    for other in neighbours:
+        if not w.catalogue.drawn(other) or not (p.is_indoor(w, rid) and p.is_indoor(w, other)):
+            continue
+        for mine, theirs in ((rid, other), (other, rid)):
+            for direction in ("up", "down"):
+                entry = w.catalogue.exits_of(mine).get(direction, {})
+                if theirs not in entry.get("outgoing", ()) or not p.visible_exit(entry):
+                    continue
+                said = (w.layout.of(mine).get("ways") or {}).get(direction) or {}
+                walked = said.get("kind") in FLIGHTS and said.get("origin") != "terrain"
+                yield mine, direction, "DOOR" in entry.get("flags", ()), walked
+
+
+def open_flight(w, rid, neighbours):
+    ends = list(flight_ends(w, rid, neighbours))
+    if any(doored for _, _, doored, _ in ends) or not any(walked for _, _, _, walked in ends):
+        return {}
+    return {mine: direction for mine, direction, _, _ in ends}
+
+
+def flight_beside(w, rid, neighbours):
+    return bool(open_flight(w, rid, neighbours))
+
+
+def doored_flight(w, rid, neighbours):
+    ends = list(flight_ends(w, rid, neighbours))
+    if not any(walked for _, _, _, walked in ends):
+        return {}
+    return {mine: direction for mine, direction, doored, _ in ends if doored}
+
+
+def flight_door_side(w, rid, far):
+    for side in range(4):
+        if far not in w.layout.beside(rid, side) or not doored_flight(w, rid, [far]):
+            continue
+        if far in exit_entry(w, rid, side).get("outgoing", ()) or rid in exit_entry(w, far, (side + 2) % 4).get("outgoing", ()):
+            continue
+        opened = boundary(w, rid, side)
+        if opened["opening"] and opened["door"]:
+            return side
+    return -1
+
+
 def boundary(w, rid, side, land=NO_LAND, across=None, own_way=True):
     c, layout = w.catalogue, w.layout
     neighbours = across if across is not None else layout.beside(rid, side)
@@ -921,7 +968,7 @@ def boundary(w, rid, side, land=NO_LAND, across=None, own_way=True):
     doorless = ""
     sea_across = False
     for n in neighbours:
-        if not c.drawn(n) or (c.deathtrap(n) and not c.deathtrap(rid)):
+        if not c.drawn(n):
             continue
         if small_building_across(w, rid, n):
             continue
@@ -949,6 +996,10 @@ def boundary(w, rid, side, land=NO_LAND, across=None, own_way=True):
         if other.get("town_edge", False):
             result["town_edge"] = True
         sea_across = sea_across or bool(other.get("sea", False))
+    if not result["door"] and result["kind"] != "none" and flight_beside(w, rid, neighbours):
+        result["opening"] = True
+    if not result["opening"] and not result["door"] and result["kind"] != "none" and doored_flight(w, rid, neighbours):
+        result.update({"opening": True, "door": True})
     closed = not result["opening"] and not result["door"]
     if closed and hand_none(w, rid, side, neighbours):
         result.update({"kind": "none", "unstated": False, "open_by": "hand"})
@@ -979,7 +1030,7 @@ def boundary(w, rid, side, land=NO_LAND, across=None, own_way=True):
     unstated = result["kind"] == "none" and bool(result.get("unstated", False))
     result.pop("unstated", None)
     if (result["kind"] == "hedge" or unstated) and not result["opening"] and land.has_elevation(w) and not result.get("town_edge", False) \
-            and SIDES[side] not in boundaries(w, rid):
+            and SIDES[side] not in boundaries(w, rid) and not open_span(w, rid):
         if land.face(w, rid, side):
             result["kind"], by = "rock", rid
     if result.get("sea", False) or sea_across:

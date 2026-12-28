@@ -530,7 +530,7 @@ class TheDoorOfAHobbitsHouse(unittest.TestCase):
         self.assertEqual(self.drawer(front={"room": "9", "to": "2", "dir": "north"}), "way_object")
 
     def test_a_hidden_way_into_the_house_is_the_houses_and_keeps_each_faces_cover(self):
-        for hidden, wall, cover in (("a", "course:forest_edge", self.COURSE), ("ab", "none", {"of": "leaf"}), ("ab", "course:forest_edge", self.COURSE)):
+        for hidden, wall, cover in (("a", "course:forest_edge", self.COURSE), ("ab", "none", {"of": "leaf", "word": ""}), ("ab", "course:forest_edge", self.COURSE)):
             made = self.side_row(hidden=hidden)
             inner = self.KIT if "b" in hidden else None
             self.assertEqual([made["faces"][f]["covered"] for f in "ab"], ["a" in hidden, "b" in hidden])

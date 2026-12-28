@@ -433,7 +433,7 @@ static func _near_body(layout: MapLayout, id: String, radius: int = 4, limit: in
 	for candidate: String in near_point(layout, layout.centre_of(id), radius, layout.frame_of(id), layout.storey_of(id)):
 		if result.size() >= limit:
 			break
-		if candidate != id and not layout.deathtrap(candidate):
+		if candidate != id and not layout.undrawn(candidate):
 			result.append(candidate)
 	return result
 
@@ -543,7 +543,7 @@ static func stands_at(layout: MapLayout, frame: StringName, level: int, at: Vect
 	var cell := Vector3i(floori(at.x / Grid.SIZE + 0.5), floori(-at.z / Grid.SIZE + 0.5), level)
 	var point := Vector2(at.x / Grid.SIZE, -at.z / Grid.SIZE)
 	for room: Variant in layout.rooms_at(frame, cell):
-		if not str(room) in except and not layout.deathtrap(str(room)) and layout.rect_in(str(room), frame).grow(0.0001).has_point(point):
+		if not str(room) in except and not layout.undrawn(str(room)) and layout.rect_in(str(room), frame).grow(0.0001).has_point(point):
 			return true
 	if masses.has(cell):
 		return true

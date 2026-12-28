@@ -8,7 +8,8 @@
 		"The hand's horns (FEAT.227 Ridges A, bake/horns.py): one row per mountain drawn as one summit with knife-edge aretes; read by nothing in the bake yet (Ridges B lays them, Ridges C deletes the summits a row replaces).",
 		"`walks` (MAPEDIT.1303): the walked way between two rooms at most `grade` steep (rise over run), softer than its rooms' class lets the surface walk it (bake/hand.py walk_grades(): the surface's corridor bends to that grade, the side land lays its band at it). Required: id (LW.n, tools/hand_ids.py new LW), rooms [a, b], grade (over 0, at most 1), reason, author, made.",
 		"`not_crest` (MAPEDIT.1307): rooms that are never a crest room whatever their words (tools/land_crest.py crests(): no ridge line room, no knife faces), each {id NR.n, room, reason, author, made}; read by tools/land_compile.py the way `not_canyon` is.",
-		"`not_hill` (FIX.1385): rooms that are never a hill member whatever their words or land reading (bake/surface/land_hills.py members_of(): no hill body, no lift, no hill face), each {id NH.n (tools/hand_ids.py new NH), room, reason, author, made, request}; read by bake/surface/land_compile.py the way `not_canyon` is."
+		"`not_hill` (FIX.1385): rooms that are never a hill member whatever their words or land reading (bake/surface/land_hills.py members_of(): no hill body, no lift, no hill face), each {id NH.n (tools/hand_ids.py new NH), room, reason, author, made, request}; read by bake/surface/land_compile.py the way `not_canyon` is.",
+		"`level_floor` (MAPEDIT.941): rooms whose floor is held level, whatever tilt their ground may take (bake/planes/room_planes.py solve()): {id LF.n, room, reason, author, made}. Undo: drop the row."
 	],
 	"summits": [
 		{
@@ -1148,6 +1149,16 @@
 			"author": "the user",
 			"made": "2026-11-29",
 			"request": "MAPEDIT.1307"
+		}
+	],
+	"level_floor": [
+		{
+			"id": "LF.1",
+			"room": "8343",
+			"reason": "MAPEDIT.941 (the user, 2026-11-17, at Animal Pen 8343: \"make this rooms floor more even\"): the pen's ground counts as rock, so its floor may tilt 0.5; it was baked 0.44 steep, 63.1 at its west end and 57.9 at its east. A pen for animals stands on a level shelf. The user again, 2026-12-27: \"at least let it have some proper FLAT piece of land\". Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-27",
+			"request": "MAPEDIT.941"
 		}
 	],
 	"not_hill": [

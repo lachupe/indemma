@@ -213,10 +213,14 @@ SLOT_CELL = 4.0
 def slot_doubles(by_key, pieces, together=lambda a, b: True):
     """T10's slot assert (FIX.793 C2: one module a slot, the other face a lining): {key: [(x, y)]}: the places where two structural modules (role
     kit_wall) stand at one slot of a line, of one key or of two keys drawn together (`together`, owners()'s rule; a key with no edge in `by_key`
-    pairs with itself only). One slot: parallel, their places within SLOT_ACROSS across the line, overlapping along it by more than SLOT_SHARE of
-    the shorter, and their height ranges overlapping by more than SLOT_STACK (a lifted tier sinks into the one below by less)."""
+    pairs with itself only). One slot: parallel, their places within SLOT_ACROSS across the line, their stone (side_kits.stone_of(): a model's
+    box reaches past its stone, and the panels stand stone to stone) overlapping along it by more than SLOT_SHARE of the shorter, and their height ranges overlapping by more than SLOT_STACK (a lifted tier sinks into the one below by less)."""
     import math
+
+    from bake.side_pieces import side_kits as sk
+
     walls = [(key, p) for key in sorted(pieces) for p in pieces[key] or () if p.role == "kit_wall"]
+    stones = [sk.stone_of(p) for _, p in walls]
     grid = {}
     for i, (_, p) in enumerate(walls):
         grid.setdefault((math.floor(p.x / SLOT_CELL), math.floor(p.y / SLOT_CELL)), []).append(i)
@@ -233,7 +237,8 @@ def slot_doubles(by_key, pieces, together=lambda a, b: True):
             dx, dy = q.x - p.x, q.y - p.y
             if abs(-dx * ay + dy * ax) > SLOT_ACROSS:
                 continue
-            if p.ar + q.ar - abs(dx * ax + dy * ay) <= 2.0 * min(p.ar, q.ar) * SLOT_SHARE:
+            (px, py, ph), (qx, qy, qh) = stones[i], stones[j]
+            if ph + qh - abs((qx - px) * ax + (qy - py) * ay) <= 2.0 * min(ph, qh) * SLOT_SHARE:
                 continue
             if min(p.z + p.h, q.z + q.h) - max(p.z, q.z) <= SLOT_STACK:
                 continue
