@@ -65,3 +65,7 @@ Checks at a820698e92, 2026-12-27. Pictures on Forward+: 12 views (Bree 21 m, 150
 - measured: Full far coverage 10 to 3 samples, 4 with atlas. 86 GPU comparisons max delta 0.000002608. Intel Mobile 5806/6000. Terrain paired compiler CPU +2.9% Mesa, +0.1% NVIDIA GL, +0.54% NVIDIA Vulkan. Saved Vulkan cache 18/18 hits. All three renderer draw tests passed.
 - source: storage/perf/land-reads-1227/review.md and results.md, preflight 2026-12-27, evidence hold lifted 2026-12-28. Forward+ 12 views reported within noise. Compatibility scene capture blocked on both revisions.
 - recorded_by: 01a2b4c5-aa10-7630-bc22-aa529cc8c9ac
+
+## Note 2026-12-28
+
+Compile time on arch 2026-12-28, Mesa 26.2.7, one core, 5 turns, da3e28cd31 against a820698e92, median cpu: land Mobile 0.59 to 0.60 s, land_lit Mobile 0.56 to 0.57 s, Compatibility 0.55 to 0.56 s. Instructions 5783 to 5806, 5569 to 5606, 5577 to 5626 (limit 6000). No compile-time gain; the cost is at the size of the spread. storage/topics/performance-split-1227/land-compile-pair.log
