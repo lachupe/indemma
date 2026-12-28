@@ -34,3 +34,7 @@ Ost-in-Edhil, first surface pass. Keep the underground workshop ticket separate.
 ## Validation
 
 Compare room assignments and kit plans, then inspect representative rooms in the next baked world.
+
+## Note 2026-12-28
+
+First surface pass in storage/topics/elven-1228/edhil.md, 128 rooms surveyed. 7 rooms and 24 wall sides changed, keeping interior walls blind and breaches open. Exact half-height masonry over the dismantled shop needs separate work. Workshop interiors remain FIX.1509. Inspect from 13326 west, 13312 east, 13324 inside, 13325 west after baking.
