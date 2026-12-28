@@ -12,6 +12,7 @@ DEEP = 1.6
 WALL = 0.5
 LEAN = 0.105
 SEAM = 0.015
+BEYOND = 99.0
 
 
 @dataclass(frozen=True)
@@ -587,18 +588,27 @@ def roofed_end(body: Body) -> int:
     return -1 if body.turned else 1
 
 
-def broken_roof(build: Build, kept: float) -> None:
+def under_fallen(fallen: tuple, a: float, hand: float) -> bool:
+    return any(hand * side > 0 and low <= a <= high for side, low, high in fallen)
+
+
+def broken_roof(build: Build, kept: float, fallen: tuple = ()) -> None:
     body, site, rng = build.body, build.site, build.site.rng
     roof = Roof(build, 38.0, 0.35, eave=0.5, over=0.35, swell=0.07)
     end = roofed_end(body)
-    hole = body.along * -0.42 * end
+    hole = BEYOND if fallen else body.along * -0.42 * end
+    kept = min(kept, body.along - 0.55) if fallen else kept
     roof.rafters(1.0, 0.1, 0.1, 0.08, None)
-    site.rows = [row for row in site.rows if not row["key"].startswith("rafter/") or (row["origin"][2] if body.turned else row["origin"][0]) * end < kept + rng.uniform(-0.2, 1.9)]
-    roof.straw("shingle", 0.12, 0.62, "", 0.03, lambda a, hand: a * end < kept + 0.8 * site.noise.at(a, 5 * hand) and not (abs(a - hole) < 0.75 and hand > 0))
+    a_at, c_at = (2, 0) if body.turned else (0, 2)
+    if fallen:
+        site.rows = [row for row in site.rows if not row["key"].startswith("rafter/") or not under_fallen(fallen, row["origin"][a_at], row["origin"][c_at])]
+    else:
+        site.rows = [row for row in site.rows if not row["key"].startswith("rafter/") or (row["origin"][2] if body.turned else row["origin"][0]) * end < kept + rng.uniform(-0.2, 1.9)]
+    roof.straw("shingle", 0.12, 0.62, "", 0.03, lambda a, hand: (bool(fallen) or a * end < kept + 0.8 * site.noise.at(a, 5 * hand)) and not (abs(a - hole) < 0.75 and hand > 0) and not under_fallen(fallen, a, hand))
     line = [a for a in stretch(-roof.reach(), kept + 0.9, 1.4)]
     for a, b in itertools.pairwise(line):
         site.pole("ridgepole", roof.at(a * end, 0.0, 1, -0.12), roof.at(b * end, 0.0, 1, -0.12), 0.13, 0.12, "6a5846", layer="roof")
     for side in SIDES:
         length, hand, lengthwise = body.wall(side)
-        if not lengthwise and hand * end < 0:
+        if not lengthwise and (fallen or hand * end < 0):
             roof.gable(side)

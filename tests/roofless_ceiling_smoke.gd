@@ -50,6 +50,13 @@ func check_parts_left_out(window: MapWindow) -> void:
 		check(window.views[id].ceiling.get_meta("ceiling_kind") == RoomCeiling.VAULT and stone == 0.0,
 			"Room %s, a stone ceiling under a broken roof, stays whole: %.3f" % [id, stone])
 
+	var named: Array[String] = ["west", "east", "north", "south"]
+	for side: int in range(named.size()):
+		var view: MapRoomView = window.views[str(16 + side)]
+		var gone: float = open_share(view, halves[side])
+		var kept: float = open_share(view, halves[side ^ 1])
+		check(gone > 0.7 and kept < 0.05, "A timber roof half gone on its %s side is open there and roofed opposite: %.3f %.3f" % [named[side], gone, kept])
+
 func run() -> void:
 	var map := MapCatalogue.new()
 	map.index_room(joined("10", [0, 0, 0], {"east": "11"}))
@@ -57,7 +64,11 @@ func run() -> void:
 	map.index_room(joined("12", [2, 0, 0], {"west": "11", "east": "13"}))
 	map.index_room(joined("13", [3, 0, 0], {"west": "12", "east": "14"}))
 	map.index_room(joined("14", [4, 0, 0], {"west": "13", "east": "15"}))
-	map.index_room(joined("15", [5, 0, 0], {"west": "14"}))
+	map.index_room(joined("15", [5, 0, 0], {"west": "14", "east": "16"}))
+	map.index_room(joined("16", [6, 0, 0], {"west": "15", "east": "17"}))
+	map.index_room(joined("17", [7, 0, 0], {"west": "16", "east": "18"}))
+	map.index_room(joined("18", [8, 0, 0], {"west": "17", "east": "19"}))
+	map.index_room(joined("19", [9, 0, 0], {"west": "18"}))
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	var overlay := MapOverlay.new()
 	overlay.set_room_entry("10", {"roof_state": "gone"})
@@ -65,6 +76,8 @@ func run() -> void:
 	overlay.set_room_entry("13", {"roof_state": "half"})
 	overlay.set_room_entry("14", {"roof_state": "half", "materials": {"roof": "stone", "how": {"roof": "named"}}})
 	overlay.set_room_entry("15", {"roof_state": "holed", "materials": {"roof": "stone", "how": {"roof": "named"}}})
+	for side: int in range(4):
+		overlay.set_room_entry(str(16 + side), {"roof_state": "half", "roof_open_side": ["west", "east", "north", "south"][side]})
 	bake_made_up(map, overlay)
 	var window := MapWindow.new()
 	root.add_child(window)
@@ -73,7 +86,7 @@ func run() -> void:
 	await await_frames_until(func() -> bool: return window.drawn_whole())
 	window.build_all_pending()
 	window.update_boundaries()
-	for id: String in ["10", "11", "12", "13", "14", "15"]:
+	for id: String in ["10", "11", "12", "13", "14", "15", "16", "17", "18", "19"]:
 		check(window.views.has(id), "The window built room %s" % id)
 	if failed:
 		end_test(1)

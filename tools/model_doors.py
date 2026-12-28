@@ -34,7 +34,12 @@ z the plane of the wall around it, in the model's file units. A tree row is a na
 A "bark" model with such an opening also has a row in data/model_skins.json (tools/model_skins.py): the trunk closed over its hollow, which
 WayCover draws instead of boards. This tool writes and checks both tables.
 
-Readers: bake/room_rules/model_doors.py (the side stage's per-face answer, way_records.set_walls() the drawer), tools/door_fit.py,
+`inside` (fact house.ruin, FIX.2011): {places, solid} of the model stood at the game's scale: `places` the spots of a PLACE_CELL grid where
+a body has PLACE_DISK free metres round it between the BODY heights over the model's own floor (smial_model.gd OWN_FLOORS), RIM inside the
+footprint; `solid` those whose first surface above the body is seen from behind, so they lie inside the model's solid. A plan has no row of it.
+
+Readers: bake/room_rules/model_doors.py (the side stage's per-face answer, way_records.set_walls() the drawer; has_inside(), read by
+bake/layout_py/map_buildings.py keeps_inside()), tools/found_gd/rooms/map_buildings.gd keeps_inside(), tools/door_fit.py,
 src/runtime/rooms/way_cover.gd, tests.
 """
 import argparse
@@ -42,6 +47,7 @@ import glob
 import gzip
 import json
 import os
+import re
 import sys
 
 import numpy as np
@@ -65,6 +71,13 @@ COVERS = {"props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber": "bark", "props/mesh
           "props/meshy-ks2/Tower_Small_Elven": "leaf", "props/meshy-ks2/Tower_Small_Numenorean": "leaf",
           "props/meshy-moria-gate/Durins_Tower": "leaf"}
 ROWS_UP = 120
+FLOORS = os.path.join("src", "runtime", "rooms", "smial_model.gd")
+FOLK_SIZES = os.path.join("data", "folk_sizes.json")
+WIDEST = 64.0
+PLACE_CELL, PLACE_DISK, RIM = 0.2, 0.6, 1.0
+BODY = (0.4, 1.9)
+SAMPLE = 0.07
+CHUNK = 1_000_000
 
 
 def nodes_tris(path):
@@ -83,11 +96,101 @@ def nodes_tris(path):
             points = (np.c_[points, np.ones(len(points))] @ world.T)[:, :3]
             index = accessor(prim["indices"], 1).ravel() if "indices" in prim else np.arange(len(points))
             tris = points[index.reshape(-1, 3)]
+            if np.linalg.det(world[:3, :3]) < 0:
+                tris = tris[:, ::-1]
             every.append(tris)
             if here:
                 leaves.setdefault(here, []).append(tris)
         stack.extend((c, world, here) for c in node.get("children", []))
     return {k: np.concatenate(v) for k, v in leaves.items()}, (np.concatenate(every) if every else np.zeros((0, 3, 3)))
+
+
+def own_floors(root=HERE):
+    """{model key: how high its own floor lies over its foot, model units} (smial_model.gd OWN_FLOORS)."""
+    with open(os.path.join(root, FLOORS), encoding="utf-8") as handle:
+        block = re.search(r"const OWN_FLOORS\b[^{]*\{([^}]*)\}", handle.read()).group(1)
+    return {key_of(path): float(height) for path, height in re.findall(r'"([^"]+)":\s*([0-9.]+)', block)}
+
+
+def game_scale(size):
+    """The metres of one model unit where a model of `size` stands as tall as a house (folk_sizes.json base), no wider than WIDEST."""
+    with open(os.path.join(HERE, FOLK_SIZES), encoding="utf-8") as handle:
+        base = json.load(handle)["base"]
+    return min(WIDEST / max(size[0], size[2], 1e-9), (base["storey"] + base["rise"]) / max(size[1], 1e-9))
+
+
+def surface(tris, step):
+    """Points of the triangles `tris` no further apart than `step`, in batches."""
+    longest = np.max(np.linalg.norm(tris - tris[:, [1, 2, 0]], axis=2), axis=1)
+    fine = np.maximum(1, np.ceil(longest / step)).astype(int)
+    for n in np.unique(fine):
+        i, j = np.meshgrid(np.arange(n + 1), np.arange(n + 1))
+        kept = i + j <= n
+        u, v = (i[kept] / n)[None, :, None], (j[kept] / n)[None, :, None]
+        same = tris[fine == n]
+        batch = max(1, CHUNK // u.size)
+        for at in range(0, len(same), batch):
+            a, b, c = (same[at:at + batch, k][:, None, :] for k in range(3))
+            yield (a + (b - a) * u + (c - a) * v).reshape(-1, 3)
+
+
+def first_above(tris, lo, cell, shape, height):
+    """Per grid cell (rows z, columns x) 1 where the lowest triangle of `tris` over its middle at `height` or above faces up, else 0."""
+    e1, e2 = tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]
+    under = e1[:, 0] * e2[:, 2] - e2[:, 0] * e1[:, 2]
+    kept = (np.abs(under) > 1e-9) & (tris[:, :, 1].max(1) >= height)
+    tris, e1, e2, under = tris[kept], e1[kept], e2[kept], under[kept]
+    lifted = e1[:, 2] * e2[:, 0] - e1[:, 0] * e2[:, 2]
+    spots = (tris[:, :, [0, 2]] - lo[[0, 2]]) / cell - 0.5
+    first = np.clip(np.ceil(spots.min(1)).astype(int), 0, (shape[1], shape[0]))
+    last = np.clip(np.floor(spots.max(1)).astype(int) + 1, 0, (shape[1], shape[0]))
+    across, deep = np.maximum(last - first, 0).T
+    count = across * deep
+    lowest, up = np.full(shape[0] * shape[1], np.inf), np.zeros(shape[0] * shape[1], int)
+    for batch in np.split(np.arange(len(tris)), np.searchsorted(np.cumsum(count), np.arange(CHUNK, count.sum(), CHUNK))):
+        if not count[batch].sum():
+            continue
+        of = np.repeat(batch, count[batch])
+        nth = np.arange(len(of)) - np.repeat(np.cumsum(count[batch]) - count[batch], count[batch])
+        x, z = first[of, 0] + nth % across[of], first[of, 1] + nth // across[of]
+        dx, dz = lo[0] + (x + 0.5) * cell - tris[of, 0, 0], lo[2] + (z + 0.5) * cell - tris[of, 0, 2]
+        u = (dx * e2[of, 2] - e2[of, 0] * dz) / under[of]
+        v = (e1[of, 0] * dz - dx * e1[of, 2]) / under[of]
+        y = tris[of, 0, 1] + u * e1[of, 1] + v * e2[of, 1]
+        hit = (u >= 0) & (v >= 0) & (u + v <= 1) & (y >= height)
+        where, y, faces = (z * shape[1] + x)[hit], y[hit], (lifted[of] > 0)[hit]
+        order = np.lexsort((y, where))
+        where, y, faces = where[order], y[order], faces[order]
+        head = np.r_[True, where[1:] != where[:-1]] if len(where) else np.zeros(0, bool)
+        where, y, faces = where[head], y[head], faces[head]
+        lower = y < lowest[where]
+        lowest[where[lower]], up[where[lower]] = y[lower], faces[lower]
+    return up.reshape(shape)
+
+
+def inside_of(every, named):
+    """{places, solid} of the model of triangles `every` named `named` (see the module's words)."""
+    lo, hi = every.reshape(-1, 3).min(0), every.reshape(-1, 3).max(0)
+    size = hi - lo
+    scale = game_scale(size)
+    floor = lo[1] + own_floors().get(key_of(named).split("assets/")[-1], 0.0)
+    cell = PLACE_CELL / scale
+    shape = (int(size[2] / cell) + 1, int(size[0] / cell) + 1)
+    taken = np.zeros(shape, bool)
+    for points in surface(every, SAMPLE / scale):
+        height = (points[:, 1] - floor) * scale
+        body = points[(height > BODY[0]) & (height < BODY[1])]
+        taken[((body[:, 2] - lo[2]) / cell).astype(int), ((body[:, 0] - lo[0]) / cell).astype(int)] = True
+    reach = round(PLACE_DISK / PLACE_CELL)
+    free = ~taken
+    for i in range(-reach, reach + 1):
+        for j in range(-reach, reach + 1):
+            if i * i + j * j <= reach * reach:
+                free &= ~np.roll(np.roll(taken, i, 0), j, 1)
+    z, x = (np.indices(shape) + 0.5) * PLACE_CELL
+    free &= (x > RIM) & (x < size[0] * scale - RIM) & (z > RIM) & (z < size[2] * scale - RIM)
+    solid = free & (first_above(every, lo, cell, shape, floor + BODY[1] / scale) > 0)
+    return {"places": int(free.sum()), "solid": int(solid.sum())}
 
 
 def face_of(middle, lo, hi):
@@ -222,6 +325,7 @@ def measure(path, recorded=()):
             "width": round(float(b[across] - a[across]), 2), "height": round(float(b[1] - a[1]), 2), "sill": round(float(a[1] - lo[1]), 2),
             "shape": "arch" if "arch" in shapes else "square", "depth": round(float(b[through] - a[through]), 2)}}
     out["doorways"] = sorted(set(out["faces"]) | set(recorded))
+    out["inside"] = inside_of(every, path)
     cover = COVERS.get(key_of(path).split("assets/")[-1])
     if cover:
         opening = measure_opening(every)

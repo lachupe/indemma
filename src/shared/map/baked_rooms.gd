@@ -103,6 +103,12 @@ static func roof_state(catalogue: MapCatalogue, id: String) -> String:
 		return ""
 	return word(catalogue, id, "roof_state")
 
+static func roof_open_side(catalogue: MapCatalogue, id: String) -> String:
+	var held: BakedRooms = of(catalogue)
+	if held == null or not held.baked(catalogue) or not held.rows.knows(TABLE, "roof_open_side"):
+		return ""
+	return word(catalogue, id, "roof_open_side")
+
 static func deathtrap(catalogue: MapCatalogue, id: String) -> bool:
 	return flag(catalogue, id, "deathtrap")
 

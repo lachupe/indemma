@@ -39,6 +39,13 @@ def key_of(file):
     return name[:-4] if name.endswith(".glb") else name
 
 
+def has_inside(file):
+    """Whether one can be inside model `file`: it has places to stand and fewer than half of them lie inside its solid (the table's
+    `inside`, tools/model_doors.py inside_of()); a model the table has no such row of keeps its inside."""
+    said = (table().get(key_of(file)) or {}).get("inside")
+    return said is None or 2 * said["solid"] < said["places"]
+
+
 def standing_house(file):
     if not any(str(file).startswith(folder) and str(file).endswith(end) for folder, end in STANDING):
         return {}
