@@ -69,7 +69,7 @@ const LID_KITS: Dictionary = {
 		"own_colour": true, "saturation": 0.7,
 		"span": {"piece": "rv1129_pavilion_roof_span", "lean": 0.165, "alternate": true},
 		"end": {"piece": "rv1129_pavilion_roof_span", "lean": 0.165, "alternate": true},
-		"single": {"piece": "rv1129_pavilion_roof_square", "ridge_share": 0.73},
+		"single": {"piece": "rv1129_pavilion_roof_square", "ridge_share": 0.73, "eave_y": 0.093},
 	},
 }
 const KIT_SHADE: float = 0.2
@@ -941,6 +941,10 @@ static func kit_frame(entry: Dictionary, mesh: Mesh) -> Dictionary:
 				low = low.min(at)
 				high = high.max(at)
 		frame = {"fix": Transform3D(shape, -Vector3((low.x + high.x) * 0.5, low.y, (low.z + high.z) * 0.5)), "size": high - low}
+	if entry.has("eave_y"):
+		var correction: Transform3D = frame["fix"]
+		correction.origin.y -= TypedRead.num(entry, "eave_y")
+		frame["fix"] = correction
 	return frame
 
 func choose_covering(cluster: Dictionary, catalogue: MapCatalogue, overlay: MapOverlay = null) -> void:

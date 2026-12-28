@@ -183,6 +183,26 @@ func check_seat(roof: MapRoof, building: Dictionary) -> void:
 		highest = maxf(highest, wall)
 	check(roof.fits_wall_top and highest > 0.0 and absf(highest - eave) < 0.01, "Placed eaves at %s meet the walls, %.3f vs %.3f" % [room, eave, highest])
 
+func square_pavilion_seat() -> void:
+	var entry := TypedRead.dict(TypedRead.dict(MapRoof.LID_KITS, MapRoof.PAVILION_LOOK), "single")
+	var mesh := NatureMeshes.mesh(TypedRead.text(entry, "piece"))
+	check(mesh != null, "A square pavilion has a roof")
+	if mesh == null:
+		return
+	var frame := MapRoof.kit_frame(entry, mesh)
+	var fix: Transform3D = frame["fix"]
+	var size: Vector3 = frame["size"]
+	var vertices: PackedVector3Array = GpuReadback.arrays(mesh, 0)[Mesh.ARRAY_VERTEX]
+	for side: int in Grid.SIDES.size():
+		var normal := RectIndex.side_normal(side)
+		var tangent := Vector3(-normal.z, 0.0, normal.x)
+		var edge := INF
+		for point: Vector3 in vertices:
+			var at := fix * point
+			if normal.dot(at) >= 0.42 * absf(normal.dot(size)) and absf(tangent.dot(at)) < 0.2 * absf(tangent.dot(size)):
+				edge = minf(edge, at.y)
+		check(absf(edge) < size.y * 0.01, "The central run of the %s eave rests on the wall" % Grid.SIDES[side])
+
 func run() -> void:
 	var probe := MapRoof.new()
 	var glass := HouseScans.material_for("clear_glass") as BaseMaterial3D
@@ -197,6 +217,7 @@ func run() -> void:
 	if not laid.error.is_empty():
 		end_test(1)
 		return
+	square_pavilion_seat()
 	var index := BuildingIndex.new()
 	index.configure(laid.catalogue)
 	courtyard_roofline(laid.catalogue, index)
