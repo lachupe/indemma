@@ -467,16 +467,26 @@ def way_end(room, direction):
     return (ex - abs(dy) * wide, ey - abs(dx) * wide, ex + abs(dy) * wide, ey + abs(dx) * wide)
 
 
+def cut_small(r):
+    """Whether a chamber's words make its hollow small: not where its plan already is, less than a cell across. One word, one shrink."""
+    return r.chamber and r.small and min(r.width, r.height) >= 1.0
+
+
+def holds_its_ways(r):
+    """Whether a room's own hollow is wide enough for its ways up and down whatever they are: a chamber its words do not cut small."""
+    return r.chamber and not cut_small(r)
+
+
 def kept_seats(place, storey):
     """[(x, y, half width, half depth)] in plan units: the footprint of each way of the storey's shell rooms whose spot is kept
     (way_records.shell_spots() `stays`: a front stair, a way into a hand's space), SEAT_CLEAR round it: the hollow opens there, where
-    the way stands, since ways.seat() never moves it into the hollow (it seats its arrow alone). So does the hollow of a passage round a hidden
+    the way stands, since ways.seat() never moves it into the hollow (it seats its arrow alone). So does the hollow of a passage or a small chamber round a hidden
     way of it once seated, whose footprint no collar opens (collars()), unless it stands in the passage's own hollow (ways.stands_open())."""
     from bake.cave_shell import ways
     out = []
     for (k, direction), anchor in sorted(getattr(place, "way_spots", {}).items()):
         room = place.rooms.get(k)
-        if room is None or room.storey != storey or not (anchor.get("stays") or (anchor.get("seated") and anchor.get("hidden") and not anchor.get("fits") and not room.chamber)):
+        if room is None or room.storey != storey or not (anchor.get("stays") or (anchor.get("seated") and anchor.get("hidden") and not anchor.get("fits") and not holds_its_ways(room))):
             continue
         box = ways.piece_box(direction, anchor, room) or ways.hole_box(anchor, room)
         if box is not None:
@@ -488,13 +498,13 @@ def kept_seats(place, storey):
 def approaches(place, storey):
     """[(room, [(x, y)])] in plan units: the walk from a passage's middle to the arrow and the spot of each of its ways up and down, once the
     ways are seated (ways.seat()), hidden ones that do not stand in its own hollow too (ways.stands_open()). A passage keeps its own width, so its hollow runs out to a way that stands off it
-    (a hollow of the room's ways' own radius along the walk) and opens round its footprint; a chamber's holds the way already
+    (a hollow of the room's ways' own radius along the walk) and opens round its footprint, and so does a small chamber's; another chamber's holds the way already
     (StoreyField.make_shape())."""
     from bake.ways import way_records
     out = []
     for (k, _direction), anchor in sorted(getattr(place, "way_spots", {}).items()):
         room = place.rooms.get(k)
-        if room is None or room.storey != storey or room.chamber or not room.shell or not anchor.get("seated") or anchor.get("fits"):
+        if room is None or room.storey != storey or holds_its_ways(room) or not room.shell or not anchor.get("seated") or anchor.get("fits"):
             continue
         frame = room.way_frame
         points = [room.centre, way_records.arrow_spot(anchor, frame), tuple(map(float, frame.in_plan(anchor["at"])))]
@@ -529,11 +539,23 @@ def level_radius(ra, rb):
     return min(ra.way, rb.way) if ra.tight or rb.tight else max(ra.way, rb.way)
 
 
+def opens_wide(r):
+    """Whether a natural room's ways to its like are wide: a chamber no words call small, a passage its words call wide."""
+    return (r.broad or holds_its_ways(r)) and not r.tight
+
+
+def own_share(r, f):
+    """The share of room `r`'s half its own hollow takes in finish `f`: a small chamber's and a wide passage's is the middle of the two."""
+    if cut_small(r) or r.broad:
+        return (f.chamber + f.passage) / 2.0
+    return f.chamber if r.chamber else f.passage
+
+
 def link_radius(ra, rb):
-    """(radius, melt, square) of the way between two shell rooms: between two natural chambers a wide one, unless either is tight."""
+    """(radius, melt, square) of the way between two shell rooms: a wide one between two natural rooms that open wide (opens_wide())."""
     bored = ra.bore > 0 and rb.bore > 0
     natural = ra.form in ROUND_FORMS and rb.form in ROUND_FORMS
-    wide = natural and ra.chamber and rb.chamber and not (ra.tight or rb.tight)
+    wide = natural and opens_wide(ra) and opens_wide(rb)
     radius = WAY_CHAMBERS * max(ra.size.way, rb.size.way) if wide else level_radius(ra, rb)
     melt = MELT_WIDE if wide else min(FINISHES[ra.form].melt, FINISHES[rb.form].melt) + (0.0 if natural else 0.3)
     if bored:
@@ -1165,7 +1187,7 @@ class StoreyField:
         if r.trunk and r.bore:
             return trunk_hollow.shape(r)
         bore = r.tight and not (r.chamber or r.small)
-        share = min((r.way - (f.melt / 4.0 if r.id in self.walked else 0.0)) / min(hx, hy) if bore else (f.chamber if r.chamber else f.passage) * r.size.plan, PLAN_MOST)
+        share = min((r.way - (f.melt / 4.0 if r.id in self.walked else 0.0)) / min(hx, hy) if bore else own_share(r, f) * r.size.plan, PLAN_MOST)
         jitter = 0.0 if bore else f.jitter
         grow = 1.0 + jitter * 0.16 * (float(value_noise(np.array(cx / 3.7 + 1.3), np.array(cy / 3.7 + 2.9))) - 0.5) * 2
         ox = jitter * (float(value_noise(np.array(cx / 5.1 + s), np.array(cy / 5.1))) - 0.5) * 1.6
@@ -1179,7 +1201,7 @@ class StoreyField:
         wide = hx - END_MARGIN * (1 - share) if hx > hy * 1.2 else hx * share * grow
         tall = hy - END_MARGIN * (1 - share) if hy > hx * 1.2 else hy * share * grow
         wide, tall = max(wide, across), max(tall, across)
-        if r.chamber and r.id in self.way_rooms:
+        if holds_its_ways(r) and r.id in self.way_rooms:
             wide, tall = max(wide, hx - WAY_ROOM_IN), max(tall, hy - WAY_ROOM_IN)
             across = min(wide, tall)
         return False, cx + ox, cy + oy, wide, tall, across * f.corner
