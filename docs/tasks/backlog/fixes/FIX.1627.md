@@ -61,3 +61,7 @@ Told by Graphics (FEAT.749 study). 117660's words: "curtains on four wide window
 ## Note 2026-12-28
 
 Built 5425322803 on fix/1627-dainty-home-1228: four wide ground-floor windows (two north, one east, one west), none in the roof; south is held by the neighbour. Roof: the kit has no fall to both south and west, so the nearest form, one slope high north falling south; shingle, since thatch cannot lie on one slope. Notes: storage/topics/fix-1627/build.md. Not seen in game.
+
+## Note 2026-12-28
+
+Pictures of 2aeb2886a5 (storage/topics/fix-1627/shots/): windows east, west and north-west drawn; the planned second north window (x +4) is missing in the game, back to the builder. The roof is not judged yet: the views stood inside the room.
