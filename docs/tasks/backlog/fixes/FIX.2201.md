@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Carry tree cover down Rivendell's slopes from rim to river in groups. Preserve water, roads and the sightlines to the dome, bridge and falls."}
+topic_plan: "self"
+fast_check: "Check distribution across heights and exclusions"
+deep_check: "7995 and 8036 matching camera captures"
 ---
 
 # FIX.2201 — Carry Rivendell tree cover down the valley from rim to river
