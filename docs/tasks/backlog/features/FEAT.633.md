@@ -891,3 +891,7 @@ After nb3 lands assign Bree rework separately. 15925aff7b withdrew 117080,117641
 ## Every building outside the towns, 27 Dec
 
 The user, 27 Dec 2026, in the laptop House kit session: "Every building out there that uses standard city walls kit should be examined and adjusted. Leave elven, orcish, trolls etc places out. Probably leave out the rohirrim and may be dunlending places out (though, we have huts for them). And dwarven places probably too ... THis actually leaves us with just men, numenor, normal villages, and possibly hobbit places, right?" And on Codex's eleven open branches: "Let codex finish them later". Count on the r050e build: 248 places, 893 rooms outside the seven towns, without 22 places on Codex's branches. Batch 1 (101 places, 275 rooms) read; branch feat/small-places-walls-1228.
+
+## Note 2026-12-28
+
+User authorisation 2026-12-28 for the seven Tripo town paintings only: “Yes, I have the rights and approve all seven for the public game”. Keep the seven in the zones pack, mark these seven approved. Room views remain separate, unchanged rights.
