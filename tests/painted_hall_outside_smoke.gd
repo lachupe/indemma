@@ -33,6 +33,7 @@ func run() -> void:
 	check(bool(plan.get("painted", false)), "the made-up hall has a painted vault")
 	for side: int in [WEST, EAST, SOUTH]:
 		closed_outside(built, plan, side)
+		flush(built, plan, side)
 	var front := built.get_node_or_null("HallFront") as MeshInstance3D
 	check(front != null and faces(front, outward(plan, NORTH)).x > faces(front, outward(plan, NORTH)).y,
 		"no wall stands where the hall runs on")
@@ -75,3 +76,18 @@ func closed_outside(built: MeshInstance3D, plan: Dictionary, side: int) -> void:
 		span = Vector2(minf(span.x, here.x), maxf(span.y, here.y))
 	check(span.x <= float(plan["edge"]) + 0.05 and span.y >= needed,
 		"%s of the painted hall is walled from outside, %s from %.2f to %.2f" % [Grid.SIDES[side], span, plan["edge"], needed])
+
+func flush(built: MeshInstance3D, plan: Dictionary, side: int) -> void:
+	var piece := built.get_node_or_null("HallFront") as MeshInstance3D
+	if piece == null:
+		return
+	var toward: Vector3 = outward(plan, side)
+	var edge_on: int = 0
+	for surface: int in range(piece.mesh.get_surface_count()):
+		var points: PackedVector3Array = piece.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+		for i: int in range(0, points.size(), 3):
+			var past: float = minf(points[i].dot(toward), minf(points[i + 1].dot(toward), points[i + 2].dot(toward)))
+			var facing: Vector3 = (points[i + 1] - points[i]).cross(points[i + 2] - points[i]).normalized()
+			if past > Grid.SIZE / 2.0 + 0.001 and absf(facing.dot(toward)) < 0.7:
+				edge_on += 1
+	check(edge_on == 0, "no stone on the %s wall shows an end to catch the sun in a joint, %d do" % [Grid.SIDES[side], edge_on])
