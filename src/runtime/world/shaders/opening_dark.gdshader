@@ -13,7 +13,7 @@
 //     foot, 1 on its outline.
 //   5 the panel behind an open way between built spaces (OpeningDark.passage()): a short stone passage traced along the view ray
 //     through the opening, flagged floor, coursed walls and a vault fading into the dark; `gate` = half width, height, floor, setback,
-//     `facing` the way in, `floor_tint` the floor's stone;
+//     `facing` the way in, `floor_tint` the floor's stone.
 // Lit, diffuse only: no shine, no glow; it darkens with the night as the rock round it does.
 shader_type spatial;
 render_mode cull_disabled, specular_disabled;
