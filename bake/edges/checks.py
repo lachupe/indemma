@@ -55,7 +55,7 @@ def by_hand(edge):
 
 def of_edge(edge, twice=False):
     key, kind = edge["key"], edge["kind"]
-    leads = edge["exit_a"] or edge["exit_b"]
+    leads = edge["exit_a"] or edge["exit_b"] or edge.get("kind_by") == kinds.FLIGHT
     found = []
     if kind not in KINDS:
         found.append("%s: kind \"%s\" is none of the kinds" % (key, kind))

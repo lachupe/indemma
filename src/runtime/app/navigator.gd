@@ -360,7 +360,7 @@ func room_dressed(id: String) -> void:
 ## in and out are, so that arrivals come through the right one.
 func place_people(id: String) -> void:
 	ports.session.occupants.await_floor()
-	ports.session.occupants.forget_corpses(id)
+	ports.session.occupants.enter_room(id)
 	FrameBudget.begin(&"step.people.doors")
 	ports.session.occupants.doors = walker.doors_of(id)
 	FrameBudget.end(&"step.people.doors")

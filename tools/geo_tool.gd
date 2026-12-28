@@ -703,10 +703,11 @@ func rekey(files: Array[String], dry_run: bool = false) -> Dictionary:
 
 static func census_line(map: MapCatalogue, path_of_map: String) -> String:
 	var census: Dictionary = map.fingerprint_census
+	var carried: int = map.fingerprints_carried()
 	return "%s: %d rooms, %d without a MUME id: %d keyed by their own fingerprint, %d by it with their neighbours' descriptions, %d alike to another and keyed by this export's map id%s" % [
 		path_of_map.get_file(), map.room_table.size(), int(census.get("rooms", 0)), int(census.get("unique", 0)),
 		int(census.get("extended", 0)), int(census.get("ambiguous", 0)),
-		"; %d rooms carried MMapper's fingerprint" % map.fingerprints_carried if map.fingerprints_carried > 0 else ""]
+		"; %d rooms carried MMapper's fingerprint" % carried if carried > 0 else ""]
 
 static func summary(outcome: Dictionary, dry_run: bool) -> String:
 	var counts: Dictionary = outcome["counts"]

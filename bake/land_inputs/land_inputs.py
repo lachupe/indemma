@@ -426,6 +426,7 @@ def valid_spot(spot):
 def world_rooms(layout, mm, keys, overlay):
     from bake.ground_owners import ground_owners
     from bake.inputs import room_reading as rr
+    from bake.room_rules.room_facts import death_kind
     frames, rects, places = (ground_owners.plain(layout.get(n, {})) for n in ("frames", "rects", "places"))
     realised, frame_of, local = rects.get("realised", {}), frames.get("frame_of", {}), places.get("local", {})
     rooms = []
@@ -434,7 +435,7 @@ def world_rooms(layout, mm, keys, overlay):
             rid = str(rid)
             frame = realised[rid] if rid in realised else frame_of.get(rid, WORLD)
             room = mm.get(int(rid)) if rid.isdigit() else None
-            if str(frame) != WORLD or room is None or rr.deathtrap(room):
+            if str(frame) != WORLD or room is None or death_kind.undrawn(rr.deathtrap(room), room.get("name"), room.get("desc")):
                 continue
             x, y, z = local.get(rid, cell)
             if z != 0:

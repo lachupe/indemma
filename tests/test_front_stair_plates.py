@@ -50,6 +50,20 @@ class Footing(unittest.TestCase):
         self.assertAlmostEqual(float(surface_math.rim_radius(rim, step)), 1.0)
 
 
+class LevelByHand(unittest.TestCase):
+    def test_the_whole_block_is_level_but_one_point_a_side(self):
+        self.assertEqual(R.level_core({"core": [12, 14, 12, 14], "inset": [1, 2, 2, 2]}), (11, 15, 12, 15))
+
+    def test_a_smaller_inset_is_never_widened(self):
+        self.assertEqual(R.level_core({"core": [10, 14, 12, 14], "inset": [0, 2, 2, 0]}), (10, 15, 12, 15))
+
+    def test_a_whole_cell_is_level_five_units_from_its_middle_on_every_side(self):
+        c0, c1, c2, c3 = R.level_core({"core": [10, 14, 10, 14], "inset": [2, 2, 2, 2]})
+        middle = (8 + 16 - 1) / 2.0
+        for edge in (middle - c0, c1 - 1 - middle, middle - c2, c3 - 1 - middle):
+            self.assertGreaterEqual(edge * pf.UNIT, 5.0)
+
+
 class PlateAtTheStair(unittest.TestCase):
     def test_a_stair_on_the_plate_leaves_the_core(self):
         self.assertEqual(R.core_holding_stairs(CORE, CI, CJ, [at(0.0, 0.0)], MARGIN, flat), CORE)

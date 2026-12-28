@@ -66,6 +66,15 @@ static func marker_label(text: String, point: Vector3, color: Color, parent: Nod
 	parent.add_child(label)
 	return label
 
+static func door_name_label(text: String, point: Vector3, color: Color, parent: Node3D, arrow: SteadyLabel) -> SteadyLabel:
+	var label := marker_label(text, point, color, parent) as SteadyLabel
+	if arrow != null:
+		label.yields = true
+		label.liftable = true
+		arrow.draw_over()
+		DrawReach.camera_end(arrow, 65.0)
+	return label
+
 const WAY_MARKER_COLOR: Color = Color("d0c9ae")
 
 const FIXED_ARROWS: Dictionary[String, String] = {"up": "↑", "down": "↓"}
@@ -423,9 +432,13 @@ static func in_piece(catalogue: MapCatalogue, id: String, direction: String) -> 
 	var portal: Dictionary = BakedEdges.portal_on(catalogue, id, direction)
 	return not str(portal.get("in_piece", "")).is_empty() and str(catalogue.layout.space_of(id)) != str(portal.get("space", ""))
 
+static func leaf_replaces_hatch(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	return direction == "up" and WayRecords.stood(catalogue, id, direction)
+
 static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entry: Dictionary, direction: String) -> void:
 	var anchor: Dictionary = view.anchors.get("exit:" + direction, {})
 	if not "DOOR" in entry.get("flags", []) or WayShape.arrow_only(anchor): return
+	if leaf_replaces_hatch(catalogue, view.id, direction): return
 	if direction == "up" and catalogue != null and catalogue.layout.is_bridge(KnownWays.far_end(catalogue, view.id, "up", DiscoveryPolicy.of(catalogue))): return
 	if not anchor.has("border") and not anchor.has("ground_way") and not view.stair_frames.has(direction): return
 	var border: bool = anchor.has("border")
@@ -474,7 +487,8 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 		WayLid.slow_leaves([hatch])
 	var text: String = KnownExits.label(catalogue, view.id, direction)
 	if not text.is_empty():
-		marker_label(text, center + Vector3.UP * 0.6, Color("aad6d5") if secret else Color("d0c9ae"), hatch)
+		door_name_label(text, center + Vector3.UP * 0.6, Color("aad6d5") if secret else Color("d0c9ae"), hatch,
+			view.find_child(WAY_ARROW + direction, true, false) as SteadyLabel)
 
 static func lay_lid(view: MapRoomView, hatch: Node3D) -> void:
 	var box := AABB()

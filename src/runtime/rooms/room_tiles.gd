@@ -6,6 +6,14 @@ const META: StringName = &"room_tiles"
 static func of(catalogue: Object) -> TileStore:
 	return TileStore.held(catalogue, META, BakeFolder.ROOM_TILES)
 
+static func matching_looks(catalogue: MapCatalogue, overlay: MapOverlay, store: TileStore) -> bool:
+	if store == null or overlay == null or overlay.look_rule.is_valid() or not overlay.looks.is_valid():
+		return false
+	if overlay.looks != BakedRooms.looks(catalogue):
+		return false
+	var digest: String = BakedRooms.of(catalogue).rows.digest
+	return not digest.is_empty() and digest == store.code.get("rooms.var", "")
+
 static func fresh(catalogue: Object) -> bool:
 	return catalogue != null and of(catalogue).room_count() > 0
 

@@ -291,7 +291,7 @@ def place_side_doors(layout):
                     or inner_footprint(layout, outside, side):
                 continue
             cell = gm.add3i(ml.cell_of(layout, outside), ml.OFFSETS[side])
-            one_building = len(record.get("members", [])) <= ONE_BUILDING and str(record.get("icon", "")) in ("house", "hut")
+            one_building = len(record.get("members", [])) <= ONE_BUILDING and str(record.get("icon", "")) in space_schema.HOUSE_ICONS
             marker = not hand and (from_water or ml.terrain_of(layout, member) not in SIDE_DOOR_TERRAINS or one_building)
             inside = marker or not (ml.cell_free(layout, stands_in, cell) and ml.in_miniature(layout, stands_in, cell))
             if not inside:

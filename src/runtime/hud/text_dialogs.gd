@@ -20,6 +20,7 @@ var track_pill := TrackPill.new()
 var unread_banner := UnreadBanner.new()
 var _hunting_active: bool = false
 var _hunting_info: Dictionary = {}
+var _viewed_by: StringName = &""
 
 func _init() -> void:
 	HeldNodes.own(self)
@@ -170,7 +171,25 @@ func _register_toolbox(registry: MenuRegistry, windows: WindowRegistry) -> void:
 		registry.add_check(opens[1], TOOLBOX_PATH, str(opens[0]), press_intel.bind(str(opens[2]), ""), is_intel_on.bind(str(opens[2])), order,
 			"#window intel")
 		order += 1
+	registry.add_check(&"toolbox.maps", TOOLBOX_PATH, "Maps", press_viewed.bind(&"toolbox.maps", ""), is_viewed_on.bind(&"toolbox.maps"), order,
+		"#window news")
+	order += 1
+	registry.add_check(&"toolbox.weather", TOOLBOX_PATH, "Weather", press_viewed.bind(&"toolbox.weather", "weather"), is_viewed_on.bind(&"toolbox.weather"),
+		order, "weather").when(playing, reason)
+	order += 1
 	registry.add_check(&"toolbox.group", TOOLBOX_PATH, "Group", windows.toggle.bind("group"), windows.is_open.bind("group"), order, "#window group")
+
+func is_viewed_on(id: StringName) -> bool:
+	return _viewed_by == id and is_news_open() and global_reader.active_section == "viewed"
+
+func press_viewed(id: StringName, command: String) -> void:
+	if is_viewed_on(id):
+		global_reader.close()
+		return
+	open_news_section("viewed")
+	_viewed_by = id
+	if not command.is_empty():
+		_send(command)
 
 func is_intel_on(tab: String) -> bool:
 	return is_intel_open() and skill_intel.active_tab == tab
@@ -204,6 +223,7 @@ func ensure_global_reader() -> GlobalReaderWindow:
 	if ctx != null and ctx.session.readers != null:
 		global_reader.bind(ctx.session.readers.text_reader)
 	global_reader.command_requested.connect(_send)
+	global_reader.closed.connect(func() -> void: _viewed_by = &"")
 	if ctx != null and ctx.ui.hud != null:
 		ctx.ui.hud.add_popup(global_reader)
 		DialogStack.join(global_reader, global_reader.close)
