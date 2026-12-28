@@ -10,11 +10,12 @@ verification: {"scenario": "The column's lines have the icons' colour and stand 
 topic_plan: "self"
 fast_check: "hud_lower_right_smoke"
 deep_check: "landing gate and a picture"
-implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
 stage: "in-progress"
 branch: "fix/column-separators-1228"
 worktree: "mume3d-icon-separators-1228"
 assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-icon-separators-1228", "branch": "fix/column-separators-1228", "started": "2026-12-28T10:45:52Z"}
+implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
+review: {"reviewer": "independent Sonnet review", "model": "claude-sonnet-5-5", "day": "2026-12-28", "sha": "3f71184b8887", "verdict": "land", "check": ["hud_lower_right_smoke"], "source": "<storage>/mapedits-1227/ten/review-2163.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
 ---
 
 # FIX.2163 — The lines between the sections of the vertical button column are hardly visible
@@ -32,3 +33,14 @@ Quests, Achievements, News, Maps, Weather | Who, Where, Whois, Comms.
 ## Validation
 
 - `hud_lower_right_smoke`, and a picture of the right side at 1920x1080.
+
+## Independent review 2026-12-28 · 3f71184b8887 · independent Sonnet review
+
+- reviewer: independent Sonnet review
+- model: claude-sonnet-5-5
+- day: 2026-12-28
+- sha: 3f71184b8887
+- verdict: land
+- check: hud_lower_right_smoke
+- source: <storage>/mapedits-1227/ten/review-2163.md
+- recorded_by: 7c9c9544-631c-59f0-8b4a-404938212f80
