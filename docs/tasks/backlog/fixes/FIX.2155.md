@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "Preserve the quoted support for hand placements in 9700, 9703 and 11507. Reject missing or mismatched evidence without changing the map."}
+topic_plan: "self"
+fast_check: "hut_frontage_smoke and frontage_smoke"
+deep_check: "Check against the shipped map with hut_frontage_smoke and frontage_smoke and compare the affected rooms against deb2541994."
 ---
 
 # FIX.2155 — Hut frontage evidence missing in 9700, 9703 and 11507
