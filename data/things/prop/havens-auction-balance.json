@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-auction-balance",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-auction-balance",
+    "harlond",
+    "oak auction table with beam scales, ledger and cargo"
+   ],
+   "picture": "things/prop/havens-auction-balance",
+   "shows": "Oak auction table with beam scales, ledger and cargo",
+   "source": "meshy/havens-auction-balance",
+   "verdict": "candidate",
+   "why": "Open scale hangers read clearly. Check thin supports at street distance."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

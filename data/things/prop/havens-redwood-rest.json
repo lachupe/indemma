@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-redwood-rest",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-redwood-rest",
+    "forlond",
+    "redwood table with two end benches"
+   ],
+   "picture": "things/prop/havens-redwood-rest",
+   "shows": "Redwood table with two end benches",
+   "source": "meshy/havens-redwood-rest",
+   "verdict": "candidate",
+   "why": "Both benches share runners. Check bridge clearance before use."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

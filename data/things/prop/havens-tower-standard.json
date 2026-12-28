@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-tower-standard",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-tower-standard",
+    "harlond",
+    "red hanging banner with silver eight-point star"
+   ],
+   "picture": "things/prop/havens-tower-standard",
+   "shows": "Red hanging banner with silver eight-point star",
+   "source": "meshy/havens-tower-standard",
+   "verdict": "candidate",
+   "why": "Clean silhouette and straight bar. Star repeats on reverse."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

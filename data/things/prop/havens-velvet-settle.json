@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-velvet-settle",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-velvet-settle",
+    "forlond",
+    "wine velvet settle with carved wood trim"
+   ],
+   "picture": "things/prop/havens-velvet-settle",
+   "shows": "Wine velvet settle with carved wood trim",
+   "source": "meshy/havens-velvet-settle",
+   "verdict": "candidate",
+   "why": "Clean back and arms. Broad unbroken upholstery."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-armazacs-sorter",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-armazacs-sorter",
+    "forlond",
+    "crystal instrument on bronze pedestal"
+   ],
+   "picture": "things/prop/havens-armazacs-sorter",
+   "shows": "Crystal instrument on bronze pedestal",
+   "source": "meshy/havens-armazacs-sorter",
+   "verdict": "candidate",
+   "why": "Silver supports hug the crystal. Smooth body relies on painted ornament."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

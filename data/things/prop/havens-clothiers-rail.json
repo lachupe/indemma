@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-clothiers-rail",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-clothiers-rail",
+    "forlond",
+    "oak clothes rail with suspended wool coats"
+   ],
+   "picture": "things/prop/havens-clothiers-rail",
+   "shows": "Oak clothes rail with suspended wool coats",
+   "source": "meshy/havens-clothiers-rail",
+   "verdict": "rejected",
+   "why": "Several garments appear to float below the bar. Repair missing hooks before placement."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "rejected",
+ "subject": {}
+}

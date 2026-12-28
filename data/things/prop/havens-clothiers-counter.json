@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-clothiers-counter",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-clothiers-counter",
+    "forlond",
+    "oak shop counter with scissors plaque"
+   ],
+   "picture": "things/prop/havens-clothiers-counter",
+   "shows": "Oak shop counter with scissors plaque",
+   "source": "meshy/havens-clothiers-counter",
+   "verdict": "candidate",
+   "why": "Scissors remain legible. Folded fabric missing and plaque repeated on reverse."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}
