@@ -10,12 +10,13 @@ verification: {"scenario": "Unfound shows no way; found and shut the boulder fil
 topic_plan: "self"
 fast_check: "the new regression test"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/2152-boulder-door-1228"
-worktree: "bugfix-lead-1227"
-assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/2152-boulder-door-1228", "started": "2026-12-28T10:04:34Z"}
-implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 review: {"reviewer": "two independent Opus reviewers (fresh, read only); the last one-line correction checked by the lead", "model": "opus", "day": "2026-12-28", "sha": "15bfc7f7d173", "verdict": "land", "check": ["knob_way_smoke", "door_leaf_fit_smoke"], "remaining": "a look at the final seating at 105261 north (stone door) and 13448 north; the unfound state is proven by the test only", "source": "storage/bugfixing-ten-1227/review-2152b.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
+implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+stage: "handed-over"
+branch: "fix/bugfixing-ten-nobake-1228d"
+worktree: "bugfix-lead-1227"
+stage_note: "handed over @ 24765a6e9a, no bake"
+assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/bugfixing-ten-nobake-1228d", "started": "2026-12-28T12:17:18Z"}
 ---
 
 # FIX.2152 — The hidden boulder door 108657 south shows an empty cave mouth
