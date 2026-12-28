@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Inspect stairs in Rivendell from both ends and compare Blue Mountains"}
+topic_plan: "self"
+fast_check: "kit_stair_smoke"
+deep_check: "elven_lids_map_smoke and game views"
 ---
 
 # FIX.2216 — Give important Elven stairs continuous ornament and readable landings from both directions
