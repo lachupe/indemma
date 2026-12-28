@@ -52,6 +52,7 @@ var room_list_meta: Dictionary = _default_list_meta("unread", "Unread")
 var help_subjects: PackedStringArray = []
 
 var _login_noticed: bool = false
+var _unread_numbers: Dictionary[String, PackedInt32Array] = {}
 var _in_unread_block: bool = false
 var _unread_dirty: bool = false
 var _pending_scope: String = SCOPE_GLOBAL
@@ -81,6 +82,7 @@ func forget() -> void:
 	var had_room: bool = bool(room_fixture.get("available", false))
 	var had_subjects: bool = not help_subjects.is_empty()
 	global_unread = {"news": 0, "justice": 0, "faq": 0}
+	_unread_numbers.clear()
 	global_posts = {"news": [], "justice": [], "faq": []}
 	global_docs.clear()
 	room_posts.clear()
@@ -223,6 +225,7 @@ func note_command(raw_command: String) -> void:
 			_capturing_mode = ""
 			if words[1] == "catchup" and words.size() == 2 and int(global_unread.get(head, 0)) > 0:
 				global_unread[head] = 0
+				_unread_numbers.erase(head)
 				global_unread_changed.emit(global_unread.duplicate())
 		else:
 			var post_ref: String = rest
@@ -443,7 +446,7 @@ func on_viewed(title: String, text: String) -> void:
 	var body: String = AnsiText.plain(raw_ansi)
 	var scope: String = _infer_viewed_scope(clean_title)
 	var section: String = _infer_viewed_section(clean_title, scope)
-	var post_num: int = _pending_post_number
+	var post_num: int = _answered_post_number(section, body)
 	var was_next: bool = _pending_was_next
 	var force_mono: bool = _pending_force_mono
 	_pending_post_number = -1
@@ -469,10 +472,38 @@ func add_map_disc(title: String, disc_text: String) -> Dictionary:
 	document_opened.emit(SCOPE_GLOBAL, doc)
 	return doc
 
+func _answered_post_number(section: String, body: String) -> int:
+	if _pending_post_number > 0 or not _pending_was_next or not section in GLOBAL_BOARDS:
+		return _pending_post_number
+	return post_number_in(body)
+
+static func post_number_in(body: String) -> int:
+	var words: PackedStringArray = body.get_slice("\n", 0).strip_edges().split(" ", false)
+	if words.size() >= 3 and words[0] == "Message" and words[1].is_valid_int() and words[2].begins_with(":"):
+		return int(words[1])
+	return -1
+
+func _listed_unread(section: String, row: Dictionary) -> bool:
+	if bool(row.get("unread", false)):
+		return true
+	if bool(row.get("seen", false)) or bool(row.get("archived", false)):
+		return false
+	return _pending_list_mode == "unread" or int(row.get("number", -1)) in _unread_numbers.get(section, PackedInt32Array())
+
+func _forget_unread_number(section: String, post_num: int) -> bool:
+	var numbers: PackedInt32Array = _unread_numbers.get(section, PackedInt32Array())
+	var at: int = numbers.find(post_num)
+	if at < 0:
+		return false
+	numbers.remove_at(at)
+	_unread_numbers[section] = numbers
+	return true
+
 func mark_post_seen(scope: String, section: String, post_num: int, was_next: bool = false) -> void:
 	if scope == SCOPE_GLOBAL and section in GLOBAL_BOARDS:
 		var list_changed: bool = false
 		var unread_changed: bool = false
+		var was_unread: bool = _forget_unread_number(section, post_num)
 		if post_num > 0:
 			var list: Variant = global_posts.get(section, [])
 			if list is Array:
@@ -481,16 +512,14 @@ func mark_post_seen(scope: String, section: String, post_num: int, was_next: boo
 					if arr[i] is Dictionary and int((arr[i] as Dictionary).get("number", -1)) == post_num:
 						var row: Dictionary = (arr[i] as Dictionary).duplicate()
 						if bool(row.get("unread", false)) or not bool(row.get("seen", false)):
-							if bool(row.get("unread", false)) and int(global_unread.get(section, 0)) > 0:
-								global_unread[section] = int(global_unread[section]) - 1
-								unread_changed = true
+							was_unread = was_unread or bool(row.get("unread", false))
 							row["unread"] = false
 							row["marked"] = false
 							row["seen"] = true
 							arr[i] = row
 							list_changed = true
 						break
-		elif was_next and int(global_unread.get(section, 0)) > 0:
+		if (was_unread or was_next) and int(global_unread.get(section, 0)) > 0:
 			global_unread[section] = int(global_unread[section]) - 1
 			unread_changed = true
 		if unread_changed:
@@ -711,7 +740,7 @@ func _on_pager_prompt(info: Dictionary) -> void:
 		_clear_captures()
 		if not chunk.is_empty():
 			if _active_doc_id.is_empty():
-				var post_num: int = _pending_post_number
+				var post_num: int = _answered_post_number(_pending_section, chunk)
 				var was_next: bool = _pending_was_next
 				var force_mono: bool = _pending_force_mono
 				_pending_post_number = -1
@@ -780,7 +809,7 @@ func _finish_capture_on_prompt() -> void:
 			return
 		_clear_captures()
 		_capturing_mode = ""
-		var post_num: int = _pending_post_number
+		var post_num: int = _answered_post_number(_pending_section, body)
 		var was_next: bool = _pending_was_next
 		var force_mono: bool = _pending_force_mono
 		_pending_post_number = -1
@@ -828,6 +857,8 @@ func _commit_board_list(streaming: bool = false) -> void:
 			var num: int = int(parsed.get("number", -1))
 			if not seen_chunk.has(num):
 				seen_chunk[num] = true
+				if _pending_scope == SCOPE_GLOBAL and _pending_section in GLOBAL_BOARDS:
+					parsed["unread"] = _listed_unread(_pending_section, parsed)
 				parsed_rows.append(parsed)
 		else:
 			info_lines.append(clean_h)
@@ -867,17 +898,14 @@ func _commit_board_list(streaming: bool = false) -> void:
 	if _pending_scope == SCOPE_GLOBAL and _pending_section in GLOBAL_BOARDS:
 		global_posts[_pending_section] = merged
 		global_list_meta[_pending_section] = meta
-		if _pending_list_mode == "unread":
-			var unread_count: int = 0
+		if _pending_list_mode == "unread" and not streaming:
+			var numbers: PackedInt32Array = []
 			for row: Dictionary in merged:
 				if bool(row.get("unread", false)):
-					unread_count += 1
-			if unread_count > 0:
-				if int(global_unread.get(_pending_section, 0)) != unread_count:
-					global_unread[_pending_section] = unread_count
-					global_unread_changed.emit(global_unread.duplicate())
-			elif not streaming and merged.is_empty() and int(global_unread.get(_pending_section, 0)) != 0:
-				global_unread[_pending_section] = 0
+					numbers.append(int(row.get("number", -1)))
+			_unread_numbers[_pending_section] = numbers
+			if int(global_unread.get(_pending_section, 0)) != numbers.size():
+				global_unread[_pending_section] = numbers.size()
 				global_unread_changed.emit(global_unread.duplicate())
 		board_list_updated.emit(SCOPE_GLOBAL, _pending_section, merged, header_title)
 	else:
