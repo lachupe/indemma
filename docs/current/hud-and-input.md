@@ -184,7 +184,7 @@ it, with a path, an order, an action, and optionally a tick state (`add_check`, 
 | `Settings/<tab>` | `SettingsWindow` categories in five rail groups: Look (Interface & HUD, Graphics, Camera & View), Feel (Sound & Alerts, Gameplay & Discovery, the last holding the Comfort rows), Input (Mouse & Controls), Client (Client Settings), Account (Connection & Proxy, Profiles & Data); then, below a line and last, Developer |
 | `Settings/Developer` | The last page (`MenuRegistry.DEVELOPER`): the switch "Developer options", then Map overlay (Props in this room…), Sky and weather preview (one list each for time of day, moon, weather, fog and ground) and Tools (Mobs). `MenuRegistry.needs_developer()` leaves out every entry of the page but the switch while the options are off, and Settings then opens on Interface & HUD instead. Switching them off ends the previews chosen on the page (`SkyPreview.end_choices()`); offline the World menu keeps them. A feature adds a group with `add_separator()` and its rows under this path. |
 | `Settings › Log & Transcript` | Opens the full dialog directly, sharing values with the command gear popup. |
-| `Settings/Log & Transcript` | After Profiles & Data, in order: Full screen transcript, Room descriptions in the transcript, Boards and viewed texts in the transcript, Stat in the transcript, Automatic commands in the Log. Both shortcuts update the same settings as the dialog. |
+| `Settings/Log & Transcript` | After Profiles & Data, in order: Full screen transcript, Room descriptions in the transcript, Boards and viewed texts in the transcript, Stat in the transcript, Automatic commands in the Log. The dialog also has "Automatic commands in Transcript". Both shortcuts update the same settings as the dialog. |
 | `Minimap/<section>` | the minimap's right-click menu (`RoomMenu.add_minimap_sections()`): View (High view, Third person, First person, Reset view, Nearby view, Whole map, Face north; FEAT.291's view modes), Map (Find a room…, Go through, Discovery mode, Exit lines inside places) |
 | `Character` | the system buttons and their "…": Character sheet, Skills and spells, Inventory, Trophies, Shop, Guild, Inn |
 | `HUD` | single controls: Play online (link mark), Characters… (Account button; in the game it sends `account` and shows the reply's list read only, FIX.470), Profile… (avatar), Report a map problem… (the report flag left of the gear, FEAT.463: what is wrong, then `#createticket`) |
@@ -321,7 +321,11 @@ unlabelled `#action PATTERN=` with no commands takes that one away (powwow). Eve
 fires, in file order. An action may send to MUME (the player's own; keeping within MUME's rules is the player's call);
 a shipped one would only show. Lines are heard from `MMapper.Terminal.Output` of source `mud` or `simulated-output`
 (`CommandEngine.hear_output()`: whole lines, the prompt at a go-ahead heard by none, a glued prompt taken off by
-`LineFates.clean()`). An action never hears a line that arrives while a command
+`LineFates.clean()`). An action ignores what is said (FEAT.871): in a line the core marks as speech (say, tell, narrate, shout,
+yell, song, pray) the quoted words, and the whole of an emote, set none off, so `^&3 unlocks the $1.` is deaf to
+`Bob tells you 'Orc unlocks the gate.'`. A rule written for speech has a word of its own outside the quotes
+(`^$1 tells you '&2'`) and still fires; so do socials. Without the core's ranges (a separate MMapper) every line is heard as before.
+The rule is `PowwowPattern::capturesUnsaid()` in indemma-libs. An action never hears a line that arrives while a command
 runs (what that command produced: the loop bound), nor anything while no character is in the game (`CommandEngine.listening`); each run is bounded as an alias's; one firing more than
 `FIRE_LIMIT` times in `FIRE_WINDOW_S` is switched off for the session and says so.
 

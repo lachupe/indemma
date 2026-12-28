@@ -6,6 +6,9 @@ const OTHER_STRIDE: int = 61
 const FILL_WAIT_MSEC: int = 180000
 
 func run() -> void:
+	var whole_world: String = str(PerformanceSwitches.row(PerformanceSwitches.PREPARE_WORLD)["env"])
+	var asked_before: String = OS.get_environment(whole_world)
+	OS.set_environment(whole_world, "1")
 	var loaded: BakedMapLoad.Loaded = open_baked_map(real_map_path())
 	var map: MapCatalogue = loaded.catalogue
 	var ground: GroundHeight = map.layout.ground
@@ -57,6 +60,7 @@ func run() -> void:
 	check(differ.is_empty(), "a prepared face is the face worked out as the room is built: %d differ %s" % [differ.size(), differ.slice(0, 12)])
 	window.queue_free()
 	await process_frame
+	OS.set_environment(whole_world, asked_before)
 	end_test(0)
 
 func walled_drop_has_one_face(map: MapCatalogue, window: MapWindow) -> void:

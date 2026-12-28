@@ -8,7 +8,7 @@ extends "res://tests/test_support.gd"
 # Hobbiton since 2026-10-02, so its old fixture says nothing they do not):
 #
 # - the stored load says it read found.json ("stored") and the computed one that it did not;
-# - LayoutPipeline.fingerprint() is equal after commit(): every room's frame, cell, floor, raising, deck and transform,
+# - LayoutPipeline.fingerprint() is equal after seat(): every room's frame, cell, floor, raising, deck and transform,
 #   every space's parent, display and frame transform;
 # - every space laid out is equal, field by field, its record as MapLayout keeps it (the rules' `scores` aside, which
 #   found.json does not keep and nothing past the rules reads);
@@ -157,7 +157,7 @@ func guard(shipped: LayoutPipeline.LayoutResult) -> void:
 		options.check_edits = false
 		var again: LayoutPipeline.LayoutResult = LayoutPipeline.relayout(shipped.catalogue, shipped.overlay, options)
 		shipped.overlay.found = kept
-		LayoutPipeline.commit(again)
+		seat(again)
 		var refused: String = "detached" if rule == RoomPositions.DETACHED_RULE else "under"
 		check(str(again.moves.get("state", "")) == "stored" and str(again.layout.found_moves.get("refused", "")) == refused,
 			"a stored %s that does not fit the layout is refused: %s %s" % [rule, again.moves, again.layout.found_moves.get("refused", "")])
@@ -182,7 +182,7 @@ func ways_ahead(map_path: String) -> void:
 			if a.size() != b.size() or (not a.is_empty() and (float(a[0]) != float(b[0]) or float(a[1]) != float(b[1]))):
 				astray.append("%s %s" % [id, end])
 	check(astray.is_empty() and want.size() == got.size(), "every way spot of the %d spaces seated is the computed one to the bit: %s" % [want.size(), astray.slice(0, 10)])
-	check(bool(stored.vertical.get("used", false)), "commit() seats with the ways worked out ahead")
+	check(bool(stored.vertical.get("used", false)), "seat() seats with the ways worked out ahead")
 	print("  the ways ahead: computed %d ms, stored %d ms; the spaces: computed %d ms, stored %d ms" % [computed.timings.get("seat_ms", -1),
 		stored.timings.get("seat_ms", -1), computed.timings.get("spaces_ms", -1), stored.timings.get("spaces_ms", -1)])
 
@@ -250,8 +250,18 @@ func committed(result: LayoutPipeline.LayoutResult) -> LayoutPipeline.LayoutResu
 	check(result.error.is_empty(), "the map lays out: %s" % result.error)
 	if not result.error.is_empty():
 		return null
-	LayoutPipeline.commit(result)
+	seat(result)
 	return result
+
+## LayoutPipeline.commit() but for its last step, LayoutFacts.fill(): the grounds, storeys, buildings, forest, seas and rows
+## it makes for the bake are read by no check here, follow from the layout compared, and take over a minute a load.
+func seat(result: LayoutPipeline.LayoutResult) -> void:
+	if result.catalogue.layout != result.layout:
+		result.catalogue.layout = result.layout
+	result.overlay.claim()
+	result.overlay.forget_resolved()
+	LayoutSeat.seat_vertical(result.layout, result.catalogue, result.overlay, result.vertical)
+	MazeRule.of(result.catalogue).adopt(result.overlay)
 
 ## A space's record as text, its `scores` left out wherever they stand.
 func signature(record: Dictionary) -> String:

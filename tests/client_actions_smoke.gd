@@ -55,6 +55,7 @@ func run() -> void:
 	DirAccess.make_dir_recursive_absolute(ROOT)
 	patterns()
 	acceptance_variable()
+	acceptance_speech()
 	await acceptance_gag_and_zone()
 	acceptance_loop_bound()
 	rules()
@@ -98,6 +99,47 @@ func patterns() -> void:
 		if not captured(opened, line).is_empty():
 			hits += 1
 	check(expected > 0 and hits == expected, "on %d recorded lines the pattern finds every door opened, and nothing else: %d of %d" % [recorded().size(), hits, expected])
+
+func place(tag: String, start: int, end: int) -> Dictionary:
+	return {"tag": tag, "id": 1, "start": start, "end": end}
+
+func acceptance_speech() -> void:
+	var made: CommandEngine = engine()
+	typed(made, "#action >unlocks ^&3 unlocks the $1.=open $1")
+	typed(made, "#action >asked ^$1 tells you '&2'=tell $1 yes")
+	sent.clear()
+	var said: String = "Bob tells you 'Orc unlocks the gate.'"
+	var whole: Array = [place("tell", 0, said.length())]
+	made.hear_output(said + "\r\n", false, whole)
+	check(sent == ["tell Bob yes"], "ACCEPTANCE: a tell fires the rule written for it and no other: %s" % [sent])
+	sent.clear()
+	made.hear_output("An Orc unlocks the gate.\r\n")
+	check(sent == ["open gate"], "ACCEPTANCE: the game's own line still fires: %s" % [sent])
+	sent.clear()
+	made.hear_output("\u001b[32m" + said + "\u001b[0m\r\nAn Orc unlocks the hatch.\r\n", false, whole)
+	check(sent == ["tell Bob yes", "open hatch"], "in one chunk each line has its own speech: %s" % [sent])
+	sent.clear()
+	made.hear_output(said.left(20), false, [place("tell", 0, 20)])
+	var rest: Dictionary = place("tell", 0, said.length() - 20)
+	rest["continued"] = true
+	made.hear_output(said.substr(20) + "\r\n", false, [rest])
+	check(sent == ["tell Bob yes"], "a tell split between two chunks is still speech: %s" % [sent])
+	sent.clear()
+	var astral: String = "\U01F600 waves.\r\n"
+	made.hear_output(astral + said + "\r\n", false, [place("tell", astral.length() + 1, astral.length() + 1 + said.length())])
+	check(sent == ["tell Bob yes"], "a character outside the basic plane moves no range: %s" % [sent])
+	sent.clear()
+	made.hear_output("Bob tells you 'one\r\nOrc unlocks the gate.'\r\n", false, [place("tell", 0, 43)])
+	check(sent.is_empty(), "the second line of a tell is speech: %s" % [sent])
+	made.hear_output(said + "\r\n")
+	check(sent.has("open gate"), "without ranges an older mapper's line fires as before: %s" % [sent])
+	var link := MumeLink.new()
+	var got: Array = []
+	link.terminal_output.connect(func(_text: String, _source: String, _go_ahead: bool) -> void: got.append_array(link.terminal_places))
+	var sent_frame: Array = ProtocolFrames.terminal_output(said + "\r\n", "mud", false, whole)
+	link.receive_package(str(sent_frame[0]), JSON.stringify(sent_frame[1]))
+	check(got.size() == 1 and link.terminal_places.is_empty(), "the link hands on a chunk's ranges with that chunk: %s" % [got])
+	link.free()
 
 func acceptance_variable() -> void:
 	var made: CommandEngine = engine()

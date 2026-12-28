@@ -21,6 +21,8 @@ func run() -> void:
 	rng.seed = 877
 	leaves_rule(rng)
 	leaves_materials()
+	wood_beside(rng)
+	bare_wood()
 	round_crowns()
 	print("Foliage clear rules smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
@@ -83,6 +85,64 @@ func leaves_rule(rng: RandomNumberGenerator) -> void:
 	check(is_equal_approx(float(mat.get_shader_parameter("cut_under")), SightCone.Land.DEPTH_HIGH), "Land cut high sets DEPTH_HIGH")
 	check((mat.get_shader_parameter("cut_away") as Vector2).is_equal_approx(Vector2(SightCone.Land.FROM_HIGH, SightCone.Land.FULL_HIGH)), "Land cut high sets FROM_HIGH and FULL_HIGH")
 
+func wood_beside(rng: RandomNumberGenerator) -> void:
+	var tree := ArrayMesh.new()
+	for part: String in ["wood", "leaves"]:
+		var box := BoxMesh.new()
+		GpuReadback.add_surface(tree, Mesh.PRIMITIVE_TRIANGLES, box.get_mesh_arrays())
+		var own := StandardMaterial3D.new()
+		own.resource_name = part
+		tree.surface_set_material(tree.get_surface_count() - 1, own)
+	var leaves: ShaderMaterial = Palette.foliage(Palette.shade(null, Color.WHITE, 1.0, 0.0, Palette.DETAIL_NONE))
+	var wood := Palette.crowned(leaves, tree, 0) as ShaderMaterial
+	var crown := Palette.crowned(leaves, tree, 1) as ShaderMaterial
+	check(wood.shader == CANOPY_SHADER and is_same(wood, Palette.crowned(leaves, tree, 0)), "Wood keeps the canopy shader, in one material")
+	check(crown.get_shader_parameter("cone_share") == null and leaves.get_shader_parameter("cone_share") == null, "Leaves keep the whole width of the cone")
+	var brown: ShaderMaterial = Palette.foliage(Palette.shade(null, Color(0.5, 0.4, 0.3), 1.0, 0.0, Palette.DETAIL_NONE))
+	var other := Palette.crowned(brown, tree, 0) as ShaderMaterial
+	check(not is_same(other, wood) and other.get_shader_parameter("tint") == brown.get_shader_parameter("tint"), "Each plant's wood keeps its own colour")
+	var given: Variant = wood.get_shader_parameter("cone_share")
+	var share: float = float(given) if given != null else 1.0
+	var reached: int = 0
+	var standing: int = 0
+	for case: int in range(200):
+		var turn: float = rng.randf_range(0.0, TAU)
+		var tilt: float = rng.randf_range(OrbitRig.PITCH_LEAST, OrbitRig.PITCH_MOST)
+		var figure: Vector3 = SightCone.figure(Vector3.ZERO)
+		var eye: Vector3 = figure + Vector3(sin(turn) * cos(tilt), sin(tilt), cos(turn) * cos(tilt)) * rng.randf_range(12.0, 160.0)
+		var line: Vector3 = figure - eye
+		var across: Vector3 = line.cross(Vector3.UP).normalized()
+		var along: float = rng.randf_range(0.2, 0.9)
+		var reach: float = SightCone.RADIUS * (SightCone.AT_EYE + along)
+		var beside: Vector3 = eye + line * along + across * reach * rng.randf_range(0.5, 0.95)
+		if SightCone.amount(eye, figure, SightCone.RADIUS * share, beside) > 0.0:
+			reached += 1
+		if SightCone.amount(eye, figure, SightCone.RADIUS * share, eye + line * along) < 1.0:
+			standing += 1
+	check(reached == 0, "A trunk beside the line, inside the leaves' rim, stays whole (%d of 200 were cut)" % reached)
+	check(standing == 0, "A trunk on the line to the figure is left out (%d of 200 stood)" % standing)
+
+func bare_wood() -> void:
+	var read: int = 0
+	var leafy: PackedStringArray = []
+	var listed: Dictionary = PlantColours.models()
+	for model: String in listed:
+		var path: String = "res://assets/props/%s.glb" % model
+		if str(listed[model]) != "dead_wood" or not ResourceLoader.exists(path):
+			continue
+		var scene: Node = (load(path) as PackedScene).instantiate()
+		var parts: Array[Node] = scene.find_children("*", "MeshInstance3D", true, false)
+		if scene is MeshInstance3D:
+			parts.append(scene)
+		for part: Node in parts:
+			var mesh: Mesh = (part as MeshInstance3D).mesh
+			for surface: int in range(mesh.get_surface_count()):
+				read += 1
+				if Palette.is_leaves(mesh, surface):
+					leafy.append(model.get_file())
+		scene.free()
+	check(read >= 7 and leafy.is_empty(), "Every model listed as dead wood is taken as wood (%d surfaces read, as leaves: %s)" % [read, ", ".join(leafy)])
+
 func model_aim() -> void:
 	var feet := Vector3(3.0, 1.5, -2.0)
 	var sliver := BoxMesh.new()
@@ -144,7 +204,7 @@ func round_crowns() -> void:
 		mesh.surface_set_material(mesh.get_surface_count() - 1, own)
 	var leaves: ShaderMaterial = Palette.foliage(Palette.shade(null, Color.WHITE, 1.0, 0.0, Palette.DETAIL_NONE))
 	check(not Palette.is_leaves(mesh, 0) and Palette.is_leaves(mesh, 1), "A woodBark surface is wood, a leafsGreen one leaves")
-	check(Palette.crowned(leaves, mesh, 0) == leaves, "Bark keeps its own normals (Palette.crowned() leaves its material as it is)")
+	check((Palette.crowned(leaves, mesh, 0) as ShaderMaterial).get_shader_parameter("crown") == null, "Bark keeps its own normals")
 	var crowned := Palette.crowned(leaves, mesh, 1) as ShaderMaterial
 	var crown: Vector4 = crowned.get_shader_parameter("crown")
 	check(crown.w > 0.0 and crown.w < 1.0, "Leaves lean out from the crown's middle, short of wholly (%.2f)" % crown.w)

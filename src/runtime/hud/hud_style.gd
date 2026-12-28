@@ -196,6 +196,15 @@ static func pad_to_hit(button: Button, drawn: Vector2) -> Vector2:
 		box.content_margin_bottom = pad.y
 	return pad
 
+static func art_button(button: Button, picture: Texture2D, drawn: float) -> void:
+	bare_button(button, "")
+	button.icon = picture
+	button.expand_icon = true
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.custom_minimum_size = Vector2(HIT, HIT)
+	pad_to_hit(button, Vector2(drawn, drawn))
+	keep_keys_away(button)
+
 static func window_head(title: Label, close: Callable, actions: Array[Control] = [], button: Button = null) -> HBoxContainer:
 	var head := HBoxContainer.new()
 	head.name = "WindowHead"
