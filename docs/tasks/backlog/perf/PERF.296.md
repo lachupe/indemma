@@ -31,3 +31,7 @@ ConsoleLines owns console.line. Keep the change local to ConsolePanel formatting
 ## Validation
 
 Run tests/wave5_ux_smoke.gd, tests/emote_picker_smoke.gd and tests/tell_echo_smoke.gd for identical tagged and untagged output. User approved implementation on 28 December. Measure long lines separately. No tests or bakes on Arch.
+
+## Acceptance
+
+- Preserve all existing markup and link behaviour, including Unicode, echo and emote paths. - Avoid scanning every suffix of a plain line and bound comparisons where links are possible.
