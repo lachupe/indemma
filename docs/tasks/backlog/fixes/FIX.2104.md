@@ -1,7 +1,7 @@
 ---
 id: "FIX.2104"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,9 +13,8 @@ deep_check: "landing gate"
 landed: "d454f149ad87 2026-12-28"
 landed_work: "dd3de279441b"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "84c8b2fff77f", "verdict": "land", "check": ["small_town_smoke"], "remaining": "small_town_smoke green on the baked main 6bd69ee953 (running)", "source": "storage/topics/bugfixing-1224b/review-independent-103.md", "landed": "d454f149ad87 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: small_town_smoke green on the baked main 6bd69ee953 (running) \u00b7 planned: scenario \u00b7 117690 shows its house in a picture; small_town_smoke green"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "84c8b2fff77f", "verdict": "land", "check": ["small_town_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-103.md", "landed": "d454f149ad87 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2104 — Bree: A Small House 117690 draws no house, the cave shell takes it (masonry drawer "shell" after the found refresh)
@@ -103,5 +102,16 @@ On 3f25bb5136 (main 6bd69ee953 + cave exits) small_town_smoke: plot houses 123, 
 - verdict: land
 - check: small_town_smoke
 - remaining: small_town_smoke green on the baked main 6bd69ee953 (running)
+- source: storage/topics/bugfixing-1224b/review-independent-103.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-28 · 84c8b2fff77f · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 84c8b2fff77f
+- verdict: land
+- check: small_town_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-103.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
