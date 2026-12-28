@@ -101,6 +101,8 @@ def build(space: str, spec: dict) -> dict:
         out["gem"] = True
     if spec.get("door_foot"):
         out["door_foot"] = spec["door_foot"]
+    if spec.get("lamp") is False:
+        out["lamp"] = False
     return out
 
 

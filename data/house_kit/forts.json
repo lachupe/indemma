@@ -240,6 +240,7 @@
 			"rooms": ["1835", "1838"],
 			"old": false,
 			"door_foot": [0, 0, -6.1],
+			"lamp": false,
 			"from": [
 				"Tallest and most high of the towers that stands upon Tuna",
 				"Raised above the Great Square upon a dais, stands the lofty tower of the Eldalie.",
