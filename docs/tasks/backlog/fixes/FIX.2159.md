@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "With Discovery on, no row of the window names an unfound way; found, the row is there"}
 topic_plan: "self"
 fast_check: "the smoke"
 deep_check: "the smoke over all hidden ways of the map"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/bugfixing-joint-1228b"
+worktree: "mume3d-bf-2017"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2017", "branch": "fix/bugfixing-joint-1228b", "started": "2026-12-28T09:54:59Z"}
 ---
 
 # FIX.2159 — The room details window names a hidden way up or down before it is found
