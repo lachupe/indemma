@@ -81,3 +81,7 @@ Cause: _stand in map_lighting.gd gave the window share only to a room lit by its
 ## Decisions and evidence
 
 28 Dec: landing gate PASSED on 20fe481bb6 (6 of 6 and 12 Python modules, 252 s, run 1228-065152-2365614).
+
+## Decisions and evidence
+
+28 Dec, the user, asked with 2126-sheet.png: "would be great". Accepted. On main as fix/bugfixing-nobake-1228g @ 0065408d54, gate running, no bake.
