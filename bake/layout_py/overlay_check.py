@@ -64,7 +64,7 @@ SPACE_FIELDS = {
 }
 
 PLACEMENT_KEYS = ("at", "facing", "scale")
-WAY_PLACEMENT_KEYS = ("at", "facing", "scale", "reach")
+WAY_PLACEMENT_KEYS = ("at", "facing", "scale", "reach", "size")
 PLACED_KEYS = ("prop", "at", "facing", "scale", "origin", "evidence", "n", "where", "amount")
 ORIGINS = ("words", "reading", "hand", "seeded", "flag")
 DOOR_LOOKS = ("growth", "rock", "ground", "fence", "wall", "stone", "inlay", "rockdoor")
@@ -883,6 +883,10 @@ def valid_places(value):
         way = item in ("exit:up", "exit:down")
         if not isinstance(placed, dict) or not valid_placement(placed, WAY_PLACEMENT_KEYS if way else PLACEMENT_KEYS):
             return False
+        if way and "size" in placed:
+            size = placed["size"]
+            if not isinstance(size, list) or len(size) != 2 or not all(finite_number(n) and 1.0 <= float(n) <= 2.0 * ROOM_HALF for n in size):
+                return False
         if way and "reach" in placed and not (finite_number(placed["reach"]) and 0.0 < float(placed["reach"]) <= 2.0 * grid.LEVEL_HEIGHT):
             return False
     return True
