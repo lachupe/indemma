@@ -67,3 +67,7 @@ Slice 2 on feat/corner-tools-1228 @ 3b37738b6f: own group's tabs only, one name 
 - check: wave4_dialogs_smoke, last_teller_smoke, test_static_lambda_connect.py
 - source: storage/topics/ux-ui/review-corner-1228.md
 - recorded_by: 005b2e50-c771-5afe-acc0-00004e09fa6d
+
+## Note 2026-12-29
+
+Pictures of the new look (probe/uxui-corner-after-1228 @ 27b3096e45, before the review's fixes) looked at beside the old look and sent to the user on 2026-12-29: titles, one row of tabs, the Asking line, dots on cut rows, the unread notice clear of the group frame. Left: the Whois name box still covers part of its window's title. Asked the user with a drawn picture: lookup window beside the column (recommended) or where ADR 0433 puts it.
