@@ -145,6 +145,7 @@ faces the right way at every size. Table: <storage>/mapedits-1227/ten/work-1019-
 Proposed: the same model at its full 24 m height and about 14 m wide (stretched, no credits), standing in the river. Mock from the
 picture: <storage>/mapedits-1227/ten/carrock-wide-slim.png.
 
-## Question for the user
+## The user's choice, 2026-12-28
 
-- The Carrock at full width would cover nearly all of one of the two river rooms beside it. Keep it 24 m high but make it about half as wide, still standing in the river (recommended), or full width with that river room left as a narrow channel under the cliff?
+Asked full height but half as wide, or full width with one river room as a narrow channel: "I cannot tell without looking at it. Do as recommended, i
+will say if it fits". So: 24 m high, about 14 m wide, standing in the river. The look is not accepted yet: a picture goes to the user.
