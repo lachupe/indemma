@@ -48,3 +48,7 @@ Follows FEAT.866 (the tell, which stays) and FEAT.865 (consent).
 - check: look_exchange_smoke
 - source: <storage>/topics/sharing-1228/review-872.md
 - recorded_by: f4f9633d-52e8-5090-b45b-3bb6686d665e
+
+## Note 2026-12-28
+
+Offered to the coordinator at 72545931: gate green at 9fdfc85d4c, the merge of main on top is not gated (rented machine lacks the new packs).
