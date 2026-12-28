@@ -96,3 +96,7 @@ Cause: lay_all() takes the built rooms from the land pass, which holds no framed
 ## Decisions and evidence
 
 - 2026-12-28, pictures of main 6bd69ee953 (baked), looked at by the Bugfixing main session: 115013, 115519 north and 4033 hold; 22026 north and 22027 east show one smooth grey slab, being looked into (storage/rented/results/probe-look-nb4-1228-1228-075758-3343818/pics/1917_*.png).
+
+## Decisions and evidence
+
+- 2026-12-28, the Bugfixing main session, from the words of 22026, 22027, 22041 (a broad walk with a path on top, a wide view, no battlements named): the city wall of Caras Galadhon keeps its turf crest; the plain low edge is only for places that give none.
