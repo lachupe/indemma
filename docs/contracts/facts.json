@@ -7071,6 +7071,24 @@
    "state": "settled"
   },
   {
+   "id": "corpse.body",
+   "sees": "what a corpse looks like and how it lies: the figure that died, where it fell, the same body again on a return, and for one nobody saw die the living one's body by the name in MUME's line; the human piece only where the line names nobody",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/room_corpses.gd:figure",
+   "record": "",
+   "readers": [
+    "src/runtime/features/container_view.gd",
+    "src/runtime/world/skill_acts.gd",
+    "src/runtime/world/room_occupants_crowd.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [],
+   "drawn_check": "tests/containers_smoke.gd (the corpse's node, model, place and roll after a kill, after a return and for names nobody saw die)",
+   "ticket": "FEAT.513",
+   "state": "settled"
+  },
+  {
    "id": "lying_thing.height",
    "sees": "how high a thing lying on a room's floor stands (the heap, herb patch and observed containers MUME lists there): on the drawn floor under it (shaped floor, level floor, the land, a cave's shell), as the room's people stand",
    "stage": "game runtime",

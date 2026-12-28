@@ -215,9 +215,9 @@ func _workplace(kind: String, object: String, view: EntityView) -> Vector3:
 		if dir.occupants.doors.has(direction):
 			found = dir.occupants.to_global(dir.occupants.inside(dir.occupants.way_point(direction)))
 	elif kind == "corpse":
-		var named: Dictionary = dir.occupants.corpse_of(object, [])
-		if not named.is_empty():
-			return Vector3(named["place"])
+		var known: Vector3 = dir.occupants.corpses.place_of(object)
+		if known.is_finite():
+			return known
 		var listed: Vector3 = corpse_way.call(object) if corpse_way.is_valid() else Vector3.INF
 		if listed != Vector3.INF:
 			return listed
