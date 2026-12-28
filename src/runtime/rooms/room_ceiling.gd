@@ -1,6 +1,7 @@
 extends RefCounted
 
 const DwarvenHall = preload("res://src/runtime/rooms/dwarven_hall.gd")
+const DwarvenFront = preload("res://src/runtime/rooms/dwarven_front.gd")
 
 
 const ROCK: String = "rock"
@@ -129,6 +130,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue = null, overlay: Ma
 		DrawReach.none(hung)
 		hung.sorting_offset = VEIL_AFTER
 		node.add_child(hung)
+	DwarvenFront.close(node, view, catalogue, overlay, plan)
 	return node
 
 static func height_over(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, point: Vector3) -> float:

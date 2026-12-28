@@ -1,0 +1,125 @@
+extends RefCounted
+
+const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
+const DwarvenHall = preload("res://src/runtime/rooms/dwarven_hall.gd")
+const NODE := "HallFront"
+const PIER := 2.4
+const COURSE := 0.8
+const BLOCK := Grid.SIZE / 6.0
+const OVER_ROOF := 0.08
+const BED := 0.02
+const PROUD := 0.05
+const JOINT := 0.03
+
+static func close(ceiling: MeshInstance3D, view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, plan: Dictionary) -> void:
+	if not bool(plan.get("painted", false)):
+		return
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_uv(RoomCeiling.swatch(str(plan["family"])))
+	for side: int in 4:
+		if not inside_the_hall(view.id, catalogue, overlay, plan, side):
+			wall(tool, plan, side)
+			if RoomCeiling.side_of(plan, side) == RoomCeiling.MOUTH and bool(plan.get("dwarven", false)):
+				front(tool, side, float(plan["edge"]), crown(plan) + RoomCeiling.FACE_OVER)
+	if not RoomCeiling.broken_stone(plan):
+		roof(tool, plan)
+	var node := MeshInstance3D.new()
+	node.name = NODE
+	node.mesh = RoomCeiling.lifted(tool.commit(), view.ground_facts.relief, int(plan["turn"]), float(plan["scale"]))
+	node.material_override = RoomCeiling.material_for(view, plan)
+	DrawReach.none(node)
+	ceiling.add_child(node)
+
+static func inside_the_hall(id: String, catalogue: MapCatalogue, overlay: MapOverlay, plan: Dictionary, side: int) -> bool:
+	if RoomCeiling.side_runs_on(plan, side):
+		return true
+	var other := RoomCeiling.beside_one(catalogue, id, posmod(side - int(plan["turn"]), 4))
+	var hall := str(plan.get("hall_id", ""))
+	return not hall.is_empty() and not other.is_empty() and str(RoomCeiling.hall_of(catalogue, overlay, other).get("id", "")) == hall
+
+static func crown(plan: Dictionary) -> float:
+	var half := Grid.SIZE * 0.5
+	return maxf(height(plan, 0.0, 0.0), maxf(height(plan, 0.0, -half), height(plan, 0.0, half)))
+
+static func height(plan: Dictionary, x: float, z: float) -> float:
+	return RoomCeiling.dome_height(plan, x, z) if bool(plan.get("domed", false)) else RoomCeiling.vault_height(plan, z)
+
+static func wall(tool: SurfaceTool, plan: Dictionary, side: int) -> void:
+	var half := Grid.SIZE * 0.5
+	var normal: Vector3 = RoomCeiling.NORMALS[side]
+	var edge := float(plan["edge"])
+	var skirts: Array = plan.get("skirts", [])
+	var skirt := float(skirts[posmod(side - int(plan["turn"]), 4)]) if not skirts.is_empty() else -1.0
+	var bottom := (minf(skirt, edge) if skirt >= 0.0 else edge) - 0.05
+	var top := crown(plan)
+	if side % 2 == 1 and RoomCeiling.side_of(plan, side) != RoomCeiling.MOUTH:
+		top = height(plan, 0.0, normal.z * half)
+	if side % 2 == 0 and plan.get("hall", Rect2()).has_area():
+		top = edge + float(plan["rise"])
+	top += RoomCeiling.FACE_OVER
+	var reach := half + PROUD
+	var uv := RoomCeiling.swatch(str(plan["family"]))
+	flat(tool, normal, BED + half, Vector2(-reach, reach), Vector2(bottom, top), 0.55, uv)
+	var courses := maxi(1, roundi((top - bottom) / COURSE))
+	var tall := (top - bottom) / courses
+	for course: int in courses:
+		var from := -half - (BLOCK * 0.5 if course % 2 == 1 else 0.0)
+		var index := 0
+		while from < half:
+			var low := maxf(from, -half)
+			var high := minf(from + BLOCK, half)
+			from += BLOCK
+			index += 1
+			if high - low < 0.1:
+				continue
+			var shade := 0.84 + 0.18 * (RoomCeiling.lattice(side + 1, course, index) * 0.5 + 0.5)
+			var across := Vector2(-reach if low < -half + 0.1 else low + JOINT, reach if high > half - 0.1 else high - JOINT)
+			var rise := Vector2(bottom + tall * course + JOINT, bottom + tall * (course + 1) - JOINT)
+			flat(tool, normal, reach, across, rise, shade, uv)
+
+static func flat(tool: SurfaceTool, normal: Vector3, out: float, across: Vector2, rise: Vector2, shade: float, uv: Vector2) -> void:
+	var along := Vector3(absf(normal.z), 0.0, absf(normal.x))
+	var bed := normal * out
+	RoomCeiling.quad(tool, bed + along * across.x + Vector3.UP * rise.x, bed + along * across.y + Vector3.UP * rise.x,
+		bed + along * across.y + Vector3.UP * rise.y, bed + along * across.x + Vector3.UP * rise.y, normal, Color(shade, shade, shade), uv)
+
+static func roof(tool: SurfaceTool, plan: Dictionary) -> void:
+	var half := Grid.SIZE * 0.5
+	var step := Grid.SIZE / RoomCeiling.COURSES
+	var columns := RoomCeiling.COURSES if bool(plan.get("domed", false)) else 1
+	var wide := Grid.SIZE / columns
+	var hole: Rect2 = plan["hole"]
+	var gaps: Array[Rect2] = []
+	if hole.has_area():
+		gaps.append(hole)
+	var uv := RoomCeiling.swatch(str(plan["family"]))
+	for course: int in RoomCeiling.COURSES:
+		for column: int in columns:
+			for piece: Rect2 in RoomCeiling.pieces_of(-half + wide * column, -half + wide * (column + 1),
+					-half + step * course, -half + step * (course + 1), gaps):
+				var corners: Array[Vector3] = []
+				for at: Vector2 in [piece.position, Vector2(piece.end.x, piece.position.y), piece.end, Vector2(piece.position.x, piece.end.y)]:
+					corners.append(Vector3(at.x, height(plan, at.x, at.y) + OVER_ROOF, at.y))
+				RoomCeiling.quad(tool, corners[0], corners[1], corners[2], corners[3], Vector3.UP, Color(0.6, 0.6, 0.6), uv)
+
+static func front(tool: SurfaceTool, side: int, edge: float, top: float) -> void:
+	var half := Grid.SIZE * 0.5
+	var normal: Vector3 = RoomCeiling.NORMALS[side]
+	var along := Vector3(absf(normal.z), 0.0, absf(normal.x))
+	var thick := normal.abs()
+	var plane := normal * (half - 0.15)
+	var head := edge - 0.6
+	for hand: float in [-1.0, 1.0]:
+		var centre := plane + along * hand * (half - PIER * 0.5)
+		DwarvenHall.block(tool, centre + Vector3.UP * head * 0.5, along * PIER + thick * 0.9 + Vector3.UP * head, 0.68)
+		DwarvenHall.support(tool, centre + normal * 0.45, head, DwarvenHall.SHAFT_WIDTH, 0.5, true, normal)
+		for tier: int in 3:
+			var reach := 1.4 - tier * 0.45
+			var corbel := plane + along * hand * (half - PIER - reach * 0.5) + Vector3.UP * (head - 0.18 - tier * 0.36)
+			DwarvenHall.block(tool, corbel, along * reach + thick * 0.9 + Vector3.UP * 0.36, 0.93 - tier * 0.08)
+	DwarvenHall.block(tool, plane + Vector3.UP * (head + 0.35), along * Grid.SIZE + thick * 1.1 + Vector3.UP * 0.7, 0.85)
+	DwarvenHall.block(tool, plane + Vector3.UP * (top - 0.15), along * Grid.SIZE + thick * 1.2 + Vector3.UP * 0.4, 1.0)
+	for face: Vector3 in [normal, -normal]:
+		for i: int in roundi(Grid.SIZE):
+			DwarvenHall.lozenge(tool, plane + face * 0.55 + along * (i + 0.5 - half) + Vector3.UP * (head + 0.35), face, 0.45)
