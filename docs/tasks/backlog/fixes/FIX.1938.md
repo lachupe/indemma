@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["FEAT.776"]
+verification: {"scenario": "A hidden way up or down in a cave room shows no opened rock before it is found; once found its rock, ceiling or floor is open"}
+topic_plan: "self"
+fast_check: "test_cave_shell_ways.py"
+deep_check: "count over every hidden way of the map; pictures of 123225 after the bake"
 ---
 
 # FIX.1938 — Rock round a hidden way up or down in a cave passage opens only once the way is found
