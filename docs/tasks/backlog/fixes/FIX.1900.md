@@ -37,6 +37,12 @@ props_smoke with a case for a log beside water
 <Conclusions needed to continue; links to research/logs, not pasted transcripts.
 Mark proposals and name who decided each change.>
 
+2026-12-28. Room 12356's words: "A few fallen trees remain lodged near an eroding slope". The log kind had no rule for dry land, so its place at the north edge stood in the water.
+Rule: a log whose words name a bank, shore, beach, ledge, slope or water's edge, and nothing in the water, lies where the game draws no water over its centre or rim (src/runtime/ground/water_quads.gd, the rule of the drawn sheet itself). A named side is kept where it has dry ground, else the nearest dry ground. Kinds and words: data/props/ashore.json. Logs the words put in the water stay there.
+A room with no wholly dry place keeps today's place: 105840, its six logs unchanged. A "least wet" rule would need a threshold picked by hand.
+Rooms whose words ask for it: 5538, 12356, 16577, 104337, 105839, 105840. Logs that move: both of 12356, one of 104337, both of 105839.
+No bake. Not covered: a later reseat of props still does not ask about water. Review: storage/bugfixing-ten-1227/review-1900.md.
+
 ## Handoff / resume
 
 Updated: <date and timezone>
