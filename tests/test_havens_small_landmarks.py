@@ -3,6 +3,7 @@ import gzip
 import json
 import unittest
 import zlib
+from unittest import mock
 
 import numpy as np
 
@@ -446,6 +447,14 @@ class HavensMiniatureSites(unittest.TestCase):
             size = np.ptp(corners.reshape(-1, 3), axis=0)
             for name, value in zip(("width", "height", "depth"), size, strict=True):
                 self.assertAlmostEqual(piece.get("whole", piece)[name], value, places=2, msg=(half, name))
+
+    def test_the_check_fails_when_the_land_under_a_road_has_moved(self):
+        for half, (gem, _line) in small.APPROACHES.items():
+            with mock.patch.object(small.small_ground, "land_moved", return_value="the land moved") as moved:
+                self.assertEqual(1, small.check_existing(OUT, half, WORLD))
+            world, asked, marks = moved.call_args.args
+            self.assertEqual((WORLD, gem), (world, asked))
+            self.assertTrue(marks, half)
 
     def test_the_gate_faces_its_room_and_stands_at_the_shared_side(self):
         for half, (room, cell, way_in) in GATE_ROOMS.items():

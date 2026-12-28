@@ -1387,7 +1387,7 @@ def triangle_split(data: dict, lod: int) -> dict[str, int]:
     return split
 
 
-def check_existing(out_dir: Path, half: str) -> int:
+def check_existing(out_dir: Path, half: str, world_dir: Path = ROOT / "data/world") -> int:
     expected = input_fingerprint(half)
     name = f"havens_{half}"
     for suffix in ("", "_LOD1", "_LOD2"):
@@ -1401,6 +1401,11 @@ def check_existing(out_dir: Path, half: str) -> int:
         found = doc.get("asset", {}).get("extras", {}).get("havens_small_fingerprint", "")
         if found != expected:
             print(f"FAIL: {target} fingerprint {found[:12]} != current {expected[:12]}", file=sys.stderr)
+            return 1
+    if half in APPROACHES:
+        moved = small_ground.land_moved(world_dir, APPROACHES[half][0], doc["asset"]["extras"].get("road_land", []))
+        if moved:
+            print(f"FAIL: {target}: {moved}", file=sys.stderr)
             return 1
     print(f"OK: {out_dir / name}.glb (+ LOD1/LOD2) matches current town inputs ({expected[:12]})")
     return 0
@@ -1419,15 +1424,14 @@ def main() -> int:
         out_dir = ROOT / out_dir
 
     halves = ("harlond", "forlond") if args.half == "both" else (args.half,)
-    if args.check:
-        rc = 0
-        for h in halves:
-            rc |= check_existing(out_dir, h)
-        return rc
-
     world_dir = Path(args.world)
     if not world_dir.is_absolute():
         world_dir = ROOT / world_dir
+    if args.check:
+        rc = 0
+        for h in halves:
+            rc |= check_existing(out_dir, h, world_dir)
+        return rc
 
     for h in halves:
         data = load_havens_data(world_dir, h)
