@@ -1,12 +1,14 @@
 ---
 id: "FIX.2226"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+closed: "2026-12-28"
+superseded_by: "FIX.2147"
 ---
 
 # FIX.2226 — The floor hole over a covered way down is cut before the player finds it
@@ -49,3 +51,7 @@ Blockers / unverified: <explicit, or none>
 ## Cause
 
 Read from the code, not yet seen running: src/shared/rooms/room_floor.gd:57-72 and :309-330 and stair_hole at src/runtime/rooms/room_exits.gd:651 cut the floor opening without asking whether the way is concealed, while the stairs, models and lamp over it are left out. At most 77 indoor rooms; which of them really cut a hole needs the engine. Fix: ask the same concealment the way pieces ask, and cut when the way is found; about 10 to 20 lines and a smoke test. Findings: storage/topics/house-kit-1228/HIDDEN-ENTRANCES.md.
+
+## Superseded 2026-12-28 by FIX.2147
+
+same fault, already cured by FIX.2147: fix/2147-hidden-floor-hole-1228 @ 953a1245cf, review LAND, waits for the bake in fix/bugfixing-joint-1228b; covers down_hole_anchor and stair_hole
