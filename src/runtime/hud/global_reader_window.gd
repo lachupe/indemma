@@ -529,7 +529,8 @@ func _update_index_status(posts: Array[Dictionary], docs: Array[Dictionary], lis
 				index_status.text = "0 posts · %s" % mode_label
 		else:
 			var suffix: String = " · loading…" if paging else ""
-			index_status.text = "%d posts · %s%s" % [posts.size(), mode_label, suffix]
+			var amount: String = "%d of %d" % [unread_count, posts.size()] if str(list_meta.get("mode", "unread")) == "unread" and not paging else "%d posts" % posts.size()
+			index_status.text = "%s · %s%s" % [amount, mode_label, suffix]
 		index_status.visible = true
 	elif active_section == "help":
 		var subj_count: int = state.help_subjects.size()
