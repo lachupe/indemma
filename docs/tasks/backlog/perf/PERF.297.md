@@ -53,3 +53,7 @@ Laptop 2026-12-28, probe 1ff575cbe5: no primitive change at sizes 90 and 165, no
 ## Note 2026-12-28
 
 Laptop 2026-12-28, second check 98086a5de4, valid: size 40 689,014 primitives (694,069 at stats 42), size 90 no change, no time difference beyond spread. storage/topics/laptop-1228/RESULTS.md
+
+## Note 2026-12-28
+
+Withhold perf/plant-scale-1228 at 98197c0461 despite gate 7/7 plus 12 Python. 101/101 measured Shire pairs gave 1.10–3.95% fewer primitives but a crown near the wheat switches early on 078 to 079. Isolate responsible batch. Prior global curve already logarithmic, additional smoothstep did not earn its cost. See storage/trees794/zoom/motion.html.
