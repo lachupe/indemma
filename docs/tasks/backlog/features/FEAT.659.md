@@ -50,3 +50,7 @@ Blockers / unverified: none
 ## Green Fields Light kit study, 28 December 2026
 
 User asked to continue improving model quality, LODs and performance and queried the laptop set at Green Fields 3017. Prioritize this illustrative edge within the low-poly work. The current 3017:east|3021:west side rows give six wattle panels, seven dense thickets and two trees (oak, beech). Both trees use Light broadleaf. Compare the fence at near and oblique views and through distance changes, retaining the footprint, contacts, opaque single surface and Light texture budget. Check both kits and actual laptop frame time before changing presets. Scratch in storage/models3017. Related tree work FEAT.794.
+
+## Correction after tracing the Light runtime and rendering the actual meshes
+
+The shared broadleaf is only the catalogue fallback. NatureMeshes.light_from_own_levels and _with_own_levels start at original species LOD1 when installed, bypassing Full leaf crowns. The beech and oak match the sheets at 3017. Offline trials in storage/models3017 reduce beech 1934 to 1296 and oak 1982 to 846 triangles. Two surfaces and leaf cutouts need laptop timings. Wattle trial 132 near and 60 distant, opaque with clearer weave. Check joins and current automatic levels. First look supplied, no changes to game or presets.
