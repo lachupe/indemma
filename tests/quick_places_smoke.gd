@@ -390,6 +390,7 @@ func the_import() -> void:
 func the_map_names_it() -> void:
 	var map := MapCatalogue.new()
 	map.index_room({"room_id": "7", "server_id": "107", "name": "Lever Hall", "map_position_enu": [0, 0, 0], "fields": {"terrain": ["CITY"]}, "exits": {}})
+	bake_made_up(map)
 	app.catalogue = map
 	app.body_view.stand("7")
 	app.body_view.confirm_body(true)
