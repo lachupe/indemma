@@ -95,6 +95,23 @@ class Statement(unittest.TestCase):
             self.assertTrue(species == "pine" and height > 0 and 0 <= yaw <= 6.284)
         self.assertFalse(made(rows()).trees)
 
+    def test_pines_can_root_on_inclined_ground_but_not_sheer_faces(self):
+        from bake.side_pieces import frame_hill
+        px, py = fl.point_axes(0, 5, 3, 5)
+        ground = SimpleNamespace(slope=np.ones((len(py), len(px)), dtype=bool))
+        ground.kind = np.full(ground.slope.shape, fl.OPEN)
+        ground.water = np.zeros_like(ground.kind)
+        pines = hillside_spec.Hillside(statement(groves=[[1, 3, 2, 3, "pine"]]))
+        oaks = hillside_spec.Hillside(statement(groves=[[1, 3, 2, 3, "oak"]]))
+        ground.height = np.add.outer(py, px) * CELL
+        self.assertTrue(frame_hill.woodland(pines, ground, px, py, fl.OPEN))
+        self.assertFalse(frame_hill.woodland(oaks, ground, px, py, fl.OPEN))
+        ground.height *= 2
+        self.assertFalse(frame_hill.woodland(pines, ground, px, py, fl.OPEN))
+        ground.height[:] = 0.0
+        ground.height[:, ::2] = 4.0
+        self.assertFalse(frame_hill.woodland(pines, ground, px, py, fl.OPEN))
+
     def test_high_ridges_do_not_raise_the_limit_for_room_ramps(self):
         points = [[0.0, 0.0], [1.0, 170.0]]
         self.assertEqual(hillside_spec.fault(statement(lines=[{"x": 0.0, "points": points}])), "")
