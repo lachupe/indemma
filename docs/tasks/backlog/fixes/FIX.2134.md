@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Exercise TestItemLines and TestCommandRunner against the acceptance cases"}
+topic_plan: "self"
+fast_check: "TestItemLines"
+deep_check: "TestCommandRunner"
 ---
 
 # FIX.2134 — Recognise missed equipment changes without mistaking campfire or container actions for gear
