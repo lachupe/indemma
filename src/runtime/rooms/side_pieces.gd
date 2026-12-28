@@ -44,6 +44,7 @@ var _layouts: Array = []
 var _shapes: Array = []
 var rests: Dictionary = {}
 const STANDS_FROM: float = 0.1
+const COVER_WALL: int = 2
 var kit_meshes: Dictionary = {}
 var kit_looks: Array = []
 var room_a: PackedStringArray = []
@@ -57,6 +58,7 @@ var ring_houses: Dictionary = {}
 var ring_faces: Dictionary = {}
 var arches: Dictionary = {}
 var inside_only: Dictionary = {}
+var wall_cover: Dictionary = {}
 var concealed_frames: Dictionary = {}
 var frame_ways: Dictionary = {}
 var together: Dictionary[String, PackedStringArray] = {}
@@ -531,6 +533,9 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	if not header.get("inside_only") is Dictionary:
 		reason = "the header has no `inside_only` table (MAPEDIT.971 added it): rebake it"
 		return false
+	if not header.get("wall_cover") is Dictionary:
+		reason = "the header has no `wall_cover` table (FIX.1937 added it): rebake it"
+		return false
 	meshes = PackedStringArray(header.get("meshes", []))
 	roles = PackedStringArray(header.get("roles", []))
 	edges = PackedStringArray(header.get("edges", []))
@@ -568,6 +573,7 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	kit_looks = kits.get("looks", []) as Array if kits.get("looks", []) is Array else []
 	held = header.get("held", {}) as Dictionary if header.get("held", {}) is Dictionary else {}
 	rests = TypedRead.dict(header, "rests")
+	wall_cover = TypedRead.dict(header, "wall_cover")
 	inside_only = header.get("inside_only", {}) as Dictionary if header.get("inside_only", {}) is Dictionary else {}
 	concealed_frames = header.get("concealed_frames", {}) as Dictionary if header.get("concealed_frames", {}) is Dictionary else {}
 	frame_ways = TypedRead.dict(header, "frame_ways")

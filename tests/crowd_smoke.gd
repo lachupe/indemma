@@ -966,7 +966,7 @@ func side_rock_obstacles() -> void:
 	records.append_array(pack_side_piece(16.0, 15.0, 0.0, 4.0, 1.5, 0, 4))
 	records.append_array(pack_side_piece(15.0, 16.0, 6.0, 2.0, 1.8, 0, 0))
 	var header: Dictionary = {
-		"schema": SidePieces.SCHEMA, "inside_only": {}, "meshes": meshes, "roles": ["core"],
+		"schema": SidePieces.SCHEMA, "inside_only": {}, "wall_cover": {}, "meshes": meshes, "roles": ["core"],
 		"edges": ["0:east|"], "frames": [""], "tile": SidePieces.TILE,
 		"side_index": {"flags": [SidePieces.CLOSED], "shell": [0], "role_flags": [0], "tile_edges": [[0]], "walls": [-1], "layouts": [], "shapes": []},
 		"count": 6, "tiles": [[0, 0, 0, 6]],

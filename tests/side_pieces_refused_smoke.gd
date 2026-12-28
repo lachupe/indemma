@@ -48,7 +48,7 @@ func expect(ways: BakedEdges, found: int, reads: int, said: int, when: String) -
 func run() -> void:
 	var folder: String = ProjectSettings.globalize_path(test_path("side_pieces_refused_smoke"))
 	DirAccess.make_dir_recursive_absolute(folder)
-	var good: Dictionary = {"schema": SidePieces.SCHEMA, "inside_only": {}, "count": 0, "tiles": [],
+	var good: Dictionary = {"schema": SidePieces.SCHEMA, "inside_only": {}, "wall_cover": {}, "count": 0, "tiles": [],
 		"side_index": {"flags": [], "shell": [], "role_flags": [], "walls": [], "tile_edges": []}}
 	var old: Dictionary = good.duplicate()
 	old["schema"] = SidePieces.SCHEMA - 1
@@ -64,6 +64,10 @@ func run() -> void:
 	old["padding"] = "a file of another length"
 	write_pieces(folder, old)
 	expect(ways, 0, 1, 1, "another refused file in its place")
+	var untabled: Dictionary = good.duplicate()
+	untabled.erase("wall_cover")
+	write_pieces(folder, untabled)
+	expect(ways, 0, 1, 1, "a file without the wall table")
 	write_pieces(folder, good)
 	expect(ways, LOOKUPS, 1, 0, "a good file in its place")
 	OS.remove_logger(refusals)

@@ -1,15 +1,27 @@
+import collections
+import gzip
 import itertools
+import json
 import math
 import os
 import random
 import sys
+import types
 import unittest
+import zlib
 from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from bake.layout_py import built_floor, elevation_read, map_elevation, terrain_facts
+from bake.layout import land_layout
+from bake.layout_py import built_floor, elevation_read, ground_records, map_elevation, terrain_facts
+from bake.layout_py.godot_values import PackedFloat32Array
+from bake.room_rules.side_records import frame_rect
+from bake.shared import game_file, grid
 from bake.shared import relief_height as rh
+from bake.side_pieces import side_compose, side_frames, side_pieces_file, wall_cover
+from bake.ways import way_encode, way_heights, way_records
+from tests.old_bake_support import needs_bake
 from tests.test_layout_ground import made, room, view_of
 
 WAYS = (("east", 1, 0), ("west", -1, 0), ("north", 0, 1), ("south", 0, -1))
@@ -21,6 +33,12 @@ def laid(rooms, elevation, looks=None):
     catalogue.meta["place_people"] = {"rooms": {}}
     catalogue.props.update({name: {} for name in ("rock_floors", "open_skies", "laid_floors", "dry_rooms")})
     return view_of(catalogue, overlay, layout), layout
+
+
+def records(view, layout, shapes):
+    grounds = ground_records.Grounds(types.SimpleNamespace(catalogue=view), layout)
+    grounds.shapes.update({rid: (PackedFloat32Array(shape), []) for rid, shape in shapes.items()})
+    return grounds
 
 
 def pair(first, second, gap, joined=True):
@@ -199,12 +217,118 @@ class SecretSide(unittest.TestCase):
             self.assertEqual([int(found[k]) for k in range(len(bare), len(found), 6)], [2 + rh.STRAIGHT_CODE + rh.RAMP_CODE])
         self.by_both_ways(asked)
 
+    def test_a_levelled_side_keeps_the_found_ramp_of_another_side(self):
+        rooms = {"a": room("a", 0, 0, "INDOORS", {"east": "b", "north": "c"}), "b": room("b", 1, 0, "INDOORS", {"west": "a"}),
+                 "c": room("c", 0, 1, "INDOORS", {"south": "a"})}
+        rooms["a"]["exits"]["east"].update(flags=["EXIT", "DOOR"], door_flags=["HIDDEN"])
+        view, layout = laid(rooms, {"b": 2.3, "c": 4.6})
+        layout.props["wall_cover"] = {"a:north": [600, rh.WALL]}
+        grounds = records(view, layout, {"a": relief(view, layout, "a")})
+        baked, found = list(grounds.relief("a")), list(grounds.found_relief("a"))
+        unlevelled = list(PackedFloat32Array(terrain_facts.found_relief(view, layout, "a")))
+        self.assertNotEqual(baked, list(PackedFloat32Array(relief(view, layout, "a"))))
+        self.assertEqual(found[:len(baked)], baked)
+        self.assertEqual([int(found[k]) for k in range(len(baked), len(found), 6)], [2 + rh.STRAIGHT_CODE + rh.RAMP_CODE])
+        for along in (-8.0, -4.0, 0.0, 4.0, 8.0):
+            self.assertAlmostEqual(rh.side_lift(found, rh.LIFT_AT, 2, along), rh.side_lift(unlevelled, rh.LIFT_AT, 2, along), places=5)
+        self.assertAlmostEqual(rh.drawn_height(found, [], (8.0, 0.0)), 2.3, places=5)
+
     def test_only_the_lower_room_of_a_secret_step_keeps_a_found_relief(self):
         view, layout = self.secret("INDOORS", "INDOORS", 2.3)
         self.assertEqual(terrain_facts.found_relief(view, layout, "b"), [])
         view, layout = pair("INDOORS", "INDOORS", 2.3)
         self.assertEqual(terrain_facts.found_relief(view, layout, "a"), [])
 
+
+def shipped_grounds(folder):
+    stored = game_file.read_file(os.path.join(folder, "layout.var"))
+    table = stored["tables"]["grounds"]
+    shared = stored["defaults"].get(table["defaults"], {})
+    rows = {}
+    for key, n in table["index"].items():
+        raw = table["bytes"][table["starts"][n]:table["starts"][n + 1]]
+        rows[str(key)] = dict(shared, **game_file.decode(zlib.decompress(raw[4:]) if table["packed"] else raw))
+    return rows
+
+
+def shipped_covers(folder, wanted):
+    head = side_pieces_file.read_header(os.path.join(folder, "side_pieces.bin"))
+    with gzip.open(os.path.join(folder, "edges.json.gz"), "rt", encoding="utf-8") as handle:
+        doc = json.load(handle)
+    of = collections.defaultdict(list)
+    for edge in doc["edges"]:
+        for rid in (edge.get("a"), edge.get("b")):
+            if rid:
+                of[rid].append(edge)
+    faces = {}
+    for frame in doc["frames"].values():
+        if not wanted & frame["rooms"].keys():
+            continue
+        by = collections.defaultdict(list)
+        for rid, row in frame["rooms"].items():
+            by[int(row[4])].append(rid)
+        for storey, rids in by.items():
+            here = {rid: {"rect": list(frame_rect.lattice_rect(frame["rooms"][rid])), "floor": frame["rooms"][rid][5]} for rid in rids}
+            own = [side_compose.void_way(e) for rid in sorted(here) for e in of.get(rid, ())]
+            rest = side_frames.rests(here, {rid: here[rid]["rect"] for rid in rids}, own, 0, frozenset())
+            faces.update(wall_cover.faces_of(here, own + rest, storey * grid.LEVEL_HEIGHT))
+    return wall_cover.table(faces, head["edges"], head["side_index"], head["inside_only"])
+
+
+def shipped_folder(case, *more):
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    folder = os.environ.get("MUME_WORLD_FINE") or os.path.join(root, "data", "world")
+    names = ("layout.var", "side_pieces.bin", "edges.json.gz") + more
+    if not all(os.path.exists(os.path.join(folder, name)) for name in names):
+        case.skipTest("no %s in %s" % (", ".join(names), folder))
+    return folder
+
+
+def land_feet(folder):
+    feet = []
+    for rid, ends in way_records.game_ends(folder).items():
+        for direction, record in ends.items():
+            anchor = way_encode.decode(record, direction) if isinstance(record, dict) and record.get("way") else {}
+            if way_heights.drawn(anchor) and way_heights.on_land(direction, anchor):
+                feet.append((rid, direction, anchor))
+    return feet
+
+
+class ShippedFound(unittest.TestCase):
+    @needs_bake
+    def test_every_room_with_a_found_relief_keeps_its_baked_one_in_front(self):
+        folder = shipped_folder(self)
+        rooms = {rid: (list(row.get("rl") or []), list(row["hr"])) for rid, row in shipped_grounds(folder).items() if row.get("hr") is not None}
+        covers = shipped_covers(folder, set(rooms))
+        grounds = records(None, types.SimpleNamespace(props={"wall_cover": covers}), {rid: baked for rid, (baked, _) in rooms.items()})
+        levelled, broken = [], []
+        for rid, (shipped, found) in sorted(rooms.items()):
+            with mock.patch.object(terrain_facts, "found_relief", return_value=found):
+                baked, after = list(grounds.relief(rid) or []), list(grounds.found_relief(rid))
+            if baked != shipped:
+                levelled.append(rid)
+            if after[:len(baked)] != baked or len(after) - len(baked) != len(found) - len(shipped):
+                broken.append(rid)
+        self.assertEqual(broken, [], "%d rooms with found rows, %d of them levelled (%s), broken %s" % (len(rooms), len(levelled), levelled, broken))
+
+    @needs_bake
+    def test_no_foot_on_land_stands_where_a_levelled_wall_moves_the_floor(self):
+        folder = shipped_folder(self, "ways.json.gz")
+        grounds, feet = shipped_grounds(folder), land_feet(folder)
+        covers = shipped_covers(folder, {rid for rid, _, _ in feet})
+        shapes = records(None, types.SimpleNamespace(props={"wall_cover": covers}), {rid: grounds[rid].get("rl") or [] for rid, _, _ in feet})
+        levelled, moved = [], []
+        for rid, direction, anchor in feet:
+            row = grounds[rid]
+            bare, after = list(row.get("rl") or []), list(shapes.relief(rid) or [])
+            if after == bare or land_layout.surfaced_record(row):
+                continue
+            levelled.append(rid)
+            scale, edge = min(float(row.get("s", 1.0)), 1.0), list(row.get("ed") or [])
+            spots = [(point[0] * scale, point[2] * scale) for point in way_heights.samples(direction, anchor)]
+            if any(abs(rh.drawn_height(bare, edge, at) - rh.drawn_height(after, edge, at)) > 0.005 for at in spots):
+                moved.append("%s %s %s" % (rid, direction, anchor["way"]))
+        self.assertEqual(moved, [], "%d feet on land, %d of them in levelled rooms (%s), moved %s" % (len(feet), len(levelled), levelled, moved))
 
 
 if __name__ == "__main__":
