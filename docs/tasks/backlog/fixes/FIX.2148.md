@@ -10,11 +10,12 @@ verification: {"scenario": "no built room shows a hidden way up before it is fou
 topic_plan: "self"
 fast_check: "a smoke over all such rooms, red first"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2148-hidden-way-up-1228"
 worktree: "mume3d-bf-2017"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2017", "branch": "fix/2148-hidden-way-up-1228", "started": "2026-12-28T06:08:17Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "88af0e3e7158", "verdict": "land", "check": ["ways_up_down_smoke"], "remaining": "the bake (8t and after); a move sent through the navigator is not tested; pictures after the bake", "source": "storage/topics/bugfixing-1224b/review-independent-104.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2148 — A hidden way up shows its stair or ladder, and the hole in the ceiling, before it is found
@@ -53,3 +54,15 @@ Implemented: nothing
 Validation: none
 Next action: red smoke
 Blockers / unverified: none
+
+## Independent review 2026-12-28 · 88af0e3e7158 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 88af0e3e7158
+- verdict: land
+- check: ways_up_down_smoke
+- remaining: the bake (8t and after); a move sent through the navigator is not tested; pictures after the bake
+- source: storage/topics/bugfixing-1224b/review-independent-104.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
