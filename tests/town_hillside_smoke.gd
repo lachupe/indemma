@@ -28,6 +28,7 @@ func run() -> void:
 	var map := made_up_map()
 	check_shown_storey(map)
 	check_walked_floor(map)
+	check_drawn_floor(map)
 	check_rooms_beside(map)
 	print("town hillside smoke %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
@@ -168,6 +169,18 @@ func check_walked_floor(map: MapCatalogue) -> void:
 	room.ground_facts.on_slope = map.layout.ground.on_slope(LOW)
 	check(ShapedRooms.beside_floor(room, Vector3(0.0, 5.25, -7.0)) > Grid.LEVEL_HEIGHT, "a room of no slope is measured from its own level")
 	room.free()
+
+func check_drawn_floor(map: MapCatalogue) -> void:
+	map.layout.grounds[HIGH] = {"f": FLOOR, "rl": flat_relief(), "ed": slope_edge(6.0)}
+	map.layout.grounds[LOW] = {"f": FLOOR, "rl": flat_relief()}
+	check_eq(RoomFloor.drawn_relief(map, HIGH).size(), 2, "a room of the slope draws its sloping floor")
+	map.layout.rects.realised[HIGH] = true
+	map.layout.rects.realised[LOW] = true
+	check_eq(RoomFloor.drawn_relief(map, HIGH).size(), 2, "and so where a town takes it in from another place")
+	check(not RoomFloor.own_ground(map.layout, LOW), "a room taken in off the slope keeps the town's level")
+	map.layout.rects.realised.erase(HIGH)
+	map.layout.rects.realised.erase(LOW)
+	map.layout.grounds.erase(LOW)
 
 func check_rooms_beside(map: MapCatalogue) -> void:
 	map.layout.grounds.erase(LOW)

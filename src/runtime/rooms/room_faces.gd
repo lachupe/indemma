@@ -388,7 +388,7 @@ static func face_facts(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 			continue
 		if not (bool(step.get("face", false)) or bool(step.get("plinth", false))):
 			continue
-		step["edge"] = PackedFloat32Array() if open or layout.realised(other) or BakedRooms.indoor(catalogue, other) \
+		step["edge"] = PackedFloat32Array() if open or (layout.realised(other) and not layout.ground.on_slope(other)) or BakedRooms.indoor(catalogue, other) \
 			else catalogue.layout.ground.edge(other)
 		step["runs_on"] = face_runs_on(catalogue, id, side, other, float(step.get("ground", step["rise"])))
 		step["spans_own"] = own_spans
