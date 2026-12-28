@@ -5,13 +5,18 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"
 verification: {"scenario": "Exercise char_items_smoke and TestCommandRunner against the acceptance cases"}
 topic_plan: "self"
 fast_check: "char_items_smoke"
 deep_check: "TestCommandRunner"
-implementers: ["codex-inventory"]
 review: {"reviewer": "reviewhighbags", "model": "Codex high", "day": "2026-12-28", "sha": "ad2488b70e", "verdict": "land", "check": ["char_items_smoke", "indemma-libs:TestCommandRunner"], "source": "storage/readings/indemma-info/bags2.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
+implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "codex-inventory"]
+stage: "handed-over"
+branch: "feat/coin-loot-1227@e009c9fdb4"
+worktree: "mume3d-coin"
+stage_note: "PASSED landing gate 17 Godot 18 Python. Pair with indemma-libs feat/inventory-markers @ 7286c77 for markers and loot. No live session."
+assignment: {"session": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "name": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "machine": "archalpha", "worktree": "mume3d-coin", "branch": "feat/coin-loot-1227@e009c9fdb4", "started": "2026-12-28T01:41:04Z"}
 ---
 
 # FEAT.841 — Bound an inventory read with two info markers and preserve hard timeout
