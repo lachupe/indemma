@@ -128,3 +128,7 @@ Decided (Bugfixing, 27 Dec): 12862 north keeps its gate, its own words name the 
 - source: storage/topics/bugfixing-1224b/review-independent-110.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+28 Dec, client half df3f5f9d48 accepted by Bugfixing on 1983-sheet-after.png (12862 closed fence, 12998 and 12864 keep their described gates); in review 117. The gap covers (fix/1983-gap-cover-1228) wait for a bake.
