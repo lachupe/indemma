@@ -11,9 +11,9 @@ requested_at: "2026-11-20T00:58:17Z"
 review: {"reviewer": "Review 1132 game half", "model": "claude-sonnet-5-5", "day": "2026-12-28", "sha": "da22b6734232", "verdict": "land", "check": ["door_leaf_fit_smoke", "test_edges_sides.py"], "source": "<storage>/mapedits-1227/ten/review-1132-client.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
 stage: "handed-over"
-branch: "mapedit/1132-1227@da22b6734232f9725f3ed855c9e07a400bc76275"
+branch: "mapedit/1132-1227@b3bb09b5544b6fd49ee1b565e67ce599f90c22e0"
 worktree: "mume3d-mapedit-1132-1227"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-mapedit-1132-1227", "branch": "mapedit/1132-1227@da22b6734232f9725f3ed855c9e07a400bc76275", "started": "2026-12-28T02:44:59Z"}
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-mapedit-1132-1227", "branch": "mapedit/1132-1227@b3bb09b5544b6fd49ee1b565e67ce599f90c22e0", "started": "2026-12-28T07:53:30Z"}
 ---
 
 # MAPEDIT.1132 — this white boulder does NOT look like an exit
