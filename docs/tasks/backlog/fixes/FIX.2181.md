@@ -35,13 +35,16 @@ Fact and owner: town.hillside in bake/inputs/hillside_spec.py. InstanceSurround 
 ## Validation
 
 Capture rooms: 97313, 97325
-Check: town_hillside_smoke
+Check: town_hillside_smoke and tests/test_hillside.py
 
 ## Decisions and evidence
 
 Both settled first-person views on a3dc2e22ee show a blocked entrance. MapWindow and SideDraw include the neighbouring room while InstanceSurround omits it.
 
+The published layout has a single floor height but lacks relief and edge for the explicitly graded indoor room. Preserve the profile computed by the hillside reader for that room, leave ungraded indoor rooms level, and use the window’s selected rooms to cut the surround at both ends.
+
 ## Handoff / resume
 
 Updated: 2026-12-28 CET
-Next action: Inspect both approaches after the change.
+Commit: 0d6fc23d14 on fix/dwarf-ramp-1228, for integration by the Dwarven Kit lead.
+Next action: Run both checks and inspect the two approaches after the next shared bake.
