@@ -10,12 +10,13 @@ verification: {"scenario": "8033 is shown unfound and found without a crash"}
 topic_plan: "self"
 fast_check: "a repeatable run, red first"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/2145-crash-8033-1228"
-worktree: "mume3d-bf-2035"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2035", "branch": "fix/2145-crash-8033-1228", "started": "2026-12-28T04:48:45Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "0b921fc772a0", "verdict": "land", "check": ["far_levels_smoke"], "remaining": "The reviewer held only for the missing count of affected models and rooms and gave LAND if it is waived; the Bugfixing main session waived it on 2026-12-28: the cure sits in the one rule every such mesh passes, the count changes nothing about it", "source": "storage/topics/bugfixing-1224b/review-independent-101.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/2145-crash-8033-1228@0b921fc772a0ed1c697c98f1a57022787bc6111b"
+worktree: "mume3d-bf-2035"
+stage_note: "No bake. Gate 4 of 5: red only the two bree_small checks of far_levels_smoke, red on main too (f46016c21b rebuilt the Bree model to 5.001 tall and left 3.8753 in data/props/imported_pieces.json)."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2035", "branch": "fix/2145-crash-8033-1228@0b921fc772a0ed1c697c98f1a57022787bc6111b", "started": "2026-12-28T07:29:29Z"}
 ---
 
 # FIX.2145 — The game crashes (signal 11, main thread) when room 8033 is shown with its hidden way south unfound
