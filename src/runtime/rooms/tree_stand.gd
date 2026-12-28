@@ -40,7 +40,23 @@ func opens_from_above() -> bool:
 func spec_of(base: Dictionary, item: Dictionary) -> Dictionary:
 	if not TreeWords.is_one(item):
 		return base
-	return NamedTrees.spec_of(base, read.call(item), sides, NamedTrees.grown_by(catalogue.layout, room.id), NamedTrees.on_open_ground(catalogue, room.id))
+	var spec := NamedTrees.spec_of(base, read.call(item), sides, NamedTrees.grown_by(catalogue.layout, room.id), NamedTrees.on_open_ground(catalogue, room.id))
+	if spec.has(TRUNK) and spec[NamedTrees.STATE] != TreeWords.STUMP:
+		var shelves := shelves_over(catalogue, room.id)
+		if not shelves.is_empty():
+			spec[PropSlots.TREE_SHELVES] = shelves
+	return spec
+
+static func shelves_over(map: MapCatalogue, id: String) -> Array[Rect2]:
+	var shelves: Array[Rect2] = []
+	var layout := map.layout
+	for upper: String in DressingKeepOuts.roads_above(map, id):
+		var scale := RectIndex.shape_back_of(layout, id).get_scale()
+		var metres := Vector2(scale.x, scale.z) * Grid.SIZE
+		var rect := layout.rect_of(upper)
+		var offset := rect.get_center() - layout.centre_of(id)
+		shelves.append(Rect2((Vector2(offset.x, -offset.y) - rect.size * 0.5) * metres, rect.size * metres))
+	return shelves
 
 func around(taken: Array[Vector3], spec: Dictionary) -> Array[Vector3]:
 	if trees.is_empty() or not spec.has(TRUNK):

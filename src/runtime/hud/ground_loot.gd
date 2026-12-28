@@ -34,7 +34,7 @@ var hud: Hud = null
 var view: GroundItemsView = null
 var source: GroundItems = null
 var dialog := LootDialog.new()
-var coins := CoinLoot.new()
+var coins: CoinLoot = null
 ## The card over a picture the pointer rests on; a fresh one each time, as the inventory's.
 var card: Control = null
 var rows: LootRows = null
@@ -56,12 +56,10 @@ func _init() -> void:
 	HeldNodes.own(self)
 	name = "GroundLoot"
 
-## Takes the explorer's parts: `view` draws the markers and pictures from `objects`; the dialog and the card stand on
-## the HUD's popup layer.
 func bind(contexts: Contexts, the_hud: Hud, the_view: GroundItemsView, objects: GroundItems, propose_line: Callable) -> void:
 	ctx = contexts
+	coins = ctx.session.readers.coin_loot
 	if ctx.session.link != null and ctx.session.room_chars != null:
-		coins.clock = ctx.session.readers.clock
 		coins.listen(ctx.session.link, ctx.session.room_chars)
 	hud = the_hud
 	view = the_view
@@ -75,6 +73,9 @@ func bind(contexts: Contexts, the_hud: Hud, the_view: GroundItemsView, objects: 
 	dialog.card_for = item_card
 	dialog.picture_for = rows.picture
 	hud.add_overlay(dialog)
+	hud.laid_out.connect(func() -> void:
+		if dialog.visible:
+			place_dialog())
 	DialogStack.join(dialog, dialog.close)
 	if source != null:
 		source.objects_changed.connect(func(_items: PackedStringArray) -> void: refresh_dialog.call_deferred())
@@ -179,7 +180,7 @@ func _process(delta: float) -> void:
 	FrameBudget.end(&"hud.ground_loot")
 
 func process_frame_work(delta: float) -> void:
-	if coins.eligible():
+	if coins != null and coins.eligible():
 		try_coins()
 	if _look_in >= 0.0:
 		_look_in -= delta

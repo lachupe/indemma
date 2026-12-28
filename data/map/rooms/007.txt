@@ -11874,7 +11874,7 @@ loadflag ATTENTION
 exit south
   to 7491
 exit west
-  to 17786
+  to 7487
 description
 |A sudden precipice frowns over a tall waterfall. Its roar reverberates between
 |the sheer cliffs and a thin mist rises up to these elevated moors, veiling the
@@ -11947,7 +11947,7 @@ terrain BRUSH
 coord 387 -78 0
 loadflag ATTENTION
 exit north
-  to 17786
+  to 7488
 exit south
   to 7147
 exit east
@@ -11980,7 +11980,7 @@ terrain BRUSH
 coord 386 -78 0
 loadflag ATTENTION
 exit north
-  to 7996
+  to 7487
   exitflag ROAD
 exit south
   to 7148

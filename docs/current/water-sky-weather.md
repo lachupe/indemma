@@ -87,6 +87,13 @@ The pace depends on the kind (`PACE`: RAPIDS 1.8, WATER 1.0, SHALLOW 0.55, UNDER
 water spreads round a room. An overlay `water_pace` replaces the kind's pace. The words never set the way. Vectors
 are world XZ, handed to shaders per corner (`water_corners()`), so neighbours' sheets run on across a side.
 
+**Instance rivers.** A frame river with a current in `frame_land.bin` uses that direction throughout the channel.
+`SurroundMesh.river_reach()` gives each reach a surface speed and whitewater fraction. In a river with rapids, the
+faster reaches begin to churn before the torrent. The crest travels faster than the base current. At a wall fall
+the impact stirs the first six drop heights of its own reach, fading downstream. The next quiet stretch keeps its
+own pace. `FrameLand.current_at()` samples both values for the mesh. The sheet shader carries streaks along the
+flow and breaking crests across it, reflecting less sky from the froth. These are surface effects only.
+
 **Rooms stated dry.** A room MUME calls water whose words or whose hand line say dry carries the overlay field
 `water_dry`: `{"ground": "land" | "bed" | "water", "origin", "evidence"}`; `water` takes a reading back. The readings are listed
 with their quotes in `data/world/readings/water_dry.json`. `Floors.natural_terrain()` (`bake/room_rules/room_facts/floor.py`) lays such

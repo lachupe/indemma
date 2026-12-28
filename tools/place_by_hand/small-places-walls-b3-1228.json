@@ -1,0 +1,412 @@
+{
+	"name": "small-places-walls-b3-1228",
+	"who": "House kit, 2026-12-28, FEAT.633",
+	"rooms": [
+		{
+			"room": "map:11685",
+			"frame": "",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of room, our choice. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:11693",
+			"frame": "",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of room, our choice. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:11718",
+			"frame": "",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of room, our choice. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:11719",
+			"frame": "",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of room, our choice. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:11720",
+			"frame": "",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of room, our choice. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:93650",
+			"frame": "",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of room, our choice. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:119061",
+			"frame": "space:path-to-the-bandit-camp",
+			"fields": {
+				"wall_kit": "old_stone_blind",
+				"door_leaves": {
+					"north": "woodendoor",
+					"south": "woodendoor"
+				}
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Kitchen, \"other rooms in the stone-walled complex\": from the words of its building, our choice for this room. The leaves on its north and south sides stay of timber, as before (`door_leaves`; the House kit lead asked for timber, 2026-12-28, the word is our choice). Undo: drop `wall_kit` and `door_leaves` (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:119062",
+			"frame": "space:path-to-the-bandit-camp",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Storeroom, \"other rooms in the stone-walled complex\" (Kitchen): from the words of its building, our choice for this room. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:119063",
+			"frame": "space:path-to-the-bandit-camp",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Barracks, \"Windowless stone walls and thick thatch roofing make up this room\": the wall its own words ask for. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:119064",
+			"frame": "space:path-to-the-bandit-camp",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Armoury, \"The stone walls of this room are surprisingly clean\": the wall its own words ask for. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:119065",
+			"frame": "space:path-to-the-bandit-camp",
+			"fields": {
+				"wall_kit": "old_stone_blind",
+				"door_leaves": {
+					"north": "woodendoor",
+					"west": "woodendoor"
+				}
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Old Stone Building, \"Gaps in old mortar have been filled, and breaks in the wall quickly, but strongly repaired\": the wall its own words ask for. The leaves on its north and west sides stay of timber, as before (`door_leaves`; the House kit lead asked for timber, 2026-12-28, the word is our choice). Undo: drop `wall_kit` and `door_leaves` (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:119066",
+			"frame": "space:path-to-the-bandit-camp",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Leader's Bedroom, \"the stone walls and thatched roof are in a similar condition as that of the room directly to the south\": the wall its own words ask for. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:7801",
+			"frame": "space:alley",
+			"fields": {
+				"wall_kit": "old_stone_ruined"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Broken-down Guardshack, \"several edifices still stand in stony defiance of the elements\" (Dark Path): from the words about its building, our choice for this room. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:5994",
+			"frame": "space:a-dirty-livingroom",
+			"fields": {
+				"wall_kit": "old_stone"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): In an Old Kitchen, \"The stonewalls are also covered with moss\" (Stairway): from the words of its building, our choice for this room. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:5995",
+			"frame": "space:a-dirty-livingroom",
+			"fields": {
+				"wall_kit": "old_stone_blind",
+				"door_leaves": {
+					"east": "woodendoor"
+				}
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): A Dirty Livingroom, \"The stonewalls are also covered with moss\" (Stairway): from the words of its building, our choice for this room. Undo: drop `wall_kit` and `door_leaves` (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:17767",
+			"frame": "space:a-dirty-livingroom",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Stairway, \"The stonewalls are also covered with moss\": the wall its own words ask for. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:12590",
+			"frame": "space:decaying-building",
+			"fields": {
+				"wall_kit": "old_stone_ruined"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Decaying Building, \"a decayed stone building with a large tower attached to it\" (End of Road): from the words about its building, our choice for this room. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:12591",
+			"frame": "space:decaying-building",
+			"fields": {
+				"wall_kit": "old_stone_ruined"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Crumbling Tower, \"a decayed stone building with a large tower attached to it\" (End of Road): from the words about its building, our choice for this room. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:14036",
+			"frame": "",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of room, our choice. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:66712",
+			"frame": "",
+			"fields": {
+				"wall_kit": "old_stone_ruined"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of room, our choice. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:66714",
+			"frame": "",
+			"fields": {
+				"wall_kit": "old_stone_ruined",
+				"door_leaves": {
+					"east": "woodendoor"
+				}
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of room, our choice. Undo: drop `wall_kit` and `door_leaves` (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:66715",
+			"frame": "",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of room, our choice. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:77058",
+			"frame": "",
+			"fields": {
+				"wall_kit": "old_stone_ruined"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of room, our choice. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:116454",
+			"frame": "",
+			"fields": {
+				"wall_kit": "old_stone_ruined"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of room, our choice. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:116455",
+			"frame": "",
+			"fields": {
+				"wall_kit": "old_stone_ruined"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of room, our choice. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:119461",
+			"frame": "",
+			"fields": {
+				"wall_kit": "old_stone_ruined"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of room, our choice. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:122930",
+			"frame": "",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of room, our choice. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:99390",
+			"frame": "space:thorny-cavern",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): A Dark and Muddy Culvert, \"This is a long, stone-vaulted passage\": the wall its own words ask for. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:116938",
+			"frame": "space:dark-entryway",
+			"fields": {
+				"wall_kit": "old_stone_ruined"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Dark Entryway, \"its walls no longer constructions so much as heaps of crumbled stone\": the wall its own words ask for. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:116939",
+			"frame": "space:dark-entryway",
+			"fields": {
+				"wall_kit": "old_stone_ruined"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Crumbling, Ancient Crypt, \"more of the old castle's interior is sheltered from the utter ruin of its walls\": from the words of its building, our choice for this room. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:116940",
+			"frame": "space:dark-entryway",
+			"fields": {
+				"wall_kit": "old_stone_ruined"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Darkened Barrow, \"its walls no longer constructions so much as heaps of crumbled stone\" (Dark Entryway): from the words of its building, our choice for this room. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:116941",
+			"frame": "space:dark-entryway",
+			"fields": {
+				"wall_kit": "old_stone_ruined"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): In an Ancient Crypt, \"the only reason the wall still stands is that anything that could collapse already has\": the wall its own words ask for. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:116942",
+			"frame": "space:dark-entryway",
+			"fields": {
+				"wall_kit": "old_stone_ruined"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): An Earthen Grave, \"claimed by the continued deterioration of the castle\": from the words of its building, our choice for this room. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:116944",
+			"frame": "space:dark-entryway",
+			"fields": {
+				"wall_kit": "old_stone_ruined"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Base of a Decrepit Tower, \"its walls badly damaged by time and bearing faint evidence of heavy impacts\": the wall its own words ask for. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:116946",
+			"frame": "space:dark-entryway",
+			"fields": {
+				"wall_kit": "old_stone_ruined"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Mouldering Ruins, \"an interior wall of the castle has completely collapsed under the weight of the decaying roof\": the wall its own words ask for. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:116947",
+			"frame": "space:dark-entryway",
+			"fields": {
+				"wall_kit": "old_stone"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Bare Stone Room, \"Thin slits in the walls provide a defensible view of the outside\": the wall its own words ask for. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:116951",
+			"frame": "",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of room, our choice. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:116952",
+			"frame": "",
+			"fields": {
+				"wall_kit": "old_stone_ruined"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of room, our choice. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:117950",
+			"frame": "space:camp-in-the-rolling-hills",
+			"fields": {
+				"wall_kit": "old_stone_ruined"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Base of a Decaying Tower, \"Stone spires and a cracked staircase form the decayed skeleton of an ancient tower\": the wall its own words ask for. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:18803",
+			"frame": "",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of room, our choice. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:18804",
+			"frame": "",
+			"fields": {
+				"wall_kit": "old_stone_ruined"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of room, our choice. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:66711",
+			"frame": "",
+			"fields": {
+				"wall_kit": "mannish"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): A room keeps the wall it has today; our choice. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:116948",
+			"frame": "",
+			"fields": {
+				"wall_kit": "numenorean_ruined"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): A room keeps the wall it has today; our choice. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:17768",
+			"frame": "space:a-dirty-livingroom",
+			"fields": {
+				"wall_kit": "old_stone"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Guardroom, \"The stonewalls are also covered with moss\" (Stairway): the same old stone as the rest of its building, our choice; round shape still wanted. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:17769",
+			"frame": "space:a-dirty-livingroom",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Ladder, \"The stonewalls are also covered with moss\" (Stairway): the same old stone as the rest of its building, our choice; round shape still wanted. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:14034",
+			"frame": "space:ruined-tower-2",
+			"fields": {
+				"wall_kit": "old_stone_ruined"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Ruined Tower, \"The stone walls of this circular building are cold\": the same old stone as the rest of its building, our choice; round shape still wanted. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:116945",
+			"frame": "space:dark-entryway",
+			"fields": {
+				"wall_kit": "old_stone_ruined"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Crumbling Battlement, \"The platform is still protected by low, eroded battlements\": the same old stone as the rest of its building, our choice. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:116943",
+			"frame": "space:dark-entryway",
+			"fields": {
+				"wall_kit": "old_stone_ruined"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Circular Chamber, \"now is no more than a musty cave amidst the collapsing ruin\": the same old stone as the rest of its building, our choice; round shape still wanted. Undo: drop this line (spec small-places-walls-b3-1228)."
+		},
+		{
+			"room": "map:9190",
+			"frame": "",
+			"fields": {
+				"wall_kit": "finish_grimy_board"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of room, our choice. Undo: drop this line (spec small-places-walls-b3-1228)."
+		}
+	]
+}

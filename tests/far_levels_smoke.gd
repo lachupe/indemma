@@ -201,8 +201,14 @@ func check_light_tree(piece: String, own: Dictionary, levels: Array[String]) -> 
 	var started: bool = false
 	var coarse: int = 0
 	var placed: float = NatureKit.height_of(piece, true)
-	var modelled: float = placed + NatureKit.base_of(piece, true)
-	var size: float = NatureMeshes.level_measure(Vector3(NatureMeshes.drawn_width_of(piece), modelled, NatureMeshes.drawn_depth_of(piece)), NatureMeshes.making_entry(piece))
+	var whole: Dictionary = TypedRead.dict(own, "whole")
+	var modelled: float = TypedRead.num(whole, "height", placed + NatureKit.base_of(piece, true))
+	var width: float = TypedRead.num(whole, "width", NatureMeshes.drawn_width_of(piece))
+	var depth: float = TypedRead.num(whole, "depth", NatureMeshes.drawn_depth_of(piece))
+	var size: float = NatureMeshes.level_measure(Vector3(width, modelled, depth), NatureMeshes.making_entry(piece))
+	if not whole.is_empty():
+		check((full.get_aabb().size - Vector3(width, modelled, depth)).length() < 0.01, "%s: its entry holds the whole model's size, roads and all" % piece)
+		check(NatureMeshes.drawn_width_of(piece) <= maxf(width, depth) and placed <= modelled, "%s: the body it is placed by lies within the whole model" % piece)
 	for surface: int in range(made.get_surface_count()):
 		for point: Vector3 in NatureMeshes.full_points(GpuReadback.arrays(made, surface)):
 			box = box.expand(point) if started else AABB(point, Vector3.ZERO)
@@ -225,11 +231,10 @@ func check_light_tree(piece: String, own: Dictionary, levels: Array[String]) -> 
 	check(absf(box.size.y - stands) < placed * 0.05 and absf(box.position.y - foot) < placed * 0.03,
 		"%s: its first level stands as the light kit places the model (%.3f of %.3f tall, foot at %.3f of %.3f)"
 		% [piece, box.size.y, stands, box.position.y, foot])
-	var width: float = NatureMeshes.drawn_width_of(piece)
-	var depth: float = NatureMeshes.drawn_depth_of(piece)
+	var radius: float = NatureMeshes.drawn_radius_of(piece) if whole.is_empty() else (width if depth > width else maxf(width, depth)) * 0.5
 	var wide: float = (box.size.x if depth > width else maxf(box.size.x, box.size.z)) * 0.5
-	check(absf(wide - NatureMeshes.drawn_radius_of(piece)) < wide * 0.1, "%s: what is kept clear is as wide as what is drawn (%.2f, %.2f)"
-		% [piece, NatureMeshes.drawn_radius_of(piece), wide])
+	check(absf(wide - radius) < wide * 0.1, "%s: what is kept clear is as wide as what is drawn (%.2f, %.2f)"
+		% [piece, radius, wide])
 	if depth > width:
 		check(absf(box.size.z - depth) < box.size.z * 0.1, "%s: its drawn depth matches its length (%.2f, %.2f)" % [piece, depth, box.size.z])
 	check(coarse > 0 and coarse < near[0], "%s: and ends at its far level (%d triangles)" % [piece, coarse])

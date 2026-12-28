@@ -1,6 +1,8 @@
 class_name MapProps
 extends RefCounted
 
+const DwarvenHall = preload("res://src/runtime/rooms/dwarven_hall.gd")
+
 const HouseFurniture = preload("res://src/runtime/houses/house_furniture.gd")
 const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
@@ -71,6 +73,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var stood: Array = []
 	var hosts: Dictionary = {}
 	var webbed: Array[Vector3] = []
+	var murals: Array[Dictionary] = []
 	for item: Dictionary in exact:
 		var laid: Node3D = lay_exact(group, room, catalogue, overlay, item, fates, taken, webbed, unplaced, moved)
 		if laid == null:
@@ -78,6 +81,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		if not hosts.has(str(item["prop"])):
 			hosts[str(item["prop"])] = laid
 		var laid_kind: String = PropNames.kind_of(str(item["prop"]))
+		if laid_kind == PropWallArt.MURAL:
+			PropWallArt.record_hand_mural(murals, room, laid, item)
 		var footprint: Array[Vector3] = PropSlots.footprints(PropNames.kind_row(laid_kind), {"position": laid.position, "yaw": laid.rotation.y})
 		taken.append_array(footprint)
 		firm.append_array(footprint)
@@ -125,7 +130,10 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var after_the_furniture: Array[int] = spares + furthers
 	order.append_array(furthers)
 	var hung: Dictionary = {}
-	var covered: Array[Dictionary] = PropWallArt.place_wall_art(group, room, sides, items, taken, records, unplaced, catalogue, overlay, key)
+	var before_art := taken.size()
+	var covered: Array[Dictionary] = PropWallArt.place_wall_art(group, room, sides, items, taken, records, murals, unplaced, catalogue, overlay)
+	if taken.size() > before_art and DwarvenHall.fitted(room, catalogue):
+		firm.append_array(taken.slice(before_art))
 	var cleared_for_art: Array[String] = []
 	var carrying: Dictionary = carried(items)
 	var carried_names: Array[String] = []
@@ -372,7 +380,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 				PropAmounts.unplaced(item, name, unplaced, fates, "no free wall clear of a way")
 				continue
 		if not from_roof and ((spec.get("arranged") is bool and bool(spec["arranged"])) or bool(spec.get("to_ceiling", false))):
-			reach_ceiling(holder, room, catalogue, overlay)
+			fit_standing(holder, room, catalogue, overlay, kind, item)
 		if tree:
 			stand.stood(holder, spec, slot)
 			if RoomTrees.is_climbed(item, stand.read) and RoomTrees.under_a_deck(room, catalogue):
@@ -668,8 +676,7 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 	for slot: Dictionary in standing:
 		var holder: Node3D = place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
 		if not piled:
-			own_pillar(holder, room, catalogue)
-			reach_ceiling(holder, room, catalogue, overlay)
+			reach_ceiling(holder, room, catalogue, overlay, own_pillar(holder, room, catalogue, text))
 		PropArrangement.slim(holder)
 		holder.name = kind
 		holder.set_meta("name", name)
@@ -797,7 +804,8 @@ static func _along_walls(group: Node3D, room: MapRoomView, catalogue: MapCatalog
 				inset = maxf(inset, radius + 0.3)
 				keep = maxf(keep, radius + 0.3)
 			for offset: float in PropArrangement.along_side(each if longer <= 1.0 else roundi(each * longer), open, wide):
-				var slot: Dictionary = PropSlots.wall_slot(room, normal, offset, maxf(inset / absf(normal.dot(grow)), 0.0 if rough else backs[side]), {"side": side, "lane_ok": true}, keep)
+				var clear := PropSlots.beside_pier(room, side, offset, radius)
+				var slot: Dictionary = PropSlots.wall_slot(room, normal, clear, maxf(inset / absf(normal.dot(grow)), 0.0 if rough else backs[side]), {"side": side, "lane_ok": true}, keep)
 				if not slot.is_empty():
 					slots.append(slot)
 		by_side.append(slots)
@@ -850,19 +858,44 @@ static func mark(holder: Node3D, kind: String, name: String, appearance: String,
 	holder.set_meta("movable", false)
 	holder.set_meta("arranged", arranged)
 
-static func own_pillar(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> void:
+static func fit_standing(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, kind: String, item: Dictionary) -> void:
+	var column: DwarvenHall.Column
+	if kind == "column" and not item.has("pieces") and DwarvenHall.fitted(room, catalogue):
+		var words := RoomWords.normalize(str(item.get("evidence", "")))
+		if catalogue.room_table.has(room.id):
+			words = str(RoomWords.room_texts(catalogue, room.id)["description"]) + ". " + words
+		column = own_pillar(holder, room, catalogue, words)
+	reach_ceiling(holder, room, catalogue, overlay, column)
+	if column != null:
+		PropArrangement.slim(holder)
+
+static func own_pillar(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue, text: String) -> DwarvenHall.Column:
 	if room == null:
-		return
+		return null
+	if DwarvenHall.fitted(room, catalogue):
+		for child: Node in holder.get_children():
+			holder.remove_child(child)
+			child.free()
+		var column := DwarvenHall.Column.new()
+		column.name = "HallColumn"
+		var finish := DwarvenHall.finish_of(text)
+		column.mesh = DwarvenHall.column(RoomCeiling.standard_edge(), finish)
+		column.finish = finish
+		column.scale = Vector3(0.85, 1, 0.85)
+		holder.add_child(column)
+		holder.set_meta("extent", extent_of(holder))
+		holder.set_meta("bed", BED_STONE)
+		return column
 	var parts: Array[Mesh] = pillar_parts_of(room, catalogue)
 	if not parts.is_empty():
 		holder.set_meta("pillar_parts", parts)
 		stand_parts(holder, room, parts, parts[0].get_aabb().end.y + parts[1].get_aabb().end.y + parts[2].get_aabb().end.y)
-		return
+		return null
 	if room.wall_kit.is_empty() or WallKits.base(room.wall_kit) != room.masonry or not WallKits.has_piece(room.wall_kit, "pillar"):
-		return
+		return null
 	var mesh: Mesh = CaveKit.mesh("pillar", room.masonry, room.wall_kit, OverlayKeys.stable_key(catalogue, room.id))
 	if mesh == null:
-		return
+		return null
 	for child: Node in holder.get_children():
 		holder.remove_child(child)
 		child.free()
@@ -874,6 +907,7 @@ static func own_pillar(holder: Node3D, room: MapRoomView, catalogue: MapCatalogu
 	holder.add_child(node)
 	holder.set_meta("extent", extent_of(holder))
 	holder.set_meta("bed", BED_STONE)
+	return null
 
 static func pillar_parts_of(room: MapRoomView, catalogue: MapCatalogue) -> Array[Mesh]:
 	if not room.wall_kit.is_empty() and WallKits.base(room.wall_kit) == room.masonry:
@@ -899,7 +933,7 @@ static func stand_parts(holder: Node3D, room: MapRoomView, parts: Array[Mesh], h
 	holder.set_meta("extent", extent_of(holder))
 	holder.set_meta("bed", BED_STONE)
 
-static func reach_ceiling(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+static func reach_ceiling(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, column: DwarvenHall.Column) -> void:
 	if room == null or catalogue == null or overlay == null or room.sky == BakedRooms.OPEN or room.aloft:
 		return
 	var extent: AABB = holder.get_meta("extent", AABB())
@@ -908,12 +942,16 @@ static func reach_ceiling(holder: Node3D, room: MapRoomView, catalogue: MapCatal
 	var top: float = RoomCeiling.height_over(room, catalogue, overlay, Vector3(holder.position.x, 0.0, holder.position.z)) - holder.position.y
 	if top < 1.5:
 		return
-	if holder.has_meta("pillar_parts"):
-		var parts: Array[Mesh] = []
-		parts.assign(holder.get_meta("pillar_parts"))
+	if holder.has_meta("pillar_parts") or column != null:
 		var tall: float = (top + CEILING_INTO) / holder.scale.y
 		if room.sky == BakedRooms.ROOFED and BakedRooms.flag(catalogue, room.id, "encloses"):
 			tall = minf(tall, extent.end.y)
+		if column != null:
+			column.mesh = DwarvenHall.column(tall, column.finish)
+			holder.set_meta("extent", extent_of(holder))
+			return
+		var parts: Array[Mesh] = []
+		parts.assign(holder.get_meta("pillar_parts"))
 		stand_parts(holder, room, parts, tall)
 		return
 	var ratio: float = (top + CEILING_INTO) / (extent.end.y * holder.scale.y)
@@ -1395,9 +1433,13 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 		var of_walls: bool = bool(piece.get("of_walls", false)) and room.in_rock() and WallKits.packs().has(room.masonry) \
 			and CaveKit.mesh("wall", room.masonry, room.wall_kit) != null
 		var keep_emission: bool = TypedRead.flag(NatureKit.entry_of(name), "keep_emission")
+		var land_skin: ShaderMaterial = LandRock.skin_of(LandRock.under(room)) if TypedRead.flag(NatureKit.entry_of(name), "land_rock") else null
 		for surface: int in range(mesh.get_surface_count()):
 			var source := mesh.surface_get_material(surface) as StandardMaterial3D
 			if keep_emission and source != null and source.emission_enabled:
+				continue
+			if land_skin != null:
+				node.set_surface_override_material(surface, land_skin)
 				continue
 			if of_walls:
 				node.set_surface_override_material(surface, room.wall_rock_material(mesh, surface, room.masonry))

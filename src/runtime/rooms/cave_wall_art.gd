@@ -20,8 +20,11 @@ static func onto_rock(holder: Node3D, rough: bool = false) -> void:
 static func project(holder: Node3D, middle_local: Vector3, size: Vector2, texture: Texture2D, rough: bool = false, strength: float = 1.0) -> bool:
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility" or texture == null:
 		return false
-	var seated: Variant = shell_pose(holder, middle_local, size)
-	if seated == null and not rough:
+	var flat: Variant = null
+	if rough:
+		flat = Transform3D(Basis(Vector3.RIGHT, Vector3.BACK, Vector3.DOWN), middle_local)
+	var shell: Variant = shell_pose(holder, middle_local, size, flat)
+	if shell == null and flat == null:
 		return false
 	var decal := Decal.new()
 	decal.name = "ArtOnRock"
@@ -29,8 +32,8 @@ static func project(holder: Node3D, middle_local: Vector3, size: Vector2, textur
 	decal.albedo_mix = MIX * strength
 	decal.normal_fade = NORMAL_FADE
 	decal.size = Vector3(size.x, REACH * 2.0, size.y)
-	decal.transform = seated if seated != null else Transform3D(Basis(Vector3.RIGHT, Vector3.BACK, Vector3.DOWN), middle_local)
-	if seated != null:
+	decal.transform = shell if shell != null else flat
+	if shell != null:
 		decal.cull_mask = RenderLayers.PAINTED_ROCK_LAYER
 	holder.add_child(decal)
 	var prepared: String = prepared_for(texture)
@@ -48,7 +51,7 @@ static func pictures() -> PackedStringArray:
 static func prepared_for(texture: Texture2D) -> String:
 	return str(NatureKit.entry_of("mural_" + texture.resource_path.get_file().get_basename()).get("on_rock", ""))
 
-static func shell_pose(holder: Node3D, middle_local: Vector3, size: Vector2) -> Variant:
+static func shell_pose(holder: Node3D, middle_local: Vector3, size: Vector2, rough_fallback: Variant = null) -> Variant:
 	var room: Node3D = holder
 	var to_room := Transform3D.IDENTITY
 	while room != null and CaveRoomField.of(room) == null:
@@ -59,12 +62,12 @@ static func shell_pose(holder: Node3D, middle_local: Vector3, size: Vector2) -> 
 	var field: CaveRoomField = CaveRoomField.of(room)
 	var normal: Vector3 = -(to_room.basis.z * Vector3(1.0, 0.0, 1.0)).normalized()
 	if normal == Vector3.ZERO:
-		return null
+		return rough_fallback
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
 	var middle: Vector3 = to_room * middle_local
 	var seat: Vector3 = field.against_wall(tangent * middle.dot(tangent), normal, KEEP)
 	if seat == Vector3.INF:
-		return null
+		return rough_fallback
 	var hung := Vector3(seat.x, middle.y, seat.z)
 	hung -= normal * field.stand_off(hung, -normal, size.x, size.y)
 	var at: Vector3 = hung + normal * (REACH * 0.5)

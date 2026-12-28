@@ -3,15 +3,18 @@
 Temp copies of small fixture files stand in for data/items, data/world and data/mobs; no Worker, no network.
 """
 import json
-from pathlib import Path
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 import finds
 import finds_updates as fu
+
+from bake.shared import map_seed
 
 ITEMS = {"about": "x", "items": {"line:a sword": {"at": "2025-01-01", "description": "A sword.", "keywords": ["sword"]},
                                    "line:z lamp": {"description": "A lamp."}}, "schema": 1}
@@ -138,6 +141,68 @@ class Updates(unittest.TestCase):
         lines = [json.loads(line) for f in (self.out / "records").glob("*.jsonl") for line in f.read_text().splitlines()]
         self.assertEqual(sorted((r["verdict"], r.get("reason", "")) for r in lines if r["verdict"] != "stored"),
                          [("dropped", "wrong"), ("taken", "")])
+
+
+ROOM = """room mume:77
+id 1
+name Kizdin Crafts
+fingerprint 2ba7e8170ee3
+area the Blue Mountains
+terrain CITY
+coord 26 -35 0
+exit north
+  to 1
+description
+|The lowest level of the city begins here,
+|where the houses give way to business.
+|
+"""
+
+
+class Rooms(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.seed = self.root / "data/map"
+        (self.seed / "rooms").mkdir(parents=True)
+        for name in ("map.txt", "markers.txt"):
+            (self.seed / name).write_text((ROOT / "data/map" / name).read_text() if name == "map.txt" else "")
+        (self.seed / "rooms/000.txt").write_text(ROOM)
+        map_seed.write(self.seed, map_seed.read(self.seed))
+
+    def take(self, *records, write=True):
+        rows, same, _ = fu.build_rows(list(records), self.root)
+        results = [{**{k: r[k] for k in ("id", "store", "key", "entry")}, "verdict": "take"} for r in rows]
+        return rows, same, *fu.apply_decisions({"results": results}, self.root, write)
+
+    def test_a_changed_room_is_written_into_the_seed_and_nothing_else_moves(self):
+        rows, _, lines, taken = self.take(update(1, "rooms", "mume:77", {"name": "A Burnt Yard", "description": "Ash.\nMore ash."}))
+        self.assertEqual((rows[0]["diff"][0]["field"], rows[0]["diff"][0]["old"]), ("name", "Kizdin Crafts"))
+        self.assertEqual((lines, len(taken)), (["rooms mume:77: changed name, description"], 1))
+        want = ROOM.replace("Kizdin Crafts", "A Burnt Yard").replace(
+            "|The lowest level of the city begins here,\n|where the houses give way to business.\n", "|Ash.\n|More ash.\n")
+        self.assertEqual((self.seed / "rooms/000.txt").read_text(), want)
+
+    def test_the_same_text_in_other_lines_is_already_in_the_map(self):
+        rows, same, _, _ = self.take(update(1, "rooms", "mume:77", {
+            "description": "The lowest level of the city begins here, where the houses give way to business."}))
+        self.assertEqual((rows, same), ([], [f"{1:032x}"]))
+
+    def test_a_line_the_room_lacks_is_added_in_its_place(self):
+        bare = ROOM.replace("area the Blue Mountains\n", "").replace("terrain CITY\n", "").replace("name Kizdin Crafts\n", "")
+        bare = bare[:bare.index("description")]
+        (self.seed / "rooms/000.txt").write_text(bare)
+        _, _, _, taken = self.take(update(1, "rooms", "mume:77", {
+            "name": "Kizdin Crafts", "area": "the Blue Mountains", "terrain": "CITY", "exits": {},
+            "description": "The lowest level of the city begins here,\nwhere the houses give way to business."}))
+        self.assertEqual(((self.seed / "rooms/000.txt").read_text(), len(taken)), (ROOM, 1))
+
+    def test_a_room_the_map_lacks_is_shown_and_never_written(self):
+        rows, _, lines, taken = self.take(update(1, "rooms", "mume:9", {"name": "New", "exits": {"n": 77}}))
+        self.assertEqual((rows[0]["state"], rows[0]["entry"]["exits"], taken), ("new key", {"n": 77}, []))
+        self.assertIn("NOT WRITTEN", lines[0])
+        self.assertEqual((self.seed / "rooms/000.txt").read_text(), ROOM)
 
 
 if __name__ == "__main__":

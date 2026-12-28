@@ -7,7 +7,7 @@ from bake.shared import vocab
 from bake.edges import accents, doors, portal_look
 from bake.room_rules.room_facts import presentation as p, sky, words
 from bake.room_rules.room_facts.catalogue import SIDES
-from bake.room_rules.side_records import boundary, door_models
+from bake.room_rules.side_records import boundary, door_models, geometry
 
 UNPLACED_TERRAIN = "FIELD"
 MOUTH_HIGH_TERRAINS = ("HILLS", "MOUNTAINS")
@@ -86,6 +86,25 @@ def faces_of(edge, paired):
     return (("a", edge["a"], edge["dir_a"]), ("b", edge["b"], edge["dir_b"])) if paired else (("a", edge["a"], edge["dir_a"]),)
 
 
+HILL_PATH_WIDTH = 4.0
+HILL_FRONT_LEAST = 6.0
+
+
+def hill_flank(layout, rid, far, direction):
+    side = SIDES.index(direction)
+    rect = geometry.piece_rect(layout, rid)
+    low, high = geometry.overlap_along(rect, geometry.piece_rect(layout, far), side)
+    length = float(geometry.GRID_SIZE)
+    if float(high - low) * length < HILL_PATH_WIDTH + 2.0 * HILL_FRONT_LEAST:
+        return None
+    start, end = geometry.side_span(rect, side)
+    middle = (float(low) + float(high)) * 0.5 - float(start)
+    half = HILL_PATH_WIDTH * 0.5 / length
+    if direction in ("north", "west"):
+        return [0.0, (middle - half) / float(end - start)]
+    return [(middle + half) / float(end - start), 1.0]
+
+
 class Portals:
     def __init__(self, step):
         self.step = step
@@ -99,6 +118,10 @@ class Portals:
                     entry.update((key, str(found.get(key, ""))) for key in ROW_KEYS)
                     if "hand_front" in found:
                         entry["hand_front"] = dict(found["hand_front"])
+                    if "hill_across" in found:
+                        flank = hill_flank(self.step.layout, rid, found["hill_across"], direction)
+                        if flank:
+                            entry["hill_flank"] = flank
                     entries.append(entry)
         if not entries:
             return {}

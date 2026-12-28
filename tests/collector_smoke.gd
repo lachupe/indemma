@@ -607,17 +607,44 @@ func mode_checks() -> void:
 		"Developer is never shunned: " + pill.tooltip_text)
 	collector.capture.abort("test")
 
-	# The pill's click: an active mode gives Disabled, Disabled the last mode.
-	pill.pressed.emit()
+	# The menu's On: an active mode gives Disabled, Disabled the last mode.
+	pill.menu.id_pressed.emit(CollectorPill.MENU_ON)
 	pill.refresh()
-	check(collector.mode == Collector.DISABLED and said(pill, "Disabled"), "A click on Developer: Disabled: " + pill.tooltip_text)
-	pill.pressed.emit()
+	check(collector.mode == Collector.DISABLED and said(pill, "Disabled"), "Unticking On from Developer: Disabled: " + pill.tooltip_text)
+	pill.menu.id_pressed.emit(CollectorPill.MENU_ON)
 	pill.refresh()
-	check(collector.mode == Collector.DEVELOPER and said(pill, "Developer"), "a click on Disabled: Developer again: " + pill.tooltip_text)
+	check(collector.mode == Collector.DEVELOPER and said(pill, "Developer"), "ticking it: Developer again: " + pill.tooltip_text)
 	collector.set_mode(Collector.CAREFUL, false)
-	pill.pressed.emit()
-	pill.pressed.emit()
+	pill.menu.id_pressed.emit(CollectorPill.MENU_ON)
+	pill.menu.id_pressed.emit(CollectorPill.MENU_ON)
 	check(collector.mode == Collector.CAREFUL, "and Careful after Careful")
+	pill.menu.id_pressed.emit(CollectorPill.MENU_KIND_BASE)
+	check(not collector.kind_on("exits") and collector.active(), "a kind in the menu switches that kind alone")
+	pill.menu.id_pressed.emit(CollectorPill.MENU_KIND_BASE)
+	pill.fill_menu()
+	var words := PackedStringArray()
+	for index: int in pill.menu.item_count:
+		words.append("-" if pill.menu.is_item_separator(index) else pill.menu.get_item_text(index))
+	check(words.size() == 2 + Collector.KINDS.size() and words[0] == CollectorPill.ON_WORDS and words[1] == "-" and pill.menu.is_item_checked(0),
+		"the menu: On, a line, the kinds: %s" % str(words))
+	# Without consent (FEAT.865) nothing goes out, and a click asks for it instead of opening the menu.
+	var asked: Array[int] = [0]
+	collector.ask_consent = func() -> void: asked[0] += 1
+	collector.set_allowed(false)
+	pill.refresh()
+	check(not collector.active() and collector.queue.is_empty() and pill.struck and pill.tooltip_text.contains("needs your consent"),
+		"without consent the auto-examine is off and says why: " + pill.tooltip_text)
+	pill.pressed.emit()
+	check(asked[0] == 1 and collector.mode == Collector.CAREFUL and not pill.menu.visible, "a click opens the consent page, the choice stays")
+	collector.set_allowed(true)
+	check(collector.active(), "consent brings the kept mode back")
+	# A player of the other side in the room, no fight yet: nothing goes out in any mode.
+	var there: Dictionary = collector.chars.occupants.duplicate()
+	collector.chars.occupants[990] = {"id": 990, "name": "*an Orc*", "type": RoomChars.TYPE_ENEMY}
+	check(RoomChars.is_player(collector.chars.occupants[990]) and collector.enemy_near() and collector.blocked() == "enemy player here",
+		"an enemy player in the room stops the looks: " + collector.blocked())
+	collector.chars.occupants.assign(there)
+	check(not collector.enemy_near(), "and they go on once the enemy is gone")
 	pill.free()
 
 	# What the explorer keeps, and a settings file from before.

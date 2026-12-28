@@ -112,13 +112,20 @@ def stations(half: float, bend: float, steps: int, corner_steps: int) -> list[tu
     return found
 
 
-def living_wall(builder, half: float, across: float, upright: float, ground: Callable[[float, float], float], level: int) -> None:
+def living_wall(builder, half: float, across: float, upright: float, ground: Callable[[float, float], float], level: int,
+                opening: float = 0.0) -> None:
     rng = random.Random("ingrove-living-wall")
     steps, corner_steps = ((21, 3), (8, 1), (1, 0))[level]
     bend = (0.24, 0.24, 0.0)[level]
     ring = stations(half, bend, steps, corner_steps) if level < 2 else [
         (np.array([math.copysign(half, math.cos(t)), math.copysign(half, math.sin(t))]), np.array([math.cos(t), math.sin(t)]) * math.sqrt(2.0))
         for t in (math.pi / 4 + k * math.pi / 2 for k in range(4))]
+    west = np.array([-1.0, 0.0])
+    if opening:
+        ring = [(spot, out) for spot, out in ring if not (np.allclose(out, west) and abs(spot[1]) < opening)]
+        after = next(i for i, (spot, out) in enumerate(ring) if np.allclose(out, west) and spot[1] < 0)
+        ring[after:after] = [(np.array([-half, side * opening]), west) for side in (1.0, -1.0)]
+    gap = after if opening else None
     if level == 0:
         rows = [*(("thorn", y, out) for y, out in OUTSIDE), ("crest", CREST, 0.25), ("crest", CREST, -0.35), *(("vine", y, out) for y, out in INSIDE)]
     elif level == 1:
@@ -142,6 +149,10 @@ def living_wall(builder, half: float, across: float, upright: float, ground: Cal
     triangles = []
     for i in range(count):
         j = (i + 1) % count
+        if i == gap:
+            for end, way in ((i, -1), (j, 1)):
+                triangles += [(end * deep, end * deep + k + 1, end * deep + k)[::way] for k in range(1, deep - 1)]
+            continue
         for k in range(deep - 1):
             a, b, c, d = i * deep + k, i * deep + k + 1, j * deep + k + 1, j * deep + k
             triangles += [(a, b, c), (a, c, d)] if (i + k) % 2 else [(a, b, d), (b, c, d)]

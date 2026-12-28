@@ -33657,7 +33657,7 @@
 		},
 		{
 			"id": "house-parts-town-finish",
-			"name": "Finishes of single houses in Bree, Fornost and Tharbad: painted plaster and boards, stalls, log posts, wool, hangings, mahogany, oak panels, soot, old brick, rusted plates, mould, silver and marble",
+			"name": "Finishes of single houses in Bree, Fornost, Tharbad and the elven village: painted plaster and boards, pale unpainted boards, stalls, log posts, wool, hangings, mahogany, oak panels, soot, old brick, rusted plates, mould, silver and marble",
 			"author": "modelled by the project with tools/house_lab/town_finish_parts.py and town_room_parts.py (Python), in the scans of the house kit: worn_mossy_plasterwall, rough_wood, weathered_brown_planks and medieval_red_brick (Poly Haven, CC0 1.0)",
 			"url": "https://polyhaven.com/a/worn_mossy_plasterwall",
 			"license": "CC0 1.0",
@@ -33670,7 +33670,7 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"96 pieces, 72,908 triangles, 54 to 2,976 each. Remake: python3 -m tools.house_lab.town_finish_parts --out assets/house_parts/town_finish.",
+				"101 pieces, 79,206 triangles, 54 to 2,976 each. Remake: python3 -m tools.house_lab.town_finish_parts --out assets/house_parts/town_finish.",
 				"Thirty-five single pieces of rooms (marble curve, canvas corner, red pattern, hammock stand; for Tharbad a coach shed, pigeon holes, a wall of knives, a pipe, a window, a dock, a canoe, two gobelins, a withered and a blue tapestry, blood streaks, a heap of weapons, a wall of armour, a padlocked back door, four door leaves, ten sheets of sewage and a plank landing), 16,566 triangles, colours baked into an embedded palette picture; no picture of another pack. Remake: python3 -m tools.house_lab.town_room_parts."
 			]
 		},
@@ -34033,7 +34033,7 @@
 			],
 			"added": "2026-12-25",
 			"notes": [
-				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from frame_land.bin, height_fine.bin, ground.bin, edges.json.gz, bree_crowns.json and the layout’s Bree ring courses. Remake: python3 -m tools.house_lab.bree_small --out assets/house_parts/small_towns --name bree --grow 1.5"
+				"Vertex-coloured GLBs of two surfaces (town, and ground painted like the land) with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from frame_land.bin, height_fine.bin, the land_place files, edges.json.gz, bree_crowns.json and the layout’s Bree ring courses. Remake: python3 -m tools.house_lab.bree_small --out assets/house_parts/small_towns --name bree --grow 1.5"
 			]
 		},
 		{
@@ -34050,7 +34050,7 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"Single-draw vertex-coloured GLBs with three authored LOD levels. Built from the town frame and plots in edges.json.gz, rooms.json.gz, the house kit crowns and plot designs, and the hand ring course. Remake: python3 -m tools.house_lab.fornost_small --world data/world"
+				"Vertex-coloured GLBs of two surfaces, the town and its ground, with three authored LOD levels. Built from the baked land's colours and heights, the town frame and plots in edges.json.gz, rooms.json.gz, the house kit crowns and plot designs, and the hand ring course. Remake: python3 -m tools.house_lab.fornost_small --world data/world"
 			]
 		},
 		{
@@ -34084,7 +34084,7 @@
 			],
 			"added": "2026-12-25",
 			"notes": [
-				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from frame_land.bin, ground.bin and edges.json.gz. Remake: python3 -m tools.house_lab.vale_small --out assets/house_parts/small_towns"
+				"Vertex-coloured GLBs of two surfaces (town, and ground painted like the land) with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from frame_land.bin, the land_place files and edges.json.gz. Remake: python3 -m tools.house_lab.vale_small --out assets/house_parts/small_towns"
 			]
 		},
 		{
@@ -34101,7 +34101,7 @@
 			],
 			"added": "2026-12-25",
 			"notes": [
-				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from the city's own design (wall, trees, grove, stair and lamps of data/house_kit/lorien_city.json, flets of data/house_kit/mallorn_frames.json), frame_land.bin, ground.bin and edges.json.gz. Remake: python3 -m tools.house_lab.lorien_small --out assets/house_parts/small_towns"
+				"Vertex-coloured GLBs of two surfaces (town, and ground painted like the land) with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from the city's own design (wall, trees, grove, stair and lamps of data/house_kit/lorien_city.json, flets of data/house_kit/mallorn_frames.json), frame_land.bin, the land_place files and edges.json.gz. Remake: python3 -m tools.house_lab.lorien_small --out assets/house_parts/small_towns"
 			]
 		},
 		{
@@ -34118,7 +34118,7 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"Single-draw vertex-coloured GLBs built from the Tharbad frame of edges.json.gz and existing hand gem's MAPEDIT.1505 footprint and river. Three authored LODs. Both water arches and live waterway remain the game's. Remake: python3 -m tools.house_lab.tharbad_small"
+				"Vertex-coloured GLBs of two surfaces, the town and its ground, built from the baked land's colours, the Tharbad frame of edges.json.gz and existing hand gem's MAPEDIT.1505 footprint and river. Three authored LODs. Both water arches and live waterway remain the game's. Remake: python3 -m tools.house_lab.tharbad_small"
 			]
 		},
 		{
@@ -36977,8 +36977,8 @@
 		},
 		{
 			"id": "rivendell-landmarks-1226",
-			"name": "Rivendell landmark structures (shelter, archways, banister, pavilion, marble harp, bridge hedge, vineyard railing)",
-			"author": "modelled by the project with tools/house_lab/rivendell_shelter.py, rivendell_archway.py, rivendell_overgrown_arch.py, rivendell_northern_open.py, and rivendell_entrance_vineyard.py",
+			"name": "Rivendell landmark structures (shelter, archways, banister, pavilion, marble harp, bridge hedge, vineyard railing and cottage)",
+			"author": "modelled by the project with tools/house_lab/rivendell_shelter.py, rivendell_archway.py, rivendell_overgrown_arch.py, rivendell_northern_open.py, rivendell_entrance_vineyard.py and rivendell_vineyard_cottage.py",
 			"url": "",
 			"license": "Indemma: the user's own work",
 			"attribution_required": false,
@@ -36989,7 +36989,7 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/rivendell_shelter.py, rivendell_archway.py, rivendell_overgrown_arch.py, rivendell_northern_open.py, and rivendell_entrance_vineyard.py."
+				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/rivendell_shelter.py, rivendell_archway.py, rivendell_overgrown_arch.py, rivendell_northern_open.py, rivendell_entrance_vineyard.py and rivendell_vineyard_cottage.py."
 			]
 		},
 		{
@@ -37139,7 +37139,7 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"Watertight vertex-coloured GLBs built deterministically from the six rooms’ own descriptions."
+				"Watertight vertex-coloured GLBs built from the room descriptions. The river posts use the carvings and climbing vines in 18141, 18143 and 18146."
 			]
 		},
 		{

@@ -55,6 +55,8 @@ func run() -> void:
 	check_house_wall()
 	check_bays()
 	check_choose_art()
+	check_hand_art()
+	check_rough_shell()
 	check_faded_and_few()
 	check_reread_amount()
 	var ceilings: Dictionary = (RoomCeiling.MURALS.data as Dictionary)["ceilings"]
@@ -139,7 +141,7 @@ func run() -> void:
 		view.build_map_room(catalogue, overlay, id)
 		RoomMaterials.dress(view, catalogue, overlay)
 		MapProps.build(view, catalogue, overlay)
-		var faults: PackedStringArray = CheckPlaces.report(view, PropWallArt.wall_art(key))
+		var faults: PackedStringArray = CheckPlaces.report(view, PropWallArt.wall_art(key), overlay.room_items(catalogue, id, false))
 		var panel: Node = null
 		var props: Node = view.get_node_or_null("Props")
 		if props != null:
@@ -195,6 +197,57 @@ func check_one_picture() -> void:
 		check(is_equal_approx(float(fitted["width"]), laid.size.x) and is_equal_approx(laid.center_offset.y, (float(fitted["foot"]) + float(fitted["top"])) / 2.0) and float(fitted["foot"]) >= 0.5 and float(fitted["top"]) <= 2.5,
 			"The place wall art takes is the picture's own: %s" % fitted)
 		holder.free()
+
+func check_hand_art() -> void:
+	var view := synthetic_walled_room()
+	var group := Node3D.new()
+	group.name = "Props"
+	view.add_child(group)
+	var mural := {"prop": "mural", "pieces": ["mural_dunland-cave-painting"], "anchor": "wall", "side": "north",
+		"along": 0.5, "off": 0.6, "up": 1.0, "facing": 0.0, "height": 2.0, "tint": "none", "evidence": "test", "id": "hand:mural#0", "origin": "hand", "authored": true}
+	var hand := MapProps.lay_exact(group, view, null, null, mural)
+	var murals: Array[Dictionary] = []
+	if hand != null:
+		PropWallArt.record_hand_mural(murals, view, hand, mural)
+	var reading := {"pieces": [{"medium": "fresco", "cover": "panel", "picture": "dunland-cave-painting", "sides": ["north", "south"]}]}
+	var sides: Array[Dictionary] = []
+	for _index: int in range(4):
+		sides.append({"kind": "wall", "opening": false})
+	var records: Array[Dictionary] = []
+	PropWallArt.place_wall_art(group, view, sides, PropWallArt.read_wall_art(reading, []), [], records, murals)
+	var placed: Vector3 = records[0]["position"] if records.size() == 1 else Vector3.ZERO
+	check(hand != null and group.get_child_count() == 2 and placed.z > 0.0,
+		"The north wall keeps its hand mural once and the distant south wall still gets its own copy")
+	var frame := mural.merged({"prop": "wall_painting", "side": "east", "id": "hand:wall_painting#0"}, true)
+	check(CheckPlaces.report(view, reading, [frame]).has("missing hand painting " + str(frame["id"])), "A missing hand panel is reported alongside a mural")
+	MapProps.lay_exact(group, view, null, null, frame)
+	check(CheckPlaces.report(view, reading, [frame]).is_empty(), "A hand panel matches its model and wall alongside the mural")
+	check(CheckPlaces.report(view, reading, []).has("painting"), "An unrequested panel is still a fault")
+	check(CheckPlaces.report(view, reading, [frame.merged({"side": "west"}, true)]).has("painting"), "A hand panel on the wrong wall is a fault")
+	check(CheckPlaces.report(view, reading, [frame.merged({"pieces": ["other"]}, true)]).has("painting"), "A substituted hand panel is a fault")
+	for key: String in ["pieces", "side"]:
+		var partial := frame.duplicate()
+		partial.erase(key)
+		check(CheckPlaces.report(view, reading, [partial]).has("painting"), "An incomplete hand line without %s cannot justify a panel" % key)
+	view.free()
+
+func check_rough_shell() -> void:
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		return
+	var room := Node3D.new()
+	var holder := Node3D.new()
+	room.add_child(holder)
+	var field := CaveRoomField.new()
+	field.columns = 2
+	field.rows = 2
+	field.depths = PackedByteArray([0, 0, 0, 0])
+	CaveRoomField.attach(room, field)
+	var texture := ImageTexture.create_from_image(Image.create(4, 4, false, Image.FORMAT_RGB8))
+	check(not CaveWallArt.project(holder, Vector3.ZERO, Vector2.ONE, texture), "No projection without a seat or a rough surface")
+	check(CaveWallArt.project(holder, Vector3.UP, Vector2.ONE, texture, true), "A rough wall keeps its picture when the cave field cannot seat it")
+	var decal := holder.get_node_or_null("ArtOnRock") as Decal
+	check(decal != null and decal.position == Vector3.UP and decal.cull_mask == RenderLayers.PAINTED_ROCK_LAYER, "A fallback projection still colours only the cave shell")
+	room.free()
 
 func check_faded_and_few() -> void:
 	var numbers: Dictionary = (PropWallArt.LAYOUT.data as Dictionary)["numbers"]
@@ -426,7 +479,7 @@ func check_every_room(catalogue: MapCatalogue, overlay: MapOverlay, keys: Dictio
 		RoomMaterials.dress(view, catalogue, overlay)
 		MapProps.build(view, catalogue, overlay)
 		counts["rooms"] += 1
-		var faults: PackedStringArray = CheckPlaces.report(view, PropWallArt.wall_art(key))
+		var faults: PackedStringArray = CheckPlaces.report(view, PropWallArt.wall_art(key), overlay.room_items(catalogue, id, false))
 		check(Array(faults).filter(func(fault: String) -> bool: return fault.begins_with("window") or fault.begins_with("off")).is_empty(),
 			"%s (%s) hangs its wall art on its wall, never over a way, a door or a window: %s" % [id, name_of(catalogue, id), ", ".join(faults)])
 		var laid: Array[Dictionary] = []
