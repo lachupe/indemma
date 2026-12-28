@@ -77,3 +77,7 @@ Cause: bake/room_rules/room_facts/floor.py floor_terrain returns CAVERN for ever
 ## Note 2026-12-27
 
 2026-12-27: fix/cave-water-1227 @ 4c0443b1483d840d50830ec89d26d3c625b1ca05. Over the whole map 82 water rooms were laid CAVERN (43 WATER, 34 UNDERWATER, 3 SHALLOW, 2 RAPIDS); all 82 keep their water with the cure, none of them is stated dry. The other 185 listed rooms are not natural after layer precedence and are already laid as water, 100528 among them on main. 93 joins change whether they cross water. Tests and landing gate passed; needs a bake (3r and what reads it). Not landed; no Fixes line until a bake shows the water. Details: laptop bugfix-1226/2082-findings.md.
+
+## Checked after bake nb4 (2026-12-28)
+
+Pictures a15310, n15310, a121052, a117975 in bugfix-1226/after-nb4-pics: water in all three rooms. 100528 was not pictured.
