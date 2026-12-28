@@ -295,6 +295,10 @@ func a_natural_leg_leaves_the_way_in_sight() -> void:
 	room(map, "8", Vector3i(-1, -1, 0), "WATER", {"east": "4"})
 	bake_made_up(map, MapOverlay.new())
 	map.layout.land.under["4"] = ["2", "8", "5"]
+	var grounds: Dictionary = {}
+	for id: String in ["1", "2", "3", "4", "5", "8"]:
+		grounds[id] = {"f": 0.0 if id in ["4", "5", "8"] else 5.0, "ab": [["1", "3"], ["1", "3"], ["1", "3"], ["1", "3"]]}
+	map.layout.take_grounds(grounds)
 	check_eq(MapLayout.river_under(map.layout, "2"), "4", "The made-up river runs under the made-up bridge")
 	print("made-up bridge: frame %s, whole cell %s, drop %.2f, banks %s" % [map.layout.frame_of("2"),
 		map.layout.rect_of("2").is_equal_approx(RectIndex.cell_rect(map.layout.cell_of("2"))),
