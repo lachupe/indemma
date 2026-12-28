@@ -7,6 +7,7 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Hardening"
 ---
 
 # PERF.303 — The choice of grounds takes about 60 s on every load that lays the map out anew (bake and layout tests)
