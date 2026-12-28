@@ -42,14 +42,13 @@ SUSPECTED, not traced: 94 room-cells up a tree inside frames with their own land
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-28 14:05 (CET), handed to the session Bugfixing
+Commit: none, no code
+Request words: see above
+Implemented: nothing; by code and data the fault does not exist in the 94 rooms up a tree (26 miniatures), see the note below.
+Validation: reading only, no Godot run, not independently reviewed. Evidence: storage/bugfixing-ten-1227/fix-1982-evidence.md
+Next action: probe world room 22618, which may have such a hole; then close this ticket or narrow it to that room.
+Blockers / unverified: whether 22618 has the hole
 
 ## Note 2026-12-28
 

@@ -38,14 +38,14 @@ Mark proposals and name who decided each change.>
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-28 14:05 (CET), handed to the session Bugfixing
+Commit: indemma-libs fix/2120-ended-effects-1228 @ 902582fe8ac6fd694a0df78d2fbdd934e149b6ec (public repository indemma-libs, not the game)
+Request words: none of the user; found by sessions.
+Cause: player logs 2013-2026 (3,188 lists) show that a game line follows a FINISHED effects list and does not cut it; the reader took it for a cut.
+Implemented: one rule for stat and info: a foreign line is published at once and the list stays open; a blank line or prompt means it was whole, a further row means it was interrupted. 902582fe8a answers the second review: a line that changes an effect (flee, less protected, bleeding) closes the held list as unknown, so old values do not overwrite new ones; the last wimpy and the last pools win.
+Validation: 247ee95c4f: 39 of 40 tests, ProtocolVocab is red on main too, but its review says REWORK (storage/bugfixing-ten-1228/review-2120b.md on arch). 902582fe8a: NOT TESTED and NOT REVIEWED; its queued run was cancelled for this handover.
+Next action: run storage/bugfixing-ten-1228/libs2120-final-run.sh on arch (red against 247ee95c4f and green, C++ only), then a fresh review of 247ee95c4f..902582fe8a, then the landing in indemma-libs. No bake.
+Blockers / unverified: not seen live; docs/specs/mmapper_frontend_protocol_spec.md in the game repository needs its wording updated (an info Score can lack effects without complete:false); 70928ed and 247ee95 carry the same Changelog line, it must be listed once; b5e3988, 70928ed and 247ee95 already say Fixes, so do not run land_stages.py for libs before the tip is right.
 
 ## What the review found
 

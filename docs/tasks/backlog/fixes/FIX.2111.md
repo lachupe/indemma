@@ -45,14 +45,12 @@ Mark proposals and name who decided each change.>
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-28 14:05 (CET), handed to the session Bugfixing
+Commit: on main: 404e258cad and 4dc091e529
+Implemented: room_moves_smoke bakes its made-up map and checks where the clamped street rooms stand; the smoke of the drawn groups is held to its stretch limit.
+Validation: independent review of 4dc091e529 below; both are in main.
+Next action: see both smokes green on main after the bake nb5, then close.
+Blockers / unverified: found_equivalence_smoke's time on the rented machine since then
 
 ## Independent review 2026-12-28 · 4dc091e529c6 · Opus reviewer ae327460290f42766 (independent, read only)
 
