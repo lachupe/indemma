@@ -333,7 +333,7 @@ The ground listed under `clear` there (the strip of the room behind the gate tha
 *Held by* `tests/test_side_pieces.py`, `tests/test_side_frames.py`, `tests/test_side_holds.py`.
 *From* FEAT.692, the Tharbad streets of 2026-12-24.
 
-**5.24 A way's window stands where its two rooms meet, or in the middle of its own side.** The rooms meet where the neighbour reaches past the side's line by more than `TOUCHING` (`way_sides.py`): a room that lies inside its neighbour with the far edges level shares no stretch. A portal's `hand_front.along` moves the window of its face, except where a gate stands before the house (`gated`): there it places the house alone.
+**5.24 A way's window stands where its two rooms meet, or in the middle of its own side.** The rooms meet where the neighbour reaches past the side's line by more than `TOUCHING` (`way_sides.py`): a room that lies inside its neighbour with the far edges level shares no stretch. A portal's `hand_front.along` moves the window of its face, except where a gate stands before the house (`gated`): there it places the house alone. In a built wall (`side_kit`) the hand's place holds only while the whole opening stays on the stretch the two rooms share; else the window stands in the middle of that stretch, where the wall is cut (`hand_holds()`).
 *Held by* `tests/test_edges_sides.py`, `tests/test_way_window_gates.py`.
 *From* FEAT.633, the bake of 2026-12-25.
 
