@@ -6,6 +6,7 @@ import os
 import sys
 import unittest
 from collections import defaultdict
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
@@ -267,6 +268,13 @@ class SeveralWays(unittest.TestCase):
         self.assertEqual([piece["part"] for piece in two["placements"]].count("door_leaf"), 1)
         self.assertNotIn("doorways", plain["look"])
         self.assertEqual(homes.Look.from_saved(json.loads(json.dumps(two["look"]))).doorways, (("right", 0.4),))
+
+    def test_a_side_with_a_way_cannot_fall(self) -> None:
+        whole = replace(self.look("long", wear=("fallen:back",)), kind="cottage", depth=6.4)
+        self.assertTrue([piece for piece in homes.laid(whole, "space:x", "south")["placements"] if "/fallen/" in piece["key"]])
+        for way in ({"doorways": (("back", 0.4),)}, {"extra_doors": ("back",)}):
+            with self.subTest(way=way), self.assertRaisesRegex(ValueError, "cannot fall"):
+                homes.laid(replace(whole, **way), "space:x", "south")
 
 class OpenShedTest(unittest.TestCase):
     def test_a_shed_open_on_one_side_keeps_the_other_walls_and_both_gables(self) -> None:
