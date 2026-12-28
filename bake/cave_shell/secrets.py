@@ -24,6 +24,8 @@ LAP = 0.4         # how far the patch runs under the rock it replaces, but for i
 END_PAST = STUB_PAST + 0.6   # past the side, for a way that leaves the shell
 WINDOW = 6.0      # units round the patch over which its field is meshed (mesh.build() closes the outline at the window's border)
 PASSAGE_ROUND = PASSAGE_PAST + 1.0   # units round a side passage's hollow, its melt into the rooms'
+CLEAR_IN = 1.5    # units in from its edges at which a patch is all but its own field (field.CUT_BLEND)
+SHORT_OF = 1.0    # units a patch ends short of another it must not lie over, LAP round both
 BLEND = 2.0       # units in from the patch's edges over which its floor meets the cave's own, so no step shows where it is laid in
 
 
@@ -149,13 +151,25 @@ def way_box(place, way):
     side passage's (Place.hidden_passages): its foot and head, PASSAGE_ROUND round its hollow."""
     room = place.rooms[way[0]]
     if way in place.hidden_passages:
-        held = [((x, y, x, y), room.way + PASSAGE_ROUND) for x, y, _h in place.hidden_passages[way][2:]]
-        return grown_box(held)
+        return grown_box([((x, y, x, y), room.way + PASSAGE_ROUND) for x, y, _h in place.hidden_passages[way][2:]])
     anchor = place.way_spots[way]
     held = [(box, ways.OPENING_WOBBLE + COLLAR) for box in (ways.hole_box(anchor, room), ways.piece_box(way[1], anchor, room)) if box is not None]
     if not room.chamber:
         held += [((x, y, x, y), room.way) for x, y in walk_to(room, anchor)]
     return grown_box(held)
+
+
+def least_box(place, way):
+    """The box the patch of a hidden way up or down must hold for the way to stand clear in it: its footprint and its opening, or a side
+    passage's hollow, and CLEAR_IN more, where the patch has eased out to the tiles' rock."""
+    room = place.rooms[way[0]]
+    if way in place.hidden_passages:
+        boxes = [(x - room.way, y - room.way, x + room.way, y + room.way) for x, y, _h in place.hidden_passages[way][2:]]
+    else:
+        anchor = place.way_spots[way]
+        boxes = [box for box in (ways.hole_box(anchor, room), ways.piece_box(way[1], anchor, room)) if box is not None]
+    return (min(b[0] for b in boxes) - CLEAR_IN, min(b[1] for b in boxes) - CLEAR_IN,
+            max(b[2] for b in boxes) + CLEAR_IN, max(b[3] for b in boxes) + CLEAR_IN)
 
 
 def grown_box(held):
@@ -172,34 +186,45 @@ def hidden_ways(place, storey):
 
 
 def boxes_of(place, storey, main=None):
-    """{(room, direction): the box of its patch} of the storey's hidden ways, level or not. A way up's or down's ends at the side of its room
-    where another room's patch lies over it: beyond stands that room's rock, which only its own ways open."""
+    """{(room, direction): the box of its patch} of the storey's hidden ways, level or not. A way up's or down's ends
+    short of another room's patch that lies over it: at the side of its room, or where that patch begins, whichever comes first and leaves the
+    way clear (least_box()). Where neither does, the two lie over each other and have a joint patch (wanted())."""
     level = {(row[0], row[2]): level_box(place, row, main)[0] for row in place.secrets if place.rooms[row[0]].storey == storey}
     own = {way: way_box(place, way) for way in hidden_ways(place, storey)}
     out = dict(level)
     for way, box in own.items():
-        kept, r = list(box), place.rooms[way[0]]
+        kept, r, least = list(box), place.rooms[way[0]], least_box(place, way)
         for other, theirs in {**level, **own}.items():
             side = R.shared_side(r, place.rooms[other[0]]) if other[0] != way[0] and overlap(box, theirs) else None
             if side is None:
                 continue
             dx, dy = R.step_to(r, side)
             edge = (0 if dx < 0 else 2) if dx else (1 if dy < 0 else 3)
-            at = side[0] if dx else side[1]
-            kept[edge] = (min if dx + dy > 0 else max)(kept[edge], at - (dx + dy) * LAP)
+            sign = dx + dy
+            for at in ((side[0] if dx else side[1]) - sign * LAP, theirs[(edge + 2) % 4] - sign * SHORT_OF):
+                if (at - least[edge]) * sign >= 0.0:
+                    kept[edge] = (min if sign > 0 else max)(kept[edge], at)
+                    break
         out[way] = tuple(kept)
     return out
 
 
 def wanted(place, storey, main=None):
     """[((room, direction), ...)] of every patch of a storey: one a hidden way, and in a room where a way up's or down's lies over another's one
-    for each set of the room's hidden ways that has it. Its ways are seated (ways.seat())."""
+    for each set of the room's hidden ways that has it, the rooms taken together whose patches lie over each other's. Its ways are seated
+    (ways.seat())."""
     boxes = boxes_of(place, storey, main)
     out = [(way,) for way in boxes]
     upright = set(hidden_ways(place, storey))
-    for room in dict.fromkeys(way[0] for way in upright):
-        mine = [way for way in boxes if way[0] == room]
-        if any(overlap(boxes[a], boxes[b]) for a, b in combinations(mine, 2) if a in upright or b in upright):
+    touching = [(a, b) for a, b in combinations(boxes, 2) if (a in upright or b in upright) and overlap(boxes[a], boxes[b])]
+    together = {way[0]: (way[0],) for way in boxes}
+    for (a, _), (b, _) in touching:
+        if together[a] is not together[b]:
+            joined = together[a] + together[b]
+            together.update(dict.fromkeys(joined, joined))
+    for rooms in dict.fromkeys(together.values()):
+        mine = [way for way in boxes if way[0] in rooms]
+        if any(a in mine for a, _b in touching):
             out += [some for n in range(2, len(mine) + 1) for some in combinations(mine, n) if upright.intersection(some)]
     return out
 
@@ -221,7 +246,7 @@ def field_with(place, some, main=None):
     storey: the tiles' field with those ways cut, and a way up or down in it as one that shows."""
     storey = place.rooms[some[0][0]].storey
     boxes = boxes_of(place, storey, main)
-    box = [pick(boxes[way][i] for way in some) for i, pick in enumerate((min, min, max, max))]
+    each = {room: [pick(boxes[way][i] for way in some if way[0] == room) for i, pick in enumerate((min, min, max, max))] for room, _word in some}
     upright = {way for way in some if way in place.way_spots or way in place.hidden_passages}
     cut, far, sharp = [], [], []
     for row in place.secrets:
@@ -229,12 +254,13 @@ def field_with(place, some, main=None):
         if (room, word) not in some:
             continue
         own, edge, meets = level_box(place, row, main)
-        cut += [(room, direction, other)] + ([(other, (-direction[0], -direction[1]), room)] if meets else [])
-        box[edge] = own[edge]
-        far.append(edge)
+        cut += [row for row in [(room, direction, other)] + ([(other, (-direction[0], -direction[1]), room)] if meets else []) if row not in cut]
+        each[room][edge] = own[edge]
+        far.append((room, edge))
         if not meets and R.end_of(place, room, other, direction) != R.OPEN_END:
-            sharp.append(edge)
-    box = tuple(box)
+            sharp.append((room, edge))
+    box = tuple(pick(b[i] for b in each.values()) for i, pick in enumerate((min, min, max, max)))
+    far, sharp = ([edge for room, edge in ends if each[room][edge] == box[edge]] for ends in (far, sharp))
     tiles = (main if main is not None else StoreyField(place, storey)) if upright else None
     f = StoreyField(place.found(upright) if upright else place, storey, cut=(cut, box, far), tiles=tiles,
                     window=(box[0] - WINDOW, box[1] - WINDOW, box[2] + WINDOW, box[3] + WINDOW))

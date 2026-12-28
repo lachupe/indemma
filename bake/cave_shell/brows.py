@@ -57,7 +57,6 @@ def cuts(f, tall):
     framed = fields.framed_by_side(f.place)
     hidden = {(room, tuple(way), str(other)) for room, way, _word, other in f.place.secrets}
     crowned = [(((box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0), (box, height)) for box, height in f.crowns]
-    xs, ys = f.grid()
     out = []
     for k, step, other, _radius, (x, y) in fields.level_ways(f.place, f.storey):
         if other is not None and (k, step, other.id) in hidden:
@@ -69,11 +68,10 @@ def cuts(f, tall):
         if crown is None and (window is not None or j < 0):
             continue
         cut = Cut(i, j, step, x, y, mouth(f, r, step, x, y, window, j), 0.0, 0.0, crown)
-        px, py = cut.at(np.array([cut.deep, 0.0]), np.zeros(2))
         low = min(([] if crown is None else [crown[1]]) + ([] if j < 0 else [tall[j]]))
         if tall[i] - low <= WELL_BELOW:
             continue
-        if not ((px > xs[1]) & (px < xs[-2]) & (py > ys[1]) & (py < ys[-2])).all():
+        if not on_grid(f, cut):
             continue
         half = r.half[1] if step[0] else r.half[0]
         cut = open_between(f, cut, half)
@@ -87,6 +85,13 @@ def cuts(f, tall):
                 and not reached(f, cut, half, np.arange(max(cut.deep - SCAN, 0.0), -cut.deep, -SCAN), cut.hi, 2.0 * half):
             out.append(cut)
     return list(dict.fromkeys(out))
+
+
+def on_grid(f, cut):
+    """Whether a cut stands on the field's plan, its mouth and its crossing."""
+    xs, ys = f.grid()
+    px, py = cut.at(np.array([cut.deep, 0.0]), np.zeros(2))
+    return bool(((px > xs[1]) & (px < xs[-2]) & (py > ys[1]) & (py < ys[-2])).all())
 
 
 def mouth(f, r, step, x, y, window, j):
@@ -118,12 +123,30 @@ def hollows(f, cut, reach):
 
 def pierced(f, cut):
     """Whether the opening of a way up lies across the line of a `cut`'s mouth: the way rises through both roofs there, and a wall between them
-    would hang in it. A hidden way too, found or not: the tiles round its patch and the patch have one roof."""
+    would hang in it. A hidden way too, found or not: the tiles round its patch and the patch have one roof (mesh.brow_cuts()). Nor is there a
+    wall between the roofs where a hidden way, once found, opens the rock that holds it (opened_by_hidden())."""
     from bake.cave_shell import ways
+    if opened_by_hidden(f, cut):
+        return True
     ends_x, ends_y = cut.at(cut.deep, np.array([cut.lo, cut.hi]))
     grow = ways.OPENING_WOBBLE
     return any(ends_x.min() < x1 + grow and ends_x.max() > x0 - grow and ends_y.min() < y1 + grow and ends_y.max() > y0 - grow
                for _k, (x0, y0, x1, y1) in ways.up_boxes(f.place, f.storey, hidden=True))
+
+
+def opened_by_hidden(f, cut):
+    """Whether the storey's hidden ways, all found (rooms.Place.found()), change the hollow along the line of a `cut`'s mouth."""
+    known = f.kept("known", lambda: known_field(f))
+    if known is None:
+        return False
+    line = cut.at(cut.deep, np.arange(cut.lo - 2.0 * SCAN, cut.hi + 2.0 * SCAN, SCAN))
+    return bool(((solid_at(f, *line) < 0.0) != (solid_at(known, *line) < 0.0)).any())
+
+
+def known_field(f):
+    from bake.cave_shell import secrets
+    hidden = secrets.hidden_ways(f.place, f.storey)
+    return fields.StoreyField(f.place.found(hidden), f.storey) if hidden else None
 
 
 def closed(f, cut, half):

@@ -112,6 +112,9 @@ def own_height(place, r):
 
 
 def brow_cuts(f):
+    """The storey's cuts (brows.cuts()). A patch with a way up or down found has the tiles' own, those that stand on its grid."""
+    if getattr(f, "tiles", None) is not None:
+        return f.kept("brows", lambda: [cut for cut in brow_cuts(f.tiles) if brows.on_grid(f, cut)])
     return f.kept("brows", lambda: brows.cuts(f, [room_height(f.place, r) for r in f.members]))
 
 
@@ -899,11 +902,19 @@ def lean_off_arrows(f, px, py):
 
 
 COLLAR_KEEP = 1.5
+LEAN_MOST = 10.0
 
 
 def lean_off_collars(f, px, py):
     """How far each wall point may be pushed into the cave and keep COLLAR_KEEP off every way's opening up or down of the storey (fields.collars()):
-    no wall, and no rim on its head, leans over an opening (MAPEDIT.1400: "caves cover exits almost completely")."""
+    no wall, and no rim on its head, leans over an opening (MAPEDIT.1400: "caves cover exits almost completely"). A found way's patch eases into the tiles' own at its edges."""
+    if getattr(f, "tiles", None) is not None:
+        own, theirs = (np.minimum(off_collars(g, px, py), LEAN_MOST) for g in (f, f.tiles))
+        return theirs + (own - theirs) * f.cut_share(px, py)
+    return off_collars(f, px, py)
+
+
+def off_collars(f, px, py):
     boxes = getattr(f, "collars", [])
     if not boxes:
         return np.full(np.shape(px), np.inf)
@@ -1071,7 +1082,15 @@ def seen_from(outside, part):
 
 
 def knolls(f, px, py):
-    """How much higher the hill stands over each opening up through the roof, whose lining (ways.lining()) rises past it."""
+    """How much higher the hill stands over each opening up through the roof, whose lining (ways.lining()) rises past it. A found way's patch
+    eases into the tiles' own at its edges."""
+    if getattr(f, "tiles", None) is not None:
+        own, theirs = knolled(f, px, py), knolled(f.tiles, px, py)
+        return theirs + (own - theirs) * f.cut_share(px, py)
+    return knolled(f, px, py)
+
+
+def knolled(f, px, py):
     from bake.cave_shell import ways
     boxes = [box for _k, box in ways.up_boxes(f.place, f.storey)] + [d.hole_box() for d in f.place.domes if d.storey == f.storey and d.hole]
     out = np.zeros(np.shape(px))
