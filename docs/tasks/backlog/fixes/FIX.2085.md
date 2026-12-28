@@ -11,12 +11,12 @@ worker_size: "small"
 topic_plan: "self"
 fast_check: "unseen_window_smoke"
 deep_check: "Leave the game on another workspace for five minutes and count the held frames"
-implementers: ["56caf2f3-55e4-4406-8164-a6a6b5dc681f", "Window and exit look"]
 landed: "64c7f1508e63 2026-12-27"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "89a8ca1a2446", "verdict": "land", "check": ["unseen_window_smoke"], "remaining": "five-minute check on another workspace on a real display", "source": "<storage>/reviews-1227/review-window-and-exit.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "64c7f1508e63 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: five-minute check on another workspace on a real display; a review of what landed (it judged 89a8ca1a2446, the work is 64c7f1508e63) \u00b7 planned: live \u00b7 Five minutes on another workspace: one stop, no crawl after it, drawing at once on return"
 track: "Bugfixing"
+implementers: ["56caf2f3-55e4-4406-8164-a6a6b5dc681f", "Window and exit look"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "1b3a1ecfb6bd", "verdict": "land", "check": ["unseen_window_smoke"], "remaining": "five live minutes on another workspace", "source": "storage/topics/bugfixing-1224b/review-independent-111.md", "landed": "64c7f1508e63 2026-12-27", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: five live minutes on another workspace \u00b7 planned: live \u00b7 Five minutes on another workspace: one stop, no crawl after it, drawing at once on return"
 ---
 
 # FIX.2085 — A hidden game window is taken for a seen one after a few seconds, so the game crawls at one frame a second again and again
@@ -72,3 +72,15 @@ Fixed on fix/window-and-exit-1227 (89a8ca1a24, first commit), for the joint bran
 - remaining: five-minute check on another workspace on a real display
 - source: <storage>/reviews-1227/review-window-and-exit.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Independent review 2026-12-28 · 1b3a1ecfb6bd · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 1b3a1ecfb6bd
+- verdict: land
+- check: unseen_window_smoke
+- remaining: five live minutes on another workspace
+- source: storage/topics/bugfixing-1224b/review-independent-111.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
