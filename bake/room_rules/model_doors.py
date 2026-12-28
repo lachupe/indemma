@@ -108,6 +108,8 @@ class Faces:
             return True
         e = self.by_key.get(key) or {}
         portal = e.get("portal") or {}
+        if outer_crowns.hangs_leaf(space, "%s:%s" % (at, side), key, portal.get("icon") != "waymark"):
+            return True
         piece = model_pool.records().get(str(portal.get("entrance_piece") or "")) or {}
         file = self.models.get(str(room)) or portal.get("model") or piece.get("path")
         if file:

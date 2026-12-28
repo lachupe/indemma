@@ -67,7 +67,7 @@ func _shut(cover: String, opening: Dictionary) -> void:
 	var seat: Transform3D = _icon.model_seat * Transform3D(Basis(Vector3.UP, PI))
 	var wide: float = TypedRead.num(opening, "width") * OVER_WIDE
 	var high: float = TypedRead.num(opening, "height") * OVER_HIGH
-	var foot := Vector3(TypedRead.num(opening, "x"), TypedRead.num(opening, "sill"), TypedRead.num(opening, "z"))
+	var foot: Vector3 = WaySeat.sill_point(_icon, opening)
 	var tint: Color = _icon.model_look.get("tint", Palette.COUNTRY)
 	if cover == RUBBLE:
 		_heap(seat, foot, wide, high, tint)

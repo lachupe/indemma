@@ -42,7 +42,7 @@ static func on_front(icon: PortalIcon, row: Dictionary, f: String) -> Dictionary
 		return {}
 	var frame: Transform3D = icon.global_transform * icon.model_seat * Transform3D(Basis(Vector3.UP, PI))
 	var inward: Vector3 = -(frame.basis.z * Vector3(1.0, 0.0, 1.0)).normalized()
-	var at := frame * Vector3(TypedRead.num(opening, "x"), TypedRead.num(opening, "sill"), TypedRead.num(opening, "z"))
+	var at := frame * sill_point(icon, opening)
 	var width: float = TypedRead.num(opening, "width") * frame.basis.x.length()
 	var height: float = TypedRead.num(opening, "height") * frame.basis.y.length()
 	return {"row": seated(row, f, width, height), "at": Transform3D(Basis(Vector3.UP.cross(inward), Vector3.UP, inward), at)}
@@ -61,3 +61,7 @@ static func seated(row: Dictionary, f: String, width: float, height: float) -> D
 	local["frame"] = {"kind": "none"}
 	face[SEATED] = true
 	return local
+
+static func sill_point(icon: PortalIcon, opening: Dictionary) -> Vector3:
+	var foot: float = icon.model_seat.affine_inverse().origin.y
+	return Vector3(TypedRead.num(opening, "x"), foot + TypedRead.num(opening, "sill"), TypedRead.num(opening, "z"))
