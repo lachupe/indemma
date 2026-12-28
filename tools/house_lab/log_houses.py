@@ -309,7 +309,6 @@ class Build:
                 for row in rows if row["part"] in PANELS and side_of(row) == side and "post/" not in row["key"] and row["size"][1] > 0.0]
 
     def faced(self, rows: list[dict], side: str, y: float) -> list[tuple[float, float, float]]:
-        """The inside of the wall at the height `y` from corner to corner, as stretches of one face each."""
         own = self.linings(rows, side)
         here = sorted(panel for panel in own if panel[3] <= y <= panel[4])
         if not here:
