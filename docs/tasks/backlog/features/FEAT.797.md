@@ -11,12 +11,13 @@ verification: {"scenario": "Left click examines and opens the actions with a blu
 topic_plan: "self"
 fast_check: "thing_card_smoke, exact_target_smoke"
 deep_check: "landing gate"
-implementers: ["005b2e50-c771-5afe-acc0-00004e09fa6d", "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "4226e0d4-e9a4-5923-8a10-2806cc46daec", "Hardening tickets", "Live-session-bugs", "UX & UI", "indemma-fixer-s56"]
 stage: "in-progress"
 branch: "feat/clicks-797b-1228"
 worktree: "mume3d-uxui"
 stage_note: "FEAT.797 repaired after package nb4a dropped it; it carries FIX.2198"
 assignment: {"session": "005b2e50-c771-5afe-acc0-00004e09fa6d", "name": "UX & UI", "machine": "archalpha", "worktree": "mume3d-uxui", "branch": "feat/clicks-797b-1228", "started": "2026-12-28T18:41:22Z"}
+implementers: ["005b2e50-c771-5afe-acc0-00004e09fa6d", "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "4226e0d4-e9a4-5923-8a10-2806cc46daec", "Hardening tickets", "Live-session-bugs", "UX & UI", "indemma-fixer-s56"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-28", "sha": "45d88ad5db21", "verdict": "land", "check": ["thing_card_smoke", "test_export_filters.py"], "remaining": "Group frames keep their old clicks until the user decides; the guide picture shows the old look; MUME's live answer to label not tried.", "source": "storage/topics/ux-ui/review-ui-reports-1228.md", "topic": {}, "recorded_by": "005b2e50-c771-5afe-acc0-00004e09fa6d"}
 ---
 
 # FEAT.797 — Define clean left-click action vs right-click examine semantics in the world
@@ -83,3 +84,15 @@ User: "We missed double click, indeed. Let double click label with a new label. 
 - remaining: group frames keep their old clicks until the user decides; guide picture click_on_anyone.webp; MUME's answers to label not tried live
 - source: storage/readings/hardening-five-1227/review-797-12424e5b.md
 - recorded_by: 4226e0d4-e9a4-5923-8a10-2806cc46daec
+
+## Independent review 2026-12-28 · 45d88ad5db21 · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-28
+- sha: 45d88ad5db21
+- verdict: land
+- check: thing_card_smoke, test_export_filters.py
+- remaining: Group frames keep their old clicks until the user decides; the guide picture shows the old look; MUME's live answer to label not tried.
+- source: storage/topics/ux-ui/review-ui-reports-1228.md
+- recorded_by: 005b2e50-c771-5afe-acc0-00004e09fa6d
