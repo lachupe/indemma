@@ -104,3 +104,7 @@ Cause: lay_all() takes the built rooms from the land pass, which holds no framed
 ## Decisions and evidence
 
 28 Dec, decided by the bug fixing session: plain_box repeats the wall's own module cut to height (the wall textures are per-model unwraps, so a shared scale does not exist); no turf on the field_wall rooms 22025, 22036-22039, 22522-22524, the ruling covers only Caras Galadhon's wall. Baked half: fix/1917-walk-crest-1228 @ c855fe6ace.
+
+## Decisions and evidence
+
+28 Dec, client half c3424cb994 accepted by Bugfixing on 1917-sheet-after.png (22026 n, 22027 e, 4033 without slits); in review 117. The turf crest (fix/1917-walk-crest-1228) waits for a bake.
