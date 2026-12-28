@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "Every known way up of a shell room has its steps inside the shell and an opening above; 13415 in pictures"}
 topic_plan: "self"
 fast_check: "a smoke that counts the ways up of shell rooms"
 deep_check: "pictures of 13415 found and unfound"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/bugfixing-joint-1228a"
+worktree: "mume3d-bf-2017"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2017", "branch": "fix/bugfixing-joint-1228a", "started": "2026-12-28T08:41:12Z"}
 ---
 
 # FIX.2154 — Cave 13415: once the way up is found its steps stand outside the rock and the cave ceiling stays closed over it
