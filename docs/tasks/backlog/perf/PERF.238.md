@@ -69,3 +69,7 @@ Local perf/prep-1227 at 17a1a535be. 8t captures complete room order and contextu
 ## Rented machine comparison, 28 December
 
 Collecting two lamp requests per synthetic room across 30,000 rooms took 124.903 ms from individual slots and 8.578 ms from the manifest, including catalogue order validation. Queues matched. No procedural pieces for this name. Real demand mix and trailer I/O await a matching bake. Alternating headless trials on c91f3b692b, warmed medians. These are isolated costs. Full startup and gameplay remain unverified. Method and logs in storage/topics/crowd-native-1227/prod/paired-results-1228.md.
+
+## Note 2026-12-28
+
+Laptop 2026-12-28, main 6bd69ee953, 3 warm Mobile starts, no errors: manifest_used 1, 2,338 preload events in each. Settled 205 and 212 s in the repeat starts, 221-234 s before, for the whole package. storage/topics/laptop-1228/RESULTS.md
