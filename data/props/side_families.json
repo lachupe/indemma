@@ -39,7 +39,8 @@
     "rustic_fence_rail_three_post",
     "rustic_fence_low_braced",
     "rustic_fence_rail_heavy",
-    "rustic_fence_broken"
+    "rustic_fence_broken",
+    "orc_palisade_run"
    ],
    "linear": true,
    "rule": "fence"

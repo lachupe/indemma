@@ -45,6 +45,15 @@ class FenceRule(unittest.TestCase):
             for b in names[i + 1:]:
                 self.assertFalse(seen[a] & seen[b], "%s and %s fences share a model" % (a, b))
 
+    def test_only_the_two_named_outpost_fences_use_the_scorched_logs(self):
+        overlays = os.path.join(os.path.dirname(__file__), "..", "data", "overlays")
+        place = sv.places_of({}, {"112256": "orc", "114113": "orc"}, overlays)
+        faces = {face for face, model in place["hand"].items() if model == "orc_palisade_run"}
+        self.assertEqual(faces, {("112256", "east"), ("114113", "south")})
+        keys = ["112256:east|", "114113:south|", "114113:east|"]
+        picks = sv.column([piece() for _ in keys], keys, [False, True, True], place)
+        self.assertEqual([FENCE[i] for i in picks], ["orc_palisade_run", "orc_palisade_run", "rustic_fence_rail_heavy"])
+
     def test_desolation_wins_over_people(self):
         _, why = sv.choose("fence", "fence", "1:north|", 0.0, 0.0, False, places({"1": ("razed", ())}, {"1": "hobbit"}))
         self.assertEqual(why, "desolation razed")
