@@ -145,6 +145,19 @@ def hand_placed(edge, faces, shuts):
     return not shuts and any(front_along(edge, f) is not None for f in faces)
 
 
+def hand_holds(step, edge, f, faces, rect, side, stretch):
+    if front_along(edge, f) is None:
+        return False
+    if not edge.get("side_kit"):
+        return True
+    start, end = (float(value) for value in geometry.side_span(rect, side))
+    window = faces[f]["window"]
+    middle = (start + end) * 0.5 + float(window["at"][1 - side % 2]) * (end - start) / float(geometry.GRID_SIZE)
+    half = float(window["width"]) * step.layout.scale_of(faces[f]["room"]) * 0.5 / float(geometry.GRID_SIZE)
+    low, high = (float(value) for value in stretch)
+    return low - TOUCHING <= middle - half and middle + half <= high + TOUCHING
+
+
 def centre_windows(step, edge, faces, placed):
     natural = walk_opening.natural(edge)
     if natural:
@@ -154,19 +167,20 @@ def centre_windows(step, edge, faces, placed):
     if shared is None:
         return False
     side, rects, (low, high) = shared
-    if natural and not placed:
+    held = {f for f, rect in zip(FACES, rects) if placed and hand_holds(step, edge, f, faces, rect, side, (low, high))}
+    if natural and not held:
         length = float(high - low) * float(geometry.GRID_SIZE)
         scale = min(step.layout.scale_of(face["room"]) for face in faces.values())
         for face in faces.values():
             if face["window"]["width"] * scale > length + WINDOW_STEP:
                 raise BadRow(f"{edge['key']}: opening exceeds shared stretch {length}")
     for f, rect in zip(FACES, rects):
-        if placed and front_along(edge, f) is not None:
+        if f in held:
             continue
         start, end = geometry.side_span(rect, side)
         offset = ((float(low) - float(start)) + (float(high) - float(end))) * 0.5
         faces[f]["window"]["at"][1 - side % 2] = snapped(offset * float(geometry.GRID_SIZE) / float(end - start))
-    return not placed
+    return not held
 
 
 def face_of(step, e, f, rid, door, size, scale):
@@ -499,7 +513,7 @@ def window_by(e, door, kind, opening, shared, placed):
     else:
         cut = ("door_window(): data/folk_sizes.json, the least door of %s" % folk_of(e, door) if kind == "door" else "WaySides.WINDOWS[kind]") \
             + " x the door's size"
-    centre = "the hand's front (edge.portal.hand_front.along)" if placed else "shared stretch midpoint" if shared else "the middle of the room's own side"
+    centre = "shared stretch midpoint" if shared else "the hand's front (edge.portal.hand_front.along)" if placed else "the middle of the room's own side"
     if "hill_flank" in part(e, "portal"):
         centre = "outer face on the flank of the hillside path, inside face centred"
     return cut + "; at: " + centre + "; its depth the side stage's (face.wall)"
