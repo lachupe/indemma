@@ -6,9 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"visual": "Read an unread post, switch posts, reopen the reader and compare the list and count with the read state."}
 requests: ["53fe5bb58e2701269098b7d98a02f278"]
 track: "UX & UI track"
+verification: {"scenario": "see acceptance"}
+topic_plan: "self"
+fast_check: "wave4_text_core_smoke, wave4_dialogs_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2199 — Check the Global Reader unread count after displaying News posts
