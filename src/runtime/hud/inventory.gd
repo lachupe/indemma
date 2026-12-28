@@ -902,6 +902,14 @@ func perform_all(commands: Array, source: Dictionary = {}, target: Dictionary = 
 	_recovery_command = ""
 	if confirmed_mode:
 		_relook.clear()
+	for end: Dictionary in [source, target]:
+		if str(end.get("role", "")) == "container" and not str(end.get("tab", "")).is_empty():
+			if not str(end.tab) in _relook:
+				_relook.append(str(end.tab))
+	if command.begins_with("put ") and str(target.get("role", "")) == "inventory":
+		var tab_id: String = model.tab_for("inventory", int(target.get("index", -1)))
+		if not tab_id.is_empty() and not tab_id in _relook:
+			_relook.append(tab_id)
 	_ground_operation = source.get("role") == "ground" or target.get("role") in ["ground", "drop"]
 	_equipment_dirty = _equipment_dirty or source.get("role") == "equipment" or target.get("role") == "equipment"
 	var original: Dictionary = ground_item(source) if source.get("role") == "ground" else model.item_at(source).duplicate(true)
@@ -942,14 +950,6 @@ func perform_all(commands: Array, source: Dictionary = {}, target: Dictionary = 
 		_ground_move_ms = Time.get_ticks_msec()
 	_last_command_ms = Time.get_ticks_msec()
 	_refresh_due_ms = _last_command_ms + REFRESH_DELAY_MS
-	for end: Dictionary in [source, target]:
-		if str(end.get("role", "")) == "container" and not str(end.get("tab", "")).is_empty():
-			if not str(end.tab) in _relook:
-				_relook.append(str(end.tab))
-	if command.begins_with("put ") and str(target.get("role", "")) == "inventory":
-		var tab_id: String = model.tab_for("inventory", int(target.get("index", -1)))
-		if not tab_id.is_empty() and not tab_id in _relook:
-			_relook.append(tab_id)
 	window.say("Waiting for MUME…" if confirmed_mode else "")
 	return true
 
