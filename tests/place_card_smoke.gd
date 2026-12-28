@@ -155,6 +155,10 @@ func check_displayed_entrance() -> void:
 	app.update_room_details()
 	app.hud.info.exit_clicked.emit("north", "gate", true, false, MOUSE_BUTTON_RIGHT)
 	no_place(app.commands.door_menu(), "an exit in a viewed room never borrows the body's entrance")
+	var ways: Array[Dictionary] = [{"direction": "down", "flags": PackedStringArray(["deathtrap"])}]
+	app.hud.info.show_exits(ways)
+	app.hud.info.exit_clicked.emit("down", "", false, true, MOUSE_BUTTON_LEFT)
+	check(app.hud.info.notice.visible and app.hud.info.notice.text.contains("death trap"), "a left click on a death trap exit asks first")
 	app.show_mume_room({"name": "Unmapped hall"})
 	app.hud.info.exit_clicked.emit("north", "gate", true, false, MOUSE_BUTTON_RIGHT)
 	no_place(app.commands.door_menu(), "an unmapped live panel cannot show the previous mapped entrance")

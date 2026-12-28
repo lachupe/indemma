@@ -593,7 +593,7 @@ func _on_info_exit_clicked(direction: String, _door_name: String, is_door: bool,
 		commands.run_bound("#way menu " + direction, {"place_room": hud.info.room_id_copied()})
 	elif is_door and not is_open:
 		commands.run_bound("#way toggle " + direction)
-	elif button_index == MOUSE_BUTTON_LEFT:
+	elif button_index == MOUSE_BUTTON_LEFT and hud.info.confirm_way(direction):
 		commands.run_bound(direction)
 
 func update_room_details(away_first: bool = false) -> void:
@@ -803,7 +803,7 @@ func refresh_present() -> void:
 	var objects: Array[Dictionary] = []
 	var contents: RoomContentsScript = room_contents() as RoomContentsScript
 	if room_objects.from_contents and contents != null:
-		objects.assign(contents.objects)
+		objects.assign(contents.objects.map(contents.with_looked))
 	else:
 		for name: String in room_objects.items:
 			objects.append({"name": name})
@@ -1007,6 +1007,7 @@ func setup_ui() -> void:
 	thing_card.changed.connect(func(kind: StringName, key: int) -> void:
 		hud.info.things_list.set_picked(key if kind == ThingCard.THING else null))
 	hud.info.selection = func() -> int: return combat.targets.shown_id()
+	hud.info.target = func() -> int: return combat.targets.selected
 	hud.info.set_developer(hud.menu.registry.developer)
 	hud.menu.registry.developer_changed.connect(hud.info.set_developer)
 	add_child(inspector)

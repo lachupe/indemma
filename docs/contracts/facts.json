@@ -16037,17 +16037,19 @@
   },
   {
    "id": "room.card_people_rows",
-   "sees": "which of the room's characters get a row on the room card: a mount ridden by another has none unless it fights the player (the rider's row says it)",
+   "sees": "which of the room's characters get a row on the room card: in the classic view a mount ridden by another has none unless it fights the player (the rider's row says it); in the modern view everyone has one, and neighbours that read alike share it (RoomRows.may_fold())",
    "stage": "game runtime",
    "owner": "src/runtime/hud/info_bar.gd:ridden_by_another",
    "record": "not kept: from RoomChars at each show_present_entries()",
    "readers": [
-    "src/runtime/hud/info_bar.gd"
+    "src/runtime/hud/info_bar.gd",
+    "src/runtime/hud/room_rows.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/room_card_smoke.gd"
+    "tests/room_card_smoke.gd",
+    "tests/room_rows_smoke.gd"
    ],
    "drawn_check": "tests/room_card_smoke.gd (a steed another rides has no row, the rider and the player's own mount have theirs; one that fights the player is listed)",
    "ticket": "FIX.1016",
