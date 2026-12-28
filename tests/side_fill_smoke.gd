@@ -58,7 +58,49 @@ func run() -> void:
 	check_changed_queue()
 	check_fill()
 	check_regions_pass_on()
+	check_growth_gives_way()
 	end_test(0)
+
+func growth_of(pieces: Array) -> Dictionary:
+	var rows := PackedByteArray()
+	rows.resize(pieces.size() * SideChunks.ROW_SIZE)
+	for n: int in pieces.size():
+		var start: int = n * SideChunks.ROW_SIZE
+		var piece: Array = pieces[n]
+		rows.encode_u16(start, int(piece[0]))
+		rows.encode_float(start + 8, float(piece[1]))
+		rows.encode_float(start + 16, -float(piece[2]))
+		rows.encode_u16(start + 24, roundi(float(piece[3]) * 100.0))
+		rows.encode_u16(start + 26, 200)
+	return {"names": PackedStringArray(["thicket", "field_wall"]), "edges": PackedStringArray(["garden:south|"]),
+		"rows": rows, "count": pieces.size()}
+
+func check_growth_gives_way() -> void:
+	var side: int = Grid.SIDES.find("south")
+	var items: Array = [{"prop": "bush", "anchor": "floor", "at": [0.0, -4.8]}, {"prop": "bush"},
+		{"prop": "lantern", "anchor": "floor", "at": [2.0, -4.8]}]
+	var spots: PackedVector3Array = SideFill.planted_at(items, Vector2(32.0, 16.0))
+	check(spots.size() == 1, "only what is planted at a stated spot is kept clear: %d" % spots.size())
+	var planted: Dictionary = {"garden": {"centre": Vector2(32.0, 16.0), "half": Vector2(8.0, 8.0), "spots": spots}}
+	var line: float = 8.0
+	var reach: float = 3.2 - float(PropNames.kind_row("bush")["footprint"])
+	var made: Array = [[0, 32.0, line + 2.5, 2.0], [0, 44.0, line + 2.5, 2.0], [0, 32.0, line - 2.5, 2.0],
+		[1, 32.0, line + 2.5, 2.0], [0, 32.0, line + 1.0, 6.0]]
+	var decoded: Dictionary = growth_of(made)
+	var before: PackedByteArray = (decoded["rows"] as PackedByteArray).duplicate()
+	SideFill.give_way(decoded, Vector4i(0, 0, 0, 0), planted)
+	var after: PackedByteArray = decoded["rows"]
+	check(side >= 0 and after.size() == before.size(), "no piece of a side's growth is dropped")
+	for n: int in [0, 4]:
+		var row: Dictionary = SideChunks.row(after, n)
+		var deep: float = -(row["position"] as Vector3).z - line
+		check(deep + float(row["w"]) * 0.5 <= reach + 0.01 and deep >= -0.001,
+			"growth gives way to a planted bush toward its own line: piece %d reaches %.2f of %.2f" % [n, deep + float(row["w"]) * 0.5, reach])
+		check(float(row["w"]) >= float(made[n][3]) * SideFill.GIVES_AT_MOST - 0.01, "a piece keeps at least half its size: %.2f" % float(row["w"]))
+	for n: int in [1, 2, 3]:
+		var at: int = n * SideChunks.ROW_SIZE
+		check(after.slice(at, at + SideChunks.ROW_SIZE) == before.slice(at, at + SideChunks.ROW_SIZE),
+			"growth clear of the bush, beyond the line, or no growth at all stays: piece %d" % n)
 
 func check_fill() -> void:
 	var folder: String = BakeFolder.folder()

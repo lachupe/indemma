@@ -12,6 +12,8 @@ const LEARN_USEC: int = 6000
 const FIRST_WAVE: int = 16
 const WAVE_MOST: int = 256
 const AGAIN_MOST: int = 3
+const PLANTED_KINDS: PackedStringArray = ["bush", "tree", "flowers"]
+const GIVES_AT_MOST: float = 0.5
 
 var chunks: SideChunks = null
 var pieces: SidePieces = null
@@ -289,6 +291,34 @@ static func tree_for(looks: Dictionary, conifers: Dictionary[int, String], edge:
 		return conifers[edge]
 	return NatureKit.trial_swap(looks, kind, pick)
 
+static func planted_spots(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
+	var found: Dictionary = {}
+	if catalogue == null or overlay == null:
+		return found
+	var rooms: Dictionary = TypedRead.dict(overlay.data, "rooms")
+	for id: String in rooms:
+		if not rooms[id] is Dictionary or not (rooms[id] as Dictionary).has("hand") or not catalogue.room_table.has(id):
+			continue
+		var centre: Vector2 = catalogue.layout.centre_of(id) * Grid.SIZE
+		var spots: PackedVector3Array = planted_at(TypedRead.arr(rooms[id], "hand"), centre)
+		if not spots.is_empty():
+			found[id] = {"centre": centre, "half": catalogue.layout.dims_of(id) * Grid.SIZE * 0.5, "spots": spots}
+	return found
+
+static func planted_at(items: Array, centre: Vector2) -> PackedVector3Array:
+	var spots := PackedVector3Array()
+	for value: Variant in items:
+		var item: Dictionary = MapOverlay.entry_of(value)
+		var kind: String = PropNames.kind_of(str(item.get("prop", "")))
+		if not PropAnchor.exact(item) or str(item["anchor"]) != "floor" or not kind in PLANTED_KINDS:
+			continue
+		var at: Array = item["at"]
+		spots.append(Vector3(centre.x + float(at[0]), centre.y + float(at[1]), float(PropNames.kind_row(kind)["footprint"])))
+	return spots
+
+static func give_way(_decoded: Dictionary, _tile: Vector4i, _planted: Dictionary) -> void:
+	pass
+
 func _name_one(at: int) -> void:
 	var decoded: Dictionary = SideChunks.decode(chunks.blob(_keys[_wave[at]]))
 	if decoded.is_empty():
@@ -304,6 +334,7 @@ func _name_one(at: int) -> void:
 		regions.append(SideDraw.region_in(by_edge, game_edge))
 	decoded["regions"] = regions
 	decoded["tints"] = _leans.get("tints", {})
+	give_way(decoded, _games[_wave[at]], _leans.get("planted", {}))
 	var rows: PackedByteArray = decoded["rows"]
 	var conifers: Dictionary[int, String] = _leans["conifers"]
 	var drawn := PackedStringArray()
