@@ -55,3 +55,7 @@ PERF.299 on f3fd6bb4b2 has controller handoff 8f8fc72e7e34. On a copied cache wi
 ## Note 2026-12-28
 
 Laptop 2026-12-28, A ef36c52485 against 6cd430b908 (overlap), A B B A: replay 143.7, 137.7 s against 150.3, 155.6 s; settled 325, 291 against 351, 323 s. No gain shown; another app disturbed both B runs. Open: no start wrote warm_up_stamp.json, given to the shader lead. storage/topics/laptop-1228/RESULTS.md
+
+## Note 2026-12-28
+
+Laptop follow-up 2026-12-28, b728ae8b30, ebfeca0450: tail 571 to 446 on a note, stamp written at a normal close, next start matches. Open: the matching start settles at 285 s against 205-212 s on 6bd69ee953 (one start, cause not placed); the close blocks 8-19 s while the pipeline cache is saved. storage/topics/laptop-1228/RESULTS.md
