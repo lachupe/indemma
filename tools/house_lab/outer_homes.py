@@ -24,7 +24,7 @@ OPEN_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:house-113702", "farmhouse", {}),
     ("space:an-old-mountain-hut", "hut", {}),
     ("space:abandoned-mountain-cabin", "cabin", {}),
-    ("space:house-108347", "cabin", {}),
+    ("space:house-108347", "cabin", {"elven": True, "shutter": "745569"}),
     ("space:humble-home", "cottage", {}),
     ("space:abandoned-farmhouse", "farmhouse", {}),
     ("space:house-18769", "farmhouse", {}),
@@ -40,6 +40,10 @@ OPEN_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:house-438", "hut", {}),
     ("space:an-old-decaying-farmhouse", "cabin", {}),
     ("space:house-113070", "barn", {}),
+    ("space:house-112678", "cabin", {"depth": 7.2, "chimney": "left", "note": "its fireplace is east; as deep as that is our choice, so the west way leaves by its side"}),
+    ("space:house-108540", "barn", {"window_sides": ("left", "back"), "note": "from outside it may look like a place where someone lives; shuttered windows are our way to show that"}),
+    ("space:house-113683", "barn", {}),
+    ("space:house-11106", "barn", {"fallen": "west", "note": "one side has collapsed, as its words say; that it is the west side, which has no way, is our choice"}),
 )
 
 OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
@@ -54,7 +58,11 @@ OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:sleeping-quarters", "hut", {}),
     ("space:house-12035", "hut", {}),
     ("space:house-11331", "cabin", {}),
-    ("space:shepherdess-home", "cabin", {}),
+    ("space:shepherdess-home", "cabin", {"elven": True, "shutter": "476f4e", "door_window": "476f4e"}),
+    ("space:house-1396", "hut", {"wall": "board", "privy": True}),
+    ("space:house-1483", "farmhouse", {"elven": True, "shutter": "466c62"}),
+    ("space:entranceway-inside-a-farmhouse", "farmhouse", {"elven": True, "shutter": "536d76"}),
+    ("space:a-large-foyer-3", "barn", {"elven": True, "wall": "log", "depth": 5.6, "trim": "a49378"}),
     ("space:house-7360", "hut", {}),
     ("space:seedy-hideout", "cottage", {}),
     ("space:house-15920", "hut", {}),
@@ -63,17 +71,26 @@ OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:house-973", "hut", {}),
     ("space:house-2890", "barn", {"note": "walls not stated: boards are our choice"}),
     ("space:roadside-alehouse", "farmhouse", {}),
-    ("space:house-113693", "cottage", {}),
+    ("space:house-113693", "cottage", {"window_sides": ("front",), "note": "one window, as its words say; its side is our choice"}),
+    ("space:house-11289", "barn", {"paint": "red barn", "note": "red by its name"}),
+    ("space:house-11935", "barn", {"wear": homes.WORN_BARN, "note": "its way in says it stands in a state of disrepair; which parts show it is our choice"}),
+    ("space:flimsy-hut", "hut", {"wall": "board"}),
+    ("space:rundown-entryway", "cabin", {"wall": "board", "sag": True, "note": "walls not stated: boards are our choice"}),
 )
 
 
-def _single_entry(space: str, members: list[str], rows: dict) -> tuple[str, dict, dict]:
+def _entries(space: str, members: list[str], rows: dict, front: str) -> tuple[tuple[str, dict, dict], list[dict]]:
     entries = [(key, face) for key, row in rows.items() if row.get("drawer") == "model:" + space
                for face in row["faces"].values() if face["room"] in members and face.get("exit")]
-    if len(entries) != 1:
-        raise ValueError(f"{space}: expected one exterior way")
-    key, face = entries[0]
-    return key, face, rows[key]
+    shown = [(key, face) for key, face in entries if not any(held.get("secret") for held in rows[key]["faces"].values())]
+    fronts = entries if len(entries) == 1 else [(key, face) for key, face in shown if face["far"] == front]
+    if len(fronts) != 1:
+        raise ValueError(f"{space}: its front way is not one shown way of its own")
+    key, face = fronts[0]
+    further = [held for other, held in shown if other != key]
+    if further and (len(members) != 1 or any(rows[other]["leaf"]["kind"] != "none" for other, held in shown if other != key)):
+        raise ValueError(f"{space}: a further doorway takes one room and an open way")
+    return (key, face, rows[key]), further
 
 
 def rough_room_windows(look: homes.Look, entry: str, rooms: dict, facing: str) -> homes.Look:
@@ -134,6 +151,44 @@ def operable_home_plan(look: homes.Look, seed: str, old: bool, members: list[str
     return laid | {"old": old, "rooms": members, "way": key, "way_opening": size, "leaf_kind": row["leaf"]["kind"]}
 
 
+def with_door_window(plan: dict, colour: str | None) -> dict:
+    if not colour:
+        return plan
+    leaves = [row for row in plan["placements"] if row["part"] == "door_leaf"]
+    for row in leaves:
+        row.update(key=row["key"].rsplit("/", 1)[0] + "/peephole", colour=colour)
+    return plan
+
+
+def overridden(look: homes.Look, overrides: dict, space: str, door_side: str) -> homes.Look:
+    if not overrides:
+        return look
+    if overrides.get("elven"):
+        look = replace(look, elven=True, trim=overrides.get("trim", "dccaa5"), shutter=overrides.get("shutter", look.shutter))
+    if overrides.get("wall") == "log":
+        look = replace(look, wall="log", paint="")
+    elif overrides.get("wall") == "board":
+        look = replace(look, wall="board", paint=homes.pick(homes.table()["paints"]["board"], space, "paint"))
+    if overrides.get("privy"):
+        look = replace(look, window_sides=(), shutters=False, chimney="", extra="", porch=False)
+    if "open_sides" in overrides:
+        look = replace(look, open_sides=overrides["open_sides"])
+    if "chimney" in overrides:
+        side = overrides["chimney"]
+        ends = ("gable" if side == "left" else look.ends[0], "gable" if side == "right" else look.ends[1])
+        look = replace(look, chimney=side, ends=ends)
+    if "paint" in overrides:
+        look = replace(look, paint=homes.said(homes.table()["said_paint"], overrides["paint"]))
+    if "window_sides" in overrides:
+        look = replace(look, window_sides=overrides["window_sides"], dormer=False)
+    if "fallen" in overrides:
+        look = replace(look, wear=look.wear + (f"fallen:{homes.compass_to_local(overrides['fallen'], door_side)}",))
+    if overrides.get("sag"):
+        look = replace(look, wear=look.wear + ("sag",))
+    look = replace(look, wear=tuple(dict.fromkeys(look.wear + overrides.get("wear", ()))))
+    return look
+
+
 def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = frozenset()) -> dict:
     unknown = only - {space for space, _, _ in OPEN_HOMES + OPERABLE_HOMES}
     if unknown:
@@ -152,11 +207,13 @@ def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = fro
                 continue
             record = world.spaces[space]
             members = [str(room) for room in record.get("claimed") or record["members"]]
-            key, face, row = _single_entry(space, members, rows)
+            (key, face, row), further = _entries(space, members, rows, record["front"]["room"])
             outside = next(held for held in row["faces"].values() if held["room"] == face["far"])
             fit = record["front_fit"]
             door = tuple(at * home_site.CELL_UNITS + toward + along for at, toward, along in zip(fit["at"], fit["toward"], outside["window"]["at"], strict=True))
-            site = home_site.Site(space, door, face["dir"], record["land"])
+            middle = tuple(at - off for at, off in zip(door, face["window"]["at"], strict=True))
+            ways = tuple((homes.compass_to_local(held["dir"], face["dir"]), *middle, *(at + off for at, off in zip(middle, held["window"]["at"], strict=True))) for held in further)
+            site = home_site.Site(space, door, face["dir"], record["land"], ways)
             texts = {room: world.rooms[room]["text"].partition(" . ") for room in members}
             indoor = [room for room in members if world.rooms[room].get("indoor")] or members
             read = {room: (world.rooms[room]["look"].get("materials") or {}) for room in indoor}
@@ -165,7 +222,7 @@ def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = fro
                                           {room: kit_house.falling_named(texts[room][0], texts[room][2]) for room in indoor})
             text = " ".join(part for _, _, part in texts.values()) + " " + world.rooms[face["far"]]["text"]
             near = replace(ground, homes={k: r for k, r in ground.homes.items() if k != space})
-            look = home_site.chosen(site, kind, text, near)
+            look = home_site.chosen(site, kind, text, near, depth=overrides.get("depth"))
             look = rough_room_windows(look, face["room"], {room: world.rooms[room] for room in members}, face["dir"])
             other_dirs = sorted({
                 f["dir"] for rk, r in rows.items() if rk != key
@@ -175,18 +232,13 @@ def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = fro
             extra_doors = tuple(homes.compass_to_local(d, face["dir"]) for d in other_dirs if homes.compass_to_local(d, face["dir"]) != "front")
             if extra_doors:
                 look = replace(look, extra_doors=extra_doors, chimney="ridge" if look.chimney in extra_doors else look.chimney)
-            if overrides:
-                if overrides.get("wall") == "log":
-                    look = replace(look, wall="log", paint="")
-                elif overrides.get("wall") == "board":
-                    look = replace(look, wall="board", paint=homes.pick(homes.table()["paints"]["board"], space, "paint"))
-                if "open_sides" in overrides:
-                    look = replace(look, open_sides=overrides["open_sides"])
-                if overrides.get("sag"):
-                    look = replace(look, wear=look.wear + ("sag",))
+            if ways:
+                shut = [word for word, *_ in ways]
+                look = replace(look, doorways=home_site.doorways(site, look), chimney="ridge" if look.chimney in shut else look.chimney)
+            look = overridden(look, overrides, space, face["dir"])
             old = state != "kept"
             if operable:
-                spaces[space] = operable_home_plan(look, space, old, members, key, face, row)
+                spaces[space] = with_door_window(operable_home_plan(look, space, old, members, key, face, row), overrides.get("door_window"))
             else:
                 if row["leaf"]["kind"] != "none":
                     raise ValueError(f"{space}: {key} expected open doorway")
