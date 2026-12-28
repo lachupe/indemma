@@ -157,7 +157,9 @@
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
 		},
 		"mume:10286269": {
-			"house_in_place": {"icon": "hut", "with": "mume:10286269"}
+			"house_in_place": {"icon": "hut", "with": "mume:10286269"},
+			"house_model": "res://data/house_kit/plain/cabin-plank-old-0.0.front.json",
+			"note": "FEAT.633: thick logs sealed with moss and a dim, neglected lodge: an old plank cabin (the kit has no log wall here; it draws a chimney where the words name a smoke slit)"
 		},
 		"mume:10514720": {
 			"house_in_place": {"icon": "hut", "with": "mume:10514720"},
@@ -218,8 +220,8 @@
 		},
 		"mume:11188162": {
 			"house_in_place": {"icon": "house", "with": "mume:11188162"},
-			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+			"house_model": "res://data/house_kit/plain/farmhouse-plank-old-0.0.front.json",
+			"note": "FEAT.633: Forsaken Inn, a large old inn of wood, one door north"
 		},
 		"mume:11197268": {
 			"house_in_place": {"icon": "house", "with": "mume:11995625"},
@@ -265,7 +267,9 @@
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_Cottage here"
 		},
 		"mume:11646226": {
-			"house_in_place": {"icon": "hut", "with": "mume:11646226"}
+			"house_in_place": {"icon": "hut", "with": "mume:11646226"},
+			"house_model": "res://data/house_kit/plain/cabin-plank-kept-0.0.front.json",
+			"note": "FEAT.633: red stained timber walls, a high timber ceiling and a fireplace: a sound plank cabin with a chimney"
 		},
 		"mume:1199518": {
 			"house_in_place": {"icon": "house", "with": "mume:1199518"},
@@ -294,8 +298,8 @@
 		},
 		"mume:12087566": {
 			"house_in_place": {"icon": "hut", "with": "mume:12087566"},
-			"house_model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+			"house_model": "res://data/house_kit/plain/cottage-stone-old-0.0.front.json",
+			"note": "FEAT.633: rough mossy stones, a sturdy front door and remains of furniture: an old stone cottage"
 		},
 		"mume:12096449": {
 			"house_in_place": {"icon": "house", "with": "mume:12096449"},
@@ -428,8 +432,8 @@
 		},
 		"mume:1354132": {
 			"house_in_place": {"icon": "hut", "with": "mume:1354132"},
-			"house_model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+			"house_model": "res://data/house_kit/plain/hut-plank-ramshackle-0.0.front.json",
+			"note": "FEAT.633: an abandoned hut with cracked walls, a leaking roof and a tiny window: a ramshackle plank hut (walls not stated: planks are our choice)"
 		},
 		"mume:13707241": {
 			"house_in_place": {"icon": "house", "with": "mume:13707241"},
@@ -452,7 +456,9 @@
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
 		},
 		"mume:14224467": {
-			"house_in_place": {"icon": "hut", "with": "mume:14224467"}
+			"house_in_place": {"icon": "hut", "with": "mume:14224467"},
+			"house_model": "res://data/house_kit/plain/cabin-plank-kept-0.0.front.json",
+			"note": "FEAT.633: a lodge of stacked wooden beams with a heavy door and a shuttered window: a plank cabin"
 		},
 		"mume:14232660": {
 			"house_in_place": {"icon": "house", "with": "mume:14232660"},
@@ -511,8 +517,8 @@
 		},
 		"mume:15236627": {
 			"house_in_place": {"icon": "hut", "with": "mume:15236627"},
-			"house_model": "res://assets/props/meshy-houses/Small_Cabin.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_House here"
+			"house_model": "res://data/house_kit/plain/hut-daub-kept-0.0.hearth.front.json",
+			"note": "FEAT.633: a small hunter's hut with a fireplace: a hut with a chimney (walls not stated: daub is our choice)"
 		},
 		"mume:15381194": {
 			"house_in_place": {"icon": "house", "with": "mume:15381194"},
@@ -540,7 +546,9 @@
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
 		},
 		"mume:15523237": {
-			"house_in_place": {"icon": "hut", "with": "mume:15523237"}
+			"house_in_place": {"icon": "hut", "with": "mume:15523237"},
+			"house_model": "res://data/house_kit/plain/hut-plank-kept-0.0.front.json",
+			"note": "FEAT.633: thick wooden beam walls and a small window beside the entrance: a plank hut"
 		},
 		"mume:15531890": {
 			"house_in_place": {"icon": "hut", "with": "mume:15531890"}
@@ -575,8 +583,8 @@
 		},
 		"mume:16285561": {
 			"house_in_place": {"icon": "hut", "with": "mume:16285561"},
-			"house_model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+			"house_model": "res://data/house_kit/plain/hut-plank-ramshackle-0.0.blind.front.json",
+			"note": "FEAT.633: a small wooden hut fallen into disrepair, loose battered boards and a crooked door: a ramshackle plank hut (no window is named; none is drawn)"
 		},
 		"mume:16533339": {
 			"house_in_place": {"icon": "house", "with": "mume:8490842"}
@@ -623,8 +631,8 @@
 		},
 		"mume:2077514": {
 			"house_in_place": {"icon": "house", "with": "mume:2077514"},
-			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+			"house_model": "res://data/house_kit/plain/hut-plank-kept-0.0.blind.front.json",
+			"note": "FEAT.633: a small wooden shelter with straw, a table and a candle: a plank hut with no window"
 		},
 		"mume:2146261": {
 			"house_in_place": {"icon": "house", "with": "mume:2146261"},
@@ -702,7 +710,9 @@
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
 		},
 		"mume:312477": {
-			"house_in_place": {"icon": "hut", "with": "mume:312477"}
+			"house_in_place": {"icon": "hut", "with": "mume:312477"},
+			"house_model": "res://data/house_kit/plain/cabin-daub-kept-0.0.front.json",
+			"note": "FEAT.633: a hunter's one-room lodge: a cabin (walls not stated: daub is our choice)"
 		},
 		"mume:3198959": {
 			"house_in_place": {"icon": "tower", "with": "mume:12463269"},
@@ -751,8 +761,8 @@
 		},
 		"mume:3560314": {
 			"house_in_place": {"icon": "hut", "with": "mume:3560314"},
-			"house_model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Stone_Cottage here"
+			"house_model": "res://data/house_kit/plain/cottage-limewash-ramshackle-0.0.front.json",
+			"note": "FEAT.633: a ruined cottage with large holes in its roof: a ramshackle cottage (walls not stated: limewash is our choice)"
 		},
 		"mume:3615748": {
 			"house_in_place": {"icon": "house", "with": "mume:3615748"},
@@ -826,8 +836,8 @@
 		},
 		"mume:4934551": {
 			"house_in_place": {"icon": "hut", "with": "mume:4934551"},
-			"house_model": "res://assets/props/meshy-houses/Small_Cabin.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+			"house_model": "res://data/house_kit/plain/hut-plank-kept-0.0.hearth.front.json",
+			"note": "FEAT.633: a sturdy, tidy lumberjack's house of wood with a fireplace: a plank hut with a chimney"
 		},
 		"mume:4999471": {
 			"house_in_place": {"icon": "house", "with": "mume:4999471"},
@@ -891,8 +901,8 @@
 		},
 		"mume:5815823": {
 			"house_in_place": {"icon": "hut", "with": "mume:5815823"},
-			"house_model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+			"house_model": "res://data/house_kit/plain/cabin-plank-ramshackle-0.0.front.json",
+			"note": "FEAT.633: a rickety old cabin soon to collapse: a ramshackle plank cabin"
 		},
 		"mume:5866226": {
 			"house_in_place": {"icon": "house", "with": "mume:5866226"},
@@ -1079,8 +1089,8 @@
 		},
 		"mume:8377938": {
 			"house_in_place": {"icon": "hut", "with": "mume:8377938"},
-			"house_model": "res://assets/props/meshy-houses/Small_Cabin.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+			"house_model": "res://data/house_kit/plain/hut-plank-kept-0.0.hearth.front.json",
+			"note": "FEAT.633: a one-room hut of dark stained wood with a stone fireplace: a plank hut with a chimney"
 		},
 		"mume:8384325": {
 			"house_in_place": {"icon": "house", "with": "mume:8384325"}
@@ -1123,8 +1133,8 @@
 		},
 		"mume:8925077": {
 			"house_in_place": {"icon": "house", "with": "mume:8925077"},
-			"house_model": "res://assets/props/meshy-houses/Timbered_House.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+			"house_model": "res://data/house_kit/plain/farmhouse-plank-old-0.0.front.json",
+			"note": "FEAT.633: Blue Trout Inn, built of wood and logs, the windows aged"
 		},
 		"mume:8939471": {
 			"house_in_place": {"icon": "house", "with": "mume:8939471"}
@@ -1144,8 +1154,8 @@
 		},
 		"mume:9249556": {
 			"house_in_place": {"icon": "house", "with": "mume:9249556"},
-			"house_model": "res://assets/props/meshy-houses/Small_Shed.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+			"house_model": "res://data/house_kit/plain/shed-plank-kept-0.0.front.json",
+			"note": "FEAT.633: a small enclosed shed with well-built walls: a plank shed (its small window is not drawn)"
 		},
 		"mume:9506489": {
 			"house_in_place": {"icon": "house", "with": "mume:9506489"},
@@ -1188,7 +1198,9 @@
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Dunland_Round_House here"
 		},
 		"mume:9871123": {
-			"house_in_place": {"icon": "hut", "with": "mume:9871123"}
+			"house_in_place": {"icon": "hut", "with": "mume:9871123"},
+			"house_model": "res://data/house_kit/plain/cottage-daub-old-0.0.front.json",
+			"note": "FEAT.633: a small, worn one-room cottage: an old cottage (walls not stated: daub is our choice)"
 		},
 		"mume:9933464": {
 			"house_in_place": {"icon": "house", "with": "mume:9933464"},

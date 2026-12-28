@@ -123,7 +123,7 @@ def fixture_of(design: kit_house.Design) -> plan.Fixture:
     return plan.Fixture(
         design.name, f"plain {design.kind}", (), (*rooms.values(), *upper), shared,
         (*bays, *lookouts(tuple(r for r in upper if r.key not in blind))), size, ridge,
-        chimney=(chimney if ridge == "x" else chimney[::-1]) if kind["chimney"] else None,
+        chimney=(chimney if ridge == "x" else chimney[::-1]) if kind["chimney"] or design.hearth else None,
         family=P.COUNTRY_FAMILY, roof_ends=ends, look=Look(pitch=pitch, covering=covering),
         face=Face(pattern="" if dress["infill"] == "stone" else kind["pattern"], infill=dress["infill"], paint=dress["paint"],
                   windows=kind["shutters"], accent=kind["accent"]),
