@@ -219,7 +219,7 @@ static func worn_look(look: Array, rock: String) -> Array:
 	worn[3] = [1.0, 1.0, 1.0]
 	return worn
 
-static func cave_faces(groups: Dictionary, meshes: Dictionary, edge: String, shells: TileStore, rock: String) -> Dictionary:
+static func cave_faces(groups: Dictionary, meshes: Dictionary, edge: String, shells: TileStore, rock: String, line: Vector3) -> Dictionary:
 	var outward := Vector3.ZERO
 	for face: Array in SidePieces.sides_of(edge):
 		if shells.owns(str(face[0])):
@@ -228,11 +228,7 @@ static func cave_faces(groups: Dictionary, meshes: Dictionary, edge: String, she
 		return groups
 	var cave_folder: String = CaveKit.path_of("wall", WallKits.DEFAULT_FAMILY).get_base_dir()
 	var spur: String = CaveKit.path_of("pillar", WallKits.DEFAULT_FAMILY)
-	var line := Vector3.ZERO
-	for row: Array in groups.values():
-		if TypedRead.text(row_facts(row, meshes), "path") != spur:
-			line = BatchPoses.from_rows(row[4], 0).origin
-			break
+	var ways: Array = WallKits.way_files().values()
 	var out: Dictionary = {}
 	for group: String in groups:
 		var row: Array = groups[group]
@@ -240,11 +236,12 @@ static func cave_faces(groups: Dictionary, meshes: Dictionary, edge: String, she
 		if path.get_base_dir() != cave_folder:
 			out[group] = row
 			continue
+		var way: bool = ways.has(path.get_file().get_basename())
 		var towards: Array = []
 		var away: Array = []
 		for pose: Transform3D in poses_of(row[4]):
 			var into: float = (line - pose.origin).dot(outward) if path == spur else pose.basis.z.dot(outward)
-			(towards if into > 0.0 else away).append(pose)
+			(towards if way or into > 0.0 else away).append(pose)
 		if not away.is_empty():
 			out[group] = ClosedBays.laid(row, str(row[0]), away)
 		if not towards.is_empty():
@@ -1340,7 +1337,9 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 				if apron.has_volume():
 					bases.append(apron)
 		if not cave_rock.is_empty():
-			groups = cave_faces(groups, pieces.kit_meshes, edge, TileStore.of(catalogue), cave_rock)
+			var shells := TileStore.of(catalogue)
+			var run := wall_line(pieces, edge, shells.owned, catalogue.layout, tile)
+			groups = cave_faces(groups, pieces.kit_meshes, edge, shells, cave_rock, Vector3(run.x, run.y, run.z))
 		for group: String in groups:
 			var row: Array = groups[group]
 			var facts: Dictionary = row_facts(row, pieces.kit_meshes)

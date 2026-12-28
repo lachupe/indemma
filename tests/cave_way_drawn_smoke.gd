@@ -85,7 +85,8 @@ func rock_worn() -> void:
 func cave_kit_faces() -> void:
 	var wall: String = "kit:cavekit/template-wall-half"
 	var spur: String = "kit:cavekit/template-detail"
-	var meshes: Dictionary = {wall: {"path": CaveKit.path_of("wall_half", WallKits.DEFAULT_FAMILY)},
+	var gate: String = "kit:cavekit/gate"
+	var meshes: Dictionary = {gate: {"path": CaveKit.path_of("gate", WallKits.DEFAULT_FAMILY)}, wall: {"path": CaveKit.path_of("wall_half", WallKits.DEFAULT_FAMILY)},
 		spur: {"path": CaveKit.path_of("pillar", WallKits.DEFAULT_FAMILY)}}
 	var shells := TileStore.new()
 	shells.owned["lane"] = true
@@ -98,14 +99,21 @@ func cave_kit_faces() -> void:
 		"cave": ClosedBays.laid([wall, own, 1, 0, PackedFloat32Array(), 1.0, Rect2(), false], wall, [cave_face]),
 		"home": ClosedBays.laid([wall, own, 1, 0, PackedFloat32Array(), 1.0, Rect2(), false], wall, [home_face]),
 		"spur": ClosedBays.laid([spur, own, 1, 0, PackedFloat32Array(), 1.0, Rect2(), false], spur, [Transform3D(Basis.IDENTITY, -out), Transform3D(Basis.IDENTITY, out)])}
-	var worn: Dictionary = SideKitDraw.cave_faces(groups, meshes, edge, shells, CAVE_ROCK)
+	groups["gate"] = ClosedBays.laid([gate, own, 1, 0, PackedFloat32Array(), 1.0, Rect2(), false], gate, [home_face])
+	var worn: Dictionary = SideKitDraw.cave_faces(groups, meshes, edge, shells, CAVE_ROCK, Vector3.ZERO)
+	check(worn.has("gate|cave") and not worn.has("gate"), "a gate turned to the built room wears the cave's rock, as the cave sees it too")
+	var along: Vector3 = out * 20.0
+	var alone: Dictionary = {"spur": ClosedBays.laid([spur, own, 1, 0, PackedFloat32Array(), 1.0, Rect2(), false], spur,
+		[Transform3D(Basis.IDENTITY, along - out), Transform3D(Basis.IDENTITY, along + out)])}
+	var lone: Dictionary = SideKitDraw.cave_faces(alone, meshes, edge, shells, CAVE_ROCK, along)
+	check_eq(SideKitDraw.poses_of(lone["spur|cave"][4]).size() if lone.has("spur|cave") else 0, 1, "spurs alone in a tile are judged against the side's line")
 	check(worn.has("cave|cave") and not worn.has("cave"), "a cave kit wall towards the cave wears its rock")
 	check(worn.has("home") and not worn.has("home|cave") and worn["home"][1] == own, "towards the built room it keeps its look")
 	check_eq(SideKitDraw.poses_of(worn["spur|cave"][4])[0].origin, -out, "a spur on the cave's side of the line wears it")
 	check_eq(SideKitDraw.poses_of(worn["spur"][4])[0].origin, out, "and a spur on the other side does not")
 	if worn.has("cave|cave"):
 		check_eq(worn["cave|cave"][1][0], CAVE_ROCK, "the rock is the cave's")
-	check_eq(SideKitDraw.cave_faces(groups, meshes, edge, shells, ""), groups, "a side of no cave rock is left")
+	check_eq(SideKitDraw.cave_faces(groups, meshes, edge, shells, "", Vector3.ZERO), groups, "a side of no cave rock is left")
 
 func run() -> void:
 	own_plans()

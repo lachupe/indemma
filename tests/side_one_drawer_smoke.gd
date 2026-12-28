@@ -221,6 +221,8 @@ func cave_kit_seams(map: MapCatalogue, pieces: SidePieces) -> void:
 	var spur: String = CaveKit.path_of("pillar", WallKits.DEFAULT_FAMILY)
 	var kits := SideKitDraw.new()
 	var seams: Dictionary[String, bool] = {}
+	var gates: Dictionary[String, bool] = {}
+	var ways: Array = WallKits.way_files().values()
 	var flat: Array[String] = []
 	var spilt: Array[String] = []
 	for tile: Vector4i in chunks.where:
@@ -241,11 +243,14 @@ func cave_kit_seams(map: MapCatalogue, pieces: SidePieces) -> void:
 				if shells.owns(str(face[0])):
 					cave = -RectIndex.side_normal(int(face[1]))
 			var ours: Dictionary[Mesh, String] = {}
+			var both_rooms: Dictionary[Mesh, bool] = {}
 			for row: Array in (prepared["groups"][edge] as Dictionary).values():
 				var facts: Dictionary = pieces.kit_meshes.get(str(row[0]), {})
 				var path: String = TypedRead.text(facts, "path")
-				if path.get_base_dir() == cave_folder and path != spur and not str(row[0]).contains("gate"):
-					ours[kits.mesh_of(str(row[0]), facts)] = str(row[0])
+				if path.get_base_dir() == cave_folder and path != spur:
+					var shape: Mesh = kits.mesh_of(str(row[0]), facts)
+					ours[shape] = str(row[0])
+					both_rooms[shape] = ways.has(path.get_file().get_basename())
 			if ours.is_empty():
 				continue
 			var holder := Node3D.new()
@@ -256,6 +261,11 @@ func cave_kit_seams(map: MapCatalogue, pieces: SidePieces) -> void:
 					continue
 				var material := (layer as MultiMeshInstance3D).material_override as ShaderMaterial
 				var rock: bool = material != null and material.shader == Palette.ROCK_SHADER
+				if both_rooms[multi.mesh]:
+					gates["%s %s" % [edge, ours[multi.mesh]]] = true
+					if not rock:
+						flat.append("%s %s" % [edge, ours[multi.mesh]])
+					continue
 				for pose: Transform3D in SideKitDraw.poses_of(multi.buffer):
 					if (pose * multi.mesh.get_aabb().get_center() - pose.origin).dot(cave) > 0.0:
 						seams[edge] = true
@@ -265,8 +275,8 @@ func cave_kit_seams(map: MapCatalogue, pieces: SidePieces) -> void:
 						spilt.append("%s %s" % [edge, ours[multi.mesh]])
 			holder.free()
 	draw.free()
-	print("(n) %d seams have cave kit walls towards the cave" % seams.size())
-	check(not seams.is_empty() and flat.is_empty(), "(n) every cave kit wall towards a cave wears its rock (%d flat): %s" % [flat.size(), flat.slice(0, SHOWN)])
+	print("(n) %d seams have cave kit walls towards the cave, %d cave kit gates checked" % [seams.size(), gates.size()])
+	check(not seams.is_empty() and not gates.is_empty() and flat.is_empty(), "(n) every cave kit wall towards a cave and every cave kit gate wears its rock (%d flat): %s" % [flat.size(), flat.slice(0, SHOWN)])
 	check(spilt.is_empty(), "(n) none turned from the cave does (%d do): %s" % [spilt.size(), spilt.slice(0, SHOWN)])
 
 func run() -> void:
