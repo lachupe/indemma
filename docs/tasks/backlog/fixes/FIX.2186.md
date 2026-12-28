@@ -16,7 +16,7 @@ branch: "fix/2186-secret-lamp-1228"
 worktree: "mume3d-bf-2186"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2186", "branch": "fix/2186-secret-lamp-1228", "started": "2026-12-28T18:15:35Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "716e0408e58a", "verdict": "land", "check": ["secret_lamp_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-123.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "6c27e9c6447f", "verdict": "land", "check": ["secret_lamp_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-135.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2186 — A porch lamp and lit windows show where a secret way is
@@ -91,4 +91,15 @@ Blockers / unverified: <explicit, or none>
 - check: secret_lamp_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-123.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-29 · 6c27e9c6447f · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: 6c27e9c6447f
+- verdict: land
+- check: secret_lamp_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-135.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
