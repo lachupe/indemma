@@ -6,19 +6,19 @@ priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Ten map edits 1227"
 request_id: "5021787ae47b7c365f5951adbda931f9"
 requested_at: "2026-12-27T00:10:23Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 topic_plan: "self"
 fast_check: "focused test of the changed rule"
 deep_check: "fresh review, and the stored camera view after the bake"
-implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Havens mapedits", "Ten map edits 1227", "dde89bf7-a5a8-4a42-b994-209da2021bfc"]
 landed: "38a3e6f7af00 2026-12-28"
-landed_work: "38a3e6f7af00"
-review: {"reviewer": "independent Sonnet review", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "38a3e6f7af", "verdict": "land", "check": ["place_floor_smoke"], "source": "<storage>/mapedits-1227/ten/review-1533-1565.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80", "landed": "38a3e6f7af00 2026-12-28"}
-stage: "shots"
-stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera)"
+implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Havens mapedits", "Ten map edits 1227", "dde89bf7-a5a8-4a42-b994-209da2021bfc"]
+stage: "in-progress"
+branch: "mapedit/1565-river-1228"
+worktree: "mume3d-mapedit-1565-river-1228"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-mapedit-1565-river-1228", "branch": "mapedit/1565-river-1228", "started": "2026-12-28T10:47:02Z"}
 ---
 
 # MAPEDIT.1565 — This is not a city-walls tunnel, this is a natural passage for the river
