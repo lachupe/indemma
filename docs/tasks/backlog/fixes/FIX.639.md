@@ -6,10 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-implementers: ["Caves check", "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"]
 landed: "a3a89605d117 2026-12-27"
+implementers: ["Caves check", "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"]
+review: {"reviewer": "indemma-reviewer a67db36d686f3145b", "model": "opus", "day": "2026-12-28", "sha": "5f1c6f177183", "verdict": "land", "check": ["chasm_smoke", "storeys_below_smoke"], "remaining": "the shaft's straight edges (the user, 2026-12-28); pictures from 60819 and 60837", "source": "<storage>/topics/chasm-light/bottom-review.md", "landed": "a3a89605d117 2026-12-27", "topic": {}, "recorded_by": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"}
 stage: "live"
-stage_note: "Missing to close: the answer to its open question; an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+stage_note: "Missing to close: the answer to its open question; the rest of the work: the shaft's straight edges (the user, 2026-12-28); pictures from 60819 and 60837; a review of what landed (it judged 5f1c6f177183, the work is a3a89605d117)"
 ---
 
 # FIX.639 — Chasm of Unqalome: see the spiral down the shaft (cave shell)
@@ -94,3 +95,15 @@ The user at Chasm Trail 60842: "this is broken now :(( This is a chasm trail, tr
 ## Rim view checked 2026-12-27
 
 Correction: the drop at the rim (60190) is NOT a separate pit. The layout joins 60840 (cells 352-353, -189) to 60836 (352, -190/-191) and 60835, and the picture from straight above (branch commit 199b8adfb0, rim-down) shows it open and running on south at its west half. Why the lower turns are still not seen: (1) the play camera looks north and the first turn lies 3 to 5 rooms south of the rim, out of the picture; (2) the open shaft is drawn black there, nothing in it is lit; (3) from the eyes the figure stands back from the edge, so the floor's lip hides the drop and only the rock across is seen. Not checked: whether a light down the shaft is enough at the play camera.
+
+## Independent review 2026-12-28 · 5f1c6f177183 · indemma-reviewer a67db36d686f3145b
+
+- reviewer: indemma-reviewer a67db36d686f3145b
+- model: opus
+- day: 2026-12-28
+- sha: 5f1c6f177183
+- verdict: land
+- check: chasm_smoke, storeys_below_smoke
+- remaining: the shaft's straight edges (the user, 2026-12-28); pictures from 60819 and 60837
+- source: <storage>/topics/chasm-light/bottom-review.md
+- recorded_by: ecfab2e5-2453-5c19-84f4-d6d3b7ae532a
