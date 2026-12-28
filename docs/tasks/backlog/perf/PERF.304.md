@@ -49,3 +49,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+When this lands, tell the session 'Rented machine handover': it lowered the rented machine's Godot slots from 6 to 5 for it and puts them back.
