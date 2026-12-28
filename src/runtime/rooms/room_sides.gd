@@ -189,6 +189,8 @@ static func stated_open(view: MapRoomView, side: int) -> bool:
 	return str((view._overlay.resolve(view._catalogue, view.id).get("boundaries", {}) as Dictionary).get(BakedRooms.SIDES[side], "")) == "none"
 
 static func side_top(view: MapRoomView, side: int, roof: bool) -> float:
+	if TypedRead.flag(RoomBuild.side(view, side), "railing"):
+		return -INF if roof else 0.0
 	if view.freed_sides.has(side):
 		return float(view.freed_sides[side]["roof" if roof else "top"])
 	var baked: float = RoomBuild.wall_top(view, side)

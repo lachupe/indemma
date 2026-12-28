@@ -1,0 +1,17 @@
+{
+	"_comment": "FEAT.660. Only pine slots on single-owner sides of the named stands. Server room IDs and evidence from the room names and descriptions in data/map/rooms. The models are the conifer choices in tree_trial.json.",
+	"stands": [
+		{"server": "5378390", "side": "west", "model": "trees_1119_pine", "evidence": "533 Dense Forest, a dense forest of huge pine trees"},
+		{"server": "13139863", "side": "east", "model": "trees_1119_fir", "evidence": "639 Dense Fir Forest, intertwining roots and branches all around"},
+		{"server": "13139863", "side": "south", "model": "trees_1119_fir", "evidence": "639 Dense Fir Forest, intertwining roots and branches all around"},
+		{"server": "10729923", "side": "north", "model": "trees_1119_fir", "evidence": "6644 Trollshaws, fir trees dominate the forest here"},
+		{"server": "11841362", "side": "north", "model": "trees_1119_pine", "evidence": "6688 In a Dense Forest, thick pines form an unbroken canopy"},
+		{"server": "4752607", "side": "east", "model": "trees_1119_pine", "evidence": "6698 In a Dense Forest, thick pines form an unbroken canopy, particularly dense eastward"},
+		{"server": "13551014", "side": "east", "model": "trees_1119_pine", "evidence": "6718 In a Dense Forest, thick pines form an unbroken canopy, particularly dense eastward"},
+		{"server": "9753561", "side": "east", "model": "trees_1119_pine", "evidence": "6719 In a Dense Forest, thick pines form an unbroken canopy, particularly dense eastward"},
+		{"server": "539479", "side": "south", "model": "trees_1119_pine", "evidence": "6721 In a Dense Forest, thick pines form an unbroken canopy, particularly dense southward"},
+		{"server": "16050541", "side": "west", "model": "trees_1119_pine", "evidence": "7939 Pine Forest, massive pines rise all about"},
+		{"server": "16648959", "side": "east", "model": "trees_1119_fir", "evidence": "111362 Wide Forested Ridge, towering firs crowd the top and steep sides"},
+		{"server": "9583453", "side": "south", "model": "trees_1119_fir", "evidence": "111365 Steep Canyon in Emyn-nu-Fuin, filled to the brim with tall firs"}
+	]
+}

@@ -18,7 +18,6 @@ import numpy as np
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake.shared import cover_codecs as cc
 from bake.surface import cover_field
 from bake.far import far_geometry as geo
 from bake.far import far_levels_file as flf
@@ -228,7 +227,7 @@ class Reads:
     def window(self, key):
         level = LEVELS[key[0]]
         cover = cover_window(self.cover, cell_rect(level, key[1], key[2], cover_field.REACH))
-        return digest_of((cover.base, cover.accent, cover.region))
+        return digest_of(cover_field.digest_inputs(cover))
 
     def tile(self, key):
         level = LEVELS[key[0]]
@@ -553,7 +552,7 @@ class NearLand:
 
     def inputs(self, corner, units, classes=None):
         cover = self.cover(corner, units)
-        out = {"cover_src": digest_of((cover.base, cover.accent, cover.region))}
+        out = {"cover_src": digest_of(cover_field.digest_inputs(cover))}
         reach = dict(reaches(PLACE, self.grids), classes=CLASS_WANDER + CLASS_FILTER)
         grids = self.grids if classes is None else dict(self.grids, classes=classes)
         for name, grid in sorted(grids.items()):
@@ -924,8 +923,7 @@ class Handed:
 
     def cover(self):
         tex = self.raster(self.meta["surface"]["cover"], 4)
-        T = cc.TEXELS_PER_CELL
-        return cover_field.Window(tex[:, 0::T], tex[:, 1::T], tex[:, cc.REGION_TEXEL::T], self.left, self.top)
+        return cover_field.Window.from_cover(tex, self.box, self.meta["surface"]["cover"].get("plots", ()))
 
     def sea(self):
         return self.raster(self.spec("sea_mask.json"))

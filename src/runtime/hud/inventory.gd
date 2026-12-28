@@ -127,6 +127,7 @@ var _ground_ms: int = -1000000
 var _ground_dirty: bool = true
 ## Containers a put or get went into or out of, to be looked into again with the listings.
 var _checking_tab: String = ""
+var _marked_look: Dictionary = {}
 var _unverified_tabs: bool = false
 var _relook: Array[String] = []
 var _equipment_dirty: bool = true
@@ -150,6 +151,7 @@ func _init() -> void:
 			_equipment_dirty = true
 		send(command, _operation_echo))
 	operations.completed.connect(func(status: String, message: String) -> void:
+		_marked_look = {}
 		if _operation_mutates:
 			if status == "observed":
 				model.settle()
@@ -414,6 +416,8 @@ func bind(items: CharItemsScript) -> void:
 		refresh_if_open()
 		carried_listed())
 	items.container_changed.connect(func(_key: String, listing: Dictionary) -> void:
+		if not _marked_look.is_empty() and listing.get("target") == _marked_look.target:
+			_marked_look.listed = listing.get("complete") == true or listing.get("closed") == true
 		if str(listing.get("where", "")) == "here":
 			# A corpse's or a chest's: RoomContents keeps it (it may hear the package after this), its tab follows.
 			refresh_room_tabs.call_deferred()
@@ -797,7 +801,7 @@ func ask_quietly(text: String, on_reply: Callable) -> bool:
 	var reader: QuietRead = ctx.session.quiet if ctx != null else null
 	if reader == null or reader.quiet < 1:
 		return false
-	return reader.ask(text, on_reply, AutoCommands.SOURCE_INVENTORY, "", false, self) == QuietRead.Way.QUIET
+	return reader.ask_dialog(text, on_reply, AutoCommands.SOURCE_INVENTORY, false, self) == QuietRead.Way.QUIET
 
 ## Ground has its own source list; the personal inventory model does not contain it.
 func preview_command_for(source: Dictionary, target: Dictionary) -> String:
@@ -984,6 +988,8 @@ func look_in(tab_id: String, source: String = "") -> bool:
 		return true
 	if "@containers" not in _recovery_commands:
 		_recovery_commands.clear()
+	if marked_look(tab_id, into, source.is_empty()):
+		return true
 	if model.tab_of(tab_id).get("source") != "room":
 		model.expect_look(tab_id)
 	var query: String = container_query(into)
@@ -1022,8 +1028,9 @@ func request_fresh() -> bool:
 			if not held_words({"role": "container", "tab": tab_id}).is_empty():
 				held.append(tab_id)
 		else:
-			model.expect_look(tab_id)
-			read(container_query(into))
+			if not marked_look(tab_id, into, false):
+				model.expect_look(tab_id)
+				read(container_query(into))
 			asked = true
 			if confirmed_mode:
 				_relook.erase(tab_id)
@@ -1097,6 +1104,57 @@ func finish_container_checks() -> void:
 	elif _recovery_commands.is_empty():
 		window.say("State refreshed. " + _recovery_result)
 
+func marked_look(tab_id: String, target: String, by_player: bool) -> bool:
+	if not confirmed_mode or operations.active or ctx == null or not may_send() or not may_speak():
+		return false
+	var reader: QuietRead = ctx.session.quiet
+	if reader == null or reader.quiet < 5 or model.tab_of(tab_id).get("source") == "listing":
+		return false
+	var command: String = container_query(target)
+	var ticket: Dictionary = {"tab": tab_id, "target": target, "room": _room_key, "listed": false}
+	if not reader.ask_container(command, container_reply.bind(ticket), self, by_player):
+		return false
+	ticket["id"] = reader.out.id
+	ticket["link"] = ctx.session.link
+	if ticket.link != null:
+		ticket.link.hold_dialog(ticket.id, "container", target)
+	_marked_look = ticket
+	_inspect_action = true
+	_operation_echo = by_player
+	_operation_mutates = false
+	sent.append(command)
+	operations.track_read(command, Time.get_ticks_msec())
+	return true
+
+func container_reply(reply: Dictionary, ticket: Dictionary) -> void:
+	var owned: bool = is_same(ticket, _marked_look) and operations.active
+	var tab: String = ticket.tab
+	var current: bool = owned and ticket.room == _room_key and model.container_target(tab) == ticket.target
+	if is_instance_valid(ticket.link):
+		ticket.link.finish_dialog(ticket.id, current and reply.get("text") == operations.command and reply.get("processed") == true
+			and reply.get("complete") == true and reply.get("status") == "done")
+	if not owned:
+		return
+	if current and model.tab_of(tab).get("source") == "room":
+		refresh_room_tabs()
+	if current and ticket.listed and reply.get("text") == operations.command and reply.get("processed") == true \
+			and reply.get("complete") == true and reply.get("status") == "done":
+		operations.finish("observed", "")
+		return
+	if current:
+		var contents: Dictionary = model.contents_of(tab)
+		if not contents.is_empty() and not contents.get("closed", false):
+			contents["complete"] = false
+		if room_contents != null and model.tab_of(tab).get("source") == "room":
+			var looked: Dictionary = room_contents.looked_into(int(model.tab_of(tab).index))
+			if not looked.is_empty():
+				looked["complete"] = false
+		refresh_if_open()
+	var message: String = "Container contents unconfirmed. Look inside again."
+	if reply.get("processed") == true:
+		message = "MUME processed the examination. Contents unconfirmed."
+	operations.finish("unknown", message)
+
 func check_next_container() -> bool:
 	while not _relook.is_empty():
 		var tab_id: String = window.shown_tab if window.shown_tab in _relook else _relook[0]
@@ -1109,6 +1167,8 @@ func check_next_container() -> bool:
 		_recovery_command = "@containers"
 		invalidate_tab(tab_id)
 		refresh_if_open()
+		if marked_look(tab_id, selector, false):
+			return true
 		if model.tab_of(tab_id).get("source") != "room":
 			model.expect_look(tab_id)
 		if read(container_query(selector)):
@@ -1455,6 +1515,8 @@ func note_unread(command: String, text: String) -> void:
 ## MUME answered a wear, remove, get, put, drop or give: the window follows at once, and a refusal
 ## is said in its status line.
 func on_command_observed(event: Dictionary) -> void:
+	if not _marked_look.is_empty() and str(event.get("command", "")) == operations.command:
+		return
 	var owned: bool = operations.active
 	var id: String = str(event.get("id", ""))
 	if owned and event.get("status") == "pending" and carried_asked_beside(str(event.get("command", ""))):

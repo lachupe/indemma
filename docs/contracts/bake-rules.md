@@ -293,6 +293,7 @@ reads ways or secrets, so no window tells of a hidden one.
 and from line to line, in metres over the floor of the storey it names. `bake/inputs/hillside_spec.py` is its one reader. The rooms it names stand on it and their floors slope with it; a room in `ramps` has a sloping floor of its own; under a room in `over` the ground runs on. Open ground takes the higher of the slope and the town's own land; where the slope lies below its storey's floor, a ledge under the town, it takes the slope. A named room states no height of its
 own (`elevation`, `instance_grade`): the layout stops on both. The town's land, the floors, the homes' doors, the walls' feet and the storey shown to a walker all follow from the one statement: on a ledge below the storey the slope is measured from, that storey is shown, for the ground is its land. Where one of two rooms stands on the hillside they meet across a side where their
 floors do, within `FLOORS_MEET`, whatever their storeys and the word of their exit, and the way between them is the ground itself, no stair; a way up or down over a greater rise, a storey at most, is a stair between them (`bake/layout_py/town_hill.py` `beside`, the ground record's `hb`, which the game reads). A town that states none keeps every byte of its land. No code names a town, a room or a height of one.
+Ordinary hillside lanes keep a maximum grade of 17.5%. On a paired up/down climb where both ramp rooms touch one cell north and one storey down, the trail may descend 8 m per 16 m cell. The floor edges must meet along that trail. Terrain profiles can rise to 184 m while room ramps retain their 46 m height limit.
 *Held by* `tests/test_hillside.py`, `tests/test_way_placement.py`, `tests/test_hand_exits_meet.py`, `tests/test_overlay_check.py`, `tests/town_hillside_smoke.gd`.
 *From* FEAT.763, MAPEDIT.1527.
 
@@ -332,7 +333,7 @@ The ground listed under `clear` there (the strip of the room behind the gate tha
 *Held by* `tests/test_side_pieces.py`, `tests/test_side_frames.py`, `tests/test_side_holds.py`.
 *From* FEAT.692, the Tharbad streets of 2026-12-24.
 
-**5.24 A way's window stands where its two rooms meet, or in the middle of its own side.** The rooms meet where the neighbour reaches past the side's line by more than `TOUCHING` (`way_sides.py`): a room that lies inside its neighbour with the far edges level shares no stretch. A portal's `hand_front.along` moves the window of its face, except where a gate stands before the house (`gated`): there it places the house alone.
+**5.24 A way's window stands where its two rooms meet, or in the middle of its own side.** The rooms meet where the neighbour reaches past the side's line by more than `TOUCHING` (`way_sides.py`): a room that lies inside its neighbour with the far edges level shares no stretch. A portal's `hand_front.along` moves the window of its face, except where a gate stands before the house (`gated`): there it places the house alone. In a built wall (`side_kit`) the hand's place holds only while the whole opening stays on the stretch the two rooms share; else the window stands in the middle of that stretch, where the wall is cut (`hand_holds()`).
 *Held by* `tests/test_edges_sides.py`, `tests/test_way_window_gates.py`.
 *From* FEAT.633, the bake of 2026-12-25.
 
@@ -413,7 +414,7 @@ takes the whole map.
 | `7` | puts the answers of `6e` into the edge table and the side plan | side |
 | `7p` | paints the paths and the wet ground, each secret way apart | tile |
 | `7v` | decides which ways have a gate | way |
-| `7c` | decides which ground and plants lie where | tile |
+| `7c` | decides ground cover and the bounds of planted rows in shared cells | tile |
 | `7y` | judges the finished land and stops the bake on a fault | check |
 | `7s` | places every wall, fence, front and cliff side | side |
 | `7sy` | judges the sides and what stands on the land, and stops the bake on a fault | check |
@@ -428,7 +429,7 @@ takes the whole map.
 | `8x` | writes the layout as one file for the game | file |
 | `8y` | judges the ways, the hand edits and the layout, and stops the bake on a fault | check |
 | `8g` | draws the ground and cover pictures for the far view, in Godot | picture |
-| `8f` | draws the land with the land painter, far and near, in Godot | tile |
+| `8f` | draws the land in Godot, far and near, using 7c’s shared plot bounds | tile |
 | `8n` | writes the near land as place pictures, with the patches the game lays when something is found | tile |
 | `8t` | makes ground, trees and props of every room, and the floor numbers of the drawn rooms that need a floor picture (a road, a border, a shore, or a water floor of terrain 4 to 6; a sea bottom needs none), taken from the ground record before any dressing, with the kind the floor is drawn with (a floor the room's words name is CITY on land: the names are the store pieces `room_floor`, put by step 5 from `room_floors.json`, and a changed name wakes that room alone), and without relief, with the open ground, the floor kind and the culture floor of the room (`FloorLook`, shared with the game; false or 0 left out), in Godot | room |
 | `8tp` | packs the room tiles that changed | tile |

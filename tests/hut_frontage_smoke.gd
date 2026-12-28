@@ -1,19 +1,7 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# TODO Y.13: huts seen beside a room, drawn as frontage pieces along its side (the user, 2026-10-04: "huts seen beside
-# a room become frontage pieces along its side (culture by region, no mannish huts in elven places)").
-#
-#   ./run.sh --headless --script tests/hut_frontage_smoke.gd
-#   ./run.sh --headless --script tests/hut_frontage_smoke.gd -- --map=$(tools/store_paths.py map)
-#
-# Without a map, on synthetic rooms: a `hut` prop the readings' layer writes (tools/props_bake.py hut_frontage())
-# stands against the side its name says, its back to that side and its front to the room, keeps its evidence on its
-# node, and keeps clear of the middle; on a side with a way out it stands beside the way, in the corner square; every
-# look builds within the hut's footprint and on the ground. With a map, over the shipped layers: every hut the layer
-# writes is outside the elven regions, and none stands on a side whose way out leads into a room that is a hut (that
-# hut is a room, drawn in its own cell). Which rooms get a hut, and why the others do not, is
-# tests/test_props_bake.py's. Nothing is rendered.
+const Frontage = preload("res://tests/frontage_smoke.gd")
 
 var failed: bool = false
 var app: Node3D
@@ -40,8 +28,6 @@ func run() -> void:
 		check_real_map(map_path)
 	end_test(1 if failed else 0)
 
-## Every look of the hut (the kind's appearances) builds, on the ground, within HUT_WIDTH by HUT_DEPTH and under the
-## height of a room's walls with its roof; a ruined one stands lower than the whole one.
 func check_looks(spec: Dictionary) -> void:
 	var heights: Dictionary[String, float] = {}
 	for look: String in spec.get("appearances", {}):
@@ -65,8 +51,6 @@ func check_looks(spec: Dictionary) -> void:
 		if look.ends_with("_ruined"):
 			check(heights[look] < heights[look.trim_suffix("_ruined")], "The ruined %s hut stands lower than the whole one" % look.trim_suffix("_ruined"))
 
-## Two fields: room 1, ways out east and south, its hut on the north (closed); room 4, ways out north and east, its hut
-## on the north too, where the way out is.
 func check_placement(spec: Dictionary) -> void:
 	var map := MapCatalogue.new()
 	add_room(map, "1", Vector3i(0, 0, 0), "FIELD", "Bushy Plains")
@@ -152,7 +136,7 @@ func check_real_map(map_path: String) -> void:
 			huts += 1
 			var region: String = overlay.region_of(catalogue, id)
 			check(not region in ["grey_havens", "rivendell", "lorien", "valinor"], "No hut in an elven region: room %s (%s)" % [id, region])
-			check(str(item.get("evidence", "")).contains("a hut beside the room"), "The hut of room %s keeps its evidence" % id)
+			check(Frontage.keeps_evidence(item, overlay.resolve(catalogue, id), RoomWords.description_of(catalogue, id)), "The hut of room %s keeps its evidence" % id)
 			for direction: String in PropNames.side_of(name).replace("north", "north,").replace("south", "south,").split(",", false):
 				for target: Variant in catalogue.known_outgoing(id, direction):
 					check(hut_room.search(str(catalogue.field(str(target), "name", ""))) == null,

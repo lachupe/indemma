@@ -105,7 +105,7 @@ def windows_by_the_rule(rows, rooms, portals):
         for f, face in faces.items():
             east, south = (float(n) * 8.0 for n in geometry.NORMALS[way_sides.SIDES.index(face["dir"])])
             length = way_sides.side_length(layout_of(rooms, face["frame"]), face["room"], face["dir"])
-            along = way_sides.hand_along(edge, f, length)
+            along = way_sides.front_along(edge, f, length)
             if along is not None:
                 east, south = (east, -along) if face["dir"] in ("east", "west") else (along, south)
             face["window"]["at"] = [way_sides.snapped(east), way_sides.snapped(-south)]

@@ -13,12 +13,67 @@ func _initialize() -> void:
 func run() -> void:
 	chosen_checks()
 	worded_checks()
+	ledge_checks()
 	for size: Vector2 in [Vector2(1.8, 3.4), Vector2(1.8, 4.15), Vector2(1.8, 5.0)]:
 		for reach: float in [2.3, 4.5, 4.6, 6.9, 9.2]:
 			for up: bool in [true, false]:
 				for kit: String in [DWARVEN, "elven", "elven_house"]:
 					laid_checks(kit, size, reach, up)
 	end_test(1 if failed else 0)
+
+func ledge_checks() -> void:
+	var size := Vector2(1.8, 3.4)
+	var map := made_up_catalogue({"1": {"exits": {"up": "2"}}, "2": {"cell": Vector3i(0, 0, 1), "exits": {"down": "1"}},
+		"3": {"cell": Vector3i(1, 0, 0), "exits": {"up": "4"}}, "4": {"cell": Vector3i(1, 0, 1), "exits": {"down": "3"}}})
+	var hill := {"rooms": ["mume:1001"], "ramps": {"mume:1003": [[0.0, 0.0], [1.0, 2.4]]}}
+	map.layout.frames.spaces[&"town"] = {"entry": {"hillside": hill}}
+	for id: String in ["1", "2", "3", "4"]:
+		map.layout.frames.frame_of[id] = &"town"
+	BakedFixture.room_rows(map, {"1": {"look_sky": BakedRooms.OPEN}, "2": {"look_sky": BakedRooms.OPEN, "exits": {"down": {"far_end": "1"}}},
+		"3": {"look_sky": BakedRooms.OPEN}, "4": {"look_sky": BakedRooms.ROOFED, "exits": {"down": {"far_end": "3"}}}})
+	for up: bool in [true, false]:
+		var direction := "up" if up else "down"
+		var terrace := KitStair.ledge_kit(map, "1" if up else "2", direction, "elven", size)
+		var pavilion := KitStair.ledge_kit(map, "3" if up else "4", direction, "elven" if up else "rivendell_house", size)
+		check(terrace == "elven" and pavilion == "elven", "the terrace and pavilion use the same stone looking %s" % direction)
+		if terrace == "elven" and pavilion == "elven":
+			ledge_walls(terrace, size, 5.12, up)
+			ledge_walls(pavilion, size, 2.72, up)
+	check(KitStair.ledge_kit(map, "1", "up", DWARVEN, size).is_empty(), "a dwarven flight keeps its own cheeks")
+	check(KitStair.ledge_kit(map, "1", "up", "elven", Vector2(1.6, 3.4)).is_empty(), "a narrow stair keeps its clear width")
+	check(KitStair.ledge_kit(map, "2", "up", "elven", size).is_empty(), "a stair above the hill keeps its open sides")
+
+func ledge_walls(kit: String, size: Vector2, reach: float, up: bool) -> void:
+	var what := "ledge %.2f m %s" % [reach, "up" if up else "down"]
+	check(KitStair.draws(kit, "stairs", "stone", WayShape.FINISHED, reach, size, up), "%s uses the kit" % what)
+	var mesh := KitStair.laid(kit, up, reach, size, true, true)
+	check(mesh != null, "%s has a flight" % what)
+	if mesh == null:
+		return
+	var base := 0.0 if up else -reach
+	var top := base + reach + KitStair.number("ledge", "balustrade")
+	var start := KitStair.start_of(size, up)
+	var run := KitStair.run_of(size, up)
+	var box := mesh.get_aabb()
+	check(absf(box.position.y - base) < 0.01 and absf(box.end.y - top) < 0.01, "%s stands from floor to balustrade" % what)
+	check(box.position.x >= -size.x / 2.0 - 0.001 and box.end.x <= size.x / 2.0 + 0.001, "%s fits its well" % what)
+	var faces := GpuReadback.faces(mesh)
+	for side: float in [-1.0, 1.0]:
+		for y: float in [base + 0.05, base + reach * 0.5, base + reach + 0.1, top - 0.35, top - 0.08]:
+			for t: float in [0.02, 0.37, 0.64, 0.98]:
+				var at := Vector3(side * 0.92, y, start + run * t)
+				check(crosses(faces, at, at - Vector3.RIGHT * side * 0.07), "%s has a solid side at %s" % [what, at])
+			for end: float in [-1.0, 1.0]:
+				var at := Vector3(side * 0.85, y, start if end < 0.0 else start + run)
+				check(crosses(faces, at + Vector3.BACK * end * 0.03, at - Vector3.BACK * end * 0.03), "%s closes the end at %s" % [what, at])
+		var centre := Vector3(side * KitStair.number("in_rooms", "least_clear") / 2.0, base + reach + 0.35, start - 0.05)
+		check(not crosses(faces, centre, centre + Vector3.BACK * (run + 0.1)), "%s leaves the stair clear of frames" % what)
+
+func crosses(faces: PackedVector3Array, from: Vector3, to: Vector3) -> bool:
+	for i: int in range(0, faces.size(), 3):
+		if Geometry3D.segment_intersects_triangle(from, to, faces[i], faces[i + 1], faces[i + 2]) != null:
+			return true
+	return false
 
 func chosen_checks() -> void:
 	var size := Vector2(1.8, 4.15)

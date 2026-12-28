@@ -22,9 +22,11 @@ func run() -> void:
 	check_the_game_does_not_redo_what_the_launcher_wrote()
 	check_writes_through_the_owners()
 	check_a_preset_keeps_its_other_rows()
-	check_the_weak_presets_lower_the_room_cache()
+	check_preset_texture_tiers()
+	check_cache_independent()
 	check_auto_takes_the_rows_away()
 	check_performance_switches()
+	check_temporary_pressure()
 	check_display_driver()
 	OS.unset_environment(StartLadder.LAUNCH_ENV)
 	print("launcher_graphics_smoke: %d checks, %s" % [checks_run, "done"])
@@ -207,20 +209,29 @@ func check_a_preset_keeps_its_other_rows() -> void:
 	check(not preset.has("warm_up"), "Minimum leaves the warm-up alone")
 
 
-func check_the_weak_presets_lower_the_room_cache() -> void:
+func check_preset_texture_tiers() -> void:
 	reset()
-	var full: int = MemoryBudget.ceiling_bytes("")
-	var ceilings: Dictionary = {}
+	var panel: LauncherGraphics = state(OTHER)
+	var tiers: Dictionary[String, String] = {"full": "high", "minimum": "minimum", "balanced": "medium", "laptop": "low"}
+	for preset: String in tiers:
+		panel.choose("full_textures", true)
+		panel.choose("character_textures", "high")
+		panel.choose_preset(preset)
+		check(panel.selection["model_textures"] == tiers[preset] and panel.selection["character_textures"] == "medium"
+			and not panel.selection["full_textures"], "%s resets each texture row" % preset)
+		check(panel.apply().is_empty() and GraphicsSettings.model_textures_in(cfg) == tiers[preset]
+			and GraphicsSettings.character_textures_in(cfg) == "medium" and not GraphicsSettings.full_textures_in(cfg), "%s writes the tiers for the next launch" % preset)
+
+
+func check_cache_independent() -> void:
+	reset()
 	for name: String in GraphicsSettings.PRESETS:
 		GraphicsSettings.store_preset(name, cfg)
-		ceilings[name] = MemoryBudget.ceiling_bytes("", GraphicsSettings.cache_max_in(cfg))
-		check(GraphicsSettings.preset_of(GraphicsSettings.preset_rows(cfg)) == name, "%s reads back as itself with its cache row" % name)
-	check(int(ceilings["laptop"]) < full and int(ceilings["minimum"]) <= int(ceilings["laptop"]),
-		"Laptop and Minimum lower the room cache's ceiling: %s" % [ceilings])
-	check(int(ceilings["balanced"]) == full and int(ceilings["full"]) == full, "Balanced and Full leave it: %s" % [ceilings])
-	GraphicsSettings.store_preset("laptop", cfg)
-	GraphicsSettings.store_preset("balanced", cfg)
-	check(MemoryBudget.ceiling_bytes("", GraphicsSettings.cache_max_in(cfg)) == full, "a preset picked after Laptop takes its ceiling away")
+		check(MemoryBudget.ceiling_bytes("", GraphicsSettings.cache_max_in(cfg)) == MemoryBudget.NO_CEILING, "%s leaves room headroom to the RAM planner" % name)
+	GraphicsSettings.write_cache_max(2048, cfg)
+	for name: String in GraphicsSettings.PRESETS:
+		GraphicsSettings.store_preset(name, cfg)
+		check(GraphicsSettings.cache_max_in(cfg) == 2048 and GraphicsSettings.preset_of(GraphicsSettings.preset_rows(cfg)) == name, "%s preserves an explicit room limit" % name)
 
 
 func check_auto_takes_the_rows_away() -> void:
@@ -291,3 +302,27 @@ func check_display_driver() -> void:
 	saved.set_value("graphics", "display_driver", "unsupported")
 	saved.save(settings)
 	check_eq(state("desktop", "Linux").display_driver, "auto", "unknown display falls back to Auto")
+
+func check_temporary_pressure() -> void:
+	reset()
+	var seen: Dictionary = StartPick.machine(OTHER, "", 16384, "Linux")
+	seen["available_mb"] = 2048
+	var light := LauncherGraphics.load_state(settings, seen, cfg, record, RULES)
+	check(not light.performance["prepare_world"] and light.skipped().contains("prepare_world"), "limited startup RAM postpones world preparation")
+	check(light.apply().is_empty(), "apply a launch under pressure")
+	ran_clean()
+	seen["available_mb"] = 10240
+	seen["kind"] = "integrated"
+	var shared := LauncherGraphics.load_state(settings, seen, cfg, record, RULES)
+	check(not shared.performance["prepare_world"], "shared graphics reserves RAM for nearby preparation")
+	var part: float = PerformanceSwitches.world_share(10240, true, false, false)
+	check(part > 0.0 and part < 1.0 and PerformanceSwitches.world_share(4096, true, false, false) < part, "fewer nearby rows when free RAM drops")
+	check(PerformanceSwitches.world_share(1024, true, true, true) == 1.0 and PerformanceSwitches.world_share(16384, false, false, true) == 0.0,
+		"manual preparation overrides Auto in either direction")
+	seen["kind"] = ""
+	var recovered := LauncherGraphics.load_state(settings, seen, cfg, record, RULES)
+	check(recovered.performance["prepare_world"], "low memory did not permanently disable preparation")
+	recovered.choose_performance("prepare_world", false)
+	check(recovered.apply().is_empty(), "apply a manual override")
+	ran_clean()
+	check(not LauncherGraphics.load_state(settings, seen, cfg, record, RULES).performance["prepare_world"], "manual Off survives recovery")

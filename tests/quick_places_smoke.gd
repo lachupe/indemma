@@ -395,10 +395,23 @@ func the_map_names_it() -> void:
 	app.body_view.stand("7")
 	app.body_view.confirm_body(true)
 	check(RoomKey.server("107") in app.commands.room_names(QuickLine.HERE), "the room stood in answers to its key: %s" % [app.commands.room_names(QuickLine.HERE)])
+	a_button_under_a_local_key()
 	app.body_view.confirm_body(false)
 	check(app.commands.room_names(QuickLine.HERE).is_empty(), "and while the game has not said where you are, to none")
 	app.catalogue = null
 	await enter("3")
+
+func a_button_under_a_local_key() -> void:
+	check_eq(app.commands.room_names(QuickLine.HERE), PackedStringArray(["mume:107", "local:7", "7"]), "the keys of a room and their order")
+	app.commands.places.names_of = app.commands.room_names
+	engine.core.define("#quick -room local:7 Old=pull old lever")
+	app.commands.places.read()
+	app.commands.places.sync()
+	check(clicked("Old") == ["pull old lever"], "a button saved under a local: key is found in its room: %s" % [quick.labels()])
+	typed("#unquick -room Old")
+	app.commands.places.sync()
+	check(not "Old" in quick.labels(), "and #unquick takes it away by the room stood in: %s %s" % [quick.labels(), said])
+	app.commands.places.names_of = names_of
 
 func the_end() -> void:
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "menu", "echo": true}]])
