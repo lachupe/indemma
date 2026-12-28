@@ -139,6 +139,28 @@ func stair_gallery(laid: BakedMapLoad.Loaded, view: MapRoomView, lower: String) 
 		check(absf(bounds.position.y + rise) < 0.01 and absf(bounds.end.y - box.position.y) < 0.01, "Stair post meets the paving and the underside at " + lower)
 		check(not well.intersects(Rect2(Vector2(bounds.position.x, bounds.position.z), Vector2(bounds.size.x, bounds.size.z))), "Post clears the stair at " + lower)
 	gallery_braces(view, columns, Vector2(box.size.x, box.size.z) * size, -box.position.y, rise, well)
+	var hole := RoomExits.stair_hole(view)
+	landing_tracery(view, well.merge(Rect2(hole.position * size, hole.size * size)), box, rise)
+
+func landing_tracery(view: MapRoomView, opening: Rect2, slab: AABB, rise: float) -> void:
+	var trims := view.find_children("GalleryTracery", "MeshInstance3D", true, false)
+	check(trims.size() == 1, "A single carved lining under the stair landing at " + view.id)
+	if trims.size() != 1:
+		return
+	var trim := trims[0] as MeshInstance3D
+	var bounds := trim.transform * trim.get_aabb()
+	check(bounds.position.y + rise > 2.49 and bounds.position.y < slab.position.y, "Ribs follow the soffit, above walking height at " + view.id)
+	check(bounds.end.y > slab.position.y and bounds.end.y <= slab.end.y + 0.001, "Carving stays below the paving at " + view.id)
+	var vertices: PackedVector3Array = GpuReadback.arrays(trim.mesh, 0)[Mesh.ARRAY_VERTEX]
+	for index: int in range(0, vertices.size(), 3):
+		var a := trim.transform * vertices[index]
+		var rect := Rect2(Vector2(a.x, a.z), Vector2.ZERO)
+		for j: int in [1, 2]:
+			var point := trim.transform * vertices[index + j]
+			rect = rect.expand(Vector2(point.x, point.z))
+		if rect.grow(0.001).intersects(opening):
+			check(false, "Carving crosses the stair or the cut through the landing at " + view.id)
+			break
 
 func courtyard_galleries(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
 	var map_data := laid.catalogue

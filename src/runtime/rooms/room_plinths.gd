@@ -139,6 +139,7 @@ static func build_terrace(view: MapRoomView, catalogue: MapCatalogue, overlay: M
 		if hole.has_area() and not lower.is_empty() and catalogue.layout.frame_of(lower) == catalogue.layout.frame_of(view.id):
 			var supports := gallery_at(catalogue, view.id, lower, true)
 			if not supports.is_empty():
+				slab.material_override = HouseKitCrown.shared_crown_material("white_stone", "f6f1df")
 				build_gallery(view, catalogue, lower, supports, gap, slab.mesh.get_aabb().size, WayShape.stairwell_rect("down", down))
 	RoomGroundFrame.ground_node(view).add_child(slab)
 
@@ -322,6 +323,12 @@ static func build_gallery(view: MapRoomView, catalogue: MapCatalogue, court: Str
 	if stair.has_area():
 		inset = below.size * 0.5 - Vector2.ONE * (1.25 / Grid.SIZE)
 		well = Rect2(stair.position * above.size, stair.size * above.size)
+		MapRoomView.gallery_daylight(holder, (below.get_center() - above.get_center()) * Grid.SIZE, below.size * Grid.SIZE, rise, gap, gallery)
+		var centre := (below.get_center() - above.get_center()) * Vector2(1.0, -1.0) * Grid.SIZE
+		var extent := below.size * Grid.SIZE
+		var hole := RoomExits.stair_hole(view)
+		var opening := well.merge(Rect2(hole.position * above.size, hole.size * above.size))
+		dress_landing(holder, Rect2(centre - extent * 0.5, extent), above.size * Vector2(size.x, size.z), gap, opening)
 	for east: float in [-inset.x, inset.x]:
 		for north: float in [-inset.y, inset.y]:
 			var foot := below.get_center() + Vector2(east, north)
@@ -335,6 +342,111 @@ static func build_gallery(view: MapRoomView, catalogue: MapCatalogue, court: Str
 			holder.add_child(column, true)
 			heads.append(Vector3(offset.x, -gap, -offset.y))
 	brace_gallery(holder, TypedRead.dict(gallery, "brace"), heads, above.size * Vector2(size.x, size.z), rise - gap, well)
+
+const GALLERY_IVORY := Color("fff3d4")
+const GALLERY_HONEY := Color("ebca86")
+const GALLERY_PATINA := Color("537c77")
+
+static func dress_landing(holder: Node3D, bay: Rect2, span: Vector2, gap: float, opening: Rect2) -> void:
+	var slab := Rect2(-span * 0.5, span)
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var clear := opening.grow(0.06)
+	var ceiling := slab.intersection(bay)
+	var made := false
+	for part: Rect2 in RectCut.less(ceiling, clear):
+		if minf(part.size.x, part.size.y) > 0.9:
+			landing_panel(surface, part.grow(-0.09))
+			made = true
+	if not made:
+		return
+	for side: int in range(Grid.SIDES.size()):
+		var normal := RectIndex.side_normal(side)
+		var outward := Vector2(normal.x, normal.z)
+		var mask := outward.abs()
+		var strip := (Vector2.ONE - mask) * span + mask * 0.01
+		var rim := outward * (span - strip) * 0.5
+		var face := ceiling.intersection(Rect2(rim - strip * 0.5, strip))
+		if not face.has_area():
+			continue
+		for edge: Rect2 in RectCut.less(face, clear):
+			var along := normal.cross(Vector3.UP)
+			var width := edge.size.dot(Vector2(along.x, along.z).abs())
+			if width > 0.4:
+				var centre := edge.get_center()
+				landing_frieze(surface, Vector3(centre.x, 0.0, centre.y) + normal * 0.005, normal, along, width, gap + TERRACE_TOP)
+	var ribs := MeshInstance3D.new()
+	ribs.name = "GalleryTracery"
+	ribs.mesh = GpuReadback.commit(surface)
+	ribs.material_override = MaterialLibrary.standard(Color.WHITE, 0.82, MaterialLibrary.VERTEX_COLOURS)
+	ribs.position = Vector3.DOWN * gap
+	holder.add_child(ribs)
+
+static func landing_panel(surface: SurfaceTool, panel: Rect2) -> void:
+	var centre := panel.get_center()
+	var origin := Vector3(centre.x, 0.0, centre.y)
+	var axis := Vector3.RIGHT if panel.size.x > panel.size.y else Vector3.BACK
+	var across := axis.cross(Vector3.UP)
+	var length := maxf(panel.size.x, panel.size.y)
+	var breadth := minf(panel.size.x, panel.size.y)
+	var rows := ceili(breadth / 5.5)
+	var width := breadth / rows
+	for i: int in range(rows):
+		var mid := origin + across * (width * (i + 0.5) - breadth * 0.5)
+		landing_bay(surface, mid, axis, across, length, width)
+
+static func landing_bay(surface: SurfaceTool, origin: Vector3, axis: Vector3, across: Vector3, length: float, width: float) -> void:
+	var count := ceili(length / 5.5)
+	var step := length / count
+	for sign_: float in [-1.0, 1.0]:
+		var edge := origin + across * (width * 0.5 - 0.09) * sign_
+		landing_rib(surface, edge - axis * length * 0.5, edge + axis * length * 0.5, across * 0.08, across * 0.08)
+	for i: int in range(count):
+		var mid := origin + axis * (step * (i + 0.5) - length * 0.5)
+		for sign_: float in [-1.0, 1.0]:
+			var bow := across * (width * 0.5 - 0.22) * sign_
+			var a := mid - axis * step * 0.48 + across * 0.005 * sign_
+			var start := across * 0.005
+			for j: int in range(1, 9):
+				var t := j * 0.125
+				var b := mid + axis * (step * 0.96 * (t - 0.5)) + bow * (4.0 * t * (1.0 - t)) + across * 0.005 * sign_
+				var normal := (across * (step * 0.96) - axis * (width - 0.44) * sign_ * (2.0 - 4.0 * t)).normalized()
+				var end := across * 0.005 if j == 8 else normal * 0.05
+				landing_rib(surface, a, b, start, end)
+				start = end
+				a = b
+
+static func landing_rib(surface: SurfaceTool, a: Vector3, b: Vector3, start: Vector3, end: Vector3) -> void:
+	var depth := Vector3.DOWN * 0.062
+	for side: float in [-1.0, 1.0]:
+		var left := start * side
+		var right := end * side
+		RoomCeiling.quad(surface, a + left, b + right, b + right * 0.42 + depth, a + left * 0.42 + depth, Vector3.DOWN, GALLERY_IVORY, Vector2.ZERO)
+	RoomCeiling.quad(surface, a + depth - start * 0.42, b + depth - end * 0.42, b + depth + end * 0.42, a + depth + start * 0.42, Vector3.DOWN, GALLERY_PATINA, Vector2.ZERO)
+
+static func landing_frieze(surface: SurfaceTool, centre: Vector3, normal: Vector3, along: Vector3, length: float, height: float) -> void:
+	var foot := centre - along * length * 0.5
+	var run := along * length
+	var up := Vector3.UP * height
+	var a := foot
+	for profile: Vector2 in [Vector2(0.12, 0.045), Vector2(0.22, 0.045), Vector2(0.29, 0.014), Vector2(0.71, 0.014), Vector2(0.78, 0.045), Vector2(0.88, 0.045), Vector2(1.0, 0.0)]:
+		var b := foot + up * profile.x + normal * profile.y
+		var tint := GALLERY_PATINA if is_equal_approx(profile.x, 0.71) else GALLERY_IVORY
+		RoomCeiling.quad(surface, a, a + run, b + run, b, normal, tint, Vector2.ZERO)
+		a = b
+	var count := ceili(length / 0.95)
+	for i: int in range(count):
+		var root := foot + run * ((i + 0.5) / count) + up * 0.33 + normal * 0.015
+		for side: float in [-1.0, 1.0]:
+			var stem := run * (0.44 * side / count) + up * 0.34
+			var tip := root + stem
+			var middle := root + stem * 0.5
+			var ridge := middle + normal * 0.022
+			for turn: float in [-1.0, 1.0]:
+				var shoulder := middle + up * (0.14 * turn)
+				var tint := GALLERY_IVORY if turn > 0 else GALLERY_HONEY
+				RoomCeiling.triangle(surface, root, ridge, shoulder, normal, tint, Vector2.ZERO)
+				RoomCeiling.triangle(surface, tip, ridge, shoulder, normal, tint, Vector2.ZERO)
 
 static func brace_gallery(holder: Node3D, brace: Dictionary, heads: Array[Vector3], span: Vector2, height: float, well: Rect2) -> void:
 	if brace.is_empty() or heads.is_empty():
