@@ -344,8 +344,15 @@ func check_moor_paths(map: MapCatalogue) -> void:
 		else:
 			seated = seated or point.y <= -Grid.LEVEL_HEIGHT
 	check(open and seated, "The sloping underside meets the bank while every exit below the projecting half stays clear")
+	map.layout.rects.centres[HIGH] = land.centre + Vector2(-0.25, 0.25)
+	var keep := DressingKeepOuts.of(map, HIGH, [], {})
+	var trees := [Transform3D.IDENTITY, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.2), Vector3(0, 0, -7))]
+	check_eq(keep.standing_under_roofs("trees_1119_birch", trees, false), [1], "Only the exposed north end of the forest path has room for a crown")
+	var shelves := TreeStand.shelves_over(map, HIGH)
+	check(shelves.size() == 1 and shelves[0].has_point(Vector2(0, 7)) and not shelves[0].has_point(Vector2(0, -7)), "Named trees have the same northern opening")
 	map.layout.rects.centres[HIGH] = land.centre + Vector2.LEFT
 	check(RoomPlinths.shelf_path(view, map).is_empty(), "A climb onto a neighbouring plot needs no shelf")
+	check(DressingKeepOuts.roads_above(map, HIGH).is_empty(), "A neighbouring path leaves the forest untouched")
 	view.free()
 
 func check_shown_storey(map: MapCatalogue) -> void:
