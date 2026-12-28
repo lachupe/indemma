@@ -61,6 +61,7 @@ func run() -> void:
 	_ways_into_fronted_space()
 	_gate_leaves()
 	_leaves_in_their_gates()
+	_unfound_gate_is_wall()
 	_model_floors()
 	_run_pieces()
 	_hedge_ring()
@@ -480,6 +481,71 @@ func _leaves_in_their_gates() -> void:
 		check(across <= 0.3 and along <= width * 0.5, "room %s's leaf stands in its gate: %.2f off the side line, %.2f along it (gate %.2f wide)" % [each[0], across, along, width])
 	for view: Node in views.values():
 		view.queue_free()
+
+func _unfound_gate_is_wall() -> void:
+	var map := MapCatalogue.new()
+	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	LayoutOrder.add_room(map, "40", Vector3i(50, 50, 0))
+	LayoutOrder.add_room(map, "31", Vector3i(0, 1, 0), "FIELD", {"south": "40"})
+	LayoutOrder.add_room(map, "32", Vector3i(1, 0, 0), "FIELD", {"west": "40"})
+	map.room_table.change_exit("31", "south", {"flags": ["EXIT", "DOOR"]})
+	map.room_table.change_exit("32", "west", {"flags": ["EXIT", "DOOR"]})
+	map.room_table.change_exit("32", "west", {"door_flags": ["HIDDEN"]})
+	map.layout.frames.spaces[&"space:u"] = {"members": ["40"]}
+	var file := WayRecords.new()
+	file.found = true
+	file.side_rows = {"32:west|40:east": {"key": "32:west|40:east", "faces": {
+		"a": {"room": "32", "far": "40", "dir": "west", "exit": true, "secret": true, "covered": true},
+		"b": {"room": "40", "far": "32", "dir": "east", "exit": true, "secret": true, "covered": true}}}}
+	map.set_meta(&"way_records", file)
+	var row: Dictionary = {"id": "gem.u", "gem": "instance_front", "space": "space:u", "laid": true, "drawn": true, "centre": [0.0, 0.0],
+		"turn": 0.0, "level": 0.0, "base": "pad", "sink": 0.0, "rooms": {"31": "away", "32": "away"}, "carrier": "31",
+		"size": [14.4, 14.4], "enclosure": {"kind": "palisade", "culture": "dunlending", "gates": [{"side": "north", "offset": 0.0, "room": "31"},
+		{"side": "east", "offset": 0.0, "room": "32"}]}}
+	if not _ring_installed("dunlending"):
+		return
+	var surface: WorldSurfaceScript = WorldSurfaceScript.new()
+	surface.read_sockets({"list": [row]})
+	map.layout.ground = GroundHeight.new()
+	map.layout.ground.land.surface = surface
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
+	policy.enabled = true
+	var views: Dictionary = {}
+	for id: String in ["31", "32"]:
+		var view := MapRoomView.new()
+		root.add_child(view)
+		view.build_map_room(map, overlay, id)
+		views[id] = view
+	var gem: Node3D = GemStand.stand(views["31"], map)
+	GemStand.hang_gates(views["32"], map, row)
+	var ring: Node3D = gem.get_node_or_null("PalisadeRing") if gem != null else null
+	var leaf: Node3D = (views["32"] as Node).get_node_or_null(Door.GEM_GATE + "west")
+	check(ring != null and leaf != null, "the ring stands and the hidden way's gate has its leaf")
+	if ring != null and leaf != null:
+		var spot: Vector3 = ring.transform.affine_inverse() * (PalisadeRing.gate_frames(row)[1]["frame"] as Transform3D).origin
+		var shut: Vector2i = _ring_at(ring, spot)
+		check(shut.x == 1 and shut.y > 0 and not leaf.visible,
+			"unfound, the hidden way's side of the ring is wall: %d gate(s), %d wall piece(s) at the gate's place, leaf shown %s" % [shut.x, shut.y, leaf.visible])
+		policy.learn("32", "west")
+		var open: Vector2i = _ring_at(ring, spot)
+		check(open.x == 2 and open.y == 0 and leaf.visible,
+			"found, the ring shows its gate: %d gate(s), %d wall piece(s) at the gate's place, leaf shown %s" % [open.x, open.y, leaf.visible])
+	for view: Node in views.values():
+		view.queue_free()
+
+func _ring_at(ring: Node3D, spot: Vector3) -> Vector2i:
+	var found := Vector2i.ZERO
+	for node: Node in ring.find_children("*", "MeshInstance3D", true, false):
+		var piece := node as MeshInstance3D
+		if not piece.is_visible_in_tree():
+			continue
+		if str(piece.name).begins_with("PalisadeGate"):
+			found.x += 1
+			continue
+		var box: AABB = ring.global_transform.affine_inverse() * piece.global_transform * piece.get_aabb()
+		if box.position.x <= spot.x and box.end.x >= spot.x and box.position.z <= spot.z and box.end.z >= spot.z:
+			found.y += 1
+	return found
 
 ## FEAT.348: a space whose outside is a drawn gem builds no icon model and no footing: GemStand.fronts() is what LocalSpaceRoot asks before it stands a
 ## model, ground or ring at the space's way in (it returns first), true for a drawn row's space only, never for a failed or other space.
