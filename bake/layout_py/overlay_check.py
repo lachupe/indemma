@@ -4,9 +4,12 @@ of these checks: overlay_load.read_file() stops on the first entry refused, with
 Godot's JSON gives them (every number a float); a check answers as the GDScript does for the same value."""
 from __future__ import annotations
 
+import glob
+import gzip
 import json
 import math
 import os
+import re
 
 from bake.inputs.tree_flag import UP_A_TREE
 from bake.layout_py import godot_math as gm
@@ -14,7 +17,7 @@ from bake.layout_py import map_layout, space_ids, space_schema
 from bake.layout_py.godot_values import godot_str
 from bake.room_rules import model_doors
 from bake.room_rules.room_facts import world
-from bake.shared import dry_ground, grid, keys, vocab, way_shape
+from bake.shared import dry_ground, grid, keys, overlay_defaults, vocab, way_shape
 from bake.shared import keyed_table
 from bake.shared.common import PROJECT
 
@@ -42,11 +45,11 @@ FIELDS = {
     "curated": "flag", "landmark": "landmark", "note": "text", "server_id": "text", "ways": "ways", "elevation": "elevation",
     "instance_grade": "instance_grade",
     "climb": "climb", "position": "position", "local": "local", "size": "size", "scale": "room_scale", "relief_scale": "relief_scale",
-    "water_pace": "water_pace", "water_dry": "water_dry", "waterfall": "waterfall", "mist": "mist", "lamp": "lamp", "waterfront": "waterfront",
+    "water_pace": "water_pace", "water_dry": "water_dry", "waterfall": "waterfall", "mist": "mist", "lamp": "lamp", "waterfront": "waterfront", "stands_on": "stands_on",
     "particles": "reading_kind", "ground_cover": "reading_kind", "materials": "materials", "looks_out": "looks_out", UP_A_TREE: "flag",
     "way_models": "way_models", "built_floor": "built_floor", "house_model": "house_model", "by": "text", "house_group": "text", "house_inside": "flag",
     "house_in_place": "house_in_place", "ceiling_rise": "rise", "ceiling_hall": "text", "ceiling_unseen": "flag", "dome": "flag", "roof_state": "roof_state", "daylight": "flag",
-    "envelope": "envelope", "path_course": "path_course", "trodden": "trodden",
+    "house_words": "house_words", "envelope": "envelope", "path_course": "path_course", "trodden": "trodden", "way_stands": "way_stands",
 }
 SPACE_FIELDS = {
     "name": "name", "family": "family", "rooms": "keys", "add": "keys", "remove": "keys", "house_join": "keys", "rule": "rule",
@@ -62,7 +65,7 @@ SPACE_FIELDS = {
 
 PLACEMENT_KEYS = ("at", "facing", "scale")
 WAY_PLACEMENT_KEYS = ("at", "facing", "scale", "reach")
-PLACED_KEYS = ("prop", "at", "facing", "scale", "origin", "evidence", "n", "where")
+PLACED_KEYS = ("prop", "at", "facing", "scale", "origin", "evidence", "n", "where", "amount")
 ORIGINS = ("words", "reading", "hand", "seeded", "flag")
 DOOR_LOOKS = ("growth", "rock", "ground", "fence", "wall", "stone", "inlay", "rockdoor")
 DOOR_SIZE_RANGE = (0.25, 2.0)
@@ -138,7 +141,7 @@ EXACT_HAND_STATES = ("whole", "worn", "ruined", "broken", "out", "empty")
 IN_PLACE_ICONS = ("house", "hut", "tower", "chapel")
 BAKED_KEYS = ("prop", "origin", "evidence", "n", "where", "builder", "source", "rule", "material", "make", "size", "state", "also", "amount",
               "on", "faded", "few")
-BAKED_AMOUNTS = ("one", "few", "many", "covers", "littered")
+AMOUNT_WORDS = ("one", "few", "many", "covers", "littered")
 WATERFRONT_KINDS = ("pier", "jetty", "dock", "landing", "quay", "vessel")
 WATERFRONT_PARTS = ("kind", "deck", "water_sides", "ruined", "evidence", "hull")
 WATERFALL_PARTS = ("side", "partner", "role", "basis", "origin", "evidence", "corner", "behind")
@@ -471,6 +474,8 @@ def valid_prop(entry):
         return False
     if "where" in entry and not isinstance(entry["where"], str):
         return False
+    if "amount" in entry and not among(entry["amount"], AMOUNT_WORDS):
+        return False
     return valid_placement(entry, PLACED_KEYS)
 
 
@@ -481,7 +486,7 @@ def valid_baked(entry):
         return False
     if "origin" in entry and not among(entry["origin"], ORIGINS):
         return False
-    if "amount" in entry and text_of(entry["amount"]) not in BAKED_AMOUNTS:
+    if "amount" in entry and text_of(entry["amount"]) not in AMOUNT_WORDS:
         return False
     if "on" in entry and not known_prop(entry["on"]):
         return False
@@ -543,8 +548,8 @@ def exact_hand_error(line):
             return "`along` is 0..1"
         if not finite_number(line["off"]) or not 0.0 <= float(line["off"]) <= ROOM_HALF * 2.0:
             return "`off` is metres into the room, 0..%.0f" % (ROOM_HALF * 2.0)
-        if not finite_number(line["up"]) or not 0.0 <= float(line["up"]) <= EXACT_HAND_TALLEST:
-            return "`up` is metres over the floor"
+        if not finite_number(line["up"]) or not -float(line["height"]) <= float(line["up"]) <= EXACT_HAND_TALLEST:
+            return "`up` is metres over the floor, or under it by the item's height at the most"
         return ""
     at = line["at"]
     if not isinstance(at, list) or len(at) != 2:
@@ -909,6 +914,11 @@ def valid_waterfront(value):
     return isinstance(value.get("evidence", ""), str)
 
 
+def valid_stands_on(value):
+    return isinstance(value, dict) and among(value.get("on"), ("building", "tree", "ship")) and not any(part not in ("on", "evidence") for part in value) \
+        and isinstance(value.get("evidence", ""), str)
+
+
 def valid_reading_kind(value):
     if not isinstance(value, dict) or blank_text(value.get("kind")):
         return False
@@ -1011,11 +1021,32 @@ def valid_span(value):
     return float(value[0]) <= float(value[1])
 
 
+def valid_house_words(value):
+    said = {"walls": ("timber", "dressed_stone", "brick"), "roof": ("half", "holed")}
+    if not isinstance(value, dict) or blank_text(value.get("from")) or not set(value) <= {"from", *said, *(part + "_quote" for part in said)}:
+        return False
+    parts = [part for part in said if part in value or part + "_quote" in value]
+    return bool(parts) and all(among(value.get(part), said[part]) and not blank_text(value.get(part + "_quote")) for part in parts)
+
+
 def valid_scale(value):
     return number(value) and math.isfinite(float(value)) and 0.0 <= float(value) <= 4.0
 
 
+def valid_way_stands(value):
+    return isinstance(value, dict) and all(side in BOUNDARY_SIDES and valid_way_stand(said) for side, said in value.items())
+
+
+def valid_way_stand(said):
+    if not isinstance(said, dict) or not isinstance(said.get("stands"), str):
+        return False
+    if not said["stands"]:
+        return set(said) == {"stands"}
+    return set(said) == {"stands", "quote", "opening"} and not blank_text(said["quote"]) and isinstance(said["opening"], bool)
+
+
 CHECKS = {
+    "way_stands": valid_way_stands,
     "color": lambda value: isinstance(value, str) and html_is_valid(value),
     "environment": lambda value: among(value, ENVIRONMENTS),
     "sky": lambda value: among(value, SKY_NAMES),
@@ -1032,6 +1063,7 @@ CHECKS = {
     "text": lambda value: isinstance(value, str),
     "rise": lambda value: number(value) and 0.0 <= float(value) <= 20.0,
     "scale": valid_scale,
+    "house_words": valid_house_words,
     "variant": lambda value: whole_in(value, 0, 63),
     "span": valid_span,
     "names": lambda value: isinstance(value, list) and all(isinstance(entry, str) for entry in value),
@@ -1069,6 +1101,7 @@ CHECKS = {
     "room_scale": lambda value: finite_number(value) and 0.0 < float(value) <= 1.0,
     "relief_scale": lambda value: finite_number(value) and 0.7 <= float(value) <= 1.0,
     "waterfront": valid_waterfront,
+    "stands_on": valid_stands_on,
     "reading_kind": valid_reading_kind,
     "mist": valid_mist,
     "materials": valid_materials,
@@ -1085,6 +1118,72 @@ CHECKS = {
 def valid_value(kind, value):
     check = CHECKS.get(kind)
     return check is not None and bool(check(value))
+
+
+KEYED_DATA = ("data/**/*.json", "data/**/*.json.gz")
+NOT_HAND = ("data/world/", "data/overlays/drafts/")
+NO_ROOM_KEYS = ("data/props/meshy_kits/",)
+ROOM_HOLDERS = ("rooms", "room", "summits", "gate_rooms")
+NAMESPACED = re.compile(r"^([A-Za-z]{1,8}):+\d+$")
+OTHER_IDS = ("cave", "compact", "enclosed", "house", "keep", "nook", "patch", "quarter", "small", "space", "special", "stack", "tower")
+PREFIXED = re.compile(r"(?i)^(?:mm|mume)\s*:")
+LIKE_A_KEY = re.compile(r"^(?:-?\d+|[A-Za-z]{1,8}:+\d+)$")
+KEY_ENDS = re.compile(r"[ #|/]")
+
+
+def keyed_files(project=PROJECT):
+    found = {os.path.relpath(path, project).replace(os.sep, "/") for pattern in KEYED_DATA
+             for path in glob.glob(os.path.join(project, pattern), recursive=True)}
+    return sorted(rel for rel in found
+                  if (rel.startswith("data/world/") and rel.endswith("_hand.json")) or not rel.startswith(NOT_HAND + NO_ROOM_KEYS))
+
+
+def names_a_room(text, path):
+    head = KEY_ENDS.split(text)[0]
+    spaced = NAMESPACED.match(head)
+    held = bool(path) and path[-1] in ROOM_HOLDERS and bool(LIKE_A_KEY.match(head))
+    return held or bool(PREFIXED.match(text)) or (spaced is not None and spaced.group(1) not in OTHER_IDS)
+
+
+def keys_in(value, stored, path=()):
+    if isinstance(value, dict):
+        for key, row in value.items():
+            if stored and path == ("rooms",):
+                yield key, path, row, True
+            elif names_a_room(key, path):
+                yield key, path, row, False
+            yield from keys_in(row, stored, path + (key,))
+    elif isinstance(value, list):
+        for item in value:
+            if isinstance(item, int) and not isinstance(item, bool):
+                if path and path[-1] in ROOM_HOLDERS:
+                    yield str(item), path, value, False
+            elif isinstance(item, str):
+                if names_a_room(item, path):
+                    yield item, path, value, False
+            else:
+                yield from keys_in(item, stored, path)
+    elif isinstance(value, str) and names_a_room(value, path):
+        yield value, path, value, False
+
+
+def key_faults(layer, name, ids, resolve):
+    faults = []
+    for key, path, row, stored in keys_in(layer, name in overlay_defaults.DEFAULTS):
+        head = key if stored else KEY_ENDS.split(key)[0]
+        known = resolve(head) is not None or (not stored and head.isdigit() and int(head) in ids)
+        if not known:
+            faults.append("%s: '%s' is no room of data/map (%s): %s" % (name, key, "/".join(path) or "top", json.dumps(row, ensure_ascii=False)[:200]))
+    return faults
+
+
+def shipped_key_faults(ids, resolve, project=PROJECT):
+    faults = []
+    for rel in keyed_files(project):
+        path = os.path.join(project, rel)
+        with (gzip.open if rel.endswith(".gz") else open)(path, "rt", encoding="utf-8") as handle:
+            faults += key_faults(json.load(handle), rel, ids, resolve)
+    return faults
 
 
 def entry_error(group, key, patch, path):

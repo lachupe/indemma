@@ -254,7 +254,7 @@ def apply_standing_trials(root: Path, judged: dict[str, dict], folder: Path | No
 # side_pieces.bin's header sections keyed by an edge key: what the bake decided for a side besides its pieces (a hold and its
 # reason, a ring, an entrance row, a way over or beside it, an open or inside-only side). Lists of keys say the same by
 # membership. Any of them changing is a change of the room's side.
-KEYED = ("held", "ring", "entrances", "over_ways", "twin_ways", "open_sides", "bodies", "inside_only", "past_stretch")
+KEYED = ("held", "ring", "entrances", "over_ways", "under_ways", "twin_ways", "open_sides", "bodies", "inside_only", "past_stretch")
 LISTED = ("city", "interface", "land", "model_unreached")
 
 

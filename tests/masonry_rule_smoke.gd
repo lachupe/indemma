@@ -113,6 +113,8 @@ func check_drawer() -> void:
 		"An indoor room with canvas walls stays built even when its name has a cave word")
 	check(drawn("", "INDOORS", "Sunken Hole", "underground", false, "", "", MaterialRule.EARTH) == "natural",
 		"An indoor room with earthen walls stays rock when its name says cave")
+	check(drawn("finish_green_board", "INDOORS", "A Small House", "roofed", false, "natural", "", MaterialRule.EARTH) == "built",
+		"Walls given a house's finish are a house's, though their clay reads as uncut earth")
 	check(drawn("", "INDOORS", "An Escape Route", "underground", false, "natural", "", MaterialRule.TIMBER) == "rough",
 		"An underground timber-shored room in natural rock stays rough")
 	check(drawn("", "CAVERN", "A Secret Cave", "underground", false, "worked", "", MaterialRule.TIMBER) == "natural",

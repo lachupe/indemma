@@ -1307,7 +1307,7 @@ def room_reader(order, facts, rows):
         if k not in rooms:
             rid = order[k]
             f = facts.get(rid) or {}
-            rooms[k] = fk.Room(rid, f.get("terrain") or row_field(rows[rid], "terrain"), f.get("text") or "", bool(f.get("deathtrap")), False, {},
+            rooms[k] = fk.Room(rid, f.get("terrain") or row_field(rows[rid], "terrain"), f.get("text") or "", bool(f.get("undrawn")), False, {},
                                f.get("region") or "", f.get("name") or "")
         return rooms[k]
     return room

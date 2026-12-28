@@ -289,19 +289,132 @@ static func spots(plan: Dictionary, normals: Array[Vector3], walled: Array[bool]
 					points.remove_at(3)
 	var kept: Array[Vector3] = []
 	for point: Vector3 in points:
-		# The lane from a way to the middle stays clear, and nothing stands in a doorway.
-		var blocked: bool = false
-		for side: int in range(4):
-			var tangent := Vector3(-normals[side].z, 0.0, normals[side].x)
-			if open[side] and point.dot(normals[side]) > 0.8 and absf(point.dot(tangent)) < 1.5 and kind != "centre":
-				blocked = true
-		if not blocked:
+		if kind == "centre" or not in_lane(point, normals, open):
 			kept.append(point)
 	var found: Array[Dictionary] = []
 	for index: int in range(mini(kept.size(), MOST)):
 		var point: Vector3 = kept[index if kept.size() <= MOST else floori(index * kept.size() / float(MOST))]
 		found.append({"position": Vector3(point.x / grow.x, point.y, point.z / grow.z), "yaw": 0.0, "side": -1})
 	return found
+
+const APART: float = 2.0
+const DENSEST: int = 10
+const WALL_END: float = 5.2
+const RING_OFF_WALL: float = 1.0
+const RING_SPARE: int = 4
+const ROWS_END: float = 5.6
+const ROW_LINES: Array = [[4.0], [2.2, 4.4]]
+const PHASES: Array[float] = [0.5, 0.0, 0.25, 0.75]
+
+static func fuller(plan: Dictionary, normals: Array[Vector3], walled: Array[bool], open: Array[bool], wide: Array[bool],
+		stretch: Vector2 = Vector2.ONE) -> Array[Array]:
+	var half: float = Grid.SIZE * 0.5
+	var grow := Vector3(maxf(stretch.x, 1.0), 1.0, maxf(stretch.y, 1.0))
+	var kind: String = str(plan.get("kind", ""))
+	var count: int = int(plan.get("count", 0))
+	var found: Array[Array] = []
+	if count < 2:
+		return found
+	var along: Vector3 = axis(open)
+	var across := Vector3(along.z, 0.0, along.x)
+	if kind == "walls" and bool(plan.get("round", false)):
+		_add_rings(found, count, [half - OFF_WALL, half - RING_OFF_WALL], normals, open, grow)
+		for more: int in range(count + 1, count + RING_SPARE + 1):
+			_add_rings(found, more, [half - RING_OFF_WALL], normals, open, grow, true, more)
+	elif kind == "walls":
+		for per: int in range(2, DENSEST + 1):
+			var points: Array[Vector3] = []
+			for side: int in range(4):
+				if walled[side] or not walled.has(true):
+					var tangent := Vector3(-normals[side].z, 0.0, normals[side].x)
+					var out: float = half * absf(normals[side].dot(grow)) - OFF_WALL
+					var end: float = half * absf(tangent.dot(grow)) - (half - WALL_END)
+					for offset: float in _spread(per, end, (4.6 if wide[side] else 2.6) if open[side] else 0.0):
+						points.append(normals[side] * out + tangent * offset)
+			_add(found, points, normals, open, grow, true)
+	elif kind == "ring" or kind == "centre":
+		for least: float in [RING if kind == "ring" else RING_INNER, RING_MOST, half - OFF_WALL]:
+			_add_rings(found, count, [least], normals, open, grow)
+	elif (kind == "rows" or kind == "") and count > 4:
+		for lines: Array in ROW_LINES:
+			for per: int in range(ceili(count / (2.0 * lines.size())), DENSEST + 1):
+				var points: Array[Vector3] = []
+				for step: float in _spread(per, ROWS_END * along.dot(grow), 0.0):
+					for line: float in lines:
+						for sign: float in [-1.0, 1.0]:
+							points.append(along * step + across * line * across.dot(grow) * sign)
+				_add(found, points, normals, open, grow, true)
+	elif kind == "rows" or kind == "":
+		for reach: float in [QUARTER, CORNER]:
+			var diagonal: Array[Vector3] = []
+			var square: Array[Vector3] = []
+			for x: float in [-1.0, 1.0]:
+				diagonal.append(Vector3(x * reach * grow.x, 0.0, x * reach * grow.z))
+				for z: float in [-1.0, 1.0]:
+					square.append(Vector3(x * reach * grow.x, 0.0, z * reach * grow.z))
+			if count == 2:
+				_add(found, diagonal, normals, open, grow, true)
+			_add(found, square, normals, open, grow, true)
+	return found
+
+static func _spread(per: int, end: float, lane: float) -> Array[float]:
+	var result: Array[float] = []
+	if lane <= 0.0:
+		for index: int in range(per):
+			result.append(lerpf(-end, end, index / float(per - 1)) if per > 1 else 0.0)
+		return result
+	var each: int = ceili(per / 2.0)
+	for index: int in range(each):
+		var at: float = lerpf(end, lane, index / float(each - 1)) if each > 1 else end
+		result.append(-at)
+		result.append(at)
+	return result
+
+static func _add_rings(found: Array[Array], count: int, radii: Array, normals: Array[Vector3], open: Array[bool], grow: Vector3,
+		gaps: bool = false, least: int = 2) -> void:
+	for around: int in range(count, least - 1, -1):
+		for radius: float in radii:
+			for phase: float in PHASES:
+				var points: Array[Vector3] = []
+				var reach: float = maxf(radius, ring_radius(radius, around))
+				for index: int in range(around):
+					var angle: float = TAU * (index + phase) / around
+					points.append(Vector3(cos(angle) * grow.x, 0.0, sin(angle) * grow.z) * reach)
+				_add(found, points, normals, open, grow, gaps)
+
+static func _add(found: Array[Array], points: Array[Vector3], normals: Array[Vector3], open: Array[bool], grow: Vector3, lanes_thin: bool) -> void:
+	var slots: Array[Dictionary] = []
+	for point: Vector3 in points:
+		if not in_lane(point, normals, open):
+			slots.append({"position": Vector3(point.x / grow.x, 0.0, point.z / grow.z), "yaw": 0.0, "side": -1})
+	if slots.size() == points.size() or (lanes_thin and not slots.is_empty()):
+		found.append(slots)
+
+static func in_lane(point: Vector3, normals: Array[Vector3], open: Array[bool]) -> bool:
+	for side: int in range(4):
+		var tangent := Vector3(-normals[side].z, 0.0, normals[side].x)
+		if open[side] and point.dot(normals[side]) > 0.8 and absf(point.dot(tangent)) < 1.5:
+			return true
+	return false
+
+static func fullest(layouts: Array[Array], count: int, stands: Callable) -> Array[Dictionary]:
+	var best: Array[Dictionary] = []
+	var score: int = 0
+	for layout: Array in layouts:
+		var standing: Array[Dictionary] = []
+		standing.assign(stands.call(layout))
+		var worth: int = mini(standing.size(), count) * 2 + int(standing.size() == layout.size())
+		if worth > score:
+			score = worth
+			best = standing
+		if standing.size() >= count and standing.size() == layout.size():
+			break
+	if best.size() <= count:
+		return best
+	var thinned: Array[Dictionary] = []
+	for index: int in range(count):
+		thinned.append(best[floori(index * best.size() / float(count))])
+	return thinned
 
 ## Places along a line `reach` from its middle to its end: `unit`, as a room of a cell has them (evenly spaced about the
 ## middle), where the line is no longer than a cell's half; else more of them, as far apart, their ends as much further

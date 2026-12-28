@@ -12,7 +12,8 @@ carries its evidence: the room's words quoted, or "ours: ...".
 - **Props by hand** (ADR 0210): data/overlays/readings.json `rooms[key]`: `hand`, one exact line per item, every field
   written: `prop` (kind[:look]), `pieces` (catalogue keys of data/props/imported_pieces.json, in the kind's order),
   `anchor` with its fields (`wall`: `side` north|east|south|west, `along` 0..1 from the wall's west or north end, `off` m
-  into the room from the side line, `up` m over the floor; `floor`: `at` [east, north] m, [0,0] the figure's spot, so set
+  into the room from the side line, `up` m over the floor, or under it (down to minus its `height`) for a rock let into
+  the ground at a drop's edge; `floor`: `at` [east, north] m, [0,0] the figure's spot, so set
   centrepieces off it; `ceiling`: `at` and `drop` m under the ceiling), `facing` (degrees, 0 north clockwise; on a wall 0 is
   straight into the room), `height` (m, its drawn top over its base), `tint` ("none" or "#rrggbb"), `evidence`. No `n`,
   `scale` or `where`: two of a thing are two lines. The schema refuses a line missing a field; nothing (suppress, remove,

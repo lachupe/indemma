@@ -5,7 +5,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.edges import step as edges  # noqa: E402
-from bake.edges import accents, kinds, one_way, records  # noqa: E402
+from bake.edges import accents, doors as door_rules, kinds, one_way, records  # noqa: E402
 from bake.room_rules.room_facts import overlay as overlay_mod  # noqa: E402
 from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
 from bake.room_rules.room_facts.layout import WORLD, Layout  # noqa: E402
@@ -37,6 +37,89 @@ def step_of(rooms, beside=(), terrain="FIELD", spaces=None, gap=5):
 
 def keys_of(step):
     return [edge["key"] for edge in records.Records(step).sides()]
+
+
+class AFlightBesideItsOtherEnd(unittest.TestCase):
+    def made(self, terrain="INDOORS", flags=("EXIT",), kind="stairs", beside=True, origin="words"):
+        step = step_of({"1": {"up": way(["2"], flags)}, "2": {"down": way(["1"], flags)}}, [("1", "east", "2")] if beside else [], terrain)
+        for rid, direction in (("1", "up"), ("2", "down")):
+            step.layout.rooms[rid]["ways"][direction].update(kind=kind, origin=origin)
+        held = records.Records(step)
+        found = {edge["key"]: edge for edge in held.sides()}
+        return step, edges.emitted(held, found["1:east|2:west"]) if beside else found
+
+    def test_the_shared_wall_is_pierced_where_a_walked_flight_leads_to_the_room_beside(self):
+        for kind in ("stairs", "winding", "slope"):
+            _step, made = self.made(kind=kind)
+            self.assertEqual(made["kind"], kinds.OPENING, kind)
+            for closure in (made["closure_a"], made["closure_b"]):
+                self.assertTrue(closure["opening"] and not closure["door"], kind)
+                self.assertNotEqual(closure["kind"], "none", "the wall stands around the opening")
+            self.assertTrue(made["doorway"], kind)
+
+    def test_a_flight_only_the_terrain_defaults_to_pierces_no_wall(self):
+        _step, made = self.made(origin="terrain")
+        self.assertEqual(made["kind"], kinds.CLOSED)
+        self.assertFalse(made["closure_a"]["opening"])
+
+    def test_the_wall_stays_whole_for_a_climbed_way_a_door_and_open_country(self):
+        for given in ({"kind": "ladder"}, {"kind": "hole"}, {"flags": ("EXIT", "DOOR"), "kind": "ladder"}, {"terrain": "FIELD"}):
+            _step, made = self.made(**given)
+            self.assertEqual(made["kind"], kinds.CLOSED, given)
+            self.assertFalse(made["closure_a"]["opening"], given)
+
+
+class ADooredFlightBesideItsOtherEnd(unittest.TestCase):
+    def made(self, door_flags=("HIDDEN",), kind="stairs", origin="words"):
+        ways = {}
+        for rid, direction, to, name in (("1", "up", "2", "foothatch"), ("2", "down", "1", "headstone")):
+            ways[rid] = {direction: {"outgoing": [to], "flags": ["EXIT", "DOOR"], "door_flags": list(door_flags), "door_name": name}}
+        step = step_of(ways, [("1", "east", "2")], "INDOORS")
+        for rid, direction in (("1", "up"), ("2", "down")):
+            step.layout.rooms[rid]["ways"][direction].update(kind=kind, origin=origin)
+        held = records.Records(step)
+        found = {edge["key"]: edge for edge in held.sides()}
+        return step, held, edges.emitted(held, found["1:east|2:west"])
+
+    def test_the_shared_side_is_an_opening_that_carries_each_face_own_way_door(self):
+        for kind in ("stairs", "winding", "slope"):
+            _step, _held, made = self.made(kind=kind)
+            self.assertEqual(made["kind"], kinds.OPENING, kind)
+            self.assertEqual((made["flight_a"], made["flight_b"]), ("up", "down"), kind)
+            self.assertEqual(made["door"]["names"], ["foothatch", "headstone"], kind)
+            self.assertEqual((made["door"]["called"], made["door"]["face"]), ("foothatch", "a"), kind)
+            self.assertFalse(made.get("exit_a", False) or made.get("exit_b", False), kind)
+            for closure in (made["closure_a"], made["closure_b"]):
+                self.assertTrue(closure["opening"] and closure["door"], kind)
+
+    def test_a_hidden_door_of_the_flight_is_a_secret_of_both_faces_and_the_wall_is_whole_until_found(self):
+        _step, _held, made = self.made()
+        self.assertEqual(made["way_kind"], "hidden")
+        self.assertEqual((made["discovery"]["secret_a"], made["discovery"]["secret_b"]), (True, True))
+        for runs_of in (made["runs_a"], made["runs_b"]):
+            hidden = runs_of["*"]["hidden"]
+            self.assertFalse(hidden["opening"] or hidden["door"])
+
+    def test_the_way_row_stands_each_face_for_its_up_or_down_exit_and_the_door_shuts(self):
+        step, held, _made = self.made()
+        row = edges.row_of(held, next(listed for listed in held.paired() if listed["key"] == "1:east|2:west"))
+        self.assertEqual({f: (face["dir"], face["stands"], face["far"]) for f, face in row["faces"].items()},
+                         {"a": ("east", "up", "2"), "b": ("west", "down", "1")})
+        self.assertEqual(row["states"], ["open", "closed"])
+        self.assertTrue(door_rules.mume_door(step, {"a": "1", "dir_a": "east", "flight_a": "up"}))
+
+    def test_each_room_names_the_side_its_doored_flight_leaves_by(self):
+        step, _held, _made = self.made()
+        self.assertEqual((boundary.flight_door_side(step, "1", "2"), boundary.flight_door_side(step, "2", "1")), (2, 0))
+        for given in ({"kind": "ladder"}, {"origin": "terrain"}):
+            step, _held, _made = self.made(**given)
+            self.assertEqual(boundary.flight_door_side(step, "1", "2"), -1, given)
+
+    def test_a_climbed_way_or_a_terrain_default_keeps_the_doored_wall_whole(self):
+        for given in ({"kind": "ladder"}, {"origin": "terrain"}):
+            _step, _held, made = self.made(**given)
+            self.assertEqual(made["kind"], kinds.CLOSED, given)
+            self.assertNotIn("flight_a", made, given)
 
 
 class Pairing(unittest.TestCase):
