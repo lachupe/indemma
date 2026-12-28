@@ -12,12 +12,13 @@ verification: {"visual": "115621 northern connection and return toward 105225"}
 topic_plan: "self"
 fast_check: "Compare room text, exits and hand placements for 115621 northern connection and return toward 105225"
 deep_check: "Inspect both directions of 115621 northern connection and return toward 105225 against the combined layout"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 stage: "in-progress"
 branch: "fix/rv-ramp-1228"
 worktree: "mume3d-rv-ramp-1228"
 stage_note: "NB5 visual fails. A bright wall appears across the return along 105227 north. Inspect both joins back to 115621."
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-ramp-1228", "branch": "fix/rv-ramp-1228", "started": "2026-12-28T15:21:32Z"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+review: {"reviewer": "review_bays and review_bays_fresh", "model": "Codex", "day": "2026-12-28", "sha": "4278fb7b8aa0", "verdict": "land", "check": ["test_layout_py_placement.py"], "remaining": "Check 105227 north and both doorways in the next bake.", "source": "storage/topics/rivendell-final-1228/ramp-review.md and ramp-fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # MAPEDIT.1569 — This connection to the north is ... broken, special, is it even really needed like this?
@@ -149,3 +150,15 @@ The northern link is required. 115621 describes a path between two large bushes 
 ## Note 2026-12-27
 
 Pushed integration/rivendell-routes-1227 @ 601dc5a9ff. The two junipers flank the shared opening 4 m farther east. Fixed the doorway snap and height guess. A second hillside pair 105212 and 105219 matches the same rule. 288 Python checks passed, two reviews passed after height correction. Godot and game checks after nb3.
+
+## Independent review 2026-12-28 · 4278fb7b8aa0 · review_bays and review_bays_fresh
+
+- reviewer: review_bays and review_bays_fresh
+- model: Codex
+- day: 2026-12-28
+- sha: 4278fb7b8aa0
+- verdict: land
+- check: test_layout_py_placement.py
+- remaining: Check 105227 north and both doorways in the next bake.
+- source: storage/topics/rivendell-final-1228/ramp-review.md and ramp-fresh.md
+- recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
