@@ -73,6 +73,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var stood: Array = []
 	var hosts: Dictionary = {}
 	var webbed: Array[Vector3] = []
+	var murals: Array[Dictionary] = []
 	for item: Dictionary in exact:
 		var laid: Node3D = lay_exact(group, room, catalogue, overlay, item, fates, taken, webbed, unplaced, moved)
 		if laid == null:
@@ -80,6 +81,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		if not hosts.has(str(item["prop"])):
 			hosts[str(item["prop"])] = laid
 		var laid_kind: String = PropNames.kind_of(str(item["prop"]))
+		if laid_kind == PropWallArt.MURAL:
+			PropWallArt.record_hand_mural(murals, room, laid, item)
 		var footprint: Array[Vector3] = PropSlots.footprints(PropNames.kind_row(laid_kind), {"position": laid.position, "yaw": laid.rotation.y})
 		taken.append_array(footprint)
 		firm.append_array(footprint)
@@ -127,7 +130,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var after_the_furniture: Array[int] = spares + furthers
 	order.append_array(furthers)
 	var hung: Dictionary = {}
-	var covered: Array[Dictionary] = PropWallArt.place_wall_art(group, room, sides, items, taken, records, unplaced, catalogue, overlay, key)
+	var covered: Array[Dictionary] = PropWallArt.place_wall_art(group, room, sides, items, taken, records, murals, unplaced, catalogue, overlay)
 	var cleared_for_art: Array[String] = []
 	var carrying: Dictionary = carried(items)
 	var carried_names: Array[String] = []
