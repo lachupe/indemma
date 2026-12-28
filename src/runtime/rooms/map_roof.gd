@@ -1428,7 +1428,7 @@ static func add_dome(drum: SurfaceTool, cap: SurfaceTool, middle: Vector3, radiu
 			var corners: Array[Vector3] = [p00, p11, p01]
 			if ring < DOME_RINGS - 1:
 				corners.append_array([p00, p10, p11])
-			if (p11 - p00).cross(p01 - p00).dot(p00 - centre) < 0.0:
+			if (p11 - p00).cross(p01 - p00).dot(p00 - centre) > 0.0:
 				corners.reverse()
 			for corner: Vector3 in corners:
 				var from: Vector3 = corner - centre
@@ -1497,7 +1497,7 @@ static func quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Ve
 
 static func triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
 	var normal: Vector3 = (b - a).cross(c - a).normalized()
-	for point: Vector3 in [a, b, c]:
+	for point: Vector3 in [a, c, b]:
 		surface.set_normal(normal)
 		surface.add_vertex(point)
 
