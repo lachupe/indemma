@@ -38,6 +38,7 @@ static func build_deck(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var holes := TreeDeck.stair_holes(view)
 	if kept_area(view, catalogue):
 		var row: Dictionary = {"rail": ""}
+		row.merge(TypedRead.dict(TypedRead.dict(ALOFT.data, "kept_flets"), OverlayKeys.stable_key(catalogue, view.id)), true)
 		var stands := kept_stands(view, catalogue)
 		if not stands.is_empty():
 			row["stands"] = stands

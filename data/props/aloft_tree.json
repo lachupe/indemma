@@ -11,6 +11,10 @@
 	"model": "tree_platform_eriador",
 	"platform": 7.06,
 	"kept_areas": ["Lorien", "the Lorien Surroundings"],
+	"kept_flets": {
+		"mume:2401953": {"rail": "low", "chimes": "west"},
+		"mume:11618921": {"rail": "low"}
+	},
 	"kept_stands": {
 		"mume:3859292": ["flet-tarp-shelter", "flet-tarp-wall-north", "flet-tarp-wall-east", "flet-tarp-post"]
 	}
