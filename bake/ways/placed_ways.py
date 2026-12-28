@@ -193,7 +193,7 @@ class Ways:
         return reads.memo(self._own, (rid, tuple(directions)), lambda: self._placed_own(rid, directions, exits))
 
     def open_deathtrap(self, rid, far):
-        return bool(far) and far in self.rooms() and self.w.catalogue.deathtrap(far) and not presentation.is_indoor(self.w, rid)
+        return bool(far) and far in self.rooms() and self.w.catalogue.undrawn(far) and not presentation.is_indoor(self.w, rid)
 
     def told(self, rid, direction):
         w, laid = self.w, self.laid
@@ -321,7 +321,7 @@ class Ways:
                 anchor["way_door"] = way["door"]
                 anchor = self.plate_fitted(rid, anchor)
                 kind = str(anchor["way"])
-                if far and far in self.rooms() and self.w.catalogue.deathtrap(far) and str(anchor.get("plate_fit", "")) == plate_fit.NOWHERE:
+                if far and far in self.rooms() and self.w.catalogue.undrawn(far) and str(anchor.get("plate_fit", "")) == plate_fit.NOWHERE:
                     anchor.pop("fit_plate", None)
                     anchor.pop("plate_fit", None)
                     anchor["facing_way"] = "arrow"

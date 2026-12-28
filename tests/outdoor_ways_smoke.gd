@@ -6,9 +6,9 @@ const SpaceFixture = preload("res://tests/space_fixture.gd")
 var failed: bool = false
 
 func room(id: String, terrain: String, position: Array, ways: Dictionary, door: String = "", flags: Array = []) -> Dictionary:
-	var entry: Dictionary = {"room_id": id, "server_id": "", "name": "Room " + id, "attributes": {},
+	var entry: Dictionary = {"room_id": id, "server_id": "", "name": "" if "DEATHTRAP" in flags else "Room " + id, "attributes": {},
 		"map_position_enu": position,
-		"fields": {"terrain": [terrain], "description": ["A plain place."], "sundeath": ["SUNDEATH" if terrain == "FIELD" else "NO_SUNDEATH"],
+		"fields": {"terrain": [terrain], "description": ["" if "DEATHTRAP" in flags else "A plain place."], "sundeath": ["SUNDEATH" if terrain == "FIELD" else "NO_SUNDEATH"],
 			"loadflag": flags},
 		"exits": {}}
 	for direction: String in ways:

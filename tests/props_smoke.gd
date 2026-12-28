@@ -746,7 +746,40 @@ func check_package_one() -> void:
 				check(view.get_child_count() > 0, "%s:%s builds its %s" % [kind, appearance, shape])
 				view.free()
 
+func unused_web_job(map: MapCatalogue) -> CaveWebSeats:
+	add_room(map, "1", Vector3i.ZERO, "CAVERN")
+	var store := TileStore.new()
+	store.frame_of["1"] = "cave"
+	store.frames["cave"] = {}
+	map.set_meta(TileStore.SHELL_META, store)
+	var field := CaveRoomField.new()
+	field.columns = 2
+	field.rows = 2
+	field.depths.resize(4)
+	field.floors.resize(8)
+	var job := CaveWebSeats.new()
+	job.launch(field, store, map.layout, "1")
+	check((job.group >= 0) == FanOut.may_fan_out(), "An unused web job runs in a group when the pool is available")
+	return job
+
+func check_web_joined(map: MapCatalogue, job: CaveWebSeats, action: String) -> void:
+	var desk := TileStore.kept_on(map).get_meta(CaveWebSeats.DESK) as CaveWebSeats.Desk
+	check(job.group == -1 and desk.running.is_empty(), action + " joins and releases the last unused web job")
+	CaveWebSeats.finish_all(map)
+
+func check_web_exit() -> void:
+	var window := MapWindow.new()
+	root.add_child(window)
+	var map := MapCatalogue.new()
+	CaveWebSeats.finish_all(map)
+	check(TileStore.kept_on(map) == null, "Closing a map without cave jobs opens no shell file")
+	window.catalogue = map
+	var job: CaveWebSeats = unused_web_job(map)
+	window.free()
+	check_web_joined(map, job, "Leaving the tree")
+
 func check_placement() -> void:
+	check_web_exit()
 	var map := MapCatalogue.new()
 	add_room(map, "4", Vector3i(1, 1, 0), "FIELD", {"name": "Fountain Square", "loadflag": ["HERB"],
 		"contents": "There is an old street-lamp on the border of the street.\nA wooden chest stands in the corner."})
@@ -872,7 +905,11 @@ func check_placement() -> void:
 	app.catalogue = map
 	app.overlay = overlay
 	app.window.radius = 12
+	var previous := MapCatalogue.new()
+	app.window.catalogue = previous
+	var old_job: CaveWebSeats = unused_web_job(previous)
 	app.window.configure(map, overlay, "4")
+	check_web_joined(previous, old_job, "Replacing a map")
 	app.navigator.confirm_room("4", true)
 	for frame: int in range(30):
 		await process_frame
@@ -2179,6 +2216,7 @@ func check_real_map(map_path: String) -> void:
 			if name in ["vig's shop", "the fountain square", "an old campsite", "harlond's stable", "the cemetery"] and not found.has(name):
 				found[name] = id
 		await capture(catalogue, map_path, found)
+	CaveWebSeats.finish_all(catalogue)
 
 func check_world_prop_items(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var kinds: Dictionary = PropNames.kind_rows()

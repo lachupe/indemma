@@ -44,6 +44,7 @@ static func is_way(view: MapRoomView, direction: String) -> bool:
 	return view.side_facts.model_way.has(direction) or not RoomWaysBuilder.way_head(view, direction).is_empty() or RoomWaysBuilder.space_head(view, direction)
 
 const PIECE: StringName = &"piece"
+const ARROW_OVER_MOUTH: float = 0.35
 
 static func head_of(view: MapRoomView, direction: String) -> MeshInstance3D:
 	if not view.stair_frames.has(direction) or not is_instance_valid(view.stair_frames[direction]):

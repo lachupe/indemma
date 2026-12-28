@@ -30,6 +30,7 @@ import re
 from bake.side_plan import side_hand
 from bake.inputs import hand_layers
 from bake.shared import hand_layer_files
+from bake.room_rules.room_facts import death_kind
 from bake.shared import words  # noqa: E402  (the hand's layers, BAKE.8)
 
 from bake.shared import paths as store_paths  # noqa: E402
@@ -55,6 +56,10 @@ SAYS_DOWN = re.compile(r"\b(drops?|dropping|dropped|falls? away|falling away|bel
                        r"down(?:wards?|hill)?|deep|descends?|bottom|edges?|brink|chasm|vertical drop)\b", re.I)
 SAYS_UP = re.compile(r"\b(rises?|rising|towers?|towering|looms?|looming|above|up(?:wards?|hill)?|overhead|tall|high|soars?|soaring|"
                      r"majestic\w*|impassable|impenetrable|blocks?|bars?|walls? of rock|rock ?walls?|rocky walls?|walls?|mountains? rise\w*)\b", re.I)
+STRONG_DOWN = re.compile(r"\b(drops?(?: off| away)?|falls? away|plunges?|brink|abyss|precipitous|edge of|"
+                         r"(?:ends?|stops?|halts?|end) (?:abruptly )?at the top of|(?:you are|you stand|standing) (?:at|on) (?:the )?top of|"
+                         r"on (?:the )?top of (?:this|the|some|a) (?:\w+ )?cliffs?|(?:sharply |steeply |suddenly )?falling (?:terrain|ground|land|away))\b", re.I)
+SIDE_LIST_GAP = re.compile(r"(?:\s|,|\band\b|\bor\b|\bto\b|\bthe\b)*")
 NUMBER = re.compile(r"\b([a-z]+(?:[- ][a-z]+)?|\d+)[- ](feet|foot|ft|yards?)\b", re.I)
 NUM_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
              "twelve": 12, "fifteen": 15, "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70,
@@ -80,6 +85,7 @@ SOURCE_RANK = {"death": 4, "hand": 3, "reading": 2, "rises": 1, "terrain": 0}
 # laid the one open side as rock): whole_sides().
 WHOLE_SIDES = re.compile(r"\b(?:(?:its|the) (?:steep |sheer )?sides\b|sides of (?:the|this|its) [a-z]+|on (?:all|every) sides?|every side|"
                          r"all (?:around|round)|surrounded)\b", re.I)
+SENSE_THERE = ("here", "next")
 SIDES_EXCEPT = re.compile(r"\b(?:except|save|but)\b", re.I)
 COMPASS_WORD = re.compile(r"\b(north|south|east|west)(?:ern|ward|wards)?\b", re.I)
 WHOLE_FACE = re.compile(r"\b(steep\w*|cliffs?|vertical|precipi\w+|falls? away|drops? away)\b", re.I)
@@ -139,8 +145,23 @@ def height_of(sentence, default):
     return min(default, H_MAX), "the kind's default"
 
 
-def way_of(sentence, quote, kind_way, rise_row):
+def drop_said(text, side):
+    for drop in STRONG_DOWN.finditer(text):
+        before = list(COMPASS_WORD.finditer(text, 0, drop.start()))
+        named = before[-1:]
+        for word in reversed(before[:-1]):
+            if not SIDE_LIST_GAP.fullmatch(text, word.end(), named[0].start()):
+                break
+            named.insert(0, word)
+        if not side or not named or any(word.group(1).lower() in side for word in named):
+            return True
+    return False
+
+
+def way_of(sentence, quote, kind_way, rise_row, side=None):
     """'up', 'down' or None: the quote's words, then the sentence's, then the kind's, then the reading's rises row of that side."""
+    if drop_said(sentence or quote or "", side):
+        return "down"
     for text in (quote, sentence):
         down, up = bool(SAYS_DOWN.search(text or "")), bool(SAYS_UP.search(text or ""))
         if down != up:
@@ -152,15 +173,29 @@ def way_of(sentence, quote, kind_way, rise_row):
     return None
 
 
+def sense_of(sides_reading, side):
+    senses = {row.get("sense") for row in (sides_reading or {}).get("sides") or []
+              if row.get("side") == side and row.get("where") in SENSE_THERE} & {"up", "down"}
+    return senses.pop() if len(senses) == 1 else None
+
+
+def way_at(sides_reading, side, sentence, quote, kind_way=None, rise_row=None):
+    return sense_of(sides_reading, side) or way_of(sentence, quote, kind_way, rise_row, side)
+
+
+def _undrawn(room):
+    return death_kind.undrawn("DEATHTRAP" in (room.get("load") or ()), room.get("name"), room.get("desc"))
+
+
 def side_kinds_of(room, mm=None):
-    """{compass letter: bake/water/falls.py walk_kind()} of a room's exits: "walk", "climb" or "death" (into a deathtrap, MMapper's flag in
-    `mm`: never a walk, the fall's lip owns that side, a canyon body's, bake/planes/canyon_planes.py)."""
+    """{compass letter: bake/water/falls.py walk_kind()} of a room's exits: "walk", "climb" or "death" (into an undrawn deathtrap of
+    `mm`, death_kind.undrawn(): never a walk, the fall's lip owns that side, a canyon body's, bake/planes/canyon_planes.py)."""
     from bake.shared.exit_rule import walk_kind
     out = {}
     exs, xf = room.get("exs") or {}, room.get("xf") or {}
     if isinstance(exs, str):
         exs, xf = eval(exs), eval(xf or "{}")                      # pandora_match keeps them as Python reprs
-    deathtrap = (lambda t: "DEATHTRAP" in (mm.get(int(t)) or {}).get("load", ())) if mm is not None else (lambda t: False)
+    deathtrap = (lambda t: _undrawn(mm.get(int(t)) or {})) if mm is not None else (lambda t: False)
     for letter, targets in exs.items():
         kind = walk_kind(xf.get(letter, ()) or (), targets, deathtrap) if letter in "nesw" else None
         if kind:
@@ -174,24 +209,24 @@ def walked_sides(room, mm=None):
 
 
 def death_sides(room, mm):
-    """The compass letters a step into a deathtrap leaves by: no word's face nor order there, the side is the death step's drop
+    """The compass letters a step into an undrawn deathtrap leaves by: no word's face nor order there, the side is the death step's drop
     (death_facts())."""
     return {letter for letter, kind in side_kinds_of(room, mm).items() if kind == "death"}
 
 
 def death_facts(room, mm):
-    """{letter: fact} of a room's steps into a deathtrap (FIX.493, the user, 2026-11-13, at Upon the Peak of Zirakzigil 38005: "The
+    """{letter: fact} of a room's steps into an undrawn deathtrap (FIX.493, the user, 2026-11-13, at Upon the Peak of Zirakzigil 38005: "The
     death trap is just an EXIT, no need to draw stuff as a whole room behind it. If there is a DROP in height right after room edge in
     that direction - this is enough!"): the land beyond the side falls away sheer, as deep as the deathtrap's words' class
     (bake/water/falls.py drop_kind(): a crevice, a cliff, else a drop; the lexicon's fall_depths). The strongest fact of its side (source
-    "death": the exit says it, no word overrides it). The deathtrap itself is no body and draws nothing (tools/land_trench.py)."""
+    "death": the exit says it, no word overrides it). Such a deathtrap is no body and draws nothing (tools/land_trench.py)."""
     from bake.shared import lexicon
     out = {}
     exs = room.get("exs") or {}
     if isinstance(exs, str):
         exs = eval(exs)                                             # pandora_match keeps them as Python reprs
     for letter in sorted(death_sides(room, mm)):
-        traps = [mm[int(t)] for t in exs.get(letter, ()) if int(t) in mm and "DEATHTRAP" in (mm[int(t)].get("load") or ())]
+        traps = [mm[int(t)] for t in exs.get(letter, ()) if int(t) in mm and _undrawn(mm[int(t)])]
         if not traps:
             continue
         text = " ".join("%s. %s" % (t.get("name") or "", t.get("desc") or "") for t in traps)
@@ -294,10 +329,12 @@ def facts_for_map(map_path, readings_dir=None, hand_path=None, statements=None):
     from bake.inputs import pandora_survey
     from bake.shared import keys as room_keys
     from bake.inputs import reading_store
+    from bake.inputs import side_readings
     readings_dir = readings_dir or os.path.join(ROOT, "data", "world", "readings")
     hand_path = hand_path or os.path.join(ROOT, "data", "overlays", "readings.json")
     mm = pandora_survey.load_mmapper(map_path)
     readings = reading_store.load_readings(mm, readings_dir)
+    sides_readings = side_readings.load_sides(mm, os.path.join(readings_dir, "sides"), map_path)
     keys = room_keys.overlay_keys(mm)
     by_key = {k: i for i, k in keys.items()}
     hand = json.load(open(hand_path)).get("rooms", {}) if os.path.exists(hand_path) else {}
@@ -328,7 +365,7 @@ def facts_for_map(map_path, readings_dir=None, hand_path=None, statements=None):
             ev = str(sk.get("evidence", ""))
             quote = (re.findall(r'"([^"]+)"', ev) or [ev])[-1]
             sentence = sentence_of(mm[i].get("desc", ""), quote)
-            way = way_of(sentence, quote, None, None) or "up"
+            way = way_at(sides_readings.get(i), side, sentence, quote) or "up"
             h, why = height_of(sentence, 6.0)
             fact = {"way": way, "height": h, "angle": 84.0, "kind": "cliff", "source": "hand", "basis": "curated",
                     "quote": quote, "sentence": sentence[:200], "height_why": why}
@@ -396,7 +433,7 @@ def facts_for_map(map_path, readings_dir=None, hand_path=None, statements=None):
                 counts["blocked wall, not natural rock (not used)"] += 1
                 continue
             kind_way, angle, default = KINDS[kind]
-            way = way_of(sentence, quote, kind_way, rises.get(side))
+            way = way_at(sides_readings.get(i), side, sentence, quote, kind_way, rises.get(side))
             if way is None:
                 counts["blocked %s with no way said (not used)" % kind] += 1
                 continue

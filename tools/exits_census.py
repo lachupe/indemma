@@ -229,8 +229,8 @@ def drawn_today(rid, d, ex, today, other_id):
     t = today["rooms"].get(rid, {})
     e = t.get("exits", {}).get(d, {})
     parts = []
-    if other_id and today["rooms"].get(other_id, {}).get("deathtrap"):
-        return "nothing (deathtrap across: not drawn)"
+    if other_id and not today["rooms"].get(other_id, {}).get("drawn", True):
+        return "nothing (undrawn deathtrap across)"
     if not ex["to"]:
         return "nothing (no destination)"
     if d in SIDE_LETTER_INDEX:

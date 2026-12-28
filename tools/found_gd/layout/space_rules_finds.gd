@@ -531,7 +531,7 @@ func find_enclosed() -> Array[Dictionary]:
 	var free: PackedByteArray = []
 	free.resize(count)
 	for i: int in range(count):
-		free[i] = 1 if _frame[i] == _world and _owner[i] < 0 and not deathtrap(i) else 0
+		free[i] = 1 if _frame[i] == _world and _owner[i] < 0 and not undrawn(i) else 0
 	var part: PackedInt32Array = []
 	part.resize(count)
 	part.fill(-1)

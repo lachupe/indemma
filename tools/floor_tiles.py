@@ -654,25 +654,53 @@ def earth(sp, x, y, pixel):
     return earth_colour(sp, x, y, pixel), np.full(x.shape, 0.6), np.zeros(x.shape), np.zeros(x.shape)
 
 
+RUSH_TONES = np.array([[0.84, 0.74, 0.50], [0.75, 0.63, 0.40], [0.63, 0.60, 0.40], [0.57, 0.45, 0.30]])
+RUSH_STALKS = ((1.9, 0.0, 0.050), (2.3, 7.7, 0.045), (2.9, 15.4, 0.040), (3.5, 23.1, 0.036))
+
+
+def stalk_layer(sp, x, y, rate, shift, half, pixel, drift):
+    count = int(np.rint(sp.P * rate)) if sp.wrapped else None
+    k = count / sp.P if sp.wrapped else rate
+    qx, qy = x * k + shift, y * k + shift
+    cx, cy = np.floor(qx).astype(np.int64), np.floor(qy).astype(np.int64)
+    cover, shade, tone = np.zeros(x.shape), np.zeros(x.shape), np.zeros(x.shape)
+    for j in (-1, 0, 1):
+        for i in (-1, 0, 1):
+            ci, cj = wrap(cx + i, count), wrap(cy + j, count)
+            angle = cell_hash(ci + 17, cj + 4) * 3.14159
+            ux, uy = np.cos(angle), np.sin(angle)
+            fx = qx - (cx + i) - cell_hash(ci + 5, cj + 11)
+            fy = qy - (cy + j) - cell_hash(ci + 7, cj + 3)
+            length = mix(0.5, 0.85, cell_hash(ci + 2, cj + 9))
+            ends = 1.0 - smoothstep(length - 0.12, length, np.abs(fx * ux + fy * uy))
+            across = fx * -uy + fy * ux
+            soft = pixel * k
+            own = cell_hash(ci + 3, cj + 23)
+            strewn = smoothstep(0.05, 0.2, drift - own * 0.3 + shift * 0.006)
+            ends = ends * strewn
+            here = (1.0 - smoothstep(half * 0.6, half + soft, np.abs(across))) * ends
+            under = (1.0 - smoothstep(half, half * 3.0 + soft, np.abs(across - np.copysign(half * 1.6, -ux)))) * ends
+            top = here > cover
+            tone = np.where(top, own, tone)
+            cover = np.maximum(cover, here)
+            shade = np.maximum(shade, under)
+    return cover, shade, tone
+
+
 def rushes(sp, x, y, pixel):
-    straw = mix(np.array([0.58, 0.52, 0.36]), np.array([0.68, 0.61, 0.43]), noise_at(sp, x, y, 3.0)[..., None])
-    strew = np.zeros(x.shape)
-    for layer, rate in enumerate((2.2, 3.4)):
-        count = int(np.rint(sp.P * rate)) if sp.wrapped else None
-        k = count / sp.P if sp.wrapped else rate
-        qx, qy = x * k + layer * 7.7, y * k + layer * 7.7
-        cx, cy = np.floor(qx), np.floor(qy)
-        ci, cj = wrap(cx.astype(np.int64), count), wrap(cy.astype(np.int64), count)
-        angle = cell_hash(ci + 17, cj + 4) * 3.14159
-        dx_, dy_ = np.cos(angle), np.sin(angle)
-        fx, fy = qx - cx - 0.5, qy - cy - 0.5
-        across = np.abs(fx * -dy_ + fy * dx_)
-        along = np.abs(fx * dx_ + fy * dy_)
-        stalk = (1.0 - smoothstep(0.025, 0.05 + pixel * 2.0, across)) * (1.0 - smoothstep(0.38, 0.48, along))
-        strew = np.maximum(strew, stalk * (cell_hash(ci + 3, cj + 9) >= 0.25))
-    strew = strew * (1.0 - smoothstep(0.05, 0.2, pixel))
-    under = mix(earth_colour(sp, x, y, pixel, patch=False), straw, 0.45)
-    return mix(under, straw, strew[..., None]), np.full(x.shape, 0.6), np.zeros(x.shape), np.zeros(x.shape)
+    drift = noise_at(sp, x, y, 0.55) * 0.65 + noise_at(sp, x, y, 1.6, (5.3, 2.1)) * 0.35
+    thick = smoothstep(0.34, 0.62, drift)
+    stale = smoothstep(0.45, 0.65, noise_at(sp, x, y, 0.4, (11.7, 8.9)))
+    earth_floor = earth_colour(sp, x, y, pixel) * 0.86
+    mat = lerp3((0.71, 0.61, 0.39), (0.57, 0.50, 0.33), stale) * (0.86 + noise_at(sp, x, y, 9.0) * 0.28)[..., None]
+    colour = mix(earth_floor, mat, (thick * 0.85)[..., None])
+    for rate, shift, half in RUSH_STALKS:
+        cover, shade, tone = stalk_layer(sp, x, y, rate, shift, half, pixel, drift)
+        pick = np.minimum((tone * 3.0 + stale).astype(np.int64), 3)
+        straw = RUSH_TONES[pick] * (0.9 + np.mod(tone * 7.0, 1.0) * 0.2)[..., None]
+        colour = colour * (1.0 - shade * 0.3)[..., None]
+        colour = mix(colour, straw, cover[..., None])
+    return colour, mix(0.45, 0.75, thick), np.zeros(x.shape), np.zeros(x.shape)
 
 
 BED_LOW, BED_HIGH = (0.5, 0.48, 0.43), (0.6, 0.57, 0.51)
@@ -1288,7 +1316,7 @@ GAIN = {
     "dwarven_tiles": (1.0097, 1.0097, 1.0097),
     "dwarven_grand": (0.9992, 0.9993, 0.9992),
     "planks": (0.9956, 0.9952, 0.9947),
-    "rushes": (1.0003, 0.9999, 0.9999),
+    "rushes": (0.9931, 0.9924, 0.9912),
     "earth": (1.0001, 1.0001, 1.0001),
     "gravel": (1.0016, 1.0012, 1.0016),
     "rock": (0.9954, 0.9957, 0.9962),

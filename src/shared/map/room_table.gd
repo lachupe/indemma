@@ -60,6 +60,10 @@ func is_empty() -> bool:
 	return _ids.is_empty()
 
 
+func order_bytes() -> PackedByteArray:
+	return var_to_bytes(_ids)
+
+
 func ids() -> Array[String]:
 	var out: Array[String] = []
 	out.assign(_ids)
@@ -123,6 +127,10 @@ func position(id: String) -> Array[int]:
 
 func has_cell(cell: Vector3i) -> bool:
 	return _in_cell.has(cell)
+
+
+func cell_count() -> int:
+	return _in_cell.size()
 
 
 func cells() -> Array[Vector3i]:

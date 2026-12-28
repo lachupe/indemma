@@ -37,6 +37,8 @@ func _fault(name: String, value: Variant) -> String:
 			return GemSchema.ditch_fault(value)
 		"waterway_fault":
 			return GemSchema._waterway_fault(value)
+		"exact_hand_error":
+			return OverlaySchema.exact_hand_error(value)
 	check(false, "no game rule for %s" % name)
 	return "?"
 

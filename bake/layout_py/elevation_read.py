@@ -62,7 +62,7 @@ def water_level(layout, rid):
 
 def level_floor(layout, rid):
     return map_layout.has_land(layout) and map_layout.frame_of(layout, rid) == map_layout.WORLD and map_layout.built_or_dug(layout, rid) \
-        and abs(ground_choice.raise_of(layout, rid)) <= SAME and not map_layout.deathtrap(layout, rid)
+        and abs(ground_choice.raise_of(layout, rid)) <= SAME and not map_layout.undrawn(layout, rid)
 
 
 def joined_across(rooms, rid, side, other):
