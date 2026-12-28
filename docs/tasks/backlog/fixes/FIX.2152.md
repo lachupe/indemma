@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Unfound shows no way; found and shut the boulder fills the mouth; open the mouth is free"}
+topic_plan: "self"
+fast_check: "the new regression test"
+deep_check: "landing gate"
 ---
 
 # FIX.2152 — The hidden boulder door 108657 south shows an empty cave mouth
