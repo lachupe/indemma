@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "a covered, unfound way shows and lights nothing on its covered side after a visit to the open side"}
+topic_plan: "self"
+fast_check: "hidden_house_side_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2236 — Other places still take a visit indoors for a found secret way
