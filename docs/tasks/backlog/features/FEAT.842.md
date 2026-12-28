@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Each roofed room of the village shows the walls and roof its words name, and unfound sides look like their neighbours"}
+topic_plan: "self"
+fast_check: "a rule test over a place's wall words, named by the plan"
+deep_check: "pictures of the capture rooms after the package's bake"
 ---
 
 # FEAT.842 — The elven village and hunting camp by the road to the Havens (1582-1605, 1956-1962) on the house kit: tents of cloth, houses of light wood, a stone hut
