@@ -45,6 +45,16 @@ class FenceRule(unittest.TestCase):
             for b in names[i + 1:]:
                 self.assertFalse(seen[a] & seen[b], "%s and %s fences share a model" % (a, b))
 
+    def test_hand_palisade_overrides_only_the_named_orc_fence_in_the_column(self):
+        line = {"kind": "fence", "sides": ["5 north"], "model": "orc_palisade_run"}
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "sides_hand.json"), "w", encoding="utf-8") as handle:
+                json.dump({"lines": {"outpost": line}}, handle)
+            place = sv.places_of({}, {"5": "orc"}, tmp)
+        keys = ["5:north|", "5:north|", "5:east|"]
+        picks = sv.column([piece() for _ in keys], keys, [False, True, True], place)
+        self.assertEqual([FENCE[i] for i in picks], ["orc_palisade_run", "orc_palisade_run", "rustic_fence_rail_heavy"])
+
     def test_desolation_wins_over_people(self):
         _, why = sv.choose("fence", "fence", "1:north|", 0.0, 0.0, False, places({"1": ("razed", ())}, {"1": "hobbit"}))
         self.assertEqual(why, "desolation razed")
