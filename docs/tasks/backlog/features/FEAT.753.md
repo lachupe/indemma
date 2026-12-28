@@ -76,3 +76,7 @@ feat/dol-guldur-camp-1224 @ 3afbb47783. Camp stated for 29 rooms, Python checks 
 ## Dol Guldur details, slice 1 (28 Dec 2026)
 
 Branch feat/dol-guldur-details-1228: 178 hand prop rows in 47 rooms of the camp, tunnels and fortress, and one cave rule so basalt-column and water-worn rock hangs the stalactites its words name (29 rooms, 20 of them here). Independent review: land, keep the ticket open (this slice builds no palisade, gate or tower). All 329 rooms were read against their words; ranked findings, slices and the model request list: storage/topics/dol-guldur-1228/FINDINGS.md. Next: carved rock walls (need the found run), small chambers' width, cave stairs, camp buildings from feat/dol-guldur-camp-1224 (after FEAT.769). The approach rooms 115248-115252 already stand on main where the camp branch puts them (FEAT.776).
+
+## Dol Guldur widths, ramp and cut walls, 2026-12-28
+
+Dol Guldur, 28 December, handed over for the bake after nb5. feat/dol-guldur-widths-1228 @ 27dbde2cb8: caves take the size their own words say, 215 rooms over the whole map, 12 in Dol Guldur. feat/dol-guldur-carved-1228 @ 6ac2faf23a: the lake ledge's ramp at 115877; cut rock walls for 115690, 115914, 115925, 115927, 115982, 115987, shown only once the found run has recorded them. Slice 1 (tools, rubble and small things) is in nb5. Both gated and independently reviewed; nothing seen in the game. Still open here: the camp's buildings, after the forest ring (FEAT.769). The ticket stays open.
