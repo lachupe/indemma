@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Hardening"
+verification: {"scenario": "Herb Quay shows its planks, wharf edge and bollards along the water at its new width"}
+topic_plan: "self"
+fast_check: "waterfront_smoke"
+deep_check: "landing gate and pictures"
 ---
 
 # FIX.2203 — Herb Quay 1662 has lost its timber planks and wharf edge since the room was widened
