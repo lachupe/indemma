@@ -77,6 +77,7 @@ func hobbiton_group() -> void:
 	check(result.ok and result.message.begins_with("Done: Draw hobbitonsquare as a group"), "sdraw group makes Hobbiton's square a group: %s" % result.message)
 	if not result.ok:
 		return
+	var warned: String = trial.warning
 	trial.write(result.diff)
 	var framed: Array[String] = []
 	for room: String in before:
@@ -93,6 +94,11 @@ func hobbiton_group() -> void:
 	check(footprint.get("at") is Array and (laid.get("at", Vector2.ZERO) as Vector2).is_equal_approx(STREET_AT)
 		and (Vector2(float(size[0]), float(size[1])) * SpaceSchema.UNITS).is_equal_approx(STREET_SIZE),
 		"The Small Street's footprint is written in the world's units, 0.5 by 0.75 of the miniature's [16, 0] and [16, 16]: %s, laid out %s" % [footprint, laid])
+	var foreseen: Vector3 = OpsGroups.fitted_basis(trial, fresh.space(street), Vector2(float(size[0]), float(size[1])), float(footprint.get("facing", 0.0)))
+	var drawn: Basis = RectIndex.frame_in(fresh, street, fresh.drawn_frame(street)).basis
+	check(foreseen.distance_to(Vector3(drawn.x.length(), drawn.y.length(), drawn.z.length())) < 0.001,
+		"The size the tool foresees is the size it is drawn at: %s, drawn %s" % [foreseen, drawn])
+	check(warned.contains("%.3f by %.3f where it was" % [foreseen.x, foreseen.z]), "and its words name that size: %s" % warned)
 	var max_stretch: float = RuleSettings.of_map(trial.catalogue).max_stretch
 	var street_rooms: Array[String] = SpaceRead.members_of(layout, street)
 	var moved: Array[String] = []
