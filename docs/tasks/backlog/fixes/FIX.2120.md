@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "An ended effect goes after a foreign line behind stat; a line inside info drops no wound"}
+topic_plan: "self"
+fast_check: "the new regression test"
+deep_check: "landing gate"
 ---
 
 # FIX.2120 — A line right after a whole stat leaves an ended effect standing; info can still drop wounds
