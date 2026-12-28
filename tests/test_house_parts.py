@@ -13,7 +13,7 @@ TABLE = json.loads((ROOT / "data" / "house_kit" / "parts.json").read_text(encodi
 MATERIALS = json.loads((ROOT / "data" / "house_kit" / "materials.json").read_text(encoding="utf-8"))["materials"]
 FOLDER = ROOT / TABLE["folder"].removeprefix("res://")
 NAMES = {"body", "trim", "accent"}
-CAPS = {"beam": 48, "post": 150, "window": 900, "shutter_left": 200, "shutter_right": 200, "door": 600, "door_leaf": 600, "door_leaf_marble": 600, "door_leaf_ruined": 600, "door_leaf_wide": 600,
+CAPS = {"beam": 48, "post": 150, "window": 900, "shutter_left": 200, "shutter_right": 200, "door": 600, "door_leaf": 600, "door_leaf_marble": 600, "door_leaf_peephole": 760, "door_leaf_ruined": 600, "door_leaf_wide": 600,
         "chimney": 700, "inn_sign": 850, "eave_run": 500, "eave_corner": 250, "ridge_run": 300, "hip_run": 200, "valley_run": 200, "verge_run": 250,
         "verge_foot_left": 250, "verge_foot_right": 250, "spire": 200, "gable_light": 500, "crest_bud": 240, "crest_wave": 240, "finial_bud": 240, "finial_knot": 240,
         "strut": 160, "gable_rail": 340, "gable_post": 180, "gable_arch": 340, "gable_tracery_tree": 580, "gable_tracery_star": 580, "gable_tracery_lancet": 580,
@@ -22,10 +22,11 @@ CAPS = {"beam": 48, "post": 150, "window": 900, "shutter_left": 200, "shutter_ri
         "fort_river_fort": 18500, "fort_door": 520,
         "fort_ettenmoors_gate": 1792, "fort_loseithel_guardroom": 900, "fort_trollshaws_fortress": 9000,
         "fort_crude_camp": 1700, "fort_broken_hilltop": 550, "fort_middle_of_a_camp": 2000,
-        "fort_rohan_watchtower": 13000, "fort_isen_eyot_forts": 8500, "fort_rohan_watchtower_door": 520,
+        "fort_white_tower": 9700, "fort_isengard_guardtower": 6500, "fort_dark_tower": 16300, "fort_rohan_watchtower": 13000, "fort_isen_eyot_forts": 8500, "fort_rohan_watchtower_door": 520,
         "fort_elven_mindon": 21000, "fort_elven_elostirion": 22000, "fort_elven_black_tower": 19000, "fort_elven_tree_stones": 2000, "fort_elven_black_tower_door": 520,
         "home_thatch_run_narrow": 1200, "home_thatch_run_wide": 1450, "home_thatch_gable_narrow": 950, "home_thatch_gable_wide": 1100,
-        "home_thatch_half_narrow": 1050, "home_thatch_half_wide": 1250, "home_timber": 44, "home_log_wall": 320, "home_log_corner": 300, "home_log_gable": 300,
+        "home_thatch_half_narrow": 1050, "home_thatch_half_wide": 1250, "home_timber": 44, "home_timber_broken": 44, "home_board_wall_broken": 320, "home_fallen_boards": 420,
+        "home_thatch_run_wide_torn": 1100, "home_thatch_gable_wide_torn": 850, "home_thatch_gable_wide_torn_far": 850, "home_log_wall": 320, "home_log_corner": 300, "home_log_gable": 300,
         "home_log_gable_half": 200, "home_board_wall": 170, "home_board_gable": 430, "home_board_gable_half": 470, "home_lap_wall": 180, "home_lap_gable": 240,
         "home_lap_gable_half": 150, "home_foot": 240, "home_foot_corner": 150, "home_window": 350, "home_door_frame": 300, "home_barn_door_frame": 340,
         "home_hatch": 300, "home_porch": 870, "home_dormer": 870, "home_chimney": 950, "home_wood_stack": 730, "vale_log": 100,
@@ -65,7 +66,8 @@ class HouseParts(unittest.TestCase):
                 found = {each["surface"] for each in self.meshes[file]}
                 self.assertLessEqual(found, NAMES, file)
                 if "surfaces" in spec:
-                    self.assertLessEqual(found - ({"accent"} if name in TABLE["pieces"] else set()), set(spec["surfaces"]), file)
+                    own = ({"accent"} if name in TABLE["pieces"] else set()) | ({"body"} if spec.get("hung") else set())
+                    self.assertLessEqual(found - own, set(spec["surfaces"]), file)
                 else:
                     self.assertEqual(found, {"body"}, file)
             for finish in spec.get("surfaces", {}).values():

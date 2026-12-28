@@ -13,7 +13,7 @@ from tools.house_lab import homes, outer_homes, part_mesh
 ROOT = Path(__file__).resolve().parents[1]
 PIECES = json.loads((ROOT / "data" / "house_kit" / "parts.json").read_text(encoding="utf-8"))["pieces"]
 MATERIALS = json.loads((ROOT / "data" / "house_kit" / "materials.json").read_text(encoding="utf-8"))["materials"]
-GROUND = {"home_foot", "home_foot_corner", "home_wood_stack"}
+GROUND = {"home_foot", "home_foot_corner", "home_wood_stack", "home_fallen_boards"}
 SILLS = {"barn_door_frame": -0.35, "home_door_frame": -0.4, "home_porch": -0.55, "home_chimney": -1.8}
 OUT = {"south": (0, 1), "north": (0, -1), "east": (1, 0), "west": (-1, 0)}
 SEEDS = [f"space:house-{at}" for at in range(24)]

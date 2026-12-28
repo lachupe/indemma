@@ -6,6 +6,7 @@ const FILE: String = "res://assets/house_parts/%s/%s.glb"
 const OWN: String = "dwarven"
 const PARTS: Array[String] = ["step", "cheek", "newel"]
 const KIT: String = "stair_kit"
+const BROKEN: String = "broken_stair"
 
 static func table() -> Dictionary:
 	return TypedRead.dict_of(JsonFile.fixed(TABLE))
@@ -38,8 +39,27 @@ static func files(kit: String) -> Array[String]:
 static func all_files() -> Array[String]:
 	var found: Array[String] = []
 	for people: String in [OWN, "elven"]:
-		found.append_array(files(TypedRead.text_of(TypedRead.arr(set_of(people), "kits").front())))
+		var kit := TypedRead.text_of(TypedRead.arr(set_of(people), "kits").front())
+		found.append_array(files(kit))
+		if not broken_file(kit).is_empty():
+			found.append(broken_file(kit))
 	return found
+
+static func broken_at(id: String, direction: String) -> bool:
+	return TypedRead.dict(TypedRead.dict(table(), "broken"), "rows").has("%s %s" % [id, direction])
+
+static func broken_file(kit: String) -> String:
+	var people := people_of(kit)
+	var parts := TypedRead.dict(set_of(people), "parts")
+	return "" if people.is_empty() or not parts.has("broken") else FILE % [people, TypedRead.text(parts, "broken")]
+
+static func broken_part(kit: String) -> Mesh:
+	var path := broken_file(kit)
+	return null if path.is_empty() else CaveKit.loaded("%s/%s" % [kit, path.get_file().get_basename()], path)
+
+static func broken_tread(i: int, count: int, up: bool) -> bool:
+	var rule := TypedRead.dict(table(), "broken")
+	return posmod(i if up else count - 2 - i, int(TypedRead.num(rule, "every"))) == int(TypedRead.num(rule, "from"))
 
 static func parts_of(kit: String) -> Array[Mesh]:
 	var found: Array[Mesh] = []
@@ -104,13 +124,16 @@ static func closed_sides(size: Vector2, up: bool) -> bool:
 static func room_for_sides(size: Vector2) -> bool:
 	return size.x - 2.0 * number("cheek", "wide") >= number("in_rooms", "least_clear")
 
-static func laid(kit: String, up: bool, reach: float, size: Vector2, with_core: bool = true, ledge: bool = false) -> ArrayMesh:
+static func laid(kit: String, up: bool, reach: float, size: Vector2, with_core: bool = true, ledge: bool = false, broken: bool = false) -> ArrayMesh:
 	var parts := parts_of(kit)
 	if parts.size() != PARTS.size():
 		return null
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	lay_steps(tool, parts[0], up, reach, size)
+	var fallen: Mesh = broken_part(kit) if broken else null
+	lay_steps(tool, parts[0], up, reach, size, fallen)
+	if fallen != null and up:
+		lay_loose(tool, parts[0], size)
 	if ledge:
 		lay_ledge(tool, kit, parts[1], up, reach, size)
 	elif closed_sides(size, up):
@@ -318,7 +341,7 @@ static func lay_faces(tool: SurfaceTool, held: Dictionary) -> void:
 		tool.set_uv(uvs[at])
 		tool.add_vertex(points[at])
 
-static func lay_steps(tool: SurfaceTool, part: Mesh, up: bool, reach: float, size: Vector2) -> void:
+static func lay_steps(tool: SurfaceTool, part: Mesh, up: bool, reach: float, size: Vector2, fallen: Mesh = null) -> void:
 	var run := run_of(size, up)
 	var count := steps(reach, run)
 	var tread := run / count
@@ -332,7 +355,15 @@ static func lay_steps(tool: SurfaceTool, part: Mesh, up: bool, reach: float, siz
 	for i: int in count if up else count - 1:
 		var edge := start_of(size, up) + (i if up else i + 1) * tread
 		var at := Vector3(0.0, (i + 1) * rise if up else -(i + 1) * rise, edge + (front if up else -front))
-		GpuReadback.append(tool, part, 0, Transform3D(facing * stretch, at))
+		GpuReadback.append(tool, fallen if fallen != null and broken_tread(i, count, up) else part, 0, Transform3D(facing * stretch, at))
+
+static func lay_loose(tool: SurfaceTool, part: Mesh, size: Vector2) -> void:
+	var box := part.get_aabb()
+	for stone: Array in TypedRead.arr(TypedRead.dict(table(), "broken"), "stones"):
+		var held := Vector3(TypedRead.num_of(stone[2]), TypedRead.num_of(stone[3]), TypedRead.num_of(stone[4]))
+		var basis := Basis(Vector3.UP, deg_to_rad(TypedRead.num_of(stone[5]))) * Basis.from_scale(held / box.size)
+		var at := Vector3(TypedRead.num_of(stone[0]), held.y / 2.0, start_of(size, true) + TypedRead.num_of(stone[1]))
+		GpuReadback.append(tool, part, 0, Transform3D(basis, at - basis * box.get_center()))
 
 static func lay_cheeks(tool: SurfaceTool, part: Mesh, reach: float, size: Vector2) -> void:
 	var run := run_of(size, true)

@@ -11,12 +11,13 @@ import math
 import os
 import re
 from dataclasses import dataclass, field, replace
+from itertools import pairwise
 
 from bake.room_rules.room_facts import death_kind
 from bake.shared import vocab
 from bake.shared.cave_way_size import way_radius
 from bake.cave_shell.frame_rule import WET_TERRAINS
-from bake.cave_shell import space, tight_ways, tone, trunk_hollow, ways
+from bake.cave_shell import chasms, pits, space, tight_ways, tone, trunk_hollow, ways
 from bake.side_pieces import shell_rock
 from bake.edges.edge_index import edges_by_room, edges_of_rows
 from bake.shared.mapxml import default_map, read_map
@@ -282,6 +283,7 @@ class Place:
     supports: dict = field(default_factory=dict)
     floor_models: list = field(default_factory=list)
     domes: list = field(default_factory=list)
+    pits: list = field(default_factory=list)
     drawn: set = field(default_factory=set)
 
     def open_over(self, storey):
@@ -862,6 +864,18 @@ def load(frame: str, edges_path, map_path=None, pilot_path="data/cave_shell_pilo
     return load_from(frame_inputs(frame, edges_path, map_path, pilot_path, ways))
 
 
+def lines_by_room(place):
+    """{room: the straight pieces ((x, y), (x, y)) of the walking lines through it}: its level ways, as the shell walks them."""
+    out = collections.defaultdict(list)
+    for a, b, _way, path in place.links:
+        for k in (a, b):
+            out[k] += pairwise(path)
+    for k, step in [(k, step) for k, step, _way, _far in place.stubs] + [(k, step) for k, step, _side, _far in place.secrets]:
+        path = way_leg(place.rooms[k], step)
+        out[k] += pairwise(path)
+    return out
+
+
 def load_from(inputs) -> Place:
     """The frame as the shell draws it, from frame_inputs() alone."""
     frame, rows, mine, names, pilot = inputs["frame"], inputs["rows"], inputs["mine"], inputs["names"], inputs["pilot"]
@@ -937,6 +951,9 @@ def load_from(inputs) -> Place:
     trunk_hollow.dig(place)
     place.domes = space.domes_of(rooms, place.links, pilot.get("domes", {}))
     spot_ways(place, records, hidden, index)
+    lines = lines_by_room(place)
+    place.pits = pits.pits_of(rooms, lines, {k for k, *_ in place.vertical}, pilot.get("pits", {})) \
+        + chasms.chasms_of(rooms, lines, pilot.get("chasms", []))
     joined.update(frozenset((k, far)) for k, far, _foot, _head in place.passages)
     place.floor_models = floor_models(rooms, names, inputs["floor_rows"])
     shell = [r for r in rooms.values() if r.shell]

@@ -139,7 +139,7 @@ class Dress:
                 self.verge_struts(side)
             elif self.cover.cell.whole and self.half == CELL_UNITS / 2.0 and side not in self.wearer.backed:
                 self.blind_gable(side)
-        if not self.cover.ridge and not any(side in self.cover.over for side in self.cover.gables):
+        if self.cover.cell.whole and not self.cover.ridge and not any(side in self.cover.over for side in self.cover.gables):
             self.top_finial()
         for side in opened:
             self.open_gable(side)

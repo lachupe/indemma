@@ -1,5 +1,5 @@
 {
-	"about": "Forts and towers of the open land. tools/blender/fort_outsides.py models each shape into assets/house_parts/fort/, python3 -m tools.house_lab.forts places them in outer/forts.json, parts.json gives them their stone. Metres, x east, z south from the front; `plinth` is what reaches under the ground; `from` quotes the rooms. Secret ways are named nowhere here.",
+	"about": "Forts and towers of the open land. tools/blender/fort_outsides.py (tools/house_lab/watchtowers.py for the White Tower, Isengard's guard tower and the Dark Tower) models each shape into assets/house_parts/fort/, python3 -m tools.house_lab.forts places them in outer/forts.json, parts.json gives them their stone. Metres, x east, z south from the front; `plinth` is what reaches under the ground; `from` quotes the rooms. Secret ways are named nowhere here.",
 	"places": {
 		"space:old-watchtower": {
 			"rooms": ["4655"],
@@ -291,6 +291,53 @@
 			],
 			"shapes": [
 				{"file": "elven-tree-stones", "kind": "root_stones", "stones": [[-5.6, -2.6, 0.75, 0], [-3.1, -3.7, 0.45, 1], [1.9, -3.9, 0.55, 2], [5.2, -1.9, 0.9, 3], [4.1, 2.8, 0.6, 4], [-4.6, 2.9, 0.5, 5]], "plinth": [{"at": [0, 0], "across": 5.0, "colour": "5a5246"}], "props": [{"model": "res://assets/props/meshy-trees-1119/Tree_Ancient_Giant.glb", "at": [0, 0], "across": 16.0, "deep": 9.0, "tall": 15.1}]}
+			]
+		},
+		"space:stone-walled-corridor-2": {
+			"rooms": ["113019", "113020", "113021", "113022", "113030", "113031", "113760"],
+			"old": false,
+			"door_foot": [0.0, 0.0, -4.95],
+			"from": [
+				"112849: a large tower rises towards the sky to the north. it is made out of large white and grey stones, giving it an almost glittering quality",
+				"112849: a large, sturdy door of oak is set within the southern wall of the tower",
+				"113760: a tall window in the southern wall gives a broad view of the path",
+				"113030: high above the surrounding lands, this turret provides a bird's eye view ... a tall parapet made of hard, grey rock provides the watchers with protection"
+			],
+			"shapes": [
+				{"file": "white-tower", "kind": "white_tower", "plinth": [{"at": [0.0, 0.0], "across": 8.6, "material": "ashlar", "colour": "d8d6d0"}, {"box": [-1.95, 1.95, -4.94, -2.8], "material": "ashlar", "colour": "d8d6d0"}],
+				 "across": 9.7, "crown": 9.0, "high": 16.0, "door": {"wide": 2.75, "tall": 3.4, "leaf": true}, "window": {"turn": 44, "wide": 1.0, "tall": 2.5, "sill": 1.3},
+				 "slits": [[0, 7.2], [90, 6.0], [180, 7.8], [270, 6.0], [320, 4.6], [45, 10.4], [135, 10.4], [225, 10.4], [315, 10.4]]}
+			]
+		},
+		"space:guardpost-along-the-wall": {
+			"rooms": ["18534", "18547", "18548"],
+			"old": false,
+			"from": [
+				"18525: a small house of stone stands against the wall",
+				"18534: the guardpost consists of a square room ... the house is built of stone and lies directly to the large wall surrounding isengard",
+				"18548: set in stone, with large window frames in all direction, this watchtower has been built on top of the guardhouse ... the floor is made of wood"
+			],
+			"shapes": [
+				{"file": "isengard-guardtower", "kind": "isengard_guardtower", "plinth": [{"box": [-2.72, 2.72, -2.72, 2.72], "material": "cut_stone", "colour": "565b64"}],
+				 "house": [-2.64, 2.64, -2.64, 2.64], "eave": 3.9, "tower": [-2.5, 1.3, -1.9, 1.9], "high": 11.6, "lookout": {"wide": 2.4, "tall": 1.9, "sill": 7.7}}
+			]
+		},
+		"space:barracks": {
+			"rooms": ["7870", "7871", "7872", "7873", "7874", "7875", "7876"],
+			"old": true,
+			"door_foot": [0.0, 0.0, -5.8],
+			"from": [
+				"7642: the grey rock of the road comes to a halt before a massive tower made of the same slate grey rock of the road",
+				"7642: the tower itself seems to be in disrepair, but all signs also indicate recent occupants",
+				"7642: a small metal plaque has been fixed to the tower wall, beside the door",
+				"7874: once this tower may have been a proud fortress of the kingdom of rhudaur ... there are some narrow slit windows high above the floor",
+				"7875: with four windows, one in each cardinal direction ... this high tower is certainly an excellent look-out. the grey stone of the walls nearly blends in with the grey stone of the mountains"
+			],
+			"shapes": [
+				{"file": "dark-tower", "kind": "dark_tower", "plinth": [{"box": [-5.0, 5.0, -5.0, 5.0], "material": "cut_stone", "colour": "62676d"}, {"box": [-1.3, 1.3, -5.8, -4.9], "material": "cut_stone", "colour": "62676d"}],
+				 "across": 11.4, "body": 8.8, "batter": 0.45, "foot": 1.8, "door": {"wide": 1.1, "tall": 2.6, "leaf": true},
+				 "slit": {"at": [-2.3, 2.3], "wide": 0.22, "tall": 1.5, "sill": 4.7}, "string": 6.8, "window": {"wide": 1.0, "tall": 1.9, "sill": 8.2}, "deck": 11.2,
+				 "fallen": {"wide": 2.6, "top": 9.0}, "turret": 1.9, "turrets": [14.8, 13.2, 14.0, 8.0], "rubble": {"stones": 24, "boxes": [[-5.35, -5.05, -5.0, -0.6], [-5.1, -2.2, -5.45, -5.15]]}}
 			]
 		}
 	}

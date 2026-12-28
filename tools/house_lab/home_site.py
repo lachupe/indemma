@@ -51,6 +51,7 @@ class Site:
     door: tuple[float, float]
     side: str
     land: float
+    ways: tuple[tuple[str, float, float, float, float], ...] = ()
 
     def spot(self, along: float, out: float) -> tuple[float, float]:
         east, north = OUTWARD[self.side]
@@ -85,6 +86,35 @@ def open_sides(site: Site, look: homes.Look, world: World) -> tuple[str, ...]:
     return tuple(sorted(found))
 
 
+def off_segment(point: tuple[float, float], start: tuple[float, float], end: tuple[float, float]) -> float:
+    run = (end[0] - start[0], end[1] - start[1])
+    part = max(0.0, min(1.0, sum((p - a) * r for p, a, r in zip(point, start, run, strict=True)) / sum(r * r for r in run)))
+    return math.dist(point, (start[0] + run[0] * part, start[1] + run[1] * part))
+
+
+def off_turn(point: tuple[float, float], door: tuple[float, float], way: tuple[str, float, float, float, float]) -> float:
+    corners = (door, way[1:3], way[3:5])
+    sides = [(corners[i], corners[(i + 1) % 3]) for i in range(3)]
+    turns = [(b[0] - a[0]) * (point[1] - a[1]) - (b[1] - a[1]) * (point[0] - a[0]) for a, b in sides]
+    if len({turn > 0.0 for turn in turns}) == 1 and all(turns):
+        return 0.0
+    return min(off_segment(point, a, b) for a, b in sides)
+
+
+def doorways(site: Site, look: homes.Look) -> tuple[tuple[str, float], ...]:
+    return tuple((word, homes.doorway_at(look, word, *site.local(x, y))) for word, _, _, x, y in site.ways)
+
+
+def doorway_problem(site: Site, look: homes.Look, world: World) -> str:
+    for way, (word, at) in zip(site.ways, doorways(site, look), strict=True):
+        spot = site.spot(*homes.doorway_spot(look, word, at))
+        if off_segment(spot, way[1:3], way[3:5]) > PATH_WIDE:
+            return f"the {word} way passes the house by"
+        if world.ground(*spot) - site.land > DOORSTEP:
+            return f"the land stands over the {word} doorway"
+    return ""
+
+
 def problem(site: Site, look: homes.Look, world: World) -> str:
     wide, deep = body_of(look)
     low, high = -look.shift - wide / 2, -look.shift + wide / 2
@@ -98,7 +128,8 @@ def problem(site: Site, look: homes.Look, world: World) -> str:
                 return f"the land stands {step:.1f} over the floor"
     for along in grid(low - over[1], high + over[1]):
         for out in grid(-deep - over[0], over[0]):
-            if abs(along) > PATH_WIDE and world.route(*site.spot(along, out)) < 0.0:
+            spot = site.spot(along, out)
+            if abs(along) > PATH_WIDE and world.route(*spot) < 0.0 and all(off_turn(spot, site.door, way) > PATH_WIDE for way in site.ways):
                 return "the roof stands over a road"
     for mesh, x, y, half in world.pieces:
         along, out = site.local(x, y)
@@ -110,7 +141,7 @@ def problem(site: Site, look: homes.Look, world: World) -> str:
     for other, row in world.homes.items():
         if all(min(mine[i] + mine[i + 2], row[i] + row[i + 2]) - max(mine[i], row[i]) > 0.0 for i in (0, 1)):
             return f"{other} stands in it"
-    return ""
+    return doorway_problem(site, look, world)
 
 
 def porch_problem(site: Site, world: World) -> str:
