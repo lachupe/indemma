@@ -10,11 +10,12 @@ verification: {"scenario": "room_steps_smoke passes"}
 topic_plan: "self"
 fast_check: "room_steps_smoke"
 deep_check: "landing gate"
-implementers: ["Caves check", "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"]
 stage: "handed-over"
 branch: "feat/room-steps-1228"
 worktree: "mume3d-room-steps"
 assignment: {"session": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a", "name": "Caves check", "machine": "archalpha", "worktree": "mume3d-room-steps", "branch": "feat/room-steps-1228", "started": "2026-12-28T02:01:58Z"}
+implementers: ["Caves check", "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"]
+review: {"reviewer": "indemma-reviewer (fresh, Opus)", "day": "2026-12-28", "sha": "bc74bca87012", "verdict": "land", "check": ["room_steps_smoke"], "source": "storage/topics/chasm-light/walk-review.md", "topic": {}, "recorded_by": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"}
 ---
 
 # FEAT.846 — Step about inside the room (experiment, off by default)
@@ -49,3 +50,13 @@ Next action: land, then the user tries it.
 ## Request 2026-12-27 and 2026-12-28
 
 The user, 2026-12-27: "Check one totally crazy idea - free walking in the room. Let the char walk in the actual room, normally. May be while holding shift? So you walk in the room and cannot leave it, until you let shift go. You shall not fall and leave the playable area or so. When you enter close enough to the border and let shift go, you leave into the desired next room." The user, 2026-12-28: "Others should not depend on you that much, they should only depend on you in interactions. Talking, fighting. i.e. if you talk to them and they to you, they may turn. Well, build it in experimental way, Do not mention it anywhere much". Built on feat/room-steps-1228: src/runtime/app/room_steps.gd, off by default, switch on the developer page. No Changelog trailer on purpose.
+
+## Independent review 2026-12-28 · bc74bca87012 · indemma-reviewer (fresh, Opus)
+
+- reviewer: indemma-reviewer (fresh, Opus)
+- day: 2026-12-28
+- sha: bc74bca87012
+- verdict: land
+- check: room_steps_smoke
+- source: storage/topics/chasm-light/walk-review.md
+- recorded_by: ecfab2e5-2453-5c19-84f4-d6d3b7ae532a
