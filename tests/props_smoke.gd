@@ -1583,7 +1583,8 @@ func check_off_wall_of_a_scaled_room() -> void:
 			for column: int in range(17):
 				field.depths.encode_s8(row * 17 + column, roundi((row - 2.0) * CaveRoomField.DEPTH_STEPS))
 		var room := Node3D.new()
-		CaveRoomField.attach(room, field, stretch)
+		field.stretch = stretch
+		CaveRoomField.attach(room, field)
 		var slot: Dictionary = CaveRoomField.on_wall(room, Vector3.ZERO, Vector3(0.0, 0.0, -1.0), {})
 		var seat: Vector3 = slot["position"]
 		var back: Vector3 = seat - Basis(Vector3.UP, float(slot["yaw"])).z * float(slot["off_wall"])
