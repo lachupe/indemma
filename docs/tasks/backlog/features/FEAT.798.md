@@ -11,12 +11,12 @@ verification: {"scenario": "A shut gate offers Open with Call or Say open on the
 topic_plan: "self"
 fast_check: "door_row_smoke, rescue_call_smoke, quick_buttons_smoke"
 deep_check: "landing gate"
-stage: "in-progress"
+review: {"reviewer": "indemma-reviewer-opus-798b", "day": "2026-12-28", "sha": "0695f78387e6", "verdict": "land", "check": ["rescue_call_smoke", "quick_buttons_smoke", "door_row_smoke"], "source": "storage/readings/hardening-five-1227/review-798-0695f783.md", "topic": {}, "recorded_by": "4226e0d4-e9a4-5923-8a10-2806cc46daec"}
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "4226e0d4-e9a4-5923-8a10-2806cc46daec", "Hardening tickets", "Live-session-bugs", "indemma-fixer-s56"]
+stage: "handed-over"
 branch: "feat/798-quick-context-1227"
 worktree: "mume3d-798"
 assignment: {"session": "4226e0d4-e9a4-5923-8a10-2806cc46daec", "name": "Hardening tickets", "machine": "archalpha", "worktree": "mume3d-798", "branch": "feat/798-quick-context-1227", "started": "2026-12-27T22:51:28Z"}
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "4226e0d4-e9a4-5923-8a10-2806cc46daec", "Hardening tickets", "Live-session-bugs", "indemma-fixer-s56"]
-review: {"reviewer": "indemma-reviewer-opus-798b", "day": "2026-12-28", "sha": "0695f78387e6", "verdict": "land", "check": ["rescue_call_smoke", "quick_buttons_smoke", "door_row_smoke"], "source": "storage/readings/hardening-five-1227/review-798-0695f783.md", "topic": {}, "recorded_by": "4226e0d4-e9a4-5923-8a10-2806cc46daec"}
 ---
 
 # FEAT.798 — Refine contextual quick actions (doors call/say open, rescue friend in fight, etc.)
