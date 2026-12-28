@@ -42,18 +42,83 @@ static func stand(root: Node3D, catalogue: MapCatalogue, space: StringName) -> v
 				gates.append({"side": ring_side, "along": along})
 	build(holder, across, deep, gates, SettleRead.culture(layout, space), SettleRead.gate(layout, space))
 
-static func of_row(row: Dictionary) -> Node3D:
+static func of_row(row: Dictionary, catalogue: MapCatalogue = null) -> Node3D:
 	if not palisaded_row(row):
 		return null
-	var gates: Array[Dictionary] = row_gates(row)
 	var holder := Node3D.new()
 	holder.name = "PalisadeRing"
 	holder.transform = row_frame(row)
-	var size: Array = row["size"]
-	if not build(holder, float(size[0]), float(size[1]), gates, str((row["enclosure"] as Dictionary).get("culture", ""))):
+	var size := Vector2(float(row["size"][0]), float(row["size"][1]))
+	var culture: String = str((row["enclosure"] as Dictionary).get("culture", ""))
+	var gates: Array[Dictionary] = row_gates(row)
+	var secret: Array[Dictionary] = secret_gates(catalogue, row)
+	var sides: Array = [0, 1, 2, 3].filter(func(side: int) -> bool: return not secret.any(func(gate: Dictionary) -> bool: return int(gate["side"]) == side))
+	if not build(holder, size.x, size.y, gates, culture, "", sides):
 		holder.free()
 		return null
+	for side: int in [0, 1, 2, 3]:
+		if side in sides:
+			continue
+		var ways: Array = secret.filter(func(gate: Dictionary) -> bool: return int(gate["side"]) == side).map(
+			func(gate: Dictionary) -> Array: return [str(gate["room"]), str(gate["direction"])])
+		var open := Node3D.new()
+		open.name = "GateSide%d" % side
+		var shut := Node3D.new()
+		shut.name = "ShutSide%d" % side
+		holder.add_child(open)
+		holder.add_child(shut)
+		build(open, size.x, size.y, gates, culture, "", [side], false)
+		build(shut, size.x, size.y, gates.filter(func(gate: Dictionary) -> bool:
+			return not ways.any(func(way: Array) -> bool: return way[0] == str(gate["room"]))), culture, "", [side], false)
+		UnfoundGate.follow(open, catalogue, ways, shut)
 	return holder
+
+static func secret_gates(catalogue: MapCatalogue, row: Dictionary) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	if catalogue == null:
+		return found
+	for gate: Dictionary in row_gates(row):
+		var direction: String = way_into(catalogue, row, str(gate["room"]))
+		if not direction.is_empty() and KnownWays.secret_of(catalogue, str(gate["room"]), direction):
+			gate["direction"] = direction
+			found.append(gate)
+	return found
+
+static func way_into(catalogue: MapCatalogue, row: Dictionary, id: String) -> String:
+	if not catalogue.room_table.has(id) or not row.get("space") is String:
+		return ""
+	var members: Array = catalogue.layout.space(StringName(str(row["space"]))).get("members", [])
+	for direction: String in Grid.SIDES:
+		if catalogue.room_table.outgoing(id, direction).any(func(target: Variant) -> bool: return str(target) in members):
+			return direction
+	return ""
+
+class UnfoundGate extends Node:
+	var policy: DiscoveryPolicy
+	var catalogue: MapCatalogue
+	var ways: Array = []
+	var shown: Node3D
+	var instead: Node3D
+
+	static func follow(node: Node3D, map: MapCatalogue, hidden_ways: Array, shut: Node3D = null) -> void:
+		var watch := UnfoundGate.new()
+		watch.policy = DiscoveryPolicy.of(map)
+		watch.catalogue = map
+		watch.ways = hidden_ways
+		watch.shown = node
+		watch.instead = shut
+		node.get_parent().add_child(watch)
+		watch.policy.secrets_changed.connect(watch._on_secrets)
+		watch.update()
+
+	func _on_secrets(_id: String, _direction: String) -> void:
+		update()
+
+	func update() -> void:
+		var unknown: bool = ways.any(func(way: Array) -> bool: return policy.way_unknown(catalogue, way[0], way[1]))
+		shown.visible = not unknown
+		if instead != null:
+			instead.visible = unknown
 
 static func palisaded_row(row: Dictionary) -> bool:
 	var enclosure: Variant = row.get("enclosure")
@@ -90,18 +155,13 @@ static func gate_doors(catalogue: MapCatalogue, row: Dictionary, id: String) -> 
 	var found: Array[Dictionary] = []
 	if catalogue == null or not catalogue.room_table.has(id) or not row.get("space") is String:
 		return found
-	var members: Array = catalogue.layout.space(StringName(str(row["space"]))).get("members", [])
-	var exits: Dictionary = catalogue.room_table.exits(id)
+	var direction: String = way_into(catalogue, row, id)
+	var exit: Dictionary = catalogue.room_table.exits(id).get(direction, {})
+	if "DOOR" not in (exit.get("flags", []) as Array):
+		return found
 	for gate: Dictionary in gate_frames(row):
-		if str(gate["room"]) != id:
-			continue
-		for direction: String in Grid.SIDES:
-			var exit: Dictionary = exits.get(direction, {})
-			if not catalogue.room_table.outgoing(id, direction).any(func(target: Variant) -> bool: return str(target) in members):
-				continue
-			if "DOOR" in (exit.get("flags", []) as Array):
-				found.append({"direction": direction, "frame": gate["frame"], "hidden": "HIDDEN" in (exit.get("door_flags", []) as Array)})
-			break
+		if str(gate["room"]) == id:
+			found.append({"direction": direction, "frame": gate["frame"], "hidden": "HIDDEN" in (exit.get("door_flags", []) as Array)})
 	return found
 
 static func holds_door(catalogue: MapCatalogue, id: String, direction: String) -> bool:
@@ -136,7 +196,8 @@ static func gate_spot(side: int, along: float, across: float, deep: float, width
 
 const SIDE_OUT: Array[Vector2] = [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]
 
-static func build(holder: Node3D, across: float, deep: float, gates: Array[Dictionary], culture: String, named: String = "") -> bool:
+static func build(holder: Node3D, across: float, deep: float, gates: Array[Dictionary], culture: String, named: String = "",
+		sides: Array = [0, 1, 2, 3], corners: bool = true) -> bool:
 	var run: Mesh = LowWallRun.mesh("palisade")
 	var corner: Mesh = CaveKit.loaded("palisade_ring/corner", str(CORNER["path"]))
 	var gate: Dictionary = SettleRead.ring_gate_model(culture, named)
@@ -145,13 +206,13 @@ static func build(holder: Node3D, across: float, deep: float, gates: Array[Dicti
 		return false
 	var half := Vector2(across * 0.5 - INSET, deep * 0.5 - INSET)
 	var reach: float = minf(float(CORNER["reach"]), minf(half.x, half.y))
-	for signs: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+	for signs: Vector2 in ([Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)] if corners else []):
 		var turn: float = corner_turn(signs)
 		var middle := Vector2(signs.x * (half.x - reach * 0.5), signs.y * (half.y - reach * 0.5))
 		place(holder, corner, str(CORNER["name"]), Vector3(middle.x, 0.0, middle.y), turn,
 			Vector3.ONE * reach / float(CORNER["reach"]), true)
 	var spec: Dictionary = LowWallRun.PIECES["palisade"]
-	for side: int in range(4):
+	for side: int in sides:
 		var outward: Vector2 = SIDE_OUT[side]
 		var along_dir := Vector2(outward.y, -outward.x)
 		var length: float = (half.x if side % 2 == 0 else half.y) * 2.0
