@@ -10,6 +10,7 @@ verification: {"visual": "Both rose rows are visible"}
 topic_plan: "self"
 fast_check: "Count of planted pieces inside side growth"
 deep_check: "View of 116170"
+track: "Hardening"
 ---
 
 # FIX.2193 — Rose Garden 116170: the south row of roses is buried in the thicket on the garden's side
