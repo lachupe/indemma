@@ -5,13 +5,18 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 requests: ["a2a70c86f29a523a549182169230838e", "dbccc4e37a0f5221e78cf4b6963bb864", "abf1f3af4d007b0055014609be7a7ddc"]
 verification: {"scenario": "An open path beneath the automatic house keeps its full width and the door works both ways.", "visual": "The path in 101329 and the arch in 105212 show no floating exterior."}
 topic_plan: "self"
 fast_check: "tests.test_layout_py_placement.LegendHouseTest"
 deep_check: "Inspect the two approaches and enter the west study in both directions after baking."
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "01a2b519-b087-72a1-b066-a858a9728f49", "House kit Rivendell pine"]
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "01a2b519-b087-72a1-b066-a858a9728f49", "House kit Rivendell", "House kit Rivendell pine"]
+stage: "in-progress"
+branch: "fix/rv-shells-1228"
+worktree: "mume3d-rv-shells-1228"
+stage_note: "Verify remaining defects against NB5, fix only demonstrated issues and capture after landing."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-shells-1228", "branch": "fix/rv-shells-1228", "started": "2026-12-28T12:36:08Z"}
 ---
 
 # FIX.1991 — Rivendell shows floating upper boxes and a neighbouring instance on the pine approach
