@@ -12,17 +12,16 @@ verification: {}
 # FIX.2194 — Login window: the words 'Account or character name' are cut off at the top
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-28, with a picture of the login window at the name question: "font is broken slightly. Account or character name is cut above".
+Outcome: every line of the login window is drawn whole, at every step (name, password, refused, waiting) and window size.
+Seen: the upper part of the field label's letters is missing; the line "MUME asks: ..." above it and all other words are whole.
+Code: src/runtime/hud/login_dialog.gd (field_label). The dialog sets no clipping itself; the cause is not known yet.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The cause is named and shown, not covered with extra space.
+- A test red before the cure; other windows with the same cause are counted and cured by the same rule.
+- Pictures of the login window at the name and the password step show whole letters.
 
 ## Validation
 
