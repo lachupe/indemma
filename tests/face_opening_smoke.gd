@@ -39,6 +39,7 @@ func run() -> void:
 	if result.error.is_empty():
 		real_ways(result.catalogue)
 		own_ways(result.catalogue, result.overlay)
+		crossing_ways(result.catalogue, result.overlay)
 		undrawn_way(result.catalogue.layout)
 		var policy: DiscoveryPolicy = DiscoveryPolicy.of(result.catalogue)
 		policy.configure(result.catalogue, {}, true)
@@ -395,6 +396,39 @@ func own_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	for door: Array in [["38009", 0], ["104156", 2]]:
 		var doored: Dictionary = step_at(catalogue, overlay, str(door[0]), int(door[1]))
 		check(float(doored.get("rise", 0.0)) > 0.5 and doored.has("openings"), "a way with a door that nothing hides opens its face, room %s: %s" % [door[0], doored])
+
+func crossing_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var layout: MapLayout = catalogue.layout
+	var side: int = Grid.SIDES.find("north")
+	var back: int = Grid.SIDES.find("south")
+	var own: Array = step_at(catalogue, overlay, "37927", side).get("openings", [])
+	check(own.size() == 1, "the sunk room's way north has one doorway: %s" % [own])
+	if own.size() != 1:
+		return
+	var doorway: Vector3 = own[0]
+	var middle: float = layout.rect_of("37927").get_center().x * Grid.SIZE + doorway.x
+	var spanned: float = 0.0
+	for over: String in ["37922", "37921"]:
+		var step: Dictionary = step_at(catalogue, overlay, over, back)
+		var rect: Rect2 = layout.rect_of(over)
+		var centre: float = rect.get_center().x * Grid.SIZE
+		var from: float = maxf(middle - doorway.y - centre, -rect.size.x * Grid.SIZE / 2.0)
+		var to: float = minf(middle + doorway.y - centre, rect.size.x * Grid.SIZE / 2.0)
+		check(bool(step.get("face", false)) and to > from, "the side of room %s crosses over the doorway: %s" % [over, step])
+		if not bool(step.get("face", false)) or to <= from:
+			continue
+		spanned += to - from
+		var rows: FaceRows = RoomFaces.face_rows(FaceInput.new(), back, FaceInput.NORMALS[back] * Grid.SIZE / 2,
+			{"rise": step["rise"], "ground": step["ground"], "face": true, "openings": step.get("openings", [] as Array[Vector3])})
+		var sill: float = layout.ground.floor_gap("37927", over)
+		var walled: Array[Vector2] = []
+		for along: float in [0.1, 0.3, 0.5, 0.7, 0.9]:
+			for high: float in [0.3, doorway.z * 0.5, doorway.z - 0.2]:
+				var spot := Vector2(lerpf(from, to, along), sill + high)
+				if covers(rows, spot):
+					walled.append(spot)
+		check(rows.drawn() and walled.is_empty(), "no face of room %s stands in the doorway under it: %s" % [over, walled])
+	check(is_equal_approx(spanned, doorway.y * 2.0), "the two sides over the doorway span the whole of it: %s of %s" % [spanned, doorway.y * 2.0])
 
 func learnt_ways(catalogue: MapCatalogue) -> void:
 	var found: Array = way_under_face(catalogue)
