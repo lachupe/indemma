@@ -43,3 +43,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+28 Dec: the pillars and slabs are the Library portico of room 3895, placed by hand from its words ("past a row of massive columns", FEAT.633). No placement rule is broken. Open for the user: keep it as it is, or give the columns a lintel and the wall's stone.
