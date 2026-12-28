@@ -76,3 +76,7 @@ The same upright gap stands at 9204 east, right of the arch (FIX.1669's second a
 ## Question for the user
 
 - May the three unfinished wall models of the other session be replaced in the store with our finished ones?
+
+## Decisions and evidence
+
+28 Dec, the user, asked whether our finished set may replace the three unfinished wall models of 24 Dec in the shared store: "Yes, please, replace". One set of eight files for FIX.1469, 1681 and 1922, branch fix/1469-wall-bands-1228.
