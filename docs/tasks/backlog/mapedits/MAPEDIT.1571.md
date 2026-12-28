@@ -14,11 +14,11 @@ fast_check: "Compare all courtyard and upper floor rectangles and preserve all d
 deep_check: "Inspect approach, overhead cover and stair return on the combined build"
 track: "House kit"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "Mapedit tickets from Cloudflare", "d6fe6351-f916-4e1f-be8e-329aebfdbd7a"]
-stage: "in-progress"
-branch: "integration/rivendell-valley-1228"
+stage: "handed-over"
+branch: "integration/rivendell-valley-1228@2a0a26a42a"
 worktree: "mume3d-rivendell-relief-1227"
-stage_note: "User assigned to Codex House kit; verify 8047 south from 8006 and preserve the interior exit."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-rivendell-relief-1227", "branch": "integration/rivendell-valley-1228", "started": "2026-12-28T01:15:59Z"}
+stage_note: "Bake 13:00 requested via 6e914cda7876. Landing gate 24/24 and 49 Python modules on nb4 candidate, needs fresh world and matched views."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-rivendell-relief-1227", "branch": "integration/rivendell-valley-1228@2a0a26a42a", "started": "2026-12-28T06:13:14Z"}
 ---
 
 # MAPEDIT.1571 — Are we sure that mage and cleric guild are ABOVE the courtyard?
