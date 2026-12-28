@@ -54,6 +54,8 @@ the inn and the barn. Read from data/world/rooms.json.gz, not from pictures.
 
 ## Validation
 
+Capture rooms: 1585 1587 1592 1594 1596 1598 1603 1958 1962
+
 To be named by the plan (stage 1): the shared mechanics' own tests, one rule test over the village's rooms, pictures after the package's bake.
 
 ## Decisions and evidence
