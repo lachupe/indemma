@@ -189,6 +189,38 @@
 				"wall_kit": "elven_house_ruined"
 			},
 			"evidence": "Pin: the obsidian room, \"all inlaid with the same black rock\", has no obsidian part and keeps the walls it has today; without this line the finishes of the hall beside it spread here. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:113542",
+			"frame": "space:elostirion",
+			"fields": {
+				"wall_kit": "havens_house"
+			},
+			"evidence": "Pin: the sleeping alcoves \"built into the white granite walls\" keep their window bays. It keeps the walls it has today, also where it is read with its space and not as a house of its own. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:114533",
+			"frame": "space:elostirion",
+			"fields": {
+				"wall_kit": "havens_house"
+			},
+			"evidence": "Pin: the kitchen with its \"northern wall\" of shelves keeps its window bays. It keeps the walls it has today, also where it is read with its space and not as a house of its own. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:113791",
+			"frame": "space:elostirion",
+			"fields": {
+				"wall_kit": "elven_house"
+			},
+			"evidence": "Pin: the cellar of \"rock walls\" is not the white stone of the rooms above. It keeps the walls it has today, also where it is read with its space and not as a house of its own. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:114537",
+			"frame": "space:elostirion",
+			"fields": {
+				"wall_kit": "elven"
+			},
+			"evidence": "Pin: the flat roof, \"around the sides there is a low wall\", names no white stone. It keeps the walls it has today, also where it is read with its space and not as a house of its own. Undo: drop this line (spec elven-old-kit-1228)."
 		}
 	]
 }
