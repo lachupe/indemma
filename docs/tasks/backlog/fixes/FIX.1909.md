@@ -11,12 +11,12 @@ verification: {"scenario": "Each way shows what it leads to: land and sky for a 
 topic_plan: "self"
 fast_check: "way_beyond_smoke once it judges right"
 deep_check: "pictures of one way per group"
-stage: "handed-over"
-branch: "fix/1909-rest-1228@3f25bb5136678d50b63a4b4129a52f79778d7679"
-worktree: "mume3d"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/1909-rest-1228@3f25bb5136678d50b63a4b4129a52f79778d7679", "started": "2026-12-28T07:13:28Z"}
-implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop", "Caves session (Sonnet)", "f84ba557-bd72-40c9-9e92-6ef8eaad1623"]
 review: {"reviewer": "fresh independent reviewer", "model": "Claude Opus 5.6", "day": "2026-12-28", "sha": "62551fe5a089", "verdict": "land", "check": ["test_cave_shell.py", "test_cave_shell_ways.py", "test_cave_shell_census.py"], "remaining": "123225 up is a hidden way and stays closed (FIX.1938); 60850: the game holds the sky back while the drop shows; pictures after the bake", "source": "storage/bugfix-1226/1909-cave-ends-review.md (laptop)", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33"}
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop", "Caves session (Sonnet)", "f84ba557-bd72-40c9-9e92-6ef8eaad1623"]
+stage: "handed-over"
+branch: "fix/1909-cave-ends-1228@9add4e0437d2b287a12867cef32da4ee5214aaf2"
+worktree: "mume3d"
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/1909-cave-ends-1228@9add4e0437d2b287a12867cef32da4ee5214aaf2", "started": "2026-12-28T10:43:02Z"}
 ---
 
 # FIX.1909 — Underground ways show open sky or a black void where no room is drawn across
