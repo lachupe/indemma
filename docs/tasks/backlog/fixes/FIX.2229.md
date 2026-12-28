@@ -12,23 +12,21 @@ verification: {}
 # FIX.2229 — An unmarked line of the world in the same block as a quiet read's answer is taken as part of the answer and not shown
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the review of FEAT.874 (storage/topics/bugfixing-1224b/review-independent-124.md, by reading), 28 Dec.
+Outcome: a line of the world is never hidden with the answer of an automatic read.
+Measured: MMapper's quiet capture shows tells, marked attacks, movement and what the fight reader knows. A plain line without marks in the same block as a look's answer goes with the answer. The mechanism is old; since FEAT.874 the collector's looks, the most frequent sender, use it. Needs a settled room, no fight and 2 s without typing; the option of FEAT.874 shows the line.
+Not known: which lines of MUME come unmarked (a door may be one).
+Constraints: the cure belongs in the library (indemma-libs).
+Also: LiveCapture's session log has no "> examine" line for the collector's looks, and look and examine wishlist entries do not open for them.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A test feeds an unmarked world line inside a quiet look's block; it shows in the Transcript and does not count as part of the answer.
+- The collector's looks reach LiveCapture's command record as before FEAT.874, or it is written down why not.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A library test red before the cure, auto_transcript_smoke, and the live log of one session.
 
 ## Decisions and evidence
 
