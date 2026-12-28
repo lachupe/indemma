@@ -93,6 +93,12 @@ class InnerLining(unittest.TestCase):
         self.assertEqual({p.role for p in result["pieces"].get("h:west|") or []}, {sk.LINING})
 
     def test_a_wall_laid_as_an_inward_lining_is_shown_over_the_other_rooms_door(self):
+        table = dict(tk.KIT_TABLE)
+        for kit, installed in tk.installed_kits():
+            if kit in ("finish_mahogany", "finish_mahogany_inside"):
+                table.update(installed["kit_table"])
+        sk.use({"edges": [], "kit_table": table})
+        self.addCleanup(sk.use, {"edges": []})
         ps = laid(*housed_map())["pieces"].get("h:west|") or []
         self.assertTrue(ps)
         self.assertEqual({p.role for p in ps}, {sk.LINING})
