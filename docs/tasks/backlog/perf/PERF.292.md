@@ -6,7 +6,10 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "Compare memory targets and actual use on the same route"}
+topic_plan: "self"
+fast_check: "texture_stream_smoke"
+deep_check: "Rendered Mobile route and live GPU sample"
 ---
 
 # PERF.292 — Adapt texture residency to the active GPU and share headroom across categories
