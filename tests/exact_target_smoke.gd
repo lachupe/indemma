@@ -343,7 +343,7 @@ func labels() -> void:
 	check(not director.targets.label_waiting() and bar.held_words == "Label b went to Orc", "a label that landed on another figure is said: '%s'" % bar.held_words)
 	Keys.dispatch(hud, "#target label")
 	check(sent[-1] == "label 2.orc c", "`#target label` labels too: %s" % [sent])
-	clock_now += 5.0
+	clock_now += TargetState.LABEL_WAIT + 1.0
 	director.targets.select(ORC_2)
 	say("Room.Chars.Update", {"id": ORC_2, "labels": []})
 	bar.refresh()
