@@ -269,14 +269,17 @@ func recorded_errors() -> void:
 			check_eq(HouseKitParts.errors_for(part, level), own, "%s counts with the errors of the table" % part)
 			recorded.append(own)
 	check_eq(HouseKitParts.errors_for("no/such-part-near", "near"), plain, "A part the table does not hold keeps the common errors")
+	var levelled_nodes := 0
 	for node: MeshInstance3D in poured(plan):
 		if node.mesh.has_meta(GpuReadback.WHOLE):
+			levelled_nodes += 1
 			var held: Array = node.mesh.get_meta(GpuReadback.WHOLE)
 			var own: Dictionary = held[0]
 			for key: float in own:
 				var known := recorded.any(func(errors: Array) -> bool: return key in errors)
 				check(known, "A hobbit house changes level at an error its parts record, not at %s" % key)
 		node.free()
+	check(levelled_nodes > 0, "The great house draws parts with levels")
 
 
 func gable_light() -> void:

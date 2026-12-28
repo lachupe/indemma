@@ -10,6 +10,8 @@ from tools import level_error, wood_levels
 AROUND = 16
 UP = 24
 HIGH = 4.0
+LEADER = 0.8
+REACH = 2
 
 
 def trunk():
@@ -35,12 +37,29 @@ def trunk():
     return np.array(points), np.array(normals), np.array(uv), np.array(faces)
 
 
+def with_leader(near):
+    """The same trunk with a leader on top, long and far too thin to count in the area."""
+    points, normals, uv, faces = near
+    foot, rows, wide = np.array((0.3, HIGH - 0.05, 0.0)), 8, 0.004
+    turns = [(math.cos(2 * math.pi * step / 3), 0.0, math.sin(2 * math.pi * step / 3)) for step in range(3)]
+    more = [foot + (0.0, LEADER * row / rows, 0.0) + wide * (1 - row / rows) * np.array(turn) for row in range(rows) for turn in turns]
+    more.append(foot + (0.0, LEADER, 0.0))
+    first, sides = len(points), []
+    for row in range(rows - 1):
+        for step in range(3):
+            at, other = first + row * 3 + step, first + row * 3 + (step + 1) % 3
+            sides += [(at, at + 3, other), (other, at + 3, other + 3)]
+    sides += [(first + (rows - 1) * 3 + step, first + rows * 3, first + (rows - 1) * 3 + (step + 1) % 3) for step in range(3)]
+    return (np.concatenate((points, more)), np.concatenate((normals, turns * rows, [(0.0, 1.0, 0.0)])),
+            np.concatenate((uv, [(0.6 + 0.01 * (at % 3), 0.1 * (at // 3)) for at in range(len(more))])), np.concatenate((faces, sides)))
+
+
 class WoodLevels(unittest.TestCase):
     def setUp(self):
         self.near = trunk()
 
     def drawn(self, most):
-        part, error = wood_levels.middle(*self.near, most)
+        part, error = wood_levels.middle(*self.near, most, REACH * most)
         return {key: np.array(part[key]).reshape(-1, width) for key, width in (("p", 3), ("n", 3), ("uv", 2), ("i", 3))}, error
 
     def test_the_error_decides_the_count(self):
@@ -58,6 +77,17 @@ class WoodLevels(unittest.TestCase):
     def test_a_flat_twig_keeps_its_length(self):
         part, _ = self.drawn(0.02)
         self.assertGreater(part["p"][:, 0].max(), 1.4)
+
+    def test_a_thin_leader_keeps_its_height(self):
+        self.near = with_leader(self.near)
+        points, _, _, faces = self.near
+        for most in (0.01, 0.05):
+            part, error = self.drawn(most)
+            corners = part["p"][part["i"]]
+            self.assertLessEqual(error, most)
+            self.assertLess(len(corners), len(faces) / 2)
+            self.assertGreaterEqual(corners[..., 1].max(), points[:, 1].max() - REACH * most - 1e-5)
+            self.assertLessEqual(level_error.farthest(points[faces], corners), REACH * most + 1e-5)
 
     def test_bark_and_normals_follow_the_near_wood(self):
         points, normals, uv, faces = self.near
@@ -77,10 +107,10 @@ class WoodLevels(unittest.TestCase):
         self.assertTrue((np.einsum("ti,ti->t", flat, part["n"][part["i"]].mean(axis=1)) * first > 0).mean() > 0.95)
 
     def test_the_same_wood_gives_the_same_level(self):
-        self.assertEqual(wood_levels.middle(*self.near, 0.02), wood_levels.middle(*self.near, 0.02))
+        self.assertEqual(wood_levels.middle(*self.near, 0.02, 0.04), wood_levels.middle(*self.near, 0.02, 0.04))
 
     def test_no_level_without_a_match(self):
-        self.assertEqual(wood_levels.middle(*self.near, 0.0)[0], None)
+        self.assertEqual(wood_levels.middle(*self.near, 0.0, 0.0)[0], None)
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@ import argparse
 import hashlib
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -37,7 +38,9 @@ SPECIES = {
     "young": "Tree_Young_Broadleaf",
     "young_fir": "Tree_Young_Fir",
 }
-MIDDLE_PIXELS = 200
+LEVELS = ROOT / "src/runtime/rooms/nature_meshes.gd"
+MIDDLE_PIXELS = float(re.search(r"^const LEVEL_PIXELS: Array\[float\] = \[([\d.]+)", LEVELS.read_text(), re.M)[1])
+REACH = 2
 RESTORE = {"apple": (0.893028, -0.559411), "oak": (-0.166381, 0.020799)}
 
 
@@ -67,16 +70,17 @@ def arrays(part):
 
 
 def middle_wood(near, authored):
-    """The middle wood of a tree and its error in metres: the authored one where that is under a pixel once the tree is
-    `MIDDLE_PIXELS` high, else one drawn from the near wood that is."""
+    """The middle wood of a tree and its error in metres, on a tree `MIDDLE_PIXELS` high: the authored one where that is under
+    a pixel and leaves no place of the near wood, such as the top, more than `REACH` pixels away, else one drawn so."""
     points, normals, uv, triangles = arrays(near["wood"])
     rough, _, _, other = arrays(authored["wood"])
     heights = np.concatenate([np.array(part["p"])[1::3] for part in (near["wood"], near["leaves"])])
     most = float(np.ptp(heights)) / MIDDLE_PIXELS
+    reach = REACH * most
     error = level_error.between(points[triangles], rough[other], points[triangles], rough[other])
-    if error <= most:
+    if error <= most and level_error.farthest(points[triangles], rough[other]) <= reach:
         return authored["wood"], error
-    return wood_levels.middle(points, normals, uv, triangles, most)
+    return wood_levels.middle(points, normals, uv, triangles, most, reach)
 
 
 def prepare(folder, keys):
@@ -108,7 +112,7 @@ def prepare(folder, keys):
                 raise ValueError(f"{key}: unmatched distant atlas")
         wood, error = middle_wood(first, second)
         if wood is None:
-            raise ValueError(f"{key}: no wood with fewer triangles than near looks the same at {MIDDLE_PIXELS} pixels")
+            raise ValueError(f"{key}: no wood with fewer triangles than near looks the same at {MIDDLE_PIXELS:.0f} pixels")
         shaped = folder / f"{key}_wood.json"
         woods[shaped] = {"wood": wood}
         x, z = RESTORE.get(key, (0, 0))

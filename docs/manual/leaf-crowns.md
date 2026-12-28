@@ -34,8 +34,11 @@ Keep the library's existing import sidecars to preserve their UIDs and setting o
 
 Preparation also decides the middle wood of each tree (`middle_wood`). It measures how far the authored
 middle wood lies from the near wood (`tools/level_error.py`, the measure the hobbit houses use). Where that
-is more than a pixel on a tree 200 pixels high, `tools/wood_levels.py` draws the middle wood from the near
-wood instead, with the fewest triangles that stay within a pixel, so each tree gets its own count. The bark
+is more than a pixel on a tree 200 pixels high, or any place of the near wood is more than two pixels away,
+`tools/wood_levels.py` draws the middle wood from the near
+wood instead, with the fewest triangles that meet both limits, so each tree gets its own count. The first limit holds for
+95 percent of the surface; the second keeps the top of the trunk and the thin twigs, which have too little
+surface to count in the first. The 200 pixels are the first of `NatureMeshes.LEVEL_PIXELS`. The bark
 of each triangle comes from one piece of the near bark sheet, so no triangle runs over a seam. The authored
 packet stays as it is. The chosen wood is in `KEY_wood.json` beside the manifest, its error in metres in the
 manifest. Preparation prints both, and takes about three minutes for all trees.

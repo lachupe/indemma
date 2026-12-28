@@ -71,22 +71,31 @@ def lowest(quadric):
 
 
 class Shrinking:
-    """Edges fold into points, the one that moves the surface least first."""
+    """Edges fold into points, the one that moves the surface least first. Each face holds the places of the first surface
+    that lie nearest to it, and no fold leaves one of them farther than `reach` metres from the faces around it."""
 
-    def __init__(self, points, triangles):
+    def __init__(self, points, triangles, reach):
+        self.reach = reach
         self.points = [tuple(map(float, each)) for each in points]
         self.faces = {at: tuple(map(int, each)) for at, each in enumerate(triangles)}
         self.around = [set() for _ in points]
         self.quadrics = [(0.0,) * 11 for _ in points]
         self.changed = [0] * len(points)
         self.waiting = []
+        self.held = {at: [] for at in self.faces}
+        places, owner = level_error.places(points[triangles])
+        for at, place in zip(owner.tolist(), places, strict=True):
+            self.held[at].append(place)
+        for at, corners in self.faces.items():
+            self.held[at] += [points[corner] for corner in corners if not self.around[corner]]
+            for corner in corners:
+                self.around[corner].add(at)
         edges = {}
-        for at, (a, b, c) in self.faces.items():
+        for a, b, c in self.faces.values():
             normal = cross(minus(self.points[b], self.points[a]), minus(self.points[c], self.points[a]))
             size = math.sqrt(dot(normal, normal))
             normal = tuple(each / size for each in normal) if size > 0 else (0.0, 0.0, 0.0)
             for corner in (a, b, c):
-                self.around[corner].add(at)
                 self.quadrics[corner] = added(self.quadrics[corner], plane(normal, self.points[a], size / 2))
             for start, end in ((a, b), (b, c), (c, a)):
                 edges.setdefault((min(start, end), max(start, end)), []).append(normal)
@@ -131,12 +140,31 @@ class Shrinking:
                 return True
         return False
 
+    def shared_out(self, places, ring, ends, target):
+        """The face of the ring that each place is nearest to once both ends lie on the target, unless one is out of reach."""
+        if not places or not ring:
+            return None if places else []
+        corners = np.array([[target if each in ends else self.points[each] for each in self.faces[at]] for at in ring])
+        far, _ = nearest(np.array(places), corners)
+        return None if far.min(axis=1).max() > self.reach else far.argmin(axis=1).tolist()
+
     def fold(self, start, end, target):
         shared = self.around[start] & self.around[end]
         if len(self.next_to(start) & self.next_to(end)) != len(shared):
             return
         if self.folds_over(start, end, target) or self.folds_over(end, start, target):
             return
+        ring = sorted((self.around[start] | self.around[end]) - shared)
+        places = [place for at in (*ring, *sorted(shared)) for place in self.held[at]]
+        owner = self.shared_out(places, ring, (start, end), target)
+        if owner is None:
+            return
+        for at in shared:
+            del self.held[at]
+        for at in ring:
+            self.held[at] = []
+        for at, place in zip(owner, places, strict=True):
+            self.held[ring[at]].append(place)
         self.points[start] = target
         self.quadrics[start] = added(self.quadrics[start], self.quadrics[end])
         self.changed[start] += 1
@@ -235,10 +263,11 @@ def clothed(coarse, points, normals, uv, triangles):
     return found_normals, found_uv
 
 
-def middle(points, normals, uv, triangles, most):
-    """The fewest triangles that stay within `most` metres of the near wood, as a part of a packet, and their error."""
+def middle(points, normals, uv, triangles, most, reach):
+    """The fewest triangles that stay within `most` metres of the near wood, none of which they leave farther than `reach`
+    metres away, as a part of a packet, and their error."""
     near = points[triangles]
-    shape = Shrinking(*welded(points, triangles))
+    shape = Shrinking(*welded(points, triangles), reach)
     kept, error, count = None, 0.0, len(triangles)
     while count > 1:
         count = int(count * STEP)

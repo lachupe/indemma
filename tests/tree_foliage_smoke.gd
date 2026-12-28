@@ -5,6 +5,7 @@ const TREES = NatureMeshes.TreeFoliage
 const SOURCE: String = "res://example/Canopy.glb"
 const FILE: String = "example.res"
 const ERROR: float = 0.03
+const REACH: float = 2.0
 
 var failed: bool = false
 
@@ -135,6 +136,7 @@ func check_full(piece: String, source: String, file: String) -> void:
 		return
 	var alike: float = original.get_aabb().size.y / TypedRead.num_of(TypedRead.meta(crown, TREES.WOOD_ERROR))
 	check(alike >= sizes[0] * 0.98, "%s: the middle wood is a pixel off at %.0f pixels, before its leaves change at %.0f" % [piece, alike, sizes[0]])
+	check_extent(piece, crown, original.get_aabb().size.y * REACH / sizes[0])
 	var tree := NatureMeshes.from_scene(scene, entry, inputs)
 	check(tree != null and tree.has_meta(Palette.CANOPY_CUTOUT) and tree.get_surface_count() == 2,
 		"%s builds separate wood and cutout surfaces" % piece)
@@ -148,6 +150,22 @@ func check_full(piece: String, source: String, file: String) -> void:
 		if surface == TREES.LEAVES and material != null:
 			var mean: Variant = TypedRead.meta(material, WoodCrowns.LEAF_TEXEL)
 			check(mean is PackedColorArray and (mean as PackedColorArray).size() == 2, "%s keeps its leaf colours" % piece)
+
+func check_extent(piece: String, crown: ArrayMesh, most: float) -> void:
+	var arrays := GpuReadback.arrays(crown, TREES.WOOD)
+	var levels: Array = crown.get_meta(&"level_indices")
+	var middle: PackedInt32Array = TypedRead.arr_of(levels[TREES.WOOD])[0]
+	var near := extent(arrays[Mesh.ARRAY_VERTEX], arrays[Mesh.ARRAY_INDEX])
+	var kept := extent(arrays[Mesh.ARRAY_VERTEX], middle)
+	var lost := (near.end - kept.end).max(kept.position - near.position)
+	check(lost.y <= most, "%s: the middle wood keeps the top and the foot of the trunk within %.2f m, it loses %.2f m" % [piece, most, lost.y])
+	check(maxf(lost.x, lost.z) <= most, "%s: the middle wood reaches as far to the sides within %.2f m, it loses %.2f m" % [piece, most, maxf(lost.x, lost.z)])
+
+func extent(points: PackedVector3Array, indices: PackedInt32Array) -> AABB:
+	var box := AABB(points[indices[0]], Vector3.ZERO)
+	for index: int in indices:
+		box = box.expand(points[index])
+	return box
 
 func check_light(piece: String) -> void:
 	var entry := NatureMeshes.making_entry(piece)

@@ -12,8 +12,23 @@ WITHIN = 0.95
 STEPS = np.array((0.7548776662466927, 0.5698402909980532))
 
 
+def places(corners):
+    """Points spread over triangles (n, 3, 3) by a fixed sequence, each with its triangle."""
+    return spread(corners)[:2]
+
+
 def spots(corners):
     """Points spread over triangles (n, 3, 3) by a fixed sequence, each with the area it stands for."""
+    points, owner, shares = spread(corners)
+    return points, shares[owner]
+
+
+def farthest(fine, coarse):
+    """The distance that no corner and no spot of the fine triangles exceeds from the coarse ones."""
+    return float(distances(np.concatenate((fine.reshape(-1, 3), places(fine)[0])), coarse).max())
+
+
+def spread(corners):
     area = np.linalg.norm(np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]), axis=1) / 2
     count = np.maximum(1, np.ceil(area / SPOT)).astype(int)
     owner = np.repeat(np.arange(len(corners)), count)
@@ -21,7 +36,7 @@ def spots(corners):
     over = u + v > 1.0
     u, v = np.where(over, 1.0 - u, u)[:, None], np.where(over, 1.0 - v, v)[:, None]
     a, b, c = corners[owner].transpose(1, 0, 2)
-    return a + (b - a) * u + (c - a) * v, (area / count)[owner]
+    return a + (b - a) * u + (c - a) * v, owner, area / count
 
 
 def squared(way):

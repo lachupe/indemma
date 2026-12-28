@@ -11661,7 +11661,7 @@
   },
   {
    "id": "tree.wood_error",
-   "sees": "how large a pixel has to be, in metres, before the wood of a detailed crown is drawn with its middle level: the measured distance between the near and the middle wood that 95 percent of the surface stays within, grown with the tree. The leaves and the distant wood keep NatureMeshes.LEVEL_PIXELS",
+   "sees": "how large a pixel has to be, in metres, before the wood of a detailed crown is drawn with its middle level: the measured distance between the near and the middle wood that 95 percent of the surface stays within, grown with the tree. The middle wood also keeps every place of the near wood within 2 pixels on a tree 200 pixels high, so no top is lost. The leaves and the distant wood keep NatureMeshes.LEVEL_PIXELS",
    "stage": "tools",
    "owner": "tools/leaf_crowns.py:middle_wood",
    "record": "assets/props/leaf-crowns/*.res meta `wood_error`",

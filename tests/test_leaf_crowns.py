@@ -84,6 +84,21 @@ class LeafCrowns(unittest.TestCase):
         self.assertEqual(json.loads(Path(job["wood"]).read_text())["wood"], packet["wood"])
         self.assertLessEqual(job["wood_error"], most)
 
+    def test_an_authored_middle_wood_without_the_thin_top_is_not_kept(self):
+        packet = json.loads(self.near.read_text())
+        wood = packet["wood"]
+        first = len(wood["p"]) // 3
+        wood["p"] += [0.5, 1, 0, 0.501, 1, 0, 0.5, 1.2, 0]
+        wood["n"] += [0, 0, 1] * 3
+        wood["uv"] += [0.5, 1, 0.501, 1, 0.5, 1.2]
+        wood["i"] += [first, first + 1, first + 2]
+        self.near.write_text(json.dumps(packet))
+        packet = json.loads(self.middle.read_text())
+        packet["wood"] = surface(True)
+        self.middle.write_text(json.dumps(packet))
+        wood = json.loads(Path(self.prepare()["wood"]).read_text())["wood"]
+        self.assertGreater(max(wood["p"][1::3]), 1.2 - 1.2 * crowns.REACH / crowns.MIDDLE_PIXELS)
+
     def test_rejects_bad_packets_before_installing(self):
         original = self.middle.read_text()
         for part, key, bad in [("wood", "i", [0, 1, (SIDE + 1) ** 2]), ("leaves", "i", [0, 1]),
