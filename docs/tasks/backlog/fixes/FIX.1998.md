@@ -10,13 +10,13 @@ verification: {"scenario": "Room water foam is finite and symmetric either side 
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "Evaluate the foam falloff on both sides of 0.35 and at its peak"
 deep_check: "Compile both water_surface variants including Compatibility and compare the edge profile"
-stage: "in-progress"
-branch: "fix/1998-shore-foam-1227"
-worktree: "fix-1998-1227"
-stage_note: "Sonnet worker, led by session Bugfixing Ten 1227"
-assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1998-1227", "branch": "fix/1998-shore-foam-1227", "started": "2026-12-27T22:54:15Z"}
-implementers: ["Bugfixing Ten 1227", "Sonnet worker fix-1998", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 review: {"reviewer": "Opus reviewer ae327460290f42766 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "6aa5af2f2b91", "verdict": "land", "check": ["test_water_sheet_look.py"], "source": "storage/bugfixing-ten-1227/review.md, Round 3", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
+implementers: ["Bugfixing Ten 1227", "Sonnet worker fix-1998", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+stage: "handed-over"
+branch: "fix/bugfixing-ten-joint-1228@d0814097f36cfacd79a7787b7036e87e8f177b77"
+worktree: "bugfix-lead-1227"
+stage_note: "reviewed and gated on the joint branch of eight fixes; no bake"
+assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/bugfixing-ten-joint-1228@d0814097f36cfacd79a7787b7036e87e8f177b77", "started": "2026-12-28T00:39:00Z"}
 ---
 
 # FIX.1998 — Define shoreline foam for negative distances from its crest
