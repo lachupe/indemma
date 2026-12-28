@@ -3,6 +3,79 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mume:11568071": {"way_stands": {"east": {"stands": ""}}},
+		"mume:7180177": {"way_stands": {"south": {"stands": "the hobbit burrow", "quote": "A small hobbit burrow lies just to the south", "opening": false}}},
+		"mume:6275827": {"way_stands": {"east": {"stands": "the bar", "quote": "To the east is a bar", "opening": false}}},
+		"mume:969594": {"way_stands": {"west": {"stands": "the cabin", "quote": "a ramshackle old cabin, which stands just west of here", "opening": false}}},
+		"mume:8325376": {"way_stands": {"west": {"stands": "the mill", "quote": "the mill, which stands just to the west of here", "opening": false}}},
+		"mume:7149962": {"way_stands": {"north": {"stands": "the barn", "quote": "Directly north of here there is a huge wooden barn", "opening": false}}},
+		"mume:470455": {"way_stands": {"north": {"stands": "the big hut", "quote": "The huts themselves are without interest, except one, just north of here which is much bigger than the other", "opening": false}}},
+		"mume:10096613": {"way_stands": {"east": {"stands": "the cabin", "quote": "To the east is a small cabin", "opening": false}}},
+		"mume:9078098": {"way_stands": {"south": {"stands": "the hole", "quote": "a small hole can be seen in this direction", "opening": true}}},
+		"mume:6572603": {"way_stands": {"east": {"stands": "the hut's entrance", "quote": "The entrances to two small huts are to the north and east", "opening": true}}},
+		"mume:13205898": {"way_stands": {"west": {"stands": "the hobbit house's entrance", "quote": "West is the entrance to a hobbit house", "opening": true}}},
+		"mume:6447809": {"way_stands": {"east": {"stands": "the uprooted stump", "quote": "huge uprooted stump to the east", "opening": false}}},
+		"mume:15828294": {"way_stands": {"south": {"stands": "the farmhouse", "quote": "A small farmhouse is to the south", "opening": false}}},
+		"mume:7487384": {"way_stands": {"north": {"stands": "the white tower", "quote": "stands a high, white tower completely made of stone", "opening": false}}},
+		"mume:16281748": {"way_stands": {"north": {"stands": "the inn", "quote": "To the north a small track leads through some fields in which the odd horse stands eating grass. The track runs down to Greenholm and the back of the courtyard to an Inn", "opening": false}}},
+		"mume:3893664": {"way_stands": {"north": {"stands": "the tower", "quote": "Before you is the towering bulk of an ancient tower", "opening": false}}},
+		"mume:776438": {"way_stands": {"east": {"stands": "the fortress", "quote": "an impressively large fortress to the east", "opening": false}}},
+		"mume:11689567": {"way_stands": {"east": {"stands": "the ruined building", "quote": "The remains of a ruined building can be seen to the east", "opening": false}}},
+		"mume:7242273": {"way_stands": {"west": {"stands": "the house", "quote": "the red painted boards of the house", "opening": false}}},
+		"mume:4857854": {"way_stands": {"south": {"stands": "the dead tree", "quote": "this dead and strangely large tree", "opening": false}}},
+		"mume:4400979": {"way_stands": {"south": {"stands": "the building among the branches", "quote": "a building nestles among the branches", "opening": false}}},
+		"mume:12314225": {"way_stands": {"south": {"stands": "the watchtower", "quote": "To the south you can see an old watchtower", "opening": false}}},
+		"mume:7179290": {"way_stands": {"west": {"stands": "the cottage", "quote": "a little cottage to the west", "opening": false}}},
+		"mume:7099477": {"way_stands": {"south": {"stands": "the houses", "quote": "a wide path cuts between a few of the houses on the south bank", "opening": false}}},
+		"mume:15705685": {"way_stands": {"south": {"stands": "the barn", "quote": "a large wooden barn looms up before you", "opening": false}}},
+		"mume:15112848": {"way_stands": {"west": {"stands": "the stables", "quote": "The stables are housed in a tall wooden building", "opening": false}}},
+		"mume:4823071": {"way_stands": {"west": {"stands": "the massive tree", "quote": "stands a massive tree", "opening": false}}},
+		"mume:10215668": {"way_stands": {"south": {"stands": "the large tree", "quote": "a very large tree to the south", "opening": false}}},
+		"mume:3736581": {"way_stands": {"west": {"stands": "the small tower", "quote": "small tower has been built to the west", "opening": false}}},
+		"mume:11075357": {"way_stands": {"north": {"stands": "the ruined tower", "quote": "the tower to the north. It is now partially ruined and covered in moss", "opening": false}}},
+		"mume:6058540": {"way_stands": {"west": {"stands": "the old stone wall", "quote": "the old stone wall rises high above the ground", "opening": false}}},
+		"mume:3176509": {"way_stands": {"east": {"stands": "the ancient tree", "quote": "a huge, menacing looking ancient tree", "opening": false}}},
+		"mume:16669669": {"way_stands": {"east": {"stands": "the tower", "quote": "leads through the bushes to the tower", "opening": false}}},
+		"mume:734416": {"way_stands": {"north": {"stands": "the stone house", "quote": "A small house of stone stands against the wall", "opening": false}}},
+		"mume:2783844": {"way_stands": {"east": {"stands": "the large tree", "quote": "stands an especially large tree, rotten pieces of bark", "opening": false}}},
+		"mume:8914264": {"way_stands": {"south": {"stands": "the structure", "quote": "the faint outlines of a structure to the south", "opening": false}}},
+		"mume:5584062": {"way_stands": {"east": {"stands": "the long building", "quote": "A long wooden building stretches before you to the east", "opening": false}}},
+		"mume:16689405": {"way_stands": {"north": {"stands": "the dwelling", "quote": "to the north a private dwelling", "opening": false}}},
+		"mume:7855767": {"way_stands": {"north": {"stands": "the hut", "quote": "the flimsy hut located just north of here", "opening": false}}},
+		"mume:6841640": {"way_stands": {"south": {"stands": "the dying tree", "quote": "An old dying tree stands at the southern bank", "opening": false}}},
+		"mume:10489673": {"way_stands": {"west": {"stands": "the house", "quote": "To the west is the house", "opening": false}}},
+		"mume:3020706": {"way_stands": {"south": {"stands": ""}}},
+		"mume:7369479": {"way_stands": {"east": {"stands": ""}}},
+		"mume:9105382": {"way_stands": {"south": {"stands": ""}}},
+		"mume:13476593": {"way_stands": {"west": {"stands": ""}}},
+		"mume:11539141": {"way_stands": {"south": {"stands": ""}}},
+		"mume:10409313": {"way_stands": {"south": {"stands": ""}}},
+		"mume:13454619": {"way_stands": {"east": {"stands": ""}}},
+		"mume:471018": {"way_stands": {"south": {"stands": ""}}},
+		"mume:10865468": {"way_stands": {"east": {"stands": ""}}},
+		"mume:14624134": {"way_stands": {"east": {"stands": ""}}},
+		"mume:6673827": {"way_stands": {"west": {"stands": ""}}},
+		"mume:1712698": {"way_stands": {"east": {"stands": ""}}},
+		"mume:8099637": {"house_words": {"from": "mume:3283267", "walls": "timber", "walls_quote": "The walls, made up of fat logs", "roof": "half", "roof_quote": "most of it caved in long ago"}},
+		"mume:15745681": {"house_words": {"from": "mume:15525023", "roof": "holed", "roof_quote": "Whole pieces of roof are missing"}},
+		"mume:15551599": {"house_words": {"from": "mume:14847900", "walls": "timber", "walls_quote": "A small wooden building"}},
+		"mume:1960965": {"house_words": {"from": "mume:4786276", "walls": "timber", "walls_quote": "walls made of huge, already decaying logs"}},
+		"mume:15236627": {"house_words": {"from": "mume:15407682", "walls": "timber", "walls_quote": "There is a wooden hut"}},
+		"mume:9249556": {"house_words": {"from": "mume:8128703", "walls": "timber", "walls_quote": "A small wooden shed"}},
+		"mume:10432460": {"house_words": {"from": "mume:15565022", "walls": "timber", "walls_quote": "a farmhouse built of logs cut from local trees"}},
+		"mume:4473689": {"house_words": {"from": "mume:15565022", "walls": "timber", "walls_quote": "a farmhouse built of logs cut from local trees"}},
+		"mume:11381800": {"house_words": {"from": "mume:3725128", "roof": "holed", "roof_quote": "a few dozen shingles are missing from the roof"}},
+		"mm:2176": {"house_words": {"from": "mume:15472712", "walls": "timber", "walls_quote": "a small, wooden farmhouse"}},
+		"mume:15171240": {"house_words": {"from": "mume:3833039", "walls": "timber", "walls_quote": "a small wooden lodge"}},
+		"mume:1571916": {"house_words": {"from": "mume:12517272", "walls": "timber", "walls_quote": "a small wooden hut"}},
+		"mume:15491247": {"house_words": {"from": "mume:10706692", "walls": "timber", "walls_quote": "A small wooden cottage"}},
+		"mume:8244748": {"house_words": {"from": "mume:10706692", "walls": "timber", "walls_quote": "A small wooden cottage"}},
+		"mume:11234736": {"house_words": {"from": "mume:11696372", "walls": "timber", "walls_quote": "a broad wall of carefully cut logs"}},
+		"mume:1041185": {"house_words": {"from": "mume:7551785", "roof": "holed", "roof_quote": "several holes in the roof"}},
+		"mume:9587575": {"house_words": {"from": "mume:8341875", "walls": "dressed_stone", "walls_quote": "a larger stone building"}},
+		"mume:8490842": {"house_words": {"from": "mume:16682965", "walls": "dressed_stone", "walls_quote": "a whitewashed stone-building"}},
+		"mume:8956755": {"house_words": {"from": "mume:16682965", "walls": "dressed_stone", "walls_quote": "a whitewashed stone-building"}},
+		"mume:4985331": {"house_words": {"from": "mume:4502522", "walls": "brick", "walls_quote": "a large brick building"}},
 		"mume:15896248": {
 			"curated": true,
 			"suppress": ["column", "hearth", "torch", "bed", "timber_outlook", "roof_timbers"],
@@ -911,6 +984,24 @@
 				{"prop": "trophy_rack", "pieces": ["orc_trophy_rack"], "anchor": "floor", "at": [2.8, -6.0], "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: Blackened Outpost (111721): \"Skulls, giant skeletons, and other trophies hang from crude nails embedded in the arch\"; the user, 2026-12-26: no arch, \"stand the trophies\" along the cliff: trophies at the south cliff. Undo: drop this line"},
 				{"prop": "bones", "pieces": ["dungeon_rib_bones_a"], "anchor": "floor", "at": [5.4, -5.6], "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.776: Blackened Outpost (111721): \"Skulls, giant skeletons, and other trophies hang from crude nails embedded in the arch\"; the user, 2026-12-26: no arch, \"stand the trophies\" along the cliff: giant ribs at the south cliff. Undo: drop this line"},
 				{"prop": "trophy_rack", "pieces": ["orc_trophy_rack"], "anchor": "floor", "at": [4.4, 6.0], "facing": 180.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: Blackened Outpost (111721): \"Skulls, giant skeletons, and other trophies hang from crude nails embedded in the arch\"; the user, 2026-12-26: no arch, \"stand the trophies\" along the cliff: trophies at the north cliff. Undo: drop this line"}
+			]
+		},
+		"mume:6742471": {
+			"hand": [
+				{"prop": "boulder", "pieces": ["overhang_rock_ledge"], "anchor": "wall", "side": "south", "along": 0.5, "off": 0.0, "up": -2.95, "facing": 0.0, "height": 4.4, "tint": "none", "evidence": "MAPEDIT.1342 (the user: \"a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me?\"): the slab the player stands on, \"A rugged slab of rock juts from a mountainside to the north and hangs above a charred valley far below. It slants gently downward as it separates from the mountainside\": its lip juts 4 m over the Burned Valley 111657 to the south, its back let into the floor. Undo: drop this line"}
+			]
+		},
+		"mume:9588948": {
+			"hand": [
+				{"prop": "tree", "pieces": ["desolation_models_tree_burned_trunk"], "anchor": "floor", "at": [-5.6, 2.6], "facing": 40.0, "height": 4.5, "tint": "none", "evidence": "MAPEDIT.1342: Burned Valley (111657), under the slab: \"The western side is scorched and blanketed in grey ash, and charred trees stretch down the valley in that direction\": a charred trunk. Undo: drop this line"},
+				{"prop": "tree", "pieces": ["desolation_models_tree_burned_trunk"], "anchor": "floor", "at": [-4.2, -3.6], "facing": 200.0, "height": 3.9, "tint": "none", "evidence": "MAPEDIT.1342: Burned Valley (111657), under the slab: \"The western side is scorched and blanketed in grey ash, and charred trees stretch down the valley in that direction\": a charred trunk. Undo: drop this line"},
+				{"prop": "tree", "pieces": ["desolation_models_tree_burned_trunk"], "anchor": "floor", "at": [-7.0, -2.4], "facing": 120.0, "height": 4.2, "tint": "none", "evidence": "MAPEDIT.1342: Burned Valley (111657), under the slab: \"The western side is scorched and blanketed in grey ash, and charred trees stretch down the valley in that direction\": a charred trunk. Undo: drop this line"}
+			]
+		},
+		"mume:10610681": {
+			"hand": [
+				{"prop": "tree", "pieces": ["desolation_models_tree_burned_trunk"], "anchor": "floor", "at": [4.6, 2.8], "facing": 310.0, "height": 4.4, "tint": "none", "evidence": "MAPEDIT.1342: Burned Valley (111659), under the slab: \"Blackened trunks lie strewn across the valley\": a charred trunk. Undo: drop this line"},
+				{"prop": "tree", "pieces": ["desolation_models_tree_burned_trunk"], "anchor": "floor", "at": [-2.8, 2.6], "facing": 75.0, "height": 4.0, "tint": "none", "evidence": "MAPEDIT.1342: Burned Valley (111659), under the slab: \"Blackened trunks lie strewn across the valley\": a charred trunk. Undo: drop this line"}
 			]
 		},
 		"mume:12135575": {
@@ -2111,7 +2202,7 @@
 		"mume:3618630": {"boundaries": {"east": "hedge"}, "side_kinds": {"east": {"kind": "thorns", "height": "high", "evidence": "MAPEDIT.155 (the user, 2026-10-26, at A Hilly Plain 15646: \"there is no exit west\"): its words \"To the west, behind thich bushes, the sides of these undulating plains dip downwards into a wet lowland. Thorny bushes prevents you going west.\": a high, thick tangle of thorns on top of the dip to Marshy Ground 15722, which the land's face took over (the step there is about 3 units at one point of five, drawn as low tufts that read open); the lowland's copy of the side"}}, "curated": true, "note": "hand entry, 2026-10-26 (MAPEDIT.155): Marshy Ground (15722)'s east side, the thorns of A Hilly Plain 15646's west above it. Undo: drop this entry and 15646's."},
 		"mume:6895990": {"boundaries": {"south": "rock"}, "side_kinds": {"south": {"kind": "crag", "evidence": "MAPEDIT.157 (the user, 2026-10-26, at Narrow Field 15679: \"The description states - a wall of jagged rocks. Why is there still a city wall?\"): 15679 \"A wall of jagged, tumbling rock prevents travel to the south.\"; Basin at the Base of the Waterfall 15667 \"A low, jagged wall running from the eastern cliff blocks travel to the north.\": a band of jagged crags and tumbled rock between the field and the basin, not the masonry the reading of 15667 (\"north stone from north wall\") drew (FIX.302)"}}, "curated": true, "note": "hand entry, 2026-10-26 (MAPEDIT.157): Narrow Field (15679)'s south side jagged rock, not a built wall. Undo: drop this entry and 15667's."},
 		"mume:10671821": {"boundaries": {"north": "rock"}, "side_kinds": {"north": {"kind": "crag", "evidence": "MAPEDIT.157 (the user, 2026-10-26, at Narrow Field 15679: \"The description states - a wall of jagged rocks. Why is there still a city wall?\"): 15679 \"A wall of jagged, tumbling rock prevents travel to the south.\"; Basin at the Base of the Waterfall 15667 \"A low, jagged wall running from the eastern cliff blocks travel to the north.\": a band of jagged crags and tumbled rock between the field and the basin, not the masonry the reading of 15667 (\"north stone from north wall\") drew (FIX.302)"}}, "curated": true, "note": "hand entry, 2026-10-26 (MAPEDIT.157): Basin at the Base of the Waterfall (15667)'s north side the low jagged rock wall from the eastern cliff, not masonry. Undo: drop this entry and 15679's."},
-		"mume:609765": {"remove": ["baked:hut:round@south#0", "baked:hut:round@south#1", "baked:hut:round@south#2", "baked:hut:round@south#3"], "curated": true, "note": "hand entry, 2026-11-07 (the user, of the Dobac hold: \"Do not drop many dunlending huts everywhere in the village, use just one or two in the corners\"): Inside a Dobac Hold (18798)'s \"squat, windowless\" dwellings are the hold's own rooms, drawn in its corners as the Dunlendings' round house (Settlements.dunland_hut()) and the Chieftain's Hut as an instance; the four round huts the reading put on its south side taken out. Undo: drop this entry."},
+		"mume:609765": {"way_stands": {"north": {"stands": "the hut", "quote": "Northward, there is a durable and well cared for hut", "opening": false}}, "remove": ["baked:hut:round@south#0", "baked:hut:round@south#1", "baked:hut:round@south#2", "baked:hut:round@south#3"], "curated": true, "note": "hand entry, 2026-11-07 (the user, of the Dobac hold: \"Do not drop many dunlending huts everywhere in the village, use just one or two in the corners\"): Inside a Dobac Hold (18798)'s \"squat, windowless\" dwellings are the hold's own rooms, drawn in its corners as the Dunlendings' round house (Settlements.dunland_hut()) and the Chieftain's Hut as an instance; the four round huts the reading put on its south side taken out. Undo: drop this entry."},
 		"mume:329070": {"remove": ["baked:hut:round@north#0", "baked:hut:round@north#1", "baked:hut:round@north#2", "baked:hut:round@north#3"], "curated": true, "note": "hand entry, 2026-11-07 (the user, of the Dobac hold: \"Do not drop many dunlending huts everywhere in the village, use just one or two in the corners\"): Inside a Dobac Hold (18799)'s \"squat, windowless\" dwellings are the hold's own rooms, drawn in its corners as the Dunlendings' round house (Settlements.dunland_hut()) and the Chieftain's Hut as an instance; the four round huts the reading put on its north side taken out. Undo: drop this entry."},
 		"mume:8748994": {"remove": ["baked:hut:round@north#0", "baked:hut:round@north#1", "baked:hut:round@north#2", "baked:hut:round@north#3"], "curated": true, "note": "hand entry, 2026-11-07 (the user, of the Dunlending village at In Front of a Palisade 12998, made an instance: \"remove 3 houses in adjacent room, to the south. Use this huts for the huts\"): Behind the Village (13002)'s \"a number of small huts\" are the village's own huts, drawn inside its instance as the Dunlendings' round house (Settlements.dunland_hut()); the round huts the reading put beside this room taken out. Undo: drop this entry."},
 		"mume:9380392": {"boundaries": {"north": "rock", "south": "rock"}, "side_kinds": {"north": {"kind": "cliff", "evidence": "MAPEDIT.129 (the user, 2026-10-26, of A Fast Flowing River 1199: \"north and south in this room are not passable. make them look like it\"): its words \"Steep slopes rise upwards both to the north and south. It would be difficult to get a grip anywhere on the riverbank\": a steep earthen cliff up from the water; Among Long Grass's way down (1197 south, one way) is a drop into the river"}, "south": {"kind": "cliff", "evidence": "MAPEDIT.129 (the user, 2026-10-26, of A Fast Flowing River 1199: \"north and south in this room are not passable. make them look like it\"): its words \"Steep slopes rise upwards both to the north and south. It would be difficult to get a grip anywhere on the riverbank\": a steep cliff up to the road"}}, "curated": true, "note": "hand entry, 2026-10-26 (MAPEDIT.129): A Fast Flowing River (1199) runs between steep slopes it has no way up: its north and south sides cliffs, not the bank (a soft rise) the side table drew. Undo: drop this entry."},
@@ -2258,14 +2349,34 @@
 		"mume:2297987": {
 			"boundaries": {"east": "rock", "north": "hedge", "south": "rock", "west": "rock"},
 			"curated": true,
-			"note": "hand, 2026-10-16 (MAPEDIT.45 item 10; the user: \"two houses in the rock\"): the Animal Pen (8343) a fenced yard under the sky, not a roofed building. MAPEDIT.91 (the user, 2026-10-24: \"we need can try making it an instance\"): its words \"The only fencing is along the northern edge of the pen - in every other direction natural granite forms the sides\": granite on the east, south and west, the fence (with the gate to End of the Path) north; its INDOORS terrain drew stone walls all round once it stood in its own space. Undo: drop `boundaries` and `side_kinds` (and the space:animal-pen entry of layout_hand.json).",
+			"hand": [
+				{"prop": "boulder", "pieces": ["next_rock_outcrop_rounded_flank"], "anchor": "wall", "side": "east", "along": 0.356, "off": 4.1, "up": -1.2, "facing": 20.0, "height": 2.5, "tint": "none", "evidence": "MAPEDIT.941 (the user, 2026-11-17: \"enclosed ingranite\"), the pen's words \"in every other direction natural granite forms the sides\": the east brink. Undo: drop this line"},
+				{"prop": "boulder", "pieces": ["next_rock_outcrop_rounded_flank"], "anchor": "wall", "side": "east", "along": 0.744, "off": 4.1, "up": -1.2, "facing": 200.0, "height": 2.4, "tint": "none", "evidence": "MAPEDIT.941 (the user, 2026-11-17: \"enclosed ingranite\"), the pen's words \"in every other direction natural granite forms the sides\": the southeast corner. Undo: drop this line"},
+				{"prop": "boulder", "pieces": ["single_boulder_granite_cracked"], "anchor": "wall", "side": "south", "along": 0.5, "off": 3.5, "up": -0.3, "facing": 0.0, "height": 1.3, "tint": "none", "evidence": "MAPEDIT.941 (the user, 2026-11-17: \"enclosed ingranite\"), the pen's words \"in every other direction natural granite forms the sides\": a low block on the south brink, so the figure stays in sight (MAPEDIT.792). Undo: drop this line"},
+				{"prop": "boulder", "pieces": ["next_rock_outcrop_rounded_flank"], "anchor": "wall", "side": "west", "along": 0.744, "off": 4.1, "up": -1.2, "facing": 160.0, "height": 2.4, "tint": "none", "evidence": "MAPEDIT.941 (the user, 2026-11-17: \"enclosed ingranite\"), the pen's words \"in every other direction natural granite forms the sides\": the southwest corner. Undo: drop this line"},
+				{"prop": "boulder", "pieces": ["next_rock_outcrop_rounded_flank"], "anchor": "wall", "side": "west", "along": 0.356, "off": 4.1, "up": -1.2, "facing": 330.0, "height": 2.5, "tint": "none", "evidence": "MAPEDIT.941 (the user, 2026-11-17: \"enclosed ingranite\"), the pen's words \"in every other direction natural granite forms the sides\": the west side. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["next_post_rail_fence_run"], "anchor": "floor", "at": [4.7, 6.85], "facing": 90.0, "height": 1.1, "tint": "none", "evidence": "MAPEDIT.941 (the user, 2026-12-27: \"Add some proper fences, they keep their animals here\"): post and rail between the granite, the east side. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["next_post_rail_fence_run"], "anchor": "floor", "at": [4.7, 4.7], "facing": 90.0, "height": 1.1, "tint": "none", "evidence": "MAPEDIT.941 (the user, 2026-12-27: \"Add some proper fences, they keep their animals here\"): post and rail between the granite, the east side. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["next_post_rail_fence_run"], "anchor": "floor", "at": [4.7, -0.13], "facing": 90.0, "height": 1.1, "tint": "none", "evidence": "MAPEDIT.941 (the user, 2026-12-27: \"Add some proper fences, they keep their animals here\"): post and rail between the granite, the east side. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["next_post_rail_fence_run"], "anchor": "floor", "at": [4.7, -2.3], "facing": 90.0, "height": 1.1, "tint": "none", "evidence": "MAPEDIT.941 (the user, 2026-12-27: \"Add some proper fences, they keep their animals here\"): post and rail between the granite, the east side. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["next_post_rail_fence_run"], "anchor": "floor", "at": [-4.7, 6.85], "facing": 90.0, "height": 1.1, "tint": "none", "evidence": "MAPEDIT.941 (the user, 2026-12-27: \"Add some proper fences, they keep their animals here\"): post and rail between the granite, the west side. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["next_post_rail_fence_run"], "anchor": "floor", "at": [-4.7, 4.7], "facing": 90.0, "height": 1.1, "tint": "none", "evidence": "MAPEDIT.941 (the user, 2026-12-27: \"Add some proper fences, they keep their animals here\"): post and rail between the granite, the west side. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["next_post_rail_fence_run"], "anchor": "floor", "at": [-4.7, -0.13], "facing": 90.0, "height": 1.1, "tint": "none", "evidence": "MAPEDIT.941 (the user, 2026-12-27: \"Add some proper fences, they keep their animals here\"): post and rail between the granite, the west side. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["next_post_rail_fence_run"], "anchor": "floor", "at": [-4.7, -2.3], "facing": 90.0, "height": 1.1, "tint": "none", "evidence": "MAPEDIT.941 (the user, 2026-12-27: \"Add some proper fences, they keep their animals here\"): post and rail between the granite, the west side. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["next_post_rail_fence_run"], "anchor": "floor", "at": [2.2, -4.7], "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "MAPEDIT.941 (the user, 2026-12-27: \"Add some proper fences, they keep their animals here\"): post and rail between the granite, the south brink. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["next_post_rail_fence_run"], "anchor": "floor", "at": [-2.2, -4.7], "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "MAPEDIT.941 (the user, 2026-12-27: \"Add some proper fences, they keep their animals here\"): post and rail between the granite, the south brink. Undo: drop this line"},
+				{"prop": "trough", "pieces": ["decor_trough_wooden"], "anchor": "floor", "at": [3.6, -1.3], "facing": 90.0, "height": 0.45, "tint": "none", "evidence": "MAPEDIT.941 (the user, 2026-12-27: \"LEt its properties stand where they belong\"): the trough on the level floor. Undo: drop this line"},
+				{"prop": "hay", "pieces": ["made_haystack"], "anchor": "floor", "at": [-3.6, -1.3], "facing": 30.0, "height": 1.5, "tint": "none", "evidence": "MAPEDIT.941 (the user, 2026-12-27: \"LEt its properties stand where they belong\"): the hay on the level floor. Undo: drop this line"}
+			],
+			"note": "hand, 2026-10-16 (MAPEDIT.45 item 10; the user: \"two houses in the rock\"): the Animal Pen (8343) a fenced yard under the sky, not a roofed building. MAPEDIT.91 (the user, 2026-10-24: \"we need can try making it an instance\"): its words \"The only fencing is along the northern edge of the pen - in every other direction natural granite forms the sides\": granite on the east, south and west, the fence (with the gate to End of the Path) north; its INDOORS terrain drew stone walls all round once it stood in its own space. Undo: drop `boundaries` and `side_kinds` (and the space:animal-pen entry of layout_hand.json). MAPEDIT.941 (the user, 2026-12-27: \"Add some proper fences, they keep their animals here\"): post and rail closes the gaps between the granite on the east, south and west too.",
 			"side_kinds": {
 				"east": {"kind": "cliff", "evidence": "MAPEDIT.91 \"natural granite forms the sides\""},
 				"north": {"kind": "fence", "gate": true, "evidence": "MAPEDIT.91 \"The only fencing is along the northern edge of the pen\"; the way north is a DOOR to End of the Path"},
 				"south": {"kind": "cliff", "evidence": "MAPEDIT.91 \"natural granite forms the sides\""},
 				"west": {"kind": "cliff", "evidence": "MAPEDIT.91 \"natural granite forms the sides\""}
 			},
-			"sky": "open"
+			"sky": "open",
+			"suppress": ["fence_run", "trough", "hay"]
 		},
 		"mume:11187317": {
 			"boundaries": {"south": "hedge"},
@@ -2348,6 +2459,7 @@
 		"mume:7444171": {"suppress": ["house"], "curated": true, "note": "hand entry, 2026-11-19 (MAPEDIT.984, pack-1119; the user at Azaghal's Way 37230, 2026-11-18: \"remove this houses. the description states there are some structures outside of the room, entrance blocked\"): the two stone houses drawn along its north side came from the reading's row built.structures \"bordered to both sides by large structures\"; in Moria these are the hewn halls along the road, every entrance \"blocked or totally destroyed\", the rock of the road's own walls, not free-standing houses; the props bake's frontage builder stood them against the side. The only Moria room with a frontage house. Undo: drop this entry."},
 		"mume:15905936": {"suppress": ["house"], "curated": true, "note": "hand entry, 2026-11-11 (MAPEDIT.565, the user at Entering the Dark Dell 13054: \"remove all buildings here\"): the two timber houses drawn along its north side came from the reading's implied row built.structures \"dwellings to the north\" (the words: the person who inhabits one of the dwellings to the north), a mention of dwellings elsewhere, not buildings at the dell; the props bake's frontage builder stood them against the side. Of the 64 rooms with a frontage house, hut or barn this is the only one whose words are a remote mention of this kind. Undo: drop this entry."},
 		"mume:15422782": {
+			"way_stands": {"west": {"stands": "the great arch", "quote": "A great arch frames the impending darkness to the west", "opening": true}},
 			"boundaries": {"west": "none", "east": "none"},
 			"suppress": ["archway", "column"],
 			"curated": true,
