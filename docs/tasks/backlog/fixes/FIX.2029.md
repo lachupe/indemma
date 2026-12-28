@@ -1,7 +1,7 @@
 ---
 id: "FIX.2029"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,10 +10,10 @@ verification: {"scenario": "the acceptance lines hold in a test and at the named
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "3656d41d3989 2026-12-28"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 the acceptance lines hold in a test and at the named rooms"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "6bd69ee95379", "verdict": "land", "check": ["cave_floor_holes_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-102.md", "landed": "3656d41d3989 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2029 — Two questions about hidden ways answer 'known' when the map or the room is missing (DiscoveryPolicy.way_unknown, RoomExits.hidden_hatch)
@@ -70,4 +70,15 @@ Accepted by Bugfixing, in independent review (63).
 - check: cave_floor_holes_smoke
 - remaining: none
 - source: storage/topics/bugfixing-1224b/review-independent-63.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-28 · 6bd69ee95379 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 6bd69ee95379
+- verdict: land
+- check: cave_floor_holes_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-102.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
