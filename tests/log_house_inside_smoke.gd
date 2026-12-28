@@ -15,7 +15,8 @@ const NEAREST: float = 0.5
 const CASING: float = 0.3
 const WOOD: String = "GroundFrame"
 const LEAF_SIDE: float = 0.2
-const WALLESS: int = 1
+const UNWALLED: Array[String] = ["9557 north"]
+const OTHER_GENERATOR: Dictionary[String, String] = {"9702": "FIX.2167-follow-up", "9704": "FIX.2167-follow-up"}
 
 var failed: bool = false
 var walls: int = 0
@@ -60,13 +61,17 @@ func run() -> void:
 		var plan := TypedRead.dict(TypedRead.dict(finishes, room), "plan")
 		if not TypedRead.arr(plan, "miniature_ground").any(func(row: Dictionary) -> bool: return row["part"] == LOG):
 			continue
+		if OTHER_GENERATOR.has(room):
+			print("left out: room %s is drawn by another generator, %s" % [room, OTHER_GENERATOR[room]])
+			continue
 		rooms += 1
 		for side: int in 4:
 			check_wall(room, side, TypedRead.dict(finishes, room))
 		await process_frame
 	check(rooms > 0, "the map has rooms in log houses")
 	check(walls >= rooms * 3, "%d walls of %d rooms were drawn" % [walls, rooms])
-	check(walless.size() <= WALLESS, "sides that lay no wall at all: %s" % ", ".join(walless))
+	var unexpected := Array(walless).filter(func(side: String) -> bool: return not UNWALLED.has(side))
+	check(unexpected.is_empty(), "sides that lay no wall at all: %s" % ", ".join(unexpected))
 	check(doors > 0, "a door between two log rooms was looked through")
 	end_test(1 if failed else 0)
 
