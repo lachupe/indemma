@@ -15,7 +15,7 @@ branch: "fix/2000-tall-grass-1228"
 worktree: "mume3d-bf-1770"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/2000-tall-grass-1228", "started": "2026-12-28T11:00:57Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "20d5ad4de6a9", "verdict": "land", "check": ["cover_plan_smoke"], "remaining": "landing gate; Fixes trailer; the look of the user", "source": "storage/topics/bugfixing-1224b/review-independent-109.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "4cc0cfd53327", "verdict": "land", "check": ["cover_plan_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-122.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2000 — Tall grass ground draws fewer and shorter blades than meadow, so overgrown rooms read short
@@ -90,3 +90,14 @@ Count over the map (review 109, computed): 2326 of 19031 rooms have tall grass i
 ## Decisions and evidence
 
 28 Dec: taller blades built, fix/2000-tall-grass-1228 @ 4cc0cfd533, look accepted (third column of the 2000-eye sheets), with the reviewer (122).
+
+## Independent review 2026-12-28 · 4cc0cfd53327 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 4cc0cfd53327
+- verdict: land
+- check: cover_plan_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-122.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
