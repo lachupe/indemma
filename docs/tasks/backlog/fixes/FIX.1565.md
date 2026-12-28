@@ -5,13 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"test": "tests/test_room_key_stable.py passes with KNOWN_LOCAL_PROFILE unchanged: neither quick-button script names a key prefix"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_room_key_stable"
 deep_check: "Godot smokes quick_places, overlay_keys, architecture"
-implementers: ["Claude fixer FIX.1565", "d6e34417-3ab3-4fb3-b0a7-67fd1be228fc", "fixer led by Bake and house workers", "worker-fixer-FIX.1565-b44a6ba6"]
-review: {"reviewer": "Bake session d869c508, read the diff and ran the tests", "model": "Opus", "day": "2026-12-23", "sha": "8aa57f3adc", "verdict": "land", "check": ["test_room_key_stable.py"], "source": "board messages of 2026-12-23", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
+implementers: ["Bugfixing", "Claude fixer FIX.1565", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "d6e34417-3ab3-4fb3-b0a7-67fd1be228fc", "fixer led by Bake and house workers", "worker-fixer-FIX.1565-b44a6ba6"]
+stage: "in-progress"
+branch: "fix/1565-quick-room-key-1228"
+worktree: "mume3d-bf-1784"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1565-quick-room-key-1228", "started": "2026-12-28T10:59:17Z"}
 ---
 
 # FIX.1565 — quick_places.gd and quick_line.gd read the local: room key outside the profile's scheme (test_room_key_stable is red on main)
