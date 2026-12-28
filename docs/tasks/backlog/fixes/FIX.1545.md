@@ -60,3 +60,7 @@ Capture rooms: 17260, 103023
 ## Reserved 2026-12-24
 
 House kit takes this ticket (agreed with Laptop Stabilization and Mapedits on the board, 2026-12-24). Work starts after the cities package feat/house-kit-all-1223 has landed; please do not start it elsewhere.
+
+## Note 2026-12-28
+
+8c1d66cec5 on nb5 b4da0c186a: for the bake after nb5 (Bake, board 58bc0f70c895: nb5 intake closed). Gains a house: 17260, 103023, 103027; 103420 and 109998 are stated to stay doors, by their words. After that bake run tools.house_lab.elven_roofs, then look at the three. Game smokes green; reviews in storage/topics/fix-1545/.
