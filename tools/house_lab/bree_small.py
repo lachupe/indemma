@@ -60,6 +60,7 @@ LOD0_LIMIT = 19500
 LOD1_LIMIT = 4900
 LOD2_LIMIT = 300
 GROUND_GRID_STEPS = (32, 20, 4)
+LEVEL_SOLE = 0.02
 
 
 def srgb_hex(code: str) -> np.ndarray:
@@ -604,6 +605,25 @@ def add_east_gate(builder: MeshBuilder, data: dict, lod: int) -> None:
         small_ways.open_leaf(builder, (x - 0.1, turn * GATE_OPEN), (x - 0.62, turn * (GATE_OPEN - 0.1)), 0.06, 1.12, 0.05, iron, band, 2 if lod == 0 else 0)
 
 
+def closed_ridge(builder: MeshBuilder, line: tuple, floor, tall: float, wide: float, leaf: np.ndarray) -> None:
+    spots = np.asarray(line, float)
+    for n, (a, b) in enumerate(pairwise(spots)):
+        out = np.array([-(b - a)[1], (b - a)[0]]) / np.linalg.norm(b - a) * wide
+        feet = [[np.array([p[0], floor(*spot) - 0.1, p[1]]) for p in (spot - out, spot + out)] for spot in (a, b)]
+        tops = [np.array([spot[0], floor(*spot) + tall, spot[1]]) for spot in (a, b)]
+        for k in (0, 1):
+            face = [feet[0][k], feet[1][k], tops[1], tops[0]]
+            builder.add_fan(face if np.cross(face[1] - face[0], face[2] - face[0])[1] > 0 else face[::-1], leaf)
+        sole = [feet[0][0], feet[0][1], feet[1][1], feet[1][0]]
+        if abs(feet[1][0][1] - feet[0][0][1]) > LEVEL_SOLE * np.linalg.norm(b - a):
+            builder.add_fan(sole if np.cross(sole[1] - sole[0], sole[2] - sole[0])[1] < 0 else sole[::-1], leaf)
+        for end, at, away in ((0, 0, a - b), (len(spots) - 2, 1, b - a)):
+            if n == end:
+                cap = [feet[at][0], feet[at][1], tops[at]]
+                way = np.array([away[0], 0.0, away[1]])
+                builder.add_fan(cap if np.cross(cap[1] - cap[0], cap[2] - cap[0]) @ way > 0 else cap[::-1], leaf)
+
+
 def add_outskirts(builder: MeshBuilder, data: dict, lod: int) -> None:
     steps = GROUND_GRID_STEPS[lod]
 
@@ -613,8 +633,11 @@ def add_outskirts(builder: MeshBuilder, data: dict, lod: int) -> None:
 
     for i, line in enumerate(GREEN_WALL):
         if lod == 2:
-            line = line if i == 0 else (line[0], (5.05, 5.1), (-5.05, 5.1), line[-1])
-        small_ways.leafy_hedge(builder, line, floor, 0.98, 0.5, HEDGE_LEAF, f"bree-green-wall-{i}", lod)
+            line = (line[0], line[1], line[3], line[6], line[8], line[9]) if i == 0 else (line[0], (5.05, 5.1), (-5.05, 5.1), line[-1])
+        if lod == 2:
+            closed_ridge(builder, line, floor, 0.98, 0.5, HEDGE_LEAF)
+        else:
+            small_ways.leafy_hedge(builder, line, floor, 0.98, 0.5, HEDGE_LEAF, f"bree-green-wall-{i}", lod)
     add_east_gate(builder, data, lod)
     if lod < 2:
         stone = srgb_hex("88837a")
