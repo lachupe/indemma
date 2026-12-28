@@ -279,7 +279,10 @@ func check_growth(views: Dictionary[String, MapRoomView], overlay: MapOverlay) -
 	check(plants_on_area(site.place()["own"], site) > 0, "a thick closed wood has low growth where the player stands")
 	surface.surface_info = {"cover": {"growth": {view.id: {"stand": "deep", "saplings": true}}}}
 	site.set_growth(map)
-	var young: Array = (site.place()["own"] as DressingPlan).settled.get(TerrainPlacing.SAPLING, [])
+	var settled: Dictionary = (site.place()["own"] as DressingPlan).settled
+	var young: Array = []
+	for piece: String in NatureKit.trial_swap_pool(NatureKit.trial_looks(), [NatureKit.SAPLING] as Array[String]):
+		young.append_array(settled.get(piece, []))
 	check(not young.is_empty() and young.all(func(pose: Transform3D) -> bool: return not site.area.on_area(pose.origin)),
 		"a room asked for saplings has young trees in its gaps, none where the player stands")
 	check(young.all(func(pose: Transform3D) -> bool: return site.counted.any(func(held: Transform3D) -> bool:

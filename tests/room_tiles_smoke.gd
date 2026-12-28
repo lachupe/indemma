@@ -638,7 +638,7 @@ func check_prop_demand(fill: RoomFill, rows_path: String) -> void:
 	BakedRooms.hold(catalogue, replacement)
 	var folder: String = catalogue.bake_folder
 	var old_path: String = fill.store.path
-	catalogue.bake_folder = "user://room_tile_pair"
+	catalogue.bake_folder = test_path("room_tile_pair")
 	fill.store.path = MapBake.in_map(catalogue, BakeFolder.ROOM_TILES)
 	replacement.rows.path = WorldPack.twin_of(MapBake.in_map(catalogue, BakedRooms.NAME))
 	var swapped := MapOverlay.new()
