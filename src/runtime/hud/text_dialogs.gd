@@ -9,6 +9,8 @@ const TOOLBOX_PATH: String = "HUD/Toolbox"
 const ASKS: Array[Array] = [["Who", &"toolbox.who", "who", "who"], ["Where", &"toolbox.where", "where", "where"],
 	["Quests", &"toolbox.quests", "quests", "quests"], ["Achievements", &"toolbox.achievements", "achievements", "achievements"],
 	["Track", &"toolbox.track", "track", "track"]]
+const WAITS: PackedStringArray = ["who", "where", "whois", "quests", "achievements", "weather"]
+const WAIT_SECONDS: float = 8.0
 const OPENS: Array[Array] = [["Locate", &"toolbox.locate", "locate"], ["Scout", &"toolbox.scout", "scout"]]
 
 var ctx: Contexts = null
@@ -21,6 +23,8 @@ var unread_banner := UnreadBanner.new()
 var _hunting_active: bool = false
 var _hunting_info: Dictionary = {}
 var _viewed_by: StringName = &""
+var _waiting_ask: String = ""
+var _waited: float = 0.0
 
 func _init() -> void:
 	HeldNodes.own(self)
@@ -29,7 +33,26 @@ func _init() -> void:
 func bind_contexts(contexts: Contexts) -> void:
 	ctx = contexts
 
+func _process(delta: float) -> void:
+	if _waiting_ask.is_empty():
+		set_process(false)
+		return
+	_waited += delta
+	if _waited > WAIT_SECONDS:
+		ctx.ui.flash("Not sent: %s. MUME has not answered the last question yet." % _waiting_ask)
+		_forget_waiting()
+	elif not _reply_awaited(_waiting_ask):
+		var command: String = _waiting_ask
+		_forget_waiting()
+		if command != "weather" or is_viewed_on(&"toolbox.weather"):
+			_send(command)
+
+func _forget_waiting() -> void:
+	_waiting_ask = ""
+	_waited = 0.0
+
 func _ready() -> void:
+	set_process(false)
 	if ctx == null:
 		return
 	var readers: SessionReaders = ctx.session.readers
@@ -223,7 +246,9 @@ func ensure_global_reader() -> GlobalReaderWindow:
 	if ctx != null and ctx.session.readers != null:
 		global_reader.bind(ctx.session.readers.text_reader)
 	global_reader.command_requested.connect(_send)
-	global_reader.closed.connect(func() -> void: _viewed_by = &"")
+	global_reader.closed.connect(func() -> void:
+		_viewed_by = &""
+		_forget_waiting())
 	if ctx != null and ctx.ui.hud != null:
 		ctx.ui.hud.add_popup(global_reader)
 		DialogStack.join(global_reader, global_reader.close)
@@ -280,6 +305,8 @@ func ensure_skill_intel() -> SkillIntelWindow:
 	skill_intel.command_requested.connect(_send)
 	skill_intel.tell_requested.connect(_tell)
 	skill_intel.whois_requested.connect(_ask_whois)
+	skill_intel.closed.connect(_forget_waiting)
+	skill_intel.tab_pressed.connect(_on_tab_pressed)
 	skill_intel.open_disc_requested.connect(func(title: String, disc: String) -> void:
 		if text_reader != null:
 			text_reader.add_map_disc(title, disc)
@@ -298,6 +325,14 @@ func ensure_skill_intel() -> SkillIntelWindow:
 		skill_intel.visibility_changed.connect(hud.queue_layout)
 		skill_intel.minimum_size_changed.connect(hud.queue_layout)
 	return skill_intel
+
+func _on_tab_pressed(tab: String) -> void:
+	_forget_waiting()
+	if skill_intel.answered(tab):
+		return
+	for ask: Array in ASKS:
+		if ask[2] == tab:
+			_send(str(ask[3]))
 
 func is_news_open() -> bool:
 	return global_reader != null and global_reader.visible
@@ -348,6 +383,7 @@ func open_intel(tab: String = "") -> void:
 		ctx.ui.hud.queue_layout()
 
 func forget() -> void:
+	_forget_waiting()
 	if global_reader != null:
 		global_reader.forget()
 	if room_reader != null:
@@ -404,7 +440,6 @@ func _try_send(cmd: String) -> bool:
 		ctx.ui.flash("Not sent. Enter the game first.")
 		return false
 	var reader: TextReaderState = ctx.session.readers.text_reader
-	var intel: SkillIntelState = ctx.session.readers.skill_intel
 	if reader != null and reader.pager_active:
 		var window: Control = room_reader if reader.pager_scope == TextReaderState.SCOPE_ROOM else global_reader
 		var pane: ReaderPane = null
@@ -419,10 +454,23 @@ func _try_send(cmd: String) -> bool:
 			return false
 	elif cmd in ["", "b", "q"]:
 		return false
-	elif (reader != null and reader.awaiting_reply()) or (not (cmd == "track" and ctx.session.readers.track != null and ctx.session.readers.track.tracking) and intel != null and intel.awaiting_reply()):
-		ctx.ui.flash("Wait for the current reply before sending another command.")
+	elif _reply_awaited(cmd):
+		if cmd.get_slice(" ", 0) in WAITS:
+			_waiting_ask = cmd
+			_waited = 0.0
+			set_process(true)
+		else:
+			ctx.ui.flash("Wait for the current reply before sending another command.")
 		return false
 	return ctx.commands.send_to_mume(cmd)
+
+func _reply_awaited(cmd: String) -> bool:
+	var reader: TextReaderState = ctx.session.readers.text_reader
+	var intel: SkillIntelState = ctx.session.readers.skill_intel
+	var track: TrackState = ctx.session.readers.track
+	if reader != null and reader.awaiting_reply():
+		return true
+	return intel != null and intel.awaiting_reply() and not (cmd == "track" and track != null and track.tracking)
 
 func _prompt(prefix: String) -> void:
 	if ctx == null or ctx.ui.console == null:

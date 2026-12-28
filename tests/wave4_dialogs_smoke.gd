@@ -547,6 +547,7 @@ func check_window_link() -> void:
 	check(link.sent.back() == "view 26" and not room.visible and state.room_docs.size() == 2,
 		"an external viewer response is stored without reopening a dismissed board")
 	check_toolbox(app, dialogs, link)
+	await check_questions_in_turn(app, dialogs, link)
 	dialogs.open_intel("track")
 	dialogs.skill_intel.track_room_button.pressed.emit()
 	dialogs.skill_intel.close()
@@ -686,6 +687,36 @@ func check_toolbox(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) ->
 		var sent: int = link.sent.size()
 		opener.pressed.emit()
 		check(not app.hud.menu.windows.is_open(key) and link.sent.size() == sent, "%s closes without sending" % key)
+
+func check_questions_in_turn(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) -> void:
+	var who: Button = app.hud.toolbox.button_of(&"toolbox.who")
+	var where: Button = app.hud.toolbox.button_of(&"toolbox.where")
+	var who_reply: String = "Players\n-------\n      Alder the Wanderer\n\n1 ally on.\no HP:Fine>"
+	var where_reply: String = "Player               Distance    Direction  Room\nAlder                Very near   North      East Road\no HP:Fine>"
+	app.readers.skill_intel.forget()
+	link.sent.clear()
+	who.pressed.emit()
+	var window: SkillIntelWindow = dialogs.skill_intel
+	var page: PeoplePage = window.people_pages["who"]
+	check(window.title.text == "Players online" and page.note.text == PeoplePage.ASKING and page.ask_button.disabled, "Who names its window and says that it asks: %s, %s" % [window.title.text, page.note.text])
+	where.pressed.emit()
+	await settle(2)
+	check(dialogs.is_intel_on("where") and link.sent == ["who"], "Where waits for the answer to Who: %s" % [link.sent])
+	link.terminal_output.emit(who_reply, "mud", true)
+	await settle(2)
+	check(link.sent == ["who", "where"] and not page.ask_button.disabled, "and is asked once Who is answered: %s" % [link.sent])
+	link.terminal_output.emit(where_reply, "mud", true)
+	check(window.people_pages["where"].rows.get_child_count() == 1 and dialogs.is_intel_on("where"), "its answer stands in its own tab")
+	window.tab_buttons["who"].pressed.emit()
+	await settle(2)
+	check(link.sent == ["who", "where"] and dialogs.is_intel_on("who"), "a tab that holds an answer asks nothing")
+	window.tab_buttons["quests"].pressed.emit()
+	check(link.sent == ["who", "where", "quests"] and window.text_views["quests"].text == PeoplePage.ASKING, "an empty tab asks when it is pressed: %s" % [link.sent])
+	where.pressed.emit()
+	where.pressed.emit()
+	link.terminal_output.emit("Quests:\n\n  Return the key.\no HP:Fine>", "mud", true)
+	await settle(2)
+	check(not dialogs.is_intel_open() and link.sent == ["who", "where", "quests"], "a question taken back while it waits is never sent: %s" % [link.sent])
 
 func check_viewed_tools(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) -> void:
 	var maps: Button = app.hud.toolbox.button_of(&"toolbox.maps")

@@ -13,6 +13,7 @@ signal achievements_read(lines: PackedStringArray)
 signal custom_line_added(entry: Dictionary)
 signal cleared
 signal reply_started(tab: String)
+signal asking_changed
 
 const DIRECTIONS: PackedStringArray = ["north", "east", "south", "west", "up", "down"]
 const UNCLAIMED_TAG: String = "text"
@@ -54,7 +55,13 @@ var dismissed: bool = false:
 var commands: InfoCommands = InfoCommands.shipped()
 var shown: Callable = Callable()
 var _waiting_for_content: bool = false
-var _mode: String = ""
+var _mode: String = "":
+	set(value):
+		var was: String = _mode
+		_mode = value
+		if was != value:
+			asking_changed.emit()
+var _asked_tab: String = ""
 var _mode_arg: String = ""
 var _buf: PackedStringArray = []
 
@@ -120,6 +127,12 @@ func asking_whois() -> bool:
 func awaiting_reply() -> bool:
 	return not _mode.is_empty()
 
+func asking(tab: String) -> bool:
+	return awaiting_reply() and _asked_tab == tab
+
+func scouting() -> String:
+	return _mode_arg if _mode == "scout" else ""
+
 func note_command(raw_command: String) -> void:
 	var hit: InfoCommands.Hit = commands.match_line(raw_command)
 	if hit == null:
@@ -129,6 +142,7 @@ func note_command(raw_command: String) -> void:
 	dismissed = false
 	_waiting_for_content = false
 	_buf.clear()
+	_asked_tab = hit.tab
 	if hit.mode != "whois":
 		_whois_asked.clear()
 	match hit.mode:
@@ -156,8 +170,8 @@ func note_command(raw_command: String) -> void:
 			_mode_arg = rest
 		"scout":
 			var dir: String = hit.words[1] if hit.words.size() > 1 else ""
-			_mode = "scout"
 			_mode_arg = str(SHORT_DIRS.get(dir, dir))
+			_mode = "scout"
 		"locate_life", "locate_obj":
 			_mode = hit.mode
 			_mode_arg = hit.rest

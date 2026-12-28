@@ -6,6 +6,7 @@ signal command_requested(command: String)
 signal tell_requested(named: String)
 signal open_disc_requested(title: String, disc_text: String)
 signal whois_requested
+signal tab_pressed(tab: String)
 
 const TAB_GROUPS: Array[String] = ["who where whois", "quests achievements", "track locate scout", "custom"]
 const TABS: PackedStringArray = ["who", "where", "whois", "quests", "achievements", "track", "locate", "scout", "custom"]
@@ -20,6 +21,17 @@ const TAB_LABELS: Dictionary = {
 	"scout": "Scout",
 	"custom": "Custom",
 }
+const TITLES: Dictionary[String, String] = {
+	"who": "Players online",
+	"where": "Players around you",
+	"whois": "About a player",
+	"quests": "Your quests",
+	"achievements": "Your achievements",
+	"track": "Tracks here",
+	"locate": "Locate by magic",
+	"scout": "Scout a direction",
+	"custom": "Lines you watch for",
+}
 const TEXT_PAGES: Dictionary[String, Dictionary] = {
 	"whois": {"button": "Whois…", "tip": "Ask MUME about a player", "empty": "Press Whois… and pick a name"},
 	"quests": {"button": "Quests", "tip": "Ask MUME for your quests", "empty": "Press Quests to read your quest log", "command": "quests"},
@@ -28,7 +40,7 @@ const TEXT_PAGES: Dictionary[String, Dictionary] = {
 const BODY_HEIGHT: float = 170.0
 const LOG_SHARE: float = 0.75
 
-var title := HudStyle.label("Field Intel", HudStyle.WINDOW_SIZE, &"title")
+var title := HudStyle.label("", HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
 var reset_pos_button := Button.new()
 var head_row: HBoxContainer = null
@@ -53,8 +65,6 @@ var copy_locate_button := Button.new()
 var scout_page := VBoxContainer.new()
 var scout_view := RichTextLabel.new()
 var scout_buttons: Dictionary[String, Button] = {}
-var scout_up := Button.new()
-var scout_down := Button.new()
 
 var people_pages: Dictionary[String, PeoplePage] = {
 	PlayerList.WHO: PeoplePage.new(PlayerList.WHO, "Who", "List the players online"),
@@ -63,13 +73,12 @@ var people_pages: Dictionary[String, PeoplePage] = {
 
 var text_pages: Dictionary[String, VBoxContainer] = {}
 var text_views: Dictionary[String, RichTextLabel] = {}
+var ask_buttons: Dictionary[String, Button] = {}
 
 var custom_page := VBoxContainer.new()
 var custom_input := LineEdit.new()
 var custom_clear_button := Button.new()
 var custom_view := RichTextLabel.new()
-var custom_up := Button.new()
-var custom_down := Button.new()
 
 var tab_buttons: Dictionary = {}
 var state: SkillIntelState = null
@@ -117,7 +126,7 @@ func _init() -> void:
 			HudStyle.window_button(btn, str(TAB_LABELS.get(tab, tab.capitalize())))
 			btn.name = "Tab_" + tab.capitalize()
 			btn.toggle_mode = true
-			btn.pressed.connect(select_tab.bind(tab))
+			btn.pressed.connect(press_tab.bind(tab))
 			tabs_row.add_child(btn)
 			tab_buttons[tab] = btn
 
@@ -253,24 +262,11 @@ func _build_scout_page() -> void:
 
 	for dir: String in SkillIntelState.DIRECTIONS:
 		var btn := Button.new()
-		HudStyle.window_button(btn, dir.left(1).to_upper())
+		HudStyle.window_button(btn, dir.capitalize())
 		btn.tooltip_text = "Scout " + dir
-		btn.custom_minimum_size.x = HudStyle.HIT
 		btn.pressed.connect(_emit_cmd.bind("scout " + dir))
 		scout_buttons[dir] = btn
 		tools.add_child(btn)
-
-	HudStyle.window_button(scout_up, "▲")
-	scout_up.tooltip_text = "Scroll output up"
-	scout_up.custom_minimum_size.x = HudStyle.HIT
-	scout_up.pressed.connect(func() -> void: _scroll_view(scout_view, -1))
-	tools.add_child(scout_up)
-
-	HudStyle.window_button(scout_down, "▼")
-	scout_down.tooltip_text = "Scroll output down"
-	scout_down.custom_minimum_size.x = HudStyle.HIT
-	scout_down.pressed.connect(func() -> void: _scroll_view(scout_view, 1))
-	tools.add_child(scout_down)
 
 	_setup_rich_view(scout_view, "ScoutOutput")
 	scout_page.add_child(scout_view)
@@ -296,6 +292,7 @@ func _build_text_pages() -> void:
 		else:
 			ask.pressed.connect(whois_requested.emit)
 		tools.add_child(ask)
+		ask_buttons[tab] = ask
 		var view := RichTextLabel.new()
 		_setup_rich_view(view, tab.capitalize() + "Output")
 		page.add_child(view)
@@ -328,18 +325,6 @@ func _build_custom_page() -> void:
 			state.custom_feed.clear()
 			_rebuild_custom())
 	tools.add_child(custom_clear_button)
-
-	HudStyle.window_button(custom_up, "▲")
-	custom_up.tooltip_text = "Scroll matches up"
-	custom_up.custom_minimum_size.x = HudStyle.HIT
-	custom_up.pressed.connect(func() -> void: _scroll_view(custom_view, -1))
-	tools.add_child(custom_up)
-
-	HudStyle.window_button(custom_down, "▼")
-	custom_down.tooltip_text = "Scroll matches down"
-	custom_down.custom_minimum_size.x = HudStyle.HIT
-	custom_down.pressed.connect(func() -> void: _scroll_view(custom_view, 1))
-	tools.add_child(custom_down)
 
 	_setup_rich_view(custom_view, "CustomOutput")
 	custom_page.add_child(custom_view)
@@ -380,6 +365,7 @@ func bind(source: SkillIntelState) -> void:
 	state.custom_line_added.connect(func(_entry: Dictionary) -> void:
 		_rebuild_custom())
 	state.cleared.connect(refresh_all)
+	state.asking_changed.connect(_sync_asking)
 	refresh_all()
 
 func bind_track(source: TrackState) -> void:
@@ -414,10 +400,34 @@ func select_tab(tab: String) -> void:
 		state.dismissed = true
 	show_tab(tab)
 
+func press_tab(tab: String) -> void:
+	select_tab(tab)
+	tab_pressed.emit(tab)
+
+func answered(tab: String) -> bool:
+	if state == null:
+		return true
+	if people_pages.has(tab):
+		return state.people.has(tab)
+	return not text_pages.has(tab) or tab == "whois" or not _lines_of(tab).is_empty()
+
+func _sync_asking() -> void:
+	if state == null:
+		return
+	for source: String in people_pages:
+		people_pages[source].set_asking(state.asking(source))
+	for tab: String in ask_buttons:
+		HudStyle.pending(ask_buttons[tab], state.asking(tab))
+		if _lines_of(tab).is_empty():
+			_rebuild_text(tab)
+	HudStyle.pending(track_room_button, state.asking("track"))
+	_rebuild_scout()
+
 func show_tab(tab: String) -> void:
 	if not tab in TABS:
 		return
 	active_tab = tab
+	title.text = TITLES[tab]
 	for key: String in TABS:
 		var btn: Button = tab_buttons.get(key)
 		if btn != null:
@@ -432,6 +442,7 @@ func show_tab(tab: String) -> void:
 	custom_page.visible = tab == "custom"
 
 func refresh_all() -> void:
+	_sync_asking()
 	_rebuild_tracks()
 	_sync_pursue()
 	_rebuild_locate()
@@ -635,11 +646,15 @@ func _lines_of(tab: String) -> PackedStringArray:
 
 func _rebuild_text(tab: String) -> void:
 	var lines: PackedStringArray = _lines_of(tab)
-	text_views[tab].text = str(TEXT_PAGES[tab]["empty"]) if lines.is_empty() else AnsiText.escape("\n".join(lines))
+	var none: String = PeoplePage.ASKING if state != null and state.asking(tab) else str(TEXT_PAGES[tab]["empty"])
+	text_views[tab].text = none if lines.is_empty() else AnsiText.escape("\n".join(lines))
 
 func _rebuild_scout() -> void:
+	if state != null and not state.scouting().is_empty():
+		scout_view.text = "Scouting %s…" % state.scouting()
+		return
 	if state == null or state.scout_lines.is_empty():
-		scout_view.text = "Choose N / E / S / W / U / D"
+		scout_view.text = "Choose a direction"
 		return
 	var header: String = "Scout"
 	if not state.scout_direction.is_empty():
@@ -668,13 +683,6 @@ func _copy_locate_all() -> void:
 		lines.append(state.locate_disc)
 	if not lines.is_empty():
 		DisplayServer.clipboard_set("\n".join(lines))
-
-static func _scroll_view(view: RichTextLabel, direction: int) -> void:
-	var bar: VScrollBar = view.get_v_scroll_bar()
-	if bar == null:
-		return
-	var step: float = maxf(bar.page * 0.75, 36.0) * float(direction)
-	bar.value = clampf(bar.value + step, bar.min_value, maxf(bar.min_value, bar.max_value - bar.page))
 
 func repaint() -> void:
 	HudStyle.tint(title, &"title")

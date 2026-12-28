@@ -6,6 +6,7 @@ signal tell_requested(named: String)
 
 const NAME_WIDTH: float = 96.0
 const WHOIS_HEIGHT: float = 84.0
+const ASKING: String = "Asking MUME…"
 
 var source: String = ""
 var unasked: String = ""
@@ -61,6 +62,11 @@ func show_people(list: PlayerList) -> void:
 	var own: String = str(own_name.call()).to_lower() if own_name.is_valid() else ""
 	for person: PlayerList.Person in list.people:
 		rows.add_child(_row(person, person.name.to_lower() == own))
+
+func set_asking(on: bool) -> void:
+	HudStyle.pending(ask_button, on)
+	if note.text in [unasked, ASKING]:
+		note.text = ASKING if on else unasked
 
 func show_whois(lines: PackedStringArray, card: WhoisCard) -> void:
 	whois_view.visible = card != null or not lines.is_empty()
