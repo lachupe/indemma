@@ -10,12 +10,13 @@ verification: {"test": "collector_smoke: pending"}
 topic_plan: "self"
 fast_check: "collector_smoke"
 deep_check: "tests/test_finds_updates.py on the shipped items"
-stage: "in-progress"
+review: {"reviewer": "indemma-reviewer", "model": "opus", "day": "2026-12-28", "sha": "6dfe65a23457", "verdict": "land", "check": ["test_finds_updates.py"], "source": "review agent, two passes, 2026-12-28", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e"}
+implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
+stage: "handed-over"
 branch: "feat/share-choices-1228"
 worktree: "mume3d-share-choices"
+stage_note: "Gate 16 of 16 passed at 17a4e87aea; reviewed twice; handed to the coordinator."
 assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "machine": "archalpha", "worktree": "mume3d-share-choices", "branch": "feat/share-choices-1228", "started": "2026-12-28T20:22:24Z"}
-implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
-review: {"reviewer": "indemma-reviewer", "model": "opus", "day": "2026-12-28", "sha": "6dfe65a23457", "verdict": "land", "check": ["test_finds_updates.py"], "source": "review agent, two passes, 2026-12-28", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e"}
 ---
 
 # FIX.2224 — Examined bulletin boards are kept and sent as items, with the names and headings players wrote
