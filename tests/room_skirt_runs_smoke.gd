@@ -54,8 +54,10 @@ func found_in_play() -> void:
 	var policy := DiscoveryPolicy.of(map)
 	policy.configure(map, {}, true)
 	check(BuildingIndex.resolved(map, "owners").has("home"), "the room's facts are the kept kind")
-	BuildingIndex.resolved(map, "sockets").erase("home")
-	check(not RoomBuild.new(map, overlay).bake_sides("home")[Grid.SIDES.find("north")].has("storey_top"), "and its wall is its own, under no storey above")
+	var sockets := BuildingIndex.resolved(map, "sockets")
+	sockets["home"] = Vector2((sockets["home"] as Vector2).x, 0.0)
+	var north: Dictionary = RoomBuild.new(map, overlay).bake_sides("home")[Grid.SIDES.find("north")]
+	check(north.has("shut_runs") and not north.has("storey_top"), "and its wall holds both forms, under no storey above")
 	check(not faced(map, overlay), "before the find the whole wall needs no face over the way")
 	policy.learn("home", "north")
 	check(faced(map, overlay), "found in play, the door has its wall closed above it in the room built again")
