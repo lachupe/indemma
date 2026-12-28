@@ -277,12 +277,13 @@ func place_model(path: String, across: float, deep: float, tallest: float, aside
 		model_coats.clear()
 	for each: Array in found:
 		var solid: Material = model_material(each[2])
-		var fade_source: Material = each[2]
-		if path == RoomTrees.PlatformOak.PATH and each[2].has_meta(Palette.CANOPY_CUTOUT):
-			var leaf := Palette.shade(each[2], model_look.get("tint", Palette.COUNTRY), float(model_look.get("saturation", Palette.SATURATION)))
+		var source: Material = each[2]
+		var cards: bool = path == RoomTrees.PlatformOak.PATH and source.has_meta(Palette.CANOPY_CUTOUT)
+		if cards:
+			var leaf := Palette.shade(source as StandardMaterial3D, model_look.get("tint", Palette.COUNTRY), float(model_look.get("saturation", Palette.SATURATION)))
 			solid = TreeStand.crown_material(leaf, "", each[0], 0)
-			fade_source = solid
-		var coats: Array[Material] = [solid, MaterialLibrary.faded_model(fade_source, FADE_OPACITY)]
+		var faded_coat := leaf_veil(solid) if cards else MaterialLibrary.faded_model(source, FADE_OPACITY)
+		var coats: Array[Material] = [solid, faded_coat]
 		var piece: MeshInstance3D = add_piece(each[0], seat * (each[1] as Transform3D), coats[0], label)
 		piece.set_meta("faded_material", coats[1]); piece.set_meta(HouseDoor.LEAF, each[3])
 		if claim and model_coats.is_empty():
@@ -1258,6 +1259,11 @@ func build_shaft_rim(stairwell: Dictionary, look: Dictionary, place: String) -> 
 		var bar := ShapeLibrary.make_box(rail[0])
 		add_piece(bar, Transform3D(Basis(), (rail[1] as Vector3) + Vector3(0.0, over, 0.0)), material, "Rail")
 
+static func leaf_veil(solid: Material) -> ShaderMaterial:
+	var veil := solid.duplicate() as ShaderMaterial
+	veil.set_shader_parameter("veil", 1.0 - FADE_OPACITY)
+	return veil
+
 func build_tree_model_rim(stairwell: Dictionary, look: Dictionary) -> bool:
 	var platform: float = float(stairwell.get(WayMouth.TREE_PLATFORM, 0.0))
 	var mesh: Mesh = RoomTrees.model_mesh(WayMouth.tree_model_of(stairwell), platform)
@@ -1269,7 +1275,10 @@ func build_tree_model_rim(stairwell: Dictionary, look: Dictionary) -> bool:
 	if mesh.has_meta(Palette.CANOPY_CUTOUT) and mesh is ArrayMesh:
 		var parts := RoomTrees.PlatformOak.parts(mesh as ArrayMesh)
 		for surface: int in range(parts.size()):
-			add_piece(parts[surface], pose, RoomTrees.model_material(mesh, surface, tint, saturation), RoomTrees.MODEL_NODE)
+			var solid := RoomTrees.model_material(mesh, surface, tint, saturation)
+			var part := add_piece(parts[surface], pose, solid, RoomTrees.MODEL_NODE)
+			if surface == RoomTrees.PlatformOak.LEAVES:
+				part.set_meta("faded_material", leaf_veil(solid))
 	else:
 		add_piece(mesh, pose, RoomTrees.model_shade(mesh, 0, tint, saturation), RoomTrees.MODEL_NODE)
 	return true
