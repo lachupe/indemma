@@ -119,6 +119,12 @@ class HavensMiniatureHalls(unittest.TestCase):
                 self.assertIn(strips, [sum(p["part"] == "roof_plane" for p in held) for held in plans], hall["id"])
                 mesh, place = self.drawn(town, hall)
                 points = np.asarray(mesh.verts) * np.array([-1.0, 1.0, -1.0])
+                ridge = hall["roof"]["ridge"]
+                self.assertGreater(ridge["crest"], ridge["y"])
+                for end in ridge["v"]:
+                    x, z = (end, 0.0) if ridge["axis"] == 0 else (0.0, end)
+                    spot = place.at(x, ridge["crest"], z)
+                    self.assertLess(np.abs(points - spot).sum(1).min(), 1e-6, hall["id"])
                 for side, held in hall["roof"]["slopes"].items():
                     self.assertGreaterEqual(len(held), 4, "a kit roof is curved in several facets")
                     for strip in held:
@@ -128,6 +134,14 @@ class HavensMiniatureHalls(unittest.TestCase):
                 for end in hall["roof"]["gables"]:
                     if hall["beside"].get(end):
                         continue
+                    gable = hall["roof"]["gables"][end]
+                    for row in gable.get("gallery", []):
+                        if row["part"] == "gable_deck":
+                            self.assertLess(gable["out"], place.half[end])
+                        depth, along = halls.out_and_along(end, row["origin"])
+                        w, h, d = (length / 2 for length in row["size"])
+                        spot = place.on(end, depth + d, along + w, row["origin"][1] + h)
+                        self.assertLess(np.abs(points - spot).sum(1).min(), 1e-6, row["key"])
                     lights = [light for light in hall["roof"]["lights"] if light["side"] == end]
                     for light in lights:
                         spot = place.on(end, light["out"], light["along"], light["head"])
