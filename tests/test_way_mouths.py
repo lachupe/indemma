@@ -2,8 +2,10 @@ import math
 import unittest
 
 from bake.coarse_plan import plan_world as pw
-from bake.side_pieces import foot_course, way_mouths
+from bake.shared.grid import LEVEL_HEIGHT
+from bake.side_pieces import foot_course, side_portals, way_mouths
 from bake.side_pieces import side_frames as sf
+from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_pieces as sp
 from tests.test_side_kits import face as kit_face
 
@@ -100,6 +102,42 @@ class UnderAWay(unittest.TestCase):
         wall = {"key": "low:north|", "a": "low", "dir_a": "north", "kind": "closed", "kit_a": stone}
         self.assertEqual(list(self.laid_under_the_cut(wall)), ["over:south|"], "with no way on the line the same gap takes a course")
         self.assertEqual(self.laid_under_the_cut(dict(self.way, kit_b=stone)), {})
+
+
+class UnderAWayThroughAGate(unittest.TestCase):
+    """Frame space:moria, 37854's way north down to 37853, a storey apart, under 37852's south wall."""
+    ROWS = {"37852": [129.5, -210.5, 1.0, 1.0, -8, 0.0, 1.0, "kkkk"], "37853": [129.5, -210.5, 1.0, 1.0, -9, 1.0, 1.0, "-kkk"],
+            "37854": [129.5, -211.5, 1.0, 1.0, -8, -2.001, 1.0, "-k-k"]}
+    GATE = "wallkits/dwarven/gate"
+    WAY = {"key": "37853:south|37854:north", "a": "37853", "b": "37854", "dir_a": "south", "dir_b": "north", "kind": "open", "exit_a": True,
+           "exit_b": True, "discovery": {"secret": False, "secret_a": False, "secret_b": False}, "doorway": {"file": GATE, "piece": "gate"}}
+
+    def cut(self, way):
+        base = {"rooms": {rid: {} for rid in self.ROWS}}
+        world = {"rooms": {"37852": {}, "37854": {}}, "way_sides": {}}
+        g = foot_course._frame("37852:south|", pw.stretch_of(sf.storey_rooms(base, self.ROWS, ["37852"]), {"key": "37852:south|", "a": "37852", "dir_a": "south"}), "south")
+        wall = sp.Piece(g, "kit:wall", "kit_wall", g.L / 2.0, 0.0, 0.01, g.L / 2.0, 6.15, g.face_yaw, 0, 0.0, 1000.0, "kit", wr=g.L / 2.0)
+        wall.z = -2.0
+        pieces = {"37852:south|": [wall]}
+        faces = [side_portals.one_face(way, k) for k in ("a", "b")]
+        way_mouths.cut(pieces, world, base, self.ROWS, {f["a"]: [f] for f in faces})
+        return sorted((g.uv(p.x, p.y)[0], p.z, p.z + p.h) for p in pieces["37852:south|"])
+
+    def test_the_wall_over_a_way_from_another_storey_opens_to_the_gate_s_top(self):
+        parts = self.cut(self.WAY)
+        self.assertEqual(len(parts), 3, parts)
+        over = -8 * LEVEL_HEIGHT + 0.0
+        gate_top = -9 * LEVEL_HEIGHT + 1.0 + sk.bounds(self.GATE)[1]
+        self.assertGreater(gate_top, over)
+        self.assertAlmostEqual(parts[1][1], gate_top - over, places=2)
+        self.assertAlmostEqual(parts[1][2], 4.15, places=2)
+        self.assertEqual([parts[0][1], parts[2][1]], [-2.0, -2.0])
+
+    def test_a_way_hidden_from_either_face_leaves_the_wall_over_it_whole(self):
+        for face in ("a", "b"):
+            hidden = dict(self.WAY, discovery={"secret": True, "secret_a": face == "a", "secret_b": face == "b"})
+            self.assertEqual(len(self.cut(hidden)), 1, face)
+
 
 
 if __name__ == "__main__":
