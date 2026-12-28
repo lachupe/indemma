@@ -1,22 +1,20 @@
 ---
 id: "PERF.301"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Shaders track"
+owner: "unassigned"
 verification: {"measurement": "Per-case Mobile first-use changes with full replay control and alternate order"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_warmup_smoke"
 deep_check: "GPU Mobile fixture, unchanged inputs and zero DRAW requests"
-review: {"reviewer": "Codex GPT-6 /root/review301", "model": "Codex GPT-6 high", "day": "2026-12-28", "sha": "b9af4e796c71", "verdict": "land", "measured": "Mobile after replay 14 extra specializations in both orders, 13 after all 575. River isolation removed 14 dry but raised wet 412 to 442 and combined 871 to 885. Zero DRAW.", "source": "storage/perf/replay-pace-1228/review301.md", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
 implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Shaders track"]
-stage: "baking"
-branch: "docs/mobile-specializations-1228@b9af4e796c719e36fd22a52f6fb793868555b170"
-worktree: "mume3d-specializations-1228"
-stage_note: "package nb7"
-assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-specializations-1228", "branch": "docs/mobile-specializations-1228@b9af4e796c719e36fd22a52f6fb793868555b170", "started": "2026-12-28T12:13:00Z"}
+landed: "b9af4e796c71 2026-12-28"
+landed_work: "b9af4e796c71"
+review: {"reviewer": "Codex GPT-6 /root/review301", "model": "Codex GPT-6 high", "day": "2026-12-28", "sha": "b9af4e796c71", "verdict": "land", "measured": "Mobile after replay 14 extra specializations in both orders, 13 after all 575. River isolation removed 14 dry but raised wet 412 to 442 and combined 871 to 885. Zero DRAW.", "source": "storage/perf/replay-pace-1228/review301.md", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "landed": "b9af4e796c71 2026-12-28"}
+closed: "2026-12-28"
 ---
 
 # PERF.301 — Attribute the fourteen Mobile specialization requests after replay
