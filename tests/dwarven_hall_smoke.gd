@@ -70,7 +70,7 @@ func run() -> void:
 	check(Hall.finish_of("dotted with marble pillars") == Hall.Finish.MARBLE, "Read pillar stone")
 	check(Hall.finish_of("tall obsidian pillars rise") == Hall.Finish.OBSIDIAN, "Read volcanic glass")
 	check(Hall.finish_of("pillars spun with glittering threads of metal") == Hall.Finish.THREADED, "Read metal inlay")
-	var radius := float(PropNames.kinds()["column"]["footprint"])
+	var radius := float(PropNames.kind_row("column")["footprint"])
 	for height: float in [1.65, 4.15, 11.8]:
 		var extent := Hall.column(height).get_aabb()
 		check(is_zero_approx(extent.position.y) and is_equal_approx(extent.end.y, height), "Fit column to measured vault")
