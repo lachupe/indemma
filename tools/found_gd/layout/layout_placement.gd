@@ -129,11 +129,11 @@ static func far_cells(layout: MapLayout, room: String, normal: Vector3i) -> int:
 	return maxi(0, first_beyond - 1 - (cell.x * normal.x + cell.y * normal.y))
 
 
-static func face_taken(layout: MapLayout, front_room: String, side: int, at: Vector2, size: Vector2, round_middle: bool) -> bool:
+static func face_taken(layout: MapLayout, front_room: String, side: int, at: Vector2, size: Vector2, round_middle: bool, beyond: int = 0) -> bool:
 	if side < 0 or size.x <= 0.0 or size.y <= 0.0:
 		return false
 	var front_cell: Vector3i = layout.cell_of(front_room)
-	var across: Vector3i = front_cell + Grid.OFFSETS[side]
+	var across: Vector3i = front_cell + Grid.OFFSETS[side] * (1 + beyond)
 	var climbed: bool = false
 	for room: Variant in layout.rooms_at(layout.frame_of(front_room), across):
 		var id: String = str(room)
@@ -795,7 +795,7 @@ static func place(layout: MapLayout, record: Dictionary, sky: SkyRule) -> void:
 		var house_size: Vector2 = Vector2.ONE * (Grid.SIZE * LEGEND_HOUSE)
 		var in_miniature: bool = parent != MapLayout.WORLD and str((layout.frames.spaces.get(parent, {}) as Dictionary).get("display", "")) == "miniature"
 		if reach[0] >= 1 and not in_miniature and not bool(stated["by_hand"]) \
-				and not face_taken(layout, front_room, side, house, house_size, false) \
+				and not face_taken(layout, front_room, side, house, house_size, false, beyond) \
 				and not over_open_ground(layout, parent, edge_cell + normal, sky):
 			at = house
 			size = house_size

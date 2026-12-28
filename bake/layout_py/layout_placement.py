@@ -303,11 +303,11 @@ def far_cells(layout, room, normal):
     return max(0, first_beyond - 1 - (cell[0] * normal[0] + cell[1] * normal[1]))
 
 
-def face_taken(layout, front_room, side, at, size, round_middle):
+def face_taken(layout, front_room, side, at, size, round_middle, beyond=0):
     if side < 0 or size[0] <= 0.0 or size[1] <= 0.0:
         return False
     front_cell = ml.cell_of(layout, front_room)
-    across = gm.add3i(front_cell, ml.OFFSETS[side])
+    across = gm.add3i(front_cell, gm.mul3i(ml.OFFSETS[side], 1 + beyond))
     climbed = False
     for room in ml.rooms_at(layout, ml.frame_of(layout, front_room), across):
         id = str(room)
@@ -1030,7 +1030,7 @@ def place(layout, record, sky):
         house_size = gm.mul2(gm.ONE2, grid.CELL_UNITS * LEGEND_HOUSE)
         in_miniature = parent != ml.WORLD and str(layout.frames.spaces.get(parent, {}).get("display", "")) == "miniature"
         if reach[0] >= 1 and not in_miniature and not bool(stated["by_hand"]) \
-                and not face_taken(layout, front_room, side, house, house_size, False) \
+                and not face_taken(layout, front_room, side, house, house_size, False, beyond) \
                 and not over_open_ground(layout, parent, gm.add3i(edge_cell, normal), sky):
             at = house
             size = house_size

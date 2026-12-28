@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from bake.layout_py import layout_placement  # noqa: E402
+from bake.layout_py import layout_placement, map_layout  # noqa: E402
 from bake.layout_py.godot_values import Vector2, Vector3i  # noqa: E402
 from tests.test_layout_spaces import joined, layout_of  # noqa: E402
 
@@ -46,12 +46,22 @@ class FarEdge(unittest.TestCase):
         self.assertEqual(layout_placement.far_cells(layout, "1", NORTH), 0)
 
 
-def home_beside(size, centre, front_dir="north"):
-    layout = layout_of(joined({"1": (0, 0, 0), "2": (0, 5, 0)}, []))
+def home_layout(size, centre, climb=None):
+    cells = {"1": (0, 0, 0), "2": (0, 5, 0)}
+    ways = []
+    if climb:
+        cells["3"] = climb
+        ways = [("1", "up", "3")]
+    layout = layout_of(joined(cells, ways))
     layout._catalogue_ref.rule_settings.props.update({"fit_reach": 12, "miniature_floor": 0.25, "inside_spot": 7.0})
     layout.rects.sizes["1"] = Vector2(*size)
     layout.rects.centres["1"] = Vector2(*centre)
     layout.places.local["2"] = Vector3i(0, 5, 0)
+    return layout
+
+
+def home_beside(size, centre, front_dir="north"):
+    layout = home_layout(size, centre)
     front = {"room": "1", "dir": front_dir, "to": "2"}
     layout.doors.front_ways["space:home"] = front
     layout.frames.spaces["space:home"] = {}
@@ -72,6 +82,20 @@ class LegendHomeBeyondTheRoom(unittest.TestCase):
         record = home_beside((1.0, 2.0), (0.0, 0.5))
         self.assertTrue(record["legend_house"])
         self.assertEqual(record["front_fit"]["at"], Vector2(0.0, 2.0))
+
+    def test_an_off_centre_half_cell_room_over_its_cell_line_sends_the_house_a_cell_further(self):
+        layout = long_room((0.5, 0.5), (0.5, 0.0))
+        self.assertEqual(layout_placement.far_cells(layout, "1", EAST), 1)
+        record = home_beside((0.5, 0.5), (0.5, 0.0), "east")
+        self.assertTrue(record["legend_house"])
+        self.assertEqual(record["front_fit"]["at"], Vector2(2.0, 0.0))
+
+    def test_the_climb_is_looked_for_on_the_cell_the_house_takes(self):
+        layout = home_layout((1.0, 2.0), (0.0, 0.5), climb=(0, 2, 0))
+        side = map_layout.HORIZONTAL.index("north")
+        at, size = Vector2(0.0, 32.0), Vector2(16.0, 16.0)
+        self.assertTrue(layout_placement.face_taken(layout, "1", side, at, size, False, 1))
+        self.assertFalse(layout_placement.face_taken(layout, "1", side, at, size, False))
 
 
 if __name__ == "__main__":

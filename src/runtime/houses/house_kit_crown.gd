@@ -162,7 +162,8 @@ static func outer_row(key: String) -> Dictionary:
 
 static func portal_plan(space_id: String, way: String = "", whole: bool = true) -> Dictionary:
 	var of_way := outer_row(space_id + "|" + way)
-	return outer_row(space_id) if whole and of_way.is_empty() else of_way
+	var row := outer_row(space_id) if whole and of_way.is_empty() else of_way
+	return {} if TypedRead.flag(row, "legend") else row
 
 
 static func gem_plan(space_id: String) -> Dictionary:
@@ -189,7 +190,7 @@ static func way_ids() -> Array[String]:
 
 
 static func has_space(space_id: String) -> bool:
-	return not outer_row(space_id).is_empty()
+	return not portal_plan(space_id).is_empty()
 
 
 static func _roof_cap(tool: SurfaceTool, size: Vector3, pose: Transform3D, straw: bool) -> void:
