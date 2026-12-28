@@ -14,7 +14,6 @@ const RAGGED: float = 0.22
 const TOOTH := Vector2(0.4, 0.65)
 const TOOTH_SHARE: float = 0.35
 const TWO_DEEP: float = 0.45
-const STUMP := Vector2(1.1, 1.7)
 const PULLED: float = 0.15
 const HEAP_OUT: float = 3.8
 const HEAPS: Array[Vector2] = [Vector2(5.0, 2.8), Vector2(2.8, 5.2), Vector2(5.0, -2.8), Vector2(2.8, -5.2),
@@ -180,9 +179,9 @@ static func held_runs(gone: Array[PackedVector2Array], from: Vector2, to: Vector
 		return [Vector2(0.0, length)]
 	var runs: Array[Vector2] = []
 	for end: int in range(2):
-		var stump: float = lerpf(STUMP.x, STUMP.y, fposmod(from.x * 0.37 + from.y * 0.61 + end * 0.53, 1.0))
-		var reach: float = maxf(ends[end] - PULLED, stump)
-		runs.append(Vector2(0.0, reach) if end == 0 else Vector2(length - reach, length))
+		var reach: float = ends[end] - PULLED
+		if reach > 0.0:
+			runs.append(Vector2(0.0, reach) if end == 0 else Vector2(length - reach, length))
 	return runs
 
 static func fallen_spots(roof: String, gone: Array[PackedVector2Array], holes: Array[Vector3], way_up: Rect2) -> Array[Vector2]:
