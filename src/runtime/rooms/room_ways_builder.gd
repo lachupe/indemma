@@ -69,7 +69,8 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		and KitStair.draws(stair_kit, kind, material, WayMouth.finish_of(anchor), reach, size, direction == "up")
 	var timber_rail := not arrow_only and kind == "stairs" and material == "wood" and WayMouth.finish_of(anchor) == WayShape.FINISHED \
 		and KitStair.has_tracery(stair_kit, size, direction == "up") and hand_model(view, direction).is_empty() \
-		and not asked_for(model, room_words(view)) and KitStair.files(stair_kit).all(func(path: String) -> bool: return ResourceLoader.exists(path))
+		and room_words(view).contains("ornate stair") and not asked_for(model, room_words(view)) \
+		and KitStair.files(stair_kit).all(func(path: String) -> bool: return ResourceLoader.exists(path))
 	if timber_rail:
 		model = ""
 	if of_kit:
