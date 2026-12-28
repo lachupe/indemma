@@ -22,25 +22,20 @@ CENTRE = (162.0, -74.0)
 LIMITS = (20000, 5000, 300)
 SUFFIXES = ("", "_LOD1", "_LOD2")
 HALF = 7.45
-CORNER = 1.4
-GRID = (58, 25, 7)
+GRID = (64, 30, 9)
 HILL = (-0.4, 0.0)
-HILL_REACH = (7.0, 2.6, 3.5, 2.2)
-HILL_TALL = 2.3
-TERRACE = 0.42
-FLARE = 0.45
-LEAN = 0.6
-BANK = 0.13
+HILL_REACH = (3.8, 3.1, 3.5, 3.4)
+HILL_TALL = 2.9
+STEP_HIGH = 0.5
 FIRST_CELL = (159.0, -56.0)
 PER_CELL = 2.0
 
 GRASS = srgb_hex("6f8a3c")
 GRASS_DEEP = srgb_hex("587536")
-TURF = srgb_hex("66873a")
 TURF_LIGHT = srgb_hex("7a9642")
 EARTH = srgb_hex("7d6444")
 MUD = srgb_hex("55432f")
-ROAD = srgb_hex("a8916a")
+ROAD = srgb_hex("9c8460")
 PLASTER = srgb_hex("d9c59a")
 STONE = srgb_hex("a59f90")
 TIMBER = srgb_hex("8a6b47")
@@ -68,43 +63,61 @@ def bed(cx: float, cy: float) -> tuple[float, float]:
 
 
 ENTRANCE, FOOT, FORGE, ROW_NEAR, ROW_MIDDLE, ROW_FAR = bed(159, -59), bed(159, -58), bed(160, -58), bed(158, -58), bed(157, -58), bed(156, -58)
-GRANGE, GAMGEE_GARDEN, TWOFOOT_GARDEN = bed(158, -59), bed(156, -57), bed(157, -57)
+GRANGE, GAMGEE_GARDEN = bed(158, -59), bed(156, -57)
 EAST_ROAD, OVERHILL_EAST, OVERHILL = bed(160, -56), bed(160, -55), bed(159, -55)
-PURPLE, PEN, GREEN_HOME, DESERTED, SOCIETY, SUMMIT = bed(161, -57), bed(161, -56), bed(161, -55), bed(158, -55), bed(160.5, -54), bed(159, -56)
+PURPLE, PEN, GREEN_HOME, DESERTED, SOCIETY = bed(161, -57), bed(161, -56), bed(161, -55), bed(158, -55), bed(160.5, -54)
 CREST_TURN = (0.5, -2.4)
+BAG_END_GATE = (-0.5, 1.6)
 
 SOUTH_EDGE, NORTH_EDGE = (ENTRANCE[0], HALF), (OVERHILL[0], -HALF)
 LANES = {
     "road": ([SOUTH_EDGE, ENTRANCE, FOOT, (0.02, 3.1), (0.35, 2.4), (0.95, 2.02), (1.6, 1.72), (2.0, 1.1), EAST_ROAD, (2.1, -1.1),
               (1.8, -1.8), (1.15, -2.1), CREST_TURN, (0.08, -3.0), (-0.1, -3.9), (-0.1, -4.6), NORTH_EDGE], 0.62),
-    "bagshot": ([FOOT, ROW_NEAR, (-3.1, 4.12), ROW_MIDDLE, (-5.0, 3.9), ROW_FAR], 0.42),
+    "bagshot": ([FOOT, ROW_NEAR, (-3.1, 4.12), ROW_MIDDLE, (-5.0, 3.85), ROW_FAR], 0.4),
     "forge": ([FOOT, (1.3, 4.05), (FORGE[0] - 0.2, FORGE[1])], 0.36),
     "grange": ([(0.0, 5.6), (-0.6, 5.95), (GRANGE[0] + 0.75, GRANGE[1])], 0.3),
-    "twofoot": ([ROW_MIDDLE, (-3.95, 3.0), (TWOFOOT_GARDEN[0], 2.35)], 0.22),
-    "gamgee": ([ROW_FAR, (-5.95, 3.0), (GAMGEE_GARDEN[0], 2.35)], 0.22),
+    "twofoot": ([ROW_MIDDLE, (-4.05, 3.1), (-3.85, 2.3), (-3.95, 1.55)], 0.2),
+    "gamgee": ([ROW_FAR, (-5.95, 3.2), (-5.8, 2.4), (-5.55, 1.7)], 0.2),
     "west": ([CREST_TURN, (-0.8, -2.15), (DESERTED[0] + 0.55, DESERTED[1])], 0.3),
     "east": ([OVERHILL_EAST, (2.8, -2.05), (GREEN_HOME[0] - 0.55, GREEN_HOME[1])], 0.3),
     "society": ([OVERHILL_EAST, (2.3, -2.8), (SOCIETY[0], SOCIETY[1] + 0.3)], 0.3),
-    "summit": ([CREST_TURN, (0.35, -1.35), (-0.25, -0.75), SUMMIT], 0.26),
+    "summit": ([CREST_TURN, (0.95, -1.35), (1.25, -0.2), (1.05, 0.95), (0.45, 1.75), (-0.1, 1.85), BAG_END_GATE], 0.3),
 }
 
+ROW_Z = 2.95
 HOMES = (
-    ("gamgee", (-6.0, 1.45), (0.0, 1.0), 1.25, 0.82, 1.0, YELLOW_DOOR, 2, "home"),
-    ("twofoot", (-4.1, 1.25), (0.0, 1.0), 1.3, 0.85, 1.0, BLUE_DOOR, 2, "home"),
-    ("row-middle", (-2.95, 3.05), (0.0, 1.0), 1.0, 0.68, 0.8, BROWN_DOOR, 1, "home"),
-    ("row-far", (-5.05, 2.85), (0.0, 1.0), 0.95, 0.66, 0.8, GREEN_DOOR, 1, "home"),
-    ("row-end", (-6.85, 3.15), (0.0, 1.0), 0.8, 0.62, 0.7, BROWN_DOOR, 1, "home"),
-    ("bag-end", (-0.75, 1.15), (0.0, 1.0), 1.55, 0.92, 1.0, GREEN_DOOR, 2, "home"),
-    ("sealed", (PURPLE[0] + 0.45, PURPLE[1] + 0.2), (-1.0, 0.0), 1.3, 0.9, 1.1, PURPLE_DOOR, 1, "sealed"),
-    ("green-home", (GREEN_HOME[0], GREEN_HOME[1]), (-1.0, 0.0), 1.3, 0.85, 1.0, BRIGHT_DOOR, 1, "large-window"),
-    ("deserted", (DESERTED[0], DESERTED[1]), (1.0, 0.0), 1.15, 0.72, 0.9, FADED_DOOR, 2, "worn"),
-    ("society", (SOCIETY[0] + 0.1, SOCIETY[1] - 0.2), (0.0, 1.0), 1.55, 0.85, 1.1, BROWN_DOOR, 1, "home"),
-    ("overhill-west", (-1.35, -3.65), (1.0, 0.0), 0.9, 0.6, 0.75, BROWN_DOOR, 1, "home"),
-    ("overhill-north", (-1.55, -5.2), (1.0, 0.0), 0.95, 0.62, 0.8, BLUE_DOOR, 1, "home"),
-    ("overhill-far", (1.25, -5.3), (-1.0, 0.0), 0.9, 0.6, 0.75, YELLOW_DOOR, 1, "home"),
+    ("gamgee", (-5.55, 1.45), (0.0, 1.0), 1.25, 0.42, YELLOW_DOOR, (-0.34, -0.2, 0.22, 0.36), "home"),
+    ("twofoot", (-3.95, 1.3), (0.0, 1.0), 1.3, 0.43, BLUE_DOOR, (-0.34, 0.22, 0.36), "home"),
+    ("row-end", (-6.3, ROW_Z - 0.1), (0.0, 1.0), 0.66, 0.4, BROWN_DOOR, (0.3,), "home"),
+    ("row-2", (-5.4, ROW_Z - 0.05), (0.0, 1.0), 0.62, 0.38, BLUE_DOOR, (-0.3,), "home"),
+    ("row-far", (-4.55, ROW_Z), (0.0, 1.0), 0.7, 0.42, GREEN_DOOR, (0.3,), "home"),
+    ("row-4", (-3.45, ROW_Z + 0.05), (0.0, 1.0), 0.62, 0.38, YELLOW_DOOR, (0.3,), "home"),
+    ("row-middle", (-2.6, ROW_Z + 0.1), (0.0, 1.0), 0.72, 0.43, BROWN_DOOR, (-0.31,), "home"),
+    ("row-6", (-1.65, ROW_Z + 0.05), (0.0, 1.0), 0.64, 0.39, FADED_DOOR, (0.3,), "home"),
+    ("bag-end", (-0.5, 1.05), (0.0, 1.0), 1.55, 0.66, GREEN_DOOR, (-0.36, -0.2, 0.25, 0.38), "bag-end"),
+    ("sealed", (PURPLE[0] + 0.45, PURPLE[1] + 0.2), (-1.0, 0.0), 0.85, 0.46, PURPLE_DOOR, (0.3,), "sealed"),
+    ("green-home", (GREEN_HOME[0], GREEN_HOME[1]), (-1.0, 0.0), 0.9, 0.48, BRIGHT_DOOR, (0.27,), "large-window"),
+    ("deserted", (DESERTED[0], DESERTED[1]), (1.0, 0.0), 0.75, 0.4, FADED_DOOR, (-0.3, 0.3), "worn"),
+    ("society", (SOCIETY[0] + 0.1, SOCIETY[1] - 0.2), (0.0, 1.0), 1.4, 0.45, BROWN_DOOR, (-0.34, 0.2, 0.36), "home"),
+    ("overhill-west", (-1.3, -3.55), (1.0, 0.0), 0.62, 0.38, BROWN_DOOR, (0.3,), "home"),
+    ("overhill-mid", (-1.45, -4.4), (1.0, 0.0), 0.66, 0.4, GREEN_DOOR, (-0.3,), "home"),
+    ("overhill-north", (-1.35, -5.25), (1.0, 0.0), 0.6, 0.37, BLUE_DOOR, (0.3,), "home"),
+    ("overhill-far", (1.3, -5.25), (-1.0, 0.0), 0.62, 0.38, YELLOW_DOOR, (0.3,), "home"),
+    ("overhill-low", (1.35, -4.35), (-1.0, 0.0), 0.66, 0.4, BROWN_DOOR, (-0.3,), "home"),
 )
-FORGE_HOUSE = (FORGE[0] + 0.05, FORGE[1] - 0.75, FORGE[0] + 1.45, FORGE[1] + 0.55)
-GRANGE_HOUSE = (GRANGE[0] - 0.65, GRANGE[1] - 0.6, GRANGE[0] + 0.55, GRANGE[1] + 0.6)
+FORGE_HOUSE = (FORGE[0] + 0.05, FORGE[1] - 0.6, FORGE[0] + 1.15, FORGE[1] + 0.35)
+GRANGE_HOUSE = (GRANGE[0] - 0.55, GRANGE[1] - 0.5, GRANGE[0] + 0.45, GRANGE[1] + 0.5)
+BANKS = (
+    ((-4.15, 2.5), (2.8, 0.95), 0.62, 4),
+    ((-4.5, 0.6), (2.6, 1.7), 1.25, 4),
+    ((-2.55, 0.1), (1.9, 2.1), 1.45, 4),
+    ((1.1, -0.9), (1.5, 1.6), 1.1, 2),
+    ((-2.15, -4.4), (0.95, 1.7), 0.55, 2),
+    ((2.15, -4.8), (0.95, 1.3), 0.5, 2),
+    ((5.0, -2.0), (0.95, 1.1), 0.6, 2),
+    ((5.35, 2.2), (0.9, 1.0), 0.55, 2),
+)
+FRONT_FLAT, FRONT_RISE = 0.17, 0.22
 
 
 def smooth(t: float) -> float:
@@ -112,15 +125,59 @@ def smooth(t: float) -> float:
     return t * t * (3.0 - 2.0 * t)
 
 
-def raw_hill(x: float, z: float) -> float:
+def keep(x: float, z: float) -> float:
+    turn = math.atan2(z, x)
+    wobble = 0.035 * math.sin(3.0 * turn + 0.8) + 0.025 * math.sin(7.0 * turn + 2.2) + 0.014 * math.sin(13.0 * turn + 0.4)
+    share = (abs(x / HALF) ** 2.6 + abs(z / HALF) ** 2.6) ** (1.0 / 2.6)
+    return min((0.985 + wobble - share) * HALF, HALF - max(abs(x), abs(z)))
+
+
+def hill(x: float, z: float) -> float:
     west, east, south, north = HILL_REACH
     dx, dz = x - HILL[0], z - HILL[1]
-    reach = math.hypot(dx / (east if dx > 0 else west), dz / (south if dz > 0 else north))
-    return HILL_TALL * max(0.0, 1.0 - reach * reach)
+    turn = math.atan2(dz, dx)
+    uneven = 1.0 + 0.09 * math.sin(3.0 * turn + 1.1) + 0.06 * math.sin(5.0 * turn + 0.3)
+    reach = math.hypot(dx / (east if dx > 0 else west), dz / (south if dz > 0 else north)) / uneven
+    return HILL_TALL * max(0.0, 1.0 - reach * reach) ** 1.45
+
+
+def banks(x: float, z: float) -> float:
+    found = []
+    for (cx, cz), (rx, rz), tall, crisp in BANKS:
+        reach = ((x - cx) / rx) ** 2 + abs((z - cz) / rz) ** (crisp if z > cz else 2)
+        found.append(tall * smooth((1.0 - reach) * 1.1))
+    return max(found)
+
+
+def land_form(x: float, z: float) -> float:
+    main, side = hill(x, z), banks(x, z)
+    joined = max(main, side) + 0.3 * min(main, side)
+    face_south = smooth((z + 0.4) / 1.0) * smooth((-x - 0.6) / 0.9) * smooth(joined / 0.5)
+    stepped = joined + 0.055 * math.sin(math.tau * joined / STEP_HIGH) * face_south
+    rough = 0.045 * small_ground.wander(1.9 * x, 1.9 * z) * smooth(joined / 0.6)
+    return max(0.0, stepped + rough)
+
+
+SILLS = tuple(land_form(row[1][0] + row[2][0] * 0.05, row[1][1] + row[2][1] * 0.05) for row in HOMES)
 
 
 def height(x: float, z: float) -> float:
-    return raw_hill(x, z)
+    high = land_form(x, z)
+    for row, sill in zip(HOMES, SILLS, strict=True):
+        _, at, facing, wide, tall = row[:5]
+        ahead = (x - at[0]) * facing[0] + (z - at[1]) * facing[1]
+        across = abs((x - at[0]) * facing[1] - (z - at[1]) * facing[0])
+        if across > wide / 2 + 0.6 or ahead > 0.6 or ahead < -1.5:
+            continue
+        back = -ahead
+        side = 1.0 - smooth((across - wide / 2) / 0.6)
+        court = side * (1.0 - smooth((-back - 0.05) / 0.45)) * (1.0 - smooth((back - FRONT_FLAT) / FRONT_RISE))
+        high += (sill - high) * court
+        dome = max(0.0, 1.0 - (across / (wide / 2 + 0.55)) ** 2) ** 0.6
+        cover = sill + (tall + 0.08) * dome * (1.0 - smooth((back - 0.55) / 0.9))
+        raised = smooth((back - FRONT_FLAT) / FRONT_RISE)
+        high += max(0.0, cover - high) * raised * smooth(way_reach(x, z) / 0.3) * smooth(keep(x, z) / 0.8)
+    return high - 0.015 + 0.03 * smooth(keep(x, z) / 0.9)
 
 
 def laid(x: float, z: float, level: int) -> float:
@@ -138,18 +195,39 @@ def laid(x: float, z: float, level: int) -> float:
     return corner + fx * (near_right - corner) + fz * (near_left - corner)
 
 
-def keep(x: float, z: float) -> float:
-    dx, dz = max(abs(x) - (HALF - CORNER), 0.0), max(abs(z) - (HALF - CORNER), 0.0)
-    return CORNER - math.hypot(dx, dz) if dx or dz else HALF - max(abs(x), abs(z))
+def on_ground(level: int):
+    return lambda x, z: laid(float(x), float(z), level)
+
+
+def slope(x: float, z: float) -> np.ndarray:
+    step = 0.12
+    lean = np.array([(height(x - step, z) - height(x + step, z)) / (2 * step), 1.0, (height(x, z - step) - height(x, z + step)) / (2 * step)])
+    return lean / np.linalg.norm(lean)
+
+
+def way_reach(x: float, z: float) -> float:
+    found = 9.0
+    for line, wide in LANES.values():
+        for a, b in pairwise(line):
+            run = np.subtract(b, a)
+            along = min(1.0, max(0.0, float(np.subtract((x, z), a) @ run / (run @ run))))
+            found = min(found, float(np.linalg.norm(np.subtract((x, z), a) - run * along)) - wide / 2)
+    return found
 
 
 def ground_tone(patch: np.ndarray, x: float, z: float) -> np.ndarray:
     land = small_ground.painted(patch, x, z)
-    hill = smooth(raw_hill(x, z) / 0.3)
-    inside = smooth(keep(x, z) / 1.6)
-    mixed = GRASS * 0.5 + GRASS_DEEP * 0.5 + (GRASS - GRASS_DEEP) * 0.5 * max(-1.0, min(1.0, small_ground.wander(x, z)))
-    mixed = mixed * (1.0 - hill * 0.45) + TURF_LIGHT * hill * 0.45
-    return land * (1.0 - inside) + mixed * inside
+    inner = smooth(keep(x, z) / 1.9)
+    rise = smooth(land_form(x, z) / 1.6)
+    drift = max(-1.0, min(1.0, small_ground.wander(0.8 * x, 0.8 * z)))
+    green = (GRASS * (1.0 - rise) + TURF_LIGHT * rise) * (1.0 + 0.09 * drift) + (GRASS_DEEP - GRASS) * 0.5 * max(0.0, small_ground.wander(2.3 * z, 2.3 * x))
+    colour = land + (green - land) * inner * (0.6 + 0.3 * rise)
+    worn = 0.55 * smooth((0.22 - way_reach(x, z) + 0.07 * small_ground.wander(3.1 * x, 3.1 * z)) / 0.24)
+    for row in HOMES:
+        at, facing = row[1], row[2]
+        near = math.hypot(x - at[0] - facing[0] * 0.14, z - at[1] - facing[1] * 0.14)
+        worn = max(worn, 0.7 * smooth((0.42 - near) / 0.26))
+    return colour + (EARTH * 1.12 - colour) * worn * inner
 
 
 def face(builder, corners: list, colour: np.ndarray, toward) -> None:
@@ -165,77 +243,81 @@ def box(builder, x0: float, y0: float, z0: float, x1: float, y1: float, z1: floa
     builder.add_box(x0, y0, z0, x1, y1, z1, wall, top)
 
 
-def strip(builder, line: list, wide: float, tone: np.ndarray, level: int, lift: float = 0.035) -> None:
-    spots = small_ways.curved(line, (0.22, 0.55, 1.4)[level], 2 if level < 2 else 1)
-    across = (-0.5, 0.0, 0.5) if level == 0 else (-0.5, 0.5)
+def bridged(rows: list, level: int) -> list:
+    raised = [[0.0] * len(row) for row in rows]
+    for j, row in enumerate(rows):
+        for k in range(len(row)):
+            for dj, dk in ((1, 0), (0, 1), (1, 1)):
+                if j + dj >= len(rows) or k + dk >= len(row):
+                    continue
+                a, b = row[k][0], rows[j + dj][k + dk][0]
+                for share in (0.25, 0.5, 0.75):
+                    mid = a + (b - a) * share
+                    short = laid(float(mid[0]), float(mid[2]), level) + 0.004 - mid[1]
+                    raised[j][k] = max(raised[j][k], short)
+                    raised[j + dj][k + dk] = max(raised[j + dj][k + dk], short)
+    return [[(point + (0.0, up, 0.0), colour, normal) for (point, colour, normal), up in zip(row, ups, strict=True)] for row, ups in zip(rows, raised, strict=True)]
+
+
+def draped(builder, rows: list) -> None:
+    for a, b in pairwise(rows):
+        for k in range(len(a) - 1):
+            for one, two, three in ((a[k], a[k + 1], b[k + 1]), (a[k], b[k + 1], b[k])):
+                if np.cross(two[0] - one[0], three[0] - one[0])[1] < 0:
+                    two, three = three, two
+                builder.add_tri(one[0], two[0], three[0], one[1], two[1], three[1], one[2], two[2], three[2])
+
+
+def strip(builder, line: list, wide: float, tone: np.ndarray, level: int, ground=None, lift: float = 0.022) -> None:
+    spots = [spot for spot in small_ways.curved(line, (0.25, 0.42, 0.9)[level], 2 if level < 2 else 1) if keep(float(spot[0]), float(spot[1])) > 0.12]
+    across = ((-0.66, -0.36, 0.0, 0.36, 0.66), (-0.55, 0.0, 0.55), (-0.5, 0.5))[level]
     rows = []
     for i, spot in enumerate(spots):
         way = spots[min(i + 1, len(spots) - 1)] - spots[max(i - 1, 0)]
         side = np.array([-way[1], way[0]]) / np.linalg.norm(way)
         row = []
         for u in across:
-            x, z = spot + side * u * wide
-            row.append(np.array([x, laid(float(x), float(z), level) + (lift * (1.0 - abs(u)), 0.1, 0.16)[level], z]))
+            x, z = (float(v) for v in spot + side * u * wide)
+            colour = tone * (1.0 + 0.06 * small_ground.wander(4.0 * x, 4.0 * z))
+            if ground is not None:
+                under = ground(x, z)
+                shown = smooth(keep(x, z) / 1.2) * (0.0 if abs(u) > 0.5 else 0.75 if abs(u) > 0.3 else 1.0)
+                if level:
+                    shown = smooth(keep(x, z) / 1.2) * 0.85
+                colour = under + (colour - under) * shown
+            y = laid(x, z, level) + (lift, 0.08, 0.14)[level] * (1.0 if abs(u) < 0.5 or level else 0.35)
+            row.append((np.array([x, y, z]), np.clip(colour, 0.0, 1.0), slope(x, z)))
         rows.append(row)
-    for a, b in pairwise(rows):
-        for k in range(len(across) - 1):
-            shade = tone * (1.04 if k == 0 else 0.94)
-            face(builder, [a[k], a[k + 1], b[k + 1]], shade, (0, 1, 0))
-            face(builder, [a[k], b[k + 1], b[k]], shade, (0, 1, 0))
+    draped(builder, bridged(rows, level))
 
 
-def contour(high: float, turn: float) -> tuple[float, float]:
-    west, east, south, north = HILL_REACH
-    out = math.sqrt(1.0 - high / HILL_TALL)
-    across, along = math.cos(turn), math.sin(turn)
-    return HILL[0] + across * out * (east if across > 0 else west), HILL[1] + along * out * (south if along > 0 else north)
-
-
-def bank_shows(high: float, turns: tuple) -> bool:
-    middle = np.add(*(contour(high, turn) for turn in turns)) / 2
-    return not (on_a_way(middle, 0.3) or any(abs(middle[0] - row[1][0]) < row[3] / 2 + 0.2 and abs(middle[1] - row[1][1]) < 0.45 for row in HOMES))
-
-
-def terraces(builder, level: int) -> None:
-    pieces = (44, 18)[level]
-    for step in range(1, 5):
-        high = step * TERRACE
-        spans = [(math.tau * k / pieces, math.tau * (k + 1) / pieces) for k in range(pieces)]
-        shown = [bank_shows(high, turns) for turns in spans]
-        for k, turns in enumerate(spans):
-            if not any(all(shown[(k + first + n) % pieces] for n in range(3)) for first in (-2, -1, 0)):
-                continue
-            feet = [contour(high, turn) for turn in turns]
-            backs = [contour(high + BANK, turn) for turn in turns]
-            middle = np.add(feet[0], feet[1]) / 2
-            low_a, low_b = (np.array([x, high - 0.06, z]) for x, z in feet)
-            top_a, top_b = (np.array([x, high + BANK + 0.02, z]) for x, z in feet)
-            back_a, back_b = (np.array([x, high + BANK + 0.02, z]) for x, z in backs)
-            out = (middle[0] - HILL[0], 0.3, middle[1] - HILL[1])
-            face(builder, [low_a, low_b, top_b, top_a], EARTH * (1.0, 1.12)[k % 2], out)
-            face(builder, [top_a, top_b, back_b, back_a], TURF_LIGHT, (0, 1, 0))
-
-
-def on_a_way(spot, margin: float) -> bool:
-    for line, wide in LANES.values():
-        for a, b in pairwise(line):
-            run = np.subtract(b, a)
-            along = min(1.0, max(0.0, float(np.subtract(spot, a) @ run / (run @ run))))
-            if np.linalg.norm(np.subtract(spot, a) - run * along) < wide / 2 + margin:
-                return True
-    return False
+def plot(builder, corners: list, tone: np.ndarray, level: int, ground) -> None:
+    a, b, c, d = (np.array(p, float) for p in corners)
+    cells = (5, 3)[level]
+    rows = []
+    for j in range(cells):
+        t = j / (cells - 1)
+        row = []
+        for i in range(cells):
+            s = i / (cells - 1)
+            x, z = (float(v) for v in (a * (1 - s) + b * s) * (1 - t) + (d * (1 - s) + c * s) * t)
+            edge = min(s, 1 - s, t, 1 - t)
+            colour = tone * (1.0 + 0.07 * small_ground.wander(5.0 * x, 5.0 * z))
+            if edge == 0.0:
+                colour = (colour + ground(x, z)) / 2
+            row.append((np.array([x, laid(x, z, level) + (0.022, 0.07)[level], z]), np.clip(colour, 0.0, 1.0), slope(x, z)))
+        rows.append(row)
+    draped(builder, bridged(rows, level))
 
 
 class Front:
-    def __init__(self, at: tuple, facing: tuple) -> None:
+    def __init__(self, at: tuple, facing: tuple, sill: float) -> None:
         self.out = np.array([facing[0], 0.0, facing[1]])
         self.side = np.array([facing[1], 0.0, -facing[0]])
-        sill = max(height(at[0] + facing[1] * across, at[1] - facing[0] * across) for across in (-0.27, 0.0, 0.27))
         self.foot = np.array([at[0], sill, at[1]])
-        self.lean = LEAN * abs(facing[0])
 
     def at(self, across: float, up: float, ahead: float) -> np.ndarray:
-        return self.foot + self.side * across + np.array([0.0, up, 0.0]) + self.out * (ahead - self.lean * max(up, 0.0))
+        return self.foot + self.side * across + np.array([0.0, up, 0.0]) + self.out * ahead
 
     def disc(self, builder, across: float, up: float, radius: float, ahead: float, colour: np.ndarray, sides: int) -> None:
         ring = [self.at(across + radius * math.cos(math.tau * k / sides), up + radius * math.sin(math.tau * k / sides), ahead) for k in range(sides)]
@@ -248,91 +330,100 @@ class Front:
         face(builder, [self.at(across + c[0], up + c[1], ahead) for c in corners], colour, self.out)
 
 
-def inside(point: np.ndarray) -> np.ndarray:
-    point[0], point[2] = (min(HALF - 0.15, max(0.15 - HALF, float(point[axis]))) for axis in (0, 2))
-    return point
+def arch(k: int, sides: int, wide: float, high: float, full: tuple = (0.72, 0.75)) -> tuple[float, float]:
+    turn = math.pi * k / sides
+    across, up = math.cos(turn), math.sin(turn)
+    return math.copysign(abs(across) ** full[0], across) * wide / 2, max(up, 0.0) ** full[1] * high
 
 
-def mound(builder, front: Front, wide: float, high: float, deep: float, tone: np.ndarray, level: int, rng: random.Random, patches: bool = False) -> None:
-    sides = (10, 6, 3)[level]
-    rings = (((0.0, 1.12, 1.12), (0.22, 1.32, 1.12), (0.65, 1.5, 0.9), (1.05, 1.52, 0.56), (1.45, 1.4, 0.24), (1.85, 1.15, 0.0)),
-             ((0.0, 1.12, 1.12), (0.65, 1.5, 0.9), (1.85, 1.15, 0.0)),
-             ((0.0, 1.12, 1.12), (1.75, 1.2, 0.0)))[level]
-    held = []
-    for back, broad, tall in rings:
-        ring = []
+def brow(builder, front: Front, wide: float, high: float, tone, level: int) -> None:
+    sides = (10, 6)[level]
+    rings = (((0.06, 1.03, 1.03, 0.0, (0.72, 0.75)), (0.0, 1.17, 1.17, 0.015, (0.8, 0.8)), (-0.2, 1.5, 1.16, 0.01, (1.0, 0.95)), (-0.62, 1.4, 0.85, 0.0, (1.0, 1.0))),
+             ((0.06, 1.03, 1.03, 0.0, (0.72, 0.75)), (-0.14, 1.38, 1.18, 0.01, (0.95, 0.9)), (-0.62, 1.4, 0.85, 0.0, (1.0, 1.0))))[level]
+    points, tones = [], []
+    for n, (ahead, broad, tall, extra, full) in enumerate(rings):
         for k in range(sides + 1):
-            turn = math.pi * k / sides
-            flare = 1.0 + FLARE * (1.0 - math.sin(turn)) ** 2 * smooth(back / 0.25)
-            point = inside(front.at(math.cos(turn) * wide / 2 * broad * flare, math.sin(turn) * high * tall, -back * deep))
-            foot = height(float(point[0]), float(point[2]))
-            if tall == 0.0:
-                point[1] = foot - 0.05
+            across, up = arch(k, sides, wide * broad, high * tall, full)
+            crown = math.sin(math.pi * k / sides)
+            back = ahead * (0.3 + 0.7 * crown) if n == len(rings) - 1 else ahead - 0.12 * (1.0 - crown) * min(n, 2)
+            point = front.at(across, up + extra, back)
+            x, z = float(point[0]), float(point[2])
+            if n == len(rings) - 1:
+                point[1] = laid(x, z, level) - 0.03
             elif k in (0, sides):
-                point[1] = min(point[1], foot) - 0.08
-            ring.append(point)
-        held.append(ring)
-    heart = front.at(0.0, 0.0, -deep * 0.6)
-
-    def turf() -> np.ndarray:
-        if patches and rng.random() < 0.3:
-            return EARTH * rng.uniform(0.9, 1.1)
-        return tone * rng.uniform(0.95, 1.05)
-
-    for a, b in pairwise(held):
+                point[1] = front.foot[1] - 0.07 if n == 0 else min(front.foot[1], laid(x, z, level)) - 0.04
+            points.append(point)
+            tones.append(tone(x, z) * (0.8, 1.06, 1.0, 1.0)[min(n + (level if n else 0), 3)])
+    heart = front.at(0.0, 0.0, -0.3)
+    triangles = []
+    for n in range(len(rings) - 1):
         for k in range(sides):
-            shade = turf()
-            for tri in ((a[k], a[k + 1], b[k + 1]), (a[k], b[k + 1], b[k])):
-                face(builder, list(tri), shade, sum(tri) / 3 - heart)
+            a, b, c, d = (n * (sides + 1) + k, n * (sides + 1) + k + 1, (n + 1) * (sides + 1) + k + 1, (n + 1) * (sides + 1) + k)
+            for tri in ((a, b, c), (a, c, d)):
+                p, q, r = (points[at] for at in tri)
+                away = (p + q + r) / 3 - heart
+                triangles.append(tri if np.cross(q - p, r - p) @ away > 0 else (tri[0], tri[2], tri[1]))
+    small_greenery.smooth_mesh(builder, np.array(points), triangles, np.clip(np.array(tones), 0.0, 1.0))
 
 
-def smial(builder, row: tuple, level: int) -> None:
-    name, at, facing, wide, high, deep, door, windows, kind = row
+def round_window(builder, front: Front, across: float, up: float, size: float, pane: np.ndarray, level: int, bars: bool) -> None:
+    if level == 0:
+        front.disc(builder, across, up, size * 1.35, 0.016, TIMBER, 8)
+    front.disc(builder, across, up, size, 0.026, pane, (8, 5)[level])
+    if bars and level == 0:
+        front.plate(builder, across, up, size * 2.0, 0.014, 0.034, TIMBER)
+        front.plate(builder, across, up, 0.014, size * 2.0, 0.036, TIMBER)
+
+
+def smial(builder, index: int, level: int, tone) -> None:
+    name, at, facing, wide, high, door, windows, kind = HOMES[index]
     rng = random.Random("hobbiton|" + name)
-    front = Front(at, facing)
+    front = Front(at, facing, SILLS[index])
     worn = kind == "worn"
-    mound(builder, front, wide, high, deep, TURF_LIGHT if worn else TURF, level, rng, worn)
-    sides = (12, 6, 3)[level]
-    wall = [front.at(math.cos(math.pi * k / sides) * wide / 2, math.sin(math.pi * k / sides) * high, 0.012) for k in range(sides + 1)]
-    plaster = PLASTER * (0.78 if worn else 1.0)
+    sides = (10, 6)[level]
+    wall = [front.at(*arch(k, sides, wide, high), 0.0) for k in range(sides + 1)]
+    wall[0] = wall[0] - (0.0, 0.07, 0.0)
+    wall[-1] = wall[-1] - (0.0, 0.07, 0.0)
+    plaster = PLASTER * (0.74 if worn else 1.0)
     face(builder, wall, plaster, front.out)
-    rim = [front.at(math.cos(math.pi * k / sides) * wide / 2 * 1.12, math.sin(math.pi * k / sides) * high * 1.12, 0.07) for k in range(sides + 1)]
-    for point in (wall[0], wall[-1], rim[0], rim[-1]):
-        point[1] = min(point[1], height(float(point[0]), float(point[2]))) - 0.08
-    for k in range(sides):
-        face(builder, [wall[k], rim[k], rim[k + 1], wall[k + 1]], TURF_LIGHT * 0.92, front.out)
-    radius = min(high * 0.34, 0.27)
-    round_sides = (14, 7)[min(level, 1)]
-    door_at = -wide * 0.16 if kind == "large-window" else 0.0
+    brow(builder, front, wide, high, tone, level)
+    radius = 0.225 if kind == "bag-end" else min(high * 0.4, 0.19)
+    door_at = -wide * 0.14 if kind == "large-window" else 0.0
+    sides = (12, 7)[level]
     if level == 0:
-        front.disc(builder, door_at, radius + 0.03, radius * 1.22, 0.022, STONE * 1.05, round_sides)
-    front.disc(builder, door_at, radius + 0.03, radius, 0.034, door, round_sides)
+        front.disc(builder, door_at, radius, radius * 1.2, 0.014, STONE * 1.05, sides)
+    front.disc(builder, door_at, radius, radius, 0.028, door * (1.0 if not worn else 0.85), sides)
     if level == 0:
-        front.disc(builder, door_at, radius + 0.03, radius * 0.11, 0.046, BRASS, 6)
-    places = [(wide * 0.33, 0.13)] if windows == 1 else [(wide * 0.33, 0.13), (-wide * 0.33, 0.13)]
-    if kind == "large-window":
-        places = [(wide * 0.23, 0.19)]
-    for across, size in places:
-        up = high * 0.42
-        if level == 0:
-            front.disc(builder, across, up, size * 1.25, 0.022, TIMBER, 10)
-        front.disc(builder, across, up, size, 0.034, DARK if worn else GLASS, (10, 6)[min(level, 1)])
-        if level == 0 and not worn:
-            front.plate(builder, across, up, size * 2.0, 0.022, 0.045, TIMBER)
-            front.plate(builder, across, up, 0.022, size * 2.0, 0.047, TIMBER)
+        front.disc(builder, door_at, radius, radius * 0.13, 0.04, BRASS, 6)
+        front.plate(builder, door_at, 0.012, radius * 2.3, 0.035, 0.05, STONE * 0.86)
+    for place in windows:
+        size = 0.12 if kind == "large-window" else 0.1 if kind == "bag-end" else 0.072
+        round_window(builder, front, wide * place, high * 0.46, size, DARK if worn else GLASS, level, not worn)
     if level:
         return
+    if kind == "bag-end":
+        for turn in (-1, 1):
+            front.plate(builder, turn * radius * 1.5, radius * 0.95, 0.035, radius * 2.1, 0.02, TIMBER * 0.8)
     if kind == "sealed":
-        front.plate(builder, 0.02, radius * 1.25, radius * 1.15, radius * 0.75, 0.06, PLASTER * 1.1, -0.12)
+        front.plate(builder, 0.02, radius * 1.25, radius * 1.3, radius * 0.85, 0.052, PLASTER * 1.1, -0.12)
         for k in range(3):
-            front.plate(builder, 0.02, radius * 1.25 + (1 - k) * radius * 0.19, radius * (0.9 - 0.14 * k), radius * 0.075, 0.066, DARK, -0.12)
+            front.plate(builder, 0.02, radius * 1.25 + (1 - k) * radius * 0.21, radius * (1.0 - 0.15 * k), radius * 0.09, 0.058, DARK, -0.12)
         for turn in (math.tau * k / 8 for k in range(8)):
-            front.disc(builder, door_at + radius * 0.84 * math.cos(turn), radius + 0.03 + radius * 0.84 * math.sin(turn), 0.018, 0.048, IRON, 4)
-        front.disc(builder, door_at + radius * 0.45, radius * 0.85, 0.045, 0.05, IRON * 1.35, 6)
+            front.disc(builder, door_at + radius * 0.84 * math.cos(turn), radius + radius * 0.84 * math.sin(turn), 0.014, 0.042, IRON, 4)
     if worn:
         for _ in range(4):
-            front.plate(builder, rng.uniform(-wide * 0.3, wide * 0.3), rng.uniform(0.15, high * 0.7), rng.uniform(0.1, 0.22), rng.uniform(0.04, 0.1), 0.05,
-                        plaster * 0.72, rng.uniform(-0.6, 0.6))
+            front.plate(builder, rng.uniform(-wide * 0.3, wide * 0.3), rng.uniform(0.1, high * 0.75), rng.uniform(0.08, 0.17), rng.uniform(0.03, 0.07), 0.044,
+                        plaster * 0.7, rng.uniform(-0.6, 0.6))
+
+
+def chimneys(builder, level: int) -> None:
+    for row in HOMES:
+        name, at, facing, wide = row[:4]
+        if name not in ("gamgee", "twofoot", "bag-end", "society", "row-end", "row-far", "row-middle", "overhill-mid", "green-home"):
+            continue
+        x, z = at[0] - facing[0] * 0.55 + facing[1] * wide * 0.28, at[1] - facing[1] * 0.55 - facing[0] * wide * 0.28
+        low = laid(x, z, level)
+        box(builder, x - 0.045, low - 0.06, z - 0.045, x + 0.045, low + 0.17, z + 0.045, STONE * 0.85, DARK)
 
 
 def south_window(builder, x: float, z: float, up: float, wide: float, tall: float, pane: np.ndarray, level: int) -> None:
@@ -352,7 +443,7 @@ def south_window(builder, x: float, z: float, up: float, wide: float, tall: floa
 
 def forge(builder, level: int) -> None:
     x0, z0, x1, z1 = FORGE_HOUSE
-    eave, ridge, mid = 0.85, 1.35, (z0 + z1) / 2
+    eave, ridge, mid = 0.62, 1.1, (z0 + z1) / 2
     box(builder, x0, -0.05, z0, x1, eave, z1, STONE)
     face(builder, [(x0 - 0.08, eave, z1 + 0.1), (x1 + 0.08, eave, z1 + 0.1), (x1 + 0.08, ridge, mid), (x0 - 0.08, ridge, mid)], ROOF_WOOD, (0, 1, 1))
     face(builder, [(x0 - 0.08, eave, z0 - 0.1), (x1 + 0.08, eave, z0 - 0.1), (x1 + 0.08, ridge, mid), (x0 - 0.08, ridge, mid)], ROOF_WOOD * 0.86, (0, 1, -1))
@@ -361,9 +452,9 @@ def forge(builder, level: int) -> None:
     if level == 2:
         return
     for across in (0.28, 0.72):
-        south_window(builder, x0 + (x1 - x0) * across, z1, 0.45, 0.3, 0.3, FIRE * 0.72, level)
-    box(builder, x1 - 0.42, 0.8, mid - 0.2, x1 - 0.1, 1.85, mid + 0.14, STONE * 0.82, DARK)
-    face(builder, [(x0 - 0.012, 0.0, mid - 0.25), (x0 - 0.012, 0.0, mid + 0.25), (x0 - 0.012, 0.6, mid + 0.25), (x0 - 0.012, 0.6, mid - 0.25)], DARK, (-1, 0, 0))
+        south_window(builder, x0 + (x1 - x0) * across, z1, 0.33, 0.22, 0.22, FIRE * 0.72, level)
+    box(builder, x1 - 0.34, 0.6, mid - 0.15, x1 - 0.09, 1.45, mid + 0.1, STONE * 0.82, DARK)
+    face(builder, [(x0 - 0.012, 0.0, mid - 0.25), (x0 - 0.012, 0.0, mid + 0.25), (x0 - 0.012, 0.48, mid + 0.25), (x0 - 0.012, 0.48, mid - 0.25)], DARK, (-1, 0, 0))
     face(builder, [(x0 - 0.02, 0.06, mid - 0.16), (x0 - 0.02, 0.06, mid + 0.06), (x0 - 0.02, 0.28, mid - 0.04)], FIRE, (-1, 0, 0))
     rng = random.Random("hobbiton|scrap")
     for _ in range((22, 6)[level]):
@@ -377,40 +468,80 @@ def forge(builder, level: int) -> None:
 
 def grange(builder, level: int) -> None:
     x0, z0, x1, z1 = GRANGE_HOUSE
-    eave = 1.05
+    eave = 0.78
     box(builder, x0, -0.05, z0, x1, eave, z1, TIMBER)
-    apex = ((x0 + x1) / 2, eave + 0.42, (z0 + z1) / 2)
+    apex = ((x0 + x1) / 2, eave + 0.4, (z0 + z1) / 2)
     corners = [(x0 - 0.07, eave, z0 - 0.07), (x1 + 0.07, eave, z0 - 0.07), (x1 + 0.07, eave, z1 + 0.07), (x0 - 0.07, eave, z1 + 0.07)]
     for k, (a, b) in enumerate(pairwise([*corners, corners[0]])):
         face(builder, [a, b, apex], ROOF_WOOD * (0.9 + 0.06 * k), (np.add(a, b) / 2 - np.array(apex)) + np.array([0, 1.0, 0]))
     if level == 2:
         return
     for across in (0.28, 0.72):
-        south_window(builder, x0 + (x1 - x0) * across, z1, 0.56, 0.24, 0.32, GLASS, level)
+        south_window(builder, x0 + (x1 - x0) * across, z1, 0.4, 0.2, 0.26, GLASS, level)
     if level:
         return
     for k in range(7):
         z = z0 + (z1 - z0) * (k + 0.5) / 7
         face(builder, [(x1 + 0.008, 0.0, z - 0.012), (x1 + 0.008, 0.0, z + 0.012), (x1 + 0.008, eave, z + 0.012), (x1 + 0.008, eave, z - 0.012)], TIMBER * 0.7, (1, 0, 0))
     mid = (z0 + z1) / 2
-    face(builder, [(x1 + 0.016, 0.0, mid - 0.17), (x1 + 0.016, 0.0, mid + 0.17), (x1 + 0.016, 0.62, mid + 0.17), (x1 + 0.016, 0.62, mid - 0.17)], BROWN_DOOR * 0.65, (1, 0, 0))
+    face(builder, [(x1 + 0.016, 0.0, mid - 0.17), (x1 + 0.016, 0.0, mid + 0.17), (x1 + 0.016, 0.5, mid + 0.17), (x1 + 0.016, 0.5, mid - 0.17)], BROWN_DOOR * 0.65, (1, 0, 0))
+
+
+def hedge(builder, line: list, floor, tall: float, wide: float, leaf: np.ndarray, name: str, level: int) -> None:
+    rng = random.Random("hobbiton|hedge|" + name)
+    spots = small_ways.curved(line, (0.26, 0.8)[min(level, 1)], 2)
+    section = ((-1.0, -0.25, 0.72), (-0.86, 0.62, 0.86), (0.0, 1.0, 1.1), (0.86, 0.62, 0.96), (1.0, -0.25, 0.72))
+    if level:
+        section = (section[0], section[2], section[4])
+    rings, shades = [], []
+    for i, spot in enumerate(spots):
+        way = spots[min(i + 1, len(spots) - 1)] - spots[max(i - 1, 0)]
+        side = np.array([-way[1], way[0]]) / np.linalg.norm(way)
+        swell = rng.uniform(0.82, 1.18) * (0.6 if i in (0, len(spots) - 1) else 1.0)
+        ring, shade = [], []
+        for u, v, light in section:
+            x, z = (float(a) for a in spot + side * u * wide * swell)
+            ring.append(np.array([x, floor(x, z) + v * tall * swell, z]))
+            shade.append(np.clip(leaf * light * rng.uniform(0.92, 1.08), 0.0, 1.0))
+        rings.append(ring)
+        shades.append(shade)
+    count = len(section)
+    points = np.array([point for ring in rings for point in ring])
+    tones = np.array([tone for shade in shades for tone in shade])
+    triangles = []
+    for i in range(len(rings) - 1):
+        for k in range(count - 1):
+            a, b, c, d = i * count + k, i * count + k + 1, (i + 1) * count + k + 1, (i + 1) * count + k
+            triangles += [(a, b, c), (a, c, d)]
+    last = (len(rings) - 1) * count
+    for k in range(1, count - 1):
+        triangles += [(0, k + 1, k), (last, last + k, last + k + 1)]
+    held = []
+    for a, b, c in triangles:
+        middle = (points[a] + points[b] + points[c]) / 3
+        near = min(range(len(spots)), key=lambda i: float(np.linalg.norm(spots[i] - middle[[0, 2]])))
+        heart = np.array([spots[near][0], floor(float(spots[near][0]), float(spots[near][1])) + tall * 0.2, spots[near][1]])
+        outward = np.cross(points[b] - points[a], points[c] - points[a]) @ (middle - heart)
+        held.append((a, b, c) if outward > 0 else (a, c, b))
+    small_greenery.smooth_mesh(builder, points, held, tones)
 
 
 def gate(builder, level: int) -> None:
-    home = next(row for row in HOMES if row[0] == "bag-end")
-    x, z = home[1][0], home[1][1] + 0.42
-    posts = (x - 0.32, x + 0.32)
+    x, z = BAG_END_GATE[0], BAG_END_GATE[1] - 0.04
+    floor = on_ground(level)
+    posts = (x - 0.19, x + 0.19)
     for at in posts:
-        low = height(at, z)
-        box(builder, at - 0.035, low - 0.1, z - 0.035, at + 0.035, low + 0.46, z + 0.035, IRON)
-    low = height(x, z)
-    for up in (0.1, 0.36):
-        box(builder, posts[0], low + up, z - 0.015, posts[1], low + up + 0.03, z + 0.015, IRON)
-    for k in range(6 if level == 0 else 3):
-        at = posts[0] + (posts[1] - posts[0]) * (k + 1) / (7 if level == 0 else 4)
-        box(builder, at - 0.012, low + 0.02, z - 0.012, at + 0.012, low + 0.43, z + 0.012, IRON * 1.2)
+        low = floor(at, z)
+        box(builder, at - 0.022, low - 0.08, z - 0.022, at + 0.022, low + 0.27, z + 0.022, IRON)
+    low = floor(x, z)
+    for up in (0.07, 0.21):
+        box(builder, posts[0], low + up, z - 0.01, posts[1], low + up + 0.018, z + 0.01, IRON)
+    for k in range(5 if level == 0 else 2):
+        at = posts[0] + (posts[1] - posts[0]) * (k + 1) / (6 if level == 0 else 3)
+        box(builder, at - 0.008, low + 0.02, z - 0.008, at + 0.008, low + 0.25, z + 0.008, IRON * 1.2)
     for side, sign in ((posts[0], -1), (posts[1], 1)):
-        small_ways.leafy_hedge(builder, [(side + sign * 0.05, z), (side + sign * 0.55, z - 0.02)], height, 0.34, 0.11, LEAF, f"bag-end-hedge|{sign}", level)
+        hedge(builder, [(side + sign * 0.06, z), (side + sign * 0.55, z - 0.08), (side + sign * 0.75, z - 0.35)], floor, 0.2, 0.08, LEAF,
+              f"bag-end|{sign}", level)
 
 
 def pen(builder, level: int) -> None:
@@ -438,7 +569,7 @@ def pen(builder, level: int) -> None:
         face(builder, [at - run - side, at + run - side, at + run + side, at - run + side], TIMBER * rng.uniform(0.9, 1.15), (0, 1, 0))
 
 
-def patch_of(builder, centre: tuple, reach: tuple, tone: np.ndarray, sides: int, rng: random.Random, lift: float = 0.045) -> None:
+def patch_of(builder, centre: tuple, reach: tuple, tone: np.ndarray, sides: int, rng: random.Random, lift: float = 0.03) -> None:
     ring = []
     for k in range(sides):
         turn = math.tau * k / sides
@@ -450,11 +581,11 @@ def patch_of(builder, centre: tuple, reach: tuple, tone: np.ndarray, sides: int,
         face(builder, [middle, a, b], tone * rng.uniform(0.93, 1.07), (0, 1, 0))
 
 
-def flowers(builder, centre: tuple, reach: tuple, count: int, name: str, size: float = 0.055) -> None:
+def flowers(builder, centre: tuple, reach: tuple, count: int, name: str, size: float = 0.038) -> None:
     rng = random.Random("hobbiton|flowers|" + name)
     for _ in range(count):
         x, z = centre[0] + rng.uniform(-reach[0], reach[0]), centre[1] + rng.uniform(-reach[1], reach[1])
-        low = height(x, z)
+        low = height(x, z) - 0.005
         tip = np.array([x, low + size * 1.5, z])
         ring = [np.array([x + math.cos(math.tau * k / 3) * size, low + size * 0.5, z + math.sin(math.tau * k / 3) * size]) for k in range(3)]
         tone = small_greenery.BLOSSOMS[rng.randrange(4)]
@@ -462,70 +593,94 @@ def flowers(builder, centre: tuple, reach: tuple, count: int, name: str, size: f
             face(builder, [a, b, tip], tone, (a + b) / 2 - np.array([x, low, z]))
 
 
+def front_gardens(builder, level: int, tone) -> None:
+    floor = on_ground(level)
+    rng = random.Random("hobbiton|front-gardens")
+    for k, row in enumerate(each for each in HOMES if each[0].startswith("row-")):
+        x, z, half = row[1][0], row[1][1], row[3] / 2 + 0.08
+        far = z + 0.62
+        crop = (EARTH * 1.05, TURF_LIGHT * 1.1, EARTH * 0.9)[k % 3]
+        for turn in (-1, 1):
+            inner, outer = x + turn * 0.13, x + turn * half
+            plot(builder, [(inner, z + 0.2), (outer, z + 0.2), (outer, far - 0.04), (inner, far - 0.04)], crop, level, tone)
+            hedge(builder, [(inner, far), (outer + turn * 0.02, far)], floor, 0.12, 0.05, LEAF * rng.uniform(0.95, 1.15), f"front|{row[0]}|{turn}", level)
+            flowers(builder, (x + turn * (half + 0.13) / 2, z + 0.4), ((half - 0.13) / 2 - 0.03, 0.14), (5, 1)[level], f"{row[0]}|{turn}")
+
+
+TERRACE_PLOTS = (
+    ((-3.25, 1.95), (-2.35, 2.1), (-2.4, 2.55), (-3.3, 2.45), "vine"),
+    ((-2.15, 2.1), (-1.25, 2.15), (-1.3, 2.62), (-2.2, 2.55), "veg"),
+    ((-3.2, 0.55), (-2.25, 0.75), (-2.35, 1.4), (-3.25, 1.2), "veg"),
+    ((-2.05, 1.05), (-1.45, 1.2), (-1.55, 1.75), (-2.15, 1.65), "vine"),
+    ((-5.35, -0.35), (-4.35, -0.55), (-4.15, 0.15), (-5.2, 0.35), "vine"),
+    ((-4.05, -0.7), (-3.15, -0.95), (-2.95, -0.25), (-3.9, -0.05), "veg"),
+    ((-0.6, 2.35), (0.3, 2.3), (0.35, 2.85), (-0.55, 2.95), "veg"),
+    ((-6.55, 0.55), (-6.0, 0.35), (-5.75, 0.9), (-6.45, 1.0), "veg"),
+)
+
+
+def terraces(builder, level: int, tone) -> None:
+    floor = on_ground(level)
+    for n, (a, b, c, d, kind) in enumerate(TERRACE_PLOTS):
+        rng = random.Random(f"hobbiton|plot|{n}")
+        a, b, c, d = (np.array(p) for p in (a, b, c, d))
+        plot(builder, [a, b, c, d], EARTH * (1.0 if kind == "vine" else 1.14), level, tone)
+        for k in range(3):
+            share = (k + 0.5) / 3
+            line = [tuple(a + (d - a) * share + (b - a) * 0.06), tuple(b + (c - b) * share - (b - a) * 0.06)]
+            if kind == "vine":
+                for spot in small_ways.curved(line, (0.2, 0.42)[level], 0):
+                    x, z = float(spot[0]), float(spot[1])
+                    small_greenery.blob(builder, (x, floor(x, z) + 0.07, z), (0.07, 0.085, 0.06), small_greenery.VINE * rng.uniform(1.0, 1.3), rng, 4, (3, 2)[level], 0.2)
+            elif kind == "veg" and level == 0:
+                for p, q in pairwise(small_ways.curved(line, 0.33, 0)):
+                    small_ways.ridge(builder, [tuple(p), tuple(q)], floor, 0.055, 0.04, (LEAF, TURF_LIGHT, FRUIT_LEAF)[(n + k) % 3] * 1.08)
+        hedge(builder, [tuple(d + (0.0, 0.08)), tuple(c + (0.0, 0.08))], floor, 0.15, 0.065, LEAF * rng.uniform(0.9, 1.1), f"plot|{n}", level)
+
+
 def gardens(builder, level: int) -> None:
     if level == 2:
         return
     rng = random.Random("hobbiton|beds")
-    patch_of(builder, (GAMGEE_GARDEN[0], 2.2), (0.75, 0.5), GRASS * 1.06, 9, rng)
-    flowers(builder, (GAMGEE_GARDEN[0], 2.2), (0.7, 0.45), (90, 24)[level], "gamgee", 0.065)
-    patch_of(builder, (TWOFOOT_GARDEN[0], 2.15), (0.85, 0.55), EARTH, 9, rng)
-    for k in range(6):
-        z = 1.75 + k * 0.16
+    flowers(builder, (GAMGEE_GARDEN[0] + 0.55, 2.05), (0.5, 0.3), (56, 14)[level], "gamgee", 0.048)
+    flowers(builder, (GAMGEE_GARDEN[0] - 0.15, 1.95), (0.25, 0.28), (16, 4)[level], "gamgee-w", 0.048)
+    floor = on_ground(level)
+    plot(builder, [(-4.85, 1.7), (-4.15, 1.72), (-4.15, 2.3), (-4.85, 2.25)], EARTH, level, lambda x, z: EARTH)
+    for k in range(5):
+        z = 1.77 + k * 0.11
         tone = (LEAF, TURF_LIGHT, FRUIT_LEAF)[k % 3] * (1.0 + 0.05 * (k % 2))
-        small_ways.ridge(builder, [(TWOFOOT_GARDEN[0] - 0.55, z), (TWOFOOT_GARDEN[0] + 0.55, z)], height, 0.09, 0.05, tone)
-    for home in ("row-middle", "row-far", "row-end"):
-        row = next(each for each in HOMES if each[0] == home)
-        x, z = row[1][0], row[1][1] + 0.4
-        flowers(builder, (x - 0.33, z), (0.2, 0.18), (10, 3)[level], home + "w")
-        flowers(builder, (x + 0.33, z), (0.2, 0.18), (10, 3)[level], home + "e")
-    flowers(builder, (GREEN_HOME[0] - 0.4, GREEN_HOME[1] + 0.65), (0.28, 0.25), (26, 7)[level], "green-home")
-    flowers(builder, (GREEN_HOME[0] - 0.4, GREEN_HOME[1] - 0.65), (0.28, 0.25), (26, 7)[level], "green-home-2")
-    for k, (x, z) in enumerate(((0.55, 6.6), (-0.6, 6.7), (0.6, 4.9), (-0.55, 5.2), (0.65, 5.8), (-0.6, 4.65))):
-        flowers(builder, (x, z), (0.22, 0.4), (14, 3)[level], f"road|{k}")
-    patch_of(builder, (PURPLE[0] + 0.1, PURPLE[1] + 0.2), (0.42, 0.55), MUD, 11, rng)
+        small_ways.ridge(builder, [(-4.8, z), (-4.2, z)], floor, 0.06, 0.03, tone)
+    flowers(builder, (GREEN_HOME[0] - 0.35, GREEN_HOME[1] + 0.6), (0.25, 0.2), (16, 4)[level], "green-home")
+    flowers(builder, (GREEN_HOME[0] - 0.35, GREEN_HOME[1] - 0.6), (0.25, 0.2), (16, 4)[level], "green-home-2")
+    for k, (x, z) in enumerate(((0.52, 6.6), (-0.55, 6.7), (0.55, 4.9), (-0.52, 5.2), (0.6, 5.8), (-0.55, 4.65))):
+        flowers(builder, (x, z), (0.18, 0.4), (10, 2)[level], f"road|{k}")
+    patch_of(builder, (PURPLE[0] + 0.1, PURPLE[1] + 0.2), (0.3, 0.45), MUD, 11, rng)
     if level:
         return
-    flowers(builder, (PURPLE[0] + 0.1, PURPLE[1] + 0.95), (0.3, 0.16), 12, "trampled", 0.028)
-    for _ in range(14):
-        x, z = PURPLE[0] + 0.1 + rng.uniform(-0.3, 0.3), PURPLE[1] + 0.2 + rng.uniform(-0.45, 0.45)
-        patch_of(builder, (x, z), (0.035, 0.06), MUD * 0.6, 5, rng, 0.052)
-
-
-def vines(builder, level: int) -> None:
-    if level == 2:
-        return
-    for name, line in (("vine-1", [(-3.3, 2.3), (-2.4, 2.45), (-1.7, 2.55)]), ("vine-2", [(-3.0, 1.75), (-2.2, 1.95), (-1.6, 2.05)]),
-                       ("vine-3", [(-5.2, -0.55), (-4.2, -1.05), (-3.1, -1.35)]), ("vine-4", [(-3.9, -0.15), (-3.0, -0.65), (-2.2, -0.9)])):
-        rng = random.Random("hobbiton|" + name)
-        for spot in small_ways.curved(line, (0.24, 0.5)[level]):
-            x, z = float(spot[0]), float(spot[1])
-            low = height(x, z)
-            small_greenery.blob(builder, (x, low + 0.1, z), (0.1, 0.13, 0.09), small_greenery.VINE * rng.uniform(1.0, 1.25), rng, (5, 4)[level], (3, 2)[level], 0.2)
-    for name, line in (("veg-1", [(-3.4, 0.3), (-2.4, 0.2)]), ("veg-2", [(-3.4, 0.55), (-2.4, 0.45)]), ("veg-3", [(-3.3, 0.8), (-2.4, 0.7)]),
-                       ("veg-4", [(-5.6, 0.25), (-4.7, 0.15)]), ("veg-5", [(-5.6, 0.5), (-4.7, 0.4)])):
-        small_ways.ridge(builder, line, height, 0.08, 0.05, TURF_LIGHT * (1.08 if name in ("veg-1", "veg-3") else 0.86))
+    flowers(builder, (PURPLE[0] + 0.1, PURPLE[1] + 0.85), (0.25, 0.14), 12, "trampled", 0.022)
 
 
 def hedges(builder, level: int) -> None:
     if level == 2:
         return
     lines = (
-        [(-1.05, 3.55), (-1.9, 3.62), (-2.45, 3.6)], [(-3.5, 3.5), (-3.65, 3.45)], [(-4.55, 3.4), (-4.45, 2.6), (-4.75, 1.85)], [(-3.4, 3.35), (-3.3, 2.75)],
-        [(-6.8, 2.6), (-6.85, 1.95)], [(-5.1, 1.75), (-5.15, 2.45)],
-        [(-0.55, 4.55), (-1.9, 4.6), (-3.6, 4.65), (-5.0, 4.45), (-6.6, 4.5)],
-        [(3.0, 2.95), (3.05, 4.35), (3.9, 4.9), (5.6, 4.7)], [(5.4, -0.5), (6.9, -0.35)], [(5.3, 2.0), (6.9, 2.15)], [(5.35, -0.5), (5.3, 2.0), (5.4, 4.7)],
-        [(3.3, -0.75), (5.4, -0.55)],
+        [(-0.55, 4.55), (-1.9, 4.55), (-3.0, 4.6), (-3.6, 4.6), (-4.9, 4.4), (-6.4, 4.3)],
+        [(2.9, 3.0), (3.0, 4.3), (3.9, 4.8), (5.3, 4.6)], [(5.45, -0.5), (6.5, -0.35)], [(5.4, -0.5), (5.55, 0.7), (5.3, 1.3)],
+        [(3.3, -0.75), (5.4, -0.55)], [(-6.6, 1.95), (-6.5, 0.9), (-6.7, 0.0)], [(-4.75, 1.65), (-4.7, 2.3)], [(-0.65, -5.9), (-0.6, -4.9)],
     )
+    floor = on_ground(level)
     for k, line in enumerate(lines):
-        small_ways.leafy_hedge(builder, line, height, 0.28, 0.11, LEAF * (0.95 + 0.03 * (k % 4)), f"hobbiton-hedge|{k}", level)
+        hedge(builder, line, floor, 0.22, 0.1, LEAF * (0.95 + 0.06 * (k % 4)), f"field|{k}", level)
 
 
 ELMS = (
-    ("road-w1", -0.95, 6.75, 0.62, 1.0), ("road-e1", 0.95, 6.3, 0.58, 0.95), ("road-e2", 0.95, 5.15, 0.55, 0.9), ("road-w2", -0.85, 4.95, 0.45, 0.75),
-    ("bag-end", -1.95, 0.95, 0.82, 1.1),
-    ("field-1", 6.4, 5.9, 0.6, 0.9), ("field-2", -6.6, 6.0, 0.6, 0.9), ("field-3", -4.4, 6.4, 0.5, 0.8), ("north-1", -4.6, -4.6, 0.65, 0.95), ("north-2", 4.9, -5.2, 0.6, 0.9),
+    ("road-w1", -1.0, 6.45, 0.5, 1.25), ("road-e1", 0.95, 6.2, 0.55, 1.35), ("road-e2", 1.0, 5.1, 0.48, 1.15), ("road-w2", -0.9, 4.95, 0.38, 0.95),
+    ("bag-end", -0.75, -0.2, 1.05, 1.75),
+    ("field-1", 5.2, 5.2, 0.55, 1.35), ("field-2", -5.6, 5.3, 0.55, 1.3), ("field-3", -4.3, 5.7, 0.45, 1.05), ("north-1", -4.4, -4.2, 0.65, 1.5), ("north-2", 4.3, -4.9, 0.55, 1.3),
+    ("north-3", -3.5, -5.0, 0.45, 1.05), ("east-1", 6.0, 1.0, 0.45, 1.1),
 )
-FRUIT = ((-2.55, -0.55), (-3.45, -0.05), (-1.6, -1.15), (-4.7, 0.95), (-5.7, -0.35), (-3.6, -1.0), (0.5, 0.85), (-2.35, 1.35), (-1.1, -0.2), (-4.2, -0.3))
+FRUIT = ((-2.55, -1.15), (-3.45, -1.45), (-1.7, -1.45), (-4.6, -1.35), (-5.75, -0.75), (-3.0, -2.0), (0.55, 0.35), (-3.9, -2.1), (0.45, -0.85), (-5.1, -1.8),
+         (-1.0, -0.95), (-2.2, -0.45), (1.95, 0.15), (-0.2, -1.65))
 
 
 def cone(builder, x: float, z: float, radius: float, foot: float, tip: float, tone: np.ndarray) -> None:
@@ -538,52 +693,55 @@ def cone(builder, x: float, z: float, radius: float, foot: float, tip: float, to
 
 def trees(builder, level: int) -> None:
     if level == 2:
-        for _, x, z, radius, high in ELMS[:1] + ELMS[4:]:
-            cone(builder, x, z, radius, high * 0.4, high * 1.3, LEAF)
+        for _, x, z, radius, high in ELMS[:1] + ELMS[4:10]:
+            cone(builder, x, z, radius, high * 0.35, high, LEAF)
         for x, z in (FRUIT[0], FRUIT[4]):
-            cone(builder, x, z, 0.3, 0.15, 0.66, FRUIT_LEAF)
+            cone(builder, x, z, 0.3, 0.15, 0.6, FRUIT_LEAF)
         return
     for name, x, z, radius, high in ELMS:
-        low = height(x, z)
-        small_greenery.elm(builder, (x, low - 0.05, z), low + high * 0.45, low + high * 1.3, radius, 0.075, BARK, LEAF, level, "hobbiton|" + name)
+        low = laid(x, z, level)
+        small_greenery.elm(builder, (x, low - 0.05, z), low + high * 0.36, low + high, radius, 0.13 if name == "bag-end" else 0.06, BARK, LEAF, level,
+                           "hobbiton|" + name, 5 if name == "bag-end" else 3)
     for k, (x, z) in enumerate(FRUIT):
-        small_greenery.elm(builder, (x, height(x, z) - 0.05, z), height(x, z) + 0.22, height(x, z) + 0.62, 0.26, 0.04, BARK, FRUIT_LEAF, max(level, 1), f"hobbiton|fruit|{k}", 3)
+        low = laid(x, z, level)
+        small_greenery.elm(builder, (x, low - 0.05, z), low + 0.18, low + 0.55, 0.24, 0.035, BARK, FRUIT_LEAF, level + 1, f"hobbiton|fruit|{k}", 3)
 
 
 def far_homes(builder) -> None:
-    bins: dict[tuple[int, int], list] = {}
-    for row in HOMES:
-        bins.setdefault((math.floor(row[1][0] / 2.6), math.floor(row[1][1] / 2.6)), []).append(row)
-    for key in sorted(bins):
-        widest = max(bins[key], key=lambda row: row[3])
-        front = Front(widest[1], widest[2])
-        mound(builder, front, widest[3], widest[4], widest[5], TURF, 2, random.Random(f"hobbiton|far|{key}"))
-        arch = ((-0.5, 0.0), (0.5, 0.0), (0.33, 0.78), (-0.33, 0.78))
-        face(builder, [front.at(widest[3] * across, widest[4] * up, 0.012) for across, up in arch], PLASTER, front.out)
+    for name in ("gamgee", "twofoot", "row-end", "row-far", "row-middle", "bag-end", "sealed", "green-home", "society"):
+        row, sill = next((row, sill) for row, sill in zip(HOMES, SILLS, strict=True) if row[0] == name)
+        front = Front(row[1], row[2], sill)
+        wide, high = row[3] * 0.5, row[4]
+        face(builder, [front.at(-wide, -0.05, 0.3), front.at(wide, -0.05, 0.3), front.at(wide * 0.55, high, 0.15), front.at(-wide * 0.55, high, 0.15)], PLASTER * 0.9, front.out)
 
 
 def build(patch: np.ndarray, level: int) -> tuple[MeshBuilder, tuple[int, int]]:
     builder = MeshBuilder()
+
+    def tone(x: float, z: float) -> np.ndarray:
+        return np.clip(ground_tone(patch, x, z), 0.0, 1.0)
+
     xs = zs = np.linspace(-HALF, HALF, GRID[level] + 1)
-    small_ground.lay(builder, xs, zs, height, keep, lambda x, z: 0.0, lambda x, z: ground_tone(patch, x, z))
+    small_ground.lay(builder, xs, zs, height, keep, height, tone)
     ground = (len(builder.verts), len(builder.indices))
     if level == 2:
         for name in ("road", "bagshot"):
             line, wide = LANES[name]
-            strip(builder, line, wide, ROAD, level)
+            strip(builder, line, wide, ROAD, level, tone)
         far_homes(builder)
     else:
         for line, wide in LANES.values():
-            strip(builder, line, wide, ROAD * (1.0 if wide > 0.35 else 0.92), level)
-        for row in HOMES:
-            smial(builder, row, level)
-        terraces(builder, level)
+            strip(builder, line, wide, ROAD * (1.0 if wide > 0.32 else 0.94), level, tone)
+        for index in range(len(HOMES)):
+            smial(builder, index, level, tone)
+        chimneys(builder, level)
+        terraces(builder, level, tone)
+        front_gardens(builder, level, tone)
         gate(builder, level)
         pen(builder, level)
     forge(builder, level)
     grange(builder, level)
     gardens(builder, level)
-    vines(builder, level)
     hedges(builder, level)
     trees(builder, level)
     return builder, ground

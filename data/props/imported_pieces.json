@@ -18412,18 +18412,18 @@
 				"res://assets/house_parts/small_towns/hobbiton_LOD1.glb",
 				"res://assets/house_parts/small_towns/hobbiton_LOD2.glb"
 			],
-			"width": 14.9,
-			"depth": 14.9109,
-			"height": 3.6413,
+			"width": 14.6641,
+			"depth": 14.8421,
+			"height": 4.7499,
 			"whole": {
-				"width": 14.9,
-				"height": 3.6413,
-				"depth": 14.9109
+				"width": 14.6641,
+				"height": 4.7499,
+				"depth": 14.8421
 			},
 			"centre": false,
 			"kit": "small-towns-hobbiton-1228",
 			"item": 1,
-			"what": "Hobbiton Hill miniature from its real lanes: the road winding up a green terraced hill, round doors in its sides, vineyards and vegetable beds, the forge, the old grange, an animal pen, hedges and trees, on its own ground",
+			"what": "Hobbiton Hill miniature from its real lanes: the road winding up one green hill, small round doors and windows set into its turf banks, hedged vineyards and vegetable beds, the forge, the old grange, an animal pen, hedges and trees, its ground running out into the grass",
 			"gem": {
 				"size": [
 					15.0,
