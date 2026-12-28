@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Hardening"
 verification: {"scenario": "Rock Face stands outside where the user put it"}
 topic_plan: "self"
 fast_check: "hand_lines_fresh_smoke"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2205-rock-face-1228"
+worktree: "mume3d-bf-2205"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2205", "branch": "fix/2205-rock-face-1228", "started": "2026-12-28T18:34:09Z"}
 ---
 
 # FIX.2205 — Rock Face 7972 is drawn as part of the Stone Hallway; the place the user gave it no longer applies
