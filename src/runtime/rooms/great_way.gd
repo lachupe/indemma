@@ -6,6 +6,7 @@ const CRACK := Color(0.07, 0.07, 0.08)
 const SKIRT := 0.4
 const LINE_STEP := 0.1
 const WEAR_STRIPS := 6
+const WEAR_OUT := 1.5
 
 
 class Section extends RefCounted:
@@ -227,6 +228,9 @@ class Way extends RefCounted:
 			shade *= smoothstep(0.0, style.fade_end, length - s)
 		return shade
 
+	func wear_at(s: float) -> float:
+		return style.wear * clampf(minf(s, length - s) / WEAR_OUT, 0.0, 1.0)
+
 	func noise(at_point: Vector3, seed_: float) -> float:
 		return fposmod(sin(at_point.x * 12.9898 + at_point.z * 78.233 + at_point.y * 0.0 + seed_) * 43758.5453, 1.0)
 
@@ -236,7 +240,7 @@ class Way extends RefCounted:
 		if style.broken > 0.0 and absf(u) > 0.99 and (style.minus if u < 0.0 else style.plus) != "wall":
 			across -= signf(u) * style.broken * noise(section.point(across, 0.0), s * 0.37)
 		var spot := section.centre + section.side * across
-		var dip := style.wear * exp(-u * u * 6.0)
+		var dip := wear_at(s) * exp(-u * u * 6.0)
 		var bump := 0.0 if style.trim != "mean" else (noise(spot.snappedf(0.01), 3.1) - 0.5) * (0.008 if style.stepped else 0.06)
 		return Vector3(spot.x, level - dip + bump, spot.z)
 
@@ -557,7 +561,7 @@ class Way extends RefCounted:
 		for j: int in parts + 1:
 			var s := minf(length, length * j / parts)
 			var section := at(s)
-			var dip := style.wear if style.floored else 0.0
+			var dip := wear_at(s) if style.floored else 0.0
 			line.append(Vector3(section.centre.x, floor_at(s) - dip, section.centre.z))
 			line_along.append(s)
 

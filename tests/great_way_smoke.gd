@@ -13,6 +13,7 @@ const SIGHT := 40.0
 const BEYOND := 8.0
 const CROSS_SPACING := 0.77
 const CROSS_RAYS := 36
+const STAND_LIMIT := 0.1
 
 var failed: bool = false
 
@@ -48,19 +49,21 @@ class Soup extends RefCounted:
 
 func run() -> void:
 	var fork := _Place.read("fork")
-	_check_place("fork slope", _Place.build(fork, {"right": "slope"}))
-	_check_place("fork steps", _Place.build(fork, {"right": "steps"}))
-	_check_place("scary", _Place.build(_Place.read("scary"), {}))
+	_check_place("fork slope", _Place.build(fork, {"right": "slope"}), {})
+	_check_place("fork steps", _Place.build(fork, {"right": "steps"}), {"right": "steps"})
+	_check_place("scary", _Place.build(_Place.read("scary"), {}), {})
 	print("great_way_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "ok"])
 	end_test(1 if failed else 0)
 
 
-func _check_place(label: String, built: _Place.Built) -> void:
+func _check_place(label: String, built: _Place.Built, versions: Dictionary) -> void:
 	var soup := Soup.new()
 	for child: Node in built.root.get_children():
 		var instance := child as MeshInstance3D
 		if instance != null and instance.mesh is ArrayMesh:
 			_pour(soup, instance.mesh as ArrayMesh, instance.transform)
+	check(soup.points.size() / 3 == built.triangles(), "%s: %d triangles built, %d drawn" % [label, built.triangles(), soup.points.size() / 3])
+	_check_stands(label, built, versions, soup)
 	var eyes := PackedVector3Array()
 	for way: _GreatWay.Way in built.ways.values():
 		for i: int in range(0, way.line.size(), 5):
@@ -202,6 +205,21 @@ func _check_facing(tag: String, way: _GreatWay.Way, eyes: PackedVector3Array) ->
 				down.append("floor at %s" % a)
 		level += CROSS_SPACING * 3.0
 	_none(down, tag + ": the walked floor faces up")
+
+
+func _check_stands(label: String, built: _Place.Built, versions: Dictionary, soup: Soup) -> void:
+	var off := PackedStringArray()
+	for entry: Variant in TypedRead.arr(built.data, "pictures"):
+		var picture := TypedRead.dict_of(entry)
+		if TypedRead.dict(picture, "versions") != versions:
+			continue
+		var stand := built.point(TypedRead.arr(picture, "stand"))
+		var near := INF
+		for level: float in soup.vertical(stand + Vector3.UP * EYE, Vector3.DOWN):
+			near = minf(near, absf(level - stand.y))
+		if near > STAND_LIMIT:
+			off.append("%s by %.2f" % [TypedRead.text(picture, "name"), near])
+	_none(off, label + ": the figure of every picture stands on the floor")
 
 
 func _check_stone(label: String, stone: _GreatWay.Sheet, eyes: PackedVector3Array) -> void:

@@ -12,6 +12,7 @@ class Built extends RefCounted:
 	var stone := GreatWay.Sheet.new()
 	var props := SurfaceTool.new()
 	var prop_count := 0
+	var own_count := 0
 
 	func _init() -> void:
 		props.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -30,7 +31,7 @@ class Built extends RefCounted:
 		return Vector3(values[0], 0.0, -values[1])
 
 	func triangles() -> int:
-		var total := stone.count() + prop_count
+		var total := stone.count() + prop_count + own_count
 		for way: GreatWay.Way in ways.values():
 			total += way.triangles()
 		return total
@@ -214,7 +215,7 @@ static func _blocks(built: Built) -> void:
 				order.append(i)
 		for i: int in range(0, order.size(), 3):
 			coloured.triangle(points[order[i]], points[order[i + 1]], points[order[i + 2]], normals[order[i]], Vector3.ONE, GreatWay.GILT)
-		built.prop_count += coloured.count()
+		built.own_count += coloured.count()
 		built.add_instance(coloured.mesh())
 	for entry: Variant in TypedRead.arr(built.data, "ornaments"):
 		var ornament := TypedRead.dict_of(entry)
@@ -274,6 +275,9 @@ static func _cut_steps(built: Built, way: GreatWay.Way) -> void:
 	var part := KitStair.step_of("dwarven")
 	if part == null:
 		return
+	var treads := SurfaceTool.new()
+	treads.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var laid := 0
 	for flight: GreatWay.Flight in way.flights:
 		if flight.high <= flight.low:
 			continue
@@ -288,7 +292,11 @@ static func _cut_steps(built: Built, way: GreatWay.Way) -> void:
 				continue
 			var ahead := middle.ahead()
 			var foot := Vector3(middle.centre.x, flight.low + rise * i + 0.012, middle.centre.z)
-			built.add_prop(made, Transform3D(Basis(Vector3.UP, atan2(ahead.x, ahead.z)), foot))
+			GpuReadback.append(treads, made, 0, Transform3D(Basis(Vector3.UP, atan2(ahead.x, ahead.z)), foot))
+			laid += GreatWay.Way.triangles_of(made)
+	if laid > 0:
+		built.own_count += laid
+		built.add_instance(GpuReadback.made(treads), DwarvenHall.stone())
 
 
 static func _helix(built: Built) -> void:

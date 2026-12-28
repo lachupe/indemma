@@ -28,7 +28,7 @@
     [-8,0,-7.2,11,0],
     [-8,0,21,24,0]
   ],
-  "worn": {"mid_n":2.4,"half":13.6,"clip":14.5,"x":-9.2,"bow":3.2,"width":1.7,"depth":0.17,"west":-16,"east":-8},
+  "worn": {"mid_n":2.4,"half":13.6,"clip":14.5,"x":-9.2,"bow":3.2,"width":1.7,"depth":0.06,"west":-16,"east":-8},
   "blocks": [
     [-8.0,6.25,13.44,16,2.45,0.52,1.04],
     [-8.0,6.25,12.91,16,1.936,0.54,1.2],
@@ -151,16 +151,16 @@
     {"road":"right","along":50.34,"hand":-1,"up":3}
   ],
   "pictures": [
-    {"name":"west-eye","kind":"eye","stand":[-15,0,0],"eye":[-19,0,1.7],"look":[0,0,2.6]},
-    {"name":"west-game","kind":"game","stand":[-12,0,0],"eye":[-12,0,1.7],"look":[0,0,2]},
-    {"name":"west-eye-steps","kind":"eye","stand":[-15,0,0],"eye":[-19,0,1.7],"look":[0,0,2.6],"versions":{"right":"steps"}},
+    {"name":"west-eye","kind":"eye","stand":[-13,3.5,-0.05],"eye":[-19,0,1.7],"look":[0,0,2.6]},
+    {"name":"west-game","kind":"game","stand":[-12,0,-0.05],"eye":[-12,0,1.7],"look":[0,0,2]},
+    {"name":"west-eye-steps","kind":"eye","stand":[-13,3.5,-0.05],"eye":[-19,0,1.7],"look":[0,0,2.6],"versions":{"right":"steps"}},
     {"name":"right-slope","kind":"eye","stand":[-9,-9,0],"eye":[-13,-7,2.4],"look":[6,-11.2,4.5]},
     {"name":"right-steps","kind":"eye","stand":[-9,-9,0],"eye":[-13,-7,2.4],"look":[6,-11.2,4.5],"versions":{"right":"steps"}},
-    {"name":"return-left","kind":"eye","stand":[20,16,-4.5],"eye":[24,16,-3.3],"look":[-14,2,2]},
-    {"name":"return-middle","kind":"eye","stand":[18,0,0],"eye":[22,0,1.7],"look":[-16,0,2.2]},
-    {"name":"return-right","kind":"eye","stand":[13,-6.5,7.5],"eye":[17,-2.7,11.4],"look":[-14,0,1.5]},
-    {"name":"return-right-steps","kind":"eye","stand":[13,-6.5,7.5],"eye":[17,-2.7,11.4],"look":[-14,0,1.5],"versions":{"right":"steps"}},
+    {"name":"return-left","kind":"eye","stand":[20,16,-5.18],"eye":[24,16,-3.3],"look":[-14,2,2]},
+    {"name":"return-middle","kind":"eye","stand":[18,1.2,0],"eye":[22,0,1.7],"look":[-16,0,2.2]},
+    {"name":"return-right","kind":"eye","stand":[13,-6.5,7.5],"eye":[17,-2.7,11.4],"look":[0,-12.5,3.5]},
+    {"name":"return-right-steps","kind":"eye","stand":[13,-6.5,8.6],"eye":[17,-2.7,11.4],"look":[0,-12.5,3.5],"versions":{"right":"steps"}},
     {"name":"guard-door","kind":"eye","stand":[-12,19,0],"eye":[-10.5,15,1.7],"look":[-12,27,1.5]},
-    {"name":"fork-wide","kind":"wide","stand":[-9,0,0],"eye":[-31,0,5.5],"look":[4,0,3]}
+    {"name":"fork-wide","kind":"wide","stand":[-9,0,0],"eye":[-14.5,0,6],"look":[0,0,4]}
   ]
 }
