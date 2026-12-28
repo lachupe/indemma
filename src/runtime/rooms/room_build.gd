@@ -135,6 +135,7 @@ func read_sides(id: String) -> Array[Dictionary]:
 			"heights": pieces.wall_heights(wall, floor) if pieces != null else [] as Array[Vector2],
 			"top": pieces.wall_top(wall, floor) if pieces != null else 0.0,
 			"own_top": pieces.own_wall_top(id, key, floor) if pieces != null and not wall.is_empty() else 0.0, "foot": pieces.wall_foot(wall, floor) if pieces != null else INF,
+			"runs": pieces.own_wall_runs(layout, id, key, floor, HouseDoor.walled_up(catalogue, TypedRead.dict(WayRecords.sides(catalogue), key), id)) if pieces != null and not wall.is_empty() else [],
 			"stretches": pieces.room_spans(layout, key, id, side, pieces.wall_spans(wall)) if not wall.is_empty() else [],
 			"outside_model": pieces != null and not pieces.covered_rooms(catalogue, key).is_empty()})
 		var course := TypedRead.dict(courses, key)
