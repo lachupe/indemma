@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "the stat peek opened with active spells writes no warning and shows coloured timers"}
 topic_plan: "self"
 fast_check: "stat peek smoke"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2202-timer-colour-1228"
+worktree: "mume3d-bf-2017"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2017", "branch": "fix/2202-timer-colour-1228", "started": "2026-12-28T18:14:07Z"}
 ---
 
 # FIX.2202 — The stat peek's spell timers warn in the console and lose their colour: labels have no style for 'effect gained'
