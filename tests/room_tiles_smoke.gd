@@ -716,6 +716,7 @@ func fill_keeps_every_tile(store: TileStore, chosen: Dictionary, policy: Discove
 	check(faces.ready() and faces.prepare_faces and faces.floors_made > 0, "the rock faces are made with the whole world, by their own switch")
 	check_eq(faces.face_misses, 0, "nothing asked the faces' rows before a room was built")
 	var id_built: String = str(chosen.keys()[0])
+	fill_changes_tree_kit(store, id_built)
 	var produced: int = floors_only.closures_produced
 	floors_only.shell_facts(catalogue, overlay, id_built, null)
 	floors_only.shell_facts(catalogue, overlay, id_built, null)
@@ -969,6 +970,9 @@ func check_appearance(fill: RoomFill, row: int, id: String) -> void:
 class DressingProbe:
 	extends RoomFill
 
+	func rows_released() -> bool:
+		return _grouped.is_empty()
+
 	func prime(above: Dictionary[String, Array], below: Dictionary[String, Array]) -> void:
 		_fill_key = ["full"]
 		_looks["base||floor|full|true"] = above
@@ -976,6 +980,38 @@ class DressingProbe:
 
 	func apply_sequence(ready: ReadyDressing, id: String, descriptor: Array) -> void:
 		_bind_looks(ready, id, descriptor, "", Time.get_ticks_usec())
+
+func fill_changes_tree_kit(store: TileStore, near: String) -> void:
+	var before: Variant = ProjectSettings.get_setting(GraphicsWords.KIT_SETTING, null)
+	var fill := DressingProbe.new()
+	fill.store = store
+	GraphicsSettings.set_live_tree_kit("full")
+	fill.start(catalogue, overlay, near)
+	fill.step(0, true)
+	for _slice: int in fill.progress().y:
+		if fill.looks_made > 0 or fill.ready():
+			break
+		fill.step(0, true)
+	check(fill.looks_made == 1 and fill.dressings_made > 1 and fill.progress().x < fill.progress().y, "one full look is bound while more tree rows wait")
+	GraphicsSettings.set_live_tree_kit("light")
+	var light := RoomFill.dressing_key(catalogue)
+	for _slice: int in fill.progress().y + 1:
+		if fill.ready():
+			break
+		fill.step(0, true)
+	ProjectSettings.set_setting(GraphicsWords.KIT_SETTING, before)
+	check(fill.stage == RoomFill.READY and fill.rows_released(), "the sliced fill finishes and releases the grouped rows")
+	check(light[0] == "light" and fill.same_key(light) and fill.looks_made == 1, "the remaining rows stop binding looks for the old kit")
+	var grounds: int = 0
+	var made: int = fill.floors_made
+	for row: int in store.room_count():
+		check(not fill.dressing_ready(row, light), "row %d does not offer a full dressing under the light key" % row)
+		if store.room_families(row) & RoomTileKeys.GROUND:
+			grounds += 1
+			var sink: RoomSink = fill.ground_sink(row)
+			check_eq(sink.floors.size(), sink.of_part(RoomSink.GROUND).size(), "row %d keeps one floor per ground batch" % row)
+	check_eq(made, grounds, "every ground row was prepared once")
+	check_eq(fill.floors_made, made, "reading the prepared floors makes none on demand")
 
 func sequence_fixture(appearance: Array, kit: String = "full", kinds: String = "abaa", split: int = 3) -> ReadyDressing:
 	var ready := ReadyDressing.new()

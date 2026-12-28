@@ -20,8 +20,8 @@ if not __package__:
 from bake.inputs import hand_layers, ring_course
 from bake.shared import grid
 from tools.house_lab import small_ground, small_ways
-from tools.house_lab.small_ground import load_world_height_fine, sample_world_height
 from tools.house_lab.bree_dome import dome_grid
+from tools.house_lab.small_ground import load_world_height_fine, sample_world_height
 
 ROOT = Path(__file__).resolve().parents[2]
 CELL = grid.CELL_UNITS
