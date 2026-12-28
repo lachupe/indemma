@@ -1568,6 +1568,13 @@ func _advance(frame_ms: float) -> void:
 	var again: bool = _drawn_now and _count_drawn()
 	if not _drawing and stage in UNDRAWN_HELD:
 		return
+	if stage == Stage.MARK and _after_mark == Stage.REVEAL:
+		if _drawn_now:
+			_bind_ms = maxf(_bind_ms, frame_ms)
+			if _marker_wait > 0:
+				_paced("bound", int(frame_ms))
+		if _marker_wait == 0 and _overlaps():
+			stage = Stage.REVEAL
 	match stage:
 		Stage.JUDGE:
 			if _text_known():
@@ -1593,15 +1600,9 @@ func _advance(frame_ms: float) -> void:
 			if let_in_pressed and _after_mark == Stage.OPEN:
 				stage = Stage.OPEN
 				return
-			if _after_mark == Stage.REVEAL and _drawn_now:
-				_bind_ms = maxf(_bind_ms, frame_ms)
-				if _marker_wait > 0:
-					_paced("bound", int(frame_ms))
 			if _marker_wait > 0:
 				if _drawn_now:
 					_marker_wait -= 1
-			elif _overlaps():
-				stage = _after_mark
 			elif not _wait.begun():
 				_paced("marks", 1)
 				_wait.begin(_since_ms, _asked_since, _wait_since_ms, _settle, _after_mark == Stage.ATTACH, _proof())
