@@ -78,3 +78,7 @@ found.json refresh 132cb7c1f0 gives mume:12574319 (room 117690, A Small House, B
 ## After the nb4 bake (2026-12-28)
 
 On 3f25bb5136 (main 6bd69ee953 + cave exits) small_town_smoke: plot houses 123, refused 0, so 117690 is built again. The test then reports SKIPPED 'the bake at hand draws no settlement', as in every run seen since 12-27: town_rules, late_arrival and quit_unfinished never run on the real map. Still missing: the picture of 117690.
+
+## Decisions and evidence
+
+- 2026-12-28, pictures of main 6bd69ee953 (baked), looked at by the Bugfixing main session: holds. 117690 stands as a house again (storage/rented/results/probe-look-nb4-1228-1228-075758-3343818/pics/2104_117690.png); the laptop's bugfix session reports small_town_smoke with 123 plot houses, 0 refused.
