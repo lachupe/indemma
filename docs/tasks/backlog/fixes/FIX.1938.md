@@ -78,3 +78,7 @@ Checked over all 458 patches of the map (370 hidden ways up and down): no rock l
 - remaining: pictures after the bake
 - source: storage/bugfix-1226/1938-review-2.md
 - recorded_by: 9a7686a1-03f3-4834-8fb2-e72fd2753a33
+
+## Note 2026-12-28
+
+After the bake, pictures at 13h, clear: 123225 up found and unfound (it has a boulder lid of its own: look past it), 119485 south; then close. Bugfixing laptop ends 2026-12-28; notes: storage/bugfix-1226 on arch (HANDOVER-2026-12-28.md).
