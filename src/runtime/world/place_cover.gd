@@ -27,7 +27,7 @@ extends WindowHook
 ## full size, how many to a room at the normal amount, and for a patch its material's roughness and opacity.
 const FAMILIES: Dictionary = {
 	"snow": {"look": "patch", "colours": [Color(0.84, 0.85, 0.86), Color(0.80, 0.82, 0.84)], "size": [1.6, 3.2], "count": 9, "rough": 0.9, "alpha": 0.33},
-	"frost": {"look": "patch", "colours": [Color(0.76, 0.80, 0.83), Color(0.72, 0.77, 0.80)], "size": [2.2, 4.2], "count": 7, "rough": 0.5, "alpha": 0.3},
+	"frost": {"look": "bit", "shape": "fleck", "colours": [Color(0.80, 0.85, 0.90), Color(0.71, 0.78, 0.85), Color(0.87, 0.90, 0.93)], "size": [0.7, 1.3], "count": 36},
 	"puddle": {"look": "patch", "colours": [Color(0.24, 0.27, 0.29), Color(0.28, 0.30, 0.31)], "size": [0.9, 2.0], "count": 5, "rough": 0.12, "alpha": 0.75},
 	"mud": {"look": "patch", "colours": [Color(0.27, 0.22, 0.17), Color(0.31, 0.25, 0.19)], "size": [1.2, 2.6], "count": 7, "rough": 0.6, "alpha": 0.85},
 	"slime": {"look": "patch", "colours": [Color(0.29, 0.31, 0.24), Color(0.25, 0.27, 0.22)], "size": [0.7, 1.6], "count": 5, "rough": 0.3, "alpha": 0.7},
@@ -230,7 +230,7 @@ func pieces_of(window: MapWindow, field: GroundField, id: String, entry: Diction
 		var across: float = lerpf(float(size[0]), float(size[1]), hashed(id, n, 3)) * float(amount[1]) * scale
 		var turn: float = hashed(id, n, 4) * TAU
 		var up := Vector3.UP
-		if patch:
+		if patch or spec.get("shape") == "fleck":
 			# Tilted with the ground under it: two more readings, a little east and north.
 			var step: float = maxf(across * 0.5, 0.4)
 			var east: float = ground_at(window, field, at + Vector3(step, 0.0, 0.0), ground)
@@ -257,6 +257,8 @@ func pieces_of(window: MapWindow, field: GroundField, id: String, entry: Diction
 				"stick":
 					basis = Basis(Vector3.UP, turn).scaled_local(Vector3(across, across * 0.09, across * 0.09))
 					lift = across * 0.03
+				"fleck":
+					basis = basis.scaled_local(Vector3(across * stretch, 1.0, across / stretch))
 				_:
 					basis = basis.scaled_local(Vector3(across, 1.0, across * (0.5 if spec["shape"] == "leaf" else 0.15)))
 		found.append([family, Transform3D(basis, Vector3(at.x, ground + lift, at.z)), colour])
@@ -347,7 +349,7 @@ static func patch_mesh() -> ArrayMesh:
 	normals.fill(Vector3.UP)
 	return mesh_of(points, normals, colours, indices)
 
-## A unit bit: a "leaf" or "blade" a flat four-pointed lozenge, a "stone" a low lump, a "stick" a thin bar along x.
+## A unit bit: a "leaf" or "blade" a flat four-pointed lozenge, a "fleck" a few small ones apart, a "stone" a low lump, a "stick" a thin bar along x.
 static func bit_mesh(shape: String) -> Mesh:
 	match shape:
 		"stone":
@@ -356,11 +358,35 @@ static func bit_mesh(shape: String) -> Mesh:
 		"stick":
 			var bar := ShapeLibrary.make_box(Vector3.ONE)
 			return bar
+		"fleck":
+			return fleck_mesh()
 	var points := PackedVector3Array([Vector3(-0.5, 0.0, 0.0), Vector3(0.0, 0.0, -0.5), Vector3(0.5, 0.0, 0.0),
 		Vector3(0.0, 0.0, 0.5)])
 	var normals := PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP])
 	var colours := PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE])
 	return mesh_of(points, normals, colours, PackedInt32Array([0, 1, 2, 0, 2, 3]))
+
+static func fleck_mesh() -> ArrayMesh:
+	const FLECKS: int = 5
+	var points := PackedVector3Array()
+	var indices := PackedInt32Array()
+	for k: int in range(FLECKS):
+		var out: float = sqrt((float(k) + 0.5) / FLECKS) * 0.5
+		var round_to: float = float(k) * 2.39996 + hashed("fleck", k, 1)
+		var middle := Vector3(cos(round_to), 0.0, sin(round_to)) * out
+		var turn: float = hashed("fleck", k, 2) * TAU
+		var along := Vector3(cos(turn), 0.0, sin(turn)) * lerpf(0.05, 0.08, hashed("fleck", k, 3))
+		var aside := Vector3(along.z, 0.0, -along.x) * 0.55
+		var first: int = points.size()
+		points.append_array([middle - along, middle - aside, middle + along, middle + aside])
+		indices.append_array([first, first + 1, first + 2, first, first + 2, first + 3])
+	var normals := PackedVector3Array()
+	normals.resize(points.size())
+	normals.fill(Vector3.UP)
+	var colours := PackedColorArray()
+	colours.resize(points.size())
+	colours.fill(Color.WHITE)
+	return mesh_of(points, normals, colours, indices)
 
 static func mesh_of(points: PackedVector3Array, normals: PackedVector3Array, colours: PackedColorArray,
 		indices: PackedInt32Array) -> ArrayMesh:

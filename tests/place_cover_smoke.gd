@@ -29,6 +29,7 @@ func run() -> void:
 	families()
 	patches_face_up()
 	coats_are_light()
+	frost_lies_in_flecks()
 	shipped()
 	await window_rooms()
 	print("Place cover smoke: " + ("FAILED" if failed else "ok"))
@@ -66,9 +67,21 @@ func patches_face_up() -> void:
 	check(away == 0, "Every triangle of a ground patch faces the sky, or the camera never sees it: %d of %d face down" % [away, indices.size() / 3])
 
 func coats_are_light() -> void:
-	for family: String in ["snow", "frost"]:
+	for family: String in ["snow"]:
 		var alpha: float = PlaceCover.FAMILIES[family]["alpha"]
 		check(alpha <= 0.4, "A coat of %s lies lightly, never an opaque sheet: alpha %.2f" % [family, alpha])
+
+func frost_lies_in_flecks() -> void:
+	var layer: MultiMeshInstance3D = PlaceCover.layer_of("frost")
+	var points: PackedVector3Array = layer.multimesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = layer.multimesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX]
+	var widest: float = 0.0
+	for k: int in range(0, indices.size(), 3):
+		for side: int in range(3):
+			widest = maxf(widest, points[indices[k + side]].distance_to(points[indices[k + (side + 1) % 3]]))
+	widest *= float(PlaceCover.FAMILIES["frost"]["size"][1])
+	check(widest <= 0.3, "Frost is small flecks, never a disc the ground's facets cut: a piece %.2f units across" % widest)
+	layer.free()
 
 ## Whether a kind's words name a family of the vocabulary (tools/readings_ground.py family_in(), the one sorting): a kind that
 ## does and has no family in its entry was withheld, one that names none is a word the vocabulary does not know.
