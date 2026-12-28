@@ -162,3 +162,7 @@ All of it is in the three models, no bake needed: Bree has cart roads through bo
 ## Note 2026-12-28
 
 User 2026-12-28: “Surprises me that the valley is not green enough. High Moor suggests it is not an arid desert as well.” Earlier screenshot e741f3eda2 predates greenery. On 6bd69ee953 in the 7 by 7 box centred at 7492, 24/40 rooms have grass or tall grass first, previously 7/40. 7492 now tall grass 0.661, heath 0.339 and whole undergrowth. Check actual look in looks-1228/havens. 7497 thick heather now votes 60.2% gravel from neighbours, 39.8% heath, patchy undergrowth. Preserve rocky cliff 7495, boulders 7496 and exposed streambeds. Distinguish dense low heath on the open moors from the greener sheltered valley.
+
+## Note 2026-12-28
+
+Visual check after the green pass, 7492 nb4 terrain, storage/miniatures-1226/looks-1228/havens/rivendell-{near,wide}.png. Still too pale: scattered bushes over broad beige foreground patches, weak distinction between damp valley and drier ridge. Keep this open. Prioritise continuous heath and bramble cover on the approach and stronger meadow greens along water, keep cliffs exposed.
