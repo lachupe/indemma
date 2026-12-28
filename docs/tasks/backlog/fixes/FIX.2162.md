@@ -54,3 +54,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+28 Dec, the user: "Concentrate on bugfixes, which require no bake. Until the next bake is planned that is". This one needs a bake: it waits for the next planned one.
