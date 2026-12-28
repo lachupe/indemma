@@ -304,6 +304,9 @@ func run() -> void:
 		roof.map_overlay = holder.overlay
 		holder.add_child(roof)
 		roof.build(building, {"tint": Palette.COUNTRY, "saturation": Palette.SATURATION, "roof": Color.GRAY, "gable": Color.GRAY})
+		if roof.keeps_inside:
+			for piece: MeshInstance3D in roof.pieces:
+				check(not GpuReadback.is_shown(piece.mesh), "Roof visibility needs CPU geometry for %s at %s" % [roof.label_of(piece), roof.anchor_id])
 		if roof.anchor_id in ["8047", "8058", "105252"]:
 			check_seat(roof, building)
 		var walled := wall_covering(laid.catalogue, building)
