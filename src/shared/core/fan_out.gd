@@ -18,14 +18,14 @@ static func run(task: Callable, count: int, label: String) -> void:
 		maxi(1, OS.get_processor_count() - 1), true, label)
 	WorkerThreadPool.wait_for_group_task_completion(group)
 
-static func start(task: Callable, count: int, label: String) -> int:
+static func start(task: Callable, count: int, label: String, first: bool) -> int:
 	if count <= 0:
 		return -1
 	if not may_fan_out():
 		for index: int in range(count):
 			task.call(index)
 		return -1
-	if count == 1 or not Workers.first_fan_out(label):
+	if count == 1 or not first:
 		return WorkerThreadPool.add_group_task(task, count, -1, false, label)
 	var first_done := Semaphore.new()
 	return WorkerThreadPool.add_group_task(FanOut._behind_first.bind(count, task, first_done), count, -1, false, label)
