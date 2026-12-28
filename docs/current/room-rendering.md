@@ -113,12 +113,13 @@ not count the wall's pieces in those ways. The one opening such a wall does get 
 storey or a floor up into a room below it (`bake/side_pieces/way_mouths.py cut()`, FIX.2030; the header's `under_ways`): the wall
 starts at its own floor across the mouth, unless the exit is hidden.
 
-**A side whose line another room's way holds** (FIX.2070; `bake/side_pieces/inner_lining.py`). A way with a leaf takes the line
-before a roofed room's own wall (ADR 0234, ADR 0531). Where that way does not lead to the room across the line, that room lays its
-own wall flat on its own side (the kit's lining module, set back to what the owner's stones beside it reach into the room); the
-side stays held `stretch`, and the leaf, the frame and the stone are seen from the way's rooms. A way that leads into the room,
-one-way included, a twin's way on the same spot, a room drawn as a shell and a room a face step or more over the room across the
-line keep what they had.
+**A side whose line another room's way holds** (FIX.2070; `bake/side_pieces/inner_lining.py`). A way, with a leaf or without,
+can take the line before a roofed room's own wall (ADR 0234, ADR 0531). Where that way does not lead to the room across the line,
+that room lays its own wall flat on its own side (the kit's lining module, set back to what the owner's stones beside it reach into
+the room); the side stays held `stretch`, and the leaf, the frame and the stone are seen from the way's rooms. A way that leads
+into the room, one-way included, a twin's way on the same spot, a way a storey over the room (the course under it is
+`foot_course`'s, FIX.1778), a room drawn as a shell and a room a face step or more over the room across the line keep what they
+had.
 
 `bake/tools/place_walls_census.py` counts every side with no exit of every place (a
 town, another space, a building's room on the land) by what closes it, and `tests/test_place_walls.py` holds the wrong

@@ -1,16 +1,18 @@
 """The inner face of a roofed or underground room's side whose line another key holds (side pieces, after owners_before() and the commit).
 
 A room with no way on a side may lose the whole line to the way of the room beside it that does not lead to it: that room's doorway, its leaf
-and its jambs would be the only thing on this side, so the room would show a door it has no exit through. Its own wall is laid flat instead, the module its own candidate turns to the room (a wall, or the lining behind another face's wall)
-(side_kits.lining_name()), over the stretches such a way holds, on its own side of the line: each module set back to what the holder's stones
+and its jambs would be the only thing on this side, so the room would show a door it has no exit through. Its own wall is laid flat instead, the module its own candidate turns to the room
+(a wall, or the lining behind another face's wall; side_kits.lining_name()), over the stretches such a way holds, on its own side of the line: each module set back to what the holder's stones
 beside it reach into the room. The leaf, the frame and the stone stay the holder's and are seen from its way's rooms. The side stays held
 `stretch`: the line is still the holder's.
 
 Left as they are: a way that leads into the room, a way of a twin drawn on the same spot (side_small.same_place()), a room the cave shell draws
-(world["shell_rooms"]) or the frame draws as a shell, and a room that stands over the room across the line by a face step or more, which looks down into it."""
+(world["shell_rooms"]) or the frame draws as a shell, and a room that stands over the room across the line by a face step or more, which looks down into it.
+A way a storey over the room (overhead()) is above its walls, not in them: the side below it is foot_course's (FIX.1778)."""
 import copy
 import math
 
+from bake.coarse_plan import plan_world as pw
 from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_small as sm
 from bake.side_pieces import side_stretches as stretches
@@ -62,7 +64,16 @@ def walled_room(world, e, rec, over):
 def shuts_out(c, e, key):
     """Whether key `key` holds `e`'s line with a way, with a leaf or without, that does not lead to `e`'s room."""
     way = c.by_key.get(key)
-    return bool(way) and way.get("kind") in sk.WAY_KINDS and e["a"] not in sm.rooms_of(way) and way.get("far") != e["a"] and not sm.same_place(c.world, e, way)
+    if not way or way.get("kind") not in sk.WAY_KINDS or e["a"] in sm.rooms_of(way) or way.get("far") == e["a"]:
+        return False
+    return not sm.same_place(c.world, e, way) and not overhead(c.world, e, way)
+
+
+def overhead(world, e, way):
+    """Whether every room of exit `way` stands a storey over side `e`'s room (plan_world.storey_apart()): the way is above that room's walls."""
+    every = dict(world.get("plates") or {}, **world["rooms"])
+    mine = every.get(e["a"])
+    return all(pw.storey_apart(mine, every.get(r)) and every[r]["floor"] > mine["floor"] for r in sm.rooms_of(way))
 
 
 def inward(g):
