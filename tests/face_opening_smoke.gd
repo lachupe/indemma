@@ -867,10 +867,11 @@ func passages(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var caves: Array[String] = []
 	var built: int = 0
 	var first: Array = []
-	var concealed: Array[Array] = []
+	policy.configure(catalogue, {}, true)
+	var concealed: Array[Array] = found.filter(func(way: Array) -> bool: return WayRecords.side_concealed(catalogue, way[0], Grid.SIDES[way[1]]))
+	policy.configure(catalogue, {}, false)
 	for way: Array in found:
-		if WayRecords.side_concealed(catalogue, way[0], Grid.SIDES[way[1]]):
-			concealed.append(way)
+		if concealed.has(way):
 			continue
 		var step: Dictionary = MapRoomView.level_step(catalogue, way[0], way[1])
 		var blind: Array = step.get("blind", [])
