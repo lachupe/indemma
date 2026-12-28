@@ -1,6 +1,7 @@
 class_name LauncherGraphics
 extends RefCounted
 
+const PREVIEW_ENV: String = StartPick.PREVIEW_ENV
 const PRESET_CHOICES: Array[String] = ["auto", "minimum", "laptop", "balanced", "full", "custom"]
 const PRESET_WORDS: Dictionary[String, String] = {"auto": "Auto", "minimum": "Minimum", "laptop": "Laptop",
 	"balanced": "Balanced", "full": "Full", "custom": "Custom"}
@@ -30,6 +31,7 @@ var settings_path: String = ""
 var display_driver: String = "auto"
 var adapter: String = ""
 var pick: Dictionary = {}
+var first_auto: String = ""
 var selection: Dictionary = {}
 var performance: Dictionary[String, bool] = {}
 var why: String = ""
@@ -73,6 +75,12 @@ static func load_state(settings: String, seen: Dictionary = StartPick.this_machi
 	if str(marks.get(StartPick.KEY, "")) == str(found["row"]) and state.selection["preset"] == found["preset"] \
 			and state.selection["renderer"] == found["renderer"]:
 		state.pick = found
+		if str(GraphicsSettings.stored(StartPick.KEY, "", cfg)).is_empty():
+			state.first_auto = str(found["row"])
+			var limits := ConfigFile.new()
+			if FileAccess.file_exists(cfg):
+				limits.load(cfg)
+			state.performance = GraphicsSettings.recommend_performance(TypedRead.int_of(seen, "available_mb", -1), state.performance, limits)
 	state.why = LATER if state.pick.is_empty() else "%s %s" % [PICKED % StartPick.words(state.pick), LATER]
 	state.open = state.seen_adapter() != state.adapter
 	return state
@@ -197,6 +205,7 @@ func seen_adapter() -> String:
 
 
 func choose_preset(preset: String) -> void:
+	first_auto = ""
 	selection = with_preset(selection, preset)
 
 
@@ -204,6 +213,7 @@ func choose(key: String, value: Variant) -> void:
 	if key == "display_driver":
 		display_driver = str(value) if DISPLAY_WORDS.has(str(value)) else "auto"
 		return
+	first_auto = ""
 	selection = with_row(selection, key, value)
 
 

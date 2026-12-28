@@ -4,8 +4,8 @@ const DETAIL: StringName = &"indemma_texture_detail"
 const LIMITS: Dictionary[String, int] = {"minimum": 128, "low": 256, "medium": 512, "high": 0}
 const BASES: Dictionary[String, int] = {"minimum": 32, "low": 64, "medium": 128, "high": 256}
 const FOLDERS: PackedStringArray = ["creatures", "texture_variants", "props", "house_parts", "wallkits", "weapons", "town", "murals"]
-const TARGET: int = 2944 << 20
-const RESERVE: int = 64 << 20
+const Budget = preload("res://src/runtime/render/texture_budget.gd")
+const DeviceHeap = preload("res://src/runtime/render/device_heap.gd")
 const HOLD_MS: int = 4000
 const INSPECT_MS: int = 250
 const UPLOAD_BASE_USEC: int = 100
@@ -16,9 +16,11 @@ class Detail:
 	var small: Image
 	var near: Image
 	var character: bool
+	var above_medium: int = 0
 	var seen: int = 0
 	var promoted: bool = false
 
+var memory := Budget.new()
 var main_view: Viewport
 var viewpoint: Vector3
 var quality: String = "low"
@@ -46,6 +48,7 @@ func start(tree: SceneTree) -> void:
 	if attached or GraphicsSettings.live_full_textures() or RenderPath.method() == "gl_compatibility" or RenderingServer.get_rendering_device() == null:
 		return
 	quality = GraphicsSettings.live_model_textures()
+	memory.heap = DeviceHeap.open()
 	attach(tree)
 
 func attach(tree: SceneTree) -> void:
@@ -58,6 +61,7 @@ func stop(tree: SceneTree) -> void:
 		tree.node_added.disconnect(observe)
 		ResourceLoader.remove_resource_format_loader(self)
 		attached = false
+	memory = Budget.new()
 	watching.clear()
 	figures.clear()
 	actors.clear()
@@ -97,23 +101,33 @@ func _load(path: String, original_path: String, _use_sub_threads: bool, _cache_m
 	var character: bool = original_path.contains("/creatures/")
 	return create_picture(image, character)
 
-static func limited(image: Image, limit: int) -> Image:
+static func mip_level(image: Image, limit: int) -> int:
 	var width: int = image.get_width()
 	var height: int = image.get_height()
 	if limit <= 0 or maxi(width, height) <= limit or not image.has_mipmaps():
-		return image
+		return 0
 	var level: int = 0
 	while maxi(width, height) > limit:
 		width = maxi(1, width >> 1)
 		height = maxi(1, height >> 1)
 		level += 1
-	return Image.create_from_data(width, height, level < image.get_mipmap_count(), image.get_format(), image.get_data().slice(image.get_mipmap_offset(level)))
+	return level
+
+static func limited(image: Image, limit: int) -> Image:
+	var level: int = mip_level(image, limit)
+	if level == 0:
+		return image
+	return Image.create_from_data(maxi(1, image.get_width() >> level), maxi(1, image.get_height() >> level), level < image.get_mipmap_count(),
+		image.get_format(), image.get_data().slice(image.get_mipmap_offset(level)))
 
 func create_picture(image: Image, character: bool) -> ImageTexture:
 	var detail := Detail.new()
 	detail.character = character
 	detail.near = image if character else limited(image, LIMITS[quality])
 	detail.small = limited(detail.near, BASES[quality])
+	memory.loaded(detail.near.get_data_size() + (detail.small.get_data_size() if detail.near != detail.small else 0))
+	if not character and quality == "high":
+		detail.above_medium = image.get_mipmap_offset(mip_level(image, LIMITS["medium"]))
 	var picture: ImageTexture = ImageTexture.create_from_image(detail.small)
 	picture.set_size_override(image.get_size())
 	picture.set_meta(GpuReadback.HELD_IMAGE, detail.near)
@@ -262,6 +276,7 @@ func tick(eye: Camera3D) -> void:
 	var waiting: bool = false
 	if not actors.is_empty() or not wanted.is_empty() or not resident.is_empty():
 		var used: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)
+		memory.refresh(now, used)
 		waiting = advance(now, used, saved_usec + allowance - (Time.get_ticks_usec() - started))
 	cursor = scan(watching, cursor, planes, now, started + mini(allowance >> 1, 350))
 	var spent: int = Time.get_ticks_usec() - started
@@ -287,11 +302,11 @@ func advance(now: int, used: int, room: int) -> bool:
 	var promote: int = first_seen(queue, now)
 	if promote != 0:
 		var next: Detail = queue[promote]
-		var reserve: int = 0 if next.character else RESERVE
-		if used + next.near.get_data_size() + reserve < TARGET:
+		if used + next.near.get_data_size() < memory.target:
 			if upload_cost(next.near) > room:
 				return true
 			replace(instance_from_id(promote) as ImageTexture, next, true)
+			memory.charge(next.character, next.near.get_data_size() - next.small.get_data_size(), next.above_medium)
 			resident[promote] = next
 			rotation.append(promote)
 			queue.erase(promote)
@@ -303,12 +318,13 @@ func advance(now: int, used: int, room: int) -> bool:
 		var id: int = rotation[expiry]
 		var current: Detail = resident[id]
 		var valid: bool = is_instance_id_valid(id)
-		var pressure: bool = used >= TARGET or not actors.is_empty()
+		var pressure: bool = used >= memory.target or not actors.is_empty()
 		if valid and now - current.seen <= HOLD_MS and (not pressure or current.character):
 			expiry += 1
 			continue
 		if valid and upload_cost(current.small) > room:
 			return true
+		memory.charge(current.character, current.small.get_data_size() - current.near.get_data_size(), -current.above_medium)
 		resident.erase(id)
 		rotation[expiry] = rotation.back()
 		rotation.pop_back()

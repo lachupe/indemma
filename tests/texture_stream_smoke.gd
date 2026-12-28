@@ -18,6 +18,8 @@ var eye: Camera3D
 var sources: Dictionary[int, Image] = {}
 
 func run() -> void:
+	check_costs()
+	check_memory()
 	var source := Image.create_empty(2048, 1024, true, Image.FORMAT_RGBA8)
 	stream = Stream.new()
 	for tier: String in ["minimum", "low", "medium", "high"]:
@@ -35,17 +37,20 @@ func run() -> void:
 	check(character.near.get_width() == 2048 and not character.promoted, "Medium characters start with a small resident image")
 	stream.request(house, 10)
 	stream.request(actor, 10)
-	stream.advance(10, Stream.TARGET, Stream.UPLOAD_MOST_USEC)
+	stream.advance(10, stream.memory.target, Stream.UPLOAD_MOST_USEC)
 	check(not character.promoted and not scenery.promoted, "no promotion without temporary space")
 	stream.advance(11, 0, Stream.UPLOAD_MOST_USEC)
 	check(character.promoted and not scenery.promoted and stream.upgrades == 1, "one upload, visible character first")
 	stream.advance(12, 0, Stream.UPLOAD_MOST_USEC)
 	check(scenery.promoted and stream.upgrades == 2, "nearby scenery follows")
+	check(stream.memory.characters > 0 and stream.memory.scenery > 0, "both categories can use the spare space")
 	stream.request(actor, 5000)
-	stream.advance(5000, Stream.TARGET, Stream.UPLOAD_MOST_USEC)
+	stream.advance(5000, stream.memory.target, Stream.UPLOAD_MOST_USEC)
 	check(character.promoted and not scenery.promoted, "return unused scenery to its small mip before characters")
+	check(stream.memory.scenery == 0 and stream.memory.characters > 0, "only the visible actor still takes detail space")
 	stream.advance(10000, 0, Stream.UPLOAD_MOST_USEC)
 	check(not character.promoted and stream.downgrades == 2, "unseen character yields memory")
+	check(stream.memory.characters == 0, "no character charge left after expiry")
 	stream.request(actor, 10001)
 	stream.advance(10001, 0, Stream.UPLOAD_MOST_USEC)
 	check(character.promoted and actor.get_size() == Vector2(source.get_size()), "return from the CPU image with the same layout")
@@ -213,3 +218,68 @@ func check_budget() -> void:
 	if before != null:
 		before.share()
 	stream.stop(self)
+
+func check_memory() -> void:
+	const MIB: int = 1 << 20
+	const GIB: int = 1 << 30
+	var plan := Stream.Budget.new()
+	var empty := PackedInt64Array()
+	plan.update(2 * GIB, 600 * MIB, 1300 * MIB, empty, -1)
+	check(plan.target == 2944 * MIB and plan.other == 148 * MIB, "unknown device keeps the conservative fallback and counts rendering overhead")
+	var small := PackedInt64Array([4 * GIB, -1, -1])
+	plan.update(2 * GIB, 600 * MIB, 1300 * MIB, small, -1)
+	check(plan.target == 2944 * MIB, "a 4 GiB card without the extension stays below 3 GiB")
+	check(Stream.Budget.card_limit(2 * GIB) < 2 * GIB, "small heaps lower the limit")
+	var large := PackedInt64Array([8 * GIB, 7 * GIB, 2 * GIB])
+	plan = Stream.Budget.new()
+	plan.update(2 * GIB, 600 * MIB, 1300 * MIB, large, -1)
+	check(plan.target > 6 * GIB and plan.target < 7 * GIB, "a larger heap admits extra detail")
+	plan.update(2 * GIB, 600 * MIB, 1300 * MIB, PackedInt64Array([8 * GIB, 3 * GIB, 3 * GIB]), -1)
+	var tight: int = plan.target
+	check(tight == 2 * GIB - Stream.Budget.GUARD, "driver pressure takes effect immediately without counting the game twice")
+	plan.update(2 * GIB, 600 * MIB, 1300 * MIB, large, -1)
+	check(plan.target == tight + Stream.Budget.RECOVERY, "recovery is gradual")
+	plan = Stream.Budget.new()
+	plan.shared = true
+	plan.physical = 32 * GIB
+	plan.low_water = MemoryBudget.low_water(plan.physical)
+	plan.update(2 * GIB, 600 * MIB, 1300 * MIB, empty, 10 * GIB)
+	var initial: int = plan.target
+	check(initial > 4 * GIB and initial < 5 * GIB, "32 GiB with 10 GiB available only lends a fraction of spare RAM to graphics")
+	plan.charge(false, GIB)
+	plan.update(3 * GIB, 600 * MIB + GIB, 1300 * MIB, empty, 9 * GIB)
+	check(plan.target == initial and plan.base_textures == 600 * MIB, "own detail does not inflate the shared allowance on each sample")
+	plan.physical = 16 * GIB
+	plan.low_water = MemoryBudget.low_water(plan.physical)
+	plan.update(3 * GIB, 600 * MIB + GIB, 1300 * MIB, empty, GIB)
+	check(plan.target < 3 * GIB, "a 16 GiB integrated system under host pressure sheds detail")
+	plan.update(3 * GIB, 600 * MIB + GIB, 1300 * MIB, empty, 0)
+	check(plan.target == 2 * GIB, "zero available RAM is pressure, not an unknown reading")
+
+func check_costs() -> void:
+	for preset: Dictionary in GraphicsSettings.PRESETS.values():
+		for key: String in preset:
+			check(RenderSnapshot.Costs.ROWS.has(key), "preset row with a cost basis: " + key)
+	for key: String in GraphicsSettings.LIGHTING_ROWS:
+		check(RenderSnapshot.Costs.ROWS.has(key), "lighting row with a cost basis: " + key)
+	var switches: Dictionary[String, bool] = {}
+	for row: Dictionary in PerformanceSwitches.SWITCHES:
+		var key: String = row["key"]
+		check(row.has("ram_mb") and not str(row.get("depends_on", "")).is_empty(), "performance row with requirements: " + key)
+		switches[key] = true
+	var file := ConfigFile.new()
+	var low: Dictionary[String, bool] = PerformanceSwitches.recommend(2048, switches, file)
+	check(not low["prepare_world"] and not low["prepare_faces"] and low["prepare_props"], "keep inexpensive preparation and honor the world dependency")
+	check(PerformanceSwitches.recommend(10240, switches, file) == switches, "ample free RAM allows all estimates")
+	file.set_value(PerformanceSwitches.SECTION, "prepare_world", true)
+	check(PerformanceSwitches.recommend(2048, switches, file)["prepare_world"], "explicit settings survive")
+	check(RenderSnapshot.Costs.surface_pixels(Vector2i(1280, 800), 0.5) == 256000, "half scale uses a quarter of the area")
+	var sample := Stream.new()
+	sample.quality = "high"
+	var image := Image.create_empty(2048, 1024, true, Image.FORMAT_RGBA8)
+	var texture: ImageTexture = sample.create_picture(image, false)
+	sample.request(texture, 1)
+	sample.advance(1, 0, Stream.UPLOAD_MOST_USEC)
+	check(sample.memory.high_extra == (2048 * 1024 + 1024 * 512) * 4, "High counts the actual two mip levels over Medium")
+	sample.advance(5000, 0, Stream.UPLOAD_MOST_USEC)
+	check(sample.memory.high_extra == 0, "expired detail releases the charge")
