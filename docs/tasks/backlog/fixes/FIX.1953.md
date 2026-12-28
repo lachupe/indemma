@@ -102,3 +102,7 @@ Nearly black is only shade: the face is rock with the right ground average; the 
 ## Decisions and evidence
 
 - 2026-12-28, pictures of main deb2541994, looked at by the Bugfixing main session: does NOT hold. Fornost's cliff is still a near black, ribbed wall high over the town, with a saw-toothed foot (storage/rented/results/probe-look-nb4c-1228-1228-095540-670942/pics/1953_ridge.png, 1953_south.png, 1953_east.png). Reopened.
+
+## Decisions and evidence
+
+28 Dec: the client trial fix/1953-cliff-face-1228 @ c64b5ad1d1 (rock beds and clefts by shader on near-vertical land) is DROPPED by the bug fixing session after the before and after pictures: noisy bands and glaring white upright streaks, still black between them. Never merge it. Causes: near black is shade (the east face gets no direct sun after noon) on dark rock, no material or normals fault; ribs come from course_cliffs() in bake/side_pieces/frame_land.py (inferred from the code), the saw-toothed foot from the ramp flanks (FACE_HOLD, FACE_BACK); the height belongs there (hand row in layout_hand.json, room 3851: 'sheer... about a hundred yards straight up'). 11 of 619 frames have drops over 10 units, 2 over 30 (Fornost, Dunland). Next: cure ribs and foot in the bake step, with the next planned bake; then judge the shade again.
