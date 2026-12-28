@@ -105,6 +105,30 @@ static func flattened(source: Mesh, share: float) -> Mesh:
 		made.surface_set_material(made.get_surface_count() - 1, source.surface_get_material(surface))
 	return ModelMeshes.named_as(source, made)
 
+static func box_sizes(rows: PackedFloat32Array) -> Dictionary:
+	var out: Dictionary = {}
+	for pose: Transform3D in poses_of(rows):
+		var size: Vector3 = pose.basis.get_scale().abs().snappedf(0.01)
+		if not out.has(size):
+			var poses: Array[Transform3D] = []
+			out[size] = poses
+		(out[size] as Array[Transform3D]).append(Transform3D(pose.basis.orthonormalized(), pose.origin))
+	return out
+
+func box_of(mesh_name: String, facts: Dictionary, size: Vector3) -> Mesh:
+	return ModelMeshes.keep(_built if facts.has("look") else _meshes, "%s|%s" % [mesh_name, size], cut_box.bind(mesh_name, facts, size))
+
+static func cut_box(mesh_name: String, facts: Dictionary, size: Vector3) -> Mesh:
+	var plain: Dictionary = facts.duplicate()
+	plain.erase("box")
+	plain.erase("cut")
+	var module: Mesh = make_mesh(mesh_name, plain)
+	if module == null:
+		return null
+	var depth: float = minf(size.z, module.get_aabb().size.z)
+	var made: ArrayMesh = WayObject.cut_to_window(module, Vector2(size.x, size.y), Vector2(-depth * 0.5, depth * 0.5), 0.0, 1, true)
+	return ModelMeshes.named_as(module, made) if made != null else null
+
 static func plain_box(file: Mesh) -> Mesh:
 	if file == null:
 		return null
@@ -1301,32 +1325,40 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 				continue
 			if paired and str(row[0]).ends_with(":lining"):
 				continue
-			var shape: Mesh = wall_panel(facts) if paired and panel_facts(facts) else mesh_of(str(row[0]), facts)
-			if shape == null:
-				continue
-			var rows: PackedFloat32Array = row[4]
-			var count := rows.size() / 12
-			var multi := MultiMesh.new()
-			multi.transform_format = MultiMesh.TRANSFORM_3D
-			multi.mesh = shape
-			multi.instance_count = count
-			multi.buffer = rows
-			var layer: MultiMeshInstance3D = DrawReach.batch(multi, TypedRead.num_of(row[5]))
-			layer.name = "Side_" + str(row[0]).replace(":", "_").replace("/", "_")
-			DrawReach.far(layer, float(row[5]), row[6])
-			var material := piece_finish(finish, str(row[0]))
-			if material == null:
-				material = material_of(shape, str(row[0]), cave_look(row[1], cave_rock, facts), int(row[2]), facts)
-			layer.material_override = material
-			layer.set_meta("opaque_material", material)
-			DrawReach.cast(layer)
-			layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-			for name_part: String in FADE_OVER:
-				if str(row[0]).contains(name_part):
-					layer.set_meta("fades_over", FADE_OVER[name_part])
-					BatchPoses.keep(layer, poses_of(rows))
-			holder.add_child(layer)
-			made += Vector2i(count, 1)
+			var laid_rows: Array = []
+			if TypedRead.flag(facts, "box"):
+				var sizes := box_sizes(row[4])
+				for size: Vector3 in sizes:
+					laid_rows.append([box_of(str(row[0]), facts, size), ClosedBays.laid(row, str(row[0]), sizes[size])])
+			else:
+				laid_rows.append([wall_panel(facts) if paired and panel_facts(facts) else mesh_of(str(row[0]), facts), row])
+			for laid: Array in laid_rows:
+				var shape: Mesh = laid[0]
+				if shape == null:
+					continue
+				var rows: PackedFloat32Array = (laid[1] as Array)[4]
+				var count := rows.size() / 12
+				var multi := MultiMesh.new()
+				multi.transform_format = MultiMesh.TRANSFORM_3D
+				multi.mesh = shape
+				multi.instance_count = count
+				multi.buffer = rows
+				var layer: MultiMeshInstance3D = DrawReach.batch(multi, TypedRead.num_of(laid[1][5]))
+				layer.name = "Side_" + str(row[0]).replace(":", "_").replace("/", "_")
+				DrawReach.far(layer, float(laid[1][5]), laid[1][6])
+				var material := piece_finish(finish, str(row[0]))
+				if material == null:
+					material = material_of(shape, str(row[0]), cave_look(row[1], cave_rock, facts), int(row[2]), facts)
+				layer.material_override = material
+				layer.set_meta("opaque_material", material)
+				DrawReach.cast(layer)
+				layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+				for name_part: String in FADE_OVER:
+					if str(row[0]).contains(name_part):
+						layer.set_meta("fades_over", FADE_OVER[name_part])
+						BatchPoses.keep(layer, poses_of(rows))
+				holder.add_child(layer)
+				made += Vector2i(count, 1)
 		if not bases.is_empty():
 			HouseKitCrown.add_course(holder, "Foundation", bases, HouseScans.material_for("stone"))
 		if not headers.is_empty():
