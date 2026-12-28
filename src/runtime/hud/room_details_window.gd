@@ -841,7 +841,7 @@ func open_beside(card: Rect2) -> void:
 	place_beside(card)
 
 func place_beside(card: Rect2) -> void:
-	var screen: Vector2 = get_viewport_rect().size if is_inside_tree() else Vector2(1600, 900)
+	var screen: Vector2 = WindowFrame.bounds_of(self).end
 	var wanted := Vector2(DEFAULT_WIDTH, maxf(card.size.y, screen.y * 0.6))
 	var placed: Rect2 = WindowPlace.beside_rect(card, screen, wanted.min(screen - Vector2(GAP * 2.0, GAP * 2.0)), GAP, LEAST)
 	global_position = placed.position

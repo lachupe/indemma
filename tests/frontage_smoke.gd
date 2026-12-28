@@ -1,19 +1,6 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# Wire what's read, package 5 (TODO Y.13; the user, 2026-10-05: "If possible": barns, stables and houses seen beside a
-# room become frontage too, by the hut's rules; where the words see several, as many as fit the side).
-#
-#   ./run.sh --headless --script tests/frontage_smoke.gd
-#   ./run.sh --headless --script tests/frontage_smoke.gd -- --map=$(tools/store_paths.py map)
-#
-# Without a map, on synthetic rooms: every look of `barn`, `stable` and `house` (data/props/rules.json) builds on the
-# ground within its footprint (ObjectDwellings.FRONTAGE_SIZE) and a room's height, a ruined one lower than the whole; the
-# round door is the Shire house's alone; a `stone` barn and two `house`s of one `add` list (several seen) stand against
-# the side their names say, facing the room, apart, with their evidence. With a map, over the shipped layers: no
-# frontage in an elven region, the Shire look only in the Shire, each with its quote. Which rooms get one is
-# tests/test_props_bake.py's. Nothing is rendered.
-
 var failed: bool = false
 var app: Node3D
 const KINDS: Array[String] = ["barn", "stable", "house"]
@@ -28,6 +15,7 @@ func link(map: MapCatalogue, a: String, direction: String, b: String, back: Stri
 
 func run() -> void:
 	check(RoomProps.load_rules(), "Rules load: " + RoomProps.error)
+	check_evidence_sources()
 	for kind: String in KINDS:
 		var spec: Dictionary = PropNames.kind_row(kind)
 		check(str(spec.get("place", "")) == "wall" and bool(spec.get("clears", false)) and float(spec.get("depth", 0.0)) > 2.0,
@@ -65,8 +53,6 @@ func check_looks(kind: String, spec: Dictionary) -> void:
 			"The %s %s fits its footprint: %s" % [look, kind, str(extent)])
 		check(extent.end.y > 1.0 and extent.end.y < 5.2, "The %s %s is a farm building's height: %.2f" % [look, kind, extent.end.y])
 		heights[look] = extent.end.y
-		# A round door (a flat cylinder at the front) on the Shire house only (its built stand-in for the hobbit-hole looks:
-		# the hole's, and the stone house's stands as the stone one where the models are not installed).
 		var round_door: bool = false
 		for child: Node in view.get_children():
 			if child is MeshInstance3D and (child as MeshInstance3D).mesh is CylinderMesh and absf((child as Node3D).rotation.x - PI / 2) < 0.01:
@@ -77,8 +63,6 @@ func check_looks(kind: String, spec: Dictionary) -> void:
 		if look.ends_with("_ruined"):
 			check(heights[look] < heights[look.trim_suffix("_ruined")], "The ruined %s %s stands lower" % [look.trim_suffix("_ruined"), kind])
 
-## Room 1, a field closed north, ways out east and south: two houses of one `add` list on the north (several seen).
-## Room 4: a stone barn on the west, closed.
 func check_placement() -> void:
 	var map := MapCatalogue.new()
 	add_room(map, "1", Vector3i(0, 0, 0), "FIELD", "Beside the Road")
@@ -122,7 +106,6 @@ func check_placement() -> void:
 	check(barns.size() == 1, "Room 4 builds its barn")
 	if barns.size() == 1:
 		check(barns[0].position.x < -half + 2.5, "The barn stands against the west side: %s" % str(barns[0].position))
-	# A Man's house is one of the Meshy cottages, in its own texture (not the town pack's palette).
 	var cottages: Array[Node3D] = all_in("4", "house")
 	check(cottages.size() == 1, "Room 4 builds its cottage")
 	if cottages.size() == 1:
@@ -141,6 +124,39 @@ func all_in(id: String, kind: String) -> Array[Node3D]:
 			found.append(child as Node3D)
 	return found
 
+static func keeps_evidence(item: Dictionary, patch: Dictionary, description: String) -> bool:
+	var evidence: String = TypedRead.text(item, "evidence")
+	var kind: String = PropNames.kind_of(TypedRead.text(item, "prop"))
+	if item.get("origin") == "reading":
+		return evidence.contains("a %s beside the room" % kind)
+	if item.get("origin") != "hand" or not TypedRead.flag(item, "authored") or not TypedRead.flag(item, "by_hand"):
+		return false
+	for source: Dictionary in MapOverlay.listed_items("hand", TypedRead.arr(patch, "hand"), "hand"):
+		if source["id"] != item.get("id") or source["prop"] != item.get("prop") or source.get("evidence") != evidence:
+			continue
+		var parts: PackedStringArray = evidence.split('"')
+		for index: int in range(1, parts.size() - 1, 2):
+			var quote: String = RoomWords.normalize(parts[index])
+			if not quote.is_empty() and description.contains(quote):
+				return true
+	return false
+
+func check_evidence_sources() -> void:
+	var description: String = "a wooden shed stands beside the road"
+	var patch := {"hand": [{"prop": "hut", "at": [2, 3], "evidence": 'by hand: "A wooden shed"'}]}
+	var item := MapOverlay.listed_items("hand", TypedRead.arr(patch, "hand"), "hand")[0]
+	check(not keeps_evidence(item, patch, description), "An unplaced line cannot stand for a hand hut")
+	item["by_hand"] = true
+	check(keeps_evidence(item, patch, description), "A hand hut preserves its quoted room words")
+	check(not keeps_evidence(item, patch, "an empty field"), "A quote from another room is insufficient")
+	item["evidence"] = 'by hand: "beside the road"'
+	check(not keeps_evidence(item, patch, description), "Another true quote cannot replace the original")
+	item["evidence"] = ""
+	check(not keeps_evidence(item, patch, description), "Missing hand evidence fails")
+	item["origin"] = "reading"
+	item["evidence"] = 'reading: "A wooden shed"'
+	check(not keeps_evidence(item, patch, description), "A reading still needs the frontage decision")
+
 func check_real_map(map_path: String) -> void:
 	var laid: BakedMapLoad.Loaded = open_baked_map(map_path)
 	if not laid.error.is_empty():
@@ -158,6 +174,6 @@ func check_real_map(map_path: String) -> void:
 			var region: String = overlay.region_of(catalogue, id)
 			check(not region in ["grey_havens", "rivendell", "lorien", "valinor"], "No %s in an elven region: room %s (%s)" % [kind, id, region])
 			check(not PropNames.appearance_of(name).begins_with("shire") or region == "shire", "The Shire's look only in the Shire: room %s" % id)
-			check(str(item.get("evidence", "")).contains("beside the room"), "The %s of room %s keeps its evidence" % [kind, id])
+			check(keeps_evidence(item, overlay.resolve(catalogue, id), RoomWords.description_of(catalogue, id)), "The %s of room %s keeps its evidence" % [kind, id])
 	check(count.get("house", 0) >= 3, "The shipped layer draws houses beside rooms: %s" % str(count))
 	print("frontage: %s in the shipped layers" % str(count))

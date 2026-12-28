@@ -117,6 +117,57 @@ var decoder := ProtocolDecoder.new()
 var origin: Dictionary = {}
 var _keeps_wire: bool = false
 
+var _dialog_reads: Dictionary = {}
+
+func hold_dialog(id: String, action: String, target: String = "") -> void:
+	var packages: Array
+	match action:
+		"container": packages = [Protocol.MMAPPER_CHAR_CONTAINER, Protocol.MMAPPER_ROOM_CONTAINER]
+		"shop.list", "shop.pieces": packages = [Protocol.MMAPPER_SHOP_LIST]
+		"shop.value": packages = [Protocol.MMAPPER_SHOP_DEAL]
+		"guild.list", "prac": packages = [Protocol.MMAPPER_GUILD_TEACHER, Protocol.MMAPPER_CHAR_SKILLS]
+		"inn.offer": packages = [Protocol.MMAPPER_INN_OFFER]
+		"char.trophies": packages = [Protocol.MMAPPER_CHAR_TROPHIES]
+		_: return
+	_dialog_reads[id] = {"packages": packages, "action": action, "target": target, "answers": {}, "valid": true}
+
+func stage_dialog(package: String, fields: Dictionary) -> bool:
+	for pending: Dictionary in _dialog_reads.values():
+		if package not in pending.packages:
+			continue
+		if package == Protocol.MMAPPER_SHOP_DEAL and fields.get("kind") != "value":
+			continue
+		if package == Protocol.MMAPPER_ROOM_CONTAINER and fields.get("action") != "look":
+			continue
+		if pending.action == "container" and fields.get("target") != pending.target:
+			pending.valid = false
+		if package == Protocol.MMAPPER_SHOP_LIST:
+			if pending.action == "shop.pieces":
+				if id_number(fields.get("number")) != int(pending.target):
+					pending.valid = false
+			elif fields.has("pieces"):
+				pending.valid = false
+		var key: Array = [package]
+		if package == Protocol.MMAPPER_GUILD_TEACHER:
+			key.append(fields.get("teacher"))
+			key.append(fields.get("kind"))
+		if Protocol.cut_short(fields) or pending.answers.has(key):
+			pending.valid = false
+		pending.answers[key] = fields
+		return true
+	return false
+
+func finish_dialog(id: String, success: bool) -> bool:
+	var pending: Dictionary = _dialog_reads.get(id, {})
+	_dialog_reads.erase(id)
+	if pending.is_empty():
+		return success
+	if not success or not pending.valid:
+		return false
+	for key: Array in pending.answers:
+		package_received.emit(key[0], pending.answers[key])
+	return true
+
 func _init() -> void:
 	FrameMarks.place(self, FrameMarks.LINK)
 
@@ -250,6 +301,8 @@ func dispatch(package: String, payload: Variant) -> void:
 	var fields: Dictionary = payload if payload is Dictionary else {}
 	if package == Protocol.MMAPPER_SESSION_STATE:
 		role = str(fields.get("role", "observing"))
+	if not _dialog_reads.is_empty() and stage_dialog(package, fields):
+		return
 	package_received.emit(package, payload)
 	match package:
 		Protocol.MMAPPER_TERMINAL_OUTPUT:
@@ -272,6 +325,8 @@ func dispatch(package: String, payload: Variant) -> void:
 func set_state(next: String) -> void:
 	if state == next:
 		return
+	if next == "disconnected":
+		_dialog_reads.clear()
 	state = next
 	link_state_changed.emit(state)
 

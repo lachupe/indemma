@@ -12,7 +12,7 @@ const NOTE_RENDERER: String = "Applies on restart"
 const NOTE_AT_ONCE: String = ""
 const NOTE_PRESET: String = "Resets lighting and shadows along with display quality and frame rate"
 const NOTE_SCALE: String = "Lower is faster and softer"
-const NOTE_TEXTURES: String = "Sharper buildings and things; applies on restart"
+const NOTE_TEXTURES: String = "Nearby model detail, applied on restart"
 const NOTE_CHARACTERS: String = "Sharper player characters; applies on restart"
 const NOTE_CHARACTERS_WEB: String = "This renderer always draws Low"
 const NOTE_DYNAMIC_SCALE: String = "Lowers the render scale when the graphics card falls behind; the render scale is the most"
@@ -52,7 +52,7 @@ const NOTE_FINE: String = "Adds grain and relief to nearby ground and streets. T
 const NOTE_WATER: String = "Foam, light on shallow beds, reflections of banks and far shores; High reflects further and costs more"
 const NOTE_WATER_COMPATIBILITY: String = "Foam and light on shallow beds; this renderer draws no reflections"
 const NOTE_LAND: String = "Off draws the land from the shipped levels alone, without the near detail"
-const DEV_TEXTURES: String = "Meshy models; preview always High"
+const DEV_TEXTURES: String = "Streams model textures on Mobile and Forward+"
 const DEV_TREES: String = "kit trees everywhere, conifers and firs too (tuned: %s)"
 const DEV_TREES_ENV: String = "INDEMMA_TREE_TRIAL holds for this run"
 
@@ -242,7 +242,7 @@ func refresh() -> void:
 	notes["dynamic_scale"].text = NOTE_DYNAMIC_SCALE if dynamic_flag.is_empty() \
 		else noted(NOTE_FOR_THIS_RUN, "%s on the command line" % dynamic_flag)
 	fill_anti_aliasing()
-	fill("textures", GraphicsSettings.TEXTURE_CHOICES, ["High (up to 1024 px)", "Low (up to 256 px)"],
+	fill("textures", GraphicsSettings.TEXTURE_CHOICES, ["High (native)", "Medium (512 px)", "Low (256 px)", "Minimum (128 px)"],
 		GraphicsSettings.model_textures_in(path))
 	notes["textures"].text = noted(NOTE_TEXTURES, DEV_TEXTURES)
 	fill("characters", GraphicsSettings.CHARACTER_TEXTURE_CHOICES, ["Low (1024 px)", "Medium (2048 px)", "High (4096 px)"],
