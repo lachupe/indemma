@@ -6,7 +6,10 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Exercise inventory_smoke and inventory_operations_smoke against the acceptance cases"}
+topic_plan: "self"
+fast_check: "inventory_smoke"
+deep_check: "inventory_operations_smoke"
 ---
 
 # FIX.2136 — Reconcile source and destination after uncertain transfers and refresh visible container first
