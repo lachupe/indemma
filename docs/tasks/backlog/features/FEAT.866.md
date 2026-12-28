@@ -49,3 +49,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decision of the user 2026-12-28
+
+Asked which way avatars should travel (server, group greeting, description note), the user: "Ok, lets to an introduce myself button and gtell recognition. This way, btw, everyone can use it to mess with you recon. But it will be fun at least". So: a button the player clicks sends one group tell; other clients read it. No server, no note in the description, nothing sent by itself. That anybody can type such a greeting and choose a look is accepted.
