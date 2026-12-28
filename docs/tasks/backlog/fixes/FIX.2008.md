@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance neighbours"
 verification: {"scenario": "The red-eye-daub in 38244 does not repeat within 4.5 metres. Keep legitimate spaced repetitions and earlier orc cave coverage."}
 topic_plan: "self"
 fast_check: "murals_smoke"
 deep_check: "Check against the shipped map with murals_smoke and compare the affected rooms against deb2541994."
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "in-progress"
+branch: "fix/check-2156-1228"
+worktree: "mume3d-check-2156-1228"
+stage_note: "User approved 28 December. Rented checks only."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-check-2156-1228", "branch": "fix/check-2156-1228", "started": "2026-12-28T09:58:51Z"}
 ---
 
 # FIX.2008 — murals_smoke red on main: an orc cave hangs the same frieze again within 4.5 m
