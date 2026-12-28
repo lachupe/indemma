@@ -127,3 +127,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Blue Mountains assessment
 
 The west opening joins 69 to 68. Fit the angular dwarven surround to the cut and close the corner gaps. Recheck from both sides after FIX.2197, the black geometry over the adjoining halls.
+
+## Decisions and evidence
+
+28 Dec, agreed with the Blue Mountains session (board e03fa375419b): gate-wide on the fitted dwarven side, 69 west included; the clear opening is kept; natural/natural and look-only faces keep the rock arch; Moria is excluded (by their message, on the user's word).
