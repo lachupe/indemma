@@ -418,8 +418,7 @@ func window_over_split_side() -> void:
 		var span := RectIndex.side_span(rect, side)
 		var join := RectIndex.stretch_middle(rect, side, Vector2(split, split))
 		var offset := (join - RectIndex.stretch_middle(rect, side, span)).dot(Vector3.UP.cross(RectIndex.side_normal(side)))
-		var windows: Array = [[], [], [], []]
-		windows[side] = [Rect2(offset - 0.78, 1.17, 1.56, 1.86)]
+		var windows := {side: [Rect2(offset - 0.78, 1.17, 1.56, 1.86)]}
 		var courses := {}
 		var groups := {}
 		for key: String in pieces.keys:
