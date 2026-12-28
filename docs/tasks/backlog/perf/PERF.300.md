@@ -6,7 +6,10 @@ priority: "P3"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "728 builds in steps under 15 ms"}
+topic_plan: "self"
+fast_check: "the room build timing of FIX.2147"
+deep_check: "the same timing over all rooms with props and no floor record"
 ---
 
 # PERF.300 — Room 728 takes about 70 ms to build in one go and has no baked floor row
