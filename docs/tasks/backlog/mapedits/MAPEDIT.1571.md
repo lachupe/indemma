@@ -174,3 +174,7 @@ Checked against git: af5d8bb0da (integration/rivendell-finish-1227) is part of o
 ## Picture check 2026-12-28
 
 Pictures of e741f3eda2 (same baked world as main ed06893ce5 but for the manifest), mume3d-knowledge readings/seven-towns-2026-12-27/rivendell/main-e741f3eda2/: inside 8047 and 8048 looks right (panelled rooms, north doorway, Mage Guild ladder up). From 8007 no covered edge and no upper storey is drawn over the courts: the galleries are 81d10b53a2 on feat/rivendell-stone-1227, not on main and not in bake/nb4-final-1228. Open: galleries in a build; in the wood-preview two dark blocks at 8036 and an upper door over the fountain side seen from 8007 that seems to open into the air.
+
+## Causes of the two oddities, 2026-12-28
+
+Door in the air (8007 looking north-east): most likely 8047:south, the Cleric Guild's own exit to the legend home 97487. The home is its own space (space:dome-shaped-passage), so edges.json bakes the side as 'a Portal's way in' with face a, piece door, leaf timber_gate, and the leaf also shows on the outer wall one storey over the open fountain court 8006, with no floor before it. Not confirmed by a trial. A fix is in the bake (outer face of that side), after nb4. What the outside should show is with the user. Dark blocks at 8036: the wood-preview (4eac3ef5ad) lacked f602a27479; complete-preview (505e12c000) has it, and there both pieces have the stepped outline of the flights behind them: solid stairs in dark blue-grey stone seen from their closed side. The well liners are gone; only the dark, blank stair backs are left.
