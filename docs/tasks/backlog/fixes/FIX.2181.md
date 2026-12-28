@@ -5,17 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Dum Khazdul ramp visibility"
+owner: "01a2ba4d-b192-75e2-bff2-b749acf4a276"
 verification: {"visual": "Both ends of a sloping underground hall are visible at eye height without a dark cut across the entrance."}
 topic_plan: "self"
 fast_check: "town_hillside_smoke"
 deep_check: "Inspect 97313 eyes west and 97325 eyes east after a bake"
-stage: "handed-over"
-branch: "fix/dwarf-ramp-1228"
-worktree: "mume3d-dwarf-ramp-1228"
-assignment: {"session": "01a2bd19-33c9-7580-85e2-4a0a38a27d44", "name": "Dum Khazdul ramp visibility", "machine": "archalpha", "worktree": "mume3d-dwarf-ramp-1228", "branch": "fix/dwarf-ramp-1228", "started": "2026-12-28T14:44:55Z"}
-implementers: ["01a2bd19-33c9-7580-85e2-4a0a38a27d44", "Dum Khazdul ramp visibility"]
 review: {"reviewer": "codex-ramp-review", "model": "Codex high", "day": "2026-12-28", "sha": "0d6fc23d14ae", "verdict": "land", "check": ["town_hillside_smoke", "instance_surround_smoke"], "source": "storage/ered1228/ramp-review.md, changes carried unchanged on dc537ab62a. 30 hillside tests passed.", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276"}
+implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276", "01a2bd19-33c9-7580-85e2-4a0a38a27d44", "Dum Khazdul ramp visibility"]
+stage: "handed-over"
+branch: "fix/dum-khazdul-grade-1228"
+worktree: "mume3d-dwarf-sites-1228"
+assignment: {"session": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "name": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "machine": "archalpha", "worktree": "mume3d-dwarf-sites-1228", "branch": "fix/dum-khazdul-grade-1228", "started": "2026-12-28T15:10:08Z"}
 ---
 
 # FIX.2181 — Keep the sloping hall to Dum Khazdul visible from both floors
