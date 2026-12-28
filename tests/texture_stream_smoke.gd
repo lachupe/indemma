@@ -19,6 +19,7 @@ var sources: Dictionary[int, Image] = {}
 
 func run() -> void:
 	check_costs()
+	check_small_request()
 	check_memory()
 	var source := Image.create_empty(2048, 1024, true, Image.FORMAT_RGBA8)
 	stream = Stream.new()
@@ -286,3 +287,16 @@ func check_costs() -> void:
 	check(sample.memory.high_extra == (2048 * 1024 + 1024 * 512) * 4, "High counts the actual two mip levels over Medium")
 	sample.advance(5000, 0, Stream.UPLOAD_MOST_USEC)
 	check(sample.memory.high_extra == 0, "expired detail releases the charge")
+
+func check_small_request() -> void:
+	for character: bool in [true, false]:
+		stream = Stream.new()
+		stream.quality = "high"
+		var large: ImageTexture = picture(2048, character)
+		var little: ImageTexture = picture(512, character)
+		stream.request(large, 100)
+		stream.request(little, 100)
+		stream.advance(100, stream.memory.target - (3 << 20), Stream.UPLOAD_MOST_USEC)
+		check(detail_of(little).promoted and not detail_of(large).promoted, "an oversized request cannot starve the next picture")
+		stream.advance(101, 0, Stream.UPLOAD_MOST_USEC)
+		check(detail_of(large).promoted, "deferred pictures return when memory permits")

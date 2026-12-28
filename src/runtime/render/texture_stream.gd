@@ -286,32 +286,36 @@ func tick(eye: Camera3D) -> void:
 func upload_cost(image: Image) -> int:
 	return mini(UPLOAD_BASE_USEC + roundi(usec_per_mib * image.get_data_size() / 1048576.0), UPLOAD_MOST_USEC)
 
-func first_seen(queue: Dictionary[int, Detail], now: int) -> int:
+func first_fitting(queue: Dictionary[int, Detail], now: int, free_bytes: int) -> int:
 	for step: int in mini(16, queue.size()):
 		var first: int = 0
 		for id: int in queue:
 			first = id
 			break
-		if now - queue[first].seen <= HOLD_MS and is_instance_id_valid(first):
+		var item: Detail = queue[first]
+		if now - item.seen > HOLD_MS or not is_instance_id_valid(first):
+			queue.erase(first)
+			continue
+		if item.near.get_data_size() < free_bytes:
 			return first
 		queue.erase(first)
+		queue[first] = item
 	return 0
 
 func advance(now: int, used: int, room: int) -> bool:
 	var queue: Dictionary[int, Detail] = actors if not actors.is_empty() else wanted
-	var promote: int = first_seen(queue, now)
+	var promote: int = first_fitting(queue, now, memory.target - used)
 	if promote != 0:
 		var next: Detail = queue[promote]
-		if used + next.near.get_data_size() < memory.target:
-			if upload_cost(next.near) > room:
-				return true
-			replace(instance_from_id(promote) as ImageTexture, next, true)
-			memory.charge(next.character, next.near.get_data_size() - next.small.get_data_size(), next.above_medium)
-			resident[promote] = next
-			rotation.append(promote)
-			queue.erase(promote)
-			upgrades += 1
-			return false
+		if upload_cost(next.near) > room:
+			return true
+		replace(instance_from_id(promote) as ImageTexture, next, true)
+		memory.charge(next.character, next.near.get_data_size() - next.small.get_data_size(), next.above_medium)
+		resident[promote] = next
+		rotation.append(promote)
+		queue.erase(promote)
+		upgrades += 1
+		return false
 	for index: int in mini(16, rotation.size()):
 		if expiry >= rotation.size():
 			expiry = 0

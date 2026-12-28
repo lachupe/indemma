@@ -209,27 +209,17 @@ The renderer and the graphics preset a machine's first start comes up on are pic
 the top of this page (Mobile on an integrated GPU, Forward+ on a discrete one, decided in `RendererChoice.wanted()` by
 the adapter's type) and FEAT.556's `AdapterRule` are both folded into it; neither decides anything any more.
 
-- **What is asked of the machine**: the adapter's name, its kind (`integrated`, `discrete`, `virtual`, `cpu`; empty where
-  it cannot be seen, which is always so in the launcher: it runs on Compatibility), the memory in MB (0 where unknown) and
-  the OS name. Not asked: graphics memory (the engine does not report an adapter's total) and anything about shaders
-  (FEAT.573, "Question for the user").
-- **A row** has an `id`, a `tier`, a `preset`, a `renderer`, its reason in words (`why`) and one or more conditions, all
-  of which must hold: `adapter` (pieces of the name, any one found in it, case ignored), `adapter_not` (none found), `os`,
-  `kind`, `ram_below_mb` (memory known and below), `ram_from_mb` (memory known and at least). "GPU generation" is the
-  adapter names: a few per vendor, plain text, no patterns. No row
-  turns the shader warm-up off (ADR 0536).
-- **Tiers, most cautious first**: `fragile` (a card known to fail: the bar Mac's Radeon Pro 5300M on macOS, Minimum on
-  Mobile, ADR 0292), then `careful` (a software renderer, little memory, an integrated chip by kind or by name, an older
-  card), then `strong` (a recent upper-range card with 16 GB of memory or more: the top preset on Forward+). A row of an
-  earlier tier wins over any row of a later one, wherever the rows stand in the file; inside a tier the first row wins.
-- **A machine no row matches** gets the table's `otherwise` row: Forward+ and Balanced, the middle preset (the main
-  features on, not everything at its maximum).
-- **Who picks.** The launcher, before the first start, on a scratch copy of the file, and writes it at Play
-  (`LauncherGraphics`). The game itself only where it was started without the launcher (`StartPick.settle()`, from
-  `RendererChoice.check_at_start()`), through the same function.
-- **Written once, then marked**: `[indemma] adapter_rule = "<row id>"`. A marked file is never picked for again, on any
-  machine; under Auto a later start holds the renderer the file names, whoever wrote it (the pick, or the player in the
-  launcher's panel).
+The launcher reads the adapter name, OS, CPU thread count, physical and available RAM. Its
+Compatibility renderer can lack the adapter type and dedicated capacity. On the first untouched
+Auto launch the game can refine that preview using the discrete Vulkan device. A manual selection,
+a previous choice or crash recovery prevents a new preview from replacing it.
+
+The calculation starts at Full. Fragile devices take precedence. Among applicable limits the
+lightest preset wins, with file order breaking ties in a tier. Unknown hardware falls back to
+Balanced on Forward+. A verified 4 GiB discrete card can use Balanced on Mobile while a much
+older card, at most four logical processors or less than 12 GB of RAM can lower that to Laptop.
+Available RAM is a separate input for optional preparation. The rule stores its ID in `adapter_rule`.
+
 - **Never over a player's choice**: nothing is written when Game > Renderer holds a fixed renderer, when the file names a
   renderer other than the pick's, when it holds a row of the presets or a frame cap or render scale the game did not
   write itself, or when a clean start is on record for this adapter (`StartLadder.clean_on()`): the pick is the first
@@ -306,3 +296,33 @@ render scale, frame cap and the three texture rows. It is the only place that tu
   `SystemReport`, `ErrorRing` and `data/render/adapter_rules.json` (tests/test_launcher_export.py). The record's readers
   live in `StartLadder` and `RenderScale.gpu_source` is given by the game, so the
   launcher carries no `ShaderWarmup`, `FrameBudget` or material code.
+
+## Memory and feature costs
+
+The [requirements table](../src/runtime/render/feature_costs.gd) lists the resource and limiting
+condition for each graphics row. [Startup preparation](../src/runtime/render/performance_switches.gd)
+includes approximate RAM estimates for world data, wall facts and props. The launcher offers up to
+one eighth of available RAM to those estimates on each launcher start. An unknown cost is recorded
+as −1. Shared inputs, such as a normal buffer, make a simple sum of independent toggles unreliable.
+
+The render snapshot's `graphics_memory_bytes` records buffer bytes, other allocations, base textures
+and the additional mip data for characters and scenery. `resident_above_512` is the current High
+scenery payload above the Medium mip ceiling for the same images. Changing the preset can also
+change the assets and other features. `loaded_image_bytes_total` counts CPU image payloads created
+since start, including repeated loads. For live host usage use process RSS, swap and available RAM.
+For a rendering pass, multiply the scaled pixel count by the format size and sample count per
+attachment. Include other passes and shared buffers only once.
+
+On Vulkan Linux and Windows the native library reads the active device's largest local heap.
+A driver budget, where supported, bounds extra growth by the remaining allowance after reserving
+one eighth of remaining space, with a floor of 128 MiB or one eighth of the driver budget if smaller. Capacity also sets a ceiling, including 2944 MiB on
+a 4 GiB heap. Missing dedicated capacity uses a 2944 MiB fallback. An integrated device additionally
+uses at most one quarter of physical RAM and lends detail one quarter of available RAM above
+the room safety margin after adding back its own replaceable detail. These are admission limits.
+The preloaded world, CPU images, pinned geometry and render targets can independently exceed them.
+
+The streamer checks new readings once per second while active. It cuts the target immediately
+under pressure and restores up to 128 MiB per sample. It uses actual image bytes before each upload
+and can release scenery to accommodate characters. The [room budget](current/world-streaming.md#the-memory-budget)
+responds separately to host pressure. Neither mechanism requires a per-card database of maximum
+texture sizes or a disk read while restoring detail.
