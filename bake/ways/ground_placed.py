@@ -110,9 +110,13 @@ class Ground:
             pair_kind = kind if rid == str(planned["lo"]) else str(ways.aloft_climb(far, back, rid, ways.way_of(far, back))["kind"])
             if wanted or (pair_kind == "slope" and ground_plan.mapped_door(w, rid, far)):
                 through = ground_passage.passage(ways, planned, pair_kind, text)
+                if through:
+                    ground_plan.behind_leaf(ways, through, text)
                 landing = ground_passage.passage_landing(laid, through)
                 if not math.isnan(landing):
                     return through, bank, True, landing
+        if planned and not deck:
+            ground_plan.behind_leaf(ways, planned, text)
         return planned, bank, wanted, math.nan
 
     def placed(self, ways, rid, direction, far, way, deck, plan, doorways):

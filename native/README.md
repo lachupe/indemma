@@ -150,6 +150,37 @@ starts the game on it (docs/current/session-and-protocol.md, "Two transports").
 with `INDEMMA_TRACY=1`; `tools/build_native.sh`, `tools/native_libs.py` and the export know nothing of it. How to capture
 and view: docs/manual/profiling.md.
 
+## Crowd clearance (PERF.264)
+
+Build with `tools/build_native.sh --only=band_body`. Crowd filtering runs by default
+when native bands are enabled and provide the method. Set `INDEMMA_NATIVE_CROWD=0`
+to disable the filter while retaining tile acceleration. With the filter disabled or
+unavailable the game checks each point in GDScript. The combat grid reuses
+the same prepared door list and room transform in either case.
+
+The C++ routine receives world points, prop circles (x, z, radius), door positions
+and the three clearance values. It keeps input order, duplicates and exact boundary
+points. It keeps no game state. The room script still checks roles, decks, zones,
+stairs and sight and decides where people stand. The binding is in NativeBands.
+The computation in crowd_clearance.h has no Godot dependency.
+
+For a linked check, run `INDEMMA_NATIVE_CROWD=1 tools/godot_slot.sh ./run.sh --headless --script res://tests/crowd_smoke.gd`.
+Check for `Native crowd clearance active: true` and `crowd smoke OK`.
+Repeat with `INDEMMA_NATIVE_BANDS=0` to exercise the script path.
+
+## Room tile preparation (PERF.239)
+
+NativeBands reads the existing packed tile and room directories. It returns an
+ordered array of tile indices and two packed arrays for the workers. The offsets
+describe ground groups in delivery order followed by tree groups in that order.
+Each group is a half-open range in the flat row array. The final offset is the row
+count. RoomFill holds both arrays while workers run. It releases offsets after
+joining the workers and releases rows after preparing floors and dressing.
+
+The script path builds the same groups if the library or either method is absent.
+Use `INDEMMA_NATIVE_BANDS=0` to test without the library. Run `room_tiles_smoke`
+for family selection, equal-distance ordering, and geometry batch parity.
+
 ## Minimap preparation
 
 With native bands enabled the whole-map edge pass runs in the library

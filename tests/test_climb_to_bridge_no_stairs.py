@@ -55,6 +55,9 @@ class Catalogue:
     def deathtrap(self, rid):
         return False
 
+    def undrawn(self, rid):
+        return False
+
 
 class Overlay:
     def rooms(self):

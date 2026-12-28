@@ -114,7 +114,7 @@ const RECEIPT_FIELDS: Array[String] = [
 	"lamp", "land", "landmark", "look_sky", "looks_out", "masonry", "materials", "mist", "one_sided_doors", "palette", "particles",
 	"path_course", "place", "props", "region", "relief_scale", "remove", "road_style", "saturation", "scale", "sky", "snow", "streets",
 	"town_edge", "tree_height", "tree_scale", "trodden", "up_a_tree", "variant", "vegetation", "water_dry", "water_pace", "waterfall",
-	"waterfront", "way_models", "ways"]
+	"stands_on", "waterfront", "way_models", "ways"]
 const RECEIPT_LAYERS: Array[String] = ["layout_hand.json", "readings.json"]
 const RECEIPT_VERDICTS: Array[String] = ["taken", "moved", "waiting", "dropped"]
 

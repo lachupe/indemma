@@ -836,6 +836,8 @@ static func water_slot(room: MapRoomView, catalogue: MapCatalogue, spec: Diction
 			candidate["afloat"] = room.id
 			return candidate
 	var found: Array[Dictionary] = moorings(catalogue, room.id)
+	if found.is_empty() and quay(catalogue, room.id):
+		found = moorings_next_door(catalogue, room.id)
 	if found.is_empty():
 		return {}
 	var best: int = int(found[0]["rank"])
@@ -849,6 +851,7 @@ static func water_slot(room: MapRoomView, catalogue: MapCatalogue, spec: Diction
 	var reach: float = rng.randf_range(near, maxf(near, half - length * 0.5 - 0.2))
 	var point: Vector3 = out * (half + MOORED_OUT) + along * reach * (1.0 if rng.randf() < 0.5 else -1.0)
 	var yaw: float = facing(along) + (PI if rng.randf() < 0.5 else 0.0)
+	point += choice[0].get("shift", Vector3.ZERO) as Vector3
 	return {"position": Vector3(point.x, float(choice[0]["level"]), point.z), "yaw": yaw, "side": -1,
 		"afloat": str(choice[0]["across"])}
 
@@ -978,12 +981,43 @@ static func moorings(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
 			result.append({"side": side, "rank": rank, "level": level, "across": across})
 			continue
 		var cell: Vector3i = own_cell + Grid.OFFSETS[side]
+		var sea: float = SeaRead.of_room(layout, id)
+		if not is_nan(sea) and layout.beside(id, side).is_empty() and Grid.SIDES[side] in quay_water_sides(catalogue, id):
+			result.append({"side": side, "rank": 2, "level": sea - SpaceRead.floor_in_frame(layout, id, layout.frame_of(id)), "across": ""})
+			continue
 		if not layout.has_land() or layout.frame_of(id) != MapLayout.WORLD or not layout.beside(id, side).is_empty() \
 				or not layout.cell_free(MapLayout.WORLD, cell) or not LandClasses.is_boat_water(LandRead.land_kind(layout, cell)):
 			continue
 		result.append({"side": side, "rank": 2, "level": layout.ground.at_cell(cell) - own, "across": ""})
 	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["rank"]) < int(b["rank"]))
 	return result
+
+static func moorings_next_door(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
+	var layout: MapLayout = catalogue.layout
+	var own_cell: Vector3i = layout.cell_of(id)
+	var own: float = RectIndex.units(own_cell).y + layout.ground.room_floor(id)
+	var result: Array[Dictionary] = []
+	for side: int in range(4):
+		for other: String in layout.beside(id, side):
+			if not quay(catalogue, other):
+				continue
+			var other_cell: Vector3i = layout.cell_of(other)
+			var shift: Vector3 = RectIndex.units(other_cell) - RectIndex.units(own_cell)
+			var other_floor: float = RectIndex.units(other_cell).y + layout.ground.room_floor(other)
+			for mooring: Dictionary in moorings(catalogue, other):
+				mooring["level"] = other_floor + float(mooring["level"]) - own
+				mooring["shift"] = Vector3(shift.x, 0.0, shift.z)
+				result.append(mooring)
+	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["rank"]) < int(b["rank"]))
+	return result
+
+const QUAY_KINDS: Array[String] = ["quay", "pier", "jetty", "dock", "landing"]
+
+static func quay(catalogue: MapCatalogue, id: String) -> bool:
+	return str(BakedRooms.record(catalogue, id, "waterfront").get("kind", "")) in QUAY_KINDS
+
+static func quay_water_sides(catalogue: MapCatalogue, id: String) -> Array:
+	return TypedRead.arr_of(BakedRooms.record(catalogue, id, "waterfront").get("water_sides", [])) if quay(catalogue, id) else []
 
 static func ashore(room: MapRoomView, catalogue: MapCatalogue, spec: Dictionary, candidate: Dictionary, kinds: Vector4) -> bool:
 	var inputs: Dictionary = GroundField.inputs_of(room)
