@@ -19,6 +19,7 @@ if not __package__:
 
 from bake.shared import grid, map_seed
 from tools.house_lab import lorien_guard_parts as guards
+from tools.house_lab import small_ground, small_ways
 from tools.house_lab import small_mallorns as mallorns
 from tools.house_lab import small_rampart as rampart
 
@@ -27,16 +28,19 @@ CELL = grid.CELL_UNITS
 RISE = 3.6
 LIFT = 0.04
 BED_HALF = 5.35
-RIM_INNER = 3.5
-RIM_OUTER = 5.25
+GROWN = 1.36
+BRIDGE_FROM, BRIDGE_TO, BRIDGE_HALF, BRIDGE_RISE = 6.62, 18.3, 0.74, 1.15
+GATE_LANE = (5.25, 6.62)
+ROAD_IN = ((0.0, 17.9), (-0.1, 19.4), (-0.9, 20.8), (-2.6, 21.6))
+OWN_COLOURS = ("land", "bridge", "path-out")
+SILVER = np.array([0.80, 0.82, 0.83], dtype=np.float64)
 SLOPE_FADE_IN = 4.2
 SLOPE_FADE_OUT = 5.3
 LAND_GAIN = 1.05
-LORIEN_CELL = (440, -157)
 DRY_EARTH = np.array([0.46, 0.45, 0.34], dtype=np.float64)
+GROUND_SHADE = np.array([0.76, 0.76, 0.68], dtype=np.float64)
 TURF = np.array([0.40, 0.47, 0.27], dtype=np.float64)
 WALK = np.array([0.55, 0.55, 0.40], dtype=np.float64)
-FOSSE_TURF = np.array([0.31, 0.37, 0.23], dtype=np.float64)
 PATH_WHITE = np.array([0.76, 0.75, 0.68], dtype=np.float64)
 BRIDGE_WHITE = np.array([0.84, 0.85, 0.82], dtype=np.float64)
 HALL_GOLD = np.array([0.80, 0.66, 0.34], dtype=np.float64)
@@ -49,7 +53,6 @@ LEAF_GOLDS = (
 GATE_Z = 3.78
 GATE_HALF = .52
 GUARD_WOOD = np.array([.88, .86, .82], dtype=np.float64)
-WATER_TONE = np.array([0.28, 0.40, 0.42], dtype=np.float64)
 LOD0_LIMIT = 19500
 LOD1_LIMIT = 4900
 LOD2_LIMIT = 300
@@ -62,7 +65,7 @@ GATE_ROOM = "21955"
 BRIDGE_ROOM = "21954"
 CITY = "data/house_kit/lorien_city.json"
 FRAMES = "data/house_kit/mallorn_frames.json"
-HELPERS = ("small_greenery.py", "small_mallorns.py", "small_rampart.py")
+HELPERS = ("small_greenery.py", "small_ground.py", "small_mallorns.py", "small_rampart.py", "small_ways.py")
 
 
 def srgb_hex(code: str) -> np.ndarray:
@@ -162,35 +165,6 @@ def load_frame_land(world_dir: Path) -> dict:
     }
 
 
-def load_world_ground(world_dir: Path) -> dict:
-    wj = json.loads((world_dir / "world.json").read_text(encoding="utf-8"))
-    box = wj["box"]
-    g = wj["ground"]
-    raw = zlib.decompress((world_dir / g["file"]).read_bytes())
-    arr = np.frombuffer(raw, dtype=np.uint8).reshape(int(g["height"]), int(g["width"]), 3).astype(np.float64) / 255.0
-    return {
-        "west": float(box["west"]),
-        "north": float(box["north"]),
-        "tpr": float(g["texels_per_room"]),
-        "rgb": arr,
-    }
-
-
-def sample_world_ground(wg: dict, cell_x: float, cell_y: float) -> np.ndarray:
-    h, w, _ = wg["rgb"].shape
-    u = (cell_x - wg["west"]) * wg["tpr"]
-    v = (wg["north"] - cell_y) * wg["tpr"]
-    i0 = max(0, min(w - 2, int(math.floor(u))))
-    j0 = max(0, min(h - 2, int(math.floor(v))))
-    fx = max(0.0, min(1.0, u - i0))
-    fy = max(0.0, min(1.0, v - j0))
-    c00 = wg["rgb"][j0, i0]
-    c10 = wg["rgb"][j0, i0 + 1]
-    c01 = wg["rgb"][j0 + 1, i0]
-    c11 = wg["rgb"][j0 + 1, i0 + 1]
-    return (c00 * (1.0 - fx) + c10 * fx) * (1.0 - fy) + (c01 * (1.0 - fx) + c11 * fx) * fy
-
-
 def sample_frame_land(fl: dict, wx: float, wz: float) -> tuple[float, int, int]:
     cell_x = wx / CELL
     cell_y = -wz / CELL
@@ -216,6 +190,10 @@ class MeshBuilder:
         self.norms: list[tuple[float, float, float]] = []
         self.cols: list[tuple[float, float, float, float]] = []
         self.indices: list[int] = []
+        self.ground = (0, 0)
+
+    def close_ground(self) -> None:
+        self.ground = (len(self.verts), len(self.indices))
 
     def add_tri(self, p0: np.ndarray, p1: np.ndarray, p2: np.ndarray, c0: np.ndarray, c1: np.ndarray | None = None, c2: np.ndarray | None = None, n0: np.ndarray | None = None, n1: np.ndarray | None = None, n2: np.ndarray | None = None) -> None:
         e1 = p1 - p0
@@ -281,66 +259,10 @@ class MeshBuilder:
 
 
 def write_glb(path: Path, builder: MeshBuilder, extras: dict) -> dict:
-    pos = np.asarray(builder.verts, dtype="<f4")
-    nrm = np.asarray(builder.norms, dtype="<f4")
-    col = np.asarray(builder.cols, dtype="<f4")
-    idx = np.asarray(builder.indices, dtype="<u4")
-    pmin = pos.min(axis=0).tolist()
-    pmax = pos.max(axis=0).tolist()
-    chunks = [pos.tobytes(), nrm.tobytes(), col.tobytes(), idx.tobytes()]
-    views, offsets = [], []
-    cur = 0
-    for chunk in chunks:
-        pad = (4 - (cur % 4)) % 4
-        cur += pad
-        offsets.append(cur)
-        views.append({"buffer": 0, "byteOffset": cur, "byteLength": len(chunk)})
-        cur += len(chunk)
-    bin_buf = bytearray(cur)
-    for off, chunk in zip(offsets, chunks, strict=True):
-        bin_buf[off:off + len(chunk)] = chunk
-    while len(bin_buf) % 4:
-        bin_buf.append(0)
-    gltf = {
-        "asset": {"version": "2.0", "generator": "indemma-lorien-small", "extras": extras},
-        "scene": 0,
-        "scenes": [{"nodes": [0]}],
-        "nodes": [{"mesh": 0, "name": path.stem}],
-        "materials": [{
-            "name": "LorienSmall",
-            "pbrMetallicRoughness": {
-                "baseColorFactor": [1.0, 1.0, 1.0, 1.0],
-                "metallicFactor": 0.0,
-                "roughnessFactor": 0.94,
-            },
-        }],
-        "meshes": [{
-            "name": path.stem,
-            "primitives": [{
-                "attributes": {"POSITION": 0, "NORMAL": 1, "COLOR_0": 2},
-                "indices": 3,
-                "material": 0,
-            }],
-        }],
-        "accessors": [
-            {"bufferView": 0, "componentType": 5126, "count": len(pos), "type": "VEC3", "min": pmin, "max": pmax},
-            {"bufferView": 1, "componentType": 5126, "count": len(nrm), "type": "VEC3"},
-            {"bufferView": 2, "componentType": 5126, "count": len(col), "type": "VEC4"},
-            {"bufferView": 3, "componentType": 5125, "count": len(idx), "type": "SCALAR"},
-        ],
-        "bufferViews": views,
-        "buffers": [{"byteLength": len(bin_buf)}],
-    }
-    json_bytes = json.dumps(gltf, separators=(",", ":")).encode("utf-8")
-    while len(json_bytes) % 4:
-        json_bytes += b" "
-    total = 12 + 8 + len(json_bytes) + 8 + len(bin_buf)
-    header = struct.pack("<4sII", b"glTF", 2, total)
-    jchunk = struct.pack("<II", len(json_bytes), 0x4E4F534A) + json_bytes
-    bchunk = struct.pack("<II", len(bin_buf), 0x004E4942) + bytes(bin_buf)
+    raw, size = small_ground.glb_bytes(path.stem, "LorienSmall", "indemma-lorien-small", builder, builder.ground, extras)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(header + jchunk + bchunk)
-    return {"tris": len(idx) // 3, "min": pmin, "max": pmax}
+    path.write_bytes(raw)
+    return size
 
 
 def load_lorien_data(world_dir: Path) -> dict:
@@ -348,7 +270,6 @@ def load_lorien_data(world_dir: Path) -> dict:
     rows = edges["frames"]["space:lorien"]["rooms"]
     ground_colours = json.loads((ROOT / "data/vocab/ground_colours.json").read_text(encoding="utf-8"))["colours"]
     fl = load_frame_land(world_dir)
-    wg = load_world_ground(world_dir)
 
     s0 = {rid: r for rid, r in rows.items() if r[4] == 0}
     bx0 = min(float(r[0]) * CELL for r in s0.values())
@@ -396,7 +317,8 @@ def load_lorien_data(world_dir: Path) -> dict:
         "bridge_room": BRIDGE_ROOM,
         "ground_colours": ground_colours,
         "fl": fl,
-        "wg": wg,
+        "patch": small_ground.painted_patch(world_dir, small_ground.socket_centre(world_dir, "gem.lorien")),
+        "land": small_ground.land_around(world_dir, "gem.lorien"),
         "scale": scale,
         "cx": cx,
         "cz": cz,
@@ -418,26 +340,24 @@ def ground_height(data: dict, bx: float, bz: float) -> float:
 
 
 def ground_colour(data: dict, bx: float, bz: float) -> np.ndarray:
-    cell_x = float(LORIEN_CELL[0]) + bx / CELL
-    cell_y = float(LORIEN_CELL[1]) - bz / CELL
-    surround = sample_world_ground(data["wg"], cell_x, cell_y) * LAND_GAIN
     noise = hash2(math.floor(bx * 2.0), math.floor(bz * 2.0))
     field_col = srgb_hex(data["ground_colours"]["FIELD"])
     forest_col = srgb_hex(data["ground_colours"]["FOREST"])
-    inside = (field_col * 0.65 + forest_col * 0.20 + DRY_EARTH * 0.15) * (0.94 + 0.10 * noise) * LAND_GAIN
-    edge = max(abs(bx), abs(bz))
-    rim_t = smoothstep(RIM_INNER, RIM_OUTER, edge)
-    return np.clip(inside * (1.0 - rim_t) + surround * rim_t, 0.0, 1.0)
+    return np.clip((field_col * 0.65 + forest_col * 0.20 + DRY_EARTH * 0.15) * (0.94 + 0.10 * noise) * LAND_GAIN, 0.0, 1.0)
 
 
 def land_tone(data: dict, kind: str, bx: float, bz: float, u: float) -> np.ndarray:
     ground = ground_colour(data, bx, bz)
-    if kind in ("hill", "lane", "rim"):
-        return ground
+    painted = small_ground.painted(data["patch"], bx * GROWN, bz * GROWN)
+    if kind == "rim":
+        return painted
+    if kind in ("hill", "lane"):
+        return ground * GROUND_SHADE
     patch = 0.90 + 0.20 * hash2(round(u * 5.0), len(kind))
     tone = {"foot": 0.5 * (ground + TURF), "turf": TURF, "brow": TURF * 1.06, "crest": TURF * 1.12, "walk": WALK, "cheek": GUARD_WOOD * 0.86,
-            "fosse": FOSSE_TURF, "water": WATER_TONE, "lip": 0.6 * ground + 0.4 * TURF}[kind]
-    return np.clip(tone * (1.0 if kind in ("water", "cheek") else patch), 0.0, 1.0)
+            "lip": TURF}[kind]
+    tone = np.clip(tone * (1.0 if kind == "cheek" else patch) * GROUND_SHADE, 0.0, 1.0)
+    return 0.7 * painted + 0.3 * tone if kind == "lip" else tone
 
 
 def land_of(data: dict, lod: int) -> rampart.Terrain:
@@ -464,27 +384,56 @@ def gate_geometry(data: dict) -> dict:
             "horizontal": data["scale"], "vertical": vertical, "crown": gate["crown"]}
 
 
-def add_bridge(builder: MeshBuilder, lod: int) -> None:
+def bridge_feet(data: dict) -> tuple[float, float]:
+    return rampart.LANE_LEVEL * GROWN + 0.05, data["land"](0.0, BRIDGE_TO) + 0.03
+
+
+def add_shrunk(builder: MeshBuilder, whole: MeshBuilder) -> None:
+    start = len(builder.verts)
+    builder.verts += [(x / GROWN, y / GROWN, z / GROWN) for x, y, z in whole.verts]
+    builder.norms += whole.norms
+    builder.cols += whole.cols
+    builder.indices += [start + at for at in whole.indices]
+
+
+def add_bridge(builder: MeshBuilder, data: dict, lod: int) -> None:
+    whole = MeshBuilder()
+    feet = bridge_feet(data)
     if lod == 2:
-        builder.add_box(-.56, 0.0, 3.85, .56, .16, 4.85, BRIDGE_WHITE * .95, BRIDGE_WHITE)
-        return
-    steps = 10 if lod == 0 else 6
-    curve = [(3.85 + i / steps, .10 + .14 * math.sin(math.pi * i / steps)) for i in range(steps + 1)]
-    for i, ((z0, y0), (z1, y1)) in enumerate(pairwise(curve)):
-        builder.add_fan([np.array([-.56, y0, z0]), np.array([-.56, y1, z1]),
-                         np.array([.56, y1, z1]), np.array([.56, y0, z0])], BRIDGE_WHITE)
-        for x in (-.56, .56):
-            bottom0 = 0.0 if i == 0 else y0 - .08
-            bottom1 = 0.0 if i == steps - 1 else y1 - .08
-            side = [np.array([x, bottom0, z0]), np.array([x, y0, z0]),
-                    np.array([x, y1, z1]), np.array([x, bottom1, z1])]
-            builder.add_fan(side if x > 0 else side[::-1], BRIDGE_WHITE * .91)
-        builder.add_fan([np.array([-.56, bottom0, z0]), np.array([.56, bottom0, z0]),
-                         np.array([.56, bottom1, z1]), np.array([-.56, bottom1, z1])], BRIDGE_WHITE * .8)
-    for z, h in (curve[0], curve[-1]):
-        face = [np.array([-.56, 0.0, z]), np.array([.56, 0.0, z]),
-                np.array([.56, h, z]), np.array([-.56, h, z])]
-        builder.add_fan(face if z > 4.3 else face[::-1], BRIDGE_WHITE * .91)
+        marks = [(BRIDGE_FROM + (BRIDGE_TO - BRIDGE_FROM) * s, feet[0] + (feet[1] - feet[0]) * s + (BRIDGE_RISE + 0.2) * small_ways.arch(s)) for s in (0.0, 0.5, 1.0)]
+        for (z0, y0), (z1, y1) in pairwise(marks):
+            whole.add_fan([np.array([-BRIDGE_HALF, y0, z0]), np.array([-BRIDGE_HALF, y1, z1]), np.array([BRIDGE_HALF, y1, z1]), np.array([BRIDGE_HALF, y0, z0])], BRIDGE_WHITE)
+        for x in (-BRIDGE_HALF, BRIDGE_HALF):
+            face = [np.array([x, y, z]) for z, y in marks]
+            whole.add_fan(face if x > 0 else face[::-1], BRIDGE_WHITE * 0.85)
+        (z0, y0), (z1, y1) = marks[0], marks[-1]
+        whole.add_fan([np.array([-BRIDGE_HALF, y0, z0]), np.array([BRIDGE_HALF, y0, z0]), np.array([BRIDGE_HALF, y1, z1]), np.array([-BRIDGE_HALF, y1, z1])], BRIDGE_WHITE * 0.7)
+    else:
+        small_ways.arched_bridge(whole, (0.0, BRIDGE_FROM), (0.0, BRIDGE_TO), BRIDGE_HALF, feet, BRIDGE_RISE, 0.17, 0.26, BRIDGE_WHITE, BRIDGE_WHITE * 0.92,
+                                 SILVER, (22, 8)[lod], (13, 0)[lod], True, 0.09)
+    add_shrunk(builder, whole)
+
+
+def add_approach(builder: MeshBuilder, data: dict, lod: int) -> None:
+    whole = MeshBuilder()
+    if lod < 2:
+        floor, half = bridge_feet(data)[0], GATE_HALF * GROWN * 0.86
+        near, far = GATE_LANE
+        whole.add_fan([np.array([-half, floor, near]), np.array([-half, floor, far]), np.array([half, floor, far]), np.array([half, floor, near])], PATH_WHITE)
+        spots = small_ways.curved(ROAD_IN, 0.4 if lod == 0 else 1.0)
+    else:
+        spots = np.array((ROAD_IN[0], ROAD_IN[-1]))
+    lanes = (-1, 0, 1) if lod < 2 else (-1, 1)
+    rows = []
+    for i, spot in enumerate(spots):
+        way = spots[min(i + 1, len(spots) - 1)] - spots[max(i - 1, 0)]
+        side = np.array([-way[1], way[0]]) / np.linalg.norm(way) * BRIDGE_HALF
+        rows.append([np.array([p[0], data["land"](*p) + (0.05 if lod < 2 else 0.3), p[1]]) for p in (spot + side * lane for lane in lanes)])
+    for i, (a, b) in enumerate(pairwise(rows)):
+        for k in range(len(lanes) - 1):
+            face = [a[k], b[k], b[k + 1], a[k + 1]]
+            whole.add_fan(face if np.cross(face[1] - face[0], face[2] - face[0])[1] > 0 else face[::-1], PATH_WHITE * (0.90 + 0.12 * hash2(i, k)))
+    add_shrunk(builder, whole)
 
 
 def add_guard_side(builder: MeshBuilder, rect, side: str, kind: str, floor: float, vertical: float, lod: int, sides: dict) -> None:
@@ -768,7 +717,8 @@ def build_parts(data: dict, lod: int) -> list[tuple[str, MeshBuilder]]:
 
     land = land_of(data, lod)
     land.draw(part("land"))
-    add_bridge(part("bridge"), lod)
+    add_bridge(part("bridge"), data, lod)
+    add_approach(part("path-out"), data, lod)
     gate = part("gate")
     add_gate(gate, data, lod)
     if lod < 2:
@@ -797,20 +747,24 @@ def build_parts(data: dict, lod: int) -> list[tuple[str, MeshBuilder]]:
 
 def joined(parts: list[tuple[str, MeshBuilder]]) -> MeshBuilder:
     whole = MeshBuilder()
-    for _, part in parts:
+    for name, part in parts:
         base = len(whole.verts)
         whole.verts += part.verts
         whole.norms += part.norms
         whole.cols += part.cols
         whole.indices += [base + i for i in part.indices]
+        if name in OWN_COLOURS:
+            whole.close_ground()
     return whole
 
 
 def build_lod(data: dict, lod: int) -> MeshBuilder:
-    return joined(build_parts(data, lod))
+    whole = joined(build_parts(data, lod))
+    whole.verts = [(x * GROWN, y * GROWN, z * GROWN) for x, y, z in whole.verts]
+    return whole
 
 
-def check_existing(out_dir: Path) -> int:
+def check_existing(out_dir: Path, world_dir: Path = ROOT / "data/world") -> int:
     expected = input_fingerprint()
     for suffix in ("", "_LOD1", "_LOD2"):
         target = out_dir / f"lorien{suffix}.glb"
@@ -824,6 +778,10 @@ def check_existing(out_dir: Path) -> int:
         if found != expected:
             print(f"FAIL: {target} fingerprint {found[:12]} != current {expected[:12]}", file=sys.stderr)
             return 1
+    moved = small_ground.land_moved(world_dir, "gem.lorien", doc["asset"]["extras"].get("road_land", []))
+    if moved:
+        print(f"FAIL: {target}: {moved}", file=sys.stderr)
+        return 1
     print(f"OK: {out_dir / 'lorien.glb'} (+ LOD1/LOD2) matches current town inputs ({expected[:12]})")
     return 0
 
@@ -840,7 +798,7 @@ def main() -> int:
         out_dir = ROOT / out_dir
 
     if args.check:
-        return check_existing(out_dir)
+        return check_existing(out_dir, ROOT / args.world)
 
     world_dir = Path(args.world)
     if not world_dir.is_absolute():
@@ -849,7 +807,8 @@ def main() -> int:
     data = load_lorien_data(world_dir)
     fp = input_fingerprint()
     trees = trees_of(data, land_of(data, 0))
-    extras = {"lorien_small_fingerprint": fp, "trees": len(trees),
+    extras = {"lorien_small_fingerprint": fp, "road_land": small_ground.land_marks(data["land"], [(0.0, BRIDGE_TO), *small_ways.curved(ROAD_IN, 0.5)]),
+              "trees": len(trees),
               "flets": sorted(f["room"] for tree in trees for f in tree.flets),
               "gate_platforms": sorted(p["room"] for p in data["gate"]["platforms"]),
               "gate_tower": data["gate"]["tower"]}

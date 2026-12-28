@@ -17,6 +17,7 @@
   "117654": {"walls": ["plank", "weathered"]},
   "117657": {"walls": ["plaster", "lime_warm"]},
   "117659": {"walls": ["plank", "weathered"]},
+  "117660": {"fixed_windows": true},
   "117696": {"storeys": 1, "dome": {"hillside_crown": true, "spring": 6.95, "rise": 3.15, "covering": "clay", "colour": "ca4c31"}},
   "117681": {"fixed_windows": true, "dome": {"spring": 4.40, "rise": 2.45, "covering": "shingle"}},
   "117720": {"roofs": ["thatch", 54.0, "gable"]},

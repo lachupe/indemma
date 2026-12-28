@@ -1296,7 +1296,7 @@ def candidates(c, key, given=()):
             out["unframed"] = True; counts["frames_unstood"] += 1
         elif framing:
             fp, tags = fr.frame_pieces(sys.modules[__name__], g, rng, fr.as_laid(rec, by_key[key].get("door"), main_kind), main_kind)
-            fp, _ = stand(support, fp)
+            fp = fr.stand_frame(sys.modules[__name__], support, fp)
             fp, _ = clear_ways(fp, [w for w in near if w["key"] != key], ground)
             fp, _ = sw.out_of_water(fp, ground)
             ps = ps + fp
@@ -2536,7 +2536,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     result["held"].update(sf.held_rows(result, framed, edges, dropped, sf.ringed_sides(table)))
     result["listing"] = sf.listing_of(result, framed, edges, doc, sf.ringed_sides(table))
     result["receipts"] = hand_lines(result, framed, overlays_dir, hand_receipts.new_book() if book is None else book)
-    result["places"] = world["places"]
+    result["places"] = side_variants.with_edge_styles(world["places"], edges)
     if memo is not None:
         memo.finish()
     return result, framed, whole_report(result, framed, table)

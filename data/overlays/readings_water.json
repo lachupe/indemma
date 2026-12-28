@@ -4,7 +4,7 @@
   "Quoted rows only (still 0.15, slow 0.6, fast 1.4, torrent 2.0, never against the terrain's way), smoothed along the water. The direction is never the reading's: FLOW exits and solve() decide it.",
   "Waterfalls (TODO Y.15): per room whose quoted `water.feature` says waterfall a `waterfall` {side, partner, role, basis}: where its sheet and spray stand; src/runtime/world/waterfalls.gd draws them only over a drawn drop.",
   "Dry rooms (FIX.1347): `water_dry` {ground land or bed} of data/world/readings/water_dry.json; the room is laid as land, never water.",
-  "Rooms: 1893."
+  "Rooms: 1892."
  ],
  "areas": {},
  "regions": {},
@@ -4983,16 +4983,6 @@
     "evidence": "reading (tools/readings_water.py, Y.9): still (stated) \"smooth, calm lake\"",
     "origin": "reading",
     "pace": 0.15
-   }
-  },
-  "mume:15145329": {
-   "waterfall": {
-    "basis": "drop",
-    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"a waterfall of several hundred\"",
-    "origin": "reading",
-    "partner": "across",
-    "role": "",
-    "side": ""
    }
   },
   "mume:15152992": {
@@ -12302,14 +12292,6 @@
     "evidence": "reading (tools/readings_water.py, Y.9): fast (stated) \"Swiftly flowing as\"",
     "origin": "reading",
     "pace": 1.19
-   },
-   "waterfall": {
-    "basis": "drop",
-    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"plunges in a twenty-foot sheer arc\"",
-    "origin": "reading",
-    "partner": "across",
-    "role": "foot",
-    "side": ""
    }
   },
   "mume:8252575": {

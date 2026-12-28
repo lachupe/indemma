@@ -4,7 +4,6 @@ import contextlib
 import hashlib
 import io
 import json
-import struct
 import tempfile
 import unittest
 from itertools import pairwise
@@ -16,6 +15,7 @@ import numpy as np
 from bake.inputs import hand_layers
 from bake.sockets import gem_layout, socket_fit
 from tools.house_lab import bree_small as small
+from tools.house_lab import small_ground
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets/house_parts/small_towns"
@@ -52,6 +52,17 @@ class BreeSmallTests(unittest.TestCase):
         ey = np.array([4.0, 4.0, -y, 0.0, 0.0, y])
         np.testing.assert_array_equal(socket_fit.ditch_part(row, ex, ey), [True, True, True, False, False, False])
 
+    def test_far_model_leaves_out_only_a_house_box_that_others_cover(self):
+        def box(x0, x1, high):
+            return {"x0": x0, "x1": x1, "z0": 0.0, "z1": 1.0, "y0": 0.0, "yridge": high}
+
+        west, east = box(0.0, 1.0, 1.4), box(1.0, 2.0, 1.4)
+        covered, taller, sticking_out = box(0.5, 1.5, 1.2), box(0.5, 1.5, 1.6), box(1.5, 2.5, 1.2)
+        self.assertEqual(small.shown_boxes([west, east, covered]), [west, east])
+        self.assertEqual(small.shown_boxes([west, east, taller]), [west, east, taller])
+        self.assertEqual(small.shown_boxes([west, east, sticking_out]), [west, east, sticking_out])
+        self.assertEqual(len(small.shown_boxes([west, dict(west)])), 1)
+
     def test_terrain_at_the_top_of_the_town_joins_the_hill(self):
         data = {}
         with patch.object(small, "town_ground", return_value=0.25), patch.object(small, "hill_height", side_effect=lambda _, x, z: max(0.0, (-z - 3.0) * 0.4)):
@@ -72,9 +83,10 @@ class BreeSmallTests(unittest.TestCase):
         cell_x, cell_y = data["gem"]["cells"][0]
 
         def drawn(bx, bz):
-            return max(0.0, small.land_samples.sample_drawn(data["wh"]["h"], data["wh"]["cuts"], data["wh"]["box"], cell_x + bx / small.CELL, cell_y - bz / small.CELL) - data["bed_level"])
+            return max(0.0, small.small_ground.land_samples.sample_drawn(data["wh"]["h"], data["wh"]["cuts"], data["wh"]["box"], cell_x + bx / small.CELL, cell_y - bz / small.CELL) - data["bed_level"])
 
         north, south = -small.NORTH_JOIN, small.BED_HALF
+        wall_north = min(z for line in small.GREEN_WALL for _x, z in line)
         span = np.linspace(-small.BED_HALF, small.BED_HALF, 41)
         depth = np.linspace(north, south, 41)
         edges = [(x, north) for x in span] + [(small.BED_HALF, z) for z in depth] + [(-small.BED_HALF, z) for z in depth]
@@ -84,7 +96,7 @@ class BreeSmallTests(unittest.TestCase):
             house = small.crown_summary(data, anchor, crown)
             self.assertGreaterEqual(house["x0"], -small.BED_HALF, anchor)
             self.assertLessEqual(house["x1"], small.BED_HALF, anchor)
-            self.assertGreaterEqual(house["z0"], north, anchor)
+            self.assertGreaterEqual(house["z0"], wall_north, anchor)
             self.assertLessEqual(house["z1"], south, anchor)
 
     def test_world_check_is_explicit_and_rejects_a_mismatched_fingerprint(self):
@@ -103,43 +115,77 @@ class BreeSmallTests(unittest.TestCase):
     def test_world_fingerprint_reads_the_actual_baked_inputs(self):
         with tempfile.TemporaryDirectory() as temp:
             world = Path(temp)
-            fields = {"box": {"west": 0, "north": 0}, "ground": {"file": "ground.bin", "width": 1, "height": 1, "texels_per_room": 1},
+            fields = {"box": {"west": 0, "north": 0},
                       "height_fine": {"file": "height.bin", "width": 1, "height": 1, "points_per_cell": 1, "codec": "zstd"}}
             (world / "world.json").write_text(json.dumps(fields))
-            inputs = ("edges.json.gz", "frame_land.bin", "ground.bin", "height.bin")
+            inputs = ("edges.json.gz", "frame_land.bin", "height.bin")
             for name in inputs:
                 (world / name).write_bytes(b"first")
-            before = small.world_fingerprint(world)
-            for name in inputs:
-                (world / name).write_bytes(b"changed")
-                self.assertNotEqual(before, small.world_fingerprint(world), name)
-                (world / name).write_bytes(b"first")
-                self.assertEqual(before, small.world_fingerprint(world))
+            patches = {"painted": np.zeros((2, 2, 3))}
+            with patch.object(small_ground, "painted_patch", side_effect=lambda *_: patches["painted"]):
+                before = small.world_fingerprint(world)
+                for name in inputs:
+                    (world / name).write_bytes(b"changed")
+                    self.assertNotEqual(before, small.world_fingerprint(world), name)
+                    (world / name).write_bytes(b"first")
+                    self.assertEqual(before, small.world_fingerprint(world))
+                patches["painted"] = np.ones((2, 2, 3))
+                self.assertNotEqual(before, small.world_fingerprint(world), "the painted land")
 
-    def test_prebuilt_models_are_current_single_draws_with_valid_normals_and_lods(self):
+    def test_prebuilt_models_are_current_two_surfaces_with_valid_normals_and_lods(self):
         self.assertEqual(0, small.check_existing(ASSETS, "bree", 1.5))
         catalogue = gem_layout.pieces()[small.load_bree_gem()["piece"]]
         stand_ins = json.loads((ROOT / "data/render/model_stand_ins.json").read_text())["models"]
         previous = float("inf")
         for path, limit in zip([catalogue["path"], *catalogue["lod"]], [small.LOD0_LIMIT, small.LOD1_LIMIT, small.LOD2_LIMIT], strict=True):
             raw = (ROOT / path.removeprefix("res://")).read_bytes()
-            length = struct.unpack_from("<I", raw, 12)[0]
-            doc = json.loads(raw[20:20 + length])
-            blob = raw[28 + length:]
+            doc, positions, normals, _colours, indices = small_ground.read_glb(raw)
             self.assertEqual(1, len(doc["meshes"]))
-            self.assertEqual(1, len(doc["meshes"][0]["primitives"]))
-            accessors = doc["accessors"]
-            positions, normals = [np.frombuffer(blob, "<f4", count=accessors[i]["count"] * 3, offset=doc["bufferViews"][i]["byteOffset"]).reshape(-1, 3) for i in (0, 1)]
-            indices = np.frombuffer(blob, "<u4", count=accessors[3]["count"], offset=doc["bufferViews"][3]["byteOffset"]).reshape(-1, 3)
+            self.assertEqual(["BreeSmall", small_ground.MATERIAL], [doc["materials"][part["material"]]["name"] for part in doc["meshes"][0]["primitives"]])
             self.assertLessEqual(len(indices), limit)
             self.assertLess(len(indices), previous)
             previous = len(indices)
             self.assertTrue(np.all(np.isfinite(positions)))
-            self.assertAlmostEqual(0.0, float(positions[:, 1].min()))
+            self.assertGreater(float(positions[:, 1].min()), -0.35)
             self.assertGreater(float(positions[:, 2].max()), small.BED_HALF)
             cross = np.cross(positions[indices[:, 1]] - positions[indices[:, 0]], positions[indices[:, 2]] - positions[indices[:, 0]])
             self.assertTrue(np.all(np.sum(cross * normals[indices].sum(axis=1), axis=1) > 0.0))
             self.assertEqual(hashlib.sha256(raw).hexdigest()[:16], stand_ins[path][3])
+
+    @unittest.skipUnless((ROOT / "data/world/surface.json").is_file(), "no baked world")
+    def test_roads_pass_both_gates_and_the_green_wall_closes_every_side(self):
+        data = small.load_bree_data(ROOT / "data/world", 1.5)
+        for line, gate in ((small.WEST_ROAD, -small.EAST_GATE), (small.EAST_ROAD, small.EAST_GATE)):
+            spots = np.array(small.small_ways.curved(line, 0.05))
+            self.assertGreater(abs(spots[0][0]), 8.0)
+            self.assertLess(np.abs(spots[-1][:2]).max(), 3.2)
+            self.assertLess(abs(spots[np.abs(spots[:, 0] - gate).argmin()][1]), 0.2)
+        for lod in range(3):
+            road = small.MeshBuilder()
+            small.add_roads(road, data, lod)
+            spots = np.asarray(road.verts) * (-1.0, 1.0, -1.0)
+            on_bridge = spots[(spots[:, 0] > small.BRIDGE[0]) & (spots[:, 0] < small.BRIDGE[1])]
+            self.assertLess(np.abs(on_bridge[:, 2]).max(initial=0.0), small.BRIDGE_HALF - 0.13, lod)
+            made = small.MeshBuilder()
+            small.add_outskirts(made, data, lod)
+            tris = np.asarray(made.verts)[np.asarray(made.indices).reshape(-1, 3)] * (-1.0, 1.0, -1.0)
+            low, high = tris.min(axis=1), tris.max(axis=1)
+            passage = (np.array([4.2, 0.2, -0.45]), np.array([5.6, 1.1, 0.45]))
+            self.assertFalse(np.any(np.all(np.minimum(high, passage[1]) >= np.maximum(low, passage[0]), axis=1)), lod)
+            leaves = tris
+            for turn in np.radians(np.arange(0, 360, 4)):
+                way = np.array([np.cos(turn), np.sin(turn)])
+                if abs(way[1]) < 0.34:
+                    continue
+                across, along = leaves[:, :, (0, 2)] @ np.array([-way[1], way[0]]), leaves[:, :, (0, 2)] @ way
+                met = []
+                for a, b in ((0, 1), (1, 2), (2, 0)):
+                    hit = across[:, a] * across[:, b] < 0
+                    share = across[hit, a] / (across[hit, a] - across[hit, b])
+                    high = leaves[hit, a, 1] + share * (leaves[hit, b, 1] - leaves[hit, a, 1])
+                    far = along[hit, a] + share * (along[hit, b] - along[hit, a])
+                    met += [out for out, y in zip(far, high, strict=True) if y > 0.5 + small.hill_height(data, *(way * out))]
+                self.assertGreater(max(met, default=0.0), 4.0, (lod, turn))
 
 
 if __name__ == "__main__":

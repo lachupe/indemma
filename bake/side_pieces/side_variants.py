@@ -105,7 +105,24 @@ def candidates(mesh, key, places=None):
     paired = paired_model(key, row, places or NOWHERE)
     if paired is not None:
         return [paired]
-    return [m for m in row["models"] if m not in row.get("pairs", {}).values()]
+    return [m for m in row.get("place_models", row["models"]) if m not in row.get("pairs", {}).values()]
+
+
+def with_edge_styles(places, edges):
+    styles = {}
+    for edge in edges:
+        found = []
+        for face, across in (("runs_a", "b"), ("runs_b", "a")):
+            runs = edge.get(face)
+            if not runs:
+                continue
+            run = runs.get(str(edge.get(across) or ""), runs.get("*", {}))
+            style = run.get("side", {}).get("style", {}).get("hedge", {}).get("kind")
+            if style:
+                found.append(style)
+        if found:
+            styles[edge["key"]] = tuple(found)
+    return dict(places, hedge_styles=styles)
 
 
 def choose(mesh, kind, key, x, y, closes, places=None):
@@ -125,6 +142,12 @@ def choose(mesh, kind, key, x, y, closes, places=None):
         chosen, why = fence_set(kind, key, places, row["rule"])
         return models.index(_pick(chosen, str(key))), why
     if closes and "closed" in row:
+        profiles = row.get("closed_profiles", {}).get(kind)
+        if profiles:
+            styles = places.get("hedge_styles", {}).get(key, ())
+            chosen = next((profiles[style] for style in styles if style in profiles), profiles.get("default"))
+            if chosen:
+                return models.index(_pick(chosen, str(key))), "closed " + kind
         return int(row["closed"]), "closes"
     return models.index(_pick(candidates(mesh, key, places), "%s|%d|%d" % (key, math.floor(x * 4.0), math.floor(y * 4.0)))), "place"
 

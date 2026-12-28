@@ -63,6 +63,7 @@ var item_classifier: ItemClassifier = null
 ## own forget hooks stay theirs.
 var doors: Object = null
 var trade: TradeState = null
+var coin_loot: CoinLoot = CoinLoot.new()
 ## The room a position's MUME id names in the loaded map (MapMatch, ADR 0169).
 var map_match: MapMatch = MapMatch.new()
 ## The clock they share (use_clock()).
@@ -149,6 +150,7 @@ func forget(reason: String) -> void:
 		if track != null:
 			track.forget(reason)
 		room_contents.forget()
+		coin_loot.change_room("")
 		return
 	_terminal_tail = ""
 	if actions != null:
@@ -183,6 +185,7 @@ func forget(reason: String) -> void:
 		weather.clear()
 	char_items.forget()
 	room_contents.forget()
+	coin_loot.reset()
 
 ## Puts `items` where the registry's own stood (a host that built its own, a test's).
 func use_char_items(items: CharItemsScript) -> void:
@@ -236,6 +239,7 @@ func use_clock(shared: SessionClock = null) -> void:
 		doors.set("clock", clock.msec)
 	if trade != null:
 		trade.clock = clock.seconds
+	coin_loot.clock = clock
 	if char_sheet != null:
 		char_sheet.needs.clock = clock.seconds
 	if quiet != null:

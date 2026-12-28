@@ -97,8 +97,11 @@ def side_length(layout, rid, direction):
     return float(end - start)
 
 
-def hand_along(e, f, length=1.0):
+def front_along(e, f, length=1.0):
     portal = part(e, "portal")
+    if portal.get("face") == f and "hill_flank" in portal:
+        low, high = portal["hill_flank"]
+        return ((low + high) * 0.5 - 0.5) * float(geometry.GRID_SIZE)
     front = part(portal, "hand_front")
     if str(portal.get("face", "")) != f or "along" not in front or portal.get("gated", False):
         return None
@@ -111,13 +114,26 @@ def reaches_over(rect, other, side):
     return float(past) > TOUCHING
 
 
+def hill_neighbours(layout, faces):
+    if len(faces) != 2 or faces["a"]["frame"] == "world" or faces["a"]["frame"] != faces["b"]["frame"]:
+        return False
+    a, b = faces["a"]["room"], faces["b"]["room"]
+    if layout.storey_of(a) == layout.storey_of(b):
+        return False
+    side = SIDES.index(faces["a"]["dir"])
+    back = (side + 2) % 4
+    return faces["b"]["dir"] == SIDES[back] and b in layout.beside(a, side) and a in layout.beside(b, back)
+
+
 def shared_stretch(step, faces):
     if len(faces) != 2 or faces["a"]["frame"] != faces["b"]["frame"]:
         return None
     layout = step.layout
     side = SIDES.index(faces["a"]["dir"])
     rooms = [faces[f]["room"] for f in FACES]
-    if SIDES.index(faces["b"]["dir"]) != (side + 2) % 4 or not all(layout.of(r) for r in rooms) or layout.storey_of(rooms[0]) != layout.storey_of(rooms[1]):
+    if SIDES.index(faces["b"]["dir"]) != (side + 2) % 4 or not all(layout.of(r) for r in rooms):
+        return None
+    if layout.storey_of(rooms[0]) != layout.storey_of(rooms[1]) and not faces["a"].get("hill_join"):
         return None
     rects = [geometry.piece_rect(layout, r) for r in rooms]
     if not geometry.intersects(rects[1], geometry.side_strip(rects[0], side)) or not reaches_over(*rects, side):
@@ -126,7 +142,7 @@ def shared_stretch(step, faces):
 
 
 def hand_placed(edge, faces, shuts):
-    return not shuts and any(hand_along(edge, f) is not None for f in faces)
+    return not shuts and any(front_along(edge, f) is not None for f in faces)
 
 
 def centre_windows(step, edge, faces, placed):
@@ -145,7 +161,7 @@ def centre_windows(step, edge, faces, placed):
             if face["window"]["width"] * scale > length + WINDOW_STEP:
                 raise BadRow(f"{edge['key']}: opening exceeds shared stretch {length}")
     for f, rect in zip(FACES, rects):
-        if placed and hand_along(edge, f) is not None:
+        if placed and front_along(edge, f) is not None:
             continue
         start, end = geometry.side_span(rect, side)
         offset = ((float(low) - float(start)) + (float(high) - float(end))) * 0.5
@@ -156,7 +172,7 @@ def centre_windows(step, edge, faces, placed):
 def face_of(step, e, f, rid, door, size, scale):
     direction = str(e["dir_" + f])
     east, south = (float(n) * float(geometry.GRID_SIZE) * 0.5 for n in geometry.NORMALS[SIDES.index(direction)])
-    along = hand_along(e, f, side_length(step.layout, rid, direction))
+    along = front_along(e, f, side_length(step.layout, rid, direction))
     if along is not None:
         east, south = (east, -along) if direction in ("east", "west") else (along, south)
     frame = step.layout.frame_of(rid) if step.layout.of(rid) else WORLD
@@ -484,6 +500,8 @@ def window_by(e, door, kind, opening, shared, placed):
         cut = ("door_window(): data/folk_sizes.json, the least door of %s" % folk_of(e, door) if kind == "door" else "WaySides.WINDOWS[kind]") \
             + " x the door's size"
     centre = "the hand's front (edge.portal.hand_front.along)" if placed else "shared stretch midpoint" if shared else "the middle of the room's own side"
+    if "hill_flank" in part(e, "portal"):
+        centre = "outer face on the flank of the hillside path, inside face centred"
     return cut + "; at: " + centre + "; its depth the side stage's (face.wall)"
 
 
@@ -505,6 +523,8 @@ def row(step, e):
             faces[f] = face_of(step, e, f, rid, door, size, scale)
     shuts = bool(door) and doors.mume_door(step, e)
     placed = hand_placed(e, faces, shuts)
+    if not placed and hill_neighbours(step.layout, faces):
+        faces["a"]["hill_join"] = True
     shared = centre_windows(step, e, faces, placed)
     by["window"] = window_by(e, door, kind, opening, shared, placed)
     if any(face.get("falls") for face in faces.values()):

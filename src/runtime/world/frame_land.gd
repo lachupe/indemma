@@ -96,7 +96,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var band: int = edge_band(per, wide, deep)
 	var far := far_levels(heights, kinds, waters, wide, deep, band)
 	var corners: PackedFloat32Array = edge_corners(heights, kinds, wide, deep, far, band, e, per, origin)
-	var gradients := join_soil(corners, heights, kinds, waters, wide, deep, Grid.SIZE / per)
+	var gradients := join_soil(corners, heights, kinds, waters, wide, deep, Grid.SIZE / per, land.slope_on(frame, shown))
 	for cut_floor: Dictionary in floors:
 		if slopes(cut_floor):
 			join_slope(corners, heights, kinds, waters, cut_floor, e, per, origin, floors)
@@ -269,10 +269,30 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var water: Dictionary = {}
 	for id: Variant in sheets:
 		water[id] = [(sheets[id] as Dictionary)["verts"], (sheets[id] as Dictionary)["norms"], (sheets[id] as Dictionary)["cols"]]
-	return {"ground": [verts, norms, cols], "masonry": masonry, "water": water, "map_origin": Vector2(origin.x, -origin.y) * Grid.SIZE}
+	var trees := grove_roots(e, per, origin, shown, land, frame, kinds, heights, beside)
+	return {"ground": [verts, norms, cols], "masonry": masonry, "water": water, "map_origin": Vector2(origin.x, -origin.y) * Grid.SIZE, "trees": trees}
+
+static func grove_roots(e: Dictionary, per: int, origin: Vector3i, shown: int, land: FrameLandFile, frame: StringName,
+		kinds: PackedByteArray, heights: PackedFloat32Array, corners: PackedFloat32Array) -> Dictionary[String, Array]:
+	var trees: Dictionary[String, Array] = {}
+	var wide := int(e["wide"]) * per
+	for row: Array in TypedRead.arr(e, "trees"):
+		var at := int(row[0])
+		if kinds[at] != OPEN or land.storey_at_index(frame, at) > shown:
+			continue
+		var i := at % wide
+		var j := at / wide
+		var top := corners[at + j]
+		var y := heights[at] if is_nan(top) else top
+		var root := Vector3(window_x(e, per, origin, i), y - ForestBand.SINK, window_z(e, per, origin, j))
+		var kind: String = row[1]
+		if not trees.has(kind):
+			trees[kind] = []
+		trees[kind].append(Transform3D(Basis(Vector3.UP, float(row[3])).scaled(Vector3.ONE * float(row[2])), root))
+	return trees
 
 static func join_soil(corners: PackedFloat32Array, heights: PackedFloat32Array, kinds: PackedByteArray, waters: PackedByteArray,
-		wide: int, deep: int, spacing: float) -> PackedVector3Array:
+		wide: int, deep: int, spacing: float, slope := PackedByteArray()) -> PackedVector3Array:
 	var gradients := PackedVector3Array()
 	gradients.resize(corners.size())
 	for j: int in range(1, deep):
@@ -291,14 +311,15 @@ static func join_soil(corners: PackedFloat32Array, heights: PackedFloat32Array, 
 			var low := minf(minf(heights[a], heights[b]), minf(heights[c], heights[k]))
 			if high == low:
 				continue
-			join_corner(corners, gradients, k + j, heights[a], heights[b], heights[c], heights[k], spacing)
+			var hillside := slope.size() == heights.size() and slope[a] != 0 and slope[b] != 0 and slope[c] != 0 and slope[k] != 0
+			join_corner(corners, gradients, k + j, heights[a], heights[b], heights[c], heights[k], spacing, hillside)
 	return gradients
 
 static func join_corner(corners: PackedFloat32Array, gradients: PackedVector3Array, at: int, a: float, b: float, c: float, d: float,
-		spacing: float) -> void:
+		spacing: float, hillside: bool = false) -> void:
 	var across := maxf(absf(a - b), absf(c - d))
 	var along := maxf(absf(a - c), absf(b - d))
-	if maxf(across, along) <= minf(spacing, 2.0):
+	if hillside or maxf(across, along) <= minf(spacing, 2.0):
 		corners[at] = (a + b + c + d) * 0.25
 		gradients[at] = gradient_of(a, b, c, d, spacing)
 
@@ -1028,7 +1049,7 @@ static func body_look(e: Dictionary, id: int, map_origin: Vector2) -> Dictionary
 			continue
 		var flow: Array = info["current"]
 		var corners := Vector4(flow[0], flow[1], flow[0], flow[1])
-		return look.merged({"flow_north": corners, "flow_south": corners})
+		return look.merged({"flow_north": corners, "flow_south": corners, "foam_gain": 1.0})
 	return look
 
 static func water_kind(e: Dictionary, id: int) -> String:
@@ -1168,7 +1189,20 @@ static func warm_drawn() -> Array[Dictionary]:
 	sheet.material_override = MaterialLibrary.shaded(WaterShaders.SURFACE_PLAIN)
 	return [{"piece": sheet, "needs": {"feature": FeatureGroups.WATER_PLAIN}}]
 
-static func mesh_of(arrays: Array, masonry: Dictionary = {}) -> ArrayMesh:
+static func current_at(point: Vector2, river: Dictionary[Rect2, Vector2]) -> Vector2:
+	var closest := INF
+	var result := Vector2(1.0, 0.0)
+	for rect: Rect2 in river:
+		var offset := (point - rect.get_center()).abs() - rect.size * 0.5
+		var distance := maxf(offset.x, 0.0) + maxf(offset.y, 0.0)
+		if distance < closest:
+			result = river[rect]
+			closest = distance
+		if distance == 0.0:
+			break
+	return result
+
+static func mesh_of(arrays: Array, masonry: Dictionary[int, Vector2] = {}, river: Dictionary[Rect2, Vector2] = {}) -> ArrayMesh:
 	if (arrays[0] as PackedVector3Array).is_empty():
 		return null
 	var mesh := ArrayMesh.new()
@@ -1181,6 +1215,14 @@ static func mesh_of(arrays: Array, masonry: Dictionary = {}) -> ArrayMesh:
 	uvs.resize((arrays[0] as PackedVector3Array).size())
 	for index: int in masonry:
 		uvs[index] = masonry[index]
+	if not river.is_empty():
+		var points: PackedVector3Array = arrays[0]
+		var samples: Dictionary[Vector2, Vector2] = {}
+		for k: int in points.size():
+			var point := Vector2(points[k].x, points[k].z)
+			if not samples.has(point):
+				samples[point] = current_at(point, river)
+			uvs[k] = samples[point] - Vector2.RIGHT
 	surface[Mesh.ARRAY_TEX_UV] = uvs
 	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, surface)
 	return mesh
@@ -1197,13 +1239,16 @@ static func build(file: FrameLandFile, frame: StringName, origin: Vector3i, grou
 	return build_from(meshes_of(made), file, frame, ground_material)
 
 ## make()'s arrays as meshes: {"ground": mesh or null, "water": {body id: mesh or null}}. Main thread (the meshes go to the GPU).
-static func meshes_of(made: Dictionary) -> Dictionary:
+static func meshes_of(made: Dictionary, reaches: Dictionary[int, Dictionary] = {}) -> Dictionary:
 	if made.is_empty():
 		return {}
 	var meshes: Dictionary = {}
-	for id: Variant in made["water"]:
-		meshes[id] = mesh_of(made["water"][id])
-	return {"ground": mesh_of(made["ground"], made["masonry"]), "water": meshes, "map_origin": made["map_origin"]}
+	for id: int in made["water"]:
+		var river: Dictionary[Rect2, Vector2] = {}
+		if reaches.has(id):
+			river.assign(reaches[id])
+		meshes[id] = mesh_of(made["water"][id], {}, river)
+	return {"ground": mesh_of(made["ground"], made["masonry"]), "water": meshes, "map_origin": made["map_origin"], "trees": TypedRead.dict(made, "trees")}
 
 ## build_from()'s node under `parent`, where there is a land.
 static func add_to(parent: Node3D, made: Dictionary, file: FrameLandFile, frame: StringName, ground_material: Material) -> void:

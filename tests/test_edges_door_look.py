@@ -343,6 +343,12 @@ class TheDoorWordNamesItsLeaf(unittest.TestCase):
         self.assertEqual(self.named("rubble", **dressed)["leaf"], "heap")
         self.assertEqual(self.named("mossyrocks", **dressed)["leaf"], "heap", "the growth over a thing: the thing")
 
+    def test_a_stair_of_stone_is_closed_by_a_stone_leaf_and_no_boulder(self):
+        cut_rock = dict(CAVE, kit="cut_rock")
+        for secret in (False, True):
+            beside = self.named("stonestair", secret, side_kind="rock", kit=cut_rock, built_kit=cut_rock)
+            self.assertEqual((beside["leaf"], beside["material"], beside["found_leaf"]), ("kit", "stone", ""), secret)
+
     def test_a_wall_word_or_a_growth_over_a_built_thing_keeps_the_wall_s_door(self):
         dressed = {"side_kind": "stone", "kit": KIT}
         for name in ("stonewall", "mossydoor", "panel"):
