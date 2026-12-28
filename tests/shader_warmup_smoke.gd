@@ -59,6 +59,54 @@ var app: MapExplorer
 var project_chunk: Variant = null
 
 
+class BatchFeedback extends ShaderWarmup:
+	var tick_ms := 0
+	var reveals := 0
+
+	func run_pair(draw_ms: int, later_ms: int, demand: bool) -> bool:
+		clock_ms = func() -> int: return tick_ms
+		stage = Stage.REVEAL
+		tail = true
+		warm_start = true
+		trace = false
+		_on_demand = demand
+		_showing.append(self)
+		_batch.append(self)
+		_queue.append({})
+		_advance(50.0)
+		tick_ms = 250
+		_advance(250.0)
+		if reveals != 1 or stage != Stage.REVEAL or _pause_until_ms != 0:
+			return false
+		tick_ms += draw_ms
+		_drawn_now = true
+		_advance(float(draw_ms))
+		if stage != Stage.ATTACH:
+			return false
+		var expected := tick_ms + 2 * draw_ms if demand and draw_ms > SLOW_MS else 0
+		if _pause_until_ms != expected:
+			return false
+		stage = Stage.REVEAL
+		tick_ms += 100 + later_ms
+		_advance(float(later_ms))
+		if not demand:
+			return reveals == 1 and _pause_until_ms == tick_ms + 2 * later_ms
+		if _pause_until_ms != expected or reveals != (1 if tick_ms < expected else 2):
+			return false
+		if tick_ms < expected:
+			tick_ms = expected
+			_advance(50.0)
+		return reveals == 2
+
+	func _reveal(sample: Node3D) -> void:
+		reveals += 1
+		_unfade.append(sample)
+
+	func _count_drawn() -> bool:
+		_unfade.clear()
+		return false
+
+
 class ReplayWatch extends ShaderWarmup:
 	var watching := false
 	var initial := -1
@@ -460,6 +508,13 @@ func stamp_across_scales(make: Callable) -> void:
 	probe.queue_free()
 
 func warm_stamp(list: String, folder: String, wanted: int) -> void:
+	for times: Vector2i in [Vector2i(160, 50), Vector2i(50, 160), Vector2i(120, 180)]:
+		var feedback := BatchFeedback.new()
+		check(feedback.run_pair(times.x, times.y, true), "use the confirmed draw across a replay batch boundary %s" % times)
+		feedback.free()
+	var continuous := BatchFeedback.new()
+	check(continuous.run_pair(50, 160, false), "continuous rendering keeps its previous pause policy")
+	continuous.free()
 	var meter := ShaderWarmup.ReplayTime.new()
 	meter.split(10, "show")
 	meter.split(12, "frame", 32)

@@ -1693,15 +1693,11 @@ func _advance(frame_ms: float) -> void:
 				_showing = _batch
 				_batch = []
 				if not _queue.is_empty():
+					if _on_demand and not trace and not stamp_stale:
+						_pace_reveal(frame_ms, now)
 					stage = Stage.ATTACH
 					return
-			if _showed and frame_ms > SLOW_MS:
-				_show = 1
-				_pause_until_ms = now + clampi(int(frame_ms * 2.0), 200, 4000)
-				_paced("paused", _pause_until_ms - now)
-			elif _showed and frame_ms < QUICK_MS:
-				_show = mini(_show * 2, STEP_MOST)
-			_showed = false
+			_pace_reveal(frame_ms, now)
 			if now < _pause_until_ms:
 				return
 			for index: int in range(mini(_show, _showing.size())):
@@ -1793,7 +1789,15 @@ func _advance(frame_ms: float) -> void:
 			if _wait_frames >= 4 and _text_known():
 				_close()
 
-## The next step's size by the last frame's length.
+func _pace_reveal(frame_ms: float, now: int) -> void:
+	if _showed and frame_ms > SLOW_MS:
+		_show = 1
+		_pause_until_ms = now + clampi(int(frame_ms * 2.0), 200, 4000)
+		_paced("paused", _pause_until_ms - now)
+	elif _showed and frame_ms < QUICK_MS:
+		_show = mini(_show * 2, STEP_MOST)
+	_showed = false
+
 func _pace(frame_ms: float) -> void:
 	if frame_ms < QUICK_MS:
 		_step = mini(_step * 2, STEP_MOST)
