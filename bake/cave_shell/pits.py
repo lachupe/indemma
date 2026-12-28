@@ -156,6 +156,15 @@ def sunk(f, x, y, ground, over):
     return ground
 
 
+def under(f, x, y, ground):
+    """`ground` for the bed under the rock: over a pit or a chasm, and wherever its broken sides have begun to fall, as low as its own floor ever
+    comes, so the bed runs on under the rock and the rim beside the hollow and never lies over its floor."""
+    for pit in on(f):
+        fallen = (pit.off(x, y) <= 0.0) | (pit.into(x, y) > 0.0)
+        ground = np.where(fallen, np.minimum(ground, pit.floor - pit.depth - pit.rough), ground)
+    return ground
+
+
 def in_black(f, v, tri):
     """Which triangles of the floor lie on the bed of a chasm: nothing is seen down there."""
     out = np.zeros(len(tri), bool)

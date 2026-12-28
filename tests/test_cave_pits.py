@@ -7,7 +7,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.cave_shell import formations, mesh, pits, rooms, space, step, zones  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
-from tests.test_cave_shell import place, room  # noqa: E402
+from tests.test_cave_shell import heights_over, place, room  # noqa: E402
 
 AT, RADIUS, DEPTH = (0.0, -3.9), 2.4, 3.0
 TOLD = {"1": {"at": AT, "radius": RADIUS, "depth": DEPTH}}
@@ -26,6 +26,32 @@ def ring(pit, radius):
 
 def ground(f, x, y):
     return mesh.floor_field(f, x, y, f(x, y), mesh.SEED)
+
+
+def beneath(parts, x, y):
+    return [h for name in ("floor", "dark") if name in parts for h in heights_over(parts[name], x, y)]
+
+
+def holes_under_the_rock(f, parts):
+    xs, ys = f.grid()
+    out = []
+    for x in np.arange(xs[0] + 0.137, xs[-1], 0.7):
+        for y in np.arange(ys[0] + 0.291, ys[-1], 0.7):
+            rock = heights_over(parts["cap"], x, y) + heights_over(parts["rim"], x, y)
+            if rock and not beneath(parts, x, y) and not heights_over(parts["bed"], x, y):
+                out.append((round(float(x), 1), round(float(y), 1)))
+    return out
+
+
+def bed_over_the_floor(parts, steps=4):
+    weights = np.array([(i / steps, j / steps, 1.0 - (i + j) / steps) for i in range(steps + 1) for j in range(steps + 1 - i)])
+    v, tri = parts["bed"][0], parts["bed"][-1]
+    out = []
+    for x, h, z in np.einsum("sc,tcd->tsd", weights, v[tri]).reshape(-1, 3):
+        ground = beneath(parts, x, -z)
+        if ground and h > min(ground):
+            out.append((round(float(x), 1), round(float(-z), 1), round(float(h - min(ground)), 3)))
+    return out
 
 
 class Pits(unittest.TestCase):
@@ -71,9 +97,11 @@ class Pits(unittest.TestCase):
         self.assertEqual([len(edges) for edges in mesh.loose_edges(f, parts)], [0, 0])
         v, _n, _tri = parts["floor"]
         self.assertLess(float(v[:, 1].min()), pit.rough - DEPTH)
-        v, _n, tri = parts["bed"]
-        mid = v[tri].mean(axis=1)
-        self.assertGreater(float(pit.off(mid[:, 0], -mid[:, 2]).min()), 0.0)
+        self.assertEqual(bed_over_the_floor(parts), [])
+
+    def test_the_rock_cut_away_beside_a_pit_shows_its_bed_and_never_a_hole(self):
+        f = StoreyField(dug(), 0)
+        self.assertEqual(holes_under_the_rock(f, mesh.build(f)), [])
 
     def test_the_built_floor_is_cut_along_the_rim(self):
         p = dug()

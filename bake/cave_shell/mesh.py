@@ -1932,16 +1932,15 @@ def drawn_back(px, py, tri, go, qx, qy, rx, ry):
         go = go & ~stay
 
 
-def bed_mesh(f, CX, CY, CF, M, top, floor, bare, rim):
+def bed_mesh(f, CX, CY, CF, M, top, floor, built, rim):
     """(points, triangles) of the bed under the solid rock: what shows where the rock's top is cut away to keep the figure in sight. Coarse, flat
     and dark, under `floor` (under a room of water's bank it lies under the water's bed (water_bed()), not over it inside the hollow) and under
     the rock's top `top` wherever that rolls down. It lies under the massif (`M` under -GRID) as far as BED_INTO into the hollow, and under every
     coarse cell with any point of rock out to where the cap ends (`M` under EDGE_OUT) or of the rim `rim` (points, triangles; FIX.1932: without
     these it stopped short of them, and a cut there looked into nothing). The rim leans out over the hollow past the floor's edge. A coarse
     corner more than BED_PAST past the cap's end is drawn back to there (onto_line()), as the cap's are: kept where the grid has it, the bed
-    stood out in steps over the void. It stays where drawing it back would bare the rim (drawn_back()). No bed lies at the points `bare`: a built
-    room, a pit or a chasm. Over a built room the cave passes over it keeps to that room's ceiling (over_passed()), one
-    cell of the grid further than the rest of the rock: its own cells are two wide."""
+    stood out in steps over the void. It stays where drawing it back would bare the rim (drawn_back()). Over a built room the cave passes over
+    it keeps to that room's ceiling (over_passed()), one cell of the grid further than the rest of the rock: its own cells are two wide."""
     jx, ix = (np.unique(np.append(np.arange(0, n, 2), n - 1)) for n in CF.shape)
     at = np.ix_(jx, ix)
     rock = (CF > 0.0) & (M < EDGE_OUT)
@@ -1964,7 +1963,7 @@ def bed_mesh(f, CX, CY, CF, M, top, floor, bare, rim):
         p = np.pad(over_passed(f, CX, CY), 1, mode="edge")
         foot = np.maximum.reduce([p[j:j + low.shape[0], i:i + low.shape[1]] for j in range(3) for i in range(3)])
         low = np.maximum(low, np.minimum(foot, floor - BED_UNDER))
-    v, tri = grid_mesh(CX[at], CY[at], low[at], ~bare[at], True, need)
+    v, tri = grid_mesh(CX[at], CY[at], low[at], ~built[at], True, need)
     px, py = v[:, 0].copy(), -v[:, 2]
     end = EDGE_OUT + BED_PAST
     past = rock_edge(f, px, py) > end
@@ -2031,7 +2030,7 @@ def build(f, seed=SEED):
     top, M, _floor, _ce = rock_top(f, CX, CY, CF, seed, floor, CE)
     built = in_built(f, CX, CY)
     cap = cap_mesh(f, CX, CY, CF, top, M, lambda x, y: rock_top(f, x, y, f(x, y), seed)[0])
-    bed = bed_mesh(f, CX, CY, CF, M, top, water_bed(f, CX, CY, floor), built | (pits.off(f, CX, CY) <= 0.0), rim)
+    bed = bed_mesh(f, CX, CY, CF, M, top, pits.under(f, CX, CY, water_bed(f, CX, CY, floor)), built, rim)
     parts = {"floor": ground, "walls": wall, "walls_high": high, "rim": rim, "ceiling": ceiling, "dark": sheet, "cap": cap, "bed": bed,
              "end": end, "end_high": end_high}
     parts = {name: under_built_above(f, part) for name, part in parts.items()}
