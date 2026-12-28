@@ -12,9 +12,9 @@ fast_check: "the smoke"
 deep_check: "the smoke over all hidden ways of the map"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
-branch: "fix/bugfixing-joint-1228b"
-worktree: "mume3d-bf-2017"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2017", "branch": "fix/bugfixing-joint-1228b", "started": "2026-12-28T09:54:59Z"}
+branch: "fix/bugfixing-nobake-1228e"
+worktree: "mume3d-bf-1776"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-nobake-1228e", "started": "2026-12-28T11:28:12Z"}
 ---
 
 # FIX.2159 — The room details window names a hidden way up or down before it is found
