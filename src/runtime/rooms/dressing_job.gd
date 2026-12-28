@@ -129,13 +129,17 @@ func lay_rows(view: MapRoomView, rows: DressingRows, look: Array, prefix: String
 				if roundi(height * TileStore.QUANTUM) == roundi(at.y * TileStore.QUANTUM):
 					laid[offset + 7] = height
 		instances.buffer = laid
-	var batch: MultiMeshInstance3D = DrawReach.batch(instances, rows.bias if on else rows.own_bias)
+	var largest: float = rows.bias if on else rows.own_bias
+	var batch: MultiMeshInstance3D = DrawReach.batch(instances, maxf(1.0, largest))
 	batch.name = prefix + kind
 	batch.material_override = material
 	batch.set_meta("decorative", true)
 	BatchPoses.keep_rows(batch, laid, rows.stride)
 	batch.set_meta(DialRanks.BASE, rows.own)
-	if on: DialRanks.keep(view, batch, rows.custom, rows.starts, rows.feet)
+	if on:
+		DialRanks.keep(view, batch, rows.custom, rows.starts, rows.feet)
+		if largest < 1.0 and batch.has_meta(DialLevels.FAR) and prefix == "Terrain_" and (NatureKit.is_tree(kind, site.light) or NatureKit.is_plant(kind, site.light)):
+			batch.set_meta(DialLevels.PLANT_SCALE, largest)
 	if NatureKit.is_rock(kind, site.light):
 		batch.set_meta("tones", TerrainPlacing.rock_tone(site.terrain, tone_rng()))
 	if NatureKit.is_kit_tree(kind, site.light) and not kind.begins_with("tree_") and not on:

@@ -10,6 +10,8 @@ const STEP: float = 0.1
 const NOW: int = 0
 const LOW: int = 1
 const BOX: int = 2
+const ACTIVE: int = 3
+const PLANT_SCALE: StringName = &"dial_plant_scale"
 
 static func far_of(custom: PackedColorArray) -> float:
 	var far: float = 0.0
@@ -79,13 +81,18 @@ static func size_room(dial: Dictionary, room: Node3D, focus: Vector3, zoom: floa
 	if not room.has_meta(SIZED):
 		return
 	var held: Array = room.get_meta(ROOM, [])
-	if held.is_empty():
-		held = fresh() + [room_box(live(room))]
+	var first: bool = held.is_empty()
+	if first:
+		held = fresh() + [room_box(live(room)), false]
 		room.set_meta(ROOM, held)
 	var t: float = least_t(dial, nearest(plan_of(room.global_transform * (held[BOX] as AABB)), focus), zoom) if on else 0.0
-	if not moves(dial, held, t):
+	var toggled: bool = first or on != bool(held[ACTIVE])
+	if not moves(dial, held, t) and not toggled:
 		return
+	held[ACTIVE] = on
 	for batch: MultiMeshInstance3D in live(room):
+		if toggled and batch.has_meta(PLANT_SCALE):
+			DrawReach.levels(batch, float(batch.get_meta(PLANT_SCALE)) if on else 1.0)
 		DrawReach.set_share(batch, DrawReach.META_DIAL_SHARE, largest(float(batch.get_meta(FAR)), float(held[NOW])))
 
 static func live(room: Node3D) -> Array[MultiMeshInstance3D]:

@@ -21,6 +21,7 @@ func made_up_map() -> MapCatalogue:
 	return map
 
 func run() -> void:
+	check_plant_scale()
 	var map: MapCatalogue = made_up_map()
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
@@ -67,6 +68,46 @@ func run() -> void:
 	check(extras > 0, "the richest preset places extra ranks on the made-up map (%d)" % extras)
 	round_trip(kinds, groups, made)
 	finish()
+
+func check_plant_scale() -> void:
+	var dial := DistanceDial.with("classes", {"undergrowth": {"size_far": 0.5}})
+	var shown: Dictionary[int, int] = {DistanceDial.UNDERGROWTH: 1}
+	var rows := DressingRows.new("grass")
+	rows.lay_out(dial, shown, true)
+	check(rows.bias == 1.0 and rows.own_bias == 1.0, "an empty batch uses the safe default")
+	rows.own = 1
+	rows.append(Transform3D(Basis.from_scale(Vector3(0.5, 0.3, 0.5)), Vector3.ZERO), Color.WHITE, DistanceDial.UNDERGROWTH, 0, 0.0)
+	rows.append(Transform3D(Basis.from_scale(Vector3(0.4, 0.75, 0.4)), Vector3.RIGHT), Color.WHITE, DistanceDial.UNDERGROWTH, 0, 0.0)
+	rows.append(Transform3D(Basis.from_scale(Vector3.ONE * 2.0), Vector3.LEFT), Color.WHITE, DistanceDial.UNDERGROWTH, 1, 0.0)
+	shown[DistanceDial.UNDERGROWTH] = 2
+	rows.lay_out(dial, shown, true)
+	check(rows.bias == 2.0 and rows.own_bias == 0.5, "a large rank still protects its original scale")
+	shown[DistanceDial.UNDERGROWTH] = 1
+	rows.lay_out(dial, shown, true)
+	rows.keep_laid()
+	check(rows.bias == 0.75 and rows.own_bias == 0.5, "retained rows include hidden ranks in the batch, exclude discarded ranks and measure own rows separately")
+	var view := MapRoomView.new()
+	root.add_child(view)
+	var job := DressingJob.new()
+	job.site = DressingSite.new()
+	var look := [BoxMesh.new(), null, true]
+	job.lay_rows(view, rows, look, "Terrain_", true)
+	rows.kind = "fence"
+	job.lay_rows(view, rows, look, "Terrain_", true)
+	var grass := view.get_node_or_null(^"Terrain_grass") as MultiMeshInstance3D
+	var fence := view.get_node_or_null(^"Terrain_fence") as MultiMeshInstance3D
+	check(grass != null and fence != null, "terrain rows make batches")
+	if grass != null and fence != null:
+		DialFollow.count(dial, view, Vector3.ZERO, 0.0, true)
+		check(is_equal_approx(grass.lod_bias, 0.75) and is_equal_approx(fence.lod_bias, 1.0), "only vegetation follows its subunit scale")
+		DialFollow.count(dial, view, Vector3.ZERO, 0.0, false)
+		check(is_equal_approx(grass.lod_bias, 1.0), "through the eyes the near plant keeps full fidelity")
+		DialFollow.count(dial, view, Vector3.ZERO, 0.0, true)
+		check(is_equal_approx(grass.lod_bias, 0.75), "restoring dial levels at the same zoom restores the plant scale")
+		DialFollow.count(dial, view, Vector3.ZERO, 1.0, true)
+		var share: float = float(grass.get_meta(DrawReach.META_DIAL_SHARE, 1.0))
+		check(share < 1.0 and is_equal_approx(grass.lod_bias, 0.75 * share), "the dial scales the batch exactly once")
+	view.free()
 
 func check_laid(view: MapRoomView, rows: DressingRows, id: String) -> void:
 	var batch := view.get_node_or_null(NodePath("Terrain_" + rows.kind)) as MultiMeshInstance3D

@@ -72,8 +72,8 @@ func lay_out(dial: Dictionary, shown: Dictionary[int, int], with_custom: bool) -
 	laid.resize(count * stride)
 	custom = PackedColorArray()
 	starts = PackedFloat32Array()
-	bias = 1.0
-	own_bias = 1.0
+	bias = 0.0
+	own_bias = 0.0
 	for k: int in range(count):
 		var i: int = order[k]
 		var form: Transform3D = pose(i)
@@ -96,7 +96,7 @@ func lay_out(dial: Dictionary, shown: Dictionary[int, int], with_custom: bool) -
 		laid[at + 13] = tint.g
 		laid[at + 14] = tint.b
 		laid[at + 15] = tint.a
-		var most: float = maxf(scale[i], rise[i])
+		var most: float = maxf(scale[i], rise[i]) if is_finite(scale[i]) and is_finite(rise[i]) else 1.0
 		bias = maxf(bias, most)
 		if k < own:
 			own_bias = maxf(own_bias, most)
@@ -110,6 +110,10 @@ func lay_out(dial: Dictionary, shown: Dictionary[int, int], with_custom: bool) -
 			laid[at + 19] = data.a
 			if k >= own:
 				starts.append(data.r)
+	if bias <= 0.0:
+		bias = 1.0
+	if own_bias <= 0.0:
+		own_bias = 1.0
 
 func keep_laid() -> void:
 	where = PackedVector3Array()
