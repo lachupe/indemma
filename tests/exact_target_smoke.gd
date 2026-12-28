@@ -348,6 +348,8 @@ func labels() -> void:
 	say("Room.Chars.Update", {"id": ORC_2, "labels": []})
 	bar.refresh()
 	var words: String = chars.target_for(ORC_2)
+	check(act(bar.press_label_ff).is_empty(), "words that just changed hold Label ff: %s" % [sent])
+	clock_now += RoomChars.SETTLE_SECONDS + 1.0
 	check(act(bar.press_label_ff) == ["label %s ff" % words], "Label ff labels the exact target: %s" % [sent])
 	say("Room.Chars.Update", {"id": ORC_2, "labels": ["ff"]})
 	bar.refresh()
