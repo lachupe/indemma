@@ -56,6 +56,7 @@ var prompt_mark := Label.new()
 var gear := GearButton.new()
 var emote_button := Button.new()
 var emotes := EmotePicker.new()
+var posture := PostureButton.new()
 var live: RichTextLabel = PassingText.new()
 var divider := ColorRect.new()
 var split: bool = false
@@ -265,15 +266,13 @@ func _ready() -> void:
 	input_row.add_child(input)
 	emote_button.name = "EmoteButton"
 	emote_button.tooltip_text = "Emotes and smileys"
-	HudStyle.bare_button(emote_button, "")
-	emote_button.icon = SocialBillboard.load_art(EmoteMarks.art_of("smile"))
-	emote_button.expand_icon = true
-	emote_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	emote_button.custom_minimum_size = Vector2(HudStyle.HIT, HudStyle.HIT)
-	HudStyle.pad_to_hit(emote_button, Vector2(EMOTE_ICON, EMOTE_ICON))
-	HudStyle.keep_keys_away(emote_button)
+	HudStyle.art_button(emote_button, SocialBillboard.load_art(EmoteMarks.art_of("smile")), EMOTE_ICON)
 	emote_button.pressed.connect(toggle_emotes)
 	input_row.add_child(emote_button)
+	HudStyle.art_button(posture, SocialBillboard.load_art(EmoteMarks.art_of("snore")), EMOTE_ICON)
+	posture.opening.connect(func() -> void: input.deselect_on_focus_loss_enabled = false)
+	posture.closed.connect(_back_to_input)
+	input_row.add_child(posture)
 	add_child(emotes)
 	emotes.picked.connect(insert_pick)
 	emotes.closed.connect(_back_to_input)

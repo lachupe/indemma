@@ -561,7 +561,7 @@ func setup() -> void:
 	ports.ui.hud.action_bar.engine = engine
 	ports.ui.hud.quick.run = func(command: String, values: Dictionary) -> void: run(command, values)
 	start_places()
-	ports.ui.hud.frame.run = func(command: String) -> void: run(command)
+	ports.ui.console.posture.run = func(command: String) -> void: run(command)
 	ports.ui.console.dismiss_foreground = escape_contexts
 	_poll.name = "RulesPoll"
 	_poll.wait_time = POLL_S
