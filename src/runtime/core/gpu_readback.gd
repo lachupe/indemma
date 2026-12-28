@@ -685,7 +685,8 @@ static func level_counts(mesh: ArrayMesh) -> PackedInt32Array:
 	var counts := PackedInt32Array()
 	if whole.size() == surfaces:
 		for entry: Variant in whole:
-			counts.append((entry as Dictionary).size() if entry is Dictionary else 0)
+			var kept_levels: Dictionary = entry
+			counts.append(kept_levels.size())
 		return counts
 	_lock.lock()
 	counts = mesh.get_meta(LEVEL_COUNTS, PackedInt32Array())
