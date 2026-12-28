@@ -15,6 +15,12 @@ const CROSS_SPACING := 0.77
 const CROSS_RAYS := 36
 const STAND_LIMIT := 0.1
 const LINE_GAP := 0.15
+const BODY := 0.4
+const LANE := 0.013
+const BODY_HIGH := 1.9
+const GUARD_HIGH := 0.6
+const ARCH_FOOT := 0.6
+const LINE_LIMIT := 0.025
 const STRETCH := Vector2(0.6, 1.6)
 
 var failed: bool = false
@@ -51,22 +57,24 @@ class Soup extends RefCounted:
 
 func run() -> void:
 	var fork := _Place.read("fork")
-	_check_place("fork slope", _Place.build(fork, {"right": "slope"}), {})
-	_check_place("fork steps", _Place.build(fork, {"right": "steps"}), {"right": "steps"})
-	_check_place("scary", _Place.build(_Place.read("scary"), {}), {})
-	_check_place("bridge", _Place.build(_Place.read("bridge"), {}), {})
+	_check_place("fork", _Place.build(fork))
+	_check_place("scary", _Place.build(_Place.read("scary")))
+	_check_place("bridge", _Place.build(_Place.read("bridge")))
 	print("great_way_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "ok"])
 	end_test(1 if failed else 0)
 
 
-func _check_place(label: String, built: _Place.Built, versions: Dictionary) -> void:
+func _check_place(label: String, built: _Place.Built) -> void:
 	var soup := Soup.new()
 	for child: Node in built.root.get_children():
 		var instance := child as MeshInstance3D
 		if instance != null and instance.mesh is ArrayMesh:
 			_pour(soup, instance.mesh as ArrayMesh, instance.transform)
 	check(soup.points.size() / 3 == built.triangles(), "%s: %d triangles built, %d drawn" % [label, built.triangles(), soup.points.size() / 3])
-	_check_stands(label, built, versions, soup)
+	_check_stands(label, built, soup)
+	_check_stops(label, built, soup)
+	_check_lamps(label, built)
+	_check_walks(label, built, soup)
 	var eyes := PackedVector3Array()
 	for way: _GreatWay.Way in built.ways.values():
 		for i: int in range(0, way.line.size(), 5):
@@ -81,11 +89,15 @@ func _check_place(label: String, built: _Place.Built, versions: Dictionary) -> v
 		var way := built.ways[name]
 		var tag := "%s %s" % [label, name]
 		_check_floor(tag, way, soup)
+		_check_square(tag, way)
+		_check_drawn_line(tag, way, soup)
+		if way.style.floored and way.style.apron > 0.0:
+			_check_guarded(tag, way, soup)
 		if way.style.closed() and way.style.floored:
 			_check_courses(tag, way)
 			_check_closed(tag, way)
 		_check_facing(tag, way, eyes)
-	for stone: _GreatWay.Sheet in [built.stone, built.paving, built.dressed]:
+	for stone: _GreatWay.Sheet in [built.stone, built.paving, built.dressed, built.arches]:
 		_check_stone(label, stone, eyes)
 	print("great_way_smoke: %s: %d triangles" % [label, built.triangles()])
 	built.root.free()
@@ -265,12 +277,10 @@ func _check_facing(tag: String, way: _GreatWay.Way, eyes: PackedVector3Array) ->
 	_none(down, tag + ": the walked floor faces up")
 
 
-func _check_stands(label: String, built: _Place.Built, versions: Dictionary, soup: Soup) -> void:
+func _check_stands(label: String, built: _Place.Built, soup: Soup) -> void:
 	var off := PackedStringArray()
 	for entry: Variant in TypedRead.arr(built.data, "pictures"):
 		var picture := TypedRead.dict_of(entry)
-		if TypedRead.dict(picture, "versions") != versions:
-			continue
 		var stand := built.point(TypedRead.arr(picture, "stand"))
 		var near := INF
 		for level: float in soup.vertical(stand + Vector3.UP * EYE, Vector3.DOWN):
@@ -278,6 +288,131 @@ func _check_stands(label: String, built: _Place.Built, versions: Dictionary, sou
 		if near > STAND_LIMIT:
 			off.append("%s by %.2f" % [TypedRead.text(picture, "name"), near])
 	_none(off, label + ": the figure of every picture stands on the floor")
+
+
+func _check_stops(label: String, built: _Place.Built, soup: Soup) -> void:
+	var off := PackedStringArray()
+	var stops: Dictionary[int, Vector3] = {}
+	for entry: Variant in TypedRead.arr(built.data, "stops"):
+		var stop := TypedRead.dict_of(entry)
+		var room := TypedRead.int_of(stop, "room")
+		var way := built.ways[TypedRead.text(stop, "road")]
+		var s := TypedRead.num(stop, "along")
+		var spot := built.point(TypedRead.arr(stop, "at"))
+		stops[room] = spot
+		var centre := way.at(s).centre
+		if Vector2(centre.x - spot.x, centre.z - spot.z).length() > 0.02 or absf(way.floor_at(s) - spot.y) > 0.01:
+			off.append("%d: road at %v height %.2f, room at %v" % [room, centre, way.floor_at(s), spot])
+		var level := TypedRead.num(stop, "level", 0.0)
+		for i: int in 21:
+			var beside := s + lerpf(-level, level, i / 20.0)
+			if absf(way.floor_at(beside) - spot.y) > 0.01:
+				off.append("%d: %.2f along is at %.2f" % [room, beside, way.floor_at(beside)])
+			var here := way.at(clampf(beside + 0.003, 0.02, way.length - 0.02))
+			for lane: float in [-0.7, LANE, 0.7]:
+				var seat := here.centre + here.side * lane * here.hw
+				seat.y = spot.y
+				if absf(_floor_under(soup, seat + Vector3.UP * FLOOR_REACH) - spot.y) > STAND_LIMIT:
+					off.append("%d: no level floor at %v" % [room, seat])
+	_none(off, label + ": every stop lies level at its room's own height")
+	var strayed := PackedStringArray()
+	for entry: Variant in TypedRead.arr(built.data, "pictures"):
+		var picture := TypedRead.dict_of(entry)
+		if not picture.has("stop"):
+			continue
+		var room := TypedRead.int_of(picture, "stop")
+		var stand := built.point(TypedRead.arr(picture, "stand"))
+		if not stops.has(room) or stops[room].distance_to(stand) > STAND_LIMIT or TypedRead.text(picture, "kind") != "game":
+			strayed.append(TypedRead.text(picture, "name"))
+	_none(strayed, label + ": every stop's picture is the game camera at that stop")
+
+
+func _floor_under(soup: Soup, from: Vector3) -> float:
+	var found := -INF
+	for y: float in soup.vertical(from, Vector3.DOWN):
+		found = maxf(found, y)
+	return found
+
+
+func _check_lamps(label: String, built: _Place.Built) -> void:
+	var bad := PackedStringArray()
+	var held: Array[Dictionary] = []
+	for entry: Variant in TypedRead.arr(built.data, "lamps"):
+		var lamp := TypedRead.dict_of(entry)
+		if lamp.has("road"):
+			var along := TypedRead.num(lamp, "along")
+			if along < 0.0 or along > built.ways[TypedRead.text(lamp, "road")].length:
+				bad.append("outside its road: %s" % lamp)
+		if lamp in held:
+			bad.append("twice: %s" % lamp)
+		held.append(lamp)
+	_none(bad, label + ": every lamp has its own place on its road")
+
+
+func _check_walks(label: String, built: _Place.Built, soup: Soup) -> void:
+	var bad := PackedStringArray()
+	for entry: Variant in TypedRead.arr(built.data, "walks"):
+		var route := PackedVector3Array()
+		for spot: Variant in TypedRead.arr_of(entry):
+			route.append(built.way_of(TypedRead.arr_of(spot)))
+		for lane: float in [-BODY, LANE, BODY]:
+			var last := 0.0
+			for i: int in route.size() - 1:
+				var ahead := (route[i + 1] - route[i]).normalized()
+				var aside := ahead.cross(Vector3.UP) * lane
+				var parts := ceili(route[i].distance_to(route[i + 1]) / LINE_GAP)
+				for j: int in parts:
+					var spot := route[i].lerp(route[i + 1], (j + 0.02) / parts) + aside
+					var level := _floor_under(soup, Vector3(spot.x, last + FLOOR_REACH, spot.z))
+					if absf(level - last) > STEP_LIMIT:
+						bad.append("at %v from %.2f to %.2f" % [spot, last, level])
+						continue
+					last = level
+					for y: float in soup.vertical(Vector3(spot.x, level + 0.02, spot.z), Vector3.UP):
+						if y < level + BODY_HIGH:
+							bad.append("at %v blocked at %.2f over the floor" % [spot, y - level])
+	_none(bad, label + ": the crossing walks have floor and room for a body")
+
+
+func _check_square(tag: String, way: _GreatWay.Way) -> void:
+	var skewed := PackedStringArray()
+	for stations: PackedFloat32Array in [way.rib_stations, way.grip_stations]:
+		for s: float in stations:
+			var run := way.at(s + 0.05).centre - way.at(s - 0.05).centre
+			run.y = 0.0
+			if absf(way.at(s).side.normalized().dot(run.normalized())) > 0.02:
+				skewed.append("s %.2f" % s)
+	_none(skewed, tag + ": ribs and grips stand square to the walk")
+
+
+func _check_drawn_line(tag: String, way: _GreatWay.Way, soup: Soup) -> void:
+	if not way.style.floored or way.style.stepped:
+		return
+	var off := PackedStringArray()
+	for i: int in range(1, way.line.size() - 1):
+		if absf(way.line[i - 1].y + way.line[i + 1].y - 2.0 * way.line[i].y) > 0.01:
+			continue
+		var level := _floor_under(soup, way.line[i] + way.at(way.line_along[i]).side * LANE + Vector3.UP * FLOOR_REACH)
+		if absf(level - way.line[i].y) > LINE_LIMIT:
+			off.append("s %.2f: line %.3f, drawn %.3f" % [way.line_along[i], way.line[i].y, level])
+	_none(off, tag + ": the walked line lies on the drawn floor")
+
+
+func _check_guarded(tag: String, way: _GreatWay.Way, soup: Soup) -> void:
+	var open := PackedStringArray()
+	var s := 0.05
+	while s < way.style.apron - ARCH_FOOT:
+		var section := way.at(s)
+		var level := way.floor_at(s)
+		if absf(level - way.style.apron_level) > STEP_LIMIT:
+			var high := maxf(level, way.style.apron_level)
+			for hand: float in [-1.0, 1.0]:
+				var edge := section.centre + section.side * hand * (section.hw + 0.22)
+				edge.y = high + GUARD_HIGH * 0.5
+				if soup.vertical(edge, Vector3.UP).is_empty() or soup.vertical(edge, Vector3.UP)[0] - high < GUARD_HIGH - 0.05:
+					open.append("s %.2f hand %d" % [s, int(hand)])
+		s += 0.1
+	_none(open, tag + ": every open drop beside the road has a rail")
 
 
 func _check_stone(label: String, stone: _GreatWay.Sheet, eyes: PackedVector3Array) -> void:

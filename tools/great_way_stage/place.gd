@@ -12,6 +12,7 @@ class Built extends RefCounted:
 	var stone := GreatWay.Sheet.new()
 	var paving := GreatWay.Sheet.new()
 	var dressed := GreatWay.Sheet.new()
+	var arches := GreatWay.Sheet.new()
 	var props := SurfaceTool.new()
 	var prop_count := 0
 	var own_count := 0
@@ -33,7 +34,7 @@ class Built extends RefCounted:
 		return Vector3(values[0], 0.0, -values[1])
 
 	func triangles() -> int:
-		var total := stone.count() + paving.count() + dressed.count() + prop_count + own_count
+		var total := stone.count() + paving.count() + dressed.count() + arches.count() + prop_count + own_count
 		for way: GreatWay.Way in ways.values():
 			total += way.triangles()
 		return total
@@ -60,11 +61,11 @@ static func read(name: String) -> Dictionary:
 	return TypedRead.dict_of(JSON.parse_string(FileAccess.get_file_as_string("%s/%s.json" % [FOLDER, name])))
 
 
-static func build(data: Dictionary, versions: Dictionary) -> Built:
+static func build(data: Dictionary) -> Built:
 	var built := Built.new()
 	built.data = data
 	for entry: Variant in TypedRead.arr(data, "roads"):
-		_road(built, TypedRead.dict_of(entry), versions)
+		_road(built, TypedRead.dict_of(entry))
 	if data.has("helix"):
 		_helix(built)
 	if data.has("span"):
@@ -79,12 +80,12 @@ static func build(data: Dictionary, versions: Dictionary) -> Built:
 	for way: GreatWay.Way in built.ways.values():
 		for mesh: ArrayMesh in way.meshes():
 			built.add_instance(mesh)
-		if way.style.stepped and way.style.trim == "grand":
-			_cut_steps(built, way)
 	var look := built.look()
 	var dressing := GreatWay.Style.from_data(TypedRead.dict(data, "dressed"))
 	if built.stone.count() > 0:
 		built.add_instance(built.stone.mesh(look.wall_material()))
+	if built.arches.count() > 0:
+		built.add_instance(built.arches.mesh(look.arch_material()))
 	if built.paving.count() > 0:
 		built.add_instance(built.paving.mesh(dressing.floor_material()))
 	if built.dressed.count() > 0:
@@ -107,12 +108,9 @@ static func _span(built: Built) -> void:
 		Vector2(TypedRead.num(rift, "west_floor", 9.0), TypedRead.num(rift, "east_floor", 4.0)))
 
 
-static func _road(built: Built, road: Dictionary, versions: Dictionary) -> void:
+static func _road(built: Built, road: Dictionary) -> void:
 	var name := TypedRead.text(road, "name")
-	var look := TypedRead.dict(road, "style").duplicate()
-	var choices := TypedRead.dict(road, "versions")
-	if not choices.is_empty():
-		look.merge(TypedRead.dict(choices, TypedRead.text(versions, name, TypedRead.text_of(choices.keys()[0]))), true)
+	var look := TypedRead.dict(road, "style")
 	var sections: Array[GreatWay.Section] = []
 	for row: Variant in TypedRead.arr(road, "rows"):
 		sections.append(GreatWay.Section.from_row(TypedRead.arr_of(row)))
@@ -146,7 +144,7 @@ static func _wall(built: Built, wall: Dictionary) -> void:
 static func _portal(built: Built, portal: Dictionary) -> void:
 	var way := built.ways[TypedRead.text(portal, "road")]
 	var section := _opening(way, TypedRead.num(portal, "s"))
-	GreatWay.arch_head(built.stone, section, built.way_of(TypedRead.arr(portal, "facing")), TypedRead.num(portal, "band", 0.6), section.centre.y)
+	GreatWay.arch_head(built.arches, section, built.way_of(TypedRead.arr(portal, "facing")), TypedRead.num(portal, "band", 0.6), section.centre.y)
 
 
 static func _worn(worn: Dictionary, x: float, n: float) -> float:
@@ -260,6 +258,9 @@ static func _lamps(built: Built) -> void:
 		if lamp.has("road"):
 			var way := built.ways[TypedRead.text(lamp, "road")]
 			var s := TypedRead.num(lamp, "along")
+			if s < 0.0 or s > way.length:
+				push_error("A lamp at %.2f lies outside its road of %.2f" % [s, way.length])
+				continue
 			var section := way.at(s)
 			var hand := TypedRead.num(lamp, "hand")
 			at = section.centre + section.side * hand * section.hw
@@ -294,34 +295,6 @@ static func _bracket(built: Built, at: Vector3, face: Vector3, lit: bool, lights
 		light.light_energy = 0.8
 		light.position = at + face * 0.9
 		built.root.add_child(light)
-
-
-static func _cut_steps(built: Built, way: GreatWay.Way) -> void:
-	var part := KitStair.step_of("dwarven")
-	if part == null:
-		return
-	var treads := SurfaceTool.new()
-	treads.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var laid := 0
-	for flight: GreatWay.Flight in way.flights:
-		if flight.high <= flight.low:
-			continue
-		var rise := (flight.high - flight.low) / flight.count
-		for i: int in flight.count:
-			var middle := way.at(flight.from + flight.going * (i + 0.5))
-			var tool := SurfaceTool.new()
-			tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-			KitStair.lay_steps(tool, part, true, rise, Vector2(2.0 * middle.hw + 0.2, flight.going))
-			var made := GpuReadback.made(tool)
-			if made.get_surface_count() == 0:
-				continue
-			var ahead := middle.ahead()
-			var foot := Vector3(middle.centre.x, flight.low + rise * i + 0.012, middle.centre.z) - ahead * 0.03
-			GpuReadback.append(treads, made, 0, Transform3D(Basis(Vector3.UP, atan2(ahead.x, ahead.z)), foot))
-			laid += GreatWay.Way.triangles_of(made)
-	if laid > 0:
-		built.own_count += laid
-		built.add_instance(GpuReadback.made(treads), way.style.floor_material())
 
 
 static func _helix(built: Built) -> void:

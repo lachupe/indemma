@@ -4,6 +4,13 @@ const DwarvenHall = preload("res://src/runtime/rooms/dwarven_hall.gd")
 const GILT := Color(1.0, 0.82, 0.51)
 const CRACK := Color(0.07, 0.07, 0.08)
 const SKIRT := 0.4
+const GRIP_HALF := 0.11
+const GRIP_HIGH := 0.04
+const RIB_HALF := 0.6
+const RAIL_FROM := 0.4
+const RAIL_THICK := 0.45
+const RAIL_SEAT := 0.5
+const SQUARE := 0.01
 const LINE_STEP := 0.1
 const WEAR_STRIPS := 6
 const WEAR_OUT := 1.5
@@ -167,6 +174,7 @@ class Style extends RefCounted:
 	var courses := 0.0
 	var lip := 0.0
 	var grips := 0.0
+	var rail := 0.0
 
 	static func from_data(data: Dictionary) -> Style:
 		var made := Style.new()
@@ -208,6 +216,7 @@ class Style extends RefCounted:
 		made.courses = TypedRead.num(data, "courses", 0.0)
 		made.lip = TypedRead.num(data, "lip", 0.0)
 		made.grips = TypedRead.num(data, "grips", 0.0)
+		made.rail = TypedRead.num(data, "rail", 0.0)
 		return made
 
 	func wall_material() -> ShaderMaterial:
@@ -216,19 +225,11 @@ class Style extends RefCounted:
 	func floor_material() -> ShaderMaterial:
 		return Palette.shade(null, colour, 0.0, 0.0, GRAINS[floor_grain])
 
+	func arch_material() -> ShaderMaterial:
+		return Palette.shade(null, colour, 0.0, 0.0, GRAINS["hewn"])
+
 	func closed() -> bool:
 		return minus == "wall" and plus == "wall"
-
-
-class Flight extends RefCounted:
-	var from: float
-	var going: float
-	var count: int
-	var low: float
-	var high: float
-
-	func top() -> float:
-		return from + going * count
 
 
 class Way extends RefCounted:
@@ -238,7 +239,8 @@ class Way extends RefCounted:
 	var length := 0.0
 	var knots := PackedFloat32Array()
 	var levels := PackedFloat32Array()
-	var flights: Array[Flight] = []
+	var grip_stations := PackedFloat32Array()
+	var rib_stations := PackedFloat32Array()
 	var floor_sheet := Sheet.new()
 	var shell := Sheet.new()
 	var ends := Sheet.new()
@@ -308,7 +310,8 @@ class Way extends RefCounted:
 		_lay_shell()
 		if style.trim == "grand":
 			_lay_kerbs()
-			_lay_newels()
+		if style.rail > 0.0:
+			_lay_rails()
 		if style.courses > 0.0:
 			_lay_courses()
 		if style.lip > 0.0:
@@ -318,9 +321,23 @@ class Way extends RefCounted:
 		if style.ribs > 0.0:
 			var station := style.rib_from
 			while station < length - 1.0:
-				rib(station)
-				station += style.ribs
+				if square_over(station - RIB_HALF, station + RIB_HALF):
+					rib(station)
+					station += style.ribs
+				else:
+					station += 0.25
 		_trace()
+
+	func skew_at(s: float) -> float:
+		var before := at(maxf(0.0, s - 0.02))
+		var after := at(minf(length, s + 0.02))
+		var run := after.centre - before.centre
+		return absf(at(s).side.dot(Vector3(run.x, 0.0, run.z).normalized()))
+
+	func square_over(from: float, to: float) -> bool:
+		if skew_at(from) > SQUARE or skew_at(to) > SQUARE:
+			return false
+		return at(from).side.normalized().dot(at(to).side.normalized()) > 1.0 - SQUARE * SQUARE
 
 	func _knot(s: float, level: float) -> void:
 		knots.append(s)
@@ -354,19 +371,12 @@ class Way extends RefCounted:
 		var done := 0
 		for f: int in count:
 			var here := floori(float(risers) / count) + (1 if f < risers % count else 0)
-			var flight := Flight.new()
-			flight.from = cursor
-			flight.going = tread
-			flight.count = here
-			flight.low = level
 			for k: int in here:
 				done += 1
 				_knot(cursor, level)
 				level = low + total * done / risers
 				_knot(cursor, level)
 				cursor += tread
-			flight.high = level
-			flights.append(flight)
 			_knot(cursor, level)
 			cursor += slot
 		_knot(to, high)
@@ -579,23 +589,6 @@ class Way extends RefCounted:
 			trim.quad(inner0 + lift, inner0 + lift + first.side * hand * 0.07, inner1 + lift + second.side * hand * 0.07, inner1 + lift,
 				Vector3.UP, shade, GILT)
 
-	func _lay_newels() -> void:
-		for flight: Flight in flights:
-			for end: Vector2 in [Vector2(flight.from - 0.2, flight.low), Vector2(flight.top() + 0.2, flight.high)]:
-				if end.x < 0.0 or end.x > length:
-					continue
-				var section := at(end.x)
-				var ahead := section.ahead()
-				for hand: float in [-1.0, 1.0]:
-					if (style.minus if hand < 0.0 else style.plus) != "wall":
-						continue
-					var seat := end.y + (0.2 if end.x >= style.apron else 0.0)
-					var foot := Vector3(section.centre.x, seat, section.centre.z) + section.side * hand * (section.hw - 0.24)
-					var tool := SurfaceTool.new()
-					tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-					DwarvenHall.support(tool, Vector3.ZERO, 1.25, 0.42, 0.42, false)
-					_prop(tool, shade_at(end.x), Transform3D(Basis(Vector3.UP, atan2(ahead.x, ahead.z)), foot))
-
 	func _lay_courses() -> void:
 		var top := sections[0].centre.y + 1.2
 		var parts := ceili(length - style.apron)
@@ -639,15 +632,44 @@ class Way extends RefCounted:
 	func _lay_grips() -> void:
 		var s := style.grips
 		while s < length - 1.0:
-			if floor_at(s + 0.2) - floor_at(s - 0.2) > 0.01:
-				_grip(s - 0.11, s + 0.11)
+			var here := floor_at(s)
+			var climbs := absf(floor_at(s + GRIP_HALF) - here) > 0.005 and absf(here - floor_at(s - GRIP_HALF)) > 0.005
+			if climbs and square_over(s - GRIP_HALF, s + GRIP_HALF):
+				_grip(s - GRIP_HALF, s + GRIP_HALF)
+				grip_stations.append(s)
 			s += style.grips
+
+	func _lay_rails() -> void:
+		var from := RAIL_FROM
+		var to := style.apron - RAIL_SEAT
+		var parts := ceili(to - from)
+		for hand: float in [-1.0, 1.0]:
+			for j: int in parts:
+				var a := lerpf(from, to, float(j) / parts)
+				var b := lerpf(from, to, float(j + 1) / parts)
+				var first := _rail_ring(a, hand)
+				var second := _rail_ring(b, hand)
+				var out := at(a).side.normalized() * hand
+				trim.quad(first[0], first[1], second[1], second[0], -out, 0.95 * shade_at(a))
+				trim.quad(first[1], first[2], second[2], second[1], Vector3.UP, 1.2 * shade_at(a))
+				trim.quad(first[2], first[3], second[3], second[2], out, 0.9 * shade_at(a))
+				if j == 0:
+					trim.quad(first[0], first[1], first[2], first[3], -at(a).ahead(), shade_at(a))
+
+	func _rail_ring(s: float, hand: float) -> PackedVector3Array:
+		var section := at(s)
+		var inner := section.centre + section.side * hand * section.hw
+		var outer := inner + section.side.normalized() * hand * RAIL_THICK
+		var level := floor_at(s)
+		var top := maxf(level, style.apron_level) + style.rail
+		return PackedVector3Array([Vector3(inner.x, level, inner.z), Vector3(inner.x, top, inner.z), Vector3(outer.x, top, outer.z),
+			Vector3(outer.x, style.apron_level, outer.z)])
 
 	func _grip(a: float, b: float) -> void:
 		var first := at(a)
 		var second := at(b, false)
 		var reach := maxf(0.2, (first.hw - 0.55) / first.hw)
-		var up := Vector3.UP * 0.07
+		var up := Vector3.UP * GRIP_HIGH
 		var down := Vector3.UP * -0.03
 		var shade := shade_at(a)
 		for g: int in WEAR_STRIPS:
@@ -666,6 +688,7 @@ class Way extends RefCounted:
 				trim.quad(q + down, r + down, r + up, q + up, first.side, 0.8 * shade)
 
 	func rib(s: float) -> void:
+		rib_stations.append(s)
 		var section := at(s)
 		var forward := section.ahead()
 		for order: Vector2 in [Vector2(0.45, 0.6), Vector2(0.24, 1.15)]:
@@ -729,8 +752,14 @@ class Way extends RefCounted:
 			var s := minf(length, length * j / parts)
 			var section := at(s)
 			var dip := wear_at(s) if style.floored else 0.0
-			line.append(Vector3(section.centre.x, floor_at(s) - dip, section.centre.z))
+			line.append(Vector3(section.centre.x, floor_at(s) - dip + _grip_over(s), section.centre.z))
 			line_along.append(s)
+
+	func _grip_over(s: float) -> float:
+		for station: float in grip_stations:
+			if absf(s - station) <= GRIP_HALF:
+				return GRIP_HIGH
+		return 0.0
 
 	func sheets() -> Array[Sheet]:
 		var found: Array[Sheet] = [floor_sheet, shell, ends, trim]
