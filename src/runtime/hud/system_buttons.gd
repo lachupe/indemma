@@ -18,7 +18,8 @@ const GROUP_STARTS: Array[int] = [4, 7]
 const GLYPHS: Dictionary = {"Account": "account", "Profile": "profile", "Inventory": "inventory", "Info": "info", "Skills": "skills",
 	"Trophies": "trophies", "News": "news", "Comms": "comms", "Trading": "trading", "Inn": "inn", "Guild": "guild",
 	"Who": "who", "Where": "where", "Whois": "whois", "Group": "group", "Quests": "quests", "Achievements": "achievements",
-	"Track": "track", "Locate": "locate", "Scout": "scout"}
+	"Track": "track", "Locate": "locate", "Scout": "scout",
+	"Maps": "maps", "Weather": "weather"}
 const GLYPH_PATH: String = "res://assets/ui/icons/system/%s.svg"
 const OFF_REASONS: Dictionary = {"Trading": "Not connected to MUME", "Inn": "Not connected to MUME",
 	"Guild": "Not connected to MUME"}

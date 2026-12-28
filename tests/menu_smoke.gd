@@ -164,6 +164,8 @@ static var player_tree: PackedStringArray = [
 	"HUD › Toolbox › Whois…",
 	"HUD › Toolbox › Locate",
 	"HUD › Toolbox › Scout",
+	"HUD › Toolbox › Maps",
+	"HUD › Toolbox › Weather",
 	"HUD › Toolbox › Group",
 	"HUD › Report a map problem…",
 	"World › Time of day › Dawn",
