@@ -12,36 +12,19 @@ verification: {}
 # BAKE.237 — Convert the 133 dwarf-site hand lines to the exact form and lower the legacy ceiling back to 402
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-28 12:25, to the Bake session: "Allow 535 for now": the dwarf halls go into the day's bake, the lines are converted from the baked world and the ceiling is lowered back.
+Outcome: the 133 legacy lines that FEAT.844/849 added to data/overlays/readings.json are exact anchored lines with equal placement; tests/hand_lines_legacy_ratchet.json is 402 again.
+Constraints: ADR 0210; docs/manual/curate-rooms.md.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The count of legacy hand lines is at most 402 and the placed pieces of the 50 rooms are where they were.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+tests/test_hand_lines_legacy.py; tools/props_placed_dump.gd then tools/props_freeze.py, dumped again to show equal placement.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-28
+Next action: after nb5 is on main, dump, freeze, dump, lower the ceiling.
