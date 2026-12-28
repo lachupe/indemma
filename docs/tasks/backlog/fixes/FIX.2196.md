@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 verification: {"scenario": "8036 eyes 90 pitch 0.11 clear 12.5 shows supported gallery, carved stone, readable shaded arch and finished stair with open access. Verify 8058 footing outside."}
 topic_plan: "self"
 fast_check: "geometry and material checks"
 deep_check: "matched views after bake"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "in-progress"
+branch: "fix/rv-light-28"
+worktree: "mume3d-rv-light-28"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-light-28", "branch": "fix/rv-light-28", "started": "2026-12-28T17:11:42Z"}
 ---
 
 # FIX.2196 — Rivendell entrance gallery ceiling, carved stone, stair and shadow under the observatory
