@@ -720,9 +720,12 @@ static func passes_under(layout: MapLayout, room: String, side: int, far: String
 	if not layout.room_table.has(far) or layout.frame_of(far) != layout.frame_of(room):
 		return false
 	var frame: StringName = layout.frame_of(room)
-	return layout.edge_cells(room, side).any(func(cell: Vector3i) -> bool:
-		return layout.rooms_at(frame, cell).any(func(over: String) -> bool:
-			return over != far and stands_above(layout, over, room) and stands_above(layout, over, far) and RectIndex.rects_overlap(layout.rect_of(over), layout.rect_of(far))))
+	for cell: Vector3i in layout.edge_cells(room, side):
+		for up: int in range(MapLayout.ABOVE_STOREYS + 1):
+			if layout.rooms_at(frame, cell + Vector3i(0, 0, up)).any(func(over: String) -> bool:
+					return over != far and stands_above(layout, over, room) and stands_above(layout, over, far) and RectIndex.rects_overlap(layout.rect_of(over), layout.rect_of(far))):
+				return true
+	return false
 
 static func stands_above(layout: MapLayout, upper: String, lower: String) -> bool:
 	return layout.ground.floor_gap(upper, lower) + float(layout.storey_of(upper) - layout.storey_of(lower)) * Grid.LEVEL_HEIGHT > ElevationRead.SAME
