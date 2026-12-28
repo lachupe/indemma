@@ -42,14 +42,12 @@ No seed position is required or frozen: one side of a reported pair is always a 
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-28 CET
+Commit: branch fix/bugfixing-ten-nobake-1228
+Implemented: over_seed() in tools/hand_exits_meet.py; the ceiling in tests/hand_exits_meet_ratchet.json lowered from 58 to 55
+Validation: test_hand_exits_meet green Logs: storage/bugfixing-ten-1227/.
+Next action: land
+Blockers / unverified: a `spaces` row in the seed layer is not read by room_overlay.layer(); none is rejected today
 
 ## Independent review 2026-12-28 · 2c94b1479a3d · Opus reviewer (independent, read only)
 

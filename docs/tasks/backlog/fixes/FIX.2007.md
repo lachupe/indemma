@@ -34,19 +34,16 @@ face_rows_smoke
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+See Handoff.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-28 CET
+Commit: branch fix/bugfixing-ten-nobake-1228
+Implemented: CaveRoomField.of_room() sets the room's stretch for every reader (src/runtime/ground/cave_room_field.gd, used by face_input.gd and room_build.gd)
+Validation: face_rows_smoke green on the real map, all four sides of 15333; tile_store_smoke case Logs: storage/bugfixing-ten-1227/.
+Next action: land
+Blockers / unverified: FIX.2140: a room resized in the editor can keep its old rock face
 
 ## Evidence
 

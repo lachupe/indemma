@@ -45,9 +45,12 @@ A packed file takes 12.8 MB per map and bake; the v1 files took 18.5 MB each. Ne
 
 ## Handoff / resume
 
-Updated: 2026-12-27 CET
-Next action: start after PERF.282 has landed.
-Blockers / unverified: PERF.282.
+Updated: 2026-12-28 CET
+Commit: branch fix/bugfixing-ten-nobake-1228
+Implemented: src/runtime/session/sync_map.gd: files unused for 7 days are deleted (a .used mark beside a file keeps it), a refused file is written once more, unstamped files are per game
+Validation: position_sync_smoke green with the native core, 163 checks, nothing skipped Logs: storage/bugfixing-ten-1227/.
+Next action: land
+Blockers / unverified: a mark that cannot be written is not tested; its cost is one rewrite
 
 ## Independent review 2026-12-28 · e96a8c5c7d93 · Opus reviewer abf73420af90f587b (independent, read only)
 

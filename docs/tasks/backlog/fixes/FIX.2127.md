@@ -34,19 +34,16 @@ door_leaf_kits_smoke
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+See Handoff.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-28 CET
+Commit: branch fix/bugfixing-ten-bake-1228
+Implemented: own_leaf for tall_board_opening in data/props/wall_kits.json. The commit message is partly wrong about a fallback to the dungeon leaf.
+Validation: not run: door_leaf_kits_smoke, wall_kits_smoke, test_edges_door_look, test_bree_directional, test_doorway_kits_baked read the baked world, so they prove it only after the bake Logs: storage/bugfixing-ten-1227/.
+Next action: land
+Blockers / unverified: needs a bake
 
 ## Independent review 2026-12-28 · 1aed817697ef · Opus reviewer (independent, read only)
 

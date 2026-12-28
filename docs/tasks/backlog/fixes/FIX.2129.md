@@ -37,8 +37,7 @@ Chosen with the cause; at least a repeat of the failing picture run (#view durin
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+See Handoff.
 
 2026-12-28: Godot 4.7.2 fills the cache of an untyped operator on its first run and reads it without a lock (godot#124010); tile_store.gd:248 `opened == null` compiled to one. Probe (tools/operator_race_probe.gd at 62d3fee5e4, rented machine, 8 threads): `handle == null` dies with signal 11 before round 1000 with the same one-line C++ trace as the picture run (libc +0x45330); `not is_instance_valid(handle)` survives 20000 rounds. The crash was not reproduced in the game itself, so that this was its cause stays inferred.
 Fixed on fix/bugfixing-ten-all-1228 at 90fbf8b1b3. Left: tile_store.gd:433 `count_indices % 3` is such an operator too, in release exports only; two labels, the main thread and JobQueue jobs can still meet on other cold operators.
@@ -46,14 +45,12 @@ Reviews and logs: storage/bugfixing-ten-1227/review-2129.md and 2129/.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-28 CET
+Commit: branch fix/bugfixing-ten-bake-1228
+Implemented: is_instance_valid() in place of == null on pool threads (tile_store.gd, room_fill.gd, room_sink.gd); FanOut.start() holds back all but a label's first group
+Validation: Engine probe, 8 threads, two runs: == null crashed with the ticket's C++ trace, is_instance_valid() survived 20000 rounds. The crash itself was not reproduced in the game. fan_out_smoke green. Logs: storage/bugfixing-ten-1227/.
+Next action: land
+Blockers / unverified: tile_store.gd section(): `% 3` on a count stays the same kind of operator in a release build. Needs a bake (steps 8f, 8g, 8t).
 
 ## Crash seen 2026-12-27
 

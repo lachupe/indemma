@@ -44,7 +44,12 @@ Fault found by reading: _edge_folder() settles the folder of a failed edge run i
 
 ## Handoff / resume
 
-Not started. Next action: reproduce with the smallest two-target map.
+Updated: 2026-12-28 CET
+Commit: branch fix/bugfixing-ten-nobake-1228
+Implemented: cached() and settle() in tools/lib/baked_fixture.gd keep no failed run and return Python's own error; two-target exits themselves work (edge_kinds_smoke green)
+Validation: baked_fixture_smoke, floor_pictures_smoke, roof_dome_smoke, edge_kinds_smoke green. The last commit (wrong file name in a check, whole_world() made public) came after the review. Logs: storage/bugfixing-ten-1227/.
+Next action: land
+Blockers / unverified: the first failure seen in PERF.235 stays unexplained; a broken small-world folder is not replaced
 
 ## Independent review 2026-12-28 · 24dbc05b1cb5 · Opus reviewer (independent, read only)
 

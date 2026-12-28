@@ -35,8 +35,7 @@ props_smoke with a case for a log beside water
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+See Handoff.
 
 2026-12-28. Room 12356's words: "A few fallen trees remain lodged near an eroding slope". The log kind had no rule for dry land, so its place at the north edge stood in the water.
 Rule: a log whose words name a bank, shore, beach, ledge, slope or water's edge, and nothing in the water, lies where the game draws no water over its centre or rim (src/runtime/ground/water_quads.gd, the rule of the drawn sheet itself). A named side is kept where it has dry ground, else the nearest dry ground. Kinds and words: data/props/ashore.json. Logs the words put in the water stay there.
@@ -46,14 +45,12 @@ No bake. Not covered: a later reseat of props still does not ask about water. Re
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-28 CET
+Commit: branch fix/bugfixing-ten-nobake-1228
+Implemented: the log rule in src/runtime/rooms/prop_land.gd, the drawn water rule in src/runtime/ground/water_quads.gd, kinds and words in data/props/ashore.json
+Validation: props_smoke and eight more green. Depth of the drawn water at each log, centre and rim: 12356, 104337, 105839 dry after (up to 1.27 before), 5538 and 16577 dry as before, 105840 unchanged and wet by decision (measured at cb4dded76d; later commits change no placement rule). All drawn water of the world equal to the old code; build time not slower (old and new in turn, best of 6: 1.61 s and 1.50 s). Logs: storage/bugfixing-ten-1227/.
+Next action: land
+Blockers / unverified: none
 
 ## Independent review 2026-12-28 · 4c17cdca1aaa · Opus reviewer a6bf2aa530808fbf3 (independent, read only)
 

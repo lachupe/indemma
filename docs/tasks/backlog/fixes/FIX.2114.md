@@ -43,11 +43,11 @@ Read in the code on all three branches; not tried in the running game.
 
 ## Handoff / resume
 
-Updated: 2026-12-27 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: pass `toolbox_hidden` instead, with the smoke, on the toolbox branch or right after it lands
+Updated: 2026-12-28 CET
+Commit: branch fix/bugfixing-ten-nobake-1228
+Implemented: src/runtime/app/main_menu.gd passes toolbox_hidden
+Validation: menu_smoke green, runs view.toolbox Logs: storage/bugfixing-ten-1227/.
+Next action: land
 Blockers / unverified: none
 
 ## Independent review 2026-12-28 · 1cacf5220829 · Opus reviewer (independent, read only)
