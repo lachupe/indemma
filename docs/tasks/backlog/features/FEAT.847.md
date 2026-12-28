@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Every wizard page names only keys, commands and clicks that work as written, and its picture shows the game of today"}
+topic_plan: "self"
+fast_check: "test_guide_keys"
+deep_check: "landing gate"
 ---
 
 # FEAT.847 — Bring the first-run wizard in line with the game: texts, keys, aliases, clicks and pictures
