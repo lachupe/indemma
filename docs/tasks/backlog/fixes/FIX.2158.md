@@ -60,3 +60,7 @@ Pictures <storage>/topics/feat-842/trial/1592-wide.png, 1602-play.png, 581-play.
 ## Cause and reach, 2026-12-28
 
 Cause: rooms without a planned roof get the older lid; src/runtime/rooms/map_roof.gd picks 'elven' slate from the culture alone and never reads wall_look. Reach: 36 cloth or leather rooms wear a house roof (5 elven slate, 31 of other peoples by chance), and 6 log rooms the elven one (581 582 15005 15006 113409 113486). Traced in code and data, not run. No cloth roof look exists. Proposal: a plain cloth cover in map_roof.gd chosen from wall_look canvas/leather for all 36; the cabin's thatch from its outer model as a room crown. map_roof.gd is changed on integration/rivendell-valley-1228 (Codex), so this starts after that lands. The user decides whether all 36 tents or only the 5. <storage>/topics/fix-2158/cause.md
+
+## Note 2026-12-28
+
+f7bb196960: two reviews found no blocker; 7 of 7 roof smokes passed on the rented machine (12:00), no elven tent or log cabin left in slate on the real map. Pictures and gate wait: the base bake/nb5-1228 does not compile (closed_bays.gd:41, 'unit' undeclared; told Bake, board ae2c84f40655). Reviews and cause: storage/topics/fix-2158/.
