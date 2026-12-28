@@ -324,7 +324,7 @@ func place_art_checks(app: MapExplorer) -> void:
 	bake_made_up(map)
 	app.catalogue = map
 	app.window.catalogue = map
-	app.collector.exits.use_map(map, app.overlay)
+	app.window.exit_lines.use_map(map, app.overlay)
 	var region := PaintedRegion.new()
 	region.picture = painting
 	app.zones.book = region
