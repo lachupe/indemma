@@ -189,3 +189,7 @@ fix/1909-rest-1228 @ 3f25bb5136 is on main since 6a2070b584 (package nb4d). Supe
 ## Pictures on main 6a2070b584 (2026-12-28)
 
 bugfix-1226/exit-pics, 13:00 clear: 34357 w, 13671 w, 2976 s, 18381 s, 66718 n, 37370 n, 112397 s show the day's sky; 13671 w at 23:00 in rain shows night and rain. 34357 east (the reviewer's doubt) shows no sky: the stair's vault closes it. 66718 n climbs, so sky without the plain, by the rule. 18381 s: a hairline of sky between the way's frame and the shell on the right.
+
+## The user: fix all seven (2026-12-28)
+
+Asked how to go on with the exits the shell's rock closes (100838 e, 112397 e, up of 111353 123219 111942 123225 60850), the user chose 'Fix all seven': open the rock in the bake; it waits for a later bake.
