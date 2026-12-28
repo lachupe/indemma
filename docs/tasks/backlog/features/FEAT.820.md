@@ -16,7 +16,7 @@ branch: "feat/xml-ranges-820-1227"
 worktree: "libs-xml-ranges-820"
 assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live-session-bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "libs-xml-ranges-820", "branch": "feat/xml-ranges-820-1227", "started": "2026-12-27T22:39:43Z"}
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live-session-bugs", "xml"]
-review: {"reviewer": "hardening-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "indemma-libs:6934a497da3f", "verdict": "land", "check": ["indemma-libs:TestXmlElements", "indemma-libs:TestMumeCore", "indemma-libs:TestLineEngine"], "remaining": "no rule or script uses the ranges yet; MMapper GUI sends none", "source": "<storage>/readings/hardening-five-1227/review-820.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
+review: {"reviewer": "hardening-review-libs", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "indemma-libs:2c52108e6fa8", "verdict": "land", "check": ["indemma-libs:TestXmlElements", "indemma-libs:TestMumeCore", "indemma-libs:TestLineEngine"], "remaining": "no rule or script uses the ranges yet; the MMapper GUI sends none", "source": "<storage>/readings/hardening-five-1227/review-libs-1228.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
 ---
 
 # FEAT.820 — Verify XML coverage and carry exact tag ranges into line rules
@@ -80,4 +80,16 @@ Embedded work sent to coordinator with FIX.2093 on indemma-libs fix/2093-stat @ 
 - check: indemma-libs:TestXmlElements, indemma-libs:TestMumeCore, indemma-libs:TestLineEngine
 - remaining: no rule or script uses the ranges yet; MMapper GUI sends none
 - source: <storage>/readings/hardening-five-1227/review-820.md
+- recorded_by: 1d3cc1f5-008d-4257-be83-b46dd4ebb562
+
+## Independent review 2026-12-28 · indemma-libs:2c52108e6fa8 · hardening-review-libs
+
+- reviewer: hardening-review-libs
+- model: claude-opus-5-6
+- day: 2026-12-28
+- sha: indemma-libs:2c52108e6fa8
+- verdict: land
+- check: indemma-libs:TestXmlElements, indemma-libs:TestMumeCore, indemma-libs:TestLineEngine
+- remaining: no rule or script uses the ranges yet; the MMapper GUI sends none
+- source: <storage>/readings/hardening-five-1227/review-libs-1228.md
 - recorded_by: 1d3cc1f5-008d-4257-be83-b46dd4ebb562
