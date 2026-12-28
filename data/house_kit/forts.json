@@ -261,7 +261,7 @@
 				"18548: set in stone, with large window frames in all direction, this watchtower has been built on top of the guardhouse ... the floor is made of wood"
 			],
 			"shapes": [
-				{"file": "isengard-guardtower", "kind": "isengard_guardtower", "plinth": [{"box": [-2.72, 2.72, -2.72, 2.72], "material": "dark_slate", "colour": "565b64"}],
+				{"file": "isengard-guardtower", "kind": "isengard_guardtower", "plinth": [{"box": [-2.72, 2.72, -2.72, 2.72], "material": "cut_stone", "colour": "565b64"}],
 				 "house": [-2.64, 2.64, -2.64, 2.64], "eave": 3.9, "tower": [-2.5, 1.3, -1.9, 1.9], "high": 11.6, "lookout": {"wide": 2.4, "tall": 1.9, "sill": 7.7}}
 			]
 		},
@@ -277,7 +277,7 @@
 				"7875: with four windows, one in each cardinal direction ... this high tower is certainly an excellent look-out. the grey stone of the walls nearly blends in with the grey stone of the mountains"
 			],
 			"shapes": [
-				{"file": "dark-tower", "kind": "dark_tower", "plinth": [{"box": [-5.0, 5.0, -5.0, 5.0], "material": "dark_slate", "colour": "62676d"}, {"box": [-1.3, 1.3, -5.8, -4.9], "material": "dark_slate", "colour": "62676d"}],
+				{"file": "dark-tower", "kind": "dark_tower", "plinth": [{"box": [-5.0, 5.0, -5.0, 5.0], "material": "cut_stone", "colour": "62676d"}, {"box": [-1.3, 1.3, -5.8, -4.9], "material": "cut_stone", "colour": "62676d"}],
 				 "across": 11.4, "body": 8.8, "batter": 0.45, "foot": 1.8, "door": {"wide": 1.1, "tall": 2.6, "leaf": true},
 				 "slit": {"at": [-2.3, 2.3], "wide": 0.22, "tall": 1.5, "sill": 4.7}, "string": 6.8, "window": {"wide": 1.0, "tall": 1.9, "sill": 8.2}, "deck": 11.2,
 				 "fallen": {"wide": 2.6, "top": 9.0}, "turret": 1.9, "turrets": [14.8, 13.2, 14.0, 8.0], "rubble": {"stones": 24, "boxes": [[-5.35, -5.05, -5.0, -0.6], [-5.1, -2.2, -5.45, -5.15]]}}

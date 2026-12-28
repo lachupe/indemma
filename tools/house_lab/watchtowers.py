@@ -17,7 +17,7 @@ SURFACES = ("body", "trim", "accent")
 HEXA = ((0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7))
 WEDGE = ((0, 1, 2), (3, 4, 5), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5))
 DARK = (0.05, 0.05, 0.06)
-SIDES = 24
+SIDES = 40
 
 
 class Mesh:
@@ -25,7 +25,7 @@ class Mesh:
         self.rng = random.Random(name)
         self.rows = {surface: [] for surface in SURFACES}
 
-    def face(self, points, tone, surface, level):
+    def face(self, points, tone, surface, level, bent=None):
         points = np.round(np.asarray(points, float), 5)
         way = sum(np.cross(points[i] - points[0], points[i + 1] - points[0]) for i in range(1, len(points) - 1))
         if np.linalg.norm(way) < 1e-9:
@@ -36,16 +36,19 @@ class Mesh:
         for i in range(1, len(points) - 1):
             if np.linalg.norm(np.cross(points[i] - points[0], points[i + 1] - points[0])) < 1e-9:
                 continue
-            for p in (points[0], points[i], points[i + 1]):
-                self.rows[surface].append((*p, *way, p[across[0]], p[across[1]], *tone, level))
+            for k in (0, i, i + 1):
+                p = points[k]
+                self.rows[surface].append((*p, *(way if bent is None else bent[k]), p[across[0]], p[across[1]], *tone, level))
 
-    def solid(self, points, tone, surface="body", level=MIDDLE, faces=HEXA):
+    def solid(self, points, tone, surface="body", level=MIDDLE, faces=HEXA, round_face=None):
         points = np.asarray(points, float)
         heart = points.mean(axis=0)
         for face in faces:
             ring = points[list(face)]
             way = np.cross(ring[1] - ring[0], ring[2] - ring[0])
-            self.face(ring if way @ (ring.mean(axis=0) - heart) > 0 else ring[::-1], tone, surface, level)
+            ring = ring if way @ (ring.mean(axis=0) - heart) > 0 else ring[::-1]
+            bent = [(x / math.hypot(x, z), 0.0, z / math.hypot(x, z)) for x, _, z in ring] if face == round_face else None
+            self.face(ring, tone, surface, level, bent)
 
     def box(self, low, high, tone, surface="body", level=MIDDLE):
         (a, b, c), (d, e, f) = low, high
@@ -54,19 +57,48 @@ class Mesh:
     def block(self, frame, s, y, d, tone, surface="body", level=MIDDLE, worn=0.0):
         near = [frame(a, b, d[0]) for a, b in ((s[0], y[0]), (s[1], y[0]), (s[1], y[1]), (s[0], y[1]))]
         far = [frame(a, b, d[1]) for a, b in ((s[0] + worn, y[0] + worn), (s[1] - worn, y[0] + worn), (s[1] - worn, y[1] - worn), (s[0] + worn, y[1] - worn))]
-        self.solid(near + far, tone, surface, level)
+        self.solid(near + far, tone, surface, level, round_face=HEXA[1] if getattr(frame, "round", False) else None)
 
     def turned(self, outline, tone, surface="body", level=CORE):
         rings = [[(math.sin(math.tau * i / SIDES) * r, y, -math.cos(math.tau * i / SIDES) * r) for i in range(SIDES)] for r, y in outline]
-        for low, high in pairwise([*rings, rings[0]]):
+        for ((r0, y0), low), ((r1, y1), high) in pairwise([*zip(outline, rings, strict=True), (outline[0], rings[0])]):
+            long = math.hypot(r1 - r0, y1 - y0)
+            out, up = (y1 - y0) / long, (r0 - r1) / long
             for i in range(SIDES):
                 k = (i + 1) % SIDES
-                self.face([low[i], high[i], high[k], low[k]], tone(self.rng) if callable(tone) else tone, surface, level)
+                here, there = ((math.sin(math.tau * j / SIDES) * out, up, -math.cos(math.tau * j / SIDES) * out) for j in (i, k))
+                self.face([low[i], high[i], high[k], low[k]], tone(self.rng) if callable(tone) else tone, surface, level, [here, here, there, there])
+
+    def slabs(self, corners, rise, long, tone, surface="body", level=MIDDLE, thick=0.05):
+        a, b, c, d = np.asarray(corners, float)
+        way = np.cross(b - a, d - a) + np.cross(c - b, d - b)
+        way *= thick / np.linalg.norm(way)
+        rows = max(1, round(np.linalg.norm((c + d - a - b) / 2) / rise))
+        for row in range(rows):
+            low, high = (row + 0.02) / rows, (row + 0.98) / rows
+            wide = np.linalg.norm((b - a) * (1 - low) + (c - d) * low)
+            n = max(1, round(wide / long))
+            marks = [0.0, *((i + 0.5 * (row % 2) + self.rng.uniform(-0.14, 0.14)) / n for i in range(1 - row % 2, n)), 1.0]
+            for s, e in pairwise(marks):
+                s, e = s + 0.008 / wide, e - 0.008 / wide
+                foot = [(a + (b - a) * u) * (1 - v) + (d + (c - d) * u) * v for u, v in ((s, low), (e, low), (e, high), (s, high))]
+                lift = way * self.rng.uniform(0.7, 1.2)
+                self.solid([p - way * 0.4 for p in foot] + [p + lift for p in foot], tone(self.rng), surface, level)
 
     def layers(self, box, low, high, rise, tone, surface="body"):
         x0, x1, z0, z1 = box
+        ring = []
+        for (xa, za), (xb, zb) in pairwise(((x0, z0), (x1, z0), (x1, z1), (x0, z1), (x0, z0))):
+            shares = np.linspace(0.0, 1.0, max(1, round(math.hypot(xb - xa, zb - za) / 1.1)) + 1).tolist()[:-1]
+            ring += [(xa + (xb - xa) * share, za + (zb - za) * share) for share in shares]
+        sides = list(pairwise([*ring, ring[0]]))
         for a, b in pairwise(np.linspace(low, high, max(1, round((high - low) / rise)) + 1).tolist()):
-            self.box((x0, a, z0), (x1, b, z1), tone(self.rng), surface, CORE)
+            for (xa, za), (xb, zb) in sides:
+                self.face([(xa, a, za), (xa, b, za), (xb, b, zb), (xb, a, zb)], tone(self.rng), surface, CORE)
+        x, z, lid = (x0 + x1) / 2, (z0 + z1) / 2, tone(self.rng)
+        for (xa, za), (xb, zb) in sides:
+            self.face([(x, high, z), (xb, high, zb), (xa, high, za)], lid, surface, CORE)
+            self.face([(x, low, z), (xa, low, za), (xb, low, zb)], lid, surface, CORE)
 
     def glb(self, name):
         data, views, accessors, primitives, materials = b"", [], [], [], []
@@ -106,6 +138,7 @@ def drum(foot, top, high):
     def at(s, y, d):
         reach = foot + (top - foot) * y / high + d
         return math.sin(s) * reach, y, -math.cos(s) * reach
+    at.round = True
     return at
 
 
@@ -154,7 +187,7 @@ def white_tower(shape):
     mesh, rng = Mesh(shape["file"]), random.Random(shape["file"] + "-crown")
     crown, high, door, window = shape["crown"] / 2, shape["high"], shape["door"], shape["window"]
     front = shape["across"] / 2
-    foot, neck, deck, walk = crown - 0.4, crown - 0.75, high - 2.45, high - 2.2
+    foot, neck, deck, walk = crown - 0.4, crown - 0.75, high - 2.25, high - 2.0
     skin = drum(foot, neck, deck)
     rows = [(foot - 0.03 + (neck - foot) * y / deck, y) for y in np.linspace(0.0, deck, 12).tolist()]
     mesh.turned([(0.0, 0.0), *rows, (0.0, deck)], white_and_grey_far)
@@ -170,12 +203,13 @@ def white_tower(shape):
     openings(mesh, skin, turn, spread, window["sill"], window["sill"] + window["tall"], foot, True)
     for s, y in slits:
         openings(mesh, skin, s, 0.1 / foot, y, y + 1.3, foot, False)
-    mesh.turned([(neck - 0.3, deck - 0.6), (neck + 0.12, deck - 0.6), (crown - 0.3, deck), (crown - 0.3, deck + 0.24), (neck - 0.3, deck + 0.24)], grey(0.96))
-    for i in range(SIDES):
-        s, wide = math.tau * (i + 0.5) / SIDES, 0.17 / crown
+    mesh.turned([(neck - 0.3, deck - 0.6), (neck + 0.12, deck - 0.6), (crown - 0.3, deck), (crown - 0.3, deck + 0.24), (neck - 0.3, deck + 0.24)], lambda r: grey(r.uniform(0.86, 0.98)))
+    for i in range(24):
+        s, wide = math.tau * (i + 0.5) / 24, 0.17 / crown
         mesh.block(drum(neck, neck, deck), (s - wide, s + wide), (deck - 0.95, deck - 0.12), (-0.1, 0.34), grey(rng.uniform(0.82, 0.98)), "body", MIDDLE)
-    mesh.turned([(0.0, deck), (crown - 0.6, deck), (crown - 0.6, walk), (0.0, walk)], grey(0.72), "trim")
-    breast = high - 0.75
+    rings = np.linspace(crown - 0.6, 0.0, 6).tolist()
+    mesh.turned([(0.0, deck), *((reach, walk) for reach in rings)], lambda r: grey(r.uniform(0.66, 0.84), 0.01), "trim")
+    breast = high - 0.85
     mesh.turned([(crown - 0.76, deck + 0.2), (crown - 0.36, deck + 0.2), (crown - 0.36, breast), (crown - 0.76, breast)], hard_grey, "trim")
     rim = drum(crown - 0.36, crown - 0.36, high)
     courses(mesh, rim, 0.0, math.tau, deck + 0.24, breast, 0.48, 0.95 / crown, hard_grey, (), True, proud=0.07, keep=0.35, unit=crown, surface="trim")
@@ -233,7 +267,10 @@ def porch(mesh, half, tall, front, back):
     wide, eave = half + side + 0.14, tall + crown + 0.05
     for way in (-1, 1):
         ring = [(way * wide, eave), (0.0, eave + 0.75), (0.0, eave + 0.95), (way * wide, eave + 0.2)]
-        mesh.solid([(x, y, z) for z in (-front - 0.12, inner + 0.3) for x, y in ring], grey(0.94), "body", CORE)
+        mesh.solid([(x, y, z) for z in (-front - 0.12, inner + 0.3) for x, y in ring], grey(0.86), "body", CORE)
+        near, far = -front - 0.14, inner + 0.3
+        corners = [(way * (wide + 0.03), eave + 0.2, near), (way * (wide + 0.03), eave + 0.2, far), (0.0, eave + 0.97, far), (0.0, eave + 0.97, near)]
+        mesh.slabs(corners if way < 0 else [corners[k] for k in (1, 0, 3, 2)], 0.5, 0.75, white_or_grey)
     ring = [(-wide + 0.14, eave - 0.05), (wide - 0.14, eave - 0.05), (0.0, eave + 0.74)]
     mesh.solid([(x, y, z) for z in (-front + 0.04, inner) for x, y in ring], grey(0.8), "body", CORE, WEDGE)
     mesh.box((-half - 0.3, 0.0, -front - 0.24), (half + 0.3, 0.1, -front + 0.3), grey(0.8), "trim", MIDDLE)
@@ -244,7 +281,7 @@ def dark_stone(rng):
 
 
 def dark_far(rng):
-    return grey(rng.uniform(0.7, 0.86), 0.012)
+    return grey(rng.uniform(0.68, 0.92), 0.012)
 
 
 def corner_stones(mesh, box, low, high, rise, size, surface="trim"):
@@ -297,7 +334,10 @@ def isengard_guardtower(shape):
     points = [(x, head + 0.6, z) for x, z in ((a0, b0), (a1, b0), (a1, b1), (a0, b1))]
     x, z = (a0 + a1) / 2, (b0 + b1) / 2
     points += [(x + s * 0.3, high, z + t * 0.3) for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-    mesh.solid(points, grey(0.66), "body", CORE)
+    mesh.solid(points, grey(0.7), "body", CORE)
+    for i in range(4):
+        k = (i + 1) % 4
+        mesh.slabs([points[k], points[i], points[i + 4], points[k + 4]], 0.42, 0.62, dark_stone)
     for s in (-1, 1):
         for t in (-1, 1):
             c, d = x + s * ((a1 - a0) / 2 - 0.18), z + t * ((b1 - b0) / 2 - 0.18)
@@ -309,7 +349,8 @@ def isengard_guardtower(shape):
 
 def slope(mesh, x, z, low, rise):
     outline = [(x[0], low), (x[1], low), (x[1], low + 0.1), (x[0], low + rise)]
-    mesh.solid([(a, y, b) for b in z for a, y in outline], grey(0.6), "body", CORE)
+    mesh.solid([(a, y, b) for b in z for a, y in outline], grey(0.7), "body", CORE)
+    mesh.slabs([(x[1], low + 0.1, z[0]), (x[1], low + 0.1, z[1]), (x[0], low + rise, z[1]), (x[0], low + rise, z[0])], 0.42, 0.62, dark_stone)
 
 
 def lantern(mesh, tower, sill, head, wide):
@@ -336,7 +377,7 @@ def slate_grey(rng):
 
 
 def slate_far(rng):
-    return grey(rng.uniform(0.66, 0.8), 0.012)
+    return grey(rng.uniform(0.62, 0.88), 0.012)
 
 
 def ragged(rng, count, low, high):
@@ -397,6 +438,9 @@ def hollow(mesh, frame, at, half, low, high, side, level):
 def battlements(mesh, shape, body):
     rng, half, deck, bite = mesh.rng, shape["body"] / 2, shape["deck"], shape["fallen"]["wide"]
     walk, breast = deck + 0.3, deck + 1.35
+    edge = half - 0.7
+    for x0, x1, z0, z1 in ((-half + bite + 0.1, edge, -edge, edge), (-edge, -half + bite + 0.08, -half + bite + 0.1, edge)):
+        mesh.slabs([(x1, deck, z0), (x0, deck, z0), (x0, deck, z1), (x1, deck, z1)], 0.8, 1.05, slate_grey, "trim", MIDDLE, 0.06)
     for i, (frame, _) in enumerate(faces_of(body)):
         start, end = {0: (-half + bite, half), 2: (-half, half - bite)}.get(i, (-half, half))
         mesh.block(frame, (start, end), (deck - 0.02, walk), (-0.75, 0.2), grey(0.86), "trim", CORE)
