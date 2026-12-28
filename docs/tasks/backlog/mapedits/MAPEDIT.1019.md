@@ -173,3 +173,7 @@ Measured on the mesh: at the chosen size the footprint is 19.0 x 18.2 m along th
 ## Step 1 built, 2026-12-28
 
 The rock stands as a floor socket on 9601 over 8930, 8931 and a corner of 9605; people in those rooms are kept out of its footprint (eight boxes along the slab). Branch mapedit/1019-carrock-1228. The model is installed but not in the store: its props pack was last pushed by feat/havens-prop-review-1228 and fix/2191-level-error, both not landed; push after them, then gate, pictures, bake. Left for step 2: 9606 on the top with the climb, the mouth of 22617 at the rock's own cave, the walk 8930 to 8931 that still crosses the rock by 11.9 of 16.9 units.
+
+## Note 2026-12-28
+
+Step 1 (the rock) reviewed LAND at a9c86c96a9d3b4cece044aac9adecf771da35036; arrival_spots, architecture, gem_stand, gems_schema and occupant_spots smokes pass there. Waits for the store's props pack: the branch that pushed it (Improving visuals track) lands first, then merge main, push the model, gate, pictures, hand to Bake. Open for step 2: the flat top, the climb, the cave mouth, walks 8930-8931 and 8914-8930 round the rock.
