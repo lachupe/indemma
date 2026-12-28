@@ -153,6 +153,7 @@ func refresh_command_for_room() -> String:
 	return "look " + (target if not target.is_empty() else "board")
 
 func awaiting_reply() -> bool:
+	_drop_unanswered_doc()
 	return not _capturing_mode.is_empty() or pager_active
 
 func dismiss_request(scope: String) -> void:

@@ -246,6 +246,11 @@ func check_unanswered_read() -> void:
 
 	reader.note_command("map global")
 	reader.feed_terminal("o HP:Fine>", true)
+	check(reader.awaiting_reply(), "a read just asked is still waited for after an empty prompt")
+	t[0] += TextReaderState.REPLY_WAIT + 1.0
+	check(not reader.awaiting_reply(), "a read with no reply frees the next command in a quiet room")
+	reader.note_command("map global")
+	reader.feed_terminal("o HP:Fine>", true)
 	t[0] += TextReaderState.REPLY_WAIT + 1.0
 	reader.feed_terminal("Alder tells you 'hello'\no HP:Fine>", true)
 	check(not reader.awaiting_reply() and opened.size() == 1 and reader.docs_for("global", "viewed").size() == 1,

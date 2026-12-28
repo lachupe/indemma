@@ -144,7 +144,7 @@ Whois, Comms; Quests, Achievements, News & Help, Maps, Weather; Track, Locate, S
 Viewed & Maps section and sends nothing; the buttons there ask `map`, `map global` and `map global darkness`. Weather
 opens the same section and sends `weather`. A typed `map` or `weather` is read into that section too (`TextReaderState`):
 as MUME wrote it, with its colours, monospaced and unwrapped. A read ends at the first prompt that follows some text of
-the reply. A second press on Maps or Weather closes the window.
+the reply; one with no text after 5 seconds (`REPLY_WAIT`) is dropped, so the next button can ask. A second press on Maps or Weather closes the window.
 
 ## Menus and the menu registry
 
