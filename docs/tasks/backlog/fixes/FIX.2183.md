@@ -11,11 +11,12 @@ verification: {"scenario": "a dialog dragged by its title stops beside the right
 topic_plan: "self"
 fast_check: "window_move_resize_smoke"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2183-dialogs-off-column-1228"
 worktree: "mume3d-bf-2035"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2035", "branch": "fix/2183-dialogs-off-column-1228", "started": "2026-12-28T21:48:44Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "224b781a78ba", "verdict": "land", "check": ["window_move_resize_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-125.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2183 — Two system dialogs (data program, request picture) can be dragged over the tool column while they are open
@@ -54,3 +55,14 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 28 Dec: fix/2183-dialogs-off-column-1228 @ 224b781a78 holds both dialogs off the tool column while dragged; not yet run on that commit, no picture yet.
+
+## Independent review 2026-12-28 · 224b781a78ba · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 224b781a78ba
+- verdict: land
+- check: window_move_resize_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-125.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
