@@ -90,3 +90,7 @@ Blockers / unverified: <explicit, or none>
 - source: storage/topics/bugfixing-1224b/review-independent-115.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+28 Dec, 2b7dc64941 judged by Bugfixing on 1985-sheet-3.png: the black line beside the arch is gone, the black bars above the doors seen from above remain. Goes on: the panel draws only inside the opening.
