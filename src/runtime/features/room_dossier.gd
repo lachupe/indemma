@@ -41,10 +41,8 @@ class Sources extends RefCounted:
 
 const RAW_WHILE_DISCOVERING: String = "Shown with Discovery off."
 const BARE_ID_LENGTH: int = 3
-
-static var number_pattern: RegEx = RegEx.create_from_string("(?<![0-9.])[0-9]+(?![0-9]|\\.[0-9])")
-static var written_pattern: RegEx = RegEx.create_from_string(
-	"(?:[(\\[]|(?:room|rooms|anchor|to|into|at|with|from|north|east|south|west|up|down) |house-)((?:[0-9]+, )*[0-9]+)(?![0-9]|\\.[0-9])")
+const ID_LEADS: Array[String] = ["(", "[", "room ", "rooms ", "anchor ", "to ", "into ", "at ", "with ", "from ",
+	"north ", "east ", "south ", "west ", "up ", "down ", "house-"]
 
 ## The directions in the order the exits are listed.
 const ORDER: Array[String] = ["north", "east", "south", "west", "up", "down"]
@@ -486,16 +484,36 @@ static func names_room(row: Dictionary, ids: PackedStringArray, keys: PackedStri
 	for key: String in keys:
 		if text.contains(key):
 			return true
-	var written: PackedStringArray = []
-	for found: RegExMatch in written_pattern.search_all(text):
-		written.append_array(found.get_string(1).split(", "))
-	var numbers: PackedStringArray = []
-	for found: RegExMatch in number_pattern.search_all(text):
-		numbers.append(found.get_string())
 	for id: String in ids:
-		if id in written or (id.length() >= BARE_ID_LENGTH and id in numbers):
+		if names_number(text, id):
 			return true
 	return false
+
+static func names_number(text: String, id: String) -> bool:
+	var at: int = text.find(id)
+	while at >= 0:
+		if whole_number(text, at, id.length()) and (id.length() >= BARE_ID_LENGTH or written_as_id(text.left(at))):
+			return true
+		at = text.find(id, at + 1)
+	return false
+
+static func whole_number(text: String, at: int, length: int) -> bool:
+	if at > 0 and (text[at - 1] == "." or text[at - 1].is_valid_int()):
+		return false
+	var rest: String = text.substr(at + length, 2)
+	return rest.is_empty() or not (rest[0].is_valid_int() or (rest.length() > 1 and rest[0] == "." and rest[1].is_valid_int()))
+
+static func written_as_id(before: String) -> bool:
+	var head: String = before
+	while head.ends_with(", "):
+		var listed: String = head.trim_suffix(", ")
+		var from: int = listed.length()
+		while from > 0 and listed[from - 1].is_valid_int():
+			from -= 1
+		if from == listed.length():
+			break
+		head = listed.left(from)
+	return ID_LEADS.any(func(lead: String) -> bool: return head.ends_with(lead))
 
 static func placement(sources: Sources, id: String) -> Dictionary:
 	var layout: MapLayout = layout_of(sources)
