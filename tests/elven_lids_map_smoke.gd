@@ -100,6 +100,7 @@ func entrance_stairs(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
 	for upper: String in ["8050", "8058"]:
 		var lower := "8037" if upper == "8050" else "8050"
 		stair_gallery(laid, window.views[upper], lower)
+		stacked_arcade(laid.catalogue.layout, window.views[lower], window.views[upper])
 		var descent := window.views[upper].stair_frames["down"].get_node_or_null("Way") as Node3D
 		var ascent := window.views[lower].stair_frames["up"].get_node_or_null("Way") as Node3D
 		check(descent != null and ascent != null, "Both flights to %s have a way" % upper)
@@ -126,6 +127,7 @@ func stair_gallery(laid: BakedMapLoad.Loaded, view: MapRoomView, lower: String) 
 	check(columns.size() == 4 and slabs.size() == 1, "Each open stair bay carries the landing on four posts at " + lower)
 	if slabs.size() != 1:
 		return
+	columns.append_array(view.find_children("GalleryPier*", "Node3D", true, false))
 	var slab := slabs[0] as MeshInstance3D
 	var box := slab.transform * slab.get_aabb()
 	var frame := layout.frame_of(lower)
@@ -140,9 +142,64 @@ func stair_gallery(laid: BakedMapLoad.Loaded, view: MapRoomView, lower: String) 
 		check(not well.intersects(Rect2(Vector2(bounds.position.x, bounds.position.z), Vector2(bounds.size.x, bounds.size.z))), "Post clears the stair at " + lower)
 	gallery_braces(view, columns, Vector2(box.size.x, box.size.z) * size, -box.position.y, rise, well)
 	var hole := RoomExits.stair_hole(view)
-	landing_tracery(view, well.merge(Rect2(hole.position * size, hole.size * size)), box, rise)
+	landing_tracery(view, well.merge(Rect2(hole.position * size, hole.size * size)), box, rise, columns, size * Grid.SIZE)
 
-func landing_tracery(view: MapRoomView, opening: Rect2, slab: AABB, rise: float) -> void:
+func stacked_arcade(layout: MapLayout, lower: MapRoomView, upper: MapRoomView) -> void:
+	var shift := (layout.rect_of(lower.id).get_center() - layout.rect_of(upper.id).get_center()) * Grid.SIZE
+	var delta := Vector3(shift.x, 0.0, -shift.y)
+	var size := layout.rect_of(lower.id).size
+	var cut := RoomExits.stair_hole(lower)
+	var opening := Rect2(cut.position * size, cut.size * size)
+	for child: Node in upper.find_children("GalleryPier*", "Node3D", true, false):
+		var pier := child as Node3D
+		var feet := pier.transform * MapProps.extent_of(pier)
+		var base := feet.position - delta
+		check(not opening.intersects(Rect2(Vector2(base.x, base.z), Vector2(feet.size.x, feet.size.z))), "An intermediate pier has solid paving underfoot")
+		var aligned := false
+		for node: Node in lower.find_children("GalleryColumn*", "Node3D", true, false):
+			var post := node as Node3D
+			var offset := post.position + delta - pier.position
+			if Vector2(offset.x, offset.z).length() < 0.01:
+				aligned = true
+		check(aligned, "An intermediate pier continues a column from below")
+
+func arcade_edges(view: MapRoomView, columns: Array[Node], span: Vector2, vertices: PackedVector3Array) -> void:
+	var arches := 0
+	for side: int in range(Grid.SIDES.size()):
+		var normal := RectIndex.side_normal(side)
+		var along := normal.cross(Vector3.UP)
+		var edge := span.dot(Vector2(normal.x, normal.z).abs()) * 0.5 - RoomPlinths.GALLERY_SETBACK
+		var seats: Array[float] = []
+		for child: Node in columns:
+			var post := child as Node3D
+			if is_equal_approx(post.position.dot(normal), edge):
+				seats.append(post.position.dot(along))
+		seats.sort()
+		for i: int in range(1, seats.size()):
+			var start := seats[i - 1]
+			var finish := seats[i]
+			check(finish - start <= Grid.SIZE + 0.01, "Long exposed galleries continue the supports below at " + view.id)
+			var left := 0.0
+			var right := 0.0
+			var crown := 0.0
+			var joins := false
+			for point: Vector3 in vertices:
+				if absf(point.dot(normal) - edge) > 1.0:
+					continue
+				var x := point.dot(along)
+				if absf(x - start) < 0.01:
+					left = maxf(left, -point.y)
+				elif absf(x - finish) < 0.01:
+					right = maxf(right, -point.y)
+				elif absf(x - (start + finish) * 0.5) < 0.01:
+					crown = maxf(crown, -point.y)
+					joins = joins or is_zero_approx(point.y)
+			check(joins and crown > 0.14 and crown < 0.5, "A thin stone crown joins the soffit over an open passage at " + view.id)
+			check(minf(left, right) > crown + 0.75, "The arch springs from both column heads at " + view.id)
+			arches += 1
+	check(arches > 0, "Exposed stair galleries carry their landing on arches at " + view.id)
+
+func landing_tracery(view: MapRoomView, opening: Rect2, slab: AABB, rise: float, columns: Array[Node], span: Vector2) -> void:
 	var trims := view.find_children("GalleryTracery", "MeshInstance3D", true, false)
 	check(trims.size() == 1, "A single carved lining under the stair landing at " + view.id)
 	if trims.size() != 1:
@@ -152,6 +209,7 @@ func landing_tracery(view: MapRoomView, opening: Rect2, slab: AABB, rise: float)
 	check(bounds.position.y + rise > 2.49 and bounds.position.y < slab.position.y, "Ribs follow the soffit, above walking height at " + view.id)
 	check(bounds.end.y > slab.position.y and bounds.end.y <= slab.end.y + 0.001, "Carving stays below the paving at " + view.id)
 	var vertices: PackedVector3Array = GpuReadback.arrays(trim.mesh, 0)[Mesh.ARRAY_VERTEX]
+	arcade_edges(view, columns, span, vertices)
 	for index: int in range(0, vertices.size(), 3):
 		var a := trim.transform * vertices[index]
 		var rect := Rect2(Vector2(a.x, a.z), Vector2.ZERO)

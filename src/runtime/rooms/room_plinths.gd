@@ -320,34 +320,132 @@ static func build_gallery(view: MapRoomView, catalogue: MapCatalogue, court: Str
 	var heads: Array[Vector3] = []
 	var inset := below.size * 0.40
 	var well := Rect2()
+	var opening := Rect2()
 	if stair.has_area():
-		inset = below.size * 0.5 - Vector2.ONE * (1.25 / Grid.SIZE)
+		inset = below.size * 0.5 - Vector2.ONE * (GALLERY_SETBACK / Grid.SIZE)
 		well = Rect2(stair.position * above.size, stair.size * above.size)
-		MapRoomView.gallery_daylight(holder, (below.get_center() - above.get_center()) * Grid.SIZE, below.size * Grid.SIZE, rise, gap, gallery)
-		var centre := (below.get_center() - above.get_center()) * Vector2(1.0, -1.0) * Grid.SIZE
-		var extent := below.size * Grid.SIZE
 		var hole := RoomExits.stair_hole(view)
-		var opening := well.merge(Rect2(hole.position * above.size, hole.size * above.size))
-		dress_landing(holder, Rect2(centre - extent * 0.5, extent), above.size * Vector2(size.x, size.z), gap, opening)
+		opening = well.merge(Rect2(hole.position * above.size, hole.size * above.size))
+	var feet: Array[Vector2] = []
 	for east: float in [-inset.x, inset.x]:
 		for north: float in [-inset.y, inset.y]:
 			var foot := below.get_center() + Vector2(east, north)
-			if not above.has_point(foot):
+			if above.has_point(foot):
+				feet.append(foot)
+	var corners := feet.size()
+	if stair.has_area():
+		for foot: Vector2 in stair_feet(catalogue, court, above, below):
+			if not feet.has(foot):
+				feet.append(foot)
+	for i: int in range(feet.size()):
+		var offset := (feet[i] - above.get_center()) * Grid.SIZE
+		var column := Node3D.new()
+		column.name = "GalleryColumn" if i < corners else "GalleryPier"
+		column.position = Vector3(offset.x, -rise, -offset.y)
+		MapProps.stand_parts(column, view, parts, rise - gap)
+		if i >= corners:
+			var base := column.transform * MapProps.extent_of(column)
+			if opening.intersects(Rect2(Vector2(base.position.x, base.position.z), Vector2(base.size.x, base.size.z))):
+				column.free()
 				continue
-			var offset := (foot - above.get_center()) * Grid.SIZE
-			var column := Node3D.new()
-			column.name = "GalleryColumn"
-			column.position = Vector3(offset.x, -rise, -offset.y)
-			MapProps.stand_parts(column, view, parts, rise - gap)
-			holder.add_child(column, true)
-			heads.append(Vector3(offset.x, -gap, -offset.y))
+		holder.add_child(column, true)
+		heads.append(Vector3(offset.x, -gap, -offset.y))
+	if stair.has_area():
+		MapRoomView.gallery_daylight(holder, (below.get_center() - above.get_center()) * Grid.SIZE, below.size * Grid.SIZE, rise, gap, gallery)
+		var centre := (below.get_center() - above.get_center()) * Vector2(1.0, -1.0) * Grid.SIZE
+		var extent := below.size * Grid.SIZE
+		var daylight := Grid.SIDES.find(TypedRead.text(gallery, "stair_daylight"))
+		var bay := Rect2(centre - extent * 0.5, extent)
+		dress_landing(holder, bay, above.size * Vector2(size.x, size.z), gap, opening, heads, above.size * Grid.SIZE, rise - gap, daylight)
 	brace_gallery(holder, TypedRead.dict(gallery, "brace"), heads, above.size * Vector2(size.x, size.z), rise - gap, well)
 
 const GALLERY_IVORY := Color("fff3d4")
 const GALLERY_HONEY := Color("ebca86")
 const GALLERY_PATINA := Color("537c77")
 
-static func dress_landing(holder: Node3D, bay: Rect2, span: Vector2, gap: float, opening: Rect2) -> void:
+const GALLERY_SETBACK := 1.25
+const ARCH_CHEEK := 0.39
+const CROWN_OUTSET := 0.60
+
+static func stair_feet(catalogue: MapCatalogue, court: String, above: Rect2, below: Rect2) -> Array[Vector2]:
+	var layout := catalogue.layout
+	var frame := layout.frame_of(court)
+	var inset := GALLERY_SETBACK / Grid.SIZE
+	var rim := above.grow(-inset)
+	var feet: Array[Vector2] = []
+	for room: String in layout.taken_by(below, frame, layout.storey_of(court) - 1):
+		if gallery_at(catalogue, court, room, true).is_empty():
+			continue
+		var support := layout.rect_of(room).grow(-inset)
+		for x: float in [support.position.x, support.end.x]:
+			for y: float in [support.position.y, support.end.y]:
+				var foot := Vector2(x, y)
+				if not rim.grow(0.001).has_point(foot) or rim.grow(-0.001).has_point(foot):
+					continue
+				feet.append(foot)
+	return feet
+
+static func landing_arcade(surface: SurfaceTool, heads: Array[Vector3], extent: Vector2, height: float, clear: Rect2, daylight: int) -> void:
+	var spring := minf(1.63, height - 2.5)
+	if spring < 0.75:
+		return
+	for side: int in range(Grid.SIDES.size()):
+		var normal := RectIndex.side_normal(side)
+		var along := normal.cross(Vector3.UP)
+		var edge := extent.dot(Vector2(normal.x, normal.z).abs()) * 0.5 - GALLERY_SETBACK
+		var seats: Array[float] = []
+		for head: Vector3 in heads:
+			if is_equal_approx(head.dot(normal), edge):
+				seats.append(head.dot(along))
+		seats.sort()
+		for i: int in range(1, seats.size()):
+			var start := normal * edge + along * seats[i - 1]
+			var finish := normal * edge + along * seats[i]
+			var area := Rect2(Vector2(start.x, start.z), Vector2.ZERO).expand(Vector2(finish.x, finish.z))
+			var outset := CROWN_OUTSET if side == daylight else 0.0
+			if area.merge(Rect2(area.position + Vector2(normal.x, normal.z) * outset, area.size)).grow(ARCH_CHEEK).intersects(clear):
+				continue
+			var crown := 0.18 if side == daylight else 0.44
+			landing_arch(surface, start, finish, normal, spring, crown, outset)
+
+static func landing_arch(surface: SurfaceTool, start: Vector3, finish: Vector3, normal: Vector3, spring: float, crown: float, outset: float) -> void:
+	var count := 24
+	var axis := (finish - start).normalized()
+	var bed := normal * 0.28
+	var cheek := normal * 0.34
+	for foot: Vector3 in [start, finish]:
+		var stem := foot + Vector3.DOWN * spring
+		var face := -axis if foot == start else axis
+		RoomCeiling.quad(surface, foot - cheek, foot + cheek, stem + bed, stem - bed, face, GALLERY_IVORY, Vector2.ZERO)
+	var a := start
+	var drop := spring
+	for i: int in range(1, count + 1):
+		var angle := PI * i / count
+		var b := start.lerp(finish, (1.0 - cos(angle)) * 0.5) + normal * (outset * sin(angle) * sin(angle))
+		var next := spring - (spring - crown) * sin(angle)
+		var low := a + Vector3.DOWN * drop
+		var high := b + Vector3.DOWN * next
+		RoomCeiling.quad(surface, low - bed, low + bed, high + bed, high - bed, Vector3.DOWN, GALLERY_IVORY, Vector2.ZERO)
+		for side: float in [-1.0, 1.0]:
+			var face := normal * side
+			var left := low + face * 0.28
+			var right := high + face * 0.28
+			for step: Vector2 in [Vector2(0.045, 0.36), Vector2(0.085, ARCH_CHEEK), Vector2(0.11, 0.34), Vector2(0.14, 0.34)]:
+				var offset := face * step.y + Vector3.UP * step.x
+				var tint := GALLERY_IVORY
+				if is_equal_approx(step.x, 0.085):
+					tint = GALLERY_HONEY
+				elif is_equal_approx(step.x, 0.11):
+					tint = GALLERY_PATINA
+				RoomCeiling.quad(surface, left, right, high + offset, low + offset, face, tint, Vector2.ZERO)
+				left = low + offset
+				right = high + offset
+			var stone := GALLERY_IVORY if i % 2 == 1 else Color("f5e5c4")
+			RoomCeiling.quad(surface, left, right, b + face * 0.34, a + face * 0.34, face, stone, Vector2.ZERO)
+		a = b
+		drop = next
+
+static func dress_landing(holder: Node3D, bay: Rect2, span: Vector2, gap: float, opening: Rect2, heads: Array[Vector3], extent: Vector2, height: float, daylight: int) -> void:
 	var slab := Rect2(-span * 0.5, span)
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -375,6 +473,7 @@ static func dress_landing(holder: Node3D, bay: Rect2, span: Vector2, gap: float,
 			if width > 0.4:
 				var centre := edge.get_center()
 				landing_frieze(surface, Vector3(centre.x, 0.0, centre.y) + normal * 0.005, normal, along, width, gap + TERRACE_TOP)
+	landing_arcade(surface, heads, extent, height, clear, daylight)
 	var ribs := MeshInstance3D.new()
 	ribs.name = "GalleryTracery"
 	ribs.mesh = GpuReadback.commit(surface)
