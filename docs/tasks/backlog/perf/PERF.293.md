@@ -10,11 +10,12 @@ verification: {"test": "Identical ordered resources and progress through duplica
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "kit_load_smoke, prop_prefabs_smoke and focused piece coverage"
 deep_check: "Compare startup and post-Play late reads on matched packs across texture profiles after alpha readiness."
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 stage: "in-progress"
 branch: "perf/resource-manifest-1228"
 worktree: "mume3d-resource-manifest-1228"
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-resource-manifest-1228", "branch": "perf/resource-manifest-1228", "started": "2026-12-28T01:05:53Z"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+review: {"reviewer": "manifestcheck independent reviewer", "model": "gpt-6.3-astra", "day": "2026-12-28", "sha": "833df1a4fce8", "verdict": "land", "check": ["kit_load_smoke", "barrier_preload_smoke", "prop_prefabs_smoke", "room_tiles_smoke"], "remaining": "Matched startup timing, retained memory and late reads after the alpha candidate is ready.", "source": "<storage>/topics/crowd-native-1227/prod/review-resource-1228.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 ---
 
 # PERF.293 — Share model preload requests and track their completion through the global resource manifest
@@ -36,3 +37,15 @@ Build one ordered list of preload paths per session. Track completion for each r
 ## Validation
 
 Review and gate the integrated branch on the rented machine. Cover model discovery, progress and reader restart with kit_load_smoke, barrier reuse with barrier_preload_smoke and prop ordering with prop_prefabs_smoke. Include the separate PERF.280 mid-fill regression in room_tiles_smoke. Compare time and memory after the release candidate is available.
+
+## Independent review 2026-12-28 · 833df1a4fce8 · manifestcheck independent reviewer
+
+- reviewer: manifestcheck independent reviewer
+- model: gpt-6.3-astra
+- day: 2026-12-28
+- sha: 833df1a4fce8
+- verdict: land
+- check: kit_load_smoke, barrier_preload_smoke, prop_prefabs_smoke, room_tiles_smoke
+- remaining: Matched startup timing, retained memory and late reads after the alpha candidate is ready.
+- source: <storage>/topics/crowd-native-1227/prod/review-resource-1228.md
+- recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
