@@ -39,9 +39,20 @@ static func _make_mesh(piece: String, path: String, reduced: bool) -> Mesh:
 	if found == null and KitLoad.playing() and light_from_own_levels(piece):
 		var standing: Mesh = KitLoad.stand_in_mesh(path)
 		found = _stood(standing, entry, centring_shift(standing) if bool(entry.get("centre", false)) else Vector3.ZERO)
+	if found != null and is_kit_tree(piece):
+		_mark_leaves(found)
 	GpuReadback.charge(mesh_label, GpuReadback.gpu_bytes() - bytes)
 	FrameBudget.end(mesh_label)
 	return found
+
+static func _mark_leaves(tree: Mesh) -> void:
+	if tree.get_surface_count() < 2 or tree.has_meta(Palette.CANOPY_CUTOUT):
+		return
+	for surface: int in range(tree.get_surface_count()):
+		var own := tree.surface_get_material(surface) as StandardMaterial3D
+		if own != null and own.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR and Palette.is_leaves(tree, surface):
+			own.set_meta(Palette.CANOPY_CUTOUT, true)
+			tree.set_meta(Palette.CANOPY_CUTOUT, true)
 
 static func forget_made() -> void:
 	ModelMeshes.forget(MADE_KEY)

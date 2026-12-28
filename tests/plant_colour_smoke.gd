@@ -170,6 +170,12 @@ func check_scattered_mallorn() -> void:
 			var own := source.surface_get_material(surface) as StandardMaterial3D
 			var worn := shown.surface_get_material(surface) as ShaderMaterial
 			check(worn != null and worn.get_shader_parameter("source_texture") == own.albedo_texture, "%s of a scattered mallorn wears its own picture" % own.resource_name)
+			if not Palette.is_leaves(source, surface):
+				continue
+			check(Palette.is_canopy(worn.shader), "a scattered mallorn's leaves open for the camera")
+			check(is_equal_approx(TypedRead.num_of(worn.get_shader_parameter("alpha_cut")), own.alpha_scissor_threshold), "a scattered mallorn's leaves keep their cut-out")
+	var crown: Mesh = TreeLeaves.cut(source, true)
+	check(crown != null and Palette.is_leaves(crown, 0), "a crown cut from a mallorn is made of its leaves")
 
 func oak_in(region: String, patch: Dictionary) -> Color:
 	var tone := RoomTone.new()
