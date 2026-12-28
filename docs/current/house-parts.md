@@ -83,7 +83,7 @@ A building may own any number of rooms and cells: slots belong to the plan, neve
 ## Wide doorways
 
 A way's opening is a fact of the way. It neither shrinks nor grows because its wall gets another family. The kits `dwarven` and `dwarven_ruined` (`data/props/wall_kits.json`)
-keep their own `gate`, 1.5 m wide, for halls that were always walled. A way from such a lined hall into bare rock stands in the hall's surround, not in the rock arch (`from_its_wall()` in `bake/edges/kit_face.py`). A second piece, `gate_hewn`, stands where the room that owns the wall is cut in living rock, so a hall keeps the
+keep their own `gate`, 1.5 m wide, for halls that were always walled. A way from such a lined hall into bare rock stands in the hall's surround, not in the rock arch, except in Moria (`from_its_wall()` and `lined_in_moria()` in `bake/edges/kit_face.py`). A second piece, `gate_hewn`, stands where the room that owns the wall is cut in living rock, so a hall keeps the
 width of its rock doorways when it gets carved walls. A room is cut in rock when its masonry is `hewn`, or when its reading says so and its place is dressed: `tools/readings_places.py`
 then writes `dressed` beside `worked`. `dressed` changes no wall, ceiling, pillar or stair, only `cut_in_rock()` in `bake/edges/kit_face.py` reads it.
 The kits `elven` and `elven_house` follow the same rule: 1.7 m for walls that were always built, `gate_hewn` for a hall in living rock. Where a kit has an open arch (`gate_open`), the wide piece stands

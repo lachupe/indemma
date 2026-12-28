@@ -7,7 +7,9 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.edges import doorway_openings, kit_face  # noqa: E402
+from bake.inputs import regions  # noqa: E402
 from bake.room_rules import wall_kits  # noqa: E402
+from bake.room_rules.room_facts import overlay  # noqa: E402
 from bake.side_pieces import side_kits as sk  # noqa: E402
 from bake.side_pieces import side_portals  # noqa: E402
 
@@ -34,7 +36,8 @@ def built_kits():
 
 def two_rooms(cells, frames=("space:x", "space:x"), storeys=(0, 0)):
     layout = SimpleNamespace(of=lambda rid: {"centre": [cells[rid], 0.0], "size": [1.0, 1.0]}, frame_of=lambda rid: frames[rid == "2"], storey_of=lambda rid: storeys[rid == "2"])
-    return SimpleNamespace(layout=layout, catalogue=SimpleNamespace(rooms=set(cells), keys={}), resolve=lambda _rid: {})
+    return SimpleNamespace(layout=layout, catalogue=SimpleNamespace(rooms=set(cells), keys={}), resolve=lambda _rid: {},
+                           overlay=SimpleNamespace(region_of=lambda _catalogue, _rid: ""))
 
 
 def annotated(step, record):
@@ -157,6 +160,30 @@ class AGateInABuiltWallIsItsWalls(unittest.TestCase):
                 got = kit_face.doorway(record)
                 self.assertIn(got["file"], own_files("dwarven"), got["file"])
                 self.assertGreaterEqual(kit_face.width_of(got), kit_face.width_of(kit_face.doorway_in(record, "natural")))
+
+    def lined_way(self, area):
+        rock = hall("dwarven_cut", family="natural", cause="cave", built=False)
+        record = towards_rock(rock, b="2", dir_b="west", kit_b=hall("dwarven", cause="cave", inner=True), owned_by={"room": "1", "by": "cave"})
+        step = two_rooms({"1": 0.0, "2": 1.0})
+        step.catalogue.field = lambda _rid, name, default="": area if name == "area" else default
+        step.overlay = overlay.Overlay({"rooms": {}, "areas": regions.load()["areas"]}, None)
+        return record, annotated(step, dict(record))["doorway"]
+
+    def test_moria_keeps_the_rocks_arch_where_only_a_lining_would_frame_the_way(self):
+        record, got = self.lined_way("Moria")
+        self.assertEqual(got, as_before(record))
+        _, elsewhere = self.lined_way("the Blue Mountains")
+        self.assertIn(elsewhere["file"], own_files("dwarven"))
+
+    def test_the_linings_gate_is_never_narrower_than_the_arch_it_replaces(self):
+        rock = hall("dwarven_cut", family="natural", cause="cave", built=False)
+        for kit in built_kits():
+            record = towards_rock(rock, b="2", dir_b="west", kit_b=hall(kit, cause="cave", inner=True), narrows=True, owned_by={"room": "1", "by": "cave"})
+            arch = as_before(record)
+            for width in (arch["opening"]["width"], 100.0):
+                way = {**arch, "opening": {**arch["opening"], "width": width}}
+                with self.subTest(kit=kit, width=width):
+                    self.assertGreaterEqual(kit_face.width_of(kit_face.from_its_wall(record, way)), width)
 
     def test_the_standing_walls_own_kit_is_asked_not_the_sides(self):
         walls = (hall("dwarven", cause="cave"), hall("elven", cause="cave", inner=True))
