@@ -16,6 +16,7 @@ landed: "64c7f1508e63 2026-12-27"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "89a8ca1a2446", "verdict": "land", "check": ["unseen_window_smoke"], "remaining": "five-minute check on another workspace on a real display", "source": "<storage>/reviews-1227/review-window-and-exit.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "64c7f1508e63 2026-12-27"}
 stage: "live"
 stage_note: "Missing to close: the rest of the work: five-minute check on another workspace on a real display; a review of what landed (it judged 89a8ca1a2446, the work is 64c7f1508e63) \u00b7 planned: live \u00b7 Five minutes on another workspace: one stop, no crawl after it, drawing at once on return"
+track: "Bugfixing"
 ---
 
 # FIX.2085 — A hidden game window is taken for a seen one after a few seconds, so the game crawls at one frame a second again and again
