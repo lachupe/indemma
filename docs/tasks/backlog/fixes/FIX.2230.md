@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Hardening"
 ---
 
 # FIX.2230 — Python tests run with GIT_DIR set write core.worktree into the shared git config and break every worktree
