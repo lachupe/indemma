@@ -316,8 +316,49 @@ static func planted_at(items: Array, centre: Vector2) -> PackedVector3Array:
 		spots.append(Vector3(centre.x + float(at[0]), centre.y + float(at[1]), float(PropNames.kind_row(kind)["footprint"])))
 	return spots
 
-static func give_way(_decoded: Dictionary, _tile: Vector4i, _planted: Dictionary) -> void:
-	pass
+static func give_way(decoded: Dictionary, tile: Vector4i, planted: Dictionary) -> void:
+	if planted.is_empty():
+		return
+	var names: PackedStringArray = decoded["names"]
+	var edges: PackedStringArray = decoded["edges"]
+	var rows: PackedByteArray = decoded["rows"]
+	var faces: Array = []
+	for key: String in edges:
+		var held: Array = []
+		for face: Array in SidePieces.sides_of(key):
+			if planted.has(str(face[0])) and int(face[1]) >= 0 and Vector2(Grid.OFFSETS[face[1]].x, Grid.OFFSETS[face[1]].y) != Vector2.ZERO:
+				held.append(face)
+		faces.append(held)
+	var origin := Vector2(tile.z, tile.w) * SidePieces.TILE
+	for n: int in int(decoded["count"]):
+		var row: Dictionary = SideChunks.row(rows, n)
+		if int(row["flags"]) & SideChunks.TREE_ROW or not names[int(row["mesh"])] in SideDraw.LEAFY:
+			continue
+		var local: Vector3 = row["position"]
+		var at := Vector2(origin.x + local.x, origin.y - local.z)
+		var full: float = float(row["w"]) * 0.5
+		var half: float = full
+		var moved := Vector2.ZERO
+		for face: Array in faces[int(row["edge"])]:
+			var room: Dictionary = planted[str(face[0])]
+			var out := Vector2(Grid.OFFSETS[face[1]].x, Grid.OFFSETS[face[1]].y)
+			var line: float = (room["centre"] as Vector2).dot(out) + (room["half"] as Vector2).dot(out.abs())
+			for spot: Vector3 in room["spots"] as PackedVector3Array:
+				var from: Vector2 = at + moved - Vector2(spot.x, spot.y)
+				var allowed: float = line - Vector2(spot.x, spot.y).dot(out) - spot.z
+				var deep: float = line - (at + moved).dot(out)
+				if absf(from.dot(out.orthogonal())) >= spot.z + half or deep + half <= allowed:
+					continue
+				half = clampf(allowed, minf(full * GIVES_AT_MOST, half), half)
+				moved += out * maxf(deep - maxf(allowed - half, 0.0), 0.0)
+		if moved == Vector2.ZERO and half == full:
+			continue
+		var start: int = n * SideChunks.ROW_SIZE
+		rows.encode_float(start + 8, local.x + moved.x)
+		rows.encode_float(start + 16, local.z - moved.y)
+		rows.encode_u16(start + 24, roundi(half * 200.0))
+		rows.encode_u16(start + 26, roundi(float(row["h"]) * half / full * 100.0))
+	decoded["rows"] = rows
 
 func _name_one(at: int) -> void:
 	var decoded: Dictionary = SideChunks.decode(chunks.blob(_keys[_wave[at]]))
