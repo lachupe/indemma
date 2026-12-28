@@ -310,6 +310,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0579 — The modern room view keeps MUME's order, sets its lines as syntax and folds only mobs](0579-the-modern-room-view-keeps-mumes-order-and-folds-only-mobs.md) · accepted · hud, input, settings
 - [0580 — Capture and sharing need consent, and avatars travel by a group tell the player clicks](0580-capture-and-sharing-need-consent-and-avatars-travel-by-a-group-tell-th.md) · accepted · data, hud, protocol, settings
 - [0581 — Chosen avatars are kept on the project's server as a list every joined client fetches](0581-chosen-avatars-are-kept-on-the-server-as-a-list.md) · accepted · data, hud, protocol, settings
+- [0584 — Sharing is three choices, each off until ticked](0584-sharing-is-three-choices-each-off-until-ticked.md) · accepted · data, hud, settings
 
 ## Proposals
 
@@ -350,7 +351,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **containers**: 0566
 - **crowd**: 0557
 - **culture**: 0074, 0150, 0174, 0231, 0456, 0482, 0490, 0496, 0568
-- **data**: 0047, 0055, 0060, 0120, 0175, 0580, 0581
+- **data**: 0047, 0055, 0060, 0120, 0175, 0580, 0581, 0584
 - **deathtraps**: 0492
 - **dial**: 0069, 0503
 - **directions**: 0500
@@ -383,7 +384,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **heights**: 0005, 0017, 0018, 0103, 0168, 0180, 0203, 0377, 0443, 0451, 0466, 0471, 0543
 - **hills**: 0443, 0499
 - **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505, 0530, 0531, 0542, 0548, 0568, 0570
-- **hud**: 0116, 0125, 0184, 0191, 0227, 0246, 0276, 0347, 0381, 0393, 0433, 0469, 0470, 0483, 0488, 0489, 0491, 0520, 0554, 0556, 0564, 0565, 0569, 0571, 0574, 0577, 0579, 0580, 0581
+- **hud**: 0116, 0125, 0184, 0191, 0227, 0246, 0276, 0347, 0381, 0393, 0433, 0469, 0470, 0483, 0488, 0489, 0491, 0520, 0554, 0556, 0564, 0565, 0569, 0571, 0574, 0577, 0579, 0580, 0581, 0584
 - **icons**: 0158, 0167, 0171
 - **input**: 0165, 0213, 0272, 0347, 0463, 0480, 0481, 0483, 0520, 0534, 0554, 0556, 0564, 0574, 0579, 0582
 - **instances**: 0085, 0087, 0093, 0154, 0158, 0167, 0171, 0439, 0494, 0496, 0501, 0502, 0541, 0583
@@ -447,7 +448,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **secrets**: 0504
 - **security**: 0468
 - **sessions**: 0365, 0448, 0455, 0507, 0509, 0510, 0512, 0516, 0519, 0533
-- **settings**: 0372, 0393, 0489, 0491, 0554, 0569, 0571, 0574, 0579, 0580, 0581
+- **settings**: 0372, 0393, 0489, 0491, 0554, 0569, 0571, 0574, 0579, 0580, 0581, 0584
 - **shaders**: 0312, 0350, 0465, 0478, 0527, 0536, 0539, 0553, 0561, 0576
 - **sheet**: 0246
 - **sides**: 0003, 0041, 0050, 0135, 0311, 0331, 0499, 0505, 0531

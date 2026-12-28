@@ -12,36 +12,24 @@ verification: {}
 # FEAT.880 — Consent split into three choices (what I discover, tickets, avatar) on a shorter, clearer page
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: "May be we need a split choice, what they want to share and what not? Sharing mobs, exits, equipment and room data ... Sending tickets and
+bug reports. Sending selected avatar (and what else) for others to see." "Also simplify the consent page a bit. Explain it clearly - what is
+collected, what may be sent." (the user, 2026-12-28)
+Outcome: one consent becomes three choices, each off until ticked, on one short page that says for each what is collected and what is sent. The guide's question page
+offers the same.
+Constraints: ADR 0580, 0581 (refined by 0584); FEAT.865.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: new: shared_kinds
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The page and the guide's question show three choices (what I discover, tickets and bug reports, my avatar), off for a new player, with Share nothing, Share everything and Share what I ticked.
+- Each choice works alone: only its kind is collected and sent; a choice taken back deletes what still waits of its kind, and the avatar from the server.
+- The auto-examine and the room comparison work only while discoveries are shared; the capture, which stays on the computer, while anything is shared.
+- Who agreed to the earlier page is asked once more.
+- Each choice says what is collected, what is sent, and an example, true to the code.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+- `finds_share_smoke`: each choice alone, taken back, kept over a restart; `guide_smoke`: the question; `look_exchange_smoke`: the avatar.
+- Pictures of the page and of the guide's question, looked at.
