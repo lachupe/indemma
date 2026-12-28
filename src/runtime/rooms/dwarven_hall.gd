@@ -33,7 +33,7 @@ static func stone() -> ShaderMaterial:
 
 static func block(tool: SurfaceTool, centre: Vector3, size: Vector3, shade: float) -> void:
 	tool.set_color(Color(shade, shade, shade))
-	HouseKitCrown._append_box(tool, size, Transform3D(Basis.IDENTITY, centre))
+	HouseKitCrown.append_box(tool, size, Transform3D(Basis.IDENTITY, centre))
 
 
 static func panel(bounds: AABB, pilaster: bool) -> Mesh:
@@ -77,9 +77,9 @@ static func lozenge(tool: SurfaceTool, face: Vector3, normal: Vector3, band: flo
 	var basis := Basis(normal, PI * 0.25) * Basis(Vector3.UP.cross(normal), Vector3.UP, normal)
 	var side := band * 0.55
 	tool.set_color(Color(1.0, 0.82, 0.51))
-	HouseKitCrown._append_box(tool, Vector3(side, side, 0.02), Transform3D(basis, face + normal * 0.006))
+	HouseKitCrown.append_box(tool, Vector3(side, side, 0.02), Transform3D(basis, face + normal * 0.006))
 	tool.set_color(Color(0.39, 0.46, 0.55))
-	HouseKitCrown._append_box(tool, Vector3(side * 0.58, side * 0.58, 0.012), Transform3D(basis, face + normal * 0.018))
+	HouseKitCrown.append_box(tool, Vector3(side * 0.58, side * 0.58, 0.012), Transform3D(basis, face + normal * 0.018))
 
 
 static func support(tool: SurfaceTool, foot: Vector3, height: float, width: float, depth: float, attached: bool, facing: Vector3 = Vector3.FORWARD) -> void:
@@ -96,7 +96,7 @@ static func support(tool: SurfaceTool, foot: Vector3, height: float, width: floa
 		for hand: float in [-1.0, 1.0]:
 			var rail := middle + normal * (radius + 0.014) + frame.x * width * hand * (0.25 if attached else 0.18)
 			tool.set_color(Color(0.96, 0.91, 0.8))
-			HouseKitCrown._append_box(tool, Vector3(width * (0.09 if attached else 0.04), shaft, 0.04), Transform3D(frame, rail))
+			HouseKitCrown.append_box(tool, Vector3(width * (0.09 if attached else 0.04), shaft, 0.04), Transform3D(frame, rail))
 	for hand: float in [1.0, -1.0]:
 		var origin := foot if hand > 0 else foot + Vector3.UP * height
 		var at := 0.0
@@ -126,12 +126,12 @@ static func full_piers(plan: Dictionary) -> bool:
 static func ruby(tool: SurfaceTool, at: Vector3, normal: Vector3, width: float) -> void:
 	var basis := Basis(normal, PI * 0.25) * Basis(Vector3.UP.cross(normal), Vector3.UP, normal)
 	tool.set_color(Color(0.94, 0.62, 0.28))
-	HouseKitCrown._append_box(tool, Vector3(width, width, 0.07), Transform3D(basis, at))
+	HouseKitCrown.append_box(tool, Vector3(width, width, 0.07), Transform3D(basis, at))
 	var core := at + normal * 0.09
 	tool.set_color(Color(0.82, 0.035, 0.045))
-	HouseKitCrown._append_box(tool, Vector3(width * 0.73, width * 0.73, 0.13), Transform3D(basis, core))
+	HouseKitCrown.append_box(tool, Vector3(width * 0.73, width * 0.73, 0.13), Transform3D(basis, core))
 	tool.set_color(Color(1.0, 0.12, 0.09))
-	HouseKitCrown._append_box(tool, Vector3(width * 0.42, width * 0.42, 0.04), Transform3D(basis, core + normal * 0.08))
+	HouseKitCrown.append_box(tool, Vector3(width * 0.42, width * 0.42, 0.04), Transform3D(basis, core + normal * 0.08))
 
 
 static func piers(plan: Dictionary, side: int) -> Array[Dictionary]:
@@ -187,7 +187,7 @@ static func inlay(mesh: ArrayMesh, height: float, finish: int) -> void:
 					var facing := (edge - ridge).cross(high - low).normalized() * side
 					var left := edge if side < 0 else ridge
 					var right := ridge if side < 0 else edge
-					HouseKitCrown._emit_quad(tool, low + left, low + right, high + right, high + left, facing)
+					HouseKitCrown.emit_quad(tool, low + left, low + right, high + right, high + left, facing)
 				low = high
 	var metal := MaterialLibrary.standard(Color.WHITE, 0.23, 0, 0.72)
 	var surface := mesh.get_surface_count()
