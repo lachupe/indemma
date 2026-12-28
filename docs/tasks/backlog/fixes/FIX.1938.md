@@ -61,3 +61,7 @@ Cause: no hidden way up or down had a patch, chambers included: 295 of them on t
 ## Decisions and evidence
 
 First review: FIX FIRST, all five findings answered. A hidden end's record now says shell_cut, so the game draws no second well, floor cut or stand-in hatch in the patch's opening. Brows are chosen alike in tiles and patch. An open way stays open while the joint patch loads. A patch cuts only its own storey. Kept on purpose, against the acceptance's word 'floor': the ground lies level where the way will stand, found or not (FIX.725, as at hidden doors), since the game reads its floor heights from the tiles; no rock, floor or ceiling opens there.
+
+## Decisions and evidence
+
+Checked over all 458 patches of the map (370 hidden ways up and down): no rock left at a way's foot, over its opening or on its walk, no patch over another. 33 of 510 low mouths lose the rock edge between their two roofs, found or not, because a hidden way opens the rock that edge stands on. Ways at the side of their room have a joint patch with the neighbour's, in which a way back not found stays shut. Left: three seams under 0.8 (101156, 10335, 118907 up) and one shared edge without a hole (9445 up). Second review: FIX FIRST twice, both answered, then LAND. After the bake, pictures of 123225 up found and unfound, and of 119485 south.
