@@ -12,17 +12,15 @@ verification: {}
 # FEAT.875 — Posture menu (stand, rest, sleep) moves from the avatar to a button beside the smileys on the command line
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-28: "The sleep, rest, stand menu does not belong to the avatar. place it next to smileys icon?"
+Today: the state word under the portrait is the button (FEAT.803, unit_frame.gd posture, posture_menu).
+Outcome: a button beside the smileys button in the command line's row (console_panel.gd emote_button) opens the menu. The state word on the avatar stays as plain text.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The new button offers the same choices as today, by state (AvatarState.frame_choices), and dismount while riding; it is not shown or is greyed with its reason when nothing can be chosen.
+- Nothing on the avatar opens the posture menu any more. The own card at a click on the figure keeps its posture words.
+- It looks like its neighbour (size, hit area, tooltip) and fits small windows and every interface scale; pictures go to the user.
 
 ## Validation
 

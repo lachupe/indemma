@@ -12,17 +12,17 @@ verification: {}
 # FEAT.874 — Option, on by default: hide the client's automatic commands and their answers in the Transcript
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-28: "We need an option (on default) to hide the actual auto commands and their responses in transcript."
+Today: "Automatic commands in Log" (off) covers the Log only (console_panel.gd log_hides()); write_auto() always adds the "· info (auto: character sheet)" line to the Transcript.
+Outcome: one setting in Log & Transcript, on for everyone who never touched it, hides both the note and the answer. Off, both are shown.
+Related: FIX.2195 (an answer that leaked), FIX.1970 (the same lines in the Log).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- On (default): no automatic command and no answer to one in the Transcript, from any source in AutoCommands.SOURCES. What the player types, and its answer, always shows.
+- Off: the command and its answer are shown, also for those read quietly.
+- Changing it applies at once; the choice is kept over a restart.
+- Other players' and the world's lines between are never hidden.
 
 ## Validation
 
