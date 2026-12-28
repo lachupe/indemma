@@ -12,36 +12,31 @@ verification: {}
 # FEAT.849 — Fit the dwarven kit to smaller dwarven sites beyond the Blue Mountains halls, excluding Moria
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User on 28 December 2026 in Dwarven Kit
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> Start an extra worker to go over smaller places around blue mountains at first and the over the map, which have dwarven origin. Install dwarven kit.
+> Not in moria yet though, layout is too much off there.
+
+Build on FEAT.844. Start from the outer Blue Mountains, Lhun and Havens and inspect the other sites across the map. Keep each place's existing layout and masonry. Use the existing wall.kit_table in data/props/wall_kits.json and room.masonry in tools/found_gd/rooms/masonry_rule.gd. Preserve ADR 0074, 0186, 0190 and 0456.
+
+## Topic acceptance
+
+- The fitted kit appears on confirmed worked dwarven interiors in smaller places around the Blue Mountains and elsewhere.
+- Keep Moria and uncertain approaches out. Keep natural rock, mines cut into rock, worn details and other cultures intact.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Inspect the selected spaces against the descriptions and room kits. Compare worked walls, ceiling and clear openings in a western and a distant hall.
+- Recheck that a natural cave, a mixed place's other builders and Moria retain their former appearance.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+dwarven_hall_smoke, wall_kits_smoke and ceilings_smoke. Whole room views after integration.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Survey current baked room records, layout frames and the room seed. Scope by the existing kits and place table. Evidence in <storage>/ered1228/sites.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Started 28 December 2026. Branch feat/dwarf-sites-1228 from FEAT.844 at 50b1bb4d6d. Independent review, gate and visual check outstanding.
