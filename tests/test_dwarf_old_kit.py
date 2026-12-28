@@ -28,7 +28,7 @@ CHOSEN = [
     (CABIN, (878, 973)),
     ({"wall_kit": "finish_drape"}, (119730,)),
     ({"wall_kit": "dwarven", "masonry": "worked"}, (119386,)),
-    (KEPT, (119134, 95150, 13752, 120172, 119725, 119727, 119728)),
+    (KEPT, (95150, 13752, 120172, 119725, 119727, 119728)),
     ({"wall_kit": "dwarven_ruined"}, (766,)),
 ]
 FITTED = {"space:end-of-a-corridor-halls": "mm:807", "space:corridor-by-massive-metal-doors": "mume:4397749",
