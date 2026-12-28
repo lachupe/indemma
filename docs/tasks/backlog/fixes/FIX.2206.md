@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Hardening"
+verification: {"scenario": "the torch of 2300 hangs beside the east way, not in it"}
+topic_plan: "self"
+fast_check: "hung_ways_smoke"
+deep_check: "landing gate and pictures"
 ---
 
 # FIX.2206 — Room 2300: a wall torch stands in the mouth of the east way
