@@ -1217,16 +1217,16 @@ class StoreyField:
         if self.cut_box is None:
             return own
         cut = self.cut_into(x, y, base, True)
-        return own + (cut - own) * self.cut_share(x, y)
+        return own + self.cut_share(x, y, cut - own)
 
-    def cut_share(self, x, y):
-        """How far plan points are the patch's own (1) and not the tiles' (0): eased over CUT_BLEND in from its edges, but its far ends."""
+    def cut_share(self, x, y, of=1.0):
+        """`of` times how far plan points are the patch's own (1) and not the tiles' (0): eased over CUT_BLEND in from its edges, but its far ends."""
         x0, y0, x1, y1 = self.cut_box
         edges = [x - x0, y - y0, x1 - x, y1 - y]
         for far in self.cut_far:
             edges[far] = np.full(np.shape(x), 1e9)
         share = np.clip(np.minimum.reduce(edges) / CUT_BLEND, 0.0, 1.0)
-        return share * share * (3.0 - 2.0 * share)
+        return of * share * share * (3.0 - 2.0 * share)
 
     def distance(self, px, py, cut):
         """The field at plan points, its hidden ways cut (`cut`) or not, as the tiles have it."""
