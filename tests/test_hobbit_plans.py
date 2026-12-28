@@ -52,13 +52,16 @@ class HobbitPlans(unittest.TestCase):
             panes = sum(1 for name, _, _ in hobbit_parts.openings_of(TABLE["houses"][house]) if name.startswith("window"))
             self.assertEqual(sum(row["part"] == "window_pane" for row in rows), panes, house)
 
+    def test_the_errors_are_what_the_tool_writes(self):
+        self.assertEqual(hobbit_plans.error_table(), json.loads(hobbit_plans.ERRORS.read_text(encoding="utf-8")))
+
     def test_a_part_records_how_far_each_level_lies_from_the_one_before(self):
+        table = json.loads(hobbit_plans.ERRORS.read_text(encoding="utf-8"))["parts"]
         for house in hobbit_plans.SPANS:
             rows = {row["key"]: row for row in plan_of(house)["placements"] if "only" in row}
-            self.assertEqual({key for key, row in rows.items() if "errors" in row}, {"walls/near", "roof/near"}, house)
             held = {key: part_mesh.read(ROOT / "assets" / "house_parts" / f"{row['part']}.glb") for key, row in rows.items()}
             for kind in hobbit_plans.KINDS:
-                errors = rows[f"{kind}/near"]["errors"]
+                errors = table[rows[f"{kind}/near"]["part"].removesuffix("-near")]
                 self.assertLess(0.0, errors[0])
                 self.assertLess(errors[0], errors[1])
                 for error, (fine, coarse) in zip(errors, pairwise(hobbit_parts.LEVELS), strict=True):

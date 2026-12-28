@@ -13,6 +13,7 @@ from tools.house_lab import hobbit_parts, level_error, part_mesh
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data" / "house_kit" / "hobbit"
 OUTER = ROOT / "data" / "house_kit" / "outer" / "hobbit.json"
+ERRORS = ROOT / "data" / "house_kit" / "level_errors.json"
 ROWS = Path(__file__).resolve().with_name("hobbit_rows.json")
 PART = "hobbit/"
 KINDS = ("walls", "roof")
@@ -44,12 +45,15 @@ def errors_of(house, kind):
     return [first, max(off(near, far), off(middle, far), first)]
 
 
+def error_table():
+    return {"schema": "house-kit-level-errors-1", "parts": {f"{PART}{house}-{kind}": errors_of(house, kind) for house in SPANS for kind in KINDS}}
+
+
 def anchor(house, kind, level, look, words):
     file = f"{house}-{kind}-{level}"
     low, high = mesh_box([file])
     colours = {surface: dict(zip(("material", "colour"), look[word], strict=True)) if word else {"material": "tile", "colour": ""} for surface, word in words}
-    errors = {"errors": errors_of(house, kind)} if level == hobbit_parts.NEAR else {}
-    return {"key": f"{kind}/{level}", "part": PART + file, "shape": "anchor", "role": "exterior", "layer": "roof" if kind == "roof" else "walls", "only": level, **errors,
+    return {"key": f"{kind}/{level}", "part": PART + file, "shape": "anchor", "role": "exterior", "layer": "roof" if kind == "roof" else "walls", "only": level,
             "origin": [0.0, 0.0, 0.0], "size": rounded(high - low), "yaw": 0.0, "pitch": 0.0, "material": colours["body"]["material"], "surfaces": colours}
 
 
@@ -100,9 +104,10 @@ def outer_row(house, spec):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Writes the plans of the hobbit houses that rooms can name, from data/house_kit/hobbit_houses.json and the parts")
+    parser = argparse.ArgumentParser(description="Writes the plans of the hobbit houses that rooms can name, and how far the levels of their parts lie apart, from data/house_kit/hobbit_houses.json and the parts")
     parser.add_argument("--out", type=Path, default=OUT)
     parser.add_argument("--outer", type=Path, default=OUTER)
+    parser.add_argument("--errors", type=Path, default=ERRORS)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     table = json.loads(hobbit_parts.TABLE.read_text(encoding="utf-8"))
@@ -114,6 +119,8 @@ def main():
     args.outer.parent.mkdir(parents=True, exist_ok=True)
     args.outer.write_text(json.dumps({"schema": "house-kit-outer-1", "spaces": spaces}, separators=(",", ":")) + "\n", encoding="utf-8")
     print(*spaces)
+    args.errors.parent.mkdir(parents=True, exist_ok=True)
+    args.errors.write_text(json.dumps(error_table(), indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

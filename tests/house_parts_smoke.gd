@@ -258,11 +258,17 @@ func recorded_errors() -> void:
 	check_eq(level_errors(levelled([0.1, 0.3]) + levelled([0.2, 0.25])), [0.2, 0.3], "Parts drawn as one take the largest error among them")
 	check_eq(level_errors(levelled([0.01, 0.3]) + levelled([])), [plain[0], 0.3], "A part without a recorded error counts with the common one")
 	var plan := TypedRead.dict_of(JsonFile.fixed("res://data/house_kit/hobbit/great-house.json"))
+	var table := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(HouseKitParts.ERRORS_PATH)), "parts")
 	var recorded: Array = []
 	for each: Dictionary in TypedRead.arr(plan, "placements"):
-		if each.has("errors"):
-			recorded.append(TypedRead.arr(each, "errors"))
-	check(recorded.size() > 1, "The parts of a hobbit house carry their errors")
+		var level := TypedRead.text(each, "only")
+		if not level.is_empty():
+			var part := TypedRead.text(each, "part")
+			var own := TypedRead.arr(table, part.trim_suffix("-" + level))
+			check(not own.is_empty(), "The table holds the errors of %s" % part)
+			check_eq(HouseKitParts.errors_for(part, level), own, "%s counts with the errors of the table" % part)
+			recorded.append(own)
+	check_eq(HouseKitParts.errors_for("no/such-part-near", "near"), plain, "A part the table does not hold keeps the common errors")
 	for node: MeshInstance3D in poured(plan):
 		if node.mesh.has_meta(GpuReadback.WHOLE):
 			var held: Array = node.mesh.get_meta(GpuReadback.WHOLE)

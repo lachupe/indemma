@@ -11641,10 +11641,10 @@
   },
   {
    "id": "house.level_error",
-   "sees": "how large a pixel has to be, in metres, before a hobbit house is drawn with its middle or far level: the measured distance between the surfaces of the levels, that 95 percent of the worst surface of the part stays within, the far level's never under the middle's. Parts drawn as one mesh take the largest among them. A part that records none counts with HouseKitParts.LEVEL_ERRORS",
+   "sees": "how large a pixel has to be, in metres, before a hobbit house is drawn with its middle or far level: the measured distance between the surfaces of the levels, that 95 percent of the worst surface of the part stays within, the far level's never under the middle's. Parts drawn as one mesh take the largest among them. A part the table does not hold counts with HouseKitParts.LEVEL_ERRORS",
    "stage": "house kit export",
    "owner": "tools/house_lab/hobbit_plans.py:errors_of",
-   "record": "data/house_kit/hobbit/<house>.json and data/house_kit/outer/hobbit.json: `errors` [middle, far] on the near row of a part",
+   "record": "data/house_kit/level_errors.json `parts`: [middle, far] of a part, by its name without the level",
    "readers": [
     "src/runtime/houses/house_kit_parts.gd",
     "src/runtime/houses/house_kit_crown.gd"

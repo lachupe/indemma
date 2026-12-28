@@ -328,7 +328,7 @@ def loaf(block, openings, turf, level=NEAR):
     waves = [(lot.uniform(0.6, 1.7), lot.uniform(0.6, 1.7), lot.uniform(0.0, 6.0)) for _ in range(4)]
     made = Solid("body", smooth=62.0 if turf else 50.0)
     arc = {NEAR: 5, MIDDLE: 3, FAR: 3}[level]
-    least = 2.8 if level == NEAR else 8.0
+    least = {NEAR: 2.8, MIDDLE: 8.0, FAR: 5.0}[level]
     doors = any(name.startswith("door") for name, _, _ in block.get("front", []))
     each = [max(1, math.ceil(2 * (half - block["corner"]) / gap)) for half, gap in zip((block["half"][1], block["half"][0]) * 2, (least, least, least, min(least, {NEAR: 0.9, FAR: 1.0}.get(level, 1.8)) if doors else least), strict=True)]
     slope = math.hypot(deep, rise)

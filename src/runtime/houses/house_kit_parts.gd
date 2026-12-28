@@ -2,6 +2,7 @@ class_name HouseKitParts
 extends RefCounted
 
 const PATH: String = "res://data/house_kit/parts.json"
+const ERRORS_PATH: String = "res://data/house_kit/level_errors.json"
 const SHAPES: StringName = &"house_part_shapes"
 const LEAST: float = 0.001
 const FLUSH: float = 0.95
@@ -178,6 +179,16 @@ class Bay:
 
 static func table() -> Dictionary:
 	return TypedRead.dict_of(JsonFile.fixed(PATH))
+
+
+static func errors_for(part: String, level: String) -> Array[float]:
+	var parts := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(ERRORS_PATH)), "parts")
+	var recorded := TypedRead.arr(parts, part.trim_suffix("-" + level))
+	if recorded.is_empty():
+		return LEVEL_ERRORS
+	var errors: Array[float] = []
+	errors.assign(recorded)
+	return errors
 
 
 static func kit_for(family: String, state: String) -> Dictionary:
@@ -488,14 +499,15 @@ static func _fill_file(out: Fill, at: int, row: Dictionary, stock: Stock) -> voi
 	var pose := Transform3D(turn_of(row), point(row, "origin"))
 	var surfaces := TypedRead.dict(row, "surfaces")
 	out.taken[at] = Level.BOTH
-	for shape: Dictionary in stock.part(TypedRead.text(row, "part")):
+	var part := TypedRead.text(row, "part")
+	var only := TypedRead.text(row, "only")
+	var errors := errors_for(part, only)
+	for shape: Dictionary in stock.part(part):
 		var laid := lay(shape, pose, Vector3.ONE, Vector3.ZERO, Vector3.ONE)
 		_finish(laid, TypedRead.dict_of(surfaces.get(shape["surface"], row)))
 		laid.alone = true
-		laid.only = TypedRead.text(row, "only")
-		if row.has("errors"):
-			laid.errors = [] as Array[float]
-			laid.errors.assign(TypedRead.arr(row, "errors"))
+		laid.only = only
+		laid.errors = errors
 		out.keep(laid, given)
 
 
