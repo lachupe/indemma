@@ -10,13 +10,12 @@ verification: {"visual": "No roof or trunk changes shape in one visible step whi
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "tree_foliage_smoke"
 deep_check: "Matched zoom sweep at 1882 and 1950"
-stage: "in-progress"
+review: {"reviewer": "independent indemma-reviewer", "day": "2026-12-29", "sha": "9cc1b8a23189", "verdict": "land", "check": ["test_wood_levels.py"], "source": "storage/trees794/eight/review.md, Final look at 9cc1b8a231", "topic": {}, "recorded_by": "7853f2d2-9086-5c16-a7d8-40d25d6479d2"}
+implementers: ["7853f2d2-9086-5c16-a7d8-40d25d6479d2", "Improving visuals track"]
+stage: "handed-over"
 branch: "fix/2191-level-error"
 worktree: "mume3d-levels-1228"
-stage_note: "Diagnosis, sweep on main running"
 assignment: {"session": "7853f2d2-9086-5c16-a7d8-40d25d6479d2", "name": "Improving visuals track", "machine": "archalpha", "worktree": "mume3d-levels-1228", "branch": "fix/2191-level-error", "started": "2026-12-28T16:36:50Z"}
-implementers: ["7853f2d2-9086-5c16-a7d8-40d25d6479d2", "Improving visuals track"]
-review: {"reviewer": "independent indemma-reviewer", "day": "2026-12-29", "sha": "9cc1b8a23189", "verdict": "land", "check": ["test_wood_levels.py"], "source": "storage/trees794/eight/review.md, Final look at 9cc1b8a231", "topic": {}, "recorded_by": "7853f2d2-9086-5c16-a7d8-40d25d6479d2"}
 ---
 
 # FIX.2191 — Thatched roofs and tree trunks jump to a much simpler shape while zooming at play distance
