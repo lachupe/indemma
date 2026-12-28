@@ -315,7 +315,11 @@ unlabelled `#action PATTERN=` with no commands takes that one away (powwow). Eve
 fires, in file order. An action may send to MUME (the player's own; keeping within MUME's rules is the player's call);
 a shipped one would only show. Lines are heard from `MMapper.Terminal.Output` of source `mud` or `simulated-output`
 (`CommandEngine.hear_output()`: whole lines, the prompt at a go-ahead heard by none, a glued prompt taken off by
-`LineFates.clean()`). An action never hears a line that arrives while a command
+`LineFates.clean()`). An action ignores what is said (FEAT.871): in a line the core marks as speech (say, tell, narrate, shout,
+yell, song, pray) the quoted words, and the whole of an emote, set none off, so `^&3 unlocks the $1.` is deaf to
+`Bob tells you 'Orc unlocks the gate.'`. A rule written for speech has a word of its own outside the quotes
+(`^$1 tells you '&2'`) and still fires; so do socials. Without the core's ranges (a separate MMapper) every line is heard as before.
+The rule is `PowwowPattern::capturesUnsaid()` in indemma-libs. An action never hears a line that arrives while a command
 runs (what that command produced: the loop bound), nor anything while no character is in the game (`CommandEngine.listening`); each run is bounded as an alias's; one firing more than
 `FIRE_LIMIT` times in `FIRE_WINDOW_S` is switched off for the session and says so.
 

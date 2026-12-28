@@ -168,7 +168,7 @@ const SHAPES: Dictionary = {
 		"log": NUMBER, "packages": LIST, "quiet": NUMBER, "role": TEXT, "trade": NUMBER, "upstream": TEXT, "viewer": TEXT},
 	Protocol.MMAPPER_SHOP_LIST: {"complete": FLAG, "paged": FLAG, "rows": [LIST, {}, {"price_exact": FLAG}, 0]},
 	Protocol.MMAPPER_TERMINAL_OUTPUT: {"text": TEXT, "source": TEXT, "goAhead": BOOL, "format": TEXT,
-		"encoding": TEXT},
+		"encoding": TEXT, "xml": LIST},
 	Protocol.MMAPPER_TIME_STATE: {"dawnHour": NUMBER, "day": NUMBER, "duskHour": NUMBER, "hour": NUMBER,
 		"minute": NUMBER, "month": NUMBER, "monthName": TEXT, "moon": {"level": WHOLE, "waxing": FLAG, "zenithMinute": WHOLE},
 		"phase": TEXT, "precision": TEXT, "season": TEXT, "secondsPerHour": NUMBER, "weekday": TEXT, "year": NUMBER},
