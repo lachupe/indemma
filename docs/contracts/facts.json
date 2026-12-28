@@ -21172,6 +21172,24 @@
    "drawn_check": "tests/test_city_fillers.py (the laid house stands inside its cell, is shown with its anchor room, and no side piece reaches into the cell)",
    "ticket": "FEAT.278",
    "state": "open"
+  },
+  {
+   "id": "falls.floor_below",
+   "sees": "which room is the floor under a chasm, so the rooms stepping into it stand over it",
+   "stage": "land solve",
+   "owner": "bake/water/falls.py:fall_groups",
+   "record": "",
+   "readers": [
+    "bake/land/story.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_falls.py"
+   ],
+   "drawn_check": "tests/test_falls.py (the story's fall floor on a made-up map with hand heights)",
+   "ticket": "FIX.2099",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
