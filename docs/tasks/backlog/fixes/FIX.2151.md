@@ -5,8 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
-verification: {}
+owner: "Bugfixing Ten 1227"
+verification: {"scenario": "101673 n, 5521 w, 14150 w and 117822 n read as their words say, no other side made worse"}
+topic_plan: "self"
+fast_check: "the new regression test"
+deep_check: "landing gate"
+implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+stage: "in-progress"
+branch: "fix/2150-up-down-sides-1228"
+worktree: "bugfix-lead-1227"
+assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/2150-up-down-sides-1228", "started": "2026-12-28T10:04:01Z"}
 ---
 
 # FIX.2151 — Four walls are still read up or down wrongly by the word rule: 101673 north, 5521 west, 14150 west, 117822 north
