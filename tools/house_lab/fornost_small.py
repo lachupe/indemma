@@ -70,6 +70,7 @@ GROUND_STEP = (0.22, 0.56)
 STREET_HALF = 0.17
 YARD_TRIES = 260
 FACE_LEAST = 0.02
+LEVEL_BACK = 0.02
 CELL_AT = (218, -28)
 GEM = "gem.fornost-town"
 APPROACH = ((-1.3, 14.0, 2.2), (-1.3, 12.6, 2.2), (-1.0, 11.0, 1.95), (-0.35, 9.4, 1.35), (0.0, 8.2, 0.85), (0.0, 7.3, 0.6))
@@ -238,9 +239,19 @@ def add_ground(builder: MeshBuilder, town: dict, lod: int) -> None:
     small_ground.lay(builder, np.linspace(-GATE_WIDTH / 2, GATE_WIDTH / 2, 3 if lod < 2 else 2), np.linspace(SOUTH, BED, 4 if lod < 2 else 2),
                      lambda _x, _z: GROUND_LIFT, lambda _x, _z: 1.0, lambda _x, _z: GROUND_LIFT,
                      lambda x, z: small_streets.mix(PAVING, small_ground.painted(town["patch"], x, z), small_streets.step(SOUTH, BED, z)))
+    road = len(builder.indices)
     small_approach.cobbled(builder, APPROACH, lambda x, z: max(0.0, town["land"](x, z)) if z < BED else town["land"](x, z), lod, "fornost-approach")
+    give_back(builder, road)
     if lod < 2:
         add_pond(builder, town, lod)
+
+
+def give_back(builder: MeshBuilder, first: int) -> None:
+    for at in range(first, len(builder.indices), 3):
+        corners = [np.array(builder.verts[k]) * (-1.0, 1.0, -1.0) for k in builder.indices[at:at + 3]]
+        tilt = np.cross(corners[1] - corners[0], corners[2] - corners[0])
+        if math.hypot(tilt[0], tilt[2]) > LEVEL_BACK * abs(tilt[1]):
+            builder.add_tri(corners[0], corners[2], corners[1], np.array(builder.cols[builder.indices[at]][:3]))
 
 
 def add_pond(builder: MeshBuilder, town: dict, lod: int) -> None:
@@ -517,6 +528,11 @@ def add_plan(builder: MeshBuilder, town: dict, anchor: str, plan: dict, material
             builder.add_fan(above_ground([placed(p) for p in [bottom, bottom + across, bottom + across + up, bottom + up]]), DARK)
 
 
+def ridge(plan: dict) -> float:
+    faces = small_form(plan["placements"])["faces"]
+    return max([plan["wall_top"], *(float(face[i + 1]) for face in faces for i in range(1, len(face), 3))])
+
+
 def add_houses(builder: MeshBuilder, town: dict, lod: int) -> None:
     materials = load(MATERIAL_FILE)
     if lod < 2:
@@ -531,7 +547,7 @@ def add_houses(builder: MeshBuilder, town: dict, lod: int) -> None:
             groups.setdefault((int(x // 2.5), int(y // 2.5)), []).append((rooms, plan))
         for group in groups.values():
             boxes = [bounds(town, rid) for rooms, _ in group for rid in rooms if town["rooms"][rid][4] == 0]
-            top = max(plan["wall_top"] for _, plan in group) * VERTICAL
+            top = max(ridge(plan) for _, plan in group) * VERTICAL
             left, near = min(b[0] for b in boxes), min(b[1] for b in boxes)
             right, far = max(b[2] for b in boxes), max(b[3] for b in boxes)
             builder.add_box(left, 0.0, near, right, top, far, STONE, WOOD)

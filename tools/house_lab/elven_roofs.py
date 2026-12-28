@@ -183,13 +183,16 @@ def place_of(looks: dict, frame: str) -> dict:
 
 def looks_for(looks: dict, place: dict) -> dict:
     own = looks["places"][place["ornament_of"]]["ornament"] if "ornament_of" in place else place.get("ornament")
-    if not own:
+    said = place.get("dress", {})
+    if own:
+        source = looks["looks"][own["from"]]
+        dress = {**source["dress"], **own["dress"]}
+        dress["arcade"] = {**source["dress"]["arcade"], **own["dress"]["arcade"]}
+        ornament = {"dress": dress, "made_of": source["made_of"], "patina": own["patina"], "trim": own["trim"]}
+        looks = {**looks, "looks": {name: {**look, **ornament} for name, look in looks["looks"].items()}}
+    if not said:
         return looks
-    source = looks["looks"][own["from"]]
-    dress = {**source["dress"], **own["dress"]}
-    dress["arcade"] = {**source["dress"]["arcade"], **own["dress"]["arcade"]}
-    ornament = {"dress": dress, "made_of": source["made_of"], "patina": own["patina"], "trim": own["trim"]}
-    return {**looks, "looks": {name: {**look, **ornament} for name, look in looks["looks"].items()}}
+    return {**looks, "looks": {name: {**look, "dress": {**look["dress"], **said}} if "dress" in look else look for name, look in looks["looks"].items()}}
 
 
 def buildings_in(world, rows: dict, place: dict, names: Names) -> dict[str, dict]:
