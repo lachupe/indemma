@@ -74,3 +74,7 @@ place_vertical (bake/layout_py/storeys.py and its GDScript twin) drops an entran
 - remaining: after the bake: map_smoke; look at 7642-7880, 111823-111830, 112145-112146
 - source: storage/topics/bugfixing-1224b/review-independent-79.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+- 2026-12-28 on baked main 6bd69ee953: map_smoke green (storage/rented/results/probe-look-nb4-1228-1228-094326-490157).
