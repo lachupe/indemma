@@ -11,12 +11,13 @@ verification: {"scenario": "the Shepherdess' cabin shows its kit cabin with the 
 topic_plan: "self"
 fast_check: "entrance_models_smoke"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/2209-cabin-kit-1228"
-worktree: "mume3d-bf-2208"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2208", "branch": "fix/2209-cabin-kit-1228", "started": "2026-12-28T18:33:32Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "c3dd84469fa8", "verdict": "land", "check": ["entrance_models_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-119.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+stage: "baking"
+branch: "fix/2209-cabin-kit-1228"
+worktree: "mume3d-bf-2208"
+stage_note: "package nb9"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2208", "branch": "fix/2209-cabin-kit-1228", "started": "2026-12-28T18:33:32Z"}
 ---
 
 # FIX.2209 — Shepherdess' cabin 580 keeps its old model although its kit cabin exists

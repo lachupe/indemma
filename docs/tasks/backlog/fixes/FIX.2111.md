@@ -12,9 +12,10 @@ fast_check: "tests/room_moves_smoke.gd"
 deep_check: "landing gate"
 track: "Bugfixing"
 implementers: ["Bugfixing", "Bugfixing Ten 1227", "Sonnet worker fix-2111", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-stage: "in-progress"
+stage: "baking"
 branch: "fix/bugfixing-nobake-1228h"
 worktree: "mume3d-bf-1776"
+stage_note: "package nb9"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-nobake-1228h", "started": "2026-12-28T19:54:51Z"}
 ---
 

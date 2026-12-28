@@ -12,9 +12,10 @@ topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
+stage: "baking"
 branch: "fix/bugfixing-nobake-1228h"
 worktree: "mume3d-bf-1776"
+stage_note: "package nb9"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-nobake-1228h", "started": "2026-12-28T19:54:45Z"}
 ---
 
