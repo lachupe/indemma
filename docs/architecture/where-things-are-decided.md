@@ -768,4 +768,6 @@ with no row has no owner: add the row in the same branch as the code that decide
 | which cells of a city block that hold no room have a building (a filler: walls with one open doorway toward a street where one can stand, no room or exit), in which drawn house's walls (the city's culture and state), and which room it is shown with (`cell.filler`) | 7s side pieces | `bake/side_pieces/city_fillers.py:load` | none | open (FEAT.278) |
 | a resized cave room's rock faces and hung things follow its shell's floor and walls at the room's own size (`cave.field_stretch`) | runtime props | `src/runtime/ground/cave_room_field.gd:of_room` | none | settled (FIX.2007) |
 | what ground the top of a drop wears on a city or road room's side: the side's pavement where it has one, else the room's floor (`street.side_ground`) | game runtime | `src/runtime/houses/street_dressing.gd:side_ground` | none | settled (FIX.2018) |
+| which kinds (discoveries, tickets, avatar) this install shares (`share.kinds`) | game runtime | `src/runtime/features/finds_share.gd:shares` | none | settled (FEAT.880) |
+| which words of a reply to examining a thing are the thing's own, kept and sent (`item.words`) | game runtime | `src/runtime/session/thing_words.gd:of` | none | settled (FIX.2224) |
 <!-- end of the facts table -->

@@ -56,14 +56,14 @@ func lost() -> void:
 	time[0] += LookExchange.REFUSED_MS
 
 func lost_answers() -> void:
-	share.set_joined(true)
+	share.set_shares(DataProgramDialog.all_of(true))
 	played = {"name": "tester", "avatar": MINE}
 	answer(200, {"ok": true, "looks": {}})
 	lost()
-	share.set_joined(false)
+	share.set_shares(DataProgramDialog.all_of(false))
 	check_eq(method(), HTTPClient.METHOD_DELETE, "a first avatar whose answer was lost may be on the server: Opt out takes it back")
 	lost()
-	share.set_joined(true)
+	share.set_shares(DataProgramDialog.all_of(true))
 	answer(200, {"ok": true, "looks": {}})
 	check_eq(method(), HTTPClient.METHOD_PUT, "taken back, the answer lost, joined again: the avatar is given again")
 	answer(200, {"ok": true})
@@ -74,7 +74,7 @@ func lost_answers() -> void:
 	answer(200, {"ok": true})
 	time[0] += LookExchange.FETCH_MS
 	exchange.sending(exchange.next_job())
-	share.set_joined(false)
+	share.set_shares(DataProgramDialog.all_of(false))
 	share.busy = "look"
 	share.took_answer(HTTPRequest.RESULT_SUCCESS, 200, JSON_TYPE,
 		JSON.stringify({"ok": true, "looks": {PlayerLooks.scrambled("Mirel"): "elf--cleric--male--01"}}).to_utf8_buffer())
@@ -101,13 +101,13 @@ func jobs() -> void:
 	exchange.own_look = func() -> Dictionary: return played
 	exchange.clock = func() -> int: return time[0]
 	share.exchange = exchange
-	share.consent_changed.connect(exchange.consent)
+	share.consent_changed.connect(func() -> void: exchange.consent(share.shares[FindsShare.LOOK]))
 	share.install_id = "e".repeat(32)
 	share.token = "t"
 	check(not exchange.active and method() == -1, "a headless or scripted run never asks the server")
 	exchange.active = true
 	check(method() == -1, "without consent nothing is asked and nothing is told")
-	share.set_joined(true)
+	share.set_shares(DataProgramDialog.all_of(true))
 	check_eq(method(), HTTPClient.METHOD_GET, "in the program the list is fetched first")
 	var stranger: String = PlayerLooks.scrambled("Mirel")
 	answer(200, {"ok": true, "looks": {stranger: "elf--cleric--male--01"}})
@@ -143,12 +143,12 @@ func jobs() -> void:
 	answer(200, {"ok": true, "looks": {}})
 	share.busy = "look"
 	exchange.sending(exchange.next_job())
-	share.set_joined(false)
+	share.set_shares(DataProgramDialog.all_of(false))
 	share.took_answer(HTTPRequest.RESULT_SUCCESS, 200, JSON_TYPE, '{"ok":true}'.to_utf8_buffer())
 	check_eq(method(), HTTPClient.METHOD_DELETE, "Opt out while the avatar is on its way still takes it back")
 	exchange.sending(exchange.next_job())
 	share.busy = "look"
-	share.set_joined(true)
+	share.set_shares(DataProgramDialog.all_of(true))
 	share.took_answer(HTTPRequest.RESULT_SUCCESS, 200, JSON_TYPE, '{"ok":true}'.to_utf8_buffer())
 	answer(200, {"ok": true, "looks": {}})
 	check_eq(method(), HTTPClient.METHOD_PUT, "Join while it is taken back gives it again")
@@ -159,7 +159,7 @@ func jobs() -> void:
 	again.load_config()
 	check(not again.looks_given.is_empty(), "a restart remembers that there is a look to take back")
 	again.free()
-	share.set_joined(false)
+	share.set_shares(DataProgramDialog.all_of(false))
 	check(looks.shared.is_empty() and method() == HTTPClient.METHOD_DELETE, "Opt out forgets the list and takes the own avatar off the server")
 	answer(503, {"ok": false})
 	check(not share.looks_given.is_empty() and method() == -1, "a server in trouble: kept for later")
@@ -167,7 +167,7 @@ func jobs() -> void:
 	answer(200, {"ok": true, "deleted": 1})
 	check(share.looks_given.is_empty() and method() == -1, "taken back once")
 	lost_answers()
-	share.set_joined(true)
+	share.set_shares(DataProgramDialog.all_of(true))
 	played = {"name": "tester", "avatar": MINE}
 	answer(401, {"ok": false, "error": "unknown install"})
 	check(not share.registered(), "a token the server no longer knows registers anew")

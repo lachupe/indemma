@@ -593,14 +593,18 @@ room's objects (`examine <keyword>`), then carried and worn items once the room 
   objects. Chosen in Game › Examine automatically, or `collect on|off|developer|careful|status` (on is the last mode).
   The eye in the top strip (`CollectorPill`) tells Developer, Careful, Shunned m:ss or Disabled; a click opens its menu:
   On (off gives Disabled, on the last mode), a line, the kinds. A test run starts Disabled.
-- **Consent** (FEAT.865; the user, 2026-12-28: "No consent given, no capture"): `allowed` follows
-  `FindsShare.consent_changed`. Without it no look goes out, whatever the mode, and a click opens the data collection
-  program's page. The capture has the same rule. `FindsShare.TERMS` is the version of the page's words: who agreed to an older one is asked again.
-- **Looks on the server** (FEAT.872): with consent `LookExchange` fetches the list of all given avatars when the character is
+- **Consent** (FEAT.865, FEAT.880, ADR 0584): `FindsShare.shares` holds three choices, each off until ticked: `world` (what
+  play discovers), `tickets`, `look` (the avatar). `consent_changed` tells every reader. The collector and the room
+  comparison follow `world`: without it no look goes out, whatever the mode, and a click opens the program's page. The
+  capture, never sent, is allowed while anything is shared. A choice taken back deletes what waits of its kind
+  (`drop_unshared()`), and only shared kinds are sent (`may_go()`). `FindsShare.TERMS` is the version of the page's words: who agreed to an older one is asked again.
+- **What a thing's description is** (`ThingWords`, FIX.2224): a player's, a corpse's, a board's or a living creature's reply is not
+  kept as an object's, and of a container only the words before its contents.
+- **Looks on the server** (FEAT.872): while the avatar is shared `LookExchange` fetches the list of all given avatars when the character is
   in the game and every hour after (`GET /v1/looks`), and gives the played character's own only when it differs from what this
   installation last gave for that name (`looks_given` in `install.cfg`), never because the list names another: an answer to
   somebody else's claim would show who is playing. A name travels only as `PlayerLooks.scrambled()`. The list lives in memory. The newer of a tell and the server's
-  word is drawn; the player's own character never follows either. Opt out sends `DELETE /v1/looks`, retried after a
+  word is drawn; the player's own character never follows either. Unticking it sends `DELETE /v1/looks`, retried after a
   restart until the server took it. A server without the route is asked again after half an
   hour. `FindsShare` does the sending; a headless or scripted run never asks.
 

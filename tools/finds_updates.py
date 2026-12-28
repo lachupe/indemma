@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -37,6 +38,9 @@ STORES = {"items": ("data/items/items.json", "items"), "exits": ("data/world/exi
 ROOM_FIELDS = ("name", "description", "area", "terrain")
 DECIDED = ("taken", "dropped")
 MISSING = object()
+SOMEBODY = re.compile(r"(?i)\(linkless\)|\bcorpse of\b")
+NO_THING = re.compile(r"(?m)\bis in (an? )?\w+ condition\b|^OB: +-?\d+%|^(- )?\d+#: |messages? \(out of")
+INSIDE = re.compile(r"(?m)^In .*\((here|carried|used|worn)\) ?:")
 
 
 def stored_updates(out: Path) -> list[dict]:
@@ -54,8 +58,24 @@ def stored_updates(out: Path) -> list[dict]:
     return sorted((r for i, r in seen.items() if i not in decided), key=lambda r: (r.get("created_at", ""), r["id"]))
 
 
+def thing_words(key: str, reply: str) -> str:
+    if SOMEBODY.search(key) or NO_THING.search(reply):
+        return ""
+    inside = INSIDE.search(reply)
+    return reply[:inside.start()].strip() if inside else reply
+
+
+def private(payload: dict) -> bool:
+    if payload.get("store") != "items":
+        return False
+    key, reply = str(payload.get("key") or ""), str((payload.get("entry") or {}).get("description") or "")
+    return bool(SOMEBODY.search(key)) or (reply != "" and thing_words(key, reply) != reply)
+
+
 def valid(record: dict) -> bool:
     payload = record.get("payload") or {}
+    if not isinstance(payload.get("entry"), dict) or private(payload):
+        return False
     return (payload.get("store") in STORES and isinstance(payload.get("key"), str) and payload["key"] != ""
             and isinstance(payload.get("entry"), dict))
 

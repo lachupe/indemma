@@ -79,7 +79,7 @@ func check_flow() -> void:
 	var share := FindsShare.new()
 	share.root = folder
 	share.load_config()
-	share.set_joined(true)
+	share.set_shares(DataProgramDialog.all_of(true))
 	var grabs: Array[int] = [0]
 	var asked_before: Array[int] = []
 	share.grab = func() -> Image:
@@ -165,29 +165,29 @@ func check_held(base: String) -> void:
 		return gradient(320, 180)
 	var id: String = "6".repeat(32)
 	var waiting: Dictionary = share.queue_request(request(id))
-	check(str(waiting["message"]).contains("join") and share.held.size() == 1 and grabs[0] == 1 and share.asking.is_empty(),
+	check(str(waiting["message"]).contains("tick") and share.held.size() == 1 and grabs[0] == 1 and share.asking.is_empty(),
 		"held for the program: the screen is taken when the request is typed, no picture question yet")
-	share.dialog.confirmed.emit()
+	share.dialog.everything_button.pressed.emit()
 	check(share.enabled and share.held.is_empty() and share.asking.size() == 1 and share.outbox().is_empty() and grabs[0] == 1,
 		"Join: the held request asks the picture question, with the screen already taken")
 	share.picture_dialog.confirmed.emit()
 	var outbox: String = folder.path_join("outbox")
 	check(share.outbox().size() == 1 and FileAccess.file_exists(outbox.path_join(id + FindsShare.PICTURE_SUFFIX)),
 		"Attach: the held request goes with the picture of the screen as it was when typed")
-	share.set_joined(false)
+	share.set_shares(DataProgramDialog.all_of(false))
 	check(share.outbox().is_empty() and share.pictures().is_empty(), "opting out deletes the request and its picture")
-	share.set_joined(true)
+	share.set_shares(DataProgramDialog.all_of(true))
 	share.queue_request(request("8".repeat(32)))
-	share.set_joined(false)
+	share.set_shares(DataProgramDialog.all_of(false))
 	share.answer_picture(RequestPictureDialog.YES)
-	share.set_joined(true)
+	share.set_shares(DataProgramDialog.all_of(true))
 	check(share.outbox().is_empty() and share.asking.is_empty(), "a request waiting for its picture answer goes with the program")
-	share.set_joined(false)
+	share.set_shares(DataProgramDialog.all_of(false))
 	grabs[0] = 1
 	share.set_picture_mode(FindsShare.PICTURE_NEVER)
 	var never: String = "7".repeat(32)
 	share.queue_request(request(never))
-	share.set_joined(true)
+	share.set_shares(DataProgramDialog.all_of(true))
 	check(grabs[0] == 1 and share.asking.is_empty() and share.outbox().size() == 1
 		and not FileAccess.file_exists(outbox.path_join(never + FindsShare.PICTURE_SUFFIX)),
 		"never: a held request goes on Join with no grab and no question")

@@ -288,16 +288,15 @@ project with the room it is about and the map's version. It changes nothing in y
 on your computer and is sent later; the Log says what became of it. In Discovery mode you can report only rooms your
 character has entered.
 
-You can send reports only as a member of the **data collection program**. The game asks once whether you want to join.
-To join or opt out later, open **Settings › Profiles & Data › Data collection program…**. Nothing in this list is sent
-unless you are a member.
+The game asks once what you want to share: **what you discover**, **your tickets and bug reports**, **your avatar**. Each is off
+until you tick it. Change it at any time under **Settings › Profiles & Data › Data collection program…**.
 
-- While you are a member, the game also sends what it **learns as you play** about items, exits, mobs and
-  rooms that differ from the map. These records
-  do not carry your character's name.
-- When you join you may say **how to reach you** with questions or feedback: a Discord name, an email address or a MUME
+- **What you discover**: what MUME writes about creatures, objects, exits and items, and rooms that differ from the map. It
+  does not carry your character's name. While it is on, the game also examines new things by itself; the eye at the top right turns that off.
+- **Your avatar**: other players who share theirs see you with it. Your name goes only in scrambled form.
+- **Your tickets**: reports are sent only while this is ticked. You may say **how to reach you** with questions or feedback: a Discord name, an email address or a MUME
   character name. It is optional. It goes with your reports, only the project sees it, and it is never published. Change or
-  clear it in the same window: the change goes with your next report. Opting out clears it there too.
+  clear it in the same window: the change goes with your next report. Unticking tickets clears it there too.
 - Each report carries your character's name and the client's version. A bug report also carries the game's recent
   errors and details of your system, such as the graphics card and memory.
 - The game asks whether to **add a picture**. The picture shows your whole screen as you saw it, **including open
@@ -309,8 +308,8 @@ unless you are a member.
 
 Open **Settings › Profiles & Data › Send report about this run…** before exiting.
 Confirm to send frame statistics so far, timings for up to 12 slow frames, graphics settings, system details and versions.
-You need not be a member. The project receives the report under the installation ID. Chat, commands, character names and screenshots stay out.
-Offline reports retry automatically. Sending a report leaves your data collection choice unchanged.
+You need not share anything else. The project receives the report under the installation ID. Chat, commands, character names and screenshots stay out.
+Offline reports retry automatically. Sending a report leaves your sharing choices unchanged.
 
 ## Logging off
 

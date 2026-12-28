@@ -21617,6 +21617,44 @@
    "drawn_check": "tests/crest_ground_smoke.gd",
    "ticket": "FIX.2018",
    "state": "settled"
+  },
+  {
+   "id": "share.kinds",
+   "sees": "which kinds (discoveries, tickets, avatar) this install shares",
+   "stage": "game runtime",
+   "owner": "src/runtime/features/finds_share.gd:shares",
+   "record": "",
+   "readers": [
+    "src/runtime/app/explorer_root.gd:add_features",
+    "src/runtime/features/look_exchange.gd:next_job"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/finds_share_smoke.gd"
+   ],
+   "drawn_check": "tests/finds_share_smoke.gd",
+   "ticket": "FEAT.880",
+   "state": "settled"
+  },
+  {
+   "id": "item.words",
+   "sees": "which words of a reply to examining a thing are the thing's own, kept and sent",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/thing_words.gd:of",
+   "record": "",
+   "readers": [
+    "src/runtime/session/item_database.gd:record_object",
+    "src/runtime/session/json_store.gd:drop_mistaken"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/collector_smoke.gd"
+   ],
+   "drawn_check": "tests/collector_smoke.gd",
+   "ticket": "FIX.2224",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

@@ -62,10 +62,7 @@ static func add_features(explorer: MapExplorer) -> void:
 	live_capture.ask_consent = share.open_program
 	explorer.collector.allowed = false
 	explorer.collector.ask_consent = share.open_program
-	share.consent_changed.connect(live_capture.set_allowed)
-	share.consent_changed.connect(explorer.collector.set_allowed)
 	explorer.session_controller.changed_rooms.allowed = false
-	share.consent_changed.connect(explorer.session_controller.changed_rooms.set_allowed)
 	explorer.add_feature(live_capture)
 	explorer.session_controller.mapedit_requests.send = share.queue_request
 	explorer.session_controller.mapedit_requests.errors = explorer.error_ring
@@ -78,11 +75,15 @@ static func add_features(explorer: MapExplorer) -> void:
 	exchange.looks = explorer.occupants.looks
 	exchange.own_look = explorer.session_controller.own_look
 	share.exchange = exchange
-	share.consent_changed.connect(exchange.consent)
+	share.consent_changed.connect(func() -> void:
+		live_capture.set_allowed(share.enabled)
+		explorer.collector.set_allowed(share.shares[FindsShare.WORLD])
+		explorer.session_controller.changed_rooms.set_allowed(share.shares[FindsShare.WORLD])
+		exchange.consent(share.shares[FindsShare.LOOK]))
 	share.add_child(exchange)
 	explorer.add_feature(share)
 	explorer.guide.question_answered = func() -> bool: return not share.should_offer()
-	explorer.guide.answer_question = share.answer_offer
+	explorer.guide.answer_question = share.set_shares
 	explorer.guide.restarting = func() -> bool: return explorer.restarting
 	explorer.add_feature(explorer.guide)
 	explorer.add_feature(GroupAsks.new())

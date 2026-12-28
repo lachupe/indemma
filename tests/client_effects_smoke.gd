@@ -411,7 +411,9 @@ func tool_rows() -> Dictionary[String, Array]:
 	}
 
 func consent(given: bool) -> void:
-	(app.find_children("*", "FindsShare", true, false)[0] as FindsShare).consent_changed.emit(given)
+	var share: FindsShare = app.find_children("*", "FindsShare", true, false)[0]
+	share.shares = DataProgramDialog.all_of(given)
+	share.consent_changed.emit()
 
 func capture_of() -> LiveCapture:
 	return app.find_children("*", "LiveCapture", true, false)[0]

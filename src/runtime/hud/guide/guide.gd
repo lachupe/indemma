@@ -199,11 +199,11 @@ func choose(group: int, index: int) -> void:
 	view.refresh_setting()
 
 
-func answer(join: bool) -> void:
+func answer(shares: Dictionary[String, bool]) -> void:
 	if mode != WALK or not _on_question():
 		return
 	if answer_question.is_valid():
-		answer_question.call(join)
+		answer_question.call(shares)
 	if at >= order.size() - 1:
 		finish_walk()
 		return
@@ -314,8 +314,10 @@ func _show(fade: bool) -> void:
 
 
 static func question_words() -> Array:
-	var parts: Array = [["", DataProgramDialog.ASK]]
-	for said: String in DataProgramDialog.PARTS:
+	var parts: Array = [["", DataProgramDialog.INTRO]]
+	for choice: Array in DataProgramDialog.CHOICES:
+		parts.append([choice[1], choice[2], choice[0]])
+	for said: String in DataProgramDialog.FACTS:
 		parts.append([said.get_slice("\n", 0), said.substr(said.find("\n") + 1)])
 	return parts
 

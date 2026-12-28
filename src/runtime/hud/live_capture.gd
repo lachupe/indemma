@@ -108,7 +108,7 @@ signal captured(id: String, record: Dictionary)
 
 var ctx: Contexts = null
 var enabled: bool = false
-## Whether the player agreed to the data collection program (FindsShare.consent_changed): without it nothing is captured.
+## Whether the player shares anything (FindsShare.consent_changed): without it nothing is captured.
 var allowed: bool = true
 ## Opens the program's page; what a click does while `allowed` is false.
 var ask_consent: Callable = Callable()

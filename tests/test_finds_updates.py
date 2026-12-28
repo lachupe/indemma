@@ -71,6 +71,20 @@ class Updates(unittest.TestCase):
                                 update(2, "mobs", "an orc", {"model": {"model": "a.glb"}}, install="bb"))
         self.assertEqual([r["state"] for r in agree], ["changed"] * 2)
 
+    def test_other_players_words_and_a_chests_contents_never_reach_the_review(self):
+        rows, same, older = self.rows(
+            update(1, "items", "line:somebody is here (linkless)", {"description": "Tall."}),
+            update(2, "items", "line:the corpse of somebody is lying here", {"description": "Pale."}),
+            update(3, "items", "line:a board is here", {"description": "General board - 2 messages (out of 3)\n7#: News (Somebody)"}),
+            update(4, "items", "line:a guard is here", {"description": "Tall.\nA guard is in an excellent condition."}),
+            update(5, "items", "line:a chest is here", {"description": "Oak.\nIn a chest (here):\na ring"}),
+            update(6, "items", "line:a well is here", {"description": "Deep."}))
+        self.assertEqual(([r["key"] for r in rows], same, older), (["line:a well is here"], [], []))
+
+    def test_the_shipped_items_hold_no_other_players_words(self):
+        shipped = json.loads((ROOT / "data/items/items.json").read_text())["items"]
+        self.assertEqual([k for k, e in shipped.items() if fu.private({"store": "items", "key": k, "entry": e})], [])
+
     def test_the_newest_record_per_install_wins(self):
         old = update(1, "items", "line:a shield", {"description": "old"}, at="2026-11-01T00:00:00Z")
         new = update(2, "items", "line:a shield", {"description": "new"}, at="2026-11-02T00:00:00Z")

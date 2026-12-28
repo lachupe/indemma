@@ -38,7 +38,7 @@ func now() -> int:
 func next_job() -> Dictionary:
 	if not active or now() < _quiet_until:
 		return {}
-	if not share.enabled:
+	if not share.shares[FindsShare.LOOK]:
 		return {"method": HTTPClient.METHOD_DELETE, "body": {}} if not share.looks_given.is_empty() and share.registered() else {}
 	var mine: Dictionary = own_look.call()
 	if mine.is_empty():
@@ -64,7 +64,7 @@ func took(code: int, fields: Dictionary) -> void:
 		_quiet_until = now() + REFUSED_MS
 	elif method == HTTPClient.METHOD_DELETE:
 		share.forget_looks_given()
-	elif not share.enabled:
+	elif not share.shares[FindsShare.LOOK]:
 		return
 	elif method == HTTPClient.METHOD_GET:
 		_fetch_at = now() + FETCH_MS
