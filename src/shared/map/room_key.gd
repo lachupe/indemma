@@ -79,7 +79,6 @@ static func every_key(catalogue: MapCatalogue, id: String) -> PackedStringArray:
 		keys.append(server(server_id))
 	if catalogue.lineage_state == "same":
 		keys.append(MapCatalogue.lineage_key(id))
-	keys.append(LOCAL_PREFIX + id)
 	keys.append(id)
 	return keys
 
