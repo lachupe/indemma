@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the Group button in the lower right column opens the Group window and nothing stands beside the cards"}
+topic_plan: "self"
+fast_check: "menu_smoke, group_frames_smoke, hud_smoke, group_cards_drag_smoke"
+deep_check: "landing gate and pictures"
 ---
 
 # FEAT.876 — The Group button moves from the group cards into the people group of the lower right button column
