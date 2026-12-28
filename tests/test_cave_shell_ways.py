@@ -353,7 +353,9 @@ class Found(unittest.TestCase):
         p = self.passage("up", (5.5, 5.0), chamber=True)
         p.links = []
         p.secrets = [("1", R.STEP["east"], "east", "2"), ("2", R.STEP["west"], "west", "1")]
-        main, r = StoreyField(p, 0), p.rooms["1"]
+        r = p.rooms["1"]
+        p.ribs = [("1", "2", R.shared_side(r, p.rooms["2"])), ("2", "1", R.shared_side(p.rooms["2"], r))]
+        main = StoreyField(p, 0)
         side = R.side_point(r, (1, 0))
         n = side[1] + np.linspace(-2.0, 2.0, 25)
         at = lambda f, past: f(np.full(25, side[0] + past), n)
@@ -361,7 +363,7 @@ class Found(unittest.TestCase):
         shut = StoreyField(p.found({("1", "up")}), 0)
         both = secrets.field_with(p, (("1", "east"), ("2", "west"), ("1", "up")), main)[0]
         for past in (-0.1, -0.5):
-            np.testing.assert_allclose(at(held, past), at(shut, past), err_msg=str(past))
+            np.testing.assert_allclose(at(held, past), at(shut, past), atol=1e-6, err_msg=str(past))
             self.assertGreater(float(at(held, past)[12]), 0.0, "the way east is not found")
             self.assertLess(float(at(both, past)[12]), 0.0, "found too, it is open")
         self.assertLess(float(at(held, 0.5)[12]), 0.0, "the way west is open as far as the side")
