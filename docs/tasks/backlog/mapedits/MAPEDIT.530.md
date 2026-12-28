@@ -132,3 +132,7 @@ House kit builds the temple front on its own new branch from main after this bak
 ## Note 2026-12-28
 
 Capture rooms: 12343, 12344, 12345
+
+## Note 2026-12-28
+
+Approval from House Kit b37bd60271ea. New 6-column marble portico, paired 2.8 m opening, relief window in the western cell, rune frieze, hall and pedestal. Existing 12343 north to 12344 south and 12344 west to 12345 east unchanged. Geometry previews and checks in storage/topics/elven-1228/marble.md. Need baked visual check of hall, south jamb, both door states and sanctuary.
