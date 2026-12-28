@@ -73,3 +73,7 @@ Measured on main c7a5ea6b09 on 2026-12-27: storage/rented/results/probe-main-174
 ## Decisions and evidence
 
 The cave shell's import of bake.ways.room_slots is declared in bake/folders.json; review 74 approves that growth under bake-rules 5.2 (review-independent-74.md).
+
+## Decisions and evidence
+
+- 2026-12-28 on baked main 6bd69ee953: stairs_smoke green (storage/rented/results/probe-look-nb4-1228-1228-094326-490157).
