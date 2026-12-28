@@ -6,11 +6,11 @@
     python3 tools/finds.py accept ID,ID          preview them as MAPEDIT tickets
     python3 tools/finds.py accept ID,ID --write  file them as MAPEDIT tickets, then delete them on the Worker
     python3 tools/finds.py reject ID,ID --reason="..."   delete them on the Worker, with why
-    python3 tools/finds.py updates [--store=items|exits|mobs] [--port=8766]   review page of the stored play updates
+    python3 tools/finds.py updates [--store=items|exits|mobs|rooms] [--port=8766]   review page of the stored play updates
     python3 tools/finds.py apply-updates DECISIONS.json [--write]   merge the taken updates into the data (on a branch off origin/main)
 
 Play updates (FEAT.417, tools/finds_updates.py): the client sends what its player learned as `update` records
-{store: items|exits|mobs, key, entry}. `pull` stores them in keep/ like every find (verdict stored), never as tickets.
+{store: items|exits|mobs|rooms, key, entry}. `pull` stores them in keep/ like every find (verdict stored), never as tickets.
 `updates` keeps the newest per (store, key, install), diffs each against the CURRENT entry of data/items/items.json
 (items), data/world/exits.json (exits) or data/mobs/mobs.json (mobs), skips what main already has, marks installs that
 disagree on a field as conflicts, and serves a review page (Take / Drop / comment); Submit writes
@@ -521,7 +521,7 @@ def main(argv: list[str] | None = None, worker: Worker | None = None, root: Path
     rejecting.add_argument("ids")
     rejecting.add_argument("--reason", required=True)
     reviewing = sub.add_parser("updates", help="review page of the stored play updates")
-    reviewing.add_argument("--store", choices=("items", "exits", "mobs"))
+    reviewing.add_argument("--store", choices=("items", "exits", "mobs", "rooms"))
     reviewing.add_argument("--port", type=int, default=8766)
     applying = sub.add_parser("apply-updates", help="merge the taken updates into the data files")
     applying.add_argument("decisions", type=Path)

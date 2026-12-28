@@ -973,3 +973,4 @@ set_numbers_smoke fast
 room_steps_smoke fast
 place_card_smoke fast
 player_looks_smoke fast
+changed_rooms_smoke fast

@@ -36,6 +36,7 @@ not copy them. See ADRs [0213](../adr/0213-one-line-engine-recognise-the-player-
 | `data/ui/action_rules.json`, `smart_panel.json`, `friends.json`, `group_calls.json`, `capture_wishlist.json` | Rules, quick-action ranking, friend words, calls, the wishlist |
 | `data/place_actions.json`, `data/socials/socials.json`, `data/socials/glyphs.json` | Shipped place actions; MUME's 148 socials; their OpenMoji glyphs |
 | `data/world/exits.json`, `data/items/items.json`, `data/items/item_stats.json` | Collector output as reviewed into main (exits, items; read-only to the client, ADR 0175); players' item numbers |
+| `user://play/rooms.json` | The rooms whose name, description, area or terrain MUME gives otherwise than the loaded map (`ChangedRooms`, FEAT.867): only what differs, by server id; accents, typographic marks, white space and line breaks are no difference, a room seen without name or description is not compared, and exits are only kept for a room the map lacks. Only with the player's consent; sent as `rooms` updates, reviewed by `tools/finds.py updates` into the map seed |
 | `user://play/items.json`, `exits.json`, `mobs.json` | What this install learned in play, over the shipped files; each saved entry goes as an `update` record in the data program (FEAT.417) |
 | `user://unknown_rooms.json` | The rooms MUME named by id that the loaded map did not hold when met in play (id, name, first day); it stays on this machine, is never sent, and is a history: a row stays after a later map gains the room |
 | `user://play/players.json` | The race of each player MUME has given one for (a title that is the race or house name, alone or followed by one of MUME's default level words such as `Adventurer` or `Warden`, in the room line, a `who` or an `examine` answer, or the race of a `whois` answer) and which of these said it (`whois` outranks `examine`, which outranks a title), by name, so that the player keeps a body of that race after a restart; it stays on this machine and is never sent |
@@ -580,10 +581,13 @@ room's objects (`examine <keyword>`), then carried and worn items once the room 
   `fighting()`, it is Shunned and asks nothing until no fight has been seen for `SHUN_SECONDS` 90 s, then resumes by
   itself). One switch each for exits, doors (an exit Room.Info names a door for or flags `door`), mobs, and items and
   objects. Chosen in Game › Examine automatically, or `collect on|off|developer|careful|status` (on is the last mode).
-  The top-bar pill (`CollectorPill`) shows Developer, Careful, Shunned m:ss or Disabled; a click on an active mode gives
-  Disabled, on Disabled the last mode. A test run starts Disabled.
+  The eye in the top strip (`CollectorPill`) tells Developer, Careful, Shunned m:ss or Disabled; a click opens its menu:
+  On (off gives Disabled, on the last mode), a line, the kinds. A test run starts Disabled.
+- **Consent** (FEAT.865; the user, 2026-12-28: "No consent given, no capture"): `allowed` follows
+  `FindsShare.consent_changed`. Without it no look goes out, whatever the mode, and a click opens the data collection
+  program's page. The capture has the same rule. `FindsShare.TERMS` is the version of the page's words: who agreed to an older one is asked again.
 
-- **When it speaks**: only while driving, echo on, not asleep, nobody fighting (a fight empties the queue), the room
+- **When it speaks**: only while driving, echo on, not asleep, nobody fighting (a fight empties the queue), no enemy player in the room, the room
   quiet `settle_ms` 1.5 s, the player silent `player_quiet_ms` 2 s, MUME's pager closed, one look at a time
   `interval_ms` 1.5 s apart, each target at most once a session. A room change drops the queue.
 - **Keywords**: at most `NOUNS_PER_LINE` 3 guesses per target, none a creature or another kind answers to; "You do
@@ -747,7 +751,8 @@ the keys and Tab completion all read it.
 
 ## Capture mode and the wishlist
 
-`LiveCapture` (Settings › Profiles & Data › "Capture everything MUME sends"; on unless the profile says no) writes
+`LiveCapture` (Settings › Profiles & Data › "Capture everything MUME sends"; only with the player's
+consent, then on unless the profile says no; the icon's menu chooses text, commands, game data and wordings) writes
 every MUME line, command and package with its time to `user://captures/live/all-<date>-<time>.log` (50 MB a file,
 1 GB in all; a pass phrase as `> [not recorded]`), and windows of lines round the triggers of
 `data/ui/capture_wishlist.json` (`need`, `do`, `trigger`, `known`, `before`/`after`, `package`, `status`) to

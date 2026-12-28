@@ -52,7 +52,7 @@ To try it locally with real wrangler first: put `TOKEN_SECRET=...` and `ADMIN_TO
 ## Record kinds (FEAT.417)
 
 Two kinds: `request` (a map request) and `update` (an entry the player's client learned). An update's payload is
-`{store: "items" | "exits" | "mobs", key, entry}`: `key` a string of 1-512 characters, `entry` a JSON object, the whole
+`{store: "items" | "exits" | "mobs" | "rooms", key, entry}`: `key` a string of 1-512 characters, `entry` a JSON object, the whole
 payload within `MAX_PAYLOAD`. The old kinds `examine`, `look`, `exit` were never posted and are refused. `tools/finds.py pull`
 stores updates like any find; `tools/finds.py updates` reviews them and `apply-updates` merges the taken ones into the data
 (skill indemma-apply-finds). An update's id is its content's (the store, the key and the entry without its day stamps),

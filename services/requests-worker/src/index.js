@@ -22,7 +22,7 @@
 // MAX_BODY; the record's limits count the picture too (one per request record, nothing else may carry one).
 
 export const KINDS = ["request", "update"];
-export const UPDATE_STORES = ["items", "exits", "mobs"];  // FEAT.417: the data files a play update may change
+export const UPDATE_STORES = ["items", "exits", "mobs", "rooms"];  // FEAT.417, FEAT.867: the data files a play update may change
 export const MAX_KEY = 512;
 export const MAX_BODY = 256 * 1024;      // bytes per upload
 export const MAX_BATCH = 25;             // records per upload
@@ -134,7 +134,7 @@ export function checkRecord(record) {
     if (payload.request_id !== record.id) return "a request's id must be its request_id";
   }
   if (record.kind === "update") {
-    if (!UPDATE_STORES.includes(payload.store)) return "an update's store must be items, exits or mobs";
+    if (!UPDATE_STORES.includes(payload.store)) return "an update's store must be items, exits, mobs or rooms";
     if (typeof payload.key !== "string" || !payload.key || payload.key.length > MAX_KEY)
       return `an update's key must be a string of 1-${MAX_KEY} characters`;
     if (!payload.entry || typeof payload.entry !== "object" || Array.isArray(payload.entry)) return "an update's entry must be an object";
