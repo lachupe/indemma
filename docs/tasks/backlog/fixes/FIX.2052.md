@@ -72,3 +72,7 @@ Picture in bugfix-1226/after-nb4-pics: 11601 has desks, a shelf and crates of th
 - remaining: nothing
 - source: bugfix-1226/2052-2053-review.md
 - recorded_by: 9a7686a1-03f3-4834-8fb2-e72fd2753a33
+
+## Side finds of the review (2026-12-28), no part of this ticket's acceptance
+
+108163: the boulders under the fungus are not drawn (also before). 20758, 98319, 107999, 5213: one mention drawn as two kinds.
