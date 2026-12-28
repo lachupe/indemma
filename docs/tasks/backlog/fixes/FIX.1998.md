@@ -16,7 +16,7 @@ worktree: "fix-1998-1227"
 stage_note: "Sonnet worker, led by session Bugfixing Ten 1227"
 assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1998-1227", "branch": "fix/1998-shore-foam-1227", "started": "2026-12-27T22:54:15Z"}
 implementers: ["Bugfixing Ten 1227", "Sonnet worker fix-1998", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-review: {"reviewer": "Opus reviewer ae327460290f42766 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "fd651e68dd09", "verdict": "land", "check": ["test_water_sheet_look.py"], "remaining": "both water shaders still have to compile on every renderer", "source": "storage/bugfixing-ten-1227/review.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
+review: {"reviewer": "Opus reviewer ae327460290f42766 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "6aa5af2f2b91", "verdict": "land", "check": ["test_water_sheet_look.py"], "source": "storage/bugfixing-ten-1227/review.md, Round 3", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
 ---
 
 # FIX.1998 — Define shoreline foam for negative distances from its crest
@@ -51,4 +51,15 @@ At 7f21d64c93 water_surface_body.gdshaderinc lines 52–59 and 108 allow margin 
 - check: test_water_sheet_look.py
 - remaining: both water shaders still have to compile on every renderer
 - source: storage/bugfixing-ten-1227/review.md
+- recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
+
+## Independent review 2026-12-28 · 6aa5af2f2b91 · Opus reviewer ae327460290f42766 (independent, read only)
+
+- reviewer: Opus reviewer ae327460290f42766 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 6aa5af2f2b91
+- verdict: land
+- check: test_water_sheet_look.py
+- source: storage/bugfixing-ten-1227/review.md, Round 3
 - recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
