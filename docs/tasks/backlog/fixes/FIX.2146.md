@@ -12,23 +12,20 @@ verification: {}
 # FIX.2146 — A kill seen from far out leaves the corpse too large after zooming in, until the ground is listed again
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the review of FEAT.513, 2026-12-28 (by reading, not reproduced; not reported by the user).
+Outcome: a corpse has its right size at every zoom. Today a body goes to rest 1.8 s after its fall even when MUME has not listed it, which stops its far-zoom sizing; `ReadableSize.hold_stand_in` covers listed corpses only. MUME sends no listing after a kill, so a kill seen from far out (camera size over about 55-75, play is about 21) and then zoomed in on stays too large until the next listing.
+Depends on: FEAT.513
+Constraints: a resting corpse costs no work per frame.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `corpse.body`, src/runtime/world/room_corpses.gd:255-268
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Killed while zoomed far out, then zoomed in: the corpse has the size of the living creature, without a new listing.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+containers_smoke, with a case for this
 
 ## Decisions and evidence
 
