@@ -10,12 +10,13 @@ verification: {"measurement": "Per-case Mobile first-use changes with full repla
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_warmup_smoke"
 deep_check: "GPU Mobile fixture, unchanged inputs and zero DRAW requests"
-stage: "in-progress"
-branch: "docs/mobile-specializations-1228"
-worktree: "mume3d-specializations-1228"
-assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-specializations-1228", "branch": "docs/mobile-specializations-1228", "started": "2026-12-28T12:10:53Z"}
-implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Shaders track"]
 review: {"reviewer": "Codex GPT-6 /root/review301", "model": "Codex GPT-6 high", "day": "2026-12-28", "sha": "b9af4e796c71", "verdict": "land", "measured": "Mobile after replay 14 extra specializations in both orders, 13 after all 575. River isolation removed 14 dry but raised wet 412 to 442 and combined 871 to 885. Zero DRAW.", "source": "storage/perf/replay-pace-1228/review301.md", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Shaders track"]
+stage: "handed-over"
+branch: "docs/mobile-specializations-1228@b9af4e796c719e36fd22a52f6fb793868555b170"
+worktree: "mume3d-specializations-1228"
+stage_note: "Measured first-use Mobile counters with full, reversed and wet controls. Text only. Rejected river isolation due to 30 additional wet requests."
+assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-specializations-1228", "branch": "docs/mobile-specializations-1228@b9af4e796c719e36fd22a52f6fb793868555b170", "started": "2026-12-28T12:13:00Z"}
 ---
 
 # PERF.301 — Attribute the fourteen Mobile specialization requests after replay
