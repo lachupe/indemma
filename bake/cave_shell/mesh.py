@@ -1948,7 +1948,7 @@ def bed_mesh(f, CX, CY, CF, M, top, floor, built, rim):
     at = np.ix_(jx, ix)
     rock = CF > 0.0
     for x0, y0, x1, y1 in chasms.joins(f):
-        rock |= (CX >= x0) & (CX <= x1) & (CY >= y0) & (CY <= y1)
+        rock |= (x0 <= CX) & (x1 >= CX) & (y0 <= CY) & (y1 >= CY)
     rock &= M < EDGE_OUT
     rock = rock[:-1, :-1] | rock[1:, :-1] | rock[:-1, 1:] | rock[1:, 1:]
     under = ((CF > -BED_INTO) & (M < -GRID))[at]
