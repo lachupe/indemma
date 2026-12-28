@@ -164,6 +164,8 @@ static var player_tree: PackedStringArray = [
 	"HUD › Toolbox › Whois…",
 	"HUD › Toolbox › Locate",
 	"HUD › Toolbox › Scout",
+	"HUD › Toolbox › Maps",
+	"HUD › Toolbox › Weather",
 	"HUD › Toolbox › Group",
 	"HUD › Report a map problem…",
 	"World › Time of day › Dawn",
@@ -229,6 +231,7 @@ const DEVELOPER_TREE: PackedStringArray = [
 	"Settings › Developer › Ground › Frozen water",
 	"Settings › Developer › Ground › Wet ground",
 	"Settings › Developer › Mobs",
+	"Settings › Developer › Shift steps about in the room",
 ]
 
 const BAR_TREE: PackedStringArray = [

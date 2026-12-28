@@ -235,13 +235,17 @@ func reader_reopened_for_a_session() -> void:
 	var failed_before: float = KitLoad.counts()["failed"]
 	check(not KitLoad.ask(path), "a closed reader takes no ask")
 	check_eq(KitLoad.counts()["failed"] - failed_before, 1.0, "the refused ask is counted as a failure")
+	check(not KitLoad.keep(path), "a refused resource stays failed when added to the preload list")
+	check_eq(KitLoad.kept_in(), Vector2i.ONE, "a prior failure completes its kept path")
 	KitLoad.open()
+	check_eq(KitLoad.kept_in(), Vector2i(0, 1), "reopening the reader removes the failure from progress")
 	check(not KitLoad.failed(path), "a new session forgets the last session's failures")
 	check(KitLoad.ask(path), "a new session's open() lets the reader read again (re-review N3)")
 	check(await await_frames_until(func() -> bool:
 		KitLoad.poll()
 		return KitLoad.has(path), FRAMES_MOST_S), "the file asked in the new session arrives (%s)" % path)
 	check(not KitLoad.failed(path), "and is no failure")
+	check_eq(KitLoad.kept_in(), Vector2i.ONE, "a successful retry completes the same entry")
 	KitLoad.close()
 	check(await await_frames_until(func() -> bool: return not KitLoad.reading(), FRAMES_MOST_S), "the reader ends")
 	check(reader.join(), "the idle reader is joined")
@@ -668,6 +672,8 @@ func kept_models_never_released() -> void:
 	var kept: String = paths[0]
 	var other: String = paths[1]
 	check(KitLoad.keep(kept), "a placed model is asked for at start")
+	check(KitLoad.keep(kept), "another request for the same queued model is accepted")
+	check_eq(KitLoad.kept_in(), Vector2i(0, 1), "a queued model has one unfinished entry")
 	check(reader.later.has(ModelTextures.resolve(kept)), "a kept model is read after what the rooms ask for")
 	KitLoad.ask(kept)
 	check(reader.hurried.has(ModelTextures.resolve(kept)), "a room asking for a kept model still queued moves it to the front")
@@ -677,6 +683,8 @@ func kept_models_never_released() -> void:
 		KitLoad.poll()
 		polls += 1
 	check_eq(KitLoad.kept_in(), Vector2i(1, 1), "the kept model counts as in once it arrived")
+	check(KitLoad.keep(kept), "a held model can be requested again")
+	check_eq(KitLoad.kept_in(), Vector2i.ONE, "repeated completion cannot advance the count")
 	var released: float = KitLoad.counts()["released"]
 	var held: float = KitLoad.counts()["held"]
 	KitLoad.sweep(Time.get_ticks_msec() + KitLoad.HOLD_MSEC + 1)
@@ -714,6 +722,7 @@ func idle_polls_repeat_no_work() -> void:
 	poll_after(KitLoad.SWEEP_MSEC + 20)
 	check_eq(KitLoad.counts().get("swept", 0.0) - swept, 1.0, "a sweep walks only the model that can be released")
 	KitLoad.keep(paths[1])
+	check_eq(KitLoad.kept_in(), Vector2i(2, 2), "keeping a resource after delivery counts it immediately")
 	swept = KitLoad.counts().get("swept", 0.0)
 	poll_after(KitLoad.SWEEP_MSEC + 20)
 	check(KitLoad.counts().has("swept") and KitLoad.counts()["swept"] == swept, "a model kept after it was read leaves the sweep")
@@ -793,7 +802,18 @@ func animated_read_never_waited() -> void:
 	KitLoad.reader = was
 
 func models_listed_and_loaded() -> void:
-	var listed: PackedStringArray = ModelPreload.listed(PackedStringArray(), StartupWatch.played_files())
+	var first: String = ModelPreload.ASSETS + "first.PNG"
+	var second: String = ModelPreload.ASSETS + "second.webp"
+	var third: String = ModelPreload.ASSETS + "third.jpg"
+	var gathered: Array[String] = [second]
+	ModelPreload.gather({first: [second, third, third, "res://outside.png", ModelPreload.ASSETS + "body.glb"]}, gathered, ModelPreload.PICTURES)
+	check_eq(gathered, [second, first, third], "picture discovery keeps the first occurrence across keys, nested values and earlier sources")
+	var shipped: PackedStringArray = ModelPreload.model_files()
+	var listed: PackedStringArray = ModelPreload.listed(shipped, StartupWatch.played_files())
+	var unique: Dictionary[String, bool] = {}
+	for path: String in listed:
+		unique[path] = true
+	check_eq(listed.size(), unique.size(), "each resource appears once across all preload sources")
 	var missed_floors: Array = Array(CultureFloors.pictures()).filter(func(path: String) -> bool: return ResourceLoader.exists(path) and not path in listed)
 	check(missed_floors.is_empty(), "every culture floor texture is preloaded before play (%d missed)" % missed_floors.size())
 	var rock_pictures: PackedStringArray = CaveShellDraw.pictures() + RockSkin.pictures() + CaveWallArt.pictures()
@@ -809,8 +829,14 @@ func models_listed_and_loaded() -> void:
 	var missed: Array = record.keys().filter(func(path: Variant) -> bool: return ResourceLoader.exists(str(path)) and not str(path) in listed)
 	check(missed.is_empty(), "every model with a stand-in row is loaded before play (%d missed, first %s)" % [missed.size(), missed.slice(0, 3)])
 	var variants: Dictionary[String, bool] = ModelPreload.variant_files()
-	var shipped: PackedStringArray = ModelPreload.model_files()
 	check(not shipped.is_empty(), "model files are shipped")
+	var assets: Array[String] = []
+	for path: String in shipped:
+		if path.begins_with(ModelPreload.ASSETS):
+			assets.append(path)
+	var sorted: Array[String] = assets.duplicate()
+	sorted.sort()
+	check(assets == sorted, "shipped assets retain global path order across subfolders")
 	for path: String in OverlaySchema.house_designs():
 		check(path in shipped and path in listed, "registered house must be loaded before play " + path)
 	var unshipped: Array = Array(shipped).filter(func(path: String) -> bool: return not variants.has(path) and not path in listed)

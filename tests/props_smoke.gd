@@ -80,11 +80,72 @@ func check_static_decor() -> void:
 		first.free()
 		second.free()
 
+func check_placement_inputs() -> void:
+	var items: Array[Dictionary] = [
+		{"prop": "mural:a"}, {"prop": "barrel"}, {"prop": "lamp"}, {"prop": "mural:b", "at": [1, 2]},
+		{"prop": "table", "art": true}, {"prop": "barrel"}, {"prop": "lamp@east"}, {"prop": "mural:c"},
+		{"prop": "lamp", "at": [3, 4]}, {"prop": "mural:d", "art": true, "at": [2, 1]},
+	]
+	check(MapProps.placement_order(items) == [3, 8, 2, 6, 1, 5, 0, 7],
+		"Art stays out and pins, spaced props, ordinary props and murals each keep their input order")
+	var room := MapRoomView.new()
+	var field := CaveRoomField.new()
+	field.pieces.resize(CaveRoomField.PIECE)
+	field.pieces.fill(0)
+	field.pieces[8] = 128
+	CaveRoomField.attach(room, field)
+	room.built_facts.formation_kinds = ["column_slender"]
+	var batch := MultiMeshInstance3D.new()
+	batch.name = "TestScatter"
+	batch.set_meta("decorative", true)
+	BatchPoses.keep(batch, [Transform3D(Basis.IDENTITY, Vector3(5, 0, 5))])
+	room.add_child(batch)
+	var front := Node3D.new()
+	front.name = "Frontage"
+	room.add_child(front)
+	var mesh := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3.ONE
+	mesh.mesh = box
+	mesh.position = Vector3(-5, 0, 5)
+	front.add_child(mesh)
+	room.set_meta(MallornFlet.DIVIDER_SOLIDS, [Vector3(-5, -5, 1)])
+	var firm: Array[Vector3] = []
+	var taken := PropSlots.placement_taken(room, firm)
+	var mixed := PropSlots.occupied(room)
+	var solids := PropSlots.occupied(room, false)
+	check(firm == solids and firm == [Vector3(-5, 5, 0.5), Vector3(-5, -5, 1)],
+		"Only frontage and flet reserve firm circles, in that order")
+	var circles: Array[Vector3] = [Vector3(0, 0, CaveFormations.radius_of("column_slender")), Vector3(5, 5, 1)]
+	circles.append_array(solids)
+	check(taken == mixed and taken == circles,
+		"Cave and scatter precede the same ordered solids as in two independent reads")
+	for seed_value: int in range(8):
+		var before := RandomNumberGenerator.new()
+		var after := RandomNumberGenerator.new()
+		before.seed = seed_value
+		after.seed = seed_value
+		for place: String in ["quadrant", "edge"]:
+			var spec: Dictionary[String, Variant] = {"place": place, "footprint": 0.5}
+			var expected := PropSlots.find_slot(null, [], spec, mixed, before)
+			var actual := PropSlots.find_slot(null, [], spec, taken, after)
+			check(actual == expected and before.state == after.state, "Same slot, yaw and RNG state for %s seed %d" % [place, seed_value])
+			if place == "quadrant":
+				var reach := PropSlots.quadrant_reach(0.5)
+				check(actual.get("position") == Vector3(reach, 0, -reach), "Three blocked quadrants leave only the northeast free")
+	taken.append(Vector3.ONE)
+	check(firm == solids, "Reserving a mixed slot does not change firm blockers")
+	firm.clear()
+	mixed.append(Vector3.ONE)
+	check(taken == mixed, "Changing firm blockers does not change the mixed list")
+	room.free()
+
 func run() -> void:
 	check_static_decor()
 	check_measured_detail()
 	check(TownKit.STREET_PROPS.is_empty() and TownKit.INDOOR_PROPS.is_empty(), "No town pieces are scattered at random in street or indoor rooms (FIX.23)")
 	check(RoomProps.load_rules(), "Rules load: " + RoomProps.error)
+	check_placement_inputs()
 	var no_sides: Array[Dictionary] = []
 	for side: int in range(4):
 		no_sides.append({"kind": "none", "opening": side % 2 == 0})
