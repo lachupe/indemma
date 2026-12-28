@@ -96,6 +96,7 @@ func check_vault_span() -> void:
 		catalogue.index_room({"room_id": id, "server_id": "", "map_position_enu": [int(id), 0, 0]})
 		catalogue.layout.frames.frame_of[id] = frame
 		catalogue.layout.places.local[id] = Vector3i(int(id), 0, 0)
+		catalogue.layout.grounds[id] = {"f": 0.0}
 		catalogue.layout.rects.centres[id] = bay.get_center()
 		catalogue.layout.rects.sizes[id] = bay.size
 	check(Ceiling.drawn_alike(catalogue, "1", "2", 2, true) and Ceiling.drawn_alike(catalogue, "2", "1", 0, true),
