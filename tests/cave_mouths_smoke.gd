@@ -294,7 +294,6 @@ func a_natural_leg_leaves_the_way_in_sight() -> void:
 	room(map, "5", Vector3i(1, -1, 0), "WATER", {"west": "4"})
 	room(map, "8", Vector3i(-1, -1, 0), "WATER", {"east": "4"})
 	bake_made_up(map, MapOverlay.new())
-	# Which water a bridge spans is the bake's; the legs only read it, so the made-up map states it.
 	map.layout.land.under["4"] = ["2", "8", "5"]
 	check_eq(MapLayout.river_under(map.layout, "2"), "4", "The made-up river runs under the made-up bridge")
 	print("made-up bridge: frame %s, whole cell %s, drop %.2f, banks %s" % [map.layout.frame_of("2"),
