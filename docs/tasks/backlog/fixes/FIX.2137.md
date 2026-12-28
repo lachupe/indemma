@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "hung_ways_smoke"
 deep_check: "landing gate"
 implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/2137-web-past-stones-1228"
 worktree: "bugfix-lead-1227"
 assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/2137-web-past-stones-1228", "started": "2026-12-28T01:29:07Z"}
