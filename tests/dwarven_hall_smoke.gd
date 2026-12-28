@@ -86,7 +86,24 @@ func check_placement() -> void:
 	room.free()
 
 
+func check_finishes() -> void:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	Hall.ruby(tool, Vector3.ZERO, Vector3.BACK, 4.0, 0.45)
+	var bounds := GpuReadback.made(tool).get_aabb()
+	check(bounds.size.z < 0.02 and is_equal_approx(bounds.size.y, 4.0), "Run the inlay flush up the shaft")
+	var rock := {"kind": Ceiling.ROCK, "family": "natural", "variant": 1, "edge": 8.0, "rise": 2.0,
+		"large": true, "turn": 0, "hole": Rect2(), "sides": ["wall", "open", "open", "open"],
+		"skirts": [3.0, -1.0, -1.0, -1.0], "crags": false}
+	var original := Ceiling.mesh_for(rock)
+	rock["crags"] = true
+	var cut := Ceiling.mesh_for(rock)
+	check(cut != original and cut == Ceiling.mesh_for(rock), "Share only matching cliff profiles")
+	check(cut.surface_get_array_len(0) > original.surface_get_array_len(0), "Facet the high solid wall")
+
+
 func run() -> void:
+	check_finishes()
 	check_mixed_site()
 	check_placement()
 	for name: String in ["gate", "door-leaf", "wall-niche", "wall-band", "corner", "wall-ruined", "wall-ruined-b", "gate-ruined", "corner-broken"]:
