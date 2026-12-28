@@ -53,7 +53,7 @@ def members(table, map_path=None):
     for frame in frames:
         rows = (table.get("frames", {}).get(frame) or {}).get("rooms")
         if rows:
-            out.update((k, {"frame": frame, "way": way_radius(k in tight)}) for k, r in room_data.frame_rooms(table, rows, names, pilot, forms, chambers).items() if r.shell)
+            out.update((k, {"frame": frame, "way": r.way if r.passage else way_radius(k in tight)}) for k, r in room_data.frame_rooms(table, rows, names, pilot, forms, chambers).items() if r.shell)
     return out, frames
 
 
