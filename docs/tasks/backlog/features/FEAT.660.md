@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+review: {"reviewer": "gatereview", "model": "gpt-6-luna", "day": "2026-12-28", "sha": "1d4a8129fe0b", "verdict": "land", "check": ["test_side_frame.py", "test_side_families.py", "side_draw_smoke", "barrier_openings_smoke"], "remaining": "FEAT.660 is a programme. This slice is gate posts and beams. Verify joins after bake. Remaining platform branches and palisades tracked separately.", "source": "<storage>/trees794/seven/gatefinal.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
 ---
 
 # FEAT.660 — No code-built stand-in models left: every model made in code is pictured and judged; the good ones are kept, the rest are replaced by real models
@@ -92,3 +93,15 @@ Graphics 28 Dec. User: “I think I also saw one huge oak,may be with a platform
 ## Note 2026-12-28
 
 User, 28 Dec: Yes, let's do all 7. Start with the oak, gates and beams and tree platform branches in parallel with workers. Show me the before and after in the actual game. And keep an eye on LOD and laptop performance! Then stakes/fences, side trees, ground and distant landscape, Bree day/dusk. Preserve earlier branch 82aa181aa2 awaiting bake.
+
+## Independent review 2026-12-28 · 1d4a8129fe0b · gatereview
+
+- reviewer: gatereview
+- model: gpt-6-luna
+- day: 2026-12-28
+- sha: 1d4a8129fe0b
+- verdict: land
+- check: test_side_frame.py, test_side_families.py, side_draw_smoke, barrier_openings_smoke
+- remaining: FEAT.660 is a programme. This slice is gate posts and beams. Verify joins after bake. Remaining platform branches and palisades tracked separately.
+- source: <storage>/trees794/seven/gatefinal.md
+- recorded_by: 01a2af97-804c-7922-99be-aa7a1a71ddcc
