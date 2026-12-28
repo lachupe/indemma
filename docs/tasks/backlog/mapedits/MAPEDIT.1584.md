@@ -1,0 +1,115 @@
+---
+id: "MAPEDIT.1584"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "3d28aaec9006b690bbf64160539c085a"
+requested_at: "2026-12-28T17:02:44Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1584 — this model has to go
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "76",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "76"
+  },
+  "created_at": "2026-12-28T17:02:44Z",
+  "description": "this model has to go",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "290b69765db228609d7b9d25fe11acc812444f9432c3da9f01872812e522d6b2",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 128556,
+    "camera": {
+      "fov_degrees": 72,
+      "heading_degrees": 169.1,
+      "looking_down_degrees": -1.6,
+      "position": [
+        50.5,
+        1.14,
+        144
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "3d28aaec9006b690bbf64160539c085a",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          29.25,
+          -44
+        ],
+        "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+        "size": [
+          0.5,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+        "position": [
+          29,
+          -44,
+          0
+        ]
+      },
+      "key": "mume:15777097",
+      "map_id": "76",
+      "mmapper_cell": [
+        28,
+        -44,
+        0
+      ],
+      "name": "Felak-Narbulum"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-28T17:02:50.795Z"
+  }
+}
+```
+
+## What the picture shows
+
+Felak-Narbulum (76). The crosshair points at the green triangular leaves on the thin wooden rack. The hover label reads Bunk. The room calls for drying pipeweed, barrels and a display case.
+
+_Read at intake on 2026-12-28 from the player's picture of the view (Codex); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1584.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

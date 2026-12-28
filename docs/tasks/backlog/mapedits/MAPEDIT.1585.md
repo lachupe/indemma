@@ -1,0 +1,115 @@
+---
+id: "MAPEDIT.1585"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "9e067617116d30cf683e9b06dd224ae4"
+requested_at: "2026-12-28T17:06:47Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1585 — The archway is not dwarven and does not fit the doorway
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "69",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "69"
+  },
+  "created_at": "2026-12-28T17:06:47Z",
+  "description": "The archway is not dwarven and does not fit the doorway",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "290b69765db228609d7b9d25fe11acc812444f9432c3da9f01872812e522d6b2",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 119562,
+    "camera": {
+      "fov_degrees": 72,
+      "heading_degrees": 264,
+      "looking_down_degrees": -12,
+      "position": [
+        29,
+        -8.06,
+        24
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "9e067617116d30cf683e9b06dd224ae4",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          28,
+          -36.5
+        ],
+        "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+        "size": [
+          1,
+          2
+        ],
+        "storey": -2
+      },
+      "display": {
+        "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+        "position": [
+          28,
+          -37,
+          -2
+        ]
+      },
+      "key": "mume:5880434",
+      "map_id": "69",
+      "mmapper_cell": [
+        25,
+        -36,
+        0
+      ],
+      "name": "Kizdin Crafts"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-28T17:07:04.012Z"
+  }
+}
+```
+
+## What the picture shows
+
+Kizdin Crafts (69). At the west doorway a plain round arch and projecting keystone leave black triangular corners under a rectangular lintel. Use the dwarven lining and fill both gaps. Check the opening from both sides.
+
+_Read at intake on 2026-12-28 from the player's picture of the view (Codex); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1585.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
