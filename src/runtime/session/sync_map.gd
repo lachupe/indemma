@@ -13,6 +13,9 @@ const RANDOM: int = 8
 const COUNTS: int = 5
 const HEADER: int = 8 + COUNTS * 4
 const TEXT_COLUMNS: int = 4
+const STALE_S: int = 7 * 24 * 60 * 60
+const OWN_JSON: String = "^map-v1-([0-9a-f]{16}|unhashed)\\.json$"
+const OWN_PACKED: String = "^map-v[0-9]+-([0-9a-f]{16}|" + UNSTAMPED + "(-[0-9]+)?)\\.sync(\\.-?[0-9]+\\.-?[0-9]+\\.tmp)?$"
 
 
 class Texts:
@@ -42,7 +45,17 @@ static func path_for(map: MapCatalogue) -> String:
 	var stamp: String = UNSTAMPED
 	if not map.source_hash.is_empty():
 		stamp = stamp_of(map.source_hash, MapBake.in_map(map, BakedRooms.NAME).get_base_dir().path_join(RoomTable.MANIFEST))
-	return "%s/map-v%d-%s.sync" % [FOLDER, VERSION, stamp]
+	if stamp == UNSTAMPED:
+		stamp = "%s-%d" % [UNSTAMPED, OS.get_process_id()]
+	return "%s/%s" % [FOLDER, name_of(stamp)]
+
+
+static func name_of(stamp: String) -> String:
+	return "map-v%d-%s.sync" % [VERSION, stamp]
+
+
+static func is_unstamped(path: String) -> bool:
+	return path.get_file().begins_with(name_of(UNSTAMPED).get_basename())
 
 
 static func bytes_of(map: MapCatalogue, maze: Callable = Callable()) -> PackedByteArray:
@@ -127,9 +140,38 @@ static func store(path: String, bytes: PackedByteArray) -> Error:
 
 
 static func ensure(map: MapCatalogue, path: String, maze: Callable = Callable()) -> String:
-	if not path.contains(UNSTAMPED) and is_whole(path):
+	if not is_unstamped(path) and is_whole(path):
+		touch(path)
 		return ""
 	return write(map, path, maze)
+
+
+static func touch(path: String) -> void:
+	var file := FileAccess.open(path, FileAccess.READ_WRITE)
+	if file == null:
+		return
+	var first: int = file.get_8()
+	file.seek(0)
+	file.store_8(first)
+	file.close()
+
+
+static func loaded(path: String, now: int) -> void:
+	if is_unstamped(path):
+		DirAccess.remove_absolute(path)
+	IoQueue.in_order(prune.bind(path, now))
+
+
+static func prune(current: String, now: int) -> void:
+	var folder: String = current.get_base_dir()
+	var json: RegEx = RegEx.create_from_string(OWN_JSON)
+	var packed: RegEx = RegEx.create_from_string(OWN_PACKED)
+	var oldest: int = now - STALE_S
+	for name: String in DirAccess.get_files_at(folder):
+		var path: String = folder.path_join(name)
+		var stale: bool = name != current.get_file() and packed.search(name) != null and FileAccess.get_modified_time(path) < oldest
+		if stale or json.search(name) != null:
+			DirAccess.remove_absolute(path)
 
 
 class Job:

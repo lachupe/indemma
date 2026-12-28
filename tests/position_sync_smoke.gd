@@ -15,6 +15,7 @@ func run() -> void:
 	body_rules()
 	var missing: String = CoreTransport.library_missing()
 	if not missing.is_empty():
+		print("position_sync_smoke: SKIPPED, no native core: the refused-file case and the core's walk did NOT run")
 		print("position_sync_smoke: %d checks, %s; skipped the core's walk: %s" % [checks_run, "FAILED" if failed else "passed", missing])
 		end_test(1 if failed else 0)
 		return
@@ -95,10 +96,76 @@ func kept_only_whole(map: MapCatalogue, path: String) -> void:
 	check(SyncMap.store(path, whole.slice(0, whole.size() - 1)) != OK and FileAccess.get_file_as_bytes(path) == SyncMap.bytes_of(map)
 		and not FileAccess.file_exists(AtomicFile.staging_path(path)), "a file that is not whole never replaces the old one and leaves nothing behind")
 	DirAccess.remove_absolute(path)
-	var unstamped: String = test_path("position_sync_%s.sync" % SyncMap.UNSTAMPED)
+	unchangeable_time(map, whole)
+	named_and_pruned(map, whole)
+
+
+func unchangeable_time(map: MapCatalogue, whole: PackedByteArray) -> void:
+	var path: String = test_path("position_sync_read_only.sync")
+	check(_put(path, whole), "a whole file is there")
+	FileAccess.set_unix_permissions(path, FileAccess.UNIX_READ_OWNER)
+	check(SyncMap.ensure(map, path).is_empty() and FileAccess.get_file_as_bytes(path) == whole,
+		"a whole file whose time cannot be changed is used as it is")
+	FileAccess.set_unix_permissions(path, FileAccess.UNIX_READ_OWNER | FileAccess.UNIX_WRITE_OWNER)
+	DirAccess.remove_absolute(path)
+
+
+func named_and_pruned(map: MapCatalogue, whole: PackedByteArray) -> void:
+	var folder: String = test_path("position_sync_%s" % SyncMap.UNSTAMPED)
+	DirAccess.make_dir_recursive_absolute(folder)
+	var unstamped: String = folder.path_join(SyncMap.path_for(map).get_file())
+	check(SyncMap.is_unstamped(unstamped) and unstamped.get_file().contains(str(OS.get_process_id())),
+		"a map with no stamp gets a file of this game alone: %s" % unstamped.get_file())
 	check(_put(unstamped, whole) and SyncMap.ensure(map, unstamped).is_empty()
 		and FileAccess.get_file_as_bytes(unstamped) == SyncMap.bytes_of(map), "a map with no stamp is written every time")
-	DirAccess.remove_absolute(unstamped)
+	var current: String = folder.path_join(SyncMap.name_of("0123456789abcdef"))
+	check(_put(current, whole), "a stamped file is there")
+	var written_at: int = FileAccess.get_modified_time(current)
+	OS.delay_msec(1100)
+	check(SyncMap.ensure(map, current).is_empty() and FileAccess.get_file_as_bytes(current) == whole,
+		"a stamped file is kept, whatever its folder is called")
+	check(FileAccess.get_modified_time(current) > written_at, "and counts as used now, so no other game takes it for old")
+	var other: String = folder.path_join(SyncMap.name_of("fedcba9876543210"))
+	var json: Array[String] = [folder.path_join("map-v1-0123456789abcdef.json"), folder.path_join("map-v1-unhashed.json")]
+	var foreign: Array[String] = [folder.path_join("notes.sync"), folder.path_join("map-v1-mine.json")]
+	for path: String in [other] + json + foreign:
+		check(_put(path, whole), "%s is there" % path.get_file())
+	var left: String = AtomicFile.staging_path(other)
+	check(_put(left, whole), "a killed write left its file")
+	var now: int = int(Time.get_unix_time_from_system())
+	SyncMap.prune(current, now)
+	check(FileAccess.file_exists(current) and FileAccess.file_exists(other), "a recent file of another map is kept")
+	check(FileAccess.file_exists(left), "a write that may still run is kept")
+	check(json.all(func(path: String) -> bool: return not FileAccess.file_exists(path)), "the old JSON files are deleted")
+	SyncMap.prune(current, now + SyncMap.STALE_S + 60)
+	check(not FileAccess.file_exists(other) and not FileAccess.file_exists(unstamped), "old packed files are deleted")
+	check(not FileAccess.file_exists(left), "and what a killed write left")
+	check(FileAccess.file_exists(current), "the current file stays, however old")
+	check(foreign.all(func(path: String) -> bool: return FileAccess.file_exists(path)), "a file the game does not name is left alone")
+	for name: String in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder.path_join(name))
+	DirAccess.remove_absolute(folder)
+
+
+func refused_once(map: MapCatalogue, transport: CoreTransport) -> void:
+	var damaged: PackedByteArray = SyncMap.bytes_of(map)
+	damaged.encode_u32(SyncMap.HEADER, 7)
+	var first: String = test_path("position_sync_refused.sync")
+	var second: String = test_path("position_sync_refused_again.sync")
+	for path: String in [first, second]:
+		check(_put(path, damaged) and SyncMap.is_whole(path), "a damaged file of the right length passes for whole")
+	transport._sync_path = first
+	if not await await_until(func() -> bool:
+			transport.flush()
+			return not FileAccess.file_exists(first) and transport.sync_state == "loaded", 10.0, "the refused file written again"):
+		return
+	transport._sync_path = second
+	if not await await_until(func() -> bool:
+			transport.flush()
+			return transport.sync_state != "loaded", 10.0, "the second refusal"):
+		return
+	check(transport.sync_state != "writing" and FileAccess.file_exists(second), "a second refusal is left as it is: %s" % transport.sync_state)
+	DirAccess.remove_absolute(second)
 
 
 func stamped() -> void:
@@ -243,6 +310,8 @@ func walk(map: MapCatalogue) -> void:
 			return transport.sync_state != "writing", 10.0, "the sync map's write"):
 		return
 	check(transport.sync_state == "loaded", "and loads it: %s" % transport.sync_state)
+	var own: String = SyncMap.path_for(map)
+	check(SyncMap.is_unstamped(own) and not FileAccess.file_exists(own), "this game's unstamped file is deleted once the core holds the map")
 	transport.feed_from_mud(Bytes.will_gmcp())
 	transport.flush()
 	var match := MapMatch.new()
@@ -269,6 +338,7 @@ func walk(map: MapCatalogue) -> void:
 	check(MumeLink.server_id(dim_gate) < 0, "and MUME gave no id")
 	var lost: Dictionary = shown("none", "A Room Nobody Mapped", "Nothing here is on the map.", "field", ["n"])
 	check(match.place(map, lost)["how"] == MapMatch.SEARCHING, "a room no candidate fits: searching: %s" % [lost.get("sync")])
+	await refused_once(map, transport)
 	link.close()
 	link.queue_free()
 	await process_frame
