@@ -10,7 +10,7 @@ TAKEN = 0.05
 MASSIF_GROW = 1.0
 EDGE_OUT = 1.5
 DRAWN_REACH = (MASSIF_GROW + EDGE_OUT) / CELL_UNITS
-SKY = 8
+SKY, TERRAIN = 8, 9
 
 
 def surface_storeys(rows, order):
@@ -69,8 +69,8 @@ def sky_at(row):
 
 def leaves(rows, rid, far):
     """Whether a level way of room `rid` to `far` leaves the frame's rooms: into a room the frame does not hold, or out of the rock onto
-    land under the open sky the frame holds elsewhere (not across the side: there it stands on the outside cell, and the way is no way out)."""
-    return far not in rows or (sky_at(rows[rid]) == UNDERGROUND and sky_at(rows[far]) == OPEN)
+    land under the open sky, not under water, the frame holds elsewhere (not across the side: there it stands on the outside cell, and the way is no way out)."""
+    return far not in rows or (sky_at(rows[rid]) == UNDERGROUND and sky_at(rows[far]) == OPEN and rows[far][TERRAIN] != "UNDERWATER")
 
 
 def frame_ways_out(rows, edges):

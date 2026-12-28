@@ -1397,6 +1397,12 @@ class Rules(unittest.TestCase):
                         v, _n, tri = parts[part]
                         self.assertFalse(segment_hits((cx, 1.2, -cy), (cx + reach, 1.2, -cy), v, tri).any(), part + " closes the way out")
 
+    def test_a_cave_opens_onto_no_water_its_frame_holds_over_it(self):
+        from bake.side_pieces import shell_rock
+        cave, wet = room(1, 10, 10), room(2, 13, 12, owner="built", sky="open")
+        wet.terrain = "UNDERWATER"
+        self.assertEqual(shell_rock.frame_ways_out(dict(frame_row(cave), **frame_row(wet)), [way_edge("1", "east", "2")]), [])
+
     def test_an_open_room_of_a_frame_gains_no_way_out_to_its_own_land(self):
         from bake.side_pieces import shell_rock
         here, there = room(1, 10, 10, owner="built", sky="open"), room(2, 13, 12, owner="built", sky="open")

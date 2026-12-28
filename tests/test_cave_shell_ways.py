@@ -417,11 +417,12 @@ class Cut(unittest.TestCase):
             self.assertEqual(R.look_skies(edges, (None,)), {})
             with tempfile.TemporaryDirectory(dir=folder) as world:
                 with gzip.open(os.path.join(world, "rooms.json.gz"), "wt") as handle:
-                    json.dump({"rooms": {"7": {"look_sky": "roofed"}}}, handle)
+                    json.dump({"rooms": {"7": {"look_sky": "roofed", "undrawn": False}, "8": {"look_sky": "open", "undrawn": True}}}, handle)
                 self.assertEqual(R.look_skies(os.path.join(world, "edges.json.gz")), {"7": "roofed"})
             store = Store(pieces)
             with store.tx() as tx:
-                tx.put("room_fact", "mume:7", {"id": 7, "look_sky": "open"}, "test")
+                tx.put("room_fact", "mume:7", {"id": 7, "look_sky": "open", "undrawn": False}, "test")
+                tx.put("room_fact", "mume:8", {"id": 8, "look_sky": "open", "undrawn": True}, "test")
             store.close()
             self.assertEqual(R.look_skies(edges, (pieces,)), {"7": "open"})
 

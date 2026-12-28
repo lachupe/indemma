@@ -141,17 +141,17 @@ def _looks_at(source):
         from bake.shared.store import Store
         store = Store(source[0], create=False)
         try:
-            return {str(fact["id"]): fact["look_sky"] for fact in store.reader().all("room_fact").values()}
+            return {str(fact["id"]): fact["look_sky"] for fact in store.reader().all("room_fact").values() if not fact["undrawn"]}
         finally:
             store.close()
     if not os.path.exists(source):
         return {}
     with gzip.open(source, "rt", encoding="utf-8") as handle:
-        return {k: fact["look_sky"] for k, fact in json.load(handle)["rooms"].items()}
+        return {k: fact["look_sky"] for k, fact in json.load(handle)["rooms"].items() if not fact["undrawn"]}
 
 
 def look_skies(edges_path, ways=None):
-    """{room id: its look_sky}, the sky the game asks of a room (BakedRooms.look_sky()): the baked room facts of the store the way records come
+    """{room id: its look_sky} of every drawn room, the sky the game asks of a room (BakedRooms.look_sky()): the baked room facts of the store the way records come
     from (records_source()), else of the rooms file beside the edge table; empty where there are none."""
     source = records_source(edges_path, ways)
     return _looks_at(source if isinstance(source, tuple) else os.path.join(os.path.dirname(source), "rooms.json.gz"))
