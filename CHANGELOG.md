@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-28 — Fixed a crash when some buildings came into view, for example in Rivendell.
+
+## 2026-12-28 — Doorways inside timber houses no longer show open sky above the door.
+
 ## 2026-12-28 — More cave exits show the real daylight and weather outside, and doorways into unseen depths are dark instead of empty.
 
 ## 2026-12-28 — A log the room describes on a river bank now lies on dry ground on that side instead of under the water.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-27 — Every window can be moved, closes on Escape and remembers its place
 
 ## 2026-12-27 — Most beds, chests, shelves and hearths now stand clear of bulging cave walls.
-
-## 2026-12-27 — Map requests, the data program, the picture request and the guide file dialogs remember where you moved them.
-
-## 2026-12-27 — The Mobs panel can be moved and resized by its head and remembers its place; the window smoke checks every window.

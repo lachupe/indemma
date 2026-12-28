@@ -38,6 +38,9 @@ static func of_side(pieces: SidePieces, catalogue: MapCatalogue, edge: String, t
 
 func over(groups: Dictionary) -> Dictionary:
 	var closed: Dictionary = {}
+	var scale := scale_of(groups)
+	var narrow := WIDE * scale
+	var near := NEAR * scale
 	for group: String in groups:
 		var row := TypedRead.arr(groups, group)
 		var mesh_name := str(row[0])
@@ -52,13 +55,13 @@ func over(groups: Dictionary) -> Dictionary:
 			var along := (pose.origin - middle).dot(tangent)
 			var wide := width_of(mesh_name) * pose.basis.x.length() / LAPPED
 			var inner := absf(along) - wide * 0.5
-			if absf(along) > half - NEAR or inner >= FARTHEST or (wide < WIDE and inner > GAP * 0.5 + NEAR):
+			if absf(along) > half - near or inner >= FARTHEST * scale or (wide < narrow and inner > GAP * scale * 0.5 + near):
 				kept.append(pose)
-			elif wide >= WIDE:
+			elif wide >= narrow:
 				kept.append(pose)
-				beside.append_array(filled(refitted(pose, mesh_name, bay), along, inner, width_of(bay)))
-			elif inner + wide > half - NEAR:
-				grown.append_array(filled(pose, along, half, width_of(whole)))
+				beside.append_array(filled(refitted(pose, mesh_name, bay), along, inner, width_of(bay), narrow))
+			elif inner + wide > half - near:
+				grown.append_array(filled(pose, along, half, width_of(whole), narrow))
 		if not kept.is_empty():
 			closed[group] = laid(row, mesh_name, kept)
 		if not beside.is_empty() and bay != mesh_name:
@@ -66,6 +69,16 @@ func over(groups: Dictionary) -> Dictionary:
 		if not grown.is_empty():
 			closed[group + "|" + whole] = laid(row, whole, grown)
 	return closed
+
+func scale_of(groups: Dictionary) -> float:
+	var largest: float = 0.0
+	for row: Array in groups.values():
+		var mesh_name := str(row[0])
+		if mesh_name == door or width_of(mesh_name) < GAP * 0.5:
+			continue
+		for pose: Transform3D in SideKitDraw.poses_of(row[4]):
+			largest = maxf(largest, pose.basis.x.length() / LAPPED)
+	return largest if largest > 0.0 and largest < 1.0 else 1.0
 
 func fill_of(mesh_name: String) -> String:
 	var file := mesh_name.trim_prefix(KIT).get_slice(":", 0)
@@ -102,9 +115,9 @@ func refitted(pose: Transform3D, from: String, to: String) -> Transform3D:
 	var tall := height_of(from) / height_of(to)
 	return Transform3D(Basis(pose.basis.x * width_of(from) / width_of(to), pose.basis.y * tall, pose.basis.z), pose.origin)
 
-func filled(pose: Transform3D, along: float, reach: float, width: float) -> Array:
+func filled(pose: Transform3D, along: float, reach: float, width: float, narrow: float) -> Array:
 	var hand := signf(along)
-	var single := reach < WIDE
+	var single := reach < narrow
 	if single and hand > 0.0:
 		return []
 	var span := reach * 2.0 if single else reach
