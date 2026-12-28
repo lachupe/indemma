@@ -69,6 +69,7 @@ func run() -> void:
 	await spawned_checks()
 	await fallen_checks()
 	await kill_unlisted_checks()
+	await far_kill_checks()
 	await return_checks()
 	await unseen_checks()
 	await rider_checks()
@@ -504,6 +505,36 @@ func kill_unlisted_checks() -> void:
 	check(not app.occupants.corpses.place_of(line).is_finite(), "in another room no badger's corpse is known")
 	app.occupants.enter_room(room)
 	check(flat_away(app.occupants.corpses.place_of(line), where) < 0.05, "back in the room, the badger's corpse is known where it fell")
+
+func far_kill_checks() -> void:
+	var room: String = app.body_view.body_room
+	var play: float = app.rig.camera.size
+	for listed_later: bool in [false, true]:
+		app.rig.camera.size = 300.0
+		var named: String = "lynx" if listed_later else "wolf"
+		var figure: EntityView = await kill(8 if listed_later else 7, named)
+		if figure == null:
+			break
+		await rested(figure)
+		await settle()
+		var far: float = figure.sizing.held
+		check(far > 1.0, "zoomed far out, the %s's corpse is drawn larger: %.2f" % [named, far])
+		app.rig.camera.size = play
+		await settle()
+		if listed_later:
+			feed(room, [chest(0, "The corpse of a lynx is lying here.", "corpse", {})])
+			await settle()
+			check(not shown_as("The corpse of a lynx is lying here.").is_empty(), "the lynx's corpse is listed")
+		var near: float = ReadableSize.factor(app.rig.camera, figure.global_position)
+		check(near < far and is_equal_approx(figure.sizing.held, near),
+			"zoomed in, the %s's corpse has the size of the living creature: %.2f, not %.2f" % [named, figure.sizing.held, near])
+		app.rig.camera.size = 300.0
+		await settle()
+		check(is_equal_approx(figure.sizing.held, far), "and zoomed out it is held again: %.2f" % figure.sizing.held)
+	app.rig.camera.size = play
+	feed(room, [])
+	app.occupants.corpses.forget()
+	await settle()
 
 func shown_as(line: String) -> Dictionary:
 	for record: Dictionary in view.shown:
