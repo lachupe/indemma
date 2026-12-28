@@ -1,23 +1,21 @@
 ---
 id: "FIX.2212"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Hardening"
 verification: {"scenario": "the named smokes guard what they guarded and are green"}
 topic_plan: "self"
 fast_check: "face_rows_smoke, redhorn_pass_smoke, variance_smoke"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "ba60ed5c717a", "verdict": "land", "check": ["test_far_levels_country.py"], "source": "storage/topics/bugfixing-1224b/review-independent-120.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-stage: "baking"
-branch: "fix/2211-map-tests-1228"
-worktree: "mume3d-bf-2211"
-stage_note: "package nb9"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2211", "branch": "fix/2211-map-tests-1228", "started": "2026-12-28T18:33:50Z"}
+landed: "e5481ec19b9c 2026-12-28"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "ba60ed5c717a", "verdict": "land", "check": ["test_far_levels_country.py"], "source": "storage/topics/bugfixing-1224b/review-independent-120.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "e5481ec19b9c 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged ba60ed5c717a, the work is e5481ec19b9c); camera unclear: the text of FIX.2212 names FIX.2158; say whose request it is with task_index.py set FIX.2212 --request=ID, or --drop-request=ID --note=WHY where it is only quoted \u00b7 planned: scenario \u00b7 the named smokes guard what they guarded and are green"
 ---
 
 # FIX.2212 — Map tests left behind by decided changes: face_rows, redhorn_pass, variance (two checks), bridge_deck_crowd

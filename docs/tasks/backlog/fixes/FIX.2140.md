@@ -1,22 +1,21 @@
 ---
 id: "FIX.2140"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "the acceptance lines hold"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "baking"
-branch: "fix/bugfixing-nobake-1228h"
-worktree: "mume3d-bf-1776"
-stage_note: "package nb9"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-nobake-1228h", "started": "2026-12-28T19:54:45Z"}
+landed: "26562840836f 2026-12-28"
+landed_work: "c8ca8ebea32e"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 the acceptance lines hold"
 ---
 
 # FIX.2140 — A cave room resized in the editor can keep its old rock face: the kept face's key has no room size

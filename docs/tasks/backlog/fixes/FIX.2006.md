@@ -1,22 +1,19 @@
 ---
 id: "FIX.2006"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "before and after pictures of the named rooms"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "ce598bf08a0b", "verdict": "land", "check": ["foliage_clear_rules_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-117.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-stage: "baking"
-branch: "fix/2006-trunk-gap-1228"
-worktree: "mume3d-bf-1770"
-stage_note: "package nb9"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/2006-trunk-gap-1228", "started": "2026-12-28T11:00:31Z"}
+landed: "b60022bc716f 2026-12-28"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "ce598bf08a0b", "verdict": "land", "check": ["foliage_clear_rules_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-117.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "b60022bc716f 2026-12-28"}
+closed: "2026-12-28"
 ---
 
 # FIX.2006 — A tree trunk shows a gap from afar at Lhun Street (104477)

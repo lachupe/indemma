@@ -1,22 +1,20 @@
 ---
 id: "FIX.2084"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "the acceptance lines hold in pictures of 2482"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "1b3a1ecfb6bd", "verdict": "land", "check": ["room_skirt_runs_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-111.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-stage: "baking"
-branch: "fix/2084-dragon-gap-1228@7d0363f35028ea305c05ab8125dbe361e6483788"
-worktree: "mume3d-bf-2035"
-stage_note: "package nb9"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2035", "branch": "fix/2084-dragon-gap-1228@7d0363f35028ea305c05ab8125dbe361e6483788", "started": "2026-12-28T08:43:39Z"}
+landed: "1f62bf01ac0c 2026-12-28"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "1b3a1ecfb6bd", "verdict": "land", "check": ["room_skirt_runs_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-111.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "1f62bf01ac0c 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 1b3a1ecfb6bd) \u00b7 planned: scenario \u00b7 the acceptance lines hold in pictures of 2482"
 ---
 
 # FIX.2084 — Green Dragon 2482: the unfound hidden way east shows as a gap with open sky, and sky shows in a slit all along under the ceiling

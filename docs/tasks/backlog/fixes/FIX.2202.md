@@ -1,22 +1,19 @@
 ---
 id: "FIX.2202"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "the stat peek opened with active spells writes no warning and shows coloured timers"}
 topic_plan: "self"
 fast_check: "stat peek smoke"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "55f069d69066", "verdict": "land", "check": ["stat_peek_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-118.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-stage: "baking"
-branch: "fix/2202-timer-colour-1228"
-worktree: "mume3d-bf-2017"
-stage_note: "package nb9"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2017", "branch": "fix/2202-timer-colour-1228", "started": "2026-12-28T18:14:07Z"}
+landed: "55f069d69066 2026-12-28"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "55f069d69066", "verdict": "land", "check": ["stat_peek_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-118.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "55f069d69066 2026-12-28"}
+closed: "2026-12-28"
 ---
 
 # FIX.2202 — The stat peek's spell timers warn in the console and lose their colour: labels have no style for 'effect gained'

@@ -1,22 +1,20 @@
 ---
 id: "FEAT.875"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "the button beside the smileys opens stand, rest and sleep; the avatar no longer does"}
 topic_plan: "self"
 fast_check: "unit frame and console smokes"
 deep_check: "landing gate and pictures"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "e3b6f25e697c", "verdict": "land", "check": ["posture_controls_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-124.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-stage: "baking"
-branch: "feat/875-posture-button-1228"
-worktree: "mume3d-bf-1782"
-stage_note: "package nb9"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "feat/875-posture-button-1228", "started": "2026-12-28T16:57:31Z"}
+landed: "990338c5bbef 2026-12-28"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "e3b6f25e697c", "verdict": "land", "check": ["posture_controls_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-124.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "990338c5bbef 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged e3b6f25e697c, the work is 990338c5bbef); camera unclear: the text of FEAT.875 names FEAT.803; say whose request it is with task_index.py set FEAT.875 --request=ID, or --drop-request=ID --note=WHY where it is only quoted \u00b7 planned: scenario \u00b7 the button beside the smileys opens stand, rest and sleep; the avatar no longer does"
 ---
 
 # FEAT.875 — Posture menu (stand, rest, sleep) moves from the avatar to a button beside the smileys on the command line

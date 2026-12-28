@@ -1,22 +1,21 @@
 ---
 id: "FIX.2175"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "the three smokes end at or under the limit"}
 topic_plan: "self"
 fast_check: "the three named smokes"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "1f62bf01ac0c", "verdict": "land", "check": ["containers_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-114.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-stage: "baking"
-branch: "fix/bugfixing-nobake-1228h"
-worktree: "mume3d-bf-1776"
-stage_note: "package nb9"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-nobake-1228h", "started": "2026-12-28T15:43:44Z"}
+landed: "1f62bf01ac0c 2026-12-28"
+landed_work: "c8ca8ebea32e"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "1f62bf01ac0c", "verdict": "land", "check": ["containers_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-114.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "1f62bf01ac0c 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (16 commit(s) with changes after the judged 1f62bf01ac0c) \u00b7 planned: scenario \u00b7 the three smokes end at or under the limit"
 ---
 
 # FIX.2175 — Three tests leave more objects behind than allowed on main: containers_smoke 77, placement_contract_smoke 63, portal_icons_smoke 130 (limit 50)
