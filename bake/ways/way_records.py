@@ -500,6 +500,10 @@ def yard_gate(row, leaf):
         row.setdefault("by", {})["leaf"] = said + "; " + YARD_GATE_BY
 
 
+def drawn_by_house(row, faces, f):
+    return str(row.get("drawer", "")).startswith("model:") and any(str(face.get("wall", "")) == "kit" for other, face in faces.items() if other != f)
+
+
 def yard_face_gates(row, faces, leaf):
     if leaf.get("kind", "none") not in YARD_BOARDS:
         return
@@ -508,7 +512,7 @@ def yard_face_gates(row, faces, leaf):
     changed = False
     for f, face in faces.items():
         course = face_yard(face)
-        if not course or keeps_leaves(leaf, course):
+        if not course or keeps_leaves(leaf, course) or drawn_by_house(row, faces, f):
             continue
         tall = min(base_tall, FIELD_GATE_H)
         flank_h = face_flank_height(face)
