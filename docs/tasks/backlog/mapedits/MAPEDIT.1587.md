@@ -6,7 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Inspect 104152 to 104122, 8002 to 7999, 8044 to 8003 and reverse routes for supported climbs"}
+topic_plan: "self"
+fast_check: "kit_stair_smoke"
+deep_check: "Inspect approaches after bake"
 ---
 
 # MAPEDIT.1587 — Rivendell — fit the Bruinen terrace stair and two pine climbs beside the paths
