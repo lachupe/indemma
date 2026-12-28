@@ -6,9 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 implementers: ["Live session bugs"]
 review: {"reviewer": "small-fixes-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "e210bf335bf8", "verdict": "land", "check": ["group_cards_drag_smoke", "hud_lower_right_smoke"], "source": "<storage>/readings/hardening-five-1227/review-2115-2146.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
+verification: {"test": "group_cards_drag_smoke"}
+topic_plan: "self"
+fast_check: "group_cards_drag_smoke"
+deep_check: "none: the smoke drives the real control"
 ---
 
 # FIX.2172 — Dragging the last small group bar onto a card does not swap them (group_cards_drag_smoke is red on main)
