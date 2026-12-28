@@ -11,6 +11,7 @@ topic_plan: "self"
 fast_check: "tests/room_moves_smoke.gd"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "Bugfixing Ten 1227", "Sonnet worker fix-2111", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+track: "Bugfixing"
 ---
 
 # FIX.2111 — room_moves_smoke red and found_equivalence_smoke over its time on main after the second bake
