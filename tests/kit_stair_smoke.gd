@@ -78,7 +78,7 @@ func kerb_checks() -> void:
 	for broken: bool in [false, true]:
 		var m := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
 		WayMouth.kerb(m, "stairs", "stone", cut, broken)
-		made.append(GpuReadback.faces(m.solid_mesh()))
+		made.append(GpuReadback.faces(m.plain_mesh()))
 	for x: float in [cut.position.x, cut.end.x]:
 		var sound := 0
 		var open := 0
