@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "inventory_smoke"
 deep_check: "inventory_operations_smoke"
 implementers: ["codex-inventory"]
-review: {"reviewer": "reviewhighbags", "model": "Codex high", "day": "2026-12-28", "sha": "ad2488b70e", "verdict": "land", "check": ["inventory_smoke", "inventory_operations_smoke"], "source": "storage/readings/indemma-info/bags2.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
+review: {"reviewer": "reviewhighbags", "model": "Codex high", "day": "2026-12-28", "sha": "e009c9fdb4", "verdict": "land", "check": ["inventory_smoke", "inventory_operations_smoke"], "source": "storage/readings/indemma-info/bags2.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 ---
 
 # FIX.2136 — Reconcile source and destination after uncertain transfers and refresh visible container first
@@ -43,6 +43,17 @@ Review and gate the combined client and core branches before landing.
 - model: Codex high
 - day: 2026-12-28
 - sha: ad2488b70e
+- verdict: land
+- check: inventory_smoke, inventory_operations_smoke
+- source: storage/readings/indemma-info/bags2.md
+- recorded_by: 01a2b54e-b36a-7660-93ef-dec2dde4b5f0
+
+## Independent review 2026-12-28 · e009c9fdb4 · reviewhighbags
+
+- reviewer: reviewhighbags
+- model: Codex high
+- day: 2026-12-28
+- sha: e009c9fdb4
 - verdict: land
 - check: inventory_smoke, inventory_operations_smoke
 - source: storage/readings/indemma-info/bags2.md
