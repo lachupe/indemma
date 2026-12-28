@@ -76,3 +76,7 @@ Handed over to Bake 2026-12-28: fix/2158-tent-roofs-1228 @ 0735e9644c, after nb5
 ## Note 2026-12-28
 
 581/582 looked at after nb5 (2026-12-28, b2fca0e28d): thatch over both rooms. storage/topics/fix-2158/shots/v3. Village seen whole at 1592-wide: tents canvas, houses green.
+
+## Note 2026-12-28
+
+Landing gate PASSED at b2fca0e28d (merged with main a3dc2e22ee), handed to the coordinator 2026-12-28, no bake.
