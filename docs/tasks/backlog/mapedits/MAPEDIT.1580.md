@@ -6,7 +6,10 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Picture of 104381 looking east after the bake"}
+topic_plan: "self"
+fast_check: "focused test of the changed rule"
+deep_check: "fresh review and picture"
 ---
 
 # MAPEDIT.1580 — The river leaves the rocky passage 100528 as a waterfall down to 104381
