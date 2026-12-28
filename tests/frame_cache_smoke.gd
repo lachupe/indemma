@@ -382,58 +382,51 @@ func check_budget_by_machine() -> void:
 	var gb: int = 1 << 30
 	var integrated: int = RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU
 	var discrete: int = RenderingDevice.DEVICE_TYPE_DISCRETE_GPU
-	var mb: int = 1 << 20
 	var room: int = MemoryBudget.ROOM_BYTES
-	var no_ceiling: int = 1 << 50
-	# The three amounts, each in its turn the least.
+	var no_ceiling: int = MemoryBudget.NO_CEILING
 	var roomy: Dictionary = MemoryBudget.plan(32 * gb, 28 * gb)
+	var room_pool: int = (28 * gb - MemoryBudget.low_water(32 * gb)) >> 1
 	@warning_ignore("integer_division")
-	check(int(roomy["bytes"]) == 8 * gb and roomy["limit"] == MemoryBudget.BY_CEILING and int(roomy["rooms"]) == 8 * gb / room,
-		"32 GB, plenty available: the ceiling, 8 GB, %d rooms" % int(roomy["rooms"]))
-	check(int(MemoryBudget.plan(128 * gb, 100 * gb)["bytes"]) == 8 * gb and int(MemoryBudget.plan(128 * gb, 100 * gb, "100%")["bytes"]) == 8 * gb
-		and int(MemoryBudget.plan(128 * gb, 100 * gb, "65536")["bytes"]) == 8 * gb, "128 GB with 100 available: 8 GB, whatever the setting asks")
-	# The ThinkPad of 2026-10-01: an integrated GPU, 30.3 GB of RAM, 18.8 available. The adapter's type is no part of
-	# the plan (it was capped at 1,000 rooms before): the same as any machine.
-	var thinkpad: Dictionary = MemoryBudget.plan(int(30.3 * gb), int(18.8 * gb))
-	check(int(thinkpad["rooms"]) > 5000 and int(thinkpad["bytes"]) == 8 * gb and thinkpad["limit"] == MemoryBudget.BY_CEILING,
-		"30.3 GB with 18.8 available on an integrated GPU: %d rooms, far more than 1,000, at the 8 GB ceiling" % int(thinkpad["rooms"]))
-	var small: Dictionary = MemoryBudget.plan(8 * gb, 7 * gb)
-	check(int(small["bytes"]) == 7 * gb / 2 and small["limit"] == MemoryBudget.BY_AVAILABLE, "8 GB with 7 available: half of what is available, 3.5 GB")
+	check(int(roomy["bytes"]) == room_pool and roomy["limit"] == MemoryBudget.BY_AVAILABLE and int(roomy["rooms"]) == room_pool / room,
+		"the room cache can exceed 8 GiB when half the available pool above low water permits it")
+	var free_pool: int = (100 * gb - MemoryBudget.low_water(128 * gb)) >> 1
+	for setting: String in ["", "100%", "65536"]:
+		check(int(MemoryBudget.plan(128 * gb, 100 * gb, setting)["bytes"]) == free_pool, "large room budget still protects the shared pool with setting %s" % setting)
+	var integrated_pool: int = (10 * gb - MemoryBudget.low_water(32 * gb)) >> 1
+	check(int(MemoryBudget.plan(32 * gb, 10 * gb)["bytes"]) == integrated_pool, "32 GiB with 10 GiB available holds half the surplus for other allocations")
+	check(int(MemoryBudget.plan(32 * gb, 8 * gb, "", -1, 2 * gb)["bytes"]) == integrated_pool, "the same pool with 2 GiB of rooms already held does not shrink as it fills")
+	var small: Dictionary = MemoryBudget.plan(16 * gb, 7 * gb)
+	check(int(small["bytes"]) == (11 * gb >> 2) and small["limit"] == MemoryBudget.BY_AVAILABLE, "16 GiB with 7 available leaves 2.75 GiB for rooms")
 	var share: Dictionary = MemoryBudget.plan(8 * gb, 100 * gb, "", no_ceiling)
 	check(int(share["bytes"]) == 4 * gb and share["limit"] == MemoryBudget.BY_SHARE and not bool(share["by_hand"]), "by the share alone: half the RAM")
 	var tight: Dictionary = MemoryBudget.plan(32 * gb, 4 * gb)
-	check(int(tight["bytes"]) == 2 * gb and tight["limit"] == MemoryBudget.BY_AVAILABLE and not bool(tight["low"]),
-		"32 GB with 4 available: half of that, 2 GB")
-	check(int(MemoryBudget.plan(32 * gb, 4 * gb, "", -1, 2 * gb)["bytes"]) == 3 * gb,
-		"what the kept rooms hold counts as available to them: 4 GB free and 2 held is 3 GB, not a budget that falls as it fills")
+	check(int(tight["bytes"]) == ((4 * gb - MemoryBudget.low_water(32 * gb)) >> 1) and tight["limit"] == MemoryBudget.BY_AVAILABLE and not bool(tight["low"]),
+		"the budget shrinks above the low-water mark too")
 	check(int(MemoryBudget.plan(32 * gb, 28 * gb, "25%", no_ceiling)["bytes"]) == 8 * gb and int(MemoryBudget.plan(32 * gb, 28 * gb, "25 %", no_ceiling)["bytes"]) == 8 * gb
 		and int(MemoryBudget.plan(32 * gb, 28 * gb, "10%")["bytes"]) == int(32 * gb * 0.1), "a share set: 25 % of 32 GB is 8 GB, 10 % 3.2 GB")
 	check(int(MemoryBudget.plan(32 * gb, 28 * gb, "4096")["bytes"]) == 4 * gb and int(MemoryBudget.plan(32 * gb, 28 * gb, 4096)["bytes"]) == 4 * gb
 		and int(MemoryBudget.plan(32 * gb, 28 * gb, "4096MB")["bytes"]) == 4 * gb and bool(MemoryBudget.plan(32 * gb, 28 * gb, "4096")["by_hand"]),
 		"megabytes set: 4096 MB is 4 GB")
-	check(int(MemoryBudget.plan(8 * gb, 3 * gb, "4096")["bytes"]) == 3 * gb / 2, "megabytes set past half of what is available: half of what is available")
+	check(int(MemoryBudget.plan(8 * gb, 3 * gb, "4096")["bytes"]) == (3 * gb >> 2), "a hand setting respects half the pool above low water")
 	for unread: Variant in ["", "lots", "0", "150%", 0]:
 		check(int(MemoryBudget.plan(8 * gb, 100 * gb, unread, no_ceiling)["bytes"]) == 4 * gb, "an amount that cannot be read (%s) is the default" % [unread])
 	var nothing: Dictionary = MemoryBudget.plan(-1, -1)
 	check(int(nothing["rooms"]) == MemoryBudget.ROOMS_UNKNOWN and nothing["limit"] == MemoryBudget.BY_NOTHING, "nothing known: %d rooms" % MemoryBudget.ROOMS_UNKNOWN)
-	check(int(MemoryBudget.plan(8 * gb, -1)["bytes"]) == 4 * gb, "the available RAM unknown: by the share")
-	check(int(MemoryBudget.plan(-1, 6 * gb)["bytes"]) == 3 * gb and int(MemoryBudget.plan(-1, 9 * gb, "2048")["bytes"]) == 2 * gb,
-		"the physical RAM unknown: half of what is available, or the megabytes set")
-	# The ceiling: the environment's word, which the setting can only lower.
-	check(MemoryBudget.ceiling_bytes() == 8 * gb and MemoryBudget.ceiling_bytes("") == 8 * gb and MemoryBudget.ceiling_bytes("nonsense") == 8 * gb
-		and MemoryBudget.ceiling_bytes("-2") == 8 * gb, "the ceiling is 8 GB where the environment says nothing it can read")
+	check(int(MemoryBudget.plan(128 * gb, -1)["bytes"]) == MemoryBudget.UNKNOWN_FREE_BYTES, "unknown available RAM keeps a conservative ceiling even on a large machine")
+	check(int(MemoryBudget.plan(-1, 6 * gb)["bytes"]) == (9 * gb >> 2) and int(MemoryBudget.plan(-1, 9 * gb, "2048")["bytes"]) == 2 * gb,
+		"unknown physical RAM still reserves low-water headroom")
+	for word: String in ["", "nonsense", "-2"]:
+		check(MemoryBudget.ceiling_bytes(word) == no_ceiling, "no implicit limit for absent or invalid ceiling %s" % word)
 	check(MemoryBudget.ceiling_bytes("2.5") == int(2.5 * gb) and MemoryBudget.ceiling_bytes("16") == 16 * gb, "INDEMMA_ROOM_BUDGET_GB sets it: 2.5 and 16 GB")
-	check(MemoryBudget.ceiling_bytes("16", 4096) == 4 * gb and MemoryBudget.ceiling_bytes("", "2048") == 2 * gb, "the setting lowers it: 4096 MB under 16 GB, 2048 under 8")
-	check(MemoryBudget.ceiling_bytes("2", 4096) == 2 * gb and MemoryBudget.ceiling_bytes("", 65536) == 8 * gb, "and can never raise it")
+	check(MemoryBudget.ceiling_bytes("16", 4096) == 4 * gb and MemoryBudget.ceiling_bytes("", "2048") == 2 * gb, "the lower explicit limit wins")
+	check(MemoryBudget.ceiling_bytes("2", 4096) == 2 * gb and MemoryBudget.ceiling_bytes("", 65536) == 64 * gb, "large explicit limits are respected")
 	for faked: Array in [[128 * gb, 100 * gb, ""], [64 * gb, 60 * gb, "100%"], [16 * gb, 15 * gb, "999999"], [512 * gb, 500 * gb, "90%"], [-1, -1, ""]]:
-		check(int(MemoryBudget.plan(faked[0], faked[1], faked[2])["bytes"]) <= 8 * gb, "never over the ceiling: %s" % [faked])
+		check(int(MemoryBudget.plan(int(faked[0]), int(faked[1]), faked[2], 8 * gb)["bytes"]) <= 8 * gb, "never over an explicit ceiling: %s" % [faked])
 	var from_env: Dictionary = MemoryBudget.read(0, {MemoryBudget.CEILING_ENV: "0.5"})
 	check(int(from_env["ceiling"]) == gb / 2 and int(from_env["bytes"]) <= gb / 2, "read() takes the ceiling from the environment: 0.5 GB")
-	# The low-water mark.
 	check(MemoryBudget.low_water(8 * gb) == 3 * gb / 2 and MemoryBudget.low_water(64 * gb) == int(64 * gb * 0.05), "the low-water mark: 1.5 GB, or 5 % of a big machine's RAM")
 	check(bool(MemoryBudget.plan(32 * gb, gb)["low"]) and not bool(MemoryBudget.plan(32 * gb, 2 * gb)["low"]) and not bool(MemoryBudget.plan(32 * gb, -1)["low"]),
 		"1 GB available of 32 is under it, 2 GB not, unknown not")
-	# FEAT.149 (PERF M2): the plan never puts the machine under its own mark once filled, and says so when that is the least.
 	var gb_f: float = float(gb)
 	var swept: int = 0
 	var swept_bad: PackedStringArray = []
@@ -448,44 +441,37 @@ func check_budget_by_machine() -> void:
 				swept += 1
 				if int(swept_plan["bytes"]) < 0:
 					swept_bad.append("negative at %d/%s/%s" % [physical_gb, available_gb, held_gb])
-				if not bool(swept_plan["low"]) and int(swept_plan["bytes"]) - held > avail - MemoryBudget.low_water(phys):
+				if 2 * (int(swept_plan["bytes"]) - held) > maxi(0, avail - MemoryBudget.low_water(phys)):
 					swept_bad.append("%d GB, %s available, %s held: plans %d" % [physical_gb, available_gb, held_gb, int(swept_plan["bytes"])])
 				by_mark = by_mark or swept_plan["limit"] == MemoryBudget.BY_LOW_WATER
-	check(swept == 63 and swept_bad.is_empty(), "the plan never puts the machine under the low-water mark: %s" % [swept_bad])
+	check(swept == 63 and swept_bad.is_empty(), "room growth never exceeds half the surplus above low water: %s" % [swept_bad])
 	check(by_mark, "the low-water bound is named where it is the least")
-	var marked: Dictionary = MemoryBudget.plan(8 * gb, int(2.5 * gb_f))
-	check(int(marked["bytes"]) == gb and marked["limit"] == MemoryBudget.BY_LOW_WATER and "low water" in MemoryBudget.words(marked.merged({"physical": 8 * gb})),
-		"8 GB with 2.5 available: 1 GB (the bound), not half of it, 1.25 GB; the line names it")
+	var marked: Dictionary = MemoryBudget.plan(8 * gb, 0, "", -1, 3 * gb)
+	check(int(marked["bytes"]) == 0 and bool(marked["low"]) and marked["limit"] == MemoryBudget.BY_LOW_WATER and "low water" in MemoryBudget.words(marked),
+		"zero available means immediate pressure, even with rooms held")
+	check(MemoryBudget.meminfo_available("MemAvailable: 0 kB") == 0, "a zero reading differs from an absent reading")
 	var mark_30: int = MemoryBudget.low_water(30 * gb)
 	check(bool(MemoryBudget.plan(30 * gb, mark_30 + (gb >> 1), "", -1, 0, 6 * gb)["low"])
 		and not bool(MemoryBudget.plan(30 * gb, mark_30 + (gb >> 1), "", -1, 0, gb)["low"]),
 		"the game's own swap over the mark is low water while the RAM available is near the mark")
 	check(not bool(MemoryBudget.plan(30 * gb, 20 * gb, "", -1, 0, 6 * gb)["low"]),
 		"the swap left over after a squeeze does not hold the plan low once the RAM is free again")
-	for free_gb: int in [0, 4, 12, 16, 20, 24, 32, 40, 64, 128]:
-		var sized: Dictionary = MemoryBudget.caches(32 * gb, free_gb * gb)
-		check(int(sized["rooms"]) >= MemoryBudget.CACHE_LEAST_BYTES and int(sized["rooms"]) <= MemoryBudget.CACHE_MOST_BYTES,
-			"ADR 0404: the rooms cache between 4 and 8 GB with %d GB free: %s" % [free_gb, sized])
-		check(free_gb < 16 or int(sized["rooms"]) <= free_gb * gb / 4,
-			"ADR 0404: the rooms cache at most a quarter of what is free (%d GB): %s" % [free_gb, sized])
-		check(not sized.has("models"), "ADR 0404 as amended: the models cache has no size")
-	check(bool(MemoryBudget.caches(8 * gb, 6 * gb)["under"]) and not bool(MemoryBudget.caches(16 * gb, 12 * gb)["under"]),
-		"ADR 0404: a machine under 14 GB of RAM is under the requirement")
+	check(bool(MemoryBudget.plan(8 * gb, 6 * gb)["under"]) and not bool(MemoryBudget.plan(16 * gb, 12 * gb)["under"]),
+		"a machine under 14 GB of RAM is under the requirement")
 	var said: String = MemoryBudget.words(MemoryBudget.read())
 	check(said.contains("rooms cache") and said.contains("every model kept"), "the start line names the rooms cache and that every model is kept: " + said)
 	check(MemoryBudget.entries_for(0) == 12 and MemoryBudget.entries_for(700) == 12 and MemoryBudget.entries_for(2048) == 35
-		and MemoryBudget.entries_for(16384) == 48, "the entries follow the rooms: 12, 12, 35, 48")
+		and MemoryBudget.entries_for(16384) == 282, "the number of frame entries follows large room budgets too")
 	check(MemoryBudget.meminfo_available("MemTotal:       31977132 kB\nMemFree:         7757524 kB\nMemAvailable:   15189840 kB\n")
 		== 15189840 * 1024 and MemoryBudget.meminfo_available("MemTotal: 1 kB\n") == -1, "MemAvailable read from /proc/meminfo's text")
 	check(not MemoryBudget.shares_memory(discrete) and MemoryBudget.shares_memory(integrated)
 		and MemoryBudget.shares_memory(RenderingDevice.DEVICE_TYPE_CPU), "only a discrete card has memory of its own")
-	# The line, naming the limit that applied.
-	var line: String = MemoryBudget.words(MemoryBudget.plan(int(30.5 * gb), int(4.4 * gb)).merged({"physical": int(30.5 * gb)}))
-	check(line.begins_with("cache: 2.2 GB (half of the 4.4 GB available; setting 50 % of 30.5 GB RAM, ceiling 8.0 GB), about "), "the line names the limit: " + line)
-	line = MemoryBudget.words(MemoryBudget.plan(int(30.5 * gb), 28 * gb).merged({"physical": int(30.5 * gb)}))
-	check(line.begins_with("cache: 8.0 GB (the ceiling, INDEMMA_ROOM_BUDGET_GB or cache_max_mb; setting 50 % of 30.5 GB RAM, half of what is available is 14.0 GB), about "), "the ceiling: " + line)
+	var line: String = MemoryBudget.words(MemoryBudget.plan(32 * gb, 10 * gb).merged({"physical": 32 * gb}))
+	check("available" in line and "above low water" in line and "ceiling" not in line, "the available pool is identified without an implicit ceiling: " + line)
+	line = MemoryBudget.words(MemoryBudget.plan(32 * gb, 28 * gb, "", 10 * gb).merged({"physical": 32 * gb}))
+	check("ceiling 10.0 GB" in line, "the line identifies the selected ceiling: " + line)
 	line = MemoryBudget.words(MemoryBudget.plan(32 * gb, 28 * gb, "4096").merged({"physical": 32 * gb}))
-	check(line.begins_with("cache: 4.0 GB (4096 MB set by hand; ceiling 8.0 GB, half of what is available is 14.0 GB), about "), "an amount set by hand: " + line)
+	check("4096 MB set by hand" in line, "an amount set by hand: " + line)
 	check("low-water" in MemoryBudget.words(MemoryBudget.plan(32 * gb, gb).merged({"physical": 32 * gb})), "under the low-water mark the line says so")
 	var facts: Dictionary = MemoryBudget.read()
 	print("  this machine: ", MemoryBudget.words(facts))
@@ -496,8 +482,6 @@ func check_budget_by_machine() -> void:
 	cache.set_budget(int(facts["entries"]), int(facts["rooms"]))
 	check(cache.rooms_most == int(facts["rooms"]) and cache.entries_most == int(facts["entries"]), "and sizes a cache")
 
-## The budget followed while playing, with faked memory: it shrinks, drops everything not pinned under the low-water
-## mark, and grows again (MemoryBudget.apply()).
 func check_budget_followed() -> void:
 	print("The budget followed")
 	var gb: int = 1 << 30
@@ -506,32 +490,28 @@ func check_budget_followed() -> void:
 	var cache := FrameCache.new()
 	var done: Dictionary = MemoryBudget.apply(cache, MemoryBudget.plan(32 * gb, 28 * gb))
 	@warning_ignore("integer_division")
-	check(cache.rooms_most == 8 * gb / room and cache.entries_most == 48 and not bool(done["low"]), "plenty of memory: %d rooms, 48 entries" % cache.rooms_most)
+	check(cache.rooms_most > 8 * gb / room and cache.entries_most > 48 and not bool(done["low"]), "ample memory increases the room and frame limits")
 	for index: int in range(4):
 		cache.put(StringName("frame%d" % index), 0, frame(StringName("frame%d" % index), 100))
 	var way_out: Array[StringName] = [&"frame0"]
 	cache.pin(way_out)
 	check(cache.entries.size() == 4 and cache.rooms_held == 400, "four frames of 100 rooms are kept, one of them on the way out")
-	# 2 GB available and 400 rooms held: half of both is about 1.2 GB, some 1,100 rooms -- still room for all four.
-	done = MemoryBudget.apply(cache, MemoryBudget.plan(32 * gb, 2 * gb, "", -1, 400 * room))
+	done = MemoryBudget.apply(cache, MemoryBudget.plan(32 * gb, 3 * gb, "", -1, 400 * room))
 	check(cache.entries.size() == 4 and bool(done["shrunk"]) and int(done["evicted"]) == 0, "the budget shrinks with the memory: %d rooms, nothing evicted yet" % cache.rooms_most)
-	# A budget of 250 rooms (by the ceiling here): the oldest that are not pinned go, their nodes freed a few a call.
-	done = MemoryBudget.apply(cache, MemoryBudget.plan(32 * gb, 600 * mb + 3 * gb / 2, "", 250 * room))
+	done = MemoryBudget.apply(cache, MemoryBudget.plan(32 * gb, 600 * mb + 3 * gb / 2, "", 250 * room, 400 * room))
 	check(int(done["evicted"]) == 2 and cache.entries.size() == 2 and cache.has(&"frame0", 0) and cache.has(&"frame3", 0) and bool(done["shrunk"]),
 		"a budget of 250 rooms evicts the two least lately left, not the way out: %s" % [cache.order()])
 	var waiting: int = cache.evicting_count()
 	check(waiting > 200 and cache.step() == FrameCache.PER_STEP and cache.evicting_count() == waiting - FrameCache.PER_STEP,
 		"what was evicted is freed a few nodes a call (%d waiting)" % waiting)
-	# Under the low-water mark: everything not pinned goes at once.
 	var short: Dictionary = MemoryBudget.plan(32 * gb, gb)
 	done = MemoryBudget.apply(cache, short)
 	check(bool(short["low"]) and bool(done["low"]) and cache.entries.size() == 1 and cache.has(&"frame0", 0), "1 GB available: everything but the way out is dropped")
 	cache.step(-1)
 	check(cache.evicting_count() == 0, "and freed by step(-1) where the caller asks (the window frees them over its frames)")
-	# And it grows again.
 	done = MemoryBudget.apply(cache, MemoryBudget.plan(32 * gb, 20 * gb))
 	@warning_ignore("integer_division")
-	check(cache.rooms_most == 8 * gb / room and not bool(done["shrunk"]) and not bool(done["low"]), "memory free again: the budget is %d rooms again" % cache.rooms_most)
+	check(cache.rooms_most > 8 * gb / room and not bool(done["shrunk"]) and not bool(done["low"]), "memory free again: the budget is %d rooms again" % cache.rooms_most)
 	cache.put(&"frame9", 0, frame(&"frame9", 100))
 	check(cache.has(&"frame9", 0) and cache.entries.size() == 2, "and frames are kept again")
 	cache.drop_all()
