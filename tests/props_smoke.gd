@@ -783,7 +783,7 @@ func check_package_one() -> void:
 		if kind == "sign_trade":
 			appearances.append_array(SignKit.EMBLEMS)
 		if kind == "drying_herbs":
-			appearances.append("pipeweed")
+			appearances.append_array(["pipeweed", "strings"])
 		if kind == "bones":
 			appearances.append("skull")
 		if kind == "mine_cart":

@@ -272,8 +272,12 @@ static func build_apothecary_shelf(view: RoomObjectView) -> void:
 				view.cylinder(Vector3(x, heights[level] + 0.25, 0.02), 0.025, 0.03, cork)
 
 ## Herbs hung to dry: bunches tied upside down along a rail, and two jars below. Pipe-weed
-## (`pipeweed`) hangs in broad brown leaves.
+## (`pipeweed`) hangs in broad brown leaves. `strings` is pipe-weed on two cords pegged to the
+## wall, with no frame and nothing on the floor.
 static func build_drying_herbs(view: RoomObjectView, variant: String) -> void:
+	if variant == "strings":
+		build_leaf_strings(view)
+		return
 	rail_frame(view, 0.72, 1.9)
 	var twine: StandardMaterial3D = view.material(Color(0.6, 0.52, 0.36))
 	for i: int in range(7):
@@ -291,6 +295,25 @@ static func build_drying_herbs(view: RoomObjectView, variant: String) -> void:
 	var clay: StandardMaterial3D = view.material(Color(0.6, 0.45, 0.32))
 	view.cylinder(Vector3(-0.3, 0.15, 0.12), 0.12, 0.3, clay)
 	view.cylinder(Vector3(0.1, 0.12, 0.15), 0.1, 0.24, clay)
+
+static func build_leaf_strings(view: RoomObjectView) -> void:
+	var twine: StandardMaterial3D = view.material(Color(0.6, 0.52, 0.36))
+	var tones: Array[StandardMaterial3D] = [view.material(Color(0.52, 0.38, 0.18)), view.material(Color(0.6, 0.48, 0.22)),
+		view.material(Color(0.4, 0.34, 0.15))]
+	for row: int in range(2):
+		var height: float = 2.25 - row * 0.6
+		for end: float in [-1.0, 1.0]:
+			view.box(Vector3(end * 0.9, height, -0.11), Vector3(0.05, 0.05, 0.1), view.wood)
+			var cord: MeshInstance3D = view.box(Vector3(end * 0.45, height - 0.045, -0.07), Vector3(0.905, 0.012, 0.012), twine)
+			cord.rotation.z = end * 0.1
+		for i: int in range(9):
+			var x: float = -0.72 + i * 0.18 + row * 0.04
+			var drop: float = height - 0.09 + absf(x) * 0.1
+			for j: int in range(2):
+				var long: float = 0.3 + ((i + j + row) % 3) * 0.05
+				var leaf: MeshInstance3D = view.box(Vector3(x + (j - 0.5) * 0.05, drop - long / 2, -0.06 + j * 0.01),
+					Vector3(0.11, long, 0.01), tones[(i + j + row) % 3])
+				leaf.rotation = Vector3(0.0, (j - 0.5) * 0.7, (j - 0.5) * 0.22)
 
 ## A locksmith's board of keys: a plank on the wall hung with keys of every size, and a padlock.
 static func build_key_rack(view: RoomObjectView) -> void:
