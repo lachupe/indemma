@@ -1,7 +1,7 @@
 ---
 id: "FEAT.875"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "landing gate and pictures"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "990338c5bbef 2026-12-28"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "e3b6f25e697c", "verdict": "land", "check": ["posture_controls_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-124.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "990338c5bbef 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged e3b6f25e697c, the work is 990338c5bbef); camera unclear: the text of FEAT.875 names FEAT.803; say whose request it is with task_index.py set FEAT.875 --request=ID, or --drop-request=ID --note=WHY where it is only quoted \u00b7 planned: scenario \u00b7 the button beside the smileys opens stand, rest and sleep; the avatar no longer does"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "the user in the Bugfixing session, on tickets landed on main but not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FEAT.875 — Posture menu (stand, rest, sleep) moves from the avatar to a button beside the smileys on the command line
@@ -66,3 +66,9 @@ Blockers / unverified: <explicit, or none>
 - check: posture_controls_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-124.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: the user in the Bugfixing session, on tickets landed on main but not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.2111"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ track: "Bugfixing"
 implementers: ["Bugfixing", "Bugfixing Ten 1227", "Sonnet worker fix-2111", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 landed: "17654f9257f6 2026-12-28"
 landed_work: "c8ca8ebea32e"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 both smokes green on main"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "the user in the Bugfixing session, on tickets landed on main but not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2111 — room_moves_smoke red and found_equivalence_smoke over its time on main after the second bake
@@ -95,3 +95,9 @@ The room_moves_smoke half is in fix/bugfixing-ten-joint-1228 @ d0814097f3 (sent 
 - check: found_equivalence_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-118.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: the user in the Bugfixing session, on tickets landed on main but not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

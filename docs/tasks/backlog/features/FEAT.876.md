@@ -1,7 +1,7 @@
 ---
 id: "FEAT.876"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "landing gate and pictures"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "720ee8e852eb 2026-12-28"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "a74c2dca910b", "verdict": "land", "check": ["menu_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-124.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "720ee8e852eb 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged a74c2dca910b, the work is 720ee8e852eb) \u00b7 planned: scenario \u00b7 the Group button in the lower right column opens the Group window and nothing stands beside the cards"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "the user in the Bugfixing session, on tickets landed on main but not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FEAT.876 — The Group button moves from the group cards into the people group of the lower right button column
@@ -66,3 +66,9 @@ Blockers / unverified: <explicit, or none>
 - check: menu_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-124.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: the user in the Bugfixing session, on tickets landed on main but not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
