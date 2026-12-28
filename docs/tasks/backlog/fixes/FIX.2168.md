@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "GPU budgets"
 verification: {"measurement": "Full, scrub 120909, memory short: no texture swap over 20 ms"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "texture_stream_smoke"
 deep_check: "look-278/part.sh numbers run on Full, quiet and with memory short"
+implementers: ["01a2b85e-2842-7393-99ff-124011f30669", "GPU budgets"]
+stage: "in-progress"
+branch: "perf/shared-start-1228"
+worktree: "mume3d-shared-start-1228"
+assignment: {"session": "01a2b85e-2842-7393-99ff-124011f30669", "name": "GPU budgets", "machine": "archalpha", "worktree": "mume3d-shared-start-1228", "branch": "perf/shared-start-1228", "started": "2026-12-28T11:29:39Z"}
 ---
 
 # FIX.2168 — Swapping in a sharp texture holds one frame 250-480 ms when the machine is short of memory: its picture data is read back from swap on the main thread
