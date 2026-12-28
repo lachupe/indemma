@@ -56,3 +56,7 @@ Working on feat/ered-luin-1228 from ed06893ce5 with room and route branches. Arc
 - check: dwarven_hall_smoke, town_hillside_smoke, ceilings_smoke, ceiling_halls_smoke
 - source: storage/ered1228/fresh-review.md, cleared for ramp application and verification. Six-room revision preserved the western home door, place_by_hand check clean and test_specs_apply.py passed. Whole-room visual acceptance after bake.
 - recorded_by: 01a2ba4d-b192-75e2-bff2-b749acf4a276
+
+## Resume after 28 December 2026
+
+Start with docs/plan/dwarven-kit-resume-1228.md on ledger (fc025740f81f). Check main and the actual package bake for fix/dwarf-ribs-1228 @45f4cf83b6 and feat/dwarf-memorial-1228 @6c5f6d8b35 before captures. First check the east opening at 97325 and grade west from 97313. Arch storage/ered1228/follow-up.views and dwarven-restart-1228.zip contain the camera list and comparison material. Keep Moria out.
