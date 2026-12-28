@@ -7,22 +7,21 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2189 — Background jobs that read files leave one small object per file in memory (engine fault): find ours that still do
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: follow-up of FIX.2175, named by its review 114 on 2026-12-28; no words of the user.
+Fact, measured by a small reproduction (2175-findings.md): Godot 4.7.2 leaves one RefCounted for each resource a single WorkerThreadPool.add_task job loads from disk; main thread, Thread, add_group_task and files already in memory leave none.
+Outcome: no job of ours that runs during play loads uncached resources that way.
+To look at: shader_warmup.gd:1060 and 2079 (by name only), small_town, map_filler, sync_map, tile_ring, inspector, minimap and the owners of JobQueue. SoundEngine.read_file reads files, not resources: probably not touched.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every add_task job is listed with what it loads; for each that loads resources during play the leftover objects are counted over a walk of 50 rooms.
+- Those that grow are cured as FIX.2175 was (in memory before the job starts), with a test red first.
 
 ## Validation
 
