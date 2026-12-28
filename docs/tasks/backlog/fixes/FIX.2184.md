@@ -7,22 +7,20 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2184 — Slivers of daylight show along the top of the wall once the hidden way is found (2482 east)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the bug fixing session on 2026-12-28 in the closing pictures of FIX.2084; review 111 had named slivers over the neighbouring panels as left; no words of the user.
+Outcome: no daylight shows between a room's wall and its ceiling, whether the way in it is found or not.
+Pictures: storage/topics/bugfixing-1224b/seen-nb5-closing-zoom.png, top row (found) against the second (unfound).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 2482 east shows no daylight over any panel, found and unfound, in pictures.
+- The rooms with the same gap are counted over the map and cured by one rule; room_skirt_runs_smoke covers the case, red first.
 
 ## Validation
 
