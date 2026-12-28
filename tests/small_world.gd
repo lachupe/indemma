@@ -74,8 +74,8 @@ static func made(text: String = rooms_text()) -> Dictionary:
 	if not why.is_empty():
 		BakedFixture._remove_tree(making)
 		return {"error": why}
-	BakedFixture._settle(making, folder)
-	return whole
+	var unsettled: String = BakedFixture.settle(making, folder, func(at: String) -> bool: return DirAccess.dir_exists_absolute(at))
+	return whole if unsettled.is_empty() else {"error": unsettled}
 
 
 static func _room(id: String, name: String, cell: Vector3i, terrain: String, exits: Dictionary = {}, fields: Array = []) -> String:
