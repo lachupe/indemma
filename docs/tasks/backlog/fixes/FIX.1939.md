@@ -74,3 +74,7 @@ Land that is at or over the water after the surface stage ends below it in the f
 ## Decision
 
 2026-12-27, the user: "No, keep waiting" to running the one step 5 test on arch after nb3. It stays approved for the rented machine only, which has no way to run a bake step yet; no run on arch.
+
+## Note 2026-12-28
+
+On hold: needs one run of bake step 5 with --snapshots, approved once and on the rented machine only; rented.sh cannot run a bake step yet. Do not ask the user again unless that changes. Read-out ready: 1939-read.py and 1939-readout.md. No code, no branch left. Notes: storage/bugfix-1226 on arch (HANDOVER-2026-12-28.md).
