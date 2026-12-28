@@ -60,7 +60,7 @@ var project_chunk: Variant = null
 
 
 class RiverReplay extends ShaderWarmup:
-	var forced := 0
+	var forced_draws := 0
 	var reveals := 0
 
 	func run_pair(previous: Node3D, following: Node3D) -> bool:
@@ -68,25 +68,25 @@ class RiverReplay extends ShaderWarmup:
 		_drawn_seen = 10
 		draw_count = func() -> int: return 10
 		draw_hidden = func() -> bool:
-			forced += 1
+			forced_draws += 1
 			return true
 		stage = Stage.REVEAL
 		_retire_after_draw.append(previous)
 		_showing.append(following)
 		_see_drawn()
 		_advance(20.0)
-		if forced != 0:
+		if forced_draws != 0:
 			return false
 		_see_drawn()
 		if previous == following:
-			return forced == 0 and reveals == 1
-		if forced != 1 or reveals != 0:
+			return forced_draws == 0 and reveals == 1
+		if forced_draws != 1 or reveals != 0:
 			return false
 		_advance(20.0)
 		_see_drawn()
-		return forced == 1 and reveals == 1
+		return forced_draws == 1 and reveals == 1
 
-	func _reveal(_piece: Node3D) -> void:
+	func _reveal(_sample_node: Node3D) -> void:
 		reveals += 1
 
 
