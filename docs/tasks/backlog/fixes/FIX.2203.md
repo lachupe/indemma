@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Hardening"
 verification: {"scenario": "Herb Quay shows its planks, wharf edge and bollards along the water at its new width"}
 topic_plan: "self"
 fast_check: "waterfront_smoke"
 deep_check: "landing gate and pictures"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2203-quay-edge-1228"
+worktree: "mume3d-bf-1787"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/2203-quay-edge-1228", "started": "2026-12-28T18:31:05Z"}
 ---
 
 # FIX.2203 — Herb Quay 1662 has lost its timber planks and wharf edge since the room was widened
