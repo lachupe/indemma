@@ -27,7 +27,7 @@ extends WindowHook
 ## full size, how many to a room at the normal amount, and for a patch its material's roughness and opacity.
 const FAMILIES: Dictionary = {
 	"snow": {"look": "patch", "colours": [Color(0.84, 0.85, 0.86), Color(0.80, 0.82, 0.84)], "size": [1.6, 3.2], "count": 9, "rough": 0.9, "alpha": 0.33},
-	"frost": {"look": "bit", "shape": "fleck", "colours": [Color(0.80, 0.85, 0.90), Color(0.71, 0.78, 0.85), Color(0.87, 0.90, 0.93)], "size": [2.2, 4.2], "count": 7},
+	"frost": {"look": "bit", "shape": "fleck", "colours": [Color(0.74, 0.81, 0.89), Color(0.66, 0.75, 0.85), Color(0.82, 0.87, 0.93)], "size": [2.2, 4.2], "count": 7},
 	"puddle": {"look": "patch", "colours": [Color(0.24, 0.27, 0.29), Color(0.28, 0.30, 0.31)], "size": [0.9, 2.0], "count": 5, "rough": 0.12, "alpha": 0.75},
 	"mud": {"look": "patch", "colours": [Color(0.27, 0.22, 0.17), Color(0.31, 0.25, 0.19)], "size": [1.2, 2.6], "count": 7, "rough": 0.6, "alpha": 0.85},
 	"slime": {"look": "patch", "colours": [Color(0.29, 0.31, 0.24), Color(0.25, 0.27, 0.22)], "size": [0.7, 1.6], "count": 5, "rough": 0.3, "alpha": 0.7},
@@ -367,7 +367,7 @@ static func bit_mesh(shape: String) -> Mesh:
 	return mesh_of(points, normals, colours, PackedInt32Array([0, 1, 2, 0, 2, 3]))
 
 static func fleck_mesh() -> ArrayMesh:
-	const FLECKS: int = 36
+	const FLECKS: int = 150
 	var points := PackedVector3Array()
 	var indices := PackedInt32Array()
 	for k: int in range(FLECKS):
@@ -375,11 +375,11 @@ static func fleck_mesh() -> ArrayMesh:
 		var round_to: float = float(k) * 2.39996 + hashed("fleck", k, 1)
 		var middle := Vector3(cos(round_to), 0.0, sin(round_to)) * out
 		var turn: float = hashed("fleck", k, 2) * TAU
-		var along := Vector3(cos(turn), 0.0, sin(turn)) * lerpf(0.01, 0.018, hashed("fleck", k, 3))
+		var along := Vector3(cos(turn), 0.0, sin(turn)) * lerpf(0.004, 0.009, hashed("fleck", k, 3))
 		var aside := Vector3(along.z, 0.0, -along.x) * 0.55
 		var first: int = points.size()
-		points.append_array([middle - along, middle + aside, middle + along, middle - aside])
-		indices.append_array([first, first + 1, first + 2, first, first + 2, first + 3])
+		points.append_array([middle - along, middle + aside, middle + along])
+		indices.append_array([first, first + 1, first + 2])
 	var normals := PackedVector3Array()
 	normals.resize(points.size())
 	normals.fill(Vector3.UP)
