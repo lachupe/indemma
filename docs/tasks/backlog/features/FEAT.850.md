@@ -10,6 +10,8 @@ verification: {"scenario": "Use an observed shield and sanctuary cast, a stored 
 topic_plan: "self"
 fast_check: "stat_peek_smoke"
 deep_check: "effects_strip_smoke and indemma-libs TestCommandFlow"
+implementers: ["codex-timers"]
+review: {"reviewer": "hightimers", "model": "Codex high", "day": "2026-12-28", "sha": "c37b55dc12", "verdict": "land", "check": ["stat_peek_smoke", "effects_strip_smoke", "group_frames_smoke", "indemma-libs:TestCommandFlow"], "source": "storage/readings/indemma-info/timers2.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 ---
 
 # FEAT.850 — Show spell timers on character effects and the stat peek, track targets and group sanctuary
@@ -37,3 +39,14 @@ Use existing MMapper packages, the prior per-character samples and the cited com
 ## Handoff / resume
 
 Client feat/spell-timers-1228 plus indemma-libs feat/stored-spells-1228. Review notes in storage/readings/indemma-info.
+
+## Independent review 2026-12-28 · c37b55dc12 · hightimers
+
+- reviewer: hightimers
+- model: Codex high
+- day: 2026-12-28
+- sha: c37b55dc12
+- verdict: land
+- check: stat_peek_smoke, effects_strip_smoke, group_frames_smoke, indemma-libs:TestCommandFlow
+- source: storage/readings/indemma-info/timers2.md
+- recorded_by: 01a2b54e-b36a-7660-93ef-dec2dde4b5f0
