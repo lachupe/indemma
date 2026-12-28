@@ -10,12 +10,13 @@ verification: {"test": "look_exchange_smoke: the portrait and body of a player o
 topic_plan: "self"
 fast_check: "look_exchange_smoke"
 deep_check: "two clients against a local Worker"
-stage: "in-progress"
-branch: "feat/looks-server-1228"
-worktree: "mume3d-looks-server"
-assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "machine": "archalpha", "worktree": "mume3d-looks-server", "branch": "feat/looks-server-1228", "started": "2026-12-28T14:08:34Z"}
 implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
 review: {"reviewer": "indemma-reviewer (looks-1228)", "model": "opus", "day": "2026-12-28", "sha": "9fdfc85d4cc3", "verdict": "land", "check": ["look_exchange_smoke"], "source": "<storage>/topics/sharing-1228/review-872.md", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e"}
+stage: "baking"
+branch: "feat/looks-server-1228"
+worktree: "mume3d-looks-server"
+stage_note: "package nb6c-1228"
+assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "machine": "archalpha", "worktree": "mume3d-looks-server", "branch": "feat/looks-server-1228", "started": "2026-12-28T14:08:34Z"}
 ---
 
 # FEAT.872 — Players who use Indemma see each other's chosen avatar without a tell
