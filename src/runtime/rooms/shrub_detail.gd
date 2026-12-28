@@ -85,7 +85,10 @@ static func _scaled_horizontal(mesh: Mesh, anchor: Vector3, factor: float) -> Me
 	return result if result.get_surface_count() > 0 else mesh
 
 static func _relief(mesh: Mesh, strength: float, phase: float) -> Mesh:
-	var result := ArrayMesh.new()
+	var surfaces: Array[Array] = []
+	var materials: Array[Material] = []
+	var names: Array[String] = []
+	var primitives: Array[int] = []
 	var bounds: AABB = mesh.get_aabb()
 	var scale: float = maxf(bounds.size.length(), 0.001)
 	var anchor: Vector3 = bounds.get_center()
@@ -115,8 +118,126 @@ static func _relief(mesh: Mesh, strength: float, phase: float) -> Mesh:
 		if standard != null and not colours.is_empty():
 			made_material = _MaterialLibrary.vertex_coloured(standard, maxf(standard.roughness, 0.82))
 			arrays[Mesh.ARRAY_COLOR] = colours
-		_add_surface(result, mesh, surface, arrays, made_material)
-	return result if result.get_surface_count() > 0 else mesh
+		surfaces.append(arrays)
+		materials.append(made_material)
+		names.append(mesh.surface_get_name(surface))
+		primitives.append(mesh.surface_get_primitive_type(surface))
+	if surfaces.is_empty():
+		return mesh
+	var levels: Array[Array] = []
+	var previous: Array[Array] = surfaces
+	for divisions: int in [12, 6]:
+		var parts: Array[Array] = []
+		for surface: int in surfaces.size():
+			var part := _coarse_scrub(surfaces[surface], divisions) if primitives[surface] == Mesh.PRIMITIVE_TRIANGLES else []
+			if part.is_empty() or _corners(part) >= _corners(previous[surface]):
+				parts.clear()
+				break
+			parts.append(part)
+		if not parts.is_empty():
+			levels.append(parts)
+			previous = parts
+	var keys: Array[float] = NatureMeshes.lod_keys(NatureMeshes.level_size(bounds.size), levels.size(), NatureMeshes.LEVEL_PIXELS.slice(1))
+	return NatureMeshes.with_lod_blocks(surfaces, levels, materials, primitives, keys, names)
+
+static func _corners(arrays: Array) -> int:
+	if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array:
+		return (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
+	return (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+
+static func _coarse_scrub(full: Array, divisions: int) -> Array:
+	var points: PackedVector3Array = full[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = full[Mesh.ARRAY_INDEX] if full[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array(range(points.size()))
+	if indices.size() < FarLevels.TRIANGLES_LEAST * 3:
+		return []
+	var box := AABB(points[0], Vector3.ZERO)
+	for point: Vector3 in points:
+		box = box.expand(point)
+	if box.size.x <= 0.0 or box.size.y <= 0.0 or box.size.z <= 0.0:
+		return []
+	var steps: Vector3 = (box.size * (float(divisions) / box.get_longest_axis_size())).round().max(Vector3.ONE)
+	var cell: Vector3 = box.size / steps
+	var cells := PackedVector3Array()
+	var ids := PackedInt32Array()
+	var populations := PackedInt32Array()
+	var occupied: Dictionary[Vector3i, int] = {}
+	for point: Vector3 in points:
+		var snapped := Vector3i(((point - box.position) / cell).round())
+		var id: int = occupied.get(snapped, -1)
+		if id < 0:
+			id = cells.size()
+			occupied[snapped] = id
+			cells.append(point)
+			populations.append(1)
+		else:
+			populations[id] += 1
+			cells[id] += (point - cells[id]) / float(populations[id])
+		ids.append(id)
+	for snapped: Vector3i in occupied:
+		var id: int = occupied[snapped]
+		var point: Vector3 = cells[id]
+		for axis: int in 3:
+			if snapped[axis] == 0:
+				point[axis] = box.position[axis]
+			elif snapped[axis] == int(steps[axis]):
+				point[axis] = box.end[axis]
+		cells[id] = point
+	var kept := PackedInt32Array()
+	var corners := PackedInt32Array()
+	var remap := PackedInt32Array()
+	remap.resize(points.size())
+	remap.fill(-1)
+	var faces: Dictionary[Vector3i, bool] = {}
+	for at: int in range(0, indices.size(), 3):
+		var a: int = ids[indices[at]]
+		var b: int = ids[indices[at + 1]]
+		var c: int = ids[indices[at + 2]]
+		if a == b or a == c or b == c:
+			continue
+		var low: int = mini(a, mini(b, c))
+		var high: int = maxi(a, maxi(b, c))
+		var face := Vector3i(low, a + b + c - low - high, high)
+		if faces.has(face):
+			continue
+		var first: Vector3 = cells[a]
+		if (cells[b] - first).cross(cells[c] - first).is_zero_approx():
+			continue
+		faces[face] = true
+		for corner: int in range(at, at + 3):
+			var source: int = indices[corner]
+			if remap[source] < 0:
+				remap[source] = kept.size()
+				kept.append(source)
+			corners.append(remap[source])
+	if corners.is_empty():
+		return []
+	var result := []
+	result.resize(Mesh.ARRAY_MAX)
+	result[Mesh.ARRAY_INDEX] = corners
+	for kind: int in NatureMeshes.LOD_ATTRIBUTES:
+		var values: Variant = full[kind]
+		if values is PackedVector3Array:
+			var vectors := PackedVector3Array()
+			for index: int in kept:
+				vectors.append(cells[ids[index]] if kind == Mesh.ARRAY_VERTEX else (values as PackedVector3Array)[index])
+			result[kind] = vectors
+		elif values is PackedVector2Array:
+			var uvs := PackedVector2Array()
+			for index: int in kept:
+				uvs.append((values as PackedVector2Array)[index])
+			result[kind] = uvs
+		elif values is PackedColorArray:
+			var colours := PackedColorArray()
+			for index: int in kept:
+				colours.append((values as PackedColorArray)[index])
+			result[kind] = colours
+		elif values is PackedFloat32Array:
+			var tangents := PackedFloat32Array()
+			for index: int in kept:
+				for channel: int in 4:
+					tangents.append((values as PackedFloat32Array)[index * 4 + channel])
+			result[kind] = tangents
+	return result
 
 static func _add_surface(result: ArrayMesh, source: Mesh, surface: int, arrays: Array, material: Material) -> void:
 	GpuReadback.add_surface(result, source.surface_get_primitive_type(surface), arrays)
