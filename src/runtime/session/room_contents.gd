@@ -300,10 +300,14 @@ static func _named(object: Dictionary) -> String:
 ## of *an Elf*"). -1 when none or several could be.
 func index_for(target: String, keyword: String) -> int:
 	if not target.is_empty():
+		var derived: int = -1
 		for object: Dictionary in containers():
-			if object.get("target") != null and str(object["target"]) == target:
-				return int(object["index"])
-		return -1
+			var index: int = int(object["index"])
+			if target_for(index) == target:
+				return index
+			if target_for(index).is_empty() and LootRows.plain_target(objects, index, classifier) == target:
+				derived = index if derived == -1 else -2
+		return maxi(-1, derived)
 	var found: int = -1
 	var word: String = keyword.to_lower()
 	for object: Dictionary in containers():

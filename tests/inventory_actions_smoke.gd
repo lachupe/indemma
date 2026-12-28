@@ -950,6 +950,7 @@ var fighting: bool = false
 var said: int = 0
 
 func check_loot() -> void:
+	inventory.ctx.session.readers.room_contents.classifier = inventory.classifier
 	inventory.ctx.session.readers.room_contents.listen(link)
 	inventory.ctx.session.gate.room_fight_source = func() -> bool: return fighting
 	state(7)
@@ -1014,6 +1015,8 @@ func check_bounded_containers() -> void:
 			"processed": true, "complete": true, "status": "failed" if outcome == "timeout" else "done"})
 		check(inventory.model.contents_of("carried|pouch|2").get("items") == saved.get("items")
 			and not inventory.model.contents_complete("carried|pouch|1"), "failed listing cannot replace either pouch: " + outcome)
+	quiet.stop()
+	quiet.playing = true
 	quiet.quiet = 1
 	quiet.clock = original
 	quiet.set_process(true)
