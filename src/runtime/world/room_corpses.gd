@@ -313,6 +313,7 @@ static func words_over(node: Node3D, title: String) -> Nameplate:
 static func show_as_thing(view: EntityView, title: String) -> void:
 	view.marks.set_ring_shown(false)
 	view.marks.set_selected(false)
+	view.plate.set_marked(false)
 	name_plate(view.plate, title)
 
 static func name_in(object: Dictionary) -> String:

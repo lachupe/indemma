@@ -537,6 +537,7 @@ func return_checks() -> void:
 		feed(room, [chest(0, line, "corpse", {})])
 		await settle()
 		check(shown_as(line).get("node") == figure, "%s: its corpse is its body" % name)
+		check(not figure.plate.mark.visible, "%s: and is no creature still to be examined" % name)
 		await rested(figure)
 		var where: Vector3 = figure.global_position
 		var yaw: float = figure.rotation.y
