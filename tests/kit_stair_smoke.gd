@@ -16,12 +16,35 @@ func run() -> void:
 	ledge_checks()
 	tracery_checks()
 	engraving_checks()
+	return_checks()
 	for size: Vector2 in [Vector2(1.8, 3.4), Vector2(1.8, 4.15), Vector2(1.8, 5.0)]:
 		for reach: float in [2.3, 4.5, 4.6, 6.9, 9.2]:
 			for up: bool in [true, false]:
 				for kit: String in [DWARVEN, "elven", "elven_house"]:
 					laid_checks(kit, size, reach, up)
 	end_test(1 if failed else 0)
+
+func return_checks() -> void:
+	var size := Vector2(3.6, 6.9)
+	var words := "a marble staircase"
+	var hand := {"placed_by": "hand"}
+	check(KitStair.has_return(DWARVEN, size, "up", hand, words), "The planned marble flight climbs into a return")
+	check(not KitStair.has_return(DWARVEN, size, "down", hand, words), "The well stays open")
+	check(not KitStair.has_return(DWARVEN, size, "up", {}, words), "An unplanned stair keeps its footprint")
+	check(not KitStair.has_return(DWARVEN, Vector2(1.8, 4.15), "up", hand, words), "A utility stair has no return")
+	check(not KitStair.has_return(DWARVEN, size, "up", hand, "a stair"), "A broad plain flight has no return")
+	var m := RoomWaysBuilder.Mesher.new(true, Vector2.ZERO)
+	m.height = 4.6
+	KitStair.return_landing(m, size)
+	var faces := GpuReadback.faces(m.solid_mesh())
+	var entry := Vector3(0.0, m.height + 1.8, size.y * 0.5 - 0.5)
+	var inside := entry + Vector3.BACK * 1.6
+	check(not crosses(faces, entry, inside), "The head of the flight is clear")
+	check(crosses(faces, inside, inside + Vector3.BACK * 2.0), "The back of the turn is closed")
+	check(crosses(faces, inside, inside + Vector3.RIGHT * 2.0), "The east reveal is backed by stone")
+	check(crosses(GpuReadback.faces(m.dark_mesh()), inside, inside + Vector3.RIGHT * 2.0), "The return opens into shadow on the east")
+	check(crosses(faces, inside, inside - Vector3.UP * 1.85), "The landing meets the last tread")
+	check(crosses(faces, inside - Vector3.UP * 2.0, inside - Vector3.UP * 7.0), "The landing support reaches the room floor")
 
 func engraving_checks() -> void:
 	for up: bool in [true, false]:

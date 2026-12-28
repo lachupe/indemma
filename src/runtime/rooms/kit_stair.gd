@@ -104,6 +104,51 @@ static func closed_sides(size: Vector2, up: bool) -> bool:
 static func room_for_sides(size: Vector2) -> bool:
 	return size.x - 2.0 * number("cheek", "wide") >= number("in_rooms", "least_clear")
 
+static func engraved_edges(kit: String, size: Vector2) -> bool:
+	return kit == OWN and size.x - 2.0 * number("cheek", "wide") >= 2.0 * number("in_rooms", "least_clear")
+
+static func has_return(kit: String, size: Vector2, direction: String, anchor: Dictionary, words: String) -> bool:
+	return direction == "up" and engraved_edges(kit, size) and anchor.get("placed_by") == "hand" and words.contains("marble staircase")
+
+static func return_landing(m: RoomWaysBuilder.Mesher, size: Vector2) -> void:
+	var half := size.x * 0.5
+	var head := size.y * 0.5
+	var depth := 2.45
+	var mid := head + depth * 0.5
+	var back := head + depth
+	var floor_y := m.height
+	var high := 1.94
+	var wall := number("cheek", "wide")
+	var inner := half - wall
+	var cap := floor_y + high
+	var joint := head - (start_of(size, true) + core_run(size))
+	m.box(Vector3(0.0, (floor_y - 0.22) * 0.5, mid - joint * 0.5), Vector3(core_width(size), floor_y - 0.22, depth + joint), "stone")
+	m.box(Vector3(0.0, floor_y - 0.11, mid), Vector3(size.x, 0.22, depth), "stone")
+	m.box(Vector3(0.0, floor_y + high * 0.5, back - wall * 0.5), Vector3(2.0 * inner, high, wall), "stone")
+	m.box(Vector3(0.0, cap + 0.07, mid), Vector3(size.x, 0.14, depth), "stone")
+	for side: float in [-1.0, 1.0]:
+		var x := side * (half - wall * 0.5)
+		m.box(Vector3(x, floor_y + high * 0.5, mid + 0.055), Vector3(wall, high, depth - 0.11), "stone")
+		m.box(Vector3(x, floor_y + 0.13, head - 0.04), Vector3(wall + 0.12, 0.26, 0.30), "stone")
+		m.box(Vector3(x, floor_y + 0.88, head), Vector3(wall, 1.24, 0.22), "stone")
+		for course: int in 2:
+			var over := 0.12 * (course + 1)
+			var corbel := Vector3(x - side * over * 0.5, floor_y + 1.61 + course * 0.22, head - 0.05 - over * 0.5)
+			m.box(corbel, Vector3(wall + over, 0.22, 0.32 + over), "stone")
+	m.box(Vector3(0.0, cap + 0.07, head - 0.225), Vector3(size.x, 0.14, 0.45), "stone")
+	var near := head + 0.31
+	var far := back - wall - 0.01
+	var west := -inner + 0.01
+	var east := inner - 0.01
+	var base := floor_y + 0.01
+	var top := cap - 0.01
+	m.shaft_stuff = "stone"
+	m.shaft_quad(Vector3(west, base, near), Vector3(east, base, near), Vector3(east, base, far), Vector3(west, base, far), Vector3.UP, 0.0, 0.72)
+	m.shaft_quad(Vector3(west, top, near), Vector3(west, base, near), Vector3(west, base, far), Vector3(west, top, far), Vector3.RIGHT, 0.0, 0.72)
+	m.shaft_quad(Vector3(west, top, near), Vector3(east, top, near), Vector3(east, top, far), Vector3(west, top, far), Vector3.DOWN, 0.0, 0.72)
+	m.shaft_quad(Vector3(west, top, far), Vector3(west, base, far), Vector3(east, base, far), Vector3(east, top, far), Vector3.FORWARD, 0.72, 1.0)
+	m.dark_quad(Vector3(east, base, near), Vector3(east, top, near), Vector3(east, top, far), Vector3(east, base, far))
+
 static func laid(kit: String, up: bool, reach: float, size: Vector2, with_core: bool = true, ledge: bool = false) -> ArrayMesh:
 	var parts := parts_of(kit)
 	if parts.size() != PARTS.size():
@@ -119,8 +164,7 @@ static func laid(kit: String, up: bool, reach: float, size: Vector2, with_core: 
 		lay_newels(tool, parts[2], size)
 	if up and with_core:
 		lay_faces(tool, core_faces(kit, reach, size))
-	var clear := size.x - 2.0 * number("cheek", "wide")
-	var engraved := kit == OWN and clear >= 2.0 * number("in_rooms", "least_clear")
+	var engraved := engraved_edges(kit, size)
 	if with_core and not ledge and (engraved or has_tracery(kit, size, up)):
 		if not up:
 			tool.deindex()
