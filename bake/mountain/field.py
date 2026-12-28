@@ -45,6 +45,7 @@ from bake.shared.noise import value_noise as value_noise_py
 from bake.shared.common import env
 from bake.shared import native
 from bake.shared import code_ran
+from bake.shared import summit_land
 
 
 
@@ -324,6 +325,25 @@ def rect_slice(box, r0, c0, rows, cols, rect):
     c = max(int(math.ceil((box["north"] + 0.5 - (s + hh)) * MID - 0.5)) - r0, 0)
     d = min(int(math.floor((box["north"] + 0.5 - s) * MID - 0.5)) - r0 + 1, rows)
     return (slice(c, d), slice(a, b)) if a < b and c < d else None
+
+
+def under_summits(box, relief, land, water, rooms, summits):
+    """The mid grid's relief with what stands over the summits' limit cut off, down to the land itself
+    (bake/shared/summit_land.py); the rooms' rects and the water keep theirs. land, water: the coarse on the mid grid."""
+    rows, cols = relief.shape
+    h = land.astype(np.float64) + relief
+    guard = np.full((rows, cols), np.nan)
+    if water is not None:
+        wet = water > 0.01
+        guard[wet] = h[wet]
+    for rect, _, floor in rooms:
+        at = rect_slice(box, 0, 0, rows, cols, rect)
+        if at is not None:
+            guard[at] = np.fmax(guard[at], floor - summit_land.DROP)
+    on = [(rect_slice(box, 0, 0, rows, cols, rect), floor) for rect, floor in summits]
+    out = summit_land.lowered(h, guard, [(at, floor) for at, floor in on if at is not None], MID)
+    cut = np.minimum(relief, np.maximum(out - land, 0.0))
+    return np.where(out < h, cut, relief).astype(np.float32)
 
 
 def lake_reach(box, r0, c0, low, waters, reach=LAKE_REACH, threads=None):
@@ -1002,7 +1022,8 @@ class MountainField:
         return (base + ((1.0 - np.abs(2.0 * n - 1.0)) ** 2 - 0.42) * FINEST[1] * 2.0 * m).astype(np.float32)
 
     @classmethod
-    def build(cls, box, coarse, water, rooms, texels, say=print, walks=(), kept=(), rivers=(), forms=(), pieces=None, block=None):
+    def build(cls, box, coarse, water, rooms, texels, say=print, walks=(), kept=(), rivers=(), forms=(), pieces=None, block=None,
+              summits=()):
         """coarse: the land (rows x columns, `texels` a cell); water: its water share 0..1 (same texels) or None; rooms: [(rect in
         cells, terrain, floor)] of the stamped rooms; walks: [((x, y), (x, y))] the lines of their compass exits between their centres,
         in cells (walked_clearance()); kept: rects (cells) walked whole (the entrances' footprints: bake/edges/door_sites.py clearance(), whose fronts
@@ -1012,6 +1033,8 @@ class MountainField:
         pieces: {"store": a bake store or None for the checkout's} (bake/shared/tile_keep.py): the mid grid by block (BLOCK), each block a piece of
         the store read back where the hash of what its window reads is its piece's; block: the blocks' size without a store (a test, the
         proof). Neither: the whole window at once. The three give the same bytes.
+        summits: [(rect in cells, floor)] of the rooms named as peaks, the relief round which is cut to their floor
+        (bake/shared/summit_land.py).
         Returns the field and a report: the report holds what any run on these inputs gives, the field's `run` what this one did."""
         started = time.time()
         report, run = {}, {}
@@ -1093,6 +1116,8 @@ class MountainField:
             counts = d.done()
             d.close()
             say("  mountains: %d blocks changed, %d the same, %d removed in the store" % (counts["changed"], counts["same"], counts["removed"]))
+        if summits:
+            relief = under_summits(box, relief, _resample(S["h"], f), None if water is None else _resample(water, f), rooms, summits)
         report["relief_most"] = round(float(relief.max()), 2)
         report["relief_least"] = round(float(relief.min()), 2)
         run["seconds"] = round(time.time() - started, 1)
