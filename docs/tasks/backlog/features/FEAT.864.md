@@ -10,11 +10,12 @@ verification: {"scenario": "Idle landed worktrees go with their branch after a l
 topic_plan: "self"
 fast_check: "python3 -B -m unittest tests.test_worktree_sweep"
 deep_check: "python3 -B -m unittest tests.test_landing"
-implementers: ["913429f4-8c7f-5fc5-b6a2-ca3812b8bd54", "Disk clean-up"]
 stage: "in-progress"
 branch: "feat/worktree-cleanup-1228"
 worktree: "mume3d-worktree-cleanup-1228"
 assignment: {"session": "913429f4-8c7f-5fc5-b6a2-ca3812b8bd54", "name": "Disk clean-up", "machine": "archalpha", "worktree": "mume3d-worktree-cleanup-1228", "branch": "feat/worktree-cleanup-1228", "started": "2026-12-28T10:57:57Z"}
+implementers: ["913429f4-8c7f-5fc5-b6a2-ca3812b8bd54", "Disk clean-up"]
+review: {"reviewer": "independent indemma-reviewer", "day": "2026-12-28", "sha": "08903317c63d", "verdict": "land", "check": ["test_worktree_sweep.py"], "source": "reviewer's hand-back in the disk clean-up session, 2026-12-28", "topic": {}, "recorded_by": "913429f4-8c7f-5fc5-b6a2-ca3812b8bd54"}
 ---
 
 # FEAT.864 — Landings clear the worktrees whose work is on main
@@ -55,3 +56,13 @@ Updated: 2026-12-28
 Implemented: tool, hook in land.sh, tests, skills and docs on feat/worktree-cleanup-1228
 Next action: independent review, gate, hand-over
 Blockers / unverified: none
+
+## Independent review 2026-12-28 · 08903317c63d · independent indemma-reviewer
+
+- reviewer: independent indemma-reviewer
+- day: 2026-12-28
+- sha: 08903317c63d
+- verdict: land
+- check: test_worktree_sweep.py
+- source: reviewer's hand-back in the disk clean-up session, 2026-12-28
+- recorded_by: 913429f4-8c7f-5fc5-b6a2-ca3812b8bd54
