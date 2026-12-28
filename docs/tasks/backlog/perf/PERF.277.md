@@ -10,12 +10,13 @@ verification: {"scenario": "Mobile without shadows holds no shadow meshes and dr
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "kit_load_smoke"
 deep_check: "Mobile graphics counters on the same route"
-implementers: ["Improvement", "f4f9633d-52e8-5090-b45b-3bb6686d665e"]
 stage: "baking"
 branch: "perf/278-texture-detail"
 worktree: "mume3d-perf278"
 stage_note: "package r050g"
 assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "Improvement", "machine": "archalpha", "worktree": "mume3d-perf278", "branch": "perf/278-texture-detail", "started": "2026-12-27T21:46:34Z"}
+implementers: ["Codex performance session, Improvement", "Improvement", "f4f9633d-52e8-5090-b45b-3bb6686d665e"]
+review: {"reviewer": "review agent second look of the texture landing", "day": "2026-12-28", "sha": "f58c89ab815b", "verdict": "land", "check": ["kit_load_smoke", "gpu_readback_smoke"], "measured": "with PERF.278 on Minimum: buffers 1450 -> 1350 MiB peak in the scrub", "source": "<storage>/topics/room-data-1227/review-278-land.md; reviewer agent started by session Improvement", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e"}
 ---
 
 # PERF.277 — Release dedicated shadow meshes on Mobile when shadows are off
@@ -47,3 +48,14 @@ ADR 0573. PERF.274 measured the reference run. Texture inventory remains with PE
 ## Handoff / resume
 
 Branch perf/vram-mobile-1227. Evidence in storage/topics/gpu-buffers-1227. Test results pending.
+
+## Independent review 2026-12-28 · f58c89ab815b · review agent second look of the texture landing
+
+- reviewer: review agent second look of the texture landing
+- day: 2026-12-28
+- sha: f58c89ab815b
+- verdict: land
+- check: kit_load_smoke, gpu_readback_smoke
+- measured: with PERF.278 on Minimum: buffers 1450 -> 1350 MiB peak in the scrub
+- source: <storage>/topics/room-data-1227/review-278-land.md; reviewer agent started by session Improvement
+- recorded_by: f4f9633d-52e8-5090-b45b-3bb6686d665e
