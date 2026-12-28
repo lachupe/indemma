@@ -129,7 +129,7 @@ const SHAPES: Dictionary = {
 		"tp": NUMBER, "xp": NUMBER},
 	Protocol.MMAPPER_CHAR_NEEDS: {"hungry": BOOL, "thirsty": BOOL},
 	Protocol.MMAPPER_CHAR_REFUSED: {"action": TEXT, "reason": TEXT, "text": TEXT, "target": TEXT, "dir": TEXT},
-	Protocol.MMAPPER_CHAR_SCORE: {"reply": TEXT, "complete": BOOL, "gold": WHOLE, "silver": WHOLE, "copper": WHOLE},
+	Protocol.MMAPPER_CHAR_SCORE: {"reply": SHORT, "complete": BOOL, "gold": WHOLE, "silver": WHOLE, "copper": WHOLE},
 	Protocol.MMAPPER_CHAR_SKILLS: {"complete": FLAG, "rows": [LIST, {}, {"trained": FLAG}, 0]},
 	Protocol.MMAPPER_CHAR_STAT: {"complete": BOOL, "gold": WHOLE, "silver": WHOLE, "copper": WHOLE},
 	Protocol.MMAPPER_CHAR_TRACK: {"kind": SHORT, "tracks": [LIST, {}, TRACK_ENTRY, 0], "who": TEXT, "enemy": FLAG,
