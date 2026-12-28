@@ -152,3 +152,7 @@ Check together with the shell gap in FIX.1992 and the route in MAPEDIT.1569.
 - remaining: Visual acceptance after bake containing 9d70848e95. Inspect both approaches and saved high view for duplicate trim on fade and western shell gap.
 - source: storage/topics/rivendell-final-1228/review.md and review2.md
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Note 2026-12-28
+
+NB5 baseline checks/01-main.png shows arch. checks/02-return.png at 105227 north shows apparent blocked return, investigated as MAPEDIT.1569. Trim tested clear on NB5 assets, sent to Bake 03ba17278259. Verify after landing.
