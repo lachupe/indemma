@@ -41,6 +41,8 @@ var inspected_at: int = -INSPECT_MS
 var shader_pictures: Dictionary[int, Array] = {}
 var wanted: Dictionary[int, Detail] = {}
 var resident: Dictionary[int, Detail] = {}
+var page_task: int = -1
+var paging: Image
 var attached: bool = false
 var upgrades: int = 0
 var downgrades: int = 0
@@ -62,6 +64,9 @@ func stop(tree: SceneTree) -> void:
 		tree.node_added.disconnect(observe)
 		ResourceLoader.remove_resource_format_loader(self)
 		attached = false
+	Workers.let_go(page_task)
+	page_task = -1
+	paging = null
 	memory = Budget.new()
 	watching.clear()
 	figures.clear()
@@ -294,12 +299,37 @@ func first_fitting(queue: Dictionary[int, Detail], now: int, free_bytes: int) ->
 		queue[first] = item
 	return 0
 
+static func read_pages(image: Image) -> int:
+	var bytes: PackedByteArray = image.get_data()
+	var sample: int = 0
+	for index: int in range(0, bytes.size(), 4096):
+		sample ^= bytes[index]
+	if not bytes.is_empty():
+		sample ^= bytes[-1]
+	return sample
+
+func pages_ready(image: Image) -> bool:
+	if page_task >= 0:
+		if not Workers.is_done(page_task):
+			return false
+		Workers.wait_and_forget(page_task)
+		page_task = -1
+		var ready: bool = image == paging
+		paging = null
+		if ready:
+			return true
+	if not memory.page_in:
+		return true
+	paging = image
+	page_task = Workers.start(read_pages.bind(image), null, true, "TextureStream.pages", true)
+	return false
+
 func advance(now: int, used: int, room: int) -> bool:
 	var queue: Dictionary[int, Detail] = actors if not actors.is_empty() else wanted
 	var promote: int = first_fitting(queue, now, memory.target - used)
 	if promote != 0:
 		var next: Detail = queue[promote]
-		if upload_cost(next.near) > room:
+		if upload_cost(next.near) > room or not pages_ready(next.near):
 			return true
 		replace(instance_from_id(promote) as ImageTexture, next, true)
 		memory.charge(next.character, next.near.get_data_size() - next.small.get_data_size(), next.above_medium)
@@ -318,7 +348,7 @@ func advance(now: int, used: int, room: int) -> bool:
 		if valid and now - current.seen <= HOLD_MS and (not pressure or current.character):
 			expiry += 1
 			continue
-		if valid and upload_cost(current.small) > room:
+		if valid and (upload_cost(current.small) > room or not pages_ready(current.small)):
 			return true
 		memory.charge(current.character, current.small.get_data_size() - current.near.get_data_size(), -current.above_medium)
 		resident.erase(id)

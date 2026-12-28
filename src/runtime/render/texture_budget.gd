@@ -26,6 +26,7 @@ var physical: int = -1
 var low_water: int = 0
 var heap: RefCounted
 var host_available: Callable
+var page_in: bool = false
 var sampled: bool = false
 
 static func card_limit(size: int) -> int:
@@ -64,9 +65,10 @@ func refresh(now: int, used: int) -> void:
 	if heap != null:
 		reading = heap.call(&"sample")
 	var free_ram: int = -1
-	if shared and host_available.is_valid():
+	if host_available.is_valid():
 		var memory: Dictionary = host_available.call()
 		free_ram = TypedRead.int_of(memory, "bytes", -1)
+		page_in = (free_ram >= 0 and free_ram < low_water * 2) or TypedRead.int_of(ProcessMemory.read(), "swap_mb", -1) > 0
 	update(used, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED),
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED), reading, free_ram)
 

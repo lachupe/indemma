@@ -55,6 +55,16 @@ func run() -> void:
 	stream.request(actor, 10001)
 	stream.advance(10001, 0, Stream.UPLOAD_MOST_USEC)
 	check(character.promoted and actor.get_size() == Vector2(source.get_size()), "return from the CPU image with the same layout")
+	stream.memory.page_in = true
+	stream.request(house, 10002)
+	stream.advance(10002, 0, Stream.UPLOAD_MOST_USEC)
+	check(not scenery.promoted, "under pressure wait for the worker before uploading")
+	for frame: int in 120:
+		await process_frame
+		stream.advance(10003 + frame, 0, Stream.UPLOAD_MOST_USEC)
+		if scenery.promoted:
+			break
+	check(scenery.promoted and stream.page_task < 0 and stream.paging == null, "upload resumes after touching the retained image")
 	stream.stop(self)
 	eye = Camera3D.new()
 	root.add_child(eye)
