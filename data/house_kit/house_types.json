@@ -48,6 +48,7 @@
  "open": {
   "mume:12294030": {"room": "3874", "why": "A street: 'as the street reaches the thick walls of fornost's garrison, it makes a sharp turn to the east. a large canopy shelters the corner'. No canopy model exists yet; draw none."},
   "mume:149116": {"room": "102587", "why": "An open garden: 'a large overgrown garden in front of a marble palace to the south ... a small path is leading towards the palace'."},
-  "mume:13090347": {"room": "102596", "why": "An open garden: 'this is a very nice garden with lots of flowers all arond ... almost every kind of flowers you can ever imagine in here'."}
+  "mume:13090347": {"room": "102596", "why": "An open garden: 'this is a very nice garden with lots of flowers all arond ... almost every kind of flowers you can ever imagine in here'."},
+  "mume:7863595": {"room": "21951", "why": "A talan is an open platform: the room's words name no wall, roof or window ('The talan, polished smooth, is of medium size, enough to house a few elves and their possessions.'). The reading's 'roofed' rests only on the word 'entrance' ('The only entrance into this home is the rope ladder leading up the trunk of the great tree.'). Decided by House kit from the reading, 2026-12-28."}
  }
 }
