@@ -126,7 +126,7 @@ func guild_backing() -> void:
 			if mesh_name.ends_with(":lining"):
 				continue
 			check(mesh_name != bays.door, "The guild gate is absent outside")
-			exterior.append(draw._kits.mesh_of(mesh_name, pieces.kit_meshes[mesh_name]))
+			exterior.append(draw.kit_mesh(mesh_name))
 			for pose: Transform3D in SideKitDraw.poses_of(row[4]):
 				var at := (pose.origin - bays.middle).dot(bays.tangent)
 				var radius := bays.width_of(mesh_name) * pose.basis.x.length() * 0.5
