@@ -60,3 +60,7 @@ Applied reviewed fields only, 0 drift, 0 lost or clashing lines, broken exits or
 ## Note 2026-12-28
 
 Resume plan landed on indemma-knowledge main @ 0d413a5 studies/grey-havens-2026-12-28/follow-up.md and post-bake.views (23 cameras). Coordinator accepted both branches via 770b517e04aa / 2bd1c7efc942. Disk space may delay. Check baked main includes f644639eb4 and 748e698f84, warm_kinds_smoke green, then take one street-level series and show the user. No new spend or duplicate bake.
+
+## Note 2026-12-28
+
+Merged 53af619a02 and house-kit-bake-1228e in c4252dcf98. Both stair smoke suites retained and reviewed twice. Gate passed 713 s with test_havens_small_landmarks needing bake. Sent a48cae2afb18 at 23:11:54, before 23:15 cutoff. Check this revision instead of old f644639eb4.
