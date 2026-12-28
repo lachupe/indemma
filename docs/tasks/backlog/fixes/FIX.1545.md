@@ -11,11 +11,11 @@ topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Tests not named, not decided"
 deep_check: "Look at 17260 and 103023 after the bake"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit", "House kit worker", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
-stage: "in-progress"
-branch: "fix/1545-legend-homes-1228"
+stage: "handed-over"
+branch: "fix/1545-legend-homes-1228@8c1d66cec5"
 worktree: "mume3d-fix1545"
-stage_note: "Taken over with Codex House kit's agreement (board a372305b921f, 2026-12-28); study: storage/topics/feat-861-exteriors/study.md"
-assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "House kit worker", "machine": "archalpha", "worktree": "mume3d-fix1545", "branch": "fix/1545-legend-homes-1228", "started": "2026-12-28T10:54:35Z"}
+stage_note: "landing gate passed 12:48-13:00, 1 baked check waits (test_lorien_small_landmarks); for the bake after nb5"
+assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "House kit worker", "machine": "archalpha", "worktree": "mume3d-fix1545", "branch": "fix/1545-legend-homes-1228@8c1d66cec5", "started": "2026-12-28T12:03:07Z"}
 ---
 
 # FIX.1545 — Legend homes 17260 and 103023 drawn the new way (house kit), then FIX.1359 comes back
