@@ -14,10 +14,10 @@ fast_check: "Compare room text, exits and hand placements for 115621 northern co
 deep_check: "Inspect both directions of 115621 northern connection and return toward 105225 against the combined layout"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 stage: "in-progress"
-branch: "integration/rivendell-finish-1227"
-worktree: "mume3d-rivendell-finish-1227"
-stage_note: "Investigate remaining routes against room descriptions and nb3. Separate from the pending descent and guild landing."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rivendell-finish-1227", "branch": "integration/rivendell-finish-1227", "started": "2026-12-27T08:21:14Z"}
+branch: "fix/rv-ramp-1228"
+worktree: "mume3d-rv-ramp-1228"
+stage_note: "NB5 visual fails. A bright wall appears across the return along 105227 north. Inspect both joins back to 115621."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-ramp-1228", "branch": "fix/rv-ramp-1228", "started": "2026-12-28T15:21:32Z"}
 ---
 
 # MAPEDIT.1569 — This connection to the north is ... broken, special, is it even really needed like this?
