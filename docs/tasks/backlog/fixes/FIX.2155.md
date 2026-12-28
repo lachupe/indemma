@@ -12,23 +12,20 @@ verification: {}
 # FIX.2155 — Hut frontage evidence missing in 9700, 9703 and 11507
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Verify authored frontage evidence alongside generated placement evidence.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The user asked on 28 December “Go on, fix all 3, parallel workers. Align with the bake and bug fixing sessions so we don't duplicate the work. Implement and land them. Still no tests or bakes on arch.”
+
+Relevant code and evidence come from MapOverlay.room_items and frontage provenance checks.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Preserve the quoted support for hand placements in 9700, 9703 and 11507. Reject missing or mismatched evidence without changing the map.
+- Retain the regression check and cover both valid and invalid input where applicable.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Run hut_frontage_smoke and frontage_smoke on the rented machine. Compare with the failure on deb2541994. Recheck against the new world after any required bake.
 
 ## Decisions and evidence
 

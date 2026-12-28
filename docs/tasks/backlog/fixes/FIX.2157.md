@@ -12,23 +12,20 @@ verification: {}
 # FIX.2157 — Lone tree in 10353 exceeds its height class in feature_dressing_smoke
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Keep lone tree heights within their growth class through placement and storage.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The user asked on 28 December “Go on, fix all 3, parallel workers. Align with the bake and bug fixing sessions so we don't duplicate the work. Implement and land them. Still no tests or bakes on arch.”
+
+Relevant code and evidence come from FeatureDressing and DressingRows.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The 10353 tree and other sampled trees fit their declared classes after decoding. Preserve the authored class limits and unrelated decorations.
+- Retain the regression check and cover both valid and invalid input where applicable.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Run feature_dressing_smoke on the rented machine. Compare with the failure on deb2541994. Recheck against the new world after any required bake.
 
 ## Decisions and evidence
 
