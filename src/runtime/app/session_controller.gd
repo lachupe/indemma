@@ -436,7 +436,7 @@ func setup_link() -> void:
 			if readers != null:
 				readers.feed_terminal(readable, go_ahead)
 			if commands != null:
-				commands.engine.hear_output(readable, go_ahead)
+				commands.engine.hear_output(readable, go_ahead, ports.session.link_now().terminal_places)
 		FrameBudget.end(&"session.terminal")
 	)
 	if commands != null:

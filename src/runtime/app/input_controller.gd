@@ -396,11 +396,6 @@ func select_figure(id: int) -> void:
 	ports.ui.combat.targets.show(id)
 	thing_card.select_figure(id)
 
-## A press on a row of the room card (InfoBar.row_pressed). FIX.239 (the user, 2026-10-17: "Left click in room info and
-## left click in the world (right click, middle click etc) is the same as in the world"): on a figure's row every button
-## runs the figure's mouse Binding as a click on it in the world does (CommandRunner.figure_press(): Left the selection
-## and its card, Right the details dialog, a player's own rebinding included); a thing's row answers its left click as
-## before (row_clicked()).
 func row_pressed(kind: StringName, key: Variant, press: InputEventMouseButton) -> void:
 	ports.ui.viewport().gui_release_focus()
 	if kind == InfoBar.PERSON and key is int and ports.session.room_chars.occupants.has(key):
@@ -414,9 +409,6 @@ func row_pressed(kind: StringName, key: Variant, press: InputEventMouseButton) -
 	elif press.button_index == MOUSE_BUTTON_LEFT:
 		row_clicked(kind, key)
 
-## A click on a row of the room card (InfoBar.row_clicked): the command line lets go of the keys, as at a click on
-## the world. A person's row picks the figure and opens its card, as a click on it in the scene does; a thing's
-## row opens the thing's card, in a fight too. Nothing is sent, but for the inn's price (select_figure()).
 func row_clicked(kind: StringName, key: Variant) -> void:
 	ports.ui.viewport().gui_release_focus()
 	if kind == InfoBar.PERSON and key is int and ports.session.room_chars.occupants.has(key):
