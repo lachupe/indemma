@@ -50,3 +50,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-28
+
+Proposal built on feat/elven-landmarks-863-1228 @ d22ef8f636, NOT to land before the user has seen pictures. CPU previews: storage/topics/house-kit-1228/elven-previews; notes ELVEN.md there. Game pictures queued 2026-12-28.
