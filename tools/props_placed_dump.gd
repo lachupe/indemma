@@ -2,6 +2,7 @@ extends SceneTree
 
 const MapReportTool = preload("res://tools/map_report.gd")
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
+const WaterReaches = preload("res://src/runtime/world/water_reaches.gd")
 
 const SCHEMA: int = 2
 const ROOMS_DIR: String = "res://src/runtime/rooms"
@@ -77,6 +78,12 @@ static func print_log_water(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	if group == null:
 		return
 	var layout: MapLayout = catalogue.layout
+	var surface := layout.ground.land.surface
+	if surface == null or layout.frame_of(view.id) != MapLayout.WORLD:
+		print("log_water: room %s has no world water sheet" % view.id)
+		return
+	var joined: PackedInt32Array = WaterSheet.groups(surface.water_levels.size() - 1, surface.water_steps)
+	var parted: Dictionary = WaterSheet.apart(surface.water_steps)
 	var placed: Transform3D = RectIndex.room_transform(layout, view.id)
 	for child: Node in group.get_children():
 		var holder := child as Node3D
@@ -86,10 +93,9 @@ static func print_log_water(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		var depths: PackedStringArray = []
 		for rim: Vector2 in PropSlots.FLOAT_RIM:
 			var world: Vector3 = placed * (holder.position + Vector3(rim.x, 0.0, rim.y) * reach)
-			var level: float = layout.ground.water_over(world.x, world.z)
-			depths.append("dry" if is_nan(level) else "%.2f" % (level - layout.ground.at(world.x, world.z)))
-		print("log_water: room %s %s at (%.2f, %.2f) surfaced=%s frame=%s painted_wet=%s depth centre,rim: %s" % [view.id,
-			holder.get_meta("name", "log"), holder.position.x, holder.position.z, view.surfaced, layout.frame_of(view.id),
+			depths.append("%.2f" % WaterReaches.drawn_depth(layout.ground, world.x, world.z, joined, parted))
+		print("log_water: room %s %s at (%.2f, %.2f) surfaced=%s painted_wet=%s drawn depth centre,rim (0 or less dry): %s" % [view.id,
+			holder.get_meta("name", "log"), holder.position.x, holder.position.z, view.surfaced,
 			PropLand.on_water(view, catalogue, {"position": holder.position}), ", ".join(depths)])
 
 static func default_out() -> String:

@@ -2159,48 +2159,76 @@ func check_boat_placement() -> void:
 	else:
 		check(false, "The dry fixture room is built")
 
-class Flood extends GroundHeight:
-	var from: float = 0.0
-	var to: float = 0.0
+class Sheet extends "res://src/shared/map/world_surface.gd":
+	var wet: Callable
 
-	func water_over(_x: float, z: float) -> float:
-		return 1.0 if z > from and z < to else NAN
+	func reach_at(i: int, j: int) -> int:
+		var under: bool = wet.call(i, j)
+		return 1 if under else 0
+
+	func sheet_height_at(_i: int, _j: int) -> float:
+		return 1.0
+
+	func water_sheet_at(_i: float, _j: float, _reach: int) -> float:
+		return 1.0
+
+class Slope extends GroundHeight:
+	var slope: float = 0.0
+
+	func at(x: float, z: float, _frame: StringName = MapLayout.WORLD, _storey: int = 0) -> float:
+		return 1.0 + slope * minf(x, z) if slope > 0.0 else 0.0
+
+func log_laid(view: MapRoomView, map: MapCatalogue, item: Dictionary, slot: Dictionary) -> Dictionary:
+	return PropLand.off_water(view, map, [], PropNames.kind_row("log"), [], item, slot, 1, PropLand.DryPlaces.new(view, map))
 
 func check_log_ashore() -> void:
 	var map := MapCatalogue.new()
 	add_room(map, "1", Vector3i.ZERO, "WATER")
-	var flood := Flood.new()
-	map.layout.ground = flood
+	var ground := Slope.new()
+	var sheet := Sheet.new()
+	sheet.water_levels = PackedFloat32Array([0.0, 1.0])
+	ground.land.surface = sheet
+	ground.land.source = GroundHeight.Source.FINE
+	ground.land.per = 8
+	map.layout.ground = ground
 	map.layout.places.local["1"] = Vector3i.ZERO
 	var view := MapRoomView.new()
 	view.id = "1"
 	view.surfaced = true
 	RoomArea.keep(view, ActiveArea.outdoor(Vector3.ZERO, []))
 	var spec: Dictionary = PropNames.kind_row("log")
-	var grid := PropSlots.FloatingGrid.new(view, map)
 	var item: Dictionary = {"prop": "log", "where": "near the eroding slope", "evidence": "fallen trees lodged near the bank"}
-	flood.from = -3.0
-	flood.to = 3.0
-	for named: Array in [["north", 1.0], ["south", -1.0]]:
+	sheet.wet = func(_i: int, j: int) -> bool: return j >= 2 and j <= 5
+	var grid := PropSlots.FloatingGrid.new(view, map)
+	for named: Array in [["north", Vector3(0.0, 0.0, 1.0)], ["south", Vector3(0.0, 0.0, -1.0)], ["north", Vector3(0.0, 0.0, 6.4)]]:
 		var toward: String = named[0]
-		var off: float = named[1]
 		item["prop"] = "log@" + toward
-		var wet: Dictionary = {"position": Vector3(0.0, 0.0, off), "yaw": 0.0, "side": -1}
-		var laid: Dictionary = PropLand.off_water(view, map, [], spec, [], item, wet, 1)
-		check(PropLand.dry(grid, spec, laid) and PropSlots.on_named_side(laid, toward), "A log named %s lies on dry land on that side: %s" % [toward, str(laid)])
-	flood.from = -Grid.SIZE
-	flood.to = 0.5
+		var first: Dictionary = {"position": named[1], "yaw": 0.0, "side": -1}
+		var laid: Dictionary = log_laid(view, map, item, first)
+		check(PropLand.dry(grid, spec, laid) and PropSlots.on_named_side(laid, toward),
+			"A log named %s lies on dry ground on that side from %s: %s" % [toward, str(named[1]), str(laid)])
+	sheet.wet = func(_i: int, j: int) -> bool: return j <= 4
 	item["prop"] = "log@north"
 	var covered: Dictionary = {"position": Vector3(0.0, 0.0, -6.0), "yaw": 0.0, "side": -1}
+	grid = PropSlots.FloatingGrid.new(view, map)
 	check(not PropLand.on_water(view, map, covered), "The painted bank calls the north edge dry")
-	var moved: Dictionary = PropLand.off_water(view, map, [], spec, [], item, covered, 1)
+	var moved: Dictionary = log_laid(view, map, item, covered)
 	check(moved != covered and PropLand.dry(grid, spec, moved), "A log under the drawn water leaves the painted bank for dry ground: %s" % str(moved))
 	for said: String in ["on the river's edge", "on the beach", "at the water's edge"]:
 		check(PropLand.named_ashore({"prop": "log", "where": said}), "These words lay a log ashore: %s" % said)
 	for said: String in ["floating logs on the water", "a large tree wedged along the north bank, dragged into the river", "logs in the stream"]:
-		check(PropLand.off_water(view, map, [], spec, [], {"prop": "log", "where": said}, covered, 1) == covered, "A log in the water stays there: %s" % said)
-	flood.to = Grid.SIZE
-	check(PropLand.off_water(view, map, [], spec, [], item, covered, 1) == covered, "A log in a room with no dry ground keeps its place")
+		check(log_laid(view, map, {"prop": "log", "where": said}, covered) == covered, "A log in the water stays there: %s" % said)
+	sheet.wet = func(_i: int, _j: int) -> bool: return true
+	check(log_laid(view, map, item, covered) == covered, "A log in a room with no dry ground keeps its place")
+	sheet.wet = func(i: int, j: int) -> bool: return i < 4 or j < 4
+	ground.slope = 0.2
+	item["prop"] = "log"
+	grid = PropSlots.FloatingGrid.new(view, map)
+	check(grid.wet_at(Vector3(-0.5, 0.0, -0.5)), "A quad with one dry corner still draws water over the land below it")
+	var shallow: Dictionary = {"position": Vector3(0.2, 0.0, 0.2), "yaw": 0.0, "side": -1}
+	var up: Dictionary = log_laid(view, map, item, shallow)
+	var at: Vector3 = up["position"]
+	check(minf(at.x, at.z) >= 1.2 - 0.001, "A log leaves the shore's drawn water for land above it: %s" % str(at))
 	view.free()
 
 func check_real_map(map_path: String) -> void:

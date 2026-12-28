@@ -3,6 +3,7 @@ extends "res://src/shared/rooms/prop_plan.gd"
 
 const HouseFurniture = preload("res://src/runtime/houses/house_furniture.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
+const WaterReaches = preload("res://src/runtime/world/water_reaches.gd")
 const GAP_STEP: float = 0.5
 const CROWN: float = 2.0
 const GROUND_COVER: float = 0.4
@@ -870,6 +871,8 @@ class FloatingGrid:
 	var level: float
 	var sampled := {}
 	var wet: Array[Dictionary] = []
+	var group := PackedInt32Array()
+	var parted: Dictionary = {}
 
 	func _init(view: MapRoomView, map: MapCatalogue) -> void:
 		room = view
@@ -890,8 +893,12 @@ class FloatingGrid:
 
 	func wet_at(point: Vector3) -> bool:
 		if world != null:
+			var surface := world.land.surface
+			if surface != null and group.is_empty():
+				group = WaterSheet.groups(surface.water_levels.size() - 1, surface.water_steps)
+				parted = WaterSheet.apart(surface.water_steps)
 			var at: Vector3 = placed * point
-			return not is_nan(world.water_over(at.x, at.z))
+			return WaterReaches.drawn_depth(world, at.x, at.z, group, parted) > 0.0
 		if lands != null:
 			var across: Vector3 = placed.basis * point
 			return lands.wet_at(frame, origin + Vector2(across.x, -across.z) / Grid.SIZE, body_id)
