@@ -6,6 +6,56 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-28 — Dropdown menus show an empty box or ring at entries that are off.
+
+## 2026-12-28 — With your consent, Indemma notices when a room's name, description, area or terrain has changed in MUME and tells the project, so the map can follow.
+
+## 2026-12-28 — "Introduce myself" in the Group window tells your group which avatar you chose; other Indemma players in the group then see your portrait and body.
+
+## 2026-12-28 — Capture and auto-examine need your consent, and their icons open a menu with on, off and what to keep or look at. The consent page now explains everything that is collected, with examples.
+
+## 2026-12-28 — Workers and the API reading tools use the newer Opus and Sonnet
+
+## 2026-12-28 — Group cards moved near the lower right corner can be clicked and dragged again; the empty room for effect notices no longer blocks them
+
+## 2026-12-28 — A creature killed while you are zoomed far out no longer leaves an oversized corpse when you zoom back in.
+
+## 2026-12-28 — Windows no longer cover the toolbox buttons at the right edge, wherever you drag them or left them last time; with the toolbox hidden they may use the whole width.
+
+## 2026-12-28 — Check container and shop replies against marked info boundaries on supported connections.
+
+## 2026-12-28 — The room details window no longer names ways you have not found.
+
+## 2026-12-28 — Walls and gate arches seen from inside a cave next to a building are now rock instead of flat colour.
+
+## 2026-12-28 — Broken stone ceilings now show ragged gaps with sky through them, and fallen stones below.
+
+## 2026-12-28 — Landings clear finished worktrees (FEAT.864)
+
+- After a landing, idle worktrees whose work is on main are removed with their local branch; the ones that still hold work are named.
+
+## 2026-12-28 — Modern room view (gear of the room card): shorter lines in MUME's order with names, states and opponents set apart, marks for attackers, target and selection, and identical mobs folded to one row. The room card no longer shows a finished fight, and a left click on a known death trap exit asks for a second click.
+
+## 2026-12-28 — The lines between the three sections of the button column at the right are brighter and stand clear of the buttons.
+
+## 2026-12-28 — Looking into the Chasm of Unqalome you now see the glowing ice at its bottom instead of a black hole.
+
+## 2026-12-28 — Hidden cave doors in free-standing rocks no longer show an open mouth: nothing until found, then the boulder or door fills it.
+
+## 2026-12-28 — Walls and gate arches seen from inside a cave next to a building are now rock instead of flat colour.
+
+## 2026-12-28 — The Great Hall of the Durghash shows one Red Eye behind the throne, and cave murals leave objects in front of the rock unpainted.
+
+## 2026-12-28 — Rooms described as daylit, and rooms with their roof open, are no longer dimmer by day than a room with a window.
+
+## 2026-12-28 — The mallorns of Lórien have golden crowns again instead of white ones.
+
+## 2026-12-28 — Cave wall art, hung and mounted props and painted ceilings sharpen up close on every graphics preset.
+
+## 2026-12-28 — Model textures follow four preset levels. Visible characters take priority for detail.
+
+## 2026-12-28 — Mobile frees dedicated shadow meshes when sun shadows are disabled.
+
 ## 2026-12-28 — The gates of two orc outposts are flanked by sharpened logs.
 
 ## 2026-12-28 — The road to Fornost now leads all the way to the town's gate.
@@ -247,53 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-28 — Some farmhouses, huts and sheds now have the timber walls, inside and out, that are described at their doors.
 
 ## 2026-12-28 — A hidden way through a town wall no longer shows a gate or a break in the wall before it is found.
-
-## 2026-12-28 — No wall of rock stands beside the open bridges any more.
-
-## 2026-12-28 — Terraces, roofs and wall walks above other rooms end in a railing or a low wall instead of a bank of earth.
-
-## 2026-12-28 — Room loading prepares ground and tree queues in login order and avoids repeated searches through tile geometry.
-
-## 2026-12-28 — People take less time to find places in crowded rooms and fights.
-
-## 2026-12-28 — A few towers, walls and platforms high up are edged to match the place instead of with rubble, field fences or the wrong material.
-
-## 2026-12-28 — Roof terraces, tower tops and wall walks are edged with parapets, railings and walls instead of boulders and bushes.
-
-## 2026-12-28 — The ground round the Dense Forest patch in the Lhun Valley no longer stands over it as mounds.
-
-## 2026-12-28 — Doorways between rooms at different heights stand on the floor you walk through, with whole wall over and under them.
-
-## 2026-12-28 — Hills and cliffs along the map's edges now start right at the last row of rooms and share continuous crests without flat steps.
-
-## 2026-12-28 — Dry-stone walls no longer leave narrow vertical slots beside wall pieces.
-
-## 2026-12-28 — cliffs and drops at closed sides now stand the way the rooms describe them
-
-## 2026-12-28 — cliffs and drops at closed sides now stand the way the rooms describe them
-
-## 2026-12-28 — Orcish, Numenorean and ruined Elven walls no longer show a thin strip of sky between their panels or beside a door.
-
-## 2026-12-28 — A few secret ways no longer show themselves before you have found them.
-
-## 2026-12-28 — A secret door found from a room whose other side lies elsewhere now shows in that room's own wall.
-
-## 2026-12-28 — The edge of a cliff that runs along a slope is no longer saw-toothed.
-
-## 2026-12-28 — Young trees fill the gaps in the forest on the Sirannon.
-
-## 2026-12-28 — A heap of bones in Bear Hideaway, a leaning-logs shelter by the Crude Shelter, thicker growth on the deserted trail, and elven lamps and paintings at the Hythe.
-
-## 2026-12-28 — The arrow of a way down through a ruin points at its opening.
-
-## 2026-12-28 — The arrow over a way down behind a named door stays visible below the name.
-
-## 2026-12-28 — The log building east of A Large Foyer's door is now a long barn that runs eastward.
-
-## 2026-12-28 — The ruined houses at Ost-in-Edhil have open doorways, no rubble stands in their walls, and the stair to the upper square stays free.
-
-## 2026-12-28 — In Ost-in-Edhil the empty plots west of the Cobblestone Street now hold ruined elven houses.
-
-## 2026-12-28 — Bree's road hedges are unchanged by the solid-hedge rule.
-
-## 2026-12-28 — Ledges that already have something standing along them no longer get a second row beside it.
