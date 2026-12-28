@@ -152,3 +152,7 @@ Cause: a boat read from the description is an edge piece, stood on the floor eve
 - check: waterfront_smoke
 - source: fresh indemma-reviewer subagent, 2026-12-27, judged ed95a4c6c3
 - recorded_by: dde89bf7-a5a8-4a42-b994-209da2021bfc
+
+## Pictures after the bake, 2026-12-28
+
+Good: from the stored bearing at 1727 no boat stands on the planks, the boats lie in the water at the quay. Two hulls stay ashore in Shipyard 1728/1729, one on props, as recorded. quay1562. arch storage/rented/results/main-1228-083721-3955778 (main deb2541994)
