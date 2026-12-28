@@ -12,36 +12,24 @@ verification: {}
 # FIX.2164 — Things hung by hand on a kit wall keep a fixed distance and float or sink when the bake changes the wall piece
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the independent review of FIX.2113 (Rivendell pavilion ivy) on 28 Dec 2026, not reported by a player.
+Outcome: a thing hung by hand on a kit wall sits on the drawn face of that wall, whichever piece the bake puts there, as src/runtime/rooms/prop_anchor.gd already does in cave rooms.
+Constraints: anchored hand rows are exact by contract (src/shared/rooms/prop_plan.gd:36), so this changes that contract for up to 411 hand wall rows: count them and list what would move, before building.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Hand-hung things on kit walls touch the drawn face; the rows that move are listed with their distance, none moves along the wall.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Checks: test_rivendell_interiors.py stays green; a new test with a standing panel and a lining.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Review: storage/bugfixing-ten-1227/review-2113.md. FIX.2113 moved four rows by hand; the margin on the west side is 1.1 cm.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-28 (CET)
+Implemented: nothing
+Next action: the count
