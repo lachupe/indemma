@@ -537,6 +537,7 @@ func far_kill_checks() -> void:
 
 func dial_at(size: float, focus: Vector3) -> void:
 	app.rig.camera.size = size
+	app.rig.update_camera()
 	await settle()
 	var dial: Dictionary = DistanceDial.numbers()
 	LabelKinds.dial_frame(DialFollow.held_rule(dial, focus, DistanceDial.zoom_of(dial, size, false)))
