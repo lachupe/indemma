@@ -97,6 +97,11 @@ func guild_backing() -> void:
 	var spans: Array[Vector2] = []
 	var drawn := 0
 	var expected := 0
+	draw.follow_discovery()
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.course_stones = draw.course_stones
+	view.build_map_room(map, overlay, "8047")
 	draw.follow_inside("8006")
 	for tile: Vector4i in pieces.tiles_of_room("8047"):
 		var prepared := draw.kit_prepared(draw.posed_of(tile))
@@ -131,6 +136,7 @@ func guild_backing() -> void:
 				continue
 			if batch.multimesh != null and batch.multimesh.mesh != null and batch.multimesh.mesh.get_surface_count() > 0 and batch.get_meta("opaque_material", null) != null:
 				drawn += batch.multimesh.instance_count
+	view.free()
 	spans.sort()
 	var reach := -1.0
 	for span: Vector2 in spans:
