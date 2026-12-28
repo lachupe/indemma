@@ -158,3 +158,7 @@ User 27 Dec: “THe exit north was a door, but it should be some small house.”
 ## Note 2026-12-27
 
 integration/rivendell-routes-1227 @ 4f87647172 includes timber cottage, grapevines, small pointed window, slate roof and working north gate 5 m west of centre. Two static reviews cleared. Verify 8020 N and 101335 S closed, open and direct climb once baked.
+
+## Note 2026-12-28
+
+NB5 walk, storage/topics/rivendell-final-1228/checks/04-vineyard.png and 05-climb.png. A small house now marks the north way, separate from the path up. Direct return is visible. Need open-door and overhead checks.
