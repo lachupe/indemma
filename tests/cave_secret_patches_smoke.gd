@@ -34,7 +34,7 @@ func run() -> void:
 	var ready := func(key: String) -> bool: return built.has(key)
 	check(CaveSecretDraw.standing_for(ROWS, "1:east", ready).is_empty(), "A way whose patch is not built yet shows nothing")
 	check(CaveSecretDraw.standing_for(ROWS, "1:east+1:up", ready) == ["1:up"], "The way already open stays open while the joint patch loads")
-	built = ["1:up", "1:east", "1:down", "1:east+1:up", "2:west"]
+	built.assign(["1:up", "1:east", "1:down", "1:east+1:up", "2:west"])
 	check(CaveSecretDraw.standing_for(ROWS, "1:east+1:up+1:down", ready) == ["1:east+1:up", "1:down"], "and so do two that have a joint one")
 	built.append("1:east+1:up+1:down")
 	check(CaveSecretDraw.standing_for(ROWS, "1:east+1:up+1:down", ready) == ["1:east+1:up+1:down"], "The joint patch takes their place once it is built")

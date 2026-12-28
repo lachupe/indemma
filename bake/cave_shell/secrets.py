@@ -73,7 +73,7 @@ def clip_side(poly, axis, value, below):
 def crop(parts, box, sharp):
     """`parts` inside the patch's box and LAP past it, but at its edges `sharp`."""
     edge = [box[0] - LAP, box[1] - LAP, box[2] + LAP, box[3] + LAP]
-    for i in np.atleast_1d(np.array(sharp, int)):
+    for i in sharp:
         edge[i] = box[i]
     x0, y0, x1, y1 = edge
     planes = ((0, x0, False), (0, x1, True), (2, -y1, False), (2, -y0, True))     # a point is (x, height, -y)
