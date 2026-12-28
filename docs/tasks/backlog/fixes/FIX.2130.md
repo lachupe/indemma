@@ -6,42 +6,33 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A made-up map with a two-target exit gives a readable edge table"}
+topic_plan: "self"
+fast_check: "a BakedFixture smoke case with a two-target exit"
+deep_check: "none; test helper only unless the reader is at fault"
 ---
 
 # FIX.2130 — Test maps with a two-target exit fail with an unreadable edge table
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Found by the PERF.235 worker, 2026-12-28, while building a test map: an exit leading to two rooms made the fixture answer "the made-up map's edge table cannot be read". The case was then built differently.
+Outcome: find out whether the test helper or the reader of baked edges is at fault, and fix that one. No change to how the game draws exits unless the reader is wrong.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The message comes from `tools/lib/baked_fixture.gd` (`_ways`), so the helper is the first suspect. Not confirmed. `tests/minimap_source_smoke.gd` has a working two-target exit (room 5 west to 4 and 6); compare with a map where it fails.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A made-up map with an exit to two rooms gives a readable edge table, or the helper names the unsupported input.
+- The cause is written down here, and says whether real maps can be affected.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Fast check: a fixture case with a two-target exit in a smoke that uses `BakedFixture`.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+storage/topics/room-data-1227/235.md and review-235.md (finding 3).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Not started. Next action: reproduce with the smallest two-target map.
