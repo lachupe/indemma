@@ -245,10 +245,57 @@ func accent(args: PackedStringArray) -> String:
 	app.window.reload_visuals()
 	return ""
 
+# PERF.297 diagnostic branch only. Recompute the maximum from every transform,
+# including currently hidden ranks. Keep original shares and restore on mode 44.
+func zoom_probe(tree: SceneTree, mode: int) -> Dictionary:
+	var zoom: float = float(app.window.get_meta(DialFollow.ZOOM_META, 0.0))
+	var seen: int = 0
+	var small: int = 0
+	var models: int = 0
+	var changed: int = 0
+	var curve: float = 1.0 - 0.25 * smoothstep(0.0, 0.8, zoom)
+	for child: Node in tree.root.find_children("Terrain_*", "MultiMeshInstance3D", true, false):
+		var batch := child as MultiMeshInstance3D
+		if not batch.has_meta(DialRanks.BASE) or not batch.has_meta(DrawReach.META_OWN_BIAS):
+			continue
+		var kind: String = str(batch.name).trim_prefix("Terrain_")
+		if not NatureKit.is_tree(kind) and not NatureKit.is_plant(kind):
+			continue
+		if not batch.has_meta(&"probe_original"):
+			batch.set_meta(&"probe_original", batch.get_meta(DrawReach.META_OWN_BIAS))
+		var original: float = float(batch.get_meta(&"probe_original"))
+		var extent: float = 0.0
+		var poses: Array = BatchPoses.of(batch)
+		if poses.is_empty() or poses.size() != batch.multimesh.instance_count:
+			continue
+		for pose: Transform3D in poses:
+			var axes: Vector3 = pose.basis.get_scale().abs()
+			extent = maxf(extent, maxf(axes.x, maxf(axes.y, axes.z)))
+		var target: float = original
+		seen += 1
+		var count: int = batch.multimesh.visible_instance_count
+		models += poses.size() if count < 0 else count
+		if extent > 0.0 and extent < 0.999 and is_equal_approx(original, 1.0):
+			small += 1
+			if mode == 42 or mode == 43:
+				target = extent
+		if mode == 43:
+			target *= curve
+		if not is_equal_approx(original, target):
+			changed += 1
+		DrawReach.levels(batch, target)
+	return {"mode": mode, "zoom": zoom, "batches": seen, "below_one": small, "active_ranks": models, "changed": changed, "curve": curve}
+
 ## What a frame costs as it stands, over `frames` drawn frames, into `reply`.
 func stats(tree: SceneTree, frames: int, reply: Dictionary) -> void:
+	if frames >= 41 and frames <= 44:
+		reply["probe"] = zoom_probe(tree, frames)
+		frames = 36
+		for settle_frame: int in range(8):
+			await RenderingServer.frame_post_draw
 	var calls: float = 0.0
 	var primitives: float = 0.0
+	var objects: float = 0.0
 	# The GPU's own time for the window's viewport (frame_ms is the wall clock, which an off-screen display may cap).
 	var viewport: RID = tree.root.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(viewport, true)
@@ -259,10 +306,12 @@ func stats(tree: SceneTree, frames: int, reply: Dictionary) -> void:
 	for i: int in range(frames):
 		await RenderingServer.frame_post_draw
 		calls += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+		objects += Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)
 		primitives += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
 		gpu += RenderingServer.viewport_get_measured_render_time_gpu(viewport)
 	reply["frames"] = frames
 	reply["draw_calls"] = roundi(calls / frames)
+	reply["objects"] = roundi(objects / frames)
 	reply["primitives"] = roundi(primitives / frames)
 	reply["frame_ms"] = snappedf((Time.get_ticks_usec() - started) / 1000.0 / frames, 0.01)
 	reply["gpu_ms"] = snappedf(gpu / frames, 0.01)
