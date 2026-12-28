@@ -82,6 +82,8 @@ func run() -> void:
 	check(surface.floor_solids_of("31").size() == 1 and surface.floor_solids_of("32").size() == 1, "a model over other rooms is solid in its own and in them")
 	check(surface.floor_solids_of("33").is_empty() and surface.floor_gems_of("32").is_empty(), "a row without `over` adds no solid, and a room stood over draws no model")
 	check(StandClear.footprint({"piece": "", "size": [4.0, 2.0]}) == [[-2.0, -1.0, 2.0, 1.0]], "with no solid boxes of its own the model's size is its footprint")
+	var rock: Array = StandClear.footprint({"piece": "gem_carrock", "size": [4.0, 2.0]})
+	check(rock.size() == 8 and rock.all(func(part: Array) -> bool: return part.size() == 4), "a piece's own solid boxes are its footprint: %s" % [rock])
 	var river := MapRoomView.new()
 	root.add_child(river)
 	river.position = Vector3(-16.0, -1.5, 0.0)

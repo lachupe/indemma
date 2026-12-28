@@ -427,7 +427,6 @@ class FloorSocket(unittest.TestCase):
         self.assertIn("R7", self.rules(self.lay(self.row(rooms={"mume:9": "on"}))))
 
     def placed(self, *others):
-        """The made-up rooms at cells: 7 at the origin, and a room for each (id, east, north) of `others`."""
         rooms = {"7": dict(self.map_rooms["7"], x=0, y=0, z=0), "8": dict(self.map_rooms["8"], x=9, y=9, z=0)}
         for key, east, north in others:
             rooms[key] = {"exits": [], "hidden": [], "x": east, "y": north, "z": 0}
