@@ -41,6 +41,7 @@ WEST_ROAD = ((-8.6, -0.35, 1.45), (-7.4, -0.55, 1.4), (-6.2, -0.35, 1.05), (-5.0
 EAST_ROAD = ((9.0, -0.05, 1.3), (8.35, 0.0, 0.75), (8.05, 0.0, 0.58), (6.9, 0.0, 0.58), (5.75, 0.0, 0.58), (5.0, 0.0, 0.58), (4.1, 0.25, 0.5), (3.65, 1.3, 0.42), (3.3, 2.07, 0.3), (2.0, 2.07, 0.24))
 BRIDGE = (5.75, 8.05)
 BRIDGE_HALF, BRIDGE_RISE, PARAPET = 0.98, 0.42, 0.17
+BRIDGE_DECK = np.array([0.50, 0.47, 0.42], dtype=np.float64)
 DIKE = (6.9, 0.62, 3.7)
 EAST_GATE, GATE_OPEN, GATE_WALL = 5.0, 0.62, 1.85
 GREEN_WALL = (
@@ -550,7 +551,7 @@ def add_roads(builder: MeshBuilder, data: dict, lod: int) -> None:
     builder.laid = len(builder.verts)
     for line in (WEST_ROAD, EAST_ROAD):
         small_ways.cart_road(builder, line, lambda x, z: road_floor(data, x, z, steps), lambda x, z: small_ground.painted(data["patch"], x, z),
-                             (0.26, 0.55, 4.0)[lod], lod == 2)
+                             (0.26, 0.55, 4.0)[lod], lod == 2, lambda x, z: BRIDGE_DECK if BRIDGE[0] < x < BRIDGE[1] and lod < 2 else None)
 
 
 def add_dike(builder: MeshBuilder, data: dict) -> None:

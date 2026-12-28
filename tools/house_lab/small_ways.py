@@ -15,6 +15,8 @@ EVEN = np.ones(3)
 CART = ((1.34, 0.0, EVEN), (1.0, 0.7, 0.55 * VERGE + 0.45 * EVEN), (0.82, 1.0, VERGE), (0.68, 1.0, RUT), (0.54, 1.0, RUT), (0.40, 1.0, VERGE), (0.26, 1.0, MIDDLE))
 CART_FAR = ((0.95, 1.0, 0.4 * EVEN + 0.3 * (VERGE + RUT)),)
 SUNK, LIFT = 0.03, 0.045
+MELTS = 1.6
+PAVED_RUT = 0.9
 HEDGE_SHADES = (0.62, 0.84, 1.0, 1.16)
 
 
@@ -30,18 +32,22 @@ def curved(line: list[tuple], step: float, rounds: int = 2) -> list[np.ndarray]:
     return [np.array([np.interp(mark, far, [p[k] for p in points]) for k in range(len(points[0]))]) for mark in marks]
 
 
-def cart_road(builder, line: list[tuple], floor, tone, step: float = 0.3, far: bool = False) -> None:
+def cart_road(builder, line: list[tuple], floor, tone, step: float = 0.3, far: bool = False, paved=lambda x, z: None) -> None:
     half = CART_FAR if far else CART
     across = [(-u, up, look) for u, up, look in half] + ([] if far else [(0.0, 1.0, MIDDLE)]) + [(u, up, look) for u, up, look in reversed(half)]
     spots = curved(line, step)
+    start = np.asarray(line[0], float)[:2]
     rows = []
     for i, spot in enumerate(spots):
+        shown = min(1.0, math.hypot(*(spot[:2] - start)) / MELTS)
         way = (spots[min(i + 1, len(spots) - 1)] - spots[max(i - 1, 0)])[:2]
         side = np.array([-way[1], way[0]]) / np.linalg.norm(way)
         row = []
         for u, up, look in across:
             x, z = spot[:2] + side * u * spot[2]
-            row.append((np.array([x, floor(x, z) - SUNK + (SUNK + LIFT) * up, z]), np.clip(tone(x, z) * look, 0.0, 1.0)))
+            stone = paved(*spot[:2])
+            colour = tone(x, z) * (EVEN + (look - EVEN) * shown) if stone is None else stone * (PAVED_RUT if look is RUT else 1.0)
+            row.append((np.array([x, floor(x, z) - SUNK + (SUNK + LIFT * (0.35 + 0.65 * shown)) * up, z]), np.clip(colour, 0.0, 1.0)))
         rows.append(row)
     up = np.array([0.0, 1.0, 0.0])
     for a, b in pairwise(rows):

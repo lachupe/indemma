@@ -39,7 +39,7 @@ class SmallGroundTests(unittest.TestCase):
             patch = small_ground.painted_patch(WORLD, centre())
             for suffix in LEVELS:
                 spots, colours = outline(name, suffix)
-                outer = (np.abs(spots[:, (0, 2)]).max(axis=1) > 4.4) & ((np.abs(spots[:, 2]) > 2.2) | (name == "lorien"))
+                outer = (np.abs(spots[:, (0, 2)]).max(axis=1) > 4.4) & ((np.abs(spots[:, 2]) > 2.2) if name != "lorien" else (spots[:, 2] < 6.0))
                 if name == "vale_ingrove" and outer.sum() <= 3:
                     continue
                 self.assertGreater(int(outer.sum()), 3, (name, suffix))

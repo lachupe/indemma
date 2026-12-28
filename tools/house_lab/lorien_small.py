@@ -32,6 +32,7 @@ GROWN = 1.36
 BRIDGE_FROM, BRIDGE_TO, BRIDGE_HALF, BRIDGE_RISE = 6.62, 18.3, 0.74, 1.15
 GATE_LANE = (5.25, 6.62)
 ROAD_IN = ((0.0, 17.9), (-0.1, 19.4), (-0.9, 20.8), (-2.6, 21.6))
+OWN_COLOURS = ("land", "bridge", "path-out")
 SILVER = np.array([0.80, 0.82, 0.83], dtype=np.float64)
 SLOPE_FADE_IN = 4.2
 SLOPE_FADE_OUT = 5.3
@@ -716,7 +717,6 @@ def build_parts(data: dict, lod: int) -> list[tuple[str, MeshBuilder]]:
 
     land = land_of(data, lod)
     land.draw(part("land"))
-    parts[0][1].close_ground()
     add_bridge(part("bridge"), data, lod)
     add_approach(part("path-out"), data, lod)
     gate = part("gate")
@@ -747,13 +747,14 @@ def build_parts(data: dict, lod: int) -> list[tuple[str, MeshBuilder]]:
 
 def joined(parts: list[tuple[str, MeshBuilder]]) -> MeshBuilder:
     whole = MeshBuilder()
-    whole.ground = parts[0][1].ground
-    for _, part in parts:
+    for name, part in parts:
         base = len(whole.verts)
         whole.verts += part.verts
         whole.norms += part.norms
         whole.cols += part.cols
         whole.indices += [base + i for i in part.indices]
+        if name in OWN_COLOURS:
+            whole.close_ground()
     return whole
 
 
