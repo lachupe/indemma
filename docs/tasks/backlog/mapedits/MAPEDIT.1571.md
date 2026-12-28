@@ -178,3 +178,7 @@ Pictures of e741f3eda2 (same baked world as main ed06893ce5 but for the manifest
 ## Causes of the two oddities, 2026-12-28
 
 Door in the air (8007 looking north-east): most likely 8047:south, the Cleric Guild's own exit to the legend home 97487. The home is its own space (space:dome-shaped-passage), so edges.json bakes the side as 'a Portal's way in' with face a, piece door, leaf timber_gate, and the leaf also shows on the outer wall one storey over the open fountain court 8006, with no floor before it. Not confirmed by a trial. A fix is in the bake (outer face of that side), after nb4. What the outside should show is with the user. Dark blocks at 8036: the wood-preview (4eac3ef5ad) lacked f602a27479; complete-preview (505e12c000) has it, and there both pieces have the stepped outline of the flights behind them: solid stairs in dark blue-grey stone seen from their closed side. The well liners are gone; only the dark, blank stair backs are left.
+
+## Own pictures of main, 2026-12-28
+
+Rented run main-1228-005401-1168224 (arch storage/rented/results): sky 8006, north and west 8006, 8047, 8048 written and as in the e741f3eda2 set: open sky over the fountain, no upper storey drawn from the court, so the door over the fountain cannot be judged on main. The sixth view (above 8048, orbit) is missing: Godot 4.7.2 ended with signal 11 right after rooms_ready for 8048, top frame main+4746d59. Seen once; no other of the newest 80 rented runs has it.
