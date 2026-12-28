@@ -467,13 +467,33 @@ func check_descent() -> void:
 	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"hall": {"rooms": [HIGH, LOW, "other"], "front": "1 east",
 		"origin": "hand", "display": "instance", "name": "hall"}}), null, positions)
 	map.layout.ground = GroundHeight.new(map.layout)
-	map.layout.grounds[HIGH] = {"f": -RISE, "ed": slope_edge(-RISE), "hb": [[LOW], [], [], []]}
+	BakedFixture.room_rows(map, {HIGH: {"indoor": true, "bridge": false}, LOW: {"indoor": true, "bridge": false}})
+	map.layout.grounds[HIGH] = {"f": -RISE, "rl": flat_relief(), "ed": slope_edge(-RISE), "hb": [[LOW], [], [], []]}
 	map.layout.grounds[LOW] = {"f": 0.0, "hb": [[], [], [HIGH], []]}
 	var window := MapWindow.new()
 	window.catalogue = map
+	check_eq(RoomFloor.drawn_relief(map, HIGH).size(), 2, "A named slope stays sloped inside a hall")
+	check(RoomFloor.land_edge(map, LOW).is_empty(), "A level landing stays flat indoors")
 	var down := window.window_rooms(HIGH, Grid.SIZE * 5.0)
 	check(LOW in down and "other" not in down, "A slope shows the adjoining lower doorway without revealing the lower storey")
 	check(HIGH in window.window_rooms(LOW, Grid.SIZE * 5.0), "The ramp is visible from its lower doorway")
+	window.active_frame = &"hall"
+	for here: String in [HIGH, LOW]:
+		var there := LOW if here == HIGH else HIGH
+		window.current = here
+		window.surround_level = map.layout.storey_of(here)
+		var storey := window.surround_level
+		var closed := InstanceSurround.key_of(map, window, &"hall", storey)
+		window.grade_doors.assign([there])
+		var opened := InstanceSurround.key_of(map, window, &"hall", storey)
+		check(opened != closed, "The rock cannot reuse the closed storey beside a slope")
+		var state := InstanceSurround.gather_begin(map, null, window, &"hall", storey, opened)
+		var rooms: Array[String] = state["rooms"]
+		check(there in rooms and here in rooms, "Both floors cut the surround where the slope meets the landing")
+		if here == HIGH:
+			check("other" not in rooms, "No hole through the rock above an unrelated lower room")
+		check(InstanceSurround.grade_rooms(window, &"hall", map.layout.storey_of(there)).is_empty(), "A preloaded floor keeps its own rock")
+		window.grade_doors.clear()
 	var pieces := SidePieces.new()
 	var tile := Vector4i(1, -2, 0, 0)
 	pieces.room_a = PackedStringArray([LOW, "other"])
