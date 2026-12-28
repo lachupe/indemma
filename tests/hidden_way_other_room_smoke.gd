@@ -86,9 +86,57 @@ func run() -> void:
 	print("hidden_way_other_room_smoke: %d walled sides with the other room's exit mark showing, %d seen from a third room" % [marked.size(), third_marked])
 	covered_sides(policy)
 	each_far_room_draws_its_own(policy)
-	draw.free()
 	policy.configure(map, {}, false)
+	guild_backing()
+	draw.free()
 	end_test(0)
+
+func guild_backing() -> void:
+	var edge := "8047:south|"
+	var backing := holder_of(edge) + SideKitDraw.WALLED_READING
+	var spans: Array[Vector2] = []
+	var drawn := 0
+	var expected := 0
+	draw.follow_inside("8006")
+	for tile: Vector4i in pieces.tiles_of_room("8047"):
+		var prepared := draw.kit_prepared(draw.posed_of(tile))
+		var groups := TypedRead.dict(TypedRead.dict(prepared, "groups"), edge)
+		if groups.is_empty():
+			continue
+		draw.follow_frame(tile.x, [tile.y])
+		if not draw.built.has(tile):
+			draw.upload(tile)
+		draw.remask([tile])
+		var node := draw.built.get(tile) as Node3D
+		if node == null:
+			continue
+		var holder := node.get_node_or_null(backing) as Node3D
+		check(holder != null and holder.is_visible_in_tree(), "The guild wall faces the fountain")
+		if holder == null:
+			continue
+		var bays := ClosedBays.of_side(pieces, map, edge, tile)
+		for row: Array in bays.over(groups, SideKitDraw.drawn_scale(holder, map.layout)).values():
+			var mesh_name := str(row[0])
+			if mesh_name.ends_with(":lining"):
+				continue
+			check(mesh_name != bays.door, "The guild gate is absent outside")
+			for pose: Transform3D in SideKitDraw.poses_of(row[4]):
+				var at := (pose.origin - bays.middle).dot(bays.tangent)
+				var radius := bays.width_of(mesh_name) * pose.basis.x.length() * 0.5
+				spans.append(Vector2(at - radius, at + radius))
+				expected += 1
+		for child: Node in holder.get_children():
+			var batch := child as MultiMeshInstance3D
+			if batch == null or not batch.is_visible_in_tree() or str(batch.name).ends_with("_lining"):
+				continue
+			if batch.multimesh != null and batch.multimesh.mesh != null and batch.multimesh.mesh.get_surface_count() > 0 and batch.get_meta("opaque_material", null) != null:
+				drawn += batch.multimesh.instance_count
+	spans.sort()
+	var reach := -1.0
+	for span: Vector2 in spans:
+		if span.x <= reach:
+			reach = maxf(reach, span.y)
+	check(reach >= 1.0 and drawn > 0 and drawn == expected, "The opaque backing crosses the guild doorway without a gap: %s (%d/%d)" % [str(spans), drawn, expected])
 
 func covered_sides(policy: DiscoveryPolicy) -> void:
 	var cases: Array = faces_told_openly_on_one_side()

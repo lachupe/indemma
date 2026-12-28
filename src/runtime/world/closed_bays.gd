@@ -36,7 +36,7 @@ static func of_side(pieces: SidePieces, catalogue: MapCatalogue, edge: String, t
 		bays.kits.append(TypedRead.text(TypedRead.dict(face, "cover"), "kit"))
 	return bays
 
-func over(groups: Dictionary) -> Dictionary:
+func over(groups: Dictionary, unit: float = 1.0) -> Dictionary:
 	var closed: Dictionary = {}
 	for group: String in groups:
 		var row := TypedRead.arr(groups, group)
@@ -52,13 +52,13 @@ func over(groups: Dictionary) -> Dictionary:
 			var along := (pose.origin - middle).dot(tangent)
 			var wide := width_of(mesh_name) * pose.basis.x.length() / LAPPED
 			var inner := absf(along) - wide * 0.5
-			if absf(along) > half - NEAR or inner >= FARTHEST or (wide < WIDE and inner > GAP * 0.5 + NEAR):
+			if absf(along) > half - NEAR * unit or inner >= FARTHEST * unit or (wide < WIDE * unit and inner > (GAP * 0.5 + NEAR) * unit):
 				kept.append(pose)
-			elif wide >= WIDE:
+			elif wide >= WIDE * unit:
 				kept.append(pose)
-				beside.append_array(filled(refitted(pose, mesh_name, bay), along, inner, width_of(bay)))
-			elif inner + wide > half - NEAR:
-				grown.append_array(filled(pose, along, half, width_of(whole)))
+				beside.append_array(filled(refitted(pose, mesh_name, bay), along, inner, width_of(bay), unit))
+			elif inner + wide > half - NEAR * unit:
+				grown.append_array(filled(pose, along, half, width_of(whole), unit))
 		if not kept.is_empty():
 			closed[group] = laid(row, mesh_name, kept)
 		if not beside.is_empty() and bay != mesh_name:
@@ -102,9 +102,9 @@ func refitted(pose: Transform3D, from: String, to: String) -> Transform3D:
 	var tall := height_of(from) / height_of(to)
 	return Transform3D(Basis(pose.basis.x * width_of(from) / width_of(to), pose.basis.y * tall, pose.basis.z), pose.origin)
 
-func filled(pose: Transform3D, along: float, reach: float, width: float) -> Array:
+func filled(pose: Transform3D, along: float, reach: float, width: float, unit: float = 1.0) -> Array:
 	var hand := signf(along)
-	var single := reach < WIDE
+	var single := reach < WIDE * unit
 	if single and hand > 0.0:
 		return []
 	var span := reach * 2.0 if single else reach
