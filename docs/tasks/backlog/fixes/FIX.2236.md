@@ -43,3 +43,7 @@ storage/topics/bugfixing-1224b/review-independent-136.md. Builds on fix/drawn-fa
 ## Handoff / resume
 
 Next action: a red test per place.
+
+## Decisions and evidence
+
+29 Dec, ruled by the Bugfixing session: the painted door stays on the street until the way is found, also after a visit indoors. ADR 0504 (the user): "A house with only hidden doors shows a painted shut door; the working door appears once found." house.side_concealed (FIX.1936) says the same of a visit to the other face. The house.shut clause "or by standing in a room that shows it" gives way. At most 45 houses (46 ways). Findings: storage/topics/bugfixing-1224b/2236-findings.md.
