@@ -202,7 +202,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 		else:
 			skirts.append(skirt)
 			if lower[side] < 0.0:
-				run_skirts[side] = skirts_of_runs(RoomBuild.side(view, side), float(outline["tops"][side]), scale, skirt)
+				run_skirts[side] = skirts_of_runs(RoomBuild.runs_of(catalogue, RoomBuild.side(view, side)), RoomBuild.side(view, side).has("storey_top"), float(outline["tops"][side]), scale, skirt)
 	var dark_aprons: Array[float] = [-1.0, -1.0, -1.0, -1.0]
 	if bool(outline.get("unseen", false)):
 		for side: int in range(4):
@@ -258,11 +258,11 @@ static func skirt_start(top: float, meets: float, lift: float, reaches_wall: boo
 	var most: float = INF if lift > 0.0 or reaches_wall else MAX_SKIRT
 	return snappedf(maxf(top - 0.05, meets - most), 0.05) if top > 0.0 and top < meets - 0.1 else -1.0
 
-static func skirts_of_runs(facts: Dictionary, meets: float, scale: float, whole: float) -> Array:
+static func skirts_of_runs(runs: Array, storeyed: bool, meets: float, scale: float, whole: float) -> Array:
 	var made: Array = []
-	if facts.has("storey_top"):
+	if storeyed:
 		return made
-	for run: Array in TypedRead.arr(facts, "runs"):
+	for run: Array in runs:
 		var top: float = float(run[2]) / scale
 		if top < RUN_STANDS or top >= meets - RUN_SHORT:
 			continue
