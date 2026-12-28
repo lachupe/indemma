@@ -29,20 +29,19 @@ STONE_SHADE = srgb_hex("#d4cab2")
 WOOD_CARVED = srgb_hex("#8d6b3e")
 WOOD_DARK = srgb_hex("#5f4424")
 VERDIGRIS_DARK = srgb_hex("#3f6151")
-VERDIGRIS_LIT = srgb_hex("#4e6a5a")
-GOLD_MID = srgb_hex("#c8974d")
-GOLD_LIT = srgb_hex("#e5b767")
-BLUE_SILVER = srgb_hex("#8ea8b8")
-SILVER_PLAQUE = srgb_hex("#d8e0e6")
+JADE = srgb_hex("#7fe2ad")
+GOLD_LIT = srgb_hex("#ffda7c")
+AZURE = srgb_hex("#427ba1")
+SILVER_PLAQUE = srgb_hex("#effaff")
 SILVER_SHADE = srgb_hex("#aebac4")
 IVORY = srgb_hex("#f4f0e4")
 
 ENT_HALF_SPAN = 2.34
-ENT_OUTER_X = 3.34
 ENT_MAX_X = 3.40
 ENT_SPRING_Y = 2.65
 ENT_SOFFIT_APEX_Y = 3.35
-ENT_EXTRADOS_APEX_Y = 3.70
+ENT_EXTRADOS_APEX_Y = 3.92
+ARCH_STEPS = (0, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9)
 
 
 def _arch_point(side: float, t: float, half_span: float, y_spring: float, y_apex: float) -> tuple[float, float]:
@@ -51,10 +50,19 @@ def _arch_point(side: float, t: float, half_span: float, y_spring: float, y_apex
     return x, y
 
 
-def _arch_chain(half_span: float, y_spring: float, y_apex: float, steps: int = 9) -> list[tuple[float, float]]:
-    left = [_arch_point(-1.0, i / steps, half_span, y_spring, y_apex) for i in range(steps + 1)]
-    right = [_arch_point(1.0, 1.0 - i / steps, half_span, y_spring, y_apex) for i in range(1, steps + 1)]
-    return left + right
+def _arch_chain(half_span: float, y_apex: float) -> np.ndarray:
+    left = [_arch_point(-1, i / ARCH_STEPS[-1], half_span, ENT_SPRING_Y, y_apex) for i in ARCH_STEPS]
+    right = [(-x, y) for x, y in reversed(left[:-1])]
+    return np.array(left + right)
+
+
+def _stone_grain(mesh: WatertightMesh) -> None:
+    for i, (x, y, z) in enumerate(mesh.verts):
+        r, g, b, alpha = mesh.cols[i]
+        if b < 0.4 or r < b:
+            continue
+        band = 0.94 + 0.04 * math.sin(13 * y + 5 * x) + 0.02 * math.cos(31 * x + 17 * z)
+        mesh.cols[i] = (r * band, g * band, b * band, alpha)
 
 
 def build_vineyard_railing() -> WatertightMesh:
@@ -100,86 +108,123 @@ def build_vineyard_railing() -> WatertightMesh:
     return mesh
 
 
-def _add_silver_plaque(mesh: WatertightMesh, z_face: float, out_sign: float) -> None:
-    z0 = z_face if out_sign > 0 else z_face - 0.08
-    z1 = z_face + 0.08 if out_sign > 0 else z_face
-    mesh.add_box(-0.98, 3.42, z0, 0.98, 3.98, z1, GOLD_MID, GOLD_LIT)
-    pz0 = z_face + 0.04 if out_sign > 0 else z_face - 0.115
-    pz1 = z_face + 0.115 if out_sign > 0 else z_face - 0.04
-    mesh.add_box(-0.88, 3.48, pz0, 0.88, 3.92, pz1, SILVER_SHADE, SILVER_PLAQUE)
-    cz = z_face + out_sign * 0.125
-    mesh.add_octa_cluster(np.array([0.0, 3.70, cz]), 0.11, 0.11, 0.032, SILVER_PLAQUE)
-    for k in range(8):
-        ang = 2.0 * math.pi * k / 8.0
-        reach = 0.17 if k % 2 == 0 else 0.12
-        sx = math.cos(ang) * reach
-        sy = 3.70 + math.sin(ang) * reach
-        mesh.add_octa_cluster(np.array([sx, sy, cz]), 0.036, 0.036, 0.024, IVORY if k % 2 == 0 else GOLD_LIT)
-    for sx in (-0.52, 0.52):
-        mesh.add_octa_cluster(np.array([sx, 3.70, cz]), 0.11, 0.05, 0.024, GOLD_LIT, yaw=0.3 * (-1 if sx < 0 else 1))
+def _leaf(mesh: WatertightMesh, face: float, base: tuple, tip: tuple, width: float, colour: np.ndarray, rise: float = 0.0) -> None:
+    root = np.array([*base, face])
+    axis = np.array([*tip, face + math.copysign(rise, face)]) - root
+    across = np.array([-axis[1], axis[0], 0.0]) * width / np.linalg.norm(axis)
+    normal = np.array([0.0, 0.0, math.copysign(1.0, face)])
+    edge = [root + axis * u + across * v for u, v in (
+        (0, 0), (0.32, 1), (0.65, 0.78), (1, 0), (0.65, -0.78), (0.32, -1),
+    )]
+    centre = root + 0.46 * axis
+    ridge = centre + normal * (0.55 * width)
+    back = centre - normal * 0.025
+    facets = []
+    for i, (a, b) in enumerate(itertools.pairwise(edge + edge[:1])):
+        facets.append((a, b, ridge, colour if i < 3 else colour * 0.55))
+        facets.append((b, a, back, VERDIGRIS_DARK))
+    mesh.add_solid(facets)
+
+
+def _spray(mesh: WatertightMesh, face: float, x: float, y: float) -> None:
+    for dx, colour in ((0.0, GOLD_LIT), (-0.16, JADE), (0.16, JADE), (-0.29, AZURE), (0.29, AZURE)):
+        _leaf(mesh, face, (x + 0.48 * dx, y), (x + dx, y + 0.14), 0.055, colour, rise=0.09)
+
+
+def _add_silver_plaque(mesh: WatertightMesh) -> None:
+    for scale, depth, colour in ((1.0, 0.39, AZURE), (0.94, 0.414, GOLD_LIT), (0.875, 0.45, SILVER_PLAQUE)):
+        outline = [(x * scale, 3.77 + y * scale) for x, y in (
+            (-1.20, 0), (-0.98, -0.21), (-0.38, -0.25), (0, -0.34), (0.38, -0.25),
+            (0.98, -0.21), (1.20, 0), (0.98, 0.21), (0.38, 0.25), (0, 0.38),
+            (-0.38, 0.25), (-0.98, 0.21),
+        )]
+        mesh.add_extruded_xy(outline, -depth, depth, colour, SILVER_SHADE)
+    for sign in (-1, 1):
+        star = []
+        for i in range(16):
+            angle = i * math.pi / 8
+            radius = (0.235, 0.071, 0.173, 0.071)[i % 4]
+            star.append(np.array([radius * math.cos(angle), 3.77 + radius * math.sin(angle), sign * 0.455]))
+        front = np.array([0, 3.77, sign * 0.5275])
+        back = np.array([0, 3.77, sign * 0.42])
+        facets = []
+        for i, (a, b) in enumerate(itertools.pairwise(star + star[:1])):
+            facets.append((a, b, front, AZURE if i % 2 else VERDIGRIS_DARK))
+            facets.append((b, a, back, SILVER_SHADE))
+        mesh.add_solid(facets)
+        for side in (-1, 1):
+            for x, dx, dy in ((0.26, 0.30, 0.13), (0.26, 0.30, -0.13), (0.41, 0.47, 0)):
+                _leaf(mesh, sign * 0.454, (side * x, 3.77), (side * (x + dx), 3.77 + dy), 0.045, AZURE)
 
 
 def build_entrance_archway_pier(side: float) -> WatertightMesh:
     mesh = WatertightMesh()
-    x_in = min(side * ENT_HALF_SPAN, side * ENT_OUTER_X)
-    x_out = max(side * ENT_HALF_SPAN, side * ENT_OUTER_X)
-    x_mid = 0.5 * (x_in + x_out)
-
-    mesh.add_box(min(side * ENT_HALF_SPAN, side * ENT_MAX_X), 0.0, -0.46, max(side * ENT_HALF_SPAN, side * ENT_MAX_X), 0.24, 0.46, STONE_SHADE, STONE_WARM)
-    mesh.add_box(x_in, 0.24, -0.42, x_out, 0.44, 0.42, STONE_WARM, STONE_WHITE)
-    mesh.add_box(x_in + 0.06, 0.44, -0.37, x_out - 0.06, 2.34, 0.37, STONE_WHITE, STONE_WARM)
-    mesh.add_box(x_in, 2.34, -0.42, x_out, 2.50, 0.42, GOLD_MID, GOLD_LIT)
-    mesh.add_box(min(side * ENT_HALF_SPAN, side * ENT_MAX_X), 2.50, -0.46, max(side * ENT_HALF_SPAN, side * ENT_MAX_X), ENT_SPRING_Y, 0.46, STONE_WHITE, STONE_CARVED)
-
-    for col_x in (side * 2.46, side * 3.22):
-        for col_z in (-0.31, 0.31):
-            mesh.add_prism(regular_ring(col_x, col_z, 0.075, 6, math.pi / 6.0), 0.44, 2.28, IVORY, GOLD_LIT)
-            mesh.add_prism(regular_ring(col_x, col_z, 0.105, 6, math.pi / 6.0), 2.28, 2.50, GOLD_MID, STONE_CARVED)
-
-    for z_sign in (-1.0, 1.0):
-        zf = z_sign * 0.37
-        z0 = zf if z_sign > 0 else zf - 0.032
-        z1 = zf + 0.032 if z_sign > 0 else zf
-        mesh.add_box(x_mid - 0.22, 0.58, z0, x_mid + 0.22, 1.14, z1, VERDIGRIS_DARK, VERDIGRIS_LIT)
-        mesh.add_box(x_mid - 0.22, 1.22, z0, x_mid + 0.22, 1.72, z1, BLUE_SILVER, IVORY)
-        mesh.add_box(x_mid - 0.22, 1.80, z0, x_mid + 0.22, 2.22, z1, VERDIGRIS_LIT, GOLD_LIT)
-        for py in (0.86, 1.47, 2.01):
-            mesh.add_octa_cluster(np.array([x_mid, py, zf + z_sign * 0.036]), 0.11, 0.10, 0.025, GOLD_LIT)
+    centre = side * (ENT_HALF_SPAN + ENT_MAX_X) / 2
+    courses = (
+        (0, 0.53, 0.46, STONE_SHADE), (0.13, 0.53, 0.46, STONE_CARVED),
+        (0.23, 0.45, 0.39, AZURE), (0.28, 0.45, 0.39, GOLD_LIT),
+        (0.32, 0.43, 0.37, STONE_WARM), (0.48, 0.36, 0.31, STONE_WHITE),
+        (0.86, 0.36, 0.31, STONE_WHITE), (1.42, 0.36, 0.31, STONE_WHITE),
+        (1.75, 0.36, 0.31, STONE_WHITE), (2.12, 0.36, 0.31, STONE_CARVED), (2.33, 0.42, 0.37, GOLD_LIT),
+        (2.37, 0.42, 0.37, AZURE), (2.43, 0.42, 0.37, STONE_WARM),
+        (2.57, 0.53, 0.46, IVORY), (ENT_SPRING_Y, 0.53, 0.46, IVORY),
+    )
+    corners = ((-0.7, -1), (0.7, -1), (1, -0.7), (1, 0.7), (0.7, 1), (-0.7, 1), (-1, 0.7), (-1, -0.7))
+    rings = [[np.array([centre + dx * w, y, dz * d]) for dx, dz in corners] for y, w, d, _ in courses]
+    mesh.add_loft(rings, lambda row, edge: courses[row][3] * (0.82 if edge % 2 else 1))
+    for dx in (-0.29, 0.29):
+        for dz in (-0.26, 0.26):
+            ring = regular_ring(centre + dx, dz, 0.078, 8)
+            mesh.add_prism(ring, 0.33, 2.32, STONE_CARVED, STONE_SHADE)
+    _stone_grain(mesh)
+    for scale, depth, colour in ((1, 0.325, GOLD_LIT), (0.89, 0.34, AZURE)):
+        panel = [(centre + dx * scale, 1.31 + dy * scale) for dx, dy in (
+            (0, -0.84), (0.19, -0.64), (0.19, 0.56), (0.14, 0.71), (0, 0.9),
+            (-0.14, 0.71), (-0.19, 0.56), (-0.19, -0.64),
+        )]
+        mesh.add_extruded_xy(panel, -depth, depth, colour, VERDIGRIS_DARK)
+    for sign in (-1, 1):
+        for direction, colour in ((1, GOLD_LIT), (-1, JADE)):
+            vine = [np.array([centre + side * direction * 0.112 * math.sin(i * math.pi / 4),
+                              0.62 + 0.083 * i, sign * (0.352 + 0.012 * direction * math.cos(i * math.pi / 4))]) for i in range(17)]
+            mesh.add_tube(vine, [0.018] * len(vine), 4, lambda _s, _i: colour, up_hint=np.array([0, 0, 1]))
+        for i in range(4):
+            y = 0.62 + i * 0.332
+            _leaf(mesh, sign * 0.355, (centre, y + 0.05), (centre, y + 0.29), 0.058, IVORY if i % 2 else GOLD_LIT)
+        _spray(mesh, sign * 0.368, centre, 2.43)
     return mesh
 
 
 def build_entrance_archway_span() -> WatertightMesh:
     mesh = WatertightMesh()
-    for side in (-1.0, 1.0):
-        mesh.add_box(min(side * 2.86, side * ENT_OUTER_X), ENT_SPRING_Y, -0.37, max(side * 2.86, side * ENT_OUTER_X), 3.66, 0.37, STONE_WHITE, VERDIGRIS_LIT)
-        mesh.add_box(min(side * 2.78, side * ENT_MAX_X), 3.66, -0.42, max(side * 2.78, side * ENT_MAX_X), 3.80, 0.42, GOLD_MID, GOLD_LIT)
+    soffit = _arch_chain(ENT_HALF_SPAN, ENT_SOFFIT_APEX_Y)
+    extrados = _arch_chain(ENT_MAX_X, ENT_EXTRADOS_APEX_Y)
+    section = ((0, 0.34), (0.18, 0.34), (0.23, 0.359), (0.73, 0.359), (0.79, 0.34), (1, 0.34))
+    profile = section + tuple((t, -z) for t, z in reversed(section))
+    rings = [[np.array([*(a + (b - a) * t), z]) for t, z in profile] for a, b in zip(soffit, extrados, strict=True)]
 
-    soffit = _arch_chain(ENT_HALF_SPAN, ENT_SPRING_Y, ENT_SOFFIT_APEX_Y, steps=9)
-    extrados = _arch_chain(ENT_HALF_SPAN + 0.48, ENT_SPRING_Y, ENT_EXTRADOS_APEX_Y, steps=9)
-    colours = (VERDIGRIS_DARK, BLUE_SILVER, GOLD_MID, IVORY)
-    for k in range(len(soffit) - 1):
-        sx0, sy0 = soffit[k]
-        sx1, sy1 = soffit[k + 1]
-        ex0, ey0 = extrados[k]
-        ex1, ey1 = extrados[k + 1]
-        mesh.add_extruded_xy([(sx0, sy0), (sx1, sy1), (ex1, ey1), (ex0, ey0)], -0.34, 0.34, STONE_WHITE if k % 2 == 0 else STONE_WARM, STONE_SHADE)
-        mx = 0.25 * (sx0 + sx1 + ex0 + ex1)
-        my = 0.25 * (sy0 + sy1 + ey0 + ey1)
-        if abs(mx) > 0.90:
-            for z_sign in (-1.0, 1.0):
-                mesh.add_octa_cluster(np.array([mx, my, z_sign * 0.355]), 0.11, 0.08, 0.025, colours[k % 4])
+    def paint(row: int, edge: int) -> np.ndarray:
+        stone = (STONE_WHITE, STONE_WARM, STONE_CARVED)[row % 3]
+        return (stone, GOLD_LIT, AZURE, GOLD_LIT, stone, STONE_SHADE,
+                stone, GOLD_LIT, AZURE, GOLD_LIT, stone, STONE_WARM)[edge]
 
-    soffit_pts = [np.array([px, py + 0.02, 0.0], dtype=np.float64) for px, py in soffit]
-    mesh.add_tube(soffit_pts, [0.068] * len(soffit_pts), 6, lambda _s, _i: GOLD_LIT, up_hint=np.array([0.0, 0.0, 1.0]))
-    for z_rib in (-0.36, 0.36):
-        mesh.add_tube([np.array([px, py, z_rib], dtype=np.float64) for px, py in soffit], [0.055] * len(soffit), 6, lambda _s, _i: GOLD_MID, up_hint=np.array([0.0, 0.0, 1.0]))
-        mesh.add_tube([np.array([px, py, z_rib], dtype=np.float64) for px, py in extrados], [0.055] * len(extrados), 6, lambda _s, _i: VERDIGRIS_LIT, up_hint=np.array([0.0, 0.0, 1.0]))
-
-    mesh.add_box(-1.55, 3.42, -0.37, 1.55, 3.98, 0.37, STONE_WHITE, VERDIGRIS_DARK)
-    mesh.add_box(-1.62, 3.98, -0.43, 1.62, 4.08, 0.43, GOLD_MID, GOLD_LIT)
-    mesh.add_prism(regular_ring(0.0, 0.0, 0.12, 6), 4.06, 4.15, SILVER_PLAQUE, IVORY)
-    _add_silver_plaque(mesh, 0.37, 1.0)
-    _add_silver_plaque(mesh, -0.37, -1.0)
+    mesh.add_loft(rings, paint)
+    _stone_grain(mesh)
+    for sign in (-1, 1):
+        rim = [np.array([x, y, sign * 0.36]) for x, y in soffit]
+        mesh.add_tube(rim, [0.055] * len(rim), 6, lambda _s, _i: GOLD_LIT, up_hint=np.array([0, 0, 1]))
+        midline = soffit * 0.52 + extrados * 0.48
+        stem = [np.array([x, y, sign * 0.363]) for x, y in midline]
+        mesh.add_tube(stem, [0.015] * len(stem), 4, lambda _s, _i: GOLD_LIT, up_hint=np.array([0, 0, 1]))
+        for direction in (-1, 1):
+            nodes = [i for i, t in enumerate(ARCH_STEPS) if t == int(t) and t <= 7]
+            vine = midline[::direction][nodes]
+            across = (extrados - soffit)[::direction][nodes]
+            for i, (a, b) in enumerate(itertools.pairwise(vine)):
+                for shift, colour in ((0.18, JADE), (-0.18, IVORY)):
+                    tip = b + shift * across[i + 1]
+                    _leaf(mesh, sign * 0.364, a, tip, 0.048, colour)
+    _add_silver_plaque(mesh)
     return mesh
 
 
