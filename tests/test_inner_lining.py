@@ -135,7 +135,11 @@ class InnerLining(unittest.TestCase):
         self.assertFalse(result["counts"]["inner_linings"])
 
     def test_a_way_a_storey_over_the_room_is_not_in_its_wall(self):
-        self.assertFalse(laid(*gate_map(over_way=6.0))["counts"]["inner_linings"])
+        rooms, edges = gate_map(over_way=6.0)
+        rooms["g"]["terrain"] = "CAVERN"
+        result = laid(rooms, edges)
+        self.assertEqual(result["held"].get("h:west|"), "stretch")
+        self.assertFalse(result["counts"]["inner_linings"])
 
 
 if __name__ == "__main__":
