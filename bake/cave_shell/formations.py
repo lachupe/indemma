@@ -153,9 +153,13 @@ def piece(g, r, k, at, scale, rng):
             "yaw": round(yaw % TAU, 3), "scale": round(scale, 3), "stretch": round(stretch, 3)}
 
 
+def kinds_named(name):
+    families = ("stalactite_", "stalagmite_", "flowstone_") if name == "dripstone" else (name + "_",)
+    return [k for k in KINDS if k.name.startswith(families)]
+
+
 def hanging_kinds(r):
-    families = tuple(family for name in r.named_growth for family in (("stalactite_", "flowstone_") if name == "dripstone" else (name + "_",)))
-    return [k for k in KINDS if k.place in HANGING and k.name.startswith(families)]
+    return [k for name in r.named_growth for k in kinds_named(name) if k.place in HANGING]
 
 
 def hangs_by_name(r):
@@ -171,8 +175,6 @@ def plan_room(f, r):
     which = size_of(f.place, r)
     label = ("passage", "chamber", "high")[which]
     free = float(((g.depth > 0.4) & (g.off > 0.5)).sum()) * GRID * GRID
-    # A room grown past one cell (tools/cavern_space.py) keeps a one-cell room's density, not its count: every cap times its area in
-    # cells (the user, 2026-11-24: "a few ... then its scale 1/factor * the normal number"), each piece at its normal size.
     area = max(1, round(r.width * r.height))
     count = min(MOST[label] * area, int(free / FREE_PER_PIECE[label] + rng.uniform(0.0, 1.0)))
     if r.named_growth:
@@ -208,8 +210,7 @@ def plan_room(f, r):
 
     if r.form == "natural":
         for family in r.named_growth:
-            families = ("stalactite_", "stalagmite_", "flowstone_") if family == "dripstone" else (family + "_",)
-            variants = [k for k in KINDS if k.name.startswith(families) and k.name != "stalagmite_broken"]
+            variants = [k for k in kinds_named(family) if k.name != "stalagmite_broken"]
             if not variants:
                 continue
             rng.shuffle(variants)
@@ -225,7 +226,7 @@ def plan_room(f, r):
             k = KINDS[i]
             if place_one(k, float(rng.uniform(k.least[0], k.most))):
                 if k.place in ("column", "wall") or k.name == "stalactite_curtain":
-                    weights[i] *= 0.25     # one such is a feature of the room, three a pattern
+                    weights[i] *= 0.25
                 break
             weights[i] = 0.0
     for _ in range(STONES[label] * area if free > 12.0 and r.form in GROWING else 0):

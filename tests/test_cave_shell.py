@@ -1442,6 +1442,16 @@ class Rules(unittest.TestCase):
         dug = room(1, 10, 10, named_growth=names, rock="basalt", owner="rough")
         self.assertEqual(dug.form, "columnar")
         self.assertEqual(formations.plan_room(StoreyField(place([dug]), 0), dug), [])
+        for shape in ({"rock": "basalt"}, {"wear": "water-worn"}):
+            with self.subTest(shape=shape):
+                standing = room(1, 10, 10, named_growth=R.growth_of_text("A single stalagmite stands here."), **shape)
+                self.assertEqual(formations.plan_room(StoreyField(place([standing]), 0), standing), [])
+                drip = room(1, 10, 10, named_growth=R.growth_of_text("Dripstone covers the walls."), **shape)
+                grown = {p["kind"].split("_")[0] for p in formations.plan_room(StoreyField(place([drip]), 0), drip)}
+                self.assertTrue(grown and grown <= {"stalactite", "flowstone"})
+                flooded = room(1, 10, 10, named_growth=names, **shape)
+                flooded.terrain = "WATER"
+                self.assertEqual(formations.plan_room(StoreyField(place([flooded]), 0), flooded), [])
 
     def test_formations_leave_the_walked_part_free_and_end_above_a_head(self):
         p = place([room(1, 10, 10)])

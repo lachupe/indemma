@@ -8825,7 +8825,7 @@
 				{"prop": "corpse", "pieces": ["mapedit_hanged_corpse"], "anchor": "ceiling", "at": [2.8, -5.2], "facing": 30.0, "height": 1.7, "drop": 0.0, "tint": "none", "evidence": "FEAT.753: Butchery (115509): \"Rows of partially butchered corpses hang from sharp meat hooks\": a corpse in the hanging rows. Undo: drop this line"},
 				{"prop": "crate", "pieces": ["chest_crate"], "anchor": "floor", "at": [5.6, 6.0], "facing": 180.0, "height": 1.15, "tint": "none", "evidence": "FEAT.753: Butchery (115509): \"other cadavers are thrown into large crates\": a large crate. Undo: drop this line"},
 				{"prop": "crate", "pieces": ["chest_crate"], "anchor": "floor", "at": [-4.8, 6.0], "facing": 180.0, "height": 1.0, "tint": "none", "evidence": "FEAT.753: Butchery (115509): \"other cadavers are thrown into large crates\": a large crate. Undo: drop this line"},
-				{"prop": "butcher_block", "pieces": ["vis612_butcher_block_cleaver"], "anchor": "floor", "at": [-0.4, -3.6], "facing": 320.0, "height": 0.95, "tint": "none", "evidence": "FEAT.753: Butchery (115509): \"Rows of partially butchered corpses hang from sharp meat hooks\": the block and cleaver of the butchery. Undo: drop this line"}
+				{"prop": "butcher_block", "pieces": ["vis612_butcher_block_cleaver"], "anchor": "floor", "at": [-0.4, -3.6], "facing": 320.0, "height": 0.95, "tint": "none", "evidence": "FEAT.753: Butchery (115509): \"butchers hectically to prepare meals for the camp\": the block and cleaver of the butchery. Undo: drop this line"}
 			],
 			"suppress": ["counter", "shelf", "produce", "crate"]
 		},
@@ -8987,9 +8987,7 @@
 		"mume:7792235": {
 			"hand": [
 				{"prop": "lumber:broken", "pieces": ["rustic_frame_broken"], "anchor": "floor", "at": [-3.6, 0.0], "facing": 305.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Abandoned Storage Area (115721): \"Broken crates, chests, and boxes are scattered around here\": a broken box. Undo: drop this line"},
-				{"prop": "chest", "pieces": ["chest_rickety"], "anchor": "floor", "at": [3.6, -0.4], "facing": 100.0, "height": 0.65, "tint": "none", "evidence": "FEAT.753: Abandoned Storage Area (115721): \"Broken crates, chests, and boxes are scattered around here\": an old chest. Undo: drop this line"},
-				{"prop": "pot", "pieces": ["temple_urn_toppled"], "anchor": "floor", "at": [4.8, 7.6], "facing": 195.0, "height": 0.35, "tint": "none", "evidence": "FEAT.753: Abandoned Storage Area (115721): \"shelves filled with broken jars\": a broken jar. Undo: drop this line"},
-				{"prop": "pot", "pieces": ["temple_urn_toppled"], "anchor": "floor", "at": [-1.2, -7.2], "facing": 349.0, "height": 0.3, "tint": "none", "evidence": "FEAT.753: Abandoned Storage Area (115721): \"shelves filled with broken jars\": a broken jar. Undo: drop this line"}
+				{"prop": "chest", "pieces": ["chest_rickety"], "anchor": "floor", "at": [3.6, -0.4], "facing": 100.0, "height": 0.65, "tint": "none", "evidence": "FEAT.753: Abandoned Storage Area (115721): \"Broken crates, chests, and boxes are scattered around here\": an old chest. Undo: drop this line"}
 			]
 		},
 		"mume:15474241": {
