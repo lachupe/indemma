@@ -11366,6 +11366,8 @@
 			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
 		"mume:588209": {
+			"note": "Inside the Farmhouse 106417: \"The walls to the east and north carry what is left of the ceiling.\"",
+			"roof_open_side": "west",
 			"wall_kit": "finish_gapped_board"
 		},
 		"mume:5889408": {

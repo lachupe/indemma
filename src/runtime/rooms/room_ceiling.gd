@@ -273,6 +273,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 		"hall": turn_rect(outline["hall"], -turn), "hall_id": hall_id,
 		"domed": bool(outline.get("domed", false)),
 		"roof": BakedRooms.roof_state(catalogue, view.id) if mapped else "",
+		"open_side": OverlaySchema.ROOF_SIDES.find(BakedRooms.roof_open_side(catalogue, view.id)) if mapped else -1,
 		"painted": vaulted and mapped and not ceiling_picture(view, catalogue, bool(outline.get("unseen", false))).is_empty(),
 	}
 
@@ -1166,7 +1167,8 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 		plan.get("skirts", []), plan.get("sides", []), plan.get("through", []), plan.get("hall", Rect2()),
 		plan.get("tops", []) if skirted else "-"] + ("|unseen" if bool(plan.get("unseen", false)) else "") \
 		+ ("|domed" if bool(plan.get("domed", false)) else "") \
-		+ ("|painted" if bool(plan.get("painted", false)) else "") + "|" + str(plan.get("roof", "")) + (str(runs) if skirted else "")
+		+ ("|painted" if bool(plan.get("painted", false)) else "") + "|" + str(plan.get("roof", "")) + (str(runs) if skirted else "") \
+		+ ("|open %d %d" % [plan["open_side"], plan["turn"]] if int(plan.get("open_side", -1)) >= 0 else "")
 	if bool(plan.get("dwarven", false)):
 		key += "|dwarven|%s|%s|%s" % [plan.get("dwarven_openings", 0), plan.get("ruby", false), plan.get("brackets_only", false)]
 	if bool(plan.get("crags", false)):
@@ -1583,7 +1585,11 @@ static func left_out(plan: Dictionary) -> Array[Rect2]:
 			for p: int in range(PLANKS):
 				var broken: float = lattice(seed, p / 4, 0) * 1.1 + lattice(seed, p, 1) * 0.5
 				var z: float = -half + p * row
-				gaps.append(Rect2(broken, z, half - broken, row) if variant == 0 else Rect2(-half, z, broken + half, row))
+				var side: int = int(plan.get("open_side", -1))
+				if side < 0:
+					gaps.append(Rect2(broken, z, half - broken, row) if variant == 0 else Rect2(-half, z, broken + half, row))
+				else:
+					gaps.append(turn_rect(side_gap(side, z, row, broken), -int(plan["turn"])))
 		HOLED:
 			for spot: Vector3i in HOLES[variant]:
 				for p: int in range(spot.z):
@@ -1592,6 +1598,14 @@ static func left_out(plan: Dictionary) -> Array[Rect2]:
 					var to: float = spot.x + reach + lattice(seed, spot.y + p, 3) * 0.5
 					gaps.append(Rect2(from, -half + (spot.y + p) * row, to - from, row))
 	return gaps
+
+static func side_gap(side: int, at: float, width: float, broken: float) -> Rect2:
+	var half: float = Grid.SIZE / 2.0
+	match side:
+		0: return Rect2(-half, at, broken + half, width)
+		1: return Rect2(at, -half, width, broken + half)
+		2: return Rect2(broken, at, half - broken, width)
+		_: return Rect2(at, broken, width, half - broken)
 
 static func broken_stone(plan: Dictionary) -> bool:
 	return (str(plan["kind"]) == VAULT or str(plan["kind"]) == HEWN) and str(plan.get("roof", "")) in [HALF, HOLED] \

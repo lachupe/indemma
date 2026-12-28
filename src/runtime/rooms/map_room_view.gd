@@ -407,7 +407,7 @@ func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		var stepped := roof_walk == null or (roof_walk.walked() and not beside.is_finite())
 		if stepped and spiral_share.is_empty() and not RoomExits.in_piece(catalogue, id, direction):
 			var entry: Dictionary = KnownExits.entry(catalogue, id, direction)
-			build_vertical_exit(direction, RoomExits.hidden_down(self, catalogue, entry, direction))
+			build_vertical_exit(direction)
 			RoomExits.build_vertical_door(self, catalogue, entry, direction)
 		else:
 			var arrow: Label3D = way_arrow(direction)
@@ -912,7 +912,7 @@ static func gate_hold(layout: MapLayout, id: String, side: int, gate: Dictionary
 static func way_well_name(direction: String) -> String:
 	return "Ascent" if direction == "up" else "Descent"
 
-func build_vertical_exit(direction: String, hidden: bool = false) -> void:
+func build_vertical_exit(direction: String) -> void:
 	var well := Node3D.new()
 	well.name = way_well_name(direction)
 	var ground: Node3D = RoomGroundFrame.ground_node(self)
@@ -927,7 +927,6 @@ func build_vertical_exit(direction: String, hidden: bool = false) -> void:
 	well.add_child(stairs)
 	if WayShape.drawn_room_end(anchor) or (anchor.has("ground_way") and not WayShape.arrow_only(anchor)):
 		stair_frames[direction] = stairs
-	well.visible = not hidden
 	if direction == "up" and BankMouth.from_room(room_build.catalogue, id):
 		return
 	var arrow: Label3D = way_arrow(direction)

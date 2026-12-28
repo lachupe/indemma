@@ -48,6 +48,7 @@ from bake.side_plan import side_hand
 from bake.side_pieces import closer_band
 from bake.side_pieces import crown_cells
 from bake.side_pieces import side_open
+from bake.side_pieces import wall_cover
 from bake.side_pieces import entrance_stretch
 from bake.side_pieces import hold_proofs
 from bake.side_pieces import mouth_opening
@@ -339,7 +340,7 @@ def geo_of(world, e, rec, runs):
 class Piece:
     """r is the footing radius (the hull T1 tests: the contact patch, half the visible radius of a round stand-in), wr the visible radius (corridor
     tests, the file), ar the half length along the side's line (the gap tests)."""
-    __slots__ = ("mesh", "role", "u", "v", "r", "wr", "ar", "h", "yaw", "tint", "blo", "bhi", "lift", "x", "y", "z", "kind", "k", "shut", "most", "deep", "held_up", "moved")
+    __slots__ = ("mesh", "role", "u", "v", "r", "wr", "ar", "h", "yaw", "tint", "blo", "bhi", "lift", "x", "y", "z", "kind", "k", "shut", "most", "deep", "held_up", "moved", "floor", "joins")
 
     def __init__(self, g, mesh, role, u, v, r, ar, h, yaw, col, blo, bhi, kind, lift=0.0, wr=None):
         self.mesh, self.role, self.u, self.v, self.r, self.ar, self.h, self.yaw, self.tint = mesh, role, u, v, r, ar, h, yaw, col
@@ -352,6 +353,8 @@ class Piece:
         self.deep = 1.0
         self.held_up = False
         self.moved = 0.0
+        self.floor = None
+        self.joins = None
 
 
 def piece_height(kind, w, scale=1.0):
@@ -2521,8 +2524,12 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     from bake.side_pieces import side_variants
     world["places"] = side_variants.places_of(world.get("desolation"), people, overlays_dir)
     side_hand.check_housed_rooms(world["places"]["housed"], set(world["rooms"]) | {rid for f in (table.get("frames") or {}).values() for rid in f["rooms"]})
+    off = sf.off_storeys(heights["rooms"])
+    ground.under = piece_footing.rooms_under({rid: sf.world_row(world["rooms"][rid], n) for rid, n in off.items() if rid in world["rooms"]}, 0)
+    ground.drawn = piece_footing.rooms_at({rid: sf.world_row(r, 0) for rid, r in world["rooms"].items() if rid not in off}, 0)
     result = verify(run(world, edges, doc, ground, flat, bridges_of(world, edges, fixed), sb.lips_of(folder), sb.steps_of(out_dir), memo), world, edges, doc, ground)
     framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (folder, frames_to or out_dir), ground, memo, shell, reliefs)
+    result["wall_faces"] = wall_cover.faces_of(world["rooms"], edges)
     result["way_through"] = through
     framed_in = {rid: fid for fid, f in (table.get("frames") or {}).items() for rid in f["rooms"]}
     told = {rid: {"frame": framed_in.get(rid, ""), "watery": r["watery"], "sky": r["sky"]} for rid, r in (facts or {}).items()}

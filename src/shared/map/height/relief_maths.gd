@@ -83,20 +83,42 @@ static func held_side(relief: PackedFloat32Array, base: int, side: int) -> bool:
 		k += 6
 	return false
 
+static func side_row(relief: PackedFloat32Array, base: int, side: int, at: float) -> int:
+	var half: float = Grid.SIZE * 0.5
+	var plain: int = -1
+	for k: int in range(base + 10, relief.size() - 5, 6):
+		var coded: int = int(relief[k])
+		if coded % ABUTMENT_CODE != side or at < relief[k + 1] - 0.001 or at > relief[k + 2] + 0.001:
+			continue
+		if plain >= 0:
+			if coded >= RAMP_CODE:
+				return k
+		elif coded < ABUTMENT_CODE and relief[k + 1] <= -half and relief[k + 2] >= half:
+			plain = k
+		else:
+			return k
+	return plain
+
+static func with_side(relief: PackedFloat32Array, side: int, value: float) -> PackedFloat32Array:
+	var half: float = Grid.SIZE * 0.5
+	relief[LIFT_AT + 1 + side] = value
+	for k: int in range(LIFT_AT + 10, relief.size() - 5, 6):
+		if int(relief[k]) == side and relief[k + 1] <= -half and relief[k + 2] >= half:
+			relief[k + 3] = value
+	return relief
+
 static func side_lift(relief: PackedFloat32Array, base: int, side: int, along: float) -> float:
 	var half: float = Grid.SIZE * 0.5
 	var at: float = clampf(along, -half, half)
-	var k: int = base + 10
-	while k + 5 < relief.size():
+	var k: int = side_row(relief, base, side, at)
+	if k >= 0:
 		var coded: int = int(relief[k])
-		if coded % ABUTMENT_CODE == side and at >= relief[k + 1] - 0.001 and at <= relief[k + 2] + 0.001:
-			if coded >= STRAIGHT_CODE:
-				return straight_height(relief[k + 1], relief[k + 2], relief[k + 3], relief[k + 4], relief[k + 5], along)
-			if coded >= ABUTMENT_CODE:
-				var t: float = clampf((at - relief[k + 1]) / maxf(relief[k + 2] - relief[k + 1], 0.0001), 0.0, 1.0)
-				return lerpf(relief[k + 4], relief[k + 5], smoothstep(0.0, 1.0, t))
-			return piece_height(relief[k + 1], relief[k + 2], relief[k + 3], relief[k + 4], relief[k + 5], along)
-		k += 6
+		if coded >= STRAIGHT_CODE:
+			return straight_height(relief[k + 1], relief[k + 2], relief[k + 3], relief[k + 4], relief[k + 5], along)
+		if coded >= ABUTMENT_CODE:
+			var t: float = clampf((at - relief[k + 1]) / maxf(relief[k + 2] - relief[k + 1], 0.0001), 0.0, 1.0)
+			return lerpf(relief[k + 4], relief[k + 5], smoothstep(0.0, 1.0, t))
+		return piece_height(relief[k + 1], relief[k + 2], relief[k + 3], relief[k + 4], relief[k + 5], along)
 	var ends: Array = [[5, 8], [5, 6], [6, 7], [8, 7]]
 	return piece_height(-half, half, relief[base + 1 + side], relief[base + int(ends[side][0])], relief[base + int(ends[side][1])], along)
 
