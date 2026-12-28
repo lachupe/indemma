@@ -520,7 +520,7 @@ func ring_side_one_inner_face() -> void:
 func board_rule() -> void:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	preload("res://src/runtime/rooms/room_ceiling.gd").build_timber(tool, {"edge":4.15, "hole":Rect2(), "variant":1})
+	preload("res://src/runtime/rooms/room_ceiling.gd").build_timber(tool, {"kind": "timber", "edge": 4.15, "hole": Rect2(), "variant": 1})
 	var data := GpuReadback.arrays(GpuReadback.made(tool), 0)
 	var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
 	var grain: PackedVector2Array = data[Mesh.ARRAY_TEX_UV]
