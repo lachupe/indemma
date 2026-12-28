@@ -6,7 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Picture of 12132 with the reported camera after the bake"}
+topic_plan: "self"
+fast_check: "focused test of the changed rule"
+deep_check: "fresh review and picture"
 ---
 
 # MAPEDIT.1582 — The waterline at the Great Causeway is a ruled straight line
