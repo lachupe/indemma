@@ -49,3 +49,7 @@ Notes, detector and view lists: <storage>/trees794/eight/ (FINDINGS.md, pops.py,
 ## Handoff / resume
 
 2026-12-28 CET. Nothing implemented. Next: rank the jumps on released main from the running sweep, then measure level errors.
+
+## Note 2026-12-28
+
+Branch fix/2191-level-error @ 7de1fcddd3: hobbit roofs and tree trunks done, reviewed twice (review.md in <storage>/trees794/eight). Crowns pushed to the store over the Havens props (store d999b34e, probe/2191-look-1228 holds the pin). Before and after pictures queued on the rented machine. Next: compare, final pin on the fix branch, gate, hand over.
