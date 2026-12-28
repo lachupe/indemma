@@ -68,3 +68,7 @@ WITHDRAWN per style review. Verified all 13 GLBs absent on nb5 e8382d4ca2, stree
 ## Note 2026-12-28
 
 User review: “First is ok, second looks twisted and smeared.” Fish counter accepted visually. Cabinet rejected. Raw Meshy outputs 2769 and 2326 triangles, both textures 2048 square, no local remesh or resize.
+
+## Note 2026-12-28
+
+User: ‘Lets add props as next step. Land what you have sofar. Just check for consistency and stylistic fit’. Props deferred. Reviewed pilot records at 40239b5e10 passed gate in 50s, sent for non-bake package. Do not reinstate the old furnishings branch. Reviewed Harlond and Forlond architecture views and 44 roof records, 26 rooms and shop space matched in nb5.
