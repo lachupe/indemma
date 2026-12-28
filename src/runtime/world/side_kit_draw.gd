@@ -23,6 +23,7 @@ var _looks_done: bool = false
 var _meshes: Dictionary[String, Mesh] = {}
 var _materials: Dictionary[String, ShaderMaterial] = {}
 var _even_paths: Dictionary[String, bool] = {}
+var _cuts: Dictionary[String, Dictionary] = {}
 var here: String = ""
 var standing: String = ""
 
@@ -31,6 +32,7 @@ static func is_kit(mesh_name: String) -> bool:
 	return mesh_name.begins_with("kit:")
 
 func use(pieces: SidePieces) -> void:
+	cuts_done(true)
 	_built = built_meshes(pieces) if pieces != null else {}
 	_looks_done = false
 
@@ -61,17 +63,13 @@ func build_looks(pieces: SidePieces, until: int) -> void:
 static func make_mesh(mesh_name: String, facts: Dictionary, panel: String = "") -> Mesh:
 	var base_name: String = mesh_name.trim_suffix(":m")
 	var base: Mesh
-	if bool(facts.get("box", false)) and facts.has("look"):
-		base = plain_box(WallPieces.mesh(str(facts.get("piece", "")), str(facts["look"])))
-	elif facts.has("look"):
+	if facts.has("look"):
 		base = WallPieces.mesh(str(facts.get("piece", "")), str(facts["look"]))
-	elif bool(facts.get("box", false)):
-		base = plain_box(CaveKit.loaded(CaveKit.DRAWN_KEY + base_name.get_slice(":", 1), str(facts.get("path", ""))))
 	else:
 		base = CaveKit.loaded(CaveKit.DRAWN_KEY + base_name.get_slice(":", 1), str(facts.get("path", "")))
 	if base != null and not panel.is_empty():
 		base = DwarvenHall.panel(base.get_aabb(), panel == "wall-half-column")
-	if base != null and facts.has("cut"):
+	if base != null and facts.has("cut") and not bool(facts.get("box", false)):
 		base = cut_piece(base, facts)
 	if base != null and facts.has("flat"):
 		base = flattened(base, float(facts["flat"]))
@@ -122,14 +120,54 @@ static func box_sizes(rows: PackedFloat32Array) -> Dictionary:
 	return out
 
 func box_of(mesh_name: String, facts: Dictionary, size: Vector3) -> Mesh:
-	return ModelMeshes.keep(_built if facts.has("look") else _meshes, "%s|%s" % [mesh_name, size], cut_box.bind(mesh_name, facts, size))
+	var key := box_key(mesh_name, size)
+	if _cuts.has(key):
+		_take_cut(key)
+	return ModelMeshes.keep(_built if facts.has("look") else _meshes, key,
+			func() -> Mesh: return cut_module(mesh_of(mesh_name, facts), facts.has("look"), size))
+
+static func box_key(mesh_name: String, size: Vector3) -> String:
+	return "%s|%s" % [mesh_name, size]
+
+func cut_ahead(mesh_name: String, facts: Dictionary, sizes: Array) -> void:
+	var cache: Dictionary = _built if facts.has("look") else _meshes
+	for size: Vector3 in sizes:
+		var key := box_key(mesh_name, size)
+		if cache.has(key) or _cuts.has(key):
+			continue
+		KitLoad.open_scope()
+		var module: Mesh = mesh_of(mesh_name, facts)
+		if not KitLoad.close_scope().is_empty() or module == null or ModelMeshes.is_stand_in(module):
+			return
+		var out: Array[Mesh] = [null]
+		var task: int = Workers.start(_cut_into.bind(out, module, facts.has("look"), size), null, true, "SideKitDraw.box")
+		Workers.owe(task)
+		_cuts[key] = {"task": task, "out": out, "cache": cache}
+
+func cuts_done(block: bool = false) -> bool:
+	for key: String in _cuts.keys():
+		if not block and not Workers.is_done(int(_cuts[key]["task"])):
+			return false
+		_take_cut(key)
+	return true
+
+func _take_cut(key: String) -> void:
+	var cut: Dictionary = _cuts[key]
+	_cuts.erase(key)
+	Workers.wait_and_forget(int(cut["task"]))
+	var cache: Dictionary = cut["cache"]
+	if not cache.has(key):
+		cache[key] = (cut["out"] as Array[Mesh])[0]
+
+static func _cut_into(out: Array[Mesh], module: Mesh, built: bool, size: Vector3) -> void:
+	out[0] = ModelMeshes.leveled(cut_module(module, built, size))
 
 static func cut_box(mesh_name: String, facts: Dictionary, size: Vector3) -> Mesh:
-	var plain: Dictionary = facts.duplicate()
-	plain.erase("box")
-	plain.erase("cut")
-	var module: Mesh = make_mesh(mesh_name, plain)
-	if module != null and (not plain.has("look") or WallPieces.is_model(module)):
+	return cut_module(make_mesh(mesh_name, facts), facts.has("look"), size)
+
+static func cut_module(whole: Mesh, built: bool, size: Vector3) -> Mesh:
+	var module: Mesh = whole
+	if module != null and (not built or WallPieces.is_model(module)):
 		module = ended_square(module)
 	if module == null:
 		return null
@@ -141,56 +179,6 @@ static func ended_square(module: Mesh) -> Mesh:
 	var box := module.get_aabb()
 	var core := WayObject.cut_to_window(module, Vector2(box.size.x - MODULE_END * 2.0, box.size.y), Vector2(box.position.z, box.end.z), 0.0, 1, true)
 	return ModelMeshes.named_as(module, core) if core != null else null
-
-static func plain_box(file: Mesh) -> Mesh:
-	if file == null:
-		return null
-	var rock: Material = file.surface_get_material(0)
-	var rock_surface: int = 0
-	for surface: int in range(file.get_surface_count()):
-		var candidate := file.surface_get_material(surface) as StandardMaterial3D
-		if candidate != null and candidate.resource_name in Palette.ROCK_MATERIALS:
-			rock = candidate
-			rock_surface = surface
-			break
-	var spot := Vector2(0.5, 0.5)
-	var arrays: Array = GpuReadback.arrays(file, rock_surface)
-	if not arrays.is_empty() and arrays[Mesh.ARRAY_TEX_UV] is PackedVector2Array and not (arrays[Mesh.ARRAY_TEX_UV] as PackedVector2Array).is_empty():
-		var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
-		spot = Vector2.ZERO
-		for uv: Vector2 in uvs:
-			spot += uv
-		spot /= float(uvs.size())
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for axis: int in range(3):
-		for sign_value: float in [-1.0, 1.0]:
-			var normal := Vector3.ZERO
-			normal[axis] = sign_value
-			var u := Vector3.ZERO
-			u[(axis + 1) % 3] = 1.0
-			var v := Vector3.ZERO
-			v[(axis + 2) % 3] = 1.0
-			if axis == 0:
-				u = Vector3(0, 0, 1)
-				v = Vector3(0, 1, 0)
-			elif axis == 2:
-				u = Vector3(1, 0, 0)
-				v = Vector3(0, 1, 0)
-			if normal.dot(u.cross(v)) < 0.0:
-				u = -u
-			var corners: Array[Vector2] = [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
-			var points: Array[Vector3] = []
-			for c: Vector2 in corners:
-				points.append(normal * 0.5 + u * (c.x - 0.5) + v * (c.y - 0.5) + Vector3(0, 0.5, 0))
-			for k: int in [0, 2, 1, 0, 3, 2]:
-				tool.set_normal(normal)
-				tool.set_uv(spot)
-				tool.add_vertex(points[k])
-	tool.generate_tangents()
-	var made: ArrayMesh = GpuReadback.made(tool)
-	made.surface_set_material(0, rock)
-	return made
 
 func material_of(mesh: Mesh, mesh_name: String, look: Array, shade: int, facts: Dictionary = {}) -> ShaderMaterial:
 	var key: String = "%s|%s|%d" % [mesh_name.trim_suffix(":m"), str(look), shade]
@@ -514,9 +502,8 @@ static func warm_drawn() -> Array[Dictionary]:
 		HouseKitCrown.add_course(holder, "Foundation", [AABB(Vector3.ZERO, Vector3.ONE)], HouseScans.material_for("stone"))
 		for look: String in BakedRooms.PIECE_LOOKS:
 			for piece: String in WallPieces.PIECES:
-				for box: bool in [false, true]:
-					var name: String = "%s/%s" % [look, piece]
-					warm_layer(holder, kit.mesh_of("%s:%s" % [name, box], {"piece": piece, "look": look, "box": box}), kit.piece_finish(finish, name))
+				var name: String = "%s/%s" % [look, piece]
+				warm_layer(holder, kit.mesh_of(name, {"piece": piece, "look": look}), kit.piece_finish(finish, name))
 		kit.warm_baked(holder, finish)
 		for layer: Node in holder.get_children():
 			var opaque: Material = Chamber.opaque_of(layer)
@@ -532,7 +519,7 @@ func warm_baked(holder: Node3D, finish: ShaderMaterial) -> void:
 		return
 	for mesh_name: String in pieces.kit_meshes:
 		var facts: Dictionary = pieces.kit_meshes[mesh_name]
-		var shape: Mesh = mesh_of(mesh_name, facts)
+		var shape: Mesh = box_of(mesh_name, facts, Vector3(1.0, 1.0, TypedRead.num(facts, "depth"))) if TypedRead.flag(facts, "box") else mesh_of(mesh_name, facts)
 		warm_layer(holder, shape, piece_finish(finish, mesh_name))
 		if shape != null:
 			warm_layer(holder, shape, material_of(shape, mesh_name, [], 0, facts))
@@ -1080,13 +1067,18 @@ func wall_runs(groups: Dictionary, pieces: SidePieces, paired: bool, merged: boo
 		if paired and str(row[0]).ends_with(":lining"):
 			continue
 		var facts: Dictionary = row[8] if row.size() > 8 else pieces.kit_meshes.get(str(row[0]), {})
-		var shape: Mesh = wall_panel(facts) if paired and panel_facts(facts) else mesh_of(str(row[0]), facts)
+		var bounds := AABB(Vector3(-0.5, 0.0, -0.5), Vector3.ONE)
+		if not TypedRead.flag(facts, "box"):
+			var shape: Mesh = wall_panel(facts) if paired and panel_facts(facts) else mesh_of(str(row[0]), facts)
+			if shape == null:
+				continue
+			bounds = shape.get_aabb()
 		var rows: PackedFloat32Array = row[4]
-		if shape == null or rows.is_empty():
+		if rows.is_empty():
 			continue
-		var run := BatchPoses.from_rows(rows, 0) * shape.get_aabb()
+		var run := BatchPoses.from_rows(rows, 0) * bounds
 		for at: int in range(12, rows.size(), 12):
-			run = run.merge(BatchPoses.from_rows(rows, at) * shape.get_aabb())
+			run = run.merge(BatchPoses.from_rows(rows, at) * bounds)
 		if merged and not runs.is_empty():
 			runs[0] = runs[0].merge(run)
 		else:

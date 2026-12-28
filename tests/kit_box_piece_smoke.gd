@@ -26,6 +26,8 @@ func _initialize() -> void:
 func run() -> void:
 	box_piece_keeps_the_wall_module()
 	neighbouring_pieces_of_a_box_leave_no_gap()
+	box_cut_ahead_is_what_is_drawn()
+	wall_run_of_a_box_spans_the_box()
 	print("Kit box piece smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
 
@@ -89,6 +91,28 @@ func neighbouring_pieces_of_a_box_leave_no_gap() -> void:
 				if gap > CRACK:
 					open.append("%.2f m up: %.3f" % [height, gap])
 			check(open.is_empty(), "No gap between neighbouring pieces of %s in a box %s: %s" % [path.get_file(), size, open])
+
+func box_cut_ahead_is_what_is_drawn() -> void:
+	for path: String in RAGGED_ENDS:
+		var facts := {"box": true, "path": path, "width": 1.0, "height": 1.0, "depth": 0.6}
+		var named := "kit:%s:box" % path.get_file().get_basename()
+		var kits := SideKitDraw.new()
+		kits.cut_ahead(named, facts, SIZES)
+		check(kits.cuts_done(true), "Every cut of %s is taken when waited for" % path.get_file())
+		var module := kits.mesh_of(named, facts)
+		check(module.get_faces().size() / 3 > 12, "The wall of a box kit is its module, never a six-faced block: %s" % path.get_file())
+		for size: Vector3 in SIZES:
+			var drawn := kits.box_of(named, facts, size)
+			check(drawn != null and drawn != module and is_same(drawn, kits.box_of(named, facts, size)),
+				"A box of %s cut ahead is kept and drawn" % path.get_file())
+			check(drawn != null and absf(drawn.get_aabb().size.x - size.x) < 0.05 and absf(drawn.get_aabb().size.y - size.y) < 0.05,
+				"A box of %s cut ahead has its length and height %s" % [path.get_file(), size])
+
+func wall_run_of_a_box_spans_the_box() -> void:
+	var size := SIZES[0]
+	var rows := PackedFloat32Array([size.x, 0.0, 0.0, 0.0, 0.0, size.y, 0.0, 0.0, 0.0, 0.0, size.z, 0.0])
+	var runs := SideKitDraw.new().wall_runs({"kit:box": ["kit:box", [], 0, 1, rows, 0.0, Rect2(), true, MODULE]}, BoxSide.new(), false, false)
+	check(runs.size() == 1 and runs[0].size.distance_to(size) < 0.01, "The wall run of a box is as long and tall as the box: %s" % [runs])
 
 func widest_gap(faces: PackedVector3Array, height: float, half: float) -> float:
 	var spans: Array[Vector2] = []

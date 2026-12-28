@@ -170,7 +170,7 @@ func step(draw: SideDraw, block: bool = false) -> bool:
 		return false
 	if stage == MAKING:
 		var until: int = -1 if block else Time.get_ticks_usec() + LEARN_USEC
-		if not make_some(until) or not check_some(draw, until):
+		if not make_some(until) or not draw.boxes_cut(until < 0) or not check_some(draw, until):
 			return false
 		finish_wave(draw)
 		return true
