@@ -51,3 +51,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+28 Dec: needs a bake. 97313 stands indoors on a stated hillside, gets no floor grid and lies flat at -1.533 beside neighbours at 0 (since FEAT.844 in nb5). By reading, FIX.2181 (fix/dum-khazdul-grade-1228 @ dc537ab62a) cures it; not proven by a bake. After that bake: face_opening_smoke green and a look at 97313 south, then close. See storage/topics/bugfixing-1224b/2190-findings.md.
