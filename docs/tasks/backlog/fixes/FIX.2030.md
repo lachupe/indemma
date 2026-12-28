@@ -11,11 +11,12 @@ topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
 landed: "c215ba13a7fe 2026-12-28"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/bugfixing-joint-1228a"
 worktree: "mume3d-bf-1787"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/bugfixing-joint-1228a", "started": "2026-12-28T08:22:01Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "73d33f7b0fc6", "verdict": "land", "check": ["frame_land_made_up_smoke"], "remaining": "the wall cut to the gate's height waits for a bake (fix/2030-gate-cut-1228)", "source": "storage/topics/bugfixing-1224b/review-independent-117.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2030 — Two rooms draw their shared wall with different openings, the upper one more open (37854/37852, 117675/119463, 117712/119366, 117713/119462)
@@ -102,3 +103,15 @@ Client half merged into fix/bugfixing-joint-1227t @ faf565d717f0b0b324fc90108e8a
 ## Decisions and evidence
 
 28 Dec, client half 73d33f7b0f accepted by Bugfixing on 2030-sheet-after.png (two black lines at 37854 n gone); in review 117. The gate cut (fix/2030-gate-cut-1228) waits for a bake. Seen before and after: a small dark notch at 37852 s, a lighter panel at 37854 n.
+
+## Independent review 2026-12-28 · 73d33f7b0fc6 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 73d33f7b0fc6
+- verdict: land
+- check: frame_land_made_up_smoke
+- remaining: the wall cut to the gate's height waits for a bake (fix/2030-gate-cut-1228)
+- source: storage/topics/bugfixing-1224b/review-independent-117.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
