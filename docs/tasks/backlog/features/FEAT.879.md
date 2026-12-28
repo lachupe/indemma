@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Moria"
 verification: {"visual": "Three road profiles read from the west and all returns", "scenario": "Walk all routes continuously and check the return arrow"}
 topic_plan: "docs/plan/moria-junctions.md"
 fast_check: "Compare bidirectional way records and swept clearance at Copper Road and Switchbacks"
 deep_check: "Traverse each gate both ways with crowd, camera and stops on a reviewed build"
 track: "House kit"
+implementers: ["8d4accec-9c08-5e32-94ed-04f5d44ea98e", "Moria"]
+stage: "in-progress"
+branch: "feat/moria-western-fork-1228"
+worktree: "mume3d-moria-fork-1228"
+stage_note: "The user, 28 December 2026: 'And start building'. Job 1: a general great way piece and a look stage in the real game light, with the fork and a narrow shaft stair. Base: main 98a5503365 with fix/dwarf-ribs-1228, feat/dwarf-memorial-1228 and fix/blue-marble-28. integration/house-kit-bake-1228c left out: it conflicts with the marble stair in kit_stair.gd."
+assignment: {"session": "8d4accec-9c08-5e32-94ed-04f5d44ea98e", "name": "Moria", "machine": "archalpha", "worktree": "mume3d-moria-fork-1228", "branch": "feat/moria-western-fork-1228", "started": "2026-12-28T20:35:56Z"}
 ---
 
 # FEAT.879 — Moria western fork — three monumental gates for the descending, level and rising roads at 34347
