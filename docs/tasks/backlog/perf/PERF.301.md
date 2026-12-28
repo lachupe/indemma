@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Shaders track"
 verification: {"measurement": "Per-case Mobile first-use changes with full replay control and alternate order"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_warmup_smoke"
 deep_check: "GPU Mobile fixture, unchanged inputs and zero DRAW requests"
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Shaders track"]
+stage: "in-progress"
+branch: "perf/replay-pace-1228"
+worktree: "mume3d-replay-pace-1228"
+assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-replay-pace-1228", "branch": "perf/replay-pace-1228", "started": "2026-12-28T10:23:49Z"}
 ---
 
 # PERF.301 — Attribute the fourteen Mobile specialization requests after replay
