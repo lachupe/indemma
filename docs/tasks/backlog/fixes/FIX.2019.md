@@ -10,12 +10,12 @@ verification: {"scenario": "the acceptance lines hold in a test and at the named
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "9ea477bc50ca 2026-12-28"
 landed_work: "d67747a9cbe6"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "1cf68469e06c", "verdict": "land", "check": ["roofless_ceiling_smoke"], "remaining": "after the bake: 17292, 17933, 2705, 117346 show their gaps; 116897, 9757 walls; outer faces of 2175, 4646, 11229, 12077 unchanged at hidden ways", "source": "storage/topics/bugfixing-1224b/review-independent-81.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "9ea477bc50ca 2026-12-28"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "6bd69ee95379", "verdict": "land", "check": ["test_house_words.py"], "remaining": "pictures of 17933, 2705 and the outer faces of 2175 4646 11229 12077", "source": "storage/topics/bugfixing-1224b/review-independent-102.md", "landed": "9ea477bc50ca 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 stage: "live"
-stage_note: "Missing to close: the rest of the work: after the bake: 17292, 17933, 2705, 117346 show their gaps; 116897, 9757 walls; outer faces of 2175, 4646, 11229, 12077 unchanged at hidden ways; a review of what landed (it judged 1cf68469e06c, the work is d67747a9cbe6) \u00b7 planned: scenario \u00b7 the acceptance lines hold in a test and at the named rooms"
+stage_note: "Missing to close: the rest of the work: pictures of 17933, 2705 and the outer faces of 2175 4646 11229 12077 \u00b7 planned: scenario \u00b7 the acceptance lines hold in a test and at the named rooms"
 ---
 
 # FIX.2019 — A ruined log house is built of stone inside with a whole plank ceiling, because its walls and roof are described only in the rooms outside (17292)
@@ -108,3 +108,15 @@ Walls merged into fix/bugfixing-joint-1227t @ 4107db20d0a7e13cbda424d542186c5959
 ## Decisions and evidence
 
 - 2026-12-28, pictures of main 6bd69ee953 (baked), looked at by the Bugfixing main session: holds at 17292 (log walls, caved-in roof with sky), 116897 and 9757; 117346 has its gap in the ceiling, dark because a storey is above (storage/rented/results/probe-look-nb4-1228-1228-075758-3343818/pics/2019_*.png). Not looked at: 17933, 2705, the outer faces.
+
+## Independent review 2026-12-28 · 6bd69ee95379 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 6bd69ee95379
+- verdict: land
+- check: test_house_words.py
+- remaining: pictures of 17933, 2705 and the outer faces of 2175 4646 11229 12077
+- source: storage/topics/bugfixing-1224b/review-independent-102.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
